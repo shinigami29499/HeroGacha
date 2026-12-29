@@ -11,12 +11,12 @@ public partial class Hero
     public const int TrailBleed = 1, SmokeBleed = 2; public const float TrailLeech = .20f;          // Red Trail: bleed of every basic hit; life steal against whoever bleeds
     public const float SmokeEvade = .30f, SmokeRise = .04f, SmokeMost = .60f;          // Made of Smoke: chance to evade, more for every second since the last one, at most
     public const int HuntPer = 2, HuntBleed = 2, HuntMost = 12;          // Moonless Night: one strike for so many stacks; stacks of each strike; strikes at most
-    public const float HowlWide = 5, HowlTime = 6, HowlLeech = .10f; public const int HowlBleed = 4, HowlStacks = 25;          // Howl of Grief
+    public const float HowlWide = 5, HowlTime = 6, HowlLeech = .10f; public const int HowlBleed = 4, HowlStacks = 3;          // Howl of Grief
     // ---- the angel
     public const float DescentWide = 3.2f, DescentStun = Defence.Held, SpearFor = 10, BowFor = 8, RainWide_ = 2.4f; public const int RainVolleys = 2;          // Descent: the slam; seconds in each role; the rain of the bow
     public const float GuardBlock = .20f, GuardFar = 6, BashStun = Defence.Mini, GuardWide = 3, GuardTaunt = 3; public const int GuardEvery = 2;          // Guarding Light
-    public const int FarStacks = 20, FarEvery = 2; const float BeamFar = 10, BeamWide = .5f, BeamTimes = 1.5f, ConeFar = 2.8f;          // Far Light; the arrow of light: metres, half its width, times a usual shot; how far the wide blow of the spear reaches
-    public const int SteadyStacks = 15; public const float SteadyTime = 4, AimFar = 5, AimMore = .10f;          // class passives: of the knight after a block; of the ranger from farther away than this
+    public const int FarStacks = 2, FarEvery = 2; const float BeamFar = 10, BeamWide = .5f, BeamTimes = 1.5f, ConeFar = 2.8f;          // Far Light; the arrow of light: metres, half its width, times a usual shot; how far the wide blow of the spear reaches
+    public const int SteadyStacks = 2; public const float SteadyTime = 4, AimFar = 5, AimMore = .10f;          // class passives: of the knight after a block; of the ranger from farther away than this
     public const float WingsTime = 3;          // Under Her Wings
     public const float StarFar = 8, StarCore = 1, StarWide = 2.8f, StarStun = Defence.Held;          // Falling Star
     const float Mist = .35f, HuntEach = .17f, HuntHits = .10f, HowlAfter = .45f, RainAfter = .45f, RainEach = .5f, WingsAfter = .5f, StarAfter = .7f, BashSpeed = 11, BashRest = 3;          // seconds and metres a second of the pictures

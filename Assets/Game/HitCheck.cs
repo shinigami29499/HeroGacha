@@ -162,7 +162,7 @@ public static class HitCheck
             for (float t = 0; t < settle; t += Time.deltaTime) { lin.Stack(stacks); lin.Leave(1); yield return null; }
             most = feet = 0; int from = lin.Burning.steps; float all_ = 0; for (float t = 0; t < seconds && all_ < 15; all_ += Time.deltaTime) { lin.Stack(stacks); lin.Leave(1); yield return null; if (lin.Casting || Foe.Left == 0) continue; t += Time.deltaTime; var b = lin.Burning; most = Mathf.Max(most, b.fists); feet = Mathf.Max(feet, lin.Treading); } steps = lin.Burning.steps - from;
         }
-        string all = ""; float last = -1; bool grows = true, none = false, clear = true; foreach (int n in new[] { 0, 1, 4, 6, Hero.Most })
+        string all = ""; float last = -1; bool grows = true, none = false, clear = true; foreach (int n in new[] { 0, 1, 2, 4, Hero.Most })
         {
             yield return Hold(n, .7f, 1.6f); all += $" {n}: fists {most:0.00}, feet {feet:0.00}, steps {steps};"; if (n == 0) none = most < .1f && feet < .01f && steps == 0; float part = lin == Hero.One ? 1 : .8f; if (n > 0) clear &= most > .3f * part && feet > .3f * part; if (n >= 4) clear &= most > .6f * part && feet > .55f * part; grows &= most > last - .05f; last = most;
         }

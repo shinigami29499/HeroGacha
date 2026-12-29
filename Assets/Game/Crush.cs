@@ -6,9 +6,9 @@ public partial class Foe
 {
     public const float CrushWind = 2.6f, CrushWide = 3, CrushEvery = 7;          // seconds, metres, seconds from the end of one to the next
     public const float CrushPart = .60f, CrushGiant = .85f;                      // share of full health: of a warrior, of a giant
-    public const int CrushStacks = 50; public const float CrushOpen = 6, CrushMana = .60f;        // interrupted: stacks of less defense, for so many seconds; mana for the hero who did it
+    public const int CrushStacks = 5; public const float CrushOpen = 6, CrushMana = .60f;        // interrupted: stacks of less defense, for so many seconds; mana for the hero who did it
     const float CrushFirst = 4, EldestWide = 4, EldestEvery = 5, Hale = .55f, Patience = 2;          // seconds into a round; the Eldest's own; so much of its health whoever begins still has; seconds after which one hero inside is enough
-    const float Swallow = .10f, SwallowSize = .05f; public const int SwallowMost = 6, SwallowStacks = 15;          // the Lantern Eater, for every light: health, size; how many count, stacks of attack for each
+    const float Swallow = .10f, SwallowSize = .05f; public const int SwallowMost = 6, SwallowStacks = 2;          // the Lantern Eater, for every light: health, size; how many count, stacks of attack for each
     static readonly Strike Crush = new() { name = "hit3", pose = "crush", windup = CrushWind, hold = .40f, recover = .70f, freeze = .12f, stay = true, weight = 3, art = Art.Crush };
 
     float crushed_; int ring_; bool crushing; static float next; static int for_;          // next: when the next one may begin; for_: the round that is counted for; crushed_: seconds since this one began

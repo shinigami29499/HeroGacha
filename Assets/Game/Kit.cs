@@ -73,7 +73,7 @@ public class Kit
     /// <summary>The plain attack, so that damage a second follows the attack of the class whatever its pace: what the blows of the chain are multiplied with, and the damage of one shot.</summary>
     public float blow => attack * interval / Stats.MiddlePace; public float shot => Far ? Stats.MiddleBlow * blow : 0;
     /// <summary>Passive of the warrior, Last Ember: so many stacks of attack and of defense once the health is down to the share EmberFull. Above that it grows evenly from nothing at full health.</summary>
-    public const float EmberFull = .20f; public const int EmberAttack = 40, EmberDefense = 40;
+    public const float EmberFull = .20f; public const int EmberAttack = 4, EmberDefense = 4;
     /// <summary>The same passive: this part of the damage dealt comes back as health once it is fully awake, less above that.</summary>
     public const float EmberLeech = .20f;
     /// <summary>How far the passive of the class is awake at this share of the health: 0 to 1, always 0 for the other classes.</summary>

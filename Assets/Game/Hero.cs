@@ -68,8 +68,11 @@ public partial class Hero : Ranked
     static readonly Strike FistBlow = new() { name = "hit2", windup = .42f, hold = .26f, recover = .42f, damage = 10, freeze = .06f, push = 4, heavy = true, stay = true, weight = 2, art = Art.Fist };
     static readonly Strike Great = new() { name = "giant fist", damage = 22, freeze = .12f, push = 7, heavy = true, weight = 1 };
 
-    const float Faster = .05f, Fresh = 4; public const int FlameStacks = 4, Most = 12;          // Rising Flame, for every hit: attack speed, stacks of attack; hits that count at most
-    public int Stacks { get; private set; } float fresh, next;       // fresh: seconds until the stacks are lost; next: seconds until the next blow
+    const float Faster = .12f, Fresh = 4; public const int FlameStacks = 1, Most = 5;          // Rising Flame, for every hit: attack speed, stacks of attack; stacks at most. Each stack has its own time, a new hit renews none (owner, 29 December 2026)
+    readonly float[] ends = new float[Most]; float next;       // ends: when each stack of Rising Flame runs out; next: seconds until the next blow
+    public int Stacks { get { int n = 0; foreach (var e in ends) if (e > Time.time) n++; return n; } }
+    float Freshest { get { float left = 0; foreach (var e in ends) left = Mathf.Max(left, e - Time.time); return left; } }          // seconds until the last stack is gone
+    void Kindled() { for (int i = 0; i < Most; i++) if (ends[i] <= Time.time) { ends[i] = Time.time + Fresh; return; } }          // a free place takes it; with all taken nothing changes
     // What supporters give to everybody: until when it lasts.
     static float songEnd, blessEnd;
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd;
@@ -86,10 +89,10 @@ public partial class Hero : Ranked
     // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
     const float DomeStun = Defence.Held;          // stun of whoever strikes the dome; Lin's only pushes back (owner, 28 December 2026: "Lin dom now pushed back attacker only instead of stun")
     const float DomePush = 4.5f;          // metres a second: how hard a dome throws back whoever strikes it
-    const float KnightHeal = 2, WallTime = 6, WallPart = .5f; const int WallStacks = 50;          // knight: health for a hit; Dragon Wall: seconds, part of the damage of the slam, stacks of defense
+    const float KnightHeal = 2, WallTime = 6, WallPart = .5f; const int WallStacks = 5;          // knight: health for a hit; Dragon Wall: seconds, part of the damage of the slam, stacks of defense
     const int RainBalls = 10, Sharp = 3, Fans = 3, Fan = 7;          // balls of the rain; every so many arrows one is stronger; fans of the storm, arrows of each
     const float BallWide = Sizes.Small, RainWide = Sizes.Small, RainFlight = .42f, SharpTimes = 2;          // fireball and rain: metres; the stronger arrow: times the damage
-    const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, InnerFire = 1.2f; const int BlessStacks = 30;          // supporter: seconds, times the speed, times the mana, stacks of attack
+    const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, InnerFire = 1.2f; const int BlessStacks = 3;          // supporter: seconds, times the speed, times the mana, stacks of attack
     public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
     /// <summary>Ultimates are used by themselves as soon as they are worth it.</summary>
@@ -136,7 +139,7 @@ public partial class Hero : Ranked
 
     protected override void Scored(Fighter other, float loss)
     {
-        if (job == Job.Warrior) { Stacks = Mathf.Min(Most, Stacks + 1); fresh = Fresh; }
+        if (job == Job.Warrior) Kindled();
         if (job == Job.Warrior && loss * Kit.EmberLeech * Ember is > 0 and var drunk) { bool hurt = Health < maxHealth - .5f; Heal(drunk); if (hurt) Kindle.Back(this, other.Drawn + Vector3.up * .7f, drunk); }          // Last Ember: life steal
         if (Assassin && !other.Alive) { Wait = Mathf.Max(0, Wait - PreyRest); Heal(maxHealth * PreyMend); }
         if (job == Job.Knight && half == Half.None) Heal(KnightHeal); if (!casting) Power = Mathf.Min(1, Power + PerBlow);
@@ -461,7 +464,6 @@ public partial class Hero : Ranked
         if (this == Held) { Safe = true; if (evade >= 0) evade = -1; Tick(Vector3.zero); if (move == null && !Stunned) Play("idle", .2f); return; }
         fleet -= dt; open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
         if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1) * (Column == Formation.Columns && Holds ? 1 + Formation.BackMana : 1));
-        if ((fresh -= dt) < 0) Stacks = 0;
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * Kit.healing * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it
         if (!Alive)
@@ -621,7 +623,7 @@ public partial class Hero : Ranked
     }
 
     /// <summary>Only for checks: one blow of attack 1 or attack 2, without stacks, and no other blow of hers for a moment.</summary>
-    public void Try(bool kicks, int n, Fighter at) { Stacks = 0; Cancel(); Basic(Blows(kicks)[n], at); next = 1.4f; }
+    public void Try(bool kicks, int n, Fighter at) { System.Array.Clear(ends, 0, Most); Cancel(); Basic(Blows(kicks)[n], at); next = 1.4f; }
 
     /// <summary>A chance to strike back makes her smile.</summary>
     public override Mind Feels => CanCounter && move == null && !Stunned ? Mind.Sly : base.Feels;
