@@ -34,6 +34,8 @@ For the version after 1.29, Design is now `e7211b34` (same branch, Celestia's re
 
 Built in `14743f51` on `claude/release-lead-5-bbf89b` (not in `main`): `WindowsUpdate.cs`, `Updates.cs`, `Release.cs`, `release.py`, `server.py`, `RELEASE.md`. The update row in the game existed already, so the Interface lead has nothing to do. Tried outside Unity on a fake game: download with resume, checksum, swap, rollback with a locked file; compiles for editor, Windows and Android. Before it ships: (the reviewer's eight findings are mended and retested), (the UI writer's words are in; patch line under `## Screens`: "Windows: the game can now update itself. Unzip this version by hand, and later ones install from the game."), a Unity import (the new `.meta`), a Windows build, one real update on this PC, then `server.ps1 stop` and `setup`. The first version with it is unzipped by hand.
 
+**Motion's turn is now `dce2598a`** (`claude/motion-lead-5-a86726`, holds `main` `a0a299bb`): crushing blow, victory poses, Celestia's robe in falls and her shot, Lin's stance and attacks. The 2 s and camera at a fight's end need Fight's `c19a6896` (WIP, not compiled, not in `dce2598a`). **Before it ships:** `HeadAt` .595 is for Celestia's new card body; if that body is not in the same build, revert `98cfce4b` (back to .539). The new body (`930a5f95`) is held back, so today it must be reverted. Known `WRONG`: Lielle's head tilt 3.2 degrees.
+
 ## Queue for the Unity window (29 December, 21:30)
 
 | # | Team | Commit | Checks | State |
