@@ -564,3 +564,17 @@ Saved teams, the Fight lead's request (30 December 2026, also `Teams/fight.md` p
 1. Playground tabs: "buttons and menus" reported `playtab0 over playtab1` on the Common board, Movement tab only, though the picture shows them apart. The check now prints both places; run it once in a Unity turn and mend from the numbers. The run started for this was stopped to give memory to release 1.31.
 2. `Teams/confirmed/ui-czn.md`, A items in order: not started. Start them in a fresh session.
 3. No new Unity job until the coordinator says 1.31 is out.
+
+## Handover after batches 1 and 2 (30 December 2026)
+
+Both batches are READY on `claude/gifted-lehmann-df5795`: menus rebuilt, home hero, world pages for any number of entries, blessings, element signs, the name Gloamfire. Seen in Unity: `pages` 75 of 75 at both shapes, `teams` ok, BookCheck help "Element" ok. Pictures: `D:\AnimeArt\HeroGacha\work\ui\screens-batch1-2026-12-30\` and `screens-batch2-2026-12-30\`.
+
+Open:
+1. Five page fades read WRONG in BookCheck (10.0 to 12.7): pause to heroes (two weathers), menu to notes, menu to help, help to menu. Likely the pale page heads against the new dark panels (not proven).
+2. Weak pages: before a fight (mostly empty), chapter reading (pale), world pages (pale), help book (empty side columns); the home button on Recruit vanishes on Evamor's white art.
+3. Isveig, Severine and Nashira are not on the Heroes screen: their `Kit.art` is not set (Fight team).
+4. Words still placeholders: the two blessing settings rows and the blessing cards; the element sort has no word.
+5. Dead code in Hud files: `Teams/cleanup.md`, "Left for the owners of the files" (`claude/angry-kowalevski-1e7606`).
+6. `Teams/confirmed/ui-czn.md`: A1 (home hero) is built; the rest of A and most of B are not. Several need words from a writer.
+7. The project copy `E:/Project/HeroGacha-UI` is finished with and may be removed.
+8. Playground tab overlap (handover above, point 1): not looked at again.
