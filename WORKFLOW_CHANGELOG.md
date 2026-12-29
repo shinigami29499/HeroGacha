@@ -7,6 +7,17 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 6.0 · 2026-12-30 · Three checks before a release; faster and cheaper work
+
+A major number: testing before a release is cut to three checks.
+
+- **Before:** teams' Unity checks, page and `touch` runs and the release lead's own steps all stood before a release; `WORKING.md` was 54 KB, read by every session; waiting for memory, joining branches and keeping a lead's files were done by hand.
+- **After:** only build with one fight, old saves, and the update download hold a release; every other check runs after it. `WORKING.md` is half as long, the rest is in `Teams/rules/`. Scripts: `Tools/three.sh`, `.claude/scripts/heavy.py`, `join.sh`, `retire.py`. New part "Fast and cheap". Model rows for Gameplay, Code clean-up, Gamer review and House chore.
+- **Why:** the owner: "do it" (three checks); "speed up all processs".
+- **Read:** `WORKING.md` "Fast and cheap"; `Teams/rules/testing.md` "Before a release".
+- **On the next request:** merge `main`; give your team note a `Now` part.
+- **Ask first:** nothing.
+
 ### 5.0 · 2026-12-30 · Teams close the Unity editor they started
 
 A major number: "Unity stays open" is reversed.

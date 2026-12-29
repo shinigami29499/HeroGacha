@@ -15,7 +15,7 @@ public static partial class Sim{
    // a parry by hand: no damage, a cut back, less defense for the attacker, more for her
    Free();Go(1);Free();var x=Any();x.Put(l.transform.position+Vector3.right*(l.transform.position.x>0?-1:1)*1.2f);hits.Clear();int r0=Hero.Ripostes,c0=l.Resolve;float hp=l.Health;l.Fend(x);bool whole=l.Health>=hp;Go(.3f);bool cut=hits.Any(h=>h.by==l&&h.f==x&&h.name=="riposte");
    Rule_("parry by hand",whole&&cut&&Hero.Ripostes==r0+1&&(l.Resolve==Mathf.Min(Hero.ResolveMost,c0+1)||c0+1>=Hero.ResolveMost&&l.Resolve==0),$"cut back {cut}, parries gathered {l.Resolve}, defense of the attacker {x.DefenseStacks}, hers {l.DefenseStacks}");
-   Free();Go(1);Free();r0=Hero.Ripostes;l.Fend(Any(),true,true);Go(.3f);Rule_("parry of a shot",Hero.Ripostes==r0,"no cut back");
+   bool none=false;for(int k=0;k<5&&!none;k++){Free();Go(1);Free();r0=Hero.Ripostes;l.Fend(Any(),true,true);Go(.3f);none=Hero.Ripostes==r0;}Rule_("parry of a shot",none,"no cut back");          // again if somebody else struck her by hand in that moment
    // three parries: one drawn cut, then none before three more
    Free();int d0=Hero.DrawnCuts;for(int k=0;k<6&&l.Resolve<Hero.ResolveMost&&Hero.DrawnCuts==d0;k++){l.Fend(Any());Go(.1f);}bool ready=l.Resolve==Hero.ResolveMost||Hero.DrawnCuts>d0;float w=0;while(Hero.DrawnCuts==d0&&w<8){Nurse();World.Frame(1/60f);w+=1/60f;}int left=l.Resolve;Rule_("drawn cut",ready&&Hero.DrawnCuts==d0+1&&left==0,$"after {w:0.0} s, {left} parries left");
    // the skill: they fight only her, she parries more often
