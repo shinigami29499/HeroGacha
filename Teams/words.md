@@ -391,3 +391,5 @@ Skill wording on `claude/words-evamor` ea3260af, on top of `claude/celestia-stan
 **Graphics row** (29 December): `set.graphics*` words are on `claude/words-graphics` aae98e85, sent to the Interface lead. Not built. The battery notes assume a richer level uses more battery; check when the VFX lead has filled the levels. A patch line is owed for the version that brings the row. The Interface lead will send what the merged Heroes and Team screen needs.
 
 **Heroes and Team are one screen** (29 December): words on `claude/words-heroes-team` 08af89ab, sent to the Interface lead. Not built. A patch line is owed for the version that brings it.
+
+**Small updates** (29 December, sent to the Release lead): the line beside the update button while the phone builds the new version is "Preparing update". Patch line, no heading: "After this version, an update downloads only what changed, usually a few MB instead of about 100."
