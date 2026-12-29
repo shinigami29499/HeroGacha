@@ -1,5 +1,29 @@
 # Evamor: one hero, two bodies
 
+## Newest of all on skills, 29 December 2026, night
+
+The owner, as typed:
+
+```text
+eva,more shared breah is unique pass which will place fixed at where class passsive is
+all calss passive share same icon for all character
+
+make skill when when unfocus plz hide the text
+wolf howl of greid -> cd skill
+spear and bow -> falling star is cd skill
+spear -> falling star -> new skill , dash to allies with lowest hp and in combat, buff defense + barrier for all in area then taunt all enemy in area
+```
+
+The coordinator's reading:
+
+1. Eva and Mor: Shared Breath is their unique passive and sits in the fixed place of the class passive.
+2. Every character's class passive has one and the same icon.
+3. A skill's text is hidden when the skill is no longer in focus.
+4. Wolf: Howl of Grief becomes a cooldown skill, no longer an ultimate.
+5. Angel: the Falling Star button becomes a cooldown skill in both roles. In the bow role it stays Falling Star. In the spear role it is replaced by a new skill: dash to the ally in combat with the lowest health, give defense and a barrier to all allies in the area, then taunt all enemies in the area.
+
+This changes the earlier "there is no cooldown skill" for the true forms only.
+
 ## Newest, 29 December 2026, evening: the second design. It beats everything below about rules, class, weapons and looks
 
 The owner, as typed:

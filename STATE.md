@@ -1,8 +1,46 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 29 December 2026, 21:35. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 29 December 2026, 23:40. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, 21:35): Claude is coordinator again. Read this first.
+## Now (29 December, 23:59): read this first
+
+**Coordinator:** Claude session `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f` (branch `claude/heuristic-albattani-9b5380`), since 29 December 23:59, on "continue", from `local_a4b52b19-3a37-4872-af5c-d1177acc397a`.
+
+**At work:** Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6` (30 December, 00:05). The owner repeated: up to three Unity editors at once.
+
+**Plan the owner agreed ("Start"):**
+
+1. Release 1.30 first, with one fresh Release lead (Sonnet 5.6, medium): the ready work below, one Unity run without a window. Lin's new body, the new faces and the graphics settings go in only if they pass.
+2. Then, with short-lived leads: Design (Evamor's card, Celestia with much less cloth); Model and Motion (Celestia's body, Evamor's bodies, Lin's movement); VFX (the crater style, soft swirls, Lielle's ultimate).
+
+## Wrap up (29 December, 23:40): the branches and what waits
+
+**Before starting any lead:** read `Teams/confirmed/owner-preferences.md`, "Sessions": test and release what is ready first, fewer and short-lived leads, wishes in batches.
+
+**Out: 1.29** (build 35), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The push of `main` needs no yes. The download server stays on.
+
+**Nothing below "Ready, not released" is in the game.** No Claude lead of this account can be reached from another: start new ones from these branches and read each one's `Teams/<team>.md`.
+
+| Team | Branch | Where it stands |
+| --- | --- | --- |
+| Release | `claude/release-lead-5-bbf89b` | Next: ONE combined Unity turn for all ready work, then 1.30. Windows self-update built and reviewed, needs a real build and one real update |
+| Fight | `claude/fight-lead-5-cd9f04` (`84c69e55`, holds Motion's `34e86a26`) | Evamor's new skills and cooldown skills, 10% stacks to 10, sisters placed apart, field 12 m wide (fits 1.25 screens). Simulator partly run, win rates not compared |
+| Interface | `claude/interface-lead-5-dc7086` | Team columns, hero detail, pre-game, banners, framed pages, one class-passive icon, text closes on losing focus. Not seen in Unity |
+| Motion | `claude/motion-lin` | Great-leap slam, victory poses, Celestia cast from the staff, staff grip by bone `Staff` (`a0d9b98c`, needed by the new Celestia body). Then: redesign all motion, Lin first; the walk critique (`D:\AnimeArt\HeroGacha\work\motion\critique-2026-12-29`) |
+| Model | `claude/model-lead-5-df2c8d` | Face fill beside the chin and Lin's thumbs: second render to judge. Celestia waits for Design's card. Full rework of Evamor's bodies after her card. Do NOT ship this branch whole |
+| Design | `claude/design-lead-5-d3b089` (`e7211b34` is the art to ship) | Repaint of Evamor's card (dual-sword Eva, spirit ranger Mor, half mask, ribbons) and Celestia with much less cloth; first pass not good enough |
+| VFX | `claude/vfx-lead-5-c2d9de` (ready `c71b7751`), `claude/vfx-soft-swirls` | Then: crater as the mark for every effect (fire dome, ground rings first), Lielle's ultimate bigger, slam impact |
+| Sound | `claude/sound-lead-5-cc7eeb` (`e4ccab97`) | New holy healing sound, button presses, fight music; not heard in the game |
+| UI writer | `claude/ui-writer-lead-5-a32025` | Patch lines for 1.30 written (`ddf910e6`) |
+| Story | `claude/story-lead-5-166120` | Four final bosses, one per part, wait for the owner's story (`Design/story/BOSSES.md`) |
+
+**Waiting for the owner:** the four bosses' story (and whether to keep the Eldest and the Lantern Eater); whether bodies get a stronger outline (asked, no answer); which "Unquiet motion" they praised, the plain grey body or the monsters; whether to try a second project copy for checks (at most two editors on this PC: 32 GB, drive `E:` 26 GB free); the healing sound.
+
+**Unity:** the main folder held uncommitted changes (`Fight.unity`, `Arena.asset`, `Packages/`, `ProjectSettings/`) that are not the teams'; leave them.
+
+**Owner's rules of today** are in `Teams/confirmed/owner-preferences.md` (push without asking; end long-idle leads; Fight, Motion, Model on Opus high; motion is the team's to decide).
+
+## Before that (29 December, 21:35): Claude is coordinator again. Read this first.
 
 **Coordinator:** Claude session `local_a4b52b19-3a37-4872-af5c-d1177acc397a` (branch `claude/wonderful-jones-648e01`), since 29 December 21:35, from Copilot `254d181f-aa3b-4eda-b446-1dff774e2cc3`, which the owner stopped ("I stopped Copilot"). The owner then chose "Start all leads": all ten, so the three-lead limit of the Pro plan does not hold for this start.
 
