@@ -2,7 +2,7 @@ using System;using System.IO;using System.Collections.Generic;using System.Linq;
 // blow [seeds]: the rules of the crushing blow, one by one. fights <endless|0..7> <fights> <never|auto|well|none> [level]: whole fights, played in one of three ways.
 // COLS="1,1,2,2,3" and TEAM="Warrior,Warrior,Warrior,Assassin,Healer" before it: the columns and the heroes the player has chosen (LIELLE=1 to have her at all).
 // PLACES="FrontStacks=20;MiddleStacks=10;BackMana=.3;Gives=false": other numbers for what the columns give.
-// aim: the same player as well, who also sends each ultimate by hand: Lin to where she takes the most health and still meets the crushing blow, Lielle to whoever loses the most by it.
+// aim: the same player as well, who also sends each ultimate by hand: Lin to where she takes the most health and still meets the crushing blow, Lielle to whoever loses the most by it; a walker close to the light comes first.
 // never: the phone lies on the table. auto: AUTO. well: a player who keeps one ultimate ready for a crushing blow, taps .6 s after it begins, points at walkers and uses the other ultimates at once.
 public static partial class Sim{
  static void Blow_(string[] a){int seeds=a.Length>1?int.Parse(a[1]):4,wrong=0;void Ok(string what,bool good){if(!good)wrong++;Console.WriteLine($"  {what} {(good?"ok":"WRONG")}");}
@@ -45,8 +45,8 @@ public static partial class Sim{
  /// The player calls this ultimate: by a tap, or by hand to the best place there is.
  static void Send_(Hero h,Foe crusher,bool byHand){if(!byHand||h.Aims==Hero.Aiming.None){h.Ask();return;}
   var foes=Fighter.All.OfType<Foe>().Where(f=>f.Alive&&!f.Safe).ToList();if(foes.Count==0){h.Ask();return;}
-  if(h.Aims==Hero.Aiming.Enemy){var one=crusher?crusher:foes.OrderByDescending(f=>Math.Min(f.Health,150)+(f.Far?20:0)).First();h.Ask(one.transform.position);return;}
-  var(reach,core,wide)=h.AimSize;var from=h.transform.position;Vector3 best=foes[0].transform.position;float most=-1;for(float x=-reach;x<=reach;x+=.5f)for(float z=-3;z<=3;z+=.5f){var at=from+new Vector3(x,0,z);if(!h.Aimed_(at,out var real,out _))continue;float v=0;foreach(var f in foes){var d=f.transform.position-real;d.y=0;float m=d.magnitude;if(m>wide-.3f)continue;v+=Math.Min(f.Health,m<core-.1f?50:28)+(f==crusher?500:0);}if(v>most){most=v;best=at;}}
+  if(h.Aims==Hero.Aiming.Enemy){var one=crusher?crusher:foes.OrderByDescending(f=>Math.Min(f.Health,150)+(f.Far?20:0)+(f.Passer?Math.Max(0,120-20*(f.transform.position-Trial.Light).magnitude):0)).First();h.Ask(one.transform.position);return;}
+  var(reach,core,wide)=h.AimSize;var from=h.transform.position;Vector3 best=foes[0].transform.position;float most=-1;for(float x=-reach;x<=reach;x+=.5f)for(float z=-3;z<=3;z+=.5f){var at=from+new Vector3(x,0,z);if(!h.Aimed_(at,out var real,out _))continue;float v=0;foreach(var f in foes){var d=f.transform.position-real;d.y=0;float m=d.magnitude;if(m>wide-.3f)continue;v+=Math.Min(f.Health,m<core-.1f?50:28)+(f==crusher?500:0)+(f.Passer?Math.Max(0,60-10*(f.transform.position-Trial.Light).magnitude):0);}if(v>most){most=v;best=at;}}
   h.Ask(best);}
  static readonly bool Tell_=Environment.GetEnvironmentVariable("LONG")!=null;          // LONG=1: who still stands in rounds of more than 45 s
  static bool Keep_;static void Run_until(Func<bool> done){float limit=Time.time+600;while(!done()&&Time.time<limit)World.Frame(1/60f);}
