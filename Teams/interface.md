@@ -11,42 +11,16 @@ Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · 
   - **Next:** the graphics levels, then the new Evamor. **No standing figures and none of the skill squares of `1ad4974c`** (owner, 29 December, evening: "Whole stamind figurre is forr what. I only need the art to fit the frame . Nothing more"): `Standing` stays off, the card pictures fill the frames; all lines below about cut-outs are over. The squares are being painted anew. Not tried on a phone, frames not measured there.
   - A Unity turn must end with `glass wide`, so that the owner's window is as before.
 - **On `claude/interface-talk` (made of `05ef46c2`, compiled, not seen in Unity), after three wishes of the owner on 29 December, evening:**
-  1. "Throw in the face card better, u csn create diff emotion if needd": the story talk shows the speaker on a face card at the left of the words; the large figures are gone (`HudScene.cs`, `Cast`, `Mood`). Moods stand in `scenes.txt` ("Lin (sad): ..."), marked by the Story lead (`b05276e1`, only that file taken). Files: `Cards/<folder>/face-<mood>.png`, 1024 x 1024; until the Design lead sends them the sheet `faces.png` serves for the moods it has, and the calm face for the others. Missing: Lin sad, surprised; Celestia soft; Lielle angry, soft, sad, surprised.
+  1. "Throw in the face card better, u csn create diff emotion if needd": the story talk shows the speaker on a face card at the left of the words; the large figures are gone (`HudScene.cs`, `Cast`, `Mood`). Moods stand in `scenes.txt` ("Lin (sad): ..."), marked by the Story lead (`b05276e1`, only that file taken). Files: `Cards/<folder>/face-<mood>.png`, 1024 x 1024; nine are in (`9331d732`); for the others the sheet `faces.png` serves, or the calm face. Missing: Lin sad, surprised; Celestia soft; Lielle angry, soft, sad, surprised.
   2. "Hero detil look better. But still can imprvoed, focus on the rright bar": three large numbers on one plate and four small ones below, the ultimate larger with a golden edge, passives round, the kind under each name, the cost beside Level up; the three small faces beside the tabs are gone (`Book` in `HudBook.cs`).
-  3. "Setting ui is bad": three groups at the left, one panel with plain rows at the right (`HudSettings.cs`). The frame times of the last fight are hidden; a tap on the name "Frame rate" shows them. The group names are asked of the UI writer.
+  3. "Setting ui is bad": three groups at the left, one panel with plain rows at the right (`HudSettings.cs`). The frame times of the last fight are hidden; a tap on the name "Frame rate" shows them. The UI writer has confirmed the group names.
   - **In the Unity turn:** "pages" at `glass phone` and `glass wide`, "buttons and menus", scenes with each mood; send the main session before and after at 2000 x 923 (before: `D:/AnimeArt/HeroGacha/interface/phone-pages/`).
-- **The thread on Evamor's health bar is ready** (VFX lead, `claude/vfx-evamor-2`): `b.bond = Bond.Lay(r, x, y, w, h)` with the numbers of the health bar, after the mana; `b.bond.Show(h, v, dt)` in every picture. It goes in together with the new rules.
-- **Evamor, second design (owner, 29 December, evening; words: `D:/AnimeArt/HeroGacha/work/briefs/evamor-2-words.md`, `Teams/confirmed/twins.md`).** The Fight lead is in charge. Our part waits for the rules of step 1. Sent to the Fight lead:
-
-  What the interface builds for the new Evamor, and what it reads from the rules. I build it on your branch as soon as step 1 has these names; tell me the commit. If a rule needs something else, your rule wins.
-  
-  In the fight, her one block:
-  1. While both sisters stand: the two squares are the two tapped skills, Eva's at the left, Mor's at the right, each with its own waiting time. No square for an ultimate, because the sisters have none.
-  2. In a true form: the right square is the ultimate of the form, filled by mana as for every hero. The left square is not a button: it shows the role of the angel (spear or bow) and counts down to the next change; for the wolf it shows the sign of its own passive.
-  3. The two health halves stay, Eva at the left and Mor at the right. In a true form one full bar takes the whole width.
-  4. Damage passed to the other sister and healing shared with her run as a thin dark or white thread along the lower edge of the bar. It covers neither the barrier, the flash of a loss nor the signs. I agree the look with the VFX lead.
-  
-  What I need to read, for each body:
-  - her own skill (Kit.Active), its wait, and AskSkill, each sister for herself;
-  - aiming for both skills in the same way as the ultimates have it now (Aims, how far, how wide), if the player may choose the place or the target;
-  - the form: none, wolf, angel with spear, angel with bow; and for the angel the seconds left until the change and the full length of that time;
-  - two events with an amount: damage passed on, healing passed on (from whom, to whom);
-  - whether the body can be targeted now, for the target signs.
-  
-  One point for you to settle: what mana does while both sisters stand, since they have no ultimate then. My proposal: it fills as usual and is kept for the true form. The bar then shows something true the whole time.
-  
-  On her page: three tabs, the two sisters, the wolf, the angel, each with its own numbers and skills. The page needs a kit for every form, readable without a fight.
-
-  **Corrected by the owner the same evening ("Syster have 2 skill which is 2 ultimste. No cd skjll"), sent as msg after it:**
-
-  After the owner's correction (two ultimates, no cooldown skill), this replaces points 1 and 2 and the question about mana in my last mail (msg_642dc9f9b7f7):
-  
-  - Both squares are ultimates in both states. While the sisters stand: Eva's at the left, Mor's at the right. In a true form: the two ultimates of that form.
-  - Mana: each sister fills her own, so her bar has two halves like the health, and each half lights the square above which it stands. In a true form there is one bar for both squares; whichever is used spends it. If your rule is another one, tell me and I follow it.
-  - The role of the angel and the seconds until the change stand as a small sign on her face in the block, because no square is free for it.
-  - So I need no waiting time of a skill. I need a list of ultimates for each body (one for a sister, two for a form), and for each: ready or not, the call with its aim as today, and the text.
-
-  **Agreed (msg_86d0358cc156):** rules and names in `Design/EVAMOR.md` on `claude/evamor-2` `10f92fc8` (`Hero.Greats`, `ReadyFor(n)`, `GreatOf(n)`, `AimsOf(n)`, `Aimed_(n, ...)`, `Ask(n)`, `Form`, `SwapLeft`, `SwapFull`, `Passed`, `Shared`, `Untargeted`; kits `EvaPair`, `MorPair`, `Wolf`, `Spear`, `Bow`, `Ultimate2`, `Cools`). The code comes on that branch. Texts: `claude/story-lead-2-d89135` `507d3f93`, only together with the rules; the lines of `veil`, `call` and `ultimate2` stand on the banner in two rows, `angel` on the small strip; name and title stay Eva or Mor in a true form.
+- **Evamor, second design: built on `claude/interface-evamor-2`, compiled, not seen in Unity.** Holds `claude/interface-talk`, the Fight lead's `5d06b25b`, the VFX lead's `43876d6d` and the Story lead's `507d3f93`. The Fight lead is in charge; words of the owner: `D:/AnimeArt/HeroGacha/work/briefs/evamor-2-words.md`, `Teams/confirmed/twins.md`.
+  - In the fight (`Built` in `HudRow.cs`): no skill with a waiting time. While both sisters stand Eva's ultimate is at the left and Mor's at the right, each below her own health and mana; in a true form the two ultimates of the form, over one bar. A small sign on Eva's face shows the angel's role and the seconds until she changes it. The thread `Bond` lies on her bars.
+  - Aiming, hints, banner and lines know which of two ultimates is meant (`n`, 0 or 1).
+  - The hero page has five tabs (`Forms_` in `HudBook.cs`): Eva, Mor, Wolf, Angel with the spear, Angel with the bow, each with its numbers and skills; the skill page follows. The picture stays that of the two sisters.
+  - Skill squares: `Cards/evamor/<name>.png`, names in `SpiritTile` (`HudSkill.cs`), the same as in the Design lead's `squares.py`. As long as one is missing its sign stands on a dark plate. `skill0..3.png` of Evamor are used nowhere any more.
+  - Checks: "row" presses both squares for the sisters, the wolf and the angel; "pages" of the heroes go through all five tabs. Neither has run yet.
 - **"music" is judged only when it runs by itself.** After other parts the clock of the sounds has jumped (`Sound.Now` changes with `captureFramerate`), and the music stays at 60 %. That happens only in checks.
 - **Nothing else may work on the computer while "buttons and menus" runs:** the "soft" lines count pictures, and a compile beside it makes them WRONG.
 
