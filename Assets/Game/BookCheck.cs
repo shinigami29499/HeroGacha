@@ -183,7 +183,7 @@ public static class BookCheck
         s = touch("godaily_raise"); yield return Calm(); bool went = Hud.Page == "heroes"; touch("back"); yield return Calm(); log.WriteLine($"screens, {s}, then back: page {Hud.Page} {Say(went)}");
         // Recruit.
         Hud.Open("recruit"); yield return Calm(); Large("recruit", "recruitbackarea", "recruithome", "recruitdraw", "recruitten", "recruitchances", "recruitpast", "recruitshop"); yield return shot("recruit");
-        foreach (string note in new[] { "chances", "past" }) { s = touch("recruit" + note); yield return Calm(); float push_ = Hud.Scroll("recruitlist", 0); log.WriteLine($"recruit, {s}: a list that can be pushed by {push_:0} {Say(Hud.Seen("recruitlist"))}"); yield return shot("recruit-" + note); Hud.Back(); yield return Calm(); log.WriteLine($"recruit, back: the note is gone, page {Hud.Page} {Say(!Hud.Seen("recruitlist") && Hud.Page == "recruit")}"); }
+        foreach (string leaf in new[] { "chances", "past" }) { s = touch("recruit" + leaf); yield return Calm(); float push_ = Hud.Scroll("recruitlist", 0); log.WriteLine($"recruit, {s}: a list that can be pushed by {push_:0} {Say(Hud.Seen("recruitlist"))}"); yield return shot("recruit-" + leaf); Hud.Back(); yield return Calm(); log.WriteLine($"recruit, back: the note is gone, page {Hud.Page} {Say(!Hud.Seen("recruitlist") && Hud.Page == "recruit")}"); }
         float shares = 0; foreach (var c in Progress.Chances) shares += c.share; log.WriteLine($"recruit: the chances add up to {shares * 100:0.00} % {Say(Mathf.Abs(shares - 1) < .0005f)}");
         IEnumerator Drawn_(string button, int count, bool skip)
         {
