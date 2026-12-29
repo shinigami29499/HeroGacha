@@ -1,5 +1,13 @@
 # Release lead
 
+## 1.32 (30 December): start here
+
+- **In:** Interface `346fedf2` (saved teams, screens), Fight `9ea088eb` (balance, elements, blessings), Motion `911b920a` (moves of Isveig and Severine, new bodies), Sound `8e35a5a4`, code clean-up `5010c7db`, the 102 chapters with the Bright Guard `1f45d397`. Temporary release worker (subagent of the coordinator), branch `worktree-agent-aab12321736e679ad`.
+- **Isveig and Severine are not offered** (`Amounts.FrostCard`, `SeverineCard`, agreed with the coordinator): they have no card pictures, so the player could not field them and Recruit showed blank boxes. Turn the two switches on when `Assets/UI/Resources/Cards/<hero>` and `art` in `Kit.cs` are there. The old `Everybody()` lists only heroes with a card.
+- **Story progress of 1.31:** fights are saved by number, so a player who had won the old eight sees the new chapters 1 to 8 as won and goes on at 9. Nothing is lost or paid twice (second review). Not changed.
+- **Join clashes:** the chapter page is the Interface lead's (any number of worlds); the chapter branch's own world tabs were left out. The patch notes are the UI writer's.
+- **After a release from a worktree:** in the main folder run `git pull --ff-only`.
+
 ## From the version after 1.31: three checks (owner, 30 December: "do it")
 
 `Teams/rules/testing.md`, "Before a release". After the demo fight: `bash Tools/three.sh fight <project folder>`; also `bash Tools/three.sh saves`; after publishing `bash Tools/three.sh update`. No `touch`, page or picture run holds a release; they run afterwards. This stands over older steps below. Start a heavy step through `.claude/scripts/heavy.py`.
