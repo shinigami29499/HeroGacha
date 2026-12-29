@@ -1,3 +1,13 @@
+# 27 1.26 2026-12-29
+- Lielle: a new assassin you can draw with recruit tickets. Recruiting and the gem shop are now open.
+- Sound: fights and buttons can now be heard. Switch it off or turn it down in Settings.
+## Heroes
+- Lin: her chance to evade is now 25% instead of 40%.
+- Lin, Fire Dome: she can use it again after 10 seconds instead of 7.
+## Fight
+- Attack and defense bonuses are now stacks. Each stack is worth 1%, and plus and minus cancel out.
+- Ultimates: slide from the picture onto the field to choose where yours goes.
+
 # 26 1.25.1 2026-12-29
 - Home: the first screen is now one painted view, with the menu at its right edge.
 ## Heroes
