@@ -10,6 +10,8 @@ import os, re, subprocess, sys, wave
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
+sys.dont_write_bytecode = True
+from synth import VOICE, voice
 
 ROOT = Path(__file__).resolve().parent.parent
 RATE = 32000
@@ -80,25 +82,10 @@ def played(kind, note, length, back):
     return resample_poly(x, RATE, music.RATE)
 
 
-# The first instant of a blow, by what strikes: lowest and highest Hz of the noise, how fast it is gone (ms), tones that ring for a moment (Hz), dB against the blow.
-SNAP = {"EvaBlade": (4500, 12500, 5, (3600, 5700), -3), "EvaParry": (3500, 12000, 10, (2700, 4400, 7100), -2), "EvaWeak": (3500, 11000, 9, (3100, 5200), -3), "MorShot": (1100, 4200, 4, (), -6), "MorMark": (1000, 3800, 5, (), -6), "MorVolley": (1100, 4500, 6, (), -5), "AngelShot": (3000, 8000, 3, (), -9), "AngelBeam": (4000, 11000, 6, (), -7), "MorHit": (1200, 3800, 6, (), -3), "WolfBite": (1500, 5200, 6, (), -2), "WolfMaul": (1000, 4000, 12, (), -2), "WolfRend": (2500, 8500, 7, (), -3),
-        "AngelSlam": (1500, 7500, 16, (2350, 3500), -2), "AngelSpear": (3000, 10000, 6, (2900, 4700), -4), "AngelBash": (1500, 6000, 10, (1100, 1900), -2), "AngelHit": (3500, 9000, 6, (), -6), "AngelFall": (3500, 12000, 14, (3100, 4900), -2),
-        "LinPunch": (1800, 5200, 7, (), -1), "LinKick": (1300, 4200, 10, (), -1), "LinCounter": (1500, 5000, 14, (), -3), "LinSlam": (1200, 5500, 16, (), -1), "DomeHit": (900, 3200, 9, (620,), -2), "DomeBurst": (1500, 6500, 14, (), -3),
-        "LielleBlade": (5000, 12500, 6, (4300, 6900), -4), "LiellePierce": (4500, 12000, 8, (3900, 6400), -4), "LielleFall": (4000, 12000, 12, (3500, 5900), -5), "Critical": (2600, 9000, 6, (), 0), "Block": (900, 3000, 8, (), -1), "HeroFalls": (900, 2600, 12, (), -5),
-        "FoeHit": (500, 1700, 9, (), -4), "FoeShotHit": (3000, 9000, 7, (), -4), "GiantHit": (700, 2600, 14, (), -1), "FoeFalls": (900, 2800, 10, (), -4), "CrushLands": (900, 5000, 18, (), 0), "CrushStopped": (2500, 10000, 12, (2900, 4700), -3), "Press": (1100, 3600, 4, (1450,), 1),
-        "Tap": (1400, 4200, 3, (), -4), "Tick": (1800, 5000, 2, (), -4), "HeroSet": (1000, 3200, 4, (), -3)}
-
-
-def snap(sound, n, which):
-    low, high, ms, tones, gain = SNAP[sound]; m = min(n, int(.12 * RATE)); t = np.arange(m) / RATE; r = np.random.default_rng(which * 7 + len(sound)); f = np.fft.rfftfreq(m, 1 / RATE)
-    x = np.fft.irfft(np.fft.rfft(r.standard_normal(m)) * (f > low * r.uniform(.9, 1.1)) * (f < high), m); x = x / np.abs(x).max() * np.exp(-t / (ms / 1000)); x += sum(.3 * np.sin(2 * np.pi * h * r.uniform(.97, 1.03) * t) * np.exp(-t / (ms / 350)) for h in tones)
-    x[:16] *= np.linspace(0, 1, 16); out = np.zeros(n); out[:m] = x / np.abs(x).max(); return out, 10 ** (gain / 20)
-
-
-def strike(mix, sound, which):
-    """The blow stands at the very beginning: what swells up before its strongest point is shortened, then the first instant is laid on top."""
+def onset(mix):
+    """The blow stands at the very beginning: what swells up before its strongest point is shortened."""
     e = np.sqrt(np.convolve(mix * mix, np.ones(96) / 96, "same")); top = int(np.argmax(e[:int(.14 * RATE)])); mix = mix[max(0, top - int(.006 * RATE)):].copy(); go = min(len(mix), int(.004 * RATE)); mix[:go] *= np.linspace(0, 1, go) ** .5
-    first, gain = snap(sound, len(mix), which); return mix + first * gain * np.abs(mix).max()
+    return mix
 
 
 def lengths():
@@ -137,6 +124,8 @@ def make(job):
     mix -= mix.mean(); heard = np.nonzero(np.abs(mix) > np.abs(mix).max() * .004)[0]; mix = mix[max(0, heard[0] - 32):heard[-1] + 1]
     if sound in BLOWS:
         e = np.sqrt(np.convolve(mix * mix, np.ones(160) / 160, "same")); mix = mix[max(0, int(np.argmax(e > .7 * e.max())) - 320):]
+        mix = onset(mix)
+    if sound in VOICE: mix = voice(sound, int(name.rsplit("-", 1)[1]), mix, most)
     if sound in ECHO:
         size = int(3 * ECHO[sound] * RATE); air = np.random.default_rng(int(name[-1])).standard_normal(size) * np.exp(-np.arange(size) / (ECHO[sound] * RATE)); air[:int(.02 * RATE)] = 0; air /= np.sqrt((air * air).sum())
         k = len(mix) + size; end = min(k, int(most * RATE)); mix = np.pad(mix, (0, k - len(mix))) + .35 * np.fft.irfft(np.fft.rfft(mix, k) * np.fft.rfft(air, k), k); mix = mix[:end]
@@ -144,7 +133,6 @@ def make(job):
     if loud(phone(mix)) < loud(mix) - 3:          # a deep blow gets overtones of its lowest part only, so that a phone can play it and the rest stays clean
         f = np.fft.rfftfreq(len(mix), 1 / RATE); low = np.fft.irfft(np.fft.rfft(mix) / (1 + (f / 180) ** 4), len(mix)); over = np.tanh(3.5 * low / max(np.abs(low).max(), 1e-9))
         over = np.fft.irfft(np.fft.rfft(over) * np.clip((f - 150) / 100, 0, 1) / (1 + (f / 900) ** 4), len(mix)); mix = mix + .7 * over; mix /= np.abs(mix).max()
-    if sound in SNAP: mix = strike(mix, sound, int(name.rsplit("-", 1)[1]))
     for _ in range(5): mix = smaller(mix * 10 ** (min(6, LOUD - loud(phone(mix))) / 20))          # turning peaks down costs loudness, so it is asked for again
     if sound in RISES: mix *= 10 ** (np.linspace(RISES[sound], 0, len(mix)) / 20); mix *= 10 ** ((LOUD - loud(phone(mix))) / 20); mix = smaller(mix)          # it grows until the blow
     go = int(ATTACK[sound] * RATE) if sound in ATTACK else min(48, len(mix) // 8); mix[:go] *= np.linspace(0, 1, go); end = 960 if sound in RISES else min(int(.35 * len(mix)), int(.4 * RATE)); mix[-end:] *= np.cos(np.linspace(0, np.pi / 2, end)) ** 2
