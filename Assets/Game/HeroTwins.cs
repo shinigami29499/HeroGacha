@@ -123,7 +123,7 @@ public partial class Hero
     }
     IEnumerator Falls_()
     {
-        Snows++; var at = Snows_(chosen); Areas.Show(Areas.Kind.Attack, Areas.Sign.None, at, SnowWide, .5f); SpiritArt.Snow(Armed ? Frame.Spirit.Bow : Drawn + Vector3.up * .8f, at, SnowWide, .5f); yield return new WaitForSeconds(.5f); FollowCam.Kick(.2f);
+        Snows++; var at = Snows_(chosen); Areas.Show(Areas.Kind.Attack, Areas.Sign.Smoke, at, SnowWide, .5f); SpiritArt.Snow(Armed ? Frame.Spirit.Bow : Drawn + Vector3.up * .8f, at, SnowWide, .5f); yield return new WaitForSeconds(.5f); FollowCam.Kick(.2f);
         foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SnowWide) { var s = Strong(Snow_); s.damage *= 1 + SnowMore * (1 - f.Health / f.maxHealth); f.Hurt(this, s, f.Drawn + Vector3.up * .6f); }
     }
 
