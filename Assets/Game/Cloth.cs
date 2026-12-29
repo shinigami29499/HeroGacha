@@ -29,7 +29,7 @@ public partial class Cloth : MonoBehaviour
     }
 
     readonly List<Sheet> sheets = new();
-    Matrix4x4 before;
+    Matrix4x4 before; Fighter who; Vector3 flown;          // flown: how far the angel was off her place in the last picture (Fighter.Raised)
 
     void Start()
     {
@@ -78,7 +78,7 @@ public partial class Cloth : MonoBehaviour
             }
             sheets.Add(s); if (cloak) Cape = s.now;
         }
-        before = transform.localToWorldMatrix;
+        before = transform.localToWorldMatrix; who = GetComponent<Fighter>();
     }
 
     void LateUpdate()
@@ -87,7 +87,7 @@ public partial class Cloth : MonoBehaviour
         if (dt <= 0) return;
         var carry = transform.localToWorldMatrix * before.inverse;
         bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0;
-        before = transform.localToWorldMatrix;
+        before = transform.localToWorldMatrix; var up = who ? who.Raised : Vector3.zero; var by = (up - flown) * Fighter.Flies; flown = up;
         if (hers != null) Drape(carry, flip, dt);
         foreach (var s in sheets)
         {
@@ -95,7 +95,7 @@ public partial class Cloth : MonoBehaviour
             for (int i = 0; i < s.now.Length; i++)
             {
                 s.aim[i] = s.anchor.TransformPoint(s.rest[i]);
-                float along = flip ? 1 : s.along;
+                float along = flip ? 1 : s.along; s.now[i] += by; s.last[i] += by;
                 s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along); s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along);
                 if ((s.now[i] - s.aim[i]).sqrMagnitude > .6f) s.now[i] = s.last[i] = s.aim[i];
             }

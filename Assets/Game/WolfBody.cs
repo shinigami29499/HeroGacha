@@ -46,6 +46,8 @@ public class WolfBody : MonoBehaviour
         Hang("Tail_", 9, true); for (int c = 0; B("Mane_" + c + "_0") != null; c++) Hang("Mane_" + c + "_", 14, false);
     }
 
+    /// <summary>So much of such a move is over when it does what it is for.</summary>
+    public const float Draws = .32f;
     /// <summary>Something it does that is no blow, for so many seconds: "howl", "smoke".</summary>
     public void Act(string name, float seconds) { act = name; acted = Time.time; actFor = Mathf.Max(.1f, seconds); }
 
@@ -58,8 +60,24 @@ public class WolfBody : MonoBehaviour
         var shown = Who.Shows; var at = Who.Drawn; at.y += shown.high; if (!started || (at - was).sqrMagnitude > 2.2f) Begin(at);
         var step = at - was; was = at; step.y = 0; moving = Vector3.Lerp(moving, step / dt, 1 - Mathf.Exp(-14 * dt)); speed = moving.magnitude;
         Turn(shown, dt); Choose(shown, dt); rising = Mathf.Lerp(rising, (at.y - high_) / dt, 1 - Mathf.Exp(-20 * dt)); high_ = at.y; up_ = Mathf.MoveTowards(up_, shown.high > .02f ? 1 : 0, dt * 8);
-        transform.SetPositionAndRotation(at, Quaternion.AngleAxis(yaw, Vector3.up)); Trunk(dt); Slid = Under = Hovers = 0; Standing = 0; Step(at, dt); for (int i = 0; i < 4; i++) Stretch(legs[i], i, dt); foreach (var t in trails) Follow(t, dt);
+        transform.SetPositionAndRotation(at, Quaternion.AngleAxis(yaw, Vector3.up)); Trunk(dt); Slid = Under = Hovers = 0; Standing = 0; Step(at, dt); for (int i = 0; i < 4; i++) Stretch(legs[i], i, dt); foreach (var t in trails) Follow(t, dt); Smokes(shown, dt);
     }
+
+    // ---------------------------------------------------------------- what it is made of
+
+    float thick_;
+    /// <summary>Smoke leaves it at the mane, along the back, at the tail and at the paws, and its eyes burn (SpiritArms.cs). It lies back in a run, stands high when the wolf is angry, and thins when the wolf lies.</summary>
+    void Smokes(in Fighter.Seen shown, float dt)
+    {
+        float hides = Who.Unseen ? .25f : shown.gone ? 0 : shown.lies ? .5f : 1; thick_ = Mathf.MoveTowards(thick_, hides, dt * 4); if (thick_ <= 0) return; var root = transform.rotation; Vector3 up = Vector3.up, behind = root * Vector3.back, air = -moving; float wild = 1 + .5f * now.mane; int own = 0;
+        foreach (var t in trails) { if (t.tail) for (int k = 2; k < t.bone.Length; k += 2) Leaves(t.bone[k].t.position, (t.way[k] + up * .25f).normalized, .46f, .13f); else { int k = t.bone.Length - 1; Leaves(t.bone[Mathf.Min(1, k)].t.position, (t.way[k] + up * .35f).normalized, .34f * wild, .10f); } }
+        for (int i = 0; i < 3; i++) { var b = i == 0 ? chest : i == 1 ? spine1 : spine0; if (b == null) continue; var over = b.t.rotation * Quaternion.Inverse(b.rest); Leaves(b.t.position + over * new Vector3(0, .16f * size, 0), (over * up * .8f + behind * .8f).normalized, .40f * wild, .13f); }
+        foreach (var l in legs) Leaves(l.d.t.position, (up * .8f + behind * .5f).normalized, .22f, .08f);
+        var skull = head.t.rotation * Quaternion.Inverse(head.rest); for (int s = -1; s < 2; s += 2) SpiritArt.Eye(head.t.position + skull * (new Vector3(s * EyeOut, EyeUp, EyeAhead) * size), .05f * size, shown.gone ? 0 : Mathf.Clamp01(thick_ * 1.4f), s);
+        void Leaves(Vector3 at, Vector3 way, float far, float wide) => SpiritArt.Plume(at, way, far * size, wide * size, air, thick_, own++ * 1.7f);
+    }
+    /// <summary>Where the eyes are, seen from the bone of the head: aside, up, ahead, metres. Of the stand-in, until the model is there.</summary>
+    const float EyeOut = .062f, EyeUp = .055f, EyeAhead = .115f;
 
     void Begin(Vector3 at)
     {
@@ -85,7 +103,7 @@ public class WolfBody : MonoBehaviour
         if (shown.lies || shown.gone) { WolfMoves.Lies.CopyTo(goal); fast = 9; }
         else if (shown.flies) { WolfMoves.Floats.CopyTo(goal); goal.chest.y += Mathf.Clamp(rising * .07f, -.28f, .28f); fast = 12; }
         else if (strikes) { WolfMoves.At(WolfMoves.Of(shown.pose, count), rest, shown.draws, shown.holds, shown.leaves, goal); fast = 60; }
-        else if (act != null && since < 1) { WolfMoves.At(WolfMoves.Of(act, 0), rest, Mathf.Clamp01(since / .32f), since * 3, Mathf.InverseLerp(.80f, 1, since), goal); if (act == "howl") goal.head += 3 * Mathf.Sin(beat * 19); fast = 40; }
+        else if (act != null && since < 1) { WolfMoves.At(WolfMoves.Of(act, 0), rest, Mathf.Clamp01(since / Draws), since * 3, Mathf.InverseLerp(.80f, 1, since), goal); if (act == "howl") goal.head += 3 * Mathf.Sin(beat * 19); fast = 40; }
         else if (shown.hurt) { WolfMoves.Flinches.CopyTo(goal); fast = 30; }
         else if (shown.dizzy) { Beast.Mix(WolfMoves.Dazed, WolfMoves.Dazed, 0, goal); goal.roll += 7 * Mathf.Sin(beat * 2.4f); goal.hips.x += .05f * Mathf.Sin(beat * 2.4f + 1); goal.neck += 6 * Mathf.Sin(beat * 1.7f); fast = 9; }
         else if (shown.ducks) { WolfMoves.Ducks.CopyTo(goal); fast = 22; }

@@ -379,6 +379,8 @@ public partial class Fighter : MonoBehaviour
     protected virtual Pose Shelter => Poses.Cover;
     /// <summary>A pose held for a moment while standing, instead of the stance; null: none.</summary>
     protected virtual Pose Still => null;
+    /// <summary>How fast she gets into it, as in ShelterSpeed.</summary>
+    protected virtual float StillSpeed => 12; Pose Held_(Pose still, ref float speed) { speed = StillSpeed; return still; }
 
     /// <summary>Lin holds herself like a boxer; everybody else as before.</summary>
     bool Boxes => this is Hero { Class: Job.Warrior };
@@ -395,6 +397,10 @@ public partial class Fighter : MonoBehaviour
     protected virtual Pose Resting => Poses.Guard; protected virtual Pose Sunken => Poses.Sink; protected virtual Pose Winning => Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_);
     /// <summary>What this body does with its arms over a walk or a run.</summary>
     protected virtual Pose Carries(Pose run) => run;
+    /// <summary>Metres her body is drawn away from her place, high in the air: the angel who rises and comes down. A look only.</summary>
+    protected virtual Vector3 Raised_ => Vector3.zero; public Vector3 Raised => Raised_;
+    /// <summary>So much of that way cloth and hair go along; with all of it left behind, the skirt of somebody who falls out of the sky would stand on end.</summary>
+    public const float Flies = .97f;
     /// <summary>How fast the body gets into that pose: 24 takes about .12 s, 12 about .25 s.</summary>
     protected virtual float ShelterSpeed => 24;
 
@@ -440,7 +446,7 @@ public partial class Fighter : MonoBehaviour
             var first = guarded ? current == "body" ? LinFold : LinReel : current == "body" ? Poses.Fold : Poses.Reel; if (harshly && hurting < .16f) first = Poses.Harsh(first, Stance, guarded ? 1.9f : 1.2f);
             goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f || guarded ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
-        else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Poses.Bounce(beat + home, goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
+        else if (Alive && current == "idle") goal = Still is { } still ? Held_(still, ref speed) : Boxes ? Poses.Bounce(beat + home, goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
         else if (current == "win") { goal = poser.Blade != null || poser.Spirit != null ? Upright(Winning, dt) : Winning; speed = 9; }
         if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
@@ -448,9 +454,9 @@ public partial class Fighter : MonoBehaviour
         if (goal != null && dt > 0) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));          // paused, the step is nothing: no new pose for it
         bool own = blow != null || goal != null || duck != null || Runs;
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
-        if (posed <= 0) { pose = Stance; hips.position += Vector3.up * lift + Shift; return; }
-        hips.position += Shift;
-        var shown = blow == null && current == "idle" && !Skims ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give); poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift);
+        if (posed <= 0) { pose = Stance; hips.position += Vector3.up * lift + Shift + Raised_; return; }
+        hips.position += Shift + Raised_;
+        var shown = blow == null && current == "idle" && !Skims && Raised_ == Vector3.zero ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give); poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift, Raised_);
         if (blow == null || poser.Blade != null || poser.Spirit != null) return;          // a blade is long enough, and it would grow with the hand
         // The hitting hand or foot comes towards us: it grows, and the limb gets longer than it is.
         Throw(blow, out float out_); out_ *= strike.heavy ? 1 : .75f; if (out_ <= .01f || blow.part is Blow.Part.LeadKnee or Blow.Part.RearKnee) return;
@@ -564,6 +570,8 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>At the first picture, when the body wears what it will wear (Arena.Of). One copy of each material for this body. The outline pass of a material without a line
     /// throws every pixel away (Toon.shader, clip): switched off it is one draw less for each, and the picture is the same. The eight parts of a face have none.</summary>
+    /// <summary>Another body of the same fighter (FormBody.cs): it is lit, tinted and dissolved like the first one. To be called while she wakes.</summary>
+    protected void Joins_(GameObject model) { var more = model.GetComponentsInChildren<SkinnedMeshRenderer>(true); var all = new Renderer[skins.Length + more.Length]; skins.CopyTo(all, 0); more.CopyTo(all, skins.Length); skins = all; }
     void Copy() => own = Copies(skins, out first);
     /// <summary>The same for any body. The caller destroys the copies; worn: what each part wore before.</summary>
     public static Material[] Copies(Renderer[] skins, out Material[][] worn_)

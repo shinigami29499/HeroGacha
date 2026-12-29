@@ -166,7 +166,7 @@ public partial class Hero
         int me = Scene_(); Ranked foe = Prize ? Prize : told && Foe.Crusher ? Foe.Crusher : Thickest_(transform.position, 99, VeilWide, out _); if (!foe) { Power = 1; Over_(me); yield break; }
         Veils++; var mor = Twin; int hers = mor.Scene_(); float run = HopTime(Flat(foe.transform.position - transform.position).magnitude); Acts("doom", run, foe.transform.position, foe); bool there = false; Hop_(() => foe ? At_(foe, false) : Flat(transform.position), run, true, () => there = true); while (On_(me) && !there) yield return null;
         if (!On_(me) || !foe || !foe.Alive) { if (foe == null || !foe.Alive) foe = Alive ? Thickest_(transform.position, 6, VeilWide, out _) : null; if (!foe || !Alive) { Over_(me); mor.Over_(hers); yield break; } }
-        foe.Stand(VeilHold); chosen = foe; look_ = 1; Over_(me); mor.StartCoroutine(mor.Volleys_(hers, Flat(foe.transform.position)));
+        foe.Stand(VeilHold); chosen = foe; look_ = 1; Over_(me); Sign(EvamorMoves.Dooms, .7f, true); mor.StartCoroutine(mor.Volleys_(hers, Flat(foe.transform.position)));
     }
     IEnumerator Volleys_(int me, Vector3 at)
     {
