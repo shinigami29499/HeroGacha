@@ -16,13 +16,10 @@ public partial class Hud
             Made.Spirit => ("aura", new Color(.86f, .82f, 1), new Color(.56f, .50f, .74f)),
             _ => ("burn", Gold, Fire),
         };
-        string key = "element." + e.ToString().ToLowerInvariant();
-        return (sign, Has(key) ? Said(key) : e.ToString(), tone, strip);
+        return (sign, Said("element." + e.ToString().ToLowerInvariant()), tone, strip);
     }
     /// <summary>The element of a hero.</summary>
     static (string sign, string word, Color tone, Color strip) Element(Kit k) => Look(k.element);
-    /// <summary>What a hit of this element does more, or less, as written beside the sign of the other element.</summary>
-    static string Edge_(int sign) => (sign > 0 ? "+" : "-") + Mathf.RoundToInt(Elements.Edge * 100) + "%";
     static readonly Color Weaker = new(.66f, .70f, .80f);
 
     // ---------------------------------------------------------------- beside the health bar of an enemy
@@ -68,39 +65,38 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the page before a fight
 
-    /// <summary>The elements of the enemies of a story fight, right-aligned at x right: the one most of them and the giant have first.</summary>
-    void Foretell(RectTransform on, float right, float y, int fight)
+    /// <summary>The heading and the elements of the enemies of a story fight, one line: the one most of them and the giant have first.</summary>
+    void Foretell(RectTransform on, float x, float y, int fight)
     {
-        var (most, some) = Elements.Of(fight); float x = right;
-        void Put_(Made e) { var look = Look(e); float w = Wide(look.word, 30); x -= w; Word(At(on, x, y, w + 4, 44), look.word, 30, look.tone, thick: true); x -= 48; Sign(At(on, x, y + 2, 40, 40), look.sign, look.tone); x -= 24; }
-        if (some != most) Put_(some); Put_(most);
+        var (most, some) = Elements.Of(fight); string head = Said("element.foes"); Word(At(on, x, y + 2, Wide(head, 30) + 4, 40), head, 30, Dim); x += Wide(head, 30) + 28;
+        void Put_(Made e) { var look = Look(e); float w = Wide(look.word, 30); Sign(At(on, x, y + 2, 40, 40), look.sign, look.tone); Word(At(on, x + 48, y, w + 4, 44), look.word, 30, look.tone, thick: true); x += 48 + w + 24; }
+        Put_(most); if (some != most) Put_(some);
     }
 
-    /// <summary>On a hero's card before a fight: more damage against which of the coming elements, less against which. Nothing if neither.</summary>
-    void Matched(RectTransform card, float x, float y, Made hero, int fight)
+    /// <summary>On a hero's card before a fight: "Strong" or "Weak" beside the sign of each coming element it is true of. Nothing if neither. Two that do not fit side by side stand one above the other.</summary>
+    void Matched(RectTransform card, float wide, float x, float y, Made hero, int fight)
     {
-        var (most, some) = Elements.Of(fight);
+        var (most, some) = Elements.Of(fight); float from = x;
         void Chip(Made foe)
         {
-            int sign = Elements.Sign(hero, foe); if (sign == 0) return; var look = Look(foe); string edge = Edge_(sign); float w = Wide(edge, 30), all = w + 48;
+            int sign = Elements.Sign(hero, foe); if (sign == 0) return; var look = Look(foe); string said = Said(sign > 0 ? "element.strong" : "element.weak"); float w = Wide(said, 30), all = w + 48;
+            if (x > from && x + all > wide - 8) { x = from; y -= 54; }
             var r = At(card, x, y, all, 46); Flat(r, A(Night, .86f)).Round(12); if (sign > 0) Flat(At(r, 0, 0, all, 46), Gold).Round(12).Line(2);
-            Word(At(r, 10, 0, w + 4, 46), edge, 30, sign > 0 ? Gold : Weaker, thick: true); Sign(At(r, w + 14, 9, 28, 28), look.sign, look.tone); x += all + 8;
+            Word(At(r, 10, 0, w + 4, 46), said, 30, sign > 0 ? Gold : Weaker, thick: true); Sign(At(r, w + 14, 9, 28, 28), look.sign, look.tone); x += all + 8;
         }
         Chip(most); if (some != most) Chip(some);
     }
 
     // ---------------------------------------------------------------- the page of a hero
 
-    /// <summary>Two lines at the head of her panel: what her element beats and what it fears, each with the sign and word of that element. x right: their right end.</summary>
+    /// <summary>Two lines at the head of her panel: what her element is strong against and what it is weak against, each with the sign of that element. x right: their right end.</summary>
     void Matchup(RectTransform on, float right, float y, Made hero)
     {
         for (int i = 0; i < 2; i++)
         {
-            int sign = i == 0 ? 1 : -1; var other = i == 0 ? Elements.Beats(hero) : Elements.Fears(hero); if (other == Made.None) continue;
-            var look = Look(other); string edge = Edge_(sign), key = sign > 0 ? "element.strong" : "element.weak", said = Has(key) ? Said(key) : "";
-            float x = right - Wide(look.word, 30), top = y + i * 42; Word(At(on, x, top, Wide(look.word, 30) + 4, 40), look.word, 30, look.tone, thick: true);
-            x -= 40; Sign(At(on, x, top + 4, 32, 32), look.sign, look.tone); x -= Wide(edge, 30) + 12; Word(At(on, x, top, Wide(edge, 30) + 4, 40), edge, 30, sign > 0 ? Gold : Weaker, thick: true);
-            if (said != "") { x -= Wide(said, 30) + 14; Word(At(on, x, top, Wide(said, 30) + 4, 40), said, 30, Dim); }
+            var other = i == 0 ? Elements.Beats(hero) : Elements.Fears(hero); if (other == Made.None) continue;
+            var look = Look(other); string said = Said(i == 0 ? "element.beats" : "element.fears", look.word); float w = Wide(said, 30), top = y + i * 42;
+            Sign(At(on, right - 32, top + 4, 32, 32), look.sign, look.tone); Word(At(on, right - 44 - w, top, w + 4, 40), said, 30, i == 0 ? Gold : Weaker, thick: true);
         }
     }
 }

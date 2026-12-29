@@ -18,3 +18,4 @@
 - Merged both branches (commit dbce7ba3); one conflict in `HudBook.cs`, the Interface screen kept. It compiles.
 - Signs drawn and looked at in a picture; the older signs on the sheet are unchanged.
 - Built the hero element, the filter, the enemy sign with its mark, the page before a fight and the hero page. It compiles.
+- Joined the Interface branch with 1.31 and the ready element rule (b633d7f0), used the writer's words, and made the class filter one chip per class. The simulator builds, the game compiles and the comment check passes.
