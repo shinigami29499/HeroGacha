@@ -4,7 +4,7 @@ locks locks 4 100 mixed
 stacks stacks
 lielle lielle 24
 guard guard
-vow vow 4
+vow vow 6
 fate fate 0 4
 aimed aimed 40
 aims aims check
@@ -28,3 +28,4 @@ hall hall
 edge edge 4 120
 frost frost 8
 parry parry 8
+stars stars 8
