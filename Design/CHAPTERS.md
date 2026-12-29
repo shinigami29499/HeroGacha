@@ -17,7 +17,7 @@ All enemies have 70 % of the usual health, so that a round stays short; chapter 
 
 ## Who wins
 
-Heroes at the level of the chapter's number, as the story alone pays for (`Amounts.cs`). Chapters 3 to 8 were measured again on 29 December 2026 with the columns (`COLUMNS.md`) and the stronger start values: 64 new fights for each value of AUTO in the usual line-up 1, 1, 1, 2, 3 (give or take 12), 32 for each of the other two in 1, 1, 1, 1, 3 (give or take 12). Chapters 1 and 2 are from before, 24 fights each. The seconds are from before as well.
+Heroes at the level of the chapter's number, as the story alone pays for (`Amounts.cs`). Chapters 3 to 8 were measured again on 29 December 2026 with the columns (`COLUMNS.md`) and the stronger start values: 64 new fights for each value of AUTO in the usual line-up 1, 1, 1, 2, 3 (give or take 12), 32 for each of the other two in 1, 1, 1, 1, 3 (give or take 16 at most). Chapters 1 and 2 are from before, 24 fights each. The seconds are from before as well.
 
 | Chapter | Level | Never | AUTO | Well | Seconds a round | Longest round |
 |---|---|---|---|---|---|---|
