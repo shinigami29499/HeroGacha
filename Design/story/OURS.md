@@ -11,28 +11,30 @@ What the story lead filled in on 28 December 2026, on the owner's order to go on
 | 3 | Do angels, monsters and knights stay? | Yes. The monsters are the Unquiet. Knights and angels have no scene yet | The Unquiet only | See 10 |
 | 4 | What brought magic back? | Whatever holds him is weakening, and the magic seeps back | No | Nothing |
 | 5 | Was his story twisted, or forgotten? | Forgotten, and retold over the ages | No | Nothing |
-| 6 | Do the hero stories belong in Story mode? | Yes, as chapters 6 to 8, and on the hero page too | Yes | Chapters 6 to 8 go |
-| 7 | Whom does the story follow? | Lin first. She meets Celestia in chapter 1, and Lielle joins in chapter 3 | Yes | The scenes are written again |
+| 6 | Do the hero stories belong in Story mode? | Yes: Lin in the night of the ember and in her village, Lielle and Celestia in the last two chapters | Yes | Those pages |
+| 7 | Whom does the story follow? | Lin first. She meets Celestia in the first chapter on the road, and Lielle joins in the second | Yes | The scenes are written again |
 | 8 | A love story of the gods now? | No, that waits for the owner | No | We write it with the owner |
 
 Whether chapters have fights is no longer open. The owner said yes to "the chapters are read, with today's fights between them" (`Teams/confirmed/game-rules.md`).
 
 ## What the scenes add
 
+The numbers of chapters in this table are the numbers of the fights (`STORYMODE.md`).
+
 | | Ours | Where | If the owner says no |
 | --- | --- | --- | --- |
-| 9 | Celestia walks an old road of eight temple courts and lights a lantern in each, so that her goddess can find the way home | All chapters | The scenes need another reason to travel |
-| 10 | The enemies are called **the Unquiet**. They woke when magic did, and they come to put out its light | The "!" line of every chapter, and chapters 1, 4, 6 and 8 | Another name goes in; the scenes stay |
-| 11 | The first human to awaken did so in the fourth court. Nobody knows who it was, only that they got away | Chapter 4 | Its first scene and its "!" line |
+| 9 | Celestia walks an old road of seven temple courts and lights a lantern in each, so that her goddess can find the way home | All chapters | The scenes need another reason to travel |
+| 10 | The enemies are called **the Unquiet**. They woke when magic did, and they come to put out its light | The "!" line of every chapter, and fights 1, 2, 4, 6 and 8 | Another name goes in; the scenes stay |
+| 11 | Taken back on 29 December 2026: the first human awakened in the fourth court. The owner drafts that story, so no scene speaks of it any more | Nowhere | Nothing |
 | 12 | Someone has paid Lielle for Celestia's life. She has not done it and has not given it up. What she chooses, and who paid, are the owner's to decide | The last line of 3 and 6, both scenes of 7 | Those lines; the rest stands |
 | 13 | Lielle says that her father taught her the sword. It is one of her lies: the palace did | Chapter 3 | One line |
 | 14 | The Unquiet take Lielle for one of their own, because of the dark that grows in her | Chapter 7, first scene | Its "!" line and two spoken lines |
-| 15 | Somebody in Lin's old village puts a lamp in a window. Nobody says who, or for whom | Chapter 6, second scene | Four lines |
+| 15 | The lamp in the window: see 73 | Chapter 6, second scene | Six lines |
 | 16 | The last court is Celestia's own temple. When its lantern burns, the colours of the old sky begin to return | Chapter 8 | Its scenes |
 | 17 | At the very end someone is walking on the road. Who it is belongs to the owner | The last line of 8 | One line |
 | 18 | The spoken lines on the hero page and in the fight | `WORLD.md`, `voices.txt` | The line goes |
-| 19 | **The Eldest,** the first of the Unquiet, is the giant of chapter 4 | Chapter 4 | Its "!" line, two spoken lines |
-| 20 | **The Lantern Eater,** which has swallowed the seven lights, is the giant of chapter 8 | Chapter 8 | Its "!" line, three spoken lines |
+| 19 | **The Eldest,** the oldest of the Unquiet, is the giant of chapter 4 | Chapter 4 | Its "!" line, two spoken lines |
+| 20 | **The Lantern Eater,** which has swallowed the six lights, is the giant of chapter 8 | Chapter 8 | Its "!" line, three spoken lines |
 | 27 | The heroes' titles, all in one form: "The", one describing word, one noun. The wish for titles is the owner's, the first picks are the coordinator's | `WORLD.md`, "Heroes, the title" | That title only |
 
 ## Evamor, the hero of two spirits
@@ -127,6 +129,23 @@ The owner's own, 29 December 2026: "Clestia. Avatar of spriit of the first dawn"
 | 66 | Nashira stepped aside and let the blades through. Whose blades they were is not told | One sentence |
 | 67 | "That was the last lesson. Trust no one." | Two sentences |
 | 68 | The mage disappeared by morning, and the court says that there never was one | The last sentence on Argenmere |
+
+## The night of the ember, and fifty years
+
+The owner's own, 29 December 2026: story mode follows time; the first chapters begin 100 years ago and wait for the owner's draft; Lin's village was destroyed 50 years ago, and that is a chapter in the middle. Older words of the owner that stay: her own fire killed the one who raised her and burned the house, and the village turned its back. The rest is ours.
+
+| | Ours | If the owner says no |
+| --- | --- | --- |
+| 69 | **Lin has not aged since that night.** She is about seventy and looks twenty. The ember knows nothing of years, and whatever it keeps warm, it keeps as it is. She takes this for a part of the punishment | One sentence each on her hero page, on the world page and in chapters 5 and 9, and Lielle's joke there |
+| 70 | This holds for Lin alone, because of the ember. Whoever awakens grows old like everybody else | Nothing; no text speaks of others |
+| 71 | On that night Lin was twenty and no child. She was small when the war came, about fifteen years earlier. So the drawings of her are right for the night as well | Two sentences in chapter 4 |
+| 72 | Her fire took her teacher and the house, and the Unquiet, drawn by the light, broke the rest of the village. Lin believes that all of it was her doing | The village falls by her fire alone: four lines in the scenes, one sentence on the world page |
+| 73 | The small girl who waved, and who has put a lamp in her window every night for fifty years | Six lines in the scenes |
+| 74 | The old woman saw lights beside Lin that night. This is why the player's whole team can fight there. Who the lights were is not told; the first dawn and the first kindness are older than Celestia and Lielle | One line |
+| 75 | The village was built up again, a little higher on the hill | The first paragraph of chapter 9 |
+| 76 | The creation and the fall of the gods are told by Celestia on the road, in the words of the legend | Two paragraphs |
+| 77 | The three waiting places, their title and their line, and the names of the parts | Other words, another number |
+| 78 | Seven lanterns, one court fewer than before, so that the night has its place among the eight fights | The numbers in the scenes |
 
 ## An earlier version
 

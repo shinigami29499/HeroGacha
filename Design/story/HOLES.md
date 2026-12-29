@@ -98,6 +98,16 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 - **30. Nashira and Lielle can stand in the same team.** The game allows it. They have no lines for it yet; `MAGE.md` keeps two.
 - **31. In chapter 3 Lielle says that her father taught her the sword.** It is still a lie, and now the player can know whom she does not want to name.
 
+## Sixth pass, 29 December 2026: fifty years
+
+- **32. Lin would be about seventy, and she is drawn young.** Mended: the ember keeps her as she was that night (`OURS.md`, 69 to 71). It holds for her alone. If every awakened human stayed young, the first one of a hundred years ago would be alive today, and that belongs to the owner's draft.
+- **33. The others.** Celestia, Lielle and the war fit. Celestia was born when the chaos had already come, and is about twenty. Lielle is about as old, and the stair in the palace is older than she is. Nashira and Mor are spirits, and Eva grew up in the spirit realm. No text gives any of them a year.
+- **34. The war between the two kingdoms** was about sixty-five years ago, if it is the one that took Lin's family. The prophecy and the Holy Council were there already, so both could fight. It also makes number 11 easier: Celestia was not born yet. Nobody at the head of either kingdom today needs to have been in it.
+- **35. "Village was destroy", and before that "all the village turn their back on her".** Both stay true: the village falls in the night, and those who are left turn their backs in the morning. That the Unquiet did the breaking is ours. If her fire did it all, the chapter is darker, and the return in chapter 9 cannot take the guilt from her.
+- **36. Three heroes fight in a night in which Lin was alone.** The player's team stands in every fight, and Celestia was not born yet. Mended by one line in chapter 9: an old woman saw lights beside her. It would be stronger if Lin really fought alone in that chapter, but that is a rule of the fight and not mine to make.
+- **37. Texts that already speak of the first awakening:** the last two paragraphs of "The world" (in the owner's own first words) and the first paragraph of "Orisande". They stay until the owner's draft is here, and are read again then. The scene in which the first human awakened in the fourth court is gone.
+- **38. The dawn, the kindness and the lights of that night.** This is only an offer: the lights could have been the first dawn and the first kindness, before they were called Celestia and Lielle. Celestia does not know who she is, so nobody in the scene guesses it.
+
 ## The three backgrounds
 
 I found nothing in Lin's, Celestia's or Lielle's background that contradicts the legend or the secret.

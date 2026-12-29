@@ -2,7 +2,14 @@
 
 Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", Orca), since 29 December 2026, 12:10, from `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (the Claude app has stopped). Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
 
-## Newest work (29 December 2026): the world's story and the spirits
+## Newest work (29 December 2026, afternoon): story mode follows time
+
+- The owner: the first chapters begin 100 years ago with the first human who awakens, **and the owner drafts them. Nothing about the first awakening or the first human is written until that draft is here.** The night of Lin's village, 50 years ago, is a chapter in the middle (`Design/story/OWNER.md`, the end).
+- [x] Written and final: `Assets/Game/Resources/chapters.txt` and `scenes.txt`, eleven places, eight of them with a fight. The plan and why it is so: `Design/story/STORYMODE.md`. Lin has not aged since that night (`OURS.md`, 69 to 78; `HOLES.md`, 32 to 38). One paragraph on the world page "The border village" and one sentence on Lin's hero page are new with it. `D:/AnimeArt/HeroGacha/work/story/world.txt` is up to date.
+- [ ] To go in: the Interface lead. **The new `chapters.txt` must not go into a build without its code,** because the game of today would show the waiting places as chapters with a fight.
+- [ ] When the owner's draft comes: write the first chapters from it, and read the texts named in `HOLES.md`, 37, again.
+
+## Before that (29 December 2026): the world's story and the spirits
 
 - **The owner reviews in the game** (29 December 2026: "Put ingame dont ask me, i review ig"). Finished texts go straight to the lead who builds them in.
 - [x] The owner's words: `Design/story/OWNER.md`, from "The silver kingdom" on.
@@ -38,24 +45,7 @@ The owner: "plz keep track of story as this is most importance think of the game
 
 ## Story mode: what the screen shows
 
-For the interface lead. These words are final and go in as they stand. A chapter opens to the text that is already written: chapters 1 to 5 are the five paragraphs of "## The world" in `Design/story/WORLD.md`, in order (the interface lead's `world.txt` is the same text), and chapters 6 to 8 are the three under "## Heroes, the long version". Word for word, nothing added.
-
-| Part | Chapter title | Its one line |
-| --- | --- | --- |
-| The Legend | When the World Was New | The gods made the world, and they did not spare their colours. |
-| The Legend | The Fall of the Gods | A man whose heart the darkness had taken lifted his hand against the gods. |
-| The Legend | The Long Quiet | The world lay gentle and still while thousands of years drifted by. |
-| The Awakening | The First Awakening | A hundred years ago someone awakened with magic, and a whisper grew into prophecy. |
-| The Awakening | A World in Chaos | Another awakened, and another, until the sleeping world woke into chaos. |
-| Heroes | The Warm Sun | War took Lin's family and her own fire took her home, yet her heart is still gentle. |
-| Heroes | Still Water | Lielle smiles so sweetly, and she has sworn never to trust again. |
-| Heroes | The Golden Child | Celestia walks in hope, and her faith in the goddess of creation has no end. |
-
-- The longest title is 22 characters and the longest line 84.
-- In the game code: `Assets/Game/Resources/chapters.txt` on `claude/interface-home` (`59a348a2`), checked here on 28 December 2026: every title, line and paragraph is word for word. It was being run in Unity, result not yet known. If this table or `WORLD.md` changes, tell the interface lead.
-- Only if the screen shows a closed place for what comes later: title **Not Yet Told**, line **This part of the story is still waiting to be told.**
-- Numbers, "Chapter", button words and the name of the mode are interface words and belong to the UI writer.
-- Chapters open one after another and have a fight each (`Teams/confirmed/game-rules.md` and the fight lead's amounts).
+The words stand in `Assets/Game/Resources/chapters.txt`, which is their source now; the table with the order is in `Design/story/STORYMODE.md`. The longest title has 22 letters and the longest line 80. A waiting place shows its title **Not Yet Told** and its line **This part of the story is still waiting to be told.** Button words, numbers and the name of the mode are interface words and belong to the UI writer.
 
 ## For a fresh session
 
