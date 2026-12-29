@@ -63,6 +63,13 @@ Name and texts: `claude/words-rally` (At Your Side, the Skill card in the help, 
 - Evamor: the wolf and the angel now have one ultimate each, and a skill that is ready again after 12 s.
 - Evamor, At Your Side: the spear angel rushes to a hurt hero, shields those nearby, and draws enemies to her.
 
+## The sisters' own columns (with the Fight lead's `fdf42a8d`)
+
+Texts: `claude/words-columns-sisters`. `team.wrong.eva` and `team.wrong.mor` are new and Interface has to show them (`HudTeam.cs` picks by the hero, which says "Ranged and support" for Eva). Patch line for the release that holds it:
+
+## Screens (heading in the notes)
+- Evamor: Eva and Mor can now stand in different columns, and each takes the bonus of her own.
+
 ## Windows self-update (sent to the Release lead, 29 December)
 
 For `claude/release-lead-5-bbf89b` (`Updates.cs`): trouble "folder" = "The game folder is locked"; the button stays "Install", and on Windows the line at Ready reads "The game will restart". Patch line, under Screens: "Windows: the game can now update itself. Unzip this version by hand, and later ones install from the game."
