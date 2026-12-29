@@ -50,8 +50,8 @@ public partial class Hud
 
         // The chapter to go on with: its name on a panel, and the one button of the page.
         const float PlateW = 620, PlateH = 226, PlateX = 350 / Size - PlateW / 2, ButtonY = PageH - MainH - 40, PlateY = ButtonY - PlateH - 40; OnTap(Flat(At(all, PlateX, Finger, PlateW, PlateY + PlateH - Finger), Clear), () => Read(next)); var plate = At(all, PlateX, PlateY, PlateW, PlateH);
-        Flat(At(plate, -10, -10, PlateW + 20, PlateH + 20), A(Color.white, .5f)).Cut(14); Flat(At(plate, 0, 0, PlateW, PlateH), A(Color.white, .96f)).Cut(8); Flat(At(plate, 0, 0, PlateW, 64), Ink).Cut(8);
-        Word(At(plate, 0, 0, PlateW, 62), Said("fight.first", next + 1), 36, Color.white, TextAnchor.MiddleCenter, true, false);
+        Flat(At(plate, 0, 0, PlateW, PlateH), A(Color.white, .9f)).Round(28);
+        Word(At(plate, 0, 14, PlateW, 52), Said("fight.first", next + 1), 30, Fire, TextAnchor.MiddleCenter, true, false);
         Word(At(plate, 24, 72, PlateW - 48, 60), now.title, (int)Mathf.Min(44, 44 * (PlateW - 60) / Wide(now.title, 44)), Ink, TextAnchor.MiddleCenter, true, false);
         var line = Word(At(plate, 30, 134, PlateW - 60, 84), now.line, 30, Ink, TextAnchor.UpperCenter, false, false, true); while (line.preferredHeight > 84 && line.fontSize > 26) line.fontSize -= 1;
         Orange(all, PlateX + (PlateW - MainW) / 2, ButtonY, true, "chapternext", Said("go"), () => Read(next));
@@ -64,7 +64,7 @@ public partial class Hud
 
         void Card(int i, Chapter c, float x, float y, float w, float h)
         {
-            var r = At(all, x, y, w, h); places["chapter" + i] = r; Slide(r, 50); bool shut = !StoryRun.Open(i); if (!shut) Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .22f)).Cut(12).Soft(24); var plate = Flat(At(r, 0, 0, w, h), shut ? Plate : A(Color.white, .96f)).Cut(12);
+            var r = At(all, x, y, w, h); places["chapter" + i] = r; Slide(r, 50); bool shut = !StoryRun.Open(i); if (!shut) Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .22f)).Round(24).Soft(24); var plate = Flat(At(r, 0, 0, w, h), shut ? A(Plate, .7f) : A(Color.white, .96f)).Round(24);
             if (shut)
             {
                 Number(At(r, 24, 24, 80, 40), (i + 1).ToString(), Lead); Sign(At(r, w / 2 - 32, 84, 64, 64), "lock", Lead); Word(At(r, 24, 168, w - 48, 90), Said("story.after", i), 28, Lead, TextAnchor.UpperCenter, false, false, true); return;
@@ -73,11 +73,11 @@ public partial class Hud
             Number(At(r, 24, 24, 80, 40), (i + 1).ToString(), Fire); var title = Word(At(r, 24, 84, w - 48, 90), c.title, 36, Ink, TextAnchor.UpperLeft, true, false, true); while (title.preferredHeight > 90 && title.fontSize > 28) title.fontSize -= 1;
             if (Art(c) is { } art)
             {
-                // The face of the hero whose chapter it is, a small square.
-                const float Face = 130; var s = Draw(At(r, w - Face - 20, h - Face - 20, Face, Face), null, new Rect(0, 0, 1, 1), Color.white).Cut(8);
-                larges.Add(new Large { page = "chapters", on = s, file = "Cards/" + art + "/portrait", part = s.part, window = 1, old = () => OldFace(0, 1) }); Flat(At(r, w - Face - 20, h - Face - 20, Face, Face), Ink).Cut(8).Line(3);
+                // The face of the hero whose chapter it is, a small circle.
+                const float Face = 130; var s = Draw(At(r, w - Face - 20, h - Face - 20, Face, Face), null, new Rect(0, 0, 1, 1), Color.white).Capsule(Face / 2);
+                larges.Add(new Large { page = "chapters", on = s, file = "Cards/" + art + "/portrait", part = s.part, window = 1, old = () => OldFace(0, 1) });
             }
-            if (i == next) Flat(At(r, 0, 0, w, h), Fire).Cut(12).Line(6);
+            if (i == next) Flat(At(r, 24, h - 26, 96, 6), Fire).Capsule(3);          // the chapter to go on with
         }
     }
 
@@ -87,10 +87,10 @@ public partial class Hud
     {
         Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen];
         var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 79, PageH - 169, "chaptercard", c.hero, art); } TopBack(all, "chapterback", Said("fight.first", chosen + 1), () => Open("chapters"), !Standing && Art(c) != null);
-        // The text on a white panel, its name on the dark bar.
+        // The text on one soft panel, its name above it.
         const float wide = 1240, from = PageW - 40 - wide, high = PageH - MainH - 150, bar = 70, left = 56, column = wide - 2 * left, top = bar + 34, room = high - top - 34;
-        var r = At(all, from, 40, wide, high); Slide(r, 50); var rim = Flat(At(r, -10, -10, wide + 20, high + 20), A(Color.white, .5f)).Cut(14); var paper = Flat(At(r, 0, 0, wide, high), A(Color.white, .96f)).Cut(8); Flat(At(r, 0, 0, wide, bar), Ink).Cut(8);
-        Word(At(r, 0, 0, wide, bar - 2), c.title, 40, Color.white, TextAnchor.MiddleCenter, true, false);
+        var r = At(all, from, 40, wide, high); Slide(r, 50); var paper = Flat(At(r, 0, 0, wide, high), A(Color.white, .92f)).Round(28);
+        Word(At(r, left, 22, column, bar - 6), c.title, 44, Ink, TextAnchor.MiddleLeft, true, false); Flat(At(r, left, bar + 18, 64, 5), Fire).Capsule(2.5f);
         var told = new List<Text>();
         Text Line(string words, Color color, bool thick) { var t = Word(At(r, left, 0, column, 40), words, 34, color, TextAnchor.UpperLeft, thick, false, true); t.lineSpacing = 1.1f; told.Add(t); return t; }
         Line(c.line, new Color(.76f, .34f, .10f), true); foreach (var p in c.text) Line(p, Ink, false);
@@ -101,7 +101,7 @@ public partial class Hud
             sum = 0; for (int i = 0; i < told.Count; i++) { told[i].fontSize = size; tall[i] = told[i].preferredHeight; sum += tall[i] + (i < told.Count - 1 ? size * .8f : 0); }
             if (sum <= room || size <= 26) break;
         }
-        float need = Mathf.Min(high, top + sum + 34), y = top; r.anchoredPosition = new Vector2(r.anchoredPosition.x, -40 - (high - need) / 2); rim.rectTransform.sizeDelta = new Vector2(wide + 20, need + 20); paper.rectTransform.sizeDelta = new Vector2(wide, need);          // the panel is as high as its text, the rest is air
+        float need = Mathf.Min(high, top + sum + 34), y = top; r.anchoredPosition = new Vector2(r.anchoredPosition.x, -40 - (high - need) / 2); paper.rectTransform.sizeDelta = new Vector2(wide, need);          // the panel is as high as its text, the rest is air
         for (int i = 0; i < told.Count; i++) { var at = told[i].rectTransform; at.anchoredPosition = new Vector2(left, -y); at.sizeDelta = new Vector2(column, tall[i]); y += tall[i] + told[i].fontSize * .8f; }
         chapterOver = sum - room;
         StoryRun.MarkRead(chosen);          // the whole chapter stands on this one page

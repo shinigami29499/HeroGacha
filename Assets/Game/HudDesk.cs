@@ -43,13 +43,6 @@ public partial class Hud
     static string Amount(int n) => n.ToString("#,0", CultureInfo.InvariantCulture);
     Slab Worth(Transform on, float x, float y, float s, Reward.Of what) => MenuSign(At(on, x, y, s, s), Worths[(int)what], WorthTones[(int)what]);
 
-    /// <summary>Signs and amounts side by side, from x on. Returns where they end.</summary>
-    float Prizes(Transform on, float x, float y, IReadOnlyList<Reward> all, float size, Color ink)
-    {
-        foreach (var r in all) { Worth(on, x, y, size, r.what); string n = Amount(r.amount); float w = Wide(n, size) + 6; Word(At(on, x + size + 10, y, w, size), n, (int)size, ink, thick: true, dark: false); x += size + 10 + w + size * .6f; }
-        return x;
-    }
-
     // ---------------------------------------------------------------- the pages
 
     readonly Dictionary<string, RectTransform> screens = new();

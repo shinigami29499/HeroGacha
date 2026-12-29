@@ -49,7 +49,7 @@ public partial class Hud
             var finger = Flat(At(r, 0, 0, Rails, high), Clear); finger.raycastTarget = true; var push = finger.gameObject.AddComponent<Rail>(); push.on = rail; push.act = v => { if (!Sound.On) return; set(Mathf.Round(v * 20) / 20); settingsShow(); };
         }
         void Part(float y, string text) { Word(At(all, 40, y, 500, 44), text, 30, Ink, thick: true, dark: false); Flat(At(all, 40, y + 54, 1840, 1.5f), Hair); Flat(At(all, 40, y + 52, 56, 5), Fire); }
-        Slab Tile(RectTransform r, float w, float h) { Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .22f)).Round(14).Soft(20); var plate = Flat(At(r, 0, 0, w, h), Color.white).Round(14); Flat(At(r, 0, 0, w, h), Hair).Round(14).Line(1.5f); return plate; }
+        Slab Tile(RectTransform r, float w, float h) { Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .22f)).Round(28).Soft(20); var plate = Flat(At(r, 0, 0, w, h), Color.white).Round(28); return plate; }
         void Switch(int i, float y, string text, string name, Func<bool> get, Action<bool> set, float w = Third, float from = 0)
         {
             var r = At(all, 40 + from + i * (w + Gap), y, w, high); places[name] = r; Tile(r, w, high); Word(At(r, 36, 0, w - 250, high), text, 30, Ink, dark: false);

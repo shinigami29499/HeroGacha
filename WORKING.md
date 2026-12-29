@@ -199,7 +199,7 @@ Find the tiers in the tool's own model list, never from memory, and take the new
 
 The column for Max was set anew on 29 December 2026 (owner: "retrace model effect even this one coor / set it to their correct model suggestion"). Before that nearly every session ran on Strong, high, whatever its work. **The main session looks at model and effort of every session when it starts one and when a version is out,** and sets them back to this table. **Never after each task:** a change of model makes the new one read the whole history again without the cache, so it is done once, at a version or with a fresh session.
 
-**Sketch first** (29 December 2026): a new hero or a new look is shown to the owner as one quick sketch; sheet, card and model come after the yes.
+**No waiting for a yes** (29 December 2026, later than and replacing "Sketch first"): a new hero or a new look is formed by the team and put into the game; the owner reviews it there (`CLAUDE.md`, "Form the idea, put it in the game").
 
 On Pro, Strong is only for one job that a lead failed twice, then it goes back. Light only if the owner allows it for that tool. Never above high.
 

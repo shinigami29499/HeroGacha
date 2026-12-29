@@ -100,8 +100,8 @@ public partial class Hud
     public const float Smallest = Least / Size;      // no text of a skill is smaller than this, in units
     const float SideW = 950, SideH = 760;          // the right side of the page
     static readonly Color Deep = new(.071f, .024f, .035f);
-    Job shown = Job.Warrior; (Job, Vector2, float, bool, bool, int) built; Func<char, bool, float, float> ruler;
-    (Job, Vector2, float, bool, bool, int) Glass() { var r = ((RectTransform)pages).rect; return (shown, r.size, pages.GetComponent<Canvas>().scaleFactor, Fights(Kit.Of(shown)), inStory, Progress.Level(shown)); }
+    Job shown = Job.Warrior; (Job, Vector2, float, bool, bool, int, int) built; Func<char, bool, float, float> ruler;
+    (Job, Vector2, float, bool, bool, int, int) Glass() { var r = ((RectTransform)pages).rect; return (shown, r.size, pages.GetComponent<Canvas>().scaleFactor, Fights(Kit.Of(shown)), inStory, Progress.Level(shown), Progress.Stars(shown)); }
 
     string heroFault = ""; int heroSkills;          // what does not fit on the page, "" if all does; how many skills it shows
 
@@ -119,10 +119,10 @@ public partial class Hud
         TopBack(all, "back", "Heroes", () => Open("heroes"), true); bookBack = places["back"]; var bar = At(all, wide - edge - 1850, 0, 1920, Finger); Where_(bar); if (HelpWay) HelpButton(bar);
 
         // Who it is, at a glance: name and title, element, class and level; the one large number at the right says how strong she is. No plates: the words stand on her own colour.
-        bool owned = Progress.Owns(shown); int level = Progress.Level(shown); float grown = Grown(level);
+        bool owned = Progress.Owns(shown); int level = Progress.Level(shown); int stars = Progress.Stars(shown); float grown = Grown(level, stars);
         var name = At(all, right, 176, SideW, 340); Slide(name, 50); float big = Mathf.Min(66, 66 * 620 / Wide(k.hero, 66)); Word(At(name, 0, 0, 640, 76), k.hero, (int)big, White, thick: true); TitleOf(name, k.hero, 2, 80, 640, 28, TextAnchor.MiddleLeft);
         Word(At(name, SideW - 300, 0, 300, 76), PowerOf(k, grown).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture), 58, Gold, TextAnchor.MiddleRight, true); Word(At(name, SideW - 300, 78, 300, 36), Said("power"), 24, Dim, TextAnchor.MiddleRight);
-        float next = 0; const float Facts = 140; Fact(e.sign, e.word, e.tone); Fact(Names[(int)k.job], k.Name, White); if (owned) Fact(null, Said("level", level), White); if (Fights(k)) { Member(name, next, Facts + 9, 28, Gold); Word(At(name, next + 38, Facts, 240, 46), "In the team", 26, Gold); }
+        float next = 0; const float Facts = 140; Fact(e.sign, e.word, e.tone); Fact(Names[(int)k.job], k.Name, White); if (owned) Fact(null, Said("level", level), White); if (owned) { for (int i = 0; i < Amounts.StarsMost; i++) { Flat(At(name, next, Facts + 13, 20, 20), i < stars ? Gold : A(White, .22f)).Cut(10); next += 25; } next += 18; } if (Fights(k)) { Member(name, next, Facts + 9, 28, Gold); Word(At(name, next + 38, Facts, 240, 46), "In the team", 26, Gold); }
         void Fact(string sign, string word, Color c) { if (sign != null) { Sign(At(name, next, Facts + 6, 34, 34), sign, c); next += 44; } Word(At(name, next, Facts, 300, 46), word, 28, c, thick: true); next += Wide(word, 28) + 44; }
         // What the hero does; in the quiet of the story what the hero says stands there instead.
         if (cut) { if (inStory && Stories.ContainsKey(k.hero)) { Flat(At(name, 0, 208, 4, 76), Fire); Fit("spoken", Word(At(name, 26, 206, SideW - 26, 80), Said("spoken." + k.hero), 29, Pale, TextAnchor.MiddleLeft), 80); } else Fit("role", Word(At(name, 0, 208, SideW, 80), Said("role." + k.hero), 27, Pale, TextAnchor.UpperLeft, wrap: true), 80); }

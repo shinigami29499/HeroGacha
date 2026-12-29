@@ -10,6 +10,13 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
+## The light of a draw (29 December 2026), branch `claude/vfx-recruit-light` from `main`
+
+- **Asked by** the Interface lead for the recruiting scene (`Design/RECRUIT.md` on `claude/interface-gacha`). It belongs on a page of the interface and runs while the fight stands still.
+- **Built:** `Omen.cs` (one square, `Wait`, `Gather(rank)`, `Open`, `Clear`, the times as constants, `Ready`, `Card`) and `Omen.shader` (whole look and movement, from four clocks). Pale blue, violet, gold; as many rings as the rank, so it can be read without the colour; gold holds its breath for half a second in the dark.
+- **Checked:** compiles; the shader compiles with the HLSL compiler of Windows; seen with the real shader in the browser (`Tools/look/omen.py`). **Not in Unity, not on a phone.** The Interface lead sees it in the Unity turn of the new page.
+- **Film and pictures:** `D:\AnimeArt\HeroGacha\work\vfx-recruit-light`.
+
 ## Where VFX stands (29 December 2026, 06:15): start here
 
 **1.25.1 is out (29 December 2026, 05:21), with ca055784.** In it: Lin's flowing fire with trails, flat burning steps, soft ground markers, rounder burning enemies, the new Fire Dome (ON; `Storm.On = false` in `Storm.cs` brings the old one back, film word `plates`), full precision in the first pass of `Crater.shader`. The critical blow is out.

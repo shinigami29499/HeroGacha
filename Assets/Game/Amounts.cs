@@ -17,9 +17,13 @@ public static class Amounts
     public const int Coins = 1000, Gems = 100, Tickets = 3, Books = 5;
     /// <summary>The heroes a new player has.</summary>
     public static readonly Job[] Starts = { Job.Warrior, Job.Healer };
-    /// <summary>The heroes that are built: every draw picks one of these, each with the same chance.</summary>
+    /// <summary>The heroes that are built: a draw can be about each of these.</summary>
     public static readonly Job[] Built = Built_();
     static Job[] Built_() { var all = new System.Collections.Generic.List<Job> { Job.Warrior, Job.Healer }; if (Lielle) all.Add(Job.Assassin); if (Evamor) all.Add(Job.Supporter); return all.ToArray(); }
+    /// <summary>Everybody has every built hero, new players and those who play already (owner, 29 December 2026: "Unlock all hero"). False: only those of Starts, the others come out of draws; whoever has one keeps her.</summary>
+    public static readonly bool Unlocked = true;
+    /// <summary>The heroes everybody has without a draw.</summary>
+    public static Job[] Given => Unlocked ? Built : Starts;
     /// <summary>The five places of the team as long as the player has not chosen.</summary>
     public static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer };
 
@@ -28,8 +32,24 @@ public static class Amounts
     /// <summary>What each level above 1 adds to attack and health: a part of the level 1 value.</summary>
     public const float Gain = .03f;
 
-    /// <summary>Shards for a second copy of a hero.</summary>
-    public const int Shards = 20;
+    /// <summary>The strength of a hero at this level with so many stars, against level 1 without any: attack and health.</summary>
+    public static float Grown(int level, int stars) => 1 + Gain * (level - 1) + StarGain * stars;
+
+    // Draws, in parts of a hundred (Design/RECRUIT.md). Great: a hero, or GreatShards of hers if the player has her already; Rare: RareShards of a hero the player has; the rest: goods. Together they are 100.
+    public const int Great = 5, Rare = 35, GreatShards = 40, RareShards = 10;
+    public static readonly (Reward gives, int part)[] Common = { (new(Reward.Of.Coins, 250), 40), (new(Reward.Of.Books, 3), 20) };
+    /// <summary>The draw with this number after the last great one is great for certain.</summary>
+    public const int SureAfter = 30;
+    /// <summary>The part of a hundred of all results about a hero that is the one's the player looks for.</summary>
+    public const int WishPart = 50;
+    /// <summary>How many can be drawn at once, and how many of the past ones are kept.</summary>
+    public const int DrawsMost = 10, DrawsKept = 50;
+    /// <summary>Tickets for so many draws.</summary>
+    public static int DrawCost(int count) => count;
+    /// <summary>Stars: how many a hero can have; the first costs StarShards, each one that many more.</summary>
+    public const int StarsMost = 5, StarShards = 20;
+    /// <summary>What each star adds to attack and health: a part of the level 1 value.</summary>
+    public const float StarGain = .04f;
 
     // Story: the chapters, the rounds of the fight after the first one and after every other one; every so many rounds a giant comes (in the endless fight too).
     public const int Chapters = 8, FirstFight = 3, StoryFight = 5, GiantEvery = 5;

@@ -31,7 +31,8 @@ public partial class Hud
         Word(At(p, 0, 0, W - 80, slipped ? 118 : 166), Said(o.won ? "result.won" : "result.lost"), slipped ? 72 : 84, Color.white, thick: true); if (slipped) Word(At(p, 0, 108, W - 80, 48), Said("result.passed"), 34, Gold);
         if (chapter >= 0 && chapter < Chapters.Count) Word(At(p, 0, 196, W - 80, 60), Chapters[chapter].title, 44, White, thick: true);
         Word(At(p, 0, 262, W - 80, 44), Said(got.Count > 0 ? "result.gained" : "result.nothing"), 32, Dim);
-        float x = 0; foreach (var r in got) { var t = At(p, x, 330, 205, 220); x += 220; Flat(t, A(Color.white, .92f)).Cut(16); Worth(t, 52, 26, 100, r.what); Climb(Word(At(t, 0, 146, 205, 56), "", 46, Ink, TextAnchor.MiddleCenter, true, false), 0, r.amount, v => "+" + Amount(Mathf.RoundToInt(v)), .4f); }
+        // What it gave, on its own light: the ground here is dark, so a soft pale glow carries the dark numbers.
+        float x = 0; int nth = 0; foreach (var r in got) { var t = At(p, x, 320, 220, 220); x += 236; Flat(At(t, 14, 10, 192, 200), A(Color.white, .88f)).Round(30); Item_(t, 14, 8, 192, r.what, r.amount, "+", null, 0); Come(t, new Vector2(0, -Rise * 1.5f), .3f + .12f * nth++); }
         // Two white buttons, and below them the one that leads on.
         const float y = 640, on = H - MainH; bool more = o.won && chapter + 1 < StoryRun.Chapters;
         bool young = Newcomer; if (!young) Press(p, 0, y, half, 104, "resulthome", Said("result.home"), Kind_.White, ToHome);

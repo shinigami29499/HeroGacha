@@ -42,7 +42,7 @@ public partial class Hud
     bool Moving()
     {
         static bool Comes(CanvasGroup g) => g && g.gameObject.activeInHierarchy && g.alpha < 1;
-        if (Fading || reels.Count > 0 || sceneMoves || Settling || tip != null && Comes(tipFade) || Touches.Alive > 0 || Comes(helpFade) || Comes(paneFade)) return true;          // reels: the moving cards
+        if (Fading || reels.Count > 0 || sceneMoves || Settling || drawBeat != Beat_.None || tip != null && Comes(tipFade) || Touches.Alive > 0 || Comes(helpFade) || Comes(paneFade)) return true;          // reels: the moving cards
         foreach (var n in notices) if (n.at && Comes(n.fade)) return true;
         if (team && team.gameObject.activeSelf) if (Walking) return true;
         pages.GetComponentsInChildren(false, lists); foreach (var list in lists) if (list.velocity.sqrMagnitude > 1) return true;          // a list that glides on
