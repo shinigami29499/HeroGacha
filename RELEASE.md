@@ -3,7 +3,7 @@
 After every finished and tested piece of work the main session runs, on committed `main`:
 
 ```powershell
-python Tools/release.py "What is new" "another line, if needed"
+D:/AnimeArt/env/Scripts/python.exe Tools/release.py "What is new" "another line, if needed"
 ```
 
 The same command then makes the Windows program of that version (owner, 28 December 2026: "build .exe as well"): a zip beside the APK in the drive (`HeroGacha-1.22-windows.zip`) and `Latest\HeroGacha-windows.zip`. Unzip the whole folder and start `Afterquiet.exe`; it opens in a window of 1600 x 900, Alt+Enter gives the whole screen. It never asks for updates. `python Tools/release.py --windows` makes it again for the last version.
@@ -26,9 +26,21 @@ A copy in the drive is looked at again for about a minute and made anew twice be
 
 If a step fails, it says `NOT RELEASED`, and the version does not change. Unity's log: `E:\Project\HeroGacha-Build\Logs\apk.log`. What the game consists of: `Build\contents.txt` in the same copy.
 
+## Small updates
+
+The owner, 29 December 2026: "I want 1 big apk and update only download next stuff". The first install is the whole APK; after that a phone loads only what changed.
+
+- An APK holds its large parts packed (the program with deflate, Unity's data with LZ4), so one changed byte changes everything behind it. `release.py` therefore packs them anew with our own packers (`Assets/Plugins/Android/Patching.java`), then aligns and signs. The APK is about 1.4 MB larger than Unity's.
+- `Tools/patch.py` compares the unpacked parts of two released files (bsdiff's idea) and writes a patch, itself packed with LZMA. Every patch is proven before it is offered: the same Java code the phone runs rebuilds the new file on this PC, byte for byte.
+- `release.py` makes patches from the three versions before (`HeroGacha-1.30-from-36.patch` in `E:\Project\HeroGacha-Releases`) and names them in `android.json` under the old build number. One that is larger than 70 % of the whole file is left out. A fault here only means no patch: the release goes on.
+- On the phone `Updates.java` loads the patch for its build, rebuilds the new APK from the installed one, checks size, SHA-256, package, signature and version, and opens Android's installer as before. Without a patch, with little space (it needs about 600 MB free for a short while) or with anything wrong it loads the whole file.
+- A phone can use patches from the first version that holds this code; that one is still loaded whole.
+- Measured on the PC, 29 December: 1.27 to 1.27.1 is 2.3 MB and 1.26.4 to 1.27 (a new hero) 23 MB, instead of 102 MB. Unity loaded data packed by our LZ4 in the Windows game. **Not tried on a phone:** how long the rebuilding takes there, and whether it has enough memory.
+- After a change of `server.py`: `server.ps1 stop`, then `server.ps1 start` (it copies the new file). `release.py --check` says so if the running server does not hand out patches.
+
 ## In the game
 
-`Updates.cs` asks at the start and then at most once an hour, and says nothing unless there is something new. The button "Check for update" (`Updates.Check()`) always answers: checking, up to date, no connection or the new version, with the time of the last answer. The Hud shows the notice on its pages, never in the fight. `Updates.java` downloads, checks size, SHA-256, package, signature and version, and opens Android's installer. A download that breaks off goes on where it stopped.
+`Updates.cs` asks at the start and then at most once an hour, and says nothing unless there is something new. The button "Check for update" (`Updates.Check()`) always answers: checking, up to date, no connection or the new version, with the time of the last answer. The Hud shows the notice on its pages, never in the fight. `Updates.java` downloads (a small update if there is one, else the whole file), checks size, SHA-256, package, signature and version, and opens Android's installer. A download that breaks off goes on where it stopped.
 
 While the game is closed Android looks about once a day, only with a connection (`UpdateJob`), and shows one quiet notification for each new version. A tap opens the game and the page "What's new" (`OpenNews`, `Updates.TakeNews()`). From Android 13 on the player has to allow notifications: asked when they tap "Check for update", or on a page at the third start.
 
