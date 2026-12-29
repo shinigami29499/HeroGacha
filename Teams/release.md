@@ -32,7 +32,7 @@ For the version after 1.29, Design is now `e7211b34` (same branch, Celestia's re
 
 ## Updates of the Windows game (owner: "also is it possible to setup update row for .exe?")
 
-Built in `14743f51` on `claude/release-lead-5-bbf89b` (not in `main`): `WindowsUpdate.cs`, `Updates.cs`, `Release.cs`, `release.py`, `server.py`, `RELEASE.md`. The update row in the game existed already, so the Interface lead has nothing to do. Tried outside Unity on a fake game: download with resume, checksum, swap, rollback with a locked file; compiles for editor, Windows and Android. Before it ships: a reviewer's pass (running), the UI writer's three lines (asked), a Unity import (the new `.meta`), a Windows build, one real update on this PC, then `server.ps1 stop` and `setup`. The first version with it is unzipped by hand.
+Built in `14743f51` on `claude/release-lead-5-bbf89b` (not in `main`): `WindowsUpdate.cs`, `Updates.cs`, `Release.cs`, `release.py`, `server.py`, `RELEASE.md`. The update row in the game existed already, so the Interface lead has nothing to do. Tried outside Unity on a fake game: download with resume, checksum, swap, rollback with a locked file; compiles for editor, Windows and Android. Before it ships: a reviewer's pass (running), (the UI writer's words are in; patch line under `## Screens`: "Windows: the game can now update itself. Unzip this version by hand, and later ones install from the game."), a Unity import (the new `.meta`), a Windows build, one real update on this PC, then `server.ps1 stop` and `setup`. The first version with it is unzipped by hand.
 
 ## Queue for the Unity window (29 December, 21:30)
 
