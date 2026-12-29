@@ -21,7 +21,7 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "Assets/UI/Resources/Ca
 MARK_FACE, MARK_EYES = ("card", (257, 128, 206, 308)), ("card", (220, 212, 280, 103))
 HEROES = {
     "lin": dict(          # her 5:7 card ("card"), 720 x 1008: one face and one band of the eyes for all five places
-        faces=[("card", (226, 166, 193, 289))], eyes=[("card", (183, 249, 280, 103))], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936),
+        faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936),
         cards=[("rising-square", (0, 0, 512, 512)), ("dome-square", (0, 0, 512, 512)), ("ember-square", (0, 0, 512, 512)), ("dragon-square", (0, 0, 512, 512))], ultimate=("dragon-square", (92, 0, 344, 512))),
     "lielle": dict(       # her 5:7 card, as Lin's
         faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936),
