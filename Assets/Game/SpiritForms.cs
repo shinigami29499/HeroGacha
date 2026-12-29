@@ -102,7 +102,6 @@ public static partial class SpiritArt
     }
     /// <summary>A stream between two places that bows to one side. head, tail: 0 .. 1 along it.</summary>
     static void Bowed(Vector3 a, Vector3 b, float bow, float tail, float head, float wide, bool dark, float gone, float own, float thin = 1) { const int Long = 18; if (head - tail < .02f) return; var side = Spirits.Across(b - a, near, Vector3.up); for (int k = 0; k < Long; k++) { float x = Mathf.Lerp(tail, head, k / (Long - 1f)); way[k] = Vector3.Lerp(a, b, x) + (side * bow + Vector3.up * (Mathf.Abs(bow) * .6f)) * Mathf.Sin(x * Mathf.PI); } Stream(Long, wide, dark, gone, own, thin); }
-    static Vector3 Middle_(Transform t) => Fighter.Spot_(t) + Vector3.up * .72f;
     static bool Stands_(Transform t) => t && (!t.TryGetComponent(out Fighter f) || f.Alive);
     /// <summary>Whoever carries this has fallen: it ends in a moment instead of standing in the air.</summary>
     static void Loses(One w, float ends = .25f) { if (Stands_(w.who) || w.broke) return; w.broke = true; w.life = Mathf.Min(w.life, w.age + ends); }

@@ -2,11 +2,12 @@ using System.Collections;
 using System.IO;
 using System.Reflection;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch, and the simulator's mode "light"): the light blow by hand that holds the feet, shown in the playground with Lin and the dummies, where the same thing can be done twice. Lines that begin with "light hit". About 30 s.</summary>
 public static class LightCheck
 {
-    static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+    static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     const float Holds = .19f, After = .8f;          // seconds after the blow in which nothing may step; seconds after that which are watched for a jump
 
     public static IEnumerator Run(StringWriter log)

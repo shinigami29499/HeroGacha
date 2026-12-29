@@ -2,12 +2,13 @@ using System;
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): the two ways a hero dodges. Way, time, where it ends, whether standing feet slide, how close the attacker is passed, the after-images, and three pictures of each.</summary>
 public static class DodgeCheck
 {
     static readonly WaitForEndOfFrame End = new();
-    static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+    static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
     public static IEnumerator Run(StringWriter log, Action<string> picture, Func<IEnumerator> busy)
     {

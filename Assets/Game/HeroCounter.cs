@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>What the warrior does out of her defence. Her class and her passive let her evade or block by chance (other classes may block by their class alone, and only block). A block of hers by chance is answered with a punch that sends a crescent of fire over everybody in front of her; an evade with one blow at the weak point. Her Fire Dome is a barrier with a strength of its own: whatever it catches is taken from that. When its time is over it only closes and she fights on (owner, 27 December 2026). When it breaks, fire bursts out of it over everybody around her. What the dome stops is its own affair and never calls the passive counter; that one rests a second after a block and a second after an evade, each for itself. The rest begins when the counter reaches somebody, who is hit, evades or blocks it; one that strikes at nobody costs no rest.</summary>
 public partial class Hero
 {
-    public const int BurnStep = 5, HitBurn = 1, BurnEvery = 2, FistBurn = 1, PointBurn = 2, SlamLevel = 1, BallStacks = 2, RainStacks = 3;          // stacks that make a level; stacks of a usual hit, and every so many hits; of the counter punch; of the blow at the weak point; levels of Dragon Flame; stacks of the mage's fireball and of a ball of her rain
+    public const int BurnStep = 5, HitBurn = 1, BurnEvery = 2, FistBurn = 1, PointBurn = 2, SlamLevel = 1;          // stacks that make a level; stacks of a usual hit, and every so many hits; of the counter punch; of the blow at the weak point; levels of Dragon Flame; stacks of the mage's fireball and of a ball of her rain
     public const float StacksLast = 6, BurnLasts = 8;                 // seconds the stacks wait for the next one; seconds one level burns, whatever comes after it: 8 give the damage of the old 6 that every hit started again (rounds of the simulator)
     public const float FistWide = 3, FistHalf = 55, CounterRest = 1, DomeStrength = 36, DomeBlast = 30, DomeBlastWide = Fx.BlastWide;          // the punch: metres, half of its opening angle in degrees; seconds until a block, or an evade, is answered again; then the barrier of her dome: damage it catches before it breaks; damage of the blast when it breaks, and how far it reaches in metres
     public const float PointFar = 2.4f;          // metres: an attacker who is farther away after an evade gets no counter
@@ -18,7 +18,7 @@ public partial class Hero
 
     float ward = -1; bool due; int hits;          // ward: seconds since she blocked by chance, -1: no; due: the dome is broken, its blast comes in the next picture; hits: usual hits that landed
     /// <summary>For the checks: she holds her arms up after a block by chance.</summary>
-    public bool Warding => ward >= 0; public static int Wards, Points;
+    public bool Warding => ward >= 0; public static int Wards;
     /// <summary>The barrier of the warrior's dome: the strength that is left, and the strength at the start (0: this one's dome has none, it only lasts its time). Both keep their last value after the dome.</summary>
     public float Barrier { get; private set; }
     public float BarrierFull { get; private set; }
@@ -42,7 +42,7 @@ public partial class Hero
     void Falls() { guard = -1; if (job != Job.Warrior) return; bool broke = Barrier <= 0; if (broke) due = Safe = true; DomeEnded?.Invoke(this, BarrierSpent, broke); }
 
     /// <summary>Under her dome Lin goes down from standing into a crouch block and holds it, breathing slowly (owner, 28 December 2026). The others stand in the common pose.</summary>
-    protected override Pose Shelter => Armed ? Guards_ : !Guarding ? job == Job.Warrior ? Arms : base.Shelter : job != Job.Warrior ? Poses.Dome : Pose.Mix(Poses.DomeCrouch, Poses.DomeBreath, .5f - .5f * Mathf.Cos(guard * 2.6f));
+    protected override Pose Shelter => Armed ? Guards_ : Hews && !Guarding ? IsveigMoves.Shields : Slices && !Guarding ? SeverineMoves.Parries.At(Right) : !Guarding ? job == Job.Warrior ? Arms : base.Shelter : job != Job.Warrior ? Poses.Dome : Pose.Mix(Poses.DomeCrouch, Poses.DomeBreath, .5f - .5f * Mathf.Cos(guard * 2.6f));
     protected override float ShelterSpeed => job != Job.Warrior ? base.ShelterSpeed : Guarding ? 12 : ward >= 0 ? Snaps : base.ShelterSpeed;
     // Her block by chance, seconds: the arms are up; the blow jolts her until here. The counter comes at Braced, as before.
     const float Up_ = .05f, Snaps = 60; bool sparks;
@@ -58,7 +58,7 @@ public partial class Hero
     void Brace(Fighter by, Vector3 point, bool shot = false, bool low = false)
     {
         Recover(); chain = 0; roll = 0; evade = -1; ward = 0; if (Class == Job.Knight) Grant(Source.SteadyShield, this, Trait.Defense, SteadyStacks, SteadyTime); beneath = low; dropped = -9; Safe = true; Face(by.transform.position - transform.position); var away = -Aim; current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block") is { } m ? m.impact - .05f : 0));
-        Sound.Play(Cue.Block); Frame.Spirit?.Meet(point); Shove(away * 2, .05f); sparks = job == Job.Warrior; if (!sparks) Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = job == Job.Warrior ? 1.4f : 0; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);          // only the warrior's block has a counter
+        Sound.Play(Cue.Block); Frame.Spirit?.Meet(point); Shove(away * 2, .05f); sparks = job == Job.Warrior; if (!sparks) Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = job == Job.Warrior ? 1.4f : 0; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Bladed ? Texts.Parry : Texts.Block, Texts.Event); if (Bladed) Parried_(by, shot);          // only the warrior's block has a counter
     }
     /// <summary>For the checks: she blocks a blow of this one by chance; she raises the dome against it.</summary>
     public void Fend(Fighter by, bool rested = true, bool shot = false) { if (rested) blockAt = -9; Brace(by, Drawn + Vector3.up * .8f, shot); } public void Rear(Fighter by) => Raise(by);
@@ -88,7 +88,7 @@ public partial class Hero
         if (weak && job == Job.Warrior && Flat(prey.transform.position - transform.position).magnitude > PointFar) { open = 0; return; }
         open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = Safe = true; Counters++; Answers++;          // safe from this picture on: what arrives in the same one would make her dodge and lose the answer
         if (job != Job.Warrior) { Attack(FistBlow, prey); return; } if (!weak) { punchRest = rest; Attack(Punch, prey); Ahead(FistWide, FistHalf); return; }
-        var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; s.rest = rest; Points++; Attack(s, prey);          // no harder a push than a usual blow of this strength
+        var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; s.rest = rest; Attack(s, prey);          // no harder a push than a usual blow of this strength
     }
 
     /// <summary>The punch lands: everybody in the crescent is hit once.</summary>

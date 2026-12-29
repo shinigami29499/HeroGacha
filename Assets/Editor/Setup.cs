@@ -34,11 +34,9 @@ public static class Setup
         Directory.CreateDirectory(Out);
         AssetDatabase.Refresh();
         Pipeline();
-        var hero = Guest.Load(Out);                     // the stand-in, as long as she is wanted
-        if (hero) Chibi.SizesForGuest();
-        else { hero = Vrm.Load(Out); if (hero && Vrm.AsIs) Chibi.SizesForBorrowed(); else if (hero) Chibi.SizesForOwnHero(); else hero = FindHero(); }
-        if (!hero) { Debug.LogError("No humanoid hero found. Import one first (Asset Store: Unity-Chan! Model)."); return; }
-        original = hero; hero = Chibi.Make(hero, Out);
+        var hero = Vrm.Load(Out);
+        if (!hero) { Debug.LogError("No hero: Assets/Design/Hero.fbx is missing or its skeleton is not valid."); return; }
+        Chibi.SizesForBorrowed(); original = hero; hero = Chibi.Make(hero, Out);
         Skeleton();
         var clips = Names.Select(n => (n.state, clip: Import(n.state, n.words))).Where(x => x.clip).ToList();
         var missing = Names.Select(n => n.state).Except(clips.Select(c => c.state)).ToArray();
@@ -67,7 +65,7 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set); Common(); Unquiet(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.OwnBodies) Sisters(); else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
+        Scene(hero, controller, set); Common(); Unquiet(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.FrostBody) Frost(); else AssetDatabase.DeleteAsset(Out + "/Resources/Isveig.prefab"); if (Hero.NightBody) Night(); else AssetDatabase.DeleteAsset(Out + "/Resources/Nashira.prefab"); if (Hero.KnightBody) Knight(); else AssetDatabase.DeleteAsset(Out + "/Resources/Severine.prefab"); if (Hero.OwnBodies) Sisters(); else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
     }
 
@@ -78,6 +76,18 @@ public static class Setup
     /// <summary>The body of Lielle from Assets/Lielle (Tools/make_lielle.py), with the rapier in her hand; the rest as for Celestia.</summary>
     [MenuItem("Game/Build Lielle")]
     public static void Assassin() => Heroine("Assets/Lielle", "Lielle");
+
+    /// <summary>The body of Isveig from Assets/Isveig (Tools/make_isveig.py), with an axe in each hand and the long chains for the throws; the rest as for Celestia.</summary>
+    [MenuItem("Game/Build Isveig")]
+    public static void Frost() => Heroine("Assets/Isveig", "Isveig");
+
+    /// <summary>The body of Nashira from Assets/Nashira (Tools/make_nashira.py); the rest as for Celestia.</summary>
+    [MenuItem("Game/Build Nashira")]
+    public static void Night() => Heroine("Assets/Nashira", "Nashira");
+
+    /// <summary>The body of Severine from Assets/Severine (Tools/make_severine.py), with the katana in her hand; the rest as for Celestia.</summary>
+    [MenuItem("Game/Build Severine")]
+    public static void Knight() => Heroine("Assets/Severine", "Severine");
 
     /// <summary>The two bodies of Evamor from Assets/Eva and Assets/Mor (Tools/make_evamor.py), with the plain shapes of their weapons on the bones that are made for them; the rest as for Celestia.</summary>
     [MenuItem("Game/Build Evamor")]
@@ -97,6 +107,17 @@ public static class Setup
         }
     }
 
+    /// <summary>What hangs on Isveig and Severine (Dangle) and the long chains of Isveig's throws (ChainLinks). The link lies beside the body as a file of its own.</summary>
+    static void Fetter(GameObject go, string from, string name)
+    {
+        if (!go.GetComponentsInChildren<Transform>(true).Any(t => t.name is "Drake_0" or "Thigh_ribbon_0")) return; go.AddComponent<Dangle>(); string file = from + "/Link.fbx"; if (!File.Exists(file)) return;
+        if (AssetImporter.GetAtPath(file) is ModelImporter { isReadable: false } m) { m.isReadable = true; m.SaveAndReimport(); }
+        var shape = AssetDatabase.LoadAssetAtPath<GameObject>(file)?.GetComponentInChildren<MeshFilter>(); if (!shape) { Debug.LogError($"{name}: no mesh in {file}"); return; }
+        var o = new GameObject("Chains") { layer = go.layer }; o.transform.SetParent(go.transform, false); o.AddComponent<MeshFilter>(); var r = o.AddComponent<MeshRenderer>(); r.enabled = false;
+        r.sharedMaterial = Mat($"{name}-Link", "Game/Toon", x => { x.SetColor("_Tint", new Color(.56f, .82f, .94f)); x.SetColor("_Shade", new Color(.62f, .72f, .92f)); x.SetColor("_Rim", new Color(.85f, .97f, 1, .8f)); x.SetFloat("_Painted", 1); x.SetFloat("_Fighter", 1); x.SetFloat("_Line", .45f); x.renderQueue = 2010; });
+        var chains = go.AddComponent<ChainLinks>(); chains.link = shape.sharedMesh; chains.shown = r;
+    }
+
     static void Heroine(string from, string name)
     {
         string folder = Out + "/" + Path.GetFileName(from); if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first"); if (!File.Exists(from + "/Hero.fbx")) { Debug.LogError(from + "/Hero.fbx is missing"); return; }
@@ -104,7 +125,7 @@ public static class Setup
         try
         {
             Vrm.Of = from; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
-            go = Body(body, name, false, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); Arm(go, from, name); var hero = go.AddComponent<Hero>(); hero.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); hero.maxHealth = 100; go.SetActive(false);
+            go = Body(body, name, false, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); Arm(go, from, name); Fetter(go, from, name); var hero = go.AddComponent<Hero>(); hero.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); hero.maxHealth = 100; go.SetActive(false);
             PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/" + name + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log(name + " is ready");
         }
         finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
@@ -313,21 +334,6 @@ public static class Setup
         finally { AnimationMode.StopAnimationMode(); UnityEngine.Object.DestroyImmediate(go); }
     }
 
-    static GameObject FindHero()
-    {
-        var all = AssetDatabase.FindAssets("t:Prefab").Concat(AssetDatabase.FindAssets("t:Model")).Distinct()
-            .Select(AssetDatabase.GUIDToAssetPath)
-            .Where(p => p.StartsWith("Assets/") && !p.StartsWith("Assets/Moves") && !p.StartsWith(Out))
-            .OrderBy(p => p.ToLowerInvariant().Contains("unitychan") ? 0 : 1).ThenBy(p => p.Length);
-        foreach (var p in all)
-        {
-            var go = AssetDatabase.LoadAssetAtPath<GameObject>(p);
-            var a = go ? go.GetComponent<Animator>() : null;
-            if (a && a.avatar && a.avatar.isHuman && go.GetComponentInChildren<SkinnedMeshRenderer>()) { Debug.Log("Hero: " + p); return go; }
-        }
-        return null;
-    }
-
     static void Pipeline()
     {
         const string r = Out + "/Renderer.asset", p = Out + "/Pipeline.asset";
@@ -425,7 +431,6 @@ public static class Setup
             r.sharedMaterials = r.sharedMaterials.Select(old =>
             {
                 if (!old) return null;
-                if (Guest.Owns(old)) return Mat($"{name}-{old.name}", "Game/Toon", m => Guest.Colour(m, old.name, old.GetTexture("_BaseMap"), foe));
                 if (Vrm.Owns(old)) return Mat($"{name}-{old.name}", "Game/Toon", m => Vrm.Colour(m, old.name, Vrm.Picture(old), foe));
                 var tex = Picture(original, old);
                 bool iris = Regex.IsMatch(old.name, "^eye_[LR]"), lash = Regex.IsMatch(old.name, "eyeline");

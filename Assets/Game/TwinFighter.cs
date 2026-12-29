@@ -27,8 +27,8 @@ public partial class Hero
     const float Changes = .22f; float angel, archer; int changedAt = -1;          // seconds from one way of standing to the other; how far she is on it
     /// <summary>How she guards herself with what she has in her hands.</summary>
     Pose Guards_ => !Elder ? EvamorMoves.MorBlocks : Afar ? EvamorMoves.AngelShuns : Angelic ? EvamorMoves.AngelBlocks : EvamorMoves.EvaBlocks;
-    /// <summary>The common shield of a knight is an arm in front; hers are blades of light or a shield of light.</summary>
-    protected override float Guarded => Armed ? 0 : base.Guarded;
+    /// <summary>The common shield of a knight is an arm in front; hers are blades of light or a shield of light, and Severine holds her katana before her.</summary>
+    protected override float Guarded => Armed || Slices ? 0 : base.Guarded;
     Pose Carries_(Pose run)
     {
         var p = Angelic || angel > 0 ? Between(EvamorMoves.Carried(run, true), EvamorMoves.Bears(run, false), EvamorMoves.Bears(run, true), false) : EvamorMoves.Carried(run, false); if (Elder && !Afar && base.Guarded > 0) p = p.Armed(Pose.Mix(p, Guards_, Mathf.SmoothStep(0, 1, base.Guarded)));

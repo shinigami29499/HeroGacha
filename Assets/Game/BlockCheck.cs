@@ -14,7 +14,7 @@ public partial class Hero
             foreach (bool hero in new[] { true, false })
                 foreach (bool shot in new[] { false, true })
                 {
-                    me.job = job; me.Kit = global::Kit.Of(job); foe.job = job; Ranked defender = hero ? me : foe, other = hero ? foe : me; defender.Put(Vector3.zero); defender.Look_(Vector3.right);
+                    me.job = job; me.Kit = global::Kit.Of(job); me.stanceEnd = 0; foe.job = job; Ranked defender = hero ? me : foe, other = hero ? foe : me; defender.Put(Vector3.zero); defender.Look_(Vector3.right);
                     float angle = Stats.Of(job).angle, chance = hero ? me.Kit.block : Stats.Of(job).block; string wrong = null;
                     for (int degrees = -180; degrees <= 180 && wrong == null; degrees += 5)
                     {

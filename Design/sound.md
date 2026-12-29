@@ -2,7 +2,7 @@
 
 Interface lead, 29 December 2026. The owner about the calculated sounds: "sound is really bad. continue to work on it". So the game gets real recordings. This is the list of what is needed. The code is ready for them: `Assets/Game/Cues.cs` holds the numbers of this list, `Assets/Game/Sound.cs` plays the files.
 
-**State:** the first 38 sounds are cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`) and are in the game. The owner heard the first 28 in a clip and said on 29 December 2026: "Yes, put them in". The other ten (Lielle's five, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`, `Joined`) were silent in 1.26; the owner approved them on 29 December 2026 ("Sound approve . Go") and they play from 1.26.1. Which recording belongs to which moment, and what stays silent on purpose: `Design/sounds-list.md`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. The calculated tones of before are out of the game. The switch for those ten is `Cues.TenNew` in `Assets/Game/Cues.cs`.
+**State:** the first 38 sounds are cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`) and are in the game. The owner heard the first 28 in a clip and said on 29 December 2026: "Yes, put them in". The other ten (Lielle's five, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`, `Joined`) were silent in 1.26; the owner approved them on 29 December 2026 ("Sound approve . Go") and they play from 1.26.1. Which recording belongs to which moment, and what stays silent on purpose: `Design/sounds-list.md`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. The calculated tones of before are out of the game. The switch for those ten is `Cues.TenNew` in `Assets/Game/Cues.cs`. On 30 December 2026 the menu sounds, victory and defeat were redesigned and the sounds of the game's start and of the fight's pace were added; all of these are calculated (`Tools/menu_sounds.py`), checked by measurement only, and nobody has heard them yet.
 
 ## The feeling as a whole
 
@@ -135,25 +135,39 @@ The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut 
 
 | Sound | When | How it feels | Seconds | Level | Files |
 |---|---|---|---|---|---|
-| `Victory` | the fight is won | a short, warm phrase, a deep breath out; no fanfare | 3.5 | -5 | 1 |
-| `Defeat` | the fight is lost | the same instruments, lower and slower; quiet, not mocking | 3.5 | -7 | 1 |
-| `Press` | a button is pressed | a fingertip on wood | 0.1 | -15 | 3 |
-| `Reward` | a gift, a letter or a mission is claimed | a few small, round things laid down on cloth | 1.2 | -10 | 2 |
-| `LevelUp` | a hero has become stronger | a warm swell with one clear tone on top | 1.6 | -8 | 1 |
-| `Joined` | a draw brings a new hero | glass that opens, a warm chord and five small bells that climb; the festive one of the menus | 2.6 | -5 | 1 |
-| `DrawWait` | recruiting: a small light floats in the dark | two far, soft bells and a breath of strings; it may come again every 4.5 s | 4 | -17 | 2 |
-| `DrawGather` | the light gathers | bells played backwards, growing until the very end | 1.2 | -9 | 1 |
-| `DrawCommon` | the light opens on a common result | two small bells, friendly, soon gone | 1.4 | -10 | 2 |
-| `DrawRare` | on a rare one | the first four notes of the home theme, with strings under them | 2.2 | -7 | 1 |
-| `DrawGreat` | on a great one, after 0.4 s of silence (`Sound.Breath`) | a deep, soft push, the whole tune climbing in bells, strings that stay | 3.6 | -3 | 1 |
-| `DrawCard` | one of ten small cards is turned | a page and one quiet harp note, never the same twice in a row, all notes agree | 0.4 | -14 | 5 |
-| `Tap` | a card, a tab or a filter is touched; `Press` stays for real buttons | a fingernail on thin wood, softer than a button | 0.07 | -19 | 3 |
-| `Tick` | a number counts up, about ten times in half a second | the smallest click; each one in a row is quieter | 0.04 | -21 | 4 |
-| `PageOpen` | a page opens | a leaf turned, no tone | 0.28 | -20 | 2 |
-| `PageBack` | a page goes back | the same leaf, slower and darker | 0.28 | -22 | 1 |
-| `HeroLift` | a hero is picked up on the team page | cloth and one light harp note | 0.3 | -16 | 2 |
-| `HeroSet` | the hero is set down | a wooden piece on a board and a low harp note | 0.3 | -14 | 2 |
-| `NoPlace` | the hero does not go there | a dull knock without a tone, not a buzzer | 0.22 | -16 | 1 |
+| `Victory` | the fight is won | the tune of the game (A D E F sharp) climbs on harp and soft bars and settles on a warm chord of strings, a deep breath out; no fanfare | 12 | -5 | 1 |
+| `Defeat` | the fight is lost | the same tune turned round, F sharp, E, D and down to B, slow and quiet, not mocking | 11 | -7 | 1 |
+| `Press` | a button is pressed | a fingertip on wood | 0.1 | -11 | 3 |
+| `Reward` | a gift, a letter or a mission is claimed | two small touches of wood and the last three notes of the tune going up; claimed again at once, it climbs a step higher each time | 1.2 | -10 | 2 |
+| `LevelUp` | a hero has become stronger | a swell of air upwards, the tune, and one clear tone on top | 1.6 | -8 | 1 |
+| `Joined` | a draw brings a new hero | air that opens upwards, the tune, two high notes and a soft low push; the festive one of the menus | 2.6 | -5 | 1 |
+| `DrawWait` | recruiting: a small light floats in the dark | two far, soft bells and a breath; it may come again every 4.5 s | 4 | -17 | 2 |
+| `DrawGather` | the light gathers | the tune played backwards and a rush of air, growing until the very end | 1.2 | -9 | 1 |
+| `DrawCommon` | the light opens on a common result | two notes of the tune upwards, friendly, soon gone | 1.4 | -10 | 2 |
+| `DrawRare` | on a rare one | the four notes of the tune, with strings under them | 2.2 | -7 | 1 |
+| `DrawGreat` | on a great one, after 0.4 s of silence (`Sound.Breath`) | a deep, soft push, the whole tune climbing higher, strings that stay | 3.6 | -3 | 1 |
+| `DrawCard` | one of ten small cards is turned | a flick of paper and one quiet harp note, never the same twice in a row, all notes agree | 0.4 | -14 | 5 |
+| `Tap` | a card, a tab or a filter is touched; `Press` stays for real buttons | a fingernail on thin wood, softer and higher than a button | 0.07 | -13 | 3 |
+| `Tick` | a number counts up, about ten times in half a second | the smallest click, on D; each one in a row is quieter and climbs a step, an octave at most | 0.04 | -15 | 4 |
+| `PageOpen` | a page opens | a leaf turned upwards, no tone | 0.28 | -15 | 2 |
+| `PageBack` | a page goes back | the same leaf, downwards and darker | 0.28 | -16 | 1 |
+| `HeroLift` | a hero is picked up on the team page | a small swish upwards and one light harp note | 0.3 | -16 | 2 |
+| `HeroSet` | the hero is set down | a wooden piece on a board and a low harp note | 0.3 | -11 | 2 |
+| `NoPlace` | the hero does not go there | two dull knocks of wood, the second lower, not a buzzer | 0.22 | -13 | 1 |
+
+## The start of the game and the pace of a fight
+
+Sound redesign, 30 December 2026. These are tones, so that they stand clear of the music and of the blows. `Cues.Pace` says when each one is due; nothing of a fight is heard while another page covers it.
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `Opening` | the title appears when the game starts; once | air opens upwards and the tune is heard for the first time, unhurried | 3.2 | -8 | 1 |
+| `Embark` | a battle is entered (the first round, or one begun again) | a drum, a clap of wood and two notes upwards | 1.4 | -6 | 1 |
+| `Wave` | a new round begins | two knocks of wood with a note in each, upwards | 0.8 | -9 | 2 |
+| `Boss` | a round with a giant begins | low strings and horn falling, a shake of 60 a second, stone; dark, the only uneasy one | 2.2 | -4 | 1 |
+| `Danger` | a living hero's health becomes low; not again for 15 s | a heart that beats twice and two notes a half step down; quiet, not a siren | 0.9 | -8 | 1 |
+| `LastFoe` | only one enemy is left and no more are coming; once a round | a small clear sign, two high notes upwards | 0.8 | -9 | 1 |
+| `RoundWon` | a round is won and the fight goes on | two notes of the tune upwards over a low harp | 1.2 | -8 | 1 |
 
 ## How the game mixes them
 
@@ -165,7 +179,9 @@ The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut 
 - The files go in with one channel at 32,000 samples a second, short ones as ADPCM, long ones as Vorbis (`Assets/Editor/SoundFiles.cs` sets this by itself).
 - Each finished sound is made clear by `Tools/sounds.py`: less of the muddy middle (around 320 Hz), more edge (around 3,500 Hz), and peaks are turned down softly instead of being bent.
 - Every blow begins with a clear first instant (`SNAP` in `Tools/sounds.py`), made for what strikes: fist, blade, stone. Its strongest point lies within about 10 ms of the start.
-- Healing, rewards and the end of a fight use a recorded hand chime together with a harp string (`chime:` in `Design/sounds.txt`), all from notes that agree with each other.
+- The menu sounds, victory, defeat and the sounds of the pace are calculated by `Tools/menu_sounds.py`: a fingertip on wood or paper for taps, and for what rewards one tune (A D E F sharp) on soft bars with a recorded harp, strings, horn and chime under it (CC0, see `Tools/music.py`). They have no lines in `Design/sounds.txt`.
+- `Tick` and `Reward` that come again within half a second climb a step of the pentatonic each time, an octave at most (`Cues.Climb`).
+- Healing uses recorded hand chimes (`play:chime:` in `Design/sounds.txt`).
 
 ## The surroundings
 

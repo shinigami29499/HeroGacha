@@ -134,8 +134,8 @@ public static class CamDrag
         }
     }
 
-    /// <summary>Once a picture, from the camera. auto: where it would look by itself; high and away: the picture of the fight; dt: real seconds, 0 while paused; close: a close-up has the picture.</summary>
-    public static Vector3 Step(Camera lens, Vector3 auto, float high, float away, float dt, bool close)
+    /// <summary>Once a picture, from the camera. auto: where it would look by itself; high and away: the picture of the fight; dt: real seconds, 0 while paused.</summary>
+    public static Vector3 Step(Camera lens, Vector3 auto, float high, float away, float dt)
     {
         goal = auto; if (way == Way.Auto) view = auto;
         bool open = Fx.Paused || !Seen;
@@ -147,10 +147,10 @@ public static class CamDrag
         {
             if (dragging)
             {
-                wait = Stays; var step = close ? Vector3.zero : On(lens, last, high, away) - On(lens, now, high, away); last = now; var moved = Shift(lens, step, high);
+                wait = Stays; var step = On(lens, last, high, away) - On(lens, now, high, away); last = now; var moved = Shift(lens, step, high);
                 if (dt > 0) speed = Vector3.Lerp(speed, moved / dt, 1 - Mathf.Exp(-22 * dt));
             }
-            else if (dt > 0 && !close)
+            else if (dt > 0)
             {
                 Shift(lens, speed * dt, high); speed *= Mathf.Exp(-Slide * dt); wait -= dt;
                 if (wait <= 0) { way = Way.Returning; left = held - auto; since = 0; }
@@ -177,7 +177,7 @@ public static class CamDrag
     /// <summary>How far to each side the middle of the view may go, for a picture this high.</summary>
     public static float Side(Camera lens, float high) => Mathf.Max(0, Fighter.Edge + CourtView.Beyond - high / 2 * lens.aspect);
 
-    /// <summary>The place on the floor under this point of the screen, seen from the camera of the fight, measured from what it looks at. Without shake and close-up.</summary>
+    /// <summary>The place on the floor under this point of the screen, seen from the camera of the fight, measured from what it looks at. Without shake.</summary>
     static Vector3 On(Camera lens, Vector2 screen, float high, float away)
     {
         float tall = high / 2 / away, x = screen.x / lens.pixelWidth * 2 - 1, y = screen.y / lens.pixelHeight * 2 - 1;

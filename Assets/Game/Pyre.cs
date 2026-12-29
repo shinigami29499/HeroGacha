@@ -14,9 +14,8 @@ public class Pyre : MonoBehaviour
     static readonly List<Puff> puffs = new(48); static readonly List<Ball> balls = new(48); static Pyre one; Mesh mesh, live; Material skin, fire;
     const int Most = 56, MostFlames = 2000;          // puffs at once; squares of fire at once
 
-    /// <summary>For the checks: puffs of smoke in the air; flame sprites of the last picture.</summary>
+    /// <summary>For the checks: puffs of smoke in the air.</summary>
     public static int Smoking => puffs.Count;
-    public static int Burning { get; private set; }
 
     /// <summary>Begins with the first call. False: the sprites or a shader are missing, nothing can be drawn.</summary>
     public static bool Wake() { if (!one) one = new GameObject("Pyre").AddComponent<Pyre>(); return one.skin && one.fire; }
@@ -227,7 +226,7 @@ public class Pyre : MonoBehaviour
 
     void LateUpdate()
     {
-        Step(Time.deltaTime); Burning = (v.Count + fv.Count) / 4;
+        Step(Time.deltaTime);
         if (skin && tri.Count > 0) { mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, deep); mesh.SetTriangles(tri, 0); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false); }
         if (fire && fv.Count > 0) { under.AddRange(ftri); live.Clear(); live.SetVertices(fv); live.SetUVs(0, fuv); live.SetUVs(1, fone); live.SetUVs(2, ftwo); live.SetTriangles(under, 0); live.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(live, Matrix4x4.identity, fire, 0, null, 0, null, false, false); }
         Clear(); Face();

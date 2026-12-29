@@ -24,7 +24,7 @@ public partial class Hud
             if (!raised && !Seen_(Tip.Level)) return (Tip.Level, "homeheroes", null); if (marked != null && !Seen_(Tip.Mark)) return (Tip.Mark, marked, null); return null;
         }
         if (open == "chapter" && Newcomer) return Seen_(Tip.Story) ? null : (Tip.Story, "chapterfight", null);
-        if (open == "result") return outcome is { won: false } && !Seen_(Tip.Lost) ? (Tip.Lost, "resultheroes", null) : null;
+        if (open == "result") return null;          // a lost fight says "hint.lost" on the page itself (HudDefeat.cs)
         // Chapter 6: the first enemy who gets as far as the heroes and walks on. Whoever has pointed at an enemy before knows it already.
         if (open == "" && !Seen_(Tip.Pass) && StoryRun.On && Arena.Fighting)
         {

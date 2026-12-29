@@ -39,7 +39,7 @@ public partial class Fighter
     Pose Upright(Pose p, float dt, float part = 1, Pose into = null)
     {
         var cam = Camera.main; float goal = 0;
-        if (cam) { var eye = cam.transform; var to = transform.position - eye.position; float deep = Vector3.Dot(to, eye.forward); if (deep > 4) goal = Mathf.Clamp(Against * Vector3.Dot(to, eye.right) * eye.forward.y / deep, -Most, Most) * (1 - FollowCam.Closeup); }
+        if (cam) { var eye = cam.transform; var to = transform.position - eye.position; float deep = Vector3.Dot(to, eye.forward); if (deep > 4) goal = Mathf.Clamp(Against * Vector3.Dot(to, eye.right) * eye.forward.y / deep, -Most, Most); }
         against = Mathf.Lerp(against, goal, 1 - Mathf.Exp(-6 * dt)); float by = cam ? part * against * Vector3.Dot(transform.forward, cam.transform.right) : 0; Leans = by; if (Mathf.Abs(by) < .002f) return p;
         var q = into == null ? Pose.Mix(p, p, 0) : Pose.Mix(p, p, 0, into); float tips = Mathf.Atan(by) * Mathf.Rad2Deg; q.hip.x += by; q.pelvis += tips; q.chest += tips; q.staff.x += by * q.staff.y; return q;
     }

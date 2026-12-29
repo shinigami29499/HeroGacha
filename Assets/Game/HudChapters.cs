@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Story mode (owner, 28 December 2026: "the chapters are read, with today's fights between them"): all chapters on one page, a column for each part, and the page on which one chapter is read, with the way on into the fight.
-/// The words are the story lead's and stand in Resources/chapters.txt. A chapter opens when the fight before it is won (StoryRun); a locked one shows neither its name nor its words. A place with the mark "~ pending" waits for its text: it is seen with its number, cannot be opened and holds nothing back.
+/// <summary>Story mode (owner, 28 December 2026: "the chapters are read, with today's fights between them"): the chapters of a world on one page, a column for each part, and the page on which one chapter is read, with the way on into the fight.
+/// The words are the story lead's and stand in Resources/chapters.txt. A chapter opens when the fight before it is won (StoryRun); a locked one shows neither its name nor its words. In the file "@ " starts a world and "~> " is its one line; any number of worlds, parts and chapters stand there. A place with the mark "~ pending" waits for its text: it is seen with its number, cannot be opened and holds nothing back.
 /// Two ways to count: everything inside (fights, saves, rules, scenes) counts the chapters with a fight from 0; the player reads the place in the file (Numbered).</summary>
 public partial class Hud
 {
-    class Chapter { public string part, title, hero, line; public int place; public bool pending; public readonly List<string> text = new(); }
+    class Chapter { public string part, title, hero, line; public int place, world; public bool pending; public readonly List<string> text = new(); }
     List<Chapter> chapters, tale; RectTransform chapterList, chapterPage; int chosen; float chapterOver;          // chapterOver: how far the text of the open chapter runs past its panel
+    readonly List<(string name, string line)> worlds = new(); int worldAt = -1, readLast = -1;          // worldAt: the world shown, -1: that of the chapter to go on with; readLast: the chapter opened last
 
     /// <summary>The chapters with a fight, in the order of the fights.</summary>
     List<Chapter> Chapters => chapters ??= Places_.FindAll(c => !c.pending);
@@ -20,11 +21,13 @@ public partial class Hud
     {
         get
         {
-            if (tale != null) return tale; tale = new(); string part = ""; Chapter c = null;
+            if (tale != null) return tale; tale = new(); string part = ""; Chapter c = null; worlds.Clear(); worlds.Add((null, ""));
             foreach (var raw in (Resources.Load<TextAsset>("chapters") is { } file ? file.text : "").Split('\n'))
             {
                 var line = raw.Trim(); if (line == "" || line.StartsWith("//")) continue;
-                if (line.StartsWith("## ")) tale.Add(c = new Chapter { part = part, title = line[3..], place = tale.Count + 1 });
+                if (line.StartsWith("@ ")) { if (tale.Count == 0) worlds[0] = (line[2..], worlds[0].line); else worlds.Add((line[2..], "")); c = null; }
+                else if (line.StartsWith("~> ")) worlds[^1] = (worlds[^1].name, line[3..]);
+                else if (line.StartsWith("## ")) tale.Add(c = new Chapter { part = part, title = line[3..], place = tale.Count + 1, world = worlds.Count - 1 });
                 else if (line.StartsWith("# ")) part = line[2..];
                 else if (c == null) continue;
                 else if (line.StartsWith("~")) c.pending = true;
@@ -32,6 +35,7 @@ public partial class Hud
                 else if (line.StartsWith("> ")) c.line = line[2..];
                 else c.text.Add(line);
             }
+            if (worlds[0].name == null) worlds[0] = (tale.Count > 0 ? tale[0].part : "", worlds[0].line);          // a first world without its own name goes by its first part
             return tale;
         }
     }
@@ -52,7 +56,7 @@ public partial class Hud
     void ChapterList()
     {
         Forget("chapters", ref chapterList); var all = Hall("Chapters", out chapterList); if (Chapters.Count == 0) { Header(all, "chaptersback", "Story", () => Open(Back_("chapters"))); return; }
-        int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); Header(all, "chaptersback", "Story", () => Open(Back_("chapters")), Art(now) != null);
+        int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); Deck(chapterList, Court); Header(all, "chaptersback", "Story", () => Open(Back_("chapters")), Art(now) != null);
 
         // The chapter to go on with: its name on a panel, and the one button of the page.
         const float PlateW = 620, PlateH = 226, PlateX = 350 / Size - PlateW / 2; float ButtonY = PageH - MainH - Mathf.Max(40, EdgeB), PlateY = ButtonY - PlateH - 40; OnTap(Flat(At(all, PlateX, Finger, PlateW, PlateY + PlateH - Finger), Clear), () => Read(next)); var plate = At(all, PlateX, PlateY, PlateW, PlateH);
@@ -62,39 +66,76 @@ public partial class Hud
         var line = Word(At(plate, 30, 134, PlateW - 60, 84), now.line, 30, Ink, TextAnchor.UpperCenter, false, false, true); while (line.preferredHeight > 84 && line.fontSize > 26) line.fontSize -= 1;
         Orange(all, PlateX + (PlateW - MainW) / 2, ButtonY, true, "chapternext", Said("go"), () => Read(next));
 
-        // All chapters, a column for each part.
-        const float From = 710 / Size, Gap = 20, Top = 190; var parts = new List<string>(); foreach (var c in Places_) if (!parts.Contains(c.part)) parts.Add(c.part);
-        float wide = (PageW - 40 - From - (parts.Count - 1) * Gap) / parts.Count; var full = new int[parts.Count]; int most = 0; foreach (var part in parts) most = Mathf.Max(most, Places_.FindAll(c => c.part == part).Count); float high = Mathf.Min(300, (PageH - Top - 24) / Mathf.Max(1, most) - Gap), top = Mathf.Max(Top, (PageH - most * (high + Gap)) / 2 + 30);          // four in a column fit
-        for (int n = 0; n < parts.Count; n++) { float x = From + n * (wide + Gap); Word(At(all, x, top - 82, wide, 60), parts[n], (int)Mathf.Min(36, 36 * wide / Wide(parts[n], 36)), Ink, TextAnchor.MiddleLeft, true, false); Flat(At(all, x, top - 20, wide, 4), Hair); }
-        foreach (var c in Places_) { int column = parts.IndexOf(c.part); float x = From + column * (wide + Gap), y = top + full[column]++ * (high + Gap); if (c.pending) Waits(c, x, y, wide, high); else Card(Chapters.IndexOf(c), c, x, y, wide, high); }
+        // The chapters of one world, a column for each part. With more than one world, their names stand in a row above (HudStrip.cs), and the one line of the world below it.
+        int world = worldAt >= 0 && worldAt < worlds.Count ? worldAt : now.world; var here = Places_.FindAll(c => c.world == world); bool many = worlds.Count > 1;
+        const float From = 710 / Size, Gap = 20, Least_ = 240; float Top = many ? 262 : 220, across = PageW - 40 - From;
+        if (many)
+        {
+            Strip(all, From, EdgeT + 8, across, worlds.ConvertAll(w => w.name), "world", i => { if (i == world) return; worldAt = i; Open("chapters"); })(world);
+            if (worlds[world].line != "") { var said = Word(At(all, From, 118, across, 40), worlds[world].line, 28, White, TextAnchor.MiddleLeft); while (said.preferredWidth > across && said.fontSize > 24) said.fontSize -= 1; }
+        }
+        var parts = new List<string>(); foreach (var c in here) if (!parts.Contains(c.part)) parts.Add(c.part);
+        // Columns share the room while four or fewer do; more keep a width of their own, and the last one seen is cut in half.
+        int n = parts.Count, seen = Mathf.Max(3, Mathf.FloorToInt((across + Gap) / (360 + Gap))); float wide = n <= 4 ? (across - (n - 1) * Gap) / Mathf.Max(1, n) : (across - seen * Gap) / (seen + .5f);
+        var full = new int[n]; int most = 0; foreach (var part in parts) most = Mathf.Max(most, here.FindAll(c => c.part == part).Count);
+        // Rows grow smaller only so far; more of them are pushed up and down, again with a half card at the lower edge.
+        float above = Top - 90, room = PageH - Top - 14, high = Mathf.Min(300, (PageH - Top - 30) / Mathf.Max(1, most) - Gap); bool down = high < Least_; if (down) { int rows = Mathf.Max(1, Mathf.FloorToInt((room - Least_ / 2) / (Least_ + Gap))); high = (room - rows * Gap) / (rows + .5f); }
+        float top = down ? Top : Mathf.Max(Top, (PageH - most * (high + Gap)) / 2 + 30), span = n * (wide + Gap) - Gap; bool sideways = span > across + 1;          // four in a column fit
+        var view = At(all, From, above, across, PageH - above); var sheet = At(view, 0, 0, sideways ? span : across, down ? top - above + most * (high + Gap) : PageH - above);
+        if (sideways || down)
+        {
+            Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); places["chapterboard"] = view;
+            var push = view.gameObject.AddComponent<ScrollRect>(); push.content = sheet; push.viewport = view; push.horizontal = sideways; push.vertical = down; push.scrollSensitivity = down ? 40 : -40; push.movementType = ScrollRect.MovementType.Clamped;
+        }
+        for (int k = 0; k < n; k++) { float x = k * (wide + Gap), y = top - above; Word(At(sheet, x, y - 82, wide, 60), parts[k], (int)Mathf.Min(36, 36 * wide / Wide(parts[k], 36)), White, TextAnchor.MiddleLeft, true); Flat(At(sheet, x, y - 20, wide, 4), A(Fire, .8f)); }
+        // The chapter the player was at last, else the one to go on with, is in sight.
+        var at = readLast >= 0 && readLast < Chapters.Count && Chapters[readLast].world == world ? Chapters[readLast] : now.world == world ? now : null;
+        foreach (var c in here)
+        {
+            int column = parts.IndexOf(c.part), row = full[column]++; float x = column * (wide + Gap), y = top - above + row * (high + Gap); if (c.pending) Waits(c, x, y, wide, high); else Card(Chapters.IndexOf(c), c, x, y, wide, high);
+            if (c != at) continue;
+            // Pushed only if it is not in sight as it is; then the column or row before it is seen cut in half.
+            float left = sideways && x + wide > across ? Mathf.Min(x - wide / 2 - Gap, span - across) : 0, up = down && y + high > PageH - above ? Mathf.Min(y - (top - above) - high / 2 - Gap, sheet.sizeDelta.y - view.sizeDelta.y) : 0; sheet.anchoredPosition = new Vector2(-Mathf.Max(0, left), Mathf.Max(0, up));
+        }
 
         // A place that still waits for its text: quiet, and nothing to touch.
         void Waits(Chapter c, float x, float y, float w, float h)
         {
-            var r = At(all, x, y, w, h); places["waits" + c.place] = r; Slide(r, 50); Flat(At(r, 0, 0, w, h), A(Plate, .38f)).Round(24); Number(At(r, 24, 20, 80, 36), c.place.ToString(), A(Lead, .7f));
-            Word(At(r, 24, 66, w - 48, 46), c.title, 30, Lead, TextAnchor.UpperLeft, true, false); Word(At(r, 24, 114, w - 48, h - 130), c.line, 25, Lead, TextAnchor.UpperLeft, false, false, true);
+            var r = At(sheet, x, y, w, h); places["waits" + c.place] = r; Slide(r, 50); Dim_(r, w, h, c.place, .17f); Number(At(r, 24, 20, 80, 36), c.place.ToString(), A(Dim, .8f));
+            Word(At(r, 24, 66, w - 48, 46), c.title, 30, Dim, TextAnchor.UpperLeft, true); Word(At(r, 24, 114, w - 48, h - 130), c.line, 25, Dim, TextAnchor.UpperLeft, false, true, true);
         }
 
         void Card(int i, Chapter c, float x, float y, float w, float h)
         {
-            var r = At(all, x, y, w, h); places["chapter" + i] = r; Slide(r, 50); bool shut = !StoryRun.Open(i); if (!shut) Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .22f)).Round(24).Soft(24); var plate = Flat(At(r, 0, 0, w, h), shut ? A(Plate, .7f) : A(Color.white, .96f)).Round(24);
+            var r = At(sheet, x, y, w, h); places["chapter" + i] = r; Slide(r, 50); bool shut = !StoryRun.Open(i);
             if (shut)
             {
-                Number(At(r, 24, 20, 80, 36), c.place.ToString(), Lead); Sign(At(r, w / 2 - 28, 62, 56, 56), "lock", Lead); Word(At(r, 24, 134, w - 48, 90), Said("story.after", Numbered(i - 1)), 27, Lead, TextAnchor.UpperCenter, false, false, true); return;
+                // Locked: the place of the fight lies dim behind the lock.
+                Dim_(r, w, h, c.place, .36f, Place_(i).file); Number(At(r, 24, 20, 80, 36), c.place.ToString(), White); Flat(At(r, w / 2 - 44, 46, 88, 88), A(Night, .72f)).Cut(44); Sign(At(r, w / 2 - 26, 64, 52, 52), "lock", White); Word(At(r, 24, 146, w - 48, 90), Said("story.after", Numbered(i - 1)), 30, White, TextAnchor.UpperCenter, false, true, true); return;
             }
-            OnTap(plate, () => Read(i)); if (StoryRun.Won(i)) MenuSign(At(r, w - 68, 22, 44, 44), "check", Fire); else Waits_(r, w - 20, -10);
+            Flat(At(r, 0, 6, w, h), new Color(0, 0, .03f, .45f)).Round(24).Soft(24); var plate = Flat(At(r, 0, 0, w, h), A(Color.white, .97f)).Round(24);
+            OnTap(plate, () => Read(i)); plate.GetComponent<Tap>().late = sideways || down; if (StoryRun.Won(i)) MenuSign(At(r, w - 68, 22, 44, 44), "check", Fire); else Waits_(r, w - 20, -10);
             Number(At(r, 24, 20, 80, 36), c.place.ToString(), Fire); var title = Word(At(r, 24, 64, w - 48, 90), c.title, 34, Ink, TextAnchor.UpperLeft, true, false, true); while (title.preferredHeight > 90 && title.fontSize > 28) title.fontSize -= 1;
             if (Art(c) is { } art)
             {
                 // The face of the hero whose chapter it is, a small circle.
-                const float Face = 100; var s = Draw(At(r, w - Face - 20, h - Face - 20, Face, Face), null, new Rect(0, 0, 1, 1), Color.white).Capsule(Face / 2);
+                float Face = Mathf.Min(100, h - 154); var s = Draw(At(r, w - Face - 20, h - Face - 20, Face, Face), null, new Rect(0, 0, 1, 1), Color.white).Capsule(Face / 2);
                 larges.Add(new Large { page = "chapters", on = s, file = "Cards/" + art + "/portrait", part = s.part, window = 1, old = () => OldFace(0, 1) });
             }
             if (i == next) Flat(At(r, 24, h - 26, 96, 6), Fire).Capsule(3);          // the chapter to go on with
         }
     }
 
-    void Read(int i) { chosen = i; Open("chapter"); }
+    /// <summary>A card that cannot be opened: a dim picture, each card its own part of it, with a thin line around.</summary>
+    void Dim_(RectTransform r, float w, float h, int place, float light, string file = Court)
+    {
+        Flat(At(r, 0, 0, w, h), Pit).Round(24); View(At(r, 0, 0, w, h), file, new Color(light, light, light * 1.3f), place % 5 / 4f).Round(24); Flat(At(r, 8, 8, w - 16, h - 16), A(White, .2f)).Round(18).Line(1.5f);
+    }
+
+    /// <summary>Only for checks: the list of chapters on the world of this chapter, pushed so that its card is seen.</summary>
+    public static void ChapterBring(int i) { if (i < 0 || i >= one.Chapters.Count) return; one.readLast = i; one.worldAt = one.Chapters[i].world; Open("chapters"); }
+
+    void Read(int i) { chosen = readLast = i; if (i >= 0 && i < Chapters.Count) worldAt = Chapters[i].world; Open("chapter"); }
 
     void ChapterPage()
     {
@@ -130,7 +171,7 @@ public partial class Hud
     {
         if (screens.TryGetValue("ready", out var old)) { screens.Remove("ready"); Forget("ready", ref old); larges.RemoveAll(x => x.page == "old" && !x.on); }
         if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen]; int fight = chosen;
-        var all = Hall("Ready", out var root); screens["ready"] = root; Header(all, "readyback", Said("fight.first", Numbered(fight)), () => Open("chapter"));
+        var all = Hall("Ready", out var root); screens["ready"] = root; Header(all, "readyback", Said("fight.first", Numbered(fight)), () => Open("chapter")); if (!Trial.Of(fight).alone) TeamChips(At(all, TeamsX, 0, PageW - 40 - 780 - 20 - TeamsX, Finger), () => Open("ready"));
         const float panelW = 780, gap = 26, top = Finger + 40; float high = PageH - top - 40, from = PageW - 40 - panelW;
         var team = Trial.Of(fight).alone ? new[] { Job.Warrior } : Progress.Fielded(); int places_ = Trial.Of(fight).alone ? 1 : Amounts.Team.Length;          // only who fights: Lin alone where she fights alone (owner, 30 December 2026)
         float room = from - 40 - gap, w = Mathf.Min(places_ == 1 ? 640 : 420, (room - (places_ - 1) * gap) / places_), start = 40 + (room - places_ * w - (places_ - 1) * gap) / 2;
@@ -141,7 +182,7 @@ public partial class Hud
             {
                 var job = team[i]; var k = Kit.Of(job); var e = Element(k); Late("ready", Draw(At(card, 0, 0, w, high), null, new Rect(0, 0, 1, 1), Color.white).Round(20), k, "portrait", () => OldFace(0, w / high));
                 Flat(At(card, 0, high - 240, w, 240), A(Night, 0)).Foot(A(Night, .92f)).Ramp(0, .7f).Round(20); Flat(At(card, 0, 0, 8, high), e.tone);
-                Word(At(card, 24, high - 150, w - 40, 60), k.hero, (int)Mathf.Min(50, 50 * (w - 44) / Wide(k.hero, 50)), White, thick: true); Sign(At(card, 24, high - 78, 40, 40), e.sign, e.tone); Sign(At(card, 72, high - 78, 40, 40), Names[(int)job], White); Word(At(card, w - 170, high - 80, 146, 44), Said("level", Progress.Level(job)), 30, White, TextAnchor.MiddleRight, true);
+                Word(At(card, 24, high - 150, w - 40, 60), k.hero, (int)Mathf.Min(50, 50 * (w - 44) / Wide(k.hero, 50)), White, thick: true); Sign(At(card, 24, high - 78, 40, 40), e.sign, e.tone); Sign(At(card, 72, high - 78, 40, 40), Names[(int)Kit.Of(job).Class], White); Word(At(card, w - 170, high - 80, 146, 44), Said("level", Progress.Level(job)), 30, White, TextAnchor.MiddleRight, true);
             }
             Flat(At(card, 8, 8, w - 16, high - 16), A(White, .35f)).Round(16).Line(2);
         }

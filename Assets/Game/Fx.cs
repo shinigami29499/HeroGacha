@@ -26,7 +26,7 @@ public class Fx : MonoBehaviour
 
     void Awake()
     {
-        one = this; night = dark = 0;
+        one = this;
         Shader.SetGlobalFloat(Impact, 0); Shader.SetGlobalFloat(Dim, 0); Shader.SetGlobalVector(Flare, Vector4.zero);
         sparks = new GameObject("Sparks").AddComponent<ParticleSystem>();
         sparks.Stop();
@@ -86,10 +86,6 @@ public class Fx : MonoBehaviour
     const int Facet = 6, Flash = 8, Tail = 14, Floor = 15;               // kinds in Cel.shader
     static Cool Cold(Color tone) => tone.g <= tone.r ? default : tone.b > tone.g * 1.3f ? Cool.Water : Cool.Enemy;
 
-    static float night, dark;
-    /// <summary>1: the garden sinks into a red night, only fire and figures stay bright.</summary>
-    public static float Night { set => dark = value; }
-
     /// <summary>Strength gathers in fist or foot before a strong blow: torn stripes close in on a small white core.</summary>
     public static void Charge(Transform limb, float seconds, int weight, Color tone) { if (one && seconds > .05f) one.StartCoroutine(one.Gather(limb, seconds, weight, tone)); }
 
@@ -99,12 +95,11 @@ public class Fx : MonoBehaviour
         for (float t = 0; t < seconds && limb; t += Time.deltaTime)
         {
             float a = t / seconds, size = weight >= 2 ? Mathf.Lerp(.20f, .42f, Mathf.Sin(a * 2.6f)) : Mathf.Lerp(.27f + .03f * weight, .09f, a * a); int arms = weight >= 2 ? 6 : 3;
-            if (FollowCam.Closeup < .02f)                                          // the close-up stays free of it
-                for (int i = 0; i < arms; i++)
-                {
-                    for (int k = 0; k < 11; k++) { float s = k / 10f, w = spin * (i * 6.283f / arms + t * 13 + s * 2.8f), r = size * (.15f + 1.25f * s); Blaze.P[k] = limb.position + FollowCam.View * new Vector3(Mathf.Cos(w) * r, Mathf.Sin(w) * r, -.06f); }
-                    Blaze.Strip(11, size * .34f, 0, 1, 1, own + i * 7, 0, Cold(tone));
-                }
+            for (int i = 0; i < arms; i++)
+            {
+                for (int k = 0; k < 11; k++) { float s = k / 10f, w = spin * (i * 6.283f / arms + t * 13 + s * 2.8f), r = size * (.15f + 1.25f * s); Blaze.P[k] = limb.position + FollowCam.View * new Vector3(Mathf.Cos(w) * r, Mathf.Sin(w) * r, -.06f); }
+                Blaze.Strip(11, size * .34f, 0, 1, 1, own + i * 7, 0, Cold(tone));
+            }
             yield return null;
         }
     }
@@ -527,26 +522,6 @@ public class Fx : MonoBehaviour
 
     static void P(int k, Vector3 at) => Blaze.P[k] = at;
 
-    /// <summary>One thrown crescent. way: how far it flies.</summary>
-    public static void Wave(Vector3 from, Vector3 way, float seconds, Color tone) { if (one) one.StartCoroutine(one.Crescent(from, way, seconds * 1.2f, Cold(tone))); }
-
-    IEnumerator Crescent(Vector3 from, Vector3 way, float life, Cool cold)
-    {
-        var go = way.normalized; float own = Random.Range(0, 50f), next = 0;
-        for (float t = 0; t < life; t += Time.deltaTime)
-        {
-            float a = t / life; var mid = from + way * a; var up = Vector3.Cross(go, FollowCam.Near).normalized; if (up.y < 0) up = -up;
-            for (int j = 2; j >= 0; j--)
-                for (int h = -1; h < 2; h += 2)
-                {
-                    float r = (.92f - .14f * j) * Mathf.SmoothStep(.5f, 1, a * 6); for (int k = 0; k < 14; k++) { float w = k / 13f * 1.9f; P(k, mid + go * ((Mathf.Cos(w) - 1) * r * .9f - .20f * j) + up * (h * Mathf.Sin(w) * r)); }
-                    Blaze.Strip(14, .20f - .035f * j, 0, 1, 1 - .2f * j, own + j * 7 + h, Mathf.InverseLerp(.72f, 1, a), cold);
-                }
-            if (t >= next) { next = t + .035f; Blaze.Throw(mid + up * Random.Range(-.6f, .6f) - go * .2f, -go * .6f, up * Random.Range(-.2f, .2f), go * 1.5f, .08f, .32f, cold); var floor = mid; floor.y = 0; Track(floor, 1, cold ? Color.cyan : Color.red, -go); }
-            yield return null;
-        }
-    }
-
     MaterialPropertyBlock look;
 
     /// <summary>Shows a solid effect. grow: how much it swells; with: goes along with this body; way: flies this far.</summary>
@@ -576,7 +551,6 @@ public class Fx : MonoBehaviour
     static Color Warm(Color tone) => tone.r > tone.g ? new Color(1.7f, .74f, .16f) : new Color(.55f, 1.5f, 1.3f);
 
     static readonly int HotAt = Shader.PropertyToID("_HotAt"), Flare = Shader.PropertyToID("_Flare"), FlareTone = Shader.PropertyToID("_FlareTone"), Dim = Shader.PropertyToID("_Dim");
-    static readonly int Night_ = Shader.PropertyToID("_Night"); int lit;
 
     /// <summary>The blow throws its colour on floor and ruins, and the rest of the stage goes dark for a moment.</summary>
     float lamp, lampWant, shade, shadeWant, lampSize; Vector3 lampAt;
@@ -625,7 +599,7 @@ public class Fx : MonoBehaviour
 
     void Update()
     {
-        slowLeft -= Blaze.Real; Pace(); Glimmer(); night = Mathf.MoveTowards(night, dark, Blaze.Real * 1.6f); Shader.SetGlobalFloat(Night_, night);
+        slowLeft -= Blaze.Real; Pace(); Glimmer();
         shown.Clear();                                // the traces run right after this and fill it again
         Given();
         if (Hero.One) embers.transform.position = Hero.One.transform.position + Vector3.up * .5f;
@@ -752,11 +726,9 @@ public class Fx : MonoBehaviour
     readonly System.Collections.Generic.List<Guard> guards = new(); Material far_, near_, loose_;
 
     /// <summary>The barrier rises around her as long as the guard is up (or for some seconds): a ball of plates of cooled lava, cut off by the ground, with runes, which catch fire one after the other, flames stand on the edge. It flares where it is hit; at the end its plates fade away calmly.
-    /// How worn it looks is told by Wear, that it is broken by force by Shatter.</summary>
+    /// That it is broken by force is told by Shatter.</summary>
     public static void Shield(Hero h, float seconds = 0) { if (!one) return; var g = one.guards.Find(x => x.who == h && !x.burst && !x.over && (!x.still || h.Firm)); if (g != null) { g.left = Mathf.Max(g.left, seconds); return; } one.StartCoroutine(one.Shine(h, seconds)); }
 
-    /// <summary>How much of the strength of the barrier is used up, 0..1. To be called whenever it changes, or every picture.</summary>
-    public static void Wear(Hero h, float used) { var g = one ? one.guards.FindLast(x => x.who == h) : null; if (g != null) g.used = Mathf.Clamp01(used); }
     /// <summary>The barrier is broken by force: its plates burst outwards. To be called in the moment in which it ends; without it the plates fade away calmly.</summary>
     public static void Shatter(Hero h, float reach = BlastWide) { var g = one ? one.guards.FindLast(x => x.who == h) : null; if (g != null) { g.burst = true; g.used = 1; g.left = 0; one.StartCoroutine(one.Blast_(g.at, reach, h.DomeFit)); } }
     /// <summary>How far the fire of the breaking barrier runs out, metres.</summary>
@@ -919,7 +891,6 @@ public class Fx : MonoBehaviour
     static void Pace() => Time.timeScale = Paused ? 0 : (slowLeft > 0 ? slowTo : 1) * Speed;
 
     static readonly int Impact = Shader.PropertyToID("_Impact"), Age = Shader.PropertyToID("_Burst"), Edge = Shader.PropertyToID("_Edge"), Core = Shader.PropertyToID("_Core"), Copy = Shader.PropertyToID("_Copy");
-    float lastFrame = -9;
 
     /// <summary>A puffed-up star with four round points.</summary>
     static Mesh Star()

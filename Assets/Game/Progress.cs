@@ -113,9 +113,9 @@ public static partial class Progress
         }
         set
         {
-            Load(); if (value == null) return; var list = new List<object>(); bool any = false;
-            for (int i = 0; i < Amounts.Team.Length; i++) { string name = i < value.Length && value[i] is { } j && Stands(j) && !Twice(value, i, j) ? keys[(int)j] : null; any |= name != null; list.Add(name); }
-            if (!any) return; doc["team"] = list; Keep();
+            Load(); if (value == null) return; var list = new List<object>(); bool any = false; var before = Team; var raw = doc.TryGetValue("team", out var t) ? t as List<object> : null;
+            for (int i = 0; i < Amounts.Team.Length; i++) { string name = i < value.Length && value[i] is { } j && Stands(j) && !Twice(value, i, j) ? keys[(int)j] : null; any |= name != null; list.Add(name == null && before[i] == null && raw != null && i < raw.Count && raw[i] is string old && Named(old) == null ? old : name); }          // a hero this build cannot show keeps her key where nobody was put
+            if (!any) return; doc["team"] = list; Touched(before, Team); Keep();
         }
     }
 
@@ -127,8 +127,6 @@ public static partial class Progress
         var team = Team; if (hero is { } one && Amounts.Single(one)) for (int i = 0; i < team.Length; i++) if (i != place && team[i] == one) team[i] = team[place];
         team[place] = hero; Team = team;
     }
-    /// <summary>The place in the team of the hero with this number among those who take the field.</summary>
-    public static int Slot(int number) { var team = Team; for (int i = 0; i < team.Length; i++) if (team[i] != null && number-- == 0) return i; return 0; }
     /// <summary>The team as the fight takes it: the empty places left out.</summary>
     internal static Job[] Fielded() { var all = new List<Job>(); foreach (var j in Team) if (j is { } hero) all.Add(hero); return all.ToArray(); }
 

@@ -84,3 +84,45 @@ Read as:
 - Range: med 5 m, long 8 m.
 - A blocked hit does no damage.
 - Lin's passive adds its dodge on top of the 10 percent base.
+
+## Balance of 30 December 2026
+
+The owner's order and its limits: `Teams/confirmed/balance.md`. How signature mechanics work was not changed (the twins and their true forms, freeze, parry, the star that draws enemies in).
+
+### What changed
+
+| Who | Before | Now |
+|---|---|---|
+| Lin | each hit: 12 % attack speed and 1 attack stack; the dome made her immune to crowd control | each hit: 20 % attack speed and no attack stack; no immunity; basic attacks 10 % stronger |
+| Isveig | 30 % more damage of her own against frozen enemies; barrier of 10 % for herself; pull every 10 s, 18 damage | 3 defense stacks less for whoever freezes, 5 s; barrier of 15 % for every hero; pull every 7 s, 24 damage; ultimate ends with 50 instead of 40; basic attacks 15 % stronger |
+| Severine | cut back 12 damage, 1 defense stack less; stance every 12 s for 3 s; drawn cut 45; barrier of 15 % for the team | cut back 16, 2 stacks less; stance every 10 s for 4 s; drawn cut 55; barrier of 25 %; basic attacks 20 % stronger |
+| Lielle | 10 % health for each enemy she brings down; skill every 6 s | 15 %; every 5 s |
+| Evamor | life steal 12 %; true forms 130 and 170 health; wings 3 s; barrier 20 % | life steal 8 %; 120 and 150 health; 2 s; 15 %; all basic attacks 20 % weaker |
+| Nashira | Dark Star 20 damage | 18 |
+| Knights | 190 health, attack .70, Steady Shield 2 stacks | 215 health, attack .80, 3 stacks |
+| Mages | attack 1.45, no class passive | attack 1.40; 35 % more damage instead of 20 % against an element she beats |
+| Assassins | 2.5 % critical damage gathered with each hit that is not critical | 5 % |
+| Healers, supporters | attack .70 | .80 |
+| Everybody | no elements | six elements, 20 % more or less damage (`Design/ELEMENTS.md`) |
+
+The speed of walking and dashing was looked at and left alone: nobody wins or loses by it.
+
+### Measured
+
+All 21 teams of five out of the seven heroes, on AUTO, in chapters 4, 5, 7 and 8, a little under the level a player has there (`python -I Tools/sim/roster.py <store> 12 6`). The number is how much more often teams with her win than teams without her. Zero would be perfect.
+
+| Hero | Before (672 fights, right to 8 points) | Now (1008 fights, right to 5 points) |
+|---|---|---|
+| Lin | +10 | +6 |
+| Isveig | -19 | -3 |
+| Severine | -14 | -7 |
+| Lielle | -9 | -5 |
+| Evamor | +13 | +2 |
+| Nashira | +6 | +5 |
+| Celestia | +13 | +3 |
+
+The span from the best to the weakest went from 32 to 13 points. Mixed teams now win 84 % of these fights, before 72 %.
+
+The starting team (four Lins and Celestia, AUTO, 48 fights each at the level of the chapter) wins chapter 2 in 98 %, 3 in 69, 4 in 54, 5 in 38, 6 in 62, 7 in 60 and 8 in 50 %. That is a little lower than before (`CHAPTERS.md`). Chapter 5 is its hardest on purpose: water beats Lin's fire there, and mixed teams win it in 77 % one level lower.
+
+What was learned: more damage hardly helps a hero in the front (a quarter more for Isveig changed nothing that could be measured). What the whole team feels does.

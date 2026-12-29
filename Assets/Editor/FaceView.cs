@@ -44,7 +44,4 @@ public static class FaceView
         File.WriteAllBytes("Logs/face/face.png", all.EncodeToPNG());
         Debug.Log("FACE done");
     }
-
-    /// <summary>For the command line.</summary>
-    public static void Check() { Setup.Build(); Shoot(); }
 }

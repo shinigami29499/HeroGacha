@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// and once after an update a sheet over the pause menu. Everything comes from the data inside the game and from the server; without any the ways to it are hidden.</summary>
 public partial class Hud
 {
-    const float RowHigh = 104, RowStep = 116, ListY = 444, PaneX = 540, PaneY = 124, PaneH = PageH - PaneY - 60, ListLow = PaneY + PaneH; static float NewsW => Mathf.Min(PageW, 2560); static float PaneW => NewsW - PaneX - 70; static float ColumnW => (PaneW - 170) / 2;
+    const float RowHigh = 104, RowStep = 116, ListY = PaneY + 320, PaneX = 540, PaneY = 148, PaneH = PageH - PaneY - 44, NoteTop = 182, ListLow = PaneY + PaneH; static float NewsW => Mathf.Min(PageW, 2560); static float PaneW => NewsW - PaneX - 70; static float ColumnW => (PaneW - 170) / 2;
     class Ticket { public Notes.Note note; public RectTransform at; public Slab plate, edge; }
     class Desk { public Text first, second, third; public Slab plate, edge, rail, load, mark; public RectTransform button; public Text label; }
     readonly List<Ticket> tickets = new(); RectTransform news, sheet, newsWay, rows, pane; Desk desk; Slab wayMark, fightMark; CanvasGroup paneFade, sheetFade; Notes.Note told_; bool sheetGoes; int listed, wanted; float bottom;
@@ -40,7 +40,7 @@ public partial class Hud
 
     void News()
     {
-        Forget("news", ref news); tickets.Clear(); var all = Hall("News", out news); Header(all, "newsback", "What's new", () => Open(hub)); all = At(all, (PageW - NewsW) / 2, 0, NewsW, PageH);
+        Forget("news", ref news); tickets.Clear(); var all = Hall("News", out news); Deck(news, "Places/home"); Header(all, "newsback", "What's new", () => Open(hub)); all = At(all, (PageW - NewsW) / 2, 0, NewsW, PageH);
         NewDesk(all); rows = At(all, 70, ListY, 440, ListLow - ListY); Flat(rows, Clear).raycastTarget = true;
         var frame = At(all, PaneX, PaneY, PaneW, PaneH); Flat(At(frame, 0, 6, PaneW, PaneH), new Color(.1f, .1f, .18f, .3f)).Round(28).Soft(30); Flat(At(frame, 0, 0, PaneW, PaneH), Paper).Round(28).Foot(new Color(.86f, .87f, .89f));
         pane = At(frame, 0, 0, PaneW, PaneH); List_(); if (Updates.HasNew) { PlayerPrefs.SetString("news seen", Updates.Title); PlayerPrefs.Save(); }
@@ -65,26 +65,30 @@ public partial class Hud
 
     void Pick_(Notes.Note note, bool now)
     {
-        told_ = note; foreach (var t in tickets) { bool on = t.note == note; t.plate.color = on ? Color.white : A(Color.white, .5f); t.edge.enabled = on; } Note_(now);
+        told_ = note; foreach (var t in tickets) { bool on = t.note == note; t.plate.color = on ? Color.white : A(Color.white, .8f); t.edge.enabled = on; } Note_(now);
     }
 
     /// <summary>All changes of the chosen version: every group under its name, in two columns, the next one always into the shorter column.</summary>
     void Note_(bool now = false)
     {
         foreach (Transform old in pane) Destroy(old.gameObject); var r = At(pane, 0, 0, PaneW, PaneH); paneFade = r.gameObject.AddComponent<CanvasGroup>(); paneFade.alpha = now ? 1 : 0;
-        string name = "Version " + told_.name; Word(At(r, 50, 26, 500, 56), name, 44, Ink, thick: true, dark: false); if (told_.date != "") Word(At(r, 50 + Wide(name, 44) + 36, 36, 300, 44), told_.date, 24, Lead, dark: false); Divider(r, 108, PaneW - 100);
-        var view = At(r, 30, 140, PaneW - 60, PaneH - 164); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); var long_ = At(view, 0, 0, PaneW - 60, PaneH - 164);
+        // The head of the chosen version stands on a painted band.
+        View(At(r, 12, 12, PaneW - 24, 150), Court, new Color(.42f, .40f, .50f)).Round(20); Flat(At(r, 12, 156, PaneW - 24, 6), Fire);
+        string name = "Version " + told_.name; Word(At(r, 50, 54, 600, 66), name, 52, White, thick: true); if (told_.date != "") Word(At(r, 50 + Wide(name, 52) + 36, 66, 320, 44), told_.date, 28, Pale);
+        float shown = PaneH - NoteTop - 12; var view = At(r, 30, NoteTop, PaneW - 60, shown); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); var long_ = At(view, 0, 0, PaneW - 60, shown);
         var blocks = new List<(string name, int from, int to)>(); var g = told_.groups; int first = g.Count > 0 ? g[0].from : told_.lines.Count;
         if (first > 0) blocks.Add((g.Count > 0 ? "In short" : "Changes", 0, first)); for (int i = 0; i < g.Count; i++) { int to = i + 1 < g.Count ? g[i + 1].from : told_.lines.Count; if (to > g[i].from) blocks.Add((g[i].name, g[i].from, to)); }
-        var low = new float[2]; float wide = blocks.Count > 1 ? ColumnW : PaneW - 100;
+        var low = new float[2]; var last = new RectTransform[2]; float wide = blocks.Count > 1 ? ColumnW : PaneW - 100;          // each group on a card of its own
         foreach (var (title, from, to) in blocks)
         {
             int c = low[1] < low[0] ? 1 : 0; float x = 20 + c * (ColumnW + 70), y = low[c];
+            float from_ = y; var card = At(long_, x - 16, y, wide + 32, 10); var ground = Flat(Whole(card, "Ground"), A(Color.white, .92f)).Round(18); Flat(At(card, 0, 18, 6, 40), Fire); last[c] = card; y += 14;
             Flat(At(long_, x + 2, y + 14, 14, 14), Fire).Cut(7); Word(At(long_, x + 30, y, wide - 30, 42), title, 30, Ink, thick: true, dark: false); Flat(At(long_, x, y + 52, wide, 1.5f), Hair); y += 68;
             for (int i = from; i < to; i++) { string text = Break(told_.lines[i], wide - 30, 27); float high = Tall(text, 27); Flat(At(long_, x + 4, y + 13, 9, 9), Lead).Cut(4.5f); Word(At(long_, x + 28, y, wide - 28, high), text, 27, Ink, TextAnchor.UpperLeft, dark: false); y += high + 16; }
-            low[c] = y + 24;
+            card.sizeDelta = new Vector2(wide + 32, y + 8 - from_); low[c] = y + 26;
         }
-        bottom = Mathf.Max(low[0], low[1]); long_.sizeDelta = new Vector2(PaneW - 60, Mathf.Max(PaneH - 164, bottom));
+        bottom = Mathf.Max(low[0], low[1]); float all = Mathf.Max(shown, bottom); long_.sizeDelta = new Vector2(PaneW - 60, all);
+        foreach (var card in last) if (card) card.sizeDelta = new Vector2(card.sizeDelta.x, all - 4 + card.anchoredPosition.y);          // the last card of a column reaches the foot
         var push = view.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped;
     }
     static float Tall(string text, float size) { size = Sized(size); int n = 1; foreach (char c in text) if (c == '\n') n++; return n * size * 1.27f; }
@@ -184,7 +188,7 @@ public partial class Hud
     {
         get
         {
-            var h = one; float low = h.told_ == null ? 0 : PaneY + 140 + h.bottom; bool fits = !h.sheet || ((RectTransform)h.sheet.GetChild(0)).sizeDelta.y <= PageH - 20;
+            var h = one; float low = h.told_ == null ? 0 : PaneY + NoteTop + h.bottom; bool fits = !h.sheet || ((RectTransform)h.sheet.GetChild(0)).sizeDelta.y <= PageH - 20;
             return (h.newsWay && h.newsWay.gameObject.activeSelf, h.tickets.Count, h.told_?.build ?? 0, h.told_?.lines.Count ?? 0, low, h.sheet, fits);
         }
     }

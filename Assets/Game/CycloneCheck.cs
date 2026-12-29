@@ -3,12 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): the slam of Dragon Flame. Nobody is lifted or stunned before it lands; those of the inner area fall where they are, those of the outer one are thrown farther out, all are stunned with one word. In the middle of the court, at its edge, and with a giant if there is one. Pictures cyclone0 to cyclone3 with the caster as the leader, cyclone4 to cyclone7 with a leader far away.</summary>
 public static class CycloneCheck
 {
     const float Core = 1.4f, Wide = 2.4f, Kicks = .11f, Full = 1.5f;          // metres: the inner area, the whole slam, how high an enemy hops in a kick of its own; seconds: the stun. Told once more on purpose: a changed rule has to be changed here too
-    static readonly WaitForEndOfFrame End = new(); static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+    static readonly WaitForEndOfFrame End = new();  static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     /// <summary>Share of the edge of the cyclone that is in the picture.</summary>
     static float InView(Vector3 mid) { int n = 0; var lens = Camera.main; if (!lens) return 1; for (int i = 0; i < 16; i++) { float a = i * Mathf.PI / 8; var p = lens.WorldToViewportPoint(mid + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Wide); if (p.x is > 0 and < 1 && p.y is > 0 and < 1) n++; } return n / 16f; }
     class Seen { public Foe who; public Vector3 last; public float met = -1, harm, rest = -1; public bool near, inside, fell; public int words; public bool over, held; }
