@@ -99,6 +99,7 @@ world = The world
 team.note = Who fights where
 team.hint = Drag a hero into a column, or tap the hero and then the column.
 team.first = Tap a hero first.
+team.full = A column has room for {0} heroes.
 team.choose = Now choose a column\nfor {0}.
 team.now = Your heroes move there right away.
 team.later = Changes take effect in the next round.
