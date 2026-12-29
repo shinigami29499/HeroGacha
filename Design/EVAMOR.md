@@ -2,7 +2,9 @@
 
 Fight lead, 29 December 2026. The owner's words stand in `D:/AnimeArt/HeroGacha/work/briefs/evamor-2-words.md` and in `Teams/confirmed/twins.md`; they beat everything older. This page says how they are built. **Every number is a starting value** until the section "Measured" says otherwise. All of them have a name in `Assets/Game/HeroTwins.cs` (the sisters) or `Assets/Game/HeroForms.cs` (the true forms), or stand in their line of `Kit.cs`, so a change is one number. The rules of 1.27 (Tipping Scale, Full Circle, In Her Shadow, The Other Half and the skills of the one who was left alone) are gone; they are in Git.
 
-**The owner's correction, the same evening:** "Syster have 2 skill which is 2 ultimste. No cd skjll", "Truth form have 1 ultimate. Maybr u inveted another for each". So Evamor has no skill with a cooldown at all: each sister has one ultimate, and each true form has two, the owner's and one of ours.
+**The owner's correction, the same evening:** "Syster have 2 skill which is 2 ultimste. No cd skjll", "Truth form have 1 ultimate. Maybr u inveted another for each". So Evamor has no skill with a cooldown at all: each sister has one ultimate, and each true form has two, the owner's and one of ours. **Changed the same night, see the next paragraph.**
+
+**The owner, later the same night:** Howl of Grief is a skill with a waiting time, Falling Star too and only with the bow, and the spear gets a new skill: "dash to allies with lowest hp and in combat, buff defense + barrier for all in area then taunt all enemy in area". Shared Breath stands where other heroes have the class passive. So the sisters still have no skill with a waiting time, and each true form has one skill and one ultimate (`Teams/confirmed/twins.md`).
 
 One hero, one place in the team, two bodies: **Eva**, the black sister, and **Mor**, the white one. While both stand they are the two sisters. When one falls, the other takes her true form: Mor is a dark wolf, Eva an angel of light.
 
@@ -25,6 +27,8 @@ One hero, one place in the team, two bodies: **Eva**, the black sister, and **Mo
 - When one falls, the other takes her true form with full health.
 - If the fallen one is raised, both are sisters again.
 
+**The skills of the true forms** come by themselves, also without AUTO, like the skill of every hero: Howl of Grief and Falling Star for two enemies, a giant or the last enemy; the skill of the spear when the hero in combat with the lowest health is below 75 % or has three enemies around. The player can also tap them, and send Falling Star by dragging.
+
 **AUTO** uses each ultimate when it is worth it, as for every hero: three enemies near the place, a giant, or somebody badly hurt. Without AUTO they wait for the player.
 
 ## Mor's true form: the wolf (assassin)
@@ -34,10 +38,8 @@ Health 130, attack and defense of the assassin.
 - **Passive 1:** every basic hit adds 1 bleed stack. Against an enemy that bleeds, 20 % of the damage comes back as health.
 - **Passive 2:** 30 % chance to evade, and 4 % more for every second since the last evade, at most 60 %. After an evade there is no step aside: the wolf falls apart into smoke and forms again at the enemy with the least health, knocks it down and adds 2 bleed stacks. It cannot be hurt on the way.
 - **Class passive of the assassin (Black Fang):** more critical hits, and every hit that is not critical makes the next critical one stronger (as Lielle has it).
-One bar of mana for both ultimates, full after 40 s; whichever is used spends it.
-
-- **Ultimate 1, Moonless Night:** appears behind every bleeding enemy and strikes: one strike for every 2 bleed stacks it had, at least one, 14 damage and 2 bleed stacks each. At most 12 strikes in all. Without a bleeding enemy it cannot be used. It cannot be hurt until the last strike.
-- **Ultimate 2, Howl of Grief (ours):** everybody within 5 m gets 4 bleed stacks and has 25 attack stacks less for 6 s. For the same time every hero steals 10 % of the damage they deal as life. So it prepares the hunt, and it helps the team when there is nothing to hunt yet.
+- **Ultimate, Moonless Night** (mana full after 40 s)**:** appears behind every bleeding enemy and strikes: one strike for every 2 bleed stacks it had, at least one, 14 damage and 2 bleed stacks each. At most 12 strikes in all. Without a bleeding enemy it cannot be used. It cannot be hurt until the last strike.
+- **Skill, Howl of Grief, every 12 s:** everybody within 5 m gets 2 bleed stacks and has 2 attack stacks less for 6 s (as an ultimate it was 4 and 3). For the same time every hero steals 10 % of the damage they deal as life. So it prepares the hunt, and it helps the team when there is nothing to hunt yet.
 
 All real stuns of the game last 1.5 s, and a mini stun 0.35 s, whatever skill they come from; so these do too.
 
@@ -50,12 +52,14 @@ Health 170 in both roles. Attack and defense follow the role.
 - **Passive 2, bow (long range, 8 m):** 20 attack stacks. After every 2 hits the next shot is an arrow of light that goes through everybody in a line. Nobody chooses her as a target while another hero of the team stands.
 - **Class passive of her role:** knight (Steady Shield): every block gives 15 defense stacks for 4 s. Ranger (Long Aim): hits from farther than 5 m deal 10 % more damage. Knight and ranger had none; these two are ours.
 
-One bar of mana for both ultimates, full after 45 s; whichever is used spends it.
-
-- **Ultimate 1, Under Her Wings:** nothing can hurt any hero for 3 s.
-- **Ultimate 2, Falling Star (ours):** a spear of light falls on a place up to 8 m away: 80 damage within 1 m, 35 up to 2.8 m, stunned for 1.5 s. It breaks off a crushing blow like every ultimate. So she has one ultimate that saves and one that strikes.
+- **Ultimate, Under Her Wings** (mana full after 45 s)**:** nothing can hurt any hero for 3 s.
+- **Skill of the spear, every 12 s (name open, stand-in "Rally"):** she dashes to the hero in combat with the lowest health; if nobody is in combat, to the one with the lowest health of all; if nobody else stands, she stays where she is. 0.35 s later every hero within 4 m, herself included, has 3 defense stacks and a barrier of 20 % of their own full health for 5 s. 0.25 s after that every enemy within the same 4 m fights only her for 3 s. She cannot be hurt until then.
+- **Skill of the bow, Falling Star, every 12 s:** a spear of light falls on a place up to 8 m away: 44 damage within 1 m, 22 up to 2.8 m, stunned for 1.5 s (as an ultimate it was 80 and 35). It no longer breaks off a crushing blow: only ultimates do that, and this one comes by itself.
+- The waiting time of each role goes on while she is in the other one.
 
 ## Measured
+
+Everything in this part was measured before Howl of Grief and Falling Star became skills and before a stack was worth 10 %.
 
 Simulator, 29 December 2026, AUTO, usual columns (1, 1, 1, 2, 3), heroes at the level of the chapter. "With a Lin" is the usual team of four Lins and Celestia; "with Evamor" has her in the place of the fourth Lin.
 
@@ -101,7 +105,7 @@ For the leads who read the rules. These names stay as they are while the numbers
 - Ultimates, for each body on its own: `Hero.Greats` says how many she has now (1 for every other hero and for a sister, 2 in a true form). `n` is 0 or 1: `ReadyFor(n)` (mana full, and there is reason: the hunt needs somebody who bleeds), `GreatOf(n)` (the `Skill` with name and text), `AimsOf(n)`, `AimSizeOf(n)`, `Aimed_(n, finger, out at, out who)`, `Ask(n)`, `Ask(n, Vector3 finger)`. Without `n` everything means the first one, as before. `Hero.Called` says which one was called last. Mana is `Power` of the body.
 - `Hero.Passed` (from, to, damage) and `Hero.Shared` (from, to, health): static events.
 - `Fighter.Untargeted`: nobody can choose this one now. `Fighter.Unseen`: this one is invisible now (dash, smoke, change of role).
-- Kits, readable without a fight: `Kit.EvaPair`, `Kit.MorPair`, `Kit.Wolf`, `Kit.Spear`, `Kit.Bow`. `skills` holds four as in every kit: passive, Shared Breath or the class passive, passive, first ultimate. `Kit.Own` stays empty for her. `Kit.Ultimate2` is the second ultimate, null for everybody else. `Kit.Cools` is false where the second place is no skill with a waiting time.
+- Kits, readable without a fight: `Kit.EvaPair`, `Kit.MorPair`, `Kit.Wolf`, `Kit.Spear`, `Kit.Bow`. `skills` holds four as in every kit in a true form: passive, skill, passive, ultimate; `Kit.Own` is the class passive. The two sisters have three (passive, passive, ultimate), `Kit.Own` is Shared Breath, `Kit.Active` is null and `Kit.Cools` false. What the player calls is `Hero.Great` or `Hero.Own`.
 
 ## Pictures until the new bodies are there
 
@@ -110,5 +114,5 @@ The sisters keep today's bodies and weapons. The angel is Eva's body with her wh
 **Names of the moves** (agreed with the Motion lead). A blow carries its name in `Strike.pose`; what is no blow is told by `Hero.Acts(name, seconds)`, which sets `Hero.Act`, `Hero.ActFor` (seconds until the blow falls or the dash arrives), `Hero.ActedAt`, `Hero.ActAt` (the place) and `Hero.ActOn` (the enemy, or null) and calls the static event `Hero.Acted`.
 
 - Eva: `parry`, `behind`, `doom`, `dash`. Mor: `marked`, `away`, `dark`, `volley1`, `volley2`, `volley3`.
-- Angel: `leap`, `slam`, `bash`, `cone`, `swap`, `rain`, `beam`, `heaven`, `spear`.
+- Angel: `rally` (the dash to the hero in need), `shelter` (the barrier stands), `taunt`, `leap`, `slam`, `bash`, `cone`, `swap`, `rain`, `beam`, `heaven`, `spear`.
 - Wolf: `bite`, `claw`, `maul`, `smoke`, `rend`, `howl`. The rules keep running on the ordinary body, which is not drawn; the Motion lead's component draws the wolf in its place.

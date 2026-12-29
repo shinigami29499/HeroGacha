@@ -28,7 +28,7 @@ public partial class Hero
         Rend_ = new() { name = "moonless night", great = true, damage = 14, freeze = .05f, push = 1, weight = 2, bleed = HuntBleed },
         Descent_ = new() { name = "descent", damage = 28, freeze = .14f, push = 4, heavy = true, weight = 3 },
         Rain_ = new() { name = "rain of light", damage = 14, freeze = .05f, push = 1, weight = 1 },
-        StarCore_ = new() { name = "falling star", great = true, damage = 44, freeze = .18f, push = 2, heavy = true, weight = 3 }, StarRim_ = new() { name = "falling star", great = true, damage = 22, freeze = .12f, push = 3, weight = 2 },
+        StarCore_ = new() { name = "falling star", damage = 44, freeze = .18f, push = 2, heavy = true, weight = 3 }, StarRim_ = new() { name = "falling star", damage = 22, freeze = .12f, push = 3, weight = 2 },
         Cone_ = new() { name = "hit8", pose = "cone", basic = true, windup = .32f, hold = .20f, recover = .46f, damage = 16, freeze = .2f, push = 5, far = ConeFar, flow = true, heavy = true, mild = true, weight = 1 };
     // The three blows of the wolf; damage and time for each blow as Lin's three.
     static readonly Strike[] Bites =
@@ -188,7 +188,7 @@ public partial class Hero
     }
     IEnumerator Stars_()
     {
-        int me = Scene_(); Stars++; Vector3 at = sending ? goal : told && Foe.Crusher is { } c && Flat(c.transform.position - transform.position).magnitude < StarFar + 1 ? transform.position + Vector3.ClampMagnitude(Flat(c.transform.position - transform.position), StarFar) : Thickest_(transform.position, StarFar, StarWide, out _) is { } t ? t.transform.position : transform.position + Aim * 3; at = Flat(at);
+        int me = Scene_(); Stars++; Vector3 at = sending ? goal : Thickest_(transform.position, StarFar, StarWide, out _) is { } t ? t.transform.position : transform.position + Aim * 3; at = Flat(at);
         Signs__("spear", .35f, .25f, .25f, at); Acts("spear", StarAfter, at); int mark = Areas.Show(Areas.Kind.Attack, Areas.Sign.Light, at, StarWide, StarAfter); Areas.Core(mark, StarCore); StartCoroutine(Pierces2_(at)); yield return new WaitForSeconds(StarAfter); Over_(me);
     }
     IEnumerator Pierces2_(Vector3 at)
