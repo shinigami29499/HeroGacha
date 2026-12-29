@@ -39,7 +39,7 @@ public partial class Hud
             var foes = At(all, LaneX(1) + LaneW + LaneGap, LaneY, 138, LaneH); Flat(foes, new Color(.80f, .81f, .84f)).Round(14); Sign(At(foes, 41, LaneH / 2 - 62, 56, 56), "skull", Ink); Word(At(foes, 0, LaneH / 2 + 6, 138, 40), "Enemies", 25, Ink, TextAnchor.MiddleCenter, dark: false);
             for (int i = 0; i < fielded.Length; i++)
             {
-                var h = new Card { place = i, job = fielded[i], kit = Kit.Of(fielded[i]), live = i < Hero.Team.Count && Hero.Team[i].job == fielded[i] ? Hero.Team[i] : null }; var r = At(all, 0, 0, CardW, CardH); places["card" + i] = r; var k = h; k.at = r; cards.Add(k); Flat(At(r, 0, 5, CardW, CardH), new Color(.1f, .1f, .18f, .35f)).Round(12).Soft(18); Flat(At(r, 0, 0, CardW, CardH), new Color(.16f, .10f, .13f)).Round(12);
+                var h = new Card { place = i, job = fielded[i], kit = Kit.Of(fielded[i]), live = i < Hero.Team.Count && (Hero.Team[i].job == fielded[i] || fielded[i] == Job.Supporter && Hero.Team[i].half == Hero.Half.Eva) ? Hero.Team[i] : null }; var r = At(all, 0, 0, CardW, CardH); places["card" + i] = r; var k = h; k.at = r; cards.Add(k); Flat(At(r, 0, 5, CardW, CardH), new Color(.1f, .1f, .18f, .35f)).Round(12).Soft(18); Flat(At(r, 0, 0, CardW, CardH), new Color(.16f, .10f, .13f)).Round(12);
                 Draw(At(r, 10, 0, 118, CardH), Portrait(h.kit, i, 118 / CardH, .80f), Color.white); Edge(r, 11, Element(h.kit).strip); Number(At(r, 148, 20, 40, 32), (i + 1).ToString(), White); Word(At(r, 184, 14, 140, 42), h.kit.hero, 33, White, thick: true); Sign(At(r, 148, 78, 34, 34), Names[(int)h.job], Gold); Word(At(r, 192, 74, 140, 42), h.kit.Name, 25, Dim);
                 k.line = Flat(At(r, 0, 0, CardW, CardH), White).Round(12); var glass = Flat(At(r, 0, 0, CardW, CardH), Clear); OnTap(glass, () => Pick(k)); var grip = glass.gameObject.AddComponent<Grip>(); grip.board = all; grip.moved = at => { k.held = true; k.at.SetAsLastSibling(); k.at.anchoredPosition = at + new Vector2(-CardW / 2, CardH / 2); }; grip.dropped = () => Drop(k);
             }
@@ -66,7 +66,7 @@ public partial class Hud
     }
     string Title(Card k) { int n = 0; foreach (var x in cards) if (x.kit.hero == k.kit.hero) n++; return n > 1 ? k.kit.hero + " " + (k.place + 1) : k.kit.hero; }
     /// <summary>The name of a hero, with the number of the place only if the same hero stands in the team more than once.</summary>
-    public static string Called(Hero h) { int n = 0; foreach (var x in Hero.Team) if (x.Kit.hero == h.Kit.hero) n++; return n > 1 ? h.Kit.hero + " " + (h.Place + 1) : h.Kit.hero; }
+    public static string Called(Hero h) { int n = 0; foreach (var x in Hero.Team) if (x.half != Hero.Half.Mor && x.Kit.hero == h.Kit.hero) n++; return n > 1 ? h.Kit.hero + " " + (h.Place + 1) : h.Kit.hero; }
 
     void Send(Card k, int column)
     {
