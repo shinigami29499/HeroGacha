@@ -147,7 +147,7 @@ public partial class Hero : Ranked
     public event System.Action<float> Got;
     /// <summary>Back on her feet.</summary>
     /// <param name="bless">False: without the light of the old effect, whoever calls shows an own one.</param>
-    public void Rise(float share, bool bless = true) { if (Alive) return; Wipe(); Health = maxHealth * share; Both_(share); Texts.Say(this, Texts.Revive, Texts.Event); Recover(); Down = 0; current = null; guard = evade = ward = -1; due = false; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f, 1, Assassin || Armed); }
+    public void Rise(float share, bool bless = true) { if (Alive) return; Wipe(); Health = maxHealth * share; Both_(share); Texts.Say(this, Texts.Revive, Texts.Event); Recover(); Down = 0; current = null; guard = evade = ward = -1; due = false; roll = 0; casting = answering = false; Play("idle", .3f); if (!bless) return; if (Armed) SpiritArt.Coil(transform, Elder, !Elder, 1.1f); else Fx.Bless(transform, 1.1f, 1, Assassin); }
 
     /// <summary>A round begins again: she is as she was at its beginning. No life: she had already fallen and lies there.</summary>
     public void Resume(float life, float power) { Power = power; if (life > 0) { Leave(life); return; } Lie(); }
@@ -398,7 +398,7 @@ public partial class Hero : Ranked
     void Cast(Fighter foe)
     {
         Cancel(); Power = 0; warm = false; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; sending = asked && sent; asked = sent = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, Voice.Kind.Ultimate); Sound.Ultimate(job);
-        float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0; if (Joined) { Twin.Power = 0; Twin.Sign(Elder ? EvamorMoves.MorCloses : EvamorMoves.EvaCloses, 1.3f); } if (half != Half.None) { Attack(Raise_, foe); return; }
+        float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0; if (Joined) { Twin.Power = 0; Twin.Sign(Elder ? EvamorMoves.MorCloses : EvamorMoves.EvaCloses, 1.3f); SpiritArt.Close((Elder ? this : Twin).transform, (Elder ? Twin : this).transform); } if (half != Half.None) { Attack(Raise_, foe); return; }
         switch (job)
         {
             case Job.Warrior: { var s = Slam; Attack(s, foe); Spring(foe); StartCoroutine(Coil()); break; }
