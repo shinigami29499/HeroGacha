@@ -431,8 +431,9 @@ public class Autopilot : MonoBehaviour
     {
         static string Say(bool ok) => ok ? "ok" : "WRONG"; static float Gap(Fighter a, Fighter b) { var d = a.transform.position - b.transform.position; d.y = 0; return d.magnitude; }
         // The rule, written down once more by hand.
-        (Job job, string may, int usual)[] rule = { (Job.Warrior, "12", 1), (Job.Knight, "12", 1), (Job.Assassin, "12", 2), (Job.Mage, "23", 3), (Job.Ranger, "23", 3), (Job.Healer, "23", 3), (Job.Supporter, "23", 3) };
+        (Job job, string may, int usual)[] rule = { (Job.Warrior, "12", 1), (Job.Knight, "12", 1), (Job.Assassin, "12", 2), (Job.Mage, "23", 3), (Job.Ranger, "23", 3), (Job.Healer, "23", 3), (Job.Supporter, "12", 2) };          // of Evamor this is Eva; Mor comes after the list
         foreach (var (job, may, usual) in rule) { if (!Judged.Class(job)) continue; string got = ""; for (int c = 0; c < 5; c++) if (Formation.Allowed(job, c)) got += c; log.WriteLine($"columns {job}: may stand in {got}, usually {Formation.Usual(job)} {Say(got == may && Formation.Usual(job) == usual)}"); }
+        { string got = ""; for (int c = 0; c < 5; c++) if (Formation.Allowed(Job.Supporter, c, Formation.Mor)) got += c; int usual = Formation.Usual(Job.Supporter, Formation.Mor); log.WriteLine($"columns Mor: may stand in {got}, usually {usual} {Say(got == "23" && usual == 3)}"); }
         var saved = Formation.Saved(); bool auto = Hero.Auto; float speed = Fx.Speed; int sky = Weather.Kind; Hero.Auto = false; Fx.Speed = 1; Time.captureFramerate = 60; Formation.Restore(new int[5]); Arena.Mixed = true; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
         Weather.Set(0); int Stands(int i) => Arena.Stands(i);
 
