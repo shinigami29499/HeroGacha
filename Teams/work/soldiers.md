@@ -30,8 +30,10 @@
 - **After them:** a mage and a ranged soldier for each kingdom (owner: "add mage and range to silver and gold kingdom sol"; the silver kingdom works by craft, no spells); the Design lead draws the sheet first.
 - **When the bodies are there:** draw the moves with them (tower shield against the legs in the crouch, mace, pennant), set `Foe.Golds = true`, build in Unity ("Held: ... ok" for each), film, `perf crowd squad10`.
 
-## For whoever builds the story chapters (not us; the coordinator has been asked who, 30 December 2026)
+## For whoever builds the story chapters (a worker of the coordinator, settled 30 December 2026; not us)
 
 - **World 1,** chapters 1 to 12: `claude/twelve-chapters` (`10211b8c`: Fight lead's branch, `claude/bright-guard` and the story texts, no chapter code). Soldiers in 8 and 12 (the Bright Guard, silver); 12 is won by lasting or breaking through. Plan: `Design/story/STORYMODE.md`.
 - **World 2,** chapters 13 to 21: `66f645f2` on `claude/upbeat-tereshkova-a85563`, `Design/story/worlds/2-chapters.txt` and `2-scenes.txt`, with two new marks, `@ ` for the name of a world and `~> ` for its one line. The Bright Guard in 14, 15 (with the captain) and 16. Plan: `Design/story/WORLDS.md`.
 - **What a squad needs:** it fights as one only with a captain and at least two shields (`Foe.March_`). Soldiers without a captain, as chapters 14 and 16 may mean it, fight one by one; if they are to hold the line without him, that is a new rule. `Trial.Rule.watch` names one round with a squad; a chapter with soldiers in every round needs more than that.
+- **World 3,** chapters 22 to 30: `0db261ef`, `Design/story/worlds/3-chapters.txt` and `3-scenes.txt`. Chapter 22 is the story fight of the Vigil with its captain (`watch`, `watchGold = true`; on `claude/golden-guard`; needs the golden bodies).
+- **Meets us in the same files:** the Gameplay lead's `claude/musing-lalande-272e06` puts `Source.Blessing` at the end of the enum in `Stacks.cs`, where our `Captain` and `ShieldWall` stand: keep all, the order means nothing. In `Arena.cs` it multiplies the enemies' strength and waits after a story round.
