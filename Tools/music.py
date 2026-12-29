@@ -98,17 +98,25 @@ def tune():
 def pitches(): return json.loads((FROM / "pitch.json").read_text())
 
 
+@lru_cache(600)
+def shifted(path, ratio, most):
+    """The recording at another height. Lengths that divide well: others take many times longer."""
+    x = read(path)[:int(most * RATE * ratio)]
+    if abs(ratio - 1) < 1e-4 or len(x) < 256: return x
+    n = len(x)
+    while fft.next_fast_len(n) != n: n -= 1
+    return signal.resample(x[:n], fft.next_fast_len(max(64, round(n / ratio))), axis=0).astype(np.float32)
+
+
 def tone(kind, note, seconds, strength, turn):
     """One note. strength 0..1 picks the recording and the loudness."""
     how, release = SET[kind][2:]; all_ = files(kind); move = pitches().get(kind) if how != "hit" else None
     near = min({n for n, *_ in all_}, key=lambda n: abs(n + move["octave"] - note)) if move else 0; mine = [a for a in all_ if a[0] == near]; steps = sorted({a[1] for a in mine}); level = steps[min(len(steps) - 1, int(strength * len(steps)))]; mine = [a for a in mine if a[1] == level]
-    path = mine[turn % len(mine)][3]; x = read(path)
-    if move:
-        ratio = 2 ** ((note - near - move["octave"] - move["cents"].get(path.name, 0)) / 12)
-        if abs(ratio - 1) > 1e-4: x = x[:int((seconds + 6) * RATE * ratio)]; x = signal.resample(x, fft.next_fast_len(max(64, round(len(x) / ratio))), axis=0) if len(x) > 64 else x
+    path = mine[turn % len(mine)][3]; ratio = 2 ** ((note - near - move["octave"] - move["cents"].get(path.name, 0)) / 12) if move else 1
+    x = shifted(path, ratio, 12 if how == "hold" else np.ceil((seconds + release + .5) * 2) / 2 if move else 12)
     want = int((seconds + release) * RATE)
     if how == "hold":
-        e = np.sqrt(signal.oaconvolve((x ** 2).mean(1), np.ones(4410) / 4410, "same")); good = np.nonzero(e > .35 * e.max())[0]; end = good[-1]
+        c = np.concatenate([[0], np.cumsum((x.astype(float) ** 2).mean(1))]); e = np.sqrt(np.maximum(c[4410:] - c[:-4410], 0) / 4410); good = np.nonzero(e > .35 * e.max())[0]; end = good[-1]
         x = x[:end]; lap = int(.35 * RATE)
         while len(x) < want and len(x) > 3 * lap:          # longer than the recording: its middle again, laid over softly
             again = x[int(len(x) * .35):]; f = np.sqrt(np.linspace(0, 1, lap))[:, None]; x = np.concatenate([x[:-lap], x[-lap:] * f[::-1] + again[:lap] * f, again[lap:]])
@@ -167,7 +175,7 @@ def calm(x, top=.8):
 
 def play(piece, out):
     head, parts = parse(piece); out.mkdir(parents=True, exist_ok=True); layers = {}
-    with ProcessPoolExecutor(8) as pool:
+    with ProcessPoolExecutor(5) as pool:
         for layer, x in pool.map(part, [(piece, i) for i in range(len(parts))]): layers[layer] = layers.get(layer, 0) + x
     whole = sum(layers.values()); _, curve, gain = finish(whole, float(head.get("loud", -20)))
     for name, x in [*layers.items(), (None, whole)]:
