@@ -13,6 +13,7 @@ public class SoundFiles : AssetPostprocessor
     {
         if (!assetPath.StartsWith(Folder)) return; var to = (AudioImporter)assetImporter; to.forceToMono = false; to.loadInBackground = false; var how = to.defaultSampleSettings; bool brief = new FileInfo(assetPath).Length <= Short + 1024;
         how.loadType = AudioClipLoadType.CompressedInMemory; how.preloadAudioData = true;
+        if (assetPath.Contains("/Music/")) { to.loadInBackground = true; how.preloadAudioData = false; how.loadType = AudioClipLoadType.Streaming; how.compressionFormat = AudioCompressionFormat.Vorbis; how.quality = .4f; how.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate; to.defaultSampleSettings = how; return; }          // two channels, read bit by bit while it plays
         if (assetPath.Contains("/Surroundings/")) { to.loadInBackground = true; how.preloadAudioData = false; how.compressionFormat = AudioCompressionFormat.Vorbis; how.quality = .45f; how.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate; how.sampleRateOverride = Rate; to.defaultSampleSettings = how; return; }          // long, and loaded only while they are heard
         how.compressionFormat = brief ? AudioCompressionFormat.ADPCM : AudioCompressionFormat.Vorbis; how.quality = .6f; how.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate; how.sampleRateOverride = Rate; to.defaultSampleSettings = how;
     }

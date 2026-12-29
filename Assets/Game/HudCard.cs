@@ -35,8 +35,8 @@ public partial class Hud
         OnTap(Flat(Whole(root, "Close"), Clear), () => Open(cardFrom)); all = Box(root, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW);
 
         // The way back and the name.
-        var way = At(all, 40, 28, 118, 64); places["cardback"] = way; Flat(way, Color.white).Cut(12); Sign(At(way, 40, 13, 38, 38), "back", Ink); var tap = Flat(At(way, -26, -28, 170, Finger), Clear); OnTap(tap, () => Open(cardFrom)); places["cardbackarea"] = tap.rectTransform;
-        Word(At(all, 184, 28, 380, 64), cardHero, 42, Color.white, thick: true, dark: false); Flat(At(all, 184, 94, 56, 6), Fire); Flat(At(all, 246, 94, 14, 6), Color.white); TitleOf(all, cardHero, 184, 108, 390, 34, TextAnchor.MiddleLeft);
+        BackOn(root, "cardback", "", () => Open(cardFrom)); float x = EdgeL + 156;
+        Word(At(root, x, EdgeT, 560, 72), cardHero, 48, Color.white, thick: true, dark: false); Flat(At(root, x, EdgeT + 74, 56, 6), Fire).Capsule(3); TitleOf(root, cardHero, x, EdgeT + 90, 520, 34, TextAnchor.MiddleLeft);
 
         string file = "Cards/" + cardArt + "/loop"; loopFile = broken.Contains(file) || Saving ? null : file;
     }
@@ -44,7 +44,7 @@ public partial class Hud
     /// <summary>A small sign on a page that tells of the card behind a tap on the hero.</summary>
     void CardWay(RectTransform all, float x, float y, string place, string hero, string art)
     {
-        var r = At(all, x, y, 88, 88); Flat(At(r, 0, 5, 88, 88), new Color(.1f, .1f, .18f, .3f)).Cut(14).Soft(16); Flat(At(r, 0, 0, 88, 88), Color.white).Cut(14); MenuSign(At(r, 20, 20, 48, 48), "cards", Ink);
+        var r = At(all, x, y, 88, 88); Flat(At(r, 0, 5, 88, 88), new Color(.1f, .1f, .18f, .3f)).Capsule(44).Soft(16); Flat(At(r, 0, 0, 88, 88), Color.white).Capsule(44); MenuSign(At(r, 20, 20, 48, 48), "cards", Ink);
         var tap = Flat(At(r, (88 - Finger) / 2, (88 - Finger) / 2, Finger, Finger), Clear); OnTap(tap, () => ShowCard(hero, art)); places[place] = tap.rectTransform;
     }
 

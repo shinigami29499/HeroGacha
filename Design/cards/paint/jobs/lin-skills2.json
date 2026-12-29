@@ -1,0 +1,50 @@
+[
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "fskn0",
+  "start": "sk-n0",
+  "much": [
+   0.4
+  ],
+  "prompt": "no humans, close-up of a clenched fist on fire, burning fist, five fingers, brown leather vambrace, flames swirling around the forearm, flame, muted colors, flat color, thin lineart, anime coloring, simple background, plain muted red background",
+  "negative": "1girl, face, head, extra fingers, missing finger, glove, claws, black background, glossy, painterly"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "fskn1",
+  "start": "sk-n1",
+  "much": [
+   0.45
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, toned, very long hair, scarlet red hair, single long braid, amber eyes, serious, clenched fists, black sleeveless shirt, brown leather corset, brown leather vambraces, long red coat skirt, black shorts, standing inside a dome of fire, circular barrier of flames around her, arrow breaking on the barrier, bright spark of impact, clear face, flame, muted colors, flat color, thin lineart, anime coloring, simple background, plain muted red background",
+  "negative": "chibi, big head, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, sword, weapon, gloves, smile, halo, multiple braids, twin braids, animal ears, red eyes, shaded face, shadow on face, burning background, black background, bloom, blurry fire, explosion, smoke, white hair, white clothes, glossy, shiny, two dragons, dragon tail end, dragon, bow weapon"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "fskn2",
+  "start": "sk-n2",
+  "much": [
+   0.5
+  ],
+  "prompt": "no humans, close-up of one leg, brown leather boot, laced boot, belt buckles, kick, crescent of fire, trail of flames behind the foot, sparks, flame, muted colors, flat color, thin lineart, anime coloring, simple background, plain muted red background",
+  "negative": "1girl, face, head, hands, two boots, bare leg, high heels, black background, glossy, painterly"
+ }
+]

@@ -103,9 +103,9 @@ public partial class Hud
     /// <summary>An orange button with its upper left corner here. What the finger hits is never lower than Finger. can: false shows it grey and it does nothing.</summary>
     RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, out Slab plate, out Text word, string sign = "", bool menu = false, bool can = true)
     {
-        float w = main ? MainW : SmallW, h = main ? MainH : SmallH, more = Mathf.Max(0, Finger - h) / 2, cut = main ? 24 : 16, face = main ? 58 : 34, gap = main ? 20 : 14; int size = main ? 48 : 30; var ink = can ? Color.white : Lead;
-        var cell = At(on, x, y - more, w, h + 2 * more); places[place] = cell; if (can) OnTap(Flat(cell, Clear), act);
-        if (can) Flat(At(cell, 0, more + (main ? 8 : 5), w, h), new Color(.1f, .1f, .16f, .30f)).Cut(cut).Soft(main ? 26 : 14); plate = Flat(At(cell, 0, more, w, h), Amber).Cut(cut); Meant(plate, can, Plate); if (can && !main) { plate.color = AmberFlat; plate.Foot(AmberFlat); }
+        float w = main ? MainW : SmallW, h = main ? MainH : SmallH, more = Mathf.Max(0, Finger - h) / 2, face = main ? 58 : 34, gap = main ? 20 : 14; int size = main ? 48 : 30; var ink = can ? Color.white : Lead;
+        var cell = At(on, x, y - more, w, h + 2 * more); places[place] = cell; if (can) { OnTap(Flat(cell, Clear), act); cell.GetComponent<Tap>().firm = true; }
+        if (can) Flat(At(cell, 0, more + (main ? 8 : 5), w, h), new Color(.1f, .1f, .16f, .30f)).Capsule(h / 2).Soft(main ? 26 : 14); plate = Flat(At(cell, 0, more, w, h), Amber).Capsule(h / 2); Meant(plate, can, Plate); if (can && !main) { plate.color = AmberFlat; plate.Foot(AmberFlat); }
         if (sign == "") { if (text != "") size = (int)Mathf.Min(size, size * (w - 40) / Wide(text, size)); word = Word(At(cell, 0, more, w, h), text, size, ink, TextAnchor.MiddleCenter, true, false); return cell; }
         float room = w - face - gap - (main ? 60 : 40), said = Wide(text, size); if (said > room) { size = (int)(size * room / said); said = Wide(text, size); }
         float from = (w - face - gap - said) / 2; var s = At(cell, from, more + (h - face) / 2, face, face); if (menu) MenuSign(s, sign, ink); else Sign(s, sign, ink);
@@ -124,7 +124,7 @@ public partial class Hud
     static int Own(string hero) => hero == "Celestia" ? 2 : hero == "Lielle" ? 1 : hero is "Evamor" or "Eva" or "Mor" ? 3 : 0;
     static readonly (Color, Color)[] Dusks = { (new(.56f, .17f, .15f), new(.085f, .035f, .05f)), (new(.17f, .33f, .52f), new(.035f, .05f, .085f)), (new(.60f, .44f, .19f), new(.085f, .06f, .045f)), (new(.36f, .32f, .48f), new(.06f, .05f, .085f)) };
     /// <summary>The ground of a page that belongs to a hero: her colour behind her, dark where the words and tiles stand. One layer, no picture.</summary>
-    Slab Dusk(RectTransform page, string hero) { var (tone, dark) = Dusks[Own(hero)]; var g = Flat(Whole(page, "Ground"), tone).Far(dark).Ramp(.12f, .86f); g.raycastTarget = true; return g; }
+    Slab Dusk(RectTransform page, string hero) { var (tone, dark) = Dusks[Own(hero)]; var g = Flat(Whole(page, "Ground"), tone).Far(dark).Ramp(.12f, .86f); g.raycastTarget = true; Air(page, A(Color.Lerp(tone, Color.white, .55f), .45f), 18, true); return g; }
 
     /// <summary>The coloured edge of a card with its little marks.</summary>
     void Edge(RectTransform card, float wide, Color c)
@@ -135,8 +135,16 @@ public partial class Hud
     void Divider(Transform on, float y, float w) { Flat(Box(on, new Vector2(.5f, 1), 0, -y, w, 2), Hair); Flat(Box(on, new Vector2(.5f, 1), 0, -y, 54, 5), Lead); for (int i = -1; i < 2; i++) Flat(Box(on, new Vector2(.5f, 1), i * 14, -y - 12, i == 0 ? 9 : 6, i == 0 ? 9 : 6), i == 0 ? Fire : Hair).Cut(i == 0 ? 4.5f : 3); }
     /// <summary>The star: this hero is in the team.</summary>
     void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
-    /// <summary>The light ground of a whole page and the board of PageW x PageH on it. On narrow glass the board becomes smaller.</summary>
-    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW); return all; }
+    /// <summary>The light ground of a whole page and the board of PageW x PageH on it, as wide as the glass. On narrow glass the board becomes smaller.</summary>
+    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); Air(on, new Color(.80f, .62f, .42f, .30f), 16, false); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW); return all; }
     /// <summary>The way back in the upper left corner, and the name of the page. dusk: it stands on the dark ground of a hero.</summary>
-    RectTransform Header(RectTransform all, string place, string title, Action act, bool dusk = false) { var on = dusk ? White : Ink; var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, on).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", dusk ? Ink : White); OnTap(Flat(At(r, -26, -28, 170, Finger), Clear), act); if (dusk) Flat(At(all, 168, 28, Wide(title, 36) + 32, 76), A(Night, .5f)).Cut(12); Word(At(all, 184, 28, 420, 64), title, 36, on, thick: true, dark: dusk); Flat(At(all, 184, 90, 56, 6), Fire); Flat(At(all, 246, 90, 14, 6), on); return r; }
+    RectTransform Header(Transform on, string place, string title, Action act, bool dusk = false) { while (on.parent != pages) on = on.parent; return BackOn(on, place, title, act, dusk); }
+    /// <summary>The one Back button of the game (owner, 29 December 2026: "Back button not consitent location"): the same place, size and look on every page and everything that lies over one. on: fills the glass. The place is the button, with "area" behind it what the finger can touch.</summary>
+    RectTransform BackOn(Transform on, string place, string title, Action act, bool dusk = false)
+    {
+        const float w = 128, h = 72, reach = 26; var r = At(on, EdgeL, EdgeT, w, h); places[place] = r; Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .3f)).Capsule(h / 2).Soft(16); Flat(At(r, 0, 0, w, h), Color.white).Capsule(h / 2); Flat(At(r, 0, 0, w, h), Hair).Capsule(h / 2).Line(1.5f); Sign(At(r, (w - 42) / 2, (h - 42) / 2, 42, 42), "back", Ink);
+        var tap = Flat(At(r, -reach, -Mathf.Min(EdgeT, (Finger - h) / 2), w + 2 * reach, Finger), Clear); OnTap(tap, act); places[place + "area"] = tap.rectTransform; backs[place] = r; if (title == "") return r;
+        float x = EdgeL + w + 28, wide = Mathf.Min(620, Wide(title, 40)); var ink = dusk ? White : Ink; if (dusk) Flat(At(on, x - 18, EdgeT - 2, wide + 36, 84), A(Night, .45f)).Round(20); Word(At(on, x, EdgeT, 640, h - 8), title, 40, ink, thick: true, dark: dusk); Flat(At(on, x, EdgeT + 68, 56, 6), Fire).Capsule(3); return r;
+    }
+    readonly Dictionary<string, RectTransform> backs = new();
 }
