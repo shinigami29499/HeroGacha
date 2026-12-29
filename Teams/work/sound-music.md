@@ -4,7 +4,7 @@
 
 **Holder:** sound worker, branch `worktree-agent-a039785b60169ef53`, folder `.claude/worktrees/agent-a039785b60169ef53`. Nothing is pushed. Unity is not run.
 
-**Status:** started. The old files and scores are copied to `D:/AnimeArt/HeroGacha/sound/old-before-redesign/`.
+**Status:** finished, waiting for the Sound lead. The old files and scores are in `D:/AnimeArt/HeroGacha/sound/old-before-redesign/`.
 
 ## Plan
 
@@ -22,6 +22,12 @@ Measured (nothing was heard): files at -20 LUFS (whole piece), true peaks at mos
 
 Sources 13.2 MB (old 9.8 MB); packed into the APK about 5.2 MB by the ratio of 1.28 (0.39), under the 8 MB budget.
 
+**Surroundings, done 30 December.** The nine loops have more recorded layers (wind in three kinds of tree, a stream, a second forest morning) and small things of our own laid round each loop (drops, gusts, chimes in D, sparks, grains of ice); bells and thunder are made again. Loops at -28 to -35 LUFS (old -23 to -36), all seams pass `surroundings.py seams`. 2.20 MB (old 2.15 MB). The sources in `work-surroundings/originals` were taken out of the Sonniss archives again. `surroundings.py` uses the bricks of `Tools/synth.py`: after a change there, a new render may differ.
+
+**Clip, old then new** (8:42): `D:/AnimeArt/HeroGacha/listen/background-old-then-new-2026-12-30.mp4`. The surroundings are 8 dB louder in it than in the files.
+
+**Not done:** nobody has listened; nothing was run in Unity (no import, no `touch music`); nothing tried on a phone; the size in the APK is an estimate; the clip is not copied to the Drive.
+
 ## Next step
 
-Surroundings: cut the recordings again, rebuild the loops.
+The Sound lead merges, has `touch music` run in Unity, and puts these lines into `ASSETS.md` through the release lead: the surroundings line in `Design/sounds-sources.txt`.
