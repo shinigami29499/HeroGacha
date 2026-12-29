@@ -11,7 +11,7 @@ public partial class Hud
 
     /// <summary>How rare each kind is, 1 to 3. Only how it is shown; no rule of the game asks for it.</summary>
     static readonly Dictionary<string, int> Rarities = new() { { "coin", 1 }, { "book", 2 }, { "gem", 3 }, { "ticket", 3 }, { "shard", 3 } };
-    static readonly Color[] RareTones = { new(.48f, .58f, .70f), new(.18f, .52f, .92f), new(.66f, .36f, .90f) };          // rarity 1, 2, 3
+    static readonly Color[] RareTones = { new(.45f, .60f, .86f), new(.62f, .40f, .90f), new(.93f, .66f, .22f) };          // rarity 1, 2, 3: pale blue, violet, gold, as the light of a draw
     static Color RareTone(string kind) => RareTones[Rarities[kind] - 1];
 
     /// <summary>One thing in a square of s units: its picture on a glow in the colour of its rarity, the amount small at its foot and under that one to three small diamonds, so that the rarity is read without telling colours apart.

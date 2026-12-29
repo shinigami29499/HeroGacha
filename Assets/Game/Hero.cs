@@ -15,7 +15,7 @@ public partial class Hero : Ranked
     public static bool Unwatched(Fighter f) => f is Hero h && Team.Count > 1 && h != One;
     public static bool Beaten { get { if (Playground.On) return false; foreach (var h in Team) if (h && (h.Alive || Holy.Returning(h))) return false; return Team.Count > 0; } }
 
-    public Job job; public int level = 1; public Kit Kit { get; private set; } public int Place { get; private set; }
+    public Job job; public int level = 1, stars; public Kit Kit { get; private set; } public int Place { get; private set; }
     public override Job Class => job; public override Fighter Against => chosen ? chosen : null; protected override float Flank => -1; protected override bool Watchful => job == Job.Warrior; protected override float Ends => job == Job.Warrior && !sprint ? KneeFrom : base.Ends; protected override bool Tied => casting || answering || guard >= 0 || Rushing && rushBlow.rest != 0;
 
     // Rising Flame is a chain of five blows, all with the fists or all with the feet, by chance (owner, 27 December 2026: "same total time to finish animation, same damage"). Everything the rules know of a blow stands here once for both; the two lists below only say what it looks like. So neither chain can be better than the other, whether it lands, is hit or is broken off. Every blow travels: it drives the enemy back and she presses after.
@@ -74,7 +74,7 @@ public partial class Hero : Ranked
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd;
     float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1) * (Fleet ? FleetHaste : 1); float Might => Kit.might * Grown;          // Might: of a skill. What makes her stronger for a while are stacks (Stacks.cs) and count when the blow lands
     /// <summary>What her level adds to attack and health. Level 1: nothing. Set before she wakes (Arena).</summary>
-    public float Grown => 1 + Amounts.Gain * (level - 1);
+    public float Grown => Amounts.Grown(level, stars);
     public override float Normal => 9 * Might;                      // the measure for skills: how hard their damage counts against a defence (the plain attack says so itself, Basic and Missile)
     public override Defence Toughness => Kit.Far ? Defence.HeroAfar : Defence.Hero;
     protected override float Armor => Kit.defense; protected override float Pierce => Kit.pierce;
