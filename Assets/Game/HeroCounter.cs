@@ -36,7 +36,7 @@ public partial class Hero
     /// <summary>The dome stops something: what it would have taken from her health is taken from the barrier. The blow that breaks it is swallowed whole.</summary>
     public void Absorb(float damage)
     {
-        if (!Guarding || BarrierFull <= 0) return; Barrier = Mathf.Max(0, Barrier - damage * Open); if (Barrier > 0) return; BarrierBroke = Time.time; Falls();
+        if (!Guarding || BarrierFull <= 0) return; Barrier = Mathf.Max(0, Barrier - damage * Open); if (Barrier > 0) { Sound.Play(Cue.DomeHit); return; } BarrierBroke = Time.time; Falls();
     }
     /// <summary>The dome is over. If its time ran out, that is all. If it broke, the blast comes with her next picture; until then nothing may hit her.</summary>
     void Falls() { guard = -1; if (job != Job.Warrior) return; bool broke = Barrier <= 0; if (broke) due = Safe = true; DomeEnded?.Invoke(this, BarrierSpent, broke); }
@@ -49,7 +49,7 @@ public partial class Hero
     // No counter follows: the arms stay up for a moment longer, seconds; a look only, she may already act.
     const float Lowers = .18f; float dropped = -9; bool beneath;          // beneath: the blow comes low
     Pose Arms => ward >= Up_ && ward < Up_ + .07f ? beneath ? Poses.RaisedLowJolt : Poses.RaisedJolt : beneath ? Poses.RaisedLow : Poses.Raised;
-    protected override Pose Still => job == Job.Warrior && Time.time - dropped < Lowers ? Arms : null;
+    protected override Pose Still => job == Job.Warrior && Time.time - dropped < Lowers ? Arms : Fences && casting && move == null ? LielleMoves.Hush.At(Right) : null;
     /// <summary>Where her forearms are.</summary>
     Vector3 Forearms { get { var a = GetComponent<Animator>(); Vector3 At(HumanBodyBones b) => a.GetBoneTransform(b).position; return (At(HumanBodyBones.LeftLowerArm) + At(HumanBodyBones.LeftHand) + At(HumanBodyBones.RightLowerArm) + At(HumanBodyBones.RightHand)) / 4; } }
     public override float Flame => Kit.flame * Might;
@@ -58,7 +58,7 @@ public partial class Hero
     void Brace(Fighter by, Vector3 point, bool shot = false, bool low = false)
     {
         Recover(); chain = 0; roll = 0; evade = -1; ward = 0; beneath = low; dropped = -9; Safe = true; Face(by.transform.position - transform.position); var away = -Aim; current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block") is { } m ? m.impact - .05f : 0));
-        Sound.Play(Tones.Kind.Block); Shove(away * 2, .05f); sparks = job == Job.Warrior; if (!sparks) Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = job == Job.Warrior ? 1.4f : 0; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);          // only the warrior's block has a counter
+        Sound.Play(Cue.Block); Shove(away * 2, .05f); sparks = job == Job.Warrior; if (!sparks) Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = job == Job.Warrior ? 1.4f : 0; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);          // only the warrior's block has a counter
     }
     /// <summary>For the checks: she blocks a blow of this one by chance; she raises the dome against it.</summary>
     public void Fend(Fighter by, bool rested = true, bool shot = false) { if (rested) blockAt = -9; Brace(by, Drawn + Vector3.up * .8f, shot); } public void Rear(Fighter by) => Raise(by);
@@ -77,7 +77,7 @@ public partial class Hero
     /// <summary>The dome is broken: fire runs out over every enemy around her.</summary>
     void Bursts()
     {
-        var from = Flat(transform.position); Fires++; Shake(.3f);
+        var from = Flat(transform.position); Fires++; Shake(.3f); Sound.Play(Cue.DomeBurst);
         for (int i = All.Count - 1; i >= 0; i--) if (i < All.Count && All[i] is Foe { Alive: true } f && Flat(f.transform.position - from).magnitude <= DomeBlastWide) f.Hurt(this, Strong(Fiery), f.Drawn + Vector3.up * .6f);
     }
     int punchRest;          // of the punch that is on its way: see Strike.rest
@@ -94,7 +94,7 @@ public partial class Hero
     /// <summary>The punch lands: everybody in the crescent is hit once.</summary>
     void Blast()
     {
-        var from = Flat(transform.position); var dir = Aim; Fires++; Fx.Fan(from + Shift, dir, FistWide, FistHalf, .22f); Shake(.22f);
+        var from = Flat(transform.position); var dir = Aim; Fires++; Fx.Fan(from + Shift, dir, FistWide, FistHalf, .22f); Shake(.22f); Sound.Play(Cue.LinCounter);
         for (int i = All.Count - 1; i >= 0; i--)
         {
             if (i >= All.Count || All[i] is not Foe { Alive: true } f) continue; var d = Flat(f.transform.position - from); if (d.magnitude > FistWide || d.magnitude > .3f && Vector3.Angle(dir, d) > FistHalf) continue;

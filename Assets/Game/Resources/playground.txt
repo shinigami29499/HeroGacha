@@ -24,11 +24,24 @@ Celestia | Third Light | In place of every third attack, heal the weakest ally.
 Celestia | Sanctuary | Guard herself and an ally, and throw nearby enemies back.
 Celestia | Unbroken Vow | Stop a hit as health falls and turn invulnerable.
 Celestia | Return to Light | Revive a fallen ally, or cleanse and heal a hurt one.
-Celestia | Holy shot | Shoot light from afar to weaken the enemy it hits.
+Lielle | Like Water | Evade a hit, then attack and move faster for a while.
+Lielle | Silent Current | Dash behind the target, hit a weak point and silence it.
+Lielle | Broken Trust | Use up all bleed for a critical hit that lowers defense.
+Lielle | Parting Smile | Appear behind the enemy with the lowest health and make it bleed.
+Lielle | Attack 1 | Thrust twice with her rapier.
+Lielle | Attack 2 | Slash, then thrust with her rapier.
+Lielle | Dash | Rush to the nearest enemy, then run back.
+Lielle | Only evade | Step aside from a blow.
+Lielle | Evade a shot | Step aside from a thrown star.
+Lielle | Light hit | Take a light blow in her own way.
+Lielle | Idle | Stand ready.
+Lielle | Victory | Celebrate a win.
+Lielle | Defeated | Lose all health and fall.
+Celestia | Holy shot | Shoot light from afar to lower the attack of the enemy it hits.
 Celestia | Staff push | Strike an enemy up close with her staff.
 Celestia | Heal an ally | Cleanse a hurt ally, heal them and give them a barrier.
-Celestia | Cleanse | Cleanse burn and poison from herself and an ally.
-Celestia | Gentle Flame | Heal herself over time, and weaken the enemies she hits.
+Celestia | Cleanse | Cleanse burn, attack down and defense down from herself and an ally.
+Celestia | Gentle Flame | Heal herself over time, and lower the attack of enemies she hits.
 Celestia | Walk | Walk away and back with her staff. She never runs.
 Celestia | Light hit | Take a light blow in her own way.
 Celestia | Push back | Move back without falling, in her own way.
@@ -50,7 +63,8 @@ Everyone | Knockdown | Fall to the ground, then get up.
 Everyone | Push back + knockdown | Move back, fall to the ground, then get up.
 Everyone | Stun | Stand unable to act.
 Everyone | Burn | Take burn damage every second.
-Everyone | Poison | Take poison damage every second.
+Everyone | Attack down | Deal less damage for a while.
+Everyone | Defense down | Take more damage for a while.
 Everyone | Lightning | Take a lightning strike.
 Everyone | Low health | Go down to a fifth of full health.
 Everyone | Down | Lie dizzy on the floor, then struggle back up.

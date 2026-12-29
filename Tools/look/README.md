@@ -10,6 +10,8 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 
 `bash Tools/look/run.sh fan` shows the wide punch and `fist` the wake and burst of the giant fist (`Thrust.cs`), with three stand-ins where enemies would be; the fist itself is a mesh and is not drawn.
 
+`bash Tools/look/run.sh slash` shows Lielle's thrust, slash and heavy thrust (`Slashes.cs` with the real `Slash.shader`) on the right side, 60 pictures a second.
+
 `bash Tools/look/run.sh lin 1|6|12` shows Lin running, kicking and striking with so many stacks: the balls of fire on her limbs, their trails, her burning steps (right side of the page). A third number turns her (degrees). Her real fist and shoe, measured on the model, are painted pink there: `python Tools/look/covered.py <page>` counts what still shows of them, 0 is right; it takes pages of `fight` too.
 
 `bash Tools/look/run.sh slam` shows the ground wave and pillars of her slam (`Thrust.cs`); the dragon is a mesh and is not drawn.

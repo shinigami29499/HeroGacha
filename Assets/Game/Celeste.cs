@@ -13,8 +13,8 @@ public class Celeste
     /// <summary>Sanctuary: waiting time, how long it protects (owner), how far enemies are thrown from when it rises, how wide the ring on the floor is (metres), how fast, how long they are stunned (owner: every stun 1.5 s).
     /// The size of Lin's dome (owner, 28 December 2026: "put it same size with lin dom"): the ring as hers, the reach as the blast of her dome. An enemy who strikes stands about 1.1 m away, so a push only as wide as the ring would reach nobody.</summary>
     public const float SanctuaryRest = 10, SanctuaryTime = 5, SanctuaryWide = Sizes.Small, SanctuaryTouch = .87f, SanctuaryPush = Away, SanctuaryStun = Defence.Held;
-    /// <summary>Whom the petals cover: part of the damage that is kept away. Blows land, but push nobody back and throw nobody down (owner, 27 December 2026: "50% less"). Burn and poison are not blows and keep their full strength.</summary>
-    public const float SanctuaryGuard = .50f;
+    /// <summary>Whom the petals cover: stacks of defense. Blows land, but push nobody back and throw nobody down (owner, 27 December 2026: "50% less"). Burn and bleed are not blows and keep their full strength.</summary>
+    public const int SanctuaryStacks = 50;
     /// <summary>When she uses it by herself (owner): an ally below this share of the health; ready but unused for so many seconds; at once when an enemy is at her by hand. Reach: so far away the ally may stand whom it protects besides her (metres). Near: an enemy so close is a danger (metres).</summary>
     public const float SanctuaryHurt = .8f, SanctuaryIdle = 2, SanctuaryReach = 8, SanctuaryNear = Sizes.Medium;
     /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
@@ -28,13 +28,13 @@ public class Celeste
     /// <summary>Return to Light (owner, 27 December 2026). Health of the one who comes back. One who stands is healed by MendLeast of the full health at MendFrom of it or more, by more the less there is left, by MendMost at nothing.
     /// Then, for both: the barrier of light (part of the full health it takes, and its seconds; the seconds are ours), and the white light: seconds, part of the full health won each second, seconds from one bit of it to the next.</summary>
     public const float Back = .5f, MendLeast = .30f, MendMost = .60f, MendFrom = .5f, LightBarrier = .5f, LightBarrierTime = 5, BlessTime = 5, BlessMend = .05f, Beat = .5f;
-    /// <summary>Weaken, laid on an enemy by every attack of hers that lands: part of its damage that is lost (owner), seconds (ours).</summary>
-    public const float WeakenCut = .15f, WeakenTime = 3;
+    /// <summary>Weaken, laid on an enemy by every attack of hers that lands: stacks of less attack (owner: 15 %), seconds (ours).</summary>
+    public const int WeakenStacks = 15; public const float WeakenTime = 3;
 
     // ---------------------------------------------------------------- her own body, with the staff
 
     /// <summary>The one switch. Off: she wears Lin's body in her colours (HolyDress) and fights without a staff; nothing of her own model is built into the game. On: her own model with staff, robe and cape (Setup.Healer, Arena.Of).
-    /// Off until the owner has seen that body again and said yes. Only for looking, in the open editor: Tools/live.sh healer turns it on, Tools/live.sh dress off again.</summary>
+    /// Off: at the size of the fight she still looks as if she sat (Teams/motion.md). Only for looking, in the open editor: Tools/live.sh dress turns it off, Tools/live.sh healer on again.</summary>
     public static bool OwnBody;
     /// <summary>With the staff: she walks and never runs, leaves earlier, stays further behind the own warriors, shoots also with somebody at her heels, and strikes with the times of her staff.</summary>
     public static bool Staff => OwnBody;
@@ -135,9 +135,9 @@ public class Celeste
     public static readonly (string name, string tag, string text)[] Texts =
     {
         ("Third Light", "Passive", "[on:In place of every third attack:] [heal:heal] the ally with the [weak:lowest health] by [n:@third%].\n[dim:Heal herself only when nobody else is hurt.]"),
-        ("Sanctuary", "Skill", "Cover herself and the ally in most danger for [n:@shelter s].\n[on:While covered:] [n:-@shelterguard%] [less:damage taken]. [immune:Immune] to [push:push back] and [down:knockdown].\n[on:On opening:] [cleanse:cleanse] both, then [push:push back], [down:knock down] and [stun:stun] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
+        ("Sanctuary", "Skill", "Cover herself and the ally in most danger for [n:@shelter s].\n[on:While covered:] [n:+@shelterguard] [defup:defense stacks]. [immune:Immune] to [push:push back] and [down:knockdown].\n[on:On opening:] [cleanse:cleanse] both, then [push:push back], [down:knock down] and [stun:stun] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
         ("Unbroken Vow", "Passive", "[on:At @vowfirst% and @vowsecond% health:] the hit stops there. [cleanse:cleanse] herself and become [safe:invulnerable] for [n:@vowsafe s].\n[push:Push back], [down:knock down] and [stun:stun] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[on:Then:] move to safety and [push:push back] [near m=@vowwide:nearby enemies] @vowpulses times.\n[dim:Each works once every @vowrest s.]"),
         ("Return to Light", "Ultimate", "[on:If an ally is down:] [revive:revive] one with [n:@back%] health.\n[on:Otherwise:] [cleanse:cleanse] the ally with the [weak:lowest health], [heal:heal] [n:@graceleast%], rising to [n:@gracemost%] the lower the health below [n:@gracefrom%].\n[on:After that:] a [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s], and [heal:heal] [n:@lightmend% health/sec] for [n:@light s]."),
-        ("Gentle Flame", "Healer passive", "[heal:Heal] herself for [n:@mend% health/sec].\n[on:On hit:] [weaken:weaken] for [n:@weakentime s]: [n:-@weakencut%] damage dealt."),
+        ("Gentle Flame", "Healer passive", "[heal:Heal] herself for [n:@mend% health/sec].\n[on:On hit:] [n:-@weakencut] [atkdown:attack stacks] on the enemy for [n:@weakentime s]."),
     };
 }

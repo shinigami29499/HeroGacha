@@ -13,11 +13,11 @@ public partial class Hero
     /// <summary>The barrier of Return to Light: how much damage it still takes, how much it took when it was new, the seconds it still stands, and the part that is left (0..1).</summary>
     public float LightBarrier => Alive && veiled > 0 ? veil : 0; public float LightBarrierFull => Celeste.LightBarrier * maxHealth; public float LightBarrierLeft => LightBarrier > 0 ? veiled : 0; public float LightShare => LightBarrier / LightBarrierFull;
     /// <summary>For the checks: how often each of her skills was used, and what it did.</summary>
-    public static int Bolts, Thirds, Havens, Vows, Returns, Graces;
+    public static int Bolts, BoltsMet, BoltsSpent, BoltsTurned, Thirds, Havens, Vows, Returns, Graces;
     /// <summary>For the screen: seconds until the vow holds again at line 1 or 2.</summary>
     public float VowWait(int line) => Healer ? Rules.Wait(line, Time.time) : 0;
 
-    static readonly Color Gold = new(1, .78f, .36f); protected override Color Tone => Healer ? Gold : base.Tone;
+    static readonly Color Gold = new(1, .78f, .36f), Water = new(.24f, .56f, .95f); protected override Color Tone => Healer ? Gold : Assassin ? Water : base.Tone;
     // The arm that lifts the lantern for Sanctuary. Only a gesture: the petals stand already.
     static readonly Strike Lift = new() { name = "hit1", pose = "sanctuary", windup = .20f, hold = .16f, recover = .22f, stay = true, art = Art.Call };
 
@@ -39,7 +39,7 @@ public partial class Hero
         if (Sheltered) Holy.Met(this, by.transform.position); return false;
     }
 
-    /// <summary>What a blow, burn or poison really takes. The barrier of light takes it first; Unbroken Vow stops the rest at its line.</summary>
+    /// <summary>What a blow, burn or bleed really takes. The barrier of light takes it first; Unbroken Vow stops the rest at its line.</summary>
     protected override float Bear(float loss)
     {
         if (unhurt > 0) return 0;
@@ -91,13 +91,14 @@ public partial class Hero
     /// <summary>Every attack of hers that lands lays Weaken on the enemy.</summary>
     protected override void Weakens(Fighter other)
     {
-        if (!Healer || other is not Foe || !other.Alive) return; if (!other.Weakened) Holy.Weakened(other); other.Weaken(Celeste.WeakenTime);
+        if (!Healer || other is not Foe || !other.Alive) return; if (!other.Weakened) Holy.Weakened(other); other.Weaken(this, Celeste.WeakenTime);
     }
 
     void Shine(Fighter foe)
     {
-        Bolts++; var s = Missile(1); s.kind = Texts.Kind.Holy; Counts();
-        float flies = Holy.Shoot(Holy.Lantern(this), foe, f => { if (this && f && f.Alive) f.Hurt(this, s, f.Drawn + Vector3.up * .72f); }); if (foe is Ranked aim) aim.Aimed(flies, transform.position - aim.transform.position);
+        Bolts++; Sound.Play(Cue.CelestiaShot); var s = Missile(1); s.kind = Texts.Kind.Holy; Counts();
+        float flies = Holy.Shoot(Holy.Lantern(this), foe, f => { if (!this || !f || !f.Alive) { BoltsSpent++; return; } BoltsMet++; float was = f.Health; f.Hurt(this, s, f.Drawn + Vector3.up * .72f); if (f.Alive && f.Health >= was) BoltsTurned++; });          // BoltsSpent: the enemy fell while it flew; BoltsTurned: he blocked, stepped aside or could not be hurt
+        if (foe is Ranked aim) aim.Aimed(flies, transform.position - aim.transform.position);
     }
     /// <summary>To be called with every plain attack that strikes or shoots, from afar or by hand.</summary>
     void Counts() { if (Healer && !Plain) Rules.Attack(); }
@@ -107,7 +108,7 @@ public partial class Hero
     void Gleam()
     {
         Rules.Attack(); Thirds++; Holy.Glint(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand));          // a light on her raised hand: it is she who calls it
-        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) ((Hero)f).Heal(f.maxHealth * Celeste.Third * Kit.healing); });
+        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); ((Hero)f).Heal(f.maxHealth * Celeste.Third * Kit.healing); } });
     }
 
     // ---------------------------------------------------------------- Sanctuary
@@ -126,8 +127,8 @@ public partial class Hero
     }
     void Cover(Celeste.Why why, Hero ally)
     {
-        Wait = Kit.rest; unused = touched = 0; Havens++; Whence = why; Reasons[(int)why]++; Guard(this); if (ally) Guard(ally); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Walking ? StaffLift : Lift);
-        static void Guard(Hero h) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
+        Wait = Kit.rest; unused = touched = 0; Havens++; Whence = why; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); Guard(this, this); if (ally) Guard(ally, this); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Walking ? StaffLift : Lift);
+        static void Guard(Hero h, Hero by) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; h.Grant(Source.Sanctuary, by, Trait.Defense, Celeste.SanctuaryStacks, Celeste.SanctuaryTime); Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
     }
 
     // ---------------------------------------------------------------- Return to Light
@@ -135,9 +136,9 @@ public partial class Hero
     IEnumerator Beckon()
     {
         var h = Celeste.Called(this); if (!h) { Power = 1; yield break; }          // nobody is left to cast it on: the mana stays
-        if (h.Alive) { Graces++; if (h.Cleanse()) Holy.Cleansed(h); Holy.Grace(h, Celeste.BlessTime); h.Heal(h.maxHealth * Celeste.Grace(h.Health / h.maxHealth) * Kit.healing); h.Hallowed_(); yield break; }
+        if (h.Alive) { Graces++; Sound.Play(Cue.CelestiaHeal); if (h.Cleanse()) Holy.Cleansed(h); Holy.Grace(h, Celeste.BlessTime); h.Heal(h.maxHealth * Celeste.Grace(h.Health / h.maxHealth) * Kit.healing); h.Hallowed_(); yield break; }
         // Until she stands she lies for the game: nobody can hit her, and she does nothing.
-        Returns++; Holy.Return(h, Celeste.BlessTime, f => { if (f is Hero { Alive: false } x) { x.Rise(Celeste.Back, false); x.unhurt = HolyArt.Done - HolyArt.Stands; x.Safe = true; x.Stand(x.unhurt); x.next = x.unhurt; x.Hallowed_(); } });
+        Returns++; Sound.Play(Cue.CelestiaReturn); Holy.Return(h, Celeste.BlessTime, f => { if (f is Hero { Alive: false } x) { x.Rise(Celeste.Back, false); x.unhurt = HolyArt.Done - HolyArt.Stands; x.Safe = true; x.Stand(x.unhurt); x.next = x.unhurt; x.Hallowed_(); } });
     }
     void Hallowed_() { blest = Celeste.BlessTime; beat_ = Celeste.Beat; veil = LightBarrierFull; veiled = Celeste.LightBarrierTime; Holy.Barrier(this, Celeste.LightBarrierTime, false); }
 

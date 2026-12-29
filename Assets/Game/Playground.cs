@@ -57,7 +57,7 @@ public static partial class Playground
         arena = a; Busy = false; again = queued = null; dummies.Clear(); Fx.Speed = speed; Star.Await(Star.Kit.Far ? Behind : Place); if (Ally) Ally.Await(Beside); Gather(crowd); float idle = 0;
         while (true)
         {
-            var h = Star; if (h && !h.Alive && h.Down > 2.4f && !Holy.Returning(h)) h.Rise(1);          // nobody stays down here; the ally does, until the healer calls her back or she is needed
+            var h = Star; if (h && !h.Alive && h.Down > 2.4f && !Holy.Returning(h)) h.Rise(1, h.job is Job.Warrior or Job.Assassin);          // nobody stays down here; the ally does, until the healer calls her back or she is needed
             idle = Free() ? idle + Time.deltaTime : 0; if (idle > .4f && (queued ?? again) is { } next) { queued = null; arena.StartCoroutine(Show(next())); }          // a short breath between two
             yield return null;
         }
@@ -101,7 +101,7 @@ public static partial class Playground
             Tab("Movement"); Move("Idle", Idle); Move("Walk", Walk); Move("Run", Run);
             Tab("Reactions"); Light(); Move("Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Move("Crushing blow", () => Crushing(false)); Move("Interrupt", () => Crushing(true)); Move("Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));
             Pushed(); Move("Pull", () => Now(h => h.React(Fighter.Reaction.Pull, Off(h, -.8f))), "Drag"); Move("Slam", () => Now(h => h.React(Fighter.Reaction.Slam, Vector3.zero)), "Knockdown"); Move("Throw", () => Now(h => h.React(Fighter.Reaction.Throw, Off(h, 1.7f))), "Push back +\nknockdown");
-            Stun(); Move("Burn", () => Now(h => h.Ignite(Near(h), 5, 4))); Move("Poison", () => Now(h => h.Poison(Near(h), 5, 4))); Move("Lightning", Thunder); Move("Low health", () => Now(h => h.Leave(.2f)));
+            Stun(); Move("Burn", () => Now(h => h.Ignite(Near(h), 5, 4))); Move("Attack down", () => Now(h => Lowers(h, Fighter.Trait.Attack))); Move("Defense down", Opened); Move("Lightning", Thunder); Move("Low health", () => Now(h => h.Leave(.2f)));
             Tab("Fall"); Move("Down", Down); Move("Get up", GetUp); Move("Launch", () => Now(h => h.React(Fighter.Reaction.Launch, Vector3.zero))); Move("Defeated", Defeated);
         }
         else switch (who)
@@ -179,7 +179,7 @@ public static partial class Playground
     }
     static IEnumerator Ultimate() { Star.Fill(); Star.Ask(); yield return Wait(.3f); }
 
-    static IEnumerator Up() { if (Ally && !Ally.Alive && !Holy.Returning(Ally)) { Ally.Rise(1); yield return Wait(.6f); } }
+    static IEnumerator Up() { if (Ally && !Ally.Alive && !Holy.Returning(Ally)) { Ally.Rise(1, Ally.job is Job.Warrior or Job.Assassin); yield return Wait(.6f); } }
     static IEnumerator Third() { yield return Up(); Ally.Leave(.5f); Star.Renew(); yield return Blows(3); }
     static IEnumerator Gentle() { Star.Leave(.5f); yield return Blows(1); yield return Wait(1.5f); }
     /// <summary>A dummy stands before her, then she uses it, then the next blow meets the petals.</summary>
@@ -187,7 +187,11 @@ public static partial class Playground
     static IEnumerator Vow() { var h = Star; h.Renew(); h.Leave(.68f); yield return Struck(Hero.Fate.None); while (h && h.Flees) yield return null; yield return Wait(.8f); h.Leave(.35f); yield return Struck(Hero.Fate.None); while (h && h.Flees) yield return null; yield return Wait(.6f); }          // both lines, each with its three pushes
     static IEnumerator Return() { if (Ally.Alive) yield return Fall(Ally); yield return Ultimate(); for (float t = 0; t < 5 && !Ally.Alive; t += Time.deltaTime) yield return null; yield return Wait(1); }
     static IEnumerator Grace() { yield return Up(); Ally.Leave(.3f); yield return Ultimate(); yield return Wait(1); }
-    static IEnumerator Cleanse() { yield return Up(); var by = Near(Star); foreach (var h in Hero.Team) { h.Ignite(by, 6, 3); h.Poison(by, 6, 3); } yield return Wait(1.2f); Star.Refresh(); Star.AskSkill(); yield return Wait(.8f); }
+    static IEnumerator Cleanse() { yield return Up(); var by = Near(Star); foreach (var h in Hero.Team) { h.Ignite(by, 6, 3); Lowers(h, Fighter.Trait.Attack); Lowers(h, Fighter.Trait.Defense); } yield return Wait(1.2f); Star.Refresh(); Star.AskSkill(); yield return Wait(.8f); }
+    /// <summary>The nearest dummy takes stacks from her for some seconds, as a skill of an enemy would.</summary>
+    static void Lowers(Hero h, Fighter.Trait of) => h.Grant(of == Fighter.Trait.Attack ? Fighter.Source.GentleFlame : Fighter.Source.DefenseBreak, Near(h), of, -30, 6);
+    /// <summary>With less defense the same light blow takes more.</summary>
+    static IEnumerator Opened() { Lowers(Star, Fighter.Trait.Defense); yield return Wait(.6f); yield return Struck(Hero.Fate.None); }
     static IEnumerator Push() { yield return Holds(); yield return Blows(1); }
     /// <summary>The nearest dummy comes up to her and stays there for a moment.</summary>
     static IEnumerator Holds() { var by = Near(Star); by.Do(Foe.Order.Hold, Star); for (float t = 0; t < 4 && !Star.Close; t += Time.deltaTime) yield return null; yield return Wait(.3f); }

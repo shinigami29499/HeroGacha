@@ -10,7 +10,9 @@ The owner's words and the settled rules: `Teams/confirmed/lielle.md`. Here: how 
 - **Evade:** 25 % more chance to evade. After an evade 20 % faster attacks and movement for 6 s.
 - **Bleed passive:** every second basic hit that lands adds 1 bleed. A hit on an enemy with 3 or more uses all of it up: at least the damage of her strongest basic attack, critical, defense broken.
 - **Class passive:** 10 % more critical chance. Each hit that is not critical adds 2.5 % critical damage until the next critical hit.
+- **An enemy brought down** (29 December, for 1.26): her skill is ready 3 s sooner and she gets 10 % of her health back, also when bleed does it. Decided by the fight lead after the coordinator's wish that she stands longer.
 - While one of the two great thrusts winds up she follows her target (at most 6 m a second). Without that, 1 of 12 skills and up to 2 of 6 ultimates hit the air, because the target walked on.
+- If that enemy falls to somebody else before her blow lands, she goes on to the next one: with the ultimate to whoever now has the smallest share of health, with the skill to the nearest within 6 m. If nobody is left, her mana comes back and her skill is ready again. Without that, 12 of 100 ultimates were spent for nothing (`spent 24`, 29 December 2026).
 
 ## Shared effects
 
@@ -38,7 +40,22 @@ Celestia's cleanse removes all three.
 - Enemies have no skills or ultimates today, so silence would do nothing to them. It therefore also stops the thrown star of enemies who fight by hand.
 - Only giants and knights have defense (25). On them defense break is worth about 11 % more damage, on all others nothing.
 
-## Against the other classes
+## Standing longer (29 December, for 1.26)
+
+Slower ultimates and the crushing blow made her fall most often of all. `why 32 Assassin` shows what brings her down: she loses as much health a second as Lin (3.8), but gets back only 2.3 where Lin gets 3.1, and from round 5 on warriors take more than half of her health within 3 s.
+
+| `classes` | Rounds | Falls a minute on her feet | On her feet | Damage a second |
+|---|---|---|---|---|
+| before (64 fights) | 8.5 | 0.98 | 56 % | 17.6 |
+| half the cooldown back (32) | 9.1 | 0.88 | 49 % | 16.9 |
+| half the cooldown and 1 s untouchable (32) | 9.0 | 0.77 | 57 % | 20.9 |
+| half the cooldown and 5 % health (64) | 8.7 | 0.77 | 60 % | 21.2 |
+| **3 s of the cooldown and 10 % health (96), built** | 8.9 | 0.76 | 63 % | 23.2 |
+| Lin, for comparison (64) | 9.1 | 0.38 | 80 % | 26.6 |
+
+The others on the same day (32 fights, knight before this change): Mage 9.5, Healer 9.3, Ranger 8.9, Supporter 8.6, Knight 8.2 rounds. Differences of about 0.3 rounds are chance. Her health stays that of the class.
+
+## Against the other classes, 28 December (before the slower ultimates)
 
 `classes 32 400 <class>`: 32 fights of at most 400 s; the class takes the place of one Lin in the team of four Lins and Celestia. All classes except Warrior and Healer are drafts.
 

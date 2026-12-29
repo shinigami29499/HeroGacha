@@ -114,6 +114,7 @@ If the VFX branch (`f2e1a6ad`) is in too, this line comes last under Heroes, and
 - Crushing blow: a slow, heavy attack of your enemies. Any ultimate that hits the enemy interrupts it.
 - Story: each chapter now has its own rule, shown on its page before the fight.
 - Tap an enemy to send your free heroes to it.
+- Damage numbers have new colours: critical hits are orange and larger, damage to your heroes is red.
 - Playground: moves are now in a list with tabs, each with a short line and a play button. (in 1.24 already, there was no room for a seventh line)
 - Story: the heroes now talk before and after each fight.
 - Hero page: a new look, with the hero large beside the numbers and skills.
@@ -186,14 +187,72 @@ Order of the coordinator: Lielle's texts, every word in the order a player meets
 
 **Story is the only game mode** (owner, 28 December 2026, `Teams/confirmed/game-rules.md`). No text for players names an endless fight or a best round.
 
-## Evyn & Nyve, the hero of two bodies (1.27)
+## Evamor, the hero of two bodies (1.27)
 
-Rules: `Teams/confirmed/twins.md` (`4060e85f`). Names by the story lead, agreed to on 29 December 2026, open to the owner's change. Evyn is the black one, a knight when alone; Nyve is the white one, a mage when alone.
+Rules: `Teams/confirmed/twins.md` (`4060e85f`). Skill names by the story lead, agreed to on 29 December 2026. The hero's names are final, by the owner's word of the same day (earlier drafts: Evyn & Nyve, Evan):
+
+- **Evamor:** the whole hero while both stand.
+- **Eva:** the black one, life; a knight when alone. The big sister: she, her.
+- **Mor:** the white one, death; a ranger when alone. The little sister: she, her. Her name sounds like "more", so no text puts it where "more" would make sense too: "Mor marks three enemies", never "Mor damage" or "heal Mor".
+
+When one falls, the name on the health bar becomes Eva or Mor.
 
 | Form | Skill | Ultimate | Passives |
 |---|---|---|---|
 | Together, supporter | Tipping Scale | Full Circle | In Her Shadow; The Other Half |
-| Nyve alone, mage | Numbered Days | Last Snow | |
-| Evyn alone, knight | Come and Try | Sheltering Night | |
+| Mor alone, ranger | Numbered Days | Last Snow | |
+| Eva alone, knight | Come and Try | Sheltering Night | |
 
-No name yet: the class passives of supporter, mage and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
+No name yet: the class passives of supporter, ranger and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
+
+## Attack and defense stacks (1.26)
+
+Everything is in `Design/STACKS_WORDS.md`, the rule for texts in `Design/WORDS.md`. "+30 defense stacks", "-15 attack stacks"; Weaken and Defense break go. The texts are in the game files, joined with the signs on `claude/interface-126` (`e1668172`); `claude/words-126` goes on from there. Lielle's (`Design/LIELLE_TEXTS.md`) follow when she can be played. Never into 1.24 or 1.25. Not seen in Unity yet.
+
+## Patch lines of 1.25, final, with the release lead
+
+(no heading)
+- Story: your heroes now talk before and after the fight of each chapter.
+
+## Fight (heading in the notes)
+- Crushing blow: a new slow attack that block and evade cannot stop. Any ultimate that hits will interrupt it.
+- Chapters: each one now brings something new to its fight, from a first giant to lights you must protect.
+- Tap an enemy to send your free heroes to it.
+- AUTO: your heroes now wait for a good moment to use their ultimates.
+- Enemies: the Unquiet now have bodies of their own, in a cold blue-green light.
+
+Sound is off in 1.25 and no text for players names it. The heading "Sound and vibration" needs no new word: the settings leave it out without sound (`5169036b`), and "Vibration" stands as one more line.
+
+## Patch lines of 1.25.1, sent to the release lead, cut to what is in at 05:15
+
+## Heroes (heading in the notes)
+- Celestia: she now fights in a body of her own, with her staff in her hand.
+- Lin, Rising Flame: round balls of fire now close around her fists and feet, and leave a trail.
+- Lin: she now stands in a new boxing guard.
+- Lin: a new card picture, with her dragon as a ring around her.
+- Lin: when she leads the team, her steps now burn from her first hit on.
+- Lin, Fire Dome: a ring of fire and smoke now burns at its foot, and the ground stays scorched for a moment.
+
+Spare: "Celestia: her card picture now moves." The new shell of the Fire Dome is switched off and gets no line.
+
+Two more for 1.25.1, sent the same night:
+- Fight: "Heavy blows: broken ground, with its craters, slabs and cracks, now shows on phones too."
+- Screens: "Home: the first screen is now one painted view, with the menu at its right edge."
+
+Six lines at most: drop Lin's burning steps first, then the Fire Dome ring, then Celestia's moving card. If the home screen is in, its line stands first, without a heading.
+
+**1.25.1, final at 04:50** (replaces the two lists above): Heroes: "Lin, Rising Flame: fire now closes around her fists and feet, and flows out behind her blows." / "Lin, Fire Dome: it is now a ball of fire that climbs from the ground, and you still see who is inside." / "Lin: she now stands in a new boxing guard." / "Lin: a new card picture, with her dragon as a ring around her." / "Lin: when she leads the team, her steps now leave low flames from her first hit on." Fight: "Heavy blows: broken ground, with its craters, slabs and cracks, now shows on phones too." Only if they get in: Celestia's body (first under Heroes, steps line out), the home screen (top, no heading, guard line out).
+
+## Patch lines of 1.26, six (with Lielle)
+
+(no heading)
+- Lielle, a new hero: an assassin who slips behind an enemy, makes it bleed, then lowers its defense.
+- Recruit and the gem shop are open: use a recruit ticket to draw a hero.
+
+## Heroes (heading in the notes)
+- Lin: her chance to evade is now 25% instead of 40%.
+- Lin, Fire Dome: she can use it again after 10 seconds instead of 7.
+
+## Fight (heading in the notes)
+- Attack and defense bonuses are now stacks. Each stack is worth 1%, and plus and minus cancel out.
+- Ultimates: slide from the picture onto the field to choose where yours goes.

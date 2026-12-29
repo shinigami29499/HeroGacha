@@ -3,7 +3,7 @@ using System.IO;
 using UnityEngine;
 
 /// <summary>Only for looking (Autopilot, command "film"): Lin in the demo playground, seen by the camera of the game (with the word "side" among the names: everything a second time, level with her hips, straight from the side), 30 pictures a second cut out around her. Standing, running in eight directions out of the stance, and the moves below (and, only when asked for by name, "Light hit", "Block stance", "Hit from behind" and "pace 3.6" for any speed), first facing right, then facing left. Every scene has a folder of its own, so ffmpeg can make a film of each. "film Attack 1,Dome breaks": only these, by the names of the playground buttons, and "Stand".
-/// More words among the names: "healer": Celestia instead of Lin, with Lin as her ally; "ally": cut out around that ally; "wide": the whole height of the picture, around the middle between the two. "film healer,wide,Third Light".</summary>
+/// More words among the names: "healer": Celestia instead of Lin, with Lin as her ally; "lielle": Lielle, on the common body until she has her own; "ally": cut out around that ally; "hard": every blow by hand looks like a critical one, the damage stays; "wide": the whole height of the picture, around the middle between the two. "film healer,wide,Third Light".</summary>
 public static class FilmCheck
 {
     static readonly string[] Moves = { "Attack 1", "Attack 2", "Flying knee", "Evade and counter", "Block and counter", "Heavy hit", "Throw", "Dome breaks" };
@@ -11,9 +11,9 @@ public static class FilmCheck
 
     static bool Whole(string x) => Chapter(x) >= 0 || x.Equals("field", System.StringComparison.OrdinalIgnoreCase) || x.Equals("domes", System.StringComparison.OrdinalIgnoreCase);
 
-    // The same five in every film, whoever the player has: four of Lin and Celestia. false: back to the team of the game.
-    static Job[] mix;
-    static void Five(bool on) { if (on && mix == null) { mix = Arena.Mix; Arena.Mix = new[] { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer }; } else if (!on && mix != null) { Arena.Mix = mix; mix = null; } Arena.Mixed = on; }
+    // The same five in every film, whoever the player has: four of Lin and Celestia; with the word "lielle" beside a chapter or the field two of Lielle in place of two of Lin. false: back to the team of the game.
+    static Job[] mix; static bool hers;
+    static void Five(bool on) { if (on && mix == null) { mix = Arena.Mix; Arena.Mix = new[] { Job.Warrior, Job.Warrior, hers ? Job.Assassin : Job.Warrior, hers ? Job.Assassin : Job.Warrior, Job.Healer }; } else if (!on && mix != null) { Arena.Mix = mix; mix = null; } Arena.Mixed = on; }
 
     // "chapter 6" .. : 0 to 7, otherwise -1.
     static int Chapter(string x) => x.StartsWith("chapter ", System.StringComparison.OrdinalIgnoreCase) && int.TryParse(x.Substring(8), out int n) && n >= 1 && n <= StoryRun.Chapters ? n - 1 : -1;
@@ -26,12 +26,15 @@ public static class FilmCheck
         for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null;
         if (Trial.Now.eater) { Arena.Return(Amounts.GiantEvery); yield return null; yield return null; for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; }
         log.WriteLine($"{name}: round {Arena.Round}, {Hero.Team.Count} heroes, story fight {(StoryRun.On ? "runs WRONG" : "does not run ok")}, rules {(Trial.Now == Trial.Of(chapter) ? "ok" : "WRONG")}");
+        int step = 0; var heard = new StringWriter(); void Hear(string what, float pitch, float loud) => heard.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1}|{2:0.000}|{3:0.0000}", step, what, pitch, loud)); Sound.Played += Hear;          // in sixtieths of a second, for Tools/listen.py
         for (int i = 0; i < 1500; i++)
         {
+            step = i;
             yield return end; int gone = Trial.Swallowed + Trial.Through; if (gone > lost) log.WriteLine($"{name}: light {gone} lost in picture {shot}"); lost = gone; var spot = Camera.main.WorldToViewportPoint(Trial.Light); bool seen = spot.x is > .02f and < .98f && spot.y is > .02f and < .98f; if (seen) near++;
             if (i % 4 == 0) { var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
             yield return null;
         }
+        Sound.Played -= Hear; File.WriteAllText(into + "/sounds.txt", heard.ToString());
         log.WriteLine($"{name}: {shot} pictures, the light stands in {near * 100 / 1500} % of them"); Trial.Filmed = -1; Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 
@@ -61,9 +64,9 @@ public static class FilmCheck
         if (Directory.Exists(folder)) Directory.Delete(folder, true); Directory.CreateDirectory(folder);
         var end = new WaitForEndOfFrame(); Texture2D cut = null; Fighter aim = null; string scene = ""; int shot = 0, tick = 0; float speed = Fx.Speed; int sky = Weather.Kind; var log = new StringWriter();
         Storm.On = !System.Array.Exists(only, Plates); only = System.Array.FindAll(only, x => !Plates(x)); static bool Plates(string x) => x.Equals("plates", System.StringComparison.OrdinalIgnoreCase);          // "plates": with the old shell of the Fire Dome, to compare
-        if (System.Array.Exists(only, Whole)) { foreach (var x in only) if (Chapter(x) >= 0) yield return Story(folder, log, Chapter(x)); else if (Whole(x)) yield return Field(folder, log, x.Equals("domes", System.StringComparison.OrdinalIgnoreCase)); only = System.Array.FindAll(only, x => !Whole(x)); if (only.Length == 0) { File.WriteAllText(folder + "/log.txt", log.ToString()); yield break; } }
+        if (System.Array.Exists(only, Whole)) { static bool Lielle(string x) => x.Equals("lielle", System.StringComparison.OrdinalIgnoreCase); hers = System.Array.Exists(only, Lielle); if (hers) only = System.Array.FindAll(only, x => !Lielle(x)); foreach (var x in only) if (Chapter(x) >= 0) yield return Story(folder, log, Chapter(x)); else if (Whole(x)) yield return Field(folder, log, x.Equals("domes", System.StringComparison.OrdinalIgnoreCase)); hers = false; only = System.Array.FindAll(only, x => !Whole(x)); if (only.Length == 0) { File.WriteAllText(folder + "/log.txt", log.ToString()); yield break; } }
         bool Word(string word) { int had = only.Length; only = System.Array.FindAll(only, x => !x.Equals(word, System.StringComparison.OrdinalIgnoreCase)); return only.Length < had; }
-        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : Job.Warrior; if (healer && only.Length == 0) only = Hers;
+        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"), lielle = Word("lielle") && !healer; Fighter.Fateful = Word("hard"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : lielle ? Job.Assassin : Job.Warrior; if (healer && only.Length == 0) only = Hers; if (lielle && only.Length == 0) only = new[] { "Attack 1", "Attack 2" };
         Time.captureFramerate = 60; Fx.Speed = 1; Weather.Set(0); Playground.Enter(who); for (int i = 0; i < 30; i++) yield return null;
         for (int view = 0; view < (sided ? 2 : 1); view++)
         for (int side = 0; side < 2; side++)
@@ -177,7 +180,7 @@ public static class FilmCheck
             void Begin(string name) { if (scene != "") log.WriteLine($"{scene}: {shot} pictures"); scene = name + ", " + way + (view == 1 ? ", from the side" : ""); shot = tick = 0; Directory.CreateDirectory($"{folder}/{scene}"); }
             IEnumerator Back() { TouchPad.Demo = Vector2.zero; var star = Hero.Team[0]; star.Leave(1); star.Cleanse(); star.Renew(); star.Await(place); if (healer && Hero.Team.Count > 1 && Hero.Team[1].Alive) { Hero.Team[1].Leave(1); Hero.Team[1].Await(place + new Vector3(side == 0 ? 2.3f : -2.3f, 0, -1.2f)); } for (int i = 0; i < 75; i++) yield return null; }          // the camera comes after her
         }
-        FollowCam.Level = null; Arena.Worn = null; log.WriteLine($"{scene}: {shot} pictures"); Playground.Leave(); if (cut) Object.Destroy(cut); Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString());
+        FollowCam.Level = null; Arena.Worn = null; Fighter.Fateful = false; log.WriteLine($"{scene}: {shot} pictures"); Playground.Leave(); if (cut) Object.Destroy(cut); Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString());
 
         IEnumerator Picture()
         {

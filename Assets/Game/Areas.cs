@@ -8,8 +8,8 @@ using UnityEngine;
 [DefaultExecutionOrder(420)]
 public class Areas : MonoBehaviour
 {
-    /// <summary>Break: a heavy attack that an ultimate can break. Show(Kind.Break, Sign.None, at, 3, 2.6f) fills by itself and closes with the blow; Shatter when it was broken in time. Its colour is used for nothing else.</summary>
-    public enum Kind { Attack, Danger, Help, Break }
+    /// <summary>Break: a heavy attack that an ultimate can break. Show(Kind.Break, Sign.None, at, 3, 2.6f) fills by itself and closes with the blow; Shatter when it was broken in time. Its colour is used for nothing else. Aim: nothing has happened yet, the player only chooses a place (Aim.cs): pale, so that it stands out from fire, craters and the marker of the blow itself; one that is only an edge is fainter still.</summary>
+    public enum Kind { Attack, Danger, Help, Break, Aim }
     public enum Shape { Circle, Fan, Line }
     public enum Sign { None, Fire, Light, Bolt }
     /// <summary>What a skill of a hero adds to the common marker, a drawing of its own between edge and sign: Dragon Flame two coiling dragons, the counter tongues of fire, Dragon Wall scales, Rain of Fire falling drops, Sanctuary petals, Unbroken Vow feathers of light. Enemies and weather have none, so whatever carries a drawing is ours.</summary>
@@ -43,6 +43,8 @@ public class Areas : MonoBehaviour
     public static void Grow(int id, float share) { int i = Find(id); if (i < 0 || all[i].hit >= 0 || all[i].gone >= 0 || all[i].broke >= 0) return; all[i].fed = 0; all[i].grown = Mathf.Clamp01(share); if (share >= 1) all[i].hit = 0; }
     /// <summary>A circle with two areas: the inner one reaches so many metres. It is drawn hotter, with an edge that points outwards, because whoever stands outside it is thrown away from it.</summary>
     public static void Core(int id, float reach) { int i = Find(id); if (i >= 0 && all[i].shape == Shape.Circle) all[i].wide = reach; }
+    /// <summary>It is there at once instead of opening softly: for a marker that follows a finger, also while the game stands still.</summary>
+    public static void Open(int id) { int i = Find(id); if (i >= 0) all[i].age = Mathf.Max(all[i].age, Opens); }
     /// <summary>It goes with somebody.</summary>
     public static void Move(int id, Vector3 at) { int i = Find(id); if (i >= 0) { at.y = 0; all[i].at = at; } }
     public static void Move(int id, Vector3 at, Vector3 way) { Move(id, at); int i = Find(id); way.y = 0; if (i >= 0 && way.sqrMagnitude > .0001f) all[i].way = way.normalized; }
@@ -134,7 +136,7 @@ public class Areas : MonoBehaviour
     void Bend()
     {
         bool open = Crater.Any; if (!open && !bent) return; bent = open; const int row = (Side + 1) * (Side + 1);
-        for (int i = 0; i < Most; i++) for (int k = i * row; k < (i + 1) * row; k++) { if (!open || !all[i].on) { ride[k] = default; continue; } var s = Crater.Shift(Point(all[i], points[k].x, points[k].y)); ride[k] = new Vector2(s.x, s.z); }
+        for (int i = 0; i < Most; i++) for (int k = i * row; k < (i + 1) * row; k++) { if (!open || !all[i].on || all[i].kind == Kind.Aim) { ride[k] = default; continue; } var s = Crater.Shift(Point(all[i], points[k].x, points[k].y)); ride[k] = new Vector2(s.x, s.z); }          // where the player only chooses, the circle stays round over a crater
         mesh.SetUVs(0, ride);
     }
 

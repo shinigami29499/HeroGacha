@@ -167,9 +167,9 @@ public static class ProgressCheck
         Put("{\"version\":1,\"coins\":-5,\"gems\":1e30,\"tickets\":\"many\",\"books\":99999999999999,\"heroes\":{\"warrior\":{\"level\":99,\"shards\":-1},\"healer\":{\"level\":0,\"shards\":2.7}},\"team\":7,\"day\":[],\"read\":5,\"home\":3}");
         Ok("values out of range are put into it", Purse() == $"0/{Amounts.Max}/0/{Amounts.Max}" && Progress.Level(Job.Warrior) == Amounts.Top && Progress.Level(Job.Healer) == 1 && Progress.Shards(Job.Warrior) == 0 && Progress.Shards(Job.Healer) == 2);
         Ok("wrong kinds of values do no harm", Progress.Team[0] == Job.Warrior && Progress.HomeHero == Job.Warrior && Progress.GiftReady && !StoryRun.Read(0) && Progress.Problem == null);
-        Put(Saved(Amounts.Max - 1, Amounts.Max, Amounts.Max, Amounts.Max, more: $",\"heroes\":{{\"warrior\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"healer\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}}}}"));
+        Put(Saved(Amounts.Max - 1, Amounts.Max, Amounts.Max, Amounts.Max, more: $",\"heroes\":{{\"warrior\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"healer\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"assassin\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}}}}"));
         Progress.Recruit(); Progress.Take(Welcome); Progress.TakeGift();          // the draw first: it takes a ticket
-        Ok("sums stop at the top and never turn round", Purse() == $"{Amounts.Max}/{Amounts.Max}/{Amounts.Max}/{Amounts.Max}" && (Progress.Shards(Job.Warrior) == Amounts.Max || Progress.Shards(Job.Healer) == Amounts.Max));
+        Ok("sums stop at the top and never turn round", Purse() == $"{Amounts.Max}/{Amounts.Max}/{Amounts.Max}/{Amounts.Max}" && (Progress.Shards(Job.Warrior) == Amounts.Max || Progress.Shards(Job.Healer) == Amounts.Max || Progress.Shards(Job.Assassin) == Amounts.Max));          // the draw brings any of the three
     }
 
     static void Blocked()
@@ -215,7 +215,8 @@ public static class ProgressCheck
         const int Times = 20000; Start("draws"); Put(Saved(tickets: Times, version: 2));          // a later version: nothing is written, so so many draws take no time
         var got = new int[Amounts.Built.Length]; int fresh = 0, shards = 0; bool counted = true;
         for (int i = 0; i < Times; i++) { if (Progress.Recruit() is not { } one) { counted = false; break; } got[Array.IndexOf(Amounts.Built, one.hero)]++; if (one.fresh) fresh++; shards += one.shards; }
-        Ok($"{Times} draws: each takes one ticket, a second copy gives {Amounts.Shards} shards", counted && Progress.Tickets == 0 && Progress.Recruit() == null && fresh == 0 && shards == Times * Amounts.Shards && Progress.Shards(Job.Warrior) + Progress.Shards(Job.Healer) == shards);
+        int lacking = Amounts.Built.Count(j => !Amounts.Starts.Contains(j)), kept = Amounts.Built.Sum(j => Progress.Shards(j)); bool all_ = Amounts.Built.All(Progress.Owns);
+        Ok($"{Times} draws: each takes one ticket, the first copy brings the hero ({lacking} new), a second one gives {Amounts.Shards} shards", counted && all_ && Progress.Tickets == 0 && Progress.Recruit() == null && fresh == lacking && shards == (Times - fresh) * Amounts.Shards && kept == shards);
         Ok($"every built hero comes equally often: {string.Join(" ", got)}", Even(got, Times));
         foreach (int count in new[] { 3, 7 })
         {
@@ -223,7 +224,7 @@ public static class ProgressCheck
             Ok($"the same with {count} to pick from: {string.Join(" ", n)}", inside && Even(n, Times));
         }
         Start("draw"); var made = Progress.Recruit(); Again();
-        Ok("a draw is saved", made is { } d && Progress.Tickets == 2 && Progress.Shards(d.hero) == Amounts.Shards);
+        Ok("a draw is saved", made is { } d && Progress.Tickets == 2 && Progress.Owns(d.hero) && Progress.Shards(d.hero) == (d.fresh ? 0 : Amounts.Shards));
     }
     /// <summary>Within five times the usual spread: a fair pick is outside this about once in a million runs.</summary>
     static bool Even(int[] got, int times) { double p = 1.0 / got.Length, spread = Math.Sqrt(times * p * (1 - p)); return got.All(n => Math.Abs(n - times * p) <= 5 * spread); }

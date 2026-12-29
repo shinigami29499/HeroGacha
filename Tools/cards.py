@@ -21,8 +21,9 @@ HEROES = {
     "lin": dict(          # her 5:7 card ("card"), 720 x 1008: one face and one band of the eyes for all five places
         faces=[("card", (226, 166, 193, 289))], eyes=[("card", (183, 249, 280, 103))], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936),
         cards=[("rising-square", (0, 0, 512, 512)), ("dome-square", (0, 0, 512, 512)), ("ember-square", (0, 0, 512, 512)), ("dragon-square", (0, 0, 512, 512))], ultimate=("dragon-square", (92, 0, 344, 512))),
-    "lielle": dict(       # no skills and no ultimate yet: her class is not designed, so her sheet holds only the face and the eyes
-        faces=[("card", (242, 104, 192, 288))], eyes=[("card", (201, 186, 290, 107))], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936), cards=[]),
+    "lielle": dict(       # her 5:7 card, as Lin's
+        faces=[("card", (242, 104, 192, 288))], eyes=[("card", (201, 186, 290, 107))], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936),
+        cards=[("water-square", (0, 0, 512, 512)), ("current-square", (0, 0, 512, 512)), ("trust-square", (0, 0, 512, 512)), ("smile-square", (0, 0, 512, 512))], ultimate=("smile-square", (62, 0, 344, 512))),
     "celeste": dict(      # her 5:7 card, the version the owner picked (B): one face and one band of the eyes for all five places, as Lin's
         faces=[("card", (259, 91, 214, 319))], eyes=[("card", (225, 186, 280, 103))],
         ultimate=("return", (116, 340, 920, 1369)),

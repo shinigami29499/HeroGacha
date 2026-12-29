@@ -20,17 +20,21 @@ Her five texts stand in `Kit.cs` and the three words in `Glossary.cs`, written a
 
 **Only once a player can play her:** the lines below for the help and the playground, and the longer explanations of Cleanse, Critical hit and Less damage taken. Until then no player can meet bleed, silence or defense break, and what the game does not have is not written.
 
+**Changed for 1.26:** defense break is now a loss of defense stacks (`STACKS_WORDS.md`). Her line there replaces the last line of Broken Trust, and the word Defense break is gone from the texts below.
+
+**In the game files since 29 December 2026** (she is part of 1.26, `74e74767`): the explanations, the help cards, her playground lines and her hero page lines. From now on the files count. Not added: the board lines for Bleed, Silence and Defense down of everyone, and Gathering Tide, since no board shows them.
+
 ## New explained words, for `Glossary.cs`
 
-The marks are `bleed`, `silence` and `rend` (defense break).
+The marks are `bleed` and `silence`. `rend` goes; `atkdown` and `defdown` come from `STACKS_WORDS.md`.
 
-- `cleanse` becomes: "Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [weaken:weaken] and [rend:defense break]."
+- `cleanse` becomes: "Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [atkdown:attack down] and [defdown:defense down]."
 - `crit` becomes: "A hit with extra damage. [burn:Burn] and [bleed:bleed] are never critical."
-- `less` becomes: "Take less damage from hits. [burn:Burn] and [bleed:bleed] stay the same."
+- `less` goes; `defup` takes its place.
 
-Words over the heads (`Texts.cs`): `Silence = "Silence"`, `Break = "Defense break"`. Bleed is a number in red like burn, and needs no word.
+Words over the heads (`Texts.cs`): only `Silence = "Silence"`. Bleed and defense down each have their sign with a number, so neither needs a word.
 
-## For `help.txt`, group Status (Bleed after Burn, the other two after Weaken)
+## For `help.txt`, group Status (Bleed after Burn, Silence after Stacks)
 
 ```
 ## Bleed | fangs
@@ -41,7 +45,7 @@ Words over the heads (`Texts.cs`): `Silence = "Silence"`, `Break = "Defense brea
 = Each stack: [n:@bleedhurts damage/sec].
 = At most [n:@bleedmost] stacks.
 = A new stack restarts the time of all.
-= Defense and [less:less damage taken] do not lower it.
+= Defense and defense stacks do not change it.
 - [cleanse:Cleanse].
 ! Nothing special
 
@@ -56,15 +60,6 @@ Words over the heads (`Texts.cs`): `Silence = "Silence"`, `Break = "Defense brea
 - [cleanse:Cleanse].
 ! Nothing special
 
-## Defense break | guard
-^ mark:Break
-+ Lasts: [n:@breaklasts s]
-+ Again after: at once
-+ From: skills
-= [n:-@breakcut%] defense, so hits deal more damage.
-= A new one restarts the time and does not add up.
-- [cleanse:Cleanse].
-! Nothing special
 ```
 
 The entry Cleanse there takes the same list as the explanation above. A line in Assassin, special case for a hero, is not needed: her page tells what she does.
@@ -74,23 +69,23 @@ The entry Cleanse there takes the same list as the explanation above. A line in 
 ```
 Lielle | Like Water | Evade a hit, then attack and move faster for a while.
 Lielle | Silent Current | Dash behind the target, hit a weak point and silence it.
-Lielle | Broken Trust | Use up all bleed for a critical hit that breaks defense.
+Lielle | Broken Trust | Use up all bleed for a critical hit that lowers defense.
 Lielle | Parting Smile | Appear behind the weakest enemy and make it bleed.
 Lielle | Gathering Tide | Each hit that is not critical makes the next one stronger.
 Lielle | Attack 1 | Thrust twice with her rapier.
 Lielle | Attack 2 | Slash, then thrust with her rapier.
 Everyone | Bleed | Take bleed damage every second.
 Everyone | Silence | Stand unable to use the skill or the ultimate.
-Everyone | Defense break | Lose half of the defense for a while.
+Everyone | Defense down | Take more damage for a while.
 ```
 
-Name panel: "Slips behind an enemy, makes it bleed, then breaks its defense." Class line under her name: Water assassin.
+Name panel: "Slips behind an enemy, makes it bleed, then lowers its defense." Class line under her name: Water assassin.
 
 ## How the code decided the open points
 
 1. Every second basic hit adds a bleed.
 2. Any hit of hers on 3 or more stacks uses up all of them, the skill and the ultimate too. The text says "on a hit".
 3. In the dash of the skill she is invulnerable; that is no evade and does not start Like Water. The text says "invulnerable".
-4. Cleanse also takes off bleed, silence and defense break.
+4. Cleanse also takes off bleed, silence and defense down.
 5. Her skill reaches 6 m, her ultimate the whole field.
 6. Silence also stops the stars that melee enemies throw; throwers go on. The explanation says so.

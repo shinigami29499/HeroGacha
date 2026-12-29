@@ -4,15 +4,17 @@ public static class Amounts
     /// <summary>The most of anything the player can have; sums stop here.</summary>
     public const int Max = 999999999;
 
-    /// <summary>Recruiting and the gem shop are open. They wait until Lielle can be drawn (coordinator, 28 December 2026): today every draw gives shards that have no use. False also hides gems, tickets and shards, which are only good for them, and gives something useful in the two missions that would give a ticket.</summary>
-    public static readonly bool Recruiting = false;
+    /// <summary>Lielle is in the game: she has her page, every draw may bring her, and she can stand in the team. All of it follows her own body (LielleMoves.OwnBody), so that no version offers half of her.</summary>
+    public static readonly bool Lielle = LielleMoves.OwnBody;
+    /// <summary>Recruiting and the gem shop are open. They come with Lielle (coordinator, 28 December 2026): without her every draw gives shards that have no use. False also hides gems, tickets and shards, which are only good for them, and gives something useful in the two missions that would give a ticket.</summary>
+    public static readonly bool Recruiting = Lielle;
 
     // A new player.
     public const int Coins = 1000, Gems = 100, Tickets = 3, Books = 5;
     /// <summary>The heroes a new player has.</summary>
     public static readonly Job[] Starts = { Job.Warrior, Job.Healer };
     /// <summary>The heroes that are built: every draw picks one of these, each with the same chance.</summary>
-    public static readonly Job[] Built = { Job.Warrior, Job.Healer };
+    public static readonly Job[] Built = Lielle ? new[] { Job.Warrior, Job.Healer, Job.Assassin } : new[] { Job.Warrior, Job.Healer };
     /// <summary>The five places of the team as long as the player has not chosen.</summary>
     public static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer };
 

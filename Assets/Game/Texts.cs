@@ -7,12 +7,12 @@ using UnityEngine;
 public static class Texts
 {
     /// <summary>What a number means. A strike carries its kind (Fighter.Strike.kind); against a hero every usual blow becomes Hurt by itself.</summary>
-    public enum Kind { Plain, Critical, Burn, Poison, Holy, Hurt, Heal, Word, Bleed }
+    public enum Kind { Plain, Critical, Burn, Holy, Hurt, Heal, Word, Bleed }
 
-    public static readonly Color Dazed = Hex(0xFFF0A8), Fire = Hex(0xFF9440), Venom = Hex(0xA84DF2), Life = Hex(0x7FE59A), Gold = Hex(0xFFD45E), Event = Hex(0x84CBF5), Red = Hex(0xFF6A5C), White = Hex(0xF6F8FF), Struck = Hex(0xFF8A1C), Wound = Hex(0xE5486D);
+    public static readonly Color Dazed = Hex(0xFFF0A8), Fire = Hex(0xFF9440), Life = Hex(0x7FE59A), Gold = Hex(0xFFD45E), Event = Hex(0x84CBF5), Red = Hex(0xFF6A5C), White = Hex(0xF6F8FF), Struck = Hex(0xFF8A1C), Wound = Hex(0xE5486D);
     static Color Hex(int c) => new((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
 
-    public const string Stun = "Stun", Burn = "Burn", Poison = "Poison", Block = "Block", Deflect = "Deflect", Evaded = "Evade", Invulnerable = "Invulnerable", Revive = "Revive", Interrupted = "Interrupt", Silence = "Silence", Break = "Defense break";
+    public const string Stun = "Stun", Burn = "Burn", Block = "Block", Deflect = "Deflect", Evaded = "Evade", Invulnerable = "Invulnerable", Revive = "Revive", Interrupted = "Interrupt", Silence = "Silence";
     /// <summary>All letters the font needs from the start. Words of others may use them too.</summary>
     public const string Letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ";
 
@@ -21,7 +21,7 @@ public static class Texts
     public class Note { public bool on, big; public Fighter who; public Vector3 at; public float tall, sum, age, life; public Kind kind; public int place, number; public string word; public Color color; }
     public static readonly Note[] All = new Note[Most];
 
-    // Burn, poison and healing come in drops: they are summed and shown now and then.
+    // Burn, bleed and healing come in drops: they are summed and shown now and then.
     class Drops { public Fighter who; public Kind kind; public float sum, rest, quiet; public bool on; }
     static readonly Drops[] drops = new Drops[48];
     // What was said a moment ago is not said again.
@@ -45,11 +45,11 @@ public static class Texts
 
     // ---------------------------------------------------------------- what the rules call
 
-    /// <summary>Health lost or won. Burn, poison and healing may be called every picture. For the light of Celeste use Kind.Holy, or give it to her strike.</summary>
+    /// <summary>Health lost or won. Burn, bleed and healing may be called every picture. For the light of Celeste use Kind.Holy, or give it to her strike.</summary>
     public static void Number(Fighter who, float much, Kind kind = Kind.Plain, bool critical = false)
     {
         if (!Numbers || much <= 0 || !who) return;
-        if (kind is Kind.Burn or Kind.Poison or Kind.Bleed or Kind.Heal) { Collect(who, much, kind); return; }
+        if (kind is Kind.Burn or Kind.Bleed or Kind.Heal) { Collect(who, much, kind); return; }
         if (who is Hero) kind = Kind.Hurt; else if (critical) kind = Kind.Critical;
         // Many quick blows on one body: the number that has only just come grows instead.
         foreach (var n in All) if (n.on && n.kind == kind && n.big == critical && n.age < .30f && n.who == who) { int was = n.number; n.sum += much; n.number = Mathf.RoundToInt(n.sum); if (n.number != was) Printed?.Invoke(who, kind, n.number - was, null); return; }
@@ -69,10 +69,10 @@ public static class Texts
 
     // ----------------------------------------------------------------
 
-    /// <summary>What a word means for the player: a body that is out of the fight or back in it counts most, then what stops a blow; fire and poison are seen anyway.</summary>
-    static int Weighs(string word) => word is Stun or Revive or Invulnerable or Interrupted ? 2 : word is Burn or Poison ? 0 : 1;
+    /// <summary>What a word means for the player: a body that is out of the fight or back in it counts most, then what stops a blow; fire is seen anyway.</summary>
+    static int Weighs(string word) => word is Stun or Revive or Invulnerable or Interrupted ? 2 : word is Burn ? 0 : 1;
     const float Apart = .42f;                         // seconds between two words over one head
-    static float Lasts(Kind k) => k switch { Kind.Plain => .75f, Kind.Critical => 1.05f, Kind.Burn or Kind.Poison or Kind.Bleed => 1.1f, Kind.Holy => .9f, Kind.Hurt => .8f, Kind.Heal => 1, _ => 1.15f };
+    static float Lasts(Kind k) => k switch { Kind.Plain => .75f, Kind.Critical => 1.05f, Kind.Burn or Kind.Bleed => 1.1f, Kind.Holy => .9f, Kind.Hurt => .8f, Kind.Heal => 1, _ => 1.15f };
     static Color Tone(Kind k) => k switch { Kind.Critical => Struck, Kind.Hurt => Red, Kind.Heal => Life, _ => White };
 
     /// <summary>A free one, else the one nearest to its end.</summary>
