@@ -69,14 +69,15 @@ public static partial class Poses
         if (b.through) return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = Turned(hit, 5, 4), part = b.part, swing = b.swing, through = true };          // a long shaft goes on straight: torn aside, its other half would go through her
         Vector3 On(Vector3 v) => Quaternion.AngleAxis((blade ? -20 : -48) * side, Vector3.up) * v; if (blade && b.swing == null) wide.staff = Quaternion.AngleAxis(-32 * side, Vector3.up) * wide.staff;
         if (lead) { wide.lead = On(wide.lead).normalized * .97f; wide.leadElbow = On(wide.leadElbow); } if (rear) { wide.rear = On(wide.rear).normalized * .97f; wide.rearElbow = On(wide.rearElbow); }
+        if (rear && !blade) { wide.twist -= side * 18; wide.rear = (Quaternion.AngleAxis(-20 * side, Vector3.up) * hit.rear + Vector3.down * .42f).normalized * .97f; }          // the back hand sweeps down across her, not away from us, where it looked like a raised arm
         return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = wide, part = b.part, swing = b.swing };
     }
     static readonly Dictionary<Blow, Pose> past = new();
     /// <summary>Where a punch of bare fists drifts to while it stands: hips and shoulders go on a little in the way of the turn and the weight sinks onto the front foot, so that the blow never freezes. Much less than after a critical one (Hard).</summary>
     public static Pose Past(Blow b)
     {
-        if (past.TryGetValue(b, out var p)) return p; float side = b.hit.twist >= b.coil.twist ? 1 : -1; p = Pose.Mix(b.hit, b.hit, 0); p.twist += 13 * side; p.turn += 8 * side; p.hip += new Vector2(.035f, -.03f); p.rearHeel += 6;
-        Vector3 On(Vector3 v) => Quaternion.AngleAxis((b.part == Blow.Part.LeadHand ? -16 : -7) * side, Vector3.up) * v; if (b.part == Blow.Part.LeadHand) { p.lead = On(p.lead); p.leadElbow = On(p.leadElbow); } else { p.rear = On(p.rear); p.rearElbow = On(p.rearElbow); }
+        if (past.TryGetValue(b, out var p)) return p; float side = b.hit.twist >= b.coil.twist ? 1 : -1; p = Pose.Mix(b.hit, b.hit, 0); bool lead = b.part == Blow.Part.LeadHand; p.twist += (lead ? 13 : 4) * side; p.turn += 8 * side; p.hip += new Vector2(.035f, -.03f); p.rearHeel += 6;
+        if (lead) { p.lead = Quaternion.AngleAxis(-16 * side, Vector3.up) * p.lead; p.leadElbow = Quaternion.AngleAxis(-16 * side, Vector3.up) * p.leadElbow; } else p.rear.y -= .16f;          // the back hand would swing away from us, which looks like a raised arm from the high camera: it sinks instead
         return past[b] = p;
     }
     /// <summary>A hurt pose after a critical blow: the same, thrown further out of the stance.</summary>
