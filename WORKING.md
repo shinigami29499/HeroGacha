@@ -4,7 +4,7 @@ The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any
 
 **Order of authority:** the owner's words, then [CLAUDE.md](CLAUDE.md), then the project's own skills and procedures, then this file. Where this file and a skill disagree, follow the skill and report it. Never edit a skill to make it fit this file.
 
-**Read only what your task needs** (rules 5.1). This page is for every session. The rest, same weight: [coordinator](Teams/rules/coordinator.md) for the coordinator: handing out work, starting and naming sessions, usage, Orca, "continue" and "wrap up"; [setup](Teams/rules/setup.md) for whoever starts a session or changes a rule: models and effort, change logs, the public copy; [testing](Teams/rules/testing.md) for whoever tests, releases or closes work: the three checks, what runs after a release, shipping.
+**Read only what your task needs** (rules 6.0). This page is for every session. The rest, same weight: [coordinator](Teams/rules/coordinator.md) for the coordinator: handing out work, starting and naming sessions, usage, Orca, "continue" and "wrap up"; [setup](Teams/rules/setup.md) for whoever starts a session or changes a rule: models and effort, change logs, the public copy; [testing](Teams/rules/testing.md) for whoever tests, releases or closes work: the three checks, what runs after a release, shipping.
 
 ## When to use what
 
