@@ -1,5 +1,17 @@
 # Story team
 
+## The wider order of 30 December, morning (read this first)
+
+Branch `claude/upbeat-tereshkova-a85563`, worktree `admiring-cannon-b15af6`. Nothing pushed, nothing seen in the game. `python -I Design/story/check_story.py` ends with "bad 0".
+
+- [x] The owner's truth (the man who took down the gods; Lin the goddess reborn) fitted everywhere: `Design/story/WORLDBOOK.md`. The old "secret, do not write" rule is over; the player learns it in chapter 29.
+- [x] Three worlds, 30 chapters: `WORLDS.md`; texts in `chapters.txt`, `scenes.txt` (1 to 12) and `worlds/` (13 to 30).
+- [x] `DARKWORLD.md`, `BESTIARY.md`, `KINGDOMS.md`, `SIDE-STORIES.md`, `HEROES-NEW.md` (the twenty heroes of `Design/ROSTER.md`).
+- [ ] To ship without code: `world.txt`, `story.txt`. With the Soldiers lead's chapter code: `chapters.txt`, `scenes.txt`, then `worlds/`.
+- [ ] No page in the game yet for side stories, the four new kingdoms or a world's title (Interface).
+- [ ] When a new hero is built: move its texts from `HEROES-NEW.md` into the game files; voice lines are written for the first three (Vesna, Aldith, Tova); the others when they are built.
+- [ ] UI writer: `rule.N` lines for the new chapters.
+
 ## The dark world and the twelve chapters in the game (30 December 2026, early morning)
 
 Held by: the Story lead session of worktree `admiring-cannon-b15af6`, branch `claude/upbeat-tereshkova-a85563`, which holds `claude/cranky-gould-fc1df7` merged in. Go on from this branch.
