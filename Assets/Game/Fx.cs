@@ -625,7 +625,7 @@ public class Fx : MonoBehaviour
     /// <summary>The picture of the shades is large (screen size, four samples). It is borrowed for the picture it is drawn in: Unity hands the same one out again at once while there are shades, and frees it a moment after the last.</summary>
     void Given() { if (trail) { RenderTexture.ReleaseTemporary(trail); trail = null; } }
 
-    void LateUpdate() { if (shown.Count > 0) Graphics.DrawMesh(plane, Matrix4x4.identity, soft, 0, Camera.main, 0, null, false, false); }
+    void LateUpdate() { Ghosts.Flakes(); if (shown.Count > 0) Graphics.DrawMesh(plane, Matrix4x4.identity, soft, 0, Camera.main, 0, null, false, false); }
 
     /// <summary>One more shade in this picture, with a look of its own. The mesh has one part.</summary>
     public static void Ghost(Mesh mesh, Matrix4x4 at, Material skin, Color tone, Vector4 copy) { if (one) one.shown.Add((mesh, 0, at, skin, tone, copy)); }

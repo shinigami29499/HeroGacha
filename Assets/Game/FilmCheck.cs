@@ -90,6 +90,11 @@ public static class FilmCheck
                     Hero.Team[0].Await(foe.transform.position + Vector3.right * (side == 0 ? -1.6f : 1.6f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); aim = foe; foe.Ignite(null, 0, 0); foe.Sear(Hero.Team[0], level > 0 ? 0 : 3, level); for (int i = 0; i < 90; i++) yield return Picture();
                     aim = null; foe.Ignite(null, 0, 0); continue;
                 }
+                if (name.Equals("evade", System.StringComparison.OrdinalIgnoreCase))          // the evade and its trail, for every hero: also with "healer", who has no button for it
+                {
+                    Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) foe = x; if (!foe) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
+                    var star = Hero.Team[0]; star.Await(foe.transform.position + Vector3.right * (side == 0 ? -1.05f : 1.05f)); for (int i = 0; i < 40; i++) yield return null; Begin(name); for (int i = 0; i < 6; i++) yield return Picture(); star.Elude(foe); for (int i = 0; i < 110; i++) yield return Picture(); continue;
+                }
                 if (name.Equals("critical", System.StringComparison.OrdinalIgnoreCase))          // a usual blow of her fist, then two critical ones
                 {
                     Foe foe = null; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) foe = x; if (!foe) { log.WriteLine($"{name}: no dummy WRONG"); continue; }
