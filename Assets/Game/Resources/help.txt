@@ -14,7 +14,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - Heroes still standing [heal:heal] 25% health.
 - They go back to their columns.
 - You get [n:@roundcoins] coins, and keep them if you lose later.
-! Tap Team in the pause menu to change their columns.
+! Tap Heroes in the pause menu to change their columns.
 
 # classes Classes
 & Range, Hits first, Moves | Has
