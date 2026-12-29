@@ -39,6 +39,32 @@ Old against new without the game, in `D:/AnimeArt/HeroGacha/listen/`: `effects-r
 
 The music line stays true.
 
+## Soundtrack with Flow Music (30 December 2026)
+
+The owner: "write sound track. use google flow . u can use at least flow credit music. i think i have 3k . if not just use 50% of what it is now". Confirmed: `Teams/confirmed/soundtrack.md` (read the balance first, spend at most half, buy nothing).
+
+- **Where:** the music is made in Google Flow Music, `https://www.flowmusic.app/`, which has its own credits. The connected Chrome is on the company machine, whose proxy blocks it; do not get round that there. The built-in browser on this PC loads it.
+- **Status:** waiting for the owner to sign in there. Nothing has been spent and nothing downloaded. Google Flow (pictures) shows 240 credits, reset 6 January; that is a different balance and is not used.
+- **Licence, read 30 December:** the pricing page says Flow Music is under the Google Terms of Service and the Generative AI Prohibited Use Policy, and "Google doesn't claim ownership of original content you create". The terms forbid passing AI output off as made by a person, so `ASSETS.md` says the music is made with AI.
+
+**Track plan.** All instrumental, no artist or work named. Theme: betrayal, lies, broken, beauty; either very quiet or overwhelming. Make the title first and base the others on its melody where the site allows it.
+
+| Track | Seconds in game | Prompt |
+|---|---|---|
+| Title | 40 | anime fantasy overture, a lone piano states a fragile five-note theme, then full orchestra and choir break in overwhelmingly, D major turning to minor |
+| Home | 100 | very quiet, felt piano and a distant flute, warm but with one wrong note of doubt, long pauses, seamless loop |
+| Battle | 100 | driving orchestral rock, taiko, staccato strings, minor key, the theme twisted into an ostinato, no vocals, room for sword hits |
+| Boss | 80 | crushing choir and low brass, organ, slow enormous drums, a lullaby turned into a threat |
+| Victory | 8 | short bright fanfare on the theme that ends on an unresolved chord |
+| Defeat | 10 | a single piano, the theme falling apart and stopping before its last note |
+| World 1, the awakening | 70 | burned village at dawn, solo cello, sparse harp, faint choir, grief and a first ember |
+| World 2, the Silver Kingdom | 70 | a cold elegant waltz of liars, harpsichord, clockwork ticks, muted strings, smiling and false |
+| World 3, the Lampless | 70 | deep underground, very quiet drone, far bells, a hushed wordless voice, endless dark water |
+| Tender | 60 | two voices of strings and piano, intimate, someone called by their true name, barely above silence |
+| Shattering | 50 | the betrayal, sudden overwhelming orchestra and choir, strings screaming, then silence and one broken piano note |
+
+**Budget:** about 11 minutes of music at Unity's rate, which is near the 8 MB limit; lower the import quality if the build says more. These replace today's five files, so the calculated scores stay in Git as the fallback.
+
 ## What one has to know
 
 - **Study and targets:** `Design/sound/GUIDE.md`. What each sound should feel like: `Design/sound.md`. Recipes: `Design/sounds.txt`. Sources and lines for `ASSETS.md`: `Design/sounds-sources.txt`; the lines for the music and for Evamor are in `ASSETS.md` already on the branches above.
