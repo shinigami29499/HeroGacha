@@ -22,8 +22,10 @@ public partial class Hud
     static Pic Field(Texture sheet, float x, float y, float w, float h) => new() { from = sheet, part = new Rect(x / 1024, 1 - (y + h) / 1024, w / 1024, h / 1024), shape = w / h };
     static Pic Fit(Pic p, float shape, float at = .55f) { p.part = Cut(p.part, shape, p.shape, at); return p; }
     /// <summary>Whose portrait: her own, else Lin's.</summary>
-    Kit Whose(Kit k) => Fight(k) ? k : Kit.Of(Job.Warrior);
-    Pic Portrait(Kit k, int place, float shape, float at = .55f) { k = Whose(k); return Fight(k) is { } t ? Fit(Field(t, 2 + place % k.faces * 204, 2, 200, 299), shape, at) : OldFace(place, shape); }
+    Kit Whose(Kit k) => Fight(k) ? k : Whom_(k) >= 0 && Fight(Kit.Of(Job.Supporter)) ? Kit.Of(Job.Supporter) : Kit.Of(Job.Warrior);
+    /// <summary>Which picture of the hero of two bodies is meant: 0 both sisters, 1 Eva, 2 Mor; -1: another hero.</summary>
+    static int Whom_(Kit k) => k.hero switch { "Evamor" => 0, "Eva" => 1, "Mor" => 2, _ => -1 };
+    Pic Portrait(Kit k, int place, float shape, float at = .55f) { int whom = Whom_(k); k = Whose(k); return Fight(k) is { } t ? Fit(Field(t, 2 + (whom >= 0 ? whom : place % k.faces) * 204, 2, 200, 299), shape, at) : OldFace(place, shape); }
     /// <summary>One of the three face cards of a hero (Tools/face_sheet.py), 0 to 2; 1 is the calm one. Null: she has none.</summary>
     Pic? FaceCard(Kit k, int i) { if (k.art == null) return null; string f = File(k, "faces"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); const float e = .006f; return t ? new Pic { from = t, part = new Rect((i + e) / 3, e, (1 - 2 * e) / 3, 1 - 2 * e), shape = 1 } : null; }
     /// <summary>The face of one of the two sisters of Evamor, for the half of a card.</summary>
@@ -31,7 +33,7 @@ public partial class Hud
     /// <summary>A small square head: the calm face card, or a piece of the drawing.</summary>
     Pic Head(Kit k) => FaceCard(k, 1) ?? Portrait(k, 0, 1, .8f);
     /// <summary>Her eyes, for the band that names the ultimate.</summary>
-    Pic Eyes(Kit k, int place, float shape) { k = Whose(k); int i = place % k.faces; return Fight(k) is { } t ? Fit(Field(t, 2 + i % 2 * 508, 306 + i / 2 * 190, 504, 186), shape) : OldFace(place, shape, .58f); }
+    Pic Eyes(Kit k, int place, float shape) { int whom = Whom_(k); k = Whose(k); int i = whom >= 0 ? whom : place % k.faces; return Fight(k) is { } t ? Fit(Field(t, 2 + i % 2 * 508, 306 + i / 2 * 190, 504, 186), shape) : OldFace(place, shape, .58f); }
     /// <summary>The picture of a skill in the fight: the ultimate, or the skill beside it.</summary>
     Pic Small(Kit k, Skill s, float shape) => Fight(k) is { } t ? Fit(s != k.Ultimate ? Field(t, 510, 686, 186, 186) : shape > .85f ? Field(t, 829, 686, 186, 186) : Field(t, 700, 686, 125, 186), shape) : OldSkill(s, shape);
     Pic OldFace(int place, float shape, float at = .55f) => new() { from = Older ? Older.faces : null, part = Cut(Face(place), shape, .8f, at), old = true };
@@ -119,8 +121,8 @@ public partial class Hud
     static readonly (Color, Color) Healthy = (new(.55f, .98f, .50f), new(.24f, .76f, .36f)), Manaful = (new(.56f, .85f, 1), new(.24f, .56f, .96f)), Hostile = (new(1, .27f, .32f), new(.70f, .06f, .16f));
     static Slab Shaded(Slab s, (Color, Color) tone) { s.color = tone.Item1; return s.Foot(tone.Item2); }
     /// <summary>The colours of a hero's pages: 0 red, 1 blue, 2 gold (Blocks_, Dusks).</summary>
-    static int Own(string hero) => hero == "Celestia" ? 2 : hero == "Lielle" ? 1 : 0;
-    static readonly (Color, Color)[] Dusks = { (new(.56f, .17f, .15f), new(.085f, .035f, .05f)), (new(.17f, .33f, .52f), new(.035f, .05f, .085f)), (new(.60f, .44f, .19f), new(.085f, .06f, .045f)) };
+    static int Own(string hero) => hero == "Celestia" ? 2 : hero == "Lielle" ? 1 : hero is "Evamor" or "Eva" or "Mor" ? 3 : 0;
+    static readonly (Color, Color)[] Dusks = { (new(.56f, .17f, .15f), new(.085f, .035f, .05f)), (new(.17f, .33f, .52f), new(.035f, .05f, .085f)), (new(.60f, .44f, .19f), new(.085f, .06f, .045f)), (new(.36f, .32f, .48f), new(.06f, .05f, .085f)) };
     /// <summary>The ground of a page that belongs to a hero: her colour behind her, dark where the words and tiles stand. One layer, no picture.</summary>
     Slab Dusk(RectTransform page, string hero) { var (tone, dark) = Dusks[Own(hero)]; var g = Flat(Whole(page, "Ground"), tone).Far(dark).Ramp(.12f, .86f); g.raycastTarget = true; return g; }
 
