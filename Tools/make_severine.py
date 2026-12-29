@@ -117,7 +117,7 @@ def ears_back():
         for k in keys: q = m @ k.data[i].co; q.x = math.copysign(a + (line + (a - line) * .08 - a) * t, q.x); k.data[i].co = back @ q
         face.data.vertices[i].co = keys[0].data[i].co
     print("EARS laid back, %d corners" % n)
-def fine_map(at, skin, iris, open_=.86, wide=1.16, tilt=-.10, iris_=(1.0, .80), round_=.22, brow=.0060, thin=.62, flat=.45, up=.0060, down=.0060, apart=.0021, lid=.0012):
+def fine_map(at, skin, iris, open_=.92, wide=1.19, tilt=-.10, iris_=(1.05, .85), round_=.22, brow=.0060, thin=.62, flat=.45, up=.0060, down=.0060, apart=.0021, lid=.0012):
     """The last corrections after the Design lead's comparison with the sheet (30 December 2026), on the face that card_face() has shaped; Tools/drafts can show it without Blender. Gives a function from places to places; metres of the grown face, she looks to -y.
     One smooth line from the temple to the chin: the lobes of the ears ended at the height of the mouth and stood out there as a step. Eyes taller and rounder (round_: more between the middle and the corners), a larger iris; brows lower, thinner and flatter. up, down: the eyes go up and the chin down by this, what lies between goes along: the face of the sheet is longer below the eyes, and that makes her look grown. apart: the eyes a little further apart; the outline is measured on the Design lead's target face (severine-face-target.png), a long oval."""
     at = np.asarray(at, float); ex, ez = float(np.abs(at[iris, 0]).mean()), float(at[iris, 2].mean()); low = float(at[skin, 2].min()); H = ez - low; ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
@@ -125,14 +125,14 @@ def fine_map(at, skin, iris, open_=.86, wide=1.16, tilt=-.10, iris_=(1.0, .80), 
     def moved(p, eye=(), lines=()):
         p = np.array(p, float); x, y, z = p[:, 0].copy(), p[:, 1].copy(), p[:, 2].copy(); s = np.sign(x); a = np.abs(x); special = np.zeros(len(p), bool); special[list(lines)] = True; ball = np.zeros(len(p), bool); ball[list(eye)] = True
         dx, dz = a - ex, z - ez; t = ease(1.75, .85, np.hypot(dx / .032, dz / .026)) * ease(.0, -.035, y) * ease(.004, .016, a) * ~special
-        more = round_ * np.exp(-((np.abs(dx) - .014) / .007) ** 2); nx = np.where(ball, dx * iris_[0], dx * (1 + (wide - 1) * t)); nz = np.where(ball, dz * iris_[1] + lid * .3, dz * (1 + (open_ - 1 + more) * t) - lid * (dz > 0) * t + tilt * np.clip(dx, -.016, .026) * t); a2, z2 = ex + nx, ez + nz
+        more = round_ * np.where(dz > 0, 1, .2) * np.exp(-((np.abs(dx) - .014) / .007) ** 2); nx = np.where(ball, dx * iris_[0], dx * (1 + (wide - 1) * t)); nz = np.where(ball, dz * iris_[1] + lid * .3, dz * (1 + (open_ - 1 + more) * t) - lid * (dz > 0) * t + tilt * np.clip(dx, -.016, .026) * t); a2, z2 = ex + nx, ez + nz
         if special.any(): curve = np.polyfit(a[special], z[special], 2); on = np.polyval(curve, a); mid = float(np.polyval(curve, ex)); z2 = np.where(special, mid + (on - mid) * flat + (z - on) * thin - brow, z2); a2 = np.where(special, a, a2)
         h = (z - low) / H; edge = line(h) - .010 * ease(-.012, .008, y) * ease(1.0, .75, h); out = ~special & ~ball & (a2 > edge) & (h < 1.25); a2 = np.where(out, a2 + (edge + (a2 - edge) * .06 - a2) * ease(1.25, .95, h), a2)
         # the long oval of the target: the edge goes in to OVAL, the middle stays, the iris moves as a whole
-        own = np.interp(h, (0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1.0, 1.25), (.0118, .0330, .0519, .0650, .0723, .0743, .0791, .0862, .0915, .0946, .0956, .0975)); want = np.interp(h, (0, .045, .09, .17, .247, .325, .40, .48, .64, .80, 1.0, 1.25, 1.6), (.0085, .0165, .0255, .0405, .0500, .0585, .0645, .0705, .0765, .0800, .0825, .0850, .0900))
+        own = np.interp(h, (0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1.0, 1.25), (.0118, .0330, .0519, .0650, .0723, .0743, .0791, .0862, .0915, .0946, .0956, .0975)); want = np.interp(h, (0, .045, .09, .17, .247, .325, .40, .48, .64, .80, 1.0, 1.25, 1.6), (.0080, .0190, .0290, .0418, .0503, .0585, .0645, .0705, .0765, .0800, .0825, .0850, .0900))
         slim_ = lambda a_, own_, want_: a_ - (own_ - want_) * np.clip(a_ / own_, 0, 1.25) ** 4 + apart * np.exp(-((a_ - ex) / .030) ** 2) * ease(.004, .020, a_)
         a2 = np.where(ball, a2 + float(slim_(ex, .0956, .0825)) - ex, np.where(special, a2 + apart, slim_(a2, own, want) * (h < 1.6) + a2 * (h >= 1.6)))
-        front = ease(.030, -.030, y); z2 = z2 + up * ease(2.1, 1.15, h) * ease(.0, 1.0, h) * np.maximum(front, ease(.70, 1.0, h) * front) - down * ease(1.0, .0, h) * front
+        front = ease(.030, -.030, y); z2 = z2 + up * ease(2.1, 1.15, h) * ease(.0, 1.0, h) * np.maximum(front, ease(.70, 1.0, h) * front) - down * ease(1.0, .0, h) * front + np.where(special | ball, 0, np.minimum(16 * a2 ** 2, .0011) * ease(.05, .0, h) * front)          # the last term rounds the tip of the chin, which ended in a flat edge
         return np.stack([s * a2, y, z2], 1)
     return moved
 def fine_normals(p, n, ez, low):

@@ -25,7 +25,7 @@ def lines(ink):
     if who not in ("red", "isveig", "severine"): stroke(ink, [(494, 656), (511, 667), (528, 656)], 7)
 lay(layer(lines), LOOK["line"])
 if who == "severine":          # a short soft shadow beside the nose and a thin line under it, no red dash (Design lead's target face)
-    x, y = np.meshgrid(np.arange(p.shape[1]), np.arange(p.shape[0])); lay((.55 * np.clip(1.6 - np.hypot((x - 519) / 9., (y - 650) / 19.) * 1.6, 0, 1))[..., None], (226, 186, 178)); lay(layer(lambda ink: stroke(ink, [(506, 664), (506, 670), (508, 678)], 4)) * .8, (150, 104, 100))
+    x, y = np.meshgrid(np.arange(p.shape[1]), np.arange(p.shape[0])); lay((.55 * np.clip(1.6 - np.hypot((x - 503) / 9., (y - 650) / 19.) * 1.6, 0, 1))[..., None], (226, 186, 178)); lay(layer(lambda ink: stroke(ink, [(516, 664), (516, 670), (514, 678)], 4)) * .8, (150, 104, 100))
 if who in ("red", "isveig"): lay(layer(lambda ink: stroke(ink, [(501, 660), (511, 667), (521, 660)], 6)) * .75, (196, 128, 118))          # Lin: only a small mark for the nose (owner's drawing, 30 December 2026)
 lay(layer(lambda ink: stroke(ink, [(494, 806), (511, 810), (528, 806)], 5)) * .8, (226, 178, 168))      # only a breath of shade under the lip
 Image.fromarray(p).save(out)

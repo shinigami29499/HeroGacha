@@ -160,8 +160,8 @@ def fringe_w(az):
     def w(p): m = {}; [m.__setitem__(n, m.get(n, 0) + q * k) for f, k in ((a, 1 - x), (b, x)) for n, q in f(p).items()]; return best4(m)
     w.region = None; return w
 # After the sheet: a dense soft fringe of broad flat locks down to the upper lids and over the brows, the middle one longest, a narrow gap beside it over the inner end of each eye. (middle, half the width, height of the end, how far the end leans)
-CLUMPS = ((0, 7.0, 1.5600, 0), (-9.5, 4.5, 1.5615, 1.0), (9.5, 4.5, 1.5612, -1.0), (-14, 2.6, 1.5680, 1.0), (14, 2.6, 1.5675, -1.0), (-24, 5.5, 1.5670, 1.0), (25, 5.5, 1.5665, -1.0), (-39, 5.0, 1.5625, 1.0), (40, 5.0, 1.5620, -1.0), (-49, 5.5, 1.5520, 0), (50, 5.5, 1.5510, 0), (-60, 5.5, 1.5350, 0), (60.5, 5.5, 1.5340, 0))
-HEM = lambda az: min(tip + .0165 * min(1.6, abs(az - a - lean * .6) / wide_) ** 3.4 for a, wide_, tip, lean in CLUMPS) + .034 * math.exp(-((abs(az + .5) - 17.5) / 2.3) ** 2) + .012 * math.exp(-((abs(az - .5) - 33) / 1.6) ** 2)
+CLUMPS = ((1, 5.6, 1.5580, -1.5), (-8, 5.0, 1.5605, 2.0), (9.5, 4.2, 1.5612, -1.5), (-14, 2.6, 1.5680, 1.0), (14, 2.6, 1.5675, -1.0), (-24, 5.5, 1.5670, 1.0), (25, 5.5, 1.5665, -1.0), (-39, 5.0, 1.5625, 1.0), (40, 5.0, 1.5620, -1.0), (-49, 5.5, 1.5520, 0), (50, 5.5, 1.5510, 0), (-60, 5.5, 1.5350, 0), (60.5, 5.5, 1.5340, 0))
+HEM = lambda az: min(tip + .0190 * min(1.5, abs(az - a - lean * .6) / wide_) ** 1.55 for a, wide_, tip, lean in CLUMPS) + .034 * math.exp(-((abs(az + .5) - 17.5) / 2.3) ** 2) + .012 * math.exp(-((abs(az - .5) - 33) / 1.6) ** 2)
 elev = lambda z: D(math.asin((z - MID.z) / SIZE.z))
 FA = np.linspace(-63, 63, 43 if LOW else 85); g = [[skull(deg(a * (.80 + .20 * t ** .7)), deg(72 + (elev(HEM(a)) - 72) * t), .0045 + .0040 * math.sin(math.pi * t ** .8) - .0075 * t ** 3 * max(0, math.cos(deg(a)))) for a in FA] for t in np.linspace(0, 1, 7 if LOW else 12)]
 it = iter([fringe_w(a) for _ in range(2) for _ in g for a in FA]); fw_ = lambda p: next(it)(p); fw_.region = None; first = len(V); slab(g, .0035, "hair", fw_, "HAIR")
@@ -170,8 +170,8 @@ if len(V) > first: TONE.update({first + i * len(FA) + j: max(0, .36 + .34 * bump
 def bang(a0, a1, tip, wide, lift, dark=0):
     """A lock that lies on the fringe: thin, straight, the end a soft point."""
     e = elev(tip); q = [skull(deg(a0 + (a1 - a0) * t ** .8), deg(68 + (e - 68) * t), .003 - .0075 * t ** 3 * math.cos(deg(a1)) + lift * (.35 + .65 * math.sin(math.pi * min(1, .1 + .75 * t)))) for t in np.linspace(0, 1, 8)]; n = 10 if LOW else 16; first = len(V)
-    lock(q, wide, "hair", .20, fringe_w(a1), shape=lambda u: min(1, .55 + 1.1 * u) * (1 - .92 * max(0, (u - .62) / .38) ** 1.4), n=n); shade(first, n, 8, lambda u, g: max(0, .36 - dark + .40 * bump(u, .50, .07) * (math.sin(g) > .3) - .30 * max(0, math.cos(g) + .1)))
-for i, (a1, tip, wide) in enumerate(((2.5, 1.5615, .0110), (-5, 1.5625, .0095), (-11.5, 1.5660, .0070), (11.5, 1.5655, .0070), (24, 1.5690, .0095), (-25, 1.5690, .0100), (40, 1.5640, .0085), (-40, 1.5640, .0090), (50, 1.5535, .0100), (-50, 1.5540, .0100), (59, 1.5365, .0090))): bang(a1 * .76, a1, tip, wide, (.0075, .0055)[i % 2], (0, .04)[i % 2])
+    lock(q, wide, "hair", .20, fringe_w(a1), shape=lambda u: min(1, .55 + 1.1 * u) * (1 - .97 * max(0, (u - .60) / .40) ** 1.05), n=n); shade(first, n, 8, lambda u, g: max(0, .36 - dark + .40 * bump(u, .50, .07) * (math.sin(g) > .3) - .30 * max(0, math.cos(g) + .1)))
+for i, (a1, tip, wide) in enumerate(((1, 1.5590, .0110), (-7, 1.5615, .0100), (-11.5, 1.5660, .0070), (11.5, 1.5655, .0070), (24, 1.5690, .0095), (-25, 1.5690, .0100), (40, 1.5640, .0085), (-40, 1.5640, .0090), (50, 1.5535, .0100), (-50, 1.5540, .0100), (59, 1.5365, .0090))): bang(a1 * .76, a1, tip, wide, (.0075, .0055)[i % 2], (0, .04)[i % 2])
 slim_ = lambda u: min(1, .15 + 2.4 * u) * (1 - .95 * max(0, (u - .62) / .38) ** 1.6)
 for s, k in ((1, "L"), (-1, "R")):
     w = ends[f"Hair_lock_long{k}"]; n = 16 if LOW else 30; q = SIDE[k]
