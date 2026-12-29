@@ -127,3 +127,13 @@ And a few minutes later, of Lielle:
 ```text
 Lille . Is reincarcition of the concept naive and kind
 ```
+
+## Story mode starts with Lin's village
+
+29 December 2026. Kept as typed.
+
+```text
+Story mode. First story start at 50 years ago when li. Village was destroy instead of creatiom
+```
+
+Read by the coordinator as: story mode opens with the destruction of Lin's village, 50 years before the present, and no longer with the creation of the world.
