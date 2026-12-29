@@ -64,3 +64,16 @@ After seeing the page, the same day: "she is a dark element, but then u decide"
 ## New enemies
 
 29 December 2026, with a picture of a squad of small knights in full plate (`D:/AnimeArt/HeroGacha/enemies/owner/soldiers.png`), as passed on by the coordinator: "sol model. cook some monster"
+
+## The silver kingdom and the Holy Council
+
+29 December 2026. Kept as typed.
+
+```text
+Add story for silver kingdom name ur choice
+Lielle mage
+
+Holy concil celes
+```
+
+Read by the coordinator as: a silver kingdom whose name we choose, the home of Lielle and of the mage, Nashira; and a Holy Council, tied to Celestia. Nobody's class or fighting changes.

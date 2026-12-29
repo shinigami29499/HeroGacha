@@ -1,6 +1,10 @@
 # Story team
 
-Held by: `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` ("Hero Gacha · Story lead · Claude"), since 28 December 2026, evening, from `orca_session_id:e5c12b98-efe2-4da5-8f1b-c8349dbd76b2`, who had wrapped up. Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
+Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", Orca), since 29 December 2026, 12:10, from `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (the Claude app has stopped). Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
+
+## Open task (29 December 2026, 12:10): the silver kingdom and the Holy Council
+
+The owner's words are in `Design/story/OWNER.md`, last section. To do: choose the name, write both texts into `Design/story/WORLD.md`, list what is ours in `OURS.md` and the plot holes in `HOLES.md`, then READY to the main session.
 
 ## Now (28 December 2026, evening)
 
