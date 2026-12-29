@@ -79,11 +79,11 @@ public class Exhibit : MonoBehaviour
         {
             foreach (var (bone, at, turn) in stands) bone.SetLocalPositionAndRotation(at, turn);
             bool blade = poser.Blade != null; float t = clock, glad = cheer < 0 ? 0 : cheer < Up ? cheer / Up : cheer < Up + Held ? 1 : 1 - (cheer - Up - Held) / Down; glad = Mathf.SmoothStep(0, 1, glad); float breath = .5f + .5f * Mathf.Sin(t * 2.6f);
-            if (hers != null) calm = HealerMoves.Stand(t); else if (blade) Pose.Mix(LielleMoves.Stance.At(true), LielleMoves.Low.At(true), breath, calm); else if (job == Job.Warrior) Poses.Bounce(t * .8f, calm); else Pose.Mix(Poses.Guard, Poses.Sink, breath, calm);
-            var p = calm; if (glad > 0) p = Pose.Mix(calm, hers != null ? HealerMoves.Calm["lift"] : blade ? LielleMoves.Won.At(true) : Poses.Cheer, hers != null ? glad * .75f : glad, shown);
-            if (blade) poser.Blade.Step = dt; if (hers != null) { hers.Step_ = dt; hers.Clock = t; hers.Eye = all.Eye; }
+            if (hers != null) calm = HealerMoves.Stand(t); else if (poser.Spirit != null) EvamorMoves.Stands(!poser.Spirit.Archer, breath, calm); else if (blade) Pose.Mix(LielleMoves.Stance.At(true), LielleMoves.Low.At(true), breath, calm); else if (job == Job.Warrior) Poses.Bounce(t * .8f, calm); else Pose.Mix(Poses.Guard, Poses.Sink, breath, calm);
+            var p = calm; if (glad > 0) p = Pose.Mix(calm, hers != null ? HealerMoves.Calm["lift"] : poser.Spirit != null ? poser.Spirit.Archer ? EvamorMoves.MorWon : EvamorMoves.EvaWon : blade ? LielleMoves.Won.At(true) : Poses.Cheer, hers != null ? glad * .75f : glad, shown);
+            if (blade) poser.Blade.Step = dt; if (poser.Spirit != null) { poser.Spirit.Step = dt; poser.Spirit.Shown = glad < .1f; } if (hers != null) { hers.Step_ = dt; hers.Clock = t; hers.Eye = all.Eye; }
             poser.Apply(p, 1, 0); if (hers != null) hers.Lay(p); else Look(t, glad, blade);
-            joints.Fit(); hers?.Keep(); poser.Blade?.Keep(); if (mood) mood.Shown = glad > .3f ? Fighter.Mind.Joy : Fighter.Mind.Calm;
+            joints.Fit(); hers?.Keep(); poser.Blade?.Keep(); poser.Spirit?.Keep(true); if (mood) mood.Shown = glad > .3f ? Fighter.Mind.Joy : Fighter.Mind.Calm;
         }
 
         /// <summary>The face half towards us and level, with the same small motion as in the fight.</summary>
