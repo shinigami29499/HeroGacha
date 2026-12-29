@@ -201,11 +201,22 @@ public partial class Hud
     {
         var (size, at, own) = Measures(hero); float side = at.x / size.x; var r = Box(on, Corner, x, -eyes, size.x, size.y, new Vector2(turned ? 1 - side : side, 1 - at.y / size.y)); r.localScale = Vector3.one * (head / own); return r;
     }
+    /// <summary>Whether the heroes stand free, cut out. Off until the design lead's own standing drawings are there (owner, 29 December 2026: "Art card look bad whn cut out"): until then the whole card picture stands at the edge of the page, as high as the page, and fades into it at its inner side.</summary>
+    static readonly bool Standing = false;
+    const float PanelHigh = 1080, PanelWide = PanelHigh * 5 / 7;
+    /// <summary>The colour of such a card, and which side is the outer one. Its inner side always ends in nothing.</summary>
+    static void Tint(Slab s, Color c, bool left) { if (left) { s.color = c; s.Far(A(c, 0)).Ramp(.55f, 1); } else { s.color = A(c, 0); s.Far(c).Ramp(0, .45f); } s.free = true; }
     /// <summary>The hero cut out, large, cut by the lower edge of the page. eyes: how far from the left, on a sheet 1080 high. A class without a drawing of its own shows the old face.</summary>
     Slab Staged(RectTransform all, string page, Kit k, float eyes) => Staged(all, page, k.hero, k.art != null ? File(k, "stand") : null, eyes);
     /// <summary>The same for a hero who may have no class yet: the name and the drawing, null for none.</summary>
     Slab Staged(RectTransform all, string page, string hero, string file, float eyes)
     {
+        if (!Standing && file != null)
+        {
+            // At the edge of the glass, also where the page itself is a board in its middle.
+            bool board = all.parent != pages; var place = Painted(board ? all.parent : all, 0); if (board) place.SetSiblingIndex(1); var card = At(place, 0, 0, PanelWide, PanelHigh); var whole = Draw(card, null, new Rect(0, 0, 1, 1), Color.white); Tint(whole, Color.white, true);
+            larges.Add(new Large { page = page, on = whole, file = file.Replace("/stand", "/portrait"), part = whole.part, old = () => OldFace(0, 5 / 7f) }); Slide(card, -70); return whole;
+        }
         var on = Painted(all, 0); var figure = file != null ? Hung(on, hero, eyes, EyeLine, HeadHigh) : At(on, eyes - 295, 130, 590, 826); var size = figure.sizeDelta;
         var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); if (hero == "Celestia") { drawn.color = A(Color.white, 0); drawn.Far(Color.white).Ramp(0, .07f).free = true; }          // her drawing is cut off at the left: the edge would show
         larges.Add(new Large { page = page, on = drawn, file = file, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); return drawn;

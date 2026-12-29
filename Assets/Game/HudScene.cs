@@ -62,10 +62,11 @@ public partial class Hud
         crowd = three ? Mathf.Min(1, wide * Size / 2300) : 1; var cast = Painted(root, 0, wide * Size);
         void Stand_(int who, string art, bool turned)
         {
+            if (!Standing) { bool left_ = who == 0; var card = figures[who] = Draw(Box(cast, Vector2.zero, 0, 0, PanelWide, PanelHigh, new Vector2(left_ ? 0 : 1, 0)), null, new Rect(0, 0, 1, 1), Clear); larges.Add(new Large { page = "scene", on = card, file = "Cards/" + art + "/portrait", part = turned ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1), old = () => new Pic { from = icons, part = new Rect(0, 0, 0, 0) } }); return; }
             var s = figures[who] = Draw(Hung(cast, Cast[who], 0, 0, 1, turned), null, new Rect(0, 0, 1, 1), Clear); var part = turned ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1);
             larges.Add(new Large { page = "scene", on = s, file = "Cards/" + art + "/stand", part = part, old = () => new Pic { from = icons, part = new Rect(0, 0, 0, 0) } });
         }
-        Stand_(0, "lin", true); if (three) Stand_(1, "lielle", false); Stand_(2, "celeste", true);
+        Stand_(0, "lin", true); if (three) Stand_(1, "lielle", !Standing); Stand_(2, "celeste", true);
         // A soft dark at the foot, and on it the name and the words.
         var low = At(root, 0, PageH - 550, wide, 550); var shade = Flat(low, A(Night, 0)); shade.free = true; shade.Foot(A(Night, .9f)).Ramp(0, .75f);
         float w_ = Mathf.Min(SaidW, wide - left - side); panel = At(root, Mathf.Clamp((wide - w_) / 2, left, wide - side - w_), PageH - 250, w_, 230);
@@ -87,8 +88,10 @@ public partial class Hud
 
     /// <summary>Lielle stands in front of Celestia from her words in chapter 7 on.</summary>
     bool InFront { get { if (sceneOf != StepsIn) return sceneOf > StepsIn; if (sceneAfter) return true; for (int i = 0; i <= beat && i < said_.Count; i++) if (said_[i].line.Contains(Steps)) return true; return false; } }
+    /// <summary>While the heroes are whole cards, only one has room at the right: whoever of Lielle and Celestia spoke last, or will speak first.</summary>
+    int Right { get { int last = 0; for (int i = 0; i < said_.Count; i++) { int who = System.Array.IndexOf(Cast, said_[i].who); if (who < 1) continue; if (i <= beat || last == 0) last = who; if (i > beat) break; } return last == 0 ? 2 : last; } }
     /// <summary>In the first scene of all Lin only comes by: she is not there before she speaks. Everybody else stands there from the start.</summary>
-    bool Came(int who) { if (who != 0 || sceneOf != 0 || sceneAfter) return true; for (int i = 0; i <= beat && i < said_.Count; i++) if (said_[i].who == Cast[0]) return true; return false; }
+    bool Came(int who) { if (!Standing && who > 0 && Right != who) return false;  if (who != 0 || sceneOf != 0 || sceneAfter) return true; for (int i = 0; i <= beat && i < said_.Count; i++) if (said_[i].who == Cast[0]) return true; return false; }
 
     /// <summary>Shows the line that is due, from its first letter.</summary>
     void Line_()
@@ -136,11 +139,12 @@ public partial class Hud
         for (int i = 0; i < 3; i++)
         {
             var f = figures[i]; if (!f) continue; var r = f.rectTransform; float come = Mathf.SmoothStep(0, 1, here[i]), light = Mathf.SmoothStep(0, 1, lit[i]), off = 70 * (1 - come), front = Mathf.SmoothStep(0, 1, step_);
+            if (!Standing) { r.anchoredPosition = new Vector2(i == 0 ? -off : wide + off, 0); r.localScale = Vector3.one * (1 + Closer * light); Tint(f, A(Color.Lerp(Dusk_, Color.white, light), come), i == 0); f.enabled = come > 0; continue; }
             // Where the eyes are, and how high the head: the same for all, only Lielle is a little smaller while she stands a step behind.
             float x = i == 0 ? 458 * crowd - off : i == 2 ? wide - 520 * crowd + off : wide - Mathf.Lerp(1190, 1130, front) * crowd + off, head = i == 1 ? Mathf.Lerp(288, 312, front) : 312;
             r.anchoredPosition = new Vector2(x, (1080 - 286) * crowd - 1080); r.localScale = Vector3.one * (head / Measures(Cast[i]).head * crowd * (1 + Closer * light)); f.color = A(Color.Lerp(Dusk_, Color.white, light), come); f.enabled = come > 0;
         }
-        if (figures[1]) { int hers = figures[2].transform.GetSiblingIndex(), mine = figures[1].transform.GetSiblingIndex(); if (InFront != mine > hers) figures[1].transform.SetSiblingIndex(hers); }
+        if (figures[1] && Standing) { int hers = figures[2].transform.GetSiblingIndex(), mine = figures[1].transform.GetSiblingIndex(); if (InFront != mine > hers) figures[1].transform.SetSiblingIndex(hers); }
     }
 
     /// <summary>Only for checks: which line is shown, of how many, whether it is whole, and who speaks.</summary>
