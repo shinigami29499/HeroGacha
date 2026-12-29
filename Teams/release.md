@@ -181,7 +181,7 @@ For a session that knows nothing: this section is what is out, what is open and 
 - `python Tools/release.py [--point] "## Fight" "line" ...` from the main folder on `main`, with `D:/AnimeArt/HeroGacha/work/heavy.lock` held. It needs 6 GB of memory free and stops if a shader of the game does not compile. The Windows version is made by the same run.
 - With many sessions open the memory is short: 1.26 waited from 08:30 to 09:11 (Unity about 12 GB, the rest mostly sessions).
 - `bash Tools/compile.sh`; the player's code is compiled by `Tools/compile_player.sh`, which is only on `claude/cleanup`: `git show claude/cleanup:Tools/compile_player.sh > Tools/compile_player.sh`, run, delete.
-- Unity stays open (owner: "no just don't close it"). Close no program of the owner's.
+- Close the editor you started when the job is done (owner, 30 December: "Yes, close them"). Close no program of the owner's.
 - The main folder has changed `Assets/Lielle/*.meta` and older changed files that nobody commits. They do not reach a release, which is built from a commit.
 - Patch notes and every player word come from the story and UI writer leads, word for word.
 
@@ -199,8 +199,8 @@ Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, fight `89cba57f-d86f-4a27
 2. In the release worktree: merge `main`, then the tested commit. `git diff <tested> HEAD --stat -- Assets ProjectSettings Packages` must be empty (else run the checks of what differs). Update this note.
 3. Take the lock (`mkdir D:/AnimeArt/HeroGacha/work/heavy.lock`, `who.txt`). If taken, wait with a background `until` loop. Remove only your own.
 4. Main folder `E:/Project/HeroGacha` (on `main`): `git merge --ff-only claude/release-lead-2`.
-5. Unity open there (never quit or restart an editor that is open; if none runs, start it, and wait until `live.sh state` answers `state ok` before any other command, else it can enter play mode before it has compiled): `bash Tools/live.sh refresh`, wait 45 s, `build` (only when assets or `Setup.cs` changed), `demo`, wait until `Logs/demo/log.txt` is new, `stop` (a demo does not leave play mode by itself). No `Exception|error CS|Shader error` in the new lines of `Logs/editor.log`; look at one picture `Logs/demo/NNN.png`. The team falling late in a `demo` is meant.
-6. `git push origin main`; **leave Unity open** (owner, 28 December: the build runs on the second copy, so both can run); `python Tools/release.py --check` (if it says memory is short with Unity open, tell the coordinator, do not close it); `python Tools/release.py "## Fight" "line" ...` in the background (headings `## Heroes`, `## Fight`, `## Screens`; at most 6 lines of 120 characters).
+5. Unity open there (never quit or restart an editor the owner opened or another job uses; if none runs, start it, and wait until `live.sh state` answers `state ok` before any other command, else it can enter play mode before it has compiled): `bash Tools/live.sh refresh`, wait 45 s, `build` (only when assets or `Setup.cs` changed), `demo`, wait until `Logs/demo/log.txt` is new, `stop` (a demo does not leave play mode by itself). No `Exception|error CS|Shader error` in the new lines of `Logs/editor.log`; look at one picture `Logs/demo/NNN.png`. The team falling late in a `demo` is meant.
+6. `git push origin main`; close the editor if you started it, else leave it open (the build runs on the second copy, so both can run); `python Tools/release.py --check` (if it says memory is short with the owner's editor open, tell the coordinator, do not close it); `python Tools/release.py "## Fight" "line" ...` in the background (headings `## Heroes`, `## Fight`, `## Screens`; at most 6 lines of 120 characters).
 7. `--check` answers the new version; remove the lock; push; merge `main` into the release branch, update this note, fast-forward `main`, push.
 8. Tell main (version, what is in it, what was not tried), give the next team the window, answer the READY.
 
