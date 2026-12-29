@@ -28,7 +28,7 @@ public partial class Hud
     void Menu()
     {
         const float high = PageH - 70, Tile = 170, Between = 14;
-        var r = Whole(pages, "Pause"); menu = r; menuBack = Draw(Whole(r, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.42f, .45f, .52f)); menuBack.raycastTarget = true;
+        var r = Whole(pages, "Pause"); menu = r; menuBack = Draw(Whole(r, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.62f, .66f, .74f)); menuBack.raycastTarget = true;
         // Beside a camera hole or round corners the column and the notice stand further in.
         float unit = PageH / Screen.height, wide = Screen.width * unit; float left = EdgeL, right = EdgeR;
         float w = Mathf.Clamp(wide * .40f, 900, 1000), one_ = (w - Between) / 2;

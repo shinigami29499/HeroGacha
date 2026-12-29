@@ -151,7 +151,7 @@ public partial class Hud
         float next = 0; const float Facts = 140; Fact(e.sign, e.word, e.tone); Fact(Names[(int)k.job], k.Name, White); if (owned) Fact(null, Said("level", level), White); if (owned) { for (int i = 0; i < Amounts.StarsMost; i++) { Flat(At(name, next, Facts + 13, 20, 20), i < stars ? Gold : A(White, .22f)).Cut(10); next += 25; } next += 18; } if (Fights(k)) { Member(name, next, Facts + 9, 28, Gold); Word(At(name, next + 38, Facts, 240, 46), "In the team", 26, Gold); }
         void Fact(string sign, string word, Color c) { if (sign != null) { Sign(At(name, next, Facts + 6, 34, 34), sign, c); next += 44; } Word(At(name, next, Facts, 300, 46), word, 28, c, thick: true); next += Wide(word, 28) + 44; }
         // What the hero does; in the quiet of the story what the hero says stands there instead.
-        if (cut) { if (inStory && Stories.ContainsKey(k.hero)) { Flat(At(name, 0, 208, 4, 76), Fire); Fit("spoken", Word(At(name, 26, 206, SideW - 26, 80), Said("spoken." + k.hero), 29, Pale, TextAnchor.MiddleLeft), 80); } else Fit("role", Word(At(name, 0, 208, SideW, 80), Said("role." + k.hero), 30, Pale, TextAnchor.UpperLeft, wrap: true), 80); }
+        if (cut) { if (inStory && Stories.ContainsKey(k.hero)) { Flat(At(name, 0, 208, 4, 76), Fire); Fit("spoken", Word(At(name, 26, 206, SideW - 26, 80), Said("spoken." + k.hero), 29, Pale, TextAnchor.MiddleLeft), 80); } else Fit("role", Word(At(name, 0, 208, SideW, 86), Said("role." + k.hero), 30, Pale, TextAnchor.UpperLeft, wrap: true), 86); }
 
         // The heroes to change to stand in a rail at the left, under the way back.
         Others(all, EdgeL + 6, Finger + 50, PageH - Finger - 50 - EdgeB, k);
@@ -190,15 +190,15 @@ public partial class Hud
             }
         }
 
-        // The skills, two beside each other, each with its picture at the left and its name and kind beside it, so that no word can run into another. The ultimate has a golden edge and name. A tap opens a short note over them, another one on the same picture or on the note the whole skill page.
-        var told = Told(k); heroSkills = told.Count; float SkillY = StatY + Stats_ + (sisters ? 14 : 28), High_ = sisters ? 116 : 128; float Cell_ = (SideW - 24) / 2, Pic = High_ - 16; RectTransform note = null; int noted = -1; places.Remove("herotip");
+        // The skills in two rows, each its picture with name and kind under it, wide enough that no word can run into another, and as high as a finger needs. The ultimate has a golden edge and name. A tap opens a short note over them, another one on the same picture or on the note the whole skill page.
+        var told = Told(k); heroSkills = told.Count; float SkillY = StatY + Stats_ + (sisters ? 14 : 28); const float High_ = 172, Pic = 96; int across = told.Count == 4 ? 2 : 3; float Cell_ = (SideW - (across - 1) * 12) / across; RectTransform note = null; int noted = -1; places.Remove("herotip");
         for (int i = 0; i < told.Count; i++)
         {
-            int n = i; var s = told[i]; bool great = Greater(k, s), passive = !great && (s != k.Active || !k.Cools); float from = i % 2 * (Cell_ + 24); var r = At(column, from, SkillY + i / 2 * High_, Cell_, High_); places["heroskill" + i] = r; const float round = 24;
-            Flat(At(r, 0, 12, Pic, Pic), great ? A(Gold, .55f) : new Color(.02f, .02f, .05f, .45f)).Round(round).Soft(great ? 24 : 16); SkillTile(r, 0, 8, Pic, k, s, "hero", round); if (great) Flat(At(r, 0, 8, Pic, Pic), Gold).Round(round).Line(4);
-            float left = Pic + 22, room_ = Cell_ - left; string kind = Kind(k, s); float size = Mathf.Min(34, 34 * room_ / Wide(s.name, 34)), small = Mathf.Min(28, 28 * room_ / Wide(kind, 28)); if (size < Smallest || small < Smallest) heroFault += $" {s.name}: letters of {Mathf.Min(size, small):0};";
-            Word(At(r, left, 14, room_, 48), s.name, (int)size, great ? Gold : White, TextAnchor.MiddleLeft, true, false); Word(At(r, left, 66, room_, 40), kind, (int)small, great ? A(Gold, .8f) : passive ? Dim : Glossary.Event, TextAnchor.MiddleLeft, true, false);
-            OnTap(Flat(At(r, 0, 0, Cell_, High_), Clear), () => { if (noted == n) ShowSkill(n); else Note(n, from + Pic / 2); });
+            int n = i; var s = told[i]; bool great = Greater(k, s), passive = !great && (s != k.Active || !k.Cools); float from = i % across * (Cell_ + 12), x = (Cell_ - Pic) / 2; var r = At(column, from, SkillY + i / across * High_, Cell_, High_); places["heroskill" + i] = r; const float round = 22;
+            Flat(At(r, x, 6, Pic, Pic), great ? A(Gold, .55f) : new Color(.02f, .02f, .05f, .45f)).Round(round).Soft(great ? 24 : 16); SkillTile(r, x, 2, Pic, k, s, "hero", round); if (great) Flat(At(r, x, 2, Pic, Pic), Gold).Round(round).Line(4);
+            string kind = Kind(k, s); float size = Mathf.Min(33, 33 * Cell_ / Wide(s.name, 33)), small = Mathf.Min(31, 31 * Cell_ / Wide(kind, 31)); if (size < Smallest || small < Smallest) heroFault += $" {s.name}: letters of {Mathf.Min(size, small):0};";
+            Word(At(r, 0, 100, Cell_, 40), s.name, (int)size, great ? Gold : White, TextAnchor.MiddleCenter, true, false); Word(At(r, 0, 136, Cell_, 36), kind, (int)small, great ? A(Gold, .8f) : passive ? Dim : Glossary.Event, TextAnchor.MiddleCenter, true, false);
+            OnTap(Flat(At(r, 0, 0, Cell_, High_), Clear), () => { if (noted == n) ShowSkill(n); else Note(n, from + Cell_ / 2); });
         }
         if (owned && level < Amounts.Top)
         {
