@@ -4,11 +4,11 @@
 - **Plan:**
   1. [x] Merge saved teams (`claude/admiring-cannon-b15af6`)
   2. [ ] Pale pages: shop, items, mail, missions, settings, level up, chapters, help, news (worker, `Teams/work/pale-pages.md`)
-  3. [ ] Pause, defeat, victory (worker, `Teams/work/pause-result.md`)
+  3. [x] Pause, defeat, victory (joined; compiles, not seen in Unity)
   4. [ ] Home with a hero; Heroes and team (worker, `Teams/work/home-team.md`)
   5. [ ] See in Unity after 1.31 is out, before and after pictures, READY
   6. [ ] CZN list, part A in order (later batches)
-- **Result:** nothing built yet
-- **Next step:** start the workers of steps 2 and 3; join them, then step 4.
+- **Result:** pause and defeat joined, compiles, not seen in Unity
+- **Next step:** join the pale pages; home and team (worker running); then Unity.
 
 Before pictures: `D:/AnimeArt/HeroGacha/work/ui/screens-2026-12-30/after-phone` and `after-wide`.
