@@ -24,6 +24,8 @@ The owner: "clean up my drive. we pushin 70gb of art on it. only keep important 
 
 Later changes: VFX adds Celestia films (before on `a037d152`, after on `claude/vfx-celestia` `1a3ee50a` with Motion's `5a5f2f51`, words in `Teams/vfx.md`, about 15 minutes, may be a second turn). Motion's turn tests `53e3fa1f` (head of `claude/motion-lead-5-a86726`) with VFX `88dffc26`. Design's run should end about 22:35 and removes the lock itself.
 
+For the version after 1.29, Design is now `e7211b34` (same branch, Celestia's repainted staff head), in place of `504d9c8f`.
+
 ## Queue for the Unity window (29 December, 21:30)
 
 | # | Team | Commit | Checks | State |
