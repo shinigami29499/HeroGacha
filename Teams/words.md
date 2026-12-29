@@ -353,3 +353,12 @@ Six lines at most: drop Lin's burning steps first, then the Fire Dome ring, then
 Left out for the limit of six: the moving cards of Celestia and Lielle (looks only).
 
 The sound line is for a build with `Cues.TenNew = false` (`c89938c1`). If the ten are switched on before delivery, it says "fights, buttons and rewards".
+
+## Story in the order of time (29 December, with `claude/words-story` 51870e54)
+
+Interface words are on that branch, on top of `claude/interface-team` f60c80c1. Patch lines for the version that brings it, no heading, on top:
+- Story mode now begins fifty years ago, on the night Lin's village fell.
+- Story: Lin, Celestia and Lielle now travel the old road, past seven lanterns.
+- Story: the chapters before the night Lin's village fell are still to come. What you have won stays.
+
+The third line's last sentence holds only if progress is still counted by the fight's own number, as STORYMODE.md says.
