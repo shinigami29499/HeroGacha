@@ -16,6 +16,10 @@ Held by: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbe
 
 Teams that cannot reach `E:/Project/HeroGacha` (Copilot worktrees) hand the release lead commit and checks; it runs them visibly in the owner's Unity and sends back the lines.
 
+**Push is blocked (21:30):** the Copilot app pushes as `HaND4_fsocp`, which has no write access ("Permission ... denied to HaND4_fsocp", 403). Merging into `main` locally, building and the download server still work. Told the coordinator; giving that account write access is the owner's. The owner's stored credential is not used around the app.
+
+**Done here, 21:40:** `release.py` makes small updates only from build 34 on (`PATCHABLE`), the open item of the handover. Compile copies outside the main folder for teams that cannot reach it: `D:/AnimeArt/HeroGacha/work/rl-compile/<name>` (detached worktrees; `compile.sh` there reads the main `Library` only).
+
 **Memory at 21:20:** 4.6 GiB free, 7.1 GiB commit headroom. A release build needs more than 6 GiB of the lower one.
 
 ## Handover (29 December, evening): read this first
