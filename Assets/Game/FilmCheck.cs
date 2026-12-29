@@ -60,21 +60,22 @@ public static class FilmCheck
         log.WriteLine($"{name}: {shot} pictures"); Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 
-    /// <summary>"levels": the same round once for every level of the picture (Quality), the usual one first and once more at the end, each with pictures of the same moments, named by the level; the richest one in every weather too. The log says whether the fights went alike: where everybody stands and how much health is left at each moment.</summary>
+    /// <summary>"levels": the same round in Evening for every level of the picture (Quality), the usual one first and once more at the end. Each run captures the same moments, then a picture in each other weather. The log compares positions and health at each sampled moment of the Evening fights.</summary>
     static IEnumerator Rungs(string folder, StringWriter log)
     {
         int best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string first = null; Directory.CreateDirectory(folder + "/levels");
         void Shoot(string name) { var all = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes($"{folder}/levels/{name}.jpg", all.EncodeToJPG(95)); Object.Destroy(all); }
         foreach (int level in new[] { 1, 0, 2, 3, 1 })
         {
+            string name = first != null && level == 1 ? "again" : level.ToString();
             Quality.Hold(level); Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
             for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; Random.InitState(7); var went = new StringWriter();
             for (int i = 0; i <= 660; i++)
             {
                 if (i % 60 == 0) foreach (var f in Fighter.All) went.Write($"{f.transform.position.x:0.00} {f.transform.position.z:0.00} {f.Health:0} ");
-                yield return end; if (i % 60 == 0) Shoot($"{(first != null && level == 1 ? "again" : level.ToString())}-{i:000}"); yield return null;
+                yield return end; if (i % 60 == 0) Shoot($"{name}-{i:000}"); yield return null;
             }
-            if (level == 3) for (int k = 1; k < Weather.Names.Length; k++) { Weather.Set(k); Weather.Hold(); for (int i = 0; i < 40; i++) yield return null; yield return end; Shoot($"3-{Weather.Names[k]}"); yield return null; }
+            for (int k = 1; k < Weather.Names.Length; k++) { Weather.Set(k); Weather.Hold(); for (int i = 0; i < 40; i++) yield return null; yield return end; Shoot($"{name}-{Weather.Names[k]}"); yield return null; }
             var said = went.ToString(); first ??= said; log.WriteLine($"level {level}: {(said == first ? "the same fight ok" : "another fight than the first one")}");
         }
         Quality.Hold(-1); Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null;
