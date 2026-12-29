@@ -33,15 +33,15 @@ public partial class Hero
 
     /// <summary>On the way of her skill.</summary>
     public bool Piercing => pierce >= 0 && Alive; public bool Fleet => fleet > 0 && Alive; public float Edge_ => edge;
-    /// <summary>For the checks: how often the skill, the ultimate and the passive that uses up bleed have come.</summary>
-    public static int Pierces, Executes, Drinks;
+    /// <summary>For the checks: how often the ultimate has come.</summary>
+    public static int Executes;
 
     protected override float Gash => BleedHurts * Might;
     protected override int Cuts(Fighter foe, in Strike s) => Form == Form.Wolf ? s.basic ? TrailBleed : 0 : Assassin && s.basic && ++thrusts % BleedEvery == 0 ? BleedHit : 0;
     protected override Strike Whet(Strike s, Fighter at)
     {
         if (Class == Job.Ranger && Form != Form.Sister && s.damage > 0 && Flat(at.transform.position - transform.position).magnitude > AimFar) { if (s.force <= 0) s.force = s.damage / Normal; s.damage *= 1 + AimMore; }          // the passive of the ranger
-        if (!Assassin || at.BleedStacks < BleedUses) return s; at.Drain(); Drinks++; if (s.force <= 0) s.force = s.damage / Normal;
+        if (!Assassin || at.BleedStacks < BleedUses) return s; at.Drain(); if (s.force <= 0) s.force = s.damage / Normal;
         s.damage = Mathf.Max(s.damage, LielleBeats[1].damage * Kit.blow * Grown); s.sure = true; s.rend = BreakLasts; return s;          // the top of her attack: at least her strongest basic attack
     }
     protected override bool Due(Fighter at, in Strike s) => Assassin && at.BleedStacks >= BleedUses || base.Due(at, s);
@@ -54,7 +54,7 @@ public partial class Hero
 
     void Pierce_(Fighter foe)
     {
-        Cancel(); Unrush(); Halt(); chain = Over; roll = 0; evade = ward = -1; Wait = Kit.rest; pierced = foe; pierce = 0; Safe = true; Pierces++;
+        Cancel(); Unrush(); Halt(); chain = Over; roll = 0; evade = ward = -1; Wait = Kit.rest; pierced = foe; pierce = 0; Safe = true;
         var off = Flat(transform.position - foe.transform.position); if (off.magnitude < .05f) off = -Aim * .05f; pierceWide = Mathf.Max(off.magnitude, Back_); pierceFrom = Mathf.Atan2(off.z, off.x); pierceRun = Mathf.Clamp(pierceWide / PierceSpeed, .10f, .40f);
         pierceTurn = Round(foe, off); Face(-off); current = null; Play("idle", .04f); Fx.Dust(transform.position, off.normalized * 1.8f, 8);
     }
@@ -93,7 +93,7 @@ public partial class Hero
     void Again()
     {
         pierce = -1; Safe = aimed = false; Foe next = null; float least = PierceFar; foreach (var f in All) if (f is Foe { Alive: true, Safe: false } x) { float d = Flat(x.transform.position - transform.position).magnitude; if (d < least) { least = d; next = x; } }
-        if (!next) { Wait = 0; return; } Pierce_(next); Pierces--;
+        if (!next) { Wait = 0; return; } Pierce_(next);
     }
     Pose PiercePose { get { if (Fences) return Darts(pierce / PierceCoil, (pierce - PierceCoil) / .06f); var p = pierce < PierceCoil ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, pierce / PierceCoil)) : Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (pierce - PierceCoil) / .06f)); return Right ? p : p.Flipped(); } }
 

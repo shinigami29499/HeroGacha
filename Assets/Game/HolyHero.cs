@@ -117,8 +117,8 @@ public partial class Hero
     public void AskSkill() { if (half != Half.None) { Ask(CallOwn); return; } if (Healer && Alive && Wait <= 0) touched = .5f; }
     /// <summary>She can use it: also while she walks or shoots, not while she is stunned, thrown down or casts her ultimate.</summary>
     bool Calling => Healer && Alive && Wait <= 0 && !Stunned && !Lying && !casting && Can(Kit.Active);
-    /// <summary>For the checks: why it was used last, and how often for each reason.</summary>
-    public static Celeste.Why Whence; public static readonly int[] Reasons = new int[5];
+    /// <summary>For the checks: how often it was used for each reason.</summary>
+    public static readonly int[] Reasons = new int[5];
 
     void Shelter_()
     {
@@ -127,7 +127,7 @@ public partial class Hero
     }
     void Cover(Celeste.Why why, Hero ally)
     {
-        Wait = Kit.rest; unused = touched = 0; Havens++; Whence = why; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); Guard(this, this); if (ally) Guard(ally, this); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Walking ? StaffLift : Lift);
+        Wait = Kit.rest; unused = touched = 0; Havens++; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); Guard(this, this); if (ally) Guard(ally, this); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Walking ? StaffLift : Lift);
         static void Guard(Hero h, Hero by) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; h.Grant(Source.Sanctuary, by, Trait.Defense, Celeste.SanctuaryStacks, Celeste.SanctuaryTime); Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
     }
 
