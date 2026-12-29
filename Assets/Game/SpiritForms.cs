@@ -3,6 +3,10 @@ using UnityEngine;
 /// <summary>Evamor's second design (the owner's words: Teams/confirmed/twins.md): what the two sisters, the wolf and the angel do, in the same water-light and black smoke as SpiritArt.cs, in the same mesh. White is Eva and the angel she becomes, black is Mor and the wolf. Looks only: every call here is one line for the rules, ends by itself and draws no dice of the fight.</summary>
 public static partial class SpiritArt
 {
+    static float wait;
+    /// <summary>What is called inside begins only so many seconds from now, by the clock of the game.</summary>
+    public static void After(float seconds, System.Action calls) { wait = Mathf.Max(0, seconds); try { calls(); } finally { wait = 0; } }
+
     // ---- both sisters
 
     /// <summary>A part of what heals or hurts one goes over to the other: a thin stream runs from her to her sister.</summary>

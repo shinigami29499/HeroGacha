@@ -9,8 +9,8 @@ public static partial class SpiritArt
     class One { public Act act; public float age, life, own, size, wide; public bool white, black, broke; public Transform who, other; public Vector3 at, from; }
     static readonly List<One> all = new(); static readonly Vector3[] way = new Vector3[64]; static float seed, clock; static Vector3 near; const int Most = 40;
 
-    public static int Live => all.Count; public static void Clear() => all.Clear();
-    static One Begin(Act act, float life, Transform who = null, Vector3 at = default) { if (all.Count >= Most) all.RemoveAt(0); var w = new One { act = act, life = life, who = who, at = at, size = 1, own = seed = (seed + 7.31f) % 50 }; all.Add(w); return w; }
+    public static int Live => all.Count; public static void Clear() { all.Clear(); SpiritShow.Clear(); }
+    static One Begin(Act act, float life, Transform who = null, Vector3 at = default) { if (all.Count >= Most) all.RemoveAt(0); var w = new One { act = act, life = life, who = who, at = at, size = 1, age = -wait, own = seed = (seed + 7.31f) % 50 }; all.Add(w); return w; }
 
     // ---- what the skills ask for
 
@@ -85,7 +85,7 @@ public static partial class SpiritArt
         clock = now; near = to;
         for (int i = 0; i < all.Count; i++)
         {
-            var w = all[i]; switch (w.act) { case Act.Coil: Coils(w); break; case Act.Close: Circle(w); break; case Act.Nail: Nailed(w); break; case Act.Break: Breaks(w); break; case Act.Snow: Snows(w); break; case Act.Dare: Dares(w); break; case Act.Night: Nights(w); break; case Act.Left: Lefts(w); break; default: More(w); break; }
+            var w = all[i]; if (w.age < 0) { w.age += dt; continue; } switch (w.act) { case Act.Coil: Coils(w); break; case Act.Close: Circle(w); break; case Act.Nail: Nailed(w); break; case Act.Break: Breaks(w); break; case Act.Snow: Snows(w); break; case Act.Dare: Dares(w); break; case Act.Night: Nights(w); break; case Act.Left: Lefts(w); break; default: More(w); break; }
             w.age += dt;
         }
         for (int i = all.Count - 1; i >= 0; i--) if (all[i].age >= all[i].life) all.RemoveAt(i);
