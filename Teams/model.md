@@ -10,7 +10,7 @@
 ## 30 December 2026: Nashira, the dark mage, new body after her sheet.
 
 - **Where:** `Tools/make_nashira.py`, `Tools/nashira_parts.py`, entries `nashira` in `paint_eyes.py` and `paint_face.py`; branch `worktree-agent-a1986594e33fedbe9`, no push. Log and plan: `Teams/work/nashira-model.md`. Her sheet: `D:/AnimeArt/HeroGacha/mage/sheet-2026-12-30/body.png`.
-- **State:** NUMBERS_HERE Exported to `Assets/Nashira` with the same file names; the old `.meta` files are kept.
+- **State:** built in Blender at 05:07 (`D:/AnimeArt/HeroGacha/work/nashira-model/new7/nashira/{out,pics}`): no open edges, 43,278 triangles for the fight, 105,812 for the grown body, at most four bones on a corner, every weight adds up to 1. Beside the sheet: `nashira-beside-sheet-2026-12-30.jpg` and `nashira-face-beside-sheet-2026-12-30.jpg` two folders up. Not opened in Unity, not seen in motion with `Cloth.cs`, other expressions than her calm face not looked at. Exported to `Assets/Nashira` with the same file names; the old `.meta` files are kept.
 - **Do not merge it before the Design lead has accepted her face.** The owner rejected Severine's face after her export, so the export is a commit of its own and can be left out.
 - **Changed against the sheet, on purpose:** the fringe ends above the upper eyelids instead of on them, because from the camera of the fight it hid the far eye. The clothes cover as much as on the sheet: collar, sleeves to the wrists, opaque tights, ankle boots, shorts under the skirt.
 - **Simpler than the sheet:** the silver curls at the hems are plain bows, the belt is straight where the sheet crosses two layers, the cape has fewer deep folds behind, the butterfly has no pale pattern in its wings, the crescent has no engraving.

@@ -167,7 +167,7 @@ n_ = 40 if LOW else 60; A = np.linspace(-math.pi, math.pi, n_, False); ups = np.
 first = len(V); k0 = len(C); loft([[skull(az, edge2(az), -.016) for az in A]] + [[skull(az, edge2(az) + (deg(87) - edge2(az)) * t, .003) for az in A] for t in ups], "hair", HEADW, "HAIR"); tone(first, [n_] * (len(ups) + 1), lambda i, u: .34 + .20 * bump(i / len(ups), .45, .13)); TONE.update({first + n_ * (len(ups) + 1) + i: .4 for i in range(2)})
 for i in range(k0, len(C)):
     q = i - k0; j = q % n_ if q < n_ * len(ups) or q >= n_ * (len(ups) + 1) else 0
-    if j < n_ - 1 and abs(A[j] + A[j + 1]) / 2 < deg(78) and not n_ * (len(ups) - 2) <= q < n_ * len(ups) and q < n_ * (len(ups) + 1): C[i] = "rose"          # not at the pole: there both colours met in a red line
+    if j < n_ - 1 and abs(A[j] + A[j + 1]) / 2 < deg(60) and not n_ * (len(ups) - 2) <= q < n_ * len(ups) and q < n_ * (len(ups) + 1): C[i] = "rose"          # not at the pole: there both colours met in a red line
 rose_v = {v for f, c in zip(F[k0:], C[k0:]) if c == "rose" for v in f}; LENGTH.update({i: step(1.668, 1.722, V[i][2]) for i in rose_v})
 start = len(V); mantle(-.012, .93, "hair", 21 if LOW else 37, 9 if LOW else 15, -.004); TONE.update({i: TONE[i] * .62 for i in range(start, len(V))}); c = U((0, -.08, 1.15))
 crown = lambda u: min(1, .10 + 3.6 * u) * (1 - .97 * max(0, (u - .60) / .40) ** 1.35)
