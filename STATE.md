@@ -43,7 +43,7 @@ Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions" (rele
 
 ## Waiting for the owner
 
-- The workflow rule "One task per session": drafted, uncommitted in the coordinator's folder, two exceptions proposed (the coordinator; known failures). After the yes it also goes to `E:\Project\agent-workflow` with rule 3.10.
+- The workflow rule "One task per session": drafted, uncommitted in the coordinator's folder, two exceptions proposed (the coordinator; known failures). After the yes it also goes to `E:\Project\agent-workflow`, which is in step up to 3.10.
 - "Unquiet motion": the monsters or the plain grey body?
 - A try of 1.29 on the phone, the new healing sound included.
 - Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life; was the war that took Lin's family between the two kingdoms?
