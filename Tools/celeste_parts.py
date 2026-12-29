@@ -117,9 +117,10 @@ def on_robe(a, v):
 RA = np.linspace(0, math.tau, 88 if LOW else 176, False); EDGE = .024; rings, ways, col, lit = [], [], [], []
 def ring(v, off, colour, light): rings.append([robe(a, v, off) for a in RA]); ways.extend(on_robe(a, v) for a in RA); col.append(colour); lit.append(light)
 pale = lambda v: lambda a: .58 + (.10 + .40 * v) * math.cos(PLEATS * a + .5) - .10 * math.cos(3 * a + 1.1) * v          # the folds, painted as well as shaped: light on the ridge, soft violet between
-for v in np.linspace(0, 1 - EDGE, 9 if LOW else 17): ring(v, 0, "robe", pale(v))
-col[-1] = "bronze"; ring(1, .001, "bronze", lambda a: .55); ring(1, -.006, "lining", lambda a: .45)
-for v in (.84, .60, .34, .12): ring(v, -.006, "lining", lambda a, v=v: .20 + .25 * v)
+DOWN = list(np.linspace(0, 1 - EDGE, 9 if LOW else 17))
+for v in DOWN: ring(v, 0, "robe", pale(v))
+col[-1] = "bronze"; ring(1, .001, "bronze", lambda a: .55); ring(1, -.009, "lining", lambda a: .45)
+for v in DOWN[::-1]: ring(v, -.009, "lining", lambda a, v=v: .20 + .25 * v)          # the lining has the same corners and weights as the robe, else it cuts through the folds when she walks
 ways += [on_robe(0, 0), {"J_Bip_C_Hips": 1.0}]; it = iter(ways); hangs = lambda p: next(it); hangs.region = small_robe; v0, f0 = len(V), len(F)
 bands(rings, col[:-1], hangs); skirt_ = Skin(v0, f0)
 for i, l in enumerate(lit):

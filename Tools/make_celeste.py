@@ -29,7 +29,7 @@ def wrap_low(a):
     d = abs((a - SPLIT + math.pi) % math.tau - math.pi); return .43 - .27 * math.exp(-(d / .42) ** 1.7) + .030 * math.cos(9 * d) * math.exp(-(d / 1.1) ** 2)
 def wrap_robe(u, v):
     a = SPLIT + .05 + (math.tau - .10) * u; d = abs((a - SPLIT + math.pi) % math.tau - math.pi)
-    return robe(a, v * wrap_low(a), .011 + .016 * v ** 2 * (.5 + .5 * math.cos(9 * d)) * math.exp(-(d / 1.1) ** 2))
+    return robe(a, v * wrap_low(a), .014 + .016 * v ** 2 * (.5 + .5 * math.cos(9 * d)) * math.exp(-(d / 1.1) ** 2))
 def cape(u, v, off=0):
     """Hangs over lowered arms: from the neck over the shoulders to the elbows."""
     a0 = math.radians(mix(v, 26, 32, 28, 24, 21)); a = a0 + (math.tau - 2 * a0) * u; s, c = math.sin(a), math.cos(a); side = abs(s) ** 1.4

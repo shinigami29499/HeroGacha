@@ -433,7 +433,7 @@ def longer(v): return round(v + (1 - v) * LESS, 2)
 SIZES = {"J_Bip_" + k: v if k in ("C_Head", "L_Hand", "R_Hand") else longer(v) for k, v in SIZES.items()} | {"Hair_tail_0": .98}
 FORM = globals().get("FORM", 1)                         # 2: the form for the PC (owner, 29 December 2026: five and a half heads), longer legs, a shorter slim trunk, smaller hands and feet. The builder sets it before it runs this file; Joints.cs needs the same numbers.
 if FORM == 2:
-    LESS = .62; SIZES = {"J_Bip_C_" + k: v for k, v in dict(Hips=.95, Spine=.86, Chest=.89, UpperChest=.92, Neck=.92, Head=1.18).items()} | {f"J_Bip_{s}_{k}": v for s in "LR" for k, v in dict(Shoulder=.92, UpperArm=.90, LowerArm=.90, Hand=.90, UpperLeg=.88, LowerLeg=.88, Foot=.94).items()} | {"Hair_tail_0": .98}
+    LESS = .62; SIZES = {"J_Bip_C_" + k: v for k, v in dict(Hips=.95, Spine=.86, Chest=.89, UpperChest=.92, Neck=.92, Head=1.18).items()} | {f"J_Bip_{s}_{k}": v for s in "LR" for k, v in dict(Shoulder=.92, UpperArm=.90, LowerArm=.90, Hand=.90, UpperLeg=.88, LowerLeg=.88, Foot=.88).items()} | {"Hair_tail_0": .98}
 
 def place(b):
     up = b.parent and SMALL[b.parent.name]; at = JOINT[b.name]; size = SIZES.get(b.name, up[1] if up else 1)
@@ -470,7 +470,7 @@ def small_leg(p):
     s = 1 if p.x > 0 else -1; J, Q = [JOINT[f"J_Bip_L_{n}"] for n in ("Foot", "LowerLeg", "UpperLeg")], [stand("L_" + n) for n in ("Foot", "LowerLeg", "UpperLeg")]
     z = p.z; zs, qs = [0] + [j.z for j in J], [0] + [q.z for q in Q]
     k = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.14, 1.12, 1.02, .97, .90, .90, .92]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.0, 1.0, .98, .95, .92, .94, .98])
-    if FORM == 2: k = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.03, 1.02, .96, .93, .88, .90, .94]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [.97, .97, .94, .92, .90, .93, .98])
+    if FORM == 2: k = curve(z, [0, .10, .20, .345, .48, .62, .80], [.94, .93, .92, .93, .88, .90, .94]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [.90, .90, .91, .92, .90, .93, .98])
     yg, yq = float(np.interp(z, zs, [J[0].y] + [j.y for j in J])), float(np.interp(z, zs, [Q[0].y] + [q.y for q in Q]))
     return Vector((s * (Q[2].x + .006 * step(.70, .35, z) + (abs(p.x) - J[2].x) * k), yq + (p.y - yg) * ky, curve(z, zs, qs)))
 def small_arm(p):
