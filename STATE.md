@@ -14,6 +14,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | At work | Where it stands |
 | --- | --- |
 | Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19` | Join compiled; Unity checks next. At most two editors |
+| Design lead (owner: "Start Design lead"), started 30 December, from `claude/design-lead-5-d3b089` | Evamor's card, Celestia's card with much less cloth; not in 1.30 |
 | Outline 1.4x (owner: "Use 1.4x"), branch `worktree-agent-a031b340bcd050975`, `54a2755e` | Sent to the Release lead: into 1.30 if not yet built, else the next one |
 | House chore lead, `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` (owner: "he handle workflow update, watcher bg job, task cleanup and stuff") | Rules, watcher, clean-up after each job (`clean.py --delete`), stale entries; then faster checks. Deletes temporary data and remakeable caches without asking (owner, 30 December: "let him decide and delete. no need to ask me") |
 
