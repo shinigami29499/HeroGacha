@@ -6,7 +6,11 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 
 **Coordinator:** Claude session `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f` (branch `claude/heuristic-albattani-9b5380`), since 29 December 23:59, on "continue", from `local_a4b52b19-3a37-4872-af5c-d1177acc397a`.
 
-**At work:** Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6` (30 December, 00:05). The owner repeated: up to three Unity editors at once.
+**At work:** Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6` (30 December, 00:05). The owner repeated: up to three Unity editors at once. Join compiled; Unity checks next.
+
+**Also at work:** an outline trial, a worker of the coordinator (owner: "Try it, show me", on a thicker fighter outline). Branch `worktree-agent-a031b340bcd050975`, log `Teams/work/outline-trial.md` there. Before and after pictures only; nothing goes into 1.30. It holds one of the three editor slots.
+
+**Waiting for the owner:** the drafted workflow rule "One task per session" (uncommitted in the coordinator's folder; two exceptions proposed: the coordinator, and known failures); whether "Unquiet motion" meant the monsters or the grey body.
 
 **Plan the owner agreed ("Start"):**
 
