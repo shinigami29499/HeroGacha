@@ -70,7 +70,8 @@ public class Dangle : MonoBehaviour
                     else if (s.axe < 0 || i > 0) Off(ref next, wide, s.axe >= 0 ? 0 : s.tail ? .02f : .035f);
                     if (next.y < floor + wide + .004f) { next.y = floor + wide + .004f; var stays = (p - next) * .5f; stays.y = 0; next += stays; }
                     var line = (next - root).normalized; if (line.sqrMagnitude < .5f) line = want; var from = s.tail ? want : i == 0 ? line : over; float most = s.bend + (s.tail ? .5f * soft : 0); if (Vector3.Angle(from, line) > most * Mathf.Rad2Deg) line = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(from, line), most * Mathf.Rad2Deg) * from;
-                    var stood = root + line * long_; if (stood.y < floor + wide) { var flat = line; flat.y = 0; flat = flat.sqrMagnitude > 1e-4f ? flat.normalized : -Facing; float y = Mathf.Clamp((floor + wide - root.y) / long_, -1, .95f); line = flat * Mathf.Sqrt(1 - y * y) + Vector3.up * y; stood = root + line * long_; }          // the floor has the last word
+                    var stood = root + line * long_; if (s.tail && i > 0) { Off(ref stood, wide, 0); line = (stood - root).normalized; stood = root + line * long_; }          // a leg that kicks back pushes the tail further than it bends by itself
+                    if (stood.y < floor + wide) { var flat = line; flat.y = 0; flat = flat.sqrMagnitude > 1e-4f ? flat.normalized : -Facing; float y = Mathf.Clamp((floor + wide - root.y) / long_, -1, .95f); line = flat * Mathf.Sqrt(1 - y * y) + Vector3.up * y; stood = root + line * long_; }          // the floor has the last word
                     s.last[i] = p + (next - free) + (stood - next); s.now[i] = stood; over = line; turn = Quaternion.FromToRotation(want, line) * turn; root = stood;
                     if (step == steps - 1) s.bone[i].rotation = turn;
                 }

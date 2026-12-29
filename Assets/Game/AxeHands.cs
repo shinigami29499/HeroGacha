@@ -70,10 +70,17 @@ public class AxeHands
         bool posed = laid == Time.frameCount; if (!posed) { Lies(); Note(); }
         foreach (var s in sides)
         {
-            if (!posed) Turn(s, Eased(s, OffBody(s, Sunk(s, Carry(s)))), 1); else if (!whole) Turn(s, Eased(s, s.way), 1); fist.Close(s.left, 1); s.axe.localPosition = s.gripRest;
+            if (!posed) Turn(s, Eased(s, OffBody(s, Sunk(s, Carry(s)))), 1); else if (Above(s) | !whole || Lowest(s, Way_(s), Edge_(s)) < root.position.y || Within(s, Way_(s), Edge_(s)) > .035f) Turn(s, Eased(s, s.way), 1); fist.Close(s.left, 1); s.axe.localPosition = s.gripRest;
             s.flies = s.flownAt == Time.frameCount; if (s.flies) { var held = s.axe.position; s.axe.position = Vector3.Lerp(held, s.spot, s.loose <= 0 ? 0 : 1); Set(s, s.line, s.face); }
             s.was = s.axe.position + Way_(s) * (Head * Size(s)); s.speed = 0; s.known = true;
         }
+    }
+
+    /// <summary>In a fall the body is let down onto the floor after the arms have been posed: a fist that has gone into the floor comes up onto it, the arm turns in the shoulder.</summary>
+    bool Above(Side s)
+    {
+        float most = root.position.y + .05f, y = s.hand.TransformPoint(s.gripRest).y; if (y >= most) return false; var from = s.hand.position - s.upper.position; float long_ = from.magnitude, up = Mathf.Clamp((from.y + most - y) / Mathf.Max(long_, 1e-4f), -.98f, .98f);
+        var level = new Vector3(from.x, 0, from.z); if (level.sqrMagnitude < 1e-6f) level = root.right * s.out_; var to = (level.normalized * Mathf.Sqrt(1 - up * up) + Vector3.up * up) * long_; s.upper.rotation = Quaternion.FromToRotation(from, to) * s.upper.rotation; return true;
     }
 
     void Note() { if (nowAt == Time.frameCount) return; heldAt = nowAt; nowAt = Time.frameCount; foreach (var s in sides) s.held = s.now; }
@@ -82,7 +89,7 @@ public class AxeHands
     Vector3 Eased(Side s, Vector3 to)
     {
         var goal = Quaternion.Inverse(root.rotation) * to; if (s.known && heldAt == Time.frameCount - 1 && Dt > 0) { float most = Most; if (Vector3.Angle(s.held, goal) > most) goal = Swung(s.held, goal, most); }
-        var way = root.rotation * goal; if (Within(s, way, s.edge) > .035f) { way = OffBody(s, way); goal = Quaternion.Inverse(root.rotation) * way; }          // on the way from one to the other it does not cut through her either
+        var way = root.rotation * goal; if (Within(s, way, s.edge) > .02f) { way = OffBody(s, way); goal = Quaternion.Inverse(root.rotation) * way; if (s.known && heldAt == Time.frameCount - 1 && Dt > 0 && Vector3.Angle(s.held, goal) > Most * 1.5f) { var full = goal; goal = Swung(s.held, full, Most * 1.5f); if (Within(s, root.rotation * goal, s.edge) > .05f) goal = Swung(s.held, full, Mathf.Min(Vector3.Angle(s.held, full), Most * 2.4f)); way = root.rotation * goal; } }          // on the way from one to the other it does not cut through her either
         s.now = goal; return way;
     }
     float Most => (Struck >= Time.frameCount - 1 ? Swift : Calm) * Dt;
@@ -123,6 +130,7 @@ public class AxeHands
         if (s.known && Dt > 0 && heldAt == Time.frameCount - 1) { var go = Vector3.ProjectOnPlane((top - s.was) / Dt, way); s.speed = Mathf.Max(s.speed, go.magnitude); float swing = Mathf.InverseLerp(3, 8, s.speed); if (swing > 0 && go.sqrMagnitude > .01f) edge = Vector3.Slerp(edge, go.normalized, swing); }
         edge = Vector3.ProjectOnPlane(edge, way).normalized; if (lies > 0) { var flat = Vector3.Cross(way, Vector3.up); if (flat.sqrMagnitude > .01f) { if (Vector3.Dot(flat, edge) < 0) flat = -flat; edge = Vector3.Slerp(edge, flat.normalized, lies); } }          // on the floor it lies on its side
         if (s.known && heldAt == Time.frameCount - 1 && Vector3.ProjectOnPlane(s.edge, way) is { sqrMagnitude: > .01f } old) { float by = Vector3.SignedAngle(old, edge, way), most = Most * 1.4f; if (Mathf.Abs(by) > most) edge = Quaternion.AngleAxis(Mathf.Sign(by) * most, way) * old.normalized; }          // the shaft rolls in the fist, it does not flicker
+        if (share >= 1 && Within(s, way, edge) is > .02f and var cuts) { var first = edge; float most = Mathf.Min(Most * 1.4f, 60); for (int i = -4; i <= 4; i++) { var e = Quaternion.AngleAxis(most * i / 4, way) * first; float cost = Within(s, way, e) + Mathf.Abs(i) * .002f; if (cost < cuts) { cuts = cost; edge = e; } } }          // the shaft is past her, the edge must be too
         if (Lowest(s, way, edge) < root.position.y + .005f)          // nor does a corner of the edge go in: first the axe rolls on its side, then the shaft rises
         {
             var side = Vector3.ProjectOnPlane(edge, Vector3.up); side = Vector3.ProjectOnPlane(side.sqrMagnitude > .01f ? side : Vector3.Cross(way, Vector3.up), way).normalized; if (side.sqrMagnitude < .5f) side = edge; var stood = edge; for (int i = 1; i <= 5 && Lowest(s, way, edge) < root.position.y + .005f; i++) edge = Vector3.Slerp(stood, side, i / 5f).normalized;
@@ -146,8 +154,9 @@ public class AxeHands
     /// <summary>An axe that is only carried gives way to her own body: it turns to the nearest way past it.</summary>
     Vector3 OffBody(Side s, Vector3 to)
     {
-        float least = Within(s, to, s.edge); if (least < .01f) return to; var best = to; var side = Vector3.Cross(to, Mathf.Abs(to.y) < .9f ? Vector3.up : root.forward).normalized;
-        for (int ring = 1; ring <= 5 && least > .004f * ring; ring++) for (int k = 0; k < 8; k++) { var w = Quaternion.AngleAxis(ring * 11, Quaternion.AngleAxis(k * 45, to) * side) * to; float cost = Within(s, w, s.edge) + ring * .004f; if (cost < least) { least = cost; best = w; } }
+        float least = Within(s, to, s.edge); if (least < .01f) return to; bool follows = s.known && heldAt == Time.frameCount - 1; var held = root.rotation * s.held; float Far(Vector3 w) => follows ? Vector3.Angle(held, w) * .0004f : 0;          // of two ways past her the nearer to where it was: it does not jump from one side to the other
+        least += Far(to); var best = to; var side = Vector3.Cross(to, Mathf.Abs(to.y) < .9f ? Vector3.up : root.forward).normalized;
+        for (int ring = 1; ring <= 5 && least > .004f * ring; ring++) for (int k = 0; k < 8; k++) { var w = Quaternion.AngleAxis(ring * 11, Quaternion.AngleAxis(k * 45, to) * side) * to; float cost = Within(s, w, s.edge) + ring * .004f + Far(w); if (cost < least) { least = cost; best = w; } }
         return best;
     }
 }
