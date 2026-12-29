@@ -18,6 +18,8 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 **`firm` next step:** The worker found that the check times aggregate `Stunned`, which includes the rise after dizziness expires. Run `firm 0 4 lin`, then `firm 0 36 lin` on the same build. If a failure appears, isolate its seed and trace `StunLeft`, hit stop, airborne state, and the start of the rise before changing a rule. `Design/REACTIONS.md` requires the rise to start when the stun ends, not to be finished by then.
 
+**Simulator queued locally:** One build and one simulator at a time, waiting for the shared heavy lock to clear before starting. Results go into `Logs/sim/fight-verification`: Evamor rules and drag targets, the playground, seven ordinary fights, opening camera framing, then the short and long `firm` sweeps. The simulator cannot judge the picture, card presentation, or effect cost.
+
 The owner: "time to swap to claude. wrap ur work all now". This session has stopped; a new Fight lead goes on from here. No worker, background run, lock or Unity turn of this team is open.
 
 **Evamor, second design, is the work in hand** (order of the main session; the owner's words: `D:/AnimeArt/HeroGacha/work/briefs/evamor-2-words.md` and `Teams/confirmed/twins.md`). The Fight lead is in charge of the whole wish; it ships in steps, and nothing waits for a yes.
