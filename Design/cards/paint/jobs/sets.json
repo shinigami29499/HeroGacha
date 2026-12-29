@@ -2,10 +2,10 @@
  "celeste": {
   "mark": "celestia",
   "skills": {
-   "third": "out/fskc0-warm.png",
-   "sanctuary": "out/fskc1-s50m45-24-draft.png",
-   "vow": "out/fskc2-ok.png",
-   "return": "out/fskc3-ok.png"
+   "third": "out/sign-c_third.png",
+   "sanctuary": "out/sign-c_sanct.png",
+   "vow": "out/sign-c_vow.png",
+   "return": "out/sign-c_return.png"
   },
   "faces": [
    [
@@ -40,10 +40,10 @@
  "lielle": {
   "mark": "lielle",
   "skills": {
-   "water": "out/fskl0b-ok.png",
-   "current": "out/fskl1-ok.png",
-   "trust": "out/fskl2-ok.png",
-   "smile": "out/fskl3-ok.png"
+   "water": "out/sign-w_water.png",
+   "current": "out/sign-w_current.png",
+   "trust": "out/sign-w_trust.png",
+   "smile": "out/sign-w_smile.png"
   },
   "faces": [
    [
@@ -78,7 +78,10 @@
  "lin": {
   "mark": "lin",
   "skills": {
-   "dragon": "out/fskn3-ok.png"
+   "rising": "out/sign-n_fist.png",
+   "dome": "out/sign-n_dome.png",
+   "ember": "out/sign-n_step.png",
+   "dragon": "out/sign-n_dragon.png"
   },
   "faces": [
    [

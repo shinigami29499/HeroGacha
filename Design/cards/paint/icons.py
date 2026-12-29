@@ -67,6 +67,11 @@ def e_circle():
         a=Image.open('start/stand-evamor.png').convert('RGB'); n=np.asarray(a).astype(int); a=a.convert('RGBA'); a.putalpha(Image.fromarray(np.uint8(np.abs(n-np.array((78,168,120))).max(2)>24)*255))
     a=a.crop(a.getchannel('A').getbbox()); k=700/a.height; a=a.resize((round(a.width*k),700),1); im.paste(a,(520-a.width//2,172),a); return Sheet(im)
 RED=(178,74,60)
+def n_fist():
+    s=Sheet(ground((142,50,46),(440,560),.55,1.1)); s.glow(440,600,330,(255,150,70),.55); O=[(150,900),(60,740),(90,560),(40,420),(150,470),(170,300),(120,130),(290,250),(360,60),(450,230),(590,40),(600,220),(740,130),(720,300),(800,420),(780,640),(660,840),(420,960)]
+    for k,c in ((1.,(206,72,38)),(.84,(244,146,50)),(.64,(255,220,128))): s.shape([(430+(x-430)*k,600+(y-600)*k) for x,y in O],c,(110,34,26) if k==1 else None,6)
+    im=s.done('ic-n_fist'); A=Image.open('out/ic-n_fist-s50m40-24-draft.png').convert('RGB'); M=Image.new('L',A.size); ImageDraw.Draw(M).polygon([(x*2.56,y*2.56) for x,y in [(108,204),(110,172),(126,144),(162,128),(206,130),(222,146),(284,108),(330,88),(402,56),(402,122),(370,146),(300,174),(264,206),(252,242),(206,266),(150,256),(118,232)]],fill=255); a=np.asarray(A); hsv=None
+    return Sheet(paste(im,A,M.filter(ImageFilter.GaussianBlur(1.5)),1.62,(-270,-190)))
 def n_dome():
     s=Sheet(ground(RED,(512,560))); s.glow(512,640,380,(255,186,96),.55)
     for w,col,q in ((128,(214,84,42),4),(84,(246,150,52),7),(40,(255,226,140),9)): band(s,(512,820),440,w,180,360,col,None,q,15,'none',1.45); band(s,(512,830),440,w*.8,0,180,col,None,q,11,'none',.22)
@@ -74,13 +79,11 @@ def n_dome():
     s=Sheet(im); arrow(s,(842,330),(1010,60),22,(110,76,56),(214,216,226),(236,232,226),(60,26,24)); s.star(836,342,140,26,(255,248,216),(190,90,40),.4); return s
 def l_dragon():
     A=Image.open('out/fskn3-ok.png').convert('RGB'); P=Image.new('L',A.size); ImageDraw.Draw(P).polygon([(0,70),(180,20),(330,30),(480,90),(560,150),(540,0),(700,0),(880,40),(880,200),(990,560),(1010,640),(960,700),(860,750),(790,620),(660,650),(600,500),(480,450),(300,300),(120,290),(0,370)],fill=255)
-    a=np.asarray(A).astype(int); g=(np.abs(a-np.array((146,64,50))).max(2)<34)|((a[...,0]-a[...,1]>66)&(a[...,1]<96)&(a[...,2]<84)); m=np.uint8((np.asarray(P)>0)&~g)*255; m=cv2.morphologyEx(cv2.medianBlur(m,5),cv2.MORPH_CLOSE,np.ones((9,9),'uint8')); c,l,q,_=cv2.connectedComponentsWithStats(m); m=np.uint8(l==1+np.argmax(q[1:,4]))*255; m=Image.fromarray(m).filter(ImageFilter.GaussianBlur(1))
-    s=Sheet(ground(RED,(560,700))); s.glow(600,850,360,(255,190,90),.8)
-    for w,col in ((170,(214,84,42)),(120,(246,150,52)),(60,(255,226,140))): band(s,(590,890),400,w,0,360,col,None,4,17,'none',.32)
-    q=R(3)
-    for i in range(15):
-        t=np.radians(-172+i*24.5); x,y=590+400*np.cos(t),890+128*np.sin(t); L=q.randint(110,230); d=np.array([np.cos(t)*.8,-.75]); d/=np.hypot(*d); lens(s,(x,y+10),(x+d[0]*L,y+d[1]*L),54,(236,118,44),(150,50,30),10,4); lens(s,(x,y+10),(x+d[0]*L*.7,y+d[1]*L*.7),26,(255,218,130),None,8)
-    im=paste(s.done('ic-n_dragon'),A,m,.93,(-250,-190),-36); s=Sheet(im); bits(s,[(180,560,16,20),(300,660,18,-20),(900,520,18,30),(940,330,14,0),(110,380,14,10)],(255,206,110)); return s
+    a=np.asarray(A).astype(int); g=(np.abs(a-np.array((146,64,50))).max(2)<34)|((a[...,0]-a[...,1]>66)&(a[...,1]<96)&(a[...,2]<84)); h=Image.new('L',A.size); [ImageDraw.Draw(h).polygon(v,fill=255) for v in ([(556,0),(594,0),(640,150),(720,250),(740,350),(700,340),(600,230),(560,130)],[(744,30),(780,40),(800,190),(850,130),(872,140),(850,330),(800,300),(760,200)])]; h=np.asarray(h)>0; g=np.where(h,np.abs(a-np.array((146,64,50))).max(2)<20,g); m=np.uint8((np.asarray(P)>0)&~g)*255; m=cv2.morphologyEx(cv2.medianBlur(m,5),cv2.MORPH_CLOSE,np.ones((9,9),'uint8')); c,l,q,_=cv2.connectedComponentsWithStats(m); m=np.uint8(l==1+np.argmax(q[1:,4]))*255; m=Image.fromarray(m).filter(ImageFilter.GaussianBlur(1))
+    s=Sheet(ground((150,54,46),(560,640),.55,1.1)); s.glow(480,860,400,(255,176,84),.8)
+    U=[(-40,1060),(-60,760),(40,820),(30,620),(150,760),(210,560),(300,760),(400,640),(450,790),(560,680),(600,820),(720,700),(760,830),(900,690),(900,840),(1060,740),(1080,1060)]
+    for k,c in ((1.,(206,72,38)),(.80,(246,150,52)),(.56,(255,228,146))): s.shape([(512+(x-512)*(1 if k==1 else .97),1060+(y-1060)*k) for x,y in U],c,(110,34,26) if k==1 else None,6)
+    im=paste(s.done('ic-n_dragon'),A,m,1.22,(-330,-120),-16); s=Sheet(im); bits(s,[(120,560,18,20),(330,600,20,-20),(200,470,14,30),(560,640,14,0)],(255,206,110)); return s
 GOLD,CREAM,LILY=(222,170,84),(255,240,196),(250,250,252)
 def lily(s,x,y,k,wide=86,petals=((-74,300),(74,300),(-40,380),(40,380),(0,420),(-22,290),(22,290)),col=LILY,shade=(206,212,234),ink=(96,92,130)):
     for a,l in petals: s.petal((x,y),a,l*k,wide*k,col,shade,ink)
@@ -117,13 +120,16 @@ def c_return():
     k=1.95; im=paste(s.done('ic-c_return'),A,m,k,(round(430-240*k),round(590-740*k))); s=Sheet(im); bits(s,[(130,250,28,40),(250,120,20,-10),(860,800,28,60),(800,940,22,20),(110,900,24,80)],LILY,(130,120,150)); return s
 BLUE,WAT,WATD,FOAM,LINK=(112,146,194),(150,196,232),(84,136,196),(240,248,254),(46,70,120)
 def l_water():
-    s=Sheet(ground(BLUE,(512,540))); s.glow(512,540,360,(196,222,244),.6)
-    T,B=np.array((60,900.)),np.array((980,170.)); u=(T-B)/np.hypot(*(T-B)); n=np.array([-u[1],u[0]]); p=lambda a,b:tuple(B+u*a+n*b); L=np.hypot(*(T-B))
-    s.poly([p(-120,30),p(520,30),p(520,-30),p(-120,-30)],(62,66,96),(28,32,56),7)
-    for i,(r,col) in enumerate(((390,FOAM),(340,WATD),(272,FOAM),(232,WAT),(160,FOAM),(124,WATD),(60,FOAM))):
-        t=np.linspace(0,2*np.pi,140); wob=1+.018*np.sin(t*7+i); q=[(r*a*np.cos(v)*.62,r*a*np.sin(v)*1.0) for v,a in zip(t,wob)]; k=np.radians(-38); s.poly([(512+x*np.cos(k)-y*np.sin(k),536+x*np.sin(k)+y*np.cos(k)) for x,y in q],col,LINK if i==0 else None,7)
-    s.poly([p(590,34),p(L-150,34),p(L-150,90),p(L,0),p(L-150,-90),p(L-150,-34),p(590,-34)],(74,78,110),(28,32,56),7); s.poly([p(590,0),p(L-150,0),p(L,0),p(L-150,-90),p(L-150,-34),p(590,-34)],(50,54,82))
-    bits(s,[(210,240,30,-30),(290,130,22,-10),(130,380,20,-50),(830,760,32,140),(900,640,22,120),(740,880,24,160),(400,70,16,0)],FOAM,LINK); return s
+    """The spear goes through water and hits nothing: open rings, a splash where it leaves."""
+    s=Sheet(ground(BLUE,(512,540))); s.glow(512,540,380,(190,218,244),.7); I=(28,32,56)
+    T,B=np.array((70,890.)),np.array((1010,140.)); u=(T-B)/np.hypot(*(T-B)); n=np.array([-u[1],u[0]]); p=lambda a,b:tuple(B+u*a+n*b); L=np.hypot(*(T-B)); k=np.radians(-38); C=(512,536)
+    def ring(r,w,col,ink,a0=0,a1=360,ph=0):
+        t=np.radians(np.linspace(a0,a1,160)); f=lambda R_:[(C[0]+x*np.cos(k)-y*np.sin(k),C[1]+x*np.sin(k)+y*np.cos(k)) for x,y in zip(R_*np.cos(t)*.50,R_*np.sin(t))]; wob=1+.022*np.sin(t*5+ph); h=w*(.65+.35*np.sin(t*2+ph)); s.poly(f(r*wob+h/2)+f(r*wob-h/2)[::-1],col,ink,5)
+    for r,w,ph in ((430,78,0),(300,88,1.5),(165,84,3)): ring(r,w,FOAM,LINK,90,270,ph); ring(r,w*.4,WAT,None,95,265,ph)
+    s.poly([p(-140,30),p(L-150,30),p(L-150,-30),p(-140,-30)],(74,78,110),I,7); s.poly([p(-140,0),p(L-150,0),p(L-150,-30),p(-140,-30)],(50,54,82)); s.poly([p(L-160,30),p(L-160,92),p(L,0),p(L-160,-92),p(L-160,-30)],(74,78,110),I,7); s.poly([p(L-160,0),p(L,0),p(L-160,-92),p(L-160,-30)],(50,54,82))
+    for r,w,ph in ((430,78,0),(300,88,1.5),(165,84,3)): ring(r,w,FOAM,LINK,-90,90,ph); ring(r,w*.4,WAT,None,-85,85,ph)
+    for a,l,w in ((-64,250,60),(-34,190,46),(30,200,46),(62,260,60)): v=np.radians(a); d=u*np.cos(v)+n*np.sin(v); o=np.array(C)+u*70; lens(s,tuple(o),tuple(o+d*l),w,FOAM,LINK,14*np.sign(a),5)
+    bits(s,[(150,560,26,-80),(330,880,28,170),(560,930,22,140),(130,400,18,-50),(860,760,26,120),(300,120,24,-20),(480,60,16,0)],FOAM,LINK); return s
 def rapier(s,hilt,tip,k=1.):
     H,T=np.array(hilt,float),np.array(tip,float); u=(T-H)/np.hypot(*(T-H)); n=np.array([-u[1],u[0]]); L=np.hypot(*(T-H)); p=lambda a,b:tuple(H+u*a*k+n*b*k); e=L/k
     s.poly([p(20,20),p(e-120,13),p(e,0),p(e-120,-13),p(20,-20)],(236,242,250),(40,52,88),6); s.poly([p(20,0),p(e,0),p(e-120,-13),p(20,-20)],(168,184,214)); s.poly([p(-190,15),p(0,18),p(0,-18),p(-190,-15)],(44,74,140),(24,34,70),6); s.shape([p(-232,0),p(-208,28),p(-180,0),p(-208,-28)],(226,232,244),(40,52,88),5)
@@ -135,14 +141,21 @@ def l_current():
     swirl(np.pi,64,WATD,LINK); rapier(s,(330,690),(960,76),1.25); swirl(0,70,WAT,LINK); swirl(0,34,FOAM,None)
     bits(s,[(180,560,28,-40),(120,700,20,-60),(460,900,28,130),(600,820,22,120),(760,560,20,40),(420,300,20,-30),(560,180,16,-10)],FOAM,LINK); return s
 def l_trust():
-    A=Image.open('out/fskl2-ok.png').convert('RGB'); s=Sheet(ground(BLUE,(512,560))); s.glow(512,600,430,(196,220,244),.7); im=s.done('ic-w-trust'); C=(512,860); m=Image.new('L',A.size); d=ImageDraw.Draw(m); d.ellipse((90,432,950,1290),fill=255)
-    a=np.asarray(A).astype(int); lum=a.mean(2); big=Image.new('RGB',(1024,1024)); big.paste(A,(0,-400)); M=Image.new('L',(1024,1024)); M.paste(m,(0,-400)); half=np.asarray(M).copy(); half[620:]=0
-    s=Sheet(im); c=(512,540); r=400; q=R(5); cuts=np.sort(np.radians(np.array([10,62,104,150,196,244,292,330])+q.randint(-6,6,8)))
-    for i in range(8):
-        a0,a1=cuts[i]+.045,(cuts[(i+1)%8]+(2*np.pi if i==7 else 0))-.045; mid=(a0+a1)/2; off=q.randint(14,58); o=(c[0]+off*np.cos(mid),c[1]+off*np.sin(mid)); f=lambda rr,k=0.:[(o[0]+rr*np.cos(t),o[1]+rr*np.sin(t)) for t in np.linspace(a0+k,a1-k,24)]
-        s.poly([o]+f(r),(92,112,152),(26,32,58),7); s.poly([(o[0]+46*np.cos(mid),o[1]+46*np.sin(mid))]+f(r-46,.03),(56,66,98),(26,32,58),5)
-    s.star(c[0],c[1],300,40,(246,251,255),(120,150,200),.2); rapier(s,(150,150),(610,640),1.0)
-    bits(s,[(900,170,30,30),(960,330,22,60),(830,80,20,10),(80,760,28,-60),(140,900,22,-30),(930,880,26,120)],(76,90,128),(26,32,58)); return s
+    """A round shield, hit off its middle: uneven pieces, some broken twice, rim with rivets, boss split."""
+    s=Sheet(ground(BLUE,(512,560))); s.glow(560,520,430,(200,224,246),.8); c=np.array((500.,560.)); r=410; h=np.array((590.,470.)); q=R(11); I=(26,32,58)
+    def edge(t):          # from the hit to the rim in direction t
+        u=np.array((np.cos(t),np.sin(t))); d=h-c; b=d@u; return h+u*(-b+np.sqrt(b*b-(d@d-r*r)))
+    ang=np.radians([-78,-40,12,48,88,128,158,196,236]); n=len(ang)
+    for i in range(n):
+        a,b=ang[i],ang[(i+1)%n]+(2*np.pi if i==n-1 else 0); m=(a+b)/2; go=np.array((np.cos(m),np.sin(m))); T=np.linspace(a,b,26); rim=[edge(t) for t in T]; A,B=rim[0],rim[-1]; ka,kb=q.uniform(.36,.62,2); jag=lambda u,v,k,o:tuple(u+(v-u)*k+np.array((-(v-u)[1],(v-u)[0]))/np.hypot(*(v-u))*o)
+        def piece(p,off): s.poly([tuple(np.array(v)+go*off) for v in p],(84,104,146),I,7); return off
+        ma,mb=jag(h,A,ka,0),jag(h,B,kb,0); mid=h+(np.array(edge(m))-h)*q.uniform(.40,.60)
+        o1,o2=q.randint(16,30),q.randint(38,74)
+        piece([tuple(h),jag(h,A,ka*.5,9),ma,tuple(mid),mb,jag(h,B,kb*.5,-9)],o1); s.poly([tuple(np.array(v)+go*o1+(h+(mid-h)*.6-np.array(v))*.16) for v in [tuple(h),ma,tuple(mid),mb]],(56,66,98))
+        out=[ma]+[tuple(v) for v in rim]+[mb,tuple(mid)]; piece(out,o2); inn=[c+(v-c)*.84 for v in rim]; s.poly([tuple(np.array(v)+go*o2) for v in [ma]+[tuple(v) for v in inn]+[mb,tuple(mid)]],(56,66,98),I,5)
+        for v in rim[5:-4:8]: w=c+(v-c)*.92+go*o2; s.shape([(w[0]-11,w[1]),(w[0],w[1]-11),(w[0]+11,w[1]),(w[0],w[1]+11)],(196,206,226),I,3)
+    s.star(h[0],h[1],270,34,(246,251,255),(120,150,200),.2); rapier(s,(150,40),(690,575),1.0)
+    bits(s,[(930,150,30,30),(975,330,22,60),(60,820,28,-60),(120,930,20,-30),(950,900,26,120),(40,300,18,-40)],(76,90,128),I); return s
 def l_smile():
     A=Image.open('out/fskl3-ok.png').convert('RGB'); m=grab(A,[(60,480),(110,410),(200,392),(290,420),(340,500),(344,760),(300,870),(200,905),(100,860),(50,800),(66,640)],41); s=Sheet(ground(BLUE,(512,520))); s.glow(520,480,380,(200,224,246),.7); s.shape([(120,1060),(150,860),(320,770),(512,800),(704,770),(874,860),(904,1060)],(58,70,104),(26,32,58),7); im=paste(s.done('ic-w-smile'),A,m,1.72,(170,-520)); s=Sheet(im)
     lens(s,(70,520),(960,420),104,FOAM,LINK,300,7); lens(s,(130,560),(900,470),40,WAT,None,296)          # the smile: one curved cut
@@ -150,7 +163,7 @@ def l_smile():
     for a in range(0,360,60): s.petal((x,y),a+12,170,46,LILY,(204,214,238),(70,84,130))
     for a in (40,130,220,310): v=np.radians(a); s.d.line(s.z([(x,y),(x+58*np.cos(v),y+58*np.sin(v))]),fill=(206,170,80),width=9)
     bits(s,[(120,330,28,-30),(200,200,20,-10),(900,640,28,120),(860,780,20,150),(90,700,18,-70)],FOAM,LINK); return s
-ALL=dict(n_dome=n_dome,e_shadow=e_shadow,e_scale=e_scale,e_half=e_half,e_circle=e_circle,n_dragon=l_dragon,c_third=c_third,c_sanct=c_sanct,c_vow=c_vow,c_return=c_return,w_water=l_water,w_current=l_current,w_trust=l_trust,w_smile=l_smile)
+ALL=dict(n_fist=n_fist,n_dome=n_dome,e_shadow=e_shadow,e_scale=e_scale,e_half=e_half,e_circle=e_circle,n_dragon=l_dragon,c_third=c_third,c_sanct=c_sanct,c_vow=c_vow,c_return=c_return,w_water=l_water,w_current=l_current,w_trust=l_trust,w_smile=l_smile)
 if __name__=='__main__':
     names=sys.argv[1:] or list(ALL); o=Image.new('RGB',(5*404,-(-len(names)//5)*304),(20,22,32))
     for i,n in enumerate(names):
