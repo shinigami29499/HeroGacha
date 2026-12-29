@@ -9,7 +9,7 @@ Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · 
 - **The owner is away for the day** ("U work, dont ask me shit"): decide everything here.
 - **No dotnet build, simulator or Unity while `D:/AnimeArt/HeroGacha/work/heavy.lock` is there** (1.26 is being built). Never take it from the release lead.
 - **Plan:** [x] sizes in code, [x] story talk in code (both not compiled), [ ] compile, [ ] Unity: "buttons and menus", "bottom row", "playground", "camera drag", pictures before and after, [ ] READY to the main session (`orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`) with the paths of the pictures.
-- **Done:** 1.26 is joined in; small interface, story scene, title and result compiled at `475b4d77`. After that the hero page was rebuilt from the owner's phone pictures (brief `D:/AnimeArt/HeroGacha/work/briefs/interface-turn-2.md`; rule: `Design/UI.md`, "Where a hero stands"). The hero page is not compiled yet, and nothing has run in Unity.
+- **Done:** 1.26 is joined in; small interface, story scene, title and result compiled at `475b4d77`. After that the hero page was rebuilt from the owner's phone pictures (brief `D:/AnimeArt/HeroGacha/work/briefs/interface-turn-2.md`; rule: `Design/UI.md`, "Where a hero stands"). All of it compiles, the simulator builds; nothing has run in Unity.
 - **Next step:** the release lead (`orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`) builds 1.26.1 and sends a message when the Unity window is free; we are first. Compile as soon as `heavy.lock` is gone, join main, send them the commit, then the Unity run and the pictures from after (`D:/AnimeArt/HeroGacha/interface/small/`, those from before are in `before/`). `Assets/Game/HudSize.cs` still needs its `.meta` from Unity.
 
 ## Stopped here, 29 December, 08:27 (the Claude app lead; older than "Now")
@@ -174,7 +174,7 @@ Small fault left: with a skill row open in the playground the list can end well 
 - Outside Unity: `bash Tools/compile.sh`, `D:/AnimeArt/env/Scripts/python.exe Tools/comments.py`, `bash Tools/sim/run.sh build`.
 - Unity turn, booked with the release lead: take `D:/AnimeArt/HeroGacha/work/heavy.lock` with `who.txt`; in `E:/Project/HeroGacha` `git checkout -B unity-turn main`, merge your branch; start Unity and wait until `bash Tools/live.sh state` answers before any other command; `live.sh stop` before `refresh`; `live.sh touch "buttons and menus"` (more parts: `status`, `playground`, `text`, `celeste`, `lin`, `teams`); wait for `touch: end of` in `Logs/demo/log.txt`; count `WRONG` there and `Exception|error CS` in `Logs/editor.log`; look at the pictures. Then `stop`, `git checkout main`, remove your own lock, send the release lead READY with the commit and patch note lines. Never commit or throw away what lies uncommitted in the main folder.
 - Many touch places "WRONG" at once (such as `tab 187 x 120`) means the Unity window is too narrow (it was snapped to half the screen on 28 December): make it wide and run again.
-- A new thing needs a help entry (ask the writer). Saved settings live in `Saved.cs`. A new movement on a page goes into `Moving()` in `HudRest.cs`. A place to touch is at least 144 canvas units; pages are 1080 units high.
+- A new thing needs a help entry (ask the writer). Saved settings live in `Saved.cs`. A new movement on a page goes into `Moving()` in `HudRest.cs`. A place to touch is at least `Finger` (a row `RowOf`), pages are `PageH` units high (`Assets/Game/HudSize.cs`).
 
 The sections below are history.
 
