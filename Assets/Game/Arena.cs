@@ -130,6 +130,17 @@ public class Arena : MonoBehaviour
         }
     }
 
+    /// <summary>While both teams come in: half way between the outermost of them, the enemies counted where they are going to stand. None: they fight already, or no enemy is there yet.</summary>
+    public static float? Between
+    {
+        get
+        {
+            if (Fighting || Playground.On) return null; float left = 99, right = -99; bool foes = false;
+            foreach (var f in Fighter.All) if (f.Alive) { float x = f.transform.position.x; if (f is Foe o) { x = o.Spot.x; foes = true; } left = Mathf.Min(left, x); right = Mathf.Max(right, x); }
+            return foes ? (left + right) / 2 : null;
+        }
+    }
+
     static bool Stand() { foreach (var f in Fighter.All) if (f is Foe { Settled: false }) return false; return true; }
     /// <summary>Somebody already stands before an enemy, because a check led her there: no more waiting.</summary>
     static bool Touching() { foreach (var f in Fighter.All) if (f is Foe && f.Alive) foreach (var h in Hero.Team) if (h.Alive && (h.transform.position - f.transform.position).sqrMagnitude < 4) return true; return false; }
