@@ -163,6 +163,7 @@ CrushLands-2 | doors.wav | 11.14 |  | 0 | 1540 | 0.8
 CrushLands-2 | stonesteel.wav | 0 |  | -5 | 4400 | 0.6
 CrushLands-2 | rocks.wav | 2.6 | 0.1 | -6 | 5500
 Press-1 | chess.wav | 1.99 |  |  |  | 1.12
+Press-1 | wooddrop.wav | 0.06 | 0.009 | -3 | 4500 | 1.2
 Press-2 | chess.wav | 1.99 |  |  |  | 0.9
 Press-3 | chess.wav | 1.99
 Victory-1 | atmos.wav | 2 |  | -7 | 8800
@@ -183,14 +184,14 @@ Critical-3 | woodcrash.wav | 0.12 |  | 0 | 7700 | 1
 Critical-3 | flesh.wav | 9.77 |  | -2 | 4840
 Critical-3 | gore.wav | 4.61 |  | -4 | 1540
 Block-1 | gore.wav | 2.25 |  | 0 | 1760
-Block-1 | box.wav | 0.28 |  | -3 | 2640 | 0.9
-Block-1 | stonesteel.wav | 0 |  | -9 | 3300 | 0.7
+Block-1 | box.wav | 0.28 |  | -2 | 2640 | 0.9
+Block-1 | stonesteel.wav | 0 | 0.008 | -5 | 4100 | 0.7
 Block-2 | gore.wav | 4.61 |  | 0 | 1760
-Block-2 | box.wav | 0.28 |  | -3 | 2640 | 0.98
-Block-2 | stonesteel.wav | 0 |  | -9 | 3300 | 0.7
+Block-2 | box.wav | 0.28 |  | -2 | 2640 | 0.98
+Block-2 | stonesteel.wav | 0 | 0.013 | -4 | 4100 | 0.7
 Block-3 | gore.wav | 16.6 |  | 0 | 1760
-Block-3 | box.wav | 0.28 |  | -3 | 2640 | 1.06
-Block-3 | stonesteel.wav | 0 |  | -9 | 3300 | 0.7
+Block-3 | box.wav | 0.28 | 0.006 | -3 | 2640 | 1.06
+Block-3 | stonesteel.wav | 0 | 0.004 | -3 | 4100 | 0.7
 Evade-1 | whfast.wav | 0.42 |  | 0 | 4200 | 1
 Evade-1 | glove.wav | 6.2 |  | -8 | 7700
 Evade-2 | whwater.wav | 1.4 |  | 0 | 6600 | 1.2
