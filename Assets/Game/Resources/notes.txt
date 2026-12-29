@@ -1,3 +1,80 @@
+# 31 1.26.4 2026-12-29
+## Fight
+- Columns now give bonuses: 40 shared defense stacks in 1, 30 attack stacks each in 2, 25% faster mana in 3.
+- Columns 2 and 3 need a living hero in front. A column now holds three at most, and extra heroes move over.
+- Story: chapters 3 to 8 are now stronger.
+## Screens
+- Sound: the places and the weather can now be heard, with their own volume, and fight sounds are clearer.
+- The world: it now has seven pages, with the realms of Argenmere and Orisande.
+- The hero stories and the text of chapter 7 are new.
+
+# 30 1.26.3 2026-12-29
+## Heroes
+- Every player now has Lin, Celestia and Lielle. Add them to your team with Choose heroes on the Team page.
+- Lin, Lielle and Celestia: each now leaves her own trail on quick moves: embers, water drops, or light and petals.
+
+# 29 1.26.2 2026-12-29
+## Screens
+- Text, buttons and bars are now smaller, in menus and in fights, so you see more of the picture.
+- Story: the talks now take place in a temple court with lanterns, and the text box is gone.
+- Hero page: every hero now stands in the same place, and you see her whole card picture.
+- Victory and defeat: the white board is gone, and your hero now stands in the temple court.
+- Title screen: the painted view from the home screen now lies behind the heroes.
+
+# 28 1.26.1 2026-12-29
+- Sound: you now also hear rewards, level ups, a new hero, a lost fight, a falling giant and Lielle's attacks.
+## Heroes
+- Lielle: her skirt no longer collapses, and now hangs as it should.
+- Celestia: her four skills have new pictures.
+- Lin and Celestia: their card pictures are now sharper.
+
+# 27 1.26 2026-12-29
+- Lielle: a new assassin you can draw with recruit tickets. Recruiting and the gem shop are now open.
+- Sound: fights and buttons can now be heard. Switch it off or turn it down in Settings.
+## Heroes
+- Lin: her chance to evade is now 25% instead of 40%.
+- Lin, Fire Dome: she can use it again after 10 seconds instead of 7.
+## Fight
+- Attack and defense bonuses are now stacks. Each stack is worth 1%, and plus and minus cancel out.
+- Ultimates: slide from the picture onto the field to choose where yours goes.
+
+# 26 1.25.1 2026-12-29
+- Home: the first screen is now one painted view, with the menu at its right edge.
+## Heroes
+- Lin, Rising Flame: fire now closes around her fists and feet, and flows out behind her blows.
+- Lin, Fire Dome: it is now a ball of fire that climbs from the ground, and you still see who is inside.
+- Lin: a new card picture, with her dragon as a ring around her.
+- Lin: when she leads the team, her steps now leave low flames from her first hit on.
+## Fight
+- Heavy blows: broken ground, with its craters, slabs and cracks, now shows on phones too.
+
+# 25 1.25 2026-12-29
+- Story: your heroes now talk before and after the fight of each chapter.
+## Fight
+- Crushing blow: a new slow attack that block and evade cannot stop. Any ultimate that hits will interrupt it.
+- Chapters: each one now brings something new to its fight, from a first giant to lights you must protect.
+- Tap an enemy to send your free heroes to it.
+- AUTO: your heroes now wait for a good moment to use their ultimates.
+- Enemies: the Unquiet now have bodies of their own, in a cold blue-green light.
+
+# 24 1.24 2026-12-29
+- Your progress is now saved, and story fights give coins and training books to level up your heroes.
+- Missions, mail and a daily gift are new, and give you more coins and training books.
+- Story: each chapter now opens when you win the fight before it.
+## Heroes
+- Celestia, Unbroken Vow: after it she now moves to a safe place and pushes back enemies three times.
+- Celestia, Sanctuary: it is now smaller, the size of Lin's dome, so it reaches fewer enemies.
+- Lin: her fire is new, with moving flames, smoke and embers.
+
+# 23 1.23 2026-12-29
+## Heroes
+- Lin: a new card picture. It is a still picture now, and the moving card is gone.
+- Celestia: a new card picture.
+## Screens
+- Hero cards have a new shape, and the screens that show them are fitted to it.
+- The main orange button is now the same size on every page, so Story and Resume are smaller.
+- Fight: each hero's face is now shown closer and at the same size, and the skill pictures are sharper.
+
 # 22 1.22 2026-12-28
 - The game has a new name: Afterquiet.
 ## Screens

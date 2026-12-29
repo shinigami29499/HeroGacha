@@ -3,7 +3,7 @@ The originals are only read. After a change run it again and let Unity import th
 
   fight.png     all that the fight and the page of the team positions show, one sheet of 1024 x 1024. Its fields are the same for every hero and stand in Hud.cs (Pictures):
                 five portraits, five bands with the eyes for the call of the ultimate, the skill and the ultimate as squares with the face or the main sign in the middle, the ultimate also as a small card
-  portrait.png  the large card of the hero page
+  portrait.png  the large card of the hero page, in the shape of the hero's card: 5:7 (668 x 936); the same for every hero
                 Where the card moves (moving.py) it is one moment of the same loop, so both fit over each other
   skill0-3.png  the four skills of the hero page as squares, in the order of Kit.skills; the skill and the ultimate look the same on the tiles of the fight
 
@@ -18,19 +18,20 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "Assets/UI/Resources/Cards"
 HEROES = {
-    "lin": dict(
-        faces=[("moving/still", (176, 87, 284, 425)), ("portrait2", (290, 170, 560, 837)), ("portrait3", (290, 130, 600, 897)), ("portrait4", (310, 110, 600, 897)), ("portrait5", (290, 180, 560, 837))],
-        eyes=[("moving/still", (152, 205, 341, 126)), ("portrait2", (205, 365, 700, 258)), ("portrait3", (190, 350, 700, 258)), ("portrait4", (310, 385, 700, 258)), ("portrait5", (205, 370, 700, 258))],
-        portrait=("moving/still", (0, 0, 720, 1247)), cards=[("rising-square", (40, 0, 680, 680)), ("dome-square", (0, 0, 1024, 1024)), ("ember-square", (0, 0, 1024, 1024)), ("dragon-square", (0, 0, 1024, 1024))], ultimate=("dragon", (200, 50, 920, 1369))),
-    "celeste": dict(
-        faces=[("portrait", (250, 155, 600, 897)), ("portrait2", (279, 203, 600, 897)), ("portrait3", (241, 238, 600, 897)), ("portrait4", (353, 230, 600, 897)), ("portrait5", (283, 296, 600, 897))],
-        eyes=[("portrait", (198, 329, 700, 258)), ("portrait2", (228, 359, 700, 258)), ("portrait3", (191, 415, 700, 258)), ("portrait4", (303, 440, 700, 258)), ("portrait5", (233, 465, 700, 258))],
-        ultimate=("return", (116, 340, 920, 1369)),
-        portrait=("moving/still", (0, 0, 720, 1247)), cards=[("third", (60, 170, 1000, 1000)), ("sanctuary-square", (0, 0, 2048, 2048)), ("vow-square", (0, 0, 2048, 2048)), ("return-square", (0, 0, 2048, 2048))]),
+    "lin": dict(          # her 5:7 card ("card"), 720 x 1008: one face and one band of the eyes for all five places
+        faces=[("card", (226, 166, 193, 289))], eyes=[("card", (183, 249, 280, 103))], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936),
+        cards=[("rising-square", (0, 0, 512, 512)), ("dome-square", (0, 0, 512, 512)), ("ember-square", (0, 0, 512, 512)), ("dragon-square", (0, 0, 512, 512))], ultimate=("dragon-square", (92, 0, 344, 512))),
+    "lielle": dict(       # her 5:7 card, as Lin's
+        faces=[("card", (242, 104, 192, 288))], eyes=[("card", (201, 186, 290, 107))], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936),
+        cards=[("water-square", (0, 0, 512, 512)), ("current-square", (0, 0, 512, 512)), ("trust-square", (0, 0, 512, 512)), ("smile-square", (0, 0, 512, 512))], ultimate=("smile-square", (62, 0, 344, 512))),
+    "celeste": dict(      # her 5:7 card, the version the owner picked (B): one face and one band of the eyes for all five places, as Lin's
+        faces=[("card", (259, 91, 214, 319))], eyes=[("card", (225, 186, 280, 103))],
+        ultimate=("return-square", (104, 0, 344, 512)),
+        portrait=("card", (0, 0, 720, 1008)), shape=(668, 936), cards=[("third-square", (0, 0, 512, 512)), ("sanctuary-square", (0, 0, 512, 512)), ("vow-square", (0, 0, 512, 512)), ("return-square", (0, 0, 512, 512))]),
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
-PORTRAIT, SQUARES = (668, 1156), [(176, 176), (440, 440), (176, 176), (440, 440)]       # about 1.33 times the place on a screen 1080 high; multiples of four, else the PC cannot compress them
+PORTRAIT, SQUARES = (668, 1156), [(512, 512)] * 4                                        # the skill page shows them 480 pixels wide on a sharp phone; multiples of four, else the PC cannot compress them
 
 
 def cut(hero, what, size):
@@ -117,6 +118,7 @@ if __name__ == "__main__":
         def put(key, what):
             x, y, w, t = place[key]; one = np.pad(np.asarray(cut(hero, what, (w, t))), ((2, 2), (2, 2), (0, 0)), "edge"); sheet.paste(Image.fromarray(one), (x - 2, y - 2))      # two points of edge, so that no neighbour shines through
         for i in range(5): put(f"face{i}", h["faces"][i % len(h["faces"])]); put(f"eyes{i}", h["eyes"][i % len(h["eyes"])])
-        put("skill", h["cards"][1]); put("ultimate", h["ultimate"]); put("great", h["cards"][3]); fight = save(sheet, OUT / hero / "fight.png")
-        page = save(cut(hero, h["portrait"], PORTRAIT), OUT / hero / "portrait.png") + sum(save(cut(hero, c, SQUARES[i]), OUT / hero / f"skill{i}.png") for i, c in enumerate(h["cards"]))
+        if h["cards"]: put("skill", h["cards"][1]); put("ultimate", h["ultimate"]); put("great", h["cards"][3])
+        fight = save(sheet, OUT / hero / "fight.png")
+        page = save(cut(hero, h["portrait"], h.get("shape", PORTRAIT)), OUT / hero / "portrait.png") + sum(save(cut(hero, c, SQUARES[i]), OUT / hero / f"skill{i}.png") for i, c in enumerate(h["cards"]))
         print(f"  in the fight {fight / 1048576:.2f} MB, hero page {page / 1048576:.2f} MB more while it is open")

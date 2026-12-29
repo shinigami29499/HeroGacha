@@ -143,7 +143,7 @@ public class Weather : MonoBehaviour
 
     void Impact()
     {
-        Fx.Struck(foot, true); var by = Hero.One; if (!by) return;
+        Surroundings.Thunder(); Fx.Struck(foot, true); var by = Hero.One; if (!by) return;
         foreach (var f in Fighter.All.ToArray())
         {
             if (!f.Alive || f.Safe) continue; var d = f.transform.position - foot; d.y = 0; if (d.magnitude > Reach) continue; var high = f.Drawn + Vector3.up * .7f;

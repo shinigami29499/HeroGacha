@@ -48,7 +48,9 @@ There is a village on the border of the two kingdoms. The maps of Argenmere show
 
 Something older than any kingdom lay asleep beneath it. When the world was new, there was a first fire, and every other fire was lit from it. It went out when the magic went, all but one ember, deep in the ash of that hearth and too small for anyone to miss. There it slept through the long quiet. Then magic awakened, and the spirit of the ember awoke with it, alone in the dark, and it was cold. It waited for someone who would be kind to a small thing, and the one who came was Lin.
 
-It gave her its blessing, and it gave her all of it at once. It had been an ember for so long that it had forgotten how great a fire it came from. By morning her teacher was dead and the house was ash. The village called it a curse, and Lin believed them. The ember has never left her since. It has no words to tell her what it is, or how sorry, so it keeps her warm.
+It gave her its blessing, and it gave her all of it at once. It had been an ember for so long that it had forgotten how great a fire it came from. It killed her teacher and burned the house to ash, and its light called the Unquiet, who hate every light. By morning they had broken the whole village. The people called it a curse, and Lin believed them.
+
+That was fifty years ago. The ember has never left her since. It has no words to tell her what it is, or how sorry, so it keeps her warm. It knows nothing of years, and whatever it keeps warm, it keeps as it is. Lin still has the face she had that night.
 
 ### The first dawn
 
@@ -100,7 +102,7 @@ Three parts for each hero, each a heading of one or two words and at most 160 ch
 War took her family while she was still small. A martial artist took her in, and under that one steady roof she learned to have a home again.
 
 **Path**
-Then the last ember of the first fire awakened in her. It took her teacher and her house, and when the flames died, the village turned its back.
+Fifty years ago the last ember of the first fire awoke in her. It took her teacher and her house, and the village turned its back. She has not aged since.
 
 **Heart**
 She walks alone and tries to be hard as stone. Yet her heart is gentle as a warm sun, and small things are very dear to her.
@@ -194,13 +196,15 @@ I have never told anyone that before.
 
 ## Heroes, the long version
 
+The background of each hero, for us. The pages of Story mode are their own texts and stand in `Assets/Game/Resources/chapters.txt`; if something changes here, look there as well.
+
 ### Lin
 
 Lin was still small when war swept through her life and left her without a family. A martial artist took her in and raised her, and for a while the world was kind to her again.
 
-Then the power awakened. It came as fire, and it came from her. Before it was done, the one who had raised her was dead, and the house that had sheltered her was ash. The whole village saw what her fire had left behind, and turned its back.
+Then, fifty years ago, the power awakened. It came as fire, and it came from her. Before it was done, the one who had raised her was dead, and the house that had sheltered her was ash. Its light called the Unquiet, and by morning the village lay broken. Those who were left looked at Lin, and turned their backs.
 
-So she stands alone. She is a warrior now, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
+So she stands alone, and the years pass her by without touching her. She is a warrior now, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
 
 ### Celestia
 

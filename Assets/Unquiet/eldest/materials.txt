@@ -1,0 +1,1 @@
+N00_Unquiet_PLAIN=palette.png

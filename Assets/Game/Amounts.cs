@@ -1,0 +1,56 @@
+/// <summary>Every amount of the game outside the fight, in one table (rules: Teams/confirmed/game-rules.md). The amounts are plain starting ones, easy to change; no other file holds a price, a reward or a number of a level.</summary>
+public static class Amounts
+{
+    /// <summary>The most of anything the player can have; sums stop here.</summary>
+    public const int Max = 999999999;
+
+    /// <summary>Lielle is in the game: she has her page, every draw may bring her, and she can stand in the team. All of it follows her own body (LielleMoves.OwnBody), so that no version offers half of her.</summary>
+    public static readonly bool Lielle = LielleMoves.OwnBody;
+    /// <summary>Recruiting and the gem shop are open. They come with Lielle (coordinator, 28 December 2026): without her every draw gives shards that have no use. False also hides gems, tickets and shards, which are only good for them, and gives something useful in the two missions that would give a ticket.</summary>
+    public static readonly bool Recruiting = Lielle;
+
+    // A new player.
+    public const int Coins = 1000, Gems = 100, Tickets = 3, Books = 5;
+    /// <summary>The heroes a new player has.</summary>
+    public static readonly Job[] Starts = { Job.Warrior, Job.Healer };
+    /// <summary>The heroes that are built: every draw picks one of these, each with the same chance.</summary>
+    public static readonly Job[] Built = Lielle ? new[] { Job.Warrior, Job.Healer, Job.Assassin } : new[] { Job.Warrior, Job.Healer };
+    /// <summary>Everybody has every built hero, new players and those who play already (owner, 29 December 2026: "Unlock all hero"). False: only those of Starts, the others come out of draws; whoever has one keeps her.</summary>
+    public static readonly bool Unlocked = true;
+    /// <summary>The heroes everybody has without a draw.</summary>
+    public static Job[] Given => Unlocked ? Built : Starts;
+    /// <summary>The five places of the team as long as the player has not chosen.</summary>
+    public static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer };
+
+    // Levels: raising from level L to L + 1 costs RaiseCoins x L coins and 1 + L / BookEvery books (whole numbers).
+    public const int Top = 30, RaiseCoins = 100, BookEvery = 10;
+    /// <summary>What each level above 1 adds to attack and health: a part of the level 1 value.</summary>
+    public const float Gain = .03f;
+
+    /// <summary>Shards for a second copy of a hero.</summary>
+    public const int Shards = 20;
+
+    // Story: the chapters, the rounds of the fight after the first one and after every other one; every so many rounds a giant comes (in the endless fight too).
+    public const int Chapters = 8, FirstFight = 3, StoryFight = 5, GiantEvery = 5;
+    public const int RoundCoins = 50, GiantBooks = 1, GiantFirst = 3, GiantGems = 10;
+    // GiantBooks: every win over a giant; GiantFirst: the first one instead. FirstCoins: with the first win over the giant of a chapter, times the chapters before it.
+    // Together with the start, the welcome letter and the rounds this raises three heroes by one level before each new chapter, without any mission or gift; ProgressCheck counts it.
+    public const int FirstCoins = 250;
+
+    /// <summary>A day begins at this hour of local time.</summary>
+    public const int DayStarts = 4;
+
+    public static readonly Reward[] Gift = { new(Reward.Of.Coins, 200), new(Reward.Of.Books, 1) };
+
+    // Missions: how often something has to be done, and what it gives. The last daily one is for taking all the other three.
+    public const int MissionRounds = 5, MissionGiants = 1, MissionRaises = 1;
+    public static readonly Reward[] ForRounds = { new(Reward.Of.Coins, 200) }, ForGiant = { new(Reward.Of.Books, 1) }, ForRaise = { new(Reward.Of.Coins, 100) }, ForAll = { Recruiting ? new(Reward.Of.Tickets, 1) : new(Reward.Of.Books, 1) }, ForFirstChapter = { Recruiting ? new(Reward.Of.Tickets, 1) : new(Reward.Of.Coins, 200) };
+
+    public static readonly Letter[] Mail = { new("welcome", new Reward[] { new(Reward.Of.Tickets, 3), new(Reward.Of.Coins, 500) }) };
+
+    public static readonly Good[] Shop =
+    {
+        new("book", new(Reward.Of.Coins, 300), new Reward[] { new(Reward.Of.Books, 1) }),
+        new("ticket", new(Reward.Of.Gems, 100), new Reward[] { new(Reward.Of.Tickets, 1) }),
+    };
+}

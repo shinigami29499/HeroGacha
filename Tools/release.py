@@ -1,5 +1,6 @@
 """Ships a build to the phones. Only the main session runs it, on the tested and committed state of main:
     python Tools/release.py "What is new" ["another line" ...]
+                                            The version is the next one (1.24, then 1.25). With --point in front it is a part of the last one (1.25, then 1.25.1).
                                             An argument like "## Heroes" is the heading of the lines behind it and does not count as a line.
     python Tools/release.py --check         looks whether everything is there, also the download address from outside; builds nothing
     python Tools/release.py --windows       the Windows program of the last version again (a release makes it by itself, after the phones have theirs)
@@ -23,8 +24,8 @@ WAITS, COPIES = (0, 2, 4, 8, 16, 30), 3          # seconds before each look at a
 PACKAGE, KEEP, FREE_GB, MINUTES = "com.herogacha.game", 5, 6, 90
 # What the open window writes by itself. The scene and the stage are built anew in the copy; the assistant in Packages must stay out.
 UNITYS = re.compile(r"^(Assets/Scenes/|Assets/Stage/Arena\.asset|ProjectSettings/|Packages/)|\.meta$")
-OURS = re.compile(r"^HeroGacha-1\.([1-9]\d{0,5})\.apk$")
-FOLDER = re.compile(r"^1\.([1-9]\d{0,5}) \([\d-]+\)$")          # "1.12 (2026-12-27)"
+OURS = re.compile(r"^HeroGacha-1\.([1-9]\d{0,5})(?:\.[1-9]\d?)?\.apk$")          # "HeroGacha-1.12.apk", "HeroGacha-1.25.1.apk"
+FOLDER = re.compile(r"^1\.([1-9]\d{0,5})(?:\.[1-9]\d?)? \([\d-]+\)$")          # "1.12 (2026-12-27)"
 
 
 class Stop(Exception):
@@ -115,10 +116,26 @@ def missing():
     return out
 
 
+def last_note(place=PLACE):
+    try:
+        with open(place + "/android.json", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
 def newest():
-    """The highest build that was ever handed out, so that no number comes twice."""
+    """The highest build that was ever handed out, so that no number comes twice. A version's name holds the number of its build only up to 1.25; the note of the download server holds the true one."""
     names = [(p, f) for d, p in ((DRIVE + "/App versions", FOLDER), (PLACE, OURS)) if os.path.isdir(d) for f in os.listdir(d)]
-    return max((int(m[1]) for p, f in names if (m := p.match(f))), default=0)
+    return max([int(m[1]) for p, f in names if (m := p.match(f))] + [int(last_note().get("build", 0))], default=0)
+
+
+def following(last, point):
+    """The name after this one: 1.24 and 1.25.2 are followed by the next number, or with point by the next part of the same one."""
+    parts = [int(x) for x in last.split(".")]
+    if point:
+        return f"1.{parts[1]}.{parts[2] + 1 if len(parts) > 2 else 1}"
+    return f"1.{parts[1] + 1}"
 
 
 def fresh_copy(commit, version, notes):
@@ -165,6 +182,9 @@ def unity(target="Android", method="Release.Batch", answer="result.txt", journal
         lines = open(log, encoding="utf-8", errors="replace").read().splitlines() if os.path.exists(log) else []
         found = [l for l in lines if re.search(r"error CS|Shader error|BuildFailedException|^Error|FAILURE:|What went wrong|OutOfMemory", l)]
         raise Stop(said + "\n" + "\n".join(dict.fromkeys(found[-15:])) + f"\nLog: {log}")
+    # A shader of the game that does not compile leaves a hole on the phone, and Unity builds on all the same.
+    bad = [l for l in open(log, encoding="utf-8", errors="replace").read().splitlines() if l.startswith("Shader error in 'Game/")]
+    need(not bad, "a shader of the game does not compile:\n" + "\n".join(dict.fromkeys(bad[:6])) + f"\nLog: {log}")
     return said
 
 
@@ -208,14 +228,17 @@ def publish(apk, version, notes, place=PLACE):
     file = f"HeroGacha-{version['name']}.apk"
     shutil.copyfile(apk, f"{place}/{file}.part")
     os.replace(f"{place}/{file}.part", f"{place}/{file}")
-    old = sorted((f for f in os.listdir(place) if OURS.match(f) and f != file), key=lambda f: -int(OURS.match(f)[1]))
+    last = last_note(place)          # it knows the build of every file it names
+    known = {int(b): f for b, f in {**last.get("older", {}), **({str(last["build"]): last["file"]} if "file" in last else {})}.items()}
+    older = [(b, f) for b, f in sorted(known.items(), reverse=True) if f != file and b != version["build"] and os.path.exists(f"{place}/{f}")][:KEEP - 1]
     note = {**version, "file": file, "size": os.path.getsize(f"{place}/{file}"), "sha256": sha256(f"{place}/{file}"), "notes": told(notes)[:TOLD],
-            "older": {OURS.match(f)[1]: f for f in old[:KEEP - 1]}}
+            "older": {str(b): f for b, f in older}}
     need(note["sha256"] == sha256(apk), "the copy differs from the file")
     with open(place + "/android.json.new", "w", encoding="utf-8", newline="\n") as f:
         json.dump(note, f, ensure_ascii=False)
     rename(place + "/android.json.new", place + "/android.json")          # the server may hold the old one for a moment
-    for f in old[KEEP - 1:]:
+    kept = {file, *(f for _, f in older)}
+    for f in [f for f in os.listdir(place) if OURS.match(f) and f not in kept]:
         try:
             os.remove(f"{place}/{f}")
         except PermissionError:          # a phone is loading it; it goes with the next release
@@ -364,7 +387,7 @@ def pack(folder, out, top):
 def windows(version):
     """Builds what lies in the second copy for Windows and puts the zip beside the APK of this version, and the newest again into Latest."""
     there = DRIVE + "/App versions"
-    folder = next((f"{there}/{f}" for f in os.listdir(there) if (m := FOLDER.match(f)) and int(m[1]) == version["build"]), None)
+    folder = next((f"{there}/{f}" for f in os.listdir(there) if FOLDER.match(f) and f.startswith(version["name"] + " (")), None)
     need(folder, f"the drive has no folder of {version['name']}")
     began = time.time()
     said = unity("Win64", "Release.Windows", "result-windows.txt", "windows.log")
@@ -394,11 +417,12 @@ def version_in(folder):
         return json.load(f)
 
 
-def deliver(news):
+def deliver(news, point):
     """A file that was built and signed, but did not reach the drive."""
     version, signed = version_in(COPY), COPY + "/Build/HeroGacha-signed.apk"
     build = max(version_in(HERE)["build"], newest()) + 1
-    need(version == {"build": build, "name": f"1.{build}"}, f"the last build is {version['name']}, but 1.{build} would be next")
+    name = following(version_in(HERE)["name"], point)
+    need(version == {"build": build, "name": name}, f"the last build is {version['name']}, but {name} (build {build}) would be next")
     commit = git("rev-parse", "HEAD", at=COPY)
     need(subprocess.run(["git", "-C", MAIN, "merge-base", "--is-ancestor", commit, "main"], capture_output=True).returncode == 0, f"the commit of the build, {commit[:7]}, is not in main")
     with open(COPY + "/Build/result.txt", encoding="utf-8") as f:
@@ -429,19 +453,21 @@ def main(args):
         need(free_memory() >= FREE_GB, f"only {free_memory():.1f} GB of memory free, {FREE_GB} are needed")
         windows_again()
         return 0
+    point = args[:1] == ["--point"]
+    args = args[1:] if point else args
     built = args[:1] == ["--deliver"]
     news = args[1:] if built else args
     lines = [a for a in news if not heading(a)]
     need(1 <= len(lines) <= 6 and all(0 < len(a) <= 120 and not a.startswith("-") for a in lines) and not any(set("<>\n") & set(a) for a in news),
          "say what is new in one to six lines of at most 120 letters, for players; headings (\"## Heroes\") do not count")
     if built:
-        deliver(news)
+        deliver(news, point)
         return 0
     out = missing()
     need(not out, "\n".join(out))
     commit = git("rev-parse", "HEAD")
     build = max(version_in(MAIN)["build"], newest()) + 1
-    version = {"build": build, "name": f"1.{build}"}
+    version = {"build": build, "name": following(version_in(MAIN)["name"], point)}
     print(f"Building {version['name']} from {commit[:7]}", flush=True)
     began = time.time()
     notes = with_notes(MAIN, version, news)

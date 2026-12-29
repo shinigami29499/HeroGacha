@@ -1,4 +1,6 @@
-# Art rule, 27 December 2026
+# Art rule, 27 December 2026 (replaced)
+
+Replaced on 28 December 2026 by the ground rule in `Design/CARDS.md`. Kept as history; do not paint from it.
 
 Owner, with the picture `style-owner.png`: "i think current art rule need to change. I want some think more like this. Only focus on the outliner and art style, light direction. not the actual face feature body portion and stuff". Order: Celeste first, then Lin.
 

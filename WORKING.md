@@ -60,11 +60,14 @@ Questions go up one level at a time: worker, lead, main session, owner. The owne
 
 | Lead | Area | Usual workers |
 | --- | --- | --- |
-| Design team lead | card and character art, 3D models, their moves and cloth | one for each character and kind of art; the one who did not make it tests it |
-| Fight team lead | rules, skills, heroes' bodies and motion, camera, saved progress and the systems behind the screens, their checks | rules; motion; each tests the other's work |
+| Design team lead | card art, character design, model sheets, skill pictures, moving cards, Google Flow; judges the look of everything, models and motion too | one for each character and kind of art; the one who did not make it tests it |
+| Fight team lead | rules, skills, damage, stats, classes, targeting, enemy behaviour, balance, camera, saved progress and the systems behind the screens, their checks; sets **when** a blow counts | rules; systems; each tests the other's work |
+| Model lead | 3D bodies: shape, face, hair, clothes, skeleton, weights, weapons that are solid, export into Unity; built from the design lead's drawings (owner, 29 December 2026: "Yes, split it") | one for each body |
+| Motion lead | how every body in the fight moves: stance, walk and run, turning, blows, block, dodge, being hit, falling; hands on weapons; hair, robe and cape; the code and checks of it (owner, 29 December 2026: "Yes, start one"). Builds each move to the moment the fight lead sets, and never changes that moment, a reach or a number | one for each hero |
 | VFX lead | how every effect looks and is built: fire, smoke, light, beam, crater, ground marks, hit marks; their code, shaders and checks (owner, 28 December 2026). The design lead judges the look | one for each effect |
 | Interface team lead | layout, screen code and drawings of menus, pages and the blocks in the fight; no player text | pages; each tests the other's work |
 | UI writer lead | every interface word a player reads: skill texts, tooltips, help, menus, patch notes, `Design/WORDS.md`; studies how good games write | none usually |
+| Sound lead | sound effects, sounds of the surroundings, the soundtrack, how they are mixed and played, the code and checks of it; studies how good games do it, `Design/sound/` (owner, 29 December 2026: "maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff") | one for each kind of sound |
 | Story team lead | world, story, names and lore; reads classic fiction, fantasy and myths, writes in our own words (`Design/story/`); the owner's story is the canon; no game code, no game rules | none usually |
 | Release lead | joins the teams' tested work, checks that it runs together, pushes, `START.md` and `ASSETS.md`, builds, download server, tunnel, updates; works alone | none |
 
@@ -94,6 +97,8 @@ Only the release lead merges game code into `main` and pushes. The Unity window 
   - a. It has had no task for one active working day (a day with agent work on the project) and none is planned.
   - b. Its area is finished or fits inside another lead's.
   - c. Resuming it costs more than starting fresh from a short handoff: at a milestone its history is over about 150k tokens (input, cache read and cache write of its last reply, in its transcript under `~/.claude/projects/`). The number is an estimate; a fresh lead starts near 50k.
+- **The version that goes out next comes first.** A lead with an open part in it does that part before anything for a later version (29 December 2026: 1.24 waited while its fix lay behind work for 1.26).
+- **One owner for every open job.** Work that the owner turned down or that failed gets a lead by name the same hour, in STATE.md, "Now" (Celestia's own body lay a day without one).
 - Never retire a lead with unfinished or unchecked work: finish it or give it to another first.
 - To retire: the lead writes a short handoff into its team note (decisions, conventions, open points, key files), the reason is written down there, and the session is not used again. Its history is not deleted.
 - For c, a fresh lead starts from the handoff. For a and b, a new lead is made only when real work needs one.
@@ -159,6 +164,8 @@ The owner on 28 December 2026: "also next time I dont want orca to create sessio
 - Names: as in "Session names", ending in ` · Orca`; the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name '... · Orca'`. Branches: `claude/<team>-lead`, and `claude/<task>` for a worker. Put a longer brief into a file and name its path.
 - Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. A `status` wakes nobody: READY is `merge_ready`, BLOCKED and everything that needs an answer is `question`, work passed on is `handoff`.
 - Keep the card true: `worktree set --worktree active --comment '<status>'`.
+- Memory: each open lead holds about 700 MB and a release build needs 6 GB free. Orca cannot close a chat from the command line, so the process of a lead that is idle and has saved its work is ended by its session id (`D:/AnimeArt/HeroGacha/work/mem/close-idle.ps1`); the chat stays and the lead comes back when it gets a message. Unity's two asset import workers (`-name AssetImportWorkerHW...`, 1.8 GB each) may be stopped as well; the editor starts them again.
+- The caveman plugin stays on for the project; the Story lead and the UI writer lead are launched with "stop caveman" at the start of their prompt.
 - Close: after the checks of "Closing a worker", `git worktree remove` for a folder you made: everything joined, nothing unsaved, never with `--force`.
 
 ## Agent budget
@@ -177,19 +184,28 @@ Find the tiers in the tool's own model list, never from memory, and take the new
 
 | Who | Pro, Team Standard | Max (5x or 20x), Team Premium |
 | --- | --- | --- |
-| Main session | Middle, medium | Middle, high |
-| Fight team lead: joins the most code, faults there break fights | Middle, high | Strong, high |
-| Other team leads | Middle, medium | Middle, high |
-| Release lead | Middle, medium | Middle, high |
+| Main session: reads short requests right, decides, passes on | Middle, medium | Strong, medium |
+| Fight team lead: a fault breaks fights | Middle, high | Strong, high |
+| Motion lead: hard code, turned down before | Middle, high | Strong, high |
+| VFX lead, design team lead, model lead: the owner's eye judges, hard to get right | Middle, medium | Strong, high |
+| Sound lead: the owner's ear judges, much to learn | Middle, medium | Strong, high |
+| Story team lead: the most important part of the game | Middle, medium | Strong, high |
+| Interface team lead: screens are drawn first and checks exist | Middle, medium | Strong, medium |
+| UI writer lead: short texts with written rules | Middle, medium | Middle, high |
+| Release lead: fixed steps with checks | Middle, medium | Middle, high |
 | Worker: texts, renames, searches, a small fix with a clear check | Middle, low | Middle, low |
 | Worker: a usual task | Middle, medium | Middle, medium |
 | Worker: hard code | Middle, high | Middle, high |
+
+The column for Max was set anew on 29 December 2026 (owner: "retrace model effect even this one coor / set it to their correct model suggestion"). Before that nearly every session ran on Strong, high, whatever its work. **The main session looks at model and effort of every session when it starts one and when a version is out,** and sets them back to this table. **Never after each task:** a change of model makes the new one read the whole history again without the cache, so it is done once, at a version or with a fresh session.
+
+**No waiting for a yes** (29 December 2026, later than and replacing "Sketch first"): a new hero or a new look is formed by the team and put into the game; the owner reviews it there (`CLAUDE.md`, "Form the idea, put it in the game").
 
 On Pro, Strong is only for one job that a lead failed twice, then it goes back. Light only if the owner allows it for that tool. Never above high.
 
 For a new task ask four things: what does a mistake cost, would a check catch it, how unclear is it, how much must be held in mind at once. Raise the effort one step before raising the tier. If facts are missing, neither helps: give the files and notes.
 
-- Strong is the most a lead may get, and only the main session gives it. A lead that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.
+- Strong is the most a lead may get, and only the main session gives it. A lead on Middle that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.
 - Nothing above high effort, and no mode that starts its own helpers.
 - A long history costs more with every turn: when the notes are true, a fresh session is cheaper. Keep a session on one model for its whole task.
 - Workers and running leads: "Account and usage". A job of a few minutes the lead does itself.

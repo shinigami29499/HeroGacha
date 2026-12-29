@@ -4,10 +4,10 @@ using UnityEngine;
 
 /// <summary>
 /// Skirt and sleeves as real cloth: rings of points that fall, swing, keep their distance to each other and stay outside legs and arms.
-/// The bones "Cloth_name_chain_row" are made by the setup (ClothRig).
+/// The bones "Cloth_name_chain_row" are made by the setup (ClothRig), or come with the model (Tools/make_celeste.py: Front, Back, Cape, SleeveL, SleeveR; her rules are in HealerCloth.cs).
 /// </summary>
 [DefaultExecutionOrder(210)]
-public class Cloth : MonoBehaviour
+public partial class Cloth : MonoBehaviour
 {
     class Limb { public Transform a, b; public float radius, longer; }
 
@@ -36,7 +36,9 @@ public class Cloth : MonoBehaviour
             L(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, .085f), L(HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, .065f),
         };
         var trunk = L(HumanBodyBones.Hips, HumanBodyBones.Neck, .1f);
-        foreach (var g in GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Cloth_")).GroupBy(t => t.name.Split('_')[1]))
+        var groups = GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Cloth_")).GroupBy(t => t.name.Split('_')[1]).ToArray();
+        if (groups.Any(g => g.Key == "Cape")) { Sew(body, groups); before = transform.localToWorldMatrix; return; }          // a robe with a cape: the healer
+        foreach (var g in groups)
         {
             var all = g.Select(t => (t, n: t.name.Split('_'))).OrderBy(x => int.Parse(x.n[2])).ThenBy(x => int.Parse(x.n[3])).Select(x => x.t).ToArray();
             bool skirt = g.Key == "Skirt", left = g.Key.EndsWith("L");
@@ -60,6 +62,7 @@ public class Cloth : MonoBehaviour
         var carry = transform.localToWorldMatrix * before.inverse;
         bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0;
         before = transform.localToWorldMatrix;
+        if (hers != null) { Drape(carry, flip, dt); return; }
         foreach (var s in sheets)
         {
             for (int i = 0; i < s.now.Length; i++)
