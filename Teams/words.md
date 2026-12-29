@@ -383,3 +383,7 @@ Skill wording on `claude/words-evamor` ea3260af, on top of `claude/celestia-stan
 
 **Sixth line of 1.27** (design lead's new hero pictures, 9f556660), under Heroes:
 - Lin, Celestia and Lielle have new pictures. The cards of Celestia and Lielle no longer move.
+
+**1.27.1** (29 December), under Heroes. `claude/words-shadow` 58c60d22 is in it.
+- Evamor, In Her Shadow: the skill now shows an explanation of stun beside it.
+- Evamor, Last Snow: the ring on the ground is now smoke instead of orange fire, with small round embers.
