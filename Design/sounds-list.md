@@ -56,6 +56,10 @@ The enemy's shot (`FoeShot`) and its hit (`FoeShotHit`) are in the table above a
 
 The owner asked for effects that are "more clear, beautifully". All 38 effects were cut again from the same recordings. Blows are less muffled, the muddy middle is lower, and healing, rewards, a new level, a new hero, victory and defeat now have soft bells that are worked out by the script instead of one slowed hand bell. The owner has not heard the new versions yet. Film with old and new: `D:/AnimeArt/HeroGacha/sound/listening-clip-surroundings-2026-12-29.mp4`.
 
+## Clearer again, by the Sound lead, 29 December 2026
+
+The blows were late (up to 80 ms to their strongest point) and dull. Each now begins with a short first instant of its own, worked out by the script. The great blows and the enemies that fall got more clearness for small speakers. New cuts: `Press-1`, `Press-2`, `Evade-4`, `FoeHit-4`, `FoeHit-5`, `LinKick-1`, `CrushLands-1`. The bells are recorded ones now. `Victory` rises through the first notes of the home theme, `Defeat` goes down through them. Clip, old then new: `D:/AnimeArt/HeroGacha/listen/effects-old-then-new-2026-12-29.mp4`. The owner has not judged it yet.
+
 ## The surroundings
 
 Loops and single sounds in `Assets/Sounds/Resources/Surroundings`. Where each is heard: `Design/sound.md`.

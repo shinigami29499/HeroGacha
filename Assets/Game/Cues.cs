@@ -101,3 +101,17 @@ public static class Beds
         return under;
     }
 }
+
+/// <summary>The music: which piece plays where, and how loud. The pieces are played by Tools/music.py from the scores in Design/sound/music; Music.cs plays them in the game.</summary>
+public static class Songs
+{
+    public static readonly string[] Names = { "Home", "FightLow", "FightFull" };
+    /// <summary>Loudness at the full volume. The fight stays about 11 dB under its file at the first volume, so that no blow is hidden (Tools/hear.py mask).</summary>
+    public static readonly float[] Full = { .75f, .4f, .4f };
+    /// <summary>Seconds until a piece or a layer is there, and until it is gone.</summary>
+    public const float Comes = 1.5f, Goes = 2.5f;
+    /// <summary>The first name of the next piece: the two layers of the fight are one piece.</summary>
+    public static int After(int first) => first == 0 ? 1 : Names.Length;
+    /// <summary>0 to 1. fighting: a round is at work; over: the fight has ended and its last phrase plays.</summary>
+    public static float Loud(int song, Beds.Place place, bool fighting, bool over) => song == 0 ? place == Beds.Place.Home ? 1 : place == Beds.Place.Talk ? .75f : 0 : place != Beds.Place.Fight || over ? 0 : song == 1 || fighting ? 1 : 0;
+}
