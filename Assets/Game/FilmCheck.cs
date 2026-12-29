@@ -93,7 +93,7 @@ public static class FilmCheck
                 if (name.Equals("figures", System.StringComparison.OrdinalIgnoreCase))          // the standing figure of the menu, before the hero of the fight: it stands, then makes its gesture. With "evamor" both sisters
                 {
                     var at = Hero.Team[0].transform.position + new Vector3(0, 0, -1.8f); at.y = 0; var stands = Exhibit.Make(who, at); if (!stands) { log.WriteLine($"{name}: no figure WRONG"); continue; }
-                    look = at; Begin(name); for (int i = 0; i < 120; i++) yield return Picture(); stands.Cheer(); for (int i = 0; i < 150; i++) yield return Picture(); look = null; Object.Destroy(stands.gameObject); yield return null; continue;
+                    stands.Eye = Camera.main; look = at; Begin(name); for (int i = 0; i < 120; i++) yield return Picture(); stands.Cheer(); for (int i = 0; i < 150; i++) yield return Picture(); look = null; Object.Destroy(stands.gameObject); yield return null; continue;
                 }
                 if (name is "Thrown" or "Slammed" or "Launched")          // the whole team at once: thrown away, knocked down, thrown up, and up again
                 {
