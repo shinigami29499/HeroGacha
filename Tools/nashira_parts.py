@@ -197,11 +197,11 @@ def fringe_w(az):
     w.region = None; return w
 # One closed piece with drawn locks, as Severine's: separate locks looked like fingers. Long and soft, almost straight, down to the brows, with narrow slits (Design lead, 30 December 2026); every lock is longest near its outer side, as if combed from the middle to both sides.
 # EDGES: where two locks meet, and how high the slit between them reaches; POINTS: the point of each lock. Angle from the middle, height.
-EDGES = ((-64, 1.548), (-49, 1.584), (-34, 1.603), (-18, 1.607), (-3, 1.600), (11, 1.606), (26, 1.606), (41, 1.594), (54, 1.572), (64, 1.545)); POINTS = ((-59, 1.538), (-45, 1.5640), (-30, 1.5765), (-13, 1.5735), (3, 1.5780), (17, 1.5790), (31, 1.5835), (45, 1.5670), (60, 1.536))
-elev = lambda z: math.degrees(math.asin((z - MID.z) / SIZE.z)); start = len(V); PER = 3 if LOW else 7; FA, HEM, OUTW = [], [], []
+EDGES = ((-64, 1.548), (-50, 1.588), (-37, 1.612), (-21, 1.618), (-7, 1.612), (5, 1.616), (22, 1.620), (37, 1.606), (52, 1.576), (64, 1.545)); POINTS = ((-61, 1.538), (-47.5, 1.5660), (-34, 1.5790), (-18, 1.5835), (-4.5, 1.5800), (18.5, 1.5850), (34, 1.5870), (49, 1.5670), (61, 1.536))
+elev = lambda z: math.degrees(math.asin((z - MID.z) / SIZE.z)); start = len(V); PER = 4 if LOW else 7; FA, HEM, OUTW = [], [], []
 for (e0, h0), (a_, z_), (e1_, h1) in zip(EDGES, POINTS, EDGES[1:]):
     for x0, x1_, h_, ks in ((a_, e0, h0, range(PER, 0, -1)), (a_, e1_, h1, range(0, PER))):
-        for q_ in ks: u_ = (q_ / PER) ** .72; FA.append(x0 + (x1_ - x0) * u_); HEM.append(z_ + .0100 * u_ + (h_ - z_ - .0100) * u_ ** 6); OUTW.append(1 - u_ ** 2)
+        for q_ in ks: u_ = (q_ / PER) ** .72; FA.append(x0 + (x1_ - x0) * u_); HEM.append(z_ + .0110 * u_ + (h_ - z_ - .0110) * u_ ** 8); OUTW.append(1 - u_ ** 2)
 FA.append(EDGES[-1][0]); HEM.append(EDGES[-1][1]); OUTW.append(0); ROWS = np.linspace(0, 1, 8 if LOW else 15)
 g = [[skull(deg(a * (.90 + .10 * t ** .7)), deg(86.5 + (elev(h_) - 86.5) * t), .0040 + .0050 * math.sin(math.pi * t ** .8) + .0034 * o_ * step(.12, .5, t)) for a, h_, o_ in zip(FA, HEM, OUTW)] for t in ROWS]
 it = iter([fringe_w(a) for _ in range(2) for _ in g for a in FA]); fw_ = lambda p: next(it)(p); fw_.region = None; first = len(V); slab(g, .0035, "rose", fw_, "HAIR")
@@ -229,14 +229,14 @@ at = U((.146, -.030, 1.762)); LOOK_ = U((.10, -.90, .42)).normalized(); UP_ = (U
 def wing(root, way, side, long_, wide, belly):
     """A rose wing with a dark edge: rows from the root to the tip."""
     way, side = U(way).normalized(), U(side); side = (side - way * side.dot(way)).normalized(); T_ = (0, .22, .48, .74, .92, 1) if LOW else (0, .12, .26, .42, .58, .74, .87, .96, 1); h = lambda t: wide * (.10 + .90 * math.sin(math.pi * min(1, .08 + belly * t)) ** .8); g = [[root + way * long_ * t + side * h(t) * x + way * long_ * -.10 * x * x * t for x in (-.55, -.1, .45, 1)] for t in T_]
-    first = len(V); slab(g, .0026, "moth", HEADW, edge="dark", edge_r=.0025)
+    first = len(V); slab(g, .0026, "moth", HEADW, edge="dark", edge_r=.0031 if LOW else .0027)
     if not LOW:                                          # dark veins, seen on both faces
         for j in (1, 2): tube([(g[i][j] + g[i][j - 1 if j == 1 else j + 1] * (T_[i] * .35)) / (1 + T_[i] * .35) for i in range(1, len(T_) - 1)], lambda t: .0021 - .0004 * t, "dark", HEADW, sides=4)
     if len(V) > first: TONE.update({first + i * 4 + j: .86 - .60 * T_[i] + .06 * j for i in range(len(T_)) for j in range(4)})
 for f_ in (1, -1):                                        # a large wing and a small one on each side, half open, dark at the edge
     o_ = at + SIDE_ * f_ * .003
     wing(o_ + UP_ * .005, SIDE_ * f_ * .80 + UP_ * .66 + LOOK_ * .30, UP_ * .78 - SIDE_ * f_ * .62, .066, .030, .74); wing(o_ - UP_ * .004, SIDE_ * f_ * .74 - UP_ * .62 + LOOK_ * .20, -UP_ * .70 - SIDE_ * f_ * .66, .043, .023, .70)
-    q = o_ - UP_ * .004 + (SIDE_ * f_ * .74 - UP_ * .62 + LOOK_ * .20).normalized() * .038; tube([q, q - UP_ * .012 + SIDE_ * f_ * .003, q - UP_ * .024 + SIDE_ * f_ * .002], lambda t: .0024 * (1 - .5 * t), "dark", HEADW, sides=4)          # the tail of the small wing
+    q = o_ - UP_ * .004 + (SIDE_ * f_ * .74 - UP_ * .62 + LOOK_ * .20).normalized() * .038; tube([q, q - UP_ * .007 + SIDE_ * f_ * .003, q - UP_ * .014 + SIDE_ * f_ * .003], lambda t: .0022 * (1 - .5 * t), "dark", HEADW, sides=4)          # the tail of the small wing
     if not LOW: tube([at + UP_ * .015, at + UP_ * .025 + SIDE_ * f_ * .007 + LOOK_ * .004, at + UP_ * .032 + SIDE_ * f_ * .013 + LOOK_ * .006], .0010, "dark", HEADW, sides=4)
 tube([at + UP_ * x + LOOK_ * .003 for x in (-.024, -.014, .0, .012, .019)], lambda t: .0042 * math.sin(math.pi * (.12 + .80 * t)) + .0006, "dark", HEADW, sides=6)
 WHOLE = False

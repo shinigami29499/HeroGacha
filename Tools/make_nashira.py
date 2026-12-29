@@ -176,5 +176,5 @@ def close_needles():
         if off > .06 * d.length or d.length < .002 or c.y > -.04 or abs(c.x) < .02 or c.z > middle + .02: continue
         join[tip] = min((a_, b_), key=lambda i: (at[i] - at[tip]).length)
     b = bmesh.new(); b.from_mesh(me); b.verts.ensure_lookup_table(); bmesh.ops.weld_verts(b, targetmap={b.verts[i]: b.verts[j] for i, j in join.items() if j not in join}); b.to_mesh(me); b.free(); me.update(); globals().pop("JAW_AHEAD", None); print("NEEDLES joined:", len(join), "corners now", len(me.vertices))
-def LAST(): card_face(open_=.88, wide=.92, tilt=.03, iris_=1.0, brow=.0045, stern=-.03, thick=.95); ears_back(); close_needles(); fine_face(open_=1.02, wide=1.10, tilt=-.12, round_=.26, iris_=(1.09, 1.00), brow=.0030, thin=1.0, down=.0050)
+def LAST(): card_face(open_=.88, wide=.92, tilt=.03, iris_=1.0, brow=.0045, stern=-.17, thick=.95); ears_back(); close_needles(); fine_face(open_=.95, wide=1.17, tilt=-.21, round_=.24, iris_=(1.11, .98), brow=.0025, thin=1.25, down=.0050)
 save(lambda g: np.repeat(g, 3, 1)); own_face(); thickness()
