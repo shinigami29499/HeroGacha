@@ -8,7 +8,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 ## Claude Fight lead, 29 December, 23:45: this beats everything below
 
-**READY was sent to the Release lead with `84c69e55`** on `claude/fight-lead-5-cd9f04` (not pushed), for the combined Unity turn. The weaker enemy blows came after it, in the commit that holds this note. Nothing of all this has been seen in Unity.
+**READY was sent to the Release lead with `84c69e55`** on `claude/fight-lead-5-cd9f04`, for the combined Unity turn. The weaker enemy blows came after it, in the commit that holds this note. Nothing of all this has been seen in Unity.
 
 | Work | Where the rules are |
 |---|---|
@@ -26,6 +26,15 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 2. Take VFX's effects for At Your Side, the smaller Howl and Falling Star, and Motion's poses "shelter" and "taunt" once checked. Design paints `Cards/evamor/rally.png`.
 3. Mend `linc`, look at `guard` with Motion, `firm` (isolate a seed, trace before changing a rule), `wolf`.
 4. Measure the endless fight and the team with Evamor again.
+
+**Stopped on 29 December 2026 on the coordinator's order (account at 88 %).** Nothing of this team runs, no lock is held, the branch is pushed. The Release lead has joined `84c69e55` as `f9c5ff46` for the combined Unity turn.
+
+**Shipping:** as far as the balance goes, yes with `30b0e9ce`, no without it. Players get it only after somebody has looked at the films of the Unity turn.
+
+**Do first, it was cut off before it gave a result:**
+- Run the whole check list on `30b0e9ce` or later. It ran on `84c69e55` only.
+- Chapter 4 on AUTO with more fights (`fights 3 216 auto 4`): 54 % after against 67 % before, 72 fights each. The endless fight (`fights endless 48 auto 1`). The team with Evamor (`TEAM=Warrior,Warrior,Warrior,Supporter,Healer COLS=1,1,1,2,3` before `fights 7 72 auto 8`).
+- To compare with the state before: `Logs/base` in this worktree is a build of `cd214cd2` (before the stack rule), `Logs/base2` of `fb253561` (before Evamor's new skills and the narrow court). Neither is in Git.
 
 **How to check quickly:** offline compiles and simulator runs no longer wait for the heavy lock when 4 GB of memory are free (coordinator, 29 December, 23:29). The whole list takes about a minute.
 

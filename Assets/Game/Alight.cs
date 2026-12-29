@@ -7,7 +7,7 @@ using UnityEngine;
 [DefaultExecutionOrder(400)]
 public class Alight : MonoBehaviour
 {
-    class One { public Transform root, hips, head; public int level; public float fed, power, own, puff, floor; }
+    class One { public int lamp; public Transform root, hips, head; public int level; public float fed, power, own, puff, floor; }
     static readonly List<One> all = new(); static Alight one;
     const float Waits = .3f, Comes = 5, Goes = 6;          // seconds without a call until it goes out; shares a second it comes and goes
 
@@ -28,7 +28,7 @@ public class Alight : MonoBehaviour
         if (b == null)
         {
             var a = body.GetComponent<Animator>(); if (!a) return false;
-            b = new One { root = body, hips = a.GetBoneTransform(HumanBodyBones.Hips), head = a.GetBoneTransform(HumanBodyBones.Head), own = Random.Range(0, 50f) };
+            b = new One { lamp = Glows.New(1), root = body, hips = a.GetBoneTransform(HumanBodyBones.Hips), head = a.GetBoneTransform(HumanBodyBones.Head), own = Random.Range(0, 50f) };
             if (!b.hips || !b.head) return false;
             all.Add(b);
         }
@@ -71,6 +71,7 @@ public class Alight : MonoBehaviour
             }
 
         // A soft light behind the body, stronger with the level.
+        Glows.Put(b.lamp, At(0, .30f), .8f + .12f * b.level, new Color(1, .40f, .10f), (.25f + .10f * b.level) * power * Live(0, .06f));
         Pyre.Glow(At(0, .26f), (1.0f + .09f * b.level) * H, (.22f + .06f * b.level) * power, .45f * size);
 
         // Round the feet, in front of them. From here on nothing burns before the face: legs and hips only (design lead: nothing is ever fixed to a face; the one flame on the shoulder still reached it).

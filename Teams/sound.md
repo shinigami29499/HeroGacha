@@ -1,12 +1,94 @@
 # Sound team
 
-Brief: `D:/AnimeArt/HeroGacha/work/briefs/sound-lead-1.md`. Branch `claude/sound-lead`, folder `.claude/worktrees/sound-lead`.
+**Held by:** Claude Sound lead (branch `claude/sound-lead-5-cc7eeb`, folder `.claude/worktrees/sound-lead-5-cc7eeb`), since 29 December 2026, 21:40, from the Copilot Sound lead (`4f14f3f1`).
+
+Brief: `D:/AnimeArt/HeroGacha/work/briefs/sound-lead-1.md`.
 
 - **Task:** the owner, 29 December 2026: "Hmm maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff". Earlier the same day: "Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it".
-- **Held by:** nobody. The Orca session `orca_session_id:0d970703-0afb-469c-8775-73166c9c3f47` stopped on 29 December 2026, evening, on the owner's word: "time to swap to claude. wrap ur work all now". Nothing of it runs, it holds no lock and no turn.
 - **Status:** stopped cleanly; everything is committed and pushed.
 
 ## Start here
+
+**Copilot handover, 29 December, evening.** The Interface lead has the Evamor
+import, music smoke test, combat console, and listening checklist. Results are
+pending. Release booked Sound as number 7, with earlier turns able to pass if
+not ready. No editor was opened or closed here.
+
+The 1.28 Android build (34) lists HomeTune 924.0 KiB, HomeBed 912.4 KiB,
+FightLow 717.2 KiB, FightFull 559.8 KiB, and Giant 557.5 KiB. Together they use
+3,670.9 KiB (3.585 MiB), below the 8 MB budget. This is the packed asset report
+for 1.28, not the size of the round-two audio.
+
+The cue simulator passed all checks on this branch, including the timing of
+Evamor's 21 combat moves. Game and editor code also compiled against the
+release build copy's Unity libraries. This is not an in-editor check.
+
+The fight score now has a lighter string and drum answer on bars 1–8 and
+33–40. It begins on the first beat and leaves the plucked melody in front.
+The score check found full-layer notes in all 40 bars, with the loop still
+3,360,000 samples at 44.1 kHz. The old in-game file measures −92.7 dBFS RMS
+at bar 1, compared with −24.5 at bar 9. Regenerate both synchronized fight
+stems before testing: the renderer rides the gain of the two stems together.
+The audio render is waiting for Interface to release the heavy lock and for
+the watch to show at least 5 GiB available RAM and commit headroom. Main at
+`e1de17ff` is merged into this branch. The render and Unity checks are not
+complete yet.
+
+The effect pass clarifies one wooden button contact (`Press-1`) and
+brings out the first impact in all three blocks. It uses the same licensed
+source collection, without new downloads, runtime gain changes, or importer
+changes. Against the 1.28 fight bed, the worker measured an improvement of
+4.3 dB for the press and 1.1 to 2.5 dB for the blocks in the 1.2–4 kHz band.
+The four new recordings peak below −1.35 dBTP. The cue check passed again
+after integration. Check the mix again with the round-two stems and listen
+to the press and block in the editor; neither has been heard in the game.
+**29 December, 21:50, Claude lead.** `Press-2` and `Press-3` are cut again with
+the wooden contact. In the 1.2-4 kHz band they are 0.9 and 0.8 dB above the old
+ones (`Press-1`: 1.6 dB), with true peaks between -1.53 and -1.41 dBTP. This is
+the level of the files themselves; the margin over the fight bed was not measured
+again. `run.sh cues 6` is all ok. Nothing was heard in the game.
+
+**Interface's Unity turn, 29 December, night** (`claude/interface-evamor-2`):
+no changed `.meta` in `Assets/Sounds` after the import; `touch music` alone all
+ok, no WRONG (`D:/AnimeArt/HeroGacha/interface/turn-2026-12-29-night/music.txt`);
+no audio error and no "sound without a place" in their runs. No separate Evamor
+fight was watched, and nobody has listened. Music file sizes: ask Release after
+the next build.
+
+**Blocked:** at 21:56 on 29 December every file in the sound Python environment
+(`D:/AnimeArt/HeroGacha/sound/measure/env`: `python.exe`, all `.py` and `.pyd`)
+and `measure/start.txt` disappeared in the coordinator's cleanup, with the files of
+`work-surroundings` (copies of Sonniss recordings: cut them again from
+`sonniss-gdc2024` by `Design/sounds-sources.txt`). `picked` and `instruments` are there. Rebuilding needs a download of numpy,
+scipy, soundfile, pyloudnorm, matplotlib and pillow, which the coordinator is asking the owner about. Do not download before that.
+
+**Next:** once the environment is back and the Fight lead releases `heavy.lock`, render the two fight stems
+(`Tools/music.py play fight` uses six processes), encode them into
+`Assets/Sounds/Resources/Music` and check that bar 1 of `FightFull` is heard.
+
+**Celestia's healing sound, 29 December, late** (owner: "the mp3 for healing of
+celestia is not actually heal my ear"). `CelestiaHeal` is made again from the CC0
+harp and violins (`Tools/music.py`): a soft swell, two rising harp notes and a
+bowed pad, no bell and no noise. Energy at 2-5 kHz fell from 5-8 % to 1-1.6 %,
+the cue is 3 dB quieter, its gap went from .3 to 1 s so that two never stack, and
+it is 1.6 s long. In the simulator it plays 7.8 times a minute on average with her
+in the team. `CelestiaReturn` (rare, not changed) still uses the old chimes.
+Clip: `D:/AnimeArt/HeroGacha/listen/celestia-heal-old-then-new-2026-12-29.mp4`
+(also on the Drive). Not heard in the game. For `ASSETS.md` (release lead): this
+effect now uses the VSCO 2 CE and VCSL instruments too.
+
+**Second try, the same night** (owner: "can u remove the eh eh sound at 15s. the
+sound not very holy"). The bowed pad and the backwards harp are out: they rose
+again and again in the first half second. Now it is one quiet chord of hand
+chimes with a low harp under it and a short echo, all at once, rising in .12 s;
+this replaces the description above. No rise after .2 s by measurement, and
+nothing left at 2-5 kHz. Clip: `listen/celestia-heal-holy-2026-12-29.mp4`.
+
+**Fight music, second round, rendered** 29 December, 23:29: `FightFull` bar 1 now
+measures -31.7 dB RMS (it was -92.7), both stems 3,360,000 samples. This ends the
+wait described above. In the combined Unity turn that the Release lead runs:
+`bash Tools/live.sh touch music`, no changed `.meta` in `Assets/Sounds`, no audio
+error in a fight with Evamor.
 
 **Where everything is**
 

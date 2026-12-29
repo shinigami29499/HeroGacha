@@ -22,6 +22,13 @@ Shader "Game/Floor"
                 float2 c = floor(p), f = frac(p) - .5; float own = Hash(c + .5), age = frac(t * .9 + own * 7), gen = floor(t * .9 + own * 7); float2 at = float2(Hash(c + gen * 1.7), Hash(c.yx + gen * 2.3 + 4)) * .5 - .25;
                 float r = length(f - at), e = r - age * .24; return smoothstep(.035, .0, abs(e)) * (1 - age) * (1 - age) * 1.4;
             }
+            // The picture of the stones read as heights: light ones are high, joints low. Gives back which way the ground looks here; low: 0..1 how deep this place lies between its neighbours.
+            float High(float2 uv, float soft) { half4 c = SAMPLE_TEXTURE2D_BIAS(_Map, sampler_Map, uv, soft); return dot(c.rgb, half3(.3, .59, .11)) * c.a; }
+            float3 Relief(float2 uv, out float low)
+            {
+                float2 e = float2(.014, 0); float here = High(uv, 0), x = High(uv + e.xy / _Size.xy, 0) - High(uv - e.xy / _Size.xy, 0), z = High(uv + e.yx / _Size.xy, 0) - High(uv - e.yx / _Size.xy, 0);
+                low = saturate((High(uv, 4.5) - here) * 4); return normalize(float3(-x * 2.6, 1, -z * 2.6));
+            }
             half4 frag(V i) : SV_Target
             {
                 half4 f = SAMPLE_TEXTURE2D(_Map, sampler_Map, (i.w.xz - float2(0, _Size.z)) / _Size.xy); half fire = 1 - f.a; float t = SKY_CLOCK;      // alpha: lava in the cracks
@@ -29,7 +36,14 @@ Shader "Game/Floor"
                 if (_Size.x > 9) o = lerp(dot(o, half3(.3, .59, .11)), o, .68) * half3(.80, .81, .84);                // duller and darker than the fighters, as in League of Legends
                 else o *= lerp(half3(.62, .56, .66), half3(1.04, 1, .96), smoothstep(-2.3, .2, i.w.z));
                 o = lerp(o, f.rgb * (1.9 + .45 * sin(t * 1.7 + i.w.x * 1.3) + .3 * sin(t * 3.1 - i.w.x * 2.9 + i.w.z * 2)), fire);
-                half3 light = Above(i.w, float3(0, 1, 0)), pools = Pools(i.w, float3(0, 1, 0));
+                float3 n0 = float3(0, 1, 0); float low = 0; half3 sheen = 0;
+                [branch] if (_Real.z > .5 && _Size.x > 9)
+                {
+                    float far = distance(i.w, _WorldSpaceCameraPos); n0 = normalize(lerp(Relief((i.w.xz - float2(0, _Size.z)) / _Size.xy, low), n0, saturate(_Air.z * .7 + smoothstep(14, 26, far)))); low *= 1 - fire;
+                    // Worn stone shines a little where the light meets it flat.
+                    float3 half_ = normalize(_Sun.xyz - normalize(i.w - _WorldSpaceCameraPos)); sheen = _SunTone.rgb * (pow(saturate(dot(n0, half_)), 26) * .16 * (1 - low) * (1 - _Air.z) * Open(i.w) * Shade(i.w));
+                }
+                half3 light = Above(i.w, n0) * (1 - .35 * low) + sheen, pools = Pools(i.w, n0) * (1 - .35 * low);
                 if (_Size.x > 9)
                 {
                     half snow = Cover(i.w, 1) * smoothstep(.0, .16, .30 - dot(f.rgb, .33) + Noise(i.w.xz * 5) * .10); float wet = _Air.y; o = lerp(o, half3(.52, .60, .74), snow * .90);
