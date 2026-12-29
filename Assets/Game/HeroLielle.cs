@@ -71,7 +71,7 @@ public partial class Hero
     /// <summary>One picture of the way. False: there is none.</summary>
     bool Pierces_(float dt)
     {
-        if (pierce < 0) return false; if (Stunned || !pierced || !pierced.Alive) { pierce = -1; Safe = false; return false; }
+        if (pierce < 0) return false; if (Stunned) { pierce = -1; Safe = false; return false; } if (!pierced || !pierced.Alive) { Again(); if (pierce < 0) return false; }
         if (dt <= 0) return true; float was = pierce; pierce += dt; Safe = true; var mid = Flat(pierced.transform.position);
         if (was < PierceCoil) { Face(mid - Flat(transform.position)); if (pierce >= PierceCoil) { Sound.Play(Cue.LielleDash); Fx.Shade(this, Tone, pierceRun + PierceRound, .27f, true, .7f, .3f, 0, .04f); Ghosts.Leave(this, 5, pierceWide, pierceRun + PierceRound); } Tick(Vector3.zero); return true; }
         float t = pierce - PierceCoil, there = Mathf.Clamp01(t / pierceRun), round = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(pierceRun * .7f, pierceRun + PierceRound, t)), a = pierceFrom + pierceTurn * round;
@@ -85,7 +85,14 @@ public partial class Hero
     /// <summary>While one of her two great thrusts winds up she stays at whoever it is meant for, so that nobody walks out of it by chance.</summary>
     void Lunge(float dt)
     {
+        if (Thrusting && !strike.great && (!pierced || !pierced.Alive)) { Again(); if (pierce < 0) Cancel(); return; }
         if (!Thrusting || !target || !target.Alive) return; var to = Flat(target.transform.position - transform.position); float left = to.magnitude - Reach(strike) - .3f; if (to.magnitude > .2f) Face(to); if (left > 0) Drift(to.normalized * Mathf.Min(Lunges, left / Mathf.Max(dt, .001f)), dt);
+    }
+    /// <summary>Whoever her skill was meant for has fallen before it landed: it goes on to the next one in reach. Nobody there: it is ready again.</summary>
+    void Again()
+    {
+        pierce = -1; Safe = aimed = false; Foe next = null; float least = PierceFar; foreach (var f in All) if (f is Foe { Alive: true, Safe: false } x) { float d = Flat(x.transform.position - transform.position).magnitude; if (d < least) { least = d; next = x; } }
+        if (!next) { Wait = 0; return; } Pierce_(next); Pierces--;
     }
     Pose PiercePose { get { if (Fences) return Darts(pierce / PierceCoil, (pierce - PierceCoil) / .06f); var p = pierce < PierceCoil ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, pierce / PierceCoil)) : Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (pierce - PierceCoil) / .06f)); return Right ? p : p.Flipped(); } }
 
@@ -102,10 +109,14 @@ public partial class Hero
     IEnumerator Executes_()
     {
         Stand(FallCoil); for (float t = 0; t < FallCoil && Alive; t += Time.deltaTime) yield return null;
-        var foe = !Alive ? null : Prize ? Prize : told && Foe.Crusher ? Foe.Crusher : Frailest(); if (!foe) { casting = false; yield break; }
-        Executes++; var off = Flat(transform.position - foe.transform.position); if (off.magnitude < .05f) off = -Aim; float a = Mathf.Atan2(off.z, off.x) + Round(foe, off); var at = Flat(foe.transform.position) + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Back_;
-        Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); Fx.Dust(transform.position, Vector3.zero, 8); Breakaway(); Place_(at + Vector3.up * .02f); chosen = foe; look_ = 1; locked = false; Face(foe.transform.position - at); Fx.Dust(at, Vector3.zero, 6);
-        var s = Execute; s.sure = foe.Far; aimed = foe.Far; Attack(s, foe);
-        while (Alive && casting && move != null) yield return null; casting = false;
+        for (bool first = true; ; first = false)          // whoever she stands behind may fall to somebody else before she strikes: then she goes to the next one
+        {
+            var foe = !Alive ? null : Prize ? Prize : told && Foe.Crusher ? Foe.Crusher : Frailest(); if (!foe) { if (Alive && casting) Power = 1; casting = false; yield break; }          // nobody left: the mana comes back
+            if (first) Executes++; var off = Flat(transform.position - foe.transform.position); if (off.magnitude < .05f) off = -Aim; float a = Mathf.Atan2(off.z, off.x) + Round(foe, off); var at = Flat(foe.transform.position) + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Back_;
+            Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); Fx.Dust(transform.position, Vector3.zero, 8); Breakaway(); Place_(at + Vector3.up * .02f); chosen = foe; look_ = 1; locked = false; Face(foe.transform.position - at); Fx.Dust(at, Vector3.zero, 6);
+            var s = Execute; s.sure = foe.Far; aimed = foe.Far; Attack(s, foe);
+            while (Alive && casting && move != null && (landed || foe.Alive)) yield return null; if (!Alive || !casting || move == null || landed) break; Cancel();
+        }
+        casting = false;
     }
 }
