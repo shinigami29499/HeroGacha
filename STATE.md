@@ -41,6 +41,8 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 | Story | Evamor's lines exist only on the story branch; `HudVoice` does not split " \| " and `Voice.cs` has no "back" moment (tell Fight and Interface before 1.27); the "Story" section below is out of date (the world legend and eight chapters are in the game) |
 | Later | 1.27 Evamor, 1.28 Nashira, soldiers and beasts, the speed clean-up shipped alone |
 
+**Queue for a free place:** Motion lead (Eva: sword and shield, Mor: bow; guard, one basic attack each, skill calls; bones `Sword`, `Ring`, `Bow`; asked by Fight) when the VFX turn is over; Model lead (Eva's rebuilt body, then Mor as the spirit from Design's sheet) when Blender and the heavy lock are free.
+
 **Leads in Orca** (all in the one workspace; `Hero Gacha · <Team> lead · Orca`): Release `1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, UI writer `35a9c7bb-2987-4ba2-a97d-1e1593d194ad`, Story `d843f7be-e43d-4dd1-94b0-2b662aa6b88d`, Interface `dc9f139f-4592-4680-9b71-2e0c64b0ab3e`, Fight `1eba1669-0939-466c-95f4-1a9e6ae9b0ae`, Motion `0a415650-2394-4574-b617-1dee4d9b199c`, Model `866b51d9-a322-4047-874e-3c1d4fcbd6b9`, VFX `d9ab7a12-b249-417e-94c5-bbbff2d84f7c`, Design `3afc05f5-9ee3-4bb2-b323-b7454c4fa794`, Sound `0d970703-0afb-469c-8775-73166c9c3f47`. Three work at a time (a fourth for now: the owner asked for the Sound lead). Idle ones have their processes closed to free memory (`WORKING.md`, "In Orca"); mail to them starts them again.
 
 **Waiting for the owner:** a try of 1.26.2 on the phone (the small text and buttons first); the new sounds in a fight; their verdict on the new cards; the rule line about the heroes' ages; whether `Assets/UnityChan` may be deleted; whether the old chat histories may be erased.
