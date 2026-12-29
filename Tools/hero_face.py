@@ -32,6 +32,19 @@ def large_eyes(grow=1.15, nearer=.0030, tall=None, iris_=1):
             for i in iris: p = m @ k.data[i].co; x, z = math.copysign(ex - nearer + (abs(p.x) - ex + nearer) * iris_, p.x), ez + (p.z - ez) * iris_; k.data[i].co = back @ Vector((x, p.y + deep(x, z) - deep(p.x, p.z), z))
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
     print("EYES at %.4f %.4f from %d places of skin" % (ex, ez, len(near)))
+def lift_corners(up=.0018, reach=.026):
+    """The outer corners of the eyes a little higher (owner, 29 December 2026, four pictures of Lin): lids, lashes, whites and the skin round them rise towards the outer end, the inner half stays. In the face and in every expression. up: metres at the outer corner; reach: from the middle of the iris to the outer corner."""
+    m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
+    of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}
+    ring_ = [at[i] for i in of("EyeIris")]; ex, ez = float(np.mean([abs(p.x) for p in ring_])), float(np.mean([p.z for p in ring_])); iris = of("EyeIris") | of("EyeHighlight")
+    for i, p in enumerate(at):
+        if i in iris or p.y > -.02: continue
+        out = (abs(p.x) - ex) / reach; t = step(0, 1, out) * step(1.9, 1.2, out) * step(.034, .016, abs(p.z - ez))
+        if t <= 0: continue
+        d = back @ Vector((0, 0, up * t))
+        for k in keys: k.data[i].co += d
+        face.data.vertices[i].co = keys[0].data[i].co
+    print("CORNERS up %.4f at %.4f %.4f" % (up, ex, ez))
 def lift_brows(up=.003, stern=.16):
     """Brows a little higher, clear of a larger lid, with the inner end lower for a stern look; in the face and in every expression."""
     m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks
