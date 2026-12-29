@@ -4,7 +4,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 - **Held by:** Copilot Fight lead `f5178cf1-a6de-48da-b446-1dff774e2cc3`, since 29 December 2026, 21:12, from Orca Fight lead `1eba1669-0939-466c-95f4-1a9e6ae9b0ae`.
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
-- **Running programs, monitors, workers:** none. The main folder was given back on `main`, without a lock of ours, Unity open (29 December 2026, 08:23). Unity stays open at the end of a turn (owner).
+- **Running programs, monitors, workers:** no Fight run or lock. The two workers returned an aim-check commit and a diagnosis of `firm`; neither ran Unity or the simulator.
 
 ## Now (29 December 2026, end of the Orca sessions): this beats everything older below
 
@@ -13,6 +13,10 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 **Integrated for verification:** `hand4-fsocp-fight-lead` `274ee91a` includes Interface candidate `265e66f1` and Fight's `cfd1e494`. Game and simulator files match `265e66f1`; the branch adds the Fight notes and check helpers. The comment scanner found no switched-off code. The coordinator confirmed Interface started a visible Unity turn at 21:09; do not start a second editor, touch the main checkout, or book another turn before the Release lead calls. The aiming worker is covering a simulator gap: the existing Evamor checks tap both ultimates rather than sending them to an explicit point. No simulator build or live run has been started by Fight.
 
 **Outside Unity:** Release ran `bash Tools/compile.sh` on `347b456b` and reported both `compiles` and `editor code compiles`. Fight is fourth in the shared queue; Release will run any remaining live checks in the owner's editor. Interface's live evidence and Fight's simulator results are still pending.
+
+**Integrated next:** `c7976e88` adds explicit drag-target coverage for Call Her Down and Falling Star while keeping the tap checks. `2ceb5a0f` joins local `main` (`e1de17ff`); no game or editor C# changed from the compiled candidate. Interface asked Fight to wait before building or running the simulator while its timing-sensitive menus and music checks run. Its latest live revision named so far is `22c2a070`; only the hero-page tab labels differ from `265e66f1`.
+
+**`firm` next step:** The worker found that the check times aggregate `Stunned`, which includes the rise after dizziness expires. Run `firm 0 4 lin`, then `firm 0 36 lin` on the same build. If a failure appears, isolate its seed and trace `StunLeft`, hit stop, airborne state, and the start of the rise before changing a rule. `Design/REACTIONS.md` requires the rise to start when the stun ends, not to be finished by then.
 
 The owner: "time to swap to claude. wrap ur work all now". This session has stopped; a new Fight lead goes on from here. No worker, background run, lock or Unity turn of this team is open.
 
