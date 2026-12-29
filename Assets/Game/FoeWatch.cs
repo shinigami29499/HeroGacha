@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The Old Watch (Design/ENEMIES.md): a squad that fights as one. Shields stand side by side in front, spears strike over them, the captain stands behind and makes all of them stronger. The line holds as long as he stands and two shields are left; then each one fights for itself like any other enemy. Which round brings a squad: Arena.</summary>
+/// <summary>The Bright Guard of Argenmere (Design/ENEMIES.md; their story: Design/story/ENEMIES.md): Mirror Shield, Lake Spear and Silver Captain, people in armour, a squad that fights as one. Shields stand side by side in front, spears strike over them, the captain stands behind and makes all of them stronger. The line holds as long as he stands and two shields are left; then each one fights for itself like any other enemy. Which round brings a squad: Arena.</summary>
 public partial class Foe
 {
     public enum Watch { None, Guard, Spear, Captain }
@@ -13,7 +13,7 @@ public partial class Foe
     public const int WatchFrom = 4, WatchEvery = 5, WatchFew = 8, WatchAll = 10;
     const float Beside = .95f, Behind = 1.05f, Last = 2.3f, Pace_ = 1.5f, Halt_ = 1.4f;          // metres from shield to shield, from the shields to the spears and to the captain; metres a second the line walks; metres before the nearest hero where it stands
     public const float WallWide = 1.6f, Torn = 2, BonusWide = 6, SpearFar = 2.6f;          // so near two shields make a wall; seconds a torn wall stays open; metres the captain's bonus reaches and a spear strikes
-    public const int WallStacks = 3, BonusAttack = 4, BonusDefense = 2, LostAttack = -3, LostDefense = -3;          // the last two: for the rest of the fight, once the captain has fallen
+    public const int WallStacks = 3, BonusAttack = 3, BonusDefense = 2, LostAttack = -3, LostDefense = -3;          // the last two: for the rest of the fight, once the captain has fallen
     public const float SpearNear = 1.2f, SpearWeak = .5f;          // so near a hero takes only this part of a spear's damage
 
     /// <summary>What number i of a squad of so many is: half of them shields, the last one the captain, the others spears.</summary>
@@ -21,7 +21,9 @@ public partial class Foe
     /// <summary>The body that belongs to it.</summary>
     public static string Dress(Watch w) => w switch { Watch.Guard => "soldier", Watch.Spear => "spearman", _ => "captain" };
     public static float Worth(Watch w) => w switch { Watch.Guard => .8f, Watch.Spear => .5f, Watch.Captain => 1.1f, _ => 1 };
-    static float Hits(Watch w) => w switch { Watch.Guard => .6f, Watch.Spear => 1.5f, Watch.Captain => 1.3f, _ => 1 };
+    /// <summary>Where number i of a squad of so many stands in the playground, before the fight moves the line.</summary>
+    public static Vector3 Parade(int i, int many) { int half = many / 2; return PostOf(i, many) switch { Watch.Guard => new(1.5f, 0, .3f + (i - (half - 1) / 2f) * Beside), Watch.Spear => new(1.5f + Behind, 0, .3f + (i - half - (many - half - 2) / 2f) * Beside * 1.1f), _ => new(1.5f + Last, 0, .3f) }; }
+    static float Hits(Watch w) => w switch { Watch.Guard => .6f, Watch.Spear => 1.3f, Watch.Captain => 1.2f, _ => 1 };
 
     // The line, worked out once a picture: its middle, the side the heroes are on, and who stands in it, in the order of their depth.
     static readonly List<Foe> shields = new(), spears = new(); static Foe captain; static float line; static bool marching; static int lineAt = -1;

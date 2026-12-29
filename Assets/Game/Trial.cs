@@ -20,7 +20,7 @@ public static class Trial
         public int through;                       // every third enemy walks past the heroes to the light behind them; this many there and the fight is lost; 0: nobody does
         public bool hunted;                       // all who are free go for one hero
         public bool eater;                        // the giant has swallowed a light for every crushing blow that nobody stopped, and grows with it
-        public int watch;                         // this round opens with a squad of the Old Watch (FoeWatch.cs); 0: none. The endless fight has its own beat (Arena)
+        public int watch;                         // this round opens with a squad of the Bright Guard (FoeWatch.cs); 0: none. The endless fight has its own beat (Arena)
         public int watchMany = 8;                 // how many the squad of that round has
     }
 

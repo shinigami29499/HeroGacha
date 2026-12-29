@@ -1,5 +1,5 @@
 using System;using System.IO;using System.Collections.Generic;using System.Linq;using UnityEngine;
-// squad <seeds> [first seed]: the Old Watch. The line, the wall and how it tears, the captain's bonus and what his fall does, the spear up close; and how the team of the game gets on with it. WATCH=1 before "classes" or "fights" lets squads come there too.
+// squad <seeds> [first seed]: the Bright Guard. The line, the wall and how it tears, the captain's bonus and what his fall does, the spear up close; and how the team of the game gets on with it. WATCH=1 before "classes" or "fights" lets squads come there too.
 public static partial class Sim{
  static void Squad_(string[] a){int many=int.Parse(a[1]),from=a.Length>2?int.Parse(a[2]):1,bad=0;Foe.Watches=true;void Say(string what,bool ok){if(!ok)bad++;Console.WriteLine(what+(ok?" ok":" WRONG"));}
   double inLine=0,seen=0,wall=0,guards=0,held=0,long_=0,spear=0,spearN=0;double from_=0;int thrusts=0;var busy=new HashSet<Foe>();int stood=0,stunned=0,soldiers=0,falls=0,won=0,times=0,near=0,nearHalf=0,alone=0,first=0;

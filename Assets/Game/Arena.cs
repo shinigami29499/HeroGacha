@@ -25,7 +25,7 @@ public class Arena : MonoBehaviour
     public static Job[] Mix = { Job.Knight, Job.Warrior, Job.Assassin, Job.Mage, Job.Healer };
     static readonly Job[] Team = Amounts.Team;          // for the check with five times Lin only: the team of the game is Progress.Team
 
-    /// <summary>Some rounds begin with a squad of the Old Watch (FoeWatch.cs), in the endless fight by a steady beat, in a story fight the one the chapter names (Trial.Rule.watch): how many it has; 0: none.</summary>
+    /// <summary>Some rounds begin with a squad of the Bright Guard (FoeWatch.cs), in the endless fight by a steady beat, in a story fight the one the chapter names (Trial.Rule.watch): how many it has; 0: none.</summary>
     static int Squad(int round)
     {
         var rule = Trial.Now; if (!Foe.Watches || rule.plain) return 0; if (rule.watch > 0) return round == rule.watch ? rule.watchMany : 0;
@@ -187,7 +187,7 @@ public class Arena : MonoBehaviour
     }
     /// <summary>stand: the kind whose body is worn while this one is not built.</summary>
     Foe Body(string kind, string stand = null) { if (!bodies.TryGetValue(kind, out var b) || !b) bodies[kind] = b = Resources.Load<Foe>("Unquiet " + kind); return b ? b : stand != null ? Body(stand) : foe; }
-    /// <summary>The bodies of the Old Watch; while one is missing, the Unquiet of the same class stands in.</summary>
+    /// <summary>The bodies of the Bright Guard; while one is missing, the Unquiet of the same class stands in.</summary>
     Foe Soldier(Foe.Watch post) => post switch { Foe.Watch.Guard => Body("soldier", "shield"), Foe.Watch.Spear => Body("spearman", "fighter"), _ => Body("captain", "fighter") };
     /// <summary>Only for films: the body the dummies of the playground wear (Foe.kind); null: the dark one.</summary>
     public static string Worn;
@@ -199,9 +199,9 @@ public class Arena : MonoBehaviour
     }
 
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>
-    public Foe Dummy(Vector3 at)
+    public Foe Dummy(Vector3 at, Foe.Watch post = Foe.Watch.None)
     {
-        var f = Instantiate(Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = Job.Warrior; f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
+        var f = Instantiate(post != Foe.Watch.None ? Soldier(post) : Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = post == Foe.Watch.Guard ? Job.Knight : Job.Warrior; f.post = post; if (post != Foe.Watch.None && f.kind == "") f.kind = Foe.Dress(post); f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
     }
 
     public static void Restart() { Hud.Part(); Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
