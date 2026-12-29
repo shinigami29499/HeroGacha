@@ -154,7 +154,7 @@ public partial class Hud
                 int e = k; bool picked = k == helpEntry;
                 var item = TreeItem(list, row++, 40, picked, "entry" + k, () => { if (e != helpEntry || helpPart != 0) HelpGo(helpAt, e, 0, false); });
                 if (picked) Flat(At(item, 0, 12, 8, TreeRow - 32), Fire);
-                Word(At(item, 30, 0, TreeWide - 70, TreeRow - 8), one_.cards[k].title, 30, picked ? Color.white : Ink, thick: true, dark: false);
+                Word(At(item, 30, 0, TreeWide - 70, TreeRow - 8), Break(one_.cards[k].title, TreeWide - 100, 30), 30, picked ? Color.white : Ink, thick: true, dark: false);
             }
         }
     }
