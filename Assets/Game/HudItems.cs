@@ -75,7 +75,6 @@ public partial class Hud
             }
             else
             {
-                Flat(At(r, 0, ch * .5f, cw, ch * .5f), A(tone, 0)).Foot(A(tone, .24f)).Round(20).free = true;
                 float s = Mathf.Min(cw - 24, ch - 84); Item_(r, (cw - s) / 2, 72 + (ch - 76 - s) / 2, s, what, held[i], "", null, was[i]);
             }
             Flat(At(r, 0, 0, cw, 66), on ? Ink : A(shard != null ? Pit : Ink, shard != null ? .8f : .07f)).Round(20);
@@ -134,7 +133,7 @@ public partial class Hud
 
         RectTransform Column(string key, Color tone, string place, float at)
         {
-            var r = At(all, x, 40, w, h); x += w + gap; Flat(At(r, 0, 8, w, h), new Color(0, 0, .03f, .45f)).Round(26).Soft(24); Flat(At(r, 0, 0, w, h), tone).Foot(Pit).Round(26);
+            var r = At(all, x, 40, w, h); x += w + gap; Flat(At(r, 0, 8, w, h), new Color(0, 0, .03f, .45f)).Round(26).Soft(24); Flat(At(r, 0, 0, w, h), tone).Foot(Color.Lerp(tone, Color.black, .78f)).Round(26);          // two shades of one colour, the lighter one above
             View(At(r, 0, 0, w, h), place, new Color(1, 1, 1, .16f), at).Round(26);
             Flat(At(r, 10, 10, w - 20, h - 20), A(White, .25f)).Round(20).Line(1.5f); Marks(r, w, h, Gold);
             Word(At(r, 20, 24, w - 40, 70), Said(key), 48, White, TextAnchor.MiddleCenter, true); Flat(At(r, w / 2 - 40, 102, 80, 5), Fire).Capsule(2.5f);
