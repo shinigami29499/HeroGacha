@@ -92,7 +92,7 @@ public partial class Hero
     void Tips_()
     {
         Rests(); Sign(Elder ? EvamorMoves.EvaWeighs : EvamorMoves.MorWeighs); Twin.Sign(Elder ? EvamorMoves.MorWeighs : EvamorMoves.EvaWeighs); Scales++; var eva = half == Half.Eva ? this : Twin; var (d, a) = Scale(eva.Share, eva.Twin.Share);
-        foreach (var h in Team) { h.Grant(Source.TippingScale, eva, Trait.Defense, d, ScaleTime); h.Grant(Source.TippingScale, eva, Trait.Attack, a, ScaleTime); if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
+        foreach (var h in Team) { h.Grant(Source.TippingScale, eva, Trait.Defense, d, ScaleTime); h.Grant(Source.TippingScale, eva, Trait.Attack, a, ScaleTime); if (h.Alive) Fx.Bless(h.transform, .7f, .6f, true); }
     }
     /// <summary>For the playground and the films: her skill now, whatever it is in this form.</summary>
     public void AskSpirit() { if (half == Half.None || !Alive) return; if (Joined) Tips_(); else if (half == Half.Mor) StartCoroutine(Marks_()); else Dares_(); }
@@ -101,7 +101,7 @@ public partial class Hero
     IEnumerator Closes_()
     {
         Circles++; if (Twin && Twin.Alive) { float all = (Share + Twin.Share) / 2; Health = maxHealth * all; Twin.Health = Twin.maxHealth * all; Twin.Heal(Twin.maxHealth * CircleHeal); } Heal(maxHealth * CircleHeal);
-        foreach (var h in Team) { h.Grant(Source.FullCircle, this, Trait.Defense, CircleStacks, CircleTime); h.Grant(Source.FullCircle, this, Trait.Attack, CircleStacks, CircleTime); } foreach (var h in Team.ToArray()) { if (h.Alive) Fx.Bless(h.transform, 1.2f); yield return new WaitForSeconds(.05f); }
+        foreach (var h in Team) { h.Grant(Source.FullCircle, this, Trait.Defense, CircleStacks, CircleTime); h.Grant(Source.FullCircle, this, Trait.Attack, CircleStacks, CircleTime); } foreach (var h in Team.ToArray()) { if (h.Alive) Fx.Bless(h.transform, 1.2f, 1, true); yield return new WaitForSeconds(.05f); }
     }
     const float CircleLow = .45f, CircleWell = .85f;          // AUTO closes the circle when one of them is as low as this, or for a crowd when both together have lost some
 
@@ -138,7 +138,7 @@ public partial class Hero
     {
         Nights++; int n = 0; var at = transform.position; Fx.Quake(at + Vector3.up * .1f, 1, Tone, .8f); FollowCam.Kick(.3f);
         foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < NightWide) { n++; f.Hurt(this, Strong(Night_), f.Drawn + Vector3.up * .6f); }
-        foreach (var h in Team) if (h.Alive) { h.Shell(h.maxHealth * Mathf.Min(NightMost, NightLeast + NightEach * n), NightTime); Fx.Bless(h.transform, 1.2f); } yield break;
+        foreach (var h in Team) if (h.Alive) { h.Shell(h.maxHealth * Mathf.Min(NightMost, NightLeast + NightEach * n), NightTime); Fx.Bless(h.transform, 1.2f, 1, true); } yield break;
     }
 
     // ---- what the common code asks

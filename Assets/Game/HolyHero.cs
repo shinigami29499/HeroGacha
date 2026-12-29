@@ -17,7 +17,7 @@ public partial class Hero
     /// <summary>For the screen: seconds until the vow holds again at line 1 or 2.</summary>
     public float VowWait(int line) => Healer ? Rules.Wait(line, Time.time) : 0;
 
-    static readonly Color Gold = new(1, .78f, .36f), Water = new(.24f, .56f, .95f); protected override Color Tone => Healer ? Gold : Assassin ? Water : base.Tone;
+    static readonly Color Gold = new(1, .78f, .36f), Water = new(.24f, .56f, .95f), Glassy = new(.74f, .88f, 1), Smoke = new(.40f, .36f, .52f); protected override Color Tone => Healer ? Gold : Assassin ? Water : Armed ? half == Half.Eva ? Glassy : Smoke : base.Tone;          // Glassy and Smoke: what the weapons of Eva and Mor are made of (Spirits.cs)
     // The arm that lifts the lantern for Sanctuary. Only a gesture: the petals stand already.
     static readonly Strike Lift = new() { name = "hit1", pose = "sanctuary", windup = .20f, hold = .16f, recover = .22f, stay = true, art = Art.Call };
 
