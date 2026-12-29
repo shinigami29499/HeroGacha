@@ -1,7 +1,22 @@
 # Model team
 
 Lead: Model lead, since 29 December 2026 (owner: "Yes, split it"). Area: the 3D bodies, that is shape, face, hair, clothes, skeleton, weights, solid weapons, textures, light meshes, export into Unity. Not here: drawings, cards and the verdict on looks (design lead), how bodies move (motion lead), effects and Evamor's weapons of light and smoke (VFX lead), rules (fight lead).
-Held by: session local "Model lead", branch `claude/model-lead-390293`, since 29 December 2026, 02:05, from the design lead (`33e9af43`).
+Held by: Orca session `866b51d9`, branch `claude/model-lead-4`, since 29 December 2026, 08:47, from the Claude app's Model lead (`claude/model-lead-390293`).
+
+## Now: bugged and odd models (since 29 December, 08:47)
+
+- **Task:** owner, 29 December, about 08:43: "Even maded stuff. Ex the story chat ui not very emersive and some model is bugged or qweird". Look at every body in the game, list the faults with pictures, mend the worst first, then the corrections of Eva, Mor and Nashira below.
+- **Pictures:** `D:/AnimeArt/HeroGacha/work/model-faults`. Films looked at: `D:/AnimeArt/HeroGacha/work/motion/unity-126/full`.
+
+| Fault | Cause | State |
+| --- | --- | --- |
+| **Lielle's skirt crumples in front of her hips** in every picture of 1.26 | `ClothRig` gave her a second set of `Cloth_Skirt` bones, `Chibi.Make` finds bones by name and bent the first set | repaired on `claude/lielle-skirt` `f22616fb` (from `main`), READY sent for 1.26.1; proven in the simulator, not in Unity. Eva, Mor and Nashira need the same repair |
+| **Lin's eyes are two dark points** at the size of a fight | small eyes, dark red pictures with a slit | pictures painted anew in amber after her face cards (`paint_eyes.py Assets/Design red`); larger eyes are in `make_red.py`, **the model is not built yet** (needs Blender) |
+| **Enemies: angular light, rough hood; companions: coarse faces** | `Light(2)` draws the bodies of the Unquiet with 1,900 of 7,400 triangles and faces with 2,500 of 9,000 | `Fighter.Light` stops at 3,000 triangles; compiles, not seen in Unity. Costs about 24,000 triangles more for each pass |
+| **Brown inside the hoods and sleeves of the enemies** | edge light and sun are added on black | one line in `Toon.shader`, not seen in Unity. The VFX lead should know |
+| **Celestia looks like a boxer in shorts**, not like her card | her own body is off (`Celeste.OwnBody`), she looks seated from the fight's camera | open: dark gap between the panels of the robe makes a thigh of the front panel |
+
+- **Next step:** when `heavy.lock` is free, build Lin (`make_red.py`), then `Tools/paint_face.py` and `Tools/paint_eyes.py Assets/Design red`; look at her from the camera of the fight.
 
 ## Tasks
 

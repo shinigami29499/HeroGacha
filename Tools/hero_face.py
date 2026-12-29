@@ -43,7 +43,7 @@ def short_chin(up=.0085, back_=.0050):
 def own_face():
     """Her eyes, brows, lids and mouth are painted by us: Tools/paint_eyes.py and Tools/paint_face.py write them into the asset folder of the hero, and here they replace those of the source."""
     import shutil
-    own = os.path.join(os.path.dirname(here), "Assets", MARK); names_ = dict(l.split("=") for l in open(os.path.join(folder, "materials.txt"), encoding="utf-8").read().split("\n") if "=" in l)
+    own = os.path.join(os.path.dirname(here), "Assets", globals().get("ASSETS", MARK)); names_ = dict(l.split("=") for l in open(os.path.join(folder, "materials.txt"), encoding="utf-8").read().split("\n") if "=" in l)
     for m in face.data.materials:
         file = next((v for k, v in names_.items() if m.name.startswith(k)), None); path = os.path.join(own, file or "none")
         if not os.path.exists(path): continue

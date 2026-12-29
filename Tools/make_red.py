@@ -5,6 +5,7 @@ Metres, Z up, she looks to -Y, her left is +X. Sizes are measured in the sheet: 
 import os
 here = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
+ASSETS = "Design"; exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # loose strands of the head: name, points, width, colour. Each hangs on bones of its own, so it swings (Assets/Game/Sway.cs).
 LOOSE = []
@@ -42,6 +43,8 @@ NAMES = list(COLOURS)
 # strong thighs and calves
 for i, z in enumerate(heights):
     more = .0065 * math.exp(-((z - .62) / .085) ** 2) + .0060 * math.exp(-((z - .325) / .055) ** 2); table[i, 2] += more; table[i, 3] += more * 1.15
+# At the size of a fight her eyes were only two dark points (29 December 2026): larger, as in her face cards.
+large_eyes(1.30, .0015, 1.42)
 parts("red_parts.py")
 
 def kept(c, name):
@@ -50,6 +53,7 @@ def kept(c, name):
     if "Body_00_SKIN" in name and (c.z < .815 and c.z > .30 or c.z > 1.352 and abs(c.x) < .075 or abs(c.x) > .40): return ("SKIN", "skin") if c.z > .712 else ("CLOTH", "stocking")
 cut(kept); fight_build(); both(); smaller_head(); round_chin(); soft_profile(.0044, .0022)
 
-# eyes: red-brown like in the sheet
+# eyes: first the red-brown of the sheet, then our own amber ones (Tools/paint_eyes.py Assets/Design red)
 save(lambda g: np.clip(np.where(g < .55, np.array([.62, .16, .13]) * g / .55 + .03, np.array([.62, .16, .13]) + (g - .55) / .45 * np.array([.36, .45, .36])), 0, 1))
+own_face()
 show()
