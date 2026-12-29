@@ -12,6 +12,8 @@ Version commit `91f1eb5b`, pushed; the download address answers 1.26.4. APK 90 M
 
 **Queue now:** 1. Motion (Evamor, `claude/evamor-join`, has the window). 2. Design (heavy lock, part 1 about 25 minutes; part 2 later). 3. Interface (`claude/interface-team`, large, never run in Unity, holds `claude/gacha-rules` and Evamor). 4. VFX (`claude/vfx-evamor-weapons` `71574012`, Unity). 5. Sound (`claude/sound-lead` `7b59a0a4`, Unity, about 20 minutes).
 
+**With the Interface turn (put into its handoff), the Sound lead's checks:** join `claude/sound-lead` `efe354f0` first (only `MusicCheck.cs` and its entry); no changed `.meta` in `Assets/Sounds` after the import; `bash Tools/live.sh touch music` (about 2 minutes, read the `music` lines in the run's progress file and send them all to the Sound lead); settings page: the row "Music" changes the loudness at once; one great recruit and one skipped (no `DrawWait` or `DrawGather` goes on); no "sound without a place" or audio error; in the shipping build the five files of `Assets/Sounds/Resources/Music` in `contents.txt` (budget 8 MB).
+
 ## 1.26.3 is out (29 December, build 30)
 
 Version commit `737ffc54`, pushed; the download address answers 1.26.3. APK 99 MB, Windows 95 MB. In it: `claude/unlock-all` `a38d46b6` (everybody has Lin, Celestia and Lielle), the corrected recruit texts (`claude/ui-writer-lead-4` `6b3456d0`) and `claude/vfx-lead-4` `734479d6` (evade trails). Looked at in Unity: one demo, `touch buttons and menus` (one known `WRONG`), recruit, items and hero pages. Not tried: a phone, the Windows version.
