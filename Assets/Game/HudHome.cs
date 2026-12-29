@@ -118,6 +118,18 @@ public partial class Hud
         if (Drawing) Way("cards", true, Said("recruit"), "", "homerecruit", ticket, () => Go("recruit")); Way("tasks", true, Said("missions"), "", "homemissions", task, () => Go("missions")); Way("bag", true, Said("items"), "", "homeitems", false, () => Go("items"));
         Way("fist", false, "Playground", "Try a hero", "homeplayground", false, Play);
 
+        // Above the gift: banners, wide rows with a drawing and a short coloured title (owner's sample czn-banners, 29 December 2026).
+        const float BannerW = 760, BannerH = 232; float low = 40 + Finger + 24;
+        void Banner(string place, string title, string under, Color tone, Action<RectTransform> art, Action act)
+        {
+            var b = Box(r, Vector2.zero, left, low, BannerW, BannerH, Vector2.zero); low += BannerH + 20; places[place] = b; Flat(At(b, 0, 0, BannerW, BannerH), Night).Cut(20); art(At(b, 4, 4, BannerW - 8, BannerH - 8));
+            Flat(At(b, 4, 4, BannerW - 8, BannerH - 8), A(Night, .92f)).Far(A(Night, 0)).Ramp(.25f, .8f).Cut(16); Flat(At(b, 10, 10, BannerW - 20, BannerH - 20), A(White, .3f)).Cut(12).Line(2);
+            Word(At(b, 40, 46, 470, 80), title, (int)Mathf.Min(62, 62 * 460 / Wide(title, 62)), tone, TextAnchor.MiddleLeft, true); Word(At(b, 40, 132, 470, 48), under, (int)Mathf.Min(32, 32 * 460 / Mathf.Max(1, Wide(under, 32))), White, TextAnchor.MiddleLeft);
+            OnTap(Flat(At(b, 0, 0, BannerW, BannerH), Clear), act);
+        }
+        if (Drawing) { var wished = Kit.Of(Progress.Wish); Banner("bannerrecruit", Said("recruit"), wished.hero, Gold, a => Draw(a, Portrait(wished, 0, a.sizeDelta.x / a.sizeDelta.y, .22f), Color.white).Cut(16), () => Go("recruit")); }
+        if (Chapters.Count > next) Banner("bannerstory", "Story", Chapters[next].title, Fire, a => { if (Resources.Load<Texture>(Court) is { } court) { float share = Mathf.Min(1, court.width / (float)court.height / (a.sizeDelta.x / a.sizeDelta.y)); Draw(a, court, new Rect(0, (1 - share) / 2, 1, share), Color.white).Cut(16); } }, () => Open("chapters"));
+
         // The lower left: the gift of the day.
         var free = Box(r, Vector2.zero, left, 40, 420, Finger, Vector2.zero); places["homeshop"] = free; var board = At(free, 0, (Finger - 124) / 2, 420, 124); Flat(At(board, 0, 0, 420, 124), A(Night, .62f)).Cut(18); Flat(At(board, 0, 0, 7, 124), gift ? Fire : Dim); MenuSign(At(board, 34, 28, 68, 68), "star", gift ? Gold : Dim); Word(At(board, 124, 0, 280, 124), Said("shop.gift"), 38, gift ? White : Dim, TextAnchor.MiddleLeft, true); if (gift) Dot(board, 388, -10); OnTap(Flat(At(free, 0, 0, 420, Finger), Clear), () => Go("shop"));
 

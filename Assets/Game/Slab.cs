@@ -92,7 +92,7 @@ public class Figure : MaskableGraphic
 }
 
 /// <summary>A place that can be touched. Reacts to the touch itself, not to letting go: in a fight that is quicker.</summary>
-public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
+public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, IPointerExitHandler
 {
     public Action act; public bool late;          // late: only when the finger lets go without having moved, for lists that can be pushed
     /// <summary>For places that explain themselves: called with the place of the finger when it stays (Hint.Hold), with null when it goes. Then act comes only if the finger lets go before that.</summary>
@@ -101,6 +101,8 @@ public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPoint
     public Func<Vector2, bool, bool, bool> aim; public Action<Vector2?> loose; PointerEventData finger; bool aims;
     public void OnPointerDown(PointerEventData e) { Give(); if (hold == null) { if (!late) Do(); return; } if (id != int.MinValue) return; id = e.pointerId; since = 0; told = aims = false; from = e.position; finger = e; }
     public void OnPointerUp(PointerEventData e) { if (hold == null || e.pointerId != id) return; bool read = told; if (aims) { aims = false; Leave(); loose(e.position); return; } Leave(); if (!read && (e.position - from).magnitude < Screen.height * .06f) Do(); }
+    /// <summary>The explanation goes when the finger or the pointer leaves the place it belongs to (owner, 29 December 2026); what aims goes on aiming.</summary>
+    public void OnPointerExit(PointerEventData e) { if (id == e.pointerId && told && !aims) hold(null); }
     void Leave() { id = int.MinValue; finger = null; if (told) hold(null); told = false; if (aims) { aims = false; loose(null); } }
     void OnApplicationFocus(bool on) { if (!on && id != int.MinValue) Leave(); }
     public void OnPointerClick(PointerEventData e) { if (late) Do(); }

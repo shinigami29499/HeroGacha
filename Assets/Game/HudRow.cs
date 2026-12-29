@@ -88,11 +88,9 @@ public partial class Hud
     /// <summary>The block of this place, built anew when one of two bodies has fallen or come back: her skills, her bar and her full health are other ones then.</summary>
     Block Current(Block b, int i)
     {
-        if (!b.home) return b; var now = b.home.Standing_; if (now == b.who && now.Joined == b.joined && (now.Kit == b.kit || Angel_(now.Kit) && Angel_(b.kit))) return b;          // the angel changes her role every few seconds: the same ultimates and the same health, so the block stays
+        if (!b.home) return b; var now = b.home.Standing_; if (now == b.who && now.Joined == b.joined && now.Kit == b.kit) return b;          // each role of the angel has a skill of its own, so a change of role builds it anew too
         Hush(); float y = b.at.anchoredPosition.y; Destroy(b.at.gameObject); var fresh = Built(b.home, i); fresh.at.anchoredPosition = new Vector2(fresh.at.anchoredPosition.x, y); return fresh;
     }
-
-    static bool Angel_(Kit k) => k == Kit.Spear || k == Kit.Bow;
 
     Block Built(Hero home, int i)
     {

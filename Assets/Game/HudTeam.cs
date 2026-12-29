@@ -16,7 +16,7 @@ public partial class Hud
     /// <summary>A strip of the field. plate lies on the floor.</summary>
     class Lane { public Slab plate; public Text who; public Slab sign; }
     readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Job? fresh_; int awaits; Text advice, when, many_; RectTransform redo, teamAll, ghost;          // fresh_: the hero of the list who is carried over the page; awaits: the column for which a hero of the list is wanted, 0 none
-    readonly RectTransform[] gives = new RectTransform[Formation.Columns + 1]; const float GivesW = 350;          // what a column gives, at its near end
+    readonly RectTransform[] gives = new RectTransform[Formation.Columns + 1]; const float GivesW = 310;          // what a column gives, at its near end
     const float FieldX = 40, FieldY = 150, FieldH = 970; static float FieldW => Mathf.Round(PageW * .55f) - 40;          // the rest of the width is the list
 
     /// <summary>The field and the lines under it, once for a glass.</summary>
@@ -25,8 +25,8 @@ public partial class Hud
         float FieldW = Hud.FieldW; fieldAt = At(all, FieldX, FieldY, FieldW, FieldH); Flat(At(fieldAt, 0, 10, FieldW, FieldH), new Color(.1f, .1f, .18f, .35f)).Round(30).Soft(40); fieldOn = Draw(At(fieldAt, 0, 0, FieldW, FieldH), null, new Rect(0, 0, 1, 1), Color.white).Round(30);
         for (int c = 1; c <= Formation.Columns; c++)
         {
-            int n = c; var r = At(fieldAt, 0, 0, 10, 10); places["column" + c] = r; OnTap(Flat(r, Clear), () => Column_(n)); gives[c] = At(fieldAt, 0, 0, GivesW, 68); string gift = c == 1 ? Said("team.gives.1", Formation.FrontStacks) : c == 2 ? Said("team.gives.2", Formation.MiddleStacks) : Said("team.gives.3", Mathf.RoundToInt(Formation.BackMana * 100));
-            Word(At(gives[c], 0, 0, GivesW, 36), gift, (int)Mathf.Min(28, 28 * GivesW / Wide(gift, 28)), White, TextAnchor.MiddleCenter, true); if (c > 1) { string needs = Said("team.gives.needs"); Word(At(gives[c], 0, 36, GivesW, 32), needs, (int)Mathf.Min(24, 24 * GivesW / Wide(needs, 24)), A(White, .7f), TextAnchor.MiddleCenter); }
+            int n = c; var r = At(fieldAt, 0, 0, 10, 10); places["column" + c] = r; OnTap(Flat(r, Clear), () => Column_(n)); gives[c] = At(fieldAt, 0, 0, GivesW, 176); Flat(At(gives[c], 0, 0, GivesW, 176), A(Night, .82f)).Cut(14); var rim = LaneTone(c); rim.a = .9f; Flat(At(gives[c], 0, 0, 7, 176), rim); string gift = c == 1 ? Said("team.gives.1", Formation.FrontStacks) : c == 2 ? Said("team.gives.2", Formation.MiddleStacks) : Said("team.gives.3", Mathf.RoundToInt(Formation.BackMana * 100));
+            Word(At(gives[c], 18, c > 1 ? 10 : 44, GivesW - 30, 88), gift, 32, White, TextAnchor.MiddleCenter, true, false, true); if (c > 1) Word(At(gives[c], 18, 100, GivesW - 30, 68), Said("team.gives.needs"), 30, A(White, .7f), TextAnchor.MiddleCenter, false, false, true);
         }
         Sign(At(fieldAt, 28, 22, 44, 44), "heroes", White); many_ = Word(At(fieldAt, 86, 20, 160, 48), "", 34, White, thick: true);          // how many of the five places are taken
         advice = Word(At(all, FieldX, FieldY + FieldH + 16, FieldW, 48), "", 31, Ink, TextAnchor.MiddleLeft, true, false); when = Word(At(all, FieldX, FieldY + FieldH + 72, FieldW - SmallW - 60, 90), "", 27, Lead, TextAnchor.UpperLeft, dark: false, wrap: true); redo = At(all, FieldX + FieldW - SmallW, FieldY + FieldH + 80, SmallW, SmallH); Orange(redo, 0, 0, false, "redo", "Restart round", Arena.Redo, "again");
@@ -89,12 +89,14 @@ public partial class Hud
     // ---------------------------------------------------------------- the field
 
     // The heroes stand on a floor of their own far away from the court, seen from above as in the fight; its picture lies on the page. The floor is a sheet of the interface laid flat, so its marks have the shapes of all the others.
-    const float LaneM = 1.75f, ApartM = 1.42f, Unit_ = .01f, Slant = 42;          // metres: width of a column, from one hero to the next; units of the floor; degrees the view looks down
+    const float LaneM = 1.75f, ApartM = 1.6f, Unit_ = .01f, Slant = 42;          // metres: width of a column, from one hero to the next; units of the floor; degrees the view looks down
     /// <summary>Metres the picture is high: on a narrow field more, so that all three columns are seen.</summary>
-    static float SeenM => Mathf.Max(4.3f, 6.7f * FieldH / FieldW);
+    static float SeenM => Mathf.Max(4.8f, 6.7f * FieldH / FieldW);
     static readonly Vector3 Away_ = new(400, 0, 0);
     GameObject stage; Camera eye; RenderTexture seenField; Slab fieldOn, mark; RectTransform fieldAt, floor_; int refused; float refusing;
     static float LaneMid(int column) => (2 - column) * LaneM - .45f;          // column 1 at the right, next to the enemies
+    /// <summary>Each column has its own colour (owner, 29 December 2026: "can be improved", three grey slabs): the front warm, the middle gold, the back cool.</summary>
+    static Color LaneTone(int column) => column == 1 ? A(Fire, .17f) : column == 2 ? A(Gold, .14f) : new Color(.45f, .75f, 1, .15f);
 
     void Stage_()
     {
@@ -105,7 +107,7 @@ public partial class Hud
         float share = pages.GetComponent<Canvas>().scaleFactor * teamAll.localScale.x; seenField = new RenderTexture(Mathf.RoundToInt(FieldW * share), Mathf.RoundToInt(FieldH * share), 24) { name = "Team field", antiAliasing = 4 }; eye.targetTexture = seenField; fieldOn.picture = seenField; fieldOn.SetAllDirty();
         var go = new GameObject("Floor", typeof(RectTransform)); go.transform.SetParent(stage.transform, false); var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.WorldSpace; c.worldCamera = eye; c.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2; floor_ = (RectTransform)go.transform; floor_.sizeDelta = new Vector2(1400, 1200); floor_.localRotation = Quaternion.Euler(90, 0, 0); floor_.localScale = Vector3.one * Unit_; floor_.localPosition = Vector3.zero;
         Flat(On(new Vector3(-.1f, 0, .1f), 7.4f, 6), new Color(.30f, .28f, .37f, .75f)).Round(300).Soft(180);
-        for (int i = 1; i <= Formation.Columns; i++) { var l = lanes[i] = new Lane { plate = Flat(On(new Vector3(LaneMid(i), 0, .1f), LaneM - .1f, 4.7f), A(White, .06f)).Round(30) }; Sign(On(new Vector3(LaneMid(i), 0, -2f), .34f, .34f), i == 1 ? "melee" : i == 2 ? "heroes" : "range", A(White, .5f)); l.sign = Sign(On(new Vector3(LaneMid(i), 0, .1f), .6f, .6f), "lock", A(White, .7f)); l.sign.enabled = false; }
+        for (int i = 1; i <= Formation.Columns; i++) { var l = lanes[i] = new Lane { plate = Flat(On(new Vector3(LaneMid(i), 0, .1f), LaneM - .1f, 4.9f), LaneTone(i)).Round(18) }; var edge = LaneTone(i); edge.a = .75f; Flat(On(new Vector3(LaneMid(i), 0, .1f), LaneM - .1f, 4.9f), edge).Round(18).Line(4); Flat(On(new Vector3(LaneMid(i), 0, 2.5f), LaneM - .5f, .07f), edge); Sign(On(new Vector3(LaneMid(i), 0, -2f), .34f, .34f), i == 1 ? "melee" : i == 2 ? "heroes" : "range", A(White, .5f)); l.sign = Sign(On(new Vector3(LaneMid(i), 0, .1f), .6f, .6f), "lock", A(White, .7f)); l.sign.enabled = false; }
         Sign(On(new Vector3(LaneMid(1) + LaneM / 2 + .55f, 0, .1f), .62f, .62f), "skull", A(new Color(1, .45f, .42f), .8f));
         mark = Flat(On(Vector3.zero, .9f, .9f), Gold).Capsule(45).Line(7); mark.enabled = false; Lanes_();
         RectTransform On(Vector3 at, float w, float h) { var r = Box(floor_, Mid, at.x / Unit_, at.z / Unit_, w / Unit_, h / Unit_); return r; }
@@ -126,12 +128,12 @@ public partial class Hud
     /// <summary>The hero who stands right there, for a change of places.</summary>
     Card Near(Vector3 at, Card but) { Card best = null; float least = .55f; foreach (var k in cards) if (k != but) { float d = Mathf.Max(Mathf.Abs(at.x - k.goal.x) * .8f, Mathf.Abs(at.z - k.goal.z)); if (d < least) { least = d; best = k; } } return best; }
     /// <summary>Three in a column stand in a zigzag, so that nobody's name lies on the head of the next one.</summary>
-    static Vector3 Spot_(int column, int index, int count) => new(LaneMid(column) + (count < 3 ? 0 : index == 1 ? .34f : -.34f), 0, .1f + ((count - 1) / 2f - index) * ApartM);
+    static Vector3 Spot_(int column, int index, int count) => new(LaneMid(column) + (count < 2 ? 0 : index % 2 == 0 ? -.36f : .36f), 0, .1f + ((count - 1) / 2f - index) * ApartM);
 
     /// <summary>The columns are places to tap, as large as they look.</summary>
     void Lanes_()
     {
-        for (int c = 1; c <= Formation.Columns; c++) { var a = OnPage(new Vector3(LaneMid(c) - LaneM / 2 + .03f, 0, 2.3f)); var b = OnPage(new Vector3(LaneMid(c) + LaneM / 2 - .03f, 0, -2.2f)); var r = places["column" + c]; r.anchoredPosition = new Vector2(a.x - FieldX, a.y + FieldY); r.sizeDelta = new Vector2(b.x - a.x, a.y - b.y); gives[c].anchoredPosition = new Vector2((a.x + b.x) / 2 - FieldX - GivesW / 2, Mathf.Max(b.y + FieldY - 12, 84 - FieldH)); }
+        for (int c = 1; c <= Formation.Columns; c++) { var a = OnPage(new Vector3(LaneMid(c) - LaneM / 2 + .03f, 0, 2.3f)); var b = OnPage(new Vector3(LaneMid(c) + LaneM / 2 - .03f, 0, -2.2f)); var r = places["column" + c]; r.anchoredPosition = new Vector2(a.x - FieldX, a.y + FieldY); r.sizeDelta = new Vector2(b.x - a.x, a.y - b.y); gives[c].anchoredPosition = new Vector2((a.x + b.x) / 2 - FieldX - GivesW / 2, 196 - FieldH); }
     }
 
     /// <summary>The field shows the team as it is saved now. at once: nobody walks there.</summary>
@@ -144,7 +146,7 @@ public partial class Hud
     }
     Card Stand_(int slot, Job job)
     {
-        const float W = 190, H = 210; var k = new Card { slot = slot, job = job, kit = Kit.Of(job), spot = Vector3.down }; var r = k.at = At(teamAll, 0, 0, W, H); places["card" + slot] = r; k.body = Body_(job); k.body.transform.SetParent(stage.transform, false); k.name = Word(At(r, -30, H - 14, W + 60, 34), k.kit.hero, 24, White, TextAnchor.MiddleCenter, true);
+        const float W = 190, H = 210; var k = new Card { slot = slot, job = job, kit = Kit.Of(job), spot = Vector3.down }; var r = k.at = At(teamAll, 0, 0, W, H); places["card" + slot] = r; k.body = Body_(job); k.body.transform.SetParent(stage.transform, false); var tag = At(r, 5, H, W - 10, 44); Flat(tag, A(Night, .78f)).Cut(10); k.name = Word(At(tag, 0, 0, W - 10, 44), k.kit.hero, (int)Mathf.Min(30, 30 * (W - 24) / Wide(k.kit.hero, 30)), White, TextAnchor.MiddleCenter, true);
         var glass = Flat(At(r, 0, 0, W, H), Clear); OnTap(glass, () => Touch_(k)); var grip = glass.gameObject.AddComponent<Grip>(); grip.board = teamAll;
         grip.moved = p => { if (!k.held) { Sound.Play(Cue.HeroLift); k.held = true; picked = k; fresh_ = null; Mean(); k.at.SetAsLastSibling(); } k.at.anchoredPosition = p + new Vector2(-W / 2, H / 2); k.spot = Floor(p); k.body.transform.localPosition = k.spot + Vector3.up * .12f; Aim_(k.job, k.slot, k.spot, Inside(p)); };
         grip.dropped = () => { if (k.held) Drop(k); }; return k;
@@ -153,7 +155,9 @@ public partial class Hud
     GameObject Body_(Job job) { var e = Exhibit.Make(job, Away_); if (!e) return new GameObject("Nobody"); e.Eye = eye; return e.gameObject; }
     static void Glad(Card k) { if (k != null && k.body && k.body.TryGetComponent(out Exhibit e)) e.Cheer(); }
 
-    void Put_(Card k) { if (k.held) return; k.body.transform.localPosition = k.spot; var p = OnPage(k.spot + Vector3.up * Breast); var size = k.at.sizeDelta; k.at.anchoredPosition = p + new Vector2(-size.x / 2, size.y / 2); }
+    void Put_(Card k) { if (k.held) return; k.body.transform.localPosition = k.spot; var p = OnPage(k.spot + Vector3.up * Breast); var size = k.at.sizeDelta; k.at.anchoredPosition = p + new Vector2(-size.x / 2, size.y / 2);
+        var tag = (RectTransform)k.name.transform.parent; var feet = OnPage(k.spot); tag.anchoredPosition = new Vector2(tag.anchoredPosition.x, -(size.y / 2 + (p.y - feet.y) + 4));          // the name stands under the feet, never over a body
+    }
 
     /// <summary>A tap on a hero of the field: she is meant, or changes places with the one who was meant before.</summary>
     void Touch_(Card k)
@@ -174,7 +178,7 @@ public partial class Hud
     void Mean()
     {
         Job? job = picked?.job ?? fresh_; int slot = picked?.slot ?? Mathf.Max(0, Array.FindIndex(Progress.Team, j => j == null));
-        for (int c = 1; c <= Formation.Columns; c++) { bool open = job is not { } j || Formation.Allowed(j, c), good = open && (job != null || awaits == c); lanes[c].plate.color = good ? A(Gold, .16f) : open ? A(White, .06f) : new Color(0, 0, 0, .28f); lanes[c].sign.enabled = !open; }
+        for (int c = 1; c <= Formation.Columns; c++) { bool open = job is not { } j || Formation.Allowed(j, c), good = open && (job != null || awaits == c); lanes[c].plate.color = good ? A(Gold, .34f) : open ? LaneTone(c) : new Color(0, 0, 0, .28f); lanes[c].sign.enabled = !open; }
         foreach (var k in cards) k.name.color = k == picked ? Gold : White; foreach (var who in marks_.Keys) Marked(who); many_.text = cards.Count + " / " + Progress.Team.Length;
         if (picked != null && !picked.held) Mark(picked.goal, Gold); else if (picked == null) Unmark();
     }
@@ -193,7 +197,7 @@ public partial class Hud
     void Glide(float dt)
     {
         foreach (var k in cards) if (!k.held && k.spot != k.goal) { k.spot = Vector3.Lerp(k.spot, k.goal, 1 - Mathf.Exp(-13 * dt)); if ((k.spot - k.goal).sqrMagnitude < .0001f) k.spot = k.goal; Put_(k); }
-        if (refusing > 0) { refusing = Mathf.Max(0, refusing - dt * 1.6f); lanes[refused].plate.color = Color.Lerp(A(White, .06f), A(Hostile.Item1, .45f), refusing); }
+        if (refusing > 0) { refusing = Mathf.Max(0, refusing - dt * 1.6f); lanes[refused].plate.color = Color.Lerp(LaneTone(refused), A(Hostile.Item1, .45f), refusing); }
     }
     bool Walking => refusing > 0 || ghost || cards.Exists(k => k.held || k.spot != k.goal);
 }
