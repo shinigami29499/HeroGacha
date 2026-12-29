@@ -13,7 +13,7 @@ public static class ProgressCheck
     public static int Run(string folder, Action<string> say)
     {
         root = folder; log = say; wrong = 0;
-        try { New(); Everybody(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
+        try { New(); Everybody(); Keys(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
         catch (Exception e) { Ok("the check ran to its end: " + e, false); }
         Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
         log(wrong == 0 ? "progress: all ok" : $"progress: {wrong} WRONG"); return wrong;
@@ -70,6 +70,17 @@ public static class ProgressCheck
         Progress.Buy(G("book")); Again(); Ok("the same after it was saved and read again", Amounts.Given.All(Progress.Owns) && Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Progress.Books == 13);
         if (!Amounts.Built.Contains(Job.Assassin)) return; Put(Saved(more: ",\"heroes\":{\"warrior\":{\"level\":2,\"shards\":0},\"healer\":{\"level\":1,\"shards\":0},\"assassin\":{\"level\":9,\"shards\":40}}"));
         Ok("whoever has Lielle already keeps her as she is", Progress.Level(Job.Assassin) == 9 && Progress.Shards(Job.Assassin) == 40);
+    }
+
+    /// <summary>A hero is saved by her own key, not by her class: two of one class do not share a level, and the keys of those who play already never change.</summary>
+    static void Keys()
+    {
+        Start("keys"); string all = string.Join(" ", Enum.GetNames(typeof(Job))); Ok($"the keys of the heroes are the old ones, new ones come at the end: {all}", all.StartsWith("Warrior Knight Assassin Mage Ranger Healer Supporter"));
+        Ok("the new warrior reads the row of the warriors and has a kit of her own", Kit.Of(Job.Frost).Class == Job.Warrior && Kit.Of(Job.Warrior).Class == Job.Warrior && Kit.Of(Job.Frost).health == Kit.Of(Job.Warrior).health && Kit.Of(Job.Frost).Name == Kit.Of(Job.Warrior).Name && Kit.Of(Job.Frost).hero != Kit.Of(Job.Warrior).hero && Enum.GetValues(typeof(Job)).Cast<Job>().All(j => Kit.Of(j).job == j));
+        Put(Saved(more: ",\"home\":\"warrior\",\"team\":[\"warrior\",\"frost\",\"warrior\",null,\"healer\"],\"heroes\":{\"warrior\":{\"level\":17,\"shards\":60},\"healer\":{\"level\":4,\"shards\":0},\"frost\":{\"level\":3,\"shards\":5}}"));
+        bool built = Amounts.Built.Contains(Job.Frost); Ok("both warriors keep a level and shards of their own", Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Progress.Level(Job.Frost) == 3 && Progress.Shards(Job.Frost) == 5);
+        Ok($"she stands in the team only when she is built ({(built ? "she is" : "not yet")}), beside Lin and not in her place", Progress.Team.SequenceEqual(new Job?[] { Job.Warrior, built ? Job.Frost : null, Job.Warrior, null, Job.Healer }));
+        Progress.Buy(G("book")); Progress.Raise(Job.Warrior); Again(); Ok("raising one warrior leaves the other alone, also after it was saved and read again", Progress.Level(Job.Frost) == 3 && Progress.Shards(Job.Frost) == 5 && Progress.Level(Job.Warrior) >= 17);
     }
 
     static void Cut()

@@ -38,13 +38,13 @@ public class Arena : MonoBehaviour
     void Awake()
     {
         here = this; story = StoryRun.Number; Trial.Begin(); Voice.Begin();
-        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var stands = Trial.Field(Trial.Now); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : System.Array.ConvertAll(System.Array.FindAll(stands, j => j != null), j => j.Value); bool even = Playground.On || Mixed || Lins; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
+        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Over = 0; Formation.Load(); var stands = Trial.Field(Trial.Now); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : System.Array.ConvertAll(System.Array.FindAll(stands, j => j != null), j => j.Value); bool even = Playground.On || Mixed || Lins; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
         var slot = new int[team.Length]; field = even ? System.Array.ConvertAll(team, j => (Job?)j) : stands; for (int i = 0, s = 0; i < team.Length; i++, s++) { while (field[s] == null) s++; slot[i] = s; } laid = null;
         for (int i = 0; i < team.Length; i++) { count[Stands(slot[i])]++; if (team[i] == Job.Supporter) count[Stands(Formation.Mor)]++; }
         for (int i = 0; i < team.Length; i++)
         {
             int c = Stands(slot[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
-            var h = Instantiate(Of(team[i], team[i] == Job.Supporter ? Hero.Half.Eva : Hero.Half.None), at, Quaternion.LookRotation(Vector3.right)); h.Blank = Playground.On && Playground.Plain; h.name = h.Blank ? "Plain" : Mixed && !Playground.On ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : "Lin " + (i + 1); h.job = team[i] == Job.Supporter ? Job.Knight : team[i]; h.half = team[i] == Job.Supporter ? Hero.Half.Eva : Hero.Half.None; h.Column = c; h.Slot = slot[i]; h.home = at.z + i; h.level = even ? 1 : Progress.Level(team[i]); h.stars = even ? 0 : Progress.Stars(team[i]); h.gameObject.SetActive(true);
+            var h = Instantiate(Of(team[i], team[i] == Job.Supporter ? Hero.Half.Eva : Hero.Half.None), at, Quaternion.LookRotation(Vector3.right)); h.Blank = Playground.On && Playground.Plain; h.name = h.Blank ? "Plain" : Mixed && !Playground.On ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : (team[i] == Job.Frost ? "Isveig " : "Lin ") + (i + 1); h.job = team[i] == Job.Supporter ? Job.Knight : team[i]; h.half = team[i] == Job.Supporter ? Hero.Half.Eva : Hero.Half.None; h.Column = c; h.Slot = slot[i]; h.home = at.z + i; h.level = even ? 1 : Progress.Level(team[i]); h.stars = even ? 0 : Progress.Stars(team[i]); h.gameObject.SetActive(true);
         }
         // The second body of Evamor comes after everybody else, so the places of the others stay.
         for (int i = 0; i < team.Length; i++) if (team[i] == Job.Supporter && Hero.Team[i] is { half: Hero.Half.Eva } eva)
@@ -92,7 +92,7 @@ public class Arena : MonoBehaviour
     IEnumerator Start()
     {
         if (Playground.On) { yield return null; Foe.Hard = 1; Foe.Fury = Foe.Blow; Crater.Shut(); Marks.Shut(); Fighting = true; yield return Playground.Run(this); }
-        Over = 0; yield return new WaitForSeconds(.6f);
+        yield return new WaitForSeconds(.6f);
         while (true)
         {
             Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (!StoryRun.On && Round > Best) Best = Round;
@@ -125,7 +125,7 @@ public class Arena : MonoBehaviour
                 else yield return null;
             }
             Fighting = false; whole = into = 0; if (Hero.Beaten) { End(false); if (Telling) StoryRun.Lost(); yield break; } if (Final || Telling && Round >= StoryRun.Rounds(StoryRun.Chapter)) Over = 1; foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
-            for (float t = 0, least = Over > 0 ? Cheers : 1.2f; t < least || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Time.deltaTime) yield return null;
+            for (float t = 0, least = Over > 0 ? Cheers : 1.2f; t < least || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Over > 0 ? Blaze.Real : Time.deltaTime) yield return null;          // the hold by the real clock: at double speed it would be over in one second
             // A story fight pays and saves the round now, well after the last blow; after its last round nothing more comes.
             if (Telling) { if (Round >= StoryRun.Rounds(StoryRun.Chapter)) Voice.Any(Voice.Kind.Win, StoryRun.Number + 1); StoryRun.Cleared(Round); if (!StoryRun.On) yield break; }
         }

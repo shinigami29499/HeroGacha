@@ -560,14 +560,14 @@ public class Autopilot : MonoBehaviour
         static string Say(bool ok) => ok ? "ok" : "WRONG"; static float Gap(Vector3 a, Vector3 b) { a -= b; a.y = 0; return a.magnitude; }
         Arena.Jump(3); for (float from = Time.time; !Arena.Fighting && Time.time - from < 8;) yield return null; if (!Arena.Fighting) { log.WriteLine("dome: WRONG, no fight"); yield break; }
         bool auto = Hero.Auto; Hero.Auto = false; void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
-        foreach (var job in new[] { Job.Warrior, Job.Knight })
+        foreach (var job in new[] { Job.Warrior, Job.Mage })
         {
             var h = Hero.Team.Find(x => x.job == job); string name = $"dome of the {job.ToString().ToLower()}"; if (!h) { log.WriteLine($"{name}: not in the team"); continue; }
             while (h.Guarding) { Nurse(); yield return null; }          // one that is up already would end too soon
             for (float from = Time.time; !h.Guarding && Time.time - from < 20;) { Nurse(); if (h.Wait <= 0 && !h.Casting && !h.Safe) foreach (var f in Fighter.All) if (f is Foe { Alive: true }) { h.Hurt(f, new Fighter.Strike { damage = .1f, force = .01f, push = 0 }, h.transform.position + Vector3.up * .8f); break; } if (!h.Guarding) yield return null; }
             if (!h.Guarding) { log.WriteLine($"{name}: did not rise, not tried"); continue; }
-            // Friends and enemies right against her; the knight's rises at the edge of the court, with one between him and the edge.
-            if (job == Job.Knight) h.Put(new Vector3(Mathf.Clamp(h.transform.position.x, -8, 8), 0, Fighter.Back - .25f)); var at = h.transform.position; var close = new System.Collections.Generic.List<Ranked>(); int foes = 0, friends = 0;
+            // Friends and enemies right against her; the mage's rises at the edge of the court, with one between him and the edge.
+            if (job == Job.Mage) h.Put(new Vector3(Mathf.Clamp(h.transform.position.x, -8, 8), 0, Fighter.Back - .25f)); var at = h.transform.position; var close = new System.Collections.Generic.List<Ranked>(); int foes = 0, friends = 0;
             foreach (var f in Fighter.All) if (f is Ranked r && r != h && r.Alive && !r.Safe && !r.Carried && !(r is Hero { Guarding: true }) && (r is Hero ? friends++ < 2 : foes++ < 3)) { float a = close.Count * 1.9f + Mathf.PI / 2; r.Put(at + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * .2f); close.Add(r); }
             var was = close.ConvertAll(r => r.transform.position); float slid = 0, dome = 0, jump = 0, seconds = 0; int inside = 0; var left = close.ConvertAll(_ => 0f); var struck = close.ConvertAll(r => r.Striking);
             while (h.Guarding)
@@ -615,11 +615,12 @@ public class Autopilot : MonoBehaviour
                 yield return Find(); if (!x) break; Blow(x.Toughness.single * 1.05f); float t = 0; bool stars = false, bar = false; while (x && x.Alive && x.Stunned && t < 3) { stars |= x.Dizzy; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; } if (stars || heavier || !x || !x.Alive || x.Safe || x.Firm) continue;
                 mini = $"{t:0.00} s {Say(t > .25f && t < .45f)}, stars and bar {(bar ? "SHOWN, WRONG" : "hidden, ok")}";
             }
+            // The stun is the dizziness. Whoever takes the last blow of a chain just before it ends keeps the short mini stun of that blow after it; whoever lies gets up after it.
             for (int n = 0; n < 8 && real == "not tried"; n++)
             {
                 yield return Find(); if (!x) break; if (!InPicture(x)) { x.Put(Hero.One.transform.position + Vector3.right * (side == 0 ? -2 : 2)); yield return null; if (!x || !x.Alive || x.Safe || x.Firm) continue; }          // a bar is drawn only in the picture; mage and healer often stand further back
-                x.Fresh().Stagger(Vector3.zero, .3f); float t = 0, air = 0; bool stars = true, bar = false, freed = false; Fighter.Cleaned = f => freed |= f == x; float cut = x.StunLeft; Blow(x.Toughness.single * 1.2f, 0); both = $"after a hard blow {x.StunLeft:0.00} of {cut:0.00} s left {Say(x.StunLeft == cut)}";
-                while (x && x.Alive && x.Stunned && t < 4) { stars &= x.Dizzy || t > Defence.Held - .05f; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; if (x && (x.transform.position.y > .01f || x.Aloft > .01f)) air += Time.deltaTime; } Fighter.Cleaned = null; float floor = t - air; if (heavier || freed || floor > Defence.Held + .5f || !x || !x.Alive || x.Safe || x.Firm) continue; real = $"asked for .3 s: {floor:0.00} s on the floor and {air:0.00} s in the air {Say(Mathf.Abs(floor - Defence.Held) < .1f)}, stars {(stars ? "ok" : "MISSING, WRONG")}, bar {(bar ? "shown, ok" : $"MISSING, WRONG, in the picture {InPicture(x)}")}";
+                x.Fresh().Stagger(Vector3.zero, .3f); float t = 0, air = 0, dizzy = -1; bool stars = true, bar = false, freed = false, lay = false; Fighter.Cleaned = f => freed |= f == x; float cut = x.StunLeft; Blow(x.Toughness.single * 1.2f, 0); both = $"after a hard blow {x.StunLeft:0.00} of {cut:0.00} s left {Say(x.StunLeft == cut)}";
+                while (x && x.Alive && x.Stunned && t < 4) { stars &= x.Dizzy || t > Defence.Held - .05f; bar |= Hud.Drawn(x).stun >= 0; Nurse(); yield return null; t += Time.deltaTime; if (x && (x.transform.position.y > .01f || x.Aloft > .01f)) air += Time.deltaTime; if (x && !x.Dizzy && dizzy < 0) { dizzy = t - air; lay = x.Downed; } } Fighter.Cleaned = null; float floor = t - air; if (dizzy < 0) dizzy = floor; if (heavier || freed || floor > Defence.Held + .5f || !x || !x.Alive || x.Safe || x.Firm) continue; real = $"asked for .3 s: {floor:0.00} s on the floor and {air:0.00} s in the air, dizzy {dizzy:0.00} s {Say(Mathf.Abs(dizzy - Defence.Held) < .1f && (lay || floor - dizzy < Defence.Mini + .05f))}, stars {(stars ? "ok" : "MISSING, WRONG")}, bar {(bar ? "shown, ok" : $"MISSING, WRONG, in the picture {InPicture(x)}")}";
             }
             // Normal blows without end: how long is the body held by mini stuns alone?
             for (int n = 0; n < 5 && held == "not tried"; n++)
