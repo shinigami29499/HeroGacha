@@ -29,6 +29,8 @@ For the owner: `D:\AnimeArt\HeroGacha\work\motion\lin-form-2026-12-30\lin-before
 
 **After the turn: the moves of the frost warrior** (`Teams/confirmed/frost-warrior.md`; coordinator, 30 December: after the turn, not before). Stance, run, dash, attacks, skills, reactions, fall and victory with two axes, chains and tail; attacks only once the Fight lead has settled the kit. Agreed with the Model lead on 30 December (build 2, sizes and rest pose of Lin; folder `Assets/Frost`, `Tools/make_frost.py`): dragon tail `Drake_0..8` under the hips, which gets code of its own here (heavy, slow, holds itself up, off the legs, above the floor); long locks `Hair_tail_L_0..6` and `_R_` under the head; short hair and bows `Hair_lock_*`; hip cloth `Cloth_Skirt_0..4_0..3`, open, to be tried with the coat check as soon as the first file is here; crystal `Charm_0..1`; `Axe_R` and `Axe_L` under the hands, origin in the fist, shaft and edge as Lielle's blade lies; hanging chains `Chain_R_0..5` and `_L_` under the axes, and `Link.fbx` for a chain of any length between hand and axe.
 
+**After the frost warrior: the katana tank who parries** (`Teams/confirmed/katana-tank.md` on `main`; coordinator, 30 December: for later, nothing to do yet).
+
 ## Where the earlier work stands
 
 - **In `main` or in 1.30, nothing left to do:** skirts and Celestia's closed robe (`550cfa7d`), Evamor's moves (through Interface), critical blows, the crushing blow, victory poses, Lin's boxing stance B, Celestia's robe in falls.
