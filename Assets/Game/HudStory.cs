@@ -57,12 +57,12 @@ public partial class Hud
     class Tale { public string title = "", line = ""; public readonly List<string> parts = new(); public RectTransform page; public float over; }          // over: how far the text runs past its panel
     RectTransform legend; readonly List<Tale> tales = new(); int taleOpen; System.Action legendShow;
 
-    /// <summary>The page "legend", out of the pause menu and the home screen: the story of the world from Resources/world.txt, in the look of a hero's story, over two columns like an open book. Each part ("# " title, "## " its one line, then a paragraph a line) has a page of its own and a tab above the book; four tabs have room.</summary>
+    /// <summary>The page "legend", out of the pause menu and the home screen: the story of the world from Resources/world.txt, in the look of a hero's story, over two columns like an open book. Each part ("# " title, "## " its one line, then a paragraph a line) has a page of its own and a tab above the book. A tab is as wide as its name, and the names share what is left of the row, so five have room.</summary>
     void Legend()
     {
         if (legend) { legendShow(); return; }
         var all = Hall("Legend", out legend); var back = Header(all, "legendback", Said("world"), () => Open(hub)); var way = back.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, Finger); places["legendbackarea"] = (RectTransform)way.transform; all = Middle(all);
-        const float wide = 1840, top = 172, high = 880, tab = 442, tabHigh = 64, between = 24; var signs = new List<(Slab plate, Slab line, Text name)>(); tales.Clear();
+        const float wide = 1840, top = 172, high = 880, tabHigh = 64, between = 24; var signs = new List<(Slab plate, Slab line, Text name)>(); var areas = new List<RectTransform>(); float names = 0; tales.Clear();
         foreach (var raw in (Resources.Load<TextAsset>("world") is { } file ? file.text : "").Split('\n'))
         {
             var line = raw.Trim(); if (line == "" || line.StartsWith("//")) continue;
@@ -71,9 +71,13 @@ public partial class Hud
         var r = At(all, 40, top, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16); Flat(At(r, wide / 2 - 1, 48, 2, high - 96), A(Hair, .5f));
         for (int i = 0; i < tales.Count; i++)
         {
-            int me = i; Spread(r, tales[i], wide, high); var t = At(all, 40 + i * (tab + between), top - 24 - tabHigh, tab, tabHigh); var plate = Flat(t, Color.white).Cut(12); var under = Flat(At(t, 30, 55, tab - 60, 5), Fire);
-            signs.Add((plate, under, Word(At(t, 0, 0, tab, tabHigh), tales[i].title, 28, Ink, TextAnchor.MiddleCenter, true, false)));
-            var area = At(t, 0, (tabHigh - Finger) / 2, tab, Finger); places["legendtab" + i] = area; OnTap(Flat(area, Clear), () => { if (taleOpen == me) return; taleOpen = me; legendShow(); });
+            int me = i; Spread(r, tales[i], wide, high); var t = At(all, 0, top - 24 - tabHigh, 0, tabHigh); var plate = Flat(t, Color.white).Cut(12); var under = Flat(At(t, 30, 55, 0, 5), Fire); var name = Word(At(t, 0, 0, 0, tabHigh), tales[i].title, 28, Ink, TextAnchor.MiddleCenter, true, false); signs.Add((plate, under, name)); names += name.preferredWidth;
+            var area = At(t, 0, (tabHigh - Finger) / 2, 0, Finger); areas.Add(area); places["legendtab" + i] = area; OnTap(Flat(area, Clear), () => { if (taleOpen == me) return; taleOpen = me; legendShow(); });
+        }
+        float room = Mathf.Min(120, (wide - (tales.Count - 1) * between - names) / Mathf.Max(1, tales.Count)), x = 40;          // round each name; a short row does not stretch over the page
+        for (int i = 0; i < tales.Count; i++)
+        {
+            float w = Mathf.Max(Finger, signs[i].name.preferredWidth + room); var t = signs[i].plate.rectTransform; t.anchoredPosition = new Vector2(x, t.anchoredPosition.y); foreach (var (it, own) in new[] { (t, w), (signs[i].line.rectTransform, w - 60), (signs[i].name.rectTransform, w), (areas[i], w) }) it.sizeDelta = new Vector2(own, it.sizeDelta.y); x += w + between;
         }
         legendShow = () => { for (int i = 0; i < tales.Count; i++) { bool on = i == taleOpen; tales[i].page.gameObject.SetActive(on); signs[i].plate.color = on ? Ink : Color.white; signs[i].line.enabled = on; signs[i].name.color = on ? Color.white : Ink; } }; legendShow();
     }
