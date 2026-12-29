@@ -69,7 +69,7 @@ public class Updates : MonoBehaviour
     /// <summary>The button. It loads, and when that is done and the player stayed on the pages, Android's installer comes by itself.</summary>
     public static void Go()
     {
-        if (now is Step.Offer or Step.Failed) { waits = true; loaded = 0; now = Step.Loading; look = 0; Load(); }
+        if (now is Step.Offer or Step.Failed) { waits = ComesByItself; loaded = 0; now = Step.Loading; look = 0; Load(); }
         else if (now == Step.Ready) Put();
     }
 
@@ -84,7 +84,7 @@ public class Updates : MonoBehaviour
     static void Begin()
     {
         now = Step.None; fresh = trouble = ""; missed = new(); size = loaded = 0; waits = asked = news = preparing = false; next = look = since = 0; answer = Answer.NotYet; heard = awaited = 0; one = null;          // the editor keeps them from the last run
-        if (Application.platform != RuntimePlatform.Android && !Application.isEditor) return;
+        if (Application.platform != RuntimePlatform.Android && !Application.isEditor && !Prepared()) return;
         var go = new GameObject("Updates"); DontDestroyOnLoad(go); one = go.AddComponent<Updates>();
         PlayerPrefs.SetInt(Starts, Mathf.Min(PlayerPrefs.GetInt(Starts, 0) + 1, Later + 1)); PlayerPrefs.Save();
         Watch();
@@ -133,6 +133,8 @@ public class Updates : MonoBehaviour
     static AndroidJavaClass java; static AndroidJavaObject screen;
     static AndroidJavaClass Java => java ??= new AndroidJavaClass("com.herogacha.game.Updates");
     static AndroidJavaObject Screen { get { if (screen == null) { using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"); screen = player.GetStatic<AndroidJavaObject>("currentActivity"); } return screen; } }
+    const bool ComesByItself = true;                                  // Android's installer asks the player before anything happens
+    static bool Prepared() => false;
     static int Ask() => Java.CallStatic<int>("ask", Screen);          // the number of this question
     static int Answers() => Java.CallStatic<int>("answers");          // the number of the last question that has its answer
     static bool Reached() => Java.CallStatic<bool>("reached");        // whether the server gave it
@@ -148,7 +150,34 @@ public class Updates : MonoBehaviour
         var before = now; now = (Step)Java.CallStatic<int>("step"); if (now == Step.Loading) { loaded = Java.CallStatic<long>("loaded"); size = Java.CallStatic<long>("size"); preparing = Java.CallStatic<bool>("preparing"); } if (now == before && !anew) return;          // the size changes if the small update gives way to the whole file
         fresh = Plain(Java.CallStatic<string>("name")); missed = Notes.Read(Java.CallStatic<string>("news")); size = Java.CallStatic<long>("size"); trouble = Java.CallStatic<string>("trouble");
     }
+#elif UNITY_STANDALONE_WIN && !UNITY_EDITOR
+    const bool ComesByItself = false;          // the game closes for it, so only the player's button starts it
+    static WindowsUpdate pc;
+    /// <summary>The build wrote the address of the server and its own number beside the game (Release.cs). Without that file it asks nobody.</summary>
+    static bool Prepared()
+    {
+        var file = Path.Combine(Application.streamingAssetsPath, "update.txt"); if (!File.Exists(file)) return false;
+        var lines = File.ReadAllLines(file); if (lines.Length < 2 || !lines[0].StartsWith("https://") || !int.TryParse(lines[1], out int build)) return false;
+        pc = new WindowsUpdate(lines[0], build, Path.GetDirectoryName(Application.dataPath)); return true;
+    }
+    static int Ask() => pc.Ask();
+    static int Answers() => pc.Answers;
+    static bool Reached() => pc.Reached;
+    static bool Tapped() => false;
+    static void Permit() { }
+    static void Watch() { }
+    static void Load() => pc.Load();
+    static bool Allowed() => true;
+    static void Allow() { }
+    static void Install() { if (pc.Install()) Application.Quit(); }
+    static void Read(bool anew)
+    {
+        var before = now; now = (Step)pc.Step; if (now == Step.Loading) { loaded = pc.Done; size = pc.Size; preparing = pc.Preparing; } if (now == before && !anew) return;
+        fresh = Plain(pc.Name); missed = Notes.Read(pc.News); size = pc.Size; trouble = pc.Trouble;
+    }
 #else
+    const bool ComesByItself = true;
+    static bool Prepared() => false;
     static float began = -1; static bool fails, offline; static int asks;
     static int Ask()
     {

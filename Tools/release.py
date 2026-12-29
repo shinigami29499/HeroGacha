@@ -437,6 +437,29 @@ def windows(version):
     same(latest, out)
     print(f"Windows {version['name']}: {os.path.getsize(out) / 2**20:.0f} MB, {(time.time() - began) / 60:.0f} min ({said})")
     print(f"In the drive: {folder}/{name}\n              {latest}")
+    if link():
+        with open(f"{COPY}/{NOTES}", encoding="utf-8") as f:
+            publish_windows(out, version, f.read())
+        print("The Windows game can load it.")
+
+
+def publish_windows(zipped, version, notes, place=PLACE):
+    """As publish() for the phones: the zip first, the note last and in one step. The note is plain lines, read by WindowsUpdate.cs: build, name, size, sha256, then the patch notes."""
+    os.makedirs(place, exist_ok=True)
+    file = f"HeroGacha-{version['name']}-windows.zip"
+    shutil.copyfile(zipped, f"{place}/{file}.part")
+    rename(f"{place}/{file}.part", f"{place}/{file}")
+    need(sha256(f"{place}/{file}") == sha256(zipped), "the copy differs from the file")
+    newest_notes = re.split(r"\n(?=# )", notes.strip())[:TOLD]
+    with open(place + "/windows.txt.new", "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"{version['build']}\n{version['name']}\n{os.path.getsize(f'{place}/{file}')}\n{sha256(f'{place}/{file}')}\n" + "\n".join(newest_notes) + "\n")
+    rename(place + "/windows.txt.new", place + "/windows.txt")
+    for f in os.listdir(place):
+        if f != file and re.fullmatch(r"HeroGacha-[\d.]+-windows\.zip(\.part)?", f):
+            try:
+                os.remove(f"{place}/{f}")
+            except PermissionError:          # someone is loading it; it goes with the next release
+                pass
 
 
 def windows_again():

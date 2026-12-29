@@ -4,6 +4,8 @@ It answers GET and HEAD, and only two things, both behind the long random key of
     /<key>              the note about the newest version (android.json, which release.py writes last)
     /<key>/apk[?build=N]  the file of that version, or of an older one that the note still names; with ranges, so a broken download goes on
     /<key>/apk?build=N&from=M  the small update from build M to the newest one, if the note names one
+    /<key>/windows      the note for the Windows game (windows.txt)
+    /<key>/zip?build=N  its file, with ranges
 Everything else is "not found". It writes no key and no asked address anywhere."""
 import argparse, hmac, http.server, json, os, re, sys, time
 from urllib.parse import parse_qs, urlsplit
@@ -12,6 +14,7 @@ PORT = 8377
 FOLDER, LINK = "E:/Project/HeroGacha-Releases", "E:/Secrets/HeroGacha/link.txt"
 OURS = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}(\.[1-9]\d?)?\.apk")
 PATCH = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}(\.[1-9]\d?)?-from-[1-9]\d{0,8}\.patch")
+ZIP = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}(\.[1-9]\d?)?-windows\.zip")
 NONE_YET = b"no version yet\n"          # only for who knows the key: release.py --check tells by it that the way works before the first release
 
 
@@ -78,8 +81,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.what = "other"
         address = urlsplit(self.path)
         steps = address.path.split("/")
-        if len(steps) not in (2, 3) or steps[0] or not hmac.compare_digest(steps[1].encode("utf-8", "replace"), self.server.key) or len(steps) == 3 and steps[2] != "apk":
+        if len(steps) not in (2, 3) or steps[0] or not hmac.compare_digest(steps[1].encode("utf-8", "replace"), self.server.key) or len(steps) == 3 and steps[2] not in ("apk", "windows", "zip"):
             return self.answer(404)
+        if len(steps) == 3 and steps[2] != "apk":
+            self.what = "note" if steps[2] == "windows" else "file"
+            return self.windows(steps[2], parse_qs(address.query).get("build", [None])[0])
         self.what = "note" if len(steps) == 2 else "file"
         text = self.note()
         if text is None:
@@ -88,6 +94,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.answer(200, "application/json", text)
         asked = parse_qs(address.query)
         self.send_file(text, asked.get("build", [None])[0], asked.get("from", [None])[0])
+
+    def windows(self, asked, build):
+        try:
+            with open(self.server.folder + "/windows.txt", "rb") as f:
+                text = f.read()
+            if asked == "windows":
+                return self.answer(200, "text/plain; charset=utf-8", text)
+            newest, version = text.split(b"\n")[:2]
+            name = f"HeroGacha-{version.decode('ascii')}-windows.zip"
+            if build != newest.decode("ascii") or not ZIP.fullmatch(name):
+                return self.answer(404)
+            file = open(f"{self.server.folder}/{name}", "rb")
+        except (OSError, ValueError):
+            return self.answer(404)
+        self.stream(file, name, "application/zip")
 
     def send_file(self, text, build, since=None):
         try:
@@ -101,6 +122,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             file = open(f"{self.server.folder}/{name}", "rb")
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             return self.answer(404)
+        self.stream(file, name, "application/vnd.android.package-archive")
+
+    def stream(self, file, name, kind):
+        """The file, or the piece of it that is asked for."""
         with file:
             size = os.fstat(file.fileno()).st_size
             piece = part(self.headers.get("Range"), size)
@@ -111,7 +136,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             extra = [("Accept-Ranges", "bytes"), ("Content-Disposition", f'attachment; filename="{name}"')]
             if piece:
                 extra.append(("Content-Range", f"bytes {first}-{last}/{size}"))
-            self.answer(206 if piece else 200, "application/vnd.android.package-archive", extra=extra, length=left)
+            self.answer(206 if piece else 200, kind, extra=extra, length=left)
             if self.command != "GET":
                 return
             file.seek(first)
