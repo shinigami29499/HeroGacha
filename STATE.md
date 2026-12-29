@@ -2,7 +2,16 @@
 
 Written by the main session only (the coordinator). Last change: 29 December 2026, 23:40. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Wrap up (29 December, 23:40): the owner is changing account. Read this first; it is newer than everything below.
+## Now (29 December, 23:59): read this first
+
+**Coordinator:** Claude session `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f` (branch `claude/heuristic-albattani-9b5380`), since 29 December 23:59, on "continue", from `local_a4b52b19-3a37-4872-af5c-d1177acc397a`.
+
+**Plan the owner agreed ("Start"):**
+
+1. Release 1.30 first, with one fresh Release lead (Sonnet 5.6, medium): the ready work below, one Unity run without a window. Lin's new body, the new faces and the graphics settings go in only if they pass.
+2. Then, with short-lived leads: Design (Evamor's card, Celestia with much less cloth); Model and Motion (Celestia's body, Evamor's bodies, Lin's movement); VFX (the crater style, soft swirls, Lielle's ultimate).
+
+## Wrap up (29 December, 23:40): the branches and what waits
 
 **Before starting any lead:** read `Teams/confirmed/owner-preferences.md`, "Sessions": test and release what is ready first, fewer and short-lived leads, wishes in batches.
 
