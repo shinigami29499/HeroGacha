@@ -26,7 +26,7 @@ public partial class Hero
     public const float BondPart = .20f, BondLeech = .12f, BondShare = .30f;          // Shared Breath: the part of the damage the other one takes as well; life steal of both; the part of healing the other one gets as well
     public const int MarkEvery = 4, MarkStacks = 20; public const float MarkTime = 5;          // Follow My Arrow: so many shots, then one that marks; less defense
     public const float SlipRest = 8, SlipFar = 4, SlipHaste = .30f, SlipTime = 3; public const int SlipStacks = 15;          // Slip Away: once in so many seconds; the way at most; attack speed after it; more attack while it is ready
-    public const float CallFar = 8, CallWide = 3, CallStun = Defence.Held;          // Call Her Down
+    public const float CallFar = 8, CallWide = 3, CallStun = Defence.Held, CallStays = .75f;          // Call Her Down; so long the angel stands there after the blow, before Eva is herself again
     public const float StepHaste = .25f, StepTime = 3; public const int StepStacks = 20;          // Unseen Step: after every dash
     public const float ParryChance = .20f, ParryStun = Defence.Held, ParryTime = 4; public const int ParryStacks = 20;          // Turned Blade
     public const float VeilHold = 3, VeilWide = 2.6f, VeilTime = 5, VeilSlow = .40f; public const int VeilVolleys = 3;          // Black Veil: the enemy is held; the smoke
@@ -218,7 +218,7 @@ public partial class Hero
     {
         Acts("leap", rises, at); for (float t = 0; t < rises && On_(me); t += Time.deltaTime) yield return null; if (!On_(me)) yield break;
         var to = Court_(at); Ghosts.Jump(this, 4, to); Place_(to + Vector3.up * .02f); Signs__("slam", Slams_, .20f, .30f, to); Acts("slam", Slams_, to); for (float t = 0; t < Slams_ && On_(me); t += Time.deltaTime) yield return null; if (!On_(me)) yield break;
-        Crater.Dig(to, .85f, 0); FollowCam.Kick(.3f); Sweeps_(to, wide, blow, throws); yield return new WaitForSeconds(.3f); if (number_(me) && Borrowed) { Borrowed = false; Voice.Call(this, Voice.Kind.Angel, true); } Over_(me);
+        Crater.Dig(to, .85f, 0); FollowCam.Kick(.3f); Sweeps_(to, wide, blow, throws); yield return new WaitForSeconds(Borrowed ? CallStays : .3f); if (number_(me) && Borrowed) { Borrowed = false; Voice.Call(this, Voice.Kind.Angel, true); } Over_(me);
         bool number_(int n) => n == scene;
     }
 

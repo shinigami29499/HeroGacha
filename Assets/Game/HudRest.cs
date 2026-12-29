@@ -38,13 +38,13 @@ public partial class Hud
         return Mouse.current is { } mouse && (mouse.leftButton.isPressed || mouse.scroll.ReadValue() != Vector2.zero);
     }
 
-    /// <summary>Whether something on the page moves by itself. Every new movement of a page belongs here.</summary>
+    /// <summary>Whether something on the page moves by itself. Every new movement of a page belongs here, except the calm one behind it (HudLife.cs): 30 pictures a second are enough for that.</summary>
     bool Moving()
     {
         static bool Comes(CanvasGroup g) => g && g.gameObject.activeInHierarchy && g.alpha < 1;
-        if (Fading || reels.Count > 0 || sceneMoves || slides.Count > 0 || tip != null && Comes(tipFade) || Touches.Alive > 0 || Comes(helpFade) || Comes(paneFade)) return true;          // reels: the moving cards
+        if (Fading || reels.Count > 0 || sceneMoves || Settling || drawBeat != Beat_.None || tip != null && Comes(tipFade) || Touches.Alive > 0 || Comes(helpFade) || Comes(paneFade)) return true;          // reels: the moving cards
         foreach (var n in notices) if (n.at && Comes(n.fade)) return true;
-        if (team && team.gameObject.activeSelf) foreach (var k in cards) if (k.held || k.at.anchoredPosition != k.goal) return true;
+        if (stage && gallery && gallery.gameObject.activeSelf && Walking) return true;
         pages.GetComponentsInChildren(false, lists); foreach (var list in lists) if (list.velocity.sqrMagnitude > 1) return true;          // a list that glides on
         return false;
     }

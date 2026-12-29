@@ -10,6 +10,13 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
+## Evamor's second design (29 December 2026, evening), branch `claude/vfx-evamor-2`
+**State:** every effect is built, tied to the running rules of the Fight lead (`claude/evamor-2`, joined) and seen in the browser with the real shader, single effects as well as whole moves played by the rules. Code, shaders, `spirit`, `evamor 2 1 armed`, `twins`, `lielle 1` and `dodge 0 2 lin` are run on it. Nothing of it has been in Unity, and its cost is not measured. The graphics levels (`claude/vfx-graphics`) are not inside.
+- `SpiritForms.cs`: every effect as one call (dash, parry, blow from behind, Black Veil with its hold, the dark arrow, the angel's rise, fall, shield, cone, arrow of light, rain, spear from heaven, Under Her Wings; the wolf's claws, smoke, strikes and howl; the change of form; life and hurt that go from one sister to the other). `SpiritShow.cs`: which move of `Design/EVAMOR.md` shows which of them. `SpiritArms.cs`: what is seen all the time and is told anew in every picture: the angel's spear, shield, bow and arrows, the wolf's smoke and eyes. Paint: `SpiritArt.shader`, kinds 12 to 24.
+- Every ultimate begins with a sign of its own: a sun of clear light behind Eva and the angel, a black moon with a burning edge behind Mor and the wolf.
+- See it: `lit <model> <out> "art <name>"` in the simulator (names in `Tools/sim/Sister.cs`; `art act <move>` goes through `SpiritShow.cs`), then `spirit.py`. Pictures of 29 December: `D:/AnimeArt/HeroGacha/work/vfx-evamor-2`.
+- **Next:** 1. Done: `SpiritShow.Listen` hears `Hero.Acted`, `Formed`, `Passed` and `Shared`; metres and seconds come from the constants of the rules. The effects of the first design that nobody called any more are deleted. `bash Logs/look/real.sh` was the preview of whole moves: `lit` with `calls`, `slips`, `alone skill`, `alone ultimate`. 2. The dark and white thread on the health bar is built (`Bond.cs`, `Resources/Bond.shader`, picture `bond.png` beside the others); the Interface lead places it. 3. When the graphics levels are out: light on the surroundings (`Glows`) for the new effects, more feathers and embers by `Quality.Now.rich`. 4. A Unity turn: films of every move and the cost.
+
 ## Evamor's skills in water and smoke (29 December 2026), branch `claude/vfx-evamor-skills`, on top of the weapon light
 **State:** built and seen in the browser with the real shader; the simulator and the compilers are clean, the rules give the same numbers as before. Out with 1.27. The corrections after it are seen in Unity and wait for the next release. Not measured on a phone.
 - `SpiritArt.cs` (what is where, no Unity parts) and `Resources/SpiritArt.shader`; the common paint is `Spirit.hlsl`. Same mesh as the weapons, a second draw that exists only while a skill is seen. At most 1432 points in a picture (Last Snow).
@@ -22,6 +29,14 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Seen in the own turn: the arrow and the tightening ring of Numbered Days on the enemy, the smoke marker of Last Snow; no exceptions. Corrected and filmed again: the embers in the whirl of Last Snow were long lenses that flickered in stripes on the paving stones; now small, round and 7 cm above the ground. Pictures: `unity-enemies.jpg` (before the embers were corrected) and `unity/snow2`.
 - Trap: `measure.sh` leaves the game running. Stop it before `live.sh refresh`, or the reload throws thousands of exceptions that are no fault of the game.
 - Open: a phone; the hit marks of both. The check `touch areas` says WRONG for the rim of the markers, on main 83b629a2 too (12 % there, 4.2 % here; at most 3 % passes); probably since the edges became soft on 29 December. To be looked at by VFX.
+
+## The light of a draw (29 December 2026), branch `claude/vfx-recruit-light` from `main`
+
+- **Asked by** the Interface lead for the recruiting scene (`Design/RECRUIT.md` on `claude/interface-gacha`). It belongs on a page of the interface and runs while the fight stands still.
+- **Built:** `Omen.cs` (one square, `Wait`, `Gather(rank)`, `Open`, `Clear`, the times as constants, `Ready`, `Card`) and `Omen.shader` (whole look and movement, from four clocks). Pale blue, violet, gold; as many rings as the rank, so it can be read without the colour; gold holds its breath for half a second in the dark.
+- **Checked:** compiles; the shader compiles with the HLSL compiler of Windows; seen with the real shader in the browser (`Tools/look/omen.py`). **Not in Unity, not on a phone.** The Interface lead sees it in the Unity turn of the new page.
+- **Film and pictures:** `D:\AnimeArt\HeroGacha\work\vfx-recruit-light`.
+
 
 ## Evamor's weapons are light and smoke (29 December 2026, 13:20), branch `claude/vfx-evamor-weapons`, for 1.27
 **State:** built and seen in the browser with the real shader on her real motion; the simulator and the compiler are clean. Seen in Unity in the Motion lead's turn (`D:/AnimeArt/HeroGacha/work/motion/unity-evamor`): sword, ring, bow and arrows are right. Cost not measured, not on a phone.

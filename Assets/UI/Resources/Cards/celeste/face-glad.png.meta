@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: bfedb25cad024c76bcc77f3ba1e57da8
+guid: 799d1de809c44ee3bb44244318436052
 TextureImporter:
   serializedVersion: 13
   mipmaps:
@@ -19,8 +19,8 @@ TextureImporter:
   nPOTScale: 0
   compressionQuality: 50
   spriteMode: 0
-  alphaUsage: 1
-  alphaIsTransparency: 1
+  alphaUsage: 0
+  alphaIsTransparency: 0
   textureType: 0
   textureShape: 1
   platformSettings:

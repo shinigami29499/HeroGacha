@@ -24,10 +24,10 @@ public partial class Hud
 
     void Spoke(Hero h, Voice.Kind kind)
     {
-        if (Line_(h.Kit.hero, kind) is not { } line) return; if (kind == Voice.Kind.Ultimate) { greatBy = h; greatLine = line.Replace(Parted, "\n"); greatAt = Time.unscaledTime; return; }
+        if (Line_(h.Kit.hero, kind) is not { } line) return; if (kind is Voice.Kind.Ultimate or Voice.Kind.Ultimate2 or Voice.Kind.Veil or Voice.Kind.Call) { greatBy = h; greatLine = line.Replace(Parted, "\n"); greatAt = Time.unscaledTime; return; }
         if (!says)
         {
-            says = Box(fight, Vector2.zero, 24, CallLow + 10, 600, 64, Vector2.zero); saysFade = says.gameObject.AddComponent<CanvasGroup>(); saysPlate = Flat(At(says, 0, 0, 600, 64), A(Night, .82f)).Cut(8); Flat(At(says, 0, 0, 6, 64), Gold);
+            says = Box(fight, Vector2.zero, 64, CallLow + 10, 600, 64, Vector2.zero); saysFade = says.gameObject.AddComponent<CanvasGroup>(); saysPlate = Flat(At(says, 0, 0, 600, 64), A(Night, .82f)).Cut(8); Flat(At(says, 0, 0, 6, 64), Gold);
             saysWho = Word(At(says, 26, 0, 200, 64), "", 25, Gold, thick: true); saysLine = Word(At(says, 26, 0, 600, 64), "", 30, White);
         }
         int cut = line.IndexOf(Parted); var (first, second) = h.Kit.hero == "Evamor" ? ("Eva", "Mor") : (h.Kit.hero, h.Kit.hero); saysNext = cut < 0 ? null : (second, line[(cut + Parted.Length)..]); Say_(cut < 0 ? h.Kit.hero : first, cut < 0 ? line : line[..cut]);
@@ -39,7 +39,7 @@ public partial class Hud
     }
 
     /// <summary>The line on the banner of the ultimate that has just begun, null for none.</summary>
-    string Greatest(Hero h) => greatBy == h && Time.unscaledTime - greatAt < .4f ? greatLine : null;
+    string Greatest(Hero h) => greatBy && (greatBy == h || greatBy.Twin == h) && Time.unscaledTime - greatAt < .4f ? greatLine : null;
 
     void Says(float dt)
     {

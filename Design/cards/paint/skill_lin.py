@@ -12,9 +12,10 @@ def put(p,m,at,z,turn=0):
     p=p.resize((round(p.width*z),round(p.height*z)),1); m=m.resize(p.size,1)
     if turn: p=p.rotate(turn,3,True,fillcolor=G); m=m.rotate(turn,3,True)
     B.paste(p,at,m)
-D=A.crop((430,40,1248,620)); W=A.crop((0,40,1248,620)); M=ground_mask(W,11).crop((430,0,1248,580)); a=np.asarray(M).copy(); a[285:, :430]=0; M=Image.fromarray(a)
-put(D,M,(-215,-60),1.5,0)
-m=ground_mask(L,9); box=(190,30,830,480); z=1.62                      # her bust: eyes near (416,205) of the standing figure
-c=np.asarray(L.crop(box)).astype(int); g=(c[...,1]>c[...,0]+12)&(c[...,1]>c[...,2]); mm=np.asarray(m.crop(box)).copy(); mm[cv2.dilate(g.astype('uint8'),np.ones((3,3)))>0]=0
-put(L.crop(box),Image.fromarray(mm).filter(ImageFilter.GaussianBlur(.8)),(0,1024-round(450*z)),z)
-B.save('start/sk-n3.png'); B.save('../cards-redraw-2026-12-29/two.png')
+if __name__=='__main__':
+    D=A.crop((430,40,1248,620)); W=A.crop((0,40,1248,620)); M=ground_mask(W,11).crop((430,0,1248,580)); a=np.asarray(M).copy(); a[285:, :430]=0; M=Image.fromarray(a)
+    put(D,M,(-215,-60),1.5,0)
+    m=ground_mask(L,9); box=(190,30,830,480); z=1.62                      # her bust: eyes near (416,205) of the standing figure
+    c=np.asarray(L.crop(box)).astype(int); g=(c[...,1]>c[...,0]+12)&(c[...,1]>c[...,2]); mm=np.asarray(m.crop(box)).copy(); mm[cv2.dilate(g.astype('uint8'),np.ones((3,3)))>0]=0
+    put(L.crop(box),Image.fromarray(mm).filter(ImageFilter.GaussianBlur(.8)),(0,1024-round(450*z)),z)
+    B.save('start/sk-n3.png'); B.save('../cards-redraw-2026-12-29/two.png')

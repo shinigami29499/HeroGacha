@@ -3,11 +3,11 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>The scenes of Story mode: the heroes speak before and after the fight of a chapter (Design/story/STORYMODE.md, "How a scene plays"). The words are the story lead's and stand in Resources/scenes.txt.
-/// Lin stands at the left, Celestia at the right, Lielle a step behind her until she steps in front, in a painted place that fills the glass. Whoever speaks is lit and comes a little closer. A tap shows the whole line, the next one the next line; nothing moves on by itself. "Skip" ends only this scene.
+/// A painted place fills the glass. Whoever speaks is seen on a face card beside the words, with the face that belongs to the line (owner, 29 December 2026: "Throw in the face card better, u csn create diff emotion if needd"). A tap shows the whole line, the next one the next line; nothing moves on by itself. "Skip" ends only this scene.
 /// Seen when a fight is started from the page of its chapter, not when it is only tried again; the scene after a fight is shown at the first win in any case.</summary>
 public partial class Hud
 {
-    class Scene { public readonly List<(string who, string line)> before = new(), after = new(); }          // who: null for the line that stands alone
+    class Scene { public readonly List<(string who, string mood, string line)> before = new(), after = new(); }          // who: null for the line that stands alone; mood: "" for the calm face
     List<Scene> scenes; static bool fromPage;          // fromPage: this fight was started from the page of its chapter. Static, because every fight loads the scene anew
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Untold() => fromPage = false;
 
@@ -22,13 +22,13 @@ public partial class Hud
                 if (line.StartsWith("## ")) { scenes.Add(s = new Scene()); after = false; }
                 else if (s == null) continue;
                 else if (line == "[before]") after = false; else if (line == "[after]") after = true;
-                else if (line.StartsWith("! ")) s.before.Add((null, line[2..])); else if (line.StartsWith("> ")) s.after.Add((null, line[2..]));
-                else { int at = line.IndexOf(": "); if (at > 0) (after ? s.after : s.before).Add((line[..at], line[(at + 2)..])); }
+                else if (line.StartsWith("! ")) s.before.Add((null, "", line[2..])); else if (line.StartsWith("> ")) s.after.Add((null, "", line[2..]));
+                else { int at = line.IndexOf(": "); if (at < 1) continue; string who = line[..at], mood = ""; int open_ = who.IndexOf(" ("); if (open_ > 0 && who.EndsWith(")")) { mood = who[(open_ + 2)..^1]; who = who[..open_]; } (after ? s.after : s.before).Add((who, mood, line[(at + 2)..])); }
             }
             return scenes;
         }
     }
-    List<(string who, string line)> Lines(int chapter, bool after) => chapter < 0 || chapter >= Scenes.Count ? new() : after ? Scenes[chapter].after : Scenes[chapter].before;
+    List<(string who, string mood, string line)> Lines(int chapter, bool after) => chapter < 0 || chapter >= Scenes.Count ? new() : after ? Scenes[chapter].after : Scenes[chapter].before;
 
     /// <summary>The fight of a chapter from its page: first what the heroes say.</summary>
     void ToFight(int chapter) { fromPage = true; if (Lines(chapter, false).Count > 0) Tell(chapter, false); else StartStory(chapter); }
@@ -38,48 +38,44 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the page
 
-    // One is in the scene, not in front of a chat (owner, 29 December 2026: "the story chat ui not very emersive"; Design/UI.md, "The story scene"): a painted place fills the glass, the heroes stand large in it, the words stand below on a soft dark without a box.
-    const string Steps = "Stay behind me"; const int StepsIn = 6;          // the chapter and the words with which Lielle steps in front of Celestia, for good
+    // One is in the scene, not in front of a chat (owner, 29 December 2026: "the story chat ui not very emersive"; Design/UI.md, "The story scene"): a painted place fills the glass, the words stand below on a soft dark without a box, beside the face of who says them.
     const string Court = "Places/court";                                  // the place behind them: a temple court with lanterns
-    const float Letters = 46, Coming_ = .7f, Lighting = .4f, Closer = .03f;          // letters a second; seconds a hero needs to come and to be lit; how much larger she is while she speaks
+    const float Letters = 46, Coming_ = .5f, Turning_ = .22f, FaceD = 520;          // letters a second; seconds a card needs to come and a face to change; how large the card is
     const float SaidW = 1500, SaidH = 124;                               // the place of the words: two rows
-    static readonly string[] Cast = { "Lin", "Lielle", "Celestia" };      // from the back to the front
-    static readonly Color Dim_ = new(.42f, .43f, .5f), Dusk_ = new(.5f, .52f, .62f), Day_ = new(.8f, .8f, .84f), Alone_ = new(.42f, .43f, .5f);          // Dusk_: a hero who listens; Day_, Alone_: the place behind the heroes, and while nobody is there
+    /// <summary>Who may speak: the folder of the drawings, what stands before the mood in the name of the file, the moods in the sheet "faces" from left to right; one face may do for two, and the colour (Blocks_).</summary>
+    static readonly Dictionary<string, (string art, string own, string[] sheet, int tone)> Cast = new() { ["Lin"] = ("lin", "", new[] { "angry", "calm", "soft" }, 0), ["Lielle"] = ("lielle", "", new[] { "glad", "sly calm" }, 1), ["Celestia"] = ("celeste", "", new[] { "glad", "calm", "worried" }, 2), ["Eva"] = ("evamor", "eva-", new[] { "calm" }, 3), ["Mor"] = ("evamor", "mor-", new[] { "", "", "calm" }, 3) };
+    static readonly Color Day_ = new(.8f, .8f, .84f), Night_ = new(.34f, .37f, .52f), Alone_ = new(.42f, .43f, .5f), Dusk_ = new(.5f, .52f, .62f);          // how bright the court is, by day and in the first night; the place and the hero after a lost fight
     static readonly (Color, Color)[] Blocks_ = { (new(.94f, .63f, .56f), new(.87f, .45f, .40f)), (new(.68f, .80f, .94f), new(.44f, .62f, .84f)), (new(.95f, .85f, .58f), new(.88f, .69f, .31f)), (new(.82f, .79f, .92f), new(.62f, .57f, .78f)) };
 
+    const string Village = "Places/village"; const int NightFight = 0;          // the first fight is the night of the ember: a village street with a burning house. Until its picture is there the court lies in the dark.
+    /// <summary>The place of a chapter and how bright it is.</summary>
+    static (string file, Color tone) Place_(int chapter) => chapter != NightFight ? (Court, Day_) : Resources.Load<Texture>(Village) ? (Village, new Color(.96f, .95f, .95f)) : (Court, Night_);
+    Color sceneTone;
+
     int sceneOf, beat; bool sceneAfter, sceneOver, sceneMoves; float typed, spare, shift, quiet_;          // spare: how far the place reaches past the glass at each side; shift: where it stands, -1 to 1; quiet_: how far the words of nobody have come
-    List<(string who, string line)> said_; readonly Slab[] figures = new Slab[3]; readonly float[] lit = new float[3], here = new float[3]; Slab view_;          // lit: she speaks; here: she has come. Both 0 to 1
+    List<(string who, string mood, string line)> said_; Slab view_, face_, faceWas, faceLine; RectTransform faceCard; CanvasGroup faceFade; string facing; float here_, hop_, mix_; readonly Dictionary<string, Texture> moods_ = new();          // facing: whose card it is; here_: how far it is seen, hop_: how far it has come from the side, mix_: how far the new face lies over the old one. All 0 to 1
     RectTransform panel, strip; Text sceneLine, sceneName, alone; Slab more;
 
     void ScenePage()
     {
         if (screens.TryGetValue("scene", out var old)) { screens.Remove("scene"); Forget("scene", ref old); }
-        said_ = Lines(sceneOf, sceneAfter); beat = 0; sceneOver = false; shift = quiet_ = 0; step_ = InFront ? 1 : 0; for (int i = 0; i < 3; i++) { figures[i] = null; lit[i] = here[i] = 0; }
-        var root = Whole(pages, "Scene"); screens["scene"] = root; float wide = ((RectTransform)pages).rect.width, unit = PageH / Screen.height, side = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 20), left = Mathf.Max(60, Screen.safeArea.xMin * unit + 20);
-        view_ = Behind_(root, "scene", Day_); spare = Mathf.Min(90, (view_.rectTransform.sizeDelta.x - wide) / 2);
-        bool three = false; foreach (var s in new[] { Lines(sceneOf, false), Lines(sceneOf, true) }) foreach (var l in s) three |= l.who == "Lielle";
-        // The heroes: whole drawings, cut by the lower edge. On narrow glass three of them stand smaller. Lin and Celestia are turned towards each other.
-        crowd = three ? Mathf.Min(1, wide * Size / 2300) : 1; var cast = Painted(root, 0, wide * Size);
-        void Stand_(int who, string art, bool turned)
-        {
-            if (!Standing) { bool left_ = who == 0; var card = figures[who] = Draw(Box(cast, Vector2.zero, 0, 0, PanelWide, PanelHigh, new Vector2(left_ ? 0 : 1, 0)), null, new Rect(0, 0, 1, 1), Clear); larges.Add(new Large { page = "scene", on = card, file = "Cards/" + art + "/portrait", part = turned ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1), old = () => new Pic { from = icons, part = new Rect(0, 0, 0, 0) } }); return; }
-            var s = figures[who] = Draw(Hung(cast, Cast[who], 0, 0, 1, turned), null, new Rect(0, 0, 1, 1), Clear); var part = turned ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1);
-            larges.Add(new Large { page = "scene", on = s, file = "Cards/" + art + "/stand", part = part, old = () => new Pic { from = icons, part = new Rect(0, 0, 0, 0) } });
-        }
-        Stand_(0, "lin", true); if (three) Stand_(1, "lielle", !Standing); Stand_(2, "celeste", true);
+        said_ = Lines(sceneOf, sceneAfter); beat = 0; sceneOver = false; shift = quiet_ = 0; here_ = hop_ = mix_ = 0; facing = null; moods_.Clear(); foreach (var l in said_) if (l.who != null) Mood(l.who, l.mood);          // all faces are there before the first word
+        var root = Whole(pages, "Scene"); screens["scene"] = root; float wide = ((RectTransform)pages).rect.width, side = EdgeR, left = EdgeL;
+        var (file, tone) = Place_(sceneOf); sceneTone = tone; view_ = Behind_(root, "scene", tone, file); spare = Mathf.Min(90, (view_.rectTransform.sizeDelta.x - wide) / 2);
         var high = Flat(At(root, 0, 0, wide, 200), A(Night, .6f)); high.free = true; high.Foot(A(Night, 0));          // behind "Skip"
         // A soft dark at the foot, and on it the name and the words.
-        var low = At(root, 0, PageH - 550, wide, 550); var shade = Flat(low, A(Night, 0)); shade.free = true; shade.Foot(A(Night, .9f)).Ramp(0, .75f);
-        float w_ = Mathf.Min(SaidW, wide - left - side); panel = At(root, Mathf.Clamp((wide - w_) / 2, left, wide - side - w_), PageH - 250, w_, 230);
-        sceneName = Word(At(panel, 0, 0, w_, 46), "", 38, White, thick: true); Flat(At(panel, 0, 58, 70, 3), Fire);
+        var low = At(root, 0, PageH - 720, wide, 720); var shade = Flat(low, A(Night, 0)); shade.free = true; shade.Foot(A(Night, .9f)).Ramp(0, .8f);
+        faceCard = At(root, left, PageH - EdgeB - FaceD, FaceD, FaceD); faceFade = faceCard.gameObject.AddComponent<CanvasGroup>(); faceFade.alpha = 0; Flat(At(faceCard, 0, 10, FaceD, FaceD), new Color(0, 0, .03f, .6f)).Round(34).Soft(44);
+        faceWas = Draw(At(faceCard, 0, 0, FaceD, FaceD), null, new Rect(0, 0, 1, 1), Color.white).Round(34); face_ = Draw(At(faceCard, 0, 0, FaceD, FaceD), null, new Rect(0, 0, 1, 1), Color.white).Round(34); faceLine = Flat(At(faceCard, 0, 0, FaceD, FaceD), White).Round(34).Line(5);
+        float from = left + FaceD + 60, w_ = Mathf.Min(SaidW, wide - from - side - 40); panel = At(root, from, PageH - EdgeB - FaceD / 2 - 70, w_, 230);
+        sceneName = Word(At(panel, 0, 0, w_, 46), "", 44, White, thick: true); Flat(At(panel, 0, 58, 70, 3), Fire);
         sceneLine = Word(At(panel, 0, 80, w_, SaidH), "", 42, White, TextAnchor.UpperLeft, wrap: true); more = Flat(At(panel, w_ + 16, 98, 16, 16), Fire).Cut(8);
         // The words that nobody says: the heroes go, the place grows dark.
         strip = At(root, left + 40, PageH - 250, wide - left - side - 80, 150); alone = Word(Whole(strip, "Words"), "", 45, White, TextAnchor.MiddleCenter, wrap: true);
         var all = Whole(root, "Next"); places["scenenext"] = all; OnTap(Flat(all, Clear), NextLine);
         var skip = At(root, wide - side - 220, 0, 220, Finger); places["sceneskip"] = skip; OnTap(Flat(skip, Clear), SceneDone); Word(At(skip, 0, 24, 200, 60), Said("scene.skip"), 32, White, TextAnchor.MiddleRight, true);
-        for (int i = 0; i < 3; i++) here[i] = Came(i) && beat < said_.Count && said_[0].who != null ? .4f : 0; Line_(); Blocking();
+        BackOn(root, "sceneback", "", SceneBack); Line_(); Blocking();
     }
-    float crowd = 1;
     /// <summary>The painted place behind a page, a little larger than the glass, so that it can move. It stands on the lower edge.</summary>
     Slab Behind_(RectTransform root, string page, Color tone, string file = Court)
     {
@@ -87,27 +83,39 @@ public partial class Hud
         s.raycastTarget = true; larges.Add(new Large { page = page, on = s, file = file, part = s.part, old = () => default }); return s;
     }
 
-    /// <summary>Lielle stands in front of Celestia from her words in chapter 7 on.</summary>
-    bool InFront { get { if (sceneOf != StepsIn) return sceneOf > StepsIn; if (sceneAfter) return true; for (int i = 0; i <= beat && i < said_.Count; i++) if (said_[i].line.Contains(Steps)) return true; return false; } }
-    /// <summary>While the heroes are whole cards, only one has room at the right: whoever of Lielle and Celestia spoke last, or will speak first.</summary>
-    int Right { get { int last = 0; for (int i = 0; i < said_.Count; i++) { int who = System.Array.IndexOf(Cast, said_[i].who); if (who < 1) continue; if (i <= beat || last == 0) last = who; if (i > beat) break; } return last == 0 ? 2 : last; } }
-    /// <summary>In the first scene of all Lin only comes by: she is not there before she speaks. Everybody else stands there from the start.</summary>
-    bool Came(int who) { if (!Standing && who > 0 && Right != who) return false;  if (who != 0 || sceneOf != 0 || sceneAfter) return true; for (int i = 0; i <= beat && i < said_.Count; i++) if (said_[i].who == Cast[0]) return true; return false; }
+    /// <summary>The face of this mood, the calm one if there is none.</summary>
+    Pic Mood(string who, string mood)
+    {
+        if (!Cast.TryGetValue(who, out var c)) return new Pic { from = icons, part = new Rect(0, 0, 0, 0) }; Texture Of(string file) { if (!moods_.TryGetValue(file, out var t)) moods_[file] = t = Resources.Load<Texture>("Cards/" + c.art + "/" + file); return t; }
+        foreach (string m in mood == "" ? new[] { "calm" } : new[] { mood, "calm" })
+        {
+            if (Of("face-" + c.own + m) is { } own && own) return new Pic { from = own, part = new Rect(0, 0, 1, 1), shape = 1 };
+            const float e = .006f; int i = OnSheet(c.sheet, m); if (i >= 0) return new Pic { from = Of("faces"), part = new Rect((i + e) / 3, e, (1 - 2 * e) / 3, 1 - 2 * e), shape = 1 };
+        }
+        return new Pic { from = icons, part = new Rect(0, 0, 0, 0) };
+    }
+    static int OnSheet(string[] sheet, string mood) => System.Array.FindIndex(sheet, s => System.Array.IndexOf(s.Split(' '), mood) >= 0);
+    /// <summary>The card shows who speaks now, and how.</summary>
+    void Wears_(string who, string mood)
+    {
+        var p = Mood(who, mood); bool other = facing != who; if (!other && face_.picture == p.from && face_.part == p.part) return;
+        faceWas.picture = other ? p.from : face_.picture; faceWas.part = other ? p.part : face_.part; face_.picture = p.from; face_.part = p.part; faceWas.SetAllDirty(); face_.SetAllDirty(); mix_ = other ? 1 : 0; if (other) hop_ = 0; facing = who; faceLine.color = Cast.TryGetValue(who, out var c) ? Blocks_[c.tone].Item1 : White;
+    }
 
     /// <summary>Shows the line that is due, from its first letter.</summary>
     void Line_()
     {
         if (places.TryGetValue("sceneskip", out var skip) && skip) skip.gameObject.SetActive(beat < said_.Count - 1);          // on the last line nothing is left to skip
-        if (beat >= said_.Count) return; var (who, line) = said_[beat]; typed = quiet_ = 0; bool spoken = who != null; panel.gameObject.SetActive(spoken); strip.gameObject.SetActive(!spoken); more.enabled = false;
+        if (beat >= said_.Count) return; var (who, mood, line) = said_[beat]; typed = quiet_ = 0; bool spoken = who != null; panel.gameObject.SetActive(spoken); strip.gameObject.SetActive(!spoken); more.enabled = false;
         if (!spoken) { alone.text = line; alone.color = A(White, 0); typed = line.Length; return; }
-        sceneName.text = who; int i = System.Array.IndexOf(Cast, who); sceneName.color = i < 0 ? White : Blocks_[i].Item1; Letter();
+        Wears_(who, mood); sceneName.text = who; sceneName.color = faceLine.color; Letter();
     }
     /// <summary>The letters that are not there yet are written without colour, so no word jumps to the next row.</summary>
     void Letter() { var line = said_[beat].line; int n = Mathf.Min((int)typed, line.Length); sceneLine.text = n >= line.Length ? line : line[..n] + "<color=#00000000>" + line[n..] + "</color>"; more.enabled = n >= line.Length; if (more.enabled) more.rectTransform.anchoredPosition = new Vector2(Mathf.Min(sceneLine.preferredWidth, sceneLine.rectTransform.sizeDelta.x) + 18, -98); }
 
     void NextLine()
     {
-        if (open != "scene" || sceneOver || beat >= said_.Count) return; var (who, line) = said_[beat];
+        if (open != "scene" || sceneOver || beat >= said_.Count) return; var (who, _, line) = said_[beat];
         if (who != null && typed < line.Length) { typed = line.Length; Letter(); return; }
         if (++beat < said_.Count) Line_(); else SceneDone();
     }
@@ -120,32 +128,22 @@ public partial class Hud
     /// <summary>The back key: to the page of the chapter, or on to the result.</summary>
     void SceneBack() { if (sceneAfter) SceneDone(); else if (!sceneOver) Read(sceneOf); }
 
-    /// <summary>Once a picture: the letters come, the heroes come and go, the light goes to who speaks, and the place moves a little behind them.</summary>
+    /// <summary>Once a picture: the letters come, the card comes, goes and changes its face, and the place moves a little behind it.</summary>
     void Speak()
     {
-        sceneMoves = false; if (open != "scene" || !figures[0]) return; float dt = Tick; string who = beat < said_.Count ? said_[beat].who : null;
+        sceneMoves = false; if (open != "scene" || !view_) return; float dt = Tick; string who = beat < said_.Count ? said_[beat].who : null;
         if (who != null && typed < said_[beat].line.Length) { sceneMoves = true; typed += dt * Letters; Letter(); }
         bool moved = false; float Go(float from, float to, float time) { if (from == to) return to; moved = true; return Mathf.MoveTowards(from, to, dt / time); }
-        for (int i = 0; i < 3; i++) { here[i] = Go(here[i], who != null && Came(i) ? 1 : 0, Coming_); lit[i] = Go(lit[i], who == Cast[i] ? 1 : 0, Lighting); }
-        shift = Go(shift, who == Cast[0] ? 1 : who == null ? 0 : who == Cast[2] ? -1 : -.4f, 1.4f); quiet_ = Go(quiet_, who == null ? 1 : 0, Coming_); step_ = Go(step_, InFront ? 1 : 0, .6f);
+        here_ = Go(here_, who != null ? 1 : 0, Coming_); hop_ = Go(hop_, who != null ? 1 : hop_, Coming_); mix_ = Go(mix_, 1, Turning_);
+        shift = Go(shift, who == null ? 0 : who == "Lin" ? 1 : who == "Celestia" ? -1 : -.4f, 1.4f); quiet_ = Go(quiet_, who == null ? 1 : 0, Coming_);
         if (moved) { sceneMoves = true; Blocking(); }
     }
-    float step_;          // how far Lielle has stepped in front
-
-    /// <summary>Puts the heroes and the place where they are now. Sizes on a sheet 1080 high.</summary>
+    /// <summary>Puts the card and the place where they are now.</summary>
     void Blocking()
     {
-        float wide = ((RectTransform)pages).rect.width * Size, mid = Mathf.SmoothStep(-1, 1, (shift + 1) / 2), dark = Mathf.SmoothStep(0, 1, quiet_);
-        view_.rectTransform.anchoredPosition = new Vector2(mid * spare, 0); view_.color = Color.Lerp(Day_, Alone_, dark); if (strip.gameObject.activeSelf) alone.color = A(White, dark);
-        for (int i = 0; i < 3; i++)
-        {
-            var f = figures[i]; if (!f) continue; var r = f.rectTransform; float come = Mathf.SmoothStep(0, 1, here[i]), light = Mathf.SmoothStep(0, 1, lit[i]), off = 70 * (1 - come), front = Mathf.SmoothStep(0, 1, step_);
-            if (!Standing) { r.anchoredPosition = new Vector2(i == 0 ? -off : wide + off, 0); r.localScale = Vector3.one * (1 + Closer * light); Tint(f, A(Color.Lerp(Dusk_, Color.white, light), come), i == 0); f.enabled = come > 0; continue; }
-            // Where the eyes are, and how high the head: the same for all, only Lielle is a little smaller while she stands a step behind.
-            float x = i == 0 ? 458 * crowd - off : i == 2 ? wide - 520 * crowd + off : wide - Mathf.Lerp(1190, 1130, front) * crowd + off, head = i == 1 ? Mathf.Lerp(288, 312, front) : 312;
-            r.anchoredPosition = new Vector2(x, (1080 - 286) * crowd - 1080); r.localScale = Vector3.one * (head / Measures(Cast[i]).head * crowd * (1 + Closer * light)); f.color = A(Color.Lerp(Dusk_, Color.white, light), come); f.enabled = come > 0;
-        }
-        if (figures[1] && Standing) { int hers = figures[2].transform.GetSiblingIndex(), mine = figures[1].transform.GetSiblingIndex(); if (InFront != mine > hers) figures[1].transform.SetSiblingIndex(hers); }
+        float mid = Mathf.SmoothStep(-1, 1, (shift + 1) / 2), dark = Mathf.SmoothStep(0, 1, quiet_);
+        view_.rectTransform.anchoredPosition = new Vector2(mid * spare, 0); view_.color = Color.Lerp(sceneTone, new Color(sceneTone.r * .54f, sceneTone.g * .54f, sceneTone.b * .6f), dark); if (strip.gameObject.activeSelf) alone.color = A(White, dark);
+        faceFade.alpha = Mathf.SmoothStep(0, 1, here_); face_.color = A(Color.white, Mathf.SmoothStep(0, 1, mix_)); float late = 1 - hop_; faceCard.anchoredPosition = new Vector2(EdgeL - 70 * late * late, faceCard.anchoredPosition.y);
     }
 
     /// <summary>Only for checks: which line is shown, of how many, whether it is whole, and who speaks.</summary>
@@ -155,9 +153,11 @@ public partial class Hud
     public static float SceneOver()
     {
         float over = -999; var was = one.sceneLine.text; bool shown = one.strip.gameObject.activeSelf; one.strip.gameObject.SetActive(true); Canvas.ForceUpdateCanvases(); string sole = one.alone.text;
-        foreach (var s in one.Scenes) foreach (var list in new[] { s.before, s.after }) foreach (var (who, line) in list) { var t = who == null ? one.alone : one.sceneLine; t.text = line; over = Mathf.Max(over, t.preferredHeight - t.rectTransform.rect.height); }
+        foreach (var s in one.Scenes) foreach (var list in new[] { s.before, s.after }) foreach (var (who, _, line) in list) { var t = who == null ? one.alone : one.sceneLine; t.text = line; over = Mathf.Max(over, t.preferredHeight - t.rectTransform.rect.height); }
         one.sceneLine.text = was; one.alone.text = sole; one.strip.gameObject.SetActive(shown); return over;
     }
     /// <summary>Only for checks: how many scenes there are, and how many lines name somebody who is not in the cast.</summary>
-    public static (int all, int strangers) ScenesRead { get { int bad = 0; foreach (var s in one.Scenes) foreach (var list in new[] { s.before, s.after }) foreach (var l in list) if (l.who != null && System.Array.IndexOf(Cast, l.who) < 0) bad++; return (one.Scenes.Count, bad); } }
+    public static (int all, int strangers) ScenesRead { get { int bad = 0; foreach (var s in one.Scenes) foreach (var list in new[] { s.before, s.after }) foreach (var l in list) if (l.who != null && !Cast.ContainsKey(l.who)) bad++; return (one.Scenes.Count, bad); } }
+    /// <summary>Only for checks: the moods in the lines that have no face of their own yet, "" if all have one.</summary>
+    public static string Faceless { get { var none = new SortedSet<string>(); foreach (var s in one.Scenes) foreach (var list in new[] { s.before, s.after }) foreach (var l in list) if (l.who != null && l.mood != "" && Cast.TryGetValue(l.who, out var c) && OnSheet(c.sheet, l.mood) < 0 && !Resources.Load<Texture>("Cards/" + c.art + "/face-" + c.own + l.mood)) none.Add(l.who + " " + l.mood); return string.Join(", ", none); } }
 }

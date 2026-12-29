@@ -43,13 +43,6 @@ public partial class Hud
     static string Amount(int n) => n.ToString("#,0", CultureInfo.InvariantCulture);
     Slab Worth(Transform on, float x, float y, float s, Reward.Of what) => MenuSign(At(on, x, y, s, s), Worths[(int)what], WorthTones[(int)what]);
 
-    /// <summary>Signs and amounts side by side, from x on. Returns where they end.</summary>
-    float Prizes(Transform on, float x, float y, IReadOnlyList<Reward> all, float size, Color ink)
-    {
-        foreach (var r in all) { Worth(on, x, y, size, r.what); string n = Amount(r.amount); float w = Wide(n, size) + 6; Word(At(on, x + size + 10, y, w, size), n, (int)size, ink, thick: true, dark: false); x += size + 10 + w + size * .6f; }
-        return x;
-    }
-
     // ---------------------------------------------------------------- the pages
 
     readonly Dictionary<string, RectTransform> screens = new();
@@ -62,16 +55,16 @@ public partial class Hud
     RectTransform Ledger(string name, string title, Action back, params Reward.Of[] money)
     {
         if (screens.TryGetValue(name, out var old)) { screens.Remove(name); Forget(name, ref old); }
-        var all = Hall(name, out var root); screens[name] = root; TopBack(all, name + "back", title, back);
-        var way = At(all, PageW - 158, 28, 118, 88); Flat(At(way, 0, 6, 118, 88), new Color(.1f, .1f, .18f, .25f)).Cut(20).Soft(18); Flat(At(way, 0, 0, 118, 88), Color.white).Cut(20); MenuSign(At(way, 35, 20, 48, 48), "home", Ink);
-        var finger = places[name + "home"] = At(way, (118 - Finger) / 2, -28, Finger, Finger); OnTap(Flat(finger, Clear), ToHome);
-        float x = PageW - 158 - 24 - money.Length * 232;
+        var all = Hall(name, out var root); screens[name] = root; Header(all, name + "back", title, back);
+        var way = At(all, PageW - 168, EdgeT, 128, 72); Flat(At(way, 0, 6, 128, 72), new Color(.1f, .1f, .18f, .25f)).Capsule(36).Soft(18); Flat(At(way, 0, 0, 128, 72), Color.white).Capsule(36); MenuSign(At(way, 42, 14, 44, 44), "home", Ink);
+        var finger = places[name + "home"] = At(way, (128 - Finger) / 2, -EdgeT, Finger, Finger); OnTap(Flat(finger, Clear), ToHome);
+        float x = PageW - 168 - 24 - money.Length * 232;
         foreach (var what in money)
         {
-            var r = At(all, x, 36, 212, 72); x += 232; Flat(At(r, 0, 5, 212, 72), new Color(.1f, .1f, .18f, .2f)).Capsule(36).Soft(14); Flat(At(r, 0, 0, 212, 72), Color.white).Capsule(36); Worth(r, 24, 16, 40, what);
-            string n = Amount(Owned(what)); Word(At(r, 72, 0, 116, 72), n, (int)Mathf.Min(34, 34 * 116 / Wide(n, 34)), Ink, TextAnchor.MiddleRight, true, false);
+            var r = At(all, x, EdgeT, 212, 72); x += 232; Flat(At(r, 0, 5, 212, 72), new Color(.1f, .1f, .18f, .2f)).Capsule(36).Soft(14); Flat(At(r, 0, 0, 212, 72), Color.white).Capsule(36); Worth(r, 24, 16, 40, what);
+            string n = Amount(Owned(what)); Owning(Word(At(r, 72, 0, 116, 72), n, (int)Mathf.Min(34, 34 * 116 / Wide(n, 34)), Ink, TextAnchor.MiddleRight, true, false), what);
         }
-        return Middle(all, 30);
+        return Middle(all, 46);
     }
 
     /// <summary>Home, from any page. A story fight is left with that.</summary>
@@ -81,9 +74,9 @@ public partial class Hud
     /// <summary>A white or a dark button with straight cut corners, in any size; the orange one is Orange. The whole of it takes the finger, never lower than Finger. can: false shows it grey and it does nothing.</summary>
     RectTransform Press(Transform on, float x, float y, float w, float h, string place, string text, Kind_ kind, Action act, bool can = true, float size = 40)
     {
-        float more = Mathf.Max(0, Finger - h) / 2, cut = h < 100 ? 18 : 24; var r = At(on, x, y - more, w, h + 2 * more); places[place] = r; var fill = !can ? Plate : kind == Kind_.Ink ? Ink : Color.white; if (can) OnTap(Flat(r, Clear), act);
-        if (can) Flat(At(r, 0, more + 8, w, h), new Color(.1f, .1f, .18f, .25f)).Cut(cut).Soft(22);
-        Flat(At(r, 0, more, w, h), fill).Cut(cut); if (can && kind == Kind_.White) Flat(At(r, 0, more, w, h), Hair).Cut(cut).Line(1.5f);
+        float more = Mathf.Max(0, Finger - h) / 2; var r = At(on, x, y - more, w, h + 2 * more); places[place] = r; var fill = !can ? Plate : kind == Kind_.Ink ? Ink : Color.white; if (can) { OnTap(Flat(r, Clear), act); r.GetComponent<Tap>().firm = true; }
+        if (can) Flat(At(r, 0, more + 8, w, h), new Color(.1f, .1f, .18f, .25f)).Capsule(h / 2).Soft(22);
+        Flat(At(r, 0, more, w, h), fill).Capsule(h / 2); if (can && kind == Kind_.White) Flat(At(r, 0, more, w, h), Hair).Capsule(h / 2).Line(1.5f);
         if (text != "") Word(At(r, 0, more, w, h), text, (int)Mathf.Min(size, size * (w - 30) / Wide(text, size)), !can ? Lead : kind == Kind_.White ? Ink : Color.white, TextAnchor.MiddleCenter, true, false);
         return r;
     }
