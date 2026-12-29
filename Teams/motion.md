@@ -23,16 +23,19 @@ For the owner: `D:\AnimeArt\HeroGacha\work\motion\lin-form-2026-12-30\lin-before
 
 **Still WRONG in the checks, all of it also before this batch:** `daze`, hero knocked away and stunned, 2.6 cm off the floor (limit .5, was 8.6); `CRIT=1 straight 0 2 mixed`, Lielle's victory pose (69 pictures); `robe`, Celestia "Defeated", hem 35 cm; `sleeve`, 3 lines; `lielle 8`, her skill from 12 places works in 10 (a rule line, for the Fight lead).
 
-**Next step:** one Unity turn on this branch (a free heavy slot, 6 GB of RAM): Lin's stance, run, both attacks, a light and a heavy hit, a fall; Lielle staggered; Celestia knocked down. Then Lielle's longer stillness before the thrust, which touches the timing and so needs the Fight lead.
+**Checked at the sizes of build 2 as well** (`BUILD=2`, team `lin`): guard, straight, posture, linc, light, dodge, chin, play, held and blow are clean. `daze` is WRONG there: the hips move up to 16.5 cm in a picture when a stunned body lies down (the same before this batch) and, in some runs, the enemy lies 1.1 to 1.4 cm off the floor (8.4 before).
+
+**Next step:** the coat of the new Lin ("Waits for others"), then one Unity turn on this branch together with her (a free heavy slot, 6 GB of RAM): Lin's stance, run, both attacks, a light and a heavy hit, a fall; Lielle staggered; Celestia knocked down. Then Lielle's longer stillness before the thrust, which touches the timing and so needs the Fight lead.
 
 ## Where the earlier work stands
 
 - **In `main` or in 1.30, nothing left to do:** skirts and Celestia's closed robe (`550cfa7d`), Evamor's moves (through Interface), critical blows, the crushing blow, victory poses, Lin's boxing stance B, Celestia's robe in falls.
 - **On this branch only, never run in Unity** (from `claude/motion-lin`): walk and run upright in the picture, hips leaning less than chest, more swing of shoulders and arms (`Runner.cs`, `Fighter.Stage`, `HealerFighter.Upright`); Lin's fists closed in code (`Fist.cs`); Celestia known by the bone `Staff` in place of her cape bones; the angel's poses and draw for "At Your Side" (`Rallies_`, also alone as `ed7f3098` on `claude/motion-angel`).
-- **Lin's new body** (`13aea0ea` on `claude/model-ready`) goes into the game only together with this branch. It is not in 1.30.
+- **Lin's body `13aea0ea` is dropped** (30 December: the owner says her face looks bad). The Model lead builds a new Lin on `claude/great-jepsen-5dbf3f`; this branch goes into the game together with her (coordinator).
 
 ## Waits for others
 
+- **The new Lin** (Model lead, `local_88c3671c-d1d7-4ce1-a74d-2e5e3547ef73`). Sent on 30 December, no answer yet: sizes of `FORM 2` stay equal to build 2 in `Builds.cs`; finger bones and rest pose stay; braid `Hair_tail_*`; coat `Cloth_Skirt_0..7_0..3`, open in front; no bones with the names of other heroes' things. Asked for: her exported files as soon as they exist, and how thick thigh and shin are. **Mine to do then:** the spacing of an open coat from the legs in `Cloth.cs` is 12 and 11.5 cm, made for Nashira's trousers. With Nashira's coat on Lin's moves the hem jumps in the wide stance (18 m/s standing still; 2 to 3 with 10 and 9 cm). Give Lin her own spacing, then `BUILD=2 run.sh coat <lin.bin> who=lin "Idle,run,Attack 1,Attack 2,Dash,Flying knee,steps"`.
 - Celestia's new short dress (Model lead, after the Design card). Rules agreed: comes in only with `a0d9b98c` (on this branch); keeps the bone `Staff`, no other body gets a bone of that name; skirt `Cloth_Skirt_<chain>_<row>`, 10 chains of 4, one closed ring with even gaps (a gap over 1.4 times the others counts as an open coat); built at the size of her hips as Lielle's, not with the .805 of the robe; opaque tights, the hem rises in falls. After the export check skirt, staff and falls before Unity.
 - Evamor's four new bodies (Design card first): then prefabs `Resources/Angel` and `Resources/Wolf`, the wings (bones `Wing_L_0..3`, `Wing_L_Fan_0..4`, same for R, no movement written), build 2 sizes in the second entry of `Builds.all`, take the stand-in `Ring` out of `SpiritHand.Find` once Eva has `Sword_L`. The sisters' motion redesign waits too.
 
