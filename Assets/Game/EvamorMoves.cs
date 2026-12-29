@@ -82,7 +82,7 @@ public static class EvamorMoves
             E(H(.05f, .78f), 8, 52, 12, 46, P(.60f, .60f, -.06f), P(.4f, -.6f, -.6f), P(.25f, .97f, .05f), P(.62f, -.04f, .20f), P(-.4f, -.4f, .9f), P(.12f, -.99f, .06f), .36f, -.36f, 22));
 
     /// <summary>Which of Eva's blows this is. Her chain has five, as every knight's (Hero.Combo and Kicks, both look the same with a sword).</summary>
-    public static Blow Eva(in Fighter.Strike s, bool joined) => s.art == Fighter.Art.Call ? joined ? EvaCloses : Shelters : s.pose switch { "parry" => Parries, "behind" => Pierces, "doom" => Dooms, _ => null } ?? (s.name, s.pose) switch
+    public static Blow Eva(in Fighter.Strike s, bool joined) => s.art == Fighter.Art.Call ? s.pose == "slam" ? Shelters : EvaCloses : s.pose switch { "parry" => Parries, "behind" => Pierces, "doom" => Dooms, _ => null } ?? (s.name, s.pose) switch
     {
         ("hit1", _) or ("hit4", "snap") => Cut, ("hit2", _) or ("hit6", "low") => Sweep, ("hit9", _) or ("hit4", _) => Shears, ("hit3", _) or ("hit6", _) => Rise, _ => Fell,
     };
@@ -128,7 +128,7 @@ public static class EvamorMoves
         };
 
     /// <summary>Which of Mor's blows this is.</summary>
-    public static Blow Mor(in Fighter.Strike s, bool joined) => s.art == Fighter.Art.Call ? joined ? MorCloses : Skyward : s.art == Fighter.Art.Bolt ? Shot : Shove;
+    public static Blow Mor(in Fighter.Strike s, bool joined) => s.art == Fighter.Art.Call ? Skyward : s.art == Fighter.Art.Bolt ? Shot : Shove;
 
     /// <summary>Standing there outside a fight: 0 to 1 is one breath.</summary>
     public static Pose Stands(bool eva, float breath, Pose into) => eva ? Pose.Mix(EvaStands, EvaSinks, breath, into) : Pose.Mix(MorStands, MorSinks, breath, into);

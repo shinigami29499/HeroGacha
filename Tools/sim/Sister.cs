@@ -6,8 +6,8 @@ public static partial class Sim{
  static IEnumerator Later_(float s,Action then){for(float t=0;t<s;t+=Time.deltaTime)yield return null;then();}
  static IEnumerator Go_(Hero h,float pace,float soft){var home=h.Post;h.Stride_(pace,soft);h.Head_(home+new Vector3(home.x<h.Twin.transform.position.x?-4:4,0,0));for(float t=0;t<1.2f;t+=Time.deltaTime)yield return null;h.Head_(home);for(float t=0;t<1.2f;t+=Time.deltaTime)yield return null;h.Stride_(0,0);}
  static readonly Dictionary<string,Action<Hero,Fighter>> Sisters_=new(){
-  ["stands"]=(h,_)=>{},["attack"]=(h,_)=>h.Drill(h.half==Hero.Half.Mor?3:5),["one"]=(h,_)=>h.Drill(1),["weighs"]=(h,_)=>h.AskSpirit(),["closes"]=(h,_)=>{h.Fill();h.Ask();},
-  ["alone skill"]=(h,_)=>h.StartCoroutine(Left_(h,h.AskSpirit)),["alone ultimate"]=(h,_)=>h.StartCoroutine(Left_(h,()=>{h.Fill();h.Ask();})),
+  ["stands"]=(h,_)=>{},["attack"]=(h,_)=>h.Drill(h.half==Hero.Half.Mor?3:5),["one"]=(h,_)=>h.Drill(1),["slips"]=(h,_)=>h.AskSlip(),["calls"]=(h,_)=>{h.Fill();h.Ask();},
+  ["alone skill"]=(h,_)=>h.StartCoroutine(Left_(h,()=>{h.Fill();h.Ask(1);})),["alone ultimate"]=(h,_)=>h.StartCoroutine(Left_(h,()=>{h.Fill();h.Ask();})),
   ["won"]=(h,_)=>h.Cheer(2.5f),["walks"]=(h,_)=>h.StartCoroutine(Go_(h,1.5f,1)),["runs"]=(h,_)=>h.StartCoroutine(Go_(h,4.5f,0)),
   ["blocks"]=(h,f)=>h.Fend(f),["aimed at"]=(h,f)=>h.Aimed(1.5f,f.transform.position-h.transform.position),
   // The effects of the second design by themselves, without the rules (SpiritForms.cs): lit <model> <out> "art <name>"
