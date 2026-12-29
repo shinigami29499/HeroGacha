@@ -23,6 +23,14 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Trap: `measure.sh` leaves the game running. Stop it before `live.sh refresh`, or the reload throws thousands of exceptions that are no fault of the game.
 - Open: a phone; the hit marks of both. The check `touch areas` says WRONG for the rim of the markers, on main 83b629a2 too (12 % there, 4.2 % here; at most 3 % passes); probably since the edges became soft on 29 December. To be looked at by VFX.
 
+## The light of a draw (29 December 2026), branch `claude/vfx-recruit-light` from `main`
+
+- **Asked by** the Interface lead for the recruiting scene (`Design/RECRUIT.md` on `claude/interface-gacha`). It belongs on a page of the interface and runs while the fight stands still.
+- **Built:** `Omen.cs` (one square, `Wait`, `Gather(rank)`, `Open`, `Clear`, the times as constants, `Ready`, `Card`) and `Omen.shader` (whole look and movement, from four clocks). Pale blue, violet, gold; as many rings as the rank, so it can be read without the colour; gold holds its breath for half a second in the dark.
+- **Checked:** compiles; the shader compiles with the HLSL compiler of Windows; seen with the real shader in the browser (`Tools/look/omen.py`). **Not in Unity, not on a phone.** The Interface lead sees it in the Unity turn of the new page.
+- **Film and pictures:** `D:\AnimeArt\HeroGacha\work\vfx-recruit-light`.
+
+
 ## Evamor's weapons are light and smoke (29 December 2026, 13:20), branch `claude/vfx-evamor-weapons`, for 1.27
 **State:** built and seen in the browser with the real shader on her real motion; the simulator and the compiler are clean. Seen in Unity in the Motion lead's turn (`D:/AnimeArt/HeroGacha/work/motion/unity-evamor`): sword, ring, bow and arrows are right. Cost not measured, not on a phone.
 - `Spirits.cs` says what is where (no Unity parts, so the simulator and the preview run the real code), `SpiritDraw.cs` draws everything as one mesh and one draw for both sisters and for the menu figures, `Resources/Spirit.shader` paints it. At most 296 points in a picture of a fight.
