@@ -22,7 +22,7 @@ public partial class Hud : MonoBehaviour
 
     class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc, crush, dark, edge; public Fighter who; public Toll toll; public Sheen sheen; public Bond bond; public Ward ward; public CanvasGroup fade, held; public Badges signs; public Text name; public int seen; }
     Canvas glass; readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
-    readonly Slab[] nodes = new Slab[5]; RectTransform wayLine, wayAt, roundAt; Text autoWord; int ways = -1, saidRound = -1; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound; Text best, small, callName, callWho, menuSub;
+    readonly Slab[] nodes = new Slab[5]; RectTransform wayLine, wayAt, roundAt; Text autoWord; int ways = -1, saidRound = -1; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack, autoPlay; Figure round, pace, bigRound, endRound; Text best, small, callName, callWho, menuSub;
     RectTransform fight, over, texts, menu, gallery, book, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
 
     void Awake()
@@ -45,7 +45,7 @@ public partial class Hud : MonoBehaviour
         Balance_(); best = Word(At(wayAt, 316, 20, 220, 28), "", 21, Dim);
         RectTransform Button(float x, string name, Action act) { var r = Box(fight, Vector2.one, x - 24, -6, 144, 144, Vector2.one); places[name] = r; OnTap(Flat(r, Clear), act); return r; }
         var m = Button(0, "pause", () => Open("pause")); Sign(Box(m, Mid, 0, 0, 58, 58), "pause", White); fightMark = Flat(Box(m, Mid, 30, 26, 18, 18), Fire).Cut(9); fightMark.gameObject.SetActive(false); Flat(Box(fight, Vector2.one, -168, -78, 2, 34), A(White, .35f));
-        var a = Button(-144, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, 0, 0, 52, 52), A(Sky, .75f)).Round(26).Soft(20); autoSign = Sign(Box(a, Mid, 0, 10, 58, 58), "auto", White); autoWord = Word(Box(a, Mid, 0, -34, 92, 24), "AUTO", 20, White, TextAnchor.MiddleCenter, true);
+        var a = Button(-144, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, -34, 0, 46, 46), A(Sky, .75f)).Round(23).Soft(20); autoSign = Sign(Box(a, Mid, -34, 0, 56, 56), "again", White); autoPlay = Sign(Box(a, Mid, -33, 0, 20, 20), "play", White); autoWord = Word(Box(a, Mid, 24, 0, 68, 32), "AUTO", 22, White, TextAnchor.MiddleCenter, true);          // on one line with "x1"; only the arrow turns (owner, 30 December 2026: "fix miss place and not rotate")
         var s = Button(-288, "speed", () => { Fx.Speed = Fx.Speed > 1 ? 1 : 2; Saved.Speed = (int)Fx.Speed; }); pace = Number(Box(s, Mid, 0, 0, 64, 32), "x1", White, .5f);
         // The new round, large in the middle for a moment.
         big = Box(fight, Mid, 0, 352 / Size, 900, 190); bigFade = big.gameObject.AddComponent<CanvasGroup>(); Flat(At(big, 0, 20, 450, 150), A(Night, 0)).Far(A(Night, .72f)).free = true; Flat(At(big, 450, 20, 450, 150), A(Night, .72f)).Far(A(Night, 0));
@@ -96,7 +96,7 @@ public partial class Hud : MonoBehaviour
         float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (stage) { if (gallery && gallery.gameObject.activeSelf) Glide(dt); else EndStage(); }
         if (fight.gameObject.activeInHierarchy)
         {
-            int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; Count(round, now); Weigh(dt); Lights_(dt); Rounds_(now); autoSign.color = autoWord.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
+            int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; Count(round, now); Weigh(dt); Lights_(dt); Rounds_(now); autoSign.color = autoPlay.color = autoWord.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; if (Hero.Auto) autoSign.rectTransform.Rotate(0, 0, -180 * Time.unscaledDeltaTime); pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
             for (int i = 0; i < 5; i++) nodes[i].color = i < step ? A(White, .75f) : i == step ? Color.Lerp(Fire, Gold, beat) : i == 4 ? A(Dim, .8f) : A(White, .28f);
             float fit = Mathf.Min(1.04f, (fight.rect.width - 32) / row.sizeDelta.x); if (Mathf.Abs(row.localScale.x - fit) > .001f) row.localScale = Vector3.one * fit;       // narrow glass: smaller blocks
             for (int i = 0; i < blocks.Count; i++) { var b = blocks[i] = Current(blocks[i], i); Live(b, lead && (b.who == lead || b.who.Twin == lead), dt); } Telling(dt); Shader.SetGlobalFloat(TurnId, Time.unscaledTime / Lap % 1);

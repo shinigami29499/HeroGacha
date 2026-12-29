@@ -522,3 +522,8 @@ On `claude/lucid-chatelet-20cec9` (`ac3280b6` key apart from class, `3b755cad` k
 - Three saved teams, one tap on the Heroes screen and on the chapter page before a fight; a change writes the chosen one; the current team is the first; columns saved with each.
 - Save, proposed to the Fight lead: `team` unchanged; new `teams` (three of hero keys and column numbers) and `teamat`.
 - Chapter page: a fight Lin takes alone shows only Lin, not the whole team. New words only from the UI writer.
+
+## AUTO button in the fight (30 December 2026)
+
+- Owner: "fix miss place and not rotate". The arrow ring and the word stand on one line with "x1"; the ring turns while AUTO is on, the play mark stays.
+- In the Unity turn: two pictures a moment apart in a fight with AUTO on, and one with it off.
