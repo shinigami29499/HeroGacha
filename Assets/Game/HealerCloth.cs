@@ -20,12 +20,13 @@ public partial class Cloth
     Panel[] hers;
     Transform hips, neck, rightHand; readonly Transform[] upperArm = new Transform[2], lowerArm = new Transform[2], hand = new Transform[2], upperLeg = new Transform[2], lowerLeg = new Transform[2], foot = new Transform[2], toes = new Transform[2];
     const float Thigh = .100f, Shin = .085f, Arm = .075f, Near = .015f, Wide = .75f;          // Wide: so far a piece of the cape swings out, in parts of its length; Near: so much closer to her trunk than cut the cape may come
-    /// <summary>The points of the cape, for the hair that lies on it; null: no cape.</summary>
+    /// <summary>The points of the cape or the cloak, for the hair that lies on it; null: she has none.</summary>
     public Vector3[] Cape { get; private set; }
     /// <summary>0..1: her free hand has the side of the front panel and lifts it (HealerBody sets it, with the place of the palm).</summary>
     [System.NonSerialized] public float Held; [System.NonSerialized] public Vector3 Palm; [System.NonSerialized] public bool HeldLeft;          // HeldLeft: she faces west, the free hand is the left one
     /// <summary>Where the free hand takes hold of the robe.</summary>
-    public Vector3 Fold { get { if (hers != null) foreach (var s in hers) if (s.front) return s.anchor.TransformPoint(s.rest[HeldLeft ? s.chains - 1 : 0, 2]) + Vector3.up * .06f; return transform.position + Vector3.up * .5f; } }
+    public Vector3 Fold { get { if (hers != null) foreach (var s in hers) if (s.front) return s.anchor.TransformPoint(s.rest[HeldLeft ? s.chains - 1 : 0, 2]) + Vector3.up * .06f; return fold != default ? fold : transform.position + Vector3.up * .5f; } }
+    Vector3 fold;          // the same on a closed robe (Cloth.Gather)
 
     void Sew(Animator body, IGrouping<string, Transform>[] groups)
     {
@@ -207,7 +208,7 @@ public partial class Cloth
         var off = p - a - way * t; float h = Vector3.Dot(off, n), side = (off - n * h).magnitude, need = Mathf.Sqrt(Mathf.Max(0, radius * radius - side * side));
         return side < radius && h < need ? p + n * ((need - h) * .6f) : p;
     }
-    static Vector3 Outside(Vector3 p, Vector3 a, Vector3 b, float radius, float longer, Vector3 home)
+    public static Vector3 Outside(Vector3 p, Vector3 a, Vector3 b, float radius, float longer, Vector3 home)
     {
         var way = b - a; float far = way.magnitude; way /= far;
         var mid = a + way * Mathf.Clamp(Vector3.Dot(p - a, way), 0, far + longer); var off = p - mid;
