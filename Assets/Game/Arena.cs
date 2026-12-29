@@ -124,7 +124,7 @@ public class Arena : MonoBehaviour
                 else if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent, false, Outside(sent)).Appear(); sent++; Coming--; yield return new WaitForSeconds(.22f); }
                 else yield return null;
             }
-            Fighting = false; whole = into = 0; if (Hero.Beaten) { End(false); if (Telling) StoryRun.Lost(); yield break; } if (Telling && Round >= StoryRun.Rounds(StoryRun.Chapter)) Over = 1; foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
+            Fighting = false; whole = into = 0; if (Hero.Beaten) { End(false); if (Telling) StoryRun.Lost(); yield break; } if (Final || Telling && Round >= StoryRun.Rounds(StoryRun.Chapter)) Over = 1; foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
             for (float t = 0, least = Over > 0 ? Cheers : 1.2f; t < least || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Time.deltaTime) yield return null;
             // A story fight pays and saves the round now, well after the last blow; after its last round nothing more comes.
             if (Telling) { if (Round >= StoryRun.Rounds(StoryRun.Chapter)) Voice.Any(Voice.Kind.Win, StoryRun.Number + 1); StoryRun.Cleared(Round); if (!StoryRun.On) yield break; }
@@ -144,6 +144,8 @@ public class Arena : MonoBehaviour
 
     /// <summary>The fight is decided: 1 the heroes have won it, -1 the enemies; 0 not yet. The camera goes to the winners (FollowCam).</summary>
     public static int Over { get; private set; }
+    /// <summary>Only for looking (FilmCheck, "won"): this round ends like the last one of a chapter.</summary>
+    public static bool Final;
     const float Cheers = 2;          // seconds the field stays with the winners before the result (owner: a victory pose for each)
     /// <summary>Lost: whoever of the enemies is left stays where it stands.</summary>
     static void End(bool won) { Fighting = false; whole = into = 0; Over = won ? 1 : -1; foreach (var f in Fighter.All) if (f is Foe o) o.Spot = o.transform.position; }
