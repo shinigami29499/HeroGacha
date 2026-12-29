@@ -43,11 +43,13 @@ def neck(z, r, a): return U((math.sin(a) * r, .030 - math.cos(a) * r - .5 * max(
 A = np.linspace(0, math.tau, 48 if LOW else 80, False); cut_ = lambda a: .0075 * wave(a, 12) - .010 * bump(turned(a), 0, .30)
 def capelet(a, v, off=0):
     """Over the shoulders: it lies on the arms at the sides and lower in front and behind."""
-    s, c = math.sin(a), math.cos(a); top = neck(1.384, .0610, a); wide = .146; z = 1.300 + .080 * abs(s) ** 2.4 + (.004 if c < 0 else 0); chest = around(1.312, a, .012); low = U((s * wide, chest.y if abs(c) > .5 else .024 - c * .098, z)); low.y = .024 - c * (.112 if c > 0 else .080) * (1 - .18 * abs(s) ** 2)
-    p = top.lerp(low, v); p.z += .020 * math.sin(math.pi * v) * (.35 + .65 * abs(s)); p.y -= .006 * math.sin(math.pi * v) * max(0, c); return p + U((s, -c, .8)).normalized() * off
+    s, c = math.sin(a), math.cos(a); top = neck(1.384, .0610, a); wide = .146; z = 1.300 + .073 * abs(s) ** 2.4 + (.004 if c < 0 else 0); chest = around(1.312, a, .012); low = U((s * wide, chest.y if abs(c) > .5 else .024 - c * .098, z)); low.y = .024 - c * (.112 if c > 0 else .080) * (1 - .18 * abs(s) ** 2)
+    p = top.lerp(low, v); p.z += .013 * math.sin(math.pi * v) * (.35 + .65 * abs(s)); p.y -= .006 * math.sin(math.pi * v) * max(0, c); return p + U((s, -c, .8)).normalized() * off
 CV = (0, .18, .38, .58, .76, .88); scal = lambda a: .085 * wave(a, 14)
 def cap_row(v, off): return [capelet(a, v * (1 - scal(a) * step(.55, 1, v)), off) for a in A]
-def capew(p): w = {n: x for n, x in trunk((p[0], p[1], max(1.30, p[2]))).items()}; return w
+def capew(p):
+    """Chest and shoulders; the tips over the arms follow half of the arm, so that they fall when it is lowered."""
+    e = .85 * step(.080, .140, abs(p[0])); w = {n: x * (1 - e) for n, x in trunk((p[0], p[1], max(1.30, p[2]))).items()}; n = f"Fix_{'L' if p[0] > 0 else 'R'}_Deltoid"; w[n] = w.get(n, 0) + e; return best4(w)
 out_rows = [cap_row(v, .004) for v in CV] + [cap_row(v, .004) for v in (.945, 1.0)]; in_rows = [cap_row(v, -.001) for v in (1.0, .76, .38, 0)]
 hoop_of(out_rows, in_rows, ["navy"] * 6 + ["silver"] * 2 + ["navy"] * 4, [capew(p) for r in out_rows + in_rows for p in r], "trunk", lambda i, j: .48 + .20 * math.cos(7 * A[j]) * step(1, 6, i) + .16 * bump(i, 3, 1.4) - .22 * (i == 0))
 c_rows = [[neck(z, r, a) for a in A] for z, r in ((1.366, .0680), (1.384, .0600), (1.402, .0575))] + [[neck(1.4155 + cut_(a), .0578, a) for a in A], [neck(1.4215 + cut_(a), .0590, a) for a in A]]; c_in = [[neck(1.4205 + cut_(a), .0535, a) for a in A], [neck(1.385, .0520, a) for a in A]]
