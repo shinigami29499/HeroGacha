@@ -2,14 +2,14 @@
  "celeste": {
   "mark": "celestia",
   "skills": {
-   "third": "out/fskc0.png",
-   "sanctuary": "out/fskc1.png",
-   "vow": "out/fskc2.png",
-   "return": "out/fskc3.png"
+   "third": "out/fskc0-warm.png",
+   "sanctuary": "out/fskc1-s50m45-24-draft.png",
+   "vow": "out/fskc2-ok.png",
+   "return": "out/fskc3-ok.png"
   },
   "faces": [
    [
-    "out/fd-glad.png",
+    "out/fd-glad-35-24.png",
     [
      400,
      330,
@@ -27,7 +27,7 @@
     ]
    ],
    [
-    "out/fd-worry.png",
+    "out/fd-worry-35-24.png",
     [
      400,
      330,
