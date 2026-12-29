@@ -77,7 +77,7 @@ A target that dies, with nobody else in the group, ends the combat: the fighter 
 | mage | warriors first, then the nearest |
 | assassin | long range first, then med range, then hand to hand; among them the least health. A knight only when nobody else is left |
 
-One exception, for enemies only in effect: while both sisters of Evamor stand, whoever strikes from afar, and every assassin, takes Mor first (`Line` in `Targets.cs`). Without it nearly everybody goes for Eva, and the player never sees the angel (`Design/EVAMOR.md`, "Measured").
+One exception, for enemies only in effect: while both sisters of Evamor stand, whoever strikes from afar, and every assassin, takes Mor first (`Line` in `Targets.cs`). It is meant to let Mor fall first more often, so that the player sees the angel; how much it helps stands in `Design/EVAMOR.md`, "Measured".
 
 4. Nobody inside the search range: the nearest enemy.
 
