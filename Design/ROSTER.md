@@ -2,7 +2,7 @@
 
 Hero roster lead, 30 December 2026. The owner: "i need tank and range and mage. build me around 20 more hero". Everything on this page is our own idea and can change when the owner has seen it. No code, art or models yet.
 
-Names and stories are the Story lead's. Until they come, a hero is known by a code (T for tank, R for ranged, M for mage, H for healer, S for supporter) and a working label. A label is not a name and never reaches a player.
+Names, titles and stories are the Story lead's: `HEROES-NEW.md` in `Design/story/` (commit `acab30d2`). A name is spelled in code as here. The codes (T for tank, R for ranged, M for mage, H for healer, S for supporter) are only for this page. Skill names are working names until the UI writer's.
 
 ## Rules that hold for all twenty
 
@@ -21,19 +21,19 @@ The six kingdoms are the Story lead's (`WORLDBOOK.md`, commit `1351aaee`). Orisa
 
 | Homeland | What it is | Heroes |
 |---|---|---|
-| Orisande | Golden. Discipline, faith, a post that is never left | T1, T2, S1 |
-| Argenmere | Silver. Craft, cunning, no magic | T6, R1, M4, H1 |
-| Skarne, the White North | Storm. Hunting clans | T3, R4, M1, M2 |
-| Vellamar, the Tide Isles | Sea. Traders, divers, magic in bottles | R2, R3, R6, M3 |
-| Cindral, the Ember Reach | Red desert. Smiths and demon bargains | T4, R5, M6 |
-| Thornwild, the Deep Wood | Forest. Beasts and people keep an old pact | T5 |
-| The spirit realm | Outside every kingdom | M5 |
+| Orisande | Golden. Discipline, faith, a post that is never left | Aldith, Oriel, Liesel |
+| Argenmere | Silver. Craft, cunning, no magic | Tilde, Vesna, Ottilie, Agathe |
+| Skarne, the White North | Storm. Hunting clans | Odo, Hedda, Tova, Gunnar |
+| Vellamar, the Tide Isles | Sea. Traders, divers, magic in bottles | Nixie, Bram, Mio, Anka |
+| Cindral, the Ember Reach | Red desert. Smiths and demon bargains | Marzan, Sefu, Rhessa |
+| Thornwild, the Deep Wood | Forest. Beasts and people keep an old pact | Wenna |
+| The spirit realm | Outside every kingdom | Sella |
 
 ## Tanks (Knight)
 
 All six: high health and defense, low attack, the highest threat, walk slowly into the front, never back away. Class passive: Steady Shield (after a block, defense stacks).
 
-### T1, the Doorward (Orisande)
+### T1, Aldith, The Standing Door (Orisande)
 
 - **Weapon:** a tower shield made like a temple door with a small lamp set in it, and a short flanged mace.
 - **Movement:** common. Heavy, never leaps.
@@ -44,7 +44,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 - **Ultimate, No One Passes:** golden light runs out to both sides into a long wall across the field for 6 s. Enemies cannot walk through it; allies and allied shots can.
 - **Look:** 27, tall and square. Short ash-blond hair under an open half helm with a plain round crest. White and gold padded coat cut above the knee, plate on shoulders and shins. The door shield is as tall as she is. Theme colour: warm gold.
 
-### T2, the Second Skin (Orisande)
+### T2, Oriel, The Willing Scar (Orisande)
 
 - **Weapon:** a broad plate shield on each forearm, no blade.
 - **Movement:** common walk, and her own short leap to an ally.
@@ -55,7 +55,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 - **Ultimate, All of It:** for 5 s all damage to the team goes to her, much reduced, and she cannot fall below 1 health. Afterwards she heals a share of what she carried.
 - **Look:** 31, sturdy, broad shoulders. Dark skin, cropped white-streaked hair, one old scar across the nose. Short golden surcoat over mail, trousers, heavy boots. The two shields close into one round shape when her arms cross. Theme colour: deep amber.
 
-### T3, the Bell Bearer (Skarne)
+### T3, Odo, The Deep Toll (Skarne)
 
 - **Weapon:** a bronze bell carried on the left arm like a shield, and a wooden beam mallet.
 - **Movement:** common, slow.
@@ -66,7 +66,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 - **Ultimate, The Great Peal:** a huge ghostly bell drops over him and rings three times. Each ring interrupts, pushes back and strikes harder than the last. He cannot be hurt until it ends.
 - **Look:** 44, a big round-bellied man with a braided grey beard and a bald head. Leather foundry apron over a fur-lined quilted coat, forearm wraps, wooden-soled boots. Green-tinged bronze. Theme colour: verdigris.
 
-### T4, the Holder (Cindral)
+### T4, Marzan, The Iron Clasp (Cindral)
 
 - **Weapon:** two heavy iron gauntlets with clasps that lock shut.
 - **Movement:** common, with her own lunge of two steps to seize.
@@ -78,7 +78,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 - **Look:** 29, the tallest and most muscular woman of the roster. Black hair in one thick braid, a red headband. Sleeveless closed wrestling jacket, wide cloth belt, loose trousers tied at the shin. The gauntlets reach the elbow and are bigger than her head. Theme colour: brick red.
 - **Note:** holding and throwing are two-body moves. They are the most costly motion work on this page.
 
-### T5, the Rooted (Thornwild)
+### T5, Wenna, The Old Root (Thornwild)
 
 - **Weapon:** a club grown from one root, and a shield of living bark on the other arm.
 - **Movement:** common walk; her feet leave a few leaves.
@@ -89,7 +89,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 - **Ultimate, The Old Wood:** bark closes over her and she stands twice as broad for 8 s. Roots hold every enemy close by and her thorns are three times as sharp.
 - **Look:** 25 by her face, older than the trees by her eyes. Moss-green short hair with small antler-like twigs, freckles like bark. Closed tunic of woven bast and leather, bare arms only, leggings, root-wrapped boots. Theme colour: forest green.
 
-### T6, the Lender (Argenmere)
+### T6, Tilde, The Lent Plate (Argenmere)
 
 - **Weapon:** a long steel wrench-hammer, and a harness of folding plates on her back.
 - **Movement:** common. She gets quicker with each plate she has given away.
@@ -104,7 +104,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 
 All six: medium health, low defense, high attack, reach 5 m, run, keep their distance, no dodge. Class passive: Long Aim (more damage from far).
 
-### R1, the Winder (Argenmere)
+### R1, Vesna, The Held Breath (Argenmere)
 
 - **Weapon:** a heavy windlass crossbow as long as her arm and a half.
 - **Movement:** common run. She kneels to shoot the big bolt.
@@ -115,7 +115,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 - **Ultimate, Pinned:** she picks the strongest enemy and puts three great bolts into it. The last nails it to the ground: stunned, and it takes more damage from everyone.
 - **Look:** 28, lean, calm. Long black hair tied low, one lock over the left eye. High-collared dark blue coat to the knee with the front open over trousers, a silver half breastplate, a quiver of thick bolts at the hip. Theme colour: midnight blue.
 
-### R2, the Ferrywoman (Vellamar)
+### R2, Nixie, The Long Way Home (Vellamar)
 
 - **Weapon:** ring blades: one large in the hand, small ones stacked on her forearm.
 - **Movement:** common run; she turns on one foot as she throws.
@@ -126,7 +126,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 - **Ultimate, Whirlpool:** she throws every ring she has. They circle one group for 4 s, cutting again and again and adding bleed.
 - **Look:** 23, light and quick. Sun-browned, teal hair in two short tails. Closed wrap jacket, knee trousers over leggings, straw sandals laced high, a flat straw hat on her back. Theme colour: teal.
 
-### R3, the Netter (Vellamar)
+### R3, Bram, The Wide Cast (Vellamar)
 
 - **Weapon:** weighted casting nets and a belt of spring traps, a short gaff hook.
 - **Movement:** common run.
@@ -137,7 +137,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 - **Ultimate, The Haul:** one great net over half the field. He drags everyone in it into one heap and knocks them down.
 - **Look:** 38, weathered man, stubble, cropped dark hair under a knitted cap. Oilskin vest over a rolled-sleeve shirt, waders folded at the knee, coils of line across the chest. Theme colour: reed olive.
 
-### R4, the Falconer (Skarne)
+### R4, Hedda, The Far Eye (Skarne)
 
 - **Weapon:** a hunting eagle, a thick glove, a bone whistle.
 - **Movement:** common run.
@@ -149,7 +149,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 - **Look:** 33, upright, sharp-eyed. White hair cut short with a feather braided in, ruddy cheeks. Fur-collared riding coat to the thigh, trousers, tall boots, leather gauntlet to the shoulder on the left arm. The eagle is brown with a pale head. Theme colour: sky grey with rust.
 - **Note:** the bird is a second small body to model and animate.
 
-### R5, the Caravan Guard (Cindral)
+### R5, Sefu, The Returning Spear (Cindral)
 
 - **Weapon:** javelins in a back quiver and a throwing lever.
 - **Movement:** common run; a short run-up before the big throw.
@@ -160,7 +160,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 - **Ultimate, Fence of Spears:** a rain of javelins lands as a half circle. They stay for 6 s and hurt anyone who crosses.
 - **Look:** 35, a lean man, dark, with a short beard and a sand-coloured head wrap. Closed layered travel coat to the thigh, wide trousers, sandals with shin guards. Theme colour: ochre.
 
-### R6, the Reed Apothecary (Vellamar)
+### R6, Mio, The Quiet Reed (Vellamar)
 
 - **Weapon:** a long blowpipe of black reed and a bandolier of darts.
 - **Movement:** common run.
@@ -175,7 +175,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 
 All six: low health, no defense, very high attack, reach 8 m, warriors first, back away. The mage class passive is the Fight lead's to set.
 
-### M1, the Storm Reader (Skarne)
+### M1, Tova, The Quick Sky (Skarne)
 
 - **Element:** lightning.
 - **Weapon:** a copper rod with a forked tip.
@@ -187,7 +187,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 - **Ultimate, Thunderhead:** a cloud covers the field for 5 s and strikes every charged enemy each second, and one uncharged enemy besides.
 - **Look:** 22, eager, windburnt. Spiky yellow-white hair that stands up, round dark glasses. Short oilcloth cape, closed jacket, trousers, rubber-soled boots, copper wire wound round one arm. Theme colour: electric yellow.
 
-### M2, the Mason (Skarne)
+### M2, Gunnar, The Old Quarry (Skarne)
 
 - **Element:** stone.
 - **Weapon:** a long chisel as a staff and a mallet at the belt.
@@ -199,7 +199,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 - **Ultimate, Quarry:** a ring of stone rises round a group and shuts them in, then caves in on them.
 - **Look:** 52, short, very broad man, grey walrus moustache, leather cap. Stone-dusted smock with a sheepskin collar, padded knees, iron-capped boots, a roll of tools on his back. Theme colour: slate with chalk white.
 
-### M3, the Kite Flyer (Vellamar)
+### M3, Anka, The Tail Wind (Vellamar)
 
 - **Element:** wind.
 - **Weapon:** a kite on a reel of cord.
@@ -211,7 +211,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 - **Ultimate, Great Wind:** a gale crosses the field and carries every enemy to the far side, knocked down.
 - **Look:** 20, cheerful. Mint-green hair in a high ponytail with long ribbons. Short closed jacket with wide sleeves, puffed knee trousers over leggings, cloth shoes. A diamond kite painted with a fish. Theme colour: mint.
 
-### M4, the Chemist (Argenmere)
+### M4, Ottilie, The Careful Flame (Argenmere)
 
 - **No magic:** flasks, oil and fire.
 - **Weapon:** a satchel of glass flasks and a hand sling.
@@ -223,20 +223,20 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 - **Ultimate, The Whole Shelf:** she empties the satchel over a wide area: oil, then acid, then one spark.
 - **Look:** 41, a thin, precise woman. Auburn hair pinned up, half-moon spectacles, stained fingers. Long dark leather apron split for walking over a closed silver-grey dress coat to the knee and trousers; glass flasks with coloured liquid across the chest. Theme colour: acid green on silver.
 
-### M5, the Piper (spirit realm)
+### M5, Sella, The Roaming Tune (spirit realm)
 
 - **Element:** spirit. A lost child of the road, grown, who plays for the other lost ones.
 - **Weapon:** a long bone-white flute.
 - **Movement:** own: she glides a finger above the ground.
 - **Attacks:** 1: a note flies as a small wisp. 2: a trill, three wisps.
-- **Passive 1, Followers:** an enemy that falls leaves a wisp that drifts with her, at most 4.
+- **Passive 1, Followers:** every few seconds a lost spirit drifts to her side as a wisp, at most 4. She begins a fight with one.
 - **Skill, Call:** her wisps take the shape of two small spirit hounds that hold enemies for 6 s.
 - **Passive 2, Lullaby:** wisps that wait beside her now and then put a nearby enemy to sleep until it is hit.
 - **Ultimate, Procession:** a line of spirits walks across the field. Enemies they pass through are frightened and run for a moment.
 - **Look:** 21, pale, barefoot look but in wrapped cloth shoes. Silver-lavender hair to the waist, eyes half closed. Closed tunic with a ragged hood and short layered cloth at the back, leggings. Theme colour: pale lavender.
-- **Note:** the hounds are a second body. Without a falling enemy she needs a starting wisp, so she begins a fight with one.
+- **Note:** the hounds are a second body.
 
-### M6, the Signatory (Cindral)
+### M6, Rhessa, The Fine Print (Cindral)
 
 - **Element:** infernal. She holds a contract with a demon and reads the small print.
 - **Weapon:** a chained book, and the demon's arm as a shadow beside her own.
@@ -250,7 +250,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 
 ## Healer and Supporter
 
-### H1, the Field Surgeon (Argenmere, Healer)
+### H1, Agathe, The Steady Hand (Argenmere, Healer)
 
 - **No magic:** medicine and thread.
 - **Weapon:** a compressed-air dart gun loaded with vials.
@@ -262,7 +262,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 - **Ultimate, Not Today:** a mist over the team heals strongly, and for 6 s the first ally who would fall stays standing with a quarter of their health.
 - **Look:** 36, brisk. Chestnut hair in a tight bun, white sleeve covers, rolled cuffs. Closed white and grey coat to the thigh, a blue sash, trousers, a leather doctor's case on the hip. Theme colour: white and lake blue.
 
-### S1, the Drummer (Orisande, Supporter)
+### S1, Liesel, The Marching Heart (Orisande, Supporter)
 
 - **Weapon:** a march drum at the hip and two weighted sticks.
 - **Movement:** common walk in step.
@@ -280,48 +280,48 @@ One line for each, with the heroes already made or in work, so that a clash show
 | Hero | The one thing only they do |
 |---|---|
 | Severine (tank) | turns blows aside and cuts back |
-| T1 Doorward | puts a wall on the field |
-| T2 Second Skin | takes the damage meant for others |
-| T3 Bell Bearer | stores damage and gives it back |
-| T4 Holder | takes one enemy out of the fight and throws it |
-| T5 Rooted | grows stronger the more surround her |
-| T6 Lender | gives her armour away |
-| R1 Winder | stands still and shoots through lines |
-| R2 Ferrywoman | rings that jump and come back |
-| R3 Netter | traps and nets, stops walking and dashing |
-| R4 Falconer | reaches the back row from the back row |
-| R5 Caravan Guard | leaves javelins on the field and calls them back |
-| R6 Reed Apothecary | poison and silence against one tough enemy |
+| Aldith (T1) | puts a wall on the field |
+| Oriel (T2) | takes the damage meant for others |
+| Odo (T3) | stores damage and gives it back |
+| Marzan (T4) | takes one enemy out of the fight and throws it |
+| Wenna (T5) | grows stronger the more surround her |
+| Tilde (T6) | gives her armour away |
+| Vesna (R1) | stands still and shoots through lines |
+| Nixie (R2) | rings that jump and come back |
+| Bram (R3) | traps and nets, stops walking and dashing |
+| Hedda (R4) | reaches the back row from the back row |
+| Sefu (R5) | leaves javelins on the field and calls them back |
+| Mio (R6) | poison and silence against one tough enemy |
 | Nashira (mage) | stars on groups that weaken their defense |
-| M1 Storm Reader | damage that jumps between enemies |
-| M2 Mason | changes where one can walk and shoot |
-| M3 Kite Flyer | moves enemies about |
-| M4 Chemist | pools and two-part reactions |
-| M5 Piper | brings helpers and sleep |
-| M6 Signatory | pays health for damage |
+| Tova (M1) | damage that jumps between enemies |
+| Gunnar (M2) | changes where one can walk and shoot |
+| Anka (M3) | moves enemies about |
+| Ottilie (M4) | pools and two-part reactions |
+| Sella (M5) | brings helpers and sleep |
+| Rhessa (M6) | pays health for damage |
 | Celestia (healer) | barrier, sanctuary, light |
-| H1 Field Surgeon | cleans off harm and saves one from falling |
+| Agathe (H1) | cleans off harm and saves one from falling |
 | Evamor (supporter) | two bodies, two health bars |
-| S1 Drummer | a march that changes by the beat |
+| Liesel (S1) | a march that changes by the beat |
 
 The pairs that come closest, and what keeps them apart:
 
-- **T1 and M2** both block shots. T1's wall stands where she stands and protects; M2's pillars go where the enemy is and burst.
-- **R3 and T5** both hold enemies in place. R3 does it from afar to a group; T5 only to those around her own body.
-- **T4 and R1's ultimate** both pin one strong enemy. T4 gives up her own actions for it; R1 does not.
+- **Aldith and Gunnar** both block shots. Aldith's wall stands where she stands and protects; Gunnar's pillars go where the enemy is and burst.
+- **Bram and Wenna** both hold enemies in place. Bram does it from afar to a group; Wenna only to those around her own body.
+- **Marzan and Vesna's ultimate** both pin one strong enemy. Marzan gives up her own actions for it; Vesna does not.
 
 ## What is new for the game
 
 Most of this page uses what is there: stun, knockdown, push, taunt, barrier, stacks, burn, bleed, silence, areas, shots. New, and for the Fight lead to judge: walls that stop walking (T1, M2), taking damage for others (T2), stored damage (T3), seize and throw (T4), reflected damage (T5), nets and traps (R3), objects that stay on the field (R5, M4), poison, which the stack rules name but the game does not have yet (R6), summoned helpers and sleep (M5), health as a price (M6). The game still has one hero a class in places; that is being opened for Isveig and Severine, and every hero here needs it.
 
-Four heroes are men (T3, R3, R5, M2). Their bodies cannot come from the body the models are built on now, so they cost more.
+Four heroes are men (Odo, Bram, Sefu, Gunnar). Their bodies cannot come from the body the models are built on now, so they cost more.
 
 ## Which three first
 
 One tank, one ranged hero and one mage, as asked. Chosen by four things: the team's gap, how much is already in the game, a body that can be built from the present base, and the tie to the story as it is being told.
 
-1. **R1, the Winder.** There is no ranged hero at all, apart from half of Evamor. Her shots, piercing line and Long Aim use what the Ranger draft has, her weapon is one solid piece, and she is Argenmere's face in World 2.
-2. **T1, the Doorward.** Severine is the duelling tank; a team with a mage and an archer behind also wants a tank that shields them. Orisande's golden soldiers are being designed now, so art and armour can share their look. Deflecting shots is already in the game; only the wall that stops walking is new.
-3. **M1, the Storm Reader.** Her damage jumps between enemies, which is as far from Nashira's falling areas as a mage can be. It needs no new rule of movement, only a charge sign and a jumping bolt, and her rod and cape are easy to move.
+1. **Vesna (R1).** There is no ranged hero at all, apart from half of Evamor. Her shots, piercing line and Long Aim use what the Ranger draft has, her weapon is one solid piece, and she is Argenmere's face in World 2.
+2. **Aldith (T1).** Severine is the duelling tank; a team with a mage and an archer behind also wants a tank that shields them. Orisande's golden soldiers are being designed now, so art and armour can share their look. Deflecting shots is already in the game; only the wall that stops walking is new.
+3. **Tova (M1).** Her damage jumps between enemies, which is as far from Nashira's falling areas as a mage can be. It needs no new rule of movement, only a charge sign and a jumping bolt, and her rod and cape are easy to move.
 
-Then, as teams free up: H1, R2 and M3 (all light to build); S1, T2 and R6; T3, M4 and R4; T6, R5 and M6; M2, T5 and R3; last T4 and M5, which need the most new motion.
+Then, as teams free up: Agathe, Nixie and Anka (all light to build); Liesel, Oriel and Mio; Odo, Ottilie and Hedda; Tilde, Sefu and Rhessa; Gunnar, Wenna and Bram; last Marzan and Sella, who need the most new motion.
