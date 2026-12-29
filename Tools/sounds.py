@@ -5,7 +5,7 @@
   sounds.py cut <folder> [<sound>...]          makes Assets/Sounds/Resources/Sounds/<sound>-<n>.wav from Design/sounds.txt
 
 A line of Design/sounds.txt:  LinPunch-1 | path below the folder | from (s) | later by (s) | dB | darker than (Hz) | speed
-The last four may be missing; a speed below 1 makes it slower and deeper. Lines with the same name are laid over each other. The longest length comes from Design/sound.md."""
+The last four may be missing; a speed below 1 makes it slower and deeper. Instead of a path, chime:<note> is a soft bell this script works out itself (note 69 is the A of 440 Hz). Lines with the same name are laid over each other. The longest length comes from Design/sound.md."""
 import re, subprocess, sys, wave
 from pathlib import Path
 import numpy as np
@@ -35,6 +35,38 @@ def loud(x, window=.1):
 def phone(x):
     """What the speaker of a phone leaves: hardly anything below 250 Hz."""
     return np.fft.irfft(np.fft.rfft(x) * np.clip((np.fft.rfftfreq(len(x), 1 / RATE) - 150) / 150, 0, 1), len(x))
+
+
+# What each finished sound gets so that it is heard clearly: dB around 320 Hz (the mud), dB around 3500 Hz (the edge), dB above 7000 Hz (the air), dB below 130 Hz.
+BLOW, AIR, WARM, SWEET, PLAIN = (-5, 4, 3, -2), (-3, 2, 3, -2), (-6, 3, 4, 0), (-3, 0, 1, 0), (-3, 2, 2, 0)
+TONE = {**{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot")},
+        **{s: WARM for s in ("CelestiaCall", "CelestiaSanctuary", "LielleGone")}, **{s: SWEET for s in ("CelestiaHeal", "CelestiaReturn", "Victory", "Defeat", "Reward", "LevelUp", "Joined")}}
+
+
+def tone(x, how):
+    mud, edge, air, deep = how; n = len(x) + RATE // 4; f = np.fft.rfftfreq(n, 1 / RATE); at = np.log2(np.maximum(f, 1))
+    bell = lambda hz, wide: np.exp(-((at - np.log2(hz)) / wide) ** 2)
+    db = mud * bell(320, .8) + edge * bell(3500, 1.1) + air / (1 + (7000 / np.maximum(f, 1)) ** 4) + deep / (1 + (f / 130) ** 4)
+    return np.fft.irfft(np.fft.rfft(x, n) * 10 ** (db / 20) * np.clip((f - 35) / 35, 0, 1), n)[:len(x)]
+
+
+def smaller(x, top=.85):
+    """Turns the sound down just before and around a peak and lets it come back softly: nothing is bent or cut off."""
+    need = np.minimum(1, top / np.maximum(np.abs(x), 1e-9)); n = 64
+    low = np.array([need[max(0, i - n):i + n].min() for i in range(0, len(x), 16)]); g = 1.0; up = np.exp(-16 / (.03 * RATE))
+    for i, v in enumerate(low): g = min(v, 1 - (1 - g) * up); low[i] = g
+    return x * np.minimum(np.interp(np.arange(len(x)), np.arange(len(low)) * 16, low), need)
+
+
+def chime(note, length):
+    """A soft bell like a celesta, with a little room around it."""
+    f, t = 440 * 2 ** ((note - 69) / 12), np.arange(int(length * RATE)) / RATE; x = np.zeros(len(t))
+    for part, gain, fade in ((1, 1, .55), (1.003, .5, .55), (2, .22, .3), (3, .09, .18), (4.2, .05, .08)):
+        if f * part < RATE * .45: x += gain * np.sin(2 * np.pi * f * part * t) * np.exp(-t / fade)
+    x *= np.minimum(1, t / .004)
+    room = np.random.default_rng(int(note)).standard_normal(int(.7 * RATE)) * np.exp(-np.arange(int(.7 * RATE)) / (.16 * RATE)); room[:int(.012 * RATE)] = 0; room /= np.sqrt((room * room).sum())
+    n = len(x) + len(room); wet = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(room, n), n)[:len(x)]
+    return x + .22 * wet
 
 
 def lengths():
@@ -73,15 +105,18 @@ def cut(folder, only):
         if only and sound not in only: continue
         most = long[sound][0]; mix = np.zeros(int(most * RATE))
         for path, start, *more in layers:
-            later, gain, dark, speed = (more + [""] * 4)[:4]; at = int(float(later or 0) * RATE); x = read(Path(folder) / path, float(start), most - at / RATE, dark or None, float(speed or 1))
+            later, gain, dark, speed = (more + [""] * 4)[:4]; at = int(float(later or 0) * RATE)
+            x = chime(float(path[6:]), most - at / RATE) if path.startswith("chime:") else read(Path(folder) / path, float(start), most - at / RATE, dark or None, float(speed or 1))
             x = x * 10 ** ((LOUD - loud(x) + float(gain or 0)) / 20); x = x[:len(mix) - at]; mix[at:at + len(x)] += x
         mix -= mix.mean(); heard = np.nonzero(np.abs(mix) > np.abs(mix).max() * .004)[0]; mix = mix[max(0, heard[0] - 32):heard[-1] + 1]
         if sound in BLOWS:
             e = np.sqrt(np.convolve(mix * mix, np.ones(160) / 160, "same")); mix = mix[max(0, int(np.argmax(e > .7 * e.max())) - 320):]
-        deep = np.fft.rfft(mix) * np.clip((np.fft.rfftfreq(len(mix), 1 / RATE) - 35) / 35, 0, 1); mix = np.fft.irfft(deep, len(mix)); mix /= np.abs(mix).max()
-        if loud(phone(mix)) < loud(mix) - 3: mix = np.tanh(2.2 * mix); mix /= np.abs(mix).max()          # a deep blow gets overtones, so that a phone can play it
-        mix *= 10 ** ((LOUD - loud(phone(mix))) / 20); mix = np.where(np.abs(mix) > .7, np.sign(mix) * (.7 + .25 * np.tanh((np.abs(mix) - .7) / .25)), mix)          # a soft limit: the rarest peaks only
-        if sound == "CrushRise": mix *= 10 ** (np.linspace(-12, 0, len(mix)) / 20); mix *= 10 ** ((LOUD - loud(phone(mix))) / 20)          # it grows until the blow
+        mix = tone(mix, TONE.get(sound, PLAIN)); mix /= np.abs(mix).max()
+        if loud(phone(mix)) < loud(mix) - 3:          # a deep blow gets overtones of its lowest part only, so that a phone can play it and the rest stays clean
+            f = np.fft.rfftfreq(len(mix), 1 / RATE); low = np.fft.irfft(np.fft.rfft(mix) / (1 + (f / 180) ** 4), len(mix)); over = np.tanh(3.5 * low / max(np.abs(low).max(), 1e-9))
+            over = np.fft.irfft(np.fft.rfft(over) * np.clip((f - 150) / 100, 0, 1) / (1 + (f / 900) ** 4), len(mix)); mix = mix + .7 * over; mix /= np.abs(mix).max()
+        mix *= 10 ** ((LOUD - loud(phone(mix))) / 20); mix = smaller(mix)
+        if sound == "CrushRise": mix *= 10 ** (np.linspace(-12, 0, len(mix)) / 20); mix *= 10 ** ((LOUD - loud(phone(mix))) / 20); mix = smaller(mix)          # it grows until the blow
         go = min(48, len(mix) // 8); mix[:go] *= np.linspace(0, 1, go); end = 960 if sound == "CrushRise" else min(int(.35 * len(mix)), int(.4 * RATE)); mix[-end:] *= np.cos(np.linspace(0, np.pi / 2, end)) ** 2
         with wave.open(str(OUT / f"{name}.wav"), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes((mix * 32767).astype("<i2").tobytes())
         print(f"{name}: {len(mix) / RATE:.2f} s, peak {20 * np.log10(np.abs(mix).max()):.1f} dB")
