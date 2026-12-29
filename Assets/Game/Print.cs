@@ -10,7 +10,7 @@ public class Print : MaskableGraphic
 {
     public Texture signs; public Font font; public Print other;          // signs: draws the numbers; font: draws the words; other: the one that is led by this one and draws the other half
     const int Sheet = 48, Digit = 50, Plus = 62, Blades = 7;             // size the letters are kept in; fields of the sheet of signs
-    const float Low = 292;                                               // nothing stands lower than this, of 1080: there are the cards
+    const float Low = 292;                                               // nothing stands lower than this, in units: there are the cards
     bool empty = true, moved;
     /// <summary>For the checks: while Watch is on, how many texts lay over a button at the top.</summary>
     public static bool Watch; public static int Covered;
@@ -39,13 +39,13 @@ public class Print : MaskableGraphic
         SetVerticesDirty(); other.SetVerticesDirty(); if (other.moved) { other.moved = false; other.SetMaterialDirty(); }
     }
 
-    const float Signs = 104; static readonly string[] Buttons = { "speed", "auto", "pause" };          // Signs: how far the signs at the top reach down, of 1080
+    const float Signs = 124; static readonly string[] Buttons = { "speed", "auto", "pause" };          // Signs: how far the signs at the top reach down, in units
     const float Quiet = .85f;                                            // damage that goes on by itself stays behind the hits
     static float Soft(float t) => Mathf.SmoothStep(0, 1, t);
 
     protected override void OnPopulateMesh(VertexHelper vh)
     {
-        vh.Clear(); var cam = Camera.main; if (!cam || !signs && !font) return; float k = 1080f / Screen.height; var r = rectTransform.rect; var safe = Screen.safeArea; float top = safe.yMax * k - 8, right = safe.xMax * k - 345, left = safe.xMin * k + 425;
+        vh.Clear(); var cam = Camera.main; if (!cam || !signs && !font) return; float k = Hud.PageH / Screen.height; var r = rectTransform.rect; var safe = Screen.safeArea; float top = safe.yMax * k - 8, right = safe.xMax * k - 445, left = safe.xMin * k + 425;
         foreach (var n in Texts.All)
         {
             if (!n.on || n.age < 0 || n.kind == Texts.Kind.Word == (signs != null)) continue;
@@ -53,8 +53,8 @@ public class Print : MaskableGraphic
             switch (n.kind)
             {
                 case Texts.Kind.Critical: size = 39; y += .10f + .34f * out_; grow *= 1 + .24f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(n.age / .32f)); break;
-                case Texts.Kind.Burn: size = 20; fade *= Quiet; x = -.36f + .06f * Mathf.Sin(n.age * 4.2f); y += -.10f + .62f * t; break;
-                case Texts.Kind.Bleed: size = 20; fade *= Quiet; x = .06f * Mathf.Sin(n.age * 4.2f); y += -.22f + .62f * t; break;
+                case Texts.Kind.Burn: size = 23; fade *= Quiet; x = -.36f + .06f * Mathf.Sin(n.age * 4.2f); y += -.10f + .62f * t; break;
+                case Texts.Kind.Bleed: size = 23; fade *= Quiet; x = .06f * Mathf.Sin(n.age * 4.2f); y += -.22f + .62f * t; break;
                 case Texts.Kind.Holy: size = 27; y += .05f + .44f * out_; break;
                 case Texts.Kind.Hurt: size = n.big ? 34 : 26; x = -.24f; y += .28f - .36f * out_; break;
                 case Texts.Kind.Heal: size = n.number > 9 ? 31 : 26; x = .34f; y += .08f + .50f * out_; break;
