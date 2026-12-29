@@ -4,13 +4,21 @@ Held by: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f` (release lead, O
 
 **The owner, 29 December, through the main session:** "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u." Nothing waits for the owner or the main session to look first. Ship finished parts as they arrive, one version after another, without waiting for the whole wish.
 
+## 1.27 is out (29 December, build 32)
+
+Version commit `18a53181`, pushed; the download address answers 1.27. APK 101 MB, Windows 99 MB. In it: Evamor (`claude/evamor-join` `d223200b`) with the twins' pages, Celestia's own body and standing pose (`claude/celestia-own-body` `737e5060`, `claude/celestia-stance` `5b4b61db`), design `9f556660` (pictures), patch lines of the UI writer (`claude/words-evamor` `ea3260af`), and `spoken.Evamor` in `screens.txt`, the Story lead's two rows word for word (`50c62960`, added here because no branch had it). Looked at in Unity: one demo, `touch buttons and menus` run twice, heroes page, the four hero pages, Evamor's card and skills, team members. Known `WRONG`: "moving row" and "stunned is not the plain form" (In Her Shadow; its explanation panel is empty). Not tried: a phone, the Windows version. Last Snow's ring is still orange; the VFX commit for it comes next.
+
+**Queue now:** 1. VFX (`claude/vfx-evamor-skills` `734dc46e`, Unity, about 10 minutes; `handoff` sent). 2. Design part 2 (heavy lock, about 25 minutes: Lin's three other skill pictures, standing figures, item pictures, draw place, Mor sheet). 3. Interface (`claude/interface-team` `0f661e2c`, one commit, never merge its parts one by one; they join `main` first, compile and rewrite the columns check). 4. Sound (`claude/sound-lead` `7b59a0a4`, Unity, about 20 minutes).
+
+**For the next version:** the UI writer's `58c60d22` (In Her Shadow says "under a stun"), joined on the release branch, text check not run yet.
+
 ## 1.26.4 is out (29 December, build 31)
 
 Version commit `91f1eb5b`, pushed; the download address answers 1.26.4. APK 90 MB, Windows 89 MB. In it: `claude/balance-126` `2e092cbe` (column bonuses, three per column, stronger chapters 3 to 8), `claude/interface-realms` `21540d3b` (sounds of the surroundings, clearer effects, world pages, hero stories) and `26a51f2b` of the Sound lead (the import rule has a version). Looked at in Unity: one demo, `touch buttons and menus,columns`, a fourth hero on a full column (refused, with its line). Known `WRONG`: "moving row", and "columns after a new start" (the check still wants four in column 2; the Interface lead rewrites it). Not tried: a phone, the Windows version, nobody has listened to the sounds in the game.
 
 **New sound files:** an open editor imports them with the old rule until the new one is compiled. After a first import look at `git status` of `Assets/Sounds`.
 
-**Queue now:** 1. Motion (Evamor, `claude/evamor-join`, has the window). 2. Design (heavy lock, part 1 about 25 minutes; part 2 later). 3. Interface (`claude/interface-team`, large, never run in Unity, holds `claude/gacha-rules` and Evamor). 4. VFX (`claude/vfx-evamor-weapons` `71574012`, Unity). 5. Sound (`claude/sound-lead` `7b59a0a4`, Unity, about 20 minutes).
+**Queue of that time:** see the top.
 
 **With the Interface turn (put into its handoff), the Sound lead's checks:** join `claude/sound-lead` `efe354f0` first (only `MusicCheck.cs` and its entry); no changed `.meta` in `Assets/Sounds` after the import; `bash Tools/live.sh touch music` (about 2 minutes, read the `music` lines in the run's progress file and send them all to the Sound lead); settings page: the row "Music" changes the loudness at once; one great recruit and one skipped (no `DrawWait` or `DrawGather` goes on); no "sound without a place" or audio error; in the shipping build the five files of `Assets/Sounds/Resources/Music` in `contents.txt` (budget 8 MB).
 
