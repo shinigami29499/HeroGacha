@@ -118,11 +118,12 @@ def turned(profile, colour, dark, light):
 # the wooden shaft up to the socket, over what was the old gold collar
 turned([(1.405 - .02, .0165), (1.46, .0165)], WOOD, WOOD_D, WOOD_L)
 turned([(1.334, .0215), (1.352, .0215)], BRONZE, BRONZE_D, BRONZE_L)
-turned([(1.350, .0170), (1.505, .0165), (1.512, .0250), (1.532, .0210), (1.552, .0140)], BRONZE, BRONZE_D, BRONZE_L)
+turned([(1.350, .0170), (1.420, .0170), (1.428, .0260), (1.442, .0220), (1.456, .0160)], BRONZE, BRONZE_D, BRONZE_L)
 
 # the head is the halo that stood behind her: its ring with thorns, its two open arcs, in its gold
-cx, cy = CX * K, CY * K
-def at(r, deg): t = math.radians(deg + 3); return (cx + r * K * math.cos(t), cy + r * K * math.sin(t))
+G, HY = 1.28, 196                        # the head's size over the first drawing of it (owner: "staff head can be bigger") and the height of its middle
+cx, cy = SHAFT(HY) * K, HY * K
+def at(r, deg): t = math.radians(deg + 3); return (cx + r * G * K * math.cos(t), cy + r * G * K * math.sin(t))
 def thorn(deg, r0, r1, half):
     pts = [at(r0, deg - half), at(r1, deg), at(r0, deg + half)]; poly(pts, HALO, 2.2); d.polygon([pts[1], pts[2], at(r0, deg)], fill=HALO_D); d.line(pts, fill=INK, width=int(2.2 * K), joint="curve")
 def arc(r, a0, a1, wide):
@@ -135,7 +136,7 @@ for deg in (150, 30): thorn(deg, 76, 96, 6)
 for deg in (123, 57): d.line([at(76, deg + (12 if deg > 90 else -12)), at(108, deg)], fill=INK, width=int(8 * K)); d.line([at(76, deg + (12 if deg > 90 else -12)), at(108, deg)], fill=HALO, width=int(4.4 * K))
 
 def circle(q): return (cx - q * K, cy - q * K, cx + q * K, cy + q * K)
-R, T = 72, 8
+R, T = 72 * G, 8 * G
 ring = Image.new("L", layer.size, 0); rd = ImageDraw.Draw(ring)
 rd.ellipse(circle(R + T), fill=255); rd.ellipse(circle(R - T), fill=0)
 layer.paste(Image.new("RGBA", layer.size, HALO + (255,)), (0, 0), ring)
@@ -143,11 +144,13 @@ d.arc(circle(R + T * .7), -20, 130, fill=HALO_D, width=int(T * .7 * K)); d.arc(c
 d.arc(circle(R + T * .6), 175, 285, fill=HALO_L, width=int(T * .7 * K)); d.arc(circle(R - T * .15), 5, 100, fill=HALO_L, width=int(T * .55 * K))
 for q in (R + T, R - T): d.ellipse(circle(q + 1.1), outline=INK, width=int(2.4 * K))
 
+def Q(h, side=0.0): return (cx + side * PX * G * K + h * PX * G * slope_ * K, cy - h * PX * G * K)
+slope_ = -.0515
 # the crystal floating in it: six sides, pointed above and below
-top, bottom = P(TOP + .091), P(TOP - .091)
-ul, ur = P(TOP + .039, -.039), P(TOP + .039, .039)
-ll, lr = P(TOP - .042, -.039), P(TOP - .042, .039)
-um, lm = P(TOP + .030, -.004), P(TOP - .030, -.004)
+top, bottom = Q(.091), Q(-.091)
+ul, ur = Q(.039, -.039), Q(.039, .039)
+ll, lr = Q(-.042, -.039), Q(-.042, .039)
+um, lm = Q(.030, -.004), Q(-.030, -.004)
 poly([top, ur, lr, bottom, ll, ul], CRYSTAL)
 d.polygon([top, ur, lr, bottom, lm, um], fill=CRYSTAL_D)
 d.polygon([top, um, lm, bottom, ll, ul], fill=CRYSTAL)
