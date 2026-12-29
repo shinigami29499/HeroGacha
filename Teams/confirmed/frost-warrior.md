@@ -1,4 +1,4 @@
-# The new warrior ("frost warrior" until Story names her): confirmed decisions
+# Isveig, the new warrior with ice axes: confirmed decisions
 
 Input for every team that works on her.
 
