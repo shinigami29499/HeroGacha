@@ -40,10 +40,10 @@
  "lielle": {
   "mark": "lielle",
   "skills": {
-   "water": "out/fskl0.png",
-   "current": "out/fskl1.png",
-   "trust": "out/fskl2.png",
-   "smile": "out/fskl3.png"
+   "water": "out/fskl0b-ok.png",
+   "current": "out/fskl1-ok.png",
+   "trust": "out/fskl2-ok.png",
+   "smile": "out/fskl3-ok.png"
   },
   "faces": [
    [
@@ -71,6 +71,41 @@
      380,
      1190,
      970
+    ]
+   ]
+  ]
+ },
+ "lin": {
+  "mark": "lin",
+  "skills": {
+   "dragon": "out/fskn3-ok.png"
+  },
+  "faces": [
+   [
+    "out/fn-angry-45-24.png",
+    [
+     380,
+     360,
+     920,
+     900
+    ]
+   ],
+   [
+    "lin-face.png",
+    [
+     380,
+     360,
+     920,
+     900
+    ]
+   ],
+   [
+    "out/fn-soft-45-24.png",
+    [
+     380,
+     360,
+     920,
+     900
     ]
    ]
   ]
