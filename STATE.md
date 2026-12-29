@@ -38,6 +38,7 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - With a phone screenshot of the hero page: "This look pretty bad. I think part of the request to have smaller ui and font kind break the beatiful ui of some screen. Plz check all". And: Heroes "combine with team". Interface: every screen at the phone's shape (2000 x 923), Heroes and Team as one screen, before its package ships.
 - "Rework some ui skill square icon. Putting dont put too much char inside. Likr a wholr face is actually bad. Maybe full body but in far view is okay": Design, the skill icons of all heroes.
 - "Added up to the ui. Some can be bigger, some shoul same, some small. Not the whole request is scale down": sizes are chosen element by element.
+- "Back button not consitent location. Also some ui too close to edge": Interface (one Back place, one safe margin, a check for both).
 - "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
