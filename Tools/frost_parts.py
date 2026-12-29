@@ -49,8 +49,8 @@ hem(TOPA, .0034, "trim"); hem(LOWA, .0032, "trim")
 OPEN = [(0, 1.330), (.036, 1.306), (0, 1.284), (-.036, 1.306)]
 rim = [front(x, z, .0062) for (x0, z0), (x1, z1) in zip(OPEN, OPEN[1:] + OPEN[:1]) for t in (0, .33, .67) for x, z in [(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)]]; mid_ = front(0, 1.307, .0066); low_ = [p + (U((0, .02, 1.307)) - U((0, 0, p.z - 1.307)) - p).normalized() * .004 for p in rim]; n_ = len(rim)
 add(rim + low_ + [mid_, mid_ + U((0, .005, 0))], [(i, (i + 1) % n_, 2 * n_) for i in range(n_)] + [((i + 1) % n_, i, n_ + i, n_ + (i + 1) % n_) for i in range(n_)] + [(n_ + (i + 1) % n_, n_ + i, 2 * n_ + 1) for i in range(n_)], "skin", trunk, "SKIN"); tube(rim, .0038, "trim", trunk, sides=5, closed=True)
-for s in (1, -1): tube([front(s * x, z, .0055) for x, z in ((.036, 1.306), (.060, 1.294), (.082, 1.290), (.103, 1.291))], .0034, "trim", trunk, sides=5)
-if not LOW: tube([front(0, z, .0050) for z in np.linspace(1.262, .955, 14)], .0014, "trim", onbody, sides=4)
+for s in (1, -1): tube([front(s * x, z, .0055) for x, z in ((.036, 1.306), (.060, 1.294), (.080, 1.2895), (.0925, 1.2885))], .0034, "trim", trunk, sides=5)
+if not LOW: tube([front(0, z, .0046) for z in np.linspace(1.262, .955, 14)], .0008, "blue", onbody, sides=4)
 
 # collar: blue up to a band of dark steel, a cut drop of steel in front
 def neck(z, r, a): return U((math.sin(a) * r, .030 - math.cos(a) * r - .5 * max(0, 1.40 - z) * max(0, math.cos(a)), z))
@@ -187,15 +187,15 @@ lng = lambda u: min(1, .10 + 2.6 * u) * (1 - max(0, (u - .52) / .48) ** 1.5)
 for s, k in ((1, "L"), (-1, "R")):
     w = ends[f"Hair_lock_long{k}"]; n = 12 if LOW else 22; lock(SIDE[k], .0265, "hair", .34, w, shape=lng, n=n)          # before the ear down to the collar
     lock([skull(s * deg(70), deg(42), -.008), skull(s * deg(82), deg(16), .011), U((s * .135, -.018, 1.545)), U((s * .134, -.034, 1.480)), U((s * .124, -.052, 1.425))], .021, "deep", .32, w, shape=lng, n=n)
-    # the bob behind the ear: ends that turn outwards over the tie
-    for (a0, e0), (a1, e1), tail_, wide, colour in (((96, 44), (104, 14), ((.134, .048, 1.530), (.142, .050, 1.470), (.150, .046, 1.420)), .032, "hair"), ((116, 40), (122, 8), ((.122, .088, 1.505), (.132, .094, 1.450), (.146, .098, 1.405)), .030, "deep"), ((136, 40), (140, 6), ((.100, .124, 1.495), (.112, .136, 1.440), (.130, .146, 1.408)), .030, "hair")):
+    # the bob behind the ear: round, its ends turn in to the ties
+    for (a0, e0), (a1, e1), tail_, wide, colour in (((96, 44), (104, 14), ((.132, .046, 1.525), (.134, .054, 1.472), (.124, .060, 1.428)), .032, "hair"), ((116, 40), (122, 8), ((.118, .088, 1.500), (.112, .098, 1.455), (.090, .104, 1.420)), .032, "deep"), ((136, 40), (140, 6), ((.092, .120, 1.492), (.078, .122, 1.452), (.050, .112, 1.420)), .032, "hair")):
         lock([skull(s * deg(a0), deg(e0), .002), skull(s * deg(a1), deg(e1), .014)] + [U((s * x, y, z)) for x, y, z in tail_], wide, colour, .32, HEADW, shape=lng, n=n)
     # the long lock: a full strand that divides into three points
     ht = follow(f"Hair_tail_{k}", LONG[s]); L_ = LONG[s]; tied_ = fixed({f"Hair_tail_{k}_0": 1}); m_ = 20 if LOW else 34; body_ = lambda u: min(1, .38 + 1.25 * u) * (1 - max(0, (u - .60) / .40) ** 1.6); mid_ = U((0, -.05, 1.1))
     lock(L_, .044, "hair", .52, ht, mid_, body_, m_)
     lock([p + U((s * .014, -.006, .004 * i)) for i, p in enumerate(L_[:-1])] + [L_[-2] + U((s * .046, -.014, -.030))], .030, "deep", .50, ht, mid_, body_, m_); lock([p + U((-s * .016 * min(1, i / 2), .010, 0)) for i, p in enumerate(L_[:-2])] + [L_[-3] + U((-s * .020, .014, -.080)), L_[-3] + U((-s * .052, .012, -.120))], .028, "hair", .50, ht, mid_, body_, m_)
     tube([KNOTS[s] + U((s * -.002, -.006, .014)), KNOTS[s], KNOTS[s] + U((s * .004, .010, -.016))], .0180, "trim", tied_, sides=10)
-    bw = follow(f"Hair_lock_bow{k}", LOCKS[f"Hair_lock_bow{k}"]); hold = fixed({f"Hair_lock_bow{k}_0": 1}); c = KNOTS[s] + U((s * .010, .024, 0)); bow(c, (s * 1, .25, .10), (0, 0, 1), (s * .15, 1, .1), .074, .024, .0050, "trim", hold)
+    bw = follow(f"Hair_lock_bow{k}", LOCKS[f"Hair_lock_bow{k}"]); hold = fixed({f"Hair_lock_bow{k}_0": 1}); c = KNOTS[s] + U((s * .030, .022, 0)); bow(c, (s * 1, .25, .10), (0, 0, 1), (s * .15, 1, .1), .074, .024, .0050, "trim", hold)
     WHOLE = True
     for x, y, z in ((.082, .070, -.105), (.040, .092, -.088)): strip([c, c + U((s * x * .5, y * .55 - .01, z * .30)), KNOTS[s] + U((s * x, y, z * .8)), KNOTS[s] + U((s * (x + .026), y + .016, z))], .0062, (s * .3, 1, .4), "trim", bw, .0030)
     WHOLE = False
@@ -212,8 +212,8 @@ for s in (1, -1):
     loft(g, "skin", HEADW, "SKIN"); inner = [[g[i][0].lerp(g[i][2], q) + U((s * .0004, -.0042 - .001 * (1 - q), 0)) for q in (.24, .5, .74)] for i in range(1, len(g) - 2)]
     if not LOW: k0 = len(V); slab(inner, .0012, "skin", HEADW, "SKIN"); TONE.update({i: .10 for i in range(k0, len(V))})
 WHOLE = True; c = skull(deg(50), deg(20), .027); out = (c - MID).normalized(); e1 = out.cross(U((0, 0, 1))).normalized(); e2 = e1.cross(out).normalized(); at = lambda x, y, o=0: c + e1 * -x + e2 * y + out * o
-tube([at(.030 * math.sin(a), .030 * math.cos(a), -.002) for a in np.linspace(-2.2, 1.6, 9 if LOW else 16)], lambda t: .0052 * math.sin(math.pi * (.08 + .84 * t)) ** .6, "trim", HEADW, sides=5); spark(at(0, 0, .002), out, .031, .0080, "steel", HEADW, 4, .35, .40); spark(at(0, 0, .0045), out, .010, .0045, "frost", HEADW, 4)
-for x, y in ((-.020, -.046), (0, -.056), (.018, -.044)): tube([at(0, -.014, .001), at(x * .4, -.030, .002), at(x, y, -.004)], lambda t: .0036 * (1 - t) ** .6 + .0005, "trim", HEADW, sides=5)
+tube([at(.030 * math.sin(a), .030 * math.cos(a), -.002) for a in np.linspace(-2.2, 1.6, 9 if LOW else 16)], lambda t: .0052 * math.sin(math.pi * (.08 + .84 * t)) ** .6, "steel", HEADW, sides=5); spark(at(0, 0, .002), out, .031, .0080, "steel", HEADW, 4, .35, .40); spark(at(0, 0, .0045), out, .010, .0045, "frost", HEADW, 4)
+for x, y in ((-.020, -.046), (0, -.056), (.018, -.044)): tube([at(0, -.014, .001), at(x * .4, -.030, .002), at(x, y, -.004)], lambda t: .0046 * (1 - t) ** .6 + .0005, "steel", HEADW, sides=5)
 WHOLE = False
 
 # ---------------------------------------------------------------- the two ice axes. (u, w): points of the enlarged sheet along the shaft towards its point, and out towards the edge, from the middle of the head

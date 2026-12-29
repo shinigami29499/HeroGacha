@@ -41,8 +41,8 @@ SASHU = np.linspace(.04, .96, 5)
 
 # ---------------------------------------------------------------- hair, tail, axes: where the chains run
 PARTING = 0; FRINGE = (-24, 10, -56, 48)
-KNOTS = {s: Vector((s * .062, .094, 1.418)) for s in (1, -1)}
-LONG = {s: [KNOTS[s] + Vector((s * x, y, z)) for x, y, z in ((0, 0, 0), (.018, .048, -.100), (.046, .092, -.220), (.084, .130, -.345), (.128, .160, -.465), (.166, .180, -.575), (.182, .186, -.665), (.166, .186, -.735))] for s in (1, -1)}
+KNOTS = {s: Vector((s * .036, .096, 1.420)) for s in (1, -1)}
+LONG = {s: [KNOTS[s] + Vector((s * x, y, z)) for x, y, z in ((0, 0, 0), (.026, .046, -.100), (.062, .088, -.220), (.106, .124, -.345), (.150, .152, -.465), (.186, .170, -.575), (.198, .176, -.665), (.178, .176, -.735))] for s in (1, -1)}
 LOCKS = {f"Hair_lock_front{i}": [skull(deg(az * t), deg(66 - 56 * t), .008) for t in (.05, .5, 1)] for i, az in enumerate(FRINGE)}
 SIDE = {}
 for s, k in ((1, "L"), (-1, "R")):
@@ -51,7 +51,7 @@ for s, k in ((1, "L"), (-1, "R")):
     LOCKS[f"Hair_lock_bow{k}"] = [KNOTS[s] + Vector((s * x, y, z)) for x, y, z in ((.006, .016, 0), (.050, .046, -.040), (.082, .070, -.105))]
 CURL = [Vector(p) for p in ((.004, .004, 1.712), (-.016, -.004, 1.748), (-.014, -.004, 1.784), (.014, .006, 1.806), (.052, .020, 1.806))]
 LOCKS["Hair_lock_curl"] = [CURL[0], CURL[2], CURL[4]]
-DRAKE = [Vector(p) for p in ((0, .060, .958), (.002, .128, .944), (.008, .196, .892), (.022, .250, .806), (.044, .288, .704), (.072, .318, .598), (.102, .350, .494), (.126, .390, .398), (.138, .444, .322), (.132, .506, .276))]
+DRAKE = [Vector(p) for p in ((0, .060, .958), (.002, .128, .944), (.008, .196, .892), (.022, .250, .806), (.044, .288, .704), (.072, .318, .598), (.108, .346, .494), (.146, .378, .398), (.180, .420, .322), (.214, .470, .276))]
 GRIP = {s: Vector((s * .668, -.004, 1.296)) for s in (1, -1)}                       # in the closed fist: the shaft runs across the palm, forward (-Y); the edge looks down
 PX = .00165                                              # one point of the enlarged sheet of the axes in metres: .76 m from the point to the pommel
 FIST = 250                                               # so many points of the sheet from the middle of the head back to the fist
@@ -89,3 +89,13 @@ both(); smaller_head(); round_chin(); soft_profile(.0040, .0018)
 # the round jaw the owner drew for Lin; calm level eyes, lower than those of the source, brows thin and nearly straight
 LAST = lambda: card_face(open_=.84, wide=.93, tilt=.05, iris_=.98, brow=.0050, stern=.05, thick=.75)
 save(lambda g: np.clip(np.where(g < .5, np.array([.04, .34, .30]) * (.4 + .6 * g / .5), np.array([.04, .34, .30]) + (g - .5) / .5 * np.array([.45, .60, .50])), 0, 1)); own_face()
+def loose_link():
+    """Link.fbx: one link of the chain by itself, along Y, its middle at the origin; for the long chain of a throw."""
+    v = []; n, m = 14, 6; P_ = [Vector((math.sin(a) * .0150, math.cos(a) * .0150 + math.copysign(.0140, math.cos(a)) * min(1, abs(math.cos(a)) * 3), 0)) for a in np.linspace(0, math.tau, n, False)]
+    for i in range(n): d = (P_[(i + 1) % n] - P_[i - 1]).normalized(); o_ = d.cross(Vector((0, 0, 1))); v += [P_[i] + o_ * math.cos(g) * .0052 + Vector((0, 0, math.sin(g) * .0052)) for g in np.linspace(0, math.tau, m, False)]
+    me = bpy.data.meshes.new("Link"); me.from_pydata(v, [], [(i * m + j, i * m + (j + 1) % m, (i + 1) % n * m + (j + 1) % m, (i + 1) % n * m + j) for i in range(n) for j in range(m)]); mat = bpy.data.materials.new("N00_Frost_Link"); mat.diffuse_color = (*rgb(SHADED["ice"][0]), 1); me.materials.append(mat)
+    import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); print("LINK open edges", sum(len(e.link_faces) != 2 for e in bm.edges)); bm.to_mesh(me); bm.free()
+    for p in me.polygons: p.use_smooth = True
+    o = bpy.data.objects.new("Link", me); bpy.context.scene.collection.objects.link(o); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
+    bpy.ops.export_scene.fbx(filepath=os.path.join(folder, "Link.fbx"), use_selection=True, object_types={"MESH"}, bake_anim=False, use_mesh_modifiers=False, path_mode="STRIP", apply_scale_options="FBX_SCALE_ALL", bake_space_transform=False); bpy.data.objects.remove(o)
+loose_link()
