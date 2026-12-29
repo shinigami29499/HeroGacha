@@ -72,17 +72,17 @@ By the UI writer lead, 29 December 2026, from the owner's words (`Teams/confirme
     [on:After a hit on her:] [n:+@smokerise%] evade chance per second, until her next evade.
     [on:After an evade:] turn to smoke and take shape at the enemy with the [weak:lowest health]. [down:Knock it down] and add [n:@smokebleed] [bleed:bleed stacks].
 
-**Night Hunt** (ultimate)
+**Moonless Night** (ultimate)
 
     Appear behind each bleeding enemy and strike it, once for every [n:@huntper] bleed stacks, and at least once.
     [on:Each strike:] [n:@huntdamage damage] and [n:@huntbleed] [bleed:bleed stacks].
     [dim:Only bleeding enemies can be chosen.]
 
-**Hunter's Moon** (assassin passive): the text of `Gathering Tide`, with the same facts or her own.
+**Black Fang** (assassin passive): the text of `Gathering Tide`, with the same facts or her own.
 
 ## The angel (Eva's true form)
 
-**From Heaven** (passive)
+**Descent** (passive)
 
     [on:On taking this shape:] spring high into the sky and slam down with the spear: [stun:stun] enemies [area m=@heavenwide:around her] for [n:@heavenstun s].
     [on:Every @swapevery s:] change between spear and bow.
