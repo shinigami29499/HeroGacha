@@ -30,7 +30,7 @@ public static class IsveigMoves
         /// <summary>Both shafts crossed before her.</summary>
         Shields = A(H(-.12f, .78f), 6, 54, 12, 50, P(.62f, .02f, .16f), P(.1f, -1, -.5f), P(-.10f, .84f, .52f), P(.58f, -.06f, .02f), P(-.1f, -1, .6f), P(.16f, .84f, -.50f), .34f, -.46f, 24),
         /// <summary>No cheer: she stands up straight, sets one head down beside her and lays the other axe over her shoulder.</summary>
-        Won = A(H(-.02f, .965f), -2, 60, -3, 56, P(.18f, -.88f, -.24f), P(-.6f, -.6f, -.5f), P(.42f, -.84f, -.34f), P(.30f, -.34f, .50f), P(-.1f, -1, .5f), P(-.50f, .72f, .48f), .15f, -.13f, 3);
+        Won = A(H(-.02f, .965f), -2, 60, -3, 56, P(.50f, -.74f, -.20f), P(-.4f, -.8f, -.4f), P(.66f, -.68f, -.32f), P(-.26f, .84f, .30f), P(-.8f, -.1f, .5f), P(-.36f, .88f, .30f), .19f, -.17f, 5);
 
     // ---------------------------------------------------------------- blows
 
