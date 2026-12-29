@@ -18,6 +18,7 @@ public class Surroundings : MonoBehaviour
         AudioSource Source(bool loop) { var v = gameObject.AddComponent<AudioSource>(); v.playOnAwake = false; v.spatialBlend = 0; v.loop = loop; v.priority = 0; return v; }          // a crowd of blows must not take a loop away
         for (int i = 0; i < beds.Length; i++) beds[i] = Source(true); bell = Source(false); thunder = Source(false); around = Saved.Around;
         bells = new[] { Resources.Load<AudioClip>("Surroundings/Bell-1"), Resources.Load<AudioClip>("Surroundings/Bell-2") }; thunders = new[] { Resources.Load<AudioClip>("Surroundings/Thunder-1"), Resources.Load<AudioClip>("Surroundings/Thunder-2") };
+        foreach (var clip in bells) if (clip) clip.LoadAudioData(); foreach (var clip in thunders) if (clip) clip.LoadAudioData();          // small, and a thunder must not come late
     }
     /// <summary>Set in the settings; kept here so that the saved value is not read every picture.</summary>
     public static float Volume { get => Saved.Around; set { Saved.Around = value; if (one) one.around = Saved.Around; } }

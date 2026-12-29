@@ -95,10 +95,33 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 
 ## How the game mixes them
 
-- At most eight sounds at once. If more are asked for, menus and light blows give way first; ultimates, falling heroes and the crushing blow never do.
+- At most six sounds at once, so that each one is heard. If more are asked for, menus and light blows give way first; ultimates, falling heroes and the crushing blow never do.
+- A small sound that comes again and again gets 2 dB quieter each time, 6 dB at most, and is at full strength again after a short quiet. Each one also changes its height a little.
+- While one of the great sounds plays (an ultimate, a falling hero, the crushing blow), the small sounds and the surroundings step back.
 - Each sound has a gap in which it cannot come again, so a crowd does not rattle.
 - A limit keeps the sum of all sounds below the point where a phone distorts, at every volume.
 - The files go in with one channel at 32,000 samples a second, short ones as ADPCM, long ones as Vorbis (`Assets/Editor/SoundFiles.cs` sets this by itself).
+- Each finished sound is made clear by `Tools/sounds.py`: less of the muddy middle (around 320 Hz), more edge (around 3,500 Hz), and peaks are turned down softly instead of being bent.
+- Healing, rewards and the end of a fight use soft bells that the script works out itself (`chime:` in `Design/sounds.txt`), all from notes that agree with each other.
+
+## The surroundings
+
+The owner on 29 December 2026 asked for "environment sfx". Soft loops lie under everything. `Beds` in `Assets/Game/Cues.cs` says which play where, `Assets/Game/Surroundings.cs` plays them, `Tools/surroundings.py` makes them.
+
+| Where | What is heard |
+|---|---|
+| Evening | wind and leaves, birds, the fire of the braziers |
+| Rain | rain on leaves, a little wind, the braziers |
+| Thunder | heavy rain, wind, the braziers, and thunder after each lightning |
+| Snow | a hushed wind, the braziers |
+| Night | crickets and owls, a little wind, the braziers |
+| Home screen and the pages behind it | the temple court: one small bird and a breeze |
+| Story talk and result | the court with lanterns: a quiet hum of insects, a soft wind, lantern fire |
+
+- A far temple bell sounds every 45 to 100 seconds, except in thunder.
+- A change of place or weather fades one into the other in about two seconds.
+- The surroundings follow the sound switch, stop when the game goes to the background, and have their own volume in the settings (on top of the volume of the sound).
+- A loop is loaded only while it is heard.
 
 ## Before a recording goes in
 
