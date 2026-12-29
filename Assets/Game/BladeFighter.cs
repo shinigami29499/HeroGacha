@@ -5,7 +5,7 @@ public partial class Hero
 {
     /// <summary>Her own body, with the katana in its hand.</summary>
     bool Slices => Frame.Blade is { Katana: true };
-    Pose Guards => Stancing ? SeverineMoves.Level.At(Right) : SeverineMoves.Stance.At(Right);
+    Pose Guards => Stancing ? SeverineMoves.Level.At(Right) : base.Guarded > 0 ? Pose.Mix(SeverineMoves.Stance.At(Right), SeverineMoves.Parries.At(Right), Mathf.SmoothStep(0, 1, base.Guarded)) : SeverineMoves.Stance.At(Right);
     Blow Cut_(in Strike s) { Frame.Blade.Struck = Time.frameCount; return SeverineMoves.For(s, kicks).At(Right); }
 
     Pose momentFrom; float momentAt = -9;          // the pose in which this moment of hers began, and when

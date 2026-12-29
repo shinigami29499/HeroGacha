@@ -71,7 +71,7 @@ public static class SeverineMoves
         Right_ = new(
             new() { swing = -100, coil = W(Left.Grip, H(-.07f, .88f), 0, 66, -1, 76, P(-.06f, -.06f, -.30f), P(-.8f, -.5f, -.5f), P(-.36f, .62f, -.70f), .28f, -.32f, 8),
                     way = W(Left.Grip, H(.06f, .85f), 3, 54, 4, 50, P(.66f, -.10f, -.22f), P(-.1f, -.9f, -.6f), P(.62f, .16f, -.78f), .42f, -.38f, 18),
-                    hit = W(Left.Grip, H(.14f, .83f), 5, 46, 7, 34, P(.80f, -.28f, .34f), P(.1f, -1, -.2f), P(.84f, -.16f, .52f), .50f, -.44f, 26) },
+                    hit = W(Left.Grip, H(.14f, .83f), 5, 44, 7, 28, P(.64f, -.30f, .28f), P(.1f, -1, -.2f), P(.84f, -.16f, .52f), .50f, -.44f, 26) },
             new() { swing = 100, coil = E(Left.Grip, H(-.07f, .88f), 0, 56, -1, 74, P(-.16f, -.04f, .38f), P(-.8f, -.4f, .5f), P(-.42f, .62f, .66f), .28f, -.32f, 8),
                     way = E(Left.Grip, H(.06f, .85f), 3, 34, 4, 28, P(.52f, -.10f, .34f), P(-.4f, -.8f, .6f), P(.62f, .14f, .78f), .42f, -.38f, 18),
                     hit = E(Left.Grip, H(.14f, .83f), 5, 20, 7, 2, P(.86f, -.28f, -.26f), P(-.1f, -1, .5f), P(.84f, -.16f, -.52f), .50f, -.44f, 26) }),
@@ -79,7 +79,7 @@ public static class SeverineMoves
         Left_ = new(
             new() { swing = 80, coil = W(Left.Grip, H(-.03f, .86f), 4, 44, 6, 30, P(.16f, -.30f, .56f), P(.2f, -.9f, .1f), P(-.34f, .10f, .92f), .32f, -.34f, 14),
                     way = W(Left.Grip, H(.08f, .85f), 3, 56, 4, 54, P(.70f, -.18f, .40f), P(.1f, -1, -.2f), P(.66f, .10f, .74f), .44f, -.38f, 20),
-                    hit = W(Left.Grip, H(.15f, .84f), 3, 68, 3, 78, P(.92f, .02f, -.10f), P(0, -1, -.4f), P(.88f, .08f, -.46f), .52f, -.44f, 28) },
+                    hit = W(Left.Grip, H(.15f, .84f), 3, 54, 3, 46, P(.68f, -.06f, .08f), P(0, -1, -.4f), P(.88f, .08f, -.46f), .52f, -.44f, 28) },
             new() { swing = -80, coil = E(Left.Grip, H(-.03f, .86f), 4, 26, 6, 6, P(.44f, -.34f, -.56f), P(0, -.9f, .6f), P(-.20f, .10f, -.96f), .32f, -.34f, 14),
                     way = E(Left.Grip, H(.08f, .85f), 3, 36, 4, 32, P(.74f, -.20f, -.30f), P(-.1f, -1, .5f), P(.70f, .10f, -.70f), .44f, -.38f, 20),
                     hit = E(Left.Grip, H(.15f, .84f), 3, 48, 3, 56, P(.84f, .02f, .26f), P(-.2f, -1, .5f), P(.88f, .08f, .46f), .52f, -.44f, 28) }),
@@ -128,6 +128,9 @@ public static class SeverineMoves
     // ---------------------------------------------------------------- on the way
 
     /// <summary>The dash: low and flat, the blade straight behind her, the left hand at the scabbard.</summary>
+    static readonly Two Crouch = new(
+        W(Left.Scabbard, H(-.06f, .66f), 16, 56, 28, 54, P(-.30f, -.62f, -.24f), P(-.7f, -.1f, -.6f), P(-.92f, .02f, -.24f), .32f, -.42f, 34),
+        E(Left.Scabbard, H(-.06f, .66f), 16, 46, 28, 44, P(-.36f, -.62f, .34f), P(-.7f, -.1f, .6f), P(-.92f, .02f, .26f), .32f, -.42f, 34));
     public static readonly Two Dash = new(
         But(W(Left.Scabbard, H(.10f, .70f), 28, 60, 40, 60, P(-.52f, -.52f, -.16f), P(-.6f, .3f, -.6f), P(-.94f, .02f, -.10f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; }),
         But(E(Left.Scabbard, H(.10f, .70f), 28, 46, 40, 44, P(-.56f, -.50f, .30f), P(-.6f, .3f, .6f), P(-.94f, .02f, .20f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; }));
@@ -135,7 +138,7 @@ public static class SeverineMoves
     /// <summary>The way to a blow, each share 0 to 1 and more: down, off, and into the coil of the blow.</summary>
     public static Pose Darts(Pose from, bool right, float down, float off, float brakes, Pose coil)
     {
-        var low = Passes.At(right).coil; var flat = Dash.At(right); return down < 1 ? Pose.Mix(from, low, S(0, 1, down)) : brakes <= 0 ? Pose.Mix(low, flat, S(0, 1, off)) : Pose.Mix(flat, But(coil, p => { p.hip.x = -.06f; p.leadFoot = P(.30f, 0, -.05f); p.leadHeel = -6; }), S(0, 1, brakes));
+        var low = Crouch.At(right); var flat = Dash.At(right); return down < 1 ? Pose.Mix(from, low, S(0, 1, down)) : brakes <= 0 ? Pose.Mix(low, flat, S(0, 1, off)) : Pose.Mix(flat, But(coil, p => { p.hip.x = -.06f; p.leadFoot = P(.30f, 0, -.05f); p.leadHeel = -6; }), S(0, 1, brakes));
     }
 
     /// <summary>In a step aside: the blade low and on the enemy, the left hand at the scabbard.</summary>
