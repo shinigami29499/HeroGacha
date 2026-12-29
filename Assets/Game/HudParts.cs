@@ -127,7 +127,7 @@ public partial class Hud
     static int Own(string hero) => hero == "Celestia" ? 2 : hero == "Lielle" ? 1 : hero is "Evamor" or "Eva" or "Mor" ? 3 : 0;
     static readonly (Color, Color)[] Dusks = { (new(.56f, .17f, .15f), new(.085f, .035f, .05f)), (new(.17f, .33f, .52f), new(.035f, .05f, .085f)), (new(.60f, .44f, .19f), new(.085f, .06f, .045f)), (new(.36f, .32f, .48f), new(.06f, .05f, .085f)) };
     /// <summary>The ground of a page that belongs to a hero: her colour behind her, dark where the words and tiles stand. One layer, no picture.</summary>
-    Slab Dusk(RectTransform page, string hero) { var (tone, dark) = Dusks[Own(hero)]; var g = Flat(Whole(page, "Ground"), tone).Far(dark).Ramp(.12f, .86f); g.raycastTarget = true; Air(page, A(Color.Lerp(tone, Color.white, .55f), .45f), 18, true); return g; }
+    Slab Dusk(RectTransform page, string hero) { var (tone, dark) = Dusks[Own(hero)]; var g = Flat(Whole(page, "Ground"), tone).Far(dark).Ramp(.12f, .86f); g.raycastTarget = true; return g; }          // no specks here: on these pages they looked like dirt
 
     /// <summary>The coloured edge of a card with its little marks.</summary>
     void Edge(RectTransform card, float wide, Color c)

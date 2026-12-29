@@ -488,3 +488,10 @@ Owner: "Basically any thing ing should have some what help defined only exceptio
 - Gap check: `^` lines and `Hud.HelpGaps`, run by BookCheck. Drawn: 13 chapters, 0 cuts.
 
 Typed into `help.txt` because the code has no named constant: enemies per round (6 in round 1, plus 2, up to 40), 8 at once, 12 % stronger, 25 % heal, lightning 28 %. Change the text when the rule changes.
+
+## Hero page panel and still drawings (30 December 2026)
+
+- Owner on the skills panel: "can be better". The seven numbers stand on the panel as equal rows in two columns, without the grey slab; all skills are rounded squares, the ultimate larger with gold edge and name; Evamor's five forms sit in one dark track.
+- The specks behind the hero pages (Dusk) are gone: they read as dirt.
+- Owner: "Stop it everywhere". No hero drawing breathes (Staged). The painted views of home and of the summon reveal still drift.
+- Compiles outside Unity; not yet seen in Unity.

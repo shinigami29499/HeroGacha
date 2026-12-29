@@ -161,29 +161,30 @@ public partial class Hud
         // Evamor: whose numbers and skills these are, with the sign of the class she fights in.
         if (Forms_(k) is { } forms)
         {
-            const float from = 0; float w = (SideW - from) / forms.Length; bool brief = false; foreach (var (tab, _) in forms) brief |= 29 * (w - 56) / Wide(tab, 29) < 24;          // the writer's short names ("Spear", "Bow") when the long ones would shrink
-            for (int i = 0; i < forms.Length; i++) { int n = i; var (word, kit) = forms[i]; if (brief && word.IndexOf(", ") is > 0 and var c) word = char.ToUpper(word[c + 2]) + word.Substring(c + 3); bool on = form == i; var r = At(column, from + i * w, (64 - Finger) / 2, w - 1, Finger); places["heroform" + i] = r; float size = Mathf.Min(29, 29 * (w - 56) / Wide(word, 29)), all_ = 38 + Wide(word, size), x = (w - all_) / 2, y = (Finger - 64) / 2; if (on) Flat(At(r, 4, y, w - 9, 64), A(e.tone, .20f)).Capsule(32); Sign(At(r, x, y + 17, 30, 30), Names[(int)kit.job], on ? White : Dim); Word(At(r, x + 38, y, w, 64), word, (int)size, on ? White : Dim, thick: true); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), () => { if (form == n) return; form = n; Open("hero"); }); }
+            const float from = 0; float w = (SideW - from) / forms.Length; Flat(At(column, 0, 0, SideW, 64), new Color(0, 0, .02f, .35f)).Capsule(32); bool brief = false; foreach (var (tab, _) in forms) brief |= 29 * (w - 56) / Wide(tab, 29) < 24;          // the writer's short names ("Spear", "Bow") when the long ones would shrink
+            for (int i = 0; i < forms.Length; i++) { int n = i; var (word, kit) = forms[i]; if (brief && word.IndexOf(", ") is > 0 and var c) word = char.ToUpper(word[c + 2]) + word.Substring(c + 3); bool on = form == i; var r = At(column, from + i * w, (64 - Finger) / 2, w - 1, Finger); places["heroform" + i] = r; float size = Mathf.Min(29, 29 * (w - 56) / Wide(word, 29)), all_ = 38 + Wide(word, size), x = (w - all_) / 2, y = (Finger - 64) / 2; if (on) Flat(At(r, 4, y + 4, w - 9, 56), A(e.tone, .34f)).Capsule(28); Sign(At(r, x, y + 17, 30, 30), Names[(int)kit.job], on ? White : Dim); Word(At(r, x + 38, y, w, 64), word, (int)size, on ? White : Dim, thick: true); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), () => { if (form == n) return; form = n; Open("hero"); }); }
             k = Seen_Kit;
         }
 
-        // The numbers on one quiet plate (owner, 29 December 2026: "focus on the rright bar"): the three that decide a fight are large, the four others small below them. Defense is the part of a hit that never arrives.
+        // The numbers stand on the panel itself, one like the other, parted by thin lines (owner, 30 December 2026: "can be better"): at the left the three that decide a fight, at the right the four others. Defense is the part of a hit that never arrives.
         static string Part(float v) => (v * 100).ToString("0") + "%";
-        const float StatY = 88, Big = 164, Little = 116; Flat(At(column, 0, StatY, SideW, Big + Little), A(White, .07f)).Round(28); Flat(At(column, 34, StatY + Big, SideW - 68, 1.5f), A(White, .14f)); var stats = At(column, 0, StatY, SideW, Big + Little);
+        const float StatY = 88, Row_ = 70, Stats_ = 4 * Row_, Gap_ = 56; var stats = At(column, 0, StatY, SideW, Stats_);
         (string sign, string name, string text)[] first = { ("health", "Health", (k.health * grown).ToString("0")), ("power", "Attack", Hits(k, grown)), ("knight", "Defense", Part(1 - k.soak)) }, rest = { ("vanish", "Evade", Part(k.evade)), ("guard", "Block", Part(k.block)), ("assassin", "Attack speed", (1 / k.interval).ToString("0.0") + "/sec"), ("step", "Movement speed", Travels(k).ToString("0.0") + " m/sec") };
-        for (int i = 0; i < first.Length; i++)
+        for (int side = 0; side < 2; side++)
         {
-            var (sign, what, text) = first[i]; float w = (SideW - 40) / 3; var c = At(stats, 34 + i * w, 0, w, Big); Sign(At(c, 0, 50, 64, 64), sign, e.tone); Word(At(c, 84, 18, w - 92, 84), text, (int)Mathf.Min(70, 70 * (w - 102) / Wide(text, 70)), White, TextAnchor.MiddleLeft, true, false); Word(At(c, 84, 104, w - 92, 40), what, 32, Dim, TextAnchor.MiddleLeft, dark: false);
-        }
-        for (int i = 0; i < rest.Length; i++)
-        {
-            var (sign, what, text) = rest[i]; float w = (SideW - 40) / 4; var c = At(stats, 34 + i * w, Big, w, Little); Word(At(c, 0, 14, w - 14, 50), text, 42, White, TextAnchor.MiddleLeft, true, false); Sign(At(c, 0, 72, 26, 26), sign, Dim); Word(At(c, 34, 66, w - 40, 38), what, (int)Mathf.Min(26, 26 * (w - 50) / Wide(what, 26)), Dim, TextAnchor.MiddleLeft, dark: false);
+            var list = side == 0 ? first : rest; float w = (SideW - Gap_) / 2;
+            for (int i = 0; i < list.Length; i++)
+            {
+                var (sign, what, text) = list[i]; var c = At(stats, side * (w + Gap_), i * Row_, w, Row_); float value = Wide(text, 40), named = w - 46 - value - 18;
+                Sign(At(c, 0, 19, 32, 32), sign, side == 0 ? e.tone : Dim); Word(At(c, 46, 0, named, Row_), what, (int)Mathf.Min(30, 30 * named / Wide(what, 30)), Dim, TextAnchor.MiddleLeft, dark: false); Word(At(c, w - value - 12, 0, value + 12, Row_), text, 40, White, TextAnchor.MiddleRight, true, false); Flat(At(c, 0, Row_ - 1.5f, w, 1.5f), A(White, .12f));
+            }
         }
 
-        // The skills: the ultimate is the largest and has a golden edge, what works by itself is round. A tap opens a short note over them, another one on the same picture or on the note the whole skill page.
-        var told = Told(k); heroSkills = told.Count; const float SkillY = StatY + Big + Little + 32, SkillH = 370, More = 1.18f, High_ = 214; float Cell_ = SideW / Mathf.Max(5, told.Count + (More - 1) * told.FindAll(x => Greater(k, x)).Count), was = 0; RectTransform note = null; int noted = -1; places.Remove("herotip");
+        // The skills, all of one shape: the ultimate is the largest and has a golden edge and name. A tap opens a short note over them, another one on the same picture or on the note the whole skill page.
+        var told = Told(k); heroSkills = told.Count; const float SkillY = StatY + Stats_ + 32, SkillH = 370, More = 1.18f, High_ = 214; float Cell_ = SideW / Mathf.Max(5, told.Count + (More - 1) * told.FindAll(x => Greater(k, x)).Count), was = 0; RectTransform note = null; int noted = -1; places.Remove("herotip");
         for (int i = 0; i < told.Count; i++)
         {
-            int n = i; var s = told[i]; bool great = Greater(k, s), passive = !great && (s != k.Active || !k.Cools); float w = Cell_ * (great ? More : 1), Pic = great ? Mathf.Min(High_, w - 20) : Mathf.Min(180, Cell_ - 30), from = was, x = (w - Pic) / 2, up = High_ - Pic; was += w; var r = At(column, from, SkillY, w - 1, SkillH); places["heroskill" + i] = r; float round = passive ? Pic / 2 : 30;
+            int n = i; var s = told[i]; bool great = Greater(k, s), passive = !great && (s != k.Active || !k.Cools); float w = Cell_ * (great ? More : 1), Pic = great ? Mathf.Min(High_, w - 20) : Mathf.Min(180, Cell_ - 30), from = was, x = (w - Pic) / 2, up = (High_ - Pic) / 2; was += w; var r = At(column, from, SkillY, w - 1, SkillH); places["heroskill" + i] = r; const float round = 28;
             Flat(At(r, x, up + 4, Pic, Pic), great ? A(Gold, .55f) : new Color(.02f, .02f, .05f, .45f)).Round(round).Soft(great ? 26 : 18); SkillTile(r, x, up, Pic, k, s, "hero", round); if (great) Flat(At(r, x, up, Pic, Pic), Gold).Round(round).Line(4);
             var (rows, size) = Named(s.name, 31, w - 14); if (rows.Count > 3 || size < Smallest) heroFault += $" {s.name}: {rows.Count} rows of {size:0};"; float y = High_ + 12; foreach (string part in rows) { Word(At(r, 0, y, w, size * 1.14f), part, (int)size, great ? Gold : White, TextAnchor.MiddleCenter, true, false); y += size * 1.14f; }
             string kind = Kind(k, s); float under = y + 2; foreach (string part in Wide(kind, 30) > w - 8 ? kind.Split(' ') : new[] { kind }) { Word(At(r, 0, under, w, 36), part, 30, great ? A(Gold, .8f) : passive ? Dim : Glossary.Event, TextAnchor.MiddleCenter, true, false); under += 34; }
