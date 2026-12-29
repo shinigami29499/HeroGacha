@@ -45,8 +45,6 @@ public partial class Hud
     /// <summary>How often this hero stands in the team the player has chosen.</summary>
     static int Fielding(Kit k) { int n = 0; foreach (var j in Progress.Fielded()) if (Kit.Of(j).hero == k.hero) n++; return n; }
     static bool Fights(Kit k) => Fielding(k) > 0;
-    /// <summary>The element of a hero: its sign, its word, the colour of the word on dark cards and of the strip.</summary>
-    static (string sign, string word, Color tone, Color strip) Element(Kit k) => k.hero is "Evamor" or "Eva" or "Mor" ? ("aura", "Spirit", new Color(.86f, .82f, 1), new Color(.56f, .50f, .74f)) : k.hero == "Celestia" ? ("light", "Light", new Color(1, .90f, .66f), new Color(.96f, .76f, .34f)) : k.hero == "Lielle" ? ("water", "Water", new Color(.62f, .84f, 1), new Color(.20f, .52f, .86f)) : ("burn", "Fire", Gold, Fire);
     /// <summary>The part of a drawing that fills a window of this shape. at: middle of the picture, from the left; top: how much of it is left out above; zoom: 1 = as much as possible is seen.</summary>
     static Rect Behind(float shape, float own, float at, float top, float zoom) { float w = Mathf.Min(1, shape / own) / zoom, h = w * own / shape; return new Rect(Mathf.Clamp(at - w / 2, 0, 1 - w), 1 - top - h, w, h); }
 
@@ -71,15 +69,20 @@ public partial class Hud
     {
         string now = ""; foreach (var j in Everybody()) now += Progress.Level(j) + (Progress.Owns(j) ? "+" : "-"); now += sorted; var want = (framed.size, onlyClass, onlyElement, now); if (roster && hung == want) return; hung = want; if (roster) { foreach (var x in larges) if (x.page == "heroes") { x.page = "old"; Leave(x); } larges.RemoveAll(x => x.page == "old" && x.on && x.on.transform.IsChildOf(roster)); Destroy(roster.gameObject); }
         float x0 = Lone ? 60 : FieldX + FieldW + 50, room = PageW - 40 - x0; var all = roster = At(teamAll, x0, 0, room, PageH); marks_.Clear(); var every = Everybody();
-        if (onlyElement != null && !every.Exists(j => Element(Kit.Of(j)).word == onlyElement)) onlyElement = null; if (onlyClass is { } gone && !every.Contains(gone)) onlyClass = null;          // what was kept may name what there is no more
+        if (onlyElement != null && !every.Exists(j => Element(Kit.Of(j)).word == onlyElement)) onlyElement = null; if (onlyClass is { } gone && !every.Exists(j => Kit.Of(j).Class == gone)) onlyClass = null;          // what was kept may name what there is no more
         // The elements in the head, the classes and the sorting at the foot, so that the cards have the best place (owner, 30 December 2026: "bad filter"). The first part of the head shows everybody and is filled when nothing is chosen; a second tap on a chosen part takes it back.
         var elements = new List<(string sign, string word, Color tone, Color strip)>(); foreach (var j in every) { var e = Element(Kit.Of(j)); if (!elements.Exists(o => o.word == e.word)) elements.Add(e); }
-        const float Whole_ = 190, Order_ = 200; float each = (room - Whole_) / elements.Count, at = Whole_, foot = PageH - EdgeB - Finger; Bar(0, 0, room); Choice(0, 0, Whole_, "elementAll", "heroes", "", Ink, onlyElement == null && onlyClass == null, () => Shelve(sorted, null, null)); foreach (var e in elements) { string word = e.word; Choice(at, 0, each, "element" + word, e.sign, word, e.strip, onlyElement == word, () => Shelve(sorted, onlyElement == word ? null : word, onlyClass)); at += each; }
-        each = (room - Order_ - 16) / every.Count; at = 0; Bar(0, foot, room - Order_ - 16); foreach (var job in every) { var c = job; Stacked(at, each, "class" + job, Names[(int)job], Kit.Of(job).Name, onlyClass == job, () => Shelve(sorted, onlyElement, onlyClass == c ? null : c)); at += each; }
+        elements.Sort((a, b) => Order(a.sign).CompareTo(Order(b.sign)));
+        static int Order(string sign) { for (var e = global::Element.Fire; e <= global::Element.Spirit; e++) if (Look(e).sign == sign) return (int)e; return 0; }
+        // More than four elements: the word goes under the sign, so that no word becomes small.
+        bool many = elements.Count > 4;
+        float Whole_ = many ? 120 : 190; const float Order_ = 200; float each = (room - Whole_) / elements.Count, at = Whole_, foot = PageH - EdgeB - Finger; Bar(0, 0, room); Choice(0, 0, Whole_, "elementAll", "heroes", "", Ink, onlyElement == null && onlyClass == null, () => Shelve(sorted, null, null)); foreach (var e in elements) { string word = e.word; Action tap = () => Shelve(sorted, onlyElement == word ? null : word, onlyClass); if (many) Stacked(at, 0, each, "element" + word, e.sign, word, onlyElement == word, tap, e.strip); else Choice(at, 0, each, "element" + word, e.sign, word, e.strip, onlyElement == word, tap); at += each; }
+        var classes = new List<Job>(); foreach (var j in every) if (!classes.Contains(Kit.Of(j).Class)) classes.Add(Kit.Of(j).Class); classes.Sort();          // one chip for each class, however many heroes it has
+        each = (room - Order_ - 16) / classes.Count; at = 0; Bar(0, foot, room - Order_ - 16); foreach (var job in classes) { var c = job; Stacked(at, foot, each, "class" + job, Names[(int)job], Kit.Of(job).Name, onlyClass == job, () => Shelve(sorted, onlyElement, onlyClass == c ? null : c)); at += each; }
         // The sorting goes round with each tap. No word for "element" is in the game yet: its sign stands alone.
-        Bar(room - Order_, foot, Order_); Stacked(room - Order_, Order_, "herosort", sorted == 0 ? "raise" : sorted == 1 ? "power" : "aura", sorted == 0 ? Said("raise.level") : sorted == 1 ? Said("power") : "", false, () => Shelve((sorted + 1) % 3, onlyElement, onlyClass));
+        Bar(room - Order_, foot, Order_); Stacked(room - Order_, foot, Order_, "herosort", sorted == 0 ? "raise" : sorted == 1 ? "power" : "aura", sorted == 0 ? Said("raise.level") : sorted == 1 ? Said("power") : "", false, () => Shelve((sorted + 1) % 3, onlyElement, onlyClass));
 
-        const float Top = Finger + 24, Gap = 24; var list = every.FindAll(j => (onlyClass is not { } o || j == o) && (onlyElement == null || Element(Kit.Of(j)).word == onlyElement)); if (list.Count == 0) { Word(At(all, 0, Top, room, foot - Top), Said("heroes.none"), 34, Lead, TextAnchor.MiddleCenter, dark: false); return; }
+        const float Top = Finger + 24, Gap = 24; var list = every.FindAll(j => (onlyClass is not { } o || Kit.Of(j).Class == o) && (onlyElement == null || Element(Kit.Of(j)).word == onlyElement)); if (list.Count == 0) { Word(At(all, 0, Top, room, foot - Top), Said("heroes.none"), 34, Lead, TextAnchor.MiddleCenter, dark: false); return; }
         var ranked = sorted == 2 ? System.Linq.Enumerable.OrderBy(list, j => elements.FindIndex(e => e.word == Element(Kit.Of(j)).word)) : System.Linq.Enumerable.OrderByDescending(list, j => sorted == 1 ? PowerOf(Kit.Of(j), Grown(Progress.Level(j), Progress.Stars(j))) : Progress.Level(j)); list = new List<Job>(ranked);          // equals keep their order
         // Four heroes or fewer stand as large cards in two rows that fill the room.
         bool few = every.Count <= 4; int columns = few ? Lone ? 4 : 2 : Mathf.Max(3, Mathf.RoundToInt(room / (every.Count > 6 ? 300 : 380))); float wide = (room - (columns - 1) * Gap) / columns, seen = foot - 8 - Top, high = few ? Mathf.Min(wide * 7 / 5, Lone ? seen - 26 : (seen - 26 - Gap) / 2) : Mathf.Min(wide * 7 / 5, Mathf.Max(wide * 1.12f, (seen - 26 - Gap) / 2)); int rows = (list.Count + columns - 1) / columns; float whole = rows * (high + Gap) + 26 - Gap;          // two rows are seen whole
@@ -91,10 +94,10 @@ public partial class Hud
         void Shelve(int sort, string element, Job? job) { (sorted, onlyElement, onlyClass) = Progress.Shelf = (sort, element, job); Open("heroes"); }
         void Bar(float x, float y, float w) => Flat(At(all, x, y + (Finger - 120) / 2, w, 120), A(Color.white, .7f)).Cut(28);
         // A choice with its word under its sign: the classes and the sorting fit side by side, each as wide as a finger.
-        void Stacked(float x, float w, string place, string sign, string word, bool on, Action act)
+        void Stacked(float x, float y, float w, string place, string sign, string word, bool on, Action act, Color? tone = null)
         {
-            var r = At(all, x, foot, w - 1, Finger); places[place] = r; var back = At(r, 6, (Finger - 108) / 2, w - 12, 108); if (on) Flat(back, Ink).Cut(24);
-            var ink = on ? Color.white : Ink; Sign(At(back, (w - 12 - 44) / 2, word == "" ? 32 : 12, 44, 44), sign, ink); if (word != "") Word(At(back, 0, 60, w - 12, 40), word, (int)Mathf.Min(30, 30 * (w - 20) / Wide(word, 30)), ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), act);
+            var r = At(all, x, y, w - 1, Finger); places[place] = r; var back = At(r, 6, (Finger - 108) / 2, w - 12, 108); if (on) Flat(back, tone ?? Ink).Cut(24);
+            var ink = !on ? Ink : tone is { g: > .6f, maxColorComponent: > .9f } ? Ink : Color.white; Sign(At(back, (w - 12 - 44) / 2, word == "" ? 32 : 12, 44, 44), sign, on ? ink : tone ?? ink); if (word != "") Word(At(back, 0, 60, w - 12, 40), word, (int)Mathf.Min(30, 30 * (w - 20) / Wide(word, 30)), ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), act);
         }
         void Choice(float x, float y, float w, string place, string sign, string word, Color tone, bool on, Action act)
         {
@@ -115,7 +118,7 @@ public partial class Hud
         if (small) Draw(At(r, 0, 0, w, h), Portrait(k, 0, w / h, .72f), tone).Round(24); else Late("heroes", Draw(At(r, 0, 0, w, h), null, new Rect(0, 0, 1, 1), tone).Round(24), k, "portrait", () => OldFace(0, w / h));
         Flat(At(r, 0, h - 210, w, 210), A(deep, 0)).Foot(A(deep, .92f)).Ramp(0, .75f).Round(24).free = true;
         Word(At(r, 22, h - 116, w - 40, 58), k.hero, (int)Mathf.Min(44, 44 * (w - 44) / Wide(k.hero, 44)), White, thick: true);
-        Sign(At(r, 22, h - 52, 30, 30), e.sign, e.tone); Sign(At(r, 62, h - 52, 30, 30), Names[(int)job], White); if (owned) Word(At(r, w - 172, h - 56, 150, 38), Said("level", Progress.Level(job)), 25, White, TextAnchor.MiddleRight);
+        Sign(At(r, 22, h - 52, 30, 30), e.sign, e.tone); Sign(At(r, 62, h - 52, 30, 30), Names[(int)Kit.Of(job).Class], White); if (owned) Word(At(r, w - 172, h - 56, 150, 38), Said("level", Progress.Level(job)), 25, White, TextAnchor.MiddleRight);
         var star = At(r, w - 74, 14, 60, 60); Flat(star, A(deep, .75f)).Capsule(30); Member(star, 14, 14, 32, Gold); marks_[job] = (star.gameObject, Word(At(r, w - 170, 14, 86, 60), "", 32, Gold, TextAnchor.MiddleRight, true)); Marked(job);
         var tap = Flat(At(r, 0, 0, w, h), Clear); OnTap(tap, () => { if (awaits > 0 && owned) Called_(job); else Turn(job); }); tap.GetComponent<Tap>().late = true; if (owned && !Lone) Pulled(tap, job, push); return r;
     }
@@ -156,12 +159,14 @@ public partial class Hud
         Header(all, "back", came.ContainsKey("hero") ? Said("recruit") : "Heroes", () => Open(Back_Hero), true); bookBack = places["back"];
         var frame = At(all, panelX, EdgeT, PanelW_, panelH); Flat(frame, A(Deep, .66f)).Round(18); Flat(At(frame, 10, 10, PanelW_ - 20, panelH - 20), A(White, .14f)).Round(12).Line(1.5f); Flat(At(frame, 0, 40, 6, 120), e.tone);
         if (HelpWay) HelpButton(At(all, wide - EdgeR + 40 - PageW - 28, 14, PageW, Finger));
+        // Level with the tabs, left of the help button: what her element beats and fears.
+        Matchup(all, wide - EdgeR - 124, EdgeT + 10, k.element);
 
         // Who it is, at a glance: name and title, element, class and level; the one large number at the right says how strong she is. No plates: the words stand on her own colour.
         bool owned = Progress.Owns(shown); int level = Progress.Level(shown); int stars = Progress.Stars(shown); float grown = Grown(level, stars);
         var name = At(all, right, EdgeT + 150, SideW, 290); Slide(name, 50); float full = SideW - 420, big = Mathf.Min(88, 88 * full / Wide(k.hero, 88)); Word(At(name, 0, -20, full, 100), k.hero, (int)big, White, thick: true); TitleOf(name, k.hero, 2, 82, full, 31, TextAnchor.MiddleLeft);
         Word(At(name, SideW - 400, 0, 300, 76), PowerOf(k, grown).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture), 66, Gold, TextAnchor.MiddleRight, true); Word(At(name, SideW - 400, 78, 300, 36), Said("power"), 24, Dim, TextAnchor.MiddleRight);
-        float next = 0; const float Facts = 140; Fact(e.sign, e.word, e.tone); Fact(Names[(int)k.job], k.Name, White); if (owned) Fact(null, Said("level", level), White); if (owned) { for (int i = 0; i < Amounts.StarsMost; i++) { Flat(At(name, next, Facts + 13, 20, 20), i < stars ? Gold : A(White, .22f)).Cut(10); next += 25; } next += 18; } if (Fights(k)) { Member(name, next, Facts + 9, 28, Gold); Word(At(name, next + 38, Facts, 240, 46), "In the team", 26, Gold); }
+        float next = 0; const float Facts = 140; Fact(e.sign, e.word, e.tone); Fact(Names[(int)k.Class], k.Name, White); if (owned) Fact(null, Said("level", level), White); if (owned) { for (int i = 0; i < Amounts.StarsMost; i++) { Flat(At(name, next, Facts + 13, 20, 20), i < stars ? Gold : A(White, .22f)).Cut(10); next += 25; } next += 18; } if (Fights(k)) { Member(name, next, Facts + 9, 28, Gold); Word(At(name, next + 38, Facts, 240, 46), "In the team", 26, Gold); }
         void Fact(string sign, string word, Color c) { if (sign != null) { Sign(At(name, next, Facts + 6, 34, 34), sign, c); next += 44; } Word(At(name, next, Facts, 300, 46), word, 28, c, thick: true); next += Wide(word, 28) + 44; }
         // What the hero does; in the quiet of the story what the hero says stands there instead.
         if (cut) { if (inStory && Stories.ContainsKey(k.hero)) { Flat(At(name, 0, 208, 4, 76), Fire); Fit("spoken", Word(At(name, 26, 206, SideW - 26, 80), Said("spoken." + k.hero), 29, Pale, TextAnchor.MiddleLeft), 80); } else Fit("role", Word(At(name, 0, 208, SideW, 86), Said("role." + k.hero), 30, Pale, TextAnchor.UpperLeft, wrap: true), 86); }
@@ -273,7 +278,7 @@ public partial class Hud
     }
 
     /// <summary>Metres a second on the way outside of combat, as the fight does it (Locks.cs).</summary>
-    static float Travels(Kit k) => k.role == Role.Support ? Pace.WalkFast : k.job == Job.Warrior ? Pace.RunMedium : k.job == Job.Assassin ? Pace.RunFast : k.pace;
+    static float Travels(Kit k) => k.role == Role.Support ? Pace.WalkFast : k.Class == Job.Warrior ? Pace.RunMedium : k.job == Job.Assassin ? Pace.RunFast : k.pace;
 
     /// <summary>The faces of the heroes under each other in a rail at the left: a tap opens the page of that hero, a push on the figure the next one.</summary>
     void Others(RectTransform all, float x, float y, float room, Kit k)

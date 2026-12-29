@@ -7,9 +7,9 @@ public partial class Hero
 {
     public const float DodgePlus = .25f, FleetTime = 6, FleetHaste = 1.2f, FleetPace = 1.2f;          // chance to evade on top of the class; after an evade: seconds, times the attack speed, times the speed on foot
     public const int BleedEvery = 2, BleedHit = 1, BleedUses = 3;          // so many basic hits for that many stacks; from so many stacks on the next hit uses all of them up
-    public const float EdgeOften = .10f, EdgeGain = .025f;          // the passive of the class: more critical chance; what every hit that is not critical adds to the critical damage until one is
+    public const float EdgeOften = .10f, EdgeGain = .05f;          // the passive of the class: more critical chance; what every hit that is not critical adds to the critical damage until one is
     public const float PierceFar = 6, PierceSilence = SilenceLasts; public const int PierceBleed = 1, FallBleed = 1;          // the skill: metres to the target at most, seconds, stacks; stacks of the ultimate
-    public const float PreyRest = 3, PreyMend = .10f;          // for every enemy she brings down, also by bleed: seconds less until her skill is ready, health back as a part of all
+    public const float PreyRest = 3, PreyMend = .15f;          // for every enemy she brings down, also by bleed: seconds less until her skill is ready, health back as a part of all
     const float PierceCoil = .12f, PierceSpeed = 16, PierceRound = .14f;          // seconds she crouches; metres a second of the way there; seconds of the way round to the back
     const float FallCoil = .22f;          // seconds she crouches before she is gone
 

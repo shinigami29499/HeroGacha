@@ -33,6 +33,9 @@ public static class Glossary
         E("defdown", "Defense down", "cracked", Event, "Take [n:@stackworth%] more damage from hits for each defense stack."),
         E("atkdown", "Attack down", "snapped", Event, "Deal [n:@stackworth%] less damage with hits for each attack stack."),
         E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [atkdown:attack down] and [defdown:defense down]."),
+        E("chill", "Chill", "pace", Event, "Move slower for each chill stack: [n:-@chillslow%] movement speed. At [n:@chillmost] stacks, [freeze:freeze]. A new stack restarts the time of all."),
+        E("freeze", "Freeze", "lock", Stun, "Trapped in ice under a [stun:stun]. It uses up all [chill:chill] stacks."),
+        E("nightstar", "Night star", "cracked", Event, "Each one counts as [n:-1] [defdown:defense stack]. A new one restarts the time of all."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "Stop a hit and take no damage."),
         E("barrier", "Barrier", "dome", Event, "A shield that takes damage until it runs out."),
@@ -107,7 +110,7 @@ public static class Glossary
 
     /// <summary>A number out of the rules, as it is written, or null if nobody knows it. k: whose skill it is.</summary>
     /// <summary>The damage that a hero's level raises (Hero.Grown): the texts name what this player's hero does. In the playground everybody is level 1.</summary>
-    static readonly string[] Grows = { "calldamage", "parrydamage", "veildamage", "huntdamage", "descentdamage", "raindamage", "starcoredamage", "stardamage", "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "wallslam", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
+    static readonly string[] Grows = { "sweepdamage", "darkdamage", "nightdamage", "hauldamage", "sharddamage", "ringdamage", "crashdamage", "calldamage", "parrydamage", "veildamage", "huntdamage", "descentdamage", "raindamage", "starcoredamage", "stardamage", "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "ripostedamage", "drawndamage", "severdamage", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
     static float Grown(Job job) => Playground.On ? 1 : Amounts.Grown(Mathf.Max(1, Progress.Level(job)), Progress.Stars(job));
     public static string Fact(string name, Kit k)
     {
@@ -116,7 +119,7 @@ public static class Glossary
             // the class
             "evade" => k.evade * 100, "rest" => k.rest, "charge" => k.charge, "mend" => k.mend * k.healing * 100, "guard" => (1 - k.soak) * 100, "reach" => k.reach, "shot" => Mathf.Round(k.shot), "often" => k.often * 100, "times" => k.times,
             // the warrior
-            "haste" => Rule("Faster") * 100, "might" => Hero.FlameStacks, "most" => Hero.Most, "fresh" => Rule("Fresh"),
+            "haste" => Rule("Faster") * 100, "most" => Hero.Most, "fresh" => Rule("Fresh"),
             "dometime" => Rule("DomeTime"), "barrier" => Rule("DomeStrength"), "domeblast" => Mathf.Round(Rule("DomeBlast") * k.might), "domeburn" => Rule("DomeBurn"), "domeblastwide" => Rule("DomeBlastWide"), "counterrest" => Rule("CounterRest"), "pointfar" => Rule("PointFar"), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealRate"), "domeseconds" => Rule("HealTime"),
             "fist" => Mathf.Round(Blow("Great") * k.might), "fiststun" => Stunned(Rule("FistStun")),
             "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Core") * k.might), "slamouter" => Mathf.Round(Blow("Brim") * k.might), "core" => Rule("CoreWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamlevel" => Rule("SlamLevel"),
@@ -135,12 +138,13 @@ public static class Glossary
             // the columns
             "colmost" => Formation.Most,
             // the drafts
-            "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => Rule("WallStacks"), "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide"),
+            "ripostedamage" => Mathf.Round(Blow("Riposte_") * k.might), "ripostestacks" => Hero.RiposteStacks, "ripostetime" => Hero.RiposteTime, "stancewide" => Hero.StanceWide, "stancetime" => Hero.StanceTime, "stanceparry" => Hero.StanceParry * 100, "resolvemost" => Hero.ResolveMost, "drawndamage" => Mathf.Round(Blow("Drawn_Cut") * k.blow), "drawnfar" => Hero.DrawnFar, "severfar" => Hero.SeverFar, "severdamage" => Mathf.Round(Blow("Sever_") * k.might), "severshell" => Hero.SeverShell * 100, "severshelltime" => Hero.SeverShellTime,
             // the assassin
             "dodgeplus" => Hero.DodgePlus * 100, "preyrest" => Hero.PreyRest, "preymend" => Hero.PreyMend * 100, "fleethaste" => (Hero.FleetHaste - 1) * 100, "fleetpace" => (Hero.FleetPace - 1) * 100, "fleettime" => Hero.FleetTime, "bleedevery" => Hero.BleedEvery, "bleedhit" => Hero.BleedHit, "bleeduses" => Hero.BleedUses, "edgeoften" => Hero.EdgeOften * 100, "edgegain" => Hero.EdgeGain * 100,
             "stab" => Mathf.Round(Blow("Stab") * k.might * k.times), "execute" => Mathf.Round(Blow("Execute") * k.might), "executecrit" => Mathf.Round(Blow("Execute") * k.might * k.times), "piercebleed" => Hero.PierceBleed, "fallbleed" => Hero.FallBleed, "piercefar" => Hero.PierceFar,
             "bleedhurts" => Fighter.BleedHurts, "bleedlasts" => Fighter.BleedLasts, "bleedmost" => Fighter.BleedMost, "silencelasts" => Fighter.SilenceLasts, "breaklasts" => Fighter.BreakLasts, "breakcut" => Fighter.BreakStacks,
-            "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),
+            // the mage (HeroNight.cs)
+            "mageedge" => Elements.MageEdge * 100, "elementedge" => Elements.Edge * 100, "sweepdamage" => Mathf.Round(k.shot * Hero.SweepPart), "fallwide" => Hero.StarWide_, "nighthit" => Hero.NightHit, "nightlasts" => Fighter.NightLasts, "nightmost" => Fighter.NightMost_, "darkfar" => Hero.DarkFar, "darkdraws" => Hero.DarkDraws, "darktime" => Hero.DarkTime, "darkwide" => Hero.DarkWide, "darkstars" => Hero.DarkStars, "darkdamage" => Mathf.Round(Blow("Dark_") * k.might), "peacewide" => Hero.PeaceWide, "peaceafter" => Hero.PeaceAfter, "peacestacks" => Hero.PeaceStacks, "nightadds" => Hero.NightAdds, "nightwide" => Hero.NightWide, "nightdamage" => Mathf.Round(Blow("Nightfall_") * k.might),
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
             "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => Rule("BlessStacks"),
             // Evamor (HeroTwins.cs, HeroForms.cs)
@@ -148,6 +152,8 @@ public static class Glossary
             "stepstacks" => Hero.StepStacks, "stephaste" => Hero.StepHaste * 100, "steptime" => Hero.StepTime, "parry" => Hero.ParryChance * 100, "parrystun" => Hero.ParryStun, "parrystacks" => Hero.ParryStacks, "parrytime" => Hero.ParryTime, "parrydamage" => Mathf.Round(Blow("Behind_") * k.might * k.times), "veilhold" => Hero.VeilHold, "veilvolleys" => Hero.VeilVolleys, "veilwide" => Hero.VeilWide, "veiltime" => Hero.VeilTime, "veilslow" => Hero.VeilSlow * 100, "veildamage" => Mathf.Round(Blow("Volley_") * k.might),
             "trailbleed" => Hero.TrailBleed, "trailleech" => Hero.TrailLeech * 100, "smokeevade" => Hero.SmokeEvade * 100, "smokerise" => Hero.SmokeRise * 100, "smokemost" => Hero.SmokeMost * 100, "smokebleed" => Hero.SmokeBleed, "huntper" => Hero.HuntPer, "huntdamage" => Mathf.Round(Blow("Rend_") * k.might), "huntbleed" => Hero.HuntBleed, "huntmost" => Hero.HuntMost, "howlbleed" => Hero.HowlBleed, "howlwide" => Hero.HowlWide, "howlstacks" => Hero.HowlStacks, "howltime" => Hero.HowlTime, "howlleech" => Hero.HowlLeech * 100,
             "descentdamage" => Mathf.Round(Blow("Descent_") * k.might), "descentstun" => Hero.DescentStun, "descentwide" => Hero.DescentWide, "spearfor" => Hero.SpearFor, "rainvolleys" => Hero.RainVolleys, "raindamage" => Mathf.Round(Blow("Rain_") * k.might), "bowfor" => Hero.BowFor, "guardblock" => Hero.GuardBlock * 100, "guardfar" => Hero.GuardFar, "bashstun" => Hero.BashStun, "guardwide" => Hero.GuardWide, "guardtaunt" => Hero.GuardTaunt, "guardevery" => Hero.GuardEvery, "farstacks" => Hero.FarStacks, "farevery" => Hero.FarEvery, "wingstime" => Hero.WingsTime, "starfar" => Hero.StarFar, "starcore" => Hero.StarCore, "starcoredamage" => Mathf.Round(Blow("StarCore_") * k.might), "starwide" => Hero.StarWide, "stardamage" => Mathf.Round(Blow("StarRim_") * k.might), "starstun" => Hero.StarStun, "rallywide" => Hero.RallyWide, "rallystacks" => Hero.RallyStacks, "rallybarrier" => Hero.RallyBarrier * 100, "rallytime" => Hero.RallyTime, "rallytaunt" => Hero.RallyTaunt, "steadystacks" => Hero.SteadyStacks, "steadytime" => Hero.SteadyTime, "aimfar" => Hero.AimFar, "aimmore" => Hero.AimMore * 100,
+            // the second warrior (HeroFrost.cs, Chill.cs)
+            "frosthit" => Hero.FrostHit, "chilllasts" => Fighter.ChillLasts, "chillslow" => Fighter.ChillSlow * 100, "chillmost" => Fighter.ChillMost, "haulfar" => Hero.HaulFar, "haulmost" => Hero.HaulMost, "hauldamage" => Mathf.Round(Blow("Hook_") * k.might), "haulchill" => Hero.HaulChill, "brittle" => Hero.BrittleStacks, "brittletime" => Hero.BrittleTime, "iceshell" => Hero.IceShell * 100, "iceshelltime" => Hero.IceShellTime, "sharddamage" => Mathf.Round(Blow("Shard_") * k.might), "shardchill" => Hero.ShardChill, "shardwide" => Hero.ShardWide, "ringturns" => Hero.RingTurns, "ringdamage" => Mathf.Round(Blow("Whirl_") * k.might), "ringchill" => Hero.RingChill, "ringwide" => Hero.RingWide, "crashdamage" => Mathf.Round(Blow("Crash_") * k.might),
             _ => float.NaN,
         };
         if (Array.IndexOf(Grows, name) >= 0) { float grown = Grown(name == "knee" ? Job.Warrior : k.job); v = name is "flame" or "bleedhurts" ? Mathf.Round(v * grown * 10) / 10 : Mathf.Round(v * grown); }

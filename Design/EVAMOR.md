@@ -16,12 +16,13 @@ One hero, one place in the team, two bodies: **Eva**, the black sister, and **Mo
 | Weapons | two white swords | a black bow |
 | Health | 85 | 35. The split decides who falls first, so that the player meets both true forms (see "Measured") |
 | Passive 1 | **Dash.** While she dashes nobody sees her, and nothing can hurt or hold her. After every dash: +25 % attack speed and 20 attack stacks for 3 s | **Mark shot.** After every 4 shots the next one marks: 20 defense stacks less for 5 s. Eva at once shakes off every state and dashes to that enemy |
-| Passive 2 | **Parry.** 20 % chance against a blow by hand. The enemy is stunned for 1.5 s and has 20 defense stacks less for 4 s; she goes round behind it, untouchable, hits a weak point for 24 damage and knocks it down | **Way out.** Every 8 s, when an enemy is on her: she dashes to the safest place within 4 m, unseen and untouchable, then +30 % attack speed for 3 s. While it is ready: 15 attack stacks |
+| Passive 2 | **Parry** (no longer only hers: Severine parries too, owner, 30 December 2026). 20 % chance against a blow by hand. The enemy is stunned for 1.5 s and has 20 defense stacks less for 4 s; she goes round behind it, untouchable, hits a weak point for 24 damage and knocks it down | **Way out.** Every 8 s, when an enemy is on her: she dashes to the safest place within 4 m, unseen and untouchable, then +30 % attack speed for 3 s. While it is ready: 15 attack stacks |
 | Ultimate, 50 s | **Black Veil.** She dashes to the enemy with the most others around it and holds it in place for 3 s. Nothing can hurt or hold Mor while she shoots three volleys there. The first leaves a black smoke on the ground, 2.6 m, 5 s: whoever is in it is 40 % slower and can neither evade nor block. The second and the third hit everybody in it for 16 damage each | **Call Her Down.** Mor's dark arrow marks a place up to 8 m away, 3 m around it. Eva becomes the angel, flies up and comes down there: 30 damage, knocked back, stunned for 1.5 s. Then she is herself again |
 
 **Both together, always:**
+- Since 30 December the basic attacks of both sisters and both true forms do 80 % of what their class does (`strike` in `Kit.cs`): she won far more often than anybody else in the same place.
 - When one is hurt, the other loses 20 % of the same damage as well. That part never brings her down.
-- Both steal 12 % of the damage they deal by hits as life.
+- Both steal 8 % of the damage they deal by hits as life.
 - Of all healing and stolen life one of them gets, the other gets 30 % on top. What was passed on is not passed on again, in both rules.
 - Each sister fills her own mana and spends it on her own ultimate. The one who takes her true form begins it with the mana of the one who had more.
 - When one falls, the other takes her true form with full health.
@@ -33,7 +34,7 @@ One hero, one place in the team, two bodies: **Eva**, the black sister, and **Mo
 
 ## Mor's true form: the wolf (assassin)
 
-Health 130, attack and defense of the assassin.
+Health 120, attack and defense of the assassin.
 
 - **Passive 1:** every basic hit adds 1 bleed stack. Against an enemy that bleeds, 20 % of the damage comes back as health.
 - **Passive 2:** 30 % chance to evade, and 4 % more for every second since the last evade, at most 60 %. After an evade there is no step aside: the wolf falls apart into smoke and forms again at the enemy with the least health, knocks it down and adds 2 bleed stacks. It cannot be hurt on the way.
@@ -45,21 +46,23 @@ All real stuns of the game last 1.5 s, and a mini stun 0.35 s, whatever skill th
 
 ## Eva's true form: the angel (spear and shield, or bow)
 
-Health 170 in both roles. Attack and defense follow the role.
+Health 150 in both roles. Attack and defense follow the role.
 
 - **Passive 1:** she takes the form by rising high into the sky and slamming down: 28 damage and 1.5 s stun within 3.2 m. She begins with spear and shield. After 10 s she changes to the bow: unseen and untouchable she dashes to the safest place behind the team, and two volleys rain onto the largest group (2.4 m, 14 damage each). After 8 s she changes back to the spear.
 - **Passive 2, spear (knight's place):** 20 % more block chance. When nobody is within her reach but somebody within 6 m, she dashes in behind the shield: a mini stun of 0.35 s, and everybody within 3 m fights only her for 3 s. After every 2 hits the next blow hits everybody in front of her within 2.8 m.
 - **Passive 2, bow (long range, 8 m):** 20 attack stacks. After every 2 hits the next shot is an arrow of light that goes through everybody in a line. Nobody chooses her as a target while another hero of the team stands.
-- **Class passive of her role:** knight (Steady Shield): every block gives 15 defense stacks for 4 s. Ranger (Long Aim): hits from farther than 5 m deal 10 % more damage. Knight and ranger had none; these two are ours.
+- **Class passive of her role:** knight (Steady Shield): every block gives 3 defense stacks for 4 s. Ranger (Long Aim): hits from farther than 5 m deal 10 % more damage. Knight and ranger had none; these two are ours.
 
-- **Ultimate, Under Her Wings** (mana full after 45 s)**:** nothing can hurt any hero for 3 s.
-- **Skill of the spear, At Your Side, every 12 s:** she dashes to the hero in combat with the lowest health; if nobody is in combat, to the one with the lowest health of all; if nobody else stands, she stays where she is. 0.35 s later every hero within 4 m, herself included, has 3 defense stacks and a barrier of 20 % of their own full health for 5 s. 0.4 s after that every enemy within the same 4 m fights only her for 3 s. She cannot be hurt until then.
+- **Ultimate, Under Her Wings** (mana full after 45 s)**:** nothing can hurt any hero for 2 s.
+- **Skill of the spear, At Your Side, every 12 s:** she dashes to the hero in combat with the lowest health; if nobody is in combat, to the one with the lowest health of all; if nobody else stands, she stays where she is. 0.35 s later every hero within 4 m, herself included, has 3 defense stacks and a barrier of 15 % of their own full health for 5 s. 0.4 s after that every enemy within the same 4 m fights only her for 3 s. She cannot be hurt until then.
 - **Skill of the bow, Falling Star, every 12 s:** a spear of light falls on a place up to 8 m away: 44 damage within 1 m, 22 up to 2.8 m, stunned for 1.5 s (as an ultimate it was 80 and 35). It no longer breaks off a crushing blow: only ultimates do that, and this one comes by itself.
 - The waiting time of each role goes on while she is in the other one.
 
 ## Measured
 
-Everything in this part was measured before Howl of Grief and Falling Star became skills and before a stack was worth 10 %.
+**30 December 2026, with her skills as they are now and a stack worth 10 %:** in the fourth place of the usual team she wins 84 % of 288 fights in chapters 4, 5, 7 and 8, Lielle 78 %, Isveig 62 %, a Lin 60 %. None of her three newest skills makes the difference by itself. No number was changed; the table is in `Teams/fight.md`.
+
+Everything below was measured before Howl of Grief and Falling Star became skills and before a stack was worth 10 %.
 
 Simulator, 29 December 2026, AUTO, usual columns (1, 1, 1, 2, 3), heroes at the level of the chapter. "With a Lin" is the usual team of four Lins and Celestia; "with Evamor" has her in the place of the fourth Lin.
 
