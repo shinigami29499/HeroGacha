@@ -112,7 +112,7 @@ public partial class Hud
     }
     /// <summary>The page is not seen any more: the field goes with all that stands on it.</summary>
     /// <summary>The field ends with its scene, but its last picture stays on the page that fades away; whoever takes it releases it.</summary>
-    RenderTexture LastField() { if (!stage) return null; var kept = seenField; eye.targetTexture = null; foreach (var k in cards) Gone(k); cards.Clear(); Destroy(stage); stage = null; seenField = null; return kept; }
+    RenderTexture LastField() { if (!stage) return null; var kept = seenField; eye.targetTexture = null; cards.Clear(); Destroy(stage); stage = null; seenField = null; return kept; }
     void EndStage() { if (!stage) return; foreach (var k in cards) Gone(k); cards.Clear(); if (fieldOn) fieldOn.picture = null; eye.targetTexture = null; seenField.Release(); Destroy(seenField); Destroy(stage); stage = null; }
     void Gone(Card k) { if (k.body) Destroy(k.body); if (k.at) Destroy(k.at.gameObject); }
 
