@@ -1,0 +1,171 @@
+// The words of the screens behind the saved progress: key = words. {0}, {1} are numbers or names that the game fills in; \n starts a new line.
+// The words are the UI writer's and final: nobody else rewords them.
+
+level = Level {0}
+done = Done
+go = Go
+claim = Claim
+claimed = Claimed
+
+recruit = Recruit
+recruit.title = One ticket, one hero
+recruit.rule = Every hero has the same chance. If you draw a hero you already have, you get {0} of their shards instead.
+recruit.chance = {0}% chance
+recruit.draw = Draw
+recruit.none = You have no recruit tickets.
+recruit.new = New hero
+recruit.shards = Already yours: +{0} shards
+recruit.again = Draw again
+
+items = Items
+item.coins = Coins
+item.coins.text = Used with training books to level up a hero.
+item.gems = Gems
+item.gems.text = Used to buy recruit tickets.
+item.tickets = Recruit tickets
+item.tickets.text = One ticket draws one hero.
+item.books = Training books
+item.books.text = Used with coins to level up a hero.
+item.shards = Shards of {0}
+item.shards.text = You get them when you draw a hero you already have.
+where = Where to get them
+where.story = Story fights
+where.missions = Missions
+where.mail = Mail
+where.shop = Shop
+where.gift = Daily gift
+where.recruit = Recruit
+
+shop = Shop
+shop.gift = Daily gift
+shop.free = Claim
+shop.taken = Claimed today
+shop.book = Training book
+shop.ticket = Recruit ticket
+shop.note = Everything here is paid for with what you earn in the game. Nothing costs real money.
+
+missions = Missions
+missions.daily = Daily
+missions.once = Only once
+missions.new = New every day at {0}:00
+mission.daily_rounds = Clear {0} rounds in story fights
+mission.daily_giant = Beat a giant in a story fight
+mission.daily_raise = Level up a hero
+mission.daily_all = Claim the other three daily missions
+mission.once_first_chapter = Read the first chapter
+
+mail = Mail
+mail.empty = You have no mail.
+mail.welcome.title = A welcome gift
+mail.welcome.from = The Afterquiet team
+mail.welcome.text = Welcome to Afterquiet. Here are some coins to help you start.
+
+raise = Level up
+raise.button = Level up
+raise.now = Now
+raise.next = Next
+raise.level = Level
+raise.health = Health
+raise.attack = Attack
+raise.cost = Cost
+raise.top = This hero is at the highest level.
+raise.coins = You do not have enough coins.
+raise.books = You do not have enough training books.
+
+members = Your team
+members.button = Choose heroes
+members.empty = Empty
+members.note = A change takes effect in the next fight.
+
+home.change = Change
+home.pick = Who stands on your home screen?
+
+story.after = Win the fight after chapter {0}
+story.rounds = {0} rounds
+story.pause = Chapter {0}  ·  Round {1} of {2}
+
+result.won = Victory
+result.lost = Defeated
+result.gained = You got
+result.nothing = Nothing this time
+result.home = Home
+result.again = Fight again
+result.retry = Try again
+result.next = Next chapter
+result.heroes = Heroes
+
+world = The world
+
+team.note = Who fights where
+team.hint = Drag a hero into a column, or tap the hero and then the column.
+team.first = Tap a hero first.
+team.choose = Now choose a column\nfor {0}.
+team.now = Your heroes move there right away.
+team.later = Changes take effect in the next round.
+team.moved = The new positions take effect in the next round. Restart this round to use them now.
+team.all = Everyone
+
+fight.round = Round {0} of {1}
+fight.first = Chapter {0}
+fight.next = Stronger enemies
+fight.giant = A giant is coming
+fight.last = Last round
+fight.named = {0} is coming
+// The story lead's names of the two giants, by the chapter in whose last round each comes.
+giant.4 = The Eldest
+giant.8 = The Lantern Eater
+fight.passed = {0} of {1} got past
+result.passed = All your lights went out.
+
+rule.1 = Only warriors, and one ultimate is full.
+rule.2 = New: a giant, and crushing blows.
+rule.3 = New: half of the enemies come from behind.
+rule.4 = New: the Eldest, with wider crushing blows.
+rule.5 = New: large waves of weaker enemies.
+rule.6 = New: if all your lights go out, you lose.
+rule.7 = New: every enemy goes for your healer.
+rule.7.other = New: every enemy goes for the same hero.
+rule.8 = New: crushing blows feed the Lantern Eater.
+
+update.wait = You can keep playing.
+
+set.sound.head = Sound and vibration
+set.sound = Sound
+set.volume = Volume
+set.vibration = Vibration
+
+hint.story = Start here. Read a chapter, then win its fight to open the next one.
+hint.fight = Your heroes move and attack by themselves. You choose when to use their ultimates.
+hint.ultimate = {0} is ready. Tap it.
+hint.hold = Hold the picture of a skill to read what it does.
+hint.pass = Some enemies walk past you to put out your lights. Tap one to send your heroes to it.
+hint.crush = This enemy is about to strike a crushing blow. Tap {0} to interrupt it.
+hint.aim = You can also aim {0}: slide your finger from its picture onto the field, then let go.
+hint.level = Open a hero and level them up with coins and training books.
+hint.lost = Level up your heroes, then try again.
+hint.mark = An orange mark shows where something is waiting for you.
+
+problem.copy = Your saved game could not be read, so an older copy of it was loaded.
+problem.newer = This save is from a newer version, so your progress is not being saved. Update the game.
+problem.unreadable = Your saved game could not be read. The old files were kept, and a new game was started.
+problem.save = Your progress could not be saved. Check that your phone has free space.
+
+scene.skip = Skip
+
+role.Lin = Fights up close, grows stronger with every hit and strikes back after a block or an evade.
+role.Lielle = Slips behind an enemy, makes it bleed, then lowers its defense.
+role.Celestia = Stays back to heal and protect her allies, lower the attack of enemies and revive the fallen.
+spoken.Lin = Watch your step.\nSmall things live here too.
+spoken.Lielle = Of course you can trust me.\nWhy would I ever lie to you?
+spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.
+title.Lin = The Lone Ember
+title.Celestia = The Unfading Light
+title.Lielle = The Smiling Tide
+title.Evamor = The Unbroken Circle
+title.Eva = The First Breath
+title.Mor = The Last Breath
+
+settings.frames = Last fight's frame times
+settings.frames.middle = Half under {0} ms
+settings.frames.slow = 95% under {0} ms
+settings.frames.none = Play a fight first

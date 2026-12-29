@@ -4,21 +4,9 @@ This note is for us only. The game reads none of it, and nothing in it may reach
 
 It is a standing duty (owner, 28 December 2026: "A story teller should correct me for plot hole"). Whenever the owner adds to the story, check it against the public legend, the secret and the three backgrounds, say honestly what does not hold, why, and how it could be mended. The owner decides, and nothing is mended silently.
 
-## For the owner, shortest first, 28 December 2026
+## Answered by us for now
 
-What only the owner can decide, with our recommendation for each. Nothing here is decided.
-
-1. **Is any god still alive?** We recommend yes: one good god, and she is the goddess Celestia believes in. "Take down" can mean overcome rather than killed.
-2. **Who cursed him to live for ever?** We recommend a falling god, with its last breath.
-3. **Do angels, monsters and knights stay?** We recommend yes: monsters come with the awakening, and knights rise to meet them.
-4. **What brought magic back a hundred years ago?** We recommend that whatever holds him is weakening, so the magic that left with him is seeping back.
-5. **Was his story twisted on purpose, or forgotten?** We recommend forgotten and retold over the ages, which is nearest to the owner's own words.
-6. **Do the three hero stories belong inside Story mode?** We recommend yes, after the five chapters of the legend, and they stay on the hero page too.
-7. **After the chaos, whom does the story follow?** We recommend Lin first, with Lielle and Celestia joining her.
-8. **Is a chapter only read, or does it also hold fights?** We recommend only read for now, until the owner says what a fight in the story should be.
-9. **Did "tell love, story, god of creation" ask for a love story of the gods now?** We recommend no: keep telling the legend with love, and write that story when we plot it together.
-
-Questions 1 to 5 are the plot holes below, where the reasons stand. Questions 6 to 8 belong to [STORYMODE.md](STORYMODE.md).
+On the owner's order of 28 December 2026 to go on without waiting, every question has our own answer until the owner gives another. They stand in one place, each to be taken back alone: [OURS.md](OURS.md).
 
 ## First pass, 28 December 2026
 

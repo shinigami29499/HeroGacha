@@ -1,0 +1,108 @@
+# The sounds of the game
+
+Interface lead, 29 December 2026. The owner about the calculated sounds: "sound is really bad. continue to work on it". So the game gets real recordings. This is the list of what is needed. The code is ready for them: `Assets/Game/Cues.cs` holds the numbers of this list, `Assets/Game/Sound.cs` plays the files.
+
+**State:** all 38 sounds are cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`) and go into 1.26. The owner heard the first 28 in a clip and said on 29 December 2026: "Yes, put them in". The other ten (Lielle's five, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`, `Joined`) were only measured; the owner has not heard them yet. Which recording belongs to which moment, and what stays silent on purpose: `Design/sounds-list.md`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. The calculated tones of before are out of the game. The ten sounds the owner has not heard are silent in 1.26: `Cues.TenNew` in `Assets/Game/Cues.cs`, `true` turns them on.
+
+## The feeling as a whole
+
+- Weight before brightness. A blow is a dull body with a short, soft attack; nothing whistles, rings on or crackles.
+- Each hero has her own material, so that a player knows with closed eyes who is striking: **Lin** is fist, cloth and fire. **Celestia** is breath, soft bells and light. **Lielle** is water and a thin blade.
+- The Unquiet are stone and cloth, hollow inside, and always duller than the heroes. When one falls, the stone crumbles and its small light goes out last.
+- The crushing blow is the one sound that nobody may miss. It is the loudest, and nothing else sounds like it.
+- Menus are quiet, dry and short, like a fingertip on wood or paper. No beeps.
+- No music in this list, no speech, and no sound for burn and bleed.
+
+## How to read the table
+
+- **Seconds**: the longest a recording may be, silence cut away.
+- **Level**: decibels against the loudest sound, the crushing blow that lands (0). All files are brought to the same loudness first; the game then turns them down by this number.
+- **Files**: how many different recordings. The game never plays the same one twice in a row and changes the height a little each time.
+- A file is called like the sound with a number: `LinPunch-1.wav`, `LinPunch-2.wav`. They lie in `Assets/Sounds/Resources/Sounds`.
+
+## Lin
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `LinPunch` | her fist lands | dull and heavy, like a wrapped fist on a sandbag, with a short rush of fire behind it | 0.35 | -9 | 5 |
+| `LinKick` | her kick or her flying knee lands | deeper and broader than the punch, a leg against a heavy body, cloth snapping | 0.45 | -7 | 4 |
+| `LinCounter` | the great fist of fire after a block | a flame that bursts forward, a hollow roar with a soft edge | 0.7 | -5 | 3 |
+| `LinLeap` | her ultimate begins and she leaps | fire draws in and climbs with her; it promises the impact and does not end by itself | 1.3 | -5 | 1 |
+| `LinSlam` | she lands with the dragon | a deep blow into the ground, then a wave of fire that rolls away | 1.6 | -1 | 2 |
+| `DomeRise` | the Fire Dome closes around her | a soft, quick breath of flame that shuts | 0.7 | -7 | 2 |
+| `DomeHit` | the dome stops a blow or a shot | a dull knock on something round and hot | 0.3 | -10 | 4 |
+| `DomeBurst` | the dome breaks and bursts | a pressure wave of fire, short and full, no glass | 1.2 | -3 | 2 |
+
+## Celestia
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `CelestiaShot` | she sends off a light | a breath with a trace of a small bell | 0.35 | -15 | 4 |
+| `CelestiaHit` | her light lands | a soft, warm touch, more air than metal | 0.4 | -13 | 4 |
+| `CelestiaHeal` | a beam heals somebody | two or three quiet chimes that rise | 0.9 | -10 | 3 |
+| `CelestiaSanctuary` | Sanctuary opens | a wide, gentle swell with a low push under it, because it throws enemies back | 1.4 | -6 | 2 |
+| `CelestiaCall` | her ultimate begins, she calls | distant voices or a glass harmonica that grow; calm, not sad | 1.6 | -5 | 1 |
+| `CelestiaReturn` | a fallen hero comes back | light comes down, touches the floor and opens; the most beautiful sound of the game | 2.2 | -4 | 1 |
+
+## Lielle
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `LielleBlade` | her rapier lands | a thin, quick cut with a drop of water; no clang | 0.3 | -10 | 5 |
+| `LielleDash` | she dashes through an enemy | a slim wave passing close to the ear | 0.5 | -9 | 2 |
+| `LiellePierce` | the thrust into the weak point | one clean stab, then a small splash | 0.7 | -6 | 2 |
+| `LielleGone` | her ultimate begins, she is gone | water closes over a stone; for a moment almost nothing | 0.6 | -6 | 1 |
+| `LielleFall` | the thrust of her ultimate lands | one long, cold cut with deep water under it | 1.4 | -2 | 2 |
+
+## All heroes
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `Critical` | lies on top of a critical hit | a short, hard crack with weight, not a bell | 0.4 | -8 | 3 |
+| `Block` | she blocks with her arms | a dull stop, forearm on stone | 0.35 | -10 | 3 |
+| `Evade` | she steps aside | cloth and air, quick | 0.35 | -13 | 4 |
+| `HeroFalls` | a hero goes down | a soft body on the ground and a breath that leaves; serious, never a scream | 1.2 | -5 | 1 |
+
+## The Unquiet
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `FoeHit` | their blow lands on a hero | stone on cloth, blunt | 0.35 | -12 | 5 |
+| `FoeShot` | a caster throws | a cold breath out of something hollow | 0.4 | -14 | 3 |
+| `FoeShotHit` | the shot lands, or comes back to them | a small, cold burst | 0.35 | -12 | 3 |
+| `GiantHit` | a giant's blow lands | a boulder set down hard | 0.8 | -6 | 3 |
+| `FoeFalls` | one of them falls | stones that crumble softly, and at the end a light that is put out | 1 | -9 | 4 |
+| `GiantFalls` | a giant falls | a small rockslide, dust, then the light goes out | 2 | -3 | 1 |
+
+## The crushing blow
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `CrushRise` | the weapon is raised; the blow comes after 2.6 s | something heavy that grinds upwards and grows tighter until the very end; it stops at once if an ultimate interrupts it | 2.6 | -5 | 1 |
+| `CrushStopped` | an ultimate has stopped it | stone that breaks open, bright for a moment: relief | 1.2 | -2 | 2 |
+| `CrushLands` | nobody stopped it | the hardest blow of the game, deep and dry, with falling stones | 1.6 | 0 | 2 |
+
+## The end of a fight and the menus
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `Victory` | the fight is won | a short, warm phrase, a deep breath out; no fanfare | 3.5 | -5 | 1 |
+| `Defeat` | the fight is lost | the same instruments, lower and slower; quiet, not mocking | 3.5 | -7 | 1 |
+| `Press` | a button is pressed | a fingertip on wood | 0.1 | -18 | 3 |
+| `Reward` | a gift, a letter or a mission is claimed | a few small, round things laid down on cloth | 1.2 | -10 | 2 |
+| `LevelUp` | a hero has become stronger | a warm swell with one clear tone on top | 1.6 | -8 | 1 |
+| `Joined` | a draw brings a new hero | glass that opens, a warm chord and five small bells that climb; the festive one of the menus | 2.6 | -5 | 1 |
+
+## How the game mixes them
+
+- At most eight sounds at once. If more are asked for, menus and light blows give way first; ultimates, falling heroes and the crushing blow never do.
+- Each sound has a gap in which it cannot come again, so a crowd does not rattle.
+- A limit keeps the sum of all sounds below the point where a phone distorts, at every volume.
+- The files go in with one channel at 32,000 samples a second, short ones as ADPCM, long ones as Vorbis (`Assets/Editor/SoundFiles.cs` sets this by itself).
+
+## Before a recording goes in
+
+1. Its licence allows use in a free game without payment, and it is noted in `ASSETS.md` with its source.
+2. It is cut to its length, starts without silence and ends without a click.
+3. It has the same loudness as the others.
+4. It has been heard on a phone in a real fight. Checks cannot judge whether a sound is good; a person has to listen.

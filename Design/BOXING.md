@@ -6,9 +6,13 @@ The sources were read as search summaries, not as full pages, and no video was w
 
 ## Her guard
 
-The owner's picture: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-guard-2026-12-28.webp`. Deep bent knees, feet staggered, back rounded, head low and forward, both fists in front of the face, lead fist a little higher and ahead, elbows low in front of the ribs. She is a serious lone warrior: no open hands, no flourishes, eyes on the enemy.
+**After Ali (owner, 29 December 2026: "i would pick ally").** Tall, light on the balls of her feet, the front hand long and at the height of the shoulder, the rear fist beside the chin, the back straight. She bounces lightly from foot to foot and the front hand is never quite still (`Poses.Bounce`). She is a serious lone warrior: no open hands, no flourishes, eyes on the enemy. Numbers: `Boxer` and `BoxerLow` in `PosesSkills.cs`; `Raised`, `LinReel`, `LinFold` and the poses of her punches follow them. Check: `bash Tools/sim/run.sh guard`.
 
-**Lowered (owner, 28 December 2026: "combat posture is current but qwith two hand lowering guard a bit").** Both fists now stay under the chin, so chin and eyes are free at game size: `Boxer` lead hand .18 to -.05, rear -.01 to -.26 arm lengths. `Cover` and `CoverJolt` came down with it. Where the text above and below says "at the face" or "jaw height", read "just under the chin".
+This replaces the low guard with both fists before the face (28 December, picture `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-guard-2026-12-28.webp`) and its triangle. The faults and measures further down were taken against that older guard.
+
+**Straight body (owner, 29 December 2026: "stand straight don't till left or right").** Half turned, a bent back shows as a lean to the side from her front. So hips and chest bend at most 3 degrees in the stance and about 8 in the punches. Check: `straight`. Rule and limits: `Teams/confirmed/game-art.md`.
+
+**Chin level (owner, 28 December 2026, later the same evening: the head looks weird when a hero faces an enemy sideways; passed on by the design lead).** `Tucked` 24 -> 0. The slanted camera sees only hair when the head is lowered. This beats rule G1 (chin down) and the older notes below on the tuck. Not chin up either: the owner turned a head raised to the camera down twice (START.md). Check: `bash Tools/sim/run.sh chin`.
 
 **The rear fist and the flame** (the fight lead asks for it beside the cheek): keep the owner's picture, both fists in front. Set the rear fist at jaw height, about a fist's width to its own side of the nose, never above the mouth. The flame then burns under the face and not over it.
 

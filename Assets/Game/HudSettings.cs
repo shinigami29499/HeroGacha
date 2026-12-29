@@ -15,28 +15,47 @@ public partial class Hud
         var all = Hall("Settings", out settings); var back = Header(all, "setback", "Settings", () => Open(hub)); settingsBack = back.GetComponent<Slab>(); var way = back.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["setbackarea"] = (RectTransform)way.transform;
         var shows = new List<Action>(); settingsShow = () => { foreach (var s in shows) s(); };
         // The frame rate: one tile for each rate this screen can do.
-        Part(130, "Frame rate"); const float W = 442, Gap = 24; float x = 960 - (offer.Count * (W + Gap) - Gap) / 2;
+        const float step = 230, high = 144, first = 122, under = 66;
+        Part(first, "Frame rate"); const float W = 442, Gap = 24; float x = 960 - (offer.Count * (W + Gap) - Gap) / 2;
         foreach (int rate in offer)
         {
-            var r = At(all, x, 200, W, 260); x += W + Gap; places["fps" + rate] = r; var plate = Tile(r, W, 260);
-            var number = Word(At(r, 0, 36, W, 100), rate.ToString(), 84, Ink, TextAnchor.MiddleCenter, true, false);
-            var line = Word(At(r, 12, 160, W - 24, 60), rate == 30 ? "Saves the most battery" : rate == 60 ? "Smooth, normal battery use" : rate == 90 ? "Smoother, more battery use" : "Smoothest, most battery use", 28, Lead, TextAnchor.MiddleCenter, false, false);
+            var r = At(all, x, first + under, W, high); x += W + Gap; places["fps" + rate] = r; var plate = Tile(r, W, high);
+            var number = Word(At(r, 0, 0, 150, high), rate.ToString(), 64, Ink, TextAnchor.MiddleCenter, true, false);
+            var line = Word(At(r, 156, 0, W - 176, high), rate == 30 ? "Saves the most battery" : rate == 60 ? "Smooth, normal battery use" : rate == 90 ? "Smoother, more battery use" : "Smoothest, most battery use", 28, Lead, TextAnchor.MiddleLeft, false, false, true);
             shows.Add(() => { bool on = rate == Frames.Chosen; plate.color = on ? Fire : Color.white; number.color = on ? Color.white : Ink; line.color = on ? Color.white : Lead; });
-            OnTap(Flat(At(r, 0, 0, W, 260), Clear), () => { Saved.Rate = rate; settingsShow(); });
+            OnTap(Flat(At(r, 0, 0, W, high), Clear), () => { Saved.Rate = rate; settingsShow(); });
         }
-        Part(520, "In the fight"); const float Third = (1840 - 2 * Gap) / 3;
-        Switch(0, 590, "Damage numbers", "numbers", () => Texts.Numbers, on => Texts.Numbers = on); Switch(1, 590, "Status words", "words", () => Texts.Words, on => Texts.Words = on); Switch(2, 590, "Screen shake", "shake", () => FollowCam.Shaking, on => FollowCam.Shaking = on);
-        Part(780, "Screen"); Switch(0, 850, "Keep screen on", "keepon", () => Saved.KeepOn, on => Saved.KeepOn = on);
+        float y = first + step; Part(y, "In the fight"); y += under; const float Third = (1840 - 2 * Gap) / 3;
+        Switch(0, y, "Damage numbers", "numbers", () => Texts.Numbers, on => Texts.Numbers = on); Switch(1, y, "Status words", "words", () => Texts.Words, on => Texts.Words = on); Switch(2, y, "Screen shake", "shake", () => FollowCam.Shaking, on => FollowCam.Shaking = on);
+        if (Sound.Ready) { y += step - under; Part(y, Said("set.sound.head")); y += under; Switch(0, y, Said("set.sound"), "sound", () => Sound.On, on => Sound.On = on); Loud(y); } else y += high + Gap;          // without sound the vibration is one more line of the fight
+        Switch(Sound.Ready ? 2 : 0, y, Said("set.vibration"), "vibration", () => Sound.Vibration, on => { Sound.Vibration = on; if (on) Sound.Shiver(40, 160); }); y += step - under;
+        Part(y, "Screen"); y += under; Switch(0, y, "Keep screen on", "keepon", () => Saved.KeepOn, on => Saved.KeepOn = on); Smooth();
         settingsShow();
 
+        // How the last fight ran on this phone: two figures to read, nothing to touch.
+        void Smooth()
+        {
+            float w = 2 * Third + Gap; var r = At(all, 40 + Third + Gap, y, w, high); places["frames"] = r; Tile(r, w, high); Word(At(r, 36, 0, 340, high), Said("settings.frames"), 30, Ink, dark: false);
+            var middle = Word(At(r, 390, 0, 390, high), "", 32, Ink, TextAnchor.MiddleLeft, true, false); var slow = Word(At(r, 790, 0, w - 820, high), "", 32, Ink, TextAnchor.MiddleLeft, true, false);
+            string Ms(float ms) => ms.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+            shows.Add(() => { var last = FrameLog.Last; middle.text = last is { } a ? Said("settings.frames.middle", Ms(a.middle)) : Said("settings.frames.none"); slow.text = last is { } b ? Said("settings.frames.slow", Ms(b.slow)) : ""; });
+        }
+        // How loud: a rail for the finger. Without sound it is grey and does nothing.
+        void Loud(float y)
+        {
+            var r = At(all, 40 + Third + Gap, y, Third, high); places["volume"] = r; Tile(r, Third, high); var name = Word(At(r, 36, 0, 170, high), Said("set.volume"), 30, Ink, dark: false);
+            const float from = 220; float long_ = Third - from - 50; var rail = At(r, from, high / 2 - 6, long_, 12); Flat(rail, Hair).Round(6); var full = Flat(At(r, from, high / 2 - 6, long_, 12), Fire).Round(6); var dot = Flat(At(r, from, high / 2 - 22, 44, 44), Fire).Capsule(22);
+            shows.Add(() => { bool on = Sound.On; float v = Sound.Volume; full.color = dot.color = on ? Fire : Lead; name.color = on ? Ink : Lead; full.rectTransform.sizeDelta = new Vector2(Mathf.Max(12, long_ * v), 12); dot.rectTransform.anchoredPosition = new Vector2(from + long_ * v - 22, -(high / 2 - 22)); });
+            var finger = Flat(At(r, 0, 0, Third, high), Clear); finger.raycastTarget = true; var push = finger.gameObject.AddComponent<Rail>(); push.on = rail; push.act = v => { if (!Sound.On) return; Sound.Volume = Mathf.Round(v * 20) / 20; settingsShow(); };
+        }
         void Part(float y, string text) { Word(At(all, 40, y, 500, 44), text, 30, Ink, thick: true, dark: false); Flat(At(all, 40, y + 54, 1840, 1.5f), Hair); Flat(At(all, 40, y + 52, 56, 5), Fire); }
         Slab Tile(RectTransform r, float w, float h) { Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .22f)).Round(14).Soft(20); var plate = Flat(At(r, 0, 0, w, h), Color.white).Round(14); Flat(At(r, 0, 0, w, h), Hair).Round(14).Line(1.5f); return plate; }
         void Switch(int i, float y, string text, string name, Func<bool> get, Action<bool> set)
         {
-            var r = At(all, 40 + i * (Third + Gap), y, Third, 150); places[name] = r; Tile(r, Third, 150); Word(At(r, 36, 0, 300, 150), text, 30, Ink, dark: false);
-            var rail = Flat(At(r, Third - 120, 55, 84, 40), Lead).Capsule(20); var dot = Flat(At(r, Third - 115, 60, 30, 30), Color.white).Capsule(15); var word = Word(At(r, Third - 212, 0, 74, 150), "", 27, Lead, TextAnchor.MiddleRight, dark: false);
-            shows.Add(() => { bool on = get(); rail.color = on ? Fire : Hair; dot.rectTransform.anchoredPosition = new Vector2(on ? Third - 69 : Third - 115, -60); word.text = on ? "On" : "Off"; });
-            OnTap(Flat(At(r, 0, 0, Third, 150), Clear), () => { set(!get()); settingsShow(); });
+            var r = At(all, 40 + i * (Third + Gap), y, Third, high); places[name] = r; Tile(r, Third, high); Word(At(r, 36, 0, 300, high), text, 30, Ink, dark: false);
+            var rail = Flat(At(r, Third - 120, high / 2 - 20, 84, 40), Lead).Capsule(20); var dot = Flat(At(r, Third - 115, high / 2 - 15, 30, 30), Color.white).Capsule(15); var word = Word(At(r, Third - 212, 0, 74, high), "", 27, Lead, TextAnchor.MiddleRight, dark: false);
+            shows.Add(() => { bool on = get(); rail.color = on ? Fire : Hair; dot.rectTransform.anchoredPosition = new Vector2(on ? Third - 69 : Third - 115, -(high / 2 - 15)); word.text = on ? "On" : "Off"; });
+            OnTap(Flat(At(r, 0, 0, Third, high), Clear), () => { set(!get()); settingsShow(); });
         }
     }
 }

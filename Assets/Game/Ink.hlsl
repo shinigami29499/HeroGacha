@@ -2,7 +2,7 @@
 // A bit of it: never black, never thick. Everything that is drawn as an effect takes line and steps from here.
 #ifndef GAME_INK
 #define GAME_INK
-static const half3 InkFire = half3(.120, .014, .010), InkCold = half3(.008, .030, .130), InkHoly = half3(.170, .070, .018), InkLeaf = half3(.010, .070, .025), InkVenom = half3(.050, .010, .100);
+static const half3 InkFire = half3(.120, .014, .010), InkCold = half3(.008, .030, .130), InkHoly = half3(.170, .070, .018), InkLeaf = half3(.010, .070, .025);
 
 // What glows by itself keeps its own colour on every ground and in every weather. _Own, set by Weather: xyz what is added to the colour so that the weather's exposure and colour filter cancel out,
 // w how much more of a white ground it covers. All zero changes nothing. c is premultiplied, a how much of the ground it covers.
