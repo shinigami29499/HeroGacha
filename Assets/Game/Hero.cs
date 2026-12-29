@@ -249,6 +249,7 @@ public partial class Hero : Ranked
     {
         if (Lights) { Gleam(); return; } if (Close) return; var foe = target && target.Alive ? target : Pick(); if (!foe) return; shots++;
         var from = half == Half.Mor && Armed ? Frame.Spirit.Bow - Shift : transform.position + Aim * .55f + Vector3.up * .85f;          // her arrow leaves the bow
+        if (half == Half.Mor) Sound.Play(Cue.MorShot);
         switch (job)
         {
             case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, 1, BallWide, BallStacks)); break;

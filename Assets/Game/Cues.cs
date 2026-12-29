@@ -66,6 +66,7 @@ public static class Cues
         if (by == who || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Bleed) return null;
         if (by is Foe foe) return s.art == Fighter.Art.Crush ? null : s.shot ? Cue.FoeShotHit : foe.Giant ? Cue.GiantHit : Cue.FoeHit;
         if (by is not Hero hero || s.name is "dragon" or "dome blast" or "giant fist") return null; if (s.name == "star sent back") return Cue.FoeShotHit;
+        if (hero.half != Hero.Half.None) return Blow(s.pose) ?? (hero.half == Hero.Half.Eva ? Cue.EvaBlade : Cue.MorHit);
         return hero.job switch
         {
             Job.Warrior => s.pose is "linkick" or "linlow" or "linside" or "linknee" ? Cue.LinKick : Cue.LinPunch,
@@ -74,6 +75,18 @@ public static class Cues
             _ => null          // the heroes who are not in the game yet have no sounds
         };
     }
+    /// <summary>What a landed blow of Evamor sounds like, by the name of its move (Design/EVAMOR.md, "Names of the moves"). None: an ordinary blow of the sister.</summary>
+    public static Cue? Blow(string move) => move switch
+    {
+        "behind" => Cue.EvaWeak, "bite" or "claw" => Cue.WolfBite, "maul" => Cue.WolfMaul, "rend" => Cue.WolfRend,
+        "slam" => Cue.AngelSlam, "bash" => Cue.AngelBash, "cone" => Cue.AngelCone, "spear" => Cue.AngelFall, "beam" or "rain" => Cue.AngelHit, _ => null
+    };
+    /// <summary>What a move of Evamor sounds like when it begins. None: it is heard when it lands, or not at all.</summary>
+    public static Cue? Begins(string move) => move switch
+    {
+        "dash" => Cue.EvaDash, "parry" => Cue.EvaParry, "doom" => Cue.EvaDoom, "marked" => Cue.MorMark, "away" => Cue.MorAway, "dark" => Cue.MorDark, "volley1" or "volley2" or "volley3" => Cue.MorVolley,
+        "leap" => Cue.AngelLeap, "swap" => Cue.AngelSwap, "beam" => Cue.AngelBeam, "rain" => Cue.AngelRain, "heaven" => Cue.AngelHeaven, "smoke" => Cue.WolfSmoke, "howl" => Cue.WolfHowl, _ => null
+    };
     /// <summary>What a hero's ultimate begins with. The heroes who are not in the game yet have none.</summary>
     public static Cue? Ultimate(Job job) => job switch { Job.Warrior => Cue.LinLeap, Job.Healer => Cue.CelestiaCall, Job.Assassin => Cue.LielleGone, _ => null };
 
