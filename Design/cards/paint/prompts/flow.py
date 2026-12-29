@@ -83,13 +83,22 @@ TILES="JSON.stringify([...document.querySelectorAll('img[data-media-id]')].map(i
 def tiles():
     """[(id, title), ...] of the pictures now on the page, newest first."""
     r=cli('eval','--expression',TILES); t=json.dumps(r); m=re.search(r'\[\[.*\]\]',r.get('result',{}).get('result','') if isinstance(r.get('result'),dict) else str(r)); return json.loads(m[0]) if m else [('?',t[:300])]
+def menu():
+    """Opens the list of sizes. In a narrow panel Flow keeps the download inside "More options"."""
+    for _ in range(15):
+        s=snap()
+        if SIZE in s: return s
+        if 'Download media' in s: return click('Download media',then=SIZE)
+        if 'More options' in s: click('More options',then='Download media')
+        time.sleep(.5)
+    raise Stuck('no download on the page')
 def save(i,name):
     """Saves the original size of picture i as flow-full/<name>."""
-    out='D:/AnimeArt/HeroGacha/flow-full/'+name; cli('goto','--url',URL+'/edit/'+i,limit=40); s=click('Download media',then=SIZE)
+    out='D:/AnimeArt/HeroGacha/flow-full/'+name; cli('goto','--url',URL+'/edit/'+i,limit=40); s=menu()
     for _ in range(8):
         r=str(cli('download','--selector','@'+find(s,SIZE),'--path',out,limit=100))
         if os.path.exists(out): break
-        time.sleep(.6); s=click('Download media',then=SIZE)
+        time.sleep(.6); s=menu()
     if not os.path.exists(out): raise Stuck('download '+str(r)[:200])
     return os.path.getsize(out)
 if __name__=='__main__':
