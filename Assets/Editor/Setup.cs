@@ -67,7 +67,7 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set); Common(); Unquiet(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.OwnBodies) Sisters(); else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
+        Scene(hero, controller, set); Common(); Unquiet(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (IsveigMoves.OwnBody) Frost(); else AssetDatabase.DeleteAsset(Out + "/Resources/Isveig.prefab"); if (Hero.OwnBodies) Sisters(); else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
     }
 
@@ -78,6 +78,10 @@ public static class Setup
     /// <summary>The body of Lielle from Assets/Lielle (Tools/make_lielle.py), with the rapier in her hand; the rest as for Celestia.</summary>
     [MenuItem("Game/Build Lielle")]
     public static void Assassin() => Heroine("Assets/Lielle", "Lielle");
+
+    /// <summary>The body of Isveig from Assets/Isveig (Tools/make_isveig.py), with an axe in each hand and the long chains for the throws; the rest as for Celestia.</summary>
+    [MenuItem("Game/Build Isveig")]
+    public static void Frost() => Heroine("Assets/Isveig", "Isveig");
 
     /// <summary>The two bodies of Evamor from Assets/Eva and Assets/Mor (Tools/make_evamor.py), with the plain shapes of their weapons on the bones that are made for them; the rest as for Celestia.</summary>
     [MenuItem("Game/Build Evamor")]
@@ -97,6 +101,17 @@ public static class Setup
         }
     }
 
+    /// <summary>What hangs on Isveig (Dangle) and the long chains of her throws (ChainLinks). The link lies beside the body as a file of its own.</summary>
+    static void Fetter(GameObject go, string from, string name)
+    {
+        if (!go.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Drake_0")) return; go.AddComponent<Dangle>(); string file = from + "/Link.fbx"; if (!File.Exists(file)) return;
+        if (AssetImporter.GetAtPath(file) is ModelImporter { isReadable: false } m) { m.isReadable = true; m.SaveAndReimport(); }
+        var shape = AssetDatabase.LoadAssetAtPath<GameObject>(file)?.GetComponentInChildren<MeshFilter>(); if (!shape) { Debug.LogError($"{name}: no mesh in {file}"); return; }
+        var o = new GameObject("Chains") { layer = go.layer }; o.transform.SetParent(go.transform, false); o.AddComponent<MeshFilter>(); var r = o.AddComponent<MeshRenderer>(); r.enabled = false;
+        r.sharedMaterial = Mat($"{name}-Link", "Game/Toon", x => { x.SetColor("_Tint", new Color(.56f, .82f, .94f)); x.SetColor("_Shade", new Color(.62f, .72f, .92f)); x.SetColor("_Rim", new Color(.85f, .97f, 1, .8f)); x.SetFloat("_Painted", 1); x.SetFloat("_Fighter", 1); x.SetFloat("_Line", .45f); x.renderQueue = 2010; });
+        var chains = go.AddComponent<ChainLinks>(); chains.link = shape.sharedMesh; chains.shown = r;
+    }
+
     static void Heroine(string from, string name)
     {
         string folder = Out + "/" + Path.GetFileName(from); if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first"); if (!File.Exists(from + "/Hero.fbx")) { Debug.LogError(from + "/Hero.fbx is missing"); return; }
@@ -104,7 +119,7 @@ public static class Setup
         try
         {
             Vrm.Of = from; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
-            go = Body(body, name, false, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); Arm(go, from, name); var hero = go.AddComponent<Hero>(); hero.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); hero.maxHealth = 100; go.SetActive(false);
+            go = Body(body, name, false, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); Arm(go, from, name); Fetter(go, from, name); var hero = go.AddComponent<Hero>(); hero.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); hero.maxHealth = 100; go.SetActive(false);
             PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/" + name + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log(name + " is ready");
         }
         finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }

@@ -79,6 +79,9 @@ public class Dangle : MonoBehaviour
         }
     }
 
+    /// <summary>The free end of the short chain behind an axe, in the world.</summary>
+    public Vector3 End(bool left) { foreach (var s in all) if (s.axe == (left ? 0 : 1)) return s.now[^1]; return axes != null ? axes.Tail(left) : transform.position; }
+
     /// <summary>Out of the legs, each a round limb; more: metres of room that is kept besides.</summary>
     void Off(ref Vector3 p, float wide, float more)
     {
