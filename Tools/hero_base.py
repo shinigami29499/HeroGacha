@@ -731,6 +731,21 @@ def soft_profile(lips_=.0030, chin_=.0016, fold_=.0010):
         for k in keys: k.data[i].co += d
         me.vertices[i].co = keys[0].data[i].co
     print("PROFILE mouth %.4f chin %.4f from %d corners" % (mouth, low, len(rim)))
+    if FORM == 2: round_jaw()
+
+def round_jaw(tuck=.0028, tip=.0042, full=.0042, broad=.22):
+    """The jaw of the common base (owner, 29 December 2026, on the first look at the new Lin: "a bit more inwward chin", "a bit round a chin on right side"): the chin goes back a little, its tip is broader, and the line from the cheek to the chin is a bow instead of a straight edge, also seen from above.
+    In the face and in every expression. tuck: chin and jaw to the back; tip: the point of the chin alone; full: how far the bow stands out; broad: the chin wider by this part. Metres of the grown face."""
+    me, turn = face.data, face.matrix_world.inverted().to_3x3(); keys = me.shape_keys.key_blocks; at = [face.matrix_world @ k.co for k in keys[0].data]
+    low = min(at[i].z for p in me.polygons if "_Face_00_SKIN" in me.materials[p.material_index].name for i in p.vertices); hill = lambda x, mid, wide: math.exp(-((x - mid) / wide) ** 2)
+    for i, p in enumerate(at):
+        x, h = abs(p.x), p.z - low
+        if h > .10 or p.y > .02: continue
+        front = step(.02, -.045, p.y); bow = full * hill(h, .026, .022) * hill(x, .040, .024) * step(0, -.04, p.y) * step(0, .012, x); wide = broad * hill(h, .006, .016) * math.exp(-(x / .034) ** 4) * front
+        d = turn @ Vector((math.copysign(.95 * bow, p.x) + p.x * wide, tuck * step(.040, .004, h) * step(.085, .010, x) * front + .25 * bow + tip * hill(x, 0, .016) * hill(h, .008, .014) * front, 0))
+        for k in keys: k.data[i].co += d
+        me.vertices[i].co = keys[0].data[i].co
+    print("JAW chin %.4f" % low)
 
 def save(iris):
     """Lists, eyes and the FBX. iris(grey): colours of the eyes from their light and dark."""
