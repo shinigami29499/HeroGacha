@@ -32,7 +32,7 @@ public partial class Hero
     public const float VeilHold = 3, VeilWide = 2.6f, VeilTime = 5, VeilSlow = .40f; public const int VeilVolleys = 3;          // Black Veil: the enemy is held; the smoke
     const float HopSpeed = 16, Beside = .95f, Pressed_ = 2.2f, ArrowFlies = .40f, VolleyDraw = .20f, VolleyFlies = .35f, CallDraw = .35f, VolleyEach = .55f, Rises = .55f, Slams_ = .25f;          // metres a second of her own dashes; so far from an enemy they end; so near somebody is on Mor; seconds of the flights, between two volleys, of the way up and of the way down
     static readonly Strike
-        Behind_ = new() { name = "hit2", pose = "behind", windup = .18f, hold = .16f, recover = .24f, damage = 12, freeze = .16f, push = 3, heavy = true, single = true, sure = true, weight = 2, far = 1.2f },
+        Behind_ = new() { name = "hit2", pose = "behind", windup = .18f, hold = .16f, recover = .24f, damage = 12, freeze = .16f, push = 3, heavy = true, single = true, sure = true, weight = 2, far = 2.2f },
         Volley_ = new() { name = "black veil", great = true, damage = 16, freeze = .06f, push = 1, weight = 1 },
         CallBlow = new() { name = "call her down", great = true, damage = 30, freeze = .14f, push = 5, heavy = true, weight = 3 };
     // Calls that only look: nothing of them strikes by itself.
@@ -140,8 +140,8 @@ public partial class Hero
     /// <summary>Turned Blade: the blow is turned aside, she comes out behind whoever struck.</summary>
     void Turn_(Fighter by)
     {
-        Turns++; Texts.Say(this, Texts.Parry, Texts.Event); Sound.Play(Cue.Block); Acts("parry", 0, by.transform.position, by); Frame.Spirit?.Meet(by.Drawn + Vector3.up * .8f); by.Grant(Source.TurnedBlade, this, Trait.Defense, -ParryStacks, ParryTime); by.Stagger(Vector3.zero, ParryStun);
-        var to = At_(by, true); Hop_(() => to, .22f, true, () => { if (!by || !by.Alive) return; chosen = by; look_ = 1; answering = aimed = true; Safe = true; Attack(Behind_, by); });
+        Turns++; Texts.Say(this, Texts.Parry, Texts.Event); Acts("parry", 0, by.transform.position, by); Frame.Spirit?.Meet(by.Drawn + Vector3.up * .8f); by.Grant(Source.TurnedBlade, this, Trait.Defense, -ParryStacks, ParryTime); by.Stagger(Vector3.zero, ParryStun);
+        var to = At_(by, true); var off = to - Flat(by.transform.position); Hop_(() => by ? Court_(Flat(by.transform.position) + off) : to, .22f, true, () => { if (!by || !by.Alive) return; chosen = by; look_ = 1; answering = aimed = true; Safe = true; Attack(Behind_, by); });
     }
     /// <summary>Mor has marked this enemy: Eva shakes off everything that holds her and dashes there.</summary>
     void Follow_(Ranked foe)
@@ -166,7 +166,7 @@ public partial class Hero
         int me = Scene_(); Ranked foe = Prize ? Prize : told && Foe.Crusher ? Foe.Crusher : Thickest_(transform.position, 99, VeilWide, out _); if (!foe) { Power = 1; Over_(me); yield break; }
         Veils++; var mor = Twin; int hers = mor.Scene_(); float run = HopTime(Flat(foe.transform.position - transform.position).magnitude); Acts("doom", run, foe.transform.position, foe); bool there = false; Hop_(() => foe ? At_(foe, false) : Flat(transform.position), run, true, () => there = true); while (On_(me) && !there) yield return null;
         if (!On_(me) || !foe || !foe.Alive) { if (foe == null || !foe.Alive) foe = Alive ? Thickest_(transform.position, 6, VeilWide, out _) : null; if (!foe || !Alive) { Over_(me); mor.Over_(hers); yield break; } }
-        foe.Stand(VeilHold); chosen = foe; look_ = 1; Over_(me); mor.StartCoroutine(mor.Volleys_(hers, Flat(foe.transform.position)));
+        foe.Stand(VeilHold); chosen = foe; look_ = 1; Over_(me); Sign(EvamorMoves.Dooms, .7f, true); mor.StartCoroutine(mor.Volleys_(hers, Flat(foe.transform.position)));
     }
     IEnumerator Volleys_(int me, Vector3 at)
     {

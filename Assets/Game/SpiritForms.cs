@@ -147,7 +147,8 @@ public static partial class SpiritArt
 
     static void Turning(One w)
     {
-        if (w.who && w.age < Swaps) w.at = Fighter.Spot_(w.who); float t = w.age, shut = S(0, Swaps * .85f, t), open = S(Swaps + .10f, Turns, t), head = Out(t / (Swaps * 1.2f)); bool dark = !w.white; const int Long = 26;
+        if (w.who && w.age < Swaps && !w.broke) { var to = Fighter.Spot_(w.who); if ((to - w.at).magnitude > .8f) w.broke = true; else w.at = to; }          // whoever leaps out of it leaves it behind
+        float t = w.age, shut = S(0, Swaps * .85f, t), open = S(Swaps + .10f, Turns, t), head = Out(t / (Swaps * 1.2f)); bool dark = !w.white; const int Long = 26;
         Shell(w.at, w.wide * (1 + .35f * open), w.size * (1 + .15f * open), dark, shut, open, w.own);
         for (int side = 0; side < 3; side++) { for (int k = 0; k < Long; k++) { float s = Mathf.Lerp(S(Swaps, Turns, t), head, k / (Long - 1f)), a = w.own + side * 2.094f + s * 8 + t * 3, r = w.wide * (1.05f - .35f * s) * (1 + .4f * open); way[k] = w.at + new Vector3(Mathf.Cos(a) * r, .05f + w.size * 1.02f * s, Mathf.Sin(a) * r); } Stream(Long, .15f, dark, S(.45f, 1, open), w.own + side * 3); }
         float o = t - Swaps; if (o <= 0) return; if (dark) { Tongues(w.at + Vector3.up * w.size * .4f, 8, w.wide * 1.7f, .26f, true, false, o / (Turns - Swaps), w.own); Flies(w.at + Vector3.up * .5f, 12, 2, 2.2f, 2.4f, o, .6f, w.own, .055f); } else { Feathers(w.at, 12, w.wide * 2.0f, w.size * 1.1f, o, .62f, w.own, .11f); Flies(w.at + Vector3.up * .8f, 10, 1, 2.0f, 2.2f, o, .6f, w.own, .055f); }

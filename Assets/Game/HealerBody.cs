@@ -109,7 +109,7 @@ public class HealerBody
             leg[i, 0] = B(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg); leg[i, 1] = B(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); leg[i, 2] = B(i == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
         }
         neckRest = back * neck.rotation; headRest = back * head.rotation; chestRest = back * chest.rotation;
-        if (staff) { staffRest = back * staff.rotation; offset = back * (staff.position - hand[0].position); if (finger[0, 0]) { offset.x = Hollow.x / HandSize; offset.y = Hollow.y / HandSize; } }
+        if (staff) { staffRest = back * staff.rotation; offset = back * (staff.position - hand[0].position); if (finger[0, 0]) { float size = Builds.Of(body).hand; offset.x = Hollow.x / size; offset.y = Hollow.y / size; } }
         handScale = hand[0].lossyScale.x;
     }
 
@@ -339,7 +339,7 @@ public class HealerBody
     };
     static Vector4 Curl(float degrees) => new(0, 0, Mathf.Sin(degrees * Mathf.Deg2Rad / 2), Mathf.Cos(degrees * Mathf.Deg2Rad / 2));
     /// <summary>From the wrist to the middle of the shaft in the closed left hand, metres in the fight, sideways and up; along the shaft she holds it where the model does.</summary>
-    static readonly Vector2 Hollow = new(-.0747f, -.0246f); const float HandSize = 1.02f;          // HandSize: the hand in the fight against the grown one (Joints.cs)
+    static readonly Vector2 Hollow = new(-.0747f, -.0246f);
     readonly Transform[,] finger = new Transform[2, 15]; readonly Quaternion[,] fingerRest = new Quaternion[2, 15];
 
     /// <summary>Closes a hand round the staff. much: 0 as the pose has the fingers .. 1 closed.</summary>

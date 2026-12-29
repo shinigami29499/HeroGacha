@@ -4,7 +4,7 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
 - **Held by:** Motion lead, orca_session_id:0a415650-2394-4574-b617-1dee4d9b199c, since 29 December 2026, 12:30.
-- **Now:** Evamor and Celestia's own body are out with 1.27. Skirts lie over a raised knee (`Teams/work/fine-cloth.md`, `claude/fine-cloth`), waiting for a Unity turn. The branch also holds the cloth and hair code for Nashira; her model stays on `claude/motion-nashira`.
+- **Now:** two things. (1) `claude/fine-cloth` `550cfa7d`: skirts over a raised knee and Celestia's closed robe with her new body (`Teams/work/fine-cloth.md`, `Teams/work/closed-robe.md`); done in the simulator, waits for the Unity window from the release lead. (2) Evamor's second design on `claude/evamor-2-moves` (`Teams/work/evamor-2.md`); moves done in the simulator, the new bodies are with the Model lead. After both: how every hero stands and moves, better for the PC (owner, 29 December: better forms).
 - **Status at closing time (29 December, 06:26). Everything is committed and pushed; this note is newest on `claude/motion-nashira`.**
   - `claude/motion-critical` `9093e0c8`: my part of 1.26 (Lielle, critical blows, Celestia's mended stance, Lielle's defeat). Joined into `claude/stacks` (fight lead, `34df84a9` or newer), which is the base from now on.
   - `claude/motion-127` `5bd1956b`: the same plus Celestia's critical push, softer sleeve and new sleeve lining. For 1.27, simulator only.
@@ -13,7 +13,7 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
   - Lielle's defeat: seen in Unity on `ec2522ac` and accepted by the design lead, hair included (`work/motion/unity-126/late/lielle-end`). The grey inner side of her hair gets strand lines from the model lead; do not change the fall.
   - **The one next step:** in the next Unity turn run `unity.sh falls` (`work/motion/unity-126`) on `claude/stacks`, for Lin's defeat and an enemy's, whose legs change too. `Tools/live.sh` has changed there: "build" makes Lielle's body itself, "dress" is only Celestia; check the `lielle` step in `falls` against that first.
 - **Running programs, workers:** none.
-- **Next step:** the Unity turn for the skirts. Then Celestia's closed robe (`Teams/work/closed-robe.md`): the code is on `claude/fine-cloth`, the body comes from the Model lead. Later: Lielle's head at rest leans up to 4.5 degrees (`OWN=1 straight 0 1 mixed 40`).
+- **Next step:** the Unity turn for `claude/fine-cloth`, then Mor's tail of flame and her skirt without legs, then the Unity turn for Evamor. Later: Lielle's head at rest leans up to 4.5 degrees (`OWN=1 straight 0 1 mixed 40`).
 
 ## Who owns what
 

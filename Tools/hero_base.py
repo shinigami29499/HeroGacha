@@ -431,6 +431,9 @@ for k in "LR": SIZES |= {f"{k}_Shoulder": .84, f"{k}_UpperArm": .78, f"{k}_Lower
 LESS = .25                                             # less chibi (owner, 27 December 2026): so far do trunk and limbs go from the old short build towards the grown one; head, hands and hair stay
 def longer(v): return round(v + (1 - v) * LESS, 2)
 SIZES = {"J_Bip_" + k: v if k in ("C_Head", "L_Hand", "R_Hand") else longer(v) for k, v in SIZES.items()} | {"Hair_tail_0": .98}
+FORM = globals().get("FORM", 1)                         # 2: the form for the PC (owner, 29 December 2026: five and a half heads), longer legs, a shorter slim trunk, smaller hands and feet. The builder sets it before it runs this file; Joints.cs needs the same numbers.
+if FORM == 2:
+    LESS = .62; SIZES = {"J_Bip_C_" + k: v for k, v in dict(Hips=.95, Spine=.86, Chest=.89, UpperChest=.92, Neck=.92, Head=1.18).items()} | {f"J_Bip_{s}_{k}": v for s in "LR" for k, v in dict(Shoulder=.92, UpperArm=.90, LowerArm=.90, Hand=.90, UpperLeg=.88, LowerLeg=.88, Foot=.94).items()} | {"Hair_tail_0": .98}
 
 def place(b):
     up = b.parent and SMALL[b.parent.name]; at = JOINT[b.name]; size = SIZES.get(b.name, up[1] if up else 1)
@@ -461,16 +464,19 @@ def curve(x, xs, ys):
     return float((1 + 2 * u) * (1 - u) ** 2 * ys[i] + u * (1 - u) ** 2 * h * g[i] + u * u * (3 - 2 * u) * ys[i + 1] + u * u * (u - 1) * h * g[i + 1])
 def small_trunk(p):
     z = p.z; wide = curve(z, [.80, .90, 1.07, 1.21, 1.32, 1.42], [1.00, 1.02, .97, .99, .90, .80]); deep = curve(z, [.80, .90, 1.07, 1.21, 1.32, 1.42], [1.0, 1.0, .98, .95, .90, .82])
+    if FORM == 2: wide = curve(z, [.80, .90, 1.07, 1.21, 1.32, 1.42], [.97, .97, .90, .94, .91, .84]); deep = curve(z, [.80, .90, 1.07, 1.21, 1.32, 1.42], [.96, .96, .92, .94, .91, .84])
     return Vector((p.x * wide, .012 + (p.y - .012) * deep, curve(z, TZ, SZ)))
 def small_leg(p):
     s = 1 if p.x > 0 else -1; J, Q = [JOINT[f"J_Bip_L_{n}"] for n in ("Foot", "LowerLeg", "UpperLeg")], [stand("L_" + n) for n in ("Foot", "LowerLeg", "UpperLeg")]
     z = p.z; zs, qs = [0] + [j.z for j in J], [0] + [q.z for q in Q]
     k = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.14, 1.12, 1.02, .97, .90, .90, .92]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.0, 1.0, .98, .95, .92, .94, .98])
+    if FORM == 2: k = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.03, 1.02, .96, .93, .88, .90, .94]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [.97, .97, .94, .92, .90, .93, .98])
     yg, yq = float(np.interp(z, zs, [J[0].y] + [j.y for j in J])), float(np.interp(z, zs, [Q[0].y] + [q.y for q in Q]))
     return Vector((s * (Q[2].x + .006 * step(.70, .35, z) + (abs(p.x) - J[2].x) * k), yq + (p.y - yg) * ky, curve(z, zs, qs)))
 def small_arm(p):
     s = 1 if p.x > 0 else -1; J, Q = [JOINT[f"J_Bip_L_{n}"] for n in ("Shoulder", "UpperArm", "LowerArm", "Hand")], [stand("L_" + n) for n in ("Shoulder", "UpperArm", "LowerArm", "Hand")]
     x = abs(p.x); k = curve(x, [.06, .11, .20, .33, .42, .56, .60], [.92, .98, 1.02, 1.00, 1.10, 1.12, 1.06])
+    if FORM == 2: k = curve(x, [.06, .11, .20, .33, .42, .56, .60], [.92, .95, .96, .94, .98, .99, .94])
     return Vector((s * curve(x, [j.x for j in J], [q.x for q in Q]), Q[1].y + (p.y - J[1].y) * k, Q[1].z + (p.z - J[1].z) * k))
 def small_panel(p):
     top = small_trunk(Vector((p.x, p.y, 1.0))).z; s = 1 if p.x > 0 else -1; x = abs(p.x)
@@ -554,7 +560,7 @@ def finish(one, name, low):
         if not any(p.material_index == i for p in one.data.polygons): one.data.materials.pop(index=i)
     for g in [g for g in one.vertex_groups if g.name not in known]: one.vertex_groups.remove(g)
     paint(one, seen(one, low))
-    print("RED", name, len(one.data.polygons), "faces, open edges", open_edges, "materials", [m.name for m in one.data.materials])
+    print("RED", name, len(one.data.polygons), "faces,", sum(len(p.vertices) - 2 for p in one.data.polygons), "triangles, open edges", open_edges, "materials", [m.name for m in one.data.materials])
     one.name = one.data.name = name
 
 def both():
@@ -711,6 +717,20 @@ def round_chin(DOWN=.0047, UP=.0026, WIDE=.049):
     me.attributes.remove(me.attributes["keep_n"])
     me.normals_split_custom_set(out)
     print("SHAPE mouth %.4f chin %.4f, edges cut %d, new corners bent %d, faces %d" % (mouth, low, len(edges), bent, len(me.polygons)))
+
+def soft_profile(lips_=.0030, chin_=.0016, fold_=.0010):
+    """Seen from the side the face ran in one straight line from the nose back to the chin (owner: "when she facing enemy direction horizontal to her. then her head look weird"). Lips and chin get a small bow, the hollow under the lip a small dip; from the front nothing changes.
+    In the face and in every expression. Call after round_chin()."""
+    me, turn = face.data, face.matrix_world.inverted().to_3x3(); keys = me.shape_keys.key_blocks; at = [face.matrix_world @ k.co for k in keys[0].data]
+    skin = {i for p in me.polygons if "_Face_00_SKIN" in me.materials[p.material_index].name for i in p.vertices}; low = min(at[i].z for i in skin)
+    inside = {i for p in me.polygons if "FaceMouth" in me.materials[p.material_index].name for i in p.vertices}; rim = [at[i].z for i in skin if abs(at[i].x) < .016 and at[i].y < -.06 and any((at[i] - at[j]).length < .0006 for j in inside)]
+    mouth = sum(rim) / len(rim) if rim else low + .040; hill = lambda x, mid, wide: math.exp(-((x - mid) / wide) ** 2)
+    for i, p in enumerate(at):
+        d = (lips_ * hill(p.z, mouth, .0085) - fold_ * hill(p.z, mouth - .0125, .0045)) * hill(p.x, 0, .017) + chin_ * hill(p.z, low + .010, .009) * hill(p.x, 0, .020)
+        d = turn @ Vector((0, -d * step(-.03, -.06, p.y), 0))
+        for k in keys: k.data[i].co += d
+        me.vertices[i].co = keys[0].data[i].co
+    print("PROFILE mouth %.4f chin %.4f from %d corners" % (mouth, low, len(rim)))
 
 def save(iris):
     """Lists, eyes and the FBX. iris(grey): colours of the eyes from their light and dark."""

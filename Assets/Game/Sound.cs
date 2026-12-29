@@ -7,7 +7,7 @@ public class Sound : MonoBehaviour
 {
     const int Most = Cues.Most; const float Fade = .08f; static Sound one; static List<AudioClip>[] clips;
     readonly AudioSource[] voices = new AudioSource[Most]; readonly int[] what = new int[Most]; readonly float[] leaves = new float[Most], loud = new float[Most], last = new float[Cues.All.Length]; readonly int[] before = new int[Cues.All.Length];
-    readonly float[] heat = new float[Cues.All.Length]; float great, breath;
+    readonly float[] heat = new float[Cues.All.Length]; float great, breath; bool filmed; readonly List<(Cue cue, float left, Hero who)> soon = new();          // soon: sounds of moves that have begun and not yet landed, in the time of the fight
     /// <summary>One of the great sounds is playing: the others step back.</summary>
     public static bool Great => one && Now < one.great;
     /// <summary>The world holds its breath: music and surroundings are silent for so many seconds and then come back softly. For the moment before a great result.</summary>
@@ -36,6 +36,7 @@ public class Sound : MonoBehaviour
     static void Begin()
     {
         if (one || !Ready) return; on = On; volume = Volume; var go = new GameObject("Sound"); DontDestroyOnLoad(go); one = go.AddComponent<Sound>();
+        Hero.Acted += h => Cues.Moves(h.Act, h.ActFor, (cue, wait) => { if (wait <= 0) Play(cue); else one.soon.Add((cue, wait, h)); }); Hero.Formed += (_, old, now) => Play(Cues.Forms(old, now));
         for (int i = 0; i < Most; i++) { var v = one.voices[i] = go.AddComponent<AudioSource>(); v.playOnAwake = false; v.spatialBlend = 0; } for (int i = 0; i < Cues.All.Length; i++) { one.last[i] = -9; one.before[i] = -1; } Guard(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) => Guard();
     }
     /// <summary>The ear of the scene gets the limit; every scene has a new one.</summary>
@@ -55,7 +56,9 @@ public class Sound : MonoBehaviour
     public static void Hush(Cue cue) { if (one) Played?.Invoke("stop " + cue, 1, 0); if (one) for (int i = 0; i < Most; i++) if (one.what[i] == (int)cue && one.leaves[i] <= 0 && one.voices[i].isPlaying) one.leaves[i] = Fade; }
     void Update()
     {
+        if (filmed != Time.captureFramerate > 0) { filmed = !filmed; great = breath = 0; for (int i = 0; i < last.Length; i++) last[i] = -9; }          // another clock from now on (Now): times of the old one would keep sounds silent
         if (Fx.Paused) Hush(Cue.CrushRise);          // the fight stands still, so nothing may go on rising
+        for (int i = soon.Count - 1; i >= 0; i--) { var (cue, left, who) = soon[i]; left -= Time.deltaTime; if (left > 0 && who && who.Alive) { soon[i] = (cue, left, who); continue; } soon.RemoveAt(i); if (who && who.Alive) Play(cue); }
         for (int i = 0; i < Most; i++) if (leaves[i] > 0) { leaves[i] -= Time.unscaledDeltaTime; if (leaves[i] <= 0) voices[i].Stop(); else voices[i].volume = volume * loud[i] * leaves[i] / Fade; }
     }
 

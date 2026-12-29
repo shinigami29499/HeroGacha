@@ -20,7 +20,7 @@ public partial class Hero
     public const float WingsTime = 3;          // Under Her Wings
     public const float StarFar = 8, StarCore = 1, StarWide = 2.8f, StarStun = Defence.Held;          // Falling Star
     const float Mist = .35f, HuntEach = .17f, HuntHits = .10f, HowlAfter = .45f, RainAfter = .45f, RainEach = .5f, WingsAfter = .5f, StarAfter = .7f, BashSpeed = 11, BashRest = 3;          // seconds and metres a second of the pictures
-    const int HuntWell = 3;          // AUTO hunts for so many strikes
+    const int HuntWell = 2;          // AUTO hunts for so many strikes
 
     static readonly Strike
         Rend_ = new() { name = "moonless night", great = true, damage = 14, freeze = .05f, push = 1, weight = 2, bleed = HuntBleed },
@@ -107,7 +107,7 @@ public partial class Hero
 
     void Swap_()
     {
-        Swaps++; float share = Share; int me = Scene_(); landed_ = 0; if (Form == Form.Bow) { swapLeft = SpearFor; Wear_(Form.Spear, Kit.Spear, share); Acts("swap", .3f, transform.position); StartCoroutine(Stirs2_(me)); return; }
+        Swaps++; float share = Share; int me = Scene_(); landed_ = 0; if (Form == Form.Bow) { swapLeft = SpearFor; Wear_(Form.Spear, Kit.Spear, share); Acts("swap", .3f, transform.position); Sign(EvamorMoves.Takes, .5f, true); StartCoroutine(Stirs2_(me)); return; }
         swapLeft = BowFor; Wear_(Form.Bow, Kit.Bow, share); var to = Rear_(); float t = HopTime(Flat(to - transform.position).magnitude) + .08f; Acts("swap", t, to); Breakaway(); casting = true; Hop_(() => to, t, true, () => StartCoroutine(Rains_(me)));
     }
     IEnumerator Stirs2_(int me) { yield return new WaitForSeconds(.3f); Over_(me); }
