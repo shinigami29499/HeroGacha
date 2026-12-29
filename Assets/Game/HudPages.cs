@@ -22,25 +22,23 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the pause menu
 
-    /// <summary>At the right, under the right thumb, straight on the soft picture of the fight, which darkens towards that side: where to go as large tiles, what is done now and then as small ones, Resume at the foot under the thumb.
-    /// The fight, made soft, stays seen at the left, with the version and the notice of a new one.</summary>
     /// <summary>The menu of a fight (owner, 30 December 2026: "bad pause menu"): the fight that waits stands at the left, the team with its health, the rounds of the chapter and its enemies; the ways are dark tiles in one column at the right.</summary>
     void Menu()
     {
-        const float high = PageH - 70, Tile = 170, Between = 14;
-        var r = Whole(pages, "Pause"); menu = r; menuBack = Draw(Whole(r, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.62f, .66f, .74f)); menuBack.raycastTarget = true;
+        const float high = PageH - 70, Tile = 228, Between = 14;
+        var r = Whole(pages, "Pause"); menu = r; menuBack = Behind_Fight(r);
         // Beside a camera hole or round corners the column and the notice stand further in.
         float unit = PageH / Screen.height, wide = Screen.width * unit; float left = EdgeL, right = EdgeR;
         float w = Mathf.Clamp(wide * .40f, 900, 1000), one_ = (w - Between) / 2;
         var p = Box(r, new Vector2(1, .5f), -right, 0, w, high, new Vector2(1, .5f));
         NewsWay(p, w - 240, 0, 240, 68); HomeWay(p, w - 240 - 100, 0, 68);
         float lw = wide - left - right - w - 80;
-        Word(At(r, left, 170, 500, 90), "Paused", 72, Color.white, thick: true, dark: false); menuSub = Word(At(r, left, 262, lw, 44), "", 34, Pale, dark: false); pauseAt = At(r, left, 322, lw, 700);
+        Word(At(r, left, EdgeT + 96, 500, 90), "Paused", 72, Color.white, thick: true); menuSub = Word(At(r, left, EdgeT + 190, lw, 48), "", 40, Color.white, thick: true); pauseAt = At(r, left, EdgeT + 256, lw, 700);
         NewNotice("pause", menu, Vector2.zero, Vector2.zero, new Vector2(left, EdgeB), Mathf.Min(1140, lw));
-        BackOn(r, "pauseback", "", () => Open("")); Word(At(r, left + 156, EdgeT, 600, 72), Updates.Installed, 28, Pale);
+        BackOn(r, "pauseback", "", () => Open("")); float said = Wide(Updates.Installed, 32) + 40; Flat(At(r, left + 150, EdgeT + 12, said, 56), A(Night, .7f)).Capsule(28); Word(At(r, left + 150, EdgeT + 12, said, 56), Updates.Installed, 32, Color.white, TextAnchor.MiddleCenter, dark: false);
 
         // Where to go, and now and then help, the settings, the weather and a new start. The weather's tile puts the five weathers in the place of all tiles.
-        usual = At(p, 0, 120, w, 4 * Tile + 3 * Between); skies = At(p, 0, 120, w, 4 * Tile + 3 * Between); var row = new List<(string name, Action<RectTransform> face, string text, string note, Action act)>();
+        usual = At(p, 0, 100, w, 4 * Tile + 3 * Between); skies = At(p, 0, 100, w, 4 * Tile + 3 * Between); var row = new List<(string name, Action<RectTransform> face, string text, string note, Action act)>();
         int heroes = Everybody().Count; row.Add(("heroes", t => Sign(At(t, 8, 8, 64, 64), "heroes", Fire), "Heroes", heroes == 1 ? "1 hero" : $"{heroes} heroes", () => Open("heroes")));
         row.Add(("playground", t => Sign(At(t, 8, 8, 64, 64), "fist", Fire), "Playground", "Try a hero", () => Try(Playground.Who)));
         if (HelpWay) row.Add(("help", t => Word(At(t, 0, 0, 80, 80), "?", 64, Fire, TextAnchor.MiddleCenter, true, false), "Help", "", () => Open("help")));
@@ -52,10 +50,10 @@ public partial class Hud
         {
             var (name, face, text, note, act) = row[i]; bool last = i == row.Count - 1 && i % 2 == 0; float tile = last ? w : one_; var t = MenuTile(usual, i % 2 * (one_ + Between), i / 2 * (Tile + Between), tile, Tile, name, act, Slate, 24, out _);
             var sign = At(t, 30, (Tile - 80) / 2, 80, 80); if (face != null) face(sign); else skyNow = sign;
-            if (text != "") Named_(t, tile, text, note); else skyName = Word(At(t, 134, 60, tile - 150, 50), "", 40, Color.white, TextAnchor.MiddleLeft, true, false);
+            if (text != "") Named_(t, tile, text, note); else skyName = Word(At(t, 134, (Tile - 50) / 2, tile - 150, 50), "", 40, Color.white, TextAnchor.MiddleLeft, true, false);
         }
         if (places.TryGetValue("settings", out var set)) places["settingsarea"] = set;
-        void Named_(RectTransform t, float tile, string text, string note) { Word(At(t, 134, note == "" ? 60 : 36, tile - 150, 50), text, (int)Mathf.Min(40, 40 * (tile - 150) / Wide(text, 40)), Color.white, TextAnchor.MiddleLeft, true, false); if (note != "") Word(At(t, 134, 96, tile - 150, 38), note, 28, Pale, TextAnchor.MiddleLeft, dark: false); }
+        void Named_(RectTransform t, float tile, string text, string note) { float y = (Tile - (note == "" ? 50 : 98)) / 2; Word(At(t, 134, y, tile - 150, 50), text, (int)Mathf.Min(40, 40 * (tile - 150) / Wide(text, 40)), Color.white, TextAnchor.MiddleLeft, true, false); if (note != "") Word(At(t, 134, y + 60, tile - 150, 38), note, 28, Pale, TextAnchor.MiddleLeft, dark: false); }
 
         var plates_ = new Slab[5]; var marks = new RectTransform[5];
         for (int i = 0; i < 5; i++)
@@ -77,21 +75,47 @@ public partial class Hud
         Orange(p, w - MainW, high - MainH, true, "resume", "Resume", () => Open(""), "play");
     }
 
-    /// <summary>The fight that waits, anew at every opening of the menu: the heroes with their health, the rounds of the chapter and who comes against them.</summary>
+    /// <summary>The soft picture of the fight, darkened twice, so that it never reads as a flat pale sheet (gamer review, 30 December 2026: "as if a background were missing"). Returns the picture; the dark lies over it.</summary>
+    Slab Behind_Fight(RectTransform page)
+    {
+        var back = Draw(Whole(page, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.42f, .45f, .55f)); back.raycastTarget = true; Flat(Whole(page, "Dark"), A(Night, .45f)); return back;
+    }
+
+    /// <summary>The fight that waits, anew at every opening of the menu, in one framed panel: the chapter and its rounds, the heroes with their level and health, and who comes against them.</summary>
     void PauseNow()
     {
-        if (!pauseAt) return; Clean(pauseAt); float lw = pauseAt.sizeDelta.x;
-        if (StoryRun.On) { int rounds = StoryRun.Rounds(StoryRun.Chapter), now = Mathf.Max(1, Arena.Round); float each = Mathf.Min(150, (lw - (rounds - 1) * 10) / rounds); for (int i = 0; i < rounds; i++) Flat(At(pauseAt, i * (each + 10), 0, each, 10), i + 1 < now ? Color.white : i + 1 == now ? Fire : A(Color.white, .22f)).Capsule(5); }
-        var team = Hero.Team.FindAll(h => h); if (team.Count == 0) return; const float Top = 46, Gap = 16; float cw = Mathf.Min(270, (lw - (team.Count - 1) * Gap) / team.Count), ch = cw * 1.45f;
-        for (int i = 0; i < team.Count; i++)
+        // A page opened over another one has taken no picture of the fight yet.
+        if (!blur) { Blur(); menuBack.picture = blur; menuBack.SetAllDirty(); }
+        if (!pauseAt) return; Clean(pauseAt); float lw = pauseAt.sizeDelta.x; const float Pad = 32, Gap = 16; float inner = lw - 2 * Pad, y = 28;
+        var ground = At(pauseAt, 0, 0, lw, 100); Flat(ground, A(Night, .62f)).Round(18); var rim = Whole(ground, "Rim"); Flat(rim, A(Color.white, .18f)).Round(18).Line(2);
+        if (StoryRun.On)
         {
-            var h = team[i]; var c = At(pauseAt, i * (cw + Gap), Top, cw, ch); var deep = new Color(.045f, .02f, .035f); float share = Mathf.Clamp01(h.Health / h.maxHealth); string word = h.half == Hero.Half.Mor ? "Mor" : h.half == Hero.Half.Eva ? "Eva" : h.Kit.hero;
-            Flat(At(c, 0, 0, cw, ch), deep).Round(18); Draw(At(c, 0, 0, cw, ch), Portrait(h.Kit, h.Place, cw / ch, .72f), h.Alive ? Color.white : new Color(.35f, .35f, .4f)).Round(18);
-            Flat(At(c, 0, ch - 110, cw, 110), A(deep, 0)).Foot(A(deep, .92f)).Ramp(0, .75f).Round(18).free = true; Word(At(c, 8, ch - 56, cw - 16, 46), word, (int)Mathf.Min(34, 34 * (cw - 20) / Wide(word, 34)), h.Alive ? Color.white : Pale, TextAnchor.MiddleCenter, true);
-            Flat(At(c, 0, ch + 12, cw, 14), A(Color.white, .18f)).Capsule(7); if (share > 0) Flat(At(c, 0, ch + 12, Mathf.Max(14, cw * share), 14), share > .3f ? new Color(.45f, .85f, .45f) : Fire).Capsule(7);
+            if (StoryRun.Chapter < Chapters.Count) { string name = Chapters[StoryRun.Chapter].title; Word(At(pauseAt, Pad, y, inner, 50), name, (int)Mathf.Min(40, 40 * inner / Wide(name, 40)), Color.white, thick: true, dark: false); y += 62; }
+            int rounds = StoryRun.Rounds(StoryRun.Chapter), now = Mathf.Max(1, Arena.Round); float each = (inner - (rounds - 1) * 10) / rounds; for (int i = 0; i < rounds; i++) Flat(At(pauseAt, Pad + i * (each + 10), y, each, 12), i + 1 < now ? Color.white : i + 1 == now ? Fire : A(Color.white, .22f)).Capsule(6); y += 34;
         }
-        if (!StoryRun.On) return; float y = Top + ch + 56; const float Foe_ = 150; if (Has("ready.foes")) Word(At(pauseAt, 0, y, lw, 40), Said("ready.foes"), 30, Pale, dark: false); int seen = 0;
-        foreach (var kind in Arena.Kinds(StoryRun.Chapter)) if (Resources.Load<Texture>("Foes/" + kind) is { } face) Draw(At(pauseAt, seen++ * (Foe_ + 18), y + 50, Foe_, Foe_), face, new Rect(0, 0, 1, 1), Color.white).Round(16);
+        var team = Hero.Team.FindAll(h => h);
+        if (team.Count > 0)
+        {
+            float cw = Mathf.Min(300, (inner - (team.Count - 1) * Gap) / team.Count), ch = cw * 1.45f;
+            for (int i = 0; i < team.Count; i++)
+            {
+                var h = team[i]; var c = At(pauseAt, Pad + i * (cw + Gap), y, cw, ch); var deep = new Color(.045f, .02f, .035f); float share = Mathf.Clamp01(h.Health / h.maxHealth); string word = h.half == Hero.Half.Mor ? "Mor" : h.half == Hero.Half.Eva ? "Eva" : h.Kit.hero;
+                Flat(At(c, 0, 0, cw, ch), deep).Round(18); Draw(At(c, 0, 0, cw, ch), Portrait(h.Kit, h.Place, cw / ch, .72f), h.Alive ? Color.white : new Color(.35f, .35f, .4f)).Round(18);
+                Flat(At(c, 0, ch - 140, cw, 140), A(deep, 0)).Foot(A(deep, .94f)).Ramp(0, .75f).Round(18).free = true; Word(At(c, 8, ch - 92, cw - 16, 46), word, (int)Mathf.Min(36, 36 * (cw - 20) / Wide(word, 36)), h.Alive ? Color.white : Pale, TextAnchor.MiddleCenter, true);
+                if (h.level > 0) Word(At(c, 8, ch - 46, cw - 16, 40), Said("level", h.level), 30, Pale, TextAnchor.MiddleCenter);
+                Flat(At(c, 0, ch + 12, cw, 16), A(Color.white, .18f)).Capsule(8); if (share > 0) Flat(At(c, 0, ch + 12, Mathf.Max(16, cw * share), 16), share > .3f ? new Color(.45f, .85f, .45f) : Fire).Capsule(8);
+                Word(At(c, 0, ch + 34, cw, 38), $"{Mathf.CeilToInt(Mathf.Max(0, h.Health))}", 30, Color.white, TextAnchor.MiddleCenter, true, false);
+            }
+            y += ch + 80;
+        }
+        if (StoryRun.On)
+        {
+            const float Foe_ = 130; if (Has("ready.foes")) Word(At(pauseAt, Pad, y, inner, 40), Said("ready.foes"), 30, Pale, dark: false); int seen = 0;
+            foreach (var kind in Arena.Kinds(StoryRun.Chapter)) if (Resources.Load<Texture>("Foes/" + kind) is { } face) Draw(At(pauseAt, Pad + seen++ * (Foe_ + 18), y + 44, Foe_, Foe_), face, new Rect(0, 0, 1, 1), Color.white).Round(16);
+            y += 44 + Foe_;
+        }
+        ground.sizeDelta = new Vector2(lw, y + 24);
+        foreach (var (cx, cy) in new[] { (14f, 14f), (lw - 40, 14f), (14f, y + 6), (lw - 40, y + 6) }) { Flat(At(pauseAt, cx, cy, 26, 4), A(Fire, .8f)); Flat(At(pauseAt, cx + (cx > lw / 2 ? 22 : 0), cy + (cy > y / 2 ? -22 : 0), 4, 26), A(Fire, .8f)); }
     }
     static readonly Color Pale = new(.79f, .81f, .84f);
     RectTransform usual, skies, skyNow, pauseAt; Action showSky; Text skyName;
