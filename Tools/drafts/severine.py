@@ -2,9 +2,9 @@
 import sys, ast
 R, OUT = sys.argv[1:3]; WHICH = (sys.argv[3:] or ["round"])[0]; src = open(R + "/Tools/drafts/lin.py", encoding="utf-8").read(); sys.argv = ["lin.py", R, "severine", OUT, WHICH]
 exec(src[:src.index('take("make_red.py", "SPOT TRUNK')])
-take("make_severine.py", "SHADED COLOURS NAMES TRUNK Z around front VEILTOP TORN veil VEILU HAIRROW mix mane OVER fall_ MANE LOCKS SIDE BAND TILT BACKWARD UPWARD cap GRIP POMMEL GUARD TIP bend blade_at CHARM MOUTH SHEATH_ LONG_ UPSIDE ACROSS sheath RIBBON".split())
+take("make_severine.py", "SHADED COLOURS NAMES TRUNK Z around front VEILTOP TORN veil VEILU HAIRROW mix mane OVER fall_ MANE LOCKS SIDE BAND TILT ROLL SIDEWARD BACKWARD UPWARD cap GRIP POMMEL GUARD TIP bend blade_at CHARM MOUTH SHEATH_ LONG_ UPSIDE ACROSS sheath RIBBON".split())
 for n in ast.parse(open(f"{here}/make_severine.py", encoding="utf-8").read()).body:
-    if isinstance(n, (ast.For, ast.Assign)) and ("SIDE[k]" in ast.unparse(n) or ast.unparse(n).startswith(("BACKWARD", "(BAND", "BAND", "(BACKWARD", "(POMMEL", "POMMEL", "(MOUTH", "MOUTH"))): exec(compile(ast.Module([n], []), "make_severine.py", "exec"), G)
+    if isinstance(n, (ast.For, ast.Assign)) and ("SIDE[k]" in ast.unparse(n) or ast.unparse(n).startswith(("BACKWARD", "(BAND", "BAND", "(BACKWARD", "UPWARD", "SIDEWARD", "(TILT", "TILT", "(POMMEL", "POMMEL", "(MOUTH", "MOUTH"))): exec(compile(ast.Module([n], []), "make_severine.py", "exec"), G)
 G["WRISTX"] = np.linspace(.40, .57, 12); G["WRIST"] = np.stack([G["WRISTX"] * 0 + .0245, G["WRISTX"] * 0 + 1.3315, np.interp(G["WRISTX"], [.40, .57], [.034, .028]), np.interp(G["WRISTX"], [.40, .57], [.033, .022])], 1)
 code = compile(open(f"{here}/severine_parts.py", encoding="utf-8").read(), "severine_parts.py", "exec")
 for low in (True, False):
