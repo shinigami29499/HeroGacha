@@ -29,7 +29,7 @@ public partial class Sway : MonoBehaviour
     }
 
     readonly List<Strand> strands = new();
-    Transform hips, chest, head; Fighter fighter;
+    Transform hips, chest, head; Fighter fighter; Vector3 flown;
     Matrix4x4 before; float down;                      // down: 0 she is up .. 1 she lies, then the long hair only falls
     Cloth robe;                                       // set when she wears a cape: the long hair stays behind it
     Cloth cloak;                                      // the same for the cloak of Cloth.cs; all other rules for her hair are the common ones
@@ -138,7 +138,7 @@ public partial class Sway : MonoBehaviour
         // Running, the air pulls it back.
         float rush = Mathf.Min(Mathf.Abs(transform.position.x - before.m03) / dt, 7) * (robe ? 1.6f : 4.5f);          // a walk does not make hair stream
         before = transform.localToWorldMatrix;
-        int steps = Mathf.CeilToInt(dt * 120 - .01f);
+        int steps = Mathf.CeilToInt(dt * 120 - .01f); var up = fighter ? fighter.Raised : Vector3.zero; if (up != flown) { Unity.Mathematics.float3 by = (up - flown) * Fighter.Flies; flown = up; for (int j = 0; j < now.Length; j++) { now[j] += by; last[j] += by; } }          // the angel in the air: as in Cloth.cs
         Vector3 low = hips.position, crown = head.position, above = head.up, ahead = transform.forward, front = fighter ? fighter.Front : ahead, spine = chest.position - low;
         // The healer: by the way her chest faces, not by the enemy (she turns her back to him when she hurries), and nothing of that once she lies.
         float lies = 0; int panes = 0;

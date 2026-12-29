@@ -107,7 +107,7 @@ public partial class Hero
 
     void Swap_()
     {
-        Swaps++; float share = Share; int me = Scene_(); landed_ = 0; if (Form == Form.Bow) { swapLeft = SpearFor; Wear_(Form.Spear, Kit.Spear, share); Acts("swap", .3f, transform.position); StartCoroutine(Stirs2_(me)); return; }
+        Swaps++; float share = Share; int me = Scene_(); landed_ = 0; if (Form == Form.Bow) { swapLeft = SpearFor; Wear_(Form.Spear, Kit.Spear, share); Acts("swap", .3f, transform.position); Sign(EvamorMoves.Takes, .5f, true); StartCoroutine(Stirs2_(me)); return; }
         swapLeft = BowFor; Wear_(Form.Bow, Kit.Bow, share); var to = Rear_(); float t = HopTime(Flat(to - transform.position).magnitude) + .08f; Acts("swap", t, to); Breakaway(); casting = true; Hop_(() => to, t, true, () => StartCoroutine(Rains_(me)));
     }
     IEnumerator Stirs2_(int me) { yield return new WaitForSeconds(.3f); Over_(me); }

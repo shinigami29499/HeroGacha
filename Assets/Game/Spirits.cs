@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The light and smoke Evamor's weapons are made of: Eva's sword and ring are clear white water-light, Mor's bow, its string and its arrows black smoke with a few embers. Nothing of them is a thing: each keeps one clear line, only the edges are loose; they gather out of nothing and come apart again (SpiritHand.Gathered). Looks only.
+/// <summary>The light and smoke Evamor's weapons are made of: Eva's two swords are clear white water-light, Mor's bow, its string and its arrows black smoke with a few embers. Nothing of them is a thing: each keeps one clear line, only the edges are loose; they gather out of nothing and come apart again (SpiritHand.Gathered). Looks only.
 /// Here is only what is where, so that Tools/look can show it without Unity: flat bands turned to the camera, all of them in one mesh, however many bodies carry them (SpiritDraw.cs); the drawing is Spirit.shader.</summary>
 public static class Spirits
 {
@@ -12,8 +12,8 @@ public static class Spirits
     struct Was { public Vector3 grip, way; public float age, fast; }
     class One { public SpiritHand from; public readonly List<Was>[] was = { new(), new() }; public float clock, own, shot, drawn; public Vector3 near; }
 
-    const int Most = 8, Shots = 24, Skills = 6000, BladeLong = 14, WakeMost = 10, Fine = 7, RingLong = 32, BowLong = 24, StringLong = 4, ArrowLong = 5;
-    const int Each = 2 * (BladeLong + WakeMost * Fine + 2) + RingLong + 1, Dark = BowLong + StringLong + ArrowLong + 3; public const int Room = (Most * (Each > Dark ? Each : Dark) + Shots * 2 * (ArrowLong + 1)) * 2 + Skills, Corners = Room * 3;
+    const int Most = 8, Shots = 24, Skills = 6000, BladeLong = 14, WakeMost = 10, Fine = 7, BowLong = 24, StringLong = 4, ArrowLong = 5;
+    const int Each = 2 * (BladeLong + WakeMost * Fine + 2), Dark = BowLong + StringLong + ArrowLong + 3; public const int Room = (Most * (Each > Dark ? Each : Dark) + Shots * 2 * (ArrowLong + 1)) * 2 + Skills, Corners = Room * 3;
     public static readonly Point[] Points = new Point[Room]; public static readonly ushort[] Order = new ushort[Corners]; public static int Count { get; private set; } static int order;
     /// <summary>So many of the corners belong to the skills; they come first and are a draw of their own.</summary>
     public static int Split { get; private set; }
@@ -21,12 +21,10 @@ public static class Spirits
 
     /// <summary>Metres: half the width of the band of the sword (the blade itself is a third of it, the rest is for what flies off it), how far it reaches beyond the point and behind the fist.</summary>
     const float BladeWide = .100f, Beyond = .10f, Behind = .05f;
-    /// <summary>The ring: metres from its middle to the band, half the width of the band.</summary>
-    const float RingFar = .235f, RingWide = .095f, Opens = .75f;          // Opens: it leans so much to the camera, or from the side it would only be a line
     const float BowWide = .125f, StringWide = .010f, ArrowWide = .060f, ArrowSize = .62f, FlightSize = 1.15f;
     /// <summary>A blow leaves its way in the air for so long, seconds; from so slow to so fast goes the point of the sword against her body, metres a second.</summary>
     const float Stays = .15f, Slow = 5, Quick = 13;
-    /// <summary>So long the bow is loose after a shot, and the ring thick where it caught something, seconds.</summary>
+    /// <summary>So long the bow is loose after a shot, and the blades bright after they caught something, seconds.</summary>
     const float Loose = .40f, Caught = .45f;
 
     public static void Clear() { SpiritArt.Clear(); stuck.Clear(); all.Clear(); shots.Clear(); Count = order = 0; }
@@ -62,8 +60,8 @@ public static class Spirits
         Count = order = 0; SpiritArt.Lay(clock, dt, near); SpiritArt.Arms(); Split = order;
         for (int i = all.Count - 1; i >= 0; i--)
         {
-            var w = all[i]; var h = w.from; if (!h.Root || h.Gathered <= 0) { all.RemoveAt(i); continue; } if (!h.Root.gameObject.activeInHierarchy) continue;
-            if (h.Archer) Bow(w, h); else { Wake(w, h, w.was[0]); if (h.Twin) Wake(w, h, w.was[1]); Blade(w, h, w.was[0], h.Grip, h.Way); if (h.Twin) Blade(w, h, w.was[1], h.Grip2, h.Way2); else Ring(w, h); }
+            var w = all[i]; var h = w.from; if (!h.Root || h.Gathered <= 0 || h.Holds_ != SpiritHand.Arms.Own) { all.RemoveAt(i); continue; } if (!h.Root.gameObject.activeInHierarchy) continue;
+            if (h.Archer) Bow(w, h); else { Wake(w, h, w.was[0]); if (h.Twin) Wake(w, h, w.was[1]); Blade(w, h, w.was[0], h.Grip, h.Way); if (h.Twin) Blade(w, h, w.was[1], h.Grip2, h.Way2); }
         }
         foreach (var (at, way, size, own) in shots) Arrow(at + way * (ArrowSize * .5f * size), way, FlightSize * size, size, clock, own, 0, 1, near); shots.Clear(); foreach (var (tip, way, far, size, gone, own) in stuck) Arrow(tip, way, far, size, clock, own, gone, .3f, near); stuck.Clear(); return order;
     }
@@ -96,18 +94,6 @@ public static class Spirits
                 float s = k / (float)Fine; var way = turn * Vector3.Slerp(a.way, b.way, s).normalized; var grip = foot + turn * Vector3.Lerp(a.grip, b.grip, s); float age = Mathf.Lerp(a.age, b.age, s) / Stays, fast = Mathf.Lerp(a.fast, b.fast, s), far = (was.Count - 1 - i + s) / whole;
                 Put(grip + way * (SpiritHand.Long * .25f), age, -1, Kind.Wake, w.clock, 1 - h.Gathered, w.own, fast, far); Put(grip + way * (SpiritHand.Long + .03f), age, 1, Kind.Wake, w.clock, 1 - h.Gathered, w.own, fast, far); if (begun) Tie(); begun = true;
             }
-        }
-    }
-
-    /// <summary>Along it once round; extra: how much it is thickened there, because it just caught a blow.</summary>
-    static void Ring(One w, SpiritHand h)
-    {
-        Vector3 n = (h.Faces + w.near * Opens).normalized, u = Vector3.ProjectOnPlane(Vector3.up, n); u = u.sqrMagnitude > 1e-4f ? u.normalized : Vector3.ProjectOnPlane(Vector3.right, n).normalized; var v = Vector3.Cross(n, u); float hit = h.Met < Caught ? 1 - h.Met / Caught : 0; hit *= hit; var met = Vector3.ProjectOnPlane(h.MetAt - h.Middle, n); met = met.sqrMagnitude > 1e-4f ? met.normalized : u;
-        float far = RingFar * Mathf.Lerp(1.5f, 1, Mathf.SmoothStep(0, 1, h.Gathered)) * (1 + .10f * hit);
-        for (int k = 0; k <= RingLong; k++)
-        {
-            float x = k / (float)RingLong, a = x * Mathf.PI * 2; Vector3 r = u * Mathf.Cos(a) + v * Mathf.Sin(a), g = v * Mathf.Cos(a) - u * Mathf.Sin(a), s = Across(g, w.near, r); if (Vector3.Dot(s, r) < 0) s = -s; s = (s * .6f + r * .4f).normalized;          // half turned to the camera, so that it never shrinks to a line
-            float thick = hit * Mathf.Clamp01(.35f + .65f * Vector3.Dot(r, met)); var at = h.Middle + r * far; Put(at - s * RingWide, x, -1, Kind.Ring, w.clock, 1 - h.Gathered, w.own, 0, thick); Put(at + s * RingWide, x, 1, Kind.Ring, w.clock, 1 - h.Gathered, w.own, 0, thick); if (k > 0) Tie();
         }
     }
 
