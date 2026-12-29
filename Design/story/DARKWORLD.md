@@ -41,7 +41,7 @@ Orisande believes that the dark is the last night before the god returns. Its Ho
 
 Their strength is that they do not give way. Their tragedy is the same thing. The dark is patient, and a soldier who stands still on grey ground long enough fades at the post, still standing. In the oldest parts of the Vigil there are whole ranks of golden armour going grey, and the living stand in front of them and do not look round.
 
-The three ranks are the **Oath Shield**, the **Lamp Spear** and the **Golden Captain**. They are Celestia's people, and they are not the enemy in any of the twelve chapters.
+The three ranks are the **Oath Shield**, the **Lamp Spear** and the **Golden Captain**. They are Celestia's people, and they are not the enemy in any of the twelve chapters. Later, when they believe their oath asks it, they stand in her way ([WORLDS.md](WORLDS.md)).
 
 ### Argenmere, the silver kingdom
 

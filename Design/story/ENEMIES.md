@@ -36,7 +36,17 @@ The Gloam come from the Lampless ([DARKWORLD.md](DARKWORLD.md)), the beasts belo
 
 ## The golden soldiers: the Vigil of Orisande
 
-Owner: "i need golden kingdom soldier. design it." Living people of the Golden Kingdom, disciplined and ready to die for their faith. The same three ranks as the silver soldiers: **Oath Shield**, **Lamp Spear** and **Golden Captain**. In the story they stand against the Gloam and are Celestia's own people; none of the twelve chapters fights them.
+Owner: "i need golden kingdom soldier. design it." and "gold -> more discliper -> ready to die for faith". **Names final, 30 December 2026.** They are living people of the Golden Kingdom. They are beaten and never killed: a beaten one drops his weapon and gets away. The squad is **the Vigil**.
+
+| Name | Kind in the code | What it is | How to beat it |
+| --- | --- | --- | --- |
+| **Oath Shield,** tower shield and sword | soldier | It has sworn to be the wall, and it stands where it is put until somebody carries it away. | What one shield lets go, the next takes up at once, so strike through a gap at the spears as soon as it opens. |
+| **Lamp Spear,** spear | spearman | It carries the light of its own watch just below the blade, and it has never once let it go out. | All the spears strike together on the captain's sign, so keep a shield or a healing ready for that moment. |
+| **Golden Captain,** sunburst and mace | captain | It speaks the oath first, and the others say it after. | When it falls, the others do not lose heart: they strike harder and guard themselves less, so beat the captain last. |
+
+**The line before a fight:** "The Vigil of Orisande. No one here will take one step back."
+
+**Whose side:** both. In the story they are Celestia's own people and hold the line against the Gloam. They also fight the player where they believe their oath asks it: the Council will not let its high priestess go down into the dark, and in World 3 the Vigil bars her way ([WORLDS.md](WORLDS.md)). In the endless fight and the playground they are sparring like any squad.
 
 ## The beasts
 
