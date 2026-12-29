@@ -1,6 +1,12 @@
 - **29 December, 21:10, model lead (branch hand4-fsocp-model-lead-lin-base): render NOT run.** Coordinator reported 0.94 GB free RAM (floor 3 GB), so D:/AnimeArt/HeroGacha/work/lin-model/three.sh was not started. Before launch it waited for heavy.lock (held by the Interface lead's evamor-2 Unity turn) until it cleared. Prerequisites checked: Blender 5.3.1, hero.vrm and Tools/show_form.py are present. Note: 	hree.sh reads scripts from E:/Project/HeroGacha/.claude/worktrees/model-lead-4, which is at 525979cd, the same commit as this branch. Still to do once the coordinator clears RAM: run sh three.sh, render the chin before/after pictures (front and side) from work/lin-model/form, keep them for the owner, then go on with Eva, Mor, the angel and the wolf.
 # Model team
 
+## Open tasks, 30 December 2026
+
+- **Nashira's new body:** planned, not begun, no holder. Plan and measures: [work/nashira-model.md](work/nashira-model.md). A fresh Model lead builds it.
+- **Silver soldiers:** delivered to the Soldiers lead, branch `claude/silver-soldiers-model` (`efffbf6d`, `190af0f1` with the longer spear). Seen in Blender only.
+- **Severine's cheeks:** a small step at mouth height is left to smooth, no blocker.
+
 ## 30 December 2026: Severine, the tank with the black katana. Newest work, read this first.
 
 - **Where:** `Tools/make_severine.py`, `Tools/severine_parts.py`, entries `severine` in `paint_eyes.py` and `paint_face.py`; branch `claude/great-jepsen-5dbf3f`, no push. Brief: `Teams/confirmed/katana-tank.md`; the owner's sheets are `Design/ref/katana-tank-*.webp`.
