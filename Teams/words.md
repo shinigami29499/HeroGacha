@@ -247,7 +247,7 @@ Six lines at most: drop Lin's burning steps first, then the Fire Dome ring, then
 
 (no heading)
 - Lielle: a new assassin you can draw with recruit tickets. Recruiting and the gem shop are now open.
-- Sound: fights, buttons and rewards can now be heard. Switch it off or turn it down in Settings.
+- Sound: fights and buttons can now be heard. Switch it off or turn it down in Settings.
 
 ## Heroes (heading in the notes)
 - Lin: her chance to evade is now 25% instead of 40%.
@@ -258,3 +258,5 @@ Six lines at most: drop Lin's burning steps first, then the Fire Dome ring, then
 - Ultimates: slide from the picture onto the field to choose where yours goes.
 
 Left out for the limit of six: the moving cards of Celestia and Lielle (looks only).
+
+The sound line is for a build with `Cues.TenNew = false` (`c89938c1`). If the ten are switched on before delivery, it says "fights, buttons and rewards".
