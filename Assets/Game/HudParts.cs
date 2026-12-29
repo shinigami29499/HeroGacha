@@ -96,17 +96,19 @@ public partial class Hud
         var way = At(view, x, inset, 5, high - 2 * inset); Flat(way, A(c, .25f)).Round(2); var grip = Whole(way, "Grip"); Flat(grip, c).Round(2); var bar = way.gameObject.AddComponent<Scrollbar>(); bar.transition = Selectable.Transition.None; bar.interactable = false; bar.navigation = new Navigation { mode = Navigation.Mode.None }; bar.handleRect = grip; bar.direction = Scrollbar.Direction.BottomToTop; push.verticalScrollbar = bar;
     }
 
-    // ---------------------------------------------------------------- the orange button
+    // ---------------------------------------------------------------- the main button
 
-    /// <summary>The two sizes of the orange button (Design/UI.md, "The orange button"): the one main button of a page, and the one inside a card, a panel or a strip. No screen has another.</summary>
-    const float MainW = 400, MainH = 120, SmallW = 290, SmallH = 80;
-    static readonly Color Amber = new(1, .55f, .18f), AmberFoot = new(.91f, .37f, .07f), AmberFlat = new(.97f, .47f, .13f);
+    /// <summary>The two sizes of the main button (owner, 29 December 2026, "no orange gradient pill": flat, no capsule, no gradient, no blurred shadow, small cut corners, a thin inner line, one strong colour and a sign): the one main button of a page, and the one inside a card, a panel or a strip. No screen has another.</summary>
+    const float MainW = 450, MainH = 120, SmallW = 290, SmallH = 84;
+    static readonly Color Amber = new(.97f, .47f, .13f);
+    static string SignFor(string place) => place.StartsWith("recruit") ? "cards" : place.StartsWith("raise") ? "raise" : place == "resultagain" ? "again" : place.Contains("claim") || place == "gotit" || place == "shopgift" ? "check" : "play";
     /// <summary>An orange button with its upper left corner here. What the finger hits is never lower than Finger. can: false shows it grey and it does nothing.</summary>
     RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, out Slab plate, out Text word, string sign = "", bool menu = false, bool can = true)
     {
         float w = main ? MainW : SmallW, h = main ? MainH : SmallH, more = Mathf.Max(0, Finger - h) / 2, face = main ? 58 : 34, gap = main ? 20 : 14; int size = main ? 48 : 30; var ink = can ? Color.white : Lead;
         var cell = At(on, x, y - more, w, h + 2 * more); places[place] = cell; if (can) { OnTap(Flat(cell, Clear), act); cell.GetComponent<Tap>().firm = true; }
-        if (can) Flat(At(cell, 0, more + (main ? 8 : 5), w, h), new Color(.1f, .1f, .16f, .30f)).Capsule(h / 2).Soft(main ? 26 : 14); plate = Flat(At(cell, 0, more, w, h), Amber).Capsule(h / 2); Meant(plate, can, Plate); if (can && !main) { plate.color = AmberFlat; plate.Foot(AmberFlat); }
+        float cut = main ? 20 : 14, inset = main ? 8 : 6; plate = Flat(At(cell, 0, more, w, h), Amber).Cut(cut); Meant(plate, can, Plate); Flat(At(cell, inset, more + inset, w - 2 * inset, h - 2 * inset), A(can ? Color.white : Lead, .45f)).Cut(cut - inset * .6f).Line(2);
+        if (sign == "" && text != "") sign = SignFor(place);
         if (sign == "") { if (text != "") size = (int)Mathf.Min(size, size * (w - 40) / Wide(text, size)); word = Word(At(cell, 0, more, w, h), text, size, ink, TextAnchor.MiddleCenter, true, false); return cell; }
         float room = w - face - gap - (main ? 60 : 40), said = Wide(text, size); if (said > room) { size = (int)(size * room / said); said = Wide(text, size); }
         float from = (w - face - gap - said) / 2; var s = At(cell, from, more + (h - face) / 2, face, face); if (menu) MenuSign(s, sign, ink); else Sign(s, sign, ink);
@@ -114,7 +116,7 @@ public partial class Hud
     }
     RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, string sign = "", bool menu = false, bool can = true) => Orange(on, x, y, main, place, text, act, out _, out _, sign, menu, can);
     /// <summary>The same button in orange, or in another colour while it is not what is meant.</summary>
-    static void Meant(Slab plate, bool on, Color off) { plate.color = on ? Amber : off; plate.Foot(on ? AmberFoot : off); }
+    static void Meant(Slab plate, bool on, Color off) => plate.color = on ? Amber : off;
 
     // ---------------------------------------------------------------- shades
 
@@ -143,7 +145,7 @@ public partial class Hud
     /// <summary>The one Back button of the game (owner, 29 December 2026: "Back button not consitent location"): the same place, size and look on every page and everything that lies over one. on: fills the glass. The place is the button, with "area" behind it what the finger can touch.</summary>
     RectTransform BackOn(Transform on, string place, string title, Action act, bool dusk = false)
     {
-        const float w = 128, h = 72, reach = 26; var r = At(on, EdgeL, EdgeT, w, h); places[place] = r; Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .3f)).Capsule(h / 2).Soft(16); Flat(At(r, 0, 0, w, h), Color.white).Capsule(h / 2); Flat(At(r, 0, 0, w, h), Hair).Capsule(h / 2).Line(1.5f); Sign(At(r, (w - 42) / 2, (h - 42) / 2, 42, 42), "back", Ink);
+        const float w = 128, h = 80, reach = 26; var r = At(on, EdgeL, EdgeT, w, h); places[place] = r; Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .3f)).Capsule(h / 2).Soft(16); Flat(At(r, 0, 0, w, h), Color.white).Capsule(h / 2); Flat(At(r, 0, 0, w, h), Hair).Capsule(h / 2).Line(1.5f); Sign(At(r, (w - 42) / 2, (h - 42) / 2, 42, 42), "back", Ink);
         var tap = Flat(At(r, -reach, -Mathf.Min(EdgeT, (Finger - h) / 2), w + 2 * reach, Finger), Clear); OnTap(tap, act); places[place + "area"] = tap.rectTransform; backs[place] = r; if (title == "") return r;
         float x = EdgeL + w + 28, wide = Mathf.Min(620, Wide(title, 40)); var ink = dusk ? White : Ink; if (dusk) Flat(At(on, x - 18, EdgeT - 2, wide + 36, 84), A(Night, .45f)).Round(20); Word(At(on, x, EdgeT, 640, h - 8), title, 40, ink, thick: true, dark: dusk); Flat(At(on, x, EdgeT + 68, 56, 6), Fire).Capsule(3); return r;
     }
