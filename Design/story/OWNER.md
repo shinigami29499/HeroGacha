@@ -108,6 +108,26 @@ Read by the coordinator as: Evamor was an abandoned child with a pure soul, chos
 Clestia. Avatar of spriit of the first dawn
 ```
 
+Of Celestia, 29 December 2026, on the design of her halo, as passed on by the Design lead and the coordinator:
+
+```text
+maybe move the halo b2 her into the staff. she is a human after all
+```
+
+Read by the story lead: Celestia is a human being. The spirit of the first dawn was born in her as a human child; it gives her no halo and makes her no other kind of creature. "b2" is "behind". Where the halo goes is a matter of her looks and belongs to the design lead.
+
+## A final boss
+
+29 December 2026, as passed on by the coordinator, and then the owner's answer to the story lead's question whether "each chapter" means all eleven chapters or the four parts:
+
+```text
+I want a final boss on each chapter. but then let me decide the story first
+
+The four parts
+```
+
+So each of the four parts ends with a final boss. Nothing about them is written into the game, drawn or modelled until the owner has told the story.
+
 ## The owner reviews in the game
 
 29 December 2026, to all teams: "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u."
@@ -202,3 +222,7 @@ This is a lot of work i knoww but do it
 Read by the coordinator as: one hero, two sisters, a class and an element of her own. Black Eva carries two swords, white Mor a bow. When one dies, the other takes her true form: Mor a dark wolf, Eva an angel, the spirit of light, with spear and shield or with a bow. Mor's skill calls Eva's angel for one blow while both stand. The colours of the weapons stay crossed. "Truth form" is told as "true form". Read by the story lead: only the wolf and the angel are new for the story; the abandoned child, the white spirit of death and the dreamed sister stay.
 
 The same evening, a correction: "Syster have 2 skill which is 2 ultimste. No cd skjll" and "Truth form have 1 ultimate. Maybr u inveted another for each". So each sister has an ultimate of her own, and each true form has the owner's and one of ours (fight lead, `Design/EVAMOR.md`).
+
+Later the same evening, on our warning that she comes close to Kindred, as typed: "Look like knidread? Maybe the concert but art, skill, nothing alikr. Plz stick to mine idea"
+
+Read by the coordinator as: the concept may resemble it, and that is fine, because our art and skills are nothing like it. Every limit that was there only to keep a distance from Kindred is dropped. Art and skills stay our own, and nothing is copied.

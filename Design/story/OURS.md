@@ -126,7 +126,7 @@ The owner's own, 29 December 2026: "Clestia. Avatar of spriit of the first dawn"
 | | Ours | If the owner says no |
 | --- | --- | --- |
 | 60 | The first dawn was the first to see the finished world, and loved it | The first paragraph |
-| 61 | It wanted to be a person because a dawn has no hands. Avatar is told as: the spirit was born as a child, and that child is Celestia | The second and third paragraphs |
+| 61 | It wanted to be a person because a dawn has no hands. Avatar is told as: the spirit was born as a child, and that child is Celestia. She is a human being (owner, `OWNER.md`) | The second and third paragraphs |
 | 62 | The roosters that crowed an hour too early | One sentence |
 | 63 | Celestia does not know who she is | Three sentences. The scenes stay, because nobody there speaks of it |
 | 64 | Her faith has no end because the dawn has met the goddess | The last two sentences |

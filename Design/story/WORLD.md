@@ -88,7 +88,7 @@ The one who came was death. It was a white spirit, as old as the world, and it h
 
 She fell asleep against its shoulder, and she dreamed of a little sister whom she could look after. The spirit saw the dream and thought it beautiful, and it took that shape as well as it could. When the child woke, a small white girl was sitting next to her. The child asked what she was called. Death began to say it, and stopped halfway: Mor. And because no one had left the child a name, Mor gave her one. She called her Eva, which is an old word for life.
 
-Now they wander the spirit realm and look for everyone who was left behind and still believes that someone will come. Mor is not finished yet. At the edges she turns to mist, and on some mornings she forgets to have a shadow.
+Now they wander the spirit realm and protect everyone who was left behind and still believes that someone will come. Mor is not finished yet. At the edges she turns to mist, and on some mornings she forgets to have a shadow.
 
 But when Eva falls, nobody is left who sees a sister in her, and Mor is the dark wolf again. And when Mor falls, a light with white wings rises out of Eva and stands guard over her sister. Eva never remembers it afterwards. Mor does. She knows now who it was that made room for her in the snow, and she has not told her.
 
@@ -135,7 +135,7 @@ Sweet, smiling, innocent: she thinks it is only a mask. The water beneath runs d
 She was a child whom nobody came back for. Death found her in the snow, sat down beside her, and became what she dreamed of: a little sister.
 
 **Path**
-Hand in hand they wander the spirit realm. They look for all who were left behind, as she was, and who still believe that someone will come.
+Hand in hand they wander the spirit realm. They protect all who were left behind, as she was, and who still believe that someone will come.
 
 **Heart**
 People kneel to the white one and run from the black one. Yet in truth the white one is a dark wolf, and the black one an angel. Only Mor knows.
@@ -234,7 +234,7 @@ She fell asleep against its shoulder, and she dreamed of a little sister whom sh
 
 They went away together into the spirit realm, where the lost ones wander. Eva grew up there, and Mor grew up behind her, always a little smaller, as a younger sister should be. She is not finished yet. At the edges she still turns to mist, and on some mornings she forgets to have a shadow. Eva tells her that it will come with time.
 
-Now they look for everyone who shares what Eva had: people who have been left behind, and who still believe that someone will come. And someone comes. Eva is the first to arrive, with a sword in each hand, and believes whatever she is told. Mor stands behind her with her bow, so white and so still that people kneel to her and beg for a long life, while they run from Eva in her black. Eva has never understood it. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
+Now they protect everyone who shares what Eva had: people who have been left behind, and who still believe that someone will come. And someone comes. Eva is the first to arrive, with a sword in each hand, and believes whatever she is told. Mor stands behind her with her bow, so white and so still that people kneel to her and beg for a long life, while they run from Eva in her black. Eva has never understood it. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
 
 Mor became a sister because somebody saw one in her. So when Eva falls, there is nobody left who does, and she is once again what everyone else has always seen: a dark wolf, made of smoke, that comes for the weakest first. It is not anger. It is what is left of her without Eva, and she does not want Eva to see it.
 
