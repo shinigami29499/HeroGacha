@@ -2,17 +2,24 @@
 
 Held by: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f` (release lead, Orca), since 29 December 2026, about 09:15, from `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (Claude app, stopped). Branch `claude/release-lead-4`, worktree `.claude/worktrees/release-lead-4`: it replaces `claude/release-lead-2` and `-3` wherever this note names them. It stands under the Orca main session `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`; report by Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
-## 1.26.1 (29 December, about 09:40)
+## 1.26.1 is out (29 December, build 28)
 
-Joined: `claude/lielle-skirt` `f22616fb`, the ten sounds on (`Cues.TenNew`), `claude/design-lead-4` `ce5853d0` (Celestia's four skill pictures, sharp cards of Lin and Celestia). Unity on `80660eaa`: Lielle built anew (40 skirt bones), filmed before and after (`D:/AnimeArt/HeroGacha/work/release-1261`), one demo fight, `touch buttons and menus,skills of a hero` (one known `WRONG`, "moving row"), hero and skill pages looked at. Patch lines: UI writer, `claude/ui-writer-lead-4` `8d6738d5`. Release: `--point`, next step.
+Built from `0e9dbbc6`, version commit `e95de877` on `main`, pushed. APK 92 MB and Windows 90 MB, in Drive `HeroGacha/Latest` and `App versions/1.26.1 (2026-12-29)`; the download address answers 1.26.1.
 
-After it: the Unity window goes to the Interface lead first (`claude/interface-lead-4`, about 20 minutes).
+In it: Lielle's skirt (`claude/lielle-skirt` `f22616fb`), the ten sounds (`Cues.TenNew = true`), `claude/design-lead-4` `ce5853d0` (Celestia's four skill pictures, sharp cards of Lin and Celestia). Checked in Unity on `80660eaa`: Lielle built anew (40 skirt bones), filmed before and after (`D:/AnimeArt/HeroGacha/work/release-1261`), one demo fight, `touch buttons and menus,skills of a hero` (one known `WRONG`, "moving row"), hero and skill pages looked at.
+
+**Not tried:** a phone, the Windows version, and nobody has listened to the sounds in a running fight.
+
+**Queue after it:** 1. Interface (`claude/interface-lead-4` `daebb9f5`, Unity, about 20 minutes; `HudSize.cs` gets its `.meta` in that turn). 2. Design (heavy lock only, local Animagine pictures, no Unity and no Blender).
+
+**Memory:** the build was refused once at 5.8 GB. Stopping Unity's asset import worker and ending the process of one idle, saved lead was enough.
 
 ## In hand (29 December, 09:25)
 
 For a session that knows nothing: this section is what is out, what is open and where it lies. Below it is how a release is made. The owner's word, given to the Orca main session: after 1.26 the Claude app starts nothing new and the Orca main session takes over (`STATE.md`, "Handover").
 
 ### Out
+(1.26.1 is the newest, see above.)
 - **1.26** (build 27), 09:18, built from `c89938c1`, version commit `6f9ea080` on `main`, APK 92 MB and Windows 90 MB, in Drive `HeroGacha/Latest` and `App versions/1.26 (2026-12-29)`; the download address answers 1.26. New: Lielle, recruiting and the gem shop, attack and defense stacks, critical blows, aiming an ultimate by hand, sounds.
 - 1.25.1 (build 26) 05:21, 1.25 (build 25) 03:59.
 - **Not tried:** nothing on a phone. Nobody has listened to the sounds in a running fight (crackle in a crowd and a stutter at the first sound can only be judged there). The Windows version starts and runs 25 s without an error; its window, mouse and sound were not tried.
