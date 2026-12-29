@@ -65,6 +65,7 @@ Questions go up one level at a time: worker, lead, main session, owner. The owne
 | Model lead | 3D bodies: shape, face, hair, clothes, skeleton, weights, weapons that are solid, export into Unity; built from the design lead's drawings (owner, 29 December 2026: "Yes, split it") | one for each body |
 | Motion lead | how every body in the fight moves: stance, walk and run, turning, blows, block, dodge, being hit, falling; hands on weapons; hair, robe and cape; the code and checks of it (owner, 29 December 2026: "Yes, start one"). Builds each move to the moment the fight lead sets, and never changes that moment, a reach or a number | one for each hero |
 | VFX lead | how every effect looks and is built: fire, smoke, light, beam, crater, ground marks, hit marks; their code, shaders and checks (owner, 28 December 2026). The design lead judges the look | one for each effect |
+| Gamer review lead | judges what a player sees, as a player with the owner's taste: grades, faults, what goes back; makes nothing (owner, 30 December 2026: "I want a gamer to review stuff"; `Teams/confirmed/gamer-review.md`) | one for each thing to review |
 | Interface team lead | layout, screen code and drawings of menus, pages and the blocks in the fight; no player text | pages; each tests the other's work |
 | UI writer lead | every interface word a player reads: skill texts, tooltips, help, menus, patch notes, `Design/WORDS.md`; studies how good games write | none usually |
 | Sound lead | sound effects, sounds of the surroundings, the soundtrack, how they are mixed and played, the code and checks of it; studies how good games do it, `Design/sound/` (owner, 29 December 2026: "maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff") | one for each kind of sound |
@@ -196,6 +197,7 @@ Find the tiers in the tool's own model list, never from memory, and take the new
 | Motion lead: hard code, turned down before | Middle, high | Strong, high |
 | VFX lead, design team lead, model lead: the owner's eye judges, hard to get right | Middle, medium | Strong, high |
 | Sound lead: the owner's ear judges, much to learn | Middle, medium | Strong, high |
+| Gamer review lead: taste is the whole job | Middle, medium | Strong, high |
 | Story team lead: the most important part of the game | Middle, medium | Strong, high |
 | Interface team lead: screens are drawn first and checks exist | Middle, medium | Strong, medium |
 | UI writer lead: short texts with written rules | Middle, medium | Middle, high |

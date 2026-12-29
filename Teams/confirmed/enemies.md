@@ -9,3 +9,13 @@ Owner, 29 December 2026, with a picture of a squad of small knights in full plat
 - Known by the outline alone, light for the phone.
 
 Order: soldiers in grey (model lead), sketches of the beasts (design lead, after the mage's), names (story lead), roles on paper (fight lead, after Evamor's rules). The owner sees the pictures before beasts are built. No version yet.
+
+## 30 December: the silver soldiers go into the game
+
+Owner: "The silver soldiers: put in game plz"
+
+Decided by the coordinator:
+- **Look:** bright silver plate with blue cloth, plume and shield face, as in the owner's picture, not the dull grey-violet of the built bodies. Our own crest, no cross.
+- **Who they are:** the soldiers of the silver kingdom from the lore update of 30 December, living people in armour, so no cold light in the helmet slit. They are beaten, never killed by Lin; the Story lead places them and names them.
+- **In the game:** the three kinds (sword and shield, spear, captain) fighting as one squad (`claude/watch`, `Foe.Watches`, numbers in `Design/ENEMIES.md`), with the stance behind the shield and the spear thrust, in the chapter fights the story gives them and in the playground.
+- **Who:** a Soldiers lead owns the whole of it; the Model lead recolours and delivers the bodies. The parked branches may be used; delete nothing.

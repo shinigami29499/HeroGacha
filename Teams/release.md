@@ -6,6 +6,20 @@ Before me: **Claude release lead** (session `local_df75994f-4125-48ae-bab2-1b190
 
 Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbef660`, branch `hand4-fsocp-release-lead`, worktree `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-turbo-succotash`) since 29 December, 21:12, under the Copilot coordinator. Before it: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, branch `claude/release-lead-4`.
 
+## Handover: 1.31 (30 December), not started
+
+The 1.30 lead's chat was 87 % full, so nothing of 1.31 is joined, compiled or run. The coordinator's order (the owner is away: take the recommended choice, ask nothing):
+
+- **Take:** Interface `claude/admiring-cannon-b15af6` `70f1a5a6`; Motion `claude/cool-goldwasser-ec5584` (new Lin, Lielle's rapier, motion-lin with the revert undone); Fight `c2f4e85a` only, not the newer head; VFX `claude/reverent-edison-d1e9cf` `85b602e7`; Design `claude/bold-bhaskara-504148` up to `bbe54c25` (new cards of Lin and Evamor).
+- **Leave out:** the story branch (12 chapters need code), Isveig, Severine, Nashira.
+- **Check:** the AUTO button's last size change `1c7afb75` (never seen in Unity); Interface's report of overlapping playground tabs; commit `Assets/Game/WindowsUpdate.cs.meta`, untracked in the main folder (the 1.30 order asked for this and it was missed).
+- **Patch notes:** from the UI writer lead; they should also name the graphics setting and the 1.4x outline, which 1.30's notes left out.
+- **Close** every editor you start. Report READY or what blocked it.
+
+**Before joining Motion:** 1.30 merged `claude/motion-lin` and Lin's body and then reverted both (`1911e875` the motion-lin merge, `1af859a1` the body `13aea0ea`). A plain merge brings nothing of them back. See what Motion's branch already undoes, and check `git diff` of `Assets/Design` and `Assets/Game/Fist.cs` after the join.
+
+**Running the checks without a window:** the 1.30 lead's three small scripts (`bl.sh` one command, `run.sh` one part with its output copied, `queue.sh` a list) are in `C:/Users/hangu/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/side-session-notes/local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f/release-batch/`. A copy is a detached worktree with `Assets/Moves`, `Assets/Moves.meta` and `Library` copied in (4.3 GB); run `build` once in it. Put parts that can share a launch into one `touch` run; `music` and `buttons and menus` run alone. `release.py` wants 25 GB free on `E:`, so remove the copies before it. After a change of `server.py`: `server.ps1 stop`, then `setup`.
+
 ## 1.30 (30 December)
 
 **Out** 30 December, about 02:45: build 36, version commit `13f4fe34`, APK 152 MB, Windows 161 MB, small update from 1.28 57.9 MB; the download address answers 1.30. **Windows self-update tried once on this PC** against the real server: the 1.30 folder set back to build 35 loaded the zip, swapped its files, started again as 36 and left no `.update` or repair file (the code of the built game was driven from PowerShell; the button in the game was not clicked). `server.ps1 stop` and `setup` done.
