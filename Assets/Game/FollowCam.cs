@@ -3,7 +3,8 @@ using UnityEngine;
 /// <summary>Looks down on the fight at a steep slant, like in League of Legends. Follows the middle between her and the enemies near her; goes down to her face for the finisher.</summary>
 public class FollowCam : MonoBehaviour
 {
-    public const float Slope = 44, Away = 12; const float Tilt = Slope, High = 4.7f;    // degrees down, metres: height of the picture, distance. Steep and with some perspective, like the view of League of Legends
+    public const float Slope = 44, Away = 12; const float Tilt = Slope;    // degrees down, metres: distance. Steep and with some perspective, like the view of League of Legends
+    float High => Playground.On ? 4.7f : CourtView.High(lens.aspect);          // the playground has its own picture beside its panel
     public const float Lift = .38f;          // the camera looks at a point this high over the floor
     /// <summary>The middle of the view on the floor: what the camera follows by itself, or where the player has dragged it. The leader need not be in the picture.</summary>
     public static Vector3 Middle { get; private set; }
@@ -43,7 +44,7 @@ public class FollowCam : MonoBehaviour
     /// <summary>The camera goes softly so far that this place is seen together with the leader.</summary>
     public static void Include(Vector3 at, float seconds) { also = at; keep = seconds; }
 
-    const float Damp = 6; Camera lens; Vector3 mid; float room = 1, tall = High; Vector2 shaken;
+    const float Damp = 6; Camera lens; Vector3 mid; float room = 1, tall = 5; Vector2 shaken;
 
     void Awake() { shake = push = roll = drop = close = closing = Wide = wide = keep = 0; Zoom = 1; CamDrag.Reset(); Middle = Vector3.zero; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
 
@@ -89,8 +90,9 @@ public class FollowCam : MonoBehaviour
             float behind = Mathf.Clamp(low - (sum.z - 2.1f), -1.5f, 0);          // whoever stands nearest to us must not disappear behind the blocks
             var aim = new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -1.2f, 2.1f) + behind); float near = Mathf.InverseLerp(1, .8f, tall / (High * room));
             if (near > 0) { var her = hero.transform.position; float wide_ = tall / 2 * lens.aspect * .4f; aim = Vector3.Lerp(aim, new Vector3(Mathf.Clamp(aim.x, her.x - wide_, her.x + wide_), 0, Mathf.Clamp(aim.z, her.z, her.z + tall * .2f)), near); }          // the player has pulled the picture closer: the leader stays in it
+            float side_ = CamDrag.Side(lens, tall); aim.x = Mathf.Clamp(aim.x, -side_, side_);          // never past the sides of the court
             mid = Vector3.Lerp(mid, aim, 1 - Mathf.Exp(-Mathf.Lerp(4.5f, 8, near) * dt));
-            if (!CamDrag.Held && !CamDrag.Pinching) room = Mathf.Lerp(room, 1 + .42f * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp((two ? -4 : -1.5f) * dt));          // the player's picture does not zoom by itself
+            if (!CamDrag.Held && !CamDrag.Pinching) room = Mathf.Lerp(room, 1 + CourtView.Apart * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp((two ? -4 : -1.5f) * dt));          // the player's picture does not zoom by itself
         }
         shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt); fallen += dt; float swing = drop * Mathf.Exp(-Damp * fallen) * Mathf.Sin(15 * fallen);
         // A cut in, a slow drift closer, a quick way back.
@@ -98,7 +100,7 @@ public class FollowCam : MonoBehaviour
         if (dt > 0) shaken = Random.insideUnitCircle;          // a paused game holds the shake still: the shake does not die down then, the picture would tremble on and on
         Vector3 jolt = shaken * shake * .3f; jolt.y -= swing * (1 - close); float side = star ? star.Right ? 1 : -1 : 0;
         var face = star ? star.transform.position + new Vector3(side * .22f, 1.10f, 0) : Vector3.zero;
-        float away = Mathf.Lerp(Away, 2.25f * Zoom, close), fight = Mathf.Min((tall = CamDrag.Tall(High * room, dt)) * (1 + .22f * wide), Mathf.Max(CamDrag.Farthest, High * room * (1 + .22f * wide))) * (1 - .10f * push - .15f * swing), high = Mathf.Lerp(fight, 1.35f * Zoom, close);
+        float away = Mathf.Lerp(Away, 2.25f * Zoom, close), fight = Mathf.Min((tall = CamDrag.Tall(High * room, dt)) * (1 + (Playground.On ? .22f : CourtView.Begins) * wide), Mathf.Max(CamDrag.Farthest, High * room * (1 + (Playground.On ? .22f : CourtView.Begins) * wide))) * (1 - .10f * push - .15f * swing), high = Mathf.Lerp(fight, 1.35f * Zoom, close);
         lens.fieldOfView = 2 * Mathf.Atan(high / 2 / away) * Mathf.Rad2Deg;
         var turn = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, roll * .6f - 5 * side * close); Middle = CamDrag.Step(lens, mid, fight, Away, dt, close > .02f); var look = Vector3.Lerp(Middle + Vector3.up * Lift + Vector3.back * .62f, face, close);          // a little below the fight: the cards cover the lower edge
         View = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, 0);

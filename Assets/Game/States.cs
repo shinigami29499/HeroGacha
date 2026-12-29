@@ -23,7 +23,7 @@ public partial class Hero
     public override int States(State[] into)
     {
         int n = base.States(into); if (!Alive) return n;
-        if (Stacks > 0) into[n++] = new State(Mark.Flame, fresh, Fresh, Stacks);
+        if (Stacks > 0) into[n++] = new State(Mark.Flame, Freshest, Fresh, Stacks);
         if (Guarding) into[n++] = new State(Mark.Dome, Mathf.Max(0, DomeTime - guard), DomeTime);
         if (Sheltered) into[n++] = new State(Mark.Sanctuary, haven, Celeste.SanctuaryTime);
         if (Hallowed) into[n++] = new State(Mark.Light, blest, Celeste.BlessTime);

@@ -120,25 +120,24 @@ public partial class Hud
             // Under the mana, in the free gap above the skills. The finger may miss it a little: the whole field of bars counts while it stands.
             b.ward = Warded(b.at, right, 55, rest, 7); var field = At(b.at, right - 4, 24, rest + 8, 41); places["barrier" + i] = field; b.grip = Flat(field, Clear); OnHold(b.grip, null, p => { if (p is { } at) Tell(Spot_(field), at, Walled.name, Cell("dome"), Plated, Walled.text, h.Kit, "", () => Mathf.CeilToInt(h.Barrier) + " / " + Mathf.RoundToInt(h.BarrierFull)); else Hush(); }); b.grip.raycastTarget = false;
             b.signs = Signs(At(b.at, 0, -Over, w, 40), 40, 7); b.area = At(b.at, -4, -Over - 8, w + 4, 54); places["signs" + i] = b.area; b.touch = Flat(b.area, Clear); OnHold(b.touch, null, p => Told(b, p)); b.touch.raycastTarget = false;
-            // Evamor has no skill with a waiting time: both squares are ultimates. While both sisters stand Eva's is at the left and Mor's at the right; alone she has the two of her true form.
+            // The two sisters have no skill with a waiting time: both squares are ultimates, Eva's at the left and Mor's at the right. A true form has a skill and an ultimate like every hero.
             const float next = right + Pict + Between;
             if (h.Kit.Cools) { b.skill = Square_(b, own, right, h.Kit.Active, "skill", h, -1); b.great = Square_(b, own, next, h.Kit.Ultimate, "great", h, 0); }
-            else if (h.Greats < 2) { b.skill = Square_(b, own, right, home.Kit.Ultimate, "skill", home, 0); b.great = Square_(b, own, next, (home.Twin ? home.Twin : home).Kit.Ultimate, "great", home.Twin ? home.Twin : home, 0); }
-            else { b.skill = Square_(b, own, right, h.GreatOf(0), "skill", h, 0); b.great = Square_(b, own, next, h.GreatOf(1), "great", h, 1); }
+            else { b.skill = Square_(b, own, right, home.Kit.Ultimate, "skill", home, 0); b.great = Square_(b, own, next, (home.Twin ? home.Twin : home).Kit.Ultimate, "great", home.Twin ? home.Twin : home, 0); }
             if (home.half != Hero.Half.None)          // the angel's role now and the seconds until she changes it, along the lower edge of her face
             {
                 var r = At(face, Stripe, high / 2 - 34, fw - Stripe, 34); b.role = r.gameObject.AddComponent<CanvasGroup>(); b.role.blocksRaycasts = false; b.role.alpha = 0; Flat(At(r, 0, 0, fw - Stripe, 34), A(Night, .82f)); b.roleSign = Sign(At(r, 12, 4, 26, 26), "knight", White); b.roleLeft = Number(At(r, 46, 6, 44, 22), "", White);
             }
             return b;
         }
-        Slot Square_(Block b, Color own, float x, Skill s, string name, Hero whose, int n)          // n: which of her ultimates, -1: the skill
+        Slot Square_(Block b, Color own, float x, Skill s, string name, Hero whose, int n)          // n: Hero.CallGreat or Hero.CallOwn
         {
             const float d = Pict, round = 7; var r = At(b.at, x, High - d, d, d); places[name + i] = r; var kit = whose.Kit; var k = new Slot { who = whose, n = n, auto = s.auto }; Action act = n >= 0 ? () => Greatly(whose, n) : s.auto ? null : whose.AskSkill;
             k.art = home.half == Hero.Half.None ? Draw(At(r, 0, 0, d, d), Small(kit, s, 1), Color.white).Round(round) : SpiritTile(At(r, 0, 0, d, d), d, kit, s, round);
             k.veil = At(r, 0, 0, d, d).gameObject.AddComponent<Veil>(); k.veil.picture = icons; k.veil.blank = Cell("").center; k.veil.raycastTarget = false; k.line = Flat(At(r, 0, 0, d, d), White).Round(round).Line(2);
             if (k.auto) { k.run = Flat(At(r, -2, -2, d + 4, d + 4), Fire).Round(9).Line(3).Soft(4); k.run.run = true; k.run.enabled = false; }
             k.wait = Number(At(r, 0, d * .27f, d, d * .46f), "", White, .5f);
-            float left = x > right ? Between / 2 : right - Face_; OnHold(Flat(At(r, -left, 0, left + d + Between / 2, d + Under_), Clear), act, p => { if (p is { } at) Tell(Spot_(r), at, s.name, Cell(s.icon), own, s.text, whose.Kit, n >= 0 ? "100 mana" : kit.rest.ToString("0.#") + " s", null); else Hush(); }); if (n >= 0) { var tap = r.GetChild(r.childCount - 1).GetComponent<Tap>(); tap.aim = (at, reads, already) => Drawn_(whose, n, at, reads, already); tap.loose = at => Loose(whose, n, at); } return k;
+            float left = x > right ? Between / 2 : right - Face_; OnHold(Flat(At(r, -left, 0, left + d + Between / 2, d + Under_), Clear), act, p => { if (p is { } at) Tell(Spot_(r), at, s.name, Cell(s.icon), own, s.text, whose.Kit, n >= 0 ? "100 mana" : kit.rest.ToString("0.#") + " s", null); else Hush(); }); if (n >= 0 || whose.half != Hero.Half.None) { var tap = r.GetChild(r.childCount - 1).GetComponent<Tap>(); tap.aim = (at, reads, already) => Drawn_(whose, n, at, reads, already); tap.loose = at => Loose(whose, n, at); } return k;
         }
     }
 
@@ -262,7 +261,7 @@ public partial class Hud
     static (string title, string text) Meaning(int id, ref Kit kit)
     {
         string word;
-        switch ((Fighter.Mark)id) { case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return (kit.Active.name, kit.Active.text); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "atkdown"; break; case Fighter.Mark.AttackUp: word = "atkup"; break; case Fighter.Mark.DefenseUp: word = "defup"; break; case Fighter.Mark.DefenseDown: word = "defdown"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
+        switch ((Fighter.Mark)id) { case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return (kit.First.name, kit.First.text); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "atkdown"; break; case Fighter.Mark.AttackUp: word = "atkup"; break; case Fighter.Mark.DefenseUp: word = "defup"; break; case Fighter.Mark.DefenseDown: word = "defdown"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
         var e = Glossary.Of(word); return (e.name, e.text);
     }
 

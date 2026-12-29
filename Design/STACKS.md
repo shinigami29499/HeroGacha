@@ -2,13 +2,15 @@
 
 The owner's rule and what the coordinator filled in: `Teams/confirmed/stacks.md`. This page says how it is built. Code: `Assets/Game/Stacks.cs`, the only place. Check: `sim.exe stacks 4`.
 
+**Since 29 December 2026 one stack is worth 10 %, at most 10 of a kind** (owner; `Teams/confirmed/stacks.md`, last section). `StackWorth` and the limits stand at the top of `Stacks.cs`. The tables further down with numbers like 15, 30 or 50 are from before; divide by 10 and see the constants of each skill for what was rounded.
+
 ## How it works
 
 - A skill calls `Grant(source, giver, attack or defense, count, seconds)`. A count below zero means less attack or less defense.
 - One portion for each pair of skill and giver. The same pair renews its portion; two Lielles are two givers and add up.
-- All portions of one kind are added, up less down, and then the limit is applied: attack +100 and -50, defense +60 and -60.
+- All portions of one kind are added, up less down, and then the limit is applied: attack +10 and -10, defense +10 and -10. Whatever the stacks say, a hit always does at least a tenth of its damage and lets at least a tenth through.
 - The attack stacks of the attacker and the defense stacks of the one who is hit count when the hit lands, after the defense of the class. A shot in the air therefore uses the stacks of the moment it lands.
-- Rising Flame and Last Ember follow from the state of Lin and are written anew whenever somebody reads the stacks.
+- Rising Flame: one attack stack a hit, up to five. Each lasts its own 4 s; a hit with all five taken renews nothing. Rising Flame and Last Ember follow from the state of Lin and are written anew whenever somebody reads the stacks.
 - Whoever falls loses all of them.
 - Not touched: burn, bleed, poison, barriers, evade, block, speed, critical hits, the base numbers, and how hard a blow shakes its target.
 

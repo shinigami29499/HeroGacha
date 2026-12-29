@@ -431,8 +431,9 @@ public class Autopilot : MonoBehaviour
     {
         static string Say(bool ok) => ok ? "ok" : "WRONG"; static float Gap(Fighter a, Fighter b) { var d = a.transform.position - b.transform.position; d.y = 0; return d.magnitude; }
         // The rule, written down once more by hand.
-        (Job job, string may, int usual)[] rule = { (Job.Warrior, "12", 1), (Job.Knight, "12", 1), (Job.Assassin, "12", 2), (Job.Mage, "23", 3), (Job.Ranger, "23", 3), (Job.Healer, "23", 3), (Job.Supporter, "23", 3) };
+        (Job job, string may, int usual)[] rule = { (Job.Warrior, "12", 1), (Job.Knight, "12", 1), (Job.Assassin, "12", 2), (Job.Mage, "23", 3), (Job.Ranger, "23", 3), (Job.Healer, "23", 3), (Job.Supporter, "12", 2) };          // of Evamor this is Eva; Mor comes after the list
         foreach (var (job, may, usual) in rule) { if (!Judged.Class(job)) continue; string got = ""; for (int c = 0; c < 5; c++) if (Formation.Allowed(job, c)) got += c; log.WriteLine($"columns {job}: may stand in {got}, usually {Formation.Usual(job)} {Say(got == may && Formation.Usual(job) == usual)}"); }
+        { string got = ""; for (int c = 0; c < 5; c++) if (Formation.Allowed(Job.Supporter, c, Formation.Mor)) got += c; int usual = Formation.Usual(Job.Supporter, Formation.Mor); log.WriteLine($"columns Mor: may stand in {got}, usually {usual} {Say(got == "23" && usual == 3)}"); }
         var saved = Formation.Saved(); bool auto = Hero.Auto; float speed = Fx.Speed; int sky = Weather.Kind; Hero.Auto = false; Fx.Speed = 1; Time.captureFramerate = 60; Formation.Restore(new int[5]); Arena.Mixed = true; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
         Weather.Set(0); int Stands(int i) => Arena.Stands(i);
 
@@ -892,7 +893,7 @@ public class Autopilot : MonoBehaviour
         foreach (float life in new[] { 1, .6f, .2f })
         {
             if (!hero.Alive || !foe || !foe.Alive) { log.WriteLine($"ember at {life * 100:0} %: somebody fell, not tried"); continue; }
-            float awake = Mathf.Clamp01((1 - life) / (1 - Kit.EmberFull)), give = 4 * k.might * hero.Grown * (1 + (Hero.FlameStacks * hero.Stacks + Hero.Step(Kit.EmberAttack, awake)) / 100f) * foe.Open, take = 10 * k.soak * (1 - Hero.Step(Kit.EmberDefense, awake) / 100f), due; hero.Leave(life);
+            float awake = Mathf.Clamp01((1 - life) / (1 - Kit.EmberFull)), give = 4 * k.might * hero.Grown * (1 + (Hero.FlameStacks * hero.Stacks + Hero.Step(Kit.EmberAttack, awake)) * Fighter.StackWorth / 100f) * foe.Open, take = 10 * k.soak * (1 - Hero.Step(Kit.EmberDefense, awake) * Fighter.StackWorth / 100f), due; hero.Leave(life);
             float a = foe.Health, own = hero.Health; foe.Take(hero, hero.Strong(new Fighter.Strike { damage = 4, push = 1 }), foe.transform.position + Vector3.up * .7f); float gave = a - foe.Health, drunk = hero.Health - own; due = gave * Kit.EmberLeech * awake;
             hero.Leave(life); own = hero.Health; foe.Cleanse(); hero.Take(foe, new Fighter.Strike { damage = 10, push = 1 }, hero.transform.position + Vector3.up * .7f); float took = own - hero.Health; hero.Leave(life);
             log.WriteLine($"ember at {life * 100:0} % health, {hero.Stacks} stacks after the blow: dealt {gave:0.00} of {give:0.00} {(Mathf.Abs(gave - give) < .02f ? "ok" : "WRONG")}, taken {took:0.00} of {take:0.00} {(Mathf.Abs(took - take) < .02f ? "ok" : "WRONG")}, life steal {drunk:0.000} of {due:0.000}, {(gave > 0 ? drunk / gave * 100 : 0):0} % of the damage {(Mathf.Abs(drunk - due) < .01f && (life < 1 || drunk == 0) ? "ok" : "WRONG")}"); for (int i = 0; i < 30; i++) yield return null;

@@ -18,7 +18,7 @@ public partial class Hud
     static void Loose(Hero h, int n, Vector2? finger)
     {
         Aim.Off(); if (!one) return; if (finger is not { } at || OnBlocks(at) || !h || !h.ReadyFor(n) || h.Casting || Fx.Paused) return;
-        if (StoryRun.On) { Had(Tip.Ultimate); if (h.AimsOf(n) != Hero.Aiming.None) Had(Tip.Aim); } Sound.Play(Cue.Press); if (h.AimsOf(n) == Hero.Aiming.None) h.Ask(n); else h.Ask(n, Ground(at));
+        if (StoryRun.On && n == Hero.CallGreat) { Had(Tip.Ultimate); if (h.AimsOf(n) != Hero.Aiming.None) Had(Tip.Aim); } Sound.Play(Cue.Press); if (h.AimsOf(n) == Hero.Aiming.None) h.Ask(n); else h.Ask(n, Ground(at));
     }
 
     /// <summary>The place on the ground a little above the finger.</summary>

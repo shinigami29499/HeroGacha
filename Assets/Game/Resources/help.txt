@@ -47,6 +47,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Hits first: each sister her own way
 + Moves: runs, dashes
 = Two sisters fight as one hero, in one place of the team.
+= Eva stands in column 1 or 2, and Mor in column 2 or 3.
 = Eva goes for those who fight from afar. Mor shoots assassins first.
 = When one falls, the other takes her true form: wolf or angel.
 - Both steal life, and a hit on one also hurts the other.
@@ -178,7 +179,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Skill | dragon
 + Use: tap, or by itself
 + Wait: by skill
-= Most heroes have one skill. Evamor has only ultimates.
+= Most heroes have one skill. Evamor's two sisters have none, and each true form has one.
 = One marked "Auto skill" on the hero page starts only by itself.
 = Any other you can tap, and the hero may use it too.
 - [stun:Stun].
@@ -429,7 +430,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = With a minus, stacks do the opposite.
 = Plus and minus cancel out.
 = Stacks of different skills add up.
-= The same skill again only renews its stacks.
+= The same skill again only renews its stacks, unless each has its own time.
+= A hit always does at least a tenth of its damage.
 = Attack: [n:-@atkleast] to [n:+@atkmost]. Defense: [n:-@defleast] to [n:+@defmost].
 - [cleanse:Cleanse], if they have a minus.
 ! Burn stacks are something else, see Burn.
@@ -513,7 +515,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Column 2: [n:+@colmiddle] [atkup:attack stacks] for each hero.
 = Column 3: [mana:mana] fills [n:@colback%] faster.
 = Columns 2 and 3 give it only while a hero lives in a column before them.
-= A column holds [n:@colmost] heroes at most.
+= A column holds [n:@colmost] at most. Each sister of Evamor counts as one.
+= Each sister takes the bonus of her own column, in every form.
 - Defense, attack or [mana:mana].
 ! Keep a warrior in column 1, so that the heroes behind get their share.
 

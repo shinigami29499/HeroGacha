@@ -11,8 +11,8 @@ public partial class Hud
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NoSkill() => skillBack = null;
 
     /// <summary>In the order of the page of the hero: the skill, the ultimate, the two passives, the passive of the class. Evamor has no skill: her ultimates come first.</summary>
-    static List<Skill> Told(Kit k) { var all = k.Cools ? new List<Skill> { k.Active, k.Ultimate, k.First, k.Other } : new List<Skill> { k.Ultimate, k.First, k.Active, k.Other }; if (k.Ultimate2 != null) all.Insert(1, k.Ultimate2); if (k.Own != null) all.Add(k.Own); return all; }
-    static bool Greater(Kit k, Skill s) => s == k.Ultimate || s == k.Ultimate2;
+    static List<Skill> Told(Kit k) { var all = k.Cools ? new List<Skill> { k.Active, k.Ultimate, k.First, k.Other } : new List<Skill> { k.Ultimate, k.First, k.Active, k.Other }; all.Remove(null); if (k.Own != null) all.Add(k.Own); return all; }
+    static bool Greater(Kit k, Skill s) => s == k.Ultimate;
     static string Kind(Kit k, Skill s) => Greater(k, s) ? "ULTIMATE" : s == k.Active && k.Cools ? s.auto ? "AUTO SKILL" : "SKILL" : s.tag.ToUpperInvariant();
     static bool Plays(Job job, string name) => Playground.Actions(job).Exists(a => a.name == name);
 
@@ -93,7 +93,7 @@ public partial class Hud
     static readonly Dictionary<string, string> Squares = new()
     {
         ["Unseen Step"] = "step", ["Shared Breath"] = "breath", ["Turned Blade"] = "turned", ["Black Veil"] = "veil", ["Follow My Arrow"] = "arrow", ["Slip Away"] = "slip", ["Call Her Down"] = "call",
-        ["Red Trail"] = "trail", ["Made of Smoke"] = "smoke", ["Moonless Night"] = "night", ["Howl of Grief"] = "howl", ["Descent"] = "descent", ["Guarding Light"] = "guard", ["Under Her Wings"] = "wings", ["Falling Star"] = "star", ["Far Light"] = "far", ["Rally"] = "rally",
+        ["Red Trail"] = "trail", ["Made of Smoke"] = "smoke", ["Moonless Night"] = "night", ["Howl of Grief"] = "howl", ["Descent"] = "descent", ["Guarding Light"] = "guard", ["Under Her Wings"] = "wings", ["Falling Star"] = "star", ["Far Light"] = "far", ["At Your Side"] = "rally",
     };
     /// <summary>The square of a skill of Evamor: its painting, or while there is none its sign on a dark plate. Never the picture of another hero.</summary>
     Slab SpiritTile(RectTransform r, float s, Kit k, Skill skill, float round)

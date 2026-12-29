@@ -59,7 +59,7 @@ public static class CamCheck
             for (int i = 0; i < 6; i++) { var a = new Vector2(w * .7f - way.x * w * .25f, h * .65f - way.y * h * .2f); yield return Swipe(a, a + Vector2.Scale(way, new Vector2(w * .5f, h * .4f))); }
             far = Mathf.Max(far, Mathf.Abs(CamDrag.View.x)); deep = Mathf.Max(deep, CamDrag.View.z); near = Mathf.Min(near, CamDrag.View.z);
         }
-        float side = CamDrag.Side(cam, 4.7f);          // the narrowest picture of the fight
+        float side = CamDrag.Side(cam, CourtView.High(cam.aspect));          // the narrowest picture the camera makes by itself
         log.WriteLine($"camera: stays at the court, sideways {far:0.0} m of at most {side:0.0} {Say(far <= side + .05f)}, in depth {near:0.0} to {deep:0.0} m {Say(near >= CamDrag.Near - .05f && deep <= CamDrag.Far + .05f)}");
 
         CamDrag.Down(Finger, from); CamDrag.Move(Finger, from + Vector2.left * w * .1f); yield return Frame(); Hud.Open("pause"); for (int i = 0; i < 20; i++) yield return null; left = CamDrag.View;

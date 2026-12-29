@@ -4,7 +4,7 @@ using UnityEngine;
 public partial class Fighter
 {
     public const int BleedMost = 5;          // stacks at most, whoever they are from
-    public const float BleedHurts = 4, BleedLasts = 5, SilenceLasts = 2, BreakLasts = 4; public const int BreakStacks = 30;          // health a second of one stack, before anything makes the attacker stronger; seconds; stacks of less defense
+    public const float BleedHurts = 4, BleedLasts = 5, SilenceLasts = 2, BreakLasts = 4; public const int BreakStacks = 3;          // health a second of one stack, before anything makes the attacker stronger; seconds; stacks of less defense
 
     int cuts; float bleeding, wound; Fighter cutter; float silentUntil;          // cuts: stacks; bleeding: seconds left; wound: health a second of one stack; cutter: who made the last one
 
