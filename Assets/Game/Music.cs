@@ -16,7 +16,7 @@ public class Music : MonoBehaviour
     void Update()
     {
         if (away) return; float dt = Mathf.Min(Time.unscaledDeltaTime, .1f), master = Sound.On ? Sound.Volume * own : 0; string page = Hud.Page; var place = Beds.Where(page, ref under);
-        step = Mathf.MoveTowards(step, Sound.Great ? Cues.Under : page == "pause" ? .5f : 1, dt * (Sound.Great ? 8 : .8f));
+        step = Mathf.MoveTowards(step, Sound.Breathless ? 0 : Sound.Great ? Cues.Under : page == "pause" ? .5f : 1, dt * (Sound.Breathless ? 10 : Sound.Great && step > Cues.Under ? 8 : .8f));
         for (int first = 0; first < plays.Length; first = Songs.After(first)) Group(first, Songs.After(first), place, page == "end", master, dt);
     }
     /// <summary>The layers of one piece: loaded, begun and let go together, so that they never drift apart.</summary>

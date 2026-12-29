@@ -2,7 +2,7 @@
 
 Interface lead, 29 December 2026. The owner about the calculated sounds: "sound is really bad. continue to work on it". So the game gets real recordings. This is the list of what is needed. The code is ready for them: `Assets/Game/Cues.cs` holds the numbers of this list, `Assets/Game/Sound.cs` plays the files.
 
-**State:** all 38 sounds are cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`) and are in the game. The owner heard the first 28 in a clip and said on 29 December 2026: "Yes, put them in". The other ten (Lielle's five, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`, `Joined`) were silent in 1.26; the owner approved them on 29 December 2026 ("Sound approve . Go") and they play from 1.26.1. Which recording belongs to which moment, and what stays silent on purpose: `Design/sounds-list.md`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. The calculated tones of before are out of the game. The switch for those ten is `Cues.TenNew` in `Assets/Game/Cues.cs`.
+**State:** the first 38 sounds are cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`) and are in the game. The owner heard the first 28 in a clip and said on 29 December 2026: "Yes, put them in". The other ten (Lielle's five, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`, `Joined`) were silent in 1.26; the owner approved them on 29 December 2026 ("Sound approve . Go") and they play from 1.26.1. Which recording belongs to which moment, and what stays silent on purpose: `Design/sounds-list.md`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. The calculated tones of before are out of the game. The switch for those ten is `Cues.TenNew` in `Assets/Game/Cues.cs`.
 
 ## The feeling as a whole
 
@@ -92,6 +92,19 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 | `Reward` | a gift, a letter or a mission is claimed | a few small, round things laid down on cloth | 1.2 | -10 | 2 |
 | `LevelUp` | a hero has become stronger | a warm swell with one clear tone on top | 1.6 | -8 | 1 |
 | `Joined` | a draw brings a new hero | glass that opens, a warm chord and five small bells that climb; the festive one of the menus | 2.6 | -5 | 1 |
+| `DrawWait` | recruiting: a small light floats in the dark | two far, soft bells and a breath of strings; it may come again every 4.5 s | 4 | -17 | 2 |
+| `DrawGather` | the light gathers | bells played backwards, growing until the very end | 1.2 | -9 | 1 |
+| `DrawCommon` | the light opens on a common result | two small bells, friendly, soon gone | 1.4 | -10 | 2 |
+| `DrawRare` | on a rare one | the first four notes of the home theme, with strings under them | 2.2 | -7 | 1 |
+| `DrawGreat` | on a great one, after 0.4 s of silence (`Sound.Breath`) | a deep, soft push, the whole tune climbing in bells, strings that stay | 3.6 | -3 | 1 |
+| `DrawCard` | one of ten small cards is turned | a page and one quiet harp note, never the same twice in a row, all notes agree | 0.4 | -14 | 5 |
+| `Tap` | a card, a tab or a filter is touched; `Press` stays for real buttons | a fingernail on thin wood, softer than a button | 0.07 | -19 | 3 |
+| `Tick` | a number counts up, about ten times in half a second | the smallest click; each one in a row is quieter | 0.04 | -21 | 4 |
+| `PageOpen` | a page opens | a leaf turned, no tone | 0.28 | -20 | 2 |
+| `PageBack` | a page goes back | the same leaf, slower and darker | 0.28 | -22 | 1 |
+| `HeroLift` | a hero is picked up on the team page | cloth and one light harp note | 0.3 | -16 | 2 |
+| `HeroSet` | the hero is set down | a wooden piece on a board and a low harp note | 0.3 | -14 | 2 |
+| `NoPlace` | the hero does not go there | a dull knock without a tone, not a buzzer | 0.22 | -16 | 1 |
 
 ## How the game mixes them
 

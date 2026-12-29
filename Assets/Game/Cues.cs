@@ -10,7 +10,9 @@ public enum Cue
     Critical, Block, Evade, HeroFalls,
     FoeHit, FoeShot, FoeShotHit, GiantHit, FoeFalls, GiantFalls,
     CrushRise, CrushStopped, CrushLands,
-    Victory, Defeat, Press, Reward, LevelUp, Joined
+    Victory, Defeat, Press, Reward, LevelUp, Joined,
+    DrawWait, DrawGather, DrawCommon, DrawRare, DrawGreat, DrawCard,
+    Tap, Tick, PageOpen, PageBack, HeroLift, HeroSet, NoPlace
 }
 
 public static class Cues
@@ -32,7 +34,9 @@ public static class Cues
         new(Cue.Critical, 3, -8, .14f, 1, .04f, .40f), new(Cue.Block, 3, -10, .12f, 1, .05f, .35f), new(Cue.Evade, 4, -13, .15f, 0, .06f, .35f), new(Cue.HeroFalls, 1, -5, .50f, 3, 0, 1.2f),
         new(Cue.FoeHit, 5, -12, .10f, 0, .06f, .35f), new(Cue.FoeShot, 3, -14, .20f, 0, .05f, .40f), new(Cue.FoeShotHit, 3, -12, .15f, 0, .05f, .35f), new(Cue.GiantHit, 3, -6, .20f, 2, .04f, .80f), new(Cue.FoeFalls, 4, -9, .15f, 1, .06f, 1.0f), new(Cue.GiantFalls, 1, -3, .50f, 3, 0, 2.0f),
         new(Cue.CrushRise, 1, -5, .50f, 3, 0, 2.6f), new(Cue.CrushStopped, 2, -2, .30f, 3, 0, 1.2f), new(Cue.CrushLands, 2, 0, .30f, 3, 0, 1.6f),
-        new(Cue.Victory, 1, -5, 1, 3, 0, 3.5f), new(Cue.Defeat, 1, -7, 1, 3, 0, 3.5f), new(Cue.Press, 3, -15, .05f, 1, .02f, .10f), new(Cue.Reward, 2, -10, .20f, 2, 0, 1.2f), new(Cue.LevelUp, 1, -8, .30f, 2, 0, 1.6f), new(Cue.Joined, 1, -5, .50f, 3, 0, 2.6f)
+        new(Cue.Victory, 1, -5, 1, 3, 0, 3.5f), new(Cue.Defeat, 1, -7, 1, 3, 0, 3.5f), new(Cue.Press, 3, -15, .05f, 1, .02f, .10f), new(Cue.Reward, 2, -10, .20f, 2, 0, 1.2f), new(Cue.LevelUp, 1, -8, .30f, 2, 0, 1.6f), new(Cue.Joined, 1, -5, .50f, 3, 0, 2.6f),
+        new(Cue.DrawWait, 2, -17, 4.5f, 1, 0, 4.0f), new(Cue.DrawGather, 1, -9, .50f, 3, 0, 1.2f), new(Cue.DrawCommon, 2, -10, .20f, 2, .01f, 1.4f), new(Cue.DrawRare, 1, -7, .30f, 2, 0, 2.2f), new(Cue.DrawGreat, 1, -3, .50f, 3, 0, 3.6f), new(Cue.DrawCard, 5, -14, .05f, 1, .01f, .40f),
+        new(Cue.Tap, 3, -19, .04f, 1, .03f, .07f), new(Cue.Tick, 4, -21, .03f, 0, .02f, .04f), new(Cue.PageOpen, 2, -20, .10f, 1, .03f, .28f), new(Cue.PageBack, 1, -22, .10f, 1, .03f, .28f), new(Cue.HeroLift, 2, -16, .10f, 1, 0, .30f), new(Cue.HeroSet, 2, -14, .10f, 1, 0, .30f), new(Cue.NoPlace, 1, -16, .15f, 1, .02f, .22f)
     };
 
     /// <summary>Sounds at once: few, so that each one is heard clearly.</summary>
