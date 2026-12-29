@@ -21,7 +21,8 @@ Lin (angry): But they can stand.
 Lin (sad): Father? Get up. I brought him out. Look, I brought him out.
 > Nobody answers. Behind her, pale robes come down the street.
 ! "A child with light in her," says one. "The goddess will be pleased."
-> Lin cannot stand any longer. Somebody carries her to a white stone.
+> Lin cannot stand. All she sees of who lifts her is a pale sleeve,
+> and in its hem a single thread of gold.
 
 ## 2
 [before]
@@ -34,8 +35,10 @@ Lin (angry): Something is coming up the path. A big one.
 [after]
 Lin (surprised): It ran. I didn't have to... It just ran.
 ! "Good," he says. "Now it may live to learn better. So may you."
-Lin (soft): Teacher. Was there soup left?
-> They eat on the step while the sun goes down. It is a very good summer.
+Lin (soft): Teacher. Will you be here next winter?
+! He is a long while answering. "Never say that you will," he tells her,
+! "unless you mean to walk all the way back." And he does not say it.
+> They eat on the step while the sun goes down.
 
 ## 3
 [before]
@@ -48,6 +51,9 @@ Lin (soft): It pushed from the left. I was looking right.
 ! "And you are still standing," he says. "That is the whole lesson."
 Lin: You could have helped.
 ! "I could have," he agrees, and for a while he only looks at the water.
+! That evening he opens his coat. "Strike here. Stop a finger short."
+Lin (soft): Why always there?
+! "So that you will always know where it is."
 > That winter he lets her carry the lamp, and takes great care over soup.
 
 ## 4
@@ -66,9 +72,9 @@ Lin (sad): You saw that, didn't you? No. You didn't.
 ## 5
 [before]
 Lin: A tall man. Grey coat. Two spoons of salt.
-! "No," says the ferryman. "There's trouble in the hills, if you like."
-Lin: I wouldn't.
-Lin (soft): ...Which hills?
+! The ferryman is a long while. "He told me to say I never saw him."
+Lin (soft): ...Did he see my fire?
+! "From the far bank. He stood a long time. Then he went on."
 ! Waves of the Gloam come down on a sleeping farm, after a woman who woke.
 [after]
 Lin (soft): Nobody's hurt? Good.
@@ -84,7 +90,7 @@ Lin: Get inside. Bar the doors. Both kinds of you.
 ! The Gloam climb up for the newly woken, and here there are hundreds.
 [after]
 Lin: It isn't a curse. It isn't a present either. It's yours.
-! "But who will teach us?" asks a boy with frost on his sleeves.
+! "My mother barred the door," says a boy. "Who will teach me now?"
 Lin (soft): Start with your feet.
 > On her way out she passes people in pale robes. They count the windows.
 
@@ -95,6 +101,7 @@ Lin (angry): Pale robes.
 Lin (soft): You heard her.
 Lin: Little one, stand behind me.
 ! "I'll stand beside you," says the little girl.
+! "Celestia," says a pale hood gently. Nobody has told him her name.
 ! The cult of the holy goddess has come to take the children who woke.
 [after]
 ! They run, every one of them, and not one of them is dead.
@@ -124,6 +131,8 @@ Celestia (glad): One village! You said you'd walk with me one village.
 Lin: I did. I don't know why.
 Celestia (soft): Who are you looking for, all the time?
 Lin (soft): Someone who taught me to stop fights without ending anybody.
+Celestia (soft): Why did he go?
+Lin (sad): ...I think because of me.
 Lin (angry): Quiet. Hear that?
 ! The Gloam have found the priestess's light on the road.
 [after]
@@ -146,10 +155,13 @@ Lielle (surprised): You stood in front of me. You don't even like me.
 Lin: No.
 Celestia (glad): I do! I like you very much.
 Lielle (sad): You really shouldn't say that to people.
+> Under the road a soft voice says, "Well done, Lielle. Closer."
 > That night Lielle takes the last watch, and straightens a blanket.
 
 ## 11
 [before]
+Celestia (surprised): That rider in gold. Was he looking for me?
+Lielle (glad): For a goose farmer. It was terribly urgent.
 Celestia (soft): This is where the road splits, isn't it?
 Lin: Yours goes home.
 Celestia (glad): Then I'll take the other one.

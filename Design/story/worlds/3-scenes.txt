@@ -38,6 +38,7 @@ Celestia (worried): Lin, there are tall people in the lane.
 [after]
 Celestia (soft): Was it his coat?
 Lin (soft): It had his patch on the elbow. I sewed it.
+Lin (sad): And a flower in the pocket. He never picked flowers.
 Celestia (soft): I think this is only how somebody remembers it.
 Lin (sad): Then somebody remembers us very well.
 > Beyond the roofs, something is glittering on bare branches.

@@ -228,4 +228,4 @@ All of them are on `main` since 28 December 2026. If the Story tab text ever cha
 
 ## Chapters 31 to 102 are written (30 December 2026)
 
-One writer per world, checked by the Story lead. `python -I Design/story/check_story.py` covers all 102 and must end "bad 0". New speakers in `!` lines and many new foes come with them; the game still has only the first eight fights. Next: sharpen worlds 1 to 3 to the owner's theme and plant the later twists in them.
+One writer per world, checked by the Story lead. `python -I Design/story/check_story.py` covers all 102 and must end "bad 0". New speakers in `!` lines and many new foes come with them; the game still has only the first eight fights. Worlds 1 to 3 are sharpened too, with the plants: the gold thread (chapters 1, 25), a finger short (3), the promise he would not make (2), the man who asked not to be found (5), the pale hood who knows her name (7), the burnt letter (11), one house and the song (13), the flower in the coat (24). Change one of these only together with the chapter that pays it off.
