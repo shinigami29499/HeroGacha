@@ -5,7 +5,7 @@ Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", O
 ## Newest work (29 December 2026, evening): Evamor in truth
 
 - The owner's second design: two swords for Eva, a bow for Mor, and a true form for each when the other falls, an angel and a dark wolf (`Design/story/OWNER.md`, the end; the fight lead is in charge of the whole wish).
-- [x] Written and final: the world page "The child in the snow" (1,648 letters, full), "Heart" on the hero page, the long version, and the lines in `voices.txt` with four new moments, `veil`, `call`, `angel` and `ultimate2`, since each sister has an ultimate now and each true form has two (the owner's correction, `Design/EVAMOR.md` on `claude/evamor-2`). What is ours: `OURS.md`, 79 to 83. What to be careful about: `HOLES.md`, 39 to 44, above all 40 (Kindred).
+- [x] Written and final: the world page "The child in the snow" (1,648 letters, full), "Heart" on the hero page, the long version, and the lines in `voices.txt` with four new moments, `veil`, `call`, `angel` and `ultimate2`, since each sister has an ultimate now and each true form has two (the owner's correction, `Design/EVAMOR.md` on `claude/evamor-2`). What is ours: `OURS.md`, 79 to 83. Plot holes: `HOLES.md`, 39 to 44. The likeness to Kindred is settled: the owner wants their idea as it is, without limits (40).
 - [ ] To go in **together with the fight lead's new rules and not before,** because the game of today has neither the wolf nor the angel, and it still uses the old ultimate lines. The four new moments need the fight lead (`Voice.cs`).
 
 ## Story mode (29 December 2026, afternoon): story mode follows time

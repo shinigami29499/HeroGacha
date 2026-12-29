@@ -202,3 +202,7 @@ This is a lot of work i knoww but do it
 Read by the coordinator as: one hero, two sisters, a class and an element of her own. Black Eva carries two swords, white Mor a bow. When one dies, the other takes her true form: Mor a dark wolf, Eva an angel, the spirit of light, with spear and shield or with a bow. Mor's skill calls Eva's angel for one blow while both stand. The colours of the weapons stay crossed. "Truth form" is told as "true form". Read by the story lead: only the wolf and the angel are new for the story; the abandoned child, the white spirit of death and the dreamed sister stay.
 
 The same evening, a correction: "Syster have 2 skill which is 2 ultimste. No cd skjll" and "Truth form have 1 ultimate. Maybr u inveted another for each". So each sister has an ultimate of her own, and each true form has the owner's and one of ours (fight lead, `Design/EVAMOR.md`).
+
+Later the same evening, on our warning that she comes close to Kindred, as typed: "Look like knidread? Maybe the concert but art, skill, nothing alikr. Plz stick to mine idea"
+
+Read by the coordinator as: the concept may resemble it, and that is fine, because our art and skills are nothing like it. Every limit that was there only to keep a distance from Kindred is dropped. Art and skills stay our own, and nothing is copied.

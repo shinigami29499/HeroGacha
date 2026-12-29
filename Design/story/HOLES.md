@@ -79,7 +79,7 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 - **18. A child, but she looks as old as Lin.** Mended: she grew up in the spirit realm, and Mor grew up behind her.
 - **19. Where is the spirit realm, and how do they come from there into a fight with Lin?** The text says only that the lost ones wander there. **Question: can everybody go there, or only these two?**
 - **20. If death became a little sister, who comes for everyone else?** She still does; she is only in no hurry, and her lines in the fight say the same. No text claims that people have stopped dying.
-- **21. Kindred,** the pair the owner names, belongs to League of Legends. They are also death in two bodies, a pale one and a dark one. Ours differ in what matters: two sisters, one of them a human child, a shield in place of a hunt, and a dream as the beginning. No text of ours uses a lamb, a wolf, a mask, a hunt, or the thought that death was lonely and split itself in two. The look belongs to the design lead.
+- **21. Kindred,** the pair the owner names, belongs to League of Legends. They are also death in two bodies. Answered by the owner on 29 December 2026: the concept may resemble it, see 40.
 
 ## Fourth pass, 29 December 2026: Celestia, the first dawn
 
@@ -111,7 +111,7 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 ## Seventh pass, 29 December 2026, evening: the wolf and the angel
 
 - **39. The white spirit of death is a dark wolf in truth.** Mended: it has no face of its own, and those who are afraid see a wolf (`OURS.md`, 79).
-- **40. Kindred, once more (see 21).** Kindred of League of Legends is a pale figure with a bow and a dark wolf. A pale girl with a bow who becomes a dark wolf comes close to that, and people will say so. The wolf is the owner's word and stays. What keeps ours apart is the story and the look: two sisters and never a lamb, no mask on anyone, no hunt and no talk of prey, never the girl and the wolf side by side as a pair, and the wolf is Mor herself. No text of ours uses the words "hunt", "prey" or "lamb" for them. **The look has to do its part,** and the design lead has been told.
+- **40. Kindred, once more (see 21).** Closed by the owner on 29 December 2026: "Maybe the concert but art, skill, nothing alikr. Plz stick to mine idea". The limits we had set (no hunt, no mask, never the girl and the wolf side by side) are gone. What holds for every hero holds here as well: our own art, skills and words, and nothing copied.
 - **41. Two heroes of light.** Celestia is the first dawn, and Eva's true form is the spirit of light. They differ: the dawn comes to everybody and goes again, and Eva's light stays with the one it guards. No text calls Eva a dawn or a morning.
 - **42. "Heaven" and angels.** The owner's skill calls on the power of heaven. In the first pass (5) angels were what is left of the servants of the gods, and that touches the later chapters. So no text says where Eva's light comes from. **Question for later: does it have to do with the gods?**
 - **43. If one sister dies, does she come back?** In a fight the rules decide. In the story the one who has fallen opens her eyes again, because one of them is death and the other cannot be kept by it.
