@@ -9,7 +9,7 @@ public static partial class SpiritArt
     class One { public Act act; public float age, life, own, size, wide; public bool white, black, broke; public Transform who, other; public Vector3 at, from; }
     static readonly List<One> all = new(); static readonly Vector3[] way = new Vector3[64]; static float seed, clock; static Vector3 near; const int Most = 40;
 
-    public static int Live => all.Count; public static void Clear() { all.Clear(); SpiritShow.Clear(); }
+    public static int Live => all.Count; public static void Clear() { all.Clear(); held.Clear(); SpiritShow.Clear(); }
     static One Begin(Act act, float life, Transform who = null, Vector3 at = default) { if (all.Count >= Most) all.RemoveAt(0); var w = new One { act = act, life = life, who = who, at = at, size = 1, age = -wait, own = seed = (seed + 7.31f) % 50 }; all.Add(w); return w; }
 
     // ---- what the skills ask for

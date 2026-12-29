@@ -1,7 +1,7 @@
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Text;using UnityEngine;
 // draw <model.bin> <out folder> <button>[,<button>...] [every=<pictures>] [way=right|left] [see=game,side,front,back] [least=<pictures>] [hair] [low, writes how high she lies] [legs, writes how her knees are bent and where her feet stand] [fall=<out of clip.py>]: plays buttons of the playground and draws the hero with its own model on the bones of the real game code: Poser, HealerBody, HealerCloth. No Unity, no Blender.
 // The model comes from mesh.py; sheet.py makes one picture or a film of what is written here. Hair and tassels hang still without the word hair (Hair.cs), nobody falls without fall=, light is one lamp, effects are not drawn: it shows how the body, the staff and the cloth move, not how the game looks.
-public class Doll{
+public partial class Doll{
  /// the long hair and the ribbons move too (draw ... hair)
  public static bool Wavy;
  class Bone{public string name;public Transform t;public Vector3 rest;public int up;}
@@ -14,12 +14,16 @@ public class Doll{
   for(int i=0;i<B;i++)all[i].up=all.FindIndex(b=>b.name==ups[i]);
   body.Rest();var root=body.transform;var hand=body.GetBoneTransform(HumanBodyBones.LeftHand);var made=new HashSet<Bone>();
   void Make(Bone b){if(!made.Add(b))return;if(Human(b.name) is {} h&&body.GetBoneTransform(h) is {} t){b.t=t;return;}if(b.name=="Rapier"){b.t=body.GetBoneTransform(HumanBodyBones.RightHand).kids.First(k=>k.name=="Rapier");return;}if(b.name is "Sword" or "Ring" or "Bow"){b.t=body.GetBoneTransform(b.name=="Sword"?HumanBodyBones.RightHand:HumanBodyBones.LeftHand).kids.First(k=>k.name==b.name);return;}if(b.name=="Staff"){b.t=hand.kids.First(k=>k.name=="Staff");b.t.localScale=Vector3.one*(.80f/1.02f);return;}if(b.up<0){b.t=root;return;}Make(all[b.up]);var up=all[b.up];b.t=new Transform{gameObject=body.gameObject,up=up.t,name=b.name,localPosition=b.rest-up.rest};}
-  foreach(var b in all)Make(b);Transform N(string n)=>all.Find(b=>b.name==n)?.t;Vector3 At(string n)=>all.Find(b=>b.name==n).rest;
+  Second();foreach(var b in all)Make(b);Transform N(string n)=>all.Find(b=>b.name==n)?.t;Vector3 At(string n)=>all.Find(b=>b.name==n).rest;
   void Size(string n,float s){if(N(n) is {} t)t.localScale=Vector3.one*s;}          // against the bone above, as in Joints.cs
-  for(int c=0;c<6;c++){Size($"Cloth_Front_{c}_0",.805f/.94f);Size($"Cloth_Back_{c}_0",.805f/.94f);Size($"Cloth_Cape_{c}_0",.85f/.90f);}foreach(var k in "LMR")Size($"Hair_tail_{k}_0",.90f/1.28f);foreach(var k in "LR")Size($"Tassel_tail_{k}_0",.85f/.94f);Size("Halo",1.12f/1.28f);if(N("Rapier")!=null||N("Sword")!=null||N("Bow")!=null){Size("Hair_tail_0",.98f/1.28f);foreach(var k in "LMR")Size($"Hair_tail_{k}_0",.90f/.98f);}
+  for(int c=0;c<6;c++){Size($"Cloth_Front_{c}_0",.805f/.94f);Size($"Cloth_Back_{c}_0",.805f/.94f);Size($"Cloth_Cape_{c}_0",.85f/.90f);}if(N("Cloth_Cape_0_0")!=null)for(int c=0;c<14;c++)Size($"Cloth_Skirt_{c}_0",.805f/.94f);foreach(var k in "LMR")Size($"Hair_tail_{k}_0",.90f/1.28f);foreach(var k in "LR")Size($"Tassel_tail_{k}_0",.85f/.94f);Size("Halo",1.12f/1.28f);if(N("Rapier")!=null||N("Sword")!=null||N("Bow")!=null){Size("Hair_tail_0",.98f/1.28f);foreach(var k in "LMR")Size($"Hair_tail_{k}_0",.90f/.98f);}
   foreach(var k in "LR"){void Add(string n,string limb,string next,float swing,float twist,bool child=false){if(N($"Fix_{k}_{n}") is {} t)halves.Add(new Half{bone=t,limb=N($"J_Bip_{k}_{limb}"),axis=(At($"J_Bip_{k}_{next}")-At($"J_Bip_{k}_{limb}")).normalized,swing=swing,twist=twist,child=child});}
    Add("Deltoid","UpperArm","LowerArm",.5f,.12f);Add("ArmTop","UpperArm","LowerArm",1,.45f,true);Add("Elbow","LowerArm","Hand",.5f,.5f);Add("Hip","UpperLeg","LowerLeg",.5f,.4f);Add("Knee","LowerLeg","Foot",.5f,.5f);}
-  body.GetComponent<Joints>().Build(true);cloth=new RealCloth{gameObject=body.gameObject};var bits=all.Where(b=>b.name.StartsWith("Cloth_")).Select(b=>b.t).ToList();if(bits.Any(t=>t.name.StartsWith("Cloth_Cape_")))cloth.Begin(body,bits);if(Wavy){hair=new RealSway();bool caped=bits.Any(t=>t.name.StartsWith("Cloth_Cape_"));hair.Begin(body,caped?stand:null,caped?cloth:null);}if(!bits.Any(t=>t.name.StartsWith("Cloth_Cape_"))&&bits.Count>0){dress=new PlainCloth{gameObject=body.gameObject};PlainCloth.Bits=bits;dress.Begin();}}
+  body.GetComponent<Joints>().Build(true);cloth=new RealCloth{gameObject=body.gameObject};var bits=all.Where(b=>b.name.StartsWith("Cloth_")).Select(b=>b.t).ToList();if(bits.Any(t=>t.name.StartsWith("Cloth_Cape_")))cloth.Begin(body,bits.Where(t=>!t.name.StartsWith("Cloth_Skirt_")).ToList());if(Wavy){hair=new RealSway();bool caped=bits.Any(t=>t.name.StartsWith("Cloth_Cape_"));hair.Begin(body,caped?stand:null,caped?cloth:null);}if(bits.Any(t=>t.name.StartsWith("Cloth_Cape_")))bits=bits.Where(t=>t.name.StartsWith("Cloth_Skirt_")).ToList();if(bits.Count>0){dress=new PlainCloth{gameObject=body.gameObject};PlainCloth.Bits=bits;dress.Begin();hair?.Over(dress);}}
+ /// today's body of Eva has a ring where her second sword will be: its corners become a second sword
+ void Second(){int s=all.FindIndex(b=>b.name=="Sword"),r=all.FindIndex(b=>b.name=="Ring");if(s<0||r<0)return;int Of(int v){int k=0;for(int i=1;i<4;i++)if(ww[v*4+i]>ww[v*4+k])k=i;return wi[v*4+k];}
+  var from=Enumerable.Range(0,pts.Length).Where(v=>Of(v)==s).ToList();var to=Enumerable.Range(0,pts.Length).Where(v=>Of(v)==r).ToList();if(to.Count<from.Count)return;var at=new Dictionary<int,int>();for(int i=0;i<from.Count;i++){at[from[i]]=to[i];pts[to[i]]=all[r].rest+pts[from[i]]-all[s].rest;}
+  var blade=Enumerable.Range(0,tris.Length/3).Where(t=>at.ContainsKey(tris[t*3])).ToList();var ring=Enumerable.Range(0,tris.Length/3).Where(t=>Of(tris[t*3])==r).ToList();for(int i=0;i<ring.Count;i++)for(int k=0;k<3;k++){tris[ring[i]*3+k]=i<blade.Count?at[tris[blade[i]*3+k]]:to[0];if(i<blade.Count)tint[ring[i]*3+k]=tint[blade[i]*3+k];}}
  public int[] Tris=>tris;public byte[] Tint=>tint;
  public PlainCloth dress;public RealSway hair;
  /// reads what clip.py wrote
@@ -29,7 +33,10 @@ public class Doll{
   foreach(var f in Fingers.Skip(1))for(int i=1;i<4;i++)if(N(f+i) is {} t)t.localRotation=Quaternion.AngleAxis(i==1?78:i==2?98:62,axis);
   var thumb=(At("Thumb3")-At("Thumb1")).normalized;var under=(way*.55f-Vector3.up*.75f).normalized;if(N("Thumb1") is {} a)a.localRotation=Quaternion.FromToRotation(thumb,(way*.9f+Vector3.forward*.25f-Vector3.up*.45f).normalized);var over=Vector3.Cross(way,Vector3.up).normalized;foreach(var i in new[]{2,3})if(N("Thumb"+i) is {} t)t.localRotation=Quaternion.FromToRotation(way,(way*.6f-Vector3.forward*.7f-Vector3.up*.15f).normalized);}}
  /// after a picture of the game: cloth and helper bones, then every corner
- public void Step(bool skin=true){if(dress!=null)dress.Step();else if(all.Any(b=>b.name.StartsWith("Cloth_Cape_"))){cloth.Hold(stand);cloth.Step();}hair?.Hang();if(!skin)return;
+ public void Cape(){if(all.Any(b=>b.name.StartsWith("Cloth_Cape_"))){cloth.Hold(stand);if(dress!=null){dress.Robed=true;dress.Held=cloth.Held;dress.Palm=cloth.Palm;dress.HeldLeft=cloth.HeldLeft;cloth.Folded(dress.fold);}cloth.Step();}}
+ public void Step(bool skin=true){Cape();dress?.Step();Skin(skin);}
+ /// hair, helper bones and corners, when the cloth has already been moved
+ public void Skin(bool skin){hair?.Hang();if(!skin)return;
   foreach(var h in halves){var d=h.limb.localRotation;if(d.w<0)d=new Quaternion(-d.x,-d.y,-d.z,-d.w);float a=2*Mathf.Atan2(d.x*h.axis.x+d.y*h.axis.y+d.z*h.axis.z,d.w)*Mathf.Rad2Deg;var bend=d*Quaternion.AngleAxis(-a,h.axis);if(h.child){h.bone.localRotation=Quaternion.AngleAxis(-a*(1-h.twist),h.axis);continue;}h.bone.localRotation=Quaternion.Slerp(Quaternion.identity,bend,h.swing)*Quaternion.AngleAxis(a*h.twist,h.axis);h.bone.localScale=Vector3.one*Mathf.Lerp(1,h.limb.localScale.x,.5f);}
   int B=all.Count;var x=new Vector3[B];var y=new Vector3[B];var z=new Vector3[B];var o=new Vector3[B];for(int i=0;i<B;i++){var t=all[i].t;var q=t.rotation;float s=t.lossyScale.x;x[i]=q*Vector3.right*s;y[i]=q*Vector3.up*s;z[i]=q*Vector3.forward*s;var m=all[i].rest;o[i]=t.position-x[i]*m.x-y[i]*m.y-z[i]*m.z;}
   for(int i=0;i<pts.Length;i++){Vector3 p=pts[i],r=default;for(int k=0;k<4;k++){float w=ww[i*4+k];if(w<=0)continue;int b=wi[i*4+k];r+=(o[b]+x[b]*p.x+y[b]*p.y+z[b]*p.z)*w;}now[i]=r;}}
@@ -48,9 +55,10 @@ public class Doll{
   return pic;}
 }
 /// Cloth.cs as it is, for a skirt and sleeves without a cape (run.sh copies it under this name)
-public partial class PlainCloth{public static List<Transform> Bits;Vector3 fwd;public void Begin(){Start();fwd=transform.forward;}public void Step(){LateUpdate();fwd=transform.forward;}}
+public partial class PlainCloth{public bool Robed,HeldLeft;public float Held;public Vector3 Palm,fold;public Vector3[] Cape;static Vector3 Outside(Vector3 p,Vector3 a,Vector3 b,float r,float longer,Vector3 home)=>RealCloth.Outside(p,a,b,r,longer,home);public static List<Transform> Bits;Vector3 fwd;public void Begin(){Start();fwd=transform.forward;}public void Step(){LateUpdate();fwd=transform.forward;}}
 public partial class RealCloth{
  public void Begin(Animator b,List<Transform> bits){body=b;Sew(b,bits.GroupBy(t=>t.name.Split('_')[1]).ToArray());var root=b.transform;before=root.localToWorldMatrix;fwd=root.forward;}
+ public void Folded(Vector3 f)=>fold=f;
  public void Hold(Cloth c){if(!c)return;Held=c.Held;Palm=c.Palm;HeldLeft=c.HeldLeft;c.Fold=Fold;}
 }
 public static partial class Sim{

@@ -135,11 +135,25 @@ Shader "Game/SpiritArt"
                 float knot = smoothstep(.16, .02, abs(length(float2((m - head * 1.02) * 5.5, y * 1.15)) - .46)); half q = saturate(knot) * (1 - gone); o = Over(o, half4(Core * .9 * q, q)); float halo = saturate(1 - abs(y) / (.35 + fat)) * smoothstep(1, .3, p.x) * smoothstep(0, .05, p.x) * (1 - gone); return Over(half4(Clear * halo * .35, halo * .22), o);
             }
 
+            // The bow of the angel: a line of light that two threads wind around, thin at both ends; x from the lower end (-1) to the upper one (1). drawn: 0 .. 1, it glows more.
+            half4 Bough(float2 p, float t, float gone, float own, float drawn, float high)
+            {
+                float x = p.x, y = p.y, c = abs(x), g = x < 0 ? -1 : 1, w = max(fwidth(y), 1e-4), body = pow(saturate(1 - c / 1.08), .55), n = Noise(float2(c * 3.2 - t * 1.5 + g * 7, own)), fine = Noise(float2(c * 8 - t * 3.6 + g * 3, own + y * 2)), hole = smoothstep(gone * 1.25 - .22, gone * 1.25 + .02, .6 * n + .4 * fine + .001); half4 o = half4(Clear, .6) * pow(saturate(1 - abs(y) / .95), 2.4) * body * (.16 + .30 * drawn) * hole;
+                for (int k = 0; k < 2; k++) { float f = float(k) * 3.14159, a = c * 8.5 - t * 2.6 + f + own + g, fat = (.060 + .05 * n) * body * hole * step(c, 1.05); o = Over(o, Water(fat - abs(y - sin(a) * (.30 + .30 * c)), .66, w, high, .3 + gone) * step(.01, fat) * lerp(.55, 1, step(0, cos(a)))); }
+                float fat = (.17 + .10 * drawn) * body * (.8 + .4 * n) * hole * smoothstep(1.07, .9, c); o = Over(o, Water(fat - abs(y), saturate(.45 + (1 - abs(y) / max(fat, .02)) * .6), w, high, gone) * step(.01, fat)); o = Over(o, Star(float2((c - .97) * 5.5, y), .42 * (1 - gone))); return Over(o, Drops(float2(c, y), float2(.6, .10), 9, -2.2, t, own + g, .45, float2(.35, .95), float2(.003, .008), 97) * (1 - gone));
+            }
+            // The shield of the angel: a disc of clear light with a bright rim and a star of eight rays. hit: it has just stopped a blow.
+            half4 Shield(float2 p, float t, float gone, float own, float hit)
+            {
+                float r = length(p) * 1.08, w = max(fwidth(r), 1e-4), a = atan2(p.y, p.x), n = Noise(p * 3.2 + own + t * .5), f = Noise(p * 8 - own - t * .8), in_ = smoothstep(w, -w, r - .94), rim = smoothstep(.085 + w, .02, abs(r - .90 + .02 * (n - .5))), ring = smoothstep(.028 + w, .004, abs(r - .56)), ray = smoothstep(.13, .0, abs(sin(a * 4 + t * .15)) * r) * smoothstep(.54, .22, r) + smoothstep(.10, .0, abs(cos(a * 4 + t * .15)) * r) * smoothstep(.60, .64, r) * smoothstep(.86, .74, r) * .7, boss = smoothstep(.17, .08, r), hole = smoothstep(gone * 1.3 - .3, gone * 1.3, .5 * n + .5 * f + .001);
+                float glass = .16 + .22 * smoothstep(.45, .75, n) * smoothstep(.1, .9, r) + .45 * hit, line_ = saturate(max(max(rim, ring * .8), max(ray * .8, boss))), al = saturate(glass + line_ * .9) * in_ * hole; half3 c = lerp(lerp(Clear, Light, saturate(n * .8 + hit)), Core, line_); half dark = smoothstep(.03 + w, .0, abs(r - .965)) * .5; return Over(half4(Edge * dark, dark) * hole, half4(c * al, al * .92));
+            }
+
             half4 Paint(float2 p, float kind, float t, float gone, float own, float more, float extra, float high)
             {
                 if (kind > 11.5)
                 {
-                    if (kind < 13.5) return Cut(p, t, gone, own, more, kind - 12); if (kind < 14.5) return Shaft(p, t, gone, own, more, extra); if (kind < 15.5) return Shell(p, t, gone, own, more, extra); if (kind < 16.5) return Curtain(p, t, gone, own, more); if (kind < 17.5) return Dawn(p, t, gone, own, extra); if (kind < 18.5) return Feather(p, gone, more); if (kind < 19.5) return Star(p, .97) * (1 - gone); if (kind < 20.5) return Fan(p, t, gone, own, more, extra); if (kind < 21.5) return Moon(p, t, gone, own, more); return Lance(p, t, gone, own, more, high);
+                    if (kind < 13.5) return Cut(p, t, gone, own, more, kind - 12); if (kind < 14.5) return Shaft(p, t, gone, own, more, extra); if (kind < 15.5) return Shell(p, t, gone, own, more, extra); if (kind < 16.5) return Curtain(p, t, gone, own, more); if (kind < 17.5) return Dawn(p, t, gone, own, extra); if (kind < 18.5) return Feather(p, gone, more); if (kind < 19.5) return Star(p, .97) * (1 - gone); if (kind < 20.5) return Fan(p, t, gone, own, more, extra); if (kind < 21.5) return Moon(p, t, gone, own, more); if (kind < 22.5) return Lance(p, t, gone, own, more, high); if (kind < 23.5) return Bough(p, t, gone, own, more, high); return Shield(p, t, gone, own, extra);
                 }
                 half4 o; if (kind < 2.5) o = Ring(p, t, gone, own, extra, high); else if (kind < 6.5) o = Water_(p, t, gone, own, more, extra, high); else if (kind < 7.5) o = Smoke_(p, t, gone, own, more, extra, high); else if (kind < 8.5) o = Hoop(p, t, gone, own, more, extra, high); else if (kind < 9.5) o = Wave_(p, t, gone, own, more, high); else if (kind < 10.5) o = Fleck(p, more, gone, own, t); else o = Pool(p, t, gone, own, extra, more); return o;
             }
