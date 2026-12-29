@@ -99,9 +99,9 @@ public partial class Cloth : MonoBehaviour
                 s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along); s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along);
                 if ((s.now[i] - s.aim[i]).sqrMagnitude > .6f) s.now[i] = s.last[i] = s.aim[i];
             }
+            if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);          // before the cloth settles, so the legs have the last word
             if (s.outward != null) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
             else { Step(s, dt / 2, -transform.forward); Step(s, dt / 2, -transform.forward); }
-            if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);
             for (int i = 0; i < s.now.Length; i++)
             {
                 bool tip = i % s.rows == s.rows - 1;
@@ -153,7 +153,16 @@ public partial class Cloth : MonoBehaviour
     /// <summary>Her free hand has a fold at the side of the front of a closed robe and lifts it; what hangs below goes along, without swing of its own. Returns where the hand takes hold.</summary>
     static Vector3 Gather(Sheet s, float held, Vector3 palm, bool left)
     {
-        int i = (left ? 1 : s.chains - 1) * s.rows + 2; if (held > 0) { var d = Vector3.ClampMagnitude((palm - s.now[i]) * held, .09f); s.now[i] += d; s.last[i] += d; }
+        int c = left ? 1 : s.chains - 1, i = c * s.rows + 2;
+        if (held > 0)
+        {
+            var d = Vector3.ClampMagnitude((palm - s.now[i]) * held, .09f);
+            for (int side = -2; side <= 2; side++) for (int row = 1; row < s.rows; row++)
+            {
+                // The cloth round the hand comes along, less with every chain and row, or the fold is a sharp point.
+                float part = (1 - Mathf.Abs(side) / 3f) * (row == 2 ? 1 : row == 1 ? .4f : .6f); int k = (c + side + s.chains) % s.chains * s.rows + row; s.now[k] += d * part; s.last[k] += d * part;
+            }
+        }
         return s.aim[i] + Vector3.up * .06f;
     }
 
