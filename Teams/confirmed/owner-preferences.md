@@ -39,6 +39,8 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 ## Delivery
 
+- **Fewer, fuller releases, each with a fresh Release lead** (owner, 29 December 2026, "okay do that", to the coordinator's advice on saving tokens): gather the ready work of several teams into one release, and start a new Release lead for it from the release notes in place of one with a long history.
+
 - **Push `main` without asking** (owner, 29 December 2026, after being told the 1.29 push needed a yes: "do not ask for my yes next time"). The Release lead pushes tested releases to `main` and does not ask first. A block by the app's auto mode is not got round: it is reported in one line.
 
 ## Unity
