@@ -3,7 +3,7 @@ then takes the halo from behind her and makes it the head of the staff (the same
 `celeste_staff.py faces` takes the halo out of her small faces too (run once; then Tools/cards.py cuts fight.png from the new card). Usage: celeste_staff.py <card with the old staff, 1336 x 1872> <out.png>"""
 import sys, math
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 SHAFT = lambda y: 1191 + (y - 309) * .0515                                  # middle of the drawn shaft
 INK = (70, 42, 38)
@@ -77,6 +77,7 @@ if sys.argv[1] == "faces":
     sys.exit()
 
 src = np.array(Image.open(sys.argv[1]).convert("RGB")).astype(float); H, W, _ = src.shape
+orig = src.copy()
 src = fill_sky(src, halo_mask((W, H)))
 a = src.copy()
 
@@ -100,63 +101,78 @@ s = ((lum - 30) / 60).clip(0, 1)[..., None]
 wood = np.array(WOOD_D) * (1 - s) + np.array(WOOD_L) * s
 a[navy] = wood[navy]
 
-# 3. the new head, measured off the model: metres above the foot of the staff
+# 3. the new head, made of the card's own painting (owner: "staff head can be bigger and better. current art not match the res of the image"):
+# the halo that stood behind her, the crystal and the gold collar of the old staff. Nothing is drawn with flat shapes.
+def cut(mask, box, behind=None):
+    """A painted piece of the old card without its sky: (RGBA picture of the box)."""
+    pic, sky = (np.array(Image.fromarray(x.clip(0, 255).astype(np.uint8)).crop(box)).astype(float) for x in (orig, src if behind is None else behind)); m = np.array(mask.crop(box)) > 0
+    paint = Image.fromarray(((np.abs(pic - sky).sum(2) > 16) & m).astype(np.uint8) * 255)
+    paint = paint.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))          # the pale middle of a band belongs to it
+    ground = ImageOps.expand(paint, 1, 0); ImageDraw.floodfill(ground, (0, 0), 128)
+    solid = (np.array(ground)[1:-1, 1:-1] != 128) & m
+    alpha = blur(solid.astype(float), 1) * np.clip(solid * 1.0 + .0, 0, 1)
+    return Image.fromarray(np.dstack([pic, alpha * 255]).clip(0, 255).astype(np.uint8), "RGBA")
+
+def masked(lines, spikes, wide):
+    m = Image.new("L", (W, H), 0); d = ImageDraw.Draw(m); at = lambda pts: [(270 + x / 2, y / 2) for x, y in pts]
+    for line in lines: d.line(at(line), fill=255, width=wide, joint="curve")
+    for spike in spikes: d.polygon(at(spike), fill=255); d.line(at(spike + spike[:1]), fill=255, width=10)
+    return m
+
+HX, HY0 = 662, 301                                   # the middle of the halo on the card
+def part(mask, mirror):
+    """The painted part around the middle of the halo, on a square; mirror: the upper half again below, since her hair hid the lower one."""
+    box = (HX - 320, HY0 - 320, HX + 320, HY0 + 320); piece = cut(mask, box)
+    if mirror:
+        top = piece.crop((0, 0, 640, 322)); whole = Image.new("RGBA", (640, 640)); whole.alpha_composite(top.transpose(Image.FLIP_TOP_BOTTOM), (0, 318)); whole.alpha_composite(top, (0, 0)); piece = whole
+    return piece
+
+inner = part(masked([HALO_LINES[2]], HALO_SPIKES[:3], 30), False)
+# her hair hid the lower part of the ring: its upper third, with the three thorns, three times round
+third = Image.new("L", inner.size, 0); ImageDraw.Draw(third).pieslice((-200, -200, 840, 840), 208.5, 331.5, fill=255)
+third = Image.composite(inner, Image.new("RGBA", inner.size), third); inner = Image.new("RGBA", third.size)
+for turn in (0, 120, 240): inner.alpha_composite(third.rotate(turn, Image.BICUBIC, center=(320, 320)))
+# where two thirds meet, a clean length of the band lies over the joint
+def wedge(a0, a1, r0=150, r1=200):
+    m = Image.new("L", inner.size, 0); d = ImageDraw.Draw(m); d.pieslice((320 - r1, 320 - r1, 320 + r1, 320 + r1), a0, a1, fill=255); d.ellipse((320 - r0, 320 - r0, 320 + r0, 320 + r0), fill=0); return m
+clean = Image.composite(third, Image.new("RGBA", third.size), wedge(281, 295))               # plain band right of nothing but the top thorn
+for joint in (330, 90, 210):
+    patch = clean.rotate(-(joint - 288), Image.BICUBIC, center=(320, 320)); inner.paste((0, 0, 0, 0), mask=wedge(joint - 5, joint + 5)); inner.alpha_composite(patch)
+outer = part(masked([[q for q in HALO_LINES[0] if q[1] <= 600], [q for q in HALO_LINES[1] if q[1] <= 600], HALO_LINES[4], HALO_LINES[5]], [], 34), False)
+
+def place(layer, piece, scale, middle, turn=-3.0):
+    w, h = round(piece.width * scale), round(piece.height * scale)
+    small = piece.convert("RGBa").resize((w, h), Image.LANCZOS).rotate(turn, Image.BICUBIC).convert("RGBA")
+    layer.alpha_composite(small, (round(middle[0] - w / 2), round(middle[1] - h / 2)))
+
+stub = np.zeros((H, W), bool); stub[298:326, 1168:1222] = True
+for y in range(298, 326):
+    l, r = a[y, 1150:1162].mean(0), a[y, 1230:1242].mean(0); w = np.linspace(0, 1, 54)[:, None]; a[y, 1168:1222] = l * (1 - w) + r * w
 base = Image.fromarray(a.clip(0, 255).astype(np.uint8)).convert("RGBA")
-layer = Image.new("RGBA", (W * K, H * K), (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
-PX = 600.0; TOP = 1.674; CY = 158; CX = SHAFT(CY)
-def P(h, side=0.0):                       # a point h metres above the foot, side metres beside the axis
-    y = CY - (h - TOP) * PX
-    return ((SHAFT(y) + side * PX) * K, y * K)
-def poly(points, colour, line=2.6):
-    d.polygon(points, fill=colour); d.line(points + points[:2], fill=INK, width=int(line * K), joint="curve")
-def turned(profile, colour, dark, light):
-    """A turned part: (height, radius) pairs, shaded on the right, lit on the left."""
-    poly([P(h, -q) for h, q in profile] + [P(h, q) for h, q in reversed(profile)], colour)
-    d.polygon([P(h, q * .25) for h, q in profile] + [P(h, q * .82) for h, q in reversed(profile)], fill=dark)
-    d.polygon([P(h, -q * .72) for h, q in profile] + [P(h, -q * .42) for h, q in reversed(profile)], fill=light)
+layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+HEAD = 214; middle = (SHAFT(HEAD), HEAD)
 
-# the wooden shaft up to the socket, over what was the old gold collar
-turned([(1.405 - .02, .0165), (1.46, .0165)], WOOD, WOOD_D, WOOD_L)
-turned([(1.334, .0215), (1.352, .0215)], BRONZE, BRONZE_D, BRONZE_L)
-turned([(1.350, .0170), (1.420, .0170), (1.428, .0260), (1.442, .0220), (1.456, .0160)], BRONZE, BRONZE_D, BRONZE_L)
+# the gold collar of the old staff, now under the ring
+collar_mask = Image.new("L", (W, H), 0); ImageDraw.Draw(collar_mask).polygon([(1178, 219), (1190, 210), (1204, 218), (1210, 255), (1217, 292), (1214, 307), (1178, 309), (1172, 292), (1176, 255), (1167, 236)], fill=255)
+bare = src.copy()                                        # that sky: each row from the sky left and right of the old staff
+for y in range(196, 336):
+    l, r = src[y, 1140:1150].mean(0), src[y, 1246:1256].mean(0); w = np.linspace(0, 1, 90)[:, None]; bare[y, 1150:1240] = l * (1 - w) + r * w
+collar = cut(collar_mask, (1150, 200, 1240, 330), bare)
+collar = collar.resize((round(90 * 1.18), round(130 * 1.18)), Image.LANCZOS)
 
-# the head is the halo that stood behind her: its ring with thorns, its two open arcs, in its gold
-G, HY = 1.28, 196                        # the head's size over the first drawing of it (owner: "staff head can be bigger") and the height of its middle
-cx, cy = SHAFT(HY) * K, HY * K
-def at(r, deg): t = math.radians(deg + 3); return (cx + r * G * K * math.cos(t), cy + r * G * K * math.sin(t))
-def thorn(deg, r0, r1, half):
-    pts = [at(r0, deg - half), at(r1, deg), at(r0, deg + half)]; poly(pts, HALO, 2.2); d.polygon([pts[1], pts[2], at(r0, deg)], fill=HALO_D); d.line(pts, fill=INK, width=int(2.2 * K), joint="curve")
-def arc(r, a0, a1, wide):
-    n = 40; ang = [a0 + (a1 - a0) * i / n for i in range(n + 1)]; w = [wide * (.15 + .85 * math.sin(math.pi * (.08 + .84 * i / n))) for i in range(n + 1)]
-    out = [at(r + w[i] / 2, ang[i]) for i in range(n + 1)]; inn = [at(r - w[i] / 2, ang[i]) for i in range(n + 1)]
-    poly(out + inn[::-1], HALO, 2.2); d.line(inn, fill=HALO_D, width=int(2.4 * K))
-arc(112, 118, 248, 11); arc(112, 292, 422, 11)
-thorn(-90, 76, 142, 7); thorn(-135, 76, 108, 7); thorn(-45, 76, 108, 7); thorn(180, 76, 101, 7); thorn(0, 76, 101, 7)
-for deg in (150, 30): thorn(deg, 76, 96, 6)
-for deg in (123, 57): d.line([at(76, deg + (12 if deg > 90 else -12)), at(108, deg)], fill=INK, width=int(8 * K)); d.line([at(76, deg + (12 if deg > 90 else -12)), at(108, deg)], fill=HALO, width=int(4.4 * K))
+place(layer, outer, .525, middle)
+place(layer, inner, .645, middle)
+layer.alpha_composite(collar, (round(SHAFT(385) - collar.width / 2 - 1), 385 - collar.height // 2 - 8))
 
-def circle(q): return (cx - q * K, cy - q * K, cx + q * K, cy + q * K)
-R, T = 72 * G, 8 * G
-ring = Image.new("L", layer.size, 0); rd = ImageDraw.Draw(ring)
-rd.ellipse(circle(R + T), fill=255); rd.ellipse(circle(R - T), fill=0)
-layer.paste(Image.new("RGBA", layer.size, HALO + (255,)), (0, 0), ring)
-d.arc(circle(R + T * .7), -20, 130, fill=HALO_D, width=int(T * .7 * K)); d.arc(circle(R - T * .1), 150, 300, fill=HALO_D, width=int(T * .6 * K))
-d.arc(circle(R + T * .6), 175, 285, fill=HALO_L, width=int(T * .7 * K)); d.arc(circle(R - T * .15), 5, 100, fill=HALO_L, width=int(T * .55 * K))
-for q in (R + T, R - T): d.ellipse(circle(q + 1.1), outline=INK, width=int(2.4 * K))
+# the crystal of the old staff, in the pale gold of the model's
+gem_mask = Image.new("L", (W, H), 0); ImageDraw.Draw(gem_mask).polygon([(1186, 96), (1215, 147), (1192, 207), (1157, 154)], fill=255)
+g = orig[88:216, 1150:1222].copy(); lum = (.3 * g[..., 0] + .59 * g[..., 1] + .11 * g[..., 2])
+t = ((lum - 70) / 170).clip(0, 1)[..., None]
+warm = np.where(t < .5, np.array((150, 108, 62)) * (1 - 2 * t) + np.array((242, 206, 128)) * 2 * t, np.array((242, 206, 128)) * (2 - 2 * t) + np.array((255, 253, 236)) * (2 * t - 1))
+blue = (g[..., 2] - g[..., 0] > 25)[..., None]
+gem = Image.fromarray(np.dstack([np.where(blue, warm, g), blur((np.array(gem_mask.crop((1150, 88, 1222, 216))) > 0).astype(float), 1) * 255]).clip(0, 255).astype(np.uint8), "RGBA")
+gem = gem.resize((round(72 * 1.3), round(128 * 1.3)), Image.LANCZOS)
+layer.alpha_composite(gem, (round(middle[0] - gem.width / 2), round(middle[1] - gem.height / 2)))
 
-def Q(h, side=0.0): return (cx + side * PX * G * K + h * PX * G * slope_ * K, cy - h * PX * G * K)
-slope_ = -.0515
-# the crystal floating in it: six sides, pointed above and below
-top, bottom = Q(.091), Q(-.091)
-ul, ur = Q(.039, -.039), Q(.039, .039)
-ll, lr = Q(-.042, -.039), Q(-.042, .039)
-um, lm = Q(.030, -.004), Q(-.030, -.004)
-poly([top, ur, lr, bottom, ll, ul], CRYSTAL)
-d.polygon([top, ur, lr, bottom, lm, um], fill=CRYSTAL_D)
-d.polygon([top, um, lm, bottom, ll, ul], fill=CRYSTAL)
-d.polygon([top, um, ul], fill=CRYSTAL_L)
-for line in ([top, um, lm, bottom], [ul, um, ur], [ll, lm, lr]): d.line(line, fill=(190, 156, 110), width=int(1.6 * K), joint="curve")
-d.line([top, ur, lr, bottom, ll, ul, top, ur], fill=INK, width=int(2.4 * K), joint="curve")
-
-base.alpha_composite(layer.resize((W, H), Image.LANCZOS))
+base.alpha_composite(layer)
 base.convert("RGB").save(sys.argv[2])
