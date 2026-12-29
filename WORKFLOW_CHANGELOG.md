@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.14 · 2026-12-30 · An Improvement lead, and a safer cleanup script
+
+- **Before:** the coordinator did the housekeeping itself; `clean.py` followed folder links and took temp folders of every project on the PC.
+- **After:** an Improvement lead looks after how the project is worked on. `clean.py` follows no link, takes only this project's temp folders, and keeps builds, hand-written files and the cache of a project Unity has open.
+- **Why:** the owner: "Can u assign a project improvement lead . I don't want u to fall too much to this matter".
+- **Read:** `WORKING.md` "Teams" and "The computer".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.13 · 2026-12-30 · The coordinator clears up after each finished job
 
 - **Before:** test output, caches and temp folders piled up until the drives were nearly full.
