@@ -6,6 +6,7 @@ By the UI writer lead, 29 December 2026, from the owner's words (`Teams/confirme
 
 - Class: **Twinsoul**
 - Element: **Spirit** (hers alone)
+- Evamor has no skill on a cooldown: everything the player taps is an ultimate, two for the sisters and two for each true form, and every text calls them ultimates.
 - "True form" for what the owner calls the truth form. The two are **the wolf** (Mor) and **the angel** (Eva).
 
 ## Both sisters
@@ -32,7 +33,7 @@ By the UI writer lead, 29 December 2026, from the owner's words (`Teams/confirme
     [on:While this dash is ready:] [n:+@slipmore%] damage.
     [dim:Once every @sliprest s.]
 
-**Call Her Down** (skill)
+**Call Her Down** (ultimate)
 
     Shoot a dark arrow that marks a place. Eva takes the angel's shape, flies up and dives there.
     [on:On landing:] [n:@calldamage damage], [push:push back] and [stun:stun] for [n:@callstun s] to all enemies [area m=@callwide:in the marked place].
@@ -51,7 +52,7 @@ By the UI writer lead, 29 December 2026, from the owner's words (`Teams/confirme
     [on:After a parry:] [stun:stun] the attacker. It takes [n:+@parrymore%] damage for [n:@parrytime s].
     Dash behind it, untouchable on the way, hit a [point:weak point] and [down:knock it down].
 
-**Black Veil** (skill)
+**Black Veil** (ultimate)
 
     Dash to the enemy with the most of its own side around it and hold it in place for [n:@veilhold s].
     Mor is [immune:immune] to everything and shoots [n:@veilvolleys] volleys.
@@ -105,6 +106,8 @@ By the UI writer lead, 29 December 2026, from the owner's words (`Teams/confirme
     [on:All heroes:] [safe:invulnerable] for [n:@wingstime s].
 
 **Class passives:** with the spear `Challenge`, with the bow `Keen Eye`, as they are written for those classes.
+
+**The second ultimate of the wolf and of the angel:** the Fight lead makes the rules; the name and the text are written here when they stand.
 
 ## Two new explanations (`Glossary.cs`)
 
