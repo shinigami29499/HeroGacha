@@ -12,7 +12,7 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 - **Unity with the covered body** (battle camera, both ways or one): stance, run, dash, attack 1 and 2, haul, ultimate, push, stun, heavy hit, falls, defeat, victory and the figure of the hero page are good; no exception. Not seen: the light hit (no enemy comes in that film scene), the shards of Shatter, a whole fight with her in the team, the phone, the frame rate.
 - **A film run by itself:** `python -I .claude/scripts/heavy.py "<who>" --need 8 -- bash Logs/turn/whole.sh` (copy in `D:/AnimeArt/HeroGacha/work/motion`): starts Unity, runs `build`, films, stops when memory gets low, closes Unity. Cyan patches in the first pictures of a scene are the editor compiling a shader, not a fault: they come only the first time an effect is shown.
 - **Severine: READY.** Bodies must be `b23a66dd` (hers) and `481da3f2` (Isveig). Both switches, `Hero.FrostBody` and `Hero.KnightBody`, are on here, agreed with the Fight lead: with them both heroes are playable. Film for the owner: `D:/AnimeArt/HeroGacha/work/motion/severine-2026-12-30/severine-in-game.mp4` (87 s, 29 scenes). Details below.
-- **Next:** Nashira's moves and cloth, plan and first step in `Teams/work/nashira-moves.md`, for a fresh session.
+- **Now at work:** Nashira's moves and cloth (coordinator, 30 December: do her here, with a worker). A worker subagent builds steps 1 to 6 of `Teams/work/nashira-moves.md` in a worktree of its own, cut from `66e8e695`; its log is that file on its branch. After it: judge the pictures, join, then the film in Unity (`Logs/turn/whole-nash.sh`, `--need 8`).
 
 ## This batch (for the release after 1.30)
 
