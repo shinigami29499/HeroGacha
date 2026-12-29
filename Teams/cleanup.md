@@ -13,6 +13,10 @@
 - **Result:** nothing changed yet
 - **Next step:** read the worker's scan (shared notes folder, `deadcode-scan.md`), then remove
 
+## Files not to touch
+
+- `Assets/Game/Hud*.cs`: the new Interface lead (`local_65e325a8-93e7-4c09-806c-cc8a6a885453`, `claude/gifted-lehmann-df5795`) is rebuilding the screens. Dead code found there goes to that lead as a list.
+
 ## The old clean-up (`claude/cleanup` `934d75f9`)
 
 Held because its full check in Unity showed "fallen, hips 108.9 cm WRONG" and 269 `MissingReferenceException`; `main` showed neither. Only part of the cause was found (`Ranked.Duel` throws for a foe destroyed while alive). Its branch is far behind `main` and is not merged or copied. What it saved on the phone (small meshes, ASTC) is not taken over: this job is dead and clumsy code only.
