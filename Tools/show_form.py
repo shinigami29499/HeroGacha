@@ -17,7 +17,9 @@ def away(got): [bpy.data.objects.remove(o) for o in got]
 for name, pose in (("stand", g["idle"](0)), ("blow", g["strike"]("hit3", .5, .1, .7, .52)), ("run", g["run"](.1))):
     body.pose(pose); g["fists"](body, 1., 1.); body.place(); got = put(body.frame()); g["stage"]((700, 700)); g["shot"](os.path.join(pics, name + "-game.png"), game(-60), (0, 0, .78), 2.05, False); away(got)
 head = g["SMALL"]["J_Bip_C_Head"][0].z + .13; got = put(g["frame_of"](rest, True)); g["stage"]((700, 900))
-g["shot"](os.path.join(pics, "whole.png"), (-.35, -.93, .10), (0, 0, .80), 1.78); g["stage"]((800, 800))
+g["shot"](os.path.join(pics, "whole.png"), (-.35, -.93, .10), (0, 0, .80), 1.78)
+for name, way in (("front", (0, -1, .02)), ("left", (1, 0, .02)), ("back", (0, 1, .02)), ("right", (-1, 0, .02))): g["shot"](os.path.join(pics, "turn-" + name + ".png"), way, (0, 0, .80), 1.78)          # to lay beside a design sheet
+g["stage"]((800, 800))
 for name, way in (("face", (0, -1, .04)), ("face3", (-.62, -.78, .10)), ("face-game", (-.35, -.62, .70)), ("side", (-1, -.02, 0))): g["shot"](os.path.join(pics, name + ".png"), way, (0, 0, head), .56)
 away(got)
 def jaw(share):                                          # the bow of full_jaw() taken off (-1) or put back (1), for a picture before and after

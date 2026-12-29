@@ -1,40 +1,21 @@
 """isveig_parts.py: clothes, hair, horns, dragon tail and ice axes of Isveig. Run by make_isveig.py, twice: LOW = False for the grown body, LOW = True for the one of the fight.
-Heights of the grown body: chin 1.44, collar 1.42, opening over the chest 1.33 to 1.285, waist 1.06, shorts 1.03 to .745, boots up to .385."""
+Heights of the grown body: chin 1.44, collar 1.42, opening over the chest 1.338 to 1.254, waist 1.06, shirt down to a point at .94, shorts .978 to .745, boots up to .385."""
 U = Vector
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
 ROUND = 48 if LOW else 88; ANGLES = np.linspace(0, math.tau, ROUND, False); D = math.degrees
-def follow(name, pts):
-    """Tied to a chain in any direction: every point follows the two nearest pieces."""
-    q = np.array([tuple(p) for p in pts], float); d = q[1:] - q[:-1]; n = len(d)
-    def f(p):
-        t = np.clip(((np.array(tuple(p)) - q[:-1]) * d).sum(1) / (d * d).sum(1), 0, 1); i = int(np.argmin(np.linalg.norm(q[:-1] + d * t[:, None] - np.array(tuple(p)), axis=1))); x = i + float(t[i]) - .5; a = max(0, min(n - 1, math.floor(x))); u = min(1, max(0, x - a)); b = min(a + 1, n - 1); w = {f"{name}_{a}": 1 - u}; w[f"{name}_{b}"] = w.get(f"{name}_{b}", 0) + u; return w
-    f.region = None; return f
-def fixed(w): f = lambda p: w; f.region = None; return f
-def link(c, way, flat, long_, wide, r, colour, weight, n=None):
-    """One link of a chain. way: along the chain, flat: across it, in the plane of the link."""
-    n = n or (8 if LOW else 14); c, way = U(c), U(way).normalized(); flat = U(flat); flat = (flat - way * flat.dot(way)).normalized(); pts = []
-    for a in np.linspace(0, math.tau, n, False): s, k = math.sin(a), math.cos(a); pts.append(c + way * (k * wide + math.copysign(max(0, long_ - wide), k) * min(1, abs(k) * 3)) + flat * s * wide)
-    first = len(V); tube(pts, r, colour, weight, sides=4 if LOW else 6, closed=True); m = (len(V) - first) // len(pts)
-    if m: tone(first, [m] * len(pts), lambda i, u: .52 + .40 * math.cos(math.tau * u + .8))
-def crystal(top, tip, r, colour, weight, sides=6, waist=.30, turn_=0):
-    """A cut crystal with a point at both ends; flat faces."""
-    top, tip = U(top), U(tip); d = (tip - top).normalized(); a = d.cross(U((.2, 1, .1))).normalized(); b = d.cross(a); mid = top.lerp(tip, waist); ring_ = [mid + (a * math.cos(turn_ + math.tau * i / sides) + b * math.sin(turn_ + math.tau * i / sides)) * r for i in range(sides)]; first = len(V)
-    add(ring_ + [top, tip], [(i, (i + 1) % sides, sides) for i in range(sides)] + [((i + 1) % sides, i, sides + 1) for i in range(sides)], colour, weight, smooth=False)
-    if len(V) > first: TONE.update({first + i: x for i, x in enumerate([(1, .15, .75, .10, .90, .30)[i % 6] for i in range(sides)] + [.70, .45])})
-
-# ---------------------------------------------------------------- trunk: skin, over it the blue bodice with a bare back, cut away round the shoulders
-loft([[around(z, a, -.003) for a in ANGLES] for z in (np.linspace(1.02, 1.385, 16) if LOW else np.linspace(1.02, 1.385, 32))], "skin", trunk, "SKIN")
-TOPA = lambda a: float(np.interp(abs(D((a + math.pi) % math.tau - math.pi)), [0, 21, 32, 44, 57, 74, 95, 120, 150, 180], [1.380, 1.380, 1.348, 1.312, 1.279, 1.250, 1.226, 1.200, 1.180, 1.176]))
-LOWA = lambda a: float(np.interp(abs(D((a + math.pi) % math.tau - math.pi)), [0, 12, 30, 60, 90, 130, 168, 180], [.930, .944, .976, 1.008, 1.018, 1.000, .966, .956]))
-CREASE = [((.030, 1.215), (.022, 1.10), .008, .6), ((.070, 1.205), (.050, 1.09), .008, .8), ((.095, 1.08), (.030, 1.045), .007, .8), ((.100, 1.055), (.045, 1.020), .007, .7), ((.118, 1.215), (.092, 1.135), .008, .7)]
+# ---------------------------------------------------------------- trunk: skin, over it the blue shirt exactly as on the owner's sheet: arms, back and hips bare
+def onbody(p): return pelvis(p) if p[2] < 1.0 else trunk(p)
+onbody.region = "trunk"
+loft([[around(z, a, -.003) for a in ANGLES] for z in (np.linspace(.945, 1.385, 19) if LOW else np.linspace(.945, 1.385, 38))], "skin", onbody, "SKIN")
+TOPA = lambda a: float(np.interp(abs(D((a + math.pi) % math.tau - math.pi)), [0, 30, 40, 50, 62, 74, 92, 120, 150, 180], [1.380, 1.380, 1.350, 1.312, 1.274, 1.246, 1.198, 1.156, 1.136, 1.127]))
+LOWA = lambda a: float(np.interp(abs(D((a + math.pi) % math.tau - math.pi)), [0, 10, 19, 26, 40, 60, 90, 120, 140, 154, 162, 171, 180], [.938, .952, .984, .998, 1.025, 1.043, 1.050, 1.043, 1.025, .998, .984, .955, .944]))
+CREASE = [((.095, 1.08), (.030, 1.045), .007, .8), ((.100, 1.055), (.045, 1.020), .007, .7)]
 def creases(x, z):
     h = 0
     for (x0, z0), (x1, z1), wide, high in CREASE:
         dx, dz = x1 - x0, z1 - z0; n = math.hypot(dx, dz); t = ((abs(x) - x0) * dx + (z - z0) * dz) / n / n; d_ = ((abs(x) - x0) * dz - (z - z0) * dx) / n
         if -.15 < t < 1.15: h += high * math.sin(math.pi * min(1, max(0, (t + .15) / 1.3))) ** .8 * (math.exp(-(d_ / wide) ** 2) - .85 * math.exp(-((d_ - 1.7 * wide) / wide) ** 2))
     return max(-1, min(1, h))
-def onbody(p): return pelvis(p) if p[2] < 1.0 else trunk(p)
-onbody.region = "trunk"
 def shell(top, low, off, colour, weight, rows, light=None, thick=.006):
     """A closed layer round the trunk between two edges that rise and fall."""
     T_ = np.linspace(0, 1, rows); at = lambda a, t, o: around(top(a) + (low(a) - top(a)) * t, a, o); r = [[at(a, t, off + (.0022 * creases(around(1.1, a).x, top(a) + (low(a) - top(a)) * t) if light else 0)) for a in ANGLES] for t in T_] + [[at(a, t, off - thick) for a in ANGLES] for t in T_[::-1]]
@@ -42,21 +23,28 @@ def shell(top, low, off, colour, weight, rows, light=None, thick=.006):
     if light and len(V) > first:
         for i, t in enumerate(T_):
             for j, a in enumerate(ANGLES): z = top(a) + (low(a) - top(a)) * t; TONE[first + i * n + j] = max(0, min(1, light(around(z, a).x, z, a)))
-shell(TOPA, LOWA, .0045, "blue", onbody, 14 if LOW else 34, lambda x, z, a: .54 + .34 * creases(x, z) - .22 * math.exp(-((z - 1.165) / .030) ** 2) * max(0, math.cos(a)) + .16 * math.exp(-((z - 1.225) / .026) ** 2) * max(0, math.cos(a)) - .16 * step(.6, 1.6, abs((a + math.pi) % math.tau - math.pi)))
+shell(TOPA, LOWA, .0045, "blue", onbody, 14 if LOW else 34, lambda x, z, a: .54 + .34 * creases(x, z) - .30 * math.exp(-((z - 1.168) / .024) ** 2) * max(0, math.cos(a)) + .16 * math.exp(-((z - 1.225) / .026) ** 2) * max(0, math.cos(a)) - .16 * step(.6, 1.6, abs((a + math.pi) % math.tau - math.pi)))
 hem = lambda edge, r, colour, off=.0050, w=onbody: tube([around(edge(a), a, off) for a in ANGLES], r, colour, w, sides=5, closed=True)
-hem(TOPA, .0034, "trim"); hem(LOWA, .0032, "trim")
-# the opening: small and high, a field of skin with a dark cord round it, and from it a cord to each arm hole
-OPEN = [(0, 1.330), (.036, 1.306), (0, 1.284), (-.036, 1.306)]
-rim = [front(x, z, .0062) for (x0, z0), (x1, z1) in zip(OPEN, OPEN[1:] + OPEN[:1]) for t in (0, .33, .67) for x, z in [(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)]]; mid_ = front(0, 1.307, .0066); low_ = [p + (U((0, .02, 1.307)) - U((0, 0, p.z - 1.307)) - p).normalized() * .004 for p in rim]; n_ = len(rim)
-add(rim + low_ + [mid_, mid_ + U((0, .005, 0))], [(i, (i + 1) % n_, 2 * n_) for i in range(n_)] + [((i + 1) % n_, i, n_ + i, n_ + (i + 1) % n_) for i in range(n_)] + [(n_ + (i + 1) % n_, n_ + i, 2 * n_ + 1) for i in range(n_)], "skin", trunk, "SKIN"); tube(rim, .0038, "trim", trunk, sides=5, closed=True)
-for s in (1, -1): tube([front(s * x, z, .0055) for x, z in ((.036, 1.306), (.060, 1.294), (.080, 1.2895), (.0925, 1.2885))], .0034, "trim", trunk, sides=5)
-if not LOW: tube([front(0, z, .0046) for z in np.linspace(1.262, .955, 14)], .0008, "blue", onbody, sides=4)
+tube([around(TOPA(a), a, .0050) for a in np.linspace(deg(32), deg(328), 40 if LOW else 74)], .0029, "trim", onbody, sides=5); hem(LOWA, .0029, "trim"); tube([around(TOPA(a), a, .0062) for a in np.linspace(deg(112), deg(248), 15 if LOW else 31)], .0042, "trim", onbody, sides=5)          # a broad dark band along the back
+# the opening: a wide diamond under the pendant, a dark band round it that runs on to both arm holes
+OPEN = [(0, 1.338), (.062, 1.292), (0, 1.254), (-.062, 1.292)]; wide_ = lambda z: max(.0015, float(np.interp(z, [1.254, 1.292, 1.338], [0, .062, 0])))
+slab([[front(x * wide_(z), z, .0060) for x in np.linspace(-1, 1, 9 if LOW else 17)] for z in np.linspace(1.338, 1.254, 9 if LOW else 17)], .0030, "skin", trunk, "SKIN")
+tube([front(x, z, .0066) for (x0, z0), (x1, z1) in zip(OPEN, OPEN[1:] + OPEN[:1]) for t in ((0, .33, .67) if LOW else (0, .2, .4, .6, .8)) for x, z in [(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)]], .0040, "trim", trunk, sides=5, closed=True)
+for s in (1, -1): tube([front(s * x, z, .0062) for x, z in ((.060, 1.2935), (.078, 1.2820), (.094, 1.2735), (.1035, 1.2715))], .0040, "trim", trunk, sides=5)
+def seam(points, w):
+    first = len(V); tube(points, lambda t: .0011, "blue", w, sides=4); TONE.update({i: .02 for i in range(first, len(V))})
+# seams: middle in front from under the chest and behind, one on each side of the chest and of the waist
+seam([front(0, z, .0047) for z in np.linspace(1.150, .985, 8 if LOW else 16)], onbody); seam([around(z, math.pi, .0047) for z in np.linspace(1.124, .965, 8 if LOW else 16)], onbody)
+for s in (1, -1): seam([front(s * x, z, .0047) for x, z in ((.082, 1.278), (.084, 1.25), (.082, 1.215), (.074, 1.170))], trunk); seam([around(z, s * a, .0047) for z, a in ((1.180, 1.72), (1.14, 1.66), (1.10, 1.60), (1.056, 1.57))], onbody)
 
 # collar: blue up to a band of dark steel, a cut drop of steel in front
 def neck(z, r, a): return U((math.sin(a) * r, .030 - math.cos(a) * r - .5 * max(0, 1.40 - z) * max(0, math.cos(a)), z))
 A = np.linspace(0, math.tau, 24 if LOW else 40, False)
-bands([[around(1.366, a, .0045) for a in A], [around(1.366, a, .0045).lerp(neck(1.397, .0560, a), .62) for a in A]] + [[neck(z, r, a) for a in A] for z, r in ((1.397, .0555), (1.400, .0575), (1.419, .0575), (1.422, .0550), (1.422, .0500), (1.38, .050))], ["blue", "blue", "trim", "trim", "steel", "trim", "trim"], trunk)
-WHOLE = True; drop = neck(1.398, .0625, 0); crystal(drop, drop + U((0, -.012, -.048)), .0115, "steel", trunk, 4, .42); WHOLE = False
+k0 = len(C); bands([[around(1.366, a, .0045) for a in A], [around(1.366, a, .0045).lerp(neck(1.397, .0560, a), .62) for a in A]] + [[neck(z, r, a) for a in A] for z, r in ((1.397, .0555), (1.400, .0575), (1.419, .0575), (1.422, .0550), (1.422, .0500), (1.38, .050))], ["blue", "blue", "trim", "trim", "steel", "trim", "trim"], trunk)
+for i in range(2 * len(A)):                              # behind and at the sides only the band goes round the neck, the skin below it is bare
+    a = (A[i % len(A)] + math.pi / len(A) + math.pi) % math.tau - math.pi
+    if len(C) > k0 + i and abs(a) > deg(47): C[k0 + i], K[k0 + i] = "skin", "SKIN"
+WHOLE = True; drop = neck(1.394, .0630, 0); link(drop + U((0, -.001, .006)), (0, 0, 1), (1, 0, 0), .0090, .0060, .0030, "steel", trunk); crystal(drop, drop + U((0, -.014, -.052)), .0140, "steel", trunk, 4, .46); WHOLE = False
 
 # ---------------------------------------------------------------- arms: bare, a bandage on her left upper arm, dark marks on both forearms
 def arm_ring(s, x, off=0, n=20 if LOW else 28):
@@ -82,7 +70,8 @@ for s in (1, -1):
 
 # ---------------------------------------------------------------- shorts up to the waist; her right leg covered down into the boot, her left bare from the middle of the thigh
 FOLD = lambda x, z: math.sin(38 * z + 26 * abs(x)) * math.exp(-((z - .865) / .045) ** 2)
-ZS = np.linspace(1.030, .830, 12 if LOW else 24); first = len(V); loft([[around(z, a, .0010 + .0016 * FOLD(around(z, a).x, z)) for a in ANGLES] for z in ZS], "legging", pelvis); tone(first, [ROUND] * len(ZS), lambda i, u: .46 + .20 * FOLD(around(ZS[i], math.tau * u).x, ZS[i]) + .16 * math.exp(-((abs(math.sin(math.tau * u)) - .75) / .18) ** 2))
+ZS = np.linspace(.978, .830, 10 if LOW else 20); first = len(V); loft([[around(z, a, .0010 + .0016 * FOLD(around(z, a).x, z)) for a in ANGLES] for z in ZS], "legging", pelvis); tone(first, [ROUND] * len(ZS), lambda i, u: .46 + .20 * FOLD(around(ZS[i], math.tau * u).x, ZS[i]) + .16 * math.exp(-((abs(math.sin(math.tau * u)) - .75) / .18) ** 2))
+hem(lambda a: .9775, .0030, "trim", .0012, pelvis); tube([around(.957, a, .0020) for a in ANGLES], .0016, "trim", pelvis, sides=4, closed=True)          # waistband
 def limb(s, z, a, off=0): x, y, rx, ry = (float(np.interp(z, heights, table[:, k])) for k in range(4)); return U((s * (x + math.sin(a) * (rx + off)), y - math.cos(a) * (ry + off), z))
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = leg(s); shin = rigid(f"J_Bip_{k}_LowerLeg"); A = np.linspace(-math.pi, math.pi, 20 if LOW else 28, False)
@@ -120,7 +109,7 @@ def on_sash(u, v, p):
 cloth(sash, np.linspace(0, 1, 9 if LOW else 18), 18 if LOW else 40, .005, on_sash, "sash", "sash", small_sash, .010, "line", (0, .01, .75), lambda u, v: .50 + .36 * math.cos(4.5 * math.tau * u + .6) * min(1, v * 1.6) - .18 * max(0, 1 - 5 * v), under=lambda u, v: .10 + .22 * v)
 def drape(q, r):
     """q round the hip from the front, a little to her left (0), to beside the root of the tail (1); r from the upper edge to the lower."""
-    a = deg(24 - 186 * q); hang_ = math.sin(math.pi * min(1, q * 1.12)) ** 1.1; hi = 1.002 - .050 * hang_; lo = hi - (.020 + .135 * math.sin(math.pi * min(1, .06 + q * 1.02)) ** .9); z = hi + (lo - hi) * r; ply = r * 3.2 + .5 * math.sin(q * 4); full_ = .010 * math.sin(math.pi * min(1, max(0, q * 1.05))) ** .5
+    a = deg(24 - 186 * q); hang_ = math.sin(math.pi * min(1, q * 1.12)) ** 1.1; hi = .984 - .040 * hang_; lo = hi - (.020 + .135 * math.sin(math.pi * min(1, .06 + q * 1.02)) ** .9); z = hi + (lo - hi) * r; ply = r * 3.2 + .5 * math.sin(q * 4); full_ = .010 * math.sin(math.pi * min(1, max(0, q * 1.05))) ** .5
     return around(max(z, .80), a, .0100 + .024 * r * step(0, .18, q) * step(1, .82, q) + full_ * (.55 + .45 * math.cos(math.tau * ply)) * (1 - .4 * abs(2 * r - 1)))
 Q, R_ = np.linspace(0, 1, 26 if LOW else 52), np.linspace(0, 1, 9 if LOW else 19); first = len(V); hipw = lambda p: pelvis(p); hipw.region = "pelvis"
 slab([[drape(q, r) for q in Q] for r in R_], .0050, "sash", hipw, edge="line", edge_r=.0026)
@@ -136,7 +125,7 @@ for pts, r in ((((.64, .60), (.74, .70), (.80, .82), (.72, .93)), .0032), (((.72
     q = eased([(u, v, 0) for u, v in pts], 8 if LOW else 14); tube([lay(u, v) for u, v, _ in q], lambda t, r=r: r * math.sin(math.pi * (.06 + .88 * t)) ** .7 + .0004, "line", on_lay, sides=4)
 
 # ---------------------------------------------------------------- the chain round her hips, a crystal on her left
-belt = lambda a: .995 - .014 * math.sin(a) - .006 * math.cos(a); COUNT = 24 if LOW else 30; waist_ = there(lambda p: trunk((p[0], p[1], max(.93, p[2]))), "trunk")
+belt = lambda a: .990 - .014 * math.sin(a) - .006 * math.cos(a); COUNT = 24 if LOW else 30; waist_ = there(lambda p: trunk((p[0], p[1], max(.93, p[2]))), "trunk")
 off_ = lambda a: .013 + .010 * step(deg(28), deg(5), D(a) * math.pi / 180) * step(deg(-190), deg(-160), D(a) * math.pi / 180)
 for i in range(COUNT):
     a = math.pi - math.tau * i / COUNT; c = around(belt(a), a, off_(a)); d_ = around(belt(a - .05), a - .05, off_(a)) - around(belt(a + .05), a + .05, off_(a)); out = U((math.sin(a), -math.cos(a), 0)); WHOLE = True
