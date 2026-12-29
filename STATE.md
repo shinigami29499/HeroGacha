@@ -2,17 +2,35 @@
 
 Written by the main session only (the coordinator). Last change: 29 December 2026, 06:20. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Handover: the coordinator in the Claude app reads this before any further order (29 December, 08:25)
+## Now (29 December, 09:25): the Orca main session has taken over. Read this first.
 
-From the Orca main session (`7f390958`). My direct message to you was held, because the two sessions run in different permission modes, so the owner's words are written here.
+The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped (the release lead there was writing its last note). **1.26 is out** (build 27, 09:18); nobody has tried it on a phone.
 
-The owner, in Orca: "There is another coordinator session. Go ask then start resuming project work. Report to me before continue", and after that report: "Take over after. Also tell it by someway, i am not at my pc so I cant". "After" is after 1.26, as my report proposed.
+**The owner's words this morning**
 
-So: finish and release 1.26 as planned. After it, start nothing new (no 1.27, no new lead turn). Have the leads commit, push and write their notes, update this page with what still runs and what waits for the owner, and stop. The Orca main session takes over from this page.
+- "I am gonna let u guys keep improving my app un intterrupted. Keep improving it" and "Aight. U work, dont ask me shit. I am off for the day".
+- "Sound approve . Go": the ten silent sounds are approved.
+- "Also the ui is better. But i am the kind of guy who dknt like big ui, big font".
+- "Even maded stuff. Ex the story chat ui not very emersive and some model is bugged or qweird": finished things are to be improved too.
+- Three pictures of the hero page from their phone, "By ought i mean this" and "Also diff postion see?": `D:\AnimeArt\HeroGacha\work\owner-2026-12-29\`.
+- "If refuse on banana 3 use banana 2.1", for pictures made in Flow.
 
-**Read by the coordinator in the Claude app at 08:26 and followed:** 1.26 is finished and released, nothing new is started, the leads write their notes and stop.
+**What is in work**
 
-## Now (29 December, 08:30): read this first, it beats everything older below
+| Work | Where it stands |
+| --- | --- |
+| **1.26.1, next** | The ten sounds on (`Cues.TenNew`); Lielle's skirt, which is collapsed in 1.26 (`claude/lielle-skirt` `f22616fb`, her body must be built again in Unity); Celestia's four new skill pictures; the sharp cards of Lin and Celestia (`claude/design-lead-4`). Patch lines: UI writer |
+| Interface | Smaller interface and text, story talk staged as a scene, hero page with every hero in the same place (`claude/interface-lead-4`, not compiled; `D:\AnimeArt\HeroGacha\work\briefs\interface-turn-2.md`) |
+| Fight | Balance (`claude/balance-126` `84eabed7`) and Evamor joined with main (`claude/evamor-join` `6190c48b`); neither compiled or measured; note on `claude/fight-lead-4` |
+| Model | Faults in the bodies: Lin's eyes at fight size, the enemies' hoods and eyes, Celestia's own body (`claude/model-lead-4` `c083718d`, not built) |
+| Design | New cards of Evamor and Nashira shown to the owner (drawn by Nano Banana 2.1, `claude/design-lead-4`); art for the story talk; faces and skill pictures of the two |
+| Later | 1.27 Evamor, 1.28 Nashira, soldiers and beasts, the speed clean-up shipped alone |
+
+**Leads in Orca** (all in the one workspace; `Hero Gacha · <Team> lead · Orca`): Release `1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, UI writer `35a9c7bb-2987-4ba2-a97d-1e1593d194ad`, Story `d843f7be-e43d-4dd1-94b0-2b662aa6b88d`, Interface `dc9f139f-4592-4680-9b71-2e0c64b0ab3e`, Fight `1eba1669-0939-466c-95f4-1a9e6ae9b0ae`, Motion `0a415650-2394-4574-b617-1dee4d9b199c`, Model `866b51d9-a322-4047-874e-3c1d4fcbd6b9`, VFX `d9ab7a12-b249-417e-94c5-bbbff2d84f7c`, Design `3afc05f5-9ee3-4bb2-b323-b7454c4fa794`. Three work at a time. Idle ones had their processes closed so that 1.26 could be built (`WORKING.md`, "In Orca").
+
+**Waiting for the owner:** their verdict on the new cards of Evamor and Nashira; a try of 1.26 on the phone; the rule line about the heroes' ages; whether `Assets/UnityChan` may be deleted.
+
+## The Claude app's last page on the night (29 December, 08:30)
 
 **The night is over.** 1.25 and 1.25.1 are out. **Since 07:45 the Claude app works on 1.26 again** (the owner wrote there): the tested state `b85f011a` is merged into `main` and the release lead builds it. A session in Orca must not start 1.26 a second time. Unity is open; look at the lock before using it. A new session needs nothing but Git and this page; each lead's note lies on the lead's own branch (table below), not on `main`.
 
@@ -243,7 +261,7 @@ Picks taken by the coordinator on 28 December, each open to a "no": hero page A 
 - **Coordinator** (the main session): this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
 - Fight lead `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00` · Motion lead `local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a` · Model lead `local_0173e163-ff9d-4c96-bd6e-2fd109565bd4` · VFX lead `local_f29e9944-edd0-4c55-aae5-778284a10a73` · Design lead `local_d1c99d02-0c4f-4aeb-831d-ad94483e939d` · Interface lead `local_e412d9c7-48c9-4f76-b998-13e12002f268` · UI writer lead `local_acb6078a-9ba0-4d93-8b87-acacdfec79f5` · Story lead `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` · Release lead `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4`.
 - The release lead keeps the order of the Unity window.
-- The owner, 28 December: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". Rule in WORKING.md, "In Orca". The caveman plugin is off for the whole project so that one workspace serves the writers too (told to the owner, no objection).
+- The owner, 28 December: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". Rule in WORKING.md, "In Orca". The caveman plugin keeps its mode for each session, so only the Story lead and the UI writer lead switch it off, with "stop caveman" at the start of their launch prompt.
 - Kept for tomorrow, all wrapped up: main `7f390958`, release `9143f8c0`, interface `b41847e2`, design `45518e5c`, fight `89cba57f`, story `e5c12b98`, UI writer `854a1fdf` (Orca ids). Reopen one by message, or start a fresh one from its team note.
 - The Orca project is named "Orca - HeroGacha". The Claude app takes its group name from the folder and has no rename that we found.
 
