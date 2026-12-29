@@ -1,5 +1,7 @@
 # Nashira, The Brightest Night: card and body sheet
 
+**New card, 29 December 2026, 09:13:** `waiting/card-nashira.png`, beside the other heroes `waiting/all-five-cards.jpg`. Closer, cut at the thighs, plain violet ground with the thin circle of stars. The ground is a middle violet, not the deep night violet first planned: on the dark one her violet hair and cloak could not be told from it. Drawn by Nano Banana 2.1 in Google Flow, 0 credits, for the same reason as Evamor's. Files, prompts and `card.py`: `D:\AnimeArt\HeroGacha\cards-redraw-2026-12-29\`. The owner has not judged it yet.
+
 The first mage, dark element. The owner picked sketch B on 29 December 2026: "Nashira pick b is good". The card and the body are drawn from it, as it is. Direction: `Teams/confirmed/mage.md`; story: `Design/story/MAGE.md`; rules of the fight: `Design/MAGE.md` (fight branch).
 
 **Sheet:** `waiting/nashira.jpg`. The owner has not seen it yet.
