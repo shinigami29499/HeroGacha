@@ -37,6 +37,10 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 - **Motion is the team's to decide** (owner, 29 December 2026: "i think ur model and motion of the unquiet is very good. So i will let u decide the motion from now on. after model confirm please redesign current motion (all) as u see fit. no limit"). Once the new models are confirmed by the owner, the Motion lead redesigns every current motion, with the Unquiet as the mark of quality.
 
+## Sessions
+
+- **Idle leads are ended** (owner, 29 December 2026: "yeah end lead when they idle for a long time. no need to ask. bring them up wheneded"). The coordinator ends the process of a lead idle about 20 minutes, with its work saved and no job running, and wakes it with a message when there is work.
+
 ## Heroes
 
 - Lin is always serious, a lone warrior who loves small things: no grins or winks, a slightly muscular build, fire that is powerful but gentle.
