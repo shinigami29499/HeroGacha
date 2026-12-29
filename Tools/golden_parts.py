@@ -61,8 +61,9 @@ def plate(s, columns, spot, colour, weight, deep=.022, bevel=.009, edge=1, loop=
 def disc(r, n=10, turn=.5, at=(0, 0)): return [(at[0] + r * math.sin(tau * (q + turn) / n), at[1] + r * math.cos(tau * (q + turn) / n)) for q in range(n)]
 
 # ---------------------------------------------------------------- one body and armour, three outfits
-def golden(j, who="goldguard"):
-    """who: goldguard (tower shield and short sword), goldspear (spear with a small lamp in its sun ring), goldcaptain (a tenth taller, cape, sunburst on his back, mace)."""
+def golden(j, who="goldguard", leave=(), pads=1.0, sleeve=RED):
+    """who: goldguard (tower shield and short sword), goldspear (spear with a small lamp in its sun ring), goldcaptain (a tenth taller, cape, sunburst on his back, mace).
+    For kingdom_ranged.py, which dresses the same body otherwise: leave names parts that are not built ("chest cloth", "hanging", "tassets", "gloves"), pads scales the shoulder plates, sleeve is the colour of the upper arm."""
     s = Shape(j); chief = who == "goldcaptain"; hd = s.only("C_Head"); up = (0, 1, 0); s.named = dict(pads=set(), helmet=set())          # named: faces that the checks ask for
     # the captain is taller in the mesh, not by a scale: nothing below the belt moves, breast and shoulders grow upwards, the helmet sits higher and is taller
     lift = (lambda z: ramp(z, (.752, 0), (.90, .036), (1.07, .088))) if chief else (lambda z: 0.0)
@@ -77,13 +78,14 @@ def golden(j, who="goldguard"):
         """A point on the breastplate, in front (side -1) or behind (side 1), out of it by `out`."""
         w, d, y = (ramp(z, *((r[0], r[k]) for r in BREAST)) for k in (1, 2, 3)); w *= broad if z > .8 else 1
         return (x, y + side * (d * max(0, 1 - min(1, abs(x) / w) ** (2 / .62)) ** .31 + out), z + lift(z))
+    s.surface = surface
     # large facets: two across the back, two on each side of the tabard in front; straight edges, a shaded gap between them
     for side, spans in ((1, ((-.232, -.007, .896, 1.042), (.007, .232, .896, 1.042), (-.205, .205, .766, .884))), (-1, ((.100, .212, .905, 1.000), (-.212, -.100, .905, 1.000), (.096, .178, .772, .880), (-.178, -.096, .772, .880)))):
         for x0, x1, low, high in spans:
             plate(s, [(x0 + (x1 - x0) * k / 4, low, high) for k in range(5)], lambda x, z, n, side=side: surface(x, z, side, (.016 if side < 0 else .007) + n), GOLD, s.trunk, .028, .011, BRIGHT)
     # the tabard lies on the plate: two thirds of the chest broad at the top
     def cloth_row(z, wide, out, thick=.016): front = [surface(wide * u, z, -1, out - (.006 if abs(u) == 1 else 0)) for u in (-1, -.66, -.22, .22, .66, 1)]; return front + [(x, y + thick, h) for x, y, h in front[::-1]]
-    cloth_loft(s, [cloth_row(z, w, .026) for z, w in ((.748, .112), (.800, .124), (.865, .152), (.920, .166), (.975, .170), (1.015, .158))], IVORY, s.trunk)
+    if "chest cloth" not in leave: cloth_loft(s, [cloth_row(z, w, .026) for z, w in ((.748, .112), (.800, .124), (.865, .152), (.920, .166), (.975, .170), (1.015, .158))], IVORY, s.trunk)
     # a gold collar that stands out of the chest, straight below, a shaded step under it
     def collar(z, w, d, y): return (z + lift(z), w, d, y)
     s.loft([s.ring((0, y, z), w, d, 12, .80) for z, w, d, y in (collar(.978, .170, .172, .0), collar(.988, .196, .192, .0), collar(1.000, .206, .202, .0), collar(1.030, .206, .200, .002), collar(1.046, .186, .176, .006), collar(1.070, .146, .132, .010))],
@@ -93,7 +95,7 @@ def golden(j, who="goldguard"):
         """A straight piece of cloth from rows of points across; behind them lies the same row again, so that it is closed."""
         cloth_loft(s, [r + [(x, y + thick, z) for x, y, z in r[::-1]] for r in rows], colour, weight)
     skirt = s.cloth(.45)
-    for side, hem, wide in ((-1, .360, .116), (1, .345, .112)):
+    for side, hem, wide in (() if "hanging" in leave else ((-1, .360, .116), (1, .345, .112))):
         rows = []
         for z, y, w in ((.730, .146, .90), (.640, .186, .96), (.520, .200, 1.0), (hem, .210, 1.04)):
             rows.append([(-wide * w, side * (y - .014), z), (-wide * w * .45, side * y, z), (wide * w * .45, side * y, z), (wide * w, side * (y - .014), z)])
@@ -105,7 +107,7 @@ def golden(j, who="goldguard"):
     def strap(x, z, n): return (x, -ramp(z, (.60, .214), (.71, .172)) - n, z)
     slab(s, [(.032, .712), (.068, .712), (.072, .600), (.036, .600)], strap, -.004, .012, RED, skirt, .004)          # its end hangs straight
     # ---- two tasset plates on each hip, one below the other
-    for m in (1, -1):
+    for m in (() if "tassets" in leave else (1, -1)):
         for high, low, w, d in ((.722, .618, .244, .186), (.636, .520, .270, .202)):
             def spot(a, r, z):
                 si, co = math.sin(math.radians(a)), math.cos(math.radians(a)); return (m * math.copysign(abs(si) ** .62, si) * (w + r), -math.copysign(abs(co) ** .62, co) * (d + r), z)
@@ -132,18 +134,18 @@ def golden(j, who="goldguard"):
             return out
         half = lambda p, k=k: {f"{k}_Shoulder": .8, f"{k}_UpperArm": .2}
         # a thick crimson sleeve and elbow with only a small gold cap behind it, so that what shows of the arm between shoulder plate and vambrace is crimson
-        s.pipe([(x(a, .01), .086, .090), (x(a, .10), .092, .096), (x(e, -.02), .078, .078), (x(e, .04), .068, .068)], RED, limb, n=8)
-        s.ball(x(e, .002), .084, RED, limb, n=6, m=4)
+        s.pipe([(x(a, .01), .086, .090), (x(a, .10), .092, .096), (x(e, -.02), .078, .078), (x(e, .04), .068, .068)], sleeve, limb, n=8)
+        s.ball(x(e, .002), .084, sleeve, limb, n=6, m=4)
         s.ball((e[0], e[1] + .066, e[2]), .046, GOLD, limb, n=6, m=4)
         s.pipe([(x(e, .082), .064, .064), (x(e, .088), .102, .102), (x(e, .106), .102, .102), (x(e, .112), .086, .086), (x(w, -.048), .096, .096), (x(w, -.044), .112, .112), (x(w, -.012), .112, .112), (x(w, -.007), .070, .070)],
                [SHADE, BRIGHT, SHADE, GOLD, SHADE, BRIGHT, SHADE], arm, n=8, square=.72)          # vambrace: a raised lit edge at both ends
-        s.pipe([(x(w, -.012), .058, .058), (x(w, .025), .084, .076), (x(w, .070), .086, .078), (x(w, .108), .062, .060)], RED, hand, n=8, square=.8)          # glove
+        if "gloves" not in leave: s.pipe([(x(w, -.012), .058, .058), (x(w, .025), .084, .076), (x(w, .070), .086, .078), (x(w, .108), .062, .060)], RED, hand, n=8, square=.8)          # glove
         # two domed plates over the shoulder, one on the other, and a lip that stands up at the inner edge beside the helmet
-        big = 1.20 if chief else 1.0; z = .056 if chief else 0.0; first = len(s.F)
+        big = (1.20 if chief else 1.0) * pads; z = .056 if chief else 0.0; first = len(s.F)
         small = who == "goldguard" and k == "L"          # the plate under his shield stays short, or it would come through the face of the shield
         fall = 1.0 if small else 2.6 if chief else 1.7          # how far the outer end hangs down: flat plates look like wings from the front
         for x0, x1, inner, outer, deep, tall in ((.205, .540, .994, .948, .178, .088), (.255, .470, 1.068, 1.024, .150, .084)):
-            x1, deep, tall = x0 + (x1 - x0) * (1.24 if chief else 1) * (.60 if small else 1), deep * big * (.88 if small else 1), tall * big
+            x1, deep, tall = x0 + (x1 - x0) * (1.24 if chief else 1) * (.60 if small else 1) * pads, deep * big * (.88 if small else 1), tall * big
             foot = ((0, -.82), (.34, -1), (.74, -.94), (1, -.56), (1, .56), (.74, .94), (.34, 1), (0, .82))
             def ring(share, high, x0=x0, x1=x1, inner=inner, outer=outer, deep=deep):
                 out = []

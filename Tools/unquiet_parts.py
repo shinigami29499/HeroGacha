@@ -308,8 +308,9 @@ def giant(j, who="giant"):
 # ---------------------------------------------------------------- the soldiers of the silver kingdom, living people in full plate (owner, 30 December 2026). One body and armour, three outfits
 STEEL, SIGN, PLUME = STONE, ROOT, MOSS                 # their own palette lies on the same fields: PALETTE
 SOLDIERS = ("soldier", "spearman", "captain")
-def soldier(j, who="soldier"):
-    """who: soldier (sword and round shield), spearman, captain (plume, long blade). The sign on the shield is the moon on the lake, our own, no cross; the slit of the helmet is plain dark. Every face stays as built, nothing is made finer afterwards."""
+def soldier(j, who="soldier", leave=(), breast=None):
+    """who: soldier (sword and round shield), spearman, captain (plume, long blade). The sign on the shield is the moon on the lake, our own, no cross; the slit of the helmet is plain dark. Every face stays as built, nothing is made finer afterwards.
+    For kingdom_ranged.py, which dresses the same body otherwise: leave names parts that are not built ("ridge", "skirt", "gloves", "helmet"), breast gives the six colours of the bands of the breastplate."""
     s = Shape(j); tau = math.tau; hd = s.only("C_Head")
     def oval(z, w, d, y=0.0, n=16, keel=0.0, square=.92):
         """A row that starts in front; keel: how far the middle of the front stands out."""
@@ -318,13 +319,14 @@ def soldier(j, who="soldier"):
         return out
     # under the armour, breastplate, belt and the plates below it
     s.loft([oval(.565, .105, .085, n=12), oval(.66, .135, .105, n=12), oval(.755, .130, .100, n=12)], DEEP, s.trunk)
-    s.loft([oval(.742, .138, .106), oval(.752, .152, .120, keel=.008), oval(.83, .176, .136, -.004, keel=.020), oval(.92, .194, .146, -.004, keel=.026), oval(1.00, .188, .136, .002, keel=.016), oval(1.055, .150, .112, .010, keel=.006), oval(1.085, .118, .092, .016)], [EDGE, STEEL, STEEL, STEEL, STEEL, DARK], s.trunk)
-    ridge = lambda z_: (0, -.170 + 1.4 * (z_ - .925) ** 2, z_); s.strip([ridge(1.005), ridge(.965), ridge(.900), ridge(.845)], [.002, .006, .006, .002], EDGE, s.trunk, .006)          # polished ridge of the breastplate
+    s.loft([oval(.742, .138, .106), oval(.752, .152, .120, keel=.008), oval(.83, .176, .136, -.004, keel=.020), oval(.92, .194, .146, -.004, keel=.026), oval(1.00, .188, .136, .002, keel=.016), oval(1.055, .150, .112, .010, keel=.006), oval(1.085, .118, .092, .016)], breast or [EDGE, STEEL, STEEL, STEEL, STEEL, DARK], s.trunk)
+    ridge = lambda z_: (0, -.170 + 1.4 * (z_ - .925) ** 2, z_)
+    if "ridge" not in leave: s.strip([ridge(1.005), ridge(.965), ridge(.900), ridge(.845)], [.002, .006, .006, .002], EDGE, s.trunk, .006)          # polished ridge of the breastplate
     s.loft([oval(1.05, .128, .100, .014), oval(1.10, .120, .098, .012), oval(1.125, .100, .084, .012)], [EDGE, DARK], s.trunk)      # collar
     s.loft([oval(.712, .150, .118), oval(.716, .166, .132), oval(.752, .160, .127), oval(.756, .140, .108)], DARK, s.trunk)            # belt
     skirt = s.cloth(.45)
-    for z, w, d, k in ((.700, .158, .126, 0), (.640, .186, .150, 0)): s.loft([oval(z + .020, w - .020, d - .020), oval(z + .012, w, d), oval(z - .052, w + .026, d + .022), oval(z - .062, w + .018, d + .014), oval(z - .050, w - .01, d - .01)], [STEEL, STEEL, EDGE, DARK], skirt)
-    for y, low, wide in ((-1, .385, .058), (1, .345, .072)):      # a strip of blue cloth in front and behind
+    for z, w, d, k in (() if "skirt" in leave else ((.700, .158, .126, 0), (.640, .186, .150, 0))): s.loft([oval(z + .020, w - .020, d - .020), oval(z + .012, w, d), oval(z - .052, w + .026, d + .022), oval(z - .062, w + .018, d + .014), oval(z - .050, w - .01, d - .01)], [STEEL, STEEL, EDGE, DARK], skirt)
+    for y, low, wide in (() if "skirt" in leave else ((-1, .385, .058), (1, .345, .072))):      # a strip of blue cloth in front and behind
         rows = []                                      # cut to a point in the middle
         for z_, d_, w_, tear in ((.715, .150, .85, 0), (.600, .182, 1, 0), (.490, .196, 1.08, 0), (low + .045, .201, 1.12, 0), (low, .203, 1.0, 1)):
             row_ = [(x_ * wide * w_, y * d_, z_ + tear * h_) for x_, h_ in ((-1, .040), (-.60, .022), (-.20, .004), (.20, .004), (.60, .022), (1, .040))]; rows.append(row_ + [(p[0], p[1] - y * .012, p[2]) for p in row_[::-1]])
@@ -343,24 +345,25 @@ def soldier(j, who="soldier"):
             s.loft([[(m * (cx + .10 * u * rx) + r_ * rx * math.sin(tau * q / 12), .012 + r_ * ry * math.cos(tau * q / 12), cz + u * rz) for q in range(12)] for u, r_, _ in rows], [c_ for *_, c_ in rows][:-1], half)
         s.ball(x(e, .004), .070, STEEL, arm, n=8, m=5)
         s.pipe([(x(e, .035), .050, .050), (x(e, .040), .068, .068), (x(e, .10), .072, .072), (x(w, -.045), .064, .064), (x(w, .004), .088, .088), (x(w, .010), .068, .068)], [EDGE, STEEL, STEEL, STEEL, EDGE], arm, n=10)
-        s.pipe([(x(w, -.01), .046, .046), (x(w, .025), .066, .060), (x(w, .065), .068, .062), (x(w, .098), .050, .048)], DARK, s.only(f"{k}_Hand"), n=8, square=.8)
-    # ---- helmet: closed, tipped back a little for the camera above; it runs up to a blunt point like the caps of the others
-    n = 24; tilt = .27; y0, z0 = .012, 1.10; co, si_ = math.cos(tilt), math.sin(tilt)
-    def tip(p): return (p[0], y0 + (p[1] - y0) * co + (p[2] - z0) * si_, z0 + (p[2] - z0) * co - (p[1] - y0) * si_)
-    WIDE = ((1.035, .162), (1.06, .188), (1.12, .208), (1.20, .218), (1.30, .216), (1.37, .202), (1.43, .172), (1.48, .128), (1.515, .076), (1.535, .024)); w_ = lambda z: ramp(z, *WIDE)
-    def on(a, z, off=0.0, shrink=1.0):
-        c = math.cos(a); r = w_(z) * shrink + off; keel = .034 * max(0, c) ** 4 * ramp(z, (1.03, .3), (1.10, 1), (1.24, .8), (1.34, .2), (1.45, 0)); lean = ramp(z, (1.40, 0), (1.535, .030)); return tip((math.sin(a) * r, y0 - c * (r * 1.03 + keel) + lean, z))
-    A = [tau * q / n for q in range(n)]; wrap = lambda a: (a + math.pi) % tau - math.pi; open_ = 1.30; gap = lambda a: math.sqrt(max(0, 1 - (wrap(a) / open_) ** 4)) if abs(wrap(a)) < open_ else 0
-    SLIT = 1.228; low = lambda a: SLIT - .036 * gap(a); high = lambda a: SLIT + .044 * gap(a)
-    # one closed skin: rim, face guard, into the slit (dark, nothing inside) and out again, brow, crown
-    deep = lambda a, z: on(a, z, 0, 1 - .20 * min(1, .1 + gap(a)))
-    s.loft([[on(a, 1.050, 0, .84) for a in A], [on(a, 1.035) for a in A], [on(a, 1.052, .010) for a in A], [on(a, 1.075, .008) for a in A], [on(a, 1.080) for a in A], [on(a, 1.14) for a in A], [on(a, low(a) - .010) for a in A], [on(a, low(a)) for a in A],
-            [deep(a, low(a) - .004 * gap(a)) for a in A], [deep(a, high(a) + .010 * gap(a)) for a in A], [on(a, high(a) + .001, .006 * gap(a)) for a in A], [on(a, high(a) + .024, .009 * gap(a)) for a in A], [on(a, high(a) + .030, .002) for a in A], [on(a, 1.34) for a in A]] + [[on(a, z) for a in A] for z in (1.385, 1.43, 1.48, 1.515, 1.535)],
-           [DARK, EDGE, EDGE, EDGE, STEEL, STEEL, EDGE, EMPTY, EMPTY, EMPTY, EDGE, DARK] + [STEEL] * 6, hd)
-    c = on(0, SLIT + .004, -.030); s.loft([[(c[0] + r_ * .072 * math.sin(tau * q / 10), c[1] - y_ + .10 * (r_ * .072 * math.sin(tau * q / 10)) ** 2 * 10, c[2] + r_ * .036 * math.cos(tau * q / 10)) for q in range(10)] for y_, r_ in ((-.012, .70), (.0, 1.0), (.012, .80), (.020, .35))], EMPTY, hd)      # behind it only the dark: field 6 would glow in the game
-    for a in (.34, .56, .78):                          # breathing slots, slanted
-        for m in (1, -1): s.strip([on(m * a, 1.155, .001), on(m * (a - .07), 1.098, .001)], [.0065, .0065], EMPTY, hd, .003, side=(math.cos(a), m * math.sin(a), 0))
-    s.pipe([(on(b, z, o), .015, .013) for b, z, o in ((0, 1.305, .002), (0, 1.37, .008), (0, 1.43, .012), (0, 1.49, .016), (0, 1.535, .014), (math.pi, 1.515, .014), (math.pi, 1.45, .012), (math.pi, 1.36, .008), (math.pi, 1.24, .004))], EDGE, hd, n=6, up=(1, 0, 0))      # ridge from brow to nape
+        if "gloves" not in leave: s.pipe([(x(w, -.01), .046, .046), (x(w, .025), .066, .060), (x(w, .065), .068, .062), (x(w, .098), .050, .048)], DARK, s.only(f"{k}_Hand"), n=8, square=.8)
+    if "helmet" not in leave:
+        # ---- helmet: closed, tipped back a little for the camera above; it runs up to a blunt point like the caps of the others
+        n = 24; tilt = .27; y0, z0 = .012, 1.10; co, si_ = math.cos(tilt), math.sin(tilt)
+        def tip(p): return (p[0], y0 + (p[1] - y0) * co + (p[2] - z0) * si_, z0 + (p[2] - z0) * co - (p[1] - y0) * si_)
+        WIDE = ((1.035, .162), (1.06, .188), (1.12, .208), (1.20, .218), (1.30, .216), (1.37, .202), (1.43, .172), (1.48, .128), (1.515, .076), (1.535, .024)); w_ = lambda z: ramp(z, *WIDE)
+        def on(a, z, off=0.0, shrink=1.0):
+            c = math.cos(a); r = w_(z) * shrink + off; keel = .034 * max(0, c) ** 4 * ramp(z, (1.03, .3), (1.10, 1), (1.24, .8), (1.34, .2), (1.45, 0)); lean = ramp(z, (1.40, 0), (1.535, .030)); return tip((math.sin(a) * r, y0 - c * (r * 1.03 + keel) + lean, z))
+        A = [tau * q / n for q in range(n)]; wrap = lambda a: (a + math.pi) % tau - math.pi; open_ = 1.30; gap = lambda a: math.sqrt(max(0, 1 - (wrap(a) / open_) ** 4)) if abs(wrap(a)) < open_ else 0
+        SLIT = 1.228; low = lambda a: SLIT - .036 * gap(a); high = lambda a: SLIT + .044 * gap(a)
+        # one closed skin: rim, face guard, into the slit (dark, nothing inside) and out again, brow, crown
+        deep = lambda a, z: on(a, z, 0, 1 - .20 * min(1, .1 + gap(a)))
+        s.loft([[on(a, 1.050, 0, .84) for a in A], [on(a, 1.035) for a in A], [on(a, 1.052, .010) for a in A], [on(a, 1.075, .008) for a in A], [on(a, 1.080) for a in A], [on(a, 1.14) for a in A], [on(a, low(a) - .010) for a in A], [on(a, low(a)) for a in A],
+                [deep(a, low(a) - .004 * gap(a)) for a in A], [deep(a, high(a) + .010 * gap(a)) for a in A], [on(a, high(a) + .001, .006 * gap(a)) for a in A], [on(a, high(a) + .024, .009 * gap(a)) for a in A], [on(a, high(a) + .030, .002) for a in A], [on(a, 1.34) for a in A]] + [[on(a, z) for a in A] for z in (1.385, 1.43, 1.48, 1.515, 1.535)],
+               [DARK, EDGE, EDGE, EDGE, STEEL, STEEL, EDGE, EMPTY, EMPTY, EMPTY, EDGE, DARK] + [STEEL] * 6, hd)
+        c = on(0, SLIT + .004, -.030); s.loft([[(c[0] + r_ * .072 * math.sin(tau * q / 10), c[1] - y_ + .10 * (r_ * .072 * math.sin(tau * q / 10)) ** 2 * 10, c[2] + r_ * .036 * math.cos(tau * q / 10)) for q in range(10)] for y_, r_ in ((-.012, .70), (.0, 1.0), (.012, .80), (.020, .35))], EMPTY, hd)      # behind it only the dark: field 6 would glow in the game
+        for a in (.34, .56, .78):                          # breathing slots, slanted
+            for m in (1, -1): s.strip([on(m * a, 1.155, .001), on(m * (a - .07), 1.098, .001)], [.0065, .0065], EMPTY, hd, .003, side=(math.cos(a), m * math.sin(a), 0))
+        s.pipe([(on(b, z, o), .015, .013) for b, z, o in ((0, 1.305, .002), (0, 1.37, .008), (0, 1.43, .012), (0, 1.49, .016), (0, 1.535, .014), (math.pi, 1.515, .014), (math.pi, 1.45, .012), (math.pi, 1.36, .008), (math.pi, 1.24, .004))], EDGE, hd, n=6, up=(1, 0, 0))      # ridge from brow to nape
     # ---- what they carry. In the fist the thumb looks ahead (-y) when the arms are spread; the weapon points between thumb and fingers
     def carried(k, lean):
         m = 1 if k == "L" else -1; w = s.at(f"{k}_Hand"); o = (w[0] + m * .055, w[1], w[2]); d = unit((m * math.sin(lean), -math.cos(lean), 0)); side = (d[1], -d[0], 0); return (lambda u, v=0, t=0: add(o, add(mul(d, u), add(mul(side, v), (0, 0, t))))), s.only(f"{k}_Hand")
