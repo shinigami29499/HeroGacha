@@ -398,7 +398,7 @@ public partial class Hero : Ranked
     void Cast(Fighter foe)
     {
         Cancel(); Power = 0; warm = false; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; sending = asked && sent; asked = sent = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, Voice.Kind.Ultimate); Sound.Ultimate(job);
-        float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0; if (Joined) Twin.Power = 0; if (half != Half.None) { Attack(Raise_, foe); return; }
+        float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0; if (Joined) { Twin.Power = 0; Twin.Sign(Elder ? EvamorMoves.MorCloses : EvamorMoves.EvaCloses, 1.3f); } if (half != Half.None) { Attack(Raise_, foe); return; }
         switch (job)
         {
             case Job.Warrior: { var s = Slam; Attack(s, foe); Spring(foe); StartCoroutine(Coil()); break; }

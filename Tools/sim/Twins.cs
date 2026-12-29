@@ -1,9 +1,9 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
-// evamor [last seed] [first seed]: each rule of Evamor (Teams/confirmed/twins.md, Design/EVAMOR.md), one after the other, in a real fight that is arranged for it.
-// twins <fights> <seconds> [seed offset]: the team of the game with Evamor in place of one Lin: rounds, who is left alone first, how long each form lasts, what each does.
+// evamor [last seed] [first seed] [armed: with her own bodies and weapons]: each rule of Evamor (Teams/confirmed/twins.md, Design/EVAMOR.md), one after the other, in a real fight that is arranged for it.
+// twins <fights> <seconds> [seed offset] [armed: with her own bodies and weapons, so her calls hold her next blow]: the team of the game with Evamor in place of one Lin: rounds, who is left alone first, how long each form lasts, what each does.
 public static partial class Sim{
- static void Evamor_(string[] a){int seeds=a.Length>1?int.Parse(a[1]):4;wrongs_=0;
-  for(int s=a.Length>2?int.Parse(a[2]):1;s<=seeds;s++){Console.WriteLine($"seed {s}");Team_(Job.Warrior,Job.Supporter,Job.Healer);Start(s,true);Ready();for(int i=0;i<200+s%40*17||i<3000&&(!Hero.Team[1].Alive||!Hero.Team[3].Alive||Fighter.All.Count(f=>f is Foe{Alive:true,Giant:false,Safe:false})<4);i++)World.Frame(1/60f);
+ static void Evamor_(string[] a){Component.Dressed=a.Contains("armed");int seeds=a.Length>1?int.Parse(a[1]):4;wrongs_=0;
+  for(int s=a.Length>2&&a[2]!="armed"?int.Parse(a[2]):1;s<=seeds;s++){Console.WriteLine($"seed {s}");Team_(Job.Warrior,Job.Supporter,Job.Healer);Start(s,true);Ready();for(int i=0;i<200+s%40*17||i<3000&&(!Hero.Team[1].Alive||!Hero.Team[3].Alive||Fighter.All.Count(f=>f is Foe{Alive:true,Giant:false,Safe:false})<4);i++)World.Frame(1/60f);
    if(!Hero.Team[1].Alive||!Hero.Team[3].Alive){Console.WriteLine("  the team fell before the check began: not judged");continue;}
    var eva=Hero.Team[1];var mor=Hero.Team[3];var lin=Hero.Team[0];Hero.Auto=false;var foes=Fighter.All.OfType<Foe>().Where(f=>f.Alive&&!f.Giant).ToList();foreach(var f in foes){f.maxHealth=1e6f;f.Leave(1);}
    float e=1,m=1;bool nurse=true;void Go(float t){for(int i=0;i<t*60;i++){if(nurse){if(eva.Alive)eva.Leave(e);if(mor.Alive)mor.Leave(m);foreach(var h in Hero.Team)if(h!=eva&&h!=mor)h.Leave(1);}foreach(var f in foes)f.Leave(f.Health/f.maxHealth);World.Frame(1/60f);}}
@@ -42,7 +42,7 @@ public static partial class Sim{
    Hero.Auto=true;}
   Console.WriteLine(wrongs_==0?"evamor: ok":$"evamor: {wrongs_} WRONG");}
 
- static void Twins_(string[] a){int fights=int.Parse(a[1]);float limit=float.Parse(a[2]);int off=a.Length>3?int.Parse(a[3]):0;double time=0;var form=new Dictionary<string,double>();int firstE=0,firstM=0;var got=new List<int>();var by=new Dictionary<string,double>();double team=0,apart=0,ap=0,he=0,hm=0,td=0,ta=0;int downs=0,sd=0,sa=0,sb=0,cases=0;var chg=new List<double>();
+ static void Twins_(string[] a){Component.Dressed=a.Contains("armed");int fights=int.Parse(a[1]);float limit=float.Parse(a[2]);int off=a.Length>3?int.Parse(a[3]):0;double time=0;var form=new Dictionary<string,double>();int firstE=0,firstM=0;var got=new List<int>();var by=new Dictionary<string,double>();double team=0,apart=0,ap=0,he=0,hm=0,td=0,ta=0;int downs=0,sd=0,sa=0,sb=0,cases=0;var chg=new List<double>();
   Hero.EvaLeft=Hero.MorLeft=Hero.Joins=Hero.Scales=Hero.Circles=Hero.Days=Hero.Snows=Hero.Dares=Hero.Nights=0;Hero.Shadowed=Hero.Lent=0;
   for(int s=1+off;s<=fights+off;s++){Team_(Job.Warrior,Job.Warrior,Job.Warrior,Job.Supporter,Job.Healer);Start(s,true);Ready();var e=Hero.Team[3];var m=Hero.Team[5];int scales=Hero.Scales;bool was=true;
    void Add(string n,double d)=>by[n]=by.GetValueOrDefault(n)+d;
