@@ -153,7 +153,7 @@ public partial class Hud
     {
         const float w = 128, h = 80, reach = 26; var r = At(on, EdgeL, EdgeT, w, h); places[place] = r; Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .3f)).Capsule(h / 2).Soft(16); Flat(At(r, 0, 0, w, h), Color.white).Capsule(h / 2); Flat(At(r, 0, 0, w, h), Hair).Capsule(h / 2).Line(1.5f); Sign(At(r, (w - 42) / 2, (h - 42) / 2, 42, 42), "back", Ink);
         var tap = Flat(At(r, -reach, -Mathf.Min(EdgeT, (Finger - h) / 2), w + 2 * reach, Finger), Clear); OnTap(tap, act); places[place + "area"] = tap.rectTransform; backs[place] = r; if (title == "") return r;
-        float x = EdgeL + w + 28, wide = Mathf.Min(620, Wide(title, 40)); var ink = dusk ? White : Ink; if (dusk) Flat(At(on, x - 18, EdgeT - 2, wide + 36, 84), A(Night, .45f)).Round(20); Word(At(on, x, EdgeT, 640, h - 8), title, 40, ink, thick: true, dark: dusk); Flat(At(on, x, EdgeT + 68, 56, 6), Fire).Capsule(3); return r;
+        float x = EdgeL + w + 28, wide = Mathf.Min(620, Wide(title, 40)); var ink = dusk ? White : Ink; if (dusk) Flat(At(on, x - 18, EdgeT, wide + 36, 82), A(Night, .45f)).Round(20); Word(At(on, x, EdgeT, 640, h - 8), title, 40, ink, thick: true, dark: dusk); Flat(At(on, x, EdgeT + 68, 56, 6), Fire).Capsule(3); return r;
     }
     /// <summary>So far down the head of a page takes the finger; what is touched begins below it.</summary>
     const float HeadHigh_ = Finger + 2;
