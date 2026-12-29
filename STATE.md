@@ -37,7 +37,7 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 
 ## Waiting for the owner
 
-- Design: approve Claude in Chrome (the notification in Chrome) and say yes to saving about 10 PNG pictures from Flow.
+- Design: Lin's redrawn card is in the Flow project "Hero Gacha - cards", titled "Refine image drawing style"; it could not be saved from the built-in browser. Download the 2K picture, or approve Claude in Chrome and the downloads.
 - Empty the recycle bin on `E:` (13 GB)? It cannot be undone.
 - The `nanobanana` picture tool has no key (`GEMINI_API_KEY` is not set). Not urgent: card art and face sheets are made in Google Flow (owner: "use google flow built in or cic").
 - "Unquiet motion": the monsters or the plain grey body?
