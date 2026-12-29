@@ -137,7 +137,7 @@ public static class EvamorMoves
             A(H(-.06f, .77f), 10, 54, 18, 58, P(.42f, -.34f, .16f), P(-.4f, -.9f, -.1f), P(.86f, .20f, .46f), P(.16f, -.30f, .44f), P(-.7f, -.6f, .5f), P(.24f, .96f, .12f), .30f, -.34f, 20), null,
             A(H(.02f, .87f), -2, 56, -6, 54, P(.62f, .48f, -.12f), P(.2f, -.9f, -.5f), P(.70f, .70f, .10f), P(-.12f, -.20f, .60f), P(-.7f, -.6f, .5f), P(.03f, 1, .05f), .36f, -.38f, 14)),
         /// <summary>The skill of the spear, second half: she beats the shaft against the shield and calls the enemies to herself.</summary>
-        Calls = Sword(60,
+        Beats = Sword(60,
             A(H(-.04f, .86f), 0, 58, -4, 66, P(.54f, -.02f, .04f), P(-.1f, -1, -.2f), P(1, .06f, .26f), P(-.22f, -.06f, .66f), P(-.9f, -.3f, .6f), P(.42f, .80f, .42f), .32f, -.36f, 16), null,
             A(H(.08f, .85f), 3, 46, 4, 36, P(.60f, .02f, .02f), P(-.1f, -1, -.2f), P(1, .08f, .20f), P(.44f, -.08f, .30f), P(-.5f, -.8f, .6f), P(.30f, .95f, -.08f), .40f, -.40f, 24)),
         /// <summary>Falling Star: the spear is raised to the sky and calls the other one down to where it then points.</summary>
@@ -167,7 +167,7 @@ public static class EvamorMoves
             hit = M(H(0, .98f), -4, 66, -12, 66, P(.40f, .88f, .02f), P(.4f, -.6f, -.5f), P(-.94f, .30f, .16f), P(-.46f, .70f, .40f), P(-.8f, .1f, .5f), -1, .16f, -.18f, 14) };
 
     /// <summary>Which blow of the angel this is.</summary>
-    public static Blow Angel(in Fighter.Strike s, bool far) => s.pose switch { "slam" => Slams, "heaven" => far ? Roofs : Covers, "spear" => far ? Showers : Beckons, "rain" => Showers, "cone" => Rounds, "shelter" => Shelters, "taunt" => Calls, _ => null } ?? (far ? Looses : (s.name, s.pose) switch
+    public static Blow Angel(in Fighter.Strike s, bool far) => s.pose switch { "slam" => Slams, "heaven" => far ? Roofs : Covers, "spear" => far ? Showers : Beckons, "rain" => Showers, "cone" => Rounds, "shelter" => Shelters, "taunt" => Beats, _ => null } ?? (far ? Looses : (s.name, s.pose) switch
     {
         ("hit1", _) or ("hit4", "snap") => Thrust, ("hit2", _) or ("hit6", "low") => Strikes, ("hit9", _) or ("hit4", _) => Stoops, ("hit3", _) or ("hit6", _) => Lifts, _ => Lunges,
     });

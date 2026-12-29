@@ -54,6 +54,14 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **To do with the new base (Model lead, 29 December):** the build 2 numbers in `Builds.cs`/`Joints.cs` need Shoulder 1.06 (was .92). It concerns Lin and the sisters, not Celestia. Those numbers are not on this branch; add it where they are, together with the new bodies.
 
+## For the shared Unity turn (29 December 2026, 23:30)
+
+The Release lead runs one Unity turn for all teams. Our part is this branch: the crushing blow, the victory poses, Fight's end-of-fight hold and camera, Celestia's closed robe in falls, Lin's stance. `98cfce4b` is taken back. Game, editor and simulator code compile. Clean: `blow 3`, `chin`, `straight 0 2 lin`, `guard`, `light 0 8`, `play 0 2 mixed`, `skirt` and `robe` with `celeste.bin`, `staff`. `twins 3 60` and `fights 0 2 mixed` ran to the end. **Correction:** the earlier word that `play` and `light` were clean was wrong. They had been called without their numbers and crashed at once; `run.sh` ends with 0 even then, so look for "Unhandled exception" as well as "WRONG".
+
+Films: `film giant,Crushing blow`; `film won,lost` (new: three seconds of the first round, then one side falls); `film Stand,Attack 1,Attack 2`; `film healer,side,Defeated,Get up,Holy shot`.
+
+Must not go in: `claude/motion-lin` (Lin's fists, not compiled) and Celestia's card bodies. The angel's poses "shelter" and "taunt" are in the code, but nothing asks for them.
+
 ## Redesign of every motion (Lin may start, Celestia waits)
 
 **29 December 2026, 23:15.** Celestia is on hold again, her motions, her cloth and her staff clearance: the owner finds "too much cloth affect physic", so Design redraws her outfit and Model rebuilds her. `card4.bin` below is out of date with that. Lin goes ahead.
