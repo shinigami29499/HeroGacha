@@ -11,8 +11,8 @@ public static class Saved
     /// <summary>AUTO sends an ultimate as soon as it is ready and can reach somebody, instead of waiting until it is worth it.</summary>
     public static bool AtOnce { get => atOnce ??= PlayerPrefs.GetInt("ult at once", 0) == 1; set { atOnce = value; PlayerPrefs.SetInt("ult at once", value ? 1 : 0); } }
     static bool? atOnce;          // asked in every picture of a fight
-    /// <summary>Between the rounds of a story fight a blessing is chosen (Boons.cs).</summary>
-    public static bool Blessings { get => PlayerPrefs.GetInt("blessings", 1) == 1; set => PlayerPrefs.SetInt("blessings", value ? 1 : 0); }
+    /// <summary>Between the rounds of a story fight a blessing is chosen (Boons.cs). Off until the Fight lead has set its numbers (Teams/work/gameplay.md).</summary>
+    public static bool Blessings { get => PlayerPrefs.GetInt("blessings", 0) == 1; set => PlayerPrefs.SetInt("blessings", value ? 1 : 0); }
     public static int Speed { get => PlayerPrefs.GetInt("speed", 1); set => PlayerPrefs.SetInt("speed", value); }
     /// <summary>How loud the surroundings are, 0 to 1, on top of the volume of the sound. Saved at once, like that one.</summary>
     public static float Around { get => PlayerPrefs.GetFloat("surroundings", .7f); set { PlayerPrefs.SetFloat("surroundings", Mathf.Clamp01(value)); PlayerPrefs.Save(); } }
