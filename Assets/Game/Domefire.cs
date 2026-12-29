@@ -92,7 +92,7 @@ public class Domefire : MonoBehaviour
                 float tall = (s < -.2f ? .21f : .40f) * (.75f + .5f * Chance(turn * 1.7f + i)) * swell * (1 + .5f * r.struck) * flames;
                 Pyre.Lick(root - Vector3.up * .02f, root + Vector3.up * tall + out_ * (.25f * tall), .105f * (.6f + .4f * swell), r.own + i * 3.7f + turn % 31, 0, Mathf.Min(1, flames * 1.5f));
             }
-            Pyre.Embers(r.at + Vector3.up * .05f, .075f, r.own, r.full ? 6 : 3, 2 * r.size, Vector3.zero, -.1f, flames);
+            Pyre.Embers(r.at + Vector3.up * .05f, .075f, r.own, Mathf.RoundToInt((r.full ? 6 : 3) * Quality.Now.rich), 2 * r.size, Vector3.zero, -.1f, flames);
         }
         if (r.gone > 0) return;
         if (Storm.On) for (int i = 0; i < 2; i++) { float go = time * .55f + r.own * 1.3f + i * .5f, turn = Mathf.Floor(go), f = go - turn, x = (Chance(turn + i * 5.1f) - .5f) * 1.1f; Pyre.Fume(r.at + new Vector3(x * r.size, 0, .2f) + Vector3.up * (r.size * (1.05f - .25f * x * x) + .55f * f), r.size * (.50f + .45f * f), r.size * (.46f + .42f * f), r.own + i * 6.3f + turn % 47, 1.2f * Mathf.Min(1, f * 4) * (1 - f) * r.up, .5f); }          // rolls off the top of the ball
