@@ -13,20 +13,24 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 | At work | Where it stands |
 | --- | --- |
-| Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19` (`c4633af5`) | Rebuilding, not published yet. Lin's new body and `claude/motion-lin` reverted, jaw fix and 1.4x outline in |
 | Motion lead `local_cd1fc153-95f3-49c2-84a6-9bb121f7a598` | READY, offline checks only: `claude/cool-goldwasser-ec5584` `aff7a224` (stances, punches, hit and lying poses). Next: one Unity turn after 1.30 on the join with the new Lin (`8a2f596a`); both ship together if she passes. `13aea0ea` is not wanted: the owner dislikes that face. Left: daze off the floor, Lielle's victory pose, Celestia's defeat robe, `lielle 8` |
-| Interface lead `local_fbccf8f7-f405-418a-9952-7915e0ea3220` | First: the summon screen after the owner's sample ("summon ui like this better", `D:/AnimeArt/HeroGacha/work/ui/summon-owner-2026-12-30/banner.png`). Done: five sample fixes and the enemy tiles on `claude/admiring-cannon-b15af6` `649ca7e9`, not seen in Unity, not for 1.30. The summon screen is written too (`d32e80a2`). Needs a Unity turn after 1.30; the UI writer's words and the "View hero" button are on that branch too (`2b855514`, `7156aca0`; do not take the writer's own `a7024b5c`) |
+| Interface lead `local_fbccf8f7-f405-418a-9952-7915e0ea3220` | First: the summon screen after the owner's sample ("summon ui like this better", `D:/AnimeArt/HeroGacha/work/ui/summon-owner-2026-12-30/banner.png`). Done: five sample fixes and the enemy tiles on `claude/admiring-cannon-b15af6` `649ca7e9`, not seen in Unity, not for 1.30. The summon screen is written too (`d32e80a2`). Needs a Unity turn after 1.30; the UI writer's words and the "View hero" button are on that branch too (`2b855514`, `7156aca0`; do not take the writer's own `a7024b5c`). Recruit zoom stopped for the next release (`60f5723d` on `claude/recruit-still`, not seen in Unity; owner then: "Stop it everywhere": done for every hero drawing, `04543af3`; home and summon reveal views still to do); Help screen redone (`55b2891b`, not seen in Unity; owner: "canbe better"), now first: the whole hero page with the three face cards (owner: "missing 3 emotion card and very bad design", `work/ui/heropage-owner-2026-12-30/`), then the Heroes and team screen (owner: "overlap ui. bad filter.", `work/ui/team-owner-2026-12-30/`) and an overlap check of every screen, then one Unity turn for all with Help; after that saved teams (owner: "should add saved team selection", with Fight on the save); in the same Unity turn the AUTO button (owner: "fix miss place and not rotate"); and the pause menu (owner: "bad pause menu") |
+| Next, a fresh Interface lead after that READY | The CZN list (owner: "refer czn ui. add more ui , make it better. add even missing feature."): `Teams/confirmed/ui-czn.md`, features A first, with Fight for goals and rewards, Story for the bond, UI writer for words. Ship the screen fixes (1.31) before it |
 | VFX lead `local_9ae1229a-4a2f-499f-baf8-0cfcc2e244d1` | READY for a Unity turn after 1.30: `claude/reverent-edison-d1e9cf` `85b602e7` (soft swirls, crater style, Lielle's ultimate, angel effects; holds Fight's `7c82de61`). Turn list: top of `Teams/vfx.md` on that branch |
 | Fight lead `local_6bbbcd39-8b08-49f0-b13b-bf7b19bed76a` | READY for after 1.30: `claude/lucid-chatelet-20cec9` `c2f4e85a` (end of fight, check repairs; not seen in Unity). Now: Evamor's balance (chapter 8: 88 % against 65 % with a Lin) |
 | Model lead `local_88c3671c-d1d7-4ce1-a74d-2e5e3547ef73` | READY: new Lin (face after the owner's drawing, accepted by Design) and Lielle's rapier, `claude/great-jepsen-5dbf3f` `8a2f596a`. Ships only together with the Motion batch (her coat cuts into her leg with the old attacks). Not seen in Unity. Celestia and Evamor wait for their cards |
+| Story lead `local_209d991d-5015-41c0-a676-f52bd5e35156` | Isveig's texts `d3db2b1e` on `claude/cranky-gould-fc1df7` (brings in the older unmerged `claude/story-lead-5-166120`; see what that one waits for before release). Severine's (the tank) `13b9c527` on the same branch. Done |
 | Design lead (owner: "Start Design lead"), started 30 December, from `claude/design-lead-5-d3b089` | First: Lin's card redrawn in the other cards' line style (owner: "should match"; `D:/AnimeArt/HeroGacha/work/lin-style-owner-2026-12-30`), her face sheet, then Evamor's card, Celestia's with much less cloth; in Google Flow; not in 1.30 |
 | House chore lead, `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` (owner: "he handle workflow update, watcher bg job, task cleanup and stuff") | Rules, watcher, clean-up after each job (`clean.py --delete`), stale entries; then faster checks. Deletes temporary data and remakeable caches without asking (owner, 30 December: "let him decide and delete. no need to ask me") |
 
-**Out:** 1.29 (build 35), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
+**Out:** 1.30 (build 36), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
 
 ## Branches and what waits
 
 In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab97`, graphics levels `c71b7751`, patch lines `ddf910e6`. Each team's note is `Teams/<team>.md` on its branch. Story waits on `claude/story-lead-5-166120` for the owner. Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions".
+
+**New hero** (owner, 30 December: "new model . + weaspon. warrior. cook a hero"): second warrior, twin chained ice axes. Brief `Teams/confirmed/frost-warrior.md`. Model builds her now; Fight (kit, and hero apart from class) after Evamor's balance; Design, Motion after their current jobs; VFX, UI writer, Interface once the kit is settled.
+**Second new hero** (owner: "cook a hero . tank. block convert to parried. remove uniqe tag on twin parri"): katana tank, first Knight hero, `Teams/confirmed/katana-tank.md`; named Severine; after Isveig (the warrior's name).
 
 ## Story (the most important part of the game)
 
@@ -37,11 +41,10 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 
 ## Waiting for the owner
 
-- Design: Lin's redrawn card is in the Flow project "Hero Gacha - cards", titled "Refine image drawing style"; it could not be saved from the built-in browser. Download the 2K picture, or approve Claude in Chrome and the downloads.
 - Empty the recycle bin on `E:` (13 GB)? It cannot be undone.
 - The `nanobanana` picture tool has no key (`GEMINI_API_KEY` is not set). Not urgent: card art and face sheets are made in Google Flow (owner: "use google flow built in or cic").
 - "Unquiet motion": the monsters or the plain grey body?
-- A try of 1.29 on the phone, the new healing sound included.
+- A try of 1.30 on the phone, the new healing sound included.
 - Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life; was the war that took Lin's family between the two kingdoms?
 - The newer line about the heroes' ages for CLAUDE.md (`claude/elastic-antonelli-8d5ed8`).
 - May `Assets/UnityChan` (142 MB, only on this PC) be deleted? May `C:\Users\hangu\.claude\old-chats-2026-12-28` (2.6 GB) be erased? Neither can be undone.
