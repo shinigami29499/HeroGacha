@@ -11,7 +11,7 @@ public partial class Foe
     string armed; void Arm_()
     {
         Sign_(); if (armed == kind) return; armed = kind; if (!Soldier) return; float lean = Long_ ? .30f : 1; var axis = new Vector3(-Mathf.Sin(lean), 0, Mathf.Cos(lean));
-        poser.Hold(HumanBodyBones.LeftHand, axis, Long_ ? .92f : kind == "captain" ? .80f : .50f, Long_ ? .52f : .1f, Long_ ? new Vector3(.30f, .95f, .05f) : null);          // a spear is carried upright, a sword follows the hand
+        poser.Hold(HumanBodyBones.LeftHand, axis, Long_ ? 1.32f : kind == "captain" ? .80f : .50f, Long_ ? .52f : .1f, Long_ ? new Vector3(.30f, .95f, .05f) : null);          // a spear is carried upright, a sword follows the hand
     }
 
     static Vector3 V(float x, float y, float z) => new(x, y, z);
