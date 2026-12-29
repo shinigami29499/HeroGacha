@@ -29,7 +29,9 @@ public partial class Doll{
   foreach(var f in Fingers.Skip(1))for(int i=1;i<4;i++)if(N(f+i) is {} t)t.localRotation=Quaternion.AngleAxis(i==1?78:i==2?98:62,axis);
   var thumb=(At("Thumb3")-At("Thumb1")).normalized;var under=(way*.55f-Vector3.up*.75f).normalized;if(N("Thumb1") is {} a)a.localRotation=Quaternion.FromToRotation(thumb,(way*.9f+Vector3.forward*.25f-Vector3.up*.45f).normalized);var over=Vector3.Cross(way,Vector3.up).normalized;foreach(var i in new[]{2,3})if(N("Thumb"+i) is {} t)t.localRotation=Quaternion.FromToRotation(way,(way*.6f-Vector3.forward*.7f-Vector3.up*.15f).normalized);}}
  /// after a picture of the game: cloth and helper bones, then every corner
- public void Step(bool skin=true){if(dress!=null)dress.Step();else if(all.Any(b=>b.name.StartsWith("Cloth_Cape_"))){cloth.Hold(stand);cloth.Step();}hair?.Hang();if(!skin)return;
+ public void Step(bool skin=true){if(dress!=null)dress.Step();else if(all.Any(b=>b.name.StartsWith("Cloth_Cape_"))){cloth.Hold(stand);cloth.Step();}Skin(skin);}
+ /// hair, helper bones and corners, when the cloth has already been moved
+ public void Skin(bool skin){hair?.Hang();if(!skin)return;
   foreach(var h in halves){var d=h.limb.localRotation;if(d.w<0)d=new Quaternion(-d.x,-d.y,-d.z,-d.w);float a=2*Mathf.Atan2(d.x*h.axis.x+d.y*h.axis.y+d.z*h.axis.z,d.w)*Mathf.Rad2Deg;var bend=d*Quaternion.AngleAxis(-a,h.axis);if(h.child){h.bone.localRotation=Quaternion.AngleAxis(-a*(1-h.twist),h.axis);continue;}h.bone.localRotation=Quaternion.Slerp(Quaternion.identity,bend,h.swing)*Quaternion.AngleAxis(a*h.twist,h.axis);h.bone.localScale=Vector3.one*Mathf.Lerp(1,h.limb.localScale.x,.5f);}
   int B=all.Count;var x=new Vector3[B];var y=new Vector3[B];var z=new Vector3[B];var o=new Vector3[B];for(int i=0;i<B;i++){var t=all[i].t;var q=t.rotation;float s=t.lossyScale.x;x[i]=q*Vector3.right*s;y[i]=q*Vector3.up*s;z[i]=q*Vector3.forward*s;var m=all[i].rest;o[i]=t.position-x[i]*m.x-y[i]*m.y-z[i]*m.z;}
   for(int i=0;i<pts.Length;i++){Vector3 p=pts[i],r=default;for(int k=0;k<4;k++){float w=ww[i*4+k];if(w<=0)continue;int b=wi[i*4+k];r+=(o[b]+x[b]*p.x+y[b]*p.y+z[b]*p.z)*w;}now[i]=r;}}
