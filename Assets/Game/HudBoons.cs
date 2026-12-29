@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public partial class Hud
 {
     static readonly string[] BoonSigns = { "power", "guard", "health", "spark", "pace" };
-    const float BoonW = 440, BoonH = 330, BoonGap = 36;
+    const float BoonW = 440, BoonH = 380, BoonGap = 36;
     RectTransform boons, boonsHeld; RectTransform boonBar; int boonsShown, boonsCounted = -1;
 
     /// <summary>Every picture of the fight.</summary>
@@ -31,7 +31,7 @@ public partial class Hud
             if (suggested) Flat(At(card, 32, 0, BoonW - 64, 6), Fire).Capsule(3);
             Sign(At(card, BoonW / 2 - 52, 30, 104, 104), BoonSigns[kind], Gold);
             Word(At(card, 0, 146, BoonW, 56), Said("boon." + kind), 44, White, TextAnchor.MiddleCenter, true);
-            Word(At(card, 32, 208, BoonW - 64, 84), Said("boon.line." + kind), 28, Dim, TextAnchor.UpperCenter, false, true, true);
+            Word(At(card, 32, 208, BoonW - 64, 130), Said("boon.line." + kind), 28, Dim, TextAnchor.UpperCenter, false, true, true);
             if (suggested) boonBar = Flat(At(card, 32, BoonH - 26, BoonW - 64, 8), Fire).Capsule(4).rectTransform;
         }
         Come(boons, new Vector2(0, -36), 0);
