@@ -2,18 +2,22 @@
 
 Job: looks at test output, caches of idle worktrees, finished project copies and old session temp folders.
 Without --delete it only reports. With --delete it removes exactly what the report lists, for good.
-It never touches: tracked files, Assets, chat histories, D: or the Drive, release builds, downloaded models,
-installed programs, a folder a running program names, a locked worktree, or anything changed recently.
+It never touches: tracked files, Assets of a checkout, chat histories, D: or the Drive, release builds (a project copy
+with one in Build stays whole), downloaded models, installed programs, hand-written files in the test output (scripts,
+patches, .blend, .fbx, .keep), a folder a running program names or a Unity editor has open, a locked worktree,
+temp folders of other projects, anything reached through a link or junction, or anything changed recently.
 If it fails: delete by hand the folders under Logs/ that are older than the running jobs, and the Library/
 folders of worktrees nobody is working in (Unity builds them again).
 
     python -I .claude/scripts/clean.py                report only
     python -I .claude/scripts/clean.py --delete       remove what the report lists
-    options: --test-hours 6  --cache-hours 6  --copy-hours 1  --scratch-hours 48
+    options: --test-hours 6  --cache-hours 6  --copy-hours 6  --scratch-hours 48
 """
-import argparse, glob, os, shutil, stat, subprocess, sys, tempfile, time
+import argparse, glob, os, re, shutil, stat, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Written by hand, so no run makes them again: they stay in the test output.
+BY_HAND = ('.py', '.sh', '.ps1', '.patch', '.diff', '.blend', '.fbx', '.keep')
 
 
 def git(folder, *args):
@@ -30,12 +34,28 @@ def is_link(entry):
     return entry.is_symlink() or bool(getattr(entry.stat(follow_symlinks=False), 'st_file_attributes', 0) & 0x400)
 
 
-def measure(path):
-    """Bytes under path and the time of the newest change."""
+def through_link(path):
+    """True where the path or a folder above it is a link or a junction: deleting there would delete somewhere else."""
+    path = os.path.abspath(path)
+    while os.path.dirname(path) != path:
+        info = os.lstat(path)
+        if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
+            return True
+        path = os.path.dirname(path)
+    return False
+
+
+def touched(info):
+    """The later of changed and made: a fresh copy keeps the old change times of its sources."""
+    return max(info.st_mtime, getattr(info, 'st_birthtime', info.st_ctime))
+
+
+def measure(path, keep=()):
+    """Bytes under path that would go, and the time of the newest change. What cannot be read counts as just changed."""
     if os.path.isfile(path):
         s = os.stat(path)
-        return s.st_size, s.st_mtime
-    total, newest, todo = 0, os.stat(path).st_mtime, [path]
+        return 0 if path.lower().endswith(keep) else s.st_size, touched(s)
+    total, newest, todo = 0, touched(os.stat(path)), [path]
     while todo:
         try:
             with os.scandir(todo.pop()) as entries:
@@ -43,16 +63,44 @@ def measure(path):
                     try:
                         if is_link(e):
                             continue
+                        s = e.stat(follow_symlinks=False)
+                        newest = max(newest, touched(s))
                         if e.is_dir(follow_symlinks=False):
                             todo.append(e.path)
-                        else:
-                            s = e.stat(follow_symlinks=False)
-                            total, newest = total + s.st_size, max(newest, s.st_mtime)
+                        elif not e.name.lower().endswith(keep):
+                            total += s.st_size
                     except OSError:
-                        pass
+                        newest = time.time()
         except OSError:
-            pass
+            newest = time.time()
     return total, newest
+
+
+def our_temp_folders(root):
+    """Number of every temp folder that a chat of this project was given, with the time that chat last wrote.
+    The folder of all temp folders is shared by every project on the PC, so only these are ours."""
+    found = {}
+    home = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.join(os.path.expanduser('~'), '.claude')
+    slug = re.sub('[^A-Za-z0-9]', '-', os.path.abspath(root))
+    given = re.compile(rb'"scratchpadDirectory":"[^"]*?[\\\\/]+s[\\\\/]+(\d+)[\\\\/]+scratchpad')
+    projects = os.path.join(glob.escape(home), 'projects')
+    for project in glob.glob(os.path.join(projects, slug)) + glob.glob(os.path.join(projects, slug + '-*')):
+        for folder, _, files in os.walk(project):
+            for name in files:
+                if not name.endswith('.jsonl'):
+                    continue
+                try:
+                    path = os.path.join(folder, name)
+                    wrote = os.stat(path).st_mtime
+                    with open(path, 'rb') as f:
+                        for line in f:
+                            if b'"scratchpadDirectory"' in line:
+                                for number in given.findall(line):
+                                    number = number.decode()
+                                    found[number] = max(found.get(number, 0), wrote)
+                except OSError:
+                    pass
+    return found
 
 
 def commands():
@@ -85,8 +133,9 @@ def worktrees(root):
     return found
 
 
-def remove(path):
-    """Deletes a file or a folder without following links. Returns how many items could not be removed."""
+def remove(path, keep=()):
+    """Deletes a file or a folder without following links, except files named in keep and the folders that hold them.
+    Returns how many items could not be removed."""
     failed = 0
 
     def one(action, target):
@@ -101,22 +150,32 @@ def remove(path):
                 failed += 1
 
     def walk(folder):
+        """Returns True where something stays on purpose."""
         try:
             entries = list(os.scandir(folder))
         except OSError:
-            return
+            nonlocal failed
+            failed += 1
+            return True
+        kept = False
         for e in entries:
             if is_link(e):
                 one(os.rmdir if e.is_dir(follow_symlinks=False) or os.path.isdir(e.path) else os.remove, e.path)
             elif e.is_dir(follow_symlinks=False):
-                walk(e.path)
+                kept = walk(e.path) or kept
+            elif e.name.lower().endswith(keep):
+                kept = True
             else:
                 one(os.remove, e.path)
-        one(os.rmdir, folder)
+        if not kept:
+            one(os.rmdir, folder)
+        return kept
 
+    if through_link(path):
+        return 1
     if os.path.isdir(path):
         walk(path)
-    else:
+    elif not path.lower().endswith(keep):
         one(os.remove, path)
     return failed
 
@@ -126,7 +185,7 @@ def main():
     p.add_argument('--delete', action='store_true')
     p.add_argument('--test-hours', type=float, default=6)
     p.add_argument('--cache-hours', type=float, default=6)
-    p.add_argument('--copy-hours', type=float, default=1)
+    p.add_argument('--copy-hours', type=float, default=6)
     p.add_argument('--scratch-hours', type=float, default=48)
     a = p.parse_args()
 
@@ -137,55 +196,68 @@ def main():
     running = commands()
     own = norm(os.path.join(HERE, '..', '..'))
     now = time.time()
-    plan = []       # (kind, path, bytes)
+    plan = []       # (kind, path, bytes, endings that stay)
 
     def named(folder):
-        return running is None or (norm(folder).lower() + '/') in running or (norm(folder).lower() + ' ') in running \
-            or (norm(folder).lower() + '"') in running
+        if running is None:
+            return True
+        full = norm(folder).lower()
+        forms = [full, re.sub('^([a-z]):', r'/\1', full)]          # also as Git Bash writes it: /e/project
+        return any(form + end in running + '\n' for form in forms for end in ('/', ' ', '"', "'", '\n', '\r'))
 
-    def consider(kind, path, hours):
-        if os.path.islink(path) or not os.path.exists(path):
+    def open_in_unity(folder):
+        return os.path.exists(os.path.join(folder, 'Temp', 'UnityLockfile'))
+
+    def consider(kind, path, hours, keep=()):
+        if not os.path.exists(path) or through_link(path) or (running is not None and named(path)):
             return
-        size, newest = measure(path)
+        size, newest = measure(path, keep)
         if size and now - newest > hours * 3600:
-            plan.append((kind, path, size))
+            plan.append((kind, path, size, keep))
 
     trees = worktrees(root)
     for tree in [root] + [t for t, _ in trees]:
         logs = os.path.join(tree, 'Logs')
         if os.path.isdir(logs) and git(tree, 'ls-files', '--', 'Logs') == '':
             for name in os.listdir(logs):
-                consider('test output', os.path.join(logs, name), a.test_hours)
+                consider('test output', os.path.join(logs, name), a.test_hours, BY_HAND)
 
     for tree, locked in trees:
-        if locked or norm(tree) == own or named(tree):
+        if locked or norm(tree) == own or named(tree) or open_in_unity(tree):
             continue
         for name in ('Library', 'Temp', 'obj'):
             if git(tree, 'ls-files', '--', name) == '':
                 consider('cache of an idle worktree', os.path.join(tree, name), a.cache_hours)
 
     for copy in glob.glob(glob.escape(root) + '-rl*'):
-        if os.path.isdir(copy) and not os.path.exists(os.path.join(copy, '.git')) and not named(copy):
+        if not os.path.isdir(copy) or os.path.exists(os.path.join(copy, '.git')) or named(copy) or open_in_unity(copy):
+            continue
+        built = [f for f in glob.glob(os.path.join(glob.escape(copy), 'Build*', '**', '*'), recursive=True)
+                 if f.lower().endswith(('.apk', '.aab', '.zip', '.exe'))]
+        if built:
+            print('Left alone, it holds a build: %s (%s)' % (copy, os.path.basename(built[0])))
+        else:
             consider('finished project copy', copy, a.copy_hours)
 
     scratch = os.path.join(tempfile.gettempdir(), 'claude', 's')
     if os.path.isdir(scratch) and running is not None:
+        ours = our_temp_folders(root)
         for name in os.listdir(scratch):
             folder = os.path.join(scratch, name)
-            if os.path.isdir(folder) and not named(folder):
+            if os.path.isdir(folder) and name in ours and now - ours[name] > a.scratch_hours * 3600:
                 consider('old session temp folder', folder, a.scratch_hours)
 
     if running is None:
-        print('Running programs cannot be read: caches, copies and temp folders are left alone.')
+        print('Running programs cannot be read: only test output is looked at.')
     free = shutil.disk_usage(root).free
-    for kind in sorted({k for k, _, _ in plan}):
+    for kind in sorted({r[0] for r in plan}):
         items = sorted((r for r in plan if r[0] == kind), key=lambda r: -r[2])
         print('%-28s %4d items %7.1f GB   largest: %s' % (kind, len(items), sum(r[2] for r in items) / 2**30, items[0][1]))
     total = sum(r[2] for r in plan) / 2**30
     if not a.delete:
         print('Report only: %.1f GB could be freed. Nothing was deleted.' % total)
         return
-    failed = sum(remove(path) for _, path, _ in plan)
+    failed = sum(remove(path, keep) for _, path, _, keep in plan)
     print('Deleted %.1f GB listed; %d items were in use or protected and stay.' % (total, failed))
     print('Free on the project drive: %.1f GB before, %.1f GB now.' % (free / 2**30, shutil.disk_usage(root).free / 2**30))
 
