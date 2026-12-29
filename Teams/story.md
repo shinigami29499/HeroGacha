@@ -32,6 +32,11 @@ Neither may go into a build without its code.
 - `D:/AnimeArt/HeroGacha/work/story/world.txt` and `Assets/Game/Resources/world.txt` are both made from `WORLD.md`. If one changes, change all three.
 - The rules about lengths: parts of a hero page 160 letters, one-line texts 84, spoken line on the hero page two rows of 38, call-outs in a fight 34 for each half, lines in a scene 72, a world page about 1,660.
 
+## A final boss on each chapter (owner, 29 December 2026, night)
+
+- The owner: "I want a final boss on each chapter. but then let me decide the story first". **Nothing about these bosses is written into the game, designed or modelled until the owner has told the story.**
+- [x] The page for them: `Design/story/BOSSES.md` (each chapter, an empty place for its boss, five questions, our ideas apart). Sent to the coordinator.
+
 ## Celestia is human (owner, 29 December 2026, night)
 
 - "she is a human after all" (`Design/story/OWNER.md`, "Celestia and the first dawn"). She stays the avatar of the spirit of the first dawn: a human being in whom it was born. No text gives her a halo or calls her anything but human, so no player text changed. Keep it so in new texts.
