@@ -186,6 +186,7 @@ Shader "Game/Toon"
                 o += _Fighter * Hot(i.w, n, c.rgb) * (1 - .6 * _Face);
                 // They stand in the same light as the ground: warm near a fire, cool under a cloud.
                 if (_Fighter > .5 && _KeyTone.a > .5) { half3 light = _SkyTone.rgb + _KeyTone.rgb * sun * lit + half3(.18, .22, .42) * _Air.w; o = o * lerp(1, light, .62) + c.rgb * Pools(i.w, n) * lerp(1, .45, _Face) * .75; }
+                o = lerp(o, c.rgb * .5, step(abs(floor(i.uv.x * 16) - 5), .5) * step(.5, _Lamp));          // inside the hoods and sleeves of the Unquiet it stays black: no edge light, no sun
                 half line_ = _Fighter * Contour(i.p);
                 o = lerp(o, c.rgb * half3(.36, .22, .26), line_ * (_Face > .5 ? .55 : .42));
                 // Painted light on the hair: one torn band around the head.

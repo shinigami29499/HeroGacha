@@ -47,7 +47,7 @@ public partial class Foe
         if (Tame || Dummy || Passer || job != Job.Warrior || !Arena.Fighting || Arena.Round < Trial.Now.crushFrom) return false;
         // The fight has one clock for all: a steady beat the player can learn, however fast the enemies fall. A giant comes before everybody else.
         if (for_ != Arena.Round) { for_ = Arena.Round; next = Time.time + CrushFirst; }
-        if (Time.time < next || Crusher || !Giant && (big_ || Health < maxHealth * Hale) || Stunned || Dashing || Downed || Called || move != null || guard > 0 || Reaches() < (Time.time > next + Patience ? 1 : 2)) return false;
+        if (Time.time < next || Crusher || !Giant && (big_ || Health < maxHealth * Hale) || Stunned || Dashing || Downed || Needed || move != null || guard > 0 || Reaches() < (Time.time > next + Patience ? 1 : 2)) return false;
         Heave(); return true;
     }
     static bool big_ { get { foreach (var f in All) if (f is Foe { Giant: true, Alive: true }) return true; return false; } }

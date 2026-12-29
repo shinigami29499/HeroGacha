@@ -12,11 +12,17 @@ public partial class Cloth : MonoBehaviour
     /// <summary>Seconds this picture takes, given by whoever shows the body outside the fight (Exhibit.cs); below 0: the time of the game.</summary>
     public float Own = -1;
 
-    class Limb { public Transform a, b; public float radius, longer; }
+    class Limb { public Transform a, b; public Vector3 from, to; public float radius, longer; public bool arm; public float reach, far; public Vector3 way; public Vector3[] side; }          // from, to: where it is in this picture; way, far: its direction and length; side: for each chain of the skirt, and for the middle to the next one, where the outside is, turned with the limb; reach: cloth deeper on the wrong side than this is left alone
+
+    /// <summary>How far something turned about the upright, degrees.</summary>
+    internal static float Yaw(Quaternion now, Quaternion was)
+    {
+        var d = now * Quaternion.Inverse(was); return Mathf.DeltaAngle(0, 2 * Mathf.Atan2(d.y, d.w) * Mathf.Rad2Deg);
+    }
 
     class Sheet
     {
-        public Transform anchor;
+        public Transform anchor; public Vector3 wasAt; public Quaternion wasTurned; public bool seen;          // where it was in the last picture
         public Transform[] bone;                      // chain * rows + row
         public int chains, rows;
         public Vector3[] rest, now, last, aim;        // rest: seen from the anchor
@@ -24,10 +30,12 @@ public partial class Cloth : MonoBehaviour
         public float[] down, side;                    // distance to the point above and to the next chain
         public Limb[] limbs;
         public float hold, weight, along;
+        public Vector3[] outward, outside; public Vector3 upward;          // a closed skirt: where the outside of each chain is and where up is, seen from the anchor
+        public bool open;                             // a coat or a cloak: open in front, its last chain is not tied to the first
     }
 
     readonly List<Sheet> sheets = new();
-    Matrix4x4 before;
+    Matrix4x4 before; Fighter who; Vector3 flown;          // flown: how far the angel was off her place in the last picture (Fighter.Raised)
 
     void Start()
     {
@@ -38,14 +46,14 @@ public partial class Cloth : MonoBehaviour
             L(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, .085f), L(HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, .065f),
             L(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, .085f), L(HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, .065f),
         };
-        var trunk = L(HumanBodyBones.Hips, HumanBodyBones.Neck, .1f);
+        var trunk = L(HumanBodyBones.Hips, HumanBodyBones.Neck, .1f); middle = trunk.a; middleWas = middle.rotation;
         var groups = GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Cloth_")).GroupBy(t => t.name.Split('_')[1]).ToArray();
-        if (groups.Any(g => g.Key == "Cape")) { Sew(body, groups); before = transform.localToWorldMatrix; return; }          // a robe with a cape: the healer
+        if (groups.Any(g => g.Key == "Cape")) { Sew(body, groups.Where(g => g.Key != "Skirt").ToArray()); groups = groups.Where(g => g.Key == "Skirt").ToArray(); }          // the healer: cape and sleeves have their own rules, a closed robe is a long skirt
         foreach (var g in groups)
         {
             var all = g.Select(t => (t, n: t.name.Split('_'))).OrderBy(x => int.Parse(x.n[2])).ThenBy(x => int.Parse(x.n[3])).Select(x => x.t).ToArray();
-            bool skirt = g.Key == "Skirt", left = g.Key.EndsWith("L");
-            var s = new Sheet { bone = all, rows = all.Max(t => int.Parse(t.name.Split('_')[3])) + 1, anchor = all[0].parent, hold = skirt ? 8 : 12, weight = skirt ? 13 : 10, along = skirt ? .84f : .9f };
+            bool skirt = g.Key == "Skirt", cloak = g.Key == "Cloak", left = g.Key.EndsWith("L");
+            var s = new Sheet { bone = all, rows = all.Max(t => int.Parse(t.name.Split('_')[3])) + 1, anchor = all[0].parent, hold = skirt ? 8 : cloak ? 7 : 12, weight = skirt || cloak ? 13 : 10, along = skirt ? .84f : cloak ? .86f : .9f };
             s.chains = all.Length / s.rows;
             s.rest = all.Select(t => s.anchor.InverseTransformPoint(t.position)).ToArray();
             s.turn = all.Select(t => Quaternion.Inverse(s.anchor.rotation) * t.rotation).ToArray();
@@ -53,29 +61,58 @@ public partial class Cloth : MonoBehaviour
             s.down = all.Select((t, i) => i % s.rows == 0 ? 0 : Vector3.Distance(s.now[i], s.now[i - 1])).ToArray();
             s.side = all.Select((t, i) => Vector3.Distance(s.now[i], s.now[(i + s.rows) % all.Length])).ToArray();
             s.limbs = skirt ? legs : new[] { left ? L(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, .036f, .08f) : L(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, .036f, .08f), trunk };
-            sheets.Add(s);
+            float others = 0; for (int c = 1; c < s.chains; c++) others += s.side[c * s.rows - 1] / (s.chains - 1);
+            s.open = cloak || skirt && s.side[^1] > others * 1.4f;          // a closed skirt has the same gap everywhere
+            if (skirt && !s.open)
+            {
+                var back = Quaternion.Inverse(s.anchor.rotation); var mid = Vector3.zero; for (int c = 0; c < s.chains; c++) mid += s.now[c * s.rows] / s.chains;
+                s.upward = back * Vector3.up; s.outward = new Vector3[s.chains]; s.outside = new Vector3[s.chains];
+                for (int k = 0; k < legs.Length; k++) legs[k].reach = k % 2 == 0 ? .35f : .12f;          // a shin folded under its raised thigh must not pull down the cloth that lies on the thigh
+                for (int c = 0; c < s.chains; c++) s.outward[c] = back * Vector3.ProjectOnPlane(s.now[c * s.rows + s.rows - 1] - mid, Vector3.up).normalized;
+            }
+            // Under a coat are thick trousers and armoured boots; a cloak hangs over the coat and behind the arms.
+            if (cloak || s.open)
+            {
+                float more = cloak ? .03f : 0;
+                s.limbs = new[] { L(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, .12f + more), L(HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, .115f + more), L(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, .12f + more), L(HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, .115f + more) };
+            }
+            if (cloak)
+            {
+                Limb A(HumanBodyBones a, HumanBodyBones b, float r, float longer = 0) { var l = L(a, b, r, longer); l.arm = true; return l; }
+                trunk.radius = .15f;
+                s.limbs = s.limbs.Append(trunk).Concat(new[] { A(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .06f), A(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, .07f, .08f), A(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .06f), A(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, .07f, .08f) }).ToArray();
+            }
+            sheets.Add(s); if (cloak) Cape = s.now;
         }
-        before = transform.localToWorldMatrix;
+        before = transform.localToWorldMatrix; who = GetComponent<Fighter>();
     }
+
+    const float Leaps = 40;                           // degrees her hips turn in one picture when her pose is mirrored in the middle of a turn
+    Transform middle; Quaternion middleWas;           // her hips, and how they stood in the last picture
 
     void LateUpdate()
     {
         float dt = Mathf.Min(Own < 0 ? Time.deltaTime : Own, 1 / 30f);
         if (dt <= 0) return;
         var carry = transform.localToWorldMatrix * before.inverse;
-        bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0;
-        before = transform.localToWorldMatrix;
-        if (hers != null) { Drape(carry, flip, dt); return; }
+        bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 || Mathf.Abs(Yaw(middle.rotation, middleWas)) > Leaps; middleWas = middle.rotation;
+        before = transform.localToWorldMatrix; var up = who ? who.Raised : Vector3.zero; var rise = (up - flown) * Fighter.Flies; flown = up;
+        if (hers != null) Drape(carry, flip, dt);
         foreach (var s in sheets)
         {
+            foreach (var l in s.limbs) { l.from = l.a.position; l.to = l.b.position; }
+            // When her pose is mirrored her hips leap about, or she does and they hardly turn: in that picture the cloth goes with what it hangs on, or a leg stands beside it.
+            Vector3 at = s.anchor.position, was = s.wasAt; var by = Quaternion.AngleAxis(Yaw(s.anchor.rotation, s.wasTurned), Vector3.up); s.wasAt = at; s.wasTurned = s.anchor.rotation; bool about = flip && s.seen; s.seen = true;
             for (int i = 0; i < s.now.Length; i++)
             {
                 s.aim[i] = s.anchor.TransformPoint(s.rest[i]);
-                float along = flip ? 1 : s.along;
-                s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along); s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along);
+                float along = flip ? 1 : s.along; if (about) { s.now[i] = at + by * (s.now[i] - was); s.last[i] = at + by * (s.last[i] - was); }
+                else { s.now[i] += rise; s.last[i] += rise; s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along); s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along); }
                 if ((s.now[i] - s.aim[i]).sqrMagnitude > .6f) s.now[i] = s.last[i] = s.aim[i];
             }
-            Step(s, dt / 2); Step(s, dt / 2);
+            if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);          // before the cloth settles, so the legs have the last word
+            if (s.outward != null) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
+            else { Step(s, dt / 2, -transform.forward); Step(s, dt / 2, -transform.forward); }
             for (int i = 0; i < s.now.Length; i++)
             {
                 bool tip = i % s.rows == s.rows - 1;
@@ -86,7 +123,7 @@ public partial class Cloth : MonoBehaviour
         }
     }
 
-    static void Step(Sheet s, float h)
+    static void Step(Sheet s, float h, Vector3 behind)
     {
         float keep = Mathf.Exp(-5 * h);
         for (int i = 0; i < s.now.Length; i++)
@@ -94,40 +131,139 @@ public partial class Cloth : MonoBehaviour
             int row = i % s.rows;
             if (row == 0) { s.now[i] = s.last[i] = s.aim[i]; continue; }
             var speed = (s.now[i] - s.last[i]) * keep;
+            if (s.open) speed = Vector3.ClampMagnitude(speed, 2.5f * h);          // a leg that pushes the coat away does not fling it up
             s.last[i] = s.now[i];
             // The hem is nearly free, the upper rows keep more of the cut of the dress.
             s.now[i] = Vector3.Lerp(s.now[i] + speed + Vector3.down * (s.weight * h * h), s.aim[i], 1 - Mathf.Exp(-s.hold / (row * row) * 2 * h));
         }
-        for (int turn = 0; turn < 3; turn++)
+        for (int turn = 0; turn < (s.open ? 5 : 3); turn++)
         {
             for (int i = 0; i < s.now.Length; i++)
             {
-                if (i % s.rows == 0) continue;
+                if (i % s.rows == 0 || s.open && i + s.rows >= s.now.Length) continue;
                 int k = (i + s.rows) % s.now.Length;
                 var d = s.now[k] - s.now[i]; float far = d.magnitude, want = Mathf.Clamp(far, s.side[i] * .82f, s.side[i] * 1.12f);
                 if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[i] += d; s.now[k] -= d; }
             }
+            if (s.open) Between(s, behind);
             for (int i = 0; i < s.now.Length; i++)
             {
                 if (i % s.rows == 0) continue;
-                foreach (var l in s.limbs) s.now[i] = Outside(s.now[i], l, s.aim[i]);
+                foreach (var l in s.limbs) s.now[i] = Outside(s.now[i], l, l.arm ? l.to + behind : s.aim[i]);          // a cloak leaves an arm to the back
                 if (s.now[i].y < .03f) s.now[i].y = .03f;
                 // A quick jump may lift the cloth, but not crush or turn it inside out.
-                s.now[i] = s.aim[i] + Vector3.ClampMagnitude(s.now[i] - s.aim[i], s.down[i] * (i % s.rows) * .7f);
+                s.now[i] = s.aim[i] + Vector3.ClampMagnitude(s.now[i] - s.aim[i], s.down[i] * (i % s.rows) * (s.open ? 1.1f : .7f));
                 var d = s.now[i] - s.now[i - 1];
                 s.now[i] = s.now[i - 1] + d.normalized * s.down[i];
+                // A long coat goes with every step: here the leg has the last word, and the cloth may give a little.
+                if (s.open) foreach (var l in s.limbs) s.now[i] = Outside(s.now[i], l, l.arm ? l.to + behind : s.aim[i]);
             }
         }
     }
 
-    static Vector3 Outside(Vector3 p, Limb l, Vector3 home)
+    /// <summary>Her free hand has a fold at the side of the front of a closed robe and lifts it; what hangs below goes along, without swing of its own. Returns where the hand takes hold.</summary>
+    static Vector3 Gather(Sheet s, float held, Vector3 palm, bool left)
     {
-        Vector3 a = l.a.position, way = l.b.position - a;
-        float far = way.magnitude; way /= far;
-        var mid = a + way * Mathf.Clamp(Vector3.Dot(p - a, way), 0, far + l.longer);
-        var off = p - mid;
-        if (off.sqrMagnitude >= l.radius * l.radius) return p;
-        off += (home - mid).normalized * .02f;        // leaves on the side where it belongs
-        return mid + off.normalized * l.radius;
+        int c = left ? 1 : s.chains - 1, i = c * s.rows + 2;
+        if (held > 0)
+        {
+            var d = Vector3.ClampMagnitude((palm - s.now[i]) * held, .09f);
+            for (int side = -2; side <= 2; side++) for (int row = 1; row < s.rows; row++)
+            {
+                // The cloth round the hand comes along, less with every chain and row, or the fold is a sharp point.
+                float part = (1 - Mathf.Abs(side) / 3f) * (row == 2 ? 1 : row == 1 ? .4f : .6f); int k = (c + side + s.chains) % s.chains * s.rows + row; s.now[k] += d * part; s.last[k] += d * part;
+            }
+        }
+        return s.aim[i] + Vector3.up * .06f;
     }
+
+    /// <summary>A closed skirt: like Step, but the outside of each chain is fixed, so a raised thigh lifts the front of the skirt and does not come through it, and the surface between the points is kept clear too.</summary>
+    static void Swing(Sheet s, float h)
+    {
+        float keep = Mathf.Exp(-5 * h); int n = s.now.Length; var up = s.anchor.rotation * s.upward;
+        for (int c = 0; c < s.chains; c++) s.outside[c] = s.anchor.rotation * s.outward[c];
+        foreach (var l in s.limbs)
+        {
+            l.way = l.to - l.from; l.far = l.way.magnitude; l.way /= l.far; l.far += l.longer; var lean = Quaternion.FromToRotation(-up, l.way); if (l.side == null || l.side.Length != s.chains * 2) l.side = new Vector3[s.chains * 2];
+            for (int c = 0; c < s.chains; c++) { l.side[c * 2] = lean * s.outside[c]; l.side[c * 2 + 1] = lean * (s.outside[c] + s.outside[(c + 1) % s.chains]).normalized; }
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int row = i % s.rows;
+            if (row == 0) { s.now[i] = s.last[i] = s.aim[i]; continue; }
+            var speed = Vector3.ClampMagnitude((s.now[i] - s.last[i]) * keep, 3 * h);          // a leg that lifts the skirt does not fling it up
+            s.last[i] = s.now[i];
+            s.now[i] = Vector3.Lerp(s.now[i] + speed + Vector3.down * (s.weight * h * h), s.aim[i], 1 - Mathf.Exp(-s.hold / (row * row) * 2 * h));
+        }
+        for (int turn = 0; turn < 4; turn++)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                if (i % s.rows == 0) continue;
+                int k = (i + s.rows) % n; var d = s.now[k] - s.now[i]; float far = d.magnitude, want = Mathf.Clamp(far, s.side[i] * .75f, s.side[i] * 1.2f);
+                if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[i] += d; s.now[k] -= d; }
+            }
+            for (int i = 0; i < n; i++)
+            {
+                int row = i % s.rows, c = i / s.rows, next = (c + 1) % s.chains, k = next * s.rows + row; if (row == 0) continue;
+                foreach (var l in s.limbs)
+                {
+                    if (Over((s.now[i] + s.now[k]) * .5f, l, l.side[c * 2 + 1], out var push)) { s.now[i] += push; s.now[k] += push; }
+                    if (Over((s.now[i] + s.now[k] + s.now[i - 1] + s.now[k - 1]) * .25f, l, l.side[c * 2 + 1], out push)) { s.now[i] += push; s.now[k] += push; if (row > 1) { s.now[i - 1] += push; s.now[k - 1] += push; } }
+                }
+            }
+            for (int i = 0; i < n; i++)
+            {
+                int row = i % s.rows; if (row == 0) continue;
+                foreach (var l in s.limbs) if (Over(s.now[i], l, l.side[i / s.rows * 2], out var push)) s.now[i] += push;
+                if (s.now[i].y < .03f) s.now[i].y = .03f;
+                s.now[i] = s.aim[i] + Vector3.ClampMagnitude(s.now[i] - s.aim[i], s.down[i] * row * 1.3f);
+                var hang = (s.now[i] - s.now[i - 1]).normalized;
+                if (row > 1)
+                {
+                    // The hem may not fold back into the skirt: it would stay there.
+                    var above = (s.now[i - 1] - s.now[i - 2]).normalized; float bend = Vector3.Dot(hang, above);
+                    if (bend < .3f) { var aside = hang - above * bend; if (aside.sqrMagnitude < .01f) aside = s.outside[i / s.rows]; hang = above * .3f + (aside - above * Vector3.Dot(aside, above)).normalized * .954f; }
+                }
+                s.now[i] = s.now[i - 1] + hang * s.down[i];
+                foreach (var l in s.limbs) if (Over(s.now[i], l, l.side[i / s.rows * 2], out var push)) s.now[i] += push;          // the leg has the last word, the cloth gives a little
+            }
+        }
+        for (int i = 0; i < n; i++) if (i % s.rows > 0) s.now[i] = s.last[i] + Vector3.ClampMagnitude(s.now[i] - s.last[i], 12 * h);          // cloth that comes free glides back, it does not jump
+    }
+
+    /// <summary>How far p must move so that it lies on the outer side of the limb. side: the outside of the cloth there while the leg hangs down, turned with the leg, so before a raised thigh it is above it.</summary>
+    static bool Over(Vector3 p, Limb l, Vector3 side, out Vector3 push)
+    {
+        push = default; float x = p.x - l.from.x, y = p.y - l.from.y, z = p.z - l.from.z, along = x * l.way.x + y * l.way.y + z * l.way.z;
+        along = along < 0 ? 0 : along > l.far ? l.far : along; x -= l.way.x * along; y -= l.way.y * along; z -= l.way.z * along;
+        float high = x * side.x + y * side.y + z * side.z, room = l.radius * l.radius - (x * x + y * y + z * z - high * high);
+        if (room <= 0 || high > 0 && high * high >= room) return false;
+        float more = Mathf.Sqrt(room) - high; if (more >= l.reach) return false;
+        push = side * more; return true;
+    }
+
+    /// <summary>The surface between the points: a knee may not come through the middle of a panel whose four corners are clear of it.</summary>
+    static void Between(Sheet s, Vector3 behind)
+    {
+        for (int i = 0; i + s.rows < s.now.Length; i++)
+        {
+            int row = i % s.rows, k = i + s.rows; if (row == 0) continue;
+            Clear(s, i, k, i, k, behind); Clear(s, i, k, i - 1, k - 1, behind);          // the middle between two chains, then the middle of the panel above it
+        }
+    }
+
+    static void Clear(Sheet s, int a, int b, int c, int d, Vector3 behind)
+    {
+        foreach (var l in s.limbs)
+        {
+            var mid = (s.now[a] + s.now[b] + s.now[c] + s.now[d]) / 4; var push = Outside(mid, l, l.arm ? l.to + behind : (s.aim[a] + s.aim[b] + s.aim[c] + s.aim[d]) / 4) - mid;
+            if (push == Vector3.zero) continue;
+            s.now[a] += push; s.now[b] += push;
+            if (c != a && c % s.rows > 0) { s.now[c] += push; s.now[d] += push; }          // the uppermost row is sewn on
+        }
+    }
+
+    static Vector3 Outside(Vector3 p, Limb l, Vector3 home) => Outside(p, l.from, l.to, l.radius, l.longer, home);
+
 }

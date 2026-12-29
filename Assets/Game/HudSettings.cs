@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
-/// <summary>The page Settings, out of the pause menu: the graphics, the frame rate, what the fight shows and the sound.</summary>
+/// <summary>The page Settings, out of the pause menu: three groups at the left, and at the right one panel with plain rows, the name at the left and what is set at the right (owner, 29 December 2026: "Setting ui is bad", when every setting had a box of its own).</summary>
 public partial class Hud
 {
-    RectTransform settings; string settingsBuilt; RectTransform settingsBack; Action settingsShow;
+    RectTransform settings; string settingsBuilt; RectTransform settingsBack; Action settingsShow; int settingsAt;          // settingsAt: the group that is open
 
     /// <summary>The row of the graphics levels (Quality) is shown.</summary>
     public static readonly bool Levels = true;
@@ -17,50 +18,62 @@ public partial class Hud
         Forget("settings", ref settings); settingsBuilt = key; foreach (int old in new[] { 90, 120 }) places.Remove("fps" + old);
         var all = Hall("Settings", out settings); settingsBack = Header(all, "setback", "Settings", () => Open(hub));
         all = Middle(all); var shows = new List<Action>(); settingsShow = () => { foreach (var s in shows) s(); };
-        const float step = 248, high = Finger, first = 60, under = 62, Gap = 24; float span = Broad - 80, W = (span - 3 * Gap) / 4, y = first;
-        // The graphics: one tile for each level, the richest on the right; a line of its own marks the one that suits this device.
-        if (Levels) Part(y, Said("set.graphics"));
-        for (int i = 0; Levels && i < Quality.Count; i++) { int level = i; Choice("graphics" + i, 40 + i * (W + Gap), Said("set.graphics." + i), 36, 190, () => Said(level == Quality.Suits ? "set.graphics.suits" : "set.graphics.line." + level), () => level == Quality.Level, () => Quality.Level = level); }
-        // The frame rate: one tile for each rate this screen can do.
-        if (Levels) y += step; Part(y, "Frame rate"); Smooth(); float x = 40;
-        foreach (int one in offer) { int rate = one; Choice("fps" + rate, x, rate.ToString(), 64, 150, () => rate == 30 ? "Saves the most battery" : rate == 60 ? "Smooth, normal battery use" : rate == 90 ? "Smoother, more battery use" : "Smoothest, most battery use", () => rate == Frames.Chosen, () => Saved.Rate = rate); x += W + Gap; }
-        y += step; Part(y, "In the fight"); y += under; const float SoundWide = 340, ShakeWide = 376; float Rails = (span - 4 * Gap - SoundWide - ShakeWide) / 3;          // the row of the sound: a switch, three volumes, a switch
-        Switch(0, y, "Damage numbers", "numbers", () => Texts.Numbers, on => Texts.Numbers = on, W); Switch(1, y, "Status words", "words", () => Texts.Words, on => Texts.Words = on, W); Switch(2, y, "Screen shake", "shake", () => FollowCam.Shaking, on => FollowCam.Shaking = on, W); Switch(3, y, "Keep screen on", "keepon", () => Saved.KeepOn, on => Saved.KeepOn = on, W);
-        if (Sound.Ready) { y += step - under; Part(y, Said("set.sound.head")); y += under; Switch(0, y, Said("set.sound"), "sound", () => Sound.On, on => Sound.On = on, SoundWide); Loud(0, y, Said("set.volume"), "volume", () => Sound.Volume, v => Sound.Volume = v); Loud(1, y, Said("set.surround"), "surround", () => Surroundings.Volume, v => Surroundings.Volume = v); Loud(2, y, Said("set.music"), "music", () => Music.Volume, v => Music.Volume = v); } else y += high + Gap;          // without sound the vibration is one more line of the fight
-        Switch(0, y, Said("set.vibration"), "vibration", () => Sound.Vibration, on => { Sound.Vibration = on; if (on) Sound.Shiver(40, 160); }, Sound.Ready ? ShakeWide : W, Sound.Ready ? span - ShakeWide : 0);
+        const float Top = 104, Row = 184, GroupW = 430, Pad = 60, Between_ = 16; float left = 40 + GroupW + 50, W = Broad - 40 - left, right = W - Pad; RectTransform on = null; float y = 0; int group = -1; var pages_ = new List<RectTransform>();
+        // What the picture is like.
+        Group();
+        if (Levels) Choice("graphics", Said("set.graphics"), () => Said(Quality.Level == Quality.Suits ? "set.graphics.suits" : "set.graphics.line." + Quality.Level), Each(Quality.Count), i => Said("set.graphics." + i), () => Quality.Level, i => Quality.Level = i);
+        Choice("fps", "Frame rate", () => Frames.Chosen switch { 30 => "Saves the most battery", 60 => "Smooth, normal battery use", 90 => "Smoother, more battery use", _ => "Smoothest, most battery use" }, offer, i => i.ToString(), () => Frames.Chosen, i => Saved.Rate = i); Smooth();
+        Switch("Keep screen on", "keepon", () => Saved.KeepOn, v => Saved.KeepOn = v);
+        // What the fight shows.
+        Group(); Switch("Damage numbers", "numbers", () => Texts.Numbers, v => Texts.Numbers = v); Switch("Status words", "words", () => Texts.Words, v => Texts.Words = v); Switch("Screen shake", "shake", () => FollowCam.Shaking, v => FollowCam.Shaking = v);
+        // What is heard and felt.
+        Group();
+        if (Sound.Ready) { Switch(Said("set.sound"), "sound", () => Sound.On, v => Sound.On = v); Loud(Said("set.volume"), "volume", () => Sound.Volume, v => Sound.Volume = v); Loud(Said("set.surround"), "surround", () => Surroundings.Volume, v => Surroundings.Volume = v); Loud(Said("set.music"), "music", () => Music.Volume, v => Music.Volume = v); }
+        Switch(Said("set.vibration"), "vibration", () => Sound.Vibration, v => { Sound.Vibration = v; if (v) Sound.Shiver(40, 160); });
         settingsShow();
 
-        // One of several to choose from: a large word, a line on what it means, and orange while it is the chosen one.
-        void Choice(string place, float x, string text, int size, float wide, Func<string> means, Func<bool> chosen, Action act)
+        // One group: its name at the left, its panel at the right, as high as its rows.
+        void Group()
         {
-            var r = At(all, x, y + under, W, high); places[place] = r; var plate = Tile(r, W, high);
-            var name = Word(At(r, 8, 0, wide - 8, high), text, size, Ink, TextAnchor.MiddleCenter, true, false); var line = Word(At(r, wide + 6, 0, W - wide - 26, high), means(), 28, Lead, TextAnchor.MiddleLeft, false, false, true);
-            shows.Add(() => { bool on = chosen(); plate.color = on ? Fire : Color.white; name.color = on ? Color.white : Ink; line.color = on ? Color.white : Lead; });
-            OnTap(Flat(At(r, 0, 0, W, high), Clear), () => { act(); settingsShow(); });
+            int me = ++group; on = At(all, left, Top, W, 0); pages_.Add(on); y = 0; var mine = on; var paper = Flat(At(on, 0, 0, W, 10), A(Color.white, .92f)).Round(30); var shadow = Flat(At(on, 0, 8, W, 10), new Color(.1f, .1f, .18f, .2f)).Round(30).Soft(28); shadow.transform.SetAsFirstSibling();
+            var r = At(all, 40, Top + me * (Finger + Between_), GroupW, Finger); places["setgroup" + me] = r; var plate = Flat(At(r, 0, 12, GroupW, Finger - 24), Ink).Round(26); var name = Word(At(r, 40, 0, GroupW - 60, Finger), Said("set.group." + me), 38, Ink, TextAnchor.MiddleLeft, true, false); var mark = Flat(At(r, 0, 44, 8, Finger - 88), Fire).Capsule(4);
+            shows.Add(() => { bool open_ = settingsAt == me; plate.enabled = mark.enabled = open_; name.color = open_ ? Color.white : Ink; mine.gameObject.SetActive(open_); float high = 0; foreach (Transform t in mine) if (t.name == "Row") high += Row; paper.rectTransform.sizeDelta = shadow.rectTransform.sizeDelta = new Vector2(W, high); });
+            OnTap(Flat(At(r, 0, 0, GroupW, Finger), Clear), () => { if (settingsAt == me) return; settingsAt = me; settingsShow(); foreach (Transform t in mine) if (t.name == "Row") Come((RectTransform)t, new Vector2(0, -14), .03f * t.GetSiblingIndex()); });
         }
-        // How the last fight ran on this device: figures to read beside the heading, nothing to touch.
+        // One line of the panel with its name, and a second, quiet one under it if there is more to say.
+        RectTransform Line(string text, out Text name, out Text means, bool more = false)
+        {
+            var r = At(on, 0, y, W, Row); r.name = "Row"; if (y > 0) Flat(At(r, Pad, 0, W - 2 * Pad, 1.5f), A(Hair, .5f)); y += Row;
+            name = Word(At(r, Pad, more ? 40 : 0, 640, more ? 56 : Row), text, 38, Ink, TextAnchor.MiddleLeft, true, false); means = more ? Word(At(r, Pad, 98, 640, 46), "", 28, Lead, TextAnchor.MiddleLeft, dark: false) : null; return r;
+        }
+        // One of several to choose from: they stand side by side in one groove, and the chosen one is orange.
+        void Choice(string place, string text, Func<string> about, IReadOnlyList<int> all_, Func<int, string> word, Func<int> now, Action<int> act)
+        {
+            var r = Line(text, out _, out var means, true); const float high = 100; float each = Mathf.Min(260, (right - Pad - 600) / all_.Count), from = right - each * all_.Count, up = (Row - high) / 2; Flat(At(r, from - 8, up - 8, each * all_.Count + 16, high + 16), Plate).Capsule(high / 2 + 8); shows.Add(() => means.text = about().Replace('\n', ' '));
+            for (int i = 0; i < all_.Count; i++)
+            {
+                int me = all_[i]; var c = At(r, from + i * each, (Row - Finger) / 2, each, Finger); places[place + me] = c; var fill = Flat(At(c, 0, (Finger - high) / 2, each, high), Fire).Capsule(high / 2); string says = word(me); var name = Word(At(c, 0, 0, each, Finger), says, (int)Mathf.Min(38, 38 * (each - 30) / Wide(says, 38)), Ink, TextAnchor.MiddleCenter, true, false);
+                shows.Add(() => { bool it = now() == me; fill.enabled = it; name.color = it ? Color.white : Ink; }); OnTap(Flat(At(c, 0, 0, each, Finger), Clear), () => { act(me); settingsShow(); });
+            }
+        }
+        void Switch(string text, string place, Func<bool> get, Action<bool> set)
+        {
+            var r = Line(text, out _, out _); places[place] = r; const float wide = 120, high = 60; float x = right - wide, up = (Row - high) / 2; var rail = Flat(At(r, x, up, wide, high), Hair).Capsule(high / 2); var dot = Flat(At(r, x + 7, up + 7, high - 14, high - 14), Color.white).Capsule(high / 2 - 7); var word = Word(At(r, x - 130, 0, 104, Row), "", 32, Lead, TextAnchor.MiddleRight, dark: false);
+            shows.Add(() => { bool it = get(); rail.color = it ? Fire : Hair; dot.rectTransform.anchoredPosition = new Vector2(it ? right - high + 7 : x + 7, -up - 7); word.text = it ? "On" : "Off"; }); OnTap(Flat(At(r, 0, 0, W, Row), Clear), () => { set(!get()); settingsShow(); });
+        }
+        // How loud: a rail for the finger. Without sound it is grey and does nothing.
+        void Loud(string text, string place, Func<float> get, Action<float> set)
+        {
+            var r = Line(text, out var name, out _); float long_ = Mathf.Min(900, right - Pad - 660), from = right - long_ - 20; const float mid = Row / 2; var field = At(r, from - 40, 0, long_ + 80, Row); places[place] = field; var rail = At(r, from, mid - 7, long_, 14); Flat(rail, Plate).Round(7); var full = Flat(At(r, from, mid - 7, long_, 14), Fire).Round(7); var dot = Flat(At(r, from, mid - 23, 46, 46), Fire).Capsule(23);
+            shows.Add(() => { bool it = Sound.On; float v = get(); full.color = dot.color = it ? Fire : Hair; name.color = it ? Ink : Lead; full.rectTransform.sizeDelta = new Vector2(Mathf.Max(14, long_ * v), 14); dot.rectTransform.anchoredPosition = new Vector2(from + long_ * v - 23, 23 - mid); });
+            var finger = Flat(At(field, 0, 0, long_ + 80, Row), Clear); finger.raycastTarget = true; var push = finger.gameObject.AddComponent<Rail>(); push.on = rail; push.act = v => { if (!Sound.On) return; set(Mathf.Round(v * 20) / 20); settingsShow(); };
+        }
+        // How the last fight ran on this device: for us, not for the player. A tap on the name of the frame rate shows it and hides it again.
         void Smooth()
         {
-            var r = At(all, span + 40 - 1040, y, 1040, 44); places["frames"] = r; var line = Word(r, "", 28, Lead, TextAnchor.MiddleRight, dark: false);
-            string Ms(float ms) => ms.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-            shows.Add(() => line.text = Said("settings.frames") + ":   " + (FrameLog.Last is { } a ? Said("settings.frames.middle", Ms(a.middle)) + "   " + Said("settings.frames.slow", Ms(a.slow)) : Said("settings.frames.none")));
+            var r = At(on, Pad, y - Row, 600, Row); places["frames"] = r; var line = Word(At(r, 0, 138, W, 40), "", 24, Lead, TextAnchor.MiddleLeft, dark: false); line.enabled = false; string Ms(float ms) => ms.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+            shows.Add(() => line.text = Said("settings.frames") + ":   " + (FrameLog.Last is { } a ? Said("settings.frames.middle", Ms(a.middle)) + "   " + Said("settings.frames.slow", Ms(a.slow)) : Said("settings.frames.none"))); OnTap(Flat(At(r, 0, 0, 600, Row), Clear), () => line.enabled = !line.enabled);
         }
-        // How loud: a rail for the finger, the name above it. Without sound it is grey and does nothing.
-        void Loud(int i, float y, string text, string place, Func<float> get, Action<float> set)
-        {
-            var r = At(all, 40 + SoundWide + Gap + i * (Rails + Gap), y, Rails, high); places[place] = r; Tile(r, Rails, high); var name = Word(At(r, 36, 4, Rails - 72, high * .55f), text, 30, Ink, dark: false);
-            const float from = 48; float long_ = Rails - 2 * from, mid = high * .72f; var rail = At(r, from, mid - 6, long_, 12); Flat(rail, Hair).Round(6); var full = Flat(At(r, from, mid - 6, long_, 12), Fire).Round(6); var dot = Flat(At(r, from, mid - 18, 36, 36), Fire).Capsule(18);
-            shows.Add(() => { bool on = Sound.On; float v = get(); full.color = dot.color = on ? Fire : Lead; name.color = on ? Ink : Lead; full.rectTransform.sizeDelta = new Vector2(Mathf.Max(12, long_ * v), 12); dot.rectTransform.anchoredPosition = new Vector2(from + long_ * v - 18, -(mid - 18)); });
-            var finger = Flat(At(r, 0, 0, Rails, high), Clear); finger.raycastTarget = true; var push = finger.gameObject.AddComponent<Rail>(); push.on = rail; push.act = v => { if (!Sound.On) return; set(Mathf.Round(v * 20) / 20); settingsShow(); };
-        }
-        void Part(float y, string text) { Word(At(all, 40, y, 500, 44), text, 30, Ink, thick: true, dark: false); Flat(At(all, 40, y + 54, span, 1.5f), Hair); Flat(At(all, 40, y + 52, 56, 5), Fire); }
-        Slab Tile(RectTransform r, float w, float h) { Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .22f)).Round(28).Soft(20); var plate = Flat(At(r, 0, 0, w, h), Color.white).Round(28); return plate; }
-        void Switch(int i, float y, string text, string name, Func<bool> get, Action<bool> set, float w, float from = 0)
-        {
-            var r = At(all, 40 + from + i * (w + Gap), y, w, high); places[name] = r; Tile(r, w, high); Word(At(r, 28, 0, w - 240, high), text, 30, Ink, dark: false, wrap: true);
-            var rail = Flat(At(r, w - 120, high / 2 - 20, 84, 40), Lead).Capsule(20); var dot = Flat(At(r, w - 115, high / 2 - 15, 30, 30), Color.white).Capsule(15); var word = Word(At(r, w - 212, 0, 74, high), "", 27, Lead, TextAnchor.MiddleRight, dark: false);
-            shows.Add(() => { bool on = get(); rail.color = on ? Fire : Hair; dot.rectTransform.anchoredPosition = new Vector2(on ? w - 69 : w - 115, -(high / 2 - 15)); word.text = on ? "On" : "Off"; });
-            OnTap(Flat(At(r, 0, 0, w, high), Clear), () => { set(!get()); settingsShow(); });
-        }
+        static int[] Each(int n) { var all_ = new int[n]; for (int i = 0; i < n; i++) all_[i] = i; return all_; }
     }
 }
