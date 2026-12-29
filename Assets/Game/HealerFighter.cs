@@ -7,6 +7,7 @@ public partial class Fighter
     HealerBody hers; readonly HealerMoves.Walk gliding = new(); float after, dropped; bool own_;          // after: seconds since her blow landed; dropped: 0 she is up .. 1 she is down, the staff flat in her fist; own_: Glide has posed her in this picture
     /// <summary>For the checks: her own body, null for everybody else; whether she is posed by it now.</summary>
     public HealerBody Hers => hers; public bool Glides => own_;
+    internal bool RobeTumbling => Airborne || Lying;
 
     /// <summary>Cloth and hair measure themselves at their start: they shall find her as small as she fights, her soles on the floor.</summary>
     void Settled_() => joints.Settle(body);

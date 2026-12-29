@@ -173,7 +173,7 @@ public static class FilmCheck
                             star.Await(foe.transform.position - ahead * 1.3f); aim = foe; for (int i = 0; i < 40; i++) yield return null; var under = foe.transform.position; under.y = 0;
                             int plate = Areas.Show(Areas.Kind.Break, Areas.Sign.None, under, 3, 2.6f); for (int i = 0; i < 120; i++) yield return Picture(); Areas.Shatter(plate); Fx.Broken(foe); for (int i = 0; i < 90; i++) yield return Picture(); aim = null; continue;
                         }
-                        case "heavy": Areas.Show(Areas.Kind.Break, Areas.Sign.None, feet, 3, 2.6f); for (float t = 0; t < 2.6f; t += Time.deltaTime) yield return Picture(); Fx.Heavy(feet); break;
+                        case "heavy": Areas.Show(Areas.Kind.Break, Areas.Sign.None, feet, 3, 2.6f); for (float t = 0; t < 2.6f; t += Time.deltaTime) yield return Picture(); Fx.Heavy(feet, 3, Arena.Worn is "giant" or "eldest"); break;
                         default: log.WriteLine($"{name}: no such light WRONG"); break;
                     }
                     for (int i = 0; i < 150; i++) yield return Picture(); continue;

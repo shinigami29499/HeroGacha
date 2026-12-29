@@ -3,7 +3,9 @@ using System;using System.Collections.Generic;using System.IO;using System.Linq;
 public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;public float windup;}public bool Right=true,Busy_=true,Stunned=false;public Vector3 Drawn=>default;public void Fists(Vector4 a,Vector4 b){}}
 public enum Job{Warrior,Knight,Assassin,Mage,Ranger,Healer,Supporter}
 public class Cloth:MonoBehaviour{}
-public class Hero:Fighter{public Job job;public float Flare=1;}
+public class Hero:Fighter{public enum Half{None,Eva,Mor}public Half half;public Job job;public float Flare=1;}
+public static class Glows{public static int New(int n)=>0;public static void Put(int who,UnityEngine.Vector3 at,float reach,UnityEngine.Color tone,float power){}public static void Flash(UnityEngine.Vector3 at,float reach,UnityEngine.Color tone,float power,float life){}}
+public static class Quality{public class Set{public float rich=1;}public static readonly Set Now=new();}
 public static class FollowCam{public static float Closeup=>0;public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
 public static class Areas{public static bool Ready=true;}
 public static class Storm{public static bool On=Environment.GetEnvironmentVariable("STORM")!=null;}          // STORM=1: with the smoke of the new shell
@@ -48,9 +50,9 @@ public static class Look
     // Her barrier: left one that is used up blow by blow, right one that stays whole and is struck once.
     static void Halo(string file)
     {
-        const int fps=30,frames=105;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);Vector3 head=new(0,1.12f,0);HolyArt.Near=FollowCam.Near;HolyArt.Up=FollowCam.View*Vector3.up;float share=1,struck=0;
+        const int fps=30,frames=105;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);Vector3 feet=default,staff=new(-.8f,1.3f,.1f);HolyArt.Near=FollowCam.Near;HolyArt.Up=FollowCam.View*Vector3.up;float share=1,struck=0;
         for(int i=0;i<frames;i++){float t=i/(float)fps,want=1-.25f*Math.Clamp((int)((t-.2f)/.6f),0,4);if(want<share-.001f)struck=1;share=Mathf.MoveTowards(share,want,1.5f/fps);
-            HolyArt.Clear();HolyArt.Barrier(head,3,t,share>0?9:0,share,struck);Holy(w);HolyArt.Clear();HolyArt.Barrier(head,9,t,3.4f-t,1,t<1?0:Mathf.Exp(-7*(t-1)));Holy(w);struck*=Mathf.Exp(-7f/fps);}
+            HolyArt.Clear();HolyArt.Barrier(feet,staff,3,t,share>0?9:0,share,struck);Holy(w);HolyArt.Clear();HolyArt.Barrier(feet,staff,9,t,3.4f-t,1,t<1?0:Mathf.Exp(-7*(t-1)));Holy(w);struck*=Mathf.Exp(-7f/fps);}
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
     // Hit marks on six bodies: a light and a stopping blow without stacks, a strong one, a heavy and a light one of an enemy, a holy one. Left as on main, right as now.
@@ -78,7 +80,7 @@ public static class Look
         {
             float t=(i+.5f)/fps,left=frames/(float)fps-t;HolyArt.Clear();
             if(what=="sanct"){if(k==0)HolyArt.Sanctuary(default,t,left,t<1?0:Mathf.Exp(-5*(t-1)),Vector3.right,3);else for(int n=0;n<2;n++){HolyArt.Others[0]=new Vector4(n==0?.65f:-.65f,0,0,1);HolyArt.Beside=1;HolyArt.Sanctuary(new Vector3(n==0?-.65f:.65f,0,0),t,left,0,default,3+n);}}
-            else if(what=="vow")HolyArt.Vow(default,up*1.05f,k+1,5,t);
+            else if(what=="vow")HolyArt.Vow(default,new Vector3(-.8f,1.3f,.1f),k+1,5,t);
             else if(what=="shot"){if(k==0)HolyArt.Bolt(new Vector3(-1.6f+3.6f*t/.8f,.75f,0),Vector3.right,.16f,4,t);else HolyArt.Hit(up*.75f-Vector3.right*.2f,Vector3.right,default,.62f,4,t);}
             else if(k==0)HolyArt.Pulse(default,1,2.4f,4,t);else HolyArt.Blink(new Vector3(-1.4f,0,.3f),new Vector3(1.4f,0,-.3f),4,t);
             Holy(w);
