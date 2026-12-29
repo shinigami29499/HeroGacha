@@ -16,8 +16,12 @@
 
 ## Result
 
-Nothing yet.
+**Music, done 30 December.** Three new scores with one theme (head: A, a leap up to E, down to D; long, short, long). Home in D major, 70 a minute, 48 bars, 2:45. Fight in D minor, 140 a minute, 64 bars, 1:50, the theme at double note length, so at the pace of home; the full layer plays from bar 1. Giant in D Phrygian, 92 a minute, 32 bars, 1:24. `Tools/music.py` knows one new line, `clear:`, the decibels around 3,000 Hz.
+
+Measured (nothing was heard): files at -20 LUFS (whole piece), true peaks at most -2.0 dB, one channel -0.8 to -1.5 dB. In the fight 2 % of the energy lies at 1.2 to 4 kHz (old full layer 10 %); against `hear.py mask` at the game's volume 5 effects are under 6 dB above the fight music (old 15). At home 27 effects are under it (old 35), mostly menu taps: the home music's volume in `Cues.Songs.Full` (.75) is the lead's to decide.
+
+Sources 13.2 MB (old 9.8 MB); packed into the APK about 5.2 MB by the ratio of 1.28 (0.39), under the 8 MB budget.
 
 ## Next step
 
-Write the three scores.
+Surroundings: cut the recordings again, rebuild the loops.
