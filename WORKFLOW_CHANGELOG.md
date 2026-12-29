@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.8 · 2026-12-29 · The owner's preferences are in the project, for any tool
+
+- **Before:** what the owner likes was partly kept only in Claude's own memory.
+- **After:** `Teams/confirmed/owner-preferences.md` holds it, and picking up reads it. The watch also starts under Copilot (memory only).
+- **Why:** the owner: "if I ask copilot to continue now from blank . do they know what to do".
+- **Read:** that file; `WORKING.md` "Picking up after a stop".
+- **On the next request:** read it once.
+- **Ask first:** nothing.
+
 ### 3.7 · 2026-12-29 · One silent watch for any tool
 
 - **Before:** two watchers that lived only as long as the chat's background command, and read only Claude's limits.

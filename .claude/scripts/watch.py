@@ -126,7 +126,7 @@ def run():
 def report(state):
     if not alive(state):
         return 'No watch is running.'
-    left = 'not readable (is Orca open?)' if state.get('credit') is None else f"{state['credit']:.0f}% left"
+    left = 'not readable (Orca closed, or no figures for this tool)' if state.get('credit') is None else f"{state['credit']:.0f}% left"
     line = f"Watching: {state.get('ram', '?')} GB memory free (floor {state['ram_floor']:g}), {state['tool']} credit {left} (floor {state['credit_floor']:g})."
     return ' '.join([line] + list(state.get('warnings', {}).values()))
 
