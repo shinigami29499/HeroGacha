@@ -243,7 +243,7 @@ public partial class Hud
         {
             // At the edge of the glass, also where the page itself is a board in its middle.
             bool board = all.parent != pages; var place = Painted(board ? all.parent : all, 0); if (board) place.SetSiblingIndex(1); float broad = Mathf.Max(PanelWide, wide * Size); var card = At(place, 0, 0, broad, PanelHigh); var whole = Draw(card, null, new Rect(0, 0, 1, 1), Color.white); Tint(whole, Color.white, true); if (wide > 0) whole.Ramp(.84f, 1);
-            larges.Add(new Large { page = page, on = whole, file = file, part = whole.part, window = broad / PanelHigh, old = () => OldFace(0, broad / PanelHigh) }); Slide(card, -70); Alive.Make(whole, .010f, Vector2.zero, 5.5f); return whole;
+            larges.Add(new Large { page = page, on = whole, file = file, part = whole.part, window = broad / PanelHigh, old = () => OldFace(0, broad / PanelHigh) }); Slide(card, -70); if (page != "recruit") Alive.Make(whole, .010f, Vector2.zero, 5.5f); return whole;          // on the summon screen the drawing stands still (owner, 30 December 2026: "stop zoom in and out for this")
         }
         var figure = At(Painted(all, 0), eyes - 295, 130, 590, 826); var drawn = Draw(figure, OldFace(0, 590f / 826), Color.white); Slide(figure, -70); return drawn;
     }
