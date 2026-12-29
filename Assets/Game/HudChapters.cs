@@ -46,7 +46,7 @@ public partial class Hud
     void ChapterList()
     {
         Forget("chapters", ref chapterList); var all = Hall("Chapters", out chapterList); if (Chapters.Count == 0) { TopBack(all, "chaptersback", "Story", () => Open(Back_("chapters"))); return; }
-        int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); TopBack(all, "chaptersback", "Story", () => Open(Back_("chapters")));
+        int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); TopBack(all, "chaptersback", "Story", () => Open(Back_("chapters")), !Standing && Art(now) != null);
 
         // The chapter to go on with: its name on a panel, and the one button of the page.
         const float PlateW = 620, PlateH = 226, PlateX = 350 / Size - PlateW / 2, ButtonY = PageH - MainH - 40, PlateY = ButtonY - PlateH - 40; OnTap(Flat(At(all, PlateX, Finger, PlateW, PlateY + PlateH - Finger), Clear), () => Read(next)); var plate = At(all, PlateX, PlateY, PlateW, PlateH);
@@ -86,7 +86,7 @@ public partial class Hud
     void ChapterPage()
     {
         Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen];
-        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 79, PageH - 169, "chaptercard", c.hero, art); } TopBack(all, "chapterback", Said("fight.first", chosen + 1), () => Open("chapters"));
+        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 79, PageH - 169, "chaptercard", c.hero, art); } TopBack(all, "chapterback", Said("fight.first", chosen + 1), () => Open("chapters"), !Standing && Art(c) != null);
         // The text on a white panel, its name on the dark bar.
         const float wide = 1240, from = PageW - 40 - wide, high = PageH - MainH - 150, bar = 70, left = 56, column = wide - 2 * left, top = bar + 34, room = high - top - 34;
         var r = At(all, from, 40, wide, high); Slide(r, 50); var rim = Flat(At(r, -10, -10, wide + 20, high + 20), A(Color.white, .5f)).Cut(14); var paper = Flat(At(r, 0, 0, wide, high), A(Color.white, .96f)).Cut(8); Flat(At(r, 0, 0, wide, bar), Ink).Cut(8);

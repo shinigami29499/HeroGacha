@@ -67,6 +67,7 @@ public partial class Hud
             larges.Add(new Large { page = "scene", on = s, file = "Cards/" + art + "/stand", part = part, old = () => new Pic { from = icons, part = new Rect(0, 0, 0, 0) } });
         }
         Stand_(0, "lin", true); if (three) Stand_(1, "lielle", !Standing); Stand_(2, "celeste", true);
+        var high = Flat(At(root, 0, 0, wide, 200), A(Night, .6f)); high.free = true; high.Foot(A(Night, 0));          // behind "Skip"
         // A soft dark at the foot, and on it the name and the words.
         var low = At(root, 0, PageH - 550, wide, 550); var shade = Flat(low, A(Night, 0)); shade.free = true; shade.Foot(A(Night, .9f)).Ramp(0, .75f);
         float w_ = Mathf.Min(SaidW, wide - left - side); panel = At(root, Mathf.Clamp((wide - w_) / 2, left, wide - side - w_), PageH - 250, w_, 230);
