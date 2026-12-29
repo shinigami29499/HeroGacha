@@ -14,7 +14,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Texts:** written by a writer with the UI writer's rules (skills of the three new heroes, elements, blessings, AUTO's setting). Whether they fit their cards has not been checked: `WordCheck` and `BookCheck` need Unity.
 - **AUTO's setting "At once"** holds for every hero. Celestia still keeps Return to Light for somebody who is hurt or has fallen, or it would be wasted.
 
-**Must not go out:** no body of Isveig (open shirt) and no body of Severine (rejected face) lies on this branch, `Hero.FrostBody` and `Hero.KnightBody` are off, and both are not offered to players. When the Model lead delivers the closed top or the new face: take `Hero.fbx`, its meta from `git show a9b6f1fa:Assets/Isveig/Hero.fbx.meta`, and set the switch.
+**Next: the three new bodies.** Isveig, Severine and Nashira are accepted by the Design lead, all in `5de7f1fd` (`claude/great-jepsen-5dbf3f`); take the three folders only from there or later. This branch holds no body of Isveig or Severine, and an older one of Nashira. To do with them: take the folders, the import setting of Isveig from `git show a9b6f1fa:Assets/Isveig/Hero.fbx.meta` if it is missing, set `Hero.FrostBody` and `Hero.KnightBody`, look at all three in Unity. Their moves belong to Motion lead 2. All three heroes stay hidden from players until then (`Amounts.Frost`, `Severine`, `Nashira`).
 
 **One Unity turn is needed** (free heavy slot, 6 GB): compile, one fight, meta files of the new scripts (`Boons`, `HudBoons`, `Elements`), films `nashira` and `severine`, chapter 7, `WordCheck` and `BookCheck` for the new texts.
 
