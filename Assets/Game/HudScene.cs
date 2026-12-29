@@ -62,7 +62,7 @@ public partial class Hud
     {
         if (screens.TryGetValue("scene", out var old)) { screens.Remove("scene"); Forget("scene", ref old); }
         said_ = Lines(sceneOf, sceneAfter); beat = 0; sceneOver = false; shift = quiet_ = 0; step_ = InFront ? 1 : 0; for (int i = 0; i < 3; i++) { figures[i] = null; lit[i] = here[i] = 0; }
-        var root = Whole(pages, "Scene"); screens["scene"] = root; float wide = ((RectTransform)pages).rect.width, unit = PageH / Screen.height, side = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 20), left = Mathf.Max(60, Screen.safeArea.xMin * unit + 20);
+        var root = Whole(pages, "Scene"); screens["scene"] = root; float wide = ((RectTransform)pages).rect.width, side = EdgeR, left = EdgeL;
         var (file, tone) = Place_(sceneOf); sceneTone = tone; view_ = Behind_(root, "scene", tone, file); spare = Mathf.Min(90, (view_.rectTransform.sizeDelta.x - wide) / 2);
         bool three = Speaks(1);
         // The heroes: whole drawings, cut by the lower edge. On narrow glass three of them stand smaller. Lin and Celestia are turned towards each other.
@@ -84,7 +84,7 @@ public partial class Hud
         strip = At(root, left + 40, PageH - 250, wide - left - side - 80, 150); alone = Word(Whole(strip, "Words"), "", 45, White, TextAnchor.MiddleCenter, wrap: true);
         var all = Whole(root, "Next"); places["scenenext"] = all; OnTap(Flat(all, Clear), NextLine);
         var skip = At(root, wide - side - 220, 0, 220, Finger); places["sceneskip"] = skip; OnTap(Flat(skip, Clear), SceneDone); Word(At(skip, 0, 24, 200, 60), Said("scene.skip"), 32, White, TextAnchor.MiddleRight, true);
-        for (int i = 0; i < 3; i++) here[i] = Came(i) && beat < said_.Count && said_[0].who != null ? .4f : 0; Line_(); Blocking();
+        BackOn(root, "sceneback", "", SceneBack); for (int i = 0; i < 3; i++) here[i] = Came(i) && beat < said_.Count && said_[0].who != null ? .4f : 0; Line_(); Blocking();
     }
     float crowd = 1;
     /// <summary>The painted place behind a page, a little larger than the glass, so that it can move. It stands on the lower edge.</summary>

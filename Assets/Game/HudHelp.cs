@@ -30,6 +30,7 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the page
 
+    static float HelpScale => Mathf.Clamp((PageW - 60) / 1920, 1, 1.12f);          // a book to read: larger where the glass has room
     const float HelpTop = 136, HelpHigh = 1040, TreeRow = RowOf, TreeWide = 400, CardLeft = 470, CardWide = 960, SmallHigh = Finger, TermLeft = 1462, TermWide = 418;
     const float TreeTop = 144;          // the list begins a little lower than the card
     bool HelpWay => HelpBook.Count > 0;
@@ -89,17 +90,14 @@ public partial class Hud
         }
     }
 
-    /// <summary>The way from the page of a hero: a round button left of the team positions.</summary>
-    void HelpButton(RectTransform all) { var r = At(all, 1386, 28, 64, 64); Flat(r, Color.white).Capsule(32); Word(At(r, 0, 0, 64, 64), "?", 34, Fire, TextAnchor.MiddleCenter, true, false); var tap = At(r, 64 + 18 - Finger, -28, Finger, Finger); places["helphero"] = tap; OnTap(Flat(tap, Clear), () => Open("help")); }
+    /// <summary>The way from the page of a hero: a round button in the upper right corner of this board.</summary>
+    void HelpButton(RectTransform all) { var r = At(all, PageW - 112, EdgeT, 72, 72); Flat(r, Color.white).Capsule(36); Word(At(r, 0, 0, 72, 72), "?", 40, Fire, TextAnchor.MiddleCenter, true, false); var tap = At(r, 72 + 18 - Finger, -34, Finger, Finger); places["helphero"] = tap; OnTap(Flat(tap, Clear), () => Open("help")); }
 
     void Help()
     {
         var size = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor); if (help && helpBuilt == size || !HelpWay) return; Forget("help", ref help); helpBuilt = size; ruler = Prose.Ruler(plain, heavy, size.scaleFactor);
-        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); var way = helpBack.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, Finger); places["helpbackarea"] = (RectTransform)way.transform; helpBody = At(all, (PageW - 1920) / 2, (PageH - HelpHigh) / 2 - HelpTop + 50, 1920, 1080); HelpGo(helpAt, helpEntry, helpPart, true);
+        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); helpBody = At(all, (PageW - 1920 * HelpScale) / 2, (PageH - HelpHigh * HelpScale) / 2 - HelpTop * HelpScale + 50, 1920, 1080); helpBody.localScale = Vector3.one * HelpScale; HelpGo(helpAt, helpEntry, helpPart, true);
     }
-
-    /// <summary>Makes the area of a touch larger than what is drawn: from so far left of its button and above it, so wide and so high.</summary>
-    static void Reach(Tap tap, float left, float up, float w, float h) { var r = (RectTransform)tap.transform; r.anchoredPosition = new Vector2(-left, up); r.sizeDelta = new Vector2(w, h); }
 
     /// <summary>Only for checks: how many points of the screen one of 1080 is, in which Touch is measured.</summary>
     public static float Unit => Screen.height / 1080f;

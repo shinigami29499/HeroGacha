@@ -16,25 +16,25 @@ public partial class Hud
     {
         var all = Ledger("raise", Said("raise"), () => Open("hero"), Reward.Of.Coins, Reward.Of.Books);
         var job = shown; var k = Kit.Of(job); int level = Progress.Level(job), stars = Progress.Stars(job); bool top = level >= Amounts.Top; var (coins, books) = Progress.RaiseCost(job);
-        HeroCard(all, "raise", job, 60, 150, 460, false);
-        var p = At(all, 580, 150, 1300, 620); float is_ = Grown(level, stars), old = grew > 0 ? grew : is_; bool rises = grew > 0; grew = -1;
-        float now = 620, next = 1000;
+        const float CardW = 600, From = 740; HeroCard(all, "raise", job, 60, 110, CardW, false);          // the hero is what this page is about
+        float room = Broad - 40 - From; var p = At(all, From, 110, room, 660); float is_ = Grown(level, stars), old = grew > 0 ? grew : is_; bool rises = grew > 0; grew = -1;
+        float now = room * .54f, next = room - 60;
         Word(At(p, now - 300, 40, 300, 44), Said("raise.now"), 32, Lead, TextAnchor.MiddleRight, true, false); if (!top) Word(At(p, next - 300, 40, 300, 44), Said("raise.next"), 32, Fire, TextAnchor.MiddleRight, true, false);
         Line(100, 190, Said("raise.level"), _ => level.ToString(), (level + 1).ToString(), 130);
-        Flat(At(p, 60, 312, 1180, 2), Hair);
+        Flat(At(p, 60, 312, room - 120, 2), Hair);
         Line(340, 100, Said("raise.health"), v => $"{k.health * v:0}", $"{k.health * Grown(level + 1, stars):0}", 56);
         Line(460, 100, Said("raise.attack"), v => Hits(k, v), Hits(k, Grown(level + 1, stars)), 56);
         // Her stars, for shards of hers: small diamonds, what the next one costs, and the button.
         int cost = Progress.StarCost(job), have = Progress.Shards(job); for (int i = 0; i < Amounts.StarsMost; i++) Flat(At(p, 60 + i * 44, 604, 36, 36), i < stars ? new Color(.93f, .66f, .22f) : A(Hair, .45f)).Cut(18);
-        Word(At(p, 300, 598, 520, 48), cost > 0 ? Said("raise.shards", have, cost) : Said("raise.stars.top"), 29, cost > 0 && have >= cost ? Ink : Lead, dark: false); if (cost > 0) Press(p, 1000 - 330, 582, 330, 80, "raisestar", Said("raise.star"), Kind_.White, () => { if (Progress.RaiseStar(job)) { grew = is_; Sound.Play(Cue.LevelUp); Open("raise"); } }, have >= cost, 31);
-        if (top) { Word(At(all, 580, 800, 1300, 90), Said("raise.top"), 52, Ink, TextAnchor.MiddleCenter, true, false); return; }
+        Word(At(p, 300, 598, 520, 48), cost > 0 ? Said("raise.shards", have, cost) : Said("raise.stars.top"), 29, cost > 0 && have >= cost ? Ink : Lead, dark: false); if (cost > 0) Press(p, next - 330, 582, 330, 80, "raisestar", Said("raise.star"), Kind_.White, () => { if (Progress.RaiseStar(job)) { grew = is_; Sound.Play(Cue.LevelUp); Open("raise"); } }, have >= cost, 31);
+        if (top) { Word(At(all, From, 800, room, 90), Said("raise.top"), 52, Ink, TextAnchor.MiddleCenter, true, false); return; }
 
         // What it costs, and what is there of it.
-        Word(At(all, 580, 800, 400, 50), Said("raise.cost"), 32, Lead, thick: true, dark: false);
-        Price(580, Reward.Of.Coins, coins); Price(940, Reward.Of.Books, books);
+        Word(At(all, From + 60, 800, 400, 50), Said("raise.cost"), 32, Lead, thick: true, dark: false);
+        Price(From + 60, Reward.Of.Coins, coins); Price(From + 400, Reward.Of.Books, books);
         bool can = Progress.Coins >= coins && Progress.Books >= books;
-        Orange(all, 1880 - MainW, 836, true, "raisedo", Said("raise.button"), () => { if (Progress.Raise(job)) { grew = is_; Sound.Play(Cue.LevelUp); Open("raise"); } }, can: can);
-        if (!can) Word(At(all, 580, 970, 760, 50), Said(Progress.Coins < coins ? "raise.coins" : "raise.books"), 32, new Color(.78f, .16f, .12f), thick: true, dark: false);
+        Orange(all, From + next - MainW, 836, true, "raisedo", Said("raise.button"), () => { if (Progress.Raise(job)) { grew = is_; Sound.Play(Cue.LevelUp); Open("raise"); } }, can: can);
+        if (!can) Word(At(all, From + 60, 970, 760, 50), Said(Progress.Coins < coins ? "raise.coins" : "raise.books"), 32, new Color(.78f, .16f, .12f), thick: true, dark: false);
 
         void Line(float y, float high, string name, Func<float, string> was, string will, float size)
         {

@@ -32,8 +32,7 @@ public partial class Hud
     /// <summary>The way back, who is tried, and the dummies. On narrow glass the dummies stand in a second row.</summary>
     void YardTop(List<Playground.Act> all, Job tried, bool plain)
     {
-        var head = Box(play, Corner, 0, 0, 1280, 2 * Finger, Corner); var back = At(head, 40, 28, 118, 64); places["playback"] = back; Flat(back, Ink).Capsule(32); Sign(At(back, 40, 13, 38, 38), "back", White);
-        var way = At(back, -40, -28, 184, Finger); places["playbackarea"] = way; OnTap(Flat(way, Clear), Quit); float x = 188;
+        var head = Box(play, Corner, EdgeL - 40, 20 - EdgeT, 1280, 2 * Finger, Corner); BackOn(play, "playback", "", Quit); float x = 202;
         foreach (var job in Everybody())
         {
             var cell = At(head, x, 0, Finger, Finger); x += Finger; places["play" + job] = cell; var j = job; bool mine = !plain && job == tried; OnTap(Flat(cell, Clear), () => { if (j != Playground.Who || Playground.Plain) Try(j); });

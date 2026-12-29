@@ -55,7 +55,7 @@ public partial class Hud
         for (int i = 0; i < many; i++) { held[i] = i < goods ? Owned(Useful[i]) : Progress.Shards(shards[i - goods]); was[i] = Before(i < goods ? Worths[(int)Useful[i]] : "shard" + shards[i - goods], held[i]); }
 
         // The grid at the left, pushed up and down when it is longer than the glass.
-        const float cell = 230, gap = 20, small = 188, seen = 1100, wide = 4 * cell + 3 * gap + 40; const int columns = 4; float whole = (many + columns - 1) / columns * (cell + gap) + 40; bool moves = whole > seen;
+        const float cell = 250, gap = 20, small = 206, seen = 1060, side = 860; int columns = Mathf.Max(3, (int)((Broad - side - 140) / (cell + gap))); float wide = columns * cell + (columns - 1) * gap + 40, whole = (many + columns - 1) / columns * (cell + gap) + 40; bool moves = whole > seen;
         var view = At(all, 20, 10, wide, seen); Flat(view, Clear).raycastTarget = true; var sheet = itemsList = At(view, 0, 0, wide, Mathf.Max(seen, whole)); Come(view, Vector2.zero, 0);
         if (moves) { var mask = view.gameObject.AddComponent<RectMask2D>(); mask.softness = new Vector2Int(0, 30); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = sheet; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; sheet.anchoredPosition = new Vector2(0, Mathf.Clamp(pushed, 0, whole - seen)); }
         for (int i = 0; i < many; i++)
@@ -69,11 +69,11 @@ public partial class Hud
         }
 
         // The chosen one, large, straight on the ground: what it is and where it comes from.
-        const float side = 780; var p = At(all, 1100, 10, side, 1060); if (turned) Slide(p, 50);
+        var p = At(all, Broad - side - 40, 10, side, 1060); if (turned) Slide(p, 50);
         bool mine = thing >= goods; Job? whose = mine ? shards[thing - goods] : null; var kind = mine ? Reward.Of.Tickets : Useful[thing]; string key = mine ? "item.shards" : WorthKeys[(int)kind], name = mine ? Said(key, Kit.Of(shards[thing - goods]).hero) : Said(key);
-        Item_(p, 0, 0, 260, kind, held[thing], "", whose, was[thing]);
-        Word(At(p, 280, 30, 500, 66), name, (int)Mathf.Min(48, 48 * 500 / Wide(name, 48)), Ink, thick: true, dark: false); Flat(At(p, 280, 104, 90, 5), Fire).Capsule(2.5f);
-        Word(At(p, 280, 126, 500, 160), Said(key + ".text"), 30, Lead, TextAnchor.UpperLeft, false, false, true);
+        Item_(p, 0, 0, 280, kind, held[thing], "", whose, was[thing]);
+        Word(At(p, 310, 30, 550, 70), name, (int)Mathf.Min(54, 54 * 550 / Wide(name, 54)), Ink, thick: true, dark: false); Flat(At(p, 310, 110, 90, 5), Fire).Capsule(2.5f);
+        Word(At(p, 310, 132, 550, 160), Said(key + ".text"), 30, Lead, TextAnchor.UpperLeft, false, false, true);
         Word(At(p, 20, 292, 650, 40), Said("where"), 28, Ink, thick: true, dark: false);
         // Where it comes from, as Amounts has it.
         string[] from = mine ? new[] { "recruit" } : kind switch { Reward.Of.Coins => new[] { "story", "missions", "mail", "gift" }, Reward.Of.Gems => new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" } };
@@ -92,27 +92,27 @@ public partial class Hud
         bool fresh = open != "shop";
         // Without recruiting there is nothing to buy: the page is the daily gift alone.
         var all = Ledger("shop", Said(Drawing ? "shop" : "shop.gift"), () => Open(Back_("shop")), Reward.Of.Coins, Drawing ? Reward.Of.Gems : Reward.Of.Books);
-        const float w = 520, h = 700, gap = 60; IReadOnlyList<Good> goods = Drawing ? Progress.Shop : Array.Empty<Good>(); float x = 960 - ((goods.Count + 1) * w + goods.Count * gap) / 2; int column = 0;
+        const float h = 760, gap = 60; float w = Mathf.Min(660, (Broad - 80 - 2 * gap) / 3); IReadOnlyList<Good> goods = Drawing ? Progress.Shop : Array.Empty<Good>(); float x = Broad / 2 - ((goods.Count + 1) * w + goods.Count * gap) / 2; int column = 0;
         // The free daily gift first.
         bool ready = Progress.GiftReady; var gift = Column("shop.gift");
         if (Resources.Load<Texture>("Items/gift") is { } painted) Draw(At(gift, w / 2 - 70, 100, 140, 140), painted, new Rect(0, 0, 1, 1), Color.white); else MenuSign(At(gift, w / 2 - 40, 140, 80, 80), "star", ready ? Fire : Lead);
-        int count = Progress.Gift.Count; float each = Mathf.Min(220, (w - 20) / Mathf.Max(1, count));
+        int count = Progress.Gift.Count; float each = Mathf.Min(250, (w - 20) / Mathf.Max(1, count));
         for (int i = 0; i < count; i++) { var g = Progress.Gift[i]; var it = Item_(gift, w / 2 + (i - count / 2f) * each, 260, each, g.what, g.amount, "+"); if (!ready) Faded(it); }
         Orange(gift, (w - SmallW) / 2, 536, false, "shopgift", Said(ready ? "shop.free" : "shop.taken"), () => { if (Progress.TakeGift()) { Sound.Play(Cue.Reward); Open("shop"); } }, can: ready);
         if (ready) Waits_(gift, (w + SmallW) / 2 - 16, 520);
         foreach (var good in goods)
         {
-            Flat(At(all, x - gap / 2, 240, 1.5f, 520), A(Hair, .5f));          // a thin line between two that would run together
-            var one_ = Column("shop." + good.id); var g = good.gives[0]; Item_(one_, w / 2 - 140, 160, 280, g.what, g.amount, "x");
+            Flat(At(all, x - gap / 2, 200, 1.5f, 580), A(Hair, .5f));          // a thin line between two that would run together
+            var one_ = Column("shop." + good.id); var g = good.gives[0]; Item_(one_, w / 2 - 170, 140, 340, g.what, g.amount, "x");
             // The price is the button that buys.
             const float bw = 300, bh = 100; bool can = Owned(good.price.what) >= good.price.amount; var buy = Press(one_, (w - bw) / 2, 526, bw, bh, "shop" + good.id, "", Kind_.Ink, () => { if (Progress.Buy(good)) Open("shop"); }, can);
             float more = (Finger - bh) / 2; string price = Amount(good.price.amount); float wide = 48 + 14 + Wide(price, 44), left = (bw - wide) / 2; MenuSign(At(buy, left, more + 26, 48, 48), Worths[(int)good.price.what], can ? Color.white : Lead); Word(At(buy, left + 62, more, wide, bh), price, 44, can ? Color.white : Lead, thick: true, dark: false);
         }
-        if (Drawing) Word(At(all, 0, 940, 1920, 50), Said("shop.note"), 30, Lead, TextAnchor.MiddleCenter, false, false);
+        if (Drawing) Word(At(all, 0, 940, Broad, 50), Said("shop.note"), 30, Lead, TextAnchor.MiddleCenter, false, false);
 
         RectTransform Column(string key)
         {
-            var r = At(all, x, 180, w, h); x += w + gap; Word(At(r, 20, 20, w - 40, 70), Said(key), 44, Ink, TextAnchor.MiddleCenter, true, false); Flat(At(r, w / 2 - 40, 98, 80, 5), Fire).Capsule(2.5f);
+            var r = At(all, x, 140, w, h); x += w + gap; Word(At(r, 20, 20, w - 40, 70), Said(key), 44, Ink, TextAnchor.MiddleCenter, true, false); Flat(At(r, w / 2 - 40, 98, 80, 5), Fire).Capsule(2.5f);
             if (fresh) Come(r, new Vector2(0, -Rise), .08f * column); column++; return r;
         }
     }

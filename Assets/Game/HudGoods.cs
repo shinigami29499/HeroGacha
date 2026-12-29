@@ -18,23 +18,23 @@ public partial class Hud
     {
         if (screens.TryGetValue("recruit", out var old)) { screens.Remove("recruit"); Forget("recruit", ref old); } EndDraw();
         var wish = Progress.Wish; var k = Kit.Of(wish); var root = Whole(pages, "Recruit"); screens["recruit"] = root; Dusk(root, k.hero);
-        float wide = ((RectTransform)pages).rect.width, unit = PageH / Screen.height, left = Mathf.Max(0, Screen.safeArea.xMin * unit), edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16), right = wide - edge - SideW;
-        Staged(root, "recruit", k, left * Size + Mathf.Min(660, (right - 170 - left) * Size / 2));
-        TopBack(root, "recruitback", Said("recruit"), () => Open(Back_("recruit")), true);
+        float wide = ((RectTransform)pages).rect.width, left = EdgeL - 64, edge = EdgeR, SideW = Hud.SideW, right = wide - edge - SideW;
+        Staged(root, "recruit", k, left * Size + ArtW * Size / 2, ArtW);
+        Header(root, "recruitback", Said("recruit"), () => Open(Back_("recruit")), true);
         var way = At(root, wide - edge - Finger + 30, 0, Finger, Finger); places["recruithome"] = way; MenuSign(At(way, (Finger - 52) / 2, 34, 52, 52), "home", White); OnTap(Flat(At(way, 0, 0, Finger, Finger), Clear), ToHome);
         string has = Amount(Progress.Tickets); float room = Wide(has, 36); Worth(root, wide - edge - Finger - room - 50, 36, 46, Reward.Of.Tickets); Owning(Word(At(root, wide - edge - Finger - room + 6, 26, room + 10, 66), has, 36, White, TextAnchor.MiddleLeft, true), Reward.Of.Tickets);
 
         var p = At(root, right, 176, SideW, 1130); Slide(p, 50); var e = Element(k);
-        Word(At(p, 0, 0, SideW, 40), Said("recruit.title"), 28, Pale, dark: false); Word(At(p, 0, 40, SideW, 84), k.hero, (int)Mathf.Min(68, 68 * SideW / Wide(k.hero, 68)), White, thick: true); TitleOf(p, k.hero, 2, 128, SideW, 28, TextAnchor.MiddleLeft);
-        Word(At(p, 0, 184, SideW, 80), Said("recruit.wish", k.hero, Amounts.WishPart), 27, Pale, TextAnchor.UpperLeft, dark: false, wrap: true);
+        Word(At(p, 0, 0, SideW, 40), Said("recruit.title"), 28, Pale, dark: false); Word(At(p, 0, 34, SideW, 96), k.hero, (int)Mathf.Min(88, 88 * SideW / Wide(k.hero, 68)), White, thick: true); TitleOf(p, k.hero, 2, 130, SideW, 31, TextAnchor.MiddleLeft);
+        Word(At(p, 0, 184, SideW, 80), Said("recruit.wish", k.hero, Amounts.WishPart), 30, Pale, TextAnchor.UpperLeft, dark: false, wrap: true);
         float x = 0; foreach (var job in Amounts.Built)
         {
-            var who = job; bool on = who == wish; var r = At(p, x, 270, Finger, Finger); places["wish" + who] = r; x += Mathf.Min(Finger + 6, (SideW - Finger) / Mathf.Max(1, Amounts.Built.Length - 1)); const float d = 112;
-            if (on) Flat(At(r, 20, (Finger - d) / 2 - 6, d + 12, d + 12), Fire).Capsule(d / 2 + 6); Draw(At(r, 26, (Finger - d) / 2, d, d), Head(Kit.Of(who)), on ? Color.white : new Color(.62f, .62f, .68f)).Capsule(d / 2); OnTap(Flat(At(r, 0, 0, Finger, Finger), Clear), () => { if (Progress.Wish == who) return; Progress.Wish = who; Open("recruit"); });
+            var who = job; bool on = who == wish; var r = At(p, x, 270, Finger, Finger); places["wish" + who] = r; x += Mathf.Min(Finger + 6, (SideW - Finger) / Mathf.Max(1, Amounts.Built.Length - 1)); const float d = 130;
+            if (on) Flat(At(r, (Finger - d) / 2 - 6, (Finger - d) / 2 - 6, d + 12, d + 12), Fire).Capsule(d / 2 + 6); Draw(At(r, (Finger - d) / 2, (Finger - d) / 2, d, d), Head(Kit.Of(who)), on ? Color.white : new Color(.62f, .62f, .68f)).Capsule(d / 2); OnTap(Flat(At(r, 0, 0, Finger, Finger), Clear), () => { if (Progress.Wish == who) return; Progress.Wish = who; Open("recruit"); });
         }
 
         // How far it is to the guaranteed result: a thin line that fills.
-        int still = Progress.UntilSure; Word(At(p, 0, 476, SideW, 44), Said(still == 1 ? "recruit.sure.next" : "recruit.sure", still), 28, still <= 5 ? Gold : White, thick: true, dark: false);
+        int still = Progress.UntilSure; Word(At(p, 0, 476, SideW, 44), Said(still == 1 ? "recruit.sure.next" : "recruit.sure", still), 32, still <= 5 ? Gold : White, thick: true, dark: false);
         Flat(At(p, 0, 532, SideW, 6), A(White, .18f)).Capsule(3); float gone = (Amounts.SureAfter - still) / (float)(Amounts.SureAfter - 1); if (gone > 0) Flat(At(p, 0, 532, Mathf.Max(6, SideW * gone), 6), Gold).Capsule(3); Flat(At(p, SideW - 11, 524, 22, 22), Gold).Cut(11);
 
         // What is read now and then.
@@ -45,7 +45,7 @@ public partial class Hud
 
         // One, or ten. What it costs stands over the button.
         bool free = Progress.FreeDraw, one_ = free || Progress.Tickets >= Amounts.DrawCost(1), ten = Progress.Tickets >= Amounts.DrawCost(Amounts.DrawsMost); const float y = 850;
-        float second = SideW - MainW; Cost(0, free ? 0 : Amounts.DrawCost(1), one_); Cost(second, Amounts.DrawCost(Amounts.DrawsMost), ten);
+        float second = Mathf.Min(SideW - MainW, MainW + 80); Cost(0, free ? 0 : Amounts.DrawCost(1), one_); Cost(second, Amounts.DrawCost(Amounts.DrawsMost), ten);
         if (free || !ten) Orange(p, 0, y, true, "recruitdraw", Said(free ? "recruit.free" : "recruit.one"), () => Draw_(1), can: one_); else Press(p, 0, y, MainW, MainH, "recruitdraw", Said("recruit.one"), Kind_.White, () => Draw_(1), one_, 48);
         Orange(p, second, y, true, "recruitten", Said("recruit.ten", Amounts.DrawsMost), () => Draw_(Amounts.DrawsMost), can: ten);
         if (!one_) Press(p, 0, y + MainH + 24, 330, 80, "recruitget", Said("missions"), Kind_.White, () => Go("missions"), size: 31);
@@ -66,7 +66,7 @@ public partial class Hud
     /// <summary>A quiet dark note with a list that can be pushed. A tap beside it closes it.</summary>
     RectTransform Listed(RectTransform root, string title, float whole)
     {
-        var over = Whole(root, "Note"); var back = Flat(over, A(Night, .72f)); OnTap(back, () => NoteOver("")); places["recruitclose"] = over; const float W = 1240, H = 1130, Top = 120; var all = Box(over, Mid, 0, 0, W, H); Flat(At(all, 0, 0, W, H), new Color(.075f, .07f, .105f, .98f)).Round(30).raycastTarget = true; Grow(all, Mid);
+        var over = Whole(root, "Note"); var back = Flat(over, A(Night, .72f)); OnTap(back, () => NoteOver("")); places["recruitclose"] = over; const float W = 1240, H = 1130, Top = 120; var all = Box(over, Mid, 0, 0, W, H); Flat(At(all, 0, 0, W, H), new Color(.075f, .07f, .105f, .98f)).Round(30).raycastTarget = true; Grow(all, Mid); BackOn(over, "recruitnote", "", () => NoteOver(""));
         Word(At(all, 50, 34, W - 100, 60), title, 38, White, thick: true, dark: false); var view = At(all, 50, Top, W - 100, H - Top - 30); Flat(view, Clear).raycastTarget = true; places["recruitlist"] = view; view.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 24); var list = At(view, 0, 0, W - 100, Mathf.Max(whole, H - Top - 30));
         if (whole > H - Top - 30) { var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; } return list;
     }
@@ -124,7 +124,7 @@ public partial class Hud
         var words = At(all, 0, 0, PageW, PageH); drawWords = words.gameObject.AddComponent<CanvasGroup>(); drawWords.alpha = 0; drawWords.blocksRaycasts = false; if (single) { var (first, second) = Named_(pulled[0]); Word(At(words, 0, mid + H / 2 + 24, PageW, 70), first, 50, White, TextAnchor.MiddleCenter, true); Word(At(words, 0, mid + H / 2 + 98, PageW, 48), second, 32, RankTone(pulled[0].rank), TextAnchor.MiddleCenter, true); }
         int count = pulled.Count; bool more = Progress.Tickets >= Amounts.DrawCost(count); const float foot = PageH - MainH - 60; float at = more ? PageW / 2 - MainW - 20 : PageW / 2 - MainW / 2;
         Press(words, at, foot, MainW, MainH, "recruitdone", Said("done"), Kind_.White, () => { pulled = null; Open("recruit"); }); if (more) { string n = Amount(Amounts.DrawCost(count)); Orange(words, PageW / 2 + 20, foot, true, "recruitagain", Said(count == 1 ? "recruit.one" : "recruit.ten", count), () => Draw_(count)); Worth(words, PageW / 2 + 20 + MainW + 24, foot + 38, 44, Reward.Of.Tickets); Word(At(words, PageW / 2 + 20 + MainW + 80, foot + 36, 120, 48), n, 34, White, thick: true); }
-        string skip = Said("recruit.skip"); float wide = Mathf.Max(Finger, Wide(skip, 32) + 80); drawSkip = Box(over, Vector2.one, -Mathf.Max(30, (Screen.width - Screen.safeArea.xMax) * PageH / Screen.height), 0, wide, Finger, Vector2.one); places["recruitskip"] = drawSkip; Word(At(drawSkip, 0, 0, wide, Finger), skip, 32, Pale, TextAnchor.MiddleCenter, true); OnTap(Flat(At(drawSkip, 0, 0, wide, Finger), Clear), DrawOver);
+        string skip = Said("recruit.skip"); float wide = Mathf.Max(Finger, Wide(skip, 32) + 80); drawSkip = Box(over, Vector2.one, -EdgeR, 0, wide, Finger, Vector2.one); places["recruitskip"] = drawSkip; Word(At(drawSkip, 0, 0, wide, Finger), skip, 32, Pale, TextAnchor.MiddleCenter, true); OnTap(Flat(At(drawSkip, 0, 0, wide, Finger), Clear), DrawOver);
         omen.Wait(); drawBeat = Beat_.Floats; drawSince = 0; Sound.Play(Cue.DrawWait);
     }
 

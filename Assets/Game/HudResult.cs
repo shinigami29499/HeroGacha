@@ -22,7 +22,7 @@ public partial class Hud
         if (screens.TryGetValue("result", out var old)) { screens.Remove("result"); Forget("result", ref old); }
         if (outcome is not { } o) return; int chapter = o.chapter; var got = Given(o.got); hub = "home";
         var all = Whole(pages, "Result"); screens["result"] = all; var (file, tone) = Place_(o.chapter); Behind_(all, "result", o.won ? tone : Alone_, file); Air(all, o.won ? new Color(1, .80f, .50f, .6f) : new Color(.7f, .76f, .9f, .3f), o.won ? 26 : 12, o.won);
-        float wide = ((RectTransform)pages).rect.width, unit = PageH / Screen.height, left = Mathf.Max(0, Screen.safeArea.xMin * unit), edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16);
+        float wide = ((RectTransform)pages).rect.width, left = EdgeL - 64, edge = EdgeR;
         // The hero of the home screen, dimmed after a lost fight.
         var figure = Staged(all, "result", Kit.Of(Progress.HomeHero), left * Size + 560); if (!o.won && !Standing) Tint(figure, Dusk_, true); else if (!o.won) { figure.color = A(Dusk_, figure.color.a); figure.Far(Dusk_); }
         var shade = Flat(At(all, wide - 1500, 0, 1500, PageH), A(Night, 0)); shade.free = true; shade.Far(A(Night, .85f)).Ramp(0, .5f);
@@ -38,6 +38,6 @@ public partial class Hud
         bool young = Newcomer; if (!young) Press(p, 0, y, half, 104, "resulthome", Said("result.home"), Kind_.White, ToHome);
         if (!o.won) Press(p, young ? 0 : half + 30, y, half, 104, "resultheroes", Said("result.heroes"), Kind_.White, () => { came.Clear(); Open("heroes"); });
         else if (more) Press(p, half + 30, y, half, 104, "resultagain", Said("result.again"), Kind_.White, () => Again_(chapter));
-        if (more) Orange(p, W - MainW, on, true, "resultnext", Said("result.next"), () => { came.Clear(); Read(chapter + 1); }); else Orange(p, W - MainW, on, true, "resultagain", Said(o.won ? "result.again" : "result.retry"), () => Again_(chapter));
+        if (more) Orange(p, W - MainW, on, true, "resultnext", Said("result.next"), () => { came.Clear(); Read(chapter + 1); }); else Orange(p, W - MainW, on, true, "resultagain", Said(o.won ? "result.again" : "result.retry"), () => Again_(chapter)); Header(all, "resultback", "", () => Open("chapters"));
     }
 }

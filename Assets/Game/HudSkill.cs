@@ -36,7 +36,7 @@ public partial class Hud
         }
 
         // The chosen one on the dark card its colours are made for.
-        const float W = 1348, H = 4 * Step + High, Side = 36, Pic = 360, Left = 684, Words = 790; var card = At(all, 532, Top, W, H); var it = told[skillAt]; bool great = it == k.Ultimate;
+        const float H = 4 * Step + High, Side = 36, Pic = 360; float W = Broad - 572, Left = Mathf.Max(684, W * .5f), Words = Left + 106; var card = At(all, 532, Top, W, H); var it = told[skillAt]; bool great = it == k.Ultimate;
         Flat(At(card, 0, 8, W, H), new Color(.1f, .1f, .18f, .4f)).Cut(24).Soft(34); Flat(At(card, 0, 0, W, H), Deep).Cut(24);
         SkillTile(card, Side, Side, Pic, k, it); 
         const float Beside = Side + Pic + 24, Narrow = SmallW; var spots = new List<string>();
@@ -55,7 +55,7 @@ public partial class Hud
 
         // The marked words, each once, in the order of the text; what it costs comes last.
         if (great || it == k.Active) { string cost = spots[0]; spots.RemoveAt(0); spots.Add(cost); }
-        Flat(At(card, Words - 34, Side, 2, H - 2 * Side), A(White, .22f)); const float wordsW = W - Words - Side, wordsH = H - 2 * Side, In = 64;
+        Flat(At(card, Words - 34, Side, 2, H - 2 * Side), A(White, .22f)); const float In = 64; float wordsW = W - Words - Side, wordsH = H - 2 * Side;
         var view = At(card, Words, Side, wordsW, wordsH); places["skillwords"] = view; Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); var list = At(view, 0, 0, wordsW, wordsH); var seen = new HashSet<string>(); float at = 0;
         foreach (string id in spots)
         {

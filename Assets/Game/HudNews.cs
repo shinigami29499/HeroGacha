@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// and once after an update a sheet over the pause menu. Everything comes from the data inside the game and from the server; without any the ways to it are hidden.</summary>
 public partial class Hud
 {
-    const float RowHigh = 104, RowStep = 116, ListY = 444, PaneX = 540, PaneW = 1310, PaneY = 124, PaneH = PageH - PaneY - 60, ListLow = PaneY + PaneH, ColumnW = 570;
+    const float RowHigh = 104, RowStep = 116, ListY = 444, PaneX = 540, PaneY = 124, PaneH = PageH - PaneY - 60, ListLow = PaneY + PaneH; static float NewsW => Mathf.Min(PageW, 2560); static float PaneW => NewsW - PaneX - 70; static float ColumnW => (PaneW - 170) / 2;
     class Ticket { public Notes.Note note; public RectTransform at; public Slab plate, edge; }
     class Desk { public Text first, second, third; public Slab plate, edge, rail, load, mark; public RectTransform button; public Text label; }
     readonly List<Ticket> tickets = new(); RectTransform news, sheet, newsWay, rows, pane; Desk desk; Slab wayMark, fightMark; CanvasGroup paneFade, sheetFade; Notes.Note told_; bool sheetGoes; int listed, wanted; float bottom;
@@ -40,7 +40,7 @@ public partial class Hud
 
     void News()
     {
-        Forget("news", ref news); tickets.Clear(); var all = Hall("News", out news); Header(all, "newsback", "What's new", () => Open(hub)); all = At(all, (PageW - 1920) / 2, 0, 1920, PageH);
+        Forget("news", ref news); tickets.Clear(); var all = Hall("News", out news); Header(all, "newsback", "What's new", () => Open(hub)); all = At(all, (PageW - NewsW) / 2, 0, NewsW, PageH);
         NewDesk(all); rows = At(all, 70, ListY, 440, ListLow - ListY); Flat(rows, Clear).raycastTarget = true;
         var frame = At(all, PaneX, PaneY, PaneW, PaneH); Flat(At(frame, 0, 6, PaneW, PaneH), new Color(.1f, .1f, .18f, .3f)).Round(28).Soft(30); Flat(At(frame, 0, 0, PaneW, PaneH), Paper).Round(28).Foot(new Color(.86f, .87f, .89f));
         pane = At(frame, 0, 0, PaneW, PaneH); List_(); if (Updates.HasNew) { PlayerPrefs.SetString("news seen", Updates.Title); PlayerPrefs.Save(); }
@@ -156,7 +156,7 @@ public partial class Hud
         Flat(At(p, 0, 0, w, h), new Color(0, 0, .04f, .5f)).Round(28).Soft(46); Flat(At(p, 0, 0, w, h), Paper).Round(28).Foot(new Color(.86f, .87f, .89f)); Word(At(p, 0, 30, w, 48), "What's new", 38, Ink, TextAnchor.MiddleCenter, true, false); Divider(p, 92, w - 72);
         string name = "Version " + note.name; float bw = Wide(name, 23) + 44; Flat(At(p, 60, 122, bw, 42), note.tone).Round(21); Word(At(p, 60, 122, bw, 42), name, 23, Color.white, TextAnchor.MiddleCenter, true, false); float y = 186;
         foreach (string s in rows) { Flat(At(p, 66, y + size * .64f - 6, 12, 12), note.tone).Round(6); Word(At(p, 98, y, w - 170, Tall(s, size)), s, (int)size, Ink, TextAnchor.UpperLeft, dark: false); y += Tall(s, size) + Apart_; }
-        Orange(p, (w - SmallW) / 2, h - 118, false, "gotit", "Got it", Got);
+        Orange(p, (w - SmallW) / 2, h - 118, false, "gotit", "Got it", Got); BackOn(sheet, "sheetback", "", Got);
     }
     /// <summary>The sheet was read.</summary>
     void Got() { if (!sheet || sheetGoes) return; sheetGoes = true; sheetFade.blocksRaycasts = false; if (played == null) Notes.Seen(); }

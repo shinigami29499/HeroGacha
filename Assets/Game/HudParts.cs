@@ -135,8 +135,16 @@ public partial class Hud
     void Divider(Transform on, float y, float w) { Flat(Box(on, new Vector2(.5f, 1), 0, -y, w, 2), Hair); Flat(Box(on, new Vector2(.5f, 1), 0, -y, 54, 5), Lead); for (int i = -1; i < 2; i++) Flat(Box(on, new Vector2(.5f, 1), i * 14, -y - 12, i == 0 ? 9 : 6, i == 0 ? 9 : 6), i == 0 ? Fire : Hair).Cut(i == 0 ? 4.5f : 3); }
     /// <summary>The star: this hero is in the team.</summary>
     void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
-    /// <summary>The light ground of a whole page and the board of PageW x PageH on it. On narrow glass the board becomes smaller.</summary>
+    /// <summary>The light ground of a whole page and the board of PageW x PageH on it, as wide as the glass. On narrow glass the board becomes smaller.</summary>
     RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); Air(on, new Color(.80f, .62f, .42f, .30f), 16, false); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW); return all; }
     /// <summary>The way back in the upper left corner, and the name of the page. dusk: it stands on the dark ground of a hero.</summary>
-    RectTransform Header(RectTransform all, string place, string title, Action act, bool dusk = false) { var on = dusk ? White : Ink; var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, on).Capsule(32); Sign(At(r, 40, 13, 38, 38), "back", dusk ? Ink : White); OnTap(Flat(At(r, -26, -28, 170, Finger), Clear), act); if (dusk) Flat(At(all, 168, 28, Wide(title, 36) + 32, 76), A(Night, .5f)).Cut(12); Word(At(all, 184, 28, 420, 64), title, 36, on, thick: true, dark: dusk); Flat(At(all, 184, 90, 56, 6), Fire); Flat(At(all, 246, 90, 14, 6), on); return r; }
+    RectTransform Header(Transform on, string place, string title, Action act, bool dusk = false) { while (on.parent != pages) on = on.parent; return BackOn(on, place, title, act, dusk); }
+    /// <summary>The one Back button of the game (owner, 29 December 2026: "Back button not consitent location"): the same place, size and look on every page and everything that lies over one. on: fills the glass. The place is the button, with "area" behind it what the finger can touch.</summary>
+    RectTransform BackOn(Transform on, string place, string title, Action act, bool dusk = false)
+    {
+        const float w = 128, h = 72, reach = 26; var r = At(on, EdgeL, EdgeT, w, h); places[place] = r; Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .3f)).Capsule(h / 2).Soft(16); Flat(At(r, 0, 0, w, h), Color.white).Capsule(h / 2); Flat(At(r, 0, 0, w, h), Hair).Capsule(h / 2).Line(1.5f); Sign(At(r, (w - 42) / 2, (h - 42) / 2, 42, 42), "back", Ink);
+        var tap = Flat(At(r, -reach, -Mathf.Min(EdgeT, (Finger - h) / 2), w + 2 * reach, Finger), Clear); OnTap(tap, act); places[place + "area"] = tap.rectTransform; backs[place] = r; if (title == "") return r;
+        float x = EdgeL + w + 28, wide = Mathf.Min(620, Wide(title, 40)); var ink = dusk ? White : Ink; if (dusk) Flat(At(on, x - 18, EdgeT - 2, wide + 36, 84), A(Night, .45f)).Round(20); Word(At(on, x, EdgeT, 640, h - 8), title, 40, ink, thick: true, dark: dusk); Flat(At(on, x, EdgeT + 68, 56, 6), Fire).Capsule(3); return r;
+    }
+    readonly Dictionary<string, RectTransform> backs = new();
 }

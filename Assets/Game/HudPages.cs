@@ -29,17 +29,17 @@ public partial class Hud
         const float high = 900, Low_ = 168;          // Low_: a tile of the lower row
         var r = Whole(pages, "Pause"); menu = r; menuBack = Draw(Whole(r, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.62f, .66f, .74f)); menuBack.raycastTarget = true;
         // Beside a camera hole or round corners the card and the notice stand further in.
-        float unit = PageH / Screen.height, wide = Screen.width * unit; var safe = Screen.safeArea; float left = Mathf.Max(40, safe.xMin * unit + 16), right = Mathf.Max(40, (Screen.width - safe.xMax) * unit + 16);
+        float unit = PageH / Screen.height, wide = Screen.width * unit; float left = EdgeL, right = EdgeR;
         float w = Mathf.Clamp(wide - left - right - 500, 900, 1060), inner = w - 60;
         var p = Box(r, new Vector2(1, .5f), -right, 0, w, high, new Vector2(1, .5f));
         var shade = Box(r, new Vector2(1, .5f), 0, 0, right + w + 260, PageH, new Vector2(1, .5f)); Flat(shade, A(Night, 0)).Far(A(Night, .74f)).Ramp(0, .45f); shade.SetSiblingIndex(p.GetSiblingIndex());
         Word(At(p, 50, 28, 400, 58), "Paused", 48, Color.white, thick: true, dark: false); menuSub = Word(At(p, 50, 88, 500, 36), "", 28, Pale, dark: false); NewsWay(p, w - 280, 44, 240, 68); HomeWay(p, w - 280 - 130, 44, 68);
-        NewNotice("pause", menu, Vector2.zero, Vector2.zero, new Vector2(left, 40), Mathf.Min(1140, wide - left - right - w - 20));
-        Word(At(r, left + 8, 40, 600, 36), Updates.Installed, 26, Pale);
+        NewNotice("pause", menu, Vector2.zero, Vector2.zero, new Vector2(left, EdgeB), Mathf.Min(1140, wide - left - right - w - 20));
+        BackOn(r, "pauseback", "", () => Open("")); Word(At(r, left + 156, EdgeT, 600, 72), Updates.Installed, 28, Pale);
 
         // Where to go.
-        bool lone = Lone; int ways = lone ? 2 : 3; float big = (inner - (ways - 1) * 20) / ways;
-        int heroes = Everybody().Count; Big(0, "heroes", "Heroes", heroes == 1 ? "1 hero" : $"{heroes} heroes", "heroes", () => Open("heroes")); if (!lone) Big(1, "melee", "Team", Said("team.note"), "team", () => Open("team")); Big(ways - 1, "fist", "Playground", "Try a hero", "playground", () => Try(Playground.Who));
+        const int ways = 2; float big = (inner - (ways - 1) * 20) / ways;
+        int heroes = Everybody().Count; Big(0, "heroes", "Heroes", heroes == 1 ? "1 hero" : $"{heroes} heroes", "heroes", () => Open("heroes")); Big(ways - 1, "fist", "Playground", "Try a hero", "playground", () => Try(Playground.Who));
 
         // Now and then: help, the settings, the weather and a new start. The weather's tile puts the five weathers in the place of this row.
         usual = At(p, 30, 530, inner, Low_); skies = At(p, 30, 530, inner, Low_); var row = new List<(string name, Action<RectTransform, float> face, string text, string note, Action act)>();
@@ -120,7 +120,7 @@ public partial class Hud
 
     void End()
     {
-        const float W = 880, home = 330, gap = 30; var p = Panel("End", W, 570, "Defeated", out endBack); end = (RectTransform)p.parent; NewNotice("end", end, Mid, Mid, new Vector2(0, -363), 1240); Word(At(p, 0, 124, W, 30), "ROUND", 24, Lead, TextAnchor.MiddleCenter, true, false); endRound = Number(At(p, 0, 164, W, 116), "1", Ink, .5f); Flat(At(p, 190, 221, 130, 2), Hair); Flat(At(p, W - 320, 221, 130, 2), Hair);
+        const float W = 880, home = 330, gap = 30; var p = Panel("End", W, 570, "Defeated", out endBack); end = (RectTransform)p.parent; BackOn(end, "endback", "", ToHome); NewNotice("end", end, Mid, Mid, new Vector2(0, -363), 1240); Word(At(p, 0, 124, W, 30), "ROUND", 24, Lead, TextAnchor.MiddleCenter, true, false); endRound = Number(At(p, 0, 164, W, 116), "1", Ink, .5f); Flat(At(p, 190, 221, 130, 2), Hair); Flat(At(p, W - 320, 221, 130, 2), Hair);
         float x = (W - home - gap - MainW) / 2; Press(p, x, 374, home, MainH, "endhome", Said("result.home"), Kind_.White, ToHome); Orange(p, x + home + gap, 374, true, "again", "Fight again", Again, "again");
     }
 }

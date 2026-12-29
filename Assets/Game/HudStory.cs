@@ -38,7 +38,7 @@ public partial class Hud
 
     void StoryPanel(RectTransform all, Story s)
     {
-        const float wide = SideW, high = SideH - 84, pad = 2, inner = wide - 2 * pad;
+        const float high = SideH - 84, pad = 2; float wide = SideW, inner = wide - 2 * pad;
         var r = At(all, 0, 84, wide, high);
         // The largest letters with which all of it fits.
         var told = new List<(Text text, bool head)>(); foreach (var (head, text) in s.parts) { Line(head, Gold, true); Line(text, White, false); }
@@ -60,8 +60,8 @@ public partial class Hud
     void Legend()
     {
         if (legend) { legendShow(); return; }
-        var all = Hall("Legend", out legend); var back = Header(all, "legendback", Said("world"), () => Open(hub)); var way = back.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, Finger); places["legendbackarea"] = (RectTransform)way.transform; all = Middle(all);
-        const float wide = 1840, top = 172, high = 880, tabHigh = 64, between = 24; var signs = new List<(Slab plate, Slab line, Text name)>(); var areas = new List<RectTransform>(); float names = 0; tales.Clear();
+        var all = Hall("Legend", out legend); Header(all, "legendback", Said("world"), () => Open(hub)); all = Middle(all);
+        const float top = 172, high = 880, tabHigh = 64, between = 24; float wide = Broad - 80; var signs = new List<(Slab plate, Slab line, Text name)>(); var areas = new List<RectTransform>(); float names = 0; tales.Clear();
         foreach (var raw in (Resources.Load<TextAsset>("world") is { } file ? file.text : "").Split('\n'))
         {
             var line = raw.Trim(); if (line == "" || line.StartsWith("//")) continue;

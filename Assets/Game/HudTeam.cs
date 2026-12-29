@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
-/// <summary>The team on one page (owner, 29 December 2026: "Hero 5 selecion is ui of team which need reangean so it fit both", "Team anrage is plsce and drag model intead of current", "Sllow max 3 per col only"): at the left the field on which the chosen heroes stand as in the fight, at the right all heroes to choose from.
+/// <summary>The team on the page of all heroes (owner, 29 December 2026: "Hero 5 selecion is ui of team which need reangean so it fit both", "Team anrage is plsce and drag model intead of current", "Sllow max 3 per col only"): the field at the left, on which the chosen heroes stand as in the fight. The list at the right is in HudBook.cs (Roster).
 /// A hero is dragged to another place, onto another hero to change places, from the list into the field, or off the field to leave the team. Everything can also be done with two taps. The rules are not here: Formation says who may stand where and how many, Progress who is in the team.</summary>
 public partial class Hud
 {
@@ -15,45 +15,39 @@ public partial class Hud
     class Card { public int slot; public Job job; public Kit kit; public RectTransform at; public GameObject body; public Text name; public Vector3 spot, goal; public bool held; }
     /// <summary>A strip of the field. plate lies on the floor.</summary>
     class Lane { public Slab plate; public Text who; public Slab sign; }
-    readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Job? fresh_; Text advice, when; RectTransform redo, teamAll, ghost; readonly Dictionary<Job, (Slab ring, Text many)> choices = new();          // fresh_: the hero of the list that is meant
-    readonly RectTransform[] gives = new RectTransform[Formation.Columns + 1]; const float GivesW = 390;          // what a column gives, at its near end
-    const float FieldX = 60, FieldY = 150, FieldW = 1560, FieldH = 970, ListX = 1690, ListW = 650;
+    readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Job? fresh_; int awaits; Text advice, when, many_; RectTransform redo, teamAll, ghost;          // fresh_: the hero of the list who is carried over the page; awaits: the column for which a hero of the list is wanted, 0 none
+    readonly RectTransform[] gives = new RectTransform[Formation.Columns + 1]; const float GivesW = 350;          // what a column gives, at its near end
+    const float FieldX = 40, FieldY = 150, FieldH = 970; static float FieldW => Mathf.Round(PageW * .55f) - 40;          // the rest of the width is the list
 
-    void Positions()
+    /// <summary>The field and the lines under it, once for a glass.</summary>
+    void Field(RectTransform all)
     {
-        if (!team)
+        float FieldW = Hud.FieldW; fieldAt = At(all, FieldX, FieldY, FieldW, FieldH); Flat(At(fieldAt, 0, 10, FieldW, FieldH), new Color(.1f, .1f, .18f, .35f)).Round(30).Soft(40); fieldOn = Draw(At(fieldAt, 0, 0, FieldW, FieldH), null, new Rect(0, 0, 1, 1), Color.white).Round(30);
+        for (int c = 1; c <= Formation.Columns; c++)
         {
-            var all = Hall("Team", out team); teamAll = all; TopBack(all, "teamback", "Team", () => Open(cameFrom)); choices.Clear();
-            fieldAt = At(all, FieldX, FieldY, FieldW, FieldH); Flat(At(fieldAt, 0, 10, FieldW, FieldH), new Color(.1f, .1f, .18f, .35f)).Round(30).Soft(40); fieldOn = Draw(At(fieldAt, 0, 0, FieldW, FieldH), null, new Rect(0, 0, 1, 1), Color.white).Round(30);
-            for (int c = 1; c <= Formation.Columns; c++) { int n = c; var r = At(fieldAt, 0, 0, 10, 10); places["column" + c] = r; OnTap(Flat(r, Clear), () => { if (picked != null) Send(picked, n); else if (fresh_ is { } job) Bring(job, n, null); else Tell(Said("team.first")); }); gives[c] = At(fieldAt, 0, 0, GivesW, 64); string gift = c == 1 ? Said("team.gives.1", Formation.FrontStacks) : c == 2 ? Said("team.gives.2", Formation.MiddleStacks) : Said("team.gives.3", Mathf.RoundToInt(Formation.BackMana * 100)); Word(At(gives[c], 0, 0, GivesW, 34), gift, 25, White, TextAnchor.MiddleCenter, true); if (c > 1) Word(At(gives[c], 0, 34, GivesW, 30), Said("team.gives.needs"), 21, A(White, .7f), TextAnchor.MiddleCenter); }
-            advice = Word(At(all, FieldX, FieldY + FieldH + 18, FieldW, 44), "", 29, Ink, TextAnchor.MiddleLeft, true, false); when = Word(At(all, FieldX, FieldY + FieldH + 66, FieldW - SmallW - 60, 80), "", 25, Lead, TextAnchor.UpperLeft, dark: false, wrap: true); redo = At(all, FieldX + FieldW - SmallW, FieldY + FieldH + 76, SmallW, SmallH); Orange(redo, 0, 0, false, "redo", "Restart round", Arena.Redo, "again");
-            Choices(all);
+            int n = c; var r = At(fieldAt, 0, 0, 10, 10); places["column" + c] = r; OnTap(Flat(r, Clear), () => Column_(n)); gives[c] = At(fieldAt, 0, 0, GivesW, 68); string gift = c == 1 ? Said("team.gives.1", Formation.FrontStacks) : c == 2 ? Said("team.gives.2", Formation.MiddleStacks) : Said("team.gives.3", Mathf.RoundToInt(Formation.BackMana * 100));
+            Word(At(gives[c], 0, 0, GivesW, 36), gift, (int)Mathf.Min(28, 28 * GivesW / Wide(gift, 28)), White, TextAnchor.MiddleCenter, true); if (c > 1) { string needs = Said("team.gives.needs"); Word(At(gives[c], 0, 36, GivesW, 32), needs, (int)Mathf.Min(24, 24 * GivesW / Wide(needs, 24)), A(White, .7f), TextAnchor.MiddleCenter); }
         }
-        Stage_(); picked = null; fresh_ = null; Sync(true); Mean(); Ask(); Tell(Said("team.hint"));
+        Sign(At(fieldAt, 28, 22, 44, 44), "heroes", White); many_ = Word(At(fieldAt, 86, 20, 160, 48), "", 34, White, thick: true);          // how many of the five places are taken
+        advice = Word(At(all, FieldX, FieldY + FieldH + 16, FieldW, 48), "", 31, Ink, TextAnchor.MiddleLeft, true, false); when = Word(At(all, FieldX, FieldY + FieldH + 72, FieldW - SmallW - 60, 90), "", 27, Lead, TextAnchor.UpperLeft, dark: false, wrap: true); redo = At(all, FieldX + FieldW - SmallW, FieldY + FieldH + 80, SmallW, SmallH); Orange(redo, 0, 0, false, "redo", "Restart round", Arena.Redo, "again");
     }
+    /// <summary>The team as it is saved now, on the field. fresh: the page was just opened, so nobody walks there and nothing is meant.</summary>
+    void Lined(bool fresh) { Stage_(); if (fresh) { picked = null; fresh_ = null; awaits = 0; Tell(Said("team.hint")); } Sync(fresh); Mean(); Ask(); }
 
-    /// <summary>All heroes the player has, three side by side: a tap adds one or chooses it, pushed to the left it comes along with the finger.</summary>
-    void Choices(RectTransform all)
+    /// <summary>A tap on a column: whoever is meant goes there; with nobody meant and a place free the column waits for a hero of the list, and a second tap takes that back.</summary>
+    void Column_(int n)
     {
-        const int Across = 3; const float Cell = ListW / Across, Face_ = 172, High_ = 236; var list = Everybody().FindAll(Progress.Owns); float seen = PageH - FieldY, whole = (list.Count + Across - 1) / Across * High_ + 40;
-        var view = At(all, ListX, FieldY, ListW, seen); Flat(view, Clear).raycastTarget = true; places["teamlist"] = view; var sheet = At(view, 0, 0, ListW, Mathf.Max(seen, whole)); ScrollRect push = null;
-        if (whole > seen) { view.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 30); push = view.gameObject.AddComponent<ScrollRect>(); push.content = sheet; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; }
-        for (int i = 0; i < list.Count; i++)
-        {
-            var job = list[i]; var k = Kit.Of(job); var e = Element(k); var r = At(sheet, i % Across * Cell, 12 + i / Across * High_, Cell - 1, High_ - 1); places["pick" + job] = r; const float x = (Cell - Face_) / 2; Come(r, new Vector2(0, -Rise * 1.4f), .04f * i);
-            var ring = Flat(At(r, x - 7, -1, Face_ + 14, Face_ + 14), Fire).Round(30); ring.enabled = false; Flat(At(r, x, 10, Face_, Face_), new Color(.1f, .1f, .18f, .3f)).Round(28).Soft(18); Draw(At(r, x, 6, Face_, Face_), Head(k), Color.white).Round(28);
-            Sign(At(r, x + 8, Face_ - 32, 32, 32), e.sign, e.tone); Sign(At(r, x + Face_ - 40, Face_ - 32, 32, 32), Names[(int)job], White); Word(At(r, 0, Face_ + 14, Cell, 38), k.hero, 25, Ink, TextAnchor.MiddleCenter, true, false); var many = Word(At(r, x + Face_ - 74, 14, 62, 40), "", 27, Gold, TextAnchor.MiddleRight, true); choices[job] = (ring, many);
-            var glass = Flat(At(r, 0, 0, Cell - 1, High_ - 1), Clear); OnTap(glass, () => Choose_(job)); glass.GetComponent<Tap>().late = true; var pull = glass.gameObject.AddComponent<Pull>(); pull.board = all; pull.list = push;
-            pull.moved = p => { if (!ghost) { Sound.Play(Cue.HeroLift); fresh_ = job; picked = null; Mean(); ghost = At(all, 0, 0, 130, 130); Draw(At(ghost, 0, 0, 130, 130), Head(k), Color.white).Capsule(65); } ghost.anchoredPosition = p + new Vector2(-65, 65); Aim_(job, -1, Floor(p), Inside(p)); };
-            pull.dropped = p => { if (ghost) Destroy(ghost.gameObject); ghost = null; Unmark(); if (Inside(p)) { var at = Floor(p); Bring(job, Under(at), Near(at, null)); } fresh_ = null; Mean(); };
-        }
+        if (picked != null) { Send(picked, n); return; } awaits = awaits == n || Array.FindIndex(Progress.Team, j => j == null) < 0 ? 0 : n; Mean(); Tell(Said(awaits > 0 ? "team.call" : "team.hint"));
     }
+    /// <summary>The hero of the list for the column that waits.</summary>
+    void Called_(Job job) { int column = awaits; awaits = 0; Bring(job, column, null); }
 
-    /// <summary>A tap on a hero of the list: into the first empty place, or chosen, so that the next tap says for whom she comes.</summary>
-    void Choose_(Job job)
+    /// <summary>A card of the list can be pulled to the left, onto the field; pushed up and down it moves the list.</summary>
+    void Pulled(Slab glass, Job job, ScrollRect push)
     {
-        if (fresh_ == job) { fresh_ = null; Mean(); Tell(Said("team.hint")); return; } int free = Array.FindIndex(Progress.Team, j => j == null); picked = null;
-        if (free >= 0 && !(Amounts.Single(job) && Array.IndexOf(Progress.Team, job) >= 0)) { Seat_(free, job, 0); return; } fresh_ = job; Mean(); Tell(Said("team.choose", Kit.Of(job).hero));
+        var k = Kit.Of(job); var pull = glass.gameObject.AddComponent<Pull>(); pull.board = teamAll; pull.list = push;
+        pull.moved = p => { if (!ghost) { Sound.Play(Cue.HeroLift); fresh_ = job; picked = null; awaits = 0; Mean(); ghost = At(teamAll, 0, 0, 150, 150); Flat(At(ghost, 0, 8, 150, 150), new Color(0, 0, .04f, .4f)).Capsule(75).Soft(24); Draw(At(ghost, 0, 0, 150, 150), Head(k), Color.white).Capsule(75); } ghost.anchoredPosition = p + new Vector2(-75, 75); Aim_(job, -1, Floor(p), Inside(p)); };
+        pull.dropped = p => { if (ghost) Destroy(ghost.gameObject); ghost = null; Unmark(); if (Inside(p)) { var at = Floor(p); Bring(job, Under(at), Near(at, null)); } fresh_ = null; Mean(); };
     }
 
     // ---------------------------------------------------------------- what the player changes
@@ -67,18 +61,18 @@ public partial class Hud
     {
         int free = Array.FindIndex(Progress.Team, j => j == null); bool there = Amounts.Single(job) && Array.IndexOf(Progress.Team, job) >= 0; if (there) { var own = cards.Find(c => c.job == job); if (own != null) { if (over != null && over != own) Change(own, over); else Send(own, column); } return; }
         if (over == null && free < 0) over = Last(column); if (over != null) { Seat_(over.slot, job, Formation.Of(over.slot, over.job)); return; }
-        if (free < 0) { Tell(Said("team.choose", Kit.Of(job).hero)); Sound.Play(Cue.NoPlace); return; } if (!Formation.Fits(free, job, column)) { Answer_(false, Kit.Of(job), column); return; } Seat_(free, job, column);
+        if (free < 0) { Tell(Said("team.hint")); Sound.Play(Cue.NoPlace); return; } if (!Formation.Fits(free, job, column)) { Answer_(false, Kit.Of(job), column); return; } Seat_(free, job, column);
     }
     Card Last(int column) { Card last = null; foreach (var c in cards) if (Formation.Of(c.slot, c.job) == column) last = c; return last; }
     /// <summary>Into this place of the team; 0: the usual column of the class.</summary>
     void Seat_(int slot, Job? job, int column)
     {
-        Progress.Seat(slot, job); if (job is { } j && column > 0) Formation.Put(slot, j, column); Sound.Play(job == null ? Cue.PageBack : Cue.HeroSet); picked = null; fresh_ = null; Sync(false); if (job != null) Glad(cards.Find(c => c.slot == slot)); Mean(); Ask(); Tell(Said("team.hint"));
+        Progress.Seat(slot, job); if (job is { } j && column > 0) Formation.Put(slot, j, column); Sound.Play(job == null ? Cue.PageBack : Cue.HeroSet); picked = null; fresh_ = null; awaits = 0; Sync(false); if (job != null) Glad(cards.Find(c => c.slot == slot)); Mean(); Ask(); Tell(Said("team.hint"));
     }
     /// <summary>What becomes of a try: everybody goes to where they belong now, and a refusal is said and shown.</summary>
     void Answer_(bool done, Kit k, int column)
     {
-        picked = null; fresh_ = null; Sound.Play(done ? Cue.HeroSet : Cue.NoPlace); Sync(false); Mean(); Ask(); if (done) { Tell(Said("team.hint")); return; }
+        picked = null; fresh_ = null; awaits = 0; Sound.Play(done ? Cue.HeroSet : Cue.NoPlace); Sync(false); Mean(); Ask(); if (done) { Tell(Said("team.hint")); return; }
         Tell(!Formation.Allowed(k.job, column) ? Said(k.Far ? "team.wrong.far" : "team.wrong.near") : Said("team.full", Formation.Most), true); refused = column; refusing = 1;
     }
     void Tell(string text, bool wrong = false) { advice.text = text.Replace('\n', ' '); advice.color = wrong ? new Color(.80f, .20f, .12f) : Ink; }
@@ -95,7 +89,9 @@ public partial class Hud
     // ---------------------------------------------------------------- the field
 
     // The heroes stand on a floor of their own far away from the court, seen from above as in the fight; its picture lies on the page. The floor is a sheet of the interface laid flat, so its marks have the shapes of all the others.
-    const float SeenM = 4.3f, Wide_m = SeenM * FieldW / FieldH, LaneM = 1.75f, ApartM = 1.42f, Unit_ = .01f, Slant = 42;          // metres: height and width of the picture, width of a column, from one hero to the next; units of the floor; degrees the view looks down
+    const float LaneM = 1.75f, ApartM = 1.42f, Unit_ = .01f, Slant = 42;          // metres: width of a column, from one hero to the next; units of the floor; degrees the view looks down
+    /// <summary>Metres the picture is high: on a narrow field more, so that all three columns are seen.</summary>
+    static float SeenM => Mathf.Max(4.3f, 6.35f * FieldH / FieldW);
     static readonly Vector3 Away_ = new(400, 0, 0);
     GameObject stage; Camera eye; RenderTexture seenField; Slab fieldOn, mark; RectTransform fieldAt, floor_; int refused; float refusing;
     static float LaneMid(int column) => (2 - column) * LaneM - .45f;          // column 1 at the right, next to the enemies
@@ -159,7 +155,7 @@ public partial class Hud
     /// <summary>A tap on a hero of the field: she is meant, or changes places with the one who was meant before.</summary>
     void Touch_(Card k)
     {
-        if (fresh_ is { } job) { Bring(job, 0, k); return; } if (picked != null && picked != k) { Change(picked, k); return; }
+        awaits = 0; if (picked != null && picked != k) { Change(picked, k); return; }
         picked = picked == k ? null : k; Mean(); Tell(picked == null ? Said("team.hint") : Said("team.choose", k.kit.hero));
     }
     /// <summary>The finger lets go: on another hero they change places, over a column she goes there, off the field she leaves the team, unless she is the last.</summary>
@@ -175,8 +171,8 @@ public partial class Hud
     void Mean()
     {
         Job? job = picked?.job ?? fresh_; int slot = picked?.slot ?? Mathf.Max(0, Array.FindIndex(Progress.Team, j => j == null));
-        for (int c = 1; c <= Formation.Columns; c++) { bool open = job is not { } j || Formation.Allowed(j, c), good = open && job != null; lanes[c].plate.color = good ? A(Gold, .16f) : open ? A(White, .06f) : new Color(0, 0, 0, .28f); lanes[c].sign.enabled = !open; }
-        foreach (var k in cards) k.name.color = k == picked ? Gold : White; foreach (var (who, (ring, many)) in choices) { ring.enabled = fresh_ == who; int n = 0; foreach (var k in cards) if (k.job == who) n++; many.text = n == 0 ? "" : n == 1 ? "\u2022" : "x" + n; }
+        for (int c = 1; c <= Formation.Columns; c++) { bool open = job is not { } j || Formation.Allowed(j, c), good = open && (job != null || awaits == c); lanes[c].plate.color = good ? A(Gold, .16f) : open ? A(White, .06f) : new Color(0, 0, 0, .28f); lanes[c].sign.enabled = !open; }
+        foreach (var k in cards) k.name.color = k == picked ? Gold : White; foreach (var who in marks_.Keys) Marked(who); many_.text = cards.Count + " / " + Progress.Team.Length;
         if (picked != null && !picked.held) Mark(picked.goal, Gold); else if (picked == null) Unmark();
     }
     void Mark(Vector3 at, Color c) { mark.enabled = true; mark.color = c; mark.rectTransform.anchoredPosition = new Vector2(at.x, at.z) / Unit_; }
