@@ -41,6 +41,17 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - Can [heal:heal] the team.
 ! Put your healer in column 3, behind the others.
 
+## Twinsoul | supporter
+^ job:Supporter
++ Range: melee and long
++ Hits first: each sister her own way
++ Moves: runs, dashes
+= Two sisters fight as one hero, in one place of the team.
+= Eva goes for those who fight from afar. Mor shoots assassins first.
+= When one falls, the other takes her true form: wolf or angel.
+- Both steal life, and a hit on one also hurts the other.
+! Each sister fills her own mana for her own ultimate.
+
 ## Assassin | assassin
 ^ job:Assassin
 + Range: melee
