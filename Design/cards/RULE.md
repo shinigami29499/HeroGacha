@@ -17,7 +17,7 @@ Card 720 x 1008 (5:7). Guide picture: `waiting/mark-guide.png`; laid over every 
 - A head may be off by 4 pixels at most.
 - Evamor: Eva's head is on the mark, Mor stands behind her.
 - **The picture model never decides the place.** Each hero is drawn larger than the card, with room on all sides. The eyes, the top of the hair and the chin are measured once in the big picture and written into `mark.json`. `python mark.py cut` cuts the card, `check` finds the eyes again by their colour and says how far each head is off, `guide` lays the frame over all of them.
-- The hero page, the story scene and the face pictures are cut from the same big picture by the same mark.
+- The hero page and the story scene get their own standing drawings, never a piece cut out of a card (section 5).
 
 ## 2. The style: Lielle's picture
 
@@ -49,3 +49,14 @@ The standard is the first picture of the owner's sheet, `D:\AnimeArt\HeroGacha\r
 | Hero | Base | Mended |
 |---|---|---|
 | Lielle | `rapier/jobs/drafts2.json`, job `rapier2-hush`, seed 24, 832 x 1472, second pass 1.5 | rim and rapier in Flow with Nano Banana 2.1; `cards-xl/lielle_big.py`, `lielle_hilt.py` |
+
+## 5. The standing drawing for the hero page
+
+Owner, 29 December 2026: "Art card look bad whn cut out to plcae in hero". A card is a painting with a ground; it is never cut out.
+
+- **A drawing of its own** from the same recipe: the whole figure from the hair to the boots, room on every side, nothing cut off.
+- **No effects** in the figure or at the edge: no fire, water, halo, petals or glow. If one is wanted, it is a separate layer.
+- **Plain green ground**, because no hero wears green. Jobs: `D:\AnimeArt\HeroGacha\cards-xl\jobs\stand.json`.
+- **Cut** with `cards-xl\cut_stand.py`: it measures how much of the green shines through each pixel and takes that share out, also between the strands.
+- **One canvas for all**, 1100 x 2300: middle between the eyes at x 550, y 332, head 270 high.
+- **Look before handing over:** the script lays the figure on dark and on light, shows four places of the edge enlarged, and counts green pixels that are left.
