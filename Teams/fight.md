@@ -6,7 +6,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
 - **Running programs, monitors, workers:** none. The main folder was given back on `main`, without a lock of ours, Unity open (29 December 2026, 08:23). Unity stays open at the end of a turn (owner).
 
-## Now (29 December, 14:50): this beats everything older below
+## Now (29 December, 15:05): this beats everything older below
 
 Orders of the main session, in this order: unlock every hero (done), the rule for the team page (done), the rules for recruiting (done), the balance (handed over), Evamor playable (waits for Unity). Rules for this lead: simulator only, no Unity, one dotnet build at a time, at most four simulators at once and one while a release builds. Free hand, nothing waits for a yes.
 
@@ -16,13 +16,13 @@ Orders of the main session, in this order: unlock every hero (done), the rule fo
 | `claude/balance-126` | `2e092cbe` | columns with an effect, at most three in a column, stronger chapters 3 to 8, the texts for it | out in 1.26.4 |
 | `claude/celestia-stance` (Motion) | `5b4b61db` | all of `claude/evamor-join` with Motion's light trails, run in Unity without an exception | handed to the release lead for 1.27 |
 | `claude/lin-alone` | `cfe8f3cf` | the first story fight is Lin's alone (`Trial.Rule.alone`, `Design/CHAPTERS.md`, check `night`), 1.27 joined | with the Interface lead: ships in one commit with the waiting places and the Story lead's `chapters.txt`, never before them |
-| `claude/evamor-join` | newest | on top of `5b4b61db`: Mor steps up when Eva has nobody to fight | being measured, see below |
+| `claude/evamor-join` | `d223200b` and one simulator commit | on top of `5b4b61db`: Mor steps up while Eva has nobody to fight | offered to the release lead for 1.27 if the build had not begun, otherwise for the next version; not run in Unity |
 | `claude/gacha-rules` | `d2e34ccf` | recruiting: ranks, wish, guaranteed draw, stars (`ProgressDraws.cs`, `Amounts.cs`), with all of `claude/evamor-join` in it | with the Interface lead for the new page; must not ship without it |
 
 - **Main 1.26.4 is joined** into `claude/evamor-join` (`5928bcb5`) and `claude/gacha-rules`; the part "columns" of the play check is corrected there, not yet run in Unity.
 - **Checked, 13:30:** all 26 checks of the joined Evamor branch are right, except the known line of `locks`. Five stars are worth about seven levels (`game-rules.md`).
-- **Eva stands idle** (Motion, in Unity): nobody comes within 2.8 m of Mor, so she has somebody to fight only 35 to 38 % of the time. She may not leave Mor (owner: "always walk together"), so Mor steps up instead. Always nearer costs wins (chapter 5: 71 to 50 %, chapter 8: 75 to 60 %, 48 fights each); nearer only while Eva has nobody is being measured (`Logs/sim/pair`).
-- **Next:** (1) Settle the pair, then `merge_ready` for the version after 1.27. (2) When 1.27 is out: one short READY to the main session that says what to look at. (3) Join it into `claude/gacha-rules` again. (4) Mend what the Interface lead finds in Unity about Lin's night and the standing models.
+- **Eva stood idle** (Motion, seen in Unity): solved. She may not leave Mor (owner: "always walk together"), so Mor steps up to 2.8 m while Eva has nobody, and Eva fights within 3.2 m of Mor. She has somebody to fight 57 to 60 % of the time, before 33 to 35 %. AUTO wins 65 and 67 % of chapters 5 and 8. Mor turns round as often as before, 12 to 14 times a minute (`Design/EVAMOR.md`).
+- **Next:** (1) When 1.27 is out: one short READY to the main session that says what to look at. (2) Then join `claude/evamor-join` into `claude/gacha-rules` and `claude/lin-alone`. (3) Ask Motion whether the first round looks right in Unity with the new rule. (4) Mend what the Interface lead finds in Unity about Lin's night and the standing models.
 - **Asked of others:** the UI writer has the list of Evamor's playground buttons (`playground.txt`). The Model lead rebuilds Eva and draws Mor anew, VFX and sounds come later: all of it is swapped in when it is there.
 - **Known and not from us:** `daze` 16, `locks` 1 and `holy` (name of the healer in a mixed team, and in 2 to 3 of 60 fights a weak push of the vow) show the same lines on `main`.
 - **Where to read:** `Design/COLUMNS.md`, `Design/CHAPTERS.md`, `Design/EVAMOR.md`, `Teams/confirmed/game-rules.md` (recruiting).
