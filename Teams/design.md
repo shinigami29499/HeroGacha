@@ -4,6 +4,8 @@
 
 **Batch (30 December):** Evamor's card, Celestia's card with much less cloth, then the six item pictures and the place behind the draw. Nothing for 1.30. Nano Banana 3 did not work on 30 December ("API key not valid"), so cards are painted on this PC.
 
+**Owner on Lin's model face, 30 December** (`D:/AnimeArt/HeroGacha/work/lin-model/face-2026-12-30/owner-correction.webp`, red is wrong, green is wanted): 1 a round, smooth U-shaped jaw, not a pointed V; 2 the chin higher, so the neck shows between chin and collar; 3 a small simple nose mark, no shaded wedge from the battle camera. Beats the Design lead's earlier ruling of a pointed chin.
+
 **Owner, 30 December, to the Design lead:** "let vemor to carry and double blade fit assasin type". Read as: Evamor carries the bow and the double blades, and the blades are of an assassin's kind (short, curved, one in reverse grip), not long swords. Model, Motion and VFX need to know.
 
 **Held by:** Claude session "Hero Gacha Design lead" (`local_d49bb8ef-437d-427a-9436-388134321514`), branch `claude/design-lead-5-d3b089`, folder `.claude/worktrees/design-lead-5-d3b089`, under the coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`, since 29 December 2026, 21:40. Taken over from the Copilot Design lead (`hand4-fsocp-design-lead-art-compress`). The older "Held by" lines below are history.
