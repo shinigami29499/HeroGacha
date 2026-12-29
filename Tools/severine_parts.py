@@ -203,12 +203,11 @@ first = len(V); add([on(x, y, -.003) for x, y in rim_] + [on(x * .94, y * .94, .
 tube([on(x, y, .0015) for x, y in rim_], .0024, "steel", HEADW, sides=4, closed=True); spark(on(0, 0, .0035), o, .0165, .0040, "steel", HEADW, 4, .22)
 for s in (1, -1):
     for i in range(4): a_, b_ = on(s * (.0165 - .0014 * i), .0045 - .0052 * i, 0), on(s * (.0370 - .0055 * i), .0100 - .0072 * i, -.004); tube([a_, a_.lerp(b_, .5) - e2 * .0010, b_], lambda t: .0026 * (1 - .75 * t), "steel", HEADW, sides=4)
-# a small clip with a tag and a ring at her left
-q0 = cap(.80, high(.060, .80), 1.21, .003); q1 = cap(.80, high(.014, .80), 1.03, .008); link(q0, (q1 - q0).normalized(), e1, .0085, .0072, .0030, "steel", HEADW); link(q0.lerp(q1, .36), (q1 - q0).normalized(), e1, .0080, .0056, .0030, "iron", HEADW); link(q0.lerp(q1, .68), (q1 - q0).normalized(), e1, .0088, .0054, .0030, "steel", HEADW)
 # the chain trim at her right: along the band, then one loop over the braid
 def chained(points, long__, wide_, r_):
     ways = [points[i + 1] - points[i] for i in range(len(points) - 1)]
     for i, w_ in enumerate(ways): c_ = points[i].lerp(points[i + 1], .5); link(c_, w_.normalized(), (c_ - MID).normalized() if i % 2 else (c_ - MID).normalized().cross(w_.normalized()), long__, wide_, r_, "steel", HEADW)
+chained([cap(.80, high(h, .80), k, .006) for h, k in zip(np.linspace(.062, .010, 6), np.interp(np.linspace(.062, .010, 6), (.010, .020, .026, .040, .056, .070), (1.0, 1.0, 1.03, 1.12, 1.20, 1.225)))], .0112, .0066, .0031)          # a short chain on the front of the crown, at her left
 chained([cap(-a, -.004 - .010 * math.sin(math.pi * (a - .70) / .80), 1, .013) for a in np.linspace(.70, 1.50, 8)], .0112, .0066, .0031)
 hang = [cap(-1.50, -.004, 1, .013).lerp(cap(-2.30, -.004, 1, .020), t) + U((-.016 * math.sin(math.pi * t), 0, -.034 * math.sin(math.pi * t))) for t in np.linspace(0, 1, 10)]; chained(hang, .0112, .0066, .0031)
 root_ = skull(-deg(128), deg(6), .016); tip_ = root_.lerp(U((-.232, .150, 1.532)), .46); tube([root_, root_.lerp(tip_, .34), root_.lerp(tip_, .60), root_.lerp(tip_, .66), tip_], lambda t: .0050 * (1 - t) ** .8 + .0008 + .0045 * bump(t, .58, .045), "iron", HEADW, sides=6)
