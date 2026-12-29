@@ -8,7 +8,7 @@ Held by: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f` (release lead, O
 
 Version commit `6fec3ff3` on `main`, pushed. APK 99 MB and Windows 95 MB, in Drive `HeroGacha/Latest` and `App versions/1.26.2 (2026-12-29)`; the download address answers 1.26.2. In it: `claude/interface-lead-4` `68556c7f` (smaller interface, story talk in the temple court, hero page, title and result screens), `ASSETS.md` line for `court.png`. Looked at in Unity before the build: team page, team columns by dragging (`touch teams,buttons and menus` and `columns`, one known `WRONG`, "moving row"). **Not tried:** a phone, the Windows version. `court.png` is stored raw (10 MB in the APK); compressing it is the Interface lead's.
 
-**Queue now:** 1. Design (heavy lock only, tells us when a block ends). 2. VFX (`claude/vfx-lead-4` `ecef0ed3`, Unity; send a `handoff`; goes out in the release after). 3. Interface sounds (`claude/sound-surroundings` `b3c43118` or newer, Unity).
+**Queue now:** 1. VFX (`claude/vfx-lead-4`, Unity, has the window). 2. Design (heavy lock only, about 15 minutes, send a message). 3. Interface (`claude/interface-realms`: sounds and story pages, one Unity turn; send a `handoff`). After that the Sound lead's turns.
 
 **Memory:** before both builds of the day less than 6 GB was free. Stop Unity's asset import worker and end the processes of idle leads whose work is committed (their chats come back with the next message).
 
