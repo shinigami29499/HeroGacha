@@ -201,7 +201,7 @@ The game's own soundtrack, Afterquiet. One tune goes through all of it: up from 
 
 - Under a great sound the music steps back like the surroundings; in the pause it is half as loud.
 - In a fight it lies about 11 dB under its file at the first volume, so that blows stay clear. By measurement only the button and a blow on the Fire Dome come close to being covered.
-- It has its own volume, `Saved.Music`, first value 0.7. The row in the settings is still to come from the Interface lead.
+- It has its own volume, `Saved.Music`, first value 0.7. Its row in the settings is called "Music".
 
 ## Before a recording goes in
 
