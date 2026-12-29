@@ -72,7 +72,7 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 ## Limits and models
 
 - **Standing yes:** commit, push, releases, closing old sessions.
-- **Release guard, Isveig:** ship only `Assets/Isveig` from `c6f9e687` (`claude/great-jepsen-5dbf3f`) or later, the covered body with the grown face (Design lead: face 8, likeness 7.5). Older copies on other branches hold the open shirt. `Assets/Severine` from `fc7eacc1` is withdrawn.
+- **Release guard, Isveig:** ship only `Assets/Isveig` from `c6f9e687` (`claude/great-jepsen-5dbf3f`) or later, the covered body with the grown face (Design lead: face 8, likeness 7.5). Older copies on other branches hold the open shirt. `Assets/Severine`: only `b5c9331c` or later (Design lead: face 8, likeness 7.5; covered), never `fc7eacc1` or the Nashira worker's copy.
 - **Usage** (owner, 30 December, going to sleep): "Let all run". No lead is stopped for weekly usage (69% then).
 - **Overnight** (owner: "okay i sleep . just work. do not ask anything more"): ask nothing, choose and go on. Queued: after 1.31, merge and push, tell the leads Unity is free, ship the next versions as batches come READY; first new heroes R1, T1, M1 (Design, then Model, Motion, Fight); soundtrack (`Teams/confirmed/soundtrack.md`, half the Flow credits at most).
 - **For the morning:** the soundtrack needs the owner to sign in at https://www.flowmusic.app/ in the built-in browser of the Sound lead's session (the connected Chrome is the company machine, which blocks the site). Nothing spent; licence allows game use; track plan in `Teams/sound.md` (`8ab2869c`).
