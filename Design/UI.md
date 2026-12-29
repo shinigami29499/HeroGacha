@@ -13,6 +13,17 @@ Owner: "Also the ui is better. But i am the kind of guy who dknt like big ui, bi
 
 Sizes named further down were written for a sheet 1080 high. They are units now: 100 there is 80 on the glass.
 
+## Where a hero stands (owner, 29 December 2026): a lasting rule
+
+Owner, with three pictures of the hero page from the phone: "Also diff postion see?".
+
+- **One rule for every hero on every page:** the eyes at 330 of 1080, the head 270 high, the face at the same spot, cut by the lower edge. In code `EyeLine`, `HeadHigh`, `Hung` and `Staged` in `Assets/Game/HudBook.cs`. The story scene uses the same measures with its own two places.
+- **Each drawing is measured once** (`Measures`: size, middle between the eyes, height of the head). A new hero needs a line there and no place of her own.
+- **Nothing lies over her:** no name panel, no line of speech, no buttons over her head. On the hero page all of that stands at the right: name with element and class, title, what she does, what she says behind a short orange line, then the numbers and skills.
+- **No slabs and no large ring lines behind her.** The ground alone carries her colour. A chapter without a hero shows only its number.
+- "Level up" is the small orange button, the tabs, numbers and faces are smaller.
+- All three laid over each other: `D:/AnimeArt/HeroGacha/interface/small/heroes-overlaid.jpg`.
+
 ## The story scene (owner, 29 December 2026)
 
 Owner: "Ex the story chat ui not very emersive". One is in the scene now, not in front of a chat over a fight. Code: `Assets/Game/HudScene.cs`.
