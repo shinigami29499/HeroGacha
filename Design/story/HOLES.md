@@ -57,17 +57,20 @@ The owner named them early on, but the new story does not place them. The world 
 
 **Question: are they still part of the world, and when do monsters first appear?**
 
-## Second pass, 29 December 2026: Argenmere and the Holy Council
+## Second pass, 29 December 2026: the two kingdoms and Lin's ember
 
-Numbers 6, 7 and 8 are mended for now in the text, each open to the owner. Numbers 9 to 12 are open. Nothing a player reads touches them.
+Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner. Numbers 10 to 12 and 15 are open.
 
-- **6. Which kingdom is Celestia's?** Her background has always said "high priestess of the kingdom", without a name. The owner's three lines can also mean that the Council stands apart from the silver kingdom. We took one kingdom for both, because then no finished text is wrong. If the Council belongs elsewhere, it moves out of the lake, and "the kingdom" in her background needs a name.
+- **6. Which kingdom is Celestia's?** Her background has always said "high priestess of the kingdom", without a name. The owner named a silver kingdom and a Holy Council, and then spoke of "2 kingdom". Mended: the second one is the Council's land, Orisande, and it is Celestia's.
 - **7. Why did a peaceful world need assassins?** The world was at peace until a hundred years ago. Mended: the stair in the palace is only as old as the chaos.
 - **8. Why is the lantern of Celestia's own temple the last one,** when she set out from home? This was a hole in our own scenes. Mended: she first walked to the far end and lights the way back.
-- **9. Lielle and Celestia live in one kingdom and meet as strangers in chapter 3.** It holds, because the palace keeps Lielle secret. Our old idea that the two had met at court no longer fits and has left `IDEAS.md`.
-- **10. Who paid Lielle for Celestia's life?** With a palace and a Council in the story, players will suspect one of the two. The text accuses neither. **Question: is it one of them, or somebody else?**
-- **11. Which war took Lin's family?** Now that there is a kingdom with a name, people will ask whether it fought in that war. **Question: was it Argenmere's war?** Lin's village is on the old road, and we do not say in which land it lies.
+- **9. Lielle and Celestia meet as strangers in chapter 3.** This holds: they come from two kingdoms, and the palace keeps Lielle secret. Our old idea that they had met at court has left `IDEAS.md`.
+- **10. Who paid Lielle for Celestia's life?** She was trained in the palace of Argenmere, and Celestia is the high priestess of its old enemy. So players will now suspect the palace. The text does not accuse it. **Question: is it the palace, somebody in the Council, or somebody else?**
+- **11. Celestia's own land fought in the war that took Lin's family.** Celestia and Lin were both too young to have a part in it, but Lin may not know it yet, and it could stand between them one day. **Question: do we use that later, or was it another war?**
 - **12. What does the Council know?** It keeps watch for the god of the prophecy and knows only the tale that everybody knows. It is only a hundred years old, so nobody in it was there. When the owner tells the later chapters, they must decide what the Council does then. Until then nothing more is written about it.
+- **13. The magic left the world, so how could an ember of the first fire remain?** Mended: it was too small to be missed, and it slept, as Eva and Mor did. What it was without magic was only a warm place in the ash.
+- **14. How can a blessing kill the one who raised her?** Mended: the ember meant well and did not know its own strength. This also explains the "!" line of chapter 6, in which the Unquiet want "the old fire that still glows where Lin's house stood". No scene had to be changed.
+- **15. Who lit the first fire?** The text only says that there was one. It must have been the gods or the goddess, and that touches the later chapters, so it stays unsaid. **Question for later: whose fire does Lin carry?**
 
 ## The three backgrounds
 

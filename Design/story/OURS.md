@@ -83,9 +83,9 @@ The owner's own: soldiers like those in the picture, and monsters for us to inve
 
 The page adds nothing to the story of the gods, and no chapter names these enemies yet.
 
-## Argenmere and the Holy Council
+## Argenmere, Orisande and the village on the border
 
-The owner's own: a silver kingdom, whose name we choose; "Lielle mage"; a Holy Council with Celestia ("Holy concil celes"), 29 December 2026. That "Lielle mage" means "the home of Lielle and of the mage, Nashira" is the coordinator's reading. The rest is ours. The texts are in [WORLD.md](WORLD.md), "The realms".
+The owner's own: a silver kingdom, whose name we choose; "Lielle mage"; a Holy Council with Celestia ("Holy concil celes"), 29 December 2026. That "Lielle mage" means "the home of Lielle and of the mage, Nashira" is the coordinator's reading. Later the same day: Lin's village on the border of two kingdoms, and the blessing of the ember spirit of the first fire. The rest is ours. The texts are in [WORLD.md](WORLD.md), "The realms".
 
 | | Ours | If the owner says no |
 | --- | --- | --- |
@@ -93,8 +93,16 @@ The owner's own: a silver kingdom, whose name we choose; "Lielle mage"; a Holy C
 | 44 | A lake in the middle, silver in the hills, people who polish everything, and the saying "what shines is good" | The first two paragraphs are written again |
 | 45 | Lielle's palace is the palace of Argenmere, and Nashira's town lies in its hills | The last two paragraphs go; the heroes' own texts do not name the kingdom |
 | 46 | The palace began to train assassins only when the chaos came, because the world was at peace before | "Since those days" goes |
-| 47 | "The kingdom" whose high priestess Celestia is, is Argenmere | See `HOLES.md`, 6 |
-| 48 | The Council sits across the lake from the palace, and neither rules the other | The second paragraph on the Council |
-| 49 | The Council was founded a hundred years ago, to wait for the god of the prophecy | The first paragraph on the Council |
-| 50 | The empty chair | Three sentences and the one line |
-| 51 | Celestia set out because she could not wait, and began at the far end of the road. So her own temple comes last, as in chapter 8 | The last paragraph; the scenes stay |
+| 47 | The second kingdom is the land of the Holy Council, so "the kingdom" whose high priestess Celestia is, is Orisande. The owner named only the Council | See `HOLES.md`, 6 |
+| 48 | The name Orisande, and "the Waiting Kingdom" | Another name goes in at each place |
+| 49 | The last king laid his crown on the throne for the god of the prophecy, and the Council has cared for the land since then | The first paragraph on Orisande and its one line |
+| 50 | The two kingdoms were once at war with each other, and neither says who began it. That was the war that took Lin's family; the war itself is the owner's | The second paragraph on Orisande, and "the war" in Lin's part becomes "a war" |
+| 51 | Celestia set out because she could not wait, and began at the far end of the road. So her own temple comes last, as in chapter 8 | The last paragraph on Orisande; the scenes stay |
+| 52 | Each kingdom's maps show the village in the other one | Two sentences |
+| 53 | Every fire was lit from the first fire. It went out with the magic, all but one ember, which slept under the house of Lin's teacher | The second paragraph of Lin's part |
+| 54 | The ember chose Lin because she is kind to small things. That she loves them is the owner's | One sentence |
+| 55 | The blessing killed her teacher because the ember gave all of it at once and had forgotten its own strength. That her fire did it is the owner's | Two sentences |
+| 56 | Lin does not know that it was a blessing. She believes the village, which called it a curse | Two sentences. The scenes stay, because there she fears her fire |
+| 57 | The ember is still with her, is sorry, and cannot speak | The last two sentences |
+
+An earlier version of the same day had one kingdom for all, with the Council in a white hall across the lake and an empty chair at its table. It was replaced when the owner spoke of two kingdoms.

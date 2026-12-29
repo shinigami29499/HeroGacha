@@ -88,7 +88,11 @@ Owner, 29 December 2026: "Add story for silver kingdom name ur choice". Our choi
 
 Three quick web searches on 29 December 2026 found nothing called Argenmere or Argentmere. No trademark search was done. A game called *Silver Palace* has been announced, with a city that one source calls Silvernia, so no text of ours says "Silver Palace". The kingdom may be called "the Silver Kingdom".
 
-**The Holy Council** is the owner's own name and stays as it is.
+## The second kingdom: Orisande
+
+Owner, 29 December 2026: "Lin com from village at border of 2 kingdom". The second kingdom is the land of the Holy Council. Our choice is **Orisande** (OR-i-sand), made up by us from *orison*, an old word for a prayer, with the ending of names like Melisande. It also begins like *or*, the gold of heraldry, beside *argent*, the silver in Argenmere. One quick web search the same day found nothing with this name; no trademark search was done.
+
+**The Holy Council** is the owner's own name and stays as it is. Lin's village has no name, and the ember spirit has none either.
 
 ## Lin and Celestia
 
