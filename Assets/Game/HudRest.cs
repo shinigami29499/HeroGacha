@@ -10,7 +10,7 @@ using UnityEngine.UI;
 public partial class Hud
 {
     const float Restless = 1;                        // seconds at the full rate after the last finger
-    Camera dimmed; int dimMask; bool dimPost; AntialiasingMode dimEdges; float touched;
+    Camera dimmed; int dimMask; bool dimPost; float touched;
     readonly List<ScrollRect> lists = new();
 
     /// <summary>A page is fully there and nothing of the fight is seen.</summary>
@@ -19,8 +19,8 @@ public partial class Hud
     void Bare(bool on)
     {
         if (on == (bool)dimmed) return; var cam = on ? Camera.main : dimmed; if (!cam) return; var data = cam.GetUniversalAdditionalCameraData();
-        if (on) { dimmed = cam; dimMask = cam.cullingMask; dimPost = data.renderPostProcessing; dimEdges = data.antialiasing; cam.cullingMask = 0; data.renderPostProcessing = false; data.antialiasing = AntialiasingMode.None; }
-        else { dimmed = null; cam.cullingMask = dimMask; data.renderPostProcessing = dimPost; data.antialiasing = dimEdges; }
+        if (on) { dimmed = cam; dimMask = cam.cullingMask; dimPost = data.renderPostProcessing; cam.cullingMask = 0; data.renderPostProcessing = false; data.antialiasing = AntialiasingMode.None; }
+        else { dimmed = null; cam.cullingMask = dimMask; data.renderPostProcessing = dimPost; data.antialiasing = Quality.Now.edges; }
     }
 
     /// <summary>Once a picture, after the pages have moved.</summary>
@@ -38,13 +38,13 @@ public partial class Hud
         return Mouse.current is { } mouse && (mouse.leftButton.isPressed || mouse.scroll.ReadValue() != Vector2.zero);
     }
 
-    /// <summary>Whether something on the page moves by itself. Every new movement of a page belongs here.</summary>
+    /// <summary>Whether something on the page moves by itself. Every new movement of a page belongs here, except the calm one behind it (HudLife.cs): 30 pictures a second are enough for that.</summary>
     bool Moving()
     {
         static bool Comes(CanvasGroup g) => g && g.gameObject.activeInHierarchy && g.alpha < 1;
-        if (Fading || reels.Count > 0 || sceneMoves || slides.Count > 0 || tip != null && Comes(tipFade) || Touches.Alive > 0 || Comes(helpFade) || Comes(paneFade)) return true;          // reels: the moving cards
+        if (Fading || reels.Count > 0 || sceneMoves || Settling || drawBeat != Beat_.None || tip != null && Comes(tipFade) || Touches.Alive > 0 || Comes(helpFade) || Comes(paneFade)) return true;          // reels: the moving cards
         foreach (var n in notices) if (n.at && Comes(n.fade)) return true;
-        if (team && team.gameObject.activeSelf) foreach (var k in cards) if (k.held || k.at.anchoredPosition != k.goal) return true;
+        if (stage && gallery && gallery.gameObject.activeSelf && Walking) return true;
         pages.GetComponentsInChildren(false, lists); foreach (var list in lists) if (list.velocity.sqrMagnitude > 1) return true;          // a list that glides on
         return false;
     }

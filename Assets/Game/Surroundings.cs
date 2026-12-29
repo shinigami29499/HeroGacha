@@ -29,7 +29,7 @@ public class Surroundings : MonoBehaviour
     void Update()
     {
         if (away) return; float dt = Mathf.Min(Time.unscaledDeltaTime, .1f); bool on = Sound.On; float master = on ? Sound.Volume * around : 0;
-        var place = Beds.Where(Hud.Page, ref under); var want = Beds.Mix(place, Weather.Kind); step = Mathf.MoveTowards(step, Sound.Great ? Cues.Under : 1, dt * 1.5f);
+        var place = Beds.Where(Hud.Page, ref under); var want = Beds.Mix(place, Weather.Kind); step = Mathf.MoveTowards(step, Sound.Breathless ? 0 : Sound.Great ? Cues.Under : 1, dt * (Sound.Breathless ? 10 : 1.5f));
         for (int i = 0; i < beds.Length; i++)
         {
             float to = master > 0 ? want[i] : 0; var v = beds[i];

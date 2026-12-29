@@ -84,7 +84,7 @@ public static partial class HolyArt
     // ---------------------------------------------------------------- loose things: feathers, small petals, motes
 
     struct Flake { public Vector3 at, way; public float age, life, size, spin, own, sway; public int kind; }          // kind: 0 feather, 1 petal, 2 mote
-    static readonly Flake[] flakes = new Flake[110]; static float dice = 1, clock;
+    static readonly Flake[] flakes = new Flake[200]; static float dice = 1, clock;
     static float Dice(float a, float b) { dice = (dice + 1.37f) % 9973; return a + (b - a) * R(dice); }
     public static int Loose { get { int n = 0; for (int i = 0; i < flakes.Length; i++) if (flakes[i].life > 0) n++; return n; } }
 
@@ -95,7 +95,7 @@ public static partial class HolyArt
     /// <summary>Some of them leave a place in all directions.</summary>
     public static void Scatter(Vector3 at, Vector3 way, int feathers, int petals, int motes, float wild, float spread, float life = 1.1f)
     {
-        int n = feathers + petals + motes; for (int i = 0; i < n; i++)
+        motes = Mathf.RoundToInt(motes * Quality.Now.rich); int n = feathers + petals + motes; for (int i = 0; i < n; i++)
         {
             float a = Dice(0, 6.283f), r = Dice(.3f, 1); var d = Side(a) * r + Vector3.up * Dice(-.1f, .9f); int kind = i < feathers ? 0 : i < feathers + petals ? 1 : 2;
             Drop(kind, at + Side(a) * (spread * r), way * Dice(.5f, 1.1f) + d * wild, kind == 0 ? Dice(.12f, .19f) : kind == 1 ? Dice(.05f, .08f) : Dice(.028f, .05f), life * Dice(.75f, 1.25f));

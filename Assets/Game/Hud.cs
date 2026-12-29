@@ -23,7 +23,7 @@ public partial class Hud : MonoBehaviour
     class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc, crush, dark, edge; public Fighter who; public Toll toll; public Sheen sheen; public Ward ward; public CanvasGroup fade, held; public Badges signs; public Text name; public int seen; }
     Canvas glass; readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
     readonly Slab[] nodes = new Slab[5]; RectTransform wayLine, wayAt, roundAt; Text autoWord; int ways = -1, saidRound = -1; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound; Text best, small, callName, callWho, menuSub;
-    RectTransform fight, over, texts, menu, gallery, book, team, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
+    RectTransform fight, over, texts, menu, gallery, book, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
 
     void Awake()
     {
@@ -33,18 +33,18 @@ public partial class Hud : MonoBehaviour
         over = (RectTransform)Sheet("Bars", 0).transform; texts = (RectTransform)Sheet("Texts", 1).transform; Print.Begin(texts, icons, heavy); var main = glass = Sheet("Fight", 2); main.gameObject.AddComponent<GraphicRaycaster>();
         // The fades reach to the edge of the glass.
         var low = Whole(main.transform, "Low"); low.anchorMax = new Vector2(1, 0); low.sizeDelta = new Vector2(0, 350); low.pivot = new Vector2(.5f, 0); low.anchoredPosition = Vector2.zero; Flat(low, A(Night, 0)).Foot(A(Night, .985f)).Ramp(0, .62f).free = true; var high = Whole(main.transform, "High"); high.anchorMin = new Vector2(0, 1); high.sizeDelta = new Vector2(0, 170); high.pivot = new Vector2(.5f, 1); high.anchoredPosition = Vector2.zero; Flat(high, A(Night, .62f)).Foot(A(Night, 0));
-        fight = Safe(main); var top = Sheet("Pages", 3); top.gameObject.AddComponent<GraphicRaycaster>(); pages = top.transform; Touches.On(Sheet("Touches", 9)); Top();
+        fight = Safe(main); var top = Sheet("Pages", 3); top.gameObject.AddComponent<GraphicRaycaster>(); pages = Tap.Pages = top.transform; Touches.On(Sheet("Touches", 9)); Top();
     }
     void OnDestroy() { StoryRun.Ended -= Heed; Voice.Spoken -= Spoke; if (blur) blur.Release(); if (frost) frost.Release(); if (former) former.Release(); Rolled(); EndLoop(); }
 
     void Top()
     {
         // Round, and the way to the next giant: five points on a line.
-        roundAt = At(fight, 34, 22, 120, 76); Word(At(roundAt, 0, 0, 90, 22), "ROUND", 19, Dim, thick: true); round = Number(At(roundAt, 0, 26, 120, 50), "1", White); wayAt = At(fight, 0, 0, 500, 100);
+        roundAt = At(fight, 64, 34, 120, 76); Word(At(roundAt, 0, 0, 90, 22), "ROUND", 19, Dim, thick: true); round = Number(At(roundAt, 0, 26, 120, 50), "1", White); wayAt = At(fight, 0, 0, 500, 100);
         var way = At(wayAt, 150, 58, 300, 30); wayLine = Flat(At(way, 14, 13.5f, 204, 3), A(White, .28f)).rectTransform; for (int i = 0; i < 5; i++) { float d = i == 4 ? 34 : 18; nodes[i] = Flat(Box(way, Corner, 14 + i * 51, -15, d, d), White).Round(d / 2); } giant = Sign(Box(way, Corner, 218, -15, 25, 25), "skull", Night);
         Balance_(); best = Word(At(wayAt, 316, 20, 220, 28), "", 21, Dim);
-        RectTransform Button(float x, string name, Action act) { var r = Box(fight, Vector2.one, x, 0, 144, 144, Vector2.one); places[name] = r; OnTap(Flat(r, Clear), act); return r; }
-        var m = Button(0, "pause", () => Open("pause")); Sign(Box(m, Mid, 0, 0, 58, 58), "pause", White); fightMark = Flat(Box(m, Mid, 30, 26, 18, 18), Fire).Cut(9); fightMark.gameObject.SetActive(false); Flat(Box(fight, Vector2.one, -144, -72, 2, 34), A(White, .35f));
+        RectTransform Button(float x, string name, Action act) { var r = Box(fight, Vector2.one, x - 24, -6, 144, 144, Vector2.one); places[name] = r; OnTap(Flat(r, Clear), act); return r; }
+        var m = Button(0, "pause", () => Open("pause")); Sign(Box(m, Mid, 0, 0, 58, 58), "pause", White); fightMark = Flat(Box(m, Mid, 30, 26, 18, 18), Fire).Cut(9); fightMark.gameObject.SetActive(false); Flat(Box(fight, Vector2.one, -168, -78, 2, 34), A(White, .35f));
         var a = Button(-144, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, 0, 0, 52, 52), A(Sky, .75f)).Round(26).Soft(20); autoSign = Sign(Box(a, Mid, 0, 10, 58, 58), "auto", White); autoWord = Word(Box(a, Mid, 0, -34, 92, 24), "AUTO", 20, White, TextAnchor.MiddleCenter, true);
         var s = Button(-288, "speed", () => { Fx.Speed = Fx.Speed > 1 ? 1 : 2; Saved.Speed = (int)Fx.Speed; }); pace = Number(Box(s, Mid, 0, 0, 64, 32), "x1", White, .5f);
         // The new round, large in the middle for a moment.
@@ -61,18 +61,16 @@ public partial class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one) return; if (Page == "end") { one.ToHome(); return; } if (Page == "play") { Quit(); return; } if (Page == "scene") { one.SceneBack(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } if (Page == "recruit" && one.pulled != null) { one.pulled = null; Open("recruit"); return; } if (Page is "title" or "home") { Background(); return; } Open(Page switch { "team" => one.cameFrom, "hero" => "heroes", "chapter" => "chapters", "pause" => "", "play" => "", "raise" or "skill" => "hero", "card" => one.cardFrom, "members" => "team", "result" => "chapters", "chapters" or "recruit" or "items" or "shop" or "missions" or "mail" or "heroes" => one.Back_(Page), _ => one.hub }); }
+    public static void Back() { if (!one) return; if (Page == "end") { one.ToHome(); return; } if (Page == "play") { Quit(); return; } if (Page == "scene") { one.SceneBack(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } if (Page == "recruit" && one.RecruitUp()) return; if (Page is "title" or "home") { Background(); return; } Open(Page switch { "hero" => "heroes", "chapter" => "chapters", "pause" => "", "play" => "", "raise" or "skill" => "hero", "card" => one.cardFrom, "result" => "chapters", "chapters" or "recruit" or "items" or "shop" or "missions" or "mail" or "heroes" => one.Back_(Page), _ => one.hub }); }
 
-    string cameFrom = "heroes";                       // where the page with the places was opened from: its way back
-
-    /// <summary>Shows a page: "pause", "heroes" (all of them), "hero" (one of them), "team", "end" or none.</summary>
+    /// <summary>Shows a page: "pause", "heroes" (the team and all heroes; "team" is another name for it), "hero" (one of them), "end" or none.</summary>
     public static void Open(string what)
     {
-        if (!one) return; var h = one; string was = Page; if (what == "home" && Newcomer) { h.hub = "home"; h.came.Clear(); h.chosen = 0; what = "chapter"; } if (what == "team" && was != "team" && was != "members") h.cameFrom = was == "heroes" ? "heroes" : h.hub; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : h.hub; if (what == "home") { h.hub = "home"; h.came.Clear(); } if (what is "pause" or "") { h.hub = "pause"; h.came.Clear(); } if (what != "recruit") h.pulled = null; if (what is "end" or "result" && was != what || what == "pause" && was is "" or "pause") h.Blur();
-        if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = StoryRun.On ? Said("story.pause", StoryRun.Chapter + 1, Mathf.Max(1, Arena.Round), StoryRun.Rounds(StoryRun.Chapter)) : $"Round {Mathf.Max(1, Arena.Round)}"; h.Skies(false); h.showSky(); h.Fresh_(); } if (what == "title") h.Title(); if (what == "home") h.Home(); if (what == "chapters") h.ChapterList(); if (what == "chapter") h.ChapterPage(); if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "legend") h.Legend(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "team") h.Positions(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End(); if (what == "recruit") h.RecruitPage(); if (what == "items") h.ItemsPage(); if (what == "shop") h.ShopPage(); if (what == "missions") h.MissionsPage(); if (what == "mail") h.MailPage(); if (what == "raise") h.RaisePage(); if (what == "skill") h.SkillPage(); if (what == "card") h.CardPage(); if (what == "members") h.MembersPage(); if (what == "scene") h.ScenePage(); if (what == "result") h.ResultPage();
+        if (!one) return; var h = one; string was = Page; if (what == "home" && Newcomer) { h.hub = "home"; h.came.Clear(); h.chosen = 0; what = "chapter"; } if (what == "team") what = "heroes"; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : h.hub; if (what == "home") { h.hub = "home"; h.came.Clear(); } if (what is "pause" or "") { h.hub = "pause"; h.came.Clear(); } if (what != "recruit") { h.pulled = null; h.recruitNote = ""; h.EndDraw(); } if (what is "end" or "result" && was != what || what == "pause" && was is "" or "pause") h.Blur();
+        if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = StoryRun.On ? Said("story.pause", Numbered(StoryRun.Chapter), Mathf.Max(1, Arena.Round), StoryRun.Rounds(StoryRun.Chapter)) : $"Round {Mathf.Max(1, Arena.Round)}"; h.Skies(false); h.showSky(); h.Fresh_(); } if (what == "title") h.Title(); if (what == "home") h.Home(); if (what == "chapters") h.ChapterList(); if (what == "chapter") h.ChapterPage(); if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "legend") h.Legend(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End(); if (what == "recruit") h.RecruitPage(); if (what == "items") h.ItemsPage(); if (what == "shop") h.ShopPage(); if (what == "missions") h.MissionsPage(); if (what == "mail") h.MailPage(); if (what == "raise") h.RaisePage(); if (what == "skill") h.SkillPage(); if (what == "card") h.CardPage(); if (what == "scene") h.ScenePage(); if (what == "result") h.ResultPage();
         h.Show(what);
-        if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack; if (what == "settings") h.places["back"] = h.settingsBack.rectTransform; if (what == "legend") h.places["back"] = h.places["legendback"];
-        Fx.Paused = what is "title" or "home" or "chapters" or "chapter" or "pause" or "settings" or "legend" or "news" or "heroes" or "hero" or "team" or "help" or "recruit" or "items" or "shop" or "missions" or "mail" or "raise" or "skill" or "card" or "members" or "scene" or "result"; if (what == "") h.fight.parent.gameObject.SetActive(true);
+        if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack; if (what == "settings") h.places["back"] = h.settingsBack; if (what == "legend") h.places["back"] = h.places["legendback"];
+        Fx.Paused = what is "title" or "home" or "chapters" or "chapter" or "pause" or "settings" or "legend" or "news" or "heroes" or "hero" or "help" or "recruit" or "items" or "shop" or "missions" or "mail" or "raise" or "skill" or "card" or "scene" or "result"; if (what == "") h.fight.parent.gameObject.SetActive(true);
     }
 
     /// <summary>One small picture of the fight, made soft; it lies behind the pages.</summary>
@@ -95,7 +93,7 @@ public partial class Hud : MonoBehaviour
     void Update()
     {
         if (Hero.Team.Count == 0) return; if (blocks.Count == 0) Blocks(); if (!met) { met = true; FrameLog.Begin(); Greet(); } if (Playground.On && open == "") Open("play");          // every start of the playground loads the scene anew
-        float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (team && team.gameObject.activeSelf) Glide(dt);
+        float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (stage) { if (gallery && gallery.gameObject.activeSelf) Glide(dt); else EndStage(); }
         if (fight.gameObject.activeInHierarchy)
         {
             int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; Count(round, now); Weigh(dt); Lights_(dt); Rounds_(now); autoSign.color = autoWord.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
@@ -119,7 +117,7 @@ public partial class Hud : MonoBehaviour
         int all = InTale ? StoryRun.Rounds(StoryRun.Chapter) : 0; if (all > 0 && (!numbers.TryGetValue(best, out var old) || old != -now)) { numbers[best] = -now; best.text = Said("fight.round", now, all); }
         if (ways == all) return; ways = all; int shown = all == 0 ? 5 : Mathf.Min(5, all); for (int i = 0; i < 5; i++) nodes[i].enabled = i < shown; giant.enabled = shown == 5; wayLine.sizeDelta = new Vector2((shown - 1) * 51, 3);
         // "Round 1 of 3" says it all: the large number beside it would say the same once more, so it goes, and the rest moves to its place.
-        bool tale = all > 0; roundAt.gameObject.SetActive(!tale); wayAt.anchoredPosition = new Vector2(tale ? -130 : 0, 0); best.rectTransform.anchoredPosition = new Vector2(tale ? 164 : 316, -20); best.fontSize = tale ? 26 : 21; best.color = tale ? White : Dim;
+        bool tale = all > 0; roundAt.gameObject.SetActive(!tale); wayAt.anchoredPosition = new Vector2(tale ? -90 : 30, -12); best.rectTransform.anchoredPosition = new Vector2(tale ? 164 : 316, -20); best.fontSize = tale ? 26 : 21; best.color = tale ? White : Dim;
     }
     /// <summary>The name of the giant of this story fight, null for one without a name.</summary>
     string GiantName => InTale && Has("giant." + (StoryRun.Chapter + 1)) ? Said("giant." + (StoryRun.Chapter + 1)) : null;
@@ -127,7 +125,7 @@ public partial class Hud : MonoBehaviour
     void Headline()
     {
         int r = Arena.Round; if (saidRound == r) return; saidRound = r; bool great = r % Amounts.GiantEvery == 0;
-        small.text = great ? GiantName is { } name ? Said("fight.named", name) : Said("fight.giant") : InTale ? r == 1 ? Said("fight.first", StoryRun.Chapter + 1) : r == StoryRun.Rounds(StoryRun.Chapter) ? Said("fight.last") : Said("fight.next") : r == 1 ? "" : Said("fight.next");
+        small.text = great ? GiantName is { } name ? Said("fight.named", name) : Said("fight.giant") : InTale ? r == 1 ? Said("fight.first", Numbered(StoryRun.Chapter)) : r == StoryRun.Rounds(StoryRun.Chapter) ? Said("fight.last") : Said("fight.next") : r == 1 ? "" : Said("fight.next");
     }
 
     readonly Dictionary<Figure, int> counts = new();

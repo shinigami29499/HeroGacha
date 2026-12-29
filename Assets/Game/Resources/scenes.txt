@@ -1,46 +1,49 @@
 // The scenes of Story mode: what the heroes say before and after the fight of each chapter. Every word is the story lead's and goes in as it stands.
-// The chapters stand in the order of chapters.txt. No line is longer than 72 letters.
+// The scenes stand in the order of the chapters of chapters.txt that have a fight; the places marked "~ pending" there have none here. No line is longer than 72 letters.
 //
-// ## 1          the number of the chapter
-// [before]      the scene before the fight: "Hero: what she says", two to six lines
-// ! ...         who the enemy is and why they fight, shown alone between the scene and the fight
+// ## 1          the number of the fight, not the number the player reads
+// [before]      the scene before the fight: "Hero: what she says"
+// ! ...         said by nobody, shown alone. The last one before a fight says who the enemy is and why they fight
 // [after]       the scene after the fight was won, the same way
-// > ...         the last line, told by nobody, that leads on to the next chapter
-// How a scene plays: Design/story/STORYMODE.md, "How a scene plays".
+// > ...         said by nobody, shown alone. The last one leads on to the next chapter
+// Only the heroes who speak in a scene stand in it. How a scene plays: Design/story/STORYMODE.md, "How a scene plays".
 
 ## 1
+[before]
+Lin: Teacher? Please get up. I'll mend the roof. I'll mend everything.
+! Nobody answers. Down the street, another lamp goes out.
+Lin: It came out of my hands. All of it.
+Lin: ...There are still people in those houses.
+Lin: Then stand. Breathe. And let nothing past you.
+! The Unquiet woke when magic did, and they come to put out its light.
+[after]
+> When the morning comes, the Unquiet are gone, and so is the village.
+Lin: It's over. You can come out now. You're safe.
+> They come out, one by one. They look at the ash, and then at her.
+Lin: ...I see.
+> Nobody says a word. One after another, they turn their backs.
+Lin: There's a nest in the old well. Somebody should look after it.
+> A small girl waves. Lin has already turned to go, and does not see it.
+
+## 2
 [before]
 Celestia: ...And that is how the world began! Did you like it?
 Lin: I was only passing. Who were you telling it to?
 Celestia: The lantern! Once it's lit, my goddess can find her way home.
 Lin: Don't light it yet. There's a nest in it.
 Celestia: Oh! Then we'll move it together. Very gently.
-Lin: Later. Get behind me. The Unquiet are here.
-! The Unquiet woke when magic did, and they come to put out its light.
+Lin: Later. The ground is shaking. Get behind me.
+! The Unquiet know what the priestess came to light. They bring a giant.
 [after]
 Celestia: The fire was you! It was beautiful. I'm Celestia.
 Lin: Lin. Nobody has ever called it that.
-Celestia: The nest is safe, and there are seven more lanterns. Will you come?
-Lin: No.
-Lin: ...Which way is the next one?
-> One lantern burns, and far down the road, something has seen it.
-
-## 2
-[before]
-Celestia: That's the sad part. I always want to stop before it.
-Lin: Then stop.
-Celestia: I can't. People would think the story ends there.
-Lin: A high priestess, alone on this road. Where are your guards?
-Celestia: With people who need them more. And I'm not alone. I have you!
-Lin: The ground is shaking. Something big. Stay where I can see you.
-! The Unquiet followed the first light, and now a giant leads them.
-[after]
-Celestia: You always fight so far from me. Did I do something wrong?
+Celestia: You fought so far away from me. Did I do something wrong?
 Lin: My fire takes whatever stands near it. It has before.
 Celestia: It was all around me today, and I only felt warm.
-Lin: ...Light your lantern.
-Celestia: I will. You can stand closer, you know. When you're ready.
-> In the trees, someone smiles and counts the lanterns. Two.
+Celestia: The nest is safe, and there are six more lanterns. Will you come?
+Lin: No.
+Lin: ...Which way is the next one?
+> One lantern burns. In the trees, someone smiles and begins to count.
 
 ## 3
 [before]
@@ -60,19 +63,19 @@ Lielle: Together. What a lovely word.
 
 ## 4
 [before]
-Celestia: It was here! The first one awakened in this very court.
-Lielle: How thrilling. And who was it?
-Celestia: Nobody knows. I always hope they weren't alone.
-Lin: They were. Everyone is, when it comes.
-Lielle: Not quite alone. What is that, beside the gate?
-Lin: The first of the Unquiet. Still standing where it woke.
-! The Eldest, first of the Unquiet. One light escaped it. No other has.
+Celestia: They say nobody has ever carried a light through this gate.
+Lielle: How thrilling. Shall we go around it?
+Celestia: Somebody has to go first.
+Lin: Whoever goes first goes alone.
+Celestia: Not if we all go first!
+Lielle: Do look beside the gate. I took it for a tree. It has turned its head.
+! The Eldest, oldest of the Unquiet. No light has ever got past it.
 [after]
 Lielle: It was right behind you, Celestia. You never even looked.
 Celestia: I didn't have to. You were there.
 Lielle: You really shouldn't say that to people.
 Lin: That's the first true thing you've said.
-Celestia: Listen! Somebody is crying. This one won't be alone.
+Celestia: Listen! Somebody is crying. Over there, behind the hill.
 > Beyond the hill the sky is red, and people are running.
 
 ## 5
@@ -90,24 +93,26 @@ Lielle: A child gave me a button. What am I to do with a button?
 Lin: Keep it.
 Lielle: It's a very ugly button.
 Celestia: You're holding it so carefully, though.
-> The sixth lantern hangs above the village that turned its back on Lin.
+> The fifth lantern hangs above the village that turned its back on Lin.
 
 ## 6
 [before]
 Lin: Now you know what my fire did. So stand back.
-Celestia: You carried that all this way, alone?
+Celestia: You carried that for fifty years, all alone?
 Lielle: I've known killers, Lin. They sleep well. You don't.
-Lin: The Unquiet will go straight through the village.
+Lin: The Unquiet will go straight through the village. Again.
 Celestia: The village that sent you away.
 Lin: Small things live there, too.
 ! The Unquiet want the old fire that still glows where Lin's house stood.
 [after]
 Celestia: You stood right beside me. The whole fight!
 Lin: I noticed.
-Lielle: Look down there. Somebody has put a lamp in a window.
-Lin: There was never one before.
-Celestia: Maybe it's for you.
-Lin: It's a small light. ...I like it.
+Lielle: Look, the last window. An old woman has put a lamp in it.
+Celestia: She has lit it every night since you left. She waved to you, once.
+Lin: ...I didn't see it.
+Celestia: She says it was the Unquiet who broke the village, and never you.
+Lielle: She says you stood there all alone, and that is why she lives.
+Lin: It's a small lamp. ...I like it.
 > Two lanterns are left, and so is the name that Lielle was paid for.
 
 ## 7
@@ -131,17 +136,17 @@ Lielle: ...One lantern left. Do try to keep up.
 ## 8
 [before]
 Celestia: We're home! This is my temple, and the last lantern.
-Lin: Look back. The other seven have gone dark.
+Lin: Look back. The other six have gone dark.
 Lielle: Something ate them. You can see them glowing inside it.
 Celestia: Lin? What if my light isn't enough?
 Lin: Then take mine, too. Now look up.
 Celestia: ...Yes. Tomorrow will be kinder. I know it.
-! The Lantern Eater has swallowed seven lights, and it wants the last.
+! The Lantern Eater has swallowed six lights, and it wants the last.
 [after]
-Celestia: They're all burning again! All eight, right down the road!
+Celestia: They're all burning again! All seven, right down the road!
 Lielle: It's rather pretty. I'll deny I said so.
 Lin: The sky. I've never seen those colours.
 Celestia: I have. In the tale. They're coming back!
 Lin: Someone will have seen our lights.
 Celestia: I hope so. Oh, I do hope so!
-> Eight lanterns burn, and far down the road, someone is walking.
+> Seven lanterns burn, and far down the road, someone is walking.

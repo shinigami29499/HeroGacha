@@ -7,18 +7,18 @@ import json, math, pathlib, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 HERE = pathlib.Path(__file__).parent
-CARD = 720, 1008; EYES = 360, 264; HEAD = 214; OFF = 4          # the card; the middle between the eyes; hair to chin; so many pixels a head may be off
+CARD = 720, 1008; EYES = 360, 264; HEAD = 214; OFF = 4; FULL = 1336, 1872          # the card; the middle between the eyes; hair to chin; so many pixels a head may be off
 HEROES = json.loads((HERE / 'mark.json').read_text())            # hero: file, left, right (eyes), top, chin, iris (hue from, to in degrees; null for closed eyes; least: how strong the colour must be)
 
 def measures(h):
     (ax, ay), (bx, by) = h['left'], h['right']; return ((ax + bx) / 2, (ay + by) / 2), h['chin'] - h['top']
 
-def cut(h):
-    """Only moved and scaled, never turned."""
+def cut(h, size=CARD):
+    """Only moved and scaled, never turned. size: CARD for the check, FULL for the file of the game; the place of the head is the same share of both."""
     p = Image.open(h['file']).convert('RGB'); (x, y), head = measures(h); s = h.get('pair', HEAD) / head
     l, t = x - EYES[0] / s, y - EYES[1] / s; r, b = l + CARD[0] / s, t + CARD[1] / s
     if l < 0 or t < 0 or r > p.width + .5 or b > p.height + .5: raise SystemExit(f"{h['file']}: too little room round the head: {l:.0f} {t:.0f} {p.width - r:.0f} {p.height - b:.0f}")
-    return p.resize(CARD, Image.LANCZOS, box=(l, t, min(r, p.width), min(b, p.height))), s
+    return p.resize(size, Image.LANCZOS, box=(l, t, min(r, p.width), min(b, p.height))), s
 
 def irises(p, hue, least=70):
     """The two largest patches of the iris colour in the field where the eyes must be; the middle of each."""

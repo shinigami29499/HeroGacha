@@ -45,6 +45,7 @@ public static class PerfCheck
         bool all = !words.Contains("fight") && !words.Contains("crowd") && !words.Contains("pages");
         int rate = Time.captureFramerate, best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain, sisters = words.Contains("evamor"), mixed = Arena.Mixed; float speed = Fx.Speed; var places = Formation.Saved(); var mix = Arena.Mix;
         if (sisters) { Arena.Mix = new[] { Job.Supporter, Job.Warrior, Job.Assassin, Job.Warrior, Job.Healer }; Arena.Mixed = true; } SpiritDraw.Hidden = words.Contains("nospirit");
+        for (int i = 0; i < Quality.Count; i++) if (words.Contains("level" + i)) Quality.Hold(i);          // "level0" to "level3": that level of the picture
         where = words.Contains("where") && Application.isEditor; Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
         UnityEngine.Events.UnityAction<Scene, LoadSceneMode> seed = (_, _) => UnityEngine.Random.InitState(Seed);
         Time.captureFramerate = Rate; yield return null; Formation.Restore(new int[5]); Tell(log, words);
@@ -83,7 +84,7 @@ public static class PerfCheck
         Sway.Proving = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
-        taken = null; SpiritDraw.Hidden = false; Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
+        taken = null; SpiritDraw.Hidden = false; if (Quality.Held >= 0) Quality.Hold(-1); Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
         log.WriteLine("--- end");
     }
 
@@ -103,7 +104,7 @@ public static class PerfCheck
         var pipe = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; var cam = Camera.main; var view = cam ? cam.GetComponent<UniversalAdditionalCameraData>() : null;
         log.WriteLine($"perf, {DateTime.Now:yyyy-MM-dd HH:mm}, Unity {Application.unityVersion}, {(Application.isEditor ? "editor" : "player")}, {SystemInfo.graphicsDeviceType}, {SystemInfo.graphicsDeviceName}, {Screen.width} x {Screen.height}");
         log.WriteLine($"quality \"{QualitySettings.names[QualitySettings.GetQualityLevel()]}\", target {Application.targetFrameRate} pictures a second, vSync {QualitySettings.vSyncCount}, window in front {Application.isFocused}");
-        if (pipe) log.WriteLine($"MSAA {pipe.msaaSampleCount}, HDR {pipe.supportsHDR}, depth texture {pipe.supportsCameraDepthTexture}, render scale {pipe.renderScale:0.00}; camera post {(view ? view.renderPostProcessing : false)}, anti-aliasing {(view ? view.antialiasing.ToString() : "-")}");
+        if (pipe) log.WriteLine($"MSAA {pipe.msaaSampleCount}, HDR {pipe.supportsHDR}, depth texture {pipe.supportsCameraDepthTexture}, render scale {pipe.renderScale:0.00}, level {Quality.Level}, shadows {(Quality.Now.Real ? pipe.mainLightShadowmapResolution : 0)}; camera post {(view ? view.renderPostProcessing : false)}, anti-aliasing {(view ? view.antialiasing.ToString() : "-")}");
         log.WriteLine($"seed {Seed}, words: {(words.Count == 0 ? "none" : string.Join(" ", words))}");
         var missing = new List<string>(); for (int i = 0; i < Stats.Length; i++) if (!recorders[i].Valid && !Own_(i)) missing.Add(Stats[i].name); if (missing.Count > 0) log.WriteLine("not counted here: " + string.Join(", ", missing));
         log.WriteLine("each line: middle / slowest 5 % begin at / worst");

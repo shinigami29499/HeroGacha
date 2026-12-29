@@ -39,7 +39,7 @@ public class Good
 /// <summary>Everything the player has, saved in one file in one place. The file is the truth: it is held in memory as it was read, so what this version does not know stays in it.
 /// Writing: a new file beside the saved one, flushed to the disk, then it takes the place of the saved one, and the one before stays as a copy. A file that cannot be understood is never written over, and one that cannot be opened is left alone.
 /// Every call that spends changes and saves as one step: if it cannot be saved, nothing has happened.</summary>
-public static class Progress
+public static partial class Progress
 {
     /// <summary>The version of the saved file this code writes.</summary>
     public const int Version = 1;
@@ -141,18 +141,6 @@ public static class Progress
         return Step(() => { Pay(Reward.Of.Coins, coins); Pay(Reward.Of.Books, books); var h = Own(hero); h["level"] = (long)(Int(h, "level") + 1); Count("raises"); });
     }
 
-    /// <summary>One ticket, one hero. fresh: a new one; shards: what a second copy gave. Null: no ticket, or it could not be saved.</summary>
-    public static (Job hero, bool fresh, int shards)? Recruit()
-    {
-        if (Tickets < 1) return null; var hero = Amounts.Built[Pick(Amounts.Built.Length)]; bool fresh = !Owns(hero);
-        bool done = Step(() =>
-        {
-            Pay(Reward.Of.Tickets, 1);
-            if (fresh) Heroes[keys[(int)hero]] = Hero(); else { var h = Own(hero); h["shards"] = (long)Sum(Int(h, "shards"), Amounts.Shards); }
-        });
-        return done ? (hero, fresh, fresh ? 0 : Amounts.Shards) : null;
-    }
-
     static readonly RandomNumberGenerator dice = RandomNumberGenerator.Create(); static readonly byte[] rolled = new byte[4];
     /// <summary>A number from 0 to count - 1, every one with the same chance: a roll above the last full round of count numbers is thrown away. The fight's own chance is not touched.</summary>
     internal static int Pick(int count)
@@ -252,7 +240,7 @@ public static class Progress
         if (today == at) { if (back == 0) return; day["back"] = 0L; }
         else if (today < at && (back == 0 || today < back)) day["back"] = (long)today;
         else if (today < at && today == back) return;
-        else { day["number"] = (long)today; day["back"] = 0L; day["gift"] = false; day["rounds"] = 0L; day["giants"] = 0L; day["raises"] = 0L; day["taken"] = new List<object>(); }
+        else { day["number"] = (long)today; day["back"] = 0L; day["gift"] = false; day["draw"] = false; day["rounds"] = 0L; day["giants"] = 0L; day["raises"] = 0L; day["taken"] = new List<object>(); }
         Save();
     }
 
@@ -321,7 +309,7 @@ public static class Progress
         foreach (var name in keys) if (heroes.TryGetValue(name, out var v))
         {
             if (v is not Dictionary<string, object> h) { heroes.Remove(name); continue; }
-            h["level"] = (long)Within(h, "level", 1, Amounts.Top); h["shards"] = (long)Within(h, "shards", 0, Amounts.Max);
+            h["level"] = (long)Within(h, "level", 1, Amounts.Top); h["shards"] = (long)Within(h, "shards", 0, Amounts.Max); if (h.ContainsKey("stars")) h["stars"] = (long)Within(h, "stars", 0, Amounts.StarsMost);
         }
         var day = Map(doc, "day"); foreach (var name in new[] { "number", "back", "rounds", "giants", "raises" }) day[name] = (long)Within(day, name, 0, Amounts.Max);
     }

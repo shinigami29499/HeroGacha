@@ -12,7 +12,7 @@ public class Holy : MonoBehaviour
 
     class Act
     {
-        public Kind kind; public Fighter who, by; public Transform mark; public bool tied; public Vector3 from, at, way, goal; public float own, t, life, struck, blessing; public int line, shed; public System.Action<Fighter> then;
+        public readonly int lamp = Glows.New(1); public Kind kind; public Fighter who, by; public Transform mark; public bool tied; public Vector3 from, at, way, goal; public float own, t, life, struck, blessing; public int line, shed; public System.Action<Fighter> then;
     }
 
     static Holy one; readonly List<Act> acts = new(); readonly Stack<Act> spare = new(); static float seed;
@@ -129,12 +129,19 @@ public class Holy : MonoBehaviour
             var a = acts[i]; a.t += dt; bool gone = a.tied && !a.who; if (!gone && a.who && a.kind != Kind.Bolt) a.at = a.who.Drawn;
             // Whoever leaves the field takes the light along, but softly.
             if (a.kind is Kind.Sanctuary or Kind.Blessed or Kind.Barrier && (gone || !a.who.Alive)) a.life = Mathf.Min(a.life, a.t + HolyArt.Falling);
-            Draw(a, dt);
+            Draw(a, dt); Lamp(a);
         }
         for (int i = acts.Count - 1; i >= 0; i--) if (acts[i].t >= acts[i].life) { Give(acts[i]); acts.RemoveAt(i); }
         HolyArt.Drift(dt); int n = Corners = HolyArt.Bake(); if (n == 0 || !skin) return;
         mesh.SetVertexBufferData(HolyArt.Points, 0, 0, HolyArt.Count, 0, Quiet); mesh.SetIndexBufferData(HolyArt.Order, 0, 0, n, Quiet); mesh.SetSubMesh(0, new SubMeshDescriptor(0, n) { vertexCount = HolyArt.Count, bounds = Everywhere }, Quiet);
         Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false);
+    }
+
+    /// <summary>Her light falls on whoever stands beside it: how far and how strongly for each kind. It swells and fades with the effect.</summary>
+    static void Lamp(Act a)
+    {
+        var (reach, power) = a.kind switch { Kind.Bolt => (.9f, .5f), Kind.Hit => (1.2f, .6f), Kind.Heal => (1.6f, .8f), Kind.Call => (1.8f, .6f), Kind.Sanctuary => (1.9f, .55f), Kind.Vow => (2.2f, .9f), Kind.Return => (2.2f, 1), Kind.Pulse => (1.8f, .5f), Kind.Blink => (1.1f, .4f), Kind.Glint => (.8f, .4f), Kind.Barrier => (1, .25f), Kind.Blessed => (1, .22f), _ => (0, 0f) };
+        if (power > 0) Glows.Put(a.lamp, a.at + Vector3.up * .6f, reach, new Color(1, .93f, .78f), power * Mathf.SmoothStep(0, 1, a.t / .18f) * Mathf.SmoothStep(0, 1, (a.life - a.t) / .35f));
     }
 
     /// <summary>True once, when the effect passes this moment.</summary>
