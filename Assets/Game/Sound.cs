@@ -7,12 +7,14 @@ public class Sound : MonoBehaviour
 {
     const int Most = Cues.Most; const float Fade = .08f; static Sound one; static List<AudioClip>[] clips;
     readonly AudioSource[] voices = new AudioSource[Most]; readonly int[] what = new int[Most]; readonly float[] leaves = new float[Most], loud = new float[Most], last = new float[Cues.All.Length]; readonly int[] before = new int[Cues.All.Length];
-    readonly float[] heat = new float[Cues.All.Length]; readonly int[] step = new int[Cues.All.Length]; Cues.Told told; static readonly Action<Cue> tell = c => Play(c); float great, breath; bool filmed; readonly List<(Cue cue, float left, Hero who)> soon = new();          // soon: sounds of moves that have begun and not yet landed, in the time of the fight
+    readonly float[] heat = new float[Cues.All.Length]; readonly int[] step = new int[Cues.All.Length]; Cues.Told told; static readonly Action<Cue> tell = c => Play(c); float great, breath, sting; string page; bool filmed; readonly List<(Cue cue, float left, Hero who)> soon = new();          // soon: sounds of moves that have begun and not yet landed, in the time of the fight
     /// <summary>One of the great sounds is playing: the others step back.</summary>
     public static bool Great => one && Now < one.great;
     /// <summary>The world holds its breath: music and surroundings are silent for so many seconds and then come back softly. For the moment before a great result.</summary>
     public static void Breath(float seconds) { if (one) one.breath = Now + seconds; }
     public static bool Breathless => one && Now < one.breath;
+    /// <summary>The phrase of victory or defeat is playing: the music waits for it.</summary>
+    public static bool Sting => one && Now < one.sting;
 
     /// <summary>There are recordings. Without them nothing is played and the settings do not offer sound; vibration works all the same.</summary>
     public static bool Ready { get; private set; }
@@ -48,7 +50,7 @@ public class Sound : MonoBehaviour
     {
         var all = clips[k]; if (all == null) return; ref readonly var row = ref Cues.All[k]; float now = Now; if (now < last[k] + row.gap) return; int best = -1;
         for (int i = 0; i < Most; i++) { if (!voices[i].isPlaying) { best = i; break; } int rank = Cues.All[what[i]].rank; if (rank < row.rank && (best < 0 || rank < Cues.All[what[best]].rank)) best = i; }
-        if (best < 0) return; float again = Cues.Again(row.rank, now - last[k], ref heat[k]), climb = Cues.Climb((Cue)k, now - last[k], ref step[k]); last[k] = now; what[best] = k; leaves[best] = 0; loud[best] = Mathf.Pow(10, row.level / 20) * again * (row.rank < 2 && now < great ? Cues.Under : 1); if (row.rank == 3) great = Mathf.Max(great, now + row.longest * .8f);
+        if (best < 0) return; float again = Cues.Again(row.rank, now - last[k], ref heat[k]), climb = Cues.Climb((Cue)k, now - last[k], ref step[k]); last[k] = now; what[best] = k; leaves[best] = 0; loud[best] = Mathf.Pow(10, row.level / 20) * again * (row.rank < 2 && now < great ? Cues.Under : 1); if (row.rank == 3) great = Mathf.Max(great, now + row.longest * .8f); if ((Cue)k is Cue.Victory or Cue.Defeat) sting = now + row.longest;
         int pick = UnityEngine.Random.Range(0, all.Count); if (pick == before[k]) pick = (pick + 1) % all.Count; before[k] = pick;
         var v = voices[best]; v.Stop(); v.clip = all[pick]; v.pitch = climb * (1 + UnityEngine.Random.Range(-row.spread, row.spread)); v.volume = volume * loud[best]; v.Play(); Played?.Invoke(v.clip.name, v.pitch, loud[best]);
     }
@@ -56,8 +58,9 @@ public class Sound : MonoBehaviour
     public static void Hush(Cue cue) { if (one) Played?.Invoke("stop " + cue, 1, 0); if (one) for (int i = 0; i < Most; i++) if (one.what[i] == (int)cue && one.leaves[i] <= 0 && one.voices[i].isPlaying) one.leaves[i] = Fade; }
     void Update()
     {
-        if (filmed != Time.captureFramerate > 0) { filmed = !filmed; great = breath = 0; for (int i = 0; i < last.Length; i++) last[i] = -99; }          // another clock from now on (Now): times of the old one would keep sounds silent
+        if (filmed != Time.captureFramerate > 0) { filmed = !filmed; great = breath = sting = 0; for (int i = 0; i < last.Length; i++) last[i] = -99; }          // another clock from now on (Now): times of the old one would keep sounds silent
         if (Fx.Paused) Hush(Cue.CrushRise);          // the fight stands still, so nothing may go on rising
+        if (page != Hud.Page) { page = Hud.Page; if (page is "" or "home" or "title" && sting > 0) { Hush(Cue.Victory); Hush(Cue.Defeat); if (Now < sting) great = 0; sting = 0; } }
         Cues.Pace(Cues.Course.Now(Hud.Page), ref told, tell);          // game start, rounds, danger, the last enemy
         for (int i = soon.Count - 1; i >= 0; i--) { var (cue, left, who) = soon[i]; left -= Time.deltaTime; if (left > 0 && who && who.Alive) { soon[i] = (cue, left, who); continue; } soon.RemoveAt(i); if (who && who.Alive) Play(cue); }
         for (int i = 0; i < Most; i++) if (leaves[i] > 0) { leaves[i] -= Time.unscaledDeltaTime; if (leaves[i] <= 0) voices[i].Stop(); else voices[i].volume = volume * loud[i] * leaves[i] / Fade; }

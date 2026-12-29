@@ -135,8 +135,8 @@ The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut 
 
 | Sound | When | How it feels | Seconds | Level | Files |
 |---|---|---|---|---|---|
-| `Victory` | the fight is won | the tune of the game (A D E F sharp) climbs on harp and soft bars and settles on a warm chord of strings, a deep breath out; no fanfare | 3.5 | -5 | 1 |
-| `Defeat` | the fight is lost | the same tune turned round, F sharp, E, D and down to B, slow and quiet, not mocking | 3.5 | -7 | 1 |
+| `Victory` | the fight is won | the tune of the game (A D E F sharp) climbs on harp and soft bars and settles on a warm chord of strings, a deep breath out; no fanfare | 12 | -5 | 1 |
+| `Defeat` | the fight is lost | the same tune turned round, F sharp, E, D and down to B, slow and quiet, not mocking | 11 | -7 | 1 |
 | `Press` | a button is pressed | a fingertip on wood | 0.1 | -11 | 3 |
 | `Reward` | a gift, a letter or a mission is claimed | two small touches of wood and the last three notes of the tune going up; claimed again at once, it climbs a step higher each time | 1.2 | -10 | 2 |
 | `LevelUp` | a hero has become stronger | a swell of air upwards, the tune, and one clear tone on top | 1.6 | -8 | 1 |

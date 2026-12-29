@@ -38,7 +38,7 @@ public static class Cues
         new(Cue.Critical, 3, -8, .14f, 1, .04f, .40f), new(Cue.Block, 3, -10, .12f, 1, .05f, .35f), new(Cue.Evade, 4, -13, .15f, 0, .06f, .35f), new(Cue.HeroFalls, 1, -5, .50f, 3, 0, 1.2f),
         new(Cue.FoeHit, 5, -12, .10f, 0, .06f, .35f), new(Cue.FoeShot, 3, -14, .20f, 0, .05f, .40f), new(Cue.FoeShotHit, 3, -12, .15f, 0, .05f, .35f), new(Cue.GiantHit, 3, -6, .20f, 2, .04f, .80f), new(Cue.FoeFalls, 4, -9, .15f, 1, .06f, 1.0f), new(Cue.GiantFalls, 1, -3, .50f, 3, 0, 2.0f),
         new(Cue.CrushRise, 1, -5, .50f, 3, 0, 2.6f), new(Cue.CrushStopped, 2, -2, .30f, 3, 0, 1.2f), new(Cue.CrushLands, 2, 0, .30f, 3, 0, 1.6f),
-        new(Cue.Victory, 1, -5, 1, 3, 0, 3.5f), new(Cue.Defeat, 1, -7, 1, 3, 0, 3.5f), new(Cue.Press, 3, -11, .05f, 1, .02f, .10f), new(Cue.Reward, 2, -10, .20f, 2, 0, 1.2f), new(Cue.LevelUp, 1, -8, .30f, 2, 0, 1.6f), new(Cue.Joined, 1, -5, .50f, 3, 0, 2.6f),
+        new(Cue.Victory, 1, -5, 1, 3, 0, 12), new(Cue.Defeat, 1, -7, 1, 3, 0, 11), new(Cue.Press, 3, -11, .05f, 1, .02f, .10f), new(Cue.Reward, 2, -10, .20f, 2, 0, 1.2f), new(Cue.LevelUp, 1, -8, .30f, 2, 0, 1.6f), new(Cue.Joined, 1, -5, .50f, 3, 0, 2.6f),
         new(Cue.DrawWait, 2, -17, 4.5f, 1, 0, 4.0f), new(Cue.DrawGather, 1, -9, .50f, 3, 0, 1.2f), new(Cue.DrawCommon, 2, -10, .20f, 2, .01f, 1.4f), new(Cue.DrawRare, 1, -7, .30f, 2, 0, 2.2f), new(Cue.DrawGreat, 1, -3, .50f, 3, 0, 3.6f), new(Cue.DrawCard, 5, -14, .05f, 1, .01f, .40f),
         new(Cue.Tap, 3, -13, .04f, 1, .03f, .07f), new(Cue.Tick, 4, -15, .03f, 0, .02f, .04f), new(Cue.PageOpen, 2, -15, .10f, 1, .03f, .28f), new(Cue.PageBack, 1, -16, .10f, 1, .03f, .28f), new(Cue.HeroLift, 2, -16, .10f, 1, 0, .30f), new(Cue.HeroSet, 2, -11, .10f, 1, 0, .30f), new(Cue.NoPlace, 1, -13, .15f, 1, .02f, .22f),
         new(Cue.EvaBlade, 5, -10, .08f, 0, .05f, .35f), new(Cue.EvaDash, 3, -13, .15f, 1, .05f, .4f), new(Cue.EvaParry, 2, -6, .2f, 2, .03f, .7f), new(Cue.EvaWeak, 2, -5, .2f, 2, .03f, .7f),
@@ -71,20 +71,22 @@ public static class Cues
     /// <summary>What the course of the game is just now, as far as it is heard. title: the title is open; fight: the fight is on the screen; began: when the last round began; low: one bit for each living hero whose health is low (Voice.Low).</summary>
     public struct Course
     {
-        public bool title, fight, fighting, beaten; public int round, over, coming, left, low; public float began;
+        public bool title, fight, ended, fighting, beaten; public int round, over, coming, left, low; public float began;
         public static Course Now(string page)
         {
-            var now = new Course { title = page == "title", fight = page == "", fighting = Arena.Fighting, beaten = Hero.Beaten, round = Arena.Round, over = Arena.Over, coming = Arena.Coming, left = Foe.Left, began = Arena.Began };
+            var now = new Course { title = page == "title", fight = page == "", ended = page == "end", fighting = Arena.Fighting, beaten = Hero.Beaten, round = Arena.Round, over = Arena.Over, coming = Arena.Coming, left = Foe.Left, began = Arena.Began };
             for (int i = 0; i < Hero.Team.Count; i++) { var h = Hero.Team[i]; if (h && h.Alive && h.Health < h.maxHealth * Voice.Low) now.low |= 1 << i; }
             return now;
         }
     }
     /// <summary>What has been told of it, kept from one time to the next.</summary>
-    public struct Told { public bool opened, fighting, many, last; public int round, low; public float began; }
+    public struct Told { public bool opened, ended, fighting, many, last; public int round, low; public float began; }
     /// <summary>The sounds of the game's start and of the pace of a fight that are due now: the title appears (once); a battle is entered (the first round seen, or one begun again); a new round begins, or one with a giant; a hero's health becomes low; only one enemy is left and no more are coming (once a round); a round is won and the fight goes on. Nothing of a fight is heard while it is not on the screen.</summary>
     public static void Pace(in Course now, ref Told was, Action<Cue> play)
     {
         if (now.title && !was.opened) { was.opened = true; play(Cue.Opening); }
+        if (now.ended && !was.ended && now.over != 0) play(now.over > 0 ? Cue.Victory : Cue.Defeat);          // the story plays its own (StoryRun)
+        was.ended = now.ended;
         if (now.round > 0 && now.began != was.began)
         {
             if (now.fight) play(now.round % Amounts.GiantEvery == 0 ? Cue.Boss : now.round == 1 || now.round <= was.round || was.round == 0 ? Cue.Embark : Cue.Wave);
@@ -187,20 +189,32 @@ public static class Beds
     }
 }
 
-/// <summary>The music: which piece plays where, and how loud. The pieces are played by Tools/music.py from the scores in Design/sound/music; Music.cs plays them in the game.</summary>
+/// <summary>The music: which piece plays where, and how loud. The pieces are made with Google Flow Music and brought in by Tools/flow_music.py; Music.cs plays them in the game.</summary>
 public static class Songs
 {
-    public static readonly string[] Names = { "HomeBed", "HomeTune", "FightLow", "FightFull", "Giant" };
-    /// <summary>Loudness at the full volume. The fight stays about 11 dB under its file at the first volume, so that no blow is hidden (Tools/hear.py mask).</summary>
-    public static readonly float[] Full = { .5f, .5f, .4f, .4f, .42f };
-    /// <summary>Seconds until a piece or a layer is there, and until it is gone.</summary>
+    public static readonly string[] Names = { "Title", "Home", "Battle", "Boss", "World1", "World2", "World3", "Tender", "Shatter" };
+    public const int Title = 0, Home = 1, Battle = 2, Boss = 3, World1 = 4, Tender = 7, Shatter = 8;
+    /// <summary>Loudness at the full volume. The fight stays well under its file, so that no blow is hidden (Tools/hear.py mask).</summary>
+    public static readonly float[] Full = { .65f, .65f, .42f, .42f, .6f, .6f, .6f, .6f, .6f };
+    /// <summary>Seconds until a piece is there, and until it is gone.</summary>
     public const float Comes = 1.5f, Goes = 2.5f;
-    /// <summary>The first name of the next piece. Home and the fight have two layers each, the giant one.</summary>
-    public static int After(int first) => first == 0 ? 2 : first == 2 ? 4 : Names.Length;
-    /// <summary>0 to 1. fighting: a round is at work; giant: it is the round of a giant; over: the fight has ended and its last phrase plays.</summary>
-    public static float Loud(int song, Beds.Place place, bool fighting, bool giant, bool over)
+    /// <summary>The battle piece between two rounds.</summary>
+    public const float Resting = .6f;
+
+    /// <summary>The story talk that is open or was open last: its chapter, and whether it follows the fight. The scene sets both.</summary>
+    public static int Chapter; public static bool After;
+    /// <summary>The worlds of the story: chapters 1 to 12, 13 to 21, and from 22 on (counted here from 0).</summary>
+    public static int World(int chapter) => chapter < 12 ? 0 : chapter < 21 ? 1 : 2;
+    /// <summary>The talk after this chapter's fight turns everything over: the last chapter of a world, and the last one there is so far.</summary>
+    public static bool Turns(int chapter) => chapter is 11 or 20 or 29 || chapter == Amounts.Chapters - 1;
+
+    /// <summary>The piece that belongs to this moment, -1: none. giant: a round with a giant is at work; over: the fight has ended and its last phrase plays. In a talk: the world's theme before the fight, the tender piece after it, and where the story turns over, the shattering one.</summary>
+    public static int Playing(string page, Beds.Place place, bool giant, bool over, int chapter, bool after)
     {
-        if (place != Beds.Place.Fight) return song == 0 || song == 1 && place == Beds.Place.Home ? 1 : 0;          // under a story talk only the bed, without the tune
-        bool great = fighting && giant; return over || song < 2 ? 0 : song == 4 ? great ? 1 : 0 : great ? 0 : song == 2 || fighting ? 1 : 0;
+        if (place == Beds.Place.Home) return page == "title" ? Title : Home;
+        if (place == Beds.Place.Talk) return after || page == "result" ? Turns(chapter) ? Shatter : Tender : World1 + World(chapter);
+        return over ? -1 : giant ? Boss : Battle;
     }
+    /// <summary>0 to 1. playing: what Playing says; fighting: a round is at work.</summary>
+    public static float Loud(int song, int playing, bool fighting) => song != playing ? 0 : song == Battle && !fighting ? Resting : 1;
 }

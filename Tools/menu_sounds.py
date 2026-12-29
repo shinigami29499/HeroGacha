@@ -173,7 +173,7 @@ SOUNDS = {
     "Press": (3, .1, press), "Tap": (3, .07, tap), "Tick": (4, .04, tick), "PageOpen": (2, .28, page_open), "PageBack": (1, .28, page_back),
     "HeroLift": (2, .3, hero_lift), "HeroSet": (2, .3, hero_set), "NoPlace": (1, .22, no_place), "Reward": (2, 1.2, reward), "LevelUp": (1, 1.6, level_up), "Joined": (1, 2.6, joined),
     "DrawWait": (2, 4.0, draw_wait), "DrawGather": (1, 1.2, draw_gather), "DrawCommon": (2, 1.4, draw_common), "DrawRare": (1, 2.2, draw_rare), "DrawGreat": (1, 3.6, draw_great), "DrawCard": (5, .4, draw_card),
-    "Victory": (1, 3.5, victory), "Defeat": (1, 3.5, defeat),
+    
     "Opening": (1, 3.2, opening), "Embark": (1, 1.4, embark), "Wave": (2, .8, new_round), "Boss": (1, 2.2, boss), "Danger": (1, .9, danger), "LastFoe": (1, .8, last_foe), "RoundWon": (1, 1.2, round_won),
 }
 MADE = set(SOUNDS)

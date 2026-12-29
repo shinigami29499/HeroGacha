@@ -10,6 +10,8 @@ Nobody who makes these sounds can hear them. `Tools/hear.py` measures loudness, 
 
 The points in `PICKED.md` are now in use: a hit is contact, body, falling low thump and tail; what rings tells the material; menu sounds are calculated; the pace of a fight has its own cues. Where this guide and `PICKED.md` differ, `PICKED.md` decides.
 
+Since the evening of 30 December 2026 the music is made with Google Flow Music, on the owner's order; "Music that follows the game" below describes the calculated music before it. What plays where now: `Songs` in `Cues.cs`, and `Teams/sound.md`.
+
 ## A hit
 
 A hit has three parts that begin at the same instant:

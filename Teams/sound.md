@@ -10,12 +10,12 @@
 | Combat | approved recordings kept underneath; our own contact, falling low thump, material ring and sweeps on top | `Tools/synth.py` (table `VOICE`), `Tools/sounds.py cut` |
 | Menus, win, loss | calculated anew, one short motif for rewards, counting climbs in pitch | `Tools/menu_sounds.py` |
 | Game start and pace | new cues `Opening`, `Embark`, `Wave`, `Boss`, `Danger`, `LastFoe`, `RoundWon` | `Cues.Pace`, called by `Sound.Update` |
-| Music | three new scores with one theme | `Design/sound/music/*.txt`, `Tools/music.py` |
+| Music | eleven tracks from Google Flow Music (see below) | `Tools/flow_music.py` |
 | Surroundings | nine loops, bells and thunder made again | `Tools/surroundings.py` |
 
-**Checked on the joined branch:** `run.sh cues 6` all ok (88 sounds, 200 recordings); game and editor code compile; `hear.py check` 200 files, one fault (`FoeHit` recordings differ by 3.7 dB); music files -20 to -26 LUFS, true peak at most -2.1 dB. **Not checked:** Unity import, `bash Tools/live.sh touch music`, a phone, whether the pace cues fall at the right moment on screen.
+**Checked on the joined branch:** `run.sh cues 6` all ok (88 sounds, 200 recordings); game and editor code compile; `hear.py check` 200 files, one fault (`FoeHit` recordings differ by 3.7 dB); music files -18 to -24 LUFS, true peak at most -3.8 dB. **Not checked:** Unity import, `bash Tools/live.sh touch music`, a phone, whether the pace cues fall at the right moment on screen.
 
-**Size:** music 13.2 MB as sources, about 5.2 MB in the APK by 1.28's ratio (budget 8); effects 10.1 MB as sources (9.7 before); surroundings 2.2 MB (2.15 before).
+**Size:** music about 6 MB in the APK (budget 8); effects 10.1 MB as sources (9.7 before); surroundings 2.2 MB (2.15 before).
 
 **Next step:** in a Unity turn after 1.31: import, check that no `.meta` in `Assets/Sounds` changes, run `touch music` alone, then one fight and listen for errors.
 
@@ -30,6 +30,8 @@
 5. Pace: a new round, the giant's round (its own cue and music), a hero nearly falling, the last enemy, win and loss.
 6. Weather: evening, rain, thunder, snow and night each have their own surroundings.
 
+The new soundtrack, one file each: `D:/AnimeArt/HeroGacha/sound/flow-2026-12-30/`. It replaces the calculated music in the background clip below.
+
 Old against new without the game, in `D:/AnimeArt/HeroGacha/listen/`: `effects-redesign-old-then-new-2026-12-30.mp3` (times in the `.txt` beside it) and `background-old-then-new-2026-12-30.mp4`.
 
 ## For `ASSETS.md` (release lead)
@@ -37,15 +39,23 @@ Old against new without the game, in `D:/AnimeArt/HeroGacha/listen/`: `effects-r
 - **Sounds:** add to the line: "Since the redesign of 30 December 2026 the sounds of the fight carry layers of our own, calculated by `Tools/synth.py`; menu, win, loss, start and pace sounds are calculated by `Tools/menu_sounds.py`, with VSCO 2 CE and VCSL instruments (CC0) under the tunes."
 - **Sounds of the surroundings** (`Assets/Sounds/Resources/Surroundings`): loops and thunder cut, layered and filtered by `Tools/surroundings.py` from recordings of the Sonniss #GameAudioGDC Bundle 2024, under the same licence; no new download. Bells, drops, gusts, chimes, sparks and ice are worked out by the script and are our own.
 
-The music line stays true.
+- **Music** (replaces the line about five loops): "`Assets/Sounds/Resources/Music` (nine loops) and the sounds `Victory-1` and `Defeat-1`: made with AI in Google Flow Music (Lyria) from our own descriptions, 30 December 2026, on the owner's account; under the Google Terms of Service and the Generative AI Prohibited Use Policy, Google claims no ownership of the output. Cut and levelled by `Tools/flow_music.py`. The originals stay outside Git."
 
 ## Soundtrack with Flow Music (30 December 2026)
 
 The owner: "write sound track. use google flow . u can use at least flow credit music. i think i have 3k . if not just use 50% of what it is now". Confirmed: `Teams/confirmed/soundtrack.md` (read the balance first, spend at most half, buy nothing).
 
-- **Where:** the music is made in Google Flow Music, `https://www.flowmusic.app/`, which has its own credits. The connected Chrome is on the company machine, whose proxy blocks it; do not get round that there. The built-in browser on this PC loads it.
-- **Status:** signed in by the owner, 30 December. **Balance before anything was made: 3590 credits (plan shown: Starter). At most 1795 may be spent: stop when 1795 are left.** Google Flow (pictures) shows 240 credits, reset 6 January; that is a different balance and is not used.
-- **Licence, read 30 December:** the pricing page says Flow Music is under the Google Terms of Service and the Generative AI Prohibited Use Policy, and "Google doesn't claim ownership of original content you create". The terms forbid passing AI output off as made by a person, so `ASSETS.md` says the music is made with AI.
+- **Status:** done on this branch, not run in Unity. Signed in by the owner, 30 December.
+- **Credits (Flow Music):** 3590 before, 3535 after: 55 spent on 11 tracks, one take each. Limit was 1795. Google Flow (pictures, 240 credits) was not used.
+- **Where:** `https://www.flowmusic.app/`, built-in browser on this PC (the connected Chrome is the company machine, whose proxy blocks it). The session there is "Make one instrumental track..." and the library holds all eleven. The site's Download button saves nothing in that browser; each song's WAV is at `https://media.flowmusic.app/clips/<song id>.wav`.
+- **Originals:** `D:/AnimeArt/HeroGacha/sound/flow-2026-12-30/<title|home|battle|boss|victory|defeat|world1|world2|world3|tender|shatter>.wav`.
+- **Into the game:** `Tools/flow_music.py` (cuts, joins the loops, sets loudness, writes `Music/*.ogg` and the sounds `Victory-1`, `Defeat-1`).
+- **Where each plays** (`Songs` in `Cues.cs`): title page; home and its pages; a fight (quieter between rounds); a round with a giant; the talk before a fight has its world's theme (chapters 1-12, 13-21, 22 on); the talk after it the tender piece; after a world's last chapter, and after the last one there is so far, the shattering piece; victory and defeat end a fight, and the music waits for them.
+- **Today only world 1 is in the game**, so `World2` and `World3` are never heard yet.
+- **One line in the Interface lead's file:** `HudScene.Tell` now tells `Songs` which talk is open.
+- **The five calculated pieces are gone** (`HomeBed`, `HomeTune`, `FightLow`, `FightFull`, `Giant`); they and their scores (`Design/sound/music`) stay in Git's history and folder as a fallback.
+- **Size:** nine loops, 10.9 MB as sources; with the import at Vorbis .3 and 32 kHz about 6 MB in the APK (estimate; budget 8).
+- **Licence, read 30 December:** Flow Music is under the Google Terms of Service and the Generative AI Prohibited Use Policy, and "Google doesn't claim ownership of original content you create". The terms forbid passing AI output off as made by a person, so `ASSETS.md` says the music is made with AI.
 
 **Track plan.** All instrumental, no artist or work named. Theme: betrayal, lies, broken, beauty; either very quiet or overwhelming. Make the title first and base the others on its melody where the site allows it.
 
@@ -62,8 +72,6 @@ The owner: "write sound track. use google flow . u can use at least flow credit 
 | World 3, the Lampless | 70 | deep underground, very quiet drone, far bells, a hushed wordless voice, endless dark water |
 | Tender | 60 | two voices of strings and piano, intimate, someone called by their true name, barely above silence |
 | Shattering | 50 | the betrayal, sudden overwhelming orchestra and choir, strings screaming, then silence and one broken piano note |
-
-**Budget:** about 11 minutes of music at Unity's rate, which is near the 8 MB limit; lower the import quality if the build says more. These replace today's five files, so the calculated scores stay in Git as the fallback.
 
 ## What one has to know
 
