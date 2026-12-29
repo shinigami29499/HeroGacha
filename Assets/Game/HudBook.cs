@@ -116,7 +116,7 @@ public partial class Hud
     static float SideW => GlassW - EdgeR - ArtW - 50;
     static readonly Color Deep = new(.071f, .024f, .035f);
     /// <summary>What a hero can be in the fight, each with its own numbers and skills: Evamor's two sisters and their true forms, the angel in both of her roles. Null: the hero is always the same.</summary>
-    static (string name, Kit kit)[] Forms_(Kit k) => k.Cools ? null : new[] { ("Eva", Kit.EvaPair), ("Mor", Kit.MorPair), ("Wolf", Kit.Wolf), ("Angel", Kit.Spear), ("Angel", Kit.Bow) };
+    static (string name, Kit kit)[] Forms_(Kit k) => k.Cools ? null : new[] { ("Eva", Kit.EvaPair), ("Mor", Kit.MorPair), ("Wolf", Kit.Wolf), ("Angel, spear", Kit.Spear), ("Angel, bow", Kit.Bow) };
     int form;          // which of them the page shows
     Kit Seen_Kit { get { var k = Kit.Of(shown); return Forms_(k) is { } all ? all[Mathf.Clamp(form, 0, all.Length - 1)].kit : k; } }
     Job shown = Job.Warrior; (Job, Vector2, float, bool, bool, int, int, int) built; Func<char, bool, float, float> ruler;
