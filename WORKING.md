@@ -238,6 +238,7 @@ The owner on 27 December 2026: "add rule to document work as we go, so whenever 
 | `Teams/work/<task>.md` | that worker only | on the worker's branch; the lead deletes it when joining |
 
 - Main session: a new wish goes into STATE.md with the owner's words before the order goes out. Update it again after each READY, merge, test, build and decision of the owner. It says what is true now, not what happened: finished things leave it, lasting rules move to this file, lasting facts about the game to START.md. At most about 100 lines.
+- **A done or stale job leaves STATE.md, as a worker's log is removed** (owner, 30 December 2026): in the same turn it is finished, replaced or dropped. What stays true goes first into the team's note, `Teams/confirmed/`, this file or START.md. Git keeps the old text.
 - Lead and worker: the note has the task with the owner's words, what is done (commits), what is next as a step someone else could do at once, what was tried and failed, open questions, programs that run and how to start them again. Write it when you take the task, after every step, and before every long job.
 - Commit work in progress after every step that stands alone, and never sit on more than about 20 minutes of work. Start the message with `WIP` when it does not compile or was not checked.
 - No fact lives only in a chat, a temporary folder or a private memory. Pictures and plans others need go into the project or `D:\AnimeArt\HeroGacha`, with the path in the note. Never write keys, passwords or the secret download address into a note; name the place where they lie.
@@ -265,6 +266,19 @@ The top of every log, so that another account or tool can go on the same way (ow
 ```
 
 Decisions the owner confirmed go, with their source and date, into `Teams/confirmed/<subject>.md`, written by the main session from the owner's words, and are kept.
+
+## One task per session
+
+The owner, 30 December 2026 ("update workflow"). For every tool.
+
+- **One session, one task, one delivered commit.** A lead's batch is one task: one READY, one branch, one commit; `WIP` commits on the way are fine. An unrelated task gets a fresh session, which takes nothing over but the notes. The coordinator is the exception: it runs on through many tasks and commits its notes as it goes.
+- **Planning apart from building.** For work of more than one unit, looking around and planning end with the plan in the task's log. A fresh worker or lead builds it from that log. The one above starts it at once; nobody waits for the owner. A small task is planned and built in one.
+- **Subagents take the noisy work:** searching the code, reading many files, running check suites and linters and reading their logs, independent reviews of code and security. They return the result, not the output. The session keeps its context for core edits and decisions. The limits of "Account and usage" still count.
+- **The log is the plan and the handoff.** `PLAN` is its Plan part; `HANDOFF` is its top (Status, Result, Next step, the blocker). No separate `PLAN.md` or `HANDOFF.md`. Under 100 lines. Removed when the work is joined ("Every worker keeps a temporary work copy").
+- **Stop and hand over** at any of these. Write the log, commit, tell the level above. Only this task stops; the others go on.
+  1. The plan of a work of more than one unit is written.
+  2. The context is 40 to 50% full. The coordinator writes STATE.md and asks the owner for a new chat and "continue".
+  3. **Two strikes:** the same compile, lint or test error twice in a row. No third try and no guessing: write the exact lines and what was tried. A failure already recorded as known does not count.
 
 ## Read the log before going on
 
@@ -417,7 +431,15 @@ A subagent ends by itself. Its worktree and branch are removed only after its wo
 
 ## The computer
 
-It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. At most one heavy job at a time over all teams (Blender, renders, builds). No heavy job beside a test in the Unity window. Stop only programs you started.
+It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. The owner, 30 December 2026: "allow up to 3. count same with heavy job ... I will allow up to 15gb".
+
+- **Up to three heavy jobs at once** over all teams. A Unity editor, Blender, a render and a build each count as one.
+- **Together at most 15 GB of memory.** Count about 4 GB for an editor or Blender, and measure where it matters.
+- **The free memory still decides.** Start a job only with about 5 GB free, a release build with 6 GB.
+- **A slot for each job:** make the folder `D:/AnimeArt/HeroGacha/work/heavy.lock`, `heavy-2.lock` or `heavy-3.lock`, with `who.txt` in it, and remove it at the end. All three taken: wait.
+- One job on a project folder or a model file at a time. Two renders share one graphics card and slow each other.
+- Stop only programs you started.
+- **Clear up after each finished job** (owner, 30 December 2026: "I want it auto delete and u supervise every task done. then u decide what to remove"). The coordinator runs `python -I .claude/scripts/clean.py`, reads the list, then runs it with `--delete`. It removes only what can be made again or was temporary: test output, caches of idle worktrees, finished project copies, old session temp folders. Anything else that takes space is asked first: chat histories, installed programs, downloaded models, release builds, art.
 
 ## The interface
 
