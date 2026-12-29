@@ -45,14 +45,14 @@ public partial class Hud
     /// <summary>The left side of both pages: the hero whose chapter it is, or its number.</summary>
     void Front(RectTransform all, string page, int i)
     {
-        var c = Chapters[i]; if (Art(c) is { } art) { Staged(all, page, c.hero, "Cards/" + art + "/stand", 330); return; }
+        var c = Chapters[i]; if (Art(c) is { } art) { Staged(all, page, c.hero, "Cards/" + art + "/portrait", 330); return; }
         var r = Painted(all, 0, 680); Number(At(r, 40, 215, 620, 340), Numbered(i).ToString(), Blocks_[c.part == Chapters[0].part ? 2 : 1].Item2, .5f); Slide(r, -70);
     }
 
     void ChapterList()
     {
         Forget("chapters", ref chapterList); var all = Hall("Chapters", out chapterList); if (Chapters.Count == 0) { Header(all, "chaptersback", "Story", () => Open(Back_("chapters"))); return; }
-        int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); Header(all, "chaptersback", "Story", () => Open(Back_("chapters")), !Standing && Art(now) != null);
+        int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); Header(all, "chaptersback", "Story", () => Open(Back_("chapters")), Art(now) != null);
 
         // The chapter to go on with: its name on a panel, and the one button of the page.
         const float PlateW = 620, PlateH = 226, PlateX = 350 / Size - PlateW / 2; float ButtonY = PageH - MainH - Mathf.Max(40, EdgeB), PlateY = ButtonY - PlateH - 40; OnTap(Flat(At(all, PlateX, Finger, PlateW, PlateY + PlateH - Finger), Clear), () => Read(next)); var plate = At(all, PlateX, PlateY, PlateW, PlateH);
@@ -99,7 +99,7 @@ public partial class Hud
     void ChapterPage()
     {
         Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen];
-        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 40, PageH - 88 - EdgeB, "chaptercard", c.hero, art); } Header(all, "chapterback", Said("fight.first", Numbered(chosen)), () => Open("chapters"), !Standing && Art(c) != null);
+        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 40, PageH - 88 - EdgeB, "chaptercard", c.hero, art); } Header(all, "chapterback", Said("fight.first", Numbered(chosen)), () => Open("chapters"), Art(c) != null);
         // The text on one soft panel, its name above it.
         const float high = PageH - MainH - 150, bar = 70, left = 56; float wide = Mathf.Clamp(PageW - 1090, 1240, 1760), from = PageW - 40 - wide, column = wide - 2 * left; const float top = bar + 34, room = high - top - 34;
         var r = At(all, from, 40, wide, high); Slide(r, 50); var paper = Flat(At(r, 0, 0, wide, high), A(Color.white, .92f)).Round(28);

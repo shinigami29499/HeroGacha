@@ -15,6 +15,14 @@ from listen import FIRST, NEW
 RATE = 48000
 DRAW = [("DrawWait", "Recruiting: a light floats"), ("DrawGather", "Recruiting: it gathers"), ("DrawCommon", "Recruiting: common"), ("DrawRare", "Recruiting: rare"), ("DrawGreat", "Recruiting: great"), ("DrawCard", "Recruiting: a card is turned"),
         ("Tap", "Menu: a light tap"), ("Tick", "Menu: a number counts up"), ("PageOpen", "Menu: a page opens"), ("PageBack", "Menu: a page goes back"), ("HeroLift", "Team: a hero is picked up"), ("HeroSet", "Team: the hero is set down"), ("NoPlace", "Team: does not go there")]
+EVAMOR = [("EvaBlade", "Eva: two swords"), ("EvaDash", "Eva: a dash, unseen"), ("EvaParry", "Eva: she turns a blow away"), ("EvaWeak", "Eva: the weak point"),
+          ("EvaDoom", "Eva: Black Veil"), ("MorShot", "Mor: an arrow leaves"), ("MorHit", "Mor: it lands"), ("MorMark", "Mor: the arrow that marks"),
+          ("MorAway", "Mor: she slips away"), ("MorVolley", "Mor: a volley"), ("MorVeil", "Mor: black smoke"), ("MorDark", "Mor: Call Her Down"),
+          ("WolfForm", "Mor becomes the wolf"), ("WolfBite", "Wolf: teeth and claws"), ("WolfMaul", "Wolf: thrown to the ground"), ("WolfSmoke", "Wolf: gone in smoke"),
+          ("WolfRend", "Wolf: Night Hunt"), ("WolfHowl", "Wolf: the howl"), ("AngelLeap", "Eva becomes the angel"), ("AngelSlam", "Angel: she comes down"),
+          ("AngelSpear", "Angel: the spear"), ("AngelBash", "Angel: the shield"), ("AngelCone", "Angel: a wide blow"), ("AngelSwap", "Angel: spear to bow"),
+          ("AngelShot", "Angel: an arrow leaves"), ("AngelHit", "Angel: it lands"), ("AngelBeam", "Angel: arrow of light"), ("AngelRain", "Angel: arrows rain down"),
+          ("AngelHeaven", "Angel: Under Her Wings"), ("AngelFall", "Angel: the spear from heaven")]
 FONT = str(ROOT / "Assets/UI/Fonts/Roboto-Bold.ttf")
 
 
@@ -41,7 +49,7 @@ def film(parts, out):
 if __name__ == "__main__":
     what, *rest = sys.argv[1:] or [""]; Path(rest[1 if what == "effects" else 0]).parent.mkdir(parents=True, exist_ok=True)
     if what == "effects":
-        names, at, parts = dict(FIRST + NEW + DRAW), levels(), []
+        names, at, parts = dict(FIRST + NEW + DRAW + EVAMOR), levels(), []
         for cue in rest[2:]:
             for folder, line, color in ((Path(rest[0]), "before", (190, 150, 120)), (SOUNDS, "now", (150, 210, 160))):
                 files = sorted(folder.glob(f"{cue}-*.wav"))[:2]; row = [np.zeros((int(.15 * RATE), 2))]
@@ -49,7 +57,7 @@ if __name__ == "__main__":
                 parts.append((names[cue], line, color, np.concatenate(row + [np.zeros((int(.2 * RATE), 2))])))
         film(parts, rest[1])
     elif what == "new":
-        names, at, parts = dict(FIRST + NEW + DRAW), levels(), []; pace = {"Tick": .05, "DrawCard": .22}
+        names, at, parts = dict(FIRST + NEW + DRAW + EVAMOR), levels(), []; pace = {"Tick": .05, "DrawCard": .22, "WolfRend": .14}
         for cue in rest[1:]:
             files = sorted(SOUNDS.glob(f"{cue}-*.wav")); many = 10 if cue in pace else max(2, min(3, len(files))) if len(wav(files[0])) < RATE else 1; row = np.zeros((int(5.5 * RATE), 2)); t = .3
             for i in range(many): x = wav(files[(i * 3) % len(files) if cue in pace else i % len(files)]) * 10 ** ((max(at[cue], -14) - min(6, 2 * i if cue in pace else 0)) / 20) * 1.05; k = int(t * RATE); row[k:k + len(x)] += x; end = k + len(x); t += pace.get(cue, .6)

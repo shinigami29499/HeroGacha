@@ -36,7 +36,7 @@ def read_pose(text):
         if h: q = num(v); q += [0] * ((2 if h == "H" else 3) - len(q)); p[k] = np.array(q)
         elif k in p: p[k] = float(x)
     return p
-_t = open(os.path.join(GAME, "Poses.cs"), encoding="utf-8").read(); _t = _t[_t.index("public static class Poses"):_t.index("public class Poser")]
+_t = open(os.path.join(GAME, "Poses.cs"), encoding="utf-8").read(); _t = _t[re.search(r"public static (?:partial )?class Poses", _t).start():_t.index("public class Poser")]
 STILL = {n: read_pose(b) for n, b in re.findall(r"^\s+(?:public static readonly Pose\s+)?(\w+) = new\(\) \{ (.*?) \}[,;]", _t, re.M)}
 BLOW = {n: {k: read_pose(b) for k, b in re.findall(r"(coil|way|hit) = new\(\) \{ (.*?) \},", c)} for n, c in re.findall(r'\["(\w+)"\] = new\(\)\s*\{(.*?)\n        \},', _t, re.S)}
 def blend(a, b, t):
@@ -258,7 +258,7 @@ class Body:
         return want[i], spin(way, angles[i]) @ base
     def robe_point(s):
         """Where her free hand takes hold of the robe when she hurries: the side of the front panel, lifted a little."""
-        h = B_("C_Hips"); return s.at[h] + s.D[h] @ (s.home["Cloth_Front_0_2"] - s.home[h]) + vec(0, .06, 0)
+        h = B_("C_Hips"); return s.at[h] + s.D[h] @ (s.home["Cloth_Front_0_2" if "Cloth_Front_0_2" in s.home else "Cloth_Skirt_13_2"] - s.home[h]) + vec(0, .06, 0)
     def helpers(s):
         for k in "LR":
             for name, limb_, nxt, swing, twist, child in (("Deltoid", "UpperArm", "LowerArm", .5, .12, 0), ("ArmTop", "UpperArm", "LowerArm", 1, .45, 1), ("Elbow", "LowerArm", "Hand", .5, .5, 0), ("Hip", "UpperLeg", "LowerLeg", .5, .4, 0), ("Knee", "LowerLeg", "Foot", .5, .5, 0)):
@@ -456,7 +456,7 @@ class Dress:
 # ---------------------------------------------------------------- how much really cuts through: pairs of faces of two parts that cross each other
 from mathutils.bvhtree import BVHTree
 class Cuts:
-    PARTS = dict(front=("Cloth_Front",), back=("Cloth_Back",), cape=("Cloth_Cape",), sleeve=("Cloth_Sleeve",), legs=("UpperLeg", "LowerLeg", "_Hip", "_Knee", "_Foot"), hair=("Hair_tail",), arm=("LowerArm", "UpperArm", "_Elbow", "ArmTop"))
+    PARTS = dict(front=("Cloth_Front",), back=("Cloth_Back",), skirt=("Cloth_Skirt",), cape=("Cloth_Cape",), sleeve=("Cloth_Sleeve",), legs=("UpperLeg", "LowerLeg", "_Hip", "_Knee", "_Foot"), hair=("Hair_tail",), arm=("LowerArm", "UpperArm", "_Elbow", "ArmTop"))
     def __init__(s, one):
         names = [g.name for g in one.vertex_groups]; main = [names[max(v.groups, key=lambda g: g.weight).group] if v.groups else "" for v in one.data.vertices]
         s.faces = {k: [tuple(p.vertices) for p in one.data.polygons if all(any(w in main[i] for w in ws) for i in p.vertices)] for k, ws in s.PARTS.items()}

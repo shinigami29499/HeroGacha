@@ -31,22 +31,28 @@ public partial class Hud
             if (Hero.Wanted) Had(Tip.Pass); else if (Trial.Now.through > 0) foreach (var f in Fighter.All) if (f is Foe { Alive: true, Passer: true } && f.transform.position.x < Hero.One.transform.position.x + 1) return (Tip.Pass, "passed", null);
         }
         if (open != "" || !StoryRun.On || Hero.Auto || !Arena.Fighting || Time.unscaledTime - Arena.Began < 2.2f || blocks.Count == 0) return null;
-        if (!Seen_(Tip.Crush) && Foe.Crusher is { } c && c.Crushing is >= 0 and < .6f) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who && Stops(blocks[i].who, c)) return (Tip.Crush, "great" + i, blocks[i].who.Kit.Ultimate.name);
+        if (!Seen_(Tip.Crush) && Foe.Crusher is { } c && c.Crushing is >= 0 and < .6f) for (int i = 0; i < blocks.Count; i++) if (Full_(blocks[i], i, (h, n) => Stops(h, c)) is { } stop) return (Tip.Crush, stop.place, stop.name);
         if (!StoryRun.Won(0))
         {
             if (Arena.Round == 1 && !Seen_(Tip.Fight)) return (Tip.Fight, "row", null);
-            if (!Seen_(Tip.Ultimate)) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who && blocks[i].who.Ready) return (Tip.Ultimate, "great" + i, blocks[i].who.Kit.Ultimate.name);
+            if (!Seen_(Tip.Ultimate)) for (int i = 0; i < blocks.Count; i++) if (Full_(blocks[i], i, (_, _) => true) is { } full) return (Tip.Ultimate, full.place, full.name);
             if (Arena.Round == 2 && !Seen_(Tip.Hold)) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who == Hero.One) return (Tip.Hold, "skill" + i, null);
         }
-        else if (!Seen_(Tip.Aim)) for (int i = 0; i < blocks.Count; i++) if (blocks[i].who && blocks[i].who.Ready && blocks[i].who.Aims != Hero.Aiming.None) return (Tip.Aim, "great" + i, blocks[i].who.Kit.Ultimate.name);          // from chapter 2 on, when tapping is known
+        else if (!Seen_(Tip.Aim)) for (int i = 0; i < blocks.Count; i++) if (Full_(blocks[i], i, (h, n) => h.AimsOf(n) != Hero.Aiming.None) is { } sends) return (Tip.Aim, sends.place, sends.name);          // from chapter 2 on, when tapping is known
         return null;
+    }
+
+    /// <summary>The first square of this block that shows a full ultimate of this kind: its place and its name.</summary>
+    static (string place, string name)? Full_(Block b, int i, System.Func<Hero, int, bool> kind)
+    {
+        foreach (var (k, place) in new[] { (b.skill, "skill"), (b.great, "great") }) if (k.n >= 0 && k.who && k.who.ReadyFor(k.n) && kind(k.who, k.n)) return (place + i, k.who.GreatOf(k.n).name); return null;
     }
 
     /// <summary>This hero could stop the blow now: the ultimate is full, hits enemies (Celestia's does not) and gets there.</summary>
     static bool Stops(Hero h, Foe c) { var way = c.transform.position - h.transform.position; way.y = 0; return h.Ready && h.job != Job.Healer && way.magnitude < 7; }
 
     /// <summary>The player has tapped the picture of an ultimate.</summary>
-    static void Greatly(Hero h) { if (!h.Alive) return; if (h.Ready && StoryRun.On) Had(Tip.Ultimate); h.Ask(); }
+    static void Greatly(Hero h, int n) { if (!h || !h.Alive) return; if (h.ReadyFor(n) && StoryRun.On) Had(Tip.Ultimate); h.Ask(n); }
 
     void Tips()
     {
