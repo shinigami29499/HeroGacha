@@ -21,7 +21,7 @@ public partial class Hud
     {
         if (screens.TryGetValue("result", out var old)) { screens.Remove("result"); Forget("result", ref old); }
         if (outcome is not { } o) return; int chapter = o.chapter; var got = Given(o.got); hub = "home";
-        var all = Whole(pages, "Result"); screens["result"] = all; Behind_(all, "result", o.won ? Day_ : Alone_); Air(all, o.won ? new Color(1, .80f, .50f, .6f) : new Color(.7f, .76f, .9f, .3f), o.won ? 26 : 12, o.won);
+        var all = Whole(pages, "Result"); screens["result"] = all; var (file, tone) = Place_(o.chapter); Behind_(all, "result", o.won ? tone : Alone_, file); Air(all, o.won ? new Color(1, .80f, .50f, .6f) : new Color(.7f, .76f, .9f, .3f), o.won ? 26 : 12, o.won);
         float wide = ((RectTransform)pages).rect.width, unit = PageH / Screen.height, left = Mathf.Max(0, Screen.safeArea.xMin * unit), edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16);
         // The hero of the home screen, dimmed after a lost fight.
         var figure = Staged(all, "result", Kit.Of(Progress.HomeHero), left * Size + 560); if (!o.won && !Standing) Tint(figure, Dusk_, true); else if (!o.won) { figure.color = A(Dusk_, figure.color.a); figure.Far(Dusk_); }

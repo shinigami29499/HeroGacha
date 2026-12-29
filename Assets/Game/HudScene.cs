@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>The scenes of Story mode: the heroes speak before and after the fight of a chapter (Design/story/STORYMODE.md, "How a scene plays"). The words are the story lead's and stand in Resources/scenes.txt.
-/// Lin stands at the left, Celestia at the right, Lielle a step behind her until she steps in front, in a painted place that fills the glass. Whoever speaks is lit and comes a little closer. A tap shows the whole line, the next one the next line; nothing moves on by itself. "Skip" ends only this scene.
+/// Only those who speak in the chapter are there: Lin at the left, Celestia at the right, Lielle a step behind her until she steps in front, in a painted place that fills the glass. Whoever speaks is lit and comes a little closer. A tap shows the whole line, the next one the next line; nothing moves on by itself. "Skip" ends only this scene.
 /// Seen when a fight is started from the page of its chapter, not when it is only tried again; the scene after a fight is shown at the first win in any case.</summary>
 public partial class Hud
 {
@@ -44,8 +44,15 @@ public partial class Hud
     const float Letters = 46, Coming_ = .7f, Lighting = .4f, Closer = .03f;          // letters a second; seconds a hero needs to come and to be lit; how much larger she is while she speaks
     const float SaidW = 1500, SaidH = 124;                               // the place of the words: two rows
     static readonly string[] Cast = { "Lin", "Lielle", "Celestia" };      // from the back to the front
-    static readonly Color Dim_ = new(.42f, .43f, .5f), Dusk_ = new(.5f, .52f, .62f), Day_ = new(.8f, .8f, .84f), Alone_ = new(.42f, .43f, .5f);          // Dusk_: a hero who listens; Day_, Alone_: the place behind the heroes, and while nobody is there
+    static readonly Color Dim_ = new(.42f, .43f, .5f), Dusk_ = new(.5f, .52f, .62f), Day_ = new(.8f, .8f, .84f), Alone_ = new(.42f, .43f, .5f), Night_ = new(.34f, .37f, .52f);          // Dusk_: a hero who listens; Day_, Alone_: the place behind the heroes, and while nobody is there
     static readonly (Color, Color)[] Blocks_ = { (new(.94f, .63f, .56f), new(.87f, .45f, .40f)), (new(.68f, .80f, .94f), new(.44f, .62f, .84f)), (new(.95f, .85f, .58f), new(.88f, .69f, .31f)), (new(.82f, .79f, .92f), new(.62f, .57f, .78f)) };
+
+    const string Village = "Places/village"; const int NightFight = 0, LinComes = 1;          // the first fight is the night of the ember: a village street with a burning house. Until its picture is there the court lies in the dark. LinComes: the scene Lin comes into with her first words
+    /// <summary>The place of a chapter and how bright it is.</summary>
+    static (string file, Color tone) Place_(int chapter) => chapter != NightFight ? (Court, Day_) : Resources.Load<Texture>(Village) ? (Village, Day_) : (Court, Night_);
+    Color sceneTone; bool Speaks(int who) { foreach (var s in new[] { Lines(sceneOf, false), Lines(sceneOf, true) }) foreach (var l in s) if (l.who == Cast[who]) return true; return false; }
+    /// <summary>Words of nobody between spoken ones: the heroes stay, unlit. Before the first and after the last spoken line nobody is there.</summary>
+    bool Between_ { get { bool before = false, after = false; for (int i = 0; i < said_.Count; i++) if (said_[i].who != null) { before |= i < beat; after |= i > beat; } return before && after; } }
 
     int sceneOf, beat; bool sceneAfter, sceneOver, sceneMoves; float typed, spare, shift, quiet_;          // spare: how far the place reaches past the glass at each side; shift: where it stands, -1 to 1; quiet_: how far the words of nobody have come
     List<(string who, string line)> said_; readonly Slab[] figures = new Slab[3]; readonly float[] lit = new float[3], here = new float[3]; Slab view_;          // lit: she speaks; here: she has come. Both 0 to 1
@@ -56,8 +63,8 @@ public partial class Hud
         if (screens.TryGetValue("scene", out var old)) { screens.Remove("scene"); Forget("scene", ref old); }
         said_ = Lines(sceneOf, sceneAfter); beat = 0; sceneOver = false; shift = quiet_ = 0; step_ = InFront ? 1 : 0; for (int i = 0; i < 3; i++) { figures[i] = null; lit[i] = here[i] = 0; }
         var root = Whole(pages, "Scene"); screens["scene"] = root; float wide = ((RectTransform)pages).rect.width, unit = PageH / Screen.height, side = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 20), left = Mathf.Max(60, Screen.safeArea.xMin * unit + 20);
-        view_ = Behind_(root, "scene", Day_); spare = Mathf.Min(90, (view_.rectTransform.sizeDelta.x - wide) / 2);
-        bool three = false; foreach (var s in new[] { Lines(sceneOf, false), Lines(sceneOf, true) }) foreach (var l in s) three |= l.who == "Lielle";
+        var (file, tone) = Place_(sceneOf); sceneTone = tone; view_ = Behind_(root, "scene", tone, file); spare = Mathf.Min(90, (view_.rectTransform.sizeDelta.x - wide) / 2);
+        bool three = Speaks(1);
         // The heroes: whole drawings, cut by the lower edge. On narrow glass three of them stand smaller. Lin and Celestia are turned towards each other.
         crowd = three ? Mathf.Min(1, wide * Size / 2300) : 1; var cast = Painted(root, 0, wide * Size);
         void Stand_(int who, string art, bool turned)
@@ -66,7 +73,7 @@ public partial class Hud
             var s = figures[who] = Draw(Hung(cast, Cast[who], 0, 0, 1, turned), null, new Rect(0, 0, 1, 1), Clear); var part = turned ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1);
             larges.Add(new Large { page = "scene", on = s, file = "Cards/" + art + "/stand", part = part, old = () => new Pic { from = icons, part = new Rect(0, 0, 0, 0) } });
         }
-        Stand_(0, "lin", true); if (three) Stand_(1, "lielle", !Standing); Stand_(2, "celeste", true);
+        if (Speaks(0)) Stand_(0, "lin", true); if (three) Stand_(1, "lielle", !Standing); if (Speaks(2)) Stand_(2, "celeste", true);
         var high = Flat(At(root, 0, 0, wide, 200), A(Night, .6f)); high.free = true; high.Foot(A(Night, 0));          // behind "Skip"
         // A soft dark at the foot, and on it the name and the words.
         var low = At(root, 0, PageH - 550, wide, 550); var shade = Flat(low, A(Night, 0)); shade.free = true; shade.Foot(A(Night, .9f)).Ramp(0, .75f);
@@ -91,8 +98,8 @@ public partial class Hud
     bool InFront { get { if (sceneOf != StepsIn) return sceneOf > StepsIn; if (sceneAfter) return true; for (int i = 0; i <= beat && i < said_.Count; i++) if (said_[i].line.Contains(Steps)) return true; return false; } }
     /// <summary>While the heroes are whole cards, only one has room at the right: whoever of Lielle and Celestia spoke last, or will speak first.</summary>
     int Right { get { int last = 0; for (int i = 0; i < said_.Count; i++) { int who = System.Array.IndexOf(Cast, said_[i].who); if (who < 1) continue; if (i <= beat || last == 0) last = who; if (i > beat) break; } return last == 0 ? 2 : last; } }
-    /// <summary>In the first scene of all Lin only comes by: she is not there before she speaks. Everybody else stands there from the start.</summary>
-    bool Came(int who) { if (!Standing && who > 0 && Right != who) return false;  if (who != 0 || sceneOf != 0 || sceneAfter) return true; for (int i = 0; i <= beat && i < said_.Count; i++) if (said_[i].who == Cast[0]) return true; return false; }
+    /// <summary>In the first scene with the lantern Lin only comes by: she is not there before she speaks. Everybody else stands there from the start.</summary>
+    bool Came(int who) { if (!Standing && who > 0 && Right != who) return false;  if (who != 0 || sceneOf != LinComes || sceneAfter) return true; for (int i = 0; i <= beat && i < said_.Count; i++) if (said_[i].who == Cast[0]) return true; return false; }
 
     /// <summary>Shows the line that is due, from its first letter.</summary>
     void Line_()
@@ -123,10 +130,10 @@ public partial class Hud
     /// <summary>Once a picture: the letters come, the heroes come and go, the light goes to who speaks, and the place moves a little behind them.</summary>
     void Speak()
     {
-        sceneMoves = false; if (open != "scene" || !figures[0]) return; float dt = Tick; string who = beat < said_.Count ? said_[beat].who : null;
+        sceneMoves = false; if (open != "scene" || !view_) return; float dt = Tick; string who = beat < said_.Count ? said_[beat].who : null;
         if (who != null && typed < said_[beat].line.Length) { sceneMoves = true; typed += dt * Letters; Letter(); }
         bool moved = false; float Go(float from, float to, float time) { if (from == to) return to; moved = true; return Mathf.MoveTowards(from, to, dt / time); }
-        for (int i = 0; i < 3; i++) { here[i] = Go(here[i], who != null && Came(i) ? 1 : 0, Coming_); lit[i] = Go(lit[i], who == Cast[i] ? 1 : 0, Lighting); }
+        for (int i = 0; i < 3; i++) { here[i] = Go(here[i], (who != null || Between_) && Came(i) ? 1 : 0, Coming_); lit[i] = Go(lit[i], who == Cast[i] ? 1 : 0, Lighting); }
         shift = Go(shift, who == Cast[0] ? 1 : who == null ? 0 : who == Cast[2] ? -1 : -.4f, 1.4f); quiet_ = Go(quiet_, who == null ? 1 : 0, Coming_); step_ = Go(step_, InFront ? 1 : 0, .6f);
         if (moved) { sceneMoves = true; Blocking(); }
     }
@@ -136,7 +143,7 @@ public partial class Hud
     void Blocking()
     {
         float wide = ((RectTransform)pages).rect.width * Size, mid = Mathf.SmoothStep(-1, 1, (shift + 1) / 2), dark = Mathf.SmoothStep(0, 1, quiet_);
-        view_.rectTransform.anchoredPosition = new Vector2(mid * spare, 0); view_.color = Color.Lerp(Day_, Alone_, dark); if (strip.gameObject.activeSelf) alone.color = A(White, dark);
+        view_.rectTransform.anchoredPosition = new Vector2(mid * spare, 0); view_.color = Color.Lerp(sceneTone, new Color(sceneTone.r * .54f, sceneTone.g * .54f, sceneTone.b * .6f), dark); if (strip.gameObject.activeSelf) alone.color = A(White, dark);
         for (int i = 0; i < 3; i++)
         {
             var f = figures[i]; if (!f) continue; var r = f.rectTransform; float come = Mathf.SmoothStep(0, 1, here[i]), light = Mathf.SmoothStep(0, 1, lit[i]), off = 70 * (1 - come), front = Mathf.SmoothStep(0, 1, step_);
@@ -145,7 +152,7 @@ public partial class Hud
             float x = i == 0 ? 458 * crowd - off : i == 2 ? wide - 520 * crowd + off : wide - Mathf.Lerp(1190, 1130, front) * crowd + off, head = i == 1 ? Mathf.Lerp(288, 312, front) : 312;
             r.anchoredPosition = new Vector2(x, (1080 - 286) * crowd - 1080); r.localScale = Vector3.one * (head / Measures(Cast[i]).head * crowd * (1 + Closer * light)); f.color = A(Color.Lerp(Dusk_, Color.white, light), come); f.enabled = come > 0;
         }
-        if (figures[1] && Standing) { int hers = figures[2].transform.GetSiblingIndex(), mine = figures[1].transform.GetSiblingIndex(); if (InFront != mine > hers) figures[1].transform.SetSiblingIndex(hers); }
+        if (figures[1] && figures[2] && Standing) { int hers = figures[2].transform.GetSiblingIndex(), mine = figures[1].transform.GetSiblingIndex(); if (InFront != mine > hers) figures[1].transform.SetSiblingIndex(hers); }
     }
 
     /// <summary>Only for checks: which line is shown, of how many, whether it is whole, and who speaks.</summary>
