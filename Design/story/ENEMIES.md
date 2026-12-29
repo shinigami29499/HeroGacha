@@ -23,6 +23,8 @@ In Argenmere they say that what shines is good, so the Bright Guard is polished 
 | **Mirror Shield,** sword and shield | soldier | You can see yourself in its shield, which is what it was polished for. | It draws your heroes to itself, so tap the spears behind it, and your free heroes go for them first. |
 | **Lake Spear,** spear | spearman | It stands as still as the lake by the palace, and strikes from behind the shields. | It reaches over the shields in front of it, but it is helpless against anyone who gets close, such as an assassin. |
 | **Silver Captain,** plume | captain | It gives every order politely, and only once. | While it stands, the squad fights as one, so save an ultimate for the captain; without it, the others are weak. |
+| **Moon Crossbow,** crossbow and great shield | crossbowman | It has allowed for the distance, the wind and your courage, and it is in no hurry at all. | Strike it or stun it while it takes aim. Once it has shot, it turns its shield on you to reload and is hard to hurt. |
+| **Proof Flask,** flask and tank | alchemist | It carries no magic whatever, as it will tell you, only a very good recipe for fire. | Spread your heroes out so that one flask cannot catch them all, and stun it before it throws. |
 
 **Their crest,** our own and no cross: a round moon above one wavy line, the moon on the lake. It is easy to read when it is small.
 
@@ -43,6 +45,8 @@ Owner: "i need golden kingdom soldier. design it." and "gold -> more discliper -
 | **Oath Shield,** tower shield and sword | soldier | It has sworn to be the wall, and it stands where it is put until somebody carries it away. | What one shield lets go, the next takes up at once, so strike through a gap at the spears as soon as it opens. |
 | **Lamp Spear,** spear | spearman | It carries the light of its own watch just below the blade, and it has never once let it go out. | All the spears strike together on the captain's sign, so keep a shield or a healing ready for that moment. |
 | **Golden Captain,** sunburst and mace | captain | It speaks the oath first, and the others say it after. | When it falls, the others do not lose heart: they strike harder and guard themselves less, so beat the captain last. |
+| **Bell Bow,** longbow | archer | It does not look for a way through your shields. It asks heaven, and shoots over them. | Its arrows wait for the captain's sign, so stun the captain and none will fly. With no captain, it shoots when it likes. |
+| **Prayer Lantern,** lamp staff | mage | It holds up the light for all the others, and has never once asked who holds one for it. | Tap it first, and stun it when the lamp goes up, or the golden soldiers near it get some health back. |
 
 **The line before a fight:** "The Vigil of Orisande. No one here will take one step back."
 

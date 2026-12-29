@@ -344,10 +344,10 @@ public static class ProgressCheck
         Start("pace"); Progress.Take(Welcome); int coins = Progress.Coins, books = Progress.Books; string way = ""; bool enough = true;
         for (int c = 0; c < StoryRun.Chapters; c++)
         {
-            if (c > 0) { coins -= 3 * Amounts.RaiseCoins * c; books -= 3 * (1 + c / Amounts.BookEvery); enough &= coins >= 0 && books >= 0; way += $" {coins}/{books}"; }
+            if (c > 0 && c < Amounts.Top) { coins -= 3 * Amounts.RaiseCoins * c; books -= 3 * (1 + c / Amounts.BookEvery); enough &= coins >= 0 && books >= 0; way += $" {coins}/{books}"; }
             int had = Progress.Coins, shelf = Progress.Books; StoryRun.MarkRead(c); StoryRun.Fight(c); for (int r = 1; r <= StoryRun.Rounds(c); r++) StoryRun.Cleared(r); coins += Progress.Coins - had; books += Progress.Books - shelf;
         }
-        Ok($"the story alone raises three heroes in step with its chapters (coins/books left before chapters 2 to {StoryRun.Chapters}:{way})", enough);
+        Ok($"the story alone raises three heroes in step with its chapters (coins/books left before chapters 2 to {Amounts.Top}:{way})", enough);
     }
 
     static void Missions_()
@@ -374,8 +374,8 @@ public static class ProgressCheck
     {
         Start("story"); var ended = new List<string>(); void Hear(int c, bool won, IReadOnlyList<Reward> got) => ended.Add($"{c} {won} {string.Join(" ", got.Select(r => r.what + " " + r.amount))}");
         StoryRun.Ended += Hear;
-        Ok("thirty chapters, the first fight has 3 rounds, the others 5", StoryRun.Chapters == 30 && StoryRun.Rounds(0) == 3 && StoryRun.Rounds(1) == 5 && StoryRun.Rounds(29) == 5);
-        Ok("only the first chapter is open, and it is not read", StoryRun.Open(0) && !StoryRun.Open(1) && !StoryRun.Open(-1) && !StoryRun.Open(30) && !StoryRun.Read(0) && !StoryRun.Fight(0) && !StoryRun.On);
+        Ok("102 chapters, the first fight has 3 rounds, the others 5", StoryRun.Chapters == 102 && StoryRun.Rounds(0) == 3 && StoryRun.Rounds(1) == 5 && StoryRun.Rounds(101) == 5);
+        Ok("only the first chapter is open, and it is not read", StoryRun.Open(0) && !StoryRun.Open(1) && !StoryRun.Open(-1) && !StoryRun.Open(102) && !StoryRun.Read(0) && !StoryRun.Fight(0) && !StoryRun.On);
         StoryRun.MarkRead(1); Ok("a chapter that is not open cannot be read or fought", !StoryRun.Read(1) && !StoryRun.Fight(1));
         StoryRun.MarkRead(0); Ok("read: its fight starts", StoryRun.Read(0) && StoryRun.Fight(0) && StoryRun.On && StoryRun.Chapter == 0);
         StoryRun.Lost(); Ok("lost at once: nothing is taken or given, the next chapter stays shut", ended.LastOrDefault() == "0 False " && !StoryRun.On && !StoryRun.Won(0) && !StoryRun.Open(1) && Purse() == "1000/100/3/5");

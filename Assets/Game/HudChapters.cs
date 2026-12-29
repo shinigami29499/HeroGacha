@@ -66,16 +66,16 @@ public partial class Hud
         Orange(all, PlateX + (PlateW - MainW) / 2, ButtonY, true, "chapternext", Said("go"), () => Read(next));
 
         // All chapters, a column for each part.
-        const float From = 710 / Size, Gap = 20, Top = 260; var here = Places_.FindAll(c => c.world == shownWorld); var parts = new List<string>(); foreach (var c in here) if (!parts.Contains(c.part)) parts.Add(c.part);
-        // The worlds to choose from, and below them the one line of the world that is shown.
-        const float TabH = 80; float tab = (PageW - 40 - From - (worlds.Count - 1) * Gap) / Mathf.Max(1, worlds.Count);
+        const float From = 710 / Size, Gap = 20, Top = 270; var here = Places_.FindAll(c => c.world == shownWorld); var parts = new List<string>(); foreach (var c in here) if (!parts.Contains(c.part)) parts.Add(c.part);
+        // The worlds to choose from by their number, and below them the name and the one line of the world that is shown. The numbers begin further left than the columns, so that ten of them are wide enough for a finger.
+        const float TabH = 80, TabFrom = 520, Between = 8; float tab = Mathf.Min(Finger, (PageW - 40 - TabFrom - (worlds.Count - 1) * Between) / Mathf.Max(1, worlds.Count)), tabs = PageW - 40 - worlds.Count * (tab + Between) + Between;
         for (int n = 0; n < worlds.Count; n++)
         {
-            int me = n; var r = At(all, From + n * (tab + Gap), EdgeT, tab, TabH); places["world" + n] = r; bool open_ = n == shownWorld, shut = !StoryRun.Open(Chapters.FindIndex(c => c.world == me));
-            Flat(At(r, 0, 0, tab, TabH), open_ ? Ink : A(Color.white, shut ? .5f : .92f)).Capsule(TabH / 2); Word(At(r, 20, 0, tab - 40, TabH), worlds[n].name, (int)Mathf.Min(36, 36 * (tab - 60) / Wide(worlds[n].name, 36)), open_ ? Color.white : shut ? Lead : Ink, TextAnchor.MiddleCenter, true, false);
+            int me = n; var r = At(all, tabs + n * (tab + Between), EdgeT, tab, TabH); places["world" + n] = r; bool open_ = n == shownWorld, shut = !StoryRun.Open(Chapters.FindIndex(c => c.world == me));
+            Flat(At(r, 0, 0, tab, TabH), open_ ? Ink : A(Color.white, shut ? .5f : .92f)).Capsule(TabH / 2); Number(At(r, 0, (TabH - 36) / 2, tab, 36), (n + 1).ToString(), open_ ? Color.white : shut ? Lead : Ink, .5f);
             OnTap(Flat(At(r, 0, -EdgeT, tab, Finger), Clear), () => { if (shownWorld == me) return; shownWorld = me; ChapterList(); });
         }
-        if (shownWorld < worlds.Count) Word(At(all, From, EdgeT + TabH + 6, PageW - 40 - From, 40), worlds[shownWorld].line, 28, Lead, TextAnchor.MiddleCenter, false, false);
+        if (shownWorld < worlds.Count) { var (name, about) = worlds[shownWorld]; var says = Word(At(all, From, EdgeT + TabH + 8, PageW - 40 - From, 44), "<b>" + name + "</b>    " + about, 30, Ink, TextAnchor.MiddleRight, false, false); while (says.preferredWidth > PageW - 40 - From && says.fontSize > 22) says.fontSize -= 1; }
         float wide = (PageW - 40 - From - (parts.Count - 1) * Gap) / parts.Count; var full = new int[parts.Count]; int most = 0; foreach (var part in parts) most = Mathf.Max(most, here.FindAll(c => c.part == part).Count); float high = Mathf.Min(300, (PageH - Top - 24) / Mathf.Max(1, most) - Gap), top = Mathf.Max(Top, (PageH - most * (high + Gap)) / 2 + 30);          // four in a column fit
         for (int n = 0; n < parts.Count; n++) { float x = From + n * (wide + Gap); Word(At(all, x, top - 82, wide, 60), parts[n], (int)Mathf.Min(36, 36 * wide / Wide(parts[n], 36)), Ink, TextAnchor.MiddleLeft, true, false); Flat(At(all, x, top - 20, wide, 4), Hair); }
         foreach (var c in here) { int column = parts.IndexOf(c.part); float x = From + column * (wide + Gap), y = top + full[column]++ * (high + Gap); if (c.pending) Waits(c, x, y, wide, high); else Card(Chapters.IndexOf(c), c, x, y, wide, high); }

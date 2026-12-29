@@ -1,4 +1,12 @@
-# The eight chapters
+# The chapters
+
+## 102 chapters in ten worlds (30 December 2026)
+
+Code: `Assets/Game/Trial.cs`. Words: `Resources/chapters.txt` and `scenes.txt`, chapters 1 to 102 in order. Chapters 1 to 30 have a row of numbers each; 31 to 102 have one letter each (`Trial.Later`: plain, from behind, waves, one hero hunted, light behind the heroes, boss, soldiers). A "soldiers" fight is nothing but a squad of the Bright Guard each round, without a giant. The line `rule.N` shows only in the chapter where its rule is new (`Trial.Rule.says`). AUTO in the simulator wins about 50 to 90 % of each fight with the default team at the level the story pays for (the chapter's number, at most 30).
+
+Stand-ins, because the enemy is not built: the cult (7), the golden Vigil (22 and later), the great one (18), Nashira (20), the Wickmen and the other new beings, the Lady Underneath (30), and every enemy and boss of chapters 31 to 102.
+
+## Before that: the eight chapters
 
 Fight lead, 29 December 2026. Code: `Assets/Game/Trial.cs` (one line of numbers for each chapter). Story: `Resources/scenes.txt`. A chapter's strength is the round of the endless fight that its first round equals.
 

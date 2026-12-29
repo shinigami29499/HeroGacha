@@ -1,5 +1,17 @@
 # Story team
 
+## The wider order of 30 December, morning (read this first)
+
+Branch `claude/upbeat-tereshkova-a85563`, worktree `admiring-cannon-b15af6`. Nothing pushed, nothing seen in the game. `python -I Design/story/check_story.py` ends with "bad 0".
+
+- [x] The owner's truth (the man who took down the gods; Lin the goddess reborn) fitted everywhere: `Design/story/WORLDBOOK.md`. The old "secret, do not write" rule is over; the player learns it in chapter 29.
+- [x] Three worlds, 30 chapters: `WORLDS.md`; texts in `chapters.txt`, `scenes.txt` (1 to 12) and `worlds/` (13 to 30).
+- [x] `DARKWORLD.md`, `BESTIARY.md`, `KINGDOMS.md`, `SIDE-STORIES.md`, `HEROES-NEW.md` (the twenty heroes of `Design/ROSTER.md`).
+- [ ] To ship without code: `world.txt`, `story.txt`. With the Soldiers lead's chapter code: `chapters.txt`, `scenes.txt`, then `worlds/`.
+- [ ] No page in the game yet for side stories, the four new kingdoms or a world's title (Interface).
+- [ ] When a new hero is built: move its texts from `HEROES-NEW.md` into the game files; voice lines are written for the first three (Vesna, Aldith, Tova); the others when they are built.
+- [ ] UI writer: `rule.N` lines for the new chapters.
+
 ## The dark world and the twelve chapters in the game (30 December 2026, early morning)
 
 Held by: the Story lead session of worktree `admiring-cannon-b15af6`, branch `claude/upbeat-tereshkova-a85563`, which holds `claude/cranky-gould-fc1df7` merged in. Go on from this branch.
@@ -213,3 +225,7 @@ Whenever the owner adds to the story, check it against the public legend, the se
 | First pass on plot holes | `HOLES.md`, sent to the main session | `da3d6ce` |
 
 All of them are on `main` since 28 December 2026. If the Story tab text ever changes, send the changed parts to the interface lead, who puts them in word for word.
+
+## Chapters 31 to 102 are written (30 December 2026)
+
+One writer per world, checked by the Story lead. `python -I Design/story/check_story.py` covers all 102 and must end "bad 0". New speakers in `!` lines and many new foes come with them; the game still has only the first eight fights. Worlds 1 to 3 are sharpened too, with the plants: the gold thread (chapters 1, 25), a finger short (3), the promise he would not make (2), the man who asked not to be found (5), the pale hood who knows her name (7), the burnt letter (11), one house and the song (13), the flower in the coat (24). Change one of these only together with the chapter that pays it off.

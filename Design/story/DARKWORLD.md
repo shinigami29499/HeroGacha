@@ -104,7 +104,7 @@ All of them are **the Gloam**. A Gloam is the dark drawn up into a shape around 
 ## People
 
 - **The Faded.** Living people who stayed too long on grey ground, or were carried down. They lose their colour first, then their memories, and last of all their names. They are not monsters and they harm nobody. They go on with the habits of their old lives. A Faded can be called back by somebody who says their name and means it, and the colour returns slowly, from the hands upward.
-- **The cult of the holy goddess.** Most of them truly believe that the voice under the stone is the goddess of creation, returned, and that the children go to her.
+- **The cult of the holy goddess.** Most of them truly believe that the voice under the stone is the goddess of creation, returned, and that the children go to her. Whose hand moves them is told in chapters 31 to 40.
 - **The Vigil** of Orisande, above.
 - **The tarnish counters** of Argenmere, who go about with a white cloth, wipe a thing, look at the cloth and write down a number.
 

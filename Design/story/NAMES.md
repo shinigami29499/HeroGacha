@@ -92,7 +92,7 @@ Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Sa
 
 ## The silver soldiers: the Bright Guard
 
-30 December 2026. Argenmere's squad: **the Bright Guard**, after the kingdom's saying "what shines is good". Its three kinds: **Mirror Shield** (sword and shield), **Lake Spear** (spear) and **Silver Captain** (plume). Plain words; not searched for trademarks. The names Gate Guard, Night Spear and Watch Captain are retired.
+30 December 2026. Argenmere's squad: **the Bright Guard**, after the kingdom's saying "what shines is good". Its three kinds: **Mirror Shield** (sword and shield), **Lake Spear** (spear) and **Silver Captain** (plume). Plain words; not searched for trademarks. The names Gate Guard, Night Spear and Watch Captain are retired. Added later the same day, when the owner asked for mages and ranged soldiers: **Moon Crossbow** and **Proof Flask** for Argenmere (the second after its love of what can be proved), **Bell Bow** and **Prayer Lantern** for Orisande (the bow answers the captain as one answers a bell). Ours, not searched for trademarks.
 
 ## The first mage: Nashira
 

@@ -1,5 +1,5 @@
 # Run from the top folder: python Design/story/check_story.py. Chapters and scenes of the game and of the worlds: lengths, names, moods. Has to end with "bad 0".
-import re, textwrap, glob, os
+import re, textwrap, glob, os, sys
 
 def chapters(t):
     out = []; part = ''
@@ -37,8 +37,10 @@ def check(chapter_file, scene_file, first):
     print(chapter_file, 'chapters', len(cs), 'scenes', n)
     return bad, len(cs)
 
+if len(sys.argv) > 1 and sys.argv[1] == '--one':
+    b, n = check(sys.argv[2], sys.argv[3], int(sys.argv[4])); print('bad', b); sys.exit()
 bad, number = check('Assets/Game/Resources/chapters.txt', 'Assets/Game/Resources/scenes.txt', 1)
 first = number + 1
-for f in sorted(glob.glob('Design/story/worlds/*-chapters.txt')):
+for f in sorted(glob.glob('Design/story/worlds/*-chapters.txt'), key=lambda x: int(os.path.basename(x).split('-')[0])):
     b, n = check(f, f.replace('-chapters', '-scenes'), first); bad += b; first += n
 print('bad', bad)

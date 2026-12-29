@@ -238,3 +238,11 @@ The owner's: two or three worlds of seven to twelve chapters from the first awak
 ## The truth behind the legend (30 December 2026)
 
 The owner's: the man, the goddess, the gods' greed, his wit, their darkness in him, his pain, his lost name, his end-or-save day, and Lin as the goddess reborn. Ours, all in [WORLDBOOK.md](WORLDBOOK.md): that the Lady Underneath whispered the gods into greed; seven gods; why the name is gone; why Lin was frail; why he left; Hazard; the Kiln and its demons; the six kingdoms; Time, War and Dream; and that the player learns the truth in chapter 29.
+
+## Mages and ranged soldiers (30 December 2026)
+
+The owner's: a mage and a ranged soldier for both the golden and the silver kingdom. Ours: the names Moon Crossbow, Proof Flask, Bell Bow and Prayer Lantern, and what the page says of each ([ENEMIES.md](ENEMIES.md)).
+
+## Worlds 4 to 10 (30 December 2026)
+
+The owner's: more chapters, many worlds built on their story, and the theme of twist, betrayal, lies, broken people and beauty. **All that happens in chapters 31 to 102 is ours** ([worlds/PLAN.md](worlds/PLAN.md), and the last section of [WORLDBOOK.md](WORLDBOOK.md)). Number 104 no longer holds: from chapter 31 the cult and the Holy Council are one.

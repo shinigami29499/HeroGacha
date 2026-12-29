@@ -4,7 +4,7 @@ A plan for us. The game reads none of this file. The words the player reads stan
 
 **Newest, 30 December 2026** (owner): the lore update (`OWNER.md`, "Lore update"). Story mode follows it from the night of the flame to the capture of Celestia, and **stops there for now.** It replaces the plan of 29 December, with its waiting places and its road of seven lanterns. It is taken to be the first chapters the owner said they would draft.
 
-**Not in the game until the fight rules hold twelve fights.** The game of today has eight (`Amounts.Chapters`). These two files go in together with that code and never before.
+**In the game since 30 December 2026** with all ten worlds (`Trial.cs`). What follows is the note from before: The game of today has eight (`Amounts.Chapters`). These two files go in together with that code and never before.
 
 ## The twelve chapters
 

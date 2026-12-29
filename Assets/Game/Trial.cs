@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>What is special about the fight that runs: the endless one, or one of the thirty chapters of three worlds (Design/CHAPTERS.md, Design/story/WORLDS.md). Arena, Foe and Targets ask here; nothing else knows the chapter.</summary>
+/// <summary>What is special about the fight that runs: the endless one, or one of the 102 chapters of ten worlds (Design/CHAPTERS.md, Design/story/WORLDS.md). Arena, Foe and Targets ask here; nothing else knows the chapter.</summary>
 public static class Trial
 {
     public class Rule
@@ -28,7 +28,17 @@ public static class Trial
     }
 
     static readonly Rule Endless = new() { crushFrom = 3 }, Quiet = new();
-    static readonly Rule[] Chapters =
+    // Chapters 31 to 102 (worlds 4 to 10, Design/story/worlds/PLAN.md), a row for each world and a letter for each fight:
+    // p plain, a from behind too, w waves, h all go for one hero, t a light behind the heroes, b the world's boss, g soldiers.
+    // Nearly none of their enemies is built. Stand-ins: every beast, spirit and demon is the Gloam, every boss its giant, every soldier the silver Bright Guard.
+    static readonly string[] Later = { "ppgagpagbg", "wtagppppgb", "wpgwgpggbw", "wpawhppabp", "wgwhggggbg", "pawpapwhpb", "wptapbwwbpth" };
+    // Heroes stop growing at level 30 (Amounts.Top), about chapter 30, so from here on the fights of one kind are equally strong.
+    static Rule Kind(char c) => new()
+    {
+        start = c == 'g' ? 16 : c == 'b' ? 10.5f : c == 'h' ? 8 : c == 't' ? 9 : 10, life = c == 'w' ? Shorter * .7f : Shorter, crushFrom = 1,
+        guard = c == 'g', ambush = c == 'a', wave = c == 'w' ? 7 : 0, crowd = c == 'w' ? 1.6f : 1, hunted = c == 'h', through = c == 't' ? 5 : 0,
+    };
+    static readonly Rule[] Chapters = All(new Rule[]
     {
         // World 1, The Waking World (Design/story/STORYMODE.md). Not built yet, so a stand-in fights: the cult of chapter 7 is the Gloam.
         new() { start = 0, life = .45f, crowd = 1.3f, might = 1.5f, plain = true, ready = true, alone = true, says = 1 },
@@ -63,7 +73,8 @@ public static class Trial
         new() { start = 9, life = Shorter, crushFrom = 1, eldest = true, named = 4 },
         new() { start = 9.5f, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
         new() { start = 10, life = Shorter, crushFrom = 1 },
-    };
+    });
+    static Rule[] All(Rule[] first) { var all = new System.Collections.Generic.List<Rule>(first); foreach (var world in Later) foreach (char c in world) all.Add(Kind(c)); return all.ToArray(); }
     const float Shorter = .7f;
     /// <summary>The rule of a chapter: for the pages before the fight, and for checks that tune it.</summary>
     public static Rule Of(int chapter) => Chapters[chapter];
