@@ -58,7 +58,7 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 **29 December 2026, 23:15.** Celestia is on hold again, her motions, her cloth and her staff clearance: the owner finds "too much cloth affect physic", so Design redraws her outfit and Model rebuilds her. `card4.bin` below is out of date with that. Lin goes ahead.
 
-**The angel's new skill** (Fight lead, `7f4d7dfe` on `claude/fight-lead-5-cd9f04`, `Rallies_`): two poses are drafted in `EvamorMoves.cs`, "shelter" and "taunt". Nothing asks for them yet. Not compiled and not drawn.
+**The angel's new skill** (Fight lead, `7f4d7dfe` on `claude/fight-lead-5-cd9f04`, `Rallies_`): two poses are drafted in `EvamorMoves.cs`, "shelter" and "taunt". Nothing asks for them yet. Not compiled and not drawn. The skill is called "At Your Side". Agreed with the Fight lead (`40a0bd02`, `RallyDraws` .40 s): once the poses are checked, this team changes `Rallies_` in `HeroForms.cs` itself: "shelter" in place of "heaven", hold .12 s, `Signs__("taunt", .28f, .20f, .30f, transform.position)`, and .28 s later the existing `Acts("taunt")` and the draw. `Over_` comes after the taunt has recovered only if the pose would be cut off, and no later than needed, because nothing can hurt her until then.
 
 **29 December 2026, 23:05.** The coordinator says the owner approved the new models of Lin and Celestia, so the redesign starts for these two, Lin first. The other heroes wait for their models. State:
 
