@@ -14,7 +14,7 @@ The silent watch runs, but cannot read Copilot credit. `watch.py status` now sam
 
 Interface reported a clean compile and simulation checks at `9b78262e`. The only Unity editor (the owner's, PID 45896) is open on the main checkout. At 21:08 the coordinator gave Interface the Unity turn: `Tools/turn.sh` in the main folder, as in WORKING.md "The window", with the checks run visibly in that editor. RAM was 14.7 GiB available and 26.2 GiB commit headroom, and `heavy.lock` was free. The main folder holds 28 uncommitted files that are not the teams'. `turn.sh` must keep them as they are; if the checkout refuses, the lead stops and reports. Design's texture change is saved at `80400d3b`; the APK size and appearance are not verified. Design's art handover is at `7e6d069c`. The owner confirmed Flow is ready in Orca, but the Copilot Design session cannot run the Orca CLI. Lielle's sad face is still open.
 
-Model could not start Blender: the runner's only known input is the main checkout's `hero.vrm`. The owner can copy it to `D:\AnimeArt\HeroGacha\work\lin-model\hero.vrm` so the lead can use it without touching the main checkout. No phone or Windows playtest has been reported.
+Model's input `hero.vrm` was copied by the coordinator to `D:\AnimeArt\HeroGacha\work\lin-model\hero.vrm` (21:10). Model builds the owner's eye change (outer corners lifted, lash flick), then renders visibly in Blender once Interface frees `heavy.lock`. No phone or Windows playtest has been reported.
 
 UI writer candidate patch lines are in `Teams/words.md` at local commit `bc653776` (push refused with HTTP 403). The lines are not release notes yet. Interface was told to check the writer's distinct labels for Evamor's two Angel tabs during the visible hero-page turn.
 
