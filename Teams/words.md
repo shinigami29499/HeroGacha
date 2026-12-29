@@ -7,7 +7,7 @@ Held by: the Claude UI writer lead, a side session of the coordinator (`local_12
 For a release after 1.30; the screens are on the Interface lead's `claude/admiring-cannon-b15af6` (`fcd4d49e`). Two keys in `screens.txt`:
 
 - `ready.foes` = Enemies (the heading over the enemy pictures; their code already shows it once the key exists).
-- `recruit.info` = View hero (a button on the summon screen that opens the chosen hero's page). Not wired: the Interface lead adds the button, and Back on the hero page must then return to Recruit.
+- `recruit.hero` = View hero (a button on the summon screen that opens the chosen hero's page). Not wired: the Interface lead adds the button, and Back on the hero page must then return to Recruit.
 
 The other words on the two screens were read against `Design/WORDS.md`; none changed. Not seen in Unity.
 
