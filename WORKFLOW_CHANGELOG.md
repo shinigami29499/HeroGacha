@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.7 · 2026-12-29 · One silent watch for any tool
+
+- **Before:** two watchers that lived only as long as the chat's background command, and read only Claude's limits.
+- **After:** one hidden program, `.claude/scripts/watch.py`, started by "continue" in any tool; it reads Claude's or Codex's limits and the free memory, and warns with a silent notification.
+- **Why:** the owner: "i want a silent watch even use claude, codex, orca will run when I continue".
+- **Read:** `WORKING.md` "Account and usage", "Picking up after a stop".
+- **On the next request:** a coordinator runs `watch.py start`.
+- **Ask first:** nothing.
+
 ### 3.6 · 2026-12-29 · "continue" starts the two watchers
 
 - **Before:** the watchers for credit and memory were described, but picking up did not start them.
