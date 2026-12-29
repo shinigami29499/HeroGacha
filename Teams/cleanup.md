@@ -1,0 +1,18 @@
+# Code clean-up lead
+
+- **Task:** "start improve code. remove dead code, remove stpid code but not break the game." (owner, 30 December 2026; `Teams/confirmed/improve.md`, row "Code")
+- **Held by:** code clean-up lead, session started by the coordinator, since 30 December 2026
+- **Status:** working, since 30 December
+- **Plan:**
+  1. [x] Read the brief and rules
+  2. [x] Find why the old clean-up was held
+  3. [ ] Scan for dead code (worker)
+  4. [ ] Remove in small commits
+  5. [ ] Prove the game behaves as before
+  6. [ ] Note what went and why; report READY
+- **Result:** nothing changed yet
+- **Next step:** read the worker's scan (shared notes folder, `deadcode-scan.md`), then remove
+
+## The old clean-up (`claude/cleanup` `934d75f9`)
+
+Held because its full check in Unity showed "fallen, hips 108.9 cm WRONG" and 269 `MissingReferenceException`; `main` showed neither. Only part of the cause was found (`Ranked.Duel` throws for a foe destroyed while alive). Its branch is far behind `main` and is not merged or copied. What it saved on the phone (small meshes, ASTC) is not taken over: this job is dead and clumsy code only.
