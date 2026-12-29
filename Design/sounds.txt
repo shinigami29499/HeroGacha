@@ -165,7 +165,7 @@ CrushLands-2 | rocks.wav | 2.6 | 0.1 | -6 | 5500
 Press-1 | chess.wav | 1.99 |  |  |  | 1.12
 Press-1 | wooddrop.wav | 0.06 | 0.009 | -3 | 4500 | 1.2
 Press-2 | chess.wav | 1.99 |  |  |  | 0.9
-Press-2 | wooddrop.wav | 0.06 | 0.009 | -3 | 4500 | 1.08
+Press-2 | wooddrop.wav | 0.06 | 0.009 | 0 | 4500 | 0.95
 Press-3 | chess.wav | 1.99
 Press-3 | wooddrop.wav | 0.06 | 0.009 | -3 | 4500 | 1.15
 Victory-1 | atmos.wav | 2 |  | -7 | 8800

@@ -42,10 +42,16 @@ changes. Against the 1.28 fight bed, the worker measured an improvement of
 The four new recordings peak below −1.35 dBTP. The cue check passed again
 after integration. Check the mix again with the round-two stems and listen
 to the press and block in the editor; neither has been heard in the game.
-The follow-up measurement found only 0.5 and 0.6 dB of margin for `Press-2`
-and `Press-3`. Their lighter-pitched contact is scored next to `Press-1`;
-regenerate all three variants with `Tools/sounds.py cut <picked folder> Press`
-and confirm the gains and true peaks before testing.
+**29 December, 21:50, Claude lead.** `Press-2` and `Press-3` are cut again with
+the wooden contact. In the 1.2-4 kHz band they are 0.9 and 0.8 dB above the old
+ones (`Press-1`: 1.6 dB), with true peaks between -1.53 and -1.41 dBTP. This is
+the level of the files themselves; the margin over the fight bed was not measured
+again. `run.sh cues 6` is all ok. Nothing was heard in the game.
+
+Waiting for the Interface lead: release of `heavy.lock`, then render the two fight
+stems (`Tools/music.py play fight` uses six processes) and put them into
+`Assets/Sounds/Resources/Music`. Their Unity results for Evamor's sounds and the
+music were asked for by message.
 
 **Where everything is**
 
