@@ -42,7 +42,7 @@ public partial class Cloth : MonoBehaviour
         };
         var trunk = L(HumanBodyBones.Hips, HumanBodyBones.Neck, .1f);
         var groups = GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Cloth_")).GroupBy(t => t.name.Split('_')[1]).ToArray();
-        if (groups.Any(g => g.Key == "Cape")) { Sew(body, groups); before = transform.localToWorldMatrix; return; }          // a robe with a cape: the healer
+        if (groups.Any(g => g.Key == "Cape")) { Sew(body, groups.Where(g => g.Key != "Skirt").ToArray()); groups = groups.Where(g => g.Key == "Skirt").ToArray(); }          // the healer: cape and sleeves have their own rules, a closed robe is a long skirt
         foreach (var g in groups)
         {
             var all = g.Select(t => (t, n: t.name.Split('_'))).OrderBy(x => int.Parse(x.n[2])).ThenBy(x => int.Parse(x.n[3])).Select(x => x.t).ToArray();
@@ -88,7 +88,7 @@ public partial class Cloth : MonoBehaviour
         var carry = transform.localToWorldMatrix * before.inverse;
         bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0;
         before = transform.localToWorldMatrix;
-        if (hers != null) { Drape(carry, flip, dt); return; }
+        if (hers != null) Drape(carry, flip, dt);
         foreach (var s in sheets)
         {
             foreach (var l in s.limbs) { l.from = l.a.position; l.to = l.b.position; }
@@ -101,6 +101,7 @@ public partial class Cloth : MonoBehaviour
             }
             if (s.outward != null) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
             else { Step(s, dt / 2, -transform.forward); Step(s, dt / 2, -transform.forward); }
+            if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);
             for (int i = 0; i < s.now.Length; i++)
             {
                 bool tip = i % s.rows == s.rows - 1;
@@ -147,6 +148,13 @@ public partial class Cloth : MonoBehaviour
                 if (s.open) foreach (var l in s.limbs) s.now[i] = Outside(s.now[i], l, l.arm ? l.to + behind : s.aim[i]);
             }
         }
+    }
+
+    /// <summary>Her free hand has a fold at the side of the front of a closed robe and lifts it; what hangs below goes along, without swing of its own. Returns where the hand takes hold.</summary>
+    static Vector3 Gather(Sheet s, float held, Vector3 palm, bool left)
+    {
+        int i = (left ? 1 : s.chains - 1) * s.rows + 2; if (held > 0) { var d = Vector3.ClampMagnitude((palm - s.now[i]) * held, .09f); s.now[i] += d; s.last[i] += d; }
+        return s.aim[i] + Vector3.up * .06f;
     }
 
     /// <summary>A closed skirt: like Step, but the outside of each chain is fixed, so a raised thigh lifts the front of the skirt and does not come through it, and the surface between the points is kept clear too.</summary>

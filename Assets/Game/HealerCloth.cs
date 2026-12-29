@@ -25,7 +25,8 @@ public partial class Cloth
     /// <summary>0..1: her free hand has the side of the front panel and lifts it (HealerBody sets it, with the place of the palm).</summary>
     [System.NonSerialized] public float Held; [System.NonSerialized] public Vector3 Palm; [System.NonSerialized] public bool HeldLeft;          // HeldLeft: she faces west, the free hand is the left one
     /// <summary>Where the free hand takes hold of the robe.</summary>
-    public Vector3 Fold { get { if (hers != null) foreach (var s in hers) if (s.front) return s.anchor.TransformPoint(s.rest[HeldLeft ? s.chains - 1 : 0, 2]) + Vector3.up * .06f; return transform.position + Vector3.up * .5f; } }
+    public Vector3 Fold { get { if (hers != null) foreach (var s in hers) if (s.front) return s.anchor.TransformPoint(s.rest[HeldLeft ? s.chains - 1 : 0, 2]) + Vector3.up * .06f; return fold != default ? fold : transform.position + Vector3.up * .5f; } }
+    Vector3 fold;          // the same on a closed robe (Cloth.Gather)
 
     void Sew(Animator body, IGrouping<string, Transform>[] groups)
     {

@@ -13,7 +13,7 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
   - Lielle's defeat: seen in Unity on `ec2522ac` and accepted by the design lead, hair included (`work/motion/unity-126/late/lielle-end`). The grey inner side of her hair gets strand lines from the model lead; do not change the fall.
   - **The one next step:** in the next Unity turn run `unity.sh falls` (`work/motion/unity-126`) on `claude/stacks`, for Lin's defeat and an enemy's, whose legs change too. `Tools/live.sh` has changed there: "build" makes Lielle's body itself, "dress" is only Celestia; check the `lielle` step in `falls` against that first.
 - **Running programs, workers:** none.
-- **Next step:** the Unity turn for the skirts. Then the front panel of Celestia's robe, which still reads as a thigh when it swings over her front knee. Later: Lielle's head at rest leans up to 4.5 degrees (`OWN=1 straight 0 1 mixed 40`).
+- **Next step:** the Unity turn for the skirts. Then Celestia's closed robe (`Teams/work/closed-robe.md`): the code is on `claude/fine-cloth`, the body comes from the Model lead. Later: Lielle's head at rest leans up to 4.5 degrees (`OWN=1 straight 0 1 mixed 40`).
 
 ## Who owns what
 
