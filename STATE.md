@@ -19,6 +19,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | VFX lead `local_9ae1229a-4a2f-499f-baf8-0cfcc2e244d1` | READY for a Unity turn after 1.30: `claude/reverent-edison-d1e9cf` `85b602e7` (soft swirls, crater style, Lielle's ultimate, angel effects; holds Fight's `7c82de61`). Turn list: top of `Teams/vfx.md` on that branch |
 | Fight lead `local_6bbbcd39-8b08-49f0-b13b-bf7b19bed76a` | READY for after 1.30: `claude/lucid-chatelet-20cec9` `c2f4e85a` (end of fight, check repairs; not seen in Unity). Now: Evamor's balance (chapter 8: 88 % against 65 % with a Lin) |
 | Model lead `local_88c3671c-d1d7-4ce1-a74d-2e5e3547ef73` | READY: new Lin (face after the owner's drawing, accepted by Design) and Lielle's rapier, `claude/great-jepsen-5dbf3f` `8a2f596a`. Ships only together with the Motion batch (her coat cuts into her leg with the old attacks). Not seen in Unity. Celestia and Evamor wait for their cards |
+| Story lead `local_209d991d-5015-41c0-a676-f52bd5e35156` | Name, world and story of the new warrior |
 | Design lead (owner: "Start Design lead"), started 30 December, from `claude/design-lead-5-d3b089` | First: Lin's card redrawn in the other cards' line style (owner: "should match"; `D:/AnimeArt/HeroGacha/work/lin-style-owner-2026-12-30`), her face sheet, then Evamor's card, Celestia's with much less cloth; in Google Flow; not in 1.30 |
 | House chore lead, `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` (owner: "he handle workflow update, watcher bg job, task cleanup and stuff") | Rules, watcher, clean-up after each job (`clean.py --delete`), stale entries; then faster checks. Deletes temporary data and remakeable caches without asking (owner, 30 December: "let him decide and delete. no need to ask me") |
 
@@ -27,6 +28,8 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 ## Branches and what waits
 
 In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab97`, graphics levels `c71b7751`, patch lines `ddf910e6`. Each team's note is `Teams/<team>.md` on its branch. Story waits on `claude/story-lead-5-166120` for the owner. Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions".
+
+**New hero** (owner, 30 December: "new model . + weaspon. warrior. cook a hero"): second warrior, twin chained ice axes. Brief `Teams/confirmed/frost-warrior.md`. Model builds her now; Fight (kit, and hero apart from class) after Evamor's balance; Design, Motion after their current jobs; VFX, UI writer, Interface once the kit is settled.
 
 ## Story (the most important part of the game)
 
@@ -37,7 +40,6 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 
 ## Waiting for the owner
 
-- Design: Lin's redrawn card is in the Flow project "Hero Gacha - cards", titled "Refine image drawing style"; it could not be saved from the built-in browser. Download the 2K picture, or approve Claude in Chrome and the downloads.
 - Empty the recycle bin on `E:` (13 GB)? It cannot be undone.
 - The `nanobanana` picture tool has no key (`GEMINI_API_KEY` is not set). Not urgent: card art and face sheets are made in Google Flow (owner: "use google flow built in or cic").
 - "Unquiet motion": the monsters or the plain grey body?
