@@ -1,6 +1,6 @@
 # UI writer team
 
-Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
+Held by: Copilot UI writer lead, since 29 December 2026, 20:10, taking over from the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`). Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the coordinator and has no worker open.
 
 ## Where it stands: wrap-up of 29 December, read this first
 
@@ -23,6 +23,15 @@ The Orca lead stopped on the owner's word ("time to swap to claude. wrap ur work
 - Text files may be CRLF or carry a BOM; keep their bytes as they are.
 - Limits on wording (Evamor's light and Mor's name, the first lie kept apart from the tale of the gods) are in this note below and in `Design/WORDS.md`.
 - Evamor's light: never "dawn", "morning" or sunrise gold, and no word of where it comes from or which god sent it ("Heaven" is the owner's word and fine for ultimates). Mor never lies. The Story lead's limits on "hunt", "prey" and a girl beside a wolf were withdrawn after the owner's answer.
+
+## Writer-final patch lines prepared for the next release
+
+**Status:** 29 December 2026. Final wording for the first small update. The phone's update and patch paths have not been tested. Evamor 2 and graphics levels are not named because they have not been seen live.
+
+(no heading)
+- This release adds small-update support. The full APK remains available as a fallback.
+
+This replaces no 1.28 release line. It adds no claim about a phone test or a measured patch size.
 
 ## Patch lines of 1.26.4, the whole version (sent to the Release lead, 29 December)
 
