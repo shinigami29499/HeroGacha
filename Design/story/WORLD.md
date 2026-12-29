@@ -1,6 +1,6 @@
 # The story of the world
 
-This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Nashira and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
+This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Nashira, all of Isveig and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
 ## The world
 
@@ -151,6 +151,17 @@ She taught Lielle to smile, to lie and to kill, and then became her partner. Whe
 **Heart**
 She tells you what you long to hear, and has promised everyone the same star. Ask about Lielle, and she says that she never cared for her.
 
+### Isveig
+
+**Past**
+Her people had dragon in their blood. When magic left the world they lay down in the northern snow, and she slept there while thousands of years went by.
+
+**Path**
+She woke alone, and the others still sleep under the ice. She cannot wake them, so she fights for a world that will be worth waking to.
+
+**Heart**
+Calm, blunt and curious about everything, she takes her time and keeps her word. What she holds dear, she never lets out of reach.
+
 ## Heroes, the title
 
 It stands under or behind the name: "Lin, The Lone Ember".
@@ -164,6 +175,7 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Eva, alone | The First Breath |
 | Mor, alone | The Last Breath |
 | Nashira | The Brightest Night |
+| Isveig | The Waking Frost |
 
 ## Heroes, the spoken line
 
@@ -193,6 +205,11 @@ Mor, second row: For now. I am in no hurry.
 
 Do you see that star? It is yours.
 I have never told anyone that before.
+
+### Isveig
+
+I slept through all your history.
+Go on. Tell me what I missed.
 
 ## Heroes, the long version
 
@@ -247,3 +264,17 @@ Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her
 ### Nashira
 
 Her long version is "Kindness and the lie", above. She has it together with Lielle.
+
+### Isveig
+
+In the age of the gods there lived in the far north a people who had something of the dragon in them. They had horns, long ears and heavy tails, and magic ran in them as warmth runs in others. So when the magic left the world, they could not stay awake without it. They did not weep, and there was nobody to fight. They walked together into a high valley, wrapped their tails about themselves, and let the snow come.
+
+It lay over them while thousands of years went by.
+
+When the world began to come back to life, the ice started to drip, and one of them opened her eyes. She had been a grown woman when she lay down, and she woke no older. She called the others by name. Not one of them answered. They are there still, under the ice, breathing so slowly that she sat a whole day to see it happen once. There is not yet magic enough in the world to wake so many, and no blow of hers can do it.
+
+So she cut two axes out of the ice that had held her, and it has not melted since. She hung each of them on a chain, because she has lost enough and does not mean to lose anything else: what she throws, she draws back. Then she walked south to see what had become of everything.
+
+What had become of it was chaos, and she did not care for it at all. Somebody, she said, had better tidy up before the others woke.
+
+Isveig says what she means, in as few words as will do. She asks what things are, and listens to the whole answer. She is in no hurry, having seen what hurry comes to after a few thousand years, yet when she has said that she will do a thing, it is done. Cold does not trouble her, but she is very fond of warm things. She has discovered soup, and she thinks it the best thing that has happened since she lay down.

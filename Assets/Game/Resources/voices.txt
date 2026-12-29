@@ -54,6 +54,18 @@ win = Nobody saw that, did they?
 lose = How careless... of me.
 lose = Never... turn your back.
 
+# Isveig
+enter = Is it my turn? Good.
+enter = Stand back. It gets cold.
+ultimate = Sleep now, as long as I did.
+ultimate = Winter, wake up!
+low = So this age has teeth.
+low = Not yet. I only just woke up.
+win = Done. Is there soup?
+win = Everyone still awake? Good.
+lose = Only... closing my eyes.
+lose = Wake me... when it's warm.
+
 # Evamor
 enter = Nobody gets past me! | Nobody living, at least.
 enter = Stay close to me, sister! | If you insist.

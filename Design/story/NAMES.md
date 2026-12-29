@@ -72,6 +72,12 @@ The owner's second design replaces these skills (29 December 2026, evening). The
 | Eva alone | Skill, draws the enemies | Come and Try |
 | Eva alone | Ultimate | Sheltering Night |
 
+## The warrior of the ice: Isveig
+
+Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Say it EES-vay. Made after the old northern *ís*, ice, and the ending of names such as Solveig, which is often read as strength. **Title:** The Waking Frost.
+
+One quick web search the same day found no game character called Isveig. No trademark search was done. The names of her skills are the UI writer's.
+
 ## The first mage: Nashira
 
 Final, 29 December 2026. The owner left the choice to the coordinator ("she is a dark element, but then u decide"), who took our pick.

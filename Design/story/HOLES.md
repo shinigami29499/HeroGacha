@@ -120,3 +120,9 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 ## The three backgrounds
 
 I found nothing in Lin's, Celestia's or Lielle's background that contradicts the legend or the secret.
+
+## Eighth pass, 30 December 2026: Isveig
+
+- **45. "Someone awakened, the first in all those long ages" (owner), and she is awake too.** Mended: she did not gain magic, she is of a people who always had it, and no text says when she opened her eyes (`OURS.md`, 87). **Question for the owner's draft: did the ice melt before the first human awoke, or after?**
+- **46. Nobody has ever spoken of horned people.** Her people slept under snow in the far north for all of the quiet, so nobody alive had seen one. The other world pages need no change.
+- **47. Snow twice.** Evamor's story has a child in the snow as well. The two differ: one waits for somebody to come, the other wakes and goes out herself.

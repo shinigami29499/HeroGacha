@@ -116,6 +116,16 @@ maybe move the halo b2 her into the staff. she is a human after all
 
 Read by the story lead: Celestia is a human being. The spirit of the first dawn was born in her as a human child; it gives her no halo and makes her no other kind of creature. "b2" is "behind". Where the halo goes is a matter of her looks and belongs to the design lead.
 
+## The warrior with two ice axes
+
+30 December 2026, as typed, with two sheets (`Design/ref/frost-warrior-body.webp` and `frost-warrior-axes.webp`):
+
+```text
+new model . + weaspon. warrior. cook a hero
+```
+
+Read by the coordinator as: a new hero of the warrior class, looking as the sheets show. The words say nothing of who she is, so all of that is ours (`OURS.md`, 84 to 90).
+
 ## A final boss
 
 29 December 2026, as passed on by the coordinator, and then the owner's answer to the story lead's question whether "each chapter" means all eleven chapters or the four parts:

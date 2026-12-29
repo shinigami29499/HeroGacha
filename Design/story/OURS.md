@@ -157,6 +157,20 @@ The owner's own, 29 December 2026: story mode follows time; the first chapters b
 | 77 | The three waiting places, their title and their line, and the names of the parts | Other words, another number |
 | 78 | Seven lanterns, one court fewer than before, so that the night has its place among the eight fights | The numbers in the scenes |
 
+## Isveig, the warrior of the ice (30 December 2026)
+
+The owner gave her two sheets and the words "warrior. cook a hero" (`OWNER.md`, "The warrior with two ice axes"). Her looks, her class and her two axes on chains are theirs. **Everything about who she is, is ours.** Her story says nothing of the man who challenged the gods, and nothing of the first human who awoke, which waits for the owner's draft.
+
+| | Ours | If the owner says no | What then changes |
+| --- | --- | --- | --- |
+| 84 | Her name, Isveig, and her title, The Waking Frost | Another name | Every text that names her, and the code's hero name |
+| 85 | A people with dragon in their blood lived in the far north in the age of the gods. They have no name of their own yet | She is the only one of her kind | "Past", "Path", the long version |
+| 86 | Magic ran in them as warmth does in others, so without it they slept under the snow for thousands of years | Another reason for her age, or none | The same |
+| 87 | She woke when the world began to come back to life. No text says whether that was before or after the first human awoke | The owner's draft fixes the time | One sentence |
+| 88 | The others still sleep, and only more magic will wake them. She fights so that they wake into a world worth having | Another aim | "Path", the long version |
+| 89 | She cut her axes from the ice that held her, it does not melt, and the chains are there so that she loses nothing else | The design lead or the owner gives the axes another root | Three sentences |
+| 90 | Calm, blunt, curious, in no hurry, true to her word, fond of warm things and of soup | Another nature | "Heart", the long version, every line in `voices.txt` |
+
 ## An earlier version
 
 An earlier version of the same day had one kingdom for all, with the Council in a white hall across the lake and an empty chair at its table. It was replaced when the owner spoke of two kingdoms.
