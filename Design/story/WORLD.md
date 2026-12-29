@@ -1,6 +1,6 @@
 # The story of the world
 
-This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor and all of Nashira, which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
+This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Nashira and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
 ## The world
 
@@ -13,6 +13,32 @@ So the world grew quiet, and the quiet was peaceful. It was a beautiful, gentle 
 Then, a hundred years ago, someone awakened with magic in their hands, the first in all those long ages. It was the first green shoot after an endless winter: the world was coming back to life. People began to whisper, and the whisper grew into a prophecy. The god will return, it says, and set the world in balance once more.
 
 But spring did not stop at a single shoot. Another awakened, and another, and soon more than anyone could count. And the world that had slept so peacefully awakened into chaos.
+
+## The realms
+
+The owner's words are a silver kingdom, the home of Lielle and of the mage, and a Holy Council with Celestia. The rest is ours ([OURS.md](OURS.md), 43 to 51). The heroes' own texts stay as they are. That Lielle and Nashira come from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
+
+### Argenmere, the Silver Kingdom
+
+Its one line: The Silver Kingdom, where everything shines and nobody speaks of the dark.
+
+In the middle of Argenmere lies a lake so still that the sky comes down to rest in it. Silver sleeps in the hills all around, and on a clear night no one can say where the water ends and the moonlight begins. All through the long quiet it was a gentle place, with boats on the lake and bells in the hills, and it was happy to be looked at.
+
+But silver darkens when it is left alone. So the people of Argenmere polish. They polish their spoons and their mirrors, their doorknobs and their manners, and every child there learns the same saying: what shines is good. When the world fell into chaos, they only polished harder, and no one liked to ask what it was that they were rubbing away.
+
+Since those days there has been a stair in the palace by the lake of which nobody at court will speak. Lielle was a child when she was led down it, and she was polished until she shone. Now she has the sweetest smile in the kingdom, and no one has noticed how dark it has grown beneath.
+
+Nashira was born up in the hills, in a small town where the lamps burn all night. She wears her dark openly, with all the stars in it, and they barred their doors against her. So Argenmere smiles at the one and is afraid of the other, and it is mistaken in both.
+
+### The Holy Council
+
+Its one line: They keep one chair empty for the god who is to return.
+
+Across the lake from the palace stands a white hall whose doors are never locked. When the first human awakened and the prophecy went from mouth to mouth, people came there from everywhere to ask whether it was true. Nobody could tell them. So the wisest among them sat down together to keep watch until the god returned, and there has been a Holy Council ever since. At its table there is always one chair more than there are people. Nobody sits in it, and it is dusted every morning.
+
+The Council wears no crown and bows to none. The palace is polite to it, and it is polite to the palace. On still evenings the lights of both lie side by side on the water and never touch.
+
+Celestia is its high priestess, and the youngest who ever sat at that table. The others have learned to wait. She never has. One morning she looked for a long time at the empty chair, and then she said that somebody ought to leave a light on. They told her that a god needs no lantern to find the way home. "No," said Celestia, "but wouldn't it be nice?" Nobody there has ever managed to say no to her. So she took her staff, walked to the far end of the old road, and began to light the way back.
 
 ## Heroes, for the game screen
 

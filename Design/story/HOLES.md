@@ -57,6 +57,18 @@ The owner named them early on, but the new story does not place them. The world 
 
 **Question: are they still part of the world, and when do monsters first appear?**
 
+## Second pass, 29 December 2026: Argenmere and the Holy Council
+
+Numbers 6, 7 and 8 are mended for now in the text, each open to the owner. Numbers 9 to 12 are open. Nothing a player reads touches them.
+
+- **6. Which kingdom is Celestia's?** Her background has always said "high priestess of the kingdom", without a name. The owner's three lines can also mean that the Council stands apart from the silver kingdom. We took one kingdom for both, because then no finished text is wrong. If the Council belongs elsewhere, it moves out of the lake, and "the kingdom" in her background needs a name.
+- **7. Why did a peaceful world need assassins?** The world was at peace until a hundred years ago. Mended: the stair in the palace is only as old as the chaos.
+- **8. Why is the lantern of Celestia's own temple the last one,** when she set out from home? This was a hole in our own scenes. Mended: she first walked to the far end and lights the way back.
+- **9. Lielle and Celestia live in one kingdom and meet as strangers in chapter 3.** It holds, because the palace keeps Lielle secret. Our old idea that the two had met at court no longer fits and has left `IDEAS.md`.
+- **10. Who paid Lielle for Celestia's life?** With a palace and a Council in the story, players will suspect one of the two. The text accuses neither. **Question: is it one of them, or somebody else?**
+- **11. Which war took Lin's family?** Now that there is a kingdom with a name, people will ask whether it fought in that war. **Question: was it Argenmere's war?** Lin's village is on the old road, and we do not say in which land it lies.
+- **12. What does the Council know?** It keeps watch for the god of the prophecy and knows only the tale that everybody knows. It is only a hundred years old, so nobody in it was there. When the owner tells the later chapters, they must decide what the Council does then. Until then nothing more is written about it.
+
 ## The three backgrounds
 
 I found nothing in Lin's, Celestia's or Lielle's background that contradicts the legend or the secret.

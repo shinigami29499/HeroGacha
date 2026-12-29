@@ -82,3 +82,19 @@ The owner's own: soldiers like those in the picture, and monsters for us to inve
 | 42 | The boss, the Tolling Hill: a beast with an empty chapel on its back | Another boss |
 
 The page adds nothing to the story of the gods, and no chapter names these enemies yet.
+
+## Argenmere and the Holy Council
+
+The owner's own: a silver kingdom, whose name we choose; "Lielle mage"; a Holy Council with Celestia ("Holy concil celes"), 29 December 2026. That "Lielle mage" means "the home of Lielle and of the mage, Nashira" is the coordinator's reading. The rest is ours. The texts are in [WORLD.md](WORLD.md), "The realms".
+
+| | Ours | If the owner says no |
+| --- | --- | --- |
+| 43 | The name Argenmere | Another name goes in at each place |
+| 44 | A lake in the middle, silver in the hills, people who polish everything, and the saying "what shines is good" | The first two paragraphs are written again |
+| 45 | Lielle's palace is the palace of Argenmere, and Nashira's town lies in its hills | The last two paragraphs go; the heroes' own texts do not name the kingdom |
+| 46 | The palace began to train assassins only when the chaos came, because the world was at peace before | "Since those days" goes |
+| 47 | "The kingdom" whose high priestess Celestia is, is Argenmere | See `HOLES.md`, 6 |
+| 48 | The Council sits across the lake from the palace, and neither rules the other | The second paragraph on the Council |
+| 49 | The Council was founded a hundred years ago, to wait for the god of the prophecy | The first paragraph on the Council |
+| 50 | The empty chair | Three sentences and the one line |
+| 51 | Celestia set out because she could not wait, and began at the far end of the road. So her own temple comes last, as in chapter 8 | The last paragraph; the scenes stay |

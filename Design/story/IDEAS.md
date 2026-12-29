@@ -19,6 +19,5 @@ These were our own additions. They were taken out of the story on 28 December 20
 - Lielle's quote: "Of course you can trust me. Close your eyes."
 - Lielle's smile is the first thing she learned, and her partner was the only one she had ever let stand behind her.
 - Lielle survived in cold water, which has answered her ever since.
-- The palace that trained Lielle and Celestia's temple are in the same kingdom, and the two have met at court.
 - Lielle finds Celestia the easiest person to fool, has not done it yet, and is annoyed by that.
 - Lin does not trust Lielle's smile, and counts Celestia among the small things she protects.

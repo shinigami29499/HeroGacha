@@ -82,6 +82,14 @@ We pick Nashira because everyone takes her for bad news, and her name says the o
 
 **Title:** Nashira, **The Brightest Night**. She chose it herself, of course.
 
+## The silver kingdom: Argenmere
+
+Owner, 29 December 2026: "Add story for silver kingdom name ur choice". Our choice is **Argenmere** (AR-jen-meer): from the Latin *argentum*, silver, and the old English word *mere*, a lake. The lake suits Lielle, whose chapter is called "Still Water", and the night sky in it suits Nashira.
+
+Three quick web searches on 29 December 2026 found nothing called Argenmere or Argentmere. No trademark search was done. A game called *Silver Palace* has been announced, with a city that one source calls Silvernia, so no text of ours says "Silver Palace". The kingdom may be called "the Silver Kingdom".
+
+**The Holy Council** is the owner's own name and stays as it is.
+
 ## Lin and Celestia
 
 Owner, 28 December 2026: "Recommend other name for other 2". **Decided by the owner, 28 December 2026: "Keep current name".** Lin and Celestia stay. No more naming work. The tables below are the proposals that were offered.

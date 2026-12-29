@@ -2,9 +2,12 @@
 
 Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", Orca), since 29 December 2026, 12:10, from `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (the Claude app has stopped). Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
 
-## Open task (29 December 2026, 12:10): the silver kingdom and the Holy Council
+## Newest work (29 December 2026): the silver kingdom and the Holy Council
 
-The owner's words are in `Design/story/OWNER.md`, last section. To do: choose the name, write both texts into `Design/story/WORLD.md`, list what is ours in `OURS.md` and the plot holes in `HOLES.md`, then READY to the main session.
+- [x] The owner's words: `Design/story/OWNER.md`, last section.
+- [x] **Argenmere, the Silver Kingdom** and **the Holy Council** are written and final: `Design/story/WORLD.md`, "The realms". What is ours: `OURS.md`, 43 to 51. Plot holes 6 to 12: `HOLES.md`. The name: `NAMES.md`.
+- [ ] Not in the game. The world page (`HudStory.cs`, `Legend()`) shows one title and the text of `world.txt` on one spread, so each of the two needs a page of its own from the Interface lead. The texts must not simply be added to `world.txt`.
+- [ ] Open for the owner: who paid Lielle, whose war took Lin's family, and whether the Council belongs to Argenmere.
 
 ## Now (28 December 2026, evening)
 
