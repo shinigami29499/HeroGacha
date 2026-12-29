@@ -9,7 +9,14 @@ public static class Quality{public class Set{public float rich=1;}public static 
 public static class FollowCam{public static float Closeup=>0;public static void Kick(float a,float b=0){}public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
 public static class Areas{public static bool Ready=true;}
 public static class Storm{public static bool On=Environment.GetEnvironmentVariable("STORM")!=null;}          // STORM=1: with the smoke of the new shell
-public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;public static bool Dig(Vector3 a,float s,float f)=>true;}
+// The pieces of the broken floor under her dome are built by the real code (Clay, cut out of Crater.cs by run.sh); here the calls are only written down, and foot.py draws them.
+public partial class Crater{public static bool Dig(Vector3 a,float s,float f)=>true;public static Vector3 Shift(Vector3 a)=>Vector3.zero;public static readonly List<float[]> Floors=new(),Rocks=new();
+ public static void Foot(Vector3 at,float size,float age,float back,float heat,float own)=>Floors.Add(new[]{at.x,at.z,size,age,back,heat,own});
+ public static void Rock(Vector3 at,Quaternion turn,float size,float back){Vector3 a=turn*new Vector3(size,0,0),b=turn*new Vector3(0,size,0),c=turn*new Vector3(0,0,size);Rocks.Add(new[]{a.x,a.y,a.z,0,b.x,b.y,b.z,0,c.x,c.y,c.z,0,at.x,at.y,at.z,1,back});}
+ public static void Written(StringBuilderLike to){to.Add(Floors,Rocks);Floors.Clear();Rocks.Clear();}
+ public static string Meshes(params (string,Clay)[] what){string One(Clay c){var t=new System.Text.StringBuilder("{\"v\":[");for(int i=0;i<c.v.Count;i++){var p=c.v[i];var n=c.n[i];var a=c.flat[i];var k=c.kind[i];var q=c.start[i];var e=c.edge[i];if(i>0)t.Append(',');t.Append(string.Join(",",new[]{p.x,p.y,p.z,n.x,n.y,n.z,a.x,a.y,a.z,a.w,k.x,k.y,k.z,k.w,q.x,q.y,q.z,q.w,e.x,e.y}.Select(x=>x.ToString("0.####",System.Globalization.CultureInfo.InvariantCulture))));}return t.Append("],\"t\":[").Append(string.Join(",",c.tri)).Append("]}").ToString();}
+  return "{"+string.Join(",",what.Select(w=>"\""+w.Item1+"\":"+One(w.Item2)))+"}";}}
+public class StringBuilderLike{readonly System.Text.StringBuilder t=new("[");public void Add(List<float[]> floors,List<float[]> rocks){string All(List<float[]> l)=>string.Join(",",l.Select(f=>"["+string.Join(",",f.Select(x=>x.ToString("0.####",System.Globalization.CultureInfo.InvariantCulture)))+"]"));if(t.Length>1)t.Append(',');t.Append("{\"f\":[").Append(All(floors)).Append("],\"r\":[").Append(All(rocks)).Append("]}");}public string Done()=>t+"]";}
 public static class Forge{public static Mesh Head()=>new Mesh();}
 public static class Fx{public const float BallWide=1.20f,BallHigh=.45f,BallMark=1.10f;public static void Track(Vector3 a,float b,Color c,Vector3 back=default)=>Footfire.Drop(a,back,b);public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
 public static class Resources{public static T Load<T>(string s) where T:class=>null;}
@@ -148,7 +155,7 @@ w.Write(0);w.Write(0);
     {
         if(a[1]=="slash"){Slash(a[0],true);return;}if(a[1]=="deluge"){Ult(a[0]);return;}
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
-        if(a[1]=="fight"){Fight(a);return;}if(a[1]=="bless"){Bless(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="cold"){Colds(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
+        if(a[1]=="fight"){Fight(a);return;}if(a[1]=="bless"){Bless(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="cold"){Colds(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="rim"){float reach=a.Length>2?float.Parse(a[2],System.Globalization.CultureInfo.InvariantCulture):2.2f;File.WriteAllText(a[0]+".clay.json",Crater.Meshes(("rim",Crater.Clay.Rim(reach,(int)Math.Round(Math.Clamp(reach*6,8,24))))));Console.WriteLine($"rim of {reach} m");return;}if(a[1]=="dragon"){Drakes(a);return;}
         Console.WriteLine("no such picture: "+a[1]);
     }
     static Threads Held;
@@ -294,19 +301,19 @@ w.Write(0);w.Write(0);
     {
         const int fps=30,frames=132;const float breaks=1.6f;bool calm=a.Length>2&&a[2]=="calm";Time.captureFramerate=fps;if(a.Length>2&&a[2]=="side")FollowCam.View=Quaternion.identity;
         using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();Skin();typeof(Threads).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Held);
-        var json=new System.Text.StringBuilder("[");var most=0;const float fit=.8f,wideBall=1.2f,high=.45f,mark=1.1f,reach=1.4f;
+        var json=new System.Text.StringBuilder("[");var floor=new StringBuilderLike();var most=0;const float fit=.8f,wideBall=1.2f,high=.45f,mark=1.1f,reach=1.4f;
         for(int i=0;i<frames;i++)
         {
             float t=i/(float)fps,dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;var seg=new List<(Vector3 a,Vector3 b,float r)>();
             for(int n=0;n<3;n++){float q=n*2.1f+.4f;var at=new Vector3(Mathf.Cos(q)*1.25f,0,Mathf.Sin(q));Vector3 M(float y,float u=0)=>at+Vector3.right*u+Vector3.up*y;seg.AddRange(new[]{(M(1.02f),M(1.02f),.14f),(M(.55f),M(.84f),.11f),(M(.53f),M(.05f,-.12f),.065f),(M(.53f),M(.05f,.12f),.065f)});}
             seg.AddRange(new[]{(Vector3.up*.95f,Vector3.up*.95f,.14f),(Vector3.up*.45f,Vector3.up*.75f,.11f),(Vector3.up*.45f,new Vector3(-.2f,.05f,0),.065f),(Vector3.up*.45f,new Vector3(.2f,.05f,0),.065f)});
             float s=t-breaks,r=wideBall*fit;var mid=Vector3.up*(high*fit);var view=FollowCam.View;Vector3 right=view*Vector3.right,top=view*Vector3.up;
-            if(s<0)Domefire.Hold(json,Vector3.zero,mark*fit,Mathf.Min(1,t*3.4f),Mathf.Clamp01(1-Mathf.Abs(t-1)*3),true);else if(s<dt&&!calm&&!Storm.On)Pyre.Burst(Vector3.up*(.7f*fit),8,.40f*fit);Domefire.Step(dt);if(s<.1f&&!Storm.On){float burn=Mathf.Clamp01(t*3-.5f)*Mathf.Clamp01(1-s*10);for(int n=0;n<15;n++){float odd=Mathf.Repeat(n*.618f+.3f,1),q=Mathf.Lerp(.02f,.98f,(n+(odd-.5f)*.85f*(n%14==0?0:1))/14f)*Mathf.PI,lean=Mathf.Cos(q),tall=(.11f+.30f*odd*odd+.08f+.07f*Mathf.Sin(n*1.7f+Time.time*9))*burn,sway=Mathf.Sin(Time.time*8+n*2.1f)*.05f;for(int k=0;k<6;k++){float u=k/5f,ang=q+(lean*.9f*u+sway*u*u)*tall/r;Blaze.P[k]=mid+(right*Mathf.Cos(ang)+top*Mathf.Sin(ang))*(r*.97f+tall*.42f*(u-.12f));}Thrust.Tongue(6,(.075f+.055f*odd)*(.6f+.4f*burn),n%3==0?.90f:n%3==1?.66f:.48f,n*3,0);}}
+            if(s<0)Domefire.Hold(json,Vector3.zero,mark*fit,Mathf.Min(1,t*3.4f),Mathf.Clamp01(1-Mathf.Abs(t-1)*3),true);else if(s<dt&&!calm&&!Storm.On)Pyre.Burst(Vector3.up*(.7f*fit),8,.40f*fit);Domefire.Step(dt);Crater.Written(floor);if(s<.1f&&!Storm.On){float burn=Mathf.Clamp01(t*3-.5f)*Mathf.Clamp01(1-s*10);for(int n=0;n<15;n++){float odd=Mathf.Repeat(n*.618f+.3f,1),q=Mathf.Lerp(.02f,.98f,(n+(odd-.5f)*.85f*(n%14==0?0:1))/14f)*Mathf.PI,lean=Mathf.Cos(q),tall=(.11f+.30f*odd*odd+.08f+.07f*Mathf.Sin(n*1.7f+Time.time*9))*burn,sway=Mathf.Sin(Time.time*8+n*2.1f)*.05f;for(int k=0;k<6;k++){float u=k/5f,ang=q+(lean*.9f*u+sway*u*u)*tall/r;Blaze.P[k]=mid+(right*Mathf.Cos(ang)+top*Mathf.Sin(ang))*(r*.97f+tall*.42f*(u-.12f));}Thrust.Tongue(6,(.075f+.055f*odd)*(.6f+.4f*burn),n%3==0?.90f:n%3==1?.66f:.48f,n*3,0);}}
             if(s>=0&&!calm){if(Storm.On)Domefire.Scraps(mid,r,s/.40f,5);else Thrust.Scatter(mid,r,s/.40f,5);float size=.55f*fit;if(Storm.On)Domefire.Blast(Vector3.zero,mark*.8f*fit,reach,fit,s/.56f,7);else Thrust.Crown(Vector3.zero,reach-.06f*size,size,s/.56f,7,16,mark*.75f*fit,.2f,ring:false);}
             most=Math.Max(most,Get<List<Vector3>>(typeof(Threads),"v").Count);Sort();Dump(w,typeof(Threads),true);Flare(w,dt);
             json.Append(i>0?",[":"[").Append(string.Join(",",seg.Select(x=>FormattableString.Invariant($"[{x.a.x:0.###},{x.a.y:0.###},{x.a.z:0.###},{x.b.x:0.###},{x.b.y:0.###},{x.b.z:0.###},{x.r:0.###}]")))).Append(']');
         }
-        File.WriteAllText(a[0]+".json",json.Append(']').ToString());Console.WriteLine($"dome: most corner points of threads in one picture {most}");
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());File.WriteAllText(a[0]+".foot.json",floor.Done());File.WriteAllText(a[0]+".clay.json",Crater.Meshes(("foot",Crater.Clay.Foot()),("rock",Crater.Clay.Rock())));Console.WriteLine($"dome: most corner points of threads in one picture {most}");
     }
     // Her dragon on the way Fx.After leads it, out of the hole in a widening circle. Its body and head are meshes: a dark stand-in lies along the way of the head.
     static void Drakes(string[] a)
