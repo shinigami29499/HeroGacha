@@ -19,23 +19,23 @@ public partial class Hud
     {
         if (screens.TryGetValue("card", out var old)) { screens.Remove("card"); Forget("card", ref old); } EndLoop();
         var root = Whole(pages, "Card"); screens["card"] = root; var ground = Flat(Whole(root, "Ground"), new Color(.045f, .05f, .075f)); ground.raycastTarget = true;
-        var all = Box(root, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920);
+        var all = Box(root, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW);
 
         // The blocks of the other pages, only just seen, so that the card is the one bright thing.
         var (tone, deep) = Blocks_[Own(cardHero)];
-        void Lean(float x, float y, float w, float h) => Flat(At(all, x, y, w, h), A(tone, .16f)).Foot(A(deep, .16f)).lean = h * .25f;
+        void Lean(float x, float y, float w, float h) => Flat(At(all, x / Size, y / Size, w / Size, h / Size), A(tone, .16f)).Foot(A(deep, .16f)).lean = h / Size * .25f;
         Lean(250, 130, 520, 300); Lean(1190, 640, 520, 300);
 
         // The card, 5:7.
-        const float H = 1016, W = H * 5 / 7; var r = At(all, 960 - W / 2, 32, W, H); Slide(r, 50); Flat(At(r, 0, 10, W, H), A(Color.black, .6f)).Round(18).Soft(40); Flat(At(r, 0, 0, W, H), Night).Round(18);
+        const float H = PageH - 64, W = H * 5 / 7; var r = At(all, PageW / 2 - W / 2, 32, W, H); Slide(r, 50); Flat(At(r, 0, 10, W, H), A(Color.black, .6f)).Round(18).Soft(40); Flat(At(r, 0, 0, W, H), Night).Round(18);
         var s = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(18); larges.Add(cardOn = new Large { page = "card", on = s, file = "Cards/" + cardArt + (cardArt == "celeste" ? "/still" : "/portrait"), part = s.part, window = W / H, old = () => OldFace(0, W / H) });
         loopOn = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), A(Color.white, 0)).Round(18); loopOn.enabled = false; Flat(At(r, 0, 0, W, H), A(Color.white, .85f)).Round(18).Line(3);
 
         // A tap anywhere leads back. A pane of its own: what is touched becomes smaller for a moment, and the ground must not.
-        OnTap(Flat(Whole(root, "Close"), Clear), () => Open(cardFrom)); all = Box(root, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920);
+        OnTap(Flat(Whole(root, "Close"), Clear), () => Open(cardFrom)); all = Box(root, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW);
 
         // The way back and the name.
-        var way = At(all, 40, 28, 118, 64); places["cardback"] = way; Flat(way, Color.white).Cut(12); Sign(At(way, 40, 13, 38, 38), "back", Ink); var tap = Flat(At(way, -26, -28, 170, 144), Clear); OnTap(tap, () => Open(cardFrom)); places["cardbackarea"] = tap.rectTransform;
+        var way = At(all, 40, 28, 118, 64); places["cardback"] = way; Flat(way, Color.white).Cut(12); Sign(At(way, 40, 13, 38, 38), "back", Ink); var tap = Flat(At(way, -26, -28, 170, Finger), Clear); OnTap(tap, () => Open(cardFrom)); places["cardbackarea"] = tap.rectTransform;
         Word(At(all, 184, 28, 380, 64), cardHero, 42, Color.white, thick: true, dark: false); Flat(At(all, 184, 94, 56, 6), Fire); Flat(At(all, 246, 94, 14, 6), Color.white); TitleOf(all, cardHero, 184, 108, 390, 34, TextAnchor.MiddleLeft);
 
         string file = "Cards/" + cardArt + "/loop"; loopFile = broken.Contains(file) || Saving ? null : file;
@@ -45,7 +45,7 @@ public partial class Hud
     void CardWay(RectTransform all, float x, float y, string place, string hero, string art)
     {
         var r = At(all, x, y, 88, 88); Flat(At(r, 0, 5, 88, 88), new Color(.1f, .1f, .18f, .3f)).Cut(14).Soft(16); Flat(At(r, 0, 0, 88, 88), Color.white).Cut(14); MenuSign(At(r, 20, 20, 48, 48), "cards", Ink);
-        var tap = Flat(At(r, -28, -28, 144, 144), Clear); OnTap(tap, () => ShowCard(hero, art)); places[place] = tap.rectTransform;
+        var tap = Flat(At(r, (88 - Finger) / 2, (88 - Finger) / 2, Finger, Finger), Clear); OnTap(tap, () => ShowCard(hero, art)); places[place] = tap.rectTransform;
     }
 
     /// <summary>Every picture: loads the clip, looks at its first picture, brings it over the drawing, and gives all back when the page is no longer seen or the game goes to the background.</summary>
