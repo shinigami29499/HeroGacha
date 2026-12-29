@@ -1,5 +1,12 @@
 # Nashira, The Brightest Night: card and body sheet
 
+**Who she is, 29 December 2026 (owner):** "Nashita the mage who mentor, and betray lielle. Embodiement of betrsyllyal and lie".
+
+- Her smile is warm, her eyes are not: half closed and cold. She looks like a charming teacher whom one should not believe.
+- The one raised finger is the sign Lielle learned from her: Lielle holds the same finger to her lips.
+- What she hides: Lielle's white lily with its blue ribbon hangs in the dark lining of the cloak, seen only because she holds it open (ours).
+- Pose: one arm high to the dark star, the cloak held wide so that its night sky stands behind her. Outfit and card rule stay.
+
 **New card, 29 December 2026, 09:13:** `waiting/card-nashira.png`, beside the other heroes `waiting/all-five-cards.jpg`. Closer, cut at the thighs, plain violet ground with the thin circle of stars. The ground is a middle violet, not the deep night violet first planned: on the dark one her violet hair and cloak could not be told from it. Drawn by Nano Banana 2.1 in Google Flow, 0 credits, for the same reason as Evamor's. Files, prompts and `card.py`: `D:\AnimeArt\HeroGacha\cards-redraw-2026-12-29\`. The owner has not judged it yet.
 
 The first mage, dark element. The owner picked sketch B on 29 December 2026: "Nashira pick b is good". The card and the body are drawn from it, as it is. Direction: `Teams/confirmed/mage.md`; story: `Design/story/MAGE.md`; rules of the fight: `Design/MAGE.md` (fight branch).

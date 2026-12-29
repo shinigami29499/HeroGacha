@@ -27,11 +27,16 @@ def cover(d):
 base=draw(base,cover)
 # the raised arm of the morning card
 c=Image.open('E:/Project/HeroGacha/.claude/worktrees/design-lead-4/Design/cards/waiting/card-nashira.png').convert('RGB'); am=Image.new('L',c.size); ImageDraw.Draw(am).polygon([(96,118),(108,118),(114,178),(140,176),(140,190),(118,250),(106,262),(100,384),(132,430),(190,452),(222,490),(214,560),(170,540),(60,466),(28,430),(22,400),(50,250),(58,192),(92,168)],fill=255)
-arm=Image.merge('RGBA',(*c.split(),am.filter(ImageFilter.GaussianBlur(.8)))).crop((18,112,226,566)); arm=arm.resize((round(208*1.25),round(454*.86)),1); base.paste(arm,(76,212),arm)
+arm=Image.merge('RGBA',(*c.split(),am.filter(ImageFilter.GaussianBlur(.8)))).crop((18,112,226,566)); arm=arm.resize((round(208*1.25),round(454*.86)),1); arm=arm.crop((0,0,172,arm.height)); base.paste(arm,(76,212),arm)
 def star(d):
     x,y=182,160
     for r,s,f in ((70,17,(222,196,255)),(58,12,(28,18,44))):
         p=[]
         for i in range(16): t=np.pi*i/8; q=(r if i%4==0 else r*.55 if i%2==0 else s); p.append((x+q*np.sin(t),y-q*np.cos(t)))
         d.polygon(Z(p),fill=f)
-base=draw(base,star); base.save('start/nashira-b.png'); base.save('../cards-redraw-2026-12-29/last.png')
+base=draw(base,star)
+# the betrayal (owner, 29 December 2026: she taught Lielle and betrayed her): Lielle's white lily with its blue ribbon hangs hidden in the dark lining of the cloak
+q=Image.open('lielle.png').convert('RGB').crop((590,330,900,700)); m=Image.new('L',(620,740)); ImageDraw.Draw(m).polygon([(262,226),(306,284),(372,212),(378,278),(402,292),(384,336),(446,322),(444,380),(504,406),(440,440),(440,508),(376,498),(368,520),(322,510),(282,498),(240,488),(200,524),(166,488),(200,440),(228,428),(178,412),(158,334),(196,328),(240,352),(236,296)],fill=255)
+m=m.resize((310,370),1); q=Image.fromarray((np.asarray(q)*np.array([.80,.74,.95])).astype('uint8')); q.putalpha(m); q=q.crop((76,102,256,266)).resize((150,137),1).rotate(-24,Image.BICUBIC,expand=True)
+def ribbon(d): d.polygon(Z([(690,900),(668,960),(676,1035),(692,1020),(706,1040),(700,960),(712,905)]),fill=(44,74,150)); d.polygon(Z([(716,900),(742,960),(738,1020),(754,1004),(768,1016),(762,950),(738,896)]),fill=(56,92,176))
+base=draw(base,ribbon); base.paste(q,(712-q.width//2,870-q.height//2),q); base.save('start/nashira-b.png'); base.save('../cards-redraw-2026-12-29/last.png')
