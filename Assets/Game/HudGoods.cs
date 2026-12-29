@@ -60,7 +60,7 @@ public partial class Hud
         Press(root, panelX, low, 300, Low, "recruitchances", Said("recruit.chances"), Kind_.White, () => NoteOver("chances"), size: 34);
         Press(root, panelX + 324, low, 300, Low, "recruitpast", Said("recruit.past"), Kind_.White, () => NoteOver("past"), size: 34);
         // The hero one looks for, with her skills, before a ticket is spent; the way back comes here again.
-        Press(root, panelX + 648, low, 300, Low, "recruithero", Said("recruit.hero"), Kind_.White, () => { came["hero"] = "recruit"; built = default; Turn(wish); }, size: 34);
+        Press(root, panelX + 648, low, 300, Low, "recruithero", Said("recruit.info"), Kind_.White, () => { came["hero"] = "recruit"; built = default; Turn(wish); }, size: 34);
 
         // One, or ten, at the lower right. What it costs stands over the button.
         bool free = Progress.FreeDraw, one_ = free || Progress.Tickets >= Amounts.DrawCost(1), ten = Progress.Tickets >= Amounts.DrawCost(Amounts.DrawsMost);
