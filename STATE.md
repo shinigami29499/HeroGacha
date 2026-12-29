@@ -44,6 +44,7 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 
 ## Waiting for the owner
 
+- **Away (30 December):** "until i am back . choose what u recommend, do not ask for anything. Just do it". The coordinator and leads take the recommended choice, release what is READY and checked, and report when the owner is back. Money, sign-ins, downloads and deleting what Git does not hold are not taken as agreed; those wait.
 - The `nanobanana` picture tool has no key (`GEMINI_API_KEY` is not set). Not urgent: card art and face sheets are made in Google Flow (owner: "use google flow built in or cic").
 - "Unquiet motion": the monsters or the plain grey body?
 - A try of 1.30 on the phone, the new healing sound included.
