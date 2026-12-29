@@ -14,7 +14,7 @@ exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), 
 
 # ---------------------------------------------------------------- shapes: Tools/drafts/nashira.py runs everything from here to "bones" without Blender
 # colours: plain, shade, light. navy: capelet, inner skirt and boots; dark: blouse and tights. The first twelve have the lower rows, moth and sash stand beside the sky.
-SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), hair=("6b5c92", "463a6c", "a08fca"), rose=("d77a9f", "9f4c78", "f3b2c8"), dress=("45426a", "2a2845", "656293"), sleeve=("5a517c", "3a3355", "7f75a6"), navy=("393650", "222034", "57547a"),
+SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), hair=("76689a", "4f4376", "a99acf"), rose=("d77a9f", "9f4c78", "f3b2c8"), dress=("45426a", "2a2845", "656293"), sleeve=("5a517c", "3a3355", "7f75a6"), navy=("393650", "222034", "57547a"),
               dark=("54434a", "33272e", "7a656c"), lining=("5b6aa8", "3c4678", "8391cc"), ribbon=("7a62b4", "4e3b80", "a78fdc"), silver=("b9bdcb", "777c93", "eef0f6"), belt=("6b463c", "432a27", "966a58"), lily=("f4f2e4", "b9b8c6", "ffffff"),
               moth=("f0a0bf", "c4668f", "fcd2e0"), sash=("3a5078", "243452", "5a75a4"), sky=("2b2f66", "1d1f48", "3c4384"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
@@ -22,7 +22,7 @@ rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
 def tones(name, base): return tuple(rgb(c) for c in SHADED[name][1:])
 mix = lambda t, *q: float(np.interp(t, np.linspace(0, 1, len(q)), q))
 PAINTED = {"sky": (.5, .75, .5, .25)}                                        # left, below, width, height in the picture
-TIPS = {"hair": ("c0607f", "8a3d5e", "e592a8"), "rose": ("6b5c92", "463a6c", "a08fca"), "dress": ("5a4b80", "3a3058", "7d6ca8")}          # what a field runs into: hair at its ends, the fringe at the crown, the cape at its hem
+TIPS = {"hair": ("c0607f", "8a3d5e", "e592a8"), "rose": ("76689a", "4f4376", "a99acf"), "dress": ("5a4b80", "3a3058", "7d6ca8")}          # what a field runs into: hair at its ends, the fringe at the crown, the cape at its hem
 SPOT, LENGTH = {}, {}                                                       # corner of a new shape: its place in a painted field; how far it is on the way of TIPS
 
 # trunk: height, front, back, half width
@@ -87,7 +87,7 @@ LOCKS = {f"Hair_lock_front{i}": [skull(deg(az * t), deg(66 - 54 * t), .008) for 
 for s, k in ((1, "L"), (-1, "R")): LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(64), deg(22), .014), Vector((s * .131, -.044, 1.565)), Vector((s * .124, -.058, 1.505)), Vector((s * .112, -.062, 1.452))]
 
 # lilies over her right ear, ribbons
-LILY = skull(deg(-74), deg(3), .026); OUT = Vector((-.86, -.46, .20)).normalized(); KNOT = skull(deg(-88), deg(-14), .022)
+LILY = skull(deg(-74), deg(3), .026); OUT = Vector((-.86, -.46, .20)).normalized(); KNOT = skull(deg(-90), deg(-13), .032)
 RIBBONS = {"Ribbon_lily_0": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.026, .004, -.075)), KNOT + Vector((-.022, .012, -.165))]), "Ribbon_lily_1": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.004, .026, -.070)), KNOT + Vector((.002, .044, -.140))])}
 for s, k in ((1, "L"), (-1, "R")):
     RIBBONS[f"Ribbon_neck{k}"] = ("J_Bip_C_UpperChest", [Vector((s * .004, -.092, 1.352)), front(s * .017, 1.290, .026), front(s * .027, 1.215, .014)])
@@ -124,11 +124,11 @@ def picture():
     for i in range(16): t = i / 15; dot(w * (.04 + .92 * t), h * (.42 + .22 * t + .08 * math.sin(i * 1.7)), 70 + 24 * math.sin(i * 2.1), "5a5aa6", .26)          # one soft band of far light
     for i in range(210): dot(dice.uniform(4, w - 4), dice.uniform(4, h - 4), dice.uniform(1.6, 3.2), "ccd3f6", dice.uniform(.35, .95))
     for i in range(14): star(dice.uniform(20, w - 20), dice.uniform(24, h - 24), dice.uniform(9, 17), "e6ebff")
-    for figure in (((.135, .30), (.165, .235), (.215, .165), (.262, .195), (.288, .285)), ((.735, .150), (.790, .165), (.845, .195), (.800, .285), (.735, .150))):          # two figures of stars, seen beside her legs
+    for figure in (((.205, .330), (.230, .245), (.270, .165), (.315, .190), (.335, .275)), ((.665, .150), (.715, .165), (.765, .200), (.725, .300), (.665, .150))):          # two figures of stars, seen beside her legs
         pts = [(w * px, h * py) for px, py in figure]
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]): t = np.clip(((xx - x0) * (x1 - x0) + (yy - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1); lay(np.clip(2.6 - np.hypot(xx - x0 - t * (x1 - x0), yy - y0 - t * (y1 - y0)), 0, 1) * .62, "c3cbf0")
         for px, py in pts: dot(px, py, 6.5, "f2f4ff")
-    star(w * .885, h * .245, 46, "ffffff", .55); star(w * .175, h * .085, 24, "e6ebff")          # the large one low at her left
+    star(w * .800, h * .245, 46, "ffffff", .55); star(w * .175, h * .085, 24, "e6ebff")          # the large one low at her left
     im = bpy.data.images.new("palette", size, size); im.pixels.foreach_set(a.ravel()); im.filepath_raw = os.path.join(folder, "palette.png"); im.file_format = "PNG"; im.save(); return im
 plain_paint = paint
 def paint(one, at):

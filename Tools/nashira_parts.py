@@ -161,20 +161,20 @@ for s in (1, -1):
 
 # ---------------------------------------------------------------- hair: rose from ear to ear in front, night violet behind, its ends rose
 def grown(first, z0=1.235, z1=1.055): LENGTH.update({i: step(z0, z1, V[i][2]) for i in range(first, len(V))})
-def crowned(first): LENGTH.update({i: .85 * step(1.668, 1.722, V[i][2]) for i in range(first, len(V))})          # the rose runs into violet at the crown
+def crowned(first): LENGTH.update({i: step(1.668, 1.722, V[i][2]) for i in range(first, len(V))})          # the rose runs into violet at the crown
 def edge2(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 40, 62, 82, 100, 125, 180], [46, 40, 22, 12, -6, -34, -48])))
 n_ = 40 if LOW else 60; A = np.linspace(-math.pi, math.pi, n_, False); ups = np.linspace(0, 1, 8 if LOW else 12)
 first = len(V); k0 = len(C); loft([[skull(az, edge2(az), -.016) for az in A]] + [[skull(az, edge2(az) + (deg(87) - edge2(az)) * t, .003) for az in A] for t in ups], "hair", HEADW, "HAIR"); tone(first, [n_] * (len(ups) + 1), lambda i, u: .34 + .20 * bump(i / len(ups), .45, .13)); TONE.update({first + n_ * (len(ups) + 1) + i: .4 for i in range(2)})
 for i in range(k0, len(C)):
     q = i - k0; j = q % n_ if q < n_ * len(ups) or q >= n_ * (len(ups) + 1) else 0
-    if j < n_ - 1 and abs(A[j] + A[j + 1]) / 2 < deg(78): C[i] = "rose"
-rose_v = {v for f, c in zip(F[k0:], C[k0:]) if c == "rose" for v in f}; LENGTH.update({i: .85 * step(1.668, 1.722, V[i][2]) for i in rose_v})
+    if j < n_ - 1 and abs(A[j] + A[j + 1]) / 2 < deg(78) and not n_ * (len(ups) - 2) <= q < n_ * len(ups) and q < n_ * (len(ups) + 1): C[i] = "rose"          # not at the pole: there both colours met in a red line
+rose_v = {v for f, c in zip(F[k0:], C[k0:]) if c == "rose" for v in f}; LENGTH.update({i: step(1.668, 1.722, V[i][2]) for i in rose_v})
 start = len(V); mantle(-.012, .93, "hair", 21 if LOW else 37, 9 if LOW else 15, -.004); TONE.update({i: TONE[i] * .62 for i in range(start, len(V))}); c = U((0, -.08, 1.15))
-crown = lambda u: min(1, .12 + 4 * u) * (1 - .97 * max(0, (u - .70) / .30) ** 1.5)
+crown = lambda u: min(1, .10 + 3.6 * u) * (1 - .97 * max(0, (u - .60) / .40) ** 1.35)
 #        across, to, half width, how far the tip swings out, how high it lies
 BACK = ((.03, .88, .034, -1.0, .005), (.13, .97, .042, -.8, .013), (.25, .92, .044, -.6, .006), (.375, 1.03, .046, -.35, .014), (.5, .96, .046, .2, .006), (.625, 1.03, .046, .35, .014), (.75, .92, .044, .6, .006), (.87, .97, .042, .8, .013), (.97, .88, .034, 1.0, .005))
 for i, (u, v1, wide, swing, off) in enumerate(BACK):
-    p = [fall_(u, .02 + (v1 - .02) * t, .001 + off * step(.10, .40, t)) + U((.032 * t * math.sin(t * 8.5 + i * 1.9) * step(.2, .6, t), .014 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 9), np.linspace(.28, 1, 9)[1:]]]; p += [p[-1] + U((swing * .022, .010, -.020)), p[-1] + U((swing * .056, .016, -.016)), p[-1] + U((swing * .078, .016, .006))]
+    p = [fall_(u, .002 + (v1 - .002) * t, .001 + off * step(.10, .40, t)) + U((.032 * t * math.sin(t * 8.5 + i * 1.9) * step(.2, .6, t), .014 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 9), np.linspace(.28, 1, 9)[1:]]]; p += [p[-1] + U((swing * .022, .010, -.020)), p[-1] + U((swing * .056, .016, -.016)), p[-1] + U((swing * .078, .016, .006))]
     n = 22 if LOW else 38; first = len(V); lock(p, wide, "hair", .30, hanging(u), c, crown, n); shade(first, n, 8, lambda q, g, i=i: max(0, .42 + .38 * bump(q, .17 + .02 * math.sin(3 * g + i), .035) * (math.sin(g) > .2) + .16 * bump(q, .55, .10) * (math.sin(g) > 0) - .34 * max(0, math.cos(g)) ** 1.4 - .10 * (i % 2)))
 for i, (u, v0, v1, wide, beat, swing) in enumerate(((.20, .34, 1.02, .022, .3, -1), (.44, .40, 1.08, .020, 2.2, -.7), (.58, .36, 1.07, .021, 3.6, .8), (.82, .34, 1.02, .022, 5.1, 1))):          # thinner waves over them
     p = [fall_(u, v0 + (v1 - v0) * t, .024 * step(0, .3, t) - .006) + U((.036 * math.sin(t * 7 + beat) * t, .010 * math.sin(t * 8 + beat), 0)) for t in np.linspace(0, 1, 9)]; p += [p[-1] + U((swing * .030, .008, -.012)), p[-1] + U((swing * .056, .010, .006))]
@@ -193,15 +193,17 @@ def fringe_w(az):
     x = float(np.interp(az, (-34, -11, 11, 34), range(4))); i = min(2, int(x)); x -= i; a, b = (ends[f"Hair_lock_front{k}"] for k in (i, i + 1))
     def w(p): m = {}; [m.__setitem__(n, m.get(n, 0) + q * k) for f, k in ((a, 1 - x), (b, x)) for n, q in f(p).items()]; return best4(m)
     w.region = None; return w
-# as on the sheet: broad straight locks with blunt ends down to the eyes in the middle, a gap over each eye, longer locks swept to the temples, fuller at her left; under them one closed layer
-HEM = lambda az: float(np.interp(az, [-66, -52, -44, -36, -29, -23, 0, 24, 30, 36, 45, 54, 66], [1.548, 1.576, 1.606, 1.632, 1.630, 1.604, 1.596, 1.604, 1.630, 1.630, 1.602, 1.572, 1.540])); elev = lambda z: math.degrees(math.asin((z - MID.z) / SIZE.z)); start = len(V)
-FA = np.linspace(-66, 66, 23 if LOW else 45); g = [[skull(deg(a), deg(74 + (elev(HEM(a)) - 74) * t), .0045 + .003 * math.sin(math.pi * t)) for a in FA] for t in np.linspace(0, 1, 6 if LOW else 10)]; it = iter([fringe_w(a) for _ in range(2) for _ in g for a in FA]); fw_ = lambda p: next(it)(p); fw_.region = None; first = len(V); slab(g, .0035, "rose", fw_, "HAIR")
-if len(V) > first: TONE.update({first + i * len(FA) + j: .16 + .10 * i / len(g) for i in range(len(g)) for j in range(len(FA))})
-def bang(a0, a1, tip, wide, lift, dark, sway, blunt):
-    e = elev(tip); q = [skull(deg(a0 + (a1 - a0) * t ** .8 + sway * max(0, t - .6) / .4), deg(74 + (e - 74) * t), .003 + lift * (.35 + .65 * math.sin(math.pi * min(1, .1 + .72 * t)))) for t in np.linspace(0, 1, 9)]; n = 12 if LOW else 20; first = len(V)
-    lock(q, wide, "rose", .22, fringe_w(a1), shape=lambda u: min(1, .45 + 1.1 * u) * (1 - (.62 if blunt else .94) * max(0, (u - (.80 if blunt else .60)) / (.20 if blunt else .40)) ** 1.5), n=n); shade(first, n, 8, lambda u, g: max(0, .46 - dark + .40 * bump(u, .50, .06) * (math.sin(g) > .3) - .34 * max(0, math.cos(g) + .1) + .06 * u))
-for a0, a1, tip, wide, up_, sway, blunt in ((-2, -3, 1.571, .0185, 1, 0, 1), (5, 8, 1.575, .0170, 0, 1, 1), (-9, -14, 1.578, .0165, 0, -1, 1), (12, 18, 1.581, .0165, 1, 2, 1), (-16, -23, 1.590, .0135, 1, -3, 0), (18, 26, 1.593, .0130, 0, 3, 0),
-                                            (20, 43, 1.586, .0210, 0, 2, 0), (24, 53, 1.546, .0240, 1, 3, 0), (-22, -43, 1.592, .0180, 0, -2, 0), (-28, -53, 1.556, .0200, 1, -2, 0)): bang(a0, a1, tip, wide, (.0035, .0105)[up_], (.07, 0)[up_], sway, blunt)
+# One closed piece with drawn locks, as Severine's: separate locks looked like fingers. The points end above the upper lids and higher at her left, so that from the camera of the fight both eyes stay clear; the sheet lets them hang a little lower.
+# EDGES: where two locks meet, and how high the gap between them reaches; POINTS: the point of each lock. Angle from the middle, height.
+EDGES = ((-64, 1.552), (-48, 1.588), (-31, 1.644), (-13, 1.616), (1, 1.603), (12, 1.622), (30, 1.644), (47, 1.592), (64, 1.548)); POINTS = ((-58, 1.541), (-43, 1.578), (-20, 1.594), (-5, 1.577), (8, 1.584), (19, 1.599), (42, 1.577), (57, 1.533))
+elev = lambda z: math.degrees(math.asin((z - MID.z) / SIZE.z)); start = len(V); PER = 3 if LOW else 8; FA, HEM, OUTW = [], [], []
+for (e0, h0), (a_, z_), (e1_, h1) in zip(EDGES, POINTS, EDGES[1:]):
+    for x0, x1_, h_, ks in ((a_, e0, h0, range(PER, 0, -1)), (a_, e1_, h1, range(0, PER))):
+        for q_ in ks: u_ = q_ / PER; FA.append(x0 + (x1_ - x0) * u_); HEM.append(z_ + (h_ - z_) * u_ ** 1.6); OUTW.append(1 - u_ ** 2)
+FA.append(EDGES[-1][0]); HEM.append(EDGES[-1][1]); OUTW.append(0); ROWS = np.linspace(0, 1, 8 if LOW else 15)
+g = [[skull(deg(a * (.90 + .10 * t ** .7)), deg(86.5 + (elev(h_) - 86.5) * t), .0040 + .0050 * math.sin(math.pi * t ** .8) + .0034 * o_ * step(.12, .5, t)) for a, h_, o_ in zip(FA, HEM, OUTW)] for t in ROWS]
+it = iter([fringe_w(a) for _ in range(2) for _ in g for a in FA]); fw_ = lambda p: next(it)(p); fw_.region = None; first = len(V); slab(g, .0035, "rose", fw_, "HAIR")
+if len(V) > first: TONE.update({first + i * len(FA) + j: max(0, .40 + .36 * bump(t, .60 + .03 * math.sin(a * .35), .06) * o_ - .26 * (1 - o_) ** 3 * step(.1, .5, t)) for i, t in enumerate(ROWS) for j, (a, o_) in enumerate(zip(FA, OUTW))})
 soft_ = lambda u: min(1, .15 + 2.2 * u) * (1 - .96 * max(0, (u - .56) / .44) ** 1.4)
 for s, k in ((1, "L"), (-1, "R")):                       # the long ends of the fringe at the temples, down to the jaw; behind them one over the ear
     w = ends[f"Hair_lock_long{k}"]
@@ -223,13 +225,13 @@ at = U((.150, -.006, 1.748)); YAW = Matrix.Rotation(deg(-32), 3, "Z"); body_ = Y
 def wing(root, way, side, long_, wide, belly):
     """A rose wing with a dark edge: rows from the root to the tip."""
     way, side = U(way).normalized(), U(side); side = (side - way * side.dot(way)).normalized(); T_ = (0, .22, .48, .74, .92, 1) if LOW else (0, .12, .26, .42, .58, .74, .87, .96, 1); h = lambda t: wide * (.10 + .90 * math.sin(math.pi * min(1, .08 + belly * t)) ** .8); g = [[root + way * long_ * t + side * h(t) * x + way * long_ * -.10 * x * x * t for x in (-.55, -.1, .45, 1)] for t in T_]
-    first = len(V); slab(g, .0026, "moth", HEADW, edge="dark", edge_r=.0030)
+    first = len(V); slab(g, .0026, "moth", HEADW, edge="dark", edge_r=.0019)
     if not LOW:                                          # dark veins, seen on both faces
         for j in (1, 2): tube([(g[i][j] + g[i][j - 1 if j == 1 else j + 1] * (T_[i] * .35)) / (1 + T_[i] * .35) for i in range(1, len(T_) - 1)], lambda t: .0021 - .0004 * t, "dark", HEADW, sides=4)
     if len(V) > first: TONE.update({first + i * 4 + j: .86 - .60 * T_[i] + .06 * j for i in range(len(T_)) for j in range(4)})
 for f_ in (1, -1):                                        # the two wings of a side stand half open
-    wing(at + U((0, -.003 * f_, .004)), YAW @ U((.10, -.50 * f_, .92)), YAW @ U((.90, -.10 * f_, .10)), .086, .044, .74); wing(at + body_ * .010 + U((0, -.003 * f_, 0)), YAW @ U((.92, -.46 * f_, .10)), YAW @ U((.15, .10 * f_, -.95)), .056, .030, .70)
-    q = at + body_ * .010 + (YAW @ U((.92, -.46 * f_, .10))).normalized() * .046; tube([q + U((-.004, 0, -.014)), q + U((.008, -.004 * f_, -.030)), q + U((.010, -.006 * f_, -.044))], lambda t: .0040 * (1 - .6 * t), "dark", HEADW, sides=4)          # the tail of the hind wing
+    wing(at + U((0, -.003 * f_, .004)), YAW @ U((.10, -.50 * f_, .92)), YAW @ U((.90, -.10 * f_, .10)), .072, .037, .74); wing(at + body_ * .010 + U((0, -.003 * f_, 0)), YAW @ U((.92, -.46 * f_, .10)), YAW @ U((.15, .10 * f_, -.95)), .050, .027, .70)
+    q = at + body_ * .010 + (YAW @ U((.92, -.46 * f_, .10))).normalized() * .041; tube([q + U((-.004, 0, -.014)), q + U((.008, -.004 * f_, -.030)), q + U((.010, -.006 * f_, -.044))], lambda t: .0026 * (1 - .5 * t), "dark", HEADW, sides=4)          # the tail of the hind wing
     if not LOW: tube([at - body_ * .016, at - body_ * .026 + U((0, -.006 * f_, .010)), at - body_ * .034 + U((0, -.012 * f_, .012))], .0010, "dark", HEADW, sides=4)
 tube([at + body_ * x for x in (-.018, -.012, .0, .014, .030)], lambda t: .0046 * math.sin(math.pi * (.12 + .80 * t)) + .0006, "dark", HEADW, sides=6)
 WHOLE = False
@@ -238,7 +240,7 @@ WHOLE = False
 def lily(c, out, long_, turn_):
     global WHOLE
     out = U(out).normalized(); first = len(V); flower(c, out, 6, long_, long_ * .235, "lily", HEADW, curl=.62, turn_=turn_); TONE.update({i: max(.05, min(1, .22 + 1.0 * ((U(V[i]) - c) - out * (U(V[i]) - c).dot(out)).length / long_)) for i in range(first, len(V))}); ea = out.cross(U((0, 0, 1))).normalized(); eb = ea.cross(out).normalized(); WHOLE = True
-    for i in range(3 if LOW else 5): a = turn_ + .5 + math.tau * i / (3 if LOW else 5); tip = c + (ea * math.cos(a) + eb * math.sin(a)) * long_ * .30 + out * long_ * .60; tube([c + out * .004, c.lerp(tip, .5) + out * long_ * .12, tip], lambda t: .0018, "belt", HEADW, sides=3); ball(tip, (.0030,) * 3, "belt", HEADW, n=6, m=5)
+    for i in range(3 if LOW else 5): a = turn_ + .5 + math.tau * i / (3 if LOW else 5); tip = c + (ea * math.cos(a) + eb * math.sin(a)) * long_ * .22 + out * long_ * .46; tube([c + out * .004, c.lerp(tip, .5) + out * long_ * .12, tip], lambda t: .0011, "belt", HEADW, sides=3); ball(tip, (.0021,) * 3, "belt", HEADW, n=6, m=5)
     WHOLE = False
 lily(LILY, OUT, .064, .25); lily(LILY + U((.002, -.012, -.064)) + OUT * .004, (-.80, -.55, -.10), .036, 1.0)
 bow(KNOT + U((-.004, 0, -.010)), (0, 1, .15), (0, 0, 1), (-1, -.1, 0), .054, .021, .0115, "ribbon", HEADW)
