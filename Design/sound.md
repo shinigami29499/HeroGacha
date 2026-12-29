@@ -84,7 +84,7 @@ The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut 
 | `WolfMaul` | `maul` lands, the enemy goes down | a heavy body thrown on the ground, the growl on top | 0.7 | -5 | 2 |
 | `WolfSmoke` | the wolf falls apart into smoke (`smoke`) | a soft hiss that is sucked away | 0.6 | -10 | 2 |
 | `WolfRend` | one strike of Night Hunt (`rend`) | cloth and hide torn, very quick; each one different | 0.3 | -7 | 4 |
-| `WolfHowl` | the howl (`howl`) | one clear, lonely howl; a second one answers from far away | 3 | -3 | 1 |
+| `WolfHowl` | the howl (`howl`) | one clear, lonely howl; a second one answers from far away | 3 | -5 | 1 |
 
 ### Eva's true form: the angel
 
@@ -101,7 +101,7 @@ The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut 
 | `AngelBeam` | the arrow of light through a line (`beam`) | one straight, bright note that goes far away | 0.9 | -7 | 2 |
 | `AngelRain` | a volley rains down (`rain`) | many small strings falling from high to low | 1.3 | -7 | 2 |
 | `AngelHeaven` | Under Her Wings (`heaven`) | a wide, warm chord that opens like wings; calm, nothing can happen now | 3 | -3 | 1 |
-| `AngelFall` | the spear from heaven lands (`spear`) | one bright cut from above, then the ground | 2 | -1 | 2 |
+| `AngelFall` | the spear from heaven lands (`spear`) | one bright cut from above, then the ground | 2 | -4 | 2 |
 
 ## All heroes
 
