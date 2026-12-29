@@ -88,7 +88,7 @@ public class Kit
     public bool Cools => second != Second.Spirit;
     public Skill First => skills[0]; public Skill Other => skills[2];
     public bool Far => role != Role.Melee;
-    public string Name => job.ToString();
+    public string Name => second == Second.Spirit ? "Twinsoul" : job.ToString();          // the class as the player reads it
 
     static Skill S(string name, string tag, string icon, string text) => new() { name = name, tag = tag, icon = icon, text = text, art = icon switch { "dome" => 0, "dragon" => 1, "fist" => 2, _ => 3 }, auto = icon is "dome" };
     static Skill Hers(int i, string icon) { var t = Celeste.Texts[i]; return S(t.name, t.tag, icon, t.text); }

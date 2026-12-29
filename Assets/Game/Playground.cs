@@ -130,10 +130,10 @@ public static partial class Playground
                 Poses();
                 break;
             case Job.Supporter:          // Eva is the star, Mor the ally; a true form needs the other one down for a while
-                Skill(0, Dash); Skill(1, Shadow); Skill(2, () => Struck(Hero.Fate.Parry)); Skill(3, () => Calls(0));
+                Tab("Eva"); Skill(0, Dash); Skill(1, Shadow); Skill(2, () => Struck(Hero.Fate.Parry)); Skill(3, () => Calls(0));
                 Tab("Mor"); var her = Kit.MorPair; Move(her.First.name, () => Arrows(Hero.MarkEvery + 1)); Move(her.Other.name, () => Now(_ => Hero.Team[1].AskSlip())); Move(her.Ultimate.name, () => Calls(1));
-                Tab("The wolf"); her = Kit.Wolf; Move(her.First.name, () => Alone_(true, h => Drills(h, 3))); Move(her.Other.name, () => Alone_(true, h => Struck(Hero.Fate.Evade, Foe.Order.Blow, h))); Move(her.Ultimate.name, () => Alone_(true, h => { foreach (var d in dummies) if (d && d.Alive) d.Bleed(h, 4); return Great(h, 0); })); Move(her.Ultimate2.name, () => Alone_(true, h => Great(h, 1)));
-                Tab("The angel"); her = Kit.Spear; Move(her.First.name, () => Alone_(false, h => Swaps(h, 0))); Move(her.Other.name, () => Alone_(false, Bash)); Move(Kit.Bow.Other.name, () => Alone_(false, h => Swaps(h, 4))); Move(her.Ultimate.name, () => Alone_(false, h => Great(h, 0))); Move(her.Ultimate2.name, () => Alone_(false, h => Great(h, 1)));
+                Tab("Wolf"); her = Kit.Wolf; Move(her.First.name, () => Alone_(true, h => Drills(h, 3))); Move(her.Other.name, () => Alone_(true, h => Struck(Hero.Fate.Evade, Foe.Order.Blow, h))); Move(her.Ultimate.name, () => Alone_(true, h => { foreach (var d in dummies) if (d && d.Alive) d.Bleed(h, 4); return Great(h, 0); })); Move(her.Ultimate2.name, () => Alone_(true, h => Great(h, 1)));
+                Tab("Angel"); her = Kit.Spear; Move(her.First.name, () => Alone_(false, h => Swaps(h, 0))); Move(her.Other.name, () => Alone_(false, Bash)); Move(Kit.Bow.Other.name, () => Alone_(false, h => Swaps(h, 4))); Move(her.Ultimate.name, () => Alone_(false, h => Great(h, 0))); Move(her.Ultimate2.name, () => Alone_(false, h => Great(h, 1)));
                 Tab("Actions", "Eva"); Move("Attack 1", () => Blows(5)); head = "Mor"; Move("Arrows", () => Arrows(3));
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
