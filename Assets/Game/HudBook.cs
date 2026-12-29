@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>All heroes, and the page of one of them.
@@ -202,11 +203,26 @@ public partial class Hud
             float high = Mathf.Max(Finger, text.high + 128); note = At(column, 0, SkillY - 14 - high, SideW, high); places["herotip"] = note; Flat(At(note, 0, 8, SideW, high), new Color(0, 0, .03f, .6f)).Round(26).Soft(40); Flat(At(note, 0, 0, SideW, high), new Color(.075f, .07f, .105f, 1)).Round(26);
             Word(At(note, pad, 22, 600, 48), s.name, (int)Mathf.Min(34, 34 * 600 / Wide(s.name, 34)), great ? Gold : White, thick: true, dark: false); Word(At(note, SideW - pad - 280, 22, 280, 48), Kind(k, s), 21, great ? Glossary.Burn : Glossary.Event, TextAnchor.MiddleRight, true, false); Flat(At(note, pad, 80, SideW - 2 * pad, 1.5f), A(White, .16f));
             foreach (bool thick in new[] { false, true }) { var r = At(note, pad, 98, text.wide, text.high); var letters_ = r.gameObject.AddComponent<Prose>(); letters_.Say(text, thick ? heavy : plain, thick); letters_.raycastTarget = false; }
-            OnTap(Flat(At(note, 0, 0, SideW, high), Clear), () => ShowSkill(n)); Grow(note, new Vector2(from / SideW, 0));
+            OnTap(Flat(At(note, 0, 0, SideW, high), Clear), () => ShowSkill(n));
+            var focus = note.gameObject.AddComponent<Focus>(); focus.keep = new RectTransform[told.Count + 1]; focus.keep[told.Count] = note; for (int i = 0; i < told.Count; i++) focus.keep[i] = places["heroskill" + i]; focus.lost = () => Note(-1, 0); Grow(note, new Vector2(from / SideW, 0));
         }
         var off = Flat(At(column, 0, StatY - 8, SideW, SkillY - StatY), Clear); OnTap(off, () => { if (noted >= 0) Note(-1, 0); }); off.transform.SetSiblingIndex(stats.GetSiblingIndex() + 1);
 
         void Fit(string what, Text t, float room) { if (t.preferredHeight > room + .5f) heroFault += $" {what}: needs {t.preferredHeight:0} of {room:0};"; }
+    }
+
+    /// <summary>The note of a skill goes as soon as its skill is no longer looked at (owner, 29 December 2026): a press anywhere but on the note or on a skill, or the window losing the focus.</summary>
+    class Focus : MonoBehaviour
+    {
+        public RectTransform[] keep; public System.Action lost;
+        void Update()
+        {
+            Vector2? at = null;
+            if (Touchscreen.current is { } glass) { var all = glass.touches; for (int i = 0; i < all.Count; i++) if (all[i].press.wasPressedThisFrame) at = all[i].position.ReadValue(); }
+            if (at == null && Mouse.current is { } mouse && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) at = mouse.position.ReadValue();
+            if (at is not { } p) return; foreach (var k in keep) if (k && RectTransformUtility.RectangleContainsScreenPoint(k, p)) return; lost();
+        }
+        void OnApplicationFocus(bool on) { if (!on) lost(); }
     }
 
     /// <summary>One number for how strong a hero is, only to compare: how much she can take times how much she deals in a second, both as the fight counts them, and more for a class that heals. The root keeps it in step with the level.</summary>
