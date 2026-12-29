@@ -8,7 +8,7 @@ public class SoundFiles : AssetPostprocessor
 {
     const string Folder = "Assets/Sounds/"; const int Rate = 32000, Short = Rate * 2;          // bytes of one second as Tools/sounds.py writes it: one channel, two bytes each
     /// <summary>Raise it with every change of the rules below. New files and a new rule often arrive together: Unity then imports the files with the old rule before it has compiled the new one, and a raised number makes it import them again afterwards.</summary>
-    public override uint GetVersion() => 2;
+    public override uint GetVersion() => 3;
     void OnPreprocessAudio()
     {
         if (!assetPath.StartsWith(Folder)) return; var to = (AudioImporter)assetImporter; to.forceToMono = false; to.loadInBackground = false; var how = to.defaultSampleSettings; bool brief = new FileInfo(assetPath).Length <= Short + 1024;
