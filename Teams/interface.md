@@ -31,6 +31,15 @@ Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · 
   
   On her page: three tabs, the two sisters, the wolf, the angel, each with its own numbers and skills. The page needs a kit for every form, readable without a fight.
 
+  **Corrected by the owner the same evening ("Syster have 2 skill which is 2 ultimste. No cd skjll"), sent as msg after it:**
+
+  After the owner's correction (two ultimates, no cooldown skill), this replaces points 1 and 2 and the question about mana in my last mail (msg_642dc9f9b7f7):
+  
+  - Both squares are ultimates in both states. While the sisters stand: Eva's at the left, Mor's at the right. In a true form: the two ultimates of that form.
+  - Mana: each sister fills her own, so her bar has two halves like the health, and each half lights the square above which it stands. In a true form there is one bar for both squares; whichever is used spends it. If your rule is another one, tell me and I follow it.
+  - The role of the angel and the seconds until the change stand as a small sign on her face in the block, because no square is free for it.
+  - So I need no waiting time of a skill. I need a list of ultimates for each body (one for a sister, two for a form), and for each: ready or not, the call with its aim as today, and the text.
+
 - **New wishes of the owner, 29 December, in the order they are built** (after the Unity turn of `claude/interface-realms`, which goes first as soon as the release lead hands over). All on `claude/interface-alive`, made of `claude/interface-gacha`. Nothing waits for a look first; each step is checked, shipped, and then the main session hears what to look at.
   1. **"Make the ui more alive. Onlick, bg motion stuff..."** (msg_2f9cd20cc0fc). Shared pieces in `Assets/Game/HudLife.cs`, so that every page has them: what is tapped gives way, springs back and lights up; the parts of a page arrive one after the other; numbers count up; a calm motion behind the pages. Nothing delays a tap. Only what is on the screen moves, the frame cap stays, and it is measured.
   2. **Heroes page: "show list with filtered calss elemenetal system"** (msg_2b5ec55bbc92): a grid of cards that holds many heroes, filters by class and by element; a tap opens the page of the hero.
