@@ -2,6 +2,22 @@
 
 Held by: `local_e412d9c7-48c9-4f76-b998-13e12002f268` ("Claude: Hero Gacha · Interface lead", Claude app), since 28 December 2026, about 20:15, from `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`, who had wrapped up. Branch `claude/interface-lead-3-dd015b`.
 
+## Stopped here, 29 December, 08:27 (read this first, it beats everything below)
+
+The coordinator asked every lead to write its note and stop after 1.26: the Orca main session takes over (`STATE.md` on `main`, "Handover"). Nothing of this team is running and nothing is uncommitted.
+
+- **In 1.26 (main `e087aeef`):** the new look, aiming by hand, Lielle's skill pictures, Lielle as water, the longer rows of the help list, the recorded sounds.
+- **Last commit: `claude/sound-126` `c89938c1`**, directly on top of `e087aeef`, sent to the release lead; when this was written they had not answered. It silences the ten sounds the owner has not heard. An APK built without it plays them. Compiled, moment check ok, not run in Unity.
+- **When the owner says yes to the ten:** set `Cues.TenNew = true` in `Assets/Game/Cues.cs`, change the state lines in `Design/sound.md` and `Design/sounds-list.md`, run `Tools/sim/run.sh build` and `run.sh cues 6`. If only some are wanted, take those names out of `Cues.Silent`; the check in `Tools/sim/Cues.cs` lists the ten too.
+
+**Waits for the owner:** the ten sounds, clip `D:/AnimeArt/HeroGacha/sound/listening-clip-lielle-2026-12-29.mp4`.
+
+**Open, not started:**
+- Listen to the running game for crackle and for a stutter at the first sound (Play mode or phone). The clips are mixed by a script and cannot show either.
+- Celestia's four new skill pictures (`D:/AnimeArt/HeroGacha/celeste/skills-new/`, plain names, in the order Third Light, Sanctuary, Unbroken Vow, Return to Light) go in only after the coordinator's word, as a commit of their own.
+- Not looked at yet: the help card "Ultimate", the hint for aiming, and the new look with Celestia's moving card.
+- "buttons and menus" still marks the moving row as WRONG for 0.6 MB; it did so before these changes.
+
 ## Start here (a fresh interface lead)
 
 This team keeps layout, screen code and drawings. It writes no player text: every word the player reads, and `Design/WORDS.md`, belong to the UI writer (owner, 28 December 2026; branch `claude/ui-writer`). Ask the writer for every new label.
