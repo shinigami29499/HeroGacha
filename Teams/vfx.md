@@ -4,6 +4,11 @@
 
 - **Held by:** Claude VFX lead `local_a808d5d8-bea8-435d-ac8b-6f2602f7f62b`, since 29 December 2026, 21:36, from the Copilot VFX lead. Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. Branch `claude/vfx-lead-5-c2d9de`, worktree `.claude/worktrees/vfx-lead-5-c2d9de`.
 - **Status:** waiting for the Unity window, which the Release lead hands out after the Interface lead's turn.
+- **Checked before the turn (by Git only):** `a037d152` holds `claude/vfx-graphics` `b0a9c37d`; `24f20f5d` holds `claude/vfx-evamor-lit` `970fff4b`. The compile and shader results are those in the handover below. The lit candidate lacks only the weather word for measuring, which its `level2` run does not use.
+- **Films of `24f20f5d`, every move, three batches** (rebuilt from `Playground.cs` and `FilmCheck.cs`, not yet run; a wrong name shows in `Logs/film/log.txt`). Save each `Logs/film` before the next batch:
+  1. `film evamor,wide,level2,Unseen Step,Shared Breath,Turned Blade,Black Veil,Follow My Arrow,Slip Away,Call Her Down,Attack 1,Arrows,shared healing`
+  2. `film evamor,wide,level2,Red Trail,Made of Smoke,Moonless Night,Howl of Grief,wolf reactions,wolf fall`
+  3. `film evamor,wide,level2,Descent,Guarding Light,Far Light,Under Her Wings,Falling Star,angel reactions,angel fall,bow reactions,bow fall`
 - **Next step:** check and measure graphics levels `a037d152` alone, then film every move of Evamor on `24f20f5d` (details in the handover of 19:15 below).
 
 
