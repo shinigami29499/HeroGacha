@@ -4,7 +4,7 @@ Fight lead, 30 December 2026. The brief is `Teams/confirmed/frost-warrior.md`. T
 
 She is a **warrior**, like Lin: 120 health, high defense, the same walk, the same choice of targets, the same class passive (the lower her health, the more attack, defense and life steal). Lin burns and gets faster; **she controls**: she fetches enemies with her chains, slows them, freezes them and breaks them.
 
-She is not offered to the player yet (`Amounts.Frost` is false). It becomes true when her body is in the game and her strength is measured.
+She is not offered to the player yet (`Amounts.Frost` is false). Her body is in the game since 30 December 2026 and was seen in Unity; her strength is measured (`Teams/fight.md`). It becomes true when she has moves of her own and her effects are ice, not fire.
 
 ## Chill and ice
 

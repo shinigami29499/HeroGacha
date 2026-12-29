@@ -9,13 +9,13 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 ## Now (30 December, morning): Evamor's balance, Isveig, Severine, saved teams
 
-Everything is on `claude/lucid-chatelet-20cec9`, tried in the simulator only, **nothing of it in Unity**. Neither new hero is offered to the player: `Amounts.Frost` and `Amounts.Severine` are false until their bodies are in the game.
+Everything is on `claude/lucid-chatelet-20cec9`. **Joined on 30 December:** Model `09bc7598` (Isveig's body, the new Lin, Lielle's rapier) and Motion `63fe7585`, which the new Lin needs. The join was built and filmed in Unity without a window (Isveig, Severine's skills, 25 s of chapter 4): no exception. Pictures: `D:/AnimeArt/HeroGacha/work/fight/isveig-2026-12-30`. Neither new hero is offered to the player: `Amounts.Frost` and `Amounts.Severine` are false until their bodies are in the game.
 
 1. **A hero apart from her class (D5), done** (`ac3280b6`). `Job` is who a hero is, `Kit.Class` her class. Old saved games stay as they are.
-2. **Isveig, the second warrior** (`3b755cad`): `Design/FROST.md`, check `frost`.
+2. **Isveig, the second warrior** (`3b755cad`): `Design/FROST.md`, check `frost`. She wears her own body (`Setup.Frost`, switch `Hero.FrostBody`; live command `isveig`, film word `isveig`). Before she can be offered: her stance (one axe covers her face), tail and chains (stiff) and her blows are Motion's; fire and orange ground marks still show on her blows and on her ultimate, which is VFX's to turn into ice.
 3. **Severine, the first knight:** `Design/SEVERINE.md`, check `parry`. The old draft of the knight is gone. Fights without a knight are the same, blow for blow, as before.
 4. **Evamor's balance: measured, no number changed.** The order was to lower one new skill until she wins about as often as a Lin in her place. No new skill is the cause (without Falling Star 79 % in chapter 8, without At Your Side 85, without Howl of Grief 86, without all three 82, with all 86), and the fourth Lin is the wrong yardstick: Lielle in the same place is nearly as strong as Evamor. If she shall be weaker all the same: half the attack of all her bodies gives 74 % in chapter 4 instead of 86, seven tenths give 79 (`strike` on her five lines in `Kit.cs`; the damage of a blow is shown in the help, so the UI writer has to know).
-5. **Saved teams:** the format is proposed to the Interface lead (heroes by `Job` key, six columns, optional name, beside `team` in `progress.json`), no answer yet. Nobody writes it before that.
+5. **Saved teams: agreed with the Interface lead.** In `progress.json`, beside `team`, which stays the only thing a fight reads: `teams` with three slots (`Amounts.TeamsMost`), each with `heroes` (five hero keys or null) and `columns` (the five places, then Mor; 0 is the usual column); `teamat`, the chosen slot, 0 if absent. Without `teams` the current team and its columns are slot 0. A change of the team writes back into the chosen slot. A hero this version does not know shows as an empty place. No names. The Interface lead writes `Assets/Game/ProgressTeams.cs` after its Unity turn; **we then add the checks to `ProgressCheck`.**
 6. **At the join with the Interface lead's `claude/admiring-cannon-b15af6`:** `HudBook.Book()` and `Roster()` are rewritten there and will conflict with the D5 commit. Take the Interface lead's new lines and put `Kit.Class` into them for the class sign and the walking speed. The class filter, the frost element and the sign for chill are noted in `Teams/interface.md` and come after the join; the sign reads `Fighter.ChillStacks` and `ChillTime`, no new `Mark` is needed.
 
 The hero in the fourth place, column 2, beside three Lins and Celestia; Severine in the first column, with the fourth Lin behind. AUTO, 72 fights each on the same seeds, heroes at the level of the chapter:
@@ -39,7 +39,7 @@ In front of a mixed team (column 1, with a Lin, Lielle, Evamor and Celestia), 72
 
 So Severine is as good as a Lin where a tank belongs. **Isveig is as good as a Lin in the second column but weaker in the first, surely so in chapter 4.** A barrier twice as large, or chill that also weakens the enemy, gave 54 to 57 % there, no sure gain, so nothing was changed. To look at again when she is offered.
 
-**Check list on this commit:** still WRONG are only the known ones, `daze` 16, `guard` 1, `holy` 4, `locks` 1. New on the list: `frost`, `parry`. The D5 commit had broken 11 scenes of `aims` (the class was read from the kit, and the scenes change a hero's `job` afterwards); mended together with Severine.
+**Check list on the join:** still WRONG are only `daze` 1 (34 cm in a picture for the head of an enemy who is knocked away), `holy` 4 (no body to judge) and `locks` 1; before the join `daze` had 16 and `guard` 1. New on the list: `frost`, `parry`. The D5 commit had broken 11 scenes of `aims` (the class was read from the kit, and the scenes change a hero's `job` afterwards); mended together with Severine.
 
 Tools: `Teams/work/fight-checks/trial.sh` and `sum.py`. The simulator now fields heroes who are not offered yet and stops with an error if a team cannot stand; before, it left such a hero out without a word and fought with four. A column takes three at most, so `COLS=1,1,1,1,3` is refused.
 
@@ -62,7 +62,7 @@ On `claude/lucid-chatelet-20cec9`, for the release after 1.30. **READY** with `m
 | Chapter 4 | 216 | wins 57 %, give or take 7 | older build 65 %, give or take 6: perhaps a little harder, not sure (the 54 against 67 of before was partly chance) |
 | Chapter 8, a team with Evamor | 72 | wins 88 %, give or take 8 | a Lin in her place 65 %, give or take 11: **Evamor is clearly stronger now** (76 against 68 before her new skills) |
 
-- **Next step:** Evamor's balance. Find what of the new skills makes the 23 points (Howl of Grief, Falling Star or At Your Side, each switched back alone), in a second chapter as well, then lower that one. Nothing was changed for it here. Chapter 4 may stay.
+- **Next step (done, see above):** Evamor's balance. Find what of the new skills makes the 23 points (Howl of Grief, Falling Star or At Your Side, each switched back alone), in a second chapter as well, then lower that one. Nothing was changed for it here. Chapter 4 may stay.
 - **Still WRONG, known:** `daze` 16 and `guard` 1 (Motion lead has them), `holy` 4 (no body to judge), `locks` 1.
 
 ## Claude Fight lead, 29 December, 23:45
