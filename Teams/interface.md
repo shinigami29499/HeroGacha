@@ -549,3 +549,5 @@ Not checked:
 - "buttons and menus" (`menus.txt`) ran before the last mends and was not run again. It reported: brightness steps on the way from pause to heroes, news and help; the playground tabs lying over each other; skill tiles too low (mended since).
 
 Saved teams are agreed with the Fight lead (above) and not started. The unknown `Assets/Game/WindowsUpdate.cs.meta` Unity made in the main folder is left there.
+
+Saved teams, the Fight lead's request (30 December 2026, also `Teams/fight.md` point 5 on their branch): when a change of the team is written back into a slot holding a hero this build does not know, keep that hero's key in every place the player did not touch, so that an older build does not erase her. The Fight lead adds the checks once `Assets/Game/ProgressTeams.cs` exists. Their branch `claude/lucid-chatelet-20cec9` now also holds the Motion branch (63fe7585) and the new Lin with Isveig's body (09bc7598): a join brings those too.
