@@ -515,3 +515,10 @@ On `claude/lucid-chatelet-20cec9` (`ac3280b6` key apart from class, `3b755cad` k
 - Class filter (`HudBook.Roster`): each class once, compare `Kit.Of(job).Class`.
 - Element frost (sign, word, ice blue): `HudBook.Element`, `HudHome.Theirs`, `HudParts.Own`, `HudScene.Cast`; by `Kit.hero` ("Frost warrior" until Story names her). The word is the UI writer's.
 - A chill sign over an enemy: `Fighter.ChillStacks` (0 to 5), `ChillTime` of `ChillLasts`.
+
+## Next after the screen mends: saved teams (30 December 2026)
+
+- Owner: "should add saved team selection"; picture `D:/AnimeArt/HeroGacha/work/ui/saved-teams-owner-2026-12-30/chapter.webp`.
+- Three saved teams, one tap on the Heroes screen and on the chapter page before a fight; a change writes the chosen one; the current team is the first; columns saved with each.
+- Save, proposed to the Fight lead: `team` unchanged; new `teams` (three of hero keys and column numbers) and `teamat`.
+- Chapter page: a fight Lin takes alone shows only Lin, not the whole team. New words only from the UI writer.
