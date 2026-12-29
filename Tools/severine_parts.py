@@ -159,14 +159,14 @@ def fringe_w(az):
     x = float(np.interp(az, FRONT4, range(4))); i = min(2, int(x)); x -= i; a, b = (ends[f"Hair_lock_front{k}"] for k in (i, i + 1))
     def w(p): m = {}; [m.__setitem__(n, m.get(n, 0) + q * k) for f, k in ((a, 1 - x), (b, x)) for n, q in f(p).items()]; return best4(m)
     w.region = None; return w
-# After the target face: one dense closed fringe of broad locks down to the upper lids and over the brows, every lock with one clean soft point, a tall gap beside the middle over the inner end of each eye.
+# After the target face: one dense closed fringe of broad locks down to the upper lids and over the brows, every lock cut blunt and a little slanted with a narrow slit to the next, a tall gap beside the middle over the inner end of each eye.
 # EDGES: where two locks meet, and how high the gap between them reaches; TIPS: the point of each lock
-EDGES = ((-63, 1.547), (-55, 1.556), (-44, 1.566), (-35, 1.577), (-18, 1.606), (-8, 1.5685), (2, 1.5665), (9, 1.5675), (18, 1.605), (28.5, 1.580), (44, 1.568), (53, 1.558), (63, 1.547)); TIPS = ((-60, 1.532), (-49, 1.5465), (-39, 1.5565), (-26, 1.5640), (-12, 1.5605), (-3.5, 1.5570), (6, 1.5580), (12, 1.5610), (23.5, 1.5665), (36, 1.5560), (49, 1.5460), (59, 1.532))
-elev = lambda z: D(math.asin((z - MID.z) / SIZE.z)); PER = 2 if LOW else 5          # columns from an edge to a point
+EDGES = ((-63, 1.549), (-49, 1.572), (-35, 1.588), (-18, 1.610), (0, 1.578), (17, 1.609), (33, 1.589), (48, 1.572), (63, 1.549)); TIPS = ((-57, 1.539), (-42, 1.5610), (-27, 1.5715), (-9, 1.5600), (9, 1.5625), (25, 1.5730), (40, 1.5620), (56, 1.539))
+elev = lambda z: D(math.asin((z - MID.z) / SIZE.z)); PER = 3 if LOW else 7          # columns from an edge to a point
 FA, HEM, OUTW = [], [], []
 for (e0, h0), (a_, z_), (e1_, h1) in zip(EDGES, TIPS, EDGES[1:]):
     for (x0, x1_, h_) , ks in (((a_, e0, h0), range(PER, 0, -1)), ((a_, e1_, h1), range(0, PER))):
-        for q_ in ks: u_ = q_ / PER; FA.append(x0 + (x1_ - x0) * u_); HEM.append(z_ + (h_ - z_) * u_ ** 1.6); OUTW.append(1 - u_ ** 2)
+        for q_ in ks: u_ = (q_ / PER) ** .6; gap_ = 3.2 if h_ > 1.6 else 6; FA.append(x0 + (x1_ - x0) * u_); HEM.append(z_ + .0026 * u_ * (1 if abs(x1_) > abs(x0) else -1) + (h_ - z_) * u_ ** gap_); OUTW.append(1 - u_ ** 2)
 FA.append(EDGES[-1][0]); HEM.append(EDGES[-1][1]); OUTW.append(0)
 g = [[skull(deg(a * (.80 + .20 * t ** .7)), deg(72 + (elev(h_) - 72) * t), .0040 + .0040 * math.sin(math.pi * t ** .8) + .0030 * o_ * step(.15, .6, t) - .0075 * t ** 3 * max(0, math.cos(deg(a)))) for a, h_, o_ in zip(FA, HEM, OUTW)] for t in np.linspace(0, 1, 7 if LOW else 14)]
 it = iter([fringe_w(a) for _ in range(2) for _ in g for a in FA]); fw_ = lambda p: next(it)(p); fw_.region = None; first = len(V); slab(g, .0035, "hair", fw_, "HAIR")
