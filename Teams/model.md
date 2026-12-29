@@ -4,8 +4,16 @@
 ## Open tasks, 30 December 2026
 
 - **Nashira's new body:** planned, not begun, no holder. Plan and measures: [work/nashira-model.md](work/nashira-model.md). A fresh Model lead builds it.
-- **Silver soldiers:** delivered to the Soldiers lead, branch `claude/silver-soldiers-model` (`efffbf6d`, `190af0f1` with the longer spear). Seen in Blender only.
-- **Severine's face:** rejected by the owner; new face after the Design lead's graded comparison. The step on the cheeks belongs to it.
+- **Silver soldiers:** delivered to the Soldiers lead, branch `claude/silver-soldiers-model` (`efffbf6d`, `190af0f1` with the longer spear). Seen in Blender only. The new crest (a round moon above one wavy line, wording by the Story lead) is drawn; its build waits for Blender and becomes a commit of its own on that branch.
+- **Golden soldiers** (owner: "i need golden kingdom soldier"): `goldguard`, `goldspear`, `goldcaptain`. Sheet and parts: `Design/GOLDEN-SOLDIERS.md` (`b1c550f3` on `claude/bold-bhaskara-504148`). A worker drafts them without Blender on `claude/golden-soldiers-model`, in `Tools/golden_parts.py`. Then: check the drafts beside the sheet, build in Blender, hand over to the Soldiers lead.
+- **Mages and archers of both kingdoms** (owner: "add mage and range to silver and gold kingdom sol"): `goldmage`, `goldbow`, `alchemist`, `crossbow`. Not begun; after the golden three and the crest, because they reuse the parts of both. Sheet and parts: `Design/KINGDOM-MAGE-RANGED.md` (`d4be2d04`, same branch). All one body size, no chevrons, no ridge above the golden slit.
+  - Hands are those of the finished file. The shapes in the script are mirrored on export (`Shape.turned`), so left in the file is right in the script.
+  - `goldmage`: staff left, lean .30 like the spear, 1.00 ahead and .52 behind; lamp glass in palette field 9, `#FFD27A`.
+  - `goldbow`: bow right, upright when the arm points forward, .70 to each side of the fist, no string (the game draws it); left hand empty.
+  - `alchemist`: nozzle right, .34 ahead; flask left, a piece of its own; the hose may end at the hip.
+  - `crossbow`: crossbow left, .50 ahead and .22 behind, bow arms flat; pavise fixed to the chest bone at the back.
+  - Everything held hangs on its hand bone alone, in pieces apart from the glove. No kind uses palette field 6 or 10 to 15; field 9 only for the lamps. That leaves eight colours for each silver one, which is enough.
+- **Severine's and Isveig's faces:** both drafts are cleared for the Blender build by the Design lead; the final grade comes on the real render, and only then the export. Severine: `make_severine.py`, build 9. Isveig: laid over `isveig-face-target.png`, `039f390a`, build 12. The tops of both stay closed.
 
 ## 30 December 2026: Severine, the tank with the black katana. Newest work, read this first.
 
