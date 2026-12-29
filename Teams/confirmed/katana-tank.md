@@ -1,4 +1,4 @@
-# The new tank ("katana tank" until Story names her): confirmed decisions
+# Severine, the new tank with a katana: confirmed decisions
 
 Input for every team that works on her.
 
