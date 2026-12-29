@@ -1,9 +1,14 @@
 # Sound team
 
+## Now
+
+- READY on `claude/zealous-gagarin-4da7b3`: redesigned effects and the Flow Music soundtrack. Imported in Unity and `touch music` run without a window on 30 December: every line ok. `main` of 30 December merged after it (compiles, `cues 6` all ok). Nobody has heard it.
+- Next: the release lead joins the branch; `ASSETS.md` lines below; the owner listens in the game.
+
 **Held by:** Claude Sound lead, session started by the coordinator on 30 December 2026 (branch `claude/zealous-gagarin-4da7b3`, folder `.claude/worktrees/zealous-gagarin-4da7b3`).
 
 - **Task:** the owner, 30 December 2026: "cherry pick sfx. tell re-design" and "combat, menu, game start, game pace, background... sfx".
-- **Status:** READY, not run in Unity (release 1.31 goes first), nobody has heard it.
+- **Status:** READY, run in Unity, nobody has heard it.
 
 | Part | What changed | Made by |
 |---|---|---|
@@ -13,11 +18,11 @@
 | Music | eleven tracks from Google Flow Music (see below) | `Tools/flow_music.py` |
 | Surroundings | nine loops, bells and thunder made again | `Tools/surroundings.py` |
 
-**Checked on the joined branch:** `run.sh cues 6` all ok (88 sounds, 200 recordings); game and editor code compile; `hear.py check` 200 files, one fault (`FoeHit` recordings differ by 3.7 dB); music files -18 to -24 LUFS, true peak at most -3.8 dB. **Not checked:** Unity import, `bash Tools/live.sh touch music`, a phone, whether the pace cues fall at the right moment on screen.
+**Checked on the joined branch:** `run.sh cues 6` all ok (88 sounds, 200 recordings); game and editor code compile; `hear.py check` 200 files, one fault (`FoeHit` recordings differ by 3.7 dB); music files -18 to -24 LUFS, true peak at most -3.8 dB. **Unity, 30 December:** import without compile errors; `touch music` all ok. It first failed on most lines because a source that had never played kept Unity's volume of 1 (fixed in `Music.cs`). **Not checked:** a phone, the APK, whether the pace cues fall at the right moment on screen.
 
 **Size:** music about 6 MB in the APK (budget 8); effects 10.1 MB as sources (9.7 before); surroundings 2.2 MB (2.15 before).
 
-**Next step:** in a Unity turn after 1.31: import, check that no `.meta` in `Assets/Sounds` changes, run `touch music` alone, then one fight and listen for errors.
+**Next step:** with the release: one fight on a phone and listen for errors.
 
 **Under the music by measurement** (`hear.py mask`, fight): `Tap`, `Tick`, `Press`, `HeroSet`, `NoPlace`, `CelestiaHeal` (soft on purpose). Raise them if the owner misses them.
 
@@ -45,7 +50,7 @@ Old against new without the game, in `D:/AnimeArt/HeroGacha/listen/`: `effects-r
 
 The owner: "write sound track. use google flow . u can use at least flow credit music. i think i have 3k . if not just use 50% of what it is now". Confirmed: `Teams/confirmed/soundtrack.md` (read the balance first, spend at most half, buy nothing).
 
-- **Status:** done on this branch, not run in Unity. Signed in by the owner, 30 December.
+- **Status:** done, checked in Unity. Signed in by the owner, 30 December.
 - **Credits (Flow Music):** 3590 before, 3535 after: 55 spent on 11 tracks, one take each. Limit was 1795. Google Flow (pictures, 240 credits) was not used.
 - **Where:** `https://www.flowmusic.app/`, built-in browser on this PC (the connected Chrome is the company machine, whose proxy blocks it). The session there is "Make one instrumental track..." and the library holds all eleven. The site's Download button saves nothing in that browser; each song's WAV is at `https://media.flowmusic.app/clips/<song id>.wav`.
 - **Originals:** `D:/AnimeArt/HeroGacha/sound/flow-2026-12-30/<title|home|battle|boss|victory|defeat|world1|world2|world3|tender|shatter>.wav`.
