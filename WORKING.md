@@ -139,7 +139,7 @@ Work at the same time spends the plan limit faster. Read plan and usage before s
 
 - **Left** is 100 minus the fuller of the two limits.
 - **Reserve** is what saving everything still needs: 5% for the coordinator, 2% for each lead with unsaved work, and what the step in hand still needs (a release: 5%).
-- **Look** before starting a lead or a job, after each READY, and at least every half hour while teams work.
+- **Watch without paying for it.** Looking costs credit, because the session rereads its chat each time. So run `python -I .claude/scripts/credit-watch.py <floor>` in the background, where the floor is the reserve plus 5: it asks Orca every five minutes, no model runs meanwhile, and it wakes the coordinator only when the floor is reached. The coordinator reads the limits itself (`--once`) only when it is awake anyway, before starting a lead or a job. Start the watcher again when it ends for any other reason, or when the floor changes by much.
 - **Before a job** estimate its cost: a small fix 2%, a step with its test turn 8%, a whole feature 15%. A job that does not fit in what is left above the reserve is not started; a smaller one is.
 - **Left under twice the reserve:** start nothing new.
 - **Left under the reserve plus 5%:** critical. Wrap up now, then tell the owner what is saved, what is not finished and when the limit resets.

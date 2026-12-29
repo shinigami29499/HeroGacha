@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.4 · 2026-12-29 · The limits are watched by a script, free
+
+- **Before:** the coordinator was to look at the limits every half hour, and each look cost credit.
+- **After:** `.claude/scripts/credit-watch.py` waits in the background and wakes it only when the floor is reached.
+- **Why:** the owner: "is the watch cost credit?".
+- **Read:** `WORKING.md` "Account and usage".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.3 · 2026-12-29 · Hand over before the credit runs out
 
 - **Before:** over 85% used, nothing new was started; nobody saved and stopped in time on purpose.
