@@ -370,3 +370,358 @@ HeroSet-2 | chess.wav | 1.99 |  | 0
 HeroSet-2 | play:harp:69 | 0 | 0 | -5 | 3000
 NoPlace-1 | chess.wav | 1.99 |  | 0 | 900 | 0.6
 NoPlace-1 | box.wav | 0.28 |  | -4 | 700
+EvaBlade-1 | shears.wav | 1.38 |  | 0 | 7000 | 1
+EvaBlade-1 | spade.wav | 0.07 |  | -9 | 9500 | 1.5
+EvaBlade-1 | shears.wav | 0.55 | 0.055 | -3 | 8500 | 1.2
+EvaBlade-1 | gore.wav | 13.76 | 0.01 | -4 | 2000
+EvaBlade-2 | shears.wav | 0.55 |  | 0 | 7000 | 1.08
+EvaBlade-2 | spade.wav | 2.35 |  | -9 | 9500 | 1.62
+EvaBlade-2 | shears.wav | 1.04 | 0.055 | -3 | 8500 | 1.296
+EvaBlade-2 | gore.wav | 2.25 | 0.01 | -4 | 2000
+EvaBlade-3 | shears.wav | 1.04 |  | 0 | 7000 | 0.95
+EvaBlade-3 | spade.wav | 4.44 |  | -9 | 9500 | 1.4249999999999998
+EvaBlade-3 | shears.wav | 1.38 | 0.055 | -3 | 8500 | 1.14
+EvaBlade-3 | gore.wav | 4.61 | 0.01 | -4 | 2000
+EvaBlade-4 | shears.wav | 1.38 |  | 0 | 7000 | 1.13
+EvaBlade-4 | spade.wav | 6.53 |  | -9 | 9500 | 1.6949999999999998
+EvaBlade-4 | shears.wav | 0.55 | 0.055 | -3 | 8500 | 1.3559999999999999
+EvaBlade-4 | gore.wav | 16.6 | 0.01 | -4 | 2000
+EvaBlade-5 | shears.wav | 0.55 |  | 0 | 7000 | 1.03
+EvaBlade-5 | spade.wav | 2.35 |  | -9 | 9500 | 1.545
+EvaBlade-5 | shears.wav | 1.04 | 0.055 | -3 | 8500 | 1.236
+EvaBlade-5 | gore.wav | 0.0 | 0.01 | -4 | 2000
+EvaDash-1 | whfast.wav | 0.25 |  | 0 | 4200 | 1.5
+EvaDash-1 | rip13.wav | 0.09 | 0.05 | -14 | 5000 | 0.7
+EvaDash-1 | whlow.wav | 0.9 |  | -4 | 900 | 1.6
+EvaDash-2 | whfast.wav | 0.25 |  | 0 | 4200 | 1.7
+EvaDash-2 | rip13.wav | 0.09 | 0.05 | -14 | 5000 | 0.7
+EvaDash-2 | whlow.wav | 0.9 |  | -4 | 900 | 1.8
+EvaDash-3 | whfast.wav | 0.25 |  | 0 | 4200 | 1.35
+EvaDash-3 | rip13.wav | 0.09 | 0.05 | -14 | 5000 | 0.7
+EvaDash-3 | whlow.wav | 0.9 |  | -4 | 900 | 1.5
+EvaParry-1 | iron.wav | 0 |  | 0 | 12000 | 1.1
+EvaParry-1 | spade.wav | 4.44 | 0.004 | -2 | 11000 | 1.35
+EvaParry-1 | shieldblock.wav | 7.38 |  | -4 | 1500 | 1.1
+EvaParry-1 | scrapes.wav | 7.5 | 0.05 | -12 | 9000 | 1.1
+EvaParry-2 | iron.wav | 1.8 |  | 0 | 12000 | 1.2
+EvaParry-2 | spade.wav | 6.53 | 0.004 | -2 | 11000 | 1.5
+EvaParry-2 | shieldblock.wav | 4.87 |  | -4 | 1500 | 1.1
+EvaParry-2 | scrapes.wav | 12.2 | 0.05 | -12 | 9000 | 1.1
+EvaWeak-1 | swordcut.wav | 0.07 |  | 0 | 7500 | 0.88
+EvaWeak-1 | gore.wav | 13.76 | 0.01 | -1 | 2200
+EvaWeak-1 | boom.wav | 0 | 0.01 | -7 | 600
+EvaWeak-1 | spade.wav | 0.07 |  | -11 | 9000 | 1.2
+EvaWeak-1 | doors.wav | 2.28 | 0.28 | -9 | 900 | 0.8
+EvaWeak-2 | swordcut.wav | 0.07 |  | 0 | 7500 | 0.8
+EvaWeak-2 | gore.wav | 2.25 | 0.01 | -1 | 2200
+EvaWeak-2 | boom.wav | 0 | 0.01 | -7 | 600
+EvaWeak-2 | spade.wav | 2.35 |  | -11 | 9000 | 1.2
+EvaWeak-2 | doors.wav | 6.08 | 0.28 | -9 | 900 | 0.8
+EvaDoom-1 | whlow.wav | 0.75 |  | -3 | 2500 | 1.3
+EvaDoom-1 | whfast.wav | 0.3 |  | -4 | 5000 | 1.1
+EvaDoom-1 | iron.wav | 5.35 | 0.34 | 0 | 6500 | 0.6
+EvaDoom-1 | deephits.wav | 1.24 | 0.33 | -1 | 2500 | 1
+EvaDoom-1 | boom.wav | 0 | 0.34 | -4 | 700
+EvaDoom-1 | play:cellos:47 | 0 | 0.3 | -9
+MorShot-1 | play:tranh:57 | 0 |  | 0
+MorShot-1 | play:bpluck:50 | 0 |  | -5
+MorShot-1 | snap1.wav | 0.04 |  | -9 | 5000 | 1.2
+MorShot-1 | whfast.wav | 0.42 | 0.01 | -9 | 7000 | 1.9
+MorShot-2 | play:tranh:59 | 0 |  | 0
+MorShot-2 | play:bpluck:52 | 0 |  | -5
+MorShot-2 | snap1.wav | 0.04 |  | -9 | 5000 | 1.3
+MorShot-2 | whfast.wav | 0.42 | 0.01 | -9 | 7000 | 2.0
+MorShot-3 | play:tranh:54 | 0 |  | 0
+MorShot-3 | play:bpluck:47 | 0 |  | -5
+MorShot-3 | snap1.wav | 0.04 |  | -9 | 5000 | 1.4
+MorShot-3 | whfast.wav | 0.42 | 0.01 | -9 | 7000 | 2.1
+MorShot-4 | play:tranh:64 | 0 |  | 0
+MorShot-4 | play:bpluck:57 | 0 |  | -5
+MorShot-4 | snap1.wav | 0.04 |  | -9 | 5000 | 1.5
+MorShot-4 | whfast.wav | 0.42 | 0.01 | -9 | 7000 | 2.2
+MorHit-1 | wooddrop.wav | 0.05 |  | 0 | 2600 | 0.8
+MorHit-1 | gore.wav | 13.76 |  | -2 | 1700
+MorHit-1 | rip13.wav | 0.09 | 0.01 | -14 | 4500 | 0.8
+MorHit-2 | wooddrop.wav | 0.05 |  | 0 | 2600 | 0.9
+MorHit-2 | gore.wav | 2.25 |  | -2 | 1700
+MorHit-2 | rip13.wav | 0.09 | 0.01 | -14 | 4500 | 0.8
+MorHit-3 | wooddrop.wav | 0.05 |  | 0 | 2600 | 0.72
+MorHit-3 | gore.wav | 4.61 |  | -2 | 1700
+MorHit-3 | rip13.wav | 0.09 | 0.01 | -14 | 4500 | 0.8
+MorHit-4 | wooddrop.wav | 0.05 |  | 0 | 2600 | 1
+MorHit-4 | gore.wav | 16.6 |  | -2 | 1700
+MorHit-4 | rip13.wav | 0.09 | 0.01 | -14 | 4500 | 0.8
+MorMark-1 | play:tranh:54 | 0 |  | 0
+MorMark-1 | play:bpluck:49 | 0 |  | -4
+MorMark-1 | snap1.wav | 0.04 |  | -9 | 4500 | 1.1
+MorMark-1 | whfast.wav | 0.42 | 0.02 | -9 | 5000 | 1.5
+MorMark-1 | play:violas:60 | 0 | 0.06 | -12
+MorMark-1 | chime:66 | 0 | 0.06 | -3
+MorMark-1 | chime:72 | 0 | 0.09 | -9
+MorMark-2 | play:tranh:59 | 0 |  | 0
+MorMark-2 | play:bpluck:54 | 0 |  | -4
+MorMark-2 | snap1.wav | 0.04 |  | -9 | 4500 | 1.1
+MorMark-2 | whfast.wav | 0.42 | 0.02 | -9 | 5000 | 1.5
+MorMark-2 | play:violas:65 | 0 | 0.06 | -12
+MorMark-2 | chime:71 | 0 | 0.06 | -3
+MorMark-2 | chime:77 | 0 | 0.09 | -9
+MorAway-1 | cloth.wav | 0.24 |  | -2 | 5000 | 0.9
+MorAway-1 | whfast.wav | 0.3 |  | 0 | 3800 | 1.35
+MorAway-2 | cloth.wav | 0.9 |  | -2 | 5000 | 0.9
+MorAway-2 | whfast.wav | 0.3 |  | 0 | 3800 | 1.2
+MorVolley-1 | play:tranh:54 | 0 | 0.0 | 0
+MorVolley-1 | play:tranh:59 | 0 | 0.026 | -1
+MorVolley-1 | play:tranh:62 | 0 | 0.052 | -1
+MorVolley-1 | play:tranh:66 | 0 | 0.06 | -1
+MorVolley-1 | play:tranh:57 | 0 | 0.086 | -1
+MorVolley-1 | play:bpluck:47 | 0 |  | -6
+MorVolley-1 | snap1.wav | 0.04 |  | -6 | 6000 | 1
+MorVolley-1 | snap1.wav | 0.04 | 0.035 | -8 | 6000 | 1.25
+MorVolley-1 | whfast.wav | 0.3 | 0.03 | -1 | 8000 | 1.2
+MorVolley-1 | parachute.wav | 2.6 | 0.08 | -8 | 5000 | 1.5
+MorVolley-2 | play:tranh:59 | 0 | 0.006 | 0
+MorVolley-2 | play:tranh:54 | 0 | 0.032 | -1
+MorVolley-2 | play:tranh:66 | 0 | 0.04 | -1
+MorVolley-2 | play:tranh:62 | 0 | 0.066 | -1
+MorVolley-2 | play:tranh:61 | 0 | 0.092 | -1
+MorVolley-2 | play:bpluck:47 | 0 |  | -6
+MorVolley-2 | snap1.wav | 0.04 |  | -6 | 6000 | 1
+MorVolley-2 | snap1.wav | 0.04 | 0.035 | -8 | 6000 | 1.25
+MorVolley-2 | whfast.wav | 0.3 | 0.03 | -1 | 8000 | 1.1
+MorVolley-2 | parachute.wav | 2.9 | 0.08 | -8 | 5000 | 1.5
+MorVolley-3 | play:tranh:57 | 0 | 0.012 | 0
+MorVolley-3 | play:tranh:62 | 0 | 0.02 | -1
+MorVolley-3 | play:tranh:54 | 0 | 0.046 | -1
+MorVolley-3 | play:tranh:69 | 0 | 0.072 | -1
+MorVolley-3 | play:tranh:64 | 0 | 0.08 | -1
+MorVolley-3 | play:bpluck:47 | 0 |  | -6
+MorVolley-3 | snap1.wav | 0.04 |  | -6 | 6000 | 1
+MorVolley-3 | snap1.wav | 0.04 | 0.035 | -8 | 6000 | 1.25
+MorVolley-3 | whfast.wav | 0.3 | 0.03 | -1 | 8000 | 1.3
+MorVolley-3 | parachute.wav | 3.2 | 0.08 | -8 | 5000 | 1.5
+MorVeil-1 | steam.wav | 2.38 |  | 0 | 2200 | 0.4
+MorVeil-1 | blacksmoke.wav | 1.75 |  | -1 | 1900 | 0.6
+MorVeil-1 | boom.wav | 0 |  | -8 | 300
+MorDark-1 | back:cellos:50 | 0 |  | -4
+MorDark-1 | ropemetal.wav | 0.6 | 0.1 | -10 | 3500 | 0.8
+MorDark-1 | play:tranh:50 | 0 | 0.62 | 0
+MorDark-1 | play:tranh:57 | 0 | 0.63 | -3
+MorDark-1 | play:bpluck:45 | 0 | 0.62 | -3
+MorDark-1 | snap1.wav | 0.04 | 0.62 | -7 | 5000 | 0.9
+MorDark-1 | whlow.wav | 0.7 | 0.55 | -8 | 2500 | 1.3
+MorDark-1 | whfast.wav | 0.3 | 0.62 | -3 | 6500 | 1
+MorDark-1 | chime:66 | 0 | 0.7 | -8
+WolfForm-1 | growl.wav | 0.12 |  | -1 | 1300 | 0.55
+WolfForm-1 | whlow.wav | 0.4 | 0.1 | -5 | 1200 | 0.8
+WolfForm-1 | steam.wav | 2.38 | 0.3 | -9 | 1700 | 0.5
+WolfForm-1 | boom.wav | 0 | 0.75 | -1 | 900
+WolfForm-1 | percussion.wav | 0 | 0.75 | -4 | 2500
+WolfForm-1 | wolf.wav | 0.27 | 0.85 | 2 | 4000 | 0.92
+WolfBite-1 | growl.wav | 1.02 |  | -2 | 1900 | 0.62
+WolfBite-1 | gore.wav | 13.76 |  | 0 | 2600
+WolfBite-1 | wooddrop.wav | 0.05 | 0.004 | -6 | 3600 | 1.5
+WolfBite-2 | growl.wav | 1.15 |  | -2 | 1900 | 0.7
+WolfBite-2 | gore.wav | 2.25 |  | 0 | 2600
+WolfBite-2 | wooddrop.wav | 0.05 | 0.004 | -6 | 3600 | 1.35
+WolfBite-3 | growl.wav | 0.92 |  | -2 | 1900 | 0.56
+WolfBite-3 | gore.wav | 4.61 |  | 0 | 2600
+WolfBite-3 | wooddrop.wav | 0.05 | 0.004 | -6 | 3600 | 1.6
+WolfBite-4 | growl.wav | 1.22 |  | -2 | 1900 | 0.66
+WolfBite-4 | gore.wav | 16.6 |  | 0 | 2600
+WolfBite-4 | wooddrop.wav | 0.05 | 0.004 | -6 | 3600 | 1.25
+WolfBite-5 | growl.wav | 1.08 |  | -2 | 1900 | 0.76
+WolfBite-5 | gore.wav | 0.0 |  | 0 | 2600
+WolfBite-5 | wooddrop.wav | 0.05 | 0.004 | -6 | 3600 | 1.45
+WolfMaul-1 | doors.wav | 2.28 |  | 0 | 1200 | 0.85
+WolfMaul-1 | gore.wav | 4.61 |  | -1 | 2400
+WolfMaul-1 | growl.wav | 0.8 | 0.02 | -2 | 1700 | 0.5
+WolfMaul-1 | boom.wav | 0 |  | -6 | 500
+WolfMaul-1 | rocks.wav | 1.9 | 0.14 | -14 | 4500
+WolfMaul-2 | doors.wav | 8.52 |  | 0 | 1200 | 0.85
+WolfMaul-2 | gore.wav | 16.6 |  | -1 | 2400
+WolfMaul-2 | growl.wav | 0.6 | 0.02 | -2 | 1700 | 0.55
+WolfMaul-2 | boom.wav | 0 |  | -6 | 500
+WolfMaul-2 | rocks.wav | 2.6 | 0.14 | -14 | 4500
+WolfSmoke-1 | steam.wav | 2.38 |  | 0 | 2600 | 0.55
+WolfSmoke-1 | whlow.wav | 0.8 | 0.08 | -3 | 1200 | 1.5
+WolfSmoke-1 | blacksmoke.wav | 1.4 | 0.05 | -6 | 3000 | 0.8
+WolfSmoke-2 | steam.wav | 7.21 |  | 0 | 2600 | 0.48
+WolfSmoke-2 | whlow.wav | 0.8 | 0.08 | -3 | 1200 | 1.5
+WolfSmoke-2 | blacksmoke.wav | 2.2 | 0.05 | -6 | 3000 | 0.8
+WolfRend-1 | rip13.wav | 0.08 |  | 0 | 5500 | 0.8
+WolfRend-1 | gore.wav | 2.25 |  | -1 | 2600
+WolfRend-1 | growl.wav | 1.1 | 0.01 | -5 | 1800 | 0.7
+WolfRend-1 | whfast.wav | 0.4 |  | -7 | 5000 | 1.8
+WolfRend-2 | rip13.wav | 0.08 |  | 0 | 5500 | 0.95
+WolfRend-2 | gore.wav | 4.61 |  | -1 | 2600
+WolfRend-2 | growl.wav | 1.25 | 0.01 | -5 | 1800 | 0.8
+WolfRend-2 | whfast.wav | 0.4 |  | -7 | 5000 | 1.8
+WolfRend-3 | rip13.wav | 0.08 |  | 0 | 5500 | 0.7
+WolfRend-3 | gore.wav | 16.6 |  | -1 | 2600
+WolfRend-3 | growl.wav | 0.95 | 0.01 | -5 | 1800 | 0.62
+WolfRend-3 | whfast.wav | 0.4 |  | -7 | 5000 | 1.8
+WolfRend-4 | rip13.wav | 0.08 |  | 0 | 5500 | 1.1
+WolfRend-4 | gore.wav | 0.0 |  | -1 | 2600
+WolfRend-4 | growl.wav | 1.18 | 0.01 | -5 | 1800 | 0.75
+WolfRend-4 | whfast.wav | 0.4 |  | -7 | 5000 | 1.8
+WolfHowl-1 | wolf.wav | 0.27 |  | 0 | 5000 | 1
+WolfHowl-1 | wolf.wav | 0.27 | 0.75 | -13 | 1500 | 1.12
+WolfHowl-1 | exhale.wav | 4.05 |  | -15 | 900 | 0.6
+AngelLeap-1 | parachute.wav | 2.55 |  | -1 | 2600 | 1.9
+AngelLeap-1 | cloth.wav | 0.24 |  | -8 | 6000 | 0.7
+AngelLeap-1 | parachute.wav | 2.55 | 0.36 | 0 | 3000 | 2.1
+AngelLeap-1 | whlow.wav | 0.6 | 0.1 | -6 | 1500 | 1.2
+AngelLeap-1 | chime:66 | 0 | 0.2 | -5
+AngelLeap-1 | chime:71 | 0 | 0.33 | -5
+AngelLeap-1 | chime:74 | 0 | 0.46 | -4
+AngelLeap-1 | chime:78 | 0 | 0.59 | -4
+AngelLeap-1 | chime:83 | 0 | 0.72 | -3
+AngelSlam-1 | boom.wav | 0 |  | 0
+AngelSlam-1 | percussion.wav | 0 |  | -1 | 5500 | 1
+AngelSlam-1 | explosion.wav | 0.03 |  | -6 | 6500 | 1
+AngelSlam-1 | iron.wav | 0 |  | -5 | 10000 | 0.8
+AngelSlam-1 | rocks.wav | 1.9 | 0.14 | -10 | 5500
+AngelSlam-1 | chime:59 | 0 | 0.02 | -6
+AngelSlam-1 | chime:66 | 0 | 0.02 | -6
+AngelSlam-1 | chime:71 | 0 | 0.02 | -6
+AngelSlam-1 | chime:78 | 0 | 0.02 | -6
+AngelSlam-2 | boom.wav | 0 |  | 0
+AngelSlam-2 | percussion.wav | 0 |  | -3 | 5500 | 1.2
+AngelSlam-2 | explosion.wav | 0.03 |  | -6 | 6500 | 1
+AngelSlam-2 | iron.wav | 1.8 |  | -5 | 10000 | 0.8
+AngelSlam-2 | rocks.wav | 2.6 | 0.14 | -10 | 5500
+AngelSlam-2 | chime:62 | 0 | 0.02 | -6
+AngelSlam-2 | chime:66 | 0 | 0.02 | -6
+AngelSlam-2 | chime:74 | 0 | 0.02 | -6
+AngelSlam-2 | chime:81 | 0 | 0.02 | -6
+AngelSpear-1 | spade.wav | 0.07 |  | 0 | 9500 | 1.15
+AngelSpear-1 | gore.wav | 13.76 |  | 0 | 2300
+AngelSpear-1 | doors.wav | 2.28 |  | -10 | 1000 | 1.2
+AngelSpear-1 | chime:83 | 0 | 0.01 | -13
+AngelSpear-2 | spade.wav | 2.35 |  | 0 | 9500 | 1.25
+AngelSpear-2 | gore.wav | 2.25 |  | 0 | 2300
+AngelSpear-2 | doors.wav | 6.08 |  | -10 | 1000 | 1.2
+AngelSpear-2 | chime:86 | 0 | 0.01 | -13
+AngelSpear-3 | spade.wav | 4.44 |  | 2 | 9500 | 1.05
+AngelSpear-3 | gore.wav | 4.61 |  | 0 | 2300
+AngelSpear-3 | doors.wav | 8.52 |  | -10 | 1000 | 1.2
+AngelSpear-3 | chime:81 | 0 | 0.01 | -13
+AngelSpear-4 | spade.wav | 0.07 |  | -2 | 9500 | 1.38
+AngelSpear-4 | gore.wav | 16.6 |  | 0 | 2300
+AngelSpear-4 | doors.wav | 2.28 |  | -10 | 1000 | 1.2
+AngelSpear-4 | chime:88 | 0 | 0.01 | -13
+AngelBash-1 | shieldblock.wav | 0.06 |  | 0 | 4500 | 0.9
+AngelBash-1 | iron.wav | 3.59 |  | -4 | 6500 | 0.55
+AngelBash-1 | doors.wav | 6.08 |  | -3 | 900 | 0.9
+AngelBash-1 | boom.wav | 0 |  | -9 | 400
+AngelBash-2 | shieldblock.wav | 2.55 |  | 0 | 4500 | 0.9
+AngelBash-2 | iron.wav | 5.35 |  | -2 | 6500 | 0.65
+AngelBash-2 | doors.wav | 2.28 |  | -3 | 900 | 0.9
+AngelBash-2 | boom.wav | 0 |  | -9 | 400
+AngelCone-1 | whfast.wav | 0.25 |  | 0 | 7000 | 0.85
+AngelCone-1 | whlow.wav | 0.8 |  | -4 | 2000 | 1.3
+AngelCone-1 | swordcut.wav | 0.07 | 0.12 | -6 | 8500 | 1.1
+AngelCone-1 | gore.wav | 13.76 | 0.13 | -5 | 2000
+AngelCone-2 | whfast.wav | 0.25 |  | 0 | 7000 | 0.78
+AngelCone-2 | whlow.wav | 0.8 |  | -4 | 2000 | 1.3
+AngelCone-2 | swordcut.wav | 0.07 | 0.12 | -6 | 8500 | 1
+AngelCone-2 | gore.wav | 2.25 | 0.13 | -5 | 2000
+AngelSwap-1 | revglass.wav | 0.35 |  | -6 | 10000 | 1.3
+AngelSwap-1 | cloth.wav | 0.24 |  | -6 | 6000 | 0.8
+AngelSwap-1 | parachute.wav | 2.55 | 0.05 | -4 | 3500 | 2
+AngelSwap-1 | chime:74 | 0 | 0.42 | -2
+AngelSwap-1 | chime:81 | 0 | 0.52 | -2
+AngelShot-1 | play:harp:86 | 0 |  | 0
+AngelShot-1 | chime:86 | 0 |  | -8
+AngelShot-1 | play:tranh:74 | 0 |  | -5
+AngelShot-1 | whfast.wav | 0.42 | 0.005 | -7 | 10000 | 2.2
+AngelShot-2 | play:harp:90 | 0 |  | 0
+AngelShot-2 | chime:90 | 0 |  | -8
+AngelShot-2 | play:tranh:78 | 0 |  | -5
+AngelShot-2 | whfast.wav | 0.42 | 0.005 | -7 | 10000 | 2.3000000000000003
+AngelShot-3 | play:harp:83 | 0 |  | 0
+AngelShot-3 | chime:83 | 0 |  | -8
+AngelShot-3 | play:tranh:71 | 0 |  | -5
+AngelShot-3 | whfast.wav | 0.42 | 0.005 | -7 | 10000 | 2.4000000000000004
+AngelShot-4 | play:harp:93 | 0 |  | 0
+AngelShot-4 | chime:93 | 0 |  | -8
+AngelShot-4 | play:tranh:81 | 0 |  | -5
+AngelShot-4 | whfast.wav | 0.42 | 0.005 | -7 | 10000 | 2.5
+AngelHit-1 | chime:78 | 0 |  | -3
+AngelHit-1 | gore.wav | 13.76 |  | -3 | 1900
+AngelHit-1 | steam.wav | 2.38 |  | -7 | 5000 | 0.9
+AngelHit-2 | chime:83 | 0 |  | -3
+AngelHit-2 | gore.wav | 2.25 |  | -3 | 1900
+AngelHit-2 | steam.wav | 4.8100000000000005 |  | -7 | 5000 | 0.9
+AngelHit-3 | chime:74 | 0 |  | -3
+AngelHit-3 | gore.wav | 4.61 |  | -3 | 1900
+AngelHit-3 | steam.wav | 7.24 |  | -7 | 5000 | 0.9
+AngelBeam-1 | swordcut.wav | 0.07 |  | -4 | 11000 | 1.3
+AngelBeam-1 | revglass.wav | 0.8 |  | -9 | 12000 | 1.2
+AngelBeam-1 | whfast.wav | 0.42 |  | -6 | 9000 | 1.4
+AngelBeam-1 | play:violins:83 | 0 |  | -8
+AngelBeam-1 | chime:83 | 0 |  | 0
+AngelBeam-1 | chime:90 | 0 | 0.02 | -3
+AngelBeam-1 | play:harp:83 | 0 |  | -3
+AngelBeam-2 | swordcut.wav | 0.07 |  | -4 | 11000 | 1.3
+AngelBeam-2 | revglass.wav | 0.8 |  | -9 | 12000 | 1.2
+AngelBeam-2 | whfast.wav | 0.42 |  | -6 | 9000 | 1.4
+AngelBeam-2 | play:violins:86 | 0 |  | -8
+AngelBeam-2 | chime:86 | 0 |  | 0
+AngelBeam-2 | chime:93 | 0 | 0.02 | -3
+AngelBeam-2 | play:harp:86 | 0 |  | -3
+AngelRain-1 | play:harp:90 | 0 | 0.0 | -3
+AngelRain-1 | play:harp:86 | 0 | 0.106 | -2
+AngelRain-1 | play:harp:85 | 0 | 0.158 | -1
+AngelRain-1 | play:harp:83 | 0 | 0.21 | -3
+AngelRain-1 | play:harp:78 | 0 | 0.316 | -2
+AngelRain-1 | play:harp:81 | 0 | 0.368 | -1
+AngelRain-1 | play:harp:76 | 0 | 0.42 | -3
+AngelRain-1 | play:harp:74 | 0 | 0.526 | -2
+AngelRain-1 | play:harp:71 | 0 | 0.578 | -1
+AngelRain-1 | play:harp:66 | 0 | 0.63 | -3
+AngelRain-1 | play:tree:60 | 0 |  | -7
+AngelRain-1 | parachute.wav | 2.4 |  | -8 | 7000 | 1.4
+AngelRain-1 | whfast.wav | 0.25 | 0.3 | -5 | 6000 | 0.8
+AngelRain-2 | play:harp:88 | 0 | 0.018 | -3
+AngelRain-2 | play:harp:85 | 0 | 0.07 | -2
+AngelRain-2 | play:harp:86 | 0 | 0.176 | -1
+AngelRain-2 | play:harp:81 | 0 | 0.228 | -3
+AngelRain-2 | play:harp:83 | 0 | 0.28 | -2
+AngelRain-2 | play:harp:76 | 0 | 0.386 | -1
+AngelRain-2 | play:harp:78 | 0 | 0.438 | -3
+AngelRain-2 | play:harp:71 | 0 | 0.49 | -2
+AngelRain-2 | play:harp:74 | 0 | 0.596 | -1
+AngelRain-2 | play:harp:69 | 0 | 0.648 | -3
+AngelRain-2 | play:tree:60 | 0 |  | -7
+AngelRain-2 | parachute.wav | 2.8 |  | -8 | 7000 | 1.4
+AngelRain-2 | whfast.wav | 0.25 | 0.3 | -5 | 6000 | 0.8
+AngelHeaven-1 | parachute.wav | 2.55 |  | -5 | 2500 | 1.5
+AngelHeaven-1 | boom.wav | 0 |  | -10 | 300
+AngelHeaven-1 | play:cellos:50 | 0 |  | -4
+AngelHeaven-1 | play:horn:57 | 0 | 0.04 | -5
+AngelHeaven-1 | play:violas:62 | 0 | 0.08 | -5
+AngelHeaven-1 | play:violins:69 | 0 | 0.12 | -4
+AngelHeaven-1 | play:violins:78 | 0 | 0.2 | -5
+AngelHeaven-1 | chime:62 | 0 | 0.1 | -3
+AngelHeaven-1 | chime:69 | 0 | 0.24 | -3
+AngelHeaven-1 | chime:74 | 0 | 0.38 | -3
+AngelHeaven-1 | chime:78 | 0 | 0.52 | -3
+AngelHeaven-1 | chime:81 | 0 | 0.66 | -3
+AngelHeaven-1 | play:tree:60 | 0 | 0.5 | -13
+AngelFall-1 | swordcut.wav | 0.07 |  | 0 | 9000 | 0.95
+AngelFall-1 | boom.wav | 0 | 0.015 | 0
+AngelFall-1 | percussion.wav | 0 | 0.015 | -3 | 3500 | 0.9
+AngelFall-1 | spade.wav | 4.44 |  | -6 | 10000 | 1.1
+AngelFall-1 | rocks.wav | 2.6 | 0.16 | -11 | 5000
+AngelFall-1 | chime:66 | 0 | 0.03 | -6
+AngelFall-1 | chime:74 | 0 | 0.05 | -6
+AngelFall-1 | chime:81 | 0 | 0.07 | -6
+AngelFall-2 | swordcut.wav | 0.07 |  | 0 | 9000 | 0.88
+AngelFall-2 | boom.wav | 0 | 0.015 | 0
+AngelFall-2 | percussion.wav | 0 | 0.015 | -3 | 3500 | 1
+AngelFall-2 | spade.wav | 6.53 |  | -6 | 10000 | 1.1
+AngelFall-2 | rocks.wav | 1.9 | 0.16 | -11 | 5000
+AngelFall-2 | chime:62 | 0 | 0.03 | -6
+AngelFall-2 | chime:69 | 0 | 0.05 | -6
+AngelFall-2 | chime:78 | 0 | 0.07 | -6

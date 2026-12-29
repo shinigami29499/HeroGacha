@@ -12,7 +12,10 @@ public enum Cue
     CrushRise, CrushStopped, CrushLands,
     Victory, Defeat, Press, Reward, LevelUp, Joined,
     DrawWait, DrawGather, DrawCommon, DrawRare, DrawGreat, DrawCard,
-    Tap, Tick, PageOpen, PageBack, HeroLift, HeroSet, NoPlace
+    Tap, Tick, PageOpen, PageBack, HeroLift, HeroSet, NoPlace,
+    EvaBlade, EvaDash, EvaParry, EvaWeak, EvaDoom, MorShot, MorHit, MorMark, MorAway, MorVolley, MorVeil, MorDark,
+    WolfForm, WolfBite, WolfMaul, WolfSmoke, WolfRend, WolfHowl,
+    AngelLeap, AngelSlam, AngelSpear, AngelBash, AngelCone, AngelSwap, AngelShot, AngelHit, AngelBeam, AngelRain, AngelHeaven, AngelFall
 }
 
 public static class Cues
@@ -36,7 +39,15 @@ public static class Cues
         new(Cue.CrushRise, 1, -5, .50f, 3, 0, 2.6f), new(Cue.CrushStopped, 2, -2, .30f, 3, 0, 1.2f), new(Cue.CrushLands, 2, 0, .30f, 3, 0, 1.6f),
         new(Cue.Victory, 1, -5, 1, 3, 0, 3.5f), new(Cue.Defeat, 1, -7, 1, 3, 0, 3.5f), new(Cue.Press, 3, -15, .05f, 1, .02f, .10f), new(Cue.Reward, 2, -10, .20f, 2, 0, 1.2f), new(Cue.LevelUp, 1, -8, .30f, 2, 0, 1.6f), new(Cue.Joined, 1, -5, .50f, 3, 0, 2.6f),
         new(Cue.DrawWait, 2, -17, 4.5f, 1, 0, 4.0f), new(Cue.DrawGather, 1, -9, .50f, 3, 0, 1.2f), new(Cue.DrawCommon, 2, -10, .20f, 2, .01f, 1.4f), new(Cue.DrawRare, 1, -7, .30f, 2, 0, 2.2f), new(Cue.DrawGreat, 1, -3, .50f, 3, 0, 3.6f), new(Cue.DrawCard, 5, -14, .05f, 1, .01f, .40f),
-        new(Cue.Tap, 3, -19, .04f, 1, .03f, .07f), new(Cue.Tick, 4, -21, .03f, 0, .02f, .04f), new(Cue.PageOpen, 2, -20, .10f, 1, .03f, .28f), new(Cue.PageBack, 1, -22, .10f, 1, .03f, .28f), new(Cue.HeroLift, 2, -16, .10f, 1, 0, .30f), new(Cue.HeroSet, 2, -14, .10f, 1, 0, .30f), new(Cue.NoPlace, 1, -16, .15f, 1, .02f, .22f)
+        new(Cue.Tap, 3, -19, .04f, 1, .03f, .07f), new(Cue.Tick, 4, -21, .03f, 0, .02f, .04f), new(Cue.PageOpen, 2, -20, .10f, 1, .03f, .28f), new(Cue.PageBack, 1, -22, .10f, 1, .03f, .28f), new(Cue.HeroLift, 2, -16, .10f, 1, 0, .30f), new(Cue.HeroSet, 2, -14, .10f, 1, 0, .30f), new(Cue.NoPlace, 1, -16, .15f, 1, .02f, .22f),
+        new(Cue.EvaBlade, 5, -10, .08f, 0, .05f, .35f), new(Cue.EvaDash, 3, -13, .15f, 1, .05f, .4f), new(Cue.EvaParry, 2, -6, .2f, 2, .03f, .7f), new(Cue.EvaWeak, 2, -5, .2f, 2, .03f, .7f),
+        new(Cue.EvaDoom, 1, -4, .5f, 3, 0, 1.3f), new(Cue.MorShot, 4, -15, .15f, 0, .04f, .35f), new(Cue.MorHit, 4, -12, .1f, 0, .05f, .3f), new(Cue.MorMark, 2, -8, .2f, 2, .02f, .8f),
+        new(Cue.MorAway, 2, -13, .3f, 1, .04f, .45f), new(Cue.MorVolley, 3, -6, .2f, 2, .02f, .9f), new(Cue.MorVeil, 1, -8, .5f, 2, 0, 1.8f), new(Cue.MorDark, 1, -5, .5f, 3, 0, 1.4f),
+        new(Cue.WolfForm, 1, -2, .5f, 3, 0, 2.8f), new(Cue.WolfBite, 5, -9, .08f, 0, .05f, .35f), new(Cue.WolfMaul, 2, -5, .2f, 2, .03f, .7f), new(Cue.WolfSmoke, 2, -10, .2f, 2, .04f, .6f),
+        new(Cue.WolfRend, 4, -7, .07f, 1, .06f, .4f), new(Cue.WolfHowl, 1, -3, .5f, 3, 0, 3), new(Cue.AngelLeap, 1, -5, .5f, 3, 0, 1.4f), new(Cue.AngelSlam, 2, -1, .3f, 3, 0, 1.8f),
+        new(Cue.AngelSpear, 4, -10, .08f, 0, .05f, .35f), new(Cue.AngelBash, 2, -6, .2f, 2, .03f, .6f), new(Cue.AngelCone, 2, -8, .2f, 1, .04f, .6f), new(Cue.AngelSwap, 1, -10, .5f, 2, 0, 1),
+        new(Cue.AngelShot, 4, -15, .15f, 0, .03f, .35f), new(Cue.AngelHit, 3, -12, .1f, 0, .04f, .4f), new(Cue.AngelBeam, 2, -7, .2f, 2, .02f, .9f), new(Cue.AngelRain, 2, -7, .3f, 2, .02f, 1.3f),
+        new(Cue.AngelHeaven, 1, -3, .5f, 3, 0, 3), new(Cue.AngelFall, 2, -1, .3f, 3, 0, 2)
     };
 
     /// <summary>Sounds at once: few, so that each one is heard clearly.</summary>

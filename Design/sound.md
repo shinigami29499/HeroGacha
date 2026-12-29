@@ -7,7 +7,7 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 ## The feeling as a whole
 
 - Weight before brightness. A blow is a dull body with a short, soft attack; nothing whistles, rings on or crackles.
-- Each hero has her own material, so that a player knows with closed eyes who is striking: **Lin** is fist, cloth and fire. **Celestia** is breath, soft bells and light. **Lielle** is water and a thin blade.
+- Each hero has her own material, so that a player knows with closed eyes who is striking: **Lin** is fist, cloth and fire. **Celestia** is breath, soft bells and light. **Lielle** is water and a thin blade. **Evamor** is steel, a bowstring and dark air; in their true forms a wolf's throat, and wings with bells.
 - The Unquiet are stone and cloth, hollow inside, and always duller than the heroes. When one falls, the stone crumbles and its small light goes out last.
 - The crushing blow is the one sound that nobody may miss. It is the loudest, and nothing else sounds like it.
 - Menus are quiet, dry and short, like a fingertip on wood or paper. No beeps.
@@ -53,6 +53,55 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 | `LiellePierce` | the thrust into the weak point | one clean stab, then a small splash | 0.7 | -6 | 2 |
 | `LielleGone` | her ultimate begins, she is gone | water closes over a stone; for a moment almost nothing | 0.6 | -6 | 1 |
 | `LielleFall` | the thrust of her ultimate lands | one long, cold cut with deep water under it | 1.4 | -2 | 2 |
+
+## Evamor
+
+The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut string and a cloak. The wolf is throat, teeth and hide, without any metal. The angel is the steel of a spear and a shield with bells inside it. Names in code marks are the moves of the Fight lead.
+
+### The two sisters
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `EvaBlade` | Eva's two white swords land | two bright cuts so close that they are almost one; steel, no water | 0.35 | -10 | 5 |
+| `EvaDash` | Eva dashes unseen (`dash`) | dark air drawn past the ear, gone before one can tell from where | 0.4 | -13 | 3 |
+| `EvaParry` | Eva turns a blow away (`parry`) | one clear ring of steel on steel, the brightest moment she has | 0.7 | -6 | 2 |
+| `EvaWeak` | her blow into the weak point from behind (`behind`) | a deep, single cut with a body falling after it | 0.7 | -5 | 2 |
+| `EvaDoom` | Black Veil begins (`doom`) | a rush, then iron that shuts: nobody leaves this place | 1.3 | -4 | 1 |
+| `MorShot` | Mor lets an arrow go | a gut string and a short breath of air | 0.35 | -15 | 4 |
+| `MorHit` | her arrow lands | a dull, small knock into cloth | 0.3 | -12 | 4 |
+| `MorMark` | the arrow that marks (`marked`) | the same string, lower, with one dark note that hangs over the target | 0.8 | -8 | 2 |
+| `MorAway` | Mor slips away (`away`) | a cloak turned round, quick and soft | 0.45 | -13 | 2 |
+| `MorVolley` | one of the three volleys (`volley1` to `volley3`) | many strings at once and a cloud of arrows leaving | 0.9 | -6 | 3 |
+| `MorVeil` | the black smoke spreads after the first volley | a heavy hiss that lies down on the ground | 1.8 | -8 | 1 |
+| `MorDark` | Call Her Down begins (`dark`) | a bow drawn slowly until it groans, then the string | 1.4 | -5 | 1 |
+
+### Mor's true form: the wolf
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `WolfForm` | Mor becomes the wolf | a breath that turns into a growl, then the howl over a deep push | 2.8 | -2 | 1 |
+| `WolfBite` | `bite` or `claw` lands | teeth and a throat, blunt and wet, no steel | 0.35 | -9 | 5 |
+| `WolfMaul` | `maul` lands, the enemy goes down | a heavy body thrown on the ground, the growl on top | 0.7 | -5 | 2 |
+| `WolfSmoke` | the wolf falls apart into smoke (`smoke`) | a soft hiss that is sucked away | 0.6 | -10 | 2 |
+| `WolfRend` | one strike of Night Hunt (`rend`) | cloth and hide torn, very quick; each one different | 0.4 | -7 | 4 |
+| `WolfHowl` | the howl (`howl`) | one clear, lonely howl; a second one answers from far away | 3 | -3 | 1 |
+
+### Eva's true form: the angel
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `AngelLeap` | she takes the form and rises (`leap`) | two strokes of large wings and small bells that climb | 1.4 | -5 | 1 |
+| `AngelSlam` | she comes down (`slam`) | a deep blow with a chord of bells inside it, stones afterwards | 1.8 | -1 | 2 |
+| `AngelSpear` | her spear lands | a firm thrust with a short, high ring | 0.35 | -10 | 4 |
+| `AngelBash` | the shield strikes (`bash`) | a broad plate of metal against a body | 0.6 | -6 | 2 |
+| `AngelCone` | the wide blow in front of her (`cone`) | a long, round swing that cuts air | 0.6 | -8 | 2 |
+| `AngelSwap` | she changes between spear and bow (`swap`), or becomes a sister again | feathers and glass played backwards, two bells | 1 | -10 | 1 |
+| `AngelShot` | she lets an arrow of light go | a harp string and a trace of air | 0.35 | -15 | 4 |
+| `AngelHit` | her arrow lands | a small, warm spark | 0.4 | -12 | 3 |
+| `AngelBeam` | the arrow of light through a line (`beam`) | one straight, bright note that goes far away | 0.9 | -7 | 2 |
+| `AngelRain` | a volley rains down (`rain`) | many small strings falling from high to low | 1.3 | -7 | 2 |
+| `AngelHeaven` | Under Her Wings (`heaven`) | a wide, warm chord that opens like wings; calm, nothing can happen now | 3 | -3 | 1 |
+| `AngelFall` | the spear from heaven lands (`spear`) | one bright cut from above, then the ground | 2 | -1 | 2 |
 
 ## All heroes
 
