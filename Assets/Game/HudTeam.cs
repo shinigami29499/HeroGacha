@@ -58,9 +58,9 @@ public partial class Hud
     // ---------------------------------------------------------------- what the player changes
 
     /// <summary>The hero goes to this column. Refused with a reason if the class may not stand there or three others do.</summary>
-    void Send(Card k, int column) { bool done = Formation.Put(k.slot, k.job, column); Answer_(done, k.kit, column); }
+    void Send(Card k, int column) { bool done = Formation.Put(k.slot, k.job, column); if (done) Glad(k); Answer_(done, k.kit, column); }
     /// <summary>Two change places.</summary>
-    void Change(Card a, Card b) { int from = Formation.Of(a.slot, a.job), to = Formation.Of(b.slot, b.job); bool done = Formation.Swap(a.slot, b.slot); bool first = Formation.Allowed(a.job, to); Answer_(done, first ? b.kit : a.kit, first ? from : to); }
+    void Change(Card a, Card b) { int from = Formation.Of(a.slot, a.job), to = Formation.Of(b.slot, b.job); bool done = Formation.Swap(a.slot, b.slot); if (done) { Glad(a); Glad(b); } bool first = Formation.Allowed(a.job, to); Answer_(done, first ? b.kit : a.kit, first ? from : to); }
     /// <summary>A hero of the list comes to this column, or in the place of this one.</summary>
     void Bring(Job job, int column, Card over)
     {
@@ -72,7 +72,7 @@ public partial class Hud
     /// <summary>Into this place of the team; 0: the usual column of the class.</summary>
     void Seat_(int slot, Job? job, int column)
     {
-        Progress.Seat(slot, job); if (job is { } j && column > 0) Formation.Put(slot, j, column); Sound.Play(job == null ? Cue.PageBack : Cue.HeroSet); picked = null; fresh_ = null; Sync(false); Mean(); Ask(); Tell(Said("team.hint"));
+        Progress.Seat(slot, job); if (job is { } j && column > 0) Formation.Put(slot, j, column); Sound.Play(job == null ? Cue.PageBack : Cue.HeroSet); picked = null; fresh_ = null; Sync(false); if (job != null) Glad(cards.Find(c => c.slot == slot)); Mean(); Ask(); Tell(Said("team.hint"));
     }
     /// <summary>What becomes of a try: everybody goes to where they belong now, and a refusal is said and shown.</summary>
     void Answer_(bool done, Kit k, int column)
@@ -149,8 +149,9 @@ public partial class Hud
         grip.moved = p => { if (!k.held) { Sound.Play(Cue.HeroLift); k.held = true; picked = k; fresh_ = null; Mean(); k.at.SetAsLastSibling(); } k.at.anchoredPosition = p + new Vector2(-W / 2, H / 2); k.spot = Floor(p); k.body.transform.localPosition = k.spot + Vector3.up * .12f; Aim_(k.job, k.slot, k.spot, Inside(p)); };
         grip.dropped = () => { if (k.held) Drop(k); }; return k;
     }
-    /// <summary>The battle model of this class, only to look at (the rules side makes it).</summary>
-    static GameObject Body_(Job job) => Hero.Exhibit(job, Away_);
+    /// <summary>The battle model of this class, only to look at. Without a loaded fight there are no bodies: then her place stays empty and only her name stands there.</summary>
+    GameObject Body_(Job job) { var e = Exhibit.Make(job, Away_); if (!e) return new GameObject("Nobody"); e.Eye = eye; return e.gameObject; }
+    static void Glad(Card k) { if (k != null && k.body && k.body.TryGetComponent(out Exhibit e)) e.Cheer(); }
 
     void Put_(Card k) { if (k.held) return; k.body.transform.localPosition = k.spot; var p = OnPage(k.spot + Vector3.up * Breast); var size = k.at.sizeDelta; k.at.anchoredPosition = p + new Vector2(-size.x / 2, size.y / 2); }
 

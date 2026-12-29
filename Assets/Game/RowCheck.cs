@@ -61,7 +61,7 @@ public static class RowCheck
         void Apart(Hero h) { var mid = h.transform.position; foreach (var f in Fighter.All) if (f is Foe { Alive: true } x && x.transform.position - mid is var d && Mathf.Abs(d.x) < 3.5f) x.Put(new Vector3(mid.x + (d.x < 0 && mid.x > -5 || mid.x > 5 ? -4 : 4), 0, x.transform.position.z)); }
         if (lin && by)
         {
-            int n = Hero.Team.IndexOf(lin); var before = Hud.Walls(lin); lin.Rear(by); yield return null; yield return null; float full = Hud.Walls(lin).block; lin.Absorb(lin.BarrierFull * .4f / lin.Kit.soak); yield return null; yield return null; var w = Hud.Walls(lin); float real = 1 - lin.BarrierSpent;
+            int n = Hero.Team.IndexOf(lin); var before = Hud.Walls(lin); lin.Rear(by); yield return null; yield return null; float full = Hud.Walls(lin).block; lin.Absorb(lin.BarrierFull * .4f / lin.Open); yield return null; yield return null; var w = Hud.Walls(lin); float real = 1 - lin.BarrierSpent;
             hit = Down("barrier" + n); yield return Wait(Hint.Hold + .15f); told = Hud.Tells; yield return shot("row-barrier"); Up(); for (float s = 0; s < 4 && (lin.Guarding || Hud.Walls(lin).block >= 0); s += Time.deltaTime) { Nurse(); yield return null; }
             log.WriteLine($"row, barrier of {lin.name}: none before {Say(!(before.block >= 0))}, full {full:0.00}, after a blow {w.block:0.00} and over the head {w.head:0.00} of {real:0.00} {Say(Mathf.Abs(w.block - real) < .02f && (w.head < 0 || Mathf.Abs(w.head - real) < .02f))}, finger on it: \"{told.name}\" {Say(hit && told.name != "" && told.inside)}, gone after it {Say(Hud.Walls(lin) is { block: < 0, head: < 0 })}");
         }

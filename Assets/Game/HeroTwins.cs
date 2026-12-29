@@ -58,9 +58,6 @@ public partial class Hero
     /// <summary>Both were down: whoever raises one of them raises both.</summary>
     void Both_(float share) { if (half != Half.None && Twin && !Twin.Alive) { alone = Twin.alone = false; Together_(share); Twin.Form_(Twin.half == Half.Eva ? Kit.EvaPair : Kit.MorPair, 0); Twin.Rise(share, false); } }
 
-    /// <summary>Her column before a round: what the player has chosen for the place, and both of these two have one place.</summary>
-    int Home_ => half == Half.None ? Formation.Of(Place, job) : Formation.Of(Mathf.Min(Place, Twin ? Twin.Place : Place), Job.Supporter);
-
     // ---- together
 
     Fighter struckBy;          // who strikes this one at this moment
