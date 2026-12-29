@@ -137,3 +137,11 @@ Story mode. First story start at 50 years ago when li. Village was destroy inste
 ```
 
 Read by the coordinator as: story mode opens with the destruction of Lin's village, 50 years before the present, and no longer with the creation of the world.
+
+And a few minutes later. It corrects the text above, and it is the newer word:
+
+```text
+That is mid chap. Let some first chsp pending, i want first chap star at 100 year when first human awken power, but i need to draft the sotry first
+```
+
+Read by the coordinator as: the night of Lin's village, 50 years ago, is a chapter in the middle. The first chapter starts 100 years ago, when the first human awakens power. The owner drafts that story themself, so the first chapters stay as pending places, and nothing about the first awakening or the first human is written until the draft is here.
