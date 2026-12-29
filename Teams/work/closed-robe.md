@@ -2,7 +2,7 @@
 
 - **Task:** main session, 29 December 2026 ("Go all out" on cloth where it shows). Her robe gets one closed skirt in place of a front and a back panel, as on her card. The front panel read as a thigh when it swung over her front knee.
 - **Held by:** Claude Motion lead, local_83e1522b-ec75-407a-ab66-bc3d131a76dc, since 29 December 2026, 21:40, from the Copilot Motion lead (`hand4-fsocp-motion-lead`), on `claude/motion-lead-5-a86726`. Code only; the body comes from the Model lead.
-- **Status:** the code is ready and tested against a stand-in body. It changes nothing for the body that is in the game now.
+- **Status:** the new body and the code are on this branch; falls are checked in the simulator (29 December 2026). Waiting for a Unity turn.
 - **Rule:** the new body and this code go into the game together. The code may go first, the body never.
 - **Measures agreed with the Model lead:** bones `Cloth_Skirt_0` to `_13`, rows 0 to 4, parent `J_Bip_C_Hips`; chain 0 is the middle of the front and the numbers run towards her left. Belt at 1.05 m, hem at about .20 m, about 60 cm wide and 45 cm deep. `Cloth_Front` and `Cloth_Back` go away. Cape, sleeves, tassels, staff, rest pose and open hand stay.
 - **What the code does:**
@@ -12,4 +12,4 @@
 - **Stand-in:** `D:/AnimeArt/HeroGacha/work/motion/closed_robe.py celeste.bin out.bin` puts the agreed ring on the body of today. Then `Tools/sim/run.sh skirt out.bin who=healer`.
 - **Checks (simulator only):** on the stand-in none of 20 moves is wrong, 0.77 corners of the legs outside a picture on average. With the body of today `cape` and `staff` are right, and the only wrong lines are the known ones: `robe` "Defeated" on both sides (35 cm) and `sleeve` "(slammed), left" (25.6 cm).
 - **Still weak:** in the turn at the start of a run, a leg shows for one or two pictures.
-- **Next step:** when the body comes, export it with `Tools/sim/mesh.py`, run the same checks, tune it, look at it in a Unity turn and hand both to the release lead.
+- **Next step:** look at knocked down, thrown up, thrown away and her defeat in Unity, then hand it to the Release lead. Numbers: `Teams/motion.md`, "Current handover".
