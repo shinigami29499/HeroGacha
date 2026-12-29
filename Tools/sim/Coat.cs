@@ -9,7 +9,7 @@ public partial class PlainCloth{
  static float Under(Vector3 p,Vector3 a,Vector3 b,float r){var w=b-a;float t=Mathf.Clamp01(Vector3.Dot(p-a,w)/w.sqrMagnitude);return r-(p-a-w*t).magnitude;}
 }
 public static partial class Sim{
- static void Coat_(string[] a){Component.Dressed=true;var who=a.Contains("who=lielle")?Job.Assassin:Job.Warrior;var only=a.Skip(2).FirstOrDefault(x=>!x.Contains('='))?.Split(',')??new[]{"Idle","Attack 1","Attack 2","thrown up","knocked down","steps"};int bad=0;
+ static void Coat_(string[] a){Component.Dressed=true;var who=a.Contains("who=lielle")?Job.Assassin:a.Contains("who=isveig")?Job.Frost:Job.Warrior;var only=a.Skip(2).FirstOrDefault(x=>!x.Contains('='))?.Split(',')??new[]{"Idle","Attack 1","Attack 2","thrown up","knocked down","steps"};int bad=0;
   foreach(var name in only)foreach(var way in new[]{"right","left"}){var (star,dummy,eye)=Alone_(way,who);var doll=new Doll(a[1],star.GetComponent<Animator>());for(int i=0;i<30;i++){eye();World.Frame(1/60f);doll.Step(false);}
    var act=Playground.Actions(who).Find(x=>x.name==name);bool own=Hurt_.ContainsKey(name);if(name=="steps")star.StartCoroutine(Steps_(star));else if(own)Hurt_[name](star,dummy);else if(act==null||!act.can()){Console.WriteLine($"{name}: not possible now");continue;}else act.run();
    var set=doll.dress.Sheets().ToArray();var worst=new Dictionary<string,float>();var fast=new float[set.Length];var shut=new float[set.Length];var more=new float[set.Length];for(int k=0;k<set.Length;k++)shut[k]=9;var was=set.Select(s=>s.now.Select(p=>star.transform.InverseTransformPoint(p)).ToArray()).ToArray();int n=0;
