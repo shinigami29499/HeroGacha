@@ -362,3 +362,16 @@ Interface words are on that branch, on top of `claude/interface-team` f60c80c1. 
 - Story: the chapters before the night Lin's village fell are still to come. What you have won stays.
 
 The third line's last sentence holds only if progress is still counted by the fight's own number, as STORYMODE.md says.
+
+## 1.27, Evamor (29 December)
+
+Skill wording on `claude/words-evamor` ea3260af, on top of `claude/celestia-stance` 5b4b61db; sent to the Release lead with these patch lines:
+
+(no heading)
+- Evamor, the twin sisters Eva and Mor, is a new hero. Every player has her now.
+
+## Heroes (heading in the notes)
+- Evamor takes one place in your team. Add her with Choose heroes on the Team page.
+- Evamor: a support hero. Eva fights up close and Mor shoots from afar, and together they strengthen the team.
+- Evamor: when one sister falls, the other fights on alone, with skills of her own.
+- Celestia: she now stands straighter.
