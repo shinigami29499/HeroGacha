@@ -69,7 +69,7 @@ Questions go up one level at a time: worker, lead, main session, owner. The owne
 | UI writer lead | every interface word a player reads: skill texts, tooltips, help, menus, patch notes, `Design/WORDS.md`; studies how good games write | none usually |
 | Sound lead | sound effects, sounds of the surroundings, the soundtrack, how they are mixed and played, the code and checks of it; studies how good games do it, `Design/sound/` (owner, 29 December 2026: "maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff") | one for each kind of sound |
 | Story team lead | world, story, names and lore; reads classic fiction, fantasy and myths, writes in our own words (`Design/story/`); the owner's story is the canon; no game code, no game rules | none usually |
-| Improvement lead | how the project is worked on: disk and memory, `.claude/scripts`, speed and cost of checks, drafts of rule changes (owner, 30 December 2026: "Can u assign a project improvement lead . I don't want u to fall too much to this matter"); no game code, art or story | none usually |
+| House chore lead | how the project is worked on: rule changes, the watch, clearing up after jobs, stale entries, disk and memory, `.claude/scripts`, speed and cost of checks (owner, 30 December 2026: "clean up job put to improvement lead . maybe rename him house chore. he handle workflow update, watcher bg job, task cleanup and stuff"); no game code, art or story | none usually |
 | Release lead | joins the teams' tested work, checks that it runs together, pushes, `START.md` and `ASSETS.md`, builds, download server, tunnel, updates; works alone | none |
 
 A lead:
@@ -155,13 +155,7 @@ These figures are first estimates. At every wrap-up, write in STATE.md what was 
 
 An idle lead does not count; a contractor counts as a lead. Start as few as the work needs. On `20` a lead does its units itself and keeps the worker for the second check.
 
-| Used | Do |
-| --- | --- |
-| Under 60% | As the plan says |
-| 60% to 85% | Half the workers and running leads, rounded down, at least 1 |
-| Over 85% | Start nothing new. Finish what is at work, write the notes, tell the owner the reset time |
-
-The owner can set another number, in STATE.md or in words. This replaces "a plan limit is no reason to do less" of 27 December.
+**The owner decides how many work at once** (30 December 2026: "rmove that rule. That for 5h limit but I test and think I should decide it"). Usage alone cuts no worker and no lead. The owner sets another number in words or in STATE.md. The plan table above and "Handing over before the credit runs out" stay.
 
 ### In Orca
 
@@ -278,7 +272,7 @@ The owner, 30 December 2026 ("update workflow"). For every tool.
 - **The log is the plan and the handoff.** `PLAN` is its Plan part; `HANDOFF` is its top (Status, Result, Next step, the blocker). No separate `PLAN.md` or `HANDOFF.md`. Under 100 lines. Removed when the work is joined ("Every worker keeps a temporary work copy").
 - **Stop and hand over** at any of these. Write the log, commit, tell the level above. Only this task stops; the others go on.
   1. The plan of a work of more than one unit is written.
-  2. The context is 40 to 50% full. The coordinator writes STATE.md and asks the owner for a new chat and "continue".
+  2. The context is 40 to 50% full. **Not the coordinator** (owner, 30 December 2026: "u as coordiator u can by pass 86% full. a coordinator stay with me until I sign off"): it stays until the owner signs off, keeps STATE.md true, and the app shortens its history.
   3. **Two strikes:** the same compile, lint or test error twice in a row. No third try and no guessing: write the exact lines and what was tried. A failure already recorded as known does not count.
 
 ## Read the log before going on
@@ -319,6 +313,7 @@ The hook `.claude/hooks/workflow-sync.sh` shows each checkout the entries it has
 The general form of these rules, without anything of this project, lies in `E:\Project\agent-workflow`, the private repository https://github.com/shinigami29499/agent-workflow. On another PC: `git clone` it first.
 
 - Every change to how sessions work (this file, `CLAUDE.md`, `AGENTS.md`) is carried there in the same turn: no project name, path, person or secret. Add an entry to its `CHANGELOG.md`, read the whole diff for names, paths, people and secrets (it is public), then commit and push.
+- **Standing yes** (owner, 30 December 2026: "when update ur rule. plz also update agent work flow as well"): every rule change goes to the public copy without asking again. A refused push is told to the coordinator, not got round.
 - This project's own rule files go to its GitHub at once as well, without game code that has not passed.
 - STATE.md says up to which version of its `CHANGELOG.md` the rules are in step. On picking up, compare and carry over what is general before other work.
 
@@ -440,7 +435,9 @@ It is shared with the ShinigaCim sessions and has crashed from too many heavy jo
 - **A slot for each job:** make the folder `D:/AnimeArt/HeroGacha/work/heavy.lock`, `heavy-2.lock` or `heavy-3.lock`, with `who.txt` in it, and remove it at the end. All three taken: wait.
 - One job on a project folder or a model file at a time. Two renders share one graphics card and slow each other.
 - Stop only programs you started.
-- **Clear up after each finished job** (owner, 30 December 2026: "I want it auto delete and u supervise every task done. then u decide what to remove"). The coordinator runs `python -I .claude/scripts/clean.py`, reads the list, then runs it with `--delete`. It removes only what can be made again or was temporary: test output, caches of idle worktrees, finished project copies without a build in them, old temp folders of this project's sessions. It does not follow folder links and keeps hand-written scripts in `Logs/`. Anything else that takes space is asked first: chat histories, installed programs, downloaded models, release builds, art.
+- **Clear up after each finished job** (owner, 30 December 2026: "I want it auto delete and u supervise every task done. then u decide what to remove"). The coordinator runs `python -I .claude/scripts/clean.py`, reads the list, then runs it with `--delete`. It removes only what can be made again or was temporary: test output, caches of idle worktrees, finished project copies without a build in them, old temp folders of this project's sessions, and browser leftovers and random-id `.tmp` files older than two days in the temp folder. It does not follow folder links and keeps hand-written scripts in `Logs/`. Anything else that takes space is asked first: chat histories, installed programs, downloaded models, release builds, art.
+- **The House chore lead does this** and may also remove other temporary data and caches that programs make again, without asking (owner, 30 December 2026: "let him decide and delete. no need to ask me"). It leaves what changed in the last two days, never follows a folder link, and reports what went, with sizes. Never: chat histories, `Claude-Data`, downloaded models, installed programs, release builds, art, files of a running program.
+- **The House chore lead's round:** after each finished job, `clean.py` report, then `--delete`; keep `.claude/scripts/watch.py` running and tell the lead concerned about a low memory warning; tell the coordinator what should leave STATE.md; retire finished worktrees as in "Closing a worker".
 
 ## The interface
 

@@ -1,8 +1,8 @@
-# Improvement lead
+# House chore lead
 
-How the project is worked on: disk and memory, `.claude/scripts`, speed and cost of checks, drafts of workflow rules. Not game code, art or story. `STATE.md` calls this seat "House chore lead" (`local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a`).
+How the project is worked on: disk and memory, `.claude/scripts`, speed and cost of checks, workflow rules, the watch, clearing up after jobs, stale entries in `STATE.md`. Not game code, art or story. Duties and limits of deleting: `WORKING.md`, "Teams" and "The computer". Session `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a`.
 
-Held by: Claude improvement lead, branch `claude/eager-herschel-635198`, since 30 December 2026.
+Held by: Claude House chore lead, branch `claude/eager-herschel-635198`, since 30 December 2026.
 
 ## Cleanup script (checked 30 December)
 
@@ -54,6 +54,12 @@ The new script passes the same test. Rules it now follows are in its header. To 
 
 Points 1 to 5 change "Testing" in `WORKING.md`: points 8 and 9 of "The flow". That is for the coordinator to take or turn down.
 
+## Done 30 December, about 01:45
+
+Deleted 22.3 GB (one item in use stayed): 4394 browser leftovers and `.tmp` files older than two days (20.4 GB), one idle worktree cache (1.5 GB), test output (0.4 GB). Free after: C: 121 GB, E: 77 GB. The sizes in the table above are from before this.
+
 ## Open
 
-- Asked of the coordinator: the new jobs `STATE.md` gives this seat (deleting temporary data without asking, taking the usage table out of `WORKING.md`, the watch) came with no message to this session and differ from its brief. Not done.
+- Still in Temp: about 10 GB younger than two days (next round takes it), and other projects' folders (`shin-*`, under 1 GB), which stay.
+- Caches outside Temp that programs make again, not yet touched: `D3DSCache` 7.7 GB, `uv` 9.4 GB, `npm-cache` 5.2 GB (the last two download again when used).
+- `STATE.md` says the general rules are in step up to 3.12; the coordinator writes the new number.
