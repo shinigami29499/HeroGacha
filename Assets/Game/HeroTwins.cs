@@ -44,10 +44,10 @@ public partial class Hero
     /// <summary>A sister has changed her form: who, from, to.</summary>
     public static event Action<Hero, Form, Form> Formed;
     /// <summary>One sister was hurt or healed, and so much of it went to the other one: from, to, health.</summary>
-    public static event Action<Hero, Hero, float> Parted, Shared;
+    public static event Action<Hero, Hero, float> Passed, Shared;
     /// <summary>One of the two begins a move that pictures and sounds want to know: read Act and what stands beside it.</summary>
     public static event Action<Hero> Acted;
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Deaf_() { Formed = null; Parted = Shared = null; Acted = null; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Deaf_() { Formed = null; Passed = Shared = null; Acted = null; }
 
     /// <summary>The move (Design/EVAMOR.md, "Names of the moves"); seconds from its beginning until the blow falls or the dash arrives; when it began; the place and the enemy it is about.</summary>
     public string Act { get; private set; } public float ActFor { get; private set; } public float ActedAt { get; private set; } = -9; public Vector3 ActAt { get; private set; } public Fighter ActOn { get; private set; }
@@ -98,7 +98,7 @@ public partial class Hero
     /// <summary>A blow has taken this much from one sister: the other one loses a part of it as well. It never brings her down and is not passed back.</summary>
     void Pass_(float loss)
     {
-        var by = struckBy; struckBy = null; if (loss <= 0 || !by || by == this || !Joined || Twin.Untouched) return; float part = Mathf.Min(loss, Health) * BondPart; Twin.Spend(part); Passes_ += part; Parted?.Invoke(this, Twin, part);
+        var by = struckBy; struckBy = null; if (loss <= 0 || !by || by == this || !Joined || Twin.Untouched) return; float part = Mathf.Min(loss, Health) * BondPart; Twin.Spend(part); Passes_ += part; Passed?.Invoke(this, Twin, part);
     }
     /// <summary>So much healing or stolen life has come to one sister: the other one gets a part of it as well, also when the first one is whole.</summary>
     void Share_(float much) { if (!Joined || much <= 0) return; float had = Twin.Health; Twin.Mend_(much * BondShare); if (Twin.Health - had is > 0 and var got) { Shares_ += got; Shared?.Invoke(this, Twin, got); } }

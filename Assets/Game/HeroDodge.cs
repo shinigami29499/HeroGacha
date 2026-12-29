@@ -25,7 +25,7 @@ public partial class Hero
         float s = .55f * Ease(u) + .45f * Mathf.SmoothStep(0, 1, Mathf.Clamp01(u / .92f)), a = s * Mathf.PI; return evadeMid - evadeTo * (Mathf.Cos(a) * Mathf.Lerp(evadeFar, Back_, s)) + across * (Mathf.Sin(a) * Past_);
     }
     /// <summary>Half of the slip is done: from here on she looks back at the attacker.</summary>
-    bool Passed(float u) => behind && Vector3.Dot(Way(u) - evadeMid, evadeTo) > 0;
+    bool Beyond(float u) => behind && Vector3.Dot(Way(u) - evadeMid, evadeTo) > 0;
 
     /// <summary>Slips out of a blow. Whoever fights hand to hand goes behind the attacker if there is room, everybody else, and against shots, steps aside.</summary>
     void Slip(Fighter by, bool shot = false)
@@ -77,7 +77,7 @@ public partial class Hero
     /// <summary>One picture of the dodge.</summary>
     void Elude()
     {
-        float dt = Time.deltaTime; if (dt <= 0) return; Safe = true; evade += dt; float u = Evaded; var by = evadeBy; var look = Passed(u) ? -evadeTo : evadeTo;
+        float dt = Time.deltaTime; if (dt <= 0) return; Safe = true; evade += dt; float u = Evaded; var by = evadeBy; var look = Beyond(u) ? -evadeTo : evadeTo;
         if (u > .8f && by && Flat(by.transform.position - transform.position) is var d && Vector3.Dot(d, look) > 0) look = d; Face(look);
         Tick(Flat(Way(u) - transform.position) / dt); if (u < 1) return;
         evade = -1; Safe = false; Play("idle", .1f); if (CanCounter && Passive(evadeAt)) Answer(2, true);
@@ -100,7 +100,7 @@ public partial class Hero
             float roll_ = (evadeSide > 0 == evadeTo.x > 0 ? 1 : -1);          // 1: she leans towards us
             Pose Turned(Pose q, float by) { var c = Pose.Mix(q, q, 0); c.roll *= by; return c; }
             if (!behind) p = u < .24f ? Pose.Mix(evadeStart, Turned(Lean, roll_), S(-.08f, .24f, u)) : u < .5f ? Pose.Mix(Turned(Lean, roll_), Turned(Past, roll_), S(.24f, .5f, u)) : u < .76f ? Pose.Mix(Turned(Past, roll_), Turned(Catch_, roll_), S(.5f, .76f, u)) : Pose.Mix(Turned(Catch_, roll_), Stance, S(.76f, 1, u));
-            else if (!Passed(u)) p = Pose.Mix(evadeStart, Duck_, S(-.08f, .22f, u));
+            else if (!Beyond(u)) p = Pose.Mix(evadeStart, Duck_, S(-.08f, .22f, u));
             else p = u < .76f ? Pose.Mix(By, Turned(Catch_, 0), S(.5f, .76f, u)) : Pose.Mix(Turned(Catch_, 0), Stance, S(.76f, 1, u));
             if (Fences) p = Pose.Mix(LielleMoves.Slips(p, Right), p, S(.76f, 1, u)); if (Armed) p = Pose.Mix(EvamorMoves.Slips(p, Elder), p, S(.76f, 1, u));
 
