@@ -501,3 +501,10 @@ Typed into `help.txt` because the code has no named constant: enemies per round 
 - Owner: "missing 3 emotion card and very bad design"; pictures in `D:/AnimeArt/HeroGacha/work/ui/heropage-owner-2026-12-30/`.
 - Written: the three faces (`faces.png`) in a row at the foot of the drawing; Skills and Story as two tabs at the top of the panel; skills two beside each other with picture left, name and kind beside it; no empty gap under the description; the card button at the drawing's upper right.
 - Compiles outside Unity; not yet seen in Unity.
+
+## Heroes and team screen (30 December 2026)
+
+- Owner: "overlap ui. bad filter."; picture `D:/AnimeArt/HeroGacha/work/ui/team-owner-2026-12-30/team.webp`.
+- Written: the three column bonus cards under the field; more room between heroes (names no longer over the next one); elements and classes as two bars, the first part (heroes sign, no word) showing everybody and filled when nothing is chosen.
+- Home and summon reveal views drift sideways only, no zoom (owner: "Stop it everywhere").
+- Not seen in Unity. In the turn: `pages` at `glass wide` (owner's shape) and `glass phone`, mend every WRONG (release 1.30 shipped 9 of 68), then the drag checks of the team field.
