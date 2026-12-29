@@ -88,6 +88,7 @@ public partial class Cloth : MonoBehaviour
     }
 
     const float Leaps = 40;                           // degrees her hips turn in one picture when her pose is mirrored in the middle of a turn
+    const float RobeFallUp = .86f;                     // about 30 degrees from upright
     Transform middle; Quaternion middleWas;           // her hips, and how they stood in the last picture
 
     void LateUpdate()
@@ -102,7 +103,11 @@ public partial class Cloth : MonoBehaviour
         {
             foreach (var l in s.limbs) { l.from = l.a.position; l.to = l.b.position; }
             // When her pose is mirrored her hips leap about, or she does and they hardly turn: in that picture the cloth goes with what it hangs on, or a leg stands beside it.
-            Vector3 at = s.anchor.position, was = s.wasAt; var by = Quaternion.AngleAxis(Yaw(s.anchor.rotation, s.wasTurned), Vector3.up); s.wasAt = at; s.wasTurned = s.anchor.rotation; bool about = flip && s.seen; s.seen = true;
+            Vector3 at = s.anchor.position, was = s.wasAt; var turned = s.anchor.rotation;
+            // Follow the hips through the pitch of a fall before resolving collisions with the legs.
+            bool fallingRobe = hers != null && s.outward != null && Vector3.Dot(turned * s.upward, Vector3.up) < RobeFallUp;
+            var by = fallingRobe ? turned * Quaternion.Inverse(s.wasTurned) : Quaternion.AngleAxis(Yaw(turned, s.wasTurned), Vector3.up);
+            s.wasAt = at; s.wasTurned = turned; bool about = (flip || fallingRobe) && s.seen; s.seen = true;
             for (int i = 0; i < s.now.Length; i++)
             {
                 s.aim[i] = s.anchor.TransformPoint(s.rest[i]);
