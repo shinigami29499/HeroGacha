@@ -397,6 +397,8 @@ public partial class Fighter : MonoBehaviour
         LinFold = new() { hip = new(-.20f, .78f), pelvis = 14, turn = 56, chest = 32, twist = 54, lead = new(.52f, -.10f, .14f), rear = new(.27f, -.16f, .34f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.35f, 0, -.06f), rearFoot = new(-.38f, 0, .11f), rearHeel = 26, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) };
     const float Tucked = 0; float tuck;          // degrees her face is down in the guard; a little of the recording comes on top
     protected Pose Stance => Boxes ? Poses.Boxer : Resting;
+    /// <summary>The pose of a blow that throws the body back, low: into the belly; and how it staggers after that.</summary>
+    protected virtual Pose Reeling(bool low) => low ? Poses.Fold : Poses.Reel; protected virtual Pose Tottering => Poses.Totter;
     /// <summary>Whose feet show where she stands when she steps or lands: Lin stands a little wider and shorter than the rest.</summary>
     protected virtual Pose Feet => Boxes ? Poses.Boxer : Poses.Guard;
     /// <summary>The stance of this body, and the same one lower down; it breathes between the two.</summary>
@@ -450,8 +452,8 @@ public partial class Fighter : MonoBehaviour
         else if (Alive && stun > 0)
         {
             bool guarded = lightly && Boxes && !Dizzy;          // a light hit: her hands stay up to the end of it
-            var first = guarded ? current == "body" ? LinFold : LinReel : current == "body" ? Poses.Fold : Poses.Reel; if (harshly && hurting < .16f) first = Poses.Harsh(first, Stance, guarded ? 1.9f : 1.2f);
-            goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f || guarded ? first : Poses.Totter; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
+            var first = guarded ? current == "body" ? LinFold : LinReel : Reeling(current == "body"); if (harshly && hurting < .16f) first = Poses.Harsh(first, Stance, guarded ? 1.9f : 1.2f);
+            goal = tossed > 0 ? Poses.Flung : Dizzy && hurting > .22f ? Sway() : hurting < .13f || guarded ? first : Tottering; speed = tossed > 0 ? 18 : hurting < .13f ? 60 : 9;
         }
         else if (Alive && current == "idle") goal = Still is { } still ? Held_(still, ref speed) : Boxes ? Poses.Bounce(beat + home, goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
@@ -813,7 +815,7 @@ public partial class Fighter : MonoBehaviour
         // The hurt pose stands from the first picture on and trembles through the freeze; only then the body flies.
         string hurt = !Alive || heavy && !Has("react") ? "fall" : s.low && Has("body") ? "body" : "react"; current = hurt; started = Time.frameCount;
         body.Play(hurt, 0, (hurt == "fall" ? .05f : hurt == "body" ? .2f : .14f) / set.Find(hurt).length); body.speed = 0;
-        hurting = 0; lightly = !heavy; harshly = hard; pose = lightly && Boxes ? hurt == "body" ? LinFold : LinReel : hurt == "body" ? Poses.Fold : Poses.Reel; if (hard) pose = Poses.Harsh(pose, Stance, lightly && Boxes ? 1.9f : 1.2f); posed = 1;
+        hurting = 0; lightly = !heavy; harshly = hard; pose = lightly && Boxes ? hurt == "body" ? LinFold : LinReel : Reeling(hurt == "body"); if (hard) pose = Poses.Harsh(pose, Stance, lightly && Boxes ? 1.9f : 1.2f); posed = 1;
         nodding = new Vector3(s.low ? 420 : -420, -160, 260) * (hard ? 1.4f : 1);          // the head is thrown by the blow
         Fx.Hit(Hits.Land(this, by, s, !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, point, away, by.Tone), away, !s.heavy ? 0 : Felt(this, by) < 1 ? 1 : 1 + s.weight, by.Tone);
         FollowCam.Kick((s.heavy ? .26f + .06f * s.weight : .12f) * Felt(this, by));

@@ -4,22 +4,26 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
 - **Held by:** Claude Motion lead, session of worktree `cool-goldwasser-ec5584` (branch `claude/cool-goldwasser-ec5584`), since 30 December 2026, 00:45, from the Claude Motion lead on `claude/motion-lin` (`62f84f5d`), under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`.
-- **Status:** working, since 30 December 2026, 00:45.
+- **Status:** batch done offline and reported, 30 December 2026; the Unity look is open.
 
 ## This batch (for the release after 1.30)
 
 Owner: "K expect better model , better form as well", and "i think ur model and motion of the unquiet is very good. So i will let u decide the motion from now on. after model confirm please redesign current motion (all) as u see fit. no limit". Lin first: how she stands, runs, strikes and falls at fight size. Celestia and Evamor wait for their new bodies.
 
-**Plan** (done ones marked):
+**Done, checked offline only. Nothing of it has been seen in Unity** (30 December: the Release lead held the slot and 3.4 GB of RAM was free, 6 are needed).
 
-1. [x] `main` merged, game and editor code and the simulator compile, baseline checks run.
-2. [ ] Lin on her new body (build 2, `Logs/film/lin2.bin`): a page of every motion, judged at fight size.
-3. [ ] Pose faults of the baseline: `guard`, `straight 0 2 mixed`, `daze`.
-4. [ ] Lin: stance, walk, run, Attack 1, Attack 2, dash and knee, her own flinch, block, victory, fall.
-5. [ ] Checks again, pictures and a film for the owner in `D:\AnimeArt\HeroGacha\work\motion\lin-form-2026-12-30`.
-6. [ ] A Unity turn when a heavy slot and 6 GB of RAM are free.
+- **Lin stands** in an open triangle: feet .35 and -.33 apart, the back knee turned out, the chest open to us (`Boxer`, `BoxerLow`). **Runs** with a little more lean.
+- **Lin strikes**: hooks and jab wind up further from the hips and drift on after the hit (`Poses.Past`); reach is the same within .003. The critical back hook sweeps down across her: away from us it looked like a raised arm. In the side kick the free fist is off her face.
+- **Lin is hit**: her own two hit poses are bigger, and the light flinch of every body is 14 degrees in place of 9 (`Jolt`).
+- **Falls, every body**: lying bodies touch the floor (6.6 to 8.6 cm above it before), legs closer together, the arms of the dead beside the body. Celestia keeps the back leg lower (`Tumble.Gown`): a raised knee lifted her hem.
+- **Lielle is hit**: poses of her own in place of the unarmed ones (`Struck`, `Folded`, `Totters` in `LielleMoves.cs`); the blade stays in front of her. To see them: `draw ... "staggered,struck low" who=lielle`.
+- Knight and Mage lean less in their guard.
 
-**Baseline on the merged branch** (30 December): clean: `light 0 8`, `play 0 2 mixed`, `linc 0 3 mixed`, `chin`, `blow 3`, `dodge 0 3 mixed`, `straight 0 2 lin`, `blade`. Wrong: `guard` (Attack 2 right, rear fist .20 beside the middle of the face); `straight 0 2 mixed` (Knight and Mage, chest 3.2 and 3.3 degrees, limit 3); `daze` (knocked away: 6.6 to 8.6 cm off the floor); `lielle 8` (the skill from 12 places: 10 of 12, a rule line, told to the Fight lead with the report).
+For the owner: `D:\AnimeArt\HeroGacha\work\motion\lin-form-2026-12-30\lin-before-after.mp4` (42 s, simulator, before and after side by side). The stance, the lying body and the hit show the difference most; run and punches changed only a little.
+
+**Still WRONG in the checks, all of it also before this batch:** `daze`, hero knocked away and stunned, 2.6 cm off the floor (limit .5, was 8.6); `CRIT=1 straight 0 2 mixed`, Lielle's victory pose (69 pictures); `robe`, Celestia "Defeated", hem 35 cm; `sleeve`, 3 lines; `lielle 8`, her skill from 12 places works in 10 (a rule line, for the Fight lead).
+
+**Next step:** one Unity turn on this branch (a free heavy slot, 6 GB of RAM): Lin's stance, run, both attacks, a light and a heavy hit, a fall; Lielle staggered; Celestia knocked down. Then Lielle's longer stillness before the thrust, which touches the timing and so needs the Fight lead.
 
 ## Where the earlier work stands
 
@@ -36,9 +40,9 @@ Owner: "K expect better model , better form as well", and "i think ur model and 
 
 Fixed: the hit moments, reach and numbers of the fight rules; no body leans left or right; no chevron shapes; the fight camera decides what reads. The mark is the Unquiet: one outline per hero, told apart at fight size without colour, few poses, each clean.
 
-1. **Lin** (hot, forward, never still). Bigger wind-up and follow-through in the hips for every punch and kick; her own flinch, block and victory in place of the shared ones.
+1. **Lin** (hot, forward, never still). Stance, punches, hits and falls are done (above); open: her kicks, block and victory.
 2. **Celestia** (upright, soft, hopeful). Each of the four spells gets its own gathering gesture with the staff; victory and defeat of her own; getting up by planting the staff.
-3. **Lielle** (narrow, still, sudden). Longer stillness before the thrust and a quicker blade; her own hit and stagger; the lunge turned so that we do not see only her back facing right.
+3. **Lielle** (narrow, still, sudden). Her own hit and stagger are done; open: longer stillness before the thrust and a quicker blade. The last lunge of Attack 1 and 2 already opens towards us facing right.
 4. **Evamor** (two that move as one). Each sister's rhythm set off from the other's; plain poses, skirts kept down, no low camera.
 5. **Shared reactions and falls.** Weight and order (head first, then chest, then arms), no body lying above the floor.
 6. **The Unquiet** stay the mark; touched only where a hero's new reaction needs an answer. The soldiers are parked (owner).
@@ -53,7 +57,7 @@ Fixed: the hit moments, reach and numbers of the fight rules; no body leans left
 
 ## Traps and tools
 
-- `run.sh` ends with 0 even after a crash: look for "Unhandled exception" as well as "WRONG". `play` and `light` need their numbers.
+- `run.sh` ends with 0 even after a crash: look for "Unhandled exception" as well as "WRONG". `play` needs its numbers, `light` also a team (`light 0 8 lin`): without it, it prints nothing and checks nothing. `CRIT=1` before a command makes every blow critical, `BUILD=2` takes Lin's new body sizes.
 - The pose of a hero is mirrored in the middle of a turn: hips leap about 177 degrees in one picture while the root turns smoothly. Whatever hangs on a body must notice that (`Cloth.Leaps`).
 - The training place raises a fallen hero after 2.4 s, and Evamor as soon as both sisters are down; a check of a fall holds that back (`Lately` in `Tools/sim/Wolf.cs`).
 - The simulator cannot play recordings; stances from recordings are not judged there. Its bodies: `D:/AnimeArt/HeroGacha/work/motion/sim-bodies`, copied to `Logs/film`. It wants whole paths to them.
