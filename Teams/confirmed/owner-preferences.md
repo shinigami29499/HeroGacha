@@ -29,6 +29,10 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 - Effects take the dragon as the reference: its line, softness and weight, in the hero's colour.
 - Art lives in `D:\AnimeArt\HeroGacha` and is copied to the Drive with `robocopy "D:\AnimeArt\HeroGacha" "I:\My Drive\HeroGacha\Art storage" /E /XF .git` (never `/MIR`, which deletes). Downloads must not ask the owner where to save.
 
+## Storage
+
+- **Keep the Drive small** (owner, 29 December 2026: "clean up my drive. we pushin 70gb of art on it. only keep important stuff. trash plz remove, also remove after done using for future work"). Keep: finished art, its sources, the owner's own pictures, the newest APK. Test films and pictures, downloaded sound and instrument packs and other working files are not copied to the Drive, and are removed when the work that used them is done. This replaces copying all of `D:\AnimeArt\HeroGacha` with `robocopy /E`: until the list is settled, copy only the folders that hold finished art.
+
 ## Heroes
 
 - Lin is always serious, a lone warrior who loves small things: no grins or winks, a slightly muscular build, fire that is powerful but gentle.
