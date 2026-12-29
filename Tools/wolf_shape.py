@@ -197,8 +197,8 @@ def build(step_=.0105):
     # the white streak: flames that lie one behind the other from the forehead between the ears along the spine to the tail
     n = 17; deep_ = lambda fwd: float(np.interp(fwd, [-.70, -.30, .10, .40, .62, .75, .95], [.95, .97, .97, 1.0, 1.10, 1.20, 1.18]))
     for i in range(n):
-        t = i / (n - 1); fwd = float(np.interp(t, [0, .08, .16, .30, 1], [.915, .855, .775, .60, -.60])); wd = float(np.interp(t, [0, .08, .25, .5, 1], [.012, .019, .024, .032, .022])); l_ = float(np.interp(t, [0, .10, .3, 1], [.10, .13, .17, .18])); x = .10 * (-1) ** i; pts = []; ups = []
-        for q in (0, .25, .5, .75, 1): f_ = fwd - l_ * q; c_, o = on_skin(at(0, deep_(f_), f_), A3(x * (q - .3), -.15 if f_ > .8 else 0, 1)); pts.append(c_ + o * (wd * .12 + (.004 if t < .25 else .012 + .010 * (i % 3 == 0)) * q ** 2 - .006 * (q == 0))); ups.append(o)
+        t = i / (n - 1); fwd = float(np.interp(t, [0, .08, .16, .30, 1], [.915, .855, .775, .60, -.60])); wd = float(np.interp(t, [0, .08, .25, .5, 1], [.017, .027, .032, .037, .024])); l_ = float(np.interp(t, [0, .10, .3, 1], [.10, .13, .17, .18])); x = .10 * (-1) ** i; pts = []; ups = []
+        for q in (0, .25, .5, .75, 1): f_ = fwd - l_ * q; c_, o = on_skin(at(0, deep_(f_), f_), A3(x * (q - .3), -.15 if f_ > .8 else 0, 1)); pts.append(c_ + o * (wd * .16 + (.004 if t < .25 else .012 + .010 * (i % 3 == 0)) * q ** 2 - .006 * (q == 0))); ups.append(o)
         lock(pts, wd, "white", named(weights(pts[1][None])[0]) if t < .25 else (lambda u, a_=named(weights(pts[1][None])[0]), b_=named(weights(pts[3][None])[0]): dict(sorted({k_: a_.get(k_, 0) * (1 - u) + b_.get(k_, 0) * u for k_ in {**a_, **b_}}.items(), key=lambda z: -z[1])[:4])), ups[2], thick=.42, n=11, sides=7, light=(.62, .34))
     # a narrow white ribbon round the neck, tied in one bow at its left side with two short ends
     ring_, no_ = [], []; mid_, ax_ = at(0, 1.135, .665), at(0, .55, .82); ax_ = ax_ / np.linalg.norm(ax_); e1 = A3(1, 0, 0); e2 = np.cross(ax_, e1)
