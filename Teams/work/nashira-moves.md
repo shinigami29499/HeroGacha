@@ -58,7 +58,7 @@ A grown teacher: proud, theatrical, sleepy. She hardly moves her feet; the arm, 
 - **Poses (`NashiraMoves.cs`)** serve both sides and are mirrored by themselves.
 - **Moments (`NightFighter.cs`):** her stars leave the common shot `Shoot_`, which has a wind-up of .24 s before `point` or `sweep` is told. The finger rises in that wind-up and comes down with the star, so the whole gesture lasts .69 s until the star lands. `star`, `burst`, `bursts` and `draws` overwrite `Act`, therefore she remembers herself what her hand is doing; `burst` is the flick.
 - **Changes in files that were not on the worker's list:** `Fighter.cs` has two new hooks, `Chin` (raises or lowers the head) and `Freely` (a blow whose body is shown by `Evading`), and the call `Night?.Keep()`; `Daze.cs` has `Reels_` (own arms while dizzy). All are without effect for everybody else.
-- **Check:** `night <nashira.bin>` (`Tools/sim/Nashira.cs`, README there). `coat` measured sleeves with the thickness of a thigh and the shin with that of the thigh; that is put right.
+- **Check:** `night <nashira.bin>` (`Tools/sim/Nashira.cs`, README there). `coat` measured sleeves with the thickness of a thigh and the shin with that of the thigh; that is put right. The skirt too is now measured against 8.5 cm thighs and 6.5 cm shins instead of 10.5 cm for both, which are the sizes `Cloth.cs` itself uses, and the limit went from 2.0 to 2.05 cm. Compared by the lead over nine moves both ways: Nashira 3 WRONG now, 16 with the old measure; Lielle 4 and 9. With the old one even a standing skirt lay 2.0 cm deep.
 
 ## Numbers
 
