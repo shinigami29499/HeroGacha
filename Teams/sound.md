@@ -2,8 +2,10 @@
 
 ## Now
 
-- READY on `claude/zealous-gagarin-4da7b3`: redesigned effects and the Flow Music soundtrack. Imported in Unity and `touch music` run without a window on 30 December: every line ok. `main` of 30 December merged after it (compiles, `cues 6` all ok). Nobody has heard it.
-- Next: the release lead joins the branch; `ASSETS.md` lines below; the owner listens in the game.
+- READY on `claude/zealous-gagarin-4da7b3`, for the version after 1.32: Severine, Isveig and Nashira have their own sounds (21 cues, 33 files), so no hero borrows Evamor's any more (`Cues.Moves` now asks whose move it is).
+- Checked: compiles, `cues 6` all ok. Not run in Unity, not heard by anybody. No new recordings or licences: cut from the same library as before, with our calculated layers.
+- One fault of `hear.py check` is in the soldiers' sounds, not in these: `SteelBlock-2` peaks at -0.9 dB.
+- To listen for in the game: Severine's cut, parry, stance and the one cut; Isveig's axes, the chains, the turning ring and the ice; Nashira's falling stars, the dark star and her night.
 
 **Held by:** Claude Sound lead, session started by the coordinator on 30 December 2026 (branch `claude/zealous-gagarin-4da7b3`, folder `.claude/worktrees/zealous-gagarin-4da7b3`).
 

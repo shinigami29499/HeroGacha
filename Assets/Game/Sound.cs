@@ -38,7 +38,7 @@ public class Sound : MonoBehaviour
     static void Begin()
     {
         if (one || !Ready) return; on = On; volume = Volume; var go = new GameObject("Sound"); DontDestroyOnLoad(go); one = go.AddComponent<Sound>();
-        Hero.Acted += h => Cues.Moves(h.Act, h.ActFor, (cue, wait) => { if (wait <= 0) Play(cue); else one.soon.Add((cue, wait, h)); }); Hero.Formed += (_, old, now) => Play(Cues.Forms(old, now));
+        Hero.Acted += h => Cues.Moves(h.half == Hero.Half.None ? h.job : null, h.Act, h.ActFor, (cue, wait) => { if (wait <= 0) Play(cue); else one.soon.Add((cue, wait, h)); }); Hero.Formed += (_, old, now) => Play(Cues.Forms(old, now));
         for (int i = 0; i < Most; i++) { var v = one.voices[i] = go.AddComponent<AudioSource>(); v.playOnAwake = false; v.spatialBlend = 0; } for (int i = 0; i < Cues.All.Length; i++) { one.last[i] = -99; one.before[i] = -1; } Guard(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) => Guard();
     }
     /// <summary>The ear of the scene gets the limit; every scene has a new one.</summary>

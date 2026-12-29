@@ -17,6 +17,9 @@ public enum Cue
     WolfForm, WolfBite, WolfMaul, WolfSmoke, WolfRend, WolfHowl,
     AngelLeap, AngelSlam, AngelSpear, AngelBash, AngelCone, AngelSwap, AngelShot, AngelHit, AngelBeam, AngelRain, AngelHeaven, AngelFall,
     Opening, Embark, Wave, Boss, Danger, LastFoe, RoundWon,
+    SevBlade, SevParry, SevCut, SevStance, SevSheathe, SevSever,
+    IsvAxe, IsvShards, IsvHaul, IsvHauled, IsvRing, IsvTurn, IsvCrash,
+    NashStar, NashCall, NashDark, NashDraws, NashBurst, NashNight, NashStarburst, NashDawn,
     SteelHit, SteelBlock, SteelFalls, SteelSign
 }
 
@@ -52,6 +55,9 @@ public static class Cues
         new(Cue.AngelHeaven, 1, -3, .5f, 3, 0, 3), new(Cue.AngelFall, 2, -4, .3f, 3, 0, 2),
         new(Cue.Opening, 1, -8, 5, 2, 0, 3.2f), new(Cue.Embark, 1, -6, 1, 2, 0, 1.4f), new(Cue.Wave, 2, -9, 1, 2, 0, .8f), new(Cue.Boss, 1, -4, 2, 3, 0, 2.2f),
         new(Cue.Danger, 1, -8, 15, 2, 0, .9f), new(Cue.LastFoe, 1, -9, 3, 2, 0, .8f), new(Cue.RoundWon, 1, -8, 1, 2, 0, 1.2f),
+        new(Cue.SevBlade, 3, -10, .08f, 0, .05f, .35f), new(Cue.SevParry, 2, -7, .2f, 2, .03f, .7f), new(Cue.SevCut, 1, -5, .3f, 2, .02f, .8f), new(Cue.SevStance, 1, -8, .5f, 2, 0, 1.4f), new(Cue.SevSheathe, 1, -7, .5f, 3, 0, .7f), new(Cue.SevSever, 1, -2, .5f, 3, 0, 1.6f),
+        new(Cue.IsvAxe, 3, -9, .09f, 0, .05f, .4f), new(Cue.IsvShards, 2, -8, .15f, 1, .05f, .6f), new(Cue.IsvHaul, 1, -7, .5f, 2, .02f, .6f), new(Cue.IsvHauled, 1, -9, .5f, 2, .02f, .7f), new(Cue.IsvRing, 1, -6, .5f, 3, 0, .8f), new(Cue.IsvTurn, 2, -7, .2f, 2, .03f, .45f), new(Cue.IsvCrash, 1, -1, .5f, 3, 0, 1.8f),
+        new(Cue.NashStar, 3, -10, .12f, 0, .05f, .5f), new(Cue.NashCall, 2, -15, .2f, 0, .04f, .5f), new(Cue.NashDark, 1, -7, .5f, 2, 0, .9f), new(Cue.NashDraws, 1, -9, .5f, 2, 0, 1.6f), new(Cue.NashBurst, 1, -4, .5f, 3, 0, 1.3f), new(Cue.NashNight, 1, -6, .5f, 3, 0, 1.6f), new(Cue.NashStarburst, 3, -6, .1f, 2, .05f, .6f), new(Cue.NashDawn, 1, -5, .5f, 3, 0, 1.6f), 
         new(Cue.SteelHit, 4, -11, .10f, 0, .06f, .35f), new(Cue.SteelBlock, 3, -10, .12f, 1, .05f, .4f), new(Cue.SteelFalls, 3, -9, .15f, 1, .05f, .8f), new(Cue.SteelSign, 1, -13, 1, 1, .02f, .7f)
     };
 
@@ -119,7 +125,9 @@ public static class Cues
             Job.Warrior => s.pose is "linkick" or "linlow" or "linside" or "linknee" ? Cue.LinKick : Cue.LinPunch,
             Job.Healer => Cue.CelestiaHit,
             Job.Assassin => s.great ? Cue.LielleFall : s.single ? Cue.LiellePierce : Cue.LielleBlade,
-            _ => null          // the heroes who are not in the game yet have no sounds
+            Job.Knight => s.name == "sever" ? null : s.basic && s.far == Hero.DrawnFar ? Cue.SevCut : Cue.SevBlade,
+            Job.Frost => s.name is "ice shards" or "frost ring" ? null : Cue.IsvAxe,
+            _ => null          // Nashira's stars sound by themselves (Moves)
         };
     }
     /// <summary>What a landed blow of Evamor sounds like. None: its move sounds by itself when it lands (Moves), also when it meets nobody.</summary>
@@ -129,10 +137,27 @@ public static class Cues
         if (s.pose is "behind" or "maul") return s.pose == "maul" ? Cue.WolfMaul : Cue.EvaWeak;
         return hero.Form switch { Form.Wolf => Cue.WolfBite, Form.Spear => Cue.AngelSpear, Form.Bow => Cue.AngelHit, _ => hero.half == Hero.Half.Eva ? Cue.EvaBlade : Cue.MorHit };
     }
-    /// <summary>What a move of Evamor sounds like (Design/EVAMOR.md, "Names of the moves") and how many seconds after its beginning. lands: seconds until the blow falls or the dash arrives. False: it has no sound of its own, only its blow has one.</summary>
-    public static bool Moves(string move, float lands, Action<Cue, float> play)
+    /// <summary>What a move of a hero sounds like and how many seconds after its beginning. hero: the class of who acts, none: one of Evamor's forms (Design/EVAMOR.md, "Names of the moves"), whatever class that form is.
+    /// lands: seconds until the blow falls or the dash arrives. False: it has no sound of its own, only its blow has one.</summary>
+    public static bool Moves(Job? hero, string move, float lands, Action<Cue, float> play)
     {
         void At(Cue cue, float when = 0) => play(cue, Mathf.Max(0, when));
+        if (hero == Job.Knight)          // Severine (HeroBlade.cs)
+        {
+            switch (move) { case "parry": At(Cue.SevParry); break; case "stance": At(Cue.SevStance); break; case "sheathe": At(Cue.SevSheathe); break; case "sever": At(Cue.SevSever); break; default: return false; }
+            return true;
+        }
+        if (hero == Job.Frost)          // Isveig (HeroFrost.cs)
+        {
+            switch (move) { case "shards": At(Cue.IsvShards, lands); break; case "haul": At(Cue.IsvHaul); break; case "hauled": At(Cue.IsvHauled); break; case "ring": At(Cue.IsvRing); break; case "turn": At(Cue.IsvTurn); break; case "crash": At(Cue.IsvCrash, lands); break; default: return false; }
+            return true;
+        }
+        if (hero == Job.Mage)          // Nashira (HeroNight.cs)
+        {
+            switch (move) { case "point" or "sweep": At(Cue.NashCall); break; case "star": At(Cue.NashStar); break; case "dark": At(Cue.NashDark); break; case "draws": At(Cue.NashDraws); break; case "bursts": At(Cue.NashBurst); break; case "burst": At(Cue.NashStarburst); break; case "dawn": At(Cue.NashDawn); break; default: return false; }
+            return true;
+        }
+        if (hero != null) return false;
         switch (move)
         {
             case "dash": At(Cue.EvaDash); break; case "parry": At(Cue.EvaParry); break; case "doom": At(Cue.EvaDoom, lands - .34f); break;          // its iron shuts .34 s after it begins
@@ -148,8 +173,8 @@ public static class Cues
     }
     /// <summary>What a change of form sounds like. The angel's own begins with a leap, which has its sound.</summary>
     public static Cue? Forms(Form old, Form now) => now == Form.Wolf ? Cue.WolfForm : now == Form.Sister && old > Form.Sister ? old == Form.Wolf ? Cue.WolfSmoke : Cue.AngelSwap : null;
-    /// <summary>What a hero's ultimate begins with. The heroes who are not in the game yet have none.</summary>
-    public static Cue? Ultimate(Job job) => job switch { Job.Warrior => Cue.LinLeap, Job.Healer => Cue.CelestiaCall, Job.Assassin => Cue.LielleGone, _ => null };
+    /// <summary>What a hero's ultimate begins with. Severine's and Isveig's begin with a move of their own (Moves).</summary>
+    public static Cue? Ultimate(Job job) => job switch { Job.Warrior => Cue.LinLeap, Job.Healer => Cue.CelestiaCall, Job.Assassin => Cue.LielleGone, Job.Mage => Cue.NashNight, _ => null };
 
     /// <summary>The loudest point that may leave the game, 0..1: 1 dB below the top.</summary>
     public const float Limit = .89f;

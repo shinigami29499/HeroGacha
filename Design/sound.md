@@ -172,6 +172,27 @@ Sound redesign, 30 December 2026. These are tones, so that they stand clear of t
 | `Danger` | a living hero's health becomes low; not again for 15 s | a heart that beats twice and two notes a half step down; quiet, not a siren | 0.9 | -8 | 1 |
 | `LastFoe` | only one enemy is left and no more are coming; once a round | a small clear sign, two high notes upwards | 0.8 | -9 | 1 |
 | `RoundWon` | a round is won and the fight goes on | two notes of the tune upwards over a low harp | 1.2 | -8 | 1 |
+| `SevBlade` | a cut of Severine lands, also her cut back after a parry | thin and quick: one clean slice with a short bright edge, lighter than Eva's shears | 0.35 | -10 | 3 |
+| `SevParry` | Severine turns a blow or a shot aside | one high, pure strike of a thin blade that keeps singing, clearer and higher than Eva's | 0.7 | -7 | 2 |
+| `SevCut` | the drawn cut after three parries lands | a heavier cut: the blade leaves its sheath and lands in one piece | 0.8 | -5 | 1 |
+| `SevStance` | her skill: she sets her stance and calls the enemies | steel set down and one calm low bell; still, not loud | 1.4 | -8 | 1 |
+| `SevSheathe` | her ultimate begins: the blade goes back and she waits | a short drawn breath of steel that rises and stops | 0.7 | -7 | 1 |
+| `SevSever` | the one cut along the line lands | one flat, very fast slash, then a long bright ring over a deep blow | 1.6 | -2 | 1 |
+| `IsvAxe` | one of Isveig's axes lands | a short heavy chop with a chain's clink and a little frost | 0.4 | -9 | 3 |
+| `IsvShards` | an enemy she chilled falls and breaks | ice that bursts and rattles down, bright but small | 0.6 | -8 | 2 |
+| `IsvHaul` | her skill: both axes fly out on their chains | two heavy things whirring away, chain running behind them | 0.6 | -7 | 1 |
+| `IsvHauled` | the chains pull the hooked enemies to her | chains drawn tight and dragging, rough and low | 0.7 | -9 | 1 |
+| `IsvRing` | her ultimate begins: the chains start to circle | a cold wind gathering with chains in it | 0.8 | -6 | 1 |
+| `IsvTurn` | each turn of the two axes around her | one broad swing through freezing air | 0.45 | -7 | 2 |
+| `IsvCrash` | both axes strike the ground and everything near freezes | a deep blow, then ice cracking outward and falling | 1.8 | -1 | 1 |
+| `NashStar` | a star of Nashira lands | a small dull impact with one cold glass tone falling after it | 0.5 | -10 | 3 |
+| `NashCall` | she points and a star begins to fall | a thin soft whistle from above; hardly there | 0.5 | -15 | 2 |
+| `NashDark` | her skill: she opens a dark star | a low hollow tone that opens, with air turning inward | 0.9 | -7 | 1 |
+| `NashDraws` | the dark star drags the enemies in | a slow pull that grows: everything leans toward one point | 1.6 | -9 | 1 |
+| `NashBurst` | the dark star bursts | one deep soft thud that swallows, then a few glass sparks | 1.3 | -4 | 1 |
+| `NashNight` | her ultimate begins: night falls | the light goes: a slow falling chord of dark bells | 1.6 | -6 | 1 |
+| `NashStarburst` | the night stars on one enemy burst | a bright, hard crack of glass with weight under it | 0.6 | -6 | 3 |
+| `NashDawn` | her ultimate ends: the night is over | a last soft chord that rises and lets go | 1.6 | -5 | 1 |
 
 ## How the game mixes them
 
