@@ -59,7 +59,7 @@ They keep their names: the angel is Eva, and the wolf is Mor. Their titles stay 
 
 ### Their skills in the first design
 
-The owner's second design replaces these skills (29 December 2026, evening). The new names are the UI writer's. Until it ships, the game has the old ones. Agreed with the UI writer on 29 December 2026 (`0d8ee75c`). The passives of the three classes have no name yet, because the rules do not say what they do.
+The owner's second design replaces these skills (29 December 2026, evening). The new names are the UI writer's and stand in `Design/EVAMOR2_WORDS.md` (`claude/words-evamor2`). Until it ships, the game has the old ones. Agreed with the UI writer on 29 December 2026 (`0d8ee75c`). The passives of the three classes have no name yet, because the rules do not say what they do.
 
 | When | What | Name |
 | --- | --- | --- |
