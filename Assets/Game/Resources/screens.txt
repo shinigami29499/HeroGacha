@@ -155,6 +155,16 @@ set.volume = Main volume
 set.surround = Background sounds
 set.music = Music
 set.vibration = Vibration
+set.graphics = Graphics
+set.graphics.0 = Low
+set.graphics.1 = Medium
+set.graphics.2 = High
+set.graphics.3 = Ultra
+set.graphics.line.0 = Plainest look,\nleast battery
+set.graphics.line.1 = Balanced look\nand battery
+set.graphics.line.2 = Richer look,\nmore battery
+set.graphics.line.3 = Richest look,\nmost battery
+set.graphics.suits = Suits this\ndevice
 
 hint.story = Start here. Read a chapter, then win its fight to open the next one.
 hint.fight = Your heroes move and attack by themselves. You choose when to use their ultimates.
