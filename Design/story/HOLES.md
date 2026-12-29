@@ -147,3 +147,12 @@ I found nothing in Lin's, Celestia's or Lielle's background that contradicts the
 - **60. The spirit realm (Evamor) and the Lampless** are two places. Lost ones wander the first and are kept by the second.
 - **61. If magic woke the dark, is every hero doing harm?** Left open on purpose. It is Argenmere's argument and a good one for the story to weigh.
 - **62. The Gloam are not only beasts of old: the beasts of `ENEMIES.md` are Gloam too.** Their pages need no change.
+
+## Eleventh pass, 30 December 2026: worlds 2 and 3
+
+- **63. Lielle carried Celestia off and then frees her.** It follows the owner's own words: she cannot decide what to do. No text says what her mission was or who gave it.
+- **64. Celestia is human, and yet mornings are late while she is shut in.** The dawn's spirit is in her; a room that hides her light holds back part of the morning. Nobody in the story explains it, and Celestia does not know.
+- **65. Lin beats soldiers who are Celestia's own.** Nobody dies, and the Vigil then holds the stair for them.
+- **66. Nashira walks away.** A lie cannot be killed; the owner may bring her back, as a hero she is playable all along. A player who has her in the team meets her own self in chapter 20, which the story does not explain.
+- **67. The grey coat in the Still Town** suggests that the man in the grey coat has been below. It does not say that he is Faded or dead. **The owner's to tell.**
+- **68. The bosses** are now ours (`WORLDS.md`); `BOSSES.md` asked the owner for them.

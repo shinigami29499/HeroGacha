@@ -6,8 +6,9 @@ Held by: the Story lead session of worktree `admiring-cannon-b15af6`, branch `cl
 
 - [x] The owner: "create dark world. rise after first awoken. story for it". Written: **the Lampless** (`Design/story/DARKWORLD.md`, commit `eb8cfe2e`), a new world page, Argenmere and Orisande as the owner described the two kingdoms, and the dark world through the twelve chapters. `check_story.py` "bad 0". Nothing seen in the game. Look note sent to the Design lead.
 - [ ] `world.txt` and `story.txt` need no code and can ship; `chapters.txt` and `scenes.txt` only with the code for twelve fights.
-- [ ] A worker is building that code on `claude/twelve-chapters` (base: the fight branch plus `claude/bright-guard`). Then: a second check of the saved progress by a worker that did not write it, and READY to the release lead.
 - [ ] UI writer: new `rule.N` lines for the new chapters. Design: the cult, grey ground, the places (`STORYMODE.md`).
+- **Three worlds** (owner: "make around 2-3 world. each wordl 7-12 chap"; `Design/story/WORLDS.md`): [x] World 1, chapters 1 to 12; [x] World 2, 13 to 21; [x] World 3, 22 to 30 (`Design/story/worlds/`). `check_story.py` checks all three and says "bad 0". None seen in the game.
+- **No fight code from this team** (coordinator): the Soldiers lead builds the chapters after the golden soldiers. The stopped worker's merged base, without chapter code, is `claude/twelve-chapters` `10211b8c`.
 
 Held by: Claude session "Story lead", since 29 December 2026, 21:40, from nobody (the Orca story lead wrapped up in the evening, when the owner moved the work to Claude). Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. Branch `claude/story-lead-5-166120`, cut from `claude/story-lead-2-d89135`; the newest commit of text before the takeover is `b05276e1`. No worker, program or monitor is running.
 

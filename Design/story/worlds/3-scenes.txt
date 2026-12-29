@@ -1,0 +1,125 @@
+// World 3, the scenes of chapters 22 to 30, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 22
+[before]
+! "Holiness," says the captain in gold, kneeling. "Please go home."
+Celestia (soft): I can't. A friend of mine is down there.
+Lin: Is she your friend now?
+Celestia (worried): Please stand aside. I don't want anybody hurt.
+! "Nor do we," says the captain, and locks his shield to the next.
+! The Vigil has sworn to die before the priestess goes down.
+[after]
+! "You could have gone past us the quick way," says the captain.
+Lin: There isn't a quick way I'd use.
+Celestia (soft): Will you keep the stair for us? And not die on it?
+! He thinks about it. "Until you come back, Holiness. However long."
+> The golden shields close behind them, facing the other way.
+
+## 23
+[before]
+Celestia (worried): It's so quiet. I can't even see the water.
+Lin (soft): Walk where I walk.
+Lin: They've seen the fire. All of them.
+! In the Lampless there is one light, and everything wants it.
+[after]
+Celestia (soft): You were frightened, weren't you?
+Lin: Yes.
+Celestia (surprised): You said yes!
+Lin (soft): Don't make it into something.
+> On the far shore a lamp post stands with no lamp, and then a gate.
+
+## 24
+[before]
+! "Come in," says a grey woman kindly. "I've laid a place."
+Lin (surprised): That's... our well. That's our door.
+Lin (sad): He took two spoons. It's half empty.
+Celestia (worried): Lin, there are tall people in the lane.
+! The Wickmen have come to carry the newcomers to bed for good.
+[after]
+Celestia (soft): Was it his coat?
+Lin (soft): It had his patch on the elbow. I sewed it.
+Celestia (glad): Then he came this way. And coats can be fetched.
+Lin (sad): ...Not today.
+> Beyond the roofs, something is glittering on bare branches.
+
+## 25
+[before]
+Celestia (surprised): Oh, look how many. They're all somebody's.
+Celestia (glad): Don't worry, little ones. I'm opening everything.
+Lin: That's going to be noticed.
+! The keepers of the orchard do not give back what has been taken.
+[after]
+Celestia (glad): There they go! Straight up, every one.
+Lin (soft): Is hers here?
+Celestia (worried): No. I looked twice. Hers isn't here.
+Lin: Then she still has it. Keep walking.
+> Behind them the branches are bare, and somebody very tall counts them.
+
+## 26
+[before]
+Lin (surprised): ...Cold. Why am I so cold?
+Celestia (worried): Your fire! It's gone out. Get behind me.
+Lin (angry): No.
+Lin (soft): Feet. All right. I hear you.
+! The Wickmen close in on a girl with nothing left but her stance.
+[after]
+Celestia (surprised): There! In your hand. A spark.
+Lin (soft): It was only listening.
+Celestia (soft): Listening to what?
+Lin: To see whether I'd manage.
+> Ahead, in one window, somebody is laying a table.
+
+## 27
+[before]
+Lielle (soft): Do I know you? You look like somebody I fooled.
+Lin: Lielle. That's your name. Lielle.
+Lielle (surprised): You mean it. How very odd of you.
+Lielle (sly): Well. If you're going to insist on my being someone...
+! The dark has come to fetch back what was nearly its own.
+[after]
+Lielle: I want it understood that the stair was a trick.
+Celestia (glad): It was a lovely trick.
+Lielle (sad): I didn't think anyone would come.
+Lin: You were wrong.
+> Lielle takes the second cup with her, and does not say why.
+
+## 28
+[before]
+Lin: You again.
+Celestia (worried): It's enormous. Have you met?
+Lin (sad): It came to the house. After he left.
+! The Eldest has waited a hundred years for this much warmth.
+[after]
+Lin (soft): Lie down. That's it. You're tired too.
+Celestia (soft): It looks almost peaceful.
+Lielle (sly): You do say goodnight to the strangest things.
+> The Eldest lays its head on the dead lamps and watches them go up.
+
+## 29
+[before]
+! "Stay," says the Lady Underneath softly. "Only stay. I am so cold."
+Celestia (soft): How long have you been sitting here by yourself?
+Lielle (angry): Don't. That's how it starts. I know that voice.
+Lin: Sleeve. I've got your sleeve.
+! Every Gloam on the hill rises to keep the dawn where it is.
+[after]
+Celestia (worried): She hasn't moved. She's only waiting.
+Lielle (soft): She'll wait until one of us is kind enough.
+Celestia (sad): I could be. I think I could be that kind.
+Lin: There's another way. Both of you stay here.
+> Lin walks on up alone, with her hand closed.
+
+## 30
+[before]
+Lin: I've brought you something. Put your hands down first.
+! The Lady does not know how to be given anything. She snatches.
+Lin (angry): All right. Stop first. Then you can have it.
+Celestia (worried): Lin, we're right behind you!
+! The last of her hosts stand between the ember and her hands.
+[after]
+Celestia (glad): It isn't going out. Look! It's staying warm.
+Lielle (surprised): You gave her some of yours? After all that?
+Lin (soft): It lights another. It isn't any less.
+Celestia (soft): Which way now?
+Lin (soft): ...Where there's salt.
+> Behind them, far below, one small light stays where it is.
