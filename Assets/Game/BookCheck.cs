@@ -100,13 +100,19 @@ public static class BookCheck
             Frames.Pretend = screen; string s = touch("settings"); yield return Calm(); var offer = Frames.Offered();
             var button = Hud.Area("settingsarea"); log.WriteLine($"settings, {s}: page {Hud.Page}, {offer.Count} frame rates {Say(Hud.Page == "settings" && offer.Count == (screen.Length > 1 ? 4 : 2))}");
             var names = new List<string> { "setbackarea", "numbers", "words", "shake", "keepon", "vibration" }; if (Sound.Ready) names.AddRange(new[] { "sound", "volume", "surround", "music" }); foreach (int rate in offer) names.Add("fps" + rate); for (int i = 0; Hud.Levels && i < Quality.Count; i++) names.Add("graphics" + i);
-            string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
+            names.AddRange(new[] { "setgroup0", "setgroup1", "setgroup2" }); string bad = ""; var met = new HashSet<string>();
+            for (int g_ = 2; g_ >= 0; g_--)          // each group by itself, the first one last, because the frame rates are pressed next
+            {
+                touch("setgroup" + g_); yield return Calm(); var here = names.FindAll(Hud.Seen); met.UnionWith(here); if (g_ > 0) yield return shot("settings-group" + g_);
+                for (int i = 0; i < here.Count; i++) { var a = Hud.Area(here[i]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {here[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < here.Count; k++) if (a.Overlaps(Hud.Area(here[k]))) bad += $" {here[i]} over {here[k]};"; }
+            }
+            foreach (string n_ in names) if (!met.Contains(n_)) bad += $" {n_} is nowhere;";
             log.WriteLine($"settings, {names.Count} places to touch{bad} {Say(bad == "")}");
             foreach (int rate in offer) { s = touch("fps" + rate); yield return null; log.WriteLine($"settings, {s}: the game draws {Application.targetFrameRate}, kept {Saved.Rate} {Say(Application.targetFrameRate == rate && Saved.Rate == rate)}"); }
             int level = Quality.Level; for (int i = 0; Hud.Levels && i < Quality.Count; i++) { s = touch("graphics" + i); yield return null; log.WriteLine($"settings, {s}: graphics level {Quality.Level} {Say(Quality.Level == i && PlayerPrefs.GetInt("graphics", -1) == i)}"); } if (Hud.Levels) Quality.Level = level;
-            bool n = Texts.Numbers, w = Texts.Words, sh = FollowCam.Shaking; string g = touch("numbers"), h = touch("words"), j = touch("shake"); yield return null; bool turned = Texts.Numbers != n && Saved.Numbers != n && Texts.Words != w && Saved.Words != w && FollowCam.Shaking != sh && Saved.Shake != sh; touch("numbers"); touch("words"); touch("shake"); yield return null;
+            bool n = Texts.Numbers, w = Texts.Words, sh = FollowCam.Shaking; touch("setgroup1"); yield return null; string g = touch("numbers"), h = touch("words"), j = touch("shake"); yield return null; bool turned = Texts.Numbers != n && Saved.Numbers != n && Texts.Words != w && Saved.Words != w && FollowCam.Shaking != sh && Saved.Shake != sh; touch("numbers"); touch("words"); touch("shake"); yield return null;
             log.WriteLine($"settings, {g}, {h}, {j}: turned, kept and back {Say(turned && Texts.Numbers == n && Texts.Words == w && FollowCam.Shaking == sh)}");
-            bool on = Saved.KeepOn; string turnedIt = "";
+            touch("setgroup0"); yield return null; bool on = Saved.KeepOn; string turnedIt = "";
             for (int i = 0; i < 2; i++) { bool was = Saved.KeepOn; turnedIt = touch("keepon"); yield return null; log.WriteLine($"settings, {turnedIt}: keep screen on {Saved.KeepOn}, sleep timeout {Screen.sleepTimeout} {Say(Saved.KeepOn != was && Screen.sleepTimeout == (Saved.KeepOn ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting))}"); }
             log.WriteLine($"settings, keep screen on as found {Say(Saved.KeepOn == on)}");
             Frames.Held = held; yield return shot("settings-" + offer.Count); Frames.Held = 0; s = touch("setback"); yield return Calm(); log.WriteLine($"settings, {s}: page {Hud.Page} {Say(Hud.Page == "pause")}");
