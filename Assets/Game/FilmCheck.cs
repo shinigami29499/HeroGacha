@@ -222,10 +222,12 @@ public static class FilmCheck
                     star.Stride_(pace, pace <= Pace.WalkFast ? 1 : 0); foreach (var to in new[] { home + Vector3.right * (side == 0 ? 6 : -6), home }) { star.Head_(to); for (int i = 0; i < 60 * 8 && Mathf.Abs(star.transform.position.x - to.x) > .75f; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture(); }
                     star.Stride_(0, 0); continue;
                 }
-                var act = Playground.Actions(who).Find(a => a.name.Equals(name, System.StringComparison.OrdinalIgnoreCase)); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
-                Begin(name); for (int i = 0; i < 12; i++) yield return Picture(); act.run(); for (int i = 0; i < 600 && Playground.Busy; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture();
+                var act = Button(name); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
+                Begin(name); for (int i = 0; i < 12; i++) yield return Picture(); act.run(); for (int i = 0; i < 600 && Playground.Busy; i++) yield return Picture(); for (int i = 0; i < 48; i++) yield return Picture();
             }
 
+            // Reactions such as "Stun" and "Heavy hit" stand on the common board only, but they work on whoever is the star.
+            Playground.Act Button(string name) { bool Named(Playground.Act a) => a.name.Equals(name, System.StringComparison.OrdinalIgnoreCase); return Playground.Actions(who).Find(Named) ?? Playground.Actions(who, true).Find(Named); }
             void Begin(string name) { if (scene != "") log.WriteLine($"{scene}: {shot} pictures"); scene = name + ", " + way + (view == 1 ? ", from the side" : ""); shot = tick = 0; Directory.CreateDirectory($"{folder}/{scene}"); }
             IEnumerator Back() { TouchPad.Demo = Vector2.zero; var star = Hero.Team[0]; star.Leave(1); star.Cleanse(); star.Renew(); star.Await(place); if (healer && Hero.Team.Count > 1 && Hero.Team[1].Alive) { Hero.Team[1].Leave(1); Hero.Team[1].Await(place + new Vector3(side == 0 ? 2.3f : -2.3f, 0, -1.2f)); } if (pair && Hero.Team.Count > 1 && Hero.Team[1].Alive) { Hero.Team[1].Leave(1); Hero.Team[1].Await(place + new Vector3(side == 0 ? -1.1f : 1.1f, 0, .2f)); } for (int i = 0; i < 75; i++) yield return null; }          // the camera comes after her
         }
