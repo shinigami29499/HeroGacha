@@ -1,0 +1,316 @@
+[
+ {
+  "name": "std-evamor",
+  "start": "stand-evamor",
+  "share": [
+   0.5
+  ],
+  "much": [
+   0.42,
+   0.52
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "2girls, sisters, original, mature female, adult, tall women, long legs, slender, small heads, full body, standing, head to toe, feet visible, very long hair, wavy hair, hair flowing, black hair, brown eyes, serious, white frilled headband, short black dress, loose frilled dress, off shoulder, bare legs, black shoes, holding a glowing white sword pointing down, other girl behind her, silver white hair, violet eyes, white dress, white spirit, lower body of white flame, ghost tail, holding arm, backlighting, rim light, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, looking at viewer, wide shot",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, glowing background, gradient background, green clothes, maid, apron, wings, halo, corset, shaded face, 3girls, extra legs, extra arms, tentacles, two swords"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-e_shadow",
+  "start": "ic-e_shadow",
+  "much": [
+   0.42
+  ],
+  "prompt": "no humans, a white spirit flame sheltered behind a black crescent shield, arrow breaking on the crescent, bright spark of impact, white petals, plain muted violet background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-e_half",
+  "start": "ic-e_half",
+  "much": [
+   0.42
+  ],
+  "prompt": "no humans, round medallion broken in two halves, black half with a pale lotus, white half blowing away as white flame, crescent of white light, white petals, plain muted violet background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-e_circle",
+  "start": "ic-e_circle",
+  "much": [
+   0.34
+  ],
+  "prompt": "2girls, sisters, mature female, adult, full body, standing, from afar, small figures, black hair and white hair, short black dress, white dress, inside one closed ring, ring of white flame and black flame, half white half black ring, plain muted violet background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, child, young, close-up, portrait, 3girls, maid, painterly, glossy, text, thick outlines"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-e_scale",
+  "start": "ic-e_scale",
+  "much": [
+   0.42
+  ],
+  "prompt": "no humans, balance scale, silver scale, white flame on one pan, black lotus on the other pan, tilted, plain muted violet background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background"
+ },
+ {
+  "name": "std-lin",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, toned, very long hair, scarlet red hair, single long braid, loose bangs, amber eyes, yellow eyes, narrow eyes, serious, stern, closed mouth, clear face, bright face, black sleeveless shirt, high collar, gold trim, brown leather corset, belt buckles, leather harness, leather bracers, long red coat skirt, layered skirt, high-low skirt, gold embroidered trim, red tassels, black shorts, black thigh wraps, brown leather boots, medium breasts, clenched fists, fighting stance, wide stance, brown leather boots, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, full body, standing, head to toe, feet visible, looking at viewer, wide shot",
+  "seeds": [
+   24
+  ],
+  "size": [
+   832,
+   1472
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, light particles, petals, glowing, gradient background, green clothes, green hair, sword, weapon, gloves, armor, smile, halo, staff, multiple braids, twin braids, horns, animal ears, red eyes, angry, dark skin, shoulder armor, pants, shaded face",
+  "share": [
+   0.5
+  ],
+  "start": "stand-lin",
+  "much": [
+   0.5,
+   0.6
+  ]
+ },
+ {
+  "name": "std-celestia",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, gentle smile, hopeful, closed mouth, clear face, bright face, head tilt, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, gold embroidery, navy blue wide belt, gold tassels, layered long skirt, white boots, medium breasts, holding long staff upright, staff with golden ring on top, crystal inside ring, other hand open palm up, white lily above hand, golden halo behind head, white lilies behind her, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, full body, standing, head to toe, feet visible, looking at viewer, wide shot",
+  "seeds": [
+   24
+  ],
+  "size": [
+   832,
+   1472
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, light particles, glowing, gradient background, green clothes, green hair, two staffs, sword, lantern, short hair, wings, evil smile, animal ears, black hair, dark hair, brown hair, cross, crucifix, nun, veil, shaded face",
+  "share": [
+   0.5
+  ],
+  "start": "stand-celestia",
+  "much": [
+   0.5,
+   0.6
+  ]
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-n_fist",
+  "start": "sk-n0",
+  "much": [
+   0.4
+  ],
+  "prompt": "no humans, close-up of a clenched fist on fire, burning fist, five fingers, brown leather vambrace, flames swirling around the forearm, flame, plain muted red background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, extra fingers, missing finger, glove, claws, black background, glossy, painterly"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-n_dome",
+  "start": "ic-n_dome",
+  "much": [
+   0.42
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, slender, small head, full body, fighting stance, wide shot, from afar, small figure, scarlet red hair, single long braid, black sleeveless shirt, brown leather corset, long red coat skirt, brown boots, clenched fists, inside a dome of fire, barrier of flames, arrow breaking on the barrier, bright spark, flame, plain muted red background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, child, young, close-up, portrait, sword, weapon, gloves, multiple braids, painterly, glossy, black background, smoke"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-n_step",
+  "start": "sk-n2",
+  "much": [
+   0.5
+  ],
+  "prompt": "no humans, close-up of one leg, brown leather boot, laced boot, belt buckles, kick, crescent of fire, trail of flames behind the foot, sparks, flame, plain muted red background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, hands, two boots, bare leg, high heels, black background, glossy, painterly"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-n_dragon",
+  "start": "ic-n_dragon",
+  "much": [
+   0.45
+  ],
+  "prompt": "no humans, eastern dragon made of fire, golden orange scales, horns, diving down, open mouth, ring of fire, fire bursting from the ground, impact, flame, plain muted red background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background, two dragons, wings"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-c_third",
+  "start": "ic-c_third",
+  "much": [
+   0.42
+  ],
+  "prompt": "no humans, large white lotus flower, glowing petals, beam of light from above, two small stars of light, soft dawn sky background, gradient from periwinkle to peach, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-c_sanct",
+  "start": "ic-c_sanct",
+  "much": [
+   0.4
+  ],
+  "prompt": "no humans, giant white flower bud closed around golden light, two small silhouettes sheltered inside the flower, white petals, soft dawn sky background, gradient from periwinkle to peach, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-c_vow",
+  "start": "ic-c_vow",
+  "much": [
+   0.42
+  ],
+  "prompt": "no humans, golden halo ring with rays as a shield, white lotus inside, dark blade stopped by a bright star of light, sparks, soft dawn sky background, gradient from periwinkle to peach, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-c_return",
+  "start": "ic-c_return",
+  "much": [
+   0.42
+  ],
+  "prompt": "no humans, one hand reaching out to the viewer, open hand, five fingers, white sleeve, sun rays, holy light, white petals, soft dawn sky background, gradient from periwinkle to peach, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, extra fingers, missing finger, two hands, claws, long nails, glossy, painterly, text"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-w_water",
+  "start": "ic-w_water",
+  "much": [
+   0.42
+  ],
+  "prompt": "no humans, dark spear passing through a wall of water, concentric ripples, water rings, water drops, plain muted blue background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-w_current",
+  "start": "ic-w_current",
+  "much": [
+   0.45
+  ],
+  "prompt": "no humans, rapier with a white lily guard, blue grip, thin blade, water current spiraling around the blade, water, water drops, plain muted blue background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background, two swords"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-w_trust",
+  "start": "ic-w_trust",
+  "much": [
+   0.42
+  ],
+  "prompt": "no humans, round dark iron shield shattered into pieces, rapier with a white lily guard piercing its middle, bright star of light, shards flying, plain muted blue background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-w_smile",
+  "start": "ic-w_smile",
+  "much": [
+   0.42
+  ],
+  "prompt": "no humans, empty knight helmet, closed visor, dark steel, white lily on the helmet, one curved crescent slash of water in front, white petals, plain muted blue background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background, eyes, two helmets"
+ }
+]

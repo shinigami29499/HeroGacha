@@ -48,6 +48,9 @@ public static class RowCheck
         }
         else log.WriteLine("row, ultimate sent by hand: not judged, nobody in the team can choose a place");
         // Evamor: both squares are ultimates, each explains its own and a short touch calls exactly that one; first of both sisters, then of each true form.
+        // The saved team of the checks has no Evamor: for her part a mixed team with her in it, the normal team again after it.
+        var mix = Arena.Mix; bool brought = !Hero.Team.Exists(h => h.half == Hero.Half.Eva);
+        if (brought) { Arena.Mix = new[] { Job.Supporter, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer }; Arena.Mixed = true; Arena.Restart(); for (int f = 0; f < 6; f++) yield return null; for (float s = 0; s < 10 && !Arena.Fighting; s += Time.unscaledDeltaTime) yield return null; yield return Wait(1); }
         if (Hero.Team.Find(h => h.half == Hero.Half.Eva) is { Twin: not null } eva)
         {
             int n = Hud.RowOf_(eva); var mor = eva.Twin;
@@ -65,6 +68,7 @@ public static class RowCheck
             foreach (var h in new[] { eva, mor }) if (!h.Alive) h.Rise(1, false);
         }
         else log.WriteLine("row, Evamor: not judged, she is not in the team");
+        if (brought) { Arena.Mix = mix; Arena.Mixed = false; Arena.Restart(); for (int f = 0; f < 6; f++) yield return null; for (float s = 0; s < 10 && !Arena.Fighting; s += Time.unscaledDeltaTime) yield return null; }
         // The strength of the dome: both bars there while it stands, the same share, gone after it; a finger on it explains it.
         // A warrior is made free for it: nobody starts another ultimate, no lightning, one who is down gets up, and the enemies are kept away from her until the ultimate just tried and every stun are over.
         Hero lin = null; Foe by = null; Hero.Plain = true; int sky = Weather.Kind; Weather.Set(0);

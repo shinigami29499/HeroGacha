@@ -1,0 +1,34 @@
+[
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-n_fist2",
+  "start": "ic-n_fist",
+  "much": [
+   0.42
+  ],
+  "prompt": "no humans, close-up of a clenched fist on fire, burning fist, five fingers, brown leather vambrace, flames swirling around the forearm, flame, plain muted red background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, face, head, extra fingers, missing finger, glove, claws, black background, glossy, painterly"
+ },
+ {
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "name": "ic-n_dragon2",
+  "start": "ic-n_dragon",
+  "much": [
+   0.34
+  ],
+  "prompt": "no humans, eastern dragon made of fire, golden orange scales, horns, diving down, open mouth, ring of fire, fire bursting from the ground, impact, flame, plain muted red background, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "1girl, person, hands, glossy, shiny, painterly, 3d, text, letters, frame, border, blurry, thick outlines, extra objects, busy background, two dragons, wings"
+ }
+]
