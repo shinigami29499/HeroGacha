@@ -83,7 +83,7 @@ public partial class Hud
 
         void Choice(float x, float y, float w, string place, string sign, string word, Color tone, bool on, Action act)
         {
-            const float h = 100; var r = At(all, x, y, w - 1, Finger); places[place] = r; float top = (Finger - h) / 2; var back = At(r, 5, top, w - 11, h); if (on) Flat(At(back, 0, 5, w - 11, h), A(tone, .45f)).Capsule(h / 2).Soft(20); Flat(back, on ? tone : A(Color.white, .75f)).Capsule(h / 2);
+            const float h = 96; var r = At(all, x, y, w - 1, Finger); places[place] = r; float top = (Finger - h) / 2; var back = At(r, 5, top, w - 11, h); if (on) Flat(At(back, 0, 5, w - 11, h), A(tone, .45f)).Capsule(h / 2).Soft(20); Flat(back, on ? tone : A(Color.white, .75f)).Capsule(h / 2);
             var ink = !on ? Ink : tone.maxColorComponent > .9f && tone.g > .6f ? Ink : Color.white; float size = Mathf.Min(30, 30 * (w - 104) / Wide(word, 30)), own = 44 + 12 + Wide(word, size), from = (w - 11 - own) / 2; Sign(At(back, from, (h - 44) / 2, 44, 44), sign, on ? ink : tone); Word(At(back, from + 56, 0, w, h), word, (int)size, ink, thick: true, dark: false); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), act);
         }
     }
