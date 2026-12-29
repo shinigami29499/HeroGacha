@@ -6,6 +6,8 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 
 **Coordinator:** Claude session `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f` (branch `claude/heuristic-albattani-9b5380`), since 29 December 23:59, on "continue", from `local_a4b52b19-3a37-4872-af5c-d1177acc397a`.
 
+**At work:** Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6` (30 December, 00:05). The owner repeated: up to three Unity editors at once.
+
 **Plan the owner agreed ("Start"):**
 
 1. Release 1.30 first, with one fresh Release lead (Sonnet 5.6, medium): the ready work below, one Unity run without a window. Lin's new body, the new faces and the graphics settings go in only if they pass.
