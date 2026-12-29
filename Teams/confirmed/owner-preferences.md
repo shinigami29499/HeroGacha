@@ -43,6 +43,8 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 ## Sessions
 
+- **Harder leads run higher** (owner, 29 December 2026: "it is okay for some hard core lead to use higher model and effort", then chose the coordinator's pick): Fight, Motion and Model leads on Opus 5.6, high; the other leads on Sonnet 5.6, medium. This stands over the table in WORKING.md, "Agent budget".
+
 - **Idle leads are ended** (owner, 29 December 2026: "yeah end lead when they idle for a long time. no need to ask. bring them up wheneded"). The coordinator ends the process of a lead idle about 20 minutes, with its work saved and no job running, and wakes it with a message when there is work.
 
 ## Heroes
