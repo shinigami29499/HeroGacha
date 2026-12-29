@@ -40,17 +40,16 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 - **The update, short:** Lin is born weak, dies saving her brother from a house fire and is revived by the spirit of the first flame. Her family dies in an attack of the Unquiet (to be renamed); a cult takes her for sacrifice; an unnamed man saves and trains her, then leaves. She never ages, never kills. She saves young Celestia's village; years later Celestia, of the yellow kingdom, travels with her; Lielle of the silver kingdom joins under pretence and takes Celestia; Lin goes after. The story stops there for now.
 - **In the game:** still the old eight chapters and hero stories.
 - **Written, not in the game:** `claude/cranky-gould-fc1df7` (`f36e50a6`, `40ab5d05`): the lore folded in, story mode rebuilt as 12 chapters, the enemy renamed **the Gloam**. Needs Fight (4 more fights, people as enemies, beaten ones flee), Design (cult, silver soldiers, places), UI writer (chapter lines). The Story lead's readings: `Design/story/OURS.md` 97 to 112.
-- **Name:** Afterquiet was the coordinator's pick; it was made for the old enemy name, so it is open again.
+- **Owner's answers, 30 December:** Lielle's mission is unknown ("lielle's mission is unknow"), so no text says what it was. The game gets a new name that fits the Gloam (the Story lead picks it and it ships; package id and signing stay).
 
 ## Waiting for the owner
 
-- Empty the recycle bin on `E:` (13 GB)? It cannot be undone.
 - The `nanobanana` picture tool has no key (`GEMINI_API_KEY` is not set). Not urgent: card art and face sheets are made in Google Flow (owner: "use google flow built in or cic").
 - "Unquiet motion": the monsters or the plain grey body?
 - A try of 1.30 on the phone, the new healing sound included.
 - Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life?
 - The newer line about the heroes' ages for CLAUDE.md (`claude/elastic-antonelli-8d5ed8`).
-- May `Assets/UnityChan` (142 MB, only on this PC) be deleted? May `C:\Users\hangu\.claude\old-chats-2026-12-28` (2.6 GB) be erased? Neither can be undone.
+- Kept, not asked again unless space runs short (owner, 30 December, chose only the recycle bin): `Assets/UnityChan` (142 MB, only on this PC) and `C:\Users\hangu\.claude\old-chats-2026-12-28` (2.6 GB).
 
 ## Later, not started
 
