@@ -61,8 +61,8 @@ public partial class Hud
     void Gallery()
     {
         inStory = false; bool fresh = Page != "heroes"; var glass = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor, Lone);
-        if (!gallery || framed != glass) { EndStage(); Forget("heroes", ref gallery); framed = glass; roster = null; hung = default; teamAll = Hall("Heroes", out gallery); if (!Lone) Field(teamAll); Header(teamAll, "back", "Heroes", () => Open(Back_("heroes"))); galleryBack = places["back"]; fresh = true; }
-        Roster(); if (!Lone) Lined(fresh);
+        if (!gallery || framed != glass) { EndStage(); Forget("heroes", ref gallery); framed = glass; roster = null; hung = default; teamAll = Hall("Heroes", out gallery); if (!Lone) Field(teamAll); Header(teamAll, "back", "Heroes", () => Open(Back_("heroes"))); galleryBack = places["back"]; teamChips = Lone ? null : At(teamAll, TeamsX, 0, FieldX + FieldW + 30 - TeamsX, Finger); fresh = true; }
+        Roster(); if (!Lone) { Lined(fresh); Teams_(); }
     }
 
     /// <summary>The right side: which heroes are seen, and the heroes themselves. Made anew only when something of it has changed; the field stays.</summary>

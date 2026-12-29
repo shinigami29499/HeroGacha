@@ -347,7 +347,7 @@ public static class BookCheck
             for (int i = 0; i < taps.Count; i++)
             {
                 var a = Hud.Area(taps[i].name); float least = rows.Contains(taps[i].name) ? Hud.TouchRow : Hud.Touch; if (Mathf.Min(a.width, a.height) < least * Hud.Unit - .5f) bad += $" {taps[i].name} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};";
-                var s = taps[i].seen; var inner = Rect.MinMaxRect(s.xMin + 1, s.yMin + 1, s.xMax - 1, s.yMax - 1); for (int k = i + 1; k < taps.Count; k++) if (inner.width > 0 && inner.height > 0 && taps[k].seen.width > 2 && taps[k].seen.height > 2 && inner.Overlaps(taps[k].seen)) bad += $" {taps[i].name} over {taps[k].name};";
+                var s = taps[i].seen; var inner = Rect.MinMaxRect(s.xMin + 1, s.yMin + 1, s.xMax - 1, s.yMax - 1); for (int k = i + 1; k < taps.Count; k++) if (inner.width > 0 && inner.height > 0 && taps[k].seen.width > 2 && taps[k].seen.height > 2 && inner.Overlaps(taps[k].seen)) bad += $" {taps[i].name} over {taps[k].name} ({s} and {taps[k].seen});";
                 var p = Hud.Area("playpanel"); if (s.xMin > p.xMin && (s.yMin < p.yMin - 1 || s.yMax > p.yMax + 1 || s.xMax > p.xMax + 1)) bad += $" {taps[i].name} past the board;";
             }
             log.WriteLine($"playground screen, {who}, {name}: {taps.Count} places to touch{bad} {Say(bad == "" && taps.Count > 12)}"); yield return shot($"play-{who}-{name}");

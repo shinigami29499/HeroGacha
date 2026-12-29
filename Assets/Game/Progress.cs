@@ -115,7 +115,7 @@ public static partial class Progress
         {
             Load(); if (value == null) return; var list = new List<object>(); bool any = false;
             for (int i = 0; i < Amounts.Team.Length; i++) { string name = i < value.Length && value[i] is { } j && Stands(j) && !Twice(value, i, j) ? keys[(int)j] : null; any |= name != null; list.Add(name); }
-            if (!any) return; doc["team"] = list; Keep();
+            if (!any) return; var before = Team; doc["team"] = list; Touched(before, Team); Keep();
         }
     }
 
