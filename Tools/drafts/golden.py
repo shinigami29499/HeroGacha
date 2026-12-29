@@ -51,9 +51,11 @@ def turned_so(bone, rest, goal):
     def basis(a, b): a = a / np.linalg.norm(a); b = b - a * (a @ b); b /= np.linalg.norm(b); return np.stack((a, b, np.cross(a, b)), 1)
     M = basis(*map(np.array, goal)) @ basis(*map(np.array, rest)).T; body.put("J_Bip_" + bone, TO.T @ M @ TO)
 def quiet_hands(kind):
-    """The sheet's way of holding: the shield upright at his side, sword and mace out to the side and down, the spear upright."""
+    """The sheet's way of holding: the arms a little out from the body, the shield upright at his side, sword and mace out to the side and down, the spear upright."""
+    for k, m in (("L", 1.), ("R", -1.)):
+        turned_so(k + "_UpperArm", ((m, 0, 0), (0, 0, 1.)), ((m * .68, .0, -.73), (m * .73, 0, .68))); turned_so(k + "_LowerArm", ((m, 0, 0), (0, 0, 1.)), ((m * .34, -.40, -.85), (0, 0, 1.)))
     if kind == "goldguard":
-        turned_so("L_UpperArm", ((1., 0, 0), (0, 0, 1.)), ((.80, .02, -.60), (.60, 0, .80))); turned_so("L_LowerArm", ((1., 0, 0), (0, 0, 1.)), ((.45, -.89, -.05), (0, 0, 1.)))
+        turned_so("L_UpperArm", ((1., 0, 0), (0, 0, 1.)), ((.72, .02, -.69), (.69, 0, .72))); turned_so("L_LowerArm", ((1., 0, 0), (0, 0, 1.)), ((.45, -.89, -.05), (0, 0, 1.)))
         turned_so("R_Hand", ((-math.sin(1.0), -math.cos(1.0), 0), (0, 0, 1.)), ((-.90, -.30, -.30), (0, -.7, .7)))
     if kind == "goldspear": turned_so("R_Hand", ((-math.sin(.30), -math.cos(.30), 0), (0, 0, 1.)), ((-.03, -.05, 1.), (0, -1, 0)))
     if kind == "goldcaptain": turned_so("R_Hand", ((-math.sin(1.0), -math.cos(1.0), 0), (0, 0, 1.)), ((-.88, -.30, -.34), (0, -.7, .7)))
@@ -94,6 +96,22 @@ class Model:
         for c, h in enumerate(colours):
             base = np.array([int(h[k:k + 2], 16) / 255 for k in (0, 2, 4)]); dark, light = (base, base) if c in parts.PLAIN else (base * (.56, .52, .64), np.clip(base * (1.16, 1.16, 1.14) + .015, 0, 1))
             self.ramps.append(np.stack((dark, base, base, light)))
+    def paint(self):
+        """What looks up is light, what looks down and what lies close under something else is dark: the same sum as make_unquiet.py paints into the body."""
+        P = np.array(self.V, float); T = self.T; a, b, c = (P[T[:, i]] for i in range(3)); flat = np.cross(b - a, c - a); N = np.zeros_like(P)
+        for i in range(3): np.add.at(N, T[:, i], flat)
+        N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+        ways = np.array([(0, 0, 1), (.7, 0, .7), (-.7, 0, .7), (0, .7, .7), (0, -.7, .7), (0, -1, .15), (.9, -.3, .1), (-.9, -.3, .1)], float); ways /= np.linalg.norm(ways, axis=1, keepdims=True)
+        e1, e2 = b - a, c - a; lo, hi = np.minimum(np.minimum(a, b), c), np.maximum(np.maximum(a, b), c); open_ = np.full(len(P), .5)
+        for i, (p, n) in enumerate(zip(P, N)):
+            use = ways[ways @ n > .05]
+            if not len(use): continue
+            start = p + n * .006; near = ((lo < start + .22) & (hi > start - .22)).all(1); A, E1, E2 = a[near], e1[near], e2[near]
+            h = np.cross(use[:, None, :], E2[None]); det = (E1[None] * h).sum(2); ok = np.abs(det) > 1e-12; inv = np.where(ok, 1 / np.where(ok, det, 1), 0); sv = start - A
+            u = (sv[None] * h).sum(2) * inv; q = np.cross(sv, E1); v = (use @ q.T) * inv; t_ = (E2 * q).sum(1)[None] * inv
+            open_[i] = 1 - (ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t_ > 0) & (t_ < .22)).any(1).mean()
+        return np.clip(.16 + .30 * (N[:, 2] * .5 + .5) + .42 * open_ + .12 * P[:, 2] / P[:, 2].max(), .04, .96)
+
     def posed(self, pose, hands=False):
         body.pose(pose)
         if hands: quiet_hands(self.kind)
@@ -102,7 +120,7 @@ class Model:
             idx = sorted({c for f in shield_of(self) for c in self.s.F[f]}); e, w = np.array(self.s.at("L_LowerArm")), np.array(self.s.at("L_Hand")); mid = (e + w) / 2 + (.04, 0, 0)
             a = math.radians(25); o = np.array((0, math.cos(a), math.sin(a))); up = np.array(gold.UPRIGHT) - o * np.dot(gold.UPRIGHT, o); up /= np.linalg.norm(up); across = np.cross(up, o); q = np.array(self.s.V)[idx] - mid
             face = np.array((.28, -.96, 0)); face /= np.linalg.norm(face); side = np.cross((0, 0, 1.), face)
-            out[idx] = np.array((.42, -.06, .60)) + np.outer(q @ across, side) + np.outer(q @ up, (0, 0, 1.)) + np.outer(q @ o - .098, face)
+            out[idx] = np.array((.49, -.06, .60)) + np.outer(q @ across, side) + np.outer(q @ up, (0, 0, 1.)) + np.outer(q @ o - .098, face)
         return out
 
 def picture(m, P, way, wide, high, scale, mid, over=2):
@@ -112,7 +130,8 @@ def picture(m, P, way, wide, high, scale, mid, over=2):
     for i in range(3): np.add.at(N, T[:, i], flat)
     N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
     q = P - np.array(mid, float); X = W / 2 + q @ r * k; Y = H / 2 - q @ u * k; Z = q @ d
-    light = np.clip(.16 + .30 * (N[:, 2] * .5 + .5) + .42 * .62 + .12 * P[:, 2] / 1.6, .04, .96)
+    if not hasattr(m, "light"): m.light = m.paint()
+    light = m.light
     sun = d * .55 - r * .45 + np.array((0, 0, .75)); sun /= np.linalg.norm(sun)
     px = np.zeros((H, W, 3)) + np.array((.925, .925, .925)); depth = np.full((H, W), -1e9); who = np.full((H, W), -1)
     for j, t in enumerate(T):
@@ -187,6 +206,20 @@ def crossings(P, E, T):
         hit += bool((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)).any())
     return hit
 LEGS = ("UpperLeg", "LowerLeg", "Foot"); BODY_ = ("C_Hips", "C_Spine", "C_Chest", "C_UpperChest", "C_Neck", "C_Head")
+def nearest(A, B, cell=.05):
+    """The smallest distance between two clouds of points, looking only into boxes that could still hold a nearer pair."""
+    def boxes(X):
+        key = np.floor(X / cell).astype(int); order = np.lexsort(key.T); key, X = key[order], X[order]
+        cut = np.flatnonzero((np.diff(key, axis=0) != 0).any(1)) + 1; parts_ = np.split(X, cut)
+        return parts_, np.array([q.min(0) for q in parts_]), np.array([q.max(0) for q in parts_])
+    a, alo, ahi = boxes(A); b, blo, bhi = boxes(B); best = 9.0
+    gaps = [np.linalg.norm(np.maximum(0, np.maximum(blo - hi, lo - bhi)), axis=1) for lo, hi in zip(alo, ahi)]
+    for i in sorted(range(len(a)), key=lambda i: gaps[i].min()):
+        for j in np.argsort(gaps[i]):
+            if gaps[i][j] >= best: break
+            best = min(best, float(np.sqrt(((a[i][:, None, :] - b[j][None, :, :]) ** 2).sum(2).min())))
+    return best
+
 def clearance(kind, pose, shield):
     """shield: numbers of the faces that are the shield. Returns for legs and for trunk with head the smallest distance in metres and how many edges go through."""
     m = Model(kind) if isinstance(kind, str) else kind; P = m.posed(pose); s = m.s
@@ -194,15 +227,7 @@ def clearance(kind, pose, shield):
     out = {}
     for name, match in (("legs", lambda b: b.endswith(LEGS)), ("trunk and head", lambda b: b in BODY_)):
         corner = np.array([sum(v for b, v in w.items() if match(b)) > .5 for w in s.W]); T = m.T[corner[m.T].all(1) & ~on]; B = samples(P, T)
-        cell = {}
-        for p in B: cell.setdefault(tuple((p // .06).astype(int)), []).append(p)
-        cell = {k: np.array(v) for k, v in cell.items()}; best = 9.0
-        keys = np.array(list(cell)); boxes = (keys * .06, keys * .06 + .06)
-        for key in {tuple((p // .03).astype(int)) for p in A}:
-            a = A[(np.floor(A / .03).astype(int) == key).all(1)]; lo, hi = a.min(0), a.max(0); gap = np.linalg.norm(np.maximum(0, np.maximum(boxes[0] - hi, lo - boxes[1])), axis=1)
-            for i in np.argsort(gap):
-                if gap[i] >= best: break
-                q = cell[tuple(keys[i])]; best = min(best, float(np.sqrt(((a[:, None, :] - q[None, :, :]) ** 2).sum(2).min())))
+        best = nearest(A, B)
         E = lambda X: np.array(sorted({(min(a_, b_), max(a_, b_)) for t in X for a_, b_ in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0]))}))
         out[name] = (round(best, 3), crossings(P, E(St), T) + crossings(P, E(T), St))
     return out
@@ -223,6 +248,16 @@ def checks(m):
     print(f"  weapon: corners weighted to R_Hand alone {len(held)}, corners that share R_Hand with others {some}; along the weapon from the fist {u.max():.3f} ahead, {-u.min():.3f} behind")
     other = sorted({b for w in s.W for b in w if "R_Hand" in w and len(w) > 1 for b in w})
     if some: print("    shared with", other, "largest share of R_Hand there %.2f" % max(w.get("R_Hand", 0) for w in s.W if len(w) > 1))
+def build_(m):
+    """The width over the shoulder plates against the whole height, as seen from the front in the quiet stand of the pictures; and how near the plates come to the helmet."""
+    P = m.posed(QUIET, hands=True); s = m.s; pads = sorted({c for f in s.named["pads"] for c in s.F[f]}); own = [i for i, w in enumerate(s.W) if list(w) != ["R_Hand"]]
+    width = np.ptp(P[pads, 0]); tall = P[own, 2].max() - P[own, 2].min(); print(f"  width over the shoulder plates {width:.3f}, height to the top of {'the sunburst' if m.kind == 'goldcaptain' else 'the halo'} {tall:.3f}: {width / tall:.3f}")
+    on_h = np.isin(m.of, list(s.named["helmet"])); on_p = np.isin(m.of, list(s.named["pads"]))
+    poses = [("quiet", QUIET), ("guard", stance(m.kind)), ("guard breathed out", stance(m.kind, "Sink"))] + ([("block .80", blocking(.80)), ("block .77", blocking(.77))] if m.kind == "goldguard" else [])
+    E = lambda X: np.array(sorted({(min(a_, b_), max(a_, b_)) for t in X for a_, b_ in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0]))}))
+    for name, pose in poses:
+        P = m.posed(pose); Th, Tp = m.T[on_h], m.T[on_p]; best = nearest(samples(P, Tp, .006), samples(P, Th, .006))
+        print(f"  plates to helmet, {name}: {best:.3f}, edges through {crossings(P, E(Tp), Th) + crossings(P, E(Th), Tp)}")
 def reach(m):
     s = m.s; V = np.array(s.V)
     if m.kind != "goldguard": return
@@ -236,6 +271,6 @@ def reach(m):
 
 if __name__ == "__main__":
     models = [Model(k) for k in gold.GOLDEN]
-    for m in models: checks(m); reach(m); compare(m)
+    for m in models: checks(m); build_(m); reach(m); compare(m)
     small_(models)
     print("pictures in", OUT)
