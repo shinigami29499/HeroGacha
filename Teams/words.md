@@ -1,6 +1,22 @@
 # UI writer team
 
-Held by: the UI writer lead in the Claude app (branch `claude/ui-writer-2-3c9048`), since 28 December 2026, evening. It stands under the coordinator and has no worker open. The branch holds `claude/ui-writer` and `main` 1.21.
+Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
+
+## Patch lines of 1.26.1, sent to the Release lead (29 December)
+
+The six lines of 1.26 are in `notes.txt` on `main` word for word (checked).
+
+Certain (the first line has no heading and stands on top):
+
+- Sound: you now also hear rewards, level ups, a new hero, a lost fight, a falling giant and Lielle's attacks.
+
+## Heroes (heading in the notes)
+- Lielle: her skirt no longer collapses, and now hangs as it should.
+
+Only if they get in, also under Heroes:
+
+- Celestia: her four skills have new pictures.
+- Lin and Celestia: their card pictures are now sharper.
 
 The game is now named **Afterquiet** (the coordinator's pick; the owner asked for a new name). Player texts use that name. The package id, folders and file names keep the old one.
 
