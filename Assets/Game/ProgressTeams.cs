@@ -23,7 +23,7 @@ public static partial class Progress
     /// <summary>Another saved team becomes the one that fights. One with nothing saved begins as a copy of the team that was chosen. False: it is chosen already, or there is no such entry.</summary>
     public static bool ChooseTeam(int slot)
     {
-        Load(); int from = TeamAt; if (slot == from || slot < 0 || slot >= TeamsMost) return false;
+        Load(); int from = TeamAt; if (slot == from || slot < 0 || slot >= TeamsMost || locked || doc.TryGetValue("teams", out var t) && t is not List<object>) return false;          // nothing is saved: the columns would be kept without their team
         var next = SavedTeam(slot); var columns = Entry(slot) is { } e && e.TryGetValue("columns", out var c) ? c as List<object> : null;
         Store(from);
         if (next != null)
@@ -38,9 +38,10 @@ public static partial class Progress
     /// <summary>Writes the team that fights into its entry.</summary>
     static void Store(int slot)
     {
-        if (doc.TryGetValue("teams", out var t) != true || t is not List<object> all) doc["teams"] = all = new List<object>(); while (all.Count <= slot) all.Add(null);
+        if (!doc.TryGetValue("teams", out var t) || t is not List<object> all) doc["teams"] = all = new List<object>(); while (all.Count <= slot) all.Add(null);
         if (all[slot] is not Dictionary<string, object> entry) all[slot] = entry = new Dictionary<string, object>();
         var before = entry.TryGetValue("heroes", out var h) ? h as List<object> : null; var held = entry.TryGetValue("columns", out var c) ? c as List<object> : null;
+        if (doc.TryGetValue("team", out var raw) && raw is List<object> names && names.Exists(x => x is string) && !names.Exists(x => Named(x) != null)) return;          // nobody of the team that fights can be shown: what was saved stays
         var team = Team; var columns = Formation.Saved(); var heroes = new List<object>(); var places = new List<object>();
         for (int i = 0; i < columns.Length; i++) places.Add((long)columns[i]);
         for (int i = 0; i < team.Length; i++)
