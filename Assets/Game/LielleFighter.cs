@@ -7,7 +7,7 @@ public partial class Hero
     bool Fences => Frame.Blade != null;
     protected override Blow Own(in Strike s) { if (Armed) return Struck_(s); if (!Fences) return null; Frame.Blade.Struck = Time.frameCount; return LielleMoves.For(s).At(Right); }
     protected override Pose Resting => Fences ? LielleMoves.Stance.At(Right) : Armed ? Stands_(false) : base.Resting; protected override Pose Sunken => Fences ? LielleMoves.Low.At(Right) : Armed ? Stands_(true) : base.Sunken;
-    protected override Pose Winning => Fences ? LielleMoves.Won.At(Right) : Armed ? Elder ? EvamorMoves.EvaWon : EvamorMoves.MorWon : base.Winning;
+    protected override Pose Winning => Fences ? LielleMoves.Won.At(Right) : Armed ? Won_ : base.Winning;
     /// <summary>In victory her head leans towards the finger at her lips, the face lifted about 8 degrees and turned to us so that the slanted camera sees it, and she stands so for a moment longer.</summary>
     protected override Vector3 Glad => Fences ? new(-18, Right ? 88 : 64, Right ? -6 : 6) : base.Glad; float Cheers => 1.8f;          // long enough to be seen
     protected override bool Skims => Fences && (Rushing || Piercing);

@@ -77,7 +77,7 @@ public partial class Foe : Ranked
     }
 
     /// <summary>A block by chance: with the chance of the class, only inside its front angle.</summary>
-    public bool Guards_(Fighter by, in Strike s, float luck) => luck < Stats.Of(job).block && Inside(by, s, Stats.Of(job).angle);
+    public bool Guards_(Fighter by, in Strike s, float luck) => !Hero.Veiled(this) && luck < Stats.Of(job).block && Inside(by, s, Stats.Of(job).angle);
 
     /// <summary>Warriors and knights have a default block, with the chance of their class (Stats); plain enemies count as warriors, nobody else has one (owner, 28 December 2026). Against light blows only: heavy ones and fire go through. Then it strikes back at once.</summary>
     protected override bool Parry(Fighter by, Strike s, Vector3 point)
@@ -177,7 +177,7 @@ public partial class Foe : Ranked
         Safe = false; if (Eager) { Eager = false; if (!Stunned) Charge(); }
         Hero.Ring(this); if (!Dashing && Crushes_(Time.deltaTime)) return; if (Passer) { Pass_(); return; }
         if (Dashing) { if (Rush()) { Safe = job == Job.Assassin; return; } wait = job == Job.Assassin ? 0 : .1f; }
-        else if (!Stunned && (move == null || landed || Called) && StepIn()) { wait = .1f; return; }
+        else if (!Stunned && (move == null || landed || Needed) && StepIn()) { wait = .1f; return; }
         Relieve(); if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.45f, .65f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
         var hero = prey; if (!hero) return;
         var to = Flat(hero.transform.position - transform.position);
@@ -208,7 +208,7 @@ public partial class Foe : Ranked
             }
             if (Firm) { walk = Vector3.zero; runs = false; } if (runs) Head(walk); else Face(to);
         }
-        if (!Tick(walk)) return;
+        if (Hero.Veiled(this)) walk *= 1 - Hero.VeilSlow; if (!Tick(walk)) return;
         wait -= Time.deltaTime;
         if (Thrower && Close)
         {

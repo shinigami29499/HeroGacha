@@ -2,16 +2,16 @@
 
 Interface lead, 29 December 2026. The owner about the calculated sounds: "sound is really bad. continue to work on it". So the game gets real recordings. This is the list of what is needed. The code is ready for them: `Assets/Game/Cues.cs` holds the numbers of this list, `Assets/Game/Sound.cs` plays the files.
 
-**State:** all 38 sounds are cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`) and are in the game. The owner heard the first 28 in a clip and said on 29 December 2026: "Yes, put them in". The other ten (Lielle's five, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`, `Joined`) were silent in 1.26; the owner approved them on 29 December 2026 ("Sound approve . Go") and they play from 1.26.1. Which recording belongs to which moment, and what stays silent on purpose: `Design/sounds-list.md`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. The calculated tones of before are out of the game. The switch for those ten is `Cues.TenNew` in `Assets/Game/Cues.cs`.
+**State:** the first 38 sounds are cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`) and are in the game. The owner heard the first 28 in a clip and said on 29 December 2026: "Yes, put them in". The other ten (Lielle's five, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`, `Joined`) were silent in 1.26; the owner approved them on 29 December 2026 ("Sound approve . Go") and they play from 1.26.1. Which recording belongs to which moment, and what stays silent on purpose: `Design/sounds-list.md`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. The calculated tones of before are out of the game. The switch for those ten is `Cues.TenNew` in `Assets/Game/Cues.cs`.
 
 ## The feeling as a whole
 
 - Weight before brightness. A blow is a dull body with a short, soft attack; nothing whistles, rings on or crackles.
-- Each hero has her own material, so that a player knows with closed eyes who is striking: **Lin** is fist, cloth and fire. **Celestia** is breath, soft bells and light. **Lielle** is water and a thin blade.
+- Each hero has her own material, so that a player knows with closed eyes who is striking: **Lin** is fist, cloth and fire. **Celestia** is breath, soft bells and light. **Lielle** is water and a thin blade. **Evamor** is steel, a bowstring and dark air; in their true forms a wolf's throat, and wings with bells.
 - The Unquiet are stone and cloth, hollow inside, and always duller than the heroes. When one falls, the stone crumbles and its small light goes out last.
 - The crushing blow is the one sound that nobody may miss. It is the loudest, and nothing else sounds like it.
 - Menus are quiet, dry and short, like a fingertip on wood or paper. No beeps.
-- No music in this list, no speech, and no sound for burn and bleed.
+- No speech, and no sound for burn and bleed.
 
 ## How to read the table
 
@@ -54,6 +54,55 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 | `LielleGone` | her ultimate begins, she is gone | water closes over a stone; for a moment almost nothing | 0.6 | -6 | 1 |
 | `LielleFall` | the thrust of her ultimate lands | one long, cold cut with deep water under it | 1.4 | -2 | 2 |
 
+## Evamor
+
+The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut string and a cloak. The wolf is throat, teeth and hide, without any metal. The angel is the steel of a spear and a shield with bells inside it. Names in code marks are the moves of the Fight lead.
+
+### The two sisters
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `EvaBlade` | Eva's two white swords land | two bright cuts so close that they are almost one; steel, no water | 0.35 | -10 | 5 |
+| `EvaDash` | Eva dashes unseen (`dash`) | dark air drawn past the ear, gone before one can tell from where | 0.4 | -13 | 3 |
+| `EvaParry` | Eva turns a blow away (`parry`) | one clear ring of steel on steel, the brightest moment she has | 0.7 | -6 | 2 |
+| `EvaWeak` | her blow into the weak point from behind (`behind`) | a deep, single cut with a body falling after it | 0.7 | -5 | 2 |
+| `EvaDoom` | Black Veil begins (`doom`) | a rush, then iron that shuts: nobody leaves this place | 1.3 | -4 | 1 |
+| `MorShot` | Mor lets an arrow go | a gut string and a short breath of air | 0.35 | -15 | 4 |
+| `MorHit` | her arrow lands | a dull, small knock into cloth | 0.3 | -12 | 4 |
+| `MorMark` | the arrow that marks (`marked`) | the same string, lower, with one dark note that hangs over the target | 0.8 | -8 | 2 |
+| `MorAway` | Mor slips away (`away`) | a cloak turned round, quick and soft | 0.45 | -13 | 2 |
+| `MorVolley` | one of the three volleys (`volley1` to `volley3`) | many strings at once and a cloud of arrows leaving | 0.9 | -6 | 3 |
+| `MorVeil` | the black smoke spreads after the first volley | a heavy hiss that lies down on the ground | 1.8 | -8 | 1 |
+| `MorDark` | Call Her Down begins (`dark`) | a bow drawn slowly until it groans, then the string | 1.4 | -5 | 1 |
+
+### Mor's true form: the wolf
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `WolfForm` | Mor becomes the wolf | a breath that turns into a growl, then the howl over a deep push | 2.8 | -2 | 1 |
+| `WolfBite` | `bite` or `claw` lands | teeth and a throat, blunt and wet, no steel | 0.35 | -9 | 5 |
+| `WolfMaul` | `maul` lands, the enemy goes down | a heavy body thrown on the ground, the growl on top | 0.7 | -5 | 2 |
+| `WolfSmoke` | the wolf falls apart into smoke (`smoke`) | a soft hiss that is sucked away | 0.6 | -10 | 2 |
+| `WolfRend` | one strike of Night Hunt (`rend`) | cloth and hide torn, very quick; each one different | 0.3 | -7 | 4 |
+| `WolfHowl` | the howl (`howl`) | one clear, lonely howl; a second one answers from far away | 3 | -3 | 1 |
+
+### Eva's true form: the angel
+
+| Sound | When | How it feels | Seconds | Level | Files |
+|---|---|---|---|---|---|
+| `AngelLeap` | she takes the form and rises (`leap`) | two strokes of large wings and small bells that climb | 1.4 | -5 | 1 |
+| `AngelSlam` | she comes down (`slam`) | a deep blow with a chord of bells inside it, stones afterwards | 1.8 | -1 | 2 |
+| `AngelSpear` | her spear lands | a firm thrust with a short, high ring | 0.35 | -10 | 4 |
+| `AngelBash` | the shield strikes (`bash`) | a broad plate of metal against a body | 0.6 | -6 | 2 |
+| `AngelCone` | the wide blow in front of her (`cone`) | a long, round swing that cuts air | 0.6 | -8 | 2 |
+| `AngelSwap` | she changes between spear and bow (`swap`), or becomes a sister again | feathers and glass played backwards, two bells | 1 | -10 | 1 |
+| `AngelShot` | she lets an arrow of light go | a harp string and a trace of air | 0.35 | -15 | 4 |
+| `AngelHit` | her arrow lands | a small, warm spark | 0.4 | -12 | 3 |
+| `AngelBeam` | the arrow of light through a line (`beam`) | one straight, bright note that goes far away | 0.9 | -7 | 2 |
+| `AngelRain` | a volley rains down (`rain`) | many small strings falling from high to low | 1.3 | -7 | 2 |
+| `AngelHeaven` | Under Her Wings (`heaven`) | a wide, warm chord that opens like wings; calm, nothing can happen now | 3 | -3 | 1 |
+| `AngelFall` | the spear from heaven lands (`spear`) | one bright cut from above, then the ground | 2 | -1 | 2 |
+
 ## All heroes
 
 | Sound | When | How it feels | Seconds | Level | Files |
@@ -92,6 +141,19 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 | `Reward` | a gift, a letter or a mission is claimed | a few small, round things laid down on cloth | 1.2 | -10 | 2 |
 | `LevelUp` | a hero has become stronger | a warm swell with one clear tone on top | 1.6 | -8 | 1 |
 | `Joined` | a draw brings a new hero | glass that opens, a warm chord and five small bells that climb; the festive one of the menus | 2.6 | -5 | 1 |
+| `DrawWait` | recruiting: a small light floats in the dark | two far, soft bells and a breath of strings; it may come again every 4.5 s | 4 | -17 | 2 |
+| `DrawGather` | the light gathers | bells played backwards, growing until the very end | 1.2 | -9 | 1 |
+| `DrawCommon` | the light opens on a common result | two small bells, friendly, soon gone | 1.4 | -10 | 2 |
+| `DrawRare` | on a rare one | the first four notes of the home theme, with strings under them | 2.2 | -7 | 1 |
+| `DrawGreat` | on a great one, after 0.4 s of silence (`Sound.Breath`) | a deep, soft push, the whole tune climbing in bells, strings that stay | 3.6 | -3 | 1 |
+| `DrawCard` | one of ten small cards is turned | a page and one quiet harp note, never the same twice in a row, all notes agree | 0.4 | -14 | 5 |
+| `Tap` | a card, a tab or a filter is touched; `Press` stays for real buttons | a fingernail on thin wood, softer than a button | 0.07 | -19 | 3 |
+| `Tick` | a number counts up, about ten times in half a second | the smallest click; each one in a row is quieter | 0.04 | -21 | 4 |
+| `PageOpen` | a page opens | a leaf turned, no tone | 0.28 | -20 | 2 |
+| `PageBack` | a page goes back | the same leaf, slower and darker | 0.28 | -22 | 1 |
+| `HeroLift` | a hero is picked up on the team page | cloth and one light harp note | 0.3 | -16 | 2 |
+| `HeroSet` | the hero is set down | a wooden piece on a board and a low harp note | 0.3 | -14 | 2 |
+| `NoPlace` | the hero does not go there | a dull knock without a tone, not a buzzer | 0.22 | -16 | 1 |
 
 ## How the game mixes them
 
@@ -102,7 +164,8 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 - A limit keeps the sum of all sounds below the point where a phone distorts, at every volume.
 - The files go in with one channel at 32,000 samples a second, short ones as ADPCM, long ones as Vorbis (`Assets/Editor/SoundFiles.cs` sets this by itself).
 - Each finished sound is made clear by `Tools/sounds.py`: less of the muddy middle (around 320 Hz), more edge (around 3,500 Hz), and peaks are turned down softly instead of being bent.
-- Healing, rewards and the end of a fight use soft bells that the script works out itself (`chime:` in `Design/sounds.txt`), all from notes that agree with each other.
+- Every blow begins with a clear first instant (`SNAP` in `Tools/sounds.py`), made for what strikes: fist, blade, stone. Its strongest point lies within about 10 ms of the start.
+- Healing, rewards and the end of a fight use a recorded hand chime together with a harp string (`chime:` in `Design/sounds.txt`), all from notes that agree with each other.
 
 ## The surroundings
 
@@ -122,6 +185,23 @@ The owner on 29 December 2026 asked for "environment sfx". Soft loops lie under 
 - A change of place or weather fades one into the other in about two seconds.
 - The surroundings follow the sound switch, stop when the game goes to the background, and have their own volume in the settings (on top of the volume of the sound).
 - A loop is loaded only while it is heard.
+
+## The music
+
+The game's own soundtrack, Afterquiet. One tune goes through all of it: up from A to D, E and F sharp. The scores are text files in `Design/sound/music`; `Tools/music.py` plays them on recorded instruments (VSCO 2 CE and VCSL, both CC0). `Songs` in `Assets/Game/Cues.cs` says what plays where, `Assets/Game/Music.cs` plays it.
+
+| Where | What is heard |
+|---|---|
+| Title, home and its pages | home theme, 1:56, D major: piano alone, then flute, violin and strings, then piano alone again. It goes on where it was left |
+| Story talk, result | the same without its tune: slow piano, strings, harp |
+| Fight, between the rounds | fight theme, 1:16, B minor, the quiet layer: short cellos, plucked bass, hand drum, dan tranh |
+| Fight, a round at work | the full layer comes in on top: horn, violins, drums |
+| Fight, the round of a giant | a piece of its own, 1:05: the tune turned over, so that it falls; heavy drums, low strings, horn |
+| The fight has ended | the music goes, and the phrase of victory or defeat stands alone |
+
+- Under a great sound the music steps back like the surroundings; in the pause it is half as loud.
+- In a fight it lies about 11 dB under its file at the first volume, so that blows stay clear. By measurement only the button and a blow on the Fire Dome come close to being covered.
+- It has its own volume, `Saved.Music`, first value 0.7. The row in the settings is still to come from the Interface lead.
 
 ## Before a recording goes in
 

@@ -19,6 +19,85 @@ Decided by the owner, 28 December 2026: "Lielle is good". Say it lee-EL. "Lie" a
 
 Other names offered: Lilie, Lilura, Lilith, Liriope.
 
+### Her skills
+
+Chosen by the UI writer and agreed by the story lead, 28 December 2026. Checked against `OWNER.md`: water, the smile that never fades, the betrayal. The texts are the UI writer's (`Design/LIELLE_TEXTS.md` on `claude/ui-writer-2-3c9048`).
+
+| What | Name |
+| --- | --- |
+| First passive, evade | Like Water |
+| Skill | Silent Current |
+| Second passive, bleed | Broken Trust |
+| Ultimate | Parting Smile |
+| Passive of the class | Gathering Tide |
+
+The passive of the class carries a name in her own colour, as Last Ember does for the warrior and Gentle Flame for the healer.
+
+## The hero of two spirits: Evamor
+
+The owner's own idea of how the names should work, 29 December 2026: one name for the whole hero, which falls apart into a name for each of the two ("evelyn. white name eve, black lyn", as an example). **Evamor** is the coordinator's pick by that rule. Settled on 29 December 2026, together with who they are: "black girl again but young white and bigger old sist black". It splits exactly, as Evelyn does into Eve and Lyn.
+
+| | Name | Why |
+| --- | --- | --- |
+| Both together | **Evamor** (EV-a-mor) | It sounds close to "evermore", for two who will never part. Across the seam stands *amor*, love, which is there only while they are joined. It means the devotion of two sisters, never romance |
+| The black one, life, the older sister | **Eva** | The name goes back to the Hebrew for life. In the story death gives it to a child who has no name |
+| The white one, death, the younger sister | **Mor** | The beginning of the Latin *mors*, death: in the story she begins to say it and stops halfway; also a real name, in Hebrew "myrrh" |
+
+When one falls, the name on the health bar becomes the name of the one who still stands.
+
+"Mor" sounds like "more". So a line names her only where "more" would make no sense ("Mor always knows what to do"), and never where it would ("Mor... hold my hand"). Keep to this in every new line.
+
+A quick web search on 29 December 2026 found no game hero called Evamor. Eva is a common name, and other games have an Eva (*Hero Wars*, *Eternal Return*). From memory, and not checked, there is an American bottled water called Evamor. No trademark search was done.
+
+Earlier names, no longer used: Evyn and Nyve. For the few hours in which the black one was a brother: Evan, Evar, and Ever with Evermor. Also offered: Novie and Finnia (together Evenfall), Enid and Selah (together Twain).
+
+**Black is life and white is death.** We keep it this way round. Seeds wake in dark earth, and Eva guards what lives. White is the colour of mourning in much of Asia, and Mor is pure to look at and cunning. Best of all, it makes a story: people kneel to the wrong one.
+
+### Their true forms
+
+They keep their names: the angel is Eva, and the wolf is Mor. Their titles stay as well, and they suit the forms: **The First Breath** for the angel, **The Last Breath** for the wolf. If a form needs a word of its own beside the name, it is "the angel" and "the dark wolf".
+
+### Their skills in the first design
+
+The owner's second design replaces these skills (29 December 2026, evening). The new names are the UI writer's and stand in `Design/EVAMOR2_WORDS.md` (`claude/words-evamor2`). Until it ships, the game has the old ones. Agreed with the UI writer on 29 December 2026 (`0d8ee75c`). The passives of the three classes have no name yet, because the rules do not say what they do.
+
+| When | What | Name |
+| --- | --- | --- |
+| Together | Skill | Tipping Scale |
+| Together | Ultimate | Full Circle |
+| Together | Passive, Eva takes part of a blow | In Her Shadow |
+| Together | Passive, one falls | The Other Half |
+| Mor alone | Skill, the marks | Numbered Days |
+| Mor alone | Ultimate | Last Snow |
+| Eva alone | Skill, draws the enemies | Come and Try |
+| Eva alone | Ultimate | Sheltering Night |
+
+## The first mage: Nashira
+
+Final, 29 December 2026. The owner left the choice to the coordinator ("she is a dark element, but then u decide"), who took our pick.
+
+| Name | Meaning | Checked on 29 December 2026 |
+| --- | --- | --- |
+| **Nashira** (na-SHEE-ra) | A real star. The old Arabic name is mostly given as "bearer of good news", though not all scholars agree | No game hero found. A spirit in the *Dark-Hunter* novels has the name and, from memory, a queen in the novel *The Bone Season* |
+| **Hesper** (HES-per) | The evening star, the first light of every night | No hero of a known video game found. It is close to Vesper, which many games use |
+| **Syrma** (SEER-ma) | A real star; the name means the train of a robe, like her long coat | No game hero found |
+
+We keep Nashira. She is a lie, and her name promises good news; nothing could suit her better. (She was first picked for another story, in which people feared her without reason.) It was a quick web search, not a trademark search.
+
+**Title:** Nashira, **The Brightest Night**. A night that is bright is a lie, too, and she chose it herself.
+
+## The silver kingdom: Argenmere
+
+Owner, 29 December 2026: "Add story for silver kingdom name ur choice". Our choice is **Argenmere** (AR-jen-meer): from the Latin *argentum*, silver, and the old English word *mere*, a lake. The lake suits Lielle, whose chapter is called "Still Water", and the night sky in it suits Nashira, who taught her there.
+
+Three quick web searches on 29 December 2026 found nothing called Argenmere or Argentmere. No trademark search was done. A game called *Silver Palace* has been announced, with a city that one source calls Silvernia, so no text of ours says "Silver Palace". The kingdom may be called "the Silver Kingdom".
+
+## The second kingdom: Orisande
+
+Owner, 29 December 2026: "Lin com from village at border of 2 kingdom". The second kingdom is the land of the Holy Council. Our choice is **Orisande** (OR-i-sand), made up by us from *orison*, an old word for a prayer, with the ending of names like Melisande. It also begins like *or*, the gold of heraldry, beside *argent*, the silver in Argenmere. One quick web search the same day found nothing with this name; no trademark search was done.
+
+**The Holy Council** is the owner's own name and stays as it is. Lin's village has no name, and the ember spirit has none either.
+
 ## Lin and Celestia
 
 Owner, 28 December 2026: "Recommend other name for other 2". **Decided by the owner, 28 December 2026: "Keep current name".** Lin and Celestia stay. No more naming work. The tables below are the proposals that were offered.

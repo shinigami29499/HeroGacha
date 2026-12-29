@@ -57,6 +57,66 @@ The owner named them early on, but the new story does not place them. The world 
 
 **Question: are they still part of the world, and when do monsters first appear?**
 
+## Second pass, 29 December 2026: the two kingdoms and Lin's ember
+
+Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner. Numbers 10 to 12 and 15 are open.
+
+- **6. Which kingdom is Celestia's?** Her background has always said "high priestess of the kingdom", without a name. The owner named a silver kingdom and a Holy Council, and then spoke of "2 kingdom". Mended: the second one is the Council's land, Orisande, and it is Celestia's.
+- **7. Why did a peaceful world need assassins?** The world was at peace until a hundred years ago. Mended: the stair in the palace is only as old as the chaos.
+- **8. Why is the lantern of Celestia's own temple the last one,** when she set out from home? This was a hole in our own scenes. Mended: she first walked to the far end and lights the way back.
+- **9. Lielle and Celestia meet as strangers in chapter 3.** This holds: they come from two kingdoms, and the palace keeps Lielle secret. Our old idea that they had met at court has left `IDEAS.md`.
+- **10. Who paid Lielle for Celestia's life?** She was trained in the palace of Argenmere, and Celestia is the high priestess of its old enemy. So players will now suspect the palace. The text does not accuse it. **Question: is it the palace, somebody in the Council, or somebody else?**
+- **11. Celestia's own land fought in the war that took Lin's family.** Celestia and Lin were both too young to have a part in it, but Lin may not know it yet, and it could stand between them one day. **Question: do we use that later, or was it another war?**
+- **12. What does the Council know?** It keeps watch for the god of the prophecy and knows only the tale that everybody knows. It is only a hundred years old, so nobody in it was there. When the owner tells the later chapters, they must decide what the Council does then. Until then nothing more is written about it.
+- **13. The magic left the world, so how could an ember of the first fire remain?** Mended: it was too small to be missed, and it slept. What it was without magic was only a warm place in the ash.
+- **14. How can a blessing kill the one who raised her?** Mended: the ember meant well and did not know its own strength. This also explains the "!" line of chapter 6, in which the Unquiet want "the old fire that still glows where Lin's house stood". No scene had to be changed.
+- **15. Who lit the first fire?** The text only says that there was one. It must have been the gods or the goddess, and that touches the later chapters, so it stays unsaid. **Question for later: whose fire does Lin carry?**
+
+## Third pass, 29 December 2026: Evamor, the abandoned child
+
+- **16. Is Eva alive?** She was a child in the snow, and death came for her. The text leaves it open on purpose: she has never asked, and Mor is glad of it. **Question: does she live, or did she die that night?** It matters once her story is told further.
+- **17. "Basically world spirit, life and death", and now an abandoned child.** The owner's two texts differ, and the newer one counts. Mor is still the spirit of death. Eva is no longer the spirit of life: she is a human child whose name means life, and who keeps others alive. As a pair they are still black and white, life and death.
+- **18. A child, but she looks as old as Lin.** Mended: she grew up in the spirit realm, and Mor grew up behind her.
+- **19. Where is the spirit realm, and how do they come from there into a fight with Lin?** The text says only that the lost ones wander there. **Question: can everybody go there, or only these two?**
+- **20. If death became a little sister, who comes for everyone else?** She still does; she is only in no hurry, and her lines in the fight say the same. No text claims that people have stopped dying.
+- **21. Kindred,** the pair the owner names, belongs to League of Legends. They are also death in two bodies, a pale one and a dark one. Ours differ in what matters: two sisters, one of them a human child, a shield in place of a hunt, and a dream as the beginning. No text of ours uses a lamb, a wolf, a mask, a hunt, or the thought that death was lonely and split itself in two. The look belongs to the design lead.
+
+## Fourth pass, 29 December 2026: Celestia, the first dawn
+
+- **22. She was there when the gods fell.** The spirit of the first dawn has seen every morning since the beginning, and death has seen it too. So two of our heroes could know what really happened, and that touches the owner's secret. Held for now: Celestia does not know who she is, and Mor never speaks of the gods. **Question for later: does Celestia remember one day?** It would be a strong way into the later chapters.
+- **23. If the dawn became a girl, why does the sun still rise?** The spirit is not the sun, and the text does not say that anything is missing from the mornings. Nobody has to explain it.
+- **24. Whoever paid for Celestia's life may know what she is.** This makes number 10 weightier: a price on a priestess, or on the dawn? The text does not touch it.
+- **25. Every hero now carries something from the beginning of the world:** the first fire with Lin, the first dawn in Celestia, death beside Eva, the first kindness in Lielle, the first lie in Nashira. Answered by the owner on the same day. A new hero should have such a thing, too.
+- **Her title stays The Unfading Light.** "Dawn" is still kept out of it, because Leona of League of Legends is the Radiant Dawn.
+
+## Fifth pass, 29 December 2026: Nashira and Lielle
+
+- **26. "Lie, betray is what is best at", and now the reincarnation of kindness.** Both are the owner's words on Lielle. Mended: she lies so well because the sweetness is true, and she is the only one who does not know it. The scenes already carried this (the button in chapter 5, the blanket in chapter 7), so none had to change.
+- **27. How can kindness have killed so many people?** She believed her teacher. That explains it and does not excuse it, and no text says that she is without guilt. **Question for later: what does she do when she finds out what she is?**
+- **28. Who paid for Celestia's life (number 10)?** Players will now think of Nashira first: she knows Lielle, and she is betrayal itself. **It would be a good answer: the lie sends kindness out to kill the dawn.** The owner decides; no text says it.
+- **29. The first lie and the tale of the gods.** The owner's secret has to do with how that tale was retold. So no text may bring Nashira and the legend together, or a player could guess it. The page only says that the first lie was small and spared somebody's feelings.
+- **30. Nashira and Lielle can stand in the same team.** The game allows it. They have no lines for it yet; `MAGE.md` keeps two.
+- **31. In chapter 3 Lielle says that her father taught her the sword.** It is still a lie, and now the player can know whom she does not want to name.
+
+## Sixth pass, 29 December 2026: fifty years
+
+- **32. Lin would be about seventy, and she is drawn young.** Mended: the ember keeps her as she was that night (`OURS.md`, 69 to 71). It holds for her alone. If every awakened human stayed young, the first one of a hundred years ago would be alive today, and that belongs to the owner's draft.
+- **33. The others.** Celestia, Lielle and the war fit. Celestia was born when the chaos had already come, and is about twenty. Lielle is about as old, and the stair in the palace is older than she is. Nashira and Mor are spirits, and Eva grew up in the spirit realm. No text gives any of them a year.
+- **34. The war between the two kingdoms** was about sixty-five years ago, if it is the one that took Lin's family. The prophecy and the Holy Council were there already, so both could fight. It also makes number 11 easier: Celestia was not born yet. Nobody at the head of either kingdom today needs to have been in it.
+- **35. "Village was destroy", and before that "all the village turn their back on her".** Both stay true: the village falls in the night, and those who are left turn their backs in the morning. That the Unquiet did the breaking is ours. If her fire did it all, the chapter is darker, and the return in chapter 9 cannot take the guilt from her.
+- **36. Three heroes fight in a night in which Lin was alone.** Closed on 29 December 2026: the Fight lead lets Lin fight alone in that chapter. The line about lights beside her has left chapter 9.
+- **37. Texts that already speak of the first awakening:** the last two paragraphs of "The world" (in the owner's own first words) and the first paragraph of "Orisande". They stay until the owner's draft is here, and are read again then. The scene in which the first human awakened in the fourth court is gone.
+- **38. The lights of that night** are gone together with number 36.
+
+## Seventh pass, 29 December 2026, evening: the wolf and the angel
+
+- **39. The white spirit of death is a dark wolf in truth.** Mended: it has no face of its own, and those who are afraid see a wolf (`OURS.md`, 79).
+- **40. Kindred, once more (see 21).** Kindred of League of Legends is a pale figure with a bow and a dark wolf. A pale girl with a bow who becomes a dark wolf comes close to that, and people will say so. The wolf is the owner's word and stays. What keeps ours apart is the story and the look: two sisters and never a lamb, no mask on anyone, no hunt and no talk of prey, never the girl and the wolf side by side as a pair, and the wolf is Mor herself. No text of ours uses the words "hunt", "prey" or "lamb" for them. **The look has to do its part,** and the design lead has been told.
+- **41. Two heroes of light.** Celestia is the first dawn, and Eva's true form is the spirit of light. They differ: the dawn comes to everybody and goes again, and Eva's light stays with the one it guards. No text calls Eva a dawn or a morning.
+- **42. "Heaven" and angels.** The owner's skill calls on the power of heaven. In the first pass (5) angels were what is left of the servants of the gods, and that touches the later chapters. So no text says where Eva's light comes from. **Question for later: does it have to do with the gods?**
+- **43. If one sister dies, does she come back?** In a fight the rules decide. In the story the one who has fallen opens her eyes again, because one of them is death and the other cannot be kept by it.
+- **44. Is Eva alive (16)?** Still open on purpose. The angel may be the answer that Mor keeps from her, or it may not.
+
 ## The three backgrounds
 
 I found nothing in Lin's, Celestia's or Lielle's background that contradicts the legend or the secret.

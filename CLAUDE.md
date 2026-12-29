@@ -4,7 +4,7 @@ Separate Unity 6 game for Android. It is not part of the ShinigaCim app. "Hero G
 
 Read STATE.md first: what is going on right now and the next step. Then WORKING.md: how the sessions work together. START.md has what the owner wants, what failed before, and how the game is built.
 
-If the owner writes something like "continue" and your first message is not a brief from another session, you are the main session: follow "Picking up after a stop" in WORKING.md and go on without asking for anything to be set up.
+**"continue" starts everything** (owner, 29 December 2026). When the owner writes it in any chat that a brief did not start as a lead or worker, that chat becomes the main session (the coordinator), whatever it was doing, and runs the whole circuit without asking for anything to be set up. "wrap up" ends it. Both: WORKING.md, "Picking up after a stop".
 
 As the main session (the coordinator), start the leads that have work without asking (owner, 28 December 2026: "tell them to do their job. instead of asking me"), but never a top-level session. Limits: WORKING.md, "Starting sessions".
 

@@ -1,0 +1,20 @@
+[
+ {
+  "name": "stand-celestia-face",
+  "picture": "out/stand-celestia-ok.png",
+  "box": [
+   440,
+   250,
+   820,
+   630
+  ],
+  "much": [
+   0.28
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, plain green background, portrait, close-up, open eyes, gentle smile, closed mouth, head tilt, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff, tears"
+ }
+]

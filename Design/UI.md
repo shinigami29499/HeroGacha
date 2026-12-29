@@ -1,15 +1,34 @@
 # The whole interface
 
-## Small interface (owner, 29 December 2026): a lasting rule, it beats every size below
+## Shapes and motion (29 December 2026; counts before everything older in this file)
 
-Owner: "Also the ui is better. But i am the kind of guy who dknt like big ui, big font".
+The owner: "Not all stuff need to be sharp border box check all uu" and "Make the ui more alive. Onlick, bg motion stuff...". This replaces the straight cut corners of 27 December.
 
-- **The look stays, everything drawn is small:** text, panels, buttons, signs, bars, the controls of the fight and the numbers over the heads. More of the picture shows. When unsure between two sizes, take the smaller one that can still be read.
-- **One number sets it:** `Hud.Size` in `Assets/Game/HudSize.cs`, 0.8 now. The sheets of the interface are 1080 / Size units high, so every size in the code is a size in units and becomes smaller with this number. "Still too big" is 0.75, "a bit too small" is 0.85; nothing else has to change between 0.72 and 0.9.
-- **Pictures are not interface:** the drawing of a hero, the painted home and a whole card keep their size on the glass (a box with the scale 1 / Size, `Hud.Painted`).
-- **The finger does not shrink:** a place to touch is at least 132 of 1080 each way (48 dp on a 6 inch phone, `Hud.Touch`), a row of a list that is as wide as the list 108, also where the drawn button is smaller. In code: `Finger` and `RowOf` in units.
-- **Text has a floor:** what was at most 20 of 1080 stays as it is, everything else never falls under 20 (`Sized`). On a 6 inch phone that is about 7 dp, the least that can still be read, and only for labels. Text that is really read (story, help, skills) is about 23 to 30.
-- **What the room is used for:** air, a longer list or more of the picture, never larger panels.
+**The shapes, and no others:**
+1. **Nothing at all.** Words, signs and pictures stand on the background itself, kept apart by space. This is the first choice.
+2. **A soft fade** behind words that stand on a picture (`Ramp`), never a box.
+3. **A thin line** between two parts that would run together.
+4. **A soft plate** (`Round`), only for what is touched as a whole (a card, a tile) or read as one long text. No frame around it, no plate inside a plate.
+5. **Round ends** (`Capsule`) for buttons, switches, filters and small labels.
+6. **A small diamond** as the mark of the game: a dot of news, a divider, a rank. Never larger than a word is high.
+
+No chevrons. All corners are decided in one place, `Slab.Form`.
+
+**Motion** (`Assets/Game/HudLife.cs`, `Tap` in `Slab.cs`): what is touched gives way around its middle, springs back and lights up; the parts of a page rise to their places within half a second; numbers count; specks drift over the ground, a painted view drifts, a hero breathes. A button works from the first picture on. The motion behind a page runs at 30 pictures a second and stops with the switch "shake" in the settings.
+
+## Every size by its worth (owner, 29 December 2026): a lasting rule, it beats every size below
+
+This replaces the rule "Small interface", which made everything smaller by one number. The owner, in this order: "i am the kind of guy who dknt like big ui, big font"; then, on the hero page on their phone, "This look pretty bad. I think part of the request to have smaller ui and font kind break the beatiful ui of some screen"; then "Some can be bigger, some shoul same, some small. Not the whole request is scale down".
+
+- **For every thing on every page choose bigger, the same or smaller by what it is worth there.** Large: the hero, the name of the hero, the one main action, the number that is compared, what is read most. Small: labels, units, ways to pages one opens now and then, everything in the fight that would cover the picture. No factor decides that. `Hud.Size` only says how many units the height of the glass has (1350).
+- **A page fills the glass.** The owner's phone is 2000 x 923, 2925 units wide; 16:9 is 2400. `PageW` is as wide as the glass, `Broad` is the board of lists, letters and settings. Never place anything for one width. No large empty field in the middle, nothing pressed to one side: the art and the contents share the width.
+- **The hero has almost half of the page** (`ArtW`, 48 % of the glass) on the hero page and the recruiting page. The card fills that part, is cut at its foot and fades only in the last sixth. The words have the rest.
+- **No hard white box** for what belongs to the page itself: numbers stand on the ground, parted by a thin line, and keep their distance from every edge.
+- **One margin** (owner: "some ui too close to edge"): nothing to read or to touch stands nearer than 64 units to the sides, 34 to the top and 36 to the foot, more beside a camera hole, round corners and the bar for gestures (`EdgeL`, `EdgeR`, `EdgeT`, `EdgeB` in `HudSize.cs`). Grounds and drawings go on to the edge. The invisible part of a button may reach into it.
+- **One Back button** (owner: "Back button not consitent location"): `BackOn` in `HudParts.cs`, the same place, size and look on every page, note and overlay. No page draws its own.
+- **The finger:** a place to touch is at least 132 of 1080 each way (`Finger`), a row of a list as wide as the list 108 (`RowOf`), also where the drawn button is smaller.
+- **Letters** never fall under 20 of 1080 (`Sized`); text that is really read (story, help, skills) is about 24 to 32.
+- **Two shapes are looked at, always:** `bash Tools/live.sh "glass phone"` shows the game at 2000 x 923, `"glass wide"` sets the window back. The part "pages" of the big check (`HudEdges.cs`) opens every page, takes its picture and says WRONG where Back stands elsewhere, something crosses the margin or words run out of their place, also with a camera hole.
 
 Sizes named further down were written for a sheet 1080 high. They are units now: 100 there is 80 on the glass.
 
@@ -17,27 +36,27 @@ Sizes named further down were written for a sheet 1080 high. They are units now:
 
 Owner, with three pictures of the hero page from the phone: "Also diff postion see?".
 
-- **One rule for every hero on every page:** the eyes at 330 of 1080, the head 270 high, the face at the same spot, cut by the lower edge. In code `EyeLine`, `HeadHigh`, `Hung` and `Staged` in `Assets/Game/HudBook.cs`. The story scene uses the same measures with its own two places.
-- **Until then no cut-out is shown** (owner, 29 December: "Art card look bad whn cut out to plcae in hero  heroes"). The whole card picture stands at the edge of the page, as high as the page, and fades into it at its inner side: hero page, chapters, result, story scene. In the scene Lin has the left side; at the right stands whoever of Lielle and Celestia spoke last. `Standing` in `HudBook.cs` switches between the two.
-- **New drawings are on the way** (design lead, 29 December): whole figures from hair to boots without effects, on one canvas of 1100 x 2300, middle between the eyes at x 550, y 332, head 270 high, the same for every hero. When they are in `Cards/<hero>/stand.png`: one line in `Measures` for everybody, take out the fade for Celestia in `Staged`, set `Standing = true`, look at every page. The same place on every card: 720 x 1008, eyes at x 360, y 264, head 214 (`Design/cards/RULE.md`).
-- **Each drawing is measured once** (`Measures`: size, middle between the eyes, height of the head). A new hero needs a line there and no place of her own.
+- **The card pictures fill their frames, and no standing cut-outs are made** (owner, 29 December, evening: "Whole stamind figurre is forr what. I only need the art to fit the frame . Nothing more"). Hero page and recruiting: 48 % of the glass wide, cut at the foot. Chapters and result: the whole card, as high as the page, fading into it at its inner side. `Staged` in `Assets/Game/HudBook.cs`.
 - **Nothing lies over her:** no name panel, no line of speech, no buttons over her head. On the hero page all of that stands at the right: name with element and class, title, what she does, what she says behind a short orange line, then the numbers and skills.
 - **No slabs and no large ring lines behind her.** The ground alone carries her colour. A chapter without a hero shows only its number.
-- "Level up" is the small orange button, the tabs, numbers and faces are smaller.
+- "Level up" is the main button of the hero page and has its size.
 - All three laid over each other: `D:/AnimeArt/HeroGacha/interface/small/heroes-overlaid.jpg`.
+
+## Settings (owner, 29 December 2026: "Setting ui is bad")
+
+Three groups at the left, one panel at the right. A row is a name at the left and its control at the right: a switch, a rail, or choices side by side in one groove with the chosen one orange. No setting has a box of its own. Figures for us (the frame times) are not shown to the player; a tap on the name "Frame rate" shows them.
 
 ## The story scene (owner, 29 December 2026)
 
 Owner: "Ex the story chat ui not very emersive". One is in the scene now, not in front of a chat over a fight. Code: `Assets/Game/HudScene.cs`.
 
 - **The place fills the glass.** It is a little larger than the glass and moves slowly to the side of whoever speaks. Nothing moves while the player reads.
-- **The heroes stand large,** heads equally big, cut by the lower edge. Who speaks is lit and comes 3 % closer; who listens is dimmed and cooler, never grey. On narrow glass three heroes stand smaller.
-- **Entrances:** a hero comes softly from her own side in 0.7 s. In the very first scene Lin comes in with her first words, because she only passes by.
-- **No box.** The name is small, in the hero's colour, with a short orange line below; the words stand on a soft dark that begins at the hips. The small orange square says that the line is whole.
-- **What nobody says** (the lines with "!" and ">"): the heroes go, the place grows dark, the words come alone.
+- **The speaker is a face card** (owner, 29 December, evening: "Throw in the face card better, u csn create diff emotion if needd"): square, 520 units, at the left of the words, with an edge in the hero's colour, always at the same place. The face follows the mood that the story lead has written behind the name in `scenes.txt`. It changes softly in 0.22 s; another speaker comes in from the side in half a second.
+- **No box** round the words. The name stands above them in the hero's colour, with a short orange line below. The small orange square says that the line is whole.
+- **What nobody says** (the lines with "!" and ">"): the card goes, the place grows dark, the words come alone.
 - **Tap anywhere** for the whole line and then the next. "Skip" is a plain word at the upper right, not on the last line. No part of the fight is seen.
 - **The result and the title stand in the same place:** no paper, no white board; the words on a soft dark, the hero cut out in front (dimmed after a lost fight). `Behind_` in the code draws the place for all three.
-- The order of the heroes, Lielle's step in front of Celestia and all words are the story lead's (`Design/story/STORYMODE.md`).
+- All words and moods are the story lead's (`Design/story/STORYMODE.md`).
 
 **Art that is needed (design lead), most important first:**
 1. Done: the painted temple court with lanterns (design lead, `Places/court.png`, 2048 x 944). The scene and the result stand in it, the title keeps the view of the home screen.
@@ -147,7 +166,7 @@ Sources: a Japanese UI designer's critique with screenshots (<https://note.com/t
 
 ## Our look
 
-- The light card style the game already has: paper ground, white plates with straight cut corners, an ink head, orange only for the main action, the chosen thing and what waits.
+- The light card style the game already has: paper ground, white plates with soft corners, an ink head, orange only for the main action, the chosen thing and what waits.
 - Every screen but home, title and the fight has the same bar: back at the top left (an arrow with a shaft), the screen's name, what is owned, and home at the top right.
 - One main action a screen, orange and largest, at the bottom right under the right thumb.
 - Something that waits shows a small orange square set on its point, never a number bubble and never an arrow.
