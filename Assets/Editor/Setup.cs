@@ -465,7 +465,7 @@ public static class Setup
             }).ToArray();
         var a = go.GetComponent<Animator>();
         a.runtimeAnimatorController = moves; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        go.AddComponent<Sway>(); go.AddComponent<Cloth>(); go.AddComponent<Mood>();
+        go.AddComponent<Sway>(); go.AddComponent<Cloth>(); go.AddComponent<Mood>(); if (go.GetComponentsInChildren<Transform>().Any(t => t.name == "Spirit_0")) go.AddComponent<SpiritTail>();
         var blob = GameObject.CreatePrimitive(PrimitiveType.Quad);
         UnityEngine.Object.DestroyImmediate(blob.GetComponent<Collider>());
         blob.name = "Shadow"; blob.transform.SetParent(go.transform, false);
