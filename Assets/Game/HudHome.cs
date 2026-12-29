@@ -55,7 +55,7 @@ public partial class Hud
 
     void Title()
     {
-        if (title) return; var r = Whole(pages, "Title"); title = r; Behind_(r, "title", Day_); var foot = Flat(At(r, 0, PageH - 620, ((RectTransform)pages).rect.width, 620), A(Night, 0)); foot.free = true; foot.Foot(A(Night, .88f)).Ramp(0, .75f); var tap = Whole(r, "Tap"); places["titlearea"] = tap; OnTap(Flat(tap, Clear), () => Open("home"));
+        if (title) return; var r = Whole(pages, "Title"); title = r; Behind_(r, "title", Day_, "Places/home"); var foot = Flat(At(r, 0, PageH - 620, ((RectTransform)pages).rect.width, 620), A(Night, 0)); foot.free = true; foot.Foot(A(Night, .88f)).Ramp(0, .75f); var tap = Whole(r, "Tap"); places["titlearea"] = tap; OnTap(Flat(tap, Clear), () => Open("home"));
         var all = Box(r, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW);
         // Every hero there is, side by side, and the name of the game under them.
         var list = Everybody(); const float gap = 36; float w = Mathf.Min(520 / Size, (PageW - 80 - (list.Count - 1) * gap) / list.Count), h = w * 7 / 5, x = PageW / 2 - (list.Count * w + (list.Count - 1) * gap) / 2;

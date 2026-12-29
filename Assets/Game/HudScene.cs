@@ -40,7 +40,7 @@ public partial class Hud
 
     // One is in the scene, not in front of a chat (owner, 29 December 2026: "the story chat ui not very emersive"; Design/UI.md, "The story scene"): a painted place fills the glass, the heroes stand large in it, the words stand below on a soft dark without a box.
     const string Steps = "Stay behind me"; const int StepsIn = 6;          // the chapter and the words with which Lielle steps in front of Celestia, for good
-    const string Court = "Places/home";                                   // the place behind them, until there is a painted temple court with lanterns
+    const string Court = "Places/court";                                  // the place behind them: a temple court with lanterns
     const float Letters = 46, Coming_ = .7f, Lighting = .4f, Closer = .03f;          // letters a second; seconds a hero needs to come and to be lit; how much larger she is while she speaks
     const float SaidW = 1500, SaidH = 124;                               // the place of the words: two rows
     static readonly string[] Cast = { "Lin", "Lielle", "Celestia" };      // from the back to the front
@@ -79,10 +79,10 @@ public partial class Hud
     }
     float crowd = 1;
     /// <summary>The painted place behind a page, a little larger than the glass, so that it can move. It stands on the lower edge.</summary>
-    Slab Behind_(RectTransform root, string page, Color tone)
+    Slab Behind_(RectTransform root, string page, Color tone, string file = Court)
     {
         const float Own_ = 2048f / 944; float wide = ((RectTransform)pages).rect.width, high = Mathf.Max(PageH * 1.1f, wide * 1.06f / Own_); var s = Draw(Box(root, new Vector2(.5f, 0), 0, 0, high * Own_, high, new Vector2(.5f, 0)), null, new Rect(0, 0, 1, 1), tone);
-        s.raycastTarget = true; larges.Add(new Large { page = page, on = s, file = Court, part = s.part, old = () => default }); return s;
+        s.raycastTarget = true; larges.Add(new Large { page = page, on = s, file = file, part = s.part, old = () => default }); return s;
     }
 
     /// <summary>Lielle stands in front of Celestia from her words in chapter 7 on.</summary>

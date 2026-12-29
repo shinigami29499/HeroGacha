@@ -18,6 +18,7 @@ Sizes named further down were written for a sheet 1080 high. They are units now:
 Owner, with three pictures of the hero page from the phone: "Also diff postion see?".
 
 - **One rule for every hero on every page:** the eyes at 330 of 1080, the head 270 high, the face at the same spot, cut by the lower edge. In code `EyeLine`, `HeadHigh`, `Hung` and `Staged` in `Assets/Game/HudBook.cs`. The story scene uses the same measures with its own two places.
+- **New drawings are on the way** (design lead, 29 December): all heroes painted anew in one style, standing drawings on one canvas of 1100 x 1252, middle between the eyes at x 540, y 332, head 270 high. Then one line in `Measures` serves everybody. The same place on every card: 720 x 1008, eyes at x 360, y 264, head 214 (`Design/cards/RULE.md`).
 - **Each drawing is measured once** (`Measures`: size, middle between the eyes, height of the head). A new hero needs a line there and no place of her own.
 - **Nothing lies over her:** no name panel, no line of speech, no buttons over her head. On the hero page all of that stands at the right: name with element and class, title, what she does, what she says behind a short orange line, then the numbers and skills.
 - **No slabs and no large ring lines behind her.** The ground alone carries her colour. A chapter without a hero shows only its number.
@@ -38,7 +39,7 @@ Owner: "Ex the story chat ui not very emersive". One is in the scene now, not in
 - The order of the heroes, Lielle's step in front of Celestia and all words are the story lead's (`Design/story/STORYMODE.md`).
 
 **Art that is needed (design lead), most important first:**
-1. A painted temple court with lanterns, seen from the front at the height of the eyes, middle calm, lower third dark enough for words: 2048 x 944 like `Places/home.png`, no hour or weather that stands out. Until then the view from the home screen stands there (`Court` in the code).
+1. Done: the painted temple court with lanterns (design lead, `Places/court.png`, 2048 x 944). The scene and the result stand in it, the title keeps the view of the home screen.
 2. Lielle standing with open eyes. Her cut-out has closed eyes and a finger on her lips in every line, also when she is "so very frightened".
 3. Faces: the same standing drawing of each hero in three or four moods (calm, glad, worried, angry; for Lielle also the false smile), same pose and size, so that one fades into the other. The face cards cannot be used, they are other drawings on coloured ground. Which line has which mood is the story lead's word.
 4. Celestia's cut-out has pieces of the old yellow ground left between her hair and the hand with the staff.
