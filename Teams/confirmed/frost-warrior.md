@@ -14,7 +14,7 @@ Sent with two sheets, which are the design: `Design/ref/frost-warrior-body.webp`
 
 - D1 / class: **Warrior**, the class Lin has, not a new class. Base stats (`Design/STATS.md`), warrior movement and targets (`Design/MOVEMENT.md`, `Design/TARGETS.md`) and the class passive unchanged.
 - D2 / weapons: two ice axes, each on its own chain.
-- D3 / look: her theme colour is ice blue (card ground, effects). She is an adult and is never sexualised. Model and Design have quieted two cuts of the sheet: the opening above the chest is small and high, and the shorts reach the waist. The owner may say "as drawn".
+- D3 / look (after the owner's word of 30 December on Severine, "plz match the outfit exactly"): ice blue, **exactly as her two sheets**, with the chest opening and the line of the shorts as drawn. She is a grown woman; poses and camera stay neutral.
 - D4 / tail and hair: the tail and the two long locks move; Model and Motion agree on their bones.
 - D5 / hero and class: the game today treats a class as one hero (saved progress and hero names go by class). Two warriors need a hero identity apart from the class, with every player's saved progress kept. Fight does the rules and saving, Interface the screens.
 
