@@ -68,9 +68,18 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 - **10. Who paid Lielle for Celestia's life?** She was trained in the palace of Argenmere, and Celestia is the high priestess of its old enemy. So players will now suspect the palace. The text does not accuse it. **Question: is it the palace, somebody in the Council, or somebody else?**
 - **11. Celestia's own land fought in the war that took Lin's family.** Celestia and Lin were both too young to have a part in it, but Lin may not know it yet, and it could stand between them one day. **Question: do we use that later, or was it another war?**
 - **12. What does the Council know?** It keeps watch for the god of the prophecy and knows only the tale that everybody knows. It is only a hundred years old, so nobody in it was there. When the owner tells the later chapters, they must decide what the Council does then. Until then nothing more is written about it.
-- **13. The magic left the world, so how could an ember of the first fire remain?** Mended: it was too small to be missed, and it slept, as Eva and Mor did. What it was without magic was only a warm place in the ash.
+- **13. The magic left the world, so how could an ember of the first fire remain?** Mended: it was too small to be missed, and it slept. What it was without magic was only a warm place in the ash.
 - **14. How can a blessing kill the one who raised her?** Mended: the ember meant well and did not know its own strength. This also explains the "!" line of chapter 6, in which the Unquiet want "the old fire that still glows where Lin's house stood". No scene had to be changed.
 - **15. Who lit the first fire?** The text only says that there was one. It must have been the gods or the goddess, and that touches the later chapters, so it stays unsaid. **Question for later: whose fire does Lin carry?**
+
+## Third pass, 29 December 2026: Evamor, the abandoned child
+
+- **16. Is Eva alive?** She was a child in the snow, and death came for her. The text leaves it open on purpose: she has never asked, and Mor is glad of it. **Question: does she live, or did she die that night?** It matters once her story is told further.
+- **17. "Basically world spirit, life and death", and now an abandoned child.** The owner's two texts differ, and the newer one counts. Mor is still the spirit of death. Eva is no longer the spirit of life: she is a human child whose name means life, and who keeps others alive. As a pair they are still black and white, life and death.
+- **18. A child, but she looks as old as Lin.** Mended: she grew up in the spirit realm, and Mor grew up behind her.
+- **19. Where is the spirit realm, and how do they come from there into a fight with Lin?** The text says only that the lost ones wander there. **Question: can everybody go there, or only these two?**
+- **20. If death became a little sister, who comes for everyone else?** She still does; she is only in no hurry, and her lines in the fight say the same. No text claims that people have stopped dying.
+- **21. Kindred,** the pair the owner names, belongs to League of Legends. They are also death in two bodies, a pale one and a dark one. Ours differ in what matters: two sisters, one of them a human child, a shield in place of a hunt, and a dream as the beginning. No text of ours uses a lamb, a wolf, a mask, a hunt, or the thought that death was lonely and split itself in two. The look belongs to the design lead.
 
 ## The three backgrounds
 

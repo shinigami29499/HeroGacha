@@ -90,10 +90,10 @@ Sweet, smiling, innocent: no one lies more beautifully. Under that still surface
 ### Evamor
 
 **Past**
-Eva is life and Mor is death, as old as the world itself. When it went quiet, they lay down side by side and slept for thousands of years.
+She was a child whom nobody came back for. Death found her in the snow, sat down beside her, and became what she dreamed of: a little sister.
 
 **Path**
-The waking magic woke them too, into a world where far too many leave too soon. So they walk together, to bring life and death back into step.
+Hand in hand they wander the spirit realm. They look for all who were left behind, as she was, and who still believe that someone will come.
 
 **Heart**
 People kneel to the white one and run from the black one. Eva has never understood why. Mor understands it very well, and has told no one.
@@ -182,15 +182,19 @@ Water is her element, and a single rapier is her blade: slender, silent and very
 
 ### Evamor
 
-When the world drew its first breath, Eva was in it, and she is life. When that same breath went out again, Mor was in it, and she is death. Eva is the elder by a single breath, and she has been the older sister ever since. They look as young as the morning and are as old as the hills, and in all that time neither has taken a step without the other.
+In a hard winter of the chaos, a child was left at the edge of a forest and told to wait. So she waited. She was not angry, and she did not cry, for she was quite sure that somebody would come. When it began to snow, she moved over on her stone, so that there would be room for them.
 
-When the magic left and the world grew quiet, they grew quiet too. They lay down side by side and slept for thousands of years, and what lies before that sleep is no more to them now than a dream is in the morning. All the while things were born and things died, gently and each in its own time, as though the two were only breathing in their sleep.
+The one who came was death. It was a white spirit, as old as the world, with no face and no name that anyone liked to say. It had come for more people than there are stars, and not one of them had ever moved over for it. The child looked up and asked whether it was cold, too. So it sat down beside her, and for the first time since the world began, it was in no hurry.
 
-Then magic awakened, and they awakened with it. They opened their eyes on a world in chaos, where far too many were leaving far too soon. Eva could not bear it. Mor does not like to be hurried. So they set out together, to bring life and death back into step.
+She fell asleep against its shoulder, and she dreamed that she had a little sister, somebody smaller than herself, whom she could look after. The spirit saw the dream and thought it beautiful, and it took that shape as well as it could. When the child opened her eyes, a small white girl was sitting next to her, who had got nearly everything right. The child asked what she was called. Death began to say it, and stopped halfway. And because no one had left the child a name, Mor gave her one. She called her Eva, which is an old word for life.
 
-People always mistake them. They see Mor, so white and so still, and kneel to her for a long life. They see Eva, all in black with smoke about her shoulders, and they run. Eva has never understood it. She is strong as deep earth, she stands before anyone who needs her, and before her younger sister most of all, and she believes whatever she is told. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
+They went away together into the spirit realm, where the lost ones wander. Eva grew up there, and Mor grew up behind her, always a little smaller, as a younger sister should be. She is not finished yet. At the edges she still turns to mist, and on some mornings she forgets to have a shadow. Eva tells her that it will come with time.
 
-Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her big sister is a great fool, and has never once let go of her hand. For a life that has no end would have no shape, and an end with no life before it would be nothing at all. Say their names in one breath, and there is a word in the middle that neither of them has alone. Even their weapons tell of it: Eva's sword and shield are white, and Mor's bow is black, for each of them carries a piece of the other. When one of them falls, the other takes up the work of both, and waits, still holding the colour of the one who is gone.
+Now they look for everyone who shares what Eva had: people who have been left behind, and who still believe that someone will come. And someone comes. Eva plants herself in front of them, and of her sister most of all, and believes whatever she is told. Mor stands behind her, so white and so still that people kneel to her and beg for a long life, while they run from Eva in her black dress. Eva has never understood it. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
+
+There is one thing that Eva has never asked, and that is whether she ever woke from that sleep in the snow. Mor is very glad of it.
+
+Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her big sister is a great fool, and has never once let go of her hand. Say their names in one breath, and there is a word in the middle that neither of them has alone. Even their weapons tell of it: Eva's sword and shield are white, and Mor's bow is black, for each of them carries a piece of the other. When one of them falls, the other takes up the work of both, and waits, still holding the colour of the one who is gone.
 
 ### Nashira
 

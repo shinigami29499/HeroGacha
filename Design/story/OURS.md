@@ -37,18 +37,22 @@ Whether chapters have fights is no longer open. The owner said yes to "the chapt
 
 ## Evamor, the hero of two spirits
 
-The owner's own: two world spirits, life and death, yin and yang; black is tough, strong and naive and stands in front; white looks pure and is cunning; they always walk together; the black one is the older sister and looks about as old as Lin, the white one is the younger; their weapons have crossed colours. The rest is ours, 29 December 2026.
+The owner's own: black is tough, strong and naive and stands in front; white looks pure and is cunning; life and death, yin and yang; they always walk together; the black one is the older sister and looks about as old as Lin; their weapons have crossed colours. Since 29 December 2026, newest word: she was an abandoned child with a pure soul, chosen by the white spirit of death; the spirit took the shape of the sister she dreamed of and is still becoming a person; they wander the spirit realm to protect those who share the same faith. The rest is ours.
 
 | | Ours | Where | If the owner says no |
 | --- | --- | --- | --- |
-| 21 | The names Evamor, Eva and Mor. The rule behind them is the owner's, the pick is the coordinator's | Everywhere they speak or are named; one sentence of the long version plays on the word *amor* | Other names go in, and that sentence goes |
-| 22 | Black is life, white is death | Their background, a few voice lines | The two change places; "Path" stays |
-| 23 | They slept through the long quiet, and what lies before it is like a dream to them. So nobody can ask them what happened to the gods | "Past", the long version | One sentence in each |
-| 24 | They walk to bring life and death back into step, because the chaos kills too many too soon | "Path", the long version | One sentence in each |
-| 25 | People mistake them for each other. Mor never lies, she only lets them believe it | "Heart", the long version | "Heart" is written again |
+| 21 | The names Evamor, Eva and Mor. The rule behind them is the owner's, the pick is the coordinator's. That death began to say its name and stopped halfway, and that it named the child, is ours | Everywhere they speak or are named; the third part of the long version | Other names go in, and those sentences go |
+| 22 | The child is the black one, Eva, and the spirit is the white one, Mor. The owner says "Evamor" for the child, but the white one is the spirit in the owner's words | Everything | The background is written again |
+| 23 | The edge of the forest, the snow, and the stone on which she makes room | "Past", the first two parts of the long version | Those parts |
+| 24 | "The same faith" is told as the faith Eva had: that someone will come. The typed word could also mean "fate"; the text holds for both | "Path", the fifth part of the long version | One sentence in each |
+| 25 | People mistake them for each other. Mor never lies, she only lets them believe it | "Heart", the fifth part of the long version | "Heart" is written again |
 | 26 | Eva begins a sentence, and Mor ends it in another way than Eva meant. When one has fallen, the other speaks into a silence | `voices.txt`, the spoken line | The voice lines are written again |
-| 28 | Eva is the elder by a single breath: life came with the world's first breath, death when it went out again. That she is older is the owner's, the breath is ours | The long version | One sentence goes |
+| 28 | Eva grew up in the spirit realm, and Mor grew up behind her. This is how a child can look as old as Lin today | The fourth part of the long version | Two sentences |
 | 29 | Each carries a piece of the other, and when one falls, the other still holds the colour of the one who is gone. The colours of the weapons are the owner's, the meaning is the coordinator's | The end of the long version | The two sentences are cut back to the colours |
+| 58 | How one sees that Mor is not finished: she turns to mist at the edges and sometimes forgets her shadow. That she is still forming is the owner's | The fourth part of the long version | One sentence |
+| 59 | Eva has never asked whether she woke up in the snow | The sixth part of the long version | That part goes; nothing else hangs on it |
+
+Until the owner's newest word, both were world spirits who had slept through the long quiet (the old 23, 24 and 28).
 
 They appear after chapter 8, and no scene names them. The one who walks on the road at the end (17) could be these two, so close together that they look like one from afar. That is only an offer; the owner decides.
 

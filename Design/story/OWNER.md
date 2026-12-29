@@ -99,3 +99,15 @@ Make the white lil sis more spirit. Likr a spirit trying to form into human like
 ```
 
 Read by the coordinator as: Evamor was an abandoned child with a pure soul, chosen by the white spirit of death; she dreamed of a sister, and the white spirit took that shape, so Mor is a spirit still forming into a person; they wander the spirit realm to protect those who share the same faith. "Kindred and the wolf" is another game's pair: only the idea of two who are one, never its names, looks or words.
+
+## Celestia and the first dawn
+
+29 December 2026. Kept as typed.
+
+```text
+Clestia. Avatar of spriit of the first dawn
+```
+
+## The owner reviews in the game
+
+29 December 2026, to all teams: "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u."

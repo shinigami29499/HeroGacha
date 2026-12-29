@@ -39,9 +39,9 @@ The owner's own idea of how the names should work, 29 December 2026: one name fo
 
 | | Name | Why |
 | --- | --- | --- |
-| Both together | **Evamor** (EV-a-mor) | It sounds close to "evermore", for two who are as old as the world. Across the seam stands *amor*, love, which is there only while they are joined. It means the devotion of two sisters, never romance |
-| The black one, life, the older sister | **Eva** | The name goes back to the Hebrew for life |
-| The white one, death, the younger sister | **Mor** | The beginning of the Latin *mors*, death; also a real name, in Hebrew "myrrh" |
+| Both together | **Evamor** (EV-a-mor) | It sounds close to "evermore", for two who will never part. Across the seam stands *amor*, love, which is there only while they are joined. It means the devotion of two sisters, never romance |
+| The black one, life, the older sister | **Eva** | The name goes back to the Hebrew for life. In the story death gives it to a child who has no name |
+| The white one, death, the younger sister | **Mor** | The beginning of the Latin *mors*, death: in the story she begins to say it and stops halfway; also a real name, in Hebrew "myrrh" |
 
 When one falls, the name on the health bar becomes the name of the one who still stands.
 
