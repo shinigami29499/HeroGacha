@@ -8,7 +8,14 @@
 4. **No standing figures** (owner: "I only need the art to fit the frame"): the one of Evamor is out again. `main` still loads those of Lin, Celestia and Lielle in the story talk and the chapters; they go when the pages of the Interface lead no longer do.
 5. **Evamor's second design:** `Design/cards/TWINS.md`, first block. The card stays with new weapons and clothes; body sheets of Eva and Mor, then angel, then wolf, for the Model lead.
 
-**How the pictures are drawn now:** Google Flow in Orca's browser, 0 credits each, with Nano Banana 2.1, because 3 has reached its usage limit since about 17:35. Scripts and prompts: `D:/AnimeArt/HeroGacha/cards-redraw-2026-12-29/` (`ev2.sh <page> <shape> "<references>" <prompt> ...`, `ob.sh`, `p-*.txt`, logs `ev2-*.log`); the results lie in the Flow project "Hero Gacha - cards" and are saved to `D:/AnimeArt/HeroGacha/flow-full/`. The panel refuses clicks now and then; the scripts try again.
+**State, 19:10.** Everything is drawn; it has to come out of Flow and into the game:
+
+- In the branch: 14 faces for the story talk (`9331d732`, `9dfb94c3`), Evamor's new card as `Assets/Art/evamor/card.png` with its numbers in `mark.json`.
+- Drawn, still in Flow: the painted squares, eight pictures with four squares each, two versions of each; Celestia's soft face; the sheets of the angel and the wolf. `tiles.json` in the script folder holds the number of every picture; `save-all.py` saves what is missing to `flow-full/` and can be started again and again.
+- To draw once more: Lielle sad (`flow.py 1:1 talk-lielle.png p-f-lielle_sad.txt`); the first try was drawn over Lin's picture by mistake.
+- Then: `cards-xl/squares.py <set> <picture>` for each set, `squares.py sheet`; `hero_set.py lin`, `celeste`, `lielle`; `evamor_set.py`; look at `cuts/set-*.jpg`; commit; tell the release lead, the Interface lead (names of the squares are agreed: the keys in `Tools/evamor_signs.py`), the Model lead (angel and wolf) and the main session.
+
+**How the pictures are drawn now:** Google Flow in Orca's browser, 0 credits each (balance 204, read at 18:41), with Nano Banana 2.1, because 3 has reached its usage limit. `D:/AnimeArt/HeroGacha/cards-redraw-2026-12-29/flow.py <shape> "<references>" <prompt>` draws and starts only at 0 credits; `flow.py list` and `flow.py save <number> <name>` with `SIZE=1K` or `2K` (both free). The panel refuses clicks at times; the script tries again. After a restart of Orca the tab has a new number: set `PG`. The graphics card was not needed.
 
 **Later:** six item pictures (`items1.json`, into `D:/AnimeArt/HeroGacha/items/`) and the place behind the draw (`place1.json`, 2048 x 944, `place_in.py`) for the Interface lead; Nashira's squares and faces; new moving cards; places sharper than 2048.
 
