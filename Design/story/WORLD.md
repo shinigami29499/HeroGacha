@@ -18,29 +18,43 @@ But spring did not stop at a single shoot. Another awakened, and another, and so
 
 Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle and of the mage; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; Nashira, the embodiment of betrayal and lies, who taught Lielle and betrayed her; Lielle, the reincarnation of naivety and kindness; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 30 to 37 and 43 to 68). That Lielle and Nashira come from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
 
+### The Lampless
+
+Its one line: Under the world lies the dark that was there first, and it has seen a light.
+
+Before the first day, everything was dark. When the gods made the world, they did not drive that dark away. They laid their bright work over it, as one spreads a cloth on a bare table, and there it stayed, underneath. It has no colour and no warmth, and it cannot make a single thing. It can only keep what it takes. Those who have seen its edge call it the Lampless.
+
+For thousands of quiet years it slept. Then, a hundred years ago, a frail girl woke with the first flame in her, and far below, something opened its eyes. That night the first of the Gloam came up through the ground. The dark has been rising ever since, like water in a cellar, and the more people awaken, the higher it comes.
+
+Where it rises, the birds stop first. The grass turns grey, lamps burn without giving any warmth, and whoever stays too long forgets the colour of their own door, and at last their own name. These are the Faded. They go down to lay tables in a town where no lamp is ever lit. Yet they can still be called back, by somebody who says their name and means it.
+
+At the very bottom sits the Lady Underneath, among all the lights that she has ever taken. She is cold, for whatever she holds goes out. The people in pale robes call her the holy goddess, and she has never told them that they are wrong.
+
 ### Argenmere
 
 Its one line: The Silver Kingdom, where everything shines and nobody speaks of the dark.
 
 In the middle of Argenmere lies a lake so still that the sky comes down to rest in it. Silver sleeps in the hills all around, and on a clear night no one can say where the water ends and the moonlight begins. All through the long quiet it was a gentle place, with boats on the lake and bells in the hills, and it was happy to be looked at.
 
-But silver darkens when it is left alone. So the people of Argenmere polish. They polish their spoons and their mirrors, their doorknobs and their manners, and every child there learns the same saying: what shines is good. When the world fell into chaos, they only polished harder, and no one liked to ask what it was that they were rubbing away.
+But silver darkens when it is left alone, and since the magic woke it has darkened every night, from underneath. So the people of Argenmere polish, and every child there learns that what shines is good. They say that there is no magic, only tricks and sickness. They say that no god is coming and none is wanted, for people will save people. They are clever, and they are not always wrong.
 
-Since those days there has been a stair in the palace by the lake of which nobody at court will speak. At the bottom of it taught a mage named Nashira. Nobody could remember who had invited her. She was charming, she knew the night sky by heart, and she had promised the same star to everyone at court.
+And in the palace by the lake there is a stair of which nobody at court will speak. At the bottom of it taught a mage named Nashira. Nobody could remember who had invited her. She was charming, she knew the night sky by heart, and she had promised the same star to everyone at court.
 
 Lielle was a child when she was led down that stair. There she learned to smile, to lie and to kill, and Nashira praised her so warmly that Lielle believed every word. Later the two of them worked side by side. Then, one night, Nashira stepped aside and let the blades through. "That was the last lesson," she said. "Trust no one." Lielle came away with little more than her life. By morning the mage was gone, and the court agreed that there had never been a mage, or a stair.
 
 ### Orisande
 
-Its one line: The Yellow Kingdom, whose throne is kept free for a god.
+Its one line: The Golden Kingdom, whose throne is kept free for a god.
 
-Beside Argenmere lies Orisande, under a yellow banner. It became a kingdom when everyone was talking of the prophecy, in the years when the wars began. People came from everywhere to ask the first lord of that land whether it was true. He did not know. But he was old and had no children, and he thought about it for a whole night. In the morning he took off his crown, laid it on the seat of his throne, and said that it was only right to keep a place free. Since that day a Holy Council has cared for the land in the name of the god who is to return. The crown still lies where he put it, and every morning somebody dusts it.
+Beside Argenmere lies Orisande, under a golden banner. It became a kingdom when everyone was talking of the prophecy, in the years when the wars began. People came from everywhere to ask the first lord of that land whether it was true. He did not know. But he was old and had no children, and he thought about it for a whole night. In the morning he took off his crown, laid it on the seat of his throne, and said that it was only right to keep a place free. Since that day a Holy Council has cared for the land in the name of the god who is to return. The crown still lies where he put it, and every morning somebody dusts it.
+
+The Council's soldiers wear gold, and nobody on earth is better drilled. Where the grey comes up out of the ground, they stand before it shoulder to shoulder, and they call this the Vigil. No one leaves a post. When one falls, the next steps into the place. Each has sworn to die there gladly, for the god is coming, and somebody must keep the ground until then.
 
 The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have often been at war with each other. Neither of them likes to say who began it.
 
-Celestia is the high priestess of Orisande, and the youngest who ever sat in its Council. The others have learned to wait. She never has. When they told her that hope could be sent from here by messenger, she took her staff, gathered a small company and the yellow banner, and set out to carry it from village to village herself. Nobody there has ever managed to say no to her.
+Celestia is the high priestess of Orisande, and the youngest who ever sat in its Council. The others have learned to wait. She never has. When they told her that hope could be sent from here by messenger, she took her staff, gathered a small company and the golden banner, and set out to carry it from village to village herself. Nobody there has ever managed to say no to her.
 
-### The border village
+### Lin's village
 
 Its one line: The first flame came back here, for a girl who had gone in after her brother.
 
@@ -50,9 +64,9 @@ One night the house caught fire. Nobody had meant it to. Lin, who could hardly c
 
 The spirit of the first flame found her there. It was the oldest fire of all, asleep since the magic went, and it had never seen anything so small do anything so large. So it woke her. She was the first in all those long ages to awaken with magic in her hands.
 
-But magic draws what is hungry for it. While she still lay senseless, the Gloam came out of the dark. Her father stood in their way, and it was not enough. When she opened her eyes there was nobody left, and people in pale robes were lifting her up. They called themselves the cult of the holy goddess, and they meant to give her to the goddess on their altar.
+But magic draws what is hungry for it. While she still lay senseless, the Gloam came up out of the ground, from the dark under the world. Her father stood in their way, and it was not enough. When she opened her eyes there was nobody left, and people in pale robes were lifting her up. They called themselves the cult of the holy goddess, and they meant to give her to the goddess on their altar.
 
-A man whom nobody knew saw it, and took her away from them.
+A man whom nobody knew saw it, and took her away from them. Nothing in that village has had its colour since.
 
 ### The first dawn
 
@@ -60,7 +74,7 @@ Its one line: The first morning of the world came back, and it came with open ha
 
 Before the first day there was a first dawn. The world lay finished in the dark, and nobody had ever seen it, not even those who had made it. Then the light came up over the edge of the sea, and there it all was, every hill and every river, shining with dew. That dawn had a spirit, and the spirit loved what it saw so much that it could hardly bear to make room for the day.
 
-It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
+It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. Nothing under the world can keep it, for it gives itself away. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
 
 So it was born as a child, in a village of the land that is now Orisande. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry. When she was still small, the cult came for her village, and a woman with fire in her hands stood in its way, and took no life, and left.
 
@@ -80,7 +94,7 @@ Since then Lielle has sworn never to trust again, which kindness had not done in
 
 And if you ask Nashira about Lielle, she says that she never cared for her. It is the only thing she ever says without pointing at anyone. People forget that she always lies.
 
-### The child in the snow
+### The snow child
 
 Its one line: Death came for a child, and the child moved over to make room.
 
@@ -115,7 +129,7 @@ She walks alone and tries to be hard as stone, yet her heart is as gentle as a w
 The spirit of the first dawn came into the world as a golden child. When she was small, a woman with fire in her hands saved her village.
 
 **Path**
-She took that woman for the goddess returned. High priestess now, she carries the yellow banner from village to village, to bless them and give hope.
+She took that woman for the goddess returned. High priestess now, she carries the golden banner from village to village, to bless them and give hope.
 
 **Heart**
 Soft, innocent and full of hope, she believes in the goddess of creation with a faith that no night has ever put out.
@@ -250,7 +264,7 @@ Some lives seem to begin in sunlight. Celestia was a golden child, and wherever 
 
 When she was small, robed people came for her village, and a woman with fire in her hands stood in their way. The woman killed nobody. She sent them all running, set the roof beam back where it had been, and walked on before anyone had learned her name. Celestia remembered the light, and the face, and she was quite certain what she had seen. The goddess had come back.
 
-She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her to the highest honour of her faith: high priestess of the Yellow Kingdom. Now she walks from village to village with a small company and a yellow banner, so that hope may reach the places where no messenger goes.
+She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her to the highest honour of her faith: high priestess of the Golden Kingdom. Now she walks from village to village with a small company and a golden banner, so that hope may reach the places where no messenger goes.
 
 The world has not made her hard. She is soft still, innocent still, and brimming with hope. She carries a staff, and when she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
 
@@ -262,7 +276,7 @@ To those who meet her she is all sweetness and innocence, with a smile that neve
 
 Then Nashira, who had become her partner, betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still. But something older lies beneath it, and it is kind.
 
-Now she has come out of the Silver Kingdom with a mission, and has joined the little company that walks under the yellow banner by pretending to be somebody she is not. What her mission is, nobody knows.
+Now she has come out of the Silver Kingdom with a mission, and has joined the little company that walks under the golden banner by pretending to be somebody she is not. What her mission is, nobody knows.
 
 Water is her element, and a single rapier is her blade: slender, silent and very sharp.
 

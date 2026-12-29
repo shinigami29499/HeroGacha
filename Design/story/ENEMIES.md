@@ -30,6 +30,14 @@ In Argenmere they say that what shines is good, so the Bright Guard is polished 
 
 **Places:** chapters 8 and 12 of the twelve. They do not suit any of the eight old chapters, so those stay as they are; until the twelve are in, the squad appears in the endless fight and the playground.
 
+## The dark world
+
+The Gloam come from the Lampless ([DARKWORLD.md](DARKWORLD.md)), the beasts below among them. One more kind is new with it: the **Wickmen**, very tall, thin and stooping, each with a long pole that ends in a snuffer, who carry lights and sleepers down. Nothing about how they fight is decided.
+
+## The golden soldiers: the Vigil of Orisande
+
+Owner: "i need golden kingdom soldier. design it." Living people of the Golden Kingdom, disciplined and ready to die for their faith. The same three ranks as the silver soldiers: **Oath Shield**, **Lamp Spear** and **Golden Captain**. In the story they stand against the Gloam and are Celestia's own people; none of the twelve chapters fights them.
+
 ## The beasts
 
 Not everything that magic woke was made by human hands. The beasts have no face and no voice. Each carries one cold light, and each wants every other light to go out.

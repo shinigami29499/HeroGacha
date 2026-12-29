@@ -138,3 +138,12 @@ I found nothing in Lin's, Celestia's or Lielle's background that contradicts the
 - **54. Why did the man in the grey coat leave, and who is he?** Left open for the owner. He knew that he had one day left.
 - **55. Why did Celestia, saved as a child, only now set out?** She is grown when the wars begin; before that she was learning.
 - **56. Lielle was Nashira's pupil and was betrayed; now she has a mission.** **Her mission is unknown** (owner: "lielle's mission is unknow"), so no text says what it is, who gave it or why. This also sets aside numbers 10, 24 and 28 on who paid for Celestia's life.
+
+## Tenth pass, 30 December 2026: the dark world
+
+- **57. The quiet was peaceful, with a dark underneath it.** Mended: the dark sleeps when there is no light to see. Nothing in the owner's words is changed.
+- **58. Gods who made everything, and a dark they did not make.** Mended: it was there before the first day (`DARKWORLD.md`). No text says where it came from. The plot twist the owner keeps for later is not touched.
+- **59. Whose goddess?** The cult's holy goddess is the Lady Underneath; Celestia's goddess of creation is not. This also settles number 50.
+- **60. The spirit realm (Evamor) and the Lampless** are two places. Lost ones wander the first and are kept by the second.
+- **61. If magic woke the dark, is every hero doing harm?** Left open on purpose. It is Argenmere's argument and a good one for the story to weigh.
+- **62. The Gloam are not only beasts of old: the beasts of `ENEMIES.md` are Gloam too.** Their pages need no change.

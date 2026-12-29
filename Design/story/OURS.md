@@ -214,3 +214,19 @@ The owner's: the silver soldiers, living people of Argenmere. Ours, and open to 
 ## An earlier version
 
 An earlier version of the same day had one kingdom for all, with the Council in a white hall across the lake and an empty chair at its table. It was replaced when the owner spoke of two kingdoms.
+
+## The dark world (30 December 2026)
+
+The owner's: there is a dark world, it rises after the first awakening, and it has a story. Everything in [DARKWORLD.md](DARKWORLD.md) is ours. What matters most to change, if the owner wants it otherwise:
+
+| No. | What we chose | Instead one could | Where it stands |
+| --- | --- | --- | --- |
+| 113 | "First awoken" is Lin, the first human woken with magic, so her light woke the dark | The first spirit to wake, or somebody before Lin | The world page, chapter 1 |
+| 114 | It is called the Lampless and is the dark from before the first day, left under the world | A realm somebody made | The world page |
+| 115 | It cannot make anything, only keep; it greys what it touches | Another nature | The world page, chapters 3, 5, 6, 9 |
+| 116 | The Lady Underneath, whom the cult takes for the holy goddess | No ruler, or a ruler who knows the gods | The world page, chapter 7 |
+| 117 | The Faded, who can be called back by name | They cannot return | Chapter 5 |
+| 118 | Argenmere is partly right: magic did wake the dark | It is simply wrong | Argenmere's page, chapter 8 |
+| 119 | Orisande's soldiers hold the Vigil on the grey marches; Oath Shield, Lamp Spear, Golden Captain | Other names, or a second enemy squad | Orisande's page, `ENEMIES.md` |
+| 120 | A voice under the road calls Lielle by name | Nothing calls her | Chapter 10 |
+| 121 | The world pages "The border village" and "The child in the snow" are now "Lin's village" and "The snow child", so that eight names fit the row | The Interface lead makes the row hold longer names | `world.txt` |

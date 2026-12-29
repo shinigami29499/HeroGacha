@@ -278,3 +278,23 @@ Read by the story lead, open to the owner's change (details: `OURS.md`, 97 to 11
 - "lielle from silver kingdom pretened got the mission. pretended to join": Lielle comes from Argenmere with a mission and joins under false colours. **What the mission is, is unknown** (owner, 30 December 2026, of our first reading: "lielle's mission is unknow"). No text says or implies it.
 - "after ward , she can't decide waht to do. but realize celes he firne dneed her more. go after llile": "she" is Lin, who is held back, is torn, and then goes after Lielle for the sake of Celestia, her friend.
 - "Lin never kill" holds in every text.
+
+## The two kingdoms
+
+30 December 2026. Kept as typed.
+
+```text
+i need golden kingdom soldier. design it.
+gold -> more discliper -> ready to die for faith. blah blah
+silver-> cunning, defire of god.  belive in humanity first. none magic belived
+```
+
+Read by the coordinator as: the golden kingdom is disciplined and ready to die for its faith; the silver kingdom is cunning, defies God, puts humanity first and does not believe in magic. The golden kingdom is the "yellow kingdom" of the lore update.
+
+## The dark world
+
+30 December 2026. Kept as typed. Our telling of it: [DARKWORLD.md](DARKWORLD.md).
+
+```text
+create dark world. rise after first awoken. story for it
+```

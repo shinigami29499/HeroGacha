@@ -88,7 +88,7 @@ Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Sa
 
 ## The enemies drawn to magic: the Gloam
 
-30 December 2026, after "unquiet -> rename sth else". An old word for the dusk: what comes when a light is seen. Plural, "the Gloam come"; one of them, "a Gloam". A common English word, so other games may use it; no trademark search. **Elm Cross** is the town of chapter 6, and **the Yellow Kingdom** is Orisande.
+30 December 2026, after "unquiet -> rename sth else". An old word for the dusk: what comes when a light is seen. Plural, "the Gloam come"; one of them, "a Gloam". A common English word, so other games may use it; no trademark search. **Elm Cross** is the town of chapter 6, and **the Golden Kingdom** is Orisande (the owner first said "yellow", then "golden").
 
 ## The silver soldiers: the Bright Guard
 
@@ -144,3 +144,7 @@ To know before keeping or changing:
 
 - **Celestia** is also the name of a well-known princess in the cartoon My Little Pony. A common word, but players may think of it. If that bothers: Elpis.
 - **Aurelle** ends like Lielle, so players may take the two for sisters.
+
+## The dark world: the Lampless
+
+30 December 2026. **The Lampless** is the dark under the world; a country in which nobody has ever lit a lamp, which fits a story whose people keep lamps in their windows. One web search the same day found no game or book of that title. With it: **the Lady Underneath**, **the Faded**, **the Wickmen**, **the Vigil** of Orisande with its **Oath Shield**, **Lamp Spear** and **Golden Captain**, **the Grey Acre**, **the Still Town**, **the Black Mere** and **the Orchard of Cold Lamps**. No trademark search.

@@ -17,15 +17,17 @@ A plan for us. The game reads none of this file. The words the player reads stan
 | 5 | The Long Road | A Grey Coat | Lin looks for him at every door, and serves as she goes | Lin alone; waves (old rule 5) |
 | 6 | The Long Road | So Many Lights | A town awakens all at once | Lin alone; a light behind her that the Gloam must not reach (old rule 6, the townspeople) |
 | 7 | The Long Road | The Little Priestess | The cult comes for a village; she meets the small Celestia | **New:** the enemy is people of the cult, who run and are never killed |
-| 8 | The Yellow Banner | Blessings on the Road | Argenmere attacks Celestia's company; Lin saves her a second time | **New:** soldiers of Argenmere; Celestia fights, Lin joins |
-| 9 | The Yellow Banner | To the Next Village | They walk together and get to know each other | Old rule 6 or 8 (a light of the company to keep); Lin and Celestia |
-| 10 | The Yellow Banner | Still Water | Lielle joins under false colours | All enemies go for one hero (old rule 7) |
+| 8 | The Golden Banner | Blessings on the Road | Argenmere attacks Celestia's company; Lin saves her a second time | **New:** soldiers of Argenmere; Celestia fights, Lin joins |
+| 9 | The Golden Banner | To the Next Village | They walk together and get to know each other | Old rule 6 or 8 (a light of the company to keep); Lin and Celestia |
+| 10 | The Golden Banner | Still Water | Lielle joins under false colours | All enemies go for one hero (old rule 7) |
 | 11 | The Silver Road | Her Own Road | The farewell that is put off; Celestia chooses Lin's road | Old rule 8, the Lantern Eater, if it is wanted here |
 | 12 | The Silver Road | Silver at Dawn | Celestia is carried off; Lin is held back and then goes after Lielle | **New:** soldiers who only hold her: the fight is won by lasting or breaking through, and nobody is killed |
 
 - The four parts give the owner's four final bosses a place (`BOSSES.md`); which they are is still theirs.
 - **Not told yet:** what happens after chapter 12. That belongs to the owner.
 - Who is in the team stays the player's choice, as before; only chapter 1 has to be Lin alone. The scenes do not change with the team.
+
+**The dark world** ([DARKWORLD.md](DARKWORLD.md)) runs under all twelve: the Gloam climb up out of the Lampless, and the grey that goes before them is in chapters 3, 5, 6 and 9. A wish for the Design lead, not a condition: grey ground in the places of chapters 3, 5, 6 and 11.
 
 ## Lin never kills
 

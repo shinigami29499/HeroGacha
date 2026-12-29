@@ -15,7 +15,7 @@ Lin (surprised): ...Warm. Why am I so warm?
 ! "Run, Lin!" her father shouts. "Take your brother and run!"
 Lin (sad): I can't. My legs have never been able to run.
 Lin (angry): But they can stand.
-! The Gloam came for the new light. They will take whatever stands by it.
+! Up from below come the Gloam. They take whatever stands by the light.
 [after]
 > The dark draws back. It has taken what it came near, and it is quiet.
 Lin (sad): Father? Get up. I brought him out. Look, I brought him out.
@@ -54,7 +54,7 @@ Lin: You could have helped.
 [before]
 Lin (sad): His coat's gone. The soup is still warm.
 Lin (soft): ...He'll be back. I'll keep the yard.
-! The path shakes. Something very old has sought her since the fire.
+! The ground splits. Something very old has sought her since the fire.
 Lin (angry): Not this yard.
 ! The Eldest, oldest of the Gloam. It saw the first flame wake.
 [after]
@@ -81,7 +81,7 @@ Lin (sad): Your daughter is very lucky. No. Thank you.
 Lin (surprised): Every window. A whole town of them.
 Lin (angry): And every hungry thing for a day's walk knows it.
 Lin: Get inside. Bar the doors. Both kinds of you.
-! The Gloam come for the newly awakened, and here there are hundreds.
+! The Gloam climb up for the newly woken, and here there are hundreds.
 [after]
 Lin: It isn't a curse. It isn't a present either. It's yours.
 ! "But who will teach us?" asks a boy with frost on his sleeves.
@@ -110,7 +110,7 @@ Celestia (glad): Good morning, dear people! Has anyone a well that wants blessin
 ! Silver armour steps out of the mist, rank upon rank.
 Celestia (worried): Oh. You haven't come about a well.
 Celestia (soft): Stand behind the banner. No one is to be hurt for me.
-! Argenmere's soldiers have come to stop the Yellow Kingdom's hope.
+! Argenmere's soldiers have come to stop the Golden Kingdom's hope.
 [after]
 Celestia (worried): So much silver... I can't see the sky.
 Lin (angry): Then look here. Stay awake.
@@ -155,7 +155,7 @@ Lin: Yours goes home.
 Celestia (glad): Then I'll take the other one.
 Lielle (sly): How sweet. I suppose somebody must watch you both.
 Lin (angry): Wait. The sheep are screaming.
-! The Gloam have come down on the fold, and the whole village with it.
+! The Gloam are coming up through the fold, and under the whole village.
 [after]
 Celestia (glad): Every lamb! Now, which way did you say you were going?
 Lin (soft): ...North. Keep up.
@@ -173,8 +173,8 @@ Celestia (worried): Stay together. Please, stay together.
 ! The Bright Guard again. This time it has not stopped to talk.
 [after]
 Lin (angry): Celestia! CELESTIA!
-> Only the banner answers, stirring in the mud.
+> Only the golden banner answers, stirring in the mud.
 Lin (sad): He might be two days down that road. I might never be this close.
 Lin (sad): She'd tell me to stay and help them. She would, too.
 Lin (angry): Then somebody has to think about her.
-> Lin ties the yellow banner round her arm and turns north, after Lielle.
+> Lin ties the golden banner round her arm and turns north, after Lielle.
