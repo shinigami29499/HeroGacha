@@ -431,7 +431,14 @@ A subagent ends by itself. Its worktree and branch are removed only after its wo
 
 ## The computer
 
-It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. At most one heavy job at a time over all teams (Blender, renders, builds). No heavy job beside a test in the Unity window. Stop only programs you started.
+It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. The owner, 30 December 2026: "allow up to 3. count same with heavy job ... I will allow up to 15gb".
+
+- **Up to three heavy jobs at once** over all teams. A Unity editor, Blender, a render and a build each count as one.
+- **Together at most 15 GB of memory.** Count about 4 GB for an editor or Blender, and measure where it matters.
+- **The free memory still decides.** Start a job only with about 5 GB free, a release build with 6 GB.
+- **A slot for each job:** make the folder `D:/AnimeArt/HeroGacha/work/heavy.lock`, `heavy-2.lock` or `heavy-3.lock`, with `who.txt` in it, and remove it at the end. All three taken: wait.
+- One job on a project folder or a model file at a time. Two renders share one graphics card and slow each other.
+- Stop only programs you started.
 
 ## The interface
 

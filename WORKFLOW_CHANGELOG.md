@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.12 · 2026-12-30 · Up to three heavy jobs at once
+
+- **Before:** one heavy job at a time over all teams; three Unity editors were allowed beside that rule.
+- **After:** up to three heavy jobs together (editors, Blender, renders, builds), at most 15 GB of memory, a lock folder for each; free memory still decides.
+- **Why:** the owner: "allow up to 3 . count same with heavy job", "I will allow upt o 15gb".
+- **Read:** `WORKING.md` "The computer".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.11 · 2026-12-30 · One task per session, then hand over
 
 - **Before:** a session could plan, build and go on into the next task; an error could be tried again and again.

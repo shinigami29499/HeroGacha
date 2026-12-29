@@ -65,7 +65,7 @@ Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions" (rele
 
 - Old folders under `.claude/worktrees/` hold work that is not on `main` (`agent-a282…`, `agent-ae2d…`, `beautiful-kapitsa`, `camera`, `celeste-model`, `relaxed-driscoll`, `words-7033e2`): do not remove them. `D:/AnimeArt/HeroGacha` and `E:/Project/HeroGacha-Build` have unsaved files too.
 - Uncommitted files in the main folder are not ours to commit or throw away. `Assets/Moves/Lin Fast Run.fbx` lies there only.
-- Heavy jobs take turns by `D:/AnimeArt/HeroGacha/work/heavy.lock`. Pushing: `Teams/release.md`.
+- Up to three heavy jobs, 15 GB together: `WORKING.md`, "The computer". Pushing: `Teams/release.md`.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`. New PC: `RECOVERY.md`. Download address and key: `E:\Secrets\HeroGacha`.
 - The general rules, `E:\Project\agent-workflow` (public), are in step up to 3.11.
 - Do not touch: the old cloudflared service, existing DNS records, ShinigaCim, the signing key.
