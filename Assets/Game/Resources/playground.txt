@@ -49,14 +49,22 @@ Celestia | Stun | Stand unable to act, in her own way.
 Celestia | Idle | Stand ready.
 Celestia | Victory | Celebrate a win.
 Celestia | Defeated | Lose all health and fall.
-Evamor | In Her Shadow | One sister takes a part of a blow that hits the other.
-Evamor | Tipping Scale | Raise the team's defense if Eva has more health, attack if Mor has.
-Evamor | The Other Half | When one sister falls, the other fights on with some health back.
-Evamor | Full Circle | Set both to the same health, heal them and strengthen the team.
-Evamor | Come and Try | Make nearby enemies fight only Eva, who gains defense.
-Evamor | Sheltering Night | Knock down the enemies around Eva and give every hero a barrier.
-Evamor | Numbered Days | Mark the weakest enemies. Soon the marks break and hurt them.
-Evamor | Last Snow | Strike the biggest group, harder the less health an enemy has.
+Evamor | Unseen Step | Dash unseen to an enemy, then attack faster and harder.
+Evamor | Shared Breath | One sister is hit, and the other is hurt a little too.
+Evamor | Turned Blade | Parry a blow, then strike from behind and knock down.
+Evamor | Black Veil | Hold an enemy in place while Mor rains black arrows around it.
+Evamor | Follow My Arrow | Mark an enemy with an arrow, and Eva dashes straight to it.
+Evamor | Slip Away | Dash out of reach unseen, then shoot faster.
+Evamor | Call Her Down | Mark a place, and Eva comes down there as an angel.
+Evamor | Red Trail | Make an enemy bleed, and take health back from it.
+Evamor | Made of Smoke | Turn to smoke and take shape at the weakest enemy.
+Evamor | Moonless Night | Appear behind every bleeding enemy and strike.
+Evamor | Howl of Grief | Make enemies bleed and hit weaker, while heroes steal life.
+Evamor | Descent | Slam down from the sky, then change between spear and bow.
+Evamor | Guarding Light | Bash with the shield, draw enemies, then strike all in front.
+Evamor | Far Light | Shoot an arrow of light through a whole line of enemies.
+Evamor | Under Her Wings | Make every hero invulnerable for a while.
+Evamor | Falling Star | Drop a spear of light to hurt and stun where it lands.
 Evamor | Attack 1 | Strike five blows up close.
 Evamor | Arrows | Shoot three arrows from afar.
 Evamor | Light hit | Take a light blow in her own way.

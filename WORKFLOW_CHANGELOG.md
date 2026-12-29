@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.9 · 2026-12-29 · No owner lock on the rules
+
+- **Before:** a hook ran before every file edit and the rules could be locked to one person. The hook command failed under Copilot on Windows, so every edit there was denied.
+- **After:** no edit hook and no owner lock.
+- **Why:** the owner: "remove the blocking logic as well as the block hook".
+- **Read:** `.claude/SKILL_RULES.md`.
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.8 · 2026-12-29 · The owner's preferences are in the project, for any tool
 
 - **Before:** what the owner likes was partly kept only in Claude's own memory.

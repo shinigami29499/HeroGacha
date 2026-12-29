@@ -10,19 +10,20 @@ public partial class Hud
     int skillAt; string skillFault = ""; static Job? skillBack;          // skillBack: the playground was entered from this page of this hero, out of the home screen
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NoSkill() => skillBack = null;
 
-    /// <summary>In the order of the page of the hero: the skill, the ultimate, the two passives, the passive of the class.</summary>
-    static List<Skill> Told(Kit k) { var all = new List<Skill> { k.Active, k.Ultimate, k.First, k.Other }; if (k.Own != null) all.Add(k.Own); return all; }
-    static string Kind(Kit k, Skill s) => s == k.Ultimate ? "ULTIMATE" : s == k.Active ? s.auto ? "AUTO SKILL" : "SKILL" : s.tag.ToUpperInvariant();
+    /// <summary>In the order of the page of the hero: the skill, the ultimate, the two passives, the passive of the class. Evamor has no skill: her ultimates come first.</summary>
+    static List<Skill> Told(Kit k) { var all = k.Cools ? new List<Skill> { k.Active, k.Ultimate, k.First, k.Other } : new List<Skill> { k.Ultimate, k.First, k.Active, k.Other }; if (k.Ultimate2 != null) all.Insert(1, k.Ultimate2); if (k.Own != null) all.Add(k.Own); return all; }
+    static bool Greater(Kit k, Skill s) => s == k.Ultimate || s == k.Ultimate2;
+    static string Kind(Kit k, Skill s) => Greater(k, s) ? "ULTIMATE" : s == k.Active && k.Cools ? s.auto ? "AUTO SKILL" : "SKILL" : s.tag.ToUpperInvariant();
     static bool Plays(Job job, string name) => Playground.Actions(job).Exists(a => a.name == name);
 
     /// <summary>Only for checks: what does not fit or is not known on the skill page, "" if all is well; and how many skills it has.</summary>
-    public static (string fault, int count) SkillState => (one.skillFault, Told(Kit.Of(one.shown)).Count);
+    public static (string fault, int count) SkillState => (one.skillFault, Told(one.Seen_Kit).Count);
 
     void ShowSkill(int i) { skillAt = i; Open("skill"); }
 
     void SkillPage()
     {
-        var k = Kit.Of(shown); var told = Told(k); skillAt = Mathf.Clamp(skillAt, 0, told.Count - 1); skillFault = ""; ruler = Prose.Ruler(plain, heavy, pages.GetComponent<Canvas>().scaleFactor);
+        var k = Seen_Kit; var told = Told(k); skillAt = Mathf.Clamp(skillAt, 0, told.Count - 1); skillFault = ""; ruler = Prose.Ruler(plain, heavy, pages.GetComponent<Canvas>().scaleFactor);
         var all = Ledger("skill", k.hero, () => Open("hero"));
         const float Top = 110, Step = 182, High = 168, RowW = 440;
         for (int i = 0; i < told.Count; i++)
@@ -36,13 +37,13 @@ public partial class Hud
         }
 
         // The chosen one on the dark card its colours are made for.
-        const float H = 4 * Step + High, Side = 36, Pic = 360; float W = Broad - 572, Left = Mathf.Max(684, W * .5f), Words = Left + 106; var card = At(all, 532, Top, W, H); var it = told[skillAt]; bool great = it == k.Ultimate;
+        const float H = 4 * Step + High, Side = 36, Pic = 360; float W = Broad - 572, Left = Mathf.Max(684, W * .5f), Words = Left + 106; var card = At(all, 532, Top, W, H); var it = told[skillAt]; bool great = Greater(k, it);
         Flat(At(card, 0, 8, W, H), new Color(.1f, .1f, .18f, .4f)).Cut(24).Soft(34); Flat(At(card, 0, 0, W, H), Deep).Cut(24);
         SkillTile(card, Side, Side, Pic, k, it); 
         const float Beside = Side + Pic + 24, Narrow = SmallW; var spots = new List<string>();
         var (name, big) = Named(it.name, 52, Narrow); float down = Side - 6; foreach (string part in name) { Word(At(card, Beside, down, Narrow, big * 1.14f), part, (int)big, great ? new Color(1, .784f, .31f) : White, thick: true, dark: false); down += big * 1.14f; }
         string sort = Kind(k, it); Word(At(card, Beside, down + 8, Narrow, 32), sort, (int)Mathf.Min(25, 25 * Narrow / Wide(sort, 25)), great ? Glossary.Burn : Glossary.Event, thick: true, dark: false); down += 56;
-        if (great || it == k.Active)
+        if (great || k.Cools && it == k.Active)
         {
             string number = great ? "100" : k.rest.ToString("0.#"); var unit = Passage.Lay(great ? "[mana:mana]" : "[wait:sec]", k, 200, 25, ruler); float wide = Measure(number, 38); var c = At(card, Beside, down, 18 + wide + 10 + unit.wide + 18, 60); Flat(c, new Color(.15f, .14f, .21f)).Cut(10);
             Word(At(c, 18, 0, wide, 60), number, 38, Color.white, thick: true, dark: false); Say(c, 18 + wide + 10, 18, unit); foreach (var x in unit.spots) spots.Add(x.id);
@@ -54,7 +55,7 @@ public partial class Hud
         foreach (var x in text.spots) spots.Add(x.id);
 
         // The marked words, each once, in the order of the text; what it costs comes last.
-        if (great || it == k.Active) { string cost = spots[0]; spots.RemoveAt(0); spots.Add(cost); }
+        if (great || k.Cools && it == k.Active) { string cost = spots[0]; spots.RemoveAt(0); spots.Add(cost); }
         Flat(At(card, Words - 34, Side, 2, H - 2 * Side), A(White, .22f)); const float In = 64; float wordsW = W - Words - Side, wordsH = H - 2 * Side;
         var view = At(card, Words, Side, wordsW, wordsH); places["skillwords"] = view; Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); var list = At(view, 0, 0, wordsW, wordsH); var seen = new HashSet<string>(); float at = 0;
         foreach (string id in spots)
@@ -70,11 +71,21 @@ public partial class Hud
     }
 
     /// <summary>The picture of a skill as a square; the passive of a class has a sign instead.</summary>
-    void SkillTile(RectTransform on, float x, float y, float s, Kit k, Skill skill, string page = "skill")
+    void SkillTile(RectTransform on, float x, float y, float s, Kit k, Skill skill, string page = "skill", float round = 0)
     {
-        var r = At(on, x, y, s, s); int i = Array.IndexOf(k.skills, skill);
-        if (i >= 0) { Late(page, Draw(r, null, new Rect(0, 0, 1, 1), Color.white).Round(s > 200 ? 30 : 26), k, "skill" + i, () => OldSkill(skill, 1)); return; }
-        var e = Element(k); bool light = e.sign == "light"; Flat(r, light ? new Color(.97f, .82f, .47f) : e.sign == "water" ? e.strip : new Color(.94f, .478f, .11f)).Round(26); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
+        var r = At(on, x, y, s, s); if (Whom_(k) >= 0) { SpiritTile(r, s, k, skill, round > 0 ? round : s > 200 ? 30 : 26); return; } int i = Array.IndexOf(k.skills, skill);
+        if (i >= 0) { Late(page, Draw(r, null, new Rect(0, 0, 1, 1), Color.white).Round(round > 0 ? round : s > 200 ? 30 : 26), k, "skill" + i, () => OldSkill(skill, 1)); return; }
+        var e = Element(k); bool light = e.sign == "light"; Flat(r, light ? new Color(.97f, .82f, .47f) : e.sign == "water" ? e.strip : new Color(.94f, .478f, .11f)).Round(round > 0 ? round : 26); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
+    }
+
+    // The painted squares of Evamor in the order of each kit, the second ultimate last (Cards/evamor/<name>.png, made by the design lead). Each stands for one skill, whoever shows it.
+    static readonly string[] OfEva = { "step", "breath", "turned", "veil" }, OfMor = { "arrow", "breath", "slip", "call" }, OfWolf = { "trail", "fang", "smoke", "night", "howl" }, OfSpear = { "descent", "steady", "guard", "wings", "star" }, OfBow = { "descent", "aim", "far", "wings", "star" };
+    /// <summary>The square of a skill of Evamor: its painting, or while there is none its sign on a dark plate. Never the picture of another hero.</summary>
+    Slab SpiritTile(RectTransform r, float s, Kit k, Skill skill, float round)
+    {
+        var names = k == Kit.MorPair ? OfMor : k == Kit.Wolf ? OfWolf : k == Kit.Spear ? OfSpear : k == Kit.Bow ? OfBow : OfEva; int i = skill == k.Ultimate2 ? 4 : Array.IndexOf(k.skills, skill); Texture t = null;
+        if (i >= 0 && i < names.Length) { string f = "Cards/evamor/" + names[i]; if (!drawn.TryGetValue(f, out t)) drawn[f] = t = Resources.Load<Texture>(f); }
+        if (t) return Draw(r, t, new Rect(0, 0, 1, 1), Color.white).Round(round); Flat(r, new Color(.27f, .24f, .38f)).Foot(new Color(.08f, .07f, .12f)).Round(round); return Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, Color.white);
     }
 
     /// <summary>A name in one row or more, broken between words, as large as the longest word allows.</summary>

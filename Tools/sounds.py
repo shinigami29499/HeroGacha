@@ -6,7 +6,7 @@
 
 A line of Design/sounds.txt:  LinPunch-1 | path below the folder | from (s) | later by (s) | dB | darker than (Hz) | speed
 The last four may be missing; a speed below 1 makes it slower and deeper. Instead of a path, chime:<note> is a recorded bell with a harp string, play:<instrument>:<note> a tone of an instrument of Tools/music.py and back:<instrument>:<note> the same played backwards, so that it swells (note 69 is the A of 440 Hz). Lines with the same name are laid over each other. The longest length comes from Design/sound.md."""
-import re, subprocess, sys, wave
+import os, re, subprocess, sys, wave
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -14,7 +14,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 RATE = 32000
 LOUD = -17.0          # the loudest tenth of a second of every file as a phone plays it, dB below full
-BLOWS = {"LinPunch", "LinKick", "DomeHit", "FoeHit", "GiantHit", "Critical", "Block", "HeroFalls", "FoeShotHit", "CrushLands", "LinSlam", "DomeBurst", "CrushStopped", "Press", "LielleBlade", "LiellePierce", "LielleFall"}          # these begin with the hit itself
+BLOWS = {"LinPunch", "LinKick", "DomeHit", "FoeHit", "GiantHit", "Critical", "Block", "HeroFalls", "FoeShotHit", "CrushLands", "LinSlam", "DomeBurst", "CrushStopped", "Press", "LielleBlade", "LiellePierce", "LielleFall", "EvaBlade", "EvaParry", "EvaWeak", "MorHit", "WolfBite", "WolfMaul", "WolfRend", "AngelSlam", "AngelSpear", "AngelBash", "AngelHit", "AngelFall"}          # these begin with the hit itself
 OUT = ROOT / "Assets/Sounds/Resources/Sounds"
 KINDS = {".wav", ".flac", ".ogg", ".mp3", ".aif", ".aiff"}
 
@@ -39,9 +39,9 @@ def phone(x):
 
 
 # What each finished sound gets so that it is heard clearly: dB around 320 Hz (the mud), dB around 3500 Hz (the edge), dB above 7000 Hz (the air), dB below 130 Hz.
-BLOW, AIR, WARM, SWEET, PLAIN, HUGE = (-5, 4, 3, -2), (-3, 2, 3, -2), (-6, 3, 4, 0), (-3, 2, 6, 0), (-3, 2, 2, 0), (-6, 9, 8, -5)
-TONE = {**{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot")},
-        **{s: WARM for s in ("CelestiaCall", "CelestiaSanctuary", "LielleGone")}, **{s: SWEET for s in ("CelestiaHeal", "CelestiaReturn", "Victory", "Defeat", "Reward", "LevelUp", "Joined", "DrawWait", "DrawGather", "DrawCommon", "DrawRare", "DrawGreat", "DrawCard")}, **{s: HUGE for s in ("CrushLands", "LinSlam", "GiantFalls", "GiantHit", "FoeFalls")}}
+BLOW, AIR, WARM, SWEET, PLAIN, HUGE, STRING = (-5, 4, 3, -2), (-3, 2, 3, -2), (-6, 3, 4, 0), (-3, 2, 6, 0), (-3, 2, 2, 0), (-6, 9, 8, -5), (-10, 6, 4, -3)
+TONE = {**{s: STRING for s in ("MorShot", "MorMark", "MorVolley")}, **{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot", "EvaDash", "MorAway", "MorVeil", "WolfSmoke", "AngelCone")},
+        **{s: WARM for s in ("CelestiaCall", "CelestiaSanctuary", "LielleGone", "AngelHeaven", "AngelLeap", "WolfForm")}, **{s: SWEET for s in ("CelestiaHeal", "CelestiaReturn", "Victory", "Defeat", "Reward", "LevelUp", "Joined", "DrawWait", "DrawGather", "DrawCommon", "DrawRare", "DrawGreat", "DrawCard")}, **{s: HUGE for s in ("CrushLands", "LinSlam", "GiantFalls", "GiantHit", "FoeFalls")}}
 
 
 def tone(x, how):
@@ -78,7 +78,9 @@ def played(kind, note, length, back):
 
 
 # The first instant of a blow, by what strikes: lowest and highest Hz of the noise, how fast it is gone (ms), tones that ring for a moment (Hz), dB against the blow.
-SNAP = {"LinPunch": (1800, 5200, 7, (), -1), "LinKick": (1300, 4200, 10, (), -1), "LinCounter": (1500, 5000, 14, (), -3), "LinSlam": (1200, 5500, 16, (), -1), "DomeHit": (900, 3200, 9, (620,), -2), "DomeBurst": (1500, 6500, 14, (), -3),
+SNAP = {"EvaBlade": (4500, 12500, 5, (3600, 5700), -3), "EvaParry": (3500, 12000, 10, (2700, 4400, 7100), -2), "EvaWeak": (3500, 11000, 9, (3100, 5200), -3), "MorShot": (1100, 4200, 4, (), -6), "MorMark": (1000, 3800, 5, (), -6), "MorVolley": (1100, 4500, 6, (), -5), "AngelShot": (3000, 8000, 3, (), -9), "AngelBeam": (4000, 11000, 6, (), -7), "MorHit": (1200, 3800, 6, (), -3), "WolfBite": (1500, 5200, 6, (), -2), "WolfMaul": (1000, 4000, 12, (), -2), "WolfRend": (2500, 8500, 7, (), -3),
+        "AngelSlam": (1500, 7500, 16, (2350, 3500), -2), "AngelSpear": (3000, 10000, 6, (2900, 4700), -4), "AngelBash": (1500, 6000, 10, (1100, 1900), -2), "AngelHit": (3500, 9000, 6, (), -6), "AngelFall": (3500, 12000, 14, (3100, 4900), -2),
+        "LinPunch": (1800, 5200, 7, (), -1), "LinKick": (1300, 4200, 10, (), -1), "LinCounter": (1500, 5000, 14, (), -3), "LinSlam": (1200, 5500, 16, (), -1), "DomeHit": (900, 3200, 9, (620,), -2), "DomeBurst": (1500, 6500, 14, (), -3),
         "LielleBlade": (5000, 12500, 6, (4300, 6900), -4), "LiellePierce": (4500, 12000, 8, (3900, 6400), -4), "LielleFall": (4000, 12000, 12, (3500, 5900), -5), "Critical": (2600, 9000, 6, (), 0), "Block": (900, 3000, 8, (), -1), "HeroFalls": (900, 2600, 12, (), -5),
         "FoeHit": (500, 1700, 9, (), -4), "FoeShotHit": (3000, 9000, 7, (), -4), "GiantHit": (700, 2600, 14, (), -1), "FoeFalls": (900, 2800, 10, (), -4), "CrushLands": (900, 5000, 18, (), 0), "CrushStopped": (2500, 10000, 12, (2900, 4700), -3), "Press": (1100, 3600, 4, (1450,), 1),
         "Tap": (1400, 4200, 3, (), -4), "Tick": (1800, 5000, 2, (), -4), "HeroSet": (1000, 3200, 4, (), -3)}
@@ -156,7 +158,7 @@ def cut(folder, only):
         if sound not in long: bad.append(f"{name} is not in Design/sound.md"); continue
         many[sound] = many.get(sound, 0) + 1
         if not only or sound in only: jobs.append((folder, name, layers, long[sound][0]))
-    with ProcessPoolExecutor(8) as pool:
+    with ProcessPoolExecutor(int(os.environ.get("HANDS", 8))) as pool:
         for line in pool.map(make, jobs): print(line)
     for sound, (_, want) in long.items():
         if only and sound not in only: continue

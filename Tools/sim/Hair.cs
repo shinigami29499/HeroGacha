@@ -16,7 +16,7 @@ namespace Unity.Mathematics{
   public static float saturate(float a)=>Math.Clamp(a,0,1);public static float lerp(float a,float b,float t)=>a+(b-a)*t;public static float3 lerp(float3 a,float3 b,float t)=>a+(b-a)*t;public static float dot(float3 a,float3 b)=>a.x*b.x+a.y*b.y+a.z*b.z;public static float lengthsq(float3 a)=>dot(a,a);public static float length(float3 a)=>MathF.Sqrt(dot(a,a));
   public static float3 cross(float3 a,float3 b)=>new(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);public static float3 transform(float4x4 m,float3 p)=>m.m.MultiplyPoint3x4(p);public static quaternion mul(quaternion a,quaternion b)=>(Quaternion)a*(Quaternion)b;public static float3 mul(quaternion q,float3 v)=>(Quaternion)q*(Vector3)v;
   public static quaternion conjugate(quaternion q)=>new(-q.x,-q.y,-q.z,q.w);public static quaternion normalize(quaternion q){float n=1/MathF.Sqrt(q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w);return new(q.x*n,q.y*n,q.z*n,q.w*n);}}}
-public partial class RealSway{const bool Proving=false;void Prove(){}float wasX;Vector3 fwd;
+public partial class RealSway{public void Over(PlainCloth c){if(c.Cape!=null)cloak=c;}const bool Proving=false;void Prove(){}float wasX;Vector3 fwd;
  RealCloth cape_;public void Begin(Animator b,Cloth stand,RealCloth cape){gameObject=b.gameObject;Start();robe=stand;cape_=cape;wasX=transform.position.x;fwd=transform.forward;}public void Hang(){LateUpdate();wasX=transform.position.x;fwd=transform.forward;}
  /// every piece of the long hair: where it ends
  public System.Collections.Generic.IEnumerable<Vector3> Ends(){foreach(var s in strands)if(s.tail)foreach(var p in s.now)yield return p;}}

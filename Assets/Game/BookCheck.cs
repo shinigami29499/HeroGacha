@@ -58,14 +58,19 @@ public static class BookCheck
         IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 20; i++) yield return null; }
         foreach (var job in Hud.Heroes)
         {
-            Hud.Turn(job); yield return Calm(); Hud.Open("skill"); yield return Calm(); int count = Hud.SkillState.count;
+            Hud.Turn(job); yield return Calm(); int forms = 0; while (Hud.Area("heroform" + forms).width > 0) forms++;
+            for (int form = 0; form < Mathf.Max(1, forms); form++)
+            {
+            if (forms > 0) { string f = touch("heroform" + form); yield return Calm(); var page = Hud.HeroState; log.WriteLine($"page {job}, {f}: {page.skills} skills{page.fault} {Say(page.fault == "" && page.skills is 4 or 5)}"); yield return shot($"hero-{job}-form{form}"); }
+            Hud.Open("skill"); yield return Calm(); int count = Hud.SkillState.count;
             for (int i = 0; i < count; i++)
             {
                 string s = touch("skill" + i); yield return Calm(); var p = Hud.Larges("skill"); var names = new List<string> { "skillbackarea", "skillhome" }; for (int k = 0; k < count; k++) names.Add("skill" + k); if (Hud.Area("skilltry").width > 0) names.Add("skilltry");
                 string bad = Hud.SkillState.fault; for (int n = 0; n < names.Count; n++) { var a = Hud.Area(names[n]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {names[n]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = n + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[n]} over {names[k]};"; }
-                log.WriteLine($"skill page, {job}, {s}: pictures {p.drawn} of {p.all}, words can be pushed by {Hud.Scroll("skillwords", 0):0}{bad} {Say(bad == "" && Hud.Page == "skill" && p.all == p.drawn && p.all > 0)}"); yield return shot($"skill-{job}-{i}");
+                log.WriteLine($"skill page, {job}, {s}: pictures {p.drawn} of {p.all}, words can be pushed by {Hud.Scroll("skillwords", 0):0}{bad} {Say(bad == "" && Hud.Page == "skill" && p.all == p.drawn && (p.all > 0 || forms > 0))}"); yield return shot($"skill-{job}-{(forms > 0 ? form + "-" : "")}{i}");
             }
             string t = touch("skillbackarea"); yield return Calm(); log.WriteLine($"skill page, {t}: page {Hud.Page} of {Hud.Shown} {Say(Hud.Page == "hero" && Hud.Shown == job)}");
+            }
         }
     }
 
@@ -100,13 +105,19 @@ public static class BookCheck
             Frames.Pretend = screen; string s = touch("settings"); yield return Calm(); var offer = Frames.Offered();
             var button = Hud.Area("settingsarea"); log.WriteLine($"settings, {s}: page {Hud.Page}, {offer.Count} frame rates {Say(Hud.Page == "settings" && offer.Count == (screen.Length > 1 ? 4 : 2))}");
             var names = new List<string> { "setbackarea", "numbers", "words", "shake", "keepon", "vibration" }; if (Sound.Ready) names.AddRange(new[] { "sound", "volume", "surround", "music" }); foreach (int rate in offer) names.Add("fps" + rate); for (int i = 0; Hud.Levels && i < Quality.Count; i++) names.Add("graphics" + i);
-            string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
+            names.AddRange(new[] { "setgroup0", "setgroup1", "setgroup2" }); string bad = ""; var met = new HashSet<string>();
+            for (int g_ = 2; g_ >= 0; g_--)          // each group by itself, the first one last, because the frame rates are pressed next
+            {
+                touch("setgroup" + g_); yield return Calm(); var here = names.FindAll(Hud.Seen); met.UnionWith(here); if (g_ > 0) yield return shot("settings-group" + g_);
+                for (int i = 0; i < here.Count; i++) { var a = Hud.Area(here[i]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {here[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < here.Count; k++) { var b = Hud.Area(here[k]); if (a.xMin + 1 < b.xMax && b.xMin + 1 < a.xMax && a.yMin + 1 < b.yMax && b.yMin + 1 < a.yMax) bad += $" {here[i]} over {here[k]};"; } }          // side by side is not over: a pixel of play
+            }
+            foreach (string n_ in names) if (!met.Contains(n_)) bad += $" {n_} is nowhere;";
             log.WriteLine($"settings, {names.Count} places to touch{bad} {Say(bad == "")}");
             foreach (int rate in offer) { s = touch("fps" + rate); yield return null; log.WriteLine($"settings, {s}: the game draws {Application.targetFrameRate}, kept {Saved.Rate} {Say(Application.targetFrameRate == rate && Saved.Rate == rate)}"); }
             int level = Quality.Level; for (int i = 0; Hud.Levels && i < Quality.Count; i++) { s = touch("graphics" + i); yield return null; log.WriteLine($"settings, {s}: graphics level {Quality.Level} {Say(Quality.Level == i && PlayerPrefs.GetInt("graphics", -1) == i)}"); } if (Hud.Levels) Quality.Level = level;
-            bool n = Texts.Numbers, w = Texts.Words, sh = FollowCam.Shaking; string g = touch("numbers"), h = touch("words"), j = touch("shake"); yield return null; bool turned = Texts.Numbers != n && Saved.Numbers != n && Texts.Words != w && Saved.Words != w && FollowCam.Shaking != sh && Saved.Shake != sh; touch("numbers"); touch("words"); touch("shake"); yield return null;
+            bool n = Texts.Numbers, w = Texts.Words, sh = FollowCam.Shaking; touch("setgroup1"); yield return null; string g = touch("numbers"), h = touch("words"), j = touch("shake"); yield return null; bool turned = Texts.Numbers != n && Saved.Numbers != n && Texts.Words != w && Saved.Words != w && FollowCam.Shaking != sh && Saved.Shake != sh; touch("numbers"); touch("words"); touch("shake"); yield return null;
             log.WriteLine($"settings, {g}, {h}, {j}: turned, kept and back {Say(turned && Texts.Numbers == n && Texts.Words == w && FollowCam.Shaking == sh)}");
-            bool on = Saved.KeepOn; string turnedIt = "";
+            touch("setgroup0"); yield return null; bool on = Saved.KeepOn; string turnedIt = "";
             for (int i = 0; i < 2; i++) { bool was = Saved.KeepOn; turnedIt = touch("keepon"); yield return null; log.WriteLine($"settings, {turnedIt}: keep screen on {Saved.KeepOn}, sleep timeout {Screen.sleepTimeout} {Say(Saved.KeepOn != was && Screen.sleepTimeout == (Saved.KeepOn ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting))}"); }
             log.WriteLine($"settings, keep screen on as found {Say(Saved.KeepOn == on)}");
             Frames.Held = held; yield return shot("settings-" + offer.Count); Frames.Held = 0; s = touch("setback"); yield return Calm(); log.WriteLine($"settings, {s}: page {Hud.Page} {Say(Hud.Page == "pause")}");
@@ -222,6 +233,7 @@ public static class BookCheck
         Hud.Open("home"); yield return Calm(); yield return new WaitForSecondsRealtime(1); var note = Hud.TipState; log.WriteLine($"hint, home: \"{note.words}\", on the glass {Say(note.words != "" && note.inside)}"); yield return shot("hint-home");
         Hud.Open("chapters"); yield return Calm(); touch("chapter0"); yield return Calm(); touch("chapterfight"); yield return Calm(); Large("scene", "sceneskip"); var read = Hud.ScenesRead; float over = Hud.SceneOver();
         log.WriteLine($"scene, before the first fight: page {Hud.Page}, {read.all} scenes, {read.strangers} lines of nobody, the longest line {over:0} past its place {Say(Hud.Page == "scene" && read.all == StoryRun.Chapters && read.strangers == 0 && over <= 0)}");
+        log.WriteLine($"scene, moods without a face: {(Hud.Faceless == "" ? "none ok" : Hud.Faceless + ", not judged, the calm face is shown")}");
         yield return new WaitForSecondsRealtime(2); var told = Hud.SceneState; yield return shot("scene-first"); touch("scenenext"); yield return null; yield return null; for (int i = 0; i < 4 && Hud.SceneState.who == ""; i++) { yield return new WaitForSecondsRealtime(1); yield return shot("scene-between"); touch("scenenext"); yield return null; yield return null; } var next = Hud.SceneState; touch("scenenext"); yield return null; yield return null; bool whole = Hud.SceneState.whole && Hud.SceneState.beat == next.beat;
         log.WriteLine($"scene, a tap: line {told.beat} of {told.all}, the next spoken one is {next.beat}, a tap while it is written shows the whole of it {Say(told.whole && next.beat > told.beat && !next.whole && whole)}"); yield return new WaitForSecondsRealtime(.6f); yield return shot("scene-second");
         for (int i = 0; i < 40 && Hud.SceneState.beat < Hud.SceneState.all - 1; i++) { touch("scenenext"); yield return null; yield return null; }

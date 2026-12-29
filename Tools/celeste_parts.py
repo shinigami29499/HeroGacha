@@ -107,20 +107,34 @@ bands([[neck(1.360, .068, a) for a in A], [neck(1.385, .0575, a) for a in A], [n
 tube([neck(z, r, 0) + U((0, -.002, 0)) for z, r in ((1.414, .0550), (1.395, .057), (1.372, .064))], .0055, "navy", trunk, sides=5)
 
 # ---------------------------------------------------------------- robe
-ROWS = np.linspace(0, 1, 9 if LOW else 14)
-tie_front, tie_back = hang("Front", HANGS["Front"][1], 3), hang("Back", HANGS["Back"][1], 3)
-v0, f0 = len(V), len(F); cloth(robe_back, ROWS, 30 if LOW else 46, .005, lambda u, v, p: tie_back(u, v), "robe", "lining", small_robe, trim=.020, middle=(0, .06, .6)); back_ = Skin(v0, f0); v0, f0 = len(V), len(F)
-cloth(lambda u, v: robe_front(u, v) + U((0, -.004, 0)), ROWS, 9 if LOW else 13, .005, lambda u, v, p: tie_front(u, v), "robe", "lining", small_robe, trim=.018, middle=(0, .2, .6)); panel = Skin(v0, f0)
+def on_robe(a, v):
+    """Weights: the trunk under the belt, further down the two nearest chains and the two nearest pieces."""
+    own = step(.02, .16, v); w = {n: x * (1 - own) for n, x in trunk(robe(a, v)).items()} if own < 1 else {}
+    c = (a / math.tau * CHAINS_) % CHAINS_; i = int(c); f = c - i; r = v * PIECES - .5; j = max(0, min(PIECES - 1, math.floor(r))); g = min(1, max(0, r - j)); n = min(PIECES - 1, j + 1)
+    for chain_, x in ((i % CHAINS_, 1 - f), ((i + 1) % CHAINS_, f)):
+        for row, y in ((j, 1 - g), (n, g)): w[f"Cloth_Skirt_{chain_}_{row}"] = w.get(f"Cloth_Skirt_{chain_}_{row}", 0) + x * y * own
+    best = sorted(w.items(), key=lambda e: -e[1])[:4]; total = sum(x for _, x in best); return {n: x / total for n, x in best if x > 0}
+RA = np.linspace(0, math.tau, 88 if LOW else 176, False); EDGE = .024; rings, ways, col, lit = [], [], [], []
+def ring(v, off, colour, light): rings.append([robe(a, v, off) for a in RA]); ways.extend(on_robe(a, v) for a in RA); col.append(colour); lit.append(light)
+pale = lambda v: lambda a: .58 + (.10 + .40 * v) * math.cos(PLEATS * a + .5) - .10 * math.cos(3 * a + 1.1) * v          # the folds, painted as well as shaped: light on the ridge, soft violet between
+for v in np.linspace(0, 1 - EDGE, 9 if LOW else 17): ring(v, 0, "robe", pale(v))
+col[-1] = "bronze"; ring(1, .001, "bronze", lambda a: .55); ring(1, -.006, "lining", lambda a: .45)
+for v in (.84, .60, .34, .12): ring(v, -.006, "lining", lambda a, v=v: .20 + .25 * v)
+ways += [on_robe(0, 0), {"J_Bip_C_Hips": 1.0}]; it = iter(ways); hangs = lambda p: next(it); hangs.region = small_robe; v0, f0 = len(V), len(F)
+bands(rings, col[:-1], hangs); skirt_ = Skin(v0, f0)
+for i, l in enumerate(lit):
+    for j, a in enumerate(RA): TONE[v0 + i * len(RA) + j] = max(0, min(1, l(a)))
 def on_front(x, z):
-    v = (BELT - z) / (BELT - HEM - .012); return robe_front((x / mix(v, .121, .117, .104, .089, .076) + 1) / 2, v)
-IN = (0, .2, .6)
+    v = (BELT - z) / (BELT - HEM); s = max(-1, min(1, x / mix(v, .126, .161, .192, .238, .304))); return robe(math.copysign(math.asin(abs(s) ** (1 / .94)), s), v)
+IN = (0, .1, .6)
 for s in (1, -1):
-    inlay(panel, on_front, ((0, .512), (s * .023, .447), (0, .383)), .0120, "bronze", IN, thick=.003); inlay(panel, on_front, ((0, .383), (s * .018, .335), (s * .061, .232)), .0120, "bronze", IN, thick=.003)      # diamond and gable over the hem
-    inlay(panel, on_front, ((s * .052, 1.042), (s * .076, 1.012), (s * .100, 1.042)), .0085, "bronze", IN, thick=.003); inlay(panel, on_front, ((s * .076, 1.044), (s * .076, 1.018)), lambda u: .044 * (1 - u), "navy", IN, lift=.0022)       # the pointed tabs that carry the tassels
-# folds, drawn as in the sheet: soft violet wedges with sharp ends
-for way, wide in ((((-.058, .895), (-.035, .815), (.018, .735)), .016), (((.066, .80), (.058, .70), (.030, .60)), .012), (((-.080, .62), (-.070, .50), (-.052, .40)), .012), (((-.052, 1.030), (0, 1.012), (.052, 1.030)), .012)): inlay(panel, on_front, way, lambda u, w=wide: w * fold(u), "robe", IN, tone=0, lift=.0016)
-IN = (0, .06, .6)
-for way, wide in ((((.37, .36), (.44, .56), (.565, .82)), .040), (((.60, .30), (.64, .50), (.70, .74)), .026), (((.24, .28), (.225, .50), (.20, .78)), .028), (((.80, .22), (.82, .44), (.85, .70)), .024), (((.07, .20), (.085, .42), (.10, .66)), .018), (((.95, .30), (.935, .50), (.91, .76)), .018)): inlay(back_, robe_back, way, lambda u, w=wide: w * fold(u ** 1.3), "robe", IN, tone=0, lift=.0020)
+    inlay(skirt_, on_front, ((0, .520), (s * .027, .450), (0, .380)), .0120, "bronze", IN, thick=.003); inlay(skirt_, on_front, ((0, .380), (s * .026, .330), (s * .100, .228)), .0120, "bronze", IN, thick=.003)      # diamond and gable over the hem
+# the wrap over it: open over her left hip, its gold edge falls from there in steps
+def on_wrap(u, v): a = SPLIT + .05 + (math.tau - .10) * u; return on_robe(a % math.tau, v * wrap_low(a))
+v0, f0 = len(V), len(F); cloth(wrap_robe, np.linspace(0, 1, 6 if LOW else 10), 64 if LOW else 120, .004, lambda u, v, p: on_wrap(u, v), "robe", "lining", small_robe, trim=.014, middle=(0, .02, .8)); over = Skin(v0, f0)
+for k in range(v0, len(V)): p = V[k]; a = math.atan2(p[0], -(p[1] - .005)); v = (BELT - p[2]) / (BELT - HEM); TONE[k] = max(0, min(1, pale(.35 + v)(a)))
+on_over = lambda x, z: on_front(x, z) + U((0, -.012, 0))
+for s in (1, -1): inlay(over, on_over, ((s * .052, 1.042), (s * .076, 1.012), (s * .100, 1.042)), .0085, "bronze", IN, thick=.003); inlay(over, on_over, ((s * .076, 1.044), (s * .076, 1.018)), lambda u: .044 * (1 - u), "navy", IN, lift=.0022)       # the pointed tabs that carry the tassels
 
 # ---------------------------------------------------------------- cape with round collar and brooch
 tie_cape = hang("Cape", HANGS["Cape"][1], HANGS["Cape"][2])

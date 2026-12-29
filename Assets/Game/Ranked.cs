@@ -26,6 +26,8 @@ public abstract partial class Ranked : Fighter
     /// <summary>The round begins now: an assassin dashes, if it is free to.</summary>
     public bool Eager;
     public bool Far => Kit.Of(Class).Far;
+    /// <summary>Metres its attack reaches.</summary>
+    protected virtual float Span => Stats.Of(Class).Range;
 
     protected float look_;                            // seconds until it chooses its opponent again
     float dash, until; Ranked mark, quarry, hunter, rival;          // dash: seconds left; mark: where it leads; quarry: whose dash this one is breaking up, hunter: who does that to this one; rival: the opponent of a duel, until this time
@@ -150,7 +152,7 @@ public abstract partial class Ranked : Fighter
             heading = gain > .03f || leaving && to != Vector3.zero ? to : leaving ? heading : Vector3.zero;
         }
         go = heading; if (leaving) return heading != Vector3.zero; go = Kerb(heading * 1.3f);
-        if (foe) { var to = Flat(foe.transform.position - transform.position); if (to.magnitude > Stats.Of(Class).Range && !Threatened(transform.position + to.normalized * Ahead_)) go = Kerb(to.normalized * Mathf.Max(Gait_, Pace.WalkMedium)); }          // its target is out of its attack range: it walks there
+        if (foe) { var to = Flat(foe.transform.position - transform.position); if (to.magnitude > Span && !Threatened(transform.position + to.normalized * Ahead_)) go = Kerb(to.normalized * Mathf.Max(Gait_, Pace.WalkMedium)); }          // its target is out of its attack range: it walks there
         return false;
     }
     /// <summary>Somebody who fights hand to hand is near that place.</summary>
@@ -220,7 +222,7 @@ public abstract partial class Ranked : Fighter
     protected void Halt() { dash = 0; round = -1; }
 
     /// <summary>A warrior keeps his hands free for a moment: an assassin dashes in his search range and nobody is in its way yet.</summary>
-    protected bool Alert { get { if (Watchful) foreach (var f in All) if (Foe_(f, out var r) && r.Class == Job.Assassin && (r.Eager || r.Dashing && !r.Rounding) && !r.hunter && Away(r) < Search) return true; return false; } }
+    protected bool Alert { get { if (Watchful) foreach (var f in All) if (Foe_(f, out var r) && r.Class == Job.Assassin && (r.Eager || r.Dashing && !r.Rounding) && !r.Unseen && !r.hunter && Away(r) < Search) return true; return false; } }
 
     /// <summary>Kept from a dash by something that nothing calls one away from: a counter or an ultimate.</summary>
     protected virtual bool Tied => false;
@@ -237,7 +239,7 @@ public abstract partial class Ranked : Fighter
     {
         foreach (var f in All)
         {
-            if (!Foe_(f, out var r) || r.Class != Job.Assassin || !r.Dashing || r.Rounding || r.hunter || !Reaches(r, out float mine)) continue; bool first = true, before = true;
+            if (!Foe_(f, out var r) || r.Class != Job.Assassin || !r.Dashing || r.Unseen || r.Rounding || r.hunter || !Reaches(r, out float mine)) continue; bool first = true, before = true;
             foreach (var g in All)
             {
                 if (g == this) { before = false; continue; }
@@ -251,7 +253,7 @@ public abstract partial class Ranked : Fighter
         return null;
     }
     /// <summary>He would leave a blow or a run for it.</summary>
-    protected bool Called => Watchful && (quarry || Breakable());
+    protected bool Needed => Watchful && (quarry || Breakable());
 
     protected override bool OwnWay => Dashing || quarry;
     /// <summary>The warrior steps into the way of a dash. True as long as he is on his way.</summary>
