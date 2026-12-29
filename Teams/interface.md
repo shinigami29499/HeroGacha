@@ -2,6 +2,14 @@
 
 Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · Interface lead · Orca"), since 29 December 2026, 08:45, from `local_e412d9c7-48c9-4f76-b998-13e12002f268` (Claude app), who had stopped after 1.26. Branch `claude/interface-lead-4`, folder `.claude/worktrees/interface-lead-4`, from `main` `c89938c1`.
 
+## Copilot Unity turn, 29 December 2026, 21:00 (branch `hand4-fsocp-interface-unity-turn`, on `c4619eb5`): short, cut off by low memory
+
+- **Done:** simulator `build` clean; `progress`, `places`, `evamor` (seeds 1 and 2, every rule ok), `cues 6` (all ok), `yard 2` (ok). Unity compiled the branch (`Csc ... Assembly-CSharp.dll` ran, domain reloaded). A first compile in the log showed `error CS0103/0117` for `Hud.Size`, `PageH`, `Finger`, `RowOf`; it came from the checkout moving files under Unity and the next compile passed. If it comes again, look at the last compile in `Logs/editor.log`, not the first.
+- **Fixed:** `Tools/sim/Twins.cs`, Turned Blade: `First()` threw "Sequence contains no elements" when no foe was free; now it waits half a second and tries again.
+- **Not run (the coordinator reported 0.7 GB free RAM, floor 3 GB, so no more Unity work):** "pages" at `glass phone` and `glass wide`, "buttons and menus", "bottom row", the story scenes with moods, Evamor's playground and fight, "music", the settings page and hero page seen in the game. **No new pictures exist**, so no before and after for the three pages. The turn was ended (`turn.sh end`, lock off, main folder on `main`). Unity was never closed.
+- **Next:** a turn with enough free memory, exactly the steps of the handover below from step 2 on.
+- The Design lead set `nPOTScale` to ToLarger in five `Assets/UI/Resources/Cards/*/*.meta` files against the raw 13 MB pictures: do not touch those, check `contents.txt` after the next build.
+
 ## Handover, 29 December 2026, evening: start here
 
 The owner moves from Orca to Claude sessions ("time to swap to claude. wrap ur work all now"). The Orca session of this team has stopped. Its branch is **`claude/interface-evamor-2`**; the newest commit is the one that holds this note. Nothing of it is in the game yet, nothing runs, no lock is held.
