@@ -192,7 +192,7 @@ public partial class Hero : Ranked
     }
 
     /// <summary>In close combat every skill can be used, unless it says no. Silenced, none can: neither skill nor ultimate.</summary>
-    public bool Can(Skill s) => !Silenced && (!Close || !s.afar);
+    public bool Can(Skill s) => s != null && !Silenced && (!Close || !s.afar);
 
     void Raise(Fighter by)
     {
@@ -405,8 +405,8 @@ public partial class Hero : Ranked
 
     void Cast(Fighter foe)
     {
-        Cancel(); Power = 0; warm = false; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; sending = asked && sent; asked = sent = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, half == Half.None ? Voice.Kind.Ultimate : Says_(Called)); if (half == Half.None) Sound.Ultimate(job);
-        float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0; if (half != Half.None) { StartCoroutine(Great_(Called)); return; }
+        Cancel(); Power = 0; warm = false; chain = Over; guard = evade = ward = -1; due = false; roll = 0; told = asked; sending = asked && sent; asked = sent = false; casting = Safe = true; Caller = this; CalledAt = Time.unscaledTime; called = Time.time; Calls++; Voice.Call(this, half == Half.None ? Voice.Kind.Ultimate : Says_); if (half == Half.None) Sound.Ultimate(job);
+        float far = foe ? Flat(foe.transform.position - transform.position).magnitude : 0; if (half != Half.None) { StartCoroutine(Great_()); return; }
         switch (job)
         {
             case Job.Warrior: { var s = Slam; Attack(s, foe); Spring(foe); StartCoroutine(Coil()); break; }
@@ -539,7 +539,7 @@ public partial class Hero : Ranked
             return;
         }
         if (!free && !CanChain) return; bool alert = able && Alert;
-        if (Ready && !Plain && !answering && Can(Kit.Ultimate) && Wants_(foe, far, alert) is >= 0 and var which) { Called = which; Cast(foe); return; }
+        if (!Plain && !answering && Wants_(foe, far, alert) is var which and > Nothing) { if (which == Own) Uses_(); else Cast(foe); return; }
         if (Waits) { if (drill <= 0 || backing > 0) next = .05f; } else if (!Plain && Wait <= 0) Second(foe, far);
         if (roll > 0 || pierce >= 0 || free && move != null) return;          // the skill has begun a move of its own
         if (Kit.Far && Close)
@@ -574,11 +574,12 @@ public partial class Hero : Ranked
         if (dir.sqrMagnitude > .02f || Foe.Left > 0) won = false;
     }
 
-    /// <summary>Which ultimate comes now: the one the player asked for, or the first that AUTO finds worth it; -1: none.</summary>
+    /// <summary>What comes now: what the player asked for, else the skill of a true form as soon as it helps, else the ultimate if AUTO finds it worth it; or Nothing.</summary>
     int Wants_(Fighter foe, float far, bool alert)
     {
-        if (asked) return ReadyFor(asks) ? asks : -1; if (!Auto || Waits || Foe.Left == 0 || Time.time - called <= 1.1f || alert) return -1; if (half == Half.None) return Worth(foe, far) ? 0 : -1;
-        for (int n = 0; n < Greats; n++) if (ReadyFor(n) && Pays_(n)) return n; return -1;
+        bool great = Ready && Can(Kit.Ultimate); if (asked) return (asks == Own || great) && ReadyFor(asks) ? asks : Nothing; if (Waits || Foe.Left == 0 || alert) return Nothing;
+        if (Arena.Fighting && ReadyFor(Own) && Helps_()) return Own; if (!great || !Auto || Time.time - called <= 1.1f) return Nothing;
+        return half == Half.None ? Worth(foe, far) ? Great : Nothing : ReadyFor(Great) && Pays_() ? Great : Nothing;
     }
     /// <summary>Her skills run as a scene of their own and say themselves when it is over.</summary>
     bool Scripted => job == Job.Assassin || half != Half.None;

@@ -63,7 +63,7 @@ public partial class Hero
     float Share => Health / maxHealth; float resumed = -1;          // resumed: the round began again and one of them was down already: so much health she had then
     void Wear_(Form form, Kit kit, float share)
     {
-        var old = Form; Form = form; Kit = kit; maxHealth = kit.health * Grown; Health = maxHealth * Mathf.Clamp01(share); chosen = null; look_ = 0; Borrowed = false; if (old != form) Formed?.Invoke(this, old, form);
+        var old = Form; Form = form; Kit = kit; maxHealth = kit.health * Grown; Health = maxHealth * Mathf.Clamp01(share); chosen = null; look_ = 0; Borrowed = false; if (old == form) return; asked = sent = false; Formed?.Invoke(this, old, form);          // what the player asked of the old form is over
     }
     /// <summary>Everything she was about to do is over; what comes now is a scene of its own, and nothing can hurt her in it. The coroutine of an older scene sees the new number and ends.</summary>
     int Scene_() { Recover(); Unrush(); Halt(); hop = -1; hopped = null; evade = ward = guard = pierce = -1; roll = 0; chain = Over; answering = asked = false; casting = Safe = true; return ++scene; }
@@ -88,7 +88,7 @@ public partial class Hero
         gone = Mathf.MoveTowards(gone, Unseen ? .8f : 0, dt * 8); if (Form != Form.Sister) Alone_(dt); else if (half == Half.Mor) { slip -= dt; if (slip <= 0 && !Plain && !Waits && !casting && !Stunned && !Hopping && Arena.Fighting && Cornered_()) Slip_(); }
     }
     bool wasDash;
-    void Together_(float share) { scene++; casting = false; Wear_(Form.Sister, half == Half.Eva ? Kit.EvaPair : Kit.MorPair, share); }
+    void Together_(float share) { scene++; casting = false; Wait = 0; Wear_(Form.Sister, half == Half.Eva ? Kit.EvaPair : Kit.MorPair, share); }
     /// <summary>Both were down: whoever raises one of them raises both.</summary>
     void Both_(float share) { if (half != Half.None && Twin && !Twin.Alive) { Together_(share); Twin.Together_(0); Twin.Rise(share, false); } }
 
@@ -224,28 +224,39 @@ public partial class Hero
 
     // ---------------------------------------------------------------- the ultimates of every form
 
-    /// <summary>So many ultimates she can choose from now: two in a true form, else one.</summary>
-    public int Greats => Form > Form.Sister ? 2 : 1;
-    public Skill GreatOf(int n) => n == 0 ? Kit.Ultimate : Kit.Ultimate2;
-    /// <summary>Which one was called last, 0 or 1.</summary>
-    public int Called { get; private set; }
+    /// <summary>What the player can call, as a number: her ultimate, 0, or the skill with a waiting time of a true form of Evamor, which costs no mana. Nothing: none of them.</summary>
+    public const int Great = 0, Own = -1; const int Nothing = -2;
+    public Skill GreatOf(int n) => n == Own ? Kit.Active : Kit.Ultimate;
     int asks;          // which one the player wants
-    /// <summary>Full mana, and there is somebody it can be used on.</summary>
-    public bool ReadyFor(int n) => Ready && n >= 0 && n < Greats && (Form switch { Form.Sister => !casting && Twin && !Twin.casting && Foe.Left > 0, Form.Wolf => n == 1 || Bleeds_(), _ => true });
-    /// <summary>The player wants this ultimate now.</summary>
+    /// <summary>The ultimate: full mana. The skill of a true form: its waiting time is over. And there is somebody it can be used on.</summary>
+    public bool ReadyFor(int n) => n == Own ? Form > Form.Sister && Alive && Wait <= 0 && Foe.Left > 0 && Can(Kit.Active) : n == Great && Ready && (Form switch { Form.Sister => !casting && Twin && !Twin.casting && Foe.Left > 0, Form.Wolf => Bleeds_(), _ => true });
+    /// <summary>The player wants this one now.</summary>
     public void Ask(int n) { if (!ReadyFor(n)) return; asks = n; asked = true; sent = false; }
 
-    IEnumerator Great_(int n) => Form switch { Form.Sister => half == Half.Eva ? Veils_() : CallsDown_(), Form.Wolf => n == 0 ? Hunts_() : Howls_(), _ => n == 0 ? Shelters_() : Stars_() };
-    Voice.Kind Says_(int n) => Form == Form.Sister ? half == Half.Eva ? Voice.Kind.Veil : Voice.Kind.Call : n == 0 ? Voice.Kind.Ultimate : Voice.Kind.Ultimate2;
-    /// <summary>AUTO: is this ultimate worth it now?</summary>
-    bool Pays_(int n)
+    IEnumerator Great_() => Form switch { Form.Sister => half == Half.Eva ? Veils_() : CallsDown_(), Form.Wolf => Hunts_(), _ => Shelters_() };
+    Voice.Kind Says_ => Form == Form.Sister ? half == Half.Eva ? Voice.Kind.Veil : Voice.Kind.Call : Voice.Kind.Ultimate;
+    /// <summary>The skill of a true form begins. No mana, no picture of an ultimate over the whole screen, no line of hers.</summary>
+    void Uses_() { told = asked; sending = asked && sent; asked = sent = false; Wait = Kit.rest; StartCoroutine(Form switch { Form.Wolf => Howls_(), Form.Spear => Rallies_(), _ => Stars_() }); }
+    /// <summary>Is the skill of a true form worth it now? It comes by itself like the skill of every hero, so two enemies are enough, or the last one.</summary>
+    bool Helps_()
+    {
+        static bool Some(int many) => many > 0 && many >= Mathf.Min(2, Foe.Left);
+        switch (Form)
+        {
+            case Form.Wolf: return Some(Celeste.Near(this, HowlWide));
+            case Form.Spear: var h = Neediest_(); return h.InCombat && (h.Share < RallyHurt || Celeste.Near(h, RallyWide) >= Crowded);
+            default: var on = Thickest_(transform.position, StarFar, StarWide, out int many); return on && (on.Giant || Some(many));
+        }
+    }
+    /// <summary>AUTO: is the ultimate worth it now?</summary>
+    bool Pays_()
     {
         if (!Arena.Fighting) return false; static bool Many(Foe f, int many) => f && (many >= Crowded || f.Giant);
         return Form switch
         {
             Form.Sister => Many(half == Half.Eva ? Thickest_(transform.position, 99, VeilWide, out int a) : Thickest_(transform.position, CallFar, CallWide, out a), a),
-            Form.Wolf => n == 0 ? Strikes_() >= HuntWell : Many(Thickest_(transform.position, .1f + HowlWide, HowlWide, out _), Celeste.Near(this, HowlWide)),
-            _ => n == 0 ? Endangered_() : Many(Thickest_(transform.position, StarFar, StarWide, out int b), b)
+            Form.Wolf => Strikes_() >= HuntWell,
+            _ => Endangered_()
         };
     }
 }

@@ -11,14 +11,16 @@ public partial class Hero
     public const int TrailBleed = 1, SmokeBleed = 2; public const float TrailLeech = .20f;          // Red Trail: bleed of every basic hit; life steal against whoever bleeds
     public const float SmokeEvade = .30f, SmokeRise = .04f, SmokeMost = .60f;          // Made of Smoke: chance to evade, more for every second since the last one, at most
     public const int HuntPer = 2, HuntBleed = 2, HuntMost = 12;          // Moonless Night: one strike for so many stacks; stacks of each strike; strikes at most
-    public const float HowlWide = 5, HowlTime = 6, HowlLeech = .10f; public const int HowlBleed = 4, HowlStacks = 3;          // Howl of Grief
+    public const float HowlWide = 5, HowlTime = 6, HowlLeech = .10f; public const int HowlBleed = 2, HowlStacks = 2; public const float HowlRest = 12;          // Howl of Grief, a skill with a waiting time since 29 December 2026 (owner), so weaker than it was as an ultimate
     // ---- the angel
     public const float DescentWide = 3.2f, DescentStun = Defence.Held, SpearFor = 10, BowFor = 8, RainWide_ = 2.4f; public const int RainVolleys = 2;          // Descent: the slam; seconds in each role; the rain of the bow
     public const float GuardBlock = .20f, GuardFar = 6, BashStun = Defence.Mini, GuardWide = 3, GuardTaunt = 3; public const int GuardEvery = 2;          // Guarding Light
     public const int FarStacks = 2, FarEvery = 2; const float BeamFar = 10, BeamWide = .5f, BeamTimes = 1.5f, ConeFar = 2.8f;          // Far Light; the arrow of light: metres, half its width, times a usual shot; how far the wide blow of the spear reaches
     public const int SteadyStacks = 2; public const float SteadyTime = 4, AimFar = 5, AimMore = .10f;          // class passives: of the knight after a block; of the ranger from farther away than this
     public const float WingsTime = 3;          // Under Her Wings
-    public const float StarFar = 8, StarCore = 1, StarWide = 2.8f, StarStun = Defence.Held;          // Falling Star
+    public const float StarFar = 8, StarCore = 1, StarWide = 2.8f, StarStun = Defence.Held, StarRest = 12;          // Falling Star, the skill of the bow
+    public const float RallyRest = 12, RallyWide = 4, RallyTime = 5, RallyBarrier = .20f, RallyTaunt = 3; public const int RallyStacks = 3;          // the skill of the spear: seconds; the circle for friends and enemies; how long defense and barrier last; the barrier, part of the full health of each hero; how long the enemies fight only her
+    const float RallyAfter = .35f, RallyDraws = .25f, RallyHurt = .75f;          // seconds from her arrival to the barrier, and from there to the call; below this health a hero in combat needs her
     const float Mist = .35f, HuntEach = .17f, HuntHits = .10f, HowlAfter = .45f, RainAfter = .45f, RainEach = .5f, WingsAfter = .5f, StarAfter = .7f, BashSpeed = 11, BashRest = 3;          // seconds and metres a second of the pictures
     const int HuntWell = 2;          // AUTO hunts for so many strikes
 
@@ -26,7 +28,7 @@ public partial class Hero
         Rend_ = new() { name = "moonless night", great = true, damage = 14, freeze = .05f, push = 1, weight = 2, bleed = HuntBleed },
         Descent_ = new() { name = "descent", damage = 28, freeze = .14f, push = 4, heavy = true, weight = 3 },
         Rain_ = new() { name = "rain of light", damage = 14, freeze = .05f, push = 1, weight = 1 },
-        StarCore_ = new() { name = "falling star", great = true, damage = 80, freeze = .18f, push = 2, heavy = true, weight = 3 }, StarRim_ = new() { name = "falling star", great = true, damage = 35, freeze = .12f, push = 3, weight = 2 },
+        StarCore_ = new() { name = "falling star", great = true, damage = 44, freeze = .18f, push = 2, heavy = true, weight = 3 }, StarRim_ = new() { name = "falling star", great = true, damage = 22, freeze = .12f, push = 3, weight = 2 },
         Cone_ = new() { name = "hit8", pose = "cone", basic = true, windup = .32f, hold = .20f, recover = .46f, damage = 16, freeze = .2f, push = 5, far = ConeFar, flow = true, heavy = true, mild = true, weight = 1 };
     // The three blows of the wolf; damage and time for each blow as Lin's three.
     static readonly Strike[] Bites =
@@ -36,13 +38,13 @@ public partial class Hero
         new() { basic = true, name = "hit8", pose = "maul", windup = .26f, hold = .14f, recover = .34f, damage = 16.2f, freeze = .20f, push = 4.6f, far = 1.1f, flow = true, heavy = true, mild = true, weight = 2 },
     };
 
-    /// <summary>For the checks: smokes, hunts, their strikes, howls, changes of the angel's role, bashes, wide blows, arrows of light, wings, stars, descents.</summary>
-    public static int Smokes, Hunts, Rends, Howls, Swaps, Bashes, Cones, Beams, Wings, Stars, Descents;
+    /// <summary>For the checks: smokes, hunts, their strikes, howls, changes of the angel's role, bashes, wide blows, arrows of light, wings, stars, descents, dashes to a friend in need; how many heroes the last of these covered.</summary>
+    public static int Smokes, Hunts, Rends, Howls, Swaps, Bashes, Cones, Beams, Wings, Stars, Descents, Rallies, Rallied;
 
     /// <summary>She has just taken this form. again: only because the round began anew, so nothing is shown.</summary>
     void Changes_(bool again)
     {
-        evadedAt = Time.time; edge = 0; landed_ = 0; bash = 0; swapLeft = SpearFor; if (again) { Over_(scene); return; }
+        evadedAt = Time.time; edge = 0; landed_ = 0; bash = 0; Wait = rested = 0; swapLeft = SpearFor; if (again) { Over_(scene); return; }
         if (Form == Form.Wolf) { StartCoroutine(Stirs_(scene)); return; }
         Descents++; var on = Thickest_(transform.position, 5, DescentWide, out _); StartCoroutine(Descends_(scene, on ? on.transform.position : transform.position, Descent_, DescentWide, 4, Rises));
     }
@@ -51,7 +53,7 @@ public partial class Hero
     /// <summary>Every picture of a true form.</summary>
     void Alone_(float dt)
     {
-        bash -= dt; if (Form == Form.Wolf || !Arena.Fighting || Foe.Left == 0 || casting || Stunned || Waits || Plain) return; if ((swapLeft -= dt) <= 0) Swap_();
+        bash -= dt; rested = Mathf.Max(0, rested - dt); if (Form == Form.Wolf || !Arena.Fighting || Foe.Left == 0 || casting || Stunned || Waits || Plain) return; if ((swapLeft -= dt) <= 0) Swap_();
     }
 
     // ---------------------------------------------------------------- the wolf
@@ -99,7 +101,7 @@ public partial class Hero
 
     // ---------------------------------------------------------------- the angel
 
-    float swapLeft, bash; int landed_, landedAt;          // landed_: basic hits since the last wide blow or arrow of light
+    float swapLeft, bash, rested; int landed_, landedAt;          // rested: seconds until the skill of the other role is ready; it goes on while she is in this one; landed_: basic hits since the last wide blow or arrow of light
     /// <summary>Seconds until the angel changes her role, and the whole time of this one. 0: not the angel.</summary>
     public float SwapLeft => Form >= Form.Spear && Alive ? Mathf.Max(0, swapLeft) : 0; public float SwapFull => Form switch { Form.Spear => SpearFor, Form.Bow => BowFor, _ => 0 };
     /// <summary>For the playground: the other role now.</summary>
@@ -107,7 +109,7 @@ public partial class Hero
 
     void Swap_()
     {
-        Swaps++; float share = Share; int me = Scene_(); landed_ = 0; if (Form == Form.Bow) { swapLeft = SpearFor; Wear_(Form.Spear, Kit.Spear, share); Acts("swap", .3f, transform.position); Sign(EvamorMoves.Takes, .5f, true); StartCoroutine(Stirs2_(me)); return; }
+        Swaps++; float share = Share; int me = Scene_(); landed_ = 0; (Wait, rested) = (rested, Wait); if (Form == Form.Bow) { swapLeft = SpearFor; Wear_(Form.Spear, Kit.Spear, share); Acts("swap", .3f, transform.position); Sign(EvamorMoves.Takes, .5f, true); StartCoroutine(Stirs2_(me)); return; }
         swapLeft = BowFor; Wear_(Form.Bow, Kit.Bow, share); var to = Rear_(); float t = HopTime(Flat(to - transform.position).magnitude) + .08f; Acts("swap", t, to); Breakaway(); casting = true; Hop_(() => to, t, true, () => StartCoroutine(Rains_(me)));
     }
     IEnumerator Stirs2_(int me) { yield return new WaitForSeconds(.3f); Over_(me); }
@@ -164,6 +166,25 @@ public partial class Hero
     {
         int me = Scene_(); Wings++; Acts("heaven", WingsAfter, transform.position); Signs__("heaven", WingsAfter, .12f, .25f, transform.position); yield return new WaitForSeconds(WingsAfter); if (!On_(me)) yield break;
         foreach (var h in Team) if (h.Alive) { h.unhurt = Mathf.Max(h.unhurt, WingsTime); h.Safe = true; Texts.Say(h, Texts.Invulnerable, Texts.Event, 3); } yield return new WaitForSeconds(.3f); Over_(me);
+    }
+    /// <summary>Whom the angel with the spear runs to: of the others the one with the least health, and whoever is in combat comes before everybody else. Nobody else stands: herself.</summary>
+    Hero Neediest_()
+    {
+        Hero best = null; foreach (var h in Team) if (h && h.Alive && h != this && (!best || (h.InCombat != best.InCombat ? h.InCombat : h.Share < best.Share))) best = h; return best ? best : this;
+    }
+    /// <summary>The skill of the spear (owner, 29 December 2026): she dashes to the friend in need, covers every hero around her, then calls every enemy around her to herself.</summary>
+    IEnumerator Rallies_()
+    {
+        int me = Scene_(); Rallies++; Rallied = 0; var to = Neediest_();
+        if (to != this)
+        {
+            float t = HopTime(Flat(to.transform.position - transform.position).magnitude); bool there = false; Acts("rally", t, to.transform.position, to); Hop_(() => to ? At_(to, false) : Flat(transform.position), t, false, () => there = true);
+            while (On_(me) && Hopping && !there) yield return null; if (!On_(me)) yield break;
+        }
+        Signs__("heaven", RallyAfter, .12f, .25f, transform.position); Acts("shelter", RallyAfter, transform.position); Areas.Show(Areas.Kind.Help, Areas.Sign.Light, transform.position, RallyWide, RallyAfter); yield return new WaitForSeconds(RallyAfter); if (!On_(me)) yield break;
+        foreach (var h in Team) if (h.Alive && Flat(h.transform.position - transform.position).magnitude < RallyWide) { Rallied++; h.Grant(Source.Rally, this, Trait.Defense, RallyStacks, RallyTime); h.Shell(h.maxHealth * RallyBarrier, RallyTime); Holy.Barrier(h, RallyTime, false); }
+        yield return new WaitForSeconds(RallyDraws); if (!On_(me)) yield break;
+        Acts("taunt", 0, transform.position); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < RallyWide) r.Drawn_(this, RallyTaunt); Over_(me);
     }
     IEnumerator Stars_()
     {
