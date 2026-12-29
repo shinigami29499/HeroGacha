@@ -1,24 +1,16 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 29 December 2026, 20:58. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 29 December 2026, 21:35. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, 20:58): Copilot resumed. Read this first.
+## Now (29 December, 21:35): Claude is coordinator again. Read this first.
 
-Copilot session `254d181f-aa3b-4eda-b446-1dff774e2cc3` took the coordinator seat on "continue" at 20:55. The previous coordinator was Orca `7f390958-ba90-45a5-b8f7-7ea4dad754b5`. Three leads are running under this session: Interface (`hand4-fsocp-interface-unity-turn`), Design (`hand4-fsocp-design-lead-art-compress`) and Model (`hand4-fsocp-model-lead-lin-base`). All three were busy at the last check; no build or test results were reported. Design reported changes to five card texture `.meta` files.
+**Coordinator:** Claude session `local_a4b52b19-3a37-4872-af5c-d1177acc397a` (branch `claude/wonderful-jones-648e01`), since 29 December 21:35, from Copilot `254d181f-aa3b-4eda-b446-1dff774e2cc3`, which the owner stopped ("I stopped Copilot"). The owner then chose "Start all leads": all ten, so the three-lead limit of the Pro plan does not hold for this start.
 
-The Interface lead owns the first Unity turn. The Design lead reported resizing five hero card textures through their `.meta` files and asked Interface not to edit those files; Interface was told to check the next build's `contents.txt`. The Model lead owns Lin's model turn. A new task starts when a lead frees up, within the plan's three-lead limit.
+Each Claude lead starts from the Copilot branch of its team (`hand4-fsocp-*`; Story from `claude/story-lead-2-d89135`). Unsaved files of Sound (`4f14f3f1`), Motion (`ad8bb99f`) and Model (`027c2a39`) are committed there as WIP, not checked.
 
-The owner asked to start all leads and use Copilot Fusion High. Use Auto with Fusion High (`hydrafusion`) for new Copilot leads. The three running leads started before that request; their model settings were not changed.
+**Unity:** `D:\AnimeArt\HeroGacha\work\heavy.lock` still names the Interface turn taken at 21:09. The main folder is on `unity-turn` (`c544d240`) with uncommitted files that are not the teams'. No pass of that turn is recorded. The Interface lead takes it over. `main` is untouched until the folder is back on it.
 
-The silent watch runs, but cannot read Copilot credit. `watch.py status` now samples available RAM and commit headroom live. After restarting it: 9.1 GiB available RAM, 13.1 GiB commit headroom. The earlier WMI reading was not the right gate. The heavy lock was free and Model was cleared to take the Blender turn. The UI writer was launched as child session `df4b72ab-4e0e-48a5-a3b0-47c8e9b6b0b1` with Fusion High.
-
-Interface reported a clean compile and simulation checks at `9b78262e`. The only Unity editor (the owner's, PID 45896) is open on the main checkout. At 21:08 the coordinator gave Interface the Unity turn: `Tools/turn.sh` in the main folder, as in WORKING.md "The window", with the checks run visibly in that editor. RAM was 14.7 GiB available and 26.2 GiB commit headroom, and `heavy.lock` was free. The main folder holds 28 uncommitted files that are not the teams'. `turn.sh` must keep them as they are; if the checkout refuses, the lead stops and reports. Design's texture change is saved at `80400d3b`; the APK size and appearance are not verified. Design's art handover is at `7e6d069c`. The owner confirmed Flow is ready in Orca, but the Copilot Design session cannot run the Orca CLI. Lielle's sad face is still open.
-
-Model's input `hero.vrm` was copied by the coordinator to `D:\AnimeArt\HeroGacha\work\lin-model\hero.vrm` (21:10). Model builds the owner's eye change (outer corners lifted, lash flick), then renders visibly in Blender once Interface frees `heavy.lock`. No phone or Windows playtest has been reported.
-
-UI writer candidate patch lines are in `Teams/words.md` at local commit `bc653776` (push refused with HTTP 403). The lines are not release notes yet. Interface was told to check the writer's distinct labels for Evamor's two Angel tabs during the visible hero-page turn.
-
-Bring up the other leads as memory allows. The UI writer checks Evamor's final text and prepares patch notes. Release takes the tested build and notes, with more than 6 GB free before building. Fight checks Evamor's rules and timing, Motion checks the cloth and reactions, and Sound checks the cues and music; they use the Interface evidence first rather than opening another editor. VFX takes the next separate Unity turn for graphics levels, then Evamor's effects. Story checks the talk and Evamor voice lines once a playable build is available; Chapter 1 remains the owner's to draft.
+**State of the work when Copilot stopped:** Interface: new Evamor pages in the live turn, branch holds the portrait and sad-face commits after `c544d240` (`e23b5b70`). Design: portraits compressed by settings (`23be6bb8`), APK size not measured. Fight: Evamor aimed-ultimate check (WIP), offline checks queued. VFX: graphics levels `a037d152` and Evamor effects `24f20f5d` compile, Unity check queued. Release queue: VFX, then Motion and Model. UI writer: candidate patch lines `bc653776`, its push was refused (403; pushes go through the owner's shinigami29499 login). Story: nothing running.
 
 **Out: 1.28** (build 34), the download address answers it. In it: every page redrawn for the phone, Heroes and Team as one page, one Back place, Lin's first fight alone, story mode in the order of time, the camera showing both teams, music, surroundings and clearer sounds, sharper hero pictures. APK 139 MB, to be installed whole; **the release after it is the first small update.** Not tried on a phone or on Windows. The download server runs; leave it on.
 
