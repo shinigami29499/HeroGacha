@@ -42,6 +42,7 @@ Built in `14743f51` on `claude/release-lead-5-bbf89b` (not in `main`): `WindowsU
 - Offline compiles and simulator runs no longer wait for `heavy.lock` when 4 GB of memory or more is free. The lock stays for Unity, Blender, the graphics card and builds.
 - **Leave out `claude/model-lead-5-df2c8d` as a whole** (Model lead): it carries Celestia's half-finished body (`666294d5`, `930a5f95`, `2e764153` must not ship; her next body needs Motion's `a0d9b98c` in the same release). Nothing from Model is ready; new faces for Lielle and Nashira may come later, not to be waited for.
 - Design: ready, `e7211b34`, nothing held back (later commits change only painting scripts).
+- Interface: ready `4bdb77ad` (tip of `claude/fight-lead-5-cd9f04`; if Fight's part stays out, `932c2637`). Compiled offline. Checks: `glass phone` then `touch.sh "pages" <copy>`, the same after `glass wide`; `touch.sh "bottom row" <copy>`; `touch.sh "buttons and menus" <copy> 900` alone. Pictures back: home, heroes, hero, skill, chapter, ready, settings, a fight with its bottom row; by hand if time: Mor dragged to the back column, a skill note that closes. Unpainted `Cards/passive.png`, `Cards/evamor/rally.png` may ship.
 - Asked all leads for their ready commit and shortest check list. Waiting: their answers and the end of VFX's running turn.
 
 ## Queue for the Unity window (29 December, 21:30)
