@@ -16,6 +16,11 @@ Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7b
 | 6 | Motion with Model, shared, visible | `d830b373` (cherry-picked onto the combined Interface and Evamor tree) | after Lin's build 2 measurements are final and the editor can be handed over safely: Celestia idle and holy shot beside Lin at the centre and edges, run and knockdown both ways, then Eva and Mor, angel spear and bow, wolf. Diagnosis only, not a release: the robe passes at 60 fps but clips in knockdown at 30 and 120 fps | booked 21:25 |
 | 7 | Sound | FightFull opening and revised effects | `touch music`; music in `contents.txt` under 8 MB (1.28: 3.6 MB) | booked 21:20 |
 
+**Added by Design (29 December, late).**
+
+- Art READY: `claude/design-lead-5-d3b089` `8b31dcbf` (pushed, holds `23be6bb8` and current main): painted skill squares, talk faces, two sad or soft faces, Evamor's portrait and small faces, mipmaps off on five hero pictures. No game code. Files only, not checked in Unity. Merges into `unity-turn` `c544d240` with conflicts in `Teams/` notes only (dry run). Join it with the next group after the Interface turn (Evamor's squares need the Interface pages, `SpiritTile`). Check: import without errors; a hero page at 2000 x 923 not stretched; `lin/portrait` imports as ASTC 5x5, 1336 x 1872; `Build/contents.txt` lists `Cards/{lin,celeste,lielle,evamor}/portrait` and `celeste/still` at about 1570 KB each. Send Design those five lines.
+- Graphics-card turn for Design (10 to 30 minutes, `block3.sh items`): after the queue below, when the card is free.
+
 Teams that cannot reach `E:/Project/HeroGacha` (Copilot worktrees) hand the release lead commit and checks; it runs them visibly in the owner's Unity and sends back the lines.
 
 **Pushing (owner, 21:17: "can u push under s1 else account?"):** the app's `GH_TOKEN` is `HaND4_fsocp`, which has no write access (403). Push as the owner's account `shinigami29499`, which is signed in to `gh` in the keyring, for this one command only, in PowerShell:
