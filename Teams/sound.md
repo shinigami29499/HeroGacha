@@ -10,8 +10,8 @@ Brief: `D:/AnimeArt/HeroGacha/work/briefs/sound-lead-1.md`. Branch `claude/sound
 
 **Copilot handover, 29 December, evening.** The Interface lead has the Evamor
 import, music smoke test, combat console, and listening checklist. Results are
-pending. Sound requested a turn in the shared editor from Release; no editor
-was opened or closed here.
+pending. Release booked Sound as number 7, with earlier turns able to pass if
+not ready. No editor was opened or closed here.
 
 The 1.28 Android build (34) lists HomeTune 924.0 KiB, HomeBed 912.4 KiB,
 FightLow 717.2 KiB, FightFull 559.8 KiB, and Giant 557.5 KiB. Together they use
@@ -28,8 +28,9 @@ The score check found full-layer notes in all 40 bars, with the loop still
 3,360,000 samples at 44.1 kHz. The old in-game file measures −92.7 dBFS RMS
 at bar 1, compared with −24.5 at bar 9. Regenerate both synchronized fight
 stems before testing: the renderer rides the gain of the two stems together.
-The audio render was held when the PC had 0.99 GiB free during the Unity
-turn. The render and Unity checks are not complete yet.
+The audio render is waiting for Interface's Unity turn to end and for the
+memory watch to clear. Main at `e1de17ff` is merged into this branch. The
+render and Unity checks are not complete yet.
 
 **Where everything is**
 
