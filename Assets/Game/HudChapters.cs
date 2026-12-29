@@ -52,7 +52,7 @@ public partial class Hud
     void ChapterList()
     {
         Forget("chapters", ref chapterList); var all = Hall("Chapters", out chapterList); if (Chapters.Count == 0) { Header(all, "chaptersback", "Story", () => Open(Back_("chapters"))); return; }
-        int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); Header(all, "chaptersback", "Story", () => Open(Back_("chapters")), Art(now) != null);
+        int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); Deck(chapterList, Court); Header(all, "chaptersback", "Story", () => Open(Back_("chapters")), Art(now) != null);
 
         // The chapter to go on with: its name on a panel, and the one button of the page.
         const float PlateW = 620, PlateH = 226, PlateX = 350 / Size - PlateW / 2; float ButtonY = PageH - MainH - Mathf.Max(40, EdgeB), PlateY = ButtonY - PlateH - 40; OnTap(Flat(At(all, PlateX, Finger, PlateW, PlateY + PlateH - Finger), Clear), () => Read(next)); var plate = At(all, PlateX, PlateY, PlateW, PlateH);
@@ -63,25 +63,27 @@ public partial class Hud
         Orange(all, PlateX + (PlateW - MainW) / 2, ButtonY, true, "chapternext", Said("go"), () => Read(next));
 
         // All chapters, a column for each part.
-        const float From = 710 / Size, Gap = 20, Top = 190; var parts = new List<string>(); foreach (var c in Places_) if (!parts.Contains(c.part)) parts.Add(c.part);
-        float wide = (PageW - 40 - From - (parts.Count - 1) * Gap) / parts.Count; var full = new int[parts.Count]; int most = 0; foreach (var part in parts) most = Mathf.Max(most, Places_.FindAll(c => c.part == part).Count); float high = Mathf.Min(300, (PageH - Top - 24) / Mathf.Max(1, most) - Gap), top = Mathf.Max(Top, (PageH - most * (high + Gap)) / 2 + 30);          // four in a column fit
-        for (int n = 0; n < parts.Count; n++) { float x = From + n * (wide + Gap); Word(At(all, x, top - 82, wide, 60), parts[n], (int)Mathf.Min(36, 36 * wide / Wide(parts[n], 36)), Ink, TextAnchor.MiddleLeft, true, false); Flat(At(all, x, top - 20, wide, 4), Hair); }
+        const float From = 710 / Size, Gap = 20, Top = 220; var parts = new List<string>(); foreach (var c in Places_) if (!parts.Contains(c.part)) parts.Add(c.part);
+        float wide = (PageW - 40 - From - (parts.Count - 1) * Gap) / parts.Count; var full = new int[parts.Count]; int most = 0; foreach (var part in parts) most = Mathf.Max(most, Places_.FindAll(c => c.part == part).Count); float high = Mathf.Min(300, (PageH - Top - 30) / Mathf.Max(1, most) - Gap), top = Mathf.Max(Top, (PageH - most * (high + Gap)) / 2 + 30);          // four in a column fit
+        for (int n = 0; n < parts.Count; n++) { float x = From + n * (wide + Gap); Word(At(all, x, top - 82, wide, 60), parts[n], (int)Mathf.Min(36, 36 * wide / Wide(parts[n], 36)), White, TextAnchor.MiddleLeft, true); Flat(At(all, x, top - 20, wide, 4), A(Fire, .8f)); }
         foreach (var c in Places_) { int column = parts.IndexOf(c.part); float x = From + column * (wide + Gap), y = top + full[column]++ * (high + Gap); if (c.pending) Waits(c, x, y, wide, high); else Card(Chapters.IndexOf(c), c, x, y, wide, high); }
 
         // A place that still waits for its text: quiet, and nothing to touch.
         void Waits(Chapter c, float x, float y, float w, float h)
         {
-            var r = At(all, x, y, w, h); places["waits" + c.place] = r; Slide(r, 50); Flat(At(r, 0, 0, w, h), A(Plate, .38f)).Round(24); Number(At(r, 24, 20, 80, 36), c.place.ToString(), A(Lead, .7f));
-            Word(At(r, 24, 66, w - 48, 46), c.title, 30, Lead, TextAnchor.UpperLeft, true, false); Word(At(r, 24, 114, w - 48, h - 130), c.line, 25, Lead, TextAnchor.UpperLeft, false, false, true);
+            var r = At(all, x, y, w, h); places["waits" + c.place] = r; Slide(r, 50); Dim_(r, w, h, c.place, .17f); Number(At(r, 24, 20, 80, 36), c.place.ToString(), A(Dim, .8f));
+            Word(At(r, 24, 66, w - 48, 46), c.title, 30, Dim, TextAnchor.UpperLeft, true); Word(At(r, 24, 114, w - 48, h - 130), c.line, 25, Dim, TextAnchor.UpperLeft, false, true, true);
         }
 
         void Card(int i, Chapter c, float x, float y, float w, float h)
         {
-            var r = At(all, x, y, w, h); places["chapter" + i] = r; Slide(r, 50); bool shut = !StoryRun.Open(i); if (!shut) Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .22f)).Round(24).Soft(24); var plate = Flat(At(r, 0, 0, w, h), shut ? A(Plate, .7f) : A(Color.white, .96f)).Round(24);
+            var r = At(all, x, y, w, h); places["chapter" + i] = r; Slide(r, 50); bool shut = !StoryRun.Open(i);
             if (shut)
             {
-                Number(At(r, 24, 20, 80, 36), c.place.ToString(), Lead); Sign(At(r, w / 2 - 28, 62, 56, 56), "lock", Lead); Word(At(r, 24, 134, w - 48, 90), Said("story.after", Numbered(i - 1)), 27, Lead, TextAnchor.UpperCenter, false, false, true); return;
+                // Locked: the place of the fight lies dim behind the lock.
+                Dim_(r, w, h, c.place, .36f, Place_(i).file); Number(At(r, 24, 20, 80, 36), c.place.ToString(), White); Flat(At(r, w / 2 - 44, 46, 88, 88), A(Night, .72f)).Cut(44); Sign(At(r, w / 2 - 26, 64, 52, 52), "lock", White); Word(At(r, 24, 146, w - 48, 90), Said("story.after", Numbered(i - 1)), 30, White, TextAnchor.UpperCenter, false, true, true); return;
             }
+            Flat(At(r, 0, 6, w, h), new Color(0, 0, .03f, .45f)).Round(24).Soft(24); var plate = Flat(At(r, 0, 0, w, h), A(Color.white, .97f)).Round(24);
             OnTap(plate, () => Read(i)); if (StoryRun.Won(i)) MenuSign(At(r, w - 68, 22, 44, 44), "check", Fire); else Waits_(r, w - 20, -10);
             Number(At(r, 24, 20, 80, 36), c.place.ToString(), Fire); var title = Word(At(r, 24, 64, w - 48, 90), c.title, 34, Ink, TextAnchor.UpperLeft, true, false, true); while (title.preferredHeight > 90 && title.fontSize > 28) title.fontSize -= 1;
             if (Art(c) is { } art)
@@ -92,6 +94,12 @@ public partial class Hud
             }
             if (i == next) Flat(At(r, 24, h - 26, 96, 6), Fire).Capsule(3);          // the chapter to go on with
         }
+    }
+
+    /// <summary>A card that cannot be opened: a dim picture, each card its own part of it, with a thin line around.</summary>
+    void Dim_(RectTransform r, float w, float h, int place, float light, string file = Court)
+    {
+        Flat(At(r, 0, 0, w, h), Pit).Round(24); View(At(r, 0, 0, w, h), file, new Color(light, light, light * 1.3f), place % 5 / 4f).Round(24); Flat(At(r, 8, 8, w - 16, h - 16), A(White, .2f)).Round(18).Line(1.5f);
     }
 
     void Read(int i) { chosen = i; Open("chapter"); }
