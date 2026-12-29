@@ -176,7 +176,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Skill | dragon
 + Use: tap, or by itself
 + Wait: by skill
-= Each hero has one skill.
+= Most heroes have one skill. Evamor has only ultimates.
 = One marked "Auto skill" on the hero page starts only by itself.
 = Any other you can tap, and the hero may use it too.
 - [stun:Stun].
@@ -314,7 +314,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 # movement Movement
 & Who, Starts, Speed | Stopped by
 ## Walk | step
-+ Who: support heroes
++ Who: healers
 + Starts: by itself
 + Speed: [n:@walkfast m/sec]
 = Walk to the target, and never run.
@@ -323,7 +323,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ! Nothing special
 
 ## Run | pace
-+ Who: all but support heroes
++ Who: all but healers
 + Starts: by itself
 + Speed: by class
 = Run to the target.
