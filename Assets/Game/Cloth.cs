@@ -31,6 +31,7 @@ public partial class Cloth : MonoBehaviour
         public Limb[] limbs;
         public float hold, weight, along;
         public Vector3[] outward, outside; public Vector3 upward;          // a closed skirt: where the outside of each chain is and where up is, seen from the anchor
+        public Vector3[] fitted, shown; public float fit;          // shown: what the bones get; fit: how far a fallen robe lies round the legs, 0 to 1
         public bool open;                             // a coat or a cloak: open in front, its last chain is not tied to the first
     }
 
@@ -88,6 +89,8 @@ public partial class Cloth : MonoBehaviour
     }
 
     const float Leaps = 40;                           // degrees her hips turn in one picture when her pose is mirrored in the middle of a turn
+    const float RobeFallUp = .86f;                     // about 30 degrees from upright
+    const float RobeFitIn = .08f, RobeFitOut = .25f;   // seconds
     Transform middle; Quaternion middleWas;           // her hips, and how they stood in the last picture
 
     void LateUpdate()
@@ -102,7 +105,11 @@ public partial class Cloth : MonoBehaviour
         {
             foreach (var l in s.limbs) { l.from = l.a.position; l.to = l.b.position; }
             // When her pose is mirrored her hips leap about, or she does and they hardly turn: in that picture the cloth goes with what it hangs on, or a leg stands beside it.
-            Vector3 at = s.anchor.position, was = s.wasAt; var by = Quaternion.AngleAxis(Yaw(s.anchor.rotation, s.wasTurned), Vector3.up); s.wasAt = at; s.wasTurned = s.anchor.rotation; bool about = flip && s.seen; s.seen = true;
+            Vector3 at = s.anchor.position, was = s.wasAt; var turned = s.anchor.rotation;
+            // Follow the hips through the pitch of a fall before resolving collisions with the legs.
+            bool fallingRobe = hers != null && s.outward != null && Vector3.Dot(turned * s.upward, Vector3.up) < RobeFallUp;
+            var by = fallingRobe ? turned * Quaternion.Inverse(s.wasTurned) : Quaternion.AngleAxis(Yaw(turned, s.wasTurned), Vector3.up);
+            s.wasAt = at; s.wasTurned = turned; bool about = (flip || fallingRobe) && s.seen; s.seen = true;
             for (int i = 0; i < s.now.Length; i++)
             {
                 s.aim[i] = s.anchor.TransformPoint(s.rest[i]);
@@ -113,12 +120,63 @@ public partial class Cloth : MonoBehaviour
             if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);          // before the cloth settles, so the legs have the last word
             if (s.outward != null) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
             else { Step(s, dt / 2, -transform.forward); Step(s, dt / 2, -transform.forward); }
+            s.shown = s.now;
+            if (hers != null && s.outward != null)
+            {
+                // In a fall the robe is laid round her legs; it goes over to that and back in a few pictures, not in one.
+                bool tumbles = fallingRobe || who && who.RobeTumbling;
+                s.fit = Mathf.MoveTowards(s.fit, tumbles ? 1 : 0, dt / (tumbles ? RobeFitIn : RobeFitOut));
+                if (s.fit > 0) FitFallenRobe(s);
+            }
             for (int i = 0; i < s.now.Length; i++)
             {
                 bool tip = i % s.rows == s.rows - 1;
                 int a = tip ? i - 1 : i;
-                var way = s.now[a + 1] - s.now[a];
-                s.bone[i].SetPositionAndRotation(s.now[i], Quaternion.FromToRotation(s.aim[a + 1] - s.aim[a], way) * s.anchor.rotation * s.turn[i]);
+                var way = s.shown[a + 1] - s.shown[a];
+                s.bone[i].SetPositionAndRotation(s.shown[i], Quaternion.FromToRotation(s.aim[a + 1] - s.aim[a], way) * s.anchor.rotation * s.turn[i]);
+            }
+        }
+    }
+
+    /// <summary>A closed robe on a body that tumbles or lies: rings round the line from her hips to her feet, wide enough for both legs, never longer than cut or much shorter, never under the floor.</summary>
+    static void FitFallenRobe(Sheet s)
+    {
+        var hip = (s.limbs[0].from + s.limbs[2].from) * .5f;
+        var ankle = (s.limbs[1].to + s.limbs[3].to) * .5f;
+        var down = (ankle - hip).normalized;
+        if (down.sqrMagnitude < .001f) return;
+        s.fitted ??= new Vector3[s.now.Length];
+        s.shown = s.fitted;
+        for (int c = 0; c < s.chains; c++) s.shown[c * s.rows] = s.now[c * s.rows];
+        float cut = 0; for (int row = 1; row < s.rows; row++) cut += s.down[row];
+        float length = Mathf.Clamp(Mathf.Max(Vector3.Dot(s.limbs[1].to - hip, down), Vector3.Dot(s.limbs[3].to - hip, down)), cut * .8f, cut);
+        var swing = Quaternion.FromToRotation(s.anchor.rotation * -s.upward, down);
+        for (int row = 1; row < s.rows; row++)
+        {
+            float step = length / (s.rows - 1), at = step * row;
+            var center = hip + down * at;
+            var old = Vector3.zero;
+            for (int c = 0; c < s.chains; c++) old += s.aim[c * s.rows + row] / s.chains;
+            for (int c = 0; c < s.chains; c++)
+            {
+                int i = c * s.rows + row;
+                var offset = swing * (s.aim[i] - old);
+                var outward = Vector3.ProjectOnPlane(offset, down).normalized;
+                float clearance = 0;
+                foreach (var l in s.limbs)
+                {
+                    var a = l.from - hip; var b = l.to - hip;
+                    float start = Vector3.Dot(a, down), end = Vector3.Dot(b, down);
+                    if (start > end) { (start, end) = (end, start); (a, b) = (b, a); }
+                    float radius = l.radius + .02f, lo = at - step - radius, hi = at + step + radius;
+                    if (end < lo || start > hi) continue;
+                    float span = Mathf.Max(.001f, end - start);
+                    float lift = Mathf.Max(Vector3.Dot(Vector3.Lerp(a, b, Mathf.Clamp01((lo - start) / span)), outward), Vector3.Dot(Vector3.Lerp(a, b, Mathf.Clamp01((hi - start) / span)), outward));
+                    clearance = Mathf.Max(clearance, (lift + radius) * 1.05f);
+                }
+                var p = center + outward * Mathf.Max(clearance, Vector3.Dot(offset, outward));
+                p.y = Mathf.Max(p.y, .03f);
+                s.shown[i] = Vector3.Lerp(s.now[i], p, s.fit);
             }
         }
     }
