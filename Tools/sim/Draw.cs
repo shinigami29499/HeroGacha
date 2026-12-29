@@ -1,7 +1,7 @@
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Text;using UnityEngine;
 // draw <model.bin> <out folder> <button>[,<button>...] [every=<pictures>] [way=right|left] [see=game,side,front,back] [least=<pictures>] [hair] [low, writes how high she lies] [legs, writes how her knees are bent and where her feet stand] [fall=<out of clip.py>]: plays buttons of the playground and draws the hero with its own model on the bones of the real game code: Poser, HealerBody, HealerCloth. No Unity, no Blender.
 // The model comes from mesh.py; sheet.py makes one picture or a film of what is written here. Hair and tassels hang still without the word hair (Hair.cs), nobody falls without fall=, light is one lamp, effects are not drawn: it shows how the body, the staff and the cloth move, not how the game looks.
-public class Doll{
+public partial class Doll{
  /// the long hair and the ribbons move too (draw ... hair)
  public static bool Wavy;
  class Bone{public string name;public Transform t;public Vector3 rest;public int up;}
@@ -19,7 +19,7 @@ public class Doll{
   for(int c=0;c<6;c++){Size($"Cloth_Front_{c}_0",.805f/.94f);Size($"Cloth_Back_{c}_0",.805f/.94f);Size($"Cloth_Cape_{c}_0",.85f/.90f);}foreach(var k in "LMR")Size($"Hair_tail_{k}_0",.90f/1.28f);foreach(var k in "LR")Size($"Tassel_tail_{k}_0",.85f/.94f);Size("Halo",1.12f/1.28f);if(N("Rapier")!=null||N("Sword")!=null||N("Bow")!=null){Size("Hair_tail_0",.98f/1.28f);foreach(var k in "LMR")Size($"Hair_tail_{k}_0",.90f/.98f);}
   foreach(var k in "LR"){void Add(string n,string limb,string next,float swing,float twist,bool child=false){if(N($"Fix_{k}_{n}") is {} t)halves.Add(new Half{bone=t,limb=N($"J_Bip_{k}_{limb}"),axis=(At($"J_Bip_{k}_{next}")-At($"J_Bip_{k}_{limb}")).normalized,swing=swing,twist=twist,child=child});}
    Add("Deltoid","UpperArm","LowerArm",.5f,.12f);Add("ArmTop","UpperArm","LowerArm",1,.45f,true);Add("Elbow","LowerArm","Hand",.5f,.5f);Add("Hip","UpperLeg","LowerLeg",.5f,.4f);Add("Knee","LowerLeg","Foot",.5f,.5f);}
-  body.GetComponent<Joints>().Build(true);cloth=new RealCloth{gameObject=body.gameObject};var bits=all.Where(b=>b.name.StartsWith("Cloth_")).Select(b=>b.t).ToList();if(bits.Any(t=>t.name.StartsWith("Cloth_Cape_")))cloth.Begin(body,bits);if(Wavy){hair=new RealSway();bool caped=bits.Any(t=>t.name.StartsWith("Cloth_Cape_"));hair.Begin(body,caped?stand:null,caped?cloth:null);}if(!bits.Any(t=>t.name.StartsWith("Cloth_Cape_"))&&bits.Count>0){dress=new PlainCloth{gameObject=body.gameObject};PlainCloth.Bits=bits;dress.Begin();}}
+  body.GetComponent<Joints>().Build(true);cloth=new RealCloth{gameObject=body.gameObject};var bits=all.Where(b=>b.name.StartsWith("Cloth_")).Select(b=>b.t).ToList();if(bits.Any(t=>t.name.StartsWith("Cloth_Cape_")))cloth.Begin(body,bits);if(Wavy){hair=new RealSway();bool caped=bits.Any(t=>t.name.StartsWith("Cloth_Cape_"));hair.Begin(body,caped?stand:null,caped?cloth:null);}if(!bits.Any(t=>t.name.StartsWith("Cloth_Cape_"))&&bits.Count>0){dress=new PlainCloth{gameObject=body.gameObject};PlainCloth.Bits=bits;dress.Begin();hair?.Over(dress);}}
  public int[] Tris=>tris;public byte[] Tint=>tint;
  public PlainCloth dress;public RealSway hair;
  /// reads what clip.py wrote
@@ -48,7 +48,7 @@ public class Doll{
   return pic;}
 }
 /// Cloth.cs as it is, for a skirt and sleeves without a cape (run.sh copies it under this name)
-public partial class PlainCloth{public static List<Transform> Bits;Vector3 fwd;public void Begin(){Start();fwd=transform.forward;}public void Step(){LateUpdate();fwd=transform.forward;}}
+public partial class PlainCloth{public Vector3[] Cape;static Vector3 Outside(Vector3 p,Vector3 a,Vector3 b,float r,float longer,Vector3 home)=>RealCloth.Outside(p,a,b,r,longer,home);public static List<Transform> Bits;Vector3 fwd;public void Begin(){Start();fwd=transform.forward;}public void Step(){LateUpdate();fwd=transform.forward;}}
 public partial class RealCloth{
  public void Begin(Animator b,List<Transform> bits){body=b;Sew(b,bits.GroupBy(t=>t.name.Split('_')[1]).ToArray());var root=b.transform;before=root.localToWorldMatrix;fwd=root.forward;}
  public void Hold(Cloth c){if(!c)return;Held=c.Held;Palm=c.Palm;HeldLeft=c.HeldLeft;c.Fold=Fold;}
