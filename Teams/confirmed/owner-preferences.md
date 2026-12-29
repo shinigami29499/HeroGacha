@@ -1,0 +1,35 @@
+# The owner's preferences, for any tool
+
+Claude kept these in its own memory, which no other tool can read. Every coordinator and lead reads this file, whichever tool it runs in. A new preference is added here. The newest word of the owner wins over anything below; the confirmed notes beside this file and `STATE.md` hold the words themselves. Last brought up to date: 29 December 2026.
+
+## How to work
+
+- Decide, build, test, ship, then show. Do not ask the obvious. Still the owner's own: money, sign-ins, downloads and installs, deleting for good what Git does not hold, messages to people.
+- After every finished, tested piece of work: push, and ship an APK with its version, the update notice and the link. Before a push, check that nothing borrowed (`Assets/Guest`, `Assets/Moves`, `.vrm`, `.vroid`, `.pmx`) and no secret goes along.
+- Improve what is already shipped as well, without waiting to be told which.
+- Answer in short, plain, whole sentences, never clipped. Show results with pictures where that helps.
+
+## Interface
+
+- No big interface and no big fonts, but never one shrink factor for everything: size element by element (some larger, some the same, some smaller), then lay the screen out again and look at it in the phone's shape (2000 x 923).
+- Chaos Zero Nightmare is the base for composition and look; our own identity grows from it, and nothing of that game is used. No chevron arrows.
+- One Back place on every page, nothing close to the edge.
+
+## Art
+
+- Cards are 5:7, drawn like Lielle's card: the same line and shading, proportions and level of detail, the head on exactly the same mark, a simple ground in the hero's theme colour.
+- Draw with the local model first and refine with Nano Banana (3 where it can, else 2.1). Use it whenever possible.
+- Skill icons are painted like the cards: never like a child's drawing, no bodies, no feet, no big faces; a hand is fine.
+- Hero art only has to fit the frame it is shown in. No whole standing figures beyond that.
+- Evamor: see `twins.md` for the newest clothes and weapons; a short, loose skirt, never a long gown. Think of how cloth moves before making it longer.
+- Effects take the dragon as the reference: its line, softness and weight, in the hero's colour.
+- Art lives in `D:\AnimeArt\HeroGacha` and is copied to the Drive with `robocopy "D:\AnimeArt\HeroGacha" "I:\My Drive\HeroGacha\Art storage" /E /XF .git` (never `/MIR`, which deletes). Downloads must not ask the owner where to save.
+
+## Heroes
+
+- Lin is always serious, a lone warrior who loves small things: no grins or winks, a slightly muscular build, fire that is powerful but gentle.
+- Celestia is naive, soft and full of hope: she looks up, carries her staff, and her flower is a spell of white light.
+
+## Words
+
+- Story text is flowing prose and holds only what the owner said; our own ideas are listed apart. Tooltips follow `Design/WORDS.md`: only the effect, rates as "2 damage/sec for 6 s".

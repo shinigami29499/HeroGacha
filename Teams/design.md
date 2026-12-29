@@ -3,6 +3,43 @@
 **Now (29 December 2026, 14:58): the new pictures of all four playable heroes are in this branch**, painted in one style, heads on one mark: card, small faces, cuts and skill pictures of Lin, Celestia, Lielle and Evamor (Mor as the white spirit). `Places/village` for the first fight of the story is in. Lielle's own standing figure is in (`stand.png`); the Interface lead has the numbers. Nashira's card is finished and waits in `Design/cards/waiting/mark-nashira.png`, because she is not in the game yet. The old moving cards of Celestia and Lielle are gone.
 
 **Next, in the second turn on the graphics card** (the release lead gives it after 1.27; about 28 minutes, `block3.sh stands lin2 items`): 1. Standing figures of Lin, Celestia, Nashira, Eva and Mor; cut with `cut_figure.py <picture> <out>`, look at `-edge.png`, `stand_in.py` puts them into the game and says the numbers for `Measures` in `HudBook.cs`. 2. Mor's body sheet as a spirit for the Model lead. 3. For the Interface lead: six item pictures (`jobs/items1.json`, into `D:/AnimeArt/HeroGacha/items/`), then the place behind the draw (`jobs/place1.json`, 2048 x 944, `place_in.py`). 4. Lin's three older skill pictures (fist, dome, step) in the new style: starts and job are ready (`skill_lin2.py`, `jobs/lin-skills2.json`). 5. Skill pictures and small faces of Nashira. 6. Moods for the story talk. 7. Later: new moving cards.
+**Now (29 December 2026, 17:55): the second design of Evamor, all skill squares again, faces for the story talk.** The orders, newest first:
+
+1. **Faces for the story talk** (owner: "Throw in the face card better, u csn create diff emotion if needd"): `Assets/UI/Resources/Cards/<hero>/face-<mood>.png`, 1024. The list is the Story lead's (`Design/story/STORYMODE.md`, "The faces"). Nine are cut from the fine pictures (`D:/AnimeArt/HeroGacha/faces-talk/`); seven are new: Lielle angry, sad, soft, surprised (without the finger at her lips), Lin sad and surprised, Celestia soft.
+2. **No wolf and no angel in anything a player sees as a picture** (owner): always the two sisters.
+3. **All skill squares again** (owner: "look like a bad child drawing"): the flat signs of 1ad4974c do not ship. New ones are painted, four in one picture: `RULE.md`, point 9; prompts `paint/icons_prompts.py`. Lin, Celestia, Lielle and 19 for Evamor.
+4. **No standing figures** (owner: "I only need the art to fit the frame"): the one of Evamor is out again. `main` still loads those of Lin, Celestia and Lielle in the story talk and the chapters; they go when the pages of the Interface lead no longer do.
+5. **Evamor's second design:** `Design/cards/TWINS.md`, first block. The card stays with new weapons and clothes; body sheets of Eva and Mor, then angel, then wolf, for the Model lead.
+
+**Handover, 29 December 2026, 19:15, pictures saved after that** (owner: "time to swap to claude. wrap ur work all now"). Branch `claude/design-lead-4`, everything pushed; the newest commit is the one that holds this note. No job of mine runs, I hold no lock. The branch is safe to merge again: the flat squares the owner refused are out, `main`'s versions stand in their place.
+
+*Done and pushed, not in the game:*
+- 14 faces for the story talk (`9331d732`, `9dfb94c3`); the Interface lead has taken the first nine and knows of the other five.
+- Evamor's new card, `Assets/Art/evamor/card.png`, on the mark. **Her portrait, fight sheet and small faces are not cut from it yet:** `Tools/evamor_art.py` needs the squares `call.png` and `veil.png` first. Until then the game shows the old card.
+- Body sheets of Eva and Mor, with the Model lead: `D:/AnimeArt/HeroGacha/twins/sheet-second-2026-12-29/`.
+- `TWINS.md` (second design), `RULE.md` points 9 to 11, `Tools/talk_faces.py`, `Tools/evamor_signs.py`, `Tools/evamor_art.py`. Nothing of this was looked at in Unity.
+
+*Half done: drawn and saved, not cut yet.* Every finished picture of the Flow project "Hero Gacha - cards" that is still needed now lies in **`D:/AnimeArt/HeroGacha/flow-full/`**; none is only in Flow any more. All were opened and compared with their names: `flow-full/check-2026-12-29.jpg` shows them side by side. `-a` and `-b` are two versions of the same picture:
+- Painted squares, four in one picture, 2048 x 2048: `ic-lin`, `ic-celestia`, `ic-lielle`, and for Evamor `ic-eva1`, `ic-eva2`, `ic-wolf`, `ic-angel`, `ic-more`. Only `ic-more-a.png` is cut (`star`, `fang`, `steady`, `aim` in `cards-xl/painted/`).
+- Faces, 1024 x 1024: `talk-celeste_soft`, `talk-lielle_surprised` (its `-b` is the one in use).
+- Sheets for the Model lead, 2752 x 1536: `ev2-angel`, `ev2-wolf`. The second version of the card, 1536 x 2752: `ev2-card2-b.png`.
+- Lielle's sad face has to be **drawn again** (prompt `p-f-lielle_sad.txt`, picture `ref/talk-lielle.png`): the first try was drawn over Lin's picture. The files called `talk-lielle_sad-*.png` show Lin.
+
+*Next steps, in this order:*
+1. Choose between `-a` and `-b` of each picture, and cut Celestia's soft face with `Tools/talk_faces.py`.
+2. `cards-xl/squares.py <set> <picture>` for each set, then `squares.py sheet`, and look at them large and at 90 points.
+3. `cards-xl/hero_set.py lin`, `celeste`, `lielle`, then `evamor_set.py`; look at `cuts/set-*.jpg`; commit.
+4. Tell the release lead (takes nothing from this branch before that word), the Interface lead (the names of Evamor's squares are agreed: the keys in `Tools/evamor_signs.py`), the Model, Motion and VFX leads (angel and wolf), the main session.
+
+*What only I know:*
+- Flow: 0 credits for each still picture, with Nano Banana 2.1, because 3 has reached its usage limit. `flow.py` in `D:/AnimeArt/HeroGacha/cards-redraw-2026-12-29/` draws, lists and saves, and starts only when Flow itself shows 0 credits. It works through **Orca's own browser**, where the owner is signed in and where files can be saved; in Chrome the downloads never arrived. Without Orca this step needs another way in, or the owner saves the pictures by hand.
+- In a narrow browser panel Flow hides "Download media" inside "More options"; that is why saving failed after the restart of Orca at 19:06. `flow.py` now looks in both places. Saving cost nothing: the balance was 204 before and after.
+- Do not run `save-loop.sh`: at its end it draws Lielle's sad face.
+- If a wrong picture hangs on a prompt, the result shows it: compare each result with what was asked.
+- The recipe that worked for new moods and for the new card: give the finished picture and say "Redraw this exact picture ... Change ONLY ...". Hair, clothes and place stay the same, and no pass on the graphics card is needed.
+- Four squares in one picture share one light; that is why the sets look like sets.
+
+**Later:** six item pictures (`items1.json`, into `D:/AnimeArt/HeroGacha/items/`) and the place behind the draw (`place1.json`, 2048 x 944, `place_in.py`) for the Interface lead; Nashira's squares and faces; new moving cards; places sharper than 2048.
 
 Held by: Orca session "Design lead", `orca_session_id:3afc05f5-9ee3-4bb2-b323-b7454c4fa794`, branch `claude/design-lead-4`, folder `E:/Project/HeroGacha/.claude/worktrees/design-lead-4`, under the main session `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`, since 29 December 2026, 08:40, from the Claude app session on `claude/design-lead-3-396d51`.
 
