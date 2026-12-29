@@ -46,6 +46,7 @@ public partial class Cloth : MonoBehaviour
             L(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, .085f), L(HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, .065f),
             L(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, .085f), L(HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, .065f),
         };
+        if (body.GetBoneTransform(HumanBodyBones.Hips).Find("Spirit_0") is { } flame) legs = new[] { new Limb { a = flame, b = flame.GetChild(0).GetChild(0), radius = .06f } };          // no legs, only the tail of flame (SpiritTail.cs)
         var trunk = L(HumanBodyBones.Hips, HumanBodyBones.Neck, .1f); middle = trunk.a; middleWas = middle.rotation;
         var groups = GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Cloth_")).GroupBy(t => t.name.Split('_')[1]).ToArray();
         if (groups.Any(g => g.Key == "Cape")) { Sew(body, groups.Where(g => g.Key != "Skirt").ToArray()); groups = groups.Where(g => g.Key == "Skirt").ToArray(); }          // the healer: cape and sleeves have their own rules, a closed robe is a long skirt
