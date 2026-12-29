@@ -32,7 +32,7 @@ public static class Trial
         new() { start = 6.2f, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
         new() { start = 6, life = Shorter, crushFrom = 1, through = 5 },
         new() { start = 4, life = Shorter, crushFrom = 1, hunted = true },
-        new() { start = 5.4f, life = Shorter, crushFrom = 1, eater = true },
+        new() { start = 4.8f, life = Shorter, crushFrom = 1, eater = true },
     };
     const float Shorter = .7f;
     /// <summary>The rule of a chapter: for the pages before the fight, and for checks that tune it.</summary>

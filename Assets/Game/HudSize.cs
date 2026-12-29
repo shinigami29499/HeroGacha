@@ -21,10 +21,10 @@ public partial class Hud
     public const float Touch = 132, TouchRow = 108;
     /// <summary>The same in units.</summary>
     const float Finger = Touch / Size, RowOf = TouchRow / Size;
-    /// <summary>No letters stand smaller on the glass than this, of 1080, unless they were meant to be smaller from the start.</summary>
-    const float Least = 20;
+    /// <summary>No letters stand smaller than this, of 1080 (owner, 29 December 2026: "i want ui to have at least this size of button and text": counts, times and levels 24).</summary>
+    const float Least = 24;
     /// <summary>The size of letters in units: small ones do not shrink with the rest.</summary>
-    static float Sized(float size) => Mathf.Max(size, Mathf.Min(size, Least) / Size);
+    static float Sized(float size) => Mathf.Max(size, Least / Size);
 
     /// <summary>How wide the board Middle is, in its own units: 1920 at least, on a phone about 2560.</summary>
     static float Broad => Mathf.Clamp((PageW - 60) / BoardScale, 1920, 2560);

@@ -13,7 +13,7 @@ public partial class Hero
     void Smoulder(float dt) { float want = Alive ? Stacks / (float)Most : 0; lit = Mathf.MoveTowards(lit, want, dt * (want < lit ? Dies : Kindles)); if (flames) { flames.Lit = Lit; flames.Full = casting || answering; flames.Ruled = job == Job.Warrior; flames.Part = this == One ? 1 : .8f; } }
 
     /// <summary>Only for checks: so many stacks now; what burns on her: the hotter fist, the hotter foot, burning steps so far.</summary>
-    public void Stack(int n) { Stacks = Mathf.Clamp(n, 0, Most); fresh = Fresh; }
+    public void Stack(int n) { for (int i = 0; i < Most; i++) ends[i] = i < n ? Time.time + Fresh : 0; }
     public float Treading => flames ? flames.Tread : 0;
     public (float fists, float feet, int steps) Burning => flames ? (flames.Heat(0), flames.Heat(2), flames.Steps) : default;
 }

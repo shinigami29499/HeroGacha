@@ -6,6 +6,14 @@ Owner, 29 December 2026, word for word:
 > attack, reduce, increase defense now won't buff hold value but instead give a stack of x
 > example: old -> buff resitance + 50% defense -> buff 50xdefense stack. each stack 1%
 
+## Changed by the owner, 29 December 2026, late (this beats the numbers below)
+
+> update attack and defense stack / 10% per layer . max 10 stack / lin attack add 1 stack per hit. up to 5. each stack have their own duration and will not reset
+
+- A stack of attack or defense is worth 10 %. At most 10 of a kind, up or down.
+- Lin's Rising Flame: each hit adds 1 attack stack, at most 5. Each stack runs its own 4 s; a new hit renews none, and with 5 it adds nothing.
+- Filled in by the Fight lead, open to the owner's change: a hit always does and keeps at least a tenth, so 10 stacks of defense up or attack down act as 9. Lin's attack speed is 12 % a stack (60 % at most, as before). Every other skill keeps its share, rounded to whole stacks (50 gives 5, 15 gives 2, 25 gives 3), and still renews its own portion when it is used again.
+
 ## The rule
 
 - A skill no longer gives "+50 % defense". It gives 50 defense stacks, and each stack is worth 1 %.

@@ -54,7 +54,26 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **To do with the new base (Model lead, 29 December):** the build 2 numbers in `Builds.cs`/`Joints.cs` need Shoulder 1.06 (was .92). It concerns Lin and the sisters, not Celestia. Those numbers are not on this branch; add it where they are, together with the new bodies.
 
-## Redesign of every motion (planned, waits for the owner's yes on the new models)
+## For the shared Unity turn (29 December 2026, 23:30)
+
+The Release lead runs one Unity turn for all teams. Our part is this branch: the crushing blow, the victory poses, Fight's end-of-fight hold and camera, Celestia's closed robe in falls, Lin's stance. `98cfce4b` is taken back. Game, editor and simulator code compile. Clean: `blow 3`, `chin`, `straight 0 2 lin`, `guard`, `light 0 8`, `play 0 2 mixed`, `skirt` and `robe` with `celeste.bin`, `staff`. `twins 3 60` and `fights 0 2 mixed` ran to the end. **Correction:** the earlier word that `play` and `light` were clean was wrong. They had been called without their numbers and crashed at once; `run.sh` ends with 0 even then, so look for "Unhandled exception" as well as "WRONG".
+
+Films: `film giant,Crushing blow`; `film won,lost` (new: three seconds of the first round, then one side falls); `film Stand,Attack 1,Attack 2`; `film healer,side,Defeated,Get up,Holy shot`.
+
+Must not go in: `claude/motion-lin` (Lin's fists, not compiled) and Celestia's card bodies. The angel's poses "shelter" and "taunt" are in the code, but nothing asks for them.
+
+## Redesign of every motion (Lin may start, Celestia waits)
+
+**29 December 2026, 23:15.** Celestia is on hold again, her motions, her cloth and her staff clearance: the owner finds "too much cloth affect physic", so Design redraws her outfit and Model rebuilds her. `card4.bin` below is out of date with that. Lin goes ahead.
+
+**The angel's new skill** (Fight lead, `7f4d7dfe` on `claude/fight-lead-5-cd9f04`, `Rallies_`): two poses are drafted in `EvamorMoves.cs`, "shelter" and "taunt". Nothing asks for them yet. Not compiled and not drawn. The skill is called "At Your Side". Agreed with the Fight lead (`40a0bd02`, `RallyDraws` .40 s): once the poses are checked, this team changes `Rallies_` in `HeroForms.cs` itself: "shelter" in place of "heaven", hold .12 s, `Signs__("taunt", .28f, .20f, .30f, transform.position)`, and .28 s later the existing `Acts("taunt")` and the draw. `Over_` comes after the taunt has recovered only if the pose would be cut off, and no later than needed, because nothing can hurt her until then.
+
+**29 December 2026, 23:05.** The coordinator says the owner approved the new models of Lin and Celestia, so the redesign starts for these two, Lin first. The other heroes wait for their models. State:
+
+- The new sizes stand in `Builds.cs` as build 2 (from `FORM = 2` in the Model lead's `Tools/hero_base.py`). No body in `Assets` uses them yet.
+- Lin's approved body for the simulator: `D:/AnimeArt/HeroGacha/work/lin-model/form/turn-20261229-221420-WvoXjT/out`, turned into `Logs/film/lin2.bin`. Celestia's: `2e764153` on `claude/model-lead-5-df2c8d`, turned into `Logs/film/card4.bin`; a later one with the same sizes ships.
+- Next: when `heavy.lock` is free, first compile and check the commit for the Unity turn, then run `bash Logs/film/lin_all.sh <lin2.bin> <folder> 2` for a page of every motion she has, judge them, and pose them anew. The redesign goes on a branch of its own, apart from the commit for the Unity turn.
+
 
 Owner, 29 December 2026, relayed by the coordinator: "i think ur model and motion of the unquiet is very good. So i will let u decide the motion from now on. after model confirm please redesign current motion (all) as u see fit. no limit". **Start only when the coordinator says the owner has confirmed the models.** Fixed: the hit moments and reach of the fight rules; no body leans left or right; no chevron shapes; the fight camera decides what reads.
 

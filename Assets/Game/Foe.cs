@@ -24,7 +24,7 @@ public partial class Foe : Ranked
     public static int Guards;                         // for the checks
 
     protected override Color Tone => new(.05f, .75f, .68f);
-    public const float Blow = 2.2f;          // the damage of the first round; 2.5 until 1.25, lower since Lin evades less and her dome rests longer
+    public const float Blow = 2.1f;          // the damage of the first round; 2.5 until 1.25, lower since Lin evades less and her dome rests longer; 2.2 until 1.29, lower since the court is narrow and her stacks come one by one
     public static float Hard = 1, Fury = 1; public bool Giant { get; set; }       // how much health and how much damage this round brings
 
     Hero prey;                                        // whom it is after
@@ -146,6 +146,8 @@ public partial class Foe : Ranked
 
     /// <summary>Takes shape in half a second: the player may have the picture so wide that the place is seen. Looks only.</summary>
     public void Appear() => gone = coming = 1; float coming;
+    /// <summary>It begins where it stands, also beside the court, and walks in from there.</summary>
+    public void Enter() => outside = Mathf.Abs(transform.position.x);
     static readonly System.Collections.Generic.List<MeshRenderer> shades = new();
 
     void Update()
@@ -169,11 +171,12 @@ public partial class Foe : Ranked
         {
             // The team comes in and takes its places; the fight begins when they stand.
             prey = null; locked = outer = false; look_ = 0; Calm();
-            if (Hero.Beaten && Has("win")) { if (Tick(Vector3.zero)) Play("win", .2f); return; }          // the party is down: each kind has its victory
+            if (Arena.Over < 0 && Has("win")) { if (Tick(Vector3.zero)) Play("win", .2f); return; }          // they have won, over the party or at the light: each kind has its victory
             var gap = Flat(Spot - transform.position); bool go = gap.magnitude > (current == "run" ? .12f : .5f);
             if (!Tick(go ? gap.normalized * Mathf.Clamp(gap.magnitude * 6, 2, March) : Vector3.zero)) return;
             if (go) { Head(gap); Play("run", .15f); } else { Face(Vector3.left); Play("idle", .15f); } return;
         }
+        if (Outside_ && !Stunned && !Dashing && move == null) { prey = null; locked = outer = false; var way = Vector3.left * Mathf.Sign(transform.position.x); Head(way); if (Tick(way * March)) Play("run", .15f); return; }          // first onto the court
         Safe = false; if (Eager) { Eager = false; if (!Stunned) Charge(); }
         Hero.Ring(this); if (!Dashing && Crushes_(Time.deltaTime)) return; if (Passer) { Pass_(); return; }
         if (Dashing) { if (Rush()) { Safe = job == Job.Assassin; return; } wait = job == Job.Assassin ? 0 : .1f; }
