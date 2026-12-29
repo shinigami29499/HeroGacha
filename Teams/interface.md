@@ -15,6 +15,22 @@ Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · 
 - **Pictures stored raw (main session, 29 December, msg_7e15560fa43e):** `court.png` and `home.png` took 10 MB each in 1.26.2 although both ask for ASTC 5x5. Unity stores a picture raw when it has mipmaps and its sides are not powers of two (`E:/Project/HeroGacha-Build/Build/contents.txt`). Mipmaps are now off for both, which should give about 1.2 MB each. To check in the Unity turn: the format Unity reports, the look on the home, title, story and result screens; after the next build, `contents.txt`. The same fault: the `stand.png` of the three heroes (17 MB together), `portrait.png` and `still.png` (3.2 MB each). These are drawn smaller than they are, so they need another cure, together with the new drawings.
 - **Next step:** compile, simulator build and comments check passed on the joined sound branch (`db00c759`); the UI writer's labels are in (`b3c43118`). Do not take the lock before the release lead says that 1.26.2 is out. Then: `Tools/sim/run.sh cues 6` once more, reading all of it (only its last lines were seen), and the Unity turn, which comes after the design lead and the VFX lead: settings page, "buttons and menus", a fight; then READY with the film. Then the pages that still have the plain paper look: team, members, shop, missions, mail, items.
 
+## Sound: handover to the Sound lead (29 December)
+
+The Sound lead (`orca_session_id:0d970703-0afb-469c-8775-73166c9c3f47`) owns effects, surroundings, music and the sound code from now on. The Interface lead only runs the one Unity turn this batch waits for and keeps the layout of the volume rows.
+
+- **Branch:** `claude/sound-surroundings`, worktree `.claude/worktrees/sound-surroundings`. It contains the interface work, `main` 1.26.2, and the two place pictures without mipmaps (interface, not sound). Start your own branch from its result once the Unity turn has passed; before that, faults found in the turn may still change it.
+- **What is in it:** all 38 effects (94 files) cut again; nine loops of the surroundings, two temple bells, two thunders; their own volume (`Saved.Around`, first value 0.7); six sounds at once instead of eight; repeated small sounds up to 6 dB quieter; small sounds and loops step back under the great ones.
+- **Code:** `Assets/Game/Cues.cs` (which sound for what, `Beds`: which loop where), `Sound.cs` (plays effects), `Surroundings.cs` (loops, bells, thunder), `Assets/Editor/SoundFiles.cs` (import settings). `HudSettings.cs` is the settings page.
+- **Tools:** `Tools/sounds.py` cuts the effects, `Tools/surroundings.py` makes the loops (`seams` checks them). Texts: `Design/sound.md`, `Design/sounds-list.md`, `Design/sounds.txt`.
+- **Sources:** `Design/sounds-sources.txt`, with the lines for `ASSETS.md` at its end. Recordings are from the Sonniss GDC 2024 bundle; the bells are calculated by our scripts. The originals stay outside Git.
+- **Labels are final (UI writer):** `set.volume` "Main volume", `set.surround` "Background sounds".
+- **Film, old then new:** `D:/AnimeArt/HeroGacha/sound/listening-clip-surroundings-2026-12-29.mp4`. It is not in `D:/AnimeArt/HeroGacha/listen/` yet.
+- **Passed:** compile, simulator build and `Tools/comments.py` on `db00c759`; the worker reports that `run.sh cues 6` and the loop seams passed on `7843fe77`.
+- **Not known yet:** `cues 6` ran again on `db00c759`, but only its last lines were read, so it is repeated before the turn. Nothing has run in Unity: import, settings page, menu check, a fight. Nothing on a phone. Crackle, or a stutter at the first sound, has never been listened for.
+- **Nobody has listened to any of it.** All judgement rests on measurements.
+- **Weak spots:** some hits, the critical hit and the button press are 1 to 2 dB under the common loudness, because their peaks are turned down. What the batch adds to the APK is not measured (2.15 MB of loops as source files), nor is the memory of the decoders.
+
 ## Stopped here, 29 December, 08:27 (the Claude app lead; older than "Now")
 
 The coordinator asked every lead to write its note and stop after 1.26: the Orca main session takes over (`STATE.md` on `main`, "Handover"). Nothing of this team is running and nothing is uncommitted.
