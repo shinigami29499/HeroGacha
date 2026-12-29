@@ -97,7 +97,7 @@ def golden(j, who="goldguard"):
         rows = []
         for z, y, w in ((.730, .146, .90), (.640, .186, .96), (.520, .200, 1.0), (hem, .210, 1.04)):
             rows.append([(-wide * w, side * (y - .014), z), (-wide * w * .45, side * y, z), (wide * w * .45, side * y, z), (wide * w, side * (y - .014), z)])
-        band(rows if side < 0 else [r[::-1] for r in rows], IVORY, skirt, -side * .010)
+        band(rows if side < 0 else [r[::-1] for r in rows], IVORY, skirt, -side * .026)          # thinner, its back shows through its front where the legs twist it
     body([(.708, .174, .146, .0), (.716, .192, .162, .0), (.752, .192, .160, .0), (.760, .172, .142, .0)], RED, s.trunk, n=12, square=.62)          # belt
     def waist(x, z, n): return (x, -.164 - n, z)
     slab(s, [(-.032, .708), (.032, .708), (.032, .762), (-.032, .762)], waist, -.002, .016, STEEL, s.trunk, .006)          # buckle
@@ -106,7 +106,7 @@ def golden(j, who="goldguard"):
     slab(s, [(.032, .712), (.068, .712), (.072, .600), (.036, .600)], strap, -.004, .012, RED, skirt, .004)          # its end hangs straight
     # ---- two tasset plates on each hip, one below the other
     for m in (1, -1):
-        for high, low, w, d in ((.722, .618, .230, .170), (.636, .520, .262, .190)):
+        for high, low, w, d in ((.722, .618, .244, .186), (.636, .520, .270, .202)):
             def spot(a, r, z):
                 si, co = math.sin(math.radians(a)), math.cos(math.radians(a)); return (m * math.copysign(abs(si) ** .62, si) * (w + r), -math.copysign(abs(co) ** .62, co) * (d + r), z)
             angles = (40, 60, 90, 120, 143); over_leg = s.cloth(.72)          # they follow the thigh more than the cloth does, or the trousers show through in a deep stance
@@ -141,13 +141,14 @@ def golden(j, who="goldguard"):
         # two domed plates over the shoulder, one on the other, and a lip that stands up at the inner edge beside the helmet
         big = 1.20 if chief else 1.0; z = .056 if chief else 0.0; first = len(s.F)
         small = who == "goldguard" and k == "L"          # the plate under his shield stays short, or it would come through the face of the shield
+        fall = 1.0 if small else 2.6 if chief else 1.7          # how far the outer end hangs down: flat plates look like wings from the front
         for x0, x1, inner, outer, deep, tall in ((.205, .540, .994, .948, .178, .088), (.255, .470, 1.068, 1.024, .150, .084)):
-            x1, deep, tall = x0 + (x1 - x0) * (1.34 if chief else 1) * (.60 if small else 1), deep * big * (.88 if small else 1), tall * big
+            x1, deep, tall = x0 + (x1 - x0) * (1.24 if chief else 1) * (.60 if small else 1), deep * big * (.88 if small else 1), tall * big
             foot = ((0, -.82), (.34, -1), (.74, -.94), (1, -.56), (1, .56), (.74, .94), (.34, 1), (0, .82))
             def ring(share, high, x0=x0, x1=x1, inner=inner, outer=outer, deep=deep):
                 out = []
                 for u, v in foot:
-                    u_ = .42 + (u - .42) * share; out.append((m * (x0 + (x1 - x0) * u_), deep * v * share, inner + (outer - inner) * u_ + z + high))
+                    u_ = .42 + (u - .42) * share; out.append((m * (x0 + (x1 - x0) * u_), deep * v * share, inner + (outer - inner) * fall * max(0, u_) ** 1.5 + z + high))
                 return out
             s.loft([ring(.94, -.016), ring(1.0, .000), ring(1.0, .024), ring(.93, .032), ring(.72, tall * .80), ring(.34, tall)], [SHADE, BRIGHT, BRIGHT, GOLD, GOLD], half)
         ribbon(s, [[(m * (LIP + dx + (h - 1.055) * .42), y, h + z) for dx, h in ((0, 1.050), (.000, top_ - .016), (.014, top_), (.040, top_), (.054, top_ - .016), (.058, 1.050))] for y, top_ in ((-.122, 1.128), (-.078, 1.166), (.000, 1.178), (.078, 1.166), (.122, 1.128))],
@@ -158,7 +159,7 @@ def golden(j, who="goldguard"):
         s.named["pads"] |= set(range(first, len(s.F)))
 
     # ---- helmet: a slightly tapered round cylinder that flares at its lower edge; a brow band; below it two cheek plates a little forward, and between all of them the dark opening:
-    # a slit that runs round the face and a stem that widens downwards. The lid has a bevelled rim and a slightly raised middle. Tipped back a little for the camera above
+    # a slit that runs round the face and a stem that widens downwards. The lid is one calm surface inside a bevelled, lit rim. Tipped back a little for the camera above
     base, top, wide, narrow = (1.128, 1.668, .212, .182) if chief else (1.052, 1.520, .198, .166)
     tall = top - base; tilt = .16; y0, z0 = .012, base + .06; co, si = math.cos(tilt), math.sin(tilt)
     def tip(p): return (p[0], y0 + (p[1] - y0) * co + (p[2] - z0) * si, z0 + (p[2] - z0) * co - (p[1] - y0) * si)
@@ -167,8 +168,8 @@ def golden(j, who="goldguard"):
     def face(a, z, n): r = radius(z) + n; return tip((r * math.sin(a), y0 - r * math.cos(a), z))          # a: round the helmet from the front; n: out of it
     first = len(s.F)
     rows = ((base + .012, wide * .84), (base - .006, wide * 1.075), (base + .010, wide * 1.085), (base + .050, wide), (base + tall * .5, radius(base + tall * .5)), (top - .040, narrow), (top - .030, narrow * 1.04), (top - .022, narrow * 1.03), (top - .008, narrow * .88),
-            (top - .016, narrow * .82), (top - .014, narrow * .62), (top, narrow * .52))
-    s.loft([around(z, r) for z, r in rows], [SHADE, BRIGHT, BRIGHT, GOLD, GOLD, BRIGHT, BRIGHT, BRIGHT, SHADE, SHADE, BRIGHT], hd)
+            (top - .010, narrow * .80), (top - .004, narrow * .58), (top, narrow * .30))
+    s.loft([around(z, r) for z, r in rows], [SHADE, BRIGHT, BRIGHT, GOLD, GOLD, BRIGHT, BRIGHT, BRIGHT, GOLD, GOLD, GOLD], hd)
     slit = base + tall * .50; half = .016; low = base + .030; SIDE = math.radians(80)
     stem = lambda z: ramp(z, (low, .040), (slit - half, .020)) / radius(z)          # half width of the stem as an angle: wider at the bottom
     def patch(z0_, z1_, a0, a1, n, colour, count=12):
@@ -250,14 +251,14 @@ def tower(s):
     def place(x, y, n): return add(mid, add(mul(across, x), add(mul(tall, y), mul(out, .098 + n + bend(x)))))
     outline = [(0, high), (wide - cx, high), (wide, high - cy), (wide, -high + cy), (wide - cx, -high), (0, -high), (-wide + cx, -high), (-wide, -high + cy), (-wide, high - cy), (-wide + cx, high)]
     def inner(d): return [(x * (1 - d / wide), y * (1 - d / high)) for x, y in outline]
-    rings = [(inner(.012), -.012), (outline, -.002), (outline, .022), (inner(.008), .034), (inner(.030), .034), (inner(.040), .024)]          # the field lies well out: the shoulder plate behind it stays hidden
+    rings = [(inner(.012), -.012), (outline, -.002), (outline, .036), (inner(.008), .048), (inner(.030), .048), (inner(.040), .038)]          # the field lies well out: the shoulder plate behind it stays hidden
     rows = [[s.corner(place(x, y, n), {"L_LowerArm": 1}) for x, y in ring] for ring, n in rings]; count = len(outline)
     for i, colour in enumerate((GOLD, GOLD, BRIGHT, BRIGHT, GOLD)):
         for q in range(count): s.face([rows[i][q], rows[i][(q + 1) % count], rows[i + 1][(q + 1) % count], rows[i + 1][q]], colour)
     right, left = [0, 1, 2, 3, 4, 5], [5, 6, 7, 8, 9, 0]
     for half in (right, left): s.face([rows[-1][q] for q in half], SHADE); s.face([rows[0][q] for q in half[::-1]], SHADE)
     # the sun, a little above the middle
-    zc = .065
+    zc = .065; flat, place = place, lambda x, y, n: flat(x, y, n + .014)          # it lies on the face
     slab(s, disc(.084, 10, at=(0, zc)), place, .018, .048, BRIGHT, only, .010, GOLD)
     s.loft([[place(x, y, n) for x, y in disc(r, 8, at=(0, zc))] for r, n in ((.056, .042), (.051, .058), (.016, .076))], [BRIGHT, BRIGHT], only)
     for k in range(8):
@@ -265,7 +266,7 @@ def tower(s):
         spot = lambda r, side, n: place(ax * r - ay * side, zc + ay * r + ax * side, n)
         cone(s, [spot(.080, -.026, .022), spot(.080, 0, .042), spot(.080, .026, .022), spot(.080, 0, .016)], spot(reach, 0, .028), BRIGHT, only)
     # the grip behind
-    s.pipe([(place(x, y, n), .011, .011) for x, y, n in ((-.070, .095, -.006), (-.070, .075, -.034), (-.070, -.075, -.034), (-.070, -.095, -.006))], STEEL, only, n=5, up=out)
+    s.pipe([(flat(x, y, n), .011, .011) for x, y, n in ((-.070, .095, -.006), (-.070, .075, -.034), (-.070, -.075, -.034), (-.070, -.095, -.006))], STEEL, only, n=5, up=out)
 
 def standard(s, top):
     """The captain's sun: a disc with rays on a pole that is fixed to his back, behind the helmet. It all hangs on the upper chest, so it never leaves the pole."""
