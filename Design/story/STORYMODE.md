@@ -24,7 +24,7 @@ A plan for us. The game reads none of this file. The words the player reads stan
 | 12 | The Silver Road | Silver at Dawn | Celestia is carried off; Lin is held back and then goes after Lielle | **New:** soldiers who only hold her: the fight is won by lasting or breaking through, and nobody is killed |
 
 - The four parts give the owner's four final bosses a place (`BOSSES.md`); which they are is still theirs.
-- **Not told yet:** what happens after chapter 12. That belongs to the owner.
+- **After chapter 12** the story goes on in two more worlds, chapters 13 to 30 ([WORLDS.md](WORLDS.md)), built by the owner's order of 30 December. The twelve here are World 1, "The Waking World".
 - Who is in the team stays the player's choice, as before; only chapter 1 has to be Lin alone. The scenes do not change with the team.
 
 **The dark world** ([DARKWORLD.md](DARKWORLD.md)) runs under all twelve: the Gloam climb up out of the Lampless, and the grey that goes before them is in chapters 3, 5, 6 and 9. A wish for the Design lead, not a condition: grey ground in the places of chapters 3, 5, 6 and 11.

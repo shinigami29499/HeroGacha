@@ -230,3 +230,7 @@ The owner's: there is a dark world, it rises after the first awakening, and it h
 | 119 | Orisande's soldiers hold the Vigil on the grey marches; Oath Shield, Lamp Spear, Golden Captain | Other names, or a second enemy squad | Orisande's page, `ENEMIES.md` |
 | 120 | A voice under the road calls Lielle by name | Nothing calls her | Chapter 10 |
 | 121 | The world pages "The border village" and "The child in the snow" are now "Lin's village" and "The snow child", so that eight names fit the row | The Interface lead makes the row hold longer names | `world.txt` |
+
+## Worlds 2 and 3 (30 December 2026)
+
+The owner's: two or three worlds of seven to twelve chapters from the first awakening on. **All that happens in chapters 13 to 30 is ours** ([WORLDS.md](WORLDS.md)): the Regent Maren Aldane and her son, the room without a window, the late mornings, the stair that goes down to the Lampless, Lielle taking Celestia's place, the golden Vigil on the stair, the coat on the peg, Lin without her fire, Lielle called back, and the coal of the ember in the Lady's hands. None of it is canon until the owner lets it stand.

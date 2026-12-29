@@ -1,5 +1,7 @@
 # A final boss for each part
 
+**Since the owner's order of worlds (30 December 2026) ours stand in [WORLDS.md](WORLDS.md), "Final bosses".** The owner's word beats them.
+
 **Out of date since 30 December 2026:** the chapters below are those of the old story. The new twelve chapters are in `STORYMODE.md`, still in four parts (The First Flame, The Long Road, The Golden Banner, The Silver Road). The bosses are still the owner's to tell.
 
 For you to fill in. You asked for a final boss on each chapter and then said that this means the four parts of the story, so there are four final bosses, one at the end of each part. You want to decide the story first, so nothing about these bosses goes into the game, a drawing or a model until you have told it. The chapter numbers are the ones a player sees. Most of what happens in them is our own filling, and you may change any of it.
