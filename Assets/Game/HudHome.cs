@@ -105,7 +105,7 @@ public partial class Hud
 
         // The upper left: what is read now and then.
         float x = left - 20;
-        RectTransform Read(string place, string sign, bool menu, string name, Action act) { float w = 104 + Wide(name, 36) + 40; var c = At(all, x, 0, w, Finger); places[place] = c; var s = At(c, 20, Sign_, 56, 56); if (menu) MenuSign(s, sign, White); else Sign(s, sign, White); Word(At(c, 94, 0, w - 94, Finger), name, 36, White, TextAnchor.MiddleLeft, true); OnTap(Flat(At(c, 0, 0, w, Finger), Clear), act); x += w; return c; }
+        RectTransform Read(string place, string sign, bool menu, string name, Action act) { float w = 104 + Wide(name, 36) + 40; var c = At(all, x, 0, w, Finger); places[place] = c; var s = At(c, 20, Sign_, 56, 56); if (menu) MenuSign(s, sign, White); else Sign(s, sign, White); Word(At(c, 94, 0, w - 94, Finger), name, 36, White, TextAnchor.MiddleLeft, true); OnTap(Flat(At(c, 0, 0, w, Finger), Clear), act); x += w + 2; return c; }
         Read("homestory", "flag", true, Said("world"), () => Open("legend")); var news = Read("homenews", "news", true, "News", () => Open("news")); newsDot = Dot(news, news.sizeDelta.x - 34, Sign_ - 8); newsDot.enabled = Notes.New != null;
         void Play() { toHome = true; skillBack = null; Try(Playground.Who); }
 
@@ -128,7 +128,8 @@ public partial class Hud
         {
             var b = Box(all, Vector2.zero, left, low, BannerW, BannerH, Vector2.zero); low += BannerH + 20; places[place] = b; Flat(At(b, 0, 0, BannerW, BannerH), Night).Cut(20); art(At(b, 4, 4, BannerW - 8, BannerH - 8));
             Flat(At(b, 4, 4, BannerW - 8, BannerH - 8), A(Night, .92f)).Far(A(Night, 0)).Ramp(.25f, .8f).Cut(16); Flat(At(b, 10, 10, BannerW - 20, BannerH - 20), A(White, .3f)).Cut(12).Line(2);
-            Word(At(b, 40, 46, 470, 80), title, (int)Mathf.Min(62, 62 * 460 / Wide(title, 62)), tone, TextAnchor.MiddleLeft, true); Word(At(b, 40, 140, 470, 48), under, (int)Mathf.Min(32, 32 * 460 / Mathf.Max(1, Wide(under, 32))), White, TextAnchor.MiddleLeft);
+            Word(At(b, 40, 46, 470, 80), title, (int)Mathf.Min(62, 62 * 460 / Wide(title, 62)), tone, TextAnchor.MiddleLeft, true); var plate_ = Flat(At(b, 28, 142, 100, 44), A(Night, .82f)).Round(12); var line = Word(At(b, 40, 140, 470, 48), under, 32, White, TextAnchor.MiddleLeft);
+            while (line.preferredWidth > 470 && line.fontSize > 22) line.fontSize -= 1; plate_.rectTransform.sizeDelta = new Vector2(line.preferredWidth + 24, 44);          // a long chapter name runs onto the drawing
             if (waits) Dot(b, BannerW - 30, -10); OnTap(Flat(At(b, 0, 0, BannerW, BannerH), Clear), act);
         }
         // The drawing of a hero in the right half of a banner: head and shoulders.

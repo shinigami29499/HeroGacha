@@ -79,6 +79,9 @@ public partial class Hud
         all.RemoveAll(t => t.after > 0 && !StoryRun.Won(Chapters.FindIndex(c => c.place == t.after))); return all;
     }
 
+    /// <summary>Only for checks: whether the part that waits for this chapter ("? 29" in the file) may be seen.</summary>
+    public static bool TaleTold(int place) => StoryRun.Won(one.Chapters.FindIndex(c => c.place == place));
+
     /// <summary>The page "legend", out of the pause menu and the home screen: the story of the world from Resources/world.txt, in the look of a hero's story, over two columns like an open book. Each part has a page of its own and a tab in the row above the book, which holds any number of them (HudStrip.cs). It opens on the part that was read last.</summary>
     void Legend()
     {

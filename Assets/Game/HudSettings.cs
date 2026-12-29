@@ -18,7 +18,7 @@ public partial class Hud
         Forget("settings", ref settings); settingsBuilt = key; foreach (int old in new[] { 90, 120 }) places.Remove("fps" + old);
         var all = Hall("Settings", out settings); Deck(settings, Court); settingsBack = Header(all, "setback", "Settings", () => Open(hub));
         all = Middle(all); var shows = new List<Action>(); settingsShow = () => { foreach (var s in shows) s(); };
-        const float Top = 40, Tall_ = 1024, Row = 184, GroupW = 430, Pad = 60, Between_ = 16; float left = 40 + GroupW + 50, W = Broad - 40 - left, right = W - Pad; RectTransform on = null; float y = 0; int group = -1; var pages_ = new List<RectTransform>();
+        const float Top = 104, Tall_ = 960, Row = 184, GroupW = 430, Pad = 60, Between_ = 16; float left = 40 + GroupW + 50, W = Broad - 40 - left, right = W - Pad; RectTransform on = null; float y = 0; int group = -1; var pages_ = new List<RectTransform>();
         // What the picture is like.
         Group();
         if (Levels) Choice("graphics", Said("set.graphics"), () => Said(Quality.Level == Quality.Suits ? "set.graphics.suits" : "set.graphics.line." + Quality.Level), Each(Quality.Count), i => Said("set.graphics." + i), () => Quality.Level, i => Quality.Level = i);

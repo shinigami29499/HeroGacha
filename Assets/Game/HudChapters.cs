@@ -132,6 +132,9 @@ public partial class Hud
         Flat(At(r, 0, 0, w, h), Pit).Round(24); View(At(r, 0, 0, w, h), file, new Color(light, light, light * 1.3f), place % 5 / 4f).Round(24); Flat(At(r, 8, 8, w - 16, h - 16), A(White, .2f)).Round(18).Line(1.5f);
     }
 
+    /// <summary>Only for checks: the list of chapters on the world of this chapter, pushed so that its card is seen.</summary>
+    public static void ChapterBring(int i) { if (i < 0 || i >= one.Chapters.Count) return; one.readLast = i; one.worldAt = one.Chapters[i].world; Open("chapters"); }
+
     void Read(int i) { chosen = readLast = i; if (i >= 0 && i < Chapters.Count) worldAt = Chapters[i].world; Open("chapter"); }
 
     void ChapterPage()
