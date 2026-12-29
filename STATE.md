@@ -33,6 +33,7 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "Need better ui for hero detail": Interface, a new single-hero page.
 - "Beytet item ui. Not all stuff need to be sharp border box check all uu": Interface (item looks; fewer hard boxes on every screen).
 - "Story mode. First story start at 50 years ago when li. Village was destroy instead of creatiom": Story lead; Lin's age after 50 years must be explained. Then: "That is mid chap. Let some first chsp pending, i want first chap star at 100 year when first human awken power, but i need to draft the sotry first": the village night is a middle chapter; the first chapter waits for the owner's draft and nobody writes it.
+- "I want 1 big apk and update only download next stuff": Release lead (measure a patch between APKs first, keep the full download as fallback).
 - "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
