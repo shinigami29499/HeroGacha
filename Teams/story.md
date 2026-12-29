@@ -6,7 +6,7 @@ Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", O
 
 - The owner: the first chapters begin 100 years ago with the first human who awakens, **and the owner drafts them. Nothing about the first awakening or the first human is written until that draft is here.** The night of Lin's village, 50 years ago, is a chapter in the middle (`Design/story/OWNER.md`, the end).
 - [x] Written and final: `Assets/Game/Resources/chapters.txt` and `scenes.txt`, eleven places, eight of them with a fight. The plan and why it is so: `Design/story/STORYMODE.md`. Lin has not aged since that night (`OURS.md`, 69 to 78; `HOLES.md`, 32 to 38). One paragraph on the world page "The border village" and one sentence on Lin's hero page are new with it. `D:/AnimeArt/HeroGacha/work/story/world.txt` is up to date.
-- [ ] To go in: the Interface lead. **The new `chapters.txt` must not go into a build without its code,** because the game of today would show the waiting places as chapters with a fight.
+- [ ] To go in: the Interface lead has written all of it with the texts of `4d7ca9aa` on `claude/interface-team` `f60c80c1`; not compiled or seen yet, it waits for the machine. The lead then says which page or line does not fit, and this team shortens it. The Design lead is asked for the village street at night (`Places/village`); until then the court is shown in the dark. **The new `chapters.txt` must not go into a build without its code,** because the game of today would show the waiting places as chapters with a fight.
 - [ ] When the owner's draft comes: write the first chapters from it, and read the texts named in `HOLES.md`, 37, again.
 
 ## Before that (29 December 2026): the world's story and the spirits
