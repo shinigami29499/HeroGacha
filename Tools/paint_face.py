@@ -14,7 +14,7 @@ def stroke(ink, pts, wide):                  # thin at both ends, like a pen
     c = (1 - t) ** 2 * pts[0] + 2 * t * (1 - t) * pts[1] + t ** 2 * pts[2]
     for (x, y), s in zip(c * k, t[:, 0]): r = max(1, wide * k / 2 * (.35 + .65 * np.sin(np.pi * s))); ink.ellipse((x - r, y - r, x + r, y + r), 255)
 def shadow(ink): ink.polygon([(x * k, y * k) for x, y in ((492, 660), (511, 666), (530, 660), (521, 677), (511, 684), (501, 677))], 255)
-LOOK = {"red": dict(mouth=((450, 776), (511, 776), (574, 776)), line=(112, 44, 52), lip=8), "celeste": dict(mouth=((446, 775), (511, 777), (578, 775)), line=(150, 62, 74), lip=9), "lielle": dict(mouth=((448, 775), (511, 777), (576, 775)), line=(134, 74, 96), lip=8),
+LOOK = {"red": dict(mouth=((448, 780), (511, 773), (576, 780)), line=(104, 34, 42), lip=9), "celeste": dict(mouth=((446, 775), (511, 777), (578, 775)), line=(150, 62, 74), lip=9), "lielle": dict(mouth=((448, 775), (511, 777), (576, 775)), line=(134, 74, 96), lip=8),
         "eva": dict(mouth=((456, 776), (511, 776), (566, 776)), line=(124, 56, 60), lip=8), "mor": dict(mouth=((446, 775), (511, 778), (578, 775)), line=(140, 76, 100), lip=8), "nashira": dict(mouth=((450, 775), (511, 777), (574, 775)), line=(136, 62, 84), lip=8)}[who]      # along the edges of the lips (height 776 in the picture); the smile of Celeste is in the shape of her mouth
 lay(layer(shadow) * .55, (220, 174, 166))    # shadow under the tip of the nose, in the shade of the skin
 if who not in ("red", "eva", "mor"):          # a light blush under the eyes; not the sisters, it made them look like children (design lead, 29 December 2026)

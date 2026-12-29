@@ -791,7 +791,7 @@ def full_jaw(much=.75, lip=.6, spread=38, calm=.10, mouthy=2, loose=.1):
 
 def save(iris):
     """Lists, eyes and the FBX. iris(grey): colours of the eyes from their light and dark."""
-    full_jaw()
+    full_jaw(); globals().get("LAST", lambda: None)()              # LAST: what one hero alone changes on the finished face
     lines = [l for l in open(os.path.join(folder, "materials.txt"), encoding="utf-8").read().split("\n") if "_Face" in l or "_Eye" in l]
     for l in lines:
         if "EyeIris" in l:

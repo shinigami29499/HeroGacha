@@ -5,13 +5,13 @@ import numpy as np
 from PIL import Image, ImageDraw
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "Assets", "Celeste")
 K = 4
-HUE = {"red": dict(ground=(.30, .11, .05), top=(.38, .13, .05), mid=(.90, .50, .09), low=(1.0, .82, .32), pupil=(.16, .05, .04), lid=(.18, .06, .04), rim=(.20, .06, .04), line=(.11, .04, .05), warm=(.12, .03, .02), crease=(.72, .46, .42), under=(.40, .20, .20), brow=(.36, .09, .09), white=(.80, .74, .80), heavy=1.30, arch=.40, bold=1.9, flick=1),          # Lin: amber, stern (her face cards, 29 December 2026)
+HUE = {"red": dict(ground=(.34, .14, .04), top=(.52, .27, .05), mid=(.93, .68, .14), low=(1.0, .92, .48), pupil=(.24, .10, .04), lid=(.24, .09, .04), rim=(.30, .11, .05), line=(.09, .03, .04), warm=(.10, .03, .02), crease=(.66, .38, .34), under=(.30, .12, .12), brow=(.34, .06, .07), white=(.72, .64, .70), heavy=1.50, arch=.18, bold=2.5, flick=1, slit=.72, top_cut=88, low_cut=98, under_=4.5),          # Lin: yellow, narrow and stern, as on her card (owner and Design lead, 30 December 2026)
        "celeste": dict(ground=(.42, .22, .50), top=(.50, .28, .60), mid=(.76, .47, .80), low=(1.0, .80, .93), pupil=(.34, .15, .42), lid=(.30, .14, .38), rim=(.38, .18, .44), line=(.27, .16, .18), warm=(.22, .10, .08), crease=(.80, .58, .53), under=(.66, .43, .44), brow=(.66, .49, .38), white=(.86, .79, .86)),
        "lielle": dict(ground=(.16, .36, .60), top=(.17, .39, .66), mid=(.33, .63, .84), low=(.70, .94, .98), pupil=(.08, .23, .47), lid=(.10, .25, .50), rim=(.12, .28, .52), line=(.13, .17, .29), warm=(.10, .12, .16), crease=(.74, .60, .62), under=(.56, .52, .62), brow=(.55, .64, .76), white=(.80, .84, .92)),
        "eva": dict(ground=(.24, .08, .09), top=(.29, .09, .10), mid=(.60, .24, .22), low=(.90, .54, .46), pupil=(.15, .04, .05), lid=(.17, .05, .06), rim=(.22, .07, .07), line=(.10, .08, .12), warm=(.14, .06, .05), crease=(.80, .58, .53), under=(.60, .40, .42), brow=(.17, .15, .20), white=(.80, .76, .82), heavy=1.35, arch=.35, bold=1.30),
        "mor": dict(ground=(.33, .29, .56), top=(.38, .33, .64), mid=(.60, .55, .86), low=(.88, .84, 1.0), pupil=(.23, .19, .45), lid=(.25, .21, .47), rim=(.30, .25, .52), line=(.22, .19, .31), warm=(.12, .08, .12), crease=(.76, .60, .64), under=(.60, .50, .62), brow=(.58, .53, .68), white=(.82, .82, .92), heavy=1.30),
        "nashira": dict(ground=(.29, .15, .46), top=(.32, .17, .52), mid=(.55, .34, .78), low=(.86, .68, .97), pupil=(.19, .08, .34), lid=(.20, .10, .34), rim=(.26, .13, .42), line=(.15, .10, .22), warm=(.13, .07, .12), crease=(.78, .58, .60), under=(.58, .42, .54), brow=(.66, .38, .50), white=(.82, .80, .90))}[sys.argv[2] if len(sys.argv) > 2 else "celeste"]
-HEAVY, ARCH, BOLD, FLICK = 1, 1, 1, 0                   # heavier upper lid, flatter and bolder brows, a flick at the outer corner
+HEAVY, ARCH, BOLD, FLICK, SLIT, TOP_CUT, LOW_CUT, UNDER_ = 1, 1, 1, 0, 1, 999, 999, 2.2                   # heavier upper lid, flatter and bolder brows, a flick at the outer corner
 globals().update({k.upper(): np.array(v) for k, v in HUE.items()})
 def grid(w, h): return np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
 def soft(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -27,12 +27,12 @@ for cx in (255, 769):
     dx, dy = x - cx, y - 248; r = np.hypot(dx, dy); t = np.clip((dy + 118) / 236, 0, 1)[..., None]; here = r < 140
     c = np.where(t < .5, TOP + (MID - TOP) * t * 2, MID + (LOW - MID) * (t - .5) * 2)
     def lay(m, colour): return c * (1 - m[..., None]) + np.array(colour) * m[..., None]
-    c = lay(.75 * (1 - soft(.80, 1.12, np.hypot(dx / 40, dy / 48))), PUPIL)                       # pupil, soft at its edge
+    c = lay(.75 * (1 - soft(.80, 1.12, np.hypot(dx / (40 * SLIT), dy / 48))), PUPIL)                       # pupil, soft at its edge
     c = lay(.55 * soft(60, 110, -dy + abs(dx) * .15), LID)                                      # shade of the lid
     c = lay(soft(100, 108, r), RIM)                                                             # rim
     c = lay(1 - soft(.92, 1.08, np.hypot((dx + 40) / 35, (dy + 46) / 41)), (1, 1, 1))                       # the large light
     c = lay(1 - soft(.88, 1.12, np.hypot((dx - 42) / 17, (dy - 48) / 19)), (1, .97, 1))                     # the small one across
-    rgb[here] = c[here]; alpha = np.where(here, 1 - soft(117, 120, r), alpha)
+    rgb[here] = c[here]; alpha = np.where(here, (1 - soft(117, 120, r)) * soft(-TOP_CUT - 2, -TOP_CUT + 2, dy) * (1 - soft(LOW_CUT - 2, LOW_CUT + 2, dy)), alpha)          # TOP_CUT, LOW_CUT: between narrow lids the iris ends there, it is drawn a little before the skin
 save(3, rgb, alpha)
 save(4, np.ones((512, 1024, 3)), np.zeros((512, 1024)))                                # the lights are in the iris
 
@@ -48,7 +48,7 @@ xs = np.linspace(106, 496, 60); top = arc(xs, 113, 43 * HEAVY, .72, .42)
 FLICK_ = [(150, 84), (124, 80), (100, 72), (78, 60), (92, 78), (110, 96), (126, 110), (150, 114)] if FLICK else [(100, 88), (150, 84), (150, 114), (128, 114), (123, 126), (117, 138), (110, 124), (104, 106)]
 lid = mask(1024, 256, lambda d: (shape(d, list(zip(xs, top)) + [(496, 114), (106, 114)]), shape(d, FLICK_), FLICK and shape(d, [(138, 120), (126, 126), (112, 138), (124, 129), (140, 124)])))          # with the flick a small lash under the outer corner
 xs2 = np.linspace(200, 366, 50); fold = arc(xs2, 62 - 14 * (HEAVY - 1), 30, .9, .5); crease = mask(1024, 256, lambda d: shape(d, list(zip(xs2, fold - 1.6)) + list(zip(xs2[::-1], fold[::-1] + 1.6))))
-xs3 = np.linspace(196, 372, 40); low = 124 + 5 * np.sin(np.pi * (xs3 - 196) / 176); under = mask(1024, 256, lambda d: shape(d, list(zip(xs3, low - 1.2)) + list(zip(xs3[::-1], low[::-1] + 2.2))))
+xs3 = np.linspace(196, 372, 40); low = 124 + 5 * np.sin(np.pi * (xs3 - 196) / 176); under = mask(1024, 256, lambda d: shape(d, list(zip(xs3, low - 1.2)) + list(zip(xs3[::-1], low[::-1] + UNDER_))))
 lid, crease, under = flip(lid), flip(crease), flip(under); x, y = grid(1024, 256); rgb = np.zeros((256, 1024, 3)) + LINE
 rgb += (WARM * (soft(84, 112, y) * soft(150, 260, np.minimum(x, 1024 - x)) * (1 - soft(330, 430, np.minimum(x, 1024 - x))))[..., None])      # warmer and lighter at the rim
 rgb = np.where((crease > .02)[..., None], CREASE, rgb); rgb = np.where((under > .02)[..., None], UNDER, rgb)

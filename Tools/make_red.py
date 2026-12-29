@@ -88,7 +88,8 @@ def kept(c, name):
     if "Body_00_SKIN" in name and (c.z < .815 and c.z > .30 or c.z > 1.352 and abs(c.x) < .075 or abs(c.x) > .40): return ("SKIN", "skin") if c.z > .712 else ("CLOTH", "stocking")
 cut(kept); fight_build(); both(); smaller_head(); round_chin(); soft_profile(.0044, .0022)
 
-# eyes: first the red-brown of the sheet, then our own amber ones (Tools/paint_eyes.py Assets/Design red)
+LAST = card_face                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)
+# eyes: first the red-brown of the sheet, then our own yellow ones (Tools/paint_eyes.py Assets/Design red)
 save(lambda g: np.clip(np.where(g < .55, np.array([.62, .16, .13]) * g / .55 + .03, np.array([.62, .16, .13]) + (g - .55) / .45 * np.array([.36, .45, .36])), 0, 1))
 own_face()
 show()
