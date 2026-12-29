@@ -19,3 +19,7 @@ Decided by the coordinator:
 - **Who they are:** the soldiers of the silver kingdom from the lore update of 30 December, living people in armour, so no cold light in the helmet slit. They are beaten, never killed by Lin; the Story lead places them and names them.
 - **In the game:** the three kinds (sword and shield, spear, captain) fighting as one squad (`claude/watch`, `Foe.Watches`, numbers in `Design/ENEMIES.md`), with the stance behind the shield and the spear thrust, in the chapter fights the story gives them and in the playground.
 - **Who:** a Soldiers lead owns the whole of it; the Model lead recolours and delivers the bodies. The parked branches may be used; delete nothing.
+
+## Golden kingdom soldiers (owner, 30 December 2026)
+
+"i need golden kingdom soldier. design it." Their words on both kingdoms: `Design/story/OWNER-2026-12-30.md`. The Design lead draws the sheet first; the Soldiers lead then puts them in the game, without asking. Same three ranks as the silver soldiers, clearly different in shape as well as colour. No chevron marks, rank badges included. Whether they fight beside the player or against is for the story to say and is not decided.
