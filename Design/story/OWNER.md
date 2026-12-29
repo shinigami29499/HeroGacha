@@ -108,6 +108,14 @@ Read by the coordinator as: Evamor was an abandoned child with a pure soul, chos
 Clestia. Avatar of spriit of the first dawn
 ```
 
+Of Celestia, 29 December 2026, on the design of her halo, as passed on by the Design lead and the coordinator:
+
+```text
+maybe move the halo b2 her into the staff. she is a human after all
+```
+
+Read by the story lead: Celestia is a human being. The spirit of the first dawn was born in her as a human child; it gives her no halo and makes her no other kind of creature. "b2" is "behind". Where the halo goes is a matter of her looks and belongs to the design lead.
+
 ## The owner reviews in the game
 
 29 December 2026, to all teams: "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u."
