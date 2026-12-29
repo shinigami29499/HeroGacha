@@ -246,3 +246,35 @@ The same evening, a correction: "Syster have 2 skill which is 2 ultimste. No cd 
 Later the same evening, on our warning that she comes close to Kindred, as typed: "Look like knidread? Maybe the concert but art, skill, nothing alikr. Plz stick to mine idea"
 
 Read by the coordinator as: the concept may resemble it, and that is fine, because our art and skills are nothing like it. Every limit that was there only to keep a distance from Kindred is dropped. Art and skills stay our own, and nothing is copied.
+
+## Lore update
+
+30 December 2026. Kept as typed. **It is newer than everything above and wins where they differ**, and it is the story's first priority.
+
+```text
+lore update 
+years before todays. lin, birth early. weak since a baby. loved by family, has a brother. acidentl house on fire, save brother, die in the fire. revived spriti of the first flame. 
+unconsicne. unquiet -> rename sth else. drawn to src of magic. come to, father fought. but not enough. everybody die, girl got caught for sacrifition for the cult . an unknow human saw her, save her . raise her as his own, tech her martial art. tell her the world has wokrn once more. tell her she will save the world , 1days lfet then never come back
+
+can break some map for this time she trained with him till he left
+
+
+time pass girl never age. she always look for him, she kept her story, travel the wordl serving the right. more and more awoken by the affect of the first flame. cult of holy godes. met celestia since she was a child. saving her village. 
+
+can break some chap she travel then end with meeting of small celes
+
+time pss . celes remember rher savor in memory. belive goddess have return. prophercy time, kindom form . war after war. cels partiy yellow kindom -> travel from vil vil blessing spread hope. got attacked by silve kingdom pary.  near dead. saved by lin again, lin never kill . pacifier chase all away. cels travel with lin to next vialllage then fair wel. some story on travel, know eacah other better. lielle from silver kingdom pretened got the mission. pretended to join. when reach next vil . alot happen on raod. cels decide to join lin on her jorney 
+
+silve kindom attack again. lliel caught celes away, lin got hold back. after ward , she can't decide waht to do. but realize celes he firne dneed her more. go after llile. stop here for now
+```
+
+Read by the story lead, open to the owner's change (details: `OURS.md`, 97 to 112, and `HOLES.md`, 49 to 56):
+
+- "birth early. weak since a baby": born before her time and frail from then on. The brother is saved and lives through the fire; "everybody die" later takes him too.
+- "unconsicne. unquiet": while she lies senseless, the monsters are drawn to the new magic. They are renamed **the Gloam**.
+- This is taken to be **the first chapters the owner said they would draft** (100 years ago, the first human who awakens): Lin is that first human.
+- "cult of holy godes" is read as the cult of the holy goddess, the same cult that took Lin. It uses the goddess's name; it is not Celestia's Holy Council.
+- "yellow kindom" is Orisande, Celestia's land; "silve kindom" is Argenmere.
+- "lielle from silver kingdom pretened got the mission. pretended to join": Lielle is given the mission to bring Celestia in, and joins her company under false colours.
+- "after ward , she can't decide waht to do. but realize celes he firne dneed her more. go after llile": "she" is Lin, who is held back, is torn, and then goes after Lielle for the sake of Celestia, her friend.
+- "Lin never kill" holds in every text.

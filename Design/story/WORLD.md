@@ -32,25 +32,27 @@ Lielle was a child when she was led down that stair. There she learned to smile,
 
 ### Orisande
 
-Its one line: The land of the Holy Council, whose throne is kept free for a god.
+Its one line: The Yellow Kingdom, whose throne is kept free for a god.
 
-Beside Argenmere lies Orisande, the Waiting Kingdom. When the first human awakened and the prophecy went from mouth to mouth, people came from everywhere to ask the king of Orisande whether it was true. He did not know. But he was old and had no children, and he thought about it for a whole night. In the morning he took off his crown, laid it on the seat of his throne, and said that it was only right to keep a place free. Since that day a Holy Council has cared for the land in the name of the god who is to return. The crown still lies where he put it, and every morning somebody dusts it.
+Beside Argenmere lies Orisande, under a yellow banner. It became a kingdom when everyone was talking of the prophecy, in the years when the wars began. People came from everywhere to ask the first lord of that land whether it was true. He did not know. But he was old and had no children, and he thought about it for a whole night. In the morning he took off his crown, laid it on the seat of his throne, and said that it was only right to keep a place free. Since that day a Holy Council has cared for the land in the name of the god who is to return. The crown still lies where he put it, and every morning somebody dusts it.
 
-The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have once been at war with each other. Neither of them likes to say who began it.
+The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have often been at war with each other. Neither of them likes to say who began it.
 
-Celestia is the high priestess of Orisande, and the youngest who ever sat in its Council. The others have learned to wait. She never has. One morning she looked for a long time at the crown on the empty throne, and then she said that somebody ought to leave a light on. They told her that a god needs no lantern to find the way home. "No," said Celestia, "but wouldn't it be nice?" Nobody there has ever managed to say no to her. So she took her staff, walked to the far end of the old road, and began to light the way back.
+Celestia is the high priestess of Orisande, and the youngest who ever sat in its Council. The others have learned to wait. She never has. When they told her that hope could be sent from here by messenger, she took her staff, gathered a small company and the yellow banner, and set out to carry it from village to village herself. Nobody there has ever managed to say no to her.
 
 ### The border village
 
-Its one line: Here the last ember of the first fire lay asleep, until it found Lin.
+Its one line: The first flame came back here, for a girl who had gone in after her brother.
 
-There is a village on the border of the two kingdoms. The maps of Argenmere show it in Orisande, and the maps of Orisande show it in Argenmere, so in a good year nobody comes for the taxes, and in a bad year nobody comes to help. When the war came that way, it did not ask which map was right. It passed through the village once in each direction, and when it was over, Lin was small and had no family left. A martial artist took her in, and the house where the two of them lived had been built over a very old hearth.
+A hundred years ago there stood a village where the two kingdoms would one day draw their border. In it lived a girl named Lin, who had come into the world too soon and had been frail ever since. Her family wrapped her up warm and loved her very much.
 
-Something older than any kingdom lay asleep beneath it. When the world was new, there was a first fire, and every other fire was lit from it. It went out when the magic went, all but one ember, deep in the ash of that hearth and too small for anyone to miss. There it slept through the long quiet. Then magic awakened, and the spirit of the ember awoke with it, alone in the dark, and it was cold. It waited for someone who would be kind to a small thing, and the one who came was Lin.
+One night the house caught fire. Nobody had meant it to. Lin, who could hardly carry a bucket, went in and brought out her brother, and she did not come out again herself.
 
-It gave her its blessing, and it gave her all of it at once. It had been an ember for so long that it had forgotten how great a fire it came from. It killed her teacher and burned the house to ash, and its light called the Unquiet, who hate every light. By morning they had broken the whole village. The people called it a curse, and Lin believed them.
+The spirit of the first flame found her there. It was the oldest fire of all, asleep since the magic went, and it had never seen anything so small do anything so large. So it woke her. She was the first in all those long ages to awaken with magic in her hands.
 
-That was fifty years ago. The ember has never left her since. It has no words to tell her what it is, or how sorry, so it keeps her warm. It knows nothing of years, and whatever it keeps warm, it keeps as it is. Lin still has the face she had that night.
+But magic draws what is hungry for it. While she still lay senseless, the Gloam came out of the dark. Her father stood in their way, and it was not enough. When she opened her eyes there was nobody left, and people in pale robes were lifting her up. They called themselves the cult of the holy goddess, and they meant to give her to the goddess on their altar.
+
+A man whom nobody knew saw it, and took her away from them.
 
 ### The first dawn
 
@@ -60,9 +62,9 @@ Before the first day there was a first dawn. The world lay finished in the dark,
 
 It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
 
-So it was born in Orisande, as a child. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry.
+So it was born as a child, in a village of the land that is now Orisande. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry. When she was still small, the cult came for her village, and a woman with fire in her hands stood in its way, and took no life, and left.
 
-Celestia does not know who she is. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith in the goddess of creation. She believes in her as one believes in somebody one has met.
+Celestia does not know who she is. She believes that the goddess has returned, for she has seen her. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith. She believes as one believes in somebody one has met.
 
 ### Kindness and the lie
 
@@ -99,21 +101,21 @@ Three parts for each hero, each a heading of one or two words and at most 160 ch
 ### Lin
 
 **Past**
-War took her family while she was still small. A martial artist took her in, and under that one steady roof she learned to have a home again.
+She was born too soon and was frail, and much loved. She went into her burning house for her brother and died there, until the first flame woke her.
 
 **Path**
-Fifty years ago the last ember of the first fire awoke in her. It took her teacher and her house, and the village turned its back. She has not aged since.
+A stranger saved her from a cult, taught her to fight, and one day did not come back. A hundred years on she has not aged, and she still looks for him.
 
 **Heart**
-She walks alone and tries to be hard as stone. Yet her heart is gentle as a warm sun, and small things are very dear to her.
+She walks alone and tries to be hard as stone, yet her heart is as gentle as a warm sun. She stops every fight she can, and she has never taken a life.
 
 ### Celestia
 
 **Past**
-The spirit of the first dawn came into the world as a golden child. Luck went with her like morning light, and happiness was never far behind.
+The spirit of the first dawn came into the world as a golden child. When she was small, a woman with fire in her hands saved her village.
 
 **Path**
-She could not pass by anyone in need. Helping, and helping still, she grew to be the high priestess of the kingdom.
+She took that woman for the goddess returned. High priestess now, she carries the yellow banner from village to village, to bless them and give hope.
 
 **Heart**
 Soft, innocent and full of hope, she believes in the goddess of creation with a faith that no night has ever put out.
@@ -234,19 +236,23 @@ The background of each hero, for us. The pages of Story mode are their own texts
 
 ### Lin
 
-Lin was still small when war swept through her life and left her without a family. A martial artist took her in and raised her, and for a while the world was kind to her again.
+Lin came into the world too soon, and she was frail from the first day. Her family loved her all the more for it, and her brother walked beside her so slowly that the neighbours laughed.
 
-Then, fifty years ago, the power awakened. It came as fire, and it came from her. Before it was done, the one who had raised her was dead, and the house that had sheltered her was ash. Its light called the Unquiet, and by morning the village lay broken. Those who were left looked at Lin, and turned their backs.
+Then, a hundred years ago, their house caught fire. She went in for him and brought him out, and the fire kept her. The spirit of the first flame woke her again, and she was the first human being to awaken. Its light called the Gloam. Her father fought them, and it was not enough. By the time she could stand she had no family, and the cult of the holy goddess had its hands on her.
 
-So she stands alone, and the years pass her by without touching her. She is a warrior now, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
+A man she had never seen took her away. He brought her up as his own and taught her to fight, and he taught her that a fight can be ended without ending anybody. He told her that the world had woken once more, and that she would save it. One morning he went out, and he did not come back.
+
+She has looked for him ever since. She has not aged by a day. She is a warrior, grave and guarded, forever trying to be tougher than she feels, and she goes where she is needed and leaves before she can be thanked. She has never taken a life. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
 
 ### Celestia
 
 Some lives seem to begin in sunlight. Celestia was a golden child, and wherever she went, luck and happiness went with her, as though they could not bear to be anywhere else.
 
-She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her all the way to the highest honour of her faith: high priestess of the kingdom.
+When she was small, robed people came for her village, and a woman with fire in her hands stood in their way. The woman killed nobody. She sent them all running, set the roof beam back where it had been, and walked on before anyone had learned her name. Celestia remembered the light, and the face, and she was quite certain what she had seen. The goddess had come back.
 
-Yet the world has not made her hard. She is soft still, innocent still, and brimming with hope, and her faith in the goddess of creation has no end to it. She carries a staff, and when she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
+She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her to the highest honour of her faith: high priestess of the Yellow Kingdom. Now she walks from village to village with a small company and a yellow banner, so that hope may reach the places where no messenger goes.
+
+The world has not made her hard. She is soft still, innocent still, and brimming with hope. She carries a staff, and when she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
 
 ### Lielle
 
@@ -255,6 +261,8 @@ She grew up within the walls of a palace, and there she was made into an assassi
 To those who meet her she is all sweetness and innocence, with a smile that never fades. Behind it waits a quick and cunning mind. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught.
 
 Then Nashira, who had become her partner, betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still. But something older lies beneath it, and it is kind.
+
+Now the Silver Kingdom has given her an errand: to join the little company that walks under the yellow banner, to be loved there, and to bring its priestess home to Argenmere. She is very good at being loved.
 
 Water is her element, and a single rapier is her blade: slender, silent and very sharp.
 
@@ -298,7 +306,7 @@ Isveig says what she means, in as few words as will do. She asks what things are
 
 ### Severine
 
-She was a captain of the night guard in Orisande, in the years when the Unquiet first came to the roads and nobody slept soundly. She was good at it. She was quick, quicker than anyone in her company, and she was proud of being so.
+She was a captain of the night guard in Orisande, in the years of war, when the Gloam walked the roads and nobody slept soundly. She was good at it. She was quick, quicker than anyone in her company, and she was proud of being so.
 
 One night the lamps had failed and the fog lay thick, and she had stood too long at her post. Something moved in the dark behind her. She drew and struck before she had turned her head. It was her own lieutenant, who had walked out early to relieve her, so that she could rest.
 
