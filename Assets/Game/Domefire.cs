@@ -7,7 +7,7 @@ using UnityEngine;
 [DefaultExecutionOrder(410)]
 public class Domefire : MonoBehaviour
 {
-    class Ring { public object who; public Vector3 at; public float size, up, struck, own, gone; public bool held, full; }
+    class Ring { public readonly int lamp = Glows.New(1); public object who; public Vector3 at; public float size, up, struck, own, gone; public bool held, full; }
     static readonly List<Ring> all = new(); static Domefire one;
     /// <summary>Seconds the ground glows and stays scorched afterwards.</summary>
     public const float Stays = 2.2f; const int Most = 8;
@@ -79,6 +79,7 @@ public class Domefire : MonoBehaviour
     {
         float u = r.gone / Stays, time = Time.time, flames = r.up * (1 - Mathf.SmoothStep(0, 1, r.gone / .7f));
         Pyre.Scorch(r.at, r.size, r.own, r.gone > 0 ? 1 - Mathf.SmoothStep(0, 1, u * 1.25f) : .85f + .15f * r.struck, r.up * (1 - Mathf.SmoothStep(0, 1, (u - .72f) / .28f)));
+        Glows.Put(r.lamp, r.at + Vector3.up * .5f, r.size * 1.25f, new Color(1, .42f, .11f), .75f * flames * (1 + .4f * r.struck));
         if (flames > .02f)
         {
             int n = r.full ? 13 : 8;

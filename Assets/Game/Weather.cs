@@ -57,7 +57,7 @@ public class Weather : MonoBehaviour
     void Apply()
     {
         var s = all[Kind]; if (grade) { grade.postExposure.Override(s.shine); grade.colorFilter.Override(s.tint); grade.saturation.Override(s.colour); }
-        var d = s.sun.normalized; Shader.SetGlobalVector(Sun, new Vector4(d.x, d.y, d.z, 1)); Shader.SetGlobalVector(SunTone, s.light); Shader.SetGlobalVector(SkyTone, s.sky); Shader.SetGlobalVector(Haze, s.haze); Shader.SetGlobalVector(Own, Glowing(s)); StopAllCoroutines(); foreach (var l in lines) l.enabled = false; glow = 0; Tell();
+        var d = s.sun.normalized; Shader.SetGlobalVector(Sun, new Vector4(d.x, d.y, d.z, 1)); Shader.SetGlobalVector(SunTone, s.light); Shader.SetGlobalVector(SkyTone, s.sky); Shader.SetGlobalVector(Haze, s.haze); Shader.SetGlobalVector(Own, Glowing(s)); StopAllCoroutines(); foreach (var l in lines) l.enabled = false; glow = 0; Quality.Turn(d); Tell();
     }
 
     /// <summary>What glows by itself (fire, holy light) is taken out of the weather's grading again, see Shine in Ink.hlsl: exposure and colour filter come after it, so it gets the inverse beforehand. The evening is the
@@ -91,6 +91,8 @@ public class Weather : MonoBehaviour
         foreach (var l in Lamps) Add(l, Mathf.Exp(-(l - at).sqrMagnitude * .13f) * Mathf.Lerp(1.5f, .35f, s.day)); if (one.glow > .02f) Add(one.foot + Vector3.up * 2.2f, Mathf.Exp(-(one.foot - at).sqrMagnitude * .04f) * one.glow * 3);
         // The front stays readable: a light from behind shades the body as if it came from the side; that it is behind is seen at the bright edge and the shadow.
         var k_ = sumWay.normalized; k_.z = -Mathf.Abs(k_.z) * .7f - .12f; k_ = k_.normalized; way = new Vector4(k_.x, k_.y, k_.z, open); tone = new Vector4(s.light.r, s.light.g, s.light.b, 1);
+        // Where the sun throws real shadows (Quality) the painted one is left to the lamps alone, and to the ground right under the feet.
+        if (Quality.Now.Real) { float lamps = sum - a; off -= new Vector2(-d.x, -d.z) / Mathf.Max(d.y, .3f) * a; off /= Mathf.Max(lamps, .3f); drop = new Vector4(off.x, off.y, Mathf.Clamp(.16f + .16f * (1 - open) + lamps * .55f, 0, .8f), 0); return; }
         off /= sum; drop = new Vector4(off.x, off.y, Mathf.Clamp(.18f + sum * .95f, 0, 1), 0);
     }
 

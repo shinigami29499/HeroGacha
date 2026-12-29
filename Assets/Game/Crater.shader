@@ -51,13 +51,13 @@ Shader "Game/Crater"
             // Drawn like the figures (owner, 28 December 2026: "more outlined, sharper"): clear steps of light and colour, and a dark line at every edge.
             float Per(float f) { return max(length(float2(ddx(f), ddy(f))), 1e-5); }          // how much a field changes from one pixel to the next
             float Edge(float f, float at, float per) { float w = max(per * .7, 1e-4); return smoothstep(at - w, at + w, f); }
-            float Line(float px, float wide) { return 1 - smoothstep(wide, wide + max(_ScreenParams.y, 360) / 720 * .8, px); }
+            float Line(float px, float wide) { return 1 - smoothstep(wide, wide + max(_ScaledScreenParams.y, 360) / 720 * .8, px); }
             float3 Cel(float3 l) { float s = log2(max(dot(l, float3(.333, .333, .333)), .004)) * 1.7, e = frac(s), w = clamp(Per(s) * .7, .01, .3); return l * exp2((floor(s) + smoothstep(.5 - w, .5 + w, e) - s) / 1.7); }
             float4 frag(V i) : SV_Target
             {
                 float2 at = (i.lay - float2(0, _Size.z)) / _Size.xy; float3 map = SAMPLE_TEXTURE2D(_Map, sampler_Map, at).rgb, soft = SAMPLE_TEXTURE2D_LOD(_Map, sampler_Map, at, 5).rgb; float n = Noise(i.lay * 3.3 + _Life.z), fine = Noise(i.lay * 9.1 + _Life.z);
                 // Paving as in Floor.shader; earth: the soft colour of the place, warmer and darker, lumpy.
-                float unit = max(_ScreenParams.y, 360) / 720, per = Per(i.edge.x), mould = i.kind.y + (n - .5) * .55 + (fine - .5) * .22, lumps = n * .66 + fine * .34, pl = Per(lumps), pm = Per(mould); bool ring = i.edge.y < -.5, crack = i.kind.x > 1.5 && i.kind.x < 2.5; float ink = 0;          // ring: the ground itself
+                float unit = max(_ScaledScreenParams.y, 360) / 720, per = Per(i.edge.x), mould = i.kind.y + (n - .5) * .55 + (fine - .5) * .22, lumps = n * .66 + fine * .34, pl = Per(lumps), pm = Per(mould); bool ring = i.edge.y < -.5, crack = i.kind.x > 1.5 && i.kind.x < 2.5; float ink = 0;          // ring: the ground itself
                 float3 o = lerp(dot(map, float3(.3, .59, .11)), map, .68) * float3(.80, .81, .84); float earth = i.kind.y;
                 if (ring)
                 {
