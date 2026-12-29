@@ -9,6 +9,7 @@ import numpy as np
 from mathutils import Vector, Matrix
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys.dont_write_bytecode = True
 import unquiet_parts as parts
+import golden_parts                                  # adds the three soldiers of the golden kingdom to the tables of unquiet_parts
 
 args = sys.argv[sys.argv.index("--") + 1:]
 source, home = os.path.abspath(args[0]), os.path.abspath(args[1]); review = os.path.abspath(args[2]) if len(args) > 2 else None
