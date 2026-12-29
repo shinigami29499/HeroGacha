@@ -375,3 +375,8 @@ Skill wording on `claude/words-evamor` ea3260af, on top of `claude/celestia-stan
 - Evamor: a support hero. Eva fights up close and Mor shoots from afar, and together they strengthen the team.
 - Evamor: when one sister falls, the other fights on alone, with skills of her own.
 - Celestia: she now stands straighter.
+
+**Lin alone** (`claude/lin-alone` cfe8f3cf ships in the same version): `rule.1` is changed on `claude/words-story`. One more patch line for that version:
+
+## Fight (heading in the notes)
+- Story: Lin fights the first battle alone, with a full ultimate. Your team is back after it.
