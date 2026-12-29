@@ -147,7 +147,8 @@ public partial class Hud
         var p = At(all, from, top, panelW, high); Slide(p, 50); Flat(p, Ink).Round(22); Flat(At(p, 10, 10, panelW - 20, high - 20), A(White, .16f)).Round(14).Line(1.5f); Flat(At(p, 0, 44, 8, 110), Fire);
         const float pad = 48; float inner = panelW - 2 * pad; Word(At(p, pad, 40, inner, 70), c.title, (int)Mathf.Min(54, 54 * inner / Wide(c.title, 54)), White, thick: true);
         Word(At(p, pad, 120, inner, 44), Said("story.rounds", StoryRun.Rounds(fight)) + (Has("giant." + (fight + 1)) ? "  \u00b7  " + Said("giant." + (fight + 1)) : ""), 34, Dim); Flat(At(p, pad, 190, inner, 1.5f), A(White, .18f));
-        string rule = Rule_(fight); if (Has(rule)) { var says = Word(At(p, pad, 216, inner, 140), Said(rule), 36, White, TextAnchor.UpperLeft, false, false, true); while (says.preferredHeight > 140 && says.fontSize > 30) says.fontSize -= 1; }
+        string rule = Rule_(fight); if (Has(rule)) { var says = Word(At(p, pad, 216, inner, 140), Said(rule), 36, White, TextAnchor.UpperLeft, false, false, true); while (says.preferredHeight > 108 && says.fontSize > 30) says.fontSize -= 1; }
+        if (Has("ready.foes")) Word(At(p, pad, 328, inner, 38), Said("ready.foes"), 30, Dim);
         // Who comes, as small pictures.
         const float foe = 156; int seen = 0; foreach (var kind in Arena.Kinds(fight)) if (Resources.Load<Texture>("Foes/" + kind) is { } face) Draw(At(p, pad + seen++ * (foe + 20), 372, foe, foe), face, new Rect(0, 0, 1, 1), Color.white).Round(16);
         var gives = Progress.Ahead(fight); float x = 0; for (int i = 0; i < gives.Length; i++) if (gives[i] > 0) { Flat(At(p, pad + x, 556, 200, 210), A(White, .88f)).Round(18); Item_(p, pad + x, 556, 200, (Reward.Of)i, gives[i], "+", null, 0); x += 220; }
