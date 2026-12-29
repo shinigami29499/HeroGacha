@@ -99,7 +99,7 @@ public static class BookCheck
         {
             Frames.Pretend = screen; string s = touch("settings"); yield return Calm(); var offer = Frames.Offered();
             var button = Hud.Area("settingsarea"); log.WriteLine($"settings, {s}: page {Hud.Page}, {offer.Count} frame rates {Say(Hud.Page == "settings" && offer.Count == (screen.Length > 1 ? 4 : 2))}");
-            var names = new List<string> { "setbackarea", "numbers", "words", "shake", "keepon", "vibration" }; if (Sound.Ready) names.AddRange(new[] { "sound", "volume" }); foreach (int rate in offer) names.Add("fps" + rate);
+            var names = new List<string> { "setbackarea", "numbers", "words", "shake", "keepon", "vibration" }; if (Sound.Ready) names.AddRange(new[] { "sound", "volume", "surround" }); foreach (int rate in offer) names.Add("fps" + rate);
             string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
             log.WriteLine($"settings, {names.Count} places to touch{bad} {Say(bad == "")}");
             foreach (int rate in offer) { s = touch("fps" + rate); yield return null; log.WriteLine($"settings, {s}: the game draws {Application.targetFrameRate}, kept {Saved.Rate} {Say(Application.targetFrameRate == rate && Saved.Rate == rate)}"); }
@@ -117,9 +117,15 @@ public static class BookCheck
     static IEnumerator World(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
     {
         IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 20; i++) yield return null; }
-        string s = touch("legend"); yield return Calm(); var now = Hud.LegendState; var file = Resources.Load<TextAsset>("world"); int paragraphs = 0, shown = 0;
-        foreach (var raw in (file ? file.text : "").Split('\n')) { var line = raw.Trim(); if (line == "" || line.StartsWith("//") || line.StartsWith("#")) continue; paragraphs++; if (now.words != null && now.words.Contains(line)) shown++; }
-        log.WriteLine($"world story, {s}: page {Hud.Page}, {shown} of {paragraphs} paragraphs, past the panel {Mathf.Max(0, now.over):0} {Say(Hud.Page == "legend" && paragraphs > 0 && shown == paragraphs && now.over <= 0)}"); yield return shot("legend");
+        string s = touch("legend"); yield return Calm(); var file = Resources.Load<TextAsset>("world"); var parts = new List<List<string>>();
+        foreach (var raw in (file ? file.text : "").Split('\n')) { var line = raw.Trim(); if (line == "" || line.StartsWith("//")) continue; if (line.StartsWith("# ")) parts.Add(new()); if (parts.Count > 0) parts[^1].Add(line.TrimStart('#', ' ')); }
+        log.WriteLine($"world story, {s}: page {Hud.Page}, {Hud.LegendState.parts} of {parts.Count} parts {Say(Hud.Page == "legend" && parts.Count > 0 && Hud.LegendState.parts == parts.Count)}");
+        string bad = ""; for (int i = 0; i < parts.Count; i++) { var a = Hud.Area("legendtab" + i); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {i} too small;"; if (a.xMax > Screen.width + .5f) bad += $" {i} past the glass;"; if (a.Overlaps(Hud.Area("legendbackarea"))) bad += $" {i} over back;"; for (int k = i + 1; k < parts.Count; k++) if (a.Overlaps(Hud.Area("legendtab" + k))) bad += $" {i} over {k};"; } log.WriteLine($"world story, {parts.Count} tabs{bad} {Say(bad == "")}");
+        for (int i = parts.Count - 1; i >= 0; i--)
+        {
+            s = touch("legendtab" + i); yield return Calm(); var now = Hud.LegendState; int shown = parts[i].FindAll(l => now.words.Contains(l)).Count;
+            log.WriteLine($"world story, {s}: {parts[i][0]}, {shown} of {parts[i].Count} lines, past the panel {Mathf.Max(0, now.over):0} {Say(shown == parts[i].Count && now.over <= 0)}"); yield return shot(i == 0 ? "legend" : "legend-" + i);
+        }
         s = touch("legendback"); yield return Calm(); log.WriteLine($"world story, {s}: page {Hud.Page} {Say(Hud.Page == "pause")}");
     }
 

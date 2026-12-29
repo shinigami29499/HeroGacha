@@ -30,6 +30,7 @@ AUTO, chapters 3 to 8 with heroes at the level of the chapter, 64 new fights for
 
 | Columns (four Lins, Celestia) | 3 | 4 | 5 | 6 | 7 | 8 | Middle |
 |---|---|---|---|---|---|---|---|
+| **1, 1, 1, 2, 3 (the usual one now)** | 78 | 61 | 62 | 56 | 56 | 56 | 61 % |
 | 1, 1, 1, 1, 3 (the usual one until now) | 78 | 67 | 77 | 56 | 53 | 50 | 64 % |
 | 1, 1, 2, 2, 3 | 80 | 70 | 70 | 67 | 59 | 64 | 68 % |
 | 2, 2, 2, 2, 3 (nobody in front) | 66 | 52 | 56 | 47 | 52 | 50 | 54 % |
@@ -37,7 +38,7 @@ AUTO, chapters 3 to 8 with heroes at the level of the chapter, 64 new fights for
 - **An empty front costs about 10 points.** That is certain.
 - **Filling the middle** is worth about 5 points, which may still be chance. It does no harm.
 - Well played (1, 1, 1, 1, 3): 100, 94, 91, 84, 94, 100 %. Never touched: 28, 16, 31, 6, 9, 12 %. So playing well is worth far more than any line-up.
-- The first and the third row can no longer be set since the limit below; they show what the columns are worth.
+- The second and the fourth row can no longer be set since the limit below; they show what the columns are worth.
 
 ## What did not need a rule
 
