@@ -8,6 +8,7 @@ Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · 
 - **Fixed:** `Tools/sim/Twins.cs`, Turned Blade: `First()` threw "Sequence contains no elements" when no foe was free; now it waits half a second and tries again.
 - **Not run (the coordinator reported 0.7 GB free RAM, floor 3 GB, so no more Unity work):** "pages" at `glass phone` and `glass wide`, "buttons and menus", "bottom row", the story scenes with moods, Evamor's playground and fight, "music", the settings page and hero page seen in the game. **No new pictures exist**, so no before and after for the three pages. The turn was ended (`turn.sh end`, lock off, main folder on `main`). Unity was never closed.
 - **Next:** a turn with enough free memory, exactly the steps of the handover below from step 2 on.
+- **Owner, 29 December, 21:07 (via the coordinator): live work in a visible editor, so the owner can watch.** The only editor is the owner's, open on the main folder `E:/Project/HeroGacha`. The live checks (`live.sh`, `touch.sh`) talk to that window, and `turn.sh begin` puts that same folder on the branch under test. So a visible run needs the coordinator to allow the main folder to be switched for the turn. Without that, the choice is a second editor on a worktree, which is not allowed.
 - The Design lead set `nPOTScale` to ToLarger in five `Assets/UI/Resources/Cards/*/*.meta` files against the raw 13 MB pictures: do not touch those, check `contents.txt` after the next build.
 
 ## Handover, 29 December 2026, evening: start here
