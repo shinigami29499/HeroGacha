@@ -1,0 +1,11 @@
+[
+ {
+  "name": "pl-village",
+  "start": "village",
+  "much": [0.62, 0.76],
+  "seeds": [24, 31],
+  "fine": 1.34,
+  "prompt": "scenery, no humans, wide shot, village street at night, old wooden houses, timber framing, steep roofs, dirt road, one burning house at end of street, house on fire, fire through roof, flames, warm orange glow on road and walls, other houses dark, dark windows, wooden fence, stone well, distant hills, dark blue violet night sky, few stars, empty street, silent, sad, dim foreground, dark vignette, muted colors, flat color, thin lineart, anime coloring, detailed background",
+  "negative": "1girl, person, silhouette, animal, text, sun, moon, bright, daylight, sparks, embers, smoke in foreground, lantern, modern, car, power lines, neon, painterly, photo"
+ }
+]

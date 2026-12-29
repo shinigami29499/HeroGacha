@@ -1,0 +1,15 @@
+[
+ {
+  "name": "pl-village2",
+  "start": "village-fire",
+  "much": [
+   0.36,
+   0.45
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "scenery, no humans, wide shot, village street at night, old wooden houses, timber framing, steep roofs, dirt road, one burning house in the middle, house on fire, wooden house engulfed in flames, charred timber frame, tall flames through roof, fire in windows, warm orange glow on road and walls, other houses dark, dark windows, wooden fence, stone well, distant hills, dark blue violet night sky, few stars, empty street, silent, sad, dim foreground, dark vignette, muted colors, flat color, thin lineart, anime coloring, detailed background",
+  "negative": "1girl, person, silhouette, animal, text, sun, moon, bright, daylight, sparks, embers, smoke in foreground, lantern, modern, car, power lines, neon, painterly, photo"
+ }
+]

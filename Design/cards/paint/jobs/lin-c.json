@@ -1,0 +1,18 @@
+[
+ {
+  "name": "lin-c",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, toned, very long hair, scarlet red hair, hair flowing, single long braid over shoulder, loose bangs, amber eyes, yellow eyes, narrow eyes, serious, calm, closed mouth, shaded face, looking at viewer, black sleeveless shirt, high collar, gold trim, brown leather corset, belt buckles, leather harness, brown leather bracers, long red coat skirt, layered skirt, high-low skirt, open front, gold embroidered trim, scalloped trim, red tassels, black shorts, black thigh wraps, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, pale red background, light background, plain background, medium breasts, clenched fists, fighting stance, one fist raised in front, fire ribbon swirling around her, thin fire ribbon, few embers, cowboy shot",
+  "seeds": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, sword, weapon, holding weapon, gloves, armor, smile, halo, staff, multiple braids, twin braids, horns, animal ears, red eyes, angry, fire background, burning background, black background, dark background, dark skin, armor, shoulder armor, pants, explosion, smoke"
+ }
+]
