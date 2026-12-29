@@ -16,7 +16,18 @@ For `claude/interface-alive`; team.full goes with `claude/balance-126` (three he
 - `team.wrong.near` = Melee heroes cannot stand in the back.
 - `team.hint` = Drag heroes to move or swap them, from the list to add them, or off the field to remove them.
 
-**Still to do when `claude/balance-126` ships:** its patch lines, and the help book says neither that a column holds three heroes at most nor what each column gives (`Formation.cs`).
+## The columns (sent to the Fight and Interface leads, 29 December)
+
+`claude/words-columns` `2e092cbe`, from `claude/balance-126` `c9f0fb33`: a help entry "Columns" (States), a line on the Mana card, `team.full`, four `team.gives.*` keys for the team page (not wired yet), and the fact `colmost`. Not compiled. Merge it with `balance-126` when that ships.
+
+Patch lines of that release, to send to the Release lead when asked:
+
+## Fight (heading in the notes)
+- Columns: column 1 now gives 40 defense stacks, shared by the heroes who stand in it.
+- Columns: each hero in column 2 gets 30 attack stacks while a hero lives in column 1.
+- Columns: in column 3, mana fills 25% faster while a hero lives in column 1 or 2.
+- A column now takes three heroes at most. A saved team with four in front has its fourth moved to column 2.
+- Story: chapters 3 to 8 are now stronger.
 
 ## Patch line of 1.26.3, sent to the Release lead (29 December)
 
