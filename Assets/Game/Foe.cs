@@ -23,7 +23,7 @@ public partial class Foe : Ranked
     int blow = -1; float guard;                       // next blow; seconds the arms stay up
     public static int Guards;                         // for the checks
 
-    protected override Color Tone => new(.05f, .75f, .68f);
+    protected override Color Tone => Soldier ? Silver : new(.05f, .75f, .68f);
     public const float Blow = 2.1f;          // the damage of the first round; 2.5 until 1.25, lower since Lin evades less and her dome rests longer; 2.2 until 1.29, lower since the court is narrow and her stacks come one by one
     public static float Hard = 1, Fury = 1; public bool Giant { get; set; }       // how much health and how much damage this round brings
 
@@ -73,7 +73,7 @@ public partial class Foe : Ranked
     protected override void OnHurt()
     {
         wait = Mathf.Min(wait, Random.Range(.3f, 1.1f));          // a hit never makes them wait longer
-        if (!Alive) { Sound.Play(Giant ? Cue.GiantFalls : Cue.FoeFalls); Left--; Leaderless(); if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
+        if (!Alive) { Sound.Play(Giant ? Cue.GiantFalls : Soldier ? Cue.SteelFalls : Cue.FoeFalls); Left--; Leaderless(); if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
     }
 
     /// <summary>A block by chance: with the chance of the class, only inside its front angle.</summary>
@@ -88,7 +88,7 @@ public partial class Foe : Ranked
         guard = .34f; wait = .1f; Guards++; Texts.Say(this, Texts.Block, Texts.Event);
         Face(by.transform.position - transform.position);
         var away = -Aim;
-        Shove(away * 3, .06f); Fx.Block(point, away, false); Fx.Dust(transform.position, away, 4); FollowCam.Kick(.03f);
+        Shove(away * 3, .06f); Fx.Block(point, away, false, null, Soldier); if (Soldier) Sound.Play(Cue.SteelBlock); Fx.Dust(transform.position, away, 4); FollowCam.Kick(.03f);
         current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block").impact - .05f));
         return true;
     }
@@ -153,9 +153,10 @@ public partial class Foe : Ranked
     void Update()
     {
         shoot -= Time.deltaTime; Grapple();
-        guard -= Time.deltaTime;
+        guard -= Time.deltaTime; Arm_();
         if (!Alive) 
         {
+            if (Flee_()) return;
             Lower(false); Tick(Vector3.zero);         // the fallen still fly, bounce and slide
             // The whole recorded fall is seen, then the body falls apart.
             float was = gone; down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f); Fx.Fade(this, was, gone);

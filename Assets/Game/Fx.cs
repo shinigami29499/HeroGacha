@@ -172,7 +172,7 @@ public class Fx : MonoBehaviour
         if (fire && lit > .02f) Pyre.Puffs(at - FollowCam.Near * .35f, away, size, heavy ? 4 : 2, lit);
         if (!fire) one.sparks.Emit(new ParticleSystem.EmitParams { startColor = Warm(tone) }, giant ? 14 : Mathf.CeilToInt((heavy ? 7 : 3) * Mathf.Lerp(.4f, 1, lit)));
         if (!fire) Flakes(at, away, tone, giant ? 22 : Mathf.CeilToInt((heavy ? 9 : 3) * Mathf.Lerp(.4f, 1, lit)), size * .3f);
-        if (giant && cold) Blaze.Burst(at, away, 8, size, .46f, cold); else if (giant) Burst_(at, away, size * 1.25f, .46f); else if (heavy && !fire && !water && lit > .25f) Loose(at, away, 3, size * Mathf.Lerp(.7f, 1, lit), cold);
+        if (giant && cold) Blaze.Burst(at, away, 8, size, .46f, cold); else if (giant) Burst_(at, away, size * 1.25f, .46f); else if (heavy && !fire && !water && cold != Cool.Water && lit > .25f) Loose(at, away, 3, size * Mathf.Lerp(.7f, 1, lit), cold);
         // No star of light here: only two a second are allowed in the whole picture, so most blows would go without. The sign of every blow is drawn by Hits.
         one.Light(at, tone, heavy ? .9f + .25f * weight : .4f, heavy ? 2.3f + .25f * weight : 1.45f, heavy ? .5f : .25f, heavy ? .3f + .06f * weight : 0);
         if (!cold && !fire && heavy) Puffs(at + Vector3.up * size * .3f, giant ? 2 : 1, size * .24f);
@@ -889,7 +889,7 @@ public class Fx : MonoBehaviour
     }
 
     /// <summary>A blow that is stopped: a bow of light slides along (Hits.Guard), sparks fly; on a barrier rings of light run over it as well.</summary>
-    public static void Block(Vector3 at, Vector3 away, bool perfect, Hero who = null)
+    public static void Block(Vector3 at, Vector3 away, bool perfect, Hero who = null, bool steel = false)
     {
         if (!one) return;
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
@@ -900,7 +900,7 @@ public class Fx : MonoBehaviour
             var mid = who.Drawn + Vector3.up * .3f; var out_ = (at - mid).normalized; if (out_.y < .1f) out_.y = .35f; out_.Normalize(); at = mid + Vector3.Scale(out_, new Vector3(1.10f, 1.2f, 1.10f) * who.DomeFit); g.struck = 1; g.met = at;
             Ring(at, .12f, .75f, .30f, .045f, out_); Ring(at - out_ * .25f, .3f, 1.05f, .42f, .035f, out_, -out_ * .5f);
         }
-        Hits.Guard(at, -away, cold, !who); if (cold && who) return; at += FollowCam.Near * .3f; Loose(at, cold ? away : -away, perfect ? 5 : 3, perfect ? .46f : .34f, cold);          // no cold flames for a hero: that colour belongs to the enemies
+        Hits.Guard(at, -away, cold, !who && !steel); if (cold && who || steel) return; at += FollowCam.Near * .3f; Loose(at, cold ? away : -away, perfect ? 5 : 3, perfect ? .46f : .34f, cold);          // no cold flames for a hero: that colour belongs to the enemies
     }
 
     /// <summary>The game stands still behind a menu.</summary>

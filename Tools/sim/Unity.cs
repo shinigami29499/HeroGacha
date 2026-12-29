@@ -96,7 +96,7 @@ public static class World{
  public static Action After;
  public static void Frame(float dt){Time.deltaTime=Time.unscaledDeltaTime=dt;Time.time+=dt;Time.unscaledTime+=dt;Time.realtimeSinceStartup+=dt;Time.frameCount++;
   foreach(var m in fresh.ToArray())if(!m.dead)Call(m,"Start");fresh.Clear();
-  foreach(var m in live.ToArray())if(!m.dead)Fast(m,"Update");
+  foreach(var m in live.ToArray())if(!m.dead&&m.enabled)Fast(m,"Update");
   foreach(var c in cos.ToArray()){if(c.who.dead){cos.Remove(c);continue;}if(c.until>Time.time||c.end)continue;if(!Step(c))cos.Remove(c);}
   foreach(var m in live.ToArray())if(!m.dead&&m is Fighter)m.GetComponent<Animator>().Rest();
   foreach(var m in live.ToArray())if(!m.dead&&m.gameObject.activeSelf)Fast(m,"LateUpdate");

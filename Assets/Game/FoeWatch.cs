@@ -11,15 +11,17 @@ public partial class Foe
 
     /// <summary>First round with a squad, and one every so many rounds after it; how many come early and later on.</summary>
     public const int WatchFrom = 4, WatchEvery = 5, WatchFew = 8, WatchAll = 10;
-    const float Beside = .95f, Behind = 1.4f, Last = 2.5f, Pace_ = 1.5f, Halt_ = 1.55f;          // metres from shield to shield, from the shields to the spears and to the captain; metres a second the line walks; metres before the nearest hero where it stands
-    public const float WallWide = 1.6f, Torn = 2, BonusWide = 6, SpearFar = 3;          // so near two shields make a wall; seconds a torn wall stays open; metres the captain's bonus reaches and a spear strikes
+    const float Beside = .95f, Behind = 1.05f, Last = 2.3f, Pace_ = 1.5f, Halt_ = 1.4f;          // metres from shield to shield, from the shields to the spears and to the captain; metres a second the line walks; metres before the nearest hero where it stands
+    public const float WallWide = 1.6f, Torn = 2, BonusWide = 6, SpearFar = 2.6f;          // so near two shields make a wall; seconds a torn wall stays open; metres the captain's bonus reaches and a spear strikes
     public const int WallStacks = 3, BonusAttack = 4, BonusDefense = 2, LostAttack = -3, LostDefense = -3;          // the last two: for the rest of the fight, once the captain has fallen
     public const float SpearNear = 1.2f, SpearWeak = .5f;          // so near a hero takes only this part of a spear's damage
 
     /// <summary>What number i of a squad of so many is: half of them shields, the last one the captain, the others spears.</summary>
     public static Watch PostOf(int i, int many) => i >= many ? Watch.None : i == many - 1 ? Watch.Captain : i < many / 2 ? Watch.Guard : Watch.Spear;
+    /// <summary>The body that belongs to it.</summary>
+    public static string Dress(Watch w) => w switch { Watch.Guard => "soldier", Watch.Spear => "spearman", _ => "captain" };
     public static float Worth(Watch w) => w switch { Watch.Guard => .8f, Watch.Spear => .5f, Watch.Captain => 1.1f, _ => 1 };
-    static float Hits(Watch w) => w switch { Watch.Guard => .6f, Watch.Spear => 1.3f, Watch.Captain => 1.2f, _ => 1 };
+    static float Hits(Watch w) => w switch { Watch.Guard => .6f, Watch.Spear => 1.5f, Watch.Captain => 1.3f, _ => 1 };
 
     // The line, worked out once a picture: its middle, the side the heroes are on, and who stands in it, in the order of their depth.
     static readonly List<Foe> shields = new(), spears = new(); static Foe captain; static float line; static bool marching; static int lineAt = -1;
@@ -32,7 +34,7 @@ public partial class Foe
         if (lineAt == Time.frameCount) return; lineAt = Time.frameCount; bool was = marching; shields.Clear(); spears.Clear(); captain = null;
         foreach (var f in All) if (f is Foe { Alive: true } o) { if (o.post == Watch.Guard) shields.Add(o); else if (o.post == Watch.Spear) spears.Add(o); else if (o.post == Watch.Captain) captain = o; }
         marching = captain && shields.Count > 1 && Arena.Fighting; if (!marching) return;
-        shields.Sort(deep); spears.Sort(deep); float near = 1e9f, middle = 0; foreach (var o in shields) middle += o.transform.position.x / shields.Count; if (!was) line = middle;
+        shields.Sort(deep); spears.Sort(deep); float near = 1e9f, middle = 0; foreach (var o in shields) middle += o.transform.position.x / shields.Count; if (!was) { line = middle; marchedAt = Time.time; }
         foreach (var h in Hero.Team) if (h.Alive && h.transform.position.x < line + .5f) near = Mathf.Min(near, line - h.transform.position.x);          // the line looks to the heroes' side; whoever has got behind it is for the captain and the spears
         if (near > 1e8f) near = 0; line = Mathf.Clamp(line - Mathf.Clamp(near - Halt_, -1, 1) * Pace_ * Time.deltaTime, -Edge + 3, Edge - 3);
     }
@@ -72,7 +74,7 @@ public partial class Foe
     void Thrust_(Hero hero, float far)
     {
         Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero; var s = Blows[0]; s.damage = Normal * Hits(post); s.force = s.damage; bool spear = post == Watch.Spear;
-        if (spear) { s.pose = SpearBlow; s.far = SpearFar - .1f; s.single = true; s.windup = .62f; if (far < SpearNear) s.damage *= SpearWeak; }
+        if (spear) { s.far = SpearFar - .1f; s.single = true; s.windup = .62f; if (far < SpearNear) s.damage *= SpearWeak; }
         s.step = Mathf.Clamp(far - Reach(s) - .22f, 0, .35f); Begin(s);
     }
 
