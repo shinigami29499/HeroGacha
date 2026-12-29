@@ -56,9 +56,7 @@ public partial class Hud
         if (screens.TryGetValue("scene", out var old)) { screens.Remove("scene"); Forget("scene", ref old); }
         said_ = Lines(sceneOf, sceneAfter); beat = 0; sceneOver = false; shift = quiet_ = 0; step_ = InFront ? 1 : 0; for (int i = 0; i < 3; i++) { figures[i] = null; lit[i] = here[i] = 0; }
         var root = Whole(pages, "Scene"); screens["scene"] = root; float wide = ((RectTransform)pages).rect.width, unit = PageH / Screen.height, side = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 20), left = Mathf.Max(60, Screen.safeArea.xMin * unit + 20);
-        // The place is a little larger than the glass, so that it can move behind the heroes.
-        const float Own_ = 2048f / 944; float high = Mathf.Max(PageH * 1.1f, wide * 1.06f / Own_), broad = high * Own_; spare = Mathf.Min(90, (broad - wide) / 2);
-        view_ = Draw(Box(root, new Vector2(.5f, 0), 0, 0, broad, high, new Vector2(.5f, 0)), null, new Rect(0, 0, 1, 1), Day_); larges.Add(new Large { page = "scene", on = view_, file = Court, part = view_.part, old = () => default });
+        view_ = Behind_(root, "scene", Day_); spare = Mathf.Min(90, (view_.rectTransform.sizeDelta.x - wide) / 2);
         bool three = false; foreach (var s in new[] { Lines(sceneOf, false), Lines(sceneOf, true) }) foreach (var l in s) three |= l.who == "Lielle";
         // The heroes: whole drawings, cut by the lower edge. On narrow glass three of them stand smaller. Lin and Celestia are turned towards each other.
         crowd = three ? Mathf.Min(1, wide * Size / 2300) : 1; var cast = Painted(root, 0, wide * Size);
@@ -80,6 +78,12 @@ public partial class Hud
         for (int i = 0; i < 3; i++) here[i] = Came(i) && beat < said_.Count && said_[0].who != null ? .4f : 0; Line_(); Blocking();
     }
     float crowd = 1;
+    /// <summary>The painted place behind a page, a little larger than the glass, so that it can move. It stands on the lower edge.</summary>
+    Slab Behind_(RectTransform root, string page, Color tone)
+    {
+        const float Own_ = 2048f / 944; float wide = ((RectTransform)pages).rect.width, high = Mathf.Max(PageH * 1.1f, wide * 1.06f / Own_); var s = Draw(Box(root, new Vector2(.5f, 0), 0, 0, high * Own_, high, new Vector2(.5f, 0)), null, new Rect(0, 0, 1, 1), tone);
+        s.raycastTarget = true; larges.Add(new Large { page = page, on = s, file = Court, part = s.part, old = () => default }); return s;
+    }
 
     /// <summary>Lielle stands in front of Celestia from her words in chapter 7 on.</summary>
     bool InFront { get { if (sceneOf != StepsIn) return sceneOf > StepsIn; if (sceneAfter) return true; for (int i = 0; i <= beat && i < said_.Count; i++) if (said_[i].line.Contains(Steps)) return true; return false; } }
@@ -133,7 +137,7 @@ public partial class Hud
         {
             var f = figures[i]; if (!f) continue; var r = f.rectTransform; float come = Mathf.SmoothStep(0, 1, here[i]), light = Mathf.SmoothStep(0, 1, lit[i]), off = 70 * (1 - come), front = Mathf.SmoothStep(0, 1, step_);
             // Where the middle of the drawing stands, from the left, and how far it reaches below the glass.
-            float x = i == 0 ? 373 * crowd - off : i == 2 ? wide - 545 * crowd + off : wide - Mathf.Lerp(1182, 1130, front) * crowd + off, below = i == 0 ? 273 : i == 2 ? 363 : Mathf.Lerp(210, 235, front);
+            float x = i == 0 ? 373 * crowd - off : i == 2 ? wide - 535 * crowd + off : wide - Mathf.Lerp(1182, 1130, front) * crowd + off, below = i == 0 ? 273 : i == 2 ? 363 : Mathf.Lerp(210, 235, front);
             r.anchoredPosition = new Vector2(x, -1080 - below * crowd); r.localScale = Vector3.one * (1 + Closer * light); f.color = A(Color.Lerp(Dusk_, Color.white, light), come); f.enabled = come > 0;
         }
         if (figures[1]) { int hers = figures[2].transform.GetSiblingIndex(), mine = figures[1].transform.GetSiblingIndex(); if (InFront != mine > hers) figures[1].transform.SetSiblingIndex(hers); }

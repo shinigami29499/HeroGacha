@@ -23,6 +23,7 @@ Owner: "Ex the story chat ui not very emersive". One is in the scene now, not in
 - **No box.** The name is small, in the hero's colour, with a short orange line below; the words stand on a soft dark that begins at the hips. The small orange square says that the line is whole.
 - **What nobody says** (the lines with "!" and ">"): the heroes go, the place grows dark, the words come alone.
 - **Tap anywhere** for the whole line and then the next. "Skip" is a plain word at the upper right, not on the last line. No part of the fight is seen.
+- **The result and the title stand in the same place:** no paper, no white board; the words on a soft dark, the hero cut out in front (dimmed after a lost fight). `Behind_` in the code draws the place for all three.
 - The order of the heroes, Lielle's step in front of Celestia and all words are the story lead's (`Design/story/STORYMODE.md`).
 
 **Art that is needed (design lead), most important first:**

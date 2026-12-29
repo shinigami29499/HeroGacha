@@ -195,14 +195,14 @@ public partial class Hud
     }
 
     /// <summary>The hero cut out, large, on a thin ring and leaning blocks in the colour of the element; about 1250 wide from x on. The whole drawing with its feet at the foot of the page. A class without a drawing of its own shows the old face.</summary>
-    Slab Staged(RectTransform all, string page, Kit k, float x, bool dusk = false) => Staged(all, page, k.hero, k.art != null ? File(k, "stand") : null, x, dusk);
-    /// <summary>The same for a hero who may have no class yet: the name and the drawing, null for none. dusk: on the dark ground of the hero (Dusk) the ring and the blocks are only just seen.</summary>
-    Slab Staged(RectTransform all, string page, string hero, string file, float x, bool dusk = false)
+    Slab Staged(RectTransform all, string page, Kit k, float x, bool dusk = false, bool bare = false) => Staged(all, page, k.hero, k.art != null ? File(k, "stand") : null, x, dusk, bare);
+    /// <summary>The same for a hero who may have no class yet: the name and the drawing, null for none. dusk: on the dark ground of the hero (Dusk) the ring and the blocks are only just seen; bare: there are none, she stands in a painted place.</summary>
+    Slab Staged(RectTransform all, string page, string hero, string file, float x, bool dusk = false, bool bare = false)
     {
         var page_ = all; all = Painted(page_, x); x = 0;
-        bool cut = file != null, light = hero == "Celestia", slim = hero == "Lielle"; var (tone, deep) = Blocks_[Own(hero)]; Flat(At(all, x + 170, 60, 860, 860), A(tone, dusk ? .28f : .5f)).Round(430).Line(12); Flat(At(all, x + 110, 0, 980, 980), A(tone, dusk ? .22f : .45f)).Round(490).Line(2); if (dusk) { tone.a = .30f; deep.a = .10f; }
+        bool cut = file != null, light = hero == "Celestia", slim = hero == "Lielle"; var (tone, deep) = Blocks_[Own(hero)]; if (!bare) Rings(); void Rings() { Flat(At(all, x + 170, 60, 860, 860), A(tone, dusk ? .28f : .5f)).Round(430).Line(12); Flat(At(all, x + 110, 0, 980, 980), A(tone, dusk ? .22f : .45f)).Round(490).Line(2); } if (dusk) { tone.a = .30f; deep.a = .10f; }
         void Lean(float at, float y, float w, float h) { var b = Flat(At(all, x + at, y, w, h), tone).Foot(deep); b.free = true; b.lean = h * .25f; }
-        Lean(230, 130, 640, 260); Lean(900, 130, 60, 260); Lean(330, 420, 500, 285); Lean(130, 740, 300, 220);
+        if (!bare) { Lean(230, 130, 640, 260); Lean(900, 130, 60, 260); Lean(330, 420, 500, 285); Lean(130, 740, 300, 220); }
         var (at_, size) = !cut ? (new Vector2(200, 130), new Vector2(590, 826)) : light ? (new Vector2(160, -26), new Vector2(864, 1210)) : slim ? (new Vector2(150, -30), new Vector2(893, 1250)) : (new Vector2(-20, -4), new Vector2(1024, 1188)); var figure = At(all, x + at_.x, at_.y, size.x, size.y);
         var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); if (dusk && light) { drawn.color = A(Color.white, 0); drawn.Far(Color.white).Ramp(0, .07f).free = true; }          // her drawing is cut off at the left: on dark ground the edge would show
         larges.Add(new Large { page = page, on = drawn, file = file, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); return drawn;
