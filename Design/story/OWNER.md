@@ -145,3 +145,58 @@ That is mid chap. Let some first chsp pending, i want first chap star at 100 yea
 ```
 
 Read by the coordinator as: the night of Lin's village, 50 years ago, is a chapter in the middle. The first chapter starts 100 years ago, when the first human awakens power. The owner drafts that story themself, so the first chapters stay as pending places, and nothing about the first awakening or the first human is written until the draft is here.
+
+## Evamor, the second design
+
+29 December 2026, evening. Kept as typed. It beats everything older about her rules, class, weapons and looks. The game rules in it belong to the fight lead; for the story it says who the two are in truth.
+
+```text
+Evamore update
+
+Uniqur hero 4 passive 2 each 2 clickable skill
+
+Class: dual unique name sth cool
+Element: spirit uniuqe
+
+1 carying a bow
+1 carrying double sword
+
+Bow: act like med range
+Passive 1 mark. Every x attack next one fire a mark shot. Mark the target, jncrease  x damage taken. Sword instantaly break all state and  dash to the enemy. 
+
+Passice 2:once evey xs. If is in  melr combat dash to safe spot in dash range and inivs while dash thrn increase attsck speed for a moment. If this skill is not on cd insrsas damage by x%
+Skill: shoot an dark arrow msrrk an area. Blakc dash in. Black turn into truth form . A white angle carrying a spear and shiled have wing. Fly up dash to location. Knock back and stun all then transform back to as
+
+Balck: act like assin
+Passive 1: while dashing become invis immune all cc and damage . After after every dash, increse attack speed and damage
+Passvice 2: x% to parry (unique) . Parried target is stunned and tske increase damage. Then dash b2 while dodge all attack, hit weakpoint. And knock target down
+Skill: dash to a target that srroung by most their ally. Mark them forr death. Lock them in place, bow become immune to all then shoot 3 volly. 1st leave an area. Enemy in area is slowed and cant dodge. Area is a blsck  dark magic like ground smoke and vile. 2 3 volley deal damage
+
+Passive: thỉe hp is better vfx dark and white but not overlap other bar effect. When 1 hit. Other take 20% dmasage. Both have lifrsteam on hjt. When health or life steal share 30 to the other. When 1 die. Trigger truth form for the other. When enter truth form fully healed
+
+Bow truth form is a dark wolf. Assasin
+Nêw passive:
+1. Ấtck cause bleeding stack. When ênmy have bleed. Life steal base on damage deal
+2. change vfx. Evavde base increase, when not evade hit increase x percen per sec. On evaded. No dash, but disapper intto a smoke then re form on lowest hp enemy. Knock dowj and apply 2 blleed stack
+3. Ulti: quickly teport b2 and strike bleed target. Per 2 bleed they have minimum 1 strike. If no bleed they no target. Apply 2 stsck per strike
+
+Black truth form is spirit of light. A angrl in 2 fform spear and shield tsnk or bow long range. Only defsne and sttack swap for role. Hp keep
+Pasive 1: base form is spear, on enter true from jump high the to sky then slam down
+ From heaven, stum enemy in aoe. Evrry x sec swap form to bow, invis, dash to backline safe spot, rain down 2 voly in a area. Every x sec swap back to other form
+
+Passvive 2: spear. Fomr, increase block chance. When no combat and have enemy in search range. Dash in shield bash mini sttun then taunt for x sec. Every 2 hit, next wil attack in a cone area 
+
+.bow form, insreas damage, every 2 hit wil firre a light arow ,deal damage in straight line. Cant not be target qwhile other alive
+
+Ulti: call on the power of heaven, put all ally in invul stat for x sec
+
+Shaed class pasive while in truth forrm
+
+Art need redo. Skill art base on what told. Base card art keep the same, change weapn. Chsnge colthing for blsck, white dknt have maid braid anymore, change model
+
+
+This is a lot of work i knoww but do it
+1 question. Is the sol being the given model being worked on?
+```
+
+Read by the coordinator as: one hero, two sisters, a class and an element of her own. Black Eva carries two swords, white Mor a bow. When one dies, the other takes her true form: Mor a dark wolf, Eva an angel, the spirit of light, with spear and shield or with a bow. Mor's skill calls Eva's angel for one blow while both stand. The colours of the weapons stay crossed. "Truth form" is told as "true form". Read by the story lead: only the wolf and the angel are new for the story; the abandoned child, the white spirit of death and the dreamed sister stay.
