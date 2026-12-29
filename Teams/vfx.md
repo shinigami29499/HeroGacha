@@ -11,6 +11,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
 ## Graphics levels (29 December 2026), branch `claude/vfx-graphics`
+**Handover:** the whole state of the VFX team, the next step and the driver for the Unity turn are in `Teams/vfx.md` on `claude/vfx-evamor-2`, section "Handover".
 **State:** built and compiled, main 1.27.1 is inside; not yet seen in Unity. It waits for its turn at the window. The rebuilt pages are joined and the row for the level is shown (`Hud.Levels`). Owner: "Limit for phone is lifted. Go all out, but add setting for graphic which alow set graphic for pc and phone".
 - `Quality.cs` holds the table (`Quality.Now`), the choice, the level a device starts on and everything that is switched. The page with the rows is the Interface lead's, the words the UI writer's. Whoever draws asks `Quality.Now` for what the level holds, never for its number.
 - Level 0: picture at 72 %, cheap edges, small glow. Level 1: the picture as it was, phones start here. Level 2: real shadows, light of effects on ground, stones and bodies, stones that stand out, full bodies for the enemies, fine glow. Level 3 (strong PCs): the same with finer shadows, 16 lights, dark corners where things meet, and drawn at 150 %.
