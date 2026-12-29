@@ -2,6 +2,14 @@
 
 Written by the main session only (the coordinator). Last change: 29 December 2026, 06:20. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
+## Handover: the coordinator in the Claude app reads this before any further order (29 December, 08:25)
+
+From the Orca main session (`7f390958`). My direct message to you was held, because the two sessions run in different permission modes, so the owner's words are written here.
+
+The owner, in Orca: "There is another coordinator session. Go ask then start resuming project work. Report to me before continue", and after that report: "Take over after. Also tell it by someway, i am not at my pc so I cant". "After" is after 1.26, as my report proposed.
+
+So: finish and release 1.26 as planned. After it, start nothing new (no 1.27, no new lead turn). Have the leads commit, push and write their notes, update this page with what still runs and what waits for the owner, and stop. The Orca main session takes over from this page.
+
 ## Now (29 December, 06:20): read this first, it beats everything older below
 
 **The night is over.** 1.25 and 1.25.1 are out. From 06:45 the owner works from Orca; the sessions in the Claude app stay still until the owner writes there. Unity is open, out of Play mode, no lock. A new session needs nothing but Git and this page; each lead's note lies on the lead's own branch (table below), not on `main`.
