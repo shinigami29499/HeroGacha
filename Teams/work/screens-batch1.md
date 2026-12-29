@@ -9,6 +9,7 @@
   5. [ ] See in Unity after 1.31 is out, before and after pictures, READY
   6. [ ] CZN list, part A in order (later batches)
   7. [x] World pages, worlds, side stories hold any number (joined; `HudStrip.cs` needs .meta; `BookCheck` must scroll before it taps and skip `? ` lines)
+  8. [ ] Element signs and places for the Fight lead's rule (`1c7422dd`, `Design/ELEMENTS.md`); worker on its own branch, `Teams/work/elements-ui.md`; kept apart from batch 1 until the rule is READY
 - **Result:** batch 1 and the Gameplay commit `0af17749` (blessings off by default) joined, compiles, reviewed, not seen in Unity
 - **Next step:** when 1.31 is out: merge `main`, one Unity run without a window (pages at both shapes, teams, BookCheck), commit the new `.meta` files of `HudDeck`, `HudStand`, `HudShelf`, `HudStrip`, `Boons`, `HudBoons`; look at Settings, one fight, home, heroes, pause, defeat; before and after pictures; READY.
 
