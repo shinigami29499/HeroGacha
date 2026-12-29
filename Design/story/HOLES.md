@@ -79,7 +79,7 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 - **18. A child, but she looks as old as Lin.** Mended: she grew up in the spirit realm, and Mor grew up behind her.
 - **19. Where is the spirit realm, and how do they come from there into a fight with Lin?** The text says only that the lost ones wander there. **Question: can everybody go there, or only these two?**
 - **20. If death became a little sister, who comes for everyone else?** She still does; she is only in no hurry, and her lines in the fight say the same. No text claims that people have stopped dying.
-- **21. Kindred,** the pair the owner names, belongs to League of Legends. They are also death in two bodies, a pale one and a dark one. Ours differ in what matters: two sisters, one of them a human child, a shield in place of a hunt, and a dream as the beginning. No text of ours uses a lamb, a wolf, a mask, a hunt, or the thought that death was lonely and split itself in two. The look belongs to the design lead.
+- **21. Kindred,** the pair the owner names, belongs to League of Legends. They are also death in two bodies. Answered by the owner on 29 December 2026: the concept may resemble it, see 40.
 
 ## Fourth pass, 29 December 2026: Celestia, the first dawn
 
@@ -111,7 +111,7 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 ## Seventh pass, 29 December 2026, evening: the wolf and the angel
 
 - **39. The white spirit of death is a dark wolf in truth.** Mended: it has no face of its own, and those who are afraid see a wolf (`OURS.md`, 79).
-- **40. Kindred, once more (see 21).** Kindred of League of Legends is a pale figure with a bow and a dark wolf. A pale girl with a bow who becomes a dark wolf comes close to that, and people will say so. The wolf is the owner's word and stays. What keeps ours apart is the story and the look: two sisters and never a lamb, no mask on anyone, no hunt and no talk of prey, never the girl and the wolf side by side as a pair, and the wolf is Mor herself. No text of ours uses the words "hunt", "prey" or "lamb" for them. **The look has to do its part,** and the design lead has been told.
+- **40. Kindred, once more (see 21).** Closed by the owner on 29 December 2026: "Maybe the concert but art, skill, nothing alikr. Plz stick to mine idea". The limits we had set (no hunt, no mask, never the girl and the wolf side by side) are gone. What holds for every hero holds here as well: our own art, skills and words, and nothing copied.
 - **41. Two heroes of light.** Celestia is the first dawn, and Eva's true form is the spirit of light. They differ: the dawn comes to everybody and goes again, and Eva's light stays with the one it guards. No text calls Eva a dawn or a morning.
 - **42. "Heaven" and angels.** The owner's skill calls on the power of heaven. In the first pass (5) angels were what is left of the servants of the gods, and that touches the later chapters. So no text says where Eva's light comes from. **Question for later: does it have to do with the gods?**
 - **43. If one sister dies, does she come back?** In a fight the rules decide. In the story the one who has fallen opens her eyes again, because one of them is death and the other cannot be kept by it.
@@ -120,3 +120,30 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 ## The three backgrounds
 
 I found nothing in Lin's, Celestia's or Lielle's background that contradicts the legend or the secret.
+
+## Eighth pass, 30 December 2026: Isveig
+
+- **45. "Someone awakened, the first in all those long ages" (owner), and she is awake too.** Mended: she did not gain magic, she is of a people who always had it, and no text says when she opened her eyes (`OURS.md`, 87). **Question for the owner's draft: did the ice melt before the first human awoke, or after?**
+- **46. Nobody has ever spoken of horned people.** Her people slept under snow in the far north for all of the quiet, so nobody alive had seen one. The other world pages need no change.
+- **47. Snow twice.** Evamor's story has a child in the snow as well. The two differ: one waits for somebody to come, the other wakes and goes out herself.
+- **48. She never strikes first, yet in a fight she attacks on her own.** Left as it is: the vow is about beginning a fight, and by the time heroes fight, the other side has begun. No tooltip may say that she only attacks after a parry unless the fight rules say so.
+
+## Ninth pass, 30 December 2026: the lore update
+
+- **49. Fifty years or a hundred?** The update says only "years before today's". We take the fire to be a hundred years ago (`OURS.md`, 98), which overrules the owner's "50 years ago" of 29 December. **Question for the owner.**
+- **50. "Cult of holy godes": whose cult?** Read as the cult of the holy goddess, the same that took Lin (104). If it is Celestia's own church, she was saved from her own faith.
+- **51. "She can't decide what to do": who?** Read as Lin (`OWNER.md`). If it is Lielle, chapter 12 ends with her doubt and Lin's hunt as two threads.
+- **52. A village on the border of two kingdoms, before there were kingdoms.** Mended: it stood where the border was drawn later.
+- **53. Lin never kills, yet the fights end with enemies down.** Mended in words; the pictures have to show them getting away (`STORYMODE.md`).
+- **54. Why did the man in the grey coat leave, and who is he?** Left open for the owner. He knew that he had one day left.
+- **55. Why did Celestia, saved as a child, only now set out?** She is grown when the wars begin; before that she was learning.
+- **56. Lielle was Nashira's pupil and was betrayed; now she has a mission.** **Her mission is unknown** (owner: "lielle's mission is unknow"), so no text says what it is, who gave it or why. This also sets aside numbers 10, 24 and 28 on who paid for Celestia's life.
+
+## Tenth pass, 30 December 2026: the dark world
+
+- **57. The quiet was peaceful, with a dark underneath it.** Mended: the dark sleeps when there is no light to see. Nothing in the owner's words is changed.
+- **58. Gods who made everything, and a dark they did not make.** Mended: it was there before the first day (`DARKWORLD.md`). No text says where it came from. The plot twist the owner keeps for later is not touched.
+- **59. Whose goddess?** The cult's holy goddess is the Lady Underneath; Celestia's goddess of creation is not. This also settles number 50.
+- **60. The spirit realm (Evamor) and the Lampless** are two places. Lost ones wander the first and are kept by the second.
+- **61. If magic woke the dark, is every hero doing harm?** Left open on purpose. It is Argenmere's argument and a good one for the story to weigh.
+- **62. The Gloam are not only beasts of old: the beasts of `ENEMIES.md` are Gloam too.** Their pages need no change.

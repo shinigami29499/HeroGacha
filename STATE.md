@@ -13,14 +13,22 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 | At work | Where it stands |
 | --- | --- |
-| Motion lead `local_cd1fc153-95f3-49c2-84a6-9bb121f7a598` | READY, offline checks only: `claude/cool-goldwasser-ec5584` `aff7a224` (stances, punches, hit and lying poses). Next: one Unity turn after 1.30 on the join with the new Lin (`8a2f596a`); both ship together if she passes. `13aea0ea` is not wanted: the owner dislikes that face. Left: daze off the floor, Lielle's victory pose, Celestia's defeat robe, `lielle 8` |
-| Interface lead `local_fbccf8f7-f405-418a-9952-7915e0ea3220` | First: the summon screen after the owner's sample ("summon ui like this better", `D:/AnimeArt/HeroGacha/work/ui/summon-owner-2026-12-30/banner.png`). Done: five sample fixes and the enemy tiles on `claude/admiring-cannon-b15af6` `649ca7e9`, not seen in Unity, not for 1.30. The summon screen is written too (`d32e80a2`). Needs a Unity turn after 1.30; the UI writer's words and the "View hero" button are on that branch too (`2b855514`, `7156aca0`; do not take the writer's own `a7024b5c`). Recruit zoom stopped for the next release (`60f5723d` on `claude/recruit-still`, not seen in Unity; owner then: "Stop it everywhere": done for every hero drawing, `04543af3`; home and summon reveal views still to do); Help screen redone (`55b2891b`, not seen in Unity; owner: "canbe better"), now first: the whole hero page with the three face cards (owner: "missing 3 emotion card and very bad design", `work/ui/heropage-owner-2026-12-30/`), then the Heroes and team screen (owner: "overlap ui. bad filter.", `work/ui/team-owner-2026-12-30/`) and an overlap check of every screen, then one Unity turn for all with Help; after that saved teams (owner: "should add saved team selection", with Fight on the save); in the same Unity turn the AUTO button (owner: "fix miss place and not rotate"); and the pause menu (owner: "bad pause menu") |
-| Next, a fresh Interface lead after that READY | The CZN list (owner: "refer czn ui. add more ui , make it better. add even missing feature."): `Teams/confirmed/ui-czn.md`, features A first, with Fight for goals and rewards, Story for the bond, UI writer for words. Ship the screen fixes (1.31) before it |
+| Motion lead `local_cd1fc153-95f3-49c2-84a6-9bb121f7a598` | READY, seen in Unity: the new moves with the new Lin and Lielle's rapier, `claude/cool-goldwasser-ec5584` `802ac3f9`. Ships in the next release. Handed over (`Teams/motion.md`): Motion lead 2 `local_8b48e01e-1804-4614-9792-fc0102ed0f25` does Isveig's moves |
+| Soldiers lead `local_f514b5ab-0744-42a6-b42c-d8c5ff2f59a8` | Owner: "The silver soldiers: put in game plz". The whole job, from `claude/watch`; the Model lead recolours them bright silver. Brief: `Teams/confirmed/enemies.md`. Then the 12 story chapters (from `claude/lucid-chatelet-20cec9` and the story branch), or a fresh lead if its chat is over half full |
+| Nashira (owner: "model and put ingame", art closer to Lielle) | Card and body sheet done (`01a88d26`, branch `claude/bold-bhaskara-504148`), then Model lead, then Fight lead after Isveig and Severine. Brief: `Teams/confirmed/mage.md` |
+| Release worker of the coordinator (the old Release lead's chat is full; handover in `Teams/release.md`) | **1.31:** Interface `70f1a5a6`, Motion `claude/cool-goldwasser-ec5584`, Fight `c2f4e85a`, VFX `85b602e7`, Design up to `bbe54c25`. Not the story branch, Isveig, Severine, Nashira |
+| Interface lead `local_fbccf8f7-f405-418a-9952-7915e0ea3220` | Saved teams built (`claude/admiring-cannon-b15af6` `5e3b020d`, for after 1.31). Its chat is past half full: the playground tab overlap and the CZN list go to a fresh Interface session or worker after 1.31 (handover: end of `Teams/interface.md`) |
+| Sound lead (redesign) | Owner: "cherry pick sfx. tell re-design", "combat, menu, game start, game pace, background". Picked points: `Design/sound/PICKED.md`. Unity only after 1.31 |
+| Gamer review lead `local_a1ad63d1-ac54-4f28-bb15-784f079a720e` | Owner: "I want a gamer to review stuff". Studies the owner's taste, grades what players see; under 7 goes back. Brief: `Teams/confirmed/gamer-review.md` |
+| House chore lead `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` | Owner: "check and retire retirable lead". Archives the old Motion, VFX, Story, UI writer and Interface leads now, the Release lead after 1.31; copies what Git lacks first (`D:/AnimeArt/HeroGacha/work/retired-leads/`). Their branches stay. Then speeds up the development process (owner: "start speed up developement process"); top job: faster and fewer tokens at the same quality, more scripts and agents, better division |
+| Code clean-up lead `local_232f4149-a9ab-4df0-91ee-6dbfeb3347d6` | Owner: "remove dead code, remove stpid code but not break the game". Brief: `Teams/confirmed/improve.md` |
+| Interface lead 2 `local_65e325a8-93e7-4c09-806c-cc8a6a885453` | Screens: the gamer review's findings, the CZN list, saved teams, more options. Brief: `Teams/confirmed/improve.md` |
+| Gameplay lead `local_be924120-afc2-4011-a5b7-0c8663727677` | Fights: feel of hits, pace, choices, options. Brief: `Teams/confirmed/improve.md` |
 | VFX lead `local_9ae1229a-4a2f-499f-baf8-0cfcc2e244d1` | READY for a Unity turn after 1.30: `claude/reverent-edison-d1e9cf` `85b602e7` (soft swirls, crater style, Lielle's ultimate, angel effects; holds Fight's `7c82de61`). Turn list: top of `Teams/vfx.md` on that branch |
 | Fight lead `local_6bbbcd39-8b08-49f0-b13b-bf7b19bed76a` | READY for after 1.30: `claude/lucid-chatelet-20cec9` `c2f4e85a` (end of fight, check repairs; not seen in Unity). Now: Evamor's balance (chapter 8: 88 % against 65 % with a Lin) |
-| Model lead `local_88c3671c-d1d7-4ce1-a74d-2e5e3547ef73` | READY: new Lin (face after the owner's drawing, accepted by Design) and Lielle's rapier, `claude/great-jepsen-5dbf3f` `8a2f596a`. Ships only together with the Motion batch (her coat cuts into her leg with the old attacks). Not seen in Unity. Celestia and Evamor wait for their cards. Isveig's body and axes READY (`09bc7598`, `Assets/Isveig`, not seen in Unity; needs her fighter, `Setup.cs` line, tail and hip cloth). Now: Severine |
+| Model lead `local_88c3671c-d1d7-4ce1-a74d-2e5e3547ef73` | READY: new Lin (face after the owner's drawing, accepted by Design) and Lielle's rapier, `claude/great-jepsen-5dbf3f` `8a2f596a`. Ships only together with the Motion batch (her coat cuts into her leg with the old attacks). Not seen in Unity. Celestia and Evamor wait for their cards. Isveig's body and axes READY (`09bc7598`, `Assets/Isveig`, not seen in Unity; needs her fighter, `Setup.cs` line, tail and hip cloth). Severine NOT ready: the owner rejects her face; `fc7eacc1` is withdrawn (`abde7bb1`) and must not be merged. New face after the Design lead's comparison. Soldiers recoloured for the Soldiers lead (`claude/silver-soldiers-model`). That chat is full: Nashira's body is with a model worker of the coordinator, plan in `Teams/work/nashira-model.md` |
 | Story lead `local_209d991d-5015-41c0-a676-f52bd5e35156` | Isveig's texts `d3db2b1e` on `claude/cranky-gould-fc1df7` (brings in the older unmerged `claude/story-lead-5-166120`; see what that one waits for before release). Severine's (the tank) `13b9c527` on the same branch. Done |
-| Design lead (owner: "Start Design lead"), started 30 December, from `claude/design-lead-5-d3b089` | First: Lin's card redrawn in the other cards' line style (owner: "should match"; `D:/AnimeArt/HeroGacha/work/lin-style-owner-2026-12-30`), her face sheet, then Evamor's card, Celestia's with much less cloth; in Google Flow; not in 1.30 |
+| Design lead (owner: "Start Design lead"), started 30 December, from `claude/design-lead-5-d3b089` | First: Lin's card redrawn in the other cards' line style (owner: "should match"; `D:/AnimeArt/HeroGacha/work/lin-style-owner-2026-12-30`), her face sheet, then Evamor's card, Celestia's with much less cloth; in Google Flow; not in 1.30. Lin's and Evamor's new cards READY (`ffac20ba`), not in Unity; Severine's card (as her sheets) done too; next Isveig's card, Celestia |
 | House chore lead, `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` (owner: "he handle workflow update, watcher bg job, task cleanup and stuff") | Rules, watcher, clean-up after each job (`clean.py --delete`), stale entries; then faster checks. Deletes temporary data and remakeable caches without asking (owner, 30 December: "let him decide and delete. no need to ask me") |
 
 **Out:** 1.30 (build 36), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
@@ -34,30 +42,33 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 
 ## Story (the most important part of the game)
 
-- **Canon:** the owner's words, `Design/story/OWNER.md`. The coordinator keeps this section current.
-- **In the game:** the world legend, the hero stories, eight chapters.
-- **Open:** chapter 1 (100 years ago, the first human awakens power) waits for the owner's own draft, and nobody writes it. The village night (50 years ago) is a middle chapter, and Lin's age after 50 years must be explained. The hidden twist is not written. The four final bosses (`Design/story/BOSSES.md` on the story branch). Plot holes: `Design/story/HOLES.md`.
-- **Name:** Afterquiet, the coordinator's pick, open to a "no".
+- **Canon:** the owner's words: `Design/story/OWNER.md`, and the newer lore update `Design/story/OWNER-2026-12-30.md` (30 December), which wins where they differ. The coordinator keeps this section current.
+- **The update, short:** Lin is born weak, dies saving her brother from a house fire and is revived by the spirit of the first flame. Her family dies in an attack of the Unquiet (to be renamed); a cult takes her for sacrifice; an unnamed man saves and trains her, then leaves. She never ages, never kills. She saves young Celestia's village; years later Celestia, of the yellow kingdom, travels with her; Lielle of the silver kingdom joins under pretence and takes Celestia; Lin goes after. The story stops there for now.
+- **In the game:** still the old eight chapters and hero stories.
+- **Written, not in the game:** `claude/cranky-gould-fc1df7` (`f36e50a6`, `40ab5d05`): the lore folded in, story mode rebuilt as 12 chapters, the enemy renamed **the Gloam**. Needs Fight (4 more fights, people as enemies, beaten ones flee), Design (cult, silver soldiers, places), UI writer (chapter lines). The Story lead's readings: `Design/story/OURS.md` 97 to 112.
+- **Owner's answers, 30 December:** Lielle's mission is unknown ("lielle's mission is unknow"), so no text says what it was. The game gets a new name that fits the Gloam (the Story lead picks it and it ships; package id and signing stay).
 
 ## Waiting for the owner
 
-- Empty the recycle bin on `E:` (13 GB)? It cannot be undone.
+- **Away (30 December):** "until i am back . choose what u recommend, do not ask for anything. Just do it". The coordinator and leads take the recommended choice, release what is READY and checked, and report when the owner is back. Money, sign-ins, downloads and deleting what Git does not hold are not taken as agreed; those wait.
+- **To tell the owner when back:** Severine does not wear the sheet's revealing parts (her in-game figure looks young): closed top, shorts, opaque leggings, model and card (`Teams/confirmed/katana-tank.md`, D5). Said in chat on 30 December.
 - The `nanobanana` picture tool has no key (`GEMINI_API_KEY` is not set). Not urgent: card art and face sheets are made in Google Flow (owner: "use google flow built in or cic").
 - "Unquiet motion": the monsters or the plain grey body?
 - A try of 1.30 on the phone, the new healing sound included.
-- Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life; was the war that took Lin's family between the two kingdoms?
+- Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life?
 - The newer line about the heroes' ages for CLAUDE.md (`claude/elastic-antonelli-8d5ed8`).
-- May `Assets/UnityChan` (142 MB, only on this PC) be deleted? May `C:\Users\hangu\.claude\old-chats-2026-12-28` (2.6 GB) be erased? Neither can be undone.
+- Kept, not asked again unless space runs short (owner, 30 December, chose only the recycle bin): `Assets/UnityChan` (142 MB, only on this PC) and `C:\Users\hangu\.claude\old-chats-2026-12-28` (2.6 GB).
 
 ## Later, not started
 
 - Nashira as a hero (`Design/MAGE.md` on the fight branch, `Design/story/MAGE.md` on the story branch).
-- Soldiers (`claude/soldiers`): parked until the owner gives them a job. Nothing is deleted.
+- Old parked branch `claude/soldiers`: the Soldiers lead looks at it. Nothing is deleted.
 - Code clean-up (`claude/release-cleanup`): held back for a fault; whether it was mended is not checked.
 
 ## Limits and models
 
 - **Standing yes:** commit, push, releases, closing old sessions.
+- **Release checks** (owner, 30 December: "do it"): from the version after 1.31 only three stand before a release: it builds, starts and plays one fight; old saves load; the update downloads. All others run after. House chore changes the rules and scripts.
 - **The coordinator stays until the owner signs off**, however full its chat is (owner, 30 December). Rule changes also go to `E:\Project\agent-workflow` without asking (owner: "plz also update agent work flow as well").
 - **Usage does not cut leads or workers by itself** (owner, 30 December: "rmove that rule ... I should decide it").
 - **Account:** Team plan, `.local/plan` says `100`. 60% of the week used on 30 December, 00:00; it resets 4 January, 06:00. The watch cannot read Claude's credit here, so the usage tool is read by hand.

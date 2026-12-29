@@ -1,69 +1,95 @@
 // The chapters of Story mode, in the order of time. This file is the source of these words (story lead); the plan behind them: Design/story/STORYMODE.md.
 // Every word is the story lead's and goes in as it stands. "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
-// "~ pending" marks a place that waits for the owner's own draft: it has a number, but no page, no scene and no fight, and it holds nothing back. The first chapter with a fight is the first one without this mark.
-# A Hundred Years Ago
-## Not Yet Told
-~ pending
-> This part of the story is still waiting to be told.
-## Not Yet Told
-~ pending
-> This part of the story is still waiting to be told.
-## Not Yet Told
-~ pending
-> This part of the story is still waiting to be told.
-# Fifty Years Ago
-## The Night of the Ember
+// "~ pending" marks a place that waits for its text: it has a number, but no page, no scene and no fight, and it holds nothing back.
+# The First Flame
+## The Night of the Flame
 = Lin
-> In a single night Lin lost her home, and a whole village lost its own.
-Fifty years ago a village lay on the border of two kingdoms, and in its last house lived a martial artist and a young woman named Lin. War had taken her family when she was small, and the martial artist had raised her. There she had learned to stand, to breathe and to get up again, and she had learned that a home is a place where somebody asks where you have been.
-One evening the old hearth was glowing, although nobody had lit it. Deep in the ash lay an ember no larger than a hazelnut, and it was shivering. Lin had never in her life walked past a small thing that was cold. She cupped her hands around it.
-It was the last ember of the first fire. It had slept for thousands of years, and in all that time nobody had been kind to it. So it gave her its blessing, and it gave her all of it at once.
-When Lin could see again, the roof was gone and the stars were looking in. Her teacher had run towards the fire and not away from it, and lay still. And outside, all along the street, the lamps were going out, one after another. Something had seen the light, and it was coming to put it out.
-# The Old Road
-## The First Lantern
+> A frail girl went into a burning house, and something woke her again.
+A hundred years ago, where two kingdoms would one day draw their border, there lived a girl named Lin. She had come into the world too soon, and she had been frail ever since. Her brother walked beside her so slowly that the neighbours laughed.
+One night the house caught fire. Lin, who could hardly carry a bucket, went in after him. She brought him out. She did not come out again.
+The spirit of the first flame had slept since the magic went. It had never seen anything so small do anything so large. So it woke her. Far below, something else woke too.
+She lay without her senses in the grass, warm as a hearthstone, while something came up out of the ground towards her light. Until that night nobody had needed a name for it. Her father took up the wood axe and stood in the way.
+When Lin opened her eyes, he was still standing there, and it was not going to be enough.
+## The Mountain House
+= Lin
+> A stranger took her from an altar, and then he taught her how to stand.
+The robed ones had laid her on a white stone, among lamps, and called her a gift. Something under the stone was breathing. Then a man in a grey coat walked in among them. He did not raise his voice. When it was over, not one of them was hurt, and not one of them had her.
+He carried her up into the mountains, to a house with a swept yard. There he gave her soup, and a blanket, and a name for every part of a good stance.
+"The world has woken once more," he told her. "You are the first to wake with it, and not the only thing that woke. One day you will save it."
+Lin said that she could not even save one house. He said that this was why they would begin with the feet.
+"A fight," he told her, "is something you stop. Anyone can end one by ending a person. You will not."
+## The Ford
+= Lin
+> Below the mountain the river was wide, and something waited on both banks.
+In her third summer he took her down to the ford, where the water ran to her knees and pulled.
+"Stand in it," he said, "until you can tell me where it is going to push next."
+She stood in it for the whole of July. By August she could tell him. She could also tell him that the fish were shy, that one stone was not to be trusted and that he snored.
+In autumn the woods on both sides of the river fell quiet together, and the grass on the banks began to turn grey. The birds knew before she did. More had awakened in the valley that year, and where many lights wake, the Gloam are never far behind. They came out of the trees in front of her, and then out of the trees behind.
+He sat down on the bank and put his hands in his sleeves. "Well," he said, "where is it going to push?"
+## The Empty Bed
+= Lin
+> He left a swept yard, a pot of soup and no word at all.
+He told her a thing that she did not understand until afterwards. He said that he had one day left, and he asked what she would like to do with it.
+She thought it was a riddle. She said that she would like to mend the fence. So they mended the fence, and they ate, and he looked at her for a long time over the rim of his bowl.
+In the morning his blanket was folded and his coat was gone. The soup was still warm.
+She waited for him that day, and all that winter, and every evening she put out a second bowl. In spring something very old climbed out of the ground and came up the path. It was the first of the Gloam that had ever seen her light, and it had been looking for it ever since. There was nobody now but her to stand in the yard.
+# The Long Road
+## A Grey Coat
+= Lin
+> Lin asks at every door for a man in a grey coat, and nobody has seen him.
+Years went by, and then tens of years. Lin walked from one valley to the next and asked at every door. She told people that he was tall and patient, and that he took two spoons of salt. She told it so often that the words wore smooth, like a stair.
+The village children grew up and grew grey. Lin kept the face she had on the night of the fire. An ember that has slept for thousands of years knows nothing of birthdays, and whatever it keeps warm, it keeps as it is.
+Nobody she met had seen him. But wherever she asked, she found somebody who needed a wall held or a child carried over a flood, and she held it and carried it, and was gone before supper. She said that she was looking for somebody. It was true.
+Once, in a grey field, she found a woman laying a table for people whose names she could not remember. Lin asked the neighbours what the woman was called. Then she sat down across from her and said it, over and over, until one of the cups had its blue back.
+## So Many Lights
+= Lin
+> A whole town has awakened in one week, and everything hungry has noticed.
+By now it was no longer one here and one there. The first flame had gone abroad in the world, and in its warmth people woke by the hundred. A baker's loaves lifted the roof off. A boy sneezed and froze the river.
+In the market town of Elm Cross they woke all at once, in a single week, and none of them had asked for it. Some called it a blessing and some called it a curse, and both of them barred their doors. From the hill above the town it looked as if every window had a lamp in it. Round the edges of the market square, the cobbles were turning grey.
+Lin saw what else was looking. She had eaten nothing since morning. She tightened her belt and went down.
+## The Little Priestess
+= Lin
+> The pale robes have come for a village, and a small girl will not hide.
+There were those who said that the god would return, and those who would not wait. The cult of the holy goddess had grown since the night it lifted Lin from the grass. It went from place to place looking for children with light in them, called them gifts and laid them on white stones. Something under the stones always answered, and they never asked its name.
+Lin knew the pale robes at once. She stood on the hill for a long while with her hands shaking.
+Below, the lamps of a village were going out as the robed ones went from door to door. In the middle of the street stood a little girl with a stick in both hands, as if it were a staff, telling them very firmly that they were not to go in. Her hands were glowing white.
+Lin had only meant to walk past every other village. She did not even mean it this time.
+# The Golden Banner
+## Blessings on the Road
 = Celestia
-> Fifty years later, a priestess sits on the old road and tells a lantern a story.
-Fifty years went by. Wherever the Unquiet came, Lin stood in their way, and she left before anyone could thank her. Children who had hidden behind her grew up, and their hair turned grey. Lin still had the face of that night. An ember that has slept for thousands of years knows nothing of birthdays, and whatever it keeps warm, it keeps as it is.
-Along the old road stand seven temple courts, and in each of them hangs a lantern that nobody had lit for longer than anyone could remember. On the steps of the first one sat a young priestess with a staff across her knees. There was no one else there. She was telling the lantern a story.
-"In the beginning," she said, "the gods made the world, and they did not spare their colours." She told it how the seas had flashed green and silver, how every hill had been drunk with blossom, and how the nights had been so crowded with stars that the dark could scarcely find a place to rest. She told it beautifully, and the lantern listened as well as it could.
-Lin had only meant to walk past.
-## The Lost Traveller
-= Lielle
-> A girl with a lovely smile stands on the empty road and says that she is lost.
-So they went on together, and Lin always walked a little too far away. In the evenings Celestia told her the rest of the tale. There was the man whose heart the darkness had taken. He lifted his hand against the very gods who had made all things, and one by one they fell, until not one was left to fall. Celestia always wished to stop before that part, and she never did, because people would think that the story ends there.
-"And then?" asked Lin, who had not meant to ask.
-"Then he was gone, and the magic went with him, and it was quiet," said Celestia. "For thousands of years. But it was a gentle quiet, as soft as a field beneath new snow."
-They both listened. It was quiet now as well, but not in that way. The hedges had no birds in them. And in the middle of the road before the second lantern stood a girl with a slender blade at her side and a smile like an open window. She was so glad to see them, she said. She was lost.
-## The Eldest
-> Beside the third gate stands something that nobody likes to look at.
-Before the third court the old road makes a wide bend, as though it had thought better of it. The people who live nearby hang up their washing in such a way that they cannot see the gate. If you ask them, they will tell you that something stands beside it, and that it stood there before their grandmothers were born. It has never moved. One old man wishes it a good morning every day, to be on the safe side.
-But nobody goes there with a lamp. Every light that was ever carried up to that gate has gone out, and so the third lantern has never been lit again.
-"Then it has been waiting for a very long time," said Celestia, and took up her staff. Lielle remarked that the bend in the road was surely there for a reason. Lin said nothing. She had just noticed that she was walking closer to the other two than she had the day before.
-## A World in Chaos
-> Hundreds awakened in a single week, and none of them had asked for it.
-Beyond the hill lay a town in which hundreds of people had awakened with magic in a single week. Nobody had asked them whether they wanted it. The baker's loaves rose, and went on rising, until they lifted the roof. A boy had sneezed and frozen the river. An old man gave off sparks whenever he laughed, and so he had stopped laughing.
-This was what the world had come to. For thousands of years it had slept so peacefully, and now it was awake everywhere at once, and frightened of itself. Some called the magic a blessing and some called it a curse, and both of them bolted their doors against their neighbours. The god will return, people whispered, and set the world in balance once more. But nobody could say when, and it was getting dark.
-For where so many lights wake at once, the Unquiet are never far behind. When Celestia, Lin and Lielle came over the hill, the sky above the town was red, and everyone who could run was running.
-# The Way Home
-## The Warm Sun
+> Celestia carries hope to every village, and an army waits on the road.
+Time went by. There was a prophecy in every mouth, and where there is a prophecy, somebody soon wants a kingdom to meet it with. Silver banners rose in Argenmere and golden ones in Orisande, and war came after war. All that while the grey came up through the fields, and in Orisande soldiers in gold stood before it and would not step back.
+Celestia was grown now. She was high priestess of the Golden Kingdom, and she still could not sit and wait. With a few companions and a golden banner she went from village to village, blessing wells and seed corn and new babies, and telling people that the goddess had come back. She knew it for certain. She had seen her.
+On the eighth day a company in silver armour came out of the morning mist. In Argenmere they held that there was no god and no magic, only a blight that came wherever hopeful lights were gathered. Somebody there did not care for so much hope on their border.
+## To the Next Village
 = Lin
-> For fifty years Lin has walked around one valley. Now the road leads through it.
-The fifth lantern hangs above a village on the border of two kingdoms, and for fifty years Lin had made a long way around it. The houses have been built up again, a little higher on the hill than before. But below them one place has stayed empty. No grass grows there, and in the middle of it lies an old hearth that has never quite gone cold.
-On the way she told the other two about it, in few words, with her eyes on her boots. The ember. Her teacher. The people who had looked at her in the morning, and then had not looked at her any more.
-"Fifty years ago," said Lielle. "You have kept rather well."
-"I don't get older," said Lin. "I think it is part of the punishment."
-So she has stood alone, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small. At the last bend before the village a snail was crossing the road. Lin stopped, and waited until it was over.
+> The woman who saved Celestia twice has not aged, and will walk a little way.
+Celestia lay in the road with silver spears all round her, and the last thing she saw was fire that did not burn her.
+When she opened her eyes, the soldiers were running. None of them was dead. Lin was tying up a wound with a strip of somebody's banner, and grumbling about it.
+"You haven't changed at all," said Celestia. "Not one day."
+"Stay still," said Lin.
+They walked together to the next village, since it was on the way. Lin did not say on the way to what. At night Celestia asked her everything she could think of, and Lin answered perhaps one question in three. Where they had passed, the grey grass was green again, and Lin looked back at it more often than she meant to. She learned that Lin was looking for somebody. Lin learned that Celestia sang when she was frightened, and that she was frightened more often than she said.
 ## Still Water
 = Lielle
-> Lielle smiles so sweetly, and she has sworn never to trust again.
-On the way to the sixth lantern Lielle took the last watch, although nobody had asked her to. For a long time she stood over Celestia with her hand on her rapier. Then she saw that the blanket had slipped, and she pulled it straight. It was only practice, she told herself.
-She grew up within the walls of a palace, and there she was made into an assassin. Her teacher was a mage named Nashira, and she learned her lessons far too well. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught. Only one person lies better than she does, and no one betrays so gently.
-Then Nashira, who had become her partner, betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still. But something older lies beneath it, and it is kind.
-In the morning Celestia thanked everyone for the quiet night, and she looked at Lielle a little longer than at the others.
-## The Golden Child
+> A lovely girl joins them, and her story is perfect.
+One evening a girl sat by the road with a slender blade and no boots on, and cried so prettily that Celestia gave her her own blanket. Her name was Lielle. She had been robbed, she said, and she would be so grateful to go with them.
+She had come from Argenmere with a mission, and she was only pretending to join them. What the mission was, she kept to herself.
+Lielle carried water and asked after people's feet. At night she took the last watch and looked for a long time at the sleeping priestess. Then she saw that the blanket had slipped, and she pulled it straight. It was only practice, she told herself. On the grey stretches a soft voice under the road called her by name, and she pretended that she had not heard.
+Lin watched her and said nothing. Somewhere ahead was the next village, where they were to say goodbye.
+# The Silver Road
+## Her Own Road
 = Celestia
-> Celestia walks in hope, and her faith in the goddess of creation has no end.
-The last lantern hangs in Orisande, in the temple where Celestia learned to walk, and to talk, and to carry things for other people. From its steps one can see the whole of the old road. She had been looking forward to it for weeks: six lights in a row, all the way to the edge of the sky.
-Some lives seem to begin in sunlight. Celestia was a golden child, and wherever she went, luck and happiness went with her, as though they could not bear to be anywhere else. She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her all the way to the highest honour of her faith: high priestess of the kingdom.
-Yet the world has not made her hard. She is soft still, innocent still, and brimming with hope, and her faith in the goddess of creation has no end to it. When she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
-She ran up the last of the steps. Then she turned around to look.
+> At the last milestone Celestia has to choose which way to walk.
+At the next village there was bread for them, and a sick child, and a quarrel about a goat. There was a broken bridge, and a night on which the Gloam came up through the floor of the sheepfold, and a morning on which somebody painted the milestone gold. One thing followed another, and the farewell was put off, and put off again.
+At last it could not be put off. Lin stood at the fork with her bundle on her back.
+Celestia had a kingdom behind her and a Council that would expect a report. She looked at them for a long time, in her mind, and then she picked up her staff.
+"Somebody should help you look," she said.
+"I didn't ask."
+"No," said Celestia happily. "You wouldn't."
+## Silver at Dawn
+= Lin
+> The silver company comes again, and this time it is not Lin they want.
+They came at first light, more of them than before, and they did not waste time on the banner. Half of them went for Lin and simply stayed there, shield to shield, taking every blow and giving ground so slowly that she could not get by. She would not cut them down, and they seemed to know it.
+Beyond the wall of shields she heard Celestia call her name, once. She saw a light go up like a white flower, and close.
+When the last of the soldiers had run, there was a golden banner in the mud, and two sets of tracks going north. One of them was very small and neat, as of a person who does not care to be followed.
+On the other road lay the village, with its wounded, and the trail she had followed for so long. Lin stood between them until the sun was up.

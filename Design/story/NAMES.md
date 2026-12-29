@@ -1,6 +1,10 @@
 # Names
 
-## The game: Afterquiet
+## The game: Gloamfire
+
+**Gloamfire**, since 30 December 2026: the owner chose "Pick a new one", and the story lead picked. It puts the two things the story begins with side by side: the Gloam, which come for every light, and the first flame, which woke Lin. It is one word, easy to say (GLOHM-fire), and gives nothing away. One web search the same day found no game of this title; the nearest are *Gloamfall* and *Gloamwood*. No trademark or store search was done. Only the shown name changes: never the Android package id or the signing.
+
+## The earlier name: Afterquiet
 
 Owner, 28 December 2026: "base on our story. plz rename that game". **Afterquiet** is the coordinator's pick. The owner has not yet said yes or no to it.
 
@@ -72,6 +76,24 @@ The owner's second design replaces these skills (29 December 2026, evening). The
 | Eva alone | Skill, draws the enemies | Come and Try |
 | Eva alone | Ultimate | Sheltering Night |
 
+## The warrior of the ice: Isveig
+
+Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Say it EES-vay. Made after the old northern *ís*, ice, and the ending of names such as Solveig, which is often read as strength. **Title:** The Waking Frost.
+
+One quick web search the same day found no game character called Isveig. No trademark search was done. The names of her skills are the UI writer's.
+
+## The tank with the black katana: Severine
+
+Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Say it SEV-er-een. From the Latin *severus*, grave and strict. **Title:** The Patient Blade. One quick web search the same day found no hero of this name; no trademark search was done. The names of her skills are the UI writer's.
+
+## The enemies drawn to magic: the Gloam
+
+30 December 2026, after "unquiet -> rename sth else". An old word for the dusk: what comes when a light is seen. Plural, "the Gloam come"; one of them, "a Gloam". A common English word, so other games may use it; no trademark search. **Elm Cross** is the town of chapter 6, and **the Golden Kingdom** is Orisande (the owner first said "yellow", then "golden").
+
+## The silver soldiers: the Bright Guard
+
+30 December 2026. Argenmere's squad: **the Bright Guard**, after the kingdom's saying "what shines is good". Its three kinds: **Mirror Shield** (sword and shield), **Lake Spear** (spear) and **Silver Captain** (plume). Plain words; not searched for trademarks. The names Gate Guard, Night Spear and Watch Captain are retired.
+
 ## The first mage: Nashira
 
 Final, 29 December 2026. The owner left the choice to the coordinator ("she is a dark element, but then u decide"), who took our pick.
@@ -122,3 +144,7 @@ To know before keeping or changing:
 
 - **Celestia** is also the name of a well-known princess in the cartoon My Little Pony. A common word, but players may think of it. If that bothers: Elpis.
 - **Aurelle** ends like Lielle, so players may take the two for sisters.
+
+## The dark world: the Lampless
+
+30 December 2026. **The Lampless** is the dark under the world; a country in which nobody has ever lit a lamp, which fits a story whose people keep lamps in their windows. One web search the same day found no game or book of that title. With it: **the Lady Underneath**, **the Faded**, **the Wickmen**, **the Vigil** of Orisande with its **Oath Shield**, **Lamp Spear** and **Golden Captain**, **the Grey Acre**, **the Still Town**, **the Black Mere** and **the Orchard of Cold Lamps**. No trademark search.

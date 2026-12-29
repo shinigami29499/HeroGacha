@@ -1,7 +1,7 @@
 // The scenes of Story mode: what the heroes say before and after the fight of each chapter. Every word is the story lead's and goes in as it stands.
-// The scenes stand in the order of the chapters of chapters.txt that have a fight; the places marked "~ pending" there have none here. No line is longer than 72 letters.
+// The scenes stand in the order of the chapters of chapters.txt that have a fight. No line is longer than 72 letters.
 //
-// ## 1          the number of the fight, not the number the player reads
+// ## 1          the number of the fight, which is also the chapter the player reads
 // [before]      the scene before the fight: "Hero (mood): what she says"; without a mood her face is calm
 //               the moods: glad, soft, worried, sad, angry, surprised, sly. Which of them a hero has: Design/story/STORYMODE.md, "The faces"
 // ! ...         said by nobody, shown alone. The last one before a fight says who the enemy is and why they fight
@@ -11,143 +11,170 @@
 
 ## 1
 [before]
-Lin (sad): Teacher? Please get up. I'll mend the roof. I'll mend everything.
-! Nobody answers. Down the street, another lamp goes out.
-Lin (sad): It came out of my hands. All of it.
-Lin (surprised): ...There are still people in those houses.
-Lin (angry): Then stand. Breathe. And let nothing past you.
-! The Unquiet woke when magic did, and they come to put out its light.
+Lin (surprised): ...Warm. Why am I so warm?
+! "Run, Lin!" her father shouts. "Take your brother and run!"
+Lin (sad): I can't. My legs have never been able to run.
+Lin (angry): But they can stand.
+! Up from below come the Gloam. They take whatever stands by the light.
 [after]
-> When the morning comes, the Unquiet are gone, and so is the village.
-Lin (soft): It's over. You can come out now. You're safe.
-> They come out, one by one. They look at the ash, and then at her.
-Lin (sad): ...I see.
-> Nobody says a word. One after another, they turn their backs.
-Lin (sad): There's a nest in the old well. Somebody should look after it.
-> A small girl waves. Lin has already turned to go, and does not see it.
+> The dark draws back. It has taken what it came near, and it is quiet.
+Lin (sad): Father? Get up. I brought him out. Look, I brought him out.
+> Nobody answers. Behind her, pale robes come down the street.
+! "A child with light in her," says one. "The goddess will be pleased."
+> Lin cannot stand any longer. Somebody carries her to a white stone.
 
 ## 2
 [before]
-Celestia (glad): ...And that is how the world began! Did you like it?
-Lin: I was only passing. Who were you telling it to?
-Celestia (glad): The lantern! Once it's lit, my goddess can find her way home.
-Lin: Don't light it yet. There's a nest in it.
-Celestia (glad): Oh! Then we'll move it together. Very gently.
-Lin (angry): Later. The ground is shaking. Get behind me.
-! The Unquiet know what the priestess came to light. They bring a giant.
+! "Feet," says the man in the grey coat. "Again. You are not a signpost."
+Lin: Why do you keep a girl who burned her house down?
+! "You did not burn it," he says. "You walked into it for somebody."
+Lin (soft): ...Show me again.
+Lin (angry): Something is coming up the path. A big one.
+! A great Gloam has smelled her light. "Watch its shoulder," he says.
 [after]
-Celestia (glad): The fire was you! It was beautiful. I'm Celestia.
-Lin (surprised): Lin. Nobody has ever called it that.
-Celestia (worried): You fought so far away from me. Did I do something wrong?
-Lin (sad): My fire takes whatever stands near it. It has before.
-Celestia (soft): It was all around me today, and I only felt warm.
-Celestia (glad): The nest is safe, and there are six more lanterns. Will you come?
-Lin: No.
-Lin (soft): ...Which way is the next one?
-> One lantern burns. In the trees, someone smiles and begins to count.
+Lin (surprised): It ran. I didn't have to... It just ran.
+! "Good," he says. "Now it may live to learn better. So may you."
+Lin (soft): Teacher. Was there soup left?
+> They eat on the step while the sun goes down. It is a very good summer.
 
 ## 3
 [before]
-Lielle (glad): Oh, thank goodness, people! I'm lost, and so very frightened.
-Lin: You're lost, and your shoes are clean.
-Celestia (worried): You poor thing! Come and sit with us. I'm Celestia.
-Lielle (glad): Lielle. How kind you are. Is it always this quiet here?
-Lin (angry): No. The birds have stopped.
-Lielle (sly): Have they? I hadn't noticed.
-! The Unquiet were already waiting, as if someone had shown them the way.
+Lin: The birds have stopped. On both banks.
+! Her teacher sits down and puts his hands in his sleeves. "And?"
+Lin (angry): And they think I can't watch two sides at once.
+! The Gloam hunt where many wake. Here they wait in front and behind.
 [after]
-Lin (angry): Lost travellers don't hold a sword like that.
-Lielle (glad): My father taught me. He did worry so.
-Celestia (glad): Then come with us! The road is safer together.
-Lielle (sly): Together. What a lovely word.
-> Lielle was never lost. Someone has paid her, and the name is Celestia.
+Lin (soft): It pushed from the left. I was looking right.
+! "And you are still standing," he says. "That is the whole lesson."
+Lin: You could have helped.
+! "I could have," he agrees, and for a while he only looks at the water.
+> That winter he lets her carry the lamp, and takes great care over soup.
 
 ## 4
 [before]
-Celestia: They say nobody has ever carried a light through this gate.
-Lielle (sly): How thrilling. Shall we go around it?
-Celestia (soft): Somebody has to go first.
-Lin (sad): Whoever goes first goes alone.
-Celestia (glad): Not if we all go first!
-Lielle (surprised): Do look beside the gate. I took it for a tree. It has turned its head.
-! The Eldest, oldest of the Unquiet. No light has ever got past it.
+Lin (sad): His coat's gone. The soup is still warm.
+Lin (soft): ...He'll be back. I'll keep the yard.
+! The ground splits. Something very old has sought her since the fire.
+Lin (angry): Not this yard.
+! The Eldest, oldest of the Gloam. It saw the first flame wake.
 [after]
-Lielle (surprised): It was right behind you, Celestia. You never even looked.
-Celestia (soft): I didn't have to. You were there.
-Lielle (sad): You really shouldn't say that to people.
-Lin: That's the first true thing you've said.
-Celestia (worried): Listen! Somebody is crying. Over there, behind the hill.
-> Beyond the hill the sky is red, and people are running.
+Lin: Go on. Crawl home.
+> It goes, slowly, and it looks back twice.
+Lin (sad): You saw that, didn't you? No. You didn't.
+> In spring she shuts the door, takes a second bowl, and starts walking.
 
 ## 5
 [before]
-Celestia (worried): So many people, and all of them running!
-Lin (sad): Newly awakened. They can't stop it. I know that look.
-Lielle (sly): We could slip out the back. Nobody would ever know.
-Celestia: I would.
-Lin (angry): I'll hold the gate. You two get them through.
-Lielle (sly): Oh, very well. But I'll complain the whole time.
-! The Unquiet hunt the newly awakened, and here there are hundreds.
+Lin: A tall man. Grey coat. Two spoons of salt.
+! "No," says the ferryman. "There's trouble in the hills, if you like."
+Lin: I wouldn't.
+Lin (soft): ...Which hills?
+! Waves of the Gloam come down on a sleeping farm, after a woman who woke.
 [after]
-Celestia (glad): That was the last of them. Everyone is through!
-Lielle (surprised): A child gave me a button. What am I to do with a button?
-Lin (soft): Keep it.
-Lielle (soft): It's a very ugly button.
-Celestia (soft): You're holding it so carefully, though.
-> The fifth lantern hangs above the village that turned its back on Lin.
+Lin (soft): Nobody's hurt? Good.
+! "Stay the night," says the woman. "You look about my daughter's age."
+Lin (sad): Your daughter is very lucky. No. Thank you.
+> She is gone before the supper is warm. Everywhere the lights are waking.
 
 ## 6
 [before]
-Lin (sad): Now you know what my fire did. So stand back.
-Celestia (worried): You carried that for fifty years, all alone?
-Lielle (sad): I've known killers, Lin. They sleep well. You don't.
-Lin (angry): The Unquiet will go straight through the village. Again.
-Celestia (worried): The village that sent you away.
-Lin (soft): Small things live there, too.
-! The Unquiet want the old fire that still glows where Lin's house stood.
+Lin (surprised): Every window. A whole town of them.
+Lin (angry): And every hungry thing for a day's walk knows it.
+Lin: Get inside. Bar the doors. Both kinds of you.
+! The Gloam climb up for the newly woken, and here there are hundreds.
 [after]
-Celestia (glad): You stood right beside me. The whole fight!
-Lin (soft): I noticed.
-Lielle (soft): Look, the last window. An old woman has put a lamp in it.
-Celestia (soft): She has lit it every night since you left. She waved to you, once.
-Lin (sad): ...I didn't see it.
-Celestia (soft): She says it was the Unquiet who broke the village, and never you.
-Lielle (soft): She says you stood there all alone, and that is why she lives.
-Lin (soft): It's a small lamp. ...I like it.
-> Two lanterns are left, and so is the name that Lielle was paid for.
+Lin: It isn't a curse. It isn't a present either. It's yours.
+! "But who will teach us?" asks a boy with frost on his sleeves.
+Lin (soft): Start with your feet.
+> On her way out she passes people in pale robes. They count the windows.
 
 ## 7
 [before]
-Lin (angry): They've stopped. They're all looking at you, Lielle.
-Lielle (sly): How flattering. They think I'm one of theirs.
-Celestia: Well, they're wrong.
-Lielle (sad): Are they? Someone has paid me for your life, Celestia.
-Celestia (soft): I know. I was awake when you came. You fixed my blanket.
-Lielle (angry): ...Not today, then. Stay behind me.
-! The Unquiet feel the dark in Lielle and have come to take her home.
+Lin (angry): Pale robes.
+! "You can't go in," says the little girl, holding her stick like a staff.
+Lin (soft): You heard her.
+Lin: Little one, stand behind me.
+! "I'll stand beside you," says the little girl.
+! The cult of the holy goddess has come to take the children who woke.
 [after]
-Lin: You could have let them take her.
-Lielle (sly): I could have. I still could.
-Celestia (soft): You won't.
-Lielle (sad): You can't know that. Even I don't.
-Celestia (glad): That's all right. I can trust enough for two.
-Lielle (soft): ...One lantern left. Do try to keep up.
-> The last lantern hangs in Celestia's temple, and every shadow knows it.
+! They run, every one of them, and not one of them is dead.
+Lin (soft): You were brave. Now go to your mother.
+! "Are you the goddess?" asks the little girl.
+Lin (surprised): No. Certainly not.
+! "You would have to say that," says Celestia, and nods very wisely.
+> Lin walks on. The child watches the road until long after dark.
 
 ## 8
 [before]
-Celestia (glad): We're home! This is my temple, and the last lantern.
-Lin (angry): Look back. The other six have gone dark.
-Lielle (surprised): Something ate them. You can see them glowing inside it.
-Celestia (worried): Lin? What if my light isn't enough?
-Lin (soft): Then take mine, too. Now look up.
-Celestia (soft): ...Yes. Tomorrow will be kinder. I know it.
-! The Lantern Eater has swallowed six lights, and it wants the last.
+Celestia (glad): Good morning, dear people! Has anyone a well that wants blessing?
+! Silver armour steps out of the mist, rank upon rank.
+Celestia (worried): Oh. You haven't come about a well.
+Celestia (soft): Stand behind the banner. No one is to be hurt for me.
+! Argenmere's soldiers have come to stop the Golden Kingdom's hope.
 [after]
-Celestia (glad): They're all burning again! All seven, right down the road!
-Lielle (soft): It's rather pretty. I'll deny I said so.
-Lin (surprised): The sky. I've never seen those colours.
-Celestia (glad): I have. In the tale. They're coming back!
-Lin: Someone will have seen our lights.
-Celestia (glad): I hope so. Oh, I do hope so!
-> Seven lanterns burn, and far down the road, someone is walking.
+Celestia (worried): So much silver... I can't see the sky.
+Lin (angry): Then look here. Stay awake.
+Celestia (surprised): ...It's you. You haven't changed at all.
+Lin: Don't move. And no, I'm still not the goddess.
+> The soldiers have run home, every one of them alive and well.
+
+## 9
+[before]
+Celestia (glad): One village! You said you'd walk with me one village.
+Lin: I did. I don't know why.
+Celestia (soft): Who are you looking for, all the time?
+Lin (soft): Someone who taught me to stop fights without ending anybody.
+Lin (angry): Quiet. Hear that?
+! The Gloam have found the priestess's light on the road.
+[after]
+Celestia (glad): You never hit them hard enough to kill. Not one.
+Lin: He'd know.
+Celestia (soft): I think he'd be proud.
+Lin (sad): ...Walk faster. It's getting late.
+> Somebody is crying by the road, very prettily, and has no boots on.
+
+## 10
+[before]
+Lielle (glad): You're so kind. I don't know what I would have done alone!
+Lin: Walked. Your feet aren't even cold.
+Celestia (worried): Lin! She's been robbed.
+Lielle (sly): Robbed of everything. Ask me anything you like.
+Lin (angry): Later. They're coming, and all of them at once.
+! The Gloam smell something dark in the newcomer, and all make for her.
+[after]
+Lielle (surprised): You stood in front of me. You don't even like me.
+Lin: No.
+Celestia (glad): I do! I like you very much.
+Lielle (sad): You really shouldn't say that to people.
+> That night Lielle takes the last watch, and straightens a blanket.
+
+## 11
+[before]
+Celestia (soft): This is where the road splits, isn't it?
+Lin: Yours goes home.
+Celestia (glad): Then I'll take the other one.
+Lielle (sly): How sweet. I suppose somebody must watch you both.
+Lin (angry): Wait. The sheep are screaming.
+! The Gloam are coming up through the fold, and under the whole village.
+[after]
+Celestia (glad): Every lamb! Now, which way did you say you were going?
+Lin (soft): ...North. Keep up.
+Lielle (soft): North. Yes. That's where the lake is.
+Lin: You know it?
+Lielle (sad): Far too well.
+> Three sets of footprints go north. One of them hesitates at every stile.
+
+## 12
+[before]
+Celestia (worried): Silver again! And so many of them.
+Lin (angry): Stay by me. Both of you.
+Lielle (sly): Old friends of yours? How very popular you are.
+Celestia (worried): Stay together. Please, stay together.
+! The Bright Guard again. This time it has not stopped to talk.
+[after]
+Lin (angry): Celestia! CELESTIA!
+> Only the golden banner answers, stirring in the mud.
+Lin (sad): He might be two days down that road. I might never be this close.
+Lin (sad): She'd tell me to stay and help them. She would, too.
+Lin (angry): Then somebody has to think about her.
+> Lin ties the golden banner round her arm and turns north, after Lielle.

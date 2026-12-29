@@ -1,19 +1,52 @@
 # Story team
 
-Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", Orca), since 29 December 2026, 12:10, from `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (the Claude app has stopped). Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
+## The dark world and the twelve chapters in the game (30 December 2026, early morning)
 
-## Newest work (29 December 2026, evening): Evamor in truth
+Held by: the Story lead session of worktree `admiring-cannon-b15af6`, branch `claude/upbeat-tereshkova-a85563`, which holds `claude/cranky-gould-fc1df7` merged in. Go on from this branch.
 
-- The owner's second design: two swords for Eva, a bow for Mor, and a true form for each when the other falls, an angel and a dark wolf (`Design/story/OWNER.md`, the end; the fight lead is in charge of the whole wish).
-- [x] Written and final: the world page "The child in the snow" (1,648 letters, full), "Heart" on the hero page, the long version, and the lines in `voices.txt` with four new moments, `veil`, `call`, `angel` and `ultimate2`, since each sister has an ultimate now and each true form has two (the owner's correction, `Design/EVAMOR.md` on `claude/evamor-2`). What is ours: `OURS.md`, 79 to 83. What to be careful about: `HOLES.md`, 39 to 44, above all 40 (Kindred).
-- [ ] To go in **together with the fight lead's new rules and not before,** because the game of today has neither the wolf nor the angel, and it still uses the old ultimate lines. The four new moments need the fight lead (`Voice.cs`).
+- [x] The owner: "create dark world. rise after first awoken. story for it". Written: **the Lampless** (`Design/story/DARKWORLD.md`, commit `eb8cfe2e`), a new world page, Argenmere and Orisande as the owner described the two kingdoms, and the dark world through the twelve chapters. `check_story.py` "bad 0". Nothing seen in the game. Look note sent to the Design lead.
+- [ ] `world.txt` and `story.txt` need no code and can ship; `chapters.txt` and `scenes.txt` only with the code for twelve fights.
+- [ ] A worker is building that code on `claude/twelve-chapters` (base: the fight branch plus `claude/bright-guard`). Then: a second check of the saved progress by a worker that did not write it, and READY to the release lead.
+- [ ] UI writer: new `rule.N` lines for the new chapters. Design: the cult, grey ground, the places (`STORYMODE.md`).
 
-## Story mode (29 December 2026, afternoon): story mode follows time
+Held by: Claude session "Story lead", since 29 December 2026, 21:40, from nobody (the Orca story lead wrapped up in the evening, when the owner moved the work to Claude). Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. Branch `claude/story-lead-5-166120`, cut from `claude/story-lead-2-d89135`; the newest commit of text before the takeover is `b05276e1`. No worker, program or monitor is running.
 
-- The owner: the first chapters begin 100 years ago with the first human who awakens, **and the owner drafts them. Nothing about the first awakening or the first human is written until that draft is here.** The night of Lin's village, 50 years ago, is a chapter in the middle (`Design/story/OWNER.md`, the end).
-- [x] Written and final: `Assets/Game/Resources/chapters.txt` and `scenes.txt`, eleven places, eight of them with a fight. The plan and why it is so: `Design/story/STORYMODE.md`. Lin has not aged since that night (`OURS.md`, 69 to 78; `HOLES.md`, 32 to 38). One paragraph on the world page "The border village" and one sentence on Lin's hero page are new with it. `D:/AnimeArt/HeroGacha/work/story/world.txt` is up to date.
-- [ ] To go in: the Interface lead has written all of it with the texts of `4d7ca9aa` on `claude/interface-team` `f60c80c1`; not compiled or seen yet, it waits for the machine. The lead then says which page or line does not fit, and this team shortens it. The Design lead is asked for the village street at night (`Places/village`); until then the court is shown in the dark. **The new `chapters.txt` must not go into a build without its code,** because the game of today would show the waiting places as chapters with a fight.
-Held by: nobody since 29 December 2026, evening, when the owner moved the work from Orca to Claude ("time to swap to claude. wrap ur work all now"). The next story lead takes it from here. Branch `claude/story-lead-2-d89135`; the newest commit of text is `b05276e1`, and only this note and the check script came after it. No worker, program or monitor is running, and nothing is half written.
+## Lielle's mission and the game's name (30 December 2026)
+
+- [x] The owner: "lielle's mission is unknow". Taken out of chapters 10 and 12, Lielle's long version, `OWNER.md`, `OURS.md`, `HOLES.md`. **Never write what it is.**
+- [x] The game is **Gloamfire** (`NAMES.md`). The name in code and screens is for Interface, the UI writer and Release.
+
+## The silver soldiers (30 December 2026)
+
+- [x] Named for the Soldiers lead: the Bright Guard (Mirror Shield, Lake Spear, Silver Captain); `ENEMIES.md` corrected, the Old Watch retired. Chapters 8 and 12 only; none of the old eight.
+
+## The owner's lore update (30 December 2026)
+
+First priority of the story. Branch `claude/cranky-gould-fc1df7`.
+
+- [x] Folded into `OWNER.md`; world pages (Orisande, the border village, the first dawn) and `world.txt`; Lin's and Celestia's hero pages; long versions; the enemy is **the Gloam** (commit `f36e50a6`).
+- [x] Story mode rebuilt: 12 chapters in `chapters.txt` and `scenes.txt`, plan in `STORYMODE.md`. `check_story.py` "bad 0". Nothing seen in the game.
+- [ ] **The two files go in only with fight code for twelve chapters.** The game has eight. Do not release them before.
+- [ ] UI writer: `rule.1` to `rule.8` and `giant.8` in `screens.txt` belong to the old chapters; new ones needed for 9 to 12. The old patch note in `notes.txt` says "Unquiet" and may stay as history.
+- [ ] Design: faces and places (`STORYMODE.md`), the cult and the soldiers (`ENEMIES.md`).
+- [ ] When the owner answers `HOLES.md` 49 to 51, correct the texts named in `OURS.md`.
+
+## Severine, the new tank (30 December 2026)
+
+Same holder and branch as Isveig below.
+
+- [x] Written and final: **Severine** (SEV-er-een), **The Patient Blade**, hero page in `story.txt`, lines in `voices.txt` (enter, ultimate, low, win, lose), `spoken.Severine` and `title.Severine` in `screens.txt`, the same and the long version in `WORLD.md`. Ours: `OURS.md`, 91 to 96. Holes: `HOLES.md`, 48. Lengths checked by script; `check_story.py` "bad 0". Nothing seen in the game.
+- [ ] Goes in with her code: the hero name in code is exactly `Severine`.
+- [ ] For the UI writer: `role.Severine` and her skill names.
+
+## Isveig, the new warrior (30 December 2026)
+
+Held by: Claude session "Story lead" (`local_` child of the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), branch `claude/cranky-gould-fc1df7`, which holds `claude/story-lead-5-166120` merged in. Go on from this branch.
+
+- [x] Written and final: her name **Isveig** (EES-vay), title **The Waking Frost**, hero page in `story.txt`, lines in `voices.txt` (enter, ultimate, low, win, lose), `spoken.Isveig` and `title.Isveig` in `screens.txt`, the same and the long version in `WORLD.md`. Ours: `OURS.md`, 84 to 90. Holes: `HOLES.md`, 45 to 47. Name: `NAMES.md`. Lengths checked by script; `check_story.py` ends with "bad 0". Nothing seen in the game.
+- [ ] Goes in with her code: the texts are keyed by the hero name `Isveig`, so Fight's hero identity (decision D5) must use exactly that.
+- [ ] For the UI writer: `role.Isveig` in `screens.txt` and the names of her skills.
+- [ ] When she is in a build: look at her hero page (Story tab, spoken line, title) and hear her five moments.
 
 ## Where it stands (read this first)
 
@@ -45,6 +78,22 @@ Neither may go into a build without its code.
 - `D:/AnimeArt/HeroGacha/work/story/world.txt` and `Assets/Game/Resources/world.txt` are both made from `WORLD.md`. If one changes, change all three.
 - The rules about lengths: parts of a hero page 160 letters, one-line texts 84, spoken line on the hero page two rows of 38, call-outs in a fight 34 for each half, lines in a scene 72, a world page about 1,660.
 
+## A final boss on each chapter (owner, 29 December 2026, night)
+
+- The owner: "I want a final boss on each chapter. but then let me decide the story first", and to the question what "chapter" means: "The four parts". So there are four final bosses, one at the end of each part. **Nothing about these bosses is written into the game, designed or modelled until the owner has told the story.**
+- [x] The page for them: `Design/story/BOSSES.md` (each chapter, an empty place for the boss of each part, five questions, our ideas apart). Sent to the coordinator.
+
+## Celestia is human (owner, 29 December 2026, night)
+
+- "she is a human after all" (`Design/story/OWNER.md`, "Celestia and the first dawn"). She stays the avatar of the spirit of the first dawn: a human being in whom it was born. No text gives her a halo or calls her anything but human, so no player text changed. Keep it so in new texts.
+
+## Newest work (29 December 2026, night): the talk scenes and Evamor's lines checked (Claude)
+
+- [x] Read against `Design/story/OWNER.md`: all eight scenes in `scenes.txt`, the chapters, Evamor's page and every line in `voices.txt`. No scene or spoken line goes against the owner's words. `check_story.py` ends with "bad 0", and no half of a voice line is over 34 letters.
+- [x] One thing was missing and is mended: the owner says the sisters are "looking to **protect** those who share the same faith", and our texts only said that they "look for" them. Changed in `story.txt`, `world.txt`, `WORLD.md` (three places) and `D:/AnimeArt/HeroGacha/work/story/world.txt`. The world page is one letter shorter than before.
+- [ ] To go in: `story.txt` and `world.txt` from this branch, over the ones on `claude/interface-evamor-2`. Its other story texts are the same as here.
+- Read in the code of `claude/interface-evamor-2` (not run): `veil`, `call`, `angel`, `ultimate2` and `back` are all called, under the right headings, and the line at `angel` is heard even right after another line. Seeing it in the game is still open (next step 4).
+
 ## Newest work (29 December 2026, evening): faces with moods
 
 - The owner: "I think ingamr dialog. Throw in the face card better, u csn create diff emotion if needd".
@@ -72,7 +121,6 @@ Neither may go into a build without its code.
 - [x] The owner's words: `Design/story/OWNER.md`, from "The silver kingdom" on.
 - [x] Written and final in `Design/story/WORLD.md`, "The realms", seven pages with the legend: The world, **Argenmere** (Lielle and Nashira in the palace), **Orisande** (the Holy Council, Celestia), **The border village** (Lin and the ember spirit), **The first dawn** (Celestia), **Kindness and the lie** (Lielle and Nashira), **The child in the snow** (Evamor). What is ours: `OURS.md`, 21 to 37 and 43 to 68. Plot holes 6 to 31: `HOLES.md`. The names: `NAMES.md`.
 - [x] The hero pages, `Assets/Game/Resources/story.txt`: one sentence each for Lin and Celestia; Lielle written again; Evamor and Nashira added. Three sentences on Lielle changed in `chapters.txt` (chapter 7). `voices.txt` has the lines of Evamor, Eva, Mor and Nashira.
-- [ ] To go in: the Interface lead builds the pages on `claude/interface-realms`. All of `a46607c0` is in there: seven pages, hero pages, chapter 7 and lines. By its measurement everything fits. The row of titles is full with seven, so an eighth page needs shorter titles or another way to choose. **A page holds about 1,660 letters:** "The child in the snow" fills its page to the last line and must not grow. Nothing has been seen in Unity yet. The file ready for it is `D:/AnimeArt/HeroGacha/work/story/world.txt`, made from `WORLD.md`; if one changes, make the other again.
 - [x] On `main`: seven pages, hero pages, chapter 7 and lines (`a46607c0`). By the Interface lead's measurement everything fits. The row of titles is full with seven, so an eighth page needs shorter titles or another way to choose. **A page holds about 1,660 letters:** "The child in the snow" fills its page to the last line and must not grow. The file ready for it is `D:/AnimeArt/HeroGacha/work/story/world.txt`, made from `WORLD.md`; if one changes, make the other again.
 - [ ] Open for the owner: who paid Lielle, and whether the war between the two kingdoms is the one that took Lin's family.
 
