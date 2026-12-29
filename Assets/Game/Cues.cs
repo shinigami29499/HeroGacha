@@ -38,9 +38,9 @@ public static class Cues
         new(Cue.Critical, 3, -8, .14f, 1, .04f, .40f), new(Cue.Block, 3, -10, .12f, 1, .05f, .35f), new(Cue.Evade, 4, -13, .15f, 0, .06f, .35f), new(Cue.HeroFalls, 1, -5, .50f, 3, 0, 1.2f),
         new(Cue.FoeHit, 5, -12, .10f, 0, .06f, .35f), new(Cue.FoeShot, 3, -14, .20f, 0, .05f, .40f), new(Cue.FoeShotHit, 3, -12, .15f, 0, .05f, .35f), new(Cue.GiantHit, 3, -6, .20f, 2, .04f, .80f), new(Cue.FoeFalls, 4, -9, .15f, 1, .06f, 1.0f), new(Cue.GiantFalls, 1, -3, .50f, 3, 0, 2.0f),
         new(Cue.CrushRise, 1, -5, .50f, 3, 0, 2.6f), new(Cue.CrushStopped, 2, -2, .30f, 3, 0, 1.2f), new(Cue.CrushLands, 2, 0, .30f, 3, 0, 1.6f),
-        new(Cue.Victory, 1, -5, 1, 3, 0, 3.5f), new(Cue.Defeat, 1, -7, 1, 3, 0, 3.5f), new(Cue.Press, 3, -15, .05f, 1, .02f, .10f), new(Cue.Reward, 2, -10, .20f, 2, 0, 1.2f), new(Cue.LevelUp, 1, -8, .30f, 2, 0, 1.6f), new(Cue.Joined, 1, -5, .50f, 3, 0, 2.6f),
+        new(Cue.Victory, 1, -5, 1, 3, 0, 3.5f), new(Cue.Defeat, 1, -7, 1, 3, 0, 3.5f), new(Cue.Press, 3, -11, .05f, 1, .02f, .10f), new(Cue.Reward, 2, -10, .20f, 2, 0, 1.2f), new(Cue.LevelUp, 1, -8, .30f, 2, 0, 1.6f), new(Cue.Joined, 1, -5, .50f, 3, 0, 2.6f),
         new(Cue.DrawWait, 2, -17, 4.5f, 1, 0, 4.0f), new(Cue.DrawGather, 1, -9, .50f, 3, 0, 1.2f), new(Cue.DrawCommon, 2, -10, .20f, 2, .01f, 1.4f), new(Cue.DrawRare, 1, -7, .30f, 2, 0, 2.2f), new(Cue.DrawGreat, 1, -3, .50f, 3, 0, 3.6f), new(Cue.DrawCard, 5, -14, .05f, 1, .01f, .40f),
-        new(Cue.Tap, 3, -19, .04f, 1, .03f, .07f), new(Cue.Tick, 4, -21, .03f, 0, .02f, .04f), new(Cue.PageOpen, 2, -20, .10f, 1, .03f, .28f), new(Cue.PageBack, 1, -22, .10f, 1, .03f, .28f), new(Cue.HeroLift, 2, -16, .10f, 1, 0, .30f), new(Cue.HeroSet, 2, -14, .10f, 1, 0, .30f), new(Cue.NoPlace, 1, -16, .15f, 1, .02f, .22f),
+        new(Cue.Tap, 3, -13, .04f, 1, .03f, .07f), new(Cue.Tick, 4, -15, .03f, 0, .02f, .04f), new(Cue.PageOpen, 2, -15, .10f, 1, .03f, .28f), new(Cue.PageBack, 1, -16, .10f, 1, .03f, .28f), new(Cue.HeroLift, 2, -16, .10f, 1, 0, .30f), new(Cue.HeroSet, 2, -11, .10f, 1, 0, .30f), new(Cue.NoPlace, 1, -13, .15f, 1, .02f, .22f),
         new(Cue.EvaBlade, 5, -10, .08f, 0, .05f, .35f), new(Cue.EvaDash, 3, -13, .15f, 1, .05f, .4f), new(Cue.EvaParry, 2, -6, .2f, 2, .03f, .7f), new(Cue.EvaWeak, 2, -5, .2f, 2, .03f, .7f),
         new(Cue.EvaDoom, 1, -4, .5f, 3, 0, 1.3f), new(Cue.MorShot, 4, -15, .15f, 0, .04f, .35f), new(Cue.MorHit, 4, -12, .1f, 0, .05f, .3f), new(Cue.MorMark, 2, -8, .2f, 2, .02f, .8f),
         new(Cue.MorAway, 2, -13, .3f, 1, .04f, .45f), new(Cue.MorVolley, 3, -6, .2f, 2, .02f, .9f), new(Cue.MorVeil, 1, -8, .5f, 2, 0, 1.8f), new(Cue.MorDark, 1, -5, .5f, 3, 0, 1.4f),
@@ -192,7 +192,7 @@ public static class Songs
 {
     public static readonly string[] Names = { "HomeBed", "HomeTune", "FightLow", "FightFull", "Giant" };
     /// <summary>Loudness at the full volume. The fight stays about 11 dB under its file at the first volume, so that no blow is hidden (Tools/hear.py mask).</summary>
-    public static readonly float[] Full = { .75f, .75f, .4f, .4f, .42f };
+    public static readonly float[] Full = { .5f, .5f, .4f, .4f, .42f };
     /// <summary>Seconds until a piece or a layer is there, and until it is gone.</summary>
     public const float Comes = 1.5f, Goes = 2.5f;
     /// <summary>The first name of the next piece. Home and the fight have two layers each, the giant one.</summary>

@@ -1,17 +1,43 @@
 # Sound team
 
-**Held by:** Claude Sound lead, session started by the coordinator on 30 December 2026 (branch `claude/zealous-gagarin-4da7b3`, folder `.claude/worktrees/zealous-gagarin-4da7b3`), from the Sound lead on `claude/sound-lead-5-cc7eeb` (its work is in `main`).
+**Held by:** Claude Sound lead, session started by the coordinator on 30 December 2026 (branch `claude/zealous-gagarin-4da7b3`, folder `.claude/worktrees/zealous-gagarin-4da7b3`).
 
-- **Task:** the owner, 30 December 2026: "cherry pick sfx. tell re-design" and "combat, menu, game start, game pace, background... sfx". Redesign the sound in all five. Nothing is shown first; the owner judges by ear in the running game. No Unity job until the coordinator says release 1.31 is out.
-- **Status:** working.
+- **Task:** the owner, 30 December 2026: "cherry pick sfx. tell re-design" and "combat, menu, game start, game pace, background... sfx".
+- **Status:** READY, not run in Unity (release 1.31 goes first), nobody has heard it.
 
-| Part | Who | Log | Status |
-|---|---|---|---|
-| Combat: heroes, enemies, hits, block, parry, skills, ultimates | lead (`Tools/synth.py`, `Tools/sounds.py`) | this note | done, `7856300f`; `hear.py check` one fault left (`FoeHit` recordings differ by 3.7 dB); not heard, not run in Unity |
-| Menus, game start, fight pace cues and their wiring | worker | `Teams/work/sound-menu.md` | working |
-| Music and surroundings | worker | `Teams/work/sound-music.md` | working |
+| Part | What changed | Made by |
+|---|---|---|
+| Combat | approved recordings kept underneath; our own contact, falling low thump, material ring and sweeps on top | `Tools/synth.py` (table `VOICE`), `Tools/sounds.py cut` |
+| Menus, win, loss | calculated anew, one short motif for rewards, counting climbs in pitch | `Tools/menu_sounds.py` |
+| Game start and pace | new cues `Opening`, `Embark`, `Wave`, `Boss`, `Danger`, `LastFoe`, `RoundWon` | `Cues.Pace`, called by `Sound.Update` |
+| Music | three new scores with one theme | `Design/sound/music/*.txt`, `Tools/music.py` |
+| Surroundings | nine loops, bells and thunder made again | `Tools/surroundings.py` |
 
-**Next step:** join the two workers' branches, run `Tools/sim/run.sh cues 6`, `hear.py check` and `mask` against the new music, sum the sizes, write the listening list, report READY.
+**Checked on the joined branch:** `run.sh cues 6` all ok (88 sounds, 200 recordings); game and editor code compile; `hear.py check` 200 files, one fault (`FoeHit` recordings differ by 3.7 dB); music files -20 to -26 LUFS, true peak at most -2.1 dB. **Not checked:** Unity import, `bash Tools/live.sh touch music`, a phone, whether the pace cues fall at the right moment on screen.
+
+**Size:** music 13.2 MB as sources, about 5.2 MB in the APK by 1.28's ratio (budget 8); effects 10.1 MB as sources (9.7 before); surroundings 2.2 MB (2.15 before).
+
+**Next step:** in a Unity turn after 1.31: import, check that no `.meta` in `Assets/Sounds` changes, run `touch music` alone, then one fight and listen for errors.
+
+**Under the music by measurement** (`hear.py mask`, fight): `Tap`, `Tick`, `Press`, `HeroSet`, `NoPlace`, `CelestiaHeal` (soft on purpose). Raise them if the owner misses them.
+
+## Listening list for the owner
+
+1. Start the game: the title sound, then the home music.
+2. Tap around the menus, turn pages, lift and set a hero in the team, claim a gift, raise a hero.
+3. Enter a fight: the entry sound, the new fight music, fuller while a round is running.
+4. In the fight: Lin's fists and dome, Celestia's light, Lielle's blade, Evamor's steel and bow, a block, a crushing blow.
+5. Pace: a new round, the giant's round (its own cue and music), a hero nearly falling, the last enemy, win and loss.
+6. Weather: evening, rain, thunder, snow and night each have their own surroundings.
+
+Old against new without the game, in `D:/AnimeArt/HeroGacha/listen/`: `effects-redesign-old-then-new-2026-12-30.mp3` (times in the `.txt` beside it) and `background-old-then-new-2026-12-30.mp4`.
+
+## For `ASSETS.md` (release lead)
+
+- **Sounds:** add to the line: "Since the redesign of 30 December 2026 the sounds of the fight carry layers of our own, calculated by `Tools/synth.py`; menu, win, loss, start and pace sounds are calculated by `Tools/menu_sounds.py`, with VSCO 2 CE and VCSL instruments (CC0) under the tunes."
+- **Sounds of the surroundings** (`Assets/Sounds/Resources/Surroundings`): loops and thunder cut, layered and filtered by `Tools/surroundings.py` from recordings of the Sonniss #GameAudioGDC Bundle 2024, under the same licence; no new download. Bells, drops, gusts, chimes, sparks and ice are worked out by the script and are our own.
+
+The music line stays true.
 
 ## What one has to know
 
@@ -24,6 +50,8 @@
 - `HANDS=3` before `Tools/sounds.py cut` lets it use three processes instead of eight, when somebody else needs the PC.
 
 ## How to make it again
+
+The redesign of 30 December: run `Tools/sounds.py cut` for the fight and `Tools/menu_sounds.py` for the rest.
 
 Python for all of it: `D:/AnimeArt/HeroGacha/sound/measure/env/Scripts/python.exe` (numpy, scipy, soundfile, pyloudnorm, matplotlib, pillow).
 

@@ -137,7 +137,7 @@ The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut 
 |---|---|---|---|---|---|
 | `Victory` | the fight is won | the tune of the game (A D E F sharp) climbs on harp and soft bars and settles on a warm chord of strings, a deep breath out; no fanfare | 3.5 | -5 | 1 |
 | `Defeat` | the fight is lost | the same tune turned round, F sharp, E, D and down to B, slow and quiet, not mocking | 3.5 | -7 | 1 |
-| `Press` | a button is pressed | a fingertip on wood | 0.1 | -15 | 3 |
+| `Press` | a button is pressed | a fingertip on wood | 0.1 | -11 | 3 |
 | `Reward` | a gift, a letter or a mission is claimed | two small touches of wood and the last three notes of the tune going up; claimed again at once, it climbs a step higher each time | 1.2 | -10 | 2 |
 | `LevelUp` | a hero has become stronger | a swell of air upwards, the tune, and one clear tone on top | 1.6 | -8 | 1 |
 | `Joined` | a draw brings a new hero | air that opens upwards, the tune, two high notes and a soft low push; the festive one of the menus | 2.6 | -5 | 1 |
@@ -147,13 +147,13 @@ The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut 
 | `DrawRare` | on a rare one | the four notes of the tune, with strings under them | 2.2 | -7 | 1 |
 | `DrawGreat` | on a great one, after 0.4 s of silence (`Sound.Breath`) | a deep, soft push, the whole tune climbing higher, strings that stay | 3.6 | -3 | 1 |
 | `DrawCard` | one of ten small cards is turned | a flick of paper and one quiet harp note, never the same twice in a row, all notes agree | 0.4 | -14 | 5 |
-| `Tap` | a card, a tab or a filter is touched; `Press` stays for real buttons | a fingernail on thin wood, softer and higher than a button | 0.07 | -19 | 3 |
-| `Tick` | a number counts up, about ten times in half a second | the smallest click, on D; each one in a row is quieter and climbs a step, an octave at most | 0.04 | -21 | 4 |
-| `PageOpen` | a page opens | a leaf turned upwards, no tone | 0.28 | -20 | 2 |
-| `PageBack` | a page goes back | the same leaf, downwards and darker | 0.28 | -22 | 1 |
+| `Tap` | a card, a tab or a filter is touched; `Press` stays for real buttons | a fingernail on thin wood, softer and higher than a button | 0.07 | -13 | 3 |
+| `Tick` | a number counts up, about ten times in half a second | the smallest click, on D; each one in a row is quieter and climbs a step, an octave at most | 0.04 | -15 | 4 |
+| `PageOpen` | a page opens | a leaf turned upwards, no tone | 0.28 | -15 | 2 |
+| `PageBack` | a page goes back | the same leaf, downwards and darker | 0.28 | -16 | 1 |
 | `HeroLift` | a hero is picked up on the team page | a small swish upwards and one light harp note | 0.3 | -16 | 2 |
-| `HeroSet` | the hero is set down | a wooden piece on a board and a low harp note | 0.3 | -14 | 2 |
-| `NoPlace` | the hero does not go there | two dull knocks of wood, the second lower, not a buzzer | 0.22 | -16 | 1 |
+| `HeroSet` | the hero is set down | a wooden piece on a board and a low harp note | 0.3 | -11 | 2 |
+| `NoPlace` | the hero does not go there | two dull knocks of wood, the second lower, not a buzzer | 0.22 | -13 | 1 |
 
 ## The start of the game and the pace of a fight
 
