@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>The steps of speed (owner, 27 December 2026; Design/MOVEMENT.md), metres a second. Up to WalkFast it is a walk: one foot is always on the floor (Runner.cs).</summary>
-public static class Pace { public const float WalkLow = 1.1f, WalkMedium = 1.7f, WalkFast = 2.2f, RunLow = 3.6f, RunMedium = 5, RunFast = 6.6f, Dash = 10, Teleport = 40; }
+public static class Pace { public const float WalkLow = 1.1f, WalkMedium = 1.7f, WalkFast = 2.2f, RunLow = 3.6f, RunMedium = 5, RunFast = 6.6f, Dash = 10; }
 
 /// <summary>How warrior, assassin and support move and whom they fight (Design/MOVEMENT.md, the same for heroes and enemies): who fights hand to hand locks its opponent, whoever is locked chooses only among those it is locked with, speed follows from being in combat or not, and warrior and assassin dash to whom they are about to lock.</summary>
 public abstract partial class Ranked
@@ -63,9 +63,7 @@ public abstract partial class Ranked
     /// <summary>Now is the moment to dash to the opponent: out of combat, warrior and assassin dash each time they go into the lock (owner, 28 December 2026). far: metres to it. The warrior once it is in his search range.</summary>
     protected bool Springs(float far) => !InCombat && far > Binds && Against is Ranked { Alive: true, Dashing: false } a && !(a == fought && Time.time - fought_at < Again) && (Class == Job.Assassin || Class == Job.Warrior && Watchful && far < Search);
     /// <summary>The warrior has begun his.</summary>
-    protected void Sprung() { Set_?.Invoke(this, Against as Ranked); fought = Against as Ranked; fought_at = Time.time; Sprints++; }
-    /// <summary>For the checks: how often this one has dashed to a target.</summary>
-    public int Sprints { get; private set; }
+    protected void Sprung() { Set_?.Invoke(this, Against as Ranked); fought = Against as Ranked; fought_at = Time.time; }
 
     float round = -1, from_, over, wide_;             // round: seconds since it began to go round its target, -1: it does not; from_, over: the direction it began in and how far it turns, radians; wide_: how far away it was
     /// <summary>On the short way round a target to its back.</summary>

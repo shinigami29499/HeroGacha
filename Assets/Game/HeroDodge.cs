@@ -9,7 +9,7 @@ public partial class Hero
     struct Swing { public int foot; public float from, to; public Vector3 a, b, toe, turn; } readonly Swing[] swings = new Swing[4]; int steps; readonly Vector3[] treads = new Vector3[2], toes = new Vector3[2];          // foot 0: the left one, 1: the right one; toes: where they point
 
     /// <summary>For the checks: a dodge is under way, how much of it is done, whether it leads behind the attacker, how long its way is.</summary>
-    public bool Evades => evade >= 0; public float Evaded => evade < 0 ? 1 : Mathf.Clamp01(evade / evadeTime); public bool Behind => behind; public float EvadeWay { get; private set; } public float EvadeTime => evadeTime;
+    public bool Evades => evade >= 0; public float Evaded => evade < 0 ? 1 : Mathf.Clamp01(evade / evadeTime); public bool Behind => behind; public float EvadeWay { get; private set; }
     /// <summary>For the checks: she dodges a blow of this one now.</summary>
     public void Elude(Fighter by, bool rested = true, bool shot = false) { if (rested) evadeAt = -9; Slip(by, shot); }
 

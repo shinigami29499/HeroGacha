@@ -4,18 +4,13 @@ using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Our own hero from VRoid Studio. Tools/vrm2fbx.py turns the .vrm file into Assets/Hero; this gives her a human skeleton and her colours.</summary>
+/// <summary>A body with a VRoid skeleton, made by Tools/vrm2fbx.py or our Blender scripts: this gives it a human skeleton and its colours.</summary>
 public static class Vrm
 {
-    // A model lent by somebody else lies in Assets/Guest, never in git: only for the owner's own use on this PC. Take the folder away and our own hero is back.
-    public static bool Borrowed => !Designed && File.Exists("Assets/Guest/Hero.fbx");
-    /// <summary>The hero the owner drew, built by Tools/make_red.py. She comes first.</summary>
-    static bool Designed => File.Exists("Assets/Design/Hero.fbx");
-    /// <summary>Finished models keep their own shape and colours.</summary>
-    public static bool AsIs => Of != null || Designed || Borrowed;
     /// <summary>The folder of another body of ours while it is made (Setup.Healer, Setup.Common); null: the first hero.</summary>
     public static string Of;
-    static string Home => Of != null ? Of : Designed ? "Assets/Design" : Borrowed ? "Assets/Guest" : "Assets/Hero";
+    /// <summary>Without it: the hero the owner drew, built by Tools/make_red.py.</summary>
+    static string Home => Of ?? "Assets/Design";
     static string File_ => Home + "/Hero.fbx";
 
     public static GameObject Load(string folder)
@@ -41,7 +36,7 @@ public static class Vrm
             // Newer files come in with her back to us, older ones do not.
             float Toes() { var all = go.GetComponentsInChildren<Transform>(true); return all.First(t => t.name == "J_Bip_L_ToeBase").position.z - all.First(t => t.name == "J_Bip_L_Foot").position.z; }
             if (Toes() < 0) foreach (Transform t in go.transform) { t.localPosition = Quaternion.Euler(0, 180, 0) * t.localPosition; t.localRotation = Quaternion.Euler(0, 180, 0) * t.localRotation; }
-            ClothRig.Make(go, folder + "/HeroCloth.asset", !AsIs);
+            ClothRig.Make(go, folder + "/HeroCloth.asset");
             var all = go.GetComponentsInChildren<Transform>(true);
             var human = new HumanDescription
             {
@@ -51,7 +46,7 @@ public static class Vrm
                 upperArmTwist = .5f, lowerArmTwist = .5f, upperLegTwist = .5f, lowerLegTwist = .5f, armStretch = .05f, legStretch = .05f,
             };
             var avatar = AvatarBuilder.BuildHumanAvatar(go, human);
-            if (!avatar.isValid || !avatar.isHuman) { Debug.LogError("The skeleton of Assets/Hero is not valid."); return null; }
+            if (!avatar.isValid || !avatar.isHuman) { Debug.LogError($"The skeleton of {Home} is not valid."); return null; }
             avatar.name = "HeroAvatar";
             AssetDatabase.DeleteAsset(folder + "/HeroAvatar.asset");
             AssetDatabase.CreateAsset(avatar, folder + "/HeroAvatar.asset");
@@ -118,24 +113,10 @@ public static class Vrm
         m.SetFloat("_Cutoff", ink || iris ? .35f : .5f); m.SetFloat("_Line", Is("_Face_00_SKIN") ? .8f : face ? 0 : hair ? 1.15f : 1); m.SetFloat("_Face", face ? 1 : 0);
         // The Unquiet wear painted colours, not the dark look with cracks. Their one light is the brightest spot: _Lamp makes it glow (Toon.shader, VFX lead), the rim stays below it.
         if (Is("_Unquiet_")) { m.SetFloat("_Void", 0); m.SetFloat("_Eye", 0); m.SetFloat("_Painted", 1); m.SetColor("_Tint", Color.white); m.SetColor("_Shade", new Color(.55f, .52f, .7f)); m.SetColor("_Rim", new Color(.12f, .8f, .72f, .25f)); m.SetFloat("_Face", 0); m.SetFloat("_Line", 1); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", 1); if (Of != null && Of.EndsWith("/eater") && m.HasProperty("_Lamps")) m.SetFloat("_Lamps", 1); }
+        // The soldiers of the silver kingdom are people in armour: no light in the slit of the helmet, silver with cool shades, and a pale edge instead of the green one.
+        if (Is("_Unquiet_") && Of != null && Regex.IsMatch(Of, "/(soldier|spearman|captain)$")) { m.SetColor("_Shade", new Color(.50f, .57f, .80f)); m.SetColor("_Rim", new Color(.86f, .94f, 1, .38f)); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", 0); }
     }
 
-    /// <summary>Dark dress with gold edges, red hair. The enemy is the same body made of darkness.</summary>
-    public static void Colour(Material m, string name, Texture picture, bool foe)
-    {
-        Flat(m, name);
-        if (AsIs) { Lent(m, name, picture, foe); return; }
-        bool Is(string words) => Regex.IsMatch(name, words);
-        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline");
-        m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;                          // after the painted shadow
-        m.SetColor("_Tint", skin ? new Color(.97f, .92f, .97f) : iris ? new Color(1.6f, 1.35f, 1.1f) : Is("EyeWhite") ? new Color(1.15f, 1.12f, 1.15f) : Color.white);
-        m.SetFloat("_Grade", 0); m.SetFloat("_Dye", Is("CLOTH") && !Is("007_01_Tops_01_CLOTH_02") ? 1 : 0);           // the flower on her shoulder stays red
-        m.SetColor("_Accent", new Color(.2f, .19f, .27f));
-        m.SetColor("_Shade", skin || face ? new Color(.7f, .52f, .62f) : foe ? new Color(.2f, .2f, .3f) : hair ? new Color(.52f, .36f, .5f) : new Color(.42f, .42f, .6f));
-        m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .24f, .2f, .85f));
-        m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f)); m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Eye", foe && iris ? 1 : 0);
-        m.SetFloat("_Shine", hair && !foe ? 1 : 0); m.SetFloat("_Cover", Is("Body_00_SKIN") ? 1 : 0);
-        m.SetFloat("_Front", iris ? .005f : light ? .008f : ink ? .006f : 0);
-        m.SetFloat("_Cutoff", ink || iris ? .35f : .5f); m.SetFloat("_Line", face ? 0 : hair ? 1 : .7f); m.SetFloat("_Face", face ? 1 : 0);
-    }
+    /// <summary>The colours of a material of such a body. foe: an enemy.</summary>
+    public static void Colour(Material m, string name, Texture picture, bool foe) { Flat(m, name); Lent(m, name, picture, foe); }
 }

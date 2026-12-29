@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): counts for every kind of blow how many landed and how many signs were made for them, over the whole run, and shows some of them one by one with pictures hit0 to hit5, and one large one alone in a picture that stands still, film0 to film3.</summary>
 public static class HitCheck
@@ -58,7 +59,6 @@ public static class HitCheck
         }
     }
     static byte[] Png(byte[] raw, Texture2D like) { var t = new Texture2D(like.width, like.height, TextureFormat.RGB24, false); t.LoadRawTextureData(raw); var png = t.EncodeToPNG(); UnityEngine.Object.Destroy(t); return png; }
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
 
     /// <summary>The counts of everything since Begin.</summary>
     public static void Tell(StringWriter log)

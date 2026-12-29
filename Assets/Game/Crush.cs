@@ -46,7 +46,7 @@ public partial class Foe
             crushed_ += dt; if (crushed_ >= CrushLeaps && crushed_ - dt < CrushLeaps && !landed_) { Fx.Rolled(transform.position); FollowCam.Kick(.06f); }          // it leaves the floor (the Motion lead's move): dust and a small shake
             if (ring_ != 0 && !landed_) { Areas.Move(ring_, transform.position); Areas.Grow(ring_, Mathf.Min(raised / CrushWind, .999f)); } Safe = false; Tick(Vector3.zero); return true;
         }
-        if (Tame || Dummy || Passer || job != Job.Warrior || !Arena.Fighting || Arena.Round < Trial.Now.crushFrom) return false;
+        if (Tame || Dummy || Passer || post != Watch.None || job != Job.Warrior || !Arena.Fighting || Arena.Round < Trial.Now.crushFrom) return false;
         // The fight has one clock for all: a steady beat the player can learn, however fast the enemies fall. A giant comes before everybody else.
         if (for_ != Arena.Round) { for_ = Arena.Round; next = Time.time + CrushFirst; }
         if (Time.time < next || Crusher || !Giant && (big_ || Health < maxHealth * Hale) || Stunned || Dashing || Downed || Needed || move != null || guard > 0 || Reaches() < (Time.time > next + Patience ? 1 : 2)) return false;
@@ -81,8 +81,8 @@ public partial class Foe
     /// <summary>Nobody has stopped it.</summary>
     void Crash()
     {
-        landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide, Giant); Sound.Play(Cue.CrushLands); Sound.Shiver(80, 200); bool took = false; float share = Giant ? CrushGiant : CrushPart;
-        foreach (var h in Hero.Team.ToArray()) if (h.Alive && Flat(h.transform.position - at).magnitude < RingWide && h.Crushed_(this, share)) { took = true; CrushedHeroes++; }
+        landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide, Giant); Sound.Play(Cue.CrushLands); Sound.Shiver(80, 200); float share = Giant ? CrushGiant : CrushPart;
+        foreach (var h in Hero.Team.ToArray()) if (h.Alive && Flat(h.transform.position - at).magnitude < RingWide && h.Crushed_(this, share)) CrushedHeroes++;
         if (Trial.Now.eater) { Trial.Swallowed++; if (Trial.Swallowed <= SwallowMost) FollowCam.Include(Trial.Light, 1.2f); if (Giant) { if (Trial.Swallowed <= SwallowMost) Lanterns.Swallow(Lanterns.Flame(SwallowMost - Trial.Swallowed), transform); Feed(1); } }
     }
     /// <summary>The Lantern Eater grows with so many lights. Only the first SwallowMost count.</summary>
@@ -90,8 +90,7 @@ public partial class Foe
     {
         lights = Mathf.Min(lights, SwallowMost - eaten); if (lights <= 0) return; eaten += lights; Glow(); Grant(Source.Lights, this, Trait.Attack, SwallowStacks * eaten, float.PositiveInfinity); float more = maxHealth / (1 + Swallow * (eaten - lights)) * Swallow * lights; maxHealth += more; Health += more; transform.localScale = Vector3.one * (1.45f * (1 + SwallowSize * eaten));
     }
-    int eaten; /// <summary>Lights inside the Lantern Eater.</summary>
-    public int Lights_ => eaten;
+    int eaten;
 }
 
 public partial class Hero

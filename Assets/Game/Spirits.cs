@@ -28,7 +28,6 @@ public static class Spirits
     const float Loose = .40f, Caught = .45f;
 
     public static void Clear() { SpiritArt.Clear(); stuck.Clear(); all.Clear(); shots.Clear(); Count = order = 0; }
-    public static int Live => all.Count;
 
     /// <summary>The weapons of this body stand where they are now (at the end of SpiritHand.Keep). dt: seconds since the picture before, by the clock of the body; near: towards the camera that looks at it.</summary>
     public static void Keep(SpiritHand hand, float dt, Vector3 near)

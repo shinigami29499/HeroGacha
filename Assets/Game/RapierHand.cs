@@ -16,7 +16,7 @@ public class RapierHand
     const float Carried = 28;                   // a blade that is only carried lies so far from across the palm towards the fingers
     const float Shares = .55f;                  // how much of a turn of the hand about the forearm the forearm makes too, so the wrist is not wrung
     const float Clear = .03f;                   // metres from the point to the floor
-    readonly Transform root, upper, lower, hand, blade; readonly Quaternion handRest, bladeRest; readonly float size0; readonly Animator body;
+    readonly Transform root, upper, lower, hand, blade; readonly Quaternion handRest, bladeRest; readonly float size0;
     readonly Transform[] finger = new Transform[15]; readonly Quaternion[] fingerRest = new Quaternion[15];
     readonly Transform hips, chest, neck, head; readonly Transform[,] leg = new Transform[2, 2]; int laid = -9; Vector3 way; bool whole;
     readonly Transform upperL, lowerL, handL; readonly Quaternion handRestL, headRest; readonly Transform[] fingerL = new Transform[15]; readonly Quaternion[] fingerRestL = new Quaternion[15]; float hush;          // the free hand; hush: how far its finger is at her lips
@@ -33,7 +33,7 @@ public class RapierHand
     /// <summary>To be made while the body still stands in its rest pose.</summary>
     public RapierHand(Animator body, Transform blade)
     {
-        Katana = blade.name == "Katana"; Blade = Katana ? .865f : .92f; this.body = body; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
+        Katana = blade.name == "Katana"; Blade = Katana ? .865f : .92f; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
         upper = B(HumanBodyBones.RightUpperArm); lower = B(HumanBodyBones.RightLowerArm); hand = B(HumanBodyBones.RightHand); handRest = back * hand.rotation; bladeRest = back * blade.rotation; gripAt = back * (blade.position - hand.position); if (Katana) { bladeRest = Quaternion.AngleAxis(90, Vector3.forward) * bladeRest; foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name == "Scabbard") { scabbard = t; sheathRest = Quaternion.Inverse(t.rotation) * root.rotation; } } size0 = hand.lossyScale.x;
         for (int k = 0; k < 15; k++) if (B(HumanBodyBones.RightThumbProximal + k) is { } t && t) { finger[k] = t; fingerRest[k] = back * t.rotation; }
         upperL = B(HumanBodyBones.LeftUpperArm); lowerL = B(HumanBodyBones.LeftLowerArm); handL = B(HumanBodyBones.LeftHand); handRestL = back * handL.rotation; for (int k = 0; k < 15; k++) if (B(HumanBodyBones.LeftThumbProximal + k) is { } t && t) { fingerL[k] = t; fingerRestL[k] = back * t.rotation; }
@@ -41,9 +41,9 @@ public class RapierHand
         for (int i = 0; i < 2; i++) { leg[i, 0] = B(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg); leg[i, 1] = B(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); }
     }
 
-    // How the right hand closes round the grip (model lead, the end of Tools/make_lielle.py): for each joint, on top of the one before, the turn against the open hand, in the axes of her body as she stands.
-    static Quaternion Curl(float degrees) => Quaternion.AngleAxis(-degrees, Vector3.forward); static Quaternion Thumb(float across, float roll) => Quaternion.AngleAxis(across, Vector3.up) * Quaternion.AngleAxis(roll, Vector3.right);
-    static readonly Quaternion[] Closed = { Thumb(26, 24), Thumb(30, 0), Thumb(26, 0), Curl(72), Curl(72), Curl(50) };
+    // How the right hand closes round the grip (model lead, the end of Tools/make_lielle.py; SpiritHand.cs uses it too): for each joint, on top of the one before, the turn against the open hand, in the axes of her body as she stands.
+    internal static Quaternion Curl(float degrees) => Quaternion.AngleAxis(-degrees, Vector3.forward); internal static Quaternion Thumb(float across, float roll) => Quaternion.AngleAxis(across, Vector3.up) * Quaternion.AngleAxis(roll, Vector3.right);
+    internal static readonly Quaternion[] Closed = { Thumb(26, 24), Thumb(30, 0), Thumb(26, 0), Curl(72), Curl(72), Curl(50) };
 
     /// <summary>For the checks: where the blade points; where its point is; how far it runs through her own body, metres; how far the wrist is bent sideways and how far the blade is turned in the fist, degrees.</summary>
     public Vector3 Way => blade.rotation * Quaternion.Inverse(bladeRest) * Vector3.forward; public Vector3 Grip => blade.position; public Vector3 Point => blade.position + Way * (Blade * Size); public float Pierced => Within(blade.position, Way); public float Wrist { get; private set; }
@@ -169,10 +169,12 @@ public class RapierHand
     }
     const float MouthUp = .008f, MouthOut = .115f, Finger = .125f;          // metres on a head and hand of size 1: from the head bone up and ahead to just before her lips; from the wrist to the last joint of the first finger
     /// <summary>The arm brings its wrist here; aside: where the elbow points.</summary>
-    static void Reach(Transform a, Transform b, Transform c, Vector3 goal, Vector3 aside)
+    static void Reach(Transform a, Transform b, Transform c, Vector3 goal, Vector3 aside) => Bend(a, b, c, goal, aside, false);
+    /// <summary>An arm of upper arm a, forearm b and hand c brings the wrist to goal, its elbow towards a direction. spare: where that direction lies along the arm, the elbow goes down.</summary>
+    internal static void Bend(Transform a, Transform b, Transform c, Vector3 goal, Vector3 towards, bool spare)
     {
         float x = Vector3.Distance(a.position, b.position), y = Vector3.Distance(b.position, c.position); var to = goal - a.position; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(x - y) + .02f, (x + y) * .998f); to.Normalize();
-        var hint = Vector3.ProjectOnPlane(aside, to).normalized; float k = Mathf.Clamp((x * x + d * d - y * y) / (2 * x * d), -1, 1); var joint = to * (k * x) + hint * (Mathf.Sqrt(1 - k * k) * x);
+        var hint = Vector3.ProjectOnPlane(towards, to); hint = !spare || hint.sqrMagnitude > 1e-6f ? hint.normalized : Vector3.ProjectOnPlane(Vector3.down, to).normalized; float k = Mathf.Clamp((x * x + d * d - y * y) / (2 * x * d), -1, 1); var joint = to * (k * x) + hint * (Mathf.Sqrt(1 - k * k) * x);
         a.rotation = Quaternion.FromToRotation(b.position - a.position, joint) * a.rotation; b.rotation = Quaternion.FromToRotation(c.position - b.position, a.position + to * d - b.position) * b.rotation;
     }
 

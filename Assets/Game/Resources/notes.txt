@@ -1,3 +1,14 @@
+# 38 1.32 2026-12-30
+## Fight
+- Story mode now has 102 chapters in ten worlds, and soldiers of the Bright Guard now stand against you.
+- Elements now counter each other, and between the rounds of a story fight you choose a blessing.
+- Fights can now run at x3 speed, and a new setting lets AUTO use ultimates at once.
+## Heroes
+- Lin attacks faster and harder but loses attack stacks and dome immunity. Lielle is stronger, Evamor weaker.
+## Screens
+- Save up to three teams, and choose the hero who stands on your home screen.
+- The music is new, and many fight and menu sounds have been made again.
+
 # 37 1.31 2026-12-30
 ## Heroes
 - Lin has a new body and face, Lin and Evamor have new cards, and Lielle's rapier now matches her card.

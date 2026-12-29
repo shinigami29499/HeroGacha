@@ -2,12 +2,12 @@ using System;
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): the markers of Areas.cs. Measured in the finished picture while the game stands still: the rim of every shape and kind against its reach; the brightness from picture to picture through a whole life, in every weather; also the moment at which the surface touches the edge, draws, time and memory. Pictures areas0 to areas4, one for each weather.</summary>
 public static class AreaCheck
 {
     const float Off = .03f, Late = .05f, Jump = .02f, Slow = .3f;          // share of the reach; seconds; share of the brightness; milliseconds
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
 
     public static IEnumerator Run(StringWriter log, string folder, Func<Texture2D, float> mean, Func<int> draws)
     {

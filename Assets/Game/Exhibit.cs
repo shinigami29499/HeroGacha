@@ -5,8 +5,6 @@ using UnityEngine;
 /// Use: Exhibit.Make(job, at), and Destroy(gameObject) when the page closes, which leaves nothing behind. The body looks along +x and turns its front to a camera that looks along +z, as in the fight. It throws its shadow on the floor at height 0, so it has to stand there.</summary>
 public class Exhibit : MonoBehaviour
 {
-    /// <summary>The class shown.</summary>
-    public Job Job { get; private set; }
     /// <summary>The camera that looks at it: Celestia keeps the staff out of her face as this camera sees it. None: the main camera.</summary>
     public Camera Eye;
     /// <summary>Pictures a second at most.</summary>
@@ -15,7 +13,7 @@ public class Exhibit : MonoBehaviour
     /// <summary>One hero at this place of the world. Evamor is one object with both sisters under it. Null while no fight is loaded, because the bodies come from there.</summary>
     public static Exhibit Make(Job job, Vector3 at, Hero.Half half = Hero.Half.None)          // half: only this sister of Evamor
     {
-        var root = new GameObject("Exhibit " + job); root.SetActive(false); root.transform.position = at; var e = root.AddComponent<Exhibit>(); e.Job = job;
+        var root = new GameObject("Exhibit " + job); root.SetActive(false); root.transform.position = at; var e = root.AddComponent<Exhibit>();
         bool two = job == Job.Supporter && half == Hero.Half.None && Hero.OwnBodies; bool made = two ? e.Add(job, Hero.Half.Eva, new Vector3(.36f, 0, -.10f)) && e.Add(job, Hero.Half.Mor, new Vector3(-.36f, 0, .20f)) : e.Add(job, half, Vector3.zero);
         if (!made) { DestroyImmediate(root); return null; }
         root.SetActive(true); return e;

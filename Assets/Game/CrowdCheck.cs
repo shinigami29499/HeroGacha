@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks: how far feet slide over the floor because a neighbour pushes the body. Runs beside all other checks, or alone in the simulator.
 /// In the stance the legs step, so there the standing foot itself is measured. In every other pose (blow, guard, reeling) the feet hang on the body, so the whole way it is pushed is a slide.</summary>
@@ -39,5 +40,4 @@ public static class CrowdCheck
         return $"crowd: pushed for {time:0.0} s of {seconds:0} s, feet slid {mean * 100:0.0} cm a minute {Say(mean < Most)}, at most {worst * 100:0.0} cm at once ({who}) {Say(worst < Once)}, two inside each other {close / Mathf.Max(.01f, seconds) * 100:0.00} % of the time{each}";
     }
     public static void Tell(StringWriter log) { on = false; log.WriteLine(Tell()); }
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
 }

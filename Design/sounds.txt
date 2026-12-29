@@ -1,5 +1,6 @@
 # Which cut comes from where: name | recording | from (s) | later by (s) | dB | darker than (Hz) | speed. Read by Tools/sounds.py.
 # The recordings are from the Sonniss GDC 2024 bundle; the short names stand in Design/sounds-sources.txt.
+# The menu sounds, victory, defeat and the sounds of the fight's pace are calculated: Tools/menu_sounds.py.
 LinPunch-1 | gore.wav | 13.76 |  |  | 2200
 LinPunch-1 | flesh.wav | 2.53 |  | -4 | 3300
 LinPunch-1 | steam.wav | 2.4 | 0.03 | -13 | 1690 | 0.6
@@ -159,20 +160,6 @@ CrushLands-2 | cinema.wav | 0 |  | 1
 CrushLands-2 | doors.wav | 11.14 |  | 0 | 1540 | 0.8
 CrushLands-2 | stonesteel.wav | 0 |  | -5 | 4400 | 0.6
 CrushLands-2 | rocks.wav | 2.6 | 0.1 | -6 | 5500
-Press-1 | chess.wav | 1.99 |  |  |  | 1.12
-Press-1 | wooddrop.wav | 0.06 | 0.009 | -3 | 4500 | 1.2
-Press-2 | chess.wav | 1.99 |  |  |  | 0.9
-Press-2 | wooddrop.wav | 0.06 | 0.009 | 0 | 4500 | 0.95
-Press-3 | chess.wav | 1.99
-Press-3 | wooddrop.wav | 0.06 | 0.009 | -3 | 4500 | 1.15
-Victory-1 | atmos.wav | 2 |  | -7 | 8800
-Victory-1 | chime:69 | 0 | 0.05 | -4
-Victory-1 | chime:74 | 0 | 0.32 | -3
-Victory-1 | chime:76 | 0 | 0.59 | -3
-Victory-1 | chime:78 | 0 | 0.86 | -1
-Victory-1 | chime:62 | 0 | 0.86 | -4
-Victory-1 | chime:81 | 0 | 0.86 | -6
-Victory-1 | chime:86 | 0 | 1.4 | -9
 Critical-1 | stonesteel.wav | 0 |  | 0 | 7700 | 0.9
 Critical-1 | flesh.wav | 2.53 |  | -2 | 4840
 Critical-1 | gore.wav | 13.76 |  | -4 | 1540
@@ -272,104 +259,6 @@ GiantFalls-1 | rockdrop.wav | 0 | 0.15 | -7 | 4840 | 0.6
 GiantFalls-1 | stonesteel.wav | 0 | 0.32 | -8 | 3520 | 0.5
 GiantFalls-1 | debris.wav | 0.1 | 0.7 | -16 | 3600 | 0.8
 GiantFalls-1 | whairy.wav | 2.2 | 1.0 | -10 | 1980
-Defeat-1 | atmos.wav | 2 |  | -6 | 5720 | 0.75
-Defeat-1 | chime:78 | 0 | 0.1 | -3
-Defeat-1 | chime:76 | 0 | 0.55 | -3
-Defeat-1 | chime:74 | 0 | 1.0 | -3
-Defeat-1 | chime:71 | 0 | 1.5 | -2
-Defeat-1 | chime:62 | 0 | 1.5 | -5
-LevelUp-1 | atmos.wav | 5 |  | -6 | 7700
-LevelUp-1 | revglass.wav | 0.3 |  | -12 | 8800
-LevelUp-1 | chime:74 | 0 | 0.1 | -3
-LevelUp-1 | chime:78 | 0 | 0.24 | -3
-LevelUp-1 | chime:81 | 0 | 0.38 | -2
-LevelUp-1 | chime:86 | 0 | 0.52 | 0
-LevelUp-1 | chime:62 | 0 | 0.52 | -6
-Joined-1 | revglass.wav | 0.3 |  | -7 | 11000 | 0.9
-Joined-1 | glasstone.wav | 0.5 | 0.4 | -6 | 7700
-Joined-1 | atmos.wav | 2 | 0.55 | -6 | 9900
-Joined-1 | chime:74 | 0 | 0.7 | -3
-Joined-1 | chime:78 | 0 | 0.83 | -3
-Joined-1 | chime:81 | 0 | 0.96 | -2
-Joined-1 | chime:86 | 0 | 1.09 | -2
-Joined-1 | chime:90 | 0 | 1.22 | -4
-Joined-1 | chime:62 | 0 | 0.7 | -5
-Joined-1 | percussion.wav | 0 | 0.68 | -9 | 1100
-Reward-1 | dice.wav | 0.13 |  | -6 | 5720 | 0.9
-Reward-1 | chime:81 | 0 | 0.18 | -1
-Reward-1 | chime:86 | 0 | 0.3 | 0
-Reward-1 | chime:90 | 0 | 0.44 | -5
-Reward-2 | dice.wav | 2.36 |  | -6 | 5720 | 0.9
-Reward-2 | chime:78 | 0 | 0.14 | -1
-Reward-2 | chime:83 | 0 | 0.26 | 0
-Reward-2 | chime:86 | 0 | 0.4 | -4
-DrawWait-1 | play:chime:76 | 0 | 0.1 | 0 | 3500
-DrawWait-1 | play:chime:71 | 0 | 1.3 | -3 | 3500
-DrawWait-1 | back:violins:69 | 0 | 0 | -12 | 2500
-DrawWait-2 | play:chime:78 | 0 | 0.1 | 0 | 3500
-DrawWait-2 | play:chime:69 | 0 | 1.3 | -3 | 3500
-DrawWait-2 | back:violins:69 | 0 | 0 | -12 | 2500
-DrawGather-1 | back:chime:74 | 0 | 0 | 0
-DrawGather-1 | back:chime:81 | 0 | 0 | -2
-DrawGather-1 | back:harp:86 | 0 | 0 | -4
-DrawGather-1 | play:violins:69 | 0 | 0 | -5
-DrawGather-1 | revglass.wav | 0.3 |  | -9 | 9000
-DrawCommon-1 | chime:69 | 0 | 0 | -1
-DrawCommon-1 | chime:74 | 0 | 0.13 | 0
-DrawCommon-2 | chime:74 | 0 | 0 | -1
-DrawCommon-2 | chime:78 | 0 | 0.13 | 0
-DrawRare-1 | chime:69 | 0 | 0 | -3
-DrawRare-1 | chime:74 | 0 | 0.11 | -2
-DrawRare-1 | chime:76 | 0 | 0.22 | -2
-DrawRare-1 | chime:78 | 0 | 0.33 | 0
-DrawRare-1 | chime:86 | 0 | 0.5 | -4
-DrawRare-1 | play:violins:66 | 0 | 0.1 | -9
-DrawRare-1 | play:violins:74 | 0 | 0.1 | -9
-DrawGreat-1 | boom.wav | 0 |  | -7 | 300
-DrawGreat-1 | percussion.wav | 0 |  | -9 | 1100
-DrawGreat-1 | play:cellos:50 | 0 | 0 | -7
-DrawGreat-1 | play:violins:69 | 0 | 0.05 | -7
-DrawGreat-1 | play:violins:78 | 0 | 0.05 | -7
-DrawGreat-1 | chime:62 | 0 | 0 | -2
-DrawGreat-1 | chime:69 | 0 | 0.12 | -3
-DrawGreat-1 | chime:74 | 0 | 0.26 | -2
-DrawGreat-1 | chime:76 | 0 | 0.4 | -2
-DrawGreat-1 | chime:78 | 0 | 0.54 | 0
-DrawGreat-1 | chime:81 | 0 | 0.72 | -2
-DrawGreat-1 | chime:86 | 0 | 0.9 | -1
-DrawGreat-1 | chime:90 | 0 | 1.1 | -5
-DrawGreat-1 | play:tree:60 | 0 | 0.5 | -10
-DrawGreat-1 | glasstone.wav | 0.5 | 0.3 | -12 | 7700
-DrawCard-1 | page.wav | 1.66 |  | 0 | 9000 | 1.3
-DrawCard-1 | play:harp:74 | 0 | 0.05 | -6 | 5000
-DrawCard-2 | page.wav | 1.66 |  | 0 | 9000 | 1.45
-DrawCard-2 | play:harp:76 | 0 | 0.05 | -6 | 5000
-DrawCard-3 | page.wav | 1.66 |  | 0 | 9000 | 1.6
-DrawCard-3 | play:harp:78 | 0 | 0.05 | -6 | 5000
-DrawCard-4 | page.wav | 1.66 |  | 0 | 9000 | 1.38
-DrawCard-4 | play:harp:81 | 0 | 0.05 | -6 | 5000
-DrawCard-5 | page.wav | 1.66 |  | 0 | 9000 | 1.52
-DrawCard-5 | play:harp:83 | 0 | 0.05 | -6 | 5000
-Tap-1 | wooddrop.wav | 0.06 |  | 0 | 3600 | 1.2
-Tap-2 | wooddrop.wav | 0.06 |  | 0 | 3600 | 1.33
-Tap-3 | wooddrop.wav | 0.06 |  | 0 | 3600 | 1.46
-Tick-1 | plastic.wav | 0.24 |  | 0 | 4500 | 1.3
-Tick-2 | plastic.wav | 0.24 |  | 0 | 4500 | 1.4
-Tick-3 | plastic.wav | 0.24 |  | 0 | 4500 | 1.5
-Tick-4 | plastic.wav | 0.24 |  | 0 | 4500 | 1.6
-PageOpen-1 | page.wav | 1.62 |  | 0 | 4200 | 1.25
-PageOpen-2 | page.wav | 1.62 |  | 0 | 4200 | 1.4
-PageBack-1 | page.wav | 1.62 |  | 0 | 2400 | 1.0
-HeroLift-1 | cloth.wav | 0.2 |  | -3 | 5000 | 1.2
-HeroLift-1 | play:harp:74 | 0 | 0.02 | 0 | 4000
-HeroLift-2 | cloth.wav | 0.9 |  | -3 | 5000 | 1.2
-HeroLift-2 | play:harp:76 | 0 | 0.02 | 0 | 4000
-HeroSet-1 | chess.wav | 1.99 |  | 0 |  | 1.15
-HeroSet-1 | play:harp:69 | 0 | 0 | -5 | 3000
-HeroSet-2 | chess.wav | 1.99 |  | 0
-HeroSet-2 | play:harp:69 | 0 | 0 | -5 | 3000
-NoPlace-1 | chess.wav | 1.99 |  | 0 | 900 | 0.6
-NoPlace-1 | box.wav | 0.28 |  | -4 | 700
 EvaBlade-1 | shears.wav | 1.38 |  | 0 | 7000 | 1
 EvaBlade-1 | spade.wav | 0.07 |  | -9 | 9500 | 1.5
 EvaBlade-1 | shears.wav | 0.55 | 0.055 | -3 | 8500 | 1.2
@@ -725,3 +614,37 @@ AngelFall-2 | rocks.wav | 1.9 | 0.16 | -11 | 5000
 AngelFall-2 | chime:62 | 0 | 0.03 | -6
 AngelFall-2 | chime:69 | 0 | 0.05 | -6
 AngelFall-2 | chime:78 | 0 | 0.07 | -6
+# The soldiers of the silver kingdom: steel on cloth, a shield that stops a blow, armour that falls, the sign of the captain
+SteelHit-1 | shears.wav | 1.36 |  | -2 | 7000 | 0.9
+SteelHit-1 | gore.wav | 2.25 | 0.006 | 0 | 1800
+SteelHit-1 | iron.wav | 0 |  | -9 | 6000 | 0.8
+SteelHit-2 | shears.wav | 0.53 |  | -2 | 7000 | 0.95
+SteelHit-2 | gore.wav | 4.61 | 0.006 | 0 | 1800
+SteelHit-2 | iron.wav | 1.8 |  | -9 | 6000 | 0.84
+SteelHit-3 | shears.wav | 1.02 |  | -2 | 7000 | 0.86
+SteelHit-3 | gore.wav | 16.6 | 0.006 | 0 | 1800
+SteelHit-3 | iron.wav | 3.59 |  | -9 | 6000 | 0.76
+SteelHit-4 | shears.wav | 1.36 |  | -2 | 7000 | 0.98
+SteelHit-4 | gore.wav | 13.76 | 0.006 | 0 | 1800
+SteelHit-4 | iron.wav | 5.35 |  | -9 | 6000 | 0.88
+SteelBlock-1 | shieldblock.wav | 0.06 |  | 0 | 5000 | 1.05
+SteelBlock-1 | iron.wav | 0 |  | -5 | 7500 | 0.7
+SteelBlock-1 | box.wav | 0.28 |  | -7 | 2400 | 0.9
+SteelBlock-2 | shieldblock.wav | 2.55 |  | 0 | 5000 | 1
+SteelBlock-2 | iron.wav | 1.8 |  | -5 | 7500 | 0.75
+SteelBlock-2 | box.wav | 0.28 |  | -7 | 2400 | 0.9
+SteelBlock-3 | shieldblock.wav | 4.87 |  | 0 | 5000 | 1.1
+SteelBlock-3 | iron.wav | 3.59 |  | -5 | 7500 | 0.66
+SteelBlock-3 | box.wav | 0.28 |  | -7 | 2400 | 0.9
+SteelFalls-1 | toolbox.wav | 1.89 |  | 0 | 6000 | 0.85
+SteelFalls-1 | scrapfall.wav | 0.03 | 0.05 | -5 | 6500 | 0.9
+SteelFalls-1 | gore.wav | 2.25 |  | -4 | 1500 | 0.8
+SteelFalls-2 | toolbox.wav | 8.9 |  | 0 | 6000 | 0.9
+SteelFalls-2 | scrapfall.wav | 0.03 | 0.09 | -5 | 6500 | 1
+SteelFalls-2 | gore.wav | 4.61 |  | -4 | 1500 | 0.8
+SteelFalls-3 | toolbox.wav | 14.13 |  | 0 | 6000 | 0.8
+SteelFalls-3 | scrapfall.wav | 0.03 | 0.03 | -5 | 6500 | 0.82
+SteelFalls-3 | gore.wav | 16.6 |  | -4 | 1500 | 0.8
+SteelSign-1 | shears.wav | 0.08 |  | -6 | 9000 | 0.8
+SteelSign-1 | spade.wav | 0.07 | 0.05 | 0 | 8000 | 1.15
+SteelSign-1 | iron.wav | 0 | 0.05 | -8 | 8000 | 1.3

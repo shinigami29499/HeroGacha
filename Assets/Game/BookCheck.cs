@@ -4,12 +4,11 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot, "touch"): the page of the hero: every text of every class fits and knows its marks, every skill opens its page. The help book and the playground too. Begins and ends in the pause menu. About 80 s.</summary>
 public static class BookCheck
 {
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
-
     /// <param name="touch">Touches a button by its name.</param>
     /// <param name="shot">Saves a picture under this name.</param>
     /// <param name="mean">Takes the screen into a picture and gives its mean brightness, 0 to 255.</param>
@@ -129,13 +128,14 @@ public static class BookCheck
     static IEnumerator World(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot)
     {
         IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 20; i++) yield return null; }
-        string s = touch("legend"); yield return Calm(); var file = Resources.Load<TextAsset>("world"); var parts = new List<List<string>>();
-        foreach (var raw in (file ? file.text : "").Split('\n')) { var line = raw.Trim(); if (line == "" || line.StartsWith("//")) continue; if (line.StartsWith("# ")) parts.Add(new()); if (parts.Count > 0) parts[^1].Add(line.TrimStart('#', ' ')); }
+        string s = touch("legend"); yield return Calm(); var file = Resources.Load<TextAsset>("world"); var parts = new List<List<string>>(); var hidden = new HashSet<List<string>>();
+        foreach (var raw in (file ? file.text : "").Split('\n')) { var line = raw.Trim(); if (line == "" || line.StartsWith("//")) continue; if (line.StartsWith("# ")) parts.Add(new()); if (parts.Count == 0) continue; if (line.StartsWith("? ")) { if (int.TryParse(line[2..], out int after) && after > 0 && !Hud.TaleTold(after)) hidden.Add(parts[^1]); } else parts[^1].Add(line.TrimStart('#', ' ')); }          // "? 29" is no text: the part is there only once chapter 29 is won
+        parts.RemoveAll(hidden.Contains);
         log.WriteLine($"world story, {s}: page {Hud.Page}, {Hud.LegendState.parts} of {parts.Count} parts {Say(Hud.Page == "legend" && parts.Count > 0 && Hud.LegendState.parts == parts.Count)}");
-        string bad = ""; for (int i = 0; i < parts.Count; i++) { var a = Hud.Area("legendtab" + i); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {i} too small;"; if (a.xMax > Screen.width + .5f) bad += $" {i} past the glass;"; if (a.Overlaps(Hud.Area("legendbackarea"))) bad += $" {i} over back;"; for (int k = i + 1; k < parts.Count; k++) if (a.Overlaps(Hud.Area("legendtab" + k))) bad += $" {i} over {k};"; } log.WriteLine($"world story, {parts.Count} tabs{bad} {Say(bad == "")}");
+        string bad = ""; for (int i = 0; i < parts.Count; i++) { Hud.StripBring("legendtab", i); yield return null; yield return null; var a = Hud.Area("legendtab" + i); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {i} too small;"; if (a.xMax > Screen.width + .5f) bad += $" {i} past the glass;"; if (a.Overlaps(Hud.Area("legendbackarea"))) bad += $" {i} over back;"; for (int k = i + 1; k < parts.Count; k++) if (a.Overlaps(Hud.Area("legendtab" + k))) bad += $" {i} over {k};"; } log.WriteLine($"world story, {parts.Count} tabs{bad} {Say(bad == "")}");
         for (int i = parts.Count - 1; i >= 0; i--)
         {
-            s = touch("legendtab" + i); yield return Calm(); var now = Hud.LegendState; int shown = parts[i].FindAll(l => now.words.Contains(l)).Count;
+            Hud.StripBring("legendtab", i); yield return null; yield return null; s = touch("legendtab" + i); yield return Calm(); var now = Hud.LegendState; int shown = parts[i].FindAll(l => now.words.Contains(l)).Count;
             log.WriteLine($"world story, {s}: {parts[i][0]}, {shown} of {parts[i].Count} lines, past the panel {Mathf.Max(0, now.over):0} {Say(shown == parts[i].Count && now.over <= 0)}"); yield return shot(i == 0 ? "legend" : "legend-" + i);
         }
         s = touch("legendback"); yield return Calm(); log.WriteLine($"world story, {s}: page {Hud.Page} {Say(Hud.Page == "pause")}");
@@ -166,7 +166,7 @@ public static class BookCheck
         float worst = float.MinValue; string lost = "";
         for (int i = 0; i < chapters; i++)
         {
-            s = touch("chapter" + i); yield return Calm(); if (Hud.Page != "chapter") { lost += " " + s; continue; } worst = Mathf.Max(worst, Hud.ChapterState.over); if (i == 0 || i == 5) yield return shot("chapter-" + (i + 1)); if (i < chapters - 1) { touch("chapterback"); yield return Calm(); }
+            Hud.ChapterBring(i); yield return Calm(); s = touch("chapter" + i); yield return Calm(); if (Hud.Page != "chapter") { lost += " " + s; continue; } worst = Mathf.Max(worst, Hud.ChapterState.over); if (i == 0 || i == 5) yield return shot("chapter-" + (i + 1)); if (i < chapters - 1) { touch("chapterback"); yield return Calm(); }
         }
         log.WriteLine($"story, every chapter opens{lost}, the longest runs {Mathf.Max(0, worst):0} past its panel {Say(lost == "" && worst <= 0)}");
         log.WriteLine($"story, a chapter that was opened counts as read {Say(StoryRun.Read(0))}");

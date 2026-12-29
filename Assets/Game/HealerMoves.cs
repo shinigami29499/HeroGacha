@@ -48,7 +48,6 @@ public static class HealerMoves
     {
         public readonly string coil, hit; public readonly float wind, hold, let;
         public Act(string coil, string hit, float wind, float hold, float let) { this.coil = coil; this.hit = hit; this.wind = wind; this.hold = hold; this.let = let; }
-        public float Length => wind + hold + let;
         public Pose At(float t, Pose start, Pose end)
         {
             const float over = .03f; float u = t / wind;

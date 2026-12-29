@@ -4,12 +4,12 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// The dress comes with six coarse skirt chains and stiff sleeves. This puts finer rings of bones into both and ties the cloth to them.
-/// Works on the standing model with arms stretched out, in metres of the original.
+/// The dress comes with coarse skirt chains. This puts a finer ring of bones into the skirt and ties the cloth to it.
+/// Works on the standing model, in metres of the original.
 /// </summary>
 public static class ClothRig
 {
-    public static void Make(GameObject go, string path, bool ownDress = true)
+    public static void Make(GameObject go, string path)
     {
         var skins = go.GetComponentsInChildren<SkinnedMeshRenderer>();
         Transform Bone(string n) => go.GetComponentsInChildren<Transform>().First(t => t.name == n);
@@ -27,22 +27,9 @@ public static class ClothRig
         var loose = weights.Select(w => w.Where(x => bones[x.Key].name.Contains("Skirt") && !bones[x.Key].name.StartsWith("Cloth_")).Sum(x => x.Value)).ToArray();
         var dress = Enumerable.Range(0, at.Length).Where(i => loose[i] > .02f).ToArray();
         // A tight skirt has no bones of its own: it simply goes with hips and thighs.
-        float high = ownDress || dress.Length == 0 ? 1.04f : dress.Max(i => at[i].y), low = dress.Length == 0 ? 0 : dress.Min(i => at[i].y);
+        float high = dress.Length == 0 ? 1.04f : dress.Max(i => at[i].y), low = dress.Length == 0 ? 0 : dress.Min(i => at[i].y);
         if (dress.Length > 0) Ring("Skirt", Bone("J_Bip_C_Hips"), 14, 4, dress, i => loose[i], i => (high - at[i].y) / (high - low), h => new Vector3(0, Mathf.Lerp(high, low, h), Mathf.Lerp(.005f, -.02f, h) * Front()), Vector3.right, Vector3.forward);
         for (int i = 0; i < weights.Length; i++) foreach (int k in weights[i].Keys.Where(k => bones[k].name.Contains("Skirt") && !bones[k].name.StartsWith("Cloth_")).ToArray()) weights[i].Remove(k);
-
-        // Sleeves: the wide part below the elbow.
-        var jacket = new HashSet<int>(Enumerable.Range(0, mesh.subMeshCount).Where(k => r.sharedMaterials[k].name.Contains("007_01_Tops")).SelectMany(k => mesh.GetTriangles(k)));
-        if (ownDress) foreach (string side in new[] { "L", "R" })
-        {
-            var elbow = Bone($"J_Bip_{side}_LowerArm");
-            float s = Mathf.Sign(elbow.position.x), from = Mathf.Abs(elbow.position.x) + .03f;
-            var part = jacket.Where(i => at[i].x * s > from).ToArray();
-            float to = part.Max(i => at[i].x * s);
-            Vector3 mid = elbow.position, rim = part.Where(i => at[i].x * s > to - .03f).Aggregate(new Bounds(at[part.First(i => at[i].x * s > to - .03f)], Vector3.zero), (b, i) => { b.Encapsulate(at[i]); return b; }).center;
-            Ring("Sleeve" + side, elbow, 10, 3, part, i => Mathf.SmoothStep(0, 1, (at[i].x * s - from) / (to - from) / .35f), i => (at[i].x * s - from) / (to - from),
-                 h => new Vector3(Mathf.Lerp(from, to, h) * s, Mathf.Lerp(mid.y, rim.y, h), Mathf.Lerp(mid.z, rim.z, h)), Vector3.up, Vector3.forward);
-        }
         mesh.boneWeights = weights.Select(Write).ToArray();
         mesh.bindposes = bind.ToArray();
         r.bones = bones.ToArray(); r.sharedMesh = mesh;
@@ -92,7 +79,6 @@ public static class ClothRig
             foreach (int i in points)
             {
                 float own = Mathf.Clamp01(share(i)); if (own <= 0) continue;
-                foreach (int k in weights[i].Keys.ToArray()) if (name != "Skirt" || !bones[k].name.Contains("Skirt")) weights[i][k] *= name == "Skirt" ? 1 : 1 - own;
                 float round = Mathf.Repeat(angles[i] / (Mathf.PI * 2), 1) * chains, along = Mathf.Clamp(depth(i), 0, 1) * parts - .5f;
                 int c0 = (int)round % chains, r0 = Mathf.FloorToInt(along); float fc = round - Mathf.Floor(round), fr = along - r0;
                 void Add(int c, int row, float w)

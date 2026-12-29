@@ -343,6 +343,10 @@ public class Poser
     public readonly NightHands Night;
     /// <summary>She fights with something in her hands that is long enough by itself.</summary>
     public bool Holds => Blade != null || Spirit != null || Axes != null;
+    /// <summary>The sword or spear that is part of a soldier's hand; null: none.</summary>
+    public PoleHand Pole { get; private set; }
+    /// <summary>From now on this hand holds such a weapon (PoleHand.cs).</summary>
+    public void Hold(HumanBodyBones hand, Vector3 axis, float ahead, float behind, Vector3? carried) => Pole = new PoleHand(root, all[hand].bone, all[hand].rest, axis, ahead, behind, carried);
     /// <summary>She strikes with bare fists: they are closed in code (Fist.cs), as far as the pose does not open the hand.</summary>
     public bool Bare; readonly Fist fist;
     /// <summary>She carries a staff in her leading hand.</summary>
@@ -468,6 +472,6 @@ public class Poser
         // A hand that holds a staff is a fist round it, whatever the pose says: the leading one always, the other as far as it holds on too.
         if (p.open > 0) { Open(right ? leftFingers : rightFingers, Staff ? p.open * p.lying : p.open); Open(right ? rightFingers : leftFingers, Staff ? p.open * (1 - p.both) : p.open); }
         void Open(List<(Transform, Quaternion)> list, float open) { if (open > 0) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, open * share * .85f); }
-        Blade?.Lay(p, ahead, near, share); Spirit?.Lay(p, East, share); Axes?.Lay(p, East, ahead, near, share); Night?.Lay(p, East, ahead, near, share);
+        Blade?.Lay(p, ahead, near, share); Spirit?.Lay(p, East, share); Axes?.Lay(p, East, ahead, near, share); Pole?.Lay(p, ahead, near, share); Night?.Lay(p, East, ahead, near, share);
     }
 }

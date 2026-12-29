@@ -29,13 +29,14 @@
 <Compile Include="$(Src)/DazeCheck.cs"/>
 <Compile Include="$(Src)/DodgeCheck.cs"/>
 <Compile Include="$(Src)/DomeCheck.cs"/>
+<Compile Include="$(Src)/Dropped.cs"/>
 <Compile Include="$(Src)/Elements.cs"/>
-<Compile Include="$(Src)/Ember*.cs"/>
 <Compile Include="$(Src)/Entrance.cs"/>
 <Compile Include="$(Src)/EvamorMoves.cs"/>
 <Compile Include="$(Src)/Fighter.cs"/>
 <Compile Include="$(Src)/Fist.cs"/>
 <Compile Include="$(Src)/Foe.cs"/>
+<Compile Include="$(Src)/FoeWatch.cs"/>
 <Compile Include="$(Src)/Footwork.cs"/>
 <Compile Include="$(Src)/Formation.cs"/>
 <Compile Include="$(Src)/FormBody.cs"/>
@@ -79,6 +80,7 @@
 <Compile Include="$(Src)/PlayCheck.cs"/>
 <Compile Include="$(Src)/Playground.cs"/>
 <Compile Include="$(Src)/PlayMoves.cs"/>
+<Compile Include="$(Src)/PoleHand.cs"/>
 <Compile Include="$(Src)/PosesSkills.cs"/>
 <Compile Include="$(Src)/Progress.cs"/>
 <Compile Include="$(Src)/ProgressCheck.cs"/>
@@ -92,6 +94,7 @@
 <Compile Include="$(Src)/Runner.cs"/>
 <Compile Include="$(Src)/SeverineMoves.cs"/>
 <Compile Include="$(Src)/Sizes.cs"/>
+<Compile Include="$(Src)/Soldiers.cs"/>
 <Compile Include="$(Src)/SpiritArms.cs"/>
 <Compile Include="$(Src)/SpiritArt.cs"/>
 <Compile Include="$(Src)/SpiritForms.cs"/>
@@ -178,5 +181,7 @@
 <Compile Include="Vow.cs"/>
 <Compile Include="Wake.cs"/>
 <Compile Include="Wall.cs"/>
+<Compile Include="Watch.cs"/>
 <Compile Include="Wolf.cs"/>
+<Compile Include="$(Src)/Verdict.cs"/>
 </ItemGroup></Project>

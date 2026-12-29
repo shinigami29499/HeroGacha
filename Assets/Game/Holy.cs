@@ -19,8 +19,7 @@ public class Holy : MonoBehaviour
     Mesh mesh; Material skin; static readonly Bounds Everywhere = new(Vector3.zero, Vector3.one * 400);
     const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
 
-    /// <summary>For the checks: how many effects play now, how large the last picture's mesh was.</summary>
-    public static int Playing => one ? one.acts.Count : 0;
+    /// <summary>For the checks: how large the last picture's mesh was.</summary>
     public static int Corners { get; private set; } public static int Rays;          // Rays: beams of a heal so far
 
     /// <summary>Loads shader and mesh. Every effect does it by itself; calling it early keeps the first one from stopping the game for a moment.</summary>
@@ -76,8 +75,6 @@ public class Holy : MonoBehaviour
     public static void Sanctuary(Fighter who, float seconds) => Start_(Kind.Sanctuary, who, seconds + HolyArt.Linger);
     /// <summary>A blow met the barrier of somebody: the petals on that side give way and shine. from: where the blow came from.</summary>
     public static void Met(Fighter who, Vector3 from) { if (one) foreach (var a in one.acts) if (a.kind == Kind.Sanctuary && a.who == who) { var d = from - a.at; d.y = 0; a.way = d.sqrMagnitude > .001f ? d.normalized : Vector3.right; a.line = 1; } }
-    /// <summary>The barrier goes before its time, for example at the end of a round.</summary>
-    public static void Close(Fighter who) { if (one) foreach (var a in one.acts) if (a.kind == Kind.Sanctuary && a.who == who) a.life = Mathf.Min(a.life, a.t + HolyArt.Falling); }
 
     /// <summary>Only for checks: so much of every barrier is left, 0..1; below 0 usual.</summary>
     public static float Left = -1;

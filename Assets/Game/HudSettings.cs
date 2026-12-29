@@ -16,9 +16,9 @@ public partial class Hud
         var offer = Frames.Offered(); string key = ((RectTransform)pages).rect.width + " " + string.Join(" ", offer);
         if (settings && settingsBuilt == key) { settingsShow(); return; }
         Forget("settings", ref settings); settingsBuilt = key; foreach (int old in new[] { 90, 120 }) places.Remove("fps" + old);
-        var all = Hall("Settings", out settings); settingsBack = Header(all, "setback", "Settings", () => Open(hub));
+        var all = Hall("Settings", out settings); Deck(settings, Court); settingsBack = Header(all, "setback", "Settings", () => Open(hub));
         all = Middle(all); var shows = new List<Action>(); settingsShow = () => { foreach (var s in shows) s(); };
-        const float Top = 104, Row = 184, GroupW = 430, Pad = 60, Between_ = 16; float left = 40 + GroupW + 50, W = Broad - 40 - left, right = W - Pad; RectTransform on = null; float y = 0; int group = -1; var pages_ = new List<RectTransform>();
+        const float Top = 104, Tall_ = 960, Row = 184, GroupW = 430, Pad = 60, Between_ = 16; float left = 40 + GroupW + 50, W = Broad - 40 - left, right = W - Pad; RectTransform on = null; float y = 0; int group = -1; var pages_ = new List<RectTransform>();
         // What the picture is like.
         Group();
         if (Levels) Choice("graphics", Said("set.graphics"), () => Said(Quality.Level == Quality.Suits ? "set.graphics.suits" : "set.graphics.line." + Quality.Level), Each(Quality.Count), i => Said("set.graphics." + i), () => Quality.Level, i => Quality.Level = i);
@@ -34,12 +34,20 @@ public partial class Hud
         Switch(Said("set.vibration"), "vibration", () => Sound.Vibration, v => { Sound.Vibration = v; if (v) Sound.Shiver(40, 160); });
         settingsShow();
 
-        // One group: its name at the left, its panel at the right, as high as its rows.
+        // One group: its card at the left, its panel at the right. Under the rows, what is left of the panel shows a picture.
         void Group()
         {
-            int me = ++group; on = At(all, left, Top, W, 0); pages_.Add(on); y = 0; var mine = on; var paper = Flat(At(on, 0, 0, W, 10), A(Color.white, .92f)).Round(30); var shadow = Flat(At(on, 0, 8, W, 10), new Color(.1f, .1f, .18f, .2f)).Round(30).Soft(28); shadow.transform.SetAsFirstSibling();
-            var r = At(all, 40, Top + me * (Finger + Between_), GroupW, Finger); places["setgroup" + me] = r; var plate = Flat(At(r, 0, 12, GroupW, Finger - 24), Ink).Round(26); var name = Word(At(r, 40, 0, GroupW - 60, Finger), Said("set.group." + me), 38, Ink, TextAnchor.MiddleLeft, true, false); var mark = Flat(At(r, 0, 44, 8, Finger - 88), Fire).Capsule(4);
-            shows.Add(() => { bool open_ = settingsAt == me; plate.enabled = mark.enabled = open_; name.color = open_ ? Color.white : Ink; mine.gameObject.SetActive(open_); float high = 0; foreach (Transform t in mine) if (t.name == "Row") high += Row; paper.rectTransform.sizeDelta = shadow.rectTransform.sizeDelta = new Vector2(W, Mathf.Max(high, 1080 - Top - 40)); });          // the panel fills the page (owner: "ui screen is filled")
+            int me = ++group; on = At(all, left, Top, W, 0); pages_.Add(on); y = 0; var mine = on; var paper = Flat(At(on, 0, 0, W, 10), A(Color.white, .96f)).Round(30); var shadow = Flat(At(on, 0, 8, W, 10), new Color(0, 0, .03f, .4f)).Round(30).Soft(28); shadow.transform.SetAsFirstSibling();
+            var art = At(on, 20, 0, W - 40, 100); var picture = View(art, "Places/home", new Color(.82f, .80f, .86f)); picture.Round(22);
+            var r = At(all, 40, Top + me * (Finger + Between_), GroupW, Finger); places["setgroup" + me] = r; var plate = Flat(At(r, 0, 0, GroupW, Finger), A(Color.white, .10f)).Round(22); Flat(At(r, 8, 8, GroupW - 16, Finger - 16), A(Hair, .5f)).Round(16).Line(1.5f);
+            var sign = Sign(At(r, 40, (Finger - 60) / 2, 60, 60), me == 0 ? "eye" : me == 1 ? "fist" : "song", White); var name = Word(At(r, 126, 0, GroupW - 146, Finger), Said("set.group." + me), 40, White, TextAnchor.MiddleLeft, true, false); var mark = Flat(At(r, 0, 30, 10, Finger - 60), Fire).Capsule(5);
+            shows.Add(() =>
+            {
+                bool open_ = settingsAt == me; mark.enabled = open_; plate.color = A(Color.white, open_ ? .97f : .10f); name.color = sign.color = open_ ? Ink : White; mine.gameObject.SetActive(open_); float high = 0; foreach (Transform t in mine) if (t.name == "Row") high += Row;
+                paper.rectTransform.sizeDelta = shadow.rectTransform.sizeDelta = new Vector2(W, Mathf.Max(high, Tall_));          // the panel fills the page (owner: "ui screen is filled")
+                float room = Tall_ - high - 20; art.gameObject.SetActive(room >= 180); if (room < 180) return;
+                art.anchoredPosition = new Vector2(20, -high); art.sizeDelta = new Vector2(W - 40, room); if (picture.picture) picture.part = Crop(picture.picture, W - 40, room); picture.SetAllDirty();
+            });
             OnTap(Flat(At(r, 0, 0, GroupW, Finger), Clear), () => { if (settingsAt == me) return; settingsAt = me; settingsShow(); foreach (Transform t in mine) if (t.name == "Row") Come((RectTransform)t, new Vector2(0, -14), .03f * t.GetSiblingIndex()); });
         }
         // One line of the panel with its name, and a second, quiet one under it if there is more to say.

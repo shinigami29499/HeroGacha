@@ -34,11 +34,9 @@ public static class Setup
         Directory.CreateDirectory(Out);
         AssetDatabase.Refresh();
         Pipeline();
-        var hero = Guest.Load(Out);                     // the stand-in, as long as she is wanted
-        if (hero) Chibi.SizesForGuest();
-        else { hero = Vrm.Load(Out); if (hero && Vrm.AsIs) Chibi.SizesForBorrowed(); else if (hero) Chibi.SizesForOwnHero(); else hero = FindHero(); }
-        if (!hero) { Debug.LogError("No humanoid hero found. Import one first (Asset Store: Unity-Chan! Model)."); return; }
-        original = hero; hero = Chibi.Make(hero, Out);
+        var hero = Vrm.Load(Out);
+        if (!hero) { Debug.LogError("No hero: Assets/Design/Hero.fbx is missing or its skeleton is not valid."); return; }
+        Chibi.SizesForBorrowed(); original = hero; hero = Chibi.Make(hero, Out);
         Skeleton();
         var clips = Names.Select(n => (n.state, clip: Import(n.state, n.words))).Where(x => x.clip).ToList();
         var missing = Names.Select(n => n.state).Except(clips.Select(c => c.state)).ToArray();
@@ -160,11 +158,27 @@ public static class Setup
             try
             {
                 Vrm.Of = home; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
-                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
+                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); if (kind is "soldier" or "spearman" or "captain") Held_(go); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
                 PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Unquiet " + kind + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log("Unquiet " + kind + " is ready");
             }
             finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
         }
+    }
+
+    /// <summary>Gives the weapon in the left hand of a soldier a bone of its own below the hand, so that he can drop it (Dropped.cs). A weapon is all pieces that hang on the hand alone, except the glove; the body stands with its arms spread, where every part of a weapon is flat and the glove is not.</summary>
+    static void Held_(GameObject body)
+    {
+        var hand = body.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.LeftHand); var held = new GameObject(Dropped.Bone).transform; held.SetParent(hand, false); int moved = 0, pieces = 0, stay = 0;
+        foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            var mesh = skin.sharedMesh; int h = Array.IndexOf(skin.bones, hand); if (h < 0) continue; var w = mesh.boneWeights; var world = mesh.vertices.Select(skin.transform.TransformPoint).ToArray(); var root = Enumerable.Range(0, w.Length).ToArray(); int Top(int i) { while (root[i] != i) i = root[i] = root[root[i]]; return i; }
+            var same = new System.Collections.Generic.Dictionary<Vector3Int, int>(); for (int i = 0; i < w.Length; i++) { var key = Vector3Int.RoundToInt(world[i] * 20000); if (same.TryGetValue(key, out int k)) root[Top(i)] = Top(k); else same[key] = i; }
+            var t = mesh.triangles; for (int i = 0; i < t.Length; i += 3) { root[Top(t[i])] = Top(t[i + 1]); root[Top(t[i + 1])] = Top(t[i + 2]); }
+            var own = Enumerable.Range(0, w.Length).GroupBy(Top).Where(g => g.All(i => w[i].boneIndex0 == h && w[i].weight0 > .99f)).Select(g => (all: g.ToArray(), high: g.Max(i => world[i].y) - g.Min(i => world[i].y))).ToArray(); if (own.Length == 0) continue; float glove = own.Max(g => g.high);
+            foreach (var (all, high) in own) { if (high > glove * .6f) { stay++; continue; } pieces++; moved += all.Length; foreach (int i in all) w[i].boneIndex0 = skin.bones.Length; }
+            mesh.bindposes = mesh.bindposes.Append(mesh.bindposes[h]).ToArray(); mesh.boneWeights = w; skin.bones = skin.bones.Append(held).ToArray(); EditorUtility.SetDirty(mesh);
+        }
+        Debug.Log($"Held: {moved} corners in {pieces} pieces can be dropped, {stay} stay on the hand {(pieces is >= 3 and <= 6 && stay == 1 ? "ok" : "WRONG")}");
     }
 
     /// <summary>For the command line: builds the fight and a Windows program to try it.</summary>
@@ -336,21 +350,6 @@ public static class Setup
         finally { AnimationMode.StopAnimationMode(); UnityEngine.Object.DestroyImmediate(go); }
     }
 
-    static GameObject FindHero()
-    {
-        var all = AssetDatabase.FindAssets("t:Prefab").Concat(AssetDatabase.FindAssets("t:Model")).Distinct()
-            .Select(AssetDatabase.GUIDToAssetPath)
-            .Where(p => p.StartsWith("Assets/") && !p.StartsWith("Assets/Moves") && !p.StartsWith(Out))
-            .OrderBy(p => p.ToLowerInvariant().Contains("unitychan") ? 0 : 1).ThenBy(p => p.Length);
-        foreach (var p in all)
-        {
-            var go = AssetDatabase.LoadAssetAtPath<GameObject>(p);
-            var a = go ? go.GetComponent<Animator>() : null;
-            if (a && a.avatar && a.avatar.isHuman && go.GetComponentInChildren<SkinnedMeshRenderer>()) { Debug.Log("Hero: " + p); return go; }
-        }
-        return null;
-    }
-
     static void Pipeline()
     {
         const string r = Out + "/Renderer.asset", p = Out + "/Pipeline.asset";
@@ -448,7 +447,6 @@ public static class Setup
             r.sharedMaterials = r.sharedMaterials.Select(old =>
             {
                 if (!old) return null;
-                if (Guest.Owns(old)) return Mat($"{name}-{old.name}", "Game/Toon", m => Guest.Colour(m, old.name, old.GetTexture("_BaseMap"), foe));
                 if (Vrm.Owns(old)) return Mat($"{name}-{old.name}", "Game/Toon", m => Vrm.Colour(m, old.name, Vrm.Picture(old), foe));
                 var tex = Picture(original, old);
                 bool iris = Regex.IsMatch(old.name, "^eye_[LR]"), lash = Regex.IsMatch(old.name, "eyeline");
