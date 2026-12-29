@@ -12,6 +12,24 @@ The owner: "clean up my drive. we pushin 70gb of art on it. only keep important 
 - Copy only finished art and the owner's own pictures to the Drive, never the whole art folder.
 - Keep the 5 newest APK versions in `HeroGacha\App versions` (the coordinator's figure; check how `release.py` fills that folder at the next release).
 
+## 1.29 is out (29 December, about 22:40, build 35)
+
+Built from `3e08d274`, version commit `6137ef7e`. APK 150 MB, Windows 161 MB, in Drive `HeroGacha/Latest` and `App versions/1.29 (2026-12-29)`; the download address answers 1.29. The first small update: `HeroGacha-1.29-from-34.patch`, 53.7 MB, named in `android.json` for build 34 (1.28). That is more than the 9 to 22 MB measured before; not looked into.
+
+- In it: Interface `144ab970` (story talk, hero page, settings, Evamor's second design, cloth), Design `88d03487` (five hero pictures now 1570.5 KB each), the story mend `d6f8e758`, the text fix `f2b18e64`, the UI writer's six patch lines.
+- Checked before the build: no compile or shader error, one demo fight without exceptions, `touch pages` 66 looked at, 0 with faults. **Not tried:** a phone (also not the small update), Windows, Evamor in a fight or the playground.
+- Open: Evamor's skill squares show plain signs, not Design's paintings (for Design and Interface).
+- `release.py` keeps every folder in `App versions`; the storage rule's "5 newest" is not done, deleting there needs a look first.
+- Removed for disk space: `Logs/live-3e08d274`, `live-9b025c77`, `live-d96c8649`, `live-e06bee6f` and that turn's demo pictures. `Logs/live-*` still holds about 60 GB of old turn pictures.
+
+**Order now (29 December, about 22:30):** Design's current graphics-card run (lock taken 22:22, Evamor card redraw, the owner's wish), the 1.29 build, then Sound (1 min render), Fight (3 min simulator, stacks rule, not for 1.29), Design's further runs, then the Unity window: VFX (also `film markers` on `a037d152` and `acfdaeef`, `touch areas` on `acfdaeef`), Motion with Model (`5a5f2f51`, with VFX `88dffc26`), Fight's editor turn, Interface (`b6c0ba30`, about 30 min). For the version after 1.29: Design `504d9c8f`.
+
+Later changes: VFX adds Celestia films (before on `a037d152`, after on `claude/vfx-celestia` `1a3ee50a` with Motion's `5a5f2f51`, words in `Teams/vfx.md`, about 15 minutes, may be a second turn). Motion's turn tests `53e3fa1f` (head of `claude/motion-lead-5-a86726`) with VFX `88dffc26`. Design's run should end about 22:35 and removes the lock itself.
+
+For the version after 1.29, Design is now `e7211b34` (same branch, Celestia's repainted staff head), in place of `504d9c8f`.
+
+**Held back:** Celestia's body from `930a5f95` (Model lead: her staff ring is edge-on in the game; a new render is owed). It is not in `main` or in 1.29.
+
 ## Queue for the Unity window (29 December, 21:30)
 
 | # | Team | Commit | Checks | State |
