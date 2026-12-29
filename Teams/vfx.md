@@ -5,7 +5,8 @@
 - **Held by:** Claude VFX lead, since 30 December 2026, started by coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`. Branch `claude/reverent-edison-d1e9cf`, worktree `.claude/worktrees/story-lead-2-d89135`.
 - **Status:** planned, building. Base: `main` with `claude/vfx-soft-swirls` `cc4e243a` joined (`417f690c`); that brings markers, Celestia, the slam and Motion's newer blow with it. Nothing pushed, no Unity run yet.
 - **Result:** step 1 (swirls) done in the preview. The swirl round Lin in the owner's picture is drawn by `Fire.shader`, which `cc4e243a` had not touched; it has no drawn line, a soft edge and a smoother body now (sweeps of blows share the shader). Celestia's barrier and vow are soft in the preview. Evamor's swirls are NOT checked: `Tools/look/spirit.py` draws them in false colours (`GL error 1282`), so look at them in Unity. Pictures: `D:/AnimeArt/HeroGacha/work/vfx/batch-after-130`. Game and editor code compile (`Tools/compile.sh`), 42 shaders clean.
-- **Next step:** steps 2 and 4 by two helpers (logs `Teams/work/vfx-crater.md`, `Teams/work/vfx-lielle.md`), then step 5.
+- **Next step:** two helpers are building steps 2 and 4 (logs `Teams/work/vfx-crater.md`, `Teams/work/vfx-lielle.md`); read their commits, join them, look at their pictures, run `Tools/compile.sh`, `Tools/shaders.py`, then report READY.
+- **Done here:** step 5 (`rally`, `shelter`, `taunt` in `SpiritShow.cs`; `howl` and `spear` open with a sign of size .65; Fight's `7c82de61` joined; compiles, `evamor 2 1 armed` ok; not seen, the preview draws Evamor in false colours). Step 6: the slam is whole after the joins, `blow 6` ok; not seen.
 - **Blocker:** Unity needs 6 GB free and no release build; at the start 3.1 to 3.8 GB were free.
 
 ### Plan (in this order, before and after pictures for each)
