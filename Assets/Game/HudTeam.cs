@@ -23,8 +23,8 @@ public partial class Hud
         var fielded = Progress.Fielded(); string now = string.Join(" ", fielded); if (team && seated != now) { cards.Clear(); picked = null; Forget("team", ref team); } seated = now;
         if (!team)
         {
-            var all = Hall("Team", out team); Header(all, "teamback", "Team positions", () => Open(cameFrom));
-            var who = At(all, 1470, 28, 380, 64); Flat(who, Color.white).Capsule(32); Flat(At(who, 0, 0, 380, 64), Hair).Capsule(32).Line(1.5f); Word(At(who, 0, 0, 380, 64), Said("members.button"), 30, Ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(places["members"] = At(who, 0, -28, 380, 144), Clear), () => Open("members"));
+            var hall = Hall("Team", out team); Header(hall, "teamback", "Team positions", () => Open(cameFrom)); var all = Middle(hall);
+            var who = At(hall, PageW - 420, 28, 380, 64); Flat(who, Color.white).Capsule(32); Flat(At(who, 0, 0, 380, 64), Hair).Capsule(32).Line(1.5f); Word(At(who, 0, 0, 380, 64), Said("members.button"), 30, Ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(places["members"] = At(who, 0, -28, 380, Finger), Clear), () => Open("members"));
             // What the rule is, and the answer to the last touch.
             Rule(LaneY, "melee", "Melee", "Column 1 or 2"); Rule(LaneY + 118, "range", "Ranged and support", "Column 2 or 3");
             advice = Word(At(all, 76, LaneY + 268, 380, 200), "", 28, Ink, TextAnchor.UpperLeft, dark: false, wrap: true); when = Word(At(all, 76, LaneY + 590, 380, 170), "", 23, Lead, TextAnchor.LowerLeft, dark: false, wrap: true); redo = At(all, 70, LaneY + LaneH - 100, 390, 90); Orange(redo, 0, 0, false, "redo", "Restart round", Arena.Redo, "again");

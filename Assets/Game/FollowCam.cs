@@ -48,7 +48,7 @@ public class FollowCam : MonoBehaviour
     void Awake() { shake = push = roll = drop = close = closing = Wide = wide = keep = 0; Zoom = 1; CamDrag.Reset(); Middle = Vector3.zero; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
 
     /// <summary>The playground: its panel covers this much of the right side, in points of a picture 1080 high. Everybody stands in the middle of the rest: the heroes, and the dummies within 10 m of the hero. The fight's own aim is not used here: two aims would leave the camera half way between them.</summary>
-    const float Panel = 650;
+    const float Panel = Hud.Covered_ * Hud.Size;
     void Beside(Hero hero, float dt)
     {
         float from = hero.transform.position.x, to = from, deep = hero.transform.position.z; foreach (var f in Fighter.All) if (f.Alive && Mathf.Abs(f.transform.position.x - hero.transform.position.x) < 10) { from = Mathf.Min(from, f.transform.position.x); to = Mathf.Max(to, f.transform.position.x); }

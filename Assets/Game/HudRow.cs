@@ -66,12 +66,12 @@ public partial class Hud
     }
 
     RectTransform row; readonly List<Block> blocks = new(); static readonly int TurnId = Shader.PropertyToID("_Turn"); const float Lap = 2.4f;          // seconds for the light to run once around a square
-    const float Face_ = 106, Stripe = 8, Wide_ = 336, High = 172, Side = 114, Pict = 106, Over = 46;          // the card of the hero, its strip in the colour of the element, a block, where the bars begin, a square, how far above the block its signs begin
+    const float Face_ = 106, Stripe = 8, Wide_ = 354, High = 172, Side = 114, Pict = 106, Between = 28, Under_ = 24, Over = 50;          // the card of the hero, its strip in the colour of the element, a block, where the bars begin, a square, the room between two squares (the finger has it), below the row (the finger has it too), how far above the block its signs begin
 
     /// <summary>Five blocks along the lower edge. Each holds all that belongs to one hero.</summary>
     void Blocks()
     {
-        const float w = Wide_, high = High, gap = 16, fw = Face_, right = Side, rest = w - right; int n = Hero.Team.Count; row = Box(fight, new Vector2(.5f, 0), 0, 20, n * w + (n - 1) * gap, high, new Vector2(.5f, 0)); places["row"] = row;
+        const float w = Wide_, high = High, gap = 16, fw = Face_, right = Side, rest = w - right; int n = Hero.Team.Count; row = Box(fight, new Vector2(.5f, 0), 0, Under_, n * w + (n - 1) * gap, high, new Vector2(.5f, 0)); places["row"] = row;
         for (int i = 0; i < n; i++)
         {
             var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); var e = Element(h.Kit); Color own = e.sign switch { "light" => new(1, .87f, .54f), "water" => new(.46f, .76f, 1), _ => new(1, .54f, .17f) };
@@ -79,13 +79,13 @@ public partial class Hud
             var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; Flat(At(face, -2, 4, fw, high), A(Night, .5f)).Round(3).Soft(10); var look = Portrait(h.Kit, i, (fw - Stripe) / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Foot(new Color(.10f, .04f, .07f));
             b.face = Draw(At(face, Stripe, 0, fw - Stripe, high), look, Color.white); b.strip = Flat(At(face, 0, 0, Stripe, high), e.strip);
             b.line = Flat(At(face, -3, -3, fw + 6, high + 6), White).Round(4); b.line.line = 3; b.fallen = Word(At(face, Stripe, 67, fw - Stripe, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
-            b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 6, 80, 18), "", Sky, 1);
+            b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 3, 80, 22), "", Sky, 1);
             Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Shaded(Flat(At(b.at, right, 30, rest, 13), White), Healthy); b.toll = Segments(b.at, right, 30, rest, 13); b.sheen = Sheened(b.at, right, 30, rest, 13);
             Flat(At(b.at, right, 45, rest, 6), A(Night, .92f)); b.mana = Shaded(Flat(At(b.at, right, 45, rest, 6), White), Manaful);
             // Under the mana, in the free gap above the skills. The finger may miss it a little: the whole field of bars counts while it stands.
             b.ward = Warded(b.at, right, 55, rest, 7); var field = At(b.at, right - 4, 24, rest + 8, 41); places["barrier" + i] = field; b.grip = Flat(field, Clear); OnHold(b.grip, null, p => { if (p is { } at) Tell(Spot_(field), at, Walled.name, Cell("dome"), Plated, Walled.text, h.Kit, "", () => Mathf.CeilToInt(h.Barrier) + " / " + Mathf.RoundToInt(h.BarrierFull)); else Hush(); }); b.grip.raycastTarget = false;
-            b.signs = Signs(At(b.at, 0, -Over, w, 36), 36, 7); b.area = At(b.at, -4, -Over - 8, w + 4, 50); places["signs" + i] = b.area; b.touch = Flat(b.area, Clear); OnHold(b.touch, null, p => Told(b, p)); b.touch.raycastTarget = false;
-            b.skill = Square_(b, right, h.Kit.Active, "skill" + i, own, h.Kit.Active.auto ? null : h.AskSkill); b.great = Square_(b, right + Pict + 10, h.Kit.Ultimate, "great" + i, own, () => Greatly(h));
+            b.signs = Signs(At(b.at, 0, -Over, w, 40), 40, 7); b.area = At(b.at, -4, -Over - 8, w + 4, 54); places["signs" + i] = b.area; b.touch = Flat(b.area, Clear); OnHold(b.touch, null, p => Told(b, p)); b.touch.raycastTarget = false;
+            b.skill = Square_(b, right, h.Kit.Active, "skill" + i, own, h.Kit.Active.auto ? null : h.AskSkill); b.great = Square_(b, right + Pict + Between, h.Kit.Ultimate, "great" + i, own, () => Greatly(h));
         }
         Slot Square_(Block b, float x, Skill s, string name, Color own, Action act)
         {
@@ -93,7 +93,7 @@ public partial class Hud
             k.art = Draw(At(r, 0, 0, d, d), Small(b.who.Kit, s, 1), Color.white).Round(round); k.veil = At(r, 0, 0, d, d).gameObject.AddComponent<Veil>(); k.veil.picture = icons; k.veil.blank = Cell("").center; k.veil.raycastTarget = false; k.line = Flat(At(r, 0, 0, d, d), White).Round(round).Line(2);
             if (k.auto) { k.run = Flat(At(r, -2, -2, d + 4, d + 4), Fire).Round(9).Line(3).Soft(4); k.run.run = true; k.run.enabled = false; }
             k.wait = Number(At(r, 0, d * .27f, d, d * .46f), "", White, .5f);
-            OnHold(Flat(At(r, 0, 0, d, d), Clear), act, p => { if (p is { } at) Tell(Spot_(r), at, s.name, Cell(s.icon), own, s.text, b.who.Kit, k.great ? "100 mana" : b.who.Kit.rest.ToString("0.#") + " s", null); else Hush(); }); if (k.great) { var tap = r.GetChild(r.childCount - 1).GetComponent<Tap>(); tap.aim = (at, reads, already) => Drawn_(b.who, at, reads, already); tap.loose = at => Loose(b.who, at); } return k;
+            float left = k.great ? Between / 2 : right - Face_; OnHold(Flat(At(r, -left, 0, left + d + Between / 2, d + Under_), Clear), act, p => { if (p is { } at) Tell(Spot_(r), at, s.name, Cell(s.icon), own, s.text, b.who.Kit, k.great ? "100 mana" : b.who.Kit.rest.ToString("0.#") + " s", null); else Hush(); }); if (k.great) { var tap = r.GetChild(r.childCount - 1).GetComponent<Tap>(); tap.aim = (at, reads, already) => Drawn_(b.who, at, reads, already); tap.loose = at => Loose(b.who, at); } return k;
         }
     }
 
@@ -109,7 +109,7 @@ public partial class Hud
         if (leads != b.leads) { b.leads = leads; b.line.enabled = leads; } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 12 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
         if (h.Alive != b.stands) { b.stands = h.Alive; b.fallen.enabled = !h.Alive; b.face.Grey(h.Alive ? 0 : 1); b.face.color = h.Alive ? Color.white : new Color(.42f, .42f, .44f); b.strip.color = h.Alive ? Element(h.Kit).strip : new Color(.35f, .35f, .37f); }
         // Only where signs are a finger is caught; beside them it reaches what lies below.
-        Gather(h, b.signs, false); var all = b.signs.spots; float end = all.Count == 0 ? 0 : all[^1].at.xMax + 8; if (b.touch.raycastTarget != end > 0) b.touch.raycastTarget = end > 0; if (end > 0 && b.area.sizeDelta.x != end) b.area.sizeDelta = new Vector2(end, 50);
+        Gather(h, b.signs, false); var all = b.signs.spots; float end = all.Count == 0 ? 0 : all[^1].at.xMax + 8; if (b.touch.raycastTarget != end > 0) b.touch.raycastTarget = end > 0; if (end > 0 && b.area.sizeDelta.x != end) b.area.sizeDelta = new Vector2(end, 54);
         Paint(b.skill, !h.Alive ? Phase.Down : h.Wait > 0 ? Phase.Wait : Phase.Ready, h.Wait / h.Kit.rest, h.Wait); Paint(b.great, !h.Alive ? Phase.Down : h.Ready && !h.Casting ? Phase.Ready : Phase.Mana, h.Power, 0);
     }
 
@@ -161,7 +161,7 @@ public partial class Hud
 
     /// <summary>The panel with an explanation: a sign, a name, a text. The page of the hero and the fight each have one.</summary>
     class Pane { public RectTransform at; public CanvasGroup fade; public Slab line, disc, sign, behind; public Text name, clock; public Prose usual, thick; public Hud hud; public bool open; public Func<string> time;
-        public const float Wide = 470, Side = 26;
+        public const float Wide = 540, Side = 26;
         public Vector2 Say(string title, Rect part, Color tone, Passage t, string right = "") { name.text = title; name.color = line.color = disc.color = tone; clock.text = right; sign.part = part; sign.SetVerticesDirty(); usual.Say(t, hud.plain, false); thick.Say(t, hud.heavy, true); return new Vector2(Wide, 82 + t.high + 22); } }
     Pane NewPane(Transform on)
     {
@@ -181,7 +181,7 @@ public partial class Hud
     /// <summary>Opens the explanation beside the finger. right: a word in the upper right corner; time: the same, asked again all the time.</summary>
     void Tell(Rect word, Vector2 screen, string title, Rect sign, Color tone, string text, Kit kit, string right, Func<string> time)
     {
-        told ??= NewPane(fight); const float w = Pane.Wide - 2 * Pane.Side; var t = Passage.Lay(text, kit, w, 22, Prose.Ruler(plain, heavy, glass.scaleFactor), flat: true); var size = told.Say(title, sign, tone, t, right); told.time = time;
+        told ??= NewPane(fight); const float w = Pane.Wide - 2 * Pane.Side; var t = Passage.Lay(text, kit, w, Sized(22), Prose.Ruler(plain, heavy, glass.scaleFactor), flat: true); var size = told.Say(title, sign, tone, t, right); told.time = time;
         var at = Hint.Beside(Hint.Shrink(new Rect(0, 0, fight.rect.width, fight.rect.height)), size, OnFight(screen), word); told.at.sizeDelta = size; told.at.anchoredPosition = new Vector2(at.x, -at.y); told.at.gameObject.SetActive(true); Glaze(!told.open); told.open = true; telling = title;
     }
     RenderTexture frost;

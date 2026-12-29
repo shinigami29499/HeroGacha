@@ -58,30 +58,30 @@ public partial class Hud
     /// <summary>To another page, and back to this one from there.</summary>
     void Go(string page) { came[page] = open; Open(page); }
 
-    /// <summary>The page of this name, made anew: the way back and the name at the left, what the player has of these and the way home at the right.</summary>
+    /// <summary>The page of this name, made anew: the way back and the name at the left, what the player has of these and the way home at the right. Returns the board in the middle, on which the page stands.</summary>
     RectTransform Ledger(string name, string title, Action back, params Reward.Of[] money)
     {
         if (screens.TryGetValue(name, out var old)) { screens.Remove(name); Forget(name, ref old); }
         var all = Hall(name, out var root); screens[name] = root; TopBack(all, name + "back", title, back);
-        var way = At(all, 1762, 28, 118, 88); Flat(At(way, 0, 6, 118, 88), new Color(.1f, .1f, .18f, .25f)).Cut(20).Soft(18); Flat(At(way, 0, 0, 118, 88), Color.white).Cut(20); MenuSign(At(way, 35, 20, 48, 48), "home", Ink);
-        var finger = places[name + "home"] = At(way, -13, -28, 144, 144); OnTap(Flat(finger, Clear), ToHome);
-        float x = 1762 - 20 - money.Length * 232;
+        var way = At(all, PageW - 158, 28, 118, 88); Flat(At(way, 0, 6, 118, 88), new Color(.1f, .1f, .18f, .25f)).Cut(20).Soft(18); Flat(At(way, 0, 0, 118, 88), Color.white).Cut(20); MenuSign(At(way, 35, 20, 48, 48), "home", Ink);
+        var finger = places[name + "home"] = At(way, (118 - Finger) / 2, -28, Finger, Finger); OnTap(Flat(finger, Clear), ToHome);
+        float x = PageW - 158 - 24 - money.Length * 232;
         foreach (var what in money)
         {
             var r = At(all, x, 36, 212, 72); x += 232; Flat(At(r, 0, 5, 212, 72), new Color(.1f, .1f, .18f, .2f)).Capsule(36).Soft(14); Flat(At(r, 0, 0, 212, 72), Color.white).Capsule(36); Worth(r, 24, 16, 40, what);
             string n = Amount(Owned(what)); Word(At(r, 72, 0, 116, 72), n, (int)Mathf.Min(34, 34 * 116 / Wide(n, 34)), Ink, TextAnchor.MiddleRight, true, false);
         }
-        return all;
+        return Middle(all, 30);
     }
 
     /// <summary>Home, from any page. A story fight is left with that.</summary>
     void ToHome() { StoryRun.Quit(); came.Clear(); Open("home"); }
 
     enum Kind_ { White, Ink }
-    /// <summary>A white or a dark button with straight cut corners, in any size; the orange one is Orange. The whole of it takes the finger, never lower than 144. can: false shows it grey and it does nothing.</summary>
+    /// <summary>A white or a dark button with straight cut corners, in any size; the orange one is Orange. The whole of it takes the finger, never lower than Finger. can: false shows it grey and it does nothing.</summary>
     RectTransform Press(Transform on, float x, float y, float w, float h, string place, string text, Kind_ kind, Action act, bool can = true, float size = 40)
     {
-        float more = Mathf.Max(0, 144 - h) / 2, cut = h < 100 ? 18 : 24; var r = At(on, x, y - more, w, h + 2 * more); places[place] = r; var fill = !can ? Plate : kind == Kind_.Ink ? Ink : Color.white; if (can) OnTap(Flat(r, Clear), act);
+        float more = Mathf.Max(0, Finger - h) / 2, cut = h < 100 ? 18 : 24; var r = At(on, x, y - more, w, h + 2 * more); places[place] = r; var fill = !can ? Plate : kind == Kind_.Ink ? Ink : Color.white; if (can) OnTap(Flat(r, Clear), act);
         if (can) Flat(At(r, 0, more + 8, w, h), new Color(.1f, .1f, .18f, .25f)).Cut(cut).Soft(22);
         Flat(At(r, 0, more, w, h), fill).Cut(cut); if (can && kind == Kind_.White) Flat(At(r, 0, more, w, h), Hair).Cut(cut).Line(1.5f);
         if (text != "") Word(At(r, 0, more, w, h), text, (int)Mathf.Min(size, size * (w - 30) / Wide(text, size)), !can ? Lead : kind == Kind_.White ? Ink : Color.white, TextAnchor.MiddleCenter, true, false);
