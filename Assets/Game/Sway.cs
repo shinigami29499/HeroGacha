@@ -12,6 +12,9 @@ using UnityEngine;
 [DefaultExecutionOrder(200)]
 public partial class Sway : MonoBehaviour
 {
+    /// <summary>Seconds this picture takes, given by whoever shows the body outside the fight (Exhibit.cs); below 0: the time of the game.</summary>
+    public float Own = -1;
+
     class Strand
     {
         public Transform[] bone;
@@ -118,7 +121,7 @@ public partial class Sway : MonoBehaviour
     /// <summary>One picture of all strands: what the engine must tell (head, trunk, where each strand hangs) is read here, the sums run in a job that Burst compiles, the turns of the pieces are written back here.</summary>
     void Step()
     {
-        float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
+        float dt = Mathf.Min(Own < 0 ? Time.deltaTime : Own, 1 / 30f);
         if (dt <= 0 || strands.Count == 0) return;
         var carry = transform.localToWorldMatrix * before.inverse;
         // Most of a dash is left behind, so the hair streams. When she flips to the other side it goes along, or it would end up in front of the face.
@@ -139,7 +142,7 @@ public partial class Sway : MonoBehaviour
         if (!cape.IsCreated) cape = new(1, Allocator.Persistent);
         var job = new Mane
         {
-            pieces = pieces, locks = locks, now = now, last = last, local = local, seen = seen, noting = Proving ? 1 : 0, carry = carry, along = along, rush = rush, steps = steps, h = dt / steps, time = Time.time,
+            pieces = pieces, locks = locks, now = now, last = last, local = local, seen = seen, noting = Proving ? 1 : 0, carry = carry, along = along, rush = rush, steps = steps, h = dt / steps, time = Own < 0 ? Time.time : Time.unscaledTime,
             low = low, spine = spine, crown = crown, skull = crown + above * .09f, middle = crown + above * .15f, ahead = ahead, front = front, cape = cape, panes = panes, robed = robe ? 1 : 0, still = 1 - lies, flat = robe ? 0 : lies,          // middle: Skull
         };
         for (int k = 0, end; k < strands.Count; k = end)          // one rank at a time: a strand hangs where the one above it has just been turned to

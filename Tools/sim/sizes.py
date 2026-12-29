@@ -13,5 +13,5 @@ for n,u in up.items():
     v='%.6ff/%.6ff'%(z[n],z[u])
     b+=f'P(HumanBodyBones.{n},{v});' if n in('Spine','Chest','UpperChest','Neck','Head') else f'P(HumanBodyBones.Left{n},{v});P(HumanBodyBones.Right{n},{v});'
 g=open(S+'Game.cs',encoding='utf8').read()
-g=re.sub(r'^public class Joints:.*$',lambda m:'public class Joints:MonoBehaviour{public const float Legs=%gf,Feet=%gf,Hips=%gf;Animator a;public void Wake(){a=GetComponent<Animator>();}void P(HumanBodyBones b,float s){a.GetBoneTransform(b).localScale=Vector3.one*s;}public void Build(bool small){if(!small)return;%s}public void Fit(){}}'%(c['Legs'],c['Feet'],c['Hips'],b),g,flags=re.M)
+g=re.sub(r'^public class Joints:.*$',lambda m:'public class Joints:MonoBehaviour{public const float Legs=%gf,Feet=%gf,Hips=%gf;Animator a;public void Wake(){a=GetComponent<Animator>();}void P(HumanBodyBones b,float s){a.GetBoneTransform(b).localScale=Vector3.one*s;}public void Build(bool small){if(!small)return;%s}public void Fit(){}public void Settle(Animator body){Transform foot=body.GetBoneTransform(HumanBodyBones.LeftFoot),hips=body.GetBoneTransform(HumanBodyBones.Hips);float ankle=(foot.position.y-transform.position.y)*Feet;Build(true);hips.position-=Vector3.up*(foot.position.y-transform.position.y-ankle);}}'%(c['Legs'],c['Feet'],c['Hips'],b),g,flags=re.M)
 open(S+'Game.cs','w',encoding='utf8').write(g)

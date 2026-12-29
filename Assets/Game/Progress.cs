@@ -107,18 +107,26 @@ public static class Progress
         get
         {
             Load(); var team = new Job?[Amounts.Team.Length]; bool any = false; var list = doc.TryGetValue("team", out var t) ? t as List<object> : null;
-            for (int i = 0; list != null && i < team.Length && i < list.Count; i++) any |= (team[i] = Named(list[i])) != null;
+            for (int i = 0; list != null && i < team.Length && i < list.Count; i++) any |= (team[i] = Named(list[i]) is { } j && !Twice(team, i, j) ? j : null) != null;
             if (!any) for (int i = 0; i < team.Length; i++) team[i] = Amounts.Team[i];
             return team;
         }
         set
         {
             Load(); if (value == null) return; var list = new List<object>(); bool any = false;
-            for (int i = 0; i < Amounts.Team.Length; i++) { string name = i < value.Length && value[i] is { } j && Stands(j) ? keys[(int)j] : null; any |= name != null; list.Add(name); }
+            for (int i = 0; i < Amounts.Team.Length; i++) { string name = i < value.Length && value[i] is { } j && Stands(j) && !Twice(value, i, j) ? keys[(int)j] : null; any |= name != null; list.Add(name); }
             if (!any) return; doc["team"] = list; Keep();
         }
     }
 
+    /// <summary>Somebody of whom a team takes only one stands there already, before this place.</summary>
+    static bool Twice(Job?[] team, int place, Job hero) { if (Amounts.Single(hero)) for (int i = 0; i < place; i++) if (team[i] == hero) return true; return false; }
+    /// <summary>Puts a hero into a place of the team, or nobody. Whoever may stand there only once and stands elsewhere changes places.</summary>
+    public static void Seat(int place, Job? hero)
+    {
+        var team = Team; if (hero is { } one && Amounts.Single(one)) for (int i = 0; i < team.Length; i++) if (i != place && team[i] == one) team[i] = team[place];
+        team[place] = hero; Team = team;
+    }
     /// <summary>The place in the team of the hero with this number among those who take the field.</summary>
     public static int Slot(int number) { var team = Team; for (int i = 0; i < team.Length; i++) if (team[i] != null && number-- == 0) return i; return 0; }
     /// <summary>The team as the fight takes it: the empty places left out.</summary>

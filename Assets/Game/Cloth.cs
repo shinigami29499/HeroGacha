@@ -9,6 +9,9 @@ using UnityEngine;
 [DefaultExecutionOrder(210)]
 public partial class Cloth : MonoBehaviour
 {
+    /// <summary>Seconds this picture takes, given by whoever shows the body outside the fight (Exhibit.cs); below 0: the time of the game.</summary>
+    public float Own = -1;
+
     class Limb { public Transform a, b; public float radius, longer; }
 
     class Sheet
@@ -57,7 +60,7 @@ public partial class Cloth : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Mathf.Min(Time.deltaTime, 1 / 30f);
+        float dt = Mathf.Min(Own < 0 ? Time.deltaTime : Own, 1 / 30f);
         if (dt <= 0) return;
         var carry = transform.localToWorldMatrix * before.inverse;
         bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0;

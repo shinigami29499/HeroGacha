@@ -6,7 +6,7 @@ public static class HolyDress
 {
     static readonly Dictionary<Material, Material> sewn = new();
 
-    public static void Wear(Fighter who)
+    public static void Wear(Component who)
     {
         foreach (var r in who.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { var all = r.sharedMaterials; for (int i = 0; i < all.Length; i++) if (all[i]) all[i] = Sewn(all[i]); r.sharedMaterials = all; }
     }
