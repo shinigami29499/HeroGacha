@@ -44,7 +44,7 @@ The music line stays true.
 The owner: "write sound track. use google flow . u can use at least flow credit music. i think i have 3k . if not just use 50% of what it is now". Confirmed: `Teams/confirmed/soundtrack.md` (read the balance first, spend at most half, buy nothing).
 
 - **Where:** the music is made in Google Flow Music, `https://www.flowmusic.app/`, which has its own credits. The connected Chrome is on the company machine, whose proxy blocks it; do not get round that there. The built-in browser on this PC loads it.
-- **Status:** waiting for the owner to sign in there. Nothing has been spent and nothing downloaded. Google Flow (pictures) shows 240 credits, reset 6 January; that is a different balance and is not used.
+- **Status:** signed in by the owner, 30 December. **Balance before anything was made: 3590 credits (plan shown: Starter). At most 1795 may be spent: stop when 1795 are left.** Google Flow (pictures) shows 240 credits, reset 6 January; that is a different balance and is not used.
 - **Licence, read 30 December:** the pricing page says Flow Music is under the Google Terms of Service and the Generative AI Prohibited Use Policy, and "Google doesn't claim ownership of original content you create". The terms forbid passing AI output off as made by a person, so `ASSETS.md` says the music is made with AI.
 
 **Track plan.** All instrumental, no artist or work named. Theme: betrayal, lies, broken, beauty; either very quiet or overwhelming. Make the title first and base the others on its melody where the site allows it.
