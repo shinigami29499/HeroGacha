@@ -279,12 +279,19 @@ public class Fx : MonoBehaviour
         }
     }
 
-    /// <summary>A heavy attack lands because nobody broke it: dust rolls out to the rim of its ring, stones jump.</summary>
-    public static void Heavy(Vector3 foot, float reach = 3)
+    /// <summary>A heavy attack lands because nobody broke it (owner, 29 December 2026: "the giant monster slam feel no power"). All in the picture of the blow: the game holds for an instant, the picture is thrown down, the floor gives way and cracks,
+    /// stones jump, a wave of dust runs out to the rim of its ring with a second one behind it, and dust is blown up along the way. giant: all of it larger.</summary>
+    public static void Heavy(Vector3 foot, float reach = 3, bool giant = false)
     {
-        if (!one) return; foot.y = .03f; FollowCam.Kick(.30f, .24f); Splinters(foot, Seal, 1.3f, 12); if (one.roll) one.StartCoroutine(one.Rolls(foot, reach / 3.6f)); else Dust(foot, Vector3.up, 14);
+        if (!one) return; foot.y = .03f; float size = giant ? 1.35f : 1;
+        Slow(.05f, giant ? .11f : .07f); FollowCam.Kick(giant ? .55f : .38f, giant ? .44f : .30f);
+        Crater.Dig(foot, .85f * size, 0);
+        for (int i = 0; i < 4; i++) { float w = i * 1.571f + .6f; Marks.Put(Marks.Kind.Cracks, foot + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w) * .8f) * (reach * .42f), .50f * size); }
+        Splinters(foot, Seal, 1.5f * size, giant ? 26 : 18);
+        for (int i = 0; i < 12; i++) { float w = i * .524f; var out_ = new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)); Dust(foot + out_ * (reach * (i % 2 == 0 ? .34f : .62f)), out_ * 2.4f, giant ? 3 : 2); }
+        if (one.roll) { one.StartCoroutine(one.Rolls(foot, reach / 3.6f)); one.StartCoroutine(one.Rolls(foot, reach / 6, .14f)); } else Dust(foot, Vector3.up, 14);
     }
-    IEnumerator Rolls(Vector3 foot, float size) { var bump = new MaterialPropertyBlock(); float own = Random.Range(0, 50f); for (float t = 0; t < Rush; t += Time.deltaTime) { float w = t / Rush; bump.SetVector(Life, new Vector4(w, size * (.5f + 3.1f * (1 - Mathf.Pow(1 - w, 2.2f))), own, 1)); Graphics.DrawMesh(roll, Matrix4x4.Translate(foot), surge, 0, null, 0, bump, false, false); yield return null; } }
+    IEnumerator Rolls(Vector3 foot, float size, float after = 0) { if (after > 0) yield return new WaitForSeconds(after); var bump = new MaterialPropertyBlock(); float own = Random.Range(0, 50f); for (float t = 0; t < Rush; t += Time.deltaTime) { float w = t / Rush; bump.SetVector(Life, new Vector4(w, size * (.5f + 3.1f * (1 - Mathf.Pow(1 - w, 2.2f))), own, 1)); Graphics.DrawMesh(roll, Matrix4x4.Translate(foot), surge, 0, null, 0, bump, false, false); yield return null; } }
 
     IEnumerator Crowning(Vector3 foot, float to, float size, float life) { float own = Random.Range(0, 50f); for (float t = 0; t < life; t += Time.deltaTime) { Thrust.Crown(foot, to, size, t / life, own); yield return null; } }
     /// <summary>One of the three small pillars round the slam of her dragon, in the same fire as its ground wave.</summary>
@@ -576,6 +583,7 @@ public class Fx : MonoBehaviour
     /// <summary>A blow lights up the figures and the ground. It swells and fades softly and never jumps: with five heroes hitting at once, hard flashes would flicker, which hurts the eyes and can be dangerous.</summary>
     void Light(Vector3 at, Color tone, float strength, float size, float life, float dark)
     {
+        var glow = Color.Lerp(tone, Warm(tone), .5f); Glows.Flash(at + Vector3.up * .15f, size * .55f, glow / Mathf.Max(.01f, glow.maxColorComponent), Mathf.Min(strength, 1.5f) * .75f, life);
         strength = Mathf.Min(strength, 1.5f) * .5f; if (strength < lampWant * .7f) return; lampWant = strength; shadeWant = Mathf.Max(shadeWant, dark > .4f ? .22f : 0);
         if (lamp < .08f) { lampAt = at; lampSize = size; } lampGoal = at; sizeGoal = size; Shader.SetGlobalColor(FlareTone, Color.Lerp(tone, Warm(tone), .5f));
     }
@@ -583,7 +591,7 @@ public class Fx : MonoBehaviour
 
     void Glimmer()
     {
-        float dt = Blaze.Real; lamp = Mathf.Lerp(lamp, lampWant, 1 - Mathf.Exp(-9 * dt)); lampWant = Mathf.MoveTowards(lampWant, 0, dt * 1.1f); shade = Mathf.Lerp(shade, shadeWant, 1 - Mathf.Exp(-4 * dt)); shadeWant = Mathf.MoveTowards(shadeWant, 0, dt * .25f);
+        float dt = Blaze.Real; Glows.Step(dt); lamp = Mathf.Lerp(lamp, lampWant, 1 - Mathf.Exp(-9 * dt)); lampWant = Mathf.MoveTowards(lampWant, 0, dt * 1.1f); shade = Mathf.Lerp(shade, shadeWant, 1 - Mathf.Exp(-4 * dt)); shadeWant = Mathf.MoveTowards(shadeWant, 0, dt * .25f);
         lampAt = Vector3.Lerp(lampAt, lampGoal, 1 - Mathf.Exp(-9 * dt)); lampSize = Mathf.Lerp(lampSize, sizeGoal, 1 - Mathf.Exp(-9 * dt)); var cam = Camera.main; if (!cam) return;
         var v = cam.WorldToViewportPoint(lampAt) * 2 - Vector3.one; var pan = Shader.GetGlobalVector("_Pan"); Shader.SetGlobalVector(HotAt, new Vector4(lampAt.x, lampAt.y, lampAt.z, lampSize * .75f));
         Shader.SetGlobalVector(Flare, new Vector4(v.x * pan.z, v.y * pan.w + pan.y - .3f, lamp, lampSize * .9f)); Shader.SetGlobalFloat(Dim, shade);

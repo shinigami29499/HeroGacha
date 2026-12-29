@@ -11,8 +11,8 @@ public partial class Hud
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void NoSkill() => skillBack = null;
 
     /// <summary>In the order of the page of the hero: the skill, the ultimate, the two passives, the passive of the class. Evamor has no skill: her ultimates come first.</summary>
-    static List<Skill> Told(Kit k) { var all = k.Cools ? new List<Skill> { k.Active, k.Ultimate, k.First, k.Other } : new List<Skill> { k.Ultimate, k.First, k.Active, k.Other }; if (k.Ultimate2 != null) all.Insert(1, k.Ultimate2); if (k.Own != null) all.Add(k.Own); return all; }
-    static bool Greater(Kit k, Skill s) => s == k.Ultimate || s == k.Ultimate2;
+    static List<Skill> Told(Kit k) { var all = k.Cools ? new List<Skill> { k.Active, k.Ultimate, k.First, k.Other } : new List<Skill> { k.Ultimate, k.First, k.Active, k.Other }; all.Remove(null); if (k.Own != null) all.Add(k.Own); return all; }
+    static bool Greater(Kit k, Skill s) => s == k.Ultimate;
     static string Kind(Kit k, Skill s) => Greater(k, s) ? "ULTIMATE" : s == k.Active && k.Cools ? s.auto ? "AUTO SKILL" : "SKILL" : s.tag.ToUpperInvariant();
     static bool Plays(Job job, string name) => Playground.Actions(job).Exists(a => a.name == name);
 
@@ -32,7 +32,7 @@ public partial class Hud
             if (on) { Flat(At(r, 0, 5, RowW, High), new Color(.1f, .1f, .18f, .3f)).Round(26).Soft(20); Flat(At(r, 0, 0, RowW, High), Ink).Round(26); }
             SkillTile(r, 22, 24, 120, k, s);
             var (rows, size) = Named(s.name, 31, RowW - 182); float y = (High - rows.Count * size * 1.14f - 30) / 2; foreach (string part in rows) { Word(At(r, 162, y, RowW - 182, size * 1.14f), part, (int)size, on ? Color.white : Ink, thick: true, dark: false); y += size * 1.14f; }
-            string kind = Kind(k, s); Word(At(r, 162, y + 4, RowW - 182, 26), kind, (int)Mathf.Min(21, 21 * (RowW - 182) / Wide(kind, 21)), on ? Pale : Lead, thick: true, dark: false);
+            string kind = Kind(k, s); Word(At(r, 162, y + 4, RowW - 168, 26), kind, (int)Mathf.Min(21, 21 * (RowW - 168) / Wide(kind, 21)), on ? Pale : Lead, thick: true, dark: false);
             OnTap(Flat(At(r, 0, 0, RowW, High), Clear), () => { if (n != skillAt) ShowSkill(n); });
         }
 
@@ -70,21 +70,36 @@ public partial class Hud
         void Say(RectTransform on, float x, float y, Passage p) { foreach (bool thick in new[] { false, true }) { var r = At(on, x, y, p.wide, p.high); var letters_ = r.gameObject.AddComponent<Prose>(); letters_.Say(p, thick ? heavy : plain, thick); letters_.raycastTarget = false; } }
     }
 
-    /// <summary>The picture of a skill as a square; the passive of a class has a sign instead.</summary>
+    /// <summary>The picture of a skill as a square.</summary>
     void SkillTile(RectTransform on, float x, float y, float s, Kit k, Skill skill, string page = "skill", float round = 0)
     {
-        var r = At(on, x, y, s, s); if (Whom_(k) >= 0) { SpiritTile(r, s, k, skill, round > 0 ? round : s > 200 ? 30 : 26); return; } int i = Array.IndexOf(k.skills, skill);
-        if (i >= 0) { Late(page, Draw(r, null, new Rect(0, 0, 1, 1), Color.white).Round(round > 0 ? round : s > 200 ? 30 : 26), k, "skill" + i, () => OldSkill(skill, 1)); return; }
-        var e = Element(k); bool light = e.sign == "light"; Flat(r, light ? new Color(.97f, .82f, .47f) : e.sign == "water" ? e.strip : new Color(.94f, .478f, .11f)).Round(round > 0 ? round : 26); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
+        var r = At(on, x, y, s, s); if (round <= 0) round = s > 200 ? 30 : 26;
+        if (OfClass(skill)) { ClassTile(r, s, round); return; }
+        if (Whom_(k) >= 0) { SpiritTile(r, s, k, skill, round); return; }
+        int i = Array.IndexOf(k.skills, skill);
+        if (i >= 0) { Late(page, Draw(r, null, new Rect(0, 0, 1, 1), Color.white).Round(round), k, "skill" + i, () => OldSkill(skill, 1)); return; }
+        var e = Element(k); bool light = e.sign == "light"; Flat(r, light ? new Color(.97f, .82f, .47f) : e.sign == "water" ? e.strip : new Color(.94f, .478f, .11f)).Round(round); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
     }
 
-    // The painted squares of Evamor in the order of each kit, the second ultimate last (Cards/evamor/<name>.png, made by the design lead). Each stands for one skill, whoever shows it.
-    static readonly string[] OfEva = { "step", "breath", "turned", "veil" }, OfMor = { "arrow", "breath", "slip", "call" }, OfWolf = { "trail", "fang", "smoke", "night", "howl" }, OfSpear = { "descent", "steady", "guard", "wings", "star" }, OfBow = { "descent", "aim", "far", "wings", "star" };
+    static bool OfClass(Skill s) => s.tag.EndsWith(" passive");          // "Warrior passive" and the like; a passive of one hero is only "Passive"
+    /// <summary>The one picture of the passive of a class, the same for every hero (owner, 29 December 2026): Cards/passive.png, or while there is none a gold star on a dark plate.</summary>
+    Slab ClassTile(RectTransform r, float s, float round)
+    {
+        const string f = "Cards/passive"; if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); if (t) return Draw(r, t, new Rect(0, 0, 1, 1), Color.white).Round(round);
+        Flat(r, new Color(.20f, .18f, .28f)).Foot(new Color(.07f, .06f, .11f)).Round(round); var star = Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), "supporter", Gold); star.part = Star; return star;
+    }
+
+    // The painted squares of Evamor (Cards/evamor/<name>.png, made by the design lead), by the name of the skill, so that a skill may move to another place in its kit.
+    static readonly Dictionary<string, string> Squares = new()
+    {
+        ["Unseen Step"] = "step", ["Shared Breath"] = "breath", ["Turned Blade"] = "turned", ["Black Veil"] = "veil", ["Follow My Arrow"] = "arrow", ["Slip Away"] = "slip", ["Call Her Down"] = "call",
+        ["Red Trail"] = "trail", ["Made of Smoke"] = "smoke", ["Moonless Night"] = "night", ["Howl of Grief"] = "howl", ["Descent"] = "descent", ["Guarding Light"] = "guard", ["Under Her Wings"] = "wings", ["Falling Star"] = "star", ["Far Light"] = "far", ["At Your Side"] = "rally",
+    };
     /// <summary>The square of a skill of Evamor: its painting, or while there is none its sign on a dark plate. Never the picture of another hero.</summary>
     Slab SpiritTile(RectTransform r, float s, Kit k, Skill skill, float round)
     {
-        var names = k == Kit.MorPair ? OfMor : k == Kit.Wolf ? OfWolf : k == Kit.Spear ? OfSpear : k == Kit.Bow ? OfBow : OfEva; int i = skill == k.Ultimate2 ? 4 : Array.IndexOf(k.skills, skill); Texture t = null;
-        if (i >= 0 && i < names.Length) { string f = "Cards/evamor/" + names[i]; if (!drawn.TryGetValue(f, out t)) drawn[f] = t = Resources.Load<Texture>(f); }
+        if (OfClass(skill)) return ClassTile(r, s, round); Texture t = null;
+        if (Squares.TryGetValue(skill.name, out var name)) { string f = "Cards/evamor/" + name; if (!drawn.TryGetValue(f, out t)) drawn[f] = t = Resources.Load<Texture>(f); }
         if (t) return Draw(r, t, new Rect(0, 0, 1, 1), Color.white).Round(round); Flat(r, new Color(.27f, .24f, .38f)).Foot(new Color(.08f, .07f, .12f)).Round(round); return Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, Color.white);
     }
 

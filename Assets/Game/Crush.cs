@@ -6,9 +6,10 @@ public partial class Foe
 {
     public const float CrushWind = 2.6f, CrushWide = 3, CrushEvery = 7;          // seconds, metres, seconds from the end of one to the next
     public const float CrushPart = .60f, CrushGiant = .85f;                      // share of full health: of a warrior, of a giant
-    public const int CrushStacks = 50; public const float CrushOpen = 6, CrushMana = .60f;        // interrupted: stacks of less defense, for so many seconds; mana for the hero who did it
+    public const int CrushStacks = 5; public const float CrushOpen = 6, CrushMana = .60f;        // interrupted: stacks of less defense, for so many seconds; mana for the hero who did it
     const float CrushFirst = 4, EldestWide = 4, EldestEvery = 5, Hale = .55f, Patience = 2;          // seconds into a round; the Eldest's own; so much of its health whoever begins still has; seconds after which one hero inside is enough
-    const float Swallow = .10f, SwallowSize = .05f; public const int SwallowMost = 6, SwallowStacks = 15;          // the Lantern Eater, for every light: health, size; how many count, stacks of attack for each
+    const float Swallow = .10f, SwallowSize = .05f; public const int SwallowMost = 6, SwallowStacks = 2;          // the Lantern Eater, for every light: health, size; how many count, stacks of attack for each
+    const float CrushLeaps = 1.9f;          // seconds into the wind-up: the take-off of its jump
     static readonly Strike Crush = new() { name = "hit3", pose = "crush", windup = CrushWind, hold = .40f, recover = .70f, freeze = .12f, stay = true, weight = 3, art = Art.Crush };
 
     float crushed_; int ring_; bool crushing; static float next; static int for_;          // next: when the next one may begin; for_: the round that is counted for; crushed_: seconds since this one began
@@ -42,7 +43,8 @@ public partial class Foe
         if (crushing)
         {
             if (move == null && crushed_ > .1f) { Lower(false); return false; }          // over, or taken away by a check
-            crushed_ += dt; if (ring_ != 0 && !landed_) { Areas.Move(ring_, transform.position); Areas.Grow(ring_, Mathf.Min(raised / CrushWind, .999f)); } Safe = false; Tick(Vector3.zero); return true;
+            crushed_ += dt; if (crushed_ >= CrushLeaps && crushed_ - dt < CrushLeaps && !landed_) { Fx.Rolled(transform.position); FollowCam.Kick(.06f); }          // it leaves the floor (the Motion lead's move): dust and a small shake
+            if (ring_ != 0 && !landed_) { Areas.Move(ring_, transform.position); Areas.Grow(ring_, Mathf.Min(raised / CrushWind, .999f)); } Safe = false; Tick(Vector3.zero); return true;
         }
         if (Tame || Dummy || Passer || job != Job.Warrior || !Arena.Fighting || Arena.Round < Trial.Now.crushFrom) return false;
         // The fight has one clock for all: a steady beat the player can learn, however fast the enemies fall. A giant comes before everybody else.
@@ -79,7 +81,7 @@ public partial class Foe
     /// <summary>Nobody has stopped it.</summary>
     void Crash()
     {
-        landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide); Sound.Play(Cue.CrushLands); Sound.Shiver(80, 200); bool took = false; float share = Giant ? CrushGiant : CrushPart;
+        landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide, Giant); Sound.Play(Cue.CrushLands); Sound.Shiver(80, 200); bool took = false; float share = Giant ? CrushGiant : CrushPart;
         foreach (var h in Hero.Team.ToArray()) if (h.Alive && Flat(h.transform.position - at).magnitude < RingWide && h.Crushed_(this, share)) { took = true; CrushedHeroes++; }
         if (Trial.Now.eater) { Trial.Swallowed++; if (Trial.Swallowed <= SwallowMost) FollowCam.Include(Trial.Light, 1.2f); if (Giant) { if (Trial.Swallowed <= SwallowMost) Lanterns.Swallow(Lanterns.Flame(SwallowMost - Trial.Swallowed), transform); Feed(1); } }
     }
@@ -101,7 +103,7 @@ public partial class Hero
     public bool Crushed_(Foe by, float share)
     {
         if (casting || unhurt > 0 || Piercing) return false; Unrush(); evade = ward = -1; roll = 0; veil = 0; Safe = false; if (Guarding) { guard = -1; Barrier = 0; }
-        float loss = maxHealth * share * (Sheltered ? 1 - Celeste.SanctuaryStacks / 100f : 1); if (Trial.Now.gentle) loss = Mathf.Min(loss, Mathf.Max(0, Health - 1));
+        float loss = maxHealth * share * (Sheltered ? 1 - Celeste.SanctuaryStacks * StackWorth / 100f : 1); if (Trial.Now.gentle) loss = Mathf.Min(loss, Mathf.Max(0, Health - 1));
         Take(by, new Fighter.Strike { name = "crush", damage = loss / Mathf.Max(.01f, Open * by.Dealt), force = 9, heavy = true, freeze = .16f, push = 5, weight = 3 }, Drawn + Vector3.up * .8f); return true;
     }
 }

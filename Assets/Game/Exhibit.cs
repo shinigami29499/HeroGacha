@@ -13,10 +13,10 @@ public class Exhibit : MonoBehaviour
     public const float Rate = 30;
 
     /// <summary>One hero at this place of the world. Evamor is one object with both sisters under it. Null while no fight is loaded, because the bodies come from there.</summary>
-    public static Exhibit Make(Job job, Vector3 at)
+    public static Exhibit Make(Job job, Vector3 at, Hero.Half half = Hero.Half.None)          // half: only this sister of Evamor
     {
         var root = new GameObject("Exhibit " + job); root.SetActive(false); root.transform.position = at; var e = root.AddComponent<Exhibit>(); e.Job = job;
-        bool two = job == Job.Supporter && Hero.OwnBodies; bool made = two ? e.Add(job, Hero.Half.Eva, new Vector3(.36f, 0, -.10f)) && e.Add(job, Hero.Half.Mor, new Vector3(-.36f, 0, .20f)) : e.Add(job, Hero.Half.None, Vector3.zero);
+        bool two = job == Job.Supporter && half == Hero.Half.None && Hero.OwnBodies; bool made = two ? e.Add(job, Hero.Half.Eva, new Vector3(.36f, 0, -.10f)) && e.Add(job, Hero.Half.Mor, new Vector3(-.36f, 0, .20f)) : e.Add(job, half, Vector3.zero);
         if (!made) { DestroyImmediate(root); return null; }
         root.SetActive(true); return e;
     }
@@ -47,8 +47,8 @@ public class Exhibit : MonoBehaviour
         {
             body = GetComponent<Animator>(); body.enabled = false; body.applyRootMotion = false; neck = body.GetBoneTransform(HumanBodyBones.Neck); head = body.GetBoneTransform(HumanBodyBones.Head); headRest = Quaternion.Inverse(transform.rotation) * head.rotation;
             poser = new Poser(body); joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake();
-            foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("Cloth_Cape_")) { hers = new HealerBody(body, poser) { Step_ = 0, Eye = all.Eye }; poser.Staff = true; break; }
-            poser.Size(true); if (hers != null) joints.Settle(body); else if (job == Job.Healer) HolyDress.Wear(this);
+            if (HealerBody.Fits(this)) { hers = new HealerBody(body, poser) { Step_ = 0, Eye = all.Eye }; poser.Staff = true; }
+            poser.Bare = job == Job.Warrior; poser.Size(true); if (hers != null) joints.Settle(body); else if (job == Job.Healer) HolyDress.Wear(this);
             skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); own = Fighter.Copies(skins, out _);
             foreach (var r in skins) if (r is SkinnedMeshRenderer { sharedMesh: { } m } s) { s.forceMeshLod = (short)Mathf.Min(2, m.lodCount - 1); r.enabled = false; }          // as light as everybody but the leader in the fight; hidden until it stands
             Fighter.Round(skins, true); if (poser.Blade != null) poser.Blade.Step = 0;
@@ -80,7 +80,7 @@ public class Exhibit : MonoBehaviour
             foreach (var (bone, at, turn) in stands) bone.SetLocalPositionAndRotation(at, turn);
             bool blade = poser.Blade != null; float t = clock, glad = cheer < 0 ? 0 : cheer < Up ? cheer / Up : cheer < Up + Held ? 1 : 1 - (cheer - Up - Held) / Down; glad = Mathf.SmoothStep(0, 1, glad); float breath = .5f + .5f * Mathf.Sin(t * 2.6f);
             if (hers != null) calm = HealerMoves.Stand(t); else if (poser.Spirit != null) EvamorMoves.Stands(!poser.Spirit.Archer, breath, calm); else if (blade) Pose.Mix(LielleMoves.Stance.At(true), LielleMoves.Low.At(true), breath, calm); else if (job == Job.Warrior) Poses.Bounce(t * .8f, calm); else Pose.Mix(Poses.Guard, Poses.Sink, breath, calm);
-            var p = calm; if (glad > 0) p = Pose.Mix(calm, hers != null ? HealerMoves.Calm["lift"] : poser.Spirit != null ? poser.Spirit.Archer ? EvamorMoves.MorWon : EvamorMoves.EvaWon : blade ? LielleMoves.Won.At(true) : Poses.Cheer, hers != null ? glad * .75f : glad, shown);
+            var p = calm; if (glad > 0) p = Pose.Mix(calm, hers != null ? HealerMoves.Calm["lift"] : poser.Spirit != null ? poser.Spirit.Archer ? EvamorMoves.MorWon : EvamorMoves.EvaWon : blade ? LielleMoves.Won.At(true) : Poses.Salute(t, new Pose()), hers != null ? glad * .75f : glad, shown);
             if (blade) poser.Blade.Step = dt; if (poser.Spirit != null) { poser.Spirit.Step = dt; poser.Spirit.Shown = glad < .1f; poser.Spirit.Near = all.Eye ? -all.Eye.transform.forward : Vector3.back; } if (hers != null) { hers.Step_ = dt; hers.Clock = t; hers.Eye = all.Eye; }
             poser.Apply(p, 1, 0); if (hers != null) hers.Lay(p); else Look(t, glad, blade);
             joints.Fit(); hers?.Keep(); poser.Blade?.Keep(); poser.Spirit?.Keep(true); if (mood) mood.Shown = glad > .3f ? Fighter.Mind.Joy : Fighter.Mind.Calm;

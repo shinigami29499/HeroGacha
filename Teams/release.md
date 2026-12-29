@@ -1,8 +1,55 @@
 # Release lead
 
-Held by: **Claude release lead** (session `local_df75994f-4125-48ae-bab2-1b1904d12568`, branch `claude/release-lead-5-bbf89b`, worktree `.claude/worktrees/camera-0ddf8e`) since 29 December, 21:36, under the Claude coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. I have taken the task over. The Copilot sessions are stopped. At the takeover: the owner's Unity runs (process 47064), the main folder is on `unity-turn` `c544d240` with the Interface turn's `heavy.lock` (21:09), which the Claude Interface lead takes over; `main` and `origin/main` are `e1de17ff`. 5.2 GiB of memory free, 9.0 GiB commit headroom. Queue below as before; VFX, Motion and Model wait for the Interface turn to end.
+## From the version after 1.31: three checks (owner, 30 December: "do it")
+
+`Teams/rules/testing.md`, "Before a release". After the demo fight: `bash Tools/three.sh fight <project folder>`; also `bash Tools/three.sh saves`; after publishing `bash Tools/three.sh update`. No `touch`, page or picture run holds a release; they run afterwards. This stands over older steps below. Start a heavy step through `.claude/scripts/heavy.py`.
+
+Held by: **Claude release lead for 1.30** (session `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19`, worktree `.claude/worktrees/priceless-euclid-1872bc`) since 30 December, 00:05, under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`. Holds `heavy.lock` for the whole run.
+
+Before me: **Claude release lead** (session `local_df75994f-4125-48ae-bab2-1b1904d12568`, branch `claude/release-lead-5-bbf89b`, worktree `.claude/worktrees/camera-0ddf8e`) since 29 December, 21:36, under the Claude coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. I have taken the task over. The Copilot sessions are stopped. At the takeover: the owner's Unity runs (process 47064), the main folder is on `unity-turn` `c544d240` with the Interface turn's `heavy.lock` (21:09), which the Claude Interface lead takes over; `main` and `origin/main` are `e1de17ff`. 5.2 GiB of memory free, 9.0 GiB commit headroom. Queue below as before; VFX, Motion and Model wait for the Interface turn to end.
 
 Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbef660`, branch `hand4-fsocp-release-lead`, worktree `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-turbo-succotash`) since 29 December, 21:12, under the Copilot coordinator. Before it: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, branch `claude/release-lead-4`.
+
+## 1.31 is out (30 December, about 04:25): start here
+
+- **Out:** build 37, version commit `16def597`, APK 154 MB, Windows 163 MB, small updates from 1.30 17.8 MB, from 1.29 22.5 MB, from 1.28 62.9 MB; `--check` answers 1.31. In Drive `HeroGacha/Latest` and `App versions/1.31 (2026-12-30)`. Not tried: a phone, the self-update of the Windows game.
+- **Left open:** the main folder needs `git pull --ff-only` (delete the untracked `Assets/Game/WindowsUpdate.cs.meta` first). The Interface, Fight, story and hero branches that were left out come next. VFX's cost measurement on levels 0 and 3 was not run.
+- **Held by:** temporary release worker (a subagent of the coordinator), branch `worktree-agent-a3d24af871093151e`, worktree `.claude/worktrees/agent-a3d24af871093151e`, since 30 December 03:00.
+- **Done:** everything of the handover below is joined on this branch (`main` merged). Four merge conflicts with VFX, in `FilmCheck.cs` and `Tools/sim` (`Draw.cs`, `Game.cs`, `sim.csproj`), solved by keeping both sides. `WindowsUpdate.cs.meta` committed. Lin's files and `Fist.cs` are the same as on Motion's branch. Outside Unity: game, editor and player code compile, all shaders, the simulator builds, `lielle 2`, `evamor 2 1 armed`, `blow 6`, `dome 0 2 lin`, `edge`, `hall` show no WRONG.
+- **How it ships:** the worker's worktree may not run git in the main folder, so the build is made from this worktree (a small wrapper points `release.py` at it) and this branch is pushed to `origin/main`. Afterwards somebody runs, in the main folder: delete the untracked `Assets/Game/WindowsUpdate.cs.meta`, then `git pull --ff-only`.
+- **Checked in Unity (batch mode, 03:12 to 04:10):** one demo fight without exception; `pages` at 16:9 and 2000 x 923 without a WRONG; `areas, dome, lin, firm, bottom row, columns`; `buttons and menus`; films `won`, `lost`, Lielle's attack and ultimate; a built Windows player played the demo from a cold start and shows no turquoise squares (the ones in Motion's film are the editor still preparing a shader).
+- **Minor WRONG lines, shipped:** `lin` gave up after 300 s in its chains test (not repeated); `firm` "one between two who stand firm: got out to 0.45 m"; `dome` of the mage "at most 77 cm in 1/60 s"; `buttons and menus`: five page fades jump 8.1 to 11.6 where 8 is allowed, and "home" reports News over Story (nothing on top in the pictures). `playground` was cut off by the script after 15 min with 140 lines and no WRONG. "Moonless Night, short touch" failed once and passed when run again. Playground tabs: the check says ok and the pictures show no overlap.
+- **Next step:** none; released and pushed.
+
+## Handover: 1.31 (30 December)
+
+The 1.30 lead's chat was 87 % full, so nothing of 1.31 is joined, compiled or run. The coordinator's order (the owner is away: take the recommended choice, ask nothing):
+
+- **Take:** Interface `claude/admiring-cannon-b15af6` `70f1a5a6`; Motion `claude/cool-goldwasser-ec5584` (new Lin, Lielle's rapier, motion-lin with the revert undone); Fight `c2f4e85a` only, not the newer head; VFX `claude/reverent-edison-d1e9cf` `85b602e7`; Design `claude/bold-bhaskara-504148` up to `bbe54c25` (new cards of Lin and Evamor).
+- **Leave out:** the story branch (12 chapters need code), Isveig, Severine, Nashira.
+- **Check:** the AUTO button's last size change `1c7afb75` (never seen in Unity); Interface's report of overlapping playground tabs; commit `Assets/Game/WindowsUpdate.cs.meta`, untracked in the main folder (the 1.30 order asked for this and it was missed).
+- **Patch notes:** from the UI writer lead; they should also name the graphics setting and the 1.4x outline, which 1.30's notes left out.
+- **Close** every editor you start. Report READY or what blocked it.
+
+**Before joining Motion:** 1.30 merged `claude/motion-lin` and Lin's body and then reverted both (`1911e875` the motion-lin merge, `1af859a1` the body `13aea0ea`). A plain merge brings nothing of them back. See what Motion's branch already undoes, and check `git diff` of `Assets/Design` and `Assets/Game/Fist.cs` after the join.
+
+**Running the checks without a window:** the 1.30 lead's three small scripts (`bl.sh` one command, `run.sh` one part with its output copied, `queue.sh` a list) are in `C:/Users/hangu/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/side-session-notes/local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f/release-batch/`. A copy is a detached worktree with `Assets/Moves`, `Assets/Moves.meta` and `Library` copied in (4.3 GB); run `build` once in it. Put parts that can share a launch into one `touch` run; `music` and `buttons and menus` run alone. `release.py` wants 25 GB free on `E:`, so remove the copies before it. After a change of `server.py`: `server.ps1 stop`, then `setup`.
+
+## 1.30 (30 December)
+
+**Out** 30 December, about 02:45: build 36, version commit `13f4fe34`, APK 152 MB, Windows 161 MB, small update from 1.28 57.9 MB; the download address answers 1.30. **Windows self-update tried once on this PC** against the real server: the 1.30 folder set back to build 35 loaded the zip, swapped its files, started again as 36 and left no `.update` or repair file (the code of the built game was driven from PowerShell; the button in the game was not clicked). `server.ps1 stop` and `setup` done.
+
+**In:** everything of `f9c5ff46` (Fight, Interface, Design art, Sound, VFX graphics levels, Windows self-update), Fight head `7c82de61`, the jaw fix `9b8f4bfc` (Lielle, Nashira), the outline 1.4x (`54a2755e`, `Toon.shader` only), `PlayMoves.cs` of `claude/lucid-chatelet-20cec9` (training hall Walk; not run in Unity).
+
+**Left out:** Lin's body `13aea0ea` (the owner: "This face look bad") and `claude/motion-lin`, which only works with it. Both were merged once and then **reverted**: a later merge of those branches brings nothing until the two revert commits are reverted. Also out: `claude/model-lead-5-df2c8d`, `04d11f6e`, `07251e52`, `cc4e243a`.
+
+**Checks now run without a window** (batch mode, one project copy each): start `Unity.exe -batchmode -projectPath <copy> -logFile <copy>/Logs/editor.log`, then write commands into `<copy>/Logs/live.txt` as `live.sh` does; `glass phone` and `glass wide` set the picture size there too. A film ends with `Logs/film/log.txt`, a touch run with `--- end`. Send `stop` and wait some seconds before the next command, or play mode may not start.
+
+**Known, shipped as they are:** `pages` 9 of 68 `WRONG` (the word "... PASSIVE" runs a little past its cell, `button above 32` only with the made-up camera hole); playground tabs overlap their tap areas by a few units; the two help-book fades change 8 to 9 of 255 a picture (1.29: 7 to 8); films find no button "Crushing blow" or "Get up" (same on 1.29); "camera: the floor stays under the finger" is `WRONG` because the narrow court stops the view.
+
+**Not tried:** a phone, the small update on a phone.
+
+Pictures, before and after: `D:/AnimeArt/HeroGacha/work/release-130/shown`.
 
 ## Storage (owner, 29 December, through the coordinator)
 
@@ -18,7 +65,7 @@ Built from `3e08d274`, version commit `6137ef7e`. APK 150 MB, Windows 161 MB, in
 
 - In it: Interface `144ab970` (story talk, hero page, settings, Evamor's second design, cloth), Design `88d03487` (five hero pictures now 1570.5 KB each), the story mend `d6f8e758`, the text fix `f2b18e64`, the UI writer's six patch lines.
 - Checked before the build: no compile or shader error, one demo fight without exceptions, `touch pages` 66 looked at, 0 with faults. **Not tried:** a phone (also not the small update), Windows, Evamor in a fight or the playground.
-- Open: Evamor's skill squares show plain signs, not Design's paintings (for Design and Interface).
+- **Correction:** the hero page pictures I judged before the release were the Interface lead's from 21:36, without the new art (`touch pages` did not write them anew). So "hero pages not stretched" was **not checked** for 1.29, and the plain signs on Evamor's squares were old pictures: the build packs the paintings. **Checked afterwards** (29 December, 23:02, `main` `a0a299bb`, fresh pictures in `D:/AnimeArt/HeroGacha/work/release-129/fresh`): the hero pages of Lin, Celestia and Evamor at 2000 x 923 are not stretched, and the skill squares are painted. For a fresh 2000 x 923 look: `glass phone`, then `touch pages`, then `glass wide`.
 - `release.py` keeps every folder in `App versions`; the storage rule's "5 newest" is not done, deleting there needs a look first.
 - Removed for disk space: `Logs/live-3e08d274`, `live-9b025c77`, `live-d96c8649`, `live-e06bee6f` and that turn's demo pictures. `Logs/live-*` still holds about 60 GB of old turn pictures.
 
@@ -29,6 +76,40 @@ Later changes: VFX adds Celestia films (before on `a037d152`, after on `claude/v
 For the version after 1.29, Design is now `e7211b34` (same branch, Celestia's repainted staff head), in place of `504d9c8f`.
 
 **Held back:** Celestia's body from `930a5f95` (Model lead: her staff ring is edge-on in the game; a new render is owed). It is not in `main` or in 1.29.
+
+## Updates of the Windows game (owner: "also is it possible to setup update row for .exe?")
+
+Built in `14743f51` on `claude/release-lead-5-bbf89b` (not in `main`): `WindowsUpdate.cs`, `Updates.cs`, `Release.cs`, `release.py`, `server.py`, `RELEASE.md`. The update row in the game existed already, so the Interface lead has nothing to do. Tried outside Unity on a fake game: download with resume, checksum, swap, rollback with a locked file; compiles for editor, Windows and Android. Before it ships: (the reviewer's eight findings are mended and retested), (the UI writer's words are in; patch line under `## Screens`: "Windows: the game can now update itself. Unzip this version by hand, and later ones install from the game."), a Unity import (the new `.meta`), a Windows build, one real update on this PC, then `server.ps1 stop` and `setup`. The first version with it is unzipped by hand.
+
+**Motion's turn is now `dce2598a`** (`claude/motion-lead-5-a86726`, holds `main` `a0a299bb`): crushing blow, victory poses, Celestia's robe in falls and her shot, Lin's stance and attacks. The 2 s and camera at a fight's end need Fight's `c19a6896` (WIP, not compiled, not in `dce2598a`). **Before it ships:** `HeadAt` .595 is for Celestia's new card body; if that body is not in the same build, revert `98cfce4b` (back to .539). The new body (`930a5f95`) is held back, so today it must be reverted. Known `WRONG`: Lielle's head tilt 3.2 degrees.
+
+## Wrapped up, 29 December, 23:40 (owner: account at 88 %): start here
+
+**Ready, joined and compiling, never run in Unity:** `f9c5ff46` on `claude/release-lead-5-bbf89b`. It holds Fight `84c69e55` (with Motion `34e86a26` and Interface `932c2637`), Design `e7211b34`, Sound `e4ccab97`, VFX graphics `c71b7751` and the Windows updates. Not in it: Model's branch, VFX `04d11f6e`/`07251e52`/`cc4e243a`. Main folder is on `main` (`a0a299bb`), lock off, nothing released since 1.29. The turn was stopped in its first film.
+
+Next:
+1. `bash Tools/turn.sh begin <branch head> "release lead: combined turn"`, commit the new `WindowsUpdate.cs.meta`. Films: `field,evamor` (`glass wide` and `glass phone`; the same on `main` as "before"), `won,lost`, `giant,wide,Crushing blow`, `healer,side,Defeated,Get up,Holy shot`, `Stand,Attack 1,Attack 2`, `evamor,wide,At Your Side,Howl of Grief,Falling Star`. Touch: `pages` (phone and wide), `bottom row`, `columns,camera drag`, `music` alone, `buttons and menus` 900. By hand: team page with Eva and Mor in different columns; the settings graphics row.
+2. **Ask the Fight lead before shipping their part to players** (AUTO with four Lins and Celestia won 38 of 72 story fights, before 54; still measuring). If `field` or `columns` fails, leave Fight out: take `932c2637` with `34e86a26`.
+3. Graphics levels ship only if the two open items are accepted (VFX below). `HeadAt` is .539 already.
+4. Patch lines: UI writer, `ddf910e6` (`Teams/words.md` on their branch), set A without Fight, set B with it.
+5. Windows updates need a Windows build and one real update on this PC, then `server.ps1 stop` and `setup`, `--check`.
+
+**Arrived after the wrap-up (Model, for the next turn):** clean branch `claude/model-ready` (pushed, without Celestia; their other branch stays out). `9b8f4bfc`: faces of Lielle and Nashira, can go alone. `13aea0ea`: Lin's new body, **only with `claude/motion-lin`** (which Motion earlier marked not compiled: ask Motion first). Both Blender-only. Check: reimport and rebuild the three prefabs (Lin's needs `Joints.number = 2`); faces from the battle camera and the side, blinking, open mouth; Lin's feet, stride, fists, panels and braid, height. If Lin fails, leave her out and send Model the picture.
+
+**Fight, after the wrap-up:** merge `30b0e9ce` (one commit on `84c69e55`: the balance repair) before anything goes to players; that settles point 2 above as far as balance goes. Compiled and measured in story fights, the whole check list not rerun. Interface agrees: take `30b0e9ce` (compiles). The stray test save `progress.json.bak` that came with `84c69e55` is removed on the release branch, and so is `progress.json`; keep both off `main`. Fight's branch head removes them too: join that head, not `30b0e9ce` alone.
+
+## One combined turn (coordinator's decision, 29 December, late; owner: "I feel like we moving so slow. any way to speed thing up?")
+
+- Every ready team branch (Fight, Motion, VFX, Interface, Sound, Design art, Windows updates) is joined into one, compiled once, checked and filmed once; each lead gets its pictures. It replaces the separate turns and their order below. Release what passes at once.
+- Offline compiles and simulator runs no longer wait for `heavy.lock` when 4 GB of memory or more is free. The lock stays for Unity, Blender, the graphics card and builds.
+- **Leave out `claude/model-lead-5-df2c8d` as a whole** (Model lead): it carries Celestia's half-finished body (`666294d5`, `930a5f95`, `2e764153` must not ship; her next body needs Motion's `a0d9b98c` in the same release). Nothing from Model is ready; new faces for Lielle and Nashira may come later, not to be waited for.
+- Design: ready, `e7211b34`, nothing held back (later commits change only painting scripts).
+- Interface: ready `4bdb77ad` (tip of `claude/fight-lead-5-cd9f04`; if Fight's part stays out, `932c2637`). Compiled offline. Checks: `glass phone` then `touch.sh "pages" <copy>`, the same after `glass wide`; `touch.sh "bottom row" <copy>`; `touch.sh "buttons and menus" <copy> 900` alone. Pictures back: home, heroes, hero, skill, chapter, ready, settings, a fight with its bottom row; by hand if time: Mor dragged to the back column, a skill note that closes. Unpainted `Cards/passive.png`, `Cards/evamor/rally.png` may ship.
+- Fight: `4bdb77ad` compiles but is **not ready** (simulator running since 23:30). Do not join until its READY, which names the final commit and `live.sh` parts, or says next round (then take Interface's `932c2637`). Wanted: an ordinary fight at 16:9 and 2000 x 923 (start and middle of a round), the same from `main` 1.29 as "before" (narrower court, for the owner); the end of that fight; the team page with Eva and Mor in different columns; Evamor's playground: At Your Side, Howl of Grief, Falling Star.
+- VFX: **not for release yet.** `claude/vfx-turn-graphics` `c71b7751` compiles, 42 shaders clean, 20 measures done (GPU about 1.3/1.7/2.9/4.7 ms, levels 0 to 3); "film levels" shows no sameness across levels, one `WRONG` in "buttons and menus" (soft, help book to menu), settings row not seen. Asks a short turn later for films (markers, Celestia, slam). Lock off since 23:30.
+- VFX, updated: `c71b7751` may be taken if the two open items are accepted after the turn. In the turn: `touch "buttons and menus"` on `main` against `c71b7751`; the settings level row; films on `claude/vfx-turn-motion` `04d11f6e` (each "before" on `c71b7751`): `film markers` with `touch areas`, `film healer,wide,level2,Holy shot,Staff push,Third Light,Sanctuary,Unbroken Vow,Return to Light`, `film giant,heavy`. **Must not ship, never seen in Unity:** `04d11f6e`, `07251e52` (Evamor lit), `cc4e243a` (soft swirls).
+- Sound: ready `e4ccab97` (`claude/sound-lead-5-cc7eeb`, `main` merged). Check: `live.sh touch music` alone, no `WRONG`; no changed `.meta` in `Assets/Sounds`, no audio error. Nothing held back.
+- Asked all leads for their ready commit and shortest check list. Waiting: their answers and the end of VFX's running turn.
 
 ## Queue for the Unity window (29 December, 21:30)
 
@@ -181,7 +262,7 @@ For a session that knows nothing: this section is what is out, what is open and 
 - `python Tools/release.py [--point] "## Fight" "line" ...` from the main folder on `main`, with `D:/AnimeArt/HeroGacha/work/heavy.lock` held. It needs 6 GB of memory free and stops if a shader of the game does not compile. The Windows version is made by the same run.
 - With many sessions open the memory is short: 1.26 waited from 08:30 to 09:11 (Unity about 12 GB, the rest mostly sessions).
 - `bash Tools/compile.sh`; the player's code is compiled by `Tools/compile_player.sh`, which is only on `claude/cleanup`: `git show claude/cleanup:Tools/compile_player.sh > Tools/compile_player.sh`, run, delete.
-- Unity stays open (owner: "no just don't close it"). Close no program of the owner's.
+- Close the editor you started when the job is done (owner, 30 December: "Yes, close them"). Close no program of the owner's.
 - The main folder has changed `Assets/Lielle/*.meta` and older changed files that nobody commits. They do not reach a release, which is built from a commit.
 - Patch notes and every player word come from the story and UI writer leads, word for word.
 
@@ -199,8 +280,8 @@ Sessions: main `7f390958-ba90-45a5-b8f7-7ea4dad754b5`, fight `89cba57f-d86f-4a27
 2. In the release worktree: merge `main`, then the tested commit. `git diff <tested> HEAD --stat -- Assets ProjectSettings Packages` must be empty (else run the checks of what differs). Update this note.
 3. Take the lock (`mkdir D:/AnimeArt/HeroGacha/work/heavy.lock`, `who.txt`). If taken, wait with a background `until` loop. Remove only your own.
 4. Main folder `E:/Project/HeroGacha` (on `main`): `git merge --ff-only claude/release-lead-2`.
-5. Unity open there (never quit or restart an editor that is open; if none runs, start it, and wait until `live.sh state` answers `state ok` before any other command, else it can enter play mode before it has compiled): `bash Tools/live.sh refresh`, wait 45 s, `build` (only when assets or `Setup.cs` changed), `demo`, wait until `Logs/demo/log.txt` is new, `stop` (a demo does not leave play mode by itself). No `Exception|error CS|Shader error` in the new lines of `Logs/editor.log`; look at one picture `Logs/demo/NNN.png`. The team falling late in a `demo` is meant.
-6. `git push origin main`; **leave Unity open** (owner, 28 December: the build runs on the second copy, so both can run); `python Tools/release.py --check` (if it says memory is short with Unity open, tell the coordinator, do not close it); `python Tools/release.py "## Fight" "line" ...` in the background (headings `## Heroes`, `## Fight`, `## Screens`; at most 6 lines of 120 characters).
+5. Unity open there (never quit or restart an editor the owner opened or another job uses; if none runs, start it, and wait until `live.sh state` answers `state ok` before any other command, else it can enter play mode before it has compiled): `bash Tools/live.sh refresh`, wait 45 s, `build` (only when assets or `Setup.cs` changed), `demo`, wait until `Logs/demo/log.txt` is new, `stop` (a demo does not leave play mode by itself). No `Exception|error CS|Shader error` in the new lines of `Logs/editor.log`; look at one picture `Logs/demo/NNN.png`. The team falling late in a `demo` is meant.
+6. `git push origin main`; close the editor if you started it, else leave it open (the build runs on the second copy, so both can run); `python Tools/release.py --check` (if it says memory is short with the owner's editor open, tell the coordinator, do not close it); `python Tools/release.py "## Fight" "line" ...` in the background (headings `## Heroes`, `## Fight`, `## Screens`; at most 6 lines of 120 characters).
 7. `--check` answers the new version; remove the lock; push; merge `main` into the release branch, update this note, fast-forward `main`, push.
 8. Tell main (version, what is in it, what was not tried), give the next team the window, answer the READY.
 

@@ -69,17 +69,96 @@ public static partial class Poses
         if (b.through) return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = Turned(hit, 5, 4), part = b.part, swing = b.swing, through = true };          // a long shaft goes on straight: torn aside, its other half would go through her
         Vector3 On(Vector3 v) => Quaternion.AngleAxis((blade ? -20 : -48) * side, Vector3.up) * v; if (blade && b.swing == null) wide.staff = Quaternion.AngleAxis(-32 * side, Vector3.up) * wide.staff;
         if (lead) { wide.lead = On(wide.lead).normalized * .97f; wide.leadElbow = On(wide.leadElbow); } if (rear) { wide.rear = On(wide.rear).normalized * .97f; wide.rearElbow = On(wide.rearElbow); }
+        if (rear && !blade) { wide.twist -= side * 18; wide.rear = (Quaternion.AngleAxis(-20 * side, Vector3.up) * hit.rear + Vector3.down * .42f).normalized * .97f; }          // the back hand sweeps down across her, not away from us, where it looked like a raised arm
         return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = wide, part = b.part, swing = b.swing };
+    }
+    static readonly Dictionary<Blow, Pose> past = new();
+    /// <summary>Where a punch of bare fists drifts to while it stands: hips and shoulders go on a little in the way of the turn and the weight sinks onto the front foot, so that the blow never freezes. Much less than after a critical one (Hard).</summary>
+    public static Pose Past(Blow b)
+    {
+        if (past.TryGetValue(b, out var p)) return p; float side = b.hit.twist >= b.coil.twist ? 1 : -1; p = Pose.Mix(b.hit, b.hit, 0); bool lead = b.part == Blow.Part.LeadHand; p.twist += (lead ? 13 : 4) * side; p.turn += 8 * side; p.hip += new Vector2(.035f, -.03f); p.rearHeel += 6;
+        if (lead) { p.lead = Quaternion.AngleAxis(-16 * side, Vector3.up) * p.lead; p.leadElbow = Quaternion.AngleAxis(-16 * side, Vector3.up) * p.leadElbow; } else p.rear.y -= .16f;          // the back hand would swing away from us, which looks like a raised arm from the high camera: it sinks instead
+        return past[b] = p;
     }
     /// <summary>A hurt pose after a critical blow: the same, thrown further out of the stance.</summary>
     public static Pose Harsh(Pose hurt, Pose stance, float much) => harsh.TryGetValue(hurt, out var p) ? p : harsh[hurt] = Pose.Mix(stance, hurt, much);
 
     static Vector2 H(float x, float y) => new(x, y);
+
+    // The crushing blow over its wind-up, in shares of it: sunk to gather, heaved up, stretched back further and further, off the floor, held still at the top, down.
+    const float Sunk_ = .12f, Heaved = .50f, Off_ = .74f, Top_ = .87f, Down_ = .915f;
+    public const float SlamAir = .72f;          // how far the feet leave the floor, in the measure of the hips
+    /// <summary>The crushing blow of an enemy (owner, 29 December 2026: "the giant monster slam feel no power"). The weight is in the timing: a slow heave, a dead stop high in the air, a fall of a quarter of a second, and a slow way up again.
+    /// u: share of the wind-up, the hit is at 1; held: seconds the hit has stood; let: 0..1 of the way back to the stance.</summary>
+    public static Pose Slam(Blow b, Pose start, Pose stance, float u, bool landed, float held, float let, out float thrown)
+    {
+        var load = Pose.Mix(b.coil, b.hit, .5f); load.hip = H(-.12f, .56f); load.chest = 30; load.lead = P(.46f, -.62f, .34f); load.rear = P(-.30f, -.66f, .40f);
+        var sunk = Pose.Mix(b.coil, b.hit, 1); sunk.hip = H(.13f, .43f); sunk.pelvis = 42; sunk.chest = 80; sunk.lead = P(.60f, -.70f, .16f); sunk.rear = P(.54f, -.72f, -.08f);          // the body keeps going after the fists have stopped
+        if (landed)
+        {
+            thrown = 1 - Mathf.Clamp01(let * 3);
+            var down = Pose.Mix(b.hit, sunk, Mathf.Sin(Mathf.PI / 2 * Mathf.Clamp01(held / .14f))); if (let <= 0) return down;
+            // Up slowly: first it pushes itself off the floor with the head still low, then the back comes up.
+            var push = Pose.Mix(b.hit, stance, .25f); push.chest = 64; push.lead = b.hit.lead; push.rear = b.hit.rear;
+            return let < .55f ? Pose.Mix(down, push, Mathf.SmoothStep(0, 1, let / .55f)) : Pose.Mix(push, stance, Mathf.SmoothStep(0, 1, (let - .55f) / .45f));
+        }
+        thrown = 0;
+        if (u < Sunk_) return Pose.Mix(start, load, Mathf.SmoothStep(0, 1, u / Sunk_));
+        if (u < Heaved) return Pose.Mix(load, b.coil, Mathf.SmoothStep(0, 1, (u - Sunk_) / (Heaved - Sunk_)));
+        float more = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Heaved, Top_, u)); var top = Pose.Mix(load, b.coil, 1 + .12f * more);
+        top.chest -= 12 * more; top.leadHeel += 24 * more; top.rearHeel += 14 * more;
+        // Down into the legs before it springs, and long again in the air.
+        float gather = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.56f, Off_, u)) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Off_, .81f, u))); top.hip.y -= .20f * gather; top.leadHeel *= 1 - gather; top.rearHeel *= 1 - gather;
+        // Shaking with the strain, more and more, and not at all in the last moment before the fall.
+        if (u < Top_) { float shake = Mathf.Sin(u * 190) * 2.6f * more; top.chest += shake; top.twist += shake * .6f; }
+        float air = u < Off_ ? 0 : u < Down_ ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(Off_, Top_, u)) : 1;
+        float fall = Mathf.Pow(Mathf.InverseLerp(Down_, 1, u), 2.2f); thrown = fall;
+        var out_ = fall > 0 ? Pose.Mix(top, b.hit, fall) : top;
+        // The leap: the whole body leaves the floor, the knees drawn up a little; it comes down with the fists.
+        float high = SlamAir * air * (1 - fall); out_.hip.y += high * 1.1f; out_.leadFoot.y += high; out_.rearFoot.y += high * 1.25f;
+        return out_;
+    }
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
 
+    // Victory (owner, 29 December 2026: "have victory pose for each char and monster diff"). Lielle, Eva, Mor and Celestia have theirs with their moves.
+    /// <summary>Lin: no cheer. Feet together, both fists set against each other before her chest, one slow breath after the other.</summary>
+    public static Pose Salute(float t, Pose into)
+    {
+        var p = new Pose { hip = H(-.02f, .97f), turn = 58, chest = 5 + 1.5f * Mathf.Sin(t * 2), twist = 56, lead = P(.28f, -.03f, .46f), rear = P(.34f, -.07f, .36f), leadElbow = P(.7f, -.7f, -.4f), rearElbow = P(-.7f, -.7f, .4f), leadFoot = P(.13f, 0, -.05f), rearFoot = P(-.13f, 0, .07f), leadKnee = P(.9f, 0, .4f), rearKnee = P(.5f, 0, .9f) };
+        return Pose.Mix(p, p, 0, into);
+    }
+
+    /// <summary>An enemy over a fallen party, each kind in its own way (Design/unquiet). t: seconds, for the rhythm.</summary>
+    public static Pose Gloat(string kind, Pose stance, float t, Pose into)
+    {
+        var a = Pose.Mix(stance, stance, 0); var b = Pose.Mix(stance, stance, 0); float way;
+        switch (kind)
+        {
+            case "shield":          // the shield set down before it, the other fist knocking on it
+                a.lead = b.lead = P(.52f, -.58f, -.02f); a.hip = b.hip = H(-.02f, .93f); a.chest = -12; b.chest = 14; a.rear = P(.02f, .86f, .42f); b.rear = P(.56f, -.40f, -.12f); a.rearElbow = P(-1, 0, .6f);
+                way = Mathf.Pow(.5f + .5f * Mathf.Sin(t * 9), 3); break;
+            case "caster":          // arms spread, one open hand rising while the other sinks, the body swaying with them
+                a.hip = b.hip = H(0, .97f); a.lead = P(.88f, .10f, -.15f); b.lead = P(.55f, .76f, -.15f); a.rear = P(-.55f, .76f, .20f); b.rear = P(-.88f, .10f, .20f); a.leadElbow = b.leadElbow = P(.2f, -1, -.2f); a.rearElbow = b.rearElbow = P(-.2f, -1, .2f); a.chest = b.chest = -10; a.roll = -7; b.roll = 7; a.open = b.open = 1;
+                way = .5f + .5f * Mathf.Sin(t * 2.6f); break;
+            case "giant":           // beats its chest, one fist after the other
+                a.hip = b.hip = H(-.04f, .90f); a.chest = b.chest = -22; a.lead = P(.12f, -.30f, .20f); b.lead = P(.42f, -.04f, -.80f); a.rear = P(.42f, -.04f, .80f); b.rear = P(.12f, -.30f, -.20f); a.leadElbow = b.leadElbow = P(0, -.2f, -1); a.rearElbow = b.rearElbow = P(0, -.2f, 1); a.twist = 44; b.twist = 68;
+                way = Mathf.SmoothStep(0, 1, .5f + .8f * Mathf.Sin(t * 11)); break;
+            case "eldest":          // its one arm straight up, and then nothing moves but its breath
+                a.hip = b.hip = H(0, .97f); a.lead = b.lead = P(.12f, .97f, -.18f); a.rear = b.rear = P(.12f, .97f, .18f); a.leadElbow = b.leadElbow = P(1, 0, -.2f); a.rearElbow = b.rearElbow = P(1, 0, .2f); a.chest = -8; b.chest = -14;
+                way = .5f + .5f * Mathf.Sin(t * 1.6f); break;
+            case "eater":           // full: leaning back, both hands under the lights in its belly, rocking
+                a.hip = H(-.02f, .84f); b.hip = H(.04f, .90f); a.chest = -10; b.chest = -24; a.pelvis = b.pelvis = -6; a.turn = b.turn = 40; a.twist = b.twist = 36; a.lead = b.lead = P(.40f, -.66f, -.30f); a.rear = b.rear = P(.40f, -.66f, .30f);
+                way = .5f + .5f * Mathf.Sin(t * 3.2f); break;
+            default:                // the fighter: both blades flung up and apart, the chest thrown out, a roar that shakes it
+                a.hip = b.hip = H(0, .82f); a.chest = -24; b.chest = -34; a.lead = b.lead = P(.62f, .72f, -.10f); a.rear = b.rear = P(-.70f, .62f, .16f); a.leadElbow = b.leadElbow = P(.6f, -.6f, -.4f); a.rearElbow = b.rearElbow = P(-.6f, -.6f, .4f); a.leadFoot = b.leadFoot = P(.46f, 0, -.12f); a.rearFoot = b.rearFoot = P(-.46f, 0, .12f);
+                way = .5f + .5f * Mathf.Sin(t * 13); break;
+        }
+        return Pose.Mix(a, b, way, into);
+    }
+
     public static readonly Pose
-        Guard = new() { hip = H(-.02f, .88f), pelvis = 1, turn = 50, chest = 2, twist = 52, lead = P(.66f, .10f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.02f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
-        Sink = new() { hip = H(-.01f, .82f), pelvis = 1, turn = 54, chest = 2, twist = 57, lead = P(.64f, .04f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.07f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 20, leadHeel = 3, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
+        Guard = new() { hip = H(-.02f, .88f), pelvis = 1, turn = 50, chest = 1, twist = 52, lead = P(.66f, .10f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.02f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
+        Sink = new() { hip = H(-.01f, .82f), pelvis = 1, turn = 54, chest = 1, twist = 57, lead = P(.64f, .04f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.07f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 20, leadHeel = 3, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
         // Dome: as tall as in the stance (the middle of Guard and Sink), one open palm at the enemy, the other raised behind.
         Dome = new() { hip = H(0, .85f), pelvis = 4, turn = 80, chest = 9, twist = 78, lead = P(.90f, .20f, .15f), rear = P(-.72f, .52f, .2f), leadElbow = P(0, -1, .2f), rearElbow = P(-.3f, -1, .1f), leadFoot = P(.42f, 0, 0), rearFoot = P(-.42f, 0, .04f), rearHeel = 10, leadKnee = P(1, 0, .5f), rearKnee = P(-.4f, 0, .9f), open = 1 },
         Cover = new() { hip = H(-.14f, .74f), pelvis = 10, turn = 50, chest = 18, twist = 40, lead = P(.74f, 0, .12f), leadElbow = P(.10f, -1, -.45f), rear = P(.66f, -.16f, .04f), rearElbow = P(.15f, -1, .65f), leadFoot = P(.34f, 0), rearFoot = P(-.52f, 0, .08f), rearHeel = 34 },
@@ -243,7 +322,7 @@ public class Poser
         toes0 = all.ContainsKey(Left[6]) ? At(Left[5]).y - At(Left[6]).y : 0;
         socket0 = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
         for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
-        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); build = Builds.Of(a);
+        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); fist = new Fist(a); build = Builds.Of(a);
         Size(false);
     }
 
@@ -251,6 +330,8 @@ public class Poser
     public readonly RapierHand Blade;
     /// <summary>The weapons of Eva or Mor; null: none.</summary>
     public readonly SpiritHand Spirit;
+    /// <summary>She strikes with bare fists: they are closed in code (Fist.cs), as far as the pose does not open the hand.</summary>
+    public bool Bare; readonly Fist fist;
     /// <summary>She carries a staff in her leading hand.</summary>
     public bool Staff;
     bool small;
@@ -370,6 +451,7 @@ public class Poser
 
         Arm(lead, right ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder, p.lead, p.leadElbow); Arm(rear, right ? HumanBodyBones.RightShoulder : HumanBodyBones.LeftShoulder, p.rear, p.rearElbow);
         Limb(lead, p.leadFoot, p.leadKnee, p.leadHeel, p.leadFree, leadOff, 0); Limb(rear, p.rearFoot, p.rearKnee, p.rearHeel, p.rearFree, rearOff, 1);
+        if (Bare) { fist.Close(true, share); fist.Close(false, share); }
         // A hand that holds a staff is a fist round it, whatever the pose says: the leading one always, the other as far as it holds on too.
         if (p.open > 0) { Open(right ? leftFingers : rightFingers, Staff ? p.open * p.lying : p.open); Open(right ? rightFingers : leftFingers, Staff ? p.open * (1 - p.both) : p.open); }
         void Open(List<(Transform, Quaternion)> list, float open) { if (open > 0) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, open * share * .85f); }

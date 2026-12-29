@@ -22,7 +22,19 @@ Owner, 29 December 2026: "Sllow max 3 per col only".
 - `Formation.Most`. What the player has chosen comes first, then the usual columns, in the order of the places. Whoever finds a column full stands in the nearest other one that is open to her. Old saved teams are put right by the same rule. The usual team stands 1, 1, 1, 2, 3 now.
 - The columns belong to the place in the team, empty places counted. Before, an empty place moved the columns of all who came after it.
 - When one hero is moved, everybody else keeps the column she stands in.
-- For the page: `Formation.Fits`, `Put`, `Swap`, `Of`. Evamor counts as one.
+- For the page: `Formation.Fits`, `Put`, `Swap`, `Of`.
+
+## The two sisters stand apart
+
+Owner, 29 December 2026: "vermoe special. 2 sister can be put on diff position".
+
+- Evamor is still one hero in one place of the team, but Eva and Mor each have a column of their own, chosen separately.
+- Each follows the rule of her weapon: Eva with her swords stands in 1 or 2, Mor with her bow in 2 or 3. As long as the player has not chosen, Eva stands in 2 and Mor in 3.
+- Each takes what the column she stands in gives, also in her true form: the column stays hers when the other sister has fallen.
+- Each counts as one of the three who fit into a column. Six bodies always find a place.
+- In the code the number of the place in the team means Eva and `Formation.Mor` means Mor, in `Of`, `Fits`, `Put`, `Swap`, `Allowed`, `Usual` and `Arena.Stands`. `Hero.Berth` is that number for a body on the field.
+- Saved teams from before have one column for both. Mor keeps it if she may stand there (2 or 3). Eva keeps it if it is 2; where it was 3, she moves to 2. The first change on the team page saves a column for each.
+- Not measured yet: what a front row with Eva is worth against two sisters in the back.
 
 ## What it does to a fight
 

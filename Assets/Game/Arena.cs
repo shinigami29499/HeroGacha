@@ -32,15 +32,23 @@ public class Arena : MonoBehaviour
         return (i % 8) switch { 1 => (Job.Knight, false), 2 => (Job.Assassin, false), var n => (Job.Warrior, n == (round % 2 == 0 ? 4 : 6)) };
     }
 
+    /// <summary>The kinds of enemy a story fight brings (the names of Body), for the screen before it: as Post and the giant's round decide it.</summary>
+    public static System.Collections.Generic.List<string> Kinds(int chapter)
+    {
+        var rule = Trial.Of(chapter); int rounds = StoryRun.Rounds(chapter), reach = rounds + Mathf.RoundToInt(rule.start); var kinds = new System.Collections.Generic.List<string> { "fighter" };
+        if (!rule.plain && reach >= 3) kinds.Add("shield"); if (!rule.plain && reach >= 2) kinds.Add("caster"); if (rounds >= Amounts.GiantEvery) kinds.Add(rule.eldest ? "eldest" : rule.eater ? "eater" : "giant");
+        return kinds;
+    }
+
     int story;                                        // the run of the story fight this field was built for
     bool Telling => StoryRun.On && story == StoryRun.Number;
 
     void Awake()
     {
         here = this; story = StoryRun.Number; Trial.Begin(); Voice.Begin();
-        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var stands = Trial.Field(Trial.Now); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : System.Array.ConvertAll(System.Array.FindAll(stands, j => j != null), j => j.Value); bool even = Playground.On || Mixed || Lins; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
+        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Over = 0; Formation.Load(); var stands = Trial.Field(Trial.Now); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : System.Array.ConvertAll(System.Array.FindAll(stands, j => j != null), j => j.Value); bool even = Playground.On || Mixed || Lins; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
         var slot = new int[team.Length]; field = even ? System.Array.ConvertAll(team, j => (Job?)j) : stands; for (int i = 0, s = 0; i < team.Length; i++, s++) { while (field[s] == null) s++; slot[i] = s; } laid = null;
-        for (int i = 0; i < team.Length; i++) count[Stands(slot[i])]++;
+        for (int i = 0; i < team.Length; i++) { count[Stands(slot[i])]++; if (team[i] == Job.Supporter) count[Stands(Formation.Mor)]++; }
         for (int i = 0; i < team.Length; i++)
         {
             int c = Stands(slot[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
@@ -49,14 +57,14 @@ public class Arena : MonoBehaviour
         // The second body of Evamor comes after everybody else, so the places of the others stay.
         for (int i = 0; i < team.Length; i++) if (team[i] == Job.Supporter && Hero.Team[i] is { half: Hero.Half.Eva } eva)
         {
-            var m = Instantiate(Of(Job.Ranger, Hero.Half.Mor), eva.transform.position + new Vector3(-1.1f, 0, .2f), eva.transform.rotation); m.name = "Mor"; eva.name = "Eva"; m.job = Job.Ranger; m.half = Hero.Half.Mor; m.Column = eva.Column; m.Slot = eva.Slot; m.home = eva.home + .5f; m.level = eva.level; m.stars = eva.stars; m.gameObject.SetActive(true); Hero.Pair(eva, m);
+            int c = Stands(Formation.Mor); var at = Formation.Spot(c, next[c]++, count[c], -1); var m = Instantiate(Of(Job.Ranger, Hero.Half.Mor), at, eva.transform.rotation); m.name = "Mor"; eva.name = "Eva"; m.job = Job.Ranger; m.half = Hero.Half.Mor; m.Column = c; m.Slot = eva.Slot; m.home = at.z + team.Length; m.level = eva.level; m.stars = eva.stars; m.gameObject.SetActive(true); Hero.Pair(eva, m);
         }
         if (Trial.Now.ready) Hero.Team[0].Begin_(); Fought = into = 0; Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
     }
 
     // Who stands on the field, by the places of the team, empty ones too, and the columns they have.
     static Job?[] field; static int[] laid; static int laidAt;
-    /// <summary>The column this place of the team on the field has between the rounds.</summary>
+    /// <summary>The column this place of the team on the field has between the rounds; Formation.Mor: that of the second sister.</summary>
     public static int Stands(int slot) { if (laid == null || laidAt != Formation.Stamp) { laid = Formation.Lay(field); laidAt = Formation.Stamp; } return laid[slot]; }
 
     static Hero healer, assassin, common, sister, other;
@@ -104,16 +112,17 @@ public class Arena : MonoBehaviour
                 FollowCam.Wide = .8f;                 // both teams are in the picture
                 if (sent < first && t >= sent * .07f)
                 {
-                    int c = Formation.Usual(Post(sent, Round, giant).job); var spot = Formation.Spot(c, next[c]++, count[c], 1); var f = Send(sent++, giant, new Vector3(Mathf.Min(spot.x + 6.5f - t * Foe.March, Fighter.Edge), 0, spot.z)); f.Spot = spot; f.Eager = true; giant = false; Coming--;
+                    int c = Formation.Usual(Post(sent, Round, giant).job); var spot = Formation.Spot(c, next[c]++, count[c], 1); var f = Send(sent++, giant, new Vector3(Mathf.Max(spot.x + 6.5f - t * Foe.March, spot.x), 0, spot.z)); f.Spot = spot; f.Eager = true; giant = false; Coming--;
                 }
                 yield return null;
             }
             Fighting = true; if (Round == 1) Voice.Any(Voice.Kind.Enter, StoryRun.Number); foreach (var h in Hero.Team) h.Eager = true; FollowCam.Wide = 1.2f;
             while (Coming > 0 || Foe.Left > 0)
             {
-                Fought += Time.deltaTime; into += Time.deltaTime; if (Telling && Hero.Beaten) StoryRun.Lost();
+                Fought += Time.deltaTime; into += Time.deltaTime;
+                if (Hero.Beaten) { End(false); if (Telling) StoryRun.Lost(); yield break; }
                 // Too many have reached the light behind the heroes.
-                if (Telling && rule.through > 0 && Trial.Through >= rule.through && !Hero.Beaten) { Fighting = false; foreach (var f in Fighter.All) if (f is Foe o) o.Spot = o.transform.position; StoryRun.Lost(); yield break; }
+                if (Telling && rule.through > 0 && Trial.Through >= rule.through && !Hero.Beaten) { End(false); StoryRun.Lost(); yield break; }
                 if (Coming > 0 && (rule.wave > 0 || rule.ambush))
                 {
                     // A group at once: the next wave, or those who lay in wait, from behind the heroes.
@@ -123,8 +132,8 @@ public class Arena : MonoBehaviour
                 else if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent, false, Outside(sent)).Appear(); sent++; Coming--; yield return new WaitForSeconds(.22f); }
                 else yield return null;
             }
-            Fighting = false; whole = into = 0; if (Hero.Beaten) { if (Telling) StoryRun.Lost(); yield break; } foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
-            for (float t = 0; t < 1.2f || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Time.deltaTime) yield return null;
+            Fighting = false; whole = into = 0; if (Hero.Beaten) { End(false); if (Telling) StoryRun.Lost(); yield break; } if (Final || Telling && Round >= StoryRun.Rounds(StoryRun.Chapter)) Over = 1; foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
+            for (float t = 0, least = Over > 0 ? Cheers : 1.2f; t < least || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Over > 0 ? Blaze.Real : Time.deltaTime) yield return null;          // the hold by the real clock: at double speed it would be over in one second
             // A story fight pays and saves the round now, well after the last blow; after its last round nothing more comes.
             if (Telling) { if (Round >= StoryRun.Rounds(StoryRun.Chapter)) Voice.Any(Voice.Kind.Win, StoryRun.Number + 1); StoryRun.Cleared(Round); if (!StoryRun.On) yield break; }
         }
@@ -141,15 +150,19 @@ public class Arena : MonoBehaviour
         }
     }
 
+    /// <summary>The fight is decided: 1 the heroes have won it, -1 the enemies; 0 not yet. The camera goes to the winners (FollowCam).</summary>
+    public static int Over { get; private set; }
+    /// <summary>Only for looking (FilmCheck, "won"): this round ends like the last one of a chapter.</summary>
+    public static bool Final;
+    const float Cheers = 2;          // seconds the field stays with the winners before the result (owner: a victory pose for each)
+    /// <summary>Lost: whoever of the enemies is left stays where it stands.</summary>
+    static void End(bool won) { Fighting = false; whole = into = 0; Over = won ? 1 : -1; foreach (var f in Fighter.All) if (f is Foe o) o.Spot = o.transform.position; }
     static bool Stand() { foreach (var f in Fighter.All) if (f is Foe { Settled: false }) return false; return true; }
     /// <summary>Somebody already stands before an enemy, because a check led her there: no more waiting.</summary>
     static bool Touching() { foreach (var f in Fighter.All) if (f is Foe && f.Alive) foreach (var h in Hero.Team) if (h.Alive && (h.transform.position - f.transform.position).sqrMagnitude < 4) return true; return false; }
 
-    /// <summary>Where the ones who follow later come in: outside the picture, from the side of the enemies. Only if the view stands so far there that no room is left, from the other side.</summary>
-    static Vector3 Outside(int i, bool behind = false)
-    {
-        float mid = FollowCam.Middle.x, off = 7.5f + i % 3, x = mid + off; if (behind) x = mid - off < -Fighter.Edge ? -Fighter.Edge : mid - off; else if (x > Fighter.Edge) x = mid + 7 < Fighter.Edge ? Fighter.Edge : mid - off; return new Vector3(x, 0, Rows[i % Rows.Length]);
-    }
+    /// <summary>Where the ones who follow later come in: beside the court, outside of what the camera shows by itself, from the side of the enemies; behind: from the side of the heroes.</summary>
+    static Vector3 Outside(int i, bool behind = false) => new((Fighter.Edge + 2 + i % 3) * (behind ? -1 : 1), 0, Rows[i % Rows.Length]);
 
     /// <summary>Seconds this field has been fought on, without the way in and the pauses between rounds.</summary>
     public static float Fought { get; private set; } static float whole, rest, plain_ = 1;          // whole: the health of all enemies of this round together, one plain enemy counts 1; rest: of those who have not come yet; plain_: the health of a plain one
@@ -176,7 +189,7 @@ public class Arena : MonoBehaviour
     Foe Send(int i, bool giant, Vector3 at)
     {
         var f = Instantiate(Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.Column = Formation.Usual(f.job); f.Passer = !giant && Trial.Now.through > 0 && i % 3 == 1;
-        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
+        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.Enter(); f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
     }
 
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>

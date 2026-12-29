@@ -107,14 +107,14 @@ public partial class Hero
     /// <summary>The third attack: only a holy beam that comes down on the ally with the least health. It strikes nobody, so it also comes with somebody at her heels.</summary>
     void Gleam()
     {
-        Rules.Attack(); Thirds++; Holy.Glint(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand));          // a light on her raised hand: it is she who calls it
+        Rules.Attack(); Thirds++; Holy.Glint(this, Holy.Head(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand)));          // a light on the head of her staff: it is she who calls it
         Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); ((Hero)f).Heal(f.maxHealth * Celeste.Third * Kit.healing); } });
     }
 
     // ---------------------------------------------------------------- Sanctuary
 
     /// <summary>The player touches a skill that does not trigger by itself: it comes at once, or as soon as she can within half a second.</summary>
-    public void AskSkill() { if (Healer && Alive && Wait <= 0) touched = .5f; }
+    public void AskSkill() { if (half != Half.None) { Ask(CallOwn); return; } if (Healer && Alive && Wait <= 0) touched = .5f; }
     /// <summary>She can use it: also while she walks or shoots, not while she is stunned, thrown down or casts her ultimate.</summary>
     bool Calling => Healer && Alive && Wait <= 0 && !Stunned && !Lying && !casting && Can(Kit.Active);
     /// <summary>For the checks: why it was used last, and how often for each reason.</summary>

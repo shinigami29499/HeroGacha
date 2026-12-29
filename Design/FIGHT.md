@@ -40,3 +40,22 @@ Lin's barrier is smaller than the common one (owner, 28 December 2026: "dom shou
 - All six blows are own key poses in `PosesSkills.cs`; new ones need Game / Build test fight.
 - The knight and the assassin keep the old five blows (`Hero.Beats`).
 - Lin's short dash to a new target and the end of a longer run: the flying knee.
+
+## The court and the picture
+
+Owner, 29 December 2026: "less battle ground (left right drage)> i want all to be viewable in 1.25 of screen point> zoom battle default further so it does not look too far but also enough to cover ."
+
+| | Before | Now |
+|---|---|---|
+| Court, side to side (`Fighter.Edge`) | 28 m | 12 m |
+| What the picture can show of it, in pictures of 16:9 | 3.7 | 1.25 |
+| Height of the usual picture at 16:9 | 4.7 m | 5.85 m |
+| Height of the usual picture on a long phone (2000 x 923) | 4.7 m | 5.2 m, the court is 1.15 pictures wide |
+| Highest picture the camera makes by itself at 16:9 | 8.1 m | 7.2 m |
+
+- The numbers are in `CourtView.cs`; the picture's height follows from the shape of the screen.
+- The usual picture shows more than before and the widest one less, so nobody gets smaller than before at the beginning of a round.
+- The camera never looks past the sides of the court, and at most about 1.3 m to each side.
+- Enemies who come later begin 2 to 4 m beside the court and walk in. Until they are on it nobody can choose them and they do nothing else (`Fighter.Outside_`, `Bound`).
+- The depth of the court, the columns and all reaches are unchanged. The playground keeps its own picture.
+- Check: `view 3` in the simulator, `CamCheck` in Unity.

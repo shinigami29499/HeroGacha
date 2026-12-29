@@ -77,8 +77,8 @@ public static partial class Playground
 
     // ---------------------------------------------------------------- the buttons
 
-    /// <summary>Everything this hero can show, in the order of the screen: tab by tab, and in a tab block by block (owner, 28 December 2026: "detail list with play button like epic seven"). While Plain is true the Common board, whoever is asked for.</summary>
-    public static List<Act> Actions(Job who)
+    /// <summary>Everything this hero can show, in the order of the screen: tab by tab, and in a tab block by block (owner, 28 December 2026: "detail list with play button like epic seven"). While Plain is true the Common board, whoever is asked for; common asks for one or the other.</summary>
+    public static List<Act> Actions(Job who, bool? common = null)
     {
         var all = new List<Act>(); var kit = Kit.Of(who); string tab = "Skills", head = null;
         Act Put(Group g, string name, Func<IEnumerator> show, string label = null)
@@ -96,7 +96,7 @@ public static partial class Playground
         void Tab(string name, string over = null) { tab = name; head = over; }
         void Poses() { Tab("Poses"); Move("Idle", Idle); Move("Victory", Victory); Move("Defeated", Defeated); }
 
-        if (Plain)
+        if (common ?? Plain)
         {
             Tab("Movement"); Move("Idle", Idle); Move("Walk", Walk); Move("Run", Run);
             Tab("Reactions"); Light(); Move("Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Move("Crushing blow", () => Crushing(false)); Move("Interrupt", () => Crushing(true)); Move("Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));
@@ -130,10 +130,10 @@ public static partial class Playground
                 Poses();
                 break;
             case Job.Supporter:          // Eva is the star, Mor the ally; a true form needs the other one down for a while
-                Tab("Eva"); Skill(0, Dash); Skill(1, Shadow); Skill(2, () => Struck(Hero.Fate.Parry)); Skill(3, () => Calls(0));
+                Tab("Eva"); Skill(0, Dash); Skill(1, () => Struck(Hero.Fate.Parry)); Skill(2, () => Calls(0)); Move(kit.Own.name, Shadow);
                 Tab("Mor"); var her = Kit.MorPair; Move(her.First.name, () => Arrows(Hero.MarkEvery + 1)); Move(her.Other.name, () => Now(_ => Hero.Team[1].AskSlip())); Move(her.Ultimate.name, () => Calls(1));
-                Tab("Wolf"); her = Kit.Wolf; Move(her.First.name, () => Alone_(true, h => Drills(h, 3))); Move(her.Other.name, () => Alone_(true, h => Struck(Hero.Fate.Evade, Foe.Order.Blow, h))); Move(her.Ultimate.name, () => Alone_(true, h => { foreach (var d in dummies) if (d && d.Alive) d.Bleed(h, 4); return Great(h, 0); })); Move(her.Ultimate2.name, () => Alone_(true, h => Great(h, 1)));
-                Tab("Angel"); her = Kit.Spear; Move(her.First.name, () => Alone_(false, h => Swaps(h, 0))); Move(her.Other.name, () => Alone_(false, Bash)); Move(Kit.Bow.Other.name, () => Alone_(false, h => Swaps(h, 4))); Move(her.Ultimate.name, () => Alone_(false, h => Great(h, 0))); Move(her.Ultimate2.name, () => Alone_(false, h => Great(h, 1)));
+                Tab("Wolf"); her = Kit.Wolf; Move(her.First.name, () => Alone_(true, h => Drills(h, 3))); Move(her.Other.name, () => Alone_(true, h => Struck(Hero.Fate.Evade, Foe.Order.Blow, h))); Move(her.Ultimate.name, () => Alone_(true, h => { foreach (var d in dummies) if (d && d.Alive) d.Bleed(h, 4); return Great(h); })); Move(her.Active.name, () => Alone_(true, Own));
+                Tab("Angel"); her = Kit.Spear; Move(her.First.name, () => Alone_(false, h => Swaps(h, 0))); Move(her.Other.name, () => Alone_(false, Bash)); Move(Kit.Bow.Other.name, () => Alone_(false, h => Swaps(h, 4))); Move(her.Ultimate.name, () => Alone_(false, h => Great(h))); Move(her.Active.name, () => Alone_(false, Own)); Move(Kit.Bow.Active.name, () => Alone_(false, Star_));
                 Tab("Actions", "Eva"); Move("Attack 1", () => Blows(5)); head = "Mor"; Move("Arrows", () => Arrows(3));
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
@@ -189,9 +189,12 @@ public static partial class Playground
     static IEnumerator Ultimate() { Star.Fill(); Star.Ask(); yield return Wait(.3f); }
 
     // Evamor. Eva is the first of the team, Mor the second.
-    static IEnumerator Calls(int who) { yield return Both(1, 1); yield return Great(Hero.Team[who], 0); for (float t = 0; t < 5 && Hero.Team.Exists(h => h.Casting); t += Time.deltaTime) yield return null; yield return Wait(.6f); }
-    /// <summary>Her first or her second ultimate, once she can begin it.</summary>
-    static IEnumerator Great(Hero h, int n) { h.Fill(); for (float t = 0; t < 3 && !h.ReadyFor(n); t += Time.deltaTime) yield return null; h.Ask(n); yield return Wait(.3f); }
+    static IEnumerator Calls(int who) { yield return Both(1, 1); yield return Great(Hero.Team[who]); for (float t = 0; t < 5 && Hero.Team.Exists(h => h.Casting); t += Time.deltaTime) yield return null; yield return Wait(.6f); }
+    /// <summary>Her ultimate, or the skill of her true form, once she can begin it.</summary>
+    static IEnumerator Great(Hero h, int n = Hero.CallGreat) { if (n == Hero.CallGreat) h.Fill(); else h.Refresh(); for (float t = 0; t < 3 && !h.ReadyFor(n); t += Time.deltaTime) yield return null; h.Ask(n); yield return Wait(.3f); }
+    static IEnumerator Own(Hero h) => Great(h, Hero.CallOwn);
+    /// <summary>Falling Star belongs to the bow, so the angel changes to it first.</summary>
+    static IEnumerator Star_(Hero h) { h.AskSwap(); yield return Wait(.3f); for (float t = 0; t < 4 && h.Casting; t += Time.deltaTime) yield return null; yield return Own(h); }
     static IEnumerator Drills(Hero h, int many) { h.Drill(many); for (float t = 0; t < 10 && h.Alive && h.Drilling; t += Time.deltaTime) yield return null; yield return Wait(h.Kit.Far ? 1.2f : .5f); }
     /// <summary>The angel changes to the bow and shoots so often; without a shot she goes back to the spear.</summary>
     static IEnumerator Swaps(Hero h, int shots) { h.AskSwap(); yield return Wait(.3f); for (float t = 0; t < 4 && h.Casting; t += Time.deltaTime) yield return null; if (shots > 0) yield return Drills(h, shots); else { yield return Wait(.8f); h.AskSwap(); yield return Wait(.6f); } }

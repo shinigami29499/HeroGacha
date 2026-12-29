@@ -1,7 +1,7 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
 // coat <model.bin> [who=lin|lielle] [button,...]: a coat and a cloak from Cloth.cs (PlainCloth) on another hero's moves, both ways. Measured on the points of the cloth: how deep they get into a leg, an arm or the trunk, how far the front edges come together against how they are cut, how fast the hem goes.
 public partial class PlainCloth{
- public IEnumerable<(string name,bool open,int chains,int rows,Vector3[] now,Vector3[] aim,Transform anchor)> Sheets(){foreach(var s in sheets)yield return (s.bone[0].name.Split('_')[1],s.open,s.chains,s.rows,s.now,s.aim,s.anchor);}
+ public IEnumerable<(string name,bool open,int chains,int rows,Vector3[] now,Vector3[] aim,Transform anchor)> Sheets(){foreach(var s in sheets)yield return (s.bone[0].name.Split('_')[1],s.open,s.chains,s.rows,s.shown??s.now,s.aim,s.anchor);}
  /// the deepest point in a limb of the body, metres, with the thickness of the body itself (no spare room)
  public IEnumerable<(string part,float deep)> Deep(int k){var s=sheets[k];for(int n=0;n<s.limbs.Length;n++){var l=s.limbs[n];float most=-1;for(int i=0;i<s.now.Length;i++)if(i%s.rows>0)most=Mathf.Max(most,Under(s.now[i],l.a.position,l.b.position,n<4?.105f:n==4?.10f:.05f));yield return (n<4?"leg":n==4?"trunk":"arm",most);}}          // legs, trunk, arms: the order in Cloth.Start
  /// how much longer than cut a piece gets, in parts

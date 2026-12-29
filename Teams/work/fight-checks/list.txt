@@ -1,0 +1,28 @@
+yard yard 2
+spirit spirit
+locks locks 4 100 mixed
+stacks stacks
+lielle lielle 24
+guard guard
+vow vow 4
+fate fate 0 4
+aimed aimed 40
+aims aims check
+places places 3
+night night 16
+view view 3
+progress progress
+linc linc 0 4 lin
+dodge dodge 0 4 lin
+holy holy 0 4 mixed
+daze daze 0 4 mixed
+crowd crowd 4 60 1
+play play 0 2
+firm firm 0 4 lin
+cues cues 6
+wolf wolf WOLFBIN
+evamor1 evamor 2 1 armed
+evamor3 evamor 4 3
+twins twins 7 130 700
+hall hall
+edge edge 4 120

@@ -30,16 +30,16 @@ public partial class Hud
     {
         for (int i = 0; i < 2; i++)
         {
-            bool story = i == 1, on = inStory == story; var r = At(all, x + i * (w + 8), y, w, 64); places["herotab" + i] = r;
-            string word = story ? "Story" : "Skills"; Word(At(r, 0, 0, w, 64), word, 32, on ? White : Dim, TextAnchor.MiddleLeft, true); if (on) Flat(At(r, 0, 60, Wide(word, 32) + 6, 5), Fire).Capsule(2.5f);
-            var tap = At(r, 0, (64 - Finger) / 2, w, Finger); places["herotabarea" + i] = tap; OnTap(Flat(tap, Clear), () => { if (inStory == story) return; inStory = story; Open("hero"); });
+            bool story = i == 1, on = inStory == story; var r = At(all, x + i * (w + 10), y, w, Finger); places["herotab" + i] = r; places["herotabarea" + i] = r;
+            string word = story ? "Story" : "Skills"; Word(At(r, 0, 34, w, 70), word, 44, on ? White : Dim, TextAnchor.MiddleLeft, true); if (on) Flat(At(r, 0, 112, Wide(word, 44), 7), Fire).Capsule(3.5f);
+            OnTap(Flat(At(r, 0, 0, w, Finger), Clear), () => { if (inStory == story) return; inStory = story; Open("hero"); });
         }
     }
 
-    void StoryPanel(RectTransform all, Story s)
+    void StoryPanel(RectTransform all, Story s, float wide)
     {
-        const float high = SideH - 84, pad = 2; float wide = SideW, inner = wide - 2 * pad;
-        var r = At(all, 0, 84, wide, high);
+        const float high = SideH, pad = 2; float inner = wide - 2 * pad;
+        var r = At(all, 0, 0, wide, high);
         // The largest letters with which all of it fits.
         var told = new List<(Text text, bool head)>(); foreach (var (head, text) in s.parts) { Line(head, Gold, true); Line(text, White, false); }
         for (int size = 34; ; size -= 2)

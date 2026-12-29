@@ -431,9 +431,10 @@ for k in "LR": SIZES |= {f"{k}_Shoulder": .84, f"{k}_UpperArm": .78, f"{k}_Lower
 LESS = .25                                             # less chibi (owner, 27 December 2026): so far do trunk and limbs go from the old short build towards the grown one; head, hands and hair stay
 def longer(v): return round(v + (1 - v) * LESS, 2)
 SIZES = {"J_Bip_" + k: v if k in ("C_Head", "L_Hand", "R_Hand") else longer(v) for k, v in SIZES.items()} | {"Hair_tail_0": .98}
-FORM = globals().get("FORM", 1)                         # 2: the form for the PC (owner, 29 December 2026: five and a half heads), longer legs, a shorter slim trunk, smaller hands and feet. The builder sets it before it runs this file; Joints.cs needs the same numbers.
+FORM = globals().get("FORM", 1)                         # 2: the form for the PC (owner, 29 December 2026: five and a half heads from the chin to the top of the hair), longer legs, a shorter slim trunk, smaller hands and feet. The builder sets it before it runs this file; Joints.cs needs the same numbers.
 if FORM == 2:
-    LESS = .62; SIZES = {"J_Bip_C_" + k: v for k, v in dict(Hips=.95, Spine=.86, Chest=.89, UpperChest=.92, Neck=.92, Head=1.18).items()} | {f"J_Bip_{s}_{k}": v for s in "LR" for k, v in dict(Shoulder=.92, UpperArm=.90, LowerArm=.90, Hand=.90, UpperLeg=.88, LowerLeg=.88, Foot=.94).items()} | {"Hair_tail_0": .98}
+    LESS = .62; SIZES = {"J_Bip_C_" + k: v for k, v in dict(Hips=.95, Spine=.86, Chest=.89, UpperChest=.92, Neck=.92, Head=1.08).items()} | {f"J_Bip_{s}_{k}": v for s in "LR" for k, v in dict(Shoulder=1.06, UpperArm=.90, LowerArm=.90, Hand=.90, UpperLeg=.90, LowerLeg=.90, Foot=.88).items()} | {"Hair_tail_0": .98}
+                                                                                  # Shoulder 1.06, not .92: the owner found the shoulders too narrow under the smaller upper body (29 December 2026)
 
 def place(b):
     up = b.parent and SMALL[b.parent.name]; at = JOINT[b.name]; size = SIZES.get(b.name, up[1] if up else 1)
@@ -470,7 +471,7 @@ def small_leg(p):
     s = 1 if p.x > 0 else -1; J, Q = [JOINT[f"J_Bip_L_{n}"] for n in ("Foot", "LowerLeg", "UpperLeg")], [stand("L_" + n) for n in ("Foot", "LowerLeg", "UpperLeg")]
     z = p.z; zs, qs = [0] + [j.z for j in J], [0] + [q.z for q in Q]
     k = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.14, 1.12, 1.02, .97, .90, .90, .92]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.0, 1.0, .98, .95, .92, .94, .98])
-    if FORM == 2: k = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.03, 1.02, .96, .93, .88, .90, .94]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [.97, .97, .94, .92, .90, .93, .98])
+    if FORM == 2: k = curve(z, [0, .10, .20, .345, .48, .62, .80], [.94, .93, .92, .93, .88, .90, .94]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [.90, .90, .91, .92, .90, .93, .98])
     yg, yq = float(np.interp(z, zs, [J[0].y] + [j.y for j in J])), float(np.interp(z, zs, [Q[0].y] + [q.y for q in Q]))
     return Vector((s * (Q[2].x + .006 * step(.70, .35, z) + (abs(p.x) - J[2].x) * k), yq + (p.y - yg) * ky, curve(z, zs, qs)))
 def small_arm(p):
@@ -731,9 +732,66 @@ def soft_profile(lips_=.0030, chin_=.0016, fold_=.0010):
         for k in keys: k.data[i].co += d
         me.vertices[i].co = keys[0].data[i].co
     print("PROFILE mouth %.4f chin %.4f from %d corners" % (mouth, low, len(rim)))
+    if FORM == 2: round_jaw()
+
+def round_jaw(tuck=.0028, tip=.0042, full=.0042, broad=.22):
+    """The jaw of the common base (owner, 29 December 2026, on the first look at the new Lin: "a bit more inwward chin", "a bit round a chin on right side"): the chin goes back a little, its tip is broader, and the line from the cheek to the chin is a bow instead of a straight edge, also seen from above.
+    In the face and in every expression. tuck: chin and jaw to the back; tip: the point of the chin alone; full: how far the bow stands out; broad: the chin wider by this part. Metres of the grown face."""
+    me, turn = face.data, face.matrix_world.inverted().to_3x3(); keys = me.shape_keys.key_blocks; at = [face.matrix_world @ k.co for k in keys[0].data]
+    low = min(at[i].z for p in me.polygons if "_Face_00_SKIN" in me.materials[p.material_index].name for i in p.vertices); hill = lambda x, mid, wide: math.exp(-((x - mid) / wide) ** 2)
+    for i, p in enumerate(at):
+        x, h = abs(p.x), p.z - low
+        if h > .10 or p.y > .02: continue
+        front = step(.02, -.045, p.y); bow = full * hill(h, .026, .022) * hill(x, .040, .024) * step(0, -.04, p.y) * step(0, .012, x); wide = broad * hill(h, .006, .016) * math.exp(-(x / .034) ** 4) * front
+        d = turn @ Vector((math.copysign(.95 * bow, p.x) + p.x * wide, tuck * step(.040, .004, h) * step(.085, .010, x) * front + .25 * bow + tip * hill(x, 0, .016) * hill(h, .008, .014) * front, 0))
+        for k in keys: k.data[i].co += d
+        me.vertices[i].co = keys[0].data[i].co
+    print("JAW chin %.4f" % low)
+
+def full_jaw(much=.75, lip=.6, spread=38, calm=.10, mouthy=2, loose=.1):
+    """Seen from the camera of the fight, the far side of every face was cut straight from the cheek to the tip of the chin (owner, 29 December 2026: "their face look weird from top down", with the missing piece painted in). The skin of jaw and chin comes ahead until the outline
+    is a round bow there, from every side she can turn to. Solved for each face by itself, because each has its own chin; from the front nothing changes. In the face and in every expression. save() calls it, after all other changes of the face.
+    much: how much of the bow is filled; lip: the upper lip stays back by this part, so that the nose stands before the mouth from the side (it is not on the outline from above); spread: half the turn of the bow in degrees; calm: holds back needless change; mouthy: holds the lips; loose: weight of places that already stand far enough out."""
+    m, turn = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = np.array([m @ k.co for k in keys[0].data])
+    skin = np.array(sorted({i for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name for i in p.vertices}))
+    ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); normal = lambda k: np.array((math.cos(math.radians(k)), math.sin(math.radians(k))))
+    low, X, H, s = at[skin][:, 2].min(), np.arange(0, .0601, .012), np.arange(-.004, .0601, .0105), .0125; nx, nh = len(X), len(H)
+    def hills(p):
+        """Soft hills over jaw and chin, the same on both sides; none at the eyes, the ears and the neck."""
+        x, h = np.abs(p[:, 0]), p[:, 2] - low
+        g = [(np.exp(-((x - a) / s) ** 2) + np.exp(-((x + a) / s) ** 2)) / (2 if a == 0 else 1) * np.exp(-((h - b) / s) ** 2) for a in X for b in H]
+        return np.array(g).T * (ease(-.01, -.055, p[:, 1]) * ease(.074, .050, h) * ease(.080, .056, x))[:, None]
+    q = at[skin]; q = q[(q[:, 1] < .02) & (q[:, 2] - low < .11)]; G = hills(q); h = q[:, 2] - low; views = []
+    for up in (36, 44, 52):                              # the camera, and heads that nod
+        for a in range(-72, -20, 8):
+            a_, e_ = math.radians(a), math.radians(up); d = np.array((math.sin(a_) * math.cos(e_), -math.cos(a_) * math.cos(e_), math.sin(e_))); r = np.cross((0, 0, 1), d); r /= np.linalg.norm(r); u = np.cross(d, r); f = np.c_[q @ r, q @ u]
+            chin, cheek = f[np.argmax(np.where(h < .02, f @ normal(-68), -9))], f[np.argmax(np.where(h < .062, f @ normal(-12), -9))]
+            w = cheek - chin; long_ = np.linalg.norm(w); out = np.array((w[1], -w[0])) / long_; to = math.degrees(math.atan2(out[1], out[0])); rho = long_ / 2 / math.sin(math.radians(spread)); mid = (chin + cheek) / 2 - out * rho * math.cos(math.radians(spread))
+            for k in np.linspace(to - spread * .92, to + spread * .92, 9): n = normal(k); views.append((-(r[1] * n[0] + u[1] * n[1]), mid @ n + rho, f @ n))
+    rough = []
+    for i in range(nx):
+        for j in range(nh):
+            row = np.zeros((nx, nh)); row[i, j] = calm * (1 + (3 * mouthy if X[i] < .02 and .026 < H[j] < .056 else 0)); rough.append(row.ravel())
+            if i + 1 < nx: row = np.zeros((nx, nh)); row[i, j] -= .44; row[abs(i - 1), j] += .22; row[i + 1, j] += .22; rough.append(row.ravel())
+            if 0 < j < nh - 1: row = np.zeros((nx, nh)); row[i, j] -= .44; row[i, j - 1] += .22; row[i, j + 1] += .22; rough.append(row.ravel())
+    c = np.zeros(nx * nh); first = None
+    for _ in range(30):
+        go = G @ c; A, b, gap = [], [], []
+        for k, want, was in views:
+            now = was + go * k; i = int(np.argmax(now)); goal = was.max() + much * max(0, want - was.max()); miss = goal - now[i]; gap.append(miss); weight = 1 if miss > 0 else loose
+            A.append(G[i] * k * weight); b.append((goal - was[i]) * weight)
+        first = first or max(gap); c += .5 * (np.linalg.lstsq(np.array(A + rough), np.r_[b, np.zeros(len(rough))], rcond=None)[0] - c)
+    global JAW_AHEAD; ahead = JAW_AHEAD = hills(at) @ c * (1 - lip * np.exp(-(at[:, 0] / .018) ** 2 - ((at[:, 2] - low - .054) / .015) ** 2))              # kept so that show_form.py can draw the face without it
+    for i, a in enumerate(ahead):
+        if abs(a) < 1e-6: continue
+        d = turn @ Vector((0, -a, 0))
+        for k in keys: k.data[i].co += d
+        face.data.vertices[i].co = keys[0].data[i].co
+    print("FULL JAW: the outline was short by %.4f, now %.4f; the skin comes ahead by up to %.4f" % (first, max(gap), ahead.max()))
 
 def save(iris):
     """Lists, eyes and the FBX. iris(grey): colours of the eyes from their light and dark."""
+    full_jaw(); globals().get("LAST", lambda: None)()              # LAST: what one hero alone changes on the finished face
     lines = [l for l in open(os.path.join(folder, "materials.txt"), encoding="utf-8").read().split("\n") if "_Face" in l or "_Eye" in l]
     for l in lines:
         if "EyeIris" in l:
@@ -744,6 +802,8 @@ def save(iris):
     for f in os.listdir(folder):
         if f.startswith("picture") and f.endswith(".png") and f not in keep: os.remove(os.path.join(folder, f))         # written by vrm2fbx a moment ago
     with open(os.path.join(folder, "materials.txt"), "w", encoding="utf-8") as f: f.write("\n".join(lines + [f"N00_{MARK}_{k}=palette.png" for k in KINDS]))
+    if FORM > 1:                                         # Assets/Editor/Vrm.cs reads which build the body is made for
+        with open(os.path.join(folder, "bones.txt"), "a", encoding="utf-8") as f: f.write(f"build {FORM}\n" + "".join(l + "\n" for l in globals().get("REMARKS", ())))
     bpy.ops.export_scene.fbx(filepath=os.path.join(folder, "Hero.fbx"), object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=False,
                              mesh_smooth_type="OFF", path_mode="STRIP", apply_scale_options="FBX_SCALE_ALL", bake_space_transform=False)
 

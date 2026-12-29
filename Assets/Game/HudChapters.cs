@@ -120,9 +120,40 @@ public partial class Hud
         StoryRun.MarkRead(chosen);          // the whole chapter stands on this one page
 
         // On into the fight.
-        int fight = chosen; Orange(all, PageW - 40 - MainW, PageH - MainH - Mathf.Max(40, EdgeB), true, "chapterfight", "Fight", () => ToFight(fight));
+        int fight = chosen; Orange(all, PageW - 40 - MainW, PageH - MainH - Mathf.Max(40, EdgeB), true, "chapterfight", "Fight", () => { if (Newcomer) ToFight(fight); else Open("ready"); });
         string rule = Rule_(chosen), says = Has(rule) ? Said(rule) : ""; float room_ = PageW - 40 - MainW - 30 - from; var fresh = Word(At(all, from, PageH - 140 - EdgeB, room_, 96), says, 32, Ink, TextAnchor.MiddleLeft, true, false, true); while (fresh.preferredHeight > 96 && fresh.fontSize > 28) fresh.fontSize -= 1;          // what is new in this fight
         Word(At(all, from, PageH - 42 - EdgeB, room_, 44), Said("story.rounds", StoryRun.Rounds(chosen)), 28, Lead, TextAnchor.MiddleLeft, true, false);
+    }
+
+    /// <summary>Before a story fight (owner's sample of a team screen, 29 December 2026): the team as tall cards, and at the right one dark panel with the fight, what it gives, and the way in. Our own drawings and words.</summary>
+    void ReadyPage()
+    {
+        if (screens.TryGetValue("ready", out var old)) { screens.Remove("ready"); Forget("ready", ref old); larges.RemoveAll(x => x.page == "old" && !x.on); }
+        if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen]; int fight = chosen;
+        var all = Hall("Ready", out var root); screens["ready"] = root; Header(all, "readyback", Said("fight.first", Numbered(fight)), () => Open("chapter"));
+        const float panelW = 780, gap = 26, top = Finger + 40; float high = PageH - top - 40, from = PageW - 40 - panelW;
+        var team = Trial.Of(fight).alone ? new[] { Job.Warrior } : Progress.Fielded(); int places_ = Trial.Of(fight).alone ? 1 : Amounts.Team.Length;          // only who fights: Lin alone where she fights alone (owner, 30 December 2026)
+        float room = from - 40 - gap, w = Mathf.Min(places_ == 1 ? 640 : 420, (room - (places_ - 1) * gap) / places_), start = 40 + (room - places_ * w - (places_ - 1) * gap) / 2;
+        for (int i = 0; i < places_; i++)
+        {
+            var card = At(all, start + i * (w + gap), top, w, high); Flat(card, A(Ink, .10f)).Round(20);
+            if (i < team.Length)
+            {
+                var job = team[i]; var k = Kit.Of(job); var e = Element(k); Late("ready", Draw(At(card, 0, 0, w, high), null, new Rect(0, 0, 1, 1), Color.white).Round(20), k, "portrait", () => OldFace(0, w / high));
+                Flat(At(card, 0, high - 240, w, 240), A(Night, 0)).Foot(A(Night, .92f)).Ramp(0, .7f).Round(20); Flat(At(card, 0, 0, 8, high), e.tone);
+                Word(At(card, 24, high - 150, w - 40, 60), k.hero, (int)Mathf.Min(50, 50 * (w - 44) / Wide(k.hero, 50)), White, thick: true); Sign(At(card, 24, high - 78, 40, 40), e.sign, e.tone); Sign(At(card, 72, high - 78, 40, 40), Names[(int)job], White); Word(At(card, w - 170, high - 80, 146, 44), Said("level", Progress.Level(job)), 30, White, TextAnchor.MiddleRight, true);
+            }
+            Flat(At(card, 8, 8, w - 16, high - 16), A(White, .35f)).Round(16).Line(2);
+        }
+        var p = At(all, from, top, panelW, high); Slide(p, 50); Flat(p, Ink).Round(22); Flat(At(p, 10, 10, panelW - 20, high - 20), A(White, .16f)).Round(14).Line(1.5f); Flat(At(p, 0, 44, 8, 110), Fire);
+        const float pad = 48; float inner = panelW - 2 * pad; Word(At(p, pad, 40, inner, 70), c.title, (int)Mathf.Min(54, 54 * inner / Wide(c.title, 54)), White, thick: true);
+        Word(At(p, pad, 120, inner, 44), Said("story.rounds", StoryRun.Rounds(fight)) + (Has("giant." + (fight + 1)) ? "  \u00b7  " + Said("giant." + (fight + 1)) : ""), 34, Dim); Flat(At(p, pad, 190, inner, 1.5f), A(White, .18f));
+        string rule = Rule_(fight); if (Has(rule)) { var says = Word(At(p, pad, 216, inner, 140), Said(rule), 36, White, TextAnchor.UpperLeft, false, false, true); while (says.preferredHeight > 108 && says.fontSize > 30) says.fontSize -= 1; }
+        if (Has("ready.foes")) Word(At(p, pad, 328, inner, 38), Said("ready.foes"), 30, Dim);
+        // Who comes, as small pictures.
+        const float foe = 156; int seen = 0; foreach (var kind in Arena.Kinds(fight)) if (Resources.Load<Texture>("Foes/" + kind) is { } face) Draw(At(p, pad + seen++ * (foe + 20), 372, foe, foe), face, new Rect(0, 0, 1, 1), Color.white).Round(16);
+        var gives = Progress.Ahead(fight); float x = 0; for (int i = 0; i < gives.Length; i++) if (gives[i] > 0) { Flat(At(p, pad + x, 556, 200, 210), A(White, .88f)).Round(18); Item_(p, pad + x, 556, 200, (Reward.Of)i, gives[i], "+", null, 0); x += 220; }
+        float y = high - MainH - 40; Press(p, pad, y - 130, inner, 96, "readyheroes", Said("result.heroes"), Kind_.White, () => Go("heroes")); Orange(p, pad + (inner - MainW) / 2, y, true, "readyfight", "Fight", () => ToFight(fight));
     }
 
     /// <summary>The key of the line that says what is new in this fight. Where all enemies hunt one hero (chapter 7), "your healer" is only right if the healer is the one they hunt (Trial.Hunted).</summary>

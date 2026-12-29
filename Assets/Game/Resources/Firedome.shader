@@ -52,6 +52,8 @@ Shader "Game/Firedome"
                 float bend = Weave(float2(round_ * 7, high * 1.8 - run * .9 + 9), 7, own) - .5, curl = Weave(float2(round_ * 14, high * 3.8 - run * 1.6 + 70), 14, own + 20) - .5, y = round_ * 15 + bend * 2.0 * saturate(high * 2 + .3) + curl * .9;
                 float band = 1 - abs(frac(y) - .5) * 2, body = Weave(float2(round_ * 9, high * 2.4 - run * 1.3 + 20), 9, own + 40), lump = Weave(float2(round_ * 24, high * 5 - run * 2.4 + 50), 24, own + 90) * 2 - 1, rolls = saturate(sqrt(lump * lump + .02) * 1.3), h = smoothstep(0, 1, band) * .42 + body * .38 + rolls * .20, crown = smoothstep(.74, .90, high); h *= 1 - .85 * crown;          // rolls: round billows, so no tongue ends in a point; crown: they end before the top, where all would meet in a star
                 [branch] if (force > 0) h = lerp(h, Weave(float2(round_ * 18, high * 5.4 + 60), 18, own + 11) * .94 + body * .06, smoothstep(0, .20, force));          // broken by force it tears into round pieces, not along its bands, which would leave pointed slivers
+                // Where her body is seen through the ball: before it the fire is nearly gone, behind it calm and dark, so that she stands out (owner, 29 December 2026: she was washed out inside).
+                float body_ = smoothstep(1.20, .72, length((at - float2(0, .06)) * float2(1.70, 1.45))), window = body_ * (1 - away);
                 // How hot a place has to be to burn at all: broad bands behind her and near the outline, narrow ones before her.
                 float open = smoothstep(.45, .98, middle), need = lerp(lerp(.58, .44, open) + .20 * smoothstep(.25, .80, high) * (1 - .6 * open), .42 + .12 * smoothstep(.4, .9, high), away) + .03 * worn + crown * (1 - .7 * smoothstep(.86, .95, out_)) + b * lerp(1.1, .60, _Wear.y);
                 [branch] if (worn > .05) need += smoothstep(.70 - .28 * worn, .80 - .28 * worn, Weave(float2(round_ * 6, high * 2.6 - run * .4 + 30), 6, own + 7)) * .16 * smoothstep(.05, .3, worn) * (1 - .7 * smoothstep(.85, .97, out_));          // worn: the bands get thinner in round places, but the ball stays closed; the darker colour tells the rest
@@ -69,6 +71,7 @@ Shader "Game/Firedome"
                 // A stopped blow: bright where it met, and a wave that runs out from there.
                 float far = distance(i.w, _HitAt.xyz), flare = saturate(_Burst.w * _Burst.w * smoothstep(.70, .05, far) * 1.2 + _Burst.w * smoothstep(.20, 0, abs(far - (1 - _Burst.w) * 2.8)) * .9), glow = flare + (h - .5) * 1.3, lit = smoothstep(.36, .42, glow) * step(.02, _Burst.w);
                 c = lerp(c, lerp(half3(1.80, .88, .045), half3(2.3, 1.70, .55), smoothstep(.62, .68, glow)), lit); a = max(a, lit * .85);
+                a *= 1 - .90 * window; thin *= 1 - .85 * window; c *= 1 - .42 * body_ * away;
                 a *= lerp(1, .16, max(Over(at, _Near0), Over(at, _Near1)) * smoothstep(.97, .90, out_) * step(b, .001));          // only the rims overlap
                 float there = smoothstep(0, .06, _Burst.x) * (1 - smoothstep(.75, 1, b)); a *= there; thin *= there;
                 return Shine(lerp(c, 1, _Impact) * a + half3(1.0, .20, .02) * thin * (1 - _Impact), a + thin * .25);

@@ -2,11 +2,86 @@
 
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 29 December 2026, end of the Orca sessions: **Evamor, second design, is joined on `claude/evamor-2` `cfd1e494` and waits for Unity, see "Now".** Before that: **1.26 is finished and handed to the release lead: `claude/stacks` `b85f011a`.** Before that: **1.26 is joined on `claude/stacks`, has run in Unity up to `77372081` and has Lielle in it.** Before that: **Evamor's rules run in the simulator, 1.25 is judged READY, the new enemies are on paper.** Before that: **motion went to its own lead; `claude/stacks` holds all of 1.26 so far.** Before that: **Celestia's staff and sleeves are repaired in the simulator, 1.24 has run in Unity.** Before that, 01:36: **attack and defense in stacks is built on `claude/stacks`, simulator only.** Before that, 00:55: **the six bodies of the Unquiet and the lanterns are in `claude/next-125`, simulator only.** Before that: **the crushing blow, eight chapters with their own rules, and calculated sound are built on `claude/next-125`; simulator only, never run in Unity.** Before that, **Lielle's rules are built and proven in the simulator (`claude/lielle`); the feel of the fight is measured.** Before that, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
-- **Held by:** nobody. The last holder was the Orca session 1eba1669-0939-466c-95f4-1a9e6ae9b0ae, stopped on 29 December 2026 when the owner moved to Claude sessions (note on `claude/fight-lead-4`).
+- **Held by:** Claude Fight lead (session in worktree `interface-lead-3-dd015b`), branch `claude/lucid-chatelet-20cec9` (cut from `claude/fight-lead-5-cd9f04` `7c82de61`, `main` `bb6b7948` joined), since 30 December 2026, from the Fight lead on `claude/fight-lead-5-cd9f04`. Coordinator: `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`.
+- **Task of this session (one batch, for a release after 1.30):** mend `linc`; look at `guard`, `firm`, `wolf`; measure the endless fight and the team with Evamor; finish `c19a6896`. The Motion lead (`claude/cool-goldwasser-ec5584`) has `guard`, `straight 0 2 mixed` and the lying bodies of `daze`, pose lines of `Fighter.cs`, `Hero.cs` and `HeroDodge.cs` included: do not mend them here. Plan: [x] linc [x] guard (Motion) [x] firm [x] wolf [x] measure [x] fight's end.
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
-- **Running programs, monitors, workers:** none. The main folder was given back on `main`, without a lock of ours, Unity open (29 December 2026, 08:23). Unity stays open at the end of a turn (owner).
+- **Running programs, monitors, workers:** no Fight run or lock. The two workers returned an aim-check commit and a diagnosis of `firm`; neither ran Unity or the simulator.
+
+## Claude Fight lead, 30 December, 01:30: this beats everything below
+
+On `claude/lucid-chatelet-20cec9`, for the release after 1.30. **READY** with `main` `fbc9ca1c` (1.30) joined, `d594e1f6`. Compiles, the whole check list ran in the simulator on that commit, **not in Unity**. For the Unity turn: films `won` and `lost`, the parts `lin` and `firm` of the live check, Celestia's Walk in the training hall.
+
+- **The end of a fight** (`c19a6896`) was already finished and joined with `84c69e55`. Three gaps are mended: a won fight no longer leaves its state behind for the training hall (`Arena.Over`), the camera on the winners stays inside the court, and the two seconds count by the real clock (at double speed they were one). To see in Unity: films `won` and `lost`.
+- **Celestia's "Walk" in the training hall** ran 6 s against the edge of the narrow court (1.30 has this fault; the Release lead knows). Whoever stands near the edge now goes towards the dummies (`PlayMoves.Away`).
+- **`linc`:** the check, not Lin. In the narrow court the others stood 6 m away and shot into it, and it looked for a free enemy in one picture only. Now 9.5 m, and it waits; if it cannot judge, it says why. 20 of 20 seeds right, 17 before.
+- **`firm`:** the check, not the rule. Every stun lasts 1.5 s. The last blow of a chain that lands just before its end gives its own mini stun (at most 0.35 s), and that was added to it. The check now times the dizziness and allows that remainder; the same in `Autopilot.Firm`. 144 lines right.
+- **`wolf`:** the check sent her 9 m away, against the edge, where she ran on the spot and turned. She now turns before it. No line wrong.
+- **`evamor`, `lielle`:** a blow that lands in the picture of the return is told apart; the edge in `lielle` was still that of the wide court. `lielle 24`: after the ultimate she stays in 140 of 144.
+- **New checks:** `edge 4 120` (does anybody run against the edge in whole fights? At most 0.38 s, 0.2 % of the running, only enemy rangers) and `hall` (Walk and Run in the training hall).
+- **Measured on AUTO** (heroes level 1 in the endless fight, 4 in chapter 4, 8 in chapter 8; the older build is `cd214cd2`, before the new stacks and the narrow court; same seeds; run again with `Teams/work/fight-checks/measure.sh`):
+
+| Fight | Fights each | Now | Compared with |
+|---|---|---|---|
+| Endless | 48 | falls in 9.4 rounds, give or take 0.4 | older build 9.0, give or take 0.4: no sure difference |
+| Chapter 4 | 216 | wins 57 %, give or take 7 | older build 65 %, give or take 6: perhaps a little harder, not sure (the 54 against 67 of before was partly chance) |
+| Chapter 8, a team with Evamor | 72 | wins 88 %, give or take 8 | a Lin in her place 65 %, give or take 11: **Evamor is clearly stronger now** (76 against 68 before her new skills) |
+
+- **Next step:** Evamor's balance. Find what of the new skills makes the 23 points (Howl of Grief, Falling Star or At Your Side, each switched back alone), in a second chapter as well, then lower that one. Nothing was changed for it here. Chapter 4 may stay.
+- **Still WRONG, known:** `daze` 16 and `guard` 1 (Motion lead has them), `holy` 4 (no body to judge), `locks` 1.
+
+## Claude Fight lead, 29 December, 23:45
+
+**READY was sent to the Release lead with `84c69e55`** on `claude/fight-lead-5-cd9f04`, for the combined Unity turn. The weaker enemy blows came after it, in the commit that holds this note. Nothing of all this has been seen in Unity.
+
+| Work | Where the rules are |
+|---|---|
+| New stack rule: 10 % a stack, at most 10; Lin gets one a hit, up to 5, each with its own duration | `Design/STACKS.md` |
+| End of the fight: the field stays about 2 s, the camera goes to the winners | joined with Motion's `34e86a26` |
+| Evamor: Howl of Grief and Falling Star have a waiting time, the spear has At Your Side | `Design/EVAMOR.md` |
+| Eva and Mor stand in columns of their own, with Interface's team page | `Design/COLUMNS.md` |
+| The court is 12 m wide and seen within 1.25 pictures | `Design/FIGHT.md`, `CourtView.cs` |
+| Enemy blows 2.1 instead of 2.2, chapter 8 begins at 4.8 | `Design/CHAPTERS.md` |
+
+**Offline, all 27 runs on `84c69e55`.** Still WRONG: `daze` 16, `holy` 4, `firm` 1 and 4, `locks` 4 (known before); `guard` 1 (Lin's rear fist 0.20 beside the face, limit 0.22, since the new stack rule); `linc` 1 (the check of the chains could judge none of its blows, probably because others stand nearer now, not confirmed); `lielle` 1 (chance; 69 of 72 before the merge); `evamor` 1 in one seed (Mor had 8 instead of 21 health right after the sisters came back; right in 12 more seeds); `wolf` 1 (a gallop line, not looked into).
+
+**Next steps**
+1. Read the films of the Unity turn: `field,evamor` in both shapes, `won`, the three skills of Evamor's true forms, the team page. Before and after pictures of the court for the owner.
+2. Take VFX's effects for At Your Side, the smaller Howl and Falling Star, and Motion's poses "shelter" and "taunt" once checked. Design paints `Cards/evamor/rally.png`.
+3. Mend `linc`, look at `guard` with Motion, `firm` (isolate a seed, trace before changing a rule), `wolf`.
+4. Measure the endless fight and the team with Evamor again.
+
+**Stopped on 29 December 2026 on the coordinator's order (account at 88 %).** Nothing of this team runs, no lock is held, the branch is pushed. The Release lead has joined `84c69e55` as `f9c5ff46` for the combined Unity turn.
+
+**Shipping:** as far as the balance goes, yes with `30b0e9ce`, no without it. Players get it only after somebody has looked at the films of the Unity turn.
+
+**Do first, it was cut off before it gave a result:**
+- Run the whole check list on `30b0e9ce` or later. It ran on `84c69e55` only.
+- Chapter 4 on AUTO with more fights (`fights 3 216 auto 4`): 54 % after against 67 % before, 72 fights each. The endless fight (`fights endless 48 auto 1`). The team with Evamor (`TEAM=Warrior,Warrior,Warrior,Supporter,Healer COLS=1,1,1,2,3` before `fights 7 72 auto 8`).
+- To compare with the state before: `Logs/base` in this worktree is a build of `cd214cd2` (before the stack rule), `Logs/base2` of `fb253561` (before Evamor's new skills and the narrow court). Neither is in Git.
+
+**How to check quickly:** offline compiles and simulator runs no longer wait for the heavy lock when 4 GB of memory are free (coordinator, 29 December, 23:29). The whole list takes about a minute.
+
+## Claude Fight lead, 29 December, 22:05
+
+- **Status:** offline checks done on `c4e2937f` (the Interface turn's `144ab970` joined). Waiting for the Release lead to call for a Unity turn (asked for 20 minutes).
+- **Simulator, all 27 runs of `Teams/work/fight-checks` plus `firm 0 36 lin`:** nothing new. The WRONG lines are the known ones of `main`: `daze` 16, `holy` 4, `locks` 1, `firm` 1 (0 to 4) and 4 (0 to 36). The drag-aimed check of Call Her Down and Falling Star (`c7976e88`) passes in both `evamor` runs.
+- **Unity pictures (`D:/AnimeArt/HeroGacha/interface/turn-2026-12-29-night`, `row*.png`, `row.txt`):** both skills and ultimates of every form answer; sisters and angel draw right. **Mor as the wolf is still her own body with the black bow** (no `Resources/Wolf` yet, Model lead). The bow looks wrong for a biter; `SpiritHand.Due` (Motion lead's file) could give her no weapon whenever `Form` is `Wolf`.
+- **Not seen:** Evamor's playground, anything that moves (change of form, Eva's thrust after a parry, how smoothly it runs).
+- **Next steps:** (1) the Unity turn: playground of Evamor and one ordinary fight, filmed, judged by eye. (2) `firm`: isolate a failing seed and trace `StunLeft`, hit stop, airborne state and the start of the rise before changing a rule.
 
 ## Now (29 December 2026, end of the Orca sessions): this beats everything older below
+
+**Copilot pickup, 21:12:** The coordinator assigned Evamor's second design first, then the remaining checks. The owner said, "like no limit. work all out bro". The Interface lead was asked for its live results before any Unity booking. Next: take the tested integration onto this branch and run the outside-Unity gates here.
+
+**Integrated for verification:** `hand4-fsocp-fight-lead` `274ee91a` includes Interface candidate `265e66f1` and Fight's `cfd1e494`. Game and simulator files match `265e66f1`; the branch adds the Fight notes and check helpers. The comment scanner found no switched-off code. The coordinator confirmed Interface started a visible Unity turn at 21:09; do not start a second editor, touch the main checkout, or book another turn before the Release lead calls. The aiming worker is covering a simulator gap: the existing Evamor checks tap both ultimates rather than sending them to an explicit point. No simulator build or live run has been started by Fight.
+
+**Outside Unity:** Release ran `bash Tools/compile.sh` on `347b456b` and reported both `compiles` and `editor code compiles`. Fight is fourth in the shared queue; Release will run any remaining live checks in the owner's editor. Interface's live evidence and Fight's simulator results are still pending.
+
+**Integrated next:** `c7976e88` adds explicit drag-target coverage for Call Her Down and Falling Star while keeping the tap checks. `2ceb5a0f` joins local `main` (`e1de17ff`); no game or editor C# changed from the compiled candidate. Interface asked Fight to wait before building or running the simulator while its timing-sensitive menus and music checks run. Its latest live revision named so far is `22c2a070`; only the hero-page tab labels differ from `265e66f1`.
+
+**`firm` next step:** The worker found that the check times aggregate `Stunned`, which includes the rise after dizziness expires. Run `firm 0 4 lin`, then `firm 0 36 lin` on the same build. If a failure appears, isolate its seed and trace `StunLeft`, hit stop, airborne state, and the start of the rise before changing a rule. `Design/REACTIONS.md` requires the rise to start when the stun ends, not to be finished by then.
+
+**Simulator queued locally:** One build and one simulator at a time, waiting for the shared heavy lock to clear before starting. Results go into `Logs/sim/fight-verification`: Evamor rules and drag targets, the playground, seven ordinary fights, opening camera framing, then the short and long `firm` sweeps. The simulator cannot judge the picture, card presentation, or effect cost.
 
 The owner: "time to swap to claude. wrap ur work all now". This session has stopped; a new Fight lead goes on from here. No worker, background run, lock or Unity turn of this team is open.
 

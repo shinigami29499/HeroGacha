@@ -8,12 +8,12 @@ using UnityEngine.InputSystem;
 public static class CamDrag
 {
     public const float Stays = 2.5f;                                  // seconds the view stays where the player left it
-    public const float Beyond = 1.5f, Near = -2.7f, Far = 3;          // metres of void the picture may show past the sides of the court; how far the middle may go to us and away from us
+    public const float Near = -2.7f, Far = 3;          // metres: how far the middle may go to us and away from us
     const float Small = 3;                                            // millimetres a finger may move and still be a tap
     const float Spring = 3.5f, Back = 2.5f, Slide = 8, Fastest = 14;  // the way back; the glide after letting go, how fast it dies and its limit in m/s
     const int None = int.MinValue, Mouse_ = -1;
 
-    /// <summary>Metres: the lowest and the highest picture the player can make. By itself it is 4.7 to 6.7 m high, 8.1 when a round begins.</summary>
+    /// <summary>Metres: the lowest and the highest picture the player can make. By itself it is CourtView.High, at most 23 % more.</summary>
     public const float Nearest = 3.1f, Farthest = 8.5f;
     const float Catch = .05f, Follows = 22, Notch = 1.1f;             // so close to the camera's own height it takes that again; how fast the picture follows the fingers; one step of the wheel
 
@@ -175,7 +175,7 @@ public static class CamDrag
     }
 
     /// <summary>How far to each side the middle of the view may go, for a picture this high.</summary>
-    public static float Side(Camera lens, float high) => Mathf.Max(0, Fighter.Edge + Beyond - high / 2 * lens.aspect);
+    public static float Side(Camera lens, float high) => Mathf.Max(0, Fighter.Edge + CourtView.Beyond - high / 2 * lens.aspect);
 
     /// <summary>The place on the floor under this point of the screen, seen from the camera of the fight, measured from what it looks at. Without shake and close-up.</summary>
     static Vector3 On(Camera lens, Vector2 screen, float high, float away)

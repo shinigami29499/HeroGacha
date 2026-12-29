@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What burns at the foot of Lin's Fire Dome (owner, 29 December 2026: "dom skill need smoke and ground burn for sphere as well"): a burning ring on the floor, small flames that stand on it, smoke that rises round the ball. When the dome breaks or ends, smoke goes up and the ground stays scorched and glows out. Looks only.
-/// Everything is flat burn marks and embers and the middle stays open: plates and dark ground inside looked like a hole (owner, 28 December 2026), so they never come back.
+/// The floor breaks up round its foot (Crater.Foot): glowing cracks, slabs that stand, stones that hang in the heat, sparks that fall (owner, 29 December 2026: "u see the cradle is better?").
+/// The middle stays open: plates and dark ground inside looked like a hole (owner, 28 December 2026), so they never come back.
 /// Whoever has a dome asks for it in every picture; once nobody asks any more, it goes out by itself.</summary>
 [DefaultExecutionOrder(410)]
 public class Domefire : MonoBehaviour
 {
-    class Ring { public object who; public Vector3 at; public float size, up, struck, own, gone; public bool held, full; }
+    class Ring { public readonly int lamp = Glows.New(1); public object who; public Vector3 at; public float size, up, struck, own, gone, age; public bool held, full; }
     static readonly List<Ring> all = new(); static Domefire one;
     /// <summary>Seconds the ground glows and stays scorched afterwards.</summary>
     public const float Stays = 2.2f; const int Most = 8;
@@ -64,7 +65,7 @@ public class Domefire : MonoBehaviour
         {
             var r = all[i];
             if (!r.held) { if (r.gone <= 0) { Rise(r); r.who = null; } r.gone += Mathf.Max(dt, 1e-4f); if (r.gone >= Stays) { all.RemoveAt(i); continue; } }
-            r.held = false; Lay(r);
+            r.held = false; r.age += dt; Lay(r);
         }
     }
 
@@ -78,7 +79,11 @@ public class Domefire : MonoBehaviour
     static void Lay(Ring r)
     {
         float u = r.gone / Stays, time = Time.time, flames = r.up * (1 - Mathf.SmoothStep(0, 1, r.gone / .7f));
+        // The broken floor: it cools once the dome is gone and closes before the marks are gone.
+        Crater.Foot(r.at, r.size, Mathf.Min(r.age, .85f) + r.gone, Mathf.InverseLerp(.5f, Stays, r.gone), r.up * (.82f + .10f * Mathf.Sin(time * 5.5f + r.own) + .20f * r.struck), r.own);
+        Weight(r, time);
         Pyre.Scorch(r.at, r.size, r.own, r.gone > 0 ? 1 - Mathf.SmoothStep(0, 1, u * 1.25f) : .85f + .15f * r.struck, r.up * (1 - Mathf.SmoothStep(0, 1, (u - .72f) / .28f)));
+        Glows.Put(r.lamp, r.at + Vector3.up * .5f, r.size * 1.25f, new Color(1, .42f, .11f), .50f * flames * (1 + .4f * r.struck));
         if (flames > .02f)
         {
             int n = r.full ? 13 : 8;
@@ -91,7 +96,7 @@ public class Domefire : MonoBehaviour
                 float tall = (s < -.2f ? .21f : .40f) * (.75f + .5f * Chance(turn * 1.7f + i)) * swell * (1 + .5f * r.struck) * flames;
                 Pyre.Lick(root - Vector3.up * .02f, root + Vector3.up * tall + out_ * (.25f * tall), .105f * (.6f + .4f * swell), r.own + i * 3.7f + turn % 31, 0, Mathf.Min(1, flames * 1.5f));
             }
-            Pyre.Embers(r.at + Vector3.up * .05f, .075f, r.own, r.full ? 6 : 3, 2 * r.size, Vector3.zero, -.1f, flames);
+            Pyre.Embers(r.at + Vector3.up * .05f, .075f, r.own, Mathf.RoundToInt((r.full ? 6 : 3) * Quality.Now.rich), 2 * r.size, Vector3.zero, -.1f, flames);
         }
         if (r.gone > 0) return;
         if (Storm.On) for (int i = 0; i < 2; i++) { float go = time * .55f + r.own * 1.3f + i * .5f, turn = Mathf.Floor(go), f = go - turn, x = (Chance(turn + i * 5.1f) - .5f) * 1.1f; Pyre.Fume(r.at + new Vector3(x * r.size, 0, .2f) + Vector3.up * (r.size * (1.05f - .25f * x * x) + .55f * f), r.size * (.50f + .45f * f), r.size * (.46f + .42f * f), r.own + i * 6.3f + turn % 47, 1.2f * Mathf.Min(1, f * 4) * (1 - f) * r.up, .5f); }          // rolls off the top of the ball
@@ -100,6 +105,26 @@ public class Domefire : MonoBehaviour
             // At both sides and behind, never before her.
             float go = time * .62f + r.own + i / (float)n, turn = Mathf.Floor(go), f = go - turn, w = Mathf.PI * (.02f + .96f * (i + Chance(turn + i * 7.3f)) / n);
             Pyre.Fume(r.at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * (r.size * (1.05f + .12f * f)) + Vector3.up * (.22f + .95f * f), r.size * (.52f + .40f * f), r.size * (.66f + .50f * f), r.own + i * 9.1f + turn % 53, 1.35f * Mathf.Min(1, f * 5) * (1 - f) * r.up, .1f);
+        }
+    }
+
+    /// <summary>What the heat lifts and what falls: a few stones hang over the broken ring, at its sides and behind so that none stands before her, and drop when the dome goes; sparks come off the ball and fall.</summary>
+    static void Weight(Ring r, float time)
+    {
+        int rocks = Mathf.RoundToInt((r.full ? 6 : 3) * Quality.Now.rich); float drop = r.gone * r.gone * 3.5f, rise = Mathf.SmoothStep(0, 1, r.age / .5f);
+        for (int i = 0; i < rocks; i++)
+        {
+            float odd = Chance(r.own + i * 7.7f), w = Mathf.PI * (-.08f + 1.16f * (i + .5f + .5f * (odd - .5f)) / rocks), far = r.size * (1.38f + .35f * Chance(r.own + i * 3.3f));
+            float high = Mathf.Max(.03f, rise * (.16f + .42f * odd) + .035f * Mathf.Sin(time * (1.6f + odd) + i * 2.3f) - drop);
+            Crater.Rock(r.at + new Vector3(Mathf.Cos(w) * far, high, Mathf.Sin(w) * far), Quaternion.Euler(20 * odd - 10, 360 * odd + 25 * time * (odd - .5f), 30 * odd - 15), r.size * (.075f + .065f * Chance(r.own + i * 1.9f)) * Mathf.Min(1, r.age * 6), Mathf.InverseLerp(.4f, 1.3f, r.gone));
+        }
+        if (r.gone > 0 || r.up < .6f) return;
+        int sparks = Mathf.RoundToInt((r.full ? 12 : 5) * Quality.Now.rich);
+        for (int i = 0; i < sparks; i++)
+        {
+            float go = time * (.9f + .13f * (i * 5 % 4)) + r.own * 2.3f + i * .29f, turn = Mathf.Floor(go) % 977, f = go - Mathf.Floor(go), w = Chance(turn + i * 4.1f) * Mathf.PI * 2, high = .25f + .65f * Chance(turn * 1.3f + i), far = r.size * (1.02f + .22f * f) * Mathf.Sqrt(1 - .6f * high * high);
+            var p = r.at + new Vector3(Mathf.Cos(w) * far, Mathf.Max(.02f, r.size * 1.3f * high + .25f * f - 1.5f * f * f), Mathf.Sin(w) * far); var fall = Vector3.up * (.02f + .07f * f);
+            Pyre.Spark(p - fall, p + fall, .016f, 0, r.up * Mathf.Min(1, f * 6) * Mathf.Min(1, (1 - f) * 2.5f));
         }
     }
 

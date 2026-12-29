@@ -8,8 +8,8 @@ public class Builds
     /// <summary>What hangs on them: Lin's braid, long hair, tassels, halo, staff, the panels of a robe or a closed robe, a cape.</summary>
     public float braid = .98f, hair = .90f, tassel = .85f, halo = 1.12f, staff = .80f, robe = .805f, cape = .85f;
 
-    /// <summary>1: small chest, short limbs, large head, fists and boots; a little less chibi since 27 December 2026. 2: five heads (owner, 29 December 2026); the Model lead measures it, until then it is the same as the first.</summary>
-    static readonly Builds[] all = { new(), new() };
+    /// <summary>1: small chest, short limbs, large head, fists and boots; a little less chibi since 27 December 2026. 2: five and a half heads, longer legs, smaller hands and feet (owner, 29 December 2026); the numbers of FORM 2 in Tools/hero_base.py.</summary>
+    static readonly Builds[] all = { new(), new() { hips = .95f, spine = .86f, chest = .89f, upperChest = .92f, neck = .92f, head = 1.08f, shoulder = 1.06f, upperArm = .90f, lowerArm = .90f, hand = .90f, upperLeg = .90f, lowerLeg = .90f, foot = .88f } };
     /// <summary>For the checks: every body is taken for one of this build. 0: each its own.</summary>
     public static int Try;
 

@@ -48,6 +48,8 @@ public partial class Hud
     readonly Dictionary<string, RectTransform> screens = new();
     readonly Dictionary<string, string> came = new();          // a page opened by "Go" leads back where it was opened from
     string Back_(string page) => came.TryGetValue(page, out var from) ? from : hub;
+    /// <summary>Where the page of a hero leads back to: all heroes, or the summon screen it was opened from.</summary>
+    string Back_Hero => came.TryGetValue("hero", out var from) ? from : "heroes";
     /// <summary>To another page, and back to this one from there.</summary>
     void Go(string page) { came[page] = open; Open(page); }
 
@@ -75,8 +77,7 @@ public partial class Hud
     RectTransform Press(Transform on, float x, float y, float w, float h, string place, string text, Kind_ kind, Action act, bool can = true, float size = 40)
     {
         float more = Mathf.Max(0, Finger - h) / 2; var r = At(on, x, y - more, w, h + 2 * more); places[place] = r; var fill = !can ? Plate : kind == Kind_.Ink ? Ink : Color.white; if (can) { OnTap(Flat(r, Clear), act); r.GetComponent<Tap>().firm = true; }
-        if (can) Flat(At(r, 0, more + 8, w, h), new Color(.1f, .1f, .18f, .25f)).Capsule(h / 2).Soft(22);
-        Flat(At(r, 0, more, w, h), fill).Capsule(h / 2); if (can && kind == Kind_.White) Flat(At(r, 0, more, w, h), Hair).Capsule(h / 2).Line(1.5f);
+        Flat(At(r, 0, more, w, h), fill).Cut(14); if (can) Flat(At(r, 6, more + 6, w - 12, h - 12), A(kind == Kind_.White ? Hair : Color.white, .5f)).Cut(10).Line(1.5f);
         if (text != "") Word(At(r, 0, more, w, h), text, (int)Mathf.Min(size, size * (w - 30) / Wide(text, size)), !can ? Lead : kind == Kind_.White ? Ink : Color.white, TextAnchor.MiddleCenter, true, false);
         return r;
     }
