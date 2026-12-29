@@ -55,7 +55,7 @@ public class Arena : MonoBehaviour
 
     void Awake()
     {
-        here = this; story = StoryRun.Number; Trial.Begin(); Voice.Begin();
+        here = this; story = StoryRun.Number; Trial.Begin(); Voice.Begin(); Boons.Begin(StoryRun.On && !Playground.On ? StoryRun.Number : -1, again);
         Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Over = 0; Formation.Load(); var stands = Trial.Field(Trial.Now); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : System.Array.ConvertAll(System.Array.FindAll(stands, j => j != null), j => j.Value); bool even = Playground.On || Mixed || Lins; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
         var slot = new int[team.Length]; field = even ? System.Array.ConvertAll(team, j => (Job?)j) : stands; for (int i = 0, s = 0; i < team.Length; i++, s++) { while (field[s] == null) s++; slot[i] = s; } laid = null;
         for (int i = 0; i < team.Length; i++) { count[Stands(slot[i])]++; if (team[i] == Job.Supporter) count[Stands(Formation.Mor)]++; }
@@ -117,7 +117,7 @@ public class Arena : MonoBehaviour
         while (true)
         {
             Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (!StoryRun.On && Round > Best) Best = Round;
-            var rule = Trial.Now; Trial.Through = 0; Coming = rule.guard ? Squad(Round) : Mathf.Min(Mathf.RoundToInt((4 + Round * 2) * rule.crowd), 40); bool giant = !rule.guard && Round % Amounts.GiantEvery == 0; float harder = Mathf.Pow(1.12f, Round - 1 + rule.start); Foe.Hard = harder * rule.life; Foe.Fury = Foe.Blow * harder * rule.might; int sent = 0; whole = into = 0; for (int i = 0; i < Coming; i++) whole += Weighs(i, giant && i == 0); rest = whole; plain_ = foe.maxHealth * Foe.Hard;
+            var rule = Trial.Now; Trial.Through = 0; Coming = rule.guard ? Squad(Round) : Mathf.Min(Mathf.RoundToInt((4 + Round * 2) * rule.crowd), 40); bool giant = !rule.guard && Round % Amounts.GiantEvery == 0; float harder = Mathf.Pow(1.12f, Round - 1 + rule.start) * Boons.Foes; Foe.Hard = harder * rule.life; Foe.Fury = Foe.Blow * harder * rule.might; int sent = 0; whole = into = 0; for (int i = 0; i < Coming; i++) whole += Weighs(i, giant && i == 0); rest = whole; plain_ = foe.maxHealth * Foe.Hard;
             // The first of them come in as a team.
             int first = Mathf.Min(rule.ambush ? (Coming + 1) / 2 : Coming, Mathf.Max(Squad(Round), rule.wave > 0 ? rule.wave : Mathf.Min(Crowd, 4 + Round)));          // a squad comes in all at once
             var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1]; for (int i = 0; i < first; i++) count[Row(i, giant && i == 0)]++;
@@ -150,6 +150,8 @@ public class Arena : MonoBehaviour
             for (float t = 0, least = Over > 0 ? Cheers : 1.2f; t < least || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Over > 0 ? Blaze.Real : Time.deltaTime) yield return null;          // the hold by the real clock: at double speed it would be over in one second
             // A story fight pays and saves the round now, well after the last blow; after its last round nothing more comes.
             if (Telling) { if (Round >= StoryRun.Rounds(StoryRun.Chapter)) Voice.Any(Voice.Kind.Win, StoryRun.Number + 1); StoryRun.Cleared(Round); if (!StoryRun.On) yield break; }
+            // The fight goes on: the team takes a blessing first (Boons.cs).
+            if (Telling) { Boons.Ask(Round); while (Boons.Waiting && Telling && !Hero.Beaten) { Boons.Step(Time.unscaledDeltaTime); yield return null; } Boons.Drop(); }
         }
     }
 
@@ -206,7 +208,7 @@ public class Arena : MonoBehaviour
     Foe Send(int i, bool giant, Vector3 at)
     {
         var f = Instantiate(!giant && Watch_(i, Round) is var w and not Foe.Watch.None ? Soldier(w) : Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.post = giant ? Foe.Watch.None : Watch_(i, Round); if (f.post != Foe.Watch.None && f.kind == "") f.kind = Foe.Dress(f.post); f.Column = Row(i, giant); f.Passer = !giant && Trial.Now.through > 0 && i % 3 == 1;
-        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.Enter(); f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
+        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (!Playground.On && !Mixed && !Lins) f.Made = Elements.Foe(StoryRun.On ? StoryRun.Chapter : Trial.Filmed, Round, i, giant); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.Enter(); f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
     }
 
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>

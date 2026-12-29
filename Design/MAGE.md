@@ -21,7 +21,7 @@ Health 90, no defense, very high attack, 10 % of the enemy's defense ignored, re
 |---|---|---|
 | **Attack 1: the finger points** | One star falls on the target. | 26 damage within 1.4 m, 1 night star. The star falls for 0.45 s and is aimed a little ahead of whoever walks |
 | **Attack 2: the hand sweeps** | Three stars fall side by side, across her line of sight. The two attacks take turns. | 14 damage each within 1.4 m, 2.2 m apart, 1 night star. Each enemy is hit by one star at most |
-| **Skill: Dark Star** | A small dark star opens in the middle of the thickest group, draws the enemies in and bursts. | Every 10 s, up to 8 m away. Draws from 3 m around, 1.5 s, at 2.5 m a second. Burst: 20 damage within 1.4 m, 1 night star |
+| **Skill: Dark Star** | A small dark star opens in the middle of the thickest group, draws the enemies in and bursts. | Every 10 s, up to 8 m away. Draws from 3 m around, 1.5 s, at 2.5 m a second. Burst: 18 damage within 1.4 m, 1 night star |
 | **Ultimate: Nightfall** | The sky goes dark over a wide circle. Everybody in it gets 1 night star. Then the night stars burst, one enemy after the other, those with the most stars first. | Charge 50 s. 4.5 m around the thickest group or the place the player chooses. 20 damage for each star. The night stars are used up. She is invulnerable until the end, about 1.6 s with four enemies |
 | **Passive: Out of Reach** | While no enemy is within 4 m of her, she has 2 attack stacks. They go at once when somebody comes closer and return after 2 s of peace. | Uses the sign for attack up |
 

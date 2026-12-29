@@ -198,7 +198,7 @@ problem.save = Your progress could not be saved. Check that your phone has free 
 
 scene.skip = Skip
 
-role.Lin = Fights up close, grows stronger with every hit and strikes back after a block or an evade.
+role.Lin = Fights up close, attacks faster with every hit and strikes back after a block or an evade.
 role.Lielle = Slips behind an enemy, makes it bleed, then lowers its defense.
 role.Celestia = Stays back to heal and protect her allies, lower the attack of enemies and revive the fallen.
 role.Evamor = Two sisters who fight as one. When one falls, the other takes her true form.
@@ -221,3 +221,34 @@ settings.frames = Last fight's frame times
 settings.frames.middle = Half under {0} ms
 settings.frames.slow = 95% under {0} ms
 settings.frames.none = Play a fight first
+// Blessings between the rounds of a story fight, and the settings that go with them.
+boon.title = Choose a blessing
+boon.under = It lasts until this fight ends. Each one you take makes the Unquiet stronger too.
+boon.0 = Might
+boon.line.0 = All heroes: +1 attack stack, 10% more damage.
+boon.1 = Ward
+boon.line.1 = All heroes: +1 defense stack, 10% less damage taken.
+boon.2 = Mend
+boon.line.2 = Heal 30% health now. Fallen heroes return with 30%.
+boon.3 = Surge
+boon.line.3 = Ultimates fill 20% at once, then 20% faster.
+boon.4 = Haste
+boon.line.4 = All heroes: +8% attack speed.
+set.blessings = Blessings
+set.ult = AUTO ultimates
+set.ult.0 = Wisely
+set.ult.1 = At once
+set.ult.line.0 = Kept for crowds,\ngiants and weak foes
+set.ult.line.1 = Used as soon as\na foe is in reach
+// The elements (Design/ELEMENTS.md).
+element.fire = Fire
+element.ice = Ice
+element.water = Water
+element.light = Light
+element.dark = Dark
+element.spirit = Spirit
+element.strong = Strong
+element.weak = Weak
+element.beats = Strong against {0}
+element.fears = Weak against {0}
+element.foes = Enemy elements

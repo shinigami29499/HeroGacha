@@ -173,5 +173,8 @@
 <Compile Include="$(Src)/Dropped.cs"/>
 <Compile Include="Watch.cs"/>
 <Compile Include="$(Src)/ProgressTeams.cs"/>
+<Compile Include="$(Src)/Boons.cs"/>
+<Compile Include="$(Src)/Elements.cs"/>
+<Compile Include="Elements.cs"/>
 <Compile Include="$(Src)/Ember*.cs"/>
 </ItemGroup></Project>

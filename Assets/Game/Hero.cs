@@ -77,7 +77,7 @@ public partial class Hero : Ranked
     static readonly Strike FistBlow = new() { name = "hit2", windup = .42f, hold = .26f, recover = .42f, damage = 10, freeze = .06f, push = 4, heavy = true, stay = true, weight = 2, art = Art.Fist };
     static readonly Strike Great = new() { name = "giant fist", damage = 22, freeze = .12f, push = 7, heavy = true, weight = 1 };
 
-    const float Faster = .12f, Fresh = 4; public const int FlameStacks = 1, Most = 5;          // Rising Flame, for every hit: attack speed, stacks of attack; stacks at most. Each stack has its own time, a new hit renews none (owner, 29 December 2026)
+    const float Faster = .20f, Fresh = 4; public const int Most = 5;          // Rising Flame, for every hit: attack speed; stacks at most. No attack any more (owner, 30 December 2026: "u can drop lin add attack on hit"). Each stack has its own time, a new hit renews none (owner, 29 December 2026)
     readonly float[] ends = new float[Most]; float next;       // ends: when each stack of Rising Flame runs out; next: seconds until the next blow
     public int Stacks { get { int n = 0; foreach (var e in ends) if (e > Time.time) n++; return n; } }
     float Freshest { get { float left = 0; foreach (var e in ends) left = Mathf.Max(left, e - Time.time); return left; } }          // seconds until the last stack is gone
@@ -85,7 +85,7 @@ public partial class Hero : Ranked
     // What supporters give to everybody: until when it lasts.
     static float songEnd, blessEnd;
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd;
-    float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1) * (Fleet ? FleetHaste : 1) * Hurry; float Might => Kit.might * Grown;          // Might: of a skill. What makes her stronger for a while are stacks (Stacks.cs) and count when the blow lands
+    float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1) * (Fleet ? FleetHaste : 1) * Hurry * Boons.Haste; float Might => Kit.might * Grown;          // Might: of a skill. What makes her stronger for a while are stacks (Stacks.cs) and count when the blow lands
     /// <summary>What her level adds to attack and health. Level 1: nothing. Set before she wakes (Arena).</summary>
     public float Grown => Amounts.Grown(level, stars);
     public override float Normal => 9 * Might;                      // the measure for skills: how hard their damage counts against a defence (the plain attack says so itself, Basic and Missile)
@@ -128,8 +128,8 @@ public partial class Hero : Ranked
     bool CanCounter => half == Half.None && open > 0 && prey && prey.Alive && !Kit.Far && !Assassin && !Icy && !Bladed && Flat(prey.transform.position - transform.position).magnitude <= within;
     public bool Guarding => guard >= 0 && Alive;
     /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
-    public override bool Firm => Guarding || base.Firm; public override bool Clearheaded => Guarding || half != Half.None && (casting || Hopping) || base.Clearheaded;
-    protected override bool Sealed => Guarding && job == Job.Warrior || half != Half.None && (casting || Unseen);
+    public override bool Firm => Guarding || base.Firm; public override bool Clearheaded => half != Half.None && (casting || Hopping) || base.Clearheaded;
+    protected override bool Sealed => half != Half.None && (casting || Unseen);
     /// <summary>Size of her dome against the common one (ball 1.2 m, mark on the floor 1.10 m: Fx.BallWide, Fx.BallMark). Lin's is smaller, she crouches under it (owner, 28 December 2026: "dom should be smaller").</summary>
     public float DomeFit => job == Job.Warrior ? LinDome : 1;
     const float LinDome = .95f / 1.2f;
@@ -415,13 +415,13 @@ public partial class Hero : Ranked
     bool Worth(Fighter foe, float far) => job switch
     {
         Job.Healer => Celeste.Worth(this),
-        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < SeverFar && (foe is Foe { Giant: true } || Lined_(Lane_()).Length >= Crowded || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Assassin => Frailest(), Job.Frost => foe && far < RingWide && Pays(foe, RingWide), Job.Mage => foe && far < NightFar && Worthy_(foe), _ => foe && far < 7 && Pays(foe, 7),
+        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < SeverFar && (Saved.AtOnce || foe is Foe { Giant: true } || Lined_(Lane_()).Length >= Crowded || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Assassin => Frailest(), Job.Frost => foe && far < RingWide && Pays(foe, RingWide), Job.Mage => foe && far < NightFar && Worthy_(foe), _ => foe && far < 7 && Pays(foe, 7),
     };
     const float Early = 5, PerBlow = .006f, Dying = .4f; const int Crowded = 3;          // seconds of fighting before the first ultimate; mana for each blow that lands, 0..1; so little health an enemy has left; so many enemies
     /// <summary>AUTO keeps the ultimate for three enemies in reach, a giant, or an enemy who is badly hurt. An enemy who prepares a crushing blow is no reason: that is for the player to see.</summary>
     bool Pays(Fighter foe, float reach)
     {
-        if (foe is Foe { Giant: true } || foe.Health < foe.maxHealth * Dying) return true; int n = 0;
+        if (Saved.AtOnce || foe is Foe { Giant: true } || foe.Health < foe.maxHealth * Dying) return true; int n = 0;
         foreach (var f in All) if (f is Foe { Alive: true } && Flat(f.transform.position - transform.position).magnitude < reach && ++n >= Crowded) return true; return false;
     }
 
@@ -458,7 +458,7 @@ public partial class Hero : Ranked
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt); Listens_(dt);
         if (this == Held) { Safe = true; if (evade >= 0) evade = -1; Tick(Vector3.zero); if (move == null && !Stunned) Play("idle", .2f); return; }
         fleet -= dt; open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
-        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1) * (Column == Formation.Columns && Holds ? 1 + Formation.BackMana : 1));
+        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * Boons.Charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1) * (Column == Formation.Columns && Holds ? 1 + Formation.BackMana : 1));
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * Kit.healing * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it
         if (!Alive)
@@ -612,6 +612,8 @@ public partial class Hero : Ranked
 
     /// <summary>Only for checks: the ultimate is ready.</summary>
     public void Fill() { Power = 1; warm = true; }
+    /// <summary>A blessing fills a part of the ultimate at once (Boons.cs).</summary>
+    public void Empower(float much) { if (Alive) Power = Mathf.Min(1, Power + much); }
     /// <summary>The first chapter: the ultimate is full from the start and can be used as soon as any other.</summary>
     public void Begin_() => Power = 1;
 
