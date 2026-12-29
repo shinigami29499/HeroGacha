@@ -20,7 +20,7 @@ public partial class Hero
     public const float WingsTime = 3;          // Under Her Wings
     public const float StarFar = 8, StarCore = 1, StarWide = 2.8f, StarStun = Defence.Held, StarRest = 12;          // Falling Star, the skill of the bow
     public const float RallyRest = 12, RallyWide = 4, RallyTime = 5, RallyBarrier = .20f, RallyTaunt = 3; public const int RallyStacks = 3;          // the skill of the spear: seconds; the circle for friends and enemies; how long defense and barrier last; the barrier, part of the full health of each hero; how long the enemies fight only her
-    const float RallyAfter = .35f, RallyDraws = .25f, RallyHurt = .75f;          // seconds from her arrival to the barrier, and from there to the call; below this health a hero in combat needs her
+    const float RallyAfter = .35f, RallyDraws = .40f, RallyHurt = .75f;          // seconds from her arrival to the barrier, and from there to the call; below this health a hero in combat needs her
     const float Mist = .35f, HuntEach = .17f, HuntHits = .10f, HowlAfter = .45f, RainAfter = .45f, RainEach = .5f, WingsAfter = .5f, StarAfter = .7f, BashSpeed = 11, BashRest = 3;          // seconds and metres a second of the pictures
     const int HuntWell = 2;          // AUTO hunts for so many strikes
 

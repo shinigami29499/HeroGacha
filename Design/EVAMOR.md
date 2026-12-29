@@ -53,7 +53,7 @@ Health 170 in both roles. Attack and defense follow the role.
 - **Class passive of her role:** knight (Steady Shield): every block gives 15 defense stacks for 4 s. Ranger (Long Aim): hits from farther than 5 m deal 10 % more damage. Knight and ranger had none; these two are ours.
 
 - **Ultimate, Under Her Wings** (mana full after 45 s)**:** nothing can hurt any hero for 3 s.
-- **Skill of the spear, At Your Side, every 12 s:** she dashes to the hero in combat with the lowest health; if nobody is in combat, to the one with the lowest health of all; if nobody else stands, she stays where she is. 0.35 s later every hero within 4 m, herself included, has 3 defense stacks and a barrier of 20 % of their own full health for 5 s. 0.25 s after that every enemy within the same 4 m fights only her for 3 s. She cannot be hurt until then.
+- **Skill of the spear, At Your Side, every 12 s:** she dashes to the hero in combat with the lowest health; if nobody is in combat, to the one with the lowest health of all; if nobody else stands, she stays where she is. 0.35 s later every hero within 4 m, herself included, has 3 defense stacks and a barrier of 20 % of their own full health for 5 s. 0.4 s after that every enemy within the same 4 m fights only her for 3 s. She cannot be hurt until then.
 - **Skill of the bow, Falling Star, every 12 s:** a spear of light falls on a place up to 8 m away: 44 damage within 1 m, 22 up to 2.8 m, stunned for 1.5 s (as an ultimate it was 80 and 35). It no longer breaks off a crushing blow: only ultimates do that, and this one comes by itself.
 - The waiting time of each role goes on while she is in the other one.
 
