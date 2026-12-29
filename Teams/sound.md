@@ -28,11 +28,12 @@ The score check found full-layer notes in all 40 bars, with the loop still
 3,360,000 samples at 44.1 kHz. The old in-game file measures −92.7 dBFS RMS
 at bar 1, compared with −24.5 at bar 9. Regenerate both synchronized fight
 stems before testing: the renderer rides the gain of the two stems together.
-The audio render is waiting for Interface's Unity turn to end and for the
-memory watch to clear. Main at `e1de17ff` is merged into this branch. The
-render and Unity checks are not complete yet.
+The audio render is waiting for Interface to release the heavy lock and for
+the watch to show at least 5 GiB available RAM and commit headroom. Main at
+`e1de17ff` is merged into this branch. The render and Unity checks are not
+complete yet.
 
-The effect pass clarifies the weakest wooden button contact (`Press-1`) and
+The effect pass clarifies one wooden button contact (`Press-1`) and
 brings out the first impact in all three blocks. It uses the same licensed
 source collection, without new downloads, runtime gain changes, or importer
 changes. Against the 1.28 fight bed, the worker measured an improvement of
@@ -40,6 +41,10 @@ changes. Against the 1.28 fight bed, the worker measured an improvement of
 The four new recordings peak below −1.35 dBTP. The cue check passed again
 after integration. Check the mix again with the round-two stems and listen
 to the press and block in the editor; neither has been heard in the game.
+The follow-up measurement found only 0.5 and 0.6 dB of margin for `Press-2`
+and `Press-3`. Their lighter-pitched contact is scored next to `Press-1`;
+regenerate all three variants with `Tools/sounds.py cut <picked folder> Press`
+and confirm the gains and true peaks before testing.
 
 **Where everything is**
 
