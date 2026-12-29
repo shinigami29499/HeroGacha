@@ -18,8 +18,8 @@ Held by: Orca session `866b51d9`, branch `claude/model-lead-4`, since 29 Decembe
 | Gaps at necks, moss and knees in the files of the enemies | the files carry the grown skeleton; in the fight's proportions the gaps are closed | no fault, nothing to do |
 | **Celestia looks like a boxer in shorts**, not like her card | her own body is off (`Celeste.OwnBody`), she looks seated from the fight's camera | open: dark gap between the panels of the robe makes a thigh of the front panel |
 
-- **Waiting for the lock:** `sh D:/AnimeArt/HeroGacha/work/lin-model/model.sh` and `.../shield-model.sh` build Lin and the shield bearer into `out/` there; start them again if the session was stopped.
-- **Next step:** when `heavy.lock` is free, build Lin (`make_red.py`), then `Tools/paint_face.py` and `Tools/paint_eyes.py Assets/Design red`; look at her from the camera of the fight.
+- **Paused on 29 December, 09:07, for the 1.26 build.** No build is waiting or running. Changed in the scripts and seen only without Blender or Unity: Lin's eyes, the shield bearer's shoulders, and the sisters' hair, skirt and calves (pictures in `work/model-faults/bodies`). Celestia's own body needs no change: in the simulator she stands and walks properly from the fight's camera, so the coordinator can judge `Celeste.OwnBody` from a Unity film.
+- **Next step:** build with `work/lin-model/model.sh` (then `Tools/paint_face.py` and `Tools/paint_eyes.py Assets/Design red`), `work/lin-model/shield-model.sh` and `work/evamor-model/model.sh both` (this one and Nashira's still point to the worktree `model-lead-390293`: change `R` to `model-lead-4`), look, export; then Nashira (fainter blush, longer chin, dark spot at the ear); then Unity for `Fighter.Light` and `Toon.shader`, and the report to the coordinator.
 
 ## Tasks
 
