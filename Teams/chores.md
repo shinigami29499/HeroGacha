@@ -63,3 +63,7 @@ Deleted 22.3 GB (one item in use stayed): 4394 browser leftovers and `.tmp` file
 - Still in Temp: about 10 GB younger than two days (next round takes it), and other projects' folders (`shin-*`, under 1 GB), which stay.
 - Caches outside Temp that programs make again, not yet touched: `D3DSCache` 7.7 GB, `uv` 9.4 GB, `npm-cache` 5.2 GB (the last two download again when used).
 - `STATE.md` says the general rules are in step up to 3.12; the coordinator writes the new number.
+
+## Merge clashes in the simulator (30 December)
+
+`Tools/sim/sim.csproj` and the `Main` line of `Tools/sim/Main.cs` were the most frequent clashes (68 and 54 of 176 clashing merges). Both now hold one thing a line. A branch that changed either before this clashes once more: take the new layout and add the own file or mode as a new line.
