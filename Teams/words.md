@@ -55,6 +55,14 @@ If the cloth work (`claude/fine-cloth`) is taken out, drop the robe and skirt li
 
 **Text fix to take with the release:** `claude/words-evamor-final` `f2b18e64`, one line of `Kit.cs` on top of `e23b5b70`. Descent and Falling Star now say "Push back" (the rules throw enemies there), and Shared Breath says "hit" instead of "hurt". It compiles outside Unity. In the Unity turn, check that the three longer texts still fit their panels.
 
+## Stacks worth 10% each (with the Fight lead's `claude/fight-lead-5-cd9f04`)
+
+Texts: `claude/words-stacks`, one commit on the Fight lead's `a7f9e09c` (Rising Flame, the stacks help card, one example in `Design/WORDS.md`). Patch lines for the release that holds the rule, not for the one before it:
+
+## Fight (heading in the notes)
+- Attack and defense stacks are now worth 10% each, with at most 10 of a kind.
+- Lin, Rising Flame: each hit adds an attack stack, up to 5, and each stack lasts its own 4 s.
+
 ## Patch lines of 1.26.4, the whole version (sent to the Release lead, 29 December)
 
 Columns (`claude/words-columns` `2e092cbe`) and the Interface work (`claude/interface-realms` `21540d3b`). Six lines, the release tool's limit. They replace the five column lines further down.
