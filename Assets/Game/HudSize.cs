@@ -9,10 +9,10 @@ public partial class Hud
     /// <summary>The height of a sheet in units, and the least width a page is laid out for (16:9). On narrower glass the whole board becomes smaller.</summary>
     public const float PageH = 1080 / Size, PageLeast = 2352;
     /// <summary>The margin of every page (owner, 29 December 2026: "some ui too close to edge"), in units: nothing to read or to touch stands nearer to an edge of the glass, nor under a camera hole, round corners or the bar for gestures. Grounds and drawings go on to the edge. BookCheck looks at every page.</summary>
-    static float EdgeL => Mathf.Max(64, Screen.safeArea.xMin * PageH / Screen.height + 20);
-    static float EdgeR => Mathf.Max(64, (Screen.width - Screen.safeArea.xMax) * PageH / Screen.height + 20);
-    static float EdgeT => Mathf.Max(34, (Screen.height - Screen.safeArea.yMax) * PageH / Screen.height + 14);
-    static float EdgeB => Mathf.Max(36, Screen.safeArea.yMin * PageH / Screen.height + 16);
+    static float EdgeL => Mathf.Max(64, SafeA.xMin * PageH / Screen.height + 20);
+    static float EdgeR => Mathf.Max(64, (Screen.width - SafeA.xMax) * PageH / Screen.height + 20);
+    static float EdgeT => Mathf.Max(34, (Screen.height - SafeA.yMax) * PageH / Screen.height + 14);
+    static float EdgeB => Mathf.Max(36, SafeA.yMin * PageH / Screen.height + 16);
     /// <summary>The width of the board of a page: as wide as the glass, so that 40 units from its side is the margin. A phone of 19.5:9 has 2925 units of glass, so nothing on a page may be placed for one width only.</summary>
     public static float PageW => Mathf.Clamp(Screen.width * PageH / Mathf.Max(1, Screen.height) - 2 * (Mathf.Max(EdgeL, EdgeR) - 40), PageLeast, 3150);
     /// <summary>The least a finger needs, of 1080: 48 dp on a phone of 6 inches. Row: a row of a list that is as wide as the list.</summary>

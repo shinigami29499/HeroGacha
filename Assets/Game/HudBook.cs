@@ -123,7 +123,7 @@ public partial class Hud
     void Book()
     {
         if (book && built == Glass()) return; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); heroFault = ""; ruler = Prose.Ruler(plain, heavy, built.Item3);
-        var all = Whole(pages, "Hero"); book = all; float wide = built.Item2.x, unit = PageH / Screen.height, SideW = Hud.SideW, left = Mathf.Max(0, Screen.safeArea.xMin * unit), right = wide - EdgeR - SideW, down = PageH - SideH - 40;          // the right side stands low, under the thumb
+        var all = Whole(pages, "Hero"); book = all; float wide = built.Item2.x, unit = PageH / Screen.height, SideW = Hud.SideW, left = Mathf.Max(0, SafeA.xMin * unit), right = wide - EdgeR - SideW, down = PageH - SideH - 40;          // the right side stands low, under the thumb
         Dusk(all, k.hero);
 
         bool cut = k.art != null; float region = ArtW - left; Staged(all, "hero", k, left * Size + ArtW * Size / 2, ArtW);

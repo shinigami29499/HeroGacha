@@ -63,6 +63,15 @@ public static class Live
         view.Focus();
     }
 
+    const string GlassName = "Hero Gacha phone";
+    /// <summary>Shows the game at exactly this size, whatever the panel is, or takes that size out of Unity's list again (0).</summary>
+    static void Glass(int wide, int high)
+    {
+        var editor = typeof(EditorWindow).Assembly; var view = Resources.FindObjectsOfTypeAll<EditorWindow>().First(w => w.GetType().Name == "GameView"); var sizes = editor.GetType("UnityEditor.GameViewSizes"); var all = typeof(ScriptableSingleton<>).MakeGenericType(sizes).GetProperty("instance").GetValue(null); var group = sizes.GetProperty("currentGroup", Any).GetValue(all); var kind = group.GetType();
+        int At() => Array.FindIndex((string[])kind.GetMethod("GetDisplayTexts", Any).Invoke(group, null), n => n.StartsWith(GlassName)); int old = At(); if (old >= 0) kind.GetMethod("RemoveCustomSize", Any).Invoke(group, new object[] { old }); if (wide == 0) return;
+        var type = editor.GetType("UnityEditor.GameViewSizeType"); var size = Activator.CreateInstance(editor.GetType("UnityEditor.GameViewSize"), Enum.Parse(type, "FixedResolution"), wide, high, GlassName); kind.GetMethod("AddCustomSize", Any).Invoke(group, new[] { size }); view.GetType().GetProperty("selectedSizeIndex", Any).SetValue(view, At()); view.Focus();
+    }
+
     static string Beats()
     {
         var b = beats.OrderBy(x => x).ToArray();
@@ -116,6 +125,8 @@ public static class Live
                 case "bird": Birds.Sheet(); break;
                 case "bones": case "bones full": case "bones left": case "bones front": case "bones front full": Bones.Sheet(word); break;
                 case "stop": EditorApplication.ExitPlaymode(); break;
+                case "glass phone": Glass(2000, 923); break;                 // the game in the shape of the owner's phone; "glass wide" sets it back
+                case "glass wide": Wide(); Glass(0, 0); break;
                 case "quit": Write(Answer, "quit ok\n"); AssetDatabase.SaveAssets(); EditorApplication.Exit(0); return;
                 case "window": Write(Answer, $"dark {EditorGUIUtility.isProSkin} scale {EditorGUIUtility.pixelsPerPoint} text {TextMode.Invoke(null, null)} idle {EditorPrefs.GetInt("ApplicationIdleTime", -1)} mode {EditorPrefs.GetInt("InteractionMode", -1)}\n"); break;
                 case "layout BigGame": case "layout Old": Layout(word.Substring(7)); break;
