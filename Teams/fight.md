@@ -10,6 +10,8 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 **Copilot pickup, 21:12:** The coordinator assigned Evamor's second design first, then the remaining checks. The owner said, "like no limit. work all out bro". The Interface lead was asked for its live results before any Unity booking. Next: take the tested integration onto this branch and run the outside-Unity gates here.
 
+**Integrated for verification:** `hand4-fsocp-fight-lead` `274ee91a` includes Interface candidate `265e66f1` and Fight's `cfd1e494`. Game and simulator files match `265e66f1`; the branch adds the Fight notes and check helpers. The comment scanner found no switched-off code. The coordinator confirmed Interface started a visible Unity turn at 21:09; do not start a second editor, touch the main checkout, or book another turn before the Release lead calls. The aiming worker is covering a simulator gap: the existing Evamor checks tap both ultimates rather than sending them to an explicit point. No simulator build or live run has been started by Fight.
+
 The owner: "time to swap to claude. wrap ur work all now". This session has stopped; a new Fight lead goes on from here. No worker, background run, lock or Unity turn of this team is open.
 
 **Evamor, second design, is the work in hand** (order of the main session; the owner's words: `D:/AnimeArt/HeroGacha/work/briefs/evamor-2-words.md` and `Teams/confirmed/twins.md`). The Fight lead is in charge of the whole wish; it ships in steps, and nothing waits for a yes.
