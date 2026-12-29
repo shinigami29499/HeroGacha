@@ -393,3 +393,5 @@ Skill wording on `claude/words-evamor` ea3260af, on top of `claude/celestia-stan
 **Heroes and Team are one screen** (29 December): words on `claude/words-heroes-team` 08af89ab, sent to the Interface lead. Not built. A patch line is owed for the version that brings it.
 
 **Small updates** (29 December, sent to the Release lead): the line beside the update button while the phone builds the new version is "Preparing update". Patch line, no heading: "After this version, an update downloads only what changed, usually a few MB instead of about 100."
+
+**Evamor, second design** (29 December, evening): class Twinsoul, element Spirit; names and skill texts in `Design/EVAMOR2_WORDS.md` on `claude/words-evamor2` 152b7402, sent to the Fight lead. Still to write: the Twinsoul help cards, `hidden` and `parry` in `Glossary.cs`, playground lines, hero page lines, patch notes for each step.
