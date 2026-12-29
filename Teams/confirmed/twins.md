@@ -1,5 +1,60 @@
 # Evamor: one hero, two bodies
 
+## Newest, 29 December 2026, evening: the second design. It beats everything below about rules, class, weapons and looks
+
+The owner, as typed:
+
+```text
+Evamore update
+
+Uniqur hero 4 passive 2 each 2 clickable skill
+
+Class: dual unique name sth cool
+Element: spirit uniuqe
+
+1 carying a bow
+1 carrying double sword
+
+Bow: act like med range
+Passive 1 mark. Every x attack next one fire a mark shot. Mark the target, jncrease  x damage taken. Sword instantaly break all state and  dash to the enemy. 
+
+Passice 2:once evey xs. If is in  melr combat dash to safe spot in dash range and inivs while dash thrn increase attsck speed for a moment. If this skill is not on cd insrsas damage by x%
+Skill: shoot an dark arrow msrrk an area. Blakc dash in. Black turn into truth form . A white angle carrying a spear and shiled have wing. Fly up dash to location. Knock back and stun all then transform back to as
+
+Balck: act like assin
+Passive 1: while dashing become invis immune all cc and damage . After after every dash, increse attack speed and damage
+Passvice 2: x% to parry (unique) . Parried target is stunned and tske increase damage. Then dash b2 while dodge all attack, hit weakpoint. And knock target down
+Skill: dash to a target that srroung by most their ally. Mark them forr death. Lock them in place, bow become immune to all then shoot 3 volly. 1st leave an area. Enemy in area is slowed and cant dodge. Area is a blsck  dark magic like ground smoke and vile. 2 3 volley deal damage
+
+Passive: thỉe hp is better vfx dark and white but not overlap other bar effect. When 1 hit. Other take 20% dmasage. Both have lifrsteam on hjt. When health or life steal share 30 to the other. When 1 die. Trigger truth form for the other. When enter truth form fully healed
+
+Bow truth form is a dark wolf. Assasin
+Nêw passive:
+1. Ấtck cause bleeding stack. When ênmy have bleed. Life steal base on damage deal
+2. change vfx. Evavde base increase, when not evade hit increase x percen per sec. On evaded. No dash, but disapper intto a smoke then re form on lowest hp enemy. Knock dowj and apply 2 blleed stack
+3. Ulti: quickly teport b2 and strike bleed target. Per 2 bleed they have minimum 1 strike. If no bleed they no target. Apply 2 stsck per strike
+
+Black truth form is spirit of light. A angrl in 2 fform spear and shield tsnk or bow long range. Only defsne and sttack swap for role. Hp keep
+Pasive 1: base form is spear, on enter true from jump high the to sky then slam down
+ From heaven, stum enemy in aoe. Evrry x sec swap form to bow, invis, dash to backline safe spot, rain down 2 voly in a area. Every x sec swap back to other form
+
+Passvive 2: spear. Fomr, increase block chance. When no combat and have enemy in search range. Dash in shield bash mini sttun then taunt for x sec. Every 2 hit, next wil attack in a cone area 
+
+.bow form, insreas damage, every 2 hit wil firre a light arow ,deal damage in straight line. Cant not be target qwhile other alive
+
+Ulti: call on the power of heaven, put all ally in invul stat for x sec
+
+Shaed class pasive while in truth forrm
+
+Art need redo. Skill art base on what told. Base card art keep the same, change weapn. Chsnge colthing for blsck, white dknt have maid braid anymore, change model
+
+
+This is a lot of work i knoww but do it
+1 question. Is the sol being the given model being worked on?
+```
+
+The coordinator's reading and who does what: `D:\AnimeArt\HeroGacha\work\briefs\evamor-2.md`.
+
 **Newest, 29 December 2026, late morning; it beats the older words below about who they are** (the age and clothing words below stay). Owner, as typed: "Evamore an abandon child. Pure soul, chosen by the white spirit of death, dreaming of a sister which uwhite spirit form into. Uwandering the spriti realm, looking to protect those who share the same fsith". And: "Make the white lil sis more spirit. Likr a spirit trying to form into human like kindread and the wolf". So the earlier "ageless world spirits" is replaced: Evamor was an abandoned child, and Mor is the white spirit of death, still taking the shape of the sister she dreamed of. The reference gives the idea only; nothing of that game is copied. Never sexualised, as before.
 
 **Newest, 29 December 2026, 03:10; it beats everything below about age, size, look and scene.** Owner: "art style not match . evn port tion. clothing not match. please follow my firs picture. anyway . raise age (keep clothing), white is still younger than black (keep clothing), black almost same age as other (keep clothing). weapon look decent but can be better". So: Eva about as old and tall as Lin; Mor the visibly younger sister, at most a head shorter, no small child; clothing exactly as in the first picture (`D:\AnimeArt\HeroGacha\twins\owner\first-picture-again.png`), only the cloth solid; its style, proportions and scene of water and embers on the card; the same weapons, richer. Never sexualised, for either of them, as before.
