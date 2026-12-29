@@ -101,7 +101,7 @@ public partial class Hud : MonoBehaviour
             int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; Count(round, now); Weigh(dt); Lights_(dt); Rounds_(now); autoSign.color = autoWord.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; pace.Text = Fx.Speed > 1 ? "x2" : "x1"; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
             for (int i = 0; i < 5; i++) nodes[i].color = i < step ? A(White, .75f) : i == step ? Color.Lerp(Fire, Gold, beat) : i == 4 ? A(Dim, .8f) : A(White, .28f);
             float fit = Mathf.Min(1.04f, (fight.rect.width - 32) / row.sizeDelta.x); if (Mathf.Abs(row.localScale.x - fit) > .001f) row.localScale = Vector3.one * fit;       // narrow glass: smaller blocks
-            foreach (var b in blocks) Live(b, b.who == lead, dt); Telling(dt); Shader.SetGlobalFloat(TurnId, Time.unscaledTime / Lap % 1);
+            for (int i = 0; i < blocks.Count; i++) { var b = blocks[i] = Current(blocks[i], i); Live(b, lead && (b.who == lead || b.who.Twin == lead), dt); } Telling(dt); Shader.SetGlobalFloat(TurnId, Time.unscaledTime / Lap % 1);
             float since = Time.unscaledTime - Arena.Began; bool say = Arena.Round > 0 && since < 1.8f; if (big.gameObject.activeSelf != say) big.gameObject.SetActive(say);
             if (say) { Count(bigRound, Arena.Round); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); Headline(); big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call(); Says(dt);
@@ -136,7 +136,7 @@ public partial class Hud : MonoBehaviour
 
     void Call()
     {
-        if (Hero.Caller && Hero.CalledAt != callTime) { callTime = Hero.CalledAt; called = Hero.Caller; callHips = called.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Hips); callFade.alpha = Under(60) ? 0 : 1; var eyes = Eyes(called.Kit, called.Place, 390f / 144); callFace.picture = eyes.from; callFace.part = eyes.part; callFace.SetAllDirty(); callName.text = called.Kit.Ultimate.name; callWho.text = Greatest(called) ?? Called(called) + "   |   Ultimate"; }
+        if (Hero.Caller && Hero.CalledAt != callTime) { callTime = Hero.CalledAt; called = Hero.Caller; callHips = called.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Hips); callFade.alpha = Under(60) ? 0 : 1; var eyes = Eyes(called.Kit, called.Place, 390f / 144); callFace.picture = eyes.from; callFace.part = eyes.part; callFace.SetAllDirty(); callName.text = called.Kit.Ultimate.name; callWho.text = Greatest(called) ?? Called(called) + "   |   Ultimate"; bool rows = callWho.text.Contains("\n"); callName.rectTransform.anchoredPosition = new Vector2(404, rows ? -14 : -34); callWho.rectTransform.anchoredPosition = new Vector2(406, rows ? -91 : -90); }
         float t = Time.unscaledTime - callTime; bool on = called && t < 1.5f; if (call.gameObject.activeSelf != on) call.gameObject.SetActive(on); if (!on) return;
         Fade(callFade, !Under(60), Time.unscaledDeltaTime); float x = t < .16f ? Mathf.Lerp(-880, 0, 1 - Mathf.Pow(1 - t / .16f, 3)) : t < 1.3f ? (t - .16f) * 8 : Mathf.Lerp(10, -880, (t - 1.3f) / .2f); call.anchoredPosition = new Vector2(x - 12, CallLow);
     }
@@ -196,7 +196,7 @@ public partial class Hud : MonoBehaviour
     /// <summary>Only for checks: shares of the bar over the head, or of the block below, as they are drawn. -1: not drawn.</summary>
     public static (float burn, float life, float stun) Drawn(Fighter f, bool below = false)
     {
-        if (below) { foreach (var b in one.blocks) if (b.who == f) return (b.toll.fire.Wide, b.life.Fill, -1); }
+        if (below) { foreach (var b in one.blocks) foreach (var p in b.parts) if (p.who == f) return (p.toll.fire.Wide, p.life.Fill, -1); }
         else foreach (var b in one.bars) if (b.who == f) return (b.toll.fire.Wide, b.life.Fill, b.held.gameObject.activeSelf ? b.stun.Fill : -1);
         return (0, -1, -1);
     }

@@ -76,7 +76,7 @@ public partial class Hero
     }
     /// <summary>Mor goes no farther from Eva than this, for Eva may be held up or thrown back: what leads away from her falls away.</summary>
     Vector3 Tether(Vector3 way) { if (half != Half.Mor || !Joined) return way; var to = Flat(Twin.transform.position - transform.position); float far = to.magnitude; if (far < Apart) return way; to /= far; float off = Vector3.Dot(way, to); return off < 0 ? way - to * off : way; }
-    bool Strays => half == Half.Eva && Joined;
+    bool Strays => half == Half.Eva && Joined && !Drilling;          // on an order of the playground she goes to her enemy
     /// <summary>Where Eva stands while nobody is near enough: before Mor, towards the nearest enemy.</summary>
     Vector3 Shields_()
     {
@@ -91,9 +91,11 @@ public partial class Hero
     }
     void Tips_()
     {
-        Rests(); Scales++; var eva = half == Half.Eva ? this : Twin; var (d, a) = Scale(eva.Share, eva.Twin.Share);
+        Rests(); Sign(Elder ? EvamorMoves.EvaWeighs : EvamorMoves.MorWeighs); Twin.Sign(Elder ? EvamorMoves.MorWeighs : EvamorMoves.EvaWeighs); Scales++; var eva = half == Half.Eva ? this : Twin; var (d, a) = Scale(eva.Share, eva.Twin.Share);
         foreach (var h in Team) { h.Grant(Source.TippingScale, eva, Trait.Defense, d, ScaleTime); h.Grant(Source.TippingScale, eva, Trait.Attack, a, ScaleTime); if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
     }
+    /// <summary>For the playground and the films: her skill now, whatever it is in this form.</summary>
+    public void AskSpirit() { if (half == Half.None || !Alive) return; if (Joined) Tips_(); else if (half == Half.Mor) StartCoroutine(Marks_()); else Dares_(); }
     void Rests() { Wait = Kit.rest; if (Joined) Twin.Wait = Wait; }
 
     IEnumerator Closes_()
@@ -107,7 +109,7 @@ public partial class Hero
 
     IEnumerator Marks_()
     {
-        Rests(); Days++; var from = transform.position; var on = All.OfType<Foe>().Where(f => f.Alive && !f.Safe && Flat(f.transform.position - from).magnitude < DaysFar).OrderBy(f => f.Health).Take(DaysMost).ToArray();
+        Rests(); Sign(EvamorMoves.Counts); Days++; var from = transform.position; var on = All.OfType<Foe>().Where(f => f.Alive && !f.Safe && Flat(f.transform.position - from).magnitude < DaysFar).OrderBy(f => f.Health).Take(DaysMost).ToArray();
         for (float t = 0; t < DaysTime; t += Time.deltaTime) yield return null;
         foreach (var f in on) if (f && f.Alive) { f.Hurt(this, Strong(Mark_), f.Drawn + Vector3.up * .7f); Fx.Boom(f.Drawn + Vector3.up * .6f, .5f); }
     }
@@ -127,7 +129,7 @@ public partial class Hero
     /// <summary>Come and Try: whoever is near fights her for some seconds, whatever its rules say.</summary>
     void Dares_()
     {
-        Rests(); Dares++; Grant(Source.ComeAndTry, this, Trait.Defense, DareStacks, DareTime); Fx.Shield(this, DareTime); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < DareWide) r.Drawn_(this, DareTime);
+        Rests(); Sign(EvamorMoves.Dares); Dares++; Grant(Source.ComeAndTry, this, Trait.Defense, DareStacks, DareTime); Fx.Shield(this, DareTime); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < DareWide) r.Drawn_(this, DareTime);
     }
     /// <summary>Is it worth it: three are near, or one who is after somebody else.</summary>
     bool Dared() { int n = 0; foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < DareWide - .5f) { n++; if (r.Against is Hero h && h != this || n >= Crowded) return true; } return false; }

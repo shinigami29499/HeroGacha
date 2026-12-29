@@ -2,7 +2,7 @@
 
 The rules of the hero as they are built, for version 1.27. The owner's words and the coordinator's additions stand in `Teams/confirmed/twins.md`; the names come from the Story lead. Code: `Assets/Game/HeroTwins.cs`. Checks: `evamor` and `twins` in the simulator.
 
-State, 29 December 2026: the rules run in the simulator. Not yet seen in Unity. Both borrow Lin's body, and no player can choose her.
+State, 29 December 2026, afternoon: complete in code on `claude/evamor-join` and offered to the player (`Amounts.Evamor`, `Hero.OwnBodies`). Both have their own bodies (drafts of the Model lead), their own weapons and poses (Motion lead), a card with provisional pictures (Interface lead) and a board in the playground. She takes one place in the team, in column 2 or 3; Mor shares the column of Eva. Checks: `evamor`, `twins` (both also `armed`, with the real bodies), `spirit`, `yard`. She has never run in Unity: the Motion lead takes that turn.
 
 ## How she is built
 
