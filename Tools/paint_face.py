@@ -19,7 +19,7 @@ LOOK = {"red": dict(mouth=((450, 776), (511, 776), (574, 776)), line=(112, 44, 5
 lay(layer(shadow) * .55, (220, 174, 166))    # shadow under the tip of the nose, in the shade of the skin
 if who not in ("red", "eva", "mor"):          # a light blush under the eyes; not the sisters, it made them look like children (design lead, 29 December 2026)
     x, y = np.meshgrid(np.arange(p.shape[1]), np.arange(p.shape[0]))
-    for cx in (322, 702): lay((.24 * np.exp(-(((x - cx) / 66.) ** 2 + ((y - 640) / 34.) ** 2)))[..., None], (246, 146, 146))
+    for cx in (322, 702): lay(((.08 if who == "nashira" else .24) * np.exp(-(((x - cx) / 66.) ** 2 + ((y - 640) / 34.) ** 2)))[..., None], (246, 146, 146))
 def lines(ink):
     stroke(ink, LOOK["mouth"], LOOK["lip"]); stroke(ink, [(494, 656), (511, 667), (528, 656)], 7)
 lay(layer(lines), LOOK["line"])

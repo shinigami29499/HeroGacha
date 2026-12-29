@@ -131,6 +131,7 @@ long_ = lambda u: min(1, .04 + 2.6 * u) * (1 - max(0, (u - .50) / .50) ** 1.5)
 for s, k in ((1, "L"), (-1, "R")):                       # the two rose strands before the ears, down to the chest
     name = f"Hair_lock_long{k}"; w = along(name, LOCKS[name])
     lock([skull(s * deg(52), deg(50), -.010), skull(s * deg(68), deg(24), .014), U((s * .136, -.026, 1.545)), U((s * .140, -.022, 1.490)), U((s * .130, -.050, 1.430)), U((s * .110, -.086, 1.392)), U((s * .116, -.112, 1.352)), U((s * .130, -.124, 1.318)), U((s * .116, -.130, 1.288)), U((s * .092, -.130, 1.280))], .026, "rose", .36, w, shape=long_, n=16 if LOW else 28)
+    lock([skull(s * deg(80), deg(54), .002), skull(s * deg(83), deg(38), .009), skull(s * deg(85), deg(20), .011), skull(s * deg(85), deg(4), .009), skull(s * deg(83), deg(-8), .004)], .024, "rose", .30, HEADW, shape=full, n=7 if LOW else 12)          # over the ear: closes the dark gap between rose and violet
     lock([skull(s * deg(74), deg(38), -.010), skull(s * deg(80), deg(12), .012), U((s * .146, .000, 1.520)), U((s * .140, -.012, 1.450)), U((s * .146, -.050, 1.390)), U((s * .158, -.070, 1.350))], .017, "rose", .36, w, shape=long_, n=10 if LOW else 18)
 
 # ---------------------------------------------------------------- two silver crescents above the ears, the moth on the one at her left

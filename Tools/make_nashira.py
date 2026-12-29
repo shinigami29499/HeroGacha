@@ -133,7 +133,7 @@ fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
 SHADES["CLOTH"] = (.72, .70, .84); SHADES["HAIR"] = (.76, .72, .88)
 def seen(one, low): return skinned(one, frame_of(REST, low))
-both(); smaller_head(); round_chin(); soft_profile(chin_=0); short_chin(.0030, .0030)
+both(); smaller_head(); round_chin(); soft_profile(chin_=0); short_chin(-.0018, .0020)          # a little longer, so that she looks grown (design lead)
 save(lambda g: np.repeat(g, 3, 1)); own_face()
 
 # ---------------------------------------------------------------- pictures
