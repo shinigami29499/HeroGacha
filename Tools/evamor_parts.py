@@ -60,7 +60,9 @@ if EVA:
         AS = np.linspace(from_, to, 37 if LOW else 73); near = lambda a: min(a - from_, to - a); lift = lambda a, z: over_ * .0095 * math.exp(-near(a) / .45) * step(SKTOP, SKTOP - .08, z); grid, ties_, light = [], [], []
         def row(z, off, l, up=lambda a: 0): grid.append([cloth_line(a, z + up(a), off(a) + lift(a, z)) for a in AS]); ties_.append([tie(a, z, low, high) for a in AS]); light.append([max(0, min(1, l(a) + (.26 * (near(a) < .03) if over_ else -.40 * (near(a) < .16)) * (z < SKTOP - .09))) for a in AS])
         for t in TS: row(SKTOP + (SKLOW - SKTOP) * t, lambda a: .004, lambda a, t=t: .54 + .30 * math.cos(FOLDS * a + .4) * min(1, .2 + t) - .30 * (t < .10))
-        cut_ = len(grid) - 1; row(SKLOW + .003, lambda a: .0125, lambda a: .80); row((SKLOW + RUFFLE) / 2, lambda a: .019 + pleat(a, .0065), lambda a: .56 + .44 * math.cos(PL * a + .3)); row(RUFFLE, lambda a: .030 + pleat(a, .0125), lambda a: .62 + .44 * math.cos(PL * a + .3), lambda a: -.005 * math.cos(PL * a))
+        cut_ = len(grid) - 1 + ANGEL
+        if ANGEL: row(RUFFLE + .016, lambda a: .006, lambda a: .60 + .30 * math.cos(FOLDS * a + .4)); row(RUFFLE + .014, lambda a: .010, lambda a: .85); row(RUFFLE, lambda a: .011, lambda a: .45)
+        else: row(SKLOW + .003, lambda a: .0125, lambda a: .80); row((SKLOW + RUFFLE) / 2, lambda a: .019 + pleat(a, .0065), lambda a: .56 + .44 * math.cos(PL * a + .3)); row(RUFFLE, lambda a: .030 + pleat(a, .0125), lambda a: .62 + .44 * math.cos(PL * a + .3), lambda a: -.005 * math.cos(PL * a))
         it = iter([w for q in ties_ for w in q] * 2); f_ = lambda p: next(it); f_.region = small_skirt; first, k = len(V), len(C); slab(grid, .0050, "dress", f_); n_ = len(AS)
         for i in range(cut_ * (n_ - 1) * 2, (len(grid) - 1) * (n_ - 1) * 2): C[k + i] = "frill"
         for i, l in enumerate(x for q in light for x in q): TONE[first + i] = l; TONE[first + len(grid) * n_ + i] = .10
@@ -77,8 +79,8 @@ else:
     for i, l in enumerate(lit):
         for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, l(a)))
 if EVA:                                                 # one white ribbon bow at the back with two short ends, which lie on the skirt and go with it
-    c = around(1.120, math.pi, .026); knot = there(lambda p, q=trunk(tuple(c)): dict(q), "trunk"); bow(c, (1, 0, 0), (0, 0, 1), (0, 1, .10), .092, .030, .0170, "white", knot)
-    for k in "LR": name = f"Ribbon_back{k}"; pts = RIBBONS[name][1]; strip([c + U((0, -.004, -.006))] + pts[1:], lambda u: .012 + .014 * u, (0, 1, .12), "white", there(along(name, pts, "J_Bip_C_Spine"), small_skirt), n=5 if LOW else 11)
+    c = around(1.120, math.pi, .026); knot = there(lambda p, q=trunk(tuple(c)): dict(q), "trunk"); bow(c, (1, 0, 0), (0, 0, 1), (0, 1, .10), .092, .030, .0170, "black" if ANGEL else "white", knot)
+    for k in "LR": name = f"Ribbon_back{k}"; pts = RIBBONS[name][1]; strip([c + U((0, -.004, -.006))] + pts[1:], lambda u: .012 + .014 * u, (0, 1, .12), "black" if ANGEL else "white", there(along(name, pts, "J_Bip_C_Spine"), small_skirt), n=5 if LOW else 11)
 else: frill([[around(z, a, o) for a in TA] for z, o in ((1.137, .009), (1.128, .0145), (1.119, .0125), (1.121, .008), (1.135, .006))], "dress", there(trunk, "trunk"), 0)      # the seam at the waist
 
 # ---------------------------------------------------------------- arms
@@ -87,11 +89,17 @@ def bare_arm(p):
     s = 1 if p.x > 0 else -1; J, Q = [JOINT[f"J_Bip_L_{n}"] for n in ("Shoulder", "UpperArm", "LowerArm", "Hand")], [stand("L_" + n) for n in ("Shoulder", "UpperArm", "LowerArm", "Hand")]; x = abs(p.x); fore = SMALL["J_Bip_L_LowerArm"][1]
     k = curve(x, [.06, .11, .20, .33, .42, .47], [.92, .95, .95, .92, .90, fore]); k = fore if x > .47 else k; return U((s * float(np.interp(x, [j.x for j in J], [q.x for q in Q])), Q[1].y + (p.y - J[1].y) * k, Q[1].z + (p.z - J[1].z) * k))
 THIN = 1 if EVA else .95
+def bracer(s, w):
+    """The angel's silver bracer: a smooth shell with a raised rim at both ends and one line like a feather's quill on its outer side."""
+    prof = [(.392, .0385), (.396, .0450), (.408, .0455), (.414, .0420), (.46, .0400), (.51, .0375), (.538, .0370), (.544, .0405), (.556, .0410), (.560, .0350)]; B = np.linspace(0, math.tau, 16 if LOW else 32, False); first = len(V)
+    loft([[U((s * x, .022 + math.sin(a) * r, 1.330 + math.cos(a) * r * (1.06 if .41 < x < .54 else 1))) for a in B] for x, r in prof], "silver", w); tone(first, [len(B)] * len(prof), lambda i, u: (.2, .7, .9, .25, .55, .62, .40, .80, .9, .2)[i] + .34 * math.cos(math.tau * u) ** 3)
+    slab([[U((s * x, .022 + d, 1.330 + r * 1.06 + .0035)) for d in (-.0045 * q, 0, .0045 * q)] for x, r, q in ((.418, .042, .2), (.44, .041, 1), (.48, .039, 1.2), (.515, .037, .8), (.534, .037, .15))], .0030, "frill", w)
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = there(arm(s), bare_arm); N = 16 if LOW else 24; A = np.linspace(0, math.tau, N, False); high = lambda x: float(np.interp(x, [.055, .105, .155], [1.312, 1.322, 1.330]))
     if EVA:                                             # long narrow sleeves with a small fullness at the shoulder, a white ruffled cuff, black gloves
         wideness = lambda x: float(np.interp(x, [.055, .075, .100, .125, .160, .205, .255, .300, .345, .390, .440, .500, .545], [.040, .0475, .0515, .0505, .0455, .0420, .0400, .0385, .0375, .0385, .0365, .0325, .0300])); XS = (.055, .075, .100, .125, .155, .195, .240, .280, .310, .335, .355, .378, .410, .455, .500, .545) if LOW else np.r_[np.linspace(.055, .345, 20), np.linspace(.36, .545, 12)]; first = len(V)
         loft([[U((s * x, .022 + math.sin(a) * wideness(x) * .98, high(x) + math.cos(a) * wideness(x))) for a in A] for x in XS], "dress", w); XL = list(XS); tone(first, [len(A)] * len(XL), lambda i, u: .52 + .26 * math.cos(math.tau * u) + .16 * math.sin(XL[i] * 90 + 2 * math.cos(math.tau * u + 1)) * (XL[i] < .15 or .29 < XL[i] < .42))
+        if ANGEL: bracer(s, w); continue
         B = np.linspace(0, math.tau, 32 if LOW else 72, False); n_ = 8; prof = [(.528, .0315, 0), (.540, .0345, 0), (.553, .0410, .07), (.572, .0500, .13), (.574, .0470, .13), (.556, .0360, .05), (.532, .0290, 0)]; first = len(V)
         loft([[U((s * (x + .003 * math.cos(n_ * a) * (r > .044)), .022 + math.sin(a) * r * (1 + c * math.cos(n_ * a)), 1.330 + math.cos(a) * r * (1 + c * math.cos(n_ * a)))) for a in B] for x, r, c in prof], "white", w); tone(first, [len(B)] * len(prof), lambda i, u: (.35, .55, .60, .80, .30, .12, .05)[i] + .28 * math.cos(math.tau * u * n_ + .3) * (1 < i < 5)); continue
     def round_(x):
@@ -122,7 +130,7 @@ if EVA:
         foot_ = [(.074, .014, .024, .120), (.064, .030, .012, .146), (.040, .0385, .008, .156), (.010, .0395, .008, .150), (-.018, .0385, .008, .124), (-.044, .0395, .008, .096), (-.068, .0400, .008, .078), (-.092, .0350, .009, .064), (-.112, .0245, .010, .050), (-.125, .0100, .014, .034)]; loft([hoop2(*r) for r in foot_], "shoe", fw)
         half = lambda y: float(np.interp(-y, [-r[0] for r in foot_], [r[1] for r in foot_])) + .0025; loft([hoop2(y, half(y), 0, .015) for y in (.076, .066, .040, .012, .006)], "black", fw); loft([hoop2(y, half(y), .003, .014) for y in (.010, -.018, -.044, -.068, -.092, -.112, -.127)], "black", fw)
         WHOLE = True; top_ = lambda y: float(np.interp(-y, [-r[0] for r in foot_], [r[3] for r in foot_])); line_ = [limb(s, z, 0, float(np.interp(z, [.118, .140, .165, .20, .25, .31, .38, .445, .455], [.0140, .0165, .0150, .0125, .0110, .0115, .0125, .0130, .0165])) + .0022) for z in (.452, .40, .34, .28, .23, .19, .160)]; line_ += [U((s * X, y, top_(y) + .0022)) for y in (-.026, -.044, -.062)]
-        slab([[p + U((x, 0, 0)) for x in (-.0050, 0, .0050)] for p in eased(line_, 12 if LOW else 24)], .0030, "white", there(lambda p, l=leg(s), f=fw: l(p) if p[2] > .175 else f(p), "leg")); WHOLE = False
+        slab([[p + U((x, 0, 0)) for x in (-.0050, 0, .0050)] for p in eased(line_, 12 if LOW else 24)], .0030, "frill" if ANGEL else "white", there(lambda p, l=leg(s), f=fw: l(p) if p[2] > .175 else f(p), "leg")); WHOLE = False
 else:
     # ------------------------------------------------------------ Mor: the tail of white flame. t from the hips (0) to the tip (1)
     def on_tail(t):
@@ -139,6 +147,52 @@ else:
     for t0, t1, way, out, r in ((.30, .62, (.9, .5, 0), .070, .030), (.46, .80, (.5, 1, .1), .080, .026), (.24, .44, (-1, .3, 0), .050, .026)):          # tongues of flame that leave the tail and turn up again
         q = np.linspace(0, 1, 9 if LOW else 16); side = U(way).normalized(); pts = [spirit(t0 + (t1 - t0) * u) + side * (girth(t0 + (t1 - t0) * u) * .75 + out * u ** 1.5) + U((0, 0, .085 * u ** 2.6)) for u in q]
         flow(pts, [t0 + (t1 - t0) * u * .8 for u in q], [r * min(1, .5 + 2 * u) * (1 - u ** 1.7) + .0008 for u in q], [r * .6 * min(1, .5 + 2 * u) * (1 - u ** 1.7) + .0008 for u in q], "flame", lambda t, u: .66 + .30 * math.cos(math.tau * u), 7 if LOW else 10)
+
+if ANGEL:
+    # ------------------------------------------------------------ breastplate over the coat: one shell with a soft ridge, its lower edge in a point over the sash
+    BP = np.linspace(0, math.tau, 40 if LOW else 80, False); top_ = lambda a: 1.236 + .082 * abs(math.cos(a)) ** 1.6 - .012 * math.exp(-(signed(a) / .30) ** 2); low_p = lambda a: 1.142 - .022 * math.exp(-(signed(a) / .42) ** 2) - .010 * math.exp(-((abs(signed(a)) - math.pi) / .42) ** 2)
+    ridge = lambda a: .010 * math.exp(-(signed(a) / .16) ** 2); lift_ = lambda q: .020 + .006 * math.sin(math.pi * q); HB = (0, .06, .22, .42, .62, .82, .95, 1); shell = lambda a, q, o=0: around(low_p(a) + (top_(a) - low_p(a)) * q, a, lift_(q) + ridge(a) * math.sin(math.pi * min(1, .1 + q * .8)) + o); first = len(V)
+    frill([[shell(a, q) for a in BP] for q in HB] + [[shell(a, 1, -.012) for a in BP], [shell(a, 0, -.012) for a in BP]], "silver", there(trunk, "trunk"), 0)
+    tone(first, [len(BP)] * (len(HB) + 2), lambda i, u: ((.30, .45, .42, .50, .72, .80, .74, .66, .1, .1)[i] + .30 * math.exp(-((signed(math.tau * u) + .10) / .10) ** 2) - .22 * math.exp(-((signed(math.tau * u) - .16) / .14) ** 2) - .26 * abs(math.sin(math.tau * u)) ** 4) if i < len(HB) else .1)
+    for q in (.015, .985): tube([shell(a, q, .003) for a in BP], .0052, "frill", there(trunk, "trunk"), sides=6, closed=True)
+    for s in (1, -1):                                   # three lines like feathers that part from the ridge
+        for i, (q0, q1, a1) in enumerate(((.22, .50, .62), (.40, .70, .74), (.60, .88, .80))): slab([[shell(s * (.10 + (a1 - .10) * t), q0 + (q1 - q0) * t ** .8 + d * .035 * math.sin(math.pi * min(1, .12 + .86 * t)), .0035) for d in (-1, 0, 1)] for t in np.linspace(0, 1, 6 if LOW else 10)], .0026, "frill", there(trunk, "trunk"))
+        # shoulder plates like folded feathers, one over the other, over the top of the arm
+        k = "L" if s > 0 else "R"; sw = there(lambda p, k=k: {f"J_Bip_{k}_Shoulder": .45, f"Fix_{k}_Deltoid": .55}, bare_arm)
+        for i, (turn_, long_, lift) in enumerate(((-.95, .100, .000), (.95, .104, .000), (-.52, .122, .006), (.52, .124, .006), (0, .140, .012))):
+            def plate(t, x, turn_=turn_, long_=long_, lift=lift):
+                half = .034 * (min(1, .55 + 1.6 * t)) * (1 - max(0, (t - .55) / .45) ** 2.2) + .0008; a = turn_ * (1 - .25 * t) + x * half / .058; r = .0535 + lift + .004 * (1 - x * x) + .004 * t ** 2; reach_ = .078 + long_ * t; return U((s * reach_, .022 + math.sin(a) * r, float(np.interp(reach_, [.078, .155], [1.318, 1.329])) + math.cos(a) * r - .012 * t * t))
+            first = len(V); xs = (-1, -.5, 0, .5, 1); ts = np.linspace(0, 1, 7 if LOW else 12); slab([[plate(t, x) for x in xs] for t in ts], .0050, "silver", sw)
+            if len(V) > first: [TONE.__setitem__(first + a_ * 5 + b_, .40 + .34 * t + (.20 if b_ == 2 else -.16 * abs(x))) for a_, t in enumerate(ts) for b_, x in enumerate(xs)]
+        # boots: a plate for the knee with a point, two rims
+        A = np.linspace(-1.25, 1.25, 7 if LOW else 13); knee = lambda x, t: limb(s, .505 - .085 * t + .022 * (1 - abs(x)) * (1 if t < .5 else -1), x * 1.25, .020 + .012 * math.sin(math.pi * t) * (1 - x * x)); first = len(V); slab([[knee(x / 1.25, t) for x in A] for t in np.linspace(0, 1, 5)], .0055, "silver", there(lambda p, k=k: {f"Fix_{k}_Knee": .5, f"J_Bip_{k}_LowerLeg": .5}, "leg"))
+        for z, o in ((.405, .0145), (.165, .0175)): tube([limb(s, z - .010 * math.cos(a), a, o) for a in np.linspace(0, math.tau, 16 if LOW else 30, False)], .0052, "frill", leg(s), sides=5, closed=True)
+    # ------------------------------------------------------------ wings: an arm under three rows of feathers; the outermost flight feathers end in black
+    def feather(root, way, long_, wide, face_, weight, bend=.10, black=0, base=.5, rows_=None):
+        """One feather: a flat leaf with a round end. face_: where its upper side looks."""
+        way = way.normalized(); face_ = (face_ - way * face_.dot(way)).normalized(); side = way.cross(face_).normalized(); ts = np.linspace(0, 1, rows_ or (7 if LOW else 11)) ** .85; xs = (-1, 0, 1) if LOW else (-1, -.5, 0, .5, 1)
+        half = lambda t: wide * min(1, .42 + 2.4 * t) * (math.sqrt(max(0, 1 - ((t - .72) / .28) ** 2)) if t > .72 else 1) + .0006
+        g = [[root + way * long_ * t + face_ * (bend * long_ * t * t - .20 * wide * x * x) + side * (half(t) * x + .05 * long_ * t * t * SIDE) for x in xs] for t in ts]; first, c = len(V), len(C); slab(g, .0048, "feather", weight, "HAIR"); n = len(xs)
+        for o in (0, len(ts) * n):
+            for i, t in enumerate(ts):
+                for j, x in enumerate(xs): TONE[first + o + i * n + j] = max(0, min(1, base - .42 * math.exp(-t / .22) + .26 * t + (.16 if x == 0 else -.34 * (x * SIDE > 0) * abs(x))))
+        if black:
+            for i in range(len(ts) - 1):
+                if ts[i] > 1 - black - .04: C[c + i * (n - 1) * 2:c + (i + 1) * (n - 1) * 2] = ["tip"] * ((n - 1) * 2)
+            C[c + (len(ts) - 1) * (n - 1) * 2:] = [("tip" if max(V[q][2] for q in f_) < g[int(np.argmax(ts > 1 - black - .04))][n // 2].z else "feather") for f_ in F[c + (len(ts) - 1) * (n - 1) * 2:]]
+    for SIDE, k in ((1, "L"), (-1, "R")):
+        mir = lambda p: U((p.x * SIDE, p.y, p.z)); held = lambda w: (lambda f: (setattr(f, "region", None), f)[1])(lambda p, w=w: dict(w))
+        def fan(x): i = min(3, max(0, int(x))); f = min(1, max(0, x - i)); f = f * f * (3 - 2 * f); return {n: v for n, v in ((f"Wing_{k}_Fan_{i}", 1 - f), (f"Wing_{k}_Fan_{i + 1}", f)) if v > 1e-4}
+        def part(t): i = min(3, max(0, int(t))); f = step(.72, 1.0, t - i) if i < 3 else 0; return {n: v for n, v in ((f"Wing_{k}_{i}", 1 - f), (f"Wing_{k}_{min(3, i + 1)}", f)) if v > 1e-4}
+        both_ = lambda a, b, x: {n: a.get(n, 0) * (1 - x) + b.get(n, 0) * x for n in {**a, **b}}
+        arm_ = [mir(wing(t)) for t in np.linspace(0, 4, 17)]; it = iter([w_ for t in np.linspace(0, 4, 17) for w_ in [part(t)] * 8] + [part(0), part(4)]); aw = lambda p: next(it); aw.region = None; loft([[p + a * math.cos(g) * r + b * math.sin(g) * r for g in np.linspace(0, math.tau, 8, False)] for (p, a, b), r in zip(frames(arm_), np.interp(np.linspace(0, 4, 17), [0, .6, 1, 2, 3, 4], [.034, .044, .040, .033, .022, .008]))], "feather", aw, "HAIR")
+        back_, n_q = U((0, 1, .05)), len(QUILLS)
+        for i, (t, way, long_, x) in enumerate(QUILLS): feather(mir(wing(t)) + U((0, .004 + .0035 * (i % 2) + .0007 * i, -.004)), mir(way), long_, .052 if t > 2 else .056, back_, held(fan(x)), bend=.07, black=(.30 if i > n_q - 5 else .22 if i > n_q - 8 else 0), base=.52)
+        for face_, d in ((1, .017), (-1, -.013)):       # the two shorter rows, on the back and on the front of the wing
+            for i in range(13 if LOW else 17):
+                t = .25 + 3.55 * i / (12 if LOW else 16); near_ = min(QUILLS, key=lambda q: abs(q[0] - t)); feather(mir(wing(t)) + U((0, d + .0016 * (i % 2) * face_, .004)), mir(near_[1]), near_[2] * (.50 if t < 3 else .42), .052, back_ * face_, held(both_(part(t), fan(near_[3]), .55)), bend=.05, base=.50, rows_=6 if LOW else 8)
+            for i in range(17 if LOW else 24):
+                t = .10 + 3.80 * i / (16 if LOW else 23); near_ = min(QUILLS, key=lambda q: abs(q[0] - t)); feather(mir(wing(t)) + U((0, d * 1.75 + .0014 * (i % 2) * face_, .020)), mir(near_[1]), near_[2] * .25 + .020, .042, back_ * face_, held(part(t)), bend=.03, base=.56, rows_=5 if LOW else 7)
 
 # ---------------------------------------------------------------- hair: the cap, the long hair behind, fringe and side strands
 def line(az): return deg(float(np.interp(abs(math.degrees(az)), [0, 40, 62, 82, 100, 125, 180], [46, 40, 22, 12, -6, -34, -48])))
@@ -192,11 +246,11 @@ for s, k in ((1, "L"), (-1, "R")):                      # long strands before th
 # ---------------------------------------------------------------- Eva's white ruffled band over the head; both: a black bow at each side
 def over(phi, r, y): t = math.radians(phi); return U((MID.x + math.sin(t) * (SIZE.x + r), MID.y - .022 + y + .030 * (abs(phi) / 80) ** 2, MID.z + math.cos(t) * (SIZE.z + r)))
 P_ = np.linspace(-58, 58, 53 if LOW else 121); tall_ = lambda p: min(1, (60 - abs(p)) / 20) ** .6; scallop = lambda p: abs(math.cos(math.radians(p) * 180 / 116 * 6.5))
-for way_, high, wide_ in ((-1, .005, .036), (1, .017, .036)) if EVA else ():           # the front frill lies on the hair, the one behind it rises a little and leans back
+for way_, high, wide_ in ((-1, .005, .036), (1, .017, .036)) if EVA and not ANGEL else ():           # the front frill lies on the hair, the one behind it rises a little and leans back
     first = len(V); g = [[over(p, .012 + high * tall_(p) * math.sin(v * math.pi / 2) * (.70 + .30 * scallop(p) ** .7), way_ * (.003 + wide_ * tall_(p) * v * (.74 + .26 * scallop(p) ** .7))) for p in P_] for v in ((0, .55, 1) if LOW else (0, .3, .6, .85, 1))]
     slab(g, .0045, "white", HEADW); n = len(P_); m_ = len(g); [TONE.__setitem__(first + q, .45 + .45 * (q // n) / (m_ - 1) * (.4 + .6 * scallop(P_[q % n]))) for q in range(n * m_)]
-if EVA: tube([over(p, .009, 0) for p in P_[::3 if LOW else 4]], .0080, "white", HEADW, sides=6)
-for s in (1, -1):
+if EVA and not ANGEL: tube([over(p, .009, 0) for p in P_[::3 if LOW else 4]], .0080, "white", HEADW, sides=6)
+for s in (1, -1) if not ANGEL else ():
     c = skull(s * deg(84), deg(17), .029); out = U((s * .93, -.36, .10)).normalized(); side = out.cross(U((0, 0, 1))).normalized(); size = .044 if EVA else .047
     bow(c, side, (0, 0, 1), out, size, .0175, .0105, "black", HEADW)
     for d in (1, -1): strip([c + side * d * .005, c + side * d * .016 + out * .010 + U((0, 0, -.034)), c + side * d * .026 + out * .014 + U((0, 0, -.068 if EVA else -.078))], lambda u: .008 + .005 * u, out, "black", HEADW, n=4 if LOW else 9)

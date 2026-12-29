@@ -45,9 +45,12 @@ def leg_front(p, s):
     d = cone(p, at(.078 * s, 1.03, .30), g("UpperArm"), .080, .078, .62); d = soft(d, cone(p, g("UpperArm") - A3(.012 * s, 0, 0), g("LowerArm"), .074, .054, .74), .05); d = soft(d, egg(p, at(.142 * s, .575, .268), (.030, .036, .036)), .03)
     d = soft(d, cone(p, g("LowerArm"), at(.140 * s, .40, .325), .050, .038), .03); d = soft(d, cone(p, at(.140 * s, .40, .325), g("Hand"), .038, .031), .02); d = soft(d, egg(p, g("Hand"), (.034, .035, .036)), .02)
     d = soft(d, cone(p, g("Hand"), at(.140 * s, .070, .385), .029, .030), .02); return paw(p, d, .140 * s, .395)
+def fold_skin(p, s): return egg(p, at(.104 * s, .775, -.292), (.020, .125, .100), 38)          # the fold from the belly to the stifle, which closes the groin when the thigh swings back
 def leg_back(p, s):
     k = "_L" if s > 0 else "_R"; g = lambda n: J[n + k]
-    d = egg(p, at(.098 * s, .80, -.455), (.066, .130, .190), 24); d = soft(d, cone(p, at(.104 * s, .90, -.50), g("Shin"), .098, .062, .66), .06); d = soft(d, cone(p, g("Shin"), at(.130 * s, .445, -.482), .060, .046, .86), .04)
+    d = egg(p, at(.098 * s, .80, -.455), (.066, .130, .190), 24); knee = at(.128 * s, .605, -.352); d = soft(d, cone(p, at(.104 * s, .90, -.50), knee, .098, .046, .70), .05); d = soft(d, cone(p, knee, at(.130 * s, .445, -.488), .046, .046, .90), .03)          # little flesh before the joint, or it folds into a ball
+    d = soft(d, egg(p, at(.130 * s, .622, -.318), (.024, .016, .030), 12), .018); d = soft(d, egg(p, at(.122 * s, .555, -.430), (.040, .046, .070), 30), .04)          # the kneecap; the calf behind it
+    d = soft(d, fold_skin(p, s), .035)
     d = soft(d, cone(p, at(.130 * s, .445, -.482), g("Hock"), .046, .026, .86), .03); d = soft(d, egg(p, at(.130 * s, .300, -.645), (.026, .032, .034)), .02); d = soft(d, cone(p, g("Hock"), at(.130 * s, .075, -.585), .028, .030, .95), .02); return paw(p, d, .130 * s, -.570)
 def paw(p, d, x, fwd):
     d = soft(d, egg(p, at(x, .040, fwd + .022), (.046, .062, .038)), .025)
@@ -128,6 +131,8 @@ def build(step_=.0105):
     near = np.zeros((len(v), len(LIMB))); cnt = np.zeros(len(v)); e = np.concatenate([f[:, [i, (i + 1) % 4]] for i in range(4)])
     for _ in range(3):                                      # smooth bends
         near[:] = 0; cnt[:] = 0; np.add.at(near, e[:, 0], w[e[:, 1]]); np.add.at(cnt, e[:, 0], 1); w = .5 * w + .5 * near / cnt[:, None]
+    for k, s in (("_L", 1), ("_R", -1)):                    # the fold goes half with the belly, half with the thigh
+        m = np.clip(1 - fold_skin(v, s) / .022, 0, 1) * np.clip((v[:, 0] * s - .045) / .03, 0, 1) * np.clip((v[:, 2] - .64) / .05, 0, 1); t = np.clip((v[:, 1] - .20) / .22, 0, 1); t = t * t * (3 - 2 * t); own = np.zeros_like(w); own[:, LIMB.index("Spine_0")] = 1 - t; own[:, LIMB.index("Thigh" + k)] = t; w = w * (1 - m[:, None]) + own * m[:, None]
     order = np.argsort(-w, 1)[:, 4:]; np.put_along_axis(w, order, 0, 1); w /= w.sum(1, keepdims=True)
     open_ = np.clip(body_(v + no * .07) / .07, 0, 1); under = np.clip(-no[:, 2], 0, 1); inside_ = np.clip(-no[:, 0] * np.sign(v[:, 0]), 0, 1) * (v[:, 2] < .75) * (np.abs(v[:, 0]) > .05); tone = .20 + .34 * open_ + .26 * no[:, 2] + .10 * np.clip(-no[:, 1], 0, 1)
     c = np.where(((under > .45) & (v[:, 2] > .62) & (v[:, 2] < 1.0)) | (inside_ > .62), 1, 0); add(v, f, "fur", [named(r) for r in w], tone); q = c[f].mean(1) > .5

@@ -1,13 +1,14 @@
-"""Builds the sisters Eva (black, the older one) and Mor (white, the younger one) on the skeleton, face and hands of our own VRoid hero, like make_lielle.py builds Lielle.
-blender -b --factory-startup -P Tools/make_evamor.py -- hero.vrm <out folder> <folder for pictures or -> <eva | mor> [--grown: also pictures of the grown body]
+"""Builds the sisters Eva (black, the older one) and Mor (white, the younger one), and the angel, Eva's true form, on the skeleton, face and hands of our own VRoid hero, like make_lielle.py builds Lielle.
+blender -b --factory-startup -P Tools/make_evamor.py -- hero.vrm <out folder> <folder for pictures or -> <eva | mor | angel> [--grown: also pictures of the grown body]
 Look and rules: Design/cards/TWINS.md, "Second design" (29 December 2026), sheets D:/AnimeArt/HeroGacha/twins/sheet-second-2026-12-29/eva.png and mor.png; faces and hair stay those of the owner's first picture. Common parts: hero_base.py, hero_face.py, hero_dress.py; clothes and hair: evamor_parts.py; pictures: hero_view.py.
+The angel has Eva's face, hair and skeleton, a white knight's coat with silver plates, and two wings (Wing_L_0 to _3 with the feathers on Wing_L_Fan_0 to _4, and _R); Spear, Shield and Bow are bones only, the VFX lead draws them.
 Both are grown and have the same skeleton, so every move fits both; Mor has no legs, her tail of white flame hangs on the chain Spirit_0 to Spirit_7. Eva stands as tall as Lin; Mor is drawn in the game at SCALE and is slimmer.
 Always: solid cloth and a skirt that shows nothing from below: Mor's is closed by a cushion of its own cloth, Eva wears solid trousers under her coat (closed_below() checks both in several poses). Their weapons are light and smoke and come from the VFX lead: only the bones Sword, Sword_L (Eva) and Bow (Mor) mark where they are held."""
-REMARKS = ("slit 2 3", "slit 7 8") if sys.argv[sys.argv.index("--") + 4].lower() == "eva" else ()           # for bones.txt: the two chains of the skirt beside each slit of Eva's coat
+REMARKS = ("slit 2 3", "slit 7 8") if sys.argv[sys.argv.index("--") + 4].lower() != "mor" else ()           # for bones.txt: the two chains of the skirt beside each slit of Eva's coat
 FORM = 2                                                # the new form of 29 December 2026 (five and a half heads); see hero_base.py
 import os, sys
 here = os.path.dirname(os.path.abspath(__file__))
-WHO = sys.argv[sys.argv.index("--") + 4].lower(); EVA = WHO == "eva"; MARK = "Eva" if EVA else "Mor"; SCALE = 1 if EVA else .94                   # Mor as tall as .94 of her sister (design lead, 29 December 2026)
+WHO = sys.argv[sys.argv.index("--") + 4].lower(); EVA = WHO != "mor"; ANGEL = WHO == "angel"; MARK = "Angel" if ANGEL else "Eva" if EVA else "Mor"; ASSETS = "Eva" if EVA else "Mor"; SCALE = 1 if EVA else .94                   # Mor as tall as .94 of her sister (design lead, 29 December 2026)
 if sys.argv[sys.argv.index("--") + 3] == "-": sys.argv[sys.argv.index("--") + 3] = ""
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
 if not args[2]: review = None
@@ -18,6 +19,7 @@ SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("37363d", "1a1920", "5
               white=("f7f7fa", "b3b8d2", "ffffff"), legs=("2d2c33", "151419", "4a4853"), shoe=("2a2930", "131217", "55535f")) if EVA else \
          dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("f7f7fb", "b0b5d3", "ffffff"), frill=("eeeff7", "a6abcc", "fbfbff"), black=("2b2a33", "17161d", "45444f"), hair=("e0dce9", "aca5c3", "f7f5fb"), deep=("ccc7da", "9a92b4", "e2deec"), ember=("eeecf5", "c3bdd8", "fdfcff"), flame=("fbfbff", "c9c6e6", "ffffff"),
               white=("f7f7fa", "b3b8d2", "ffffff"), legs=("fbfbff", "c9c6e6", "ffffff"))
+if ANGEL: SHADED |= dict(dress=("f2f1f7", "a9aecb", "ffffff"), frill=("dcdfea", "8f97b5", "ffffff"), black=("2a2932", "131219", "4a4855"), silver=("bcc4d3", "6d7794", "f8fbff"), glove=("e9e8f1", "a3a7c4", "ffffff"), legs=("e6e5ee", "9c9fbd", "fbfbff"), shoe=("aab3c6", "5c6683", "eef3fb"), feather=("f8f8fd", "b2b8d8", "ffffff"), tip=("2a2832", "121118", "4d4a58"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
 def tones(name, base): return tuple(np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)]) for c in SHADED[name][1:])
 mix = lambda t, *q: float(np.interp(t, np.linspace(0, 1, len(q)), q))
@@ -75,6 +77,14 @@ for s, k in ((1, "L"), (-1, "R")): LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(
 CHEST = front(0, 1.246, .016)
 RIBBONS = {f"Ribbon_back{k}": ("Cloth_Skirt_5_0", [around(1.112, math.pi - s * .06, .030), cloth_line(math.pi - s * .13, .975, .022), cloth_line(math.pi - s * .20, .845, .026)]) for s, k in ((1, "L"), (-1, "R"))} if EVA else {f"Ribbon_chest{k}": ("J_Bip_C_UpperChest", [CHEST + Vector((s * .004, 0, -.004)), front(s * .020, 1.195, .020), front(s * .032, 1.112, .024)]) for s, k in ((1, "L"), (-1, "R"))}
 FIST = lambda s: Vector((s * .668, -.004, 1.296))       # the grip runs across the palm
+# ---------------------------------------------------------------- the angel's wings, spread to the sides and a little back: shoulder, elbow, wrist, tip; five fans of feathers from the body to the tip
+WING = [Vector(p) for p in ((.040, .080, 1.275), (.250, .185, 1.475), (.620, .245, 1.620), (.900, .275, 1.560), (1.060, .285, 1.470))]
+def wing(t):
+    """A place on the arm of the left wing: 0 the back, 1 the elbow, 2 the wrist, 3 the tip, 4 the end."""
+    i = min(3, max(0, int(t))); return WING[i].lerp(WING[i + 1], t - i)
+QUILLS = [(t, Vector(way).normalized(), long_, fan) for t, way, long_, fan in                                             # where a flight feather grows, where it points, its length, its place among the five fans
+          [(.30 + .70 * k / 3, (.02 + .04 * k, .10, -1), .40 + .04 * k, .5 * k / 3) for k in range(4)] + [(1.12 + .85 * k / 7, (.14 + .035 * k, .09, -1), .56 + .022 * k, .8 + 1.4 * k / 7) for k in range(8)] + [(2.06 + 1.90 * k / 9, (.46 + .30 * k ** 1.32 / 3.2, .08, -1 + .066 * k), .76 + .05 * math.sin(math.pi * k / 9), 2.5 + 1.5 * k / 9) for k in range(10)]]
+FANS = [(0, .72), (1, 1.32), (1, 1.80), (2, 2.45), (3, 3.45)]                                                            # part of the wing each fan hangs on, and where
 def grow():
     for c in range(10): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [skirt(math.tau * c / 10, SKTOP + (RUFFLE - SKTOP) * r / 3, .008) for r in range(4)])
     for name, points in LOCKS.items(): chain(name, "J_Bip_C_Head", points)
@@ -82,7 +92,13 @@ def grow():
     for k, u in (("R", .14), ("M", .5), ("L", .86)): chain(f"Hair_tail_{k}", "Hair_tail_0", [mane(.5, MANE[1])] + [mane(u, v) for v in MANE[2:]])
     for name, (parent, points) in RIBBONS.items(): chain(name, parent, points)
     if not EVA: chain("Spirit", "J_Bip_C_Hips", [spirit(i / SPIRITS) for i in range(SPIRITS + 1)])
-    if EVA: single("Sword", "J_Bip_R_Hand", FIST(-1), (0, -.1, 0)); single("Sword_L", "J_Bip_L_Hand", FIST(1), (0, -.1, 0))             # both blades leave the fist to the front
+    if ANGEL:
+        single("Spear", "J_Bip_R_Hand", FIST(-1), (0, -.1, 0)); single("Shield", "J_Bip_L_Hand", FIST(1) + Vector((0, 0, -.085)), (0, 0, -.1)); single("Bow", "J_Bip_L_Hand", FIST(1), (0, -.1, 0))
+        for s, k in ((1, "L"), (-1, "R")):
+            m = lambda p, s=s: Vector((p.x * s, p.y, p.z))
+            for i in range(4): single(f"Wing_{k}_{i}", f"Wing_{k}_{i - 1}" if i else "J_Bip_C_UpperChest", m(WING[i]), m(WING[i + 1] - WING[i]))
+            for i, (part, t) in enumerate(FANS): way = sum((q[1] for q in QUILLS if abs(q[3] - i) <= .6), Vector()).normalized(); single(f"Wing_{k}_Fan_{i}", f"Wing_{k}_{part}", m(wing(t)), m(way * .3))
+    elif EVA: single("Sword", "J_Bip_R_Hand", FIST(-1), (0, -.1, 0)); single("Sword_L", "J_Bip_L_Hand", FIST(1), (0, -.1, 0))             # both blades leave the fist to the front
     else: single("Bow", "J_Bip_L_Hand", FIST(1), (0, -.1, 0))                                                                                               # the upper limb leaves the fist on the side of the thumb
 skeleton(grow)
 
