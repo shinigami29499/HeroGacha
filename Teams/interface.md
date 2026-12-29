@@ -4,6 +4,20 @@
 
 Before that, held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · Interface lead · Orca"), since 29 December 2026, 08:45, from `local_e412d9c7-48c9-4f76-b998-13e12002f268` (Claude app), who had stopped after 1.26. Branch `claude/interface-lead-4`, folder `.claude/worktrees/interface-lead-4`, from `main` `c89938c1`.
 
+## The owner's UI samples (29 December 2026): the look wanted. Do not ask for them again
+
+All in `D:/AnimeArt/HeroGacha/work/ui/size-owner-2026-12-29/`. Our own design, nothing copied from the game in them. Sizes and the flat main button: `Teams/confirmed/owner-preferences.md`.
+
+| Picture | Wanted | Built |
+|---|---|---|
+| `czn-home.png` | least size of buttons and letters | part: letters 24, Back 80, main button in `7bf8135b`, not seen in Unity; round icon buttons and row text not gone through |
+| `czn-build-preset.png` | pages fill the screen | no |
+| `czn-details.png` | the hero detail page: heroes in a rail at the left, sections as a list, the hero large in the middle, a dense panel at the right with level, stats, skills and the two buttons below | no: our hero page has the art at the left and the rest at the right |
+| `czn-banners.png` | banners: wide rows with art and a short coloured title | no |
+| `czn-pregame.png` | the team screen before a fight: the team as tall cards, the fight's enemies and rewards at the right, one button to enter | no: Fight starts at once |
+
+The owner also said "hero art look stretched": `144ab970` holds `ce666f2d` (portraits keep 1336 x 1872, not scaled to a power of two), and the Unity turn ran on it.
+
 ## Unity turn finished, 29 December 2026, 22:10 (Claude lead): pass, with minor bugs
 
 - **Ship:** `144ab970` on `claude/interface-lead-5-dc7086` (= `e23b5b70`, the .meta files Unity made, and two mended checks). Later commits on this branch are not tested: do not take them with it.
