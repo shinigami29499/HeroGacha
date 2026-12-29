@@ -30,6 +30,8 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 
 `python Tools/look/omen.py <out folder> [<card picture>]` shows the light of a draw with the real `Omen.shader`: common, rare and great side by side, with a card, a film in real speed and a row of pictures for each (about 15 s). The times come out of `Omen.cs`.
 
+`python Tools/look/wake.py <out folder> lin=<file>[,old][,right=<m>][,high=<m>] ...` shows the after-images of an evade on the hero's own model, with the real `Ghost.shader` and `Flake.shader`: pictures, a film for each and one sheet (about 20 s for six films). `old` draws the trail as it was before 29 December 2026. The files come from `bash Tools/sim/run.sh wake <model.bin> <file> <button> who=lin|lielle|celestia` (`Tools/sim/Wake.cs`), the models from `Tools/sim/mesh.py`. Give the simulator full paths: it runs in a folder of its own. It also prints how much of the picture the trail covers.
+
 ## Single pictures without a browser
 
 `still.py` draws the live fire of `frames.bin` on one core in about 0.3 s a picture, so it needs no heavy lock. `still_paint.py` holds the formulas of `Blaze.shader` by hand: change both together. `still.py <out.jpg> <pixels per metre> <columns> <frames.bin,picture,x,z,width,height[,brightness of the floor]> ...`; `frames.bin.json` must lie beside it. `still_dome.py <out.jpg>` does the same for the new Fire Dome (`Firedome.shader`). They show the drawing; the real shader is checked with `run.sh` and in Unity.

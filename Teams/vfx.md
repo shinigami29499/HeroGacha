@@ -19,6 +19,20 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 
 ## Where VFX stands (29 December 2026, 06:15): start here
 
+## Now (29 December 2026, Orca): an evade trail of their own for every hero, branch `claude/vfx-lead-4`
+
+- **Task:** owner, 29 December: "Each hero evade should have have own ghost trail effect". Held by `orca_session_id:d9ab7a12-b249-417e-94c5-bbbff2d84f7c`, worktree `.claude/worktrees/vfx-lead-4`.
+- **Built:** `Wakes.cs` has one entry for each look, `Ghosts.cs` lays the images, `Ghost.shader` draws them, `Flake.shader` draws the small things that come off (one mesh, one draw for all heroes). Lin: copies of ember that burn away through round holes, sparks rise. Celestia: still copies of light that get thin, a few petals sink. Lielle: watery copies that sink and break into round drops.
+- **Where:** dodge (Lin, Lielle), Celestia's jump after the vow (`Ghosts.Jump`: one pose, four images along the way; before, two of three stood on top of each other at the goal), Lielle's dash (her second set of copies, `Fx.Shade`, is gone there). Her ultimate and the dashes of the others keep `Fx.Shade`: they are attacks.
+- **Checked** on the state joined with `main` of 1.26.2: compiles; simulator `dodge 0 2 lin` and `mixed`, `lielle 4`, `vow 4`, `linc 0 2 lin` without WRONG, `holy 0 2 mixed` only the old line "no body to judge"; the real shaders in the browser on the heroes' own models. In Unity: see below.
+- **Cost, by the preview:** the trail of a dodge covers 0.65 (Lin) and 0.76 m2s (Lielle) against 0.96 before, because the images go earlier; each point is drawn once, as before. At most as many images as before, one more draw while small things fly. Time on the graphics chip: not measured.
+- **Film and pictures from Unity:** `D:\AnimeArt\HeroGacha\work\vfx-evade-trails` (`trails.mp4`, half speed; `trails.jpg`; single pictures in `unity`). `six-looks-close.jpg` there is an old try, not a plan.
+- **Found in the Unity turn (29 December, 12:00 to 12:20), both corrected:** films at twice the size never showed any after-image, because a layer laid with `Graphics.DrawMesh` is only in the first of the four pictures a film draws; the layer is a real renderer now (`Fx.layer`). The colour of the images was too pale, because a command buffer does not turn a colour into linear light; `Ghosts.cs` does it now. `Fx.Shade` still hands its colours on as before, so the copies of attacks look as they did.
+- **Unity turn:** on a25775e6: no shader error in the log; `touch` with `dodge,leap,lin,celeste,playground` without WRONG; films of all three seen and accepted. Graphics chip, mean for a picture: fight 1.42 ms (main: 1.47), crowd 1.49 (main: 1.54), draw calls 291 and 341 (main: 294 and 342). The fights were not the same, so: not dearer, no exact saving. **Not on a phone.** `playground` alone takes 8 minutes.
+- **Only real moves** (owner, 29 December: "For hero with no dash (yet) then dont make one :))"): a trail belongs to a move the hero has. Nothing is kept ready for Eva, Mor and Nashira; each gets an entry in `Wakes.cs` when she is in the game with such a move. Ranged classes have no dodge (`Design/STATS.md`), so Celestia's only evade is the jump after the vow. No hero of today uses the fall back (`Hero.Roll`, ranger); it is as it was.
+
+## Where VFX stands (29 December 2026, 06:15)
+
 **1.25.1 is out (29 December 2026, 05:21), with ca055784.** In it: Lin's flowing fire with trails, flat burning steps, soft ground markers, rounder burning enemies, the new Fire Dome (ON; `Storm.On = false` in `Storm.cs` brings the old one back, film word `plates`), full precision in the first pass of `Crater.shader`. The critical blow is out.
 - Coordinator, 29 December: dome and fire accepted for 1.25.1 without waiting for the owner. The owner has not seen them yet.
 - Settled: the fire covers fist and foot completely (owner: "like if I have this burning effect, i woulnd't be able to see the hand nor foot. make sense ? since it is covered in fire"). The small swirls on the forearm are gone because they read as thin hooks; tell the owner so.
