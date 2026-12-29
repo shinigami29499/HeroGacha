@@ -32,3 +32,4 @@
 
 # Personal to each computer: the plan and the last rule version seen
 /.local/
+__pycache__/

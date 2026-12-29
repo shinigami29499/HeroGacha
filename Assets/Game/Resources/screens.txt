@@ -181,6 +181,7 @@ role.Evamor = Two sisters who fight as one and strengthen the team. When one fal
 spoken.Lin = Watch your step.\nSmall things live here too.
 spoken.Lielle = Of course you can trust me.\nWhy would I ever lie to you?
 spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.
+spoken.Evamor = We will keep you alive!\nFor now. I am in no hurry.
 title.Lin = The Lone Ember
 title.Celestia = The Unfading Light
 title.Lielle = The Smiling Tide

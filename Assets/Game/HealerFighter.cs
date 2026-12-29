@@ -29,7 +29,7 @@ public partial class Fighter
         var v = poser.Along(Going) * poser.Leg; var next = gliding.Step(goal, stun > 0 ? Vector2.zero : new Vector2(v.x, v.z), poser.Leg, dt);
         if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; var seen = Upright(pose, dt); poser.Apply(seen, 1, lift); hers.Lay(seen); mine = pose; mineAt = Time.frameCount;
     }
-    const float Against = .65f, Most = .13f;          // how much of the slant is taken back, in parts; how far she leans for it at most: metres to a metre of height
+    const float Against = .95f, Most = .21f;          // how much of the slant is taken back, in parts; how far she leans for it at most: metres to a metre of height
     float against;
     /// <summary>How far she leans against the slant now, along her way, metres to a metre of height.</summary>
     public float Leans { get; private set; }

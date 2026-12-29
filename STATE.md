@@ -4,7 +4,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 
 ## Now (29 December, 11:00): the Orca main session coordinates. Read this first.
 
-The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped. **1.26.4 is out** (build 31, `91f1eb5b`): column bonuses and three in a column, chapters 3 to 8 stronger, clearer effects and surroundings with their own volume, seven world pages, new hero stories. Not tried on a phone; sounds not listened to in the game. Queue now: Motion (Evamor in Unity), Design's drawing, Interface's team package (`claude/interface-team` `e48aebb0`), VFX, Sound. Before it, **1.26.3** (build 30): every player has Lin, Celestia and Lielle, and each has her own evade trail; nobody has tried it on a phone. Next in the release lead's queue: the Interface turn (sounds, story pages), 1.26.4 with that and the columns, Motion's Evamor turn, Design's drawing, VFX's Evamor weapons. Before it, **1.26.2** (build 29): smaller interface and text, the story talk in the temple court, the hero page with every hero in the same place, new title and result screens. 1.26.1 (build 28) before it turned the ten approved sounds on and mended Lielle's skirt. Nobody has tried these on a phone or on the Windows version.
+The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped. **1.27 is out** (build 32, `18a53181`): Evamor is playable and every player has her, Celestia has her own body. Not tried on a phone or on Windows; sounds not listened to in the game. Known: Last Snow's ring is still orange, the panel beside In Her Shadow is empty (fixed for the next version). Release queue: VFX (Evamor's effects), Design (new cards of all heroes), Interface (team package, story mode in order of time with Lin alone in chapter 4), Sound (effects and music). Today's earlier versions: 1.26.1 (ten sounds, Lielle's skirt), 1.26.2 (smaller interface), 1.26.3 (all heroes unlocked, evade trails), 1.26.4 (column bonuses, sounds of the surroundings, story pages).
 
 **The owner's words this morning**
 
@@ -32,6 +32,9 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "Team anrage is plsce and drag model íntead of current / Sllow max 3 per col only": Interface (drag the battle models on the team page), Fight (rule: three in a column).
 - "Need better ui for hero detail": Interface, a new single-hero page.
 - "Beytet item ui. Not all stuff need to be sharp border box check all uu": Interface (item looks; fewer hard boxes on every screen).
+- "Story mode. First story start at 50 years ago when li. Village was destroy instead of creatiom": Story lead; Lin's age after 50 years must be explained. Then: "That is mid chap. Let some first chsp pending, i want first chap star at 100 year when first human awken power, but i need to draft the sotry first": the village night is a middle chapter; the first chapter waits for the owner's draft and nobody writes it.
+- "I want 1 big apk and update only download next stuff": Release lead (measure a patch between APKs first, keep the full download as fallback).
+- "Limit for phone is lifted. Go all out, but add setting for graphic which alow set graphic for pc and phone": VFX leads (graphics levels), Interface the settings rows.
 - "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
