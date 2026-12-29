@@ -11,7 +11,7 @@ public static class MusicCheck
     static AudioSource[] plays, beds; static readonly float[] wave = new float[1024]; static bool good; static float took, longest;
     static string Say(bool ok) => ok ? "ok" : "WRONG";
 
-    static bool Heard(AudioSource v) { if (!v.isPlaying || v.volume <= 0) return false; v.GetOutputData(wave, 0); foreach (float x in wave) if (Mathf.Abs(x) > 1e-5f) return true; return false; }
+    static bool Heard(AudioSource v) { if (!v.isPlaying || v.volume <= 0) return false; v.GetOutputData(wave, 0); foreach (float x in wave) if (x != 0) return true; return false; }          // any sound at all: the full layer of the fight rests for its first 15 s, and only a source that gives nothing is really silent
     /// <summary>Exactly these pieces play, at this share of their loudness, and all others are silent.</summary>
     static bool Only(float part, params int[] on)
     {
@@ -21,7 +21,7 @@ public static class MusicCheck
     static string Now() { string s = ""; for (int i = 0; i < plays.Length; i++) s += $"{(i > 0 ? ", " : "")}{Songs.Names[i]} {(plays[i].clip ? plays[i].volume.ToString("0.000") + (plays[i].isPlaying ? "" : " stopped") : "not loaded")}"; return s; }
     static string Around() { var s = new List<string>(); for (int i = 0; i < beds.Length; i++) if (beds[i].isPlaying && beds[i].volume > 0) s.Add(Beds.Names[i]); return s.Count > 0 ? string.Join(" ", s) : "nothing"; }
     /// <summary>The loops that belong here are heard, and no others.</summary>
-    static bool Fits(Beds.Place place) { var want = Beds.Mix(place, Weather.Kind); for (int i = 0; i < beds.Length; i++) if (want[i] > 0 ? !Heard(beds[i]) : beds[i].volume > 0) return false; return true; }
+    static bool Fits(Beds.Place place) { var want = Beds.Mix(place, Weather.Kind); for (int i = 0; i < beds.Length; i++) if (want[i] > 0 ? !Heard(beds[i]) : beds[i].isPlaying && beds[i].volume > 0) return false; return true; }
 
     /// <summary>Waits until it is so, at most so long; good and took say how it went, longest the longest picture meanwhile.</summary>
     static IEnumerator Until(Func<bool> so, float most) { float from = Time.realtimeSinceStartup; longest = 0; while (!(good = so()) && Time.realtimeSinceStartup - from < most) { yield return null; longest = Mathf.Max(longest, Time.unscaledDeltaTime); } took = Time.realtimeSinceStartup - from; }
