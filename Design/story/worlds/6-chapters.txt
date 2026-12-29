@@ -1,0 +1,84 @@
+// World 6, "The Loaded Coin": chapters 51 to 60, in the form of Assets/Game/Resources/chapters.txt. Every word is the story lead's and goes in as it stands. The plan: Design/story/worlds/PLAN.md.
+// @ the world, ~> its one line, "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
+@ The Loaded Coin
+~> A hundred islands, one great harbour, and a coin that never comes down.
+# The Free Port
+## One House
+= Lin
+> Lin follows the sound of a tossed coin across the water, and finds its owner.
+The gale had remembered a coin in the air. Lin had heard one before, on a milestone, so she walked south until the land ran out. The serpents had stopped the ferry, but a ferrywoman called Nixie rowed them to Vellamar for one copper.
+Hazard was waiting on the quay in his patchwork coat. He was delighted to see them. He found them beds over a sail loft, bought Celestia a hot bun and knew which stall sold good salt.
+"Anything you like," he said warmly to Lin. "I owe you, you know. One house."
+"I don't need a house," said Lin.
+He looked at her with great interest, as though that were the best thing he had heard all year. Then he tossed his coin, which did not come down, and led the way to supper.
+## Green Bottles
+= Celestia
+> A sailor who drank from a bottle has not slept for twenty nights.
+The bottle market glowed like a green wood. Vellamar sold magic by the measure, and the whole harbour ate because of it.
+On a step behind the stalls a sailor lay with light under his skin. A small woman with a veiled face was counting his pulse. Her name was Mio. She had tried every measure she knew, she said softly, and he would not sleep, because whatever he had swallowed was trying to.
+When he shut his eyes he saw a great chair under water, and missed it until he wept.
+Hazard told them cheerfully where the bottles came from, for he never troubled to lie. "Why are you so good to us?" said Celestia.
+"I owe her a house," said Hazard. Celestia thought that this was very handsome of him, and turned back to the sailor.
+## The Long Way Round
+= Lielle
+> A ferrywoman knows where lost things drift, and has sold a few of them.
+Nixie took them the long way, between islands where the washing flew like flags. Anyone who dropped a thing in these waters, she said, saw it again if she knew where to wait.
+Lielle asked how many bottles she had sold. She asked it sweetly. "Thirty-one," said Nixie at once, and did not look at anybody for a mile.
+The water lay perfectly still over the harbour mouth. Far down sat the god of the sea on his drowned throne, as large as a chapel and fast asleep. His head turned slowly from side to side, like somebody feeling about on a pillow.
+"Those are his dreams you've been selling," said Hazard. "Didn't I say? Well, you didn't ask."
+# The Great Game
+## Old Son
+= Lin
+> The serpents come into the market, and a fisherman knows one of them.
+They came on the spring tide, blue and green, with sails along their backs, and they came right up the market steps.
+Lin held the top step. A serpent does not stop because you ask it, so she turned each head aside with her open hand and gave up no stone. They were not hunting. They were looking.
+The largest reared over a girl with a diving bag. Her father, a heavy old man called Bram, did not throw his net. He let it hang. "Easy, old son," he said. "I know you."
+Long ago he had cut a good net to free a small one. The great head came down and regarded him for a long while. Then it took one bottle from the bag, very delicately, left the girl and slid back into the sea.
+## What Floats Goes Home
+= Celestia
+> The harbour is asked to pour its living back into the sea.
+The captains met in the sail loft. They were not wicked people. The bottles had bought roofs and boots and a school.
+"He can't dream," said Celestia. "Would you keep a person awake for boots?"
+The Harbour Master, Sel Ambry, who had been voted out four times, called for hands, and was promptly voted out a fifth. Then an old woman stood up with the one bottle that was to pay for her whole winter, walked to the end of the quay and pulled the cork.
+Anka sent the news to every island on her kites. By night the water was full of green light, all going down.
+Under the harbour the great head lay still at last. Above it a great many people sat in the dark, wondering what they would eat.
+## His Name
+= Lin
+> Hazard has kept the one thing that nobody else in the world remembers.
+Hazard had enjoyed it all enormously. He took Lin to the great table at the end of the quay, where the whole harbour came to lose its money, and drew out a chair.
+"You've been good fun," he said. "So here's a stake. His name."
+Lin did not move. Not even Time could say it. But the dark had never got into Hazard, and so it had never taken anything out, and he had heard the goddess say that name the first time it was said.
+She had called him Teacher ever since he taught her how to stand. She wanted the other word so badly that the lamps along the quay leaned toward her.
+"What do I have to do?" she said.
+## The Plain Truth
+= Lielle
+> The game is to catch a liar, and Lielle takes Lin's chair.
+The game was simple. You said one thing about yourself, and Hazard called it true or false. In all the years of the table he had never called wrong.
+Lin could not play, for she could not lie. Lielle slid into the chair and arranged her skirt. Hazard rubbed his hands. He had been looking forward to her. She would double back, and then double back again, and he would have to be very clever.
+She looked at him for a long time. Then she looked at her own hands.
+"I like her," said Lielle. "I like her very much, and I am frightened that one day she'll stop letting me stand there."
+"False!" cried Hazard happily. The coin stopped in the air, turned once and told him otherwise.
+# What He Owes
+## Which House
+= Celestia
+> Lin will not take the name, and Celestia asks an innocent question.
+Hazard leaned across to whisper his forfeit. Lin put her hand between his mouth and her ear.
+"No," she said. "It's his. He can take it back."
+Nobody had ever refused to be paid. Hazard looked quite lost, and Celestia was sorry for him. "You still owe her a house," she said kindly. "Which one is it? Perhaps we could help you build it."
+"His," said Hazard. "Theirs. The others bet me I'd keep it to myself. I didn't mind either way, so I tossed for it. Heads, I'd tell them where it was." He gave the coin a flick. "It came up heads."
+He had never lied about it. In all those thousands of years not one person had asked. He had not let a coin land since, and it had never occurred to him to wonder why.
+## Heads
+= Lin
+> For the only time in her life, Lin wants to end somebody.
+She had seen two bowls in a town copied from his memory. She had watched him hold his side at night, every night, and pretend that he was only stretching.
+Her fire went white. The table was ash before anyone had stood up. Hazard skipped back, delighted at first, rolling to see what he would do next, and whatever he rolled she walked straight through it. She did not set her feet. She did not want him to yield.
+Then he was on his back on the boards, and her hand was over him, and the coin was spinning above them both. "Toss you for it," said Hazard, who knew no other way to ask.
+She caught the coin. She would not let it choose. She held it shut in her fist and stood there shaking until she had found her feet.
+## Paid
+= Lin
+> A god who never cared how anything fell finds that his coin is too heavy.
+She gave it back. Hazard tried to toss it, and it dropped at his feet like a stone. He tried again.
+"There's something wrong with me," he said, and pressed his patchwork chest. "It's in here. I didn't roll for it. When does it stop?"
+"It doesn't," said Lin. "He's had it all this time."
+By then the harbour had heard. Everyone who had ever lost to him came with boathooks, and a god with no luck is easy to catch. Lin looked at him for a long moment. Then she stepped in front.
+Afterwards he sat on the edge of the quay with his knees drawn up. "I can't build a house," he said. "I told where he was, once. I'll tell it once more." He did not reach for the coin. "He went to Cindral." Lin took up her pack. She did not thank him.

@@ -55,3 +55,17 @@ The owner had asked for one at the end of each part and wanted to tell them; the
 - Whether the man in the grey coat ends the world or saves it, and where he is.
 - What Lielle's mission was, and who gave it.
 - What happens after chapter 30.
+
+## Worlds 4 to 10
+
+Written on 30 December 2026. The plan and the rules: [worlds/PLAN.md](worlds/PLAN.md). The text: `worlds/N-chapters.txt` and `worlds/N-scenes.txt`, in the game's own form.
+
+| World | Chapters | Where | Boss |
+| --- | --- | --- | --- |
+| 4. The Gilded Lie | 31 to 40 | Orisande | Hollin and the Gilded Mother (39) |
+| 5. The White Watch | 41 to 50 | Skarne | The Last Gale (50) |
+| 6. The Loaded Coin | 51 to 60 | Vellamar | Hazard (59) |
+| 7. The Broken Promise | 61 to 70 | Cindral and the Kiln | The Foreman (69) |
+| 8. The Garden on the Graves | 71 to 80 | Thornwild | War (79) |
+| 9. Are You Cold | 81 to 90 | The spirit realm | Dream (90) |
+| 10. The Day | 91 to 102 | His past and the swept yard | The man himself (96), What He Carries (99) |

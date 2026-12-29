@@ -1,0 +1,141 @@
+// World 5, the scenes of chapters 41 to 50, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 41
+[before]
+Celestia (surprised): Lin, look. She's holding a fire, just as you do.
+Lin (soft): ...Somebody saw her very often, to cut her like that.
+! "Stags," says Hedda, and her eagle screams. "Down! Get down!"
+! The rime stags, maddened by the thaw, charge whatever is in the pass.
+[after]
+! "We take one a winter," says Hedda. "Never two. You took none."
+Lin: They were frightened. The ground's moving under them.
+Celestia (worried): What could move a whole mountain?
+! "Something up there," says Hedda, "is turning over in its sleep."
+> All that night, high above the halls, the ice drips and drips.
+
+## 42
+[before]
+! "I was glad," says Isveig slowly. "Why was I so glad?"
+Celestia (soft): You don't have to find it all today.
+! "I left them a question," she says. "I hear it. I can't answer it."
+Lin (surprised): Behind you. The snow's going black.
+! The Gloam rise where a god once fell, and go for the sleepers first.
+[after]
+Celestia (worried): You stood over her the whole time. You never moved.
+! "No," says Isveig, and looks at her own feet. "I did not move."
+Lin (soft): You know how to do that.
+! "Yes," she says. "I don't know who taught me."
+> Under the ice, the sleeper has turned her face toward them.
+
+## 43
+[before]
+! "She walked out of the valley," says a hunter, "and the storm woke."
+! "You want her," says Hedda, "you go past me and the bird."
+Lielle (sly): How very brave. All of you, against one woman and a soup pot?
+Celestia (worried): They're only frightened for their children.
+! The young hunters mean to drive Isveig and her friends into the snow.
+[after]
+! "Your boy said it spoke," says Lielle to the mother. "What did it say?"
+! The boy thinks hard. "It said please," he whispers. "Then it got loud."
+Lielle (soft): ...Please.
+Lin: You know something.
+> Lielle does not answer. She is still listening to the wind.
+
+## 44
+[before]
+! "Halt," says a sleeper with her eyes shut. "None pass. None."
+Celestia (soft): We won't hurt anybody's house. There isn't one here.
+! Her face crumples. "None pass," she says again. "None. None."
+Lin (soft): She's dreaming she stopped somebody.
+! The first rank fights in its sleep for a gate it cannot bear to lose.
+[after]
+Lin (soft): Sleep. Nobody's getting past. I've got it.
+! The sleeper sighs, lays down her axe and curls up on the snow.
+! "Farmers don't do that," says Isveig. Her voice is very small.
+Celestia (worried): No. I don't think you were farmers.
+> Gunnar stamps twice on the ice, frowns, and says there is stone below.
+
+## 45
+[before]
+Lielle: That's your own mark, isn't it? The two axes.
+! "I will not read it," says Isveig. "Put it back. Put it back!"
+Celestia (soft): All right. Nobody's going to make you.
+Lin: Something's walking. Big. Coming down from the north wall.
+! A stone pilgrim of the storm god has woken, and reaches for the post.
+[after]
+! The stone god topples, and lies with one arm stretched toward the post.
+Celestia (soft): He wasn't trying to break it. He was only touching it.
+! "Leave me here tonight," says Isveig. "I want to be alone with it."
+Lin: No.
+> Before dawn, all down the valley, the ice splits like thunder.
+
+## 46
+[before]
+Lin (surprised): Get up. All of you. Why are you kneeling?
+! "I had the watch," says Isveig. "I was glad, and I shut my eyes."
+! "We cannot bear it," says the guard. "Take us, or send us to sleep."
+Celestia (worried): Lin, the tall ones are here, with their poles!
+! The Wickmen have come to snuff out a whole people who ask for the dark.
+[after]
+Lin (angry): Not them. You don't get to carry off the sorry ones.
+! "Why did you stop them?" says Isveig. "We wanted to go."
+Lin (soft): I know.
+! "Then say what is to be done with us," and she holds out the axe again.
+> Lin does not take it. Nobody in the valley gets up.
+
+## 47
+[before]
+! "Say you hate us," says the eldest. "She had the right. You have it."
+Lin (soft): I don't hate you. I don't know you.
+! "That is worse," says the old guard, and turns her axe about.
+Lielle (angry): Just say it, you stubborn girl. Say you're her!
+Lin (sad): No.
+! The eldest will force a blow from Lin, and call it her sentence.
+[after]
+Lin: I knocked you down. That isn't a judgment. You're only down.
+! "Then there is none," says the old guard, and closes her eyes.
+Lielle (soft): You could have saved them with three words.
+Lin (sad): They were put to sleep with three words.
+> Lielle starts to answer, counts on her fingers, and says nothing.
+
+## 48
+[before]
+Celestia (soft): I brought your pot. It's gone cold, I'm afraid.
+! "Go down," says Isveig, without opening her eyes. "I was glad."
+Celestia (soft): Of course you were. You loved them. That's why.
+Lin (surprised): Below us. Something heavy, coming up the drift.
+! A great Gloam has smelled a grief as old as this, and wants to keep it.
+[after]
+Celestia (soft): Look at the cloak. Look where he put it.
+! Isveig looks for a long time. "He was not angry?"
+Lin (soft): He was broken. He still covered you.
+! She cries then, for the first time, and takes the bowl in both hands.
+> Far above the pass the wind stops short, and starts again.
+
+## 49
+[before]
+! "Sorry," says the bell. "Sorry. I came to their door. Sorry."
+! "Him," says the eldest of the guard, very quietly. "It was him."
+Lielle (worried): He's barely anything now. Look at him. He's mostly wind.
+Lin: You asked me to judge you. He is only asking too.
+! "Stand aside," says the guard. They want someone to pay for that night.
+[after]
+! "We asked, and you gave us nothing!" cries the eldest.
+Lin (soft): You asked to be ended. He only wants to be heard.
+Lielle (soft): Sorry doesn't mend it. It's only where you start.
+Celestia (soft): You're trembling, Lielle.
+> The bell falls silent, and the whole sky draws in one enormous breath.
+
+## 50
+[before]
+! "Answer me," roars the gale. "Somebody. Anybody. Answer me!"
+Celestia (worried): He can't hear us. It's too loud inside him.
+Lin (soft): Then I'll get close.
+Lielle (worried): And say what? You won't pretend. So what have you got?
+! The Last Gale, mad with waiting, will tear down all Skarne to be heard.
+[after]
+! "And if I sleep again?" Isveig asks, holding her axes in both hands.
+Lin (soft): Then the one beside you wakes you. That's what she's for.
+Lin (surprised): ...That coin. I've heard it. It never came down.
+Lielle (sad): Vellamar. There's a great game there, and it never stops.
+> That night, two by two, a watch begins beside the halls of Skarne.

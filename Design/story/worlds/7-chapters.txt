@@ -1,0 +1,82 @@
+// World 7, "The Broken Promise": chapters 61 to 70, in the form of Assets/Game/Resources/chapters.txt. Every word is the story lead's and goes in as it stands. The plan: Design/story/worlds/PLAN.md.
+// @ the world, ~> its one line, "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
+@ The Broken Promise
+~> In the red desert there is a door that somebody swore to open.
+# The Red Road
+## The Head Count
+= Lin
+> A guide counts his travellers across the sand to a door nobody signed for.
+Hazard had paid them with one word, and the word was Cindral. It was red from one edge of the sky to the other. A guide named Sefu took them over it, and at every halt he touched his spear and counted heads. There were always three, and he was always glad.
+On the fourth evening they looked down into the one green valley. Forges smoked all along it, and at the far end, set into the bare rock, stood a door as tall as a chapel.
+A contract was nailed to it, browned by ages of heat. At the foot was a line for a signature, and there was nothing on it. The smiths said that it was an old draft that nobody had cared to sign.
+Lin looked at the line longer than the others did. It was not clean. It was grey, like grass where something has come up from underneath.
+## All Fall Due
+= Celestia
+> Every bargain in Cindral falls due tonight, and something is knocking.
+The Master of Ledgers had not slept. His name was Idris Kho, and every book in his hall had turned to the same date. A thousand bargains, made in a thousand different years, now fell due at sundown, all over one signature: the Foreman.
+"Can he do that?" asked Celestia.
+"He has done it," said Marzan, who was wrapping her wrists. She had thrown one collector home already. They had been sending bigger ones ever since.
+At the great door Celestia found a little dish of salt upon the sill. She took it for litter until an old demon with a market basket begged her to set it down. Every evening, the old one said, she filled it. It was for a guest.
+Then from the other side came three knocks, and the hinges wept red dust.
+## Clause Nine
+= Lielle
+> The Foreman calls every demon home, and one of them would rather not go.
+Mister Halloway received the summons at breakfast. He read it standing, folded it small with his long arm, and asked Rhessa whether she would mind very much if he were not collected.
+Rhessa read it aloud, both sides, twice. There was no way round it. A demon who had walked out by bargain must walk back when the Foreman called, and only the letter of another bargain could say otherwise.
+Lielle read it over her shoulder. She liked a trap, and this one was very badly made, because whoever made it was not cunning at all. He was only hurt.
+"It says that he must go home," she remarked. "It says nothing about going alone."
+Halloway considered this with great politeness. Then he laid his long arm to the great door. A wicket opened, as it will for a demon going home, and he stood aside for his guests.
+# The Word He Gave
+## The Shelves
+= Celestia
+> On every shelf sits something that was made, looked at and thrown away.
+The inside of the Kiln was cool. Shelves climbed out of sight on every hand, and on them sat the first drafts of creation: a hound with no ears, a bird made too heavy to lift, a boy of clay with a crack across him.
+The god of the forge had wanted one thing with nothing wrong in it. He had made for a hundred years. The cracked one asked Celestia whether it was safe outside yet. She knelt at once and told it that she would come back and take it out herself.
+Lin caught her sleeve. She held it harder than she needed to. "Don't say that," said Lin, "unless you mean to walk all the way back." Celestia looked at her, and at the small cracked face. "I do," she said. "All right," said Lin, but she was a long while letting go.
+## One Arm Too Long
+= Lielle
+> A very polite demon explains what the thrown away once did for a stranger.
+Lielle asked Halloway what it had been like, being thrown out. She asked it idly, examining her nails. She had once been thrown away herself, by a teacher, and did not care to speak of it.
+"Brief," said Halloway. "He saw the arm, and that was that."
+It was afterwards that was long. They had lain heaped in the god's own fire until a man came and sat by the door, a man with no power at all. He could not fight a god. But a god who must make and make can be starved, if somebody will eat his coals.
+So they ate them. They swallowed the fire from underneath, year upon year, until there was none left to make with, and the god fell. Without it they would be cold, and they would sleep.
+"He said he would wake us," said Halloway, "and open the door."
+## His Words
+= Lin
+> Rhessa reads the oldest contract aloud, and Lin knows who spoke it.
+All night Lin had been making reasons for him. Then Rhessa took the contract down from the door and read it aloud. It was very short. The thrown away would put out the fire. When the world was safe, the one who signed would come back, open the door and ask nothing for it.
+In the margin was a note in another hand. The demon who kept the pen had written down what the man said, so that it should not be lost.
+"Never say that you will," Rhessa read, "unless you mean to walk back."
+Lin stood perfectly still. He had said it to her over a bowl of soup, in her first winter. She had built herself upon it. She had waited, and kept a yard, and asked at every door for a hundred years. "Read it again," she said, and Rhessa, who saw her face, did not want to.
+The world had been safe for thousands of years. He had not come.
+## The Top of the Road
+= Lin
+> He came within sight of the door a month ago, and Lin means to leave as he did.
+The old demon with the basket was called Cinnabar. It was she who had kept the pen.
+"Every year he buys salt from me and goes by," she said. "Last month, for once, he came to where the road shows the door. He stood all night. Where his feet were, the sand is grey."
+Celestia began to say that there must have been a reason. Lin did not wait to hear it. She walked out past the door and up the valley road, and she did not look back, not at Sefu counting and not at her friends.
+At the top she found the grey place. Two footprints were in it. Her own feet fitted easily inside them.
+From here one could simply go on. It was not even difficult. She stood there until the sun was low, and then she turned round and walked back.
+# The Foreman
+## The Hoop Crown
+= Celestia
+> The Foreman stayed awake while the others slept, and crowned himself.
+He sat at the bottom of the Kiln upon a heap of broken moulds, huge and lopsided, the first thing the god had ever tried to make. On his head was an iron hoop off a water barrel.
+The others had slept. He had banked a little heat in his chest and stayed awake to listen for footsteps. The walls were scratched with strokes, one for each day, in bundles of five, as high as he could reach.
+Celestia had lifted a crown from an empty throne. She knew what people put crowns on to cover. "You were the one who shook his hand," she said.
+The Foreman rose. He had promised the others that the man would come. For thousands of years they had slept on his word too. Now there would be no more words. He would take Cindral bargain by bargain, and keep it.
+## Made Wrong
+= Lin
+> Before he will fight or yield, the Foreman asks whether they were made wrong.
+Marzan got her arms round one of his legs and held on. It did not stop him, but it slowed him to the pace of an honest talk. "Tell me," said the Foreman, and every shelf listened. "He threw us here. The other one left us here. Were we made wrong?"
+Celestia had a kind answer ready. She looked at Lin and did not give it, for only one of them there could not say a thing that was not so. "I don't know," said Lin. "I was. I came too soon. I couldn't carry a bucket."
+"And what did you do?" "I got up." She set her feet. "He showed me how. He did teach that well."
+It was a long fight. At the end of it the Foreman sat down, took off the hoop to see what was in it, and fell asleep for the first time since before there was a desert.
+## Under the Blank
+= Lin
+> Lin takes up a promise that was never hers and writes her own name to it.
+Lin woke the Foreman first, because she had said she would. Then they set the contract back on the great door. The grey line was still grey. Whatever had been written there, the dark had eaten, and no one would read it now.
+Lin would not write in his place. Below the line, on the bare paper, she made three careful letters. He had taught her those at the same table.
+"The world isn't all safe," she told the demons, because it was not. "I'll stand by the door while you come out, and after." Under the blank it said Lin. She put her shoulder to the wood, and it moved.
+They came out blinking: the earless hound, the heavy bird, the cracked boy holding Celestia's finger. Cinnabar was waiting with her basket, and took Lin by the sleeve.
+"He goes on to the deep wood," she said softly. "Every year, child. That is one place he never misses."

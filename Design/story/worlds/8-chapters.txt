@@ -1,0 +1,78 @@
+// World 8, "The Garden on the Graves": chapters 71 to 80, in the form of Assets/Game/Resources/chapters.txt. Every word is the story lead's and goes in as it stands. The plan: Design/story/worlds/PLAN.md.
+// @ the world, ~> its one line, "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
+@ The Garden on the Graves
+~> In the loveliest wood in the world, a gardener has something to tell.
+# The Deep Wood
+## A Flower, Unasked
+= Lin
+> An old gardener with earth to his elbows seems to have been waiting.
+The demon had said that the man went to the deep wood every year, so they walked until the trees closed overhead. Thornwild was so beautiful that Celestia stopped talking, which had not happened before.
+An old gardener knelt beside the path, black with earth to the elbows. His right hand was bound up in sacking. When he saw Lin, he stayed on his knees for a long while. Then he picked one flower with his left hand, small and blue with a yellow eye, and held it up to her.
+She had not asked for it. She meant to walk on. She had walked past every garden in the world, looking for one grey coat. But she took the flower, and for no reason that she could find, her throat hurt.
+"There," said the gardener softly. She asked him about a man who took two spoons of salt. He looked a long time at the ground, said that many people passed through, and went back to his work.
+## Take No Young
+= Celestia
+> Gold and silver have come for timber, and both of them truly need it.
+There were axes in the wood. A captain in gold wanted beams, because the grey had eaten the roofs of a whole valley. A surveyor in silver wanted doors, because in Argenmere not one would shut.
+Celestia asked them kindly to stop. Both of them showed her lists of people who were sleeping in the rain. She read every name, and she had nothing to say, for she could not tell them that the rain did not matter.
+The gardener did not argue about the timber. He asked one thing only, that nobody should dig in the far glade. Celestia noticed that he was trying to tie his sacking with one hand, and offered to look at the other. "It isn't that sort of hurt," he said.
+Behind the golden tents a courteous soldier was polishing a dent, and he had grown.
+## Read It Again
+= Lielle
+> The beasts can speak now, and they never agreed to anything.
+The pact stones stood in a ring, soft with moss. Wenna, who was older than most of the trees and in no hurry whatever, scraped one clean with her thumb.
+"Take no young," she read. "Fell no tree that has a nest. Leave the first share at the edge of the dark."
+A boar as large as a cart heard her out. For a thousand years, she said, her kind had kept this because they knew nothing else. Now she could count her young, and remember who had taken them, and she wished to hear who had agreed to it on her side. The wood had no answer.
+Lielle had stopped listening. She was watching the gardener, who took the first share of the bread and the honey in his good hand and carried it away between the trees. Nobody walks like that to feed an animal.
+# The Far Glade
+## The Polite Soldier
+= Lin
+> War has no banner, excellent manners and one very fair question.
+By the third evening he stood as high as the hanging villages. He took off his helmet to Lin. "I have no side," he said. "You all bring me such good reasons. It would be rude not to grow."
+Then he stooped, to spare her the trouble of looking up. "Have you asked the gardener what he grows in that glade? I should. A person who has looked so long has a right to know things."
+Lin's hand closed. An axe rang behind her, and before she knew it she was in the air with her fire drawn. Two fingers took her wrist. They belonged to Severine, the old captain with the black blade, who had once been too quick herself. She waited, and let Lin look. It was only a woodcutter, no older than the sentry at any gate.
+War had grown again. This time it was from her.
+## Nothing Down That Path
+= Lielle
+> Lielle goes to the glade first, and lies to the one who trusts her.
+Lielle went at dawn, because it was her habit to know things first. The path was narrow and well swept. At the end of it the blue flowers grew so thickly that it took her a moment to see the shape of the ground under them.
+There was one long mound, and there were small ones.
+She stood there without any expression at all. Lielle had done many things in her life with a steady hand. She was a long time making it steady now.
+Lin was waiting at the fork. "What's there?" she asked. "Mud," said Lielle brightly. "Mud and an extremely dull old man." Lin looked at her, nodded and turned back, for this was the one who watched her side. Lielle had told some thousands of lies, and she had never before wanted to be caught.
+## His Right Hand
+= Lin
+> The gardener unwraps the sacking and tells her himself.
+"She lied to you to be kind," said the gardener, who had come up behind them. "I have been kind to myself all week. Come and see."
+At the graves he unwound the sacking. The hand under it was whole and clean, and brighter than any hand should be, like wheat in the sun. He was the god of the harvest, or all that was left of him.
+"Somebody told us where the house was," he said. "Nobody stood at the gate. There were others, and I will not hide behind them. They lie here because of this hand." He did not say how, and she did not ask.
+Then he told her the rest. The man had come to him later with one seed, and doubted that it could be a tree by evening. Only when the god had poured nearly all of himself into it did he see where the man had planted it.
+# What Grows There
+## Bare Earth
+= Celestia
+> Lin will not let him touch them, and then does not know what to do.
+"You don't get to," said Lin. She knelt and pulled up his flowers, one handful after another, and he stood with his arms hanging and did not stop her.
+When she had finished there was only the earth. It looked very cold. The long mound was nearest, and she understood who lay in it, and after that she did not look there again.
+Celestia tried to find a blessing. She knew one for every sorrow in Orisande, and none of them was for this. So she knelt down too, and held the first of them upright while Lin pushed the soil round its root.
+They planted them all again. Lin did it badly, for nobody had taught her this. The gardener watched his rows go in crooked. His face worked, but he held his hands behind his back and said nothing at all.
+## Taller Than the Oak
+= Lielle
+> War leads both armies and every beast to the only clear ground.
+War was taller than the Heart Oak now. From up there he pointed out, most helpfully, that the glade was the one place in the wood where nothing had a nest. It might be felled with a clear conscience. The captain thought of his roofs, and the boar of her young, and they all came.
+Lielle was standing on the path before them. "Mud," she said to Lin, without turning round. "I told you it was mud." "I know what you told me," said Lin.
+"I could tell you why. It would be a very good reason, and you would believe it." Lielle drew her knife. "Don't ask me, please."
+Lin did not ask. She came and stood beside her, on the same side as before. The first axes were already through the ferns.
+## She Sits Down
+= Lin
+> Every blow feeds him, so there is one thing left to try.
+Lin fought him well. She had never fought better, and each time that he went down on one knee he rose a little taller, thanking her warmly. It was not only the armies. It was what she had brought out of that glade, and he could not have enough of it.
+Feet, said the patient voice in her memory. But there was no stance for this.
+So she sat down. She sat on the ground beside the small mounds, with her empty hands in her lap, and let it hurt, and did not give it to anybody.
+The captain looked for somebody to fight beside, or against, and found only somebody small, crying without a sound. He took off his helmet. The boar lay down. By noon War was no taller than a child, and he bowed, and left politely to look for another door.
+## For Her
+= Lin
+> She will not forgive him, and she will not take the graves from him.
+Wenna added a line to the pact. Whoever takes a tree that fell by itself shall plant one. It was less timber than anybody wanted, and it took all of them a week to agree.
+"I don't forgive you," said Lin. The gardener nodded. "The one at the end needs more water," she said. "You've been missing it." He stood quite still, and then he went to fill the can.
+When he came back he brought a seed, folded in a leaf. The man had been there a week ago, as he was every year. "He left this. For her, he said, if she ever comes."
+"Which her?" said Lin. "I asked him that. He looked at the graves a long time, and then up the road, and he never said."
+A week. She had looked for a hundred years, and she had asked him on the first day. "You would have gone after him," said the gardener, "and never heard the rest from me."

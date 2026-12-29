@@ -1,0 +1,87 @@
+// World 9, "Are You Cold": chapters 81 to 90, in the form of Assets/Game/Resources/chapters.txt. Every word is the story lead's and goes in as it stands. The plan: Design/story/worlds/PLAN.md.
+// @ the world, ~> its one line, "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
+@ Are You Cold
+~> Where souls wait between lives, someone has waited a long time to be asked.
+# The Pale Shore
+## The Tune in the Mist
+= Celestia
+> A bone flute opens the way to where souls wait between one life and the next.
+The man had left Thornwild a week before, and no road had seen him since. Sella said that there was one who might have. She raised her bone flute at the edge of the wood, and the mist came up between the trees to listen.
+On the other side everything was pale and quiet. Two sisters came to meet them hand in hand, the black one striding and the white one behind. Celestia had knelt to the white one before she could help it.
+Lin did not kneel. She asked whether Mor, who came for everybody, had seen a man in a grey coat.
+"I have never come for him," said Mor. She looked at Lin, and at the little fire in her hand. After that she said nothing at all, for the rest of that day.
+## A Song at Dusk
+= Lin
+> Mor hums something that her sister has never heard, and Lin's thumb knows it.
+They camped beside a white river where no birds were. Eva talked for everybody. Mor sat a little apart with her bow across her knees, as still as frost.
+Presently she began to hum. It was a child's song, with a skip in the middle where someone very small would have had to take a breath.
+"That isn't one of mine," said Eva, much interested. "I taught you all your songs. I only know two."
+"No," said Mor. "It is not one of yours."
+Lin was mending her boot and paid little heed. Her thumb was beating time on the leather. It came to the skip before Mor did, and waited there. She supposed that her mother must have sung it. When she looked up, Mor had stopped, and was watching her hand.
+## The Boy at the Ferry
+= Lin
+> For a hundred years a boy has asked every traveller the same question.
+Where the river grew wide there was a landing, and a flat boat that carried souls on to their next lives. People stepped down to it and did not look back.
+One boy had never stepped down. He sat on a post at the end of the planks, and whenever anybody new came out of the mist, he got up politely to meet them.
+"Excuse me," he said. "There was a house on fire. A girl went in. Did you hear whether she got out?"
+He had asked it for a hundred years. He asked Celestia, and then Lielle, and then he came to Lin and looked straight up into her face. He did not know her. She had a fire in her hand now, and she stood like somebody whom nothing could knock down.
+Lin opened her mouth, and for a long while nothing came.
+## Slowly, Beside Her
+= Lin
+> She can tell him that the girl got out, and she cannot tell him only that.
+"She got out," said Lin.
+The boy shut his eyes. He thanked her very much. He asked whether the girl was well, and whether she had people, and Lin, who could not lie, had to think about each one before she answered.
+Then he took up his bundle and started down the planks, and she walked with him. He went very slowly, from old habit, as one does beside somebody frail. Without thinking, she fell into the very same step.
+He looked at their feet for a long time. "The neighbours used to laugh," he said.
+"Let them," said his sister.
+He held her hand until the boat moved. A new life was waiting, and he went to it knowing. Lin stood on the last plank until there was only mist.
+# What the Water Shows
+## Half the Bread
+= Lielle
+> The still pools show Lielle who she has been, and she is not pleased.
+Past the ferry the river lay down in pools. Sella warned them not to look, and then forgot that she had, and played to the water.
+Lielle looked, naturally. She saw a woman who lent her savings to a man with a sad story. She saw a lad who held a door for soldiers, and an old man who let a neighbour move the fence, and then move it again.
+Every one of them had her smile, without anything behind it.
+"What a parade of geese," said Lielle pleasantly. Her fingers were quite white round her knife.
+In each pool the same thing happened. They were cheated, or laughed at, or left. In the next pool they were born again, opened the door and believed every word. Not one of them had learned anything whatever, and she could not stop looking.
+## The Man at Her Door
+= Lielle
+> In one of her lives, somebody came to the door whom no village would feed.
+The last pool showed a low house in a hungry year. Down the road came a man in a grey coat, bent over his own side, and all along the road the shutters closed.
+The woman in the low house did not close hers. She broke her only loaf and held out half.
+"Do you know what I am?" he said. She said that she could see he was hungry. He told her that people would hate her for this, and she said that very likely they would.
+He sat on her step and held the bread for a long time before he ate it. It may have been the only thing anyone gave him in a thousand years.
+Lielle did not say anything clever. She sat by the pool until it was dark, and then she said, to nobody, that the goose had done well.
+## She Did Not Stop
+= Lin
+> Mor never lies, and so there is only one thing to do, which is to ask.
+By then Mor cast no shadow at all. Eva thought that she was ill, and kept wrapping her in things.
+Lin had been counting. A silence, a song, and a look at a small fire. She sat down in front of Mor. "Where did you learn it?"
+"You may ask me something else," said Mor. She waited. Lin did not. "From the smallest child of the one you were, who was singing it. I came for them all."
+Nobody on that bank breathed.
+"The smallest saw a wolf," said Mor, "and was afraid, and still asked me whether I was cold. I did not stop. I had never stopped. I did not know that it could be done."
+Eva was holding her hand. Very slowly, as though she did not know that she was doing it, Eva let it go.
+# What She Keeps
+## Are You Cold
+= Lin
+> A wolf made of smoke stands where a sister was, and the lost ones crowd in.
+With no one to see a sister in her, there was no sister. A dark wolf stood on the bank with its head low. It did not attack. It only stood, as if waiting to be driven away.
+"I thought of it ever since," said the wolf, in Mor's voice. "All the long years. When Eva asked, I knew what it was, and I stopped."
+Lin had a great deal inside her just then, and some of it was not hers. She could not forgive for the woman she had once been. That was not hers to do. She looked at the wolf, which was shaking.
+"Are you cold?" said Lin.
+It was a long time answering. "Yes," said Mor.
+Eva sat down in the wet with a great thump, and moved over to make room.
+## The Table Laid
+= Celestia
+> Dream comes barefoot with everything that was lost, and it is all alive.
+The children had not waited here, Mor said. They had gone on long ago, to be other people in other springs. Only their mother's soul had stayed.
+That night a barefoot child walked into the camp, trailing a blanket. It had carried what people lost to a great many sleepers, it said, but never so much to one.
+It shook the blanket out. There was a house with the door open, and morning in it, and bread. There were children quarrelling about a spoon, the smallest of them wide awake and warm. A young man with no pain in his side was trying to make peace, and failing.
+Celestia saw Lin take one step. It was not a warrior's step. She caught at Lin's sleeve, and it slid out of her fingers.
+## One Thing to Keep
+= Lin
+> She may have all of it for ever, if only she will not wake as Lin.
+"Sit down," said Dream. "It's your place. You only have to remember that you're her, and you'll never lose them again."
+She did remember. That was the dreadful part. She knew the chip in the blue cup and which child would not eat crusts. She stood with her hand on the back of the chair, and wanted it more than she had wanted anything.
+Then the young man laughed. It was a big, helpless laugh with a hiccup at the end. She had lived beside him for years and had never once heard it.
+"I'm Lin," she said, and let go of the chair. The house, the morning, the small warm face: she gave them all back. She kept only the sound of that laugh. Somebody ought to return it to him, and she did not mean him to wait a hundred years.

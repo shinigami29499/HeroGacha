@@ -1,0 +1,141 @@
+// World 9, the scenes of chapters 81 to 90, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 81
+[before]
+! "Hush," says Sella to nobody. "Yes, these are the living ones."
+Celestia (glad): Hello! Oh, you poor things, you're frozen.
+Lin: They're holding your ankles.
+! "They're the Unclaimed," says Eva, drawing both her swords.
+! They cling to the living, for nobody has ever come to claim them.
+[after]
+Celestia (soft): They let go when I wished them good evening.
+! "It's always been so," says Eva. "Mor says people forget to."
+Lin (soft): Your sister's very quiet.
+! "She's thinking," says Eva proudly. "She's extremely good at it."
+> Far behind, the white one walks alone and does not take her hand.
+
+## 82
+[before]
+! "Up!" says Eva. "The river's remembering again."
+Lielle (surprised): That one has my knives. That one has my face.
+Lin: It has my feet wrong.
+! "An Echo," says Mor. "It gives back the last blow that it saw."
+! The Echoes copy the living, having nothing else left to do.
+[after]
+Lin (soft): What was that you were humming?
+! Mor unstrings her bow. "A song I was given," she says.
+Lin (soft): It's a good one.
+! "Yes," says Mor, after a long time. "I have always thought so."
+> Downriver a bell rings once, for a boat.
+
+## 83
+[before]
+! "Is this the queue?" asks the boy. "You can go before me."
+Lin (soft): No. Stay there. Stay just there.
+Celestia (worried): Lin, your hand is shaking. Do you know him?
+Lin: Behind me. All of you.
+! The Unclaimed crowd the landing, and pull at all who stop to talk.
+[after]
+! "You're very good at that," says the boy. "Are you a soldier?"
+Lin: No. I stop things.
+! "My sister couldn't lift a bucket," he says, and smiles.
+Lielle (soft): ...I'll just go and look at the river.
+> He sits back on his post and waits, politely, for his answer.
+
+## 84
+[before]
+! "That's the noise," says the boy, going very still. "From that night."
+Lin (soft): It's only what you remember. Stand behind me.
+! "But you'll get hurt," he says. "You don't know about them."
+Lin (soft): I learned.
+! His last night has come up as Echoes, to keep him on this shore.
+[after]
+! "That's how she stood," he says slowly. "In the door. Just so."
+Celestia (soft): Lin... go with him. We'll wait here.
+Lin (sad): I don't know how to say it.
+Celestia (soft): You needn't say it all at once.
+> Side by side, the two of them start down the long planks.
+
+## 85
+[before]
+Lielle (sly): If anybody asks, I've never seen these people.
+Celestia (glad): That one's sharing her supper! She's you!
+Lielle (angry): She is a fool, and he has two suppers already.
+! "Don't shout," says Sella. "The pool thinks you want to hurt them."
+! The Echoes rise from the water to strike whoever mocks the dead.
+[after]
+Lin: You broke off to guard that pool.
+Lielle: I stepped. People step.
+Lin (soft): You stepped in front of her.
+Lielle (sad): Well, somebody should have. Once.
+> One pool is left, and on its road there is a man.
+
+## 86
+[before]
+! "Come away," says Sella. "That one hurts to look at."
+Lielle (soft): No. I want to see whether he takes it.
+Celestia (surprised): Lin... is that his coat?
+Lin (soft): Yes.
+! The Echoes of the shuttered village come out to drive him off again.
+[after]
+Lin (soft): Thank you.
+Lielle (angry): Don't. I didn't do it. She did.
+Lin (soft): Then tell her.
+Lielle (soft): ...You did well. You silly, silly thing. You did.
+> Upstream, Eva is calling for her sister, and calling again.
+
+## 87
+[before]
+! "She's cold," says Eva. "I've given her everything. Look at her!"
+Celestia (soft): Let's all sit close, and nobody need ask anything.
+Lin: I'm going to ask.
+! "I hoped that you would not," says Mor. "I hoped also that you would."
+! The Unclaimed come thick as fog to a grief that nobody will soothe.
+[after]
+Lin (sad): Did you come for all of them?
+! "All of her children," says Mor. "I will not tell you less."
+! "You said you were never in a hurry," says Eva in a small voice.
+! "Since you," says Mor. "I have been in no hurry since you."
+> Eva looks at her own empty hand, and the white one begins to smoke.
+
+## 88
+[before]
+Celestia (worried): Eva, please look at her. Only look.
+! "I can't," says Eva. "I keep seeing what she didn't do."
+Lielle (soft): Then look at what she did next. Every day since.
+Lin: Leave them be. I'll hold this side.
+! The lost ones swarm the wolf, for they think that it came for them.
+[after]
+! "You're still my sister," says Eva. "You're a bad one today."
+! "Yes," says Mor, and her hand is a hand again. "That is true."
+Lin (soft): Somebody should ask her that more often.
+! "Me," says Eva at once. "Every morning. Even the warm ones."
+> Somewhere near, bare feet come padding over the stones.
+
+## 89
+[before]
+! "Don't be cross," says Dream. "I've brought her things back."
+Celestia (worried): Lin! It isn't real. Lin, look at me.
+Lin (soft): The door sticks. You have to lift it.
+Lielle (angry): Oh no you don't. Walk on your own side of that.
+! Dream sends the sleepers to hold off all who would wake her.
+[after]
+Celestia (sad): She's gone inside. She didn't even look round.
+Lielle: Then we go in and be extremely rude.
+! "She's tired," says Dream. "Aren't you her friends? Let her stay."
+Celestia (soft): I am her friend. That's why I'm knocking.
+> Inside, somebody pulls out a chair.
+
+## 90
+[before]
+! "You weren't to wake her," says Dream, and its lip trembles.
+Lin (soft): I woke myself.
+Lin (sad): I know you meant it kindly. Take them off now.
+! "No! If I take them off, they're gone," says Dream.
+! Dream pulls the whole family round itself, and will not give her up.
+[after]
+Lin (soft): Lie down. You've carried it a long way.
+Celestia (soft): Are you all right? What did you keep?
+Lin (soft): How he laughed.
+! "He has stopped walking," says Time. "He sits where he means to end it."
+> She bites off her thread. "I should not be slow, if I were you."

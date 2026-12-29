@@ -71,5 +71,17 @@ Beings that are an idea made flesh. **Already in the story:** Death (Mor), the f
 - **Why does nobody know his name?** The dark takes names.
 - **Why did the Lampless rise then?** The goddess's light was seen again, and it stirs what he carries.
 - **Celestia's faith.** She met the goddess on the first morning, and met her again as a child. She is right.
-- **The cult.** It searches for the goddess, held her once without knowing, and listens to the Lady.
+- **The cult.** It listens to the Lady, and it took Lin. From chapter 31 on it is found to be the Holy Council's own hand.
 - **The Still Town's grey coat.** The Lampless copies what it has got hold of, and it has had hold of his memory for thousands of years.
+
+## What worlds 4 to 10 establish
+
+All ours, and binding on whatever is written next. None of it goes on a world page: the pages keep telling the legends that these chapters overturn.
+
+- **Orisande (31 to 40).** A soft voice told the first lord that a returned goddess would end his kingdom, so he laid his crown on the throne. The Holy Council and the cult are one; the pale robes have a gold thread in the hem. Hollin, the First Voice, taught Celestia her letters. The man once came to warn the Council and was turned away. Celestia lifted the crown; the throne is anybody's seat now.
+- **Skarne (41 to 50).** The horned people were the goddess's guard. A soft voice told Isveig, who had the watch, that the family was safe, and they rested. The man carved the goddess at the head of Gale Pass. They keep a new watch by the long halls. The last gale of the storm god has apologised and sleeps.
+- **Vellamar (51 to 60).** Hazard tossed for whether to tell the gods where the house was, and it came up heads. He knows the man's name; Lin refused it, and it is still untold. His coin is now heavy and he can be hurt. The bottled magic was the sea god's dreams; it has been poured back, and he sleeps.
+- **Cindral and the Kiln (61 to 70).** The demons starved the forge god of his fire with the man, on his word that he would open their door. He did not, and no reason is given. Lin signed "Lin" under the blank and opened it. The man passes through every year and buys salt from the old demon Cinnabar.
+- **Thornwild (71 to 80).** The gardener is what is left of the harvest god. The goddess and her children lie in the far glade under the forest; the man planted the seed there on purpose. He left a second seed "for her", and Lin has it. War cannot be beaten by fighting.
+- **The spirit realm (81 to 90).** Mor came for the goddess's children; the smallest, afraid, still asked whether she was cold. The children went on to other lives long ago. Lin's brother has gone to a new life. Lin kept one thing from Dream: the sound of the man's laugh.
+- **The Day (91 to 102).** He had her practise stopping a finger short at the place under his left ribs, and could never teach her the last finger. Many hands took the dark from him, and he slept one night. Lielle took far more than anyone; her mission is still not stated. Lin planted the seed by the fence.

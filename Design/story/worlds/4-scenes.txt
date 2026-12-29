@@ -1,0 +1,141 @@
+// World 4, the scenes of chapters 31 to 40, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 31
+[before]
+Celestia (glad): They're all crying. Lin, look, they missed me!
+Lin (soft): They thought you were dead.
+Celestia (soft): ...Oh. Then I'd better let them hold my hands.
+Lielle (sly): And I'll hold their purses, so nothing gets wet.
+! The bells have maddened the gilt lions, and they spring at the crowd.
+[after]
+! "I prayed every night," says Hollin. "I never thought I was heard."
+Celestia (soft): You were. I'm here. Please don't kneel on the cold.
+! "Let an old man kneel," he says. "He has much to be sorry for."
+Celestia (glad): Sorry? Whatever for? You've never been unkind.
+> He folds the old robe with great care, and takes it away with him.
+
+## 32
+[before]
+! "Please don't," says the boy. "My mother's only asleep."
+Lin (angry): Let go of him.
+! "We take him to the goddess," says a pale hood gently.
+Lin: She doesn't want him.
+! The pale robes mean to give the child to their white stone.
+[after]
+Lin (soft): You're all right. Show me your hands. There.
+! "Are they coming back?" the boy asks.
+Lin (sad): Not while I'm here.
+! "Then don't go," he says, and holds on to her sleeve.
+> Lin unties her bundle, and sits down on the step until morning.
+
+## 33
+[before]
+Celestia (soft): I used to think they came here by chance.
+Lin: Nobody comes by name by chance.
+! "Holiness," says the captain unhappily. "The guest must come with us."
+Celestia (surprised): Must? She's my friend. Who says must?
+! The Vigil has its orders, and will take Lin back or fall trying.
+[after]
+! "I kept a stair for you," says the captain. "I was glad to."
+Celestia (soft): Then keep this for me. What were you told?
+! "To bring her in," he says. "And not to let you know why."
+Celestia (worried): There'll be a good reason. There always is.
+> That night the bright girl says her prayers, and then says them again.
+
+## 34
+[before]
+Lin (soft): Somebody's on the roof. Two of them.
+Lielle (soft): Three. You're forgetting the quiet one.
+Lin: Good. That's why I want you.
+Lielle (sad): Don't. Say something rude. I liked you rude.
+! Grey things left in the well climb out, hungry for the two lights.
+[after]
+Lin (soft): You took the blow that was mine.
+Lielle (sly): I was aiming to be elsewhere. I missed.
+Lin (soft): Thank you, Lielle.
+Lielle (sad): ...Keep that. You may want it back.
+> She leaves the second cup by Lin's pillow, and goes out into the dark.
+
+## 35
+[before]
+Celestia (surprised): Lielle? Stop it. That isn't a funny one.
+Lielle (sly): It isn't meant to be. I've been promised a house.
+Lin (soft): I asked you to watch them.
+Lielle (glad): And I did. I watched who would pay.
+! The Vigil locks its shields, sworn to hold the goddess or die.
+[after]
+Lin: Stop. Nobody dies for this. I'll walk.
+Celestia (angry): You were one of us! We went down and fetched you!
+Lielle (glad): I was practising. You were such easy practice.
+Lin (sad): ...All right.
+> Lin takes the cup from her sleeve, sets it on the floor, and goes.
+
+## 36
+[before]
+! "It doesn't hurt," says Hollin. "You only sleep, and all are safe."
+Lin: I've been on that stone.
+! "Yes," he says sadly. "I was so sorry to hear that you got up."
+Lin (angry): I'm not lying down.
+! The Council's own hands pull on their pale robes to lay her there.
+[after]
+! "Shall I bring you a blanket?" asks Hollin, and he means it.
+Lin (sad): Did she ask much? For me?
+! "A house," he says. "And that it be written down. Nothing more."
+Lin (soft): A house. She could have had a corner of any I had.
+> Overhead a clerk dips his pen, and asks the lady how to spell Lielle.
+
+## 37
+[before]
+! "Close the doors!" cries a clerk. "She is not to read it!"
+Lielle (angry): Hands off. I paid more for this than you know.
+! "What did you pay?" asks the captain slowly.
+Lielle (sad): Somebody said that she trusted me.
+! The hooded servants of the Council come to shut the book for ever.
+[after]
+Lin (soft): You could have told me.
+Lielle (soft): You can't lie. He'd have had it out of you in a breath.
+Lin (sad): I believed you. All of it.
+Lielle (sad): I know. I watched you do it.
+> Lielle has the cup from the hall floor. At last, Lin takes it from her.
+
+## 38
+[before]
+Celestia (soft): You taught me my letters. Did you write these?
+! "Every one," says Hollin. "And I loved you while I wrote them."
+Celestia (sad): Please say the other thing isn't true. Please.
+! "I cannot," he says. "Take the book from the child."
+! The Council's loyal ranks advance, to close the book before all hear.
+[after]
+Celestia (sad): I don't think I have a church any more.
+Lin (soft): You had a little girl with a stick. She didn't need one.
+Celestia (soft): Did I really see you? Or was I taught to?
+Lin: You saw me. I was there.
+> Celestia folds up her golden mantle, and keeps hold of her staff.
+
+## 39
+[before]
+! "Be merciful," says Hollin. "Go away, and let the people be safe."
+Lin: The voice has stopped. Hasn't it?
+! "Since you came near," he whispers. "It is waiting for you."
+Lin (soft): No. I gave her something warm. She's holding it.
+! He cannot bear to believe it, and sends the golden goddess to end her.
+[after]
+! "All those children," says Hollin. "For nothing?"
+Lin (sad): Yes.
+! "I only wanted everyone to wake up in the morning," he says.
+Lin (soft): I know. Sit down. You're very tired.
+> Behind him the golden goddess closes her empty hands and sleeps.
+
+## 40
+[before]
+! "No hand touches the crown," says the last rank. "We have sworn."
+Celestia (soft): You swore to keep a place for her. She's standing there.
+! "We swore it to the Council," says the eldest, and his voice shakes.
+Celestia (glad): Then I'm the Council that's left, and you may rest.
+! They cannot put down an oath, so they lower their spears and come on.
+[after]
+Lin: He came here. He asked them to be kind.
+Celestia (soft): They didn't listen. Would you like me to read it again?
+Lin (soft): ...Yes.
+Lielle (soft): I'll hold the candle. Don't thank me.
+> Far to the north, under the ice, somebody draws a second breath.

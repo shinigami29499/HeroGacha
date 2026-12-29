@@ -1,0 +1,138 @@
+// World 7, the scenes of chapters 61 to 70, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 61
+[before]
+! "Three," says the guide, touching his spear. "Good. Walk in the middle."
+Lin: A tall man. Grey coat. Has he crossed with you?
+! "Not with me, friend. I would remember a head like that."
+Celestia (surprised): There's a door down there. Right in the rock!
+Lin (soft): ...Somebody's paper is on it.
+! Ember foxes, woken hungry, mean to have the water and the mules.
+[after]
+! "Three," says Sefu, and breathes out. "I am fond of three."
+Celestia (soft): Lin? It's only an old form. Nobody signed it.
+Lin: The line's gone grey.
+> Down in the valley, every bell in the ledger hall starts to ring.
+
+## 62
+[before]
+! "Sundown," says the Master of Ledgers. "Every debt at once."
+Celestia (worried): What happens to people who can't pay?
+! "They are collected," he says, and shuts his eyes.
+Celestia: Then nobody is being collected while I'm standing here.
+! Kiln Brutes come up to drag the debtors down, on the Foreman's order.
+[after]
+! "I don't hit hard," says Marzan, dusting her hands. "I just hold on."
+Celestia (glad): And you did! All the way back to the door.
+Lin (soft): Who's the salt for?
+! The old demon picks up her basket. "Somebody who is very late."
+> Three knocks again. This time they sound less patient.
+
+## 63
+[before]
+! "I do apologise," says Mister Halloway. "I have been sent for."
+Lielle (sly): And you'd rather stay. How very unlike a demon.
+! "I have a house," he says. "I have grown attached to the kettle."
+Lielle (soft): The kettle. Of course. Nothing else at all.
+! Bargainers have come to fetch him, for the Foreman allows no strays.
+[after]
+! "Clause nine," says Rhessa. "He goes home. We go as his guests."
+Lielle (surprised): You'd follow him down there?
+! "I'm protecting an asset," says Rhessa, without looking at him.
+> Halloway holds the gate and bows the ladies in, one at a time.
+
+## 64
+[before]
+Celestia (soft): Oh... they're all looking at us.
+! "Is it safe out yet?" asks a small clay boy with a crack in him.
+Celestia (soft): I'll come back for you. I will.
+Lin (worried): Celestia. Mind what you say down here.
+! Cinderlings swarm: no stranger may wake what was thrown away.
+[after]
+Celestia (soft): You hurt my arm a little.
+Lin (soft): Sorry.
+Celestia (soft): Who told you that, about walking back?
+Lin (glad): Teacher. He was very strict about it.
+> Lower down, somebody has been scratching strokes into the wall.
+
+## 65
+[before]
+! "He took one look," says Halloway, raising the long arm. "One."
+Lielle (angry): And put you up on a shelf to wait. How tidy of him.
+! "You sound as though you know the shelf, miss."
+Lielle (sly): I? I'm only admiring your sleeve.
+! The Foreman's collectors want the traitor who brought strangers in.
+[after]
+Lielle (soft): This man at the door. What did he look like?
+! "Tired," says Halloway. "He wore grey. He thanked us."
+Lielle (worried): ...Don't tell her like that. Please.
+> But Lin has heard, and Rhessa is already asking for the contract.
+
+## 66
+[before]
+Lin (soft): Read it again.
+! "Never say that you will," says Rhessa, lower, "unless you mean..."
+Lin (angry): To walk back. He said it to me.
+Celestia (worried): Lin. Lin, your hands.
+! A great Brute bars the way: no one takes the contract off the door.
+[after]
+Lin (sad): He sat here. He was kind to them, wasn't he?
+! "Very kind," says Halloway gently. "That was why we believed him."
+Lin (angry): He lied.
+Celestia (soft): ...Yes. I think he did.
+> Outside, the old woman with the basket is waiting to be asked.
+
+## 67
+[before]
+Celestia (worried): You're going the wrong way. The door's behind you.
+Lin: I know where it is.
+Celestia (sad): You told me to walk all the way back.
+Lin (angry): He told me. Don't give me his things.
+! Patchwork blocks the road, and all three heads say she shall not pass.
+[after]
+Lielle (soft): I won't ask you to stay. People asking is so tiresome.
+Lin (soft): You followed me up.
+Lielle (soft): I was out walking. In this heat. As one does.
+Lin (sad): I can't forgive him for this. I can still go back.
+> Far below, the Foreman's voice is calling every debt home.
+
+## 68
+[before]
+! "He will come," says the Foreman. "I told them that every night."
+Celestia (soft): For how long?
+! "Until the wall was full," he says, and does not look at the wall.
+Celestia (sad): You've been so alone with it. I'm so sorry.
+! The Foreman sends his Brutes to take Cindral, and wait no longer.
+[after]
+Celestia (worried): He isn't wicked, is he? He's only... finished waiting.
+! "He is dragging old women away," says Marzan. "Finish it."
+Lin: Not him. The fight.
+> The Foreman sets the hoop straight on his head and stands up.
+
+## 69
+[before]
+! "Look at me," says the Foreman. "Is this a thing made right?"
+Lin: No. You're lopsided.
+Celestia (surprised): Lin!
+Lin (soft): So was I. Stand up straight. We'll see.
+! The first draft of all fights to learn if he was ever worth a promise.
+[after]
+! "He never came," says the Foreman, very small for someone so large.
+Lin (sad): No. Not to me either.
+! "Will you wake me," he asks, "when it opens?"
+Lin (soft): Yes. I'll walk back.
+> His eyes close, and all along the shelves the others open theirs.
+
+## 70
+[before]
+! "Another paper," says a Brute. "Another hand. Why should we believe it?"
+Lin: Don't yet. Watch the door.
+! "And if it is one more lie?"
+Lin (soft): I don't know how to tell one.
+! The last Brutes have been fooled once, and will not let her near it.
+[after]
+Celestia (glad): They're out! Oh, look at them looking at the sky.
+Lielle (sly): One arm too long, and he's the first to lend a hand.
+Lin (soft): Every year...
+Celestia (soft): Then we know where he'll be.
+> Lin takes a pinch of salt from the sill, and turns to the deep wood.

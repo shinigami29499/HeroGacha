@@ -1,0 +1,164 @@
+// World 10, the scenes of chapters 91 to 102, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 91
+[before]
+Lin (surprised): That's him. He's so... He walks as if it hurts.
+! "It does," says Time. "That was the first year."
+Celestia (soft): They're shutting their doors on him. All of them.
+Lin (angry): Open it. He saved you. Open the door!
+! "They cannot hear you, child. Something else can."
+! The Gloam crawl into the open net, to eat the years he walked.
+[after]
+Lin (sad): Did he never sit down? Not once, in all that?
+! "Often," says Time. "He never once lay down."
+Celestia (sad): What did he want so badly, at that window?
+> Time draws up the next knot, and in it is a swept yard.
+
+## 92
+[before]
+! "Here," says Teacher to a small girl. "Stop a finger short."
+Lin (soft): I thought it was only where it hurt him.
+Lielle (soft): He's awake. Look. He's snoring with his eyes open.
+Lin (sad): ...He did that for me. Every night.
+! The dark wears his shape out of the net, and it will not stop short.
+[after]
+Lin (soft): I stopped. A finger short. I didn't even look.
+Lielle (soft): No. You didn't have to. He saw to that.
+Celestia (worried): Lielle, why do you sound frightened?
+> One knot is left, and Lin knows which morning is in it.
+
+## 93
+[before]
+! "I have one day left," says Teacher, and waits for her answer.
+Lin (sad): Don't say the fence. Ask him. Ask what he wants.
+Celestia (soft): She can't hear you, Lin.
+Lin (sad): I wasted it. I had one day and I hammered nails.
+! The grey that follows him has reached the gate, and wants that day.
+[after]
+! "Wasted?" says Time. "It is the one day he has worn smooth."
+Lin (surprised): He goes back to it?
+! "Every night that he lies awake. Post by post."
+> "Where he sits," says Time, "the grass is grey to the river."
+
+## 94
+[before]
+Lin (soft): This is the ford. I stood here a whole July.
+Celestia (glad): Did you fall in? Please say you fell in once.
+Lin (soft): Twice.
+Lin: Celestia. If I can't do what he wants...
+Celestia (soft): Then you'll do what you want. I'll be next to you.
+! The Gloam wait on both banks, to keep anybody else from reaching him.
+[after]
+Lin (soft): It pushed from the left.
+Celestia (surprised): You're crying.
+Lin (sad): He used to sit just there and ask me.
+> Above the trees rises a thin line of smoke. Somebody is making soup.
+
+## 95
+[before]
+! "Show me your feet," says Teacher, and does not get up.
+Lin (angry): A hundred years. That is what you say to me?
+! "If I say the other thing," he says, "I will not stop saying it."
+Lin (sad): ...Watch, then.
+! Her light and his dark in one yard: the great Gloam come for both.
+[after]
+! "Your left heel," says Teacher. His voice breaks. "Still late."
+Lin (soft): You weren't there to tell me.
+! "No," he says, after a long while. "I was not."
+> He sets the bowls aside, and unbuttons his coat.
+
+## 96
+[before]
+! "Strike," says Teacher. "You know the place. I gave it to you."
+Lin (sad): Was any of it for me? The soup? The blanket?
+! "Do not ask me that. If I answer, you will never do it."
+Celestia (angry): Don't you dare! She put out a bowl for you!
+! "Then she will do one thing more. Come, or I will come to you."
+! He fights as one who must lose, or take the whole world with him.
+[after]
+Lin (sad): You never taught me the last finger.
+! "You will let everything end for one worn-out man?"
+Lin (angry): No. Not him and not everything. Neither.
+> He sinks onto the step. The grey begins to run down the mountain.
+
+## 97
+[before]
+! "There is no third way," says Teacher. "I have walked every road."
+Lielle (sly): Alone, I expect.
+Celestia (worried): The sky's moving. Those are shapes. Five of them.
+Lielle (soft): You two hold the yard. I haven't finished with him.
+! What he carries sends out echoes of five gods to silence her.
+[after]
+! "Why do you care what becomes of me?" he asks.
+Lielle (sly): I don't. I'm only practising.
+Lin (soft): She says that. Don't believe her.
+> Far down the path a horn sounds, and then another, and then a bell.
+
+## 98
+[before]
+! "Holiness," says the captain in gold. "You said nothing of the climb."
+Celestia (glad): You came! Oh, you all came. Look, Lin, look!
+! "We rested once when we should have watched," says Isveig. "Not now."
+! "Clause one," says a courteous demon to Teacher. "You are late."
+Lin (soft): I signed it for him.
+! So many lights have drawn the Gloam up the path in their thousands.
+[after]
+! "She signed for me?" says Teacher. Nobody can answer him.
+! "Heads," says Hazard, very low. "I've come about that. I'm sorry."
+! Teacher looks at him. "Stay," he says at last. "I need hands."
+> Then he doubles over, and cannot get up, and the noon goes out.
+
+## 99
+[before]
+! "Run," says Teacher, from inside the dark. "Child, run."
+Lin (angry): I'm not your weapon. I'm not her. I'm Lin.
+! "I know," he says. "I have known since the fence."
+Lin (soft): Then hold still. I'm coming to get you.
+! What He Carries breaks loose: five gods' dark, and nothing to hold it.
+[after]
+Lin (worried): I've got him. I can't lift him. It's too heavy.
+Celestia (soft): Not for you to lift. Look behind you.
+Lielle (soft): So many hands. How very untidy.
+> A whole mountainside steps forward with its hands held out.
+
+## 100
+[before]
+! "You do not know what you are taking," says Teacher. "It hurts."
+! "So we gathered," says the captain, and holds his hands steady.
+Lin (worried): You don't have to. None of you owes him this.
+Celestia (glad): Nobody's here because they owe. Well, hardly anybody.
+! What is left of the dark will not be shared, and fights to stay whole.
+[after]
+Celestia (soft): It's so cold. Has he had all of this, all the time?
+Lielle (sly): A very little for me. I'm sure nobody's counting.
+Lin (soft): Thank you, Lielle.
+Lielle (soft): ...Don't look at me. Look at him.
+> In the middle of the yard he opens his eyes and looks for someone.
+
+## 101
+[before]
+! "Your smallest asked if I was cold," says Mor. "So: not yet."
+! Teacher makes a sound that no one has heard from him before.
+Lin (soft): Lie down. You're tired. I'll keep the yard.
+! "If I sleep, it wakes," he says.
+Lin (soft): There isn't enough of it left. Sleep. I'm here.
+! The last strays of the dark come over the fence to find the sleeper.
+[after]
+Lin (soft): Quietly. All of you. He's gone to sleep.
+Celestia (soft): What's that you've got in your hand?
+Lin (soft): A seed. He left it for me. I'm planting it by the fence.
+> The night is very long, and for once nobody in the yard minds.
+
+## 102
+[before]
+! "Is there salt?" says Teacher, with his eyes still half shut.
+Lin (soft): Half a cellar, Teacher.
+! He laughs. It is exactly the sound she kept.
+Lin (worried): Wait. Behind the woodpile. Lielle!
+Lielle (glad): How silly. They seem to have taken a fancy to me.
+! The last Gloam pass him by, and pass Lin, and all make for Lielle.
+[after]
+Celestia (glad): All gone. And look by the fence, something green!
+Lin: You stayed behind me. That isn't like you.
+Lielle (glad): I was tired. Go on, your teacher wants his breakfast.
+> Lin goes. Behind the woodpile, one hand under her ribs, Lielle smiles.

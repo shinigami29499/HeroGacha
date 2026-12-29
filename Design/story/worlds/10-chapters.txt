@@ -1,0 +1,113 @@
+// World 10, "The Day": chapters 91 to 102, in the form of Assets/Game/Resources/chapters.txt. Every word is the story lead's and goes in as it stands. The plan: Design/story/worlds/PLAN.md.
+// @ the world, ~> its one line, "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
+@ The Day
+~> He has stopped walking. He has sat down where he means to end it.
+# What Time Kept
+## A Man Awake
+= Lin
+> Time opens her net, and in it is the night the last god lay down.
+The old woman spread her net across her knees. "You may look," she said. "You may not mend."
+Lin saw a man on a road in a coat that was not yet grey. Behind him the last god had lain down to sleep. In front of him people were barring their doors and calling him the Betrayer.
+He did not argue. At dusk he came to a farm, where a family sat close about their fire, and he looked through the window as a tired man looks at a bed. The grass at his feet was turning grey. He walked on.
+He walked that night, and the next, and for a thousand years. If he slept, what he carried would wake.
+"I would give the world," he told Time once, very politely, "for one night."
+Time bit off her thread. Out in the dark, something had noticed that the past was open.
+## Where the Hand Stops
+= Lin
+> Every evening he made her strike at him, and stop a finger short.
+Next Time showed her a swept yard, and a small thin girl who could not yet stand on one leg.
+Every evening he stood before the child and held his coat open. "Here," he said, and touched the place under his left ribs. "Come as fast as you like. Stop a finger short." She did it a thousand times. He would not take any other place.
+"Good," he said. "Now you will always know where it is."
+At night the girl lay listening to him snore, and felt that the house was safe, and slept. Lin had never once seen it from this side. He lay on his back with his eyes wide open, snoring carefully, until her breathing slowed. Then he stopped, and held his side, and waited for morning.
+She had learned that he could break his word. She had not known that he could tell a lie so tenderly.
+## The Fence
+= Lin
+> He had one day left, and there was something he meant to ask her.
+Lin knew this morning. She had lived in it more often than in any other.
+She had not known how long he stood at the door before she woke, saying something over to himself, as a man does who has a hard thing to ask. She had not seen him lose his place when she came out rubbing her eyes.
+"I have one day left," he said. "What would you like to do with it?"
+"Mend the fence," said the child, very seriously.
+His mouth stayed open a little while. Then he went to find the nails. All day he held the posts while she hammered, and whatever he had meant to ask went down into the ground with them, one post at a time.
+"What was it?" said Lin, grown. Time gathered up her net. "That is his," she said. "Go and ask him while there is still somebody to ask."
+# The Swept Yard
+## Letters on the Wind
+= Celestia
+> Lin means to go up alone, and Celestia has already sent for everybody.
+Lin did not have to ask where he had sat down. There was only one yard that he would sweep.
+"You're not going alone," said Celestia.
+"I don't need them."
+"No," said Celestia. "I expect he thought that too."
+Lin walked on, and did not say no again, which from Lin was as good as yes.
+So Celestia wrote, to a captain on a stair and a horned woman in the snow, to a demon with one arm too long, a harbour, a deep wood and a silver city. A woman who flew kites between the islands took the whole bundle. Every letter ended the same way. There was somebody who had carried something by himself for long enough.
+Below the mountain the river ran wide, and grey was coming down both its banks.
+## Two Spoons of Salt
+= Lin
+> After a hundred years of asking at doors, she finds him sitting on his own.
+The fence was still standing. That was the first thing she saw.
+The second was the man on the step, with his hands in his sleeves. He had not aged, and neither had she, and for a long moment neither of them seemed to know what to do about it.
+She had thought of what to say for a hundred years. She had angry things, and a very long one about the second bowl.
+"You're thin," said her teacher.
+"You left," said Lin. Her chin would not hold still. He did not say that he was sorry. He got up stiffly, ladled two bowls, and put two spoons of salt in his own and none in hers, because he remembered.
+They ate. It was very good soup. Not until the bowls were empty did he set his down and say that there was something he had once meant to ask her, over a fence.
+## One Day
+= Lin
+> She was to save the world, and he had never told her from what.
+"One day you will save it," he had said, and she had carried the words across the world like a full cup.
+"From me," said her teacher.
+Five gods' darkness sat under his ribs, and he could hold it no longer. When it broke out it would not leave one lamp burning. Only the fire that had made the morning could give him rest. He had found it in the shape of a child, and taught her where to strike.
+"Tonight it ends," he said. "With me, or with everything."
+He came at her with his coat open. Her hand flew where it had gone a thousand times, and stopped a finger short.
+"One finger more," he said. He was weeping.
+"You never showed me that," said Lin.
+In all those evenings he had never been able to.
+## The Liar's Question
+= Lielle
+> Lin has no words left, so the liar sits down beside him with hers.
+Lin stood in the middle of the yard with her fists shut. Celestia held one of them. Neither could make a sound.
+It was Lielle who sat down on the step. "That was a very good snore, I hear," she said sweetly. "Years of work. I'm a professional. I know what a lie like that costs."
+He did not look at her.
+"Nobody takes such trouble over a knife," said Lielle. "You could have had your knife in a single summer. You gave her soup. You let her mend things. Which of you do you suppose you were fooling?"
+His hands came out of his sleeves, and they were shaking.
+"Where is it, exactly?" she asked after a time, as lightly as one asks the hour. He showed her. "And if somebody else held a little, would it stay with them?"
+"Nobody would," said the man. From far down the path there came the sound of a horn.
+# One Whole Night
+## Nobody Alone
+= Celestia
+> The mountain path fills with lamps, and every one of them is someone.
+The golden captain came first, having run most of the way. After him walked horned women taller than the fence, and the demons of the Kiln, holding their own door open for one another. There were beasts out of Thornwild, silver engineers who believed in none of this and had brought rope, and at the very end a lanky young man in a patchwork coat, who did not care to be looked at.
+The man on the step watched them come. These were people who had called him Betrayer, and people whose grandmothers had.
+"Why?" he said.
+"Because she asked," said the captain, nodding at Celestia. "And because you knocked at our door once, and we shut it."
+Last of all came an old gardener with earth to his elbows. The two of them looked at one another for a very long while. Then the sky over the yard went black.
+## What He Carries
+= Lin
+> Five gods' darkness stands up out of one thin man.
+It came out of him all at once. It had the weight of the sea and the voice of the storm. It put out roots, it glowed like a furnace door, and high up where its head should have been there was a cold crowd of stars.
+In the middle of it hung a man in a grey coat, very small.
+"Run," he said. "I can't shut it."
+Lin had been told to run once before, by another man who stood between her and the dark. She had not been able to then. She found that she could not now, and this time it had nothing to do with her legs.
+She looked at all that blackness, and then she looked for the place under the left ribs. She knew where it was. She had always known. She set her feet, and went in through the dark, not to strike him, but to get hold.
+## A Very Little
+= Celestia
+> What is too heavy for one man is not too heavy for a whole mountainside.
+"Hold out your hands," said Celestia. "Only a little each. No more than you can carry home."
+The captain took his and stood very straight with it. Isveig took hers and said that the guard had a watch to keep, and would not sleep on this one. The demons took theirs gladly, for they knew how to look after a thing that nobody wanted. The beasts carried it down among the roots. The gardener would not stop at a little until Lin made him.
+Hazard laid his coin on the step without looking at it, and held out both hands.
+Celestia took hers last but one. It was so cold that she sang.
+"A very little," said Lielle. "I'm delicate." Lin, who could not have told a lie and did not look for one, nodded and turned back to her teacher.
+## Not Yet
+= Lin
+> He has been emptied at last, and there is only one thing he wants.
+When it was done he lay in the yard, as light as an old leaf. He turned his head and found the younger of the two sisters.
+"Now," he said. "Please."
+Mor, who never lies, knelt down beside him. "Not yet," she said. "Your smallest asked me if I was cold, and I did not stop to answer. I have stopped now. I will not take you as tired as this, with soup still in the pot."
+He put his arm over his eyes.
+One thing still ached in him, and Lin reached for it. "No," he said, and caught her wrist. "That one is not the dark. That is them." She drew back her hand and let him keep it.
+She spread the coat over him. "Sleep," she said. He was afraid to. So she sat down with her back to him and her face to the gate.
+## The Last Watch
+= Lielle
+> He sleeps one whole night through, and somebody keeps the watch.
+In the last hour Lin's head began to nod, and Lielle said that she would take the end of the watch. She pulled the coat straight where it had slipped.
+He was snoring. It was nothing like the snore Lin knew. It was ragged and foolish and it caught in the middle. Lin, who was not as asleep as she looked, listened with both hands over her mouth.
+When the sun reached the step Lin said, "Teacher." He opened his eyes and did not know where he was. Then he saw her. "Is it morning?" he asked, and would not believe her until she had said it twice.
+Behind the woodpile, where nobody was looking, sat the one who had taken only a very little. The grass about her was grey for the length of a man. Her hand was pressed under her left ribs. There was far more there than all the others had carried away together.

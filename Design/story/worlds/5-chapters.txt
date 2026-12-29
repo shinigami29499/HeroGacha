@@ -1,0 +1,78 @@
+// World 5, "The White Watch": chapters 41 to 50, in the form of Assets/Game/Resources/chapters.txt. Every word is the story lead's and goes in as it stands. The plan: Design/story/worlds/PLAN.md.
+// @ the world, ~> its one line, "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
+@ The White Watch
+~> In the white north the ice is dripping, and the sleepers have begun to stir.
+# The Thaw
+## The Woman in the Ice
+= Lin
+> At the head of the Gale Pass stands a woman with a flame in her hand.
+The ice was melting, the message said, and so they went north, where people built their halls low and said very little. A hunter named Hedda led them up the Gale Pass, and at the top of it the thaw had uncovered an old carving in a wall of ice.
+It was a woman, taller than a door, holding a flame in her open hand. Behind her was a round hump that Hedda called the boulder, and the hem of the woman's cloak lay over it.
+Lin stood in front of the face for a long while. It was not her face. The hand was held exactly as she held hers.
+That night the Hunt Mothers sat long over their supper, and then, for the first time that anybody could remember, they changed their minds about something. No one had ever been let into the high valley. The girl with the flame might try.
+## A Thing Forgotten
+= Celestia
+> Isveig has walked all the way home, and cannot say why she ever lay down.
+Isveig met them where the snow began. She had horns, a heavy tail and a pot wrapped in three blankets, and she had not slept one night since she woke. She had had enough, she said.
+Celestia asked, in her kindest way, what had made a whole people lie down together.
+Isveig opened her mouth to answer and found nothing there. The magic left, she said at last. That was what one said. But she could not remember it leaving. All she could remember of the last night was that she had been glad. She had been so very glad.
+At the mouth of the valley one of her people lay just under the ice. While they watched, the sleeper's lips moved. "Who has the watch?" she asked, and Isveig dropped the pot.
+## The Long Ropes
+= Lielle
+> In Skarne every child wears a rope, and tonight one of the ropes breaks.
+The thaw had done something to the wind. It came down the pass so hard that the clans tied their children to the hall posts with double knots, and Tova, who had been struck by lightning and enjoyed it, said the gale was changing its note. The young hunters said that Isveig had woken it.
+Around midnight a rope parted. A small boy went up into the dark, and his mother screamed.
+The gale carried him across the yard and set him on a drift as gently as an egg. He was not even cold. "It said something," he told them.
+Lielle had been listening with her head on one side. A liar knows the sound of a thing that has been practised. Somebody out there was saying the same words over and over, and could not get to the end of them.
+# The High Valley
+## One Breath a Day
+= Celestia
+> Thousands lie under the ice, and every one of them is facing south.
+The valley was long, white and perfectly quiet. Under the ice lay the horned people, more than anybody could count, each with a tail wrapped close. It took most of a day to see one of them breathe.
+Celestia walked on tiptoe and wished every face good morning. It was Lin who stopped. People who lie down because they are tired lie anyhow. These lay in ranks, evenly spaced, an axe beside each right hand, and all of them turned the same way.
+"We were farmers," said Isveig. She looked down at the axes. "Weren't we?"
+The ice cracked from one end of the valley to the other. Still dreaming, the first rank stood up, raised their weapons and barred the way, very exactly, to a door that was not there.
+## The Watch Roll
+= Lin
+> Under the snow stands a stone, cut with every night that a people ever stood.
+Gunnar did not care for the floor of the valley. There was good masonry under it, he complained, and he lifted it out of the ice without laying a hand on it.
+It was the post of a small garden gate, such as a family might have, and someone had carried it all the way here. It was cut from top to bottom with marks in threes and sixes, and Isveig, who said that she could not read, read it aloud without a stumble. First watch. Second watch. Who stood, and on which night, at the house of the goddess.
+The goddess had had a guard. They had loved her very much.
+The last line was cut deeper than the rest, and nobody had struck it off as finished. Beside it was a mark of two axes.
+Isveig sat down in the snow and would not read it.
+## Handle First
+= Lin
+> The guard wakes, walks to Lin, and kneels to be judged.
+They woke toward morning, all of them. They did not stretch or look about for food. They saw the little light in Lin's hand, and they walked to it across the snow, rank upon rank, and knelt. Each held out an axe with the handle toward Lin.
+It was never the magic that put them to sleep. Isveig had had the watch. In the deep of that night a soft voice had come to the gate and told her what she most wished to hear, that the family was safe and far away, and that they had all done enough. She was so glad. She told the others, and they rested.
+In the morning the house was empty. They walked until there was nowhere further to go, and lay down, and let the snow take the reason.
+"We are awake," said Isveig. "Judge us."
+# The Gale
+## I Was Not There
+= Lielle
+> One small lie would set them all free, and only Lielle is willing to tell it.
+Lielle drew Lin aside. "Say you're her," she whispered. "Say you were angry once and it has passed. They'll weep, they'll get up, and nobody will be the worse for it."
+Lin looked at her until she stopped smiling. Then she walked back to the kneeling ranks and told them the truth. She was Lin. She had not been there, she did not remember it, and she could not give them another woman's pardon.
+It was true, and nothing could have been more cruel. A long sigh went down the valley. The eldest of them said that if they could not be forgiven they would be punished, and lifted her axe so that Lin would have to strike.
+When it was over the ranks began, one by one, to lie down again. Isveig was not among them. Her tracks led out into the storm.
+## A Bowl for Later
+= Celestia
+> Isveig has gone to sleep where nobody will bring her anything.
+Celestia found her at the head of the pass, curled under the carved woman, with the snow already to her waist. She did not tell her to get up. She sat down, took the lid off the pot and held it out.
+The thaw had been busy. The hump behind the woman was no boulder. It had been carved as a horned guard, asleep at her post, with the cloak drawn over her so that she should not be cold.
+The Mothers had a song about the carver. He came in a grey coat, very long ago, stayed one winter and took two spoons of salt. When he left he asked them to let the valley sleep, because it would hurt those people so much to wake.
+He knew who had slept. This was what he had cut.
+## The Word in the Storm
+= Lielle
+> At last somebody hears what the gale has been saying all this while.
+Odo had cast a bell that kept every blow it took. He hung it in the top of the pass and let the gale beat on it all night, and in the morning he struck it once, very softly. Out came the wind again, a hundred times slower. It was a voice. It was saying that it was sorry.
+It was all that was left of the god of storms. When the dark had been drawn out of him he knew what he had done with it in him, and he had been trying to say so ever since. People had heard weather, and built low.
+The guard heard it too. They rose from the snow with their axes turned the right way round, for here at last was someone who could be punished.
+Lielle found, to her great annoyance, that she had stepped in front of him.
+## A New Watch
+= Lin
+> He cannot stop until somebody answers, and Lin will answer only as herself.
+The Last Gale had held his sorrow too long. It broke out of him all at once, and he could not stop it. Roofs rose, ropes sang, and the whole valley bent.
+Lin stood in it until he had spent himself. "I heard you," she said. That was all she had, and it was true, and nobody else had said it in thousands of years. The wind sank to a breath round her ankles.
+Then she turned to the guard. Nobody, she told them, was going to sleep this off. There were children on ropes down there. Every night some of the guard would stand by the long halls, never one alone, and whoever grew sleepy would be woken by the next.
+As he drifted into sleep, the gale gave back one thing more from that night. It was small and bright, the ring of a coin being tossed.

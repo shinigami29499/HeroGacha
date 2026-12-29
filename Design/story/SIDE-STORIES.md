@@ -60,7 +60,7 @@ The charm hangs from her hilt now, and rings whenever her hand moves to draw. Ne
 
 **The Storm.** The god of storms said that he could blow anything away. "Then blow away what I remember," said the man. The god blew for a winter and a spring. When he had no breath left, the man still remembered every one of them.
 
-**The Harvest.** The man showed the god one seed and doubted, very gently, that it could be a tree by evening. The god was stung. He poured himself into it, and more of himself, and by evening there was a forest, and no god standing outside it.
+**The Harvest.** The man showed the god one seed and doubted, very gently, that it could be a tree by evening. The god was stung. He poured himself into it, and more of himself, and by evening there was a forest, and hardly any god left standing outside it.
 
 **The Forge.** "Make me one thing with nothing wrong with it," said the man. The god made, and frowned, and threw it in the Kiln, and made again. He is said to have been at it for a hundred years, until the last of his fire was gone.
 

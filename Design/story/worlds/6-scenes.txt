@@ -1,0 +1,140 @@
+// World 6, the scenes of chapters 51 to 60, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 51
+[before]
+! "Hold the side," says the ferrywoman. "They never came this close."
+Celestia (surprised): There's something humming down there. Lots of them.
+Lin (soft): My fire's answering it.
+! "Heads, you get across," calls a voice from the quay, very cheerfully.
+! The tide serpents rise for whatever is humming in the ferry's hold.
+[after]
+! "There she is!" says Hazard. "I've been so looking forward to you."
+Lin (soft): You knew him. My teacher.
+! "The best game I ever lost," says Hazard, and his eyes shine.
+Lin (soft): ...Later. Get them dry first.
+> That night, all along the harbour, the bottles begin to sing.
+
+## 52
+[before]
+! "Please," says the sailor. "I want to go home. I've never been there."
+Celestia (soft): I've got your hand. Whose home is it?
+! "He is dreaming for someone far larger," says the woman in the veil.
+Lielle (sly): And here come some gentlemen who'd like their bottle back.
+! The bottle runners will cut it out of him before they lose a sale.
+[after]
+Celestia (soft): There. I poured what was left into the sea.
+! "He's asleep," says Mio, and is silent a long while. "I didn't do that."
+Celestia (worried): It didn't want to be a cure. It wanted to go.
+> Out in the dark, something very long follows the green light down.
+
+## 53
+[before]
+! "Don't lean out," whispers Nixie. "He has guards."
+Lielle (soft): Thirty-one. You counted every one.
+! "Every night," says Nixie. "Don't tell me you don't count yours."
+Lielle (sad): ...Row. Just row.
+! The Drowned Watch climbs the anchor rope. No thief may near the throne.
+[after]
+Celestia (worried): He's looking for them. All the time, in his sleep.
+Lielle: Then somebody will have to tell a lot of rich people no.
+! "I'll start," says Nixie. She lets her own last bottle slip over.
+> The god's great hand closes on the water, and the whole sea rises.
+
+## 54
+[before]
+! "Get behind the net!" roars the old man. "Behind it, girl!"
+Lin: Top step. Nobody passes me going up.
+Celestia (worried): Lin, don't burn them. They only want what's theirs.
+Lin (soft): I know. I'm not.
+! The tide serpents have come to take the god's dreams home by force.
+[after]
+! "He remembered," says Bram, and has to sit down on the wet stones.
+! "Dad," says the girl quietly. "You never told me about the net."
+Lin (soft): Tell her. It's a good one.
+> By morning every captain in the harbour wants a word.
+
+## 55
+[before]
+! "That's my daughter's bread you're pouring away," says a captain.
+Celestia (soft): I know it is. I'm so sorry. It was never ours.
+! "Easy for a priestess. Who feeds us tomorrow?"
+Celestia (worried): I don't know yet. I'll stay and help you find out.
+! The captains' crews draw steel to hold the last of the bottles.
+[after]
+Celestia (soft): You're crying.
+! "I had a whole warehouse," says the captain. "He's quiet now, isn't he?"
+Celestia (glad): He's dreaming. Listen. Even the gulls have stopped.
+> At the end of the quay a lamp is lit over an empty chair.
+
+## 56
+[before]
+! "His name," says Hazard softly. "The real one. All of it."
+Lin (soft): ...Say you're not lying.
+! "I never bother. It's so much work."
+Celestia (worried): Lin, your hands are shaking.
+! "Something to think it over with," says Hazard, and rolls a die.
+! The crate under the table breaks, and the Patchwork climbs out hungry.
+[after]
+Lin: I'll play.
+! "You? You can't tell a lie to save your life. It's over in a breath."
+Lielle (sly): Then it's lucky she brought somebody who can.
+> Lielle takes the chair, and does not look at either of them.
+
+## 57
+[before]
+! "Say your one thing," says Hazard. "Make it twisty. I've been waiting."
+Lielle (soft): I like her. I'm frightened she'll stop letting me.
+! "False!" The coin hangs, turns over, and says that it is true.
+Lin (surprised): ...Lielle.
+! "I lost!" cries Hazard in rapture, and his dice go everywhere.
+! Where they fall, the Drowned Watch stands up to defend the table.
+[after]
+Lielle: It was a trick. The best ones have nothing up the sleeve.
+Lin (soft): Stand there as long as you like.
+Lielle (sad): Don't. I shall have to be unpleasant for a week.
+! "Come closer, then," says Hazard. "I always pay."
+> Lin is already shaking her head.
+
+## 58
+[before]
+Celestia (soft): Which house, Hazard?
+! "His. I tossed for whether to tell them. Heads. So I told them."
+Celestia (sad): No. No, you're... You bought me a bun.
+! "I did! I like you. What's happened to everybody's faces?"
+Lin (angry): Move.
+! The harbour is fond of him, and stands between them with boathooks.
+[after]
+Lin (angry): Nobody's hurt. Now get out of my way.
+Celestia (worried): Lin, stop. Look at me. Please look at me.
+Lin (soft): Not now.
+Lielle (sad): I'll watch your side. I don't like where you're taking it.
+> Behind her, very puzzled, Hazard tosses the coin.
+
+## 59
+[before]
+! "Are we playing?" says Hazard. "You've got such a funny look."
+Lin (angry): He couldn't save them.
+! "No. That was afterwards. I wasn't watching that part."
+Celestia (sad): Oh, don't. Don't say any more.
+Lin (angry): Get up. All of you. Whatever you've got.
+! Hazard rolls for what he is next, because he knows no other answer.
+[after]
+Lin (angry): I want you gone. I want it so much.
+! "Then why've you stopped?" He truly wants to know.
+Lin (soft): He taught me.
+Celestia (soft): I'm here. Hold on to me. You did stop.
+> The coin lies shut in her hand, and for once it is not in the air.
+
+## 60
+[before]
+! "He can't win a toss!" someone shouts. "Get him! He owes us all!"
+Lielle (surprised): You're not going to... After that? For him?
+Lin (soft): He's on the ground.
+! "Why?" says Hazard behind her, in a very small voice.
+! Everyone who ever lost at his table has come to collect with iron.
+[after]
+! "I'm sorry," says Hazard, trying the words. "Is that how it goes?"
+Lin (sad): Yes. It doesn't mend it.
+! "No," he says, after a long time. "It doesn't, does it."
+Celestia (soft): Cindral. Then we're really close to him, aren't we?
+> Over the sea the sky is red, where the forges are.

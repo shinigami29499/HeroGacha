@@ -225,3 +225,7 @@ Whenever the owner adds to the story, check it against the public legend, the se
 | First pass on plot holes | `HOLES.md`, sent to the main session | `da3d6ce` |
 
 All of them are on `main` since 28 December 2026. If the Story tab text ever changes, send the changed parts to the interface lead, who puts them in word for word.
+
+## Chapters 31 to 102 are written (30 December 2026)
+
+One writer per world, checked by the Story lead. `python -I Design/story/check_story.py` covers all 102 and must end "bad 0". New speakers in `!` lines and many new foes come with them; the game still has only the first eight fights. Next: sharpen worlds 1 to 3 to the owner's theme and plant the later twists in them.

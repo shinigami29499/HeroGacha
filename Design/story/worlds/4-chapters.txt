@@ -1,0 +1,83 @@
+// World 4, "The Gilded Lie": chapters 31 to 40, in the form of Assets/Game/Resources/chapters.txt. Every word is the story lead's and goes in as it stands. The plan: Design/story/worlds/PLAN.md.
+// @ the world, ~> its one line, "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
+@ The Gilded Lie
+~> A golden kingdom has kept a seat for its god, and she has just walked in.
+# The Welcome
+## Home in Tears
+= Celestia
+> Orisande weeps to see its high priestess come home alive.
+The captain had kept the stair, as he promised, until she came back up it. Then he marched her home, and all Orisande came out on the road of lamps and wept. A girl called Liesel beat the step on a drum that the Council had never cared for.
+At the doors stood Hollin, the First Voice of the Council, small and very old. He had taught Celestia her letters. He knelt on the stones to wash her feet, and dried them on the skirt of an old robe, washed so often that it had no colour left, with one thread of gold still in the hem.
+"We had given you up," he said, and could not go on.
+Then he smiled at Lin. "And you," he said kindly, "are just as you were described."
+Lin was watching the road. She did not ask who had described her.
+## The Dusted Crown
+= Lin
+> Every morning a child dusts the crown, and is careful never to lift it.
+Lin could not sleep in so soft a bed. Before light she found the throne, and on its seat an old man's crown, and beside it a kitchen girl called Pia with a duster.
+"You go round it," Pia explained. "You never lift it. Not even to do underneath."
+Outside, somebody screamed. Pale hoods were going down the lane with a lamp on a staff, and a boy with shining hands was walking between them. Lin took him back. The robed ones fled uphill, and at the washhouse wall there was suddenly no sign of them.
+Hollin came out in his nightshirt, truly distressed. The cult, he said, had been forbidden for years. He begged her to stay until the Naming Day, when the whole city would be safe indoors. Lin had meant to leave that morning. She looked at the boy, and stayed.
+# The Price
+## The Early Rooster
+= Celestia
+> Celestia takes her friends home, and learns that she was asked for by name.
+The village where Celestia was born was one day's walk. The roosters there were still famous for crowing early, and the neighbours still blamed her.
+Old Dame Orrel fed them until they could not move. She remembered the night the pale robes came, and the woman with fire who would not let them pass. "They didn't go from door to door here," she said. "They came straight up the street asking for you. By your name."
+Celestia said that some wicked person must have told them.
+At dusk the Vigil arrived to walk them back, for their own safety. Aldith, who carries a lamp fitted to a shield as big as a door, would not look at Lin. The captain looked at her too long. He had orders that the guest was not to be out of sight again, and he did not care to say whose.
+## A Good Price
+= Lielle
+> Lin, who cannot lie, tells Lielle that she trusts her.
+That night Lielle sat up, as she always did. The second cup stood beside her. Lin's blanket had slipped, and she pulled it straight.
+Lin was not asleep. She lay looking at the ceiling for a long time, and then she said that there was a thing she wanted to ask. In a city full of kind faces, she could not tell which to believe. "You can," said Lin. "So watch them for me. I trust you."
+Lielle did not move at all. It was what she had wanted to hear from somebody for a very long while, and it had come on quite the wrong night.
+"How sweet," she said lightly. "Go to sleep."
+When the breathing was slow, she took her slender blade and went up the hill. A lamp still burned in the First Voice's window. She knocked, and asked him what a goddess was worth.
+## The Naming Day
+= Lin
+> In front of the whole Council, Lielle stands up and sells her.
+The hall was full to the doors. Celestia sat in her own chair among the Council, glowing with pleasure, and waved.
+Then Lielle stood up. She had something the Council had wanted for a long while, she said, and she pointed. "There is your goddess. Ask her. She can't lie, poor thing."
+Hollin asked very gently whether it was so. "I was," said Lin. "I'm Lin."
+The shields closed round her. She might have gone through them, but every man there had sworn to die before he let her by, and Lielle knew it. Lielle had stood close enough, often enough, to know exactly where to put them. She told the captain to watch the left foot.
+Lin looked for something in her face that was not true. She had never been good at that. It was why she had asked for help.
+## Under the Throne
+= Lin
+> Under the Council's own floor there is a white stone, with lamps round it.
+They took her down below the throne. Hollin went first with a candle and warned her kindly about the third step.
+There was a white stone, and lamps set round it. Along the wall hung pale robes on pegs, dozens of them, all washed and mended, and each had a thread of gold in the hem.
+She had been lifted from the grass by those sleeves. It had not been madmen, or strangers. It had been an order, written down, and dried, and put away.
+Lielle came down behind them to be paid. She insisted on seeing it entered in the great book, since she never trusted a promise. "Do sit still," she told Lin. "You'll spoil my price."
+Nothing breathed under the stone now. Lin stood beside it with her empty hand closed, and did not look at Lielle again.
+# The Book
+## Read It Aloud
+= Lielle
+> Lielle has what she came for, and it is not her price.
+The clerk bent over the great book to write her name. When he looked up there was no book.
+Lielle ran up the stair with it in both arms. It was far heavier than anything she had ever stolen. She had not told Lin, because anyone at all could ask Lin whether there was a plan, and Lin would have said yes. Hollin read faces. Lin's had to be broken, and it had to be real. Lielle had made it so herself, and she thought she might be sick.
+She stood before the empty throne with the doors open and the city in them, and began at the first page, in the first lord's own hand.
+"A soft voice came to me in the night," she read. "It says that if the goddess returns, my kingdom ends. I cannot bar my door against her. So I will put something on the chair."
+## Her Own Name
+= Celestia
+> Celestia turns the pages and finds her village, and then herself.
+She took the book from Lielle to prove that it was false. She knew the clerk's round letters. She had learned her own from them.
+Here was Lin, lifted from the grass. Here were children with light in them, line after line, given to the stones. She thought of all those little cages under the world. Then came a morning when the roosters crowed too early. "To be fetched," it said. Below: "Not fetched. A woman with fire." Below that, in Hollin's hand: "Invite her instead. Make her a priestess young, where we can see her."
+Celestia had been so proud to be asked.
+Hollin told the captain to take the book from her. The captain stood a long moment. Then, with the whole Council watching, he did the thing he had sworn never to do. He set down his shield and left his post.
+## What Was Kept
+= Lin
+> Hollin would rather wake his own goddess than let a real one sit down.
+Hollin did not run. He went down to the vault, weeping, and unlocked the last door.
+Behind it sat a goddess of beaten gold, with closed eyes and cupped hands. The Council had made her to their liking, one who would ask nothing and change nothing. He had filled her with all the grey that ever rose from under the stones, and now she stood up.
+"When your light woke, the dark woke," he said. "Is that a lie?" It was not, and Lin did not call it one. It was the worst thing anybody could have shown her.
+The captain came down the stair without any orders at all. He swore a new oath, to nobody but himself, and locked his shield in front of her. Oriel pushed in beside him and said that whatever was coming, she would take it.
+Lin set her feet. She would stop this too, and end nobody, not even an old man who wished that she had never woken.
+## The Empty Seat
+= Celestia
+> The crown comes off the chair, and the book has one thing more to say.
+Celestia climbed the three steps and lifted the crown. Under it lay a little square of dust as old as the kingdom.
+"There," she said. Lin looked at the seat, and said that she did not want it. "I know," said Celestia. "It's only so that nobody is being kept out." By and by Pia's grandmother, whose feet hurt, sat down there.
+That night Lielle found the line. It was a short one, late in the book. "A man in a grey coat, who gave no name. Says that he knows the soft voice, and that we must not heed it. Says that if a girl with fire comes here, we are to be kind to her. Turned away."
+Lin read it until the candle was low.
+In the morning a rider came in from the north, with frost still in his beard. The ice was melting in Skarne.

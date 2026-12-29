@@ -242,3 +242,7 @@ The owner's: the man, the goddess, the gods' greed, his wit, their darkness in h
 ## Mages and ranged soldiers (30 December 2026)
 
 The owner's: a mage and a ranged soldier for both the golden and the silver kingdom. Ours: the names Moon Crossbow, Proof Flask, Bell Bow and Prayer Lantern, and what the page says of each ([ENEMIES.md](ENEMIES.md)).
+
+## Worlds 4 to 10 (30 December 2026)
+
+The owner's: more chapters, many worlds built on their story, and the theme of twist, betrayal, lies, broken people and beauty. **All that happens in chapters 31 to 102 is ours** ([worlds/PLAN.md](worlds/PLAN.md), and the last section of [WORLDBOOK.md](WORLDBOOK.md)). Number 104 no longer holds: from chapter 31 the cult and the Holy Council are one.

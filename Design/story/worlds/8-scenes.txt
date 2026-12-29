@@ -1,0 +1,138 @@
+// World 8, the scenes of chapters 71 to 80, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 71
+[before]
+! "Hold it low," says the gardener. "She... people like to look under."
+Lin (soft): Why are you giving me this?
+! "It's in flower," he says, and will not meet her eye.
+Celestia (worried): Lin, the ferns are moving. Something big.
+! The Thorn Boars take every stranger for a woodcutter, and charge.
+[after]
+Celestia (glad): They've gone. Is anybody pricked?
+Lielle (surprised): You fought that whole thing with a flower in your hand.
+Lin (soft): ...It didn't get hurt.
+> Somewhere ahead, in the loveliest place yet, an axe begins to ring.
+
+## 72
+[before]
+! "Holiness, my people have no roofs," says the captain in gold.
+! "Ours have no doors," says the silver surveyor. "That oak is mine."
+Celestia (soft): There's a nest in it. Please, both of you.
+! "Then tell us where to sleep," says the captain. She cannot.
+! Gold and silver draw on each other, and on whoever stands between.
+[after]
+Celestia (sad): They weren't wicked. They were only cold.
+! "Well fought," says a soldier with no banner. He seems taller.
+Lin: Who was that?
+> In the ring of old stones, something very large has begun to speak.
+
+## 73
+[before]
+! "Who said yes for us?" asks the great boar. "Tell me the name."
+! "Nobody did," says Wenna, after a long while. "I am sorry."
+Lielle (sly): An honest answer. That was brave, and very unwise.
+! "We could read it again together," says a polite voice. "Or not."
+! The woken beasts have heard enough, and mean to take the stones.
+[after]
+! "Sit a moment," says Wenna. The boar does not sit, but she waits.
+Celestia (worried): Where has the gardener gone with that bread?
+Lielle (soft): To somebody who isn't going to eat it.
+> Lielle says that she was joking, and nobody thinks to doubt it.
+
+## 74
+[before]
+! "Good evening," says War, and bows. "Please, you strike first."
+Lin: No.
+! "A hundred years looking for him. How it must ache. I'd be furious."
+Lin (angry): Stop talking.
+Celestia (worried): Lin, don't. Look, he's getting taller.
+! War sends every quarrel in the wood against the one who is grieved.
+[after]
+! "Count them," says Severine gently. "All breathing. So are you."
+Lin (sad): I nearly didn't look.
+Lin (soft): Lielle. There's a path past the stones. What's on it?
+> Lielle says she will go and see in the morning.
+
+## 75
+[before]
+Lielle (soft): One long one. And... oh. Small ones.
+! "Please don't tell her," says the gardener. "Let me find a day."
+Lielle (angry): You've had thousands of days.
+! "I know," he says. Above the trees a polite face is looking down.
+! War has sent his soldiers to hear what Lielle knows.
+[after]
+Lin (soft): You're cut. Over mud?
+Lielle (sly): It was very aggressive mud.
+Lin (soft): All right. Come and eat. I saved you the end piece.
+Lielle (sad): ...Don't. Don't be nice to me today.
+> Behind them on the path, somebody is slowly unwinding his sacking.
+
+## 76
+[before]
+! "It was this hand," says the gardener. "I have tended them since."
+Lin: You gave me a flower.
+! "It was the one she liked. I have grown it every year."
+Lin (sad): I liked it. I liked it before I knew anything.
+! "Good evening," says War, high above. "Now you have a real reason."
+! His soldiers in no colour close in all round the glade.
+[after]
+Celestia (soft): Lin. Your hands are shaking.
+Lin (angry): He knelt there. He let me thank him.
+Lielle (soft): You didn't thank him.
+Lin (sad): I was going to.
+> When the others turn round, Lin is walking back to the graves.
+
+## 77
+[before]
+Lin (angry): Take your hands away. You don't touch them again.
+! "Then somebody must," he says. "The frost comes in a month."
+Celestia (soft): He's right about the frost.
+Lin (angry): I know he's right!
+! War's men have come to help her drive the old man out.
+[after]
+Celestia (soft): That one's leaning.
+Lin (soft): Show me how. No. You show me, not him.
+! "Water them after," says Wenna. "I water where my house stood."
+> Far off, very courteously, somebody is giving directions to the glade.
+
+## 78
+[before]
+! "Stand aside," says the captain. "Nothing nests here. It's only ground."
+Lielle (angry): It is not only ground.
+! "Then what is it?" asks the surveyor. "You told us mud."
+Celestia (soft): Please. Take your helmets off and come and look.
+! Too late. Gold, silver and beasts all charge the glade together.
+[after]
+Lin (soft): You stayed on your side.
+Lielle (soft): You didn't ask me why.
+Lin: No.
+! "Splendid," says War, rising over the oak. "Now it's just us."
+> His shadow lies across the whole wood, and Lin sets her feet.
+
+## 79
+[before]
+! "Somebody ought to pay," says War kindly. "You know who."
+Lin (angry): I know.
+! "Then get up and do something with all that. It's too good to waste."
+Celestia (worried): Lin, he's drinking it in. Please.
+! War comes down on the glade himself, as tall as all their anger.
+[after]
+Lin (sad): I'm going to sit down now.
+! "You can't," says War. "There's so much to be done." He waits.
+Celestia (soft): Then we'll sit too. Here. Lean on me.
+! "Oh," says War, in quite a small voice. "Oh, that's very unfair."
+> One by one, all round the glade, people put things down.
+
+## 80
+[before]
+Lin (soft): I'm not forgiving you. I'm only standing here.
+! "That is more than I have had," says the gardener.
+Lielle: Lanterns. Somebody hasn't heard that it's over.
+Lin: Then they'll hear. Not one step on the glade, and not one nest.
+! A last few axes have come by night for the oldest trees.
+[after]
+Celestia (soft): You saved his trees.
+Lin: I saved their shade.
+Lin (soft): A week. I can walk a week.
+! "He said he won't come next year," says the gardener. "I'm sorry."
+> Lin shuts her hand on the seed. His tracks go down into the mist.
