@@ -27,4 +27,4 @@ twins twins 7 130 700
 hall hall
 edge edge 4 120
 frost frost 8
-blade blade 8
+parry parry 8

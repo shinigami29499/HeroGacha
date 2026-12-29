@@ -13,7 +13,7 @@ Everything is on `claude/lucid-chatelet-20cec9`, tried in the simulator only, **
 
 1. **A hero apart from her class (D5), done** (`ac3280b6`). `Job` is who a hero is, `Kit.Class` her class. Old saved games stay as they are.
 2. **Isveig, the second warrior** (`3b755cad`): `Design/FROST.md`, check `frost`.
-3. **Severine, the first knight:** `Design/SEVERINE.md`, check `blade`. The old draft of the knight is gone. Fights without a knight are the same, blow for blow, as before.
+3. **Severine, the first knight:** `Design/SEVERINE.md`, check `parry`. The old draft of the knight is gone. Fights without a knight are the same, blow for blow, as before.
 4. **Evamor's balance: measured, no number changed.** The order was to lower one new skill until she wins about as often as a Lin in her place. No new skill is the cause (without Falling Star 79 % in chapter 8, without At Your Side 85, without Howl of Grief 86, without all three 82, with all 86), and the fourth Lin is the wrong yardstick: Lielle in the same place is nearly as strong as Evamor. If she shall be weaker all the same: half the attack of all her bodies gives 74 % in chapter 4 instead of 86, seven tenths give 79 (`strike` on her five lines in `Kit.cs`; the damage of a blow is shown in the help, so the UI writer has to know).
 5. **Saved teams:** the format is proposed to the Interface lead (heroes by `Job` key, six columns, optional name, beside `team` in `progress.json`), no answer yet. Nobody writes it before that.
 
@@ -38,7 +38,7 @@ In front of a mixed team (column 1, with a Lin, Lielle, Evamor and Celestia), 72
 
 So Severine is as good as a Lin where a tank belongs. **Isveig is as good as a Lin in the second column but weaker in the first, surely so in chapter 4.** A barrier twice as large, or chill that also weakens the enemy, gave 54 to 57 % there, no sure gain, so nothing was changed. To look at again when she is offered.
 
-**Check list on this commit:** still WRONG are only the known ones, `daze` 16, `guard` 1, `holy` 4, `locks` 1. New on the list: `frost`, `blade`. The D5 commit had broken 11 scenes of `aims` (the class was read from the kit, and the scenes change a hero's `job` afterwards); mended together with Severine.
+**Check list on this commit:** still WRONG are only the known ones, `daze` 16, `guard` 1, `holy` 4, `locks` 1. New on the list: `frost`, `parry`. The D5 commit had broken 11 scenes of `aims` (the class was read from the kit, and the scenes change a hero's `job` afterwards); mended together with Severine.
 
 Tools: `Teams/work/fight-checks/trial.sh` and `sum.py`. The simulator now fields heroes who are not offered yet and stops with an error if a team cannot stand; before, it left such a hero out without a word and fought with four. A column takes three at most, so `COLS=1,1,1,1,3` is refused.
 

@@ -55,4 +55,4 @@ What is no blow is told by `Hero.Acts(name, seconds)`: `Act`, `ActFor` (seconds 
 
 ## Checked
 
-`bash Tools/sim/run.sh blade 3`: every rule above in three fights. Fights without a knight are the same, blow for blow, as before her. Her strength: see `Teams/fight.md`.
+`bash Tools/sim/run.sh parry 3`: every rule above in three fights. Fights without a knight are the same, blow for blow, as before her. Her strength: see `Teams/fight.md`.
