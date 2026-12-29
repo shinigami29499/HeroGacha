@@ -26,7 +26,7 @@ public class Fx : MonoBehaviour
 
     void Awake()
     {
-        one = this; night = dark = 0;
+        one = this;
         Shader.SetGlobalFloat(Impact, 0); Shader.SetGlobalFloat(Dim, 0); Shader.SetGlobalVector(Flare, Vector4.zero);
         sparks = new GameObject("Sparks").AddComponent<ParticleSystem>();
         sparks.Stop();
@@ -85,10 +85,6 @@ public class Fx : MonoBehaviour
     Mesh star, flash, pyre, bowl, plates, fist, roll;
     const int Facet = 6, Flash = 8, Tail = 14, Floor = 15;               // kinds in Cel.shader
     static Cool Cold(Color tone) => tone.g <= tone.r ? default : tone.b > tone.g * 1.3f ? Cool.Water : Cool.Enemy;
-
-    static float night, dark;
-    /// <summary>1: the garden sinks into a red night, only fire and figures stay bright.</summary>
-    public static float Night { set => dark = value; }
 
     /// <summary>Strength gathers in fist or foot before a strong blow: torn stripes close in on a small white core.</summary>
     public static void Charge(Transform limb, float seconds, int weight, Color tone) { if (one && seconds > .05f) one.StartCoroutine(one.Gather(limb, seconds, weight, tone)); }
@@ -569,7 +565,7 @@ public class Fx : MonoBehaviour
     static Color Warm(Color tone) => tone.r > tone.g ? new Color(1.7f, .74f, .16f) : new Color(.55f, 1.5f, 1.3f);
 
     static readonly int HotAt = Shader.PropertyToID("_HotAt"), Flare = Shader.PropertyToID("_Flare"), FlareTone = Shader.PropertyToID("_FlareTone"), Dim = Shader.PropertyToID("_Dim");
-    static readonly int Night_ = Shader.PropertyToID("_Night"); int lit;
+    int lit;
 
     /// <summary>The blow throws its colour on floor and ruins, and the rest of the stage goes dark for a moment.</summary>
     float lamp, lampWant, shade, shadeWant, lampSize; Vector3 lampAt;
@@ -618,7 +614,7 @@ public class Fx : MonoBehaviour
 
     void Update()
     {
-        slowLeft -= Blaze.Real; Pace(); Glimmer(); night = Mathf.MoveTowards(night, dark, Blaze.Real * 1.6f); Shader.SetGlobalFloat(Night_, night);
+        slowLeft -= Blaze.Real; Pace(); Glimmer();
         shown.Clear();                                // the traces run right after this and fill it again
         Given();
         if (Hero.One) embers.transform.position = Hero.One.transform.position + Vector3.up * .5f;

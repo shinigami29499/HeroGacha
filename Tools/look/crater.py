@@ -9,7 +9,7 @@ def clean(t):
 body = s[s.index('float3 Turned'):]; vert = clean(body[:body.index('// Drawn like') if '// Drawn like' in body else body.index('half4 frag')]); frag = clean(body[body.index('// Drawn like') if '// Drawn like' in body else body.index('half4 frag'):])
 common = '''#version 300 es
 precision highp float; precision highp int; uniform vec4 _Life, _Size, S; uniform vec3 Eye; uniform mat4 VP; uniform vec3 Mid; uniform float Big; uniform sampler2D Map;
-const vec4 _Air = vec4(1.0, 0.0, 0.0, 0.0), _Own = vec4(0.0); const float _Night = 0.0;
+const vec4 _Air = vec4(1.0, 0.0, 0.0, 0.0), _Own = vec4(0.0);
 float saturate(float x) { return clamp(x, 0.0, 1.0); } vec2 saturate(vec2 x) { return clamp(x, 0.0, 1.0); } vec3 saturate(vec3 x) { return clamp(x, 0.0, 1.0); }
 struct A { vec4 p; vec3 n; vec4 was; vec4 kind; vec4 start; vec2 edge; }; struct V { vec4 p; vec2 lay; vec3 w; vec4 kind; vec3 light; vec3 pools; vec4 glow; vec2 edge; };
 vec3 TransformObjectToWorld(vec3 p) { return p * Big + Mid; } vec3 TransformObjectToWorldNormal(vec3 n) { return n; } vec4 TransformWorldToHClip(vec3 w) { return VP * vec4(w, 1.0); }
