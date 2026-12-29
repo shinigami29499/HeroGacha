@@ -12,7 +12,7 @@ if len(args) < 3 or not args[2]: review = None
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours: plain, shade, light; read from the sheet
-SHADED = dict(skin=("fae5d9", "dda99f", "fff1e8"), hair=("dcdbe5", "9f9bb8", "fdfdff"), deep=("bdbacd", "837f9d", "dddbe8"), blue=("8dbfe0", "5480b0", "c0e4f6"),
+SHADED = dict(skin=("fae5d9", "dda99f", "fff1e8"), hair=("dfdfe6", "a2a2b7", "fdfdff"), deep=("bebecb", "86859d", "dddde7"), blue=("8dbfe0", "5480b0", "c0e4f6"),
               trim=("2b313c", "161a22", "535c6b"), legging=("3b3e4d", "20212c", "646879"), sash=("50647f", "2f3d56", "7d94af"), line=("9db3c5", "6f869b", "d3e2ec"),
               boot=("2e2f3a", "17181f", "585b69"), horn=("17605f", "0a3138", "4aa197"), scale=("38494b", "1c282c", "647b7a"), steel=("a2a7b2", "555a68", "edeff4"),
               ice=("7bd3ee", "3892c2", "dcf8ff"), frost=("c6f3fb", "7cd3ec", "ffffff"), band=("ded7ca", "9c9184", "fbf8f0"), haft=("3c7f9f", "1b4461", "7ccbe2"))
@@ -46,7 +46,7 @@ LONG = {s: [KNOTS[s] + Vector((s * x, y, z)) for x, y, z in ((0, 0, 0), (.026, .
 LOCKS = {f"Hair_lock_front{i}": [skull(deg(az * t), deg(66 - 56 * t), .008) for t in (.05, .5, 1)] for i, az in enumerate(FRINGE)}
 SIDE = {}
 for s, k in ((1, "L"), (-1, "R")):
-    SIDE[k] = [skull(s * deg(60), deg(48), -.008), skull(s * deg(73), deg(22), .012), Vector((s * .108, -.066, 1.548)), Vector((s * .097, -.080, 1.478)), Vector((s * .092, -.086, 1.415)), Vector((s * .086, -.090, 1.362))]          # close in at the cheeks, as on the sheet
+    SIDE[k] = [skull(s * deg(60), deg(48), -.008), skull(s * deg(73), deg(22), .012), Vector((s * .116, -.060, 1.552)), Vector((s * .1150, -.070, 1.500)), Vector((s * .1060, -.080, 1.450)), Vector((s * .0780, -.088, 1.414))]          # beside the cheeks, the end turns in under the jaw, as on the target
     LOCKS[f"Hair_lock_long{k}"] = [SIDE[k][1], SIDE[k][2], SIDE[k][3], SIDE[k][4], SIDE[k][5]]
     LOCKS[f"Hair_lock_bow{k}"] = [KNOTS[s] + Vector((s * x, y, z)) for x, y, z in ((.006, .016, 0), (.050, .046, -.040), (.082, .070, -.105))]
 CURL = [Vector(p) for p in ((.004, .004, 1.712), (-.016, -.004, 1.748), (-.014, -.004, 1.784), (.014, .006, 1.806), (.052, .020, 1.806))]
@@ -84,12 +84,12 @@ def kept(c, name):
 SIZES |= {"Hair_tail_L_0": .90, "Hair_tail_R_0": .90}                                 # Builds.cs, "hair"
 cut(kept); fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
-SHADES["CLOTH"] = (.70, .73, .87); SHADES["HAIR"] = (.74, .77, .89)                     # white hair needs a cool shade
+SHADES["CLOTH"] = (.70, .73, .87); SHADES["HAIR"] = (.77, .79, .88)                     # white hair needs a cool shade
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0040, .0018)
 # the round jaw the owner drew for Lin; calm level eyes, lower than those of the source, brows thin and nearly straight
 JAW_LINE = (JAW_LINE[0], (.0145, .0245, .0355, .0565, .0705, .0775, .0820, .0868, .0898, .095, .097))          # fuller below than Lin's: with her narrow side locks the same jaw read as a V (Design lead)
-FINE = dict(open_=.86, wide=1.14, tilt=-.10, iris_=(1.04, .86), up=.0050, down=.0075, brow=.0035)          # grown up: a longer lower face, narrower cheeks, lidded eyes (30 December 2026)
+FINE = dict(open_=.98, wide=1.18, tilt=-.10, iris_=(1.10, .99), round_=.16, up=.0050, down=.0070, brow=.0040, oval=(OVAL[0], (.0105, .0235, .0330, .0440, .0502, .0578, .0650, .0718, .0810, .0845, .0865, .0885, .0920)))          # grown up, measured on the Design lead's target face (isveig-face-target.png, 30 December 2026)
 def LAST(): card_face(open_=.84, wide=.93, tilt=.05, iris_=.98, brow=.0050, stern=-.04, thick=1.0); fine_face(**FINE)
 save(lambda g: np.clip(np.where(g < .5, np.array([.04, .34, .30]) * (.4 + .6 * g / .5), np.array([.04, .34, .30]) + (g - .5) / .5 * np.array([.45, .60, .50])), 0, 1)); own_face()
 def loose_link():

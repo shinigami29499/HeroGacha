@@ -15,7 +15,7 @@ def stroke(ink, pts, wide):                  # thin at both ends, like a pen
     for (x, y), s in zip(c * k, t[:, 0]): r = max(1, wide * k / 2 * (.35 + .65 * np.sin(np.pi * s))); ink.ellipse((x - r, y - r, x + r, y + r), 255)
 def shadow(ink): ink.polygon([(x * k, y * k) for x, y in ((492, 660), (511, 666), (530, 660), (521, 677), (511, 684), (501, 677))], 255)
 LOOK = {"red": dict(mouth=((448, 780), (511, 773), (576, 780)), line=(104, 34, 42), lip=9), "celeste": dict(mouth=((446, 775), (511, 777), (578, 775)), line=(150, 62, 74), lip=9), "lielle": dict(mouth=((448, 775), (511, 777), (576, 775)), line=(134, 74, 96), lip=8),
-        "eva": dict(mouth=((456, 776), (511, 776), (566, 776)), line=(124, 56, 60), lip=8), "mor": dict(mouth=((446, 775), (511, 778), (578, 775)), line=(140, 76, 100), lip=8), "severine": dict(mouth=((474, 778), (511, 775), (548, 778)), line=(134, 66, 72), lip=7), "isveig": dict(mouth=((460, 777), (511, 775), (562, 777)), line=(138, 78, 88), lip=7), "nashira": dict(mouth=((462, 768), (511, 785), (560, 768)), line=(142, 66, 86), lip=7)}[who]      # along the edges of the lips (height 776 in the picture); the smile of Celeste is in the shape of her mouth
+        "eva": dict(mouth=((456, 776), (511, 776), (566, 776)), line=(124, 56, 60), lip=8), "mor": dict(mouth=((446, 775), (511, 778), (578, 775)), line=(140, 76, 100), lip=8), "severine": dict(mouth=((474, 778), (511, 775), (548, 778)), line=(134, 66, 72), lip=7), "isveig": dict(mouth=((470, 777), (511, 776), (552, 777)), line=(112, 66, 72), lip=6), "nashira": dict(mouth=((462, 768), (511, 785), (560, 768)), line=(142, 66, 86), lip=7)}[who]      # along the edges of the lips (height 776 in the picture); the smile of Celeste is in the shape of her mouth
 lay(layer(shadow) * (.0 if who in ("red", "isveig", "severine", "nashira") else .55), (220, 174, 166))    # shadow under the tip of the nose, in the shade of the skin
 if who not in ("red", "eva", "mor", "isveig", "severine", "nashira"):          # a light blush under the eyes; not the sisters, it made them look like children (design lead, 29 December 2026)
     x, y = np.meshgrid(np.arange(p.shape[1]), np.arange(p.shape[0]))
@@ -24,8 +24,8 @@ def lines(ink):
     stroke(ink, LOOK["mouth"], LOOK["lip"])
     if who not in ("red", "isveig", "severine", "nashira"): stroke(ink, [(494, 656), (511, 667), (528, 656)], 7)
 lay(layer(lines), LOOK["line"])
-if who in ("severine", "nashira"):          # a short soft shadow beside the nose and a thin line under it, no red dash (Design lead's target face)
-    x, y = np.meshgrid(np.arange(p.shape[1]), np.arange(p.shape[0])); lay((.55 * np.clip(1.6 - np.hypot((x - 503) / 9., (y - 650) / 19.) * 1.6, 0, 1))[..., None], (226, 186, 178)); lay(layer(lambda ink: stroke(ink, [(516, 664), (516, 670), (514, 678)], 4)) * .8, (150, 104, 100))
-if who in ("red", "isveig"): lay(layer(lambda ink: stroke(ink, [(501, 660), (511, 667), (521, 660)], 6)) * .75, (196, 128, 118))          # Lin: only a small mark for the nose (owner's drawing, 30 December 2026)
+if who in ("severine", "isveig", "nashira"):          # a short soft shadow beside the nose and a thin line under it, no red dash (Design lead's target face)
+    x, y = np.meshgrid(np.arange(p.shape[1]), np.arange(p.shape[0])); lay((.55 * np.clip(1.6 - np.hypot((x - (503 if who != "isveig" else 519)) / 9., (y - 650) / 19.) * 1.6, 0, 1))[..., None], (226, 186, 178)); lay(layer(lambda ink: stroke(ink, [(516, 664), (516, 670), (514, 678)] if who != "isveig" else [(506, 664), (506, 670), (507, 680)], 4)) * .8, (150, 104, 100))
+if who == "red": lay(layer(lambda ink: stroke(ink, [(501, 660), (511, 667), (521, 660)], 6)) * .75, (196, 128, 118))          # Lin: only a small mark for the nose (owner's drawing, 30 December 2026)
 lay(layer(lambda ink: stroke(ink, [(494, 806), (511, 810), (528, 806)], 5)) * .8, (226, 178, 168))      # only a breath of shade under the lip
 Image.fromarray(p).save(out)

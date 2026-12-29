@@ -106,7 +106,7 @@ SHADES["CLOTH"] = (.70, .71, .84); SHADES["HAIR"] = (.74, .73, .80)
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0040, .0018)
 # the jaw as the owner drew it for Lin: slimmer than Isveig's, a grown face (JAW_LINE of hero_face.py)
-FINE = dict(open_=.92, wide=1.19, tilt=-.10, iris_=(1.05, .85))
+FINE = dict(open_=.92, wide=1.19, tilt=-.10, iris_=(1.05, .85), thin=1.05, brow=.0045)
 def LAST(): card_face(open_=.72, wide=.92, tilt=.07, iris_=.95, brow=.0055, stern=.02, thick=1.0); ears_back(); fine_face(**FINE)
 save(lambda g: np.clip(np.where(g < .5, np.array([.34, .08, .07]) * (.4 + .6 * g / .5), np.array([.34, .08, .07]) + (g - .5) / .5 * np.array([.56, .38, .32])), 0, 1)); own_face()
 
