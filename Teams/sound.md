@@ -84,6 +84,12 @@ chimes with a low harp under it and a short echo, all at once, rising in .12 s;
 this replaces the description above. No rise after .2 s by measurement, and
 nothing left at 2-5 kHz. Clip: `listen/celestia-heal-holy-2026-12-29.mp4`.
 
+**Fight music, second round, rendered** 29 December, 23:29: `FightFull` bar 1 now
+measures -31.7 dB RMS (it was -92.7), both stems 3,360,000 samples. This ends the
+wait described above. In the combined Unity turn that the Release lead runs:
+`bash Tools/live.sh touch music`, no changed `.meta` in `Assets/Sounds`, no audio
+error in a fight with Evamor.
+
 **Where everything is**
 
 | What | Where | State |
