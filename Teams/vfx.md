@@ -16,6 +16,8 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 
 Release compiled the exact graphics candidate `5586eca8` and the exact lit candidate `24f20f5d`, both game and editor, outside Unity. The lit candidate adds film-only coverage for shared healing, each form's fall and reactions, and a temporary level override. It fixes the named `Light hit` capture being taken for a Celestia effect. Release booked three level 2 film batches and the Evamor performance run after graphics alone. Keep each batch's `Logs/film` tree before starting the next; the numbered JPEGs are at 30 fps. The Model lead confirmed that neither true-form Unity asset has been built. The first pass can judge effects on fallback skins; repeat the form shots after the models are imported. No Android measurement is available.
 
+The coordinator asked for frame, GPU and memory readings in all five weathers, not just pictures. Graphics-only `a037d152` advances `5586eca8` with a profiler-only `weather=<name>` selector. Release has the revised commit and the 20-run matrix: `bash Tools/measure.sh graphics-a037d152 "fight crowd levelN weather=WEATHER" 300`, with levels 0–3 and Evening, Rain, Thunder, Snow and Night. Compare fight markers only within the same weather. Thunder includes lightning that affects the fight. The separate lit candidate remains `24f20f5d`. No Unity runs have returned yet.
+
 The Orca sessions stopped here (owner: "time to swap to claude. wrap ur work all now"). Worktree `.claude/worktrees/vfx-lead-4`. No job runs, no lock and no Unity turn is held. Nothing below is in the game yet, and nothing of it has been seen or measured in Unity.
 
 | Branch | Work as of | What it is |
