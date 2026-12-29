@@ -169,7 +169,7 @@ public partial class Foe : Ranked
         {
             // The team comes in and takes its places; the fight begins when they stand.
             prey = null; locked = outer = false; look_ = 0; Calm();
-            if (Hero.Beaten && Has("win")) { if (Tick(Vector3.zero)) Play("win", .2f); return; }          // the party is down: each kind has its victory
+            if (Arena.Over < 0 && Has("win")) { if (Tick(Vector3.zero)) Play("win", .2f); return; }          // they have won, over the party or at the light: each kind has its victory
             var gap = Flat(Spot - transform.position); bool go = gap.magnitude > (current == "run" ? .12f : .5f);
             if (!Tick(go ? gap.normalized * Mathf.Clamp(gap.magnitude * 6, 2, March) : Vector3.zero)) return;
             if (go) { Head(gap); Play("run", .15f); } else { Face(Vector3.left); Play("idle", .15f); } return;
