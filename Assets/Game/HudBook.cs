@@ -70,10 +70,10 @@ public partial class Hud
     {
         string now = ""; foreach (var j in Everybody()) now += Progress.Level(j) + (Progress.Owns(j) ? "+" : "-"); var want = (framed.size, onlyClass, onlyElement, now); if (roster && hung == want) return; hung = want; if (roster) { foreach (var x in larges) if (x.page == "heroes") { x.page = "old"; Leave(x); } larges.RemoveAll(x => x.page == "old" && x.on && x.on.transform.IsChildOf(roster)); Destroy(roster.gameObject); }
         float x0 = Lone ? 60 : FieldX + FieldW + 50, room = PageW - 40 - x0; var all = roster = At(teamAll, x0, 0, room, PageH); marks_.Clear(); var every = Everybody();
-        // Only what a hero has, as wide as the row allows. A second tap takes the choice back.
+        // Two bars, the elements above the classes, only what a hero has (owner, 30 December 2026: "bad filter"). The first part of each shows everybody and is the one filled when nothing is chosen.
         var elements = new List<(string sign, string word, Color tone, Color strip)>(); foreach (var j in every) { var e = Element(Kit.Of(j)); if (!elements.Exists(o => o.word == e.word)) elements.Add(e); }
-        float each = room / Mathf.Max(4, elements.Count), at = 0; foreach (var e in elements) { string word = e.word; Choice(at, 0, each, "element" + word, e.sign, word, e.strip, onlyElement == word, () => { onlyElement = onlyElement == word ? null : word; Open("heroes"); }); at += each; }
-        each = room / Mathf.Max(4, every.Count); at = 0; foreach (var job in every) { var c = job; Choice(at, Finger + 1, each, "class" + job, Names[(int)job], Kit.Of(job).Name, Ink, onlyClass == job, () => { onlyClass = onlyClass == c ? null : c; Open("heroes"); }); at += each; }
+        const float Whole_ = 190; float each = (room - Whole_) / elements.Count, at = Whole_; Bar(0); Choice(0, 0, Whole_, "elementAll", "heroes", "", Ink, onlyElement == null, () => { onlyElement = null; Open("heroes"); }); foreach (var e in elements) { string word = e.word; Choice(at, 0, each, "element" + word, e.sign, word, e.strip, onlyElement == word, () => { onlyElement = word; Open("heroes"); }); at += each; }
+        each = (room - Whole_) / every.Count; at = Whole_; Bar(Finger + 1); Choice(0, Finger + 1, Whole_, "classAll", "heroes", "", Ink, onlyClass == null, () => { onlyClass = null; Open("heroes"); }); foreach (var job in every) { var c = job; Choice(at, Finger + 1, each, "class" + job, Names[(int)job], Kit.Of(job).Name, Ink, onlyClass == job, () => { onlyClass = c; Open("heroes"); }); at += each; }
 
         const float Top = 356, Gap = 24; var list = every.FindAll(j => (onlyClass is not { } o || j == o) && (onlyElement == null || Element(Kit.Of(j)).word == onlyElement)); if (list.Count == 0) { Word(At(all, 0, Top, room, PageH - Top - 200), Said("heroes.none"), 34, Lead, TextAnchor.MiddleCenter, dark: false); return; }
         int columns = Mathf.Max(3, Mathf.RoundToInt(room / (every.Count > 6 ? 300 : 380))); float wide = (room - (columns - 1) * Gap) / columns, seen = PageH - Top, high = Mathf.Min(wide * 7 / 5, Mathf.Max(wide * 1.12f, (seen - 26 - Gap - EdgeB) / 2)); int rows = (list.Count + columns - 1) / columns; float whole = rows * (high + Gap) + 26 - Gap + EdgeB;          // two rows are seen whole
@@ -82,10 +82,12 @@ public partial class Hud
         if (moves_) { var mask = view.gameObject.AddComponent<RectMask2D>(); mask.softness = new Vector2Int(0, 30); push = view.gameObject.AddComponent<ScrollRect>(); push.content = sheet; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; }
         for (int i = 0; i < list.Count; i++) { var r = Plate_(sheet, list[i], 20 + i % columns * (wide + Gap), 26 + i / columns * (high + Gap), wide, high, list.Count > Many, push); if (i < 3 * columns) Come(r, new Vector2(0, -Rise * 1.6f), .03f * (i % columns + 2 * (i / columns))); }
 
+        void Bar(float y) => Flat(At(all, 0, y + (Finger - 112) / 2, room, 112), A(Color.white, .7f)).Capsule(56);
         void Choice(float x, float y, float w, string place, string sign, string word, Color tone, bool on, Action act)
         {
-            const float h = 96; var r = At(all, x, y, w - 1, Finger); places[place] = r; float top = (Finger - h) / 2; var back = At(r, 5, top, w - 11, h); if (on) Flat(At(back, 0, 5, w - 11, h), A(tone, .45f)).Capsule(h / 2).Soft(20); Flat(back, on ? tone : A(Color.white, .75f)).Capsule(h / 2);
-            var ink = !on ? Ink : tone.maxColorComponent > .9f && tone.g > .6f ? Ink : Color.white; float size = Mathf.Min(30, 30 * (w - 104) / Wide(word, 30)), own = 44 + 12 + Wide(word, size), from = (w - 11 - own) / 2; Sign(At(back, from, (h - 44) / 2, 44, 44), sign, on ? ink : tone); Word(At(back, from + 56, 0, w, h), word, (int)size, ink, thick: true, dark: false); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), act);
+            const float h = 96; var r = At(all, x, y, w - 1, Finger); places[place] = r; var back = At(r, 8, (Finger - h) / 2, w - 16, h); if (on) Flat(back, tone).Capsule(h / 2);
+            var ink = !on ? Ink : tone.maxColorComponent > .9f && tone.g > .6f ? Ink : Color.white; float wide_ = word == "" ? 0 : Wide(word, 30), size = word == "" ? 30 : Mathf.Min(30, 30 * (w - 92) / wide_), own = word == "" ? 44 : 54 + Wide(word, size), from = (w - 16 - own) / 2;
+            Sign(At(back, from, (h - 44) / 2, 44, 44), sign, on ? ink : word == "" ? Ink : tone); if (word != "") Word(At(back, from + 54, 0, w, h), word, (int)size, ink, thick: true, dark: false); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), act);
         }
     }
     const int Many = 8;          // with more heroes the cards take the face from the sheet of the fight, which is in memory anyway, and do not move
