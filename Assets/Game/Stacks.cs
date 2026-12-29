@@ -7,7 +7,7 @@ public partial class Fighter
 {
     public enum Trait { Attack, Defense }
     /// <summary>The skills that give stacks.</summary>
-    public enum Source { RisingFlame, LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, DragonWall, DragonBlessing, Lights, TippingScale, FullCircle, ComeAndTry, Column }
+    public enum Source { RisingFlame, LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, DragonWall, DragonBlessing, Lights, Column, FollowMyArrow, SlipAway, UnseenStep, TurnedBlade, Howl, FarLight, SteadyShield }
     /// <summary>At most so many are left on somebody: attack up and down, defense up and down.</summary>
     public const int AttackMost = 100, AttackLeast = -50, DefenseMost = 60, DefenseLeast = -60;
     /// <summary>What one stack is worth, percent.</summary>
@@ -59,6 +59,7 @@ public partial class Hero
     protected override void Standing()
     {
         bool holds = Holds; Grant(Source.Column, this, Trait.Defense, holds && Column == 1 ? Formation.FrontStacks / Front_Count : 0, float.PositiveInfinity); Grant(Source.Column, this, Trait.Attack, holds && Column == 2 ? Formation.MiddleStacks : 0, float.PositiveInfinity);
+        if (half != Half.None) { Grant(Source.SlipAway, this, Trait.Attack, Form == Form.Sister && half == Half.Mor && slip <= 0 ? SlipStacks : 0, float.PositiveInfinity); Grant(Source.FarLight, this, Trait.Attack, Form == Form.Bow ? FarStacks : 0, float.PositiveInfinity); }
         if (job != Job.Warrior) return; float awake = Ember;
         Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, fresh, Fresh); Grant(Source.LastEmber, this, Trait.Attack, Step(Kit.EmberAttack, awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Step(Kit.EmberDefense, awake), float.PositiveInfinity);
     }
