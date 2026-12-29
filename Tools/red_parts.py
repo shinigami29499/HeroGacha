@@ -194,11 +194,11 @@ def comb(az, t): return .004 * abs(math.sin(az * 8)) * (1 - t)
 rings = [[skull(az, line(az) + (math.radians(84) - line(az)) * t, comb(az, t)) for az in A] for t in np.linspace(0, 1, 12)]
 loft([[skull(az, line(az), -.016) for az in A]] + rings, "hair", HEADW, "HAIR")
 BUN = Vector((0, .142, 1.671)); TIGHT = .84                            # low at the back of the head, or the head looks too long
-for az in (-2.6, -1.9, -1.2, 1.2, 1.9, 2.6):                          # drawn lines from the hairline to the bun
+for az in (-2.6, -1.9, 1.9, 2.6):                                      # drawn lines from the hairline to the bun, at the back only: at the side they read as stitches
     a = skull(az, line(az) + .05, .003); pts = []
     for t in np.linspace(0, .86, 9):
         d = (a.lerp(BUN, t) - MID).normalized(); el, z2 = math.asin(max(-1, min(1, d.z))), math.atan2(d.x, -d.y); pts.append(skull(z2, el, .0045))
-    tube(pts, lambda t: .0024 * (1 - t) + .0006, "deep", HEADW, "HAIR", 4)
+    tube(pts, lambda t: .0017 * (1 - t) + .0005, "deep", HEADW, "HAIR", 4)
 
 def combed(az, el, end, wide, colour):
     """A flat strand over the crown, from the fringe back to end: seen from above the head is not a smooth ball."""
@@ -221,9 +221,9 @@ for name, _, points, wide, colour in LOOSE:
     if wide: lock(points, wide, colour, weight=along(name, CHAINS[name]), shape=sharp)
 def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
-for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift, dark=dark, side=side)
+for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
 for s, k in ((1, "L"), (-1, "R")):                     # a second, thinner strand beside each long one
-    name = f"Hair_lock_long{k}"; lock([skull(s * deg(57), deg(48), -.010), skull(s * deg(70), deg(20), .012), Vector((s * .131, -.030, 1.555)), Vector((s * .124, -.040, 1.500)), Vector((s * .114, -.046, 1.452))], .011, "mid", weight=along(name, CHAINS[name]), shape=sharp)
+    name = f"Hair_lock_long{k}"; lock([skull(s * deg(68), deg(48), -.010), skull(s * deg(82), deg(20), .012), Vector((s * .139, -.012, 1.555)), Vector((s * .141, -.026, 1.490)), Vector((s * .132, -.058, 1.420)), Vector((s * .142, -.080, 1.372))], .015, "mid", weight=along(name, CHAINS[name]), shape=sharp)
 
 # braid: two rows of lobes leaning into each other
 tied = along("Hair_tail", BRAID)

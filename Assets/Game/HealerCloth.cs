@@ -99,11 +99,6 @@ public partial class Cloth
 
     const float Leap = 40, Behind = 1.1f;          // degrees in one picture; so fast, metres per second, cloth is left behind at most: a quick turn does not fling it up
     Quaternion hipsWas;
-    /// <summary>How far something turned about the upright, degrees.</summary>
-    static float Yaw(Quaternion now, Quaternion was)
-    {
-        var d = now * Quaternion.Inverse(was); return Mathf.DeltaAngle(0, 2 * Mathf.Atan2(d.y, d.w) * Mathf.Rad2Deg);
-    }
 
     const float Sinks = 9, Trails = 13, Far = .045f, Slips = .07f, Closes = .3f, Falls = .085f;          // how fast the wide side turns down and how fast the hem follows, per second; how far it may stay behind and how far it slides down a raised arm, metres; how much closer round an upright arm its wide end lies, in parts; how much further its deep edge falls there, metres
     Vector3 Fore(Panel s) { int k = s.left ? 0 : 1; return (hand[k].position - lowerArm[k].position).normalized; }
