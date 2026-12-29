@@ -10,38 +10,20 @@ using UnityEngine;
 public static class Chibi
 {
     // Length along the bone and thickness across it, compared with the original.
-    // The first set fits Unity-chan. Our own hero is taller and has a smaller head, so she needs more.
+    // SizesForBorrowed sets them before every use.
     static float Head = 1.32f, Hair = 1.02f, Hand = 1.25f, Foot = 1.2f;
-    static float collar = .75f;                        // where the skin between top and collar begins, set anew for our own hero
-    static bool own;
+    const float collar = .75f;                         // where the skin between top and collar begins
     static float Thigh = 1;                            // thickness of the thigh, on top of Leg
-    static float Skirt = .78f;                         // our own hero's ends between knee and ankle
+    static float Skirt = .78f;                         // length of a skirt chain
     static Vector2 Torso = new(.95f, 1.02f), Neck = new(.45f, .95f), Shoulder = new(.86f, .95f), Arm = new(.76f, 1.14f), Leg = new(.56f, 1.12f);
-
-    public static void SizesForOwnHero()
-    {
-        own = true; plain = false; Skirt = .78f; Thigh = 1;
-        Head = 1.55f; Hair = 1.42f; Hand = 1.25f; Foot = 1.15f;
-        Torso = new(.92f, 1.03f); Neck = new(.5f, 1); Shoulder = new(.88f, .96f); Arm = new(.74f, 1.12f); Leg = new(.5f, 1.12f);
-    }
-
-    /// <summary>The stand-in keeps her head; body, arms and legs get a bit shorter. About five heads tall, as in team games.</summary>
-    public static void SizesForGuest()
-    {
-        own = plain = false; Skirt = .88f; Thigh = .75f;
-        Head = Hand = Foot = 1; Hair = .86f;
-        Torso = new(.9f, .97f); Neck = new(.8f, 1); Shoulder = new(.92f, .97f); Arm = new(.85f, 1); Leg = new(.8f, .92f);
-    }
 
     /// <summary>A borrowed model keeps her own shape, she only becomes a little smaller as a whole.</summary>
     public static void SizesForBorrowed()
     {
-        const float all = .86f; plain = true;
-        own = false; Skirt = Head = Hair = Hand = Foot = all; Thigh = 1;
+        const float all = .86f;
+        Skirt = Head = Hair = Hand = Foot = all; Thigh = 1;
         Torso = Neck = Shoulder = Arm = Leg = new(all, all);
     }
-
-    static bool plain;                                // the face stays as it is, too
 
     class Part
     {
@@ -81,7 +63,6 @@ public static class Chibi
             Shape(hips, hips.position + Vector3.up * drop, Matrix4x4.identity, body, bones, known, parts);
             foreach (var b in bones) if (!parts.ContainsKey(b)) parts[b] = new Part { from = b.position, to = b.position, stretch = Matrix4x4.identity };
 
-            if (own) collar = parts[body.GetBoneTransform(HumanBodyBones.Head)].to.y - .18f;
             var before = bones.ToDictionary(b => b, b => b.localToWorldMatrix);
             // Things that hang on a bone as a whole, such as eyes and mouth: they grow with it.
             var loose = all.Where(t => t != go.transform && !bones.Contains(t) && t.parent && bones.Contains(t.parent)).Select(t => (t, at: parts[t.parent].Move(t.position), size: parts[t.parent].stretch.MultiplyVector(Vector3.up).magnitude)).ToArray();
@@ -114,12 +95,6 @@ public static class Chibi
                 mesh.RecalculateBounds(); Round(mesh);
                 AssetDatabase.AddObjectToAsset(mesh, path);
                 if (skin) skin.sharedMesh = mesh; else filter.sharedMesh = mesh;
-            }
-            // Our own hero's face is one skinned mesh. It gets the same treatment, but milder: she stays a grown-up.
-            foreach (var r in skins.Where(r => r.name == "Face" && !plain))
-            {
-                r.sharedMesh.vertices = r.sharedMesh.vertices.Select(v => r.transform.InverseTransformPoint(skull.position + OwnFace((r.transform.TransformPoint(v) - skull.position) / Head) * Head)).ToArray();
-                Round(r.sharedMesh);
             }
             AssetDatabase.SaveAssets();
             var head = body.GetBoneTransform(HumanBodyBones.Head);
@@ -161,18 +136,6 @@ public static class Chibi
         float low = Mathf.Max(0, line - p.y);
         p.x *= 1 + .16f * Mathf.SmoothStep(0, 1, low / .045f) * Mathf.SmoothStep(0, 1, (p.z + .06f) / .06f);
         p.y += low * .3f;
-        return p;
-    }
-
-    /// <summary>Eyes a little bigger, chin a little higher. In metres of the original head, seen from the head bone.</summary>
-    static Vector3 OwnFace(Vector3 p)
-    {
-        float front = Mathf.SmoothStep(0, 1, (p.z - .01f) / .03f);
-        var d = new Vector2(Mathf.Abs(p.x) - .045f, p.y - .052f);
-        float r = new Vector2(d.x / .06f, d.y / .055f).sqrMagnitude, grow = r < 1 ? (1 - r) * (1 - r) * front : 0;
-        p.x += Mathf.Sign(p.x) * d.x * .28f * grow;
-        p.y += d.y * .6f * grow;
-        p.y += Mathf.Max(0, .03f - p.y) * .28f;
         return p;
     }
 

@@ -30,7 +30,6 @@
 <Compile Include="$(Src)/DodgeCheck.cs"/>
 <Compile Include="$(Src)/DomeCheck.cs"/>
 <Compile Include="$(Src)/Elements.cs"/>
-<Compile Include="$(Src)/Ember*.cs"/>
 <Compile Include="$(Src)/Entrance.cs"/>
 <Compile Include="$(Src)/EvamorMoves.cs"/>
 <Compile Include="$(Src)/Fighter.cs"/>
@@ -175,4 +174,5 @@
 <Compile Include="Wake.cs"/>
 <Compile Include="Wall.cs"/>
 <Compile Include="Wolf.cs"/>
+<Compile Include="$(Src)/Verdict.cs"/>
 </ItemGroup></Project>

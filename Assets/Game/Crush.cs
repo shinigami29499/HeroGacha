@@ -81,8 +81,8 @@ public partial class Foe
     /// <summary>Nobody has stopped it.</summary>
     void Crash()
     {
-        landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide, Giant); Sound.Play(Cue.CrushLands); Sound.Shiver(80, 200); bool took = false; float share = Giant ? CrushGiant : CrushPart;
-        foreach (var h in Hero.Team.ToArray()) if (h.Alive && Flat(h.transform.position - at).magnitude < RingWide && h.Crushed_(this, share)) { took = true; CrushedHeroes++; }
+        landed_ = true; Crushed++; var at = Flat(transform.position); Areas.Hit(ring_); Fx.Heavy(at, RingWide, Giant); Sound.Play(Cue.CrushLands); Sound.Shiver(80, 200); float share = Giant ? CrushGiant : CrushPart;
+        foreach (var h in Hero.Team.ToArray()) if (h.Alive && Flat(h.transform.position - at).magnitude < RingWide && h.Crushed_(this, share)) CrushedHeroes++;
         if (Trial.Now.eater) { Trial.Swallowed++; if (Trial.Swallowed <= SwallowMost) FollowCam.Include(Trial.Light, 1.2f); if (Giant) { if (Trial.Swallowed <= SwallowMost) Lanterns.Swallow(Lanterns.Flame(SwallowMost - Trial.Swallowed), transform); Feed(1); } }
     }
     /// <summary>The Lantern Eater grows with so many lights. Only the first SwallowMost count.</summary>
@@ -90,8 +90,7 @@ public partial class Foe
     {
         lights = Mathf.Min(lights, SwallowMost - eaten); if (lights <= 0) return; eaten += lights; Glow(); Grant(Source.Lights, this, Trait.Attack, SwallowStacks * eaten, float.PositiveInfinity); float more = maxHealth / (1 + Swallow * (eaten - lights)) * Swallow * lights; maxHealth += more; Health += more; transform.localScale = Vector3.one * (1.45f * (1 + SwallowSize * eaten));
     }
-    int eaten; /// <summary>Lights inside the Lantern Eater.</summary>
-    public int Lights_ => eaten;
+    int eaten;
 }
 
 public partial class Hero

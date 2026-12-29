@@ -34,11 +34,9 @@ public static class Setup
         Directory.CreateDirectory(Out);
         AssetDatabase.Refresh();
         Pipeline();
-        var hero = Guest.Load(Out);                     // the stand-in, as long as she is wanted
-        if (hero) Chibi.SizesForGuest();
-        else { hero = Vrm.Load(Out); if (hero && Vrm.AsIs) Chibi.SizesForBorrowed(); else if (hero) Chibi.SizesForOwnHero(); else hero = FindHero(); }
-        if (!hero) { Debug.LogError("No humanoid hero found. Import one first (Asset Store: Unity-Chan! Model)."); return; }
-        original = hero; hero = Chibi.Make(hero, Out);
+        var hero = Vrm.Load(Out);
+        if (!hero) { Debug.LogError("No hero: Assets/Design/Hero.fbx is missing or its skeleton is not valid."); return; }
+        Chibi.SizesForBorrowed(); original = hero; hero = Chibi.Make(hero, Out);
         Skeleton();
         var clips = Names.Select(n => (n.state, clip: Import(n.state, n.words))).Where(x => x.clip).ToList();
         var missing = Names.Select(n => n.state).Except(clips.Select(c => c.state)).ToArray();
@@ -336,21 +334,6 @@ public static class Setup
         finally { AnimationMode.StopAnimationMode(); UnityEngine.Object.DestroyImmediate(go); }
     }
 
-    static GameObject FindHero()
-    {
-        var all = AssetDatabase.FindAssets("t:Prefab").Concat(AssetDatabase.FindAssets("t:Model")).Distinct()
-            .Select(AssetDatabase.GUIDToAssetPath)
-            .Where(p => p.StartsWith("Assets/") && !p.StartsWith("Assets/Moves") && !p.StartsWith(Out))
-            .OrderBy(p => p.ToLowerInvariant().Contains("unitychan") ? 0 : 1).ThenBy(p => p.Length);
-        foreach (var p in all)
-        {
-            var go = AssetDatabase.LoadAssetAtPath<GameObject>(p);
-            var a = go ? go.GetComponent<Animator>() : null;
-            if (a && a.avatar && a.avatar.isHuman && go.GetComponentInChildren<SkinnedMeshRenderer>()) { Debug.Log("Hero: " + p); return go; }
-        }
-        return null;
-    }
-
     static void Pipeline()
     {
         const string r = Out + "/Renderer.asset", p = Out + "/Pipeline.asset";
@@ -448,7 +431,6 @@ public static class Setup
             r.sharedMaterials = r.sharedMaterials.Select(old =>
             {
                 if (!old) return null;
-                if (Guest.Owns(old)) return Mat($"{name}-{old.name}", "Game/Toon", m => Guest.Colour(m, old.name, old.GetTexture("_BaseMap"), foe));
                 if (Vrm.Owns(old)) return Mat($"{name}-{old.name}", "Game/Toon", m => Vrm.Colour(m, old.name, Vrm.Picture(old), foe));
                 var tex = Picture(original, old);
                 bool iris = Regex.IsMatch(old.name, "^eye_[LR]"), lash = Regex.IsMatch(old.name, "eyeline");

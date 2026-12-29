@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Whose movement and numbers the checks judge (owner, 28 December 2026: "only keep ass, warrior, healer or their class I will defined as we go"): the others will be reworked.
 /// Add a class here when the owner names it. Crashes, skills, menus and effects are still checked for everybody.</summary>
@@ -120,5 +121,4 @@ public static class LockCheck
         yield return $"locks: {broken} dashes broken up by a warrior, short stun {stunned}, thrown back {back / Mathf.Max(1, broken):0.00} m on average, still at each other {bound} {(broken < 3 ? "too few to judge" : Say(stunned >= broken * .7f && bound >= broken * .7f))}; {leaps} short dashes of warriors to a new target {(leaps == 0 ? "not seen" : "ok")}{(first == "" ? "" : "; first: " + first)}";
     }
     public static void Tell(StringWriter log) { on = false; foreach (var l in Lines()) log.WriteLine(l); }
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
 }

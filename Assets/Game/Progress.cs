@@ -127,8 +127,6 @@ public static partial class Progress
         var team = Team; if (hero is { } one && Amounts.Single(one)) for (int i = 0; i < team.Length; i++) if (i != place && team[i] == one) team[i] = team[place];
         team[place] = hero; Team = team;
     }
-    /// <summary>The place in the team of the hero with this number among those who take the field.</summary>
-    public static int Slot(int number) { var team = Team; for (int i = 0; i < team.Length; i++) if (team[i] != null && number-- == 0) return i; return 0; }
     /// <summary>The team as the fight takes it: the empty places left out.</summary>
     internal static Job[] Fielded() { var all = new List<Job>(); foreach (var j in Team) if (j is { } hero) all.Add(hero); return all.ToArray(); }
 

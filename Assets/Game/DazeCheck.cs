@@ -2,12 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): dizzy on the feet, knocked away, knocked away and stunned, for a hero and an enemy, then a giant and somebody who dies on the floor. Nobody may act before upright, soles do not slide, whoever lies touches the floor, nothing jumps. Pictures daze0 to daze5. About 25 s.</summary>
 public static class DazeCheck
 {
     const float Slide = .01f, Off = .005f, Leap = .16f;          // metres: a sole in one picture; trunk and head above the floor; hips or head in one picture of 1/60 s
-    static string Say(bool ok) => ok ? "ok" : "WRONG"; static readonly WaitForEndOfFrame End = new();
+    static readonly WaitForEndOfFrame End = new();
 
     public static IEnumerator Run(StringWriter log, string folder)
     {

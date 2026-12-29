@@ -18,7 +18,7 @@ public partial class Hero
 
     float ward = -1; bool due; int hits;          // ward: seconds since she blocked by chance, -1: no; due: the dome is broken, its blast comes in the next picture; hits: usual hits that landed
     /// <summary>For the checks: she holds her arms up after a block by chance.</summary>
-    public bool Warding => ward >= 0; public static int Wards, Points;
+    public bool Warding => ward >= 0; public static int Wards;
     /// <summary>The barrier of the warrior's dome: the strength that is left, and the strength at the start (0: this one's dome has none, it only lasts its time). Both keep their last value after the dome.</summary>
     public float Barrier { get; private set; }
     public float BarrierFull { get; private set; }
@@ -88,7 +88,7 @@ public partial class Hero
         if (weak && job == Job.Warrior && Flat(prey.transform.position - transform.position).magnitude > PointFar) { open = 0; return; }
         open = 0; if (job != Job.Warrior) guard = -1; chain = 0; roll = 0; answering = Safe = true; Counters++; Answers++;          // safe from this picture on: what arrives in the same one would make her dodge and lose the answer
         if (job != Job.Warrior) { Attack(FistBlow, prey); return; } if (!weak) { punchRest = rest; Attack(Punch, prey); Ahead(FistWide, FistHalf); return; }
-        var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; s.rest = rest; Points++; Attack(s, prey);          // no harder a push than a usual blow of this strength
+        var s = Point; s.force = s.damage * Might / Normal; s.damage *= Kit.times; s.critical = true; s.rest = rest; Attack(s, prey);          // no harder a push than a usual blow of this strength
     }
 
     /// <summary>The punch lands: everybody in the crescent is hit once.</summary>

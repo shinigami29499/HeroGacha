@@ -3,13 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch, part "music"): whether each place has its music and its surroundings, whether layers stay together over the seam, how the music steps back, and whether every sound can be played. It reads what the sources really do; whether it is beautiful, crackles or stutters, only an ear can say. Lines that begin with "music". It runs at the real speed, about two minutes.</summary>
 public static class MusicCheck
 {
     const float Main = .6f, Own = .7f; const int Together = 64;          // the volumes during the check; samples by which two layers may lie apart (1.5 ms)
     static AudioSource[] plays, beds; static readonly float[] wave = new float[1024]; static bool good; static float took, longest;
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
 
     static bool Heard(AudioSource v) { if (!v.isPlaying || v.volume <= 0) return false; v.GetOutputData(wave, 0); foreach (float x in wave) if (x != 0) return true; return false; }          // any sound at all: the full layer of the fight rests for its first 15 s, and only a source that gives nothing is really silent
     /// <summary>Exactly these pieces play, at this share of their loudness, and all others are silent.</summary>

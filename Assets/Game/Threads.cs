@@ -48,15 +48,6 @@ public class Threads : MonoBehaviour
         }
     }
 
-    /// <summary>For fire that must leave a face free: how far a flame that starts at from can go along way before, as we see it, it comes within keep of face. Much if it never does.</summary>
-    public static float Room(Vector3 from, Vector3 way, Vector3 face, float keep)
-    {
-        var near = FollowCam.Near; var d = from - face; d -= near * Vector3.Dot(d, near); var w = way - near * Vector3.Dot(way, near);
-        float seen = w.magnitude; if (seen < .01f) return 99; w /= seen;
-        float b = Vector3.Dot(d, w), under = b * b - d.sqrMagnitude + keep * keep; if (under <= 0 || -b + Mathf.Sqrt(under) <= 0) return 99;
-        return Mathf.Max(0, -b - Mathf.Sqrt(under)) / seen;
-    }
-
     static readonly float[] needle = { .12f, 1, .12f };
     /// <summary>A spark: a short thin line along its flight.</summary>
     public static void Spark(Vector3 from, Vector3 to, float wide, float heat, float gone, Vector3 eye) { Blaze.P[0] = from; Blaze.P[1] = Vector3.Lerp(from, to, .7f); Blaze.P[2] = to; Lay(3, wide, needle, eye, 1, heat, 0, gone, 0, 0); }

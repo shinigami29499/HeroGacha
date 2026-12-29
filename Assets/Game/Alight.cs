@@ -16,9 +16,6 @@ public class Alight : MonoBehaviour
     // Behind the body: root, tip, height of the tip over the floor at level 3 and at level 5, half their width, root over the floor, pace of its own clock.
     static readonly float[] backAt = { -.18f, -.12f, .16f, .21f, .04f }, tipAt = { -.34f, -.14f, .20f, .36f, .07f }, tipLow = { .50f, .30f, .42f, .27f, .22f }, tipHigh = { .66f, .40f, .55f, .34f, .28f }, backWide = { .105f, .068f, .095f, .062f, .080f }, backFoot = { .06f, .07f, .09f, .06f, .10f }, backPace = { .82f, 1.18f, .95f, 1.27f, .74f };
 
-    /// <summary>For the checks: bodies that burn now.</summary>
-    public static int Live => all.Count;
-
     /// <summary>Called again and again as long as this body burns. level: of the burn, 0 stacks alone. False: the body has no bones, or the drawn fire is missing; show the old fire.</summary>
     public static bool Feed(Transform body, int level)
     {
