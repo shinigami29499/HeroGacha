@@ -36,3 +36,12 @@ Where a card and a sheet differ, the card wins.
 - Short oilcloth cape with a hood lying flat, closed high-necked cream jacket, opaque dark trousers, ankle boots with thick rubber soles.
 - Copper wire wound round her left arm over the sleeve.
 - Copper rod. The card shows **two prongs** and the sheet three: build two. The rod is a separate mesh.
+
+## Face targets
+
+Front and three-quarter, neutral look, for the Blender build: `Design/roster/r1-winder-face-target.jpg`, `t1-doorward-face-target.jpg`, `m1-storm-face-target.jpg`. Full size (3061 x 1312): the same names as `.png` in `D:/AnimeArt/HeroGacha/roster/`.
+
+- T1: without the helm (front and three-quarter, for the hairline) and with it. The helm brow and the chest trim are pointed here too: build the round rim and the straight band of the card.
+- M1: without the glasses (front and three-quarter) and with them.
+
+Settled with the Model lead: M1 has a bare left forearm under a rolled sleeve with the copper wire on the skin, as on her card (the sheet and the note above say over the sleeve; the card wins). R1's breastplate lower edge and T1's knee plates are straight or rounded. T1's shield keeps its arched top: it is a door arch, not a chevron.
