@@ -13,7 +13,7 @@ public static class ProgressCheck
     public static int Run(string folder, Action<string> say)
     {
         root = folder; log = say; wrong = 0;
-        try { New(); Everybody(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
+        try { New(); Everybody(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
         catch (Exception e) { Ok("the check ran to its end: " + e, false); }
         Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
         log(wrong == 0 ? "progress: all ok" : $"progress: {wrong} WRONG"); return wrong;
@@ -179,9 +179,9 @@ public static class ProgressCheck
         Put("{\"version\":1,\"coins\":-5,\"gems\":1e30,\"tickets\":\"many\",\"books\":99999999999999,\"heroes\":{\"warrior\":{\"level\":99,\"shards\":-1},\"healer\":{\"level\":0,\"shards\":2.7}},\"team\":7,\"day\":[],\"read\":5,\"home\":3}");
         Ok("values out of range are put into it", Purse() == $"0/{Amounts.Max}/0/{Amounts.Max}" && Progress.Level(Job.Warrior) == Amounts.Top && Progress.Level(Job.Healer) == 1 && Progress.Shards(Job.Warrior) == 0 && Progress.Shards(Job.Healer) == 2);
         Ok("wrong kinds of values do no harm", Progress.Team[0] == Job.Warrior && Progress.HomeHero == Job.Warrior && Progress.GiftReady && !StoryRun.Read(0) && Progress.Problem == null);
-        Put(Saved(Amounts.Max - 1, Amounts.Max, Amounts.Max, Amounts.Max, more: $",\"heroes\":{{\"warrior\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"healer\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"assassin\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}}}}"));
+        Put(Saved(Amounts.Max - 1, Amounts.Max, Amounts.Max, Amounts.Max, more: $",\"heroes\":{{\"warrior\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"healer\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"assassin\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"supporter\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}}}}"));
         Progress.Recruit(); Progress.Take(Welcome); Progress.TakeGift();          // the draw first: it takes a ticket
-        Ok("sums stop at the top and never turn round", Purse() == $"{Amounts.Max}/{Amounts.Max}/{Amounts.Max}/{Amounts.Max}" && (Progress.Shards(Job.Warrior) == Amounts.Max || Progress.Shards(Job.Healer) == Amounts.Max || Progress.Shards(Job.Assassin) == Amounts.Max));          // the draw brings any of the three
+        Ok("sums stop at the top and never turn round", Purse() == $"{Amounts.Max}/{Amounts.Max}/{Amounts.Max}/{Amounts.Max}" && Amounts.Built.Any(j => Progress.Shards(j) == Amounts.Max));          // the draw brings any of those who are built
     }
 
     static void Blocked()
@@ -220,6 +220,15 @@ public static class ProgressCheck
         Ok($"raised from 1 to 30: every step costs 100 x level coins and 1 + level / 10 books ({coins} coins, {books} books)", all && coins == 43500 && books == 59);
         Again(); Ok("level 30 is the top", Progress.Level(Job.Warrior) == 30 && Progress.RaiseCost(Job.Warrior) == (0, 0) && !Progress.Raise(Job.Warrior) && Progress.Level(Job.Warrior) == 30 && Progress.Coins == 56500 && Progress.Books == 41);
         Ok("nobody the player does not have is raised", !Progress.Raise(Job.Knight) && Progress.Level(Job.Knight) == 0 && Progress.Coins == 56500);
+    }
+
+    /// <summary>Evamor brings two bodies, so a team takes her once.</summary>
+    static void Alone()
+    {
+        if (!Amounts.Evamor) return; Start("alone"); Put(Saved(tickets: 400)); for (int i = 0; i < 400 && !Progress.Owns(Job.Supporter); i++) Progress.Recruit(); string Now() => string.Join(" ", Progress.Team.Select(j => j?.ToString() ?? "-"));
+        Ok("a draw brings Evamor", Progress.Owns(Job.Supporter)); Progress.Team = new Job?[] { Job.Warrior, Job.Supporter, Job.Supporter, null, Job.Healer }; Ok($"she stands in a team only once ({Now()})", Now() == "Warrior Supporter - - Healer");
+        Progress.Seat(4, Job.Supporter); Again(); Ok($"set on another place she changes with whoever stands there ({Now()})", Now() == "Warrior Healer - - Supporter");
+        Progress.Seat(4, Job.Supporter); Progress.Seat(2, Job.Warrior); Ok($"set on her own place she stays, and others may stand twice ({Now()})", Now() == "Warrior Healer Warrior - Supporter");
     }
 
     static void Draws()

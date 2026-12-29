@@ -58,8 +58,21 @@ for gid, g in things.items():
             for k in range(begin + 1, e): tris.append([start + idx[begin], start + idx[k], start + idx[k + 1]]); tints.append(col[:3])
         begin = e + 1
     pts.append(v); start += len(v)
+# weapons that lie beside the body as files of their own (Assets/Eva/Weapons; "bare" as the last word leaves them out): the shape sits on the bone of the same name, upright as the standing body
+def weapon(file, bone, colour):
+    global data, version, wide, head, size, start
+    keep = data, version, wide, head, size; data = open(file, "rb").read(); version = struct.unpack_from("<I", data, 23)[0]; wide = version >= 7500; head, size = ("<QQQB", 25) if wide else ("<IIIB", 13); p, geo = 27, None
+    while geo is None:
+        n, p = node(p)
+        if n[0] == "Objects": geo = next(x for x in n[2] if x[0] == "Geometry")
+    v = np.array(val(geo, "Vertices"), float).reshape(-1, 3); idx = np.array(val(geo, "PolygonVertexIndex")); data, version, wide, head, size = keep
+    v = np.c_[v[:, 0], v[:, 2], -v[:, 1]] * (1 / k_); b = bones.index(bone); face = []; pts.append(v + at[bone]); wi.extend([[b, 0, 0, 0]] * len(v)); ww.extend([[1, 0, 0, 0]] * len(v))
+    for i in idx:
+        face.append(start + (i if i >= 0 else -i - 1))
+        if i < 0: tris.extend([face[0], face[j], face[j + 1]] for j in range(1, len(face) - 1)); tints.extend([colour] * (len(face) - 2)); face = []
+    start += len(v)
 # every bone, also those without skin (the ends of the cloth)
-pts = np.concatenate(pts); at = {b: r[:3, 3] for b, r in zip(bones, rest)}
+at = {b: r[:3, 3] for b, r in zip(bones, rest)}
 for i, n in things.items():
     if n[0] == "Pose":
         for q in n[2]:
@@ -67,6 +80,13 @@ for i, n in things.items():
                 b = things.get(val(q, "Node")); 
                 if b and name(b) not in at: at[name(b)] = np.array(val(q, "Matrix")).reshape(4, 4).T[:3, 3]; 
 parent = {name(things[i]): name(things[b]) for i in things if things[i][0] == "Model" for b in up.get(i, []) if b in things and things[b][0] == "Model"}
+k_ = .01 if np.abs(np.concatenate(pts)).max() > 10 else 1
+for file in sorted(os.listdir(folder + "/Weapons")) if os.path.isdir(folder + "/Weapons") and "bare" not in sys.argv else []:
+    if file.endswith(".fbx"):
+        b = file[:-4]
+        if b not in bones: bones.append(b); rest.append(None)
+        weapon(folder + "/Weapons/" + file, b, (30, 28, 40) if b == "Bow" else (225, 240, 255))
+pts = np.concatenate(pts)
 if __name__ == "__main__":
     k = .01 if np.abs(pts).max() > 10 else 1; print("version", version, "corners", len(pts), "triangles", len(tris), "bones", len(bones), "scale", k, "low", pts.min(0) * k, "high", pts.max(0) * k)
     for b in ("J_Bip_L_Hand", "J_Bip_C_Head", "J_Bip_L_ToeBase", "Staff"): print(b, at.get(b))

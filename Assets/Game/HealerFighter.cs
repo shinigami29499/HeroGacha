@@ -9,14 +9,10 @@ public partial class Fighter
     public HealerBody Hers => hers; public bool Glides => own_;
 
     /// <summary>Cloth and hair measure themselves at their start: they shall find her as small as she fights, her soles on the floor.</summary>
-    void Settled_()
-    {
-        Transform foot = body.GetBoneTransform(HumanBodyBones.LeftFoot), hips = body.GetBoneTransform(HumanBodyBones.Hips); float ankle = (foot.position.y - transform.position.y) * Joints.Feet;
-        joints.Build(true); hips.position -= Vector3.up * (foot.position.y - transform.position.y - ankle);
-    }
+    void Settled_() => joints.Settle(body);
 
     /// <summary>Which of her moves a blow is: the staff goes up for whatever is called down, is sent to the enemy for a shot, is pushed close up.</summary>
-    static HealerMoves.Act Plays(in Strike s) => HealerMoves.Acts[s.art == Art.Call || s.pose is "sanctuary" or "rebirth" or "cast" ? "heal" : s.art == Art.Bolt ? "ranged" : "push"];
+    HealerMoves.Act Plays(in Strike s) => HealerMoves.Acts[s.art == Art.Call || s.pose is "sanctuary" or "rebirth" or "cast" ? "heal" : s.art == Art.Bolt ? "ranged" : Fated ? "shove" : "push"];
 
     /// <summary>One picture of her on her feet. The light leaves, or the staff lands, exactly when the fight says so: her move is played as fast as the blow is.</summary>
     void Glide(float dt)
@@ -33,7 +29,7 @@ public partial class Fighter
         var v = poser.Along(Going) * poser.Leg; var next = gliding.Step(goal, stun > 0 ? Vector2.zero : new Vector2(v.x, v.z), poser.Leg, dt);
         if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; var seen = Upright(pose, dt); poser.Apply(seen, 1, lift); hers.Lay(seen); mine = pose; mineAt = Time.frameCount;
     }
-    const float Against = .65f, Most = .13f;          // how much of the slant is taken back, in parts; how far she leans for it at most: metres to a metre of height
+    const float Against = .95f, Most = .21f;          // how much of the slant is taken back, in parts; how far she leans for it at most: metres to a metre of height
     float against;
     /// <summary>How far she leans against the slant now, along her way, metres to a metre of height.</summary>
     public float Leans { get; private set; }

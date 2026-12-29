@@ -28,5 +28,7 @@ public static partial class Sim{
   Progress.Team=new Job?[]{Job.Warrior,null,Job.Warrior,Job.Healer,null};Formation.Restore(new[]{2,1,1,3,0});Start(1,false);Ready();Ok($"an empty place moves nobody's column ({string.Join(" ",Hero.Team.Select(h=>h.Column))})",string.Join(" ",Hero.Team.Select(h=>h.Column))=="1 1 3");
   Formation.Restore(new[]{2,1,1,3,0});for(int i=0;i<3;i++)World.Frame(1/60f);Ok($"a change between the rounds counts at once ({string.Join(" ",Hero.Team.Select(h=>h.Column))})",string.Join(" ",Hero.Team.Select(h=>h.Column))=="2 1 3");
   var warriors=new Job?[]{Job.Warrior,Job.Healer,null,Job.Healer,null};Progress.Team=warriors;Formation.Restore(new[]{1,3,0,3,0});Ok("two in one column exchange their places",Formation.Swap(1,3)&&Now()=="1 3 0 3 0");Progress.Team=usual;Formation.Restore(had);
+  // The same as the part "columns" of the play check in Unity (Autopilot.cs), with its team of five classes.
+  var five=new Job?[]{Job.Knight,Job.Warrior,Job.Assassin,Job.Mage,Job.Healer};foreach(var (c,want) in new[]{(new[]{3,0,0,0,1},"1 1 2 3 3"),(new[]{2,2,2,2,3},"2 2 2 3 3"),(new[]{2,2,1,2,3},"2 2 1 2 3"),(new int[5],"1 1 2 3 3")}){Formation.Restore(c);string got=string.Join(" ",Formation.Lay(five));Ok($"five classes, chosen {string.Join(" ",c)}: stand {got}",got==want);}Formation.Restore(new int[5]);
   Console.WriteLine(wrong==0?"places: ok":$"places: {wrong} WRONG");}
 }

@@ -45,7 +45,7 @@ public partial class Hud
     const float SaidW = 1500, SaidH = 124;                               // the place of the words: two rows
     static readonly string[] Cast = { "Lin", "Lielle", "Celestia" };      // from the back to the front
     static readonly Color Dim_ = new(.42f, .43f, .5f), Dusk_ = new(.5f, .52f, .62f), Day_ = new(.8f, .8f, .84f), Alone_ = new(.42f, .43f, .5f);          // Dusk_: a hero who listens; Day_, Alone_: the place behind the heroes, and while nobody is there
-    static readonly (Color, Color)[] Blocks_ = { (new(.94f, .63f, .56f), new(.87f, .45f, .40f)), (new(.68f, .80f, .94f), new(.44f, .62f, .84f)), (new(.95f, .85f, .58f), new(.88f, .69f, .31f)) };
+    static readonly (Color, Color)[] Blocks_ = { (new(.94f, .63f, .56f), new(.87f, .45f, .40f)), (new(.68f, .80f, .94f), new(.44f, .62f, .84f)), (new(.95f, .85f, .58f), new(.88f, .69f, .31f)), (new(.82f, .79f, .92f), new(.62f, .57f, .78f)) };
 
     int sceneOf, beat; bool sceneAfter, sceneOver, sceneMoves; float typed, spare, shift, quiet_;          // spare: how far the place reaches past the glass at each side; shift: where it stands, -1 to 1; quiet_: how far the words of nobody have come
     List<(string who, string line)> said_; readonly Slab[] figures = new Slab[3]; readonly float[] lit = new float[3], here = new float[3]; Slab view_;          // lit: she speaks; here: she has come. Both 0 to 1

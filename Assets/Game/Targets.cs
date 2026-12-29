@@ -71,10 +71,13 @@ public abstract partial class Ranked
         else if (hunts && all.Exists(r => r.Class != Job.Knight)) { some.Clear(); some.AddRange(all); some.RemoveAll(r => r.Class == Job.Knight); }          // only a knight is near: it takes somebody farther off
         foreach (var r in some) if (!Full(r)) { some.RemoveAll(full_ ??= Full); break; }
         // A knight comes before every rule of a class.
-        if (!hunts && !none && some.Exists(r => r.Class == Job.Knight)) { some.RemoveAll(r => r.Class != Job.Knight); return Highest(some, present); }
+        if (!hunts && !none && some.Exists(Fronts_)) { some.RemoveAll(r => !Fronts_(r)); return Highest(some, present); }
         if (Help() is { } threat) return threat;
         return Best(some, present, none);
     }
+
+    /// <summary>A knight who draws this one. Eva draws nobody who strikes from afar while Mor stands behind her: they see past her shield. And whoever strikes from afar, and every assassin, goes for Mor first (Line), or she would never be hit and Eva would always fall first (HeroTwins.cs).</summary>
+    bool Fronts_(Ranked r) => r.Class == Job.Knight && r is not Hero { Joined: true };
 
     /// <summary>Highest threat, then the nearest.</summary>
     Ranked Highest(List<Ranked> of, Ranked present)
@@ -85,7 +88,7 @@ public abstract partial class Ranked
     }
 
     /// <summary>The line of the class: the lower comes first, whatever the rest says.</summary>
-    int Line(Ranked r) => Class switch { Job.Ranger => r.Class == Job.Assassin ? 0 : 1, Job.Mage => r.Class == Job.Warrior ? 0 : 1, Job.Assassin => Later(r), _ => 0 };
+    int Line(Ranked r) => (Far || Class == Job.Assassin) && r is Hero { Joined: true, half: Hero.Half.Mor } ? -1 : Class switch { Job.Ranger => r.Class == Job.Assassin ? 0 : 1, Job.Mage => r.Class == Job.Warrior ? 0 : 1, Job.Assassin => Later(r), _ => 0 };
     /// <summary>The order in which an assassin takes them: long range, then med range, then whoever fights hand to hand (owner, 28 December 2026).</summary>
     static int Later(Ranked r) => Stats.Of(r.Class).band switch { Band.Long => 0, Band.Med => 1, _ => 2 };
     bool Weakest_ => Class is Job.Assassin or Job.Ranger;

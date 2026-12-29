@@ -110,7 +110,7 @@ Shader "Game/Area"
                 float n = Noise(w.xz * 3.1 + 7.0), grain = Noise(w.xz * 11.0 + 3.0), snow = saturate(_Air.z * 1.6), grown = now.x, there = now.y, pulse = now.z, dash = abs(frac(on) - .5), aim = step(3.5, kind), faint = 1.0 - .55 * aim * thin;
                 // Three flat tones for each kind: edge, surface, dark line.
                 half3 edge, ground, ink;
-                if (kind < .5) { edge = half3(1.32, .47, .035); ground = half3(1.05, .27, .02); ink = InkFire; }
+                if (kind < .5) { edge = half3(1.32, .47, .035); ground = half3(1.05, .27, .02); ink = InkFire; if (sign > 3.5) { edge = half3(.80, .74, .86); ground = half3(.035, .028, .042); ink = half3(.006, .005, .008); } }          // Smoke: a pale line around dark smoke
                 else if (kind < 1.5) { edge = half3(1.25, .075, .04); ground = half3(.72, .012, .018); ink = half3(.09, .006, .012); }
                 else if (aim > .5) { edge = half3(1.06, 1.02, .94); ground = half3(.80, .76, .68); ink = half3(.045, .040, .050); }          // only a choice: pale, near to white; the inner area keeps the colour of the hero
                 else { edge = lerp(half3(1.12, .98, .66), half3(1.00, .66, .20), snow); ground = lerp(half3(.95, .78, .42), half3(.86, .56, .16), snow); ink = InkHoly; }
@@ -143,7 +143,7 @@ Shader "Game/Area"
                     o = o * (1.0 - rim * shown) + half4(ink, 1) * (rim * shown); o = o * (1.0 - shape * shown) + half4(edge * lit, 1) * (shape * shown);
                 }
                 // The sign of the element, upright for us whatever way the marker points.
-                if (sign > .5 && thin < .5)
+                if (sign > .5 && sign < 3.5 && thin < .5)
                 {
                     float size = place.w < .5 ? (core > 0.0 ? core * .30 : place.z * .22) : place.w < 1.5 ? place.z * .30 * sin(look.z) : look.z * .50; size = clamp(size, .13, .42); float2 mid = place.w < .5 ? float2(0, 0) : float2(place.z * (place.w < 1.5 ? .62 : .5), 0), p = q - mid; p = look.xy * p.x + float2(-look.y, look.x) * p.y; p = float2(p.x, p.y * .74) / size;
                     if (max(abs(p.x), abs(p.y)) < 1.4)
