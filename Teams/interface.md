@@ -4,6 +4,16 @@
 
 Before that, held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · Interface lead · Orca"), since 29 December 2026, 08:45, from `local_e412d9c7-48c9-4f76-b998-13e12002f268` (Claude app), who had stopped after 1.26. Branch `claude/interface-lead-4`, folder `.claude/worktrees/interface-lead-4`, from `main` `c89938c1`.
 
+## Unity turn finished, 29 December 2026, 22:10 (Claude lead): pass, with minor bugs
+
+- **Ship:** `144ab970` on `claude/interface-lead-5-dc7086` (= `e23b5b70`, the .meta files Unity made, and two mended checks). Later commits on this branch are not tested: do not take them with it.
+- **Ran in the visible editor:** simulator `build`, `progress`, `places`, `evamor`, `cues 6`, `yard 2` ok; "pages" at glass phone and glass wide, no WRONG; "bottom row" all ok (both of Evamor's squares for the sisters, the wolf and the angel); "music" alone all ok, no changed `.meta` in `Assets/Sounds`; "buttons and menus".
+- **Left from "buttons and menus" (minor):** "soft, help book to menu" changes 8.3 where 8 is allowed; "home" reports homenews over homestory and the playground reports playtab0/1 and 1/2 overlapping on two boards of "Everyone". The pictures show nothing on top of anything; most likely the checks, not proven (the run of 21:20 had neither). Celestia has no soft face: not judged, the calm face is shown.
+- **Not done:** Evamor's playground and one ordinary fight with her watched by eye (Fight lead); nothing tried on a phone.
+- Pictures and check output: `D:/AnimeArt/HeroGacha/interface/turn-2026-12-29-night/` (before: `interface/phone-pages/`).
+- The main folder is back on `main` (`e1de17ff`), its uncommitted files as before; lock off; Unity left open.
+- **Next:** the owner's words of 21:14 to 21:25. A flat main button, letters at least 24, Back 80 units high: written and compiling outside Unity in the newest commit, not seen in Unity; needs a turn ("pages" in both shapes, "buttons and menus"). "Fill the screen" (large panels, no empty ground) is not begun.
+
 ## Copilot Unity turn, 29 December 2026, 21:00 (branch `hand4-fsocp-interface-unity-turn`, on `c4619eb5`): short, cut off by low memory
 
 - **Done:** simulator `build` clean; `progress`, `places`, `evamor` (seeds 1 and 2, every rule ok), `cues 6` (all ok), `yard 2` (ok). Unity compiled the branch (`Csc ... Assembly-CSharp.dll` ran, domain reloaded). A first compile in the log showed `error CS0103/0117` for `Hud.Size`, `PageH`, `Finger`, `RowOf`; it came from the checkout moving files under Unity and the next compile passed. If it comes again, look at the last compile in `Logs/editor.log`, not the first.
