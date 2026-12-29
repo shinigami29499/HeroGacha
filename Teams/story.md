@@ -34,8 +34,8 @@ Neither may go into a build without its code.
 
 ## A final boss on each chapter (owner, 29 December 2026, night)
 
-- The owner: "I want a final boss on each chapter. but then let me decide the story first". **Nothing about these bosses is written into the game, designed or modelled until the owner has told the story.**
-- [x] The page for them: `Design/story/BOSSES.md` (each chapter, an empty place for its boss, five questions, our ideas apart). Sent to the coordinator.
+- The owner: "I want a final boss on each chapter. but then let me decide the story first", and to the question what "chapter" means: "The four parts". So there are four final bosses, one at the end of each part. **Nothing about these bosses is written into the game, designed or modelled until the owner has told the story.**
+- [x] The page for them: `Design/story/BOSSES.md` (each chapter, an empty place for the boss of each part, five questions, our ideas apart). Sent to the coordinator.
 
 ## Celestia is human (owner, 29 December 2026, night)
 

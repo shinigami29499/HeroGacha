@@ -116,6 +116,18 @@ maybe move the halo b2 her into the staff. she is a human after all
 
 Read by the story lead: Celestia is a human being. The spirit of the first dawn was born in her as a human child; it gives her no halo and makes her no other kind of creature. "b2" is "behind". Where the halo goes is a matter of her looks and belongs to the design lead.
 
+## A final boss
+
+29 December 2026, as passed on by the coordinator, and then the owner's answer to the story lead's question whether "each chapter" means all eleven chapters or the four parts:
+
+```text
+I want a final boss on each chapter. but then let me decide the story first
+
+The four parts
+```
+
+So each of the four parts ends with a final boss. Nothing about them is written into the game, drawn or modelled until the owner has told the story.
+
 ## The owner reviews in the game
 
 29 December 2026, to all teams: "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u."
