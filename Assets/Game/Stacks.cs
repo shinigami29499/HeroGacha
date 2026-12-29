@@ -7,7 +7,7 @@ public partial class Fighter
 {
     public enum Trait { Attack, Defense }
     /// <summary>The skills that give stacks.</summary>
-    public enum Source { RisingFlame, LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, DragonWall, DragonBlessing, Lights }
+    public enum Source { RisingFlame, LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, DragonWall, DragonBlessing, Lights, Column }
     /// <summary>At most so many are left on somebody: attack up and down, defense up and down.</summary>
     public const int AttackMost = 100, AttackLeast = -50, DefenseMost = 60, DefenseLeast = -60;
     /// <summary>What one stack is worth, percent.</summary>
@@ -52,8 +52,11 @@ public partial class Hero
 {
     /// <summary>The stacks of Last Ember go in steps of five, so that the number beside the sign stays still while her health moves (UI writer).</summary>
     public static int Step(int most, float awake) => Mathf.RoundToInt(most * awake / 5) * 5;
+    /// <summary>Her column helps her now (Formation, "What a column gives"): during a round, in the first column always, behind it as long as somebody stands in a column before hers.</summary>
+    public bool Holds { get { if (!Formation.Gives || Playground.On || !Arena.Fighting || !Alive) return false; if (Column == 1) return true; foreach (var h in Team) if (h && h.Alive && h.Column < Column) return true; return false; } }
     protected override void Standing()
     {
+        bool holds = Holds; Grant(Source.Column, this, Trait.Defense, holds && Column == 1 ? Formation.FrontStacks : 0, float.PositiveInfinity); Grant(Source.Column, this, Trait.Attack, holds && Column == 2 ? Formation.MiddleStacks : 0, float.PositiveInfinity);
         if (job != Job.Warrior) return; float awake = Ember;
         Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, fresh, Fresh); Grant(Source.LastEmber, this, Trait.Attack, Step(Kit.EmberAttack, awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Step(Kit.EmberDefense, awake), float.PositiveInfinity);
     }
