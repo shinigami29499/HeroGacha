@@ -15,14 +15,14 @@ exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), 
 # ---------------------------------------------------------------- shapes: Tools/drafts/nashira.py runs everything from here to "bones" without Blender
 # colours: plain, shade, light. navy: capelet, inner skirt and boots; dark: blouse and tights. The first twelve have the lower rows, moth and sash stand beside the sky.
 SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), hair=("76689a", "4f4376", "a99acf"), rose=("d77a9f", "9f4c78", "f3b2c8"), dress=("45426a", "2a2845", "656293"), sleeve=("5a517c", "3a3355", "7f75a6"), navy=("393650", "222034", "57547a"),
-              dark=("54434a", "33272e", "7a656c"), lining=("5b6aa8", "3c4678", "8391cc"), ribbon=("7a62b4", "4e3b80", "a78fdc"), silver=("b9bdcb", "777c93", "eef0f6"), belt=("6b463c", "432a27", "966a58"), lily=("f4f2e4", "b9b8c6", "ffffff"),
+              dark=("54434a", "33272e", "7a656c"), lining=("5b6aa8", "3c4678", "8391cc"), ribbon=("7a62b4", "4e3b80", "a78fdc"), silver=("b9bdcb", "777c93", "eef0f6"), belt=("6b463c", "432a27", "966a58"), lily=("f8f2de", "d8cdb4", "fffbf0"),
               moth=("f0a0bf", "c4668f", "fcd2e0"), sash=("3a5078", "243452", "5a75a4"), sky=("2b2f66", "1d1f48", "3c4384"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
 def tones(name, base): return tuple(rgb(c) for c in SHADED[name][1:])
 mix = lambda t, *q: float(np.interp(t, np.linspace(0, 1, len(q)), q))
 PAINTED = {"sky": (.5, .75, .5, .25)}                                        # left, below, width, height in the picture
-TIPS = {"hair": ("cf7890", "984a69", "eeaabb"), "rose": ("76689a", "4f4376", "a99acf"), "dress": ("5a4b80", "3a3058", "7d6ca8")}          # what a field runs into: hair at its ends, the fringe at the crown, the cape at its hem
+TIPS = {"hair": ("cf7890", "984a69", "eeaabb"), "lily": ("ecbf57", "c08a35", "f8dc8c"), "dress": ("5a4b80", "3a3058", "7d6ca8")}          # what a field runs into: hair at its ends and at the crown, the lilies in their heart, the cape at its hem
 SPOT, LENGTH = {}, {}                                                       # corner of a new shape: its place in a painted field; how far it is on the way of TIPS
 
 # trunk: height, front, back, half width
@@ -87,7 +87,7 @@ LOCKS = {f"Hair_lock_front{i}": [skull(deg(az * t), deg(66 - 54 * t), .008) for 
 for s, k in ((1, "L"), (-1, "R")): LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(64), deg(22), .014), Vector((s * .131, -.044, 1.565)), Vector((s * .124, -.058, 1.505)), Vector((s * .112, -.062, 1.452))]
 
 # lilies over her right ear, ribbons
-LILY = skull(deg(-74), deg(3), .026); OUT = Vector((-.86, -.46, .20)).normalized(); KNOT = skull(deg(-90), deg(-13), .032)
+LILY = skull(deg(-74), deg(3), .037); OUT = Vector((-.86, -.46, .20)).normalized(); KNOT = skull(deg(-90), deg(-13), .032)
 RIBBONS = {"Ribbon_lily_0": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.026, .004, -.075)), KNOT + Vector((-.022, .012, -.165))]), "Ribbon_lily_1": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.004, .026, -.070)), KNOT + Vector((.002, .044, -.140))])}
 for s, k in ((1, "L"), (-1, "R")):
     RIBBONS[f"Ribbon_neck{k}"] = ("J_Bip_C_UpperChest", [Vector((s * .004, -.092, 1.352)), front(s * .017, 1.290, .026), front(s * .027, 1.215, .014)])
@@ -145,7 +145,7 @@ def at_rest():
     """A warm small smile, the lids a little lowered. Every expression is moved along."""
     m, inv = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; base = [k.co.copy() for k in keys[0].data]; move = lambda n: [q.co - b for q, b in zip(keys[n].data, base)]
     used = {i for p in face.data.polygons if "FaceMouth" in face.data.materials[p.material_index].name for i in p.vertices}; mouth = float(np.mean([(m @ base[i]).z for i in used if abs((m @ base[i]).x) > .012]))
-    d = [Vector() for _ in base]; shut = move("Fcl_EYE_Close"); lids = .15
+    d = [Vector() for _ in base]; shut = move("Fcl_EYE_Close"); lids = .04
     for i, b in enumerate(base):
         p = m @ b; near = math.exp(-((p.z - mouth) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y); d[i] += inv @ Vector((0, 0, near * .0044 * (min(1, abs(p.x) / .018) ** 1.8 - .3)))
     for k in keys:
@@ -176,5 +176,5 @@ def close_needles():
         if off > .06 * d.length or d.length < .002 or c.y > -.04 or abs(c.x) < .02 or c.z > middle + .02: continue
         join[tip] = min((a_, b_), key=lambda i: (at[i] - at[tip]).length)
     b = bmesh.new(); b.from_mesh(me); b.verts.ensure_lookup_table(); bmesh.ops.weld_verts(b, targetmap={b.verts[i]: b.verts[j] for i, j in join.items() if j not in join}); b.to_mesh(me); b.free(); me.update(); globals().pop("JAW_AHEAD", None); print("NEEDLES joined:", len(join), "corners now", len(me.vertices))
-def LAST(): card_face(open_=.80, wide=.92, tilt=.05, iris_=1.0, brow=.0045, stern=-.03, thick=.95); ears_back(); close_needles(); fine_face(open_=.96, wide=1.13, tilt=-.05, iris_=(1.07, .93), brow=.0045, thin=.66, down=.0050)
+def LAST(): card_face(open_=.88, wide=.92, tilt=.03, iris_=1.0, brow=.0045, stern=-.03, thick=.95); ears_back(); close_needles(); fine_face(open_=1.02, wide=1.10, tilt=-.12, round_=.26, iris_=(1.09, 1.00), brow=.0030, thin=1.0, down=.0050)
 save(lambda g: np.repeat(g, 3, 1)); own_face(); thickness()
