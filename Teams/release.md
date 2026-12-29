@@ -22,6 +22,7 @@ Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7b
 - Story (from the coordinator): in the next build take `Assets/Game/Resources/story.txt` and `world.txt` from `claude/story-lead-5-166120` `d6f8e758` over those of `claude/interface-evamor-2` (a one-word mend, "protect"; `check_story.py` bad 0). The four new voice moments have not been seen in the running game.
 - Motion READY for its turn (row 6): `claude/motion-lead-5-a86726` `2e4590f8` (finishes Celestia's closed robe in falls), checked in the simulator only. In Unity: knocked down, thrown up, thrown away, her defeat.
 - UI writer (through the coordinator, not checked by it): the six final patch lines are in `Teams/words.md` on `claude/ui-writer-lead-5-a32025` `1dc9b483`; cherry-pick the one-line text fix `f2b18e64` of `claude/words-evamor-final` (`Kit.cs`, made on `e23b5b70`). The UI writer says `e23b5b70` does not hold main 1.28: check and join `main` first.
+- Design: take `88d03487` instead of `8b31dcbf` (same branch, pushed). It adds only Celestia's repainted staff on her card pictures (`Art/celeste/card.png`, `Cards/celeste/portrait.png`, `still.png`) and notes. Seen as files only.
 - Graphics-card turn for Design (10 to 30 minutes, `block3.sh items`): after the queue below, when the card is free.
 
 Teams that cannot reach `E:/Project/HeroGacha` (Copilot worktrees) hand the release lead commit and checks; it runs them visibly in the owner's Unity and sends back the lines.
