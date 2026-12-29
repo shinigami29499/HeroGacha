@@ -4,7 +4,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 
 ## Now (29 December, 11:00): the Orca main session coordinates. Read this first.
 
-The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped. **1.27 is out** (build 32, `18a53181`): Evamor is playable and every player has her, Celestia has her own body. Not tried on a phone or on Windows; sounds not listened to in the game. Known: Last Snow's ring is still orange, the panel beside In Her Shadow is empty (fixed for the next version). Release queue: VFX (Evamor's effects), Design (new cards of all heroes), Interface (team package, story mode in order of time with Lin alone in chapter 4), Sound (effects and music). Today's earlier versions: 1.26.1 (ten sounds, Lielle's skirt), 1.26.2 (smaller interface), 1.26.3 (all heroes unlocked, evade trails), 1.26.4 (column bonuses, sounds of the surroundings, story pages).
+The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped. **1.27.1 is out** (build 33, `84126912`): Last Snow's ring is smoke, In Her Shadow explains stun. **1.27** (build 32) before it: Evamor playable and every player has her, Celestia has her own body, new pictures of Lin, Celestia and Lielle. Small updates are being built by the release lead (measured: about 9 to 22 MB a version instead of about 100). Not tried on a phone or on Windows; sounds not listened to in the game. Release queue: VFX (Evamor's effects), Design (new cards of all heroes), Interface (team package, story mode in order of time with Lin alone in chapter 4), Sound (effects and music). Today's earlier versions: 1.26.1 (ten sounds, Lielle's skirt), 1.26.2 (smaller interface), 1.26.3 (all heroes unlocked, evade trails), 1.26.4 (column bonuses, sounds of the surroundings, story pages).
 
 **The owner's words this morning**
 
@@ -35,6 +35,10 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "Story mode. First story start at 50 years ago when li. Village was destroy instead of creatiom": Story lead; Lin's age after 50 years must be explained. Then: "That is mid chap. Let some first chsp pending, i want first chap star at 100 year when first human awken power, but i need to draft the sotry first": the village night is a middle chapter; the first chapter waits for the owner's draft and nobody writes it.
 - "I want 1 big apk and update only download next stuff": Release lead (measure a patch between APKs first, keep the full download as fallback).
 - "Limit for phone is lifted. Go all out, but add setting for graphic which alow set graphic for pc and phone": VFX leads (graphics levels), Interface the settings rows.
+- With a phone screenshot of the hero page: "This look pretty bad. I think part of the request to have smaller ui and font kind break the beatiful ui of some screen. Plz check all". And: Heroes "combine with team". Interface: every screen at the phone's shape (2000 x 923), Heroes and Team as one screen, before its package ships.
+- "Rework some ui skill square icon. Putting dont put too much char inside. Likr a wholr face is actually bad. Maybe full body but in far view is okay": Design, the skill icons of all heroes.
+- "Added up to the ui. Some can be bigger, some shoul same, some small. Not the whole request is scale down": sizes are chosen element by element.
+- "Back button not consitent location. Also some ui too close to edge": Interface (one Back place, one safe margin, a check for both).
 - "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
