@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>Severine, the first knight (Teams/confirmed/katana-tank.md, Design/SEVERINE.md). Where the class blocks, she parries: same chance, same front angle, no damage, and she cuts back at once. Parries gather into one drawn cut. Her skill calls the enemies to her and makes her parry nearly everything, her ultimate is one cut through a whole line, behind which the team is covered.
-/// Until she has a body of her own (KnightBody) she borrows the common one, so no katana is seen yet. Every moment that needs a pose or an effect is one named call of Acts.</summary>
+/// Every moment that needs a pose or an effect is one named call of Acts; her poses are in SeverineMoves.cs and BladeFighter.cs.</summary>
 public partial class Hero
 {
     public const float RiposteWide = 2.2f, RiposteTime = 4; public const int RiposteStacks = 2;          // the cut after a parry: metres in front of her; how long the attacker has less defense; stacks
@@ -20,8 +20,8 @@ public partial class Hero
     /// <summary>Severine. Eva and Mor fight by the row of the knight too in one of their forms, but have rules of their own.</summary>
     bool Bladed => job == Job.Knight && half == Half.None;
     int resolve; float stanceEnd = -9;
-    /// <summary>Severine wears her own body (Assets/Severine, Setup.Knight). Off until the Model lead has exported it. Whether players get her is another switch: Amounts.Severine.</summary>
-    public static bool KnightBody = false;
+    /// <summary>Severine wears her own body (Assets/Severine, Setup.Knight); off: she borrows the common one. Whether players get her is another switch: Amounts.Severine.</summary>
+    public static bool KnightBody = true;
     /// <summary>Parries gathered for the drawn cut, and whether her skill holds now. For the signs beside her.</summary>
     public int Resolve => Bladed && Alive ? resolve : 0; public bool Stancing => Bladed && Alive && Time.time < stanceEnd; public float StanceLeft => Stancing ? stanceEnd - Time.time : 0;
     /// <summary>Chance to block or parry now.</summary>

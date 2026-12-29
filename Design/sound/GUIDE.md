@@ -6,6 +6,12 @@ Sound lead, 29 December 2026. Written after a study of how good game sound is ma
 
 Nobody who makes these sounds can hear them. `Tools/hear.py` measures loudness, peaks, attack, brightness, the seam of a loop and whether music hides an effect. That finds faults: too quiet, too late, muddy, a click, a jump. It does not find beauty, and it cannot say whether a punch feels like a punch or a tune is moving. Only a person listening can. So every change goes to the owner as a short clip, old then new, and we never write "sounds better" on the strength of a number.
 
+## The redesign (30 December 2026)
+
+The points in `PICKED.md` are now in use: a hit is contact, body, falling low thump and tail; what rings tells the material; menu sounds are calculated; the pace of a fight has its own cues. Where this guide and `PICKED.md` differ, `PICKED.md` decides.
+
+Since the evening of 30 December 2026 the music is made with Google Flow Music, on the owner's order; "Music that follows the game" below describes the calculated music before it. What plays where now: `Songs` in `Cues.cs`, and `Teams/sound.md`.
+
 ## A hit
 
 A hit has three parts that begin at the same instant:

@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>What hangs on Isveig and Severine and has weight of its own: the dragon tail (Drake_*), the chains behind the axes (Chain_L_*, Chain_R_*) and the crystal at the hip of Isveig (Charm_*); the chain with the cross at the end of the katana (Charm_* too) and the strap at the right thigh of Severine (Thigh_ribbon_*). Hair and cloth have Sway.cs and Cloth.cs.
+/// The tail is a limb and no rope: thick and slow, it holds up its own curve, trails a little behind every turn and swings past before it settles; it stays off her legs and above the floor and lies down when she lies. A chain only falls.</summary>
+[DefaultExecutionOrder(205)]          // after the pose, the axes and the hair, before the cloth
+public class Dangle : MonoBehaviour
+{
+    /// <summary>Seconds this picture takes, given by whoever shows the body outside the fight (Exhibit.cs); below 0: the time of the game.</summary>
+    public float Own = -1;
+
+    class Strand
+    {
+        public bool tail, free, near; public int axe = -1;          // axe: the chain behind the left (0) or right (1) one; free: a chain that swings with a blade; near: lies on the leg
+        public Transform[] bone; public Quaternion[] rest; public Vector3[] axis; public float[] length, hold, thick; public Vector3[] now, last;          // hold: how strongly a piece goes back to its shape, per second
+        public float drag, bend, falls, goes;          // bend: most a piece may turn away from the one before it, radians; falls: metres a second squared; goes: how much of the way of the body it goes along at once
+    }
+    readonly List<Strand> all = new(); Transform hips, neck; readonly Transform[,] leg = new Transform[2, 3]; Fighter fighter; AxeHands axes; (Vector3 at, Quaternion turn) before, trunk; float lies; bool begun; Vector3 flown, faced;
+    static readonly float[] Thick = { .060f, .064f, .062f, .056f, .046f, .036f, .028f, .020f, .014f };          // half the width of the tail at each bone, metres
+
+    void Start() { var body = GetComponent<Animator>(); fighter = GetComponent<Fighter>(); Begin(body, GetComponentsInChildren<Transform>(), fighter ? fighter.Frame?.Axes : null); }
+
+    /// <summary>To be called while the body stands in its rest pose or any pose in which nothing has moved these bones yet.</summary>
+    public void Begin(Animator body, IEnumerable<Transform> bones, AxeHands hands)
+    {
+        if (begun) return; begun = true; axes = hands; fighter = GetComponent<Fighter>(); hips = body.GetBoneTransform(HumanBodyBones.Hips); neck = body.GetBoneTransform(HumanBodyBones.Neck);
+        for (int i = 0; i < 2; i++) { leg[i, 0] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg); leg[i, 1] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg); leg[i, 2] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); }
+        var by = new Dictionary<string, Transform>(); foreach (var t in bones) by[t.name] = t;
+        bool sword = by.ContainsKey("Katana"); Grow("Drake", 9); Grow("Chain_L", 6); Grow("Chain_R", 6); Grow("Charm", sword ? 4 : 2); Grow("Thigh_ribbon", 3); before = Stands(transform); trunk = Stands(hips); faced = Facing;
+        void Grow(string name, int n)
+        {
+            if (!by.ContainsKey(name + "_0")) return; var s = new Strand { tail = name == "Drake", axe = name == "Chain_L" ? 0 : name == "Chain_R" ? 1 : -1, free = sword && name == "Charm", near = name == "Thigh_ribbon", bone = new Transform[n], rest = new Quaternion[n], axis = new Vector3[n], length = new float[n], hold = new float[n], thick = new float[n], now = new Vector3[n], last = new Vector3[n] };
+            for (int i = 0; i < n; i++)
+            {
+                var b = s.bone[i] = by[$"{name}_{i}"]; var tip = by.TryGetValue(i + 1 < n ? $"{name}_{i + 1}" : name + "_end", out var end) ? end.localPosition : b.localPosition; s.rest[i] = b.localRotation; s.axis[i] = tip.normalized; s.length[i] = tip.magnitude;
+                float t = i / (float)(n - 1); s.hold[i] = s.tail ? Mathf.Lerp(26, 5.5f, Mathf.Sqrt(t)) : s.axe >= 0 || s.free ? 0 : 3; s.thick[i] = s.tail ? Thick[i] : .012f; s.now[i] = s.last[i] = b.TransformPoint(tip);
+            }
+            (s.drag, s.bend, s.falls, s.goes) = s.tail ? (2.4f, .42f, 1.6f, .72f) : s.axe >= 0 || s.free ? (1.6f, 1.25f, 9.8f, .80f) : (2.2f, .9f, 9.8f, .85f); all.Add(s);
+        }
+    }
+
+    Vector3 Facing => Vector3.ProjectOnPlane(fighter ? fighter.Front : transform.forward, Vector3.up).normalized;
+
+    static (Vector3, Quaternion) Stands(Transform t) => (t.position, t.rotation);
+
+    void LateUpdate() => Hang();
+
+    public void Hang()
+    {
+        float dt = Mathf.Min(Own < 0 ? Time.deltaTime : Own, 1 / 30f); if (dt <= 0 || all.Count == 0) return;
+        var was = before; var core = trunk; before = Stands(transform); trunk = Stands(hips); var front = Facing; bool leaps = Vector3.Dot(was.turn * Vector3.forward, transform.forward) < 0 || Vector3.Angle(faced, front) > 70;          // a body that changes its side is mirrored in one picture: what hangs on it goes along as a whole
+        faced = front; var up = fighter ? fighter.Raised : Vector3.zero; var rises = (up - flown) * Fighter.Flies; flown = up;
+        var spine = (neck.position - hips.position).normalized; lies = Mathf.MoveTowards(lies, spine.y < .45f && (!fighter || fighter.Lying) ? 1 : 0, dt * 4); float floor = transform.position.y; int steps = Mathf.Max(1, Mathf.CeilToInt(dt * 120 - .01f)); float h = dt / steps;
+        foreach (var s in all)
+        {
+            var (a, b) = leaps ? (core, trunk) : (was, before); var by = b.turn * Quaternion.Inverse(a.turn); float with = leaps ? 1 : s.goes; int n = s.bone.Length;
+            for (int i = 0; i < n; i++) { s.now[i] = Vector3.Lerp(s.now[i], b.at + by * (s.now[i] - a.at), with) + rises; s.last[i] = Vector3.Lerp(s.last[i], b.at + by * (s.last[i] - a.at), with) + rises; }
+            float size = s.bone[0].lossyScale.x, keep = Mathf.Exp(-s.drag * h), soft = s.tail ? lies : 0; var top = s.bone[0].position; var holder = s.bone[0].parent.rotation; bool taut = s.axe >= 0 && axes != null && axes.Away(s.axe == 0); var home = taut ? axes.Palm(s.axe == 0) : Vector3.zero;
+            for (int step = 0; step < steps; step++)
+            {
+                var root = top; var turn = holder; var over = holder * s.rest[0] * s.axis[0];
+                for (int i = 0; i < n; i++)
+                {
+                    float long_ = s.length[i] * size, wide = s.thick[i] * size; turn *= s.rest[i]; var want = turn * s.axis[i]; if (s.tail && soft < 1) { float far = i / (n - 1f); var behind = (Vector3.up * Mathf.Lerp(-.75f, .45f, far) - transform.forward).normalized; var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(want, behind), Mathf.Lerp(.10f, .34f, far) * (1 - soft)); turn = tilt * turn; want = tilt * want; }          // however her hips turn in a blow, the tail reaches back, away from the enemy, and carries its end up: it is her counterweight
+                    var p = s.now[i]; var go = p - s.last[i]; if (go.sqrMagnitude > .0196f) go = go.normalized * .14f;
+                    // A slow breath through the tail, so that it never stands quite still.
+                    var next = p + go * keep + Vector3.down * ((s.falls + 8 * soft) * h * h); if (s.tail && soft < 1) next += turn * Vector3.right * (Mathf.Sin((Own < 0 ? Time.time : Time.unscaledTime) * 1.5f - i * .5f) * .5f * (1 - soft) * i / n * h * h * 8);
+                    var free = next; next = Vector3.Lerp(next, root + want * long_, 1 - Mathf.Exp(-s.hold[i] * (1 - .93f * soft) * h)); free = Vector3.Lerp(free, next, .30f);          // a part of the way back becomes speed: it swings past and settles
+                    if (taut) next = free = Vector3.Lerp(next, root + (home - root).normalized * long_, .94f);          // on the way out the chain is pulled straight
+                    else if (s.axe < 0 || i > 0) Off(ref next, wide, s.axe >= 0 || s.free || s.near ? 0 : s.tail ? .02f : .035f);
+                    if (next.y < floor + wide + .004f) { next.y = floor + wide + .004f; var stays = (p - next) * .5f; stays.y = 0; next += stays; }
+                    var line = (next - root).normalized; if (line.sqrMagnitude < .5f) line = want; var from = s.tail || s.near && i == 0 ? want : i == 0 ? line : over; float most = s.bend + (s.tail ? .5f * soft : 0); if (Vector3.Angle(from, line) > most * Mathf.Rad2Deg) line = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(from, line), most * Mathf.Rad2Deg) * from;
+                    var stood = root + line * long_; if (s.tail && i > 0) for (int k = 0; k < 3; k++) { Off(ref stood, wide, .01f); line = (stood - root).normalized; stood = root + line * long_; }          // a leg that kicks back pushes the tail further than it bends by itself
+                    if (stood.y < floor + wide) { var flat = line; flat.y = 0; flat = flat.sqrMagnitude > 1e-4f ? flat.normalized : -Facing; float y = Mathf.Clamp((floor + wide - root.y) / long_, -1, .95f); line = flat * Mathf.Sqrt(1 - y * y) + Vector3.up * y; stood = root + line * long_; }          // the floor has the last word
+                    s.last[i] = p + (next - free) + (stood - next); s.now[i] = stood; over = line; turn = Quaternion.FromToRotation(want, line) * turn; root = stood;
+                    if (step == steps - 1) s.bone[i].rotation = turn;
+                }
+            }
+        }
+    }
+
+    /// <summary>The free end of the short chain behind an axe, in the world.</summary>
+    public Vector3 End(bool left) { foreach (var s in all) if (s.axe == (left ? 0 : 1)) return s.now[^1]; return axes != null ? axes.Tail(left) : transform.position; }
+
+    /// <summary>Out of the legs, each a round limb; more: metres of room that is kept besides.</summary>
+    void Off(ref Vector3 p, float wide, float more)
+    {
+        for (int i = 0; i < 2; i++) for (int k = 0; k < 2; k++)
+        {
+            Vector3 a = leg[i, k].position, ab = leg[i, k + 1].position - a; float thick = (k == 0 ? .075f : .062f) * leg[i, k].lossyScale.x + wide + more, t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)); var off = p - (a + ab * t);
+            if (off.sqrMagnitude < thick * thick) { var way = off.sqrMagnitude > 1e-6f ? off.normalized : -Facing; p += way * (thick - off.magnitude); }
+        }
+    }
+
+    /// <summary>For the checks: how deep the tail is in a leg, and how far under the floor, metres; and the fastest a piece of it moved in this picture.</summary>
+    public (float leg, float floor) Tail()
+    {
+        float deep = 0, under = 0; foreach (var s in all) if (s.tail) for (int i = 1; i < s.now.Length; i++)
+        {
+            float wide = s.thick[i] * s.bone[0].lossyScale.x; under = Mathf.Max(under, transform.position.y - s.now[i].y + wide);
+            for (int j = 0; j < 2; j++) for (int k = 0; k < 2; k++) { Vector3 a = leg[j, k].position, ab = leg[j, k + 1].position - a; float t = Mathf.Clamp01(Vector3.Dot(s.now[i] - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)); deep = Mathf.Max(deep, (k == 0 ? .075f : .062f) * leg[j, k].lossyScale.x + wide - (s.now[i] - a - ab * t).magnitude); }
+        }
+        return (deep, under);
+    }
+}

@@ -19,9 +19,8 @@ public class Marks : MonoBehaviour
     Mesh mesh; Material under; MaterialPropertyBlock low; readonly Vector4[] spot = new Vector4[Room], life = new Vector4[Room];
     static readonly int Spot = Shader.PropertyToID("_Spot"), Age = Shader.PropertyToID("_Age");
 
-    /// <summary>Marks that are open; all that are still seen, also those that are closing.</summary>
+    /// <summary>Marks that are open.</summary>
     public static int Open { get { int n = 0; if (one) foreach (var m in one.marks) if (m.on && m.gone <= 0) n++; return n; } }
-    public static int Seen { get { int n = 0; if (one) foreach (var m in one.marks) if (m.on) n++; return n; } }
     /// <summary>For the checks: is the mark with this number still seen, and where; the number of the newest of a kind.</summary>
     public static bool Find(int id, out Vector3 at) { at = default; if (one) foreach (var m in one.marks) if (m.on && m.id == id) { at = m.at; return true; } return false; }
     public static int Newest(Kind kind) { int id = 0; if (one) foreach (var m in one.marks) if (m.on && m.kind == kind) id = Mathf.Max(id, m.id); return id; }

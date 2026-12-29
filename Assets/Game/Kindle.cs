@@ -38,18 +38,18 @@ public class Kindle : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Time.deltaTime, near = 1 - FollowCam.Closeup; v.Clear(); uv.Clear(); c.Clear(); tri.Clear(); var eye = FollowCam.Near; Vector3 right = FollowCam.View * Vector3.right, up = FollowCam.View * Vector3.up;
+        float dt = Time.deltaTime; v.Clear(); uv.Clear(); c.Clear(); tri.Clear(); var eye = FollowCam.Near; Vector3 right = FollowCam.View * Vector3.right, up = FollowCam.View * Vector3.up;
         for (int i = 0; i < Hero.Team.Count; i++)
         {
             var h = Hero.Team[i]; if (!h || h.job != Job.Warrior) continue; if (!all.TryGetValue(h, out var g)) all[h] = g = new Glow(); g.rest -= dt;
             g.awake = Mathf.MoveTowards(g.awake, h.Alive ? h.Ember : 0, dt * .7f); var at = h.Drawn; if (!g.known) { g.known = true; g.trail = at; } g.trail = Vector3.Lerp(g.trail, at, 1 - Mathf.Exp(-3.2f * dt));
-            float awake = g.awake * near; if (awake > .04f) Body(at, g.trail, awake, h.Place * 17.3f, h == Hero.One ? 1 : .8f, right, up, eye);
+            float awake = g.awake; if (awake > .04f) Body(at, g.trail, awake, h.Place * 17.3f, h == Hero.One ? 1 : .8f, right, up, eye);
         }
         for (int i = 0; i < Most; i++)
         {
             var s = sparks[i]; if (!s.to) continue; s.age += dt; if (s.age >= Flight || !s.to.Alive) { sparks[i] = default; continue; } sparks[i] = s; if (s.age < 0) continue;
             // Slowly away from the enemy, faster and faster to her, with a short tail.
-            float t = s.age / Flight; var end = s.to.Drawn + Vector3.up * .62f; Vector3 a = Way(s, end, t), b = Way(s, end, t - .10f); float light = Mathf.SmoothStep(0, 1, t * 5) * Mathf.SmoothStep(0, 1, (1 - t) * 5) * near;
+            float t = s.age / Flight; var end = s.to.Drawn + Vector3.up * .62f; Vector3 a = Way(s, end, t), b = Way(s, end, t - .10f); float light = Mathf.SmoothStep(0, 1, t * 5) * Mathf.SmoothStep(0, 1, (1 - t) * 5);
             var along = a - b; float long_ = along.magnitude; along = long_ > .01f ? along / long_ : up; var side = Vector3.Cross(along, eye).normalized; float r = s.size * (1 - .25f * t);
             Quad((a + b) / 2 + eye * .15f, side * r, along * (long_ / 2 + r), Color.Lerp(new Color(1.25f, .20f, .04f), new Color(1.5f, .74f, .16f), t), light);
         }

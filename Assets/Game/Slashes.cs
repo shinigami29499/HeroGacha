@@ -12,7 +12,6 @@ public static class Slashes
     public static readonly Point[] Points = new Point[Room]; public static readonly ushort[] Order = new ushort[Corners];
     public static int Count { get; private set; } static int order; static readonly One[] all = Make(); static float seed;
     static One[] Make() { var a = new One[Most]; for (int i = 0; i < Most; i++) a[i] = new One(); return a; }
-    public static int Live { get { int n = 0; foreach (var w in all) if (w.on) n++; return n; } }
     public static void Clear() { foreach (var w in all) { w.on = false; w.with = null; } Count = order = 0; }
 
     /// <summary>All places taken: the one nearest to its end gives way.</summary>

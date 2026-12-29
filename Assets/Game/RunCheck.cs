@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): how the body is held while running, in all eight directions. The leader is led by hand (TouchPad.Demo), all others are watched while they run by themselves.</summary>
 public static class RunCheck
@@ -9,7 +10,7 @@ public static class RunCheck
     static readonly HumanBodyBones[] Parts = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head }; static readonly string[] Names = { "pelvis", "lower back", "chest", "neck", "head" };
     static readonly float[] Behind = { 13, 18, 22, 12, 12 }; const float Upright = 16;          // a knight with the shield up bends the chest a little more than anybody else (PosesSkills.cs, ShieldBlocked)
     static readonly WaitForEndOfFrame End = new();          // only then body and legs belong to the same picture
-    static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static bool Blocks(Fighter f) => f is Ranked { Covered: true };
+    static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static bool Blocks(Fighter f) => f is Ranked { Covered: true };
 
     class Seen { public int pictures; public readonly float[] low = { 99, 99, 99, 99, 99 }, high = { -99, -99, -99, -99, -99 }; public float fold, side, slide, hipLow = 99, hipHigh = -99, seconds, way, stood, first, last; public int steps; public string low_, slid; public bool boxer, walks, blocks, mixed; }          // mixed: many fighters at different speeds, whose hips are not equally high; one walking picture among them is enough for the limits of a walk
     class Last { public float runs; public readonly bool[] stood = new bool[2]; public Vector3 at; public readonly Vector3[] foot = new Vector3[2], spot = new Vector3[2]; }

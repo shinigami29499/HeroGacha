@@ -8,10 +8,12 @@ public static class Amounts
     public static readonly bool Lielle = LielleMoves.OwnBody;
     /// <summary>Evamor is in the game, by the same rule: her two bodies decide it (Hero.OwnBodies).</summary>
     public static readonly bool Evamor = Hero.OwnBodies;
-    /// <summary>Isveig, the second warrior, is in the game, by the same rule: her own body decides it (Hero.FrostBody), and Motion switches that on together with her moves.</summary>
-    public static readonly bool Frost = Hero.FrostBody;
-    /// <summary>Severine, the first knight, is in the game. The same rule (Hero.KnightBody).</summary>
-    public static readonly bool Severine = Hero.KnightBody;
+    /// <summary>Isveig and Severine have no card pictures yet (Assets/UI/Resources/Cards): the player could not field them, and Recruit showed a blank box. Off by hand until the cards are there (release 1.32).</summary>
+    const bool FrostCard = false, SeverineCard = false;
+    /// <summary>Isveig, the second warrior, is in the game, by the same rule: her own body decides it (Hero.FrostBody), and Motion switches that on together with her moves. Offered only with her card (FrostCard).</summary>
+    public static readonly bool Frost = Hero.FrostBody && FrostCard;
+    /// <summary>Severine, the first knight, is in the game. The same rule (Hero.KnightBody, SeverineCard).</summary>
+    public static readonly bool Severine = Hero.KnightBody && SeverineCard;
     /// <summary>Nashira, the first mage, is in the game. Off by hand until her body has moves of its own: her body is on already, so that it can be looked at.</summary>
     public static readonly bool Nashira = false;
     /// <summary>A hero of whom only one can stand in a team: Evamor, because she brings two bodies.</summary>
@@ -58,11 +60,13 @@ public static class Amounts
     public const float StarGain = .04f;
 
     // Story: the chapters, the rounds of the fight after the first one and after every other one; every so many rounds a giant comes (in the endless fight too).
-    public const int Chapters = 8, FirstFight = 3, StoryFight = 5, GiantEvery = 5;
+    public const int Chapters = 102, FirstFight = 3, StoryFight = 5, GiantEvery = 5;
     public const int RoundCoins = 50, GiantBooks = 1, GiantFirst = 3, GiantGems = 10;
     // GiantBooks: every win over a giant; GiantFirst: the first one instead. FirstCoins: with the first win over the giant of a chapter, times the chapters before it.
     // Together with the start, the welcome letter and the rounds this raises three heroes by one level before each new chapter, without any mission or gift; ProgressCheck counts it.
     public const int FirstCoins = 250;
+    // From this chapter (counted from 0) on a level costs more than that pays: so many coins more for each chapter up to it, and the books of the first giant grow with the price of a level. From chapter Top on a first win pays what that one pays: no level is left to buy.
+    public const int LateFrom = 7, LateCoins = 50;
 
     /// <summary>A day begins at this hour of local time.</summary>
     public const int DayStarts = 4;

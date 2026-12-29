@@ -6,7 +6,7 @@ public abstract partial class Ranked : Fighter
     const float Speed = Pace.Dash, Near = 1.5f;              // dash: metres a second; so near to the goal it is over
     public const float Catch = 1.3f; const float Sees = 2.8f, Lunge = 8, Thrown = 5.3f, Together = 4;          // for a warrior: a dash that passes so near is broken up, from how far off he does so without a step into its way; metres a second he steps in; how hard the assassin is pushed back, about .75 m; seconds both then fight only each other
     const float Across = 3.2f;          // how far he crosses into the way of a dash
-    const float Limit = Formation.Front + .9f, Melee = 2.5f;          // so far beyond the middle a knight still goes; so near somebody fights a knight
+    const float Limit = Formation.Front + .9f;          // so far beyond the middle a knight still goes
 
     public abstract Job Class { get; }
     protected override float Softly => Kit.Of(Class).role == Role.Support ? 1 : 0;          // support only walks
@@ -196,7 +196,7 @@ public abstract partial class Ranked : Fighter
     /// <summary>The dash starts. It goes to the target of the rules (Targets.cs); at: to this one.</summary>
     protected void Charge(Ranked at = null)
     {
-        if (!at) { if (Class != Job.Assassin) return; at = Choose(null); } if (!at) return; mark = at; fought = at; fought_at = Time.time; if (Class == Job.Warrior) Sprints++; Set_?.Invoke(this, at); round = -1; Cancel(); hunter = null; dashed = 0; dash = Flat(mark.transform.position - transform.position).magnitude / Speed + .4f;
+        if (!at) { if (Class != Job.Assassin) return; at = Choose(null); } if (!at) return; mark = at; fought = at; fought_at = Time.time; Set_?.Invoke(this, at); round = -1; Cancel(); hunter = null; dashed = 0; dash = Flat(mark.transform.position - transform.position).magnitude / Speed + .4f;
         Fx.Shade(this, Tone, dash, .27f, true, .7f, .3f, 0, .045f); Fx.Dust(transform.position, Flat(transform.position - mark.transform.position).normalized * 1.8f, 8);
     }
 

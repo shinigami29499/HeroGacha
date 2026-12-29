@@ -31,15 +31,6 @@ public class Updates : MonoBehaviour
     public static void Check() { if (one) { one.Question(); Permit(); } }          // whoever looks for news may want to hear of them
     /// <summary>The answer to the last question. The quiet questions change it only when the server has answered.</summary>
     public static Answer Checked => answer;
-    /// <summary>The answer in words; empty before the first one.</summary>
-    public static string CheckLine => answer switch
-    {
-        Answer.Checking => "Checking...",
-        Answer.UpToDate => "You have the newest version",
-        Answer.Offline => "No connection",
-        Answer.NewVersion => Title,
-        _ => "",
-    };
     /// <summary>When the server last answered, on this phone's clock; null if never.</summary>
     public static DateTime? LastCheck => long.TryParse(PlayerPrefs.GetString(Stamp, ""), out long s) ? DateTimeOffset.FromUnixTimeSeconds(s).LocalDateTime : null;
     /// <summary>"Last checked today 14:05", "Last checked 27 Dec 14:05"; empty if never.</summary>

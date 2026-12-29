@@ -40,7 +40,7 @@ public static class Hits
     public static Vector3 Land(Fighter who, Fighter by, in Fighter.Strike s, Fighter.Impact impact, Vector3 point, Vector3 away, Color tone)
     {
         var size = s.weight >= 3 ? Size.Great : s.heavy && !s.mild || by is Foe { Giant: true } ? Size.Heavy : s.heavy || s.critical || s.weight > 0 || impact == Fighter.Impact.Fall ? Size.Strong : impact == Fighter.Impact.Flinch ? Size.Flinch : Size.Stop;
-        var look = s.kind switch { Texts.Kind.Burn => Look.Fire, Texts.Kind.Holy => Look.Holy, _ => by == who ? Look.Cold : Own(by) is var own && own != Look.Fire ? own : Of(tone) };          // by == who: lightning
+        var look = s.kind switch { Texts.Kind.Burn => Look.Fire, Texts.Kind.Holy => Look.Holy, _ => by == who || by is Foe { Soldier: true } ? Look.Cold : Own(by) is var own && own != Look.Fire ? own : Of(tone) };          // by == who: lightning; and the steel of the soldiers
         var at = Contact(who, point, away); var form = Shape(s); 
         bool plain = size != Size.Great && form != Form.Giant && s.name != "giant fist" && s.kind == default; float lit = plain && by is Hero h ? h.Flare : 1, seen = Hero.Unwatched(by) ? .80f : 1;          // without stacks her blow is smaller and calmer
         var m = Put(size, look, at, away, form == Form.Giant ? 1.6f : (s.critical && size == Size.Strong ? 1.08f : 1) * Mathf.Lerp(.84f, 1, Mathf.Sqrt(lit)) * seen, form); m.lit = lit; Made?.Invoke(who, by, s, m); if (look >= Look.Ice) Signed?.Invoke(who, m); else if (plain && s.critical && s.hand && by is Hero) Stroke(who, look, at, away, m, s.freeze); return at;

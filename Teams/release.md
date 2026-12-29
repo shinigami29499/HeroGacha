@@ -1,5 +1,16 @@
 # Release lead
 
+## 1.32 is out (30 December, build 38): start here
+
+- **Out:** built from `e2490755`, version commit `4e5bf365`, pushed to `origin/main`. APK 174 MB, Windows 179 MB, small updates from 1.31 24.8 MB, from 1.30 37.6 MB, from 1.29 40.5 MB; `--check` answers 1.32. One-fight check: demo fight and chapter 12 (soldiers) without an exception; old saves passed. Not tried: a phone, the self-update of the Windows game, the pages.
+- **For 1.33, arrived after the build began:** hero cards `6e6ba038` and `88fc55e7` (`claude/hero-cards-in-game`; then set `Amounts.FrostCard` and `SeverineCard` to true and name both heroes in the notes), Interface batch 2 `5a9843e3` (element signs, Gloamfire; on clashes of setting files take its copies).
+- `Tools/three.sh update` failed on its first use (`python -I` cannot import `patch.py`); mended.
+- **In:** Interface `346fedf2` (saved teams, screens), Fight `9ea088eb` (balance, elements, blessings), Motion `911b920a` (moves of Isveig and Severine, new bodies), Sound `8e35a5a4`, code clean-up `5010c7db`, the 102 chapters with the Bright Guard `1f45d397`. Temporary release worker (subagent of the coordinator), branch `worktree-agent-aab12321736e679ad`.
+- **Isveig and Severine are not offered** (`Amounts.FrostCard`, `SeverineCard`, agreed with the coordinator): they have no card pictures, so the player could not field them and Recruit showed blank boxes. Turn the two switches on when `Assets/UI/Resources/Cards/<hero>` and `art` in `Kit.cs` are there. The old `Everybody()` lists only heroes with a card.
+- **Story progress of 1.31:** fights are saved by number, so a player who had won the old eight sees the new chapters 1 to 8 as won and goes on at 9. Nothing is lost or paid twice (second review). Not changed.
+- **Join clashes:** the chapter page is the Interface lead's (any number of worlds); the chapter branch's own world tabs were left out. The patch notes are the UI writer's.
+- **After a release from a worktree:** in the main folder run `git pull --ff-only`.
+
 ## From the version after 1.31: three checks (owner, 30 December: "do it")
 
 `Teams/rules/testing.md`, "Before a release". After the demo fight: `bash Tools/three.sh fight <project folder>`; also `bash Tools/three.sh saves`; after publishing `bash Tools/three.sh update`. No `touch`, page or picture run holds a release; they run afterwards. This stands over older steps below. Start a heavy step through `.claude/scripts/heavy.py`.

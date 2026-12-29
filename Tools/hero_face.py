@@ -45,6 +45,40 @@ def lift_corners(up=.0018, reach=.026):
         for k in keys: k.data[i].co += d
         face.data.vertices[i].co = keys[0].data[i].co
     print("CORNERS up %.4f at %.4f %.4f" % (up, ex, ez))
+OVAL = ((0, .045, .09, .17, .247, .325, .40, .48, .64, .80, 1.0, 1.25, 1.6), (.0080, .0190, .0290, .0418, .0503, .0585, .0645, .0705, .0765, .0800, .0825, .0850, .0900))          # the edge of a grown, long face, measured on the target face of Severine; heights as in JAW_LINE
+def fine_map(at, skin, iris, open_=.92, wide=1.19, tilt=-.10, iris_=(1.05, .85), round_=.22, brow=.0060, thin=.62, flat=.45, up=.0060, down=.0060, apart=.0021, lid=.0012, oval=OVAL):
+    """The last corrections after the Design lead's comparison with the sheet (30 December 2026), on the face that card_face() has shaped; Tools/drafts can show it without Blender. Gives a function from places to places; metres of the grown face, she looks to -y.
+    One smooth line from the temple to the chin: the lobes of the ears ended at the height of the mouth and stood out there as a step. Eyes taller and rounder (round_: more between the middle and the corners), a larger iris; brows lower, thinner and flatter. up, down: the eyes go up and the chin down by this, what lies between goes along: the face of the sheet is longer below the eyes, and that makes her look grown. apart: the eyes a little further apart; the outline is measured on the Design lead's target face (severine-face-target.png), a long oval."""
+    at = np.asarray(at, float); ex, ez = float(np.abs(at[iris, 0]).mean()), float(at[iris, 2].mean()); low = float(at[skin, 2].min()); H = ez - low; ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+    line = lambda h: np.interp(h, (0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1.0), (.0118, .0330, .0519, .0650, .0735, .0797, .0843, .0880, .0912, .0942, .0965))
+    # the outline as it is, after the ears are laid back: the widest place at every height
+    q = at[skin]; h_ = (q[:, 2] - low) / H; a_ = np.minimum(np.abs(q[:, 0]), line(h_) - .010 * ease(-.012, .008, q[:, 1]) * ease(1.0, .75, h_)); steps = np.array((0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1.0, 1.25)); mine = np.array([a_[(np.abs(h_ - k) < .025) & (q[:, 1] < .05)].max() for k in steps]); print("OUTLINE", mine.round(4).tolist())
+    def moved(p, eye=(), lines=()):
+        p = np.array(p, float); x, y, z = p[:, 0].copy(), p[:, 1].copy(), p[:, 2].copy(); s = np.sign(x); a = np.abs(x); special = np.zeros(len(p), bool); special[list(lines)] = True; ball = np.zeros(len(p), bool); ball[list(eye)] = True
+        dx, dz = a - ex, z - ez; t = ease(1.75, .85, np.hypot(dx / .032, dz / .026)) * ease(.0, -.035, y) * ease(.004, .016, a) * ~special
+        more = round_ * np.where(dz > 0, 1, .2) * np.exp(-((np.abs(dx) - .014) / .007) ** 2); nx = np.where(ball, dx * iris_[0], dx * (1 + (wide - 1) * t)); nz = np.where(ball, dz * iris_[1] + lid * .3, dz * (1 + (open_ - 1 + more) * t) - lid * (dz > 0) * t + tilt * np.clip(dx, -.016, .026) * t); a2, z2 = ex + nx, ez + nz
+        if special.any(): curve = np.polyfit(a[special], z[special], 2); on = np.polyval(curve, a); mid = float(np.polyval(curve, ex)); z2 = np.where(special, mid + (on - mid) * flat + (z - on) * thin - brow, z2); a2 = np.where(special, a, a2)
+        h = (z - low) / H; edge = line(h) - .010 * ease(-.012, .008, y) * ease(1.0, .75, h); out = ~special & ~ball & (a2 > edge) & (h < 1.25); a2 = np.where(out, a2 + (edge + (a2 - edge) * .06 - a2) * ease(1.25, .95, h), a2)
+        # the long oval of the target: the edge goes in to OVAL, the middle stays, the iris moves as a whole
+        own = np.interp(h, steps, mine); want = np.interp(h, *oval)
+        slim_ = lambda a_, own_, want_: a_ - (own_ - want_) * np.clip(a_ / own_, 0, 1.25) ** 4 + apart * np.exp(-((a_ - ex) / .030) ** 2) * ease(.004, .020, a_)
+        a2 = np.where(ball, a2 + float(slim_(ex, np.interp(1, steps, mine), np.interp(1, *oval))) - ex, np.where(special, a2 + apart, slim_(a2, own, want) * (h < 1.6) + a2 * (h >= 1.6)))
+        front = ease(.030, -.030, y); z2 = z2 + up * ease(2.1, 1.15, h) * ease(.0, 1.0, h) * np.maximum(front, ease(.70, 1.0, h) * front) - down * ease(1.0, .0, h) * front + np.where(special | ball, 0, np.minimum(16 * a2 ** 2, .0011) * ease(.05, .0, h) * front)          # the last term rounds the tip of the chin, which ended in a flat edge
+        return np.stack([s * a2, y, z2], 1)
+    return moved
+def fine_normals(p, n, ez, low):
+    """Even light on cheeks, mouth and chin, as on the target: the normals of the source made a pale patch on the chin and a shade under the mouth. The nearer to the chin, the more the light follows a plain oval."""
+    ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); p, n = np.asarray(p, float), np.asarray(n, float); h = (p[:, 2] - low) / (ez - low)
+    e = np.stack([p[:, 0] / .088 ** 2, (p[:, 1] - .02) / .125 ** 2, (p[:, 2] - ez - .01) / .180 ** 2], 1); e /= np.linalg.norm(e, axis=1, keepdims=True); w = (ease(1.35, .75, h) * ease(.02, -.02, p[:, 1]) * .94)[:, None] * (n[:, 1:2] < .3)
+    o = n * (1 - w) + e * w; return o / (np.linalg.norm(o, axis=1, keepdims=True) + 1e-9)
+def fine_face(**way):
+    of = lambda part: sorted({i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}); m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks
+    mid = np.array([0, .02, 1.432]); grown = lambda k: mid + (np.array([m @ q.co for q in k.data]) - mid) / HEADSIZE; eye, lines = of("EyeIris") + of("EyeHighlight"), of("FaceBrow"); move = fine_map(grown(keys[0]), of("_Face_00_SKIN"), of("EyeIris"), **way)
+    for k in keys:
+        for q, p in zip(k.data, mid + (move(grown(k), eye, lines) - mid) * HEADSIZE): q.co = back @ Vector(p)
+    for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
+    me = face.data; me.update(); at = grown(keys[0]); skin = set(of("_Face_00_SKIN")); mouth_ = set(of("FaceMouth")); turn_ = np.array(m.to_3x3().normalized()); n = np.array([tuple(q.vector) for q in me.corner_normals]) @ turn_.T; at_ = np.array([l.vertex_index for l in me.loops])
+    new = fine_normals(at[at_], n, float(at[of("EyeIris"), 2].mean()), float(at[sorted(skin), 2].min())); use = np.array([i in skin and i not in mouth_ for i in at_]); new = np.where(use[:, None], new, n) @ turn_; me.normals_split_custom_set([tuple(q) for q in new])
 def lift_brows(up=.003, stern=.16):
     """Brows a little higher, clear of a larger lid, with the inner end lower for a stern look; in the face and in every expression."""
     m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks
@@ -115,3 +149,23 @@ def card_face(**way):
         for q, p in zip(k.data, mid + (move(grown(k), eye, lines) - mid) * small): q.co = back @ Vector(p)
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
     print("CARD FACE shaped, %d corners" % len(face.data.vertices))
+def ears_back():
+    """The lobes of the ears ended where the jaw begins and made a step at the cheeks (Design lead). They lie on the line of the face now, under the hair, in every expression."""
+    of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}; m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; k0 = [m @ q.co for q in keys[0].data]
+    skin = of("_Face_00_SKIN"); low = min(k0[i].z for i in skin); eye = float(np.mean([k0[i].z for i in of("EyeIris")])); n = 0
+    for i in skin:
+        h = (k0[i].z - low) / (eye - low); line = float(np.interp(h, *JAW_LINE)) * HEADSIZE; a = abs(k0[i].x)
+        if h < .30 or a <= line: continue
+        t = step(.30, .40, h); n += 1
+        for k in keys: q = m @ k.data[i].co; q.x = math.copysign(a + (line + (a - line) * .08 - a) * t, q.x); k.data[i].co = back @ q
+        face.data.vertices[i].co = keys[0].data[i].co
+    print("EARS laid back, %d corners" % n)
+def thickness(*more):
+    """For the Motion lead: how far the surface of the fight body lies from the line of a bone, middle/widest, in metres."""
+    names = [g.name for g in simple.vertex_groups]; most = {}
+    for v, p in zip(simple.data.vertices, seen(simple, True)):                 # as the fight draws it: the file keeps it in the pose of the grown body
+        if v.groups: most.setdefault(names[max(v.groups, key=lambda g: g.weight).group], []).append(Vector(p))
+    for a_, b_ in [(f"J_Bip_{k}_{p}", f"J_Bip_{k}_{q}") for k in "LR" for p, q in (("UpperLeg", "LowerLeg"), ("LowerLeg", "Foot"))]:
+        a = SMALL[a_][0]; d = SMALL[b_][0] - a; far = [(t, (p - a - d * t).length) for p in most.get(a_, []) for t in [(p - a).dot(d) / d.dot(d)] if 0 <= t <= 1]
+        if far: print("THICK", a_, "long %.3f" % d.length, " ".join("%.1f:%.3f/%.3f" % (t0, np.mean(q), max(q)) for t0 in (.1, .3, .5, .7, .9) for q in [[r for t, r in far if abs(t - t0) < .15]] if q))
+    for n in more: q = [p for p in most.get(n, [])]; print("THICK", n, "joint %s" % [round(x, 3) for x in SMALL[n][0]], "farthest point %.3f" % max((p - SMALL[n][0]).length for p in q))

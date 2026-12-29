@@ -14,9 +14,6 @@ public class Footfire : MonoBehaviour
 
     const float Out = .62f;          // share of its time after which the fire is smoke
 
-    /// <summary>For the checks: prints that burn now.</summary>
-    public static int Live => all.Count;
-
     /// <summary>A print at this place on the floor. back: against the run. False: the drawn fire is missing; show the old fire.</summary>
     public static bool Drop(Vector3 at, Vector3 back, float size)
     {

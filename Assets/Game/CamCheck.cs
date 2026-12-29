@@ -3,6 +3,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using static Verdict;
 using Phase = UnityEngine.InputSystem.TouchPhase;
 
 /// <summary>Only for checks: dragging the view. Most of it calls Down, Move and Up, which is what a real finger calls. The last part (Glass) puts fingers on a touch screen that is made up for the check, so that the way from the screen is walked too, in the fight and in the playground.</summary>
@@ -14,7 +15,6 @@ public static class CamCheck
     {
         bool shook = FollowCam.Shaking, auto = Hero.Auto; FollowCam.Shaking = false; Hero.Auto = false;
         if (Hero.Beaten || Hud.Page != "") { Fx.Paused = false; if (Hero.Beaten) Arena.Restart(); else Hud.Open(""); for (int i = 0; i < 200; i++) yield return null; }
-        static string Say(bool ok) => ok ? "ok" : "WRONG";
         var cam = Camera.main; float w = Screen.width, h = Screen.height, small = CamDrag.Threshold; var from = new Vector2(w * .66f, h * .62f); float jump = 0; Vector3 before = CamDrag.View;
         void Nurse() { foreach (var f in Fighter.All) if (f.Alive) f.Leave(1); }          // nobody falls, so no new round takes the view back in between
         IEnumerator Frame() { Nurse(); yield return null; jump = Mathf.Max(jump, (CamDrag.View - before).magnitude); before = CamDrag.View; }
@@ -23,7 +23,7 @@ public static class CamCheck
         // A finger goes from a place to another and rests there before it leaves, so nothing glides.
         IEnumerator Swipe(Vector2 a, Vector2 b) { CamDrag.Down(Finger, a); for (int i = 1; i <= 12; i++) { CamDrag.Move(Finger, Vector2.Lerp(a, b, i / 12f)); yield return Frame(); } for (int i = 0; i < 20; i++) yield return Frame(); CamDrag.Up(Finger); }
 
-        for (int i = 0; i < 100 && (FollowCam.Closeup > 0 || FollowCam.Wide > -1.5f) && Hero.One; i++) yield return Frame();          // calm picture
+        for (int i = 0; i < 100 && FollowCam.Wide > -1.5f && Hero.One; i++) yield return Frame();          // calm picture
         CamDrag.Home(); yield return Pass(3);
         bool took = CamDrag.Down(Finger, from); CamDrag.Move(Finger, from + Vector2.right * small * .7f); yield return Frame(); CamDrag.Up(Finger); yield return Frame();
         log.WriteLine($"camera: free place takes the finger {Say(took)}, a tap of {small * .7f:0} points is no drag {Say(!CamDrag.Held)}");
@@ -71,7 +71,7 @@ public static class CamCheck
         float Tall() => 2 * FollowCam.Away * Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2); var heart = new Vector2(w * .6f, h * .62f);
         IEnumerator Apart(float a, float b) { for (int i = 1; i <= 20; i++) { var half = Vector2.right * Mathf.Lerp(a, b, i / 20f) * h / 2; CamDrag.Move(Finger, heart - half); CamDrag.Move(Other, heart + half); yield return Frame(); } }
         bool Both(float a) { var half = Vector2.right * a * h / 2; return CamDrag.Down(Finger, heart - half) & CamDrag.Down(Other, heart + half); }
-        IEnumerator Calm() { for (int i = 0; i < 200 && (FollowCam.Closeup > 0 || FollowCam.Wide > -1.5f) && Hero.One; i++) yield return Frame(); }
+        IEnumerator Calm() { for (int i = 0; i < 200 && FollowCam.Wide > -1.5f && Hero.One; i++) yield return Frame(); }
         CamDrag.Zoom = 1; CamDrag.Home(); yield return Pass(3); yield return Calm();
         took = Both(.3f); float plain = Tall(); jump = 0; yield return Frame(); bool idle = !CamDrag.Pinching; yield return Apart(.3f, .42f); bool two = CamDrag.Pinching; for (int i = 0; i < 15; i++) yield return Frame(); float near_ = Tall(), kept = CamDrag.Zoom;
         CamDrag.Up(Other); for (int i = 0; i < 10; i++) { CamDrag.Move(Finger, heart + Vector2.up * h * .03f * i); yield return Frame(); } bool alone = !CamDrag.Held; CamDrag.Up(Finger); var gone = CamDrag.View; yield return Pass(4);
@@ -98,7 +98,6 @@ public static class CamCheck
     /// <summary>Fingers on the glass itself: a made-up touch screen, read by the game as that of a phone.</summary>
     static IEnumerator Glass(StringWriter log)
     {
-        static string Say(bool ok) => ok ? "ok" : "WRONG";
         var glass = InputSystem.AddDevice<Touchscreen>(); var settings = InputSystem.settings; var background = settings.backgroundBehavior; settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
 #if UNITY_EDITOR
         var view = settings.editorInputBehaviorInPlayMode; settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;          // else the editor keeps the fingers while its game view is not in front

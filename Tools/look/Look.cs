@@ -7,7 +7,7 @@ public class Cloth:MonoBehaviour{}
 public class Hero:Fighter{public enum Half{None,Eva,Mor}public Half half;public Job job;public float Flare=1;}
 public static class Glows{public static int New(int n)=>0;public static void Put(int who,UnityEngine.Vector3 at,float reach,UnityEngine.Color tone,float power){}public static void Flash(UnityEngine.Vector3 at,float reach,UnityEngine.Color tone,float power,float life){}}
 public static class Quality{public class Set{public float rich=1;}public static readonly Set Now=new();}
-public static class FollowCam{public static float Closeup=>0;public static void Kick(float a,float b=0){}public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
+public static class FollowCam{public static void Kick(float a,float b=0){}public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
 public static class Areas{public static bool Ready=true;}
 public static class Storm{public static bool On=Environment.GetEnvironmentVariable("STORM")!=null;}          // STORM=1: with the smoke of the new shell
 // The pieces of the broken floor under her dome are built by the real code (Clay, cut out of Crater.cs by run.sh); here the calls are only written down, and foot.py draws them.

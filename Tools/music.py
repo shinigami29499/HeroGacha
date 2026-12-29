@@ -177,10 +177,10 @@ def ride(x, share):
     return (10 ** (np.interp(at, np.arange(-1, len(gain) + 1), np.concatenate([gain[-1:], gain, gain[:1]])) / 20)).astype(np.float32)
 
 
-def color(n, air):
-    """Less of the muddy middle, a little more clearness and air."""
+def color(n, air, clear):
+    """Less of the muddy middle, a little more clearness and air. clear: dB around 3,000 Hz; below nothing where blows need that height (the fight)."""
     f = np.maximum(fft.rfftfreq(n, 1 / RATE), 1); at = np.log2(f); bell = lambda c, w: np.exp(-((at - np.log2(c)) / w) ** 2)
-    return (10 ** ((-3 * bell(300, .8) + 2 * bell(3000, 1.2) + air / (1 + (6000 / f) ** 3)) / 20)).astype(np.float32)[:, None]
+    return (10 ** ((-3 * bell(300, .8) + clear * bell(3000, 1.2 if clear >= 0 else .9) + air / (1 + (6000 / f) ** 3)) / 20)).astype(np.float32)[:, None]
 
 
 def calm(x, top=.8):
@@ -194,7 +194,7 @@ def play(piece, out):
     with ProcessPoolExecutor(6) as pool:
         for layer, x, wet, kind, loud in pool.map(part, [(piece, i) for i in range(len(parts))]): dry[layer] = dry.get(layer, 0) + x; send[layer] = send.get(layer, 0) + wet * x; rows.append((layer, kind, loud))
     print("on a phone, dB against the loudest part: " + ", ".join(f"{l} {k} {v - max(r[2] for r in rows):+.0f}" for l, k, v in rows))
-    echo = np.zeros((long, 2), np.float32); r = room(float(head["room"]), float(head.get("bright", 1))); echo[:len(r)] = r; echo = fft.rfft(echo, axis=0, workers=4); shape = color(long, float(head.get("air", 4)))
+    echo = np.zeros((long, 2), np.float32); r = room(float(head["room"]), float(head.get("bright", 1))); echo[:len(r)] = r; echo = fft.rfft(echo, axis=0, workers=4); shape = color(long, float(head.get("air", 4)), float(head.get("clear", 2)))
     layers = {k: fft.irfft((fft.rfft(dry[k], axis=0, workers=4) + fft.rfft(send[k], axis=0, workers=4) * echo) * shape, long, axis=0, workers=4) for k in dry}; whole = sum(layers.values())
     hand = ride(whole, float(head.get("even", 0)))[:, None]; gain = 10 ** ((float(head.get("loud", -20)) - lufs(whole * hand, RATE)) / 20)
     for name, x in [*(layers.items() if len(layers) > 1 else ()), (None, whole)]:

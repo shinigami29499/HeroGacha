@@ -4,12 +4,11 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using static Verdict;
 
 /// <summary>Only for checks: the row along the lower edge of the fight. The signs show what is on a hero and go with it; a finger that stays on a sign or a square opens its explanation inside the glass and uses nothing; a short touch still uses the skill.</summary>
 public static class RowCheck
 {
-    static string Say(bool good) => good ? "ok" : "WRONG";
-
     public static IEnumerator Run(StringWriter log, Func<string, IEnumerator> shot)
     {
         bool plain = Hero.Plain, auto = Hero.Auto; Hero.Plain = true; Hero.Auto = false; var finger = new PointerEventData(EventSystem.current) { pointerId = 7 }; var hits = new List<RaycastResult>(); GameObject on = null;

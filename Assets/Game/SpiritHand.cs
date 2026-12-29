@@ -1,4 +1,5 @@
 using UnityEngine;
+using static RapierHand;
 
 /// <summary>The weapons of Evamor in the hands: Eva's two swords, Mor's bow, and in the true form the spear and the shield or the bow of the angel. They are light and smoke, not things. So they change hands when she turns: shield and bow are always in the hand nearer to the enemy, the sword in the other one, and every pose is drawn only once (EvamorMoves.cs). They gather when she fights and come apart when she lies, has fallen or has won.
 /// The model brings each weapon on a bone of its own (Sword, Ring, Bow). Poser calls Lay after every pose, Fighter calls Keep when the whole body is done. What the pose says: staff is where the blade, or the upper limb of the bow, points (aim: how much that counts); palm is where the blade of the leading hand points, or where the shield looks (ward: how much); both: the free hand is at the string, drawn back so many metres (above).</summary>
@@ -34,7 +35,7 @@ public class SpiritHand
     /// <summary>For effects and checks: 0 the weapons are gone .. 1 they are whole.</summary>
     public float Gathered { get; private set; }
     /// <summary>The sword in the hand behind: the fist, the way of the blade, its point. Then the same of the one in the hand nearer to the enemy, if she has two (Twin).</summary>
-    public Vector3 Grip => edge[0].grip; public Vector3 Way => edge[0].way; public Vector3 Point => Grip + Way * Ahead; public bool Twin => left != null; public Vector3 Grip2 => edge[1].grip; public Vector3 Way2 => edge[1].way; public Vector3 Point2 => Grip2 + Way2 * Long;
+    public Vector3 Grip => edge[0].grip; public Vector3 Way => edge[0].way; public Vector3 Point => Grip + Way * Ahead; public bool Twin => left != null; public Vector3 Grip2 => edge[1].grip; public Vector3 Way2 => edge[1].way;
     /// <summary>The shield of the angel: its middle and where it looks.</summary>
     public Vector3 Middle { get; private set; } public Vector3 Faces { get; private set; }
     /// <summary>Bow: its middle, where the upper limb points and where an arrow goes; the place of the hand at the string, and how far it is drawn, 0 to 1.</summary>
@@ -43,7 +44,7 @@ public class SpiritHand
     /// <summary>Towards the camera that looks at her; nothing said: the camera of the fight.</summary>
     public Vector3 Near;
     /// <summary>Blades or shield have just stopped a blow at this place: they light up for a moment. Met: seconds ago.</summary>
-    public void Meet(Vector3 at) { MetAt = at; Met = 0; } public Vector3 MetAt { get; private set; } public float Met { get; private set; } = 9;
+    public void Meet(Vector3 at) { Met = 0; } public float Met { get; private set; } = 9;
     /// <summary>For the checks: how far a hand is from what it should hold, metres; how deep the blade runs through her own trunk or head.</summary>
     public float Off { get; private set; } public float Pierced => sword == null || Gathered < .5f ? 0 : Mathf.Max(Within(At(Rear, Blade(Rear)), Way), Twin ? Within(At(Lead, left), Way2) : 0);
     /// <summary>For the checks: where the pose wants the blade or the upper limb of the bow to point, and how far the wrist and the grip in the fist are turned for it, degrees.</summary>
@@ -90,16 +91,10 @@ public class SpiritHand
         h.hand.rotation = Quaternion.Slerp(before, full * h.rest, share);
     }
     /// <summary>The arm brings the wrist to this place; the elbow stays on its side.</summary>
-    static void Reach(Hand h, Vector3 goal)
-    {
-        Transform a = h.upper, b = h.lower, c = h.hand; float x = Vector3.Distance(a.position, b.position), y = Vector3.Distance(b.position, c.position); var to = goal - a.position; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(x - y) + .02f, (x + y) * .998f); to = to.normalized;
-        var hint = Vector3.ProjectOnPlane(b.position - a.position, to); hint = hint.sqrMagnitude > 1e-6f ? hint.normalized : Vector3.ProjectOnPlane(Vector3.down, to).normalized; float k = Mathf.Clamp((x * x + d * d - y * y) / (2 * x * d), -1, 1); var joint = to * (k * x) + hint * (Mathf.Sqrt(1 - k * k) * x);
-        a.rotation = Quaternion.FromToRotation(b.position - a.position, joint) * a.rotation; b.rotation = Quaternion.FromToRotation(c.position - b.position, a.position + to * d - b.position) * b.rotation;
-    }
+    static void Reach(Hand h, Vector3 goal) => RapierHand.Bend(h.upper, h.lower, h.hand, goal, h.lower.position - h.upper.position, true);
 
-    // For each joint, on top of the one before, the turn against the open right hand, in the axes of her body as she stands (as in RapierHand.cs); the left hand has the mirror image.
-    static Quaternion Curl(float degrees) => Quaternion.AngleAxis(-degrees, Vector3.forward); static Quaternion Thumb(float across, float roll) => Quaternion.AngleAxis(across, Vector3.up) * Quaternion.AngleAxis(roll, Vector3.right);
-    static readonly Quaternion[] Closed = { Thumb(26, 24), Thumb(30, 0), Thumb(26, 0), Curl(72), Curl(72), Curl(50) }, Hooked = { Thumb(18, 20), Thumb(20, 0), Thumb(16, 0), Curl(30), Curl(74), Curl(40) }, Flat = { Thumb(4, 4), Thumb(4, 0), Thumb(4, 0), Curl(5), Curl(8), Curl(6) }, Loose = { Thumb(12, 12), Thumb(14, 0), Thumb(10, 0), Curl(26), Curl(32), Curl(18) };
+    // For each joint, on top of the one before, the turn against the open right hand, in the axes of her body as she stands (Curl, Thumb and Closed are RapierHand's); the left hand has the mirror image.
+    static readonly Quaternion[] Hooked = { Thumb(18, 20), Thumb(20, 0), Thumb(16, 0), Curl(30), Curl(74), Curl(40) }, Flat = { Thumb(4, 4), Thumb(4, 0), Thumb(4, 0), Curl(5), Curl(8), Curl(6) }, Loose = { Thumb(12, 12), Thumb(14, 0), Thumb(10, 0), Curl(26), Curl(32), Curl(18) };
     void Fingers(Hand h, bool left, float share)
     {
         if (share <= 0) return; var stands = Frame(h); var turn = Quaternion.identity; float rest = Mathf.Clamp01(1 - h.close - h.hook - h.open);
@@ -192,17 +187,17 @@ public class SpiritHand
             {
                 var t = Blade(h); var at = At(h, t); var turn = h.hand.rotation * t.held; var way = turn * Quaternion.Inverse(t.rest) * Vector3.forward;
                 if (g > 0) { var up = Above(at, way); turn = Quaternion.FromToRotation(way, up) * turn; way = up; }
-                Put(t, h, at, turn, g); e.grip = at; e.way = way;
+                Put(t, at, turn, g); e.grip = at; e.way = way;
             }
             Lies(Rear, edge[0]); if (left != null) Lies(Lead, edge[1]);
             if (shield != null) { Faces = World(edge[1].now); Middle = At(Lead, shield) + Faces * Off__; float low = root.position.y + SpiritArt.ShieldFar + Clear; if (Middle.y < low) Middle += Vector3.up * (low - Middle.y); }
         }
-        if (bow != null) { Bow = At(Lead, bow); var turn = Lead.hand.rotation * bow.held; Arrow = Aims(Lead); Upper = Limbs(Lead); if (both <= 0) Nock = Bow - Arrow * String; Put(bow, Lead, Bow, turn, g); }
+        if (bow != null) { Bow = At(Lead, bow); var turn = Lead.hand.rotation * bow.held; Arrow = Aims(Lead); Upper = Limbs(Lead); if (both <= 0) Nock = Bow - Arrow * String; Put(bow, Bow, turn, g); }
         Met += beat; if (Holds_ == Arms.Own) { Spirits.Keep(this, beat, Near == Vector3.zero ? FollowCam.Near : Near); return; }          // what they are made of (Spirits.cs)
         if (Gathered <= 0) return; if (Holds_ == Arms.Spear) { SpiritArt.HoldSpear(Grip, Way, g); SpiritArt.HoldShield(Middle, Faces, g, Mathf.Clamp01(1 - Met / Lit)); } else if (Holds_ == Arms.Bow) SpiritArt.HoldBow(Bow, Upper, Arrow, Nock, Drawn, g);
     }
     const float Off__ = .12f, Lit = .45f;          // metres from the fist to the middle of the shield; seconds it is brighter after a blow
-    static void Put(Thing t, Hand h, Vector3 at, Quaternion turn, float gathered) { if (!t.bone) return; t.bone.SetPositionAndRotation(at, turn); t.bone.localScale = Vector3.one * (Mathf.Max(.001f, gathered) * t.full * t.size / Mathf.Max(.01f, t.bone.parent.lossyScale.x)); }
+    static void Put(Thing t, Vector3 at, Quaternion turn, float gathered) { if (!t.bone) return; t.bone.SetPositionAndRotation(at, turn); t.bone.localScale = Vector3.one * (Mathf.Max(.001f, gathered) * t.full * t.size / Mathf.Max(.01f, t.bone.parent.lossyScale.x)); }
 
     // ---- her own body
 

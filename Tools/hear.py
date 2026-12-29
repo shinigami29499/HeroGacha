@@ -1,6 +1,7 @@
 """Measures sounds, for somebody who cannot listen. What it says about taste: nothing.
 
   hear.py effects [<folder of wav>]        a table: length, loudness as a phone plays it, peak, attack, brightness, share of each band; what stands out is marked
+  hear.py check [<folder of wav>]          clipping, offset, click at the start, cut tail, true peak, level between the recordings of one sound
   hear.py music <file>...                  loudness over the whole (LUFS), its range, true peak, the seam of the loop, share of each band, mono fold
   hear.py mask <music file> [<level dB>]   how far each effect stands above the music in the band where it is strongest
   hear.py picture <out.png> <file>...      spectrograms below each other
@@ -86,6 +87,22 @@ def effects(folder):
         if len(v) > 1 and max(b) / max(min(b), 1) < 1.05: print("  " + k)
 
 
+def check(folder):
+    """Faults a machine can find in every file: clipping, offset, a click at the start, a cut tail, recordings of one sound that differ too much in level."""
+    kinds, bad = {}, []
+    for f in sorted(folder.glob("*.wav")):
+        x, rate = load(f); y = x.mean(1); top = max(np.abs(y).max(), 1e-9); r = one(f); why = []
+        if (np.abs(x) > .999).sum() > 2: why.append("clipped")
+        if r["peak"] > -.9: why.append(f"true peak {r['peak']:.1f} dB")
+        if abs(y.mean()) > .005: why.append("offset")
+        if np.abs(x[0]).max() > .01: why.append("click at the start")
+        if np.sqrt(np.mean(y[-int(.004 * rate):] ** 2)) > .03 * top: why.append("tail cut off")
+        if why: bad.append(f"{f.stem}: {', '.join(why)}")
+        kinds.setdefault(f.stem.rsplit("-", 1)[0], []).append(r["loud"])
+    bad += [f"{k}: its recordings differ by {max(v) - min(v):.1f} dB" for k, v in kinds.items() if max(v) - min(v) > 3]
+    print("\n".join(bad) or "all files ok"); print(f"{sum(map(len, kinds.values()))} files checked, {len(bad)} faults")
+
+
 def seam(x, rate):
     y = x.mean(1); jump = abs(y[0] - y[-1]); steps = np.abs(np.diff(y)); n = rate // 20; parts = np.array([db(np.mean(y[i:i + n] ** 2)) for i in range(0, len(y) - n, n)]); at = db(np.mean(np.concatenate([y[-n // 2:], y[:n // 2]]) ** 2))
     return f"seam: step larger than {100 * np.mean(steps <= jump):.1f} % of all, loudness there {at:.1f} dB, louder than {100 * np.mean(parts <= at):.0f} % of the loop"
@@ -122,6 +139,7 @@ def picture(out, files):
 if __name__ == "__main__":
     what, *rest = sys.argv[1:] or [""]
     if what == "effects": effects(Path(rest[0]) if rest else SOUNDS)
+    elif what == "check": check(Path(rest[0]) if rest else SOUNDS)
     elif what == "music": music(rest)
     elif what == "mask": mask(rest[0], float(rest[1]) if len(rest) > 1 else 0)
     elif what == "picture": picture(rest[0], rest[1:])
