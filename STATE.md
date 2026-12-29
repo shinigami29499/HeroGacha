@@ -15,6 +15,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | --- | --- |
 | Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19` | Join compiled; Unity checks next. At most two editors |
 | Outline trial, a worker of the coordinator (owner: "Try it, show me"), branch `worktree-agent-a031b340bcd050975`, log `Teams/work/outline-trial.md` there | Before and after pictures only, nothing in 1.30. Uses one editor |
+| Improvement lead, `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` (owner: "assign a project improvement lead") | Disk, memory, cleanup script, faster checks. Never runs `clean.py --delete` |
 
 **Out:** 1.29 (build 35), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
 
@@ -43,6 +44,7 @@ Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions" (rele
 
 ## Waiting for the owner
 
+- The first real run of `.claude/scripts/clean.py --delete` (about 90 GB, cannot be undone).
 - "Unquiet motion": the monsters or the plain grey body?
 - A try of 1.29 on the phone, the new healing sound included.
 - Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life; was the war that took Lin's family between the two kingdoms?
