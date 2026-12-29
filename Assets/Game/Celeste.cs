@@ -120,10 +120,10 @@ public class Celeste
         return n;
     }
     /// <summary>The nearest place on the court that is Flee metres from every enemy; if there is none, the one with the most room. Nobody else stands on it.</summary>
-    public static Vector3 Refuge(Fighter self)
+    public static Vector3 Refuge(Fighter self, float least = FleeLeast, float farthest = FleeMost)
     {
         var from = self.transform.position; var best = from; float most = float.MinValue;
-        for (float far = FleeLeast; far <= FleeMost + .01f; far += .5f) for (int i = 0; i < 24; i++)
+        for (float far = least; far <= farthest + .01f; far += .5f) for (int i = 0; i < 24; i++)
         {
             float a = i * Mathf.PI / 12, room = 99; bool taken = false; var p = from + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * far; if (Mathf.Abs(p.x) > Fighter.Edge - .8f || p.z > Fighter.Back - .3f || p.z < Fighter.Front_ + .3f) continue;
             foreach (var f in Fighter.All) { if (f == self || !f || !f.Alive) continue; var d = f.transform.position - p; d.y = 0; if (f is Foe) room = Mathf.Min(room, d.magnitude); else taken |= d.sqrMagnitude < .64f; }
