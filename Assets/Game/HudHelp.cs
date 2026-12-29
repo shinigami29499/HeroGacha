@@ -90,7 +90,7 @@ public partial class Hud
     }
 
     /// <summary>The way from the page of a hero: a round button left of the team positions.</summary>
-    void HelpButton(RectTransform all) { var r = At(all, 1386, 28, 64, 64); Flat(r, Color.white).Capsule(32); Flat(At(r, 0, 0, 64, 64), Hair).Capsule(32).Line(1.5f); Word(At(r, 0, 0, 64, 64), "?", 34, Fire, TextAnchor.MiddleCenter, true, false); var tap = At(r, 64 + 18 - Finger, -28, Finger, Finger); places["helphero"] = tap; OnTap(Flat(tap, Clear), () => Open("help")); }
+    void HelpButton(RectTransform all) { var r = At(all, 1386, 28, 64, 64); Flat(r, Color.white).Capsule(32); Word(At(r, 0, 0, 64, 64), "?", 34, Fire, TextAnchor.MiddleCenter, true, false); var tap = At(r, 64 + 18 - Finger, -28, Finger, Finger); places["helphero"] = tap; OnTap(Flat(tap, Clear), () => Open("help")); }
 
     void Help()
     {
@@ -153,7 +153,7 @@ public partial class Hud
             {
                 int e = k; bool picked = k == helpEntry;
                 var item = TreeItem(list, row++, 40, picked, "entry" + k, () => { if (e != helpEntry || helpPart != 0) HelpGo(helpAt, e, 0, false); });
-                if (picked) Flat(At(item, 0, 12, 8, TreeRow - 32), Fire);
+                if (picked) Flat(At(item, 12, 22, 6, TreeRow - 52), Fire).Capsule(3);
                 Word(At(item, 30, 0, TreeWide - 70, TreeRow - 8), Break(one_.cards[k].title, TreeWide - 100, 30), 30, picked ? Color.white : Ink, thick: true, dark: false);
             }
         }
@@ -163,7 +163,7 @@ public partial class Hud
     RectTransform TreeItem(RectTransform list, int row, float indent, bool picked, string place, Action act)
     {
         var r = At(list, 0, row * TreeRow, TreeWide, TreeRow); places[place] = r; var plate = At(r, indent, 4, TreeWide - indent, TreeRow - 8);
-        Flat(plate, picked ? Ink : Color.white).Round(12); if (!picked) Flat(At(plate, 0, 0, TreeWide - indent, TreeRow - 8), Hair).Round(12).Line(1.5f);
+        Flat(plate, picked ? Ink : Color.white).Round(22);
         var tap = Flat(At(r, indent, 0, TreeWide - indent, TreeRow), Clear); OnTap(tap, act); tap.GetComponent<Tap>().late = true; return plate;
     }
 
@@ -212,7 +212,7 @@ public partial class Hud
         for (int i = 0; i < shown.Count; i++)
         {
             int n = shown[i]; var part = n > 0 ? card.parts[n - 1] : card.main; var r = At(on, CardLeft + i * (w + 20), y, w, SmallHigh); places["part" + n] = r;
-            Flat(r, Color.white).Round(14); Flat(At(r, 0, 0, w, SmallHigh), Hair).Round(14).Line(1.5f);
+            Flat(r, Color.white).Round(24);
             Word(At(r, 22, 14, w - 40, 44), n > 0 ? part.title : card.title, 30, Ink, thick: true, dark: false);
             var say = HelpLay(n > 0 ? part.line : part.effect.Count > 0 ? part.effect[0].text : "", part.job, w - 40, 23, false); HelpDraw(r, say, 22, 68); if (68 + say.high > SmallHigh) helpSpill.Add($"small card {part.title}: too high");
             OnTap(Flat(At(r, 0, 0, w, SmallHigh), Clear), () => HelpGo(helpAt, helpEntry, n, false));

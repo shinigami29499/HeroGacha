@@ -3,16 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The pause menu and the end of a run: light paper, straight cut corners, dark letters, orange for what is meant, the soft fight behind.</summary>
+/// <summary>The pause menu and the end of a run: soft shapes, orange for what is meant, the soft fight behind.</summary>
 public partial class Hud
 {
     /// <summary>The soft picture of the fight and a light panel in the middle of it.</summary>
     RectTransform Panel(string name, float w, float h, string title, out Slab back)
     {
-        var r = Whole(pages, name); back = Draw(Whole(r, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.62f, .66f, .74f)); back.raycastTarget = true; var p = Box(r, Mid, 0, 0, w, h); Flat(At(p, 0, 0, w, h), new Color(0, 0, .04f, .55f)).Round(14).Soft(46); Flat(At(p, 0, 0, w, h), Paper).Round(14).Foot(new Color(.86f, .87f, .89f)); Flat(At(p, 12, 12, w - 24, h - 24), A(Hair, .55f)).Round(9).Line(1.5f);
-        foreach (var (x, y) in new[] { (0f, 0f), (1f, 0f), (0f, 1f), (1f, 1f) }) Flat(At(p, 22 + (w - 50) * x, 22 + (h - 50) * y, 6, 6), Hair).Cut(3);
-        // A dark head with an orange edge, so that the light panel does not stand there all pale.
-        Flat(At(p, 12, 12, w - 24, 88), Ink).Round(10); Flat(At(p, 12, 100, w - 24, 5), Fire); Flat(At(p, 12, 105, 90, 5), Ink); Word(At(p, 0, 32, w, 48), title, 38, Color.white, TextAnchor.MiddleCenter, true, false); return p;
+        var r = Whole(pages, name); back = Draw(Whole(r, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.62f, .66f, .74f)); back.raycastTarget = true; var p = Box(r, Mid, 0, 0, w, h); Flat(At(p, 0, 0, w, h), new Color(0, 0, .04f, .55f)).Round(28).Soft(46); Flat(At(p, 0, 0, w, h), Paper).Round(28).Foot(new Color(.86f, .87f, .89f));
+        Flat(At(p, w / 2 - 36, 96, 72, 5), Fire).Capsule(2.5f); Word(At(p, 0, 32, w, 56), title, 44, Ink, TextAnchor.MiddleCenter, true, false); return p;
     }
 
     /// <summary>A cog: the sheet of the signs has no free field, so it is built of a ring and eight round teeth.</summary>
@@ -24,7 +22,7 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the pause menu
 
-    /// <summary>A light card as high as the screen at the right, under the right thumb (drawing A of 28 December 2026): where to go as large tiles, what is done now and then as small ones, Resume at the foot under the thumb.
+    /// <summary>At the right, under the right thumb, straight on the soft picture of the fight, which darkens towards that side: where to go as large tiles, what is done now and then as small ones, Resume at the foot under the thumb.
     /// The fight, made soft, stays seen at the left, with the version and the notice of a new one.</summary>
     void Menu()
     {
@@ -34,8 +32,7 @@ public partial class Hud
         float unit = PageH / Screen.height, wide = Screen.width * unit; var safe = Screen.safeArea; float left = Mathf.Max(40, safe.xMin * unit + 16), right = Mathf.Max(40, (Screen.width - safe.xMax) * unit + 16);
         float w = Mathf.Clamp(wide - left - right - 500, 900, 1060), inner = w - 60;
         var p = Box(r, new Vector2(1, .5f), -right, 0, w, high, new Vector2(1, .5f));
-        Flat(At(p, 0, 8, w, high), new Color(0, 0, .04f, .5f)).Round(24).Soft(40); Flat(At(p, 0, 0, w, high), Paper).Round(24).Foot(new Color(.86f, .87f, .89f));
-        Flat(At(p, 14, 14, w - 28, 124), Ink).Round(16); Flat(At(p, 14, 138, w - 28, 6), Fire);
+        var shade = Box(r, new Vector2(1, .5f), 0, 0, right + w + 260, PageH, new Vector2(1, .5f)); Flat(shade, A(Night, 0)).Far(A(Night, .74f)).Ramp(0, .45f); shade.SetSiblingIndex(p.GetSiblingIndex());
         Word(At(p, 50, 28, 400, 58), "Paused", 48, Color.white, thick: true, dark: false); menuSub = Word(At(p, 50, 88, 500, 36), "", 28, Pale, dark: false); NewsWay(p, w - 280, 44, 240, 68); HomeWay(p, w - 280 - 130, 44, 68);
         NewNotice("pause", menu, Vector2.zero, Vector2.zero, new Vector2(left, 40), Mathf.Min(1140, wide - left - right - w - 20));
         Word(At(r, left + 8, 40, 600, 36), Updates.Installed, 26, Pale);
@@ -54,7 +51,7 @@ public partial class Hud
         float small = (inner - (row.Count - 1) * 13) / row.Count;
         for (int i = 0; i < row.Count; i++)
         {
-            var (name, face, text, note, act) = row[i]; var t = MenuTile(usual, i * (small + 13), 0, small, Low_, name, act, Color.white, 14, out _);
+            var (name, face, text, note, act) = row[i]; var t = MenuTile(usual, i * (small + 13), 0, small, Low_, name, act, Color.white, 24, out _);
             float x = (small - 80) / 2; if (face != null) face(t, x); else skyNow = At(t, 0, 0, small, Low_);
             if (text == "") continue; Word(At(t, 0, note == "" ? 102 : 88, small, 38), text, 30, Ink, TextAnchor.MiddleCenter, true, false); if (note != "") Word(At(t, 0, 122, small, 28), note, 22, Lead, TextAnchor.MiddleCenter, dark: false);
         }
@@ -63,7 +60,7 @@ public partial class Hud
         var plates_ = new Slab[5]; var marks = new RectTransform[5]; var words = new Text[5]; float one_ = (inner - 4 * 13) / 5;
         for (int i = 0; i < 5; i++)
         {
-            int k = i; var t = MenuTile(skies, i * (one_ + 13), 0, one_, Low_, "weather" + i, () => { if (k != Weather.Kind) { Weather.Set(k); Change(); Pick(); } Skies(false); }, Color.white, 14, out plates_[i]);
+            int k = i; var t = MenuTile(skies, i * (one_ + 13), 0, one_, Low_, "weather" + i, () => { if (k != Weather.Kind) { Weather.Set(k); Change(); Pick(); } Skies(false); }, Color.white, 24, out plates_[i]);
             marks[i] = At(t, 0, 0, one_, Low_); words[i] = Word(At(t, 0, 102, one_, 38), Weather.Names[i], 28, Ink, TextAnchor.MiddleCenter, true, false);
         }
         void Pick()
@@ -81,7 +78,7 @@ public partial class Hud
 
         void Big(int i, string sign, string text, string note, string name, Action act)
         {
-            var t = MenuTile(p, 30 + i * (big + 20), 174, big, 330, name, act, Color.white, 18, out _); Sign(At(t, 30, 30, 84, 84), sign, Fire);
+            var t = MenuTile(p, 30 + i * (big + 20), 174, big, 330, name, act, Color.white, 28, out _); Sign(At(t, 30, 30, 84, 84), sign, Fire);
             int size = (int)Mathf.Min(44, 44 * (big - 44) / Wide(text, 44)); Word(At(t, 30, note == "" ? 246 : 220, big - 40, 60), text, size, Ink, thick: true, dark: false); if (note != "") Word(At(t, 30, 274, big - 40, 34), note, 26, Lead, dark: false);
         }
     }

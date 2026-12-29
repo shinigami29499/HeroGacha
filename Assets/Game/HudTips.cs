@@ -72,8 +72,8 @@ public partial class Hud
     {
         if (!tips)
         {
-            tips = Sheet("Tips", 5); var all = Whole(tips.transform, "All"); tipFade = all.gameObject.AddComponent<CanvasGroup>(); tipFade.blocksRaycasts = false; tipFrame = At(all, 0, 0, 10, 10); Flat(tipFrame, Amber).Cut(14).Line(5);
-            tipAt = At(all, 0, 0, TipWide, 100); Flat(Whole(tipAt, "Plate"), new Color(.09f, .09f, .13f, .97f)).Cut(12); var bar = Whole(tipAt, "Bar"); bar.anchorMax = new Vector2(0, 1); bar.sizeDelta = new Vector2(8, 0); bar.pivot = new Vector2(0, .5f); bar.anchoredPosition = Vector2.zero; Flat(bar, Amber);
+            tips = Sheet("Tips", 5); var all = Whole(tips.transform, "All"); tipFade = all.gameObject.AddComponent<CanvasGroup>(); tipFade.blocksRaycasts = false; tipFrame = At(all, 0, 0, 10, 10); Flat(tipFrame, Amber).Round(24).Line(4);
+            tipAt = At(all, 0, 0, TipWide, 100); Flat(Whole(tipAt, "Plate"), new Color(.09f, .09f, .13f, .94f)).Round(24);
             tipText = Word(At(tipAt, 34, 20, TipWide - 62, 60), "", 30, Color.white, TextAnchor.UpperLeft, true, false, true);
         }
         tips.gameObject.SetActive(true); tipFade.alpha = 0; tipText.text = words; float high = tipText.preferredHeight; tipText.rectTransform.sizeDelta = new Vector2(TipWide - 62, high); var size = new Vector2(TipWide, high + 44); tipAt.sizeDelta = size;
