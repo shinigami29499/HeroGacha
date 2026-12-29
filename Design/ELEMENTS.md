@@ -42,3 +42,7 @@ In the endless fight every round has one element, in the order fire, ice, water,
 - `Kit.element` is the element of a hero, `Fighter.Element` that of anybody in the fight, `Elements.Beats`, `Fears` and `Sign` the rule, `Elements.Edge` the number.
 - **Interface:** the element of a hero is now `Kit.element`; `Hud.Element(Kit)` still goes by names and shows fire for Isveig, Severine and Nashira. Needed: signs for ice and dark, the sign of an enemy beside its health bar, both elements of a fight on the page before it, and what beats what on the hero page and in the help.
 - **UI writer:** the words for the rule. Working words: strong, weak.
+
+## The 102 chapters
+
+The Story lead chose the elements of all 102 fights: `Design/story/FIGHT-ELEMENTS.md` on `claude/upbeat-tereshkova-a85563` (`bb341c07`), C# lines in the order of the chapters. They replace the eight lines of `Elements.Fights` in the same step as the new chapters come in, before the strength of the chapters is measured again. Not earlier: they belong to other fights than the eight of today.

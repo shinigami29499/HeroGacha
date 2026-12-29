@@ -12,7 +12,7 @@ public static class HitCheck
     static int waiting, strange; static Hits.Mark newest, found; static Fighter wanted; static string wish; static int struck;          // wanted, wish: whose blow of which name the check waits for; the first sign of it is found, however many others strike in the same picture
     static readonly HumanBodyBones[] Bones = { HumanBodyBones.Hips, HumanBodyBones.Chest, HumanBodyBones.Head, HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm };
 
-    public static void Begin() { kinds.Clear(); waiting = strange = 0; Hits.Gone = 0; Fighter.Landed = Landed; Hits.Made = Made; }
+    public static void Begin() { kinds.Clear(); waiting = strange = 0; Hits.Gone = 0; Fighter.Landed -= Landed; Fighter.Landed += Landed; Hits.Made -= Made; Hits.Made += Made; }
 
     static string Name(Fighter by, Fighter who, in Fighter.Strike s)
     {
@@ -68,7 +68,7 @@ public static class HitCheck
             if (name[0] != '(') { landed += k.landed; shown += k.shown; }
             log.WriteLine($"hits, {name}: landed {k.landed}, shown {k.shown} {Say(k.landed == k.shown)}, up to {k.wide:0.00} m wide for {k.life:0.00} s, at most {k.far:0.00} m from the body {Say(k.far < .55f)}, covers up to {k.part * 100:0} % of the body {Say(k.fits)}");
         }
-        log.WriteLine($"hits in all: landed {landed}, shown {shown} {Say(landed == shown && landed > 0)}, gave way early {Hits.Gone}, signs without a blow {strange} {Say(strange == 0)}"); Fighter.Landed = null; Hits.Made = null;
+        log.WriteLine($"hits in all: landed {landed}, shown {shown} {Say(landed == shown && landed > 0)}, gave way early {Hits.Gone}, signs without a blow {strange} {Say(strange == 0)}"); Fighter.Landed -= Landed; Hits.Made -= Made;
     }
 
     /// <summary>Six kinds one by one, each with a picture and the change of brightness, then far too many at once. About 15 s.</summary>

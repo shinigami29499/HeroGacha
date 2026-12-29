@@ -8,11 +8,11 @@ public static class Amounts
     public static readonly bool Lielle = LielleMoves.OwnBody;
     /// <summary>Evamor is in the game, by the same rule: her two bodies decide it (Hero.OwnBodies).</summary>
     public static readonly bool Evamor = Hero.OwnBodies;
-    /// <summary>Isveig, the second warrior, is in the game. False until her body has moves of its own (Motion); then every player gets her like the others.</summary>
-    public static readonly bool Frost = false;
-    /// <summary>Severine, the first knight, is in the game. The same rule.</summary>
-    public static readonly bool Severine = false;
-    /// <summary>Nashira, the first mage, is in the game. The same rule.</summary>
+    /// <summary>Isveig, the second warrior, is in the game, by the same rule: her own body decides it (Hero.FrostBody), and Motion switches that on together with her moves.</summary>
+    public static readonly bool Frost = Hero.FrostBody;
+    /// <summary>Severine, the first knight, is in the game. The same rule (Hero.KnightBody).</summary>
+    public static readonly bool Severine = Hero.KnightBody;
+    /// <summary>Nashira, the first mage, is in the game. Off by hand until her body has moves of its own: her body is on already, so that it can be looked at.</summary>
     public static readonly bool Nashira = false;
     /// <summary>A hero of whom only one can stand in a team: Evamor, because she brings two bodies.</summary>
     public static bool Single(Job hero) => hero == Job.Supporter;
