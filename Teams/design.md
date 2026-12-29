@@ -1,6 +1,6 @@
 # Design team (lead note)
 
-Held by: Claude Code session "Design team lead" (desktop app), branch `claude/design-lead-3-396d51`, folder `E:/Project/HeroGacha/.claude/worktrees/bold-gagarin-c4ab73`, under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`, since 28 December 2026 (evening), from orca_session_id:45518e5c-5a75-43e3-82ed-96650d40f5ce.
+Held by: Orca session "Design lead", `orca_session_id:3afc05f5-9ee3-4bb2-b323-b7454c4fa794`, branch `claude/design-lead-4`, folder `E:/Project/HeroGacha/.claude/worktrees/design-lead-4`, under the main session `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`, since 29 December 2026, 08:40, from the Claude app session on `claude/design-lead-3-396d51`.
 
 Lead: Design team lead. Area: card and character art, 3D models, their moves and cloth. Write Celestia in prose; file, folder, session and code names stay. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`. Fight lead: `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00`; interface lead: `local_e412d9c7-48c9-4f76-b998-13e12002f268`.
 
@@ -10,6 +10,7 @@ Lead: Design team lead. Area: card and character art, 3D models, their moves and
 
 | Task | Where | Status | Next step |
 | --- | --- | --- | --- |
+| **New cards of Evamor and Nashira** (owner, 29 December 2026, on all five side by side: "Now u see evamore and nashira need update right?") | `D:\AnimeArt\HeroGacha\cards-redraw-2026-12-29\`: `helper-1.md` (limits and prompts), `run.sh`, `ref\`, results in `seen\` and `tried\`; Flow projects "Hero Gacha - Evamor" and "- Mage" | at work: cut at the knee at the size of the other heroes, plain silver grey for Evamor, plain night violet with a thin circle of stars for Nashira, clean lines and flat shading. Nothing in the game is replaced | look at the results, cut to 5:7, one picture of all five to `Design/cards/waiting/`, `merge_ready` to the main session |
 | Lin's and Lielle's still cards | `Assets/Art/lin/card.png`, `Assets/Art/lielle/card.png`, cuts in `Tools/cards.py` | in the project at 5:7 (668 x 936), handed to the interface lead; screen copies, not full size; not seen in Unity | interface lead builds the 5:7 screens; full-size files when Flow can be reached |
 | Lin's card, approved by the owner ("lin good") | `Assets/Art/lin/card.png`, `Assets/UI/Resources/Cards/lin/` | in the game files; screen copy; not seen in Unity | release lead joins it; face, skill and dragon art follow |
 | Celestia's card B, picked by the owner ("b is good. ship") | `Assets/Art/celeste/card.png`, `Assets/UI/Resources/Cards/celeste/` | in the game files; still card, her loop is removed; screen copy; not seen in Unity | release lead joins it |
