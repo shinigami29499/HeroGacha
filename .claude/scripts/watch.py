@@ -6,7 +6,7 @@
     python -I .claude/scripts/watch.py stop
 
 "start" leaves a hidden program running that outlives the chat's command. It says nothing until something is low:
-free memory at or under --ram GB (three minutes in a row), or credit left at or under --credit percent of the
+available physical memory or commit headroom at or under --ram GiB (three minutes in a row), or credit left at or under --credit percent of the
 limits of --tool, as Orca reports them (Orca has to be open). Then it keeps the warning for "status" and "wait"
 and shows one silent Windows notification. It stops no program. It ends by itself after a day. Windows.
 """
@@ -50,7 +50,7 @@ def alive(state):
 
 class Memory(ctypes.Structure):
     _fields_ = [('length', ctypes.c_ulong), ('load', ctypes.c_ulong)] + [
-        (name, ctypes.c_ulonglong) for name in ('total', 'free', 'commit_total', 'commit_free', 'virtual', 'virtual_free', 'extended')]
+        (name, ctypes.c_ulonglong) for name in ('total', 'available', 'commit_total', 'commit_available', 'virtual', 'virtual_free', 'extended')]
 
 
 def memory():
@@ -58,7 +58,11 @@ def memory():
     m.length = ctypes.sizeof(m)
     if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)):
         raise OSError('the memory cannot be read')
-    return round(min(m.free, m.commit_free) / 2**30, 1)
+    return m.available / 2**30, m.commit_available / 2**30
+
+
+def memory_text(available, commit, floor):
+    return f"{available:.1f} GiB RAM available, {commit:.1f} GiB commit headroom (floor {floor:g} GiB)"
 
 
 def credit(tool):
@@ -92,15 +96,17 @@ def run():
         warnings = state.setdefault('warnings', {})
         new = []
         try:
-            state['ram'] = memory()
-            low = low + 1 if state['ram'] <= state['ram_floor'] else 0
+            available, commit = memory()
+            floor = state['ram_floor']
+            headroom = min(available, commit)
+            low = low + 1 if headroom <= floor else 0
             if low >= 3 and 'ram' not in warnings:
-                warnings['ram'] = f"LOW MEMORY: {state['ram']} GB free (floor {state['ram_floor']:g}). Close idle sessions; start nothing heavy."
+                warnings['ram'] = f"LOW MEMORY: {memory_text(available, commit, floor)}. Close idle sessions; start nothing heavy."
                 new.append(warnings['ram'])
-            elif state['ram'] > state['ram_floor'] + 1:
+            elif headroom > floor + 1:
                 warnings.pop('ram', None)
         except OSError:
-            state['ram'] = None
+            low = 0
         if time.time() >= next_credit:
             next_credit = time.time() + 300
             try:
@@ -127,8 +133,16 @@ def report(state):
     if not alive(state):
         return 'No watch is running.'
     left = 'not readable (Orca closed, or no figures for this tool)' if state.get('credit') is None else f"{state['credit']:.0f}% left"
-    line = f"Watching: {state.get('ram', '?')} GB memory free (floor {state['ram_floor']:g}), {state['tool']} credit {left} (floor {state['credit_floor']:g})."
-    return ' '.join([line] + list(state.get('warnings', {}).values()))
+    floor = state['ram_floor']
+    try:
+        available, commit = memory()
+        ram = memory_text(available, commit, floor)
+        if min(available, commit) <= floor:
+            ram = 'LOW MEMORY: ' + ram
+    except OSError as error:
+        ram = f"RAM status unavailable: {error}"
+    line = f"Watching: {ram}; {state['tool']} credit {left} (floor {state['credit_floor']:g})."
+    return ' '.join([line] + [message for key, message in state.get('warnings', {}).items() if key != 'ram'])
 
 
 def option(name, fallback):

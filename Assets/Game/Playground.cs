@@ -129,11 +129,12 @@ public static partial class Playground
                 Tab("Defense"); Move("Only evade", OnlyEvade); Move("Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star)); Light();
                 Poses();
                 break;
-            case Job.Supporter:          // Eva is the star, Mor the ally; what one of them does alone needs the other one down for a while
-                Skill(1, Scales); Skill(3, Circle); Skill(0, Shadow); Skill(2, () => Alone_(false, _ => { }, .8f));
-                Tab("Alone", "Eva"); Move(Kit.Eva.Active.name, () => Alone_(false, h => h.AskSpirit(), 3)); Move(Kit.Eva.Ultimate.name, () => Alone_(false, Calls, 1.5f));
-                head = "Mor"; Move(Kit.Mor.Active.name, () => Alone_(true, h => h.AskSpirit(), 3)); Move(Kit.Mor.Ultimate.name, () => Alone_(true, Calls, 1.5f));
-                Tab("Actions", "Eva"); Move("Attack 1", () => Blows(5)); head = "Mor"; Move("Arrows", Arrows);
+            case Job.Supporter:          // Eva is the star, Mor the ally; a true form needs the other one down for a while
+                Tab("Eva"); Skill(0, Dash); Skill(1, Shadow); Skill(2, () => Struck(Hero.Fate.Parry)); Skill(3, () => Calls(0));
+                Tab("Mor"); var her = Kit.MorPair; Move(her.First.name, () => Arrows(Hero.MarkEvery + 1)); Move(her.Other.name, () => Now(_ => Hero.Team[1].AskSlip())); Move(her.Ultimate.name, () => Calls(1));
+                Tab("Wolf"); her = Kit.Wolf; Move(her.First.name, () => Alone_(true, h => Drills(h, 3))); Move(her.Other.name, () => Alone_(true, h => Struck(Hero.Fate.Evade, Foe.Order.Blow, h))); Move(her.Ultimate.name, () => Alone_(true, h => { foreach (var d in dummies) if (d && d.Alive) d.Bleed(h, 4); return Great(h, 0); })); Move(her.Ultimate2.name, () => Alone_(true, h => Great(h, 1)));
+                Tab("Angel"); her = Kit.Spear; Move(her.First.name, () => Alone_(false, h => Swaps(h, 0))); Move(her.Other.name, () => Alone_(false, Bash)); Move(Kit.Bow.Other.name, () => Alone_(false, h => Swaps(h, 4))); Move(her.Ultimate.name, () => Alone_(false, h => Great(h, 0))); Move(her.Ultimate2.name, () => Alone_(false, h => Great(h, 1)));
+                Tab("Actions", "Eva"); Move("Attack 1", () => Blows(5)); head = "Mor"; Move("Arrows", () => Arrows(3));
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;
@@ -188,18 +189,21 @@ public static partial class Playground
     static IEnumerator Ultimate() { Star.Fill(); Star.Ask(); yield return Wait(.3f); }
 
     // Evamor. Eva is the first of the team, Mor the second.
-    static void Calls(Hero h) { h.Fill(); h.Ask(); }
+    static IEnumerator Calls(int who) { yield return Both(1, 1); yield return Great(Hero.Team[who], 0); for (float t = 0; t < 5 && Hero.Team.Exists(h => h.Casting); t += Time.deltaTime) yield return null; yield return Wait(.6f); }
+    /// <summary>Her first or her second ultimate, once she can begin it.</summary>
+    static IEnumerator Great(Hero h, int n) { h.Fill(); for (float t = 0; t < 3 && !h.ReadyFor(n); t += Time.deltaTime) yield return null; h.Ask(n); yield return Wait(.3f); }
+    static IEnumerator Drills(Hero h, int many) { h.Drill(many); for (float t = 0; t < 10 && h.Alive && h.Drilling; t += Time.deltaTime) yield return null; yield return Wait(h.Kit.Far ? 1.2f : .5f); }
+    /// <summary>The angel changes to the bow and shoots so often; without a shot she goes back to the spear.</summary>
+    static IEnumerator Swaps(Hero h, int shots) { h.AskSwap(); yield return Wait(.3f); for (float t = 0; t < 4 && h.Casting; t += Time.deltaTime) yield return null; if (shots > 0) yield return Drills(h, shots); else { yield return Wait(.8f); h.AskSwap(); yield return Wait(.6f); } }
+    static IEnumerator Bash(Hero h) { h.AskBash(Near(h)); yield return Wait(.8f); yield return Drills(h, Hero.GuardEvery + 1); }
     static IEnumerator Both(float eva, float mor) { foreach (var h in Hero.Team) if (!h.Alive) { h.Rise(1, false); yield return Wait(.8f); } Hero.Team[0].Leave(eva); Hero.Team[1].Leave(mor); yield return Wait(.5f); }
-    /// <summary>Eva has more health first, then Mor: the team gets defense, then attack.</summary>
-    static IEnumerator Scales() { yield return Both(.9f, .5f); Star.AskSpirit(); yield return Wait(2.4f); yield return Both(.5f, .9f); Star.AskSpirit(); yield return Wait(1.5f); }
-    static IEnumerator Circle() { yield return Both(.8f, .25f); yield return Ultimate(); yield return Wait(1); }
     /// <summary>A blow at Eva, of which Mor takes a part.</summary>
     static IEnumerator Shadow() { yield return Both(1, 1); yield return Struck(Hero.Fate.None, Foe.Order.Blow, Hero.Team[0]); }
-    static IEnumerator Arrows() { yield return Both(1, 1); var h = Hero.Team[1]; h.Drill(3); for (float t = 0; t < 8 && h.Alive && h.Drilling; t += Time.deltaTime) yield return null; yield return Wait(1.2f); }
-    /// <summary>One of the two falls, the other gets her strength back and shows this, then both stand again.</summary>
-    static IEnumerator Alone_(bool mor, Action<Hero> what, float seconds)
+    static IEnumerator Arrows(int many) { yield return Both(1, 1); yield return Drills(Hero.Team[1], many); }
+    /// <summary>One of the two falls, the other takes her true form and shows this, then both stand again.</summary>
+    static IEnumerator Alone_(bool mor, Func<Hero, IEnumerator> what)
     {
-        yield return Both(1, 1); Hero gone = Hero.Team[mor ? 0 : 1], left = Hero.Team[mor ? 1 : 0]; left.Leave(.5f); yield return Fall(gone); if (!left.Alive) yield break; what(left); yield return Wait(seconds); for (float t = 0; t < 5 && left.Alive && left.Engrossed; t += Time.deltaTime) yield return null;
+        yield return Both(1, 1); Hero gone = Hero.Team[mor ? 0 : 1], left = Hero.Team[mor ? 1 : 0]; yield return Fall(gone); if (!left.Alive) yield break; for (float t = 0; t < 3 && left.Casting; t += Time.deltaTime) yield return null; yield return what(left); for (float t = 0; t < 5 && left.Alive && (left.Engrossed || left.Casting); t += Time.deltaTime) yield return null;
         if (!gone.Alive) gone.Rise(1, false); yield return Wait(.8f);
     }
 

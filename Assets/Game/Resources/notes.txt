@@ -1,3 +1,13 @@
+# 35 1.29 2026-12-29
+- Evamor now fights in a new way: Eva with two swords, Mor with a bow, and each sister has an ultimate of her own.
+- Evamor: when one sister falls, the other takes her true form. Mor becomes a dark wolf, and Eva an angel of light.
+## Heroes
+- Evamor: the sisters share part of every hit and every heal, and both steal life from the enemies they strike.
+- Celestia's robe is now closed, and the skirts of Eva, Mor and Lielle now move with their legs.
+## Screens
+- Story: the one who speaks now shows on a face card beside the words, with a face for the mood.
+- Hero page: health, attack and defense now stand large, and the cost of a level up stands beside its button.
+
 # 34 1.28 2026-12-29
 - Story mode now begins fifty years ago, on the night Lin's village fell, and she fights it alone. Your wins stay.
 - The menus are redrawn to fit your phone, and Heroes and Team are now one screen.

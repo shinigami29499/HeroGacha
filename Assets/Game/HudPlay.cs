@@ -111,12 +111,16 @@ public partial class Hud
         list.sizeDelta = new Vector2(PanelW, Mathf.Max(high, y)); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; Thumb(push, PanelW - 9, 6, Lead); lists_.Add((tab, view, push));
     }
 
+    /// <summary>A skill of Evamor, whichever of her forms has it; null for everything else.</summary>
+    static (Kit kit, Skill skill)? Spirit_(Kit k, Playground.Act a) { if (Forms_(k) is { } forms) foreach (var (_, kit) in forms) foreach (var s in Told(kit)) if (s.name == a.name) return (kit, s); return null; }
+
     /// <summary>One move or skill: its picture, its name, its line and the play button.</summary>
     void MoveRow(RectTransform list, float y, Playground.Act a, Kit k, string board)
     {
         var r = At(list, 0, y, PanelW, RowH); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, RowH - 8), Color.white).Round(20); var bar = Flat(At(r, Margin + 6, 24, 6, RowH - 48), Fire).Capsule(3); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
         var tile = At(r, 28, (RowH - 92) / 2, 92, 92);
-        if (a.skill >= 0) { var s = k.skills[a.skill]; lamp.picture = Draw(tile, null, new Rect(0, 0, 1, 1), Color.white).Cut(10); Late("play", lamp.picture, k, "skill" + a.skill, () => OldSkill(s, 1)); }
+        if (Spirit_(k, a) is { } own) lamp.picture = SpiritTile(tile, 92, own.kit, own.skill, 10);
+        else if (a.skill >= 0) { var s = k.skills[a.skill]; lamp.picture = Draw(tile, null, new Rect(0, 0, 1, 1), Color.white).Cut(10); Late("play", lamp.picture, k, "skill" + a.skill, () => OldSkill(s, 1)); }
         else { Flat(tile, Ink).Cut(10); string sign = MoveSigns.GetValueOrDefault(a.name, "fist"); var mark = Sign(At(tile, 17, 17, 58, 58), sign == "star" ? "supporter" : sign, White); if (sign == "star") mark.part = Star; }
         string name = a.Label.Replace('\n', ' '), line = Line(board, name); int size = 23, rows = RowsOf(line, size); while (rows > 2 && size > 20) rows = RowsOf(line, --size); if (line == "" || rows > 2) mute.Add($"{board}/{name}");
         float step = Sized(size) * 1.24f, top = 4 + (RowH - 8 - 36 - rows * step) / 2; Word(At(r, 138, top, LineW, 34), name, (int)Mathf.Min(29, 29 * LineW / Wide(name, 29)), Ink, thick: true, dark: false);
