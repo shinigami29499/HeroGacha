@@ -1,3 +1,14 @@
+# 37 1.31 2026-12-30
+## Heroes
+- Lin has a new body and face, Lin and Evamor have new cards, and Lielle's rapier now matches her card.
+## Screens
+- The help book, Heroes, hero and pause pages are redone, and you see the enemies before a story fight.
+- Hero pictures now stand still, and Recruit has a View hero button for the hero you are looking for.
+## Fight
+- Smoother fire and water, new effects for Lielle and Eva's angel, and the Fire Dome now breaks the floor.
+- Fixed: the camera after a win, the Playground after a won fight, and Celestia walking into its edge.
+- Settings now has graphics levels to choose from, and characters have a thicker outline.
+
 # 36 1.30 2026-12-30
 - Evamor: the sisters can now stand in different columns, and each takes the bonus of her own.
 - Evamor: the wolf and the angel now have one ultimate each, and a skill that is ready again after 12 s.
