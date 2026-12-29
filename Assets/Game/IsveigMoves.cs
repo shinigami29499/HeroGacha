@@ -46,7 +46,7 @@ public static class IsveigMoves
     static readonly Blow Reaps = new()
     {
         part = Blow.Part.LeadHand, swing = -66,
-        coil = A(H(-.04f, .68f), 14, 26, 24, -12, P(.10f, -.64f, .52f), P(-.3f, -.6f, .8f), P(-.42f, -.10f, .90f), P(.30f, -.42f, .50f), P(-.2f, -.8f, .8f), P(.62f, .20f, .76f), .46f, -.52f, 30),
+        coil = A(H(-.04f, .68f), 14, 26, 24, -12, P(.34f, -.62f, .36f), P(-.2f, -.8f, .6f), P(.16f, -.16f, .97f), P(.30f, -.42f, .50f), P(-.2f, -.8f, .8f), P(.62f, .20f, .76f), .46f, -.52f, 30),
         way = A(H(.12f, .72f), 8, 56, 8, 52, P(.62f, -.36f, .50f), P(-.2f, -.8f, .3f), P(.50f, -.14f, .86f), P(-.10f, -.52f, .62f), P(-.7f, -.5f, .6f), P(-.10f, .10f, .98f), .58f, -.58f, 40),
         hit = A(H(.22f, .74f), 2, 88, -4, 114, P(.92f, .02f, -.18f), P(.1f, -.7f, -.6f), P(.90f, .24f, -.36f), P(-.60f, -.34f, .34f), P(-.9f, .1f, .4f), P(-.90f, -.06f, .42f), .64f, -.62f, 44),
     };
@@ -54,7 +54,7 @@ public static class IsveigMoves
     static readonly Blow Falls = new()
     {
         part = Blow.Part.RearHand, swing = 172,
-        coil = A(H(-.12f, .92f), -12, 62, -30, 64, P(.10f, .92f, -.18f), P(.5f, .1f, -.8f), P(-.70f, .62f, -.36f), P(-.14f, .92f, .26f), P(-.4f, .1f, .9f), P(-.76f, .58f, .30f), .30f, -.42f, 26),
+        coil = A(H(-.12f, .92f), -12, 62, -30, 64, P(.16f, .88f, -.36f), P(.5f, .1f, -.8f), P(-.34f, .82f, -.46f), P(-.16f, .88f, .40f), P(-.4f, .1f, .9f), P(-.52f, .72f, .46f), .30f, -.42f, 26),
         way = A(H(.06f, .80f), 6, 56, 8, 58, P(.56f, .78f, -.18f), P(.5f, .1f, -.8f), P(.50f, .84f, -.20f), P(.46f, .80f, .26f), P(.1f, .1f, .9f), P(.50f, .84f, .20f), .56f, -.54f, 36),
         hit = A(H(.18f, .52f), 32, 52, 54, 52, P(.82f, -.46f, -.20f), P(.2f, -.2f, -1), P(.88f, -.38f, -.28f), P(.78f, -.50f, .22f), P(-.1f, -.2f, 1), P(.88f, -.38f, .28f), .60f, -.60f, 50),
     };
@@ -102,7 +102,7 @@ public static class IsveigMoves
 
     static readonly Pose
         /// <summary>Haul: both axes far back, thrown, and then the whole body against the chains.</summary>
-        Draws = A(H(-.18f, .74f), -6, 74, -14, 82, P(-.10f, .52f, -.76f), P(-.4f, -.2f, -.9f), P(-.80f, .50f, -.34f), P(-.66f, .36f, .48f), P(-.8f, -.2f, .6f), P(-.86f, .42f, .28f), .40f, -.46f, 8),
+        Draws = A(H(-.18f, .74f), -6, 74, -14, 82, P(.22f, .24f, -.84f), P(-.2f, -.6f, -.9f), P(-.14f, .62f, -.77f), P(-.66f, .36f, .48f), P(-.8f, -.2f, .6f), P(-.86f, .42f, .28f), .40f, -.46f, 8),
         Throws = A(H(.24f, .70f), 14, 54, 24, 52, P(.94f, .06f, -.18f), P(.1f, -.8f, -.6f), P(.98f, .08f, -.16f), P(.90f, .04f, .26f), P(-.1f, -.8f, .6f), P(.98f, .08f, .16f), .64f, -.60f, 44),
         Tugs = But(A(H(-.30f, .62f), -14, 66, -26, 74, P(.38f, -.22f, -.30f), P(-.7f, -.3f, -.7f), P(.86f, .30f, -.40f), P(.04f, -.26f, .56f), P(-.9f, -.1f, .5f), P(.70f, .40f, .60f), .52f, -.50f, 0), p => p.leadHeel = -10),
         /// <summary>Winter's Ring: she gathers, spins with both arms out, jumps and brings both axes down.</summary>

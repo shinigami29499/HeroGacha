@@ -50,7 +50,7 @@ public class Dangle : MonoBehaviour
         float dt = Mathf.Min(Own < 0 ? Time.deltaTime : Own, 1 / 30f); if (dt <= 0 || all.Count == 0) return;
         var was = before; var core = trunk; before = Stands(transform); trunk = Stands(hips); var front = Facing; bool leaps = Vector3.Dot(was.turn * Vector3.forward, transform.forward) < 0 || Vector3.Angle(faced, front) > 70;          // a body that changes its side is mirrored in one picture: what hangs on it goes along as a whole
         faced = front; var up = fighter ? fighter.Raised : Vector3.zero; var rises = (up - flown) * Fighter.Flies; flown = up;
-        var spine = (neck.position - hips.position).normalized; lies = Mathf.MoveTowards(lies, spine.y < .45f && (!fighter || fighter.Lying) ? 1 : 0, dt * 4); float floor = transform.position.y; int steps = Mathf.Max(1, Mathf.CeilToInt(dt * 120 - .01f)); float h = dt / steps;
+        var spine = (neck.position - hips.position).normalized; lies = Mathf.MoveTowards(lies, spine.y < .45f && (!fighter || fighter.Lying) ? 1 : 0, dt * 4); float floor = transform.position.y; var behind = (Vector3.down * .55f - transform.forward).normalized; int steps = Mathf.Max(1, Mathf.CeilToInt(dt * 120 - .01f)); float h = dt / steps;
         foreach (var s in all)
         {
             var (a, b) = leaps ? (core, trunk) : (was, before); var by = b.turn * Quaternion.Inverse(a.turn); float with = leaps ? 1 : s.goes; int n = s.bone.Length;
@@ -61,7 +61,8 @@ public class Dangle : MonoBehaviour
                 var root = top; var turn = holder; var over = holder * s.rest[0] * s.axis[0];
                 for (int i = 0; i < n; i++)
                 {
-                    float long_ = s.length[i] * size, wide = s.thick[i] * size; turn *= s.rest[i]; var want = turn * s.axis[i]; var p = s.now[i]; var go = p - s.last[i]; if (go.sqrMagnitude > .0196f) go = go.normalized * .14f;
+                    float long_ = s.length[i] * size, wide = s.thick[i] * size; turn *= s.rest[i]; var want = turn * s.axis[i]; if (s.tail && soft < 1) { var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(want, behind), .22f * i / n * (1 - soft)); turn = tilt * turn; want = tilt * want; }          // however her hips turn in a blow, the tail reaches back, away from the enemy: it is her counterweight
+                    var p = s.now[i]; var go = p - s.last[i]; if (go.sqrMagnitude > .0196f) go = go.normalized * .14f;
                     // A slow breath through the tail, so that it never stands quite still.
                     var next = p + go * keep + Vector3.down * ((s.falls + 8 * soft) * h * h); if (s.tail && soft < 1) next += turn * Vector3.right * (Mathf.Sin((Own < 0 ? Time.time : Time.unscaledTime) * 1.5f - i * .5f) * .5f * (1 - soft) * i / n * h * h * 8);
                     var free = next; next = Vector3.Lerp(next, root + want * long_, 1 - Mathf.Exp(-s.hold[i] * (1 - .93f * soft) * h)); free = Vector3.Lerp(free, next, .30f);          // a part of the way back becomes speed: it swings past and settles
@@ -69,7 +70,8 @@ public class Dangle : MonoBehaviour
                     else if (s.axe < 0 || i > 0) Off(ref next, wide, s.axe >= 0 ? 0 : s.tail ? .02f : .035f);
                     if (next.y < floor + wide + .004f) { next.y = floor + wide + .004f; var stays = (p - next) * .5f; stays.y = 0; next += stays; }
                     var line = (next - root).normalized; if (line.sqrMagnitude < .5f) line = want; var from = s.tail ? want : i == 0 ? line : over; float most = s.bend + (s.tail ? .5f * soft : 0); if (Vector3.Angle(from, line) > most * Mathf.Rad2Deg) line = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(from, line), most * Mathf.Rad2Deg) * from;
-                    var stood = root + line * long_; s.last[i] = p + (next - free) + (stood - next); s.now[i] = stood; over = line; turn = Quaternion.FromToRotation(want, line) * turn; root = stood;
+                    var stood = root + line * long_; if (stood.y < floor + wide) { var flat = line; flat.y = 0; flat = flat.sqrMagnitude > 1e-4f ? flat.normalized : -Facing; float y = Mathf.Clamp((floor + wide - root.y) / long_, -1, .95f); line = flat * Mathf.Sqrt(1 - y * y) + Vector3.up * y; stood = root + line * long_; }          // the floor has the last word
+                    s.last[i] = p + (next - free) + (stood - next); s.now[i] = stood; over = line; turn = Quaternion.FromToRotation(want, line) * turn; root = stood;
                     if (step == steps - 1) s.bone[i].rotation = turn;
                 }
             }

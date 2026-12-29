@@ -82,7 +82,8 @@ public class AxeHands
     Vector3 Eased(Side s, Vector3 to)
     {
         var goal = Quaternion.Inverse(root.rotation) * to; if (s.known && heldAt == Time.frameCount - 1 && Dt > 0) { float most = Most; if (Vector3.Angle(s.held, goal) > most) goal = Swung(s.held, goal, most); }
-        s.now = goal; return root.rotation * goal;
+        var way = root.rotation * goal; if (Within(s, way, s.edge) > .035f) { way = OffBody(s, way); goal = Quaternion.Inverse(root.rotation) * way; }          // on the way from one to the other it does not cut through her either
+        s.now = goal; return way;
     }
     float Most => (Struck >= Time.frameCount - 1 ? Swift : Calm) * Dt;
 
@@ -112,15 +113,21 @@ public class AxeHands
         float least = (root.position.y + Clear - palm.y) / reach; if (to.y < least) { var level = new Vector3(to.x, 0, to.z); level = level.sqrMagnitude > 1e-6f ? level.normalized : root.forward; float y = Mathf.Clamp(least, -1, .95f); to = level * Mathf.Sqrt(1 - y * y) + Vector3.up * y; }
         var across = Vector3.ProjectOnPlane(to, fore); if (across.sqrMagnitude < 1e-4f) across = Vector3.ProjectOnPlane(Carry(s), fore); across = across.normalized;
         // In the plane of forearm and shaft, counted from the forearm: 90 is straight across. The fist gives first, then the wrist.
-        float angle = Mathf.Atan2(Vector3.Dot(to, across), Vector3.Dot(to, fore)) * Mathf.Rad2Deg, turned = Mathf.Clamp(90 - angle, Back, Fist), wrist = Mathf.Clamp(90 - turned - angle, -Up, Down); angle = 90 - turned - wrist; Wrist = wrist;
+        float angle = Mathf.Atan2(Vector3.Dot(to, across), Vector3.Dot(to, fore)) * Mathf.Rad2Deg, turned = Mathf.Clamp(90 - angle, Back - 60 * lies, Fist + 40 * lies), wrist = Mathf.Clamp(90 - turned - angle, -Up, Down); angle = 90 - turned - wrist; Wrist = wrist;
         Vector3 At(float a) => fore * Mathf.Cos(a * Mathf.Deg2Rad) + across * Mathf.Sin(a * Mathf.Deg2Rad); var toBody = Quaternion.Inverse(Quaternion.LookRotation(root.forward, root.right * s.out_)) * root.rotation;
         var full = Quaternion.LookRotation(At(90 - wrist), At(-wrist)) * toBody; var had = before * Quaternion.Inverse(root.rotation * s.handRest) * root.forward;
         float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(had, fore), across, fore); s.lower.rotation = Quaternion.AngleAxis(roll * Shares * share, fore) * s.lower.rotation; hand.rotation = Quaternion.Slerp(before, full * s.handRest, share);
         // The edge looks along the knuckles, and in a swing the way the head goes.
-        s.axe.localPosition = s.gripRest; var way = At(angle); var edge = At(angle - 90); var top = s.axe.position + way * (Head * Size(s));
+        s.axe.localPosition = s.gripRest; var way = At(angle); if (way.y < least) { var level = new Vector3(way.x, 0, way.z); level = level.sqrMagnitude > 1e-6f ? level.normalized : root.forward; float y = Mathf.Clamp(least, -1, .95f); way = level * Mathf.Sqrt(1 - y * y) + Vector3.up * y; }          // the floor comes before the wrist
+        var edge = At(angle - 90); var top = s.axe.position + way * (Head * Size(s));
         if (s.known && Dt > 0 && heldAt == Time.frameCount - 1) { var go = Vector3.ProjectOnPlane((top - s.was) / Dt, way); s.speed = Mathf.Max(s.speed, go.magnitude); float swing = Mathf.InverseLerp(3, 8, s.speed); if (swing > 0 && go.sqrMagnitude > .01f) edge = Vector3.Slerp(edge, go.normalized, swing); }
         edge = Vector3.ProjectOnPlane(edge, way).normalized; if (lies > 0) { var flat = Vector3.Cross(way, Vector3.up); if (flat.sqrMagnitude > .01f) { if (Vector3.Dot(flat, edge) < 0) flat = -flat; edge = Vector3.Slerp(edge, flat.normalized, lies); } }          // on the floor it lies on its side
         if (s.known && heldAt == Time.frameCount - 1 && Vector3.ProjectOnPlane(s.edge, way) is { sqrMagnitude: > .01f } old) { float by = Vector3.SignedAngle(old, edge, way), most = Most * 1.4f; if (Mathf.Abs(by) > most) edge = Quaternion.AngleAxis(Mathf.Sign(by) * most, way) * old.normalized; }          // the shaft rolls in the fist, it does not flicker
+        if (Lowest(s, way, edge) < root.position.y + .005f)          // nor does a corner of the edge go in: first the axe rolls on its side, then the shaft rises
+        {
+            var side = Vector3.ProjectOnPlane(edge, Vector3.up); side = Vector3.ProjectOnPlane(side.sqrMagnitude > .01f ? side : Vector3.Cross(way, Vector3.up), way).normalized; if (side.sqrMagnitude < .5f) side = edge; var stood = edge; for (int i = 1; i <= 5 && Lowest(s, way, edge) < root.position.y + .005f; i++) edge = Vector3.Slerp(stood, side, i / 5f).normalized;
+            for (int i = 0; i < 12 && Lowest(s, way, edge) < root.position.y + .005f; i++) { bool ring = way.y > .1f && palm.y - way.y * Ring * Size(s) < root.position.y; way = (way + Vector3.up * (ring ? -.10f : .10f)).normalized; edge = Vector3.ProjectOnPlane(edge, way).normalized; }
+        }
         if (share >= 1 || laid != Time.frameCount) Set(s, way, edge); else { var kept = s.edge; Set(s, way, edge); s.edge = kept; }
     }
 
