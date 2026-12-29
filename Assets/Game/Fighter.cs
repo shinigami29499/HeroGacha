@@ -197,7 +197,7 @@ public partial class Fighter : MonoBehaviour
         Health = maxHealth;
         head = body.GetBoneTransform(HumanBodyBones.Head); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         look = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * transform.rotation);
-        poser = new Poser(body); tumble = new Tumble(body, poser, home); runner = new Runner(poser, transform, set.gait); footwork = new Footwork(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); if (GetComponentsInChildren<Transform>(true) is var bones && System.Array.Exists(bones, t => t.name.StartsWith("Cloth_Cape_"))) { hers = new HealerBody(body, poser); poser.Staff = true; } poser.Size(true);
+        poser = new Poser(body); tumble = new Tumble(body, poser, home); runner = new Runner(poser, transform, set.gait); footwork = new Footwork(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); if (HealerBody.Fits(this)) { hers = new HealerBody(body, poser); poser.Staff = true; } poser.Size(true);
         body.SetBool("Swap", true);
         skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); Round(true);
         // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
@@ -426,7 +426,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>How the upper body is held over a walk or a run: everybody moves by the common walk and run, arms swinging (owner, 28 December 2026: "Walk and run motion of lin shouldnt have her hand raise guard"); only a knight keeps the shield before it as far as it is up.</summary>
     Pose Carry(Pose run) => Guarded <= 0 ? Boxes ? Bent(run) : Carries(run) : Overlay(run, Poses.ShieldBlocked(run), Guarded, false);
     /// <summary>Lin runs with a rounded back, bent forward like a boxer on the way in; her arms swing (the line above).</summary>
-    static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 2; p.chest += 6; return p; }
+    static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 2; p.chest += 5; return p; }
     /// <summary>Arms, chest and, standing, the turn of the shoulders of the stance over whatever the body does; legs and hips stay.</summary>
     static Pose Overlay(Pose under, Pose stance, float part, bool standing)
     {
@@ -434,6 +434,7 @@ public partial class Fighter : MonoBehaviour
         p.chest = Mathf.Lerp(under.chest, stance.chest, part); if (standing) p.twist = Mathf.Lerp(under.twist, stance.twist, part); p.open = Mathf.Lerp(under.open, 0, part); return p;
     }
 
+    float righted; readonly Pose tall_ = new();
     readonly Pose goal_ = new();          // where a standing body is headed: made anew each picture, held by nobody after it
 
     void Stage(Transform hips)
@@ -461,7 +462,10 @@ public partial class Fighter : MonoBehaviour
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
         if (posed <= 0) { pose = Stance; hips.position += Vector3.up * lift + Shift + Raised_; return; }
         hips.position += Shift + Raised_;
-        var shown = blow == null && current == "idle" && !Skims && Raised_ == Vector3.zero ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give); poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift, Raised_);
+        var shown = blow == null && current == "idle" && !Skims && Raised_ == Vector3.zero ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give);
+        // Standing, walking or running, everybody leans against the slant of the camera, as Celestia does: near the edge of the picture an upright body looked as if it fell over (owner, 29 December 2026, a critique of the walk).
+        righted = Mathf.MoveTowards(righted, blow == null && duck == null && Alive && !flying && stun <= 0 && (Runs || current == "idle") ? 1 : 0, dt * 6); Leans = 0; if (righted > 0) shown = Upright(shown, dt, Mathf.SmoothStep(0, 1, righted), tall_);
+        poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift, Raised_);
         if (blow == null || poser.Blade != null || poser.Spirit != null) return;          // a blade is long enough, and it would grow with the hand
         // The hitting hand or foot comes towards us: it grows, and the limb gets longer than it is.
         Throw(blow, out float out_); out_ *= strike.heavy ? 1 : .75f; if (out_ <= .01f || blow.part is Blow.Part.LeadKnee or Blow.Part.RearKnee) return;
