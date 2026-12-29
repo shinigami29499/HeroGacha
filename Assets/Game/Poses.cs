@@ -313,7 +313,7 @@ public class Poser
         toes0 = all.ContainsKey(Left[6]) ? At(Left[5]).y - At(Left[6]).y : 0;
         socket0 = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
         for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
-        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); fist = new Fist(a); build = Builds.Of(a);
+        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); build = Builds.Of(a);
         Size(false);
     }
 
@@ -321,8 +321,6 @@ public class Poser
     public readonly RapierHand Blade;
     /// <summary>The weapons of Eva or Mor; null: none.</summary>
     public readonly SpiritHand Spirit;
-    /// <summary>She strikes with bare fists: they are closed in code (Fist.cs), as far as the pose does not open the hand.</summary>
-    public bool Bare; readonly Fist fist;
     /// <summary>She carries a staff in her leading hand.</summary>
     public bool Staff;
     bool small;
@@ -442,7 +440,6 @@ public class Poser
 
         Arm(lead, right ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder, p.lead, p.leadElbow); Arm(rear, right ? HumanBodyBones.RightShoulder : HumanBodyBones.LeftShoulder, p.rear, p.rearElbow);
         Limb(lead, p.leadFoot, p.leadKnee, p.leadHeel, p.leadFree, leadOff, 0); Limb(rear, p.rearFoot, p.rearKnee, p.rearHeel, p.rearFree, rearOff, 1);
-        if (Bare) { fist.Close(true, share); fist.Close(false, share); }
         // A hand that holds a staff is a fist round it, whatever the pose says: the leading one always, the other as far as it holds on too.
         if (p.open > 0) { Open(right ? leftFingers : rightFingers, Staff ? p.open * p.lying : p.open); Open(right ? rightFingers : leftFingers, Staff ? p.open * (1 - p.both) : p.open); }
         void Open(List<(Transform, Quaternion)> list, float open) { if (open > 0) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, open * share * .85f); }

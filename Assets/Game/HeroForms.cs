@@ -20,7 +20,7 @@ public partial class Hero
     public const float WingsTime = 3;          // Under Her Wings
     public const float StarFar = 8, StarCore = 1, StarWide = 2.8f, StarStun = Defence.Held, StarRest = 12;          // Falling Star, the skill of the bow
     public const float RallyRest = 12, RallyWide = 4, RallyTime = 5, RallyBarrier = .20f, RallyTaunt = 3; public const int RallyStacks = 3;          // the skill of the spear: seconds; the circle for friends and enemies; how long defense and barrier last; the barrier, part of the full health of each hero; how long the enemies fight only her
-    const float RallyAfter = .35f, RallyDraws = .40f, RallyBeats = .28f, RallyHurt = .75f;          // seconds from her arrival to the barrier, from there to the call, how much of that she swings the shaft; below this health a hero in combat needs her
+    const float RallyAfter = .35f, RallyDraws = .40f, RallyHurt = .75f;          // seconds from her arrival to the barrier, and from there to the call; below this health a hero in combat needs her
     const float Mist = .35f, HuntEach = .17f, HuntHits = .10f, HowlAfter = .45f, RainAfter = .45f, RainEach = .5f, WingsAfter = .5f, StarAfter = .7f, BashSpeed = 11, BashRest = 3;          // seconds and metres a second of the pictures
     const int HuntWell = 2;          // AUTO hunts for so many strikes
 
@@ -181,10 +181,9 @@ public partial class Hero
             float t = HopTime(Flat(to.transform.position - transform.position).magnitude); bool there = false; Acts("rally", t, to.transform.position, to); Hop_(() => to ? At_(to, false) : Flat(transform.position), t, false, () => there = true);
             while (On_(me) && Hopping && !there) yield return null; if (!On_(me)) yield break;
         }
-        Signs__("shelter", RallyAfter, .12f, .25f, transform.position); Acts("shelter", RallyAfter, transform.position); Areas.Show(Areas.Kind.Help, Areas.Sign.Light, transform.position, RallyWide, RallyAfter); yield return new WaitForSeconds(RallyAfter); if (!On_(me)) yield break;
+        Signs__("heaven", RallyAfter, .12f, .25f, transform.position); Acts("shelter", RallyAfter, transform.position); Areas.Show(Areas.Kind.Help, Areas.Sign.Light, transform.position, RallyWide, RallyAfter); yield return new WaitForSeconds(RallyAfter); if (!On_(me)) yield break;
         foreach (var h in Team) if (h.Alive && Flat(h.transform.position - transform.position).magnitude < RallyWide) { Rallied++; h.Grant(Source.Rally, this, Trait.Defense, RallyStacks, RallyTime); h.Shell(h.maxHealth * RallyBarrier, RallyTime); Holy.Barrier(h, RallyTime, false); }
-        yield return new WaitForSeconds(RallyDraws - RallyBeats); if (!On_(me)) yield break;
-        Signs__("taunt", RallyBeats, .20f, .30f, transform.position); yield return new WaitForSeconds(RallyBeats); if (!On_(me)) yield break;          // the shaft meets the shield as the call goes out
+        yield return new WaitForSeconds(RallyDraws); if (!On_(me)) yield break;
         Acts("taunt", 0, transform.position); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < RallyWide) r.Drawn_(this, RallyTaunt); Over_(me);
     }
     IEnumerator Stars_()
