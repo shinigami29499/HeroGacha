@@ -133,7 +133,7 @@ public static class Look
         int frames=(int)(seconds*fps),most=0;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);var json=new System.Text.StringBuilder("[");var sw=new System.Diagnostics.Stopwatch();
         for(int i=0;i<frames;i++)
         {
-            float dt=1f/fps,t=i*dt;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;foreach(var (at,act) in list)if(at>=t&&at<t+dt)act();
+            float dt=1f/fps,t=i*dt;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;foreach(var (at,act) in list)if((int)Math.Round(at*fps)==i)act();
             if(scene=="ice-haul"&&t>.45f){marks[1].position=Vector3.Lerp(foes[1],h+R*1.2f+Vector3.forward*.4f,(t-.45f)/.4f);marks[2].position=Vector3.Lerp(foes[2],h+R*1.2f-Vector3.forward*.4f,(t-.45f)/.4f);}
             sw.Start();int m=Crafts.Step(dt,near);sw.Stop();most=Math.Max(most,Crafts.Count);
             w.Write(0);w.Write(0);w.Write(Crafts.Count);w.Write(m);for(int v=0;v<Crafts.Count;v++){var p=Crafts.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.uv.x,p.uv.y,0,0,p.how.x,p.how.y,p.tone.r,p.tone.g,p.tone.b,p.tone.a}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Crafts.Order[v]);

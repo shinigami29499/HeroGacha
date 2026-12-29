@@ -171,20 +171,20 @@ public static class Crafts
     {
         from.y = to.y = .012f; var way = (to - from).normalized; var side = new Vector3(-way.z, 0, way.x); float far = (to - from).magnitude;
         Stroke(from, to, wide, life, A(Ink, .92f), Paint.Band, delay, .08f); Stroke(from - side * (wide * .55f), to - side * (wide * .55f), wide * .16f, life * .8f, A(Steel, .7f), Paint.Band, delay, .08f);
-        for (int i = 0; i < Some(far * 4); i++) { float k = Random.value; var p = from + way * (far * k) + side * Random.Range(-1f, 1f) * wide; Spike(new Vector3(p.x, 0, p.z), side * Random.Range(-1.2f, 1.2f), Random.Range(.07f, .2f), Random.Range(.04f, .07f), life * Random.Range(.7f, 1), Steel, SteelDeep, delay + k * .06f); if (i % 3 == 0) Chip(p + Vector3.up * .05f, side * Random.Range(-1.5f, 1.5f) + Vector3.up * Random.Range(1.5f, 3), Random.Range(.05f, .1f), .7f, SteelDeep, Ink, 1.6f, delay + k * .06f); }
+        for (int i = 0; i < Some(far * 4); i++) { float k = Random.value; var p = from + way * (far * k) + side * Random.Range(-1f, 1f) * wide; Spike(new Vector3(p.x, 0, p.z), side * Random.Range(-1.2f, 1.2f), Random.Range(.07f, .2f), Random.Range(.05f, .09f), life * Random.Range(.7f, 1), SteelDeep, Ink, delay + k * .06f); if (i % 3 == 0) Chip(p + Vector3.up * .05f, side * Random.Range(-1.5f, 1.5f) + Vector3.up * Random.Range(1.5f, 3), Random.Range(.05f, .1f), .7f, SteelDeep, Ink, 1.6f, delay + k * .06f); }
     }
 
     static void SteelHit(Vector3 at, Vector3 away, int grade)
     {
         float s = grade == 0 ? .6f : grade == 1 ? 1 : grade == 2 ? 1.3f : 1.7f;
         // One short straight cut across the body, on a slant of its own: a single line.
-        float a = Random.Range(.35f, 1.0f) * (Random.value < .5f ? 1 : -1); var right = Vector3.Cross(FollowCam.Near, Vector3.up).normalized; var up = Vector3.Cross(right, FollowCam.Near).normalized; var cut = (right * Mathf.Cos(a) + up * Mathf.Sin(a)) * (.42f * s);
+        float a = Random.Range(.35f, 1.0f) * (Random.value < .5f ? 1 : -1); var right = Vector3.Cross(FollowCam.Near, Vector3.up).normalized; var up = Vector3.Cross(right, FollowCam.Near).normalized; var cut = (right * Mathf.Cos(a) + up * Mathf.Sin(a)) * (.58f * s);
         var p = at + FollowCam.Near * .12f;
-        Stroke(p - cut, p + cut, .11f * s, .22f, A(Ink, .95f), Paint.Band, 0, .3f); Stroke(p - cut * .9f, p + cut * .9f, .034f * s, .18f, A(Gleam, 1), Paint.Beam, 0, .3f);
-        Flare(at, .20f * s, .12f, A(Fire, .8f)); Sparks(at, away * .8f, Some(3 + 3 * grade), 3.6f * s); Drops(at, away, Some(2 + 2 * grade), .05f * s);
-        for (int i = 0; i < Some(grade); i++) Cloud(at + Spread() * .1f, away * .6f + Spread() * .3f, Random.Range(.14f, .22f) * s, Random.Range(.3f, .5f), A(InkSoft, .5f));
+        Stroke(p - cut, p + cut, .19f * s, .28f, A(Ink, .95f), Paint.Band, 0, .25f); Stroke(p - cut * .92f, p + cut * .92f, .070f * s, .23f, A(Gleam, 1), Paint.Beam, 0, .25f);
+        Flare(at, .34f * s, .15f, A(Fire, .9f)); Star(at, .55f * s, .18f, A(Gleam, 1)); Sparks(at, away * .8f, Some(5 + 4 * grade), 3.8f * s, .028f); Drops(at, away, Some(2 + 2 * grade), .05f * s);
+        for (int i = 0; i < Some(grade); i++) Cloud(at + Spread() * .1f, away * .6f + Spread() * .3f, Random.Range(.14f, .22f) * s, Random.Range(.3f, .5f), A(InkSoft, .62f));
         if (grade < 2) return;
-        var foot = new Vector3(at.x, 0, at.z) + away * .2f; var side = new Vector3(-away.z, 0, away.x); Gash(foot - side * .35f * s, foot + side * .35f * s + away * .2f, .09f * s, 1.2f, 0);
+        var foot = new Vector3(at.x, 0, at.z) + away * .2f; var side = new Vector3(-away.z, 0, away.x); Gash(foot - side * .45f * s, foot + side * .45f * s + away * .2f, .15f * s, 1.3f, 0);
     }
     static void SteelSwing(Vector3 mid, Vector3 u, Vector3 v, float radius, bool heavy, Transform with)
     {
@@ -226,8 +226,8 @@ public static class Crafts
     /// <summary>While the stance holds: two thin strokes of ink and steel circle low around her. She is followed until End(tag).</summary>
     public static void Guarding(Transform her, float seconds, int tag)
     {
-        for (int i = 0; i < 2; i++) Add(new Bit { what = What.Orb, mode = 1, from = her, life = seconds, size = .58f + i * .08f, turn = i * Mathf.PI, spin = 3.2f, tone = i == 0 ? A(Ink, .8f) : A(Steel, .75f), tag = tag, wide = i == 0 ? .10f : .045f });
-        Floor(her.position, .7f, .5f, A(InkSoft, .35f), 0, tag);
+        for (int i = 0; i < 2; i++) Add(new Bit { what = What.Orb, mode = 1, from = her, life = seconds, size = .58f + i * .08f, turn = i * Mathf.PI, spin = 3.2f, tone = i == 0 ? A(Ink, .9f) : A(Steel, .95f), tag = tag, wide = i == 0 ? .19f : .085f });
+        Floor(her.position, .75f, seconds, A(InkSoft, .40f), 0, tag);
     }
     /// <summary>She sheathes: ink gathers along the line and a last gleam shows at her hip.</summary>
     public static void Sheathe(Vector3 at, Vector3 end, float half, float seconds)
