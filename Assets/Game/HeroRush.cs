@@ -8,7 +8,7 @@ public partial class Hero
     float rush = -1, rushRun, crouch, brake; Strike rushBlow; Fighter rushAt;          // rush: seconds since it began, -1: none
     /// <summary>On the way to a blow.</summary>
     public bool Rushing => rush >= 0 && Alive;
-    protected override bool OwnWay => Rushing || base.OwnWay;          // the run-up of an own blow is not held
+    protected override bool OwnWay => Rushing || Piercing || base.OwnWay;          // the run-up of an own blow is not held
     /// <summary>For the checks: how often this one has run to a blow.</summary>
     public int Rushes { get; private set; }
 
@@ -20,6 +20,7 @@ public partial class Hero
     {
         get
         {
+            if (Fences) return rush < crouch + rushRun ? Darts(rush / crouch, (rush - crouch) / .08f) : Pose.Mix(LielleMoves.Dash.At(Right), LielleMoves.Halts(LielleMoves.For(rushBlow).At(Right).coil), Mathf.SmoothStep(0, 1, (rush - crouch - rushRun) / brake));
             float t = rush; Pose p = t < crouch ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, t / crouch)) : t < crouch + rushRun ? Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (t - crouch) / .08f)) : Pose.Mix(Running, Stop_, Mathf.SmoothStep(0, 1, (t - crouch - rushRun) / brake));
             return Right ? p : p.Flipped();
         }

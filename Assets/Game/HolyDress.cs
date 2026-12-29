@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Until Celeste has a model of her own she wears Lin's body in white and gold, with pale hair and violet eyes. The model, its prefab and its materials stay as they are: she gets copies with another palette (Tools/celeste_dress.py), the same ones for every Celeste.</summary>
+/// <summary>While Celeste.OwnBody is off, Celestia wears Lin's body in white and gold, with pale hair and violet eyes. The model, its prefab and its materials stay as they are: she gets copies with another palette (Tools/celeste_dress.py), the same ones for every Celeste.</summary>
 public static class HolyDress
 {
     static readonly Dictionary<Material, Material> sewn = new();

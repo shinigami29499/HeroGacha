@@ -15,13 +15,6 @@ public partial class Hud
         Flat(At(p, 12, 12, w - 24, 88), Ink).Round(10); Flat(At(p, 12, 100, w - 24, 5), Fire); Flat(At(p, 12, 105, 90, 5), Ink); Word(At(p, 0, 32, w, 48), title, 38, Color.white, TextAnchor.MiddleCenter, true, false); return p;
     }
 
-    /// <summary>A long round button: orange for what is meant, white for the rest.</summary>
-    void Pill(Transform on, float y, float w, string sign, string text, bool main, string name, Action act)
-    {
-        const float h = 84; var r = Box(on, new Vector2(.5f, 1), 0, -y, w, h, new Vector2(.5f, 1)); places[name] = r; Flat(At(r, 2, 5, w - 4, h), new Color(.1f, .1f, .16f, .30f)).Capsule(h / 2).Soft(14); var plate = Flat(At(r, 0, 0, w, h), main ? new Color(.96f, .49f, .14f) : Color.white).Capsule(h / 2); if (main) plate.Foot(new Color(.90f, .38f, .09f));
-        var ink = main ? Color.white : Ink; Flat(At(r, 18, 17, 50, 50), main ? Color.white : Lead).Capsule(25).Line(3); if (sign == "cog") Cog(r, 43, 42, ink); else Sign(At(r, 28, 27, 30, 30), sign, ink); Word(At(r, 0, 0, w, h), text, 31, ink, TextAnchor.MiddleCenter, main, false); for (int i = 0; i < 3; i++) Flat(At(r, w - 50, 30 + i * 11, 4, 4), A(ink, .45f)).Capsule(2); OnTap(Flat(At(r, 0, 0, w, h), Clear), act);
-    }
-
     /// <summary>A cog: the sheet of the signs has no free field, so it is built of a ring and eight round teeth.</summary>
     void Cog(RectTransform on, float x, float y, Color c)
     {
@@ -31,11 +24,11 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the pause menu
 
-    /// <summary>A light card as high as the screen at the right, under the right thumb (drawing A of 28 December 2026): where to go as large tiles, what is done now and then as small ones, Resume largest of all at the foot.
+    /// <summary>A light card as high as the screen at the right, under the right thumb (drawing A of 28 December 2026): where to go as large tiles, what is done now and then as small ones, Resume at the foot under the thumb.
     /// The fight, made soft, stays seen at the left, with the version and the notice of a new one.</summary>
     void Menu()
     {
-        const float high = 1020;
+        const float high = 910;
         var r = Whole(pages, "Pause"); menu = r; menuBack = Draw(Whole(r, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.62f, .66f, .74f)); menuBack.raycastTarget = true;
         // Beside a camera hole or round corners the card and the notice stand further in.
         float unit = 1080f / Screen.height, wide = Screen.width * unit; var safe = Screen.safeArea; float left = Mathf.Max(40, safe.xMin * unit + 16), right = Mathf.Max(40, (Screen.width - safe.xMax) * unit + 16);
@@ -49,12 +42,12 @@ public partial class Hud
 
         // Where to go.
         float big = (inner - 40) / 3;
-        int heroes = Everybody().Count; Big(0, "heroes", "Heroes", heroes == 1 ? "1 hero" : $"{heroes} heroes", "heroes", () => Open("heroes")); Big(1, "melee", "Team", "positions", "team", () => Open("team")); Big(2, "fist", "Playground", "Try a hero", "playground", () => Try(Playground.Who));
+        int heroes = Everybody().Count; Big(0, "heroes", "Heroes", heroes == 1 ? "1 hero" : $"{heroes} heroes", "heroes", () => Open("heroes")); Big(1, "melee", "Team", Said("team.note"), "team", () => Open("team")); Big(2, "fist", "Playground", "Try a hero", "playground", () => Try(Playground.Who));
 
         // Now and then: help, the settings, the weather and a new start. The weather's tile puts the five weathers in the place of this row.
         usual = At(p, 30, 530, inner, 160); skies = At(p, 30, 530, inner, 160); var row = new List<(string name, Action<RectTransform, float> face, string text, string note, Action act)>();
         if (HelpWay) row.Add(("help", (t, x) => Word(At(t, x, 14, 80, 80), "?", 64, Fire, TextAnchor.MiddleCenter, true, false), "Help", "", () => Open("help")));
-        row.Add(("legend", (t, x) => Tome(t, x + 8, 22), "Records", "", () => Open("legend")));
+        row.Add(("legend", (t, x) => Tome(t, x + 8, 22), Said("world"), "", () => Open("legend")));
         row.Add(("settings", (t, x) => { var c = Box(t, Corner, x + 40, -54, 56, 56); Cog(c, 28, 28, Ink); c.localScale = Vector3.one * 1.8f; }, "Settings", "", () => Open("settings")));
         row.Add(("weather", null, "", "", () => Skies(true)));
         row.Add(("restart", (t, x) => Sign(At(t, x + 12, 24, 56, 56), "again", Ink), "Restart", "from round 1", Again));
@@ -83,9 +76,8 @@ public partial class Hud
         }
         showSky = Pick; Pick(); Skies(false);
 
-        // The way back into the fight, largest of all.
-        var go = MenuTile(p, 30, 724, inner, 260, "resume", () => Open(""), new Color(1, .55f, .18f), 22, out var orange); orange.Foot(new Color(.91f, .39f, .09f));
-        float said = Wide("Resume", 82), from = (inner - 104 - 36 - said) / 2; Sign(At(go, from, 78, 104, 104), "play", Color.white); Word(At(go, from + 140, 0, said, 260), "Resume", 82, Color.white, thick: true, dark: false);
+        // The way back into the fight.
+        Orange(p, w - 30 - MainW, high - 36 - MainH, true, "resume", "Resume", () => Open(""), "play");
 
         void Big(int i, string sign, string text, string note, string name, Action act)
         {
@@ -131,7 +123,7 @@ public partial class Hud
 
     void End()
     {
-        var p = Panel("End", 660, 520, "Defeated", out endBack); end = (RectTransform)p.parent; NewNotice("end", end, Mid, Mid, new Vector2(0, -318 - 20), 1240); Word(At(p, 0, 124, 660, 30), "ROUND", 24, Lead, TextAnchor.MiddleCenter, true, false); endRound = Number(At(p, 0, 164, 660, 116), "1", Ink, .5f); Flat(At(p, 80, 221, 130, 2), Hair); Flat(At(p, 450, 221, 130, 2), Hair);
-        endBest = Word(At(p, 0, 298, 660, 40), "", 27, Fire, TextAnchor.MiddleCenter, true, false); Pill(p, 378, 560, "again", "Fight again", true, "again", Again);
+        const float W = 880, home = 330, gap = 30; var p = Panel("End", W, 570, "Defeated", out endBack); end = (RectTransform)p.parent; NewNotice("end", end, Mid, Mid, new Vector2(0, -363), 1240); Word(At(p, 0, 124, W, 30), "ROUND", 24, Lead, TextAnchor.MiddleCenter, true, false); endRound = Number(At(p, 0, 164, W, 116), "1", Ink, .5f); Flat(At(p, 190, 221, 130, 2), Hair); Flat(At(p, W - 320, 221, 130, 2), Hair);
+        float x = (W - home - gap - MainW) / 2; Press(p, x, 374, home, MainH, "endhome", Said("result.home"), Kind_.White, ToHome); Orange(p, x + home + gap, 374, true, "again", "Fight again", Again, "again");
     }
 }

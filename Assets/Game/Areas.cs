@@ -8,7 +8,8 @@ using UnityEngine;
 [DefaultExecutionOrder(420)]
 public class Areas : MonoBehaviour
 {
-    public enum Kind { Attack, Danger, Help }
+    /// <summary>Break: a heavy attack that an ultimate can break. Show(Kind.Break, Sign.None, at, 3, 2.6f) fills by itself and closes with the blow; Shatter when it was broken in time. Its colour is used for nothing else. Aim: nothing has happened yet, the player only chooses a place (Aim.cs): pale, so that it stands out from fire, craters and the marker of the blow itself; one that is only an edge is fainter still.</summary>
+    public enum Kind { Attack, Danger, Help, Break, Aim }
     public enum Shape { Circle, Fan, Line }
     public enum Sign { None, Fire, Light, Bolt }
     /// <summary>What a skill of a hero adds to the common marker, a drawing of its own between edge and sign: Dragon Flame two coiling dragons, the counter tongues of fire, Dragon Wall scales, Rain of Fire falling drops, Sanctuary petals, Unbroken Vow feathers of light. Enemies and weather have none, so whatever carries a drawing is ours.</summary>
@@ -16,10 +17,10 @@ public class Areas : MonoBehaviour
     /// <summary>Markers at once: the first ones for ours, the rest only for danger, so ours can never push out a warning.</summary>
     public const int Most = 12, Ours = 8;
     /// <summary>Seconds: to appear, to close after the impact, to vanish without one; a skill shorter than Quick gets only the edge; so long a marker waits for Grow before it takes the skill for broken off.</summary>
-    public const float Opens = .26f, Closes = .45f, Leaves = .22f, Quick = .35f, Patience = .3f;
+    public const float Opens = .26f, Closes = .45f, Leaves = .22f, Quick = .35f, Patience = .3f, Shatters = .50f;
     const int Side = 12;                              // the squares have points in between, so that they can follow a crater
 
-    struct Mark { public bool on, thin, lasts; public int id; public Shape shape; public Kind kind; public Sign sign; public Add add; public Vector3 at, way; public float reach, wide, seconds, age, grown, there, fed, hit, gone, calm, hush; }          // seconds 0: the skill feeds it; hit: seconds since the impact, gone: since it was dropped, both -1 before; calm: how strong it is beside a danger; hush: 1 its drawing is gone, because an older one with the same lies close by
+    struct Mark { public bool on, thin, lasts; public int id; public Shape shape; public Kind kind; public Sign sign; public Add add; public Vector3 at, way; public float reach, wide, seconds, age, grown, there, fed, hit, gone, broke, calm, hush; }          // seconds 0: the skill feeds it; hit: seconds since the impact, gone: since it was dropped, both -1 before; calm: how strong it is beside a danger; hush: 1 its drawing is gone, because an older one with the same lies close by
     static readonly Mark[] all = new Mark[Most]; static Areas one; static int count;
     readonly Vector4[] place = new Vector4[Most], look = new Vector4[Most], now = new Vector4[Most]; Vector3[] points; Vector2[] ride; Mesh mesh; Material skin; MaterialPropertyBlock block; bool bent;
     static readonly int Place = Shader.PropertyToID("_Place"), Look = Shader.PropertyToID("_Look"), Now = Shader.PropertyToID("_Now");
@@ -39,9 +40,11 @@ public class Areas : MonoBehaviour
     public static int Last(Kind kind, Sign sign, Vector3 at, float reach, float seconds, Add add = Add.None) => Put(Shape.Circle, kind, sign, at, Vector3.right, reach, 0, seconds, true, add);
 
     /// <summary>For skills with a clock of their own: share 0..1 of the time until the impact. 1 closes it with the pulse.</summary>
-    public static void Grow(int id, float share) { int i = Find(id); if (i < 0 || all[i].hit >= 0 || all[i].gone >= 0) return; all[i].fed = 0; all[i].grown = Mathf.Clamp01(share); if (share >= 1) all[i].hit = 0; }
+    public static void Grow(int id, float share) { int i = Find(id); if (i < 0 || all[i].hit >= 0 || all[i].gone >= 0 || all[i].broke >= 0) return; all[i].fed = 0; all[i].grown = Mathf.Clamp01(share); if (share >= 1) all[i].hit = 0; }
     /// <summary>A circle with two areas: the inner one reaches so many metres. It is drawn hotter, with an edge that points outwards, because whoever stands outside it is thrown away from it.</summary>
     public static void Core(int id, float reach) { int i = Find(id); if (i >= 0 && all[i].shape == Shape.Circle) all[i].wide = reach; }
+    /// <summary>It is there at once instead of opening softly: for a marker that follows a finger, also while the game stands still.</summary>
+    public static void Open(int id) { int i = Find(id); if (i >= 0) all[i].age = Mathf.Max(all[i].age, Opens); }
     /// <summary>It goes with somebody.</summary>
     public static void Move(int id, Vector3 at) { int i = Find(id); if (i >= 0) { at.y = 0; all[i].at = at; } }
     public static void Move(int id, Vector3 at, Vector3 way) { Move(id, at); int i = Find(id); way.y = 0; if (i >= 0 && way.sqrMagnitude > .0001f) all[i].way = way.normalized; }
@@ -50,7 +53,10 @@ public class Areas : MonoBehaviour
     /// <summary>A skill that feeds its marker is too quick for a surface: only the edge.</summary>
     public static void Thin(int id) { int i = Find(id); if (i >= 0) all[i].thin = true; }
     /// <summary>The skill was broken off: the marker goes softly, without the pulse.</summary>
-    public static void Drop(int id) { int i = Find(id); if (i >= 0 && all[i].hit < 0 && all[i].gone < 0) all[i].gone = 0; }
+    public static void Drop(int id) { int i = Find(id); if (i >= 0 && all[i].hit < 0 && all[i].gone < 0 && all[i].broke < 0) all[i].gone = 0; }
+
+    /// <summary>The heavy attack was broken: its plate falls to pieces. The rest of the effect: Fx.Broken.</summary>
+    public static void Shatter(int id) { int i = Find(id); if (i >= 0 && all[i].hit < 0 && all[i].gone < 0 && all[i].broke < 0) all[i].broke = 0; }
 
     /// <summary>For the checks: how far the surface has grown and how much of the marker is there; -1: it is gone.</summary>
     public static (float grown, float there) State(int id) { int i = Find(id); return i < 0 ? (-1, -1) : (all[i].grown, all[i].there); }
@@ -66,9 +72,9 @@ public class Areas : MonoBehaviour
     {
         if (!Ready || reach <= 0) return 0;
         // A free place, else the one that is closing or the oldest.
-        int from = kind == Kind.Danger ? Ours : 0, to = kind == Kind.Danger ? Most : Ours, best = from; float most = -1; for (int i = from; i < to; i++) { ref var m = ref all[i]; float v = !m.on ? 1e9f : m.age + (m.hit >= 0 || m.gone >= 0 ? 1e6f : 0); if (v > most) { most = v; best = i; } }
+        bool theirs = kind is Kind.Danger or Kind.Break; int from = theirs ? Ours : 0, to = theirs ? Most : Ours, best = from; float most = -1; for (int i = from; i < to; i++) { ref var m = ref all[i]; float v = !m.on ? 1e9f : m.age + (m.hit >= 0 || m.gone >= 0 ? 1e6f : 0); if (v > most) { most = v; best = i; } }
         at.y = way.y = 0; way = way.sqrMagnitude > .0001f ? way.normalized : Vector3.right; int id = ++count * Most + best;
-        all[best] = new Mark { on = true, id = id, shape = shape, kind = kind, sign = sign, add = add, at = at, way = way, reach = reach, wide = wide, seconds = Mathf.Max(0, seconds), lasts = lasts, thin = !lasts && seconds > 0 && seconds < Quick, hit = -1, gone = -1, calm = 1 }; return id;
+        all[best] = new Mark { on = true, id = id, shape = shape, kind = kind, sign = sign, add = add, at = at, way = way, reach = reach, wide = wide, seconds = Mathf.Max(0, seconds), lasts = lasts, thin = !lasts && seconds > 0 && seconds < Quick, hit = -1, gone = -1, broke = -1, calm = 1 }; return id;
     }
 
     // ---------------------------------------------------------------- one mesh for all
@@ -96,15 +102,17 @@ public class Areas : MonoBehaviour
         for (int i = 0; i < Most; i++)
         {
             ref var m = ref all[i]; now[i] = default; if (!m.on) continue; m.age += dt; float pulse = 0, open = Soft(m.age / Opens);
-            if (m.hit >= 0) m.hit += dt;
+            if (m.broke >= 0) m.broke += dt;
+            else if (m.hit >= 0) m.hit += dt;
             else if (m.gone >= 0) m.gone += dt;
             else if (m.lasts) { m.grown = Mathf.Min(open, 1 - Mathf.Clamp01(m.age / Mathf.Max(m.seconds, .01f))); if (m.age >= m.seconds) m.gone = 0; }
             else if (m.seconds > 0) { m.grown = Mathf.Clamp01(m.age / m.seconds); if (m.age >= m.seconds) m.hit = m.age - m.seconds; }
             else if ((m.fed += dt) > Patience) m.gone = 0;
             m.there = open; if (m.hit >= 0) { pulse = Soft(m.hit / .10f) * (1 - Soft((m.hit - .10f) / (Closes - .10f))); m.there *= 1 - Soft((m.hit - .08f) / (Closes - .08f)); } if (m.gone >= 0) m.there *= 1 - Soft(m.gone / Leaves);
-            if (m.hit >= Closes || m.gone >= Leaves) { m.on = false; continue; }
+            if (m.broke >= 0) pulse = 1 + Mathf.Min(1, m.broke / Shatters);
+            if (m.hit >= Closes || m.gone >= Leaves || m.broke >= Shatters) { m.on = false; continue; }
             // Where a danger touches one of ours, ours steps back.
-            float want = 1; if (m.kind != Kind.Danger) for (int k = Ours; k < Most; k++) if (all[k].on && Meet(m, all[k])) want = m.kind == Kind.Help ? .8f : .6f; m.calm = Mathf.MoveTowards(m.calm, want, dt * 3);
+            float want = 1; if (i < Ours) for (int k = Ours; k < Most; k++) if (all[k].on && Meet(m, all[k])) want = m.kind == Kind.Help ? .8f : .6f; m.calm = Mathf.MoveTowards(m.calm, want, dt * 3);
             // Two of the same drawings through each other would be a tangle: the newer one keeps only its edge.
             float quiet = 0; if (m.add != Add.None) for (int k = 0; k < Ours; k++) if (all[k].on && all[k].add == m.add && all[k].id < m.id && (all[k].at - m.at).sqrMagnitude < 1.7f * m.reach * m.reach) quiet = 1; m.hush = m.age <= dt ? quiet : Mathf.MoveTowards(m.hush, quiet, dt * 4);
             place[i] = new Vector4(m.at.x, m.at.z, m.reach, (int)m.shape); look[i] = new Vector4(m.way.x, m.way.z, m.wide, (int)m.kind + .1f * (int)m.sign); now[i] = new Vector4(m.grown, m.there * m.calm, pulse, (m.thin ? 1 : 0) + .4f * m.hush + 2 * (int)m.add); any = true;
@@ -128,7 +136,7 @@ public class Areas : MonoBehaviour
     void Bend()
     {
         bool open = Crater.Any; if (!open && !bent) return; bent = open; const int row = (Side + 1) * (Side + 1);
-        for (int i = 0; i < Most; i++) for (int k = i * row; k < (i + 1) * row; k++) { if (!open || !all[i].on) { ride[k] = default; continue; } var s = Crater.Shift(Point(all[i], points[k].x, points[k].y)); ride[k] = new Vector2(s.x, s.z); }
+        for (int i = 0; i < Most; i++) for (int k = i * row; k < (i + 1) * row; k++) { if (!open || !all[i].on || all[i].kind == Kind.Aim) { ride[k] = default; continue; } var s = Crater.Shift(Point(all[i], points[k].x, points[k].y)); ride[k] = new Vector2(s.x, s.z); }          // where the player only chooses, the circle stays round over a crater
         mesh.SetUVs(0, ride);
     }
 

@@ -65,7 +65,7 @@ public partial class Hud
     {
         var known = new HashSet<string>(); foreach (var c in one.HelpBook) foreach (var card in c.cards) known.UnionWith(card.covers);
         var need = new List<string>();
-        foreach (var x in new[] { Fighter.Mark.Stun, Fighter.Mark.Burn, Fighter.Mark.Weaken, Fighter.Mark.Dome, Fighter.Mark.Barrier }) need.Add("mark:" + x);
+        foreach (var x in new[] { Fighter.Mark.Stun, Fighter.Mark.Burn, Fighter.Mark.AttackUp, Fighter.Mark.AttackDown, Fighter.Mark.DefenseUp, Fighter.Mark.DefenseDown, Fighter.Mark.Dome, Fighter.Mark.Barrier }) need.Add("mark:" + x);
         foreach (var x in Enum.GetValues(typeof(Fighter.Reaction))) if ((Fighter.Reaction)x is not (Fighter.Reaction.None or Fighter.Reaction.Pull or Fighter.Reaction.Launch)) need.Add("reaction:" + x);
         foreach (var x in Enum.GetValues(typeof(Job))) if ((Job)x is not (Job.Mage or Job.Supporter)) need.Add("job:" + x);
         need.Add("weather:Thunder");
@@ -154,7 +154,7 @@ public partial class Hud
                 int e = k; bool picked = k == helpEntry;
                 var item = TreeItem(list, row++, 40, picked, "entry" + k, () => { if (e != helpEntry || helpPart != 0) HelpGo(helpAt, e, 0, false); });
                 if (picked) Flat(At(item, 0, 12, 8, TreeRow - 32), Fire);
-                Word(At(item, 30, 0, TreeWide - 70, TreeRow - 8), one_.cards[k].title, 30, picked ? Color.white : Ink, thick: true, dark: false);
+                Word(At(item, 30, 0, TreeWide - 70, TreeRow - 8), Break(one_.cards[k].title, TreeWide - 100, 30), 30, picked ? Color.white : Ink, thick: true, dark: false);
             }
         }
     }

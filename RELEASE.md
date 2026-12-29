@@ -6,11 +6,13 @@ After every finished and tested piece of work the main session runs, on committe
 python Tools/release.py "What is new" "another line, if needed"
 ```
 
+The same command then makes the Windows program of that version (owner, 28 December 2026: "build .exe as well"): a zip beside the APK in the drive (`HeroGacha-1.22-windows.zip`) and `Latest\HeroGacha-windows.zip`. Unzip the whole folder and start `Afterquiet.exe`; it opens in a window of 1600 x 900, Alt+Enter gives the whole screen. It never asks for updates. `python Tools/release.py --windows` makes it again for the last version.
+
 The lines are the patch notes, for players: short, plain, one to six lines of at most 120 letters. An argument like `"## Heroes"` (or `"## Fight"`, `"## Screens"`) is the heading of the lines behind it and does not count. The first two also stand in the update notice and the first in the phone's notification. `--check` only looks whether everything is ready, also whether the download address answers from outside. Then push `main` (the script commits `version.json` and the patch notes).
 
 ## What happens
 
-1. Version = the last one + 1 (`version.json`; name `1.<build>`).
+1. Build = the last one + 1 (`version.json`). The name is the next number (1.24, then 1.25); with `--point` in front it is a part of the last one (1.25, then 1.25.1), so from 1.25.1 on the name no longer holds the number of the build.
 2. The commit is checked out in a second, clean copy, `E:\Project\HeroGacha-Build`, a worktree of this repository. `Assets/Moves` is copied there, because it is not in Git. `Assets/Guest` and the assistant package never get there.
 3. A Unity without a window builds there (`Release.Batch` in `Assets/Editor/Release.cs`): first the fight as always (`Setup.Build`), then the file: IL2CPP, ARM64, landscape.
 4. The script signs the file and checks it: key, package `com.herogacha.game`, version, not a test build, only ARM64, no loose models or logs.

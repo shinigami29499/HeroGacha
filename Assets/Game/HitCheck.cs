@@ -16,7 +16,7 @@ public static class HitCheck
 
     static string Name(Fighter by, Fighter who, in Fighter.Strike s)
     {
-        if (s.kind is Texts.Kind.Burn or Texts.Kind.Poison) return "burn or poison, the last of it"; if (by == who) return "lightning on a hero"; if (by is Foe { Giant: true }) return "enemy, giant"; string side = by is Hero ? "hero" : "enemy";
+        if (s.kind is Texts.Kind.Burn or Texts.Kind.Bleed) return "burn or bleed, the last of it"; if (by == who) return "lightning on a hero"; if (by is Foe { Giant: true }) return "enemy, giant"; string side = by is Hero ? "hero" : "enemy";
         string name = s.Last ? "chain, last blow" : s.name switch { null or "" => by is Hero h ? "shot of " + h.job : "star", "dragon" => "slam", "giant fist" => s.mild ? "giant fist, bystander" : "giant fist, main one", "star sent back" => "star sent back", "hit7" when s.weight > 0 => "flying knee", _ => by is Ranked { ByHand: true } ? "weak blow by hand" : "chain, " + s.name };
         return side + ", " + name;
     }
@@ -99,7 +99,7 @@ public static class HitCheck
                 else if (kind == 2) { foe.Take(hero, new Fighter.Strike { damage = 12, push = 2, freeze = .1f, critical = true }, at + Vector3.up * .8f); sign = found; }
                 else if (kind == 4) { hero.Take(foe, new Fighter.Strike { damage = 4, push = 2, freeze = .08f }, hero.transform.position + Vector3.up * .8f); sign = newest; }
                 else { Fx.Block(foe.Middle + new Vector3(side * .3f, 0, 0), new Vector3(-side, 0, 0), false); foreach (var m in Hits.All) if (m.on && m.size == Hits.Size.Block && m.age == 0) sign = m; }
-                wanted = null; if (sign == null) { said = $"WRONG, not shown: {(hero.Alive ? struck : -1)} other blows of hers landed meanwhile, enemy {(foe && foe.Alive ? (foe.transform.position - hero.transform.position).magnitude.ToString("0.0") + " m away" : "fell")}"; continue; } float own = sign.own; string look = $"{sign.size}, {sign.look}, {Hits.Part(sign) * 100:0} % of the body, {sign.life:0.00} s"; bool right = Fits(sign) && sign.look == (kind >= 4 ? Hits.Look.Cold : Hits.Look.Fire);
+                wanted = null; if (sign == null) { said = $"WRONG, not shown: {(hero.Alive ? struck : -1)} other blows of hers landed meanwhile, enemy {(foe && foe.Alive ? (foe.transform.position - hero.transform.position).magnitude.ToString("0.0") + " m away" : "fell")}"; continue; } float own = sign.own; string look = $"{sign.size}, {sign.look}, {Hits.Part(sign) * 100:0} % of the body, {sign.life:0.00} s"; bool right = Fits(sign) && sign.look == (kind >= 4 ? Hits.Look.Unquiet : Hits.Look.Fire);
                 while (sign.on && sign.own == own && sign.age < sign.life * .28f) yield return Step(); bool there = sign.on && sign.own == own; yield return Step("hit" + kind); said = $"{look} {Say(there && right)}"; for (int i = 0; i < 30; i++) yield return Step();
             }
             log.WriteLine($"hits, {names[kind]}: {(tried ? said : "not tried, nobody was free for it")}");

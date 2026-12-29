@@ -1,5 +1,5 @@
 """Builds Lielle, the water rapier fighter, on the skeleton, face and hands of our own VRoid hero, like make_celeste.py builds Celestia.
-blender -b --factory-startup -P Tools/make_lielle.py -- hero.vrm <out folder> [folder for pictures]
+blender -b --factory-startup -P Tools/make_lielle.py -- hero.vrm <out folder> [folder for pictures] [--grown: also pictures of the grown body]
 Common parts: hero_base.py. Hair, clothes, lily and rapier: lielle_parts.py. Pictures: hero_view.py, the views stand at the end of this file.
 Her look is the card (rapier/draft/rapier2-hush-24.png); the draft sheet only says what the card does not show (back and boots).
 Neutral stand only: no attacks, skills or effects. Her eyes are deep water blue, half open at rest and closed when she smiles or wins. There is no scabbard."""
@@ -9,7 +9,7 @@ MARK = "Lielle"
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
 
 # ---------------------------------------------------------------- colours, each with its shade
-SHADED = dict(skin=("fbe6da", "dcaea6"), white=("f7f9fc", "bcc6de"), pale=("d3dfee", "a9b9d6"), blue=("3b6bbd", "284a8c"), navy=("2f4d80", "223760"), hair=("e8f4fb", "b3cde4"), deep=("c4dcee", "93b2d4"),
+SHADED = dict(skin=("fbe6da", "dcaea6"), white=("f7f9fc", "9db0d3"), pale=("c6d5ea", "8aa0c9"), blue=("3b6bbd", "284a8c"), navy=("2f4d80", "223760"), hair=("e8f4fb", "9cc0e0"), deep=("b4d2ea", "7fa4cd"),
               lace=("eef2f8", "bfcadf"), silver=("d7e0ee", "93a2c0"), steel=("7e92b5", "58698e"), gold=("e3bf62", "b38c3c"), petal=("fefeff", "ccd5e9"), pearl=("c9d9ee", "93a9cc"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
@@ -30,18 +30,19 @@ def front(x, z, off=0):
 
 # ---------------------------------------------------------------- skirt: one shape for all its layers, so none looks through another
 SKTOP, SKLOW = 1.060, .740
+FOLDS, FOLD = 9, .017                                  # few deep folds, as on the card
 def sash_z(a): return 1.047 + .030 * math.sin(a)          # lower on her right hip, higher on her left, as on the card
 def skirt(a, z, off=0):
     """A point of the skirt at angle a and height z; off: how far this layer lies over the innermost one."""
     t = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .006)
-    low = Vector((s * .205, .006 - c * (.165 if c > 0 else .188), z)); k = t ** .78; p = top.lerp(low, k); p.z = z
-    out = Vector((s, -c, 0)).normalized(); return p + out * (off + .013 * t ** 1.5 * math.cos(12 * a) + .014 * math.sin(math.pi * min(1, t * .8)))
+    low = Vector((s * .236, .006 - c * (.184 if c > 0 else .212), z)); k = t ** .78; p = top.lerp(low, k); p.z = z
+    out = Vector((s, -c, 0)).normalized(); return p + out * (off + FOLD * t ** 1.3 * math.cos(FOLDS * a) + .014 * math.sin(math.pi * min(1, t * .8)))
 
 # ---------------------------------------------------------------- sleeves: apart from the dress, from the upper arm to the middle of the forearm
 SLEEVE = (.232, .500)
 def sleeve(s, v, a, off=0):
     """Round the arm; a = 0 is up, the wide part hangs down from the arm. The hem is cut in bows."""
-    x = SLEEVE[0] + (SLEEVE[1] - SLEEVE[0]) * v; r = mix(v, .037, .041, .050, .064, .078) + off; deep = mix(v, .040, .052, .085, .128, .165) + off; up = math.cos(a)
+    x = SLEEVE[0] + (SLEEVE[1] - SLEEVE[0]) * v; r = mix(v, .037, .041, .050, .064, .078) + off; deep = mix(v, .040, .052, .080, .115, .142) + off; up = math.cos(a); k = 1 + .13 * v ** 1.5 * math.cos(6 * a); r, deep = r * k, deep * k
     far = .020 * v * max(0, -up) + .018 * abs(math.sin(a * 4)) * step(.93, 1, v)
     return Vector((s * (x + far), .022 + math.sin(a) * r * (1 - .15 * v * max(0, -up)), 1.331 + up * (r * .9 if up > 0 else deep)))
 
@@ -52,6 +53,11 @@ def mane(u, v, off=0):
     s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, .120, .132, .168, .238, .286, .236) + off
     bow = mix(v, .110, .095, .080, .080, .080, .050); wave = .028 * math.sin(v * 14 + u * 9) * step(.2, .5, v)
     return Vector((wide * math.sin(s * 1.35) / math.sin(1.35) + wave * .8, y - bow * abs(s) ** 2.2 + off + wave * .6, z))
+def fall_(u, v, off=0):
+    """The long hair from the crown on: down to v = OVER it lies on the back of the head, then it is mane()."""
+    if v >= OVER: return mane(u, v, off)
+    q = v / OVER; s = 2 * u - 1; p = skull(math.pi - s * deg(108), deg(88 - 112 * q ** .9), .003 + .008 * step(0, .30, q) + off); return p.lerp(mane(u, OVER, off), step(.72, 1, q) * .999)
+OVER = .24
 MANE = (.06, .28, .46, .64, .82, 1)                     # where the pieces of the long hair meet; the first is the one bone all of it hangs from
 
 # ---------------------------------------------------------------- locks of the head, ribbons and rapier
@@ -96,7 +102,7 @@ def chain_at(name, parent, points):
         b = bones.new(f"{name}_{i}"); b.head = back @ p; b.tail = back @ (p + way); b.parent = bones[up]; up = b.name
 skeleton(grow)
 
-HALF = .24                                              # how far her lids are down at rest
+HALF = .17                                              # how far her lids are down at rest
 TILT = .30                                              # how far each eye is turned towards a gentle look
 def quiet():
     """At rest her eyes are half open and calm, with a soft smile. A blink and a smile of joy close them fully: Assets/Game/Mood.cs plays these shapes on top of the rest."""
@@ -131,6 +137,14 @@ def quiet():
             for i in used("FaceBrow"): k.data[i].co += back @ Vector((0, -.0035, .0050))
     for i, v in enumerate(face.data.vertices): keys[0].data[i].co = rest[i]; v.co = rest[i]
 quiet()
+def slim():
+    """Her own face: not the round one of the others but narrow towards a small chin, as on the card. In the face and in every expression."""
+    m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
+    for i, p in enumerate(at):
+        ear = step(-.025, .025, p.y) * step(.078, .104, abs(p.x)); t = step(1.520, 1.440, p.z) * (1 - ear); d = back @ Vector((-p.x * (.045 * step(1.560, 1.500, p.z) * (1 - ear) + .125 * t), .004 * t * step(.03, .0, p.y), 0))
+        for k in keys: k.data[i].co += d
+        face.data.vertices[i].co = keys[0].data[i].co
+slim()
 parts("lielle_parts.py")
 
 def kept(c, name):
@@ -142,9 +156,9 @@ cut(kept)
 # No bone gets a size of its own here: her chains take the size of the bone they hang on, as Assets/Game/Joints.cs does it.
 fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
-SHADES["HAIR"] = (.77, .82, .91)                        # white hair needs a cool shade, in the game too
+SHADES["CLOTH"] = (.66, .71, .87); SHADES["HAIR"] = (.72, .80, .92)                        # white hair needs a cool shade, in the game too
 def seen(one, low): return skinned(one, frame_of(REST, low))
-both(); smaller_head(); round_chin()
+both(); smaller_head(); round_chin(); soft_profile()
 save(lambda g: np.clip(np.where(g < .5, np.array([.08, .26, .54]) * (.35 + .65 * g / .5), np.array([.08, .26, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue
 
 def own_face():
@@ -167,17 +181,19 @@ def reach(**way):
         k, part = n.split("_"); x = Vector(x).normalized(); t = Vector(t); t = (t - x * t.dot(x)).normalized(); X = x if k == "L" else -x; Y = -t; r = Matrix((X, Y, X.cross(Y))).transposed()
         up = {"LowerArm": "UpperArm", "Hand": "LowerArm"}.get(part); above = seen_.get(f"{k}_{up}", RIGHT); seen_[n] = r; p[f"J_Bip_{n}"] = above.inverted() @ r
     return p
+THUMB = {"J_Bip_R_Thumb1": turn("Z", -26) @ turn("X", 24), "J_Bip_R_Thumb2": turn("Z", -30), "J_Bip_R_Thumb3": turn("Z", -26)}          # lies round the grip
 def stands():
     """Stands with both arms down, the rapier in her right hand points forward and down."""
     p = reach(L_UpperArm=((.55, .02, -.84), (0, -1, 0)), L_LowerArm=((.40, -.16, -.90), (0, -1, 0)), L_Hand=((.30, -.20, -.93), (0, -1, 0)),
               R_UpperArm=((-.55, .02, -.84), (0, -1, 0)), R_LowerArm=((-.45, -.06, -.89), (0, -1, 0)), R_Hand=((-.35, .35, -.86), (.15, -.85, -.50)))
     for f in ("Index", "Middle", "Ring", "Little"):
         for i in (1, 2, 3): p[f"J_Bip_R_{f}{i}"] = turn("Y", -(72 if i < 3 else 50))
-    return p
+    return p | THUMB
 if review:
     os.makedirs(review, exist_ok=True)
     for o in [o for o in bpy.data.objects if o.type == "MESH"]: o.hide_render = True
     for low, one, high, mid_ in ((False, body, 1.90, .90), (True, simple, 1.66, .74)):
+        if not low and "--grown" not in args: continue               # the grown body is drawn only when asked for
         tag = "small" if low else "grown"; fr = frame_of(stands(), low)
         got = [q for o in (one, face) for q in drawn(o, skinned(o, fr))]; stage((900, 900))
         for name, d in (("front", (0, -1, 0)), ("back", (0, 1, 0)), ("quarter", (-.6, -.75, .12)), ("right", (-1, 0, 0)), ("left", (1, 0, 0))): shot(os.path.join(review, f"{tag}-{name}.png"), d, (0, .03, mid_), high)
@@ -194,4 +210,17 @@ if review:
             for name, d in (("game", (0, -math.cos(s_), math.sin(s_))), ("game-right", (-math.cos(s_), 0, math.sin(s_))), ("game-left", (math.cos(s_), 0, math.sin(s_))), ("game-back", (0, math.cos(s_), math.sin(s_)))):
                 shot(os.path.join(review, f"{name}.png"), d, (0, 0, .74), 2.0, False)
             stage((400, 400)); shot(os.path.join(review, "game-real.png"), (0, -math.cos(s_), math.sin(s_)), (0, 0, .74), 4.7 * 400 / 1080, False)
+        for o in got: bpy.data.objects.remove(o)
+    # the hand round the hilt from four sides, then three poses of a fight; skirt and hair hang still here, the game moves them (Cloth.cs, Sway.cs)
+    def limbs(**way): return reach(**way) | {f"J_Bip_R_{f}{i}": turn("Y", -(72 if i < 3 else 50)) for f in ("Index", "Middle", "Ring", "Little") for i in (1, 2, 3)} | THUMB | {"Rapier": turn("Z", -35)}          # for a thrust the blade turns 35 degrees in the fist and the wrist bends the rest
+    guard = limbs(R_UpperArm=((-.45, -.55, -.70), (0, -.5, .8)), R_LowerArm=((-.10, -.95, .10), (0, 0, 1)), R_Hand=((-.05, -.72, -.50), (0, -.55, .8)), L_UpperArm=((.75, .35, -.55), (0, -1, 0)), L_LowerArm=((.65, .25, .70), (0, -1, 0)), L_Hand=((.5, .1, .85), (0, -1, 0)))
+    lunge = limbs(R_UpperArm=((-.20, -.97, .10), (0, 0, 1)), R_LowerArm=((-.05, -1, .05), (0, 0, 1)), R_Hand=((0, -.75, -.60), (0, -.62, .77)), L_UpperArm=((.50, .80, -.20), (0, 0, 1)), L_LowerArm=((.35, .90, -.10), (0, 0, 1)), L_Hand=((.3, .9, -.1), (0, 0, 1))) | {"J_Bip_R_UpperLeg": turn("X", -38), "J_Bip_R_LowerLeg": turn("X", 38), "J_Bip_L_UpperLeg": turn("X", 30), "J_Bip_C_Spine": turn("X", 8)}
+    up_ = limbs(R_UpperArm=((-.50, -.15, .85), (0, -1, 0)), R_LowerArm=((-.10, -.30, .95), (0, -1, 0)), R_Hand=((0, -.5, .85), (0, -.8, -.5)), L_UpperArm=((.95, 0, -.10), (0, -1, 0)), L_LowerArm=((.95, -.2, .10), (0, -1, 0)), L_Hand=((.95, -.2, .1), (0, -1, 0)))
+    fr = frame_of(stands(), True); got = [q for o in (simple, face) for q in drawn(o, skinned(o, fr))]; at = fr["J_Bip_R_Hand"] @ RAPIER; stage((600, 600))
+    for name, d in (("hand-front", (0, -1, .1)), ("hand-right", (-1, 0, .1)), ("hand-left", (.9, -.5, .1)), ("hand-top", (-.3, -.3, 1))): shot(os.path.join(review, f"{name}.png"), d, at, .42)
+    for o in got: bpy.data.objects.remove(o)
+    stage((900, 900))
+    for name, pose in (("guard", guard), ("lunge", lunge), ("up", up_)):
+        fr = frame_of(pose, True); got = [q for o in (simple, face) for q in drawn(o, skinned(o, fr))]
+        for side, d in (("side", (-.9, -.35, .25)), ("front", (.25, -.8, .55))): shot(os.path.join(review, f"pose-{name}-{side}.png"), d, (0, -.1, .80), 2.0)
         for o in got: bpy.data.objects.remove(o)

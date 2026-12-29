@@ -45,7 +45,7 @@ public class Footwork
         var go = poser.Along(speed); float part = Mathf.Clamp01(speed.magnitude); p.hip.y += (lifted * .16f - .03f) * part;
         // A foot that is far behind lifts its heel, and the hips give just so far that the leg reaches it.
         float need = 0; for (int i = 0; i < 2; i++) { if (feet[i].up) continue; var v = i == 0 ? p.leadFoot : p.rearFoot; float far = new Vector2(v.x - p.hip.x, v.z).magnitude, more = Mathf.Clamp01((far - .42f) / .3f) * 34; if (i == 0) p.leadHeel += more; else p.rearHeel += more; far += .02f; need = Mathf.Max(need, p.hip.y - Mathf.Sqrt(Mathf.Max(.2f, .97f - far * far))); }
-        sunk = fresh ? 0 : Mathf.MoveTowards(sunk, Mathf.Clamp(need, 0, Deepest), 1.6f * dt); p.hip.y -= sunk; p.chest += 3 * part; p.roll += Mathf.Clamp(go.z * 1.4f, -5, 5); return p;
+        sunk = fresh ? 0 : Mathf.MoveTowards(sunk, Mathf.Clamp(need, 0, Deepest), 1.6f * dt); p.hip.y -= sunk; p.chest += 2 * part; p.roll += Mathf.Clamp(go.z * .7f, -2.5f, 2.5f); return p;
     }
     static Vector3 Floor(Vector3 v) { v.y = 0; return v; }
 }
