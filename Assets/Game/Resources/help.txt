@@ -49,7 +49,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Goes for your heroes who fight from afar.
 = Among those, takes the one with the least health first.
 = Goes for a knight only when nobody else is left.
-= Appears from chapter 2.
+= Appears from chapter [n:@secondfight].
 - [safe:Invulnerable] while it dashes.
 ! Put a warrior in column 2 to guard your healer.
 
@@ -60,7 +60,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs
 = An enemy that throws stars.
 = Keeps away from your heroes.
-= Appears from chapter 2.
+= Appears from chapter [n:@secondfight].
 - Throws stars, see Shots.
 ! Nothing special
 
@@ -71,7 +71,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs
 = Stands in front and is harder to bring down.
 = Your heroes go for a knight nearby first.
-= Appears from chapter 2.
+= Appears from chapter [n:@secondfight].
 - Can [block:block] light blows, see Defense.
 ! Nothing special
 

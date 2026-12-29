@@ -63,7 +63,7 @@ mission.daily_rounds = Clear {0} rounds in story fights
 mission.daily_giant = Beat a giant in a story fight
 mission.daily_raise = Level up a hero
 mission.daily_all = Claim the other three daily missions
-mission.once_first_chapter = Read the first chapter
+mission.once_first_chapter = Read your first chapter
 
 mail = Mail
 mail.empty = You have no mail.
