@@ -29,3 +29,9 @@
 - **Names, side, places** (Story lead 2, final, `de2350ec` on `claude/upbeat-tereshkova-a85563`): the Vigil; Oath Shield, Lamp Spear, Golden Captain; "The Vigil of Orisande. No one here will take one step back." They fight beside and against the player (World 3); endless fight and playground as built.
 - **After them:** a mage and a ranged soldier for each kingdom (owner: "add mage and range to silver and gold kingdom sol"; the silver kingdom works by craft, no spells); the Design lead draws the sheet first.
 - **When the bodies are there:** draw the moves with them (tower shield against the legs in the crouch, mace, pennant), set `Foe.Golds = true`, build in Unity ("Held: ... ok" for each), film, `perf crowd squad10`.
+
+## For whoever builds the story chapters (not us; the coordinator has been asked who, 30 December 2026)
+
+- **World 1,** chapters 1 to 12: `claude/twelve-chapters` (`10211b8c`: Fight lead's branch, `claude/bright-guard` and the story texts, no chapter code). Soldiers in 8 and 12 (the Bright Guard, silver); 12 is won by lasting or breaking through. Plan: `Design/story/STORYMODE.md`.
+- **World 2,** chapters 13 to 21: `66f645f2` on `claude/upbeat-tereshkova-a85563`, `Design/story/worlds/2-chapters.txt` and `2-scenes.txt`, with two new marks, `@ ` for the name of a world and `~> ` for its one line. The Bright Guard in 14, 15 (with the captain) and 16. Plan: `Design/story/WORLDS.md`.
+- **What a squad needs:** it fights as one only with a captain and at least two shields (`Foe.March_`). Soldiers without a captain, as chapters 14 and 16 may mean it, fight one by one; if they are to hold the line without him, that is a new rule. `Trial.Rule.watch` names one round with a squad; a chapter with soldiers in every round needs more than that.
