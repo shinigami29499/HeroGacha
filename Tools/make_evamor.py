@@ -99,7 +99,7 @@ def at_rest():
         rest = k.name not in ("Fcl_EYE_Close", "Fcl_EYE_Joy")
         for i, q in enumerate(k.data): q.co += d[i] + (shut[i] * lids if rest else Vector())
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
-at_rest(); slim(.045, .130) if EVA else slim(.040, .135); large_eyes(1.08, .0020, .97)
+at_rest(); slim(.045, .130) if EVA else slim(.040, .135); large_eyes(1.12, .0020, 1.02, 1.14)
 
 # ---------------------------------------------------------------- arms: the source has skin only from just before the wrist on. It is measured there, so that the bare forearm meets the hand of the source without a step
 def measured():

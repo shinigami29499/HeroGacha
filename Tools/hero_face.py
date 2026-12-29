@@ -14,8 +14,8 @@ def slim(cheek=.045, jaw=.125):
         ear = step(-.025, .025, p.y) * step(.078, .104, abs(p.x)); t = step(1.520, 1.440, p.z) * (1 - ear); d = back @ Vector((-p.x * (cheek * step(1.560, 1.500, p.z) * (1 - ear) + jaw * t), .004 * t * step(.03, .0, p.y), 0))
         for k in keys: k.data[i].co += d
         face.data.vertices[i].co = keys[0].data[i].co
-def large_eyes(grow=1.15, nearer=.0030, tall=None):
-    """Eyes a little larger and closer together (design lead, 29 December 2026, after her face cards). Whites, iris, lids, lashes and the skin round them slide along the curve of the face, in the face and in every expression. tall: the height by itself, for calmer eyes; the iris stays round."""
+def large_eyes(grow=1.15, nearer=.0030, tall=None, iris_=1):
+    """Eyes a little larger and closer together (design lead, 29 December 2026, after her face cards). Whites, iris, lids, lashes and the skin round them slide along the curve of the face, in the face and in every expression. tall: the height by itself, for calmer eyes; the iris stays round. iris_: the iris by itself, so that less white shows round it."""
     tall = tall or grow; m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
     of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}
     ring_ = [at[i] for i in of("EyeIris")]; ex, ez = float(np.mean([abs(p.x) for p in ring_])), float(np.mean([p.z for p in ring_]))
@@ -28,6 +28,8 @@ def large_eyes(grow=1.15, nearer=.0030, tall=None):
         x, z = math.copysign(ex + dx * (1 + (wide - 1) * t) - nearer * t, p.x), ez + dz * (1 + (tall - 1) * t); return Vector((x, p.y + deep(x, z) - deep(p.x, p.z), z))
     for k in keys:
         for i, q in enumerate(k.data): q.co = back @ moved(m @ q.co, tall if i in iris else grow)
+        if iris_ != 1:
+            for i in iris: p = m @ k.data[i].co; x, z = math.copysign(ex - nearer + (abs(p.x) - ex + nearer) * iris_, p.x), ez + (p.z - ez) * iris_; k.data[i].co = back @ Vector((x, p.y + deep(x, z) - deep(p.x, p.z), z))
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
     print("EYES at %.4f %.4f from %d places of skin" % (ex, ez, len(near)))
 def lift_brows(up=.003, stern=.16):
