@@ -44,7 +44,7 @@ public partial class Hero
     /// <summary>She has just taken this form. again: only because the round began anew, so nothing is shown.</summary>
     void Changes_(bool again)
     {
-        evadedAt = Time.time; edge = 0; landed_ = 0; bash = 0; Wait = laid = 0; swapLeft = SpearFor; if (again) { Over_(scene); return; }
+        evadedAt = Time.time; edge = 0; landed_ = 0; bash = 0; Wait = otherWait = 0; swapLeft = SpearFor; if (again) { Over_(scene); return; }
         if (Form == Form.Wolf) { StartCoroutine(Stirs_(scene)); return; }
         Descents++; var on = Thickest_(transform.position, 5, DescentWide, out _); StartCoroutine(Descends_(scene, on ? on.transform.position : transform.position, Descent_, DescentWide, 4, Rises));
     }
@@ -53,7 +53,7 @@ public partial class Hero
     /// <summary>Every picture of a true form.</summary>
     void Alone_(float dt)
     {
-        bash -= dt; laid = Mathf.Max(0, laid - dt); if (Form == Form.Wolf || !Arena.Fighting || Foe.Left == 0 || casting || Stunned || Waits || Plain) return; if ((swapLeft -= dt) <= 0) Swap_();
+        bash -= dt; otherWait = Mathf.Max(0, otherWait - dt); if (Form == Form.Wolf || !Arena.Fighting || Foe.Left == 0 || casting || Stunned || Waits || Plain) return; if ((swapLeft -= dt) <= 0) Swap_();
     }
 
     // ---------------------------------------------------------------- the wolf
@@ -101,7 +101,7 @@ public partial class Hero
 
     // ---------------------------------------------------------------- the angel
 
-    float swapLeft, bash, laid; int landed_, landedAt;          // laid: seconds until the skill of the other role is ready; it goes on while she is in this one; landed_: basic hits since the last wide blow or arrow of light
+    float swapLeft, bash, otherWait; int landed_, landedAt;          // otherWait: seconds until the skill of the other role is ready; it goes on while she is in this one; landed_: basic hits since the last wide blow or arrow of light
     /// <summary>Seconds until the angel changes her role, and the whole time of this one. 0: not the angel.</summary>
     public float SwapLeft => Form >= Form.Spear && Alive ? Mathf.Max(0, swapLeft) : 0; public float SwapFull => Form switch { Form.Spear => SpearFor, Form.Bow => BowFor, _ => 0 };
     /// <summary>For the playground: the other role now.</summary>
@@ -109,7 +109,7 @@ public partial class Hero
 
     void Swap_()
     {
-        Swaps++; float share = Share; int me = Scene_(); landed_ = 0; (Wait, laid) = (laid, Wait); if (Form == Form.Bow) { swapLeft = SpearFor; Wear_(Form.Spear, Kit.Spear, share); Acts("swap", .3f, transform.position); Sign(EvamorMoves.Takes, .5f, true); StartCoroutine(Stirs2_(me)); return; }
+        Swaps++; float share = Share; int me = Scene_(); landed_ = 0; (Wait, otherWait) = (otherWait, Wait); if (Form == Form.Bow) { swapLeft = SpearFor; Wear_(Form.Spear, Kit.Spear, share); Acts("swap", .3f, transform.position); Sign(EvamorMoves.Takes, .5f, true); StartCoroutine(Stirs2_(me)); return; }
         swapLeft = BowFor; Wear_(Form.Bow, Kit.Bow, share); var to = Rear_(); float t = HopTime(Flat(to - transform.position).magnitude) + .08f; Acts("swap", t, to); Breakaway(); casting = true; Hop_(() => to, t, true, () => StartCoroutine(Rains_(me)));
     }
     IEnumerator Stirs2_(int me) { yield return new WaitForSeconds(.3f); Over_(me); }
