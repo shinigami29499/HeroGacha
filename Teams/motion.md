@@ -54,7 +54,14 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **To do with the new base (Model lead, 29 December):** the build 2 numbers in `Builds.cs`/`Joints.cs` need Shoulder 1.06 (was .92). It concerns Lin and the sisters, not Celestia. Those numbers are not on this branch; add it where they are, together with the new bodies.
 
-## Redesign of every motion (planned, waits for the owner's yes on the new models)
+## Redesign of every motion (Lin and Celestia may start)
+
+**29 December 2026, 23:05.** The coordinator says the owner approved the new models of Lin and Celestia, so the redesign starts for these two, Lin first. The other heroes wait for their models. State:
+
+- The new sizes stand in `Builds.cs` as build 2 (from `FORM = 2` in the Model lead's `Tools/hero_base.py`). No body in `Assets` uses them yet.
+- Lin's approved body for the simulator: `D:/AnimeArt/HeroGacha/work/lin-model/form/turn-20261229-221420-WvoXjT/out`, turned into `Logs/film/lin2.bin`. Celestia's: `2e764153` on `claude/model-lead-5-df2c8d`, turned into `Logs/film/card4.bin`; a later one with the same sizes ships.
+- Next: when `heavy.lock` is free, first compile and check the commit for the Unity turn, then run `bash Logs/film/lin_all.sh <lin2.bin> <folder> 2` for a page of every motion she has, judge them, and pose them anew. The redesign goes on a branch of its own, apart from the commit for the Unity turn.
+
 
 Owner, 29 December 2026, relayed by the coordinator: "i think ur model and motion of the unquiet is very good. So i will let u decide the motion from now on. after model confirm please redesign current motion (all) as u see fit. no limit". **Start only when the coordinator says the owner has confirmed the models.** Fixed: the hit moments and reach of the fight rules; no body leans left or right; no chevron shapes; the fight camera decides what reads.
 
