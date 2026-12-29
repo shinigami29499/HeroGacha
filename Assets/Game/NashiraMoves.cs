@@ -35,8 +35,8 @@ public static class NashiraMoves
         /// <summary>A block: both open palms before her, crossed at the wrists' height, the face behind them turned aside.</summary>
         Wards = Palms(K(H(-.12f, .88f), 2, 56, -4, 50, P(.66f, .10f, .05f), P(.1f, -1, -.4f), P(.70f, -.10f, -.02f), P(-.2f, -1, .4f), .28f, -.34f, 14)),
         /// <summary>Victory: a yawn behind her hand, then the finger beside her cheek and a look to us.</summary>
-        Yawns = But(K(H(-.05f, .945f), -4, 70, -10, 72, P(.40f, .26f, .20f), P(.3f, -1, -.2f), default, default, .13f, -.12f, 3), p => { p.yawn = 1; Folds(p); }),
-        Won = Folds(One(K(H(-.05f, .96f), -2, 72, -4, 74, P(.38f, .13f, .02f), P(.35f, -1, -.25f), default, default, .13f, -.12f, 3), P(.20f, 1, .10f), P(.30f, 0, .95f)));
+        Yawns = But(K(H(-.05f, .945f), -4, 70, -10, 72, P(.40f, .26f, .20f), P(.3f, -1, -.2f), default, default, .13f, -.12f, 3), p => { p.yawn = 1; Folds(p); p.rear = P(.62f, -.40f, .16f); }),
+        Won = But(Folds(One(K(H(-.05f, .96f), -2, 72, -4, 74, P(.38f, .13f, .02f), P(.35f, -1, -.25f), default, default, .13f, -.12f, 3), P(.20f, 1, .10f), P(.30f, 0, .95f))), p => p.rear = P(.62f, -.40f, .16f));
 
     /// <summary>The other arm lies across her waist, its hand under the leading elbow.</summary>
     static Pose Folds(Pose p) { p.rear = P(.56f, -.42f, .04f); p.rearElbow = P(-.6f, -.7f, .6f); p.rearFingers = P(.85f, .30f, -.35f); p.rearPalm = P(-.3f, .9f, -.2f); return p; }
