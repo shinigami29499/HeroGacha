@@ -34,6 +34,23 @@ In the simulator (20 fights, round 4, eight soldiers): 20.3 s and 208 damage tak
 
 In the endless fight they take turns with the silver ones: every second squad is golden. In a story fight `Trial.Rule.watchGold` picks them. `Foe.Golds` is false until their bodies are built; the code already knows the kinds `goldguard`, `goldspear` and `goldcaptain`.
 
+## The two who fight from afar
+
+Owner, 30 December 2026: "add mage and range to silver and gold kingdom sol". Sheet and parts: `Design/KINGDOM-MAGE-RANGED.md`. The silver kingdom does not believe in magic, so its mage works by craft. Names: asked of the Story lead. Rules: `FoeAfar.cs`.
+
+| Who | Body in the code | What he does | What it asks of the player |
+| --- | --- | --- | --- |
+| Silver crossbowman | `crossbow` | Aims for 1.1 s along a line on the floor, then a bolt hits the first hero in it for 15 damage. Then he turns his back and reloads for 2.6 s behind his shield: 4 stacks of defense | Strike or stun him while he aims |
+| Silver alchemist | `alchemist` | Every 5.5 s a flask to where most heroes stand: a circle of 1.25 m, 7 damage and one level of burn (1.6 damage/sec for 8 s) | Stun him before he throws |
+| Golden archer | `goldbow` | On the captain's sign, with the spears, an arrow on the hero furthest back: a circle of 0.8 m, 7 damage. Without a captain every 3.4 s | Stun the captain |
+| Golden mage | `goldmage` | Every 7 s, if somebody needs it, the lamp rises for 1.5 s, then all golden soldiers within 4.5 m get back 10 % of their health. In between a small bolt of light | Tap the mage first, stun when the lamp rises |
+
+All damage is that of round 1 and grows like every other. They stand at the captain's sides, in squads of ten only: four shields, three spears, the two, the captain. Without a line they keep away like any thrower. A shot can be evaded, blocked or stopped by the dome like the thrown star; whoever blocks the flask does not burn. If he is stunned before it leaves his hand, the shot and its marker are gone.
+
+In the simulator (round 9, 12 fights a row, squad on AUTO): silver 41 to 48 s and 766 to 943 damage taken, without the two 42 to 46 s and 803 to 875; golden 47 s and 891, without 48 s and 859 to 881. With the captain tapped 590 to 750. The usual round 9 takes 50 to 55 s and about 1040.
+
+`Foe.Fars` is false until the four bodies are built.
+
 ## The beasts
 
 | Who | Health, damage | What is special | What it asks of the player |

@@ -128,8 +128,8 @@ public static class PlayCheck
         // The dummies: how many, that they never fall, and that they fight when told to.
         foreach (var a in Playground.Actions(job)) if (a.group == Playground.Group.Dummies)
         {
-            for (float t = 0; t < 8 && !a.can(); t += Time.deltaTime) yield return null; if (a.name == "Fight back") { star.Leave(1); hurt = 0; met = star.Meets + Hero.Dodges + Hero.Blocks; } a.run(); yield return null; int want = a.name switch { "One" => 1, "Three" => 3, _ => 8 }; bool ok = a.on() && Foe.Left == want;
-            if (a.name == "Fight back") { Playground.Alone = true; blows = 0; for (at = Time.time; Time.time < at + 20;) yield return null; ok &= star.Meets + Hero.Dodges + Hero.Blocks + hurt > met && (plain ? blows == 0 : blows > 5) && Foe.Left == 8; }          // the plain model only takes the blows
+            for (float t = 0; t < 8 && !a.can(); t += Time.deltaTime) yield return null; if (a.name == "Fight back") { star.Leave(1); hurt = 0; met = star.Meets + Hero.Dodges + Hero.Blocks; } a.run(); yield return null; int want = a.name switch { "One" => 1, "Three" => 3, "Eight" => 8, _ => Foe.Fars ? Foe.WatchAll : Foe.WatchFew }; bool ok = a.on() && Foe.Left == want;
+            if (a.name == "Fight back") { Playground.Alone = true; blows = 0; for (at = Time.time; Time.time < at + 20;) yield return null; ok &= star.Meets + Hero.Dodges + Hero.Blocks + hurt > met && (plain ? blows == 0 : blows > 5) && Foe.Left == want; }          // the plain model only takes the blows
             log.WriteLine($"playground, {who}, dummies \"{a.name}\": {Foe.Left} stand {Say(ok)}{(a.name == "Fight back" ? $", alone she lands {blows} blows in 20 s, {hurt} against her" : "")}");
         }
         for (float t = 0; t < 8 && !star.Alive; t += Time.deltaTime) yield return null; foreach (var a in Playground.Actions(job)) if (a.name is "One" or "Stand still") a.run(); Playground.Alone = false; Hero.DomeEnded -= ended; star.Got -= Got; Fighter.Landed = landed;

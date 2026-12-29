@@ -35,11 +35,11 @@ public class Arena : MonoBehaviour
     static bool Gold(int round) { var rule = Trial.Now; return rule.watch > 0 ? rule.watchGold : Foe.Golds && (round - Foe.WatchFrom) / Foe.WatchEvery % 2 == Foe.GoldTurn; }
     static Foe.Watch Watch_(int i, int round) => Foe.PostOf(i, Squad(round));
     /// <summary>The column in which number i comes in.</summary>
-    static int Row(int i, bool giant) => Watch_(i, Round) switch { Foe.Watch.Guard => 1, Foe.Watch.Spear => 2, Foe.Watch.Captain => 3, _ => Formation.Usual(Post(i, Round, giant).job) };
+    static int Row(int i, bool giant) => Watch_(i, Round) switch { Foe.Watch.Guard => 1, Foe.Watch.Spear => 2, Foe.Watch.Captain or Foe.Watch.Bow or Foe.Watch.Mage => 3, _ => Formation.Usual(Post(i, Round, giant).job) };
     /// <summary>What number i of a round is. From round 2 on every fourth throws, from round 3 on every eighth is a knight, an assassin or a warrior who breaks up dashes. That warrior stands in the middle in even rounds and at the edge in odd ones.</summary>
     static (Job job, bool drilled) Post(int i, int round, bool giant)
     {
-        if (Watch_(i, round) is var w and not Foe.Watch.None) return (w == Foe.Watch.Guard ? Job.Knight : Job.Warrior, false);
+        if (Watch_(i, round) is var w and not Foe.Watch.None) return (Foe.Trade(w), false);
         if (giant || Trial.Now.plain) return (Job.Warrior, false); round += Mathf.RoundToInt(Trial.Now.start); if (round > 1 && i % 4 == 3) return (Job.Ranger, false); if (round < 3) return (Job.Warrior, false);
         return (i % 8) switch { 1 => (Job.Knight, false), 2 => (Job.Assassin, false), var n => (Job.Warrior, n == (round % 2 == 0 ? 4 : 6)) };
     }
@@ -190,7 +190,7 @@ public class Arena : MonoBehaviour
     /// <summary>stand: the kind whose body is worn while this one is not built.</summary>
     Foe Body(string kind, string stand = null) { if (!bodies.TryGetValue(kind, out var b) || !b) bodies[kind] = b = Resources.Load<Foe>("Unquiet " + kind); return b ? b : stand != null ? Body(stand) : foe; }
     /// <summary>The bodies of the soldiers; while one is missing, the silver one stands in for the golden one and the Unquiet of the same class for the silver one.</summary>
-    Foe Soldier(Foe.Watch post, bool gold) { string own = Foe.Dress(post), stand = post == Foe.Watch.Guard ? "shield" : "fighter"; if (!gold) return Body(own, stand); string of = Foe.Dress(post, true); var b = Body(of); return b != foe ? b : Body(own, stand); }
+    Foe Soldier(Foe.Watch post, bool gold) { string own = Foe.Dress(post), stand = post == Foe.Watch.Guard ? "shield" : Foe.Trade(post) == Job.Ranger ? "caster" : "fighter"; if (!gold) return Body(own, stand); string of = Foe.Dress(post, true); var b = Body(of); return b != foe ? b : Body(own, stand); }
     /// <summary>Only for films: the body the dummies of the playground wear (Foe.kind); null: the dark one.</summary>
     public static string Worn;
 
@@ -203,7 +203,7 @@ public class Arena : MonoBehaviour
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>
     public Foe Dummy(Vector3 at, Foe.Watch post = Foe.Watch.None, bool gold = false)
     {
-        var f = Instantiate(post != Foe.Watch.None ? Soldier(post, gold) : Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = post == Foe.Watch.Guard ? Job.Knight : Job.Warrior; f.post = post; if (post != Foe.Watch.None) f.kind = Foe.Dress(post, gold); f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
+        var f = Instantiate(post != Foe.Watch.None ? Soldier(post, gold) : Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = Foe.Trade(post); f.post = post; if (post != Foe.Watch.None) f.kind = Foe.Dress(post, gold); f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
     }
 
     public static void Restart() { Hud.Part(); Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }

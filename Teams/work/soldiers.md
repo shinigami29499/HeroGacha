@@ -27,8 +27,15 @@
 - **Done:** rules, playground button and simulator check (`GOLD=1 bash Tools/sim/run.sh squad 5 0`; all in `Design/ENEMIES.md`, "The golden soldiers"). `GOLD=1 ... play 0 1 all`: 0 WRONG. Parts of five fights from seeds 5, 10 and 15 all ok; from seed 0 "side by side" 71 % where the limit is 75 %, over all twenty 81 %.
 - **Waiting for:** the bodies (Model lead: folders `Assets/Unquiet/goldguard`, `goldspear`, `goldcaptain`; asked on 30 December; drafting since 30 December on `claude/golden-soldiers-model`; the lamp of the spear belongs in field 9 of the palette, fields 6 and 10 to 15 stay empty); nothing else. The button says "The Vigil", the final name from the Story lead; the UI writer lead is archived and was not asked, a new one may still look at it.
 - **Names, side, places** (Story lead 2, final, `de2350ec` on `claude/upbeat-tereshkova-a85563`): the Vigil; Oath Shield, Lamp Spear, Golden Captain; "The Vigil of Orisande. No one here will take one step back." They fight beside and against the player (World 3); endless fight and playground as built.
-- **After them:** a mage and a ranged soldier for each kingdom (owner: "add mage and range to silver and gold kingdom sol"; the silver kingdom works by craft, no spells); the Design lead draws the sheet first.
 - **When the bodies are there:** draw the moves with them (tower shield against the legs in the crouch, mace, pennant), set `Foe.Golds = true`, build in Unity ("Held: ... ok" for each), film, `perf crowd squad10`.
+
+## The mage and the ranged soldier of each kingdom
+
+- **Task:** the owner: "add mage and range to silver and gold kingdom sol". Same branch, `claude/golden-guard`. Sheet: `Design/KINGDOM-MAGE-RANGED.md`.
+- **Done:** rules, places in squads of ten, playground (ten instead of eight once they are on), what flies (`Fx.Missile`: arrow, bolt, flask), simulator check: `FAR=1` before `squad` (with `GOLD=1` the golden ones), `BIG=1` for the same round without them. All in `Design/ENEMIES.md`, "The two who fight from afar".
+- **Switched off** by `Foe.Fars` until the bodies exist.
+- **Waiting for:** the bodies (Model lead, asked, after the golden three: `goldmage`, `goldbow`, `alchemist`, `crossbow`); names and lines (Story lead 2, asked).
+- **When the bodies are there:** stances and shots with key poses of their own (today they use the common throw), `Arm_` numbers (staff 1.00 and .52, crossbow .50 and .22), the bow hangs on the right hand, so `Setup.Held_` and `LetGo_` need that hand, the flask leaves the hand when it is thrown, the string of the bow is drawn by the game, the lamp glows (`Vrm.cs` knows only `goldspear`), and the shades of the silver pair in `Vrm.cs`. Then see `Fx.Missile` in Unity; nobody has seen it yet.
 
 ## For whoever builds the story chapters (a worker of the coordinator, settled 30 December 2026; not us)
 

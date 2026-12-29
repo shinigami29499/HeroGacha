@@ -842,6 +842,17 @@ public class Fx : MonoBehaviour
         guards.Remove(g);
     }
 
+    public enum Shaft { Star, Arrow, Bolt, Flask }
+    /// <summary>What a soldier shoots or throws (FoeAfar.cs), of wood, steel or glass: it does not glow. at: its middle.</summary>
+    public static void Missile(Shaft what, Vector3 at, Vector3 way)
+    {
+        if (!one || what == Shaft.Star || way.sqrMagnitude < .01f) return; bool flask = what == Shaft.Flask; ref var mesh = ref shafts[(int)what];
+        if (!mesh) mesh = flask ? Turned(14, 12, t => new Vector2(t < .7f ? .085f * Mathf.Sin(Mathf.PI * Mathf.Min(.86f, t / .7f)) : t < .97f ? .036f : 0, .28f * t - .11f)) : Turned(6, 16, t => { float thick = what == Shaft.Bolt ? .022f : .014f; return new Vector2(t < .22f ? thick * (t < .02f ? 0 : 2.6f) : t < .82f ? thick : thick * 2.8f * (1 - t) / .18f, (t - .5f) * (what == Shaft.Bolt ? .52f : .80f)); });
+        one.look ??= new MaterialPropertyBlock(); var look = one.look; look.SetColor(Edge, flask ? new Color(.42f, .20f, .10f) : new Color(.22f, .17f, .16f)); look.SetColor(Core, flask ? new Color(.77f, .44f, .23f) : new Color(.72f, .70f, .68f)); look.SetVector(Age, new Vector4(0, 0, Facet, 0));
+        Graphics.DrawMesh(mesh, Matrix4x4.TRS(at, Quaternion.FromToRotation(Vector3.up, way) * (flask ? Quaternion.Euler(0, 0, Time.time * 620) : Quaternion.identity), Vector3.one), one.cel, 0, null, 0, look, false, false);
+    }
+    static readonly Mesh[] shafts = new Mesh[4];
+
     /// <summary>Draws a thrown shot for one picture: a turning star with a tail. way: -1 or 1.</summary>
     public static void Dart(Vector3 at, Vector3 way, Color tone)
     {

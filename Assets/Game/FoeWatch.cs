@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>The Bright Guard of Argenmere (Design/ENEMIES.md; their story: Design/story/ENEMIES.md): Mirror Shield, Lake Spear and Silver Captain, people in armour, a squad that fights as one. Shields stand side by side in front, spears strike over them, the captain stands behind and makes all of them stronger. The line holds as long as he stands and two shields are left; then each one fights for itself like any other enemy. Which round brings a squad: Arena.</summary>
 public partial class Foe
 {
-    public enum Watch { None, Guard, Spear, Captain }
+    public enum Watch { None, Guard, Spear, Captain, Bow, Mage }
     public Watch post;
     /// <summary>Squads come, in the endless fight and in the chapters that name a round for them. False: only for checks that compare with the fight without them.</summary>
     public static bool Watches = true;
@@ -24,20 +24,22 @@ public partial class Foe
 
     /// <summary>First round with a squad, and one every so many rounds after it; how many come early and later on.</summary>
     public const int WatchFrom = 4, WatchEvery = 5, WatchFew = 8, WatchAll = 10;
-    const float Beside = .95f, Behind = 1.05f, Last = 2.3f, Pace_ = 1.5f, Halt_ = 1.4f;          // metres from shield to shield, from the shields to the spears and to the captain; metres a second the line walks; metres before the nearest hero where it stands
+    const float Beside = .95f, Behind = 1.05f, Last = 2.3f, Aside = 1.35f, Pace_ = 1.5f, Halt_ = 1.4f;          // metres from shield to shield, from the shields to the spears and to the captain, from the captain to those at his sides; metres a second the line walks; metres before the nearest hero where it stands
     public const float WallWide = 1.6f, Torn = 2, BonusWide = 6, SpearFar = 2.6f;          // so near two shields make a wall; seconds a torn wall stays open; metres the captain's bonus reaches and a spear strikes
     public const int WallStacks = 3, BonusAttack = 3, BonusDefense = 2, LostAttack = -3, LostDefense = -3;          // the last two: for the rest of the fight, once the captain has fallen
     public const float SpearNear = 1.2f, SpearWeak = .5f;          // so near a hero takes only this part of a spear's damage
 
-    /// <summary>What number i of a squad of so many is: half of them shields, the last one the captain, the others spears.</summary>
-    public static Watch PostOf(int i, int many) => i >= many ? Watch.None : i == many - 1 ? Watch.Captain : i < many / 2 ? Watch.Guard : Watch.Spear;
+    /// <summary>What number i of a squad of so many is: half of them shields, the last one the captain, the others spears; in a large one the two who fight from afar stand before the captain, for a shield and a spear less (FoeAfar.cs).</summary>
+    public static Watch PostOf(int i, int many) => i >= many ? Watch.None : i == many - 1 ? Watch.Captain : Fars && many >= WatchAll ? i >= many - 3 ? i == many - 3 ? Watch.Bow : Watch.Mage : i < many / 2 - 1 ? Watch.Guard : Watch.Spear : i < many / 2 ? Watch.Guard : Watch.Spear;
     /// <summary>The body that belongs to it.</summary>
-    public static string Dress(Watch w, bool gold = false) => w switch { Watch.Guard => gold ? "goldguard" : "soldier", Watch.Spear => gold ? "goldspear" : "spearman", _ => gold ? "goldcaptain" : "captain" };
+    public static string Dress(Watch w, bool gold = false) => w switch { Watch.Guard => gold ? "goldguard" : "soldier", Watch.Spear => gold ? "goldspear" : "spearman", Watch.Bow => gold ? "goldbow" : "crossbow", Watch.Mage => gold ? "goldmage" : "alchemist", _ => gold ? "goldcaptain" : "captain" };
     /// <summary>What a body is by its kind.</summary>
-    public static Watch RankOf(string kind) => kind switch { "soldier" or "goldguard" => Watch.Guard, "spearman" or "goldspear" => Watch.Spear, "captain" or "goldcaptain" => Watch.Captain, _ => Watch.None };
-    public static float Worth(Watch w) => w switch { Watch.Guard => .8f, Watch.Spear => .5f, Watch.Captain => 1.1f, _ => 1 };
+    public static Watch RankOf(string kind) => kind switch { "soldier" or "goldguard" => Watch.Guard, "spearman" or "goldspear" => Watch.Spear, "captain" or "goldcaptain" => Watch.Captain, "crossbow" or "goldbow" => Watch.Bow, "alchemist" or "goldmage" => Watch.Mage, _ => Watch.None };
+    public static float Worth(Watch w) => w switch { Watch.Guard => .8f, Watch.Spear => .5f, Watch.Captain => 1.1f, Watch.Bow => .5f, Watch.Mage => .6f, _ => 1 };
+    /// <summary>The class whose footwork and defence it has.</summary>
+    public static Job Trade(Watch w) => w switch { Watch.Guard => Job.Knight, Watch.Bow or Watch.Mage => Job.Ranger, _ => Job.Warrior };
     /// <summary>Where number i of a squad of so many stands in the playground, before the fight moves the line.</summary>
-    public static Vector3 Parade(int i, int many) { int half = many / 2; return PostOf(i, many) switch { Watch.Guard => new(1.5f, 0, .3f + (i - (half - 1) / 2f) * Beside), Watch.Spear => new(1.5f + Behind, 0, .3f + (i - half - (many - half - 2) / 2f) * Beside * 1.1f), _ => new(1.5f + Last, 0, .3f) }; }
+    public static Vector3 Parade(int i, int many) { int half = Fars && many >= WatchAll ? many / 2 - 1 : many / 2, long_ = Fars && many >= WatchAll ? many - half - 3 : many - half - 1; return PostOf(i, many) switch { Watch.Guard => new(1.5f, 0, .3f + (i - (half - 1) / 2f) * Beside), Watch.Spear => new(1.5f + Behind, 0, .3f + (i - half - (long_ - 1) / 2f) * Beside * 1.1f), Watch.Bow => new(1.5f + Last, 0, .3f + Aside), Watch.Mage => new(1.5f + Last, 0, .3f - Aside), _ => new(1.5f + Last, 0, .3f) }; }
     static float Hits(Watch w) => w switch { Watch.Guard => .6f, Watch.Spear => 1.3f, Watch.Captain => 1.2f, _ => 1 };
 
     // The line, worked out once a picture: its middle, the side the heroes are on, and who stands in it, in the order of their depth.
@@ -61,7 +63,7 @@ public partial class Foe
     Vector3 Slot()
     {
         float Row(List<Foe> of, float gap) => .3f + (of.IndexOf(this) - (of.Count - 1) / 2f) * gap;
-        return post switch { Watch.Guard => new(line, 0, Row(shields, Beside)), Watch.Spear => new(line + Behind, 0, Row(spears, Beside * 1.1f)), _ => new(line + Last, 0, .3f) };
+        return post switch { Watch.Guard => new(line, 0, Row(shields, Beside)), Watch.Spear => new(line + Behind, 0, Row(spears, Beside * 1.1f)), Watch.Bow => new(line + Last, 0, .3f + Aside), Watch.Mage => new(line + Last, 0, .3f - Aside), _ => new(line + Last, 0, .3f) };
     }
 
     /// <summary>One picture of a soldier in the line. False: it fights like any other enemy.</summary>
@@ -73,7 +75,8 @@ public partial class Foe
         if (!marching || Stunned) return false;
         var to = Slot() - Flat(transform.position); Hero hero = null; float far = 1e9f; foreach (var h in Hero.Team) if (h.Alive) { float d = Flat(h.transform.position - transform.position).magnitude; if (d < far) { far = d; hero = h; } } if (!hero) return false;
         prey = hero; locked = outer = false; var walk = move == null && !Firm ? Vector3.ClampMagnitude(to * 4, to.magnitude > 1.5f ? March : 2.2f) : Vector3.zero; bool runs = walk.magnitude > 2.4f; var way = Flat(hero.transform.position - transform.position);
-        if (move == null) { if (runs) Head(walk); else Face(far < SpearFar + 1 ? way : Vector3.left); } if (!Tick(walk)) return true; wait -= dt;
+        if (move == null) { if (runs) Head(walk); else Face(Reloading ? Vector3.right : far < SpearFar + 1 ? way : Vector3.left); } if (!Tick(walk)) return true; wait -= dt;
+        if (Afar_) { if (to.magnitude < 1.2f && Shoots_()) return true; Play(runs ? "run" : "idle", .15f); return true; }
         if (Golden && post == Watch.Spear) { if (volley && move == null && to.magnitude < 1 && far < SpearFar + .3f) { Thrust_(hero, far); return true; } Play(runs ? "run" : "idle", .15f); return true; }          // together, on the sign
         if (wait <= 0 && move == null && to.magnitude < 1 && far < (post == Watch.Spear ? SpearFar + .3f : 2.1f)) { wait = Random.Range(.8f, 1.7f); Thrust_(hero, far); return true; }
         Play(runs ? "run" : "idle", .15f); return true;
