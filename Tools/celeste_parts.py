@@ -311,24 +311,20 @@ for dx, dy, z1, wide in ((.010, -.026, -.088, .012), (.012, .004, -.118, .014), 
 for d in (-1, 1): ball(KNOT + EA * d * .018 + U((-.002, 0, .004)), (.013, .014, .012), "navy", HEADW, n=8, m=6)
 WHOLE = False
 
-# ---------------------------------------------------------------- halo of her card: two whole rings with arches between them, eight long rays and eight short ones
-HW = rigid("Halo"); HC = U((0, .215 if LOW else .190, 1.655 if LOW else 1.640)); HK = .196 / 170; tilt = Matrix.Rotation(math.radians(-24 if LOW else 16), 3, "X")      # leans back in the fight, so that the camera above sees the ring
-def disc(a, r, y=0): a = math.radians(a); return HC + tilt @ U((r * HK * math.sin(a), y, r * HK * math.cos(a)))
-def hoop(r, wide, deep_, n): loft([[disc(g, q, y) for q, y in ((r + wide, 0), (r, -deep_), (r - wide, 0), (r, deep_))] for g in np.linspace(0, 360, n + 1)], "halo", HW)
-hoop(166, 4, .004, 40 if LOW else 64); hoop(132, 3, .003, 32 if LOW else 64)
-for i in range(16):                                      # the arches: each springs from the inner ring at one ray and meets the outer one at the next
-    for d in (-1, 1): tube([disc(22.5 * i + d * 22.5 * t, 132 + 34 * math.sin(t * math.pi / 2)) for t in np.linspace(0, 1, 4 if LOW else 7)], .0019, "halo", HW, sides=4)
-for i in range(16):
-    g = 22.5 * i; long_, half = (85, 8) if i % 4 == 0 else (55, 7) if i % 2 == 0 else (26, 5); r0, r1 = 162, 170 + long_; m_ = r0 + (r1 - r0) * .22; w_ = math.degrees(half / m_)
-    WHOLE = True; v_ = [disc(g, r0), disc(g - w_, m_), disc(g, m_, -.007), disc(g + w_, m_), disc(g, m_, .007), disc(g, r1)]; add(v_, [(0, 1 + i, 1 + (i + 1) % 4) for i in range(4)] + [(5, 1 + (i + 1) % 4, 1 + i) for i in range(4)], "halo", HW, smooth=False); WHOLE = False
-
 # ---------------------------------------------------------------- staff: 1.78 m, held at GRIP above its foot
 SW = rigid("Staff"); GRIP = 1.0; pole = lambda h, x=0, y=0: STAFF + STAFF_UP * (h - GRIP) + U((x, 0, y)); n = 8
 def turned(hs, colour):
     loft([[pole(h, r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, math.tau, n, False)] for h, r in hs], colour, SW)
 turned([(0, .003), (.018, .016), (.032, .021), (.040, .015), (.205, .0165)], "bronze"); turned([(.200, .021), (.224, .021)], "bronze"); turned([(.215, .0145), (.75, .0145), (1.345, .0145)], "wood")
 turned([(1.334, .0205), (1.350, .0205)], "bronze"); turned([(1.345, .0165), (1.475, .0165), (1.480, .024), (1.500, .020), (1.516, .014)], "bronze")
-TOP = 1.674; tube([pole(TOP + math.cos(a) * .155, math.sin(a) * .155) for a in np.linspace(0, math.tau, 32 if LOW else 44, False)], .0175, "bronze", SW, sides=6, closed=True)
+# the head of the staff is her halo (owner, 29 December 2026: "maybe move the halo b2 her into the staff. she is a human after all"): a ring with thorns, two open arcs outside it, the crystal in the middle, pale gold
+TOP, R = 1.674, .128; turned([(1.510, .013), (TOP - R, .010)], "bronze")
+def at_(g, r): return pole(TOP + math.cos(deg(g)) * r, 0, math.sin(deg(g)) * r)          # degrees from straight up; the ring faces the camera of the fight
+tube([at_(g, R) for g in np.linspace(0, 360, 32 if LOW else 48, False)], .0105, "halo", SW, sides=6, closed=True)
+for g, long_ in ((0, .115), (45, .072), (-45, .072), (90, .042), (-90, .042), (135, .036), (-135, .036)):
+    WHOLE = True; tube([at_(g, R + .004 + long_ * t) for t in (0, .35, .7, 1)], lambda t, w=.008 + long_ * .06: w * (1 - t) + .0008, "halo", SW, sides=4); WHOLE = False
+for s_ in (1, -1):
+    tube([at_(s_ * g, .172) for g in np.linspace(24, 152, 12 if LOW else 22)], lambda t: .0010 + .0085 * math.sin(math.pi * t) ** .8, "halo", SW, sides=5)
 v_ = [pole(TOP + .091)] + [pole(TOP + h, .039 * math.cos(a), .039 * math.sin(a)) for h in (.039, -.042) for a in np.linspace(0, math.tau, 6, False)] + [pole(TOP - .091)]
 add(v_, [(0, 1 + i, 1 + (i + 1) % 6) for i in range(6)] + [(1 + i, 7 + i, 7 + (i + 1) % 6, 1 + (i + 1) % 6) for i in range(6)] + [(13, 7 + (i + 1) % 6, 7 + i) for i in range(6)], "crystal", SW, smooth=False)
 

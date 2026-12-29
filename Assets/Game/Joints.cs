@@ -51,7 +51,7 @@ public class Joints : MonoBehaviour
         // Celestia: her hanging cloth, long hair, halo and staff. The same numbers as in Tools/make_celeste.py (SIZES).
         void Named(string name, float s) { if (bones.TryGetValue(name, out var b)) Part(b, s); }
         for (int c = 0; c < 6; c++) { Named($"Cloth_Front_{c}_0", .805f); Named($"Cloth_Back_{c}_0", .805f); Named($"Cloth_Cape_{c}_0", .85f); }
-        foreach (var k in "LMR") Named($"Hair_tail_{k}_0", .90f); foreach (var k in "LR") Named($"Tassel_tail_{k}_0", .85f); Named("Halo", 1.12f); Named("Staff", .80f);
+        foreach (var k in "LMR") Named($"Hair_tail_{k}_0", .90f); foreach (var k in "LR") Named($"Tassel_tail_{k}_0", .85f); Named("Staff", .80f);
         build = made.ToArray();
         foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true)) s.quality = SkinQuality.Bone4;
     }

@@ -68,7 +68,7 @@ def grow():
         chain(f"Tassel_tail_{k}", "J_Bip_C_Hips", [(s * .076, -.128, 1.030), (s * .076, -.150, .815)])
     for name, points in LOCKS.items(): chain(name, "J_Bip_C_Head", points)
     for k, u in (("R", .14), ("M", .5), ("L", .86)): chain(f"Hair_tail_{k}", "J_Bip_C_Head", [mane(u, v) for v in MANE])
-    single("Halo", "J_Bip_C_Head", (0, .19, 1.640), (0, 0, .1)); single("Staff", "J_Bip_L_Hand", STAFF, STAFF_UP * .1)
+    single("Staff", "J_Bip_L_Hand", STAFF, STAFF_UP * .1)
     single("Lantern", "Staff", STAFF + STAFF_UP * .84, STAFF_UP * .1)           # the head of the staff: her light leaves from here (Holy.Lantern finds it by name)
 def single(name, parent, at, way):
     b = bones.new(name); b.head = back @ Vector(at); b.tail = back @ (Vector(at) + Vector(way)); b.parent = bones[parent]
@@ -107,7 +107,7 @@ def kept(c, name):
 cut(kept)
 
 # sizes of her own bones in the fight, against the grown body; the same numbers must stand in Assets/Game/Joints.cs
-SIZES |= {f"Cloth_Skirt_{c}_0": longer(.74) for c in range(CHAINS_)} | {f"Cloth_Cape_{c}_0": longer(.80) for c in range(6)} | {f"Hair_tail_{k}_0": .90 for k in "LMR"} | {"Halo": 1.12, "Staff": .80} | {f"Tassel_tail_{k}_0": longer(.80) for k in "LR"}
+SIZES |= {f"Cloth_Skirt_{c}_0": longer(.74) for c in range(CHAINS_)} | {f"Cloth_Cape_{c}_0": longer(.80) for c in range(6)} | {f"Hair_tail_{k}_0": .90 for k in "LMR"} | {"Staff": .80} | {f"Tassel_tail_{k}_0": longer(.80) for k in "LR"}
 SIZES = {n: v for n, v in SIZES.items() if n in JOINT}
 fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
