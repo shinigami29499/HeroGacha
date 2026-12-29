@@ -61,7 +61,7 @@ public partial class Hero
     {
         bool holds = Holds; Grant(Source.Column, this, Trait.Defense, holds && Column == 1 ? Formation.FrontStacks / Front_Count : 0, float.PositiveInfinity); Grant(Source.Column, this, Trait.Attack, holds && Column == 2 ? Formation.MiddleStacks : 0, float.PositiveInfinity);
         if (half != Half.None) { Grant(Source.SlipAway, this, Trait.Attack, Form == Form.Sister && half == Half.Mor && slip <= 0 ? SlipStacks : 0, float.PositiveInfinity); Grant(Source.FarLight, this, Trait.Attack, Form == Form.Bow ? FarStacks : 0, float.PositiveInfinity); }
-        if (job != Job.Warrior) return; float awake = Ember;
-        Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, Freshest, Fresh); Grant(Source.LastEmber, this, Trait.Attack, Step(Kit.EmberAttack, awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Step(Kit.EmberDefense, awake), float.PositiveInfinity);
+        if (Class != Job.Warrior) return; float awake = Ember;
+        if (job == Job.Warrior) Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, Freshest, Fresh); Grant(Source.LastEmber, this, Trait.Attack, Step(Kit.EmberAttack, awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Step(Kit.EmberDefense, awake), float.PositiveInfinity);
     }
 }

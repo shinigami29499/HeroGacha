@@ -17,7 +17,7 @@ public partial class Hero : Ranked
 
     public Job job; public int level = 1, stars; public Kit Kit { get; private set; } public int Place { get; private set; } public int Slot;          // Place: her number among those on the field; Slot: her place in the team, where empty ones count
    
-    public override Job Class => half != Half.None && Kit != null ? Kit.job : job; protected override float Span => half != Half.None ? Kit.reach : base.Span; public override float Search => Form == Form.Bow ? Kit.reach + 3 : base.Search; public override Fighter Against => chosen ? chosen : null; protected override float Flank => -1; protected override bool Watchful => job == Job.Warrior; protected override float Ends => job == Job.Warrior && !sprint ? KneeFrom : base.Ends; protected override bool Tied => casting || answering || guard >= 0 || Rushing && rushBlow.rest != 0;
+    public override Job Class => Kit != null ? Kit.Class : Kit.Of(job).Class; protected override float Span => half != Half.None ? Kit.reach : base.Span; public override float Search => Form == Form.Bow ? Kit.reach + 3 : base.Search; public override Fighter Against => chosen ? chosen : null; protected override float Flank => -1; protected override bool Watchful => job == Job.Warrior; protected override float Ends => job == Job.Warrior && !sprint ? KneeFrom : base.Ends; protected override bool Tied => casting || answering || guard >= 0 || Rushing && rushBlow.rest != 0;
 
     // Rising Flame is a chain of five blows, all with the fists or all with the feet, by chance (owner, 27 December 2026: "same total time to finish animation, same damage"). Everything the rules know of a blow stands here once for both; the two lists below only say what it looks like. So neither chain can be better than the other, whether it lands, is hit or is broken off. Every blow travels: it drives the enemy back and she presses after.
     static readonly Strike[] Beats =
@@ -140,7 +140,7 @@ public partial class Hero : Ranked
     protected override void Scored(Fighter other, float loss)
     {
         if (job == Job.Warrior) Kindled();
-        if (job == Job.Warrior && loss * Kit.EmberLeech * Ember is > 0 and var drunk) { bool hurt = Health < maxHealth - .5f; Heal(drunk); if (hurt) Kindle.Back(this, other.Drawn + Vector3.up * .7f, drunk); }          // Last Ember: life steal
+        if (Class == Job.Warrior && loss * Kit.EmberLeech * Ember is > 0 and var drunk) { bool hurt = Health < maxHealth - .5f; Heal(drunk); if (hurt && job == Job.Warrior) Kindle.Back(this, other.Drawn + Vector3.up * .7f, drunk); }          // Last Ember: life steal
         if (Assassin && !other.Alive) { Wait = Mathf.Max(0, Wait - PreyRest); Heal(maxHealth * PreyMend); }
         if (job == Job.Knight && half == Half.None) Heal(KnightHeal); if (!casting) Power = Mathf.Min(1, Power + PerBlow);
         if (Form == Form.Sister) Heal(loss * BondLeech); else if (Form == Form.Wolf && other.BleedStacks > 0) Heal(loss * TrailLeech); if (Time.time < howlEnd) Heal(loss * HowlLeech);          // life steal

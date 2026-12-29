@@ -388,7 +388,7 @@ public partial class Fighter : MonoBehaviour
     protected virtual float StillSpeed => 12; Pose Held_(Pose still, ref float speed) { speed = StillSpeed; return still; }
 
     /// <summary>Lin holds herself like a boxer; everybody else as before.</summary>
-    bool Boxes => this is Hero { Class: Job.Warrior };
+    bool Boxes => this is Hero { job: Job.Warrior };
     bool lightly;          // the last blow that broke something off was not a heavy one
     // Lin after a light hit: her hands stay up (Design/BOXING.md). The face, and the belly.
     static readonly Pose

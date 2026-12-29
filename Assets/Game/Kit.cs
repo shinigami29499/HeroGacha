@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>The three main classes and their seven sub classes (owner, 26 December 2026).</summary>
 public enum Role { Melee, Range, Support }
-public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter }
+/// <summary>Who a hero is: the key the saved file, the team and the pages know her by. The first seven stand for the first hero of the class of that name (Warrior is Lin) and for the class itself; whoever comes later into a class that has a hero gets a key of her own here, and her kit says which class it is (Kit.Class, Hero.Class). So: job asks "is it Lin?", Class asks "is it a warrior?". The names are written into the saved file: never rename one, never change the order, new ones at the end.</summary>
+public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter, Frost }
 /// <summary>How far a class fights: hand to hand, med range or long range. An assassin takes long range before med range.</summary>
 public enum Band { Close, Med, Long }
 
@@ -40,7 +41,7 @@ public readonly struct Stats
         new(LowHealth,  VeryLowDefense, LowAttack,      0,     0,     0,           HealingSpecial,  Band.Long, 1000, 11, 0),           // healer
         new(MedHealth,  LowDefense,     LowAttack,      0,     0,     0,           Healing,         Band.Med, 2000, 8, 0),            // supporter
     };
-    public static Stats Of(Job job) => rows[(int)job];
+    public static Stats Of(Job job) => rows[(int)Kit.Of(job).Class];
     /// <summary>The part of a hit that comes through this defense, against somebody who pierces that part of it.</summary>
     public static float Passes(float defense, float pierce) => 100 / (100 + defense * (1 - pierce));
 }
@@ -57,9 +58,11 @@ public class Kit
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
     public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit }
     public Job job; public Role role; public string about;
+    /// <summary>The class. It is the key itself, except for a hero who came into a class that had one already: she names it in into.</summary>
+    public Job Class => into ?? job; public Job? into;
     public float might = 1, pace = 5.6f, interval = .85f, rest = 9, charge = 46, impact, mend;       // might: strength of the class's own skills, not of its plain attack; charge: seconds until the ultimate is full; impact: so hard a plain shot counts against a defence, this many / 9 usual blows; mend: part of the full health that comes back every second, before the healing of the class
     // The base stats of the class, out of its row (Stats).
-    public Stats Stat => Stats.Of(job);
+    public Stats Stat => Stats.Of(Class);
     public float health => life > 0 ? life : Stat.health; public float life, strike = 1, more, far;          // of one body of Evamor: its own health; its plain attack times this; block on top of the class; metres its attack reaches
     public float defense => Stat.defense; public float pierce => Stat.pierce; public float healing => Stat.healing; public float attack => Stat.attack * strike;
     /// <summary>The part of a hit that comes through the defense of the class.</summary>
@@ -77,7 +80,7 @@ public class Kit
     /// <summary>The same passive: this part of the damage dealt comes back as health once it is fully awake, less above that.</summary>
     public const float EmberLeech = .20f;
     /// <summary>How far the passive of the class is awake at this share of the health: 0 to 1, always 0 for the other classes.</summary>
-    public float Ember(float life) => job == Job.Warrior ? Mathf.Clamp01((1 - life) / (1 - EmberFull)) : 0;
+    public float Ember(float life) => Class == Job.Warrior ? Mathf.Clamp01((1 - life) / (1 - EmberFull)) : 0;
     /// <summary>The drawn pictures of the hero: the folder in Assets/UI/Resources/Cards and how many different portraits it has. No folder: her portrait is Lin's and the skills keep their old pictures. How the drawings are cut stands in Tools/cards.py.</summary>
     public string art; public int faces = 1;
     /// <summary>The name of the hero who fights in this class.</summary>
@@ -88,7 +91,7 @@ public class Kit
     public bool Cools => Active != null;
     public Skill First => skills[0]; public Skill Other => skills[^2];
     public bool Far => role != Role.Melee;
-    public string Name => second == Second.Spirit ? "Twinsoul" : job.ToString();          // the class as the player reads it
+    public string Name => second == Second.Spirit ? "Twinsoul" : Class.ToString();          // the class as the player reads it
 
     static Skill S(string name, string tag, string icon, string text) => new() { name = name, tag = tag, icon = icon, text = text, art = icon switch { "dome" => 0, "dragon" => 1, "fist" => 2, _ => 3 }, auto = icon is "dome" };
     static Skill Hers(int i, string icon) { var t = Celeste.Texts[i]; return S(t.name, t.tag, icon, t.text); }
@@ -134,6 +137,10 @@ public class Kit
         new() { job = Job.Healer, role = Role.Support, about = "Heals and protects the team.", hero = "Celestia", might = .55f, pace = 5, interval = 1.2f, impact = 9, mend = .02f, rest = Celeste.SanctuaryRest, charge = 56, second = Second.Sanctuary, art = "celeste", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
         // Evamor as the pages show her: one hero, for now with the skills of Eva. In the fight each of the two has a kit of her own, see below.
         new() { job = Job.Supporter, role = Role.Support, about = "Two sisters who fight as one.", hero = "Evamor", art = Amounts.Evamor ? "evamor" : null, pace = 5.6f, interval = .70f, impact = 7, rest = 8, charge = 50, second = Second.Spirit, Own = breath, skills = eva },
+        // The second warrior (Teams/confirmed/frost-warrior.md). Not offered to the player before her body is there: Amounts.Frost.
+        new() { job = Job.Frost, into = Job.Warrior, role = Role.Melee, about = "Drags enemies in with her chains and freezes them.", hero = "Frost warrior", rest = 10, skills = new[] {
+            S("First passive", "Passive", "fist", "Not built yet."), S("Skill", "Skill", "dome", "Not built yet."), S("Second passive", "Passive", "step", "Not built yet."), S("Ultimate", "Ultimate", "dragon", "Not built yet.") },
+            Own = S("Last Ember", "Warrior passive", "burn", "[on:As her health drops:] up to [n:+@embermight] [atkup:attack stacks], [n:+@emberguard] [defup:defense stacks] and [n:+@leech%] [leech:life steal].\n[dim:Full strength at @emberfull% health.]") },
     };
 
     /// <summary>Evamor in the fight: one kit for each of the two sisters, and one for each true form.</summary>
