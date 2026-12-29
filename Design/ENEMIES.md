@@ -18,7 +18,7 @@ The silver soldiers (owner, 29 December 2026: "The silver soldiers: put in game 
 
 **Where:** in the endless fight a squad opens round 4 (4 shields, 3 spears, captain), then every fifth round (5, 4, captain). In the playground the button "Soldiers" puts a line of eight there. In the story they belong to chapters 8 and 12 of the twelve, which the game does not have yet; `Trial.Rule.watch` names the round. Once the captain has fallen or one shield is left, each fights for himself. A hero whom the player sends to a soldier in the line goes there even if a shield holds them.
 
-**In numbers** (simulator, 30 December 2026). Round 4 of the endless fight, 54 fights each way, all won: the squad takes about as long and costs about as much health as the usual round, and less when the captain is tapped. A whole endless fight on AUTO ends after 9.1 rounds with squads and 9.6 without (32 fights each). With 4 attack stacks for the captain it was 8.7.
+**In numbers** (simulator, 30 December 2026). Round 4 of the endless fight, 54 fights each way, all won: the squad takes about as long as the usual round and costs a little less health, and much less when the captain is tapped. A whole endless fight on AUTO ends after 9.1 rounds with squads and 9.6 without (32 fights each). With 4 attack stacks for the captain it was 8.7.
 
 ## The beasts
 
