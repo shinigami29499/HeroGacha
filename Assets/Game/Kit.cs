@@ -56,7 +56,7 @@ public class Kit
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
-    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit }
+    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains }
     public Job job; public Role role; public string about;
     /// <summary>The class. It is the key itself, except for a hero who came into a class that had one already: she names it in into.</summary>
     public Job Class => into ?? job; public Job? into;
@@ -138,8 +138,12 @@ public class Kit
         // Evamor as the pages show her: one hero, for now with the skills of Eva. In the fight each of the two has a kit of her own, see below.
         new() { job = Job.Supporter, role = Role.Support, about = "Two sisters who fight as one.", hero = "Evamor", art = Amounts.Evamor ? "evamor" : null, pace = 5.6f, interval = .70f, impact = 7, rest = 8, charge = 50, second = Second.Spirit, Own = breath, skills = eva },
         // The second warrior (Teams/confirmed/frost-warrior.md). Not offered to the player before her body is there: Amounts.Frost.
-        new() { job = Job.Frost, into = Job.Warrior, role = Role.Melee, about = "Drags enemies in with her chains and freezes them.", hero = "Frost warrior", rest = 10, skills = new[] {
-            S("First passive", "Passive", "fist", "Not built yet."), S("Skill", "Skill", "dome", "Not built yet."), S("Second passive", "Passive", "step", "Not built yet."), S("Ultimate", "Ultimate", "dragon", "Not built yet.") },
+        // The names and texts are Fight's drafts until the UI writer has written them.
+        new() { job = Job.Frost, into = Job.Warrior, role = Role.Melee, about = "Drags enemies in with her chains and freezes them.", hero = "Frost warrior", rest = Hero.HaulRest, second = Second.Chains, skills = new[] {
+            S("Frostbite", "Passive", "fist", "[on:On a basic hit:] add [n:@frosthit] stack of chill for [n:@chilllasts s].\nEach stack makes the enemy move [n:@chillslow%] slower.\n[on:At @chillmost stacks:] the enemy freezes: [stun:stun] for [n:@held s]."),
+            S("Haul", "Skill", "hammer", "Throw both axes up to [range:@haulfar m]. They hook the [n:@haulmost] farthest enemies, ranged ones first.\n[on:On hit:] [n:@hauldamage damage], [n:@haulchill] stacks of chill, and [pull:drag] them to her."),
+            S("Shatter", "Passive", "guard", "[on:Against a frozen enemy:] [n:+@brittle%] damage.\n[on:When an enemy freezes:] [barrier:barrier] of [n:@iceshell%] of her full health for [n:@iceshelltime s].\n[on:When a chilled enemy falls to her:] [n:@sharddamage damage] and [n:@shardchill] stacks of chill to [near m=@shardwide:nearby enemies]."),
+            S("Winter's Ring", "Ultimate", "storm", "Swing both axes on their chains [n:@ringturns] times.\n[on:Each time:] [n:@ringdamage damage] and [n:@ringchill] stack of chill to enemies [area m=@ringwide:around her], and [pull:drag] them closer.\n[on:Then both axes come down:] [n:@crashdamage damage], and all of them freeze.\n[safe:Invulnerable] until the end.") },
             Own = S("Last Ember", "Warrior passive", "burn", "[on:As her health drops:] up to [n:+@embermight] [atkup:attack stacks], [n:+@emberguard] [defup:defense stacks] and [n:+@leech%] [leech:life steal].\n[dim:Full strength at @emberfull% health.]") },
     };
 

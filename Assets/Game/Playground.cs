@@ -129,6 +129,12 @@ public static partial class Playground
                 Tab("Defense"); Move("Only evade", OnlyEvade); Move("Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star)); Light();
                 Poses();
                 break;
+            case Job.Frost:          // not offered before she has her own body
+                Skill(0, () => Blows(5)); Skill(1, () => Now(h => h.AskHaul())); Skill(2, () => Now(h => { Near(h).Chill(h, Fighter.ChillMost); })); Skill(3, Ultimate);
+                Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true)); Move("Dash", Dash);
+                Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
+                Poses();
+                break;
             case Job.Supporter:          // Eva is the star, Mor the ally; a true form needs the other one down for a while
                 Tab("Eva"); Skill(0, Dash); Skill(1, () => Struck(Hero.Fate.Parry)); Skill(2, () => Calls(0)); Move(kit.Own.name, Shadow);
                 Tab("Mor"); var her = Kit.MorPair; Move(her.First.name, () => Arrows(Hero.MarkEvery + 1)); Move(her.Other.name, () => Now(_ => Hero.Team[1].AskSlip())); Move(her.Ultimate.name, () => Calls(1));
