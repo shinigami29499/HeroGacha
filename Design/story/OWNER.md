@@ -111,3 +111,13 @@ Clestia. Avatar of spriit of the first dawn
 ## The owner reviews in the game
 
 29 December 2026, to all teams: "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u."
+
+## Nashira and Lielle
+
+29 December 2026. Kept as typed. It replaces the first story of the mage.
+
+```text
+Nashita the mage who mentor, and betray lielle. Embodiement of betrsyllyal and lie
+```
+
+Read by the coordinator as: Nashira was Lielle's mentor and then betrayed her, so she is very likely the partner of the first telling; and she is the embodiment of betrayal and lies.
