@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.5 · 2026-12-29 · A script watches the free memory
+
+- **Before:** memory was looked at by hand, before a release or after something had gone wrong.
+- **After:** `.claude/scripts/ram-watch.py` waits in the background and wakes the coordinator when memory gets low.
+- **Why:** the owner: "can u add 1 for ram watcher?".
+- **Read:** `WORKING.md` "In Orca".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.4 · 2026-12-29 · The limits are watched by a script, free
 
 - **Before:** the coordinator was to look at the limits every half hour, and each look cost credit.
