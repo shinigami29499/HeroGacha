@@ -26,6 +26,8 @@ Later changes: VFX adds Celestia films (before on `a037d152`, after on `claude/v
 
 For the version after 1.29, Design is now `e7211b34` (same branch, Celestia's repainted staff head), in place of `504d9c8f`.
 
+**Held back:** Celestia's body from `930a5f95` (Model lead: her staff ring is edge-on in the game; a new render is owed). It is not in `main` or in 1.29.
+
 ## Queue for the Unity window (29 December, 21:30)
 
 | # | Team | Commit | Checks | State |
