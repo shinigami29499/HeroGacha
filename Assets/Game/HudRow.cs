@@ -20,7 +20,7 @@ public partial class Hud
     /// <summary>One face on the card with its strip; grey while she is down.</summary>
     class Look_ { public Hero who; public Slab face, strip; public Color own; public bool stands = true; }
     /// <summary>home: the place in the team. who: the one the block shows now, for a hero of two bodies the one who stands; kit: what she can do now, which changes when one of the two falls or comes back.</summary>
-    class Block { public Hero home, who; public Kit kit; public bool joined; public RectTransform at; public Slab line; public readonly List<Part_> parts = new(); public readonly List<Look_> looks = new(); public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Text fallen; public CanvasGroup role; public Slab roleSign; public Figure roleLeft; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; }
+    class Block { public Hero home, who; public Kit kit; public bool joined; public RectTransform at; public Slab line; public readonly List<Part_> parts = new(); public readonly List<Look_> looks = new(); public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Text fallen; public CanvasGroup role; public Slab roleSign; public Figure roleLeft; public int roleAt = -1; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; }
     /// <summary>The end of a health bar that burn will still take, in its own colour. What stays in the colour of the bar is the health that will be left. It grows softly and shrinks with the damage.</summary>
     class Toll
     {
@@ -160,7 +160,7 @@ public partial class Hud
         Square(b.skill); Square(b.great);
         if (b.role)
         {
-            bool on = h.SwapFull > 0 && h.Alive; Fade(b.role, on, dt); if (on) { string sign = h.Form == Form.Bow ? "ranger" : "knight"; var part = Cell(sign); if (b.roleSign.part != part) { b.roleSign.part = part; b.roleSign.SetVerticesDirty(); } b.roleLeft.Text = Mathf.CeilToInt(h.SwapLeft).ToString(); }
+            bool on = h.SwapFull > 0 && h.Alive; Fade(b.role, on, dt); if (on) { string sign = h.Form == Form.Bow ? "ranger" : "knight"; var part = Cell(sign); if (b.roleSign.part != part) { b.roleSign.part = part; b.roleSign.SetVerticesDirty(); } int left = Mathf.CeilToInt(h.SwapLeft); if (left != b.roleAt) { b.roleAt = left; b.roleLeft.Text = left.ToString(); } }
         }
         void Square(Slot k)
         {
