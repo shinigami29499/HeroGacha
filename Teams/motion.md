@@ -10,7 +10,7 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 - **Her body:** only the covered one may ship: `git rev-parse --short HEAD:Assets/Isveig/Hero.fbx` must say `481da3f2`. `ac1d85f8` and `a380dd04` are the open shirt: never take `Assets/Isveig` from an older commit.
 - **Checked on the merge, outside Unity:** `axes` 50 of 50 (6 of 6 critical), hip cloth 34 of 34, `frost 8`, old saves. `blade`, `spirit`, `daze`, `guard`, `staff`, `play`, `straight`, `light`, `posture`, `held` and `lielle` have as many WRONG as `main`.
 - **Unity with the covered body:** not seen yet; the run waits for memory and a slot (`Logs/turn/whole.sh` through `heavy.py`: `build`, then four films into `Logs/turn/films/c1` to `c4`).
-- **Next:** Severine's moves, a fresh Motion session, once her body is accepted. The silver soldiers (`claude/jolly-cray-ff390a`) clash with this branch: see "Merging the silver soldiers".
+- **Next:** Severine's moves, a fresh Motion session, once her body is accepted. The silver soldiers (`claude/bright-guard`) clash with this branch: see "Merging the silver soldiers".
 
 ## This batch (for the release after 1.30)
 
@@ -51,13 +51,12 @@ For the owner: `D:\AnimeArt\HeroGacha\work\motion\lin-form-2026-12-30\lin-before
 - **Film:** `D:/AnimeArt/HeroGacha/work/motion/isveig-2026-12-30/isveig-in-game.mp4` (78 s, 25 scenes with their names). It shows her with an older open shirt: for judging the moves only, never for showing her look. The effects in it are still Lin's, and the skill pictures in the playground are placeholders.
 - **For the Release lead:** `Assets/Game/WindowsUpdate.cs` has no `.meta` in Git; every editor makes a new one. It should be committed once.
 
-**Merging the silver soldiers** (`150aacee`, `claude/jolly-cray-ff390a`, Soldiers lead): tried without changing anything.
-- **`Assets/Isveig`: take this branch's folder whole.** Theirs is the body with the open shirt (`ac1d85f8`, from `09bc7598`). The ids in the `.meta` files are the same on all branches (`aaa52861`); only `Link.fbx.meta` differs: here `isReadable: 1`, which `ChainLinks` needs.
-- `Setup.cs`, `Live.cs`, `Arena.cs`: both branches build Isveig. Keep `Frost()` with `Fetter`, the word `isveig` and `Arena.Of` from here, and add their `Held_` for the soldiers. `Hero.FrostBody` of theirs is not needed for her moves.
+**Merging the silver soldiers:** only from `claude/bright-guard` (`b5c8c886`, Soldiers lead, 30 December: "please join only that one"). `claude/jolly-cray-ff390a` is parked and never delivered; it holds Isveig's open shirt. `bright-guard` has nothing in `Assets/Isveig`. Tried without changing anything, five files clash: `Fighter.cs`, `Poses.cs`, `Stacks.cs`, `FilmCheck.cs` and `sim.csproj`.
+- `Setup.cs` joins by itself. With the soldiers' READY the weapon bone is made on the finished fighter: `Held_(go)` after `Body(...)`, no longer `Held_(body)` before it. Take their version of `Setup.Unquiet`.
 - `Fighter.cs`: in the "win" line and after `poser.Apply` use `poser.Holds`, add the branch `Gathering`, take `ShieldUp`, keep `Upright` and `Hurls`/`Axes.Keep`, add `poser.Pole?.Keep()`.
 - `Poses.cs`: keep `Axes` and `Pole`; `Holds` gets `|| Pole != null` (a soldier who wins then stands `Upright` too: look at it); lay both at the end of `Apply`.
 - `Stacks.cs`: `Riposte` replaced `DragonWall` (`2c634bb4`), so keep `Riposte` and add theirs.
-- `FilmCheck.cs` and the files in `Tools/sim`: both sets of words and files.
+- `FilmCheck.cs` and `sim.csproj`: both sets of words and files.
 
 **Merging the Fight lead's newer branch** (`78c69aba`, `claude/lucid-chatelet-20cec9`; `claude/twelve-chapters` holds the same): tried without changing anything.
 - `Assets/Isveig/Hero.fbx`: they took the open shirt out (`7af30f5b`), so Git asks: keep the file from here.
