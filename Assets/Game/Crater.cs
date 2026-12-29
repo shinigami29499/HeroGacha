@@ -14,7 +14,7 @@ public class Crater : MonoBehaviour
 
     class Hole { public Vector3 at; public float size, side, fire, own, age, gone, pace; public bool on; public bool Small => fire > 1; public readonly float[] up = new float[Clay.Rings]; }          // up: how far each ring of the ground has given way, 0..1
     readonly Hole[] holes = new Hole[Most * 3]; static Crater one;
-    Mesh ground, mirrored, stones; Material skin, solid; MaterialPropertyBlock look;
+    Mesh ground, mirrored, stones, foot, rock; Material skin, solid; MaterialPropertyBlock look;
     static readonly int Life = Shader.PropertyToID("_Life"), Write = Shader.PropertyToID("_Write");
 
     /// <summary>Holes that are open and stay; all that are still seen, also those that are closing.</summary>
@@ -72,13 +72,13 @@ public class Crater : MonoBehaviour
     public static void Begin(GameObject on, Material skin)
     {
         if (!skin) return; var c = on.AddComponent<Crater>(); one = c; c.skin = Pass(skin, false, 2002); c.solid = Pass(skin, false, 2020); c.solid.SetFloat(Write, 1); c.look = new MaterialPropertyBlock();
-        for (int i = 0; i < c.holes.Length; i++) c.holes[i] = new Hole(); c.ground = Clay.Ground().Make("Crater"); c.mirrored = Clay.Ground().Mirror().Make("Crater, mirrored"); c.stones = Clay.Stones().Make("Crater stones");
+        for (int i = 0; i < c.holes.Length; i++) c.holes[i] = new Hole(); c.ground = Clay.Ground().Make("Crater"); c.mirrored = Clay.Ground().Mirror().Make("Crater, mirrored"); c.stones = Clay.Stones().Make("Crater stones"); c.foot = Clay.Foot().Make("Dome foot"); c.rock = Clay.Rock().Make("Loose stone");
     }
 
     /// <summary>A copy of the material that draws only craters or only the flat marks of Marks.cs.</summary>
     public static Material Pass(Material skin, bool flat, int queue) { var m = new Material(skin) { renderQueue = queue }; m.SetShaderPassEnabled("UniversalForward", !flat); m.SetShaderPassEnabled("UniversalForwardOnly", flat); return m; }
 
-    void OnDestroy() { if (one == this) one = null; Destroy(ground); Destroy(skin); Destroy(mirrored); Destroy(stones); Destroy(solid); }
+    void OnDestroy() { if (one == this) one = null; Destroy(ground); Destroy(skin); Destroy(mirrored); Destroy(stones); Destroy(solid); Destroy(foot); Destroy(rock); }
 
     /// <summary>The floor gives way. size: radius of the hole in metres; fire: 1 embers glow in it, 0 none, 2 struck by lightning; such a small hole never makes a big one close. False: there is nothing to draw it with.</summary>
     public static bool Dig(Vector3 at, float size, float fire)
@@ -93,6 +93,18 @@ public class Crater : MonoBehaviour
         }
         if (open >= Most) { first.gone = .001f; first.pace = 1 / Early; }
         free ??= first; free.at = at; free.size = size; free.fire = fire; free.side = Random.value < .5f ? -1 : 1; free.own = Mathf.Floor(Random.Range(0, 40f)); free.age = free.gone = 0; System.Array.Clear(free.up, 0, free.up.Length); any = true; free.pace = 1 / Close; free.on = true; if (Weather.Raining || Weather.Snowing) Marks.Put(Marks.Kind.Melt, at, size * 1.55f); return true;
+    }
+
+    /// <summary>The broken floor under a dome, for one picture: no hole, the ground stays flat for every rule and every foot. size: radius of the dome's foot, metres; age: seconds since it broke up (it cools after about a second, so who holds it gives less); back: how far it has closed again 0..1; heat: how much its cracks glow 0..1.</summary>
+    public static void Foot(Vector3 at, float size, float age, float back, float heat, float own)
+    {
+        if (!one) return; one.look.SetVector(Life, new Vector4(age, back, own, heat)); at.y = 0; Graphics.DrawMesh(one.foot, Matrix4x4.TRS(at, Quaternion.identity, Vector3.one * size), one.skin, 0, null, 0, one.look, false, false);
+    }
+
+    /// <summary>A loose stone in the air, for one picture. size: about its radius, metres; back: it shrinks away 0..1.</summary>
+    public static void Rock(Vector3 at, Quaternion turn, float size, float back)
+    {
+        if (!one) return; one.look.SetVector(Life, new Vector4(.3f, back, 0, 1)); Graphics.DrawMesh(one.rock, Matrix4x4.TRS(at, turn, Vector3.one * size), one.solid, 0, null, 0, one.look, false, false);
     }
 
     /// <summary>All of them close now, softly.</summary>
@@ -190,51 +202,70 @@ public class Crater : MonoBehaviour
             foreach (var (_, q) in fields) { if (q % m > 0) c.tri.AddRange(new[] { q, q + m, q + 1 }); c.tri.AddRange(new[] { q + 1, q + m, q + m + 1 }); }
 
             // Cracks run out from the rim, bend and split.
-            void Crack(float a, float from, float to, float wide, int steps, bool splits)
-            {
-                float bend = a, t0 = c.R(0, 6); var line = new Vector3[steps + 1]; for (int k = 0; k <= steps; k++) { float r = Mathf.Lerp(from, to, k / (float)steps); line[k] = new Vector3(Mathf.Cos(bend), 0, Mathf.Sin(bend)) * r; bend += c.R(-.13f, .13f) + .03f * Mathf.Sin(t0 + k); }
-                for (int k = 0; k <= steps; k++)
-                {
-                    float t = k / (float)steps; var go = (line[Mathf.Min(steps, k + 1)] - line[Mathf.Max(0, k - 1)]).normalized; var x = new Vector3(go.z, 0, -go.x) * (wide * (1 - .85f * t) * c.R(.75f, 1.2f)); float far = Mathf.InverseLerp(1, 2.6f, Mathf.Lerp(from, to, t)), late = .03f + .16f * far;
-                    foreach (int s in new[] { -1, 1 }) { var q = line[k] + x * s; c.Put(q, Vector3.up, new Vector4(q.x, 0, q.z, late), new Vector4(2, 1, 1 - .5f * t, s), new Vector4(0, 0, 0, far)); }
-                    if (k > 0) { int f = c.v.Count - 4; c.tri.AddRange(new[] { f, f + 2, f + 1, f + 1, f + 2, f + 3 }); }
-                    // the split is laid after its stem: remember where
-                }
-                if (splits) { int k = steps / 2; var q = line[k]; float b = Mathf.Atan2(q.z, q.x); Crack(b + .02f, q.magnitude, Mathf.Min(2.5f, q.magnitude + c.R(.35f, .7f)), wide * .55f, 4, false); }
-            }
-            for (int i = 0; i < 13; i++) Crack((i + c.R(-.3f, .3f)) * Mathf.PI * 2 / 13, 1.02f, c.R(1.75f, 2.55f), c.R(.030f, .058f), 7, i % 2 == 0);
+            for (int i = 0; i < 13; i++) c.Crack((i + c.R(-.3f, .3f)) * Mathf.PI * 2 / 13, 1.02f, c.R(1.75f, 2.55f), c.R(.030f, .058f), 7, i % 2 == 0);
 
             // Slabs: most stand up like petals with their inner edge high, some slide into the hole, smaller ones lie loose further out; a few lumps rest at the bottom.
             var slabs = new List<(float z, System.Action lay)>();
-            void Slab(float a, float r, float l, float wide, float tilt, float lift, float thick, float wait)
-            {
-                var out_ = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var x = new Vector3(-out_.z, 0, out_.x); const int e = 6; var top = new Vector3[e]; var low = new Vector3[e]; var was = new Vector4[e]; var none = new Vector4[e]; float s = Mathf.Sin(tilt), k = Mathf.Cos(tilt), skew = c.R(-.10f, .10f), hinge = l / 2;
-                for (int i = 0; i < e; i++)
-                {
-                    float b = (i + .5f + c.R(-.34f, .34f)) * Mathf.PI * 2 / e, big = c.R(.78f, 1.16f), u = Mathf.Cos(b) * l * .56f * big, t = Mathf.Sin(b) * wide * .56f * big; was[i] = none[i] = out_ * (r + u) + x * t; was[i].w = none[i].w = wait;
-                    // turned around its outer edge (or around the inner one if it slides down)
-                    float turn = tilt > 0 ? hinge : -hinge * .2f, d = u - turn; Vector3 P(float h) => out_ * (r + turn + d * k + h * s) + x * t + Vector3.up * (lift - d * s + h * k + t * skew); top[i] = P(0); low[i] = P(-thick);
-                    if (tilt > 0) { top[i].y = Mathf.Max(top[i].y, .012f); low[i].y = Mathf.Max(low[i].y, 0); }
-                }
-                slabs.Add((-r * Mathf.Sin(a), () =>
-                {
-                    var mid = Vector3.zero; foreach (var q in top) mid += q / e; mid -= Vector3.up * thick * .5f; float tone = c.R(.84f, 1.12f), glow = r < 1.5f ? .55f : .1f;
-                    // its shadow on the ground, then the sides, then the paving on top
-                    if (tilt > 0) { var dark = new Vector3[e]; var foot = Vector3.zero; foreach (var q in low) foot += q / e; for (int i = 0; i < e; i++) { dark[i] = foot + (low[i] - foot) * 1.22f + new Vector3(.03f, 0, -.035f); dark[i].y = .002f; } c.Face(Vector3.down, new Vector4(0, 1, .55f, .12f), dark, was, default, 0); }
-                    for (int i = 0; i < e; i++) { int j = (i + 1) % e; c.Face(mid, new Vector4(1, .45f, 1, .50f), new[] { top[i], top[j], low[j], low[i] }, new[] { was[i], was[j], none[j], none[i] }, new Vector4(0, 0, 0, glow), .8f); }
-                    c.Face(mid, new Vector4(1, 0, 1, tone), top, was, default, 1.5f);
-                }));
-            }
             for (int i = 0; i < 12; i++)
             {
                 float a = (i + c.R(-.22f, .22f)) * Mathf.PI * 2 / 12; float l = c.R(.36f, .52f), wide = c.R(.40f, .54f);
-                if (i % 4 == 2) Slab(a, c.R(.88f, .96f), l * .9f, wide * .9f, -c.R(.38f, .55f), -.06f, .09f, .03f); else Slab(a, 1.03f + l * .5f, l, wide, c.R(.32f, .68f), .015f, .12f, c.R(.03f, .07f));
+                if (i % 4 == 2) c.Slab(slabs, a, c.R(.88f, .96f), l * .9f, wide * .9f, -c.R(.38f, .55f), -.06f, .09f, .03f); else c.Slab(slabs, a, 1.03f + l * .5f, l, wide, c.R(.32f, .68f), .015f, .12f, c.R(.03f, .07f));
             }
-            for (int i = 0; i < 9; i++) Slab((i + .5f + c.R(-.35f, .35f)) * Mathf.PI * 2 / 9, c.R(1.62f, 1.95f), c.R(.20f, .32f), c.R(.22f, .34f), c.R(.10f, .26f), .03f, .07f, c.R(.07f, .12f));
+            for (int i = 0; i < 9; i++) c.Slab(slabs, (i + .5f + c.R(-.35f, .35f)) * Mathf.PI * 2 / 9, c.R(1.62f, 1.95f), c.R(.20f, .32f), c.R(.22f, .34f), c.R(.10f, .26f), .03f, .07f, c.R(.07f, .12f));
             for (int i = 0; i < 7; i++) { float a = c.R(0, 6.28f), r = c.R(.15f, .68f), b = c.R(.06f, .12f), y = -.57f + .45f * r * r; var at = new Vector3(Mathf.Cos(a) * r, y + b * .35f, Mathf.Sin(a) * r); slabs.Add((-at.z + 3, () => c.Lump(at, b, new Vector4(1, .85f, 1, .40f), at, .02f, .8f))); }
             // lumps lie inside the hole: before the slabs, each group from far to near
             slabs.Sort((x, y) => (x.z > 2 ? x.z - 100 : x.z).CompareTo(y.z > 2 ? y.z - 100 : y.z)); foreach (var s in slabs) s.lay(); return c;
         }
+
+        /// <summary>A crack on the floor from radius from to radius to, bending, sometimes splitting once.</summary>
+        void Crack(float a, float from, float to, float wide, int steps, bool splits)
+        {
+            float bend = a, t0 = R(0, 6); var line = new Vector3[steps + 1]; for (int k = 0; k <= steps; k++) { float r = Mathf.Lerp(from, to, k / (float)steps); line[k] = new Vector3(Mathf.Cos(bend), 0, Mathf.Sin(bend)) * r; bend += R(-.13f, .13f) + .03f * Mathf.Sin(t0 + k); }
+            for (int k = 0; k <= steps; k++)
+            {
+                float t = k / (float)steps; var go = (line[Mathf.Min(steps, k + 1)] - line[Mathf.Max(0, k - 1)]).normalized; var x = new Vector3(go.z, 0, -go.x) * (wide * (1 - .85f * t) * R(.75f, 1.2f)); float far = Mathf.InverseLerp(1, 2.6f, Mathf.Lerp(from, to, t)), late = .03f + .16f * far;
+                foreach (int s in new[] { -1, 1 }) { var q = line[k] + x * s; Put(q, Vector3.up, new Vector4(q.x, 0, q.z, late), new Vector4(2, 1, 1 - .5f * t, s), new Vector4(0, 0, 0, far)); }
+                if (k > 0) { int f = v.Count - 4; tri.AddRange(new[] { f, f + 2, f + 1, f + 1, f + 2, f + 3 }); }
+                // the split is laid after its stem: remember where
+            }
+            if (splits) { int k = steps / 2; var q = line[k]; float b = Mathf.Atan2(q.z, q.x); Crack(b + .02f, q.magnitude, Mathf.Min(2.5f, q.magnitude + R(.35f, .7f)), wide * .55f, 4, false); }
+        }
+
+        /// <summary>A slab of broken paving, hinged on its outer or inner edge; it is laid when its list is sorted.</summary>
+        void Slab(List<(float z, System.Action lay)> slabs, float a, float r, float l, float wide, float tilt, float lift, float thick, float wait)
+        {
+            var out_ = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var x = new Vector3(-out_.z, 0, out_.x); const int e = 6; var top = new Vector3[e]; var low = new Vector3[e]; var was = new Vector4[e]; var none = new Vector4[e]; float s = Mathf.Sin(tilt), k = Mathf.Cos(tilt), skew = R(-.10f, .10f), hinge = l / 2;
+            for (int i = 0; i < e; i++)
+            {
+                float b = (i + .5f + R(-.34f, .34f)) * Mathf.PI * 2 / e, big = R(.78f, 1.16f), u = Mathf.Cos(b) * l * .56f * big, t = Mathf.Sin(b) * wide * .56f * big; was[i] = none[i] = out_ * (r + u) + x * t; was[i].w = none[i].w = wait;
+                // turned around its outer edge (or around the inner one if it slides down)
+                float turn = tilt > 0 ? hinge : -hinge * .2f, d = u - turn; Vector3 P(float h) => out_ * (r + turn + d * k + h * s) + x * t + Vector3.up * (lift - d * s + h * k + t * skew); top[i] = P(0); low[i] = P(-thick);
+                if (tilt > 0) { top[i].y = Mathf.Max(top[i].y, .012f); low[i].y = Mathf.Max(low[i].y, 0); }
+            }
+            slabs.Add((-r * Mathf.Sin(a), () =>
+            {
+                var mid = Vector3.zero; foreach (var q in top) mid += q / e; mid -= Vector3.up * thick * .5f; float tone = R(.84f, 1.12f), glow = r < 1.5f ? .55f : .1f;
+                // its shadow on the ground, then the sides, then the paving on top
+                if (tilt > 0) { var dark = new Vector3[e]; var foot = Vector3.zero; foreach (var q in low) foot += q / e; for (int i = 0; i < e; i++) { dark[i] = foot + (low[i] - foot) * 1.22f + new Vector3(.03f, 0, -.035f); dark[i].y = .002f; } Face(Vector3.down, new Vector4(0, 1, .55f, .12f), dark, was, default, 0); }
+                for (int i = 0; i < e; i++) { int j = (i + 1) % e; Face(mid, new Vector4(1, .45f, 1, .50f), new[] { top[i], top[j], low[j], low[i] }, new[] { was[i], was[j], none[j], none[i] }, new Vector4(0, 0, 0, glow), .8f); }
+                Face(mid, new Vector4(1, 0, 1, tone), top, was, default, 1.5f);
+            }));
+        }
+
+        /// <summary>The floor under Lin's Fire Dome (owner, 29 December 2026: "u see the cradle is better?"): cracks that glow, slabs that break up and stand, pieces lying loose. The radius of the dome's foot is 1. Nothing inside it: a dark middle looked like a hole (owner, 28 December 2026).</summary>
+        public static Clay Foot()
+        {
+            var c = new Clay(); for (int i = 0; i < 15; i++) c.Crack((i + c.R(-.3f, .3f)) * Mathf.PI * 2 / 15, c.R(.94f, 1.02f), c.R(1.42f, 1.85f), c.R(.055f, .085f), 6, i % 2 == 0);
+            // Short breaks that run round between them, so that the outline of the burnt floor is a broken one.
+            for (int i = 0; i < 20; i++) { float a = (i + c.R(-.3f, .3f)) * Mathf.PI * 2 / 20; c.Crack(a, c.R(.97f, 1.04f), c.R(1.14f, 1.28f), c.R(.030f, .048f), 3, false); }
+            var slabs = new List<(float z, System.Action lay)>();
+            for (int i = 0; i < 11; i++) c.Slab(slabs, (i + c.R(-.25f, .25f)) * Mathf.PI * 2 / 11, c.R(1.16f, 1.30f), c.R(.24f, .36f), c.R(.26f, .40f), c.R(.45f, .95f), .02f, .12f, c.R(.02f, .10f));
+            for (int i = 0; i < 9; i++) c.Slab(slabs, (i + .5f + c.R(-.35f, .35f)) * Mathf.PI * 2 / 9, c.R(1.52f, 1.85f), c.R(.11f, .19f), c.R(.12f, .20f), c.R(.15f, .5f), .015f, .065f, c.R(.08f, .16f));
+            slabs.Sort((x, y) => x.z.CompareTo(y.z)); foreach (var s in slabs) s.lay(); return c;
+        }
+
+        /// <summary>One loose stone around its own middle, radius about 1, drawn where its mesh is put.</summary>
+        public static Clay Rock() { var c = new Clay(); c.Lump(default, 1, new Vector4(3, .55f, 0, .95f), default, 0, .8f, true); return c; }
 
         /// <summary>A crooked block. Lying still it grows out of the floor at its place.</summary>
         void Lump(Vector3 at, float big, Vector4 what, Vector3 from, float wait, float glow, bool flies = false, Vector4 speed = default)
