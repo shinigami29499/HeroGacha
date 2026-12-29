@@ -8,7 +8,7 @@ public class WolfBody : MonoBehaviour
 {
     class Bone { public Transform t; public Vector3 at; public Quaternion rest; }
     /// <summary>A leg: the joints from the body down to the ball of the paw. home: where the paw stands at rest. thick: how high the ball is over the floor.</summary>
-    class Leg { public Bone top, a, b, c, d; public bool front, left; public Vector3 home, spot, from; public float swing = -1, thick, reach, curl; public bool begun; }
+    class Leg { public Bone top, a, b, c, d; public bool front, left; public Vector3 home, spot, from; public float swing = -1, thick, reach, curl, short_; public bool begun; }          // short_: how far the paw stays off the floor because the leg ends
     /// <summary>Bones that hang one on the other and come after: tail and mane. way: where each of them points now, in the world.</summary>
     class Trail { public Bone[] bone; public Vector3[] rest, way; public float stiff; public bool tail; }
 
@@ -155,7 +155,7 @@ public class WolfBody : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             var l = legs[i]; var home = at + turn * (l.home + new Vector3(0, 0, goes ? 0 : (i is 0 or 3 ? .09f : -.09f) + (i > 1 ? -.03f : .03f))) * size; home.y = at.y; float when = gallop > .5f ? Gallops[i] : trot > .5f ? Trots[i] : Walks[i], p = Mathf.Repeat(phase - when, 1); var before = l.spot;
-            float air = (1 - duty) * period, off = new Vector2(l.spot.x - home.x, l.spot.z - home.z).magnitude; bool far = off > (goes ? .62f : .34f) * size;
+            float air = (1 - duty) * period, off = new Vector2(l.spot.x - home.x, l.spot.z - home.z).magnitude; bool far = off > (goes ? .62f : .34f) * size || l.short_ > .035f * size;
             if (l.swing < 0 && (goes ? p < 1 - duty && !l.begun || far : off > .07f * size && lifted < 2 && (lifted == 0 || legs[3 - i].swing >= 0) || far)) { l.swing = 0; l.from = l.spot; l.begun = true; lifted++; }
             if (p >= 1 - duty) l.begun = false;
             if (l.swing >= 0)
@@ -188,7 +188,7 @@ public class WolfBody : MonoBehaviour
         var ankle = ball - bent; var to = ankle - hip; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(x - y) + .02f, l.reach); to = to.normalized; ankle = hip + to * d;
         // The elbow folds to the back, the knee of the hind leg to the front.
         var aside = Vector3.Cross(axis, to).normalized * (l.front ? 1 : -1); float c = Mathf.Clamp((x * x + d * d - y * y) / (2 * x * d), -1, 1); var joint = hip + to * (x * c) + aside * (x * Mathf.Sqrt(1 - c * c));
-        Point(l.a, l.b.at - l.a.at, joint - hip, axis); Point(l.b, l.c.at - l.b.at, ankle - joint, axis); Point(l.c, foot, bent, axis); var toe = level * Quaternion.AngleAxis(48 * curl, Vector3.right); l.d.t.rotation = toe * l.d.rest; if (now.loose < .01f) { float over = l.d.t.position.y - l.thick - transform.position.y; Under = Mathf.Max(Under, -over); if (l.swing < 0 && held < .01f && up_ <= 0 && goal.loose <= 0 && speed < .5f) Hovers = Mathf.Max(Hovers, over); }
+        Point(l.a, l.b.at - l.a.at, joint - hip, axis); Point(l.b, l.c.at - l.b.at, ankle - joint, axis); Point(l.c, foot, bent, axis); var toe = level * Quaternion.AngleAxis(48 * curl, Vector3.right); l.d.t.rotation = toe * l.d.rest; if (now.loose < .01f) { float over = l.d.t.position.y - l.thick - transform.position.y; Under = Mathf.Max(Under, -over); l.short_ = l.swing < 0 && held < .01f ? over : 0; if (l.swing < 0 && held < .01f && up_ <= 0 && goal.loose <= 0 && speed < .5f) Hovers = Mathf.Max(Hovers, over); } else l.short_ = 0;
     }
 
     /// <summary>The bone, which at rest points along "own", now points along "way" and keeps its side.</summary>

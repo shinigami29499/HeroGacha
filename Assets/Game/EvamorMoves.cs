@@ -132,8 +132,8 @@ public static class EvamorMoves
             A(H(0, .97f), -4, 64, -12, 62, P(.62f, .56f, -.28f), P(.2f, -.7f, -.6f), P(.62f, .76f, -.10f), P(-.34f, .74f, .46f), P(-.8f, -.2f, .7f), P(-.10f, .99f, .08f), .20f, -.20f, 14)),
         /// <summary>Falling Star: the spear is raised to the sky and calls the other one down to where it then points.</summary>
         Beckons = Sword(172,
-            A(H(-.06f, .96f), -6, 58, -14, 62, P(.40f, -.36f, -.16f), P(-.5f, -.8f, -.3f), P(.80f, .10f, .50f), P(-.08f, .94f, .26f), P(-.6f, .2f, .8f), P(.16f, .98f, .06f), .24f, -.28f, 16), null,
-            A(H(.12f, .80f), 10, 36, 18, 20, P(-.10f, -.44f, -.34f), P(-.9f, -.3f, -.4f), P(.20f, 0, -.98f), P(.84f, .14f, .14f), P(0, .1f, 1), P(.95f, -.30f, .02f), .44f, -.38f, 30)),
+            A(H(-.06f, .96f), -6, 58, -14, 62, P(.40f, -.36f, -.16f), P(-.5f, -.8f, -.3f), P(.80f, .10f, .50f), P(-.08f, .92f, .34f), P(-.6f, .2f, .8f), P(.16f, .98f, .06f), .24f, -.28f, 16), null,
+            A(H(.12f, .80f), 10, 36, 18, 20, P(-.10f, -.44f, -.34f), P(-.9f, -.3f, -.4f), P(.20f, 0, -.98f), P(.82f, .12f, .26f), P(0, .1f, 1), P(.95f, -.30f, .02f), .44f, -.38f, 30)),
         /// <summary>She takes up spear and shield again.</summary>
         Takes = new() { coil = A(H(-.02f, .92f), 1, 56, 4, 56, P(.30f, -.50f, .20f), P(-.5f, -.8f, .1f), P(.60f, .10f, .80f), P(.10f, -.50f, .40f), P(-.8f, -.5f, .5f), P(.30f, .95f, .10f), .20f, -.22f), hit = A(H(-.01f, .95f), -2, 52, -6, 50, P(.80f, -.04f, -.20f), P(0, -1, -.3f), P(.96f, .06f, -.20f), P(-.20f, .10f, .52f), P(-1, -.1f, .6f), P(.66f, .74f, .16f), .22f, -.24f) };
 
