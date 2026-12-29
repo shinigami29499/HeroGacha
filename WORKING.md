@@ -171,7 +171,7 @@ The owner on 28 December 2026: "also next time I dont want orca to create sessio
 - Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. A `status` wakes nobody: READY is `merge_ready`, BLOCKED and everything that needs an answer is `question`, work passed on is `handoff`.
 - Keep the card true: `worktree set --worktree active --comment '<status>'`.
 - Memory: each open lead holds about 700 MB and a release build needs 6 GB free. Orca cannot close a chat from the command line, so the process of a lead that is idle and has saved its work is ended by its session id (`D:/AnimeArt/HeroGacha/work/mem/close-idle.ps1`); the chat stays and the lead comes back when it gets a message. Unity's two asset import workers (`-name AssetImportWorkerHW...`, 1.8 GB each) may be stopped as well; the editor starts them again.
-- **Memory is in the same watch** ("Account and usage"; floor 3 GiB, `--ram`). `watch.py status` reads both Windows available RAM (including reclaimable standby cache) and commit headroom live. Use the lower of the two, not the free-only counter or the usage percentage. Before a release build both must be above 6 GiB. When memory is low: end the processes of idle leads that have saved their work, then Unity's asset import workers, never the editor; start no lead and no heavy job until there is room again.
+- **Memory is in the same watch** ("Account and usage"; floor 3 GiB, `--ram`). `watch.py status` reads both Windows available RAM (including reclaimable standby cache) and commit headroom live. Use the lower of the two, not the free-only counter or the usage percentage. Before a release build both must be above 6 GiB. When memory is low: end the processes of idle leads that have saved their work, then Unity's asset import workers, never an editor the owner opened or a job still uses; start no lead and no heavy job until there is room again.
 - The caveman plugin stays on for the project; the Story lead and the UI writer lead are launched with "stop caveman" at the start of their prompt.
 - Close: after the checks of "Closing a worker", `git worktree remove` for a folder you made: everything joined, nothing unsaved, never with `--force`.
 
@@ -357,7 +357,7 @@ One message that starts with READY: branch, commit, what changed, what was check
 
 ## Testing
 
-**Unity stays open** (owner, 28 December 2026: "no just don't close it"). No team quits or restarts the owner's Unity editor, not at the end of a turn and not before a release; this overrides any step that says so. Start it only when it is not running. If a release build has too little memory with it open, say so to the owner and ask; do not close it on your own.
+**Close the editor after the job** (owner, 30 December 2026: "Yes, close them"). A team closes the Unity editor it started when its job is done. An editor the owner opened is left alone, and so is one another job still uses. This replaces "Unity stays open" of 28 December. If a release build has too little memory while the owner's editor is open, say so to the owner and ask.
 
 **Make editor work visible** (owner, 29 December 2026). During an assigned Unity or Blender turn, show the scene or model in the editor so the owner can watch the work live. Automated checks and exports can supplement the visible session, but do not replace it. Keep the existing turn and lock rules, and report if the editor cannot be opened or reused safely.
 
