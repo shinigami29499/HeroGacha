@@ -11,6 +11,9 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
 ## Handover (29 December 2026, 19:15): start here
+
+**Copilot follow-up (29 December, evening):** The Release lead is the operator for the one Unity editor and has VFX at queue position 5. Graphics goes first, without the new Evamor effects. Windows shader checks passed on `206ce45c` (41 shaders) and `970fff4b` (42 shaders), with zero errors. Release compiled game and editor code on `b0a9c37d` and `970fff4b` outside Unity. The fresh Evamor simulator passed `spirit` (146 runs, zero `WRONG`). The existing `film levels` only takes non-default weather pictures at level 3; the graphics-only verification branch will extend that check to all levels before the turn. No new Unity films, frame time, GPU time, or memory readings yet.
+
 The Orca sessions stopped here (owner: "time to swap to claude. wrap ur work all now"). Worktree `.claude/worktrees/vfx-lead-4`. No job runs, no lock and no Unity turn is held. Nothing below is in the game yet, and nothing of it has been seen or measured in Unity.
 
 | Branch | Work as of | What it is |
