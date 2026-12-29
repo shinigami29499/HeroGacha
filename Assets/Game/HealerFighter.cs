@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>The body of Celestia in the fight: her own stance, moves and walk (HealerMoves.cs) with staff, robe and level head (HealerBody.cs). In the air, on the floor and while she stands up she moves like everybody; the staff stays in her fist all the time.
-/// Any body with a cape is hers.</summary>
+/// Any body with the bone of a staff is hers.</summary>
 public partial class Fighter
 {
     HealerBody hers; readonly HealerMoves.Walk gliding = new(); float after, dropped; bool own_;          // after: seconds since her blow landed; dropped: 0 she is up .. 1 she is down, the staff flat in her fist; own_: Glide has posed her in this picture
@@ -35,12 +35,13 @@ public partial class Fighter
     /// <summary>How far she leans against the slant now, along her way, metres to a metre of height.</summary>
     public float Leans { get; private set; }
     /// <summary>The camera looks down from near by: towards the edges of the picture whatever is upright leans outwards, and in her long robe she then looks as if she sat. She leans a few degrees against it, over feet that stay where they are.</summary>
-    Pose Upright(Pose p, float dt)
+    /// part: how much of it, 0 to 1; into: a pose the caller owns.
+    Pose Upright(Pose p, float dt, float part = 1, Pose into = null)
     {
         var cam = Camera.main; float goal = 0;
         if (cam) { var eye = cam.transform; var to = transform.position - eye.position; float deep = Vector3.Dot(to, eye.forward); if (deep > 4) goal = Mathf.Clamp(Against * Vector3.Dot(to, eye.right) * eye.forward.y / deep, -Most, Most); }
-        against = Mathf.Lerp(against, goal, 1 - Mathf.Exp(-6 * dt)); float by = cam ? against * Vector3.Dot(transform.forward, cam.transform.right) : 0; Leans = by; if (Mathf.Abs(by) < .002f) return p;
-        var q = Pose.Mix(p, p, 0); float tips = Mathf.Atan(by) * Mathf.Rad2Deg; q.hip.x += by; q.pelvis += tips; q.chest += tips; q.staff.x += by * q.staff.y; return q;
+        against = Mathf.Lerp(against, goal, 1 - Mathf.Exp(-6 * dt)); float by = cam ? part * against * Vector3.Dot(transform.forward, cam.transform.right) : 0; Leans = by; if (Mathf.Abs(by) < .002f) return p;
+        var q = into == null ? Pose.Mix(p, p, 0) : Pose.Mix(p, p, 0, into); float tips = Mathf.Atan(by) * Mathf.Rad2Deg; q.hip.x += by; q.pelvis += tips; q.chest += tips; q.staff.x += by * q.staff.y; return q;
     }
     Pose mine; int mineAt = -9;          // her pose in the picture before
 

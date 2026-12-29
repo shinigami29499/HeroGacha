@@ -45,11 +45,17 @@ public static class SpiritShow
             case "slam": SpiritArt.Descend(at, h.Borrowed ? Hero.CallWide : Hero.DescentWide, seconds); if (h.Borrowed) SpiritArt.After(seconds + Hero.CallStays, () => Formed(h, false, false)); break;          // the bodies are exchanged Swaps after she is herself again (FormBody.cs), when the light has closed
             case "bash": SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(seconds, () => SpiritArt.Bash(to - way * .3f, way)); break;
             case "cone": SpiritArt.After(seconds, () => SpiritArt.Cone(here, way, ConeWide, ConeOpen)); break;
+            case "rally": SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(seconds, () => SpiritArt.Haste(h.transform, true, Hero.StepTime)); break;
+            case "shelter":
+                // her spear sweeps all round her at the edge of the barrier, and light winds round everybody it covers (the barrier itself is Holy.Barrier in the rules)
+                SpiritArt.After(seconds, () => { SpiritArt.Cone(here, h.transform.forward, Hero.RallyWide, 355); foreach (var a in Hero.Team) if (a.Alive && Flat(Fighter.Spot_(a.transform) - here).magnitude < Hero.RallyWide) SpiritArt.Coil(a.transform, true, false, 1.2f); });
+                break;
+            case "taunt": foreach (var f in Fighter.All) if (f is Foe { Alive: true } foe && Flat(Fighter.Spot_(foe.transform) - here).magnitude < Hero.RallyWide) SpiritArt.Parry(Chest(foe), here - Fighter.Spot_(foe.transform)); break;
             case "swap": if (Flat(at - here).magnitude > .3f) SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(Mathf.Max(0, seconds - SpiritArt.Swaps), () => Formed(h, false, false)); break;
             case "rain": SpiritArt.Rain(Hand(h), at, Hero.RainWide_, seconds); break;
             case "beam": SpiritArt.Ray(Hand(h), here + Flat(at - here) + Vector3.up * .72f, .30f, seconds); break;
             case "heaven": SpiritArt.Great(h.transform, true, 1.25f); foreach (var a in Hero.Team) if (a.Alive) SpiritArt.After(seconds, () => SpiritArt.Heaven(a.transform, Hero.WingsTime)); break;
-            case "spear": SpiritArt.Great(h.transform, true, 1.25f); SpiritArt.Spear(at, Hero.StarCore, Hero.StarWide, seconds); break;
+            case "spear": SpiritArt.Great(h.transform, true, .65f); SpiritArt.Spear(at, Hero.StarCore, Hero.StarWide, seconds); break;
             // the wolf
             case "bite": SpiritArt.After(seconds, () => SpiritArt.Claw(to, (way + Vector3.down * .5f).normalized, .75f)); break;
             case "claw": SpiritArt.After(seconds, () => SpiritArt.Claw(to, way)); break;
@@ -61,7 +67,7 @@ public static class SpiritShow
                 if (!hunts.TryGetValue(h, out var last) || Time.time - last.when > HuntRest || Time.time < last.when) SpiritArt.Great(h.transform, false, 1.45f); else SpiritArt.Slip(last.at, here, false, seconds); hunts[h] = (Time.time, here);
                 var by = Vector3.ProjectOnPlane(way, Vector3.up).normalized; var foot = on ? Fighter.Spot_(on.transform) : at; SpiritArt.After(seconds, () => SpiritArt.Rip(foot - by * 1.2f, foot + by * 1.2f)); break;
             }
-            case "howl": SpiritArt.Great(h.transform, false, 1.3f); SpiritArt.After(seconds, () => SpiritArt.Howl(h.transform, Hero.HowlWide)); foreach (var a in Hero.Team) if (a.Alive) SpiritArt.After(seconds + .15f, () => SpiritArt.Coil(a.transform, false, true, 1.2f)); break;
+            case "howl": SpiritArt.Great(h.transform, false, .65f); SpiritArt.After(seconds, () => SpiritArt.Howl(h.transform, Hero.HowlWide)); foreach (var a in Hero.Team) if (a.Alive) SpiritArt.After(seconds + .15f, () => SpiritArt.Coil(a.transform, false, true, 1.2f)); break;
         }
     }
 

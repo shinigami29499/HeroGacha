@@ -109,14 +109,17 @@ public partial class Hero
 
     IEnumerator Executes_()
     {
-        Stand(FallCoil); for (float t = 0; t < FallCoil && Alive; t += Time.deltaTime) yield return null;
+        Stand(FallCoil); DelugeDraw.Gather(transform.position); for (float t = 0; t < FallCoil && Alive; t += Time.deltaTime) yield return null;
         for (bool first = true; ; first = false)          // whoever she stands behind may fall to somebody else before she strikes: then she goes to the next one
         {
             var foe = !Alive ? null : Prize ? Prize : told && Foe.Crusher ? Foe.Crusher : Frailest(); if (!foe) { if (Alive && casting) Power = 1; casting = false; yield break; }          // nobody left: the mana comes back
             if (first) Executes++; var off = Flat(transform.position - foe.transform.position); if (off.magnitude < .05f) off = -Aim; float a = Mathf.Atan2(off.z, off.x) + Round(foe, off); var at = Flat(foe.transform.position) + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Back_;
             Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); Fx.Dust(transform.position, Vector3.zero, 8); Breakaway(); Place_(at + Vector3.up * .02f); chosen = foe; look_ = 1; locked = false; Face(foe.transform.position - at); Fx.Dust(at, Vector3.zero, 6);
             var s = Execute; s.sure = foe.Far; aimed = foe.Far; Attack(s, foe);
-            while (Alive && casting && move != null && (landed || foe.Alive)) yield return null; if (!Alive || !casting || move == null || landed) break; Cancel();
+            var spot = foe.transform.position; var way = spot - at; int snare = DelugeDraw.Snare(spot, way); bool splashed = false;          // looks only: rings shut behind the target, the splash at the blow
+            while (Alive && casting && move != null && (landed || foe.Alive)) { if (foe) spot = foe.transform.position; if (!landed) DelugeDraw.Hold(snare, spot); else if (!splashed) { splashed = true; DelugeDraw.Burst(spot, way); } yield return null; }
+            if (landed && move != null && !splashed) DelugeDraw.Burst(spot, way);
+            if (!Alive || !casting || move == null || landed) break; Cancel();
         }
         casting = false;
     }

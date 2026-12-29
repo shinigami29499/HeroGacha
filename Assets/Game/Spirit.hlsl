@@ -18,13 +18,13 @@ half4 Star(float2 q, float size) { q = abs(q) / max(size, 1e-4); float d = satur
 
 half4 Water(float d, float mid, float w, float high, float open)          // d: how far inside, in parts of the half width; mid: 0 at the edge .. 1 on the line
 {
-    float in_ = smoothstep(-w * .5, w, d), s = max(fwidth(mid) * .8, .05); half3 c = lerp(Deep, Clear, smoothstep(.16 - s, .16 + s, mid)); c = lerp(c, Light, smoothstep(.42 - s, .42 + s, mid)); c = lerp(c, Core, smoothstep(.74 - s, .74 + s, mid)); c = lerp(c, Edge, Drawn(d, high, open)); return half4(c, 1) * in_ * lerp(.78, .97, smoothstep(.1, .6, mid));
+    float in_ = smoothstep(-w, w * 2 + .045, d), s = max(fwidth(mid) * .8, .12); half3 c = lerp(Clear * .9, Light, smoothstep(.30 - s, .30 + s, mid)); c = lerp(c, Core, smoothstep(.74 - s, .74 + s, mid)); return half4(c, 1) * in_ * lerp(.50, .97, smoothstep(0, .5, mid));          // no line: the edge is soft
 }
 
 // Smoke with one clear line of its own. d: how far inside; dense: 0 a wisp .. 1 the body.
 half4 Smoke(float d, float dense, float w, float high, float pale)
 {
-    half in_ = smoothstep(-w * .5, w * 1.4, d) * lerp(.55, .97, dense); half3 c = lerp(Haze, Soot, dense); c = lerp(c, Pale, saturate(Drawn(d, -high, 0) * pale)); return half4(c * in_, in_);          // the light lies on the upper edge
+    half in_ = smoothstep(-w, w * 2 + .05, d) * lerp(.55, .97, dense); half3 c = lerp(Haze, Soot, dense); c = lerp(c, Pale, saturate((1 - smoothstep(0, .16, d)) * pale * .35)); return half4(c * in_, in_);          // the light lies on the upper edge
 }
 // Embers: one in every few cells, glowing up and going out.
 half4 Embers(float2 p, float2 full, float many, float run, float t, float own, float least, float reach)
