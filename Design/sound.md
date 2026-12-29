@@ -11,7 +11,7 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 - The Unquiet are stone and cloth, hollow inside, and always duller than the heroes. When one falls, the stone crumbles and its small light goes out last.
 - The crushing blow is the one sound that nobody may miss. It is the loudest, and nothing else sounds like it.
 - Menus are quiet, dry and short, like a fingertip on wood or paper. No beeps.
-- No music in this list, no speech, and no sound for burn and bleed.
+- No speech, and no sound for burn and bleed.
 
 ## How to read the table
 
@@ -102,7 +102,8 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 - A limit keeps the sum of all sounds below the point where a phone distorts, at every volume.
 - The files go in with one channel at 32,000 samples a second, short ones as ADPCM, long ones as Vorbis (`Assets/Editor/SoundFiles.cs` sets this by itself).
 - Each finished sound is made clear by `Tools/sounds.py`: less of the muddy middle (around 320 Hz), more edge (around 3,500 Hz), and peaks are turned down softly instead of being bent.
-- Healing, rewards and the end of a fight use soft bells that the script works out itself (`chime:` in `Design/sounds.txt`), all from notes that agree with each other.
+- Every blow begins with a clear first instant (`SNAP` in `Tools/sounds.py`), made for what strikes: fist, blade, stone. Its strongest point lies within about 10 ms of the start.
+- Healing, rewards and the end of a fight use a recorded hand chime together with a harp string (`chime:` in `Design/sounds.txt`), all from notes that agree with each other.
 
 ## The surroundings
 
@@ -122,6 +123,23 @@ The owner on 29 December 2026 asked for "environment sfx". Soft loops lie under 
 - A change of place or weather fades one into the other in about two seconds.
 - The surroundings follow the sound switch, stop when the game goes to the background, and have their own volume in the settings (on top of the volume of the sound).
 - A loop is loaded only while it is heard.
+
+## The music
+
+The game's own soundtrack, Afterquiet. One tune goes through all of it: up from A to D, E and F sharp. The scores are text files in `Design/sound/music`; `Tools/music.py` plays them on recorded instruments (VSCO 2 CE and VCSL, both CC0). `Songs` in `Assets/Game/Cues.cs` says what plays where, `Assets/Game/Music.cs` plays it.
+
+| Where | What is heard |
+|---|---|
+| Title, home and its pages | home theme, 1:56, D major: piano alone, then flute, violin and strings, then piano alone again. It goes on where it was left |
+| Story talk, result | the same, a little quieter |
+| Fight, between the rounds | fight theme, 1:16, B minor, the quiet layer: short cellos, plucked bass, hand drum, dan tranh |
+| Fight, a round at work | the full layer comes in on top: horn, violins, drums |
+| The fight has ended | the music goes, and the phrase of victory or defeat stands alone |
+
+- Under a great sound the music steps back like the surroundings; in the pause it is half as loud.
+- In a fight it lies about 11 dB under its file at the first volume, so that blows stay clear. By measurement only the button and a blow on the Fire Dome come close to being covered.
+- It has its own volume, `Saved.Music`, first value 0.7. The row in the settings is still to come from the Interface lead.
+- Not made yet: a piece for giants, and the story talk without its melody.
 
 ## Before a recording goes in
 

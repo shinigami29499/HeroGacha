@@ -42,7 +42,7 @@ if __name__ == "__main__":
         for cue in rest[2:]:
             for folder, line, color in ((Path(rest[0]), "before", (190, 150, 120)), (SOUNDS, "now", (150, 210, 160))):
                 files = sorted(folder.glob(f"{cue}-*.wav"))[:2]; row = [np.zeros((int(.15 * RATE), 2))]
-                for f in files if len(files) > 1 else files * (1 if len(wav(files[0])) > RATE else 2): x = wav(f) * 10 ** (max(at[cue], -10) / 20) * 1.5; row += [x, np.zeros((max(int(.12 * RATE), int(.55 * RATE) - len(x)), 2))]
+                for f in files if len(files) > 1 else files * (1 if len(wav(files[0])) > RATE else 2): x = wav(f) * 10 ** (max(at[cue], -10) / 20) * 1.05; row += [x, np.zeros((max(int(.12 * RATE), int(.55 * RATE) - len(x)), 2))]
                 parts.append((names[cue], line, color, np.concatenate(row + [np.zeros((int(.2 * RATE), 2))])))
         film(parts, rest[1])
     elif what == "music":
