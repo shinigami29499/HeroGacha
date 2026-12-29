@@ -1,6 +1,8 @@
 # UI writer team
 
-Held by: Copilot UI writer lead, since 29 December 2026, 20:10, taking over from the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`). Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the coordinator and has no worker open.
+Held by: Claude UI writer lead `local_22b1c9cf-705c-4926-9302-53455c47bc64`, since 29 December 2026, 21:40, from the Copilot UI writer lead. Branch `claude/ui-writer-lead-5-a32025` (cut from `hand4-fsocp-ui-writer-evamor-patch-lines` `bc653776`). It stands under the coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`.
+
+Held by before: Copilot UI writer lead, since 29 December 2026, 20:10, taking over from the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`). Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the coordinator and has no worker open.
 
 ## Where it stands: wrap-up of 29 December, read this first
 
