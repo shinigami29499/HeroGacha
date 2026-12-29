@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>Draws the numbers and words of Texts.cs: all numbers are one mesh out of the sheet of signs, all words one mesh out of the font. Two draws, however many there are.
-/// Each kind has its own size and way: usual ones rise quickly, a critical one is orange, swells softly and has crossed blades beside it, burn and bleed are small, a little fainter and drift up, damage to a hero sinks, healing rises beside the body, words climb slowly over the head.
+/// Each kind has its own size and way: a blow's number jumps out large and settles, the harder the blow the larger; a critical one is orange, swells and has crossed blades beside it, burn and bleed are small, a little fainter and drift up, damage to a hero sinks, healing rises beside the body, words climb slowly over the head.
 /// The dark edge is soft: a few faint copies around each letter, no line. Nothing blinks: all of it grows, moves and fades.</summary>
 [DefaultExecutionOrder(500)]
 [RequireComponent(typeof(CanvasRenderer))]
@@ -40,6 +40,7 @@ public class Print : MaskableGraphic
     }
 
     const float Signs = 124; static readonly string[] Buttons = { "speed", "auto", "pause" };          // Signs: how far the signs at the top reach down, in units
+    const float Bold = .022f;                                            // of the height of a number: so far to each side its face is laid again
     const float Quiet = .85f;                                            // damage that goes on by itself stays behind the hits
     static float Soft(float t) => Mathf.SmoothStep(0, 1, t);
 
@@ -50,16 +51,18 @@ public class Print : MaskableGraphic
         {
             if (!n.on || n.age < 0 || n.kind == Texts.Kind.Word == (signs != null)) continue;
             float t = n.age / n.life, fade = Soft(n.age / .09f) * Soft((1 - t) / .34f), grow = Mathf.Lerp(.72f, 1, Soft(n.age / .12f)), out_ = 1 - (1 - t) * (1 - t), size, x = 0, y = 1.02f;
+            // What a blow did jumps out: large at once, then down to its size, with a short hop.
+            if (n.kind is Texts.Kind.Plain or Texts.Kind.Critical or Texts.Kind.Hurt or Texts.Kind.Holy) { grow = Mathf.Lerp(1.45f + .25f * n.heft, 1, Soft(n.age / .16f)); y += (.10f + .10f * n.heft) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(n.age / .24f)); }
             switch (n.kind)
             {
-                case Texts.Kind.Critical: size = 39; y += .10f + .34f * out_; grow *= 1 + .24f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(n.age / .32f)); break;
+                case Texts.Kind.Critical: size = 44 + 10 * n.heft; y += .10f + .34f * out_; grow *= 1 + .16f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(n.age / .32f)); break;
                 case Texts.Kind.Burn: size = 23; fade *= Quiet; x = -.36f + .06f * Mathf.Sin(n.age * 4.2f); y += -.10f + .62f * t; break;
                 case Texts.Kind.Bleed: size = 23; fade *= Quiet; x = .06f * Mathf.Sin(n.age * 4.2f); y += -.22f + .62f * t; break;
-                case Texts.Kind.Holy: size = 27; y += .05f + .44f * out_; break;
-                case Texts.Kind.Hurt: size = n.big ? 34 : 26; x = -.24f; y += .28f - .36f * out_; break;
+                case Texts.Kind.Holy: size = 29 + 10 * n.heft; y += .05f + .44f * out_; break;
+                case Texts.Kind.Hurt: size = (n.big ? 34 : 28) + 8 * n.heft; x = -.24f; y += .28f - .36f * out_; break;
                 case Texts.Kind.Heal: size = n.number > 9 ? 31 : 26; x = .34f; y += .08f + .50f * out_; break;
                 case Texts.Kind.Word: size = 27; y = 1.62f * n.tall + .20f + .50f * t; break;
-                default: size = 27; y += .42f * out_; break;
+                default: size = 30 + 12 * n.heft; y += .42f * out_; break;
             }
             if (n.kind != Texts.Kind.Word) { y *= n.tall; x += n.place switch { 1 => .32f, 2 => -.32f, 3 => .18f, 4 => -.18f, _ => 0 }; y += n.place switch { 0 => 0, 1 or 2 => .13f, _ => .30f }; }
             var s = cam.WorldToScreenPoint(n.at + new Vector3(x, y, 0)); if (s.z <= 0 || s.x < -40 || s.x > Screen.width + 40 || s.y < -40) continue;
@@ -82,7 +85,8 @@ public class Print : MaskableGraphic
         for (int pass = 0; pass <= around.Length; pass++)
         {
             bool face = pass == around.Length; var c = face ? With(n.color, fade) : With(Dark, fade * (n.big ? .50f : .26f)); var off = face ? Vector2.zero : around[pass] * (high * (n.big ? .085f : .075f)); int rest = n.number; float y = mid.y - high / 2 + off.y;
-            for (int i = count - 1; i >= 0; i--) { Sign(vh, Digit + rest % 10, left + (i + first) * step + off.x, y, wide, high, .20f, c); rest /= 10; }
+            // The letters of the sheet are thin: the face is laid three times side by side, so that a number has weight.
+            for (int i = count - 1; i >= 0; i--) { float x = left + (i + first) * step + off.x; Sign(vh, Digit + rest % 10, x, y, wide, high, .20f, c); if (face) { Sign(vh, Digit + rest % 10, x - high * Bold, y, wide, high, .20f, c); Sign(vh, Digit + rest % 10, x + high * Bold, y, wide, high, .20f, c); } rest /= 10; }
             if (first == 1) Sign(vh, Plus, left + off.x, y, wide, high, .20f, c); if (n.big) Sign(vh, Blades, left - high * .92f + off.x, y + high * .06f, high * .86f, high * .86f, 0, c);
         }
     }

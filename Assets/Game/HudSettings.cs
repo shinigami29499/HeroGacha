@@ -26,6 +26,8 @@ public partial class Hud
         Switch("Keep screen on", "keepon", () => Saved.KeepOn, v => Saved.KeepOn = v);
         // What the fight shows.
         Group(); Switch("Damage numbers", "numbers", () => Texts.Numbers, v => Texts.Numbers = v); Switch("Status words", "words", () => Texts.Words, v => Texts.Words = v); Switch("Screen shake", "shake", () => FollowCam.Shaking, v => FollowCam.Shaking = v);
+        Choice("autoult", Said("set.ult"), () => Said("set.ult.line." + (Saved.AtOnce ? 1 : 0)), Each(2), i => Said("set.ult." + i), () => Saved.AtOnce ? 1 : 0, i => Saved.AtOnce = i == 1);
+        Switch(Said("set.blessings"), "blessings", () => Saved.Blessings, v => Saved.Blessings = v);
         // What is heard and felt.
         Group();
         if (Sound.Ready) { Switch(Said("set.sound"), "sound", () => Sound.On, v => Sound.On = v); Loud(Said("set.volume"), "volume", () => Sound.Volume, v => Sound.Volume = v); Loud(Said("set.surround"), "surround", () => Surroundings.Volume, v => Surroundings.Volume = v); Loud(Said("set.music"), "music", () => Music.Volume, v => Music.Volume = v); }
