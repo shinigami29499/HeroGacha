@@ -6,13 +6,14 @@ Names, titles and stories are the Story lead's: `HEROES-NEW.md` in `Design/story
 
 ## Rules that hold for all twenty
 
-- **No new class.** Tank is **Knight**, ranged is **Ranger**, plus Mage, one Healer and one Supporter. Health, defense, attack, reach, threat, targets, speed and class passive are the class's (`STATS.md`, `TARGETS.md`, `MOVEMENT.md`).
+- **No new class.** Tank is **Knight**, ranged is **Ranger**, plus Mage, one Healer and one Supporter. Health, defense, attack, reach, threat, targets, speed and class passive are the class's (`STATS.md`, `TARGETS.md`, `MOVEMENT.md`; `Kit.cs` is the newest word on numbers and class passives).
 - **Movement** is the common walk, run and dash of the class. A hero has an own movement only where her entry names one.
 - **Kit:** two basic attacks, passive 1, one skill on a cooldown, passive 2, one ultimate. Numbers are the Fight lead's. Stacks are worth 10 % each, at most 10.
 - **Adults, never sexualised.** Every hero is 20 or older. The in-game body has a large head and reads young, so every top is closed down to the belt, and legs are in trousers, or shorts with opaque leggings. No cut-away sides, no bare middle.
 - **Cloth that can move:** nothing below the knee at the front, no long gowns. Long tails only at the back.
 - **No chevrons** and no rank badges of that shape, anywhere. No cross as a crest.
 - **Argenmere has no magic.** Its heroes work with craft: steel, springs, fire oil, medicine. No glow, no spell circle, no element.
+- **Element:** one of the game's six (`ELEMENTS.md`, Fight lead): fire beats ice, ice beats water, water beats fire; light beats dark, dark beats spirit, spirit beats light. For Argenmere it decides damage only: no glow, no magic.
 - **Card:** 5:7, drawn like Lielle's card, a simple ground in the hero's theme colour.
 
 ## Homelands
@@ -35,6 +36,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 
 ### T1, Aldith, The Standing Door (Orisande)
 
+- **Element:** light.
 - **Weapon:** a tower shield made like a temple door with a small lamp set in it, and a short flanged mace.
 - **Movement:** common. Heavy, never leaps.
 - **Attacks:** 1: mace from the side, mace from above. 2: shield edge forward, then mace.
@@ -46,6 +48,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 
 ### T2, Oriel, The Willing Scar (Orisande)
 
+- **Element:** dark.
 - **Weapon:** a broad plate shield on each forearm, no blade.
 - **Movement:** common walk, and her own short leap to an ally.
 - **Attacks:** 1: left shield punch, right shield punch. 2: both shields up and clapped on the target.
@@ -57,6 +60,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 
 ### T3, Odo, The Deep Toll (Skarne)
 
+- **Element:** ice.
 - **Weapon:** a bronze bell carried on the left arm like a shield, and a wooden beam mallet.
 - **Movement:** common, slow.
 - **Attacks:** 1: mallet swing, mallet swing. 2: the bell rim driven forward, then the mallet on the bell (a small ring around him).
@@ -68,11 +72,12 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 
 ### T4, Marzan, The Iron Clasp (Cindral)
 
+- **Element:** fire.
 - **Weapon:** two heavy iron gauntlets with clasps that lock shut.
 - **Movement:** common, with her own lunge of two steps to seize.
 - **Attacks:** 1: straight palm, hammer fist. 2: grab and knee.
 - **Passive 1, Weigh Them:** she always goes for the enemy with the most attack that she can reach, and hits it harder.
-- **Skill, Caught:** she seizes one enemy. It cannot act or be moved for 3 s, she cannot act either, and both take less damage from the others. Giants are only held back.
+- **Skill, Caught:** she seizes one enemy. It cannot act or be moved for 3 s and she cannot act either. It loses defense stacks, so the team hits it harder, and she takes less damage. Giants are only held back.
 - **Passive 2, Leverage:** after a block by hand she throws the attacker over her shoulder into whoever stands behind.
 - **Ultimate, Whirl:** she seizes the nearest enemy by the legs, swings it round as a weapon that strikes everyone close, and hurls it into the thickest group. A giant is slammed where it stands.
 - **Look:** 29, the tallest and most muscular woman of the roster. Black hair in one thick braid, a red headband. Sleeveless closed wrestling jacket, wide cloth belt, loose trousers tied at the shin. The gauntlets reach the elbow and are bigger than her head. Theme colour: brick red.
@@ -80,17 +85,19 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 
 ### T5, Wenna, The Old Root (Thornwild)
 
+- **Element:** spirit.
 - **Weapon:** a club grown from one root, and a shield of living bark on the other arm.
 - **Movement:** common walk; her feet leave a few leaves.
 - **Attacks:** 1: club from below, club from above. 2: a root jabs up under the target, then the club.
 - **Passive 1, Thorns:** whoever strikes her by hand takes damage back.
-- **Skill, Deep Roots:** she sinks roots for 4 s: she heals, cannot be moved, and nearby enemies are slowed.
+- **Skill, Deep Roots:** she sinks roots for 4 s: she heals, cannot be moved, and nearby enemies are slowed and lose defense stacks.
 - **Passive 2, Ring on Ring:** the more enemies stand around her, the more defense stacks she has.
 - **Ultimate, The Old Wood:** bark closes over her and she stands twice as broad for 8 s. Roots hold every enemy close by and her thorns are three times as sharp.
 - **Look:** 25 by her face, older than the trees by her eyes. Moss-green short hair with small antler-like twigs, freckles like bark. Closed tunic of woven bast and leather, bare arms only, leggings, root-wrapped boots. Theme colour: forest green.
 
 ### T6, Tilde, The Lent Plate (Argenmere)
 
+- **Element:** water.
 - **Weapon:** a long steel wrench-hammer, and a harness of folding plates on her back.
 - **Movement:** common. She gets quicker with each plate she has given away.
 - **Attacks:** 1: hammer from the side, back swing. 2: overhead blow, then a jab with the haft.
@@ -106,6 +113,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 
 ### R1, Vesna, The Held Breath (Argenmere)
 
+- **Element:** light.
 - **Weapon:** a heavy windlass crossbow as long as her arm and a half.
 - **Movement:** common run. She kneels to shoot the big bolt.
 - **Attacks:** 1: a quick bolt from the hip. 2: a shouldered bolt, slower and stronger.
@@ -117,6 +125,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 
 ### R2, Nixie, The Long Way Home (Vellamar)
 
+- **Element:** water.
 - **Weapon:** ring blades: one large in the hand, small ones stacked on her forearm.
 - **Movement:** common run; she turns on one foot as she throws.
 - **Attacks:** 1: a flat throw of one small ring. 2: two rings crossed.
@@ -128,6 +137,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 
 ### R3, Bram, The Wide Cast (Vellamar)
 
+- **Element:** water.
 - **Weapon:** weighted casting nets and a belt of spring traps, a short gaff hook.
 - **Movement:** common run.
 - **Attacks:** 1: throws a lead weight on a line. 2: jabs with the gaff from a long arm's reach, then a weight.
@@ -139,6 +149,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 
 ### R4, Hedda, The Far Eye (Skarne)
 
+- **Element:** ice.
 - **Weapon:** a hunting eagle, a thick glove, a bone whistle.
 - **Movement:** common run.
 - **Attacks:** 1: she points and the bird rakes once. 2: two quick passes.
@@ -151,6 +162,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 
 ### R5, Sefu, The Returning Spear (Cindral)
 
+- **Element:** fire.
 - **Weapon:** javelins in a back quiver and a throwing lever.
 - **Movement:** common run; a short run-up before the big throw.
 - **Attacks:** 1: javelin overarm. 2: two light darts from the hand.
@@ -162,6 +174,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 
 ### R6, Mio, The Quiet Reed (Vellamar)
 
+- **Element:** dark.
 - **Weapon:** a long blowpipe of black reed and a bandolier of darts.
 - **Movement:** common run.
 - **Attacks:** 1: one dart. 2: three darts in one breath.
@@ -173,11 +186,12 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 
 ## Mages (Mage)
 
-All six: low health, no defense, very high attack, reach 8 m, warriors first, back away. The mage class passive is the Fight lead's to set.
+All six: low health, no defense, very high attack, reach 8 m, warriors first, back away. Class passive: Deep Study (the Fight lead's, `Kit.cs`).
 
 ### M1, Tova, The Quick Sky (Skarne)
 
-- **Element:** lightning.
+- **Element:** light.
+- **Magic:** lightning.
 - **Weapon:** a copper rod with a forked tip.
 - **Movement:** common.
 - **Attacks:** 1: a bolt from the rod. 2: the rod raised, a strike from above.
@@ -189,7 +203,8 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 
 ### M2, Gunnar, The Old Quarry (Skarne)
 
-- **Element:** stone.
+- **Element:** ice.
+- **Magic:** stone.
 - **Weapon:** a long chisel as a staff and a mallet at the belt.
 - **Movement:** common.
 - **Attacks:** 1: a thrown boulder. 2: a tap on the ground, spikes under the target.
@@ -201,7 +216,8 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 
 ### M3, Anka, The Tail Wind (Vellamar)
 
-- **Element:** wind.
+- **Element:** spirit.
+- **Magic:** wind.
 - **Weapon:** a kite on a reel of cord.
 - **Movement:** common run, a light hop when she backs away.
 - **Attacks:** 1: the kite dips and a gust cuts. 2: two short gusts.
@@ -213,6 +229,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 
 ### M4, Ottilie, The Careful Flame (Argenmere)
 
+- **Element:** fire.
 - **No magic:** flasks, oil and fire.
 - **Weapon:** a satchel of glass flasks and a hand sling.
 - **Movement:** common.
@@ -225,7 +242,8 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 
 ### M5, Sella, The Roaming Tune (spirit realm)
 
-- **Element:** spirit. A lost child of the road, grown, who plays for the other lost ones.
+- **Element:** spirit.
+- **Magic:** spirit. A lost child of the road, grown, who plays for the other lost ones.
 - **Weapon:** a long bone-white flute.
 - **Movement:** own: she glides a finger above the ground.
 - **Attacks:** 1: a note flies as a small wisp. 2: a trill, three wisps.
@@ -238,7 +256,8 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 
 ### M6, Rhessa, The Fine Print (Cindral)
 
-- **Element:** infernal. She holds a contract with a demon and reads the small print.
+- **Element:** dark.
+- **Magic:** infernal. She holds a contract with a demon and reads the small print.
 - **Weapon:** a chained book, and the demon's arm as a shadow beside her own.
 - **Movement:** common.
 - **Attacks:** 1: a black flame flicked from the fingers. 2: the shadow arm claws from the ground under the target.
@@ -252,6 +271,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 
 ### H1, Agathe, The Steady Hand (Argenmere, Healer)
 
+- **Element:** water.
 - **No magic:** medicine and thread.
 - **Weapon:** a compressed-air dart gun loaded with vials.
 - **Movement:** common.
@@ -264,6 +284,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 
 ### S1, Liesel, The Marching Heart (Orisande, Supporter)
 
+- **Element:** fire.
 - **Weapon:** a march drum at the hip and two weighted sticks.
 - **Movement:** common walk in step.
 - **Attacks:** 1: a beat that sends a ring of sound at the target. 2: a roll, three small rings.
@@ -315,6 +336,19 @@ The pairs that come closest, and what keeps them apart:
 Most of this page uses what is there: stun, knockdown, push, taunt, barrier, stacks, burn, bleed, silence, areas, shots. New, and for the Fight lead to judge: walls that stop walking (T1, M2), taking damage for others (T2), stored damage (T3), seize and throw (T4), reflected damage (T5), nets and traps (R3), objects that stay on the field (R5, M4), poison, which the stack rules name but the game does not have yet (R6), summoned helpers and sleep (M5), health as a price (M6). The game still has one hero a class in places; that is being opened for Isveig and Severine, and every hero here needs it.
 
 Four heroes are men (Odo, Bram, Sefu, Gunnar). Their bodies cannot come from the body the models are built on now, so they cost more.
+
+## Elements
+
+| Element | Tank | By hand | From afar | Support |
+|---|---|---|---|---|
+| Fire | Marzan | Lin | Sefu, Ottilie | Liesel |
+| Water | Tilde | Lielle | Nixie, Bram | Agathe |
+| Ice | Odo | Isveig | Hedda, Gunnar | |
+| Light | Aldith, Severine | | Vesna, Tova | Celestia |
+| Dark | Oriel | | Mio, Rhessa, Nashira | |
+| Spirit | Wenna | Evamor | Anka, Sella | Evamor |
+
+Fire and water are full. Still open for a later batch: a support for ice and dark, and a fighter by hand for light and dark.
 
 ## Which three first
 
