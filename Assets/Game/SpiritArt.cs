@@ -3,14 +3,14 @@ using UnityEngine;
 
 /// <summary>The skills of Evamor in the stuff of her weapons: white water for Eva, black smoke for Mor, both where both act. One large shape for each skill, small things only around it. Laid into the one mesh of Spirits.cs, painted by Spirit.shader. Looks only; the rules are in HeroTwins.cs.
 /// Everything here has an age and ends by itself, by the clock of the game.</summary>
-public static class SpiritArt
+public static partial class SpiritArt
 {
-    enum Act { Coil, Close, Nail, Break, Snow, Dare, Night, Left }
+    enum Act { Coil, Close, Nail, Break, Snow, Dare, Night, Left, Share, Drink, Slip, Haste, Turn, Mark, Herald, Parry, Weak, Doom, Volley, Veil, Claw, Vanish, Rip, Soar, Descend, Bash, Cone, Ray, Rain, Heaven, Great, Howl, Spear }
     class One { public Act act; public float age, life, own, size, wide; public bool white, black, broke; public Transform who, other; public Vector3 at, from; }
-    static readonly List<One> all = new(); static readonly Vector3[] way = new Vector3[64]; static float seed, clock; static Vector3 near; const int Most = 24;
+    static readonly List<One> all = new(); static readonly Vector3[] way = new Vector3[64]; static float seed, clock; static Vector3 near; const int Most = 40;
 
-    public static int Live => all.Count; public static void Clear() => all.Clear();
-    static One Begin(Act act, float life, Transform who = null, Vector3 at = default) { if (all.Count >= Most) all.RemoveAt(0); var w = new One { act = act, life = life, who = who, at = at, size = 1, own = seed = (seed + 7.31f) % 50 }; all.Add(w); return w; }
+    public static int Live => all.Count; public static void Clear() { all.Clear(); held.Clear(); SpiritShow.Clear(); }
+    static One Begin(Act act, float life, Transform who = null, Vector3 at = default) { if (all.Count >= Most) all.RemoveAt(0); var w = new One { act = act, life = life, who = who, at = at, size = 1, age = -wait, own = seed = (seed + 7.31f) % 50 }; all.Add(w); return w; }
 
     // ---- what the skills ask for
 
@@ -69,7 +69,7 @@ public static class SpiritArt
     }
     /// <summary>One square turned to the camera.</summary>
     static void Tile(Vector3 at, float half, Spirits.Kind kind, float gone, float own, float more = 0, float extra = 0) { if (gone >= 1 || half <= 0 || !Spirits.Fits(4)) return; var u = Spirits.Across(Vector3.up, near, Vector3.right) * half; var v = Vector3.Cross(u, near).normalized * half; Spirits.Pair(at - u - v, at - u + v, -1, kind, clock, gone, own, more, extra, false); Spirits.Pair(at + u - v, at + u + v, 1, kind, clock, gone, own, more, extra, true); }
-    /// <summary>What flies about. 0 snow, 1 a drop of water, 2 an ember.</summary>
+    /// <summary>What flies about. 0 snow, 1 a drop of water, 2 an ember, 3 blood.</summary>
     static void Fleck(Vector3 at, float half, int what, float gone, float own) => Tile(at, half, Spirits.Kind.Fleck, gone, own, what);
     /// <summary>So many of them fly out of one place and fall. t: seconds since.</summary>
     static void Flies(Vector3 from, int n, int what, float fast, float up, float t, float life, float own, float size)
@@ -85,7 +85,7 @@ public static class SpiritArt
         clock = now; near = to;
         for (int i = 0; i < all.Count; i++)
         {
-            var w = all[i]; switch (w.act) { case Act.Coil: Coils(w); break; case Act.Close: Circle(w); break; case Act.Nail: Nailed(w); break; case Act.Break: Breaks(w); break; case Act.Snow: Snows(w); break; case Act.Dare: Dares(w); break; case Act.Night: Nights(w); break; case Act.Left: Lefts(w); break; }
+            var w = all[i]; if (w.age < 0) { w.age += dt; continue; } switch (w.act) { case Act.Coil: Coils(w); break; case Act.Close: Circle(w); break; case Act.Nail: Nailed(w); break; case Act.Break: Breaks(w); break; case Act.Snow: Snows(w); break; case Act.Dare: Dares(w); break; case Act.Night: Nights(w); break; case Act.Left: Lefts(w); break; default: More(w); break; }
             w.age += dt;
         }
         for (int i = all.Count - 1; i >= 0; i--) if (all[i].age >= all[i].life) all.RemoveAt(i);

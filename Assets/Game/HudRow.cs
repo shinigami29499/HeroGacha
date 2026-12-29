@@ -12,8 +12,8 @@ public partial class Hud
     /// <summary>The health and the mana of one body, with their numbers: the whole width, or one half of it while two bodies of one hero stand.</summary>
     class Part_
     {
-        public Hero who; public Slab life, late, mana; public Toll toll; public Sheen sheen; public Figure health, magic; public Text most; int hp = -1, mp = -1;
-        public void Show(float dt) { float now = who.Health / who.maxHealth; life.Fill = now; toll.Show(who, now, dt); late.Fill = late.Fill < now ? now : Mathf.MoveTowards(late.Fill, now, dt * .5f); sheen.Show(who, dt); mana.Fill = who.Power;
+        public Hero who; public Slab life, late, mana; public Toll toll; public Sheen sheen; public Bond bond; public Figure health, magic; public Text most; int hp = -1, mp = -1;
+        public void Show(float dt) { float now = who.Health / who.maxHealth; life.Fill = now; toll.Show(who, now, dt); late.Fill = late.Fill < now ? now : Mathf.MoveTowards(late.Fill, now, dt * .5f); sheen.Show(who, dt); mana.Fill = who.Power; if (bond) bond.Show(who, now, dt);
             int has = Mathf.CeilToInt(who.Health), full = Mathf.FloorToInt(who.Power * 100 + .01f); if (has != hp) { hp = has; health.Text = has.ToString(); if (most) most.rectTransform.anchoredPosition = new Vector2(Side + 15.9f * health.Text.Length + 5, -4); } var tone = now < .3f && who.Alive ? new Color(1, .45f, .40f) : White; if (health.color != tone) health.color = tone; if (full != mp) { mp = full; magic.Text = full.ToString(); }
         }
     }
@@ -116,7 +116,7 @@ public partial class Hud
             void Bar_(Hero who, float x, float wide)
             {
                 Flat(At(b.at, x, 30, wide, 13), A(Night, .92f)); var p = new Part_ { who = who, late = Flat(At(b.at, x, 30, wide, 13), new Color(1, .42f, .36f)), life = Shaded(Flat(At(b.at, x, 30, wide, 13), White), Healthy), toll = Segments(b.at, x, 30, wide, 13), sheen = Sheened(b.at, x, 30, wide, 13) }; b.parts.Add(p); bool whole = wide == rest;
-                Flat(At(b.at, x, 45, wide, 6), A(Night, .92f)); p.mana = Shaded(Flat(At(b.at, x, 45, wide, 6), White), Manaful);
+                Flat(At(b.at, x, 45, wide, 6), A(Night, .92f)); p.mana = Shaded(Flat(At(b.at, x, 45, wide, 6), White), Manaful); if (home.half != Hero.Half.None) p.bond = Bond.Lay(b.at, x, 30, wide, 13);
                 p.health = Number(At(b.at, x, whole ? 1 : 4, 90, whole ? 24 : 21), "", White); p.magic = Number(At(b.at, x + wide - 80, whole ? 3 : 6, 80, whole ? 22 : 18), "", Sky, 1); if (whole) p.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(who.maxHealth), 18, Dim);
             }
             // Under the mana, in the free gap above the skills. The finger may miss it a little: the whole field of bars counts while it stands.

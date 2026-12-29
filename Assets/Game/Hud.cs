@@ -20,7 +20,7 @@ public partial class Hud : MonoBehaviour
 
     // ---------------------------------------------------------------- the fight
 
-    class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc, crush, dark, edge; public Fighter who; public Toll toll; public Sheen sheen; public Ward ward; public CanvasGroup fade, held; public Badges signs; public Text name; public int seen; }
+    class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc, crush, dark, edge; public Fighter who; public Toll toll; public Sheen sheen; public Bond bond; public Ward ward; public CanvasGroup fade, held; public Badges signs; public Text name; public int seen; }
     Canvas glass; readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
     readonly Slab[] nodes = new Slab[5]; RectTransform wayLine, wayAt, roundAt; Text autoWord; int ways = -1, saidRound = -1; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack; Figure round, pace, bigRound, endRound; Text best, small, callName, callWho, menuSub;
     RectTransform fight, over, texts, menu, gallery, book, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
@@ -155,7 +155,7 @@ public partial class Hud : MonoBehaviour
     Bar NewBar()
     {
         var r = Box(over, Vector2.zero, 0, 0, 100, 12); var b = new Bar { at = r, fade = r.gameObject.AddComponent<CanvasGroup>(), trough = Flat(At(r, -1.5f, -1.5f, 103, 15), A(Night, .85f)) }; b.late = Flat(At(r, 0, 0, 100, 12), White); b.life = Flat(At(r, 0, 0, 100, 12), White); b.toll = Segments(r, 0, 0, 100, 12); b.sheen = Sheened(r, 0, 0, 100, 12);
-        b.mana = Shaded(Flat(At(r, 0, 14, 100, 4), Sky), Manaful); b.edge = Flat(At(r, -4, -4, 108, 26), White).Line(2); b.edge.enabled = false;          // the hero the player leads has the white edge of the card
+        b.mana = Shaded(Flat(At(r, 0, 14, 100, 4), Sky), Manaful); b.bond = Bond.Lay(r, 0, 0, 100, 12); b.edge = Flat(At(r, -4, -4, 108, 26), White).Line(2); b.edge.enabled = false;          // the hero the player leads has the white edge of the card
         b.dark = Flat(At(r, -1.5f, 14, 103, 11), A(Night, .85f)); b.crush = Flat(At(r, 0, 15.5f, 100, 8), new Color(1, .30f, .75f)); b.dark.enabled = b.crush.enabled = false;          // a crushing blow on its way; magenta stands for nothing else
         b.disc = Flat(At(r, -42, -12, 36, 36), A(Night, .82f)).Round(18); b.sign = Sign(At(r, -37, -7, 26, 26), "warrior", White);          // enemies: the class
         b.ward = Warded(r, 0, -8, 100, 4.5f);          // between the health and the signs over it
@@ -180,7 +180,7 @@ public partial class Hud : MonoBehaviour
                 b.at.gameObject.SetActive(true);
             }
             Fade(b.fade, want, dt); if (!want && b.fade.alpha <= 0) continue; b.seen = now;
-            b.at.anchoredPosition = new Vector2(s.x, s.y) * k; b.at.localScale = Vector3.one * (f == leader ? 1.2f : f is Foe { Giant: true } ? 1.8f : h ? .95f : .85f); b.life.Fill = v; if (b.crush.enabled != crushes) b.dark.enabled = b.crush.enabled = crushes; if (crushes) b.crush.Fill = ((Foe)f).Crushing; b.toll.Show(f, v, dt); b.ward.Show(h, dt); b.sheen.Show(h, dt); b.late.Fill = b.late.Fill < v ? v : Mathf.MoveTowards(b.late.Fill, v, dt * .6f); if (h) { b.mana.Fill = h.Power; if (b.edge.enabled != (h == leader)) b.edge.enabled = h == leader; }
+            b.at.anchoredPosition = new Vector2(s.x, s.y) * k; b.at.localScale = Vector3.one * (f == leader ? 1.2f : f is Foe { Giant: true } ? 1.8f : h ? .95f : .85f); b.life.Fill = v; if (b.crush.enabled != crushes) b.dark.enabled = b.crush.enabled = crushes; if (crushes) b.crush.Fill = ((Foe)f).Crushing; b.toll.Show(f, v, dt); b.ward.Show(h, dt); b.sheen.Show(h, dt); b.bond.Show(h, v, dt); b.late.Fill = b.late.Fill < v ? v : Mathf.MoveTowards(b.late.Fill, v, dt * .6f); if (h) { b.mana.Fill = h.Power; if (b.edge.enabled != (h == leader)) b.edge.enabled = h == leader; }
             Gather(f, b.signs, true); if (b.signs.spots.Count > 0) { var sign = b.signs.rectTransform; float y = Mathf.MoveTowards(sign.anchoredPosition.y, left > 0 ? -Up : -Low, dt * 160); if (y != sign.anchoredPosition.y) sign.anchoredPosition = new Vector2(0, y); }
             if (big_) { float y = b.signs.spots.Count > 0 ? 98 : 48; if (b.name.rectTransform.anchoredPosition.y != y) b.name.rectTransform.anchoredPosition = new Vector2(-100, y); }          // above the signs, if there are any
             bool held = b.held.gameObject.activeSelf; if (left <= 0 && !held) continue;
