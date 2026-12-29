@@ -9,7 +9,7 @@ using UnityEngine;
 /// How an explanation is written: true for every hero, enemy and skill, so never a name and never an effect of one skill. It tells what happens, never how long (owner, 27 December 2026). {within $m m of|close to}: the first part if the skill gives m, else the second.</summary>
 public static class Glossary
 {
-    public static readonly Color Event = Texts.Event, Number = Texts.Gold, Stun = Texts.Dazed, Burn = Texts.Fire, Heal = Texts.Life, Poison = Texts.Venom, Quiet = Hex(0x9EA3AE), Plain = Hex(0xD5D8DE), Strong = Hex(0xF7FAFF);
+    public static readonly Color Event = Texts.Event, Number = Texts.Gold, Stun = Texts.Dazed, Burn = Texts.Fire, Heal = Texts.Life, Quiet = Hex(0x9EA3AE), Plain = Hex(0xD5D8DE), Strong = Hex(0xF7FAFF);
     static Color Hex(int c) => new((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
 
     /// <summary>One explained word. sign: a name out of the sheet of signs (Hud), or "star".</summary>
@@ -19,24 +19,30 @@ public static class Glossary
     public static readonly Entry[] All =
     {
         // what happens to a body
+        E("crush", "Crushing blow", "skull", Event, "A slow attack that ignores [block:block] and [evade:evade]. Any [ultimate:ultimate] that hits the enemy will [interrupt:interrupt] it."),
+        E("interrupt", "Interrupt", "hunt", Number, "Stop a [crush:crushing blow]. The enemy gets [stun:stun] and [defdown:defense down]."),
         E("stun", "Stun", "star", Stun, "Unable to act."),
         E("mini", "Mini stun", "hammer", Stun, "A very short stop that cuts off the current action."),
-        E("push", "Push back", "speed", Event, "Move back without falling."),
+        E("push", "Push back", "pace", Event, "Move back without falling."),
         E("down", "Knockdown", "hammer", Event, "Fall to the ground and be unable to act until back up. Giants stay standing."),
         E("pull", "Drag", "again", Event, "Move by force to one point."),
         E("cc", "Crowd control", "star", Stun, "Any of these: [push:push back], [down:knockdown], [pull:drag], launch, [stun:stun] and [mini:mini stun]."),
         E("burn", "Burn", "burn", Burn, "Take damage every second for each burn level. Every [n:@burnstep] [stacks:stacks] turn into 1 level. A new burn restarts the time of the stacks, not of the levels. Each hero's burn counts separately."),
-        E("poison", "Poison", "skull", Poison, "Take damage every second."),
-        E("weaken", "Weaken", "power", Event, "Deal less damage."),
-        E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [stun:stun] and [weaken:weaken]."),
+        E("bleed", "Bleed", "fangs", Texts.Wound, "Take damage every second for each stack. A new stack restarts the time of all stacks."),
+        E("silence", "Silence", "lock", Event, "Unable to use the skill or the ultimate. Melee enemies also cannot throw."),
+        E("defdown", "Defense down", "cracked", Event, "Take [n:@stackworth%] more damage from hits for each defense stack."),
+        E("atkdown", "Attack down", "snapped", Event, "Deal [n:@stackworth%] less damage with hits for each attack stack."),
+        E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [atkdown:attack down] and [defdown:defense down]."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "Stop a hit and take no damage."),
         E("barrier", "Barrier", "dome", Event, "A shield that takes damage until it runs out."),
         E("evade", "Evade", "vanish", Event, "Avoid a hit and take no damage."),
         E("deflect", "Deflect", "again", Event, "Send a shot back to the thrower."),
+        E("parry", "Parry", "guard", Event, "Turn a blow aside with a blade, so that it does no damage."),
+        E("hidden", "Invisible", "vanish", Event, "Enemies cannot choose her as their target."),
         E("safe", "Invulnerable", "wall", Event, "Cannot be damaged."),
         E("immune", "Immune", "lock", Event, "Cannot be affected by the named effect."),
-        E("less", "Less damage taken", "knight", Event, "Take less damage from hits. [burn:Burn] stays the same."),
+        E("defup", "Defense up", "guard", Event, "Take [n:@stackworth%] less damage from hits for each defense stack."),
         // health
         E("heal", "Heal", "healer", Heal, "Restore lost health."),
         E("regen", "Healing", "aura", Heal, "Restore health every second."),
@@ -45,9 +51,9 @@ public static class Glossary
         E("weak", "Lowest health", "health", Strong, "Whoever has the smallest percentage of health left."),
         // blows
         E("counter", "Counter", "fist", Event, "Strike back at an enemy."),
-        E("crit", "Critical hit", "power", Number, "A hit with extra damage. [burn:Burn] is never critical."),
+        E("crit", "Critical hit", "power", Number, "A hit with extra damage. [burn:Burn] and [bleed:bleed] are never critical."),
         E("point", "Weak point", "hunt", Number, "A hit here is always [crit:critical]."),
-        E("more", "More damage", "hammer", Number, "Deal more damage."),
+        E("atkup", "Attack up", "power", Number, "Deal [n:@stackworth%] more damage with hits for each attack stack."),
         E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other."),
         E("stacks", "Stacks", "bless", Strong, "Copies of one effect that add up."),
         // where
@@ -100,6 +106,9 @@ public static class Glossary
     // ---------------------------------------------------------------- numbers
 
     /// <summary>A number out of the rules, as it is written, or null if nobody knows it. k: whose skill it is.</summary>
+    /// <summary>The damage that a hero's level raises (Hero.Grown): the texts name what this player's hero does. In the playground everybody is level 1.</summary>
+    static readonly string[] Grows = { "calldamage", "parrydamage", "veildamage", "huntdamage", "descentdamage", "raindamage", "starcoredamage", "stardamage", "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "wallslam", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
+    static float Grown(Job job) => Playground.On ? 1 : Amounts.Grown(Mathf.Max(1, Progress.Level(job)), Progress.Stars(job));
     public static string Fact(string name, Kit k)
     {
         float v = name switch
@@ -107,27 +116,41 @@ public static class Glossary
             // the class
             "evade" => k.evade * 100, "rest" => k.rest, "charge" => k.charge, "mend" => k.mend * k.healing * 100, "guard" => (1 - k.soak) * 100, "reach" => k.reach, "shot" => Mathf.Round(k.shot), "often" => k.often * 100, "times" => k.times,
             // the warrior
-            "haste" => Rule("Faster") * 100, "might" => Hero.Stronger * 100, "most" => Hero.Most, "fresh" => Rule("Fresh"),
+            "haste" => Rule("Faster") * 100, "might" => Hero.FlameStacks, "most" => Hero.Most, "fresh" => Rule("Fresh"),
             "dometime" => Rule("DomeTime"), "barrier" => Rule("DomeStrength"), "domeblast" => Mathf.Round(Rule("DomeBlast") * k.might), "domeburn" => Rule("DomeBurn"), "domeblastwide" => Rule("DomeBlastWide"), "counterrest" => Rule("CounterRest"), "pointfar" => Rule("PointFar"), "domestun" => Stunned(Rule("DomeStun")), "domeheal" => Rule("HealRate"), "domeseconds" => Rule("HealTime"),
             "fist" => Mathf.Round(Blow("Great") * k.might), "fiststun" => Stunned(Rule("FistStun")),
             "leap" => Rule("Reach_"), "slam" => Mathf.Round(Blow("Core") * k.might), "slamouter" => Mathf.Round(Blow("Brim") * k.might), "core" => Rule("CoreWide"), "cyclone" => Rule("CycloneWide"), "slamstun" => Stunned(Rule("SlamStun")), "slamlevel" => Rule("SlamLevel"),
             "block" => k.block * 100, "punch" => Mathf.Round(Blow("Crescent") * k.might), "point" => Mathf.Round(Blow("Point") * k.might * k.times), "fistburn" => Rule("FistBurn"), "pointburn" => Rule("PointBurn"), "hitburn" => Rule("HitBurn"), "burnevery" => Rule("BurnEvery"),
             "burnstep" => Rule("BurnStep"), "burnlasts" => Rule("BurnLasts"), "flame" => k.flame * k.might,
-            "emberfull" => Kit.EmberFull * 100, "embermight" => Kit.EmberMight * 100, "emberguard" => Kit.EmberGuard * 100, "leech" => Kit.EmberLeech * 100,
+            "emberfull" => Kit.EmberFull * 100, "embermight" => Kit.EmberAttack, "emberguard" => Kit.EmberDefense, "leech" => Kit.EmberLeech * 100,
             // the healer
-            "third" => Celeste.Third * k.healing * 100, "shelter" => Celeste.SanctuaryTime, "shelterguard" => Celeste.SanctuaryGuard * 100, "shelterhurt" => Celeste.SanctuaryHurt * 100, "shelteridle" => Celeste.SanctuaryIdle, "shelterwide" => Celeste.SanctuaryWide, "shelterstun" => Stunned(Celeste.SanctuaryStun),
-            "vowfirst" => Celeste.Lines[0] * 100, "vowsecond" => Celeste.Lines[1] * 100, "vowsafe" => Celeste.VowSafe, "vowwide" => Celeste.VowWide, "vowstun" => Stunned(Celeste.VowStun), "vowrest" => Celeste.VowRest,
-            "back" => Celeste.Back * 100, "graceleast" => Celeste.MendLeast * k.healing * 100, "gracemost" => Celeste.MendMost * k.healing * 100, "gracefrom" => Celeste.MendFrom * 100, "light" => Celeste.BlessTime, "lightbarrier" => Celeste.LightBarrier * 100, "lightveil" => Celeste.LightBarrierTime, "weakencut" => Celeste.WeakenCut * 100, "weakentime" => Celeste.WeakenTime, "lightmend" => Celeste.BlessMend * k.healing * 100,
+            "third" => Celeste.Third * k.healing * 100, "shelter" => Celeste.SanctuaryTime, "shelterguard" => Celeste.SanctuaryStacks, "shelterhurt" => Celeste.SanctuaryHurt * 100, "shelteridle" => Celeste.SanctuaryIdle, "shelterwide" => Celeste.SanctuaryWide, "shelterstun" => Stunned(Celeste.SanctuaryStun),
+            "vowfirst" => Celeste.Lines[0] * 100, "vowsecond" => Celeste.Lines[1] * 100, "vowsafe" => Celeste.VowSafe, "vowwide" => Celeste.VowWide, "vowstun" => Stunned(Celeste.VowStun), "vowrest" => Celeste.VowRest, "vowpulses" => Celeste.Pulses,
+            "back" => Celeste.Back * 100, "graceleast" => Celeste.MendLeast * k.healing * 100, "gracemost" => Celeste.MendMost * k.healing * 100, "gracefrom" => Celeste.MendFrom * 100, "light" => Celeste.BlessTime, "lightbarrier" => Celeste.LightBarrier * 100, "lightveil" => Celeste.LightBarrierTime, "weakencut" => Celeste.WeakenStacks, "weakentime" => Celeste.WeakenTime, "lightmend" => Celeste.BlessMend * k.healing * 100,
             // the help book
-            "health" => k.health, "persec" => Mathf.Round(10 / k.interval) / 10, "blowleast" => Mathf.Round(7 * k.blow), "blowmost" => Mathf.Round(20 * k.blow), "bolt" => Weather.Reach, "held" => Defence.Held, "ministun" => Defence.Mini, "breath" => Fighter.Breath, "binds" => Ranked.Binds, "loses" => Ranked.Loses, "seeks" => Stats.Of(Job.Warrior).search, "search" => Stats.Of(k.job).search, "threat" => Stats.Of(k.job).threat, "mostraised" => Ranked.MostRaised, "guards" => Ranked.Guards, "nearer" => Ranked.Nearer, "angle" => k.angle, "classblock" => Stats.Of(k.job).block * 100, "classevade" => Stats.Of(k.job).dodge * 100, "lingers" => Ranked.Lingers, "sure" => Ranked.Sure,
-            "lookstays" => CamDrag.Stays, "stackslast" => Hero.StacksLast, "walkmed" => Pace.WalkMedium, "walkfast" => Pace.WalkFast, "runlow" => Pace.RunLow, "runmed" => Pace.RunMedium, "runfast" => Pace.RunFast, "dash" => Pace.Dash, "lindefense" => Stopped(Kit.Of(Job.Warrior).defense), "foedefense" => Stopped(Stats.MedDefense), "knee" => Mathf.Round(Blow("Flying") * Kit.Of(Job.Warrior).might),
+            "health" => k.health, "persec" => Mathf.Round(10 / k.interval) / 10, "blowleast" => Mathf.Round(7 * k.blow), "blowmost" => Mathf.Round(20 * k.blow), "bolt" => Weather.Reach, "held" => Defence.Held, "ministun" => Defence.Mini, "breath" => Fighter.Breath, "binds" => Ranked.Binds, "loses" => Ranked.Loses, "giantevery" => Amounts.GiantEvery, "secondfight" => Hud.Numbered(1), "giantfirst" => Amounts.GiantFirst, "giantbooks" => Amounts.GiantBooks, "roundcoins" => Amounts.RoundCoins, "gain" => Amounts.Gain * 100, "stargain" => Amounts.StarGain * 100, "seeks" => Stats.Of(Job.Warrior).search, "search" => Stats.Of(k.job).search, "threat" => Stats.Of(k.job).threat, "mostraised" => Ranked.MostRaised, "guards" => Ranked.Guards, "nearer" => Ranked.Nearer, "angle" => k.angle, "classblock" => Stats.Of(k.job).block * 100, "classevade" => Stats.Of(k.job).dodge * 100, "lingers" => Ranked.Lingers, "sure" => Ranked.Sure,
+            "lookstays" => CamDrag.Stays, "stackslast" => Hero.StacksLast, "stackworth" => Fighter.StackWorth, "colfront" => Formation.FrontStacks, "colmiddle" => Formation.MiddleStacks, "colback" => Formation.BackMana * 100, "atkmost" => Fighter.AttackMost, "atkleast" => -Fighter.AttackLeast, "defmost" => Fighter.DefenseMost, "defleast" => -Fighter.DefenseLeast, "walkmed" => Pace.WalkMedium, "walkfast" => Pace.WalkFast, "runlow" => Pace.RunLow, "runmed" => Pace.RunMedium, "runfast" => Pace.RunFast, "dash" => Pace.Dash, "lindefense" => Stopped(Kit.Of(Job.Warrior).defense), "foedefense" => Stopped(Stats.MedDefense), "knee" => Mathf.Round(Blow("Flying") * Kit.Of(Job.Warrior).might),
+            // the crushing blow
+            "crushevery" => Foe.CrushEvery, "crushwind" => Foe.CrushWind, "crushwide" => Foe.CrushWide, "crushpart" => Foe.CrushPart * 100, "crushgiant" => Foe.CrushGiant * 100, "crushmore" => Foe.CrushStacks, "crushopen" => Foe.CrushOpen, "crushmana" => Foe.CrushMana * 100,
+            // the columns
+            "colmost" => Formation.Most,
             // the drafts
-            "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => (1 - Rule("WallSoak")) * 100, "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide"),
-            "strikes" => Rule("Strikes"), "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),
+            "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => Rule("WallStacks"), "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide"),
+            // the assassin
+            "dodgeplus" => Hero.DodgePlus * 100, "preyrest" => Hero.PreyRest, "preymend" => Hero.PreyMend * 100, "fleethaste" => (Hero.FleetHaste - 1) * 100, "fleetpace" => (Hero.FleetPace - 1) * 100, "fleettime" => Hero.FleetTime, "bleedevery" => Hero.BleedEvery, "bleedhit" => Hero.BleedHit, "bleeduses" => Hero.BleedUses, "edgeoften" => Hero.EdgeOften * 100, "edgegain" => Hero.EdgeGain * 100,
+            "stab" => Mathf.Round(Blow("Stab") * k.might * k.times), "execute" => Mathf.Round(Blow("Execute") * k.might), "executecrit" => Mathf.Round(Blow("Execute") * k.might * k.times), "piercebleed" => Hero.PierceBleed, "fallbleed" => Hero.FallBleed, "piercefar" => Hero.PierceFar,
+            "bleedhurts" => Fighter.BleedHurts, "bleedlasts" => Fighter.BleedLasts, "bleedmost" => Fighter.BleedMost, "silencelasts" => Fighter.SilenceLasts, "breaklasts" => Fighter.BreakLasts, "breakcut" => Fighter.BreakStacks,
+            "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
-            "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => (Rule("BlessMight") - 1) * 100,
+            "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => Rule("BlessStacks"),
+            // Evamor (HeroTwins.cs, HeroForms.cs)
+            "bondpart" => Hero.BondPart * 100, "bondleech" => Hero.BondLeech * 100, "bondshare" => Hero.BondShare * 100, "markevery" => Hero.MarkEvery, "markstacks" => Hero.MarkStacks, "marktime" => Hero.MarkTime, "slipfar" => Hero.SlipFar, "sliphaste" => Hero.SlipHaste * 100, "sliptime" => Hero.SlipTime, "slipstacks" => Hero.SlipStacks, "sliprest" => Hero.SlipRest, "callfar" => Hero.CallFar, "calldamage" => Mathf.Round(Blow("CallBlow") * k.might), "callwide" => Hero.CallWide, "callstun" => Hero.CallStun,
+            "stepstacks" => Hero.StepStacks, "stephaste" => Hero.StepHaste * 100, "steptime" => Hero.StepTime, "parry" => Hero.ParryChance * 100, "parrystun" => Hero.ParryStun, "parrystacks" => Hero.ParryStacks, "parrytime" => Hero.ParryTime, "parrydamage" => Mathf.Round(Blow("Behind_") * k.might * k.times), "veilhold" => Hero.VeilHold, "veilvolleys" => Hero.VeilVolleys, "veilwide" => Hero.VeilWide, "veiltime" => Hero.VeilTime, "veilslow" => Hero.VeilSlow * 100, "veildamage" => Mathf.Round(Blow("Volley_") * k.might),
+            "trailbleed" => Hero.TrailBleed, "trailleech" => Hero.TrailLeech * 100, "smokeevade" => Hero.SmokeEvade * 100, "smokerise" => Hero.SmokeRise * 100, "smokemost" => Hero.SmokeMost * 100, "smokebleed" => Hero.SmokeBleed, "huntper" => Hero.HuntPer, "huntdamage" => Mathf.Round(Blow("Rend_") * k.might), "huntbleed" => Hero.HuntBleed, "huntmost" => Hero.HuntMost, "howlbleed" => Hero.HowlBleed, "howlwide" => Hero.HowlWide, "howlstacks" => Hero.HowlStacks, "howltime" => Hero.HowlTime, "howlleech" => Hero.HowlLeech * 100,
+            "descentdamage" => Mathf.Round(Blow("Descent_") * k.might), "descentstun" => Hero.DescentStun, "descentwide" => Hero.DescentWide, "spearfor" => Hero.SpearFor, "rainvolleys" => Hero.RainVolleys, "raindamage" => Mathf.Round(Blow("Rain_") * k.might), "bowfor" => Hero.BowFor, "guardblock" => Hero.GuardBlock * 100, "guardfar" => Hero.GuardFar, "bashstun" => Hero.BashStun, "guardwide" => Hero.GuardWide, "guardtaunt" => Hero.GuardTaunt, "guardevery" => Hero.GuardEvery, "farstacks" => Hero.FarStacks, "farevery" => Hero.FarEvery, "wingstime" => Hero.WingsTime, "starfar" => Hero.StarFar, "starcore" => Hero.StarCore, "starcoredamage" => Mathf.Round(Blow("StarCore_") * k.might), "starwide" => Hero.StarWide, "stardamage" => Mathf.Round(Blow("StarRim_") * k.might), "starstun" => Hero.StarStun, "steadystacks" => Hero.SteadyStacks, "steadytime" => Hero.SteadyTime, "aimfar" => Hero.AimFar, "aimmore" => Hero.AimMore * 100,
             _ => float.NaN,
         };
+        if (Array.IndexOf(Grows, name) >= 0) { float grown = Grown(name == "knee" ? Job.Warrior : k.job); v = name is "flame" or "bleedhurts" ? Mathf.Round(v * grown * 10) / 10 : Mathf.Round(v * grown); }
         return float.IsNaN(v) ? null : v.ToString("0.##", CultureInfo.InvariantCulture);
     }
 

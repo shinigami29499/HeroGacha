@@ -67,8 +67,81 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set);
+        Scene(hero, controller, set); Common(); Unquiet(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.OwnBodies) Sisters(); else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
+    }
+
+    /// <summary>The body of Celestia from Assets/Celeste (Tools/make_celeste.py), with the moves of the fight that is built already. The game finds it by its name (Arena.Of).</summary>
+    [MenuItem("Game/Build Celestia")]
+    public static void Healer() => Heroine("Assets/Celeste", "Celestia");
+
+    /// <summary>The body of Lielle from Assets/Lielle (Tools/make_lielle.py), with the rapier in her hand; the rest as for Celestia.</summary>
+    [MenuItem("Game/Build Lielle")]
+    public static void Assassin() => Heroine("Assets/Lielle", "Lielle");
+
+    /// <summary>The two bodies of Evamor from Assets/Eva and Assets/Mor (Tools/make_evamor.py), with the plain shapes of their weapons on the bones that are made for them; the rest as for Celestia.</summary>
+    [MenuItem("Game/Build Evamor")]
+    public static void Sisters() { Heroine("Assets/Eva", "Eva"); Heroine("Assets/Mor", "Mor"); }
+
+    /// <summary>Weapons that lie beside a body as files of their own (Weapons/, Tools/make_evamor_weapons.py) go onto the bones of the same names. Their origin is the place of the bone, their axes are those of the standing body.</summary>
+    static void Arm(GameObject go, string from, string name)
+    {
+        if (!Directory.Exists(from + "/Weapons")) return;
+        foreach (var file in Directory.GetFiles(from + "/Weapons", "*.fbx"))
+        {
+            string kind = Path.GetFileNameWithoutExtension(file); var bone = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == kind); var shape = AssetDatabase.LoadAssetAtPath<GameObject>(file.Replace('\\', '/'));
+            if (!bone || !shape) { Debug.LogError($"{name}: no {(bone ? "shape" : "bone")} for {kind}"); continue; }
+            var w = UnityEngine.Object.Instantiate(shape); w.name = kind + " shape"; w.transform.SetPositionAndRotation(bone.position, go.transform.rotation * w.transform.rotation); w.transform.SetParent(bone, true); bool dark = kind == "Bow";
+            foreach (var t in w.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = go.layer;
+            foreach (var r in w.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = Mat($"{name}-{kind}", "Game/Toon", m => { m.SetColor("_Tint", dark ? new Color(.16f, .15f, .22f) : new Color(.92f, .97f, 1)); m.SetColor("_Shade", dark ? new Color(.5f, .45f, .7f) : new Color(.72f, .78f, .95f)); m.SetColor("_Rim", dark ? new Color(.72f, .66f, 1, .8f) : new Color(1, 1, 1, .8f)); m.SetFloat("_Painted", 1); m.SetFloat("_Fighter", 1); m.SetFloat("_Line", dark ? 0 : .6f); m.renderQueue = 2010; });
+        }
+    }
+
+    static void Heroine(string from, string name)
+    {
+        string folder = Out + "/" + Path.GetFileName(from); if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first"); if (!File.Exists(from + "/Hero.fbx")) { Debug.LogError(from + "/Hero.fbx is missing"); return; }
+        Directory.CreateDirectory(folder); Directory.CreateDirectory(Out + "/Resources"); AssetDatabase.Refresh(); GameObject go = null;
+        try
+        {
+            Vrm.Of = from; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
+            go = Body(body, name, false, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); Arm(go, from, name); var hero = go.AddComponent<Hero>(); hero.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); hero.maxHealth = 100; go.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/" + name + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log(name + " is ready");
+        }
+        finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
+    }
+
+    /// <summary>The plain body of the playground from Assets/Base, on Lin's skeleton, with the moves of the fight that is built already. The game finds it by its name (Arena.Of). Until Assets/Base is there, the plain model has Lin's body.</summary>
+    [MenuItem("Game/Build the plain body")]
+    public static void Common()
+    {
+        const string folder = Out + "/Common"; if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first"); if (!File.Exists("Assets/Base/Hero.fbx")) { Debug.Log("Assets/Base is not there yet: the plain model of the playground has Lin's body"); return; }
+        Directory.CreateDirectory(folder); Directory.CreateDirectory(Out + "/Resources"); AssetDatabase.Refresh(); GameObject go = null;
+        try
+        {
+            Vrm.Of = "Assets/Base"; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
+            go = Body(body, "Common", false, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); var hero = go.AddComponent<Hero>(); hero.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); hero.maxHealth = 100; go.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Common.prefab"); AssetDatabase.SaveAssets(); Debug.Log("The plain body is ready");
+        }
+        finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
+    }
+
+    /// <summary>The bodies of the Unquiet from Assets/Unquiet (design lead, Design/unquiet/UNQUIET.md), with the moves of the fight that is built already. The game finds each by its name (Arena.Body); while one is missing, that enemy keeps the dark body.</summary>
+    [MenuItem("Game/Build the Unquiet")]
+    public static void Unquiet()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first"); if (!Directory.Exists("Assets/Unquiet")) { Debug.Log("Assets/Unquiet is not there yet"); return; }
+        AssetDatabase.Refresh(); Directory.CreateDirectory(Out + "/Resources");
+        foreach (var home in Directory.GetDirectories("Assets/Unquiet").Select(p => p.Replace('\\', '/')).Where(p => File.Exists(p + "/Hero.fbx")))
+        {
+            string kind = Path.GetFileName(home), folder = Out + "/Unquiet/" + kind; Directory.CreateDirectory(folder); GameObject go = null;
+            try
+            {
+                Vrm.Of = home; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
+                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
+                PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Unquiet " + kind + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log("Unquiet " + kind + " is ready");
+            }
+            finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
+        }
     }
 
     /// <summary>For the command line: builds the fight and a Windows program to try it.</summary>

@@ -1,0 +1,106 @@
+[
+ {
+  "name": "skc0",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold and rose background, first light of dawn, sunrise glow, upper body, from side, profile, gentle smile, looking up, one hand raised palm up, large glowing white lily floating above hand, vertical beam of light, white petals, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff"
+ },
+ {
+  "name": "skc1",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold and rose background, first light of dawn, sunrise glow, upper body, eyes closed, gentle smile, arms crossed over chest, inside giant white lily, large white flower petals closing around her, glowing petals, protected, light rays, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff, arms up"
+ },
+ {
+  "name": "skc2",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold and rose background, first light of dawn, sunrise glow, upper body, serious, determined, looking at viewer, both hands forward, glowing four-pointed star of light before her palms, light barrier, dark sword blade stopped by light, sparks, golden halo behind head, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff, holding sword, smile"
+ },
+ {
+  "name": "skc3",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold and rose background, first light of dawn, sunrise glow, upper body, from below, leaning forward, reaching out hand towards viewer, foreshortening, open hand, tender smile, looking at viewer, beam of light from above, white petals, glowing halo behind head, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff"
+ },
+ {
+  "name": "skl0",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, blue eyes, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, upper body, leaning back, dodging, calm, eyes half closed, body turning into water, flowing water, splashing water, water stream around her, dark sword blade passing by, hair flowing, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, holding sword"
+ },
+ {
+  "name": "skl1",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, blue eyes, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, dashing forward, lunging, thrusting rapier, holding rapier, dynamic angle, foreshortening, intense stare, long dark blue cape turning into water, water trail, speed, hair flowing, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, standing"
+ },
+ {
+  "name": "skl2",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, blue eyes, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, upper body, cold stare, thrusting rapier, rapier piercing dark shield, broken shield, cracked, shattering, shield fragments flying, holding rapier, water drops, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, smile"
+ },
+ {
+  "name": "skl3",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, blue eyes, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, upper body, eyes closed, gentle smile, finger to mouth, shushing, behind dark armored knight, black helmet in foreground, over shoulder, holding rapier, white petals, hair flowing, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, open mouth"
+ }
+]

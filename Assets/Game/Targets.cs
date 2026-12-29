@@ -20,11 +20,11 @@ public abstract partial class Ranked
     /// <summary>The higher, the sooner it is chosen: the class in thousands, what was raised in hundreds.</summary>
     public float Threat => Stats.Of(Class).threat + Raised;
     /// <summary>Metres inside which this one chooses whom to fight.</summary>
-    public float Search => Stats.Of(Class).search;
+    public virtual float Search => Stats.Of(Class).search;
 
     float Away(Ranked r) => Flat(r.transform.position - transform.position).magnitude;
     /// <summary>Can be fought now: not outside of the court on the way back in, not in a leap. One that cannot be hurt stays a target.</summary>
-    bool Open(Ranked r) => Mathf.Abs(r.transform.position.x) <= Edge + .1f && !r.Leaping;
+    bool Open(Ranked r) => Mathf.Abs(r.transform.position.x) <= Edge + .1f && !r.Leaping && !r.Untargeted;
     bool Leaping => move != null && !landed && Leaps;
 
     static readonly List<Ranked> open_ = new(), some = new();
@@ -60,8 +60,10 @@ public abstract partial class Ranked
         // Locked: the highest threat of the group.
         some.Clear(); foreach (var r in all) if (Bound(r) || r == Holder) some.Add(r);
         if (some.Count > 0) return Highest(some, present);
+        // Free, and the player has pointed at an enemy: that one. In the chapter where they are all after one hero: she.
+        if ((Flank < 0 ? (Ranked)Hero.Wanted : Trial.Hunted) is { } wish && all.Contains(wish)) return wish;
         // From afar and in combat, because somebody stands in the attack range: it keeps its target, as long as that is inside the search range.
-        if (Far && present && all.Contains(present) && Away(present) < Search && Reached_(Stats.Of(Class).Range)) return present;
+        if (Far && present && all.Contains(present) && Away(present) < Search && Reached_(Span)) return present;
         // Out of combat: it searches. In the search range, and with a place left, if there is such a one.
         some.Clear(); foreach (var r in all) if (Away(r) < Search) some.Add(r);
         bool none = some.Count == 0; if (none) some.AddRange(all);
@@ -69,10 +71,13 @@ public abstract partial class Ranked
         else if (hunts && all.Exists(r => r.Class != Job.Knight)) { some.Clear(); some.AddRange(all); some.RemoveAll(r => r.Class == Job.Knight); }          // only a knight is near: it takes somebody farther off
         foreach (var r in some) if (!Full(r)) { some.RemoveAll(full_ ??= Full); break; }
         // A knight comes before every rule of a class.
-        if (!hunts && !none && some.Exists(r => r.Class == Job.Knight)) { some.RemoveAll(r => r.Class != Job.Knight); return Highest(some, present); }
+        if (!hunts && !none && some.Exists(Fronts_)) { some.RemoveAll(r => !Fronts_(r)); return Highest(some, present); }
         if (Help() is { } threat) return threat;
         return Best(some, present, none);
     }
+
+    /// <summary>A knight who draws this one.</summary>
+    bool Fronts_(Ranked r) => r.Class == Job.Knight;
 
     /// <summary>Highest threat, then the nearest.</summary>
     Ranked Highest(List<Ranked> of, Ranked present)
@@ -82,8 +87,8 @@ public abstract partial class Ranked
         return best;
     }
 
-    /// <summary>The line of the class: the lower comes first, whatever the rest says.</summary>
-    int Line(Ranked r) => Class switch { Job.Ranger => r.Class == Job.Assassin ? 0 : 1, Job.Mage => r.Class == Job.Warrior ? 0 : 1, Job.Assassin => Later(r), _ => 0 };
+    /// <summary>The line of the class: the lower comes first, whatever the rest says. Enemies who strike from afar, and assassins, go for Mor first while both sisters stand, so that Eva is not always the one who falls first (numbers: Design/EVAMOR.md, "Measured").</summary>
+    int Line(Ranked r) => (Far || Class == Job.Assassin) && r is Hero { Joined: true, half: Hero.Half.Mor } ? -1 : Class switch { Job.Ranger => r.Class == Job.Assassin ? 0 : 1, Job.Mage => r.Class == Job.Warrior ? 0 : 1, Job.Assassin => Later(r), _ => 0 };
     /// <summary>The order in which an assassin takes them: long range, then med range, then whoever fights hand to hand (owner, 28 December 2026).</summary>
     static int Later(Ranked r) => Stats.Of(r.Class).band switch { Band.Long => 0, Band.Med => 1, _ => 2 };
     bool Weakest_ => Class is Job.Assassin or Job.Ranger;
@@ -97,7 +102,7 @@ public abstract partial class Ranked
         if (Class == Job.Knight && Beyond(r) is > 0 and var deep && Company()) v += 3 + 3 * deep;          // the knight holds the front
         bool ours = this is Hero; if (r.Against == this) v -= ours ? .9f : 1.2f;
         foreach (var f in All) if (f != this && f is Ranked { Alive: true } o && o.Flank == Flank && o.Against == r) v += ours ? 1.3f : 1.1f;
-        if (ours && this != Hero.One && Hero.One) v += Mathf.Max(0, Flat(r.transform.position - Hero.One.transform.position).magnitude - 4) * .8f;
+        if (ours && Hero.First is { } first && first != this) v += Mathf.Max(0, Flat(r.transform.position - first.transform.position).magnitude - 4) * .8f;          // the team keeps together around its first one, whomever the player looks at
         return v;
     }
 

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// and once after an update a sheet over the pause menu. Everything comes from the data inside the game and from the server; without any the ways to it are hidden.</summary>
 public partial class Hud
 {
-    const float RowHigh = 84, RowStep = 96, ListY = 444, PaneX = 540, PaneW = 1310, PaneY = 124, PaneH = 906, ColumnW = 570;
+    const float RowHigh = 104, RowStep = 116, ListY = 444, PaneX = 540, PaneY = 124, PaneH = PageH - PaneY - 60, ListLow = PaneY + PaneH; static float NewsW => Mathf.Min(PageW, 2560); static float PaneW => NewsW - PaneX - 70; static float ColumnW => (PaneW - 170) / 2;
     class Ticket { public Notes.Note note; public RectTransform at; public Slab plate, edge; }
     class Desk { public Text first, second, third; public Slab plate, edge, rail, load, mark; public RectTransform button; public Text label; }
     readonly List<Ticket> tickets = new(); RectTransform news, sheet, newsWay, rows, pane; Desk desk; Slab wayMark, fightMark; CanvasGroup paneFade, sheetFade; Notes.Note told_; bool sheetGoes; int listed, wanted; float bottom;
@@ -27,12 +27,12 @@ public partial class Hud
     /// <summary>Opens the page at the newest version of these.</summary>
     static void Tell(IReadOnlyList<Notes.Note> notes) { if (!one || Known().Count == 0) return; one.wanted = notes.Count > 0 ? notes[0].build : 0; Open("news"); }
 
-    /// <summary>The way to the page, in the upper right corner of the pause menu. Only there if there is something to read. The small orange diamond stays until a newer version was looked at.</summary>
-    void NewsWay(Transform p, float w)
+    /// <summary>The way to the page, in the head of the pause menu. Only there if there is something to read. The small orange diamond stays until a newer version was looked at.</summary>
+    void NewsWay(Transform p, float x, float y, float wide, float high)
     {
-        const float wide = 220, high = 54; newsWay = At(p, w - 50 - wide, 26, wide, high); places["whatsnew"] = newsWay; Flat(newsWay, Color.white).Capsule(high / 2); Flat(At(newsWay, 0, 0, wide, high), Hair).Capsule(high / 2).Line(1.5f); Word(At(newsWay, 0, 0, wide, high), "What's new", 25, Ink, TextAnchor.MiddleCenter, dark: false);
+        newsWay = At(p, x, y, wide, high); places["whatsnew"] = newsWay; Flat(newsWay, Color.white).Capsule(high / 2); Word(At(newsWay, 0, 0, wide, high), "What's new", 28, Ink, TextAnchor.MiddleCenter, true, false);
         wayMark = Flat(At(newsWay, wide - 20, -6, 22, 22), Fire).Cut(11); wayMark.gameObject.SetActive(false);
-        OnTap(Flat(At(newsWay, -10, -14, wide + 20, high + 24), Clear), () => Tell(Updates.Missed));
+        OnTap(Flat(At(newsWay, -10, (high - Finger) / 2, wide + 20, Finger), Clear), () => Tell(Updates.Missed));
     }
     static bool Unseen => Updates.HasNew && PlayerPrefs.GetString("news seen", "") != Updates.Title;
 
@@ -40,9 +40,9 @@ public partial class Hud
 
     void News()
     {
-        Forget("news", ref news); tickets.Clear(); var all = Hall("News", out news); Header(all, "newsback", "What's new", () => Open("pause"));
-        NewDesk(all); rows = At(all, 70, ListY, 440, 1030 - ListY); Flat(rows, Clear).raycastTarget = true;
-        var frame = At(all, PaneX, PaneY, PaneW, PaneH); Flat(At(frame, 0, 6, PaneW, PaneH), new Color(.1f, .1f, .18f, .3f)).Round(14).Soft(30); Flat(At(frame, 0, 0, PaneW, PaneH), Paper).Round(14).Foot(new Color(.86f, .87f, .89f)); Flat(At(frame, 12, 12, PaneW - 24, PaneH - 24), A(Hair, .55f)).Round(9).Line(1.5f);
+        Forget("news", ref news); tickets.Clear(); var all = Hall("News", out news); Header(all, "newsback", "What's new", () => Open(hub)); all = At(all, (PageW - NewsW) / 2, 0, NewsW, PageH);
+        NewDesk(all); rows = At(all, 70, ListY, 440, ListLow - ListY); Flat(rows, Clear).raycastTarget = true;
+        var frame = At(all, PaneX, PaneY, PaneW, PaneH); Flat(At(frame, 0, 6, PaneW, PaneH), new Color(.1f, .1f, .18f, .3f)).Round(28).Soft(30); Flat(At(frame, 0, 0, PaneW, PaneH), Paper).Round(28).Foot(new Color(.86f, .87f, .89f));
         pane = At(frame, 0, 0, PaneW, PaneH); List_(); if (Updates.HasNew) { PlayerPrefs.SetString("news seen", Updates.Title); PlayerPrefs.Save(); }
     }
 
@@ -50,13 +50,13 @@ public partial class Hud
     void List_()
     {
         var known = Known(); listed = Updates.Missed.Count; foreach (Transform old in rows) Destroy(old.gameObject); tickets.Clear(); if (rows.GetComponent<RectMask2D>() == null) rows.gameObject.AddComponent<RectMask2D>();
-        var long_ = At(rows, 0, 0, 440, Mathf.Max(1030 - ListY, known.Count * RowStep)); if (!rows.TryGetComponent(out ScrollRect push)) push = rows.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = rows; push.horizontal = false; push.scrollSensitivity = 40;
+        var long_ = At(rows, 0, 0, 440, Mathf.Max(ListLow - ListY, known.Count * RowStep)); if (!rows.TryGetComponent(out ScrollRect push)) push = rows.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = rows; push.horizontal = false; push.scrollSensitivity = 40;
         float y = 0; Notes.Note pick = null;
         foreach (var n in known)
         {
-            var r = At(long_, 0, y, 440, RowHigh); places["ticket" + n.build] = r; var t = new Ticket { note = n, at = r, plate = Flat(At(r, 0, 0, 440, RowHigh), Color.white).Round(10), edge = Flat(At(r, 0, 8, 7, RowHigh - 16), Fire) }; tickets.Add(t); y += RowStep;
-            Word(At(r, 28, n.date == "" ? 20 : 8, 220, 44), n.name, 34, Ink, thick: true, dark: false); if (n.date != "") Word(At(r, 28, 50, 220, 28), n.date, 20, Lead, dark: false);
-            string tag = Installed(n) ? "Installed" : Ahead(n) ? "New" : ""; if (tag != "") { float wide = Wide(tag, 20) + 34; Flat(At(r, 440 - 20 - wide, 25, wide, 34), tag == "New" ? Fire : Ink).Round(6); Word(At(r, 440 - 20 - wide, 25, wide, 34), tag, 20, Color.white, TextAnchor.MiddleCenter, true, false); }
+            var r = At(long_, 0, y, 440, RowHigh); places["ticket" + n.build] = r; var t = new Ticket { note = n, at = r, plate = Flat(At(r, 0, 0, 440, RowHigh), Color.white).Round(22), edge = Flat(At(r, 10, 26, 6, RowHigh - 52), Fire).Capsule(3) }; tickets.Add(t); y += RowStep;
+            Word(At(r, 28, n.date == "" ? 30 : 16, 220, 44), n.name, 34, Ink, thick: true, dark: false); if (n.date != "") Word(At(r, 28, 60, 220, 28), n.date, 20, Lead, dark: false);
+            string tag = Installed(n) ? "Installed" : Ahead(n) ? "New" : ""; if (tag != "") { float wide = Wide(tag, 20) + 34; Flat(At(r, 440 - 20 - wide, 34, wide, 36), tag == "New" ? Fire : Ink).Capsule(18); Word(At(r, 440 - 20 - wide, 34, wide, 36), tag, 20, Color.white, TextAnchor.MiddleCenter, true, false); }
             var tap = Flat(At(r, 0, -5, 440, RowStep), Clear); OnTap(tap, () => { if (told_ != t.note) Pick_(t.note, false); }); tap.GetComponent<Tap>().late = true;
             if (n.build == wanted) pick = n;
         }
@@ -87,7 +87,7 @@ public partial class Hud
         bottom = Mathf.Max(low[0], low[1]); long_.sizeDelta = new Vector2(PaneW - 60, Mathf.Max(PaneH - 164, bottom));
         var push = view.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped;
     }
-    static float Tall(string text, float size) { int n = 1; foreach (char c in text) if (c == '\n') n++; return n * size * 1.27f; }
+    static float Tall(string text, float size) { size = Sized(size); int n = 1; foreach (char c in text) if (c == '\n') n++; return n * size * 1.27f; }
     const float Apart_ = 16;
 
     // ---------------------------------------------------------------- the box of the installed version
@@ -95,13 +95,12 @@ public partial class Hud
     void NewDesk(RectTransform all)
     {
         const float w = 440, h = 296, bw = w - 56; var r = At(all, 70, PaneY, w, h); var d = desk = new Desk();
-        Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .3f)).Round(14).Soft(30); Flat(At(r, 0, 0, w, h), Color.white).Round(14); Flat(At(r, 0, 20, 7, h - 40), Fire);
+        Flat(At(r, 0, 6, w, h), new Color(.1f, .1f, .18f, .3f)).Round(28).Soft(30); Flat(At(r, 0, 0, w, h), Color.white).Round(28);
         Word(At(r, 28, 18, bw, 30), "INSTALLED", 20, Lead, thick: true, dark: false); Word(At(r, 28, 46, bw, 50), Updates.Installed, 38, Ink, thick: true, dark: false);
         d.mark = Flat(At(r, 30, 121, 14, 14), Fire).Cut(7); d.first = Word(At(r, 28, 112, bw, 34), "", 26, Ink, thick: true, dark: false); d.second = Word(At(r, 28, 148, bw, 30), "", 21, Lead, dark: false);
-        d.rail = Flat(At(r, 28, 188, bw, 8), Hair); d.load = Flat(At(r, 28, 188, bw, 8), Fire);
-        d.button = At(r, 28, 200, bw, 76); places["newsupdate"] = d.button; d.plate = Flat(At(d.button, 0, 0, bw, 76), Color.white).Capsule(38); d.edge = Flat(At(d.button, 0, 0, bw, 76), Hair).Capsule(38).Line(1.5f); d.label = Word(At(d.button, 0, 0, bw, 76), "", 28, Ink, TextAnchor.MiddleCenter, true, false);
-        OnTap(Flat(At(d.button, 0, 0, bw, 76), Clear), () => { if (Updates.Now == Updates.Step.None) Updates.Check(); else Updates.Go(); });
-        d.third = Word(At(r, 28, 222, bw, 34), "You can go back to the fight.", 21, Lead, dark: false); Desk_();
+        d.rail = Flat(At(r, 28, 188, bw, 8), Hair).Capsule(4); d.load = Flat(At(r, 28, 188, bw, 8), Fire).Capsule(4);
+        d.button = Orange(r, 28, 192, false, "newsupdate", "", () => { if (Updates.Now == Updates.Step.None) Updates.Check(); else Updates.Go(); }, out d.plate, out d.label); d.edge = Flat(At(d.plate.transform, 0, 0, SmallW, SmallH), Hair).Capsule(SmallH / 2).Line(1.5f);
+        d.third = Word(At(r, 28, 222, bw, 34), Said("update.wait"), 21, Lead, dark: false); Desk_();
     }
 
     /// <summary>What the box says now: it follows Updates.</summary>
@@ -122,7 +121,7 @@ public partial class Hud
         }
         void Put(Text t, string s) { if (t.text != s) t.text = s; }
         Put(d.first, first); Put(d.second, second); Put(d.label, label); d.mark.enabled = mark; d.mark.color = tone; d.first.rectTransform.anchoredPosition = new Vector2(mark ? 54 : 28, -112);
-        if (d.button.gameObject.activeSelf != button) d.button.gameObject.SetActive(button); d.plate.color = main ? Fire : Color.white; d.edge.enabled = !main; d.label.color = main ? Color.white : Ink;
+        if (d.button.gameObject.activeSelf != button) d.button.gameObject.SetActive(button); Meant(d.plate, main, Color.white); d.edge.enabled = !main; d.label.color = main ? Color.white : Ink;
         bool loads = step == Updates.Step.Loading; d.rail.enabled = d.load.enabled = loads; d.load.Fill = Updates.Share; d.third.enabled = loads;
     }
 
@@ -154,10 +153,10 @@ public partial class Hud
     {
         const float w = 1000; float size = Lines(note.lines, w - 170, 28, 640, out var rows), text = 0; foreach (string s in rows) text += Tall(s, size) + Apart_; float h = 186 + text + 136;
         sheet = Whole(menu, "Sheet"); sheetFade = sheet.gameObject.AddComponent<CanvasGroup>(); sheetFade.alpha = 0; sheetGoes = false; Flat(sheet, new Color(.05f, .06f, .10f, .45f)).raycastTarget = true; var p = Box(sheet, Mid, 0, 0, w, h);
-        Flat(At(p, 0, 0, w, h), new Color(0, 0, .04f, .5f)).Round(14).Soft(46); Flat(At(p, 0, 0, w, h), Paper).Round(14).Foot(new Color(.86f, .87f, .89f)); Flat(At(p, 12, 12, w - 24, h - 24), A(Hair, .55f)).Round(9).Line(1.5f); Word(At(p, 0, 30, w, 48), "What's new", 38, Ink, TextAnchor.MiddleCenter, true, false); Divider(p, 92, w - 72);
+        Flat(At(p, 0, 0, w, h), new Color(0, 0, .04f, .5f)).Round(28).Soft(46); Flat(At(p, 0, 0, w, h), Paper).Round(28).Foot(new Color(.86f, .87f, .89f)); Word(At(p, 0, 30, w, 48), "What's new", 38, Ink, TextAnchor.MiddleCenter, true, false); Divider(p, 92, w - 72);
         string name = "Version " + note.name; float bw = Wide(name, 23) + 44; Flat(At(p, 60, 122, bw, 42), note.tone).Round(21); Word(At(p, 60, 122, bw, 42), name, 23, Color.white, TextAnchor.MiddleCenter, true, false); float y = 186;
         foreach (string s in rows) { Flat(At(p, 66, y + size * .64f - 6, 12, 12), note.tone).Round(6); Word(At(p, 98, y, w - 170, Tall(s, size)), s, (int)size, Ink, TextAnchor.UpperLeft, dark: false); y += Tall(s, size) + Apart_; }
-        var b = At(p, w / 2 - 200, h - 112, 400, 78); places["gotit"] = b; Flat(At(b, 2, 5, 396, 78), new Color(.1f, .1f, .16f, .30f)).Capsule(39).Soft(14); Flat(At(b, 0, 0, 400, 78), new Color(.96f, .49f, .14f)).Capsule(39).Foot(new Color(.90f, .38f, .09f)); Word(At(b, 0, 0, 400, 78), "Got it", 31, Color.white, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(b, 0, 0, 400, 78), Clear), Got);
+        Orange(p, (w - SmallW) / 2, h - 118, false, "gotit", "Got it", Got); BackOn(sheet, "sheetback", "", Got);
     }
     /// <summary>The sheet was read.</summary>
     void Got() { if (!sheet || sheetGoes) return; sheetGoes = true; sheetFade.blocksRaycasts = false; if (played == null) Notes.Seen(); }
@@ -180,12 +179,12 @@ public partial class Hud
     public static void Sheeted(Notes.Note n) => one.Sheet_(n);
     /// <summary>Only for checks: chooses a version as a finger would.</summary>
     public static void Choose(int build) { var t = one.tickets.Find(x => x.note.build == build); if (t != null) one.Pick_(t.note, false); }
-    /// <summary>Only for checks. way: is there a way to the page; build: the chosen version; lines: how many of its changes there are; low: where they end, of 1080 (lower ones are pushed up); sheet: is the sheet there; fits: do sheet and box lie on the glass.</summary>
+    /// <summary>Only for checks. way: is there a way to the page; build: the chosen version; lines: how many of its changes there are; low: where they end, in units (lower ones are pushed up); sheet: is the sheet there; fits: do sheet and box lie on the glass.</summary>
     public static (bool way, int tickets, int build, int lines, float low, bool sheet, bool fits) Newest
     {
         get
         {
-            var h = one; float low = h.told_ == null ? 0 : PaneY + 140 + h.bottom; bool fits = !h.sheet || ((RectTransform)h.sheet.GetChild(0)).sizeDelta.y <= 1060;
+            var h = one; float low = h.told_ == null ? 0 : PaneY + 140 + h.bottom; bool fits = !h.sheet || ((RectTransform)h.sheet.GetChild(0)).sizeDelta.y <= PageH - 20;
             return (h.newsWay && h.newsWay.gameObject.activeSelf, h.tickets.Count, h.told_?.build ?? 0, h.told_?.lines.Count ?? 0, low, h.sheet, fits);
         }
     }

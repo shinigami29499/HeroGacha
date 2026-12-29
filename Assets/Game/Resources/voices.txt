@@ -1,0 +1,113 @@
+// What the heroes call out in a fight. Every word is the story lead's and goes in as it stands. No line is longer than 34 letters.
+//
+// # Lin         the name of the hero
+// enter         she comes onto the field
+// ultimate      she begins her ultimate
+// low           her health has become low
+// win           the fight is won
+// lose          she falls
+// Two lines each: take one of the two, by turns.
+//
+// The hero of two bodies has three headings. "Evamor": both stand, and " | " parts what Eva says from what Mor answers.
+// "Eva" and "Mor", the older sister and the younger one: the other one has fallen, and this one fights alone. "enter" is then the moment in which the other falls.
+// back          the fallen one stands again
+// Evamor, while both stand, has an ultimate for each sister instead of "ultimate":
+// veil          Eva's ultimate begins (Black Veil: she holds an enemy, and Mor shoots)
+// call          Mor's ultimate begins (Call Her Down: Eva becomes the angel for one blow)
+// angel         that blow is over, and Eva is herself again
+// ultimate2     the second ultimate of a true form: the angel's spear from heaven, the wolf's howl
+// In "Eva" and "Mor", "enter" is also the moment of the true form: Eva becomes the angel, Mor the dark wolf.
+
+# Lin
+enter = Stay behind me.
+enter = I'll make this quick.
+ultimate = Stand clear. It burns.
+ultimate = Dragon, rise!
+low = One ember is enough.
+low = I've stood through worse.
+win = It's over. Is everyone whole?
+win = Good. Mind the flowers.
+lose = Go on... without me.
+lose = My fire... went out.
+
+# Celestia
+enter = Stay close to me, everyone!
+enter = It will be all right. I know it.
+ultimate = Come back to the light!
+ultimate = Goddess, lend me your hands!
+low = It only hurts a little.
+low = I won't stop hoping!
+win = We did it! Is anyone hurt?
+win = See? I knew we could!
+lose = Just... a little rest.
+lose = Please... don't lose hope.
+
+# Lielle
+enter = Hello there. Do hold still.
+enter = What a pleasure to meet you.
+ultimate = There you are.
+ultimate = You looked so tired.
+low = Oh, now I'm cross.
+low = You're not the first to try.
+win = Thank you. You were so helpful.
+win = Nobody saw that, did they?
+lose = How careless... of me.
+lose = Never... turn your back.
+
+# Evamor
+enter = Nobody gets past me! | Nobody living, at least.
+enter = Stay close to me, sister! | If you insist.
+call = Where do you need me, sister? | There. Do look up.
+call = What are you aiming at? | You will see, Eva.
+angel = Did I just fly? | You landed very well.
+angel = Why are they all lying down? | Manners.
+veil = This one has so many friends! | Had.
+veil = I've got this one! Hurry! | I never hurry.
+low = It's only a scratch! | It is not only a scratch.
+low = I can still stand! | Then do it in front of me.
+win = Look, they're all asleep! | Yes, Eva. Asleep.
+win = We kept everyone alive! | Everyone who matters.
+lose = Hold on to me... | I never let go.
+lose = Is this... the end? | I would know. It isn't.
+back = You came back! | You took far too long.
+back = I missed you! | It was half a minute.
+
+# Eva
+enter = She fell! ...I'll stand for two!
+enter = Give me back my sister. Now!
+ultimate = Nobody else is leaving!
+ultimate = Not one of you falls today!
+ultimate2 = This is for my sister!
+ultimate2 = Look up! This one's for you!
+low = Big sisters don't fall!
+low = Mor always knows what to do.
+win = Mor has to see this! We won!
+win = You can wake up now. Please.
+lose = I said I'd look after her...
+lose = I stood... as long as I could.
+
+# Mor
+enter = Eva? ...Oh, you will regret that.
+enter = Don't look at me now, Eva.
+ultimate = You were right to be afraid.
+ultimate = Hush. It will be quick.
+ultimate2 = Eva! Can you hear me?
+ultimate2 = This is what missing her is like.
+low = How rude. I decide when.
+low = Eva, do get up. I mean it.
+win = There. All quiet. ...Eva?
+win = I finished your sentence, Eva.
+lose = So this is... how it feels.
+lose = Don't start... without me.
+
+# Nashira
+enter = You there! Yes, you. I like you.
+enter = Trust me. Everyone does, once.
+ultimate = Lights out. Believe what you see.
+ultimate = Every star, come when I call!
+low = That didn't hurt at all.
+low = All of this is part of my plan.
+win = I never doubted any of you.
+win = I did it all alone. Ask anyone.
+lose = I'm not... falling.
+lose = Tell them... that I won.

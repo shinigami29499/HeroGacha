@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 /// taken from the real clock. While it measures it gives out no memory of its own.
 /// Words after "perf": "fight", "crowd", "pages" take only these scenes. "nosmaa", "nopost", "nomsaa", "nohdr" switch this off on the camera for the run, to see what it costs and how the picture
 /// looks without it; nothing of it is kept. "where" (editor only): Unity's profiler runs along and the report says for each scene which script or part of the drawing takes the time of the main
-/// thread and gives out memory. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
+/// thread and gives out memory. "evamor": Evamor leads a fixed team of five and in the crowd the ultimates of both sisters are seen in turn; "nospirit": the same without drawing her weapons and skills, so that the difference of the two runs is their cost. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
 /// The other figures of a "where" or "sway" run are not to be compared: the profiler and the second count take time themselves.</summary>
 public static class PerfCheck
 {
@@ -43,7 +43,8 @@ public static class PerfCheck
     {
         var log = new Diary(path); var words = new HashSet<string>(); foreach (var w in only) foreach (var x in w.Split(' ')) if (x != "") words.Add(x);
         bool all = !words.Contains("fight") && !words.Contains("crowd") && !words.Contains("pages");
-        int rate = Time.captureFramerate, best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved();
+        int rate = Time.captureFramerate, best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain, sisters = words.Contains("evamor"), mixed = Arena.Mixed; float speed = Fx.Speed; var places = Formation.Saved(); var mix = Arena.Mix;
+        if (sisters) { Arena.Mix = new[] { Job.Supporter, Job.Warrior, Job.Assassin, Job.Warrior, Job.Healer }; Arena.Mixed = true; } SpiritDraw.Hidden = words.Contains("nospirit");
         where = words.Contains("where") && Application.isEditor; Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
         UnityEngine.Events.UnityAction<Scene, LoadSceneMode> seed = (_, _) => UnityEngine.Random.InitState(Seed);
         Time.captureFramerate = Rate; yield return null; Formation.Restore(new int[5]); Tell(log, words);
@@ -82,7 +83,7 @@ public static class PerfCheck
         Sway.Proving = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
-        taken = null; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
+        taken = null; SpiritDraw.Hidden = false; Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
         log.WriteLine("--- end");
     }
 

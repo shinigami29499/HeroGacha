@@ -1,6 +1,6 @@
 # The story of the world
 
-This text tells only what the owner has said. Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
+This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Nashira and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
 ## The world
 
@@ -14,6 +14,84 @@ Then, a hundred years ago, someone awakened with magic in their hands, the first
 
 But spring did not stop at a single shoot. Another awakened, and another, and soon more than anyone could count. And the world that had slept so peacefully awakened into chaos.
 
+## The realms
+
+Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle and of the mage; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; Nashira, the embodiment of betrayal and lies, who taught Lielle and betrayed her; Lielle, the reincarnation of naivety and kindness; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 30 to 37 and 43 to 68). That Lielle and Nashira come from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
+
+### Argenmere
+
+Its one line: The Silver Kingdom, where everything shines and nobody speaks of the dark.
+
+In the middle of Argenmere lies a lake so still that the sky comes down to rest in it. Silver sleeps in the hills all around, and on a clear night no one can say where the water ends and the moonlight begins. All through the long quiet it was a gentle place, with boats on the lake and bells in the hills, and it was happy to be looked at.
+
+But silver darkens when it is left alone. So the people of Argenmere polish. They polish their spoons and their mirrors, their doorknobs and their manners, and every child there learns the same saying: what shines is good. When the world fell into chaos, they only polished harder, and no one liked to ask what it was that they were rubbing away.
+
+Since those days there has been a stair in the palace by the lake of which nobody at court will speak. At the bottom of it taught a mage named Nashira. Nobody could remember who had invited her. She was charming, she knew the night sky by heart, and she had promised the same star to everyone at court.
+
+Lielle was a child when she was led down that stair. There she learned to smile, to lie and to kill, and Nashira praised her so warmly that Lielle believed every word. Later the two of them worked side by side. Then, one night, Nashira stepped aside and let the blades through. "That was the last lesson," she said. "Trust no one." Lielle came away with little more than her life. By morning the mage was gone, and the court agreed that there had never been a mage, or a stair.
+
+### Orisande
+
+Its one line: The land of the Holy Council, whose throne is kept free for a god.
+
+Beside Argenmere lies Orisande, the Waiting Kingdom. When the first human awakened and the prophecy went from mouth to mouth, people came from everywhere to ask the king of Orisande whether it was true. He did not know. But he was old and had no children, and he thought about it for a whole night. In the morning he took off his crown, laid it on the seat of his throne, and said that it was only right to keep a place free. Since that day a Holy Council has cared for the land in the name of the god who is to return. The crown still lies where he put it, and every morning somebody dusts it.
+
+The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have once been at war with each other. Neither of them likes to say who began it.
+
+Celestia is the high priestess of Orisande, and the youngest who ever sat in its Council. The others have learned to wait. She never has. One morning she looked for a long time at the crown on the empty throne, and then she said that somebody ought to leave a light on. They told her that a god needs no lantern to find the way home. "No," said Celestia, "but wouldn't it be nice?" Nobody there has ever managed to say no to her. So she took her staff, walked to the far end of the old road, and began to light the way back.
+
+### The border village
+
+Its one line: Here the last ember of the first fire lay asleep, until it found Lin.
+
+There is a village on the border of the two kingdoms. The maps of Argenmere show it in Orisande, and the maps of Orisande show it in Argenmere, so in a good year nobody comes for the taxes, and in a bad year nobody comes to help. When the war came that way, it did not ask which map was right. It passed through the village once in each direction, and when it was over, Lin was small and had no family left. A martial artist took her in, and the house where the two of them lived had been built over a very old hearth.
+
+Something older than any kingdom lay asleep beneath it. When the world was new, there was a first fire, and every other fire was lit from it. It went out when the magic went, all but one ember, deep in the ash of that hearth and too small for anyone to miss. There it slept through the long quiet. Then magic awakened, and the spirit of the ember awoke with it, alone in the dark, and it was cold. It waited for someone who would be kind to a small thing, and the one who came was Lin.
+
+It gave her its blessing, and it gave her all of it at once. It had been an ember for so long that it had forgotten how great a fire it came from. It killed her teacher and burned the house to ash, and its light called the Unquiet, who hate every light. By morning they had broken the whole village. The people called it a curse, and Lin believed them.
+
+That was fifty years ago. The ember has never left her since. It has no words to tell her what it is, or how sorry, so it keeps her warm. It knows nothing of years, and whatever it keeps warm, it keeps as it is. Lin still has the face she had that night.
+
+### The first dawn
+
+Its one line: The first morning of the world came back, and it came with open hands.
+
+Before the first day there was a first dawn. The world lay finished in the dark, and nobody had ever seen it, not even those who had made it. Then the light came up over the edge of the sea, and there it all was, every hill and every river, shining with dew. That dawn had a spirit, and the spirit loved what it saw so much that it could hardly bear to make room for the day.
+
+It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
+
+So it was born in Orisande, as a child. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry.
+
+Celestia does not know who she is. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith in the goddess of creation. She believes in her as one believes in somebody one has met.
+
+### Kindness and the lie
+
+Its one line: One of them believes, and the other needs to be believed.
+
+Long ago, somebody gave away half of their bread and never thought of asking for anything in return. That was the first kindness. It was a little foolish, and people have made use of it ever since, but it cannot be put out. Whenever one of its lives ends, another begins, and each time it believes in everyone all over again.
+
+The first lie came soon after. It was a small one, told to spare somebody's feelings, and nobody ever took it back. When magic awakened, the lie opened its eyes. It chose a shape that people like to listen to, and the name of a star that is said to bring good news: Nashira. She points at you across a crowded room as though she had been waiting for you alone.
+
+But a lie cannot live unless somebody believes it, and nobody believes as kindness does. So when kindness was born again, as a girl named Lielle, Nashira found her before anyone else could. She taught her everything she knew. And when Lielle believed in her completely, there was nothing left to win, and Nashira betrayed her.
+
+Since then Lielle has sworn never to trust again, which kindness had not done in any of its lives before. She thinks that her sweetness is a mask, and that the dark beneath it is her true face. She has it the wrong way round. Whenever she catches herself being kind, she calls it practice.
+
+And if you ask Nashira about Lielle, she says that she never cared for her. It is the only thing she ever says without pointing at anyone. People forget that she always lies.
+
+### The child in the snow
+
+Its one line: Death came for a child, and the child moved over to make room.
+
+In a hard winter of the chaos, a child was left at the edge of a forest and told to wait. So she waited. She was not angry, and she did not cry, for she was quite sure that somebody would come. When it began to snow, she moved over on her stone, so that there would be room for them.
+
+The one who came was death. It was a white spirit, as old as the world, and it had no face of its own. Everyone it had ever come for had been afraid, and so they had all seen a dark wolf. But the child was not afraid. She looked up and asked whether it was cold, too. So it sat down beside her, and for the first time since the world began, it was in no hurry.
+
+She fell asleep against its shoulder, and she dreamed of a little sister whom she could look after. The spirit saw the dream and thought it beautiful, and it took that shape as well as it could. When the child woke, a small white girl was sitting next to her. The child asked what she was called. Death began to say it, and stopped halfway: Mor. And because no one had left the child a name, Mor gave her one. She called her Eva, which is an old word for life.
+
+Now they wander the spirit realm and look for everyone who was left behind and still believes that someone will come. Mor is not finished yet. At the edges she turns to mist, and on some mornings she forgets to have a shadow.
+
+But when Eva falls, nobody is left who sees a sister in her, and Mor is the dark wolf again. And when Mor falls, a light with white wings rises out of Eva and stands guard over her sister. Eva never remembers it afterwards. Mor does. She knows now who it was that made room for her in the snow, and she has not told her.
+
 ## Heroes, for the game screen
 
 Three parts for each hero, each a heading of one or two words and at most 160 characters.
@@ -24,7 +102,7 @@ Three parts for each hero, each a heading of one or two words and at most 160 ch
 War took her family while she was still small. A martial artist took her in, and under that one steady roof she learned to have a home again.
 
 **Path**
-Then her own fire awakened. It took her teacher and it took her house, and when the flames died, the whole village turned its back on her.
+Fifty years ago the last ember of the first fire awoke in her. It took her teacher and her house, and the village turned its back. She has not aged since.
 
 **Heart**
 She walks alone and tries to be hard as stone. Yet her heart is gentle as a warm sun, and small things are very dear to her.
@@ -32,7 +110,7 @@ She walks alone and tries to be hard as stone. Yet her heart is gentle as a warm
 ### Celestia
 
 **Past**
-She was a golden child. Luck came with her like morning light through an open door, and happiness was never far behind.
+The spirit of the first dawn came into the world as a golden child. Luck went with her like morning light, and happiness was never far behind.
 
 **Path**
 She could not pass by anyone in need. Helping, and helping still, she grew to be the high priestess of the kingdom.
@@ -43,23 +121,90 @@ Soft, innocent and full of hope, she believes in the goddess of creation with a 
 ### Lielle
 
 **Past**
-The palace taught her to kill as softly as water closes. Great names have fallen by her hand, and not one has ever led back to her.
+She is the first kindness, born once more, and the palace made an assassin of her. Great names have fallen by her hand, and not one has led back to her.
 
 **Path**
-Once, she had a partner. That partner betrayed her. She barely lived, and on the edge of death she swore never to trust again.
+Nashira was her teacher, then her partner, and she believed in her. Nashira betrayed her. She barely lived, and she swore never to trust again.
 
 **Heart**
-Sweet, smiling, innocent: no one lies more beautifully. Under that still surface the water runs deep, and it grows darker.
+Sweet, smiling, innocent: she thinks it is only a mask. The water beneath runs deep, and it grows darker, yet at the very bottom lies something kind.
+
+### Evamor
+
+**Past**
+She was a child whom nobody came back for. Death found her in the snow, sat down beside her, and became what she dreamed of: a little sister.
+
+**Path**
+Hand in hand they wander the spirit realm. They look for all who were left behind, as she was, and who still believe that someone will come.
+
+**Heart**
+People kneel to the white one and run from the black one. Yet in truth the white one is a dark wolf, and the black one an angel. Only Mor knows.
+
+### Nashira
+
+**Past**
+The first lie ever told was a small one, and nobody took it back. When magic awakened, it opened its eyes and gave itself the name of a star.
+
+**Path**
+She taught Lielle to smile, to lie and to kill, and then became her partner. When Lielle believed in her completely, Nashira betrayed her.
+
+**Heart**
+She tells you what you long to hear, and has promised everyone the same star. Ask about Lielle, and she says that she never cared for her.
+
+## Heroes, the title
+
+It stands under or behind the name: "Lin, The Lone Ember".
+
+| Hero | Title |
+| --- | --- |
+| Lin | The Lone Ember |
+| Celestia | The Unfading Light |
+| Lielle | The Smiling Tide |
+| Evamor | The Unbroken Circle |
+| Eva, alone | The First Breath |
+| Mor, alone | The Last Breath |
+| Nashira | The Brightest Night |
+
+## Heroes, the spoken line
+
+One line each, said to the player beside the hero on the hero page. Two rows, broken where shown, each at most 38 characters.
+
+### Lin
+
+Watch your step.
+Small things live here too.
+
+### Celestia
+
+Look up with me.
+Tomorrow will be kinder, I know it.
+
+### Lielle
+
+Of course you can trust me.
+Why would I ever lie to you?
+
+### Evamor
+
+Eva, first row: We will keep you alive!
+Mor, second row: For now. I am in no hurry.
+
+### Nashira
+
+Do you see that star? It is yours.
+I have never told anyone that before.
 
 ## Heroes, the long version
+
+The background of each hero, for us. The pages of Story mode are their own texts and stand in `Assets/Game/Resources/chapters.txt`; if something changes here, look there as well.
 
 ### Lin
 
 Lin was still small when war swept through her life and left her without a family. A martial artist took her in and raised her, and for a while the world was kind to her again.
 
-Then the power awakened. It came as fire, and it came from her. Before it was done, the one who had raised her was dead, and the house that had sheltered her was ash. The whole village saw what her fire had left behind, and turned its back.
+Then, fifty years ago, the power awakened. It came as fire, and it came from her. Before it was done, the one who had raised her was dead, and the house that had sheltered her was ash. Its light called the Unquiet, and by morning the village lay broken. Those who were left looked at Lin, and turned their backs.
 
-So she stands alone. She is a warrior now, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
+So she stands alone, and the years pass her by without touching her. She is a warrior now, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
 
 ### Celestia
 
@@ -71,10 +216,34 @@ Yet the world has not made her hard. She is soft still, innocent still, and brim
 
 ### Lielle
 
-She grew up within the walls of a palace, and there she was made into an assassin. She learned her lessons far too well. No one lies as she lies, and no one betrays so gently.
+She grew up within the walls of a palace, and there she was made into an assassin. Her teacher was a mage named Nashira, and she learned her lessons far too well. Only one person lies better than she does, and no one betrays so gently.
 
 To those who meet her she is all sweetness and innocence, with a smile that never fades. Behind it waits a quick and cunning mind. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught.
 
-Then her own partner betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still.
+Then Nashira, who had become her partner, betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still. But something older lies beneath it, and it is kind.
 
 Water is her element, and a single rapier is her blade: slender, silent and very sharp.
+
+### Evamor
+
+In a hard winter of the chaos, a child was left at the edge of a forest and told to wait. So she waited. She was not angry, and she did not cry, for she was quite sure that somebody would come. When it began to snow, she moved over on her stone, so that there would be room for them.
+
+The one who came was death. It was a white spirit, as old as the world, and it had no face of its own. Everyone it had ever come for had been afraid, and so they had all seen a dark wolf. But the child was not afraid. She looked up and asked whether it was cold, too. So it sat down beside her, and for the first time since the world began, it was in no hurry.
+
+She fell asleep against its shoulder, and she dreamed of a little sister whom she could look after. The spirit saw the dream and thought it beautiful, and it took that shape as well as it could. When the child woke, a small white girl was sitting next to her. The child asked what she was called. Death began to say it, and stopped halfway: Mor. And because no one had left the child a name, Mor gave her one. She called her Eva, which is an old word for life.
+
+They went away together into the spirit realm, where the lost ones wander. Eva grew up there, and Mor grew up behind her, always a little smaller, as a younger sister should be. She is not finished yet. At the edges she still turns to mist, and on some mornings she forgets to have a shadow. Eva tells her that it will come with time.
+
+Now they look for everyone who shares what Eva had: people who have been left behind, and who still believe that someone will come. And someone comes. Eva is the first to arrive, with a sword in each hand, and believes whatever she is told. Mor stands behind her with her bow, so white and so still that people kneel to her and beg for a long life, while they run from Eva in her black. Eva has never understood it. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
+
+Mor became a sister because somebody saw one in her. So when Eva falls, there is nobody left who does, and she is once again what everyone else has always seen: a dark wolf, made of smoke, that comes for the weakest first. It is not anger. It is what is left of her without Eva, and she does not want Eva to see it.
+
+And when Mor falls, a light rises out of Eva. It has white wings, and a spear and a shield, or a bow, and it stands guard until her sister opens her eyes. People would call it an angel. Mor has learned to call it for the length of a single blow, by laying an arrow where it should come down. Afterwards Eva stands there with her two swords and wonders why everybody is lying on the ground.
+
+There is one thing that Eva has never asked, and that is whether she ever woke from that sleep in the snow. Mor is very glad of it. She came that night for a child whom everyone had forgotten, and she sat down beside something that shines.
+
+Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her big sister is a great fool, and has never once let go of her hand. Say their names in one breath, and there is a word in the middle that neither of them has alone. Even their weapons tell of it: Eva's swords are white, and Mor's bow is black, for each of them carries a piece of the other. And each of them has the other's colour at the very bottom of her heart, where only a fall can bring it to light.
+
+### Nashira
+
+Her long version is "Kindness and the lie", above. She has it together with Lielle.

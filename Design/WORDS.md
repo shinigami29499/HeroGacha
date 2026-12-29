@@ -1,6 +1,6 @@
 # Words: how texts of skills and explanations are written
 
-The UI writer lead writes all of them (owner, 28 December 2026: a writer of its own, apart from the story writer): `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words), `help.txt`, `notes.txt`, and the words on the screens. The story and the hero stories are the Story lead's. The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
+The UI writer lead writes all of them (owner, 28 December 2026: a writer of its own, apart from the story writer): `Kit.cs` and `Celeste.cs` (skills), `Glossary.cs` (explained words), `help.txt`, `notes.txt`, `screens.txt` (the screens behind the saved progress), `playground.txt` (one line for each playground move), and the words on the screens. The story and the hero stories are the Story lead's. The page draws them, `WordCheck.cs` checks what they say, `BookCheck.cs` whether they fit.
 
 ## Ground rules
 
@@ -44,7 +44,7 @@ We take how they order and word things, never their names, text or pictures.
 2. The number first, then what it is, then who gets it: "34 damage to enemies around the impact", "1 burn stack". No "deals", no "applies".
 3. The trigger stands before it, in colour, with a colon, always in one form: "On hit:", "After a block:", "On landing:", "On break:", "Below 30% health:".
 4. What goes up or down gets a sign: "+5% attack speed", "-40% damage taken".
-5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, deflect, burn, weaken, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
+5. Every action word has one form, the plain one, everywhere (skills, explanations, help, playground, menus, words over the heads): push back, knock down, stun, drag, launch, heal, cleanse, block, evade, deflect, burn, return, leap. Never "pushes", "pushed", "pushing" (owner, 28 December 2026). A state is that word with its time: "stun for 2.4 s". The hero is always the one who acts; where that is unclear, name who gets it: "Heal the ally in most danger". The names of things are the same plain words; Knockdown is the name, "knock down" the action. A whole sentence in the help may stay normal English, but a marked word keeps its plain form.
 6. Over time, always the same way: "2 damage/sec for 6 s", "heal 5 health/sec for 4 s". Never a sum the player has to divide.
 7. A chance is a number and a word: "40% evade chance".
 8. Same effect, same words, in every skill, and the same as over the heads (`Texts.cs`).
@@ -71,26 +71,65 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `mini` | Mini stun | | `crit` | Critical hit |
 | | | | `speed` | Attack speed |
 | `burn` | Burn | | `stacks` | Stacks |
-| `poison` | Poison | | `area` | Around the impact (m) |
+| | | | `area` | Around the impact (m) |
 | `block` | Block | | `near` | Nearby, around a hero (m) |
 | `evade` | Evade | | `range` | Range |
 | `deflect` | Deflect: a shot goes back to its thrower | | `cc` | Crowd control: push back, knockdown, drag, launch, stun, mini stun |
 | `safe` | Invulnerable: cannot be damaged | | `mana` | Mana |
 | `immune` | Immune: not affected by something the skill names | | `wait` | Waiting time |
-| `less` | Less damage taken | | `ultimate` | Ultimate |
+| `defup`, `defdown` | Defense up, Defense down: defense stacks | | `ultimate` | Ultimate |
 | `heal` | Heal | | `passive` | Passive |
 | `leech` | Life steal | | `weak` | Lowest health |
 | `revive` | Revive | | `pull` | Drag, to one point |
-| `more` | More damage | | `regen` | Healing, bit by bit |
+| `atkup`, `atkdown` | Attack up, Attack down: attack stacks | | `regen` | Healing, bit by bit |
 | `push` | Push back, on the feet | | `point` | Weak point: always critical |
 | `barrier` | Barrier: absorbs damage | | `down` | Knockdown, to the ground |
-| `weaken` | Weaken: deals less damage | | `cleanse` | Removes bad states |
+| | | | `cleanse` | Removes bad states |
 
 A skill that pushes back and knocks down says both, with their two marks (owner, 28 December 2026: not "knock away").
 
 Immune and invulnerable are two things. Always say to what somebody is immune: "immune to stuns".
 
 Not used: resistance (say less damage taken), dodge (evade), cannot be hurt (invulnerable), knocked out (stunned).
+
+## Words of the screens
+
+| Thing | Word |
+|---|---|
+| What the player owns | Coins, Gems, Recruit tickets, Training books, shards of a hero |
+| Taking a reward or a gift | Claim, then Claimed |
+| Making a hero stronger | Level up; written "Level 12", never "Lv." |
+| Getting a hero with a ticket | Recruit (the page), Draw (the button) |
+| Story mode | Story is the chapters; The world is the page with the story of the world. Not "Records": in a game that means best scores |
+| Touching the screen | Tap; keep the finger on it: Hold; two fingers: Pinch. Never "touch" |
+| Where a hero stands | Column 1, 2, 3; the page is Team positions, its button Team |
+| When a change counts | "takes effect in the next round", "in the next fight" |
+
+A button says what it does in one or two words. A line about a problem says what happened to the save and, where the player can do something, what to do.
+
+## Attack stacks and defense stacks (from 1.26)
+
+Owner, 29 December 2026: a skill gives stacks, each worth 1%, and no longer a percentage. All texts: `STACKS_WORDS.md`. Texts of 1.24 and 1.25 stay in percent.
+
+1. Two kinds, each with a sign: "+30 defense stacks", "-15 attack stacks". No percent sign behind them, and no "gain", "apply" or "give". One of them: "+1 attack stack".
+2. Who gets them stands before, or behind for an enemy: "All heroes: +30 defense stacks for 8 s", "-15 attack stacks on the enemy for 4 s".
+3. The four sides have names for explanations, signs and Cleanse: Attack up, Attack down, Defense up, Defense down. They replace Weaken, Defense break, More damage and Less damage taken.
+4. Every stack has its kind before it: attack, defense, burn or bleed stack. Burn and bleed stacks never have a sign. "Stacks" alone only stands in an explanation or a help entry about one kind.
+5. What one stack is worth stands in the explanation, never in a skill text.
+6. Percent stays for everything else: attack speed, evade, block, life steal, critical hits, health, and the defense of a class.
+
+## Names and titles of the heroes
+
+By the story lead, 29 December 2026 (`Design/story/WORLD.md`, "Heroes, the title", `b9254c19`). The title stands under or behind the name. In a sentence a comma stands between them: "Lin, The Lone Ember".
+
+| Hero | Title |
+| --- | --- |
+| Lin | The Lone Ember |
+| Celestia | The Unfading Light |
+| Lielle | The Smiling Tide |
+| Evamor | The Unbroken Circle |
+| Eva, alone | The First Breath |
+| Mor, alone | The Last Breath |
 
 ## States, for the icons
 
@@ -100,12 +139,11 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 |---|---|---|
 | Bad: Stun | `stun` | dome, slam, fist, Celestia's skills, lightning |
 | Bad: Burn, with its level | `burn` | Rising Flame, Ember Step, Dragon Flame, fireballs |
-| Bad: Poison | `poison` | nobody yet (playground only; no text says a skill or a cleanse deals with it) |
-| Bad: Weaken | `weaken` | Gentle Flame |
-| Good: Stacks, with their number | `stacks` | Rising Flame |
-| Good: More damage | `more` | Rising Flame, Last Ember, Dragon Blessing |
+| Bad: Attack down, with its stacks | `atkdown` | Gentle Flame |
+| Bad: Defense down, with its stacks | `defdown` | an interrupted crushing blow, Broken Trust |
+| Good: Attack up, with its stacks | `atkup` | Rising Flame, Last Ember, Dragon Blessing |
 | Good: Attack speed | `speed` | Rising Flame, War Song, Dragon Blessing |
-| Good: Less damage taken | `less` | Last Ember, Dragon Wall, Sanctuary |
+| Good: Defense up, with its stacks | `defup` | Last Ember, Dragon Wall, Sanctuary |
 | Good: Life steal | `leech` | Last Ember |
 | Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light |
 | Good: Block | `block` | Fire Dome of knight and mage |
@@ -138,6 +176,8 @@ No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame
 ## Patch notes
 
 `Assets/Game/Resources/notes.txt`, for players. Shown on the page What's new; the first two lines of a version also stand in the update notice.
+
+**Keep apart** (from the Story lead, 29 December 2026): no patch note, news or other interface text brings the first lie (Nashira) and the tale of the gods together, or players could guess a secret of the owner's.
 
 1. What is new and what it means in the fight. What no player notices is left out.
 2. One change to a line, one to six lines, at most 120 letters.

@@ -1,22 +1,80 @@
 # Design team (lead note)
 
-Held by: orca_session_id:048a749e-9539-4ffd-b560-b759a7e164bd, since 28 December 2026, from orca_session_id:385643b8-cb76-454d-81ce-ba9746e3a5b9
+**Now (29 December 2026, 14:58): the new pictures of all four playable heroes are in this branch**, painted in one style, heads on one mark: card, small faces, cuts and skill pictures of Lin, Celestia, Lielle and Evamor (Mor as the white spirit). `Places/village` for the first fight of the story is in. Lielle's own standing figure is in (`stand.png`); the Interface lead has the numbers. Nashira's card is finished and waits in `Design/cards/waiting/mark-nashira.png`, because she is not in the game yet. The old moving cards of Celestia and Lielle are gone.
 
-Lead: "HG design lead", branch `claude/design-lead`, folder `C:/Users/hangu/orca/workspaces/HeroGacha/HG-design-lead`. Area: card and character art, 3D models, their moves and cloth. Write Celestia in prose; file, folder, session and code names stay. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`.
+**Next, in the second turn on the graphics card** (the release lead gives it after 1.27; about 28 minutes, `block3.sh stands lin2 items`): 1. Standing figures of Lin, Celestia, Nashira, Eva and Mor; cut with `cut_figure.py <picture> <out>`, look at `-edge.png`, `stand_in.py` puts them into the game and says the numbers for `Measures` in `HudBook.cs`. 2. Mor's body sheet as a spirit for the Model lead. 3. For the Interface lead: six item pictures (`jobs/items1.json`, into `D:/AnimeArt/HeroGacha/items/`), then the place behind the draw (`jobs/place1.json`, 2048 x 944, `place_in.py`). 4. Lin's three older skill pictures (fist, dome, step) in the new style: starts and job are ready (`skill_lin2.py`, `jobs/lin-skills2.json`). 5. Skill pictures and small faces of Nashira. 6. Moods for the story talk. 7. Later: new moving cards.
+
+Held by: Orca session "Design lead", `orca_session_id:3afc05f5-9ee3-4bb2-b323-b7454c4fa794`, branch `claude/design-lead-4`, folder `E:/Project/HeroGacha/.claude/worktrees/design-lead-4`, under the main session `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`, since 29 December 2026, 08:40, from the Claude app session on `claude/design-lead-3-396d51`.
+
+Lead: Design team lead. Area: card and character art, 3D models, their moves and cloth. Write Celestia in prose; file, folder, session and code names stay. Picking up: read this, WORKING.md (Teams, designer) and `D:/AnimeArt/HeroGacha/README.md`. Fight lead: `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00`; interface lead: `local_e412d9c7-48c9-4f76-b998-13e12002f268`.
 
 ## Open tasks
 
-| Task | Holder | Branch | Log | Status |
-| --- | --- | --- | --- | --- |
-| Lin's boxing posture | lead (worker done) | `claude/lin-posture-join` `dec8b0b` | `Teams/work/lin-posture-join.md` | joined here (`a2719cd`, compiles, comments silent, not seen in Unity); the diff also brings the fight stack of `claude/lin-attacks`; ran in Unity on `d066a23` and passed the lead's picture review (28 December); ships with the fight lead's READY. Knees a little less deep than the owner's picture, left so. Comparison: `D:\AnimeArt\HeroGacha\work\lin-posture\game-vs-picture-d066a23.png`; the owner has not judged it |
-| Lin's shoulders | done | `main` | - | out in 1.9. Pictures: `D:\AnimeArt\HeroGacha\work\lin-shoulders\unity-db46cfa`; the owner has not judged it |
-| Celestia's staff and film | worker `orca_session_id:268884e2-bbbb-427e-8ce6-47ecc93e533c` ("Orca · HG design · staff swing"), on top of the finished background worker's `becfdfa` | `claude/staff-swing` | `Teams/work/staff-swing.md` there; brief `D:/AnimeArt/HeroGacha/work/briefs/staff-swing.md` | face fix looked at (28 December): face free; not passed: the staff jumps across her in one frame at both turns (film `celeste-moves-dd5a374.mp4`, 12.2 s and 17.0 s) and runs into her body in the ranged attack (18 to 20 s, was so before). Being mended. Main shows the owner the old film meanwhile; model into the game only after their yes |
-| Lin's guard hands as a triangle; rounder chin and more room under the mouth on the combat face (owner, 28 December; words in the brief) | worker `orca_session_id:122f68e6-25f9-42c7-8457-1fa4b6110ba8` ("Orca · HG design · guard and chin") | `claude/guard-chin` | `Teams/work/guard-chin.md` there; brief `D:/AnimeArt/HeroGacha/work/briefs/guard-chin.md` | READY A (guard triangle) `9cbc1a4` passed the lead's look at stick figures, light-hit values sent to the fight lead; the fight lead ships the guard with their own READY after filming it (lead judges the films). Design's READY carries only the chin: take the chin files (`Tools`, `Assets/Design`) from `claude/guard-chin`, not commit `9cbc1a4`. Chin `7ad2037` passed the lead's look at the Blender pictures; the chin files are on `claude/design-lead` `453b2bd`, Unity turn booked. Guard passed the lead's look at the Unity films (`D:/AnimeArt/HeroGacha/work/lin-posture/unity-triangle-50db466`, 28 December); fight ships it. Lead: look at pictures, see it in Unity (`build`, then pictures before and after), READY to the release lead, pictures to the main session |
-| Lin's lower guard, no raised block pose, common walk and run, gait per speed, weird hands when down (owner, 28 December) | done; out in 1.10, the lying hand with the fight's next build | `claude/fight-lead` | - | poses, `Design/MOTION.md`, `Design/BOXING.md` done; fight's films passed the lead's review, the raised hand while lying mended (`69b2074`, picture `D:/AnimeArt/HeroGacha/work/lin-posture/lying-hand-5ed3ff5.jpg`). Films before and after: `before-now-side.mp4`, `before-now-game.mp4` there |
-| Boxing study, then mend Lin's poses (owner: "Lin posture in some move is bad. Plz go study some boxing motion then apply") | done (worker closed) | `main` | - | out in 1.6. Study and fault table: `Design/BOXING.md`. Before and after: `D:\AnimeArt\HeroGacha\work\lin-posture\boxing-study\before-after.mp4` and `before-after-hits.png`; the owner has not judged it |
-| Block stance look (owner: "Mele char that csn block should have block stance ... lin walk with two arm raise"; the fight lead is in charge of the wish) | done for Lin | `claude/fight-lead` | - | look passed the lead's picture review on `30f4297` (28 December): both arms up before the face, standing and on the run, both facings. READY is with the release lead, films shown to the owner: `D:\AnimeArt\HeroGacha\work\lin-attacks\unity-30f4297`. Knight's stance not filmed. Enemy warriors bend up to 32 degrees at the back over a run (Lin 27), left so |
+28 December 2026, evening. Orders from the coordinator: take open picks, show them, ask only about money, sign-ins, downloads, deletion, messages, a new class and the story.
 
-Start no second worker for a task that has one.
+| Task | Where | Status | Next step |
+| --- | --- | --- | --- |
+| **New cards of Evamor and Nashira** (owner, 29 December 2026, on all five side by side: "Now u see evamore and nashira need update right?") | `Design/cards/waiting/card-evamor.png`, `card-nashira.png`, `all-five-cards.jpg`; originals 896 x 1200, prompts, `ob.sh` and `card.py` in `D:\AnimeArt\HeroGacha\cards-redraw-2026-12-29\` | done, both by Nano Banana 2.1 at 0 credits (Nano Banana 3: "You've reached your usage limit"); nothing in the game is replaced | the owner judges; then faces and skill pictures of both from these cards |
+| Lin's and Lielle's still cards | `Assets/Art/lin/card.png`, `Assets/Art/lielle/card.png`, cuts in `Tools/cards.py` | in the project at 5:7 (668 x 936), handed to the interface lead; screen copies, not full size; not seen in Unity | interface lead builds the 5:7 screens; full-size files when Flow can be reached |
+| Lin's card, approved by the owner ("lin good") | `Assets/Art/lin/card.png`, `Assets/UI/Resources/Cards/lin/` | in the game files; screen copy; not seen in Unity | release lead joins it; face, skill and dragon art follow |
+| Celestia's card B, picked by the owner ("b is good. ship") | `Assets/Art/celeste/card.png`, `Assets/UI/Resources/Cards/celeste/` | in the game files; still card, her loop is removed; screen copy; not seen in Unity | release lead joins it |
+| **Three face cards for each hero** (owner, 29 December 2026: "start create facecard like this for their ui") | sheet `Design/cards/waiting/faces.jpg`; nine pictures 256 x 256 `Design/cards/faces/<hero>-1..3.png`; larger ones and `faces.py` in `D:\AnimeArt\HeroGacha\faces-2026-12-29\`; Flow project "Hero Gacha - Faces" (0 credits) | accepted by the owner ("Face cards: good"). Changed after that and not yet seen by them: Lielle's third face is a betrayer's smile, as they asked; Lin's fierce and smiling faces read better when small. Commit 7b9a0b6a | the owner looks in the morning; Evamor and Nashira get theirs once their cards stand |
+| **Celestia's closed hand and card look** | `Assets/Celeste/Hero.fbx`, `palette.png`, `Design/models/celestia-grip.md`, `celestia-grip.jpg` | commit d80bf64b; seen in Blender only | handed over: the motion lead takes the finger turns, the Model lead owns the files |
+| **New skill pictures as one set** (Lin, Celestia, Lielle, four each; Lielle's are needed for 1.26) | sheets `Design/cards/waiting/lin-skills.jpg`, `celestia-skills.jpg`, `lielle-skills.jpg`; 512 x 512 pictures and `sheet.py` in `D:\AnimeArt\HeroGacha\lin\skills-card-b\`, `celeste\skills-new\`, `lielle\skills-new\`; Flow projects "Hero Gacha - Lin card 2", "- Celestia skills", "- Lielle skills" (0 credits) | all twelve done, drawn from the cards; Lin's from her new card B; not in the game | the owner judges; then into the game as one set |
+| New in-game fire | `Design/fire/` (first try) | handed to the VFX lead `local_f29e9944-edd0-4c55-aae5-778284a10a73`, who draws and builds all effects | judge the look of the VFX lead's drawing |
+| One level of detail (owner) | `Design/detail/detail-sheet.jpg` | sent to the coordinator; effect items handed to the VFX lead | judge what the VFX lead builds |
+| Crater: fire edge and debris | `Design/crater/` | handed to the VFX lead | judge it in the running game |
+| Grey base body for the playground (drawing A picked) | `Tools/make_base.py`, `Assets/Base/`, renders `Design/base-body.jpg` | built, smooth, committed; not seen in Unity | fight lead writes `Setup.Common()` |
+| Sharp cards for Lin and Celestia (owner: "char art card is having diff resolution") | Flow project "Hero Gacha - cards": Lin "Repaint fire on woman's arms" (2nd of 4, 2K, 3:4), Celestia B "Priestess holding staff and lily" (4th of 4, 1K, 3:4) | today's cards are enlarged screen copies (Lin 390 x 545 cut up to 720 x 1008); the owner said yes (28 December, in the design session), but the files never arrive when Claude clicks download in Chrome, though Flow says done; the owner is asked to click (Chrome saves to `F:\`); target `D:\AnimeArt\HeroGacha\flow-full\` | cut the full sizes with the same framing, run `Tools/cards.py` |
+| **The Unquiet**, new enemies (coordinator, from the outside review; comes before everything else new) | `Design/unquiet/UNQUIET.md`, `sheet.jpg`; `Tools/make_unquiet.py`, `Tools/unquiet_parts.py`; goes to `Assets/Unquiet/<kind>/` | sheet and shapes accepted by the coordinator; all six models built (6,000 to 9,500 triangles), also the Eldest and the Lantern Eater; never seen in Unity | accepted for 1.25; the fight lead puts them in; small corrections (light deeper in the cap, two folds in the robe) come as new files under the same names |
+| **Evamor**, two grown sisters: Eva, black, the older one; Mor, white, the younger one (owner, 29 December 2026, 03:10) | `Design/cards/TWINS.md`, sheet `Design/cards/waiting/evamor.jpg`; pictures `D:\AnimeArt\HeroGacha\twins\sheet-older-2026-12-29\`; Flow project "Hero Gacha - Evamor" (0 credits) | third sheet done, drawn from the owner's first picture: card, body sheet, looser weapons; sizes 1.48 m and 1.32 m | Model lead starts the bodies, VFX lead the weapons; then faces and skill pictures; the owner looks in the morning |
+| **Nashira, the first mage** (owner, 29 December 2026: "she is a dark element, but then u decide"; "Nashira pick b is good") | `Design/cards/NASHIRA.md`, sheet `Design/cards/waiting/nashira.jpg`; pictures `D:\AnimeArt\HeroGacha\mage\sheet-2026-12-29\`; the three sketches `waiting/mage.jpg`; Flow project "Hero Gacha - Mage" (0 credits) | card and body sheet drawn from sketch B; the owner has not seen them | model lead can plan the body; faces and skill pictures after the owner has looked |
+| **The beasts of the Unquiet** (owner, 29 December 2026: "cook some monster") | sheet `Design/unquiet/beasts.jpg`; `D:\AnimeArt\HeroGacha\enemies\beasts-2026-12-29\`; Flow project "Hero Gacha - Beasts" (0 credits) | Hushhound, Snufflings, Shutterwing, Cobbleback, the Tolling Hill, after `Design/story/ENEMIES.md`. For the model: fewer and larger stones than drawn, no cross on the chapel roof, wings of six to eight slats | the owner looks before anything is built |
+| **Background of the home screen** (owner, 29 December 2026: "more emersive ... I need a background as well") | sheet `Design/ui/waiting/home-background.jpg`; `D:\AnimeArt\HeroGacha\ui\home-background-2026-12-29\` (`A-first-light.png`, `B-morning.png`, `C-moon.png`, `menu-test.png`); Flow project "Hero Gacha - Home" (0 credits) | A, first light, is our pick and stands in the interface lead's new home screen. In two layers of 2532 x 1168: `layers\far.png` (river turquoise), `layers\far-gold.png` (river pale gold, the one for the game: the cold blue-green belongs to the Unquiet) and `layers\near.png` (stone, transparent), script `layers.py`; seen together as a picture, not in Unity | interface lead may let the stone shift slowly; B and C are there if the home screen changes its light |
+| **Lin's still card: B, the dragon as a ring** (owner, 29 December 2026: "yeah pick B") | `Assets/Art/lin/card.png`, cuts `Assets/UI/Resources/Cards/lin/` (areas in `Tools/cards.py`); picture, tries and `card.py` in `D:\AnimeArt\HeroGacha\lin\card-better-2026-12-29\`; Flow project "Hero Gacha - Lin card 2"; the three versions `Design/cards/waiting/lin-three.jpg` | in the game files, the fire covers her fists; screen copy of 530 x 708; not seen in Unity. References that worked: a clean Lin on grey plus the owner's style picture `1-style.png` (Flow project "Tạo hình ảnh"), used only for the way it is drawn | release lead takes it into 1.25; her faces, dragon layer and skill pictures are made from it |
+| Moving cards (owner: "use my flow credit to make some good animated card art. stop when hit 100 left") | `Design/cards/MOVING.md`; loops `D:\AnimeArt\HeroGacha\card-video\loop\lielle.mp4`, `celestia.mp4` | Lielle 2 seconds; Celestia 3.4 seconds from the clip the owner saved, accepted by the owner; strip `Design/cards/waiting/celestia-moving-2.jpg`. Lin has none ("stop the animation for lin"). 204 credits left | nothing open; no new clip without the coordinator's word |
+| Interface art: hero cut-outs (Lin, Celestia, Lielle) | `D:\AnimeArt\HeroGacha\interface-art\` | sent to the interface lead; enlarged screen copies, Lin and Celestia from cards the owner has not approved | full-size files need the owner's yes to download |
+| Hero art in layers (owner: "layering sth like this"): hero alone, our own background, three faces. Lin first | `D:\AnimeArt\HeroGacha\interface-art\hero-lin.png`, `back-lin.png`, `shape-lin.png` (scripts `hero_lin.py`, `back_lin.py`), preview `Design/cards/waiting/lin-layers.jpg` | three layers in the interface lead's sizes; faces queued behind the heavy lock; hero layer is an enlarged screen copy | after the yes: Celestia (chosen card) and Lielle |
+| Battle heads seen from the side (owner: "her head look weird") | `Tools/red_parts.py`, `celeste_parts.py`; before and after `Design/models/heads.jpg`; one hero: `D:\AnimeArt\HeroGacha\work\head-profile-2026-12-28\one.sh` | Lin and Celestia exported (`Assets/Design/Hero.fbx`, `Assets/Celeste/Hero.fbx`): the side strands no longer cover the face, the crown is smooth; everything below the head is unchanged; seen in Blender only, not in Unity | the owner looks at the picture; fight lead checks both in the game |
+| Lielle's battle model (neutral stand, rapier; no attacks or skills) | `Assets/Lielle/`, picture beside her card `Design/models/lielle.jpg`; `Tools/make_lielle.py`, `lielle_parts.py`; build with `D:\AnimeArt\HeroGacha\work\lielle-model\build.sh` (then copy `out/`) | first full version: 38,880 triangles and 9,274 for the face (Lin 41,194 and 9,052); own eyes and face from `Tools/paint_eyes.py Assets/Lielle lielle` and `Tools/paint_face.py lielle`; decided by the coordinator, the owner may change: eyes deep water blue, half open in a fight, closed when she smiles or wins, no scabbard, stockings, ankle boots, knee-long hair; seen in Blender only | the owner looks at the picture; fight lead takes her into the game with a cool shade for the hair |
+| Interface art: home and story backgrounds | `interface-art\backgrounds\` (jobs.json, run.sh), pictures in `D:\AnimeArt\out\bg-*` | queued behind the heavy lock | look at them, send the good ones |
+| **Celestia for 1.25**: her hand closes round the staff (owner: "hand should be close like grabing the staff"), and her model follows her new card | `Tools/make_celeste.py`, `Tools/celeste_parts.py`; tests in `D:\AnimeArt\HeroGacha\work\staff-grip\` (`run.sh both`, `grip.py`) | the scripts are changed but **not built and not looked at**: paler hair, rose at her right temple, a whole halo with arches and long rays. `Assets/Celeste` is still the old build. Waits for the heavy lock | build, compare old and new with the card, work out the fingers with `grip.py`, export, `Tools/paint_eyes.py`, give the fight lead the finger table |
+| Celestia's staff head 1.3 times, cape in 2 rows | `Tools/make_celeste.py`, `Tools/celeste_parts.py` | scripts edited, export queued behind the heavy lock | look, commit, send the fight lead the commit |
+| Sleeves and staff | `Design/celeste/PHYSICS.md` | research done, nothing built | after the fight lead's Celestia body is in: sleeve drape first, then staff inertia |
+
+The nanobanana tool is connected on this PC but costs about $0.03 a picture: not used (free only).
+
+## Where things stand, 29 December 2026, 03:50 (to go on from here, also in Orca)
+
+Everything ordered for this night is drawn and committed on `claude/design-lead-3-396d51`. Nothing of it was seen by me in Unity.
+
+- **The owner has not seen yet:** Evamor's third sheet, Nashira's card and body sheet, the five beasts, Lin's four skill pictures, Lielle's new smile, the two layers of the home background.
+- **Waiting on others:** the model lead builds the bodies of Eva and Mor after `Design/cards/TWINS.md` (the start needs no yes) and changes three things at Lielle's head; the VFX lead draws Evamor's weapons and corrects Lin's round fire and the bands on the dome; the interface lead has the faces, Celestia's loop, Lin's cut-out `stand.png` and the home background.
+- **Celestia's face, settled for 1.26 (29 December):** measured in Unity beside Lin, her skin is lighter than Lin's (brightness about 193 against 178) and her hair throws no shadow on it. It only looks darker because her hair and cape around it are very bright (about 212). Nothing is changed. If the owner still finds it dark, changing a hair shadow would not help; the choice would then be a lighter skin or a softer glow on the hair. Her new sleeve for 1.27 hangs well, but the white outside comes through the blue lining in the simulator picture; the motion lead knows.
+- **Lielle for 1.26, design's answer (29 December, 06:15): yes to all of her. `LielleMoves.OwnBody` may be switched on by the next session.**
+  - Accepted from the Unity films (`D:/AnimeArt/HeroGacha/work/motion/unity-126/late/lielle`, `late/lielle-end`, `lielle2`): body, face, hair, dress, rapier; stand, dash, both attacks, Parting Smile, the corrected defeat and Victory; the blue-white effects.
+  - Small repairs that hold nothing back: the inside of her hair has strands now (352e8824) and is accepted from the Unity film `unity-126/full/lielle-fall`, nothing left to do; Lin's fall accepted from `full/lin-fall`, an enemy's fall not looked at yet; getting up in the training hall she is surrounded by Lin's orange flames (`Playground.cs`, `Rise(1)` calls `Fx.Bless`; fight lead).
+  - Not seen yet: her walk; her page, skill pictures and two buttons in Unity after the switch. Until then the training hall shows grey stones for her skills, which is no fault.
+  - Celestia's new skill pictures wait for the coordinator's word.
+- **Models of Eva, Mor and Nashira, second version (c67621b7 on `claude/model-lead-390293`, 29 December, 06:10, pictures from Blender only):**
+  - Nashira: accepted; hair, cape and coat may be set up by the motion lead, and she may be shown to the owner as a model in progress. Small things on the way: fainter blush, slightly longer chin, the dark spot at the ear; later the hood edge, boot plates and the open moth.
+  - Eva and Mor: faces, heights (1.48 m and 1.39 m), bows and headband accepted. Still open, because the bodies look younger than the faces: hair wavy and ending at the waist as on the sheet (before anybody sets it up), the skirt closer over the hips before it flares, calves and narrower ankles. No bones move, so the skirt can be planned. Not to be shown to the owner before that.
+  - Pictures: `D:/AnimeArt/HeroGacha/twins/sheet-older-2026-12-29/model-check/` (`n-*.jpg` are the second version).
+- **Next for design:** faces and four skill pictures for Evamor, then the same for Nashira once the owner has looked at her sheet; look at the new bodies beside their cards.
+- **Flow through Orca's own browser** (29 December 2026, 09:05; the owner signed in there): works while the PC is locked, and **files can be saved**, which Chrome never did. `source ob.sh` in `D:\AnimeArt\HeroGacha\cards-redraw-2026-12-29\`: `addref`, `start` (starts only when Flow says 0 credits), `save`. Sizes to save: 1K original, 2K. So the sharp cards of Lin and Celestia can be saved this way next. The mage page id in `page-mage.txt` changes with every new tab.
+- **Google Flow** (the owner's account in Chrome; still pictures cost 0 credits; 204 credits, never below 100; never the edit box, it costs 40; Google's star stays). On 29 December, a little after 04:00, Flow refused still pictures: "the usage limit is used up, try again later". Two empty tries lie in the Evamor project. So try again in the morning; the wanted pictures are Eva and Mor alone and larger, then their faces and skill pictures:
+
+| Project | Address |
+| --- | --- |
+| Hero Gacha - Evamor | https://flow.google.com/project/bf653495-4e3b-407e-94c4-b754d59d3de1 |
+| Hero Gacha - Mage | https://flow.google.com/project/505c747c-17e7-477f-a7a6-e7d994732dff |
+| Hero Gacha - Home | https://flow.google.com/project/5308370f-88b3-4569-8be6-b8128f7d831c |
+| Hero Gacha - Beasts | https://flow.google.com/project/7da5c98c-6cde-413f-bedb-8c5810f4382c |
+| Hero Gacha - Lin card 2 | https://flow.google.com/project/a0a3a35f-1dfb-4116-85fe-898bd7d0f444 |
+| Hero Gacha - Faces | https://flow.google.com/project/92bc9274-607c-482e-832f-a196f6f1d3b4 |
+| Hero Gacha - cards | https://flow.google.com/project/2f4ce340-0452-4911-a9e9-bd138ccdef12 |
+
+Projects named after a date ("Dec 29 - ...") are the owner's own: leave them alone. How a new picture stays the same hero: put her chosen picture in as reference and ask for "the very same" with one change.
 
 ## What the lead looks at before a task counts
 
@@ -46,18 +104,25 @@ Owner: "I want current detoild of her model to be slightlt smaller and have more
 
 Owner: "Fix staff first. The staff no longer crosses the face; then you see a new film".
 
-- 0 crossing moments of 4746 in the full 16-view run (before 3899; last quick run of 6 views: 1).
-- Hands stay on the staff: grip gap not larger than the baseline (0.176 m in "moves out of a walk", 0.04 to 0.07 elsewhere).
-- Staff in body or cape not worse than a baseline, which is still missing.
-- Hit times unchanged; only the Blender tools and `Healer*.cs` changed.
-- The film, watched frame by frame: face free, no staff through the body, no jumps between poses.
-- The model goes into the game only after the owner's yes to the film (`Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5`).
+Bar since 28 December (owner: "Allow some level of art tolerance"): brief touches and small overlaps seen only frame by frame or close up are fine. Not fine: the staff through her face, anything a player sees at the game camera in normal play, a jump to the other side in one frame, the staff leaving the hand (lying down excepted, it rests beside her). Hit times unchanged; only the Blender tools and `Healer*.cs` changed. The owner said yes on 28 December (see "Celestia in the game").
+
 
 A new model shows in Unity only after the live command `build`; `refresh` alone keeps the old fight body.
 
+### Kicks, flying knee, air (owner, 28 December)
+
+Films before and after, both facings, game camera and side. Judged by frames: every fourth frame, then every frame at the fast parts.
+
+- All blows: hands keep the boxing guard (the hand on the far side of the kick stays by the chin), head stays down, no jumping hand or foot, support foot planted, ends in the guard with no snap.
+- Roundhouse (attack 1): knee comes up and to the side first, support foot turns (heel toward the target), hips roll over, shin goes near level and snaps out, then back through the knee-up pose. Not a straight leg swung up from the floor.
+- Low kick: small step out, hips turn, shin chops down into the thigh. Clearly lower than the roundhouse at game camera size.
+- Side thrust kick of the front leg (attack 2 ends with it; no spin, START.md: the owner does not want the spinning kick): knee drawn up across the belly, support foot turns, hips turn over, heel drives straight out, body leans away, back through the knee-up pose. A straight line, so it reads differently from the roundhouse.
+- Flying knee: visible dip and push off, hips and knee lead, chest a little back, the other leg trails, lands on bent legs and sinks before the guard.
+- Thrown or launched: the hips lead, back arches, head, arms and legs follow late, nothing held stiff; lands back and shoulders first, legs drop after, flows into the down pose with no jump.
+
 ## Who decides
 
-Owner, 28 December 2026: "Tell ur agen to not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". Decide and name it in one line in READY. Still the owner's: money, sign-ins, downloads, installs, permanent deletion, messages to people, a new class, and Celestia's model going into the game (their yes to the film first). Tests stay as they are.
+Owner, 28 December 2026: "Tell ur agen to not ask for obvious and to do when confident that it suit my style best, for now I dont want to baby sit too much". Decide and name it in one line in READY. Still the owner's: money, sign-ins, downloads, installs, permanent deletion, messages to people, a new class, Tests stay as they are.
 
 ## Other wishes
 
@@ -79,40 +144,23 @@ Owner, 28 December 2026: "Tell ur agen to not ask for obvious and to do when con
 - Celestia: the robe is bluer in the main picture than in the avatars.
 - Celestia: leggings show through the robe slit (the owner did not choose it for fixing).
 
-## Flow and credits
+## Cards
 
-- Lin: https://flow.google.com/project/b0e369c4-da02-4686-861a-f22f0532fd7b
-- Celestia: https://flow.google.com/project/c134984d-1c1c-4865-9231-81080d6e3440
-- 245 credits on 27 December, reset shown as 26 January. Credits need the owner's yes. Nano Banana 2.1 pictures have cost 0.
-- Claude in Chrome was not connected; the built-in browser is signed in to Flow. Each download there opened a save dialog.
+The owner's words and every verdict: `Design/CARDS.md`. Flow card project "Hero Gacha - cards": https://flow.google.com/project/2f4ce340-0452-4911-a9e9-bd138ccdef12 (balance 204, read on 29 December 2026; never below 100; pictures cost 0; downloads do not arrive). Old projects stay as they are. All three cards are screen-size pictures, not full size. Lielle is approved as the standard; no name of skills or model for her (a new class is never filled in by guessing). Lin's and Lielle's still cards are in the project (28 December, coordinator's order). Lin's old moving card is taken out of `Assets/UI/Resources` and out of `Tools/moving.py` until a new loop is painted (the layers in `Assets/Art/lin/moving` stay). Celestia keeps her old card and loop until the owner decides.
 
-## What the owner said about pictures
+## Also with others
 
-- "use nano banana whenever possible" (card and character art).
-- "plz don't ask me save location every time". Downloading needs the owner's yes first.
-- Art rule: thin lines, flat muted colours, light from behind. Heroes adults, never sexualised. Own designs.
-- Lin: always serious lone warrior, loves small things, smaller head, slightly muscular.
-- Lin's red set: "Yes, looks good".
+- Lin's in-game fire on hands and steps: "too sharp", wanted soft like the dragon effect. Passed to the fight lead.
 
 ## Storage
 
-Originals in `D:/AnimeArt/HeroGacha`, copied with robocopy (never `/MIR`) to `I:/My Drive/HeroGacha/Art storage`. Prompts in `recipes/` there and in `Design/celeste/`.
+Originals in `D:/AnimeArt/HeroGacha` (worktree of branch `art-storage`), copied with robocopy (never `/MIR`) to `I:/My Drive/HeroGacha/Art storage`. The owner's reference picture of Lielle stays out of Git (`rapier/ref/owner-ref.jpg`).
 
-## Handoff to a fresh lead
+## Conventions
 
-The main session asked for it on 28 December 2026 (new rules in WORKING.md: workers are subagents, this lead's history is over 150k). Order: finish the two open tasks (staff; guard and chin), close their worker sessions, then mail the main session a `question` that this note is ready. Not ready yet.
-
-Conventions and decisions that are not written elsewhere:
 - Review pictures and films yourself before anything counts. A film: cut it with ffmpeg, a contact sheet of every fourth frame, then consecutive frames at turns and fast moves.
-- A new or changed `Assets/Design/Hero.fbx` shows in Unity only after the live command `build`; `refresh` alone keeps the old fight body. Shoulder turn that worked: main folder `git checkout -B unity-turn main`, `bones front` and `bones front full` (copy `Logs/bones.png` after each), merge the commit, `build`, the same pictures, one `demo`, `stop`, back to `main`, `build`, `quit`, remove the heavy lock. The demo is done when `Logs/demo/end.png` is new, not when play mode ends.
-- With the fight lead, name one file split in one mail and do not accept theirs in the same hour you send yours: two splits crossed once. Poses are data in `Poses.cs` and `PosesSkills.cs`; `Fighter.cs`, `Stance.cs`, `Runner.cs`, `RunCheck.cs`, `Daze.cs`, `Tumble.cs` are usually the fight lead's.
-- Release lead since 28 December 2026: `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (READY, window done, queue bookings).
-- Fight lead since 28 December 2026: `orca_session_id:89cba57f-d86f-4a27-baac-6b48d1243251` (branch `claude/fight-lead-2`).
-- Design READY for code or model goes to the release lead; pictures and one line to the main session. Workers' briefs live in `D:/AnimeArt/HeroGacha/work/briefs/` and name the lead's session id: a fresh lead must mail running workers its own id.
-
-Open points:
-- Celestia's staff: face free in `becfdfa`; the jump at turns and the clipping in the ranged attack are with `claude/staff-swing`. Main shows the owner the old film; the model goes into the game only after their yes, and then by `Design/celeste/model/PLAN.md` on `claude/celeste-model-9471d5` (export by design, code by the fight lead). `claude/angry-moser-adf22d` is not joined into `claude/design-lead`.
-- Guard triangle and chin: `claude/guard-chin`. After READY A send the fight lead the light-hit hand values (`LinReel`, `LinFold` in `Fighter.cs`).
-- Not judged by the owner: posture, boxing moves, shoulders, guard and motion films.
-- Knight's block and design wait for the owner (`Teams/work/block-looks.md`).
-
+- ffmpeg `drawtext` crashes on this PC: write frame numbers with PIL.
+- A new or changed hero model shows in Unity only after the live command `build`; `refresh` alone keeps the old fight body.
+- Poses are data in `Poses.cs` and `PosesSkills.cs`; with the fight lead, agree one file split in one mail.
+- Release lead: `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae`. Fight lead: above. Interface lead: `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`. Main: `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
+- Worker worktrees of the two card videos remain under `E:/Project/HeroGacha/.claude/worktrees/` (nothing deleted).

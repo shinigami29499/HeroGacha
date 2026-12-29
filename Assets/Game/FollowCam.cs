@@ -48,7 +48,7 @@ public class FollowCam : MonoBehaviour
     void Awake() { shake = push = roll = drop = close = closing = Wide = wide = keep = 0; Zoom = 1; CamDrag.Reset(); Middle = Vector3.zero; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
 
     /// <summary>The playground: its panel covers this much of the right side, in points of a picture 1080 high. Everybody stands in the middle of the rest: the heroes, and the dummies within 10 m of the hero. The fight's own aim is not used here: two aims would leave the camera half way between them.</summary>
-    const float Panel = 650;
+    const float Panel = Hud.Covered_ * Hud.Size;
     void Beside(Hero hero, float dt)
     {
         float from = hero.transform.position.x, to = from, deep = hero.transform.position.z; foreach (var f in Fighter.All) if (f.Alive && Mathf.Abs(f.transform.position.x - hero.transform.position.x) < 10) { from = Mathf.Min(from, f.transform.position.x); to = Mathf.Max(to, f.transform.position.x); }
@@ -73,7 +73,8 @@ public class FollowCam : MonoBehaviour
             var sum = hero.transform.position * 3; float n = 3, spread = 0, low = hero.transform.position.z; foreach (var h in Hero.Team) if (h != hero && h.Alive) { sum += h.transform.position * .5f; n += .5f; spread = Mathf.Max(spread, Mathf.Abs(h.transform.position.x - hero.transform.position.x), 1.5f * Mathf.Abs(h.transform.position.z - hero.transform.position.z)); low = Mathf.Min(low, h.transform.position.z); }
             foreach (var f in Fighter.All) if (f is Foe && f.Alive && (f.transform.position - hero.transform.position).magnitude < 5) { sum += f.transform.position * .4f; n += .4f; }
             bool two = (keep -= dt) > 0 && Mathf.Abs(also.x - hero.transform.position.x) is > 2.5f and < 14; if (two) { sum += also * n; n *= 2; spread = Mathf.Max(spread, Mathf.Abs(also.x - hero.transform.position.x)); }          // half way between the two
-            sum /= n; sum.y = 0; float behind = Mathf.Clamp(low - (sum.z - 2.1f), -1.5f, 0);          // whoever stands nearest to us must not disappear behind the blocks
+            sum /= n; sum.y = 0; if (Arena.Between is { } between) sum.x = between;          // a round begins: both teams are in the picture, whoever leads
+            float behind = Mathf.Clamp(low - (sum.z - 2.1f), -1.5f, 0);          // whoever stands nearest to us must not disappear behind the blocks
             var aim = new Vector3(sum.x, 0, Mathf.Clamp(sum.z, -1.2f, 2.1f) + behind); float near = Mathf.InverseLerp(1, .8f, tall / (High * room));
             if (near > 0) { var her = hero.transform.position; float wide_ = tall / 2 * lens.aspect * .4f; aim = Vector3.Lerp(aim, new Vector3(Mathf.Clamp(aim.x, her.x - wide_, her.x + wide_), 0, Mathf.Clamp(aim.z, her.z, her.z + tall * .2f)), near); }          // the player has pulled the picture closer: the leader stays in it
             mid = Vector3.Lerp(mid, aim, 1 - Mathf.Exp(-Mathf.Lerp(4.5f, 8, near) * dt));

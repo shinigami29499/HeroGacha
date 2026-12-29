@@ -22,10 +22,18 @@ public partial class Hud
     static Pic Field(Texture sheet, float x, float y, float w, float h) => new() { from = sheet, part = new Rect(x / 1024, 1 - (y + h) / 1024, w / 1024, h / 1024), shape = w / h };
     static Pic Fit(Pic p, float shape, float at = .55f) { p.part = Cut(p.part, shape, p.shape, at); return p; }
     /// <summary>Whose portrait: her own, else Lin's.</summary>
-    Kit Whose(Kit k) => Fight(k) ? k : Kit.Of(Job.Warrior);
-    Pic Portrait(Kit k, int place, float shape, float at = .55f) { k = Whose(k); return Fight(k) is { } t ? Fit(Field(t, 2 + place % k.faces * 204, 2, 200, 299), shape, at) : OldFace(place, shape); }
+    Kit Whose(Kit k) => Fight(k) ? k : Whom_(k) >= 0 && Fight(Kit.Of(Job.Supporter)) ? Kit.Of(Job.Supporter) : Kit.Of(Job.Warrior);
+    /// <summary>Which picture of the hero of two bodies is meant: 0 both sisters, 1 Eva, 2 Mor; -1: another hero.</summary>
+    static int Whom_(Kit k) => k.hero switch { "Evamor" => 0, "Eva" => 1, "Mor" => 2, _ => -1 };
+    Pic Portrait(Kit k, int place, float shape, float at = .55f) { int whom = Whom_(k); k = Whose(k); return Fight(k) is { } t ? Fit(Field(t, 2 + (whom >= 0 ? whom : place % k.faces) * 204, 2, 200, 299), shape, at) : OldFace(place, shape); }
+    /// <summary>One of the three face cards of a hero (Tools/face_sheet.py), 0 to 2; 1 is the calm one. Null: she has none.</summary>
+    Pic? FaceCard(Kit k, int i) { if (k.art == null) return null; string f = File(k, "faces"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); const float e = .006f; return t ? new Pic { from = t, part = new Rect((i + e) / 3, e, (1 - 2 * e) / 3, 1 - 2 * e), shape = 1 } : null; }
+    /// <summary>The face of one of the two sisters of Evamor, for the half of a card.</summary>
+    Pic Sister(bool eva) { string f = "Cards/evamor/" + (eva ? "eva" : "mor"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); return Fit(new Pic { from = t, part = new Rect(0, 0, 1, 1), shape = 1 }, (Face_ - Stripe) / (High / 2)); }
+    /// <summary>A small square head: the calm face card, or a piece of the drawing.</summary>
+    Pic Head(Kit k) => FaceCard(k, 1) ?? Portrait(k, 0, 1, .8f);
     /// <summary>Her eyes, for the band that names the ultimate.</summary>
-    Pic Eyes(Kit k, int place, float shape) { k = Whose(k); int i = place % k.faces; return Fight(k) is { } t ? Fit(Field(t, 2 + i % 2 * 508, 306 + i / 2 * 190, 504, 186), shape) : OldFace(place, shape, .58f); }
+    Pic Eyes(Kit k, int place, float shape) { int whom = Whom_(k); k = Whose(k); int i = whom >= 0 ? whom : place % k.faces; return Fight(k) is { } t ? Fit(Field(t, 2 + i % 2 * 508, 306 + i / 2 * 190, 504, 186), shape) : OldFace(place, shape, .58f); }
     /// <summary>The picture of a skill in the fight: the ultimate, or the skill beside it.</summary>
     Pic Small(Kit k, Skill s, float shape) => Fight(k) is { } t ? Fit(s != k.Ultimate ? Field(t, 510, 686, 186, 186) : shape > .85f ? Field(t, 829, 686, 186, 186) : Field(t, 700, 686, 125, 186), shape) : OldSkill(s, shape);
     Pic OldFace(int place, float shape, float at = .55f) => new() { from = Older ? Older.faces : null, part = Cut(Face(place), shape, .8f, at), old = true };
@@ -50,31 +58,74 @@ public partial class Hud
     static Slab Draw(RectTransform r, Texture from, Rect part, Color c) { var s = r.gameObject.AddComponent<Slab>(); s.picture = from; s.part = part; s.color = c; s.raycastTarget = false; return s; }
     static Slab Draw(RectTransform r, Pic p, Color c) => Draw(r, p.from, p.part, c);
     Slab Flat(RectTransform r, Color c) => Draw(r, icons, Cell(""), c);
-    Slab Sign(RectTransform r, string name, Color c) => Draw(r, icons, Cell(name), c);
+    /// <summary>A sign by its name, from the sheet of the fight or, if it is not there, from that of the menus.</summary>
+    Slab Sign(RectTransform r, string name, Color c) => Array.IndexOf(MenuSigns, name) >= 0 && Array.IndexOf(Names, name) < 0 ? MenuSign(r, name, c) : Draw(r, icons, Cell(name), c);
     Figure Number(RectTransform r, string text, Color c, float side = 0) { var f = r.gameObject.AddComponent<Figure>(); f.picture = icons; f.side = side; f.color = c; f.raycastTarget = false; f.Text = text; return f; }
     /// <summary>Letters. dark: they stand over the fight and get a soft shadow.</summary>
     Text Word(RectTransform r, string text, int size, Color c, TextAnchor side = TextAnchor.MiddleLeft, bool thick = false, bool dark = true, bool wrap = false)
     {
-        var t = r.gameObject.AddComponent<Text>(); t.font = thick ? heavy : plain; t.fontSize = size; t.color = c; t.alignment = side; t.text = text; t.raycastTarget = false; t.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.lineSpacing = 1.08f;
+        var t = r.gameObject.AddComponent<Text>(); t.font = thick ? heavy : plain; t.fontSize = Mathf.RoundToInt(Sized(size)); t.color = c; t.alignment = side; t.text = text; t.raycastTarget = false; t.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.lineSpacing = 1.08f;
         if (dark) { var o = r.gameObject.AddComponent<Shadow>(); o.effectColor = new Color(0, 0, .03f, .75f); o.effectDistance = new Vector2(1.5f, -1.5f); } return t;
     }
     static void OnTap(Graphic g, Action act) { g.raycastTarget = true; g.gameObject.AddComponent<Tap>().act = act; }
     Canvas Sheet(string name, int order)
     {
         var go = new GameObject(name); go.transform.SetParent(transform, false); var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order; c.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2;
-        var s = go.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1; return c;
+        var s = go.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(PageW, PageH); s.matchWidthOrHeight = 1; return c;
     }
     /// <summary>The part of the glass without camera hole and round corners.</summary>
-    static RectTransform Safe(Canvas c) { var r = Whole(c.transform, "Safe"); var a = Screen.safeArea; r.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); r.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); return r; }
+    static RectTransform Safe(Canvas c) { var r = Whole(c.transform, "Safe"); Fitted(r); return r; }
+    static void Fitted(RectTransform r) { var a = SafeA; r.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); r.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); }
 
     readonly Dictionary<string, RectTransform> places = new();
     /// <summary>Only for checks: where a button is on the glass.</summary>
     public static Vector2 Where(string name) => one.places.TryGetValue(name, out var r) && r ? (Vector2)r.TransformPoint(r.rect.center) : new Vector2(-1, -1);
 
+    /// <summary>Only for checks: this place is there and shown.</summary>
+    public static bool Seen(string name) => one.places.TryGetValue(name, out var r) && r && r.gameObject.activeInHierarchy;
+
     /// <summary>Only for checks: where a place lies on the glass, in points of the screen from its lower left corner.</summary>
     public static Rect Area(string name) { if (!one.places.TryGetValue(name, out var r) || !r) return default; var c = new Vector3[4]; r.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
     /// <summary>Only for checks: moves the list of this name, 0 its top, 1 its end. Returns how far it can be moved.</summary>
     public static float Scroll(string name, float share) { if (!one.places.TryGetValue(name, out var r) || !r || !r.TryGetComponent(out ScrollRect push)) return 0; push.velocity = Vector2.zero; push.verticalNormalizedPosition = 1 - share; return push.content.rect.height - push.viewport.rect.height; }
+
+    /// <summary>A thin mark at the right edge of a list that is longer than its view: how much there is, and where one is. It only shows, the list is pushed anywhere.</summary>
+    void Thumb(ScrollRect push, float x, float inset, Color c)
+    {
+        var view = push.viewport; float high = view.sizeDelta.y; if (push.content.sizeDelta.y <= high + 1) return;
+        var way = At(view, x, inset, 5, high - 2 * inset); Flat(way, A(c, .25f)).Round(2); var grip = Whole(way, "Grip"); Flat(grip, c).Round(2); var bar = way.gameObject.AddComponent<Scrollbar>(); bar.transition = Selectable.Transition.None; bar.interactable = false; bar.navigation = new Navigation { mode = Navigation.Mode.None }; bar.handleRect = grip; bar.direction = Scrollbar.Direction.BottomToTop; push.verticalScrollbar = bar;
+    }
+
+    // ---------------------------------------------------------------- the orange button
+
+    /// <summary>The two sizes of the orange button (Design/UI.md, "The orange button"): the one main button of a page, and the one inside a card, a panel or a strip. No screen has another.</summary>
+    const float MainW = 400, MainH = 120, SmallW = 290, SmallH = 80;
+    static readonly Color Amber = new(1, .55f, .18f), AmberFoot = new(.91f, .37f, .07f), AmberFlat = new(.97f, .47f, .13f);
+    /// <summary>An orange button with its upper left corner here. What the finger hits is never lower than Finger. can: false shows it grey and it does nothing.</summary>
+    RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, out Slab plate, out Text word, string sign = "", bool menu = false, bool can = true)
+    {
+        float w = main ? MainW : SmallW, h = main ? MainH : SmallH, more = Mathf.Max(0, Finger - h) / 2, face = main ? 58 : 34, gap = main ? 20 : 14; int size = main ? 48 : 30; var ink = can ? Color.white : Lead;
+        var cell = At(on, x, y - more, w, h + 2 * more); places[place] = cell; if (can) { OnTap(Flat(cell, Clear), act); cell.GetComponent<Tap>().firm = true; }
+        if (can) Flat(At(cell, 0, more + (main ? 8 : 5), w, h), new Color(.1f, .1f, .16f, .30f)).Capsule(h / 2).Soft(main ? 26 : 14); plate = Flat(At(cell, 0, more, w, h), Amber).Capsule(h / 2); Meant(plate, can, Plate); if (can && !main) { plate.color = AmberFlat; plate.Foot(AmberFlat); }
+        if (sign == "") { if (text != "") size = (int)Mathf.Min(size, size * (w - 40) / Wide(text, size)); word = Word(At(cell, 0, more, w, h), text, size, ink, TextAnchor.MiddleCenter, true, false); return cell; }
+        float room = w - face - gap - (main ? 60 : 40), said = Wide(text, size); if (said > room) { size = (int)(size * room / said); said = Wide(text, size); }
+        float from = (w - face - gap - said) / 2; var s = At(cell, from, more + (h - face) / 2, face, face); if (menu) MenuSign(s, sign, ink); else Sign(s, sign, ink);
+        word = Word(At(cell, from + face + gap, more, said, h), text, size, ink, thick: true, dark: false); return cell;
+    }
+    RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, string sign = "", bool menu = false, bool can = true) => Orange(on, x, y, main, place, text, act, out _, out _, sign, menu, can);
+    /// <summary>The same button in orange, or in another colour while it is not what is meant.</summary>
+    static void Meant(Slab plate, bool on, Color off) { plate.color = on ? Amber : off; plate.Foot(on ? AmberFoot : off); }
+
+    // ---------------------------------------------------------------- shades
+
+    // A gradient is always two shades of one colour, the lighter one above, and only where it does something: the main button, the bars, the ground behind a hero, the dark behind words on a picture. Never on text, signs, small buttons, rows or numbers of damage (owner, 29 December 2026).
+    static readonly (Color, Color) Healthy = (new(.55f, .98f, .50f), new(.24f, .76f, .36f)), Manaful = (new(.56f, .85f, 1), new(.24f, .56f, .96f)), Hostile = (new(1, .27f, .32f), new(.70f, .06f, .16f));
+    static Slab Shaded(Slab s, (Color, Color) tone) { s.color = tone.Item1; return s.Foot(tone.Item2); }
+    /// <summary>The colours of a hero's pages: 0 red, 1 blue, 2 gold (Blocks_, Dusks).</summary>
+    static int Own(string hero) => hero == "Celestia" ? 2 : hero == "Lielle" ? 1 : hero is "Evamor" or "Eva" or "Mor" ? 3 : 0;
+    static readonly (Color, Color)[] Dusks = { (new(.56f, .17f, .15f), new(.085f, .035f, .05f)), (new(.17f, .33f, .52f), new(.035f, .05f, .085f)), (new(.60f, .44f, .19f), new(.085f, .06f, .045f)), (new(.36f, .32f, .48f), new(.06f, .05f, .085f)) };
+    /// <summary>The ground of a page that belongs to a hero: her colour behind her, dark where the words and tiles stand. One layer, no picture.</summary>
+    Slab Dusk(RectTransform page, string hero) { var (tone, dark) = Dusks[Own(hero)]; var g = Flat(Whole(page, "Ground"), tone).Far(dark).Ramp(.12f, .86f); g.raycastTarget = true; Air(page, A(Color.Lerp(tone, Color.white, .55f), .45f), 18, true); return g; }
 
     /// <summary>The coloured edge of a card with its little marks.</summary>
     void Edge(RectTransform card, float wide, Color c)
@@ -85,8 +136,18 @@ public partial class Hud
     void Divider(Transform on, float y, float w) { Flat(Box(on, new Vector2(.5f, 1), 0, -y, w, 2), Hair); Flat(Box(on, new Vector2(.5f, 1), 0, -y, 54, 5), Lead); for (int i = -1; i < 2; i++) Flat(Box(on, new Vector2(.5f, 1), i * 14, -y - 12, i == 0 ? 9 : 6, i == 0 ? 9 : 6), i == 0 ? Fire : Hair).Cut(i == 0 ? 4.5f : 3); }
     /// <summary>The star: this hero is in the team.</summary>
     void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
-    /// <summary>The light ground of a whole page and the board of 1920 x 1080 on it. On narrow glass the board becomes smaller.</summary>
-    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); var all = Box(on, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920); return all; }
-    /// <summary>The way back in the upper left corner, and the name of the page.</summary>
-    RectTransform Header(RectTransform all, string place, string title, Action act) { var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, Ink).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", White); OnTap(Flat(At(r, -16, -20, 150, 104), Clear), act); Word(At(all, 184, 28, 420, 64), title, 36, Ink, thick: true, dark: false); Flat(At(all, 184, 90, 56, 6), Fire); Flat(At(all, 246, 90, 14, 6), Ink); return r; }
+    /// <summary>The light ground of a whole page and the board of PageW x PageH on it, as wide as the glass. On narrow glass the board becomes smaller.</summary>
+    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); Air(on, new Color(.80f, .62f, .42f, .30f), 16, false); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Fitting; return all; }
+    /// <summary>The way back in the upper left corner, and the name of the page. dusk: it stands on the dark ground of a hero.</summary>
+    RectTransform Header(Transform on, string place, string title, Action act, bool dusk = false) { while (on.parent != pages) on = on.parent; return BackOn(on, place, title, act, dusk); }
+    /// <summary>The one Back button of the game (owner, 29 December 2026: "Back button not consitent location"): the same place, size and look on every page and everything that lies over one. on: fills the glass. The place is the button, with "area" behind it what the finger can touch.</summary>
+    RectTransform BackOn(Transform on, string place, string title, Action act, bool dusk = false)
+    {
+        const float w = 128, h = 72, reach = 26; var r = At(on, EdgeL, EdgeT, w, h); places[place] = r; Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .3f)).Capsule(h / 2).Soft(16); Flat(At(r, 0, 0, w, h), Color.white).Capsule(h / 2); Flat(At(r, 0, 0, w, h), Hair).Capsule(h / 2).Line(1.5f); Sign(At(r, (w - 42) / 2, (h - 42) / 2, 42, 42), "back", Ink);
+        var tap = Flat(At(r, -reach, -Mathf.Min(EdgeT, (Finger - h) / 2), w + 2 * reach, Finger), Clear); OnTap(tap, act); places[place + "area"] = tap.rectTransform; backs[place] = r; if (title == "") return r;
+        float x = EdgeL + w + 28, wide = Mathf.Min(620, Wide(title, 40)); var ink = dusk ? White : Ink; if (dusk) Flat(At(on, x - 18, EdgeT - 2, wide + 36, 84), A(Night, .45f)).Round(20); Word(At(on, x, EdgeT, 640, h - 8), title, 40, ink, thick: true, dark: dusk); Flat(At(on, x, EdgeT + 68, 56, 6), Fire).Capsule(3); return r;
+    }
+    /// <summary>So far down the head of a page takes the finger; what is touched begins below it.</summary>
+    const float HeadHigh_ = Finger + 2;
+    readonly Dictionary<string, RectTransform> backs = new();
 }

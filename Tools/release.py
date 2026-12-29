@@ -1,12 +1,15 @@
 """Ships a build to the phones. Only the main session runs it, on the tested and committed state of main:
     python Tools/release.py "What is new" ["another line" ...]
+                                            The version is the next one (1.24, then 1.25). With --point in front it is a part of the last one (1.25, then 1.25.1).
                                             An argument like "## Heroes" is the heading of the lines behind it and does not count as a line.
     python Tools/release.py --check         looks whether everything is there, also the download address from outside; builds nothing
+    python Tools/release.py --windows       the Windows program of the last version again (a release makes it by itself, after the phones have theirs)
     python Tools/release.py --deliver "What is new" ...     the file of the last build, signed but not handed out; needs no Unity.
                                             It commits in the checkout this script lies in, so it also works from another branch.
 It builds that commit in a second, clean copy of the project, signs it, checks it, puts it into the owner's Google Drive and into the folder of the download server, from where the phones update themselves.
 If anything fails, the version stays. How it all fits together: RELEASE.md."""
-import ctypes, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request, zipfile
+import ctypes, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request, zipfile
+import patch          # Tools/patch.py: the small updates; it needs numpy, which D:/AnimeArt/env/Scripts/python.exe has
 
 MAIN, COPY, PLACE, DRIVE = "E:/Project/HeroGacha", "E:/Project/HeroGacha-Build", "E:/Project/HeroGacha-Releases", "I:/My Drive/HeroGacha"
 # The same key as ShinigaCim: the test key of this PC. Its password is known to everybody ("android"), the file itself is what counts. Phones only take updates made with it, so a changed one is noticed here.
@@ -20,10 +23,11 @@ TOOLS, JAVA = "E:/JDK-SDK/Android/SDK/build-tools/36.0.0", "E:/JDK-SDK/Java/jdk-
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 WAITS, COPIES = (0, 2, 4, 8, 16, 30), 3          # seconds before each look at a copy in the drive, a minute in all; so often it is copied
 PACKAGE, KEEP, FREE_GB, MINUTES = "com.herogacha.game", 5, 6, 90
+FROM, WORTH_IT = 3, 0.7          # small updates are made from so many older versions, and offered only if below this share of the whole file
 # What the open window writes by itself. The scene and the stage are built anew in the copy; the assistant in Packages must stay out.
 UNITYS = re.compile(r"^(Assets/Scenes/|Assets/Stage/Arena\.asset|ProjectSettings/|Packages/)|\.meta$")
-OURS = re.compile(r"^HeroGacha-1\.([1-9]\d{0,5})\.apk$")
-FOLDER = re.compile(r"^1\.([1-9]\d{0,5}) \([\d-]+\)$")          # "1.12 (2026-12-27)"
+OURS = re.compile(r"^HeroGacha-1\.([1-9]\d{0,5})(?:\.[1-9]\d?)?\.apk$")          # "HeroGacha-1.12.apk", "HeroGacha-1.25.1.apk"
+FOLDER = re.compile(r"^1\.([1-9]\d{0,5})(?:\.[1-9]\d?)? \([\d-]+\)$")          # "1.12 (2026-12-27)"
 
 
 class Stop(Exception):
@@ -114,10 +118,26 @@ def missing():
     return out
 
 
+def last_note(place=PLACE):
+    try:
+        with open(place + "/android.json", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
 def newest():
-    """The highest build that was ever handed out, so that no number comes twice."""
+    """The highest build that was ever handed out, so that no number comes twice. A version's name holds the number of its build only up to 1.25; the note of the download server holds the true one."""
     names = [(p, f) for d, p in ((DRIVE + "/App versions", FOLDER), (PLACE, OURS)) if os.path.isdir(d) for f in os.listdir(d)]
-    return max((int(m[1]) for p, f in names if (m := p.match(f))), default=0)
+    return max([int(m[1]) for p, f in names if (m := p.match(f))] + [int(last_note().get("build", 0))], default=0)
+
+
+def following(last, point):
+    """The name after this one: 1.24 and 1.25.2 are followed by the next number, or with point by the next part of the same one."""
+    parts = [int(x) for x in last.split(".")]
+    if point:
+        return f"1.{parts[1]}.{parts[2] + 1 if len(parts) > 2 else 1}"
+    return f"1.{parts[1] + 1}"
 
 
 def fresh_copy(commit, version, notes):
@@ -145,14 +165,14 @@ def fresh_copy(commit, version, notes):
         f.write(notes)
 
 
-def unity():
+def unity(target="Android", method="Release.Batch", answer="result.txt", journal="apk.log"):
     """One Unity without a window, slower than everything else on this PC."""
-    result, log = COPY + "/Build/result.txt", COPY + "/Logs/apk.log"
+    result, log = f"{COPY}/Build/{answer}", f"{COPY}/Logs/{journal}"
     os.makedirs(COPY + "/Logs", exist_ok=True)
     if os.path.exists(result):
         os.remove(result)
     env = {**os.environ, "GRADLE_USER_HOME": "E:/JDK-SDK/Gradle"}
-    p = subprocess.Popen([EDITOR + "/Unity.exe", "-batchmode", "-projectPath", COPY, "-buildTarget", "Android", "-executeMethod", "Release.Batch", "-logFile", log],
+    p = subprocess.Popen([EDITOR + "/Unity.exe", "-batchmode", "-projectPath", COPY, "-buildTarget", target, "-executeMethod", method, "-logFile", log],
                          env=env, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
     try:
         p.wait(MINUTES * 60)
@@ -164,10 +184,22 @@ def unity():
         lines = open(log, encoding="utf-8", errors="replace").read().splitlines() if os.path.exists(log) else []
         found = [l for l in lines if re.search(r"error CS|Shader error|BuildFailedException|^Error|FAILURE:|What went wrong|OutOfMemory", l)]
         raise Stop(said + "\n" + "\n".join(dict.fromkeys(found[-15:])) + f"\nLog: {log}")
+    # A shader of the game that does not compile leaves a hole on the phone, and Unity builds on all the same.
+    bad = [l for l in open(log, encoding="utf-8", errors="replace").read().splitlines() if l.startswith("Shader error in 'Game/")]
+    need(not bad, "a shader of the game does not compile:\n" + "\n".join(dict.fromkeys(bad[:6])) + f"\nLog: {log}")
     return said
 
 
 def sign(raw, out):
+    """Packs the large parts anew with our own packers, so that a phone can rebuild this very file from a small update, aligns it again and signs it."""
+    with tempfile.TemporaryDirectory() as folder:
+        folder = folder.replace("\\", "/")
+        patch.java(folder, "repack", raw, folder + "/packed.apk")
+        run(TOOLS + "/zipalign.exe", "-f", "-P", "16", "4", folder + "/packed.apk", folder + "/aligned.apk")
+        signature(folder + "/aligned.apk", out)
+
+
+def signature(raw, out):
     run(JAVA, "-jar", TOOLS + "/lib/apksigner.jar", "sign", "--ks", KEY, "--ks-key-alias", "androiddebugkey", "--ks-pass", "pass:android", "--out", out, raw)
 
 
@@ -207,19 +239,42 @@ def publish(apk, version, notes, place=PLACE):
     file = f"HeroGacha-{version['name']}.apk"
     shutil.copyfile(apk, f"{place}/{file}.part")
     os.replace(f"{place}/{file}.part", f"{place}/{file}")
-    old = sorted((f for f in os.listdir(place) if OURS.match(f) and f != file), key=lambda f: -int(OURS.match(f)[1]))
+    last = last_note(place)          # it knows the build of every file it names
+    known = {int(b): f for b, f in {**last.get("older", {}), **({str(last["build"]): last["file"]} if "file" in last else {})}.items()}
+    older = [(b, f) for b, f in sorted(known.items(), reverse=True) if f != file and b != version["build"] and os.path.exists(f"{place}/{f}")][:KEEP - 1]
     note = {**version, "file": file, "size": os.path.getsize(f"{place}/{file}"), "sha256": sha256(f"{place}/{file}"), "notes": told(notes)[:TOLD],
-            "older": {OURS.match(f)[1]: f for f in old[:KEEP - 1]}}
+            "older": {str(b): f for b, f in older}}
     need(note["sha256"] == sha256(apk), "the copy differs from the file")
+    note["patches"] = small(place, version["name"], file, older[:FROM])
     with open(place + "/android.json.new", "w", encoding="utf-8", newline="\n") as f:
         json.dump(note, f, ensure_ascii=False)
     rename(place + "/android.json.new", place + "/android.json")          # the server may hold the old one for a moment
-    for f in old[KEEP - 1:]:
+    kept = {file, *(f for _, f in older)}
+    kept |= {p["file"] for p in note["patches"].values()}
+    for f in [f for f in os.listdir(place) if (OURS.match(f) or f.endswith((".patch", ".patch.part"))) and f not in kept]:
         try:
             os.remove(f"{place}/{f}")
         except PermissionError:          # a phone is loading it; it goes with the next release
             pass
     return note
+
+
+def small(place, name, file, older):
+    """The small updates from older versions to this one, each proven by rebuilding the file. A phone without one loads the whole file, so a fault here holds nothing up."""
+    out = {}
+    for build, old in older:
+        made = f"HeroGacha-{name}-from-{build}.patch"
+        try:
+            size = patch.make(f"{place}/{old}", f"{place}/{file}", f"{place}/{made}.part")
+            if size > WORTH_IT * os.path.getsize(f"{place}/{file}"):
+                os.remove(f"{place}/{made}.part")
+                continue
+            os.replace(f"{place}/{made}.part", f"{place}/{made}")
+            out[str(build)] = {"file": made, "size": size, "sha256": sha256(f"{place}/{made}")}
+            print(f"Small update from {old}: {size / 2**20:.1f} MB", flush=True)
+        except Exception as e:          # whatever it is: the release goes on with the whole file
+            print(f"WARNING: no small update from {old}: {type(e).__name__}: {e}", flush=True)
+    return out
 
 
 def rename(old, new):
@@ -281,7 +336,7 @@ def to_drive(apk, version, news):
         shutil.rmtree(part, ignore_errors=True)          # only what was made here a moment ago
         raise
     with open(part + "/What is new.txt", "w", encoding="utf-8", newline="\r\n") as f:
-        f.write(f"Hero Gacha {name}\n{today.tm_mday} {time.strftime('%B %Y', today)}\n\nWhat is new:\n" + "".join(f"\n{l[3:]}\n" if heading(l) else f"- {l}\n" for l in news))
+        f.write(f"Afterquiet {name}\n{today.tm_mday} {time.strftime('%B %Y', today)}\n\nWhat is new:\n" + "".join(f"\n{l[3:]}\n" if heading(l) else f"- {l}\n" for l in news))
     rename(part, folder)
     same(f"{folder}/HeroGacha-{name}.apk", apk)
     latest = DRIVE + "/Latest/HeroGacha.apk"
@@ -307,6 +362,10 @@ def outside():
         with ask(file, Range="bytes=100-199") as r:
             if r.status != 206 or len(r.read()) != 100:
                 return False, "it does not hand out pieces, a broken download would begin anew"
+        for build, small_one in list(note.get("patches", {}).items())[:1]:
+            with ask(f"{file}&from={int(build)}", "HEAD") as r:
+                if r.headers.get("Content-Length") != str(small_one["size"]):
+                    return False, "it does not hand out the small updates (server.py there is an older one: server.ps1 stop, then setup)"
         return True, f"version {note['name']}"
     except urllib.error.HTTPError as e:
         if e.code == 404 and e.read(100).strip() == b"no version yet":
@@ -341,8 +400,51 @@ def hand_out(signed, version, news, notes, home, said):
         print("The phones can load it." if good and what == f"version {version['name']}" else f"WARNING: the download address does not hand it out yet: {what}. The file is ready in {PLACE}.")
     elif trouble:
         print(f"WARNING: the phones are not told, {PLACE} could not be written: {trouble}")
-    git("commit", "-q", "-m", f"Version {version['name']}: {next(l for l in news if not heading(l))}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES, at=home)
+    git("commit", "-q", "-m", f"Version {version['name']}: {next(l for l in news if not heading(l))}\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>", "--", "version.json", NOTES, at=home)
     print(f"Version and patch notes are committed in {home}. Push main.")
+
+
+def pack(folder, out, top):
+    """The Windows folder as one zip. What Unity puts beside it for looking for faults stays here."""
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        for at, dirs, files in os.walk(folder):
+            dirs[:] = [d for d in dirs if not d.endswith(("_DoNotShip", "_ButDontShipItWithYourGame"))]
+            for f in files:
+                z.write(os.path.join(at, f), top + "/" + os.path.relpath(os.path.join(at, f), folder).replace("\\", "/"))
+    with zipfile.ZipFile(out) as z:
+        names = z.namelist()
+        need(z.testzip() is None, "the zip is damaged")
+    bad = [n for n in names if re.search(r"\.(fbx|vrm|vroid|pmx|psd|blend|log|cs|pdb|keystore)$|password", n, re.I)]
+    need(not bad, "must not be in the game: " + ", ".join(bad[:5]))
+    need(top + "/Afterquiet.exe" in names, "no program in the zip")
+
+
+def windows(version):
+    """Builds what lies in the second copy for Windows and puts the zip beside the APK of this version, and the newest again into Latest."""
+    there = DRIVE + "/App versions"
+    folder = next((f"{there}/{f}" for f in os.listdir(there) if FOLDER.match(f) and f.startswith(version["name"] + " (")), None)
+    need(folder, f"the drive has no folder of {version['name']}")
+    began = time.time()
+    said = unity("Win64", "Release.Windows", "result-windows.txt", "windows.log")
+    name, out = f"HeroGacha-{version['name']}-windows.zip", COPY + "/Build/HeroGacha-windows.zip"
+    pack(COPY + "/Build/Windows", out, f"Afterquiet {version['name']}")
+    copy_to(out, f"{folder}/{name}.part")
+    rename(f"{folder}/{name}.part", f"{folder}/{name}")
+    latest = DRIVE + "/Latest/HeroGacha-windows.zip"
+    copy_to(out, latest + ".part")
+    rename(latest + ".part", latest)
+    same(latest, out)
+    print(f"Windows {version['name']}: {os.path.getsize(out) / 2**20:.0f} MB, {(time.time() - began) / 60:.0f} min ({said})")
+    print(f"In the drive: {folder}/{name}\n              {latest}")
+
+
+def windows_again():
+    """The last version once more, for Windows. The game must be the very one that went out: only the build script may differ from the commit of that version."""
+    version, released = json.loads(git("show", "main:version.json")), git("log", "-1", "--format=%H", "main", "--", "version.json")
+    changed = git("diff", "--name-only", released, "main", "--", "Assets", "ProjectSettings", "Packages", ":(exclude)Assets/Editor/Release.cs")
+    need(not changed, f"main holds more than {version['name']}: " + ", ".join(changed.splitlines()[:8]))
+    fresh_copy(git("rev-parse", "main"), version, git("show", f"main:{NOTES}") + "\n")
+    windows(version)
 
 
 def version_in(folder):
@@ -350,11 +452,12 @@ def version_in(folder):
         return json.load(f)
 
 
-def deliver(news):
+def deliver(news, point):
     """A file that was built and signed, but did not reach the drive."""
     version, signed = version_in(COPY), COPY + "/Build/HeroGacha-signed.apk"
     build = max(version_in(HERE)["build"], newest()) + 1
-    need(version == {"build": build, "name": f"1.{build}"}, f"the last build is {version['name']}, but 1.{build} would be next")
+    name = following(version_in(HERE)["name"], point)
+    need(version == {"build": build, "name": name}, f"the last build is {version['name']}, but {name} (build {build}) would be next")
     commit = git("rev-parse", "HEAD", at=COPY)
     need(subprocess.run(["git", "-C", MAIN, "merge-base", "--is-ancestor", commit, "main"], capture_output=True).returncode == 0, f"the commit of the build, {commit[:7]}, is not in main")
     with open(COPY + "/Build/result.txt", encoding="utf-8") as f:
@@ -381,19 +484,25 @@ def main(args):
             print(f"No download address in {LINK}: the game of the next build would never ask for a newer one.")
         print("\n".join(out) if out else "Ready to ship.")
         return 1 if out else 0
+    if args == ["--windows"]:
+        need(free_memory() >= FREE_GB, f"only {free_memory():.1f} GB of memory free, {FREE_GB} are needed")
+        windows_again()
+        return 0
+    point = args[:1] == ["--point"]
+    args = args[1:] if point else args
     built = args[:1] == ["--deliver"]
     news = args[1:] if built else args
     lines = [a for a in news if not heading(a)]
     need(1 <= len(lines) <= 6 and all(0 < len(a) <= 120 and not a.startswith("-") for a in lines) and not any(set("<>\n") & set(a) for a in news),
          "say what is new in one to six lines of at most 120 letters, for players; headings (\"## Heroes\") do not count")
     if built:
-        deliver(news)
+        deliver(news, point)
         return 0
     out = missing()
     need(not out, "\n".join(out))
     commit = git("rev-parse", "HEAD")
     build = max(version_in(MAIN)["build"], newest()) + 1
-    version = {"build": build, "name": f"1.{build}"}
+    version = {"build": build, "name": following(version_in(MAIN)["name"], point)}
     print(f"Building {version['name']} from {commit[:7]}", flush=True)
     began = time.time()
     notes = with_notes(MAIN, version, news)
@@ -404,6 +513,10 @@ def main(args):
         os.remove(signed)
     sign(raw, signed)
     hand_out(signed, version, news, notes, MAIN, f"{(time.time() - began) / 60:.0f} min ({said})")
+    try:          # the phones have theirs already, so a fault here takes nothing back
+        windows(version)
+    except (Stop, OSError) as e:
+        print(f"WARNING: no Windows version of {version['name']}: {e}. Once it is mended: python Tools/release.py --windows")
     return 0
 
 

@@ -111,20 +111,21 @@ public class Crater : MonoBehaviour
     /// <summary>Builds the two meshes. The radius of the hole is 1. For every point:
     /// position: where it lies in the open crater (stones: its place on the stone); tangent: xyz where it lay in the whole floor (stones: speed of the throw), w seconds it waits (stones: how fast it turns);
     /// uv: x what it is (0 ground, 1 slab, 2 crack, 3 stone), y how much earth instead of paving, z how solid, w how much light reaches it (cracks: place across, -1..1);
-    /// uv2: xyz where a stone starts, w how much it glows (cracks: place along, 0..1).</summary>
+    /// uv2: xyz where a stone starts, w how much it glows (cracks: place along, 0..1);
+    /// uv3: the drawn line. Faces: x 0 at every edge .. 1 in the middle, y how thick the line is (0 none). The ground: x its ring, counted from the middle, y -1.</summary>
     public class Clay
     {
-        public readonly List<Vector3> v = new(), n = new(); public readonly List<Vector4> flat = new(), kind = new(), start = new(); public readonly List<int> tri = new(); readonly System.Random dice = new(23);
+        public readonly List<Vector3> v = new(), n = new(); public readonly List<Vector4> flat = new(), kind = new(), start = new(); public readonly List<Vector2> edge = new(); public readonly List<int> tri = new(); readonly System.Random dice = new(23);
         float R(float a, float b) => a + (float)dice.NextDouble() * (b - a);
 
-        int Put(Vector3 at, Vector3 up, Vector4 was, Vector4 what, Vector4 from) { v.Add(at); n.Add(up); flat.Add(was); kind.Add(what); start.Add(from); return v.Count - 1; }
+        int Put(Vector3 at, Vector3 up, Vector4 was, Vector4 what, Vector4 from, float x = 0, float line = 0) { edge.Add(new Vector2(x, line)); v.Add(at); n.Add(up); flat.Add(was); kind.Add(what); start.Add(from); return v.Count - 1; }
 
-        /// <summary>A flat face that looks away from the middle of its body.</summary>
-        void Face(Vector3 middle, Vector4 what, Vector3[] p, Vector4[] was, Vector4 from)
+        /// <summary>A flat face that looks away from the middle of its body, in triangles around a point in its middle, so that the shader knows how far every place is from the edge. line: how thick its edge is drawn.</summary>
+        void Face(Vector3 middle, Vector4 what, Vector3[] p, Vector4[] was, Vector4 from, float line)
         {
             var up = Vector3.zero; for (int i = 0; i < p.Length; i++) up += Vector3.Cross(p[i] - p[0], p[(i + 1) % p.Length] - p[0]); up = up.normalized; var mid = Vector3.zero; foreach (var q in p) mid += q / p.Length;
-            bool turned = Vector3.Dot(up, mid - middle) < 0; if (turned) up = -up; int f = v.Count; for (int i = 0; i < p.Length; i++) Put(p[i], up, was[i], what, from);
-            for (int i = 1; i + 1 < p.Length; i++) { tri.Add(f); tri.Add(turned ? f + i + 1 : f + i); tri.Add(turned ? f + i : f + i + 1); }
+            bool turned = Vector3.Dot(up, mid - middle) < 0; if (turned) up = -up; int f = v.Count, m = f + p.Length; var rest = Vector4.zero; for (int i = 0; i < p.Length; i++) { Put(p[i], up, was[i], what, from, 0, line); rest += was[i] / p.Length; } Put(mid, up, rest, what, from, 1, line);
+            for (int i = 0; i < p.Length; i++) { int j = (i + 1) % p.Length; tri.Add(m); tri.Add(f + (turned ? j : i)); tri.Add(f + (turned ? i : j)); }
         }
 
         // The profile from the middle outwards: radius, height, share of earth, solid, light, glow, seconds it waits.
@@ -182,7 +183,7 @@ public class Crater : MonoBehaviour
                 for (int k = 0; k < m; k++)
                 {
                     int l = (i + w - 1) % w, r = (i + 1) % w; var across = p[r * m + k] - p[l * m + k]; var out_ = p[i * m + Mathf.Min(m - 1, k + 1)] - p[i * m + Mathf.Max(0, k - 1)]; var up = k == 0 ? Vector3.up : Vector3.Cross(across, out_).normalized; if (up.y < 0) up = -up;
-                    var q = p[i * m + k]; var s = Rows[k]; c.Put(q, up, new Vector4(q.x, 0, q.z, s[6]), new Vector4(0, s[2], s[3], s[4]), new Vector4(0, 0, 0, s[5]));
+                    var q = p[i * m + k]; var s = Rows[k]; c.Put(q, up, new Vector4(q.x, 0, q.z, s[6]), new Vector4(0, s[2], s[3], s[4]), new Vector4(0, 0, 0, s[5]), k, -1);
                 }
             // far fields first, so the near lip covers what lies behind it
             var fields = new List<(float z, int q)>(); for (int i = 0; i < w; i++) for (int k = 0; k < m - 1; k++) { int q = i * m + k; fields.Add((-(p[q].z + p[q + 1].z + p[q + m].z + p[q + m + 1].z), q)); } fields.Sort();
@@ -210,7 +211,7 @@ public class Crater : MonoBehaviour
                 var out_ = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var x = new Vector3(-out_.z, 0, out_.x); const int e = 6; var top = new Vector3[e]; var low = new Vector3[e]; var was = new Vector4[e]; var none = new Vector4[e]; float s = Mathf.Sin(tilt), k = Mathf.Cos(tilt), skew = c.R(-.10f, .10f), hinge = l / 2;
                 for (int i = 0; i < e; i++)
                 {
-                    float b = (i + .5f + c.R(-.16f, .16f)) * Mathf.PI * 2 / e, big = c.R(.88f, 1.10f), u = Mathf.Cos(b) * l * .56f * big, t = Mathf.Sin(b) * wide * .56f * big; was[i] = none[i] = out_ * (r + u) + x * t; was[i].w = none[i].w = wait;
+                    float b = (i + .5f + c.R(-.34f, .34f)) * Mathf.PI * 2 / e, big = c.R(.78f, 1.16f), u = Mathf.Cos(b) * l * .56f * big, t = Mathf.Sin(b) * wide * .56f * big; was[i] = none[i] = out_ * (r + u) + x * t; was[i].w = none[i].w = wait;
                     // turned around its outer edge (or around the inner one if it slides down)
                     float turn = tilt > 0 ? hinge : -hinge * .2f, d = u - turn; Vector3 P(float h) => out_ * (r + turn + d * k + h * s) + x * t + Vector3.up * (lift - d * s + h * k + t * skew); top[i] = P(0); low[i] = P(-thick);
                     if (tilt > 0) { top[i].y = Mathf.Max(top[i].y, .012f); low[i].y = Mathf.Max(low[i].y, 0); }
@@ -219,9 +220,9 @@ public class Crater : MonoBehaviour
                 {
                     var mid = Vector3.zero; foreach (var q in top) mid += q / e; mid -= Vector3.up * thick * .5f; float tone = c.R(.84f, 1.12f), glow = r < 1.5f ? .55f : .1f;
                     // its shadow on the ground, then the sides, then the paving on top
-                    if (tilt > 0) { var dark = new Vector3[e]; var foot = Vector3.zero; foreach (var q in low) foot += q / e; for (int i = 0; i < e; i++) { dark[i] = foot + (low[i] - foot) * 1.22f + new Vector3(.03f, 0, -.035f); dark[i].y = .002f; } c.Face(Vector3.down, new Vector4(0, 1, .55f, .12f), dark, was, default); }
-                    for (int i = 0; i < e; i++) { int j = (i + 1) % e; c.Face(mid, new Vector4(1, .45f, 1, .50f), new[] { top[i], top[j], low[j], low[i] }, new[] { was[i], was[j], none[j], none[i] }, new Vector4(0, 0, 0, glow)); }
-                    c.Face(mid, new Vector4(1, 0, 1, tone), top, was, default);
+                    if (tilt > 0) { var dark = new Vector3[e]; var foot = Vector3.zero; foreach (var q in low) foot += q / e; for (int i = 0; i < e; i++) { dark[i] = foot + (low[i] - foot) * 1.22f + new Vector3(.03f, 0, -.035f); dark[i].y = .002f; } c.Face(Vector3.down, new Vector4(0, 1, .55f, .12f), dark, was, default, 0); }
+                    for (int i = 0; i < e; i++) { int j = (i + 1) % e; c.Face(mid, new Vector4(1, .45f, 1, .50f), new[] { top[i], top[j], low[j], low[i] }, new[] { was[i], was[j], none[j], none[i] }, new Vector4(0, 0, 0, glow), .8f); }
+                    c.Face(mid, new Vector4(1, 0, 1, tone), top, was, default, 1.5f);
                 }));
             }
             for (int i = 0; i < 12; i++)
@@ -241,7 +242,7 @@ public class Crater : MonoBehaviour
             var q = new Vector3[8]; float ca = Mathf.Cos(R(0, 6)), sa = Mathf.Sin(R(0, 6)); var size = new Vector3(R(.75f, 1.2f), R(.5f, .8f), R(.7f, 1.1f)) * big; float norm = Mathf.Sqrt(ca * ca + sa * sa) + .001f; ca /= norm; sa /= norm;
             for (int i = 0; i < 8; i++) { var d = new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1); d = Vector3.Scale(d, size) * R(.72f, 1.05f); if (d.y > 0) { d.x *= .78f; d.z *= .78f; } q[i] = (flies ? Vector3.zero : at) + new Vector3(d.x * ca - d.z * sa, d.y, d.x * sa + d.z * ca); }
             var mid = flies ? Vector3.zero : at; var f = new[] { 0, 1, 3, 2, 4, 5, 7, 6, 0, 1, 5, 4, 2, 3, 7, 6, 0, 2, 6, 4, 1, 3, 7, 5 }; Vector4 was = flies ? speed : new Vector4(from.x, 0, from.z, wait), begin = flies ? new Vector4(from.x, from.y, from.z, glow) : new Vector4(0, 0, 0, glow);
-            for (int i = 0; i < 24; i += 4) Face(mid, what, new[] { q[f[i]], q[f[i + 1]], q[f[i + 2]], q[f[i + 3]] }, new[] { was, was, was, was }, begin);
+            for (int i = 0; i < 24; i += 4) Face(mid, what, new[] { q[f[i]], q[f[i + 1]], q[f[i + 2]], q[f[i + 3]] }, new[] { was, was, was, was }, begin, 1);
         }
 
         /// <summary>Stones that are thrown: a few heavy ones, many small. The small ones fly further.</summary>
@@ -265,7 +266,7 @@ public class Crater : MonoBehaviour
 
         public Mesh Make(string name)
         {
-            var m = new Mesh { name = name }; m.SetVertices(v); m.SetNormals(n); m.SetTangents(flat); m.SetUVs(0, kind); m.SetUVs(1, start); m.SetTriangles(tri, 0); m.bounds = new Bounds(Vector3.up * .5f, new Vector3(5.4f, 2.4f, 5.4f)); m.UploadMeshData(true); return m;
+            var m = new Mesh { name = name }; m.SetVertices(v); m.SetNormals(n); m.SetTangents(flat); m.SetUVs(0, kind); m.SetUVs(1, start); m.SetUVs(2, edge); m.SetTriangles(tri, 0); m.bounds = new Bounds(Vector3.up * .5f, new Vector3(5.4f, 2.4f, 5.4f)); m.UploadMeshData(true); return m;
         }
     }
 }

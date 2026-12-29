@@ -69,7 +69,7 @@ public static class Chibi
             var bones = new HashSet<Transform>();
             foreach (var b in skins.SelectMany(r => r.bones).Where(b => b)) for (var t = b; t && t != go.transform; t = t.parent) bones.Add(t);
             var known = new Dictionary<Transform, HumanBodyBones>();
-            for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++) if (body.GetBoneTransform(b) is var t && t) known[t] = b;
+            for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++) if (body.GetBoneTransform(b) is var t && t) { known[t] = b; for (var up = t; up && up != go.transform; up = up.parent) bones.Add(up); }          // under a long robe nothing hangs on the feet, but the body stands on them
             var hips = body.GetBoneTransform(HumanBodyBones.Hips);
             var foot = body.GetBoneTransform(HumanBodyBones.LeftFoot);
 

@@ -7,7 +7,7 @@ public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter }
 public enum Band { Close, Med, Long }
 
 /// <summary>The base stats (owner, 28 December 2026, Design/STATS.md): one row for each class, and every hero of a class reads its row. No hero has numbers of its own here; skills keep theirs.
-/// health. defense: a number n stops n / (n + 100) of a hit, not of burn or poison. attack: damage a second of the plain attack, as a part of the middle one. dodge and block: chance for each hit. pierce: part of the other one's defense number that does not count. healing: what its heals are multiplied with.</summary>
+/// health. defense: a number n stops n / (n + 100) of a hit, not of burn or bleed. attack: damage a second of the plain attack, as a part of the middle one. dodge and block: chance for each hit. pierce: part of the other one's defense number that does not count. healing: what its heals are multiplied with.</summary>
 public readonly struct Stats
 {
     public const float LowHealth = 90, MedHealth = 120, HighHealth = 190;
@@ -49,30 +49,31 @@ public readonly struct Stats
 public class Skill { public string name, tag, text, icon; public int art; public bool auto, afar; }
 
 /// <summary>Everything that makes a class. The owner's rule: every hero shows one skill with a short waiting time and one ultimate that costs mana, and has two passives; the plain attack does not count as a skill. Besides that every class has a passive of its own that fits how it fights (Own; Last Ember for the warrior, Gentle Flame for the healer). The page of the hero tells it.
-/// The warrior (Lin) and the healer (Celeste, Design/celeste/CELESTE.md) are designed. The other five are drafts that are not in the game: wait for the owner's design.</summary>
+/// The warrior (Lin), the healer (Celeste, Design/celeste/CELESTE.md) and the assassin (Lielle, Design/LIELLE.md; offered to the player with her own body: Amounts.Lielle) are designed. Evamor takes the place of the supporter with kits of her own. The other four are drafts that are not in the game: wait for the owner's design.</summary>
 public class Kit
 {
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
-    public enum Second { Dome, Slip, Leap, Sanctuary, Song }
+    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit }
     public Job job; public Role role; public string about;
-    public float might = 1, pace = 5.6f, interval = .85f, rest = 9, charge = 20, impact, mend;       // might: strength of the class's own skills, not of its plain attack; charge: seconds until the ultimate is full; impact: so hard a plain shot counts against a defence, this many / 9 usual blows; mend: part of the full health that comes back every second, before the healing of the class
+    public float might = 1, pace = 5.6f, interval = .85f, rest = 9, charge = 46, impact, mend;       // might: strength of the class's own skills, not of its plain attack; charge: seconds until the ultimate is full; impact: so hard a plain shot counts against a defence, this many / 9 usual blows; mend: part of the full health that comes back every second, before the healing of the class
     // The base stats of the class, out of its row (Stats).
     public Stats Stat => Stats.Of(job);
-    public float health => Stat.health; public float defense => Stat.defense; public float pierce => Stat.pierce; public float healing => Stat.healing; public float attack => Stat.attack;
+    public float health => life > 0 ? life : Stat.health; public float life, strike = 1, more, far;          // of one body of Evamor: its own health; its plain attack times this; block on top of the class; metres its attack reaches
+    public float defense => Stat.defense; public float pierce => Stat.pierce; public float healing => Stat.healing; public float attack => Stat.attack * strike;
     /// <summary>The part of a hit that comes through the defense of the class.</summary>
     public float soak => Stats.Passes(defense, 0);
     /// <summary>The front angle of the block of this class. A passive that widens it adds here; none does today.</summary>
     public float angle => Stat.angle;
     /// <summary>Chance to evade and to block a hit: what every hero of the class has, and for the warrior Ember Step on top (owner: "lin add more on top").</summary>
-    public float evade => Stat.dodge + (job == Job.Warrior ? StepEvade : 0); public float block => Stat.block + (job == Job.Warrior ? StepBlock : 0);
-    public const float StepEvade = .30f, StepBlock = .05f;
-    public float reach => Stat.Range;
+    public float evade => Stat.dodge + (job == Job.Warrior ? StepEvade : second == Second.Pierce ? Hero.DodgePlus : 0); public float block => Stat.block + more + (job == Job.Warrior ? StepBlock : 0);
+    public const float StepEvade = .15f, StepBlock = .05f;
+    public float reach => far > 0 ? far : Stat.Range;
     /// <summary>The plain attack, so that damage a second follows the attack of the class whatever its pace: what the blows of the chain are multiplied with, and the damage of one shot.</summary>
     public float blow => attack * interval / Stats.MiddlePace; public float shot => Far ? Stats.MiddleBlow * blow : 0;
-    /// <summary>Passive of the warrior, Last Ember: so much more damage dealt and so much less taken once the health is down to the share EmberFull. Above that it grows evenly from nothing at full health.</summary>
-    public const float EmberMight = .40f, EmberGuard = .40f, EmberFull = .20f;
+    /// <summary>Passive of the warrior, Last Ember: so many stacks of attack and of defense once the health is down to the share EmberFull. Above that it grows evenly from nothing at full health.</summary>
+    public const float EmberFull = .20f; public const int EmberAttack = 40, EmberDefense = 40;
     /// <summary>The same passive: this part of the damage dealt comes back as health once it is fully awake, less above that.</summary>
     public const float EmberLeech = .20f;
     /// <summary>How far the passive of the class is awake at this share of the health: 0 to 1, always 0 for the other classes.</summary>
@@ -82,49 +83,66 @@ public class Kit
     /// <summary>The name of the hero who fights in this class.</summary>
     public string hero = "Lin";
     public Second second; public Skill[] skills;       // passive, skill, passive, ultimate
-    public Skill Own;                                  // the passive of the class, null while it has none
-    public Skill Active => skills[1]; public Skill Ultimate => skills[3]; public Skill First => skills[0]; public Skill Other => skills[2];
+    public Skill Own, Second_;                         // the passive of the class, null while it has none; the second ultimate, only of the true forms of Evamor
+    public Skill Active => skills[1]; public Skill Ultimate => skills[3]; public Skill Ultimate2 => Second_; /// <summary>She has a skill with a waiting time. Evamor has none.</summary>
+    public bool Cools => second != Second.Spirit;
+    public Skill First => skills[0]; public Skill Other => skills[2];
     public bool Far => role != Role.Melee;
-    public string Name => job.ToString();
+    public string Name => second == Second.Spirit ? "Twinsoul" : job.ToString();          // the class as the player reads it
 
     static Skill S(string name, string tag, string icon, string text) => new() { name = name, tag = tag, icon = icon, text = text, art = icon switch { "dome" => 0, "dragon" => 1, "fist" => 2, _ => 3 }, auto = icon is "dome" };
     static Skill Hers(int i, string icon) { var t = Celeste.Texts[i]; return S(t.name, t.tag, icon, t.text); }
 
+    // Evamor (HeroTwins.cs, HeroForms.cs): one kit for each body and form. The names and texts are the UI writer's (Design/EVAMOR2_WORDS.md). Everything she can be told to do is an ultimate; the place of the skill holds a passive, in a true form that of the class.
+    static readonly Skill breath = S("Shared Breath", "Passive", "heart", "[on:When one sister is hurt:] the other takes [n:@bondpart%] of it too.\n[dim:This cannot bring her down.]\nBoth have [n:@bondleech%] [leech:life steal].\n[on:On heal or life steal:] the other gets [n:@bondshare%] of it too.\n[on:When one sister falls:] the other takes her true form, with full health.\n[on:On revive:] both are sisters again."), descent = S("Descent", "Passive", "light", "[on:On taking this shape:] rise high and slam down: [n:@descentdamage damage] and [stun:stun] for [n:@descentstun s] to enemies [area m=@descentwide:around her].\n[on:After @spearfor s:] change to the bow. Dash behind your team, [hidden:invisible] and [safe:invulnerable], and rain [n:@rainvolleys] volleys of [n:@raindamage damage] on the largest group.\n[on:After @bowfor s:] back to the spear."), wings = S("Under Her Wings", "Ultimate", "wall", "[on:All heroes:] [safe:invulnerable] for [n:@wingstime s]."), star = S("Falling Star", "Ultimate", "storm", "A spear of light falls on a place up to [range:@starfar m] away.\n[on:Within @starcore m:] [n:@starcoredamage damage].\n[on:Up to @starwide m:] [n:@stardamage damage].\n[on:Both:] [stun:stun] for [n:@starstun s].");
+    static readonly Skill[]
+        eva = { S("Unseen Step", "Passive", "step", "[on:While dashing:] [hidden:invisible], [safe:invulnerable] and [immune:immune] to [cc:crowd control].\n[on:After a dash:] [n:+@stepstacks] [atkup:attack stacks] and [n:+@stephaste%] [speed:attack speed] for [n:@steptime s]."), breath, S("Turned Blade", "Passive", "guard", "[n:@parry%] chance to [parry:parry] a blow by hand.\n[on:After a parry:] [stun:stun] the attacker for [n:@parrystun s]. It gets [n:-@parrystacks] [defdown:defense stacks] for [n:@parrytime s].\nDash behind it, [safe:invulnerable], for [n:@parrydamage damage] to a [point:weak point], and [down:knock it down]."), S("Black Veil", "Ultimate", "vanish", "Dash to the enemy with the most others around it and hold it for [n:@veilhold s].\nMor is [safe:invulnerable] and [immune:immune] to [cc:crowd control] while she shoots [n:@veilvolleys] volleys there.\n[on:First volley:] black smoke [area m=@veilwide:around it] for [n:@veiltime s]. Enemies in it move [n:@veilslow%] slower and cannot [evade:evade] or [block:block].\n[on:Each later volley:] [n:@veildamage damage] to all enemies in the smoke.") },
+        mor = { S("Follow My Arrow", "Passive", "arrow", "[on:After every @markevery shots:] the next one marks.\n[on:The marked enemy:] [n:-@markstacks] [defdown:defense stacks] for [n:@marktime s].\n[on:Eva:] break free of every state and dash to it."), breath, S("Slip Away", "Passive", "leap", "[on:When an enemy reaches her:] dash to the safest place within [n:@slipfar m], [hidden:invisible] and [safe:invulnerable].\nThen [n:+@sliphaste%] [speed:attack speed] for [n:@sliptime s].\n[on:While this dash is ready:] [n:+@slipstacks] [atkup:attack stacks].\n[dim:Once every @sliprest s.]"), S("Call Her Down", "Ultimate", "rebirth", "Mark a place up to [range:@callfar m] away with a dark arrow. Eva takes the angel's shape, flies up and comes down there.\n[on:On landing:] [n:@calldamage damage] to enemies [area m=@callwide:around the mark]. [push:Push back] and [stun:stun] for [n:@callstun s].\nThen Eva is herself again.") },
+        wolf = { S("Red Trail", "Passive", "fangs", "[on:On hit:] add [n:@trailbleed] [bleed:bleed stack].\n[on:Against a bleeding enemy:] [n:@trailleech%] [leech:life steal]."), S("Black Fang", "Assassin passive", "power", "[n:@often%] chance of a [crit:critical hit].\n[on:On a hit that is not critical:] [n:+@edgegain%] critical damage for the next hits.\n[on:On a critical hit:] lose this bonus."), S("Made of Smoke", "Passive", "vanish", "[n:@smokeevade%] [evade:evade] chance, [n:+@smokerise%] for every second since her last evade, at most [n:@smokemost%].\n[on:After an evade:] turn to smoke, [safe:invulnerable], and take shape at the enemy with the [weak:lowest health]. [down:Knock it down] and add [n:@smokebleed] [bleed:bleed stacks]."), S("Moonless Night", "Ultimate", "hunt", "Appear behind each bleeding enemy and strike it once for every [n:@huntper] bleed stacks on it, at least once.\n[on:Each strike:] [n:@huntdamage damage] and [n:@huntbleed] [bleed:bleed stacks].\nUp to [n:@huntmost] strikes. [safe:Invulnerable] until the last one.\n[dim:Needs a bleeding enemy.]") },
+        spear = { descent, S("Steady Shield", "Knight passive", "guard", "[on:After a block:] [n:+@steadystacks] [defup:defense stacks] for [n:@steadytime s]."), S("Guarding Light", "Passive", "taunt", "[n:+@guardblock%] [block:block] chance.\n[on:Enemy within @guardfar m, none in reach:] dash in behind the shield: [mini:mini stun]. Enemies [near m=@guardwide:nearby] fight only her for [n:@guardtaunt s].\n[on:After every @guardevery hits:] the next blow hits all enemies before her."), wings },
+        bow = { descent, S("Long Aim", "Ranger passive", "eye", "[on:On a hit from farther than @aimfar m:] [n:+@aimmore%] damage."), S("Far Light", "Passive", "eye", "[n:+@farstacks] [atkup:attack stacks].\n[on:After every @farevery hits:] the next is an arrow of light through every enemy in its line.\nEnemies cannot choose her as a target while another hero of the team stands."), wings };
+
     static readonly Kit[] all =
     {
-        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", rest = 7, second = Second.Dome, art = "lin", faces = 5, skills = new[] {
-            S("Rising Flame", "Passive", "fist", "[on:On hit:] 1 stack: [n:+@haste%] [speed:attack speed] and [n:+@might%] [more:damage].\nUp to [n:@most] [stacks:stacks]. All are lost after [n:@fresh s] without a hit.\n[on:Every @burnevery basic hits:] add [n:@hitburn] [burn:burn stack]."),
+        new() { job = Job.Warrior, role = Role.Melee, about = "Gets faster and stronger with every hit.", rest = 10, second = Second.Dome, art = "lin", faces = 5, skills = new[] {
+            S("Rising Flame", "Passive", "fist", "[on:On hit:] [n:+@might] [atkup:attack stacks] and [n:+@haste%] [speed:attack speed], up to [n:@most] times.\nAll are lost after [n:@fresh s] without a hit.\n[on:Every @burnevery basic hits:] add [n:@hitburn] [burn:burn stack]."),
             S("Fire Dome", "Skill", "dome", "[on:Before a hit:] a dome with a [barrier:barrier] of [n:@barrier] for up to [n:@dometime s].\n[push:Push back] the enemies inside and melee attackers.\n[deflect:Deflect] shots.\n[immune:Immune] to [cc:crowd control].\n[on:On break:] [n:@domeblast damage] and [n:@domeburn] [burn:burn stacks] to [near m=@domeblastwide:nearby enemies].\n[on:When the dome ends:] [heal:heal] [n:@domeheal health/sec] for [n:@domeseconds s]."),
             S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade] and [n:@block%] [block:block] chance.\n[on:After a block:] [n:@punch damage] and [n:@fistburn] [burn:burn stack] to all enemies in front.\n[on:After an evade:] [n:@point damage] and [n:@pointburn] [burn:burn stacks] to a [point:weak point] within [n:@pointfar m].\n[dim:After a counter lands, the same one waits @counterrest s.]"),
             S("Dragon Flame", "Ultimate", "dragon", "Leap up to [range:@leap m] to the largest group of enemies.\n[on:On landing, within @core m:] [n:@slam damage] and [down:knock down].\n[on:Up to @cyclone m:] [n:@slamouter damage], [push:push back] and [down:knock down].\n[on:Both areas:] [stun:stun] for [n:@slamstun s] and add [n:@slamlevel] [burn:burn level]: [n:@flame damage/sec] for [n:@burnlasts s].") },
-            Own = S("Last Ember", "Warrior passive", "burn", "[on:As her health drops:] up to [n:+@embermight%] [more:damage], [n:-@emberguard%] [less:damage taken] and [n:+@leech%] [leech:life steal].\n[dim:Full strength at @emberfull% health.]") },
-        new() { job = Job.Knight, role = Role.Melee, about = "Stands in front and takes the hits.", might = .75f, pace = 5, interval = 1.05f, rest = 7, charge = 22, second = Second.Dome, skills = new[] {
+            Own = S("Last Ember", "Warrior passive", "burn", "[on:As her health drops:] up to [n:+@embermight] [atkup:attack stacks], [n:+@emberguard] [defup:defense stacks] and [n:+@leech%] [leech:life steal].\n[dim:Full strength at @emberfull% health.]") },
+        new() { job = Job.Knight, role = Role.Melee, about = "Stands in front and takes the hits.", might = .75f, pace = 5, interval = 1.05f, rest = 7, charge = 50, second = Second.Dome, skills = new[] {
             S("Guard Breaker", "Attack", "hammer", "Slow attacks.\n[on:On hit:] [heal:heal] [n:@knightheal health]."),
             S("Fire Dome", "Skill", "dome", "[on:Before hit:] dome for up to [n:@dometime s]. [block:Block] all hits, [deflect:deflect] shots.\n[push:Push back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[stun:Stun] melee attackers for [n:@domestun s]."),
-            S("Challenge", "Passive", "taunt", "Enemies prefer to attack the knight.\n[n:-@guard%] [less:damage taken]."),
-            S("Dragon Wall", "Ultimate", "wall", "[n:@wallslam damage] to enemies [area m=@wallarea:around the impact]. [stun:Stun] for [n:@slamstun s].\n[on:All heroes:] [n:-@wallguard%] [less:damage taken] for [n:@walltime s].") } },
-        new() { job = Job.Assassin, role = Role.Melee, about = "Hunts the weakest enemy in the back.", might = 1.05f, pace = 6.6f, interval = .62f, rest = 8, charge = 18, often = .25f, times = 2, second = Second.Slip, skills = new[] {
-            S("Twin Fangs", "Attack", "fangs", "Very fast attacks. Back row first.\n[n:@often%] chance of a [crit:critical hit]: [n:@times] times the damage."),
-            S("Vanish", "Skill", "vanish", "[on:Before hit:] [evade:evade] it."),
-            S("Ember Step", "Passive", "step", "[n:@evade%] [evade:evade] chance.\n[on:After evade:] [counter:counter] for [n:@fist damage] to all enemies in the way. [stun:Stun] the attacker for [n:@fiststun s]."),
-            S("Burning Hunt", "Ultimate", "hunt", "Jump from enemy to enemy.\n[n:@strikes] strikes.") } },
-        new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", might = 1.1f, pace = 4.8f, interval = 1.35f, impact = 13, flame = 3, rest = 13, charge = 22, second = Second.Dome, skills = new[] {
+            S("Challenge", "Passive", "taunt", "Enemies prefer to attack the knight.\nStops [n:@guard%] of every hit."),
+            S("Dragon Wall", "Ultimate", "wall", "[n:@wallslam damage] to enemies [area m=@wallarea:around the impact]. [stun:Stun] for [n:@slamstun s].\n[on:All heroes:] [n:+@wallguard] [defup:defense stacks] for [n:@walltime s].") } },
+        new() { job = Job.Assassin, role = Role.Melee, about = "Slips behind an enemy, makes it bleed, then lowers its defense.", hero = "Lielle", art = Amounts.Lielle ? "lielle" : null, might = 1, pace = 6.6f, interval = .62f, rest = 6, charge = 35, often = Often + Hero.EdgeOften, times = Times, second = Second.Pierce, skills = new[] {
+            S("Like Water", "Passive", "step", "[n:@evade%] [evade:evade] chance.\n[on:After an evade:] [n:+@fleethaste%] [speed:attack speed] and [n:+@fleetpace%] movement speed for [n:@fleettime s].\n[on:Every @bleedevery basic hits:] add [n:@bleedhit] [bleed:bleed stack]."),
+            S("Silent Current", "Skill", "vanish", "Dash behind a target up to [n:@piercefar m] away and hit a [point:weak point]: [n:@stab damage].\n[on:On hit:] [silence:silence] for [n:@silencelasts s] and add [n:@piercebleed] [bleed:bleed stack].\n[on:During the dash:] [safe:invulnerable]."),
+            S("Broken Trust", "Passive", "fangs", "[on:On a hit against @bleeduses or more bleed stacks:] use up all [bleed:bleed] for a [crit:critical hit], at least as strong as her strongest basic attack.\n[n:-@breakcut] [defdown:defense stacks] on the enemy for [n:@breaklasts s].\n[on:When an enemy falls to her or her bleed:] [heal:heal] [n:@preymend%] health, and her skill is ready [n:@preyrest s] sooner."),
+            S("Parting Smile", "Ultimate", "hunt", "Leave the current fight and appear behind the enemy with the [weak:lowest health].\n[on:On hit:] [n:@execute damage] and [n:@fallbleed] [bleed:bleed stack].\n[on:Against a ranged enemy:] always a [crit:critical hit].") },
+            Own = S("Gathering Tide", "Assassin passive", "power", "[n:@often%] chance of a [crit:critical hit].\n[on:On a hit that is not critical:] [n:+@edgegain%] critical damage for the next hits.\n[on:On a critical hit:] lose this bonus.") },
+        new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", might = 1.1f, pace = 4.8f, interval = 1.35f, impact = 13, flame = 3, rest = 13, charge = 50, second = Second.Dome, skills = new[] {
             S("Fireball", "Attack", "ball", "[n:@shot damage] to enemies [area m=@ballwide:around the impact], [range:from afar]."),
             S("Fire Dome", "Skill", "dome", "[on:Before hit:] dome for up to [n:@dometime s]. [block:Block] all hits, [deflect:deflect] shots.\n[push:Push back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[stun:Stun] melee attackers for [n:@domestun s]."),
             S("Kindle", "Passive", "burn", "[on:On hit:] [n:@ballstacks] [burn:burn stacks].\n[burn:Burn level]: [n:@flame damage/sec] for [n:@burnlasts s]."),
             S("Rain of Fire", "Ultimate", "rain", "[n:@rainballs] fireballs on the enemies.\n[on:Each:] damage and [n:@rainstacks] [burn:burn stacks] to enemies [area m=@rainwide:around the impact].") } },
-        new() { job = Job.Ranger, role = Role.Range, about = "Quick shots, keeps a distance.", might = .95f, pace = 5.8f, interval = .70f, impact = 7, rest = 5, charge = 19, second = Second.Leap, skills = new[] {
+        new() { job = Job.Ranger, role = Role.Range, about = "Quick shots, keeps a distance.", might = .95f, pace = 5.8f, interval = .70f, impact = 7, rest = 5, charge = 44, second = Second.Leap, skills = new[] {
             S("Fire Arrows", "Attack", "arrow", "Fast attacks [range:from afar].\n[n:@shot damage]."),
             S("Leap Back", "Skill", "leap", "[on:Enemy close:] leap away. Cannot be hit during the leap."),
             S("Keen Eye", "Passive", "eye", "[on:Every @sharp arrows:] deal [n:@sharptimes] times the damage."),
             S("Arrow Storm", "Ultimate", "storm", "[n:@fans] times [n:@fan] arrows.\nPierce all enemies in the way.") } },
-        new() { job = Job.Healer, role = Role.Support, about = "Heals and protects the team.", hero = "Celestia", might = .55f, pace = 5, interval = 1.2f, impact = 9, mend = .02f, rest = Celeste.SanctuaryRest, charge = 26, second = Second.Sanctuary, art = "celeste", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
-        new() { job = Job.Supporter, role = Role.Support, about = "Makes the whole team stronger.", might = .65f, pace = 5.2f, interval = 1.05f, impact = 9, rest = 9, charge = 24, second = Second.Song, skills = new[] {
-            S("Spark", "Attack", "spark", "[n:@shot damage], [range:from afar]."),
-            S("War Song", "Skill", "song", "[on:Enemy near:] [n:+@songhaste%] [speed:attack speed] for all heroes for [n:@songtime s]."),
-            S("Inner Fire", "Passive", "inner", "Fill [mana:mana] of all heroes [n:@inner%] faster."),
-            S("Dragon Blessing", "Ultimate", "bless", "[on:All heroes:] [n:+@blesshaste%] [speed:attack speed], [n:+@blessmight%] [more:damage] for [n:@blesstime s].") } },
+        new() { job = Job.Healer, role = Role.Support, about = "Heals and protects the team.", hero = "Celestia", might = .55f, pace = 5, interval = 1.2f, impact = 9, mend = .02f, rest = Celeste.SanctuaryRest, charge = 56, second = Second.Sanctuary, art = "celeste", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
+        // Evamor as the pages show her: one hero, for now with the skills of Eva. In the fight each of the two has a kit of her own, see below.
+        new() { job = Job.Supporter, role = Role.Support, about = "Two sisters who fight as one.", hero = "Evamor", art = Amounts.Evamor ? "evamor" : null, pace = 5.6f, interval = .70f, impact = 7, rest = 8, charge = 50, second = Second.Spirit, skills = eva },
     };
+
+    /// <summary>Evamor in the fight: one kit for each of the two sisters, and one for each true form.</summary>
+    public static readonly Kit
+        EvaPair = new() { job = Job.Assassin, role = Role.Melee, hero = "Evamor", life = 85, pace = 6.2f, interval = .85f, charge = 50, second = Second.Spirit, skills = eva },
+        MorPair = new() { job = Job.Ranger, role = Role.Range, hero = "Evamor", life = 35, pace = 5.6f, interval = .70f, impact = 7, charge = 50, second = Second.Spirit, skills = mor },
+        Wolf = new() { job = Job.Assassin, role = Role.Melee, hero = "Mor", life = 130, pace = 6.8f, interval = .70f, charge = 40, often = Often + Hero.EdgeOften, second = Second.Spirit, skills = wolf, Second_ = S("Howl of Grief", "Ultimate", "burn", "[n:@howlbleed] [bleed:bleed stacks] to enemies [area m=@howlwide:around her]. They get [n:-@howlstacks] [atkdown:attack stacks] for [n:@howltime s].\n[on:All heroes:] [n:+@howlleech%] [leech:life steal] for [n:@howltime s].") },
+        Spear = new() { job = Job.Knight, role = Role.Melee, hero = "Eva", life = 170, more = Hero.GuardBlock, pace = 5.4f, interval = 1.05f, charge = 45, second = Second.Spirit, skills = spear, Second_ = star },
+        Bow = new() { job = Job.Ranger, role = Role.Range, hero = "Eva", life = 170, far = 8, pace = 5.6f, interval = .80f, impact = 7, charge = 45, second = Second.Spirit, skills = bow, Second_ = star };
 
     public static Kit Of(Job j) => all[(int)j];
 }

@@ -9,7 +9,7 @@ public partial class Hud
 {
     /// <summary>Seconds a page needs to come or to go; the same after the scene was loaded anew, from a light page straight into the dark fight; and seconds until another weather is seen behind the menu.</summary>
     public const float Soft = .45f, Leaving = .75f, Turning = .5f;
-    static readonly string[] Order = { "pause", "settings", "news", "heroes", "hero", "help", "team", "play", "end" };          // from the lowest to the highest
+    static readonly string[] Order = { "home", "chapters", "chapter", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "heroes", "hero", "skill", "card", "raise", "help", "play", "end", "scene", "result", "title" };          // from the lowest to the highest
 
     /// <summary>One page on its way. share: 0 away, 1 fully there. going: it was made anew, this is the old one that only fades away.</summary>
     class Leaf { public int rank; public RectTransform root; public CanvasGroup group; public float share; public bool going; }
@@ -21,8 +21,11 @@ public partial class Hud
     /// <summary>Whether a page is still coming or going, or the weather behind the menu still changing.</summary>
     public static bool Fading { get { if (one && one.mist > 0 || Parting.Left) return true; if (one && one.sheet && (one.sheetGoes || one.sheetShare < 1)) return true; if (one) foreach (var l in one.leaves) if (l.share > 0 && (l.share < 1 || !one.Mine(l))) return true; return false; } }
 
+    /// <summary>1: from this page one goes further in, -1: back, 0: the same page.</summary>
+    public static int Way(string from, string to) => Math.Sign(Array.IndexOf(Order, to) - Array.IndexOf(Order, from));
+
     bool Mine(Leaf l) => !l.going && open != "" && Order[l.rank] == open;
-    RectTransform Root(string name) => name switch { "pause" => menu, "settings" => settings, "news" => news, "heroes" => gallery, "hero" => book, "team" => team, "help" => help, "play" => play, "end" => end, _ => null };
+    RectTransform Root(string name) => name switch { "title" => title, "home" => home, "chapters" => chapterList, "chapter" => chapterPage, "pause" => menu, "settings" => settings, "legend" => legend, "news" => news, "heroes" => gallery, "hero" => book, "help" => help, "play" => play, "end" => end, _ => screens.TryGetValue(name, out var made) ? made : null };
 
     /// <summary>The time from one picture to the next, never so long that a hitch would make the page jump.</summary>
     static float Tick => Time.captureFramerate > 0 ? 1f / Time.captureFramerate : Mathf.Min(Time.unscaledDeltaTime, 1 / 30f);
@@ -32,7 +35,7 @@ public partial class Hud
     /// <summary>From now on this page is the open one. It has been made already.</summary>
     void Show(string what)
     {
-        open = what; bool made = false;
+        bool other = open != what; open = what; bool made = false;
         for (int i = 0; i < Order.Length; i++)
         {
             var root = Root(Order[i]); if (!root || leaves.Exists(l => l.root == root)) continue; made = true;
@@ -43,10 +46,10 @@ public partial class Hud
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; bool mine = Mine(l); l.group.blocksRaycasts = mine;
-            if (mine) { if (covered) l.share = 1; l.group.alpha = Seen(l.share); l.root.gameObject.SetActive(true); }          // under a page that covers everything it may be there at once
+            if (mine) { if (other && !covered && l.share <= 0 && what is not ("play" or "scene" or "title" or "card")) Arrive(l.root); if (covered) l.share = 1; l.group.alpha = Seen(l.share); l.root.gameObject.SetActive(true); }          // under a page that covers everything it may be there at once
             covered |= l.share >= 1 && Order[l.rank] != "play";          // the playground hides nothing
         }
-        if (hint) hint.enabled = what == "hero"; Hold(what); Bare(Covering);          // a way back to the fight: the camera has all back before the next picture
+        Hold(what); Bare(Covering);          // a way back to the fight: the camera has all back before the next picture
         // Paper is a little darker while the light outside is low.
         var tone = Weather.Snowing ? Color.white : new Color(.93f, .93f, .94f); grounds.RemoveAll(g => !g); foreach (var g in grounds) if (g.color != tone) g.color = tone;
     }
@@ -66,7 +69,7 @@ public partial class Hud
     void LateUpdate()
     {
         if (mist > 0) { mist = Mathf.MoveTowards(mist, 0, Tick / Turning); Thin(); if (mist <= 0 && stale) { stale = false; Change(); } }
-        Roll(); bool covered = false; float step = Tick / Soft; int now = Array.IndexOf(Order, open);
+        Slides(); Climbs(); Grows(); DrawMoves(); Speak(); Roll(); Loops(); bool covered = false; float step = Tick / (Soft * (open == "hero" ? 1.3f : open is "help" or "news" ? 1.15f : 1)); int now = Array.IndexOf(Order, open);
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; if (l.share <= 0 && !Mine(l)) { if (l.root.gameObject.activeSelf || l.going) Away(l); continue; }
@@ -87,7 +90,7 @@ public partial class Hud
     /// <summary>A page is made anew: the old one fades away above the new one, or goes at once if nobody sees it.</summary>
     void Forget(string page, ref RectTransform it)
     {
-        if (!it) return; var root = it; it = null; foreach (var x in larges) if (x.page == page) x.page = "old"; if (page == "hero" && hint) { hint.enabled = false; hint = null; }
+        if (!it) return; var root = it; it = null; foreach (var x in larges) if (x.page == page) x.page = "old";
         var leaf = leaves.Find(l => l.root == root); if (leaf == null) { Destroy(root.gameObject); return; } leaf.going = true; leaf.group.blocksRaycasts = false; if (leaf.share <= 0) Away(leaf); else if (leaf.share >= 1) foreach (var g in grounds) if (g && g.transform.IsChildOf(root)) g.enabled = false;          // the new page has the same paper; a second one would shine through the cards for a moment
     }
 
@@ -95,7 +98,7 @@ public partial class Hud
     public static void Part()
     {
         if (!one || one.pages.GetComponent<Parting>() || !one.leaves.Exists(l => l.share > 0)) return; var go = one.pages.gameObject; go.transform.SetParent(null, false); DontDestroyOnLoad(go); go.GetComponent<GraphicRaycaster>().enabled = false; go.GetComponent<Canvas>().sortingOrder = 4;          // the first test: a second restart before the scene is loaded finds them on their way already
-        var p = go.AddComponent<Parting>(); p.blur = one.blur; p.former = one.former; p.films = one.Hand(); one.blur = one.former = null; one.mist = 0;
+        var p = go.AddComponent<Parting>(); p.blur = one.blur; p.former = one.former; p.films = one.Hand(); if (one.LastField() is { } field) p.films.Add(field); one.blur = one.former = null; one.mist = 0;
     }
 
     /// <summary>The pages of the scene before, on their way out.</summary>

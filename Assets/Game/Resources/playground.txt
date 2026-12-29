@@ -1,0 +1,97 @@
+// One line for each move of the playground: board | name | line. The words are the UI writer's and final: nobody else rewords them (Design/PLAYGROUND_LINES.md).
+Lin | Fire Dome | Raise a barrier before a hit. If it breaks, burn enemies.
+Lin | Ember Step | Block or evade a hit, then strike back with fire.
+Lin | Dragon Flame | Leap into the biggest group to knock down, stun and burn.
+Lin | Rising Flame | Each hit adds speed and damage. Some hits also burn.
+Lin | Attack 1 | Throw two hooks, then a roundhouse kick.
+Lin | Attack 2 | Throw a jab, then a low kick and a side kick.
+Lin | Flying knee | Jump at the nearest enemy and strike with her knee.
+Lin | Dash | Rush low to the nearest enemy, then run back.
+Lin | Only block | Block a blow and do not strike back.
+Lin | Block a shot | Block a thrown star and do not strike back.
+Lin | Deflect a shot | Raise the dome and send a thrown star back.
+Lin | Dome breaks | Break the dome to burn the enemies nearby.
+Lin | Only evade | Step aside from a blow and do not strike back.
+Lin | Evade a shot | Step aside from a thrown star.
+Lin | All in front | Block a blow, then hit and burn all enemies in front.
+Lin | Weak point | Evade a blow, then hit and burn a weak point nearby.
+Lin | Light hit | Take a light blow in her own way.
+Lin | Threat | Turn to each enemy that becomes the greatest threat.
+Lin | Idle | Stand ready.
+Lin | Victory | Celebrate a win.
+Lin | Defeated | Lose all health and fall.
+Celestia | Third Light | In place of every third attack, heal the weakest ally.
+Celestia | Sanctuary | Guard herself and an ally, and throw nearby enemies back.
+Celestia | Unbroken Vow | Stop a hit as health falls and turn invulnerable.
+Celestia | Return to Light | Revive a fallen ally, or cleanse and heal a hurt one.
+Lielle | Like Water | Evade a hit, then attack and move faster for a while.
+Lielle | Silent Current | Dash behind the target, hit a weak point and silence it.
+Lielle | Broken Trust | Use up all bleed for a critical hit that lowers defense.
+Lielle | Parting Smile | Appear behind the enemy with the lowest health and make it bleed.
+Lielle | Attack 1 | Thrust twice with her rapier.
+Lielle | Attack 2 | Slash, then thrust with her rapier.
+Lielle | Dash | Rush to the nearest enemy, then run back.
+Lielle | Only evade | Step aside from a blow.
+Lielle | Evade a shot | Step aside from a thrown star.
+Lielle | Light hit | Take a light blow in her own way.
+Lielle | Idle | Stand ready.
+Lielle | Victory | Celebrate a win.
+Lielle | Defeated | Lose all health and fall.
+Celestia | Holy shot | Shoot light from afar to lower the attack of the enemy it hits.
+Celestia | Staff push | Strike an enemy up close with her staff.
+Celestia | Heal an ally | Cleanse a hurt ally, heal them and give them a barrier.
+Celestia | Cleanse | Cleanse burn, attack down and defense down from herself and an ally.
+Celestia | Gentle Flame | Heal herself over time, and lower the attack of enemies she hits.
+Celestia | Walk | Walk away and back with her staff. She never runs.
+Celestia | Light hit | Take a light blow in her own way.
+Celestia | Push back | Move back without falling, in her own way.
+Celestia | Stun | Stand unable to act, in her own way.
+Celestia | Idle | Stand ready.
+Celestia | Victory | Celebrate a win.
+Celestia | Defeated | Lose all health and fall.
+Evamor | Unseen Step | Dash unseen to an enemy, then attack faster and harder.
+Evamor | Shared Breath | One sister is hit, and the other is hurt a little too.
+Evamor | Turned Blade | Parry a blow, then strike from behind and knock down.
+Evamor | Black Veil | Hold an enemy in place while Mor rains black arrows around it.
+Evamor | Follow My Arrow | Mark an enemy with an arrow, and Eva dashes straight to it.
+Evamor | Slip Away | Dash out of reach unseen, then shoot faster.
+Evamor | Call Her Down | Mark a place, and Eva comes down there as an angel.
+Evamor | Red Trail | Make an enemy bleed, and take health back from it.
+Evamor | Made of Smoke | Turn to smoke and take shape at the weakest enemy.
+Evamor | Moonless Night | Appear behind every bleeding enemy and strike.
+Evamor | Howl of Grief | Make enemies bleed and hit weaker, while heroes steal life.
+Evamor | Descent | Slam down from the sky, then change between spear and bow.
+Evamor | Guarding Light | Bash with the shield, draw enemies, then strike all in front.
+Evamor | Far Light | Shoot an arrow of light through a whole line of enemies.
+Evamor | Under Her Wings | Make every hero invulnerable for a while.
+Evamor | Falling Star | Drop a spear of light to hurt and stun where it lands.
+Evamor | Attack 1 | Strike five blows up close.
+Evamor | Arrows | Shoot three arrows from afar.
+Evamor | Light hit | Take a light blow in her own way.
+Evamor | Push back | Move back without falling, in her own way.
+Evamor | Stun | Stand unable to act, in her own way.
+Evamor | Idle | Stand ready, side by side.
+Evamor | Victory | Celebrate a win.
+Evamor | Defeated | Lose all health and fall, one sister after the other.
+Everyone | Idle | Stand and wait.
+Everyone | Walk | Walk a few steps away and back.
+Everyone | Run | Run a few steps away and back.
+Everyone | Light hit | Flinch at a light blow.
+Everyone | Heavy hit | Take a heavy blow.
+Everyone | Crushing blow | Take a slow attack that ignores block and evade.
+Everyone | Interrupt | Stop a crushing blow with an ultimate.
+Everyone | Shot | Take a hit from a thrown star.
+Everyone | Push back | Move back without falling.
+Everyone | Drag | Move by force to one point.
+Everyone | Knockdown | Fall to the ground, then get up.
+Everyone | Push back + knockdown | Move back, fall to the ground, then get up.
+Everyone | Stun | Stand unable to act.
+Everyone | Burn | Take burn damage every second.
+Everyone | Attack down | Deal less damage for a while.
+Everyone | Defense down | Take more damage for a while.
+Everyone | Lightning | Take a lightning strike.
+Everyone | Low health | Go down to a fifth of full health.
+Everyone | Down | Lie dizzy on the floor, then struggle back up.
+Everyone | Get up | Fall flat and get up at once.
+Everyone | Launch | Fly up into the air and come down.
+Everyone | Defeated | Lose all health and fall.

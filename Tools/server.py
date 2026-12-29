@@ -3,13 +3,15 @@
 It answers GET and HEAD, and only two things, both behind the long random key of the address in E:/Secrets/HeroGacha/link.txt:
     /<key>              the note about the newest version (android.json, which release.py writes last)
     /<key>/apk[?build=N]  the file of that version, or of an older one that the note still names; with ranges, so a broken download goes on
+    /<key>/apk?build=N&from=M  the small update from build M to the newest one, if the note names one
 Everything else is "not found". It writes no key and no asked address anywhere."""
 import argparse, hmac, http.server, json, os, re, sys, time
 from urllib.parse import parse_qs, urlsplit
 
 PORT = 8377
 FOLDER, LINK = "E:/Project/HeroGacha-Releases", "E:/Secrets/HeroGacha/link.txt"
-OURS = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}\.apk")
+OURS = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}(\.[1-9]\d?)?\.apk")
+PATCH = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}(\.[1-9]\d?)?-from-[1-9]\d{0,8}\.patch")
 NONE_YET = b"no version yet\n"          # only for who knows the key: release.py --check tells by it that the way works before the first release
 
 
@@ -84,13 +86,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.answer(404, body=NONE_YET)
         if len(steps) == 2:
             return self.answer(200, "application/json", text)
-        self.send_file(text, parse_qs(address.query).get("build", [None])[0])
+        asked = parse_qs(address.query)
+        self.send_file(text, asked.get("build", [None])[0], asked.get("from", [None])[0])
 
-    def send_file(self, text, build):
+    def send_file(self, text, build, since=None):
         try:
             note = json.loads(text)
-            name = note["file"] if build is None or build == str(note["build"]) else note.get("older", {}).get(build)
-            if not isinstance(name, str) or not OURS.fullmatch(name):
+            if since is None:
+                ours, name = OURS, note["file"] if build is None or build == str(note["build"]) else note.get("older", {}).get(build)
+            else:
+                ours, name = PATCH, note.get("patches", {}).get(since, {}).get("file") if build == str(note["build"]) else None
+            if not isinstance(name, str) or not ours.fullmatch(name):
                 return self.answer(404)
             file = open(f"{self.server.folder}/{name}", "rb")
         except (OSError, ValueError, KeyError, TypeError, AttributeError):

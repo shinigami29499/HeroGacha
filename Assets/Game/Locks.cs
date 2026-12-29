@@ -38,7 +38,7 @@ public abstract partial class Ranked
         {
             if (Far || Dashing || !foe || !foe.Alive || foe.Dashing) Locking = null; else Locking = Flat(foe.transform.position - transform.position).magnitude < (Locking == foe ? Loses : Binds) ? foe : null;
             if (Dashing) { fought = mark; fought_at = Time.time; } else if (foe && Bound(foe)) { fought = foe; fought_at = Time.time; }
-            InCombat = Locking || Locked || Far && Reached_(Kit.Of(Class).reach);
+            InCombat = Locking || Locked || Far && Reached_(Span);
         }
         if (!Far && InCombat && !Locking && look_ is > .2f and < 1) look_ = .2f;          // locked by somebody it does not fight: it looks round soon (above 1 a check holds its choice)
         if (!Moves(Class)) return; float want = Wanted; gait_ = gait_ < 0 ? want : Mathf.MoveTowards(gait_, want, Gains * Time.deltaTime);
@@ -89,6 +89,7 @@ public abstract partial class Ranked
         var go = Vector3.ClampMagnitude(Flat(to - transform.position) / dt, Pace.Dash * 1.3f); Head(go); Play("run", .05f); Tick(go); return u < 1;
     }
 
+    protected override bool Due(Fighter at, in Strike s) => Time.time + s.windup <= sure || base.Due(at, s);
     /// <summary>The first hit of an assassin that has just got behind somebody is critical.</summary>
     protected override bool Certain(Fighter at) { if (Time.time > sure) return false; sure = 0; if (at is Ranked r) Backstab?.Invoke(this, r); return true; }
 }

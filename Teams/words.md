@@ -1,6 +1,50 @@
 # UI writer team
 
-**Wrapped up on 28 December 2026** on the owner's order. Nobody holds the team now. No worker, program or monitor is running. The work is on branch `claude/ui-writer`. The last holder was `orca_session_id:854a1fdf-102d-42a3-98f7-6e25a376e9c9` ("Orca · HG UI writer lead").
+Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
+
+## Patch line of 1.26.3, sent to the Release lead (29 December)
+
+Checked against `claude/vfx-lead-4` `734479d6` (the code, not the film). "Quick moves", since Celestia has no evade.
+
+## Heroes (heading in the notes)
+- Lin, Lielle and Celestia: each now leaves her own trail on quick moves: embers, water drops, or light and petals.
+
+## Evamor's element (sent to the Interface lead, 29 December)
+
+The word on the hero page is **Spirit**, from the owner's "world spirit, life and death" (`Teams/confirmed/twins.md`).
+
+## Patch lines of 1.26.2, sent to the Release lead (29 December)
+
+Checked against `claude/interface-lead-4` `68556c7f` and the pictures in `D:\AnimeArt\HeroGacha\interface\small\after`; not seen on a phone.
+
+## Screens (heading in the notes)
+- Text, buttons and bars are now smaller, in menus and in fights, so you see more of the picture.
+- Story: the talks now take place in a temple court with lanterns, and the text box is gone.
+- Hero page: every hero now stands in the same place, and you see her whole card picture.
+- Victory and defeat: the white board is gone, and your hero now stands in the temple court.
+- Title screen: the painted view from the home screen now lies behind the heroes.
+
+## Volume labels (sent to the Interface lead, 29 December)
+
+For `claude/sound-surroundings`, which is not in 1.26.2: `set.surround` = Background sounds, `set.volume` = Main volume. For `claude/interface-music-row`: `set.music` = Music. The release that ships it needs a patch line for the new sounds.
+
+## Patch lines of 1.26.1, sent to the Release lead (29 December)
+
+The six lines of 1.26 are in `notes.txt` on `main` word for word (checked).
+
+Certain (the first line has no heading and stands on top):
+
+- Sound: you now also hear rewards, level ups, a new hero, a lost fight, a falling giant and Lielle's attacks.
+
+## Heroes (heading in the notes)
+- Lielle: her skirt no longer collapses, and now hangs as it should.
+
+Only if they get in, also under Heroes:
+
+- Celestia: her four skills have new pictures.
+- Lin and Celestia: their card pictures are now sharper.
+
+The game is now named **Afterquiet** (the coordinator's pick; the owner asked for a new name). Player texts use that name. The package id, folders and file names keep the old one.
 
 ## The owner's words (28 December 2026)
 
@@ -30,31 +74,231 @@
 
 ## What has shipped
 
-Nothing from this branch. `main` is at 1.20 (`1f6f72f7`), released without these texts.
+All of the above, in 1.21 (build 21), with its two patch note lines.
 
-The Interface lead has merged `f88690de` into `claude/interface-lead-2` (`2287a682`) and into `unity-turn` (`9ea951ab`, checked out in `E:\Project\HeroGacha`), to run them in their Unity turn. No result of that run had reached this team at wrap-up.
+## Words for the playground and the pause menu (sent to the Interface lead, 28 December)
+
+In the branches, not yet in `main` or seen in Unity (Interface lead, 28 December): the menu lines in `claude/interface-pause-menu` (`109b4c88`); Everyone, the board title, Repeat and the counter notes in `claude/interface-lead-3-dd015b`; Reactions, All in front and Weak point sent to the Fight lead for `Playground.cs`. All fit unshortened.
+
+| Where | Stand-in | Final |
+| --- | --- | --- |
+| Tile with the person sign | Common | Everyone ("Common" reads as a card rarity in a gacha game) |
+| Title of that board | Common | Everyone  ·  Shared moves |
+| Heads | Counter, Her own way, Fall | unchanged |
+| Head | Take a hit | Reactions (the help book's name) |
+| Counter buttons | Block and counter, Evade and counter | All in front, with the note "after a block"; Weak point, with the note "after an evade". With no room for a note: "After a block", "After an evade" |
+| Loop key | Over and over | Repeat |
+| Pause menu, under Heroes | empty | the count: "2 heroes", "1 hero" |
+| Pause menu, under Playground | empty | Try a hero |
+| Restart tile | Restart, from round 1 | unchanged |
+
+## Words for the title and home screens (sent to the Interface lead, 28 December)
+
+Branch `claude/interface-home`, `HudHome.cs`; drawings in `D:\AnimeArt\HeroGacha\interface\pictures\ui2`.
+
+| Where | Word |
+| --- | --- |
+| Title screen, under Afterquiet | Tap to start |
+| Home, big button (opens the chapter list) | Story |
+| Chapter list, heading | Story |
+| Chapter page, orange button into the fight | Fight |
+| Home and pause menu, tile for the world's story, and that page's title | Records |
+| Home, tile for What's new | News |
+| Under the hero's name | Fire warrior, Light healer |
+
+All of these are in `claude/interface-home` (`370eb3db`). The hero page's tab stays Story: it is that hero's own story. The later screens come screen by screen; check each word against what the screen does today.
+
+## Words for the screens behind the saved progress (sent to the Interface lead)
+
+`Assets/Game/Resources/screens.txt`, written for `claude/interface-screens` (`1aef2fd6`); the finished file went to the Interface lead through the session notes. Checked against the code:
+
+- Missions count story fights only, so both fight missions say so. A giant comes in round 5, so the first chapter's fight (3 rounds) has none.
+- Shards have no use yet, so no line promises or mentions one.
+- "Level up" everywhere instead of "Raise", and "Level 12" instead of "Lv. 12".
 
 ## What is left
 
-- [ ] Get the texts seen in Unity (`Teams/interface.md` says how far the turn got). The run is `touch "buttons and menus,text,celeste,lin"`. Look at the help cards, both hero pages (the skill cards must fit at size 20: Rising Flame, Fire Dome, Third Light and Unbroken Vow are the ones to watch), the Burn and Warrior help cards and the pause menu.
-- [ ] Shorten what does not fit, commit, and tell whoever ships.
-- [ ] Ship: send the release lead READY with `claude/ui-writer` (or the Interface lead's branch, which holds it) and the two lines below.
-- [ ] New labels for the playground, from the Interface lead, once the owner has picked a drawing.
+- [x] Game name in the update line (`Updates.cs`, "Allow installs for Afterquiet"). `productName` in ProjectSettings still says Hero Gacha; it has to change in the same release, or Android's settings show the old name (STATE.md).
+- [ ] See the words in Unity once the Interface lead has put them in; shorten what does not fit.
+- [ ] The second-pass texts are out in 1.21, and the Interface note reports 0 failed checks. Nobody has reported looking at them by eye: look at the help cards, both hero pages (the skill cards must fit at size 20: Rising Flame, Fire Dome, Third Light and Unbroken Vow are the ones to watch), the Burn and Warrior help cards and the pause menu.
 
-**Next step:** read the result of the Unity run.
+## Patch note lines for 1.23 (sent to the Release lead)
 
-## Patch note lines for the next version
+1.23 holds the two new cards, the screens fitted to the 5:7 shape and the one size for the orange buttons. The Windows version gets no line: the notes are read on the phone, and it changes nothing there.
 
-Put them under `## Screens`.
+`## Heroes`
+- Lin: a new card picture. It is a still picture now, and the moving card is gone.
+- Celestia: a new card picture.
 
-- Help: wrong tips and claims are corrected, and there is a new entry for the camera.
-- Lin and Celestia: skill texts now say exactly when each effect happens.
+`## Screens`
+- Hero cards have a new shape, and the screens that show them are fitted to it.
+- The main orange button is now the same size on every page, so Story and Resume are smaller.
+
+## Patch note lines for 1.24
+
+Checked against `claude/interface-124` (`ccc496be`); not seen in Unity or on a phone by the writer. Draws and the gem shop are hidden in 1.24 until Lielle can be drawn; missions, mail and the daily gift are in (coordinator). Scenes, hints and the new hero page are not in that branch. The first three lines have no heading.
+
+- Your progress is now saved, and story fights give coins and training books to level up your heroes.
+- Missions, mail and a daily gift are new, and give you more coins and training books.
+- Story: each chapter now opens when you win the fight before it.
+
+`## Heroes`
+- Celestia, Unbroken Vow: after it she now moves to a safe place and pushes back enemies three times.
+- Celestia, Sanctuary: it is now smaller, the size of Lin's dome, so it reaches fewer enemies.
+
+`## Screens`
+- Skills: tap one on a hero's page to read it large, with each marked word explained, and to try it.
+
+If the VFX branch (`f2e1a6ad`) is in too, this line comes last under Heroes, and the Skills line goes out: "Lin: her fire is new, with moving flames, smoke and embers."
+
+## Patch note lines waiting for the version after that
+
+- Crushing blow: a slow, heavy attack of your enemies. Any ultimate that hits the enemy interrupts it.
+- Story: each chapter now has its own rule, shown on its page before the fight.
+- Tap an enemy to send your free heroes to it.
+- Damage numbers have new colours: critical hits are orange and larger, damage to your heroes is red.
+- Playground: moves are now in a list with tabs, each with a short line and a play button. (in 1.24 already, there was no room for a seventh line)
+- Story: the heroes now talk before and after each fight.
+- Hero page: a new look, with the hero large beside the numbers and skills.
+- Short hints now help new players through their first fights.
+- Barrier: it now shows as a halo of six parts behind the head, and each part is a sixth of it.
+- Fewer words and numbers now appear over the fighters at the same time.
+
+## Playground lines and the skill page
+
+The lines stand in `Assets/Game/Resources/playground.txt` on `claude/interface-buttons-join` (`fe82b38b`), the same as `Design/PLAYGROUND_LINES.md`; change them in the game file. The skill page's button is "Try it" (the code still says "Playground" until the Interface lead changes it).
+
+## Unbroken Vow's skill text
+
+The line for the move to safety and the three pushes, and the `vowpulses` number, are in `claude/next-join`. Still to see in Unity: the card was already one of the longest.
+
+## Name panel of the hero page (sent to the Interface lead)
+
+One sentence on what the hero does in a fight, at most 100 letters. The hero's spoken line on the same page is the Story lead's.
+
+- Lin: Fights up close, grows stronger with every hit and strikes back after a block or an evade.
+- Celestia: Stays back to heal and protect her allies, weaken enemies and revive the fallen.
 
 ## Waiting for the owner
 
-Nothing about these texts. The playground drawing is the Interface lead's question; its labels follow from it.
+Nothing about these texts.
 
 ## Known small points
 
 - The Duel entry says "after a short while": the 4 s is a private constant (`Ranked.Together`, fight lead). Make it public to name it.
 - The classes that are not in the game as heroes (knight, assassin, mage, ranger, supporter) still have their draft skill texts; nobody reads them.
+
+## The read-through as a new player (28 December 2026, night; the lead now runs on Opus 5.6)
+
+Order of the coordinator: Lielle's texts, every word in the order a player meets it, hints for the first minutes.
+
+- **Lielle:** names, skill texts, glossary words, help and playground lines in `Design/LIELLE_TEXTS.md`. The story lead has agreed to all five names; the fight lead builds from it.
+- **Hints and screen words:** `Design/HINTS.md`, words in `screens.txt`. The interface lead places them.
+- **Changed in the game files:** `help.txt` (Round and Giant fit the story fights, a round skill medal that no longer exists, levels, flying knee, "m/sec" as on the hero page), `Celeste.cs` (Third Light: "heal the ally with the lowest health by ...%"), `Glossary.cs` (facts `giantevery`, `roundcoins`, `gain`), `Design/WORDS.md`.
+- The code compiles with `Tools/compile.sh`. Not seen in Unity: the card "Round" of the help is the fullest one and has to be looked at.
+
+### Where text and code did not match
+
+| What a player read | Whose | State, 23:40 |
+|---|---|---|
+| "Endless fight", "Best" and five dots in a story fight | Interface | Gone (`a7840eda`) |
+| The AUTO button had only a sign | Interface | Gone (`a7840eda`) |
+| "Records" | Interface | Now "The world"; the page itself goes out with the review's point 9 |
+| Hero page, Movement speed 5.6 and 5.0 m/sec | Interface | Gone: `Travels` in `HudBook.cs` takes the speeds of the fight |
+| Skill texts show the damage of level 1 at every level | Fight | Decided by the coordinator: a fault of the game, the fight lead makes the text show the real number. Not built yet. `Hero.Boost` holds `Grown` (3% a level), `Glossary.Fact` does not |
+| "Recruit: get a hero", while a new player owns both | Coordinator | Settled: draws are hidden in 1.24 |
+| Shards are counted and shown, and nothing uses them | Coordinator | Settled with the draws |
+| "Level up your heroes, then try again", while books run out | Interface | Gone in `claude/interface-124` (`245253e7`): a giant gives 1 book on every win and 3 on the first. Before that: with shop, daily gift and missions hidden, a player gets 12 training books in all (5 at the start, 1 for the first giant of chapters 2 to 8), enough for 12 level ups |
+
+### Later that night
+
+- 1.23, last under Screens, sent to the release lead: "Fight: each hero's face is now shown closer and at the same size, and the skill pictures are sharper."
+- The enemies of Story mode are called **the Unquiet**, the same word for one or many (story lead's name, open to the owner's change). The help and the skill texts keep "enemies", the word of the rules.
+- **Lielle:** her texts stand in `Kit.cs` and `Glossary.cs` on this branch, in the fight lead's own names for the numbers. What waits until she can be played: `Design/LIELLE_TEXTS.md`.
+- **For 1.25:** `Design/HEAVY_ATTACK_WORDS.md` holds the crushing blow, the interrupt, sound and vibration, and one line for each chapter's rule. The chapter lines are final since 29 December (`claude/next-125`, `0720d3f6`). The sound words are in `screens.txt`.
+
+### Words for `claude/interface-124`, sent to the Interface lead, who puts them into `screens.txt`
+
+| Key | Words |
+|---|---|
+| `settings.frames` | Last fight's frame times |
+| `settings.frames.middle` | Half under {0} ms |
+| `settings.frames.slow` | 95% under {0} ms |
+| `settings.frames.none` | Play a fight first |
+| `item.coins.text` | Used with training books to level up a hero. |
+
+**Story is the only game mode** (owner, 28 December 2026, `Teams/confirmed/game-rules.md`). No text for players names an endless fight or a best round.
+
+## Evamor, the hero of two bodies (1.27)
+
+Rules: `Teams/confirmed/twins.md` (`4060e85f`). Skill names by the story lead, agreed to on 29 December 2026. The hero's names are final, by the owner's word of the same day (earlier drafts: Evyn & Nyve, Evan):
+
+- **Evamor:** the whole hero while both stand.
+- **Eva:** the black one, life; a knight when alone. The big sister: she, her.
+- **Mor:** the white one, death; a ranger when alone. The little sister: she, her. Her name sounds like "more", so no text puts it where "more" would make sense too: "Mor marks three enemies", never "Mor damage" or "heal Mor".
+
+When one falls, the name on the health bar becomes Eva or Mor.
+
+| Form | Skill | Ultimate | Passives |
+|---|---|---|---|
+| Together, supporter | Tipping Scale | Full Circle | In Her Shadow; The Other Half |
+| Mor alone, ranger | Numbered Days | Last Snow | |
+| Eva alone, knight | Come and Try | Sheltering Night | |
+
+**The eight texts are in `Kit.cs`** (`claude/words-127`, on `claude/evamor` `fcd0fc7a`), their numbers in `Glossary.Fact`, and the word check reads them; not seen in Unity. Still without words: the class passives of supporter, ranger and knight (the rules give them none), and `role.Evamor` and her spoken line for the hero page, needed once a player can choose her. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
+
+## Attack and defense stacks (1.26)
+
+Everything is in `Design/STACKS_WORDS.md`, the rule for texts in `Design/WORDS.md`. "+30 defense stacks", "-15 attack stacks"; Weaken and Defense break go. The texts are in the game files, joined with the signs on `claude/interface-126` (`e1668172`); `claude/words-126` goes on from there. Lielle's (`Design/LIELLE_TEXTS.md`) follow when she can be played. Never into 1.24 or 1.25. Not seen in Unity yet.
+
+## Patch lines of 1.25, final, with the release lead
+
+(no heading)
+- Story: your heroes now talk before and after the fight of each chapter.
+
+## Fight (heading in the notes)
+- Crushing blow: a new slow attack that block and evade cannot stop. Any ultimate that hits will interrupt it.
+- Chapters: each one now brings something new to its fight, from a first giant to lights you must protect.
+- Tap an enemy to send your free heroes to it.
+- AUTO: your heroes now wait for a good moment to use their ultimates.
+- Enemies: the Unquiet now have bodies of their own, in a cold blue-green light.
+
+Sound is off in 1.25 and no text for players names it. The heading "Sound and vibration" needs no new word: the settings leave it out without sound (`5169036b`), and "Vibration" stands as one more line.
+
+## Patch lines of 1.25.1, sent to the release lead, cut to what is in at 05:15
+
+## Heroes (heading in the notes)
+- Celestia: she now fights in a body of her own, with her staff in her hand.
+- Lin, Rising Flame: round balls of fire now close around her fists and feet, and leave a trail.
+- Lin: she now stands in a new boxing guard.
+- Lin: a new card picture, with her dragon as a ring around her.
+- Lin: when she leads the team, her steps now burn from her first hit on.
+- Lin, Fire Dome: a ring of fire and smoke now burns at its foot, and the ground stays scorched for a moment.
+
+Spare: "Celestia: her card picture now moves." The new shell of the Fire Dome is switched off and gets no line.
+
+Two more for 1.25.1, sent the same night:
+- Fight: "Heavy blows: broken ground, with its craters, slabs and cracks, now shows on phones too."
+- Screens: "Home: the first screen is now one painted view, with the menu at its right edge."
+
+Six lines at most: drop Lin's burning steps first, then the Fire Dome ring, then Celestia's moving card. If the home screen is in, its line stands first, without a heading.
+
+**1.25.1, final at 04:50** (replaces the two lists above): Heroes: "Lin, Rising Flame: fire now closes around her fists and feet, and flows out behind her blows." / "Lin, Fire Dome: it is now a ball of fire that climbs from the ground, and you still see who is inside." / "Lin: she now stands in a new boxing guard." / "Lin: a new card picture, with her dragon as a ring around her." / "Lin: when she leads the team, her steps now leave low flames from her first hit on." Fight: "Heavy blows: broken ground, with its craters, slabs and cracks, now shows on phones too." Only if they get in: Celestia's body (first under Heroes, steps line out), the home screen (top, no heading, guard line out).
+
+## Patch lines of 1.26, six (with Lielle and sound, final 29 December, morning)
+
+(no heading)
+- Lielle: a new assassin you can draw with recruit tickets. Recruiting and the gem shop are now open.
+- Sound: fights and buttons can now be heard. Switch it off or turn it down in Settings.
+
+## Heroes (heading in the notes)
+- Lin: her chance to evade is now 25% instead of 40%.
+- Lin, Fire Dome: she can use it again after 10 seconds instead of 7.
+
+## Fight (heading in the notes)
+- Attack and defense bonuses are now stacks. Each stack is worth 1%, and plus and minus cancel out.
+- Ultimates: slide from the picture onto the field to choose where yours goes.
+
+Left out for the limit of six: the moving cards of Celestia and Lielle (looks only).
+
+The sound line is for a build with `Cues.TenNew = false` (`c89938c1`). If the ten are switched on before delivery, it says "fights, buttons and rewards".
