@@ -3,25 +3,6 @@ Heights of the grown body: chin 1.44, collar 1.42, opening over the chest 1.33 t
 U = Vector
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
 ROUND = 48 if LOW else 88; ANGLES = np.linspace(0, math.tau, ROUND, False); D = math.degrees
-def follow(name, pts):
-    """Tied to a chain in any direction: every point follows the two nearest pieces."""
-    q = np.array([tuple(p) for p in pts], float); d = q[1:] - q[:-1]; n = len(d)
-    def f(p):
-        t = np.clip(((np.array(tuple(p)) - q[:-1]) * d).sum(1) / (d * d).sum(1), 0, 1); i = int(np.argmin(np.linalg.norm(q[:-1] + d * t[:, None] - np.array(tuple(p)), axis=1))); x = i + float(t[i]) - .5; a = max(0, min(n - 1, math.floor(x))); u = min(1, max(0, x - a)); b = min(a + 1, n - 1); w = {f"{name}_{a}": 1 - u}; w[f"{name}_{b}"] = w.get(f"{name}_{b}", 0) + u; return w
-    f.region = None; return f
-def fixed(w): f = lambda p: w; f.region = None; return f
-def link(c, way, flat, long_, wide, r, colour, weight, n=None):
-    """One link of a chain. way: along the chain, flat: across it, in the plane of the link."""
-    n = n or (8 if LOW else 14); c, way = U(c), U(way).normalized(); flat = U(flat); flat = (flat - way * flat.dot(way)).normalized(); pts = []
-    for a in np.linspace(0, math.tau, n, False): s, k = math.sin(a), math.cos(a); pts.append(c + way * (k * wide + math.copysign(max(0, long_ - wide), k) * min(1, abs(k) * 3)) + flat * s * wide)
-    first = len(V); tube(pts, r, colour, weight, sides=4 if LOW else 6, closed=True); m = (len(V) - first) // len(pts)
-    if m: tone(first, [m] * len(pts), lambda i, u: .52 + .40 * math.cos(math.tau * u + .8))
-def crystal(top, tip, r, colour, weight, sides=6, waist=.30, turn_=0):
-    """A cut crystal with a point at both ends; flat faces."""
-    top, tip = U(top), U(tip); d = (tip - top).normalized(); a = d.cross(U((.2, 1, .1))).normalized(); b = d.cross(a); mid = top.lerp(tip, waist); ring_ = [mid + (a * math.cos(turn_ + math.tau * i / sides) + b * math.sin(turn_ + math.tau * i / sides)) * r for i in range(sides)]; first = len(V)
-    add(ring_ + [top, tip], [(i, (i + 1) % sides, sides) for i in range(sides)] + [((i + 1) % sides, i, sides + 1) for i in range(sides)], colour, weight, smooth=False)
-    if len(V) > first: TONE.update({first + i: x for i, x in enumerate([(1, .15, .75, .10, .90, .30)[i % 6] for i in range(sides)] + [.70, .45])})
-
 # ---------------------------------------------------------------- trunk: skin, over it the blue bodice with a bare back, cut away round the shoulders
 loft([[around(z, a, -.003) for a in ANGLES] for z in (np.linspace(1.02, 1.385, 16) if LOW else np.linspace(1.02, 1.385, 32))], "skin", trunk, "SKIN")
 TOPA = lambda a: float(np.interp(abs(D((a + math.pi) % math.tau - math.pi)), [0, 21, 32, 44, 57, 74, 95, 120, 150, 180], [1.380, 1.380, 1.348, 1.312, 1.279, 1.250, 1.226, 1.200, 1.180, 1.176]))
