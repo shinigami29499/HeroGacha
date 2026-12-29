@@ -33,9 +33,9 @@ All come from the free Sonniss GDC 2024 bundle and are cut, layered and mostly s
 | Enemy: shoots | AIRBrst_Steam Release Short 03_JSE_SG_Mono; HMNBrth_Human, Adult, Female, Yawn 3_UberDuo_INHL |
 | Enemy: a shot lands | ICEMisc_Ice Sizzle_05_MWSFX_SEC; GOREFlsh_Flesh Drops on Floor 03_JSE_GMP; Bluezone_BC0292_alien_tripod_debris_glass_falling_003 |
 
-## New in 1.26, not heard by the owner yet
+## The ten added with Lielle
 
-Clip: `D:/AnimeArt/HeroGacha/sound/listening-clip-lielle-2026-12-29.mp4` (33 s, the ten names and then 11 s of a fight with Lielle). Nobody has judged these by ear. **They are silent in 1.26:** the switch is `Cues.TenNew` in `Assets/Game/Cues.cs`, `false` = silent, `true` = on. The files stay in the game.
+Clip: `D:/AnimeArt/HeroGacha/sound/listening-clip-lielle-2026-12-29.mp4` (33 s, the ten names and then 11 s of a fight with Lielle). The owner approved them on 29 December 2026 ("Sound approve . Go"). **They were silent in 1.26 and play from 1.26.1:** the switch is `Cues.TenNew` in `Assets/Game/Cues.cs`, `true` = on, `false` = silent.
 
 | Moment | Recordings |
 | --- | --- |

@@ -26,8 +26,8 @@ HEROES = {
         cards=[("water-square", (0, 0, 512, 512)), ("current-square", (0, 0, 512, 512)), ("trust-square", (0, 0, 512, 512)), ("smile-square", (0, 0, 512, 512))], ultimate=("smile-square", (62, 0, 344, 512))),
     "celeste": dict(      # her 5:7 card, the version the owner picked (B): one face and one band of the eyes for all five places, as Lin's
         faces=[("card", (259, 91, 214, 319))], eyes=[("card", (225, 186, 280, 103))],
-        ultimate=("return", (116, 340, 920, 1369)),
-        portrait=("card", (0, 0, 720, 1008)), shape=(668, 936), cards=[("third", (60, 170, 1000, 1000)), ("sanctuary-square", (0, 0, 2048, 2048)), ("vow-square", (0, 0, 2048, 2048)), ("return-square", (0, 0, 2048, 2048))]),
+        ultimate=("return-square", (104, 0, 344, 512)),
+        portrait=("card", (0, 0, 720, 1008)), shape=(668, 936), cards=[("third-square", (0, 0, 512, 512)), ("sanctuary-square", (0, 0, 512, 512)), ("vow-square", (0, 0, 512, 512)), ("return-square", (0, 0, 512, 512))]),
 }
 SHEET = 1024
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
