@@ -2,7 +2,7 @@
 cut:   cuts each card out of its big picture, so that the head lands on the mark
 check: finds the eyes again on the finished cards, by the colour of the iris, and says how far each head is off
 guide: the frame with the head box, alone and laid over every card
-HEROES holds what is measured once in the big picture: middle of each eye, top of the hair, chin. Things on the head (halo, horns, band, flower) do not count."""
+HEROES holds what is measured once in the big picture: middle of each eye, top of the hair, chin. A pair ("pair": height of one head on the card) counts as one head: left and right are then the middle between the eyes of each face. Things on the head (halo, horns, band, flower) do not count."""
 import json, math, pathlib, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -15,7 +15,7 @@ def measures(h):
 
 def cut(h):
     """Only moved and scaled, never turned."""
-    p = Image.open(h['file']).convert('RGB'); (x, y), head = measures(h); s = HEAD / head
+    p = Image.open(h['file']).convert('RGB'); (x, y), head = measures(h); s = h.get('pair', HEAD) / head
     l, t = x - EYES[0] / s, y - EYES[1] / s; r, b = l + CARD[0] / s, t + CARD[1] / s
     if l < 0 or t < 0 or r > p.width + .5 or b > p.height + .5: raise SystemExit(f"{h['file']}: too little room round the head: {l:.0f} {t:.0f} {p.width - r:.0f} {p.height - b:.0f}")
     return p.resize(CARD, Image.LANCZOS, box=(l, t, min(r, p.width), min(b, p.height))), s
@@ -49,7 +49,7 @@ if __name__ == '__main__':
         bad = 0
         for n, h in HEROES.items():
             p = Image.open(out / f'mark-{n}.png').convert('RGB')
-            if not h['iris']: print(f'{n}: eyes closed, look at the guide'); continue
+            if not h['iris']: print(f"{n}: {'a pair' if 'pair' in h else 'eyes closed'}, look at the guide"); continue
             e = irises(p, h['iris'], h.get('least', 70))
             if len(e) < 2: print(f'{n}: eyes not found'); bad += 1; continue
             dx, dy = (e[0][1] + e[1][1]) / 2 - EYES[0], (e[0][2] + e[1][2]) / 2 - EYES[1]; ok = math.hypot(dx, dy) <= OFF; bad += not ok; print(f"{n}: {dx:+.1f} across, {dy:+.1f} down {'ok' if ok else 'OFF'}")
