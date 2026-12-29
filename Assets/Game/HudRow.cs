@@ -74,7 +74,7 @@ public partial class Hud
         const float w = Wide_, high = High, gap = 16, fw = Face_, right = Side, rest = w - right; int n = Hero.Team.Count; row = Box(fight, new Vector2(.5f, 0), 0, 20, n * w + (n - 1) * gap, high, new Vector2(.5f, 0)); places["row"] = row;
         for (int i = 0; i < n; i++)
         {
-            var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); var e = Element(h.Kit); bool light = e.sign == "light"; Color own = light ? new Color(1, .87f, .54f) : new Color(1, .54f, .17f);
+            var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); var e = Element(h.Kit); Color own = e.sign switch { "light" => new(1, .87f, .54f), "water" => new(.46f, .76f, 1), _ => new(1, .54f, .17f) };
             // Owner, 28 December 2026, after a picture: an upright card with nothing but the face, close up, every head as large and every eye as high as the next one's (Tools/cards.py cuts them so), and down its left side a strip in the colour of the element.
             var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; Flat(At(face, -2, 4, fw, high), A(Night, .5f)).Round(3).Soft(10); var look = Portrait(h.Kit, i, (fw - Stripe) / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Foot(new Color(.10f, .04f, .07f));
             b.face = Draw(At(face, Stripe, 0, fw - Stripe, high), look, Color.white); b.strip = Flat(At(face, 0, 0, Stripe, high), e.strip);
