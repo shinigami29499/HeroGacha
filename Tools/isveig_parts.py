@@ -207,9 +207,9 @@ for s in (1, -1):
     for i, (p, a, d_) in enumerate(fr): t = i / (len(fr) - 1); r = .0325 * (1 - t) ** .74 * (1 + .085 * math.sin(t * 22) * (1 - t)) + .0006; rings.append([p + a * math.cos(g) * r + d_ * math.sin(g) * r for g in np.linspace(0, math.tau, hn, False)])
     loft(rings, "horn", HEADW); tone(first, [hn] * len(fr), lambda i, u: .40 + .24 * math.cos(math.tau * u + 1) + .22 * math.sin(i / (len(fr) - 1) * 26) * (1 - i / len(fr)) + .30 * (i / len(fr)) ** 3)
     # pale cracks in the horn, on the side that looks forward
-    for t0, t1, g0 in ((.16, .30, .3), (.38, .54, -.4), (.62, .74, .2)):
+    for t0, t1, g0 in ((.14, .46, .35), (.36, .70, -.45), (.60, .84, .15)):
         i0, i1 = int(t0 * (len(rings) - 1)), int(t1 * (len(rings) - 1)); pts = []
-        for j, i in enumerate(range(i0, i1 + 1)): c = sum(rings[i], U((0, 0, 0))) / hn; r = (rings[i][0] - c).length; o = (U((0, -1, 0)) + U((s * .5 * g0 * (-1) ** j, 0, .35 * (-1) ** j))).normalized(); d_ = fr[i][1].cross(fr[i][2]).normalized(); o = (o - d_ * o.dot(d_)).normalized(); pts.append(c + o * (r * 1.0 + .0006))
+        for j, i in enumerate(range(i0, i1 + 1)): c = sum(rings[i], U((0, 0, 0))) / hn; r = (rings[i][0] - c).length; o = (U((0, -1, 0)) + U((s * g0, 0, g0 * .6 + (0, .16, -.06, .10, .24, .05, -.12, .02)[j % 8]))).normalized(); d_ = fr[i][1].cross(fr[i][2]).normalized(); o = (o - d_ * o.dot(d_)).normalized(); pts.append(c + o * (r * 1.0 + .0006))
         tube(pts, lambda t: .0016 * math.sin(math.pi * (.08 + .84 * t)) ** .7 + .0003, "line", HEADW, sides=4)
     root_ = U((s * .104, .020, 1.540)); tip = U((s * .206, .062, 1.572)); g = []; first = len(V)
     for t in np.linspace(0, 1, 7 if LOW else 12):
@@ -218,7 +218,7 @@ for s in (1, -1):
     if not LOW: k0 = len(V); slab(inner, .0012, "skin", HEADW, "SKIN"); TONE.update({i: .10 for i in range(k0, len(V))})
 WHOLE = True; c = skull(deg(50), deg(20), .027); out = (c - MID).normalized(); e1 = out.cross(U((0, 0, 1))).normalized(); e2 = e1.cross(out).normalized(); at = lambda x, y, o=0: c + e1 * -x + e2 * y + out * o
 tube([at(.030 * math.sin(a), .030 * math.cos(a), -.002) for a in np.linspace(-2.2, 1.6, 9 if LOW else 16)], lambda t: .0052 * math.sin(math.pi * (.08 + .84 * t)) ** .6, "steel", HEADW, sides=5); spark(at(0, 0, .002), out, .031, .0080, "steel", HEADW, 4, .35, .40); spark(at(0, 0, .0045), out, .016, .0060, "frost", HEADW, 4)
-for x, y in ((-.020, -.046), (0, -.056), (.018, -.044)): tube([at(0, -.014, .001), at(x * .4, -.030, .002), at(x, y, -.004)], lambda t: .0046 * (1 - t) ** .6 + .0005, "band", HEADW, sides=5)
+for x, y in ((-.020, -.046), (0, -.056), (.018, -.044)): tube([at(0, -.014, .001), at(x * .4, -.030, .002), at(x, y, -.004)], lambda t: .0046 * (1 - t) ** .6 + .0005, "line", HEADW, sides=5)
 WHOLE = False
 
 # ---------------------------------------------------------------- the two ice axes. (u, w): points of the enlarged sheet along the shaft towards its point, and out towards the edge, from the middle of the head

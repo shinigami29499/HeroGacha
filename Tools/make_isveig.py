@@ -100,3 +100,15 @@ def loose_link():
     o = bpy.data.objects.new("Link", me); bpy.context.scene.collection.objects.link(o); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
     bpy.ops.export_scene.fbx(filepath=os.path.join(folder, "Link.fbx"), use_selection=True, object_types={"MESH"}, bake_anim=False, use_mesh_modifiers=False, path_mode="STRIP", apply_scale_options="FBX_SCALE_ALL", bake_space_transform=False); bpy.data.objects.remove(o)
 loose_link()
+def thickness():
+    """For the Motion lead: how far the surface of the fight body lies from the line of a bone, middle and widest, in metres."""
+    names = [g.name for g in simple.vertex_groups]; w_ = simple.matrix_world; most = {}
+    for v in simple.data.vertices:
+        if v.groups: g = max(v.groups, key=lambda g: g.weight); most.setdefault(names[g.group], []).append(w_ @ v.co)
+    for n in [f"J_Bip_{k}_{p}" for k in "LR" for p in ("UpperLeg", "LowerLeg")] + [f"Drake_{i}" for i in range(9)]:
+        b = rig.data.bones[n]; a, d = rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_local - rig.matrix_world @ b.head_local; far = []
+        for p in most.get(n, []):
+            t = (p - a).dot(d) / d.dot(d)
+            if 0 <= t <= 1: far.append((t, (p - a - d * t).length))
+        if far: print("THICK", n, "long %.3f" % d.length, " ".join("%.1f:%.3f/%.3f" % (t0, np.mean([r for t, r in far if abs(t - t0) < .15]), max(r for t, r in far if abs(t - t0) < .15)) for t0 in (.1, .3, .5, .7, .9) if any(abs(t - t0) < .15 for t, r in far)))
+thickness()
