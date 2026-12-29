@@ -12,6 +12,8 @@ This replaces the low guard with both fists before the face (28 December, pictur
 
 **Straight body (owner, 29 December 2026: "stand straight don't till left or right").** Half turned, a bent back shows as a lean to the side from her front. So hips and chest bend at most 3 degrees in the stance and about 8 in the punches. Check: `straight`. Rule and limits: `Teams/confirmed/game-art.md`.
 
+**Open triangle (Motion lead, 30 December 2026).** Still after Ali: tall, both fists before the chin. The feet are a good shoulder apart (.35 and -.33 leg lengths), the back knee is turned out and the chest is open to us (`turn` 58, `twist` 62), because from the high camera the narrow stance showed one closed shape. Hips and chest bend 1 to 2.5 degrees, inside the limit above.
+
 **Chin level (owner, 28 December 2026, later the same evening: the head looks weird when a hero faces an enemy sideways; passed on by the design lead).** `Tucked` 24 -> 0. The slanted camera sees only hair when the head is lowered. This beats rule G1 (chin down) and the older notes below on the tuck. Not chin up either: the owner turned a head raised to the camera down twice (START.md). Check: `bash Tools/sim/run.sh chin`.
 
 **The rear fist and the flame** (the fight lead asks for it beside the cheek): keep the owner's picture, both fists in front. Set the rear fist at jaw height, about a fist's width to its own side of the nose, never above the mouth. The flame then burns under the face and not over it.

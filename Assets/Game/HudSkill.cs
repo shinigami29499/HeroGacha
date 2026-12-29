@@ -32,7 +32,7 @@ public partial class Hud
             if (on) { Flat(At(r, 0, 5, RowW, High), new Color(.1f, .1f, .18f, .3f)).Round(26).Soft(20); Flat(At(r, 0, 0, RowW, High), Ink).Round(26); }
             SkillTile(r, 22, 24, 120, k, s);
             var (rows, size) = Named(s.name, 31, RowW - 182); float y = (High - rows.Count * size * 1.14f - 30) / 2; foreach (string part in rows) { Word(At(r, 162, y, RowW - 182, size * 1.14f), part, (int)size, on ? Color.white : Ink, thick: true, dark: false); y += size * 1.14f; }
-            string kind = Kind(k, s); Word(At(r, 162, y + 4, RowW - 182, 26), kind, (int)Mathf.Min(21, 21 * (RowW - 182) / Wide(kind, 21)), on ? Pale : Lead, thick: true, dark: false);
+            string kind = Kind(k, s); Word(At(r, 162, y + 4, RowW - 168, 26), kind, (int)Mathf.Min(21, 21 * (RowW - 168) / Wide(kind, 21)), on ? Pale : Lead, thick: true, dark: false);
             OnTap(Flat(At(r, 0, 0, RowW, High), Clear), () => { if (n != skillAt) ShowSkill(n); });
         }
 

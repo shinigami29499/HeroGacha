@@ -72,3 +72,7 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 ## Words
 
 - Story text is flowing prose and holds only what the owner said; our own ideas are listed apart. Tooltips follow `Design/WORDS.md`: only the effect, rates as "2 damage/sec for 6 s".
+
+## The theme of the game (owner, 30 December 2026)
+
+"game theme is plot twist. betray lie, broken , beauti. 1 or 10 never in middle". Plot twists, betrayal, lies, broken people, beauty. Everything is turned right down or right up, never in between: a moment is either very quiet and tender or shattering. It holds for story first, and for art, sound and fights too.

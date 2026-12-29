@@ -21,6 +21,7 @@ recruit.chances = Chances
 recruit.past = History
 recruit.past.none = You have not drawn yet.
 recruit.shop = Shop
+recruit.hero = View hero
 rank.1 = Common
 rank.2 = Rare
 rank.3 = Great
@@ -146,6 +147,7 @@ rule.6 = New: if all your lights go out, you lose.
 rule.7 = New: every enemy goes for your healer.
 rule.7.other = New: every enemy goes for the same hero.
 rule.8 = New: crushing blows feed the Lantern Eater.
+ready.foes = Enemies
 
 update.wait = You can keep playing.
 

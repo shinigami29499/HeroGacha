@@ -48,6 +48,8 @@ public partial class Hud
     readonly Dictionary<string, RectTransform> screens = new();
     readonly Dictionary<string, string> came = new();          // a page opened by "Go" leads back where it was opened from
     string Back_(string page) => came.TryGetValue(page, out var from) ? from : hub;
+    /// <summary>Where the page of a hero leads back to: all heroes, or the summon screen it was opened from.</summary>
+    string Back_Hero => came.TryGetValue("hero", out var from) ? from : "heroes";
     /// <summary>To another page, and back to this one from there.</summary>
     void Go(string page) { came[page] = open; Open(page); }
 

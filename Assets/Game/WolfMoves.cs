@@ -14,6 +14,8 @@ public class Beast
     public readonly Vector3[] paw = new Vector3[4]; public readonly float[] held = new float[4];
     /// <summary>0: the paws are on the floor .. 1: the legs hang from the body, as in the air and when it lies.</summary>
     public float loose;
+    /// <summary>1: it sits, the hind legs lie on the floor up to the hock.</summary>
+    public float sits;
 
     public Beast Paw(int i, float ahead, float up, float side = 0, float much = 1) { paw[i] = new Vector3(ahead, up, side); held[i] = much; return this; }
     public void CopyTo(Beast into) => Mix(this, this, 0, into);
@@ -23,7 +25,7 @@ public class Beast
     {
         float L(float x, float y) => x + (y - x) * t; float u = Mathf.Clamp01(t);
         into.hips = a.hips + (b.hips - a.hips) * t; into.chest = a.chest + (b.chest - a.chest) * t; into.arch = L(a.arch, b.arch); into.neck = L(a.neck, b.neck); into.head = L(a.head, b.head); into.roll = L(a.roll, b.roll); into.yaw = L(a.yaw, b.yaw);
-        into.jaw = Mathf.Clamp01(L(a.jaw, b.jaw)); into.ears = Mathf.Clamp01(L(a.ears, b.ears)); into.mane = Mathf.Clamp01(L(a.mane, b.mane)); into.tail = L(a.tail, b.tail); into.loose = Mathf.Clamp01(L(a.loose, b.loose));
+        into.jaw = Mathf.Clamp01(L(a.jaw, b.jaw)); into.ears = Mathf.Clamp01(L(a.ears, b.ears)); into.mane = Mathf.Clamp01(L(a.mane, b.mane)); into.tail = L(a.tail, b.tail); into.loose = Mathf.Clamp01(L(a.loose, b.loose)); into.sits = Mathf.Clamp01(L(a.sits, b.sits));
         for (int i = 0; i < 4; i++)
         {
             // A paw that walks by itself in one of the two poses has no place there: it goes straight to the other's.
@@ -40,7 +42,7 @@ public static class WolfMoves
 {
     static Beast B(float hipsX, float hipsY, float chestX, float chestY, float arch, float neck, float head, float jaw = 0, float ears = .2f, float tail = -40, float mane = .3f, float roll = 0, float yaw = 0) => new()
     { hips = new Vector2(hipsX, hipsY), chest = new Vector2(chestX, chestY), arch = arch, neck = neck, head = head, jaw = jaw, ears = ears, tail = tail, mane = mane, roll = roll, yaw = yaw };
-    static Beast Hangs(Beast b, float much) { b.loose = much; return b; }
+    static Beast Hangs(Beast b, float much) { b.loose = much; return b; } static Beast Sat(Beast b, float much) { b.sits = much; return b; }
 
     public static readonly Beast
         /// <summary>It lurks: shoulders high, the head no higher than the back. Lurks and Breathes are the two ends of one breath.</summary>
@@ -56,7 +58,7 @@ public static class WolfMoves
         Ducks = B(-.10f, -.26f, -.06f, -.34f, 8, -6, 10, .3f, 1, -14, .8f),
         Floats = Hangs(B(0, 0, 0, .04f, 18, 12, 6, .5f, 1, 10, .4f, -30), .9f), Lies = Hangs(B(0, -.80f, 0, -.80f, -8, 2, 6, .25f, .6f, -8, 0, -80), 1),
         /// <summary>After the last enemy it sits down.</summary>
-        Sits = B(.12f, -.56f, -.02f, -.15f, 10, 26, -8, .35f, 0, -20, 0, 0, 34).Paw(2, .36f, 0, .05f).Paw(3, .36f, 0, -.05f);
+        Sits = Sat(B(.12f, -.60f, -.02f, -.15f, 10, 26, -8, .35f, 0, -20, 0, 0, 34), 1).Paw(2, .40f, 0, .05f).Paw(3, .36f, 0, -.05f);
 
     public static readonly Pounce
         /// <summary>The head drawn back, then the whole body behind the teeth; they close as they arrive.</summary>
@@ -80,7 +82,7 @@ public static class WolfMoves
             hit = B(.12f, .16f, .36f, .10f, -12, 2, 2, 1, 1, 4, 1).Paw(0, .56f, .42f, .04f).Paw(1, .48f, .34f, -.04f).Paw(2, -.50f, .30f, .03f).Paw(3, -.56f, .24f, -.03f),
         },
         /// <summary>It gathers breath, then the throat goes up to the sky.</summary>
-        Howls = new() { back = .5f, coil = B(-.02f, -.10f, -.04f, -.22f, 14, -44, -30, .1f, .6f, -50, .5f), hit = B(-.04f, -.34f, -.10f, -.07f, -6, 46, 62, .55f, 1, -44, 1) },
+        Howls = new() { back = .5f, coil = B(-.02f, -.10f, -.04f, -.22f, 14, -44, -30, .1f, .6f, -50, .5f), hit = Sat(B(.08f, -.58f, -.04f, -.17f, 4, 48, 62, .55f, 1, -14, 1), 1).Paw(2, .34f, 0, .05f).Paw(3, .30f, 0, -.05f) },
         /// <summary>Down into its own smoke, and out of it over the enemy.</summary>
         Melts = new() { back = .35f, coil = Ducks, hit = B(-.04f, -.42f, 0, -.42f, 10, -10, -4, .2f, 1, -20, 1) };
 

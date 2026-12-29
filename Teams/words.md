@@ -1,6 +1,15 @@
 # UI writer team
 
-Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
+Held by: the Claude UI writer lead, a side session of the coordinator (`local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), since 30 December 2026, branch `claude/kind-kowalevski-0dda09`.
+
+## Team screen before a fight and summon screen (30 December)
+
+For a release after 1.30; the screens are on the Interface lead's `claude/admiring-cannon-b15af6` (`fcd4d49e`). Two keys in `screens.txt`:
+
+- `ready.foes` = Enemies (the heading over the enemy pictures; their code already shows it once the key exists).
+- `recruit.hero` = View hero (a button on the summon screen that opens the chosen hero's page). Not wired: the Interface lead adds the button, and Back on the hero page must then return to Recruit.
+
+The other words on the two screens were read against `Design/WORDS.md`; none changed. Not seen in Unity.
 
 ## Where it stands: wrap-up of 29 December, read this first
 
