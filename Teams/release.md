@@ -1,5 +1,9 @@
 # Release lead
 
+## From the version after 1.31: three checks (owner, 30 December: "do it")
+
+`Teams/rules/testing.md`, "Before a release". After the demo fight: `bash Tools/three.sh fight <project folder>`; also `bash Tools/three.sh saves`; after publishing `bash Tools/three.sh update`. No `touch`, page or picture run holds a release; they run afterwards. This stands over older steps below. Start a heavy step through `.claude/scripts/heavy.py`.
+
 Held by: **Claude release lead for 1.30** (session `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19`, worktree `.claude/worktrees/priceless-euclid-1872bc`) since 30 December, 00:05, under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`. Holds `heavy.lock` for the whole run.
 
 Before me: **Claude release lead** (session `local_df75994f-4125-48ae-bab2-1b1904d12568`, branch `claude/release-lead-5-bbf89b`, worktree `.claude/worktrees/camera-0ddf8e`) since 29 December, 21:36, under the Claude coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. I have taken the task over. The Copilot sessions are stopped. At the takeover: the owner's Unity runs (process 47064), the main folder is on `unity-turn` `c544d240` with the Interface turn's `heavy.lock` (21:09), which the Claude Interface lead takes over; `main` and `origin/main` are `e1de17ff`. 5.2 GiB of memory free, 9.0 GiB commit headroom. Queue below as before; VFX, Motion and Model wait for the Interface turn to end.
