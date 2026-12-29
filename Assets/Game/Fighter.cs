@@ -378,6 +378,9 @@ public partial class Fighter : MonoBehaviour
     /// <summary>A blow of hers that shows light at the limb instead of the fire. True: nothing else is drawn for it.</summary>
     protected virtual bool Shines(Transform limb) => false;
 
+    /// <summary>What has left her hands on a chain says here where it is, in every picture, before it is drawn.</summary>
+    protected virtual void Hurls() { }
+
     /// <summary>Fire on the limbs, for those who have it.</summary>
     protected virtual void Burn() { }
 
@@ -457,7 +460,7 @@ public partial class Fighter : MonoBehaviour
         }
         else if (Alive && current == "idle") goal = Still is { } still ? Held_(still, ref speed) : Boxes ? Poses.Bounce(beat + home, goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
-        else if (current == "win") { goal = poser.Blade != null || poser.Spirit != null ? Upright(Winning, dt) : Winning; speed = 9; }
+        else if (current == "win") { goal = poser.Holds ? Upright(Winning, dt) : Winning; speed = 9; }
         if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
         if (Alive && !flying && gave < Settles && hurting >= .13f) speed *= Mathf.Lerp(.2f, 1, gave / Settles);          // down again: the arms are still high and sink with the knees
         if (goal != null && dt > 0) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));          // paused, the step is nothing: no new pose for it
@@ -469,7 +472,7 @@ public partial class Fighter : MonoBehaviour
         // Standing, walking or running, everybody leans against the slant of the camera, as Celestia does: near the edge of the picture an upright body looked as if it fell over (owner, 29 December 2026, a critique of the walk).
         righted = Mathf.MoveTowards(righted, blow == null && duck == null && Alive && !flying && stun <= 0 && (Runs || current == "idle") ? 1 : 0, dt * 6); Leans = 0; if (righted > 0) shown = Upright(shown, dt, Mathf.SmoothStep(0, 1, righted), tall_);
         poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift, Raised_);
-        if (blow == null || poser.Blade != null || poser.Spirit != null) return;          // a blade is long enough, and it would grow with the hand
+        if (blow == null || poser.Holds) return;          // a blade is long enough, and it would grow with the hand
         // The hitting hand or foot comes towards us: it grows, and the limb gets longer than it is.
         Throw(blow, out float out_); out_ *= strike.heavy ? 1 : .75f; if (out_ <= .01f || blow.part is Blow.Part.LeadKnee or Blow.Part.RearKnee) return;
         bool foot = blow.part is Blow.Part.LeadFoot or Blow.Part.RearFoot; var end = body.GetBoneTransform(Bone(move));
@@ -624,7 +627,7 @@ public partial class Fighter : MonoBehaviour
     {
         using (PosePart.Auto()) { Flip(); Settle(); Present(); }
         using (GroundPart.Auto()) { Sink(); Lay(); Recoil(); Stand(); }
-        using (JointPart.Auto()) joints.Fit(); hers?.Keep(); poser.Blade?.Keep(); poser.Spirit?.Keep(Right);
+        using (JointPart.Auto()) joints.Fit(); hers?.Keep(); poser.Blade?.Keep(); poser.Spirit?.Keep(Right); if (poser.Axes != null) { Hurls(); poser.Axes.Keep(); }
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : (shudder -= Time.deltaTime) > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * .1f * shudder : 0;
