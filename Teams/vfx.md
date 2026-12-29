@@ -10,6 +10,15 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
+## Evamor's weapons are light and smoke (29 December 2026, 13:20), branch `claude/vfx-evamor-weapons`, for 1.27
+**State:** built and seen in the browser with the real shader on her real motion; the simulator and the compiler are clean. Not yet in Unity, cost not measured, not on a phone.
+- `Spirits.cs` says what is where (no Unity parts, so the simulator and the preview run the real code), `SpiritDraw.cs` draws everything as one mesh and one draw for both sisters and for the menu figures, `Resources/Spirit.shader` paints it. At most 296 points in a picture of a fight.
+- Eva's sword: a bright line, a clear body, a loose edge, a thread of water around it, drops and a star. A blow leaves a crescent of water behind the blade, measured against her body, so a dash alone leaves nothing. Her ring: three streams, open in the middle; it leans to the camera (`Opens`), because from the side it would be only a line, and grows thick where it stops a blow (`SpiritHand.Meet`, called in `Hero.Brace`).
+- Mor's bow: two strands of black smoke with wisps and a few embers. It bends as she draws, comes loose for .4 s after a shot, and its string swings. The arrow lies on the string and flies as black smoke in place of the ball of fire (`Spirits.Fly` in `Hero.Bolt`); it leaves from the bow, not from her chest.
+- The plain shapes from `Assets/Eva/Weapons` and `Assets/Mor/Weapons` are hidden while the shader works, and stay visible if it is missing.
+- See it: `bash Tools/sim/run.sh lit ...` and `python Tools/look/spirit.py ...` (`Tools/look/README.md`). Films: `D:\AnimeArt\HeroGacha\work\vfx-evamor-weapons`.
+- Open: the Unity turn (films, playground, menu figures, `measure.sh`); her skills still use the common fire and light: black smoke for Last Snow and Numbered Days, white water for Come and Try, Tipping Scale and Sheltering Night, both for Full Circle; the hit marks of both.
+
 ## Now (29 December 2026, Orca): an evade trail of their own for every hero, branch `claude/vfx-lead-4`
 
 - **Task:** owner, 29 December: "Each hero evade should have have own ghost trail effect". Held by `orca_session_id:d9ab7a12-b249-417e-94c5-bbbff2d84f7c`, worktree `.claude/worktrees/vfx-lead-4`.
@@ -72,12 +81,6 @@ Do not delete `Logs/look/film` in this worktree (a safety check refused it).
 - Compiles; seen only in the preview (`run.sh slash water|fire`), never in Unity. Cost in the preview: fewer corners and less picture area than today; the shader itself is not measured.
 - Joined with Lin's new fire (02:20): the crescent of a kick ends in the ball on her foot and has the colours of `Blaze.shader`; the trail of that foot goes out when the crescent begins (`Flames.Hush`), so one blow has one trace. `run.sh lin 12`, side 2 of `near.py` shows both layers. Film: `D:\AnimeArt\HeroGacha\work\vfx-slash\kick-with-new-fire.mp4`. For Unity: `film lielle` and `film stacks 1,stacks 12`.
 - Kept off the branch for 1.25 (`claude/priceless-euclid-1872bc`) on purpose. Next: the coordinator's word, then a film in Unity, then number 2 (smoke).
-
-## Later, 1.27: the weapons of Evamor are effects (noted 29 December 2026, no work yet)
-
-- Evamor are two sisters (29 December 2026; the brother is withdrawn): black Eva, the big one, with the white sword and shield, and white Mor with the black bow. Where this note says Evan, it is Eva.
-- Owner: "i want even more spritual weapon. this is too formed." The colours are crossed: white Mor has a black bow of smoke and embers with black arrows; black Evan has a long white sword and a white ring shield of clear light. This replaces the first order (bow of water light, shield and sword of smoke).
-- Order: `Teams/confirmed/twins.md`, "Spirit weapons", on `claude/elastic-antonelli-8d5ed8` (b665045d). The design lead draws them first.
 
 ## Lin's fire: balls, trails, steps, dome (29 December 2026, 01:55), in the 1.25 branch
 
