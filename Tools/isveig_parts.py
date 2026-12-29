@@ -160,12 +160,12 @@ for s in (1, -1):
 laid(((180, 78), (180, 50), (180, 14), (180, -34)), .034, .008, 1, U((0, .086, 1.440)), "deep")
 ends = {n: along(n, [tuple(p) for p in q]) for n, q in LOCKS.items() if "front" in n or "long" in n}
 def carried(az): return ends[f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"]
-# The camera of the fight looks from 44 degrees above and 30 to the side: a lock between the eyes then lies over the far eye. So the middle one is short, thin and close to the forehead,
-# and nothing ends lower than 1.612 over an eye (12 to 42 degrees to each side).
+# As on the sheet: a long lock from the parting that ends between the eyes, a gap over the inner end of each eye, the locks beside it down to the lids and over the brows, the outer ones past the eyes.
+# The middle one is narrow at its end and close to the skin, so that the camera of the fight still sees both eyes.
 #          way from the crown to the tip (angle, height); half width, lift, how much deeper, side in the shade
-STRANDS = [(((-3, 1.706), (-7, 1.690), (-9, 1.665), (-7, 1.634), (0, 1.600)), .023, .0135, 0, -1), (((1, 1.706), (5, 1.690), (10, 1.667), (13, 1.645), (12, 1.624)), .023, .0045, .05, -1)]
-for s in (1, -1): STRANDS += [(((s * 1, 1.706), (s * 10, 1.692), (s * 21, 1.666), (s * 28, 1.640), (s * 30, 1.618)), .025, .0120 if s > 0 else .0050, .04 * (s < 0), -s), (((s * 1, 1.706), (s * 18, 1.692), (s * 35, 1.658), (s * 45, 1.622), (s * 48, 1.584)), .027, .0050 if s > 0 else .0140, .04 * (s > 0), -s),
-                              (((s * 1, 1.706), (s * 25, 1.694), (s * 48, 1.652), (s * 59, 1.592), (s * 59, 1.520)), .028, .0150 if s > 0 else .0060, .04 * (s < 0), -s), (((s * 2, 1.704), (s * 32, 1.692), (s * 60, 1.648), (s * 74, 1.575), (s * 77, 1.490)), .027, .0070 if s > 0 else .0160, .04 * (s > 0), -s)]
+STRANDS = [(((-3, 1.706), (-8, 1.690), (-10, 1.660), (-6, 1.615), (3, 1.560)), .027, .0135, 0, -1), (((1, 1.706), (5, 1.690), (10, 1.662), (11, 1.625), (8, 1.584)), .023, .0060, .05, -1)]
+for s in (1, -1): STRANDS += [(((s * 1, 1.706), (s * 10, 1.692), (s * 22, 1.664), (s * 28, 1.622), (s * 27, 1.5700)), .026, .0120 if s > 0 else .0060, .04 * (s < 0), -s), (((s * 1, 1.706), (s * 18, 1.692), (s * 34, 1.656), (s * 42, 1.610), (s * 40, 1.5560)), .028, .0060 if s > 0 else .0140, .04 * (s > 0), -s),
+                              (((s * 1, 1.706), (s * 25, 1.694), (s * 47, 1.650), (s * 55, 1.585), (s * 50, 1.518)), .029, .0150 if s > 0 else .0070, .04 * (s < 0), -s), (((s * 2, 1.704), (s * 32, 1.692), (s * 60, 1.648), (s * 72, 1.575), (s * 74, 1.490)), .027, .0070 if s > 0 else .0160, .04 * (s > 0), -s)]
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * .7, end=.0005, dark=dark, side=side)
 lng = lambda u: min(1, .10 + 2.6 * u) * (1 - max(0, (u - .52) / .48) ** 1.5)
 for s, k in ((1, "L"), (-1, "R")):
