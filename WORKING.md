@@ -11,7 +11,7 @@ The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any
 | A question, a review, one small edit | Do it. No team, no worker |
 | One unit that finishes in one session | The area's lead. A note if it may stop |
 | Several units, several agents, or work over more than a session | Leads, workers and notes |
-| "continue", a new account, after a stop | "Picking up after a stop" |
+| "continue" (in any chat), a new account, after a stop; "wrap up" | "Picking up after a stop" |
 
 The owner does not have to name a team or a skill: the session chooses from what they ask. "do A and B match?", "is it ready?" and "does the code match the design?" are read only; "recheck" redoes the failed points only; "we decided: ..." goes to `Teams/confirmed/`. With no target named, take it from the open wishes in STATE.md, then the conversation, and say which was taken. Nothing fits or several do: one question.
 
@@ -126,14 +126,25 @@ These limits come before every other rule about sessions.
 
 ### Session names
 
-The owner on 28 December 2026: "add rule to add sufix to the session base on what using. example claude orca". Every session name ends with the tool it runs in, so that nobody mistakes one for another: `Hero Gacha · Coordinator · Claude`, `Hero Gacha · Fight lead · Claude`, `Hero Gacha · Fight lead · Orca`, `Hero Gacha · Contractor · <task> · Claude`. Another tool ends with its own name (`Codex`, `Copilot`). Name or rename the session right after its start.
+The owner on 29 December 2026: "change rule on naming -> orca - gamename - role. instead of current. apply to all session". Every session name is the tool it runs in, the game and the role: `Orca - HeroGacha - Coordinator`, `Orca - HeroGacha - Fight lead`, `Orca - HeroGacha - Contractor <task>`. A session in another tool starts with that tool's name instead (`Claude - HeroGacha - Fight lead`, `Codex`, `Copilot`), so that nobody mistakes one for another. Name or rename the session right after its start. This replaces the names with the tool at the end.
 
 ### Account and usage
 
 Work at the same time spends the plan limit faster. Read plan and usage before starting a lead or a group of workers.
 
 - **Plan:** `.local/plan` (ignored by Git, each person their own) holds `20`, `100` or `200`. A Team Standard seat counts as `20`, a Team Premium seat as `100`. The file also names the account: another account, or one that cannot be told, is asked again. Missing and not named by the tool: ask once; no answer: `20`.
-- **Usage:** where the tool shows it, the fuller of the short and weekly limit counts. Elsewhere go by the plan and stop at the first limit warning.
+- **Usage:** read it with `"$ORCA_CLI_COMMAND" account list --json`, without `--agent`, which leaves the limits out (`rateLimits.claude.session` is the 5-hour limit, `.weekly` the week; `usedPercent` and the reset time). The answer also holds account names, so take only those fields. Where the tool shows it, the fuller of the short and weekly limit counts. Elsewhere go by the plan and stop at the first limit warning.
+
+**Handing over before the credit runs out.** The owner on 29 December 2026: "add rule to start handoff if remining credit is critical. est base on task and account left over". The coordinator starts "wrap up" by itself, without being asked.
+
+- **Left** is 100 minus the fuller of the two limits.
+- **Reserve** is what saving everything still needs: 5% for the coordinator, 2% for each lead with unsaved work, and what the step in hand still needs (a release: 5%).
+- **One silent watch, for any tool** (owner, 29 December 2026: "i want a silent watch even use claude, codex, orca will run when I continue"). `python -I .claude/scripts/watch.py start --tool claude|codex --credit <floor>`, the floor being the reserve plus 5, leaves a hidden program that reads the tool's limits (through Orca) every five minutes and the free memory every minute. No model runs, so it costs nothing. It says nothing until something is low, then shows one silent Windows notification. The coordinator reads `watch.py status` when it is awake anyway, before starting a lead or a job; a tool that wakes a chat when a background command ends (Claude Code) also runs `watch.py wait` in the background.
+- **Before a job** estimate its cost: a small fix 2%, a step with its test turn 8%, a whole feature 15%. A job that does not fit in what is left above the reserve is not started; a smaller one is.
+- **Left under twice the reserve:** start nothing new.
+- **Left under the reserve plus 5%:** critical. Wrap up now, then tell the owner what is saved, what is not finished and when the limit resets.
+
+These figures are first estimates. At every wrap-up, write in STATE.md what was left before and after and what it cost, and correct the figures from that.
 
 | Plan | Workers at work at once, over all teams | Leads at work at once |
 | --- | --- | --- |
@@ -161,10 +172,11 @@ The owner on 28 December 2026: "also next time I dont want orca to create sessio
 
 - A lead does **not** work in the main folder. It makes a plain `git worktree` of its own for its files (under `.claude/worktrees/`, which Orca keeps hidden) and works there by path. The main folder stays the release lead's and the Unity window's.
 - A helper run of Claude Code (`claude -p`, for example with Chrome) takes `--no-session-persistence`, so that it leaves no chat behind. With Chrome also `--disallowedTools "mcp__claude-in-chrome__javascript_tool"`.
-- Names: as in "Session names", ending in ` · Orca`; the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name '... · Orca'`. Branches: `claude/<team>-lead`, and `claude/<task>` for a worker. Put a longer brief into a file and name its path.
+- Names: as in "Session names" (`Orca - HeroGacha - <role>`); the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name 'Orca - HeroGacha - <role>'`. Branches: `claude/<team>-lead`, and `claude/<task>` for a worker. Put a longer brief into a file and name its path.
 - Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. A `status` wakes nobody: READY is `merge_ready`, BLOCKED and everything that needs an answer is `question`, work passed on is `handoff`.
 - Keep the card true: `worktree set --worktree active --comment '<status>'`.
 - Memory: each open lead holds about 700 MB and a release build needs 6 GB free. Orca cannot close a chat from the command line, so the process of a lead that is idle and has saved its work is ended by its session id (`D:/AnimeArt/HeroGacha/work/mem/close-idle.ps1`); the chat stays and the lead comes back when it gets a message. Unity's two asset import workers (`-name AssetImportWorkerHW...`, 1.8 GB each) may be stopped as well; the editor starts them again.
+- **Memory is in the same watch** ("Account and usage"; floor 3 GiB, `--ram`). `watch.py status` reads both Windows available RAM (including reclaimable standby cache) and commit headroom live. Use the lower of the two, not the free-only counter or the usage percentage. Before a release build both must be above 6 GiB. When memory is low: end the processes of idle leads that have saved their work, then Unity's asset import workers, never the editor; start no lead and no heavy job until there is room again.
 - The caveman plugin stays on for the project; the Story lead and the UI writer lead are launched with "stop caveman" at the start of their prompt.
 - Close: after the checks of "Closing a worker", `git worktree remove` for a folder you made: everything joined, nothing unsaved, never with `--force`.
 
@@ -226,6 +238,7 @@ The owner on 27 December 2026: "add rule to document work as we go, so whenever 
 | `Teams/work/<task>.md` | that worker only | on the worker's branch; the lead deletes it when joining |
 
 - Main session: a new wish goes into STATE.md with the owner's words before the order goes out. Update it again after each READY, merge, test, build and decision of the owner. It says what is true now, not what happened: finished things leave it, lasting rules move to this file, lasting facts about the game to START.md. At most about 100 lines.
+- **A done or stale job leaves STATE.md, as a worker's log is removed** (owner, 30 December 2026): in the same turn it is finished, replaced or dropped. What stays true goes first into the team's note, `Teams/confirmed/`, this file or START.md. Git keeps the old text.
 - Lead and worker: the note has the task with the owner's words, what is done (commits), what is next as a step someone else could do at once, what was tried and failed, open questions, programs that run and how to start them again. Write it when you take the task, after every step, and before every long job.
 - Commit work in progress after every step that stands alone, and never sit on more than about 20 minutes of work. Start the message with `WIP` when it does not compile or was not checked.
 - No fact lives only in a chat, a temporary folder or a private memory. Pictures and plans others need go into the project or `D:\AnimeArt\HeroGacha`, with the path in the note. Never write keys, passwords or the secret download address into a note; name the place where they lie.
@@ -253,6 +266,19 @@ The top of every log, so that another account or tool can go on the same way (ow
 ```
 
 Decisions the owner confirmed go, with their source and date, into `Teams/confirmed/<subject>.md`, written by the main session from the owner's words, and are kept.
+
+## One task per session
+
+The owner, 30 December 2026 ("update workflow"). For every tool.
+
+- **One session, one task, one delivered commit.** A lead's batch is one task: one READY, one branch, one commit; `WIP` commits on the way are fine. An unrelated task gets a fresh session, which takes nothing over but the notes. The coordinator is the exception: it runs on through many tasks and commits its notes as it goes.
+- **Planning apart from building.** For work of more than one unit, looking around and planning end with the plan in the task's log. A fresh worker or lead builds it from that log. The one above starts it at once; nobody waits for the owner. A small task is planned and built in one.
+- **Subagents take the noisy work:** searching the code, reading many files, running check suites and linters and reading their logs, independent reviews of code and security. They return the result, not the output. The session keeps its context for core edits and decisions. The limits of "Account and usage" still count.
+- **The log is the plan and the handoff.** `PLAN` is its Plan part; `HANDOFF` is its top (Status, Result, Next step, the blocker). No separate `PLAN.md` or `HANDOFF.md`. Under 100 lines. Removed when the work is joined ("Every worker keeps a temporary work copy").
+- **Stop and hand over** at any of these. Write the log, commit, tell the level above. Only this task stops; the others go on.
+  1. The plan of a work of more than one unit is written.
+  2. The context is 40 to 50% full. The coordinator writes STATE.md and asks the owner for a new chat and "continue".
+  3. **Two strikes:** the same compile, lint or test error twice in a row. No third try and no guessing: write the exact lines and what was tried. A failure already recorded as known does not count.
 
 ## Read the log before going on
 
@@ -285,7 +311,7 @@ A change of the rules reaches other sessions and people through [WORKFLOW_CHANGE
 7. Read it from the last version seen: `sh .claude/scripts/log-since.sh WORKFLOW_CHANGELOG.md <version>`.
 8. A sync informs. It never commits, pushes or rewrites existing work.
 
-The hook `.claude/hooks/workflow-sync.sh` shows each checkout the entries it has not seen, on its next prompt. A tool without the hook runs it once before its first task. Who may change the rules and how scripts are written: `.claude/SKILL_RULES.md`.
+The hook `.claude/hooks/workflow-sync.sh` shows each checkout the entries it has not seen, on its next prompt. A tool without the hook runs it once before its first task. How scripts are written: `.claude/SKILL_RULES.md`.
 
 ## The general rules repository
 
@@ -297,15 +323,20 @@ The general form of these rules, without anything of this project, lies in `E:\P
 
 ## Picking up after a stop
 
-For a new account or a new session. One request such as "continue" is enough; ask the owner nothing that can be read here.
+**"continue" is a command.** The owner on 29 December 2026: "i want work flow to define continue func. which when said will start the whole circuit instead of me need to tell every time. include re-assig current chat into cooridnta".
 
-1. Read [STATE.md](STATE.md), then this file. You are the main session now, unless your first message is a brief from another session.
-2. Compare it with what is there: `git -C E:/Project/HeroGacha status --short`, `git worktree list`, `git log --oneline -5 main`, and for each branch in STATE.md `git log --oneline main..<branch>` and `git -C <its folder> status --short`. Git wins over the note.
-3. Read each open branch's note: `git show <branch>:Teams/<team>.md`, or the file in its folder, which may be newer. Then the logs of its open workers: `Teams/work/<task>.md` on their branches.
-4. Look at the session list. Leads that are there and answer go on as they are. Leads of another account are not there. Start one for each open job ("Starting sessions"), with `Teams/<team>.md` and the branch in its brief. It makes its own worktree from that branch. Uncommitted work in the old folder is committed there first as `WIP`, never thrown away.
-5. Make sure no old session still works on the same files.
-6. Work that was not tested live goes to its own team's tester first ("Testing").
-7. Write the new session ids into STATE.md and tell the owner in a few lines where things stand.
+When the owner writes "continue" (or plainly means it) in a chat, **that chat is the coordinator from then on**, whether it is new or has been doing something else. One exception: a chat that a brief started as a lead, contractor or worker keeps its role and goes on with its own task. The one word starts all of the following; ask the owner nothing that can be read here.
+
+1. **Take the seat.** Rename the chat `<Tool> - HeroGacha - Coordinator` (a tool that cannot rename says the name once). Write this session's id and the date under "Coordinator" in [STATE.md](STATE.md), with the one before, and commit. An old coordinator that can be reached is told it has been replaced and stops directing: there are never two.
+2. **Read.** STATE.md, this file, and `Teams/confirmed/owner-preferences.md`: what the owner likes, for every tool.
+3. **Compare with what is there:** `git fetch`, `git -C E:/Project/HeroGacha status --short`, `git worktree list`, `git log --oneline -5 main`, and for each branch in STATE.md `git log --oneline main..<branch>` and `git -C <its folder> status --short`. Git wins over the note.
+4. **Read each open branch's note:** `git show <branch>:Teams/<team>.md`, or the file in its folder, which may be newer. Then the logs of its open workers: `Teams/work/<task>.md` on their branches.
+5. **Start the teams.** Leads that are there and answer go on as they are. Leads of another account or app are not there: start one for each open job ("Starting sessions"), with `Teams/<team>.md` and the branch in its brief, up to the plan's limit and as far as memory allows. It makes its own worktree from that branch. Uncommitted work in an old folder is committed there first as `WIP`, never thrown away. Make sure no old session still works on the same files.
+6. **Take up what was in hand:** a release that was running, the order of the Unity and Blender turns, and work that was never tried live, which goes to its own team's tester first ("Testing").
+7. **Start the watch** ("Account and usage"): `python -I .claude/scripts/watch.py start --tool <claude, codex or copilot>`; one already running is kept. The credit is read for Claude and Codex; for another tool only the memory is, so go by that tool's own warnings. Where the tool wakes a chat at the end of a background command, `watch.py wait` in the background too.
+8. **Tell the owner** in a few lines where things stand, what is running now and what to look at. Then keep going: a free lead gets the next job, each tested step is shipped with its APK, a READY is passed on with pictures, and art is copied to the Drive, until the owner says stop or "wrap up".
+
+**"wrap up" is the other half** (also "swap to ..."). Each lead finishes only the step in its hands, commits, pushes, writes its note and stops. A release that is running is finished; no other one is started. The coordinator gathers the notes, merges them into `main`, writes the next steps in STATE.md, stops the watch (`watch.py stop`), and only then tells the owner it is safe to switch.
 
 ## Workers and their files
 
@@ -331,6 +362,8 @@ One message that starts with READY: branch, commit, what changed, what was check
 ## Testing
 
 **Unity stays open** (owner, 28 December 2026: "no just don't close it"). No team quits or restarts the owner's Unity editor, not at the end of a turn and not before a release; this overrides any step that says so. Start it only when it is not running. If a release build has too little memory with it open, say so to the owner and ask; do not close it on your own.
+
+**Make editor work visible** (owner, 29 December 2026). During an assigned Unity or Blender turn, show the scene or model in the editor so the owner can watch the work live. Automated checks and exports can supplement the visible session, but do not replace it. Keep the existing turn and lock rules, and report if the editor cannot be opened or reused safely.
 
 The owner on 27 December 2026: "it is importance for any work to be build and tested live on start up", "each core team should have their own tester [...] if problem can affect other team they they go ask that team", "each test should only test what actually might be affected", "in this case they should book a testing session", and on 28 December: "for testing base on my req, u define what the best flow and apply".
 
@@ -398,7 +431,15 @@ A subagent ends by itself. Its worktree and branch are removed only after its wo
 
 ## The computer
 
-It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. At most one heavy job at a time over all teams (Blender, renders, builds). No heavy job beside a test in the Unity window. Stop only programs you started.
+It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. The owner, 30 December 2026: "allow up to 3. count same with heavy job ... I will allow up to 15gb".
+
+- **Up to three heavy jobs at once** over all teams. A Unity editor, Blender, a render and a build each count as one.
+- **Together at most 15 GB of memory.** Count about 4 GB for an editor or Blender, and measure where it matters.
+- **The free memory still decides.** Start a job only with about 5 GB free, a release build with 6 GB.
+- **A slot for each job:** make the folder `D:/AnimeArt/HeroGacha/work/heavy.lock`, `heavy-2.lock` or `heavy-3.lock`, with `who.txt` in it, and remove it at the end. All three taken: wait.
+- One job on a project folder or a model file at a time. Two renders share one graphics card and slow each other.
+- Stop only programs you started.
+- **Clear up after each finished job** (owner, 30 December 2026: "I want it auto delete and u supervise every task done. then u decide what to remove"). The coordinator runs `python -I .claude/scripts/clean.py`, reads the list, then runs it with `--delete`. It removes only what can be made again or was temporary: test output, caches of idle worktrees, finished project copies, old session temp folders. Anything else that takes space is asked first: chat histories, installed programs, downloaded models, release builds, art.
 
 ## The interface
 

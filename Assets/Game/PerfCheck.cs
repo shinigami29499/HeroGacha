@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 /// taken from the real clock. While it measures it gives out no memory of its own.
 /// Words after "perf": "fight", "crowd", "pages" take only these scenes. "nosmaa", "nopost", "nomsaa", "nohdr" switch this off on the camera for the run, to see what it costs and how the picture
 /// looks without it; nothing of it is kept. "where" (editor only): Unity's profiler runs along and the report says for each scene which script or part of the drawing takes the time of the main
-/// thread and gives out memory. "evamor": Evamor leads a fixed team of five and in the crowd all her skills are seen in turn; "nospirit": the same without drawing her weapons and skills, so that the difference of the two runs is their cost. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
+/// thread and gives out memory. "evamor": Evamor leads a fixed team of five and in the crowd the ultimates of both sisters are seen in turn; "nospirit": the same without drawing her weapons and skills, so that the difference of the two runs is their cost. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
 /// The other figures of a "where" or "sway" run are not to be compared: the profiler and the second count take time themselves.</summary>
 public static class PerfCheck
 {
@@ -127,19 +127,11 @@ public static class PerfCheck
             var h = team[i]; if (!h.Alive) { h.Rise(1, false); continue; } if (at % Rate == 0 && h.Health < h.maxHealth * .5f) h.Leave(1);
             if (h.job == Job.Healer) { if (at == 40) { h.Refresh(); h.AskSkill(); } continue; }
             var foe = Nearest(h); if (!foe) { lin++; continue; }
-            if (h.half == Hero.Half.Eva) Sisters(h, foe, at);
             if (at == 10 + lin * 12) h.Rear(foe);
             if (at == 3 * Rate + lin * 40) { h.Fill(); h.Ask(); }
             if (at == 6 * Rate + lin * 6) h.Ignite(foe, 3, 1);
             lin++;
         }
-    }
-    /// <summary>The skills of Evamor: the common one as in a fight, those of a sister who is alone only as pictures, because here nobody falls.</summary>
-    static void Sisters(Hero eva, Foe foe, int at)
-    {
-        var on = foe.transform; var spot = eva.transform.position;
-        if (at == 2 * Rate) eva.AskSpirit(); if (at == 4 * Rate) SpiritArt.Dare(eva.transform, Hero.DareWide, Hero.DareTime); if (at == 5 * Rate) SpiritArt.Nail(spot + Vector3.up, on, 1.5f);
-        if (at == 6 * Rate + Rate / 2) SpiritArt.Snow(spot + Vector3.up, on.position, Hero.SnowWide, .5f); if (at == 7 * Rate) SpiritArt.Night(spot, Hero.NightWide);
     }
     static Foe Nearest(Hero h) { Foe best = null; float least = 1e9f; var all = Fighter.All; for (int i = 0; i < all.Count; i++) if (all[i] is Foe { Alive: true } f) { float far = (f.transform.position - h.transform.position).sqrMagnitude; if (far < least) { least = far; best = f; } } return best; }
 

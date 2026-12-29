@@ -21,8 +21,8 @@ public class Joints : MonoBehaviour
     }
 
     readonly System.Collections.Generic.List<Half> all = new(); (Transform bone, float size)[] build;
-    /// <summary>The fight's build in parts of the grown one: length of the legs, feet, hips.</summary>
-    public const float Legs = .76f, Feet = .93f, Hips = .94f;
+    /// <summary>Which build this body is made for (Builds.cs). It stands in the prefab.</summary>
+    public int number = 1;
 
     /// <summary>To be called while the body stands in its rest pose.</summary>
     public void Wake()
@@ -38,23 +38,24 @@ public class Joints : MonoBehaviour
             Add("Deltoid", "UpperArm", "LowerArm", .5f, .12f); Add("ArmTop", "UpperArm", "LowerArm", 1, .45f, true); Add("Elbow", "LowerArm", "Hand", .5f, .5f); Add("Hip", "UpperLeg", "LowerLeg", .5f, .4f); Add("Knee", "LowerLeg", "Foot", .5f, .5f);
         }
         Transform B(HumanBodyBones b) => body.GetBoneTransform(b);
-        // Sizes against the grown body; every bone is set against the one above it. Small chest, short limbs, large head, fists and boots; a little less chibi since 27 December 2026. The same numbers stand in Tools/hero_base.py (SIZES).
+        // Sizes against the grown body (Builds.cs); every bone is set against the one above it.
+        var s = Builds.Of(this);
         var made = new System.Collections.Generic.List<(Transform, float)>(); var size = new System.Collections.Generic.Dictionary<Transform, float>();
-        void Part(Transform t, float s) { if (!t) return; float up = 1; for (var p = t.parent; p; p = p.parent) if (size.TryGetValue(p, out up)) break; else up = 1; size[t] = s; made.Add((t, s / up)); }
-        Part(B(HumanBodyBones.Hips), Hips); Part(B(HumanBodyBones.Spine), .80f); Part(B(HumanBodyBones.Chest), .86f); Part(B(HumanBodyBones.UpperChest), .90f); Part(B(HumanBodyBones.Neck), .79f); Part(B(HumanBodyBones.Head), 1.28f);          // the same numbers stand in Tools/make_red.py (SIZES): the fight body is drawn for them
+        void Part(Transform t, float own) { if (!t) return; float up = 1; for (var p = t.parent; p; p = p.parent) if (size.TryGetValue(p, out up)) break; else up = 1; size[t] = own; made.Add((t, own / up)); }
+        Part(B(HumanBodyBones.Hips), s.hips); Part(B(HumanBodyBones.Spine), s.spine); Part(B(HumanBodyBones.Chest), s.chest); Part(B(HumanBodyBones.UpperChest), s.upperChest); Part(B(HumanBodyBones.Neck), s.neck); Part(B(HumanBodyBones.Head), s.head);
         foreach (var l in new[] { true, false })
         {
-            Part(B(l ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder), .88f); Part(B(l ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm), .83f); Part(B(l ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm), .83f); Part(B(l ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand), 1.02f);
-            Part(B(l ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg), Legs); Part(B(l ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg), Legs); Part(B(l ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot), Feet);
+            Part(B(l ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder), s.shoulder); Part(B(l ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm), s.upperArm); Part(B(l ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm), s.lowerArm); Part(B(l ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand), s.hand);
+            Part(B(l ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg), s.upperLeg); Part(B(l ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg), s.lowerLeg); Part(B(l ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot), s.foot);
         }
-        if (bones.TryGetValue("Hair_tail_0", out var braid)) Part(braid, .98f);
-        // Celestia: her hanging cloth, long hair, halo and staff. The same numbers as in Tools/make_celeste.py (SIZES).
-        void Named(string name, float s) { if (bones.TryGetValue(name, out var b)) Part(b, s); }
-        for (int c = 0; c < 6; c++) { Named($"Cloth_Front_{c}_0", .805f); Named($"Cloth_Back_{c}_0", .805f); Named($"Cloth_Cape_{c}_0", .85f); }
-        if (bones.ContainsKey("Cloth_Cape_0_0")) for (int c = 0; c < 14; c++) Named($"Cloth_Skirt_{c}_0", .805f);          // her closed robe; the skirts of the others keep the size of their hips
-        foreach (var k in "LMR") Named($"Hair_tail_{k}_0", .90f); foreach (var k in "LR") Named($"Tassel_tail_{k}_0", .85f); Named("Staff", .80f);
+        if (bones.TryGetValue("Hair_tail_0", out var braid)) Part(braid, s.braid);
+        // Celestia: her hanging cloth, long hair, halo and staff.
+        void Named(string name, float size) { if (bones.TryGetValue(name, out var b)) Part(b, size); }
+        for (int c = 0; c < 6; c++) { Named($"Cloth_Front_{c}_0", s.robe); Named($"Cloth_Back_{c}_0", s.robe); Named($"Cloth_Cape_{c}_0", s.cape); }
+        if (bones.ContainsKey("Cloth_Cape_0_0")) for (int c = 0; c < 14; c++) Named($"Cloth_Skirt_{c}_0", s.robe);          // her closed robe; the skirts of the others keep the size of their hips
+        foreach (var k in "LMR") Named($"Hair_tail_{k}_0", s.hair); foreach (var k in "LR") Named($"Tassel_tail_{k}_0", s.tassel); Named("Halo", s.halo); Named("Staff", s.staff);
         build = made.ToArray();
-        foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true)) s.quality = SkinQuality.Bone4;
+        foreach (var skin in GetComponentsInChildren<SkinnedMeshRenderer>(true)) skin.quality = SkinQuality.Bone4;
     }
 
     /// <summary>Sets the chibi or the grown build. Before the pose is made, every picture.</summary>
@@ -63,7 +64,7 @@ public class Joints : MonoBehaviour
     /// <summary>The body small, as it fights, in its rest pose with the soles on the floor.</summary>
     public void Settle(Animator body)
     {
-        Transform foot = body.GetBoneTransform(HumanBodyBones.LeftFoot), hips = body.GetBoneTransform(HumanBodyBones.Hips); float ankle = (foot.position.y - transform.position.y) * Feet;
+        Transform foot = body.GetBoneTransform(HumanBodyBones.LeftFoot), hips = body.GetBoneTransform(HumanBodyBones.Hips); float ankle = (foot.position.y - transform.position.y) * Builds.Of(this).foot;
         Build(true); hips.position -= Vector3.up * (foot.position.y - transform.position.y - ankle);
     }
 

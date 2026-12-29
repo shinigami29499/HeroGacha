@@ -36,12 +36,10 @@ public partial class Cloth : MonoBehaviour
     }
 
     readonly List<Sheet> sheets = new();
-    Matrix4x4 before;
-    Fighter wearer;
+    Matrix4x4 before; Fighter who; Vector3 flown;          // flown: how far the angel was off her place in the last picture (Fighter.Raised)
 
     void Start()
     {
-        wearer = GetComponent<Fighter>();
         var body = GetComponent<Animator>();
         Limb L(HumanBodyBones a, HumanBodyBones b, float r, float longer = 0) => new() { a = body.GetBoneTransform(a), b = body.GetBoneTransform(b), radius = r, longer = longer };
         var legs = new[]
@@ -87,7 +85,7 @@ public partial class Cloth : MonoBehaviour
             }
             sheets.Add(s); if (cloak) Cape = s.now;
         }
-        before = transform.localToWorldMatrix;
+        before = transform.localToWorldMatrix; who = GetComponent<Fighter>();
     }
 
     const float Leaps = 40;                           // degrees her hips turn in one picture when her pose is mirrored in the middle of a turn
@@ -101,7 +99,7 @@ public partial class Cloth : MonoBehaviour
         if (dt <= 0) return;
         var carry = transform.localToWorldMatrix * before.inverse;
         bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 || Mathf.Abs(Yaw(middle.rotation, middleWas)) > Leaps; middleWas = middle.rotation;
-        before = transform.localToWorldMatrix;
+        before = transform.localToWorldMatrix; var up = who ? who.Raised : Vector3.zero; var rise = (up - flown) * Fighter.Flies; flown = up;
         if (hers != null) Drape(carry, flip, dt);
         foreach (var s in sheets)
         {
@@ -116,7 +114,7 @@ public partial class Cloth : MonoBehaviour
             {
                 s.aim[i] = s.anchor.TransformPoint(s.rest[i]);
                 float along = flip ? 1 : s.along; if (about) { s.now[i] = at + by * (s.now[i] - was); s.last[i] = at + by * (s.last[i] - was); }
-                else { s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along); s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along); }
+                else { s.now[i] += rise; s.last[i] += rise; s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along); s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along); }
                 if ((s.now[i] - s.aim[i]).sqrMagnitude > .6f) s.now[i] = s.last[i] = s.aim[i];
             }
             if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);          // before the cloth settles, so the legs have the last word
@@ -126,7 +124,7 @@ public partial class Cloth : MonoBehaviour
             if (hers != null && s.outward != null)
             {
                 // In a fall the robe is laid round her legs; it goes over to that and back in a few pictures, not in one.
-                bool tumbles = fallingRobe || wearer && wearer.RobeTumbling;
+                bool tumbles = fallingRobe || who && who.RobeTumbling;
                 s.fit = Mathf.MoveTowards(s.fit, tumbles ? 1 : 0, dt / (tumbles ? RobeFitIn : RobeFitOut));
                 if (s.fit > 0) FitFallenRobe(s);
             }

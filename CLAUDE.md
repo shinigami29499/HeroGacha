@@ -4,7 +4,7 @@ Separate Unity 6 game for Android. It is not part of the ShinigaCim app. "Hero G
 
 Read STATE.md first: what is going on right now and the next step. Then WORKING.md: how the sessions work together. START.md has what the owner wants, what failed before, and how the game is built.
 
-If the owner writes something like "continue" and your first message is not a brief from another session, you are the main session: follow "Picking up after a stop" in WORKING.md and go on without asking for anything to be set up.
+**"continue" starts everything** (owner, 29 December 2026). When the owner writes it in any chat that a brief did not start as a lead or worker, that chat becomes the main session (the coordinator), whatever it was doing, and runs the whole circuit without asking for anything to be set up. "wrap up" ends it. Both: WORKING.md, "Picking up after a stop".
 
 As the main session (the coordinator), start the leads that have work without asking (owner, 28 December 2026: "tell them to do their job. instead of asking me"), but never a top-level session. Limits: WORKING.md, "Starting sessions".
 
@@ -27,6 +27,7 @@ Write down work as you go (WORKING.md, "Write it down as you go"): the account c
 - Where output goes: game code and checks in `Assets/` and `Tools/`; art sources and large files in `D:\AnimeArt\HeroGacha`; designs in `Design/`; notes in `Teams/` and `STATE.md`.
 - Committing: automatic, as in WORKING.md. Delivery: the release lead merges and pushes `main`.
 - **A new class is never filled in by guessing** (owner, 28 December 2026: "whenever creating new class. if I miss anything, u need to ask me before implement"). Before building one, list what the owner has not said and ask it in one go: role, movement (walk or run, speeds, dash), target and lock, stats, the two basic attacks, skills and ultimate, reactions, look. This beats "decide it yourself".
+- **One task per session** (owner, 30 December 2026): noisy work goes to subagents; stop and hand over at a finished plan, a context about half full, or the same error twice. Details: WORKING.md, "One task per session".
 - **Judge every ask before doing it** (main session and every lead). Owner, 27 December 2026: "correct if i am wrong or implemt if i correct or improve if i need".
   - Wrong (a wrong fact, or it would break another thing or an earlier decision): say so first, with the reason and what would work instead. Never build it silently, never drop it silently. The call stays with the owner.
   - Right: do it as asked.

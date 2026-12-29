@@ -11,6 +11,7 @@ public static class Trial
         public bool gentle;                       // a crushing blow never takes the last of a hero's health
         public bool ready;                        // the first hero begins with a full ultimate
         public bool plain;                        // only warriors
+        public bool alone;                        // Lin fights by herself, whoever is in the player's team; the team stays as it is
         public bool ambush;                       // half of a round lies in wait and comes from behind the heroes
         public bool eldest;                       // the giant's crushing blow is wider and comes more often
         public int wave;                          // they come in groups of so many, the next one when only a few are left; 0: one after the other
@@ -24,7 +25,7 @@ public static class Trial
     static readonly Rule Endless = new() { crushFrom = 3 }, Quiet = new();
     static readonly Rule[] Chapters =
     {
-        new() { start = 0, life = 1.4f, crowd = 1.6f, plain = true, ready = true },
+        new() { start = 0, life = .45f, crowd = 1.3f, might = 1.5f, plain = true, ready = true, alone = true },
         new() { start = 2, life = Shorter, crushFrom = 1, gentle = true },
         new() { start = 4, life = Shorter, crushFrom = 1, ambush = true },
         new() { start = 4.5f, life = Shorter, crushFrom = 1, eldest = true },
@@ -34,8 +35,14 @@ public static class Trial
         new() { start = 5.4f, life = Shorter, crushFrom = 1, eater = true },
     };
     const float Shorter = .7f;
-    /// <summary>Only for checks: a rule of a chapter, so that it can be tuned.</summary>
+    /// <summary>The rule of a chapter: for the pages before the fight, and for checks that tune it.</summary>
     public static Rule Of(int chapter) => Chapters[chapter];
+    /// <summary>Who takes the field under this rule, by the places of the team, empty ones too: the player's team, or Lin alone at the first place she has in it.</summary>
+    public static Job?[] Field(Rule rule)
+    {
+        var team = Progress.Team; if (!rule.alone) return team;
+        var one = new Job?[team.Length]; one[Mathf.Max(0, System.Array.IndexOf(team, Job.Warrior))] = Job.Warrior; return one;
+    }
 
     /// <summary>Only for films (FilmCheck): the rules of this chapter without a story fight, so nothing is won, paid or saved; -1: as usual.</summary>
     public static int Filmed = -1;
