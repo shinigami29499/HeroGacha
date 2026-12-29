@@ -1,11 +1,15 @@
 # Celestia stands, she does not sit
 
-- **Task:** main session, 29 December 2026: after Evamor's poses, "Celestia's stance (it looks seated)". Her own body stays off (`Celeste.OwnBody`) until the main session has seen her film from Unity.
+- **Task:** main session, 29 December 2026: after Evamor's poses, "Celestia's stance (it looks seated)". Her own body stays off (`Celeste.OwnBody`) until the main session has seen her film from Unity (seen, see below).
 - **Held by:** Motion lead, orca_session_id:0a415650-2394-4574-b617-1dee4d9b199c, since 29 December 2026. Branch `claude/celestia-stance`, folder `.claude/worktrees/evamor-moves`. It holds `claude/evamor-join` `c9991be6` and `claude/motion-127`.
-- **Status:** seen in Unity, the main session decides about the switch.
+- **Status:** switched on, given to the release lead.
 - **What was wrong:** the camera looks down at 44 degrees, so every bent knee shortens the legs in the picture and she seems to sit. While she drew a shot her knees were bent by 31 and 53 degrees, while she healed by 40 and 46. In her walk the hips were lowest over the standing leg, which is the wrong way round.
 - **What was done:** the legs are nearly straight in the shot (about 14 and 24 degrees), in the heal and Sanctuary (about 11 and 20) and in the first step after rest (23 instead of 31). The hips are now highest over the standing leg. `Tools/healer_moves.py`, the copy of the poses for Blender, says the same.
 - **Pictures:** `D:/AnimeArt/HeroGacha/work/motion/celestia-stance-1.28`, folders `before` and `after`, at the size of the fight, in the middle and at both edges, looking both ways. She stands in all of them. In the walk the front panel of the robe still folds over the front knee.
 - **Checks:** `staff`, `cape`, `vow`, `places`, `spirit`, `evamor` and `play 0 1` are right; game and editor code compile. Three lines are wrong and were just as wrong with the old poses: `robe` "Defeated" on both sides (the hem rises 35 cm), `sleeve` "(slammed), left" (25.6 cm, limit 24.4), and `OWN=1 straight 0 1 mixed 40` for Lielle, whose head leans 4.5 degrees at rest in a few pictures (limit 3).
 - **Seen in Unity (29 December 2026, own body, `D:/AnimeArt/HeroGacha/work/motion/unity-evamor`, `celestia/chapter 4.mp4` and `celestia-close`):** she reads as standing at rest, in the walk, in her shots and in Sanctuary. One moment is still weak: at the far left edge of the picture she leans back a little. The end of Third Light facing left looked low in small pictures; enlarged, her legs are straight there, so nothing was changed. The close films end during Third Light facing left, because the next run was started too early; Sanctuary facing left and the menu figure facing left were not filmed.
-- **Next step:** the main session looks at the film and decides whether her own body goes on (`Celeste.OwnBody`).
+- **Decided (main session, 29 December 2026):** her own body goes on. `Celeste.OwnBody` is on, on the branch `claude/celestia-own-body`, on top of `claude/celestia-stance`.
+- **The lean at the edge:** the slant of the picture is now taken back nearly whole (`HealerFighter.Upright`: .95 of it, 12 degrees at most, before .65 and 7). At rest she leans 0.3 degrees in the picture as a rule and 4 at most. Simulator only; not filmed in Unity again.
+- **Cost for the team:** none measured. 12 fights of 200 s each, with her own body and with Lin's: 8.17 rounds both times in the mixed team.
+- **Not measured:** how much her own body costs on a phone.
+- **Next step:** the release lead takes the branch. In the next Unity turn, film "chapter 4" once more and look at the left edge.
