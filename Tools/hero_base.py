@@ -431,6 +431,9 @@ for k in "LR": SIZES |= {f"{k}_Shoulder": .84, f"{k}_UpperArm": .78, f"{k}_Lower
 LESS = .25                                             # less chibi (owner, 27 December 2026): so far do trunk and limbs go from the old short build towards the grown one; head, hands and hair stay
 def longer(v): return round(v + (1 - v) * LESS, 2)
 SIZES = {"J_Bip_" + k: v if k in ("C_Head", "L_Hand", "R_Hand") else longer(v) for k, v in SIZES.items()} | {"Hair_tail_0": .98}
+FORM = globals().get("FORM", 1)                         # 2: the form for the PC (owner, 29 December 2026: five and a half heads), longer legs, a shorter slim trunk, smaller hands and feet. The builder sets it before it runs this file; Joints.cs needs the same numbers.
+if FORM == 2:
+    LESS = .62; SIZES = {"J_Bip_C_" + k: v for k, v in dict(Hips=.95, Spine=.86, Chest=.89, UpperChest=.92, Neck=.92, Head=1.18).items()} | {f"J_Bip_{s}_{k}": v for s in "LR" for k, v in dict(Shoulder=.92, UpperArm=.90, LowerArm=.90, Hand=.90, UpperLeg=.88, LowerLeg=.88, Foot=.94).items()} | {"Hair_tail_0": .98}
 
 def place(b):
     up = b.parent and SMALL[b.parent.name]; at = JOINT[b.name]; size = SIZES.get(b.name, up[1] if up else 1)
@@ -461,16 +464,19 @@ def curve(x, xs, ys):
     return float((1 + 2 * u) * (1 - u) ** 2 * ys[i] + u * (1 - u) ** 2 * h * g[i] + u * u * (3 - 2 * u) * ys[i + 1] + u * u * (u - 1) * h * g[i + 1])
 def small_trunk(p):
     z = p.z; wide = curve(z, [.80, .90, 1.07, 1.21, 1.32, 1.42], [1.00, 1.02, .97, .99, .90, .80]); deep = curve(z, [.80, .90, 1.07, 1.21, 1.32, 1.42], [1.0, 1.0, .98, .95, .90, .82])
+    if FORM == 2: wide = curve(z, [.80, .90, 1.07, 1.21, 1.32, 1.42], [.97, .97, .90, .94, .91, .84]); deep = curve(z, [.80, .90, 1.07, 1.21, 1.32, 1.42], [.96, .96, .92, .94, .91, .84])
     return Vector((p.x * wide, .012 + (p.y - .012) * deep, curve(z, TZ, SZ)))
 def small_leg(p):
     s = 1 if p.x > 0 else -1; J, Q = [JOINT[f"J_Bip_L_{n}"] for n in ("Foot", "LowerLeg", "UpperLeg")], [stand("L_" + n) for n in ("Foot", "LowerLeg", "UpperLeg")]
     z = p.z; zs, qs = [0] + [j.z for j in J], [0] + [q.z for q in Q]
     k = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.14, 1.12, 1.02, .97, .90, .90, .92]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.0, 1.0, .98, .95, .92, .94, .98])
+    if FORM == 2: k = curve(z, [0, .10, .20, .345, .48, .62, .80], [1.03, 1.02, .96, .93, .88, .90, .94]); ky = curve(z, [0, .10, .20, .345, .48, .62, .80], [.97, .97, .94, .92, .90, .93, .98])
     yg, yq = float(np.interp(z, zs, [J[0].y] + [j.y for j in J])), float(np.interp(z, zs, [Q[0].y] + [q.y for q in Q]))
     return Vector((s * (Q[2].x + .006 * step(.70, .35, z) + (abs(p.x) - J[2].x) * k), yq + (p.y - yg) * ky, curve(z, zs, qs)))
 def small_arm(p):
     s = 1 if p.x > 0 else -1; J, Q = [JOINT[f"J_Bip_L_{n}"] for n in ("Shoulder", "UpperArm", "LowerArm", "Hand")], [stand("L_" + n) for n in ("Shoulder", "UpperArm", "LowerArm", "Hand")]
     x = abs(p.x); k = curve(x, [.06, .11, .20, .33, .42, .56, .60], [.92, .98, 1.02, 1.00, 1.10, 1.12, 1.06])
+    if FORM == 2: k = curve(x, [.06, .11, .20, .33, .42, .56, .60], [.92, .95, .96, .94, .98, .99, .94])
     return Vector((s * curve(x, [j.x for j in J], [q.x for q in Q]), Q[1].y + (p.y - J[1].y) * k, Q[1].z + (p.z - J[1].z) * k))
 def small_panel(p):
     top = small_trunk(Vector((p.x, p.y, 1.0))).z; s = 1 if p.x > 0 else -1; x = abs(p.x)
