@@ -7,4 +7,6 @@ D=$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd); O="$D/../../Logs/look"; 
 { printf 'using System.Collections.Generic;\nusing UnityEngine;\npublic partial class Crater\n{\n'; sed -n '/^    public class Clay/,/^    }/p' "$D/../../Assets/Game/Crater.cs" | sed '/public Mesh Make(/,/^        }/d'; echo '}'; } > "$O/Clay.cs"
 dotnet build "$D/look.csproj" -c Release -o "$O/out" --nologo </dev/null 2>&1 | grep "error" | sort -u | cut -c1-260 | head -20
 if [ "$1" = fight ] && [ -z "$KEEP" ]; then bash "$D/../sim/run.sh" film "$(cd "$O" && pwd -W 2>/dev/null || pwd)/blows.txt" warrior "Attack 1,Attack 2,Run" >/dev/null; fi          # KEEP=1: the moves of the last time
+# rim writes only a mesh: rim.py makes its own picture of it.
+if [ "$1" = rim ]; then "$O/out/look.exe" "$O/frames.bin" rim $2; exit; fi
 rm -f "$O/frames.bin.json"; "$O/out/look.exe" "$O/frames.bin" "$1" $2 $3 $4 && "$PY" "$D/page.py" "$O/frames.bin" "${PICTURE:-E:/Project/HeroGacha/Logs/demo/000.png}" "$O/page.html" $(case "$1" in beam|call|halo|sanct|vow|shot|pulse) echo holy;; hits) echo hit;; slash) echo slash;; burn|steps|lin|dome) echo live;; fight) echo fight;; esac) </dev/null

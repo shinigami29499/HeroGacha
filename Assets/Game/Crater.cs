@@ -14,6 +14,10 @@ public class Crater : MonoBehaviour
 
     class Hole { public Vector3 at; public float size, side, fire, own, age, gone, pace; public bool on; public bool Small => fire > 1; public readonly float[] up = new float[Clay.Rings]; }          // up: how far each ring of the ground has given way, 0..1
     readonly Hole[] holes = new Hole[Most * 3]; static Crater one;
+    class Break { public Vector3 at; public float reach, own, fire, age, gone; public bool on; public Mesh mesh; }
+    readonly Break[] breaks = new Break[6]; readonly Dictionary<(int, int), Mesh> rims = new();          // one mesh for each reach and fill, built the first time
+    /// <summary>Seconds the broken rim of a marker stays, before it closes.</summary>
+    public const float RimStays = 2.2f;
     Mesh ground, mirrored, stones, foot, rock; Material skin, solid; MaterialPropertyBlock look;
     static readonly int Life = Shader.PropertyToID("_Life"), Write = Shader.PropertyToID("_Write");
 
@@ -72,13 +76,13 @@ public class Crater : MonoBehaviour
     public static void Begin(GameObject on, Material skin)
     {
         if (!skin) return; var c = on.AddComponent<Crater>(); one = c; c.skin = Pass(skin, false, 2002); c.solid = Pass(skin, false, 2020); c.solid.SetFloat(Write, 1); c.look = new MaterialPropertyBlock();
-        for (int i = 0; i < c.holes.Length; i++) c.holes[i] = new Hole(); c.ground = Clay.Ground().Make("Crater"); c.mirrored = Clay.Ground().Mirror().Make("Crater, mirrored"); c.stones = Clay.Stones().Make("Crater stones"); c.foot = Clay.Foot().Make("Dome foot"); c.rock = Clay.Rock().Make("Loose stone");
+        for (int i = 0; i < c.holes.Length; i++) c.holes[i] = new Hole(); for (int i = 0; i < c.breaks.Length; i++) c.breaks[i] = new Break(); c.ground = Clay.Ground().Make("Crater"); c.mirrored = Clay.Ground().Mirror().Make("Crater, mirrored"); c.stones = Clay.Stones().Make("Crater stones"); c.foot = Clay.Foot().Make("Dome foot"); c.rock = Clay.Rock().Make("Loose stone");
     }
 
     /// <summary>A copy of the material that draws only craters or only the flat marks of Marks.cs.</summary>
     public static Material Pass(Material skin, bool flat, int queue) { var m = new Material(skin) { renderQueue = queue }; m.SetShaderPassEnabled("UniversalForward", !flat); m.SetShaderPassEnabled("UniversalForwardOnly", flat); return m; }
 
-    void OnDestroy() { if (one == this) one = null; Destroy(ground); Destroy(skin); Destroy(mirrored); Destroy(stones); Destroy(solid); Destroy(foot); Destroy(rock); }
+    void OnDestroy() { if (one == this) one = null; Destroy(ground); Destroy(skin); Destroy(mirrored); Destroy(stones); Destroy(solid); Destroy(foot); Destroy(rock); foreach (var m in rims.Values) Destroy(m); }
 
     /// <summary>The floor gives way. size: radius of the hole in metres; fire: 1 embers glow in it, 0 none, 2 struck by lightning; such a small hole never makes a big one close. False: there is nothing to draw it with.</summary>
     public static bool Dig(Vector3 at, float size, float fire)
@@ -107,12 +111,25 @@ public class Crater : MonoBehaviour
         if (!one) return; one.look.SetVector(Life, new Vector4(.3f, back, 0, 1)); Graphics.DrawMesh(one.rock, Matrix4x4.TRS(at, turn, Vector3.one * size), one.solid, 0, null, 0, one.look, false, false);
     }
 
+    /// <summary>The floor breaks along the rim of one of our markers as its skill lands (Areas.cs): cracks across and along the line and small pieces that stand up, for some seconds. reach: that of the rule, metres. fire: embers glow in the cracks.</summary>
+    public static void Rim(Vector3 at, float reach, bool fire)
+    {
+        if (!one || reach < .5f) return; at.y = 0; Break free = one.breaks[0]; foreach (var b in one.breaks) { if (!b.on) { free = b; break; } if (b.age > free.age) free = b; }
+        int pieces = Mathf.RoundToInt(Mathf.Clamp(reach * 6, 8, 24) * Quality.Now.rich); var key = (Mathf.RoundToInt(reach * 20), pieces); if (!one.rims.TryGetValue(key, out var mesh)) one.rims[key] = mesh = Clay.Rim(key.Item1 / 20f, pieces).Make("Broken rim");
+        free.on = true; free.at = at; free.reach = reach; free.mesh = mesh; free.fire = fire ? 1 : 0; free.own = Mathf.Floor(Random.Range(0, 40f)); free.age = free.gone = 0;
+    }
+
     /// <summary>All of them close now, softly.</summary>
-    public static void Shut() { if (one) foreach (var h in one.holes) if (h.on && h.gone <= 0) { h.gone = .001f; h.pace = 1 / Early; } }
+    public static void Shut() { if (one) foreach (var h in one.holes) if (h.on && h.gone <= 0) { h.gone = .001f; h.pace = 1 / Early; } if (one) foreach (var b in one.breaks) if (b.on && b.gone <= 0) b.gone = .001f; }
 
     void LateUpdate()
     {
         Count();
+        foreach (var b in breaks)
+        {
+            if (!b.on) continue; b.age += Time.deltaTime; if (b.gone > 0 || b.age > RimStays) b.gone += Time.deltaTime / Close; if (b.gone >= 1) { b.on = false; continue; }
+            look.SetVector(Life, new Vector4(b.age, b.gone, b.own, b.fire)); Graphics.DrawMesh(b.mesh, Matrix4x4.TRS(b.at, Quaternion.identity, Vector3.one * b.reach), skin, 0, null, 0, look, false, false);
+        }
         foreach (var h in holes)
         {
             if (!h.on) continue; look.SetVector(Life, new Vector4(h.age, h.gone, h.own, h.fire)); var place = Matrix4x4.TRS(h.at, Quaternion.identity, Vector3.one * h.size);          // never turned: the mesh is sorted for our view
@@ -261,6 +278,29 @@ public class Crater : MonoBehaviour
             var slabs = new List<(float z, System.Action lay)>();
             for (int i = 0; i < 11; i++) c.Slab(slabs, (i + c.R(-.25f, .25f)) * Mathf.PI * 2 / 11, c.R(1.16f, 1.30f), c.R(.24f, .36f), c.R(.26f, .40f), c.R(.45f, .95f), .02f, .12f, c.R(.02f, .10f));
             for (int i = 0; i < 9; i++) c.Slab(slabs, (i + .5f + c.R(-.35f, .35f)) * Mathf.PI * 2 / 9, c.R(1.52f, 1.85f), c.R(.11f, .19f), c.R(.12f, .20f), c.R(.15f, .5f), .015f, .065f, c.R(.08f, .16f));
+            slabs.Sort((x, y) => x.z.CompareTo(y.z)); foreach (var s in slabs) s.lay(); return c;
+        }
+
+        /// <summary>The broken rim of a marker. The radius 1 is the rim, reach metres: everything is divided by it, so the pieces keep their size on a small and a large circle.</summary>
+        public static Clay Rim(float reach, int pieces)
+        {
+            var c = new Clay(); float u = 1 / reach;
+            for (int i = 0; i < pieces; i++) c.Crack((i + c.R(-.3f, .3f)) * Mathf.PI * 2 / pieces, 1 - c.R(.20f, .45f) * u, 1 + c.R(.35f, .75f) * u, c.R(.055f, .085f) * u, 5, i % 3 == 0);          // across the line
+            // Along the line: broken stretches with gaps, a little off it.
+            for (int i = 0; i < pieces; i++)
+            {
+                float from = (i + c.R(-.2f, .2f)) * Mathf.PI * 2 / pieces, span = c.R(.55f, .85f) * Mathf.PI * 2 / pieces, off = c.R(-.05f, .05f) * u, wide = c.R(.040f, .062f) * u;
+                for (int k = 0; k <= 4; k++)
+                {
+                    float a = from + span * k / 4, r = 1 + off + c.R(-.04f, .04f) * u; var out_ = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); float thick = wide * (1 - .7f * Mathf.Abs(k - 2) / 2f);
+                    foreach (int s in new[] { -1, 1 }) { var q = out_ * (r + thick * s); c.Put(q, Vector3.up, new Vector4(q.x, 0, q.z, .03f), new Vector4(2, 1, 1, s), new Vector4(0, 0, 0, .1f)); }
+                    if (k > 0) { int f = c.v.Count - 4; c.tri.AddRange(new[] { f, f + 2, f + 1, f + 1, f + 2, f + 3 }); }
+                }
+            }
+            var slabs = new List<(float z, System.Action lay)>();
+            for (int i = 0; i < pieces; i++) { bool big = i % 3 == 0; c.Slab(slabs, (i + .5f + c.R(-.3f, .3f)) * Mathf.PI * 2 / pieces, 1 + c.R(.08f, .20f) * u, c.R(.20f, .28f) * (big ? 1.35f : 1) * u, c.R(.28f, .40f) * (big ? 1.3f : 1) * u, c.R(.40f, .85f), .012f * u, .14f * u, c.R(0, .07f)); }
+            // Small chips that lie loose on both sides of the line.
+            for (int i = 0; i < pieces; i++) c.Slab(slabs, c.R(0, Mathf.PI * 2), 1 + c.R(-.22f, .46f) * u, c.R(.07f, .13f) * u, c.R(.08f, .15f) * u, c.R(.15f, .5f), .012f * u, .045f * u, c.R(.02f, .12f));
             slabs.Sort((x, y) => x.z.CompareTo(y.z)); foreach (var s in slabs) s.lay(); return c;
         }
 
