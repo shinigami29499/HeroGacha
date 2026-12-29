@@ -1,5 +1,5 @@
 """Celestia in much less loose cloth (owner: "too much cloth affect physic"): a close white dress to just above the knee, fitted sleeves, no hanging ends,
-over-knee stockings. Roughly laid over her card for paint_over.py to draw properly. Writes cards-xl/start/celeste-short.png (832 x 1168).
+white opaque tights. Roughly laid over her card for paint_over.py to draw properly. Writes cards-xl/start/celeste-short.png (832 x 1168).
 `celeste_short.py back <painted.png> <out.png>` puts her own face, the rose and the staff's head from the card back on the painted picture, at the card's size."""
 import sys
 import numpy as np
@@ -26,7 +26,7 @@ def shape(points, fill): d.polygon(points, fill=fill); d.line(points + points[:1
 def arm(points, wide):
     d.line(points, fill=INK, width=wide + 6, joint="curve"); d.line(points, fill=WHITE, width=wide, joint="curve")
 for leg in ([(392, 960), (384, 1168), (440, 1168), (446, 960)], [(462, 960), (468, 1168), (524, 1168), (516, 960)]):
-    shape(leg, SKIN); shape([leg[0][:1] + (1040,), leg[1], leg[2], leg[3][:1] + (1040,)], WHITE); d.line([(leg[0][0], 1040), (leg[3][0], 1040)], fill=GOLD, width=8)
+    shape(leg, WHITE); 
 shape([(362, 770), (540, 770), (592, 1000), (318, 1000)], WHITE)                                  # the short skirt
 for a, b in [((400, 790), (372, 995)), ((450, 790), (452, 998)), ((500, 790), (536, 995))]: d.line([a, b], fill=SHADE, width=10)
 d.line([(322, 986), (590, 986)], fill=GOLD, width=8)
