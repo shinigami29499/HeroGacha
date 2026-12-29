@@ -72,6 +72,13 @@ public static class Live
         var type = editor.GetType("UnityEditor.GameViewSizeType"); var size = Activator.CreateInstance(editor.GetType("UnityEditor.GameViewSize"), Enum.Parse(type, "FixedResolution"), wide, high, GlassName); kind.GetMethod("AddCustomSize", Any).Invoke(group, new[] { size }); view.GetType().GetProperty("selectedSizeIndex", Any).SetValue(view, At()); view.Focus();
     }
 
+    /// <summary>A run without a window (batch mode) has no game view to pick a size from: Unity's own call makes one of exactly this size.</summary>
+    static void Sized(uint wide, uint high)
+    {
+        if (!Application.isBatchMode) { Glass((int)wide, (int)high); return; }
+        PlayModeWindow.SetCustomRenderingResolution(wide, high, GlassName);
+    }
+
     static string Beats()
     {
         var b = beats.OrderBy(x => x).ToArray();
@@ -125,8 +132,8 @@ public static class Live
                 case "bird": Birds.Sheet(); break;
                 case "bones": case "bones full": case "bones left": case "bones front": case "bones front full": Bones.Sheet(word); break;
                 case "stop": EditorApplication.ExitPlaymode(); break;
-                case "glass phone": Glass(2000, 923); break;                 // the game in the shape of the owner's phone; "glass wide" sets it back
-                case "glass wide": Wide(); Glass(0, 0); break;
+                case "glass phone": Sized(2000, 923); break;                 // the game in the shape of the owner's phone; "glass wide" sets it back
+                case "glass wide": if (Application.isBatchMode) Sized(1920, 1080); else { Wide(); Glass(0, 0); } break;
                 case "quit": Write(Answer, "quit ok\n"); AssetDatabase.SaveAssets(); EditorApplication.Exit(0); return;
                 case "window": Write(Answer, $"dark {EditorGUIUtility.isProSkin} scale {EditorGUIUtility.pixelsPerPoint} text {TextMode.Invoke(null, null)} idle {EditorPrefs.GetInt("ApplicationIdleTime", -1)} mode {EditorPrefs.GetInt("InteractionMode", -1)}\n"); break;
                 case "layout BigGame": case "layout Old": Layout(word.Substring(7)); break;
