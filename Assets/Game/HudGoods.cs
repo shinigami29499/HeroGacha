@@ -57,7 +57,7 @@ public partial class Hud
         const float side = 250, gap = 20;
         for (int i = 0; i < goods + shards.Count; i++)
         {
-            int n = i; var r = Sheet_(all, 40 + i % 4 * (side + gap), 160 + i / 4 * (side + gap), side, side, Color.white); places["item" + i] = r;
+            int n = i; var r = Sheet_(all, 40 + i % 4 * (side + gap), 60 + i / 4 * (side + gap), side, side, Color.white); places["item" + i] = r;
             string count = Amount(i < goods ? Owned(Useful[i]) : Progress.Shards(shards[i - goods]));
             if (i < goods) Worth(r, 65, 34, 120, Useful[i]);
             else { var k = Kit.Of(shards[i - goods]); Draw(At(r, 55, 24, 140, 140), Head(k), Color.white).Cut(24); Flat(At(r, 55, 154, 140, 10), Element(k).strip); }
@@ -66,7 +66,7 @@ public partial class Hud
             OnTap(Flat(At(r, 0, 0, side, side), Clear), () => { thing = n; Open("items"); });
         }
         // The chosen one: what it is and where it comes from.
-        var p = Sheet_(all, 1150, 150, 730, 890, Color.white); bool shard = thing >= goods; var what = shard ? Reward.Of.Tickets : Useful[thing]; string key = shard ? "item.shards" : WorthKeys[(int)what], name = shard ? Said(key, Kit.Of(shards[thing - goods]).hero) : Said(key);
+        var p = Sheet_(all, 1150, 60, 730, 990, Color.white); bool shard = thing >= goods; var what = shard ? Reward.Of.Tickets : Useful[thing]; string key = shard ? "item.shards" : WorthKeys[(int)what], name = shard ? Said(key, Kit.Of(shards[thing - goods]).hero) : Said(key);
         Word(At(p, 40, 30, 650, 66), name, (int)Mathf.Min(50, 50 * 650 / Wide(name, 50)), Ink, thick: true, dark: false); Flat(At(p, 40, 106, 90, 6), Fire);
         Word(At(p, 40, 130, 650, 130), Said(key + ".text"), 30, Lead, TextAnchor.UpperLeft, false, false, true);
         Word(At(p, 40, 268, 650, 40), Said("where"), 28, Ink, thick: true, dark: false);
@@ -74,9 +74,9 @@ public partial class Hud
         string[] from = shard ? new[] { "recruit" } : what switch { Reward.Of.Coins => new[] { "story", "missions", "mail", "gift" }, Reward.Of.Gems => new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" } };
         for (int i = 0; i < from.Length; i++)
         {
-            string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "shop" : way; float y = 316 + i * 140;
-            Flat(At(p, 40, y + 4, 650, 128), A(Plate, .6f)).Cut(20); Word(At(p, 70, y, 400, 136), Said("where." + way), 34, Ink, thick: true, dark: false);
-            Press(p, 454, y + 18, 220, 100, "itemgo" + i, Said("go"), Kind_.White, () => Go(page), size: 36);          // drawn inside its row; the finger still has 144
+            string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "shop" : way; float y = 316 + i * (Finger + 1);
+            Flat(At(p, 40, y + (Finger - 140) / 2, 650, 140), A(Plate, .6f)).Cut(20); Word(At(p, 70, y, 400, Finger), Said("where." + way), 34, Ink, thick: true, dark: false);
+            Press(p, 454, y + (Finger - 90) / 2, 216, 90, "itemgo" + i, Said("go"), Kind_.White, () => Go(page), size: 36);          // drawn inside its row; the finger still has all it needs
         }
     }
 

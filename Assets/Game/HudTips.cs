@@ -8,7 +8,7 @@ public partial class Hud
 {
     enum Tip { Story, Fight, Ultimate, Hold, Auto, Lost, Level, Mark, Crush, Pass, Aim }          // the numbers are saved, so a new one goes to the end; Auto is not shown any more
     static readonly string[] TipKeys = { "hint.story", "hint.fight", "hint.ultimate", "hint.hold", "", "hint.lost", "hint.level", "hint.mark", "hint.crush", "hint.pass", "hint.aim" };
-    const float TipStays = 6.5f, HoldsAtMost = 20, TipWide = 620;          // seconds in the fight; seconds the fight waits for a tap
+    const float TipStays = 6.5f, HoldsAtMost = 20, TipWide = 600;          // seconds in the fight; seconds the fight waits for a tap
     Canvas tips; RectTransform tipAt, tipFrame; CanvasGroup tipFade; Text tipText; Tip? tip; string tipPage = "", tipPlace; float tipSince, tipAsk; bool tipHad, tipGoes, tipHolds; string marked;          // tipHolds: the fight stands still for the hint; marked: the first tile of the home screen on which something waits
 
     static bool Seen_(Tip t) => Progress.Listed("hints", (int)t);
@@ -74,13 +74,14 @@ public partial class Hud
         {
             tips = Sheet("Tips", 5); var all = Whole(tips.transform, "All"); tipFade = all.gameObject.AddComponent<CanvasGroup>(); tipFade.blocksRaycasts = false; tipFrame = At(all, 0, 0, 10, 10); Flat(tipFrame, Amber).Cut(14).Line(5);
             tipAt = At(all, 0, 0, TipWide, 100); Flat(Whole(tipAt, "Plate"), new Color(.09f, .09f, .13f, .97f)).Cut(12); var bar = Whole(tipAt, "Bar"); bar.anchorMax = new Vector2(0, 1); bar.sizeDelta = new Vector2(8, 0); bar.pivot = new Vector2(0, .5f); bar.anchoredPosition = Vector2.zero; Flat(bar, Amber);
-            tipText = Word(At(tipAt, 34, 20, TipWide - 62, 60), "", 32, Color.white, TextAnchor.UpperLeft, true, false, true);
+            tipText = Word(At(tipAt, 34, 20, TipWide - 62, 60), "", 30, Color.white, TextAnchor.UpperLeft, true, false, true);
         }
         tips.gameObject.SetActive(true); tipFade.alpha = 0; tipText.text = words; float high = tipText.preferredHeight; tipText.rectTransform.sizeDelta = new Vector2(TipWide - 62, high); var size = new Vector2(TipWide, high + 44); tipAt.sizeDelta = size;
         // The note stands above the place, else beside or below it, inside the glass.
-        float k = Screen.height / 1080f; var board = new Rect(0, 0, Screen.width / k, 1080); var c = new Vector3[4]; places[tipPlace].GetWorldCorners(c); var spot = new Rect(c[0].x / k, board.height - c[1].y / k, (c[2].x - c[0].x) / k, (c[1].y - c[0].y) / k);          // not asked of the sheet: in the picture that makes it, it does not know its scale yet
+        float k = Screen.height / PageH; var board = new Rect(0, 0, Screen.width / k, PageH); var c = new Vector3[4]; places[tipPlace].GetWorldCorners(c); var spot = new Rect(c[0].x / k, board.height - c[1].y / k, (c[2].x - c[0].x) / k, (c[1].y - c[0].y) / k);          // not asked of the sheet: in the picture that makes it, it does not know its scale yet
         tipFrame.anchoredPosition = new Vector2(spot.x - 8, -spot.y + 8); tipFrame.sizeDelta = spot.size + new Vector2(16, 16); var view = Hint.Shrink(new Rect(0, 0, board.width, board.height)); float x = Mathf.Clamp(spot.center.x - size.x / 2, view.xMin, view.xMax - size.x), y;
-        if (spot.yMin - 30 - size.y >= view.yMin) y = spot.yMin - 30 - size.y; else if (spot.yMax + 30 + size.y <= view.yMax) y = spot.yMax + 30; else { y = Mathf.Clamp(spot.center.y - size.y / 2, view.yMin, view.yMax - size.y); x = spot.xMin - 30 - size.x >= view.xMin ? spot.xMin - 30 - size.x : spot.xMax + 30; }
+        if (tipPage == "home" && spot.xMin - 30 - size.x >= view.xMin) { x = spot.xMin - 30 - size.x; y = Mathf.Clamp(spot.center.y - size.y / 2, view.yMin, view.yMax - size.y); }          // beside the menu nothing is covered, above it stand the coins
+        else if (spot.yMin - 30 - size.y >= view.yMin) y = spot.yMin - 30 - size.y; else if (spot.yMax + 30 + size.y <= view.yMax) y = spot.yMax + 30; else { y = Mathf.Clamp(spot.center.y - size.y / 2, view.yMin, view.yMax - size.y); x = spot.xMin - 30 - size.x >= view.xMin ? spot.xMin - 30 - size.x : spot.xMax + 30; }
         tipAt.anchoredPosition = new Vector2(x, -y);
     }
 

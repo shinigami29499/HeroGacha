@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// and once after an update a sheet over the pause menu. Everything comes from the data inside the game and from the server; without any the ways to it are hidden.</summary>
 public partial class Hud
 {
-    const float RowHigh = 84, RowStep = 96, ListY = 444, PaneX = 540, PaneW = 1310, PaneY = 124, PaneH = 906, ColumnW = 570;
+    const float RowHigh = 104, RowStep = 116, ListY = 444, PaneX = 540, PaneW = 1310, PaneY = 124, PaneH = PageH - PaneY - 60, ListLow = PaneY + PaneH, ColumnW = 570;
     class Ticket { public Notes.Note note; public RectTransform at; public Slab plate, edge; }
     class Desk { public Text first, second, third; public Slab plate, edge, rail, load, mark; public RectTransform button; public Text label; }
     readonly List<Ticket> tickets = new(); RectTransform news, sheet, newsWay, rows, pane; Desk desk; Slab wayMark, fightMark; CanvasGroup paneFade, sheetFade; Notes.Note told_; bool sheetGoes; int listed, wanted; float bottom;
@@ -32,7 +32,7 @@ public partial class Hud
     {
         newsWay = At(p, x, y, wide, high); places["whatsnew"] = newsWay; Flat(newsWay, Color.white).Capsule(high / 2); Word(At(newsWay, 0, 0, wide, high), "What's new", 28, Ink, TextAnchor.MiddleCenter, true, false);
         wayMark = Flat(At(newsWay, wide - 20, -6, 22, 22), Fire).Cut(11); wayMark.gameObject.SetActive(false);
-        OnTap(Flat(At(newsWay, -10, (high - 144) / 2, wide + 20, 144), Clear), () => Tell(Updates.Missed));
+        OnTap(Flat(At(newsWay, -10, (high - Finger) / 2, wide + 20, Finger), Clear), () => Tell(Updates.Missed));
     }
     static bool Unseen => Updates.HasNew && PlayerPrefs.GetString("news seen", "") != Updates.Title;
 
@@ -40,8 +40,8 @@ public partial class Hud
 
     void News()
     {
-        Forget("news", ref news); tickets.Clear(); var all = Hall("News", out news); Header(all, "newsback", "What's new", () => Open(hub));
-        NewDesk(all); rows = At(all, 70, ListY, 440, 1030 - ListY); Flat(rows, Clear).raycastTarget = true;
+        Forget("news", ref news); tickets.Clear(); var all = Hall("News", out news); Header(all, "newsback", "What's new", () => Open(hub)); all = At(all, (PageW - 1920) / 2, 0, 1920, PageH);
+        NewDesk(all); rows = At(all, 70, ListY, 440, ListLow - ListY); Flat(rows, Clear).raycastTarget = true;
         var frame = At(all, PaneX, PaneY, PaneW, PaneH); Flat(At(frame, 0, 6, PaneW, PaneH), new Color(.1f, .1f, .18f, .3f)).Round(14).Soft(30); Flat(At(frame, 0, 0, PaneW, PaneH), Paper).Round(14).Foot(new Color(.86f, .87f, .89f)); Flat(At(frame, 12, 12, PaneW - 24, PaneH - 24), A(Hair, .55f)).Round(9).Line(1.5f);
         pane = At(frame, 0, 0, PaneW, PaneH); List_(); if (Updates.HasNew) { PlayerPrefs.SetString("news seen", Updates.Title); PlayerPrefs.Save(); }
     }
@@ -50,13 +50,13 @@ public partial class Hud
     void List_()
     {
         var known = Known(); listed = Updates.Missed.Count; foreach (Transform old in rows) Destroy(old.gameObject); tickets.Clear(); if (rows.GetComponent<RectMask2D>() == null) rows.gameObject.AddComponent<RectMask2D>();
-        var long_ = At(rows, 0, 0, 440, Mathf.Max(1030 - ListY, known.Count * RowStep)); if (!rows.TryGetComponent(out ScrollRect push)) push = rows.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = rows; push.horizontal = false; push.scrollSensitivity = 40;
+        var long_ = At(rows, 0, 0, 440, Mathf.Max(ListLow - ListY, known.Count * RowStep)); if (!rows.TryGetComponent(out ScrollRect push)) push = rows.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = rows; push.horizontal = false; push.scrollSensitivity = 40;
         float y = 0; Notes.Note pick = null;
         foreach (var n in known)
         {
             var r = At(long_, 0, y, 440, RowHigh); places["ticket" + n.build] = r; var t = new Ticket { note = n, at = r, plate = Flat(At(r, 0, 0, 440, RowHigh), Color.white).Round(10), edge = Flat(At(r, 0, 8, 7, RowHigh - 16), Fire) }; tickets.Add(t); y += RowStep;
-            Word(At(r, 28, n.date == "" ? 20 : 8, 220, 44), n.name, 34, Ink, thick: true, dark: false); if (n.date != "") Word(At(r, 28, 50, 220, 28), n.date, 20, Lead, dark: false);
-            string tag = Installed(n) ? "Installed" : Ahead(n) ? "New" : ""; if (tag != "") { float wide = Wide(tag, 20) + 34; Flat(At(r, 440 - 20 - wide, 25, wide, 34), tag == "New" ? Fire : Ink).Round(6); Word(At(r, 440 - 20 - wide, 25, wide, 34), tag, 20, Color.white, TextAnchor.MiddleCenter, true, false); }
+            Word(At(r, 28, n.date == "" ? 30 : 16, 220, 44), n.name, 34, Ink, thick: true, dark: false); if (n.date != "") Word(At(r, 28, 60, 220, 28), n.date, 20, Lead, dark: false);
+            string tag = Installed(n) ? "Installed" : Ahead(n) ? "New" : ""; if (tag != "") { float wide = Wide(tag, 20) + 34; Flat(At(r, 440 - 20 - wide, 34, wide, 36), tag == "New" ? Fire : Ink).Round(6); Word(At(r, 440 - 20 - wide, 34, wide, 36), tag, 20, Color.white, TextAnchor.MiddleCenter, true, false); }
             var tap = Flat(At(r, 0, -5, 440, RowStep), Clear); OnTap(tap, () => { if (told_ != t.note) Pick_(t.note, false); }); tap.GetComponent<Tap>().late = true;
             if (n.build == wanted) pick = n;
         }
@@ -87,7 +87,7 @@ public partial class Hud
         bottom = Mathf.Max(low[0], low[1]); long_.sizeDelta = new Vector2(PaneW - 60, Mathf.Max(PaneH - 164, bottom));
         var push = view.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped;
     }
-    static float Tall(string text, float size) { int n = 1; foreach (char c in text) if (c == '\n') n++; return n * size * 1.27f; }
+    static float Tall(string text, float size) { size = Sized(size); int n = 1; foreach (char c in text) if (c == '\n') n++; return n * size * 1.27f; }
     const float Apart_ = 16;
 
     // ---------------------------------------------------------------- the box of the installed version
@@ -179,12 +179,12 @@ public partial class Hud
     public static void Sheeted(Notes.Note n) => one.Sheet_(n);
     /// <summary>Only for checks: chooses a version as a finger would.</summary>
     public static void Choose(int build) { var t = one.tickets.Find(x => x.note.build == build); if (t != null) one.Pick_(t.note, false); }
-    /// <summary>Only for checks. way: is there a way to the page; build: the chosen version; lines: how many of its changes there are; low: where they end, of 1080 (lower ones are pushed up); sheet: is the sheet there; fits: do sheet and box lie on the glass.</summary>
+    /// <summary>Only for checks. way: is there a way to the page; build: the chosen version; lines: how many of its changes there are; low: where they end, in units (lower ones are pushed up); sheet: is the sheet there; fits: do sheet and box lie on the glass.</summary>
     public static (bool way, int tickets, int build, int lines, float low, bool sheet, bool fits) Newest
     {
         get
         {
-            var h = one; float low = h.told_ == null ? 0 : PaneY + 140 + h.bottom; bool fits = !h.sheet || ((RectTransform)h.sheet.GetChild(0)).sizeDelta.y <= 1060;
+            var h = one; float low = h.told_ == null ? 0 : PaneY + 140 + h.bottom; bool fits = !h.sheet || ((RectTransform)h.sheet.GetChild(0)).sizeDelta.y <= PageH - 20;
             return (h.newsWay && h.newsWay.gameObject.activeSelf, h.tickets.Count, h.told_?.build ?? 0, h.told_?.lines.Count ?? 0, low, h.sheet, fits);
         }
     }

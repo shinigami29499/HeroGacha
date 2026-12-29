@@ -5,10 +5,12 @@ using UnityEngine.UI;
 
 /// <summary>The screen of the playground (Playground.cs has the mode and the list of the buttons): the fight stays in sight, the hero is chosen at the top, or the plain model with the moves every hero shares, and the dummies stand at the top; what is shown is in one board at the right.
 /// A list with play buttons (owner, 28 December 2026: "detail list with play button like epic seven"; Design/UI.md, "The Playground as a list"): tabs, below them a row for each move with its sign or skill picture, its name, one line and the play button; the keys at the foot. The whole row takes the finger. A tap plays once; with "Repeat" on it goes on.
-/// The lines stand in Resources/playground.txt and are the UI writer's. Every button is at least 144 units (48 dp) high and wide to the finger, a row of the list 120.</summary>
+/// The lines stand in Resources/playground.txt and are the UI writer's. Every button is at least Finger high and wide, a row of the list RowOf (HudSize.cs).</summary>
 public partial class Hud
 {
-    const float PanelW = 600, PanelH = 1080, Margin = 12, Across = PanelW - 2 * Margin, Finger = 144, RowsY = 184, FootY = 936, HeadH = 44, RowH = 120, LineW = 350, Aside = 40;          // Aside: the panel stands this far from the right edge; FollowCam.cs counts with it
+    const float PanelW = 4 * Finger + 24, PanelH = PageH, Margin = 12, Across = PanelW - 2 * Margin, RowsY = 40 + Finger, FootY = PageH - Finger, HeadH = 44, RowH = RowOf, LineW = PanelW - 250, Aside = 40;          // Aside: the panel stands this far from the right edge
+    /// <summary>What the panel takes of the right side, in units, for the camera (FollowCam.cs).</summary>
+    public const float Covered_ = PanelW + Aside + 10;
     RectTransform play; readonly List<Lamp> lamps = new();
     /// <summary>A button that follows the game: dark while it was tapped last or its switch is on, grey while it cannot be used (every action waits until the one before is over). live: 1 usable, 0 not, and the way between.</summary>
     class Lamp { public Slab plate, bar, picture, disc, sign; public Text word; public Color rest = Color.white, chosen = Ink, ink = Ink; public Func<bool> on, can, runs; public Func<string> says; public float live = 1; }          // disc, runs: the round play button of a row, orange while its move runs; sign: what stands on a tab
@@ -35,20 +37,20 @@ public partial class Hud
         foreach (var job in Everybody())
         {
             var cell = At(head, x, 0, Finger, Finger); x += Finger; places["play" + job] = cell; var j = job; bool mine = !plain && job == tried; OnTap(Flat(cell, Clear), () => { if (j != Playground.Who || Playground.Plain) Try(j); });
-            var f = At(cell, 26, 26, 92, 92); Flat(f, mine ? Fire : Color.white).Cut(10); Draw(At(f, 5, 5, 82, 82), Head(Kit.Of(job)), mine ? Color.white : new Color(.7f, .7f, .72f)).Round(8);
+            var f = At(cell, (Finger - 92) / 2, 20, 92, 92); Flat(f, mine ? Fire : Color.white).Cut(10); Draw(At(f, 5, 5, 82, 82), Head(Kit.Of(job)), mine ? Color.white : new Color(.7f, .7f, .72f)).Round(8);
         }
         var common = At(head, x, 0, Finger, Finger); x += Finger; places["playcommon"] = common; OnTap(Flat(common, Clear), () => { if (!Playground.Plain) Plainly(); });
-        var tile = At(common, 20, 20, 104, 104); Flat(tile, plain ? Fire : Color.white).Cut(10); Flat(At(tile, 5, 5, 94, 94), plain ? Ink : Color.white).Cut(8); var ink = plain ? Color.white : Ink;
-        Flat(At(tile, 42, 12, 20, 20), ink).Capsule(10); Flat(At(tile, 36, 35, 32, 30), ink).Round(8); Word(At(tile, 0, 70, 104, 30), "Everyone", 22, ink, TextAnchor.MiddleCenter, true, false);
+        var tile = At(common, (Finger - 104) / 2, 14, 104, 104); Flat(tile, plain ? Fire : Color.white).Cut(10); Flat(At(tile, 5, 5, 94, 94), plain ? Ink : Color.white).Cut(8); var ink = plain ? Color.white : Ink;
+        Flat(At(tile, 42, 12, 20, 20), ink).Capsule(10); Flat(At(tile, 36, 35, 32, 30), ink).Round(8); Word(At(tile, 0, 70, 104, 30), "Everyone", (int)Mathf.Min(20, 20 * 98 / Wide("Everyone", 20)), ink, TextAnchor.MiddleCenter, true, false);
 
-        var dummies = all.FindAll(a => a.group == Playground.Group.Dummies); float edge = 1080f * Screen.width / Screen.height - Aside - PanelW, need = dummies.Count * Finger + 16;
+        var dummies = all.FindAll(a => a.group == Playground.Group.Dummies); float edge = PageH * Screen.width / Screen.height - Aside - PanelW, need = dummies.Count * Finger + 16;
         float left = x + 16, top = 0; if (left + need > edge) { left = 40; top = Finger; }
         Word(At(head, left + 4, top + 6, 200, 28), "Dummies", 22, White, thick: true);
         for (int i = 0; i < dummies.Count; i++)
         {
             var a = dummies[i]; var cell = At(head, left + i * Finger + (i >= 3 ? 16 : 0), top, Finger, Finger); places["act:" + a.name] = cell; OnTap(Flat(cell, Clear), () => a.run?.Invoke());
-            var r = At(cell, 0, 38, Finger, 92); var plate = Flat(At(r, 0, 0, Finger, 92), Color.white); Flat(At(r, 0, 0, Finger, 92), Hair).Line(1.5f);
-            float size = a.name == "Stand still" || a.name == "Fight back" ? 27 : 34; var word = Word(At(r, 0, 0, Finger, 92), a.Label, (int)Mathf.Min(size, size * (Finger - 14) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
+            var r = At(cell, 0, 42, Finger, 80); var plate = Flat(At(r, 0, 0, Finger, 80), Color.white); Flat(At(r, 0, 0, Finger, 80), Hair).Line(1.5f);
+            float size = a.name == "Stand still" || a.name == "Fight back" ? 27 : 34; var word = Word(At(r, 0, 0, Finger, 80), a.Label, (int)Mathf.Min(size, size * (Finger - 14) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, word = word, on = a.on, can = a.can, chosen = Fire });
         }
     }
@@ -56,7 +58,7 @@ public partial class Hud
     /// <summary>The board at the right: who it is, the tabs, the list of the open tab, and the keys.</summary>
     void YardBoard(List<Playground.Act> all, Kit k, bool plain)
     {
-        var side = Box(play, new Vector2(1, .5f), -Aside, 0, PanelW, PanelH, new Vector2(1, .5f)); places["playpanel"] = side;          // no scaling: the pages are always 1080 units high, and just after the scene loads their height is not yet set
+        var side = Box(play, new Vector2(1, .5f), -Aside, 0, PanelW, PanelH, new Vector2(1, .5f)); places["playpanel"] = side;          // no scaling: the pages are always PageH units high, and just after the scene loads their height is not yet set
         var sheet = Flat(At(side, 0, 0, PanelW, PanelH), A(Paper, .96f)).Round(14); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
         Flat(At(side, Margin, 8, Across, 54), Ink).Round(10); Word(At(side, 36, 8, Across - 48, 54), plain ? "Everyone  ·  Shared moves" : k.hero + "  ·  " + k.Name, 32, Color.white, thick: true, dark: false);
         var acts = all.FindAll(a => a.group != Playground.Group.Dummies); var tabs = new List<string>(); foreach (var a in acts) if (!tabs.Contains(a.tab)) tabs.Add(a.tab); if (!tabs.Contains(playTab)) playTab = tabs[0];
@@ -82,7 +84,7 @@ public partial class Hud
         for (int i = 0; i < keys.Count; i++)
         {
             var (name, text, act, on, says) = keys[i]; var cell = At(side, Margin + i * w, FootY, w, Finger); places[name] = cell; OnTap(Flat(cell, Clear), act);
-            var r = At(cell, 4, 40, w - 8, 68); var plate = Flat(r, Plate).Cut(12); var bar = Flat(At(r, (w - 8) / 2 - 40, 60, 80, 4), Fire); bar.enabled = false;
+            var r = At(cell, 4, 44, w - 8, 68); var plate = Flat(r, Plate).Cut(12); var bar = Flat(At(r, (w - 8) / 2 - 40, 60, 80, 4), Fire); bar.enabled = false;
             var word = Word(At(r, 0, 0, w - 8, 66), text, (int)Mathf.Min(25, 25 * (w - 24) / Wide(text, 25)), Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, bar = bar, word = word, on = on, says = says });
         }
@@ -113,14 +115,14 @@ public partial class Hud
     /// <summary>One move or skill: its picture, its name, its line and the play button.</summary>
     void MoveRow(RectTransform list, float y, Playground.Act a, Kit k, string board)
     {
-        var r = At(list, 0, y, PanelW, RowH); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, RowH - 8), Color.white).Cut(12); var bar = Flat(At(r, Margin, 16, 7, 88), Fire); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
-        var tile = At(r, 28, 14, 92, 92);
+        var r = At(list, 0, y, PanelW, RowH); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, RowH - 8), Color.white).Cut(12); var bar = Flat(At(r, Margin, 18, 7, RowH - 36), Fire); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
+        var tile = At(r, 28, (RowH - 92) / 2, 92, 92);
         if (a.skill >= 0) { var s = k.skills[a.skill]; lamp.picture = Draw(tile, null, new Rect(0, 0, 1, 1), Color.white).Cut(10); Late("play", lamp.picture, k, "skill" + a.skill, () => OldSkill(s, 1)); }
         else { Flat(tile, Ink).Cut(10); string sign = MoveSigns.GetValueOrDefault(a.name, "fist"); var mark = Sign(At(tile, 17, 17, 58, 58), sign == "star" ? "supporter" : sign, White); if (sign == "star") mark.part = Star; }
         string name = a.Label.Replace('\n', ' '), line = Line(board, name); int size = 23, rows = RowsOf(line, size); while (rows > 2 && size > 20) rows = RowsOf(line, --size); if (line == "" || rows > 2) mute.Add($"{board}/{name}");
-        float step = size * 1.24f, top = 4 + (RowH - 8 - 36 - rows * step) / 2; Word(At(r, 138, top, LineW, 34), name, (int)Mathf.Min(29, 29 * LineW / Wide(name, 29)), Ink, thick: true, dark: false);
+        float step = Sized(size) * 1.24f, top = 4 + (RowH - 8 - 36 - rows * step) / 2; Word(At(r, 138, top, LineW, 34), name, (int)Mathf.Min(29, 29 * LineW / Wide(name, 29)), Ink, thick: true, dark: false);
         if (line != "") Word(At(r, 138, top + 37, LineW + 2, rows * step), line, size, Lead, TextAnchor.UpperLeft, dark: false, wrap: true);
-        var disc = At(r, 500, 24, 72, 72); lamp.disc = Flat(disc, Ink).Capsule(36); Sign(At(disc, 19, 17, 38, 38), "play", White); lamps.Add(lamp);
+        var disc = At(r, PanelW - 96, (RowH - 68) / 2, 68, 68); lamp.disc = Flat(disc, Ink).Capsule(34); Sign(At(disc, 18, 16, 35, 35), "play", White); lamps.Add(lamp);
         var tap = Flat(At(r, Margin, 0, Across, RowH), Clear); OnTap(tap, () => { playPicked = a.name; a.run?.Invoke(); }); tap.GetComponent<Tap>().late = true;          // late: the list is pushed with the same finger
     }
 
