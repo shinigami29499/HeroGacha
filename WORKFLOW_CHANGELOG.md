@@ -7,6 +7,78 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.9 · 2026-12-29 · No owner lock on the rules
+
+- **Before:** a hook ran before every file edit and the rules could be locked to one person. The hook command failed under Copilot on Windows, so every edit there was denied.
+- **After:** no edit hook and no owner lock.
+- **Why:** the owner: "remove the blocking logic as well as the block hook".
+- **Read:** `.claude/SKILL_RULES.md`.
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
+### 3.8 · 2026-12-29 · The owner's preferences are in the project, for any tool
+
+- **Before:** what the owner likes was partly kept only in Claude's own memory.
+- **After:** `Teams/confirmed/owner-preferences.md` holds it, and picking up reads it. The watch also starts under Copilot (memory only).
+- **Why:** the owner: "if I ask copilot to continue now from blank . do they know what to do".
+- **Read:** that file; `WORKING.md` "Picking up after a stop".
+- **On the next request:** read it once.
+- **Ask first:** nothing.
+
+### 3.7 · 2026-12-29 · One silent watch for any tool
+
+- **Before:** two watchers that lived only as long as the chat's background command, and read only Claude's limits.
+- **After:** one hidden program, `.claude/scripts/watch.py`, started by "continue" in any tool; it reads Claude's or Codex's limits and the free memory, and warns with a silent notification.
+- **Why:** the owner: "i want a silent watch even use claude, codex, orca will run when I continue".
+- **Read:** `WORKING.md` "Account and usage", "Picking up after a stop".
+- **On the next request:** a coordinator runs `watch.py start`.
+- **Ask first:** nothing.
+
+### 3.6 · 2026-12-29 · "continue" starts the two watchers
+
+- **Before:** the watchers for credit and memory were described, but picking up did not start them.
+- **After:** every coordinator starts both when it takes the seat.
+- **Why:** the owner: "i mean watch for ram": it is to be watching, not only written down.
+- **Read:** `WORKING.md` "Picking up after a stop".
+- **On the next request:** a coordinator with no watcher running starts both.
+- **Ask first:** nothing.
+
+### 3.5 · 2026-12-29 · A script watches the free memory
+
+- **Before:** memory was looked at by hand, before a release or after something had gone wrong.
+- **After:** `.claude/scripts/ram-watch.py` waits in the background and wakes the coordinator when memory gets low.
+- **Why:** the owner: "can u add 1 for ram watcher?".
+- **Read:** `WORKING.md` "In Orca".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
+### 3.4 · 2026-12-29 · The limits are watched by a script, free
+
+- **Before:** the coordinator was to look at the limits every half hour, and each look cost credit.
+- **After:** `.claude/scripts/credit-watch.py` waits in the background and wakes it only when the floor is reached.
+- **Why:** the owner: "is the watch cost credit?".
+- **Read:** `WORKING.md` "Account and usage".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
+### 3.3 · 2026-12-29 · Hand over before the credit runs out
+
+- **Before:** over 85% used, nothing new was started; nobody saved and stopped in time on purpose.
+- **After:** the coordinator reads the limits, keeps a reserve for saving everything, and starts "wrap up" by itself when what is left gets close to it.
+- **Why:** the owner: "add rule to start handoff if remining credit is critical. est base on task and account left over".
+- **Read:** `WORKING.md` "Account and usage".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
+### 3.2 · 2026-12-29 · "continue" and "wrap up"; names are tool, game, role
+
+- **Before:** "continue" made a chat the main session only as its first message; session names ended with the tool.
+- **After:** "continue" in any chat not briefed as lead or worker makes it the coordinator and starts the whole circuit; "wrap up" saves everything for a switch. Names are `Orca - HeroGacha - <role>`, `Claude - HeroGacha - <role>`.
+- **Why:** the owner: "define continue func ... instead of me need to tell every time. include re-assig current chat into cooridnta"; "change rule on naming -> orca - gamename - role".
+- **Read:** `WORKING.md` "Picking up after a stop", "Session names".
+- **On the next request:** rename your session.
+- **Ask first:** nothing.
+
 ### 3.1 · 2026-12-28 · Session names end with the tool; the story comes first
 
 - **Before:** Orca sessions started with `Orca · `; no rule for other tools; the story had no place of its own in the state note.

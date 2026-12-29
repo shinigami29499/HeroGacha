@@ -1,8 +1,39 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 29 December 2026, 11:00. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 29 December 2026, 21:35. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, 11:00): the Orca main session coordinates. Read this first.
+## Now (29 December, 21:35): Claude is coordinator again. Read this first.
+
+**Coordinator:** Claude session `local_a4b52b19-3a37-4872-af5c-d1177acc397a` (branch `claude/wonderful-jones-648e01`), since 29 December 21:35, from Copilot `254d181f-aa3b-4eda-b446-1dff774e2cc3`, which the owner stopped ("I stopped Copilot"). The owner then chose "Start all leads": all ten, so the three-lead limit of the Pro plan does not hold for this start.
+
+Each Claude lead starts from the Copilot branch of its team (`hand4-fsocp-*`; Story from `claude/story-lead-2-d89135`). Unsaved files of Sound (`4f14f3f1`), Motion (`ad8bb99f`) and Model (`027c2a39`) are committed there as WIP, not checked.
+
+**Unity:** `D:\AnimeArt\HeroGacha\work\heavy.lock` still names the Interface turn taken at 21:09. The main folder is on `unity-turn` (`c544d240`) with uncommitted files that are not the teams'. No pass of that turn is recorded. The Interface lead takes it over. `main` is untouched until the folder is back on it.
+
+**State of the work when Copilot stopped:** Interface: new Evamor pages in the live turn, branch holds the portrait and sad-face commits after `c544d240` (`e23b5b70`). Design: portraits compressed by settings (`23be6bb8`), APK size not measured. Fight: Evamor aimed-ultimate check (WIP), offline checks queued. VFX: graphics levels `a037d152` and Evamor effects `24f20f5d` compile, Unity check queued. Release queue: VFX, then Motion and Model. UI writer: candidate patch lines `bc653776`, its push was refused (403; pushes go through the owner's shinigami29499 login). Story: nothing running.
+
+**Claude leads, started 21:36** (branch `claude/<team>-lead-5`): Release `local_df75994f-4125-48ae-bab2-1b1904d12568`, Interface `local_ecc06c64-5c32-4411-9e4d-a1becd06c37b`, Fight `local_3ad88463-989c-4c8e-8930-ad11e3b21c64`, Design `local_d49bb8ef-437d-427a-9436-388134321514`, Model `local_fe964f56-af88-4e07-a2bc-124cb7a7ba5d`, Motion `local_83e1522b-ec75-407a-ab66-bc3d131a76dc`, VFX `local_a808d5d8-bea8-435d-ac8b-6f2602f7f62b`, Sound `local_cc000465-be42-406c-88f6-9767c1067976`, UI writer `local_22b1c9cf-705c-4926-9302-53455c47bc64`, Story `local_e3fa7052-65a0-437f-ba03-e27c702d94d1`. Fight and Motion run on medium effort; the table asks high.
+
+**Celestia** (owner, 29 December, with her card, `D:\AnimeArt\HeroGacha\work\celestia-owner-2026-12-29\card.png`): "staff need fix to match model. also model need fix to match this card art". Read as: the card's staff is redrawn to match the staff of her model (Design), and her model is brought to the card (Model; Motion for hands and cloth).
+
+**Evamor's card** (owner, 29 December, `D:\AnimeArt\HeroGacha\work\twins-owner-2026-12-29\owner-redesign.webp`): "not match the art style. with the others. not match the age as well. also let mor wear an mask and more more white ban on hair) for a unique heroin. this does not amazed me at all". With Design; the models follow the new card.
+
+**Out: 1.28** (build 34), the download address answers it. In it: every page redrawn for the phone, Heroes and Team as one page, one Back place, Lin's first fight alone, story mode in the order of time, the camera showing both teams, music, surroundings and clearer sounds, sharper hero pictures. APK 139 MB, to be installed whole; **the release after it is the first small update.** Not tried on a phone or on Windows. The download server runs; leave it on.
+
+**Next, in this order** (none of the branches below has been seen in Unity):
+
+1. **One Unity turn for `claude/interface-evamor-2` `c4619eb5`** (it holds `claude/fine-cloth` too): story talk with face cards, right side of the hero page, settings page (all three the owner's wishes of this evening), Evamor's second design with moves, bodies and sounds, skirts and Celestia's robe. About 55 minutes; steps in `Teams/interface.md`, `fight.md`, `motion.md`, `sound.md`. Then release, with the UI writer's patch lines, and check that the note names a patch (`Teams/release.md`, "Handover"). Send the owner before and after pictures of the three pages.
+2. **Compress the hero pictures** (they made the APK grow from 101 to 139 MB): Interface and Design.
+3. **Graphics levels** `claude/vfx-graphics` `b0a9c37d`: check and measure alone, then release. **Evamor's new effects** `claude/vfx-evamor-lit` `970fff4b`: film every move (`Teams/vfx.md`, "Handover").
+4. **Models** (`claude/model-lead-4` `525979cd`, `Teams/model.md`): Lin on the new base, five and a half heads, with the owner's chin changes, written but not built: run `D:/AnimeArt/HeroGacha/work/lin-model/three.sh` in a Blender turn and **send the owner the two views of the chin, before and after**. Then Eva, Mor, the angel and the wolf.
+5. **Art** (`claude/design-lead-4` `e4a2d084`, `Teams/design.md`): 22 pictures saved in `D:/AnimeArt/HeroGacha/flow-full/`. Cut the painted skill squares (no bodies, no feet) and **show them to the owner**, put in the faces for the talk, draw Lielle's sad face again, cut Evamor's portrait and small faces from her new card.
+6. **Story** waits for the owner's own draft of the first chapter (100 years ago). Nobody writes it.
+
+Soldiers: parked until the owner gives them a job (`claude/soldiers`). Limits at the wrap: 14% of the 5-hour limit and 59% of the week used; what the wrap-up itself cost could not be told from these readings.
+
+**Other accounts and tools (owner, 29 December: "can I have 1 lead use another claude account and 1 use copilot?", then "yes, install Copilot").** GitHub Copilot CLI 1.0.129 is installed (winget, which also brought in PowerShell 7). Waiting for the owner: `copilot` then `/login`, and adding the second Claude account in Orca. Then: that account for the Model lead (`orca account select` before its launch, back to `system` after; try first whether a restarted lead keeps the account), and Copilot (`agent launch --agent copilot`) for one small job with clear checks. The watch reads only the selected account.
+
+## Owner's words of 29 December and the work table (from the Orca main session; "Now" above is newer)
 
 The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped. **1.27.1 is out** (build 33, `84126912`): Last Snow's ring is smoke, In Her Shadow explains stun. **1.27** (build 32) before it: Evamor playable and every player has her, Celestia has her own body, new pictures of Lin, Celestia and Lielle. Small updates are being built by the release lead (measured: about 9 to 22 MB a version instead of about 100). Not tried on a phone or on Windows; sounds not listened to in the game. Release queue: VFX (Evamor's effects), Design (new cards of all heroes), Interface (team package, story mode in order of time with Lin alone in chapter 4), Sound (effects and music). Today's earlier versions: 1.26.1 (ten sounds, Lielle's skirt), 1.26.2 (smaller interface), 1.26.3 (all heroes unlocked, evade trails), 1.26.4 (column bonuses, sounds of the surroundings, story pages).
 
@@ -39,6 +70,16 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "Rework some ui skill square icon. Putting dont put too much char inside. Likr a wholr face is actually bad. Maybe full body but in far view is okay": Design, the skill icons of all heroes.
 - "Added up to the ui. Some can be bigger, some shoul same, some small. Not the whole request is scale down": sizes are chosen element by element.
 - "Back button not consitent location. Also some ui too close to edge": Interface (one Back place, one safe margin, a check for both).
+- "Evamore update ... This is a lot of work i knoww but do it": a second design for Evamor (two sisters with their own skills, true forms angel and wolf). Words in `Teams/confirmed/twins.md`; Fight leads it. "Is the sol being the given model being worked on?": the soldiers were not; given to Fight. Then: "Okay keep the sol their. I Assign later t9": the soldiers are parked until the owner gives them a job; Fight and Motion are told to stop on them, nothing is deleted.
+- "The skill icon look like a bad child drawing ... body or fooot like the lin should change. A hsnd like celes is acceatslbe. Liellie is good ... i think he can do better" and "Whole stamind figurre is forr what. I only need the art to fit the frame . Nothing more": Design redoes the skill squares (no bodies or feet, painted like the cards), makes no more standing figures; the new squares are held from release. Brief: `D:\AnimeArt\HeroGacha\work\briefs\icons-and-frame.md`.
+- "Also since game is lifted from only.mmobile to include pc. K expect better model , better form as well": better models and shapes, built for PC first with a lighter phone version; Model leads, with Motion and VFX.
+- "Okay go 5 head then" (asked how chibi the models should be): then at once "Wait / Which better 5 or 5.5": recommended five and a half, and then: "Okay go for it. Leak me an example when u can". Five and a half heads; Model leads and sends an early look at Lin, now and new.
+- "I think ingamr dialog. Throw in the face card better, u csn create diff emotion if needd": the story talk shows the speaker's face card, with moods; Interface (layout), Design (faces), Story (mood of each line).
+- "Hero detil look better. But still can imprvoed, focus on the rright bar": Interface redoes the information side of the hero page.
+- "Setting ui is bad": Interface redoes the settings page, with a place for the graphics levels.
+- "Oksy lgtm ... a bit more inwward chin ... mỏe bit a round chin on right siđe" (on the early look at Lin's face): the new face is liked; Model pulls the chin in a little and rounds its right side, on the common base.
+- "i want work flow to define continue func ... include re-assig current chat into cooridnta": defined in WORKING.md, "Picking up after a stop", with "wrap up" as its other half.
+- "add rule to start handoff if remining credit is critical. est base on task and account left over": WORKING.md, "Account and usage". First reading, during the wrap-up of 29 December: 14% of the 5-hour limit used (resets 22:50), 59% of the week (resets Monday 06:00).
 - "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
@@ -58,7 +99,7 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 
 **Queue for a free place:** Motion lead (Eva: sword and shield, Mor: bow; guard, one basic attack each, skill calls; bones `Sword`, `Ring`, `Bow`; asked by Fight) when the VFX turn is over; Model lead (Eva's rebuilt body, then Mor as the spirit from Design's sheet) when Blender and the heavy lock are free.
 
-**Leads in Orca** (all in the one workspace; `Hero Gacha · <Team> lead · Orca`): Release `1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, UI writer `35a9c7bb-2987-4ba2-a97d-1e1593d194ad`, Story `d843f7be-e43d-4dd1-94b0-2b662aa6b88d`, Interface `dc9f139f-4592-4680-9b71-2e0c64b0ab3e`, Fight `1eba1669-0939-466c-95f4-1a9e6ae9b0ae`, Motion `0a415650-2394-4574-b617-1dee4d9b199c`, Model `866b51d9-a322-4047-874e-3c1d4fcbd6b9`, VFX `d9ab7a12-b249-417e-94c5-bbbff2d84f7c`, Design `3afc05f5-9ee3-4bb2-b323-b7454c4fa794`, Sound `0d970703-0afb-469c-8775-73166c9c3f47`. Three work at a time (a fourth for now: the owner asked for the Sound lead). Idle ones have their processes closed to free memory (`WORKING.md`, "In Orca"); mail to them starts them again.
+**Leads in Orca** (all in the one workspace; `Orca - HeroGacha - <Team> lead`): Release `1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, UI writer `35a9c7bb-2987-4ba2-a97d-1e1593d194ad`, Story `d843f7be-e43d-4dd1-94b0-2b662aa6b88d`, Interface `dc9f139f-4592-4680-9b71-2e0c64b0ab3e`, Fight `1eba1669-0939-466c-95f4-1a9e6ae9b0ae`, Motion `0a415650-2394-4574-b617-1dee4d9b199c`, Model `866b51d9-a322-4047-874e-3c1d4fcbd6b9`, VFX `d9ab7a12-b249-417e-94c5-bbbff2d84f7c`, Design `3afc05f5-9ee3-4bb2-b323-b7454c4fa794`, Sound `0d970703-0afb-469c-8775-73166c9c3f47`. Three work at a time (a fourth for now: the owner asked for the Sound lead). Idle ones have their processes closed to free memory (`WORKING.md`, "In Orca"); mail to them starts them again.
 
 **Waiting for the owner:** a try of 1.26.2 on the phone (the small text and buttons first); the new sounds in a fight; their verdict on the new cards; the rule line about the heroes' ages; whether `Assets/UnityChan` may be deleted; whether the old chat histories may be erased.
 
@@ -290,7 +331,10 @@ Picks taken by the coordinator on 28 December, each open to a "no": hero page A 
 
 ## Sessions
 
-- **Coordinator** (the main session): this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
+- **Coordinator:** Copilot app session `254d181f-aa3b-4eda-b446-1dff774e2cc3` (branch `hand4-fsocp-copilot-herogacha-coordinator`), took the seat on "continue", 29 December 2026, 20:55. Older: Orca `7f390958-ba90-45a5-b8f7-7ea4dad754b5`; earlier: this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
+- **Copilot leads:** Interface `7123b898-920f-47bb-bc8b-198337c7a40f` · Design `8492258e-11c2-4ee4-bc50-82e79fcea4ea` · Model `be2bdc88-556a-4fe7-910d-f0d4160456d1` · UI writer `df4b72ab-4e0e-48a5-a3b0-47c8e9b6b0b1` · Release `188e9995-fd77-46fd-a414-ae8c4a18e9a1` · Fight `8b55f56f-3599-424d-98b0-b2bc5fa23be5` · VFX `76b3c9a0-432d-4f56-949d-10211af61149` · Motion `1fb9bd76-67be-452b-a00d-8fcdf4a97666` · Sound `29a329f7-1e92-4439-85f3-e0043929494d`. All are child sessions of the coordinator; the last five run on Auto with Fusion High. Story is not started: it waits for the owner's draft of chapter 1.
+- **No limit** (owner, 29 December 2026, 21:11: "like no limit. work all out bro", "Start all of them except Story"). `.local/plan` says `200`. Every lead may run its own workers (subagents) in parallel on tasks that share no file; Unity and Blender stay one at a time through `heavy.lock` and the Release lead's queue.
+- **Pushing from Copilot** (owner, 29 December 2026, 21:17: "can u push under s1 else account?"). The app's own account `HaND4_fsocp` has no write access to the repository. The Release lead pushes with the owner's account `shinigami29499`, which is signed in to `gh` in the keyring: remove `GH_TOKEN` for that one command and pass `gh auth token -u shinigami29499` as a one-off credential helper. The full command is in `Teams/release.md`. The token is never written down, and no global setting is changed.
 - Fight lead `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00` · Motion lead `local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a` · Model lead `local_0173e163-ff9d-4c96-bd6e-2fd109565bd4` · VFX lead `local_f29e9944-edd0-4c55-aae5-778284a10a73` · Design lead `local_d1c99d02-0c4f-4aeb-831d-ad94483e939d` · Interface lead `local_e412d9c7-48c9-4f76-b998-13e12002f268` · UI writer lead `local_acb6078a-9ba0-4d93-8b87-acacdfec79f5` · Story lead `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` · Release lead `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4`.
 - The release lead keeps the order of the Unity window.
 - The owner, 28 December: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". Rule in WORKING.md, "In Orca". The caveman plugin keeps its mode for each session, so only the Story lead and the UI writer lead switch it off, with "stop caveman" at the start of their launch prompt.
@@ -328,6 +372,7 @@ Team notes are `Teams/<team>.md`, newest on the team's branch.
 
 ## Open wishes, in the owner's words
 
+- **Interface (29 December, 21:14 and 21:16, with two pictures of Chaos Zero Nightmare in `D:\AnimeArt\HeroGacha\work\ui\size-owner-2026-12-29`):** "i want ui to have at least this size of button and text"; "ui screen is filled. our look spacious, empty. and boring". Interface lead, after its current Unity turn: raise every button and text to the measured floor (`Teams/confirmed/owner-preferences.md`), fill the pages with framed panels and bigger cards, home, hero and team pages first.
 - Cards: "lin portion need updated just saying" (28 December). "I want above art style. Model portion, etc , new ratio as ground rule" (`rapier\draft\rapier2-hush-24.png`, 5:7, simple ground in the hero's theme colour). "All portion for diff char should have same ratio with card so no one feel stand out". "If need to wait. Then use flow, otherwise use pc then refine it". "Advice creating new project then refine as we go": Flow project https://flow.google.com/project/2f4ce340-0452-4911-a9e9-bd138ccdef12 , 250 credits, keep above 190. The 2K download fails; screen-size copies carry Flow's sparkle mark.
 - "Celestia vfx need rebuild to match current vfx style. Refer the dragon / From now the dragon is a perfect design"; "Reduce aoe of celestia vfx"; "No need a flower on projectile impact"; "Need better holy beam when doing 3rd lightf".
 - "Some fire effect of lin is too sharp. Fire hand and step. Fire should be soft, like that dragon vfx" (to the design lead; the fight lead has it).
@@ -349,6 +394,6 @@ Team notes are `Teams/<team>.md`, newest on the team's branch.
 - Seven old folders under `.claude/worktrees/` hold work that is not on `main` (`agent-a282…`, `agent-ae2d…`, `beautiful-kapitsa`, `camera`, `celeste-model`, `relaxed-driscoll`, `words-7033e2`): do not remove them. `D:/AnimeArt/HeroGacha` and `E:/Project/HeroGacha-Build` have unsaved files too.
 - Uncommitted in the main folder and not ours to commit or throw away: `Fight.unity`, `Arena.asset`, `ProjectSettings`, `Packages`, `Assets/_Recovery*`, `CLAUDE_GLOBAL.md`.
 - Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock`.
-- The general form of the working rules: `E:\Project\agent-workflow`, public, version 3.0 (`dbee371`).
+- The general form of the working rules: `E:\Project\agent-workflow`, public, version 3.6 (`ed1aa98`).
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`. A new PC: `RECOVERY.md`. Download address and key lie in `E:\Secrets\HeroGacha`.
 - Do not touch: the old cloudflared service of this PC, existing DNS records, ShinigaCim, the signing key.

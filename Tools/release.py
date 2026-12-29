@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\",
 WAITS, COPIES = (0, 2, 4, 8, 16, 30), 3          # seconds before each look at a copy in the drive, a minute in all; so often it is copied
 PACKAGE, KEEP, FREE_GB, MINUTES = "com.herogacha.game", 5, 6, 90
 FROM, WORTH_IT = 3, 0.7          # small updates are made from so many older versions, and offered only if below this share of the whole file
+PATCHABLE = 34                    # the first build whose app can apply a small update; older ones always load the whole file
 # What the open window writes by itself. The scene and the stage are built anew in the copy; the assistant in Packages must stay out.
 UNITYS = re.compile(r"^(Assets/Scenes/|Assets/Stage/Arena\.asset|ProjectSettings/|Packages/)|\.meta$")
 OURS = re.compile(r"^HeroGacha-1\.([1-9]\d{0,5})(?:\.[1-9]\d?)?\.apk$")          # "HeroGacha-1.12.apk", "HeroGacha-1.25.1.apk"
@@ -245,7 +246,7 @@ def publish(apk, version, notes, place=PLACE):
     note = {**version, "file": file, "size": os.path.getsize(f"{place}/{file}"), "sha256": sha256(f"{place}/{file}"), "notes": told(notes)[:TOLD],
             "older": {str(b): f for b, f in older}}
     need(note["sha256"] == sha256(apk), "the copy differs from the file")
-    note["patches"] = small(place, version["name"], file, older[:FROM])
+    note["patches"] = small(place, version["name"], file, [o for o in older if o[0] >= PATCHABLE][:FROM])
     with open(place + "/android.json.new", "w", encoding="utf-8", newline="\n") as f:
         json.dump(note, f, ensure_ascii=False)
     rename(place + "/android.json.new", place + "/android.json")          # the server may hold the old one for a moment
