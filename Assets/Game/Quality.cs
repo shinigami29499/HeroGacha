@@ -88,7 +88,7 @@ public static class Quality
         shown = Level; var r = all[shown];
         // The game changes a copy: the asset itself belongs to the project.
         if (!own) { given = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (!given) return; own = UnityEngine.Object.Instantiate(given); own.name = given.name + " (own)"; own.hideFlags = HideFlags.DontSave; QualitySettings.renderPipeline = own; }
-        own.renderScale = r.size; own.msaaSampleCount = r.samples; if (r.Real) own.mainLightShadowmapResolution = r.shadow; own.shadowDistance = Far;
+        own.renderScale = r.size > 1 ? Mathf.Clamp(Lines / Mathf.Max(1, Mathf.Min(Screen.width, Screen.height)), 1, r.size) : r.size; own.msaaSampleCount = r.samples; if (r.Real) own.mainLightShadowmapResolution = r.shadow; own.shadowDistance = Far;
         Shader.SetGlobalVector(Real, new Vector4(r.Real ? 1 : 0, r.taps, r.relief ? 1 : 0, Far));
 
         if (Camera.main is { } cam) { var eye = cam.GetUniversalAdditionalCameraData(); if (eye.antialiasing != AntialiasingMode.None) eye.antialiasing = r.edges; eye.SetRenderer(r.corners && own.rendererDataList.Length > 1 ? 1 : 0); }          // None: a page covers the fight, see HudRest
@@ -97,6 +97,8 @@ public static class Quality
         if (GameObject.Find("Stage") is { } stage) foreach (var part in stage.GetComponentsInChildren<MeshRenderer>(true)) if (part.sharedMaterial && part.sharedMaterial.shader.name == "Game/Stone") part.shadowCastingMode = r.Real ? ShadowCastingMode.On : ShadowCastingMode.Off;
         Turn(sun);
     }
+    /// <summary>A picture is drawn larger than the screen only up to so many lines: a screen of 2160 lines is fine enough by itself, and half as much again on it would be too heavy for any device.</summary>
+    const float Lines = 2200;
     /// <summary>Metres from the camera up to which there are real shadows.</summary>
     const float Far = 30;
 
