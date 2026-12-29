@@ -162,6 +162,9 @@ collar = collar.resize((round(90 * 1.18), round(130 * 1.18)), Image.LANCZOS)
 
 place(layer, outer, .525, middle)
 place(layer, inner, .645, middle)
+# thin lines of pale gold were lost on the pale sky at the size of a card: a deeper gold, and a dark line round it
+arr = np.array(layer).astype(float); arr[..., :3] = (arr[..., :3] * (1.0, .92, .72)).clip(0, 255); layer = Image.fromarray(arr.astype(np.uint8), "RGBA")
+rim = Image.new("RGBA", layer.size, (112, 74, 44, 0)); rim.putalpha(layer.getchannel("A").filter(ImageFilter.MaxFilter(7))); rim.alpha_composite(layer); layer = rim
 layer.alpha_composite(collar, (round(SHAFT(385) - collar.width / 2 - 1), 385 - collar.height // 2 - 8))
 
 # the crystal of the old staff, in the pale gold of the model's
