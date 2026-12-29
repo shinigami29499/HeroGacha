@@ -1,6 +1,6 @@
 # Design team (lead note)
 
-**Now (29 December 2026, 12:57): the drafts of block 2 are chosen and repaired; the fine pictures wait for the heavy lock** (the release lead builds 1.26.3). Everything runs with one line from any folder: `bash D:/AnimeArt/HeroGacha/cards-xl/block3.sh` (parts: `faces`, `style`, `fine`, `items`). The owner no longer looks first ("Put ingame dont ask me, i review ig"): choose, check, hand each hero to the release lead as one set, then tell the main session what to look at.
+**Now (29 December 2026, 12:57): the drafts of block 2 are chosen and repaired; the fine pictures wait for the heavy lock** (the release lead builds 1.26.3). Everything runs with one line from any folder: `bash D:/AnimeArt/HeroGacha/cards-xl/block3.sh faces skills fine` (part 1, about 25 minutes), then `block3.sh stands items` (part 2). The release lead gives the turn: after the Interface turn, 1.26.4 and the Motion turn. The owner no longer looks first ("Put ingame dont ask me, i review ig"): choose, check, hand each hero to the release lead as one set, then tell the main session what to look at.
 
 - **Lin:** her chosen pose with fire on both fists and the dragon ring (`start/lin-fire-fine.png`).
 - **Nashira:** one arm high to the dark star, cloak held wide, warm smile with cold eyes, Lielle's lily hidden in the lining (`start/nashira-c.png`).
