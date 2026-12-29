@@ -1,6 +1,6 @@
 # Story team
 
-Held by: nobody since 29 December 2026, evening, when the owner moved the work from Orca to Claude ("time to swap to claude. wrap ur work all now"). The next story lead takes it from here. Branch `claude/story-lead-2-d89135`; the newest commit of text is `b05276e1`, and only this note and the check script came after it. No worker, program or monitor is running, and nothing is half written.
+Held by: Claude session "Story lead", since 29 December 2026, 21:40, from nobody (the Orca story lead wrapped up in the evening, when the owner moved the work to Claude). Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. Branch `claude/story-lead-5-166120`, cut from `claude/story-lead-2-d89135`; the newest commit of text before the takeover is `b05276e1`. No worker, program or monitor is running.
 
 ## Where it stands (read this first)
 
