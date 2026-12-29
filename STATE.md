@@ -14,8 +14,14 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | At work | Where it stands |
 | --- | --- |
 | Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19` | Join compiled; Unity checks next. At most two editors |
-| Outline trial, a worker of the coordinator (owner: "Try it, show me"), branch `worktree-agent-a031b340bcd050975`, log `Teams/work/outline-trial.md` there | Before and after pictures only, nothing in 1.30. Uses one editor |
-| Improvement lead, `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` (owner: "assign a project improvement lead") | Disk, memory, cleanup script, faster checks. Never runs `clean.py --delete` |
+| Motion lead `local_cd1fc153-95f3-49c2-84a6-9bb121f7a598` | Lin's movement, better standing and moving; after 1.30 |
+| Interface lead `local_fbccf8f7-f405-418a-9952-7915e0ea3220` | First: the summon screen after the owner's sample ("summon ui like this better", `D:/AnimeArt/HeroGacha/work/ui/summon-owner-2026-12-30/banner.png`). Done: five sample fixes and the enemy tiles on `claude/admiring-cannon-b15af6` `649ca7e9`, not seen in Unity, not for 1.30. The summon screen is written too (`d32e80a2`). Needs a Unity turn after 1.30; the UI writer's words and the "View hero" button are on that branch too (`2b855514`, `7156aca0`; do not take the writer's own `a7024b5c`) |
+| VFX lead `local_9ae1229a-4a2f-499f-baf8-0cfcc2e244d1` | Soft swirls, crater style, Lielle's ultimate, angel effects, slam; after 1.30 |
+| Fight lead `local_6bbbcd39-8b08-49f0-b13b-bf7b19bed76a` | `linc`, `guard`, `firm`, `wolf`, balance with Evamor, the fight's end camera; after 1.30 |
+| Model lead `local_88c3671c-d1d7-4ce1-a74d-2e5e3547ef73` | Lin's fringe and outfit, Lielle's rapier; Celestia and Evamor wait for their cards |
+| Design lead (owner: "Start Design lead"), started 30 December, from `claude/design-lead-5-d3b089` | Evamor's card, Celestia's card with much less cloth; not in 1.30 |
+| Outline 1.4x (owner: "Use 1.4x"), branch `worktree-agent-a031b340bcd050975`, `54a2755e` | Sent to the Release lead: into 1.30 if not yet built, else the next one |
+| House chore lead, `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` (owner: "he handle workflow update, watcher bg job, task cleanup and stuff") | Rules, watcher, clean-up after each job (`clean.py --delete`), stale entries; then faster checks. Deletes temporary data and remakeable caches without asking (owner, 30 December: "let him decide and delete. no need to ask me") |
 
 **Out:** 1.29 (build 35), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
 
@@ -44,7 +50,7 @@ Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions" (rele
 
 ## Waiting for the owner
 
-- The first real run of `.claude/scripts/clean.py --delete` (about 90 GB, cannot be undone).
+- The `nanobanana` picture tool fails ("API key not valid"): its settings read the variable `GEMINI_API_KEY`, which is not set on this PC. Until it is set, card art runs locally and waits for 5 GB of free memory.
 - "Unquiet motion": the monsters or the plain grey body?
 - A try of 1.29 on the phone, the new healing sound included.
 - Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life; was the war that took Lin's family between the two kingdoms?
@@ -60,6 +66,8 @@ Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions" (rele
 ## Limits and models
 
 - **Standing yes:** commit, push, releases, closing old sessions.
+- **The coordinator stays until the owner signs off**, however full its chat is (owner, 30 December). Rule changes also go to `E:\Project\agent-workflow` without asking (owner: "plz also update agent work flow as well").
+- **Usage does not cut leads or workers by itself** (owner, 30 December: "rmove that rule ... I should decide it"). The House chore lead is taking the table out of `WORKING.md`.
 - **Account:** Team plan, `.local/plan` says `100`. 60% of the week used on 30 December, 00:00; it resets 4 January, 06:00. The watch cannot read Claude's credit here, so the usage tool is read by hand.
 - **Models:** Fight, Motion and Model leads on Opus 5.6 high; other leads Sonnet 5.6 medium. Strong: `claude-opus-5-6`. Middle: `claude-sonnet-5-6`. Light: not used. Codex on this PC: `gpt-6-luna` for small work with a clear check.
 
