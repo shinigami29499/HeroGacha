@@ -6,7 +6,7 @@ using UnityEngine;
 public static class SpiritArt
 {
     enum Act { Coil, Close, Nail, Break, Snow, Dare, Night, Left }
-    class One { public Act act; public float age, life, own, size, wide; public bool white, black, broke; public Transform who, other; public Vector3 at, from; }
+    class One { public readonly int lamp = Glows.New(1); public Act act; public float age, life, own, size, wide; public bool white, black, broke; public Transform who, other; public Vector3 at, from; }
     static readonly List<One> all = new(); static readonly Vector3[] way = new Vector3[64]; static float seed, clock; static Vector3 near; const int Most = 24;
 
     public static int Live => all.Count; public static void Clear() => all.Clear();
@@ -86,9 +86,16 @@ public static class SpiritArt
         for (int i = 0; i < all.Count; i++)
         {
             var w = all[i]; switch (w.act) { case Act.Coil: Coils(w); break; case Act.Close: Circle(w); break; case Act.Nail: Nailed(w); break; case Act.Break: Breaks(w); break; case Act.Snow: Snows(w); break; case Act.Dare: Dares(w); break; case Act.Night: Nights(w); break; case Act.Left: Lefts(w); break; }
-            w.age += dt;
+            Lamp(w); w.age += dt;
         }
         for (int i = all.Count - 1; i >= 0; i--) if (all[i].age >= all[i].life) all.RemoveAt(i);
+    }
+
+    /// <summary>The clear water throws a pale light on whoever stands beside it; the smoke throws none, only its embers a little.</summary>
+    static void Lamp(One w)
+    {
+        var (reach, power, pale) = w.act switch { Act.Coil => (1.1f, .35f, w.white), Act.Close => (1.9f, .7f, true), Act.Dare => (Mathf.Min(2.4f, w.wide), .4f, true), Act.Night => (Mathf.Min(2.8f, w.wide), .7f, true), Act.Left => (1.6f, .6f, w.white), Act.Snow => (Mathf.Min(2.4f, w.wide), .3f, false), Act.Break => (1, .35f, false), _ => (0, 0f, false) };
+        if (power > 0) Glows.Put(w.lamp, w.at + Vector3.up * .55f, reach, pale ? new Color(.90f, .95f, 1) : new Color(1, .34f, .10f), power * S(0, .16f, w.age) * S(0, .4f, w.life - w.age));
     }
 
     static void Coils(One w)

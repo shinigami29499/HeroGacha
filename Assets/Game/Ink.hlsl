@@ -12,7 +12,7 @@ half4 Shine(half3 c, half a) { half k = 1 + (1 - a) * _Own.w; return half4(c * k
 // How much line lies here. inside: pixels from the edge inwards; low: 0 in the light .. 1 below; open: 1 where the line stops.
 half Ink(float inside, float low, float open)
 {
-    float unit = max(_ScreenParams.y, 360) / 720, wide = unit * lerp(.35, 1.75, saturate(low)) * saturate(1 - open);
+    float unit = max(_ScaledScreenParams.y, 360) / 720, wide = unit * lerp(.35, 1.75, saturate(low)) * saturate(1 - open);
     return (1 - smoothstep(wide, wide + unit * .9, inside)) * saturate(wide / unit * 2.2) * .82;
 }
 // The same for any field that is 0 at the edge and grows inwards. high: something that grows upwards on the screen, like the height in the world: it tells what is below. The light comes from above and a little from the right.

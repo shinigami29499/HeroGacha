@@ -623,7 +623,7 @@ public partial class Fighter : MonoBehaviour
     }
 
     /// <summary>How light the body is drawn: 0 everything, more = fewer triangles.</summary>
-    protected void Light(int step) { if (step == drawn) return; drawn = step; foreach (var s in skins) if (s is SkinnedMeshRenderer { sharedMesh: { } m }) s.forceMeshLod = (short)Mathf.Min(step, m.lodCount - 1); }
+    protected void Light(int step) { if (Quality.Now.whole) step = 0; if (step == drawn) return; drawn = step; foreach (var s in skins) if (s is SkinnedMeshRenderer { sharedMesh: { } m }) s.forceMeshLod = (short)Mathf.Min(step, m.lodCount - 1); }
     int drawn = -1;
 
     /// <summary>Two models for everybody: the complete grown one (close-ups) or the chibi one (fights). Both hang on the same bones.</summary>
