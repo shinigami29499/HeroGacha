@@ -115,8 +115,12 @@ public partial class Hud
     static float ArtW => GlassW * .48f;
     static float SideW => GlassW - EdgeR - ArtW - 50;
     static readonly Color Deep = new(.071f, .024f, .035f);
-    Job shown = Job.Warrior; (Job, Vector2, float, bool, bool, int, int) built; Func<char, bool, float, float> ruler;
-    (Job, Vector2, float, bool, bool, int, int) Glass() { var r = ((RectTransform)pages).rect; return (shown, r.size, pages.GetComponent<Canvas>().scaleFactor, Fights(Kit.Of(shown)), inStory, Progress.Level(shown), Progress.Stars(shown)); }
+    /// <summary>What a hero can be in the fight, each with its own numbers and skills: Evamor's two sisters and their true forms, the angel in both of her roles. Null: the hero is always the same.</summary>
+    static (string name, Kit kit)[] Forms_(Kit k) => k.Cools ? null : new[] { ("Eva", Kit.EvaPair), ("Mor", Kit.MorPair), ("Wolf", Kit.Wolf), ("Angel", Kit.Spear), ("Angel", Kit.Bow) };
+    int form;          // which of them the page shows
+    Kit Seen_Kit { get { var k = Kit.Of(shown); return Forms_(k) is { } all ? all[Mathf.Clamp(form, 0, all.Length - 1)].kit : k; } }
+    Job shown = Job.Warrior; (Job, Vector2, float, bool, bool, int, int, int) built; Func<char, bool, float, float> ruler;
+    (Job, Vector2, float, bool, bool, int, int, int) Glass() { var r = ((RectTransform)pages).rect; return (shown, r.size, pages.GetComponent<Canvas>().scaleFactor, Fights(Kit.Of(shown)), inStory, Progress.Level(shown), Progress.Stars(shown), form); }
 
     string heroFault = ""; int heroSkills;          // what does not fit on the page, "" if all does; how many skills it shows
 
@@ -147,7 +151,15 @@ public partial class Hud
 
         // The right side: skills or story.
         var story = Stories.GetValueOrDefault(k.hero); storyTabs = story != null; var column = At(all, right, down, SideW, SideH); Slide(column, 50);
-        if (story != null) { StoryTabs(column, 0, 0, 200); if (inStory) { StoryPanel(column, story); return; } }
+        if (story != null) { StoryTabs(column, 0, 0, k.Cools ? 200 : 170); if (inStory) { StoryPanel(column, story); return; } }
+
+        // Evamor: whose numbers and skills these are, with the sign of the class she fights in.
+        if (Forms_(k) is { } forms)
+        {
+            const float from = 380; float w = (SideW - from) / forms.Length;
+            for (int i = 0; i < forms.Length; i++) { int n = i; var (word, kit) = forms[i]; bool on = form == i; var r = At(column, from + i * w, (64 - Finger) / 2, w - 1, Finger); places["heroform" + i] = r; float size = Mathf.Min(29, 29 * (w - 56) / Wide(word, 29)), all_ = 38 + Wide(word, size), x = (w - all_) / 2, y = (Finger - 64) / 2; if (on) Flat(At(r, 4, y, w - 9, 64), A(e.tone, .20f)).Capsule(32); Sign(At(r, x, y + 17, 30, 30), Names[(int)kit.job], on ? White : Dim); Word(At(r, x + 38, y, w, 64), word, (int)size, on ? White : Dim, thick: true); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), () => { if (form == n) return; form = n; Open("hero"); }); }
+            k = Seen_Kit;
+        }
 
         // The numbers on one quiet plate (owner, 29 December 2026: "focus on the rright bar"): the three that decide a fight are large, the four others small below them. Defense is the part of a hit that never arrives.
         static string Part(float v) => (v * 100).ToString("0") + "%";
@@ -163,10 +175,10 @@ public partial class Hud
         }
 
         // The skills: the ultimate is the largest and has a golden edge, what works by itself is round. A tap opens a short note over them, another one on the same picture or on the note the whole skill page.
-        var told = Told(k); heroSkills = told.Count; const float SkillY = 344, SkillH = 310, More = 1.18f, High_ = 186; float Cell_ = SideW / Mathf.Max(5, told.Count + More - 1), was = 0; RectTransform note = null; int noted = -1; places.Remove("herotip");
+        var told = Told(k); heroSkills = told.Count; const float SkillY = 344, SkillH = 310, More = 1.18f, High_ = 186; float Cell_ = SideW / Mathf.Max(5, told.Count + (More - 1) * told.FindAll(x => Greater(k, x)).Count), was = 0; RectTransform note = null; int noted = -1; places.Remove("herotip");
         for (int i = 0; i < told.Count; i++)
         {
-            int n = i; var s = told[i]; bool great = s == k.Ultimate, passive = !great && s != k.Active; float w = Cell_ * (great ? More : 1), Pic = great ? Mathf.Min(High_, w - 20) : Mathf.Min(156, Cell_ - 30), from = was, x = (w - Pic) / 2, up = High_ - Pic; was += w; var r = At(column, from, SkillY, w - 1, SkillH); places["heroskill" + i] = r; float round = passive ? Pic / 2 : 30;
+            int n = i; var s = told[i]; bool great = Greater(k, s), passive = !great && (s != k.Active || !k.Cools); float w = Cell_ * (great ? More : 1), Pic = great ? Mathf.Min(High_, w - 20) : Mathf.Min(156, Cell_ - 30), from = was, x = (w - Pic) / 2, up = High_ - Pic; was += w; var r = At(column, from, SkillY, w - 1, SkillH); places["heroskill" + i] = r; float round = passive ? Pic / 2 : 30;
             Flat(At(r, x, up + 4, Pic, Pic), great ? A(Gold, .55f) : new Color(.02f, .02f, .05f, .45f)).Round(round).Soft(great ? 26 : 18); SkillTile(r, x, up, Pic, k, s, "hero", round); if (great) Flat(At(r, x, up, Pic, Pic), Gold).Round(round).Line(4);
             var (rows, size) = Named(s.name, 31, w - 14); if (rows.Count > 3 || size < Smallest) heroFault += $" {s.name}: {rows.Count} rows of {size:0};"; float y = High_ + 12; foreach (string part in rows) { Word(At(r, 0, y, w, size * 1.14f), part, (int)size, great ? Gold : White, TextAnchor.MiddleCenter, true, false); y += size * 1.14f; }
             string kind = Kind(k, s); Word(At(r, 0, y + 2, w, 30), kind, (int)Mathf.Min(21, 21 * (w - 10) / Wide(kind, 21)), great ? A(Gold, .8f) : passive ? Dim : Glossary.Event, TextAnchor.MiddleCenter, true, false);
@@ -182,7 +194,7 @@ public partial class Hud
         // The short note: name, kind and the text, grown out of the picture it belongs to.
         void Note(int n, float from)
         {
-            if (note) Destroy(note.gameObject); noted = n; if (n < 0) { places.Remove("herotip"); return; } var s = told[n]; bool great = s == k.Ultimate; const float pad = 34; float letters = 27; Passage text; const float most = SkillY + 50; do text = Passage.Lay(s.text, k, SideW - 2 * pad, letters, ruler); while ((text.high > most + 90 || text.torn) && --letters >= Smallest);
+            if (note) Destroy(note.gameObject); noted = n; if (n < 0) { places.Remove("herotip"); return; } var s = told[n]; bool great = Greater(k, s); const float pad = 34; float letters = 27; Passage text; const float most = SkillY + 50; do text = Passage.Lay(s.text, k, SideW - 2 * pad, letters, ruler); while ((text.high > most + 90 || text.torn) && --letters >= Smallest);
             float high = Mathf.Max(Finger, text.high + 128); note = At(column, 0, SkillY - 14 - high, SideW, high); places["herotip"] = note; Flat(At(note, 0, 8, SideW, high), new Color(0, 0, .03f, .6f)).Round(26).Soft(40); Flat(At(note, 0, 0, SideW, high), new Color(.075f, .07f, .105f, 1)).Round(26);
             Word(At(note, pad, 22, 600, 48), s.name, (int)Mathf.Min(34, 34 * 600 / Wide(s.name, 34)), great ? Gold : White, thick: true, dark: false); Word(At(note, SideW - pad - 280, 22, 280, 48), Kind(k, s), 21, great ? Glossary.Burn : Glossary.Event, TextAnchor.MiddleRight, true, false); Flat(At(note, pad, 80, SideW - 2 * pad, 1.5f), A(White, .16f));
             foreach (bool thick in new[] { false, true }) { var r = At(note, pad, 98, text.wide, text.high); var letters_ = r.gameObject.AddComponent<Prose>(); letters_.Say(text, thick ? heavy : plain, thick); letters_.raycastTarget = false; }
@@ -239,7 +251,7 @@ public partial class Hud
     void Next(int way) { var list = Everybody(); if (list.Count < 2) return; int i = list.FindIndex(j => Kit.Of(j).hero == Kit.Of(shown).hero); Turn(list[((i + way) % list.Count + list.Count) % list.Count]); }
 
     /// <summary>Opens the page of the hero of this class.</summary>
-    public static void Turn(Job job) { one.shown = job; Open("hero"); }
+    public static void Turn(Job job) { if (one.shown != job) one.form = 0; one.shown = job; Open("hero"); }
 
     // ---------------------------------------------------------------- only for checks
 
@@ -250,5 +262,5 @@ public partial class Hud
     /// <summary>Only for checks: what does not fit on the page, "" if all does; and how many skills it shows, 0 while it shows the story.</summary>
     public static (string fault, int skills) HeroState => (one.heroFault, one.storyTabs && one.inStory ? 0 : one.heroSkills);
     /// <summary>Only for checks: how this text would be broken into lines.</summary>
-    public static Passage Try(string text, float width, float size) => Passage.Lay(text, Kit.Of(one.shown), width, size, one.ruler);
+    public static Passage Try(string text, float width, float size) => Passage.Lay(text, one.Seen_Kit, width, size, one.ruler);
 }

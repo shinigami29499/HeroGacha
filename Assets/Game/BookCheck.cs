@@ -58,14 +58,19 @@ public static class BookCheck
         IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 20; i++) yield return null; }
         foreach (var job in Hud.Heroes)
         {
-            Hud.Turn(job); yield return Calm(); Hud.Open("skill"); yield return Calm(); int count = Hud.SkillState.count;
+            Hud.Turn(job); yield return Calm(); int forms = 0; while (Hud.Area("heroform" + forms).width > 0) forms++;
+            for (int form = 0; form < Mathf.Max(1, forms); form++)
+            {
+            if (forms > 0) { string f = touch("heroform" + form); yield return Calm(); var page = Hud.HeroState; log.WriteLine($"page {job}, {f}: {page.skills} skills{page.fault} {Say(page.fault == "" && page.skills is 4 or 5)}"); yield return shot($"hero-{job}-form{form}"); }
+            Hud.Open("skill"); yield return Calm(); int count = Hud.SkillState.count;
             for (int i = 0; i < count; i++)
             {
                 string s = touch("skill" + i); yield return Calm(); var p = Hud.Larges("skill"); var names = new List<string> { "skillbackarea", "skillhome" }; for (int k = 0; k < count; k++) names.Add("skill" + k); if (Hud.Area("skilltry").width > 0) names.Add("skilltry");
                 string bad = Hud.SkillState.fault; for (int n = 0; n < names.Count; n++) { var a = Hud.Area(names[n]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {names[n]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = n + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[n]} over {names[k]};"; }
-                log.WriteLine($"skill page, {job}, {s}: pictures {p.drawn} of {p.all}, words can be pushed by {Hud.Scroll("skillwords", 0):0}{bad} {Say(bad == "" && Hud.Page == "skill" && p.all == p.drawn && p.all > 0)}"); yield return shot($"skill-{job}-{i}");
+                log.WriteLine($"skill page, {job}, {s}: pictures {p.drawn} of {p.all}, words can be pushed by {Hud.Scroll("skillwords", 0):0}{bad} {Say(bad == "" && Hud.Page == "skill" && p.all == p.drawn && (p.all > 0 || forms > 0))}"); yield return shot($"skill-{job}-{(forms > 0 ? form + "-" : "")}{i}");
             }
             string t = touch("skillbackarea"); yield return Calm(); log.WriteLine($"skill page, {t}: page {Hud.Page} of {Hud.Shown} {Say(Hud.Page == "hero" && Hud.Shown == job)}");
+            }
         }
     }
 

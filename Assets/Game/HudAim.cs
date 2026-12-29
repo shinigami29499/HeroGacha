@@ -7,18 +7,18 @@ public partial class Hud
     const float Above = .07f;          // of the height of the glass: so far above the finger lies the place, or the finger would hide it
 
     /// <summary>Every picture while the finger is down on this ultimate. True: it has left the cards, so from now on it aims and does not read.</summary>
-    static bool Drawn_(Hero h, Vector2 finger, bool reads, bool already)
+    static bool Drawn_(Hero h, int n, Vector2 finger, bool reads, bool already)
     {
-        if (!one) return already; bool ready = h && h.Ready && !h.Casting && !Fx.Paused, off = !OnBlocks(finger);
-        if (!already && (!off || !ready || reads && h.Aims == Hero.Aiming.None)) return false;
-        if (ready && off) Aim.At(h, Ground(finger)); else Aim.Off(); return true;
+        if (!one) return already; bool ready = h && h.ReadyFor(n) && !h.Casting && !Fx.Paused, off = !OnBlocks(finger);
+        if (!already && (!off || !ready || reads && h.AimsOf(n) == Hero.Aiming.None)) return false;
+        if (ready && off) Aim.At(h, Ground(finger), n); else Aim.Off(); return true;
     }
 
     /// <summary>The finger was lifted there, or null: something took it away.</summary>
-    static void Loose(Hero h, Vector2? finger)
+    static void Loose(Hero h, int n, Vector2? finger)
     {
-        Aim.Off(); if (!one) return; if (finger is not { } at || OnBlocks(at) || !h || !h.Ready || h.Casting || Fx.Paused) return;
-        if (StoryRun.On) { Had(Tip.Ultimate); if (h.Aims != Hero.Aiming.None) Had(Tip.Aim); } Sound.Play(Cue.Press); if (h.Aims == Hero.Aiming.None) h.Ask(); else h.Ask(Ground(at));
+        Aim.Off(); if (!one) return; if (finger is not { } at || OnBlocks(at) || !h || !h.ReadyFor(n) || h.Casting || Fx.Paused) return;
+        if (StoryRun.On) { Had(Tip.Ultimate); if (h.AimsOf(n) != Hero.Aiming.None) Had(Tip.Aim); } Sound.Play(Cue.Press); if (h.AimsOf(n) == Hero.Aiming.None) h.Ask(n); else h.Ask(n, Ground(at));
     }
 
     /// <summary>The place on the ground a little above the finger.</summary>
