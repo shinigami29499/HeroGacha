@@ -1,14 +1,14 @@
 [
  {
   "name": "celestia-rim",
-  "picture": "celestia.png",
+  "picture": "celestia-dawn.png",
   "box": [
    0,
    640,
    440,
    1400
   ],
-  "prompt": "hair strands flowing, long blonde hair, white robe sleeve, plain pale gold background, muted colors, flat color, thin lineart, anime coloring, simple background, no humans",
+  "prompt": "hair strands flowing, long blonde hair, white robe sleeve, plain pale gold and rose sky background, dawn light, muted colors, flat color, thin lineart, anime coloring, simple background, no humans",
   "negative": "face, person, eyes, pattern, symmetry, ornament, text, border, frame, shadow",
   "much": [
    0.45
@@ -19,14 +19,14 @@
  },
  {
   "name": "celestia-rim",
-  "picture": "celestia.png",
+  "picture": "celestia-dawn.png",
   "box": [
    876,
    700,
    1296,
    1600
   ],
-  "prompt": "hair strands flowing, long blonde hair, white robe sleeve, plain pale gold background, muted colors, flat color, thin lineart, anime coloring, simple background, no humans",
+  "prompt": "hair strands flowing, long blonde hair, white robe sleeve, plain pale gold and rose sky background, dawn light, muted colors, flat color, thin lineart, anime coloring, simple background, no humans",
   "negative": "face, person, eyes, pattern, symmetry, ornament, text, border, frame, shadow",
   "much": [
    0.45
@@ -38,14 +38,14 @@
  },
  {
   "name": "celestia-rim",
-  "picture": "celestia.png",
+  "picture": "celestia-dawn.png",
   "box": [
    0,
    1700,
    440,
    2208
   ],
-  "prompt": "hair strands flowing, long blonde hair, white robe sleeve, plain pale gold background, muted colors, flat color, thin lineart, anime coloring, simple background, no humans",
+  "prompt": "hair strands flowing, long blonde hair, white robe sleeve, plain pale gold and rose sky background, dawn light, muted colors, flat color, thin lineart, anime coloring, simple background, no humans",
   "negative": "face, person, eyes, pattern, symmetry, ornament, text, border, frame, shadow",
   "much": [
    0.45
@@ -57,14 +57,14 @@
  },
  {
   "name": "celestia-rim",
-  "picture": "celestia.png",
+  "picture": "celestia-dawn.png",
   "box": [
    876,
    1600,
    1296,
    2208
   ],
-  "prompt": "hair strands flowing, long blonde hair, white robe sleeve, plain pale gold background, muted colors, flat color, thin lineart, anime coloring, simple background, no humans",
+  "prompt": "hair strands flowing, long blonde hair, white robe sleeve, plain pale gold and rose sky background, dawn light, muted colors, flat color, thin lineart, anime coloring, simple background, no humans",
   "negative": "face, person, eyes, pattern, symmetry, ornament, text, border, frame, shadow",
   "much": [
    0.45

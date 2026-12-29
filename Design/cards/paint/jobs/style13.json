@@ -16,19 +16,35 @@
   "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, sword, weapon, staff, wand, halo, wings, animal ears, tail, hood up, black horns, large horns, single horn, magenta, neon colors, glowing eyes, gloves, dark skin, white hair, white clothes, extra arms, extra hands, bare shoulders"
  },
  {
-  "name": "sty-pair",
-  "start": "evamor-pair",
+  "name": "sty-spa",
+  "start": "spirit-a",
   "share": [
    0.5
   ],
   "much": [
-   0.5,
-   0.62
+   0.6,
+   0.7
   ],
   "seeds": [
    24
   ],
-  "prompt": "2girls, sisters, original, mature female, adult, tall women, long legs, slender, small head, side by side, faces close together, very long hair, wavy hair, hair flowing, girl on right, black hair, dark brown eyes, serious, closed mouth, short black dress, loose frilled dress, thigh-length dress, holding glowing ice sword, arm outstretched, ring of water around hand, girl on left, silver white hair, violet eyes, faint smile, finger to mouth, short white dress, loose frilled white dress, black smoke bow, white frilled headband, black hair bows, long black ribbons flowing, spaghetti straps, frilled neckline, puffy detached sleeves, black bow on chest, ruffled hem, flowing water behind, black smoke wisps behind, backlighting, rim light, medium breasts, cowboy shot, plain light gray background, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
-  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, maid, apron, wings, halo, pattern background, 1girl, 3girls, extra arms, extra hands, hand on hip, long dress, gown, train, tentacles"
+  "prompt": "2girls, sisters, original, mature female, adult, tall women, long legs, slender, small head, faces close together, girl in front, black hair, very long hair, wavy hair, dark brown eyes, serious, closed mouth, short black dress, loose frilled dress, thigh-length dress, spaghetti straps, black bow on chest, ruffled hem, white frilled headband, black hair bows, holding glowing ice sword, arm outstretched, ring of water around hand, girl behind, white spirit, ghost girl, silver white hair, hair turning into white flame, violet eyes, faint smile, finger to mouth, white frilled dress, black bow on chest, lower body dissolving into white mist, ghost tail, no legs, white flame, flowing white wisps swirling around, wisps curling around the girl in front, backlighting, rim light, medium breasts, cowboy shot, plain gray violet background, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, nude, bare chest, shaded face, shadow on face, glossy, shiny, black background, bloom, maid, apron, wings, halo, pattern background, 1girl, 3girls, extra arms, extra hands, hand on hip, long dress, gown, mask, wolf, animal, animal ears, bow weapon, ribbon, cloth strips, tentacles, snake"
+ },
+ {
+  "name": "sty-spb",
+  "start": "spirit-b",
+  "share": [
+   0.5
+  ],
+  "much": [
+   0.6,
+   0.7
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "2girls, sisters, original, mature female, adult, tall women, long legs, slender, small head, faces close together, girl in front, black hair, very long hair, wavy hair, dark brown eyes, serious, closed mouth, short black dress, loose frilled dress, thigh-length dress, spaghetti straps, black bow on chest, ruffled hem, white frilled headband, black hair bows, holding glowing ice sword, arm outstretched, ring of water around hand, girl behind, white spirit, ghost girl, silver white hair, hair turning into white flame, violet eyes, faint smile, finger to mouth, white frilled dress, black bow on chest, lower body dissolving into white mist, ghost tail, no legs, white flame, flowing white wisps swirling around, wisps curling around the girl in front, backlighting, rim light, medium breasts, cowboy shot, plain gray violet background, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, nude, bare chest, shaded face, shadow on face, glossy, shiny, black background, bloom, maid, apron, wings, halo, pattern background, 1girl, 3girls, extra arms, extra hands, hand on hip, long dress, gown, mask, wolf, animal, animal ears, bow weapon, ribbon, cloth strips, tentacles, snake"
  }
 ]
