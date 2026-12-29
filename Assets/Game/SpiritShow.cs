@@ -49,7 +49,7 @@ public static class SpiritShow
     }
 
     /// <summary>One form has become another. wolf: she is the wolf now; true_: it is the form she keeps, and not only a change of role or a moment.</summary>
-    public static void Formed(Hero h, bool wolf, bool true_) { if (!h) return; bool white = h.half == Hero.Half.Eva; if (true_) SpiritArt.Great(h.transform, white, 1.45f); SpiritArt.Turn(h.transform, white, wolf ? 1.05f : .80f, wolf ? 1.5f : 1.8f); }
+    public static void Formed(Hero h, bool wolf, bool true_) { if (!h) return; bool white = h.half == Hero.Half.Eva; if (true_) SpiritArt.Great(h.transform, white, 1.45f); SpiritArt.Turn(h.transform, white, wolf ? 1.05f : .80f, 1.85f); }
 
     /// <summary>A part of what hurts one goes over to her sister (black), or of what heals her (white).</summary>
     public static void Went(Hero from, Hero to, bool heals) { if (!from || !to || Time.time - (heals ? healed : harmed) < Again) return; if (heals) healed = Time.time; else harmed = Time.time; SpiritArt.Share(from.transform, to.transform, heals); }
