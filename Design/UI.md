@@ -13,6 +13,24 @@ Owner: "Also the ui is better. But i am the kind of guy who dknt like big ui, bi
 
 Sizes named further down were written for a sheet 1080 high. They are units now: 100 there is 80 on the glass.
 
+## The story scene (owner, 29 December 2026)
+
+Owner: "Ex the story chat ui not very emersive". One is in the scene now, not in front of a chat over a fight. Code: `Assets/Game/HudScene.cs`.
+
+- **The place fills the glass.** It is a little larger than the glass and moves slowly to the side of whoever speaks. Nothing moves while the player reads.
+- **The heroes stand large,** heads equally big, cut by the lower edge. Who speaks is lit and comes 3 % closer; who listens is dimmed and cooler, never grey. On narrow glass three heroes stand smaller.
+- **Entrances:** a hero comes softly from her own side in 0.7 s. In the very first scene Lin comes in with her first words, because she only passes by.
+- **No box.** The name is small, in the hero's colour, with a short orange line below; the words stand on a soft dark that begins at the hips. The small orange square says that the line is whole.
+- **What nobody says** (the lines with "!" and ">"): the heroes go, the place grows dark, the words come alone.
+- **Tap anywhere** for the whole line and then the next. "Skip" is a plain word at the upper right, not on the last line. No part of the fight is seen.
+- The order of the heroes, Lielle's step in front of Celestia and all words are the story lead's (`Design/story/STORYMODE.md`).
+
+**Art that is needed (design lead), most important first:**
+1. A painted temple court with lanterns, seen from the front at the height of the eyes, middle calm, lower third dark enough for words: 2048 x 944 like `Places/home.png`, no hour or weather that stands out. Until then the view from the home screen stands there (`Court` in the code).
+2. Lielle standing with open eyes. Her cut-out has closed eyes and a finger on her lips in every line, also when she is "so very frightened".
+3. Faces: the same standing drawing of each hero in three or four moods (calm, glad, worried, angry; for Lielle also the false smile), same pose and size, so that one fades into the other. The face cards cannot be used, they are other drawings on coloured ground. Which line has which mood is the story lead's word.
+4. Celestia's cut-out has pieces of the old yellow ground left between her hair and the hand with the staff.
+
 ## CZN screen by screen (28 December 2026, night): this replaces A, B and C
 
 Owner, through the coordinator: "out ui still look like shit. can u copy czn ui exactly as it is then we reconfig from there". Each screen follows theirs as closely as it can: layout, places, sizes, spacing, order of importance, colour mood, motion. No ideas of our own in this first pass. Ours are every picture, sign, letter face and word. Nothing of theirs goes into the game or the repo; their pictures stay in `D:/AnimeArt/HeroGacha/interface/czn-screens/`. Left out: modes and paid things we do not have, and chevrons. No screen is rebuilt from memory: the owner sends the pictures. One screen is shown beside the original before the rest is built.
@@ -48,8 +66,8 @@ Known limits of the drawings: the heroes are my own cuts from the 720 x 1008 car
 
 Owner, 28 December 2026: "fix in consitent main ui orange button size. . some is extremtly big". Orange means one thing: what this page is for. It has two sizes and no third, in every look, also in the drawings:
 
-- **Main, 460 x 150**, letters 60: one on a page at most, at the lower right under the thumb (in a panel in the middle: centred). Story on home, Resume, Fight, Fight again.
-- **Small, 300 x 88**, letters 31, the finger hits 144 high: inside a card, a panel or a strip. Team positions, Restart round, Got it, Update, Claim.
+- **Main, 400 x 120**, letters 48: one on a page at most, at the lower right under the thumb (in a panel in the middle: centred). Story on home, Resume, Fight, Fight again.
+- **Small, 290 x 80**, letters 30, the finger hits `Finger` high: inside a card, a panel or a strip. Team positions, Restart round, Got it, Update, Claim.
 
 Both stand in one place in code, `Orange` in `Assets/Game/HudParts.cs`; no screen draws its own. A switch that is on may still be orange, for it is a state, not a button. A play button in a list is dark, not orange.
 
