@@ -41,6 +41,7 @@ Built in `14743f51` on `claude/release-lead-5-bbf89b` (not in `main`): `WindowsU
 - Every ready team branch (Fight, Motion, VFX, Interface, Sound, Design art, Windows updates) is joined into one, compiled once, checked and filmed once; each lead gets its pictures. It replaces the separate turns and their order below. Release what passes at once.
 - Offline compiles and simulator runs no longer wait for `heavy.lock` when 4 GB of memory or more is free. The lock stays for Unity, Blender, the graphics card and builds.
 - **Leave out `claude/model-lead-5-df2c8d` as a whole** (Model lead): it carries Celestia's half-finished body (`666294d5`, `930a5f95`, `2e764153` must not ship; her next body needs Motion's `a0d9b98c` in the same release). Nothing from Model is ready; new faces for Lielle and Nashira may come later, not to be waited for.
+- Design: ready, `e7211b34`, nothing held back (later commits change only painting scripts).
 - Asked all leads for their ready commit and shortest check list. Waiting: their answers and the end of VFX's running turn.
 
 ## Queue for the Unity window (29 December, 21:30)
