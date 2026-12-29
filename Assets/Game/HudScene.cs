@@ -49,7 +49,7 @@ public partial class Hud
 
     const string Village = "Places/village"; const int NightFight = 0, LinComes = 1;          // the first fight is the night of the ember: a village street with a burning house. Until its picture is there the court lies in the dark. LinComes: the scene Lin comes into with her first words
     /// <summary>The place of a chapter and how bright it is.</summary>
-    static (string file, Color tone) Place_(int chapter) => chapter != NightFight ? (Court, Day_) : Resources.Load<Texture>(Village) ? (Village, Day_) : (Court, Night_);
+    static (string file, Color tone) Place_(int chapter) => chapter != NightFight ? (Court, Day_) : Resources.Load<Texture>(Village) ? (Village, new Color(.96f, .95f, .95f)) : (Court, Night_);
     Color sceneTone; bool Speaks(int who) { foreach (var s in new[] { Lines(sceneOf, false), Lines(sceneOf, true) }) foreach (var l in s) if (l.who == Cast[who]) return true; return false; }
     /// <summary>Words of nobody between spoken ones: the heroes stay, unlit. Before the first and after the last spoken line nobody is there.</summary>
     bool Between_ { get { bool before = false, after = false; for (int i = 0; i < said_.Count; i++) if (said_[i].who != null) { before |= i < beat; after |= i > beat; } return before && after; } }

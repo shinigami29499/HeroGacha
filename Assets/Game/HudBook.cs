@@ -179,7 +179,7 @@ public partial class Hud
     }
 
     /// <summary>The drawing "stand" of each hero, measured in its own points: its size, the middle between the eyes from its upper left corner, and how high the head is (hair to chin, evened out for a head that looks up or down). A new hero needs a line here.</summary>
-    static (Vector2 size, Vector2 eyes, float head) Measures(string hero) => hero == "Celestia" ? (new(864, 1210), new(420, 284), 250) : hero == "Lielle" ? (new(893, 1250), new(440, 320), 262) : (new(1024, 1188), new(433, 200), 290);
+    static (Vector2 size, Vector2 eyes, float head) Measures(string hero) => hero == "Celestia" ? (new(864, 1210), new(420, 284), 250) : hero == "Lielle" ? (new(1036, 2048), new(501, 202), 288) : (new(1024, 1188), new(433, 200), 290);
     /// <summary>One rule for every hero on every page (owner, 29 December 2026: "Also diff postion see?"): the eyes at this height and the head this high, on a sheet 1080 high.</summary>
     const float EyeLine = 330, HeadHigh = 270;
     /// <summary>A box for the drawing of a hero that hangs on the middle between the eyes: its place is where the eyes are, its scale the size of the head.</summary>
