@@ -4,7 +4,7 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
 - **Held by:** Claude Motion lead, session of worktree `cool-goldwasser-ec5584` (branch `claude/cool-goldwasser-ec5584`), since 30 December 2026, 00:45, from the Claude Motion lead on `claude/motion-lin` (`62f84f5d`), under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`.
-- **Status:** batch done offline and reported, 30 December 2026; the Unity look is open.
+- **Status:** batch done offline; waits for its Unity turn (30 December 2026, 01:20: 1.30 is being built, 2.1 GB of RAM free).
 
 ## This batch (for the release after 1.30)
 
@@ -25,13 +25,13 @@ For the owner: `D:\AnimeArt\HeroGacha\work\motion\lin-form-2026-12-30\lin-before
 
 **Checked at the sizes of build 2 as well** (`BUILD=2`, team `lin`): guard, straight, posture, linc, light, dodge, chin, play, held and blow are clean. `daze` is WRONG there: the hips move up to 16.5 cm in a picture when a stunned body lies down (the same before this batch) and, in some runs, the enemy lies 1.1 to 1.4 cm off the floor (8.4 before).
 
-**Next step:** the coat of the new Lin ("Waits for others"), then one Unity turn on this branch together with her (a free heavy slot, 6 GB of RAM): Lin's stance, run, both attacks, a light and a heavy hit, a fall; Lielle staggered; Celestia knocked down. Then Lielle's longer stillness before the thrust, which touches the timing and so needs the Fight lead.
+**Next step: one Unity turn** (coordinator, 30 December: the batch ships on today's Lin in the release after 1.30 and does not wait for the new one). When 1.30 is out, a slot is free and 6 GB of RAM are free: merge `main`; it then holds `858e9fea` (checks and films without a window, `Live.cs`). Film Lin's stance, run, both attacks, a light and a heavy hit and a fall, Lielle staggered, Celestia knocked down; judge at fight size; report READY with what was seen. The join of `3ead492d` with the 1.30 branch (`a3fedc62`) was tried in a scratch copy: no conflict, game and editor code compile, the simulator checks show only the faults listed above. After the turn: the coat of the new Lin ("Waits for others"), then Lielle's longer stillness before the thrust with the Fight lead.
 
 ## Where the earlier work stands
 
 - **In `main` or in 1.30, nothing left to do:** skirts and Celestia's closed robe (`550cfa7d`), Evamor's moves (through Interface), critical blows, the crushing blow, victory poses, Lin's boxing stance B, Celestia's robe in falls.
 - **On this branch only, never run in Unity** (from `claude/motion-lin`): walk and run upright in the picture, hips leaning less than chest, more swing of shoulders and arms (`Runner.cs`, `Fighter.Stage`, `HealerFighter.Upright`); Lin's fists closed in code (`Fist.cs`); Celestia known by the bone `Staff` in place of her cape bones; the angel's poses and draw for "At Your Side" (`Rallies_`, also alone as `ed7f3098` on `claude/motion-angel`).
-- **Lin's body `13aea0ea` is dropped** (30 December: the owner says her face looks bad). The Model lead builds a new Lin on `claude/great-jepsen-5dbf3f`; the coordinator wanted this branch to go in together with her. It does not need her: the body in the game now (build 1) was drawn in all new poses and looks right, and the checks ran at both sizes. Suggested to the coordinator: ship it alone after a Unity turn.
+- **Lin's body `13aea0ea` is dropped** (30 December: the owner says her face looks bad). The Model lead builds a new Lin on `claude/great-jepsen-5dbf3f`; the coordinator wanted this branch to go in together with her. It does not need her: the body in the game now (build 1) was drawn in all new poses and looks right, and the checks ran at both sizes. So it ships alone (coordinator, 30 December).
 
 ## Waits for others
 
