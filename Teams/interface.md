@@ -508,3 +508,10 @@ Typed into `help.txt` because the code has no named constant: enemies per round 
 - Written: the three column bonus cards under the field; more room between heroes (names no longer over the next one); elements and classes as two bars, the first part (heroes sign, no word) showing everybody and filled when nothing is chosen.
 - Home and summon reveal views drift sideways only, no zoom (owner: "Stop it everywhere").
 - Not seen in Unity. In the turn: `pages` at `glass wide` (owner's shape) and `glass phone`, mend every WRONG (release 1.30 shipped 9 of 68), then the drag checks of the team field.
+
+## Waiting: the second warrior on the screens (from the Fight lead, 30 December 2026)
+
+On `claude/lucid-chatelet-20cec9` (`ac3280b6` key apart from class, `3b755cad` kit; `Design/FROST.md` there), not on `main`. After the owner's screen jobs, once that is joined:
+- Class filter (`HudBook.Roster`): each class once, compare `Kit.Of(job).Class`.
+- Element frost (sign, word, ice blue): `HudBook.Element`, `HudHome.Theirs`, `HudParts.Own`, `HudScene.Cast`; by `Kit.hero` ("Frost warrior" until Story names her). The word is the UI writer's.
+- A chill sign over an enemy: `Fighter.ChillStacks` (0 to 5), `ChillTime` of `ChillLasts`.
