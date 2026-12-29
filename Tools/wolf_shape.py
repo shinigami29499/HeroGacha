@@ -50,8 +50,8 @@ def fold_skin(p, s):
     a, b, c = at(.080 * s, .872, -.150), at(.098 * s, .812, -.292), at(.122 * s, .665, -.352); return soft(soft(cone(p, a, b, .026, .020, .62), cone(p, b, c, .020, .022, .62), .02), cone(p, at(.092 * s, .880, -.300), at(.112 * s, .745, -.395), .050, .034, .55), .03)          # the fold from the belly to the stifle, which closes the groin when the thigh swings back
 def leg_back(p, s):
     k = "_L" if s > 0 else "_R"; g = lambda n: J[n + k]
-    d = egg(p, at(.098 * s, .80, -.455), (.066, .130, .190), 24); knee = at(.128 * s, .605, -.352); d = soft(d, cone(p, at(.104 * s, .90, -.50), knee, .098, .046, .70), .05); d = soft(d, cone(p, knee, at(.130 * s, .445, -.488), .046, .046, .90), .03)          # little flesh before the joint, or it folds into a ball
-    d = soft(d, egg(p, at(.130 * s, .622, -.318), (.024, .016, .030), 12), .018); d = soft(d, egg(p, at(.122 * s, .555, -.430), (.040, .046, .070), 30), .04)          # the kneecap; the calf behind it
+    d = egg(p, at(.098 * s, .80, -.455), (.066, .130, .190), 24); knee = at(.128 * s, .605, -.352); d = soft(d, cone(p, at(.104 * s, .90, -.50), knee, .098, .050, .70), .06); d = soft(d, cone(p, knee, at(.130 * s, .445, -.488), .046, .046, .90), .03)          # little flesh before the joint, or it folds into a ball
+    d = soft(d, egg(p, at(.130 * s, .628, -.322), (.026, .016, .042), 14), .03); d = soft(d, egg(p, at(.122 * s, .555, -.430), (.040, .046, .070), 30), .04)          # the kneecap; the calf behind it
     d = soft(d, fold_skin(p, s), .035)
     d = soft(d, cone(p, at(.130 * s, .445, -.482), g("Hock"), .046, .026, .86), .03); d = soft(d, egg(p, at(.130 * s, .300, -.645), (.026, .032, .034)), .02); d = soft(d, cone(p, g("Hock"), at(.130 * s, .075, -.585), .028, .030, .95), .02); return paw(p, d, .130 * s, -.570)
 def paw(p, d, x, fwd):
@@ -134,7 +134,7 @@ def build(step_=.0105):
     for _ in range(3):                                      # smooth bends
         near[:] = 0; cnt[:] = 0; np.add.at(near, e[:, 0], w[e[:, 1]]); np.add.at(cnt, e[:, 0], 1); w = .5 * w + .5 * near / cnt[:, None]
     for k, s in (("_L", 1), ("_R", -1)):                    # the fold goes half with the belly, half with the thigh
-        m = np.clip(1 - fold_skin(v, s) / .022, 0, 1) * np.clip((v[:, 0] * s - .045) / .03, 0, 1) * np.clip((v[:, 2] - .64) / .05, 0, 1); t = np.clip((v[:, 1] - .20) / .22, 0, 1); t = t * t * (3 - 2 * t); own = np.zeros_like(w); own[:, LIMB.index("Spine_0")] = 1 - t; own[:, LIMB.index("Thigh" + k)] = t; w = w * (1 - m[:, None]) + own * m[:, None]
+        m = np.clip(1 - fold_skin(v, s) / .022, 0, 1) * np.clip((v[:, 0] * s - .045) / .03, 0, 1) * np.clip((v[:, 2] - .64) / .05, 0, 1); t = np.clip((v[:, 1] - .19) / .135, 0, 1); t = t * t * (3 - 2 * t); own = np.zeros_like(w); own[:, LIMB.index("Spine_0")] = 1 - t; own[:, LIMB.index("Thigh" + k)] = t; w = w * (1 - m[:, None]) + own * m[:, None]
     order = np.argsort(-w, 1)[:, 4:]; np.put_along_axis(w, order, 0, 1); w /= w.sum(1, keepdims=True)
     open_ = np.clip(body_(v + no * .07) / .07, 0, 1); under = np.clip(-no[:, 2], 0, 1); inside_ = np.clip(-no[:, 0] * np.sign(v[:, 0]), 0, 1) * (v[:, 2] < .75) * (np.abs(v[:, 0]) > .05); tone = .20 + .34 * open_ + .26 * no[:, 2] + .10 * np.clip(-no[:, 1], 0, 1)
     c = np.where(((under > .45) & (v[:, 2] > .62) & (v[:, 2] < 1.0)) | (inside_ > .62), 1, 0); add(v, f, "fur", [named(r) for r in w], tone); q = c[f].mean(1) > .5
@@ -252,5 +252,5 @@ if __name__ == "__main__":
     P = np.array(V); by = {}
     for c, f in zip(C, F): by[c] = by.get(c, 0) + len(f) - 2
     print("WOLF", len(V), "corners,", skin, "of them skin;", sum(by.values()), "triangles", by); print("open edges", sum(c != 2 for c in cnt.values()), "unknown bones", {n for w in W for n in w} - set(J), "size", (P.max(0) - P.min(0)).round(3), "lowest", P[:, 2].min().round(4))
-    if sys.argv[1] == "legs": import cv2; cv2.imwrite(sys.argv[2], np.hstack([draft("", t) for t in ({}, {"Thigh": 22, "Shin": -62, "Hock": 40}, {"Thigh": -34, "Shin": 6, "Hock": -8}, {"Thigh": 34, "Shin": -30, "Hock": 10})]))
+    if sys.argv[1] == "legs": import cv2; cv2.imwrite(sys.argv[2], np.hstack([draft("", t) for t in ({}, {"Thigh": 30, "Shin": -78, "Hock": 48}, {"Thigh": -34, "Shin": 6, "Hock": -8}, {"Thigh": 34, "Shin": -30, "Hock": 10})]))
     else: (draft if sys.argv[1] == "draft" else sim)(sys.argv[2])

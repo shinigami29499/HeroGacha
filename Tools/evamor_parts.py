@@ -168,14 +168,14 @@ if ANGEL:
         A = np.linspace(-1.25, 1.25, 7 if LOW else 13); knee = lambda x, t: limb(s, .505 - .085 * t + .022 * (1 - abs(x)) * (1 if t < .5 else -1), x * 1.25, .020 + .012 * math.sin(math.pi * t) * (1 - x * x)); first = len(V); slab([[knee(x / 1.25, t) for x in A] for t in np.linspace(0, 1, 5)], .0055, "silver", there(lambda p, k=k: {f"Fix_{k}_Knee": .5, f"J_Bip_{k}_LowerLeg": .5}, "leg"))
         for z, o in ((.405, .0145), (.165, .0175)): tube([limb(s, z - .010 * math.cos(a), a, o) for a in np.linspace(0, math.tau, 16 if LOW else 30, False)], .0052, "frill", leg(s), sides=5, closed=True)
     # ------------------------------------------------------------ wings: an arm under three rows of feathers; the outermost flight feathers end in black
-    def feather(root, way, long_, wide, face_, weight, bend=.10, black=0, base=.5, rows_=None):
-        """One feather: a flat leaf with a round end. face_: where its upper side looks."""
+    def feather(root, way, long_, wide, face_, weight, bend=.10, black=0, base=.5, rows_=None, under=0):
+        """One feather: a flat leaf with a round end. face_: where its upper side looks; under: how much of it the next row covers, it is darkest there."""
         way = way.normalized(); face_ = (face_ - way * face_.dot(way)).normalized(); side = way.cross(face_).normalized(); ts = np.linspace(0, 1, rows_ or (7 if LOW else 11)) ** .85; xs = (-1, 0, 1) if LOW else (-1, -.5, 0, .5, 1)
         half = lambda t: wide * min(1, .42 + 2.4 * t) * (math.sqrt(max(0, 1 - ((t - .72) / .28) ** 2)) if t > .72 else 1) + .0006
         g = [[root + way * long_ * t + face_ * (bend * long_ * t * t - .20 * wide * x * x) + side * (half(t) * x + .05 * long_ * t * t * SIDE) for x in xs] for t in ts]; first, c = len(V), len(C); slab(g, .0048, "feather", weight, "HAIR"); n = len(xs)
         for o in (0, len(ts) * n):
             for i, t in enumerate(ts):
-                for j, x in enumerate(xs): TONE[first + o + i * n + j] = max(0, min(1, base - .42 * math.exp(-t / .22) + .26 * t + (.16 if x == 0 else -.34 * (x * SIDE > 0) * abs(x))))
+                for j, x in enumerate(xs): TONE[first + o + i * n + j] = max(0, min(1, base - .46 * math.exp(-max(0, t - under) / .16) + .30 * t + (.16 if x == 0 else -.34 * (x * SIDE > 0) * abs(x))))
         if black:
             for i in range(len(ts) - 1):
                 if ts[i] > 1 - black - .04: C[c + i * (n - 1) * 2:c + (i + 1) * (n - 1) * 2] = ["tip"] * ((n - 1) * 2)
@@ -187,10 +187,10 @@ if ANGEL:
         both_ = lambda a, b, x: {n: a.get(n, 0) * (1 - x) + b.get(n, 0) * x for n in {**a, **b}}
         arm_ = [mir(wing(t)) for t in np.linspace(0, 4, 17)]; it = iter([w_ for t in np.linspace(0, 4, 17) for w_ in [part(t)] * 8] + [part(0), part(4)]); aw = lambda p: next(it); aw.region = None; loft([[p + a * math.cos(g) * r + b * math.sin(g) * r for g in np.linspace(0, math.tau, 8, False)] for (p, a, b), r in zip(frames(arm_), np.interp(np.linspace(0, 4, 17), [0, .6, 1, 2, 3, 4], [.034, .044, .040, .033, .022, .008]))], "feather", aw, "HAIR")
         back_, n_q = U((0, 1, .05)), len(QUILLS)
-        for i, (t, way, long_, x) in enumerate(QUILLS): feather(mir(wing(t)) + U((0, .004 + .0035 * (i % 2) + .0007 * i, -.004)), mir(way), long_, .052 if t > 2 else .056, back_, held(fan(x)), bend=.07, black=(.30 if i > n_q - 5 else .22 if i > n_q - 8 else 0), base=.52)
+        for i, (t, way, long_, x) in enumerate(QUILLS): feather(mir(wing(t)) + U((0, .004 + .0035 * (i % 2) + .0007 * i, -.004)), mir(way), long_, .052 if t > 2 else .056, back_, held(fan(x)), bend=.07, black=(.30 if i > n_q - 5 else .22 if i > n_q - 8 else 0), base=.52, under=.44)
         for face_, d in ((1, .017), (-1, -.013)):       # the two shorter rows, on the back and on the front of the wing
             for i in range(13 if LOW else 17):
-                t = .25 + 3.55 * i / (12 if LOW else 16); near_ = min(QUILLS, key=lambda q: abs(q[0] - t)); feather(mir(wing(t)) + U((0, d + .0016 * (i % 2) * face_, .004)), mir(near_[1]), near_[2] * (.50 if t < 3 else .42), .052, back_ * face_, held(both_(part(t), fan(near_[3]), .55)), bend=.05, base=.50, rows_=6 if LOW else 8)
+                t = .25 + 3.55 * i / (12 if LOW else 16); near_ = min(QUILLS, key=lambda q: abs(q[0] - t)); feather(mir(wing(t)) + U((0, d + .0016 * (i % 2) * face_, .004)), mir(near_[1]), near_[2] * (.50 if t < 3 else .42), .052, back_ * face_, held(both_(part(t), fan(near_[3]), .55)), bend=.05, base=.50, rows_=6 if LOW else 8, under=.42)
             for i in range(17 if LOW else 24):
                 t = .10 + 3.80 * i / (16 if LOW else 23); near_ = min(QUILLS, key=lambda q: abs(q[0] - t)); feather(mir(wing(t)) + U((0, d * 1.75 + .0014 * (i % 2) * face_, .020)), mir(near_[1]), near_[2] * .25 + .020, .042, back_ * face_, held(part(t)), bend=.03, base=.56, rows_=5 if LOW else 7)
 
