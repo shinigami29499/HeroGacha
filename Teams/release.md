@@ -4,11 +4,17 @@ Held by: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f` (release lead, O
 
 **The owner, 29 December, through the main session:** "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u." Nothing waits for the owner or the main session to look first. Ship finished parts as they arrive, one version after another, without waiting for the whole wish.
 
+## 1.26.3 is out (29 December, build 30)
+
+Version commit `737ffc54`, pushed; the download address answers 1.26.3. APK 99 MB, Windows 95 MB. In it: `claude/unlock-all` `a38d46b6` (everybody has Lin, Celestia and Lielle), the corrected recruit texts (`claude/ui-writer-lead-4` `6b3456d0`) and `claude/vfx-lead-4` `734479d6` (evade trails). Looked at in Unity: one demo, `touch buttons and menus` (one known `WRONG`), recruit, items and hero pages. Not tried: a phone, the Windows version.
+
+**Queue now:** 1. Interface (`claude/interface-realms`, has the window). 2. My 1.26.4: that work plus `claude/balance-126` `2e092cbe` (columns, joined on my branch; patch lines in `Teams/words.md` of the UI writer; in Unity look at the old team page with a full column; part `columns` of the check still expects four in column 2). 3. Motion (Evamor, `claude/evamor-join` `8eaa8015`). 4. Design (heavy lock, part 1 about 25 minutes; part 2 later). 5. VFX (`claude/vfx-evamor-weapons` `71574012`, Unity). Then the Sound lead's turns.
+
 ## 1.26.2 is out (29 December, build 29)
 
 Version commit `6fec3ff3` on `main`, pushed. APK 99 MB and Windows 95 MB, in Drive `HeroGacha/Latest` and `App versions/1.26.2 (2026-12-29)`; the download address answers 1.26.2. In it: `claude/interface-lead-4` `68556c7f` (smaller interface, story talk in the temple court, hero page, title and result screens), `ASSETS.md` line for `court.png`. Looked at in Unity before the build: team page, team columns by dragging (`touch teams,buttons and menus` and `columns`, one known `WRONG`, "moving row"). **Not tried:** a phone, the Windows version. `court.png` is stored raw (10 MB in the APK); compressing it is the Interface lead's.
 
-**Queue now:** 1. VFX (`claude/vfx-lead-4`, Unity, has the window). 2. Design (heavy lock only, about 15 minutes, send a message). 3. Interface (`claude/interface-realms`: sounds and story pages, one Unity turn; send a `handoff`). After that the Sound lead's turns.
+**Queue of that time:** done, see the top.
 
 **Memory:** before both builds of the day less than 6 GB was free. Stop Unity's asset import worker and end the processes of idle leads whose work is committed (their chats come back with the next message).
 
