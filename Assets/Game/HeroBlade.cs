@@ -6,14 +6,14 @@ using UnityEngine;
 /// Until she has a body of her own (KnightBody) she borrows the common one, so no katana is seen yet. Every moment that needs a pose or an effect is one named call of Acts.</summary>
 public partial class Hero
 {
-    public const float RiposteWide = 2.2f, RiposteTime = 4; public const int RiposteStacks = 1;          // the cut after a parry: metres in front of her; how long the attacker has less defense; stacks
+    public const float RiposteWide = 2.2f, RiposteTime = 4; public const int RiposteStacks = 2;          // the cut after a parry: metres in front of her; how long the attacker has less defense; stacks
     public const int ResolveMost = 3; public const float DrawnFar = 3.2f;          // so many parries for one drawn cut; metres it reaches
-    public const float StanceRest = 12, StanceTime = 3, StanceWide = 4.5f, StanceParry = .45f;          // the skill: seconds; how long the stance and the call last; metres; more chance to parry
-    public const float SeverFar = 8, SeverHalf = 1.3f, SeverShell = .15f, SeverShellTime = 5;          // the ultimate: metres of the line, half its width; the barrier of every hero, part of the own full health; seconds
+    public const float StanceRest = 10, StanceTime = 4, StanceWide = 4.5f, StanceParry = .45f;          // the skill: seconds; how long the stance and the call last; metres; more chance to parry
+    public const float SeverFar = 8, SeverHalf = 1.3f, SeverShell = .25f, SeverShellTime = 5;          // the ultimate: metres of the line, half its width; the barrier of every hero, part of the own full health; seconds
     const float RiposteHalf = 75, RiposteAfter = .12f, StanceAfter = .35f, SeverDraws = .60f, SeverSheathes = .55f;          // degrees to each side; seconds of the pictures
 
     static readonly Strike
-        Riposte_ = new() { name = "riposte", damage = 12, freeze = .08f, push = 1.5f, weight = 1 },
+        Riposte_ = new() { name = "riposte", damage = 16, freeze = .08f, push = 1.5f, weight = 1 },
         Drawn_Cut = new() { basic = true, name = "hit9", windup = .34f, hold = .20f, recover = .46f, damage = 45, freeze = .20f, push = 5, far = DrawnFar, flow = true, heavy = true, weight = 2 },
         Sever_ = new() { name = "sever", great = true, damage = 55, freeze = .18f, push = 1, weight = 3 };
 

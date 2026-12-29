@@ -14,7 +14,7 @@ public partial class Hero
     public const float PeaceWide = 4, PeaceAfter = 2; public const int PeaceStacks = 2;          // Out of Reach: metres; seconds; attack stacks
 
     static readonly Strike
-        Dark_ = new() { name = "dark star", damage = 20, freeze = .08f, push = 0, weight = 1 },
+        Dark_ = new() { name = "dark star", damage = 18, freeze = .08f, push = 0, weight = 1 },
         Nightfall_ = new() { name = "nightfall", great = true, damage = 20, freeze = .05f, push = 0, weight = 1 };          // for each night star
 
     /// <summary>Nashira wears her own body (Assets/Nashira, Setup.Night). Off: she borrows Lin's. Whether players get her is another switch: Amounts.Nashira.</summary>

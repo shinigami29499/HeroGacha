@@ -15,6 +15,7 @@ public static partial class Sim{
   Ok("burn",b0>0&&Math.Abs(b1/b0-1.2)<.01&&Math.Abs(b2/b0-.8)<.01,$"{b0:0.0}, strong {b1:0.0}, weak {b2:0.0}");
   float Hurt(Element e){f.Made=e;h.Cleanse();h.maxHealth=9999;h.Leave(1);float had=h.Health;h.Take(f,new Fighter.Strike{damage=40,weight=1},h.transform.position);return had-h.Health;}float t0=Hurt(Element.None),t1=Hurt(Element.Ice),t2=Hurt(Element.Water);
   Ok("a hit against a hero",Math.Abs(t1/t0-.8)<.01&&Math.Abs(t2/t0-1.2)<.01,$"{t0:0.0}, from the one she beats {t1:0.0}, from the one she fears {t2:0.0}");
+  var mage=Hero.Team.First(x=>x.job==Job.Mage);f.Made=Element.Spirit;float m1=f.Versus(mage);f.Made=Element.Light;Ok("the mages make more of a strong element, and lose as much as all by a weak one",Math.Abs(m1-1-Elements.MageEdge)<.001&&Math.Abs(f.Versus(mage)-.8)<.001);
   Console.WriteLine(wrong==0?"elements: everything ok":$"elements: {wrong} WRONG");}
  static void Lit_Off_(){Start(3,true);Ready();for(int i=0;i<900&&!Fighter.All.OfType<Foe>().Any(x=>!x.Giant&&x.Alive);i++)World.Frame(1/60f);}
 }

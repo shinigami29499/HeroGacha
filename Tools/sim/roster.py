@@ -6,7 +6,7 @@ import sys, os, csv, shutil, subprocess, threading, time, math, ctypes, tempfile
 from collections import defaultdict
 here = os.path.dirname(os.path.abspath(__file__)); LOCK = 'D:/AnimeArt/HeroGacha/work/heavy.lock/who.txt'
 HEROES = {'Warrior': ('Lin', 1), 'Frost': ('Isveig', 1), 'Knight': ('Severine', 1), 'Assassin': ('Lielle', 2), 'Supporter': ('Evamor', 2), 'Mage': ('Nashira', 3), 'Healer': ('Celestia', 3)}
-FIGHTS = [(3, 3), (4, 4), (6, 5), (7, 6)]          # chapter from 0, level: a little under the level a player has there, so that not every fight is won
+FIGHTS = [(3, 3), (4, 4), (6, 3), (7, 6)]          # chapter from 0, level: a little under the level a player has there, so that not every fight is won
 class Mem(ctypes.Structure): _fields_ = [('n', ctypes.c_ulong), ('load', ctypes.c_ulong)] + [(x, ctypes.c_ulonglong) for x in 'total free tp fp tv fv ex'.split()]
 def tight():
     m = Mem(); m.n = ctypes.sizeof(m); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))

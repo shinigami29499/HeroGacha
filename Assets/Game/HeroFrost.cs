@@ -6,15 +6,15 @@ using UnityEngine;
 /// Her blows still carry recorded moves made for fists, until Motion gives them poses of her own. Every moment that needs a pose or an effect is one named call of Acts.</summary>
 public partial class Hero
 {
-    public const int FrostHit = 1; public const float BrittleMore = .30f, IceShell = .10f, IceShellTime = 4;          // stacks of chill of a basic hit; more damage against a frozen enemy; the barrier when an enemy freezes, part of her full health, and its seconds
+    public const int FrostHit = 1; public const int BrittleStacks = 3; public const float BrittleTime = 5, IceShell = .15f, IceShellTime = 4;          // stacks of chill of a basic hit; less defense for an enemy that freezes, so that the whole team strikes it harder: stacks, seconds; the barrier when an enemy freezes, part of her full health, and its seconds
     public const float ShardWide = 2.5f; public const int ShardChill = 2;          // an enemy that falls while it is chilled or frozen breaks: metres, stacks
-    public const float HaulFar = 6, HaulNear = 1.3f, HaulRest = 10; public const int HaulMost = 2, HaulChill = 2;          // the skill: metres the axes fly; so far from her the hooked ones end; seconds; one enemy for each axe; stacks
+    public const float HaulFar = 6, HaulNear = 1.3f, HaulRest = 7; public const int HaulMost = 2, HaulChill = 2;          // the skill: metres the axes fly; so far from her the hooked ones end; seconds; one enemy for each axe; stacks
     public const float RingWide = 4, RingDraws = .9f; public const int RingTurns = 4, RingChill = 1;          // the ultimate: metres; how far each turn draws everybody in; turns; stacks of each
     const float HaulFlies = .35f, HaulDrags = .45f, HaulPays = 2.6f, HaulPulls = 1.25f, RingBegins = .30f, RingEach = .34f, RingFalls = .50f, RingEnds = .45f, ShardAfter = .12f;          // seconds of the pictures; from so many metres on somebody is worth the skill; so much harder she pulls than the way asks for, because the blow before it and other bodies on the way take a part
 
     static readonly Strike
         Vault = new() { basic = true, name = "hit3", far = .90f, windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, hop = .34f, weight = 1 },          // her dash into a lock and the end of a longer run: as strong as Lin's knee
-        Hook_ = new() { name = "haul", damage = 18, freeze = .08f, push = 0, weight = 1 },
+        Hook_ = new() { name = "haul", damage = 24, freeze = .08f, push = 0, weight = 1 },
         Whirl_ = new() { name = "frost ring", great = true, damage = 9, freeze = .04f, push = 0, weight = 1 }, Crash_ = new() { name = "frost ring", great = true, damage = 40, freeze = .16f, push = 1, weight = 3 },
         Shard_ = new() { name = "ice shards", damage = 16, freeze = .06f, push = 1, weight = 1 };
 
@@ -28,8 +28,6 @@ public partial class Hero
     protected override int Cools_(Fighter foe, in Strike s) => Icy && s.basic ? FrostHit : 0;
     /// <summary>Somebody froze because of her.</summary>
     internal void Iced() { if (Icy && Alive) { Shell(maxHealth * IceShell, IceShellTime); Holy.Barrier(this, IceShellTime, false); } }
-    /// <summary>What a blow of hers does to somebody who stands in her ice.</summary>
-    Strike Brittle(Strike s, Fighter at) { if (!at.Frozen) return s; if (s.force <= 0) s.force = s.damage / Normal; s.damage *= 1 + BrittleMore; return s; }
     /// <summary>One she hit has fallen. The shards come a moment later, so that a row of falling enemies is seen one after the other.</summary>
     IEnumerator Breaks_(Vector3 at)
     {
