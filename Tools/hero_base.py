@@ -431,9 +431,9 @@ for k in "LR": SIZES |= {f"{k}_Shoulder": .84, f"{k}_UpperArm": .78, f"{k}_Lower
 LESS = .25                                             # less chibi (owner, 27 December 2026): so far do trunk and limbs go from the old short build towards the grown one; head, hands and hair stay
 def longer(v): return round(v + (1 - v) * LESS, 2)
 SIZES = {"J_Bip_" + k: v if k in ("C_Head", "L_Hand", "R_Hand") else longer(v) for k, v in SIZES.items()} | {"Hair_tail_0": .98}
-FORM = globals().get("FORM", 1)                         # 2: the form for the PC (owner, 29 December 2026: five and a half heads), longer legs, a shorter slim trunk, smaller hands and feet. The builder sets it before it runs this file; Joints.cs needs the same numbers.
+FORM = globals().get("FORM", 1)                         # 2: the form for the PC (owner, 29 December 2026: five and a half heads from the chin to the top of the hair), longer legs, a shorter slim trunk, smaller hands and feet. The builder sets it before it runs this file; Joints.cs needs the same numbers.
 if FORM == 2:
-    LESS = .62; SIZES = {"J_Bip_C_" + k: v for k, v in dict(Hips=.95, Spine=.86, Chest=.89, UpperChest=.92, Neck=.92, Head=1.18).items()} | {f"J_Bip_{s}_{k}": v for s in "LR" for k, v in dict(Shoulder=.92, UpperArm=.90, LowerArm=.90, Hand=.90, UpperLeg=.88, LowerLeg=.88, Foot=.88).items()} | {"Hair_tail_0": .98}
+    LESS = .62; SIZES = {"J_Bip_C_" + k: v for k, v in dict(Hips=.95, Spine=.86, Chest=.89, UpperChest=.92, Neck=.92, Head=1.08).items()} | {f"J_Bip_{s}_{k}": v for s in "LR" for k, v in dict(Shoulder=.92, UpperArm=.90, LowerArm=.90, Hand=.90, UpperLeg=.90, LowerLeg=.90, Foot=.88).items()} | {"Hair_tail_0": .98}
 
 def place(b):
     up = b.parent and SMALL[b.parent.name]; at = JOINT[b.name]; size = SIZES.get(b.name, up[1] if up else 1)
