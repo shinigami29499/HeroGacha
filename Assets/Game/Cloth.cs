@@ -14,9 +14,15 @@ public partial class Cloth : MonoBehaviour
 
     class Limb { public Transform a, b; public Vector3 from, to; public float radius, longer; public bool arm; public float reach, far; public Vector3 way; public Vector3[] side; }          // from, to: where it is in this picture; way, far: its direction and length; side: for each chain of the skirt, and for the middle to the next one, where the outside is, turned with the limb; reach: cloth deeper on the wrong side than this is left alone
 
+    /// <summary>How far something turned about the upright, degrees.</summary>
+    internal static float Yaw(Quaternion now, Quaternion was)
+    {
+        var d = now * Quaternion.Inverse(was); return Mathf.DeltaAngle(0, 2 * Mathf.Atan2(d.y, d.w) * Mathf.Rad2Deg);
+    }
+
     class Sheet
     {
-        public Transform anchor;
+        public Transform anchor; public Vector3 wasAt; public Quaternion wasTurned; public bool seen;          // where it was in the last picture
         public Transform[] bone;                      // chain * rows + row
         public int chains, rows;
         public Vector3[] rest, now, last, aim;        // rest: seen from the anchor
@@ -29,7 +35,7 @@ public partial class Cloth : MonoBehaviour
     }
 
     readonly List<Sheet> sheets = new();
-    Matrix4x4 before;
+    Matrix4x4 before; Fighter who; Vector3 flown;          // flown: how far the angel was off her place in the last picture (Fighter.Raised)
 
     void Start()
     {
@@ -40,7 +46,8 @@ public partial class Cloth : MonoBehaviour
             L(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, .085f), L(HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, .065f),
             L(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, .085f), L(HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, .065f),
         };
-        var trunk = L(HumanBodyBones.Hips, HumanBodyBones.Neck, .1f);
+        if (body.GetBoneTransform(HumanBodyBones.Hips).Find("Spirit_0") is { } flame) legs = new[] { new Limb { a = flame, b = flame.GetChild(0).GetChild(0), radius = .06f } };          // no legs, only the tail of flame (SpiritTail.cs)
+        var trunk = L(HumanBodyBones.Hips, HumanBodyBones.Neck, .1f); middle = trunk.a; middleWas = middle.rotation;
         var groups = GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Cloth_")).GroupBy(t => t.name.Split('_')[1]).ToArray();
         if (groups.Any(g => g.Key == "Cape")) { Sew(body, groups.Where(g => g.Key != "Skirt").ToArray()); groups = groups.Where(g => g.Key == "Skirt").ToArray(); }          // the healer: cape and sleeves have their own rules, a closed robe is a long skirt
         foreach (var g in groups)
@@ -78,25 +85,30 @@ public partial class Cloth : MonoBehaviour
             }
             sheets.Add(s); if (cloak) Cape = s.now;
         }
-        before = transform.localToWorldMatrix;
+        before = transform.localToWorldMatrix; who = GetComponent<Fighter>();
     }
+
+    const float Leaps = 40;                           // degrees her hips turn in one picture when her pose is mirrored in the middle of a turn
+    Transform middle; Quaternion middleWas;           // her hips, and how they stood in the last picture
 
     void LateUpdate()
     {
         float dt = Mathf.Min(Own < 0 ? Time.deltaTime : Own, 1 / 30f);
         if (dt <= 0) return;
         var carry = transform.localToWorldMatrix * before.inverse;
-        bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0;
-        before = transform.localToWorldMatrix;
+        bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 || Mathf.Abs(Yaw(middle.rotation, middleWas)) > Leaps; middleWas = middle.rotation;
+        before = transform.localToWorldMatrix; var up = who ? who.Raised : Vector3.zero; var rise = (up - flown) * Fighter.Flies; flown = up;
         if (hers != null) Drape(carry, flip, dt);
         foreach (var s in sheets)
         {
             foreach (var l in s.limbs) { l.from = l.a.position; l.to = l.b.position; }
+            // When her pose is mirrored her hips leap about, or she does and they hardly turn: in that picture the cloth goes with what it hangs on, or a leg stands beside it.
+            Vector3 at = s.anchor.position, was = s.wasAt; var by = Quaternion.AngleAxis(Yaw(s.anchor.rotation, s.wasTurned), Vector3.up); s.wasAt = at; s.wasTurned = s.anchor.rotation; bool about = flip && s.seen; s.seen = true;
             for (int i = 0; i < s.now.Length; i++)
             {
                 s.aim[i] = s.anchor.TransformPoint(s.rest[i]);
-                float along = flip ? 1 : s.along;
-                s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along); s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along);
+                float along = flip ? 1 : s.along; if (about) { s.now[i] = at + by * (s.now[i] - was); s.last[i] = at + by * (s.last[i] - was); }
+                else { s.now[i] += rise; s.last[i] += rise; s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along); s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along); }
                 if ((s.now[i] - s.aim[i]).sqrMagnitude > .6f) s.now[i] = s.last[i] = s.aim[i];
             }
             if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);          // before the cloth settles, so the legs have the last word

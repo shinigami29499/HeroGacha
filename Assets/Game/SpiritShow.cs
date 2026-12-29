@@ -42,7 +42,7 @@ public static class SpiritShow
             case "volley2": case "volley3": SpiritArt.Volley(Hand(h), at, Hero.VeilWide, seconds); break;
             // the angel
             case "leap": if (h.Borrowed) Formed(h, false, false); SpiritArt.Soar(here); break;
-            case "slam": SpiritArt.Descend(at, h.Borrowed ? Hero.CallWide : Hero.DescentWide, seconds); if (h.Borrowed) SpiritArt.After(seconds + Mathf.Max(0, Hero.CallStays - SpiritArt.Swaps), () => Formed(h, false, false)); break;          // never before the blow: the landing has to be seen
+            case "slam": SpiritArt.Descend(at, h.Borrowed ? Hero.CallWide : Hero.DescentWide, seconds); if (h.Borrowed) SpiritArt.After(seconds + Hero.CallStays, () => Formed(h, false, false)); break;          // the bodies are exchanged Swaps after she is herself again (FormBody.cs), when the light has closed
             case "bash": SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(seconds, () => SpiritArt.Bash(to - way * .3f, way)); break;
             case "cone": SpiritArt.After(seconds, () => SpiritArt.Cone(here, way, ConeWide, ConeOpen)); break;
             case "swap": if (Flat(at - here).magnitude > .3f) SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(Mathf.Max(0, seconds - SpiritArt.Swaps), () => Formed(h, false, false)); break;
@@ -66,7 +66,7 @@ public static class SpiritShow
     }
 
     /// <summary>One form has become another. wolf: she is the wolf now; true_: it is the form she keeps, and not only a change of role or a moment.</summary>
-    public static void Formed(Hero h, bool wolf, bool true_) { if (!h) return; bool white = h.half == Hero.Half.Eva; if (true_) SpiritArt.Great(h.transform, white, 1.45f); SpiritArt.Turn(h.transform, white, wolf ? 1.05f : .80f, 1.85f); }
+    public static void Formed(Hero h, bool wolf, bool true_) { if (!h) return; bool white = h.half == Hero.Half.Eva; if (true_) SpiritArt.Great(h.transform, white, 1.45f); SpiritArt.Turn(h.transform, white, wolf ? 1.35f : .80f, wolf ? 1.75f : 1.85f); }          // the wolf is longer than she is high
 
     /// <summary>A part of what hurts one goes over to her sister (black), or of what heals her (white).</summary>
     public static void Went(Hero from, Hero to, bool heals) { if (!from || !to || Time.time - (heals ? healed : harmed) < Again) return; if (heals) healed = Time.time; else harmed = Time.time; Passes++; Heals = heals; SpiritArt.Share(from.transform, to.transform, heals); }

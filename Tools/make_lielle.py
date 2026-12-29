@@ -2,11 +2,12 @@
 blender -b --factory-startup -P Tools/make_lielle.py -- hero.vrm <out folder> [folder for pictures] [--grown: also pictures of the grown body]
 Common parts: hero_base.py. Hair, clothes, lily and rapier: lielle_parts.py. Pictures: hero_view.py, the views stand at the end of this file.
 Her look is the card (rapier/draft/rapier2-hush-24.png); the draft sheet only says what the card does not show (back and boots).
-Neutral stand only: no attacks, skills or effects. Her eyes are deep water blue, half open at rest and closed when she smiles or wins. There is no scabbard."""
+Neutral stand only: no attacks, skills or effects. Her eyes are open and light water blue (the owner's picture of her face, 29 December 2026), closed when she smiles or wins. There is no scabbard."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
 MARK = "Lielle"
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
+exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours, each with its shade
 SHADED = dict(skin=("fbe6da", "dcaea6"), white=("f7f9fc", "9db0d3"), pale=("c6d5ea", "8aa0c9"), blue=("3b6bbd", "284a8c"), navy=("2f4d80", "223760"), hair=("e8f4fb", "9cc0e0"), deep=("b4d2ea", "7fa4cd"),
@@ -66,7 +67,7 @@ LOCKS = {"Hair_lock_front0": [skull(deg(-16), deg(64), .012), skull(deg(-40), de
          "Hair_lock_front2": [skull(deg(-6), deg(62), .012), skull(deg(38), deg(10), .016)]}
 for s, k in ((1, "L"), (-1, "R")):                      # the long strands stay behind the cheek and come forward only under the chin
     LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(70), deg(26), .016), Vector((s * .138, -.016, 1.490)), Vector((s * .110, -.066, 1.375)), Vector((s * .092, -.096, 1.262))]
-LILY = skull(deg(-66), deg(32), .024)                   # over her right ear
+LILY = skull(deg(-63), deg(31), .008)                   # over her right ear
 KNOT = LILY + Vector((-.004, .032, -.018))
 RIBBONS = {"Ribbon_lily_0": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.020, .022, -.085)), KNOT + Vector((-.012, .040, -.180))]),
            "Ribbon_lily_1": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.004, .050, -.075)), KNOT + Vector((.012, .092, -.150))])}
@@ -92,20 +93,12 @@ def grow():
     for k, u in (("R", .14), ("M", .5), ("L", .86)): chain(f"Hair_tail_{k}", "Hair_tail_0", [mane(.5, MANE[1])] + [mane(u, v) for v in MANE[2:]])
     for name, (parent, points) in RIBBONS.items(): chain(name, parent, points)
     single("Rapier", "J_Bip_R_Hand", RAPIER, BLADE * .1)
-def single(name, parent, at, way):
-    b = bones.new(name); b.head = back @ Vector(at); b.tail = back @ (Vector(at) + Vector(way)); b.parent = bones[parent]
-def chain_at(name, parent, points):
-    """A chain for Assets/Game/Cloth.cs: one bone in every point, the last one carries nothing."""
-    up = parent
-    for i, p in enumerate(points):
-        way = points[i + 1] - p if i + 1 < len(points) else (p - points[i - 1]) * .3
-        b = bones.new(f"{name}_{i}"); b.head = back @ p; b.tail = back @ (p + way); b.parent = bones[up]; up = b.name
 skeleton(grow)
 
-HALF = .17                                              # how far her lids are down at rest
+HALF = .04                                              # how far her lids are down at rest
 TILT = .30                                              # how far each eye is turned towards a gentle look
 def quiet():
-    """At rest her eyes are half open and calm, with a soft smile. A blink and a smile of joy close them fully: Assets/Game/Mood.cs plays these shapes on top of the rest."""
+    """At rest her eyes are open and calm, with a soft smile. A blink and a smile of joy close them fully: Assets/Game/Mood.cs plays these shapes on top of the rest."""
     m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; base = [k.co.copy() for k in keys[0].data]
     move = lambda n: [q.co - b for q, b in zip(keys[n].data, base)]
     used = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}
@@ -137,14 +130,8 @@ def quiet():
             for i in used("FaceBrow"): k.data[i].co += back @ Vector((0, -.0035, .0050))
     for i, v in enumerate(face.data.vertices): keys[0].data[i].co = rest[i]; v.co = rest[i]
 quiet()
-def slim():
-    """Her own face: not the round one of the others but narrow towards a small chin, as on the card. In the face and in every expression."""
-    m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
-    for i, p in enumerate(at):
-        ear = step(-.025, .025, p.y) * step(.078, .104, abs(p.x)); t = step(1.520, 1.440, p.z) * (1 - ear); d = back @ Vector((-p.x * (.045 * step(1.560, 1.500, p.z) * (1 - ear) + .125 * t), .004 * t * step(.03, .0, p.y), 0))
-        for k in keys: k.data[i].co += d
-        face.data.vertices[i].co = keys[0].data[i].co
 slim()
+large_eyes()
 parts("lielle_parts.py")
 
 def kept(c, name):
@@ -158,29 +145,13 @@ fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
 SHADES["CLOTH"] = (.66, .71, .87); SHADES["HAIR"] = (.72, .80, .92)                        # white hair needs a cool shade, in the game too
 def seen(one, low): return skinned(one, frame_of(REST, low))
-both(); smaller_head(); round_chin(); soft_profile()
+both(); smaller_head(); round_chin(); soft_profile(chin_=0)
+short_chin()
 save(lambda g: np.clip(np.where(g < .5, np.array([.08, .26, .54]) * (.35 + .65 * g / .5), np.array([.08, .26, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue
 
-def own_face():
-    """Her eyes, brows, lids and mouth are painted by us: Tools/paint_eyes.py and Tools/paint_face.py write them into Assets/Lielle, and here they replace those of the source."""
-    import shutil
-    own = os.path.join(os.path.dirname(here), "Assets", "Lielle"); names_ = dict(l.split("=") for l in open(os.path.join(folder, "materials.txt"), encoding="utf-8").read().split("\n") if "=" in l)
-    for m in face.data.materials:
-        file = next((v for k, v in names_.items() if m.name.startswith(k)), None); path = os.path.join(own, file or "none")
-        if not os.path.exists(path): continue
-        if os.path.abspath(folder) != os.path.abspath(own): shutil.copy2(path, os.path.join(folder, file))
-        for n in m.node_tree.nodes:
-            if n.type == "TEX_IMAGE": n.image = bpy.data.images.load(path)
 own_face()
 
 # ---------------------------------------------------------------- pictures to compare with the card and the sheet
-def reach(**way):
-    """Arms by where they point in the room: bone = (way of the arm, way of the thumb)."""
-    p, seen_ = {}, {}
-    for n, (x, t) in way.items():
-        k, part = n.split("_"); x = Vector(x).normalized(); t = Vector(t); t = (t - x * t.dot(x)).normalized(); X = x if k == "L" else -x; Y = -t; r = Matrix((X, Y, X.cross(Y))).transposed()
-        up = {"LowerArm": "UpperArm", "Hand": "LowerArm"}.get(part); above = seen_.get(f"{k}_{up}", RIGHT); seen_[n] = r; p[f"J_Bip_{n}"] = above.inverted() @ r
-    return p
 THUMB = {"J_Bip_R_Thumb1": turn("Z", -26) @ turn("X", 24), "J_Bip_R_Thumb2": turn("Z", -30), "J_Bip_R_Thumb3": turn("Z", -26)}          # lies round the grip
 def stands():
     """Stands with both arms down, the rapier in her right hand points forward and down."""
