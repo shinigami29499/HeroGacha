@@ -6,7 +6,14 @@ Before me: **Claude release lead** (session `local_df75994f-4125-48ae-bab2-1b190
 
 Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbef660`, branch `hand4-fsocp-release-lead`, worktree `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-turbo-succotash`) since 29 December, 21:12, under the Copilot coordinator. Before it: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, branch `claude/release-lead-4`.
 
-## Handover: 1.31 (30 December), not started
+## 1.31 under way (30 December): start here
+
+- **Held by:** temporary release worker (a subagent of the coordinator), branch `worktree-agent-a3d24af871093151e`, worktree `.claude/worktrees/agent-a3d24af871093151e`, since 30 December 03:00.
+- **Done:** everything of the handover below is joined on this branch (`main` merged). Four merge conflicts with VFX, in `FilmCheck.cs` and `Tools/sim` (`Draw.cs`, `Game.cs`, `sim.csproj`), solved by keeping both sides. `WindowsUpdate.cs.meta` committed. Lin's files and `Fist.cs` are the same as on Motion's branch. Outside Unity: game, editor and player code compile, all shaders, the simulator builds, `lielle 2`, `evamor 2 1 armed`, `blow 6`, `dome 0 2 lin`, `edge`, `hall` show no WRONG.
+- **How it ships:** the worker's worktree may not run git in the main folder, so the build is made from this worktree (a small wrapper points `release.py` at it) and this branch is pushed to `origin/main`. Afterwards somebody runs, in the main folder: delete the untracked `Assets/Game/WindowsUpdate.cs.meta`, then `git pull --ff-only`.
+- **Next step:** Unity checks in batch mode in this worktree (`Library` and `Assets/Moves` are copied in), then patch notes from `claude/kind-kowalevski-0dda09` `5e4e4833`, build, push.
+
+## Handover: 1.31 (30 December)
 
 The 1.30 lead's chat was 87 % full, so nothing of 1.31 is joined, compiled or run. The coordinator's order (the owner is away: take the recommended choice, ask nothing):
 
