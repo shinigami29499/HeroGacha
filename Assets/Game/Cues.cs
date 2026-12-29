@@ -44,10 +44,10 @@ public static class Cues
         new(Cue.EvaDoom, 1, -4, .5f, 3, 0, 1.3f), new(Cue.MorShot, 4, -15, .15f, 0, .04f, .35f), new(Cue.MorHit, 4, -12, .1f, 0, .05f, .3f), new(Cue.MorMark, 2, -8, .2f, 2, .02f, .8f),
         new(Cue.MorAway, 2, -13, .3f, 1, .04f, .45f), new(Cue.MorVolley, 3, -6, .2f, 2, .02f, .9f), new(Cue.MorVeil, 1, -8, .5f, 2, 0, 1.8f), new(Cue.MorDark, 1, -5, .5f, 3, 0, 1.4f),
         new(Cue.WolfForm, 1, -2, .5f, 3, 0, 2.8f), new(Cue.WolfBite, 5, -9, .08f, 0, .05f, .35f), new(Cue.WolfMaul, 2, -5, .2f, 2, .03f, .7f), new(Cue.WolfSmoke, 2, -10, .2f, 2, .04f, .6f),
-        new(Cue.WolfRend, 4, -7, .07f, 1, .06f, .3f), new(Cue.WolfHowl, 1, -3, .5f, 3, 0, 3), new(Cue.AngelLeap, 1, -5, .5f, 3, 0, 1.4f), new(Cue.AngelSlam, 2, -1, .3f, 3, 0, 1.8f),
+        new(Cue.WolfRend, 4, -7, .07f, 1, .06f, .3f), new(Cue.WolfHowl, 1, -5, .5f, 3, 0, 3), new(Cue.AngelLeap, 1, -5, .5f, 3, 0, 1.4f), new(Cue.AngelSlam, 2, -1, .3f, 3, 0, 1.8f),
         new(Cue.AngelSpear, 4, -10, .08f, 0, .05f, .35f), new(Cue.AngelBash, 2, -6, .2f, 2, .03f, .6f), new(Cue.AngelCone, 2, -8, .2f, 1, .04f, .6f), new(Cue.AngelSwap, 1, -10, .5f, 2, 0, 1),
         new(Cue.AngelShot, 4, -15, .15f, 0, .03f, .35f), new(Cue.AngelHit, 3, -12, .1f, 0, .04f, .4f), new(Cue.AngelBeam, 2, -7, .2f, 2, .02f, .9f), new(Cue.AngelRain, 2, -7, .3f, 2, .02f, 1.3f),
-        new(Cue.AngelHeaven, 1, -3, .5f, 3, 0, 3), new(Cue.AngelFall, 2, -1, .3f, 3, 0, 2)
+        new(Cue.AngelHeaven, 1, -3, .5f, 3, 0, 3), new(Cue.AngelFall, 2, -4, .3f, 3, 0, 2)
     };
 
     /// <summary>Sounds at once: few, so that each one is heard clearly.</summary>
@@ -94,6 +94,7 @@ public static class Cues
             case "leap": At(Cue.AngelLeap); break; case "slam": At(Cue.AngelSlam, lands); break; case "bash": At(Cue.AngelBash, lands); break; case "cone": At(Cue.AngelCone, lands - .12f); break;          // the swing comes before the cut
             case "swap": At(Cue.AngelSwap); break; case "rain": At(Cue.AngelRain); break; case "beam": At(Cue.AngelBeam); break; case "heaven": At(Cue.AngelHeaven); break; case "spear": At(Cue.AngelFall, lands); break;
             case "smoke": At(Cue.WolfSmoke); break; case "rend": At(Cue.WolfRend, lands); break; case "howl": At(Cue.WolfHowl); break;
+            case "rally": At(Cue.AngelLeap); break; case "shelter": At(Cue.CelestiaSanctuary, lands); break; case "taunt": At(Cue.AngelBash); break;          // the skill of the spear: she runs, the barrier opens, she calls the enemies
             default: return false;
         }
         return true;
