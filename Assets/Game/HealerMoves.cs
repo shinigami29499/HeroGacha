@@ -26,11 +26,14 @@ public static class HealerMoves
         ["breath"] = Gentle(42, 47, P(.52f, -.34f, -.16f), P(.36f, -.38f, -.49f), p => { p.hip = H(.02f, 1.015f); p.pelvis = 1; p.chest = 1; p.leadFoot = P(.10f, 0, -.05f); p.rearFoot = P(-.07f, 0, .06f); }),
         ["shy"] = Gentle(48, 50, P(.56f, -.34f, .06f), P(.4f, -.4f, -.4f), p => { p.both = 1; p.above = -.1f; p.chest = 4; p.rearHeel = 6; }),
         ["draw"] = Gentle(62, 74, P(.3f, -.1f, .02f), P(.5f, -.2f, -.3f), p => { p.hip = H(0, 1.008f); p.pelvis = 0; p.chest = 0; p.staff = P(-.08f, 1, .06f); p.leadFoot = P(.10f, 0, -.05f); p.rearFoot = P(-.09f, 0, .07f); p.both = 1; p.above = -.2f; }),
-        ["send"] = Gentle(30, 26, P(.64f, -.04f, .1f), P(.3f, -.42f, .3f), p => { p.hip = H(.09f, .955f); p.pelvis = 4; p.chest = 9; p.staff = P(.11f, 1, .04f); p.both = 1; p.above = -.12f; p.leadFoot = P(.3f, 0, -.04f); p.rearFoot = P(-.16f, 0, .07f); p.rearHeel = 24; }),
+        ["send"] = Gentle(30, 26, P(.64f, -.04f, .1f), P(.3f, -.42f, .3f), p => { p.hip = H(.07f, 1.004f); p.pelvis = 3; p.chest = 8; p.staff = P(.11f, 1, .04f); p.both = 1; p.above = -.12f; p.leadFoot = P(.19f, 0, -.04f); p.rearFoot = P(-.11f, 0, .07f); p.rearHeel = 7; }),
         ["hug"] = Gentle(48, 50, P(.34f, -.34f, .2f), P(.3f, -.34f, -.3f), p => { p.hip = H(-.08f, .95f); p.pelvis = -3; p.chest = -6; p.staff = P(-.05f, 1, .12f); p.both = 1; p.above = .17f; p.leadFoot = P(.1f, 0, -.04f); p.rearFoot = P(-.16f, 0, .06f); p.leadHeel = 10; }),
         ["push"] = Gentle(24, 20, P(.82f, -.16f, .22f), P(.8f, -.1f, -.2f), p => { p.hip = H(.15f, .945f); p.pelvis = 9; p.chest = 14; p.staff = P(.11f, 1, .14f); p.both = 1; p.above = .19f; p.leadFoot = P(.27f, 0, -.04f); p.rearFoot = P(-.15f, 0, .06f); p.rearHeel = 38; }),
-        ["gather"] = Gentle(50, 52, P(.56f, -.42f, .02f), P(.4f, -.46f, -.42f), p => { p.hip = H(0, .955f); p.pelvis = 3; p.chest = 8; p.staff = P(.04f, 1, .05f); p.both = 1; p.above = .12f; }),
-        ["lift"] = Gentle(50, 52, P(.42f, .72f, -.1f), P(.7f, -.02f, .34f), p => { p.hip = H(.01f, .995f); p.pelvis = -1; p.chest = -4; p.staff = P(.1f, 1, .04f); p.leadHeel = 14; p.rearHeel = 18; p.open = 1; }),
+        // The push as a critical blow: the staff hugged to her chest, then her whole weight behind it, on a long step.
+        ["brace"] = Gentle(50, 52, P(.36f, -.36f, .2f), P(.32f, -.36f, -.3f), p => { p.hip = H(-.17f, .9f); p.pelvis = -5; p.chest = -9; p.staff = P(-.04f, 1, .12f); p.both = 1; p.above = .17f; p.leadFoot = P(.06f, 0, -.04f); p.rearFoot = P(-.26f, 0, .07f); p.leadHeel = 24; }),
+        ["shove"] = Gentle(16, 10, P(.93f, -.06f, .22f), P(.91f, -.02f, -.2f), p => { p.hip = H(.27f, .89f); p.pelvis = 15; p.chest = 21; p.staff = P(.2f, 1, .14f); p.both = 1; p.above = .19f; p.leadFoot = P(.5f, 0, -.05f); p.rearFoot = P(-.24f, 0, .07f); p.rearHeel = 52; }),
+        ["gather"] = Gentle(50, 52, P(.56f, -.42f, .02f), P(.4f, -.46f, -.42f), p => { p.hip = H(.01f, 1.003f); p.pelvis = 2; p.chest = 6; p.staff = P(.04f, 1, .05f); p.both = 1; p.above = .12f; p.leadFoot = P(.10f, 0, -.05f); p.rearFoot = P(-.08f, 0, .07f); }),
+        ["lift"] = Gentle(50, 52, P(.42f, .72f, -.1f), P(.7f, -.02f, .34f), p => { p.hip = H(.02f, 1.058f); p.pelvis = -1; p.chest = -4; p.staff = P(.1f, 1, .04f); p.leadFoot = P(.09f, 0, -.05f); p.rearFoot = P(-.07f, 0, .06f); p.leadHeel = 12; p.rearHeel = 14; p.open = 1; }),
         ["shrink"] = Gentle(52, 56, P(.52f, -.26f, .04f), P(.32f, -.3f, -.3f), p => { p.hip = H(-.12f, .925f); p.pelvis = 3; p.chest = 8; p.staff = P(.1f, 1, .1f); p.both = 1; p.above = -.09f; p.leadFoot = P(.05f, 0, -.04f); p.rearFoot = P(-.2f, 0, .07f); p.rearHeel = 16; p.leadKnee = P(.4423f, 0, .9235f); p.rearKnee = P(.7575f, 0, .6772f); }),
         ["lean"] = Gentle(50, 52, P(.56f, -.22f, .02f), P(.4f, -.28f, -.34f), p => { p.hip = H(-.02f, .93f); p.pelvis = 3; p.chest = 8; p.staff = P(.1f, 1, .02f); p.both = 1; p.above = -.09f; p.leadKnee = P(.5202f, 0, .8689f); p.rearKnee = P(.7347f, 0, .6889f); }),
         ["kneel"] = Gentle(78, 76, P(.58f, -.02f, -.1f), P(.42f, -.12f, -.34f), p => { p.hip = H(-.05f, .37f); p.pelvis = 6; p.chest = 14; p.staff = P(.12f, 1, .06f); p.both = 1; p.above = -.09f; p.leadFoot = P(-.14f, .02f, -.52f); p.rearFoot = P(-.32f, .02f, -.44f); p.leadHeel = 80; p.rearHeel = 80; p.leadKnee = P(.35f, -.9f, 1); p.rearKnee = P(.1f, -.9f, 1); }),
@@ -56,11 +59,12 @@ public static class HealerMoves
             return held < hold ? out_ : Pose.Mix(out_, end, Mathf.SmoothStep(0, 1, (held - hold) / let));
         }
     }
-    /// <summary>ranged: the plain attack and the heal of every third one; push: close up; heal: the staff goes up.</summary>
+    /// <summary>ranged: the plain attack and the heal of every third one; push: close up; shove: the same as a critical blow; heal: the staff goes up.</summary>
     public static readonly Dictionary<string, Act> Acts = new()
     {
         ["ranged"] = new("draw", "send", .38f, .1f, .37f),
         ["push"] = new("hug", "push", .34f, .08f, .4f),
+        ["shove"] = new("brace", "shove", .34f, .16f, .48f),
         ["heal"] = new("gather", "lift", .45f, .3f, .75f),
     };
 
@@ -93,7 +97,7 @@ public static class HealerMoves
             }
             Foot(0, -1, ref p.leadFoot, ref p.leadHeel); Foot(.5f, 1, ref p.rearFoot, ref p.rearHeel);
             float beat = Mathf.Cos((phase - part / 2) * 4 * Mathf.PI), sway = Mathf.Sin((phase - part / 2) * 2 * Mathf.PI + Mathf.PI / 2);
-            p.hip = H(0, .972f - .008f * beat - .012f * haste - .014f * more); p.pelvis += (1 + 1.5f * haste) * near; p.chest += 1.5f * haste * near; p.twist += 3.5f * sway * near; p.roll += 1.3f * sway * near;
+            p.hip = H(0, .994f + .012f * beat - .008f * haste - .012f * more); p.pelvis += (1 + 1.5f * haste) * near; p.chest += 1.5f * haste * near; p.twist += 3.5f * sway * near; p.roll += 1.3f * sway * near;
             var on = new Vector3(way.x, 0, way.y) / v; p.lead += on * (.07f * sway * near) + Vector3.up * (.02f * beat); p.staff += on * ((.05f + .06f * sway) * near);
             p.hold = haste * near * Mathf.Max(0, 1 - Mathf.Abs(want - yaw) / 40);          // once she has turned
             return p;

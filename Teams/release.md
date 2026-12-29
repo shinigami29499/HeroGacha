@@ -4,11 +4,21 @@ Held by: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f` (release lead, O
 
 **The owner, 29 December, through the main session:** "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u." Nothing waits for the owner or the main session to look first. Ship finished parts as they arrive, one version after another, without waiting for the whole wish.
 
+## 1.26.4 is out (29 December, build 31)
+
+Version commit `91f1eb5b`, pushed; the download address answers 1.26.4. APK 90 MB, Windows 89 MB. In it: `claude/balance-126` `2e092cbe` (column bonuses, three per column, stronger chapters 3 to 8), `claude/interface-realms` `21540d3b` (sounds of the surroundings, clearer effects, world pages, hero stories) and `26a51f2b` of the Sound lead (the import rule has a version). Looked at in Unity: one demo, `touch buttons and menus,columns`, a fourth hero on a full column (refused, with its line). Known `WRONG`: "moving row", and "columns after a new start" (the check still wants four in column 2; the Interface lead rewrites it). Not tried: a phone, the Windows version, nobody has listened to the sounds in the game.
+
+**New sound files:** an open editor imports them with the old rule until the new one is compiled. After a first import look at `git status` of `Assets/Sounds`.
+
+**Queue now:** 1. Motion (Evamor, `claude/evamor-join`, has the window). 2. Design (heavy lock, part 1 about 25 minutes; part 2 later). 3. Interface (`claude/interface-team`, large, never run in Unity, holds `claude/gacha-rules` and Evamor). 4. VFX (`claude/vfx-evamor-weapons` `71574012`, Unity). 5. Sound (`claude/sound-lead` `7b59a0a4`, Unity, about 20 minutes).
+
+**With the Interface turn (put into its handoff), the Sound lead's checks:** join `claude/sound-lead` `efe354f0` first (only `MusicCheck.cs` and its entry); no changed `.meta` in `Assets/Sounds` after the import; `bash Tools/live.sh touch music` (about 2 minutes, read the `music` lines in the run's progress file and send them all to the Sound lead); settings page: the row "Music" changes the loudness at once; one great recruit and one skipped (no `DrawWait` or `DrawGather` goes on); no "sound without a place" or audio error; in the shipping build the five files of `Assets/Sounds/Resources/Music` in `contents.txt` (budget 8 MB).
+
 ## 1.26.3 is out (29 December, build 30)
 
 Version commit `737ffc54`, pushed; the download address answers 1.26.3. APK 99 MB, Windows 95 MB. In it: `claude/unlock-all` `a38d46b6` (everybody has Lin, Celestia and Lielle), the corrected recruit texts (`claude/ui-writer-lead-4` `6b3456d0`) and `claude/vfx-lead-4` `734479d6` (evade trails). Looked at in Unity: one demo, `touch buttons and menus` (one known `WRONG`), recruit, items and hero pages. Not tried: a phone, the Windows version.
 
-**Queue now:** 1. Interface (`claude/interface-realms`, has the window). 2. My 1.26.4: that work plus `claude/balance-126` `2e092cbe` (columns, joined on my branch; patch lines in `Teams/words.md` of the UI writer; in Unity look at the old team page with a full column; part `columns` of the check still expects four in column 2). 3. Motion (Evamor, `claude/evamor-join` `8eaa8015`). 4. Design (heavy lock, part 1 about 25 minutes; part 2 later). 5. VFX (`claude/vfx-evamor-weapons` `71574012`, Unity). Then the Sound lead's turns.
+**Queue of that time:** done up to 1.26.4, see the top.
 
 ## 1.26.2 is out (29 December, build 29)
 

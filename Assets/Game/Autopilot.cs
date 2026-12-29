@@ -438,22 +438,12 @@ public class Autopilot : MonoBehaviour
 
         if (Wanted("columns"))
         {
-        // The page. Team: knight, warrior, assassin, mage, healer.
-        touch("pause"); yield return null; touch("heroes"); yield return null; log.WriteLine($"columns page: {touch("positions")}, paused {Fx.Paused} {Say(Fx.Paused)}"); yield return null; yield return null;
-        void Try(int hero, int column, int want) { string a = touch("card" + hero), b = touch("column" + column); log.WriteLine($"columns page, touch {Hero.Team[hero].job} to {column}: {a}, {b}, stands in {Stands(hero)} {Say(Stands(hero) == want)}"); }
-        Try(0, 3, 1); Try(3, 1, 3); Try(0, 2, 2); for (int i = 0; i < 40; i++) yield return null;
-        IEnumerator Drag(int hero, int column, int want)
-        {
-            var events = UnityEngine.EventSystems.EventSystem.current; var from = Hud.Where("card" + hero); var to = Hud.Where("column" + column); var e = new UnityEngine.EventSystems.PointerEventData(events) { position = from, pointerId = 1 }; var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>(); events.RaycastAll(e, hits);
-            var on = hits.Count > 0 ? UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler) : null; if (!on) { log.WriteLine($"columns page, drag {Hero.Team[hero].job}: WRONG, nothing to hold"); yield break; }
-            for (int i = 1; i <= 10; i++) { e.position = Vector2.Lerp(from, to, i / 10f); UnityEngine.EventSystems.ExecuteEvents.Execute(on, e, UnityEngine.EventSystems.ExecuteEvents.dragHandler); yield return null; }
-            float off = (Hud.Where("card" + hero) - to).magnitude; UnityEngine.EventSystems.ExecuteEvents.Execute(on, e, UnityEngine.EventSystems.ExecuteEvents.pointerUpHandler); log.WriteLine($"columns page, drag {Hero.Team[hero].job} to {column}: card {off:0} points from the finger {Say(off < 5)}, stands in {Stands(hero)} {Say(Stands(hero) == want)}"); for (int i = 0; i < 40; i++) yield return null;
-        }
-        yield return Drag(3, 2, 2); yield return Drag(4, 1, 3); yield return Drag(1, 2, 2); touch("card3"); yield return shot("team0");
-        touch("teamback"); yield return null; touch("back"); yield return null; touch("resume"); yield return null; log.WriteLine($"columns page closed, paused {Fx.Paused} {Say(!Fx.Paused)}");
+        // Team: knight, warrior, assassin, mage, healer. The page itself shows the team of the player and is checked in BookCheck; here the places are chosen by hand, one of them closed to her.
+        void Lay(string what, int[] chosen, string want) { Formation.Restore(chosen); string got = ""; for (int i = 0; i < 5; i++) got += (i > 0 ? " " : "") + Stands(i); log.WriteLine($"columns, {what}: {got} {Say(got == want)}"); }
+        Lay("a knight and a healer where they may not stand", new[] { 3, 0, 0, 0, 1 }, "1 1 2 3 3"); Lay("four want the middle, three find room", new[] { 2, 2, 2, 2, 3 }, "2 2 2 3 3"); Lay("chosen by hand", new[] { 2, 2, 1, 2, 3 }, "2 2 1 2 3");
         // A new start keeps them; taking them back counts at once, because nobody fights yet.
         Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; string Now() => string.Join(" ", Hero.Team.ConvertAll(h => h.Column.ToString())); string kept = Now(); Formation.Restore(new int[5]); yield return null; yield return null; string reset = Now();
-        log.WriteLine($"columns after a new start: {kept} {Say(kept == "2 2 2 2 3")}, changed while nobody fights: {reset} {Say(reset == "1 1 2 3 3")}");
+        log.WriteLine($"columns after a new start: {kept} {Say(kept == "2 2 1 2 3")}, changed while nobody fights: {reset} {Say(reset == "1 1 2 3 3")}");
 
         // The start of a round: everybody stands where the rule says.
         Weather.Set(0); Arena.Jump(3); float wait = Time.time; while (!Arena.Fighting && Time.time - wait < 6) yield return null; if (!Arena.Fighting) log.WriteLine("columns: WRONG, the round does not begin");

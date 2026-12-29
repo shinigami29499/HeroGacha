@@ -34,8 +34,8 @@ public class Celeste
     // ---------------------------------------------------------------- her own body, with the staff
 
     /// <summary>The one switch. Off: she wears Lin's body in her colours (HolyDress) and fights without a staff; nothing of her own model is built into the game. On: her own model with staff, robe and cape (Setup.Healer, Arena.Of).
-    /// Off: at the size of the fight she still looks as if she sat (Teams/motion.md). Only for looking, in the open editor: Tools/live.sh dress turns it off, Tools/live.sh healer on again.</summary>
-    public static bool OwnBody;
+    /// On since 29 December 2026, after her legs were straightened (Teams/work/celestia-stance.md). Only for looking, in the open editor: Tools/live.sh dress turns it off, Tools/live.sh healer on again.</summary>
+    public static bool OwnBody = true;
     /// <summary>With the staff: she walks and never runs, leaves earlier, stays further behind the own warriors, shoots also with somebody at her heels, and strikes with the times of her staff.</summary>
     public static bool Staff => OwnBody;
     /// <summary>Metres: so much more room she wants to every enemy, and so far she likes to stand behind the own warriors.</summary>
@@ -77,8 +77,10 @@ public class Celeste
     /// <summary>For whom Return to Light is cast: whoever has been down longest, else the weakest of the others. Never herself. Somebody who is already on the way back does not count. Null if nobody is left.</summary>
     public static Hero Called(Hero self)
     {
-        Hero best = null; foreach (var h in Hero.Team) if (h && h != self && !h.Alive && !Holy.Returning(h) && (!best || h.Down > best.Down)) best = h;
-        if (best) return best; best = Weakest(self); if (best != self) return best;
+        Hero best = null; foreach (var h in Hero.Team) if (h && h != self && !h.Alive && h.Standing_ == h && !Holy.Returning(h) && (!best || h.Down > best.Down)) best = h;
+        if (best) return best; best = Weakest(self); if (best != self && best.Health <= best.maxHealth * MendFrom) return best;
+        foreach (var h in Hero.Team) if (h && !h.Alive && h.Standing_ != h && !Holy.Returning(h)) return h;          // one of the two of Evamor lies there and the other still fights: only when nobody needs it more
+        if (best != self) return best;
         foreach (var h in Hero.Team) if (h && h != self && h.Alive) return h; return null;
     }
 

@@ -87,12 +87,15 @@ public static class Vrm
         finally { Object.DestroyImmediate(t); }
     }
 
+    /// <summary>Heroes built by us: their pictures are palettes of plain colours.</summary>
+    const string Hers = "_Red_|_Celeste_|_Lielle_|_Eva_|_Mor_";
+
     /// <summary>Very flat look: hair and skin are one colour each, light and folds do not show in them.</summary>
     static void Flat(Material m, string name)
     {
         var c = Color.clear;
-        m.SetFloat("_Painted", name.Contains("_Red_") || name.Contains("_Celeste_") || name.Contains("_Lielle_") ? 1 : 0);
-        if (name.Contains("_Red_") || name.Contains("_Celeste_") || name.Contains("_Lielle_")) { }              // her picture is already made of plain colours
+        m.SetFloat("_Painted", Regex.IsMatch(name, Hers) ? 1 : 0);
+        if (Regex.IsMatch(name, Hers)) { }              // her picture is already made of plain colours
         else if (name.Contains("HAIR")) { c = Usual("N00_000_Hair_00_HAIR", false); if (c.a > 0) c.a = 1; }
         else if (name.Contains("Body_00_SKIN")) { c = Usual("N00_000_00_Face_00_SKIN", true); if (c.a > 0) c.a = .5f; }
         m.SetColor("_One", c);

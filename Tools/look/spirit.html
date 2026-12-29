@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><canvas id="c"></canvas>
+<script id="paint" type="x">@PAINT@</script>
+<script>
+const J = @JOB@, W = J.w, H = J.h, C = document.getElementById('c'), said = [], say = t => said.push(t); C.width = W; C.height = H;
+const g = C.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false }); g.getExtension('EXT_color_buffer_float');
+const top_ = `#version 300 es
+precision highp float; uniform vec4 K; uniform vec3 O; const vec4 S = vec4(${W}.0, ${H}.0, 1, 1);
+const vec3 R = vec3(1, 0, 0), U = vec3(0, @COS@, @SIN@), B = vec3(0, @SIN@, -@COS@); // right, up and back of the camera
+vec4 Place(vec3 w) { vec3 e = w - O; float f = 12.0 - dot(e, B); return vec4(dot(e, R) / K.y / (K.x / 24.0), dot(e, U) / (K.x / 24.0), (f - 12.0) / 12.0 * f, f); }
+float saturate(float x) { return clamp(x, 0.0, 1.0); } vec2 saturate(vec2 x) { return clamp(x, 0.0, 1.0); } vec3 saturate(vec3 x) { return clamp(x, 0.0, 1.0); }
+`;
+function prog(v, f, at) { const q = g.createProgram(); for (const [k, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const h = g.createShader(k); g.shaderSource(h, s.trim()); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) say(g.getShaderInfoLog(h)); g.attachShader(q, h); } at.forEach((n, i) => g.bindAttribLocation(q, i, n)); g.linkProgram(q); if (!g.getProgramParameter(q, g.LINK_STATUS)) say(g.getProgramInfoLog(q)); return q; }
+const live = prog(top_ + 'in vec3 p, k; out vec3 w, t; void main() { w = p; t = k; gl_Position = Place(p); }', top_ + 'in vec3 w, t; out vec4 o; void main() { vec3 n = normalize(cross(dFdx(w), dFdy(w))); if (dot(n, B) < 0.0) n = -n; o = vec4(pow(t, vec3(2.2)) * mix(.55, 1.0, smoothstep(.32, .40, dot(n, normalize(vec3(-.4, .8, -.5))))), 1); }', ['p', 'k']);
+const spirit = prog(top_ + 'in vec3 p; in vec4 q, r; out vec4 a, b; out float high; void main() { a = q; b = r; high = p.y; gl_Position = Place(p); }', top_ + document.getElementById('paint').textContent + 'in vec4 a, b; in float high; out vec4 o; void main() { o = Paint(a.xy, a.z, a.w, b.x, b.y, b.z, b.w, high); if (o.a < .004) discard; if (any(isnan(o))) o = vec4(9, 0, 9, 1); }', ['p', 'q', 'r']);
+const quad = f => prog('#version 300 es\nout vec2 u; void main() { vec2 q = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); u = q; gl_Position = vec4(q * 2.0 - 1.0, 0, 1); }', '#version 300 es\nprecision highp float; in vec2 u; out vec4 o; uniform sampler2D A; uniform vec4 K; uniform vec3 O; ' + f, []);
+const floor_ = quad('void main() { vec2 s = (u * 2.0 - 1.0) * vec2(K.y, 1.0) * K.x / 24.0; vec3 b = vec3(0, @SIN@, -@COS@), e = O + b * 12.0, d = vec3(1, 0, 0) * s.x + vec3(0, @COS@, @SIN@) * s.y - b; vec3 p = e - d * (e.y / d.y); o = vec4(pow(texture(A, p.xz * .22).rgb, vec3(2.2)) * K.z, 1); }');
+const end = quad('vec3 N(vec3 x) { const float a = .2, b = .29, c = .24, d = .272, e = .02, f = .3; return ((x * (a * x + c * b) + d * e) / (x * (a * x + b) + d * f)) - e / f; } void main() { vec2 t = 1.0 / vec2(textureSize(A, 0)); vec3 c = texture(A, u).rgb, l = vec3(0); float n = 0.0; for (int i = -6; i <= 6; i++) for (int j = -6; j <= 6; j++) { float w = exp(-float(i * i + j * j) / 14.0); l += max(texture(A, u + vec2(i, j) * t * 1.7).rgb - 1.0, 0.0) * w; n += w; } c = (c + l / n * .55) * 1.15; c = N(c / N(vec3(5.3))) / N(vec3(5.3)); o = vec4(pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)), 1); }');
+const tex = f => { const t = g.createTexture(), h = g.createFramebuffer(); g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, f, W, H); for (const k of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, k, g.LINEAR); g.bindFramebuffer(g.FRAMEBUFFER, h); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); return { t, h }; };
+const ren = f => { const r = g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER, r); g.renderbufferStorageMultisample(g.RENDERBUFFER, 4, f, W, H); return r; };
+const scene = tex(g.RGBA16F), many = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, many); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, ren(g.RGBA16F)); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, ren(g.DEPTH_COMPONENT24));
+const none = g.createVertexArray(), ground = g.createTexture();
+function mesh(parts, order) { const v = g.createVertexArray(); g.bindVertexArray(v); v.b = parts.map(([d, n], i) => { const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, d, g.STREAM_DRAW); g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 0, 0); return b; }); if (order) { const b = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, b); g.bufferData(g.ELEMENT_ARRAY_BUFFER, order, g.STREAM_DRAW); v.b.push(b); } g.bindVertexArray(null); return v; }
+const drop = v => { v.b.forEach(b => g.deleteBuffer(b)); g.deleteVertexArray(v); };
+async function again(url, how) { for (let n = 0; ; n++) try { return await fetch(url, how); } catch (e) { if (n > 4) throw e; await new Promise(r => setTimeout(r, 100)); } }
+async function film(job) {
+  const D = new DataView(await (await again(job.file)).arrayBuffer()); let p = 0; const I = () => { p += 4; return D.getInt32(p - 4, true); }, Fs = n => { const a = new Float32Array(D.buffer.slice(p, p + n * 4)); p += n * 4; return a; };
+  const P = I(), T = I(), tris = new Uint32Array(D.buffer.slice(p, p + T * 4)); p += T * 4; const tint = new Uint8Array(D.buffer.slice(p, p + T)); p += T; const paint = new Float32Array(T * 3); for (let i = 0; i < T; i += 3) for (let k = 0; k < 3; k++) for (let c = 0; c < 3; c++) paint[(i + k) * 3 + c] = tint[i + c] / 255;
+  let O = null, shot = 0; const put = new Float32Array(T * 3), use = (q, K) => { g.useProgram(q); g.uniform4f(g.getUniformLocation(q, 'K'), ...K); g.uniform3f(g.getUniformLocation(q, 'O'), ...O); };
+  for (let i = 0; I(); i++) {
+    const foot = Fs(3), x = Fs(P * 3), n = I(), m = I(), v = Fs(n * 11), order = new Uint32Array(D.buffer.slice(p, p + m * 4)); p += m * 4; if (job.with || !O) O = [foot[0] + job.right, job.up, foot[2]]; if (i % job.every) continue;
+    for (let k = 0; k < T; k++) { const c = tris[k] * 3; put[k * 3] = x[c]; put[k * 3 + 1] = x[c + 1]; put[k * 3 + 2] = x[c + 2]; } const at = new Float32Array(n * 3), a = new Float32Array(n * 4), b = new Float32Array(n * 4); for (let k = 0; k < n; k++) { at.set(v.subarray(k * 11, k * 11 + 3), k * 3); a.set(v.subarray(k * 11 + 3, k * 11 + 7), k * 4); b.set(v.subarray(k * 11 + 7, k * 11 + 11), k * 4); }
+    const K = [job.high, W / H, job.floor, 0]; g.viewport(0, 0, W, H); g.bindFramebuffer(g.FRAMEBUFFER, many); g.disable(g.BLEND); g.disable(g.DEPTH_TEST); g.depthMask(true); g.clear(g.DEPTH_BUFFER_BIT); use(floor_, K); g.bindVertexArray(none); g.bindTexture(g.TEXTURE_2D, ground); g.drawArrays(g.TRIANGLES, 0, 3);
+    g.enable(g.DEPTH_TEST); const body = mesh([[put, 3], [paint, 3]]); use(live, K); g.bindVertexArray(body); g.drawArrays(g.TRIANGLES, 0, T); drop(body);
+    if (m) { const s = mesh([[at, 3], [a, 4], [b, 4]], order); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); use(spirit, K); g.bindVertexArray(s); g.drawElements(g.TRIANGLES, m, g.UNSIGNED_INT, 0); drop(s); }
+    g.bindFramebuffer(g.READ_FRAMEBUFFER, many); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, scene.h); g.blitFramebuffer(0, 0, W, H, 0, 0, W, H, g.COLOR_BUFFER_BIT, g.NEAREST); g.bindFramebuffer(g.FRAMEBUFFER, null); g.disable(g.BLEND); g.disable(g.DEPTH_TEST); use(end, K); g.bindVertexArray(none); g.bindTexture(g.TEXTURE_2D, scene.t); g.drawArrays(g.TRIANGLES, 0, 3);
+    const blob = await new Promise(r => C.toBlob(r, 'image/jpeg', .94)); await again('/save/' + job.name + '/' + String(shot++).padStart(3, '0') + '.jpg', { method: 'POST', body: blob });
+  }
+  say(`${job.name}: ${shot} pictures`);
+}
+(async () => { try { const im = new Image(); im.src = '/ground.png'; await im.decode(); g.bindTexture(g.TEXTURE_2D, ground); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); g.generateMipmap(g.TEXTURE_2D); for (const j of J.films) await film(j); } catch (e) { say('ERROR ' + e + e.stack); } const e = g.getError(); if (e) say('GL error ' + e); await fetch('/done', { method: 'POST', body: said.join('\n') }); })();
+</script>

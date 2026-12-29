@@ -1,0 +1,40 @@
+[
+ {
+  "name": "fn-angry",
+  "picture": "start/fn-angry.png",
+  "box": [
+   380,
+   360,
+   920,
+   900
+  ],
+  "much": [
+   0.35,
+   0.45
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, toned, very long hair, scarlet red hair, single long braid, loose bangs, amber eyes, yellow eyes, black sleeveless shirt, high collar, gold trim, brown leather harness, arm strap, medium breasts, portrait, close-up, angry, shouting, clenched teeth, v-shaped eyebrows, open mouth, battle cry, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, plain muted red background",
+  "negative": "chibi, big head, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, sword, weapon, gloves, smile, halo, multiple braids, twin braids, animal ears, red eyes, shaded face, shadow on face, burning background, black background, bloom, glowing, blurry fire, explosion, smoke, white hair, white clothes, glossy, shiny, closed mouth"
+ },
+ {
+  "name": "fn-soft",
+  "picture": "start/fn-soft.png",
+  "box": [
+   380,
+   360,
+   920,
+   900
+  ],
+  "much": [
+   0.35,
+   0.45
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, toned, very long hair, scarlet red hair, single long braid, loose bangs, amber eyes, yellow eyes, black sleeveless shirt, high collar, gold trim, brown leather harness, arm strap, medium breasts, portrait, close-up, shy, gentle, soft small smile, raised inner eyebrows, light blush, looking to the side, closed mouth, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, plain muted red background",
+  "negative": "chibi, big head, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, sword, weapon, gloves, halo, multiple braids, twin braids, animal ears, red eyes, shaded face, shadow on face, burning background, black background, bloom, glowing, blurry fire, explosion, smoke, white hair, white clothes, glossy, shiny, angry, v-shaped eyebrows, frown, open mouth, teeth"
+ }
+]

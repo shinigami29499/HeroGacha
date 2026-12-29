@@ -1,0 +1,50 @@
+[
+ {
+  "name": "nashira-b",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, long hair, wavy hair, pink hair, light pink bangs, gradient hair, dark purple hair ends, violet eyes, narrow eyes, confident smile, closed mouth, shaded face, head tilt, looking at viewer, small curved silver horns, crescent moon horns, pink butterfly on head, black long coat, constellation print, high collar, silver trim, crossed brown belts, star buckle, dark purple cloak, hood down, starry sky print inside cloak, silver bracers, layered clothes, small dark star with purple rim above finger, thin circle of stars behind her, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, muted purple background, plain background, medium breasts, one arm raised, index finger pointing up, other hand holding cloak open, cowboy shot",
+  "seeds": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, sword, weapon, staff, wand, halo, wings, animal ears, tail, hood up, black horns, large horns, single horn, magenta, neon colors, glowing eyes, white gloves, black gloves, dark skin, glowing cloak"
+ },
+ {
+  "name": "eva-card",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, wavy hair, black hair, brown eyes, serious, closed mouth, shaded face, white frilled headband, black hair bows, black frilled dress, sleeveless dress, frilled neckline, spaghetti straps, layered skirt, ruffled hem, frilled arm bands, detached puffy sleeves, black bow on chest, black bows on skirt, black shoes, medium breasts, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, cowboy shot, one arm outstretched to the side, open hand, protective, other hand at her side, clenched fist",
+  "seeds": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, light particles, petals, glowing, gradient background, green clothes, green hair, weapon, twintails, maid, apron, wings, halo, smile, white dress, hand on hip, long sleeves, collar, buttons"
+ },
+ {
+  "name": "mor-card",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, wavy hair, silver white hair, purple eyes, faint smile, closed mouth, shaded face, white frilled headband, black hair bows, white frilled dress, sleeveless dress, frilled neckline, spaghetti straps, layered skirt, ruffled hem, frilled arm bands, detached puffy sleeves, black ribbons, black bow on chest, black bows on skirt, white pantyhose, black shoes, medium breasts, finger to mouth, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, cowboy shot",
+  "seeds": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, light particles, petals, glowing, gradient background, green clothes, green hair, weapon, twintails, maid, apron, wings, halo, black dress, long sleeves, collar, buttons"
+ }
+]
