@@ -21,6 +21,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | Sound lead (redesign) | Owner: "cherry pick sfx. tell re-design", "combat, menu, game start, game pace, background". Picked points: `Design/sound/PICKED.md`. Unity only after 1.31 |
 | Gamer review lead `local_a1ad63d1-ac54-4f28-bb15-784f079a720e` | Owner: "I want a gamer to review stuff". Studies the owner's taste, grades what players see; under 7 goes back. Brief: `Teams/confirmed/gamer-review.md` |
 | Story lead 2 `local_57599e85-6176-48e0-a7f6-165387b0b3ce` | Owner: "create dark world. rise after first awoken. story for it"; then (owner: "make around 2-3 world. each wordl 7-12 chap. from first awoken on ward") 2 or 3 worlds of 7 to 12 chapters, the 12 planned ones among them; each world goes to building as it is written. Design lead also owes the golden kingdom soldier sheet (`Teams/confirmed/enemies.md`) |
+| Hero roster lead `local_bf12e590-b3fd-43dd-83d5-c89ab68946a7` | Owner: "build me around 20 more hero" (tank, range, mage): roles, kits, looks in `Design/ROSTER.md`; names and stories by Story lead 2. In the game later, three at a time |
 | House chore lead `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` | Owner: "check and retire retirable lead". Archives the old Motion, VFX, Story, UI writer and Interface leads now, the Release lead after 1.31; copies what Git lacks first (`D:/AnimeArt/HeroGacha/work/retired-leads/`). Their branches stay. Then speeds up the development process (owner: "start speed up developement process"); top job: faster and fewer tokens at the same quality, more scripts and agents, better division |
 | Code clean-up lead `local_232f4149-a9ab-4df0-91ee-6dbfeb3347d6` | Owner: "remove dead code, remove stpid code but not break the game". Brief: `Teams/confirmed/improve.md` |
 | Interface lead 2 `local_65e325a8-93e7-4c09-806c-cc8a6a885453` | Screens: the gamer review's findings, the CZN list, saved teams, more options. Brief: `Teams/confirmed/improve.md` |
@@ -42,6 +43,8 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 **Second new hero** (owner: "cook a hero . tank. block convert to parried. remove uniqe tag on twin parri"): katana tank, first Knight hero, `Teams/confirmed/katana-tank.md`; named Severine; after Isveig (the warrior's name).
 
 ## Story (the most important part of the game)
+
+**New canon (owner, 30 December)**, `Design/story/OWNER-2026-12-30.md`: the man who saved Lin loved a goddess, beat the other gods by wit, carries their darkness, is remembered only as the betrayer and has no known name; Lin is the goddess reborn. Story lead 2 fits everything to it, adds kingdoms, side stories and hero stories.
 
 - **Canon:** the owner's words: `Design/story/OWNER.md`, and the newer lore update `Design/story/OWNER-2026-12-30.md` (30 December), which wins where they differ. The coordinator keeps this section current.
 - **The update, short:** Lin is born weak, dies saving her brother from a house fire and is revived by the spirit of the first flame. Her family dies in an attack of the Unquiet (to be renamed); a cult takes her for sacrifice; an unnamed man saves and trains her, then leaves. She never ages, never kills. She saves young Celestia's village; years later Celestia, of the yellow kingdom, travels with her; Lielle of the silver kingdom joins under pretence and takes Celestia; Lin goes after. The story stops there for now.
@@ -70,6 +73,7 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 
 - **Standing yes:** commit, push, releases, closing old sessions.
 - **Release guard, Isveig:** join no branch that holds `Assets/Isveig/Hero.fbx` with the open shirt (`779d7cc3`): `claude/vigilant-pascal-ef5c18`, `claude/jolly-cray-ff390a`, `claude/great-jepsen-5dbf3f`, the Nashira worker's. Only the Model lead's closed body (not yet built) may ship.
+- **After 1.31:** merge `claude/eager-herschel-635198` (`7ef57e8d`: rules 6.0, chore scripts, `sim.csproj` and `Main.cs` one item a line) into `main`, push, tell the leads.
 - **Release checks** (owner, 30 December: "do it"): from the version after 1.31 only three stand before a release: it builds, starts and plays one fight; old saves load; the update downloads. All others run after. House chore changes the rules and scripts.
 - **The coordinator stays until the owner signs off**, however full its chat is (owner, 30 December). Rule changes also go to `E:\Project\agent-workflow` without asking (owner: "plz also update agent work flow as well").
 - **Usage does not cut leads or workers by itself** (owner, 30 December: "rmove that rule ... I should decide it").
