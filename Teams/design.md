@@ -1,5 +1,12 @@
 # Design team (lead note)
 
+**Handover, 29 December 2026, evening (Copilot Design lead, branch `hand4-fsocp-design-lead-art-compress`, no merge, no push).**
+- **APK size:** the five hero pictures `Cards/{lin,celeste,lielle,evamor}/portrait.png` and `celeste/still.png` (1336 x 1872) were stored raw, 13 MB each (`contents.txt`), because their sides are no powers of two. Their `.meta` now has `nPOTScale: 2` (to larger, 2048 x 2048, ASTC 5x5). Display code unchanged (UV 0..1), nothing is downscaled. Expected: about 65 MB down to about 28 MB, so 139 MB to about 101 MB. **Not built: RAM was below the floor.** Check when RAM is free: one Android build, then `Build/contents.txt` must list these five at about 5 to 6 MB (not 13025 KB); look at the hero page and the portrait at game size. Fallback if the edge flickers: `mipBias` 0.
+- **Skill squares, painted, no bodies or feet:** Lin (b), Celestia (b), Lielle (a), Evamor eva1 (b), eva2 (b), wolf (b), angel (b), "more" kept. Chosen to avoid the grey sparkle mark where possible; it remains small in `call`, `twinsoul`, `far`, `aim`. In the game folders: `Assets/UI/Resources/Cards/<hero>/skill0..3.png` and Evamor's keys. Sheet: `D:/AnimeArt/HeroGacha/cards-xl/painted/sheet.jpg`, sets `cards-xl/cuts/set-*.jpg`.
+- **Evamor:** portrait, fight sheet, `eva.png`, `mor.png` and faces cut from her new card by `cards-xl/evamor_set.py`.
+- **Celestia soft face:** `face-soft.png` cut from `talk-celeste_soft-a`.
+- **Open:** Lielle's sad face is not drawn again. It needs Flow through Orca's browser (prompt `p-f-lielle_sad.txt`, picture `ref/talk-lielle.png`; `talk-lielle_sad-*` show Lin and must not be used). Lielle surprised, soft, angry and Lin sad, surprised are already in the game folders. The Interface lead's other big raw pictures (`ground.png`, `faces.png`, `page.png`, `Arena.asset`) are not mine.
+
 **Now (29 December 2026, 17:55): the second design of Evamor, all skill squares again, faces for the story talk.** The orders, newest first:
 
 1. **Faces for the story talk** (owner: "Throw in the face card better, u csn create diff emotion if needd"): `Assets/UI/Resources/Cards/<hero>/face-<mood>.png`, 1024. The list is the Story lead's (`Design/story/STORYMODE.md`, "The faces"). Nine are cut from the fine pictures (`D:/AnimeArt/HeroGacha/faces-talk/`); seven are new: Lielle angry, sad, soft, surprised (without the finger at her lips), Lin sad and surprised, Celestia soft.
