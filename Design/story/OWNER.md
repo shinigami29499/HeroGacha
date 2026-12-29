@@ -77,3 +77,13 @@ Holy concil celes
 ```
 
 Read by the coordinator as: a silver kingdom whose name we choose, the home of Lielle and of the mage, Nashira; and a Holy Council, tied to Celestia. Nobody's class or fighting changes.
+
+## Where Lin comes from
+
+29 December 2026, after the texts on the silver kingdom and the Holy Council. Kept as typed.
+
+```text
+Lin com from village at border of 2 kingdom. Blessed by the ember spiti of first fire
+```
+
+Read by the coordinator as: Lin's village lies on the border between two kingdoms, and her fire is the blessing of the ember spirit of the first fire.
