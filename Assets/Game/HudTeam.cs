@@ -75,7 +75,7 @@ public partial class Hud
         picked = null; fresh_ = null; awaits = 0; Sound.Play(done ? Cue.HeroSet : Cue.NoPlace); Sync(false); Mean(); Ask(); if (done) { Tell(Said("team.hint")); return; }
         Tell(!Formation.Allowed(k.job, column) ? Said(k.Far ? "team.wrong.far" : "team.wrong.near") : Said("team.full", Formation.Most), true); refused = column; refusing = 1;
     }
-    void Tell(string text, bool wrong = false) { advice.text = text.Replace('\n', ' '); advice.color = wrong ? new Color(.80f, .20f, .12f) : Ink; }
+    void Tell(string text, bool wrong = false) { text = text.Replace('\n', ' '); advice.text = text; advice.fontSize = (int)Mathf.Min(31, 31 * FieldW / Wide(text, 31)); advice.color = wrong ? new Color(.80f, .20f, .12f) : Ink; }
 
     /// <summary>What becomes of the change. In a fight the player chooses: wait for the next round, or begin this one again with the new places. Another hero comes with the next fight.</summary>
     void Ask()
@@ -91,7 +91,7 @@ public partial class Hud
     // The heroes stand on a floor of their own far away from the court, seen from above as in the fight; its picture lies on the page. The floor is a sheet of the interface laid flat, so its marks have the shapes of all the others.
     const float LaneM = 1.75f, ApartM = 1.42f, Unit_ = .01f, Slant = 42;          // metres: width of a column, from one hero to the next; units of the floor; degrees the view looks down
     /// <summary>Metres the picture is high: on a narrow field more, so that all three columns are seen.</summary>
-    static float SeenM => Mathf.Max(4.3f, 6.35f * FieldH / FieldW);
+    static float SeenM => Mathf.Max(4.3f, 6.7f * FieldH / FieldW);
     static readonly Vector3 Away_ = new(400, 0, 0);
     GameObject stage; Camera eye; RenderTexture seenField; Slab fieldOn, mark; RectTransform fieldAt, floor_; int refused; float refusing;
     static float LaneMid(int column) => (2 - column) * LaneM - .45f;          // column 1 at the right, next to the enemies
@@ -100,7 +100,7 @@ public partial class Hud
     {
         if (stage) { stage.SetActive(true); return; }
         stage = new GameObject("Team field"); stage.transform.position = Away_; var view = Quaternion.Euler(Slant, 0, 0); eye = new GameObject("Eye").AddComponent<Camera>(); eye.transform.SetParent(stage.transform, false); const float Lens = 14; eye.fieldOfView = Lens; eye.nearClipPlane = 5; eye.farClipPlane = 60;
-        eye.transform.SetPositionAndRotation(Away_ + new Vector3(0, .42f, .1f) - view * Vector3.forward * (SeenM / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad)), view); eye.clearFlags = CameraClearFlags.SolidColor; eye.backgroundColor = new Color(.16f, .15f, .21f); eye.aspect = FieldW / FieldH; eye.depth = -10;
+        eye.transform.SetPositionAndRotation(Away_ + new Vector3(0, .42f, -.34f) - view * Vector3.forward * (SeenM / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad)), view); eye.clearFlags = CameraClearFlags.SolidColor; eye.backgroundColor = new Color(.16f, .15f, .21f); eye.aspect = FieldW / FieldH; eye.depth = -10;
         var data = eye.GetUniversalAdditionalCameraData(); data.renderPostProcessing = false; data.renderShadows = false; data.antialiasing = AntialiasingMode.None;
         float share = pages.GetComponent<Canvas>().scaleFactor * teamAll.localScale.x; seenField = new RenderTexture(Mathf.RoundToInt(FieldW * share), Mathf.RoundToInt(FieldH * share), 24) { name = "Team field", antiAliasing = 4 }; eye.targetTexture = seenField; fieldOn.picture = seenField; fieldOn.SetAllDirty();
         var go = new GameObject("Floor", typeof(RectTransform)); go.transform.SetParent(stage.transform, false); var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.WorldSpace; c.worldCamera = eye; c.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2; floor_ = (RectTransform)go.transform; floor_.sizeDelta = new Vector2(1400, 1200); floor_.localRotation = Quaternion.Euler(90, 0, 0); floor_.localScale = Vector3.one * Unit_; floor_.localPosition = Vector3.zero;
@@ -111,6 +111,8 @@ public partial class Hud
         RectTransform On(Vector3 at, float w, float h) { var r = Box(floor_, Mid, at.x / Unit_, at.z / Unit_, w / Unit_, h / Unit_); return r; }
     }
     /// <summary>The page is not seen any more: the field goes with all that stands on it.</summary>
+    /// <summary>The field ends with its scene, but its last picture stays on the page that fades away; whoever takes it releases it.</summary>
+    RenderTexture LastField() { if (!stage) return null; var kept = seenField; eye.targetTexture = null; cards.Clear(); Destroy(stage); stage = null; seenField = null; return kept; }
     void EndStage() { if (!stage) return; foreach (var k in cards) Gone(k); cards.Clear(); if (fieldOn) fieldOn.picture = null; eye.targetTexture = null; seenField.Release(); Destroy(seenField); Destroy(stage); stage = null; }
     void Gone(Card k) { if (k.body) Destroy(k.body); if (k.at) Destroy(k.at.gameObject); }
 
@@ -123,12 +125,13 @@ public partial class Hud
     int Under(Vector3 at) { int best = 1; for (int c = 2; c <= Formation.Columns; c++) if (Mathf.Abs(at.x - LaneMid(c)) < Mathf.Abs(at.x - LaneMid(best))) best = c; return best; }
     /// <summary>The hero who stands right there, for a change of places.</summary>
     Card Near(Vector3 at, Card but) { Card best = null; float least = .55f; foreach (var k in cards) if (k != but) { float d = Mathf.Max(Mathf.Abs(at.x - k.goal.x) * .8f, Mathf.Abs(at.z - k.goal.z)); if (d < least) { least = d; best = k; } } return best; }
-    static Vector3 Spot_(int column, int index, int count) => new(LaneMid(column), 0, .1f + ((count - 1) / 2f - index) * ApartM);
+    /// <summary>Three in a column stand in a zigzag, so that nobody's name lies on the head of the next one.</summary>
+    static Vector3 Spot_(int column, int index, int count) => new(LaneMid(column) + (count < 3 ? 0 : index == 1 ? .34f : -.34f), 0, .1f + ((count - 1) / 2f - index) * ApartM);
 
     /// <summary>The columns are places to tap, as large as they look.</summary>
     void Lanes_()
     {
-        for (int c = 1; c <= Formation.Columns; c++) { var a = OnPage(new Vector3(LaneMid(c) - LaneM / 2 + .03f, 0, 2.3f)); var b = OnPage(new Vector3(LaneMid(c) + LaneM / 2 - .03f, 0, -2.2f)); var r = places["column" + c]; r.anchoredPosition = new Vector2(a.x - FieldX, a.y + FieldY); r.sizeDelta = new Vector2(b.x - a.x, a.y - b.y); gives[c].anchoredPosition = new Vector2((a.x + b.x) / 2 - FieldX - GivesW / 2, b.y + FieldY - 12); }
+        for (int c = 1; c <= Formation.Columns; c++) { var a = OnPage(new Vector3(LaneMid(c) - LaneM / 2 + .03f, 0, 2.3f)); var b = OnPage(new Vector3(LaneMid(c) + LaneM / 2 - .03f, 0, -2.2f)); var r = places["column" + c]; r.anchoredPosition = new Vector2(a.x - FieldX, a.y + FieldY); r.sizeDelta = new Vector2(b.x - a.x, a.y - b.y); gives[c].anchoredPosition = new Vector2((a.x + b.x) / 2 - FieldX - GivesW / 2, Mathf.Max(b.y + FieldY - 12, 84 - FieldH)); }
     }
 
     /// <summary>The field shows the team as it is saved now. at once: nobody walks there.</summary>

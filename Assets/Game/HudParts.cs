@@ -74,7 +74,8 @@ public partial class Hud
         var s = go.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(PageW, PageH); s.matchWidthOrHeight = 1; return c;
     }
     /// <summary>The part of the glass without camera hole and round corners.</summary>
-    static RectTransform Safe(Canvas c) { var r = Whole(c.transform, "Safe"); var a = Screen.safeArea; r.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); r.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); return r; }
+    static RectTransform Safe(Canvas c) { var r = Whole(c.transform, "Safe"); Fitted(r); return r; }
+    static void Fitted(RectTransform r) { var a = SafeA; r.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); r.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); }
 
     readonly Dictionary<string, RectTransform> places = new();
     /// <summary>Only for checks: where a button is on the glass.</summary>
@@ -136,7 +137,7 @@ public partial class Hud
     /// <summary>The star: this hero is in the team.</summary>
     void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
     /// <summary>The light ground of a whole page and the board of PageW x PageH on it, as wide as the glass. On narrow glass the board becomes smaller.</summary>
-    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); Air(on, new Color(.80f, .62f, .42f, .30f), 16, false); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW); return all; }
+    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); Air(on, new Color(.80f, .62f, .42f, .30f), 16, false); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Fitting; return all; }
     /// <summary>The way back in the upper left corner, and the name of the page. dusk: it stands on the dark ground of a hero.</summary>
     RectTransform Header(Transform on, string place, string title, Action act, bool dusk = false) { while (on.parent != pages) on = on.parent; return BackOn(on, place, title, act, dusk); }
     /// <summary>The one Back button of the game (owner, 29 December 2026: "Back button not consitent location"): the same place, size and look on every page and everything that lies over one. on: fills the glass. The place is the button, with "area" behind it what the finger can touch.</summary>
@@ -146,5 +147,7 @@ public partial class Hud
         var tap = Flat(At(r, -reach, -Mathf.Min(EdgeT, (Finger - h) / 2), w + 2 * reach, Finger), Clear); OnTap(tap, act); places[place + "area"] = tap.rectTransform; backs[place] = r; if (title == "") return r;
         float x = EdgeL + w + 28, wide = Mathf.Min(620, Wide(title, 40)); var ink = dusk ? White : Ink; if (dusk) Flat(At(on, x - 18, EdgeT - 2, wide + 36, 84), A(Night, .45f)).Round(20); Word(At(on, x, EdgeT, 640, h - 8), title, 40, ink, thick: true, dark: dusk); Flat(At(on, x, EdgeT + 68, 56, 6), Fire).Capsule(3); return r;
     }
+    /// <summary>So far down the head of a page takes the finger; what is touched begins below it.</summary>
+    const float HeadHigh_ = Finger + 2;
     readonly Dictionary<string, RectTransform> backs = new();
 }

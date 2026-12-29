@@ -16,7 +16,7 @@ public partial class Hud
     {
         bool fresh = open != "missions";
         var all = Ledger("missions", Said("missions"), () => Open(Back_("missions")), Drawing ? new[] { Reward.Of.Coins, Reward.Of.Tickets, Reward.Of.Books } : new[] { Reward.Of.Coins, Reward.Of.Books });
-        float y = -20; bool daily = false, once = false; int row = 0;
+        float y = 34; bool daily = false, once = false; int row = 0;
         foreach (var mission in Progress.Missions)
         {
             var m = mission;

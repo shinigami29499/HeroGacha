@@ -40,11 +40,11 @@ public partial class Hud : MonoBehaviour
     void Top()
     {
         // Round, and the way to the next giant: five points on a line.
-        roundAt = At(fight, 34, 22, 120, 76); Word(At(roundAt, 0, 0, 90, 22), "ROUND", 19, Dim, thick: true); round = Number(At(roundAt, 0, 26, 120, 50), "1", White); wayAt = At(fight, 0, 0, 500, 100);
+        roundAt = At(fight, 64, 34, 120, 76); Word(At(roundAt, 0, 0, 90, 22), "ROUND", 19, Dim, thick: true); round = Number(At(roundAt, 0, 26, 120, 50), "1", White); wayAt = At(fight, 0, 0, 500, 100);
         var way = At(wayAt, 150, 58, 300, 30); wayLine = Flat(At(way, 14, 13.5f, 204, 3), A(White, .28f)).rectTransform; for (int i = 0; i < 5; i++) { float d = i == 4 ? 34 : 18; nodes[i] = Flat(Box(way, Corner, 14 + i * 51, -15, d, d), White).Round(d / 2); } giant = Sign(Box(way, Corner, 218, -15, 25, 25), "skull", Night);
         Balance_(); best = Word(At(wayAt, 316, 20, 220, 28), "", 21, Dim);
-        RectTransform Button(float x, string name, Action act) { var r = Box(fight, Vector2.one, x, 0, 144, 144, Vector2.one); places[name] = r; OnTap(Flat(r, Clear), act); return r; }
-        var m = Button(0, "pause", () => Open("pause")); Sign(Box(m, Mid, 0, 0, 58, 58), "pause", White); fightMark = Flat(Box(m, Mid, 30, 26, 18, 18), Fire).Cut(9); fightMark.gameObject.SetActive(false); Flat(Box(fight, Vector2.one, -144, -72, 2, 34), A(White, .35f));
+        RectTransform Button(float x, string name, Action act) { var r = Box(fight, Vector2.one, x - 24, -6, 144, 144, Vector2.one); places[name] = r; OnTap(Flat(r, Clear), act); return r; }
+        var m = Button(0, "pause", () => Open("pause")); Sign(Box(m, Mid, 0, 0, 58, 58), "pause", White); fightMark = Flat(Box(m, Mid, 30, 26, 18, 18), Fire).Cut(9); fightMark.gameObject.SetActive(false); Flat(Box(fight, Vector2.one, -168, -78, 2, 34), A(White, .35f));
         var a = Button(-144, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, 0, 0, 52, 52), A(Sky, .75f)).Round(26).Soft(20); autoSign = Sign(Box(a, Mid, 0, 10, 58, 58), "auto", White); autoWord = Word(Box(a, Mid, 0, -34, 92, 24), "AUTO", 20, White, TextAnchor.MiddleCenter, true);
         var s = Button(-288, "speed", () => { Fx.Speed = Fx.Speed > 1 ? 1 : 2; Saved.Speed = (int)Fx.Speed; }); pace = Number(Box(s, Mid, 0, 0, 64, 32), "x1", White, .5f);
         // The new round, large in the middle for a moment.
@@ -117,7 +117,7 @@ public partial class Hud : MonoBehaviour
         int all = InTale ? StoryRun.Rounds(StoryRun.Chapter) : 0; if (all > 0 && (!numbers.TryGetValue(best, out var old) || old != -now)) { numbers[best] = -now; best.text = Said("fight.round", now, all); }
         if (ways == all) return; ways = all; int shown = all == 0 ? 5 : Mathf.Min(5, all); for (int i = 0; i < 5; i++) nodes[i].enabled = i < shown; giant.enabled = shown == 5; wayLine.sizeDelta = new Vector2((shown - 1) * 51, 3);
         // "Round 1 of 3" says it all: the large number beside it would say the same once more, so it goes, and the rest moves to its place.
-        bool tale = all > 0; roundAt.gameObject.SetActive(!tale); wayAt.anchoredPosition = new Vector2(tale ? -130 : 0, 0); best.rectTransform.anchoredPosition = new Vector2(tale ? 164 : 316, -20); best.fontSize = tale ? 26 : 21; best.color = tale ? White : Dim;
+        bool tale = all > 0; roundAt.gameObject.SetActive(!tale); wayAt.anchoredPosition = new Vector2(tale ? -90 : 30, -12); best.rectTransform.anchoredPosition = new Vector2(tale ? 164 : 316, -20); best.fontSize = tale ? 26 : 21; best.color = tale ? White : Dim;
     }
     /// <summary>The name of the giant of this story fight, null for one without a name.</summary>
     string GiantName => InTale && Has("giant." + (StoryRun.Chapter + 1)) ? Said("giant." + (StoryRun.Chapter + 1)) : null;

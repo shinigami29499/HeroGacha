@@ -25,7 +25,7 @@ public partial class Hud
         float wide = ((RectTransform)pages).rect.width, left = EdgeL - 64, edge = EdgeR;
         // The hero of the home screen, dimmed after a lost fight.
         var figure = Staged(all, "result", Kit.Of(Progress.HomeHero), left * Size + 560); if (!o.won && !Standing) Tint(figure, Dusk_, true); else if (!o.won) { figure.color = A(Dusk_, figure.color.a); figure.Far(Dusk_); }
-        var shade = Flat(At(all, wide - 1500, 0, 1500, PageH), A(Night, 0)); shade.free = true; shade.Far(A(Night, .85f)).Ramp(0, .5f);
+        var shade = Flat(At(all, wide - 1700, 0, 1700, PageH), A(Night, 0)); shade.free = true; shade.Far(A(Night, .85f)).Ramp(0, .4f);
         const float W = 950, H = 960, half = (W - 30) / 2; var p = At(all, wide - edge - W, (PageH - H) / 2, W, H); Slide(p, 50);
         Flat(At(p, 0, 166, 150, 6), o.won ? Fire : Lead);
         Word(At(p, 0, 0, W - 80, slipped ? 118 : 166), Said(o.won ? "result.won" : "result.lost"), slipped ? 72 : 84, Color.white, thick: true); if (slipped) Word(At(p, 0, 108, W - 80, 48), Said("result.passed"), 34, Gold);

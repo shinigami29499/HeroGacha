@@ -69,7 +69,7 @@ public partial class Hud
     void LateUpdate()
     {
         if (mist > 0) { mist = Mathf.MoveTowards(mist, 0, Tick / Turning); Thin(); if (mist <= 0 && stale) { stale = false; Change(); } }
-        Slides(); Climbs(); Grows(); DrawMoves(); Speak(); Roll(); Loops(); bool covered = false; float step = Tick / (open == "hero" ? Soft * 1.3f : Soft); int now = Array.IndexOf(Order, open);
+        Slides(); Climbs(); Grows(); DrawMoves(); Speak(); Roll(); Loops(); bool covered = false; float step = Tick / (Soft * (open == "hero" ? 1.3f : open is "help" or "news" ? 1.15f : 1)); int now = Array.IndexOf(Order, open);
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; if (l.share <= 0 && !Mine(l)) { if (l.root.gameObject.activeSelf || l.going) Away(l); continue; }
@@ -98,7 +98,7 @@ public partial class Hud
     public static void Part()
     {
         if (!one || one.pages.GetComponent<Parting>() || !one.leaves.Exists(l => l.share > 0)) return; var go = one.pages.gameObject; go.transform.SetParent(null, false); DontDestroyOnLoad(go); go.GetComponent<GraphicRaycaster>().enabled = false; go.GetComponent<Canvas>().sortingOrder = 4;          // the first test: a second restart before the scene is loaded finds them on their way already
-        var p = go.AddComponent<Parting>(); p.blur = one.blur; p.former = one.former; p.films = one.Hand(); one.blur = one.former = null; one.mist = 0;
+        var p = go.AddComponent<Parting>(); p.blur = one.blur; p.former = one.former; p.films = one.Hand(); if (one.LastField() is { } field) p.films.Add(field); one.blur = one.former = null; one.mist = 0;
     }
 
     /// <summary>The pages of the scene before, on their way out.</summary>

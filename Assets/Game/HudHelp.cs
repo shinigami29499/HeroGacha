@@ -30,7 +30,7 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the page
 
-    static float HelpScale => Mathf.Clamp((PageW - 60) / 1920, 1, 1.12f);          // a book to read: larger where the glass has room
+    static float HelpScale => Mathf.Clamp((PageW - 60) / 1920, 1, Mathf.Min(1.1f, (PageH - EdgeB - HeadHigh_) / HelpHigh));          // a book to read: larger where the glass has room
     const float HelpTop = 136, HelpHigh = 1040, TreeRow = RowOf, TreeWide = 400, CardLeft = 470, CardWide = 960, SmallHigh = Finger, TermLeft = 1462, TermWide = 418;
     const float TreeTop = 144;          // the list begins a little lower than the card
     bool HelpWay => HelpBook.Count > 0;
@@ -96,7 +96,7 @@ public partial class Hud
     void Help()
     {
         var size = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor); if (help && helpBuilt == size || !HelpWay) return; Forget("help", ref help); helpBuilt = size; ruler = Prose.Ruler(plain, heavy, size.scaleFactor);
-        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); helpBody = At(all, (PageW - 1920 * HelpScale) / 2, (PageH - HelpHigh * HelpScale) / 2 - HelpTop * HelpScale + 50, 1920, 1080); helpBody.localScale = Vector3.one * HelpScale; HelpGo(helpAt, helpEntry, helpPart, true);
+        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); helpBody = At(all, (PageW - 1920 * HelpScale) / 2, HeadHigh_ - HelpTop * HelpScale, 1920, 1080); helpBody.localScale = Vector3.one * HelpScale; HelpGo(helpAt, helpEntry, helpPart, true);
     }
 
     /// <summary>Only for checks: how many points of the screen one of 1080 is, in which Touch is measured.</summary>

@@ -55,7 +55,7 @@ public partial class Hud
         int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); Header(all, "chaptersback", "Story", () => Open(Back_("chapters")), !Standing && Art(now) != null);
 
         // The chapter to go on with: its name on a panel, and the one button of the page.
-        const float PlateW = 620, PlateH = 226, PlateX = 350 / Size - PlateW / 2, ButtonY = PageH - MainH - 40, PlateY = ButtonY - PlateH - 40; OnTap(Flat(At(all, PlateX, Finger, PlateW, PlateY + PlateH - Finger), Clear), () => Read(next)); var plate = At(all, PlateX, PlateY, PlateW, PlateH);
+        const float PlateW = 620, PlateH = 226, PlateX = 350 / Size - PlateW / 2; float ButtonY = PageH - MainH - Mathf.Max(40, EdgeB), PlateY = ButtonY - PlateH - 40; OnTap(Flat(At(all, PlateX, Finger, PlateW, PlateY + PlateH - Finger), Clear), () => Read(next)); var plate = At(all, PlateX, PlateY, PlateW, PlateH);
         Flat(At(plate, 0, 0, PlateW, PlateH), A(Color.white, .9f)).Round(28);
         Word(At(plate, 0, 14, PlateW, 52), Said("fight.first", Numbered(next)), 30, Fire, TextAnchor.MiddleCenter, true, false);
         Word(At(plate, 24, 72, PlateW - 48, 60), now.title, (int)Mathf.Min(44, 44 * (PlateW - 60) / Wide(now.title, 44)), Ink, TextAnchor.MiddleCenter, true, false);
@@ -99,7 +99,7 @@ public partial class Hud
     void ChapterPage()
     {
         Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen];
-        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 79, PageH - 169, "chaptercard", c.hero, art); } Header(all, "chapterback", Said("fight.first", Numbered(chosen)), () => Open("chapters"), !Standing && Art(c) != null);
+        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 40, PageH - 88 - EdgeB, "chaptercard", c.hero, art); } Header(all, "chapterback", Said("fight.first", Numbered(chosen)), () => Open("chapters"), !Standing && Art(c) != null);
         // The text on one soft panel, its name above it.
         const float high = PageH - MainH - 150, bar = 70, left = 56; float wide = Mathf.Clamp(PageW - 1090, 1240, 1760), from = PageW - 40 - wide, column = wide - 2 * left; const float top = bar + 34, room = high - top - 34;
         var r = At(all, from, 40, wide, high); Slide(r, 50); var paper = Flat(At(r, 0, 0, wide, high), A(Color.white, .92f)).Round(28);
@@ -120,9 +120,9 @@ public partial class Hud
         StoryRun.MarkRead(chosen);          // the whole chapter stands on this one page
 
         // On into the fight.
-        int fight = chosen; Orange(all, PageW - 40 - MainW, PageH - MainH - 40, true, "chapterfight", "Fight", () => ToFight(fight));
-        string rule = Rule_(chosen), says = Has(rule) ? Said(rule) : ""; float room_ = PageW - 40 - MainW - 30 - from; var fresh = Word(At(all, from, PageH - 176, room_, 96), says, 32, Ink, TextAnchor.MiddleLeft, true, false, true); while (fresh.preferredHeight > 96 && fresh.fontSize > 28) fresh.fontSize -= 1;          // what is new in this fight
-        Word(At(all, from, PageH - 78, room_, 44), Said("story.rounds", StoryRun.Rounds(chosen)), 28, Lead, TextAnchor.MiddleLeft, true, false);
+        int fight = chosen; Orange(all, PageW - 40 - MainW, PageH - MainH - Mathf.Max(40, EdgeB), true, "chapterfight", "Fight", () => ToFight(fight));
+        string rule = Rule_(chosen), says = Has(rule) ? Said(rule) : ""; float room_ = PageW - 40 - MainW - 30 - from; var fresh = Word(At(all, from, PageH - 140 - EdgeB, room_, 96), says, 32, Ink, TextAnchor.MiddleLeft, true, false, true); while (fresh.preferredHeight > 96 && fresh.fontSize > 28) fresh.fontSize -= 1;          // what is new in this fight
+        Word(At(all, from, PageH - 42 - EdgeB, room_, 44), Said("story.rounds", StoryRun.Rounds(chosen)), 28, Lead, TextAnchor.MiddleLeft, true, false);
     }
 
     /// <summary>The key of the line that says what is new in this fight. Where all enemies hunt one hero (chapter 7), "your healer" is only right if the healer is the one they hunt (Trial.Hunted).</summary>

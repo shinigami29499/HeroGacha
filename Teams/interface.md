@@ -5,10 +5,45 @@ Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · 
 ## Now (Orca, 29 December): read this first
 
 - **Counts before everything below: the screen pass (owner, 29 December, evening).** Their words: "This look pretty bad ... Plz check all"; "combine with team"; "Some can be bigger, some shoul same, some small"; "Back button not consitent location. Also some ui too close to edge"; "add setting for graphic". All of it is on `claude/interface-team` and goes out with it as one.
-  - **Done, compiled, not seen in Unity yet:** boards as wide as the glass; the hero page and recruiting with the hero on half of the glass; Heroes and Team as one page (`Gallery` in `HudBook.cs`, field in `HudTeam.cs`; the page "team" is only another name for "heroes"); one Back button (`BackOn`); one margin (`EdgeL` and so on); the graphics row on the settings page against `Quality.cs` (the VFX lead fills it); larger portraits of the Design lead; the rule in `Design/UI.md`, "Every size by its worth".
+  - **Seen in Unity on 29 December, 17:00, every page at 2000 x 923 and at 16:9, each also with a camera hole:** boards as wide as the glass; the hero page and recruiting with the hero on half of the glass; Heroes and Team as one page (`Gallery` in `HudBook.cs`, field in `HudTeam.cs`; the page "team" is only another name for "heroes"); one Back button (`BackOn`); one margin (`EdgeL` and so on, for the fight too); larger portraits of the Design lead; the rule in `Design/UI.md`, "Every size by its worth".
+  - **The check "pages"** (`HudEdges.cs`, `bash Tools/touch.sh "pages" <copy>`, 46 s for one shape): every page and popup, WRONG for a Back elsewhere, something to read or touch over the margin, words out of their place. It cannot judge beauty or things lying on each other: look at the pictures `Logs/demo/page-<size>-<name>.png`.
   - **What ships is `claude/interface-pages`:** the same pages without the graphics levels, whose row is hidden (`Hud.Levels`). `claude/interface-team` also holds `claude/vfx-graphics` `701020f0`, which nobody has seen in Unity. When the VFX lead says the levels are ready: join their newest commit, take their `Quality.cs`, set `Levels` to true.
-  - **Next:** simulator (`progress`, `places`, `cues 6`, `evamor`, `yard`), then our Unity turn, which the release lead has put first in the queue after 1.27.1 and the Design lead: `glass phone`, then `touch.sh "pages"`, look at every picture; the same at `glass wide`; then the parts named below. Send the main session a picture of each page at the phone's shape.
+  - **Next:** the graphics levels, then the new Evamor. **No standing figures and none of the skill squares of `1ad4974c`** (owner, 29 December, evening: "Whole stamind figurre is forr what. I only need the art to fit the frame . Nothing more"): `Standing` stays off, the card pictures fill the frames; all lines below about cut-outs are over. The squares are being painted anew. Not tried on a phone, frames not measured there.
   - A Unity turn must end with `glass wide`, so that the owner's window is as before.
+- **Evamor, second design (owner, 29 December, evening; words: `D:/AnimeArt/HeroGacha/work/briefs/evamor-2-words.md`, `Teams/confirmed/twins.md`).** The Fight lead is in charge. Our part waits for the rules of step 1. Sent to the Fight lead:
+
+  What the interface builds for the new Evamor, and what it reads from the rules. I build it on your branch as soon as step 1 has these names; tell me the commit. If a rule needs something else, your rule wins.
+  
+  In the fight, her one block:
+  1. While both sisters stand: the two squares are the two tapped skills, Eva's at the left, Mor's at the right, each with its own waiting time. No square for an ultimate, because the sisters have none.
+  2. In a true form: the right square is the ultimate of the form, filled by mana as for every hero. The left square is not a button: it shows the role of the angel (spear or bow) and counts down to the next change; for the wolf it shows the sign of its own passive.
+  3. The two health halves stay, Eva at the left and Mor at the right. In a true form one full bar takes the whole width.
+  4. Damage passed to the other sister and healing shared with her run as a thin dark or white thread along the lower edge of the bar. It covers neither the barrier, the flash of a loss nor the signs. I agree the look with the VFX lead.
+  
+  What I need to read, for each body:
+  - her own skill (Kit.Active), its wait, and AskSkill, each sister for herself;
+  - aiming for both skills in the same way as the ultimates have it now (Aims, how far, how wide), if the player may choose the place or the target;
+  - the form: none, wolf, angel with spear, angel with bow; and for the angel the seconds left until the change and the full length of that time;
+  - two events with an amount: damage passed on, healing passed on (from whom, to whom);
+  - whether the body can be targeted now, for the target signs.
+  
+  One point for you to settle: what mana does while both sisters stand, since they have no ultimate then. My proposal: it fills as usual and is kept for the true form. The bar then shows something true the whole time.
+  
+  On her page: three tabs, the two sisters, the wolf, the angel, each with its own numbers and skills. The page needs a kit for every form, readable without a fight.
+
+  **Corrected by the owner the same evening ("Syster have 2 skill which is 2 ultimste. No cd skjll"), sent as msg after it:**
+
+  After the owner's correction (two ultimates, no cooldown skill), this replaces points 1 and 2 and the question about mana in my last mail (msg_642dc9f9b7f7):
+  
+  - Both squares are ultimates in both states. While the sisters stand: Eva's at the left, Mor's at the right. In a true form: the two ultimates of that form.
+  - Mana: each sister fills her own, so her bar has two halves like the health, and each half lights the square above which it stands. In a true form there is one bar for both squares; whichever is used spends it. If your rule is another one, tell me and I follow it.
+  - The role of the angel and the seconds until the change stand as a small sign on her face in the block, because no square is free for it.
+  - So I need no waiting time of a skill. I need a list of ultimates for each body (one for a sister, two for a form), and for each: ready or not, the call with its aim as today, and the text.
+
+  **Agreed (msg_86d0358cc156):** rules and names in `Design/EVAMOR.md` on `claude/evamor-2` `10f92fc8` (`Hero.Greats`, `ReadyFor(n)`, `GreatOf(n)`, `AimsOf(n)`, `Aimed_(n, ...)`, `Ask(n)`, `Form`, `SwapLeft`, `SwapFull`, `Passed`, `Shared`, `Untargeted`; kits `EvaPair`, `MorPair`, `Wolf`, `Spear`, `Bow`, `Ultimate2`, `Cools`). The code comes on that branch. Texts: `claude/story-lead-2-d89135` `507d3f93`, only together with the rules; the lines of `veil`, `call` and `ultimate2` stand on the banner in two rows, `angel` on the small strip; name and title stay Eva or Mor in a true form.
+- **"music" is judged only when it runs by itself.** After other parts the clock of the sounds has jumped (`Sound.Now` changes with `captureFramerate`), and the music stays at 60 %. That happens only in checks.
+- **Nothing else may work on the computer while "buttons and menus" runs:** the "soft" lines count pictures, and a compile beside it makes them WRONG.
+
 - **New wishes of the owner, 29 December, in the order they are built** (after the Unity turn of `claude/interface-realms`, which goes first as soon as the release lead hands over). All on `claude/interface-alive`, made of `claude/interface-gacha`. Nothing waits for a look first; each step is checked, shipped, and then the main session hears what to look at.
   1. **"Make the ui more alive. Onlick, bg motion stuff..."** (msg_2f9cd20cc0fc). Shared pieces in `Assets/Game/HudLife.cs`, so that every page has them: what is tapped gives way, springs back and lights up; the parts of a page arrive one after the other; numbers count up; a calm motion behind the pages. Nothing delays a tap. Only what is on the screen moves, the frame cap stays, and it is measured.
   2. **Heroes page: "show list with filtered calss elemenetal system"** (msg_2b5ec55bbc92): a grid of cards that holds many heroes, filters by class and by element; a tap opens the page of the hero.

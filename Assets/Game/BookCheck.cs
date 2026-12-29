@@ -213,7 +213,7 @@ public static class BookCheck
             e.position = Vector2.Lerp(from, to, .1f); ExecuteEvents.Execute(on, e, ExecuteEvents.beginDragHandler); for (int i = 2; i <= 10; i++) { e.position = Vector2.Lerp(from, to, i / 10f); ExecuteEvents.Execute(on, e, ExecuteEvents.dragHandler); yield return null; }
             if (!letGo) { yield return null; yield return null; yield return shot("team-drag"); } if (on) { ExecuteEvents.Execute(on, e, ExecuteEvents.pointerUpHandler); ExecuteEvents.Execute(on, e, ExecuteEvents.endDragHandler); } yield return Calm(); log.WriteLine($"team, {what} dragged: {Now()} {Say(Now() == then)}");
         }
-        yield return Drag("card3", Hud.Where("column1"), "Warrior:1 Warrior:2 Warrior:1 Assassin:1 Healer:3", false);          // the middle of the full column is a hero: the two change places
+        yield return Drag("card3", Hud.Where("card1"), "Warrior:1 Warrior:2 Warrior:1 Assassin:1 Healer:3", false);          // the middle of the full column is a hero: the two change places
         yield return Drag("card4", Hud.Where("card0"), "Warrior:1 Warrior:2 Warrior:1 Assassin:1 Healer:3"); yield return shot("team-refused");          // a healer never stands in front
         yield return Drag("card1", new Vector2(Screen.width * .5f, 4), "Warrior:1 :0 Warrior:1 Assassin:1 Healer:3"); s = touch("column2"); yield return null; s += ", " + touch("heroWarrior"); yield return Calm(); log.WriteLine($"team, {s} into the empty place: {Now()} {Say(Progress.Team[1] == Job.Warrior && Hud.Page == "heroes")}"); yield return shot("team-changed");
         Hud.Open("home"); yield return Calm(); log.WriteLine($"team, the field is gone with its page {Say(!GameObject.Find("Team field"))}"); Progress.Team = before; Formation.Restore(stood);
