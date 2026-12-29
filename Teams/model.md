@@ -3,9 +3,22 @@
 
 ## Open tasks, 30 December 2026
 
-- **Nashira's new body:** planned, not begun, no holder. Plan and measures: [work/nashira-model.md](work/nashira-model.md). A fresh Model lead builds it.
+- **Nashira's new body:** built and exported on the branch `worktree-agent-a1986594e33fedbe9`, not merged. Open: the Design lead's word on her face, her cloth with the Motion lead, a look in Unity. Section below.
 - **Silver soldiers:** delivered to the Soldiers lead, branch `claude/silver-soldiers-model` (`efffbf6d`, `190af0f1` with the longer spear). Seen in Blender only.
 - **Severine's face:** rejected by the owner; new face after the Design lead's graded comparison. The step on the cheeks belongs to it.
+
+## 30 December 2026: Nashira, the dark mage, new body after her sheet.
+
+- **Where:** `Tools/make_nashira.py`, `Tools/nashira_parts.py`, entries `nashira` in `paint_eyes.py` and `paint_face.py`; branch `worktree-agent-a1986594e33fedbe9`, no push. Log and plan: `Teams/work/nashira-model.md`. Her sheet: `D:/AnimeArt/HeroGacha/mage/sheet-2026-12-30/body.png`.
+- **State:** NUMBERS_HERE Exported to `Assets/Nashira` with the same file names; the old `.meta` files are kept.
+- **Do not merge it before the Design lead has accepted her face.** The owner rejected Severine's face after her export, so the export is a commit of its own and can be left out.
+- **Changed against the sheet, on purpose:** the fringe ends above the upper eyelids instead of on them, because from the camera of the fight it hid the far eye. The clothes cover as much as on the sheet: collar, sleeves to the wrists, opaque tights, ankle boots, shorts under the skirt.
+- **Simpler than the sheet:** the silver curls at the hems are plain bows, the belt is straight where the sheet crosses two layers, the cape has fewer deep folds behind, the butterfly has no pale pattern in its wings, the crescent has no engraving.
+- **Bones:** `Cloth_Skirt_0..9_0..3` is one closed ring that moves both skirts, as on Lielle, so `Cloth.cs` must not take her for an open coat any more. `Cloth_Cloak_0..6_0..3`, `Cloth_SleeveL/R_0..2_0..2`, `Hair_tail_0`, `Hair_tail_L/M/R_0..3`, `Hair_lock_front0..3_0..1`, `Hair_lock_longL/R_0..2`, `Ribbon_neckL/R_0..1`, `Ribbon_armL/R_0..1_0..1`, `Ribbon_lily_0..1_0..1`. `build 2` stands in `bones.txt`. The log of the build prints the thickness of the legs (`THICK`).
+- **For Unity:** `palette.png` is 2048 x 2048, because the night sky inside the cape is painted into its upper right corner; `Vrm.cs` sets every picture of a hero to 1024 on import, so the thin lines between the stars arrive at half their size; look at them in Unity and allow 2048 for this one picture if they break up. She has no `Heroine("Assets/Nashira", ...)` line in `Setup.cs` and no fighter yet.
+- **Shared now:** `ears_back()` and `thickness()` moved from `make_severine.py` to `hero_face.py`, `flower()` from `lielle_parts.py` to `hero_dress.py`, without a change. Lielle and Severine have not been built again since; do that once before their next export.
+- **Learned:** a fringe of separate locks looks like fingers, one closed piece with drawn locks does not; strands must start within two degrees of the pole of the head, or a round disc shows at the crown from above; `round_chin()` can leave a needle-thin triangle on a cheek that draws a dark mark, `close_needles()` in `make_nashira.py` joins its corners (pressing it flat does not help).
+- **Draft without Blender:** `python Tools/drafts/nashira.py . <out.jpg> round|two|head|parts|down`; "down" lowers both arms.
 
 ## 30 December 2026: Severine, the tank with the black katana. Newest work, read this first.
 
