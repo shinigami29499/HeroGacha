@@ -28,7 +28,7 @@ public partial class Hud
         for (int i = 0; i < told.Count; i++)
         {
             int n = i; var s = told[i]; bool on = i == skillAt; var r = At(all, 60, Top + i * Step, RowW, High); places["skill" + i] = r;
-            Flat(At(r, 0, 5, RowW, High), new Color(.1f, .1f, .18f, .22f)).Cut(18).Soft(16); Flat(At(r, 0, 0, RowW, High), on ? Ink : Color.white).Cut(18); if (on) Flat(At(r, 0, 24, 8, High - 48), Fire);
+            if (on) { Flat(At(r, 0, 5, RowW, High), new Color(.1f, .1f, .18f, .3f)).Round(26).Soft(20); Flat(At(r, 0, 0, RowW, High), Ink).Round(26); }
             SkillTile(r, 22, 24, 120, k, s);
             var (rows, size) = Named(s.name, 31, RowW - 182); float y = (High - rows.Count * size * 1.14f - 30) / 2; foreach (string part in rows) { Word(At(r, 162, y, RowW - 182, size * 1.14f), part, (int)size, on ? Color.white : Ink, thick: true, dark: false); y += size * 1.14f; }
             string kind = Kind(k, s); Word(At(r, 162, y + 4, RowW - 182, 26), kind, (int)Mathf.Min(21, 21 * (RowW - 182) / Wide(kind, 21)), on ? Pale : Lead, thick: true, dark: false);
@@ -37,8 +37,8 @@ public partial class Hud
 
         // The chosen one on the dark card its colours are made for.
         const float W = 1348, H = 4 * Step + High, Side = 36, Pic = 360, Left = 684, Words = 790; var card = At(all, 532, Top, W, H); var it = told[skillAt]; bool great = it == k.Ultimate;
-        Flat(At(card, 0, 8, W, H), new Color(.1f, .1f, .18f, .4f)).Cut(24).Soft(34); Flat(At(card, 0, 0, W, H), Deep).Cut(24); Flat(At(card, 0, 0, W, H), great ? Gold : it.auto ? Sky : A(White, .5f)).Cut(24).Line(3);
-        SkillTile(card, Side, Side, Pic, k, it); Flat(At(card, Side, Side, Pic, Pic), A(White, .9f)).Cut(10).Line(3);
+        Flat(At(card, 0, 8, W, H), new Color(.1f, .1f, .18f, .4f)).Cut(24).Soft(34); Flat(At(card, 0, 0, W, H), Deep).Cut(24);
+        SkillTile(card, Side, Side, Pic, k, it); 
         const float Beside = Side + Pic + 24, Narrow = SmallW; var spots = new List<string>();
         var (name, big) = Named(it.name, 52, Narrow); float down = Side - 6; foreach (string part in name) { Word(At(card, Beside, down, Narrow, big * 1.14f), part, (int)big, great ? new Color(1, .784f, .31f) : White, thick: true, dark: false); down += big * 1.14f; }
         string sort = Kind(k, it); Word(At(card, Beside, down + 8, Narrow, 32), sort, (int)Mathf.Min(25, 25 * Narrow / Wide(sort, 25)), great ? Glossary.Burn : Glossary.Event, thick: true, dark: false); down += 56;
@@ -73,8 +73,8 @@ public partial class Hud
     void SkillTile(RectTransform on, float x, float y, float s, Kit k, Skill skill, string page = "skill")
     {
         var r = At(on, x, y, s, s); int i = Array.IndexOf(k.skills, skill);
-        if (i >= 0) { Late(page, Draw(r, null, new Rect(0, 0, 1, 1), Color.white).Cut(10), k, "skill" + i, () => OldSkill(skill, 1)); return; }
-        var e = Element(k); bool light = e.sign == "light"; Flat(r, light ? new Color(.97f, .82f, .47f) : e.sign == "water" ? e.strip : new Color(.94f, .478f, .11f)).Cut(10); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
+        if (i >= 0) { Late(page, Draw(r, null, new Rect(0, 0, 1, 1), Color.white).Round(s > 200 ? 30 : 26), k, "skill" + i, () => OldSkill(skill, 1)); return; }
+        var e = Element(k); bool light = e.sign == "light"; Flat(r, light ? new Color(.97f, .82f, .47f) : e.sign == "water" ? e.strip : new Color(.94f, .478f, .11f)).Round(26); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
     }
 
     /// <summary>A name in one row or more, broken between words, as large as the longest word allows.</summary>

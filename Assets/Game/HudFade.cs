@@ -69,7 +69,7 @@ public partial class Hud
     void LateUpdate()
     {
         if (mist > 0) { mist = Mathf.MoveTowards(mist, 0, Tick / Turning); Thin(); if (mist <= 0 && stale) { stale = false; Change(); } }
-        Slides(); Climbs(); Speak(); Roll(); Loops(); bool covered = false; float step = Tick / (open == "hero" ? Soft * 1.3f : Soft); int now = Array.IndexOf(Order, open);
+        Slides(); Climbs(); Grows(); Speak(); Roll(); Loops(); bool covered = false; float step = Tick / (open == "hero" ? Soft * 1.3f : Soft); int now = Array.IndexOf(Order, open);
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; if (l.share <= 0 && !Mine(l)) { if (l.root.gameObject.activeSelf || l.going) Away(l); continue; }

@@ -72,7 +72,8 @@ raise.top = This hero is at the highest level.
 raise.coins = You do not have enough coins.
 raise.books = You do not have enough training books.
 
-heroes.none = No hero matches.
+heroes.none = No hero matches your filters.
+power = Power
 members = Your team
 members.button = Choose heroes
 members.empty = Empty

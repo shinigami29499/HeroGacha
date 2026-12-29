@@ -38,6 +38,20 @@ public partial class Hud
         }
     }
 
+    readonly List<(RectTransform at, CanvasGroup fade, float since)> growing = new(); const float GrowTime = .2f;
+    /// <summary>A note grows out of the thing it belongs to. from: that place in shares of its own size, from its lower left corner.</summary>
+    void Grow(RectTransform r, Vector2 from)
+    {
+        var size = r.rect.size; r.anchoredPosition += new Vector2((from.x - r.pivot.x) * size.x, (from.y - r.pivot.y) * size.y); r.pivot = from; var fade = r.gameObject.AddComponent<CanvasGroup>(); fade.alpha = 0; r.localScale = Vector3.one * .7f; growing.Add((r, fade, 0));
+    }
+    void Grows()
+    {
+        for (int i = growing.Count - 1; i >= 0; i--)
+        {
+            var (at, fade, since) = growing[i]; if (!at) { growing.RemoveAt(i); continue; } since += Tick; float t = Mathf.Clamp01(since / GrowTime), left = 1 - t; fade.alpha = Mathf.Clamp01(t * 2); at.localScale = Vector3.one * (1 - .3f * left * left * left + .035f * Mathf.Sin(t * Mathf.PI) * t); if (t >= 1) growing.RemoveAt(i); else growing[i] = (at, fade, since);
+        }
+    }
+
     // ---------------------------------------------------------------- numbers that count
 
     readonly List<(Text at, float from, float to, float since, Func<float, string> say)> climbs = new(); const float ClimbTime = .6f;
@@ -61,7 +75,7 @@ public partial class Hud
     void Air(RectTransform page, Color tone, int many, bool up) { var m = Whole(page, "Air").gameObject.AddComponent<Motes>(); m.Begin(((RectTransform)pages).rect.size, tone, many, up); }
 
     /// <summary>Whether anything here still moves to its place. The motion behind the pages does not count.</summary>
-    bool Settling => comings.Count > 0 || climbs.Count > 0;
+    bool Settling => comings.Count > 0 || climbs.Count > 0 || growing.Count > 0;
 }
 
 /// <summary>Specks of light, petals or embers behind a page: one small net on a sheet of its own, so that nothing else is put together anew while they drift. Two layers, the farther one small, slow and faint.</summary>

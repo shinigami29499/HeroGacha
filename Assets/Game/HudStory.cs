@@ -31,22 +31,21 @@ public partial class Hud
         for (int i = 0; i < 2; i++)
         {
             bool story = i == 1, on = inStory == story; var r = At(all, x + i * (w + 8), y, w, 64); places["herotab" + i] = r;
-            Flat(r, on ? Ink : Color.white).Cut(12); if (on) Flat(At(r, 30, 55, w - 60, 5), Fire);
-            Word(At(r, 0, 0, w, 64), story ? "Story" : "Skills", 28, on ? Color.white : Ink, TextAnchor.MiddleCenter, true, false);
+            string word = story ? "Story" : "Skills"; Word(At(r, 0, 0, w, 64), word, 32, on ? White : Dim, TextAnchor.MiddleLeft, true); if (on) Flat(At(r, 0, 60, Wide(word, 32) + 6, 5), Fire).Capsule(2.5f);
             var tap = At(r, 0, (64 - Finger) / 2, w, Finger); places["herotabarea" + i] = tap; OnTap(Flat(tap, Clear), () => { if (inStory == story) return; inStory = story; Open("hero"); });
         }
     }
 
     void StoryPanel(RectTransform all, Story s)
     {
-        const float wide = SideW, high = SideH - 84, pad = 48, inner = wide - 2 * pad;
-        var r = At(all, 0, 84, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16);
+        const float wide = SideW, high = SideH - 84, pad = 2, inner = wide - 2 * pad;
+        var r = At(all, 0, 84, wide, high);
         // The largest letters with which all of it fits.
-        var told = new List<(Text text, bool head)>(); foreach (var (head, text) in s.parts) { Line(head, new Color(.76f, .34f, .10f), true); Line(text, Ink, false); }
-        for (int size = 38; ; size -= 2)
+        var told = new List<(Text text, bool head)>(); foreach (var (head, text) in s.parts) { Line(head, Gold, true); Line(text, White, false); }
+        for (int size = 34; ; size -= 2)
         {
             float at = 40; foreach (var (t, head) in told) { t.fontSize = head ? size - 4 : size; float tall = t.preferredHeight; var on = t.rectTransform; on.anchoredPosition = new Vector2(pad, -at); on.sizeDelta = new Vector2(inner, tall); at += tall + (head ? 8 : size); }
-            storyOver = at - size - (high - 24); if (storyOver <= 0 || size <= 28) break;
+            storyOver = at - size - (high - 24); if (storyOver <= 0 || size <= 26) break;
         }
 
         void Line(string text, Color color, bool head) { var t = Word(At(r, pad, 0, inner, 40), text, 38, color, TextAnchor.UpperLeft, head, false, true); t.lineSpacing = 1.1f; told.Add((t, head)); }
