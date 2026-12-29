@@ -1,3 +1,8 @@
+# 30 1.26.3 2026-12-29
+## Heroes
+- Every player now has Lin, Celestia and Lielle. Add them to your team with Choose heroes on the Team page.
+- Lin, Lielle and Celestia: each now leaves her own trail on quick moves: embers, water drops, or light and petals.
+
 # 29 1.26.2 2026-12-29
 ## Screens
 - Text, buttons and bars are now smaller, in menus and in fights, so you see more of the picture.
