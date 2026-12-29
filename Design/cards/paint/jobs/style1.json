@@ -1,0 +1,53 @@
+[
+ {
+  "name": "sty-lin",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, toned, very long hair, scarlet red hair, hair flowing, single long braid over shoulder, loose bangs, amber eyes, yellow eyes, narrow eyes, serious, calm, closed mouth, shaded face, looking at viewer, black sleeveless shirt, high collar, gold trim, brown leather corset, belt buckles, leather harness, brown leather bracers, long red coat skirt, layered skirt, high-low skirt, open front, gold embroidered trim, scalloped trim, red tassels, black shorts, black thigh wraps, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, pale red background, light background, plain background, medium breasts, clenched fists, fighting stance, one fist raised in front, fire ribbon swirling around her, thin fire ribbon, few embers, cowboy shot",
+  "seeds": [
+   24
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, sword, weapon, holding weapon, gloves, armor, smile, halo, staff, multiple braids, twin braids, horns, animal ears, red eyes, angry, fire background, burning background, black background, dark background, dark skin, armor, shoulder armor, pants, explosion, smoke",
+  "share": [
+   1,
+   0.6
+  ]
+ },
+ {
+  "name": "sty-nashira",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, long hair, wavy hair, pink hair, light pink bangs, gradient hair, dark purple hair ends, violet eyes, narrow eyes, confident smile, closed mouth, shaded face, head tilt, looking at viewer, small curved silver horns, crescent moon horns, pink butterfly on head, black long coat, constellation print, high collar, silver trim, crossed brown belts, star buckle, dark purple cloak, hood down, starry sky print inside cloak, silver bracers, layered clothes, small dark star with purple rim above finger, thin circle of stars behind her, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, muted purple background, plain background, medium breasts, one arm raised, index finger pointing up, other hand holding cloak open, cowboy shot",
+  "seeds": [
+   24
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, sword, weapon, staff, wand, halo, wings, animal ears, tail, hood up, black horns, large horns, single horn, magenta, neon colors, glowing eyes, white gloves, black gloves, dark skin, glowing cloak",
+  "share": [
+   1,
+   0.6
+  ]
+ },
+ {
+  "name": "sty-celestia",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, gentle smile, hopeful, closed mouth, shaded face, head tilt, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, gold embroidery, navy blue wide belt, gold tassels, layered long skirt, golden halo behind head, glowing white lily, white petals, , backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, pale gold background, medium breasts, holding long staff, staff with golden ring on top, crystal inside ring, other hand open palm up, flower floating above hand, cowboy shot",
+  "seeds": [
+   24
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, two staffs, sword, lantern, short hair, wings, evil smile, animal ears, black hair, dark hair, brown hair, cross, crucifix, nun, veil",
+  "share": [
+   1,
+   0.6
+  ]
+ }
+]

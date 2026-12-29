@@ -1,6 +1,8 @@
 # Evamor: the sisters Eva and Mor. Card, body sheet, weapons
 
-**New card, 29 December 2026, 09:13:** `waiting/card-evamor.png`, beside the other heroes `waiting/all-five-cards.jpg`. Closer, cut under the knees, plain soft silver grey, clean lines and flat shading. Faces, hair, clothes, weapons and poses as on the third sheet; both are clearly grown women. Drawn by Nano Banana 2.1 in Google Flow, 0 credits, because Nano Banana 3 had reached its usage limit (owner: "If refuse on banana 3 use banana 2.1"). Files, prompts and `card.py`: `D:\AnimeArt\HeroGacha\cards-redraw-2026-12-29\`. The owner has not judged it yet; the body sheet below still holds.
+**Newest card, 29 December 2026, 11:53:** `waiting/mark-evamor.png`, in one row with the others `waiting/five-new.jpg`. Painted on our own PC in Lielle's style, in the owner's outfit (owner: "Eva twin art need to use my given outfit. Shorter long dress. So motion team dont suffer"; a draft with a long gown and a corset is thrown away). Eva's head is on the mark, Mor stands behind her with a finger at her faint smile. Eva's sword still has a formed guard; the owner has not judged this card yet.
+
+**The card before, 29 December 2026, 09:13:** `waiting/card-evamor.png`, beside the other heroes `waiting/all-five-cards.jpg`. Closer, cut under the knees, plain soft silver grey, clean lines and flat shading. Faces, hair, clothes, weapons and poses as on the third sheet; both are clearly grown women. Drawn by Nano Banana 2.1 in Google Flow, 0 credits, because Nano Banana 3 had reached its usage limit (owner: "If refuse on banana 3 use banana 2.1"). Files, prompts and `card.py`: `D:\AnimeArt\HeroGacha\cards-redraw-2026-12-29\`. The owner has not judged it yet; the body sheet below still holds.
 
 Eva is the black one, the older sister, life; Mor is the white one, the younger sister, death. The owner's words, the rules and the look: `Teams/confirmed/twins.md`, first block.
 

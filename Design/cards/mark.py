@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 HERE = pathlib.Path(__file__).parent
 CARD = 720, 1008; EYES = 360, 264; HEAD = 214; OFF = 4          # the card; the middle between the eyes; hair to chin; so many pixels a head may be off
-HEROES = json.loads((HERE / 'mark.json').read_text())            # hero: file, left, right (eyes), top, chin, iris (hue from, to in degrees; null for closed eyes)
+HEROES = json.loads((HERE / 'mark.json').read_text())            # hero: file, left, right (eyes), top, chin, iris (hue from, to in degrees; null for closed eyes; least: how strong the colour must be)
 
 def measures(h):
     (ax, ay), (bx, by) = h['left'], h['right']; return ((ax + bx) / 2, (ay + by) / 2), h['chin'] - h['top']
@@ -20,18 +20,20 @@ def cut(h):
     if l < 0 or t < 0 or r > p.width + .5 or b > p.height + .5: raise SystemExit(f"{h['file']}: too little room round the head: {l:.0f} {t:.0f} {p.width - r:.0f} {p.height - b:.0f}")
     return p.resize(CARD, Image.LANCZOS, box=(l, t, min(r, p.width), min(b, p.height))), s
 
-def irises(p, hue):
+def irises(p, hue, least=70):
     """The two largest patches of the iris colour in the field where the eyes must be; the middle of each."""
-    x0, y0 = EYES[0] - 90, EYES[1] - 60; a = np.asarray(p.crop((x0, y0, x0 + 180, y0 + 120)).convert('HSV'), float)
-    h = a[..., 0] * 360 / 255; lo, hi = hue; on = ((h >= lo) & (h <= hi) if lo < hi else (h >= lo) | (h <= hi)) & (a[..., 1] > 70) & (a[..., 2] > 60)
+    x0, y0 = EYES[0] - 90, EYES[1] - 45; a = np.asarray(p.crop((x0, y0, x0 + 180, y0 + 90)).convert('HSV'), float)
+    h = a[..., 0] * 360 / 255; lo, hi = hue; on = ((h >= lo) & (h <= hi) if lo < hi else (h >= lo) | (h <= hi)) & (a[..., 1] > least) & (a[..., 2] > 60)
     left = on.copy(); found = []
-    while left.any() and len(found) < 40:
+    while left.any() and len(found) < 400:
         todo = [tuple(np.argwhere(left)[0])]; left[todo[0]] = False; patch = []
         while todo:
             y, x = todo.pop(); patch.append((x, y))
             for v, u in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
-                if 0 <= v < 120 and 0 <= u < 180 and left[v, u]: left[v, u] = False; todo.append((v, u))
-        q = np.array(patch); found.append((len(q), x0 + (q[:, 0].min() + q[:, 0].max()) / 2, y0 + (q[:, 1].min() + q[:, 1].max()) / 2))
+                if 0 <= v < 90 and 0 <= u < 180 and left[v, u]: left[v, u] = False; todo.append((v, u))
+        q = np.array(patch); (l, t), (r, b) = q.min(0), q.max(0)
+        if r - l > 26 or b - t > 26 or l == 0 or t == 0 or r == 179 or b == 89: continue          # too big for an iris, or cut by the field: hair, neck, cloth
+        found.append((len(q), x0 + (q[:, 0].min() + q[:, 0].max()) / 2, y0 + (q[:, 1].min() + q[:, 1].max()) / 2))
     return sorted(sorted(found)[-2:], key=lambda f: f[1])
 
 def lines(p):
@@ -48,7 +50,7 @@ if __name__ == '__main__':
         for n, h in HEROES.items():
             p = Image.open(out / f'mark-{n}.png').convert('RGB')
             if not h['iris']: print(f'{n}: eyes closed, look at the guide'); continue
-            e = irises(p, h['iris'])
+            e = irises(p, h['iris'], h.get('least', 70))
             if len(e) < 2: print(f'{n}: eyes not found'); bad += 1; continue
             dx, dy = (e[0][1] + e[1][1]) / 2 - EYES[0], (e[0][2] + e[1][2]) / 2 - EYES[1]; ok = math.hypot(dx, dy) <= OFF; bad += not ok; print(f"{n}: {dx:+.1f} across, {dy:+.1f} down {'ok' if ok else 'OFF'}")
         sys.exit(bad)

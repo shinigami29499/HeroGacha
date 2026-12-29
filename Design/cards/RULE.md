@@ -35,20 +35,35 @@ The standard is the first picture of the owner's sheet, `D:\AnimeArt\HeroGacha\r
 
 ## 3. How a card is made
 
-1. **Local base.** `D:\AnimeArt\HeroGacha\cards-xl\paint_cards.py`, one job file for each hero in `cards-xl\jobs`. The style words, the settings and both passes stay as in the first picture; only the words about the hero change. Needs the heavy lock.
-2. **Mending in Google Flow**, 0 credits, only a spot: a hand, a weapon, a costume piece, a wider rim. The spot is laid back with a mask, so that line, shading and colour of the local picture stay. Banana keeps the style of the picture it starts from; from words or side pictures alone it falls back into its own thick line (tried on 29 December with Lin and Celestia).
-3. **Measure, cut, check** with `mark.py`.
-4. Nothing goes into the game before the owner has seen it.
+Everything is painted on our own PC, in `D:\AnimeArt\HeroGacha\cards-xl`; needs the heavy lock.
 
-**Fixed settings:** Animagine XL 4.0, EulerAncestral, 28 steps, guidance 5.5, second pass 1.5 times larger with strength 0.4, the quality words and the list of unwanted things in `paint.py`.
+1. **Beside Lielle.** `paint_style.py` paints the hero and the first Lielle picture (seed 24) at the same time; while painting, the hero also looks at her picture and takes over line, shading and the richness of the cloth (the published StyleAligned method; nothing downloaded, nothing trained). `share` says how much: 0.45 to 0.6. At 1.0 the hero also takes over her white.
+2. **Own colours and the place of the head.** The first result has the right drawing but too much of Lielle's colour. A small script (`lin_start.py`, `nashira_start.py`, `celestia_start.py`, `evamor_outfit.py`) gives cloth, hair and ground their own colours, puts missing things in roughly (horns, staff, rose) and sets the head to the mark. Step 1 is then painted again from that picture, strength 0.5 to 0.65.
+3. **Small repairs** (`lin_fix.py`, `nashira_fix.py`, `celestia_fix.py`, `evamor_fix.py`), a face alone with `paint_part.py`.
+4. **Fine pass**, 1.5 times larger, strength 0.33 to 0.4 (`paint_over.py`), then `finish.py`. The big originals are `lin.png`, `celestia.png`, `lielle.png`, `nashira.png`, `evamor.png`.
+5. **Measure, cut, check** with `mark.py`, and look at every face enlarged.
+6. Google Flow only mends a spot, laid back with a mask. Banana keeps the style of the picture it starts from; from words alone it falls back into its own thick line.
+7. Nothing goes into the game before the owner has seen it.
 
-**Fixed style words:** backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background; shaded face; "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head" at the start, "cowboy shot" at the end.
+**The clothes are the ones the owner gave.** Compare them piece by piece with the hero's sheet before a picture is shown. No long gowns or trains that the sheet does not have: the motion team has to move them (owner, 29 December 2026: "Eva twin art need to use my given outfit. Shorter long dress. So motion team dont suffer").
+
+**Celestia's face** is open and bright: no face shadow, open round eyes, a soft smile (owner on the old one: "weird face"). The words "shaded face" stay out of her pictures.
+
+**Fixed settings:** Animagine XL 4.0, EulerAncestral, 28 steps, guidance 5.5, the quality words and the list of unwanted things in `paint.py`.
+
+**Fixed style words:** backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background; "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head" at the start, "cowboy shot" at the end.
 
 ## 4. Recipes of the chosen pictures
 
-| Hero | Base | Mended |
-|---|---|---|
-| Lielle | `rapier/jobs/drafts2.json`, job `rapier2-hush`, seed 24, 832 x 1472, second pass 1.5 | rim and rapier in Flow with Nano Banana 2.1; `cards-xl/lielle_big.py`, `lielle_hilt.py` |
+All seeds are 24. The job files with the full words are in `cards-xl\jobs`.
+
+| Hero | Beside Lielle | From the own colours | Fine pass |
+|---|---|---|---|
+| Lielle | the first picture itself: `rapier/jobs/drafts2.json`, `rapier2-hush`, 832 x 1472 | | 1.5; rim and rapier in Flow with Nano Banana 2.1 (`lielle_big.py`, `lielle_hilt.py`) |
+| Lin | `style1.json`, share 0.6 | `style4.json`, share 0.6, strength 0.5 | `fine-lin.json`, 0.4 |
+| Celestia | `style1.json`, share 0.6 | `style7.json`, share 0.5, strength 0.65 | face: `face-celestia.json`, 0.6; then `fine-all.json`, 0.33 |
+| Nashira | `style1.json`, share 0.6 | `style6.json`, share 0.5, strength 0.65 | `fine-nashira.json`, 0.4 |
+| Evamor | starts from `waiting/card-evamor.png`, which has the owner's outfit | `style10.json`, share 0.45, strength 0.5 | `fine-evamor.json`, 0.33 |
 
 ## 5. The standing drawing for the hero page
 
@@ -56,7 +71,7 @@ Owner, 29 December 2026: "Art card look bad whn cut out to plcae in hero". A car
 
 - **A drawing of its own** from the same recipe: the whole figure from the hair to the boots, room on every side, nothing cut off.
 - **No effects** in the figure or at the edge: no fire, water, halo, petals or glow. If one is wanted, it is a separate layer.
-- **Plain green ground**, because no hero wears green. Jobs: `D:\AnimeArt\HeroGacha\cards-xl\jobs\stand.json`.
+- **Plain green ground**, because no hero wears green. The first try with words alone (`stand1.json`) gave Lielle a long train and dark legs; the standing drawings start from a picture that already has the right clothes, like the cards.
 - **Cut** with `cards-xl\cut_stand.py`: it measures how much of the green shines through each pixel and takes that share out, also between the strands.
 - **One canvas for all**, 1100 x 2300: middle between the eyes at x 550, y 332, head 270 high.
 - **Look before handing over:** the script lays the figure on dark and on light, shows four places of the edge enlarged, and counts green pixels that are left.

@@ -1,0 +1,22 @@
+[
+ {
+  "name": "sty-evo",
+  "start": "evamor-outfit",
+  "share": [
+   0.45
+  ],
+  "much": [
+   0.5,
+   0.62
+  ],
+  "seeds": [
+   24
+  ],
+  "size": [
+   832,
+   1472
+  ],
+  "prompt": "2girls, sisters, original, mature female, adult, slender, small head, girl in front, black hair, long wavy hair, brown eyes, serious, closed mouth, black dress, dark brown dress, sleeveless knee-length dress, simple loose dress, thin shoulder straps, frilled neckline, black bow on chest, black bows on skirt, single ruffled hem, frilled arm bands, bare legs, one arm outstretched, open hand, ring of water around hand, protective, holding sword of white light, girl behind, silver white hair, long hair, purple eyes, faint smile, finger to mouth, white dress, white sleeveless knee-length dress, black bow on chest, white pantyhose, white frilled headband, black hair bows, bow made of black smoke, medium breasts, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, light gray background, plain background, cowboy shot",
+  "negative": "chibi, big head, thick outlines, painterly, large breasts, huge breasts, open clothes, maid, apron, wings, halo, corset, lace-up, long dress, gown, floor-length dress, high-low skirt, tiered skirt, layered skirt, collar, choker, white shirt, see-through, pattern background, 1girl, 3girls, extra arms, hand on hip"
+ }
+]
