@@ -1,13 +1,13 @@
-"""frost.py <worktree> <out.jpg> [round|two|head|axe]   The frost warrior without Blender: arms out, light from TONE, Lin's finished face as a stand-in. Only for finding mistakes early; about half a minute a sheet, run the sheets side by side."""
+"""isveig.py <worktree> <out.jpg> [round|two|head|axe]   Isveig without Blender: arms out, light from TONE, Lin's finished face as a stand-in. Only for finding mistakes early; about half a minute a sheet, run the sheets side by side."""
 import sys, ast
-R, OUT = sys.argv[1:3]; WHICH = (sys.argv[3:] or ["round"])[0]; src = open(R + "/Tools/drafts/lin.py", encoding="utf-8").read(); sys.argv = ["lin.py", R, "frost", OUT, WHICH]
+R, OUT = sys.argv[1:3]; WHICH = (sys.argv[3:] or ["round"])[0]; src = open(R + "/Tools/drafts/lin.py", encoding="utf-8").read(); sys.argv = ["lin.py", R, "isveig", OUT, WHICH]
 exec(src[:src.index('take("make_red.py", "SPOT TRUNK')])
-take("make_frost.py", "SHADED COLOURS NAMES TRUNK Z around front SASHTOP HEM sash SASHU PARTING FRINGE KNOTS LONG LOCKS SIDE CURL DRAKE GRIP PX FIST RING_ CHAINLONG CHAIN CHARM".split())
-for n in ast.parse(open(f"{here}/make_frost.py", encoding="utf-8").read()).body:
-    if isinstance(n, ast.For) and "SIDE[k]" in ast.unparse(n): exec(compile(ast.Module([n], []), "make_frost.py", "exec"), G)
+take("make_isveig.py", "SHADED COLOURS NAMES TRUNK Z around front SASHTOP HEM sash SASHU PARTING FRINGE KNOTS LONG LOCKS SIDE CURL DRAKE GRIP PX FIST RING_ CHAINLONG CHAIN CHARM".split())
+for n in ast.parse(open(f"{here}/make_isveig.py", encoding="utf-8").read()).body:
+    if isinstance(n, ast.For) and "SIDE[k]" in ast.unparse(n): exec(compile(ast.Module([n], []), "make_isveig.py", "exec"), G)
 G["LOCKS"]["Hair_lock_curl"] = [G["CURL"][i] for i in (0, 2, 4)]
 G["WRISTX"] = np.linspace(.40, .57, 12); G["WRIST"] = np.stack([G["WRISTX"] * 0 + .022, G["WRISTX"] * 0 + 1.331, np.interp(G["WRISTX"], [.40, .57], [.034, .026]), np.interp(G["WRISTX"], [.40, .57], [.032, .022])], 1)
-code = compile(open(f"{here}/frost_parts.py", encoding="utf-8").read(), "frost_parts.py", "exec")
+code = compile(open(f"{here}/isveig_parts.py", encoding="utf-8").read(), "isveig_parts.py", "exec")
 for low in (True, False):
     for n in "VFCKWSP": G[n] = []
     G["TONE"].clear(); G["LOW"] = low; G["WHOLE"] = False; exec(code, G); cnt = {}

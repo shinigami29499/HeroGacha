@@ -1,11 +1,11 @@
-"""Builds the frost warrior (twin chained ice axes; no name yet) on the skeleton, face, hands and legs of our own VRoid hero.
-blender -b --factory-startup -P Tools/make_frost.py -- hero.vrm <out folder> <folder for pictures or ->
+"""Builds Isveig, the warrior with the twin chained ice axes, on the skeleton, face, hands and legs of our own VRoid hero.
+blender -b --factory-startup -P Tools/make_isveig.py -- hero.vrm <out folder> <folder for pictures or ->
 Her look is the owner's sheet of 30 December 2026: Design/ref/frost-warrior-body.webp and frost-warrior-axes.webp (Teams/confirmed/frost-warrior.md). Two quieter cuts than there: the opening over the chest is small and high, the shorts reach the waist.
-Common parts: hero_base.py, hero_face.py, hero_dress.py; clothes, hair, horns, tail and axes: frost_parts.py; pictures: hero_view.py, show_form.py.
+Common parts: hero_base.py, hero_face.py, hero_dress.py; clothes, hair, horns, tail and axes: isveig_parts.py; pictures: hero_view.py, show_form.py.
 Bones (settled with the Motion lead): Drake_0..8 the dragon tail (not "tail", Sway.cs takes that word for hair), Hair_tail_L/R_0..6 the two long locks, Cloth_Skirt_0..4_0..3 the cloth at her right hip, Axe_R/L in the fists, Chain_R/L_0..5 behind the shafts, Charm_0..1 the crystal at her left hip.
 Metres, Z up, she looks to -Y, her left is +X."""
 import os, sys
-here = os.path.dirname(os.path.abspath(__file__)); MARK = "Frost"; FORM = 2
+here = os.path.dirname(os.path.abspath(__file__)); MARK = "Isveig"; FORM = 2
 if sys.argv[sys.argv.index("--") + 3:][:1] == ["-"]: sys.argv[sys.argv.index("--") + 3] = ""
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
 if len(args) < 3 or not args[2]: review = None
@@ -15,7 +15,7 @@ exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), 
 SHADED = dict(skin=("fae5d9", "dda99f", "fff1e8"), hair=("dcdbe5", "9f9bb8", "fdfdff"), deep=("bdbacd", "837f9d", "dddbe8"), blue=("8dbfe0", "5480b0", "c0e4f6"),
               trim=("2b313c", "161a22", "535c6b"), legging=("3b3e4d", "20212c", "646879"), sash=("50647f", "2f3d56", "7d94af"), line=("9db3c5", "6f869b", "d3e2ec"),
               boot=("2e2f3a", "17181f", "585b69"), horn=("17605f", "0a3138", "4aa197"), scale=("38494b", "1c282c", "647b7a"), steel=("a2a7b2", "555a68", "edeff4"),
-              ice=("7bd3ee", "3892c2", "dcf8ff"), frost=("c6f3fb", "7cd3ec", "ffffff"), band=("e7e0d2", "b3a899", "fbf8f0"), haft=("3c7f9f", "1b4461", "7ccbe2"))
+              ice=("7bd3ee", "3892c2", "dcf8ff"), frost=("c6f3fb", "7cd3ec", "ffffff"), band=("ded7ca", "9c9184", "fbf8f0"), haft=("3c7f9f", "1b4461", "7ccbe2"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
 def tones(name, base): return tuple(rgb(c) for c in SHADED[name][1:])
@@ -69,11 +69,12 @@ skeleton(grow)
 # trained legs, a little less than Lin's
 for i, z in enumerate(heights): more = .0045 * math.exp(-((z - .62) / .085) ** 2) + .0040 * math.exp(-((z - .325) / .055) ** 2); table[i, 2] += more; table[i, 3] += more * 1.15
 # her forearms and wrists as they are in the source: middle and half size at every length
-hand_ = np.array([tuple(mw @ v.co) for v in body.data.vertices]); hand_ = hand_[(hand_[:, 0] > .36) & (hand_[:, 0] < .60)]; WRISTX = np.linspace(.40, .57, 12)
+bare = {i for p in body.data.polygons if "Body_00_SKIN" in body.data.materials[p.material_index].name for i in p.vertices}          # skin alone: the source wears wide sleeves
+hand_ = np.array([tuple(mw @ body.data.vertices[i].co) for i in sorted(bare)]); hand_ = hand_[(hand_[:, 0] > .36) & (hand_[:, 0] < .60)]; WRISTX = np.linspace(.40, .57, 12)
 WRIST = np.array([[(q.max(0)[k] + q.min(0)[k]) / 2 for k in (1, 2)] + [(q.max(0)[k] - q.min(0)[k]) / 2 for k in (1, 2)] for x in WRISTX for q in [hand_[np.abs(hand_[:, 0] - x) < .016]]]); print("WRIST", WRIST.round(4).tolist())
 
 slim(.020, .070); large_eyes(1.12, .0010, 1.10, 1.08); lift_brows(.0030, .02)
-parts("frost_parts.py")
+parts("isveig_parts.py")
 def kept(c, name):
     """Of the old body only neck, hands, legs down into the boots and the scalp stay."""
     if "HairBack" in name: return ("HAIR", "hair") if c.z > 1.478 and c.y > .02 else None
@@ -93,7 +94,7 @@ def loose_link():
     """Link.fbx: one link of the chain by itself, along Y, its middle at the origin; for the long chain of a throw."""
     v = []; n, m = 14, 6; P_ = [Vector((math.sin(a) * .0150, math.cos(a) * .0150 + math.copysign(.0140, math.cos(a)) * min(1, abs(math.cos(a)) * 3), 0)) for a in np.linspace(0, math.tau, n, False)]
     for i in range(n): d = (P_[(i + 1) % n] - P_[i - 1]).normalized(); o_ = d.cross(Vector((0, 0, 1))); v += [P_[i] + o_ * math.cos(g) * .0052 + Vector((0, 0, math.sin(g) * .0052)) for g in np.linspace(0, math.tau, m, False)]
-    me = bpy.data.meshes.new("Link"); me.from_pydata(v, [], [(i * m + j, i * m + (j + 1) % m, (i + 1) % n * m + (j + 1) % m, (i + 1) % n * m + j) for i in range(n) for j in range(m)]); mat = bpy.data.materials.new("N00_Frost_Link"); mat.diffuse_color = (*rgb(SHADED["ice"][0]), 1); me.materials.append(mat)
+    me = bpy.data.meshes.new("Link"); me.from_pydata(v, [], [(i * m + j, i * m + (j + 1) % m, (i + 1) % n * m + (j + 1) % m, (i + 1) % n * m + j) for i in range(n) for j in range(m)]); mat = bpy.data.materials.new("N00_Isveig_Link"); mat.diffuse_color = (*rgb(SHADED["ice"][0]), 1); me.materials.append(mat)
     import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); print("LINK open edges", sum(len(e.link_faces) != 2 for e in bm.edges)); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
     o = bpy.data.objects.new("Link", me); bpy.context.scene.collection.objects.link(o); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)

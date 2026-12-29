@@ -1,4 +1,4 @@
-"""frost_parts.py: clothes, hair, horns, dragon tail and ice axes of the frost warrior. Run by make_frost.py, twice: LOW = False for the grown body, LOW = True for the one of the fight.
+"""isveig_parts.py: clothes, hair, horns, dragon tail and ice axes of Isveig. Run by make_isveig.py, twice: LOW = False for the grown body, LOW = True for the one of the fight.
 Heights of the grown body: chin 1.44, collar 1.42, opening over the chest 1.33 to 1.285, waist 1.06, shorts 1.03 to .745, boots up to .385."""
 U = Vector
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
@@ -179,13 +179,13 @@ ends = {n: along(n, [tuple(p) for p in q]) for n, q in LOCKS.items() if "front" 
 def carried(az): return ends[f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"]
 # From the camera of the fight nothing may end lower than 1.600 over an eye (12 to 42 degrees to each side); one lock goes down between the eyes.
 #          way from the crown to the tip (angle, height); half width, lift, how much deeper, side in the shade
-STRANDS = [(((-3, 1.706), (-7, 1.690), (-10, 1.662), (-8, 1.618), (4, 1.562)), .029, .0125, 0, -1), (((1, 1.706), (5, 1.690), (9, 1.664), (11, 1.630), (8, 1.590)), .029, .0095, .05, -1)]
-for s in (1, -1): STRANDS += [(((s * 1, 1.706), (s * 10, 1.692), (s * 21, 1.664), (s * 28, 1.632), (s * 29, 1.600)), .031, .0070, .04, -s), (((s * 1, 1.706), (s * 18, 1.692), (s * 35, 1.658), (s * 44, 1.618), (s * 45, 1.576)), .033, .0115, 0, -s),
-                              (((s * 1, 1.706), (s * 25, 1.694), (s * 48, 1.652), (s * 59, 1.592), (s * 59, 1.520)), .034, .0150, .04, -s), (((s * 2, 1.704), (s * 32, 1.692), (s * 60, 1.648), (s * 74, 1.575), (s * 77, 1.490)), .030, .0190, 0, -s)]
+STRANDS = [(((-3, 1.706), (-7, 1.690), (-10, 1.662), (-8, 1.618), (4, 1.562)), .026, .0190, 0, -1), (((1, 1.706), (5, 1.690), (9, 1.664), (11, 1.630), (8, 1.590)), .025, .0050, .05, -1)]
+for s in (1, -1): STRANDS += [(((s * 1, 1.706), (s * 10, 1.692), (s * 21, 1.664), (s * 28, 1.632), (s * 29, 1.600)), .026, .0140 if s > 0 else .0050, .04 * (s < 0), -s), (((s * 1, 1.706), (s * 18, 1.692), (s * 35, 1.658), (s * 44, 1.618), (s * 45, 1.576)), .028, .0050 if s > 0 else .0140, .04 * (s > 0), -s),
+                              (((s * 1, 1.706), (s * 25, 1.694), (s * 48, 1.652), (s * 59, 1.592), (s * 59, 1.520)), .028, .0150 if s > 0 else .0060, .04 * (s < 0), -s), (((s * 2, 1.704), (s * 32, 1.692), (s * 60, 1.648), (s * 74, 1.575), (s * 77, 1.490)), .027, .0070 if s > 0 else .0160, .04 * (s > 0), -s)]
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * .7, end=.0005, dark=dark, side=side)
 lng = lambda u: min(1, .10 + 2.6 * u) * (1 - max(0, (u - .52) / .48) ** 1.5)
 for s, k in ((1, "L"), (-1, "R")):
-    w = ends[f"Hair_lock_long{k}"]; n = 12 if LOW else 22; lock(SIDE[k], .0265, "hair", .34, w, shape=lng, n=n)          # before the ear down to the collar
+    w = ends[f"Hair_lock_long{k}"]; n = 12 if LOW else 22; lock(SIDE[k], .0225, "hair", .40, w, shape=lng, n=n)          # before the ear down to the collar
     lock([skull(s * deg(70), deg(42), -.008), skull(s * deg(82), deg(16), .011), U((s * .135, -.018, 1.545)), U((s * .134, -.034, 1.480)), U((s * .124, -.052, 1.425))], .021, "deep", .32, w, shape=lng, n=n)
     # the bob behind the ear: round, its ends turn in to the ties
     for (a0, e0), (a1, e1), tail_, wide, colour in (((96, 44), (104, 14), ((.132, .046, 1.525), (.134, .054, 1.472), (.124, .060, 1.428)), .032, "hair"), ((116, 40), (122, 8), ((.118, .088, 1.500), (.112, .098, 1.455), (.090, .104, 1.420)), .032, "deep"), ((136, 40), (140, 6), ((.092, .120, 1.492), (.078, .122, 1.452), (.050, .112, 1.420)), .032, "hair")):
@@ -206,14 +206,19 @@ for s in (1, -1):
     b = skull(s * deg(80), deg(33), -.012); H = [b, b + U((s * .036, .004, .006)), b + U((s * .064, .010, .024)), b + U((s * .074, .014, .054)), b + U((s * .070, .010, .086)), b + U((s * .058, .004, .116))]; q = [U(p) for p in eased(H, 14 if LOW else 26)]; fr = frames(q); rings = []; first = len(V); hn = 8 if LOW else 12
     for i, (p, a, d_) in enumerate(fr): t = i / (len(fr) - 1); r = .0325 * (1 - t) ** .74 * (1 + .085 * math.sin(t * 22) * (1 - t)) + .0006; rings.append([p + a * math.cos(g) * r + d_ * math.sin(g) * r for g in np.linspace(0, math.tau, hn, False)])
     loft(rings, "horn", HEADW); tone(first, [hn] * len(fr), lambda i, u: .40 + .24 * math.cos(math.tau * u + 1) + .22 * math.sin(i / (len(fr) - 1) * 26) * (1 - i / len(fr)) + .30 * (i / len(fr)) ** 3)
+    # pale cracks in the horn, on the side that looks forward
+    for t0, t1, g0 in ((.16, .30, .3), (.38, .54, -.4), (.62, .74, .2)):
+        i0, i1 = int(t0 * (len(rings) - 1)), int(t1 * (len(rings) - 1)); pts = []
+        for j, i in enumerate(range(i0, i1 + 1)): c = sum(rings[i], U((0, 0, 0))) / hn; r = (rings[i][0] - c).length; o = (U((0, -1, 0)) + U((s * .5 * g0 * (-1) ** j, 0, .35 * (-1) ** j))).normalized(); d_ = fr[i][1].cross(fr[i][2]).normalized(); o = (o - d_ * o.dot(d_)).normalized(); pts.append(c + o * (r * 1.0 + .0006))
+        tube(pts, lambda t: .0016 * math.sin(math.pi * (.08 + .84 * t)) ** .7 + .0003, "line", HEADW, sides=4)
     root_ = U((s * .104, .020, 1.540)); tip = U((s * .206, .062, 1.572)); g = []; first = len(V)
     for t in np.linspace(0, 1, 7 if LOW else 12):
         h = (.034 * (1 - t) ** .85 * (1 + .55 * math.sin(math.pi * min(1, t * 1.5)) * (1 - t)) + .0004); c = root_.lerp(tip, t) + U((0, .004 * math.sin(math.pi * t), .006 * math.sin(math.pi * t))); g.append([c + U((0, .010 * (1 - t), h)), c + U((s * .002, .012 * (1 - t), 0)), c + U((0, 0, -h * .92)), c + U((0, .012 * (1 - t) + .0005, -h * .5)), c + U((0, .020 * (1 - t) + .0005, 0)), c + U((0, .016 * (1 - t) + .0005, h * .6))])
     loft(g, "skin", HEADW, "SKIN"); inner = [[g[i][0].lerp(g[i][2], q) + U((s * .0004, -.0042 - .001 * (1 - q), 0)) for q in (.24, .5, .74)] for i in range(1, len(g) - 2)]
     if not LOW: k0 = len(V); slab(inner, .0012, "skin", HEADW, "SKIN"); TONE.update({i: .10 for i in range(k0, len(V))})
 WHOLE = True; c = skull(deg(50), deg(20), .027); out = (c - MID).normalized(); e1 = out.cross(U((0, 0, 1))).normalized(); e2 = e1.cross(out).normalized(); at = lambda x, y, o=0: c + e1 * -x + e2 * y + out * o
-tube([at(.030 * math.sin(a), .030 * math.cos(a), -.002) for a in np.linspace(-2.2, 1.6, 9 if LOW else 16)], lambda t: .0052 * math.sin(math.pi * (.08 + .84 * t)) ** .6, "steel", HEADW, sides=5); spark(at(0, 0, .002), out, .031, .0080, "steel", HEADW, 4, .35, .40); spark(at(0, 0, .0045), out, .010, .0045, "frost", HEADW, 4)
-for x, y in ((-.020, -.046), (0, -.056), (.018, -.044)): tube([at(0, -.014, .001), at(x * .4, -.030, .002), at(x, y, -.004)], lambda t: .0046 * (1 - t) ** .6 + .0005, "steel", HEADW, sides=5)
+tube([at(.030 * math.sin(a), .030 * math.cos(a), -.002) for a in np.linspace(-2.2, 1.6, 9 if LOW else 16)], lambda t: .0052 * math.sin(math.pi * (.08 + .84 * t)) ** .6, "steel", HEADW, sides=5); spark(at(0, 0, .002), out, .031, .0080, "steel", HEADW, 4, .35, .40); spark(at(0, 0, .0045), out, .016, .0060, "frost", HEADW, 4)
+for x, y in ((-.020, -.046), (0, -.056), (.018, -.044)): tube([at(0, -.014, .001), at(x * .4, -.030, .002), at(x, y, -.004)], lambda t: .0046 * (1 - t) ** .6 + .0005, "band", HEADW, sides=5)
 WHOLE = False
 
 # ---------------------------------------------------------------- the two ice axes. (u, w): points of the enlarged sheet along the shaft towards its point, and out towards the edge, from the middle of the head
