@@ -11,8 +11,16 @@ public partial class Hud
 {
     // ---------------------------------------------------------------- the page
 
-    /// <summary>One hero of the team on the field. slot: the place in Progress.Team; at: what the finger holds, on the page; spot, goal: where the model is and where it belongs, in metres of the field.</summary>
-    class Card { public int slot; public Job job; public Kit kit; public RectTransform at; public GameObject body; public Text name; public Vector3 spot, goal; public bool held; }
+    /// <summary>One figure of the team on the field. slot: the place in Progress.Team, or Formation.Mor for the second sister of Evamor, who has a figure and a column of her own (owner, 29 December 2026); at: what the finger holds, on the page; spot, goal: where the model is and where it belongs, in metres of the field.</summary>
+    class Card { public int slot; public Job job; public Kit kit; public RectTransform at; public GameObject body; public Text name; public Vector3 spot, goal; public bool held; public string Name => job != Job.Supporter ? kit.hero : slot == Formation.Mor ? "Mor" : "Eva"; }
+    /// <summary>The place in the team this figure belongs to: both sisters fill the one place of Evamor.</summary>
+    static int Seat_Of(Card k) => k.slot == Formation.Mor ? Array.IndexOf(Progress.Team, Job.Supporter) : k.slot;
+    int Heroes_ => cards.FindAll(c => c.slot != Formation.Mor).Count;
+    static bool Open_(Job job, int column, int place) => Formation.Allowed(job, column, place);
+    /// <summary>Either sister may take it: for Evamor who is not in the team yet.</summary>
+    static bool Takes_(Job job, int column) => Open_(job, column, 0) || job == Job.Supporter && Open_(job, column, Formation.Mor);
+    /// <summary>A new hero may come to this column at this free place.</summary>
+    bool Room_(int free, Job job, int column) => job == Job.Supporter && !Open_(job, column, free) ? Open_(job, column, Formation.Mor) && cards.FindAll(c => Formation.Of(c.slot, c.job) == column).Count < Formation.Most : Formation.Fits(free, job, column);
     /// <summary>A strip of the field. plate lies on the floor.</summary>
     class Lane { public Slab plate; public Text who; public Slab sign; }
     readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Job? fresh_; int awaits; Text advice, when, many_; RectTransform redo, teamAll, ghost;          // fresh_: the hero of the list who is carried over the page; awaits: the column for which a hero of the list is wanted, 0 none
@@ -53,34 +61,38 @@ public partial class Hud
     // ---------------------------------------------------------------- what the player changes
 
     /// <summary>The hero goes to this column. Refused with a reason if the class may not stand there or three others do.</summary>
-    void Send(Card k, int column) { bool done = Formation.Put(k.slot, k.job, column); if (done) Glad(k); Answer_(done, k.kit, column); }
+    void Send(Card k, int column) { bool done = Formation.Put(k.slot, k.job, column); if (done) Glad(k); Answer_(done, k.job, k.slot, column); }
     /// <summary>Two change places.</summary>
-    void Change(Card a, Card b) { int from = Formation.Of(a.slot, a.job), to = Formation.Of(b.slot, b.job); bool done = Formation.Swap(a.slot, b.slot); if (done) { Glad(a); Glad(b); } bool first = Formation.Allowed(a.job, to); Answer_(done, first ? b.kit : a.kit, first ? from : to); }
+    void Change(Card a, Card b)
+    {
+        int from = Formation.Of(a.slot, a.job), to = Formation.Of(b.slot, b.job); bool done = Formation.Swap(a.slot, b.slot); if (done) { Glad(a); Glad(b); }
+        bool first = Open_(a.job, to, a.slot); var no = first ? b : a; int where = first ? from : to; Answer_(done || from == to, no.job, no.slot, where);          // in one column Mor stands last: nothing to change and nothing to refuse
+    }
     /// <summary>A hero of the list comes to this column, or in the place of this one.</summary>
     void Bring(Job job, int column, Card over)
     {
-        int free = Array.FindIndex(Progress.Team, j => j == null); bool there = Amounts.Single(job) && Array.IndexOf(Progress.Team, job) >= 0; if (there) { var own = cards.Find(c => c.job == job); if (own != null) { if (over != null && over != own) Change(own, over); else Send(own, column); } return; }
-        if (over == null && free < 0) over = Last(column); if (over != null) { Seat_(over.slot, job, Formation.Of(over.slot, over.job)); return; }
-        if (free < 0) { Tell(Said("team.hint")); Sound.Play(Cue.NoPlace); return; } if (!Formation.Fits(free, job, column)) { Answer_(false, Kit.Of(job), column); return; } Seat_(free, job, column);
+        int free = Array.FindIndex(Progress.Team, j => j == null); bool there = Amounts.Single(job) && Array.IndexOf(Progress.Team, job) >= 0; if (there) { var own = cards.Find(c => c.job == job && Open_(job, column, c.slot)) ?? cards.Find(c => c.job == job); if (own != null) { if (over != null && over != own) Change(own, over); else Send(own, column); } return; }
+        if (over == null && free < 0) over = Last(column); if (over != null) { Seat_(Seat_Of(over), job, Formation.Of(over.slot, over.job)); return; }
+        if (free < 0) { Tell(Said("team.hint")); Sound.Play(Cue.NoPlace); return; } if (!Room_(free, job, column)) { Answer_(false, job, free, column); return; } Seat_(free, job, column);
     }
-    Card Last(int column) { Card last = null; foreach (var c in cards) if (Formation.Of(c.slot, c.job) == column) last = c; return last; }
+    Card Last(int column) { Card last = null; foreach (var c in cards) if (Formation.Of(c.slot, c.job) == column && (c.slot != Formation.Mor || last == null)) last = c; return last; }          // another hero goes before Mor does: with her both sisters would leave
     /// <summary>Into this place of the team; 0: the usual column of the class.</summary>
     void Seat_(int slot, Job? job, int column)
     {
-        Progress.Seat(slot, job); if (job is { } j && column > 0) Formation.Put(slot, j, column); Sound.Play(job == null ? Cue.PageBack : Cue.HeroSet); picked = null; fresh_ = null; awaits = 0; Sync(false); if (job != null) Glad(cards.Find(c => c.slot == slot)); Mean(); Ask(); Tell(Said("team.hint"));
+        Progress.Seat(slot, job); if (job is { } j && column > 0) Formation.Put(Open_(j, column, slot) ? slot : Formation.Mor, j, column); Sound.Play(job == null ? Cue.PageBack : Cue.HeroSet); picked = null; fresh_ = null; awaits = 0; Sync(false); if (job != null) Glad(cards.Find(c => c.slot == slot)); Mean(); Ask(); Tell(Said("team.hint"));
     }
     /// <summary>What becomes of a try: everybody goes to where they belong now, and a refusal is said and shown.</summary>
-    void Answer_(bool done, Kit k, int column)
+    void Answer_(bool done, Job job, int place, int column)
     {
         picked = null; fresh_ = null; awaits = 0; Sound.Play(done ? Cue.HeroSet : Cue.NoPlace); Sync(false); Mean(); Ask(); if (done) { Tell(Said("team.hint")); return; }
-        Tell(!Formation.Allowed(k.job, column) ? Said(k.Far ? "team.wrong.far" : "team.wrong.near") : Said("team.full", Formation.Most), true); refused = column; refusing = 1;
+        Tell(!Open_(job, column, place) ? Said(Open_(job, 3, place) ? "team.wrong.far" : "team.wrong.near") : Said("team.full", Formation.Most), true); refused = column; refusing = 1;
     }
     void Tell(string text, bool wrong = false) { text = text.Replace('\n', ' '); advice.text = text; advice.fontSize = (int)Mathf.Min(31, 31 * FieldW / Wide(text, 31)); advice.color = wrong ? new Color(.80f, .20f, .12f) : Ink; }
 
     /// <summary>What becomes of the change. In a fight the player chooses: wait for the next round, or begin this one again with the new places. Another hero comes with the next fight.</summary>
     void Ask()
     {
-        bool moved = false, others = false; foreach (var k in cards) { var live = Hero.Team.Find(h => h.Slot == k.slot && h.half != Hero.Half.Mor && (h.job == k.job || k.job == Job.Supporter && h.half == Hero.Half.Eva)); if (live) moved |= Formation.Of(k.slot, k.job) != live.Column; else others = true; } others |= cards.Count != Hero.Team.FindAll(h => h.half != Hero.Half.Mor).Count;
+        bool moved = false, others = false; foreach (var k in cards) { var live = Hero.Team.Find(h => h.Seat == k.slot && (h.job == k.job || k.job == Job.Supporter && h.half != Hero.Half.None)); if (live) moved |= Formation.Of(k.slot, k.job) != live.Column; else if (k.slot != Formation.Mor) others = true; } others |= Heroes_ != Hero.Team.FindAll(h => h.half != Hero.Half.Mor).Count;
         moved &= Arena.Fighting; redo.gameObject.SetActive(moved && !others); when.text = others ? Said("members.note") : !Arena.Fighting ? Said("team.now") : moved ? Said("team.moved") : Said("team.later");
     }
     /// <summary>The name of a hero, with the number of the place only if the same hero stands in the team more than once.</summary>
@@ -139,20 +151,20 @@ public partial class Hud
     /// <summary>The field shows the team as it is saved now. at once: nobody walks there.</summary>
     void Sync(bool atOnce)
     {
-        var now = Progress.Team; for (int i = cards.Count - 1; i >= 0; i--) if (now[cards[i].slot] != cards[i].job) { Gone(cards[i]); cards.RemoveAt(i); }
-        for (int i = 0; i < now.Length; i++) if (now[i] is { } job && !cards.Exists(c => c.slot == i)) cards.Add(Stand_(i, job)); cards.Sort((a, b) => a.slot - b.slot);
+        var now = Progress.Team; bool two = Array.IndexOf(now, Job.Supporter) >= 0; for (int i = cards.Count - 1; i >= 0; i--) if (cards[i].slot == Formation.Mor ? !two : now[cards[i].slot] != cards[i].job) { Gone(cards[i]); cards.RemoveAt(i); }
+        for (int i = 0; i < now.Length; i++) if (now[i] is { } job && !cards.Exists(c => c.slot == i)) cards.Add(Stand_(i, job)); if (two && !cards.Exists(c => c.slot == Formation.Mor)) cards.Add(Stand_(Formation.Mor, Job.Supporter)); cards.Sort((a, b) => a.slot - b.slot);
         for (int c = 1; c <= Formation.Columns; c++) { int n = 0, i = 0; foreach (var k in cards) if (Formation.Of(k.slot, k.job) == c) n++; foreach (var k in cards) if (Formation.Of(k.slot, k.job) == c) { k.goal = Spot_(c, i++, n); if (k.spot.y < 0 || atOnce) k.spot = k.goal; } }
         foreach (var k in cards) Put_(k);
     }
     Card Stand_(int slot, Job job)
     {
-        const float W = 190, H = 210; var k = new Card { slot = slot, job = job, kit = Kit.Of(job), spot = Vector3.down }; var r = k.at = At(teamAll, 0, 0, W, H); places["card" + slot] = r; k.body = Body_(job); k.body.transform.SetParent(stage.transform, false); var tag = At(r, 5, H, W - 10, 44); Flat(tag, A(Night, .78f)).Cut(10); k.name = Word(At(tag, 0, 0, W - 10, 44), k.kit.hero, (int)Mathf.Min(30, 30 * (W - 24) / Wide(k.kit.hero, 30)), White, TextAnchor.MiddleCenter, true);
+        const float W = 190, H = 210; var k = new Card { slot = slot, job = job, kit = Kit.Of(job), spot = Vector3.down }; var r = k.at = At(teamAll, 0, 0, W, H); places["card" + slot] = r; k.body = Body_(job, slot == Formation.Mor ? Hero.Half.Mor : job == Job.Supporter && Hero.OwnBodies ? Hero.Half.Eva : Hero.Half.None); k.body.transform.SetParent(stage.transform, false); var tag = At(r, 5, H, W - 10, 44); Flat(tag, A(Night, .78f)).Cut(10); k.name = Word(At(tag, 0, 0, W - 10, 44), k.Name, (int)Mathf.Min(30, 30 * (W - 24) / Wide(k.Name, 30)), White, TextAnchor.MiddleCenter, true);
         var glass = Flat(At(r, 0, 0, W, H), Clear); OnTap(glass, () => Touch_(k)); var grip = glass.gameObject.AddComponent<Grip>(); grip.board = teamAll;
         grip.moved = p => { if (!k.held) { Sound.Play(Cue.HeroLift); k.held = true; picked = k; fresh_ = null; Mean(); k.at.SetAsLastSibling(); } k.at.anchoredPosition = p + new Vector2(-W / 2, H / 2); k.spot = Floor(p); k.body.transform.localPosition = k.spot + Vector3.up * .12f; Aim_(k.job, k.slot, k.spot, Inside(p)); };
         grip.dropped = () => { if (k.held) Drop(k); }; return k;
     }
     /// <summary>The battle model of this class, only to look at. Without a loaded fight there are no bodies: then her place stays empty and only her name stands there.</summary>
-    GameObject Body_(Job job) { var e = Exhibit.Make(job, Away_); if (!e) return new GameObject("Nobody"); e.Eye = eye; return e.gameObject; }
+    GameObject Body_(Job job, Hero.Half half) { var e = Exhibit.Make(job, Away_, half); if (!e) return new GameObject("Nobody"); e.Eye = eye; return e.gameObject; }
     static void Glad(Card k) { if (k != null && k.body && k.body.TryGetComponent(out Exhibit e)) e.Cheer(); }
 
     void Put_(Card k) { if (k.held) return; k.body.transform.localPosition = k.spot; var p = OnPage(k.spot + Vector3.up * Breast); var size = k.at.sizeDelta; k.at.anchoredPosition = p + new Vector2(-size.x / 2, size.y / 2);
@@ -163,13 +175,13 @@ public partial class Hud
     void Touch_(Card k)
     {
         awaits = 0; if (picked != null && picked != k) { Change(picked, k); return; }
-        picked = picked == k ? null : k; Mean(); Tell(picked == null ? Said("team.hint") : Said("team.choose", k.kit.hero));
+        picked = picked == k ? null : k; Mean(); Tell(picked == null ? Said("team.hint") : Said("team.choose", k.Name));
     }
     /// <summary>The finger lets go: on another hero they change places, over a column she goes there, off the field she leaves the team, unless she is the last.</summary>
     void Drop(Card k)
     {
         k.held = false; Unmark(); var middle = k.at.anchoredPosition + new Vector2(k.at.sizeDelta.x / 2, -k.at.sizeDelta.y / 2);
-        if (!Inside(middle)) { if (cards.Count > 1) Seat_(k.slot, null, 0); else { picked = null; Mean(); } return; } var at = Floor(middle); if (Near(at, k) is { } other) Change(k, other); else Send(k, Under(at));
+        if (!Inside(middle)) { if (Heroes_ > 1) Seat_(Seat_Of(k), null, 0); else { picked = null; Mean(); } return; } var at = Floor(middle); if (Near(at, k) is { } other) Change(k, other); else Send(k, Under(at));
     }
 
     // ---------------------------------------------------------------- what is shown while one chooses
@@ -177,9 +189,9 @@ public partial class Hud
     /// <summary>Whoever is meant has a ring, columns closed to her are dark and show a lock.</summary>
     void Mean()
     {
-        Job? job = picked?.job ?? fresh_; int slot = picked?.slot ?? Mathf.Max(0, Array.FindIndex(Progress.Team, j => j == null));
-        for (int c = 1; c <= Formation.Columns; c++) { bool open = job is not { } j || Formation.Allowed(j, c), good = open && (job != null || awaits == c); lanes[c].plate.color = good ? A(Gold, .34f) : open ? LaneTone(c) : new Color(0, 0, 0, .28f); lanes[c].sign.enabled = !open; }
-        foreach (var k in cards) k.name.color = k == picked ? Gold : White; foreach (var who in marks_.Keys) Marked(who); many_.text = cards.Count + " / " + Progress.Team.Length;
+        Job? job = picked?.job ?? fresh_;
+        for (int c = 1; c <= Formation.Columns; c++) { bool open = job is not { } j || (picked != null ? Open_(j, c, picked.slot) : Takes_(j, c)), good = open && (job != null || awaits == c); lanes[c].plate.color = good ? A(Gold, .34f) : open ? LaneTone(c) : new Color(0, 0, 0, .28f); lanes[c].sign.enabled = !open; }
+        foreach (var k in cards) k.name.color = k == picked ? Gold : White; foreach (var who in marks_.Keys) Marked(who); many_.text = Heroes_ + " / " + Progress.Team.Length;
         if (picked != null && !picked.held) Mark(picked.goal, Gold); else if (picked == null) Unmark();
     }
     void Mark(Vector3 at, Color c) { mark.enabled = true; mark.color = c; mark.rectTransform.anchoredPosition = new Vector2(at.x, at.z) / Unit_; }
@@ -187,10 +199,10 @@ public partial class Hud
     /// <summary>While something is dragged: where it would come to stand, in gold, or in red where it may not.</summary>
     void Aim_(Job job, int slot, Vector3 at, bool inside)
     {
-        if (!inside) { Unmark(); return; } var own = cards.Find(c => c.slot == slot); var other = Near(at, own); int column = other != null ? Formation.Of(other.slot, other.job) : Under(at); bool good = Formation.Allowed(job, column);
-        if (other != null) { if (own != null) good &= Formation.Allowed(other.job, Formation.Of(own.slot, own.job)); Mark(other.goal, good ? Gold : Hostile.Item1); return; }
+        if (!inside) { Unmark(); return; } var own = cards.Find(c => c.slot == slot); var other = Near(at, own); int column = other != null ? Formation.Of(other.slot, other.job) : Under(at); bool good = own != null ? Open_(job, column, own.slot) : Takes_(job, column);
+        if (other != null) { if (own != null) good &= Open_(other.job, Formation.Of(own.slot, own.job), other.slot); Mark(other.goal, good ? Gold : Hostile.Item1); return; }
         int free = slot >= 0 ? slot : Array.FindIndex(Progress.Team, j => j == null); if (free < 0) { var last = Last(column); if (last != null) Mark(last.goal, good ? Gold : Hostile.Item1); else Unmark(); return; }
-        good &= Formation.Fits(free, job, column); int n = 0, before = 0; foreach (var c in cards) if (c != own && Formation.Of(c.slot, c.job) == column) { n++; if (c.slot < free) before++; } Mark(good ? Spot_(column, before, n + 1) : new Vector3(LaneMid(column), 0, at.z), good ? Gold : Hostile.Item1);
+        good &= own != null ? Formation.Fits(free, job, column) : Room_(free, job, column); int n = 0, before = 0; foreach (var c in cards) if (c != own && Formation.Of(c.slot, c.job) == column) { n++; if (c.slot < free) before++; } Mark(good ? Spot_(column, before, n + 1) : new Vector3(LaneMid(column), 0, at.z), good ? Gold : Hostile.Item1);
     }
 
     /// <summary>Heroes walk to where they belong, and a refused column glows red for a moment.</summary>
