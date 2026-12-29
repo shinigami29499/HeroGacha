@@ -176,14 +176,16 @@ Shader "Game/Toon"
                 // One hard shadow, seen from the picture and not from the world: it stays at the lower left like in a drawing.
                 float3 face = float3(n.xy, -n.z);
                 half lit = _Fighter > .5 ? Lit(n) : .55 + .12 * step(.6, n.y);
+                // What stands between them and the sun takes its light away. Their own body does not: the look starts beyond it, so faces stay as drawn.
+                half sun = _Fighter > .5 ? _Key.w * Shade(i.w + _Sun.xyz * .55) : 1;
                 half3 o = _Fighter > .5 ? Paint(c.rgb, n, lit, i.w.y) : c.rgb * lerp(_Shade.rgb, 1, lit);
                 // The burning city behind her draws a hard warm edge on the side away from the light.
                 o += _Fighter * (1 - _Void) * (1 - _Face) * smoothstep(.55, .85, edge) * smoothstep(.15, .45, -face.x) * step(-.5, face.y) * (c.rgb * .9 + .10) * half3(1.0, .50, .28) * (_KeyTone.a > .5 ? _HazeTone.rgb * .8 : 1);
                 // Sun or moon behind them draws a bright edge.
-                o += _Fighter * (1 - _Face) * smoothstep(.45, .80, edge) * smoothstep(.10, .55, dot(n, _Sun.xyz)) * (c.rgb * .8 + .12) * _KeyTone.rgb * _KeyTone.a * _Key.w * 1.5;
+                o += _Fighter * (1 - _Face) * smoothstep(.45, .80, edge) * smoothstep(.10, .55, dot(n, _Sun.xyz)) * (c.rgb * .8 + .12) * _KeyTone.rgb * _KeyTone.a * sun * 1.5;
                 o += _Fighter * Hot(i.w, n, c.rgb) * (1 - .6 * _Face);
                 // They stand in the same light as the ground: warm near a fire, cool under a cloud.
-                if (_Fighter > .5 && _KeyTone.a > .5) { half3 light = _SkyTone.rgb + _KeyTone.rgb * _Key.w * lit + half3(.18, .22, .42) * _Air.w; o = o * lerp(1, light, .62) + c.rgb * Pools(i.w, n) * lerp(1, .45, _Face) * .75; }
+                if (_Fighter > .5 && _KeyTone.a > .5) { half3 light = _SkyTone.rgb + _KeyTone.rgb * sun * lit + half3(.18, .22, .42) * _Air.w; o = o * lerp(1, light, .62) + c.rgb * Pools(i.w, n) * lerp(1, .45, _Face) * .75; }
                 o = lerp(o, c.rgb * .5, step(abs(floor(i.uv.x * 16) - 5), .5) * step(.5, _Lamp));          // inside the hoods and sleeves of the Unquiet it stays black: no edge light, no sun
                 half line_ = _Fighter * Contour(i.p);
                 o = lerp(o, c.rgb * half3(.36, .22, .26), line_ * (_Face > .5 ? .55 : .42));
@@ -231,6 +233,7 @@ Shader "Game/Toon"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
+            #define BOLD 1.4          // fighters only (trial): the line this much wider, and a little darker (by its square root)
             struct A { float4 p : POSITION; float4 round : TANGENT; float2 uv : TEXCOORD0; };   // round: direction shared by all corners at one spot, so the line has no gaps
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; half fog : TEXCOORD1; float3 w : TEXCOORD2; };
             V vert(A i)
@@ -239,7 +242,7 @@ Shader "Game/Toon"
                 o.w = w;
                 float d = min(distance(w, _WorldSpaceCameraPos), 8);
                 // An even line, a bit stronger than inside the figure.
-                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * (.0008 + .0006 * Noise(i.uv * 9 + i.p.y * 14)) * d * 3 / abs(UNITY_MATRIX_P._m11);          // swells like a brush line
+                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * lerp(1, BOLD, _Fighter) * (.0008 + .0006 * Noise(i.uv * 9 + i.p.y * 14)) * d * 3 / abs(UNITY_MATRIX_P._m11);          // swells like a brush line
                 o.p = Flat(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(w).z);
                 return o;
             }
@@ -248,7 +251,7 @@ Shader "Game/Toon"
                 clip(_Line - .01); Left(i.w);
                 if (_Impact > .5) return 1;
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                half3 o = Recolour(c.rgb) * _Tint.rgb * lerp(half3(.50, .36, .40), half3(.24, .25, .34), _Void);
+                half3 o = Recolour(c.rgb) * _Tint.rgb * lerp(half3(.50, .36, .40), half3(.24, .25, .34), _Void) * rsqrt(lerp(1, BOLD, _Fighter));
                 if (_Fist0.w + _Fist1.w > 0) o = lerp(o, half3(.90, .12, .006), step(Alight(i.w), 1.1) * (1 - _Face));
                 return half4(MixFog(o, i.fog), 1);
             }
@@ -309,6 +312,24 @@ Shader "Game/Toon"
                 o.at = w.xz; o.p = _Fighter > .5 ? TransformWorldToHClip(w) : 0; return o;
             }
             half4 frag(V i) : SV_Target { clip(_Line - .01 + _Face); clip(.5 - _Gone); clip(i.high + .05); float far = saturate(dot(i.at - _Stand.xy, _Drop.xy * rsqrt(dot(_Drop.xy, _Drop.xy) + .001)) * .85); return half4(1 - (1 - half3(.36, .33, .47)) * lerp(1, .42, far) * _Drop.z, 1); }          // deep at the feet, lighter further away; faint where no sun comes through
+            ENDHLSL
+        }
+
+        Pass
+        {
+            // The same body as the sun sees it, for the real shadows of the upper levels (Quality).
+            Tags { "LightMode"="ShadowCaster" }
+            ColorMask 0 Cull Off
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; };
+            V vert(float4 p : POSITION, float2 uv : TEXCOORD0)
+            {
+                V o; float3 w = TransformObjectToWorld(p.xyz); w.y *= 1 + _Stand.w; w.x = _Stand.x + (w.x - _Stand.x) * (1 - _Stand.w * .8) + _Stand.z;
+                o.p = _Fighter > .5 ? TransformWorldToHClip(w) : 0; o.uv = TRANSFORM_TEX(uv, _BaseMap); return o;
+            }
+            half4 frag(V i) : SV_Target { clip(_Line - .01 + _Face); clip(.5 - _Gone); clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff); return 0; }
             ENDHLSL
         }
 

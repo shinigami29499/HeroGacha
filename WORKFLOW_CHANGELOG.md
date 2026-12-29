@@ -7,6 +7,37 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 5.0 · 2026-12-30 · Teams close the Unity editor they started
+
+A major number: "Unity stays open" is reversed.
+
+- **Before:** no team quit or restarted a Unity editor.
+- **After:** a team closes the editor it started when its job is done; one the owner opened, or one another job uses, is left alone.
+- **Why:** the owner: "Yes, close them".
+- **Read:** `WORKING.md` "Testing"; `Teams/release.md`.
+- **On the next request:** close an editor of yours that no job needs.
+- **Ask first:** closing the owner's editor.
+
+### 4.0 · 2026-12-30 · The owner decides how many work at once; the House chore lead
+
+A major number: the table that cut workers and leads by usage is removed.
+
+- **Before:** over 60% of a limit half the workers and leads, over 85% nothing new; the coordinator handed over at a half-full context; the Improvement lead had disk, scripts, checks and rule drafts.
+- **After:** usage alone cuts nothing, the owner decides; the coordinator stays until the owner signs off; rule changes go to the public copy without asking; the Improvement lead is now the House chore lead (also the watch, clearing up and stale entries) and may delete temporary data; `clean.py` also takes old browser leftovers and random-id `.tmp` files from the temp folder.
+- **Why:** the owner: "rmove that rule ... I should decide it", "a coordinator stay with me until I sign off", "when update ur rule. plz also update agent work flow as well", "maybe rename him house chore", "let him decide and delete. no need to ask me".
+- **Read:** `WORKING.md` "Account and usage", "One task per session", "The general rules repository", "The computer".
+- **On the next request:** nothing.
+- **Ask first:** nothing new.
+
+### 3.14 · 2026-12-30 · An Improvement lead, and a safer cleanup script
+
+- **Before:** the coordinator did the housekeeping itself; `clean.py` followed folder links and took temp folders of every project on the PC.
+- **After:** an Improvement lead looks after how the project is worked on. `clean.py` follows no link, takes only this project's temp folders, and keeps builds, hand-written files and the cache of a project Unity has open.
+- **Why:** the owner: "Can u assign a project improvement lead . I don't want u to fall too much to this matter".
+- **Read:** `WORKING.md` "Teams" and "The computer".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.13 · 2026-12-30 · The coordinator clears up after each finished job
 
 - **Before:** test output, caches and temp folders piled up until the drives were nearly full.

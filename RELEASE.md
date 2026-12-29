@@ -6,7 +6,17 @@ After every finished and tested piece of work the main session runs, on committe
 D:/AnimeArt/env/Scripts/python.exe Tools/release.py "What is new" "another line, if needed"
 ```
 
-The same command then makes the Windows program of that version (owner, 28 December 2026: "build .exe as well"): a zip beside the APK in the drive (`HeroGacha-1.22-windows.zip`) and `Latest\HeroGacha-windows.zip`. Unzip the whole folder and start `Afterquiet.exe`; it opens in a window of 1600 x 900, Alt+Enter gives the whole screen. It never asks for updates. `python Tools/release.py --windows` makes it again for the last version.
+The same command then makes the Windows program of that version (owner, 28 December 2026: "build .exe as well"): a zip beside the APK in the drive (`HeroGacha-1.22-windows.zip`) and `Latest\HeroGacha-windows.zip`. Unzip the whole folder and start `Afterquiet.exe`; it opens in a window of 1600 x 900, Alt+Enter gives the whole screen. `python Tools/release.py --windows` makes it again for the last version.
+
+## Updates of the Windows game
+
+The owner, 29 December 2026: "is it possible to setup update row for .exe?". The same line as on the phone (pause menu and the page "What's new"), from the version that first holds this; that one is unzipped by hand once.
+
+- The build writes the address and its own number into `Afterquiet_Data/StreamingAssets/update.txt` of the built folder (never into the repository). Without the file the game asks nobody.
+- `release.py` puts the zip into `E:\Project\HeroGacha-Releases` and writes `windows.txt` last; `server.py` hands out `/<key>/windows` and `/<key>/zip?build=N`. After a change of `server.py`: `server.ps1 stop`, then `setup`.
+- `WindowsUpdate.cs` loads the zip into `.update` in the game's folder (a broken download goes on), checks size and SHA-256 and unpacks it. On "Install" it starts `swap.ps1`, which waits for the game to close, moves the old files aside, moves the new ones in and starts the game. If one file cannot be moved, everything goes back. Only files the new version brings are touched.
+- The check guards against a damaged file. It is no signature: whoever controls the server controls what is installed, as far as HTTPS does not stop them.
+- If the second in which files move is cut off (a power cut), the next update puts the old files back first; if the game no longer starts, `Repair Afterquiet.cmd` in its folder does the same and finishes the update.
 
 The lines are the patch notes, for players: short, plain, one to six lines of at most 120 letters. An argument like `"## Heroes"` (or `"## Fight"`, `"## Screens"`) is the heading of the lines behind it and does not count. The first two also stand in the update notice and the first in the phone's notification. `--check` only looks whether everything is ready, also whether the download address answers from outside. Then push `main` (the script commits `version.json` and the patch notes).
 

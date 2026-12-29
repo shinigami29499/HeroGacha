@@ -152,7 +152,7 @@ public partial class Hud
         if (cut) { if (inStory && Stories.ContainsKey(k.hero)) { Flat(At(name, 0, 208, 4, 76), Fire); Fit("spoken", Word(At(name, 26, 206, SideW - 26, 80), Said("spoken." + k.hero), 29, Pale, TextAnchor.MiddleLeft), 80); } else Fit("role", Word(At(name, 0, 208, SideW, 80), Said("role." + k.hero), 30, Pale, TextAnchor.UpperLeft, wrap: true), 80); }
 
         // The heroes to change to stand in a rail at the left, under the way back.
-        Others(all, EdgeL, Finger + 50, PageH - Finger - 50 - EdgeB, k);
+        Others(all, EdgeL + 6, Finger + 50, PageH - Finger - 50 - EdgeB, k);
 
         // The right side: skills or story.
         var story = Stories.GetValueOrDefault(k.hero); storyTabs = story != null; var column = At(all, right, down, SideW, SideH); Slide(column, 50);

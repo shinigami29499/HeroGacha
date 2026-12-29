@@ -6,28 +6,37 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
 - **Running programs, monitors, workers:** no Fight run or lock. The two workers returned an aim-check commit and a diagnosis of `firm`; neither ran Unity or the simulator.
 
-## Claude Fight lead, 29 December, 23:15: this beats everything below
+## Claude Fight lead, 29 December, 23:45: this beats everything below
 
-**Branch:** `claude/fight-lead-5-cd9f04`, not pushed. It contains Interface's `932c2637` and 1.29 of `main`. **Compiled and checked up to `9debbfc7` only.** Everything after it waits for the heavy lock, which the VFX lead has held since 22:57.
+**READY was sent to the Release lead with `84c69e55`** on `claude/fight-lead-5-cd9f04`, for the combined Unity turn. The weaker enemy blows came after it, in the commit that holds this note. Nothing of all this has been seen in Unity.
 
-| Work | Commits | State |
-|---|---|---|
-| New stack rule: 10 % a stack, at most 10; Lin gets one a hit, up to 5, each with its own duration | `a7f9e09c`, `fb253561` | compiled up to `a7f9e09c`; checks right, except formulas of the checks that were corrected afterwards |
-| End of the fight: the field stays about 2 s, the camera goes to the winners, the winners cheer | `c19a6896`, `9debbfc7` | compiled, not seen |
-| Evamor: Howl of Grief and Falling Star are skills with a waiting time, the spear has At Your Side, Shared Breath stands in the class passive's place | `7f4d7dfe` to `40a0bd02` | not compiled |
-| The two sisters stand in columns of their own | `fdf42a8d` | not compiled; rules in `Design/COLUMNS.md` |
+| Work | Where the rules are |
+|---|---|
+| New stack rule: 10 % a stack, at most 10; Lin gets one a hit, up to 5, each with its own duration | `Design/STACKS.md` |
+| End of the fight: the field stays about 2 s, the camera goes to the winners | joined with Motion's `34e86a26` |
+| Evamor: Howl of Grief and Falling Star have a waiting time, the spear has At Your Side | `Design/EVAMOR.md` |
+| Eva and Mor stand in columns of their own, with Interface's team page | `Design/COLUMNS.md` |
+| The court is 12 m wide and seen within 1.25 pictures | `Design/FIGHT.md`, `CourtView.cs` |
+| Enemy blows 2.1 instead of 2.2, chapter 8 begins at 4.8 | `Design/CHAPTERS.md` |
+
+**Offline, all 27 runs on `84c69e55`.** Still WRONG: `daze` 16, `holy` 4, `firm` 1 and 4, `locks` 4 (known before); `guard` 1 (Lin's rear fist 0.20 beside the face, limit 0.22, since the new stack rule); `linc` 1 (the check of the chains could judge none of its blows, probably because others stand nearer now, not confirmed); `lielle` 1 (chance; 69 of 72 before the merge); `evamor` 1 in one seed (Mor had 8 instead of 21 health right after the sisters came back; right in 12 more seeds); `wolf` 1 (a gallop line, not looked into).
 
 **Next steps**
-1. Compile and run all checks (`Teams/work/fight-checks/list.txt` and `firm 0 36 lin`), mend what fails.
-2. Compare win rates: before and after the stack rule for the team of Lins, before and after the new skills for the team with Evamor.
-3. Tell Interface and the UI writer that the branch may be merged. Interface makes the team page show two figures; the UI writer looks at the texts about columns.
-4. Take Motion's poses "shelter" and "taunt" (`claude/motion-lead-5-a86726`) and VFX's effects for At Your Side, the smaller Howl and the smaller Falling Star when they are ready. Design paints `Cards/evamor/rally.png`.
-5. Join the `main` of that day, READY to the Release lead.
-6. The Unity turn, when the Release lead calls: Evamor's playground, one ordinary fight, the new stacks, the end of a fight, the new skills, the sisters apart.
+1. Read the films of the Unity turn: `field,evamor` in both shapes, `won`, the three skills of Evamor's true forms, the team page. Before and after pictures of the court for the owner.
+2. Take VFX's effects for At Your Side, the smaller Howl and Falling Star, and Motion's poses "shelter" and "taunt" once checked. Design paints `Cards/evamor/rally.png`.
+3. Mend `linc`, look at `guard` with Motion, `firm` (isolate a seed, trace before changing a rule), `wolf`.
+4. Measure the endless fight and the team with Evamor again.
 
-**Faults that are open**
-- `guard`, new in the run of 22:55: after Attack 2 to the right, Lin's rear fist stands 0.20 beside the face; the check wants more than 0.22. Probably the attack speed that builds up faster now. Not looked into.
-- `firm`: 1 line (0 to 4) and 6 lines (0 to 36), the stun fault that `main` has too.
+**Stopped on 29 December 2026 on the coordinator's order (account at 88 %).** Nothing of this team runs, no lock is held, the branch is pushed. The Release lead has joined `84c69e55` as `f9c5ff46` for the combined Unity turn.
+
+**Shipping:** as far as the balance goes, yes with `30b0e9ce`, no without it. Players get it only after somebody has looked at the films of the Unity turn.
+
+**Do first, it was cut off before it gave a result:**
+- Run the whole check list on `30b0e9ce` or later. It ran on `84c69e55` only.
+- Chapter 4 on AUTO with more fights (`fights 3 216 auto 4`): 54 % after against 67 % before, 72 fights each. The endless fight (`fights endless 48 auto 1`). The team with Evamor (`TEAM=Warrior,Warrior,Warrior,Supporter,Healer COLS=1,1,1,2,3` before `fights 7 72 auto 8`).
+- To compare with the state before: `Logs/base` in this worktree is a build of `cd214cd2` (before the stack rule), `Logs/base2` of `fb253561` (before Evamor's new skills and the narrow court). Neither is in Git.
+
+**How to check quickly:** offline compiles and simulator runs no longer wait for the heavy lock when 4 GB of memory are free (coordinator, 29 December, 23:29). The whole list takes about a minute.
 
 ## Claude Fight lead, 29 December, 22:05
 

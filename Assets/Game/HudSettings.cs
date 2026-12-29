@@ -8,8 +8,8 @@ public partial class Hud
 {
     RectTransform settings; string settingsBuilt; RectTransform settingsBack; Action settingsShow; int settingsAt;          // settingsAt: the group that is open
 
-    /// <summary>The row of the graphics levels is shown. Off until the levels of the VFX lead (claude/vfx-graphics) are in the game: without them a choice would do nothing.</summary>
-    public static readonly bool Levels = false;
+    /// <summary>The row of the graphics levels (Quality) is shown.</summary>
+    public static readonly bool Levels = true;
 
     void Settings()
     {

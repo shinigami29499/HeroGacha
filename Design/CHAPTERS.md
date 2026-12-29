@@ -77,6 +77,23 @@ Lin evades 25 % instead of 40 %, and her dome rests 10 s instead of 7 s (review 
 | 7 | 59 % | 91 % |
 | 8 | 53 % | 94 % |
 
+## After the new stacks and the narrow court (29 December 2026)
+
+The stacks of 10 % that Lin gains one by one, and the court of 12 m instead of 28, made AUTO weaker with four Lins and Celestia: the share of won fights in chapters 3, 5 and 8 fell from 70 to 60 % with the stacks and to 52 % with the narrow court. Played well nothing changed (about 96 %). So enemy blows start at 2.1 instead of 2.2 times their damage (`Foe.Blow`), and chapter 8 begins at 4.8 instead of 5.4.
+
+AUTO, usual line-up, heroes at the level of the chapter. 72 fights for each value, 144 for the values of chapters 3, 5 and 8 after the change; with 72 fights a share can be off by about 11 points, with 144 by about 8.
+
+| Chapter | Before | After |
+|---|---|---|
+| 3 | 75 % | 72 % |
+| 4 | 67 % | 54 % |
+| 5 | 71 % | 65 % |
+| 6 | 58 % | 56 % |
+| 7 | 53 % | 53 % |
+| 8 | 63 % | 63 % |
+
+Chapter 8 afterwards: well played 98 %, untouched 6 % (48 fights each). Chapter 4 may have become harder or it may be chance. The endless fight and the team with Evamor were not measured again after the weaker blows.
+
 ## Lin alone (29 December 2026)
 
 Coordinator: in the night her village fell, 50 years ago, Lin was alone, and a new player begins with this fight. So it is hers alone.
