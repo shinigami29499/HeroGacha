@@ -10,6 +10,7 @@
   6. [ ] CZN list, part A in order (later batches)
   7. [x] World pages, worlds, side stories hold any number (joined; `HudStrip.cs` needs .meta; `BookCheck` must scroll before it taps and skip `? ` lines)
   8. [x] Element signs built at `33504776` (branch `worktree-agent-aae42e578218370fe`, on `1c7422dd`), compiles, not seen in Unity; NOT joined here: join when the Fight lead's rule is READY. Words needed: `element.*` names, `element.strong`, `element.weak`, a help entry.
+  9. [ ] After batch 1: remove the dead code in Hud files listed in `Teams/cleanup.md`, "Left for the owners of the files" (branch `claude/angry-kowalevski-1e7606`).
 - **Result:** batch 1 and the Gameplay commit `0af17749` (blessings off by default) joined, compiles, reviewed, not seen in Unity
 - **Next step:** when 1.31 is out: merge `main`, one Unity run without a window (pages at both shapes, teams, BookCheck), commit the new `.meta` files of `HudDeck`, `HudStand`, `HudShelf`, `HudStrip`, `Boons`, `HudBoons`; look at Settings, one fight, home, heroes, pause, defeat; before and after pictures; READY.
 
