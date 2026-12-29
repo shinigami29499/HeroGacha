@@ -223,7 +223,7 @@ public class Poser
     readonly Transform root; readonly Animator body; readonly Dictionary<HumanBodyBones, (Transform bone, Quaternion rest)> all = new();
     readonly List<(Transform bone, Quaternion rest)> leftFingers = new(), rightFingers = new();
     readonly Dictionary<HumanBodyBones, Quaternion> line = new();                                 // direction of a limb bone and of its joint in the rest pose
-    readonly float leg0, ankle0, foot0; readonly Vector3 socket0; float leg, ankle, foot; Vector3 socket;                              // socket: from the hips bone to the middle of the hip joints
+    readonly float thigh0, shin0, ankle0, foot0; float leg0 => thigh0 + shin0; readonly Builds build; readonly Vector3 socket0; float leg, ankle, foot; Vector3 socket;                              // socket: from the hips bone to the middle of the hip joints
 
     static readonly HumanBodyBones[] Trunk = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder };
     static readonly HumanBodyBones[] Left = { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes };
@@ -237,12 +237,12 @@ public class Poser
         foreach (var list in new[] { Trunk, Left, Right }) foreach (var b in list) Keep(b); foreach (var b in new[] { HumanBodyBones.Neck, HumanBodyBones.Head }) { var t = a.GetBoneTransform(b); if (t) skull[b] = (t, back * t.rotation); }
         foreach (var s in new[] { Left, Right })
             foreach (var (i, hint) in new[] { (0, Vector3.back), (1, Vector3.back), (3, Vector3.forward), (4, Vector3.forward) }) line[s[i]] = Quaternion.Inverse(Quaternion.LookRotation(back * (At(s[i + 1]) - At(s[i])), hint));
-        leg0 = Vector3.Distance(At(Left[3]), At(Left[4])) + Vector3.Distance(At(Left[4]), At(Left[5]));
+        thigh0 = Vector3.Distance(At(Left[3]), At(Left[4])); shin0 = Vector3.Distance(At(Left[4]), At(Left[5]));
         ankle0 = At(Left[5]).y - root.position.y; foot0 = all.ContainsKey(Left[6]) ? Vector3.Distance(At(Left[5]), At(Left[6])) : .1f;
         toes0 = all.ContainsKey(Left[6]) ? At(Left[5]).y - At(Left[6]).y : 0;
         socket0 = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
         for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
-        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a);
+        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); build = Builds.Of(a);
         Size(false);
     }
 
@@ -253,8 +253,8 @@ public class Poser
     /// <summary>She carries a staff in her leading hand.</summary>
     public bool Staff;
     bool small;
-    /// <summary>Lengths of the build that is worn now (see Joints).</summary>
-    public void Size(bool chibi) { small = chibi; leg = leg0 * (chibi ? Joints.Legs : 1); ankle = ankle0 * (chibi ? Joints.Feet : 1); foot = foot0 * (chibi ? Joints.Feet : 1); socket = socket0 * (chibi ? Joints.Hips : 1); }
+    /// <summary>Lengths of the build that is worn now (Builds.cs).</summary>
+    public void Size(bool chibi) { small = chibi; leg = chibi ? thigh0 * build.upperLeg + shin0 * build.lowerLeg : thigh0 + shin0; ankle = ankle0 * (chibi ? build.foot : 1); foot = foot0 * (chibi ? build.foot : 1); socket = socket0 * (chibi ? build.hips : 1); }
     /// <summary>Metres of a leg; and a place of a pose (x towards the enemy, z towards the viewer, in leg lengths) as a way over the floor.</summary>
     public float Leg => leg; public Vector3 Spot(Vector3 p) { var ahead = root.forward; var near = East ? Vector3.Cross(Vector3.up, ahead) : Vector3.Cross(ahead, Vector3.up); return (ahead * p.x + near * p.z) * leg; }
     /// <summary>From the ankle to the toes along the floor, leg lengths.</summary>

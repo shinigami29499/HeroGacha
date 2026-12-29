@@ -6,8 +6,11 @@
 - **Settled with the Fight lead:** the wolf's rules run on the ordinary Fighter, whose body is not drawn; my `WolfBody` draws the wolf and reads the Fighter. Names of the moves are in `Design/EVAMOR.md`, "Names of the moves": a blow carries its name in `Strike.pose`, everything else comes through `Hero.Acts(name, seconds)`.
 - **Plan:**
   1. [x] Eva with two swords: hands (`SpiritHand.cs`), both blades drawn (`Spirits.cs`), five blows, guard, run, dash; parry, strike from behind and the hold of the Black Veil are written. Until her new body is there the second sword sits on the bone `Ring`.
-  2. [ ] The wolf: body moved by code (`WolfBody.cs`), a plain stand-in for the checks
+  2. [x] The wolf (`WolfBody.cs`, `WolfMoves.cs`): walk, trot and gallop with paws that stay where they are set down, bite, claw, maul, rend, howl, smoke, hit, stunned, thrown, lying, fallen, sitting after the last enemy. Not yet hung on a hero in the game: that needs the model and the Fight lead's `Hero.Form` (`WolfBody.Wear(fighter, model)`)
   3. [ ] The angel: spear and shield, bow, wings, arrival from the sky
   4. [ ] Mor: marked shot, way out, dark arrow, three volleys
   5. [ ] Join with the Fight lead's code, checks, Unity turn, READY
-- **Checked:** `spirit` 88 runs, 0 wrong.
+- **Weapons of the angel, smoke and eyes of the wolf** are drawn by the VFX lead's `SpiritArms.cs` (`claude/vfx-evamor-2`): one call for each thing in every picture (`HoldSpear`, `HoldShield`, `HoldBow`, `Fly`, `Plume`, `Eye`). At a change of form the body is hidden from `SpiritArt.Swaps` (.42 s) after `Hero.Formed` on: exchange the bodies there.
+- **Two builds of the body side by side** (`Builds.cs`, asked for by the Model lead): a line `build 2` in the bones.txt of a body; `Vrm.cs` writes it onto the prefab. Both are the same until the Model lead sends the numbers for five and a half heads. In the simulator `BUILD=2` in front of a command takes every body for the second build.
+- **The wolf in the simulator:** `python Tools/sim/wolf.py Logs/film/wolf.bin` makes a plain stand-in, `Tools/sim/run.sh wolf Logs/film/wolf.bin [move] [draw=<folder>]` checks it: paws that slide, sink or hover, torn legs, leaps.
+- **Checked:** `spirit` 88 runs and `wolf` 38 runs, 0 wrong; staff, blade, places, cape, guard, lielle, evamor and the skirts are right.

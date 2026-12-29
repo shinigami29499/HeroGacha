@@ -170,7 +170,7 @@ public class WolfBody : MonoBehaviour
         var ankle = ball - bent; var to = ankle - hip; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(x - y) + .02f, l.reach); to = to.normalized; ankle = hip + to * d;
         // The elbow folds to the back, the knee of the hind leg to the front.
         var aside = Vector3.Cross(axis, to).normalized * (l.front ? 1 : -1); float c = Mathf.Clamp((x * x + d * d - y * y) / (2 * x * d), -1, 1); var joint = hip + to * (x * c) + aside * (x * Mathf.Sqrt(1 - c * c));
-        Point(l.a, l.b.at - l.a.at, joint - hip, axis); Point(l.b, l.c.at - l.b.at, ankle - joint, axis); Point(l.c, foot, bent, axis); var toe = level * Quaternion.AngleAxis(48 * curl, Vector3.right); l.d.t.rotation = toe * l.d.rest; if (now.loose < .01f) { float over = l.d.t.position.y - l.thick - transform.position.y; Under = Mathf.Max(Under, -over); if (l.swing < 0 && held < .01f && up_ <= 0) Hovers = Mathf.Max(Hovers, over); }
+        Point(l.a, l.b.at - l.a.at, joint - hip, axis); Point(l.b, l.c.at - l.b.at, ankle - joint, axis); Point(l.c, foot, bent, axis); var toe = level * Quaternion.AngleAxis(48 * curl, Vector3.right); l.d.t.rotation = toe * l.d.rest; if (now.loose < .01f) { float over = l.d.t.position.y - l.thick - transform.position.y; Under = Mathf.Max(Under, -over); if (l.swing < 0 && held < .01f && up_ <= 0 && goal.loose <= 0 && speed < .5f) Hovers = Mathf.Max(Hovers, over); }
     }
 
     /// <summary>The bone, which at rest points along "own", now points along "way" and keeps its side.</summary>

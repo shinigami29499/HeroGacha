@@ -56,7 +56,7 @@ public static class WolfMoves
         Ducks = B(-.10f, -.26f, -.06f, -.34f, 8, -6, 10, .3f, 1, -14, .8f),
         Floats = Hangs(B(0, 0, 0, .04f, 18, 12, 6, .5f, 1, 10, .4f, -30), .9f), Lies = Hangs(B(0, -.80f, 0, -.80f, -8, 2, 6, .25f, .6f, -8, 0, -80), 1),
         /// <summary>After the last enemy it sits down.</summary>
-        Sits = B(.10f, -.52f, -.08f, -.06f, 10, 26, -8, .35f, 0, -20, 0, 0, 34).Paw(2, .36f, 0, .05f).Paw(3, .36f, 0, -.05f);
+        Sits = B(.12f, -.56f, -.02f, -.15f, 10, 26, -8, .35f, 0, -20, 0, 0, 34).Paw(2, .36f, 0, .05f).Paw(3, .36f, 0, -.05f);
 
     public static readonly Pounce
         /// <summary>The head drawn back, then the whole body behind the teeth; they close as they arrive.</summary>
@@ -64,7 +64,7 @@ public static class WolfMoves
         /// <summary>One paw high, then across and down.</summary>
         Claws = new()
         {
-            coil = B(-.12f, -.12f, -.10f, .14f, 4, 14, -4, .4f, .8f, -26, .6f, -10, -8).Paw(0, .16f, .66f, .14f), way = B(.02f, -.10f, .10f, .10f, 0, 6, -8, .5f, .9f, -16, .7f, 2, 4).Paw(0, .62f, .62f, .10f),
+            coil = B(-.12f, -.20f, -.10f, .01f, 4, 18, -4, .4f, .8f, -26, .6f, -10, -8).Paw(0, .16f, .66f, .14f), way = B(.02f, -.12f, .10f, .00f, 0, 8, -8, .5f, .9f, -16, .7f, 2, 4).Paw(0, .62f, .62f, .10f),
             hit = B(.10f, -.08f, .22f, -.12f, 0, -4, -8, .6f, 1, -10, .7f, 12, 18).Paw(0, .66f, .10f, -.16f),
         },
         /// <summary>The last of the chain: up on its hind legs, then down with both paws and the teeth.</summary>

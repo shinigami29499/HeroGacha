@@ -57,6 +57,7 @@ public static class Vrm
             AssetDatabase.CreateAsset(avatar, folder + "/HeroAvatar.asset");
             var body = go.GetComponent<Animator>(); if (!body) body = go.AddComponent<Animator>();
             body.avatar = avatar;
+            int build = File.ReadAllLines(Home + "/bones.txt").Where(l => l.StartsWith("build ")).Select(l => int.Parse(l.Substring(6))).DefaultIfEmpty(1).First(); if (build > 1) go.AddComponent<Joints>().number = build;          // Builds.cs
             Debug.Log("Hero: " + File_);
             return PrefabUtility.SaveAsPrefabAsset(go, folder + "/Hero.prefab");
         }
