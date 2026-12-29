@@ -28,6 +28,8 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "Lille . Is reincarcition of the concept naive and kind". With Story, in the same rewrite.
 - "Improve gâcha system, interface": Interface leads (screens), Fight has the rules. "Unlock all hero": every player owns every built hero, one switch, shipped first by itself (Fight).
 - "Hero 5 selecion is ui of team which need reangean so it fit both. Heroe now show list with filtered calss elemenetal system": Interface (team page rearranged; Heroes as a list filtered by class and element).
+- "Make the ui more alive. Onlick, bg motion stuff...": Interface (press feedback, page transitions, moving backgrounds; mind battery).
+- "Team anrage is plsce and drag model íntead of current / Sllow max 3 per col only": Interface (drag the battle models on the team page), Fight (rule: three in a column).
 - "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
