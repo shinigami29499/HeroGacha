@@ -56,7 +56,7 @@ public class Kit
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
-    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains, Stance }
+    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains, Stance, Star }
     public Job job; public Role role; public string about;
     /// <summary>The class. It is the key itself, except for a hero who came into a class that had one already: she names it in into.</summary>
     public Job Class => into ?? job; public Job? into;
@@ -126,11 +126,12 @@ public class Kit
             S("Broken Trust", "Passive", "fangs", "[on:On a hit against @bleeduses or more bleed stacks:] use up all [bleed:bleed] for a [crit:critical hit], at least as strong as her strongest basic attack.\n[n:-@breakcut] [defdown:defense stacks] on the enemy for [n:@breaklasts s].\n[on:When an enemy falls to her or her bleed:] [heal:heal] [n:@preymend%] health, and her skill is ready [n:@preyrest s] sooner."),
             S("Parting Smile", "Ultimate", "hunt", "Leave the current fight and appear behind the enemy with the [weak:lowest health].\n[on:On hit:] [n:@execute damage] and [n:@fallbleed] [bleed:bleed stack].\n[on:Against a ranged enemy:] always a [crit:critical hit].") },
             Own = S("Gathering Tide", "Assassin passive", "power", "[n:@often%] chance of a [crit:critical hit].\n[on:On a hit that is not critical:] [n:+@edgegain%] critical damage for the next hits.\n[on:On a critical hit:] lose this bonus.") },
-        new() { job = Job.Mage, role = Role.Range, about = "Burns whole groups from afar.", might = 1.1f, pace = 4.8f, interval = 1.35f, impact = 13, flame = 3, rest = 13, charge = 50, second = Second.Dome, skills = new[] {
-            S("Fireball", "Attack", "ball", "[n:@shot damage] to enemies [area m=@ballwide:around the impact], [range:from afar]."),
-            S("Fire Dome", "Skill", "dome", "[on:Before hit:] dome for up to [n:@dometime s]. [block:Block] all hits, [deflect:deflect] shots.\n[push:Push back] enemies inside.\n[immune:Immune] to [push:push back], [down:knockdown], [stun:stun].\n[stun:Stun] melee attackers for [n:@domestun s]."),
-            S("Kindle", "Passive", "burn", "[on:On hit:] [n:@ballstacks] [burn:burn stacks].\n[burn:Burn level]: [n:@flame damage/sec] for [n:@burnlasts s]."),
-            S("Rain of Fire", "Ultimate", "rain", "[n:@rainballs] fireballs on the enemies.\n[on:Each:] damage and [n:@rainstacks] [burn:burn stacks] to enemies [area m=@rainwide:around the impact].") } },
+        // Nashira (Teams/confirmed/mage.md, HeroNight.cs). Not offered to the player before her body has moves: Amounts.Nashira. The names and texts of her skills are Fight's drafts until the UI writer has written them.
+        new() { job = Job.Mage, role = Role.Range, about = "Lets stars fall on whole groups and makes them weaker for the team.", hero = "Nashira", pace = 4.8f, interval = 1.35f, impact = 13, rest = Hero.DarkRest, charge = 50, second = Second.Star, skills = new[] {
+            S("Falling Stars", "Attack", "ball", "[on:In turn:] one star, [n:@shot damage], or three side by side, [n:@sweepdamage damage] each, to enemies [area m=@fallwide:around the impact], [range:from afar].\n[on:On hit:] add [n:@nighthit] night star for [n:@nightlasts s], up to [n:@nightmost].\nEach night star is [n:-1] [defdown:defense stack]."),
+            S("Dark Star", "Skill", "dome", "Open a dark star in the thickest group, up to [range:@darkfar m] away. It [pull:draws in] enemies [area m=@darkdraws:around it] for [n:@darktime s].\n[on:Then it bursts:] [n:@darkdamage damage] and [n:@darkstars] night stars to enemies [near m=@darkwide:in the middle]."),
+            S("Out of Reach", "Passive", "eye", "[on:While no enemy is within @peacewide m for @peaceafter s:] [n:+@peacestacks] [atkup:attack stacks]."),
+            S("Nightfall", "Ultimate", "storm", "[n:@nightadds] night star to enemies [area m=@nightwide:in a wide circle].\n[on:Then all their night stars burst:] [n:@nightdamage damage] for each one. The night stars are used up.\n[safe:Invulnerable] until the end.") } },
         new() { job = Job.Ranger, role = Role.Range, about = "Quick shots, keeps a distance.", might = .95f, pace = 5.8f, interval = .70f, impact = 7, rest = 5, charge = 44, second = Second.Leap, skills = new[] {
             S("Fire Arrows", "Attack", "arrow", "Fast attacks [range:from afar].\n[n:@shot damage]."),
             S("Leap Back", "Skill", "leap", "[on:Enemy close:] leap away. Cannot be hit during the leap."),

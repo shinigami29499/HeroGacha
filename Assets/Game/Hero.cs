@@ -98,8 +98,8 @@ public partial class Hero : Ranked
     // Numbers the skill texts name as well (Glossary.Fact reads them by their names).
     const float DomeStun = Defence.Held;          // stun of whoever strikes the dome; Lin's only pushes back (owner, 28 December 2026: "Lin dom now pushed back attacker only instead of stun")
     const float DomePush = 4.5f;          // metres a second: how hard a dome throws back whoever strikes it
-    const int RainBalls = 10, Sharp = 3, Fans = 3, Fan = 7;          // balls of the rain; every so many arrows one is stronger; fans of the storm, arrows of each
-    const float BallWide = Sizes.Small, RainWide = Sizes.Small, RainFlight = .42f, SharpTimes = 2;          // fireball and rain: metres; the stronger arrow: times the damage
+    const int Sharp = 3, Fans = 3, Fan = 7;          // every so many arrows one is stronger; fans of the storm, arrows of each
+    const float SharpTimes = 2;          // the stronger arrow: times the damage
     const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, InnerFire = 1.2f; const int BlessStacks = 3;          // supporter: seconds, times the speed, times the mana, stacks of attack
     public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
@@ -141,7 +141,7 @@ public partial class Hero : Ranked
     protected override void Awake() { if (half != Half.None) Form = Form.Sister; Kit = half switch { Half.Eva => Kit.EvaPair, Half.Mor => Kit.MorPair, _ => Kit.Of(job) }; maxHealth = Kit.health * Grown; base.Awake(); Frame.Bare = half == Half.None && job == Job.Warrior; if (half != Half.None) shapes = FormBody.Make(this, Joins_); Place = Team.Count; Team.Add(this); if (Healer && Hers == null) HolyDress.Wear(this); Power = .25f + .06f * (Place * 3 % 7); }
     protected override void OnDestroy() { base.OnDestroy(); Team.Remove(this); }
     /// <summary>A new game begins.</summary>
-    public static void Clear() { Team.Clear(); Holy.Clear(); leader = null; songEnd = blessEnd = 0; howlEnd = -9; smokes.Clear(); called = CalledAt = -9; Caller = null; }
+    public static void Clear() { Team.Clear(); Holy.Clear(); leader = null; songEnd = blessEnd = 0; howlEnd = -9; smokes.Clear(); Dries(); called = CalledAt = -9; Caller = null; }
 
     protected override bool Untouched => casting || unhurt > 0; protected override (float often, float times) Lucky => (Kit.often, Kit.times + edge);
 
@@ -225,7 +225,7 @@ public partial class Hero : Ranked
     {
         if (s.art == Art.Fist) { if (job == Job.Warrior) Blast(); else StartCoroutine(FlyFist(Aim)); }
         if (s.art == Art.Bolt) Loose();
-        if (s.art == Art.Call && half != Half.None) return; if (s.art == Art.Call && casting) StartCoroutine(job switch { Job.Mage => Rain(), Job.Ranger => Storm(), Job.Healer => Beckon(), _ => Bless() });
+        if (s.art == Art.Call && half != Half.None) return; if (s.art == Art.Call && casting) StartCoroutine(job switch { Job.Ranger => Storm(), Job.Healer => Beckon(), _ => Bless() });
         if (s.art != Art.Slam) return;
         if (leap) { Place_(new Vector3(land.x, transform.position.y, land.z)); Stand(.6f); }          // exactly on the place; whoever stands there gives way
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool lead = this == One; Fx.Dust(transform.position, Aim, 6);
@@ -268,7 +268,7 @@ public partial class Hero : Ranked
         if (half != Half.None && !marks) Sound.Play(Form == Form.Bow ? Cue.AngelShot : Cue.MorShot);
         switch (job)
         {
-            case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, 1, BallWide, BallStacks)); break;
+            case Job.Mage: StartCoroutine(Stars_(foe)); break;
             case Job.Ranger when half == Half.None: StartCoroutine(Bolt(foe, from, 15, shots % Sharp == 0 ? .19f : .13f, shots % Sharp == 0 ? SharpTimes : 1, 0, 0)); break;
             case Job.Healer: Shine(foe); break;
             default: StartCoroutine(Bolt(foe, from, 9.5f, .16f, 1, 0, 0, marks)); break;
@@ -366,23 +366,6 @@ public partial class Hero : Ranked
         falls = true; return Flat(Vector3.Lerp(drop, land, Mathf.Pow(Mathf.InverseLerp(Fall, 1, u), 1.5f)) - at) / dt;
     }
 
-    IEnumerator Rain()
-    {
-        for (int i = 0; i < RainBalls; i++)
-        {
-            var near = All.Where(f => f is Foe && f.Alive && Flat(f.transform.position - transform.position).magnitude < 10).ToArray(); if (near.Length == 0) break;
-            var foe = near[i % near.Length]; var spot = foe.transform.position + Flat(Random.insideUnitSphere) * .35f; spot.y = 0; StartCoroutine(Drop(spot)); yield return new WaitForSeconds(.13f);
-        }
-        IEnumerator Drop(Vector3 spot)
-        {
-            Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, spot, RainWide, RainFlight, Areas.Add.Drops);
-            var from = spot + new Vector3(-1.6f, 5, .8f); float own = Random.Range(0, 50f); var way = (spot - from).normalized;
-            for (float t = 0; t < RainFlight; t += Time.deltaTime) { Fx.Comet(Vector3.Lerp(from, spot + Crater.Shift(spot), t * t / (RainFlight * RainFlight)), way, .34f, own); yield return null; }
-            Fx.Erupt(spot, Tone, .95f); Fx.Boom(spot + Crater.Shift(spot) + Vector3.up * .3f, .8f); FollowCam.Kick(.12f); var s = Strong(new Strike { great = true, damage = 20, freeze = .06f, push = 2, weight = 0 });
-            foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - spot).magnitude < RainWide) { f.Hurt(this, s, f.Drawn + Vector3.up * .6f); f.Sear(this, RainStacks); }
-        }
-    }
-
     IEnumerator Storm()
     {
         for (int round = 0; round < Fans; round++)
@@ -422,6 +405,7 @@ public partial class Hero : Ranked
             case Job.Knight: StartCoroutine(Severs_()); break;
             case Job.Assassin: StartCoroutine(Executes_()); break;
             case Job.Frost: StartCoroutine(Rings_()); break;
+            case Job.Mage: StartCoroutine(Nights_()); break;
             case Job.Healer: Attack(Calls_, foe); Holy.Call(this, Calls_.windup); break;
             default: Attack(Raise_, foe); break;
         }
@@ -431,7 +415,7 @@ public partial class Hero : Ranked
     bool Worth(Fighter foe, float far) => job switch
     {
         Job.Healer => Celeste.Worth(this),
-        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < SeverFar && (foe is Foe { Giant: true } || Lined_(Lane_()).Length >= Crowded || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Assassin => Frailest(), Job.Frost => foe && far < RingWide && Pays(foe, RingWide), _ => foe && far < 7 && Pays(foe, 7),
+        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < SeverFar && (foe is Foe { Giant: true } || Lined_(Lane_()).Length >= Crowded || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Assassin => Frailest(), Job.Frost => foe && far < RingWide && Pays(foe, RingWide), Job.Mage => foe && far < NightFar && Worthy_(foe), _ => foe && far < 7 && Pays(foe, 7),
     };
     const float Early = 5, PerBlow = .006f, Dying = .4f; const int Crowded = 3;          // seconds of fighting before the first ultimate; mana for each blow that lands, 0..1; so little health an enemy has left; so many enemies
     /// <summary>AUTO keeps the ultimate for three enemies in reach, a giant, or an enemy who is badly hurt. An enemy who prepares a crushing blow is no reason: that is for the player to see.</summary>
@@ -471,7 +455,7 @@ public partial class Hero : Ranked
 
     void Update()
     {
-        float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt);
+        float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt); Listens_(dt);
         if (this == Held) { Safe = true; if (evade >= 0) evade = -1; Tick(Vector3.zero); if (move == null && !Stunned) Play("idle", .2f); return; }
         fleet -= dt; open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
         if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1) * (Column == Formation.Columns && Holds ? 1 + Formation.BackMana : 1));
@@ -593,7 +577,7 @@ public partial class Hero : Ranked
         return half == Half.None ? Worth(foe, far) ? CallGreat : Nothing : ReadyFor(CallGreat) && Pays_() ? CallGreat : Nothing;
     }
     /// <summary>Her skills run as a scene of their own and say themselves when it is over.</summary>
-    bool Scripted => job is Job.Assassin or Job.Frost or Job.Knight || half != Half.None;
+    bool Scripted => job is Job.Assassin or Job.Frost or Job.Knight or Job.Mage || half != Half.None;
 
     /// <summary>A new chain: fists or feet, for Lin attack 1 or 2, by chance. In the playground the button says it.</summary>
     void Either() { if (drill <= 0) kicks = Random.value < .5f; }
@@ -604,6 +588,7 @@ public partial class Hero : Ranked
         if (half != Half.None || !Can(Kit.Active)) return;
         if (Kit.second == Kit.Second.Pierce && foe && foe.Alive && !foe.Safe && far < PierceFar) { Pierce_(foe); return; }
         if (Kit.second == Kit.Second.Chains && Fetches_()) { StartCoroutine(Hauls_()); return; }
+        if (Kit.second == Kit.Second.Star && Gathers_()) { StartCoroutine(Opens_()); return; }
         if (Kit.second == Kit.Second.Stance && Foe.Left > 0 && Celeste.Near(this, StanceWide) >= Mathf.Min(2, Foe.Left)) { StartCoroutine(Stances_()); return; }
         if (Kit.second == Kit.Second.Leap && foe && far < 1.7f) { Wait = Kit.rest; var away = Flat(transform.position - foe.transform.position).normalized; if (Mathf.Abs(transform.position.x + away.x * 3) > Edge) away.x = -away.x; Roll((away + Vector3.back * (transform.position.z * .3f)).normalized); }
         if (Kit.second == Kit.Second.Song && foe && far < 8) { Wait = Kit.rest; songEnd = Time.time + SongTime; foreach (var h in Team) if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }

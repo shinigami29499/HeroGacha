@@ -546,6 +546,8 @@ public partial class Fighter : MonoBehaviour
     public Vector3 Steps => stroll;
     /// <summary>For the checks: how fast the neighbours push this body now, metres a second; a blow is under way, or its end.</summary>
     public Vector3 Nudged { get; private set; } public bool Busy_ => move != null;
+    /// <summary>A dark star draws it now.</summary>
+    public bool Lured_ { get; private set; }
     public bool Expelled { get; private set; }          // a dome is putting it out: no speed of its own
     public bool Carried => freeze > 0 || flying || Borne || push.magnitude > .5f;
 
@@ -993,8 +995,9 @@ public partial class Fighter : MonoBehaviour
         if (aside != 0 && !Safe && Vector3.Dot(walk, apart) < 0) walk -= apart * (Vector3.Dot(walk, apart) / apart.sqrMagnitude);          // caught between a dome and the edge: out first, nobody runs against the way out
         // In the stance the feet also step where a neighbour pushes, and both together are never faster than the steps.
         if (move == null && !flying && stun <= 0 && walk.magnitude <= Stride + .01f) { apart = Vector3.ClampMagnitude(walk + apart, Stride) - walk; stroll = walk + apart; } else { stroll = Vector3.zero; if (move == null && !flying && stun <= 0 && walk.magnitude <= Fastest) apart = Vector3.ClampMagnitude(walk + apart, Fastest) - walk; }
+        var lure = borne ? Vector3.zero : Lured(dt, ref walk); apart += lure; Lured_ = lure != Vector3.zero;
         bool ousted = Expelled = Ousted(dt, out var off); if (ousted) firm = false;          // out of a dome goes everybody, also who stands firm
-        var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; if (ousted) { go = off; walk = stroll = Vector3.zero; if (move == null && stun <= 0) { free = false; body.speed = 1; } } else if (Alive) go = Outside(go, dt, move == null && walk.magnitude > Stride + .01f); if (borne && !ousted && Alive) { go = Outside(ride, dt, true); firm = false; stroll = Vector3.zero; } Going = ousted ? off : walk + apart; Nudged = Alive && !ousted && !borne ? apart : Vector3.zero;
+        var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; if (ousted) { go = off; walk = stroll = Vector3.zero; if (move == null && stun <= 0) { free = false; body.speed = 1; } } else if (Alive) go = Outside(go, dt, move == null && walk.magnitude > Stride + .01f); if (borne && !ousted && Alive) { go = Outside(ride, dt, true); firm = false; stroll = Vector3.zero; } Going = ousted ? off : walk + apart; Nudged = Alive && !ousted && !borne && !firm ? apart - lure : Vector3.zero;          // what neighbours do to it, not what a dark star does
         walker.Move((go + Vector3.up * fall) * dt);
         var at = transform.position; transform.position = firm ? new Vector3(spot.x, at.y, spot.z) : Kept(at);
         return free;
