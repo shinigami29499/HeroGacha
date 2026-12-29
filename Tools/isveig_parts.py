@@ -177,10 +177,11 @@ for s in (1, -1):
 laid(((180, 78), (180, 50), (180, 14), (180, -34)), .034, .008, 1, U((0, .086, 1.440)), "deep")
 ends = {n: along(n, [tuple(p) for p in q]) for n, q in LOCKS.items() if "front" in n or "long" in n}
 def carried(az): return ends[f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"]
-# From the camera of the fight nothing may end lower than 1.600 over an eye (12 to 42 degrees to each side); one lock goes down between the eyes.
+# The camera of the fight looks from 44 degrees above and 30 to the side: a lock between the eyes then lies over the far eye. So the middle one is short, thin and close to the forehead,
+# and nothing ends lower than 1.612 over an eye (12 to 42 degrees to each side).
 #          way from the crown to the tip (angle, height); half width, lift, how much deeper, side in the shade
-STRANDS = [(((-3, 1.706), (-7, 1.690), (-10, 1.662), (-8, 1.618), (4, 1.562)), .026, .0190, 0, -1), (((1, 1.706), (5, 1.690), (9, 1.664), (11, 1.630), (8, 1.590)), .025, .0050, .05, -1)]
-for s in (1, -1): STRANDS += [(((s * 1, 1.706), (s * 10, 1.692), (s * 21, 1.664), (s * 28, 1.632), (s * 29, 1.600)), .026, .0140 if s > 0 else .0050, .04 * (s < 0), -s), (((s * 1, 1.706), (s * 18, 1.692), (s * 35, 1.658), (s * 44, 1.618), (s * 45, 1.576)), .028, .0050 if s > 0 else .0140, .04 * (s > 0), -s),
+STRANDS = [(((-3, 1.706), (-7, 1.690), (-9, 1.665), (-7, 1.634), (0, 1.600)), .023, .0135, 0, -1), (((1, 1.706), (5, 1.690), (10, 1.667), (13, 1.645), (12, 1.624)), .023, .0045, .05, -1)]
+for s in (1, -1): STRANDS += [(((s * 1, 1.706), (s * 10, 1.692), (s * 21, 1.666), (s * 28, 1.640), (s * 30, 1.618)), .025, .0120 if s > 0 else .0050, .04 * (s < 0), -s), (((s * 1, 1.706), (s * 18, 1.692), (s * 35, 1.658), (s * 45, 1.622), (s * 48, 1.584)), .027, .0050 if s > 0 else .0140, .04 * (s > 0), -s),
                               (((s * 1, 1.706), (s * 25, 1.694), (s * 48, 1.652), (s * 59, 1.592), (s * 59, 1.520)), .028, .0150 if s > 0 else .0060, .04 * (s < 0), -s), (((s * 2, 1.704), (s * 32, 1.692), (s * 60, 1.648), (s * 74, 1.575), (s * 77, 1.490)), .027, .0070 if s > 0 else .0160, .04 * (s > 0), -s)]
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * .7, end=.0005, dark=dark, side=side)
 lng = lambda u: min(1, .10 + 2.6 * u) * (1 - max(0, (u - .52) / .48) ** 1.5)

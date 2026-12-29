@@ -88,7 +88,8 @@ SHADES["CLOTH"] = (.70, .73, .87); SHADES["HAIR"] = (.74, .77, .89)             
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0040, .0018)
 # the round jaw the owner drew for Lin; calm level eyes, lower than those of the source, brows thin and nearly straight
-LAST = lambda: card_face(open_=.84, wide=.93, tilt=.05, iris_=.98, brow=.0050, stern=.05, thick=.75)
+JAW_LINE = (JAW_LINE[0], (.0145, .0245, .0355, .0565, .0705, .0775, .0820, .0868, .0898, .095, .097))          # fuller below than Lin's: with her narrow side locks the same jaw read as a V (Design lead)
+LAST = lambda: card_face(open_=.84, wide=.93, tilt=.05, iris_=.98, brow=.0050, stern=-.04, thick=1.0)
 save(lambda g: np.clip(np.where(g < .5, np.array([.04, .34, .30]) * (.4 + .6 * g / .5), np.array([.04, .34, .30]) + (g - .5) / .5 * np.array([.45, .60, .50])), 0, 1)); own_face()
 def loose_link():
     """Link.fbx: one link of the chain by itself, along Y, its middle at the origin; for the long chain of a throw."""
