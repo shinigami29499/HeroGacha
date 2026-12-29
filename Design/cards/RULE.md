@@ -15,7 +15,7 @@ Card 720 x 1008 (5:7). Guide picture: `waiting/mark-guide.png`; laid over every 
 - It is the same whatever the face shows and wherever the head turns or tilts. The point is always the middle between the two eyes, closed eyes too.
 - What sits on the head does not count: halo, horns, flower, headband, bow.
 - A head may be off by 4 pixels at most.
-- Evamor: Eva's head is on the mark, Mor stands behind her.
+- **A pair counts as one head** (owner, 29 December 2026: "Twine position so that mid view can see both char"). For Evamor the mark is the middle between the two faces: x = 360, their eyes near y = 264. Both faces and upper bodies stand close together in the middle, so that every narrow or square piece the game cuts out of the middle still shows both sisters. Each of the two heads is about 200 high instead of 214, so that both fit.
 - **The picture model never decides the place.** Each hero is drawn larger than the card, with room on all sides. The eyes, the top of the hair and the chin are measured once in the big picture and written into `mark.json`. `python mark.py cut` cuts the card, `check` finds the eyes again by their colour and says how far each head is off, `guide` lays the frame over all of them.
 - The hero page and the story scene get their own standing drawings, never a piece cut out of a card (section 5).
 

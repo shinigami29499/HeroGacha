@@ -1,7 +1,7 @@
 """Paints a hero side by side with the first picture (Lielle, hush, seed 24), so that he or she takes over its way of drawing.
 Both pictures are painted in one go with the recipe's own settings; in the self-attention the hero also looks at Lielle's picture
 (the published StyleAligned method: shared keys and values, queries and keys brought to the same mean and spread). Nothing is downloaded or trained.
-Job keys as in paint_cards.py, plus "share": list of 0..1, how much the hero looks at Lielle, "from": first step of the 28 at which this begins (colours settle in the first steps, lines and cloth later). "start" + "much": begins from start/<start>.png (832 x 1472) at these strengths instead of from nothing, while Lielle begins from her own finished picture; so the hero keeps his or her own colours and place. The size is always that of the first picture.
+Job keys as in paint_cards.py, plus "share": list of 0..1, how much the hero looks at Lielle, "from": first step of the 28 at which this begins (colours settle in the first steps, lines and cloth later). "start" + "much": begins from start/<start>.png (832 x 1472) at these strengths instead of from nothing, while Lielle begins from her own finished picture; so the hero keeps his or her own colours and place. The size is always that of the first picture, unless the job has "square": then 1024 x 1024 (skill pictures), and Lielle's side is held at every step on a square piece of her finished picture. A start picture must have the same size.
 Run from D:/AnimeArt: env/Scripts/python.exe HeroGacha/cards-xl/paint_style.py jobs.json [name filter]; DRAFT=1 = first pass only."""
 import json, os, sys, time
 from PIL import Image
@@ -78,6 +78,12 @@ def halves(sample, t, encoder_hidden_states=None, added_cond_kwargs=None, **kw):
     r = [plain(sample[i:i + 2], t, encoder_hidden_states=encoder_hidden_states[i:i + 2], added_cond_kwargs={k: a[i:i + 2] for k, a in added_cond_kwargs.items()}, **kw)[0] for i in (0, 2)]
     return (torch.cat(r),)
 pipe.unet.forward = halves
+held = None
+if any(j.get("square") for j, _c, _p in todo):          # her upper body, as large as in a skill picture
+    square_ref = Image.open("HeroGacha/cards-xl/out/ref-hush.png").convert("RGB").crop((0, 120, 832, 952)).resize((1024, 1024), 1)
+    vae = pipe.vae.to("cuda", torch.float32)
+    with torch.no_grad(): held = (vae.encode(pipe.image_processor.preprocess(square_ref).to("cuda", torch.float32)).latent_dist.mode() * vae.config.scaling_factor).cpu()
+    pipe.vae.to("cpu", torch.float16); torch.cuda.empty_cache()
 pipe.enable_model_cpu_offload()
 pipe.vae.enable_tiling(); pipe.vae.enable_slicing()
 refine = StableDiffusionXLImg2ImgPipeline(**pipe.components)
@@ -90,16 +96,24 @@ for job, c, p in todo:
             if os.path.exists(path): continue
             t = time.time(); Share.w = share
             Share.full, first = share, job.get('from', 0); Share.w = 0 if first else share
-            def begin(p_, i, t_, kw, first=first): Share.w = Share.full if i + 1 >= first else 0; return kw
+            def begin(p_, i, t_, kw, first=first, square=job.get("square")):
+                Share.w = Share.full if i + 1 >= first else 0
+                if square:
+                    z, s = kw["latents"], p_.scheduler.sigmas[p_.scheduler.step_index]
+                    z[:1] = held.to(z) + s.to(z) * torch.randn(held.shape, generator=torch.Generator("cpu").manual_seed(i)).to(z)
+                return kw
             two = lambda a, i: torch.cat([(rc, rp)[a][i:i + 1], (c, p)[a][i:i + 1]])
             args = dict(prompt_embeds=two(0, 0), negative_prompt_embeds=two(0, 1), pooled_prompt_embeds=two(1, 0), negative_pooled_prompt_embeds=two(1, 1),
                         num_inference_steps=28, guidance_scale=5.5, callback_on_step_end=begin, generator=[gen(24), gen(seed)])
-            if much: ref, img = refine(image=[Image.open("HeroGacha/cards-xl/out/ref-hush.png").convert("RGB"), Image.open(f"HeroGacha/cards-xl/start/{job['start']}.png").convert("RGB")], strength=much, **args).images
+            if job.get("square"):
+                if much: img = refine(image=[square_ref, Image.open(f"HeroGacha/cards-xl/start/{job['start']}.png").convert("RGB")], strength=much, **args).images[1]
+                else: img = pipe(width=1024, height=1024, **args).images[1]
+            elif much: ref, img = refine(image=[Image.open("HeroGacha/cards-xl/out/ref-hush.png").convert("RGB"), Image.open(f"HeroGacha/cards-xl/start/{job['start']}.png").convert("RGB")], strength=much, **args).images
             else: ref, img = pipe(width=w, height=h, **args).images
             if not os.path.exists("HeroGacha/cards-xl/out/ref-hush.png"): ref.save("HeroGacha/cards-xl/out/ref-hush.png")
             if not draft:
                 img.save(path[:-4] + "-draft.png")
-                big = img.resize((int(w * 1.5) // 8 * 8, int(h * 1.5) // 8 * 8), 1)
+                big = img.resize((int(img.width * 1.5) // 8 * 8, int(img.height * 1.5) // 8 * 8), 1)
                 img = refine(prompt_embeds=c[:1], negative_prompt_embeds=c[1:], pooled_prompt_embeds=p[:1], negative_pooled_prompt_embeds=p[1:],
                              image=big, strength=0.4, num_inference_steps=28, guidance_scale=5.5, generator=gen(seed)).images[0]
             img.save(path); print(path, round(time.time() - t), "s", flush=True)
