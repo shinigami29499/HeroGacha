@@ -30,6 +30,15 @@ def large_eyes(grow=1.15, nearer=.0030, tall=None):
         for i, q in enumerate(k.data): q.co = back @ moved(m @ q.co, tall if i in iris else grow)
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
     print("EYES at %.4f %.4f from %d places of skin" % (ex, ez, len(near)))
+def lift_brows(up=.003, stern=.16):
+    """Brows a little higher, clear of a larger lid, with the inner end lower for a stern look; in the face and in every expression."""
+    m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks
+    of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}
+    ex = float(np.mean([abs((m @ keys[0].data[i].co).x) for i in of("EyeIris")]))
+    for i in of("FaceBrow"):
+        d = back @ Vector((0, 0, up + stern * max(-.02, min(.02, abs((m @ keys[0].data[i].co).x) - ex))))
+        for k in keys: k.data[i].co += d
+        face.data.vertices[i].co = keys[0].data[i].co
 def short_chin(up=.0085, back_=.0050):
     """Her chin ends under the lips and the jaw is a little shorter (design lead, 29 December 2026), in the face and in every expression."""
     m, inv = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]

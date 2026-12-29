@@ -44,7 +44,7 @@ NAMES = list(COLOURS)
 for i, z in enumerate(heights):
     more = .0065 * math.exp(-((z - .62) / .085) ** 2) + .0060 * math.exp(-((z - .325) / .055) ** 2); table[i, 2] += more; table[i, 3] += more * 1.15
 # At the size of a fight her eyes were only two dark points (29 December 2026): larger, as in her face cards.
-large_eyes(1.30, .0015, 1.42)
+large_eyes(1.24, .0015, 1.26); lift_brows(.0033)
 parts("red_parts.py")
 
 def kept(c, name):
