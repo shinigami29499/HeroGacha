@@ -55,7 +55,7 @@ public partial class Hud
         for (int i = 0; i < many; i++) { held[i] = i < goods ? Owned(Useful[i]) : Progress.Shards(shards[i - goods]); was[i] = Before(i < goods ? Worths[(int)Useful[i]] : "shard" + shards[i - goods], held[i]); }
 
         // The tiles at the left fill their half; pushed up and down when there are more than the glass holds.
-        const float gap = 16, seen = 1024, side = 860; float gridW = Broad - side - 134; int columns = Mathf.Min(gridW >= 1400 ? 4 : 3, Mathf.Max(2, many)), rows = (many + columns - 1) / columns;
+        const float gap = 16, seen = 1024, side = 860; float gridW = Broad - side - 134; int columns = Mathf.Min(gridW >= 1400 || many % 4 == 0 && gridW >= 940 ? 4 : 3, Mathf.Max(2, many)), rows = (many + columns - 1) / columns;
         float cw = (gridW - (columns - 1) * gap) / columns, ch = Mathf.Clamp((seen - (rows - 1) * gap) / rows, 300, 700), whole = rows * (ch + gap) - gap; bool moves = whole > seen + 1;
         var view = At(all, 40, 40, gridW, seen); Flat(view, Clear).raycastTarget = true; var sheet = itemsList = At(view, 0, 0, gridW, Mathf.Max(seen, whole)); Come(view, Vector2.zero, 0);
         if (moves) { var mask = view.gameObject.AddComponent<RectMask2D>(); mask.softness = new Vector2Int(0, 30); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = sheet; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; sheet.anchoredPosition = new Vector2(0, Mathf.Clamp(pushed, 0, whole - seen)); }
@@ -68,7 +68,9 @@ public partial class Hud
             if (shard is { } job)
             {
                 // Shards: the hero's drawing fills the tile, grey while there are none.
-                Draw(At(r, 0, 0, cw, ch), Portrait(Kit.Of(job), 0, cw / ch, .72f), held[i] > 0 ? Color.white : new Color(.55f, .55f, .62f)).Round(20);
+                var tint = held[i] > 0 ? Color.white : new Color(.55f, .55f, .62f); var kit = Kit.Of(job);
+                if (kit.art == null) Draw(At(r, 0, 0, cw, ch), Portrait(kit, 0, cw / ch, .72f), tint).Round(20);
+                else { var art = Draw(At(r, 0, 0, cw, ch), null, new Rect(0, 0, 1, 1), tint).Round(20); float shape = cw / ch; larges.Add(new Large { page = "items", on = art, file = File(kit, "portrait"), part = art.part, window = shape, old = () => OldFace(0, shape) }); }
                 Flat(At(r, 0, ch - 130, cw, 130), A(Pit, 0)).Foot(A(Pit, .94f)).Ramp(0, .75f).Round(20).free = true;
                 var count = Word(At(r, 0, ch - 96, cw, 58), Amount(held[i]), 52, White, TextAnchor.MiddleCenter, true); Climb(count, was[i], held[i], v => Amount(Mathf.RoundToInt(v)));
                 for (int d = 0; d < Rarities["shard"]; d++) Flat(At(r, cw / 2 + (d - 1) * 28 - 10, ch - 34, 20, 20), Color.Lerp(tone, White, .2f)).Cut(10);
@@ -78,7 +80,7 @@ public partial class Hud
                 float s = Mathf.Min(cw - 24, ch - 84); Item_(r, (cw - s) / 2, 72 + (ch - 76 - s) / 2, s, what, held[i], "", null, was[i]);
             }
             Flat(At(r, 0, 0, cw, 66), on ? Ink : A(shard != null ? Pit : Ink, shard != null ? .8f : .07f)).Round(20);
-            Word(At(r, 12, 0, cw - 24, 66), called, (int)Mathf.Min(32, 32 * (cw - 28) / Wide(called, 32)), on || shard != null ? White : Ink, TextAnchor.MiddleCenter, true, false);
+            var title = Word(At(r, 12, 0, cw - 24, 66), called, 32, on || shard != null ? White : Ink, TextAnchor.MiddleCenter, true, false); while (title.preferredWidth > cw - 56 && title.fontSize > 20) title.fontSize -= 1;
             Marks(r, cw, ch, A(tone, .9f));
             if (on) Flat(At(r, 0, 0, cw, ch), Fire).Round(20).Line(7);
             var tap = Flat(At(r, 0, 0, cw, ch), Clear); OnTap(tap, () => { thing = n; Open("items"); }); tap.GetComponent<Tap>().late = moves;

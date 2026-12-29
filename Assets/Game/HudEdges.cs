@@ -61,6 +61,15 @@ public partial class Hud
         {
             yield return Calm(); string bad = Faults(back); pages++; if (bad != "") faults++; log.WriteLine($"page {name}, {size}{(Hole != null ? " with a hole" : "")}:{bad} {(bad == "" ? "ok" : "WRONG")}"); if (Hole == null) yield return shot($"page-{size}-{name}");
         }
+        // What lies over the home screen and the fight, and states the list above does not reach. Without the hole only.
+        IEnumerator More()
+        {
+            Open("home"); yield return Calm(); touch("homehero"); yield return One("home-line", false); one.Unsay(); touch("homeswap"); yield return One("home-board", false); one.Uncover(); touch("homehide"); yield return One("home-hidden", false); one.Uncover();
+            one.outcome = (0, false, new List<Reward>()); Open("result"); yield return One("result-lost"); one.outcome = null;
+            for (int c = one.Chapters.Count - 1; c > 0; c--) if (one.Chapters[c].world != one.Chapters[0].world) { ChapterBring(c); yield return One("chapters-world"); break; }
+            Open(""); yield return Calm(); float speed = Fx.Speed; bool auto = Hero.Auto, blessed = Saved.Blessings; SetAuto(true); Fx.Speed = 3; yield return One("fight-x3", false); SetAuto(false); Fx.Speed = 1;
+            Saved.Blessings = true; Boons.Ask(2); yield return One("fight-blessings", false); Boons.Take(0); Boons.Ask(3); Boons.Take(1); yield return One("fight-blessings-held", false); Boons.Begin(-1, 0); Saved.Blessings = blessed; Fx.Speed = speed; SetAuto(auto);
+        }
         foreach (bool hole in new[] { false, true })
         {
             Hole = hole ? new Rect(Screen.width * .045f, Screen.height * .025f, Screen.width * .955f, Screen.height * .975f) : null; Fitted(one.fight); one.homeBuilt = default; one.built = default; one.framed = default; one.settingsBuilt = null; one.Forget("legend", ref one.legend); one.helpBuilt = default; one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); one.tales.Clear();
@@ -70,6 +79,7 @@ public partial class Hud
             Turn(Heroes[0]); yield return Calm(); touch("heroskill1"); yield return One("hero-note"); Open("skill"); yield return One("skill"); Open("raise"); yield return One("raise"); ShowCard("Lin", "lin"); yield return One("card");
             Open("recruit"); one.NoteOver("chances"); yield return One("recruit-chances"); one.NoteOver("past"); yield return One("recruit-past"); one.NoteOver("");
             one.sceneOf = 1; one.sceneAfter = false; Open("scene"); yield return One("scene"); one.outcome = (0, true, new List<Reward> { new(Reward.Of.Coins, 2 * Amounts.RoundCoins), new(Reward.Of.Books, 1) }); Open("result"); yield return One("result"); one.outcome = null; one.fought = false; Open("end"); yield return One("end"); Open(""); yield return Calm(); yield return One("fight", false);
+            if (!hole) yield return More();
         }
         Hole = null; Fitted(one.fight); one.homeBuilt = default; one.built = default; one.framed = default; one.settingsBuilt = null; one.helpBuilt = default; one.Forget("legend", ref one.legend); one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); Open("");
         log.WriteLine($"pages, {size}: {pages} looked at, {faults} with faults {(faults == 0 && string.Join(" ", saved) == string.Join(" ", Progress.Team) ? "ok" : "WRONG")}"); yield return Calm();

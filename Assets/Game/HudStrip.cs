@@ -16,6 +16,14 @@ public partial class Hud
         var push = view.gameObject.AddComponent<ScrollRect>(); push.content = sheet; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped;
     }
 
+    /// <summary>Only for checks: pushes the row until the tab n of this place is seen whole.</summary>
+    public static void StripBring(string place, int n)
+    {
+        if (!one.strips.TryGetValue(place, out var push) || !push || !one.places.TryGetValue(place + n, out var tab) || !tab) return;
+        var row = push.content; float wide = push.viewport.rect.width, left = tab.anchoredPosition.x, w = tab.rect.width, at = -row.anchoredPosition.x; if (left >= at && left + w <= at + wide) return;
+        push.velocity = Vector2.zero; row.anchoredPosition = new Vector2(-Mathf.Clamp(left - (wide - w) / 2, 0, row.rect.width - wide), row.anchoredPosition.y);
+    }
+
     /// <summary>x, y: the upper left corner of the first tab as it is drawn; the finger hits Finger. place: the tab n is places[place + n]. Returns what shows the chosen tab and brings it into sight.</summary>
     Action<int> Strip(RectTransform on, float x, float y, float wide, IReadOnlyList<string> names, string place, Action<int> pick)
     {

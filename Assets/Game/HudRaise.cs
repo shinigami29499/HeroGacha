@@ -25,8 +25,8 @@ public partial class Hud
         Line(340, 100, Said("raise.health"), v => $"{k.health * v:0}", $"{k.health * Grown(level + 1, stars):0}", 56);
         Line(460, 100, Said("raise.attack"), v => Hits(k, v), Hits(k, Grown(level + 1, stars)), 56);
         // Her stars, for shards of hers: small diamonds, what the next one costs, and the button.
-        int cost = Progress.StarCost(job), have = Progress.Shards(job); for (int i = 0; i < Amounts.StarsMost; i++) Flat(At(p, 60 + i * 44, 604, 36, 36), i < stars ? new Color(.93f, .66f, .22f) : A(Hair, .45f)).Cut(18);
-        Word(At(p, 300, 598, 520, 48), cost > 0 ? Said("raise.shards", have, cost) : Said("raise.stars.top"), 29, cost > 0 && have >= cost ? Ink : Lead, dark: false); if (cost > 0) Press(p, next - 330, 582, 330, 80, "raisestar", Said("raise.star"), Kind_.White, () => { if (Progress.RaiseStar(job)) { grew = is_; Sound.Play(Cue.LevelUp); Open("raise"); } }, have >= cost, 31);
+        int cost = Progress.StarCost(job), have = Progress.Shards(job); for (int i = 0; i < Amounts.StarsMost; i++) Flat(At(p, 60 + i * 44, 584, 36, 36), i < stars ? new Color(.93f, .66f, .22f) : A(Hair, .45f)).Cut(18);
+        Word(At(p, 300, 578, 520, 48), cost > 0 ? Said("raise.shards", have, cost) : Said("raise.stars.top"), 29, cost > 0 && have >= cost ? Ink : Lead, dark: false); if (cost > 0) Press(p, next - 330, 562, 330, 80, "raisestar", Said("raise.star"), Kind_.White, () => { if (Progress.RaiseStar(job)) { grew = is_; Sound.Play(Cue.LevelUp); Open("raise"); } }, have >= cost, 31);
         Framed(At(all, From, Low, room, 1064 - Low), room, 1064 - Low, .97f);          // the second panel: what a level costs
         if (top) { Word(At(all, From, 840, room, 90), Said("raise.top"), 52, Ink, TextAnchor.MiddleCenter, true, false); return; }
 
