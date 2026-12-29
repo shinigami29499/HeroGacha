@@ -15,6 +15,10 @@ public enum Cue
 
 public static class Cues
 {
+    /// <summary>The switch for the ten sounds the owner has not heard yet (Design/sounds-list.md, "New in 1.26"). Off: these moments are silent. true: they sound like the others.</summary>
+    public static bool TenNew = false;
+    public static bool Silent(Cue cue) => !TenNew && cue is (Cue.LielleBlade or Cue.LielleDash or Cue.LiellePierce or Cue.LielleGone or Cue.LielleFall or Cue.GiantFalls or Cue.Defeat or Cue.Reward or Cue.LevelUp or Cue.Joined);
+
     /// <summary>variants: how many recordings are wanted; level: decibels against the loudest, 0; gap: seconds until the same one may come again; rank: 0 gives way first, 3 last; spread: how far the height may differ from one time to the next.</summary>
     public readonly struct Row { public readonly Cue cue; public readonly int variants, rank; public readonly float level, gap, spread, longest; public Row(Cue cue, int variants, float level, float gap, int rank, float spread, float longest) { this.cue = cue; this.variants = variants; this.level = level; this.gap = gap; this.rank = rank; this.spread = spread; this.longest = longest; } }
 

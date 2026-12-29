@@ -35,7 +35,7 @@ public class Sound : MonoBehaviour
     /// <summary>The ear of the scene gets the limit; every scene has a new one.</summary>
     static void Guard() { var ear = FindAnyObjectByType<AudioListener>(); if (ear && !ear.GetComponent<Limiter>()) ear.gameObject.AddComponent<Limiter>(); }
 
-    public static void Play(Cue cue) { if (one && on && volume > 0) one.Play_((int)cue); }
+    public static void Play(Cue cue) { if (one && on && volume > 0 && !Cues.Silent(cue)) one.Play_((int)cue); }
     public static void Play(Cue? cue) { if (cue is { } c) Play(c); }
     void Play_(int k)
     {
