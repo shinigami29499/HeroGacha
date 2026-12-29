@@ -74,6 +74,38 @@ public static partial class Poses
     public static Pose Harsh(Pose hurt, Pose stance, float much) => harsh.TryGetValue(hurt, out var p) ? p : harsh[hurt] = Pose.Mix(stance, hurt, much);
 
     static Vector2 H(float x, float y) => new(x, y);
+
+    // The crushing blow over its wind-up, in shares of it: sunk to gather, heaved up, stretched back further and further, off the floor, held still at the top, down.
+    const float Gathered = .12f, Raised = .50f, Leap = .74f, Highest = .87f, Drop = .915f;
+    public const float SlamAir = .34f;          // how far the feet leave the floor, in the measure of the hips
+    /// <summary>The crushing blow of an enemy (owner, 29 December 2026: "the giant monster slam feel no power"). The weight is in the timing: a slow heave, a dead stop high in the air, a fall of a quarter of a second, and a slow way up again.
+    /// u: share of the wind-up, the hit is at 1; held: seconds the hit has stood; let: 0..1 of the way back to the stance.</summary>
+    public static Pose Slam(Blow b, Pose start, Pose stance, float u, bool landed, float held, float let, out float thrown)
+    {
+        var load = Mix(b.coil, b.hit, .5f); load.hip = H(-.12f, .56f); load.chest = 30; load.lead = P(.46f, -.62f, .34f); load.rear = P(-.30f, -.66f, .40f);
+        var sunk = Mix(b.coil, b.hit, 1); sunk.hip = H(.14f, .36f); sunk.pelvis = 46; sunk.chest = 90;          // the body keeps going after the fists have stopped
+        if (landed)
+        {
+            thrown = 1 - Mathf.Clamp01(let * 3);
+            var down = Mix(b.hit, sunk, Mathf.Sin(Mathf.PI / 2 * Mathf.Clamp01(held / .14f))); if (let <= 0) return down;
+            // Up slowly: first it pushes itself off the floor with the head still low, then the back comes up.
+            var push = Mix(b.hit, stance, .25f); push.chest = 64; push.lead = b.hit.lead; push.rear = b.hit.rear;
+            return let < .55f ? Mix(down, push, Mathf.SmoothStep(0, 1, let / .55f)) : Mix(push, stance, Mathf.SmoothStep(0, 1, (let - .55f) / .45f));
+        }
+        thrown = 0;
+        if (u < Gathered) return Mix(start, load, Mathf.SmoothStep(0, 1, u / Gathered));
+        if (u < Raised) return Mix(load, b.coil, Mathf.SmoothStep(0, 1, (u - Gathered) / (Raised - Gathered)));
+        float more = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Raised, Highest, u)); var top = Mix(load, b.coil, 1 + .12f * more);
+        top.chest -= 6 * more; top.leadHeel += 24 * more; top.rearHeel += 14 * more;
+        // Shaking with the strain, more and more, and not at all in the last moment before the fall.
+        if (u < Highest) { float shake = Mathf.Sin(u * 190) * 2.6f * more; top.chest += shake; top.twist += shake * .6f; }
+        float air = u < Leap ? 0 : u < Drop ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(Leap, Highest, u)) : 1;
+        float fall = Mathf.Pow(Mathf.InverseLerp(Drop, 1, u), 2.2f); thrown = fall;
+        var out_ = fall > 0 ? Mix(top, b.hit, fall) : top;
+        // The leap: the whole body leaves the floor, the knees drawn up a little; it comes down with the fists.
+        float high = SlamAir * air * (1 - fall); out_.hip.y += high * 1.1f; out_.leadFoot.y += high; out_.rearFoot.y += high * 1.25f;
+        return out_;
+    }
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
 
     public static readonly Pose

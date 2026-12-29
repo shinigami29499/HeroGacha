@@ -480,6 +480,7 @@ public partial class Fighter : MonoBehaviour
     Pose Throw(Blow b, out float thrown)
     {
         if (Fated) b = Poses.Hard(b); float back = b.wide != null ? .52f : .40f, go = b.wide != null ? b.hit.aim > 0 ? .70f : .80f : .72f, u = raised / strike.windup; thrown = 0;          // a critical one is drawn back longer and thrown faster; it lands at the same moment
+        if (strike.art == Art.Crush) return Poses.Slam(b, start, Stance, u, landed, held, held < strike.hold ? 0 : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, Mathf.Min(move.length - move.impact, .6f), clock - move.impact) * 1.15f), out thrown);
         if (!landed)
         {
             if (Leaps && u < Fall + .18f)
@@ -658,7 +659,7 @@ public partial class Fighter : MonoBehaviour
     {
         skipped = true; smear = true;
         Fx.Shade(this, Tone, 0, 1, false, .42f + .1f * strike.weight, .14f + .1f * strike.weight);
-        stretch = -.13f;                              // long and low, like a drawn dash
+        stretch = strike.art == Art.Crush ? .10f : -.13f;          // long and low, like a drawn dash; the crushing blow grows tall as it rises
         if (Mathf.Abs(strike.step) > .5f) Fx.Dust(transform.position, Aim * -1.6f, 6);
         if (!strike.flow) clock = Mathf.Max(clock, move.impact - Ahead);
         if (strike.flow) return;
@@ -1148,6 +1149,7 @@ public partial class Fighter : MonoBehaviour
     void Land()
     {
         landed = cut = true;
+        if (strike.art == Art.Crush) stretch = -.17f;          // pressed flat by its own weight
         Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist or Art.Crush) { freeze = strike.freeze; return; }          // hits all around by itself
         if (move == null) return;                           // the own shot met a barrier at once and threw this one off
         var bone = Limb(move);

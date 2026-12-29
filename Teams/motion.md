@@ -258,3 +258,11 @@ Her switch stays off until this is good (coordinator; the film stays for the own
 4. Still open there: knees bent up to 26 degrees in single pictures at rest; `sleeve` just over the limit in "(slammed), left" (25.6 cm, limit 24.4) and "Third Light, left" (11.2, limit 10.9).
 
 Known already: straighter knees alone hardly change the picture, the lean against the camera (`HealerFighter.Upright`) changed most. A straighter `gather` pose puts the staff into her body in Third Light.
+
+## The crushing blow (29 December, owner: "the giant monster slam feel no power")
+
+Written, not yet compiled or seen: `Poses.Slam` in `Poses.cs`, with a one line hook in `Fighter.Throw`, a stretch as it rises and a squash at the hit. The hit still lands at 2.6 s. Over the wind-up: a deep sink to gather (0.3 s), a slow heave (1 s), further back with growing strain, a leap with both feet off the floor, a dead stop at the top, then the fall in 0.22 s. At the hit the body sinks on, and it pushes itself up slowly. It applies to every enemy that uses the crushing blow, the giant largest by its size.
+
+The impact (short stop, camera, crater, cracks, stones, dust) is the VFX lead's commit `47c7597d` on `claude/vfx-slam`.
+
+Still to do, once the Release lead has built 1.29 and the heavy lock is free: compile, `blow` in the simulator, film before and after with `draw`, then the Unity check.
