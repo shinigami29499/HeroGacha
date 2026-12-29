@@ -1,5 +1,7 @@
 # Design team (lead note)
 
+**Now (30 December 2026, Claude Design lead).** Card pictures of Severine, Nashira and Isveig are in the game code on `claude/hero-cards-in-game` (main plus the 1.32 batch): `art` in `Kit.cs`, entries in `Tools/cards.py`, pictures in `Assets/Art` and `Assets/UI/Resources/Cards`. Not seen in Unity. They have no painted skill squares yet: the fight shows pieces of the card, the hero page the old pictures. Next: Celestia with less cloth, Lin face sheet, items and draw backdrop.
+
 **Held by:** Claude Design lead, branch `claude/bold-bhaskara-504148`, folder `.claude/worktrees/motion-lead-0f59e7`, under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`, since 30 December 2026. The older "Held by" lines below are history.
 
 **Batch (30 December):** Evamor's card, Celestia's card with much less cloth, then the six item pictures and the place behind the draw. Nothing for 1.30. Nano Banana 3 did not work on 30 December ("API key not valid"), so cards are painted on this PC.
