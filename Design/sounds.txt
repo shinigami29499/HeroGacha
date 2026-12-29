@@ -86,21 +86,21 @@ CelestiaHit-3 | bell.wav | 0.06 |  | -13 | 4800 | 0.67
 CelestiaHit-4 | whsynth.wav | 3.94 |  | 0 | 3900 | 1.24
 CelestiaHit-4 | gore.wav | 16.6 |  | -7 | 770
 CelestiaHit-4 | bell.wav | 0.06 |  | -13 | 4800 | 0.94
-CelestiaHeal-1 | chime:74 | 0 | 0 | -2
-CelestiaHeal-1 | chime:78 | 0 | 0.12 | -2
-CelestiaHeal-1 | chime:81 | 0 | 0.24 | -1
-CelestiaHeal-1 | chime:86 | 0 | 0.36 | -6
-CelestiaHeal-1 | whsynth.wav | 3.55 |  | -13 | 2600 | 0.8
-CelestiaHeal-2 | chime:76 | 0 | 0 | -2
-CelestiaHeal-2 | chime:81 | 0 | 0.12 | -2
-CelestiaHeal-2 | chime:83 | 0 | 0.24 | -1
-CelestiaHeal-2 | chime:88 | 0 | 0.36 | -6
-CelestiaHeal-2 | whsynth.wav | 3.55 |  | -13 | 2600 | 0.8
-CelestiaHeal-3 | chime:78 | 0 | 0 | -2
-CelestiaHeal-3 | chime:81 | 0 | 0.12 | -2
-CelestiaHeal-3 | chime:86 | 0 | 0.24 | -1
-CelestiaHeal-3 | chime:90 | 0 | 0.36 | -7
-CelestiaHeal-3 | whsynth.wav | 3.55 |  | -13 | 2600 | 0.8
+CelestiaHeal-1 | back:harp:69 | 0 | 0 | -9
+CelestiaHeal-1 | play:harp:69 | 0 | 0.14 | -2
+CelestiaHeal-1 | play:harp:74 | 0 | 0.34 | -4
+CelestiaHeal-1 | play:violins:62 | 0 | 0 | -7
+CelestiaHeal-1 | play:violins:69 | 0 | 0.08 | -10
+CelestiaHeal-2 | back:harp:71 | 0 | 0 | -9
+CelestiaHeal-2 | play:harp:71 | 0 | 0.14 | -2
+CelestiaHeal-2 | play:harp:76 | 0 | 0.34 | -4
+CelestiaHeal-2 | play:violins:64 | 0 | 0 | -7
+CelestiaHeal-2 | play:violins:71 | 0 | 0.08 | -10
+CelestiaHeal-3 | back:harp:66 | 0 | 0 | -9
+CelestiaHeal-3 | play:harp:66 | 0 | 0.14 | -2
+CelestiaHeal-3 | play:harp:71 | 0 | 0.34 | -4
+CelestiaHeal-3 | play:violins:59 | 0 | 0 | -7
+CelestiaHeal-3 | play:violins:66 | 0 | 0.08 | -10
 CelestiaSanctuary-1 | atmos.wav | 1.0 |  | 0 | 6600
 CelestiaSanctuary-1 | boom.wav | 0 | 0.12 | -4 | 200
 CelestiaSanctuary-1 | revglass.wav | 0.35 |  | -10 | 8800 | 0.9

@@ -40,8 +40,10 @@ def phone(x):
 
 # What each finished sound gets so that it is heard clearly: dB around 320 Hz (the mud), dB around 3500 Hz (the edge), dB above 7000 Hz (the air), dB below 130 Hz.
 BLOW, AIR, WARM, SWEET, PLAIN, HUGE, STRING = (-5, 4, 3, -2), (-3, 2, 3, -2), (-6, 3, 4, 0), (-3, 2, 6, 0), (-3, 2, 2, 0), (-6, 9, 8, -5), (-10, 6, 4, -3)
-TONE = {**{s: STRING for s in ("MorShot", "MorMark", "MorVolley")}, **{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot", "EvaDash", "MorAway", "MorVeil", "WolfSmoke", "AngelCone")},
-        **{s: WARM for s in ("CelestiaCall", "CelestiaSanctuary", "LielleGone", "AngelHeaven", "AngelLeap", "WolfForm")}, **{s: SWEET for s in ("CelestiaHeal", "CelestiaReturn", "Victory", "Defeat", "Reward", "LevelUp", "Joined", "DrawWait", "DrawGather", "DrawCommon", "DrawRare", "DrawGreat", "DrawCard")}, **{s: HUGE for s in ("CrushLands", "LinSlam", "GiantFalls", "GiantHit", "FoeFalls")}}
+SOFT = (-3, -8, -10, 0)          # a sound that is heard again and again and should never sting
+ATTACK = {"CelestiaHeal": .09}          # seconds in which it comes up
+TONE = {**{s: STRING for s in ("MorShot", "MorMark", "MorVolley")}, "CelestiaHeal": SOFT, **{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot", "EvaDash", "MorAway", "MorVeil", "WolfSmoke", "AngelCone")},
+        **{s: WARM for s in ("CelestiaCall", "CelestiaSanctuary", "LielleGone", "AngelHeaven", "AngelLeap", "WolfForm")}, **{s: SWEET for s in ("CelestiaReturn", "Victory", "Defeat", "Reward", "LevelUp", "Joined", "DrawWait", "DrawGather", "DrawCommon", "DrawRare", "DrawGreat", "DrawCard")}, **{s: HUGE for s in ("CrushLands", "LinSlam", "GiantFalls", "GiantHit", "FoeFalls")}}
 
 
 def tone(x, how):
@@ -141,7 +143,7 @@ def make(job):
     if sound in SNAP: mix = strike(mix, sound, int(name.rsplit("-", 1)[1]))
     for _ in range(5): mix = smaller(mix * 10 ** (min(6, LOUD - loud(phone(mix))) / 20))          # turning peaks down costs loudness, so it is asked for again
     if sound in RISES: mix *= 10 ** (np.linspace(RISES[sound], 0, len(mix)) / 20); mix *= 10 ** ((LOUD - loud(phone(mix))) / 20); mix = smaller(mix)          # it grows until the blow
-    go = min(48, len(mix) // 8); mix[:go] *= np.linspace(0, 1, go); end = 960 if sound in RISES else min(int(.35 * len(mix)), int(.4 * RATE)); mix[-end:] *= np.cos(np.linspace(0, np.pi / 2, end)) ** 2
+    go = int(ATTACK[sound] * RATE) if sound in ATTACK else min(48, len(mix) // 8); mix[:go] *= np.linspace(0, 1, go); end = 960 if sound in RISES else min(int(.35 * len(mix)), int(.4 * RATE)); mix[-end:] *= np.cos(np.linspace(0, np.pi / 2, end)) ** 2
     with wave.open(str(OUT / f"{name}.wav"), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes((mix * 32767).astype("<i2").tobytes())
     return (f"{name}: {len(mix) / RATE:.2f} s, peak {20 * np.log10(np.abs(mix).max()):.1f} dB")
 

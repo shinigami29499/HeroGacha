@@ -66,6 +66,17 @@ scipy, soundfile, pyloudnorm, matplotlib and pillow, which the coordinator is as
 (`Tools/music.py play fight` uses six processes), encode them into
 `Assets/Sounds/Resources/Music` and check that bar 1 of `FightFull` is heard.
 
+**Celestia's healing sound, 29 December, late** (owner: "the mp3 for healing of
+celestia is not actually heal my ear"). `CelestiaHeal` is made again from the CC0
+harp and violins (`Tools/music.py`): a soft swell, two rising harp notes and a
+bowed pad, no bell and no noise. Energy at 2-5 kHz fell from 5-8 % to 1-1.6 %,
+the cue is 3 dB quieter, its gap went from .3 to 1 s so that two never stack, and
+it is 1.6 s long. In the simulator it plays 7.8 times a minute on average with her
+in the team. `CelestiaReturn` (rare, not changed) still uses the old chimes.
+Clip: `D:/AnimeArt/HeroGacha/listen/celestia-heal-old-then-new-2026-12-29.mp4`
+(also on the Drive). Not heard in the game. For `ASSETS.md` (release lead): this
+effect now uses the VSCO 2 CE and VCSL instruments too.
+
 **Where everything is**
 
 | What | Where | State |

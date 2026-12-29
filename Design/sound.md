@@ -39,7 +39,7 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 |---|---|---|---|---|---|
 | `CelestiaShot` | she sends off a light | a breath with a trace of a small bell | 0.35 | -15 | 4 |
 | `CelestiaHit` | her light lands | a soft, warm touch, more air than metal | 0.4 | -13 | 4 |
-| `CelestiaHeal` | a beam heals somebody | two or three quiet chimes that rise | 0.9 | -10 | 3 |
+| `CelestiaHeal` | a beam heals somebody | a soft breath of strings and two quiet harp notes that rise; warm, it never stings (owner, 29 December 2026) | 1.6 | -13 | 3 |
 | `CelestiaSanctuary` | Sanctuary opens | a wide, gentle swell with a low push under it, because it throws enemies back | 1.4 | -6 | 2 |
 | `CelestiaCall` | her ultimate begins, she calls | distant voices or a glass harmonica that grow; calm, not sad | 1.6 | -5 | 1 |
 | `CelestiaReturn` | a fallen hero comes back | light comes down, touches the floor and opens; the most beautiful sound of the game | 2.2 | -4 | 1 |
