@@ -32,7 +32,7 @@ They are the same squad of three ranks with the same line, wall and numbers (`Fo
 
 In the simulator (20 fights, round 4, eight soldiers): 20.3 s and 208 damage taken on AUTO, 18.1 s and 251 with the captain tapped first; the silver ones 18.5 s and about 215, and 18.2 s and about 175.
 
-In the endless fight they take turns with the silver ones: every second squad is golden. In a story fight `Trial.Rule.watchGold` picks them. `Foe.Golds` is false until their bodies are built; the code already knows the kinds `goldguard`, `goldspear` and `goldcaptain`.
+In the endless fight they take turns with the silver ones: every second squad is golden. In a story fight `Trial.Rule.watchGold` picks them. `Foe.Golds` is on since 30 December 2026, their bodies are built (`GOLD=0` before a simulator check brings only silver ones); the code already knows the kinds `goldguard`, `goldspear` and `goldcaptain`.
 
 ## The two who fight from afar
 

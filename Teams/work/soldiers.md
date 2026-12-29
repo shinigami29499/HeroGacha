@@ -10,7 +10,7 @@
 - **Not done:** nobody has listened to the steel sounds in the game (they are played: hits, blocks, falling weapons, sign). The cost is not settled: in the round of eight the main thread takes 16.4 ms with and without them, draw calls 450 and 437; the graphics card 8.1 and 6.4 ms, but other editors ran beside it and in the run without soldiers most enemies had fallen. Ten were not measured (memory ran out).
 - **Next step:** in the next Unity turn with memory to spare `perf crowd squad8` and `squad10`, each also with `nosquad` (`Logs/turn/perf.sh`; no enemy falls in it any more). More than 1 ms for ten on the PC: four shields, three spears and the captain (`WatchAll` in `FoeWatch.cs`).
 - **For ASSETS.md:** the steel sounds (`Steel*.wav`) are made from recordings of the Sonniss GDC 2024 bundle; besides those listed there "Mechanical Wave - Torturing Metal ... Drop Fall Metal Rattle Scrap Debris_06" and "Pole Position - The Metal Hit Sweeteners Library/Toolbox - DROP".
-- **After it:** the golden soldiers and the mage and ranged soldiers of both kingdoms, rules ready on `claude/golden-guard`, waiting for bodies.
+- **Now in hand:** the golden soldiers on `claude/golden-guard`: bodies joined, switched on, simulator checks ok; next the Unity turn (build, film "squad 9" and "goldguard,Stand", cost). The mage and ranged soldiers wait for bodies (Model lead, `claude/mage-ranged-model`).
 
 ## Details
 
@@ -26,7 +26,7 @@
 
 - **Task:** the owner: "i need golden kingdom soldier. design it."; the Soldiers lead puts them in the game. Branch `claude/golden-guard`, on top of `claude/bright-guard`, so that the silver ones can be delivered first and alone.
 - **Done:** rules, playground button and simulator check (`GOLD=1 bash Tools/sim/run.sh squad 5 0`; all in `Design/ENEMIES.md`, "The golden soldiers"). `GOLD=1 ... play 0 1 all`: 0 WRONG. Parts of five fights from seeds 5, 10 and 15 all ok; from seed 0 "side by side" 71 % where the limit is 75 %, over all twenty 81 %.
-- **Waiting for:** the bodies (Model lead: folders `Assets/Unquiet/goldguard`, `goldspear`, `goldcaptain`; asked on 30 December; drafting since 30 December on `claude/golden-soldiers-model`; the lamp of the spear belongs in field 9 of the palette, fields 6 and 10 to 15 stay empty); nothing else. The button says "The Vigil", the final name from the Story lead; the UI writer lead is archived and was not asked, a new one may still look at it.
+- **Bodies:** `a578a38e` (Model lead, `claude/golden-soldiers-model`), joined; `Foe.Golds = true`. The lamp of the spear is field 9 of the palette; fields 6 and 10 to 15 stay empty.
 - **Names, side, places** (Story lead 2, final, `de2350ec` on `claude/upbeat-tereshkova-a85563`): the Vigil; Oath Shield, Lamp Spear, Golden Captain; "The Vigil of Orisande. No one here will take one step back." They fight beside and against the player (World 3); endless fight and playground as built.
 - **When the bodies are there:** draw the moves with them (tower shield against the legs in the crouch, mace, pennant), set `Foe.Golds = true`, build in Unity ("Held: ... ok" for each), film, `perf crowd squad10`.
 

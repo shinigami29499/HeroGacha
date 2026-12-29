@@ -9,8 +9,8 @@ public partial class Foe
     /// <summary>Squads come, in the endless fight and in the chapters that name a round for them. False: only for checks that compare with the fight without them.</summary>
     public static bool Watches = true;
 
-    /// <summary>The soldiers of the golden kingdom (Design/ENEMIES.md) take turns with the silver ones. False until their bodies are built: then only checks bring them.</summary>
-    public static bool Golds;
+    /// <summary>The soldiers of the golden kingdom (Design/ENEMIES.md) take turns with the silver ones. False: only checks bring them.</summary>
+    public static bool Golds = true;
     /// <summary>Which squads of the endless fight are golden: 1 the second, fourth and so on; a check may put 0, then the first.</summary>
     public static int GoldTurn = 1;
     /// <summary>One of the golden kingdom. They fight by the same line, and with more discipline: all spears strike together on the captain's sign, a torn wall closes sooner, and when the captain falls they go on, harder and with less care for themselves.</summary>
