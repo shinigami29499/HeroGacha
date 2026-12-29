@@ -67,6 +67,6 @@ Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions" (rele
 - Uncommitted files in the main folder are not ours to commit or throw away. `Assets/Moves/Lin Fast Run.fbx` lies there only.
 - Up to three heavy jobs, 15 GB together: `WORKING.md`, "The computer". Pushing: `Teams/release.md`.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`. New PC: `RECOVERY.md`. Download address and key: `E:\Secrets\HeroGacha`.
-- The general rules, `E:\Project\agent-workflow` (public), are in step up to 3.11.
+- The general rules, `E:\Project\agent-workflow` (public), are in step up to 3.12.
 - Do not touch: the old cloudflared service, existing DNS records, ShinigaCim, the signing key.
 - Next merge: write "Celestia" in prose in START.md and ASSETS.md; names in code stay `celeste`.
