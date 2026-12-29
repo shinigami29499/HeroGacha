@@ -30,6 +30,9 @@ def coat(u, v, off=0):
     """u from the edge at her right (0) round the back to the edge at her left (1), v from the belt to the hem."""
     gap = .40 + .82 * step(0, 1.25, v) ** .8; a = gap + (math.tau - 2 * gap) * u; s, c = math.sin(a), math.cos(a); z = COATTOP + (COATHEM - COATTOP) * v; top = around(COATTOP, a, .012)
     t = .42 * step(0, .45, v) ** 1.0 * v ** .5 + .58 * v ** 1.15; p = top.lerp(Vector((s * .262, .016 - c * (.170 if c > 0 else .222), z)), t); p.z = z + .070 * v ** 1.5 * max(0, c + .15)
+    if p.z > .80:                                       # never inside the hips
+        near = around(p.z, a, .016); mid = Vector((0, .004, p.z)); far, own = (near - mid).length, (Vector((p.x, p.y, p.z)) - mid).length
+        if own < far: p = mid + (p - mid) * (far / own)
     return p + Vector((s, -c, 0)) * (off + .010 * min(1, v * 1.4) * math.cos(7 * math.tau * (u - .5)))
 COATU = np.linspace(.03, .97, 8)
 
@@ -49,10 +52,10 @@ STRANDS = ((((-9, 1.704), (-34, 1.692), (-60, 1.650), (-76, 1.580), (-78, 1.490)
            (((-6, 1.706), (18, 1.694), (38, 1.660), (51, 1.612), (57, 1.556)), .027, .0105, .05, -1), (((-6, 1.706), (24, 1.694), (50, 1.654), (65, 1.592), (69, 1.512)), .029, .0155, 0, -1), (((-5, 1.704), (30, 1.692), (60, 1.650), (77, 1.578), (80, 1.486)), .031, .0200, .02, -1))
 for s, k in ((1, "L"), (-1, "R")):
     # long loose strands in front of the ears down to the collarbone, a second one behind them, soft wisps that fall and do not stand off
-    LOOSE += [(f"Hair_lock_long{k}", 4, [skull(s * deg(66), deg(46), -.008), skull(s * deg(80), deg(20), .012), Vector((s * .134, -.020, 1.550)), Vector((s * .124, -.034, 1.480)), Vector((s * .104, -.058, 1.410)), Vector((s * .112, -.088, 1.345)), Vector((s * .090, -.108, 1.290))], .026, "hair"),
-              (f"Hair_lock_under{k}", 3, [skull(s * deg(82), deg(38), -.008), skull(s * deg(90), deg(10), .010), Vector((s * .138, .016, 1.530)), Vector((s * .140, .000, 1.455)), Vector((s * .124, -.018, 1.395)), Vector((s * .136, -.030, 1.345))], .021, "deep"),
-              (f"Hair_lock_flick{k}", 2, [skull(s * deg(74), deg(42), -.008), skull(s * deg(86), deg(16), .014), Vector((s * .146, .000, 1.545)), Vector((s * .150, -.012, 1.490)), Vector((s * .164, -.016, 1.450))], .015, "hair"),
-              (f"Hair_lock_back{k}", 2, [skull(s * deg(112), deg(30), -.008), skull(s * deg(118), deg(2), .010), Vector((s * .124, .080, 1.490)), Vector((s * .134, .082, 1.430)), Vector((s * .122, .086, 1.385))], .017, "hair")]
+    LOOSE += [(f"Hair_lock_long{k}", 4, [skull(s * deg(66), deg(46), -.008), skull(s * deg(80), deg(20), .012), Vector((s * .137, -.022, 1.550)), Vector((s * .130, -.036, 1.480)), Vector((s * .104, -.062, 1.410)), Vector((s * .118, -.092, 1.350)), Vector((s * .088, -.118, 1.285))], .036, "hair"),
+              (f"Hair_lock_under{k}", 3, [skull(s * deg(82), deg(38), -.008), skull(s * deg(90), deg(10), .010), Vector((s * .138, .016, 1.530)), Vector((s * .148, .004, 1.455)), Vector((s * .126, -.012, 1.395)), Vector((s * .146, -.030, 1.335))], .034, "deep"),
+              (f"Hair_lock_flick{k}", 2, [skull(s * deg(74), deg(42), -.008), skull(s * deg(86), deg(16), .014), Vector((s * .146, .000, 1.545)), Vector((s * .148, -.014, 1.490)), Vector((s * .172, -.020, 1.440))], .021, "hair"),
+              (f"Hair_lock_back{k}", 2, [skull(s * deg(112), deg(30), -.008), skull(s * deg(118), deg(2), .010), Vector((s * .124, .080, 1.490)), Vector((s * .138, .076, 1.430)), Vector((s * .124, .078, 1.360))], .030, "hair")]
 CHAINS = {name: [tuple(q) for q in eased(p)[np.linspace(0, 13, pieces + 1).round().astype(int)]] for name, pieces, p, _, _ in LOOSE}
 
 GATHER = Vector((0, .150, 1.505))                      # low in the neck: here all hair comes together and the braid begins (her card has no bun)

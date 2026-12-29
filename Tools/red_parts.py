@@ -222,7 +222,7 @@ def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
 for s, k in ((1, "L"), (-1, "R")):                     # a second, thinner strand beside each long one
-    name = f"Hair_lock_long{k}"; lock([skull(s * deg(72), deg(46), -.008), skull(s * deg(86), deg(18), .011), Vector((s * .137, -.006, 1.545)), Vector((s * .134, -.016, 1.480)), Vector((s * .120, -.034, 1.425)), Vector((s * .130, -.058, 1.378))], .018, "mid", weight=along(name, CHAINS[name]), shape=sharp)
+    name = f"Hair_lock_long{k}"; lock([skull(s * deg(72), deg(46), -.008), skull(s * deg(86), deg(18), .011), Vector((s * .137, -.006, 1.545)), Vector((s * .134, -.016, 1.480)), Vector((s * .120, -.034, 1.425)), Vector((s * .130, -.058, 1.378))], .026, "mid", weight=along(name, CHAINS[name]), shape=sharp)
 
 # braid: two rows of lobes leaning into each other
 tied = along("Hair_tail", BRAID)

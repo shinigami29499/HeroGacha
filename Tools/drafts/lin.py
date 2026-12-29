@@ -1,8 +1,8 @@
-"""draft.py <worktree> lin <out.jpg>   Lin's clothes and hair without Blender: the grown body with arms out, four views, light from TONE; her face comes from the finished Assets/Design/Hero.fbx (its eyes as plain fields of colour). Only for finding mistakes early."""
+"""lin.py <worktree> lin <out.jpg> [two|round|head]   Lin's clothes and hair without Blender: the grown body with arms out, four views, light from TONE; her face comes from the finished Assets/Design/Hero.fbx (its eyes as plain fields of colour). Only for finding mistakes early."""
 import ast, math, sys, os, io, contextlib
 import numpy as np
 from PIL import Image, ImageDraw
-R, WHO, OUT = sys.argv[1:4]; here = R + "/Tools"
+R, WHO, OUT = sys.argv[1:4]; WHAT_ = sys.argv[4:]; here = R + "/Tools"
 class Vector:
     __slots__ = ("v",)
     def __init__(s, v=(0, 0, 0)): s.v = np.array([float(c) for c in v])
@@ -90,5 +90,8 @@ def view(d, up=(0, 0, 1), mid=(0, 0, .98), high=1.75, size=900):
     edge = np.zeros_like(buf, bool)
     for ax in (0, 1): df = np.abs(np.diff(buf, axis=ax)) > .012; edge[(slice(1, None), slice(None)) if ax == 0 else (slice(None), slice(1, None))] |= df
     px[edge] *= .35; return np.asarray(Image.fromarray(np.clip(px, 0, 255).astype(np.uint8)).resize((size, size), Image.LANCZOS))
-sheet = np.hstack([view((0, -1, 0)), view((1, 0, 0)), view((0, 1, 0))]); two = np.hstack([view((0, -1, .02), mid=(0, 0, 1.53), high=.62), view((-.62, -.78, .1), mid=(0, 0, 1.53), high=.62), view((-.36, -.62, .70), mid=(0, 0, 1.53), high=.62)]); Image.fromarray(np.vstack([sheet, two])).save(OUT, quality=90)
-Image.fromarray(np.hstack([view((0, -1, 0), mid=(0, 0, .86), high=1.85, size=1000), view((-.36, -.62, .70), mid=(0, 0, .86), high=1.85, size=1000)])).save(OUT.rsplit(".", 1)[0] + "-two.jpg", quality=92)          # whole, from the front and from the camera of the fight
+# which pictures: round (three sides), head (three close views), two (whole, front and game). Each is a run of its own, so that they can be drawn side by side.
+WHAT = (WHAT_ or ["two"])[0]; head_ = dict(mid=(0, 0, 1.53), high=.62)
+pics = dict(round=lambda: [view((0, -1, 0)), view((1, 0, 0)), view((0, 1, 0))], head=lambda: [view((0, -1, .02), **head_), view((-.62, -.78, .1), **head_), view((-.36, -.62, .70), **head_)],
+            two=lambda: [view((0, -1, 0), mid=(0, 0, .86), high=1.85), view((-.36, -.62, .70), mid=(0, 0, .86), high=1.85)])[WHAT]()
+Image.fromarray(np.hstack(pics)).save(OUT, quality=92)
