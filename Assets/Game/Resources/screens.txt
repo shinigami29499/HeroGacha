@@ -115,7 +115,6 @@ team.full = A column holds {0} heroes at most.
 team.wrong.far = Ranged and support heroes cannot stand in front.
 team.wrong.near = Melee heroes cannot stand in the back.
 team.first = Tap a hero first.
-team.full = A column has room for {0} heroes.
 team.choose = Now choose a column\nfor {0}.
 team.now = Your heroes move there right away.
 team.later = Changes take effect in the next round.
