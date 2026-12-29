@@ -309,7 +309,7 @@ def giant(j, who="giant"):
 STEEL, SIGN, PLUME = STONE, ROOT, MOSS                 # their own palette lies on the same fields: PALETTE
 SOLDIERS = ("soldier", "spearman", "captain")
 def soldier(j, who="soldier"):
-    """who: soldier (sword and round shield), spearman, captain (plume, long blade). The sign on the shield is a silver crescent of our own, no cross; the slit of the helmet is plain dark. Every face stays as built, nothing is made finer afterwards."""
+    """who: soldier (sword and round shield), spearman, captain (plume, long blade). The sign on the shield is the moon on the lake, our own, no cross; the slit of the helmet is plain dark. Every face stays as built, nothing is made finer afterwards."""
     s = Shape(j); tau = math.tau; hd = s.only("C_Head")
     def oval(z, w, d, y=0.0, n=16, keel=0.0, square=.92):
         """A row that starts in front; keel: how far the middle of the front stands out."""
@@ -373,12 +373,14 @@ def soldier(j, who="soldier"):
         e, w = s.at("L_LowerArm"), s.at("L_Hand"); mid = ((e[0] + w[0]) / 2 + .04, e[1], e[2]); only = s.only("L_LowerArm"); t = math.radians(25); out, long = (0, math.cos(t), math.sin(t)), (0, -math.sin(t), math.cos(t)); N = 20
         bent = lambda q, r: r
         disc = lambda r0, off: [add((mid[0] + r * math.sin(tau * q / N), mid[1], mid[2]), add(mul(out, .098 + off), mul(long, r * math.cos(tau * q / N)))) for q in range(N) for r in (bent(q, r0),)]
-        s.loft([disc(.10, .0), disc(.205, -.030), disc(.222, -.022), disc(.224, -.008), disc(.206, .004), disc(.184, .002), disc(.182, -.006), disc(.12, .016), disc(.070, .028), disc(.066, .042), disc(.046, .060), disc(.012, .070)], [DARK, DARK, EDGE, EDGE, EDGE, DARK, CLOTH, CLOTH, DARK, STEEL, EDGE], only)
-        # the sign: a silver crescent round the boss, open for 50 degrees at the upper right in the game, thickest opposite the gap
-        field = lambda r_: ramp(r_, (.066, .028), (.120, .016), (.182, -.006)); GAP, HALF_ = math.radians(45), math.radians(25); spot = lambda a, r_, off: add((mid[0] + r_ * math.sin(a), mid[1], mid[2]), add(mul(out, .098 + field(r_) + off), mul(long, r_ * math.cos(a)))); rows = []
-        for i in range(19): g_ = i / 18; a = GAP + HALF_ + (tau - 2 * HALF_) * g_; r_ = .090 + .004 + .062 * math.sin(math.pi * g_) ** 1.3; rows.append([spot(a, .090, -.004), spot(a, .090, .0045), spot(a, (.090 + r_) / 2, .0055), spot(a, r_, .0045), spot(a, r_, -.004)])
+        s.loft([disc(.10, .0), disc(.205, -.030), disc(.222, -.022), disc(.224, -.008), disc(.206, .004), disc(.184, .002), disc(.182, -.006), disc(.12, .016), disc(.060, .025), disc(.012, .028)], [DARK, DARK, EDGE, EDGE, EDGE, DARK, CLOTH, CLOTH, CLOTH], only)
+        # the sign: the moon on the lake, a round moon above one wavy line (Design/story/ENEMIES.md); UP turns it upright for the stance behind the shield
+        field = lambda r_: ramp(r_, (.012, .028), (.060, .025), (.120, .016), (.182, -.006)); UP = math.radians(0); cu, su = math.cos(UP), math.sin(UP)
+        def spot(x_, y_, off): h, v = x_ * cu + y_ * su, y_ * cu - x_ * su; return add((mid[0] + h, mid[1], mid[2]), add(mul(out, .098 + field(math.hypot(h, v)) + off), mul(long, v)))
+        s.loft([[spot(r_ * math.sin(tau * q / 16), .052 + r_ * math.cos(tau * q / 16), off) for q in range(16)] for r_, off in ((.068, -.006), (.068, .005), (.058, .009), (.010, .010))], SIGN, only)
+        rows = []
+        for i in range(21): x_ = -.128 + .256 * i / 20; y_ = -.078 + .018 * math.sin(tau * 2 * i / 20); w_ = .0190 * (1 if 0 < i < 20 else .35); rows.append([spot(x_, y_ - w_, -.006), spot(x_, y_ - w_, .005), spot(x_, y_, .008), spot(x_, y_ + w_, .005), spot(x_, y_ + w_, -.006)])
         s.loft(rows, SIGN, only)
-        for a, b in (((GAP + 2.45, .080), (GAP + 2.75, .146)), ((GAP + 4.05, .150), (GAP + 4.22, .084))): s.strip([spot(*a, .006), spot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .008), spot(*b, .006)], [.001, .0045, .001], SIGN, only, .003, side=(0, math.sin(t), -math.cos(t)))
     if who == "spearman":                              # the spear is long enough to strike over the shield of the one in front
         at, w = carried("R", .30); s.loft([[at(u, r * math.sin(tau * q / 6), r * math.cos(tau * q / 6)) for q in range(6)] for u, r in ((-.52, .010), (-.50, .015), (1.10, .014))], [EDGE, DARK], w)
         s.loft([[at(u, r * math.sin(tau * q / 8), r * math.cos(tau * q / 8)) for q in range(8)] for u, r in ((1.055, .015), (1.065, .026), (1.09, .026), (1.115, .016))], DARK, w)
