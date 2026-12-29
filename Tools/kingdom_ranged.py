@@ -55,11 +55,15 @@ def long_cloth(s):
         return out
     return w
 
-def coat(s, at, spans, heights, weight, colour, trim, thick=.028, edge=4.0, hem=.028, slit_edges=True):
+def coat(s, at, spans, heights, weight, colour, trim, thick=.028, edge=.019, hem=.028, slit_edges=True):
     """Long cloth in panels round the body: spans (from angle, to angle) with slits between, heights from the hem up; a band of trim along the hem and, along each slit, a narrow one."""
     zs = [heights[0], heights[0] + hem] + list(heights[1:]); first = len(s.F)
     for a0, a1 in spans:
-        e = min(edge, (a1 - a0) / 4); inside = max(1, int((a1 - a0 - 2 * e) / 22 + .5)); angles = [a0] + [a0 + e + (a1 - a0 - 2 * e) * k / inside for k in range(inside + 1)] + [a1]
+        def beside(a, way):          # the angle that lies `edge` metres along the hem from a
+            lo, hi = 0.0, (a1 - a0) / 3
+            for _ in range(20): mid = (lo + hi) / 2; lo, hi = (mid, hi) if math.dist(at(a, heights[0]), at(a + way * mid, heights[0])) < edge else (lo, mid)
+            return a + way * lo
+        b0, b1 = beside(a0, 1), beside(a1, -1); inside = max(1, int((b1 - b0) / 22 + .5)); angles = [a0] + [b0 + (b1 - b0) * k / inside for k in range(inside + 1)] + [a1]
         n = len(angles); rows = [[at(a, z) for a in angles] + [at(a, z, -thick) for a in angles[::-1]] for z in zs]
         def paint(i, q, n=n): return trim if i == 0 and (q < n - 1 or q == 2 * n - 1 or q == n - 1) else trim if slit_edges and (q in (0, n - 2, n - 1, 2 * n - 1)) else colour
         shell(s, rows, paint, weight)
@@ -87,13 +91,16 @@ def goldmage(j):
         for z, x in ((.768, .062), (.820, .066), (.875, .074), (.930, .086), (.985, .098)):
             rows.append([surface(m * x + dx, z, -1, out) for dx, out in ((-.017, .020), (-.011, .040), (.011, .040), (.017, .020))])
         ribbon(s, rows, (G.BRIGHT, G.GOLD, G.BRIGHT, G.SHADE), s.trunk)
+    # and on his back: the same ivory over the back plates, from the belt into the collar, edged with gold
+    rows = [[surface(w * k, z, 1, out) for k, out in ((-1, .026), (-.78, .050), (0, .052), (.78, .050), (1, .026))] for z, w in ((.752, .130), (.820, .142), (.900, .164), (.960, .180), (1.010, .166))]
+    ribbon(s, rows, (G.GOLD, G.IVORY, G.IVORY, G.GOLD, G.IVORY), s.trunk)
     # the long tabard: two straight panels in front, two at each side, a whole one behind, down to the shins, gold hems and slits
-    wide = lambda z: ramp(z, (.235, .302), (.40, .292), (.60, .258), (.735, .194)); deep = lambda z: ramp(z, (.235, .280), (.40, .270), (.60, .236), (.735, .165))
+    wide = lambda z: ramp(z, (.235, .296), (.40, .288), (.60, .256), (.735, .194)); deep = lambda z: ramp(z, (.235, .276), (.40, .268), (.60, .236), (.735, .165))
     at = around(wide, deep)
     coat(s, at, ((.6, 48), (-48, -.6)), (.235, .40, .54, .66, .735), skirt, G.IVORY, G.GOLD)
     coat(s, at, ((54, 122), (-122, -54)), (.245, .40, .54, .66, .735), skirt, G.IVORY, G.GOLD)
     coat(s, at, ((128, 232),), (.235, .40, .54, .66, .735), skirt, G.IVORY, G.GOLD)
-    s.loft([[around(lambda z: w_, lambda z: d_)(360 * q / 10, z) for q in range(10)] for z, w_, d_ in ((.56, .145, .100), (.72, .150, .112))], G.RED, s.cloth(.45))          # crimson under it
+    s.loft([[around(lambda z: w_, lambda z: d_)(360 * q / 10, z) for q in range(10)] for z, w_, d_ in ((.56, .145, .100), (.72, .150, .112))], G.RED, skirt)          # crimson under it, with the same weights so that it stays inside
     # a closed book at the belt, on the side away from the staff
     a = 68; p = at(a, .622, .052); out = unit((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)); across = (-out[1], out[0], 0); up = (0, 0, 1); w = rigid(skirt, at(a, .66))
     block(s, p, across, up, out, (.056, .074, .020), G.IVORY, w, .004)
@@ -137,12 +144,12 @@ def goldbow(j):
     block(s, surface(.094, .948, -1, .054), unit((1, 0, .9)), unit((-.9, 0, 1)), (0, -1, 0), (.030, .036, .008), G.GOLD, s.only("C_UpperChest"), .004)
     # crimson skirt with an ivory hem
     skirt = long_cloth(s)
-    at = around(lambda z: ramp(z, (.50, .286), (.62, .250), (.735, .190)), lambda z: ramp(z, (.50, .238), (.62, .212), (.735, .162)))
+    at = around(lambda z: ramp(z, (.50, .266), (.62, .238), (.735, .190)), lambda z: ramp(z, (.50, .222), (.62, .202), (.735, .162)))
     coat(s, at, ((3, 62), (-62, -3), (70, 140), (-140, -70), (148, 212)), (.505, .58, .65, .735), skirt, G.RED, G.IVORY, thick=.028, hem=.040, slit_edges=False)
     # a short gold plate over each hip, on the skirt
     for m in (1, -1):
         angles = (58, 76, 96, 118); over = skirt
-        rows = [[at(m * a, z, out) for z, out in ((.722, .008), (.700, .032), (.640, .044), (.620, .040), (.628, .012), (.712, -.004))] for a in angles]
+        rows = [[at(m * a, z, out) for z, out in ((.722, .020), (.700, .046), (.640, .058), (.620, .054), (.628, .026), (.712, .008))] for a in angles]
         ribbon(s, rows, (G.GOLD, G.GOLD, G.BRIGHT, G.BRIGHT, G.SHADE, G.SHADE), over)
     for k in "LR": glove(s, k, G.RED)
     quiver(s)
@@ -245,11 +252,11 @@ def alchemist(j):
         slab(s, disc(r * .56, 6), f, .060, .080, LEATHER, hd, .004)
     # ---- the long blue apron coat, leather along its edges: one apron in front, a panel at each side, two behind
     skirt = long_cloth(s)
-    wide = lambda z: ramp(z, (.335, .300), (.54, .276), (.735, .180)); deep = lambda z: ramp(z, (.335, .274), (.54, .250), (.735, .148))
+    wide = lambda z: ramp(z, (.335, .286), (.54, .264), (.735, .180)); deep = lambda z: ramp(z, (.335, .262), (.54, .242), (.735, .148))
     at = around(wide, deep, .70)
-    coat(s, at, ((-44, 44),), (.335, .54, .735), skirt, BLUE, LEATHER, edge=5, hem=.034)
-    coat(s, at, ((51, 124), (-124, -51)), (.345, .54, .735), skirt, BLUE, LEATHER, edge=5, hem=.034)
-    coat(s, at, ((131, 178.5), (181.5, 229)), (.335, .54, .735), skirt, BLUE, LEATHER, edge=5, hem=.034)
+    coat(s, at, ((-44, 44),), (.335, .54, .735), skirt, BLUE, LEATHER, hem=.034)
+    coat(s, at, ((51, 124), (-124, -51)), (.345, .54, .735), skirt, BLUE, LEATHER, hem=.034)
+    coat(s, at, ((131, 178.5), (181.5, 229)), (.335, .54, .735), skirt, BLUE, LEATHER, hem=.034)
     for a in (-30, 30): block(s, at(a, .400, .014), unit((math.cos(math.radians(a)), math.sin(math.radians(a)), 0)), (0, 0, 1), unit((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)), (.011, .011, .007), BRASS, rigid(skirt, at(a, .40)), .004)
     # pouches on the belt
     for a in (-52, 56):
@@ -286,8 +293,8 @@ def alchemist(j):
 
 def tank(s, skirt):
     """The brass tank on his back, two bands round it, a valve on top; a hose from the valve round to its foot, and one from there to the belt."""
-    w = s.only("C_Chest"); cx, cy = -.050, .350
-    def ring(z, r, n=12): return [(cx + 1.08 * r * math.sin(tau * q / n), cy + 1.08 * r * math.cos(tau * q / n), z) for q in range(n)]
+    w = s.only("C_Chest"); cx, cy = -.055, .364
+    def ring(z, r, n=12): return [(cx + 1.18 * r * math.sin(tau * q / n), cy + 1.14 * r * math.cos(tau * q / n), z) for q in range(n)]
     rows = ((.706, .070), (.732, .106), (.770, .108), (.774, .122), (.812, .122), (.816, .108), (1.004, .108), (1.008, .122), (1.046, .122), (1.050, .108), (1.100, .096), (1.146, .034))
     s.loft([ring(z, r, 10) for z, r in rows], [DARK, BRASS, BRASS, LEATHER, BRASS, BRASS, BRASS, LEATHER, BRASS, BRASS, BRASS], w)
     s.pipe([((cx, cy, z), r, r) for z, r in ((1.138, .034), (1.180, .034), (1.184, .024), (1.206, .024))], BRASS, w, n=8, up=(1, 0, 0))
@@ -315,7 +322,7 @@ def crossbow(j):
             patch(s, 1.096, 1.180, lambda z, a=a, m=m: m * a - .032, lambda z, a=a, m=m: m * a + .032, .036, EMPTY, hd, 1)
     # ---- the quilted blue skirt: padded rolls side by side, a dark gap between them, and a lighter roll of leather along the belt
     skirt = long_cloth(s)
-    at = around(lambda z: ramp(z, (.485, .282), (.60, .252), (.73, .176)), lambda z: ramp(z, (.485, .236), (.60, .212), (.73, .145)), .72)
+    at = around(lambda z: ramp(z, (.485, .278), (.60, .250), (.73, .176)), lambda z: ramp(z, (.485, .234), (.60, .210), (.73, .145)), .72)
     rolls = 11; first = len(s.F)
     for q in range(rolls):
         mid = 360 * (q + .5) / rolls; half = 360 / rolls / 2 - 2.6
@@ -349,8 +356,8 @@ def bolt_case(s, skirt):
 
 def pavise(s):
     """The tall wooden shield on his back: wood towards him, outside three blue boards in a silver rim, a round boss. It hangs on the upper chest alone."""
-    w = s.only("C_UpperChest"); HALF, LOW, HIGH, CUT = .262, .235, 1.175, .035
-    def place(x, y, n): return (x, .252 + .055 * (y - .70) + n + .030 * (1 - (x / HALF) ** 2), y)          # n: away from his back; a little bowed
+    w = s.only("C_UpperChest"); HALF, LOW, HIGH, CUT = .275, .235, 1.215, .040
+    def place(x, y, n): return (x, .268 + .060 * (y - .70) + n + .030 * (1 - (x / HALF) ** 2), y)          # n: away from his back; a little bowed
     def board(x0, x1, y0, y1, low, high, colour, bevel=.007, edge=None):
         xs = [x0 + (x1 - x0) * k / 2 for k in range(3)] if x1 - x0 > .10 else [x0, x1]
         rows = [[place(x, y, n) for x in xs for n in (high,)] + [place(x, y, low) for x in xs[::-1]] for y in (y0, y1)]
