@@ -147,6 +147,7 @@ public partial class Fighter : MonoBehaviour
         {
             if (i % 4 == 3 || !arms[i] || !arms[i + 1]) continue; Vector3 from = arms[i].position, way = arms[i + 1].position - from; float far = way.magnitude; if (far < .001f) continue;
             var flat = Flat(way); if (flat.magnitude < far * .1f) { flat = Vector3.Cross(line, Vector3.up); if (Vector3.Dot(flat, from - hips.position) < 0) flat = -flat; } flat = flat.normalized;
+            if (!Alive && flat.z > .5f) { var down = -line.normalized; flat = Quaternion.AngleAxis(Mathf.Clamp(Vector3.SignedAngle(down, flat, Vector3.up), -40, 40), Vector3.up) * down; }          // an arm that lies pointing away from us looks raised from the high camera: the fallen have it beside the body
             var end = Flat(from + flat * far - hips.position); float along = Mathf.Clamp01(Vector3.Dot(end, line) / Mathf.Max(.001f, line.sqrMagnitude)); bool over = i % 4 != 0 && (end - line * along).magnitude < .17f * size;
             float goal = over ? hips.position.y + .12f * size : floor + (i % 4 == 0 ? .06f : .04f) * size; if (way.y + from.y <= goal) continue;
             float up = Mathf.Clamp((goal - from.y) / far, -.95f, .95f); var to = flat * Mathf.Sqrt(1 - up * up) + Vector3.up * up; arms[i].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(way, to), much) * arms[i].rotation;
@@ -166,7 +167,7 @@ public partial class Fighter : MonoBehaviour
         {
             int part = i % 4; if (part == 3 || !legs[i] || !legs[i + 1]) continue; Vector3 from = legs[i].position, way = legs[i + 1].position - from; float far = way.magnitude; if (far < .001f) continue;
             float goal = part == 0 ? Mathf.Min(from.y + way.y, floor + .16f * size) : part == 1 ? floor + .09f * size : from.y + far * .45f; if (part == 2 && from.y + way.y >= goal) continue;          // the shin of a bent leg would go through the floor when its thigh sinks
-            float wide = part == 0 ? 18 : 30; var flat = Flat(way); flat = flat.magnitude < far * .2f ? feet : Quaternion.AngleAxis(Mathf.Clamp(Vector3.SignedAngle(feet, flat, Vector3.up), -wide, wide), Vector3.up) * feet;
+            float wide = part == 0 ? 9 : 14; var flat = Flat(way); flat = flat.magnitude < far * .2f ? feet : Quaternion.AngleAxis(Mathf.Clamp(Vector3.SignedAngle(feet, flat, Vector3.up), -wide, wide), Vector3.up) * feet;
             float up = Mathf.Clamp((goal - from.y) / far, -.95f, .95f); var to = flat * Mathf.Sqrt(1 - up * up) + Vector3.up * up; legs[i].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(way, to), much) * legs[i].rotation;
             if (part != 1) continue; way = legs[i + 1].position - from; float least = floor + .08f * size - from.y; if (way.y >= least) continue; flat = Flat(way).normalized; up = Mathf.Clamp(least / far, -.95f, .95f); legs[i].rotation = Quaternion.FromToRotation(way, flat * Mathf.Sqrt(1 - up * up) + Vector3.up * up) * legs[i].rotation;
         }
@@ -426,7 +427,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>How the upper body is held over a walk or a run: everybody moves by the common walk and run, arms swinging (owner, 28 December 2026: "Walk and run motion of lin shouldnt have her hand raise guard"); only a knight keeps the shield before it as far as it is up.</summary>
     Pose Carry(Pose run) => Guarded <= 0 ? Boxes ? Bent(run) : Carries(run) : Overlay(run, Poses.ShieldBlocked(run), Guarded, false);
     /// <summary>Lin runs with a rounded back, bent forward like a boxer on the way in; her arms swing (the line above).</summary>
-    static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 5; p.chest += 9; p.hip.x += .02f; return p; }
+    static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 4; p.chest += 6; p.hip.x += .02f; return p; }
     /// <summary>Arms, chest and, standing, the turn of the shoulders of the stance over whatever the body does; legs and hips stay.</summary>
     static Pose Overlay(Pose under, Pose stance, float part, bool standing)
     {
@@ -520,6 +521,7 @@ public partial class Fighter : MonoBehaviour
         }
         float over = 1 + .09f * Mathf.Exp(-held * 11) * Mathf.Cos(held * 30), rest = Mathf.InverseLerp(0, Mathf.Min(move.length - move.impact, .6f), clock - move.impact);
         var out_ = Pose.Mix(b.way ?? b.coil, b.hit, over); if (b.wide != null) out_ = Pose.Mix(out_, b.wide, Mathf.SmoothStep(0, 1, held / strike.hold));          // after the stop it goes on in the way of the turn
+        else if (Boxes && b.back == null && b.part is Blow.Part.LeadHand or Blow.Part.RearHand && strike.art == Art.None && !Leaps) out_ = Pose.Mix(out_, Poses.Past(b), Mathf.SmoothStep(0, 1, held / strike.hold));
         float let = held < strike.hold ? 0 : Mathf.SmoothStep(0, 1, rest * 1.15f); thrown = 1 - Mathf.Clamp01(let * 3);
         // A kick is drawn back to the bent knee as soon as it has landed, then the foot goes down; the flying knee comes down on bent legs.
         if (b.back != null)
@@ -864,7 +866,7 @@ public partial class Fighter : MonoBehaviour
     }
 
     Vector3 jolt, jolting;                            // flinch: degrees chest and head lean away, as a direction over the floor, and their speed
-    const float Jolt = 9, Quick = 16;                // degrees of one blow, many at once a third more; how quickly it comes and goes: at its peak after 1 / Quick seconds
+    const float Jolt = 14, Quick = 16;                // degrees of one blow, many at once a third more; how quickly it comes and goes: at its peak after 1 / Quick seconds
 
     /// <summary>For the checks: chest and head are still jerked by a light blow.</summary>
     public bool Jerked => jolt.magnitude + jolting.magnitude / Quick > .3f;

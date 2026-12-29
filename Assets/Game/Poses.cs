@@ -71,6 +71,14 @@ public static partial class Poses
         if (lead) { wide.lead = On(wide.lead).normalized * .97f; wide.leadElbow = On(wide.leadElbow); } if (rear) { wide.rear = On(wide.rear).normalized * .97f; wide.rearElbow = On(wide.rearElbow); }
         return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = wide, part = b.part, swing = b.swing };
     }
+    static readonly Dictionary<Blow, Pose> past = new();
+    /// <summary>Where a punch of bare fists drifts to while it stands: hips and shoulders go on a little in the way of the turn and the weight sinks onto the front foot, so that the blow never freezes. Much less than after a critical one (Hard).</summary>
+    public static Pose Past(Blow b)
+    {
+        if (past.TryGetValue(b, out var p)) return p; float side = b.hit.twist >= b.coil.twist ? 1 : -1; p = Pose.Mix(b.hit, b.hit, 0); p.twist += 13 * side; p.turn += 8 * side; p.hip += new Vector2(.035f, -.03f); p.rearHeel += 6;
+        Vector3 On(Vector3 v) => Quaternion.AngleAxis((b.part == Blow.Part.LeadHand ? -16 : -7) * side, Vector3.up) * v; if (b.part == Blow.Part.LeadHand) { p.lead = On(p.lead); p.leadElbow = On(p.leadElbow); } else { p.rear = On(p.rear); p.rearElbow = On(p.rearElbow); }
+        return past[b] = p;
+    }
     /// <summary>A hurt pose after a critical blow: the same, thrown further out of the stance.</summary>
     public static Pose Harsh(Pose hurt, Pose stance, float much) => harsh.TryGetValue(hurt, out var p) ? p : harsh[hurt] = Pose.Mix(stance, hurt, much);
 
@@ -148,8 +156,8 @@ public static partial class Poses
     }
 
     public static readonly Pose
-        Guard = new() { hip = H(-.02f, .88f), pelvis = 1, turn = 50, chest = 2, twist = 52, lead = P(.66f, .10f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.02f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
-        Sink = new() { hip = H(-.01f, .82f), pelvis = 1, turn = 54, chest = 2, twist = 57, lead = P(.64f, .04f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.07f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 20, leadHeel = 3, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
+        Guard = new() { hip = H(-.02f, .88f), pelvis = 1, turn = 50, chest = 1, twist = 52, lead = P(.66f, .10f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.02f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
+        Sink = new() { hip = H(-.01f, .82f), pelvis = 1, turn = 54, chest = 1, twist = 57, lead = P(.64f, .04f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.07f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 20, leadHeel = 3, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
         // Dome: as tall as in the stance (the middle of Guard and Sink), one open palm at the enemy, the other raised behind.
         Dome = new() { hip = H(0, .85f), pelvis = 4, turn = 80, chest = 9, twist = 78, lead = P(.90f, .20f, .15f), rear = P(-.72f, .52f, .2f), leadElbow = P(0, -1, .2f), rearElbow = P(-.3f, -1, .1f), leadFoot = P(.42f, 0, 0), rearFoot = P(-.42f, 0, .04f), rearHeel = 10, leadKnee = P(1, 0, .5f), rearKnee = P(-.4f, 0, .9f), open = 1 },
         Cover = new() { hip = H(-.14f, .74f), pelvis = 10, turn = 50, chest = 18, twist = 40, lead = P(.74f, 0, .12f), leadElbow = P(.10f, -1, -.45f), rear = P(.66f, -.16f, .04f), rearElbow = P(.15f, -1, .65f), leadFoot = P(.34f, 0), rearFoot = P(-.52f, 0, .08f), rearHeel = 34 },

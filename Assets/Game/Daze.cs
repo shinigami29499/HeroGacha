@@ -186,7 +186,7 @@ float u = Mathf.Clamp01(Time_ / air), way = Phase < 0 ? u : Phase; if (arc > 0) 
     {
         float t = clock, a = t * 2.6f + own; nod = new Vector3(14, 26, 0); if (!dazed) return Flat;
         const float every = 1.45f; float u = Mathf.Repeat((t - .30f) / every, 1), raise = t < .30f ? 0 : u < .42f ? Ease(u / .42f) : u < .55f ? 1 - .06f * Mathf.Sin((u - .42f) / .13f * Mathf.PI) : 1 - Ease((u - .55f) / .27f); raise *= .60f;
-        var p = Pose.Mix(Flat, Prop, raise); p.leadFree = p.rearFree = 1; p.leadFoot = Flat.leadFoot + new Vector3(-.08f * raise, .02f + .10f * raise, 0); p.rearFoot = Vector3.Lerp(Flat.rearFoot, new Vector3(.56f, .18f, .02f), raise * 1.6f); p.rear = Vector3.Lerp(Flat.rear, new Vector3(-.42f, -.40f, .80f), raise); p.lead += new Vector3(.08f * Mathf.Sin(a), .02f + .02f * Mathf.Sin(a * 1.3f), 0);          // the hand moves over the belly, it does not rise from it
+        var p = Pose.Mix(Flat, Prop, raise); p.leadFree = p.rearFree = 1; p.leadFoot = Flat.leadFoot + new Vector3(-.08f * raise, .05f + .16f * raise, 0); p.rearFoot = Vector3.Lerp(Flat.rearFoot, new Vector3(.56f, .18f, .02f), raise * 1.6f); p.rear = Vector3.Lerp(Flat.rear, new Vector3(-.42f, -.40f, .80f), raise); p.lead += new Vector3(.08f * Mathf.Sin(a), .02f + .02f * Mathf.Sin(a * 1.3f), 0);          // the hand moves over the belly, it does not rise from it
         nod += new Vector3(10 * raise * 2 + 5 * Mathf.Sin(a * .8f), 16 * Mathf.Sin(a), 12 * Mathf.Cos(a)); return p;
     }
 
