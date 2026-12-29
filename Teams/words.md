@@ -408,3 +408,5 @@ Recruiting: choose the hero you are looking for, draw ten at once, and get a fre
 Shards now add stars to a hero, and each star raises attack and health.
 ## Screens
 There is music now, with its own volume, and new sounds. Hero pictures are twice as sharp.
+
+**Evamor 2 in the game** (29 December): playground lines, role line, Twinsoul help card and three help fixes on `claude/words-evamor2-play` 37b28007, on top of `claude/evamor-2` 44fe59b9. Tab names sent: Eva, Mor, Wolf, Angel. Owed: patch lines when the new Evamor ships (the 1.27 lines stay as history), and a check that the class shows as Twinsoul.
