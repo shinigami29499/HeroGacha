@@ -130,7 +130,7 @@ public partial class Hud
             }
             return b;
         }
-        Slot Square_(Block b, Color own, float x, Skill s, string name, Hero whose, int n)          // n: Hero.Great or Hero.Own
+        Slot Square_(Block b, Color own, float x, Skill s, string name, Hero whose, int n)          // n: Hero.CallGreat or Hero.CallOwn
         {
             const float d = Pict, round = 7; var r = At(b.at, x, High - d, d, d); places[name + i] = r; var kit = whose.Kit; var k = new Slot { who = whose, n = n, auto = s.auto }; Action act = n >= 0 ? () => Greatly(whose, n) : s.auto ? null : whose.AskSkill;
             k.art = home.half == Hero.Half.None ? Draw(At(r, 0, 0, d, d), Small(kit, s, 1), Color.white).Round(round) : SpiritTile(At(r, 0, 0, d, d), d, kit, s, round);

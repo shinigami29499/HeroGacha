@@ -10,7 +10,7 @@ public static class Aim
     /// <summary>For the checks: whether a mark is there, and where it lies.</summary>
     public static (bool there, Vector3 at) Now { get { bool there = mark != 0 && Areas.State(mark).there > 0; return (there, there ? spot : Vector3.zero); } }
 
-    /// <summary>finger: the place on the ground under it; n: Hero.Great or Hero.Own. False: there is nothing to aim at, and no mark is seen.</summary>
+    /// <summary>finger: the place on the ground under it; n: Hero.CallGreat or Hero.CallOwn. False: there is nothing to aim at, and no mark is seen.</summary>
     public static bool At(Hero hero, Vector3 finger, int n = 0)
     {
         if (!hero || !hero.Aimed_(n, finger, out var at, out var who)) { Off(); return false; }

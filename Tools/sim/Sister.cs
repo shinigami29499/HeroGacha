@@ -6,7 +6,7 @@ public static partial class Sim{
  /// by the real rules: the other sister falls, and this one takes her true form; bow: she has changed to it already
  static bool Becomes_(Hero h,Form form,Action eye){h.Twin.Leave(.01f);for(int i=0;i<900&&h.Form!=form;i++){eye();var t=h.Twin;if(t.Alive&&!t.Safe)t.Take(t,new Fighter.Strike{damage=99999,freeze=.02f,push=.1f},t.transform.position+Vector3.up*.6f);if(h.Form==Form.Spear&&form==Form.Bow&&!h.Casting)h.AskSwap();World.Frame(1/60f);}for(int i=0;i<400&&(i<100||h.Casting||h.Hopping);i++){eye();World.Frame(1/60f);}return h.Form==form;}
  static IEnumerator Great_(Hero h,int n){h.Fill();h.Refresh();for(int i=0;i<60&&!h.ReadyFor(n);i++)yield return null;h.Ask(n);}
- static readonly Dictionary<string,Action<Hero,Fighter>> Angels_=new(){["bashes"]=(h,f)=>h.AskBash((Ranked)f),["great one"]=(h,_)=>h.StartCoroutine(Great_(h,0)),["great two"]=(h,_)=>h.StartCoroutine(Great_(h,Hero.Own)),["swaps"]=(h,_)=>h.AskSwap(),
+ static readonly Dictionary<string,Action<Hero,Fighter>> Angels_=new(){["bashes"]=(h,f)=>h.AskBash((Ranked)f),["great one"]=(h,_)=>h.StartCoroutine(Great_(h,0)),["great two"]=(h,_)=>h.StartCoroutine(Great_(h,Hero.CallOwn)),["swaps"]=(h,_)=>h.AskSwap(),
   ["comes down"]=(h,_)=>{h.Twin.Leave(.01f);h.StartCoroutine(Left_(h,()=>{}));},["called"]=(h,_)=>h.StartCoroutine(Great_(h.Twin,0)),["vows"]=(h,_)=>h.StartCoroutine(Great_(h,0))};
  static readonly string[] Shown_={"stands","attack","one","slips","won","walks","runs","blocks","turned round","bashes","great one","great two","swaps"};
  static IEnumerator Later_(float s,Action then){for(float t=0;t<s;t+=Time.deltaTime)yield return null;then();}

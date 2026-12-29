@@ -53,7 +53,7 @@ Health 170 in both roles. Attack and defense follow the role.
 - **Class passive of her role:** knight (Steady Shield): every block gives 15 defense stacks for 4 s. Ranger (Long Aim): hits from farther than 5 m deal 10 % more damage. Knight and ranger had none; these two are ours.
 
 - **Ultimate, Under Her Wings** (mana full after 45 s)**:** nothing can hurt any hero for 3 s.
-- **Skill of the spear, every 12 s (name open, stand-in "Rally"):** she dashes to the hero in combat with the lowest health; if nobody is in combat, to the one with the lowest health of all; if nobody else stands, she stays where she is. 0.35 s later every hero within 4 m, herself included, has 3 defense stacks and a barrier of 20 % of their own full health for 5 s. 0.25 s after that every enemy within the same 4 m fights only her for 3 s. She cannot be hurt until then.
+- **Skill of the spear, At Your Side, every 12 s:** she dashes to the hero in combat with the lowest health; if nobody is in combat, to the one with the lowest health of all; if nobody else stands, she stays where she is. 0.35 s later every hero within 4 m, herself included, has 3 defense stacks and a barrier of 20 % of their own full health for 5 s. 0.25 s after that every enemy within the same 4 m fights only her for 3 s. She cannot be hurt until then.
 - **Skill of the bow, Falling Star, every 12 s:** a spear of light falls on a place up to 8 m away: 44 damage within 1 m, 22 up to 2.8 m, stunned for 1.5 s (as an ultimate it was 80 and 35). It no longer breaks off a crushing blow: only ultimates do that, and this one comes by itself.
 - The waiting time of each role goes on while she is in the other one.
 
@@ -105,7 +105,7 @@ For the leads who read the rules. These names stay as they are while the numbers
 - Ultimates, for each body on its own: `Hero.Greats` says how many she has now (1 for every other hero and for a sister, 2 in a true form). `n` is 0 or 1: `ReadyFor(n)` (mana full, and there is reason: the hunt needs somebody who bleeds), `GreatOf(n)` (the `Skill` with name and text), `AimsOf(n)`, `AimSizeOf(n)`, `Aimed_(n, finger, out at, out who)`, `Ask(n)`, `Ask(n, Vector3 finger)`. Without `n` everything means the first one, as before. `Hero.Called` says which one was called last. Mana is `Power` of the body.
 - `Hero.Passed` (from, to, damage) and `Hero.Shared` (from, to, health): static events.
 - `Fighter.Untargeted`: nobody can choose this one now. `Fighter.Unseen`: this one is invisible now (dash, smoke, change of role).
-- Kits, readable without a fight: `Kit.EvaPair`, `Kit.MorPair`, `Kit.Wolf`, `Kit.Spear`, `Kit.Bow`. `skills` holds four as in every kit in a true form: passive, skill, passive, ultimate; `Kit.Own` is the class passive. The two sisters have three (passive, passive, ultimate), `Kit.Own` is Shared Breath, `Kit.Active` is null and `Kit.Cools` false. What the player calls is `Hero.Great` or `Hero.Own`.
+- Kits, readable without a fight: `Kit.EvaPair`, `Kit.MorPair`, `Kit.Wolf`, `Kit.Spear`, `Kit.Bow`. `skills` holds four as in every kit in a true form: passive, skill, passive, ultimate; `Kit.Own` is the class passive. The two sisters have three (passive, passive, ultimate), `Kit.Own` is Shared Breath, `Kit.Active` is null and `Kit.Cools` false. What the player calls is `Hero.CallGreat` or `Hero.CallOwn`.
 
 ## Pictures until the new bodies are there
 

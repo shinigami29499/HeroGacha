@@ -225,11 +225,11 @@ public partial class Hero
     // ---------------------------------------------------------------- the ultimates of every form
 
     /// <summary>What the player can call, as a number: her ultimate, 0, or the skill with a waiting time of a true form of Evamor, which costs no mana. Nothing: none of them.</summary>
-    public const int Great = 0, Own = -1; const int Nothing = -2;
-    public Skill GreatOf(int n) => n == Own ? Kit.Active : Kit.Ultimate;
+    public const int CallGreat = 0, CallOwn = -1; const int Nothing = -2;
+    public Skill GreatOf(int n) => n == CallOwn ? Kit.Active : Kit.Ultimate;
     int asks;          // which one the player wants
     /// <summary>The ultimate: full mana. The skill of a true form: its waiting time is over. And there is somebody it can be used on.</summary>
-    public bool ReadyFor(int n) => n == Own ? Form > Form.Sister && Alive && Wait <= 0 && Foe.Left > 0 && Can(Kit.Active) : n == Great && Ready && (Form switch { Form.Sister => !casting && Twin && !Twin.casting && Foe.Left > 0, Form.Wolf => Bleeds_(), _ => true });
+    public bool ReadyFor(int n) => n == CallOwn ? Form > Form.Sister && Alive && Wait <= 0 && Foe.Left > 0 && Can(Kit.Active) : n == CallGreat && Ready && (Form switch { Form.Sister => !casting && Twin && !Twin.casting && Foe.Left > 0, Form.Wolf => Bleeds_(), _ => true });
     /// <summary>The player wants this one now.</summary>
     public void Ask(int n) { if (!ReadyFor(n)) return; asks = n; asked = true; sent = false; }
 

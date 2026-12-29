@@ -191,8 +191,8 @@ public static partial class Playground
     // Evamor. Eva is the first of the team, Mor the second.
     static IEnumerator Calls(int who) { yield return Both(1, 1); yield return Great(Hero.Team[who]); for (float t = 0; t < 5 && Hero.Team.Exists(h => h.Casting); t += Time.deltaTime) yield return null; yield return Wait(.6f); }
     /// <summary>Her ultimate, or the skill of her true form, once she can begin it.</summary>
-    static IEnumerator Great(Hero h, int n = Hero.Great) { if (n == Hero.Great) h.Fill(); else h.Refresh(); for (float t = 0; t < 3 && !h.ReadyFor(n); t += Time.deltaTime) yield return null; h.Ask(n); yield return Wait(.3f); }
-    static IEnumerator Own(Hero h) => Great(h, Hero.Own);
+    static IEnumerator Great(Hero h, int n = Hero.CallGreat) { if (n == Hero.CallGreat) h.Fill(); else h.Refresh(); for (float t = 0; t < 3 && !h.ReadyFor(n); t += Time.deltaTime) yield return null; h.Ask(n); yield return Wait(.3f); }
+    static IEnumerator Own(Hero h) => Great(h, Hero.CallOwn);
     /// <summary>Falling Star belongs to the bow, so the angel changes to it first.</summary>
     static IEnumerator Star_(Hero h) { h.AskSwap(); yield return Wait(.3f); for (float t = 0; t < 4 && h.Casting; t += Time.deltaTime) yield return null; yield return Own(h); }
     static IEnumerator Drills(Hero h, int many) { h.Drill(many); for (float t = 0; t < 10 && h.Alive && h.Drilling; t += Time.deltaTime) yield return null; yield return Wait(h.Kit.Far ? 1.2f : .5f); }

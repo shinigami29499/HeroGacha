@@ -539,7 +539,7 @@ public partial class Hero : Ranked
             return;
         }
         if (!free && !CanChain) return; bool alert = able && Alert;
-        if (!Plain && !answering && Wants_(foe, far, alert) is var which and > Nothing) { if (which == Own) Uses_(); else Cast(foe); return; }
+        if (!Plain && !answering && Wants_(foe, far, alert) is var which and > Nothing) { if (which == CallOwn) Uses_(); else Cast(foe); return; }
         if (Waits) { if (drill <= 0 || backing > 0) next = .05f; } else if (!Plain && Wait <= 0) Second(foe, far);
         if (roll > 0 || pierce >= 0 || free && move != null) return;          // the skill has begun a move of its own
         if (Kit.Far && Close)
@@ -577,9 +577,9 @@ public partial class Hero : Ranked
     /// <summary>What comes now: what the player asked for, else the skill of a true form as soon as it helps, else the ultimate if AUTO finds it worth it; or Nothing.</summary>
     int Wants_(Fighter foe, float far, bool alert)
     {
-        bool great = Ready && Can(Kit.Ultimate); if (asked) return (asks == Own || great) && ReadyFor(asks) ? asks : Nothing; if (Waits || Foe.Left == 0 || alert) return Nothing;
-        if (Arena.Fighting && ReadyFor(Own) && Helps_()) return Own; if (!great || !Auto || Time.time - called <= 1.1f) return Nothing;
-        return half == Half.None ? Worth(foe, far) ? Great : Nothing : ReadyFor(Great) && Pays_() ? Great : Nothing;
+        bool great = Ready && Can(Kit.Ultimate); if (asked) return (asks == CallOwn || great) && ReadyFor(asks) ? asks : Nothing; if (Waits || Foe.Left == 0 || alert) return Nothing;
+        if (Arena.Fighting && ReadyFor(CallOwn) && Helps_()) return CallOwn; if (!great || !Auto || Time.time - called <= 1.1f) return Nothing;
+        return half == Half.None ? Worth(foe, far) ? CallGreat : Nothing : ReadyFor(CallGreat) && Pays_() ? CallGreat : Nothing;
     }
     /// <summary>Her skills run as a scene of their own and say themselves when it is over.</summary>
     bool Scripted => job == Job.Assassin || half != Half.None;

@@ -93,7 +93,7 @@ public partial class Hud
     static readonly Dictionary<string, string> Squares = new()
     {
         ["Unseen Step"] = "step", ["Shared Breath"] = "breath", ["Turned Blade"] = "turned", ["Black Veil"] = "veil", ["Follow My Arrow"] = "arrow", ["Slip Away"] = "slip", ["Call Her Down"] = "call",
-        ["Red Trail"] = "trail", ["Made of Smoke"] = "smoke", ["Moonless Night"] = "night", ["Howl of Grief"] = "howl", ["Descent"] = "descent", ["Guarding Light"] = "guard", ["Under Her Wings"] = "wings", ["Falling Star"] = "star", ["Far Light"] = "far", ["Rally"] = "rally",
+        ["Red Trail"] = "trail", ["Made of Smoke"] = "smoke", ["Moonless Night"] = "night", ["Howl of Grief"] = "howl", ["Descent"] = "descent", ["Guarding Light"] = "guard", ["Under Her Wings"] = "wings", ["Falling Star"] = "star", ["Far Light"] = "far", ["At Your Side"] = "rally",
     };
     /// <summary>The square of a skill of Evamor: its painting, or while there is none its sign on a dark plate. Never the picture of another hero.</summary>
     Slab SpiritTile(RectTransform r, float s, Kit k, Skill skill, float round)

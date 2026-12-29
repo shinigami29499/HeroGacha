@@ -6,7 +6,7 @@ public partial class Hero
     /// <summary>What the player can choose: nothing (it works on the whole team), a place on the ground, or one enemy.</summary>
     public enum Aiming { None, Place, Enemy }
     public Aiming Aims => AimsOf(0);
-    public Aiming AimsOf(int n) => half != Half.None ? Form switch { Form.Sister => half == Half.Eva ? Aiming.Enemy : Aiming.Place, Form.Bow when n == Own => Aiming.Place, _ => Aiming.None } : job switch { Job.Warrior => Aiming.Place, Job.Assassin => Aiming.Enemy, _ => Aiming.None };
+    public Aiming AimsOf(int n) => half != Half.None ? Form switch { Form.Sister => half == Half.Eva ? Aiming.Enemy : Aiming.Place, Form.Bow when n == CallOwn => Aiming.Place, _ => Aiming.None } : job switch { Job.Warrior => Aiming.Place, Job.Assassin => Aiming.Enemy, _ => Aiming.None };
     /// <summary>Metres from her to the farthest place she can choose (0: the whole field), and how wide the blow is around it: hard within core, weaker up to wide.</summary>
     public (float reach, float core, float wide) AimSize => AimSizeOf(0);
     public (float reach, float core, float wide) AimSizeOf(int n) => half != Half.None ? AimsOf(n) != Aiming.Place ? (0, 0, 0) : Form == Form.Sister ? (CallFar, 0, CallWide) : (StarFar, StarCore, StarWide) : job == Job.Warrior ? (Reach_, CoreWide, CycloneWide) : (0, 0, 0);
