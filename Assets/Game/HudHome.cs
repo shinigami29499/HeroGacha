@@ -32,7 +32,7 @@ public partial class Hud
     }
 
     /// <summary>The menu signs have a sheet of their own (Tools/ui.py, the order of MENU there).</summary>
-    static readonly string[] MenuSigns = { "home", "mail", "tasks", "bag", "shop", "gear", "book", "cards", "ticket", "gem", "coin", "star", "check", "plus", "flag", "raise", "news", "water" };
+    static readonly string[] MenuSigns = { "home", "mail", "tasks", "bag", "shop", "gear", "book", "cards", "ticket", "gem", "coin", "star", "check", "plus", "flag", "raise", "news", "water", "ice", "dark" };
     Texture menuSigns;
     Slab MenuSign(RectTransform r, string name, Color c)
     {
@@ -64,7 +64,7 @@ public partial class Hud
         {
             var k = Kit.Of(job); var card = At(all, x, 56 + (PageH - 336 - h) / 2, w, h); Flat(At(card, 0, 10, w, h), new Color(.1f, .1f, .18f, .3f)).Round(24).Soft(34); Late("title", Draw(At(card, 0, 0, w, h), null, new Rect(0, 0, 1, 1), Color.white).Round(24), k, "portrait", () => OldFace(0, w / h)); x += w + gap;
         }
-        Word(At(all, 0, PageH - 242, PageW, 130), "Afterquiet", 112, White, TextAnchor.MiddleCenter, true); Flat(At(all, PageW / 2 - 54, PageH - 116, 80, 7), Fire); Flat(At(all, PageW / 2 + 34, PageH - 116, 20, 7), White);
+        Word(At(all, 0, PageH - 242, PageW, 130), "Gloamfire", 112, White, TextAnchor.MiddleCenter, true); Flat(At(all, PageW / 2 - 54, PageH - 116, 80, 7), Fire); Flat(At(all, PageW / 2 + 34, PageH - 116, 20, 7), White);
         Word(At(all, 0, PageH - 60 - EdgeB, PageW, 60), "Tap to start", 36, Dim, TextAnchor.MiddleCenter);
     }
 

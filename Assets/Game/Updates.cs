@@ -49,7 +49,7 @@ public class Updates : MonoBehaviour
     {
         Step.Offer => Mega(size) + " MB",
         Step.Loading => preparing ? "Preparing update" : $"{Mega(loaded)} of {Mega(size)} MB",
-        Step.Ready => asked ? "Allow installs for Afterquiet" : ComesByItself ? "Ready" : "The game will restart",
+        Step.Ready => asked ? "Allow installs for Gloamfire" : ComesByItself ? "Ready" : "The game will restart",
         Step.Failed => trouble switch { "space" => "Not enough space", "invalid" => "The file is damaged", "folder" => "The game folder is locked", _ => "No connection" },
         _ => "",
     };
