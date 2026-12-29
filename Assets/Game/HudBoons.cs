@@ -21,6 +21,7 @@ public partial class Hud
     {
         Forget("boons", ref boons); boonsShown = Boons.Stamp; int n = Boons.Offer.Count; float wide = n * BoonW + (n - 1) * BoonGap;
         boons = Box(fight, Mid, 0, 60, wide, BoonH + 150);
+        Flat(At(boons, 100, -16, wide - 200, 136), A(Night, .84f)).Round(28);
         Word(At(boons, 0, 0, wide, 64), Said("boon.title"), 48, White, TextAnchor.MiddleCenter, true); Word(At(boons, 0, 66, wide, 40), Said("boon.under"), 26, Dim, TextAnchor.MiddleCenter);
         for (int i = 0; i < n; i++)
         {

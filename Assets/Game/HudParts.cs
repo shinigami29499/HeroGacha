@@ -143,7 +143,7 @@ public partial class Hud
     /// <summary>One large framed panel under the head of a light page, so that no wide empty ground is left (owner, 29 December 2026: "ui screen is filled. our look spacious, empty. and boring"): a thin line and a mark in each corner.</summary>
     void Framed(RectTransform all)
     {
-        const float x = 24, top = Finger + 6; float w = PageW - 2 * x, h = PageH - top - 22; var p = At(all, x, top, w, h); Flat(p, new Color(1, 1, 1, .38f)).Round(18); Flat(At(p, 0, 0, w, h), A(Hair, .55f)).Round(18).Line(2);
+        const float x = 24, top = Finger + 6; float w = PageW - 2 * x, h = PageH - top - 22; var p = At(all, x, top, w, h); p.name = "Frame"; Flat(p, new Color(1, 1, 1, .38f)).Round(18); Flat(At(p, 0, 0, w, h), A(Hair, .55f)).Round(18).Line(2);
         foreach (var (cx, cy) in new[] { (14f, 14f), (w - 40, 14f), (14f, h - 40), (w - 40, h - 40) }) { Flat(At(p, cx, cy, 26, 4), A(Fire, .7f)); Flat(At(p, cx + (cx > w / 2 ? 22 : 0), cy + (cy > h / 2 ? -22 : 0), 4, 26), A(Fire, .7f)); }
     }
     /// <summary>The way back in the upper left corner, and the name of the page. dusk: it stands on the dark ground of a hero.</summary>
