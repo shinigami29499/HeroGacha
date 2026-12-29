@@ -1,8 +1,9 @@
 """Builds the sisters Eva (black, the older one) and Mor (white, the younger one) on the skeleton, face and hands of our own VRoid hero, like make_lielle.py builds Lielle.
 blender -b --factory-startup -P Tools/make_evamor.py -- hero.vrm <out folder> <folder for pictures or -> <eva | mor> [--grown: also pictures of the grown body]
-Look and rules: Design/cards/TWINS.md, sheet Design/cards/waiting/evamor.jpg (29 December 2026). Where the sheet and the owner's first picture differ, the clothes follow the picture. Common parts: hero_base.py, hero_face.py, hero_dress.py; clothes and hair: evamor_parts.py; pictures: hero_view.py.
-Both are grown and have the same skeleton, so every move fits both. Eva stands as tall as Lin; Mor is drawn in the game at SCALE and is slimmer.
-Always: solid cloth and a skirt that is closed from below by a cushion of its own cloth (closed_below() checks it in several poses). Their weapons are light and smoke and come from the VFX lead: only the bones Sword, Ring (Eva) and Bow (Mor) mark where they are held."""
+Look and rules: Design/cards/TWINS.md, "Second design" (29 December 2026), sheets D:/AnimeArt/HeroGacha/twins/sheet-second-2026-12-29/eva.png and mor.png; faces and hair stay those of the owner's first picture. Common parts: hero_base.py, hero_face.py, hero_dress.py; clothes and hair: evamor_parts.py; pictures: hero_view.py.
+Both are grown and have the same skeleton, so every move fits both; Mor has no legs, her tail of white flame hangs on the chain Spirit_0 to Spirit_7. Eva stands as tall as Lin; Mor is drawn in the game at SCALE and is slimmer.
+Always: solid cloth and a skirt that is closed from below by a cushion of its own cloth (closed_below() checks it in several poses). Their weapons are light and smoke and come from the VFX lead: only the bones Sword, Sword_L (Eva) and Bow (Mor) mark where they are held."""
+FORM = 2                                                # the new form of 29 December 2026 (five and a half heads); see hero_base.py
 import os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 WHO = sys.argv[sys.argv.index("--") + 4].lower(); EVA = WHO == "eva"; MARK = "Eva" if EVA else "Mor"; SCALE = 1 if EVA else .94                   # Mor as tall as .94 of her sister (design lead, 29 December 2026)
@@ -12,10 +13,10 @@ if not args[2]: review = None
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours: plain, shade, light
-SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("352c2a", "1a1515", "4e423d"), frill=("2f2725", "171213", "4a3e39"), black=("34323b", "19181f", "565460"), hair=("32313f", "1c1b27", "565468"), deep=("262531", "151420", "3a3949"),
-              white=("f7f7fa", "b3b8d2", "ffffff"), legs=("fbe6da", "dcaea6", "fff0e6"), shoe=("2a2930", "151419", "4b4a55")) if EVA else \
-         dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("f7f7fb", "b0b5d3", "ffffff"), frill=("eeeff7", "a6abcc", "fbfbff"), black=("2b2a33", "17161d", "45444f"), hair=("eae8ef", "bdb9cd", "fbfafd"), deep=("d6d3df", "a8a3bb", "e7e4ec"),
-              white=("f7f7fa", "b3b8d2", "ffffff"), legs=("eeebf6", "b9b2d3", "fbfaff"), shoe=("2a2930", "151419", "4b4a55"))
+SHADED = dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("37363d", "1a1920", "56545f"), frill=("302f36", "16151b", "504e59"), black=("26252c", "121117", "45434f"), silver=("cdd2dc", "888ea2", "ffffff"), glove=("28272e", "131218", "4a4854"), hair=("302f38", "1a1921", "54525f"), deep=("24232b", "13121a", "393843"),
+              white=("f7f7fa", "b3b8d2", "ffffff"), legs=("2d2c33", "151419", "4a4853"), shoe=("2a2930", "131217", "55535f")) if EVA else \
+         dict(skin=("fbe6da", "dcaea6", "fff0e6"), dress=("f7f7fb", "b0b5d3", "ffffff"), frill=("eeeff7", "a6abcc", "fbfbff"), black=("2b2a33", "17161d", "45444f"), hair=("e0dce9", "aca5c3", "f7f5fb"), deep=("ccc7da", "9a92b4", "e2deec"), ember=("eeecf5", "c3bdd8", "fdfcff"), flame=("fbfbff", "c9c6e6", "ffffff"),
+              white=("f7f7fa", "b3b8d2", "ffffff"), legs=("fbfbff", "c9c6e6", "ffffff"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
 def tones(name, base): return tuple(np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)]) for c in SHADED[name][1:])
 mix = lambda t, *q: float(np.interp(t, np.linspace(0, 1, len(q)), q))
@@ -32,21 +33,29 @@ def around(z, a, off=0):
 def front(x, z, off=0, back_=False):
     w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off; a = math.asin(max(-1, min(1, abs(x) / w)) ** (1 / .90)); return around(z, math.copysign(math.pi - a if back_ else a, x), off)
 
-# ---------------------------------------------------------------- skirt: loose from the high waist to just above the knee
-SKTOP, SKLOW, RUFFLE = 1.128, .692, .616                # waist, seam of the ruffle, its lower edge
-FOLDS, FOLD = 9, .013
+# ---------------------------------------------------------------- skirt: Eva's coat ends in the middle of the thigh with a ruffle, Mor's plain wide skirt at the knee
+SKTOP = 1.128; SKLOW, RUFFLE = (.765, .700) if EVA else (.665, .622)       # waist, seam of the ruffle, lower edge
+FOLDS, FOLD = (6, .005) if EVA else (7, .017)
+HEMW, HEMF, HEMB = (.222, .184, .204) if EVA else (.262, .218, .238)       # half width of the hem, its front, its back
 def skirt(a, z, off=0):
-    t = max(0, min(1.12, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .008); n = .94 if not EVA else 1
-    p = top.lerp(Vector((s * .226 * n, .004 - c * (.186 if c > 0 else .204) * n, z)), t ** .94); p.z = z; out = Vector((s, -c, 0)).normalized()
+    t = max(0, min(1.12, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .008)
+    p = top.lerp(Vector((s * HEMW, .004 - c * (HEMF if c > 0 else HEMB), z)), t ** .94); p.z = z; out = Vector((s, -c, 0)).normalized()
     return p + out * (off + FOLD * min(1, t * 1.4) * math.cos(FOLDS * a) + .004 * t * math.cos(4 * a + 1) + .005 * math.sin(math.pi * min(1, t * .8)))
 
 def cloth_line(a, z, off=0):
-    """The dress itself: close over the hips for the first third, then it flares to the same hem as skirt(). The bones stay on skirt(), so no move changes (design lead, 29 December 2026)."""
-    t = max(0, min(1.12, (SKTOP - z) / (SKTOP - SKLOW))); loose = t ** .94; close = float(np.interp(t, [0, .06, .12, .18, .25, .34, .48, .65, .80, 1, 1.12], [0, .025, .055, .10, .17, .28, .44, .64, .81, 1, 1.12 ** .94]))
-    top = around(SKTOP, a, .008); far = skirt(a, z, off); s, c = math.sin(a), math.cos(a); n = .94 if not EVA else 1; way = Vector((s * .226 * n, .004 - c * (.186 if c > 0 else .204) * n, z)) - top; way.z = 0; p = far - way * (loose - close); p.z = z; return p
+    """The dress itself: a straight A from the waist, a little closer over the hips than skirt(), on which the bones stand."""
+    t = max(0, min(1.12, (SKTOP - z) / (SKTOP - SKLOW))); loose = t ** .94; close = float(np.interp(t, [0, .06, .12, .18, .25, .34, .48, .65, .80, 1, 1.12], [0, .045, .095, .15, .22, .31, .455, .64, .80, 1, 1.12 ** .94]))
+    top = around(SKTOP, a, .008); far = skirt(a, z, off); s, c = math.sin(a), math.cos(a); way = Vector((s * HEMW, .004 - c * (HEMF if c > 0 else HEMB), z)) - top; way.z = 0; p = far - way * (loose - close); p.z = z; return p
+
+# ---------------------------------------------------------------- Mor's tail of white flame: a soft S below her, a little behind her, its tip curls up just above the ground
+SPIRITS = 8; SPIRIT = [(0, .930), (-.004, .800), (-.010, .660), (.016, .540), (.066, .420), (.108, .300), (.098, .190), (.026, .112), (-.070, .108), (-.142, .170), (-.128, .262)]          # sideways, height
+def spirit(t):
+    """The middle of the tail, t from the hips (0) to the tip (1). It swings half to her left and half behind her, so that the S is seen from the front and from the side."""
+    x = max(0, min(1, t)) * (len(SPIRIT) - 1); i = min(len(SPIRIT) - 2, int(x)); u = x - i; q = [SPIRIT[max(0, min(len(SPIRIT) - 1, i + k))] for k in (-1, 0, 1, 2)]
+    w, z = (.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3) for a, b, c, d in zip(*q)); return Vector((w * .72, .006 + w * .72 + .030 * math.sin(math.pi * min(1, t * 1.1)), z))
 
 # ---------------------------------------------------------------- long hair behind them: Eva's to the waist, Mor's a hand below it and wider; wide waves in the lower half
-HAIRROW = [(1.600, .146), (1.470, .156), (1.370, .180), (1.270, .200), (1.180, .210), (1.095, .214)] if EVA else [(1.600, .146), (1.470, .156), (1.345, .184), (1.225, .206), (1.115, .220), (1.015, .222)]
+HAIRROW = [(1.600, .146), (1.470, .156), (1.370, .180), (1.270, .200), (1.200, .210), (1.125, .214)] if EVA else [(1.600, .146), (1.470, .156), (1.325, .186), (1.185, .212), (1.050, .236), (.925, .252)]
 WIDE_ = (.120, .134, .158, .178, .184, .172) if EVA else (.120, .134, .164, .194, .208, .190)
 def curl(t, turn_=0): return math.sin(t * 14 + turn_) * step(.30, .62, t)                 # the same wide wave in every strand; t from the crown (0) to the tip (1)
 def mane(u, v, off=0):
@@ -63,7 +72,7 @@ MANE = (.06, .30, .52, .76, 1)                          # where the pieces of th
 LOCKS = {"Hair_lock_front0": [skull(deg(-16), deg(64), .012), skull(deg(-40), deg(10), .016)], "Hair_lock_front1": [skull(deg(-6), deg(64), .012), skull(deg(0), deg(6), .016)], "Hair_lock_front2": [skull(deg(12), deg(62), .012), skull(deg(38), deg(10), .016)]}
 for s, k in ((1, "L"), (-1, "R")): LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(70), deg(26), .016), Vector((s * .134, -.026, 1.490)), Vector((s * .100, -.080, 1.375)), Vector((s * .094, -.102, 1.262))]
 CHEST = front(0, 1.246, .016)
-RIBBONS = {f"Ribbon_chest{k}": ("J_Bip_C_UpperChest", [CHEST + Vector((s * .004, 0, -.004)), front(s * .020, 1.195, .020), front(s * .032, 1.128 if EVA else 1.112, .024)]) for s, k in ((1, "L"), (-1, "R"))}
+RIBBONS = {f"Ribbon_back{k}": ("Cloth_Skirt_5_0", [around(1.112, math.pi - s * .06, .030), cloth_line(math.pi - s * .13, .975, .022), cloth_line(math.pi - s * .20, .845, .026)]) for s, k in ((1, "L"), (-1, "R"))} if EVA else {f"Ribbon_chest{k}": ("J_Bip_C_UpperChest", [CHEST + Vector((s * .004, 0, -.004)), front(s * .020, 1.195, .020), front(s * .032, 1.112, .024)]) for s, k in ((1, "L"), (-1, "R"))}
 FIST = lambda s: Vector((s * .668, -.004, 1.296))       # the grip runs across the palm
 def grow():
     for c in range(10): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [skirt(math.tau * c / 10, SKTOP + (RUFFLE - SKTOP) * r / 3, .008) for r in range(4)])
@@ -71,7 +80,8 @@ def grow():
     chain("Hair_tail", "J_Bip_C_Head", [mane(.5, v) for v in MANE[:2]])
     for k, u in (("R", .14), ("M", .5), ("L", .86)): chain(f"Hair_tail_{k}", "Hair_tail_0", [mane(.5, MANE[1])] + [mane(u, v) for v in MANE[2:]])
     for name, (parent, points) in RIBBONS.items(): chain(name, parent, points)
-    if EVA: single("Sword", "J_Bip_R_Hand", FIST(-1), (0, -.1, 0)); single("Ring", "J_Bip_L_Hand", FIST(1) + Vector((0, 0, -.085)), (0, 0, -.1))             # the blade leaves the fist to the front, the ring turns before the palm
+    if not EVA: chain("Spirit", "J_Bip_C_Hips", [spirit(i / SPIRITS) for i in range(SPIRITS + 1)])
+    if EVA: single("Sword", "J_Bip_R_Hand", FIST(-1), (0, -.1, 0)); single("Sword_L", "J_Bip_L_Hand", FIST(1), (0, -.1, 0))             # both blades leave the fist to the front
     else: single("Bow", "J_Bip_L_Hand", FIST(1), (0, -.1, 0))                                                                                               # the upper limb leaves the fist on the side of the thumb
 skeleton(grow)
 
@@ -101,7 +111,8 @@ parts("evamor_parts.py")
 def kept(c, name):
     """Of the old body only neck, forearm with hand, and scalp stay; everything else gets new shapes."""
     if "HairBack" in name: return "HAIR", "hair"
-    if "Body_00_SKIN" in name and (c.z > 1.352 and abs(c.x) < .075 or abs(c.x) > CUT): return "SKIN", "skin"
+    if "Body_00_SKIN" in name and abs(c.x) > (.545 if EVA else CUT): return ("CLOTH", "glove") if EVA else ("SKIN", "skin")
+    if "Body_00_SKIN" in name and c.z > (1.384 if EVA else 1.352) and abs(c.x) < .075: return "SKIN", "skin"
 cut(kept)
 fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
@@ -118,7 +129,7 @@ if EVA: shows = reach(L_UpperArm=((.62, -.70, -.25), (0, 0, 1)), L_LowerArm=((.2
 else: shows = reach(L_UpperArm=((.80, -.50, -.25), (0, 0, 1)), L_LowerArm=((.75, -.62, .10), (0, 0, 1)), L_Hand=((.75, -.62, .1), (0, 0, 1)), R_UpperArm=((-.70, .10, -.45), (0, 0, 1)), R_LowerArm=((.55, -.80, .28), (0, 0, 1)), R_Hand=((.55, -.80, .28), (0, 0, 1))) | fist("L") | fist("R", 50)
 walks = stands | {"J_Bip_R_UpperLeg": turn("X", -34), "J_Bip_R_LowerLeg": turn("X", 30), "J_Bip_L_UpperLeg": turn("X", 24), "J_Bip_L_LowerLeg": turn("X", 18)}
 def closed_below(one, name, pose):
-    """Straight up from under the hem nothing but cushion, legs and shoes may be met, never the inside of the skirt or trousers higher than the cushion."""
+    """Straight up from under the hem nothing but cushion, legs, boots or tail may be met, never the inside of the skirt or trousers higher than the cushion."""
     from mathutils.bvhtree import BVHTree
     fr = frame_of(pose, True); at = skinned(one, fr); tree = BVHTree.FromPolygons(at, [tuple(p.vertices) for p in one.data.polygons]); rim = [fr["J_Bip_C_Hips"] @ skirt(a, RUFFLE) for a in np.linspace(0, math.tau, 72, False)]; low = min(p.z for p in at)
     hem = min(p.z for p, v in zip(at, one.data.vertices) if any("Cloth_Skirt" in one.vertex_groups[g.group].name for g in v.groups)); mid = sum(rim, Vector()) / len(rim); bad = 0; top = 0
