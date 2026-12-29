@@ -16,7 +16,7 @@ public enum Cue
 public static class Cues
 {
     /// <summary>The switch for the ten sounds the owner has not heard yet (Design/sounds-list.md, "New in 1.26"). Off: these moments are silent. true: they sound like the others.</summary>
-    public static bool TenNew = false;
+    public static bool TenNew = true;
     public static bool Silent(Cue cue) => !TenNew && cue is (Cue.LielleBlade or Cue.LielleDash or Cue.LiellePierce or Cue.LielleGone or Cue.LielleFall or Cue.GiantFalls or Cue.Defeat or Cue.Reward or Cue.LevelUp or Cue.Joined);
 
     /// <summary>variants: how many recordings are wanted; level: decibels against the loudest, 0; gap: seconds until the same one may come again; rank: 0 gives way first, 3 last; spread: how far the height may differ from one time to the next.</summary>
