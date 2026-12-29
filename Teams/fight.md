@@ -6,7 +6,30 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
 - **Running programs, monitors, workers:** no Fight run or lock. The two workers returned an aim-check commit and a diagnosis of `firm`; neither ran Unity or the simulator.
 
-## Claude Fight lead, 29 December, 22:05: this beats what is below
+## Claude Fight lead, 29 December, 23:15: this beats everything below
+
+**Branch:** `claude/fight-lead-5-cd9f04`, not pushed. It contains Interface's `932c2637` and 1.29 of `main`. **Compiled and checked up to `9debbfc7` only.** Everything after it waits for the heavy lock, which the VFX lead has held since 22:57.
+
+| Work | Commits | State |
+|---|---|---|
+| New stack rule: 10 % a stack, at most 10; Lin gets one a hit, up to 5, each with its own duration | `a7f9e09c`, `fb253561` | compiled up to `a7f9e09c`; checks right, except formulas of the checks that were corrected afterwards |
+| End of the fight: the field stays about 2 s, the camera goes to the winners, the winners cheer | `c19a6896`, `9debbfc7` | compiled, not seen |
+| Evamor: Howl of Grief and Falling Star are skills with a waiting time, the spear has At Your Side, Shared Breath stands in the class passive's place | `7f4d7dfe` to `40a0bd02` | not compiled |
+| The two sisters stand in columns of their own | `fdf42a8d` | not compiled; rules in `Design/COLUMNS.md` |
+
+**Next steps**
+1. Compile and run all checks (`Teams/work/fight-checks/list.txt` and `firm 0 36 lin`), mend what fails.
+2. Compare win rates: before and after the stack rule for the team of Lins, before and after the new skills for the team with Evamor.
+3. Tell Interface and the UI writer that the branch may be merged. Interface makes the team page show two figures; the UI writer looks at the texts about columns.
+4. Take Motion's poses "shelter" and "taunt" (`claude/motion-lead-5-a86726`) and VFX's effects for At Your Side, the smaller Howl and the smaller Falling Star when they are ready. Design paints `Cards/evamor/rally.png`.
+5. Join the `main` of that day, READY to the Release lead.
+6. The Unity turn, when the Release lead calls: Evamor's playground, one ordinary fight, the new stacks, the end of a fight, the new skills, the sisters apart.
+
+**Faults that are open**
+- `guard`, new in the run of 22:55: after Attack 2 to the right, Lin's rear fist stands 0.20 beside the face; the check wants more than 0.22. Probably the attack speed that builds up faster now. Not looked into.
+- `firm`: 1 line (0 to 4) and 6 lines (0 to 36), the stun fault that `main` has too.
+
+## Claude Fight lead, 29 December, 22:05
 
 - **Status:** offline checks done on `c4e2937f` (the Interface turn's `144ab970` joined). Waiting for the Release lead to call for a Unity turn (asked for 20 minutes).
 - **Simulator, all 27 runs of `Teams/work/fight-checks` plus `firm 0 36 lin`:** nothing new. The WRONG lines are the known ones of `main`: `daze` 16, `holy` 4, `locks` 1, `firm` 1 (0 to 4) and 4 (0 to 36). The drag-aimed check of Call Her Down and Falling Star (`c7976e88`) passes in both `evamor` runs.
