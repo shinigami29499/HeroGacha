@@ -8,6 +8,8 @@
 <Compile Include="$(Src)/AimCheck.cs"/>
 <Compile Include="$(Src)/Amounts.cs"/>
 <Compile Include="$(Src)/Arena.cs"/>
+<Compile Include="$(Src)/AxeHands.cs"/>
+<Compile Include="$(Src)/BladeFighter.cs"/>
 <Compile Include="$(Src)/BlockCheck.cs"/>
 <Compile Include="$(Src)/BodyCheck.cs"/>
 <Compile Include="$(Src)/Boons.cs"/>
@@ -22,6 +24,7 @@
 <Compile Include="$(Src)/Cues.cs"/>
 <Compile Include="$(Src)/Cyclone.cs"/>
 <Compile Include="$(Src)/CycloneCheck.cs"/>
+<Compile Include="$(Src)/Dangle.cs"/>
 <Compile Include="$(Src)/Daze.cs"/>
 <Compile Include="$(Src)/DazeCheck.cs"/>
 <Compile Include="$(Src)/DodgeCheck.cs"/>
@@ -36,6 +39,7 @@
 <Compile Include="$(Src)/Footwork.cs"/>
 <Compile Include="$(Src)/Formation.cs"/>
 <Compile Include="$(Src)/FormBody.cs"/>
+<Compile Include="$(Src)/FrostFighter.cs"/>
 <Compile Include="$(Src)/Gait.cs"/>
 <Compile Include="$(Src)/GroundCheck.cs"/>
 <Compile Include="$(Src)/HealerBody.cs"/>
@@ -59,6 +63,7 @@
 <Compile Include="$(Src)/HolyFighter.cs"/>
 <Compile Include="$(Src)/HolyHand.cs"/>
 <Compile Include="$(Src)/HolyHero.cs"/>
+<Compile Include="$(Src)/IsveigMoves.cs"/>
 <Compile Include="$(Src)/Kit.cs"/>
 <Compile Include="$(Src)/LielleFighter.cs"/>
 <Compile Include="$(Src)/LielleMoves.cs"/>
@@ -82,6 +87,7 @@
 <Compile Include="$(Src)/Reactions.cs"/>
 <Compile Include="$(Src)/RunCheck.cs"/>
 <Compile Include="$(Src)/Runner.cs"/>
+<Compile Include="$(Src)/SeverineMoves.cs"/>
 <Compile Include="$(Src)/Sizes.cs"/>
 <Compile Include="$(Src)/SpiritArms.cs"/>
 <Compile Include="$(Src)/SpiritArt.cs"/>
@@ -108,6 +114,7 @@
 <Compile Include="Afar.cs"/>
 <Compile Include="Aimed.cs"/>
 <Compile Include="Aims.cs"/>
+<Compile Include="Axes.cs"/>
 <Compile Include="Blade.cs"/>
 <Compile Include="Body.cs"/>
 <Compile Include="Cape.cs"/>
@@ -135,6 +142,7 @@
 <Compile Include="Guard.cs"/>
 <Compile Include="Hair.cs"/>
 <Compile Include="Held.cs"/>
+<Compile Include="Katana.cs"/>
 <Compile Include="Leapm.cs"/>
 <Compile Include="Legs.cs"/>
 <Compile Include="Lielle.cs"/>

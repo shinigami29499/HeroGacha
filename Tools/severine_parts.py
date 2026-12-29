@@ -159,24 +159,28 @@ def fringe_w(az):
     x = float(np.interp(az, FRONT4, range(4))); i = min(2, int(x)); x -= i; a, b = (ends[f"Hair_lock_front{k}"] for k in (i, i + 1))
     def w(p): m = {}; [m.__setitem__(n, m.get(n, 0) + q * k) for f, k in ((a, 1 - x), (b, x)) for n, q in f(p).items()]; return best4(m)
     w.region = None; return w
-# As long as on the sheet: the middle between the brows, the locks beside it over the brows, a gap over each eye. From the camera of the fight the far eye lies partly under it; the owner wants it as drawn.
-HEM = lambda az: float(np.interp(abs(az), [0, 8, 14, 22, 32, 42, 50, 57, 62], [1.590, 1.592, 1.604, 1.612, 1.606, 1.596, 1.586, 1.566, 1.545]))
-elev = lambda z: D(math.asin((z - MID.z) / SIZE.z))
-FA = np.linspace(-62, 62, 25 if LOW else 49); g = [[skull(deg(a), deg(72 + (elev(HEM(a) + .0020 * (j % 2)) - 72) * t), .0045 + .003 * math.sin(math.pi * t)) for j, a in enumerate(FA)] for t in np.linspace(0, 1, 6 if LOW else 10)]
+# After the target face: one dense closed fringe of broad locks down to the upper lids and over the brows, every lock cut blunt and a little slanted with a narrow slit to the next, a tall gap beside the middle over the inner end of each eye.
+# EDGES: where two locks meet, and how high the gap between them reaches; TIPS: the point of each lock
+EDGES = ((-63, 1.556), (-50, 1.586), (-36, 1.602), (-17, 1.618), (0, 1.582), (17, 1.617), (35, 1.603), (49, 1.586), (63, 1.556)); TIPS = ((-57, 1.546), (-43, 1.5765), (-27, 1.5855), (-8.5, 1.5660), (8.5, 1.5680), (26, 1.5865), (42, 1.5775), (56, 1.546))
+elev = lambda z: D(math.asin((z - MID.z) / SIZE.z)); PER = 3 if LOW else 7          # columns from an edge to a point
+FA, HEM, OUTW = [], [], []
+for (e0, h0), (a_, z_), (e1_, h1) in zip(EDGES, TIPS, EDGES[1:]):
+    for (x0, x1_, h_) , ks in (((a_, e0, h0), range(PER, 0, -1)), ((a_, e1_, h1), range(0, PER))):
+        for q_ in ks: u_ = (q_ / PER) ** .6; gap_ = 3.2 if h_ > 1.6 else 6; FA.append(x0 + (x1_ - x0) * u_); HEM.append(z_ + .0026 * u_ * (1 if abs(x1_) > abs(x0) else -1) + (h_ - z_) * u_ ** gap_); OUTW.append(1 - u_ ** 2)
+FA.append(EDGES[-1][0]); HEM.append(EDGES[-1][1]); OUTW.append(0)
+g = [[skull(deg(a * (.80 + .20 * t ** .7)), deg(72 + (elev(h_) - 72) * t), .0040 + .0040 * math.sin(math.pi * t ** .8) + .0030 * o_ * step(.15, .6, t) - .0075 * t ** 3 * max(0, math.cos(deg(a)))) for a, h_, o_ in zip(FA, HEM, OUTW)] for t in np.linspace(0, 1, 7 if LOW else 14)]
 it = iter([fringe_w(a) for _ in range(2) for _ in g for a in FA]); fw_ = lambda p: next(it)(p); fw_.region = None; first = len(V); slab(g, .0035, "hair", fw_, "HAIR")
-if len(V) > first: TONE.update({first + i * len(FA) + j: .20 + .10 * i / len(g) for i in range(len(g)) for j in range(len(FA))})
-def bang(a0, a1, tip, wide, lift, dark=0):
-    """A lock of the straight fringe: thin, straight, the end a soft point."""
-    e = elev(tip); q = [skull(deg(a0 + (a1 - a0) * t ** .8), deg(68 + (e - 68) * t), .003 + lift * (.35 + .65 * math.sin(math.pi * min(1, .1 + .75 * t)))) for t in np.linspace(0, 1, 8)]; n = 10 if LOW else 16; first = len(V)
-    lock(q, wide, "hair", .24, fringe_w(a1), shape=lambda u: min(1, .55 + 1.1 * u) * (1 - .90 * max(0, (u - .74) / .26) ** 1.5), n=n); shade(first, n, 8, lambda u, g: max(0, .34 - dark + .44 * bump(u, .60, .07) * (math.sin(g) > .3) - .34 * max(0, math.cos(g) + .1)))
-for i, (a1, tip, wide) in enumerate(((-1, 1.580, .0130), (6.5, 1.583, .0105), (-8.5, 1.584, .0110), (14, 1.590, .0110), (-16, 1.588, .0115), (22, 1.602, .0100), (-24, 1.603, .0100), (31, 1.592, .0120), (-33, 1.590, .0125), (39, 1.588, .0110), (-41, 1.589, .0105), (47, 1.580, .0125), (-49, 1.578, .0125), (55, 1.562, .0120), (-57, 1.560, .0120))): bang(a1 * .74, a1, tip, wide, (.008, .0025)[(i + 1) // 2 % 2], (0, .05)[(i + 1) // 2 % 2])
+if len(V) > first: TONE.update({first + i * len(FA) + j: max(0, .34 + .36 * bump(t, .52 + .03 * math.sin(a * .35), .075) * o_ - .24 * (1 - o_) ** 3 * step(.1, .5, t)) for i, t in enumerate(np.linspace(0, 1, len(g))) for j, (a, o_) in enumerate(zip(FA, OUTW))})
 slim_ = lambda u: min(1, .15 + 2.4 * u) * (1 - .95 * max(0, (u - .62) / .38) ** 1.6)
 for s, k in ((1, "L"), (-1, "R")):
     w = ends[f"Hair_lock_long{k}"]; n = 16 if LOW else 30; q = SIDE[k]
     first = len(V); lock(q, .0235, "hair", .36, w, shape=slim_, n=n); shade(first, n, 8, lambda u, g: max(0, .36 + .40 * bump(u, .30, .05) * (math.sin(g) > .2) - .28 * max(0, math.cos(g)) + .12 * u))
     lock([p + U((s * .006, .016, 0)) for p in q[:-1]] + [q[-1] + U((s * .012, .020, .050))], .0160, "deep", .36, w, shape=slim_, n=n)
+    for d_, end, wide_ in (((-.0035, -.006, 0), [(.0800, -.086, 1.518), (.0640, -.092, 1.488)], .0110), ((.008, -.007, .004), [(.0960, -.094, 1.460), (.0860, -.104, 1.395), (.0880, -.108, 1.345)], .0130)):          # two shorter layers that curl in under the cheek
+        r_ = [p + U((s * d_[0], d_[1], d_[2])) for p in q[:3]] + [U((s * a_, b_, c_)) for a_, b_, c_ in end]; first = len(V); lock(r_, wide_, "hair", .30, w, shape=slim_, n=n); shade(first, n, 8, lambda u, g: max(0, .40 + .36 * bump(u, .42, .05) * (math.sin(g) > .2) - .28 * max(0, math.cos(g)) + .10 * u))
     lock([skull(s * deg(78), deg(44), -.004), skull(s * deg(92), deg(14), .010), U((s * .130, .030, 1.510)), U((s * .136, .052, 1.420)), U((s * .142, .064, 1.330)), U((s * .140, .072, 1.260))], .022, "hair", .34, hanging(.03 if s < 0 else .97), c, slim_, n)          # behind the ear, joins the back
-    WHOLE = True; e_ = U((s * .131, .006, 1.506)); [link(e_ + U((0, 0, -.017 * i)), (0, 0, 1), (0, 1, 0) if i % 2 else (1, 0, 0), .0105, .0060, .0030, "steel", HEADW) for i in range(3)]; crystal(e_ + U((0, 0, -.046)), e_ + U((0, 0, -.072)), .0055, "iron", HEADW, 4); WHOLE = False
+    WHOLE = True; e_ = U((s * .0780, -.006, 1.4920)); link(e_, (0, 0, 1), (0, 1, 0), .0050, .0045, .0011, "steel", HEADW); [link(e_ + U((0, 0, -.0072 - .0062 * i)), (0, 0, 1), (0, 1, 0) if i % 2 else (1, 0, 0), .0036, .0024, .0009, "steel", HEADW) for i in range(2)]          # one fine drop, a thin star
+    spark(e_ + U((0, 0, -.0265)), U((0, -1, 0)), .0085, .0016, "steel", HEADW, 4, .25); crystal(e_ + U((0, 0, -.0265)), e_ + U((0, 0, -.0470)), .0014, "steel", HEADW, 4); WHOLE = False
 
 # ---------------------------------------------------------------- the cap: band, short peak, high soft crown; chain, badge, hair pin
 CN = 28 if LOW else 48; CA = np.linspace(0, math.tau, CN, False); high = lambda h, a, k=1: h * (1 + .24 * min(1, k) * math.cos(a) * step(.02, .08, h)); soft = lambda a, h: 1 + (.030 * math.cos(3 * a + 1) + .018 * math.cos(5 * a)) * step(.03, .07, h)
@@ -184,23 +188,34 @@ CROWN = ((.020, 1.0), (.026, 1.03), (.040, 1.12), (.056, 1.20), (.070, 1.225), (
 first = len(V); loft([[cap(a, high(h, a, k), k * soft(a, h)) for a in CA] for h, k in ((.010, .95),) + CROWN], "cloth", HEADW); tone(first, [CN] * (len(CROWN) + 1), lambda i, u: (.2, .16, .22, .36, .52, .66, .70, .62, .56, .54, .54)[i] + .14 * math.cos(3 * math.tau * u + 1) + .10 * math.cos(math.tau * u - .8)); TONE.update({first + CN * (len(CROWN) + 1) + i: .5 for i in range(2)})
 tube([cap(a, high(.070, a), 1.232 * soft(a, .07)) for a in CA], .0028, "leather", HEADW, sides=4, closed=True)
 first = len(V); r = [[cap(a, h, 1, o) for a in CA] for h, o in ((-.012, -.004), (-.012, .004), (.000, .0062), (.012, .0062), (.024, .004), (.024, -.004))]; add([p for q in r for p in q], [(a * CN + i, a * CN + (i + 1) % CN, (a + 1) % 6 * CN + (i + 1) % CN, (a + 1) % 6 * CN + i) for a in range(6) for i in range(CN)], "leather", HEADW); tone(first, [CN] * 6, lambda i, u: gloss(math.tau * u, .35, .16))
-PA = np.linspace(-deg(66), deg(66), 11 if LOW else 21); reach_ = lambda a: .062 * max(0, math.cos(a * 90 / 68)) ** .65
+PA = np.linspace(-deg(66), deg(66), 11 if LOW else 21); reach_ = lambda a: .034 * max(0, math.cos(a * 90 / 68)) ** .65
 g = [[cap(a, -.006 - .034 * t ** 1.5, 1, .003 + reach_(a) * t) for a in PA] for t in np.linspace(0, 1, 4 if LOW else 7)]; first = len(V); slab(g, .0050, "leather", HEADW, edge="iron", edge_r=.0026)
 if len(V) > first:
     for i in range(len(g)):
         for j, a in enumerate(PA): TONE[first + i * len(PA) + j] = .40 + .60 * bump(a, .28, .20) + .30 * bump(a, -.42, .13)
 WHOLE = True
 for a in (.95, -.95): p = cap(a, .006, 1, .009); buckle(p, p - cap(a, .006, 1, 0), UPWARD, .012, .013, HEADW, .0030)
-p = cap(-.42, .006, 1, .009); box(p, (.014, .004, .010), "red", HEADW, facing(-.42)); p = cap(.66, high(.048, .66), 1.17, .007); o = (p - cap(.66, high(.048, .66), 1.0)).normalized(); e1 = UPWARD.cross(o).normalized(); e2 = o.cross(e1)          # a moth of steel wire as badge, touches of red in the band
-box(cap(-.56, .006, 1, .009), (.010, .004, .010), "red", HEADW, facing(-.56))
+ball(cap(-.42, .006, 1, .0075), (.0062, .0034, .0062), "red", HEADW, turn=facing(-.42), n=10, m=6)          # a small red pin in the band
+# the badge of the target: a shield with wings and a four-pointed star on the front of the crown
+B_ = .10; p = cap(B_, high(.052, B_), 1.19, .004); o = (cap(B_, high(.060, B_), 1.21) - cap(B_, high(.044, B_), 1.155)).normalized(); e1 = SIDEWARD.normalized(); o = o.cross(e1).normalized(); o = o if o.y < 0 else -o; e2 = o.cross(e1).normalized(); e2 = e2 if e2.z > 0 else -e2; on = lambda x, y, d=0: p + e1 * x + e2 * y + o * d
+rim_ = [(0, .0250), (.0060, .0190), (.0175, .0150), (.0180, .0020), (.0120, -.0140), (0, -.0250), (-.0120, -.0140), (-.0180, .0020), (-.0175, .0150), (-.0060, .0190)]
+first = len(V); add([on(x, y, -.003) for x, y in rim_] + [on(x * .94, y * .94, .0020) for x, y in rim_] + [on(0, 0, .0030), on(0, 0, -.003)], [(i, (i + 1) % 10, 10 + (i + 1) % 10, 10 + i) for i in range(10)] + [(10 + i, 10 + (i + 1) % 10, 20) for i in range(10)] + [((i + 1) % 10, i, 21) for i in range(10)], "iron", HEADW)
+tube([on(x, y, .0015) for x, y in rim_], .0024, "steel", HEADW, sides=4, closed=True); spark(on(0, 0, .0035), o, .0165, .0040, "steel", HEADW, 4, .22)
 for s in (1, -1):
-    for x, y, a_, l_, w_ in ((.012, .014, .55, .020, .0095), (.010, -.009, 2.2, .015, .0080)): d_ = e1 * s * math.sin(a_) + e2 * math.cos(a_); f_ = e1 * s * math.cos(a_) - e2 * math.sin(a_); q = p + e1 * s * x * .8 + e2 * y; tube([q + d_ * math.cos(t) * l_ * .8 + f_ * math.sin(t) * w_ for t in np.linspace(0, math.tau, 10 if LOW else 16, False)], .0030, "steel", HEADW, sides=4, closed=True); spark(q + d_ * l_ * .15 + o * .001, o, l_ * .42, .004, "iron", HEADW, 4, .3)
-tube([p + e2 * .020 + o * .002, p + o * .004, p - e2 * .024 + o * .002], lambda t: .0044 * math.sin(math.pi * (.15 + .7 * t)), "steel", HEADW, sides=5)
-root_ = skull(-deg(128), deg(6), .016); tip_ = U((-.232, .150, 1.532)); tube([root_, root_.lerp(tip_, .34), root_.lerp(tip_, .60), root_.lerp(tip_, .66), tip_], lambda t: .0050 * (1 - t) ** .8 + .0008 + .0045 * bump(t, .58, .045), "iron", HEADW, sides=6)
-TURN_ = 1.05 if LOW else 1.5
-for a0, a1, dip, r in ((-98, -166, .074, .0068), (-106, -158, .050, .0050)):
-    n = 21 if LOW else 31; tw = [skull(deg(a0 + (a1 - a0) * t), deg(25 - 9 * t) - dip * 8 * math.sin(math.pi * t) * .9, .033) for t in np.linspace(0, 1, n)]
-    for f_ in (0, math.pi): tube([p + U((0, 0, math.cos(i * TURN_ + f_) * r * .7)) + (p - MID).normalized() * math.sin(i * TURN_ + f_) * r * .7 for i, p in enumerate(tw)], r * .72, "hair" if r > .006 else "iron", HEADW, sides=5)          # a braid and a chain that loop under the cap
+    for i in range(4): a_, b_ = on(s * (.0165 - .0014 * i), .0045 - .0052 * i, 0), on(s * (.0370 - .0055 * i), .0100 - .0072 * i, -.004); tube([a_, a_.lerp(b_, .5) - e2 * .0010, b_], lambda t: .0026 * (1 - .75 * t), "steel", HEADW, sides=4)
+# the chain trim at her right: along the band, then one loop over the braid
+def chained(points, long__, wide_, r_):
+    ways = [points[i + 1] - points[i] for i in range(len(points) - 1)]
+    for i, w_ in enumerate(ways): c_ = points[i].lerp(points[i + 1], .5); link(c_, w_.normalized(), (c_ - MID).normalized() if i % 2 else (c_ - MID).normalized().cross(w_.normalized()), long__, wide_, r_, "steel", HEADW)
+chained([cap(.80, high(h, .80), k, .006) for h, k in zip(np.linspace(.062, .010, 6), np.interp(np.linspace(.062, .010, 6), (.010, .020, .026, .040, .056, .070), (1.0, 1.0, 1.03, 1.12, 1.20, 1.225)))], .0112, .0066, .0031)          # a short chain on the front of the crown, at her left
+chained([cap(-a, -.004 - .010 * math.sin(math.pi * (a - .70) / .80), 1, .013) for a in np.linspace(.70, 1.50, 8)], .0112, .0066, .0031)
+hang = [cap(-1.50, -.004, 1, .013).lerp(cap(-2.30, -.004, 1, .020), t) + U((-.016 * math.sin(math.pi * t), 0, -.034 * math.sin(math.pi * t))) for t in np.linspace(0, 1, 10)]; chained(hang, .0112, .0066, .0031)
+root_ = skull(-deg(128), deg(6), .016); tip_ = root_.lerp(U((-.232, .150, 1.532)), .46); tube([root_, root_.lerp(tip_, .34), root_.lerp(tip_, .60), root_.lerp(tip_, .66), tip_], lambda t: .0050 * (1 - t) ** .8 + .0008 + .0045 * bump(t, .58, .045), "iron", HEADW, sides=6)
+# one braid close to the head: from the temple down behind the ear and up again at the back, two rows of slanting tufts that overlap
+BN = 11 if LOW else 14; way_ = [skull(deg(a), deg(e), .031) for a, e in ((-80, 14), (-98, 0), (-122, -9), (-146, -7), (-170, 2))]; way_ = [U(p) for p in eased([tuple(p) for p in way_], 2 * BN)]
+for i in range(1, 2 * BN - 1):
+    p = way_[i]; d = (way_[i + 1] - way_[i - 1]).normalized(); o = p - MID; o = (o - d * o.dot(d)).normalized(); a = d.cross(o).normalized(); s = 1 if i % 2 else -1; z_ = (d + a * s * -.62).normalized(); x_ = o.cross(z_).normalized(); k_ = .55 + .45 * min(1, i / 5, (2 * BN - 1 - i) / 5)
+    first = len(V); ball(p + a * s * .0080 * k_, (.0094 * k_, .0088 * k_, .0172 * k_), "hair", HEADW, "HAIR", turn=Matrix([(x_[q], o[q], z_[q]) for q in range(3)]), n=6 if LOW else 10, m=4 if LOW else 7); TONE.update({n: max(0, min(1, .30 + 42 * (U(V[n]) - p).dot(o) - 14 * s * (U(V[n]) - p).dot(a))) for n in range(first, len(V))})
 WHOLE = False
 
 # ---------------------------------------------------------------- the katana: dark steel with a bright edge, round guard, wound handle, chain, cross and tassel

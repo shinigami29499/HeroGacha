@@ -30,6 +30,8 @@ public static partial class Sim{
   if(a[0]=="view"){View_(a);return;}
   if(a[0]=="aimed"){Aimed(a);return;}
   if(a[0]=="fate"){Fate_(a);return;}
+  if(a[0]=="parry"){Parry_(a);return;}
+  if(a[0]=="frost"){Frost_(a);return;}
   if(a[0]=="evamor"){Evamor_(a);return;}
   if(a[0]=="yard"){Yard_(a);return;}
   if(a[0]=="twins"){Twins_(a);return;}
@@ -51,6 +53,8 @@ public static partial class Sim{
   if(a[0]=="vow"){Vow_(a);return;}
   if(a[0]=="cape"){Cape_(a);return;}
   if(a[0]=="coat"){Coat_(a);return;}
+  if(a[0]=="axes"){Axes_(a);return;}
+  if(a[0]=="katana"){Katana_(a);return;}
   if(a[0]=="skirt"){Skirt_(a);return;}
   if(a[0]=="sleeve"){Sleeve_(a);return;}
   if(a[0]=="draw"){Draw_(a);return;}

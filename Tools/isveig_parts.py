@@ -1,14 +1,14 @@
 """isveig_parts.py: clothes, hair, horns, dragon tail and ice axes of Isveig. Run by make_isveig.py, twice: LOW = False for the grown body, LOW = True for the one of the fight.
-Heights of the grown body: chin 1.44, collar 1.42, opening over the chest 1.338 to 1.254, waist 1.06, shirt down to a point at .94, shorts .978 to .745, boots up to .385."""
+Heights of the grown body: chin 1.44, collar 1.42, waist 1.06, closed top down into the shorts at .945, shorts .978 to .745, boots up to .385."""
 U = Vector
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
 ROUND = 48 if LOW else 88; ANGLES = np.linspace(0, math.tau, ROUND, False); D = math.degrees
-# ---------------------------------------------------------------- trunk: skin, over it the blue shirt exactly as on the owner's sheet: arms, back and hips bare
+# ---------------------------------------------------------------- trunk: skin, over it a closed blue top without sleeves: chest, sides, back and hips covered (30 December 2026)
 def onbody(p): return pelvis(p) if p[2] < 1.0 else trunk(p)
 onbody.region = "trunk"
 loft([[around(z, a, -.003) for a in ANGLES] for z in (np.linspace(.945, 1.385, 19) if LOW else np.linspace(.945, 1.385, 38))], "skin", onbody, "SKIN")
-TOPA = lambda a: float(np.interp(abs(D((a + math.pi) % math.tau - math.pi)), [0, 30, 40, 50, 62, 74, 92, 120, 150, 180], [1.380, 1.380, 1.350, 1.312, 1.274, 1.246, 1.198, 1.156, 1.136, 1.127]))
-LOWA = lambda a: float(np.interp(abs(D((a + math.pi) % math.tau - math.pi)), [0, 10, 19, 26, 40, 60, 90, 120, 140, 154, 162, 171, 180], [.938, .952, .984, .998, 1.025, 1.043, 1.050, 1.043, 1.025, .998, .984, .955, .944]))
+TOPA = lambda a: float(np.interp(abs(D((a + math.pi) % math.tau - math.pi)), [0, 46, 58, 70, 80, 90, 100, 112, 126, 138, 180], [1.380, 1.380, 1.366, 1.334, 1.302, 1.290, 1.302, 1.334, 1.366, 1.380, 1.380]))
+LOWA = lambda a: .945
 CREASE = [((.095, 1.08), (.030, 1.045), .007, .8), ((.100, 1.055), (.045, 1.020), .007, .7)]
 def creases(x, z):
     h = 0
@@ -25,25 +25,19 @@ def shell(top, low, off, colour, weight, rows, light=None, thick=.006):
             for j, a in enumerate(ANGLES): z = top(a) + (low(a) - top(a)) * t; TONE[first + i * n + j] = max(0, min(1, light(around(z, a).x, z, a)))
 shell(TOPA, LOWA, .0045, "blue", onbody, 14 if LOW else 34, lambda x, z, a: .54 + .34 * creases(x, z) - .30 * math.exp(-((z - 1.168) / .024) ** 2) * max(0, math.cos(a)) + .16 * math.exp(-((z - 1.225) / .026) ** 2) * max(0, math.cos(a)) - .16 * step(.6, 1.6, abs((a + math.pi) % math.tau - math.pi)))
 hem = lambda edge, r, colour, off=.0050, w=onbody: tube([around(edge(a), a, off) for a in ANGLES], r, colour, w, sides=5, closed=True)
-tube([around(TOPA(a), a, .0050) for a in np.linspace(deg(32), deg(328), 40 if LOW else 74)], .0029, "trim", onbody, sides=5); hem(LOWA, .0029, "trim"); tube([around(TOPA(a), a, .0062) for a in np.linspace(deg(112), deg(248), 15 if LOW else 31)], .0042, "trim", onbody, sides=5)          # a broad dark band along the back
-# the opening: a wide diamond under the pendant, a dark band round it that runs on to both arm holes
-OPEN = [(0, 1.338), (.062, 1.292), (0, 1.254), (-.062, 1.292)]; wide_ = lambda z: max(.0015, float(np.interp(z, [1.254, 1.292, 1.338], [0, .062, 0])))
-slab([[front(x * wide_(z), z, .0060) for x in np.linspace(-1, 1, 9 if LOW else 17)] for z in np.linspace(1.338, 1.254, 9 if LOW else 17)], .0030, "skin", trunk, "SKIN")
-tube([front(x, z, .0066) for (x0, z0), (x1, z1) in zip(OPEN, OPEN[1:] + OPEN[:1]) for t in ((0, .33, .67) if LOW else (0, .2, .4, .6, .8)) for x, z in [(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)]], .0040, "trim", trunk, sides=5, closed=True)
-for s in (1, -1): tube([front(s * x, z, .0062) for x, z in ((.060, 1.2935), (.078, 1.2820), (.094, 1.2735), (.1035, 1.2715))], .0040, "trim", trunk, sides=5)
+for s in (1, -1): tube([around(TOPA(s * a), s * a, .0050) for a in np.linspace(deg(44), deg(140), 16 if LOW else 30)], .0029, "trim", onbody, sides=5)          # dark edge of each arm hole
+# the dark band of the sheet stays as a seam that is sewn on: from arm hole to arm hole, in a flat bow over the chest and behind
+for m_ in (0, math.pi): tube([around(1.292 - .020 * math.cos(a) ** 2, m_ + a, .0056) for a in np.linspace(-deg(78), deg(78), 19 if LOW else 37)], .0030, "trim", trunk, sides=5)
 def seam(points, w):
     first = len(V); tube(points, lambda t: .0011, "blue", w, sides=4); TONE.update({i: .02 for i in range(first, len(V))})
 # seams: middle in front from under the chest and behind, one on each side of the chest and of the waist
-seam([front(0, z, .0047) for z in np.linspace(1.150, .985, 8 if LOW else 16)], onbody); seam([around(z, math.pi, .0047) for z in np.linspace(1.124, .965, 8 if LOW else 16)], onbody)
-for s in (1, -1): seam([front(s * x, z, .0047) for x, z in ((.082, 1.278), (.084, 1.25), (.082, 1.215), (.074, 1.170))], trunk); seam([around(z, s * a, .0047) for z, a in ((1.180, 1.72), (1.14, 1.66), (1.10, 1.60), (1.056, 1.57))], onbody)
+seam([front(0, z, .0047) for z in np.linspace(1.150, .985, 8 if LOW else 16)], onbody); seam([around(z, math.pi, .0047) for z in np.linspace(1.262, .965, 8 if LOW else 16)], onbody)
+for s in (1, -1): seam([front(s * x, z, .0047) for x, z in ((.084, 1.268), (.085, 1.25), (.082, 1.215), (.074, 1.170))], trunk); seam([around(z, s * a, .0047) for z, a in ((1.180, 1.72), (1.14, 1.66), (1.10, 1.60), (1.056, 1.57))], onbody)
 
 # collar: blue up to a band of dark steel, a cut drop of steel in front
 def neck(z, r, a): return U((math.sin(a) * r, .030 - math.cos(a) * r - .5 * max(0, 1.40 - z) * max(0, math.cos(a)), z))
 A = np.linspace(0, math.tau, 24 if LOW else 40, False)
-k0 = len(C); bands([[around(1.366, a, .0045) for a in A], [around(1.366, a, .0045).lerp(neck(1.397, .0560, a), .62) for a in A]] + [[neck(z, r, a) for a in A] for z, r in ((1.397, .0555), (1.400, .0575), (1.419, .0575), (1.422, .0550), (1.422, .0500), (1.38, .050))], ["blue", "blue", "trim", "trim", "steel", "trim", "trim"], trunk)
-for i in range(2 * len(A)):                              # behind and at the sides only the band goes round the neck, the skin below it is bare
-    a = (A[i % len(A)] + math.pi / len(A) + math.pi) % math.tau - math.pi
-    if len(C) > k0 + i and abs(a) > deg(47): C[k0 + i], K[k0 + i] = "skin", "SKIN"
+bands([[around(1.366, a, .0045) for a in A], [around(1.366, a, .0045).lerp(neck(1.397, .0560, a), .62) for a in A]] + [[neck(z, r, a) for a in A] for z, r in ((1.397, .0555), (1.400, .0575), (1.419, .0575), (1.422, .0550), (1.422, .0500), (1.38, .050))], ["blue", "blue", "trim", "trim", "steel", "trim", "trim"], trunk)
 WHOLE = True; drop = neck(1.394, .0630, 0); link(drop + U((0, -.001, .006)), (0, 0, 1), (1, 0, 0), .0090, .0060, .0030, "steel", trunk); crystal(drop, drop + U((0, -.014, -.052)), .0140, "steel", trunk, 4, .46); WHOLE = False
 
 # ---------------------------------------------------------------- arms: bare, a bandage on her left upper arm, dark marks on both forearms
@@ -159,27 +153,38 @@ def laid(places, wide, lift, side, to, colour="hair"):
     """A broad strand from the crown over the side of the head and back into a tie; neighbours lie at two heights. side: which edge lies in the shade."""
     n = 14 if LOW else 24; way = [(skull(deg(a), deg(e)) - MID).normalized() for a, e in places]; q = [U(p).normalized() for p in eased([tuple(p) for p in way], 13)]; pts = [skull(math.atan2(p.x, -p.y), math.asin(max(-1, min(1, p.z))), -.006 + (.006 + lift) * step(0, .20, i / 12)) for i, p in enumerate(q)]
     pts += [pts[-1].lerp(to, .55) + U((0, .010, 0)), to + U((0, .004, .004))]; first = len(V); lock(pts, wide, colour, .24, HEADW, shape=lambda u: (.45 + .55 * step(0, .30, u)) * (1 - .62 * step(.62, 1, u)), n=n)
-    shade(first, n, 8, lambda u, g: max(0, .58 + .36 * math.exp(-((u - .32) / .11) ** 2) * (math.sin(g) > .3) + .06 * math.sin(3 * g + 9 * u) - .50 * max(0, side * math.cos(g) + .15) ** .9 - .24 * step(.62, 1, u)))
+    shade(first, n, 8, lambda u, g: max(0, .52 + .40 * math.exp(-((u - .32) / .09) ** 2) * (math.sin(g) > .5) + .06 * math.sin(3 * g + 9 * u) - .95 * max(0, side * math.cos(g) + .30) ** .85 - .24 * step(.62, 1, u) - .30 * max(0, 1 - u / .12)))
 for s in (1, -1):
     for i, (e0, a1, e1, a2, e2, a3, e3, wide) in enumerate(((66, 58, 54, 86, 30, 116, -4, .034), (74, 78, 56, 104, 28, 132, -14, .036), (82, 104, 58, 124, 26, 146, -22, .037), (87, 134, 60, 146, 26, 160, -28, .036))): laid(((s * 8, e0), (s * a1, e1), (s * a2, e2), (s * a3, e3)), wide, .013 if i % 2 else .008, s, KNOTS[s])
     laid(((180, 84), (s * 164, 58), (s * 166, 22), (s * 170, -24)), .034, .013, s, KNOTS[s])
 laid(((180, 78), (180, 50), (180, 14), (180, -34)), .034, .008, 1, U((0, .086, 1.440)), "deep")
+for s in (1, -1):          # narrow locks that lie on the broad ones, so that the top of the head is no smooth cap from the camera above
+    for a0, a1, e1, a2, e2, a3, e3, lift, colour in ((40, 66, 60, 92, 36, 112, 6, .0185, "hair"), (88, 92, 62, 112, 34, 130, 0, .0195, "deep"), (126, 118, 62, 134, 34, 146, -4, .0190, "hair"), (160, 148, 62, 154, 30, 160, -8, .0195, "deep")): laid(((s * a0, 80), (s * a1, e1), (s * a2, e2), (s * a3, e3)), .015, lift, s, KNOTS[s], colour)
 ends = {n: along(n, [tuple(p) for p in q]) for n, q in LOCKS.items() if "front" in n or "long" in n}
 def carried(az): return ends[f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"]
-# The camera of the fight looks from 44 degrees above and 30 to the side: a lock between the eyes then lies over the far eye. So the middle one is short, thin and close to the forehead,
-# and nothing ends lower than 1.612 over an eye (12 to 42 degrees to each side).
+# As on the sheet: a long lock from the parting that ends between the eyes, a gap over the inner end of each eye, the locks beside it down to the lids and over the brows, the outer ones past the eyes.
+# The middle one is narrow at its end and close to the skin, so that the camera of the fight still sees both eyes.
 #          way from the crown to the tip (angle, height); half width, lift, how much deeper, side in the shade
-STRANDS = [(((-3, 1.706), (-7, 1.690), (-9, 1.665), (-7, 1.634), (0, 1.600)), .023, .0135, 0, -1), (((1, 1.706), (5, 1.690), (10, 1.667), (13, 1.645), (12, 1.624)), .023, .0045, .05, -1)]
-for s in (1, -1): STRANDS += [(((s * 1, 1.706), (s * 10, 1.692), (s * 21, 1.666), (s * 28, 1.640), (s * 30, 1.618)), .025, .0120 if s > 0 else .0050, .04 * (s < 0), -s), (((s * 1, 1.706), (s * 18, 1.692), (s * 35, 1.658), (s * 45, 1.622), (s * 48, 1.584)), .027, .0050 if s > 0 else .0140, .04 * (s > 0), -s),
-                              (((s * 1, 1.706), (s * 25, 1.694), (s * 48, 1.652), (s * 59, 1.592), (s * 59, 1.520)), .028, .0150 if s > 0 else .0060, .04 * (s < 0), -s), (((s * 2, 1.704), (s * 32, 1.692), (s * 60, 1.648), (s * 74, 1.575), (s * 77, 1.490)), .027, .0070 if s > 0 else .0160, .04 * (s > 0), -s)]
-for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * .7, end=.0005, dark=dark, side=side)
+STRANDS = [(((0, 1.706), (-5, 1.690), (-6, 1.660), (-1, 1.605), (11, 1.5380)), .034, .0145, 0, -1), (((-2, 1.706), (-9, 1.691), (-13, 1.662), (-11, 1.606), (-1, 1.5430)), .024, .0085, .05, -1),
+           (((-2, 1.706), (-12, 1.692), (-22, 1.664), (-29, 1.624), (-31, 1.5720)), .019, .0095, .05, 1), (((-1, 1.706), (-16, 1.692), (-31, 1.660), (-39, 1.614), (-40, 1.5640)), .025, .0140, 0, 1), (((-1, 1.706), (-22, 1.693), (-40, 1.656), (-49, 1.606), (-49, 1.5500)), .025, .0075, .05, 1),
+           (((-1, 1.706), (-27, 1.694), (-50, 1.650), (-57, 1.588), (-47, 1.5200)), .028, .0150, 0, 1), (((-2, 1.704), (-34, 1.692), (-62, 1.648), (-72, 1.578), (-68, 1.5020)), .026, .0080, .05, 1),
+           (((1, 1.706), (12, 1.692), (22, 1.662), (29, 1.618), (31, 1.5690)), .025, .0135, 0, -1), (((1, 1.706), (18, 1.692), (33, 1.658), (41, 1.610), (43, 1.5560)), .023, .0070, .05, -1), (((1, 1.706), (24, 1.694), (45, 1.652), (55, 1.592), (53, 1.5240)), .028, .0150, 0, -1), (((2, 1.704), (34, 1.692), (62, 1.648), (74, 1.575), (72, 1.5000)), .026, .0080, .05, -1)]
+STRANDS += [(((2, 1.706), (9, 1.690), (15, 1.660), (19, 1.622), (19, 1.5760)), .022, .0115, .02, -1), (((-1, 1.706), (-10, 1.690), (-17, 1.660), (-20, 1.622), (-17, 1.5800)), .022, .0115, .02, 1)]          # two shorter ones beside the long lock close the forehead
+# every lock is two that overlap: they part on the way down and meet again behind one point, so that the edge of the fringe stays calm
+for k_, (way, wide, lift, dark, side) in enumerate(STRANDS):
+    for d_, w_, up_, l_, dk in ((0, .96, 0, 1, 0) if k_ == 0 else (-side * 2.4, .80, 0, 1, 0), (side * 4.0, .74, (.008, .012, .006)[k_ % 3], .55, .06)): q = [(a + d_ * (0, .4, .8, 1, .25)[i], z + up_ * (i / 4) ** 2) for i, (a, z) in enumerate(way)]; sweep(q, wide * w_, carried(way[-1][0]), lift * .8 * l_, end=.0010, dark=dark + dk, side=side)
+# darker locks below fill the forehead down to the brows
+for way, wide, lift, colour, side in ((((-4, 1.690), (-18, 1.665), (-30, 1.635), (-37, 1.606), (-39, 1.578)), .023, .0035, "deep", 1), (((3, 1.690), (14, 1.665), (25, 1.635), (30, 1.606), (31, 1.580)), .021, .0035, "deep", -1), (((-1, 1.690), (-3, 1.665), (-3, 1.640), (-1, 1.612), (3, 1.575)), .026, .0030, "deep", 1), (((8, 1.690), (26, 1.665), (36, 1.635), (37, 1.606), (36, 1.576)), .022, .0035, "deep", -1), (((-8, 1.690), (-28, 1.665), (-42, 1.635), (-44, 1.606), (-43, 1.570)), .022, .0035, "deep", 1)): sweep([(a, z + (0, 0, .002, .006, .014)[i]) for i, (a, z) in enumerate(way)], wide, carried(way[-1][0]), lift * .8, end=.0014 if colour == "hair" else .0002, side=side, colour=colour)
 lng = lambda u: min(1, .10 + 2.6 * u) * (1 - max(0, (u - .52) / .48) ** 1.5)
+wave = lambda u: min(1, .16 + 2.4 * u) * (1 - .96 * max(0, (u - .70) / .30) ** 1.9)          # the bob: broad down to the jaw, then one soft point
 for s, k in ((1, "L"), (-1, "R")):
-    w = ends[f"Hair_lock_long{k}"]; n = 12 if LOW else 22; lock(SIDE[k], .0225, "hair", .40, w, shape=lng, n=n)          # before the ear down to the collar
-    lock([skull(s * deg(70), deg(42), -.008), skull(s * deg(82), deg(16), .011), U((s * .135, -.018, 1.545)), U((s * .134, -.034, 1.480)), U((s * .124, -.052, 1.425))], .021, "deep", .32, w, shape=lng, n=n)
-    # the bob behind the ear: round, its ends turn in to the ties
-    for (a0, e0), (a1, e1), tail_, wide, colour in (((96, 44), (104, 14), ((.132, .046, 1.525), (.134, .054, 1.472), (.124, .060, 1.428)), .032, "hair"), ((116, 40), (122, 8), ((.118, .088, 1.500), (.112, .098, 1.455), (.090, .104, 1.420)), .032, "deep"), ((136, 40), (140, 6), ((.092, .120, 1.492), (.078, .122, 1.452), (.050, .112, 1.420)), .032, "hair")):
-        lock([skull(s * deg(a0), deg(e0), .002), skull(s * deg(a1), deg(e1), .014)] + [U((s * x, y, z)) for x, y, z in tail_], wide, colour, .32, HEADW, shape=lng, n=n)
+    w = ends[f"Hair_lock_long{k}"]; n = 12 if LOW else 22; lock(SIDE[k], .0265, "hair", .40, w, shape=wave, n=n)          # before the ear down to the collar
+    lock([skull(s * deg(70), deg(42), -.008), skull(s * deg(82), deg(16), .011), U((s * .141, -.014, 1.545)), U((s * .146, -.028, 1.485)), U((s * .118, -.048, 1.424))], .031, "deep", .32, w, shape=wave, n=n)
+    # a lock that curves past the outer end of the eye and in over the cheek, one clean point (target face)
+    r_ = [skull(s * deg(44), deg(52), -.002), skull(s * deg(56), deg(24), .013), U((s * .1010, -.074, 1.548)), U((s * .0870, -.090, 1.518)), U((s * .0620, -.100, 1.496))]; first = len(V); lock(r_, .0215, "hair", .30, w, shape=lng, n=n); shade(first, n, 8, lambda u, g: max(0, .58 + .30 * math.exp(-((u - .34) / .09) ** 2) * (math.sin(g) > .3) - .60 * max(0, s * math.cos(g) + .25) ** .8))
+    # the bob behind the ear: full, the front one flicks out at the jaw, the others turn in to the ties
+    for (a0, e0), (a1, e1), tail_, wide, colour in (((96, 44), (104, 14), ((.153, .036, 1.526), (.164, .042, 1.480), (.150, .046, 1.428)), .043, "hair"), ((116, 40), (122, 8), ((.140, .082, 1.506), (.150, .092, 1.460), (.132, .098, 1.412)), .042, "deep"), ((136, 40), (140, 6), ((.100, .122, 1.494), (.092, .126, 1.452), (.066, .114, 1.414)), .040, "hair")):
+        lock([skull(s * deg(a0), deg(e0), .002), skull(s * deg(a1), deg(e1), .014)] + [U((s * x, y, z)) for x, y, z in tail_], wide, colour, .32, HEADW, shape=wave, n=n)
     # the long lock: a full strand that divides into three points
     ht = follow(f"Hair_tail_{k}", LONG[s]); L_ = LONG[s]; tied_ = fixed({f"Hair_tail_{k}_0": 1}); m_ = 20 if LOW else 34; body_ = lambda u: min(1, .38 + 1.25 * u) * (1 - max(0, (u - .60) / .40) ** 1.6); mid_ = U((0, -.05, 1.1))
     lock(L_, .044, "hair", .52, ht, mid_, body_, m_)
@@ -193,7 +198,7 @@ WHOLE = True; cw = follow("Hair_lock_curl", LOCKS["Hair_lock_curl"]); lock(CURL,
 
 # ---------------------------------------------------------------- horns, pointed ears, the clip on her left
 for s in (1, -1):
-    b = skull(s * deg(80), deg(33), -.012); H = [b, b + U((s * .036, .004, .006)), b + U((s * .064, .010, .024)), b + U((s * .074, .014, .054)), b + U((s * .070, .010, .086)), b + U((s * .058, .004, .116))]; q = [U(p) for p in eased(H, 14 if LOW else 26)]; fr = frames(q); rings = []; first = len(V); hn = 8 if LOW else 12
+    b = skull(s * deg(80), deg(33), -.012); H = [b, b + U((s * .034, .004, .006)), b + U((s * .061, .010, .022)), b + U((s * .075, .014, .051)), b + U((s * .078, .012, .084)), b + U((s * .073, .006, .117))]; q = [U(p) for p in eased(H, 14 if LOW else 26)]; fr = frames(q); rings = []; first = len(V); hn = 8 if LOW else 12
     for i, (p, a, d_) in enumerate(fr): t = i / (len(fr) - 1); r = .0325 * (1 - t) ** .74 * (1 + .085 * math.sin(t * 22) * (1 - t)) + .0006; rings.append([p + a * math.cos(g) * r + d_ * math.sin(g) * r for g in np.linspace(0, math.tau, hn, False)])
     loft(rings, "horn", HEADW); tone(first, [hn] * len(fr), lambda i, u: .40 + .24 * math.cos(math.tau * u + 1) + .22 * math.sin(i / (len(fr) - 1) * 26) * (1 - i / len(fr)) + .30 * (i / len(fr)) ** 3)
     # pale cracks in the horn, on the side that looks forward
@@ -207,8 +212,15 @@ for s in (1, -1):
     loft(g, "skin", HEADW, "SKIN"); inner = [[g[i][0].lerp(g[i][2], q) + U((s * .0004, -.0042 - .001 * (1 - q), 0)) for q in (.24, .5, .74)] for i in range(1, len(g) - 2)]
     if not LOW: k0 = len(V); slab(inner, .0012, "skin", HEADW, "SKIN"); TONE.update({i: .10 for i in range(k0, len(V))})
 WHOLE = True; c = skull(deg(50), deg(20), .027); out = (c - MID).normalized(); e1 = out.cross(U((0, 0, 1))).normalized(); e2 = e1.cross(out).normalized(); at = lambda x, y, o=0: c + e1 * -x + e2 * y + out * o
-tube([at(.030 * math.sin(a), .030 * math.cos(a), -.002) for a in np.linspace(-2.2, 1.6, 9 if LOW else 16)], lambda t: .0052 * math.sin(math.pi * (.08 + .84 * t)) ** .6, "steel", HEADW, sides=5); spark(at(0, 0, .002), out, .031, .0080, "steel", HEADW, 4, .35, .40); spark(at(0, 0, .0045), out, .016, .0060, "frost", HEADW, 4)
-for x, y in ((-.020, -.046), (0, -.056), (.018, -.044)): tube([at(0, -.014, .001), at(x * .4, -.030, .002), at(x, y, -.004)], lambda t: .0046 * (1 - t) ** .6 + .0005, "line", HEADW, sides=5)
+K_ = .00050; sm = lambda pts, n_: [at(x * K_, y * K_, .003 + z - 2.6 * ((x * K_) ** 2 + (y * K_) ** 2)) for x, y, z in eased([(x, y, z) for x, y, z in pts], n_)]          # a small dragon of steel after the target face; x to her left, y up, in points of that picture
+clip0 = len(V); nq = 7 if LOW else 14; rib = lambda pts, r0, r1=.0005: tube(sm(pts, nq), lambda t: r1 + (r0 - r1) * (1 - t) ** .7, "steel", HEADW, sides=5)
+tube(sm([(-72, 14, .003), (-48, 8, .003), (-22, 6, .003), (4, -2, .002), (18, -24, .001), (12, -54, 0), (-8, -88, 0), (-52, -122, -.001)], 12 if LOW else 26), lambda t: .0034 + .0040 * math.sin(math.pi * min(1, .10 + .95 * t)) - .0030 * t, "steel", HEADW, sides=6)          # neck, body and tail in one bow
+h0, h1 = sm([(-66, 15, .0035), (-108, 12, .003)], 2); crystal(h0, h1, .0068, "steel", HEADW, 5, .30); e_ = at(-78 * K_, 19 * K_, .0100); ball(e_, (.0017, .0017, .0017), "frost", HEADW, n=8, m=5)          # head and eye
+rib([(-62, 20, .004), (-66, 38, .005), (-80, 52, .005)], .0024); rib([(-52, 18, .004), (-46, 42, .005), (-50, 66, .005)], .0026)          # its horns
+rib([(-4, 6, .002), (22, 44, .003), (24, 84, .003), (-14, 112, .002), (-58, 106, .001), (-92, 70, 0)], .0046); rib([(20, 40, .003), (-6, 66, .003), (-36, 70, .003)], .0030); rib([(24, 70, .003), (44, 30, .002), (48, -14, .001), (32, -46, 0)], .0040)          # wings
+slab([[at((x0 + (x1 - x0) * q) * K_, (y0 + (y1 - y0) * q) * K_, .002) for q in (0, .5, 1)] for (x0, y0), (x1, y1) in (((-4, 8), (40, 6)), ((8, 38), (40, 34)), ((14, 62), (26, 64)))], .0016, "steel", HEADW)
+rib([(16, -26, .001), (-14, -62, .002), (-56, -70, .002)], .0032); rib([(12, -54, 0), (34, -96, .001), (26, -150, 0), (40, -176, -.002)], .0034); rib([(16, -36, 0), (44, -62, .001), (62, -70, 0)], .0030); rib([(14, -46, 0), (48, -92, 0), (58, -88, 0), (52, -120, -.001)], .0028)          # ribs that hang down
+TONE.update({i: TONE.get(i, .55) * .45 for i in range(clip0, len(V))})          # darker than the other steel, so that it stands out on the white hair
 WHOLE = False
 
 # ---------------------------------------------------------------- the two ice axes. (u, w): points of the enlarged sheet along the shaft towards its point, and out towards the edge, from the middle of the head

@@ -37,19 +37,6 @@ def jewel(c, wide, high, deep, colour, weight):
     c = U(c); v_ = [c + U((0, -deep, 0)), c + U((0, 0, high)), c + U((wide, 0, 0)), c + U((0, 0, -high)), c + U((-wide, 0, 0))]
     old, WHOLE = WHOLE, True; add(v_, [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (4, 3, 2, 1)], colour, weight, smooth=False); WHOLE = old
 
-def flower(c, out, n, long_, wide, colour, weight, curl=.6, turn_=0):
-    """A flower of n pointed petals that open round the way out and bend back at their tips."""
-    global WHOLE
-    c, out = U(c), U(out).normalized(); ea = out.cross(U((0, 0, 1))).normalized(); eb = ea.cross(out).normalized(); old, WHOLE = WHOLE, True
-    for i in range(n):
-        a = turn_ + math.tau * i / n; r = ea * math.cos(a) + eb * math.sin(a); s = out.cross(r).normalized(); high = long_ * (.62 if i % 2 else .50); g = []
-        for t in np.linspace(.04, 1, 4 if LOW else 6):
-            h = wide * math.sin(math.pi * min(1, t * .88 + .06)) ** .8 * (1 - .5 * step(.75, 1, t)) + .0008
-            p = c + r * long_ * t + out * high * (t - curl * t * t)
-            g.append([p - s * h + out * h * .35, p, p + s * h + out * h * .35])
-        slab(g, .0022, colour, weight)
-    WHOLE = old
-
 # ---------------------------------------------------------------- trunk: bare shoulders, white bodice up to a high collar
 loft([[around(z, a) for a in ANGLES] for z in (1.24, 1.26, 1.28, 1.30, 1.32, 1.34, 1.355, 1.368, 1.382)], "skin", trunk, "SKIN")
 v0, f0 = len(V), len(F)

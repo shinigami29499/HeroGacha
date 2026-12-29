@@ -18,8 +18,8 @@ public partial class Hero
         Whirl_ = new() { name = "frost ring", great = true, damage = 9, freeze = .04f, push = 0, weight = 1 }, Crash_ = new() { name = "frost ring", great = true, damage = 50, freeze = .16f, push = 1, weight = 3 },
         Shard_ = new() { name = "ice shards", damage = 16, freeze = .06f, push = 1, weight = 1 };
 
-    /// <summary>Isveig wears her own body with the two axes (Assets/Isveig, Setup.Frost). Off until the Model lead has built the one with the closed top; until then she borrows Lin's. Whether players get her is another switch: Amounts.Frost.</summary>
-    public static bool FrostBody = false;
+    /// <summary>Isveig wears her own body with the two axes (Assets/Isveig, Setup.Frost); off: she borrows Lin's. Whether players get her is another switch: Amounts.Frost.</summary>
+    public static bool FrostBody = true;
     /// <summary>The second warrior.</summary>
     bool Icy => job == Job.Frost;
     /// <summary>For the checks: skills, enemies they dragged, ultimates, enemies that broke.</summary>
