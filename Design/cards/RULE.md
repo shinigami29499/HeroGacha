@@ -43,7 +43,9 @@ Everything is painted on our own PC, in `D:\AnimeArt\HeroGacha\cards-xl`; needs 
 4. **Fine pass**, 1.5 times larger, strength 0.33 to 0.4 (`paint_over.py`), then `finish.py`. The big originals are `lin.png`, `celestia.png`, `lielle.png`, `nashira.png`, `evamor.png`.
 5. **Measure, cut, check** with `mark.py`, and look at every face enlarged.
 6. Google Flow only mends a spot, laid back with a mask. Banana keeps the style of the picture it starts from; from words alone it falls back into its own thick line.
-7. Nothing goes into the game before the owner has seen it.
+7. The finished card goes into the game as one set with everything cut from it (`hero_set.py`, Evamor: `Tools/evamor_art.py`); the owner judges it there (29 December 2026: "Put ingame dont ask me, i review ig").
+8. **Small faces:** eyes, brows and mouth are drawn roughly on the hero's own card face first (`celestia_moods.py`, `lin_moods.py`), then repainted at 0.35 to 0.45 with `paint_part.py`. Words alone change too little.
+9. **Skill pictures:** first a rough square start with one large clear sign, made of the hero's own card and drawn shapes (`skill_*.py`), then `paint_style.py` with `"square": 1`, share 0.5, strength 0.42 to 0.52. Skin in shade is lifted with `skin_light.py`, dots on the nose go.
 
 **The clothes are the ones the owner gave.** Compare them piece by piece with the hero's sheet before a picture is shown. No long gowns or trains that the sheet does not have: the motion team has to move them (owner, 29 December 2026: "Eva twin art need to use my given outfit. Shorter long dress. So motion team dont suffer").
 
@@ -60,10 +62,10 @@ All seeds are 24. The job files with the full words are in `cards-xl\jobs`.
 | Hero | Beside Lielle | From the own colours | Fine pass |
 |---|---|---|---|
 | Lielle | the first picture itself: `rapier/jobs/drafts2.json`, `rapier2-hush`, 832 x 1472 | | 1.5; rim and rapier in Flow with Nano Banana 2.1 (`lielle_big.py`, `lielle_hilt.py`) |
-| Lin | `style1.json`, share 0.6 | `style4.json`, share 0.6, strength 0.5 | `fine-lin.json`, 0.4 |
-| Celestia | `style1.json`, share 0.6 | `style7.json`, share 0.5, strength 0.65 | face: `face-celestia.json`, 0.6; then `fine-all.json`, 0.33 |
-| Nashira | `style1.json`, share 0.6 | `style6.json`, share 0.5, strength 0.65 | `fine-nashira.json`, 0.4 |
-| Evamor | starts from `waiting/card-evamor.png`, which has the owner's outfit | `style10.json`, share 0.45, strength 0.5 | `fine-evamor.json`, 0.33 |
+| Lin | `style1.json`, share 0.6 | `style4.json`, share 0.6, strength 0.5; fire and dragon ring `lin_fire_fix.py` | `block3-fine.json`, `lin-fine3`, 0.35 (`lin-new.png`) |
+| Celestia | `style1.json`, share 0.6 | `style7.json`, share 0.5, strength 0.65 | face 0.6, `fine-all.json` 0.33; sky of the dawn and clean edges by hand (`celestia_dawn.py`, `celestia_rim.py`, `celestia_edge.py`: `celestia-final.png`) |
+| Nashira | `style1.json`, share 0.6 | new pose `nashira2_start.py`, `nashira3_fix.py` | `block3-fine.json`, `nashira-fine3`, 0.38, then `nashira_done.py` (`nashira-new.png`) |
+| Evamor | from `waiting/card-evamor.png`, which has the owner's outfit | pair `evamor_pair.py`, Mor as a spirit `evamor_spirit.py`, `evamor_spirit_fix.py` | `block3-fine.json`, `spirit-fine`, 0.36 (`evamor-new.png`) |
 
 ## 5. The standing drawing for the hero page
 
