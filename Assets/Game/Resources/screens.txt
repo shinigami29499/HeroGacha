@@ -137,7 +137,7 @@ giant.8 = The Lantern Eater
 fight.passed = {0} of {1} got past
 result.passed = All your lights went out.
 
-rule.1 = Only warriors, and one ultimate is full.
+rule.1 = Lin fights alone, with a full ultimate. Your team returns in the next fight.
 rule.2 = New: a giant, and crushing blows.
 rule.3 = New: half of the enemies come from behind.
 rule.4 = New: the Eldest, with wider crushing blows.
