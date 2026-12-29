@@ -16,14 +16,17 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "If refuse on banana 3 use banana 2.1", for pictures made in Flow.
 - On the cards: "some card need redesign. As they dont look to have same art style. Fsce drawing style. Posture drawing style. And their position as well. Need to set ground rule for head position to be exactly same position in card"; "level of detail in art need to match"; "While redesign it. Lielle art need rapier fix"; "lielle art is more of my style"; "Use local as base line first then banana to refine it a bit". Flow credits may be used for tests down to 190.
 - "Art card look bad whn cut out to plcae in hero  heroes".
-- "Each hero evade should have have own ghost trail effect".
+- On the hero page, later: "Hmmm cutout still better than put a hold card in. But u need to refine the edge poly yeh?" So cut-outs return once Design has clean ones (brief `D:\AnimeArt\HeroGacha\work\briefs\cutouts-2.md`).
+- "Why u keep using the celes art with weird face brother": Celestia's new face comes first and nothing new is made from the old one. Three faces: `D:\AnimeArt\HeroGacha\cards-xl\celestia-faces.png`; Design goes on with A, the owner may pick another.
+- To the Design lead: "Eva twin art need to use my given outfit. Shorter long dress. So motion team dont suffer".
+- "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
 **What is in work**
 
 | Work | Where it stands |
 | --- | --- |
-| Cards (Design) | Head rule written (`Design/cards/RULE.md`, `claude/design-lead-4`), Lielle put on the mark with a mended rapier. Now drawing Lin, Celestia, Evamor and Nashira on this PC on the same mark, Banana only to refine a little. After that: clean standing drawings for the hero page, art for the story talk. Nothing replaces game art before the owner has seen it |
+| Cards (Design) | Five cards redrawn in Lielle's style on one head mark, shown to the owner (`claude/design-lead-4`, `Design/cards/waiting/five-new.jpg`, rule in `Design/cards/RULE.md`). Lin goes back: keep the chosen pose, fire and dragon ring. Then clean cut-out drawings for the hero page, then story art. Nothing in the game is replaced yet |
 | Evade trails (VFX) | Built (`claude/vfx-lead-4` `ecef0ed3`), seen in a preview only; Unity turn follows the card drawing, cost not measured |
 | Sound (new Sound lead) | The owner: "maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff". The lead studies first, then effects and the game's own music. The clearer effects and surroundings already made (`claude/sound-surroundings`) get the Interface lead's one Unity turn and ship; brief `D:\AnimeArt\HeroGacha\work\briefs\sound-lead-1.md` |
 | Fight | Measuring `claude/balance-126` `84eabed7`, then Evamor joined with main (`claude/evamor-join` `6190c48b`); note on `claude/fight-lead-4` |

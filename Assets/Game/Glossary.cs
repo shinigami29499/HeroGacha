@@ -105,7 +105,7 @@ public static class Glossary
 
     /// <summary>A number out of the rules, as it is written, or null if nobody knows it. k: whose skill it is.</summary>
     /// <summary>The damage that a hero's level raises (Hero.Grown): the texts name what this player's hero does. In the playground everybody is level 1.</summary>
-    static readonly string[] Grows = { "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "wallslam", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
+    static readonly string[] Grows = { "daysdamage", "snow", "snowmost", "night", "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "wallslam", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
     static float Grown(Job job) => Playground.On ? 1 : 1 + Amounts.Gain * (Mathf.Max(1, Progress.Level(job)) - 1);
     public static string Fact(string name, Kit k)
     {
@@ -139,6 +139,10 @@ public static class Glossary
             "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
             "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => Rule("BlessStacks"),
+            // Evamor (HeroTwins.cs)
+            "scaletime" => Hero.ScaleTime, "scaleleast" => Hero.ScaleLeast, "scalemost" => Hero.ScaleMost, "scaleboth" => Hero.ScaleBoth, "circleheal" => Hero.CircleHeal * 100, "circletime" => Hero.CircleTime, "circlestacks" => Hero.CircleStacks, "shadowpart" => Mathf.Round(Hero.ShadowPart * 100), "halfsafe" => Hero.HalfSafe, "halfheal" => Hero.HalfHeal * 100,
+            "daysfar" => Hero.DaysFar, "daystime" => Hero.DaysTime, "daysmost" => Hero.DaysMost, "daysdamage" => Mathf.Round(Blow("Mark_") * k.might), "snowwide" => Hero.SnowWide, "snow" => Mathf.Round(Blow("Snow_") * k.might), "snowmost" => Mathf.Round(Blow("Snow_") * k.might * (1 + Rule("SnowMore"))),
+            "darewide" => Hero.DareWide, "daretime" => Hero.DareTime, "darestacks" => Hero.DareStacks, "night" => Mathf.Round(Blow("Night_") * k.might), "nightwide" => Hero.NightWide, "nightleast" => Hero.NightLeast * 100, "nighteach" => Hero.NightEach * 100, "nightmost" => Hero.NightMost * 100, "nighttime" => Hero.NightTime,
             _ => float.NaN,
         };
         if (Array.IndexOf(Grows, name) >= 0) { float grown = Grown(name == "knee" ? Job.Warrior : k.job); v = name is "flame" or "bleedhurts" ? Mathf.Round(v * grown * 10) / 10 : Mathf.Round(v * grown); }

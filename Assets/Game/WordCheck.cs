@@ -31,6 +31,10 @@ public static class WordCheck
             var k = Kit.Of(job); names.Add(k.hero); names.Add(k.Name); var all = new List<Skill>(k.skills); if (k.Own != null) all.Add(k.Own);
             foreach (var s in all) { texts++; names.Add(s.name); var p = Passage.Lay(s.text, k, 9999, 20, Even); if (p.wrong.Count > 0) { bad++; log.WriteLine($"text {job}, {s.name}: unknown {string.Join(" ", p.wrong)} WRONG"); } foreach (var w in p.spots) if (!marks.Contains(w.id)) marks.Add(w.id); }
         }
+        foreach (var k in new[] { Kit.EvaPair, Kit.MorPair, Kit.Eva, Kit.Mor })          // Evamor, together and alone
+        {
+            names.Add(k.hero); foreach (var s in k.skills) { texts++; names.Add(s.name); var p = Passage.Lay(s.text, k, 9999, 20, Even); if (p.wrong.Count > 0 || s.text == "") { bad++; log.WriteLine($"text {k.hero}, {s.name}: empty or unknown {string.Join(" ", p.wrong)} WRONG"); } foreach (var w in p.spots) if (!marks.Contains(w.id)) marks.Add(w.id); if (Other.Match(s.text) is { Success: true } o) { bad++; log.WriteLine($"text {k.hero}, {s.name}: {o.Value} is not the plain form WRONG"); } }
+        }
         log.WriteLine($"texts of the skills: {texts}, with something unknown {bad} {Say(bad == 0 && texts > 0)}"); bad = 0;
         foreach (string mark in marks)
         {
