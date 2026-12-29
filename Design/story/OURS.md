@@ -207,6 +207,10 @@ The owner's own: `OWNER.md`, "Lore update". The twelve chapters, their scenes an
 | 111 | At the end Lin is held by a wall of shields, ties the banner round her arm and follows; her own trail leads the other way | The owner says what she was torn between | Chapter 12 |
 | 112 | Lin's teacher may be two days down the other road. Who he is stays untold | No trail | Chapter 12, two lines |
 
+## The Bright Guard (30 December 2026)
+
+The owner's: the silver soldiers, living people of Argenmere. Ours, and open to change: the names Bright Guard, Mirror Shield, Lake Spear and Silver Captain, the moon on the lake as their crest, and what the page says of each ([ENEMIES.md](ENEMIES.md)). Points 38 and 40 (the Old Watch) no longer hold.
+
 ## An earlier version
 
 An earlier version of the same day had one kingdom for all, with the Council in a white hall across the lake and an empty chair at its table. It was replaced when the owner spoke of two kingdoms.

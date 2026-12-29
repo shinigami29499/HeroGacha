@@ -86,6 +86,10 @@ Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Sa
 
 30 December 2026, after "unquiet -> rename sth else". An old word for the dusk: what comes when a light is seen. Plural, "the Gloam come"; one of them, "a Gloam". A common English word, so other games may use it; no trademark search. **Elm Cross** is the town of chapter 6, and **the Yellow Kingdom** is Orisande.
 
+## The silver soldiers: the Bright Guard
+
+30 December 2026. Argenmere's squad: **the Bright Guard**, after the kingdom's saying "what shines is good". Its three kinds: **Mirror Shield** (sword and shield), **Lake Spear** (spear) and **Silver Captain** (plume). Plain words; not searched for trademarks. The names Gate Guard, Night Spear and Watch Captain are retired.
+
 ## The first mage: Nashira
 
 Final, 29 December 2026. The owner left the choice to the coordinator ("she is a dark element, but then u decide"), who took our pick.

@@ -6,28 +6,29 @@ What the story already says of the Gloam: they woke when magic did, and they com
 
 ## For the story as it stands (30 December 2026)
 
-The Unquiet are now **the Gloam**; they are drawn to magic. The lore update brings two enemies that are people. **Neither is ever killed:** a beaten one runs, or drops what it holds and gets away.
+The Unquiet are now **the Gloam**; they are drawn to magic. The lore update brings enemies that are people. **None is ever killed:** a beaten one runs, or drops what it holds and gets away.
 
 | Enemy | Looks | Chapters |
 | --- | --- | --- |
 | **The cult of the holy goddess** | Pale hooded robes, a lamp on a staff, no blades that show; a taller one who leads | 7 |
-| **Argenmere's soldiers** | Silver armour and long shields, silver-blue banners; a captain | 8 and 12 |
 
-## The soldiers: the Old Watch
+## The soldiers: the Bright Guard of Argenmere
 
-When the long quiet began, there was nothing left to be afraid of. So the guards hung up their armour and went home, and nobody told the armour.
+**Names final, 30 December 2026.** The owner: "The silver soldiers: put in game plz". They are living people of the Silver Kingdom in bright silver plate with blue cloth. They are beaten and never killed: a beaten one drops what it holds and gets away. This replaces the Old Watch, our empty suits of armour, which the story no longer holds.
 
-It has stood at its posts ever since, for thousands of years, and it still keeps the last order of every evening: lights out, and let nobody pass. When magic woke, it got up and began to walk its rounds again. The gates it was set to guard have long since fallen. What it guards now is the quiet itself, and nobody has told it that the quiet is over.
+In Argenmere they say that what shines is good, so the Bright Guard is polished every evening, and it is very sure that whatever it is sent to do must be right.
 
-So the suits are empty, and nobody ever died in them. When one of them falls, the light in its helmet goes out softly, as though at last someone had come to relieve it.
+| Name | Kind in the code | What it is | How to beat it |
+| --- | --- | --- | --- |
+| **Mirror Shield,** sword and shield | soldier | You can see yourself in its shield, which is what it was polished for. | It draws your heroes to itself, so tap the spears behind it, and your free heroes go for them first. |
+| **Lake Spear,** spear | spearman | It stands as still as the lake by the palace, and strikes from behind the shields. | It reaches over the shields in front of it, but it is helpless against anyone who gets close, such as an assassin. |
+| **Silver Captain,** plume | captain | It gives every order politely, and only once. | While it stands, the squad fights as one, so save an ultimate for the captain; without it, the others are weak. |
 
-| Name | What it is | How to beat it |
-| --- | --- | --- |
-| **Gate Guard,** sword and shield | It stands where a gate once was, and still lets nobody through. | It draws your heroes to itself, so tap the spears behind it, and your free heroes go for them first. |
-| **Night Spear,** spear | It once put out the high lamps with the tip of its spear, and now it puts out whatever shines. | It reaches over the shields in front of it, but it is helpless against anyone who gets close, such as an assassin. |
-| **Watch Captain,** plume | It calls the roll every evening, hears no answer, and counts everyone as present. | While it stands, the squad fights as one, so save an ultimate for the captain; without it, the others are weak. |
+**Their crest,** our own and no cross: a round moon above one wavy line, the moon on the lake. It is easy to read when it is small.
 
-**Their crest,** in place of the cross in the picture: a closed gate, two plain doors in a round arch. It is easy to read when it is small.
+**The line before a fight:** "The Bright Guard of Argenmere. It has not come here to talk." In chapter 8 and chapter 12 the scenes already say why they are there.
+
+**Places:** chapters 8 and 12 of the twelve. They do not suit any of the eight old chapters, so those stay as they are; until the twelve are in, the squad appears in the endless fight and the playground.
 
 ## The beasts
 
@@ -53,7 +54,6 @@ It has the same form of name as the Eldest and the Lantern Eater, and it could l
 
 In the form of the "!" lines in `scenes.txt`, each at most 72 letters:
 
-- The Old Watch: "The guards went home long ago. Nobody ever told the armour."
 - The beasts: "The birds have stopped. Whatever hunts here makes no sound."
 - The Tolling Hill: "People built a chapel on this hill. Then the hill stood up."
 
