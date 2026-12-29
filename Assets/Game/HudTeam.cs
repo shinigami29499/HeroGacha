@@ -85,7 +85,7 @@ public partial class Hud
     void Answer_(bool done, Job job, int place, int column)
     {
         picked = null; fresh_ = null; awaits = 0; Sound.Play(done ? Cue.HeroSet : Cue.NoPlace); Sync(false); Mean(); Ask(); if (done) { Tell(Said("team.hint")); return; }
-        Tell(!Open_(job, column, place) ? Said(Open_(job, 3, place) ? "team.wrong.far" : "team.wrong.near") : Said("team.full", Formation.Most), true); refused = column; refusing = 1;
+        Tell(!Open_(job, column, place) ? Said(job == Job.Supporter ? (place == Formation.Mor ? "team.wrong.mor" : "team.wrong.eva") : Open_(job, 3, place) ? "team.wrong.far" : "team.wrong.near") : Said("team.full", Formation.Most), true); refused = column; refusing = 1;
     }
     void Tell(string text, bool wrong = false) { text = text.Replace('\n', ' '); advice.text = text; advice.fontSize = (int)Mathf.Min(31, 31 * FieldW / Wide(text, 31)); advice.color = wrong ? new Color(.80f, .20f, .12f) : Ink; }
 
