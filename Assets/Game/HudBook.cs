@@ -143,7 +143,7 @@ public partial class Hud
         if (cut) { if (inStory && Stories.ContainsKey(k.hero)) { Flat(At(name, 0, 208, 4, 76), Fire); Fit("spoken", Word(At(name, 26, 206, SideW - 26, 80), Said("spoken." + k.hero), 29, Pale, TextAnchor.MiddleLeft), 80); } else Fit("role", Word(At(name, 0, 208, SideW, 80), Said("role." + k.hero), 30, Pale, TextAnchor.UpperLeft, wrap: true), 80); }
 
         // Her three faces, only to look at, at the end of the row of the tabs. The heroes to change to stand in the head of the page.
-        for (int i = 0; i < 3; i++) if (FaceCard(k, i) is { } mood) { const float d = 100; var r = At(all, right + SideW - (3 - i) * (d + 16) + 16, down - 26, d, d); Flat(At(r, 0, 4, d, d), new Color(.1f, .1f, .18f, .3f)).Capsule(d / 2).Soft(14); Draw(At(r, 0, 0, d, d), mood, Color.white).Capsule(d / 2); }
+        var moods = new List<GameObject>(); for (int i = 0; i < 3; i++) if (FaceCard(k, i) is { } mood) { const float d = 100; var r = At(all, right + SideW - (3 - i) * (d + 16) + 16, down - 26, d, d); moods.Add(r.gameObject); Flat(At(r, 0, 4, d, d), new Color(.1f, .1f, .18f, .3f)).Capsule(d / 2).Soft(14); Draw(At(r, 0, 0, d, d), mood, Color.white).Capsule(d / 2); }
         Others(all, right, SideW - 200, k);
 
         // The right side: skills or story.
@@ -174,7 +174,7 @@ public partial class Hud
         // The short note: name, kind and the text, grown out of the picture it belongs to.
         void Note(int n, float from)
         {
-            if (note) Destroy(note.gameObject); noted = n; if (n < 0) { places.Remove("herotip"); return; } var s = told[n]; bool great = s == k.Ultimate; const float pad = 34; float letters = 27; Passage text; const float most = StatY + SkillY - 30; do text = Passage.Lay(s.text, k, SideW - 2 * pad, letters, ruler); while ((text.high > most + 90 || text.torn) && --letters >= Smallest);
+            if (note) Destroy(note.gameObject); noted = n; foreach (var m in moods) m.SetActive(n < 0); if (n < 0) { places.Remove("herotip"); return; } var s = told[n]; bool great = s == k.Ultimate; const float pad = 34; float letters = 27; Passage text; const float most = StatY + SkillY - 30; do text = Passage.Lay(s.text, k, SideW - 2 * pad, letters, ruler); while ((text.high > most + 90 || text.torn) && --letters >= Smallest);
             float high = Mathf.Max(Finger, text.high + 128); note = At(column, 0, SkillY - 14 - high, SideW, high); places["herotip"] = note; Flat(At(note, 0, 8, SideW, high), new Color(0, 0, .03f, .6f)).Round(26).Soft(40); Flat(At(note, 0, 0, SideW, high), new Color(.075f, .07f, .105f, 1)).Round(26);
             Word(At(note, pad, 22, 600, 48), s.name, (int)Mathf.Min(34, 34 * 600 / Wide(s.name, 34)), great ? Gold : White, thick: true, dark: false); Word(At(note, SideW - pad - 280, 22, 280, 48), Kind(k, s), 21, great ? Glossary.Burn : Glossary.Event, TextAnchor.MiddleRight, true, false); Flat(At(note, pad, 80, SideW - 2 * pad, 1.5f), A(White, .16f));
             foreach (bool thick in new[] { false, true }) { var r = At(note, pad, 98, text.wide, text.high); var letters_ = r.gameObject.AddComponent<Prose>(); letters_.Say(text, thick ? heavy : plain, thick); letters_.raycastTarget = false; }

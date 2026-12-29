@@ -22,7 +22,7 @@ public partial class Hud
         var all = Box(root, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW);
 
         // A faint light in the colour of the hero behind the card, so that the card is the one bright thing.
-        Flat(At(all, PageW / 2 - 760, 60, 1520, PageH - 120), A(Blocks_[Own(cardHero)].Item1, .3f)).Round(300).Soft(300);
+        var glow = Blocks_[Own(cardHero)].Item1; Flat(At(all, PageW / 2 - 1100, 0, 1100, PageH), A(glow, 0)).Far(A(glow, .34f)).free = true; Flat(At(all, PageW / 2, 0, 1100, PageH), A(glow, .34f)).Far(A(glow, 0)).free = true;
 
         // The card, 5:7.
         const float H = PageH - 76, W = H * 5 / 7; var r = At(all, PageW / 2 - W / 2, 38, W, H); Slide(r, 50); Flat(At(r, 0, 10, W, H), A(Color.black, .6f)).Round(18).Soft(40); Flat(At(r, 0, 0, W, H), Night).Round(18);
