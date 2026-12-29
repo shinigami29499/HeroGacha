@@ -16,13 +16,13 @@ The silver soldiers (owner, 29 December 2026: "The silver soldiers: put in game 
 | **Lake Spear** | `spearman`, warrior | 0.5, 1.3 | Stands 1.05 m behind a shield and strikes over him, 2.6 m far. Anyone who gets within 1.2 m of him takes only half the damage | Tap a spear, and the free heroes go around the wall |
 | **Silver Captain** | `captain`, warrior | 1.1, 1.2 | While he stands, every soldier within 6 m has 3 attack stacks and 2 defense stacks. When he falls, those near him are stunned, and all of them have 3 attack and 3 defense stacks less until the end | Tap him, or keep an ultimate for him |
 
-**Where:** in the endless fight a squad opens round 4 (4 shields, 3 spears, captain), then every fifth round (5, 4, captain). In the playground the button "Soldiers" puts a line of eight there. In the story they belong to chapters 8 and 12 of the twelve, which the game does not have yet; `Trial.Rule.watch` names the round. Once the captain has fallen or one shield is left, each fights for himself. A hero whom the player sends to a soldier in the line goes there even if a shield holds them.
+**Where:** in the endless fight a squad opens round 4 (4 shields, 3 spears, captain), then every fifth round (5, 4, captain). In the playground the button "Bright Guard" puts a line of eight there. In the story they belong to chapters 8 and 12 of the twelve, which the game does not have yet; `Trial.Rule.watch` names the round. Once the captain has fallen or one shield is left, each fights for himself. A hero whom the player sends to a soldier in the line goes there even if a shield holds them.
 
 **In numbers** (simulator, 30 December 2026). Round 4 of the endless fight, 54 fights each way, all won: the squad takes about as long as the usual round and costs a little less health, and much less when the captain is tapped. A whole endless fight on AUTO ends after 9.1 rounds with squads and 9.6 without (32 fights each). With 4 attack stacks for the captain it was 8.7.
 
-## The golden soldiers
+## The golden soldiers: the Vigil of Orisande
 
-Owner, 30 December 2026: "i need golden kingdom soldier", "gold -> more discliper -> ready to die for faith". Sheet and parts: `Design/GOLDEN-SOLDIERS.md`. Their names, their side and their places are for the story to say; until then they are only the golden soldiers. Living people, beaten and never killed, like the Bright Guard.
+Owner, 30 December 2026: "i need golden kingdom soldier", "gold -> more discliper -> ready to die for faith". Sheet and parts: `Design/GOLDEN-SOLDIERS.md`. Names from the Story lead, final (`Design/story/ENEMIES.md`): the **Vigil**; **Oath Shield**, **Lamp Spear**, **Golden Captain**. They are Celestia's own people and fight the player only where their oath asks it, in none of the first twelve chapters. The spearman carries a small lamp with a warm light below the blade. Living people, beaten and never killed, like the Bright Guard.
 
 They are the same squad of three ranks with the same line, wall and numbers (`FoeWatch.cs`), and three things are different, because they are more disciplined:
 

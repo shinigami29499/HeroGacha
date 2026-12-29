@@ -145,7 +145,7 @@ public static partial class Playground
         }
 
         Tab(null);
-        Switch("One", "1", () => crowd == 1 && !squad, () => Gather(1)); Switch("Three", "3", () => crowd == 3 && !squad, () => Gather(3)); Switch("Eight", "8", () => crowd == 8 && !squad, () => Gather(8)); if (Foe.Watches) { Switch("Bright Guard", null, () => squad && !golden, () => Gather(8, true)); if (Foe.Golds) Switch("Golden Guard", null, () => squad && golden, () => Gather(8, true, true)); }
+        Switch("One", "1", () => crowd == 1 && !squad, () => Gather(1)); Switch("Three", "3", () => crowd == 3 && !squad, () => Gather(3)); Switch("Eight", "8", () => crowd == 8 && !squad, () => Gather(8)); if (Foe.Watches) { Switch("Bright Guard", null, () => squad && !golden, () => Gather(8, true)); if (Foe.Golds) Switch("The Vigil", null, () => squad && golden, () => Gather(8, true, true)); }
         Switch("Stand still", null, () => Still, () => Still = true); Switch("Fight back", null, () => !Still, () => Still = false);
         return all;
     }
