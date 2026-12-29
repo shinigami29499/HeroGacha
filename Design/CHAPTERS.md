@@ -4,7 +4,7 @@ Fight lead, 29 December 2026. Code: `Assets/Game/Trial.cs` (one line of numbers 
 
 | Chapter | Strength | New rule the player sees and answers |
 |---|---|---|
-| 1 | 0 | Plain warriors only. The first hero's ultimate is full from the start |
+| 1 | 0 | The night of the ember: **Lin fights alone**, whoever is in the team. Plain warriors only, and her ultimate is full from the start |
 | 2 | 2 | A giant leads them, and crushing blows. Here a crushing blow never kills |
 | 3 | 4 | They lie in wait: a second group comes from behind |
 | 4 | 4.5 | The Eldest: a giant whose ring is 4 m wide and who strikes again after 5 s |
@@ -13,15 +13,17 @@ Fight lead, 29 December 2026. Code: `Assets/Game/Trial.cs` (one line of numbers 
 | 7 | 4 | All of them turn on one hero: Lielle, and until she can be played the healer; without a healer the first hero who stands |
 | 8 | 5.4 | The Lantern Eater swallows a light with each blow that is not interrupted: +10 % health, +15 % damage, a little larger, at most six times |
 
-All enemies have 70 % of the usual health, so that a round stays short; chapter 5 has 49 %, chapter 1 has 140 % and more enemies, because its rounds lasted only 6 s.
+All enemies have 70 % of the usual health, so that a round stays short; chapter 5 has 49 %, chapter 1 has 45 % (see "Lin alone").
+
+The numbers here count the fights, 1 to 8. The player reads other numbers once story mode follows the order of time (`Design/story/STORYMODE.md`): three waiting places come first, so fight 1 is chapter 4 and fight 8 is chapter 11.
 
 ## Who wins
 
-Heroes at the level of the chapter's number, as the story alone pays for (`Amounts.cs`). Chapters 3 to 8 were measured again on 29 December 2026 with the columns (`COLUMNS.md`) and the stronger start values: 64 new fights for each value of AUTO in the usual line-up 1, 1, 1, 2, 3 (give or take 12), 32 for each of the other two in 1, 1, 1, 1, 3 (give or take 16 at most). Chapters 1 and 2 are from before, 24 fights each. The seconds are from before as well.
+Heroes at the level of the chapter's number, as the story alone pays for (`Amounts.cs`). Chapters 3 to 8 were measured again on 29 December 2026 with the columns (`COLUMNS.md`) and the stronger start values: 64 new fights for each value of AUTO in the usual line-up 1, 1, 1, 2, 3 (give or take 12), 32 for each of the other two in 1, 1, 1, 1, 3 (give or take 16 at most). Chapter 1 is Lin alone, 64 new fights each, all of them won. Chapter 2 is from before, 24 fights. The seconds are from before as well.
 
 | Chapter | Level | Never | AUTO | Well | Seconds a round | Longest round |
 |---|---|---|---|---|---|---|
-| 1 | 1 | 100 % | 100 % | 100 % | 18-21 | 29 |
+| 1, Lin alone | 1 | 100 % | 100 % | 100 % | 14-16 | 31 |
 | 2 | 2 | 96 % | 100 % | 100 % | 15-17 | 49 |
 | 3 | 3 | 28 % | 78 % | 100 % | 18-19 | 48 |
 | 4 | 4 | 16 % | 61 % | 94 % | 17-18 | 46 |
@@ -74,3 +76,14 @@ Lin evades 25 % instead of 40 %, and her dome rests 10 s instead of 7 s (review 
 | 6 | 56 % | 84 % |
 | 7 | 59 % | 91 % |
 | 8 | 53 % | 94 % |
+
+## Lin alone (29 December 2026)
+
+Coordinator: in the night her village fell, 50 years ago, Lin was alone, and a new player begins with this fight. So it is hers alone.
+
+- One Lin takes the field, at the level the player has raised her to and in the column of her first place in the team. Without a Lin in the team she stands in the first column. The saved team and its columns are not touched, and the next fight takes the whole team again (`Trial.Rule.alone`, `Trial.Field`).
+- Three rounds against 8, 10 and 13 of the Unquiet, five, six and seven of them on the field at once. Each has 45 % of the usual health, so she cuts through a full street, and strikes one and a half times as hard as usual, so she is in danger.
+- Measured at level 1, 64 fights each: untouched, AUTO and well played were all won, 192 of 192. In an average fight she falls to 60, 67 and 66 % of her health, and the worst fight of all went down to 29 %. A round lasts 14 to 16 s, the longest 31 s. With 1.9 times the damage she was still never beaten, but in the worst fights she kept only 2 %, which is too close for a first fight.
+- On AUTO a fight shows her dome four times, a step aside seven or eight times and her ultimate twice.
+
+Check: `bash Tools/sim/run.sh night 16`.
