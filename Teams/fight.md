@@ -16,6 +16,8 @@ The order of the main session: first the balance of 1.26, so that thoughtful pla
 | `claude/evamor-join`, `evamor-join` (from `claude/evamor` `da482a2f`) | `main` `c89938c1` joined, three conflicts settled (`Hero.cs`, `Main.cs`, `sim.csproj`) |
 | `claude/fight-lead-4`, `fight-lead-4` | this note |
 
+- **Paused on 29 December by the main session,** because the build of 1.26 needs the memory. All work is committed and pushed (`claude/balance-126` `84eabed7`, `claude/evamor-join` `6190c48b`), nothing runs.
+- **When it goes on:** the main session wakes this lead after the build, with the Unity window free. First compile both branches (`bash Tools/compile.sh`), then "Next step" below.
 - **Nothing of it is compiled or measured yet.** The release lead's build of 1.26 needs the memory: no `dotnet` and no simulator until `D:/AnimeArt/HeroGacha/work/heavy.lock` is gone.
 - **What the simulator says about 1.26 so far** (`Design/CHAPTERS.md`): in the story good play already wins 84 to 100 %, AUTO 53 to 100 %. The gap that is left is in the review's change 7: the columns and the healer make no difference, and by the code a tap already finds the best place for Dragon Flame, so aiming by hand can hardly beat it.
 - **Columns** (`Formation.cs`, `Hero.Standing`, `Hero.Holds`): the first gives 15 defense stacks, the second 15 attack stacks, the third 25 % more mana; the second and third only while a hero stands in a column before them. The numbers are a first guess.
