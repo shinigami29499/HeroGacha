@@ -44,7 +44,7 @@ The sheet is drawn at 2720 px, but these numbers are of the 2576 px view. The fr
 
 ## Bones
 
-Keep the names the game knows: `Cloth_Skirt_<column>_<row>` for the outer skirt, `Cloth_Cloak_<column>_<row>` for the cape, `Hair_tail_0`, `Hair_tail_L/M/R_*`, `Hair_lock_front*`, `Hair_lock_longL/R_*`. New, as on Lielle: `Cloth_SleeveL/R_*`, `Ribbon_neckL/R_*`, `Ribbon_armL/R_*`, `Ribbon_lily_*`. Before building, ask the Motion lead whether the cape may keep its seven columns and whether the open front of the skirt passes the coat check, and send the list.
+Keep these names (`Cloth.cs` reads `Skirt` and `Cloak`, `Sway.cs` the hair): `Cloth_Skirt_<column>_<row>` for the outer skirt, `Cloth_Cloak_<column>_<row>` for the cape, `Hair_tail_0`, `Hair_tail_L/M/R_*`, `Hair_lock_front*`, `Hair_lock_longL/R_*`. New, as on Lielle: `Cloth_SleeveL/R_*`, `Ribbon_neckL/R_*`, `Ribbon_armL/R_*`, `Ribbon_lily_*`. Before building, ask the Motion lead whether the cape may keep its seven columns and whether the open front of the skirt passes the coat check, and send the list.
 
 `save()` writes `build 2` into `bones.txt` for FORM 2. Her moves were made for the old proportions, so Motion has to look at her before she goes to `main`.
 
@@ -54,4 +54,4 @@ Keep the names the game knows: `Cloth_Skirt_<column>_<row>` for the outer skirt,
 - From the camera of the fight the far eye is seen past the middle of the fringe: ends between -45 and 45 degrees below about 1.61 cover it. The Design lead has accepted a partly covered far eye on Severine, but ask again for her.
 - Neighbouring strands of a fringe need at least 6 mm between them, or they cut through each other in steps.
 - The ear lobes made a step in the outline of the cheeks on Severine; `ears_back()` in `make_severine.py` lays them back, but a small step is left. On Nashira hair covers the ears.
-- `Assets/Editor/Setup.cs` and the colours in `Vrm.cs` know Nashira already; do not touch them.
+- **No code knows Nashira yet** (checked on `main` and the 25 newest local branches, 30 December 2026): her files lie in `Assets/Nashira`, but `Setup.cs` has no line like `Heroine("Assets/Nashira", ...)` and there is no fighter for her. That is work for Fight and Motion, not for the Model lead. `Cloth.cs` does know the words `Skirt` and `Cloak`.
