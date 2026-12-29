@@ -39,9 +39,9 @@ def phone(x):
 
 
 # What each finished sound gets so that it is heard clearly: dB around 320 Hz (the mud), dB around 3500 Hz (the edge), dB above 7000 Hz (the air), dB below 130 Hz.
-BLOW, AIR, WARM, SWEET, PLAIN = (-5, 4, 3, -2), (-3, 2, 3, -2), (-6, 3, 4, 0), (-3, 0, 1, 0), (-3, 2, 2, 0)
+BLOW, AIR, WARM, SWEET, PLAIN, HUGE = (-5, 4, 3, -2), (-3, 2, 3, -2), (-6, 3, 4, 0), (-3, 2, 6, 0), (-3, 2, 2, 0), (-6, 9, 8, -5)
 TONE = {**{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot")},
-        **{s: WARM for s in ("CelestiaCall", "CelestiaSanctuary", "LielleGone")}, **{s: SWEET for s in ("CelestiaHeal", "CelestiaReturn", "Victory", "Defeat", "Reward", "LevelUp", "Joined")}}
+        **{s: WARM for s in ("CelestiaCall", "CelestiaSanctuary", "LielleGone")}, **{s: SWEET for s in ("CelestiaHeal", "CelestiaReturn", "Victory", "Defeat", "Reward", "LevelUp", "Joined")}, **{s: HUGE for s in ("CrushLands", "LinSlam", "GiantFalls", "GiantHit", "FoeFalls")}}
 
 
 def tone(x, how):
@@ -60,20 +60,20 @@ def smaller(x, top=.85):
 
 
 def chime(note, length):
-    """A soft bell like a celesta, with a little room around it."""
-    f, t = 440 * 2 ** ((note - 69) / 12), np.arange(int(length * RATE)) / RATE; x = np.zeros(len(t))
-    for part, gain, fade in ((1, 1, .55), (1.003, .5, .55), (2, .22, .3), (3, .09, .18), (4.2, .05, .08)):
-        if f * part < RATE * .45: x += gain * np.sin(2 * np.pi * f * part * t) * np.exp(-t / fade)
-    x *= np.minimum(1, t / .004)
-    room = np.random.default_rng(int(note)).standard_normal(int(.7 * RATE)) * np.exp(-np.arange(int(.7 * RATE)) / (.16 * RATE)); room[:int(.012 * RATE)] = 0; room /= np.sqrt((room * room).sum())
-    n = len(x) + len(room); wet = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(room, n), n)[:len(x)]
-    return x + .22 * wet
+    """A bell for healing, rewards and endings: a recorded hand chime with a recorded harp string (VCSL, CC0; see Tools/music.py), and a little room around it."""
+    import music; from scipy.signal import resample_poly
+    parts = []
+    for kind, g in (("chime", 1.0), ("harp", .8)):
+        y = music.tone(kind, note, length, .5, 0).mean(1)[:int(length * music.RATE)]; y = resample_poly(np.pad(y, (0, max(0, int(length * music.RATE) - len(y)))), RATE, music.RATE); parts.append(g * y / max(np.abs(y).max(), 1e-9))
+    n = min(map(len, parts)); x = parts[0][:n] + parts[1][:n]
+    size = int(.9 * RATE); room = np.random.default_rng(int(note)).standard_normal(size) * np.exp(-np.arange(size) / (.2 * RATE)); room[:int(.012 * RATE)] = 0; room /= np.sqrt((room * room).sum())
+    k = n + size; return x + .3 * np.fft.irfft(np.fft.rfft(x, k) * np.fft.rfft(room, k), k)[:n]
 
 
 # The first instant of a blow, by what strikes: lowest and highest Hz of the noise, how fast it is gone (ms), tones that ring for a moment (Hz), dB against the blow.
 SNAP = {"LinPunch": (1800, 5200, 7, (), -1), "LinKick": (1300, 4200, 10, (), -1), "LinCounter": (1500, 5000, 14, (), -3), "LinSlam": (1200, 5500, 16, (), -1), "DomeHit": (900, 3200, 9, (620,), -2), "DomeBurst": (1500, 6500, 14, (), -3),
         "LielleBlade": (5000, 12500, 6, (4300, 6900), -4), "LiellePierce": (4500, 12000, 8, (3900, 6400), -4), "LielleFall": (4000, 12000, 12, (3500, 5900), -5), "Critical": (2600, 9000, 6, (), 0), "Block": (900, 3000, 8, (), -1), "HeroFalls": (900, 2600, 12, (), -5),
-        "FoeHit": (800, 2600, 9, (), -1), "FoeShotHit": (3000, 9000, 7, (), -4), "GiantHit": (700, 2600, 14, (), -1), "FoeFalls": (900, 2800, 10, (), -4), "CrushLands": (900, 5000, 18, (), 0), "CrushStopped": (2500, 10000, 12, (2900, 4700), -3), "Press": (1100, 3600, 4, (1450,), 1)}
+        "FoeHit": (500, 1700, 9, (), -4), "FoeShotHit": (3000, 9000, 7, (), -4), "GiantHit": (700, 2600, 14, (), -1), "FoeFalls": (900, 2800, 10, (), -4), "CrushLands": (900, 5000, 18, (), 0), "CrushStopped": (2500, 10000, 12, (2900, 4700), -3), "Press": (1100, 3600, 4, (1450,), 1)}
 
 
 def snap(sound, n, which):
@@ -85,7 +85,7 @@ def snap(sound, n, which):
 def strike(mix, sound, which):
     """The blow stands at the very beginning: what swells up before its strongest point is shortened, then the first instant is laid on top."""
     e = np.sqrt(np.convolve(mix * mix, np.ones(96) / 96, "same")); top = int(np.argmax(e[:int(.14 * RATE)])); mix = mix[max(0, top - int(.006 * RATE)):].copy(); go = min(len(mix), int(.004 * RATE)); mix[:go] *= np.linspace(0, 1, go) ** .5
-    first, gain = snap(sound, len(mix), which); return mix + first * gain * np.abs(mix[:int(.05 * RATE)]).max()
+    first, gain = snap(sound, len(mix), which); return mix + first * gain * np.abs(mix).max()
 
 
 def lengths():

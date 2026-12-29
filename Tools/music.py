@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from scipy import fft, signal
 sys.dont_write_bytecode = True
-from hear import lufs, true_peak
+from hear import lufs, phone, true_peak, weigh, windows
 
 ROOT = Path(__file__).resolve().parent.parent
 FROM = Path("D:/AnimeArt/HeroGacha/sound/instruments")
@@ -151,20 +151,36 @@ def parse(piece):
     return head, parts
 
 
+def measure(head):
+    """Beats in a bar, seconds of a beat, samples of the loop. The length is moved by a few samples to one that is quick to work with, and the beat with it."""
+    count = float(head.get("beats", 4)); long = fft.next_fast_len(int(round(int(head["bars"]) * count * 60 / float(head["tempo"]) * RATE))); return count, long / RATE / int(head["bars"]) / count, long
+
+
+LOW = {"bass": 35, "bpluck": 35, "drum": 35, "cellos": 60, "cshort": 60, "piano": 45}
+
+
 def part(job):
-    piece, i = job; head, parts = parse(piece); kind, layer, loud, pan, wet, notes = parts[i]; beat = 60 / float(head["tempo"]); count = float(head.get("beats", 4)); long = int(round(int(head["bars"]) * count * beat * RATE)); extra = int(9 * RATE); out = np.zeros((long + extra, 2)); r = np.random.default_rng(zlib.crc32(f"{piece}{i}{kind}".encode())); loose = float(head.get("loose", .008)); turn = 0
+    piece, i = job; head, parts = parse(piece); kind, layer, loud, pan, wet, notes = parts[i]; count, beat, long = measure(head); extra = int(6 * RATE); out = np.zeros((long + extra, 2), np.float32); r = np.random.default_rng(zlib.crc32(f"{piece}{i}{kind}".encode())); loose = float(head.get("loose", .008)); turn = 0
     for bar, b, names, beats, strength in notes:
         for k, name in enumerate(names):
             t = ((bar - 1) * count + b - 1) * beat + (r.normal(0, loose) if loose else 0) + k * (.012 if kind in ("piano", "harp", "tranh") else 0); s = float(np.clip(strength * r.uniform(.93, 1.07), .02, 1)); x = tone(kind, height(name) if name != "x" else 60, beats * beat, s, turn); turn += 1; at = max(0, int(t * RATE)); x = x[:len(out) - at]; out[at:at + len(x)] += x
-    left, right = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4); mid = out.mean(1, keepdims=True); out = (.55 * out + .45 * mid) * np.array([left, right]) * 1.41 * 10 ** (loud / 20)
-    low = {"bass": 35, "bpluck": 35, "drum": 35, "cellos": 60, "cshort": 60, "piano": 45}.get(kind, 110); out = signal.sosfilt(signal.butter(2, low, "high", fs=RATE, output="sos"), out, axis=0)
-    ring = signal.oaconvolve(out, room(float(head["room"]), float(head.get("bright", 1))), axes=0)[:len(out)]; out = out + wet * ring; loop = out[:long].copy(); loop[:extra] += out[long:]          # what rings past the end lies over the beginning
-    return layer, loop
+    loop = out[:long]; loop[:extra] += out[long:]; f = fft.rfftfreq(long, 1 / RATE); low = LOW.get(kind, 110); loop = fft.irfft(fft.rfft(loop, axis=0) * (1 / np.sqrt(1 + (low / np.maximum(f, .1)) ** 4)).astype(np.float32)[:, None], long, axis=0)          # what rings past the end lies over the beginning
+    left, right = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4); loop = ((.55 * loop + .45 * loop.mean(1, keepdims=True)) * np.array([left, right]) * 1.41 * 10 ** (loud / 20)).astype(np.float32)
+    e = windows(weigh(phone(loop, RATE), RATE), RATE, .4, .2); l = 10 * np.log10(np.maximum(e, 1e-12)); return layer, loop, wet, kind, float(np.median(l[l > l.max() - 15]))
 
 
-def finish(x, target):
-    f = fft.rfftfreq(len(x), 1 / RATE); at = np.log2(np.maximum(f, 1)); bell = lambda c, w: np.exp(-((at - np.log2(c)) / w) ** 2)
-    curve = -2.5 * bell(300, .8) + 1.5 * bell(3000, 1.2) + 3 / (1 + (8000 / np.maximum(f, 1)) ** 4); x = fft.irfft(fft.rfft(x, axis=0) * 10 ** (curve / 20)[:, None], len(x), axis=0); gain = 10 ** ((target - lufs(np.concatenate([x, x[:RATE]]), RATE)) / 20); return x * gain, curve, gain
+def ride(x, share):
+    """Brings quiet and loud stretches nearer to each other, as slowly as a hand on the fader. share: 0 nothing, 1 all the same."""
+    if not share: return np.ones(len(x), np.float32)
+    n = RATE // 2; e = (weigh(x, RATE)[:len(x) // n * n] ** 2).sum(1).reshape(-1, n).mean(1); from scipy.ndimage import gaussian_filter1d
+    l = 10 * np.log10(np.maximum(gaussian_filter1d(e, 5, mode="wrap"), 1e-9)); gain = gaussian_filter1d((l.max() - l) * share, 3, mode="wrap"); at = (np.arange(len(x)) / n) - .5
+    return (10 ** (np.interp(at, np.arange(-1, len(gain) + 1), np.concatenate([gain[-1:], gain, gain[:1]])) / 20)).astype(np.float32)
+
+
+def color(n, air):
+    """Less of the muddy middle, a little more clearness and air."""
+    f = np.maximum(fft.rfftfreq(n, 1 / RATE), 1); at = np.log2(f); bell = lambda c, w: np.exp(-((at - np.log2(c)) / w) ** 2)
+    return (10 ** ((-3 * bell(300, .8) + 2 * bell(3000, 1.2) + air / (1 + (6000 / f) ** 3)) / 20)).astype(np.float32)[:, None]
 
 
 def calm(x, top=.8):
@@ -174,12 +190,15 @@ def calm(x, top=.8):
 
 
 def play(piece, out):
-    head, parts = parse(piece); out.mkdir(parents=True, exist_ok=True); layers = {}
-    with ProcessPoolExecutor(5) as pool:
-        for layer, x in pool.map(part, [(piece, i) for i in range(len(parts))]): layers[layer] = layers.get(layer, 0) + x
-    whole = sum(layers.values()); _, curve, gain = finish(whole, float(head.get("loud", -20)))
-    for name, x in [*layers.items(), (None, whole)]:
-        y = fft.irfft(fft.rfft(x, axis=0) * 10 ** (curve / 20)[:, None], len(x), axis=0) * gain; y = calm(y); path = out / (f"{piece}-{name}.wav" if name else f"{piece}.wav"); sf.write(str(path), y, RATE, subtype="PCM_16"); print(f"{path.name}: {len(y) / RATE:.2f} s, {lufs(y, RATE):.1f} LUFS, peak {true_peak(y):.1f} dB")
+    head, parts = parse(piece); out.mkdir(parents=True, exist_ok=True); dry, send, rows = {}, {}, []; long = measure(head)[2]
+    with ProcessPoolExecutor(6) as pool:
+        for layer, x, wet, kind, loud in pool.map(part, [(piece, i) for i in range(len(parts))]): dry[layer] = dry.get(layer, 0) + x; send[layer] = send.get(layer, 0) + wet * x; rows.append((layer, kind, loud))
+    print("on a phone, dB against the loudest part: " + ", ".join(f"{l} {k} {v - max(r[2] for r in rows):+.0f}" for l, k, v in rows))
+    echo = np.zeros((long, 2), np.float32); r = room(float(head["room"]), float(head.get("bright", 1))); echo[:len(r)] = r; echo = fft.rfft(echo, axis=0, workers=4); shape = color(long, float(head.get("air", 4)))
+    layers = {k: fft.irfft((fft.rfft(dry[k], axis=0, workers=4) + fft.rfft(send[k], axis=0, workers=4) * echo) * shape, long, axis=0, workers=4) for k in dry}; whole = sum(layers.values())
+    hand = ride(whole, float(head.get("even", 0)))[:, None]; gain = 10 ** ((float(head.get("loud", -20)) - lufs(whole * hand, RATE)) / 20)
+    for name, x in [*(layers.items() if len(layers) > 1 else ()), (None, whole)]:
+        y = calm(x * hand * gain); path = out / (f"{piece}-{name}.wav" if name else f"{piece}.wav"); sf.write(str(path), y, RATE, subtype="PCM_16"); print(f"{path.name}: {len(y) / RATE:.2f} s, {lufs(y, RATE):.1f} LUFS, peak {true_peak(y):.1f} dB")
 
 
 if __name__ == "__main__":
