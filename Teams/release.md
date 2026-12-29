@@ -123,10 +123,11 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Release lead | `claude/cleanup` `934d75f9`: measured, not taken into 1.24 | yes |
 | done | Fight | 1.24, READY `d96c8649` | yes |
 | done | Interface | 1.24, READY `9b025c77`, shipped | yes |
-| now | VFX | `bb76f844` for 1.25 | no |
-| next | Motion | Celestia's own body | no |
-| then | Fight | `929e6e48` for 1.25 | no |
+| old | VFX | `bb76f844` for 1.25 | no |
+| old | Motion | Celestia's own body | no |
+| old | Fight | `929e6e48` for 1.25 | no |
 | dropped | Fight | Celestia's own body, `claude/celestia-body`: turned down by the owner | yes |
+| now | Fight | 1.26: `claude/stacks` with the sounds of `claude/sound`; one full turn, about 25 to 30 minutes, cost measured last; they name the commit and start | no |
 
 ## Known WRONG lines
 
