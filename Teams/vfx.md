@@ -17,6 +17,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Learned: closed clouds of smoke looked like pebbles or petals, plain noise in the wave like ice. Long streams with threads along their way are what reads as water and as smoke.
 - See it: `lit` in the simulator with `weighs`, `closes`, `alone skill`, `alone ultimate` (`twin=<model>` shows the other sister too), then `spirit.py`. Films: `D:\AnimeArt\HeroGacha\work\vfx-evamor-skills`.
 - Joined with the Motion lead's `claude/celestia-stance` (29 December 2026, 15:00), where four of these skills still showed Lin's fire: here none does. Changed after looking at their Unity films: no coloured copies of the body for Eva and Mor (`Fx.Shade`; Eva's looked cold green, the colour of the Unquiet), the wake of her sword is made of threads instead of one smooth sheet, and a sister who is revived gets a stream in her own colour. These three are seen in the browser or compiled only.
+- Cost, for the turn after 1.27: `bash Tools/measure.sh evamor "fight evamor" 90`, then the same with `"fight evamor nospirit"`, and both again with `crowd` in place of `fight`. `nospirit` plays the same fight without drawing her weapons and skills, so the difference is their cost (the line `same fight` must be equal). Compiled, not run yet.
 - Open: Unity turn; the hit marks of both; whether the ring marker (`Areas`) and the whirl of Last Snow sit well together.
 
 ## Evamor's weapons are light and smoke (29 December 2026, 13:20), branch `claude/vfx-evamor-weapons`, for 1.27

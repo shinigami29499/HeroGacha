@@ -21,9 +21,13 @@ public class SpiritDraw : MonoBehaviour
     /// <summary>The weapons on these bones are drawn here from now on.</summary>
     public static void Take(params Transform[] bones) { if (!Application.isPlaying || !Ready()) return; foreach (var b in bones) if (b) foreach (var r in b.GetComponentsInChildren<MeshRenderer>(true)) r.enabled = false; }
 
+    /// <summary>Only for checks (PerfCheck): everything goes on, but nothing of it is drawn.</summary>
+    public static bool Hidden;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() => Hidden = false;
+
     void LateUpdate()
     {
-        if (!skin) return; int n = Spirits.Lay(Time.time % 300, Time.deltaTime, FollowCam.Near); shows.enabled = n > 0; if (n == 0) return;
+        if (!skin) return; int n = Spirits.Lay(Time.time % 300, Time.deltaTime, FollowCam.Near); shows.enabled = n > 0 && !Hidden; if (!shows.enabled) return;
         mesh.SetVertexBufferData(Spirits.Points, 0, 0, Spirits.Count, 0, Quiet); mesh.SetIndexBufferData(Spirits.Order, 0, 0, n, Quiet); int k = Spirits.Split; mesh.SetSubMesh(0, new SubMeshDescriptor(0, art ? k : 0) { vertexCount = Spirits.Count, bounds = Everywhere }, Quiet); mesh.SetSubMesh(1, new SubMeshDescriptor(k, n - k) { vertexCount = Spirits.Count, bounds = Everywhere }, Quiet);
     }
 }
