@@ -15,7 +15,7 @@ Checked against `claude/interface-lead-4` `68556c7f` and the pictures in `D:\Ani
 
 ## Volume labels (sent to the Interface lead, 29 December)
 
-For `claude/sound-surroundings`, which is not in 1.26.2: `set.surround` = Background sounds, `set.volume` = Main volume. The release that ships it needs a patch line for the new sounds.
+For `claude/sound-surroundings`, which is not in 1.26.2: `set.surround` = Background sounds, `set.volume` = Main volume. For `claude/interface-music-row`: `set.music` = Music. The release that ships it needs a patch line for the new sounds.
 
 ## Patch lines of 1.26.1, sent to the Release lead (29 December)
 
