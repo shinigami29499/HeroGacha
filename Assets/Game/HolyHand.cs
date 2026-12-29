@@ -1,9 +1,10 @@
 using UnityEngine;
 
-/// <summary>Celestia's light at the hand that strikes, in place of the fire every other key-pose blow draws (owner: soft, hopeful, white light; 28 December 2026 it read as a flame).</summary>
+/// <summary>Celestia's light where her spell leaves, in place of the fire every other key-pose blow draws (owner: soft, hopeful, white light; 28 December 2026 it read as a flame).
+/// One source only (owner, 29 December 2026: "u don't throw both like that"): the head of her staff. Without a staff, the hand that strikes.</summary>
 public partial class Hero
 {
-    protected override bool Shines(Transform limb) { if (Armed) return true; if (!Healer) return false; Holy.Glint(this, limb); return true; }
+    protected override bool Shines(Transform limb) { if (Armed) return true; if (!Healer) return false; Holy.Glint(this, Holy.Head(this, limb)); return true; }
 }
 
 public static partial class HolyArt
