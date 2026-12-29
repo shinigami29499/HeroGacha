@@ -130,12 +130,15 @@ def make(job):
         size = int(3 * ECHO[sound] * RATE); air = np.random.default_rng(int(name[-1])).standard_normal(size) * np.exp(-np.arange(size) / (ECHO[sound] * RATE)); air[:int(.02 * RATE)] = 0; air /= np.sqrt((air * air).sum())
         k = len(mix) + size; end = min(k, int(most * RATE)); mix = np.pad(mix, (0, k - len(mix))) + .35 * np.fft.irfft(np.fft.rfft(mix, k) * np.fft.rfft(air, k), k); mix = mix[:end]
     mix = tone(mix, TONE.get(sound, PLAIN)); mix /= np.abs(mix).max()
+    if sound in BLOWS: drive = 3.0 if sound == "FoeHit" else 1.8; mix = np.tanh(drive * mix) / np.tanh(drive)          # gently pressed: a blow is then as loud as the others without a higher peak
     if loud(phone(mix)) < loud(mix) - 3:          # a deep blow gets overtones of its lowest part only, so that a phone can play it and the rest stays clean
         f = np.fft.rfftfreq(len(mix), 1 / RATE); low = np.fft.irfft(np.fft.rfft(mix) / (1 + (f / 180) ** 4), len(mix)); over = np.tanh(3.5 * low / max(np.abs(low).max(), 1e-9))
         over = np.fft.irfft(np.fft.rfft(over) * np.clip((f - 150) / 100, 0, 1) / (1 + (f / 900) ** 4), len(mix)); mix = mix + .7 * over; mix /= np.abs(mix).max()
     for _ in range(5): mix = smaller(mix * 10 ** (min(6, LOUD - loud(phone(mix))) / 20))          # turning peaks down costs loudness, so it is asked for again
     if sound in RISES: mix *= 10 ** (np.linspace(RISES[sound], 0, len(mix)) / 20); mix *= 10 ** ((LOUD - loud(phone(mix))) / 20); mix = smaller(mix)          # it grows until the blow
     go = int(ATTACK[sound] * RATE) if sound in ATTACK else min(48, len(mix) // 8); mix[:go] *= np.linspace(0, 1, go); end = 960 if sound in RISES else min(int(.35 * len(mix)), int(.4 * RATE)); mix[-end:] *= np.cos(np.linspace(0, np.pi / 2, end)) ** 2
+    from scipy.signal import resample_poly
+    mix *= min(1, .885 / np.abs(resample_poly(mix, 4, 1)).max())          # the peak between the samples too stays 1 dB below the top
     with wave.open(str(OUT / f"{name}.wav"), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes((mix * 32767).astype("<i2").tobytes())
     return (f"{name}: {len(mix) / RATE:.2f} s, peak {20 * np.log10(np.abs(mix).max()):.1f} dB")
 

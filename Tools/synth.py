@@ -180,9 +180,9 @@ VOICE = {
     "WolfHowl": (0, lambda r, p: [(flutter(sweep(r, 200, 500, 2.4, .6), 7, .4), -15, 0)]),
     # The angel: steel, wings and bells.
     "AngelLeap": (-5, lambda r, p: [(sweep(r, 300, 2600, 1.0, .8, "rise"), -5, 0), (notes(r, "bell", (587, 880), .25, 800), -11, .2)]),
-    "AngelSlam": (-3, lambda r, p: [(contact(r, 1500, 6000, 16), -3, 0), (thump(125 * p, 36, 650), 0, 0), (ring(r, "bell", 294 * p, 1200), -7, 0), (crumble(r, .9, 500, 2200, 20), -11, .06)]),
+    "AngelSlam": (-3, lambda r, p: [(contact(r, 1500, 6000, 16), -3, 0), (thump(150 * p, 55, 420), -5, 0), (body(r, 500, 2200, 220), -2, 0), (ring(r, "bell", 392 * p, 1200), -5, 0), (crumble(r, .9, 500, 2200, 20), -11, .06)]),
     "AngelSpear": (-4, lambda r, p: [(contact(r, 2800, 7500, 6), -3, 0), (ring(r, "steel", 960 * p, 170), -7, 0), (thump(175 * p, 78, 70), -6, 0), (ring(r, "bell", 1175 * p, 200), -14, 0)]),
-    "AngelBash": (-3, lambda r, p: [(contact(r, 1400, 5000, 10), -3, 0), (ring(r, "steel", 390 * p, 420), -4, 0), (thump(140 * p, 52, 200), -2, 0)]),
+    "AngelBash": (-3, lambda r, p: [(contact(r, 1400, 5000, 10), -3, 0), (ring(r, "steel", 390 * p, 420), -3, 0), (thump(165 * p, 75, 150), -6, 0), (body(r, 350, 1400, 90), -6, 0)]),
     "AngelCone": (-5, lambda r, p: [(sweep(r, 700 * p, 3000 * p, .4, .7), -3, 0), (ring(r, "bell", 784 * p, 400, 40), -12, .08)]),
     "AngelSwap": (-6, lambda r, p: [(notes(r, "bell", (659, 988, 1319), .09, 600), -6, 0), (sweep(r, 800, 3200, .6, .6), -10, 0)]),
     "AngelShot": (-8, lambda r, p: [(pluck(r, 392 * p, 160, .3), -5, 0), (ring(r, "glass", 1480 * p, 200, 3), -8, 0), (sweep(r, 1600, 3600, .18, .5), -11, 0)]),
@@ -190,7 +190,7 @@ VOICE = {
     "AngelBeam": (-6, lambda r, p: [(notes(r, "bell", (784 * p, 1175 * p), .02, 800), -7, 0), (sweep(r, 900, 3000, .8, .6), -4, 0), (thump(110, 60, 300), -10, 0)]),
     "AngelRain": (-6, lambda r, p: [(notes(r, "glass", (1568 * p, 1319 * p, 1760 * p, 1175 * p, 1480 * p, 1047 * p, 1661 * p), .13, 350), -6, 0), (crumble(r, 1.2, 1500, 4500, 24), -9, .05)]),
     "AngelHeaven": (-4, lambda r, p: [(notes(r, "bell", (294, 440, 587, 740, 880), .07, 2200), -6, 0), (sweep(r, 300, 3400, 1.4, .8, "rise"), -9, 0), (thump(100, 45, 900), -7, 0)]),
-    "AngelFall": (-3, lambda r, p: [(sweep(r, 3800, 600, .12, .6, "fall"), -9, 0), (contact(r, 2500, 8000, 14), -3, 0), (thump(115 * p, 32, 800), 0, 0), (ring(r, "bell", 440 * p, 1500), -7, 0), (crumble(r, 1.1, 700, 3200, 28), -9, .05)]),
+    "AngelFall": (-3, lambda r, p: [(sweep(r, 3800, 600, .12, .6, "fall"), -9, 0), (contact(r, 2500, 8000, 14), -3, 0), (thump(140 * p, 50, 500), -5, 0), (body(r, 300, 1700, 240), -4, 0), (ring(r, "bell", 440 * p, 1500), -6, 0), (crumble(r, 1.1, 700, 3200, 28), -9, .05)]),
 }
 
 
