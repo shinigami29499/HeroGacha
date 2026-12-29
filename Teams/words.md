@@ -2,6 +2,21 @@
 
 Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
 
+## Patch lines of 1.26.2, sent to the Release lead (29 December)
+
+Checked against `claude/interface-lead-4` `68556c7f` and the pictures in `D:\AnimeArt\HeroGacha\interface\small\after`; not seen on a phone.
+
+## Screens (heading in the notes)
+- Text, buttons and bars are now smaller, in menus and in fights, so you see more of the picture.
+- Story: the talks now take place in a temple court with lanterns, and the text box is gone.
+- Hero page: every hero now stands in the same place, and you see her whole card picture.
+- Victory and defeat: the white board is gone, and your hero now stands in the temple court.
+- Title screen: the painted view from the home screen now lies behind the heroes.
+
+## Volume labels (sent to the Interface lead, 29 December)
+
+For `claude/sound-surroundings`, which is not in 1.26.2: `set.surround` = Background sounds, `set.volume` = Main volume. The release that ships it needs a patch line for the new sounds.
+
 ## Patch lines of 1.26.1, sent to the Release lead (29 December)
 
 The six lines of 1.26 are in `notes.txt` on `main` word for word (checked).
