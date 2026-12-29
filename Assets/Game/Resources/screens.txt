@@ -136,7 +136,8 @@ update.wait = You can keep playing.
 
 set.sound.head = Sound and vibration
 set.sound = Sound
-set.volume = Volume
+set.volume = Main volume
+set.surround = Background sounds
 set.vibration = Vibration
 
 hint.story = Start here. Read a chapter, then win its fight to open the next one.

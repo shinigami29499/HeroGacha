@@ -9,7 +9,16 @@ public partial class Hud
     enum Phase { None, Ready, Wait, Mana, Down }
     /// <summary>One skill as a square.</summary>
     class Slot { public Slab art, line, run; public Veil veil; public Figure wait; public Phase phase; public bool auto, great; public int shown = -1; }
-    class Block { public Hero who; public RectTransform at; public Slab face, strip, life, late, mana, line; public Toll toll; public Sheen sheen; public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
+    /// <summary>The health of one body: the whole bar, or one half of it for a hero of two bodies.</summary>
+    class Part_
+    {
+        public Hero who; public Slab life, late; public Toll toll; public Sheen sheen;
+        public void Show(float dt) { float now = who.Health / who.maxHealth; life.Fill = now; toll.Show(who, now, dt); late.Fill = late.Fill < now ? now : Mathf.MoveTowards(late.Fill, now, dt * .5f); sheen.Show(who, dt); }
+    }
+    /// <summary>One face on the card with its strip; grey while she is down.</summary>
+    class Look_ { public Hero who; public Slab face, strip; public Color own; public bool stands = true; }
+    /// <summary>home: the place in the team. who: the one the block shows now, for a hero of two bodies the one who stands; kit: what she can do now, which changes when one of the two falls or comes back.</summary>
+    class Block { public Hero home, who; public Kit kit; public RectTransform at; public Slab mana, line; public readonly List<Part_> parts = new(); public readonly List<Look_> looks = new(); public Ward ward; public Slab grip; public RectTransform area; public Slab touch; public Figure health, magic; public Text most, fallen; public Badges signs; public Slot skill, great; public bool leads = true, stands = true; public int hp = -1, mp = -1; }
     /// <summary>The end of a health bar that burn will still take, in its own colour. What stays in the colour of the bar is the health that will be left. It grows softly and shrinks with the damage.</summary>
     class Toll
     {
@@ -66,31 +75,55 @@ public partial class Hud
     }
 
     RectTransform row; readonly List<Block> blocks = new(); static readonly int TurnId = Shader.PropertyToID("_Turn"); const float Lap = 2.4f;          // seconds for the light to run once around a square
-    const float Face_ = 106, Stripe = 8, Wide_ = 354, High = 172, Side = 114, Pict = 106, Between = 28, Under_ = 24, Over = 50;          // the card of the hero, its strip in the colour of the element, a block, where the bars begin, a square, the room between two squares (the finger has it), below the row (the finger has it too), how far above the block its signs begin
+    const float Gap_ = 16, Face_ = 106, Stripe = 8, Wide_ = 354, High = 172, Side = 114, Pict = 106, Between = 28, Under_ = 24, Over = 50;          // the card of the hero, its strip in the colour of the element, a block, where the bars begin, a square, the room between two squares (the finger has it), below the row (the finger has it too), how far above the block its signs begin
 
-    /// <summary>Five blocks along the lower edge. Each holds all that belongs to one hero.</summary>
+    /// <summary>Five blocks along the lower edge. Each holds all that belongs to one hero, also to one of two bodies: the second body has no block of its own.</summary>
     void Blocks()
     {
-        const float w = Wide_, high = High, gap = 16, fw = Face_, right = Side, rest = w - right; int n = Hero.Team.Count; row = Box(fight, new Vector2(.5f, 0), 0, Under_, n * w + (n - 1) * gap, high, new Vector2(.5f, 0)); places["row"] = row;
-        for (int i = 0; i < n; i++)
+        const float w = Wide_, high = High; var team = Hero.Team.FindAll(h => h.half != Hero.Half.Mor); int n = team.Count; row = Box(fight, new Vector2(.5f, 0), 0, Under_, n * w + (n - 1) * Gap_, high, new Vector2(.5f, 0)); places["row"] = row; for (int i = 0; i < n; i++) blocks.Add(Built(team[i], i));
+    }
+
+    /// <summary>The block of this place, built anew when one of two bodies has fallen or come back: her skills, her bar and her full health are other ones then.</summary>
+    Block Current(Block b, int i)
+    {
+        if (!b.home) return b; var now = b.home.Standing_; if (now == b.who && now.Kit == b.kit) return b;
+        Hush(); float y = b.at.anchoredPosition.y; Destroy(b.at.gameObject); var fresh = Built(b.home, i); fresh.at.anchoredPosition = new Vector2(fresh.at.anchoredPosition.x, y); return fresh;
+    }
+
+    Block Built(Hero home, int i)
+    {
+        const float w = Wide_, high = High, fw = Face_, right = Side, rest = w - right;
         {
-            var h = Hero.Team[i]; var b = new Block { who = h }; blocks.Add(b); b.at = At(row, i * (w + gap), 0, w, high); var e = Element(h.Kit); Color own = e.sign switch { "light" => new(1, .87f, .54f), "water" => new(.46f, .76f, 1), _ => new(1, .54f, .17f) };
+            var h = home.Standing_; var b = new Block { home = home, who = h, kit = h.Kit }; b.at = At(row, i * (w + Gap_), 0, w, high); var e = Element(h.Kit); Color own = e.sign switch { "light" => new(1, .87f, .54f), "water" => new(.46f, .76f, 1), _ => new(1, .54f, .17f) };
             // Owner, 28 December 2026, after a picture: an upright card with nothing but the face, close up, every head as large and every eye as high as the next one's (Tools/cards.py cuts them so), and down its left side a strip in the colour of the element.
-            var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; Flat(At(face, -2, 4, fw, high), A(Night, .5f)).Round(3).Soft(10); var look = Portrait(h.Kit, i, (fw - Stripe) / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Foot(new Color(.10f, .04f, .07f));
-            b.face = Draw(At(face, Stripe, 0, fw - Stripe, high), look, Color.white); b.strip = Flat(At(face, 0, 0, Stripe, high), e.strip);
-            b.line = Flat(At(face, -3, -3, fw + 6, high + 6), White).Round(4); b.line.line = 3; b.fallen = Word(At(face, Stripe, 67, fw - Stripe, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
-            b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(h.maxHealth), 18, Dim); b.magic = Number(At(b.at, w - 80, 3, 80, 22), "", Sky, 1);
-            Flat(At(b.at, right, 30, rest, 13), A(Night, .92f)); b.late = Flat(At(b.at, right, 30, rest, 13), new Color(1, .42f, .36f)); b.life = Shaded(Flat(At(b.at, right, 30, rest, 13), White), Healthy); b.toll = Segments(b.at, right, 30, rest, 13); b.sheen = Sheened(b.at, right, 30, rest, 13);
+            var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; Flat(At(face, -2, 4, fw, high), A(Night, .5f)).Round(3).Soft(10);
+            if (home.half == Hero.Half.None)
+            {
+                var look = Portrait(h.Kit, i, (fw - Stripe) / high); if (look.old) Flat(At(face, 0, 0, fw, high), new Color(.46f, .15f, .13f)).Foot(new Color(.10f, .04f, .07f));
+                b.looks.Add(new Look_ { who = h, face = Draw(At(face, Stripe, 0, fw - Stripe, high), look, Color.white), strip = Flat(At(face, 0, 0, Stripe, high), e.strip), own = e.strip });
+            }
+            else for (int k = 0; k < 2; k++)          // two bodies: both faces in one card, Eva above with a black strip, Mor below with a white one (Teams/confirmed/twins.md)
+            {
+                var one_ = k == 0 ? home : home.Twin; var tone = k == 0 ? new Color(.11f, .10f, .13f) : new Color(.93f, .93f, .97f); if (!one_) continue;
+                b.looks.Add(new Look_ { who = one_, face = Draw(At(face, Stripe, k * high / 2, fw - Stripe, high / 2), Sister(k == 0), Color.white), strip = Flat(At(face, 0, k * high / 2, Stripe, high / 2), tone), own = tone });
+            }
+            b.line = Flat(At(face, -3, -3, fw + 6, high + 6), White).Round(4); b.line.line = 3; b.fallen = Word(At(face, Stripe, 67, fw - Stripe, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One); float full = h.Joined ? h.maxHealth + h.Twin.maxHealth : h.maxHealth;
+            b.health = Number(At(b.at, right, 1, 90, 24), "", White); b.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(full), 18, Dim); b.magic = Number(At(b.at, w - 80, 3, 80, 22), "", Sky, 1);
+            if (h.Joined) { const float half = (rest - 6) / 2; Bar_(home, right, half); Bar_(home.Twin, right + half + 6, half); } else Bar_(h, right, rest);          // two halves with a gap between them: Eva's at the left, Mor's at the right
+            void Bar_(Hero who, float x, float wide)
+            {
+                Flat(At(b.at, x, 30, wide, 13), A(Night, .92f)); var p = new Part_ { who = who, late = Flat(At(b.at, x, 30, wide, 13), new Color(1, .42f, .36f)), life = Shaded(Flat(At(b.at, x, 30, wide, 13), White), Healthy), toll = Segments(b.at, x, 30, wide, 13), sheen = Sheened(b.at, x, 30, wide, 13) }; b.parts.Add(p);
+            }
             Flat(At(b.at, right, 45, rest, 6), A(Night, .92f)); b.mana = Shaded(Flat(At(b.at, right, 45, rest, 6), White), Manaful);
             // Under the mana, in the free gap above the skills. The finger may miss it a little: the whole field of bars counts while it stands.
             b.ward = Warded(b.at, right, 55, rest, 7); var field = At(b.at, right - 4, 24, rest + 8, 41); places["barrier" + i] = field; b.grip = Flat(field, Clear); OnHold(b.grip, null, p => { if (p is { } at) Tell(Spot_(field), at, Walled.name, Cell("dome"), Plated, Walled.text, h.Kit, "", () => Mathf.CeilToInt(h.Barrier) + " / " + Mathf.RoundToInt(h.BarrierFull)); else Hush(); }); b.grip.raycastTarget = false;
             b.signs = Signs(At(b.at, 0, -Over, w, 40), 40, 7); b.area = At(b.at, -4, -Over - 8, w + 4, 54); places["signs" + i] = b.area; b.touch = Flat(b.area, Clear); OnHold(b.touch, null, p => Told(b, p)); b.touch.raycastTarget = false;
-            b.skill = Square_(b, right, h.Kit.Active, "skill" + i, own, h.Kit.Active.auto ? null : h.AskSkill); b.great = Square_(b, right + Pict + Between, h.Kit.Ultimate, "great" + i, own, () => Greatly(h));
+            b.skill = Square_(b, right, h.Kit.Active, "skill" + i, own, h.Kit.Active.auto ? null : h.AskSkill); b.great = Square_(b, right + Pict + Between, h.Kit.Ultimate, "great" + i, own, () => Greatly(h)); return b;
         }
         Slot Square_(Block b, float x, Skill s, string name, Color own, Action act)
         {
             const float d = Pict, round = 7; var r = At(b.at, x, High - d, d, d); places[name] = r; var k = new Slot { great = s == b.who.Kit.Ultimate, auto = s.auto };
-            k.art = Draw(At(r, 0, 0, d, d), Small(b.who.Kit, s, 1), Color.white).Round(round); k.veil = At(r, 0, 0, d, d).gameObject.AddComponent<Veil>(); k.veil.picture = icons; k.veil.blank = Cell("").center; k.veil.raycastTarget = false; k.line = Flat(At(r, 0, 0, d, d), White).Round(round).Line(2);
+            var pictured = Whom_(b.who.Kit) == 0 ? Kit.Of(Job.Supporter) : b.who.Kit; if (b.home.half == Hero.Half.None || Fight(pictured)) k.art = Draw(At(r, 0, 0, d, d), Small(pictured, s, 1), Color.white).Round(round); else { Flat(At(r, 0, 0, d, d), new Color(.20f, .18f, .27f)).Foot(new Color(.07f, .06f, .10f)).Round(round); k.art = Sign(At(r, 22, 22, d - 44, d - 44), s.icon, Color.white); } k.veil = At(r, 0, 0, d, d).gameObject.AddComponent<Veil>(); k.veil.picture = icons; k.veil.blank = Cell("").center; k.veil.raycastTarget = false; k.line = Flat(At(r, 0, 0, d, d), White).Round(round).Line(2);          // what a sister can do alone has no picture yet: its sign, never the picture of another hero
             if (k.auto) { k.run = Flat(At(r, -2, -2, d + 4, d + 4), Fire).Round(9).Line(3).Soft(4); k.run.run = true; k.run.enabled = false; }
             k.wait = Number(At(r, 0, d * .27f, d, d * .46f), "", White, .5f);
             float left = k.great ? Between / 2 : right - Face_; OnHold(Flat(At(r, -left, 0, left + d + Between / 2, d + Under_), Clear), act, p => { if (p is { } at) Tell(Spot_(r), at, s.name, Cell(s.icon), own, s.text, b.who.Kit, k.great ? "100 mana" : b.who.Kit.rest.ToString("0.#") + " s", null); else Hush(); }); if (k.great) { var tap = r.GetChild(r.childCount - 1).GetComponent<Tap>(); tap.aim = (at, reads, already) => Drawn_(b.who, at, reads, already); tap.loose = at => Loose(b.who, at); } return k;
@@ -103,11 +136,12 @@ public partial class Hud
 
     void Live(Block b, bool leads, float dt)
     {
-        var h = b.who; if (!h) return; float life = h.Health / h.maxHealth; b.life.Fill = life; b.toll.Show(h, life, dt); b.late.Fill = b.late.Fill < life ? life : Mathf.MoveTowards(b.late.Fill, life, dt * .5f); b.mana.Fill = h.Power; b.ward.Show(h, dt); b.sheen.Show(h, dt); bool walled = h.Guarding && h.BarrierFull > 0; if (b.grip.raycastTarget != walled) b.grip.raycastTarget = walled;
-        int hp = Mathf.CeilToInt(h.Health), mp = Mathf.FloorToInt(h.Power * 100 + .01f); if (hp != b.hp) { b.hp = hp; b.health.Text = hp.ToString(); b.health.color = life < .3f && h.Alive ? new Color(1, .45f, .40f) : White; b.most.rectTransform.anchoredPosition = new Vector2(Side + 15.9f * b.health.Text.Length + 5, -4); } if (mp != b.mp) { b.mp = mp; b.magic.Text = mp.ToString(); }
+        var h = b.who; if (!h) return; float has = 0, whole = 0; foreach (var p_ in b.parts) { if (!p_.who) return; p_.Show(dt); has += p_.who.Health; whole += p_.who.maxHealth; } float life = has / whole; b.mana.Fill = h.Power; b.ward.Show(h, dt); bool walled = h.Guarding && h.BarrierFull > 0; if (b.grip.raycastTarget != walled) b.grip.raycastTarget = walled;
+        int hp = Mathf.CeilToInt(has), mp = Mathf.FloorToInt(h.Power * 100 + .01f); if (hp != b.hp) { b.hp = hp; b.health.Text = hp.ToString(); b.health.color = life < .3f && h.Alive ? new Color(1, .45f, .40f) : White; b.most.rectTransform.anchoredPosition = new Vector2(Side + 15.9f * b.health.Text.Length + 5, -4); } if (mp != b.mp) { b.mp = mp; b.magic.Text = mp.ToString(); }
         // The leader has a white edge and stands a little higher, the others have none. Last Ember has its sign and does not colour the edge. Never a glow (owner, 27 December 2026).
         if (leads != b.leads) { b.leads = leads; b.line.enabled = leads; } var p = b.at.anchoredPosition; float y = Mathf.Lerp(p.y, leads ? 12 : 0, 1 - Mathf.Exp(-14 * dt)); if (Mathf.Abs(y - p.y) > .05f) b.at.anchoredPosition = new Vector2(p.x, y);
-        if (h.Alive != b.stands) { b.stands = h.Alive; b.fallen.enabled = !h.Alive; b.face.Grey(h.Alive ? 0 : 1); b.face.color = h.Alive ? Color.white : new Color(.42f, .42f, .44f); b.strip.color = h.Alive ? Element(h.Kit).strip : new Color(.35f, .35f, .37f); }
+        if (h.Alive != b.stands) { b.stands = h.Alive; b.fallen.enabled = !h.Alive; }
+        foreach (var l in b.looks) if (l.who && l.who.Alive != l.stands) { l.stands = l.who.Alive; l.face.Grey(l.stands ? 0 : 1); l.face.color = l.stands ? Color.white : new Color(.42f, .42f, .44f); l.strip.color = l.stands ? l.own : new Color(.35f, .35f, .37f); }
         // Only where signs are a finger is caught; beside them it reaches what lies below.
         Gather(h, b.signs, false); var all = b.signs.spots; float end = all.Count == 0 ? 0 : all[^1].at.xMax + 8; if (b.touch.raycastTarget != end > 0) b.touch.raycastTarget = end > 0; if (end > 0 && b.area.sizeDelta.x != end) b.area.sizeDelta = new Vector2(end, 54);
         Paint(b.skill, !h.Alive ? Phase.Down : h.Wait > 0 ? Phase.Wait : Phase.Ready, h.Wait / h.Kit.rest, h.Wait); Paint(b.great, !h.Alive ? Phase.Down : h.Ready && !h.Casting ? Phase.Ready : Phase.Mana, h.Power, 0);
