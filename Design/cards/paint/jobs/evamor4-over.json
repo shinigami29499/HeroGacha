@@ -12,5 +12,19 @@
   ],
   "prompt": "2girls, sisters, original, adult women, small heads, slender, assassin with very long black hair, red eyes, black scarf, leather straps, belts, black coat, crouching, dual wielding two long glowing white spirit swords, younger sister spirit ranger with very long silver white hair, many white ribbons in hair, violet eyes, white porcelain half mask over one eye, black flame marking on mask, white capelet, drawing a longbow made of black smoke, arrow of white light, white spirit flame, spirit taking human form, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, plain gray violet background, cowboy shot",
   "negative": "chibi, big head, child, loli, thick outlines, painterly, large breasts, glossy, black background, wings, halo, animal ears, skull, monster, full face mask, 1girl, 3girls, extra arms, extra hands, extra bow, gown"
+ },
+ {
+  "name": "passive",
+  "start": "passive",
+  "much": [
+   0.45,
+   0.6
+  ],
+  "seeds": [
+   24,
+   7
+  ],
+  "prompt": "no humans, game skill icon, emblem, single glowing cut crystal gem, eight pointed silver star, silver ring, engraved metal, soft white light, floating light motes, centered, symmetrical, flat color, thin lineart, anime coloring, dark slate blue background, dark clouds",
+  "negative": "1girl, person, hands, feet, face, body, gold, red, orange, purple, green, text, letters, frame, border"
  }
 ]
