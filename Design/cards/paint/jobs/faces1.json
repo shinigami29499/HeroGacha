@@ -1,0 +1,115 @@
+[
+ {
+  "name": "fc-glad",
+  "picture": "celestia.png",
+  "box": [
+   400,
+   330,
+   905,
+   835
+  ],
+  "much": [
+   0.5,
+   0.6
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold background, portrait, close-up, happy, closed eyes, open mouth, laughing smile, blush, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff, tears"
+ },
+ {
+  "name": "fc-calm",
+  "picture": "celestia.png",
+  "box": [
+   400,
+   330,
+   905,
+   835
+  ],
+  "much": [
+   0.3
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold background, portrait, close-up, gentle smile, closed mouth, open eyes, looking at viewer, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff, open mouth"
+ },
+ {
+  "name": "fc-worry",
+  "picture": "celestia.png",
+  "box": [
+   400,
+   330,
+   905,
+   835
+  ],
+  "much": [
+   0.5,
+   0.6
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold background, portrait, close-up, worried, sad eyebrows, raised eyebrows, parted lips, anxious, open eyes, looking at viewer, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff, smile, tears"
+ },
+ {
+  "name": "fl-glad",
+  "picture": "lielle.png",
+  "box": [
+   600,
+   380,
+   1190,
+   970
+  ],
+  "much": [
+   0.5,
+   0.6
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, portrait, close-up, happy, eyes closed, open mouth, laughing smile, blush, hand near mouth, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, holding sword, tears"
+ },
+ {
+  "name": "fl-calm",
+  "picture": "lielle.png",
+  "box": [
+   600,
+   380,
+   1190,
+   970
+  ],
+  "much": [
+   0.6,
+   0.7
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, portrait, close-up, open eyes, blue eyes, looking at viewer, gentle smile, closed mouth, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, holding sword, closed eyes, open mouth"
+ },
+ {
+  "name": "fl-cold",
+  "picture": "lielle.png",
+  "box": [
+   600,
+   380,
+   1190,
+   970
+  ],
+  "much": [
+   0.6,
+   0.7
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, portrait, close-up, open eyes, blue eyes, half-closed eyes, narrowed eyes, cold stare, looking at viewer, faint smirk, closed mouth, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, holding sword, closed eyes, open mouth, happy"
+ }
+]

@@ -17,15 +17,17 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "Assets/UI/Resources/Cards"
+# Since 29 December 2026 the head of every new card sits on the same mark (Design/cards/RULE.md), so the same two areas serve every hero.
+MARK_FACE, MARK_EYES = ("card", (257, 128, 206, 308)), ("card", (220, 212, 280, 103))
 HEROES = {
     "lin": dict(          # her 5:7 card ("card"), 720 x 1008: one face and one band of the eyes for all five places
         faces=[("card", (226, 166, 193, 289))], eyes=[("card", (183, 249, 280, 103))], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936),
         cards=[("rising-square", (0, 0, 512, 512)), ("dome-square", (0, 0, 512, 512)), ("ember-square", (0, 0, 512, 512)), ("dragon-square", (0, 0, 512, 512))], ultimate=("dragon-square", (92, 0, 344, 512))),
     "lielle": dict(       # her 5:7 card, as Lin's
-        faces=[("card", (242, 104, 192, 288))], eyes=[("card", (201, 186, 290, 107))], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936),
+        faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(668, 936),
         cards=[("water-square", (0, 0, 512, 512)), ("current-square", (0, 0, 512, 512)), ("trust-square", (0, 0, 512, 512)), ("smile-square", (0, 0, 512, 512))], ultimate=("smile-square", (62, 0, 344, 512))),
-    "celeste": dict(      # her 5:7 card, the version the owner picked (B): one face and one band of the eyes for all five places, as Lin's
-        faces=[("card", (259, 91, 214, 319))], eyes=[("card", (225, 186, 280, 103))],
+    "celeste": dict(      # her 5:7 card
+        faces=[MARK_FACE], eyes=[MARK_EYES],
         ultimate=("return-square", (104, 0, 344, 512)),
         portrait=("card", (0, 0, 720, 1008)), shape=(668, 936), cards=[("third-square", (0, 0, 512, 512)), ("sanctuary-square", (0, 0, 512, 512)), ("vow-square", (0, 0, 512, 512)), ("return-square", (0, 0, 512, 512))]),
 }
