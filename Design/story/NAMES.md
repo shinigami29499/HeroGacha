@@ -78,13 +78,13 @@ Final, 29 December 2026. The owner left the choice to the coordinator ("she is a
 | **Hesper** (HES-per) | The evening star, the first light of every night | No hero of a known video game found. It is close to Vesper, which many games use |
 | **Syrma** (SEER-ma) | A real star; the name means the train of a robe, like her long coat | No game hero found |
 
-We pick Nashira because everyone takes her for bad news, and her name says the opposite. It was a quick web search, not a trademark search.
+We keep Nashira. She is a lie, and her name promises good news; nothing could suit her better. (She was first picked for another story, in which people feared her without reason.) It was a quick web search, not a trademark search.
 
-**Title:** Nashira, **The Brightest Night**. She chose it herself, of course.
+**Title:** Nashira, **The Brightest Night**. A night that is bright is a lie, too, and she chose it herself.
 
 ## The silver kingdom: Argenmere
 
-Owner, 29 December 2026: "Add story for silver kingdom name ur choice". Our choice is **Argenmere** (AR-jen-meer): from the Latin *argentum*, silver, and the old English word *mere*, a lake. The lake suits Lielle, whose chapter is called "Still Water", and the night sky in it suits Nashira.
+Owner, 29 December 2026: "Add story for silver kingdom name ur choice". Our choice is **Argenmere** (AR-jen-meer): from the Latin *argentum*, silver, and the old English word *mere*, a lake. The lake suits Lielle, whose chapter is called "Still Water", and the night sky in it suits Nashira, who taught her there.
 
 Three quick web searches on 29 December 2026 found nothing called Argenmere or Argentmere. No trademark search was done. A game called *Silver Palace* has been announced, with a city that one source calls Silvernia, so no text of ours says "Silver Palace". The kingdom may be called "the Silver Kingdom".
 

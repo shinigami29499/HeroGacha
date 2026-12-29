@@ -16,7 +16,7 @@ But spring did not stop at a single shoot. Another awakened, and another, and so
 
 ## The realms
 
-Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle and of the mage; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 43 to 65). That Lielle and Nashira come from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
+Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle and of the mage; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; Nashira, the embodiment of betrayal and lies, who taught Lielle and betrayed her; Lielle, the reincarnation of naivety and kindness; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 30 to 37 and 43 to 68). That Lielle and Nashira come from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
 
 ### Argenmere
 
@@ -26,9 +26,9 @@ In the middle of Argenmere lies a lake so still that the sky comes down to rest 
 
 But silver darkens when it is left alone. So the people of Argenmere polish. They polish their spoons and their mirrors, their doorknobs and their manners, and every child there learns the same saying: what shines is good. When the world fell into chaos, they only polished harder, and no one liked to ask what it was that they were rubbing away.
 
-Since those days there has been a stair in the palace by the lake of which nobody at court will speak. Lielle was a child when she was led down it, and she was polished until she shone. Now she has the sweetest smile in the kingdom, and no one has noticed how dark it has grown beneath.
+Since those days there has been a stair in the palace by the lake of which nobody at court will speak. At the bottom of it taught a mage named Nashira. Nobody could remember who had invited her. She was charming, she knew the night sky by heart, and she had promised the same star to everyone at court.
 
-Nashira was born up in the hills, in a small town where the lamps burn all night. She wears her dark openly, with all the stars in it, and they barred their doors against her. So Argenmere smiles at the one and is afraid of the other, and it is mistaken in both.
+Lielle was a child when she was led down that stair. There she learned to smile, to lie and to kill, and Nashira praised her so warmly that Lielle believed every word. Later the two of them worked side by side. Then, one night, Nashira stepped aside and let the blades through. "That was the last lesson," she said. "Trust no one." Lielle came away with little more than her life. By morning the mage was gone, and the court agreed that there had never been a mage, or a stair.
 
 ### Orisande
 
@@ -61,6 +61,20 @@ It came back every morning. It came all through the age of the gods, and it came
 So it was born in Orisande, as a child. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry.
 
 Celestia does not know who she is. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith in the goddess of creation. She believes in her as one believes in somebody one has met.
+
+### Kindness and the lie
+
+Its one line: One of them believes, and the other needs to be believed.
+
+Long ago, somebody gave away half of their bread and never thought of asking for anything in return. That was the first kindness. It was a little foolish, and people have made use of it ever since, but it cannot be put out. Whenever one of its lives ends, another begins, and each time it believes in everyone all over again.
+
+The first lie came soon after. It was a small one, told to spare somebody's feelings, and nobody ever took it back. When magic awakened, the lie opened its eyes. It chose a shape that people like to listen to, and the name of a star that is said to bring good news: Nashira. She points at you across a crowded room as though she had been waiting for you alone.
+
+But a lie cannot live unless somebody believes it, and nobody believes as kindness does. So when kindness was born again, as a girl named Lielle, Nashira found her before anyone else could. She taught her everything she knew. And when Lielle believed in her completely, there was nothing left to win, and Nashira betrayed her.
+
+Since then Lielle has sworn never to trust again, which kindness had not done in any of its lives before. She thinks that her sweetness is a mask, and that the dark beneath it is her true face. She has it the wrong way round. Whenever she catches herself being kind, she calls it practice.
+
+And if you ask Nashira about Lielle, she says that she never cared for her. It is the only thing she ever says without pointing at anyone. People forget that she always lies.
 
 ### The child in the snow
 
@@ -105,13 +119,13 @@ Soft, innocent and full of hope, she believes in the goddess of creation with a 
 ### Lielle
 
 **Past**
-The palace taught her to kill as softly as water closes. Great names have fallen by her hand, and not one has ever led back to her.
+She is the first kindness, born once more, and the palace made an assassin of her. Great names have fallen by her hand, and not one has led back to her.
 
 **Path**
-Once, she had a partner. That partner betrayed her. She barely lived, and on the edge of death she swore never to trust again.
+Nashira was her teacher, then her partner, and she believed in her. Nashira betrayed her. She barely lived, and she swore never to trust again.
 
 **Heart**
-Sweet, smiling, innocent: no one lies more beautifully. Under that still surface the water runs deep, and it grows darker.
+Sweet, smiling, innocent: she thinks it is only a mask. The water beneath runs deep, and it grows darker, yet at the very bottom lies something kind.
 
 ### Evamor
 
@@ -127,13 +141,13 @@ People kneel to the white one and run from the black one. Eva has never understo
 ### Nashira
 
 **Past**
-Her father lit the lamps of their town. She climbed on past him to the highest roof, where the light ended, and gave every star a name.
+The first lie ever told was a small one, and nobody took it back. When magic awakened, it opened its eyes and gave itself the name of a star.
 
 **Path**
-When the dark awoke in her, noon filled with stars. She looked up, and everyone else ran. That night they lit every lamp they had against her.
+She taught Lielle to smile, to lie and to kill, and then became her partner. When Lielle believed in her completely, Nashira betrayed her.
 
 **Heart**
-Proud, quick and never tired after midnight, she points at the sky until you look. She tells no one that she fears they were right about her.
+She tells you what you long to hear, and has promised everyone the same star. Ask about Lielle, and she says that she never cared for her.
 
 ## Heroes, the title
 
@@ -175,8 +189,8 @@ Mor, second row: For now. I am in no hurry.
 
 ### Nashira
 
-Put out that lamp and look up.
-There. You're welcome.
+Do you see that star? It is yours.
+I have never told anyone that before.
 
 ## Heroes, the long version
 
@@ -198,11 +212,11 @@ Yet the world has not made her hard. She is soft still, innocent still, and brim
 
 ### Lielle
 
-She grew up within the walls of a palace, and there she was made into an assassin. She learned her lessons far too well. No one lies as she lies, and no one betrays so gently.
+She grew up within the walls of a palace, and there she was made into an assassin. Her teacher was a mage named Nashira, and she learned her lessons far too well. Only one person lies better than she does, and no one betrays so gently.
 
 To those who meet her she is all sweetness and innocence, with a smile that never fades. Behind it waits a quick and cunning mind. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught.
 
-Then her own partner betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still.
+Then Nashira, who had become her partner, betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still. But something older lies beneath it, and it is kind.
 
 Water is her element, and a single rapier is her blade: slender, silent and very sharp.
 
@@ -224,12 +238,4 @@ Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her
 
 ### Nashira
 
-Everybody knows the tale. There was a man whose heart the darkness had taken, and by his hand the gods fell. So people leave a lamp burning and bar the door at dusk, and hardly anyone goes out to look at the sky.
-
-Nashira did. Her father was the lamplighter of a small town in the hills, and as a child she carried his ladder. When the last lamp was lit, he went home. She went on, up over the roofs to the highest chimney, where the light ended and the stars began. She gave each of them a name and wrote it in a little book, so that not one would be forgotten.
-
-She was a grown woman when magic came to her, at noon, in the middle of the market. The day went out like a candle, and above the stalls stood the whole of the night sky, so near that she could have touched it. It was the most beautiful thing she had ever made. She turned round to show them, and the square was empty.
-
-That evening the town lit every lamp it had, until not one star was left to see. Nobody told her who had lit them. There was only one lamplighter. She did not wait to be sent away. She walked down the middle of the street with her chin held high, and wished every barred door a good night.
-
-Now she tells all the world that she is the greatest mage alive, since nobody else will say it. She points at people as she has always pointed at stars, so as not to lose them. One night, she swears, every lamp will be put out, and the whole world will look up and see what she sees. And when each night ends, before she lets herself sleep, she looks up once more, to be sure that she still finds it beautiful. For if the darkness ever takes a heart, she thinks, that must be the first thing to go.
+Her long version is "Kindness and the lie", above. She has it together with Lielle.

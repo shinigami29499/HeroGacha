@@ -56,22 +56,20 @@ Until the owner's newest word, both were world spirits who had slept through the
 
 They appear after chapter 8, and no scene names them. The one who walks on the road at the end (17) could be these two, so close together that they look like one from afar. That is only an offer; the owner decides.
 
-## Nashira, the first mage
+## Nashira and Lielle, the lie and the kindness
 
-The owner's own: she is the first mage, her element is the dark, and the picture. Story and personality are ours on the owner's order ("make a stoy, personality as well, u cook it"), 29 December 2026. The owner then left it to the coordinator ("she is a dark element, but then u decide"), who made it final on the same day. Her texts are in `WORLD.md` and `voices.txt`, the rest in [MAGE.md](MAGE.md).
+The owner's own, 29 December 2026: Nashira is the first mage, her element is the dark, and the picture; she was Lielle's mentor and betrayed her; she is the embodiment of betrayal and lies; Lielle is the reincarnation of the idea of naivety and kindness. The rest is ours. Nashira's first story, the lamplighter's daughter whom people feared, is gone (the old 30 to 37); her name and title stay.
 
 | | Ours | If the owner says no |
 | --- | --- | --- |
 | 30 | The name Nashira and the title The Brightest Night | Another name goes in everywhere |
-| 31 | People fear the dark because of the tale of the gods. She believes the tale like everybody else | "Path" and the first part of the long version |
-| 32 | She is a lamplighter's daughter who named the stars from the roofs | "Past" and the second part |
-| 33 | Her magic turned noon into a night full of stars, and the town lit every lamp against her. That it was her own father who lit the street lamps is only to be guessed | "Path", two parts of the long version |
-| 34 | She fears that they are right, and looks up every night to be sure that she still finds the stars beautiful | "Heart", the last part |
-| 35 | She points at people as she points at stars | One sentence; the pose is the owner's |
-| 36 | The pink moth in her hair, which she calls Your Highness | That part goes; the picture has no moth |
-| 37 | How she stands to the other heroes | Each point alone |
-
-She has no link to the man of the tale beyond the tale that everybody knows, and she appears in no chapter.
+| 31 | The mentor is also the partner who betrayed Lielle in the owner's first telling | "Partner" and "teacher" become two people, in six texts |
+| 32 | Nashira is the first lie, a small one that was told to spare somebody's feelings | The second part of "Kindness and the lie", and "Past" |
+| 33 | Lielle is the first kindness: half a loaf of bread, given away. It is born again whenever one of its lives ends | The first part of the page, and "Past" |
+| 34 | A lie needs somebody who believes it. This is why Nashira chose Lielle, and why she betrayed her once there was nothing left to win | The third part |
+| 35 | Lielle takes her sweetness for a mask, and it is her true face | The fourth part, "Heart", one sentence in chapter 7 |
+| 36 | Nashira says that she never cared for Lielle, and she always lies | The last part, and "Heart" |
+| 37 | The same star, promised to everyone; the pink moth, which cannot tell a lamp from a star | One sentence each |
 
 ## New enemies
 
@@ -95,7 +93,7 @@ The owner's own: a silver kingdom, whose name we choose; "Lielle mage"; a Holy C
 | --- | --- | --- |
 | 43 | The name Argenmere | Another name goes in at each place |
 | 44 | A lake in the middle, silver in the hills, people who polish everything, and the saying "what shines is good" | The first two paragraphs are written again |
-| 45 | Lielle's palace is the palace of Argenmere, and Nashira's town lies in its hills | The last two paragraphs go; the heroes' own texts do not name the kingdom |
+| 45 | Lielle and Nashira met in the palace of Argenmere, and Nashira taught there | The last two paragraphs on Argenmere |
 | 46 | The palace began to train assassins only when the chaos came, because the world was at peace before | "Since those days" goes |
 | 47 | The second kingdom is the land of the Holy Council, so "the kingdom" whose high priestess Celestia is, is Orisande. The owner named only the Council | See `HOLES.md`, 6 |
 | 48 | The name Orisande, and "the Waiting Kingdom" | Another name goes in at each place |
@@ -121,6 +119,14 @@ The owner's own, 29 December 2026: "Clestia. Avatar of spriit of the first dawn"
 | 63 | Celestia does not know who she is | Three sentences. The scenes stay, because nobody there speaks of it |
 | 64 | Her faith has no end because the dawn has met the goddess | The last two sentences |
 | 65 | On the hero pages, one sentence for Lin (the ember of the first fire) and one for Celestia (the spirit of the first dawn) | The old sentences, in Git before this day |
+
+## The night of the betrayal
+
+| | Ours | If the owner says no |
+| --- | --- | --- |
+| 66 | Nashira stepped aside and let the blades through. Whose blades they were is not told | One sentence |
+| 67 | "That was the last lesson. Trust no one." | Two sentences |
+| 68 | The mage disappeared by morning, and the court says that there never was one | The last sentence on Argenmere |
 
 ## An earlier version
 

@@ -86,8 +86,17 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 - **22. She was there when the gods fell.** The spirit of the first dawn has seen every morning since the beginning, and death has seen it too. So two of our heroes could know what really happened, and that touches the owner's secret. Held for now: Celestia does not know who she is, and Mor never speaks of the gods. **Question for later: does Celestia remember one day?** It would be a strong way into the later chapters.
 - **23. If the dawn became a girl, why does the sun still rise?** The spirit is not the sun, and the text does not say that anything is missing from the mornings. Nobody has to explain it.
 - **24. Whoever paid for Celestia's life may know what she is.** This makes number 10 weightier: a price on a priestess, or on the dawn? The text does not touch it.
-- **25. Three spirits now:** the first fire with Lin, the first dawn in Celestia, death beside Eva. Lielle and Nashira have none, and nothing was invented for them. **Question: do they get one, too?** Water and the first night would lie near.
+- **25. Every hero now carries something from the beginning of the world:** the first fire with Lin, the first dawn in Celestia, death beside Eva, the first kindness in Lielle, the first lie in Nashira. Answered by the owner on the same day. A new hero should have such a thing, too.
 - **Her title stays The Unfading Light.** "Dawn" is still kept out of it, because Leona of League of Legends is the Radiant Dawn.
+
+## Fifth pass, 29 December 2026: Nashira and Lielle
+
+- **26. "Lie, betray is what is best at", and now the reincarnation of kindness.** Both are the owner's words on Lielle. Mended: she lies so well because the sweetness is true, and she is the only one who does not know it. The scenes already carried this (the button in chapter 5, the blanket in chapter 7), so none had to change.
+- **27. How can kindness have killed so many people?** She believed her teacher. That explains it and does not excuse it, and no text says that she is without guilt. **Question for later: what does she do when she finds out what she is?**
+- **28. Who paid for Celestia's life (number 10)?** Players will now think of Nashira first: she knows Lielle, and she is betrayal itself. **It would be a good answer: the lie sends kindness out to kill the dawn.** The owner decides; no text says it.
+- **29. The first lie and the tale of the gods.** The owner's secret has to do with how that tale was retold. So no text may bring Nashira and the legend together, or a player could guess it. The page only says that the first lie was small and spared somebody's feelings.
+- **30. Nashira and Lielle can stand in the same team.** The game allows it. They have no lines for it yet; `MAGE.md` keeps two.
+- **31. In chapter 3 Lielle says that her father taught her the sword.** It is still a lie, and now the player can know whom she does not want to name.
 
 ## The three backgrounds
 
