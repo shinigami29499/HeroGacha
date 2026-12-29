@@ -1,6 +1,16 @@
 # VFX team
 
-## Batch after 1.30 (30 December 2026): start here
+## Isveig, Severine, Nashira: own effects (30 December 2026): start here
+
+- **Held by:** Claude VFX lead, branch `claude/reverent-edison-d1e9cf`, on top of `9ea088eb` (holds the batch after 1.30 below).
+- **Status:** built, joined and seen in Unity (30 December 2026, 07:00); READY. The `.meta` files are committed. Nothing pushed.
+- **Result:** ice and chained axes for Isveig, ink and steel with a parry flash for Severine, stars and violet night for Nashira; none of Lin's fire left on them in the code. `Crafts.cs`, `CraftsDraw.cs`, `Resources/Crafts.shader`. No rule, number, timing, motion, model or player text changed. After joining: game and editor code compile, 44 shaders clean, sim build, `frost 8`, `parry 3`, `stars 8` ok.
+- **Pictures:** `D:/AnimeArt/HeroGacha/work/vfx/three-heroes` (browser preview, stand-in figures; one before picture of the fire hit marks). Preview: `bash Tools/look/run.sh crafts <scene>`.
+- **Seen in Unity:** playground films of both attacks and every skill button of the three, on the borrowed body (`D:/AnimeArt/HeroGacha/work/vfx/three-heroes/unity`, `*.jpg` sheets). Each shows its own effects, no exception and no shader error in the log. The orange rings are the game's own attack markers.
+- **Not seen:** the real bodies with weapons (`KnightBody` and `FrostBody` are off), frame time on a phone or on levels 0 and 3, a full fight.
+- **Open:** the barrier of Isveig and Severine is still the gold `Holy.Barrier` shell. Nightfall darkens the ground only. `Cues.Moves` does not ask who acts, so Severine's parry plays Evamor's sound and Nashira's `dark` plays Mor's (sound, not effects).
+
+## Batch after 1.30 (30 December 2026)
 
 - **Held by:** Claude VFX lead, since 30 December 2026, started by coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`. Branch `claude/reverent-edison-d1e9cf`, worktree `.claude/worktrees/story-lead-2-d89135`.
 - **Status:** built and joined (30 December 2026); READY for a Unity turn, not for a release before it. Base: `main`, `claude/vfx-soft-swirls` `cc4e243a` and the Fight lead's `7c82de61`, all joined here. Nothing pushed.

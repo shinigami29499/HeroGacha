@@ -32,7 +32,7 @@ public partial class Hero
         bool sweep = shots % 2 == 0; var mid = Flat(foe.transform.position) + Flat(foe is Ranked r ? r.Going : Vector3.zero) * StarLeads; var way = Flat(mid - transform.position).normalized; var side = new Vector3(-way.z, 0, way.x) * SweepApart;
         var at = sweep ? new[] { mid - side, mid, mid + side } : new[] { mid }; Acts(sweep ? "sweep" : "point", StarFalls, mid, foe); foreach (var p in at) Areas.Show(Areas.Kind.Attack, Areas.Sign.None, p, StarWide_, StarFalls);
         yield return new WaitForSeconds(StarFalls); var s = Missile(sweep ? SweepPart : 1); s.push = 0;
-        foreach (var p in at) { StarsFell++; Acts("star", 0, p); Fx.Land(p, Tone, .3f); }
+        foreach (var p in at) { StarsFell++; Acts("star", 0, p); }
         foreach (var f in All.ToArray()) if (f is Foe { Alive: true } && at.Min(p => Flat(f.transform.position - p).magnitude) < StarWide_) { f.Hurt(this, s, f.Drawn + Vector3.up * .7f); f.Star_(NightHit); }
     }
 

@@ -25,7 +25,7 @@ public static class SpiritShow
     /// <summary>A move begins. seconds: until its blow falls or its way ends; at: the place it is about; on: the enemy, or null.</summary>
     public static void Acted(Hero h, string name, float seconds, Vector3 at, Fighter on)
     {
-        if (!h) return; var here = Fighter.Spot_(h.transform); bool white = h.half == Hero.Half.Eva; var to = on ? Chest(on) : at + Vector3.up * .72f; var way = to - Chest(h); way = way.sqrMagnitude > .01f ? way.normalized : h.transform.forward;
+        if (!h || h.half == Hero.Half.None) return; var here = Fighter.Spot_(h.transform); bool white = h.half == Hero.Half.Eva; var to = on ? Chest(on) : at + Vector3.up * .72f; var way = to - Chest(h); way = way.sqrMagnitude > .01f ? way.normalized : h.transform.forward;
         if (on && Flat(at - Fighter.Spot_(on.transform)).magnitude < .1f && Flat(at - here) is { magnitude: > Beside } far) at -= far.normalized * Beside;          // a way ends beside the enemy, not inside it
         switch (name)
         {

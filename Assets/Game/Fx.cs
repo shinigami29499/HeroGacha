@@ -160,6 +160,7 @@ public class Fx : MonoBehaviour
     public static void Hit(Vector3 at, Vector3 away, int weight, Color tone)
     {
         if (!one) return;
+        if (Hits.Newest is { look: >= Hits.Look.Ice }) { one.Light(at, tone, weight > 0 ? .7f : .35f, weight > 0 ? 2 : 1.3f, weight > 0 ? .3f : .2f, weight > 0 ? .2f : 0); return; }          // ice, steel and night draw their own (Crafts.cs)
         var foot = new Vector3(at.x, .03f, at.z) + away * .15f; at += FollowCam.Near * .35f;
         Cool cold = Cold(tone); bool heavy = weight > 0, giant = Hits.Newest is { } m && (m.size == Hits.Size.Great || m.form == Hits.Form.Giant); float size = giant ? .80f + .10f * weight : heavy ? .46f : .30f, lit = Hits.Newest is { } n ? n.lit : 1;
         // Fire has no sparks and drops: the ball rolls open (HitShape.hlsl) and smoke puffs up behind both (owner, 29 December 2026: "pointy flame is bad / lil dot flame on foot is also bad / also her vfx need smoke to feel better").
@@ -195,7 +196,7 @@ public class Fx : MonoBehaviour
     /// <summary>A light blow that only makes somebody flinch: a few flakes besides its sign. No flash and no light, because many of them come at once.</summary>
     public static void Graze(Vector3 at, Vector3 away, Color tone, float size = 1)
     {
-        if (!one) return; at += FollowCam.Near * .35f; Cool cold = Cold(tone);
+        if (!one || Hits.Newest is { look: >= Hits.Look.Ice }) return; at += FollowCam.Near * .35f; Cool cold = Cold(tone);
         Flakes(at, away, tone, 2, .08f); if (size > 1.2f) Loose(at, away, 2, .28f, cold);
     }
 
@@ -638,7 +639,7 @@ public class Fx : MonoBehaviour
     class Stamp { public (Mesh mesh, Matrix4x4 at, Material[] skin)[] shapes; public Vector3 move, middle; public float row, age; }
 
     /// <summary>Leaves the pose of this moment standing as a shade, and for some seconds one more for every bit of the way. fresh: each with the pose of its own moment.</summary>
-    public static void Shade(Fighter f, Color tone, float seconds = 0, float gap = .4f, bool fresh = false, float life = .26f, float tint = .14f, float swell = 0, float step = .07f) { if (one && f is not Hero { Armed: true } && (f == Hero.One || f is Hero { Casting: true })) one.StartCoroutine(one.Trace(f, tone, seconds, gap, fresh, life, tint, swell, step)); }
+    public static void Shade(Fighter f, Color tone, float seconds = 0, float gap = .4f, bool fresh = false, float life = .26f, float tint = .14f, float swell = 0, float step = .07f) { if (one && f is not Hero { Armed: true } && Hits.Own(f) == Hits.Look.Fire && (f == Hero.One || f is Hero { Casting: true })) one.StartCoroutine(one.Trace(f, tone, seconds, gap, fresh, life, tint, swell, step)); }
 
     /// <summary>The trail of a move by its weight: 0 normal, 1 heavy, 2 counter, 3 finisher. The weightier, the closer, longer and more coloured the copies, and with speed lines.</summary>
     public static void Trail(Fighter f, Color tone, int weight)
@@ -889,6 +890,7 @@ public class Fx : MonoBehaviour
     public static void Block(Vector3 at, Vector3 away, bool perfect, Hero who = null, bool steel = false)
     {
         if (!one) return;
+        if (who && Hits.Own(who) is var own && own != Hits.Look.Fire) { CraftsDraw.Guard(own, at, away, perfect); one.Light(at, own == Hits.Look.Night ? new Color(.62f, .38f, 1) : new Color(.75f, .85f, 1), .8f, 2, .2f, .25f); return; }
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = perfect ? new Color(1, .8f, .4f) : new Color(.7f, .9f, 1) }, perfect ? 18 : 7);
         var g = who ? one.guards.FindLast(x => x.who == who) : null; bool cold = g == null;
