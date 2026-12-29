@@ -1,13 +1,13 @@
 using System;
 using UnityEngine;
 
-/// <summary>How the trail of an evade looks, one entry for each hero (owner, 29 December 2026: "Each hero evade should have have own ghost trail effect"). Ghosts.cs lays the images, Ghost.shader draws them, Flake.shader the small things that come off. A new hero gets a trail of its own by one more entry in All: nothing else has to be changed.</summary>
+/// <summary>How the trail of an evade looks, one entry for each hero (owner, 29 December 2026: "Each hero evade should have have own ghost trail effect"). Ghosts.cs lays the images, Ghost.shader draws them, Flake.shader the small things that come off. Only for moves a hero really has: it gets its entry in All when it is in the game with such a move (owner: "For hero with no dash (yet) then dont make one").</summary>
 public sealed class Wake
 {
     /// <summary>How an image goes. Burn: round holes eat it. Drops: it breaks into round drops. Fade: it gets thin evenly.</summary>
     public enum Ends { Burn, Drops, Fade }
     /// <summary>What comes off it.</summary>
-    public enum Bit { Spark, Petal, Drop, Star, Puff }
+    public enum Bit { Spark, Petal, Drop }
 
     public string name; public Func<Hero, bool> whose;
     public Color old, young, line, heart;          // the oldest image and the youngest (a: how solid); the line round the body (a: how strong); the edge where it goes
@@ -29,8 +29,6 @@ public sealed class Wake
         new() { name = "embers", whose = _ => true, old = C(.80f, .13f, .05f, .70f), young = C(1, .60f, .15f, .88f), line = C(.10f, .02f, .03f, 1), heart = C(1, .80f, .34f), ends = Ends.Burn, begins = .22f, grain = 5, order = -.5f, sway = .02f, waves = 4, rise = .14f,
             bit = Bit.Spark, bits = 4, size = .034f, stays = .55f, wild = .5f, way = new(0, .8f, 0), weight = -.9f, flutter = .03f, dark = C(.95f, .28f, .05f), light = C(1, .86f, .42f) },
     };
-    /// <summary>For looking at one that has no hero yet.</summary>
-    public static Wake Named(string name) => Array.Find(All, w => w.name == name);
     public static Wake Of(Hero who) => Array.Find(All, w => w.whose(who));
 
     /// <summary>When the next image of a trail is due: so many along the next metres, all of them within the time.</summary>
@@ -67,7 +65,7 @@ public sealed class Wake
             float t = f.age / w.stays, turn = f.own * 6.283f + (w.bit == Bit.Petal ? f.age * (f.own - .5f) * 9 : 0); f.way.y -= w.weight * dt; f.at += f.way * dt; if (f.at.y < .02f) { f.at.y = .02f; f.way = Vector3.zero; }
             var at = f.at + Vector3.right * (w.flutter * Mathf.Sin(f.age * 9 + f.own * 6.283f));
             float whole = Mathf.SmoothStep(0, 1, t / .15f) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f, 1, t)));
-            lay(at, w.size * (.7f + .6f * f.own) * (w.bit == Bit.Petal ? 1 : w.bit == Bit.Puff ? 1 + t : .45f + .55f * whole), w.bit == Bit.Drop ? 0 : turn, w.bit, w.dark, w.light, whole);
+            lay(at, w.size * (.7f + .6f * f.own) * (w.bit == Bit.Petal ? 1 : .45f + .55f * whole), w.bit == Bit.Drop ? 0 : turn, w.bit, w.dark, w.light, whole);
         }
     }
 }

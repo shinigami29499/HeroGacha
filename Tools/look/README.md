@@ -28,7 +28,7 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 
 `bash Tools/sim/run.sh clay <file.json>` writes the mesh of the crater, `python Tools/look/crater.py <file.json> Assets/Stage/ground.png <out.png> [an older Crater.shader]` draws six moments of it with the real `Crater.shader`; the light is a plain stand-in.
 
-`python Tools/look/wake.py <out folder> lin=<file>[,old][,right=<m>][,high=<m>] ...` shows the after-images of an evade on the hero's own model, with the real `Ghost.shader` and `Flake.shader`: pictures, a film for each and one sheet (about 20 s for six films). `old` draws the trail as it was before 29 December 2026. The files come from `bash Tools/sim/run.sh wake <model.bin> <file> <button> who=lin|lielle|celestia` (`Tools/sim/Wake.cs`), the models from `Tools/sim/mesh.py`; `as=<name>` tries an entry of `Wakes.cs` that has no hero yet. Give the simulator full paths: it runs in a folder of its own. It also prints how much of the picture the trail covers.
+`python Tools/look/wake.py <out folder> lin=<file>[,old][,right=<m>][,high=<m>] ...` shows the after-images of an evade on the hero's own model, with the real `Ghost.shader` and `Flake.shader`: pictures, a film for each and one sheet (about 20 s for six films). `old` draws the trail as it was before 29 December 2026. The files come from `bash Tools/sim/run.sh wake <model.bin> <file> <button> who=lin|lielle|celestia` (`Tools/sim/Wake.cs`), the models from `Tools/sim/mesh.py`. Give the simulator full paths: it runs in a folder of its own. It also prints how much of the picture the trail covers.
 
 ## Single pictures without a browser
 
