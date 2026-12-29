@@ -172,9 +172,9 @@ rose_v = {v for f, c in zip(F[k0:], C[k0:]) if c == "rose" for v in f}; LENGTH.u
 start = len(V); mantle(-.012, .93, "hair", 21 if LOW else 37, 9 if LOW else 15, -.004); TONE.update({i: TONE[i] * .62 for i in range(start, len(V))}); c = U((0, -.08, 1.15))
 crown = lambda u: min(1, .10 + 3.6 * u) * (1 - .97 * max(0, (u - .60) / .40) ** 1.35)
 #        across, to, half width, how far the tip swings out, how high it lies
-BACK = ((.03, .88, .034, -1.0, .005), (.13, .97, .042, -.8, .013), (.25, .92, .044, -.6, .006), (.375, 1.03, .046, -.35, .014), (.5, .96, .046, .2, .006), (.625, 1.03, .046, .35, .014), (.75, .92, .044, .6, .006), (.87, .97, .042, .8, .013), (.97, .88, .034, 1.0, .005))
+BACK = ((.03, .88, .034, -1.0, .005), (.13, .97, .042, -.8, .013), (.25, .92, .044, -.6, .006), (.375, 1.02, .046, -.55, .014), (.5, .96, .046, .40, .006), (.625, 1.03, .046, .60, .014), (.75, .92, .044, .6, .006), (.87, .97, .042, .8, .013), (.97, .88, .034, 1.0, .005))
 for i, (u, v1, wide, swing, off) in enumerate(BACK):
-    p = [fall_(u, .002 + (v1 - .002) * t, .001 + off * step(.10, .40, t)) + U((.032 * t * math.sin(t * 8.5 + i * 1.9) * step(.2, .6, t), .014 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 9), np.linspace(.28, 1, 9)[1:]]]; p += [p[-1] + U((swing * .022, .010, -.020)), p[-1] + U((swing * .056, .016, -.016)), p[-1] + U((swing * .078, .016, .006))]
+    p = [fall_(u, .002 + (v1 - .002) * t, .001 + off * step(.10, .40, t)) + U((.032 * t * math.sin(t * 8.5 + i * 1.9) * step(.2, .6, t), .014 * math.sin(t * 8 + i * 2.3) * t, 0)) for t in np.r_[np.linspace(0, .28, 9), np.linspace(.28, 1, 9)[1:]]]; fall = .050 * (1 - abs(swing)); p += [p[-1] + U((swing * .022, .010, -.020 - fall * .6)), p[-1] + U((swing * .056, .016, -.016 - fall * 1.3)), p[-1] + U((swing * .078, .014, .006 - fall * 1.7))]
     n = 22 if LOW else 38; first = len(V); lock(p, wide, "hair", .30, hanging(u), c, crown, n); shade(first, n, 8, lambda q, g, i=i: max(0, .42 + .38 * bump(q, .17 + .02 * math.sin(3 * g + i), .035) * (math.sin(g) > .2) + .16 * bump(q, .55, .10) * (math.sin(g) > 0) - .34 * max(0, math.cos(g)) ** 1.4 - .10 * (i % 2)))
 for i, (u, v0, v1, wide, beat, swing) in enumerate(((.20, .34, 1.02, .022, .3, -1), (.44, .40, 1.08, .020, 2.2, -.7), (.58, .36, 1.07, .021, 3.6, .8), (.82, .34, 1.02, .022, 5.1, 1))):          # thinner waves over them
     p = [fall_(u, v0 + (v1 - v0) * t, .024 * step(0, .3, t) - .006) + U((.036 * math.sin(t * 7 + beat) * t, .010 * math.sin(t * 8 + beat), 0)) for t in np.linspace(0, 1, 9)]; p += [p[-1] + U((swing * .030, .008, -.012)), p[-1] + U((swing * .056, .010, .006))]
@@ -225,13 +225,13 @@ at = U((.150, -.006, 1.748)); YAW = Matrix.Rotation(deg(-32), 3, "Z"); body_ = Y
 def wing(root, way, side, long_, wide, belly):
     """A rose wing with a dark edge: rows from the root to the tip."""
     way, side = U(way).normalized(), U(side); side = (side - way * side.dot(way)).normalized(); T_ = (0, .22, .48, .74, .92, 1) if LOW else (0, .12, .26, .42, .58, .74, .87, .96, 1); h = lambda t: wide * (.10 + .90 * math.sin(math.pi * min(1, .08 + belly * t)) ** .8); g = [[root + way * long_ * t + side * h(t) * x + way * long_ * -.10 * x * x * t for x in (-.55, -.1, .45, 1)] for t in T_]
-    first = len(V); slab(g, .0026, "moth", HEADW, edge="dark", edge_r=.0019)
+    first = len(V); slab(g, .0026, "moth", HEADW, edge="dark", edge_r=.0025)
     if not LOW:                                          # dark veins, seen on both faces
         for j in (1, 2): tube([(g[i][j] + g[i][j - 1 if j == 1 else j + 1] * (T_[i] * .35)) / (1 + T_[i] * .35) for i in range(1, len(T_) - 1)], lambda t: .0021 - .0004 * t, "dark", HEADW, sides=4)
     if len(V) > first: TONE.update({first + i * 4 + j: .86 - .60 * T_[i] + .06 * j for i in range(len(T_)) for j in range(4)})
 for f_ in (1, -1):                                        # the two wings of a side stand half open
     wing(at + U((0, -.003 * f_, .004)), YAW @ U((.10, -.50 * f_, .92)), YAW @ U((.90, -.10 * f_, .10)), .072, .037, .74); wing(at + body_ * .010 + U((0, -.003 * f_, 0)), YAW @ U((.92, -.46 * f_, .10)), YAW @ U((.15, .10 * f_, -.95)), .050, .027, .70)
-    q = at + body_ * .010 + (YAW @ U((.92, -.46 * f_, .10))).normalized() * .041; tube([q + U((-.004, 0, -.014)), q + U((.008, -.004 * f_, -.030)), q + U((.010, -.006 * f_, -.044))], lambda t: .0026 * (1 - .5 * t), "dark", HEADW, sides=4)          # the tail of the hind wing
+    q = at + body_ * .010 + (YAW @ U((.92, -.46 * f_, .10))).normalized() * .041; tube([q + U((.002, 0, -.021)), q + U((.008, -.004 * f_, -.032)), q + U((.010, -.006 * f_, -.044))], lambda t: .0026 * (1 - .5 * t), "dark", HEADW, sides=4)          # the tail of the hind wing
     if not LOW: tube([at - body_ * .016, at - body_ * .026 + U((0, -.006 * f_, .010)), at - body_ * .034 + U((0, -.012 * f_, .012))], .0010, "dark", HEADW, sides=4)
 tube([at + body_ * x for x in (-.018, -.012, .0, .014, .030)], lambda t: .0046 * math.sin(math.pi * (.12 + .80 * t)) + .0006, "dark", HEADW, sides=6)
 WHOLE = False

@@ -22,7 +22,7 @@ rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
 def tones(name, base): return tuple(rgb(c) for c in SHADED[name][1:])
 mix = lambda t, *q: float(np.interp(t, np.linspace(0, 1, len(q)), q))
 PAINTED = {"sky": (.5, .75, .5, .25)}                                        # left, below, width, height in the picture
-TIPS = {"hair": ("c0607f", "8a3d5e", "e592a8"), "rose": ("76689a", "4f4376", "a99acf"), "dress": ("5a4b80", "3a3058", "7d6ca8")}          # what a field runs into: hair at its ends, the fringe at the crown, the cape at its hem
+TIPS = {"hair": ("cf7890", "984a69", "eeaabb"), "rose": ("76689a", "4f4376", "a99acf"), "dress": ("5a4b80", "3a3058", "7d6ca8")}          # what a field runs into: hair at its ends, the fringe at the crown, the cape at its hem
 SPOT, LENGTH = {}, {}                                                       # corner of a new shape: its place in a painted field; how far it is on the way of TIPS
 
 # trunk: height, front, back, half width
@@ -116,19 +116,19 @@ def picture():
     dice = np.random.default_rng(7); x, y, w, h = (round(q * size) for q in PAINTED["sky"]); s = a[y:y + h, x:x + w, :3]          # u of the cape runs along it, its hem lies below
     s[:] = rgb("23265a") + (rgb("4a5ba0") - rgb("23265a")) * (np.linspace(1, 0, h)[:, None, None] ** 1.3); yy, xx = np.mgrid[:h, :w]
     def lay(m, colour): s[:] = s * (1 - m[..., None]) + rgb(colour) * m[..., None]
-    def dot(px, py, r, colour, strong=1): lay(np.exp(-((xx - px) ** 2 + (yy - py) ** 2) / r ** 2) * strong, colour)
+    def dot(px, py, r, colour, strong=1): lay(np.exp(-((xx - px) ** 2 + (2 * (yy - py)) ** 2) / r ** 2) * strong, colour)          # the cape is as high as it is wide, the picture half as high: everything is drawn flat
     def star(px, py, r, colour, glow=0):
         """Four thin points."""
-        dx, dy = np.abs(xx - px), np.abs(yy - py); lay(np.clip(1.15 - ((dx / r) ** .55 + (dy / r) ** .55), 0, .25) * 4, colour)
+        dx, dy = np.abs(xx - px), 2 * np.abs(yy - py); lay(np.clip(1.15 - ((dx / r) ** .55 + (dy / r) ** .55), 0, .25) * 4, colour)
         if glow: dot(px, py, r * .62, "9aa6e0", glow)
     for i in range(16): t = i / 15; dot(w * (.04 + .92 * t), h * (.42 + .22 * t + .08 * math.sin(i * 1.7)), 70 + 24 * math.sin(i * 2.1), "5a5aa6", .26)          # one soft band of far light
     for i in range(210): dot(dice.uniform(4, w - 4), dice.uniform(4, h - 4), dice.uniform(1.6, 3.2), "ccd3f6", dice.uniform(.35, .95))
     for i in range(14): star(dice.uniform(20, w - 20), dice.uniform(24, h - 24), dice.uniform(9, 17), "e6ebff")
-    for figure in (((.205, .330), (.230, .245), (.270, .165), (.315, .190), (.335, .275)), ((.665, .150), (.715, .165), (.765, .200), (.725, .300), (.665, .150))):          # two figures of stars, seen beside her legs
+    for figure in (((.215, .215), (.240, .165), (.275, .110), (.325, .125), (.345, .180)), ((.655, .090), (.710, .105), (.765, .130), (.725, .200), (.655, .090))):          # two figures of stars, seen beside her legs
         pts = [(w * px, h * py) for px, py in figure]
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]): t = np.clip(((xx - x0) * (x1 - x0) + (yy - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1); lay(np.clip(2.6 - np.hypot(xx - x0 - t * (x1 - x0), yy - y0 - t * (y1 - y0)), 0, 1) * .62, "c3cbf0")
         for px, py in pts: dot(px, py, 6.5, "f2f4ff")
-    star(w * .800, h * .245, 46, "ffffff", .55); star(w * .175, h * .085, 24, "e6ebff")          # the large one low at her left
+    star(w * .800, h * .165, 52, "ffffff", .55); star(w * .300, h * .055, 26, "e6ebff")          # the large one low at her left
     im = bpy.data.images.new("palette", size, size); im.pixels.foreach_set(a.ravel()); im.filepath_raw = os.path.join(folder, "palette.png"); im.file_format = "PNG"; im.save(); return im
 plain_paint = paint
 def paint(one, at):
@@ -165,5 +165,17 @@ SHADES["CLOTH"] = (.72, .70, .84); SHADES["HAIR"] = (.77, .71, .86)
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0034, .0014)
 # her face after the sheet, a grown woman's: the steps made for Severine after the owner's rejection of 30 December 2026 (long oval, no step at the cheeks); softer than hers: level, rounder eyes filled by the iris
-def LAST(): card_face(open_=.80, wide=.92, tilt=.05, iris_=1.0, brow=.0045, stern=-.03, thick=.95); ears_back(); fine_face(open_=.96, wide=1.13, tilt=-.05, iris_=(1.07, .93), brow=.0045, thin=.66, down=.0050)
+def close_needles():
+    """Where round_chin() cut the cheek, a needle-thin triangle stood out of the skin and drew a dark mark beside her mouth. Its middle corner goes onto the long edge opposite, in every expression."""
+    me = face.data; m = face.matrix_world; keys = me.shape_keys.key_blocks; at = [m @ q.co for q in keys[0].data]; middle = float(np.mean([v.z for v in at])); n = 0
+    for p in me.polygons:
+        q = list(p.vertices)
+        if len(q) != 3 or "_Face_00_SKIN" not in me.materials[p.material_index].name: continue
+        c = sum((at[i] for i in q), Vector()) / 3; k = max(range(3), key=lambda k: (at[q[k]] - at[q[k - 1]]).length); a_, b_, tip = q[k - 1], q[k], q[(k + 1) % 3]; d = at[b_] - at[a_]; off = (at[tip] - at[a_]).cross(d).length / d.length
+        if off > .06 * d.length or d.length < .002 or c.y > -.04 or abs(c.x) < .02 or c.z > middle + .02: continue
+        t = (at[tip] - at[a_]).dot(d) / d.length_squared; n += 1
+        for key in keys: key.data[tip].co = key.data[a_].co.lerp(key.data[b_].co, t)
+        me.vertices[tip].co = keys[0].data[tip].co
+    me.update(); print("NEEDLES closed:", n)
+def LAST(): card_face(open_=.80, wide=.92, tilt=.05, iris_=1.0, brow=.0045, stern=-.03, thick=.95); ears_back(); close_needles(); fine_face(open_=.96, wide=1.13, tilt=-.05, iris_=(1.07, .93), brow=.0045, thin=.66, down=.0050)
 save(lambda g: np.repeat(g, 3, 1)); own_face(); thickness()
