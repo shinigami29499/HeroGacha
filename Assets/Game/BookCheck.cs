@@ -109,7 +109,7 @@ public static class BookCheck
             for (int g_ = 2; g_ >= 0; g_--)          // each group by itself, the first one last, because the frame rates are pressed next
             {
                 touch("setgroup" + g_); yield return Calm(); var here = names.FindAll(Hud.Seen); met.UnionWith(here); if (g_ > 0) yield return shot("settings-group" + g_);
-                for (int i = 0; i < here.Count; i++) { var a = Hud.Area(here[i]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {here[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < here.Count; k++) if (a.Overlaps(Hud.Area(here[k]))) bad += $" {here[i]} over {here[k]};"; }
+                for (int i = 0; i < here.Count; i++) { var a = Hud.Area(here[i]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {here[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < here.Count; k++) { var b = Hud.Area(here[k]); if (a.xMin + 1 < b.xMax && b.xMin + 1 < a.xMax && a.yMin + 1 < b.yMax && b.yMin + 1 < a.yMax) bad += $" {here[i]} over {here[k]};"; } }          // side by side is not over: a pixel of play
             }
             foreach (string n_ in names) if (!met.Contains(n_)) bad += $" {n_} is nowhere;";
             log.WriteLine($"settings, {names.Count} places to touch{bad} {Say(bad == "")}");
