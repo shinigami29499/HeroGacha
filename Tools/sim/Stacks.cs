@@ -1,7 +1,7 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
 // stacks [seeds]: the rules of attack and defense in stacks (Assets/Game/Stacks.cs), one by one, with five Lins and without the columns, so that nobody else gives any.
 public static partial class Sim{
- static void Heat_(Hero h,int n){h.Stack(n);}          // Rising Flame as after so many hits
+ static void Heat_(Hero h,int n){var ends=(float[])typeof(Hero).GetField("ends",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(h);for(int i=0;i<ends.Length;i++)ends[i]=i<n?Time.time+4:0;}          // Rising Flame as after so many hits
  static void Stacks_(string[] a){Formation.Gives=false;int seeds=a.Length>1?int.Parse(a[1]):4,wrong=0;void Ok(string what,bool good){if(!good)wrong++;Console.WriteLine($"  {what} {(good?"ok":"WRONG")}");}
   bool Is(double x,double y,double e=.0005)=>Math.Abs(x-y)<e;const Fighter.Trait At=Fighter.Trait.Attack,De=Fighter.Trait.Defense;
   for(int s=1;s<=seeds;s++){Console.WriteLine("seed "+s);Team_(Job.Warrior,Job.Warrior,Job.Warrior,Job.Warrior,Job.Warrior);Start(s,false);Ready();Hero.Auto=false;Arena.Jump(3);Run_until(()=>Arena.Fighting);
@@ -18,7 +18,7 @@ public static partial class Sim{
    f.Grant(Fighter.Source.DefenseBreak,h,De,-3,4);f.Grant(Fighter.Source.DefenseBreak,g,De,-2,2);int two=f.DefenseStacks;f.Grant(Fighter.Source.DragonWall,f,De,2,1);int left=f.DefenseStacks;Go(1.2f);int back=f.DefenseStacks;Go(1);int one=f.DefenseStacks;Ok($"two givers add up to {two}, 2 up leaves {left}, each portion leaves by itself: {back}, then {one}",two==-5&&left==-3&&back==-5&&one==-3);
    f.Cleanse();f.Grant(Fighter.Source.DefenseBreak,h,De,-2,4);f.Grant(Fighter.Source.DragonWall,f,De,2,4);Ok($"2 up and 2 down: {f.DefenseStacks}, no sign",f.DefenseStacks==0&&Signs(f).Length==0);
    // limits
-   f.Cleanse();float bare=f.Open;f.Grant(Fighter.Source.DragonWall,f,De,90,4);f.Grant(Fighter.Source.Lights,f,At,90,4);int du=f.DefenseStacks,au=f.AttackStacks;float walled=f.Open/bare,most_=f.Dealt;f.Grant(Fighter.Source.DragonWall,f,De,-90,4);f.Grant(Fighter.Source.Lights,f,At,-90,4);int dd=f.DefenseStacks,ad=f.AttackStacks;Ok($"limits: attack {au} and {ad}, defense {du} and {dd}; a hit keeps {walled:0.00} under full defense, deals {f.Dealt:0.00} to {most_:0.00}",au==10&&ad==-10&&du==10&&dd==-10&&Is(walled,.1)&&Is(f.Dealt,.1)&&Is(most_,2));
+   f.Cleanse();f.Grant(Fighter.Source.DragonWall,f,De,0,0);float bare=f.Open;f.Grant(Fighter.Source.DragonWall,f,De,90,4);f.Grant(Fighter.Source.Lights,f,At,90,4);int du=f.DefenseStacks,au=f.AttackStacks;float walled=f.Open/bare,most_=f.Dealt;f.Grant(Fighter.Source.DragonWall,f,De,-90,4);f.Grant(Fighter.Source.Lights,f,At,-90,4);int dd=f.DefenseStacks,ad=f.AttackStacks;Ok($"limits: attack {au} and {ad}, defense {du} and {dd}; a hit keeps {walled:0.00} under full defense, deals {f.Dealt:0.00} to {most_:0.00}",au==10&&ad==-10&&du==10&&dd==-10&&Is(walled,.1)&&Is(f.Dealt,.1)&&Is(most_,2));
    // cleanse
    f.Cleanse();bool clean=f.DefenseStacks==0&&f.AttackStacks==0;f.Grant(Fighter.Source.DragonWall,f,De,1,4);f.Grant(Fighter.Source.DefenseBreak,h,De,-3,4);f.Weaken(g,3);bool had=f.Cleanse();Ok($"cleanse takes the bad ones only: {f.DefenseStacks} defense, {f.AttackStacks} attack",clean&&had&&f.DefenseStacks==1&&f.AttackStacks==0&&!f.Cleanse());f.Grant(Fighter.Source.DragonWall,f,De,0,0);
    // burn and bleed stay as they are
