@@ -170,8 +170,11 @@ def fixed(region):
 pin = fixed(small_cape)
 for s_ in (1, -1): slab([[front(s_ * x, z, .016) for x in (.002, w * .5, w)] for z, w in ((1.385, .046), (1.350, .036), (1.310, .020), (1.270, .006))], .004, "navy", trunk, edge="bronze", edge_r=.0022)
 GEM = front(0, 1.352, .024); WHOLE = True
-ball(GEM, (.011, .008, .013), "bronze", pin, n=8, m=6); ball(GEM + U((0, -.006, 0)), (.0065, .006, .0085), "crystal", pin, n=8, m=6)
+ball(GEM, (.011, .008, .013), "bronze", pin, n=8, m=6); ball(GEM + U((0, -.006, 0)), (.0085, .0065, .011), "gem", pin, n=8, m=6)
 WHOLE = False
+for s_ in (1, -1):
+    for way in (((.040, 1.362), (.058, 1.352), (.066, 1.336), (.058, 1.326), (.052, 1.334)), ((.050, 1.318), (.070, 1.312), (.084, 1.298))):
+        tube([front(s_ * x, z, .019) for x, z in way], .0016, "gold", pin, sides=4)
 
 # ---------------------------------------------------------------- sleeves
 N = 20 if LOW else 28; A = np.linspace(0, math.tau, N, False)
@@ -259,10 +262,10 @@ for i, (u, v0, v1, wide, bend) in enumerate(((.03, .20, .76, .026, .05), (.13, .
     lock([mane(u + bend * t * t, v0 + (v1 - v0) * t, -.006 + .013 * math.sin(t * math.pi) ** .6) for t in np.linspace(0, 1, 9)], wide, "hair", .26, hanging(u), U((0, -.10, 1.05)), lambda u: min(1, .15 + 2.2 * u) * (1 - max(0, (u - .57) / .43) ** 1.35), 14 if LOW else 22)
 # waves that stream out to both sides, as her hair does on the card
 for s_, u in ((1, .96), (-1, .04)):
-    for way, wide in ((((.150, 1.520), (.215, 1.400), (.300, 1.330), (.310, 1.230), (.400, 1.150), (.470, 1.170)), .024),
-                      (((.140, 1.500), (.170, 1.340), (.250, 1.200), (.230, 1.060), (.310, .940), (.420, .920)), .030),
-                      (((.130, 1.480), (.150, 1.250), (.200, 1.040), (.170, .860), (.230, .720), (.310, .660)), .028)):
-        lock([mane(u, .12)] + [U((s_ * x, .150 + .02 * (i % 2), z)) for i, (x, z) in enumerate(way)], wide, "hair", .26, hanging(u), U((0, -.10, 1.10)), lambda q: min(1, .20 + 2.0 * q) * (1 - max(0, (q - .55) / .45) ** 1.3), 16 if LOW else 26)
+    for way, wide in ((((.150, 1.520), (.200, 1.400), (.260, 1.310), (.260, 1.210), (.320, 1.120), (.370, 1.130)), .040),
+                      (((.140, 1.500), (.160, 1.340), (.215, 1.200), (.200, 1.060), (.255, .940), (.320, .920)), .046),
+                      (((.130, 1.480), (.145, 1.250), (.180, 1.040), (.160, .860), (.200, .720), (.250, .670)), .042)):
+        lock([mane(u, .12)] + [U((s_ * x, .150 + .02 * (i % 2), z)) for i, (x, z) in enumerate(way)], wide, "hair", .26, hanging(u), U((0, -.10, 1.10)), lambda q: min(1, .20 + 2.0 * q) * (1 - max(0, (q - .76) / .24) ** 1.3), 16 if LOW else 26)
 # the crown of the head behind the braid: flat strands from the middle down, so that it is no smooth ball from above
 for i, az in enumerate((78, 104, 130, 156, 182, 208, 234, 260, 286)):
     first = len(V); lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 26) - 84) * t), .0030 + .0045 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .033, "hair", .12, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=10)
@@ -306,7 +309,7 @@ for n, r, wide, high, open_, colour in ((5, .034, .80, .010, .30, "rose"), (5, .
     for i in range(n): petal(math.tau * i / n + r * 60, r, wide, high, open_, colour)
 ball(ROSE, (.012, .012, .012), "rose", HEADW, n=8, m=6)
 KNOT = ROSE + U((.000, .004, -.036))
-for dx, dy, z1, wide in ((.010, -.026, -.088, .012), (.012, .004, -.118, .014), (.010, .034, -.100, .013)):
+for dx, dy, z1, wide in ((.010, -.030, -.150, .012), (.012, .006, -.200, .014), (.010, .040, -.170, .013)):
     p = [KNOT + EA * dy * t + U((-dx * t, 0, z1 * t)) for t in np.linspace(0, 1, 5)]; slab([[q + EA * wide * x * (.45 + .75 * t) + U((0, 0, -.012 * (1 - abs(x)) * (-1 if t == 1 else 0))) for x in (-1, 0, 1)] for t, q in zip(np.linspace(0, 1, 5), p)], .003, "navy", HEADW)
 for d in (-1, 1): ball(KNOT + EA * d * .018 + U((-.002, 0, .004)), (.013, .014, .012), "navy", HEADW, n=8, m=6)
 WHOLE = False
@@ -320,32 +323,18 @@ turned([(1.334, .0205), (1.350, .0205)], "bronze"); turned([(1.345, .0165), (1.4
 # the head of the staff is her halo (owner, 29 December 2026: "maybe move the halo b2 her into the staff. she is a human after all"): a ring with thorns, two open arcs outside it, the crystal in the middle, pale gold
 TOP, R = 1.674, .128; turned([(1.510, .013), (TOP - R, .010)], "bronze")
 def at_(g, r): return pole(TOP + math.cos(deg(g)) * r, 0, math.sin(deg(g)) * r)          # degrees from straight up; the ring faces the camera of the fight
-tube([at_(g, R) for g in np.linspace(0, 360, 32 if LOW else 48, False)], .0105, "halo", SW, sides=6, closed=True)
+tube([at_(g, R) for g in np.linspace(0, 360, 32 if LOW else 48, False)], .0137, "halo", SW, sides=6, closed=True)
 for g, long_ in ((0, .115), (45, .072), (-45, .072), (90, .042), (-90, .042), (135, .036), (-135, .036)):
-    WHOLE = True; tube([at_(g, R + .004 + long_ * t) for t in (0, .35, .7, 1)], lambda t, w=.008 + long_ * .06: w * (1 - t) + .0008, "halo", SW, sides=4); WHOLE = False
+    WHOLE = True; tube([at_(g, R + .004 + long_ * t) for t in (0, .35, .7, 1)], lambda t, w=.0104 + long_ * .078: w * (1 - t) + .0010, "halo", SW, sides=4); WHOLE = False
 for s_ in (1, -1):
-    tube([at_(s_ * g, .172) for g in np.linspace(24, 152, 12 if LOW else 22)], lambda t: .0010 + .0085 * math.sin(math.pi * t) ** .8, "halo", SW, sides=5)
+    tube([at_(s_ * g, .172) for g in np.linspace(24, 152, 12 if LOW else 22)], lambda t: .0013 + .011 * math.sin(math.pi * t) ** .8, "halo", SW, sides=5)
 v_ = [pole(TOP + .091)] + [pole(TOP + h, .039 * math.cos(a), .039 * math.sin(a)) for h in (.039, -.042) for a in np.linspace(0, math.tau, 6, False)] + [pole(TOP - .091)]
 add(v_, [(0, 1 + i, 1 + (i + 1) % 6) for i in range(6)] + [(1 + i, 7 + i, 7 + (i + 1) % 6, 1 + (i + 1) % 6) for i in range(6)] + [(13, 7 + (i + 1) % 6, 7 + i) for i in range(6)], "crystal", SW, smooth=False)
 
-# ---------------------------------------------------------------- lilies behind her head and a second ribbon, as on her card
-def lily(at, way, size, turn_):
-    way = way.normalized(); a = way.cross(U((0, 0, 1))).normalized(); b = a.cross(way).normalized()
-    for i in range(6):
-        g = turn_ + math.tau * i / 6; out = a * math.cos(g) + b * math.sin(g); side = way.cross(out).normalized()
-        rows = []
-        for t in np.linspace(0, 1, 6):
-            c = at + out * size * (.08 + .92 * t) + way * size * (.55 * math.sin(t * math.pi * .62) - .25 * t ** 3); h = size * .22 * math.sin(math.pi * min(1, .10 + .88 * t)) + .0006
-            rows.append([c + side * h * x + way * size * .07 * x * x for x in (-1, 0, 1)])
-        slab(rows, .0022, "robe", HEADW)
-    for i in range(3):
-        g = turn_ + 2.1 * i; tip = at + way * size * .72 + (a * math.cos(g) + b * math.sin(g)) * size * .22
-        tube([at, at.lerp(tip, .55) + way * size * .08, tip], .0016, "bronze", HEADW, sides=4); ball(tip, (.004, .004, .004), "gold", HEADW, n=6, m=4)
+# ---------------------------------------------------------------- a second ribbon, as on her card (the card's lilies are its background, only the rose is on her head)
 WHOLE = True
-for x, y, z, size, turn_ in ((.160, .100, 1.650, .088, .3), (.230, .120, 1.545, .072, .9), (-.175, .105, 1.565, .082, .1), (-.225, .125, 1.675, .064, .7)):
-    lily(U((x, y, z)), U((x * 1.6, -1, .15)), size, turn_)
 K2 = U((.138, .030, 1.585))
-for dx, z1, wide in ((.014, -.085, .012), (.040, -.112, .013)):
+for dx, z1, wide in ((.014, -.150, .012), (.044, -.195, .013)):
     p = [K2 + U((dx * t, -.004 * t, z1 * t)) for t in np.linspace(0, 1, 5)]; slab([[q + U((wide * x * (.45 + .75 * t), 0, 0)) for x in (-1, 0, 1)] for t, q in zip(np.linspace(0, 1, 5), p)], .003, "navy", HEADW)
 for d in (-1, 1): ball(K2 + U((0, d * .018, .004)), (.013, .014, .012), "navy", HEADW, n=8, m=6)
 WHOLE = False

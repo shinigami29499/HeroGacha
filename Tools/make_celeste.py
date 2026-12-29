@@ -9,7 +9,7 @@ exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), 
 
 # ---------------------------------------------------------------- colours: the 16 of the sheet (Design/celeste/board.py), each with its shade
 SHADED = dict(skin=("fbe6da", "dcaea6"), robe=("f6f6f8", "b9bcd8"), bronze=("b0835a", "7d573c"), lining=("4a5078", "34385a"), navy=("34344e", "232338"), hair=("f5e7cb", "d6b699"), deep=("e4cda9", "c29c82"),
-              halo=("fff3cc", "f0d48e"), crystal=("fff6da", "efd59a"), rose=("d9647c", "a8425e"), tassel=("94405c", "682a42"), petal=("eb8d9e", "bf5670"), gold=("d3aa70", "9e7646"), wood=("5b4a45", "3b2f2f"))
+              halo=("fff3cc", "f0d48e"), crystal=("fff6da", "efd59a"), rose=("d9647c", "a8425e"), tassel=("94405c", "682a42"), petal=("eb8d9e", "bf5670"), gold=("d3aa70", "9e7646"), wood=("5b4a45", "3b2f2f"), gem=("5f9fe0", "33619e"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
 def tones(name, base):
