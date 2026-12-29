@@ -54,9 +54,11 @@ public partial class Hero
     public static int Step(int most, float awake) => Mathf.RoundToInt(most * awake / 5) * 5;
     /// <summary>Her column helps her now (Formation, "What a column gives"): during a round, in the first column always, behind it as long as somebody stands in a column before hers.</summary>
     public bool Holds { get { if (!Formation.Gives || Playground.On || !Arena.Fighting || !Alive) return false; if (Column == 1) return true; foreach (var h in Team) if (h && h.Alive && h.Column < Column) return true; return false; } }
+    /// <summary>So many heroes stand in the first column now.</summary>
+    static int Front_Count { get { int n = 0; foreach (var h in Team) if (h && h.Alive && h.Column == 1) n++; return Mathf.Max(1, n); } }
     protected override void Standing()
     {
-        bool holds = Holds; Grant(Source.Column, this, Trait.Defense, holds && Column == 1 ? Formation.FrontStacks : 0, float.PositiveInfinity); Grant(Source.Column, this, Trait.Attack, holds && Column == 2 ? Formation.MiddleStacks : 0, float.PositiveInfinity);
+        bool holds = Holds; Grant(Source.Column, this, Trait.Defense, holds && Column == 1 ? Formation.FrontStacks / Front_Count : 0, float.PositiveInfinity); Grant(Source.Column, this, Trait.Attack, holds && Column == 2 ? Formation.MiddleStacks : 0, float.PositiveInfinity);
         if (job != Job.Warrior) return; float awake = Ember;
         Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, fresh, Fresh); Grant(Source.LastEmber, this, Trait.Attack, Step(Kit.EmberAttack, awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Step(Kit.EmberDefense, awake), float.PositiveInfinity);
     }
