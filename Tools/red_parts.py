@@ -233,6 +233,10 @@ for name, _, points, wide, colour in LOOSE:
 def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
+# two pointed locks at each temple that swing outwards, as on her card; they hang on the chains of the fringe and need no bones of their own
+for s in (1, -1):
+    for way, wide in (((skull(s * deg(50), deg(50), .002), skull(s * deg(68), deg(30), .014), Vector((s * .143, -.052, 1.592)), Vector((s * .166, -.062, 1.566)), Vector((s * .196, -.068, 1.560))), .021), ((skull(s * deg(62), deg(38), .002), skull(s * deg(78), deg(16), .014), Vector((s * .147, -.036, 1.548)), Vector((s * .164, -.046, 1.520)), Vector((s * .184, -.052, 1.508))), .016)):
+        lock(way, wide, "hair", .30, carried(s * 62), shape=sharp)
 # thin strands over the broad ones, no two of one width or length; none ends before an eye (z 1.600, 12 to 42 degrees). Only in the grown body: from the camera of the fight they are thinner than a point of the screen
 if not LOW:
     for az0, az1, tip, wide, up in ((-9, -31, 1.630, .0050, .0065), (-10, -55, 1.560, .0068, .0085), (-12, -70, 1.520, .0055, .0120), (-3, 45, 1.605, .0060, .0075), (-2, 70, 1.530, .0066, .0110)): strand(az0, az1, tip, wide, "hair", carried(az1), top=72, start=-.003, end=.001, bow=up)
