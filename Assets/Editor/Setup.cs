@@ -142,6 +142,16 @@ public static class Setup
         }
     }
 
+    /// <summary>For the command line: builds the fight and a Windows program to try it.</summary>
+    public static void BuildAndPack()
+    {
+        Build();
+        PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 592; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.runInBackground = true;
+        var r = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Fight.unity" }, "Build/Windows/Fight.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
+        Debug.Log("PACK " + r.summary.result + " errors " + r.summary.totalErrors);
+        if (Application.isBatchMode) EditorApplication.Exit(r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+    }
+
     /// <summary>Loaded anew each time: importing a file again replaces the old one.</summary>
     static Avatar Standing => AssetDatabase.LoadAllAssetsAtPath(StandingFile).OfType<Avatar>().First();
     static string StandingFile => Directory.GetFiles("Assets/Moves", "*.fbx").Select(p => p.Replace('\\', '/')).FirstOrDefault(p => Regex.IsMatch(p.ToLowerInvariant(), Names[0].words));

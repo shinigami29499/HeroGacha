@@ -33,15 +33,15 @@ public partial class Hero
 
     /// <summary>On the way of her skill.</summary>
     public bool Piercing => pierce >= 0 && Alive; public bool Fleet => fleet > 0 && Alive; public float Edge_ => edge;
-    /// <summary>For the checks: how often the ultimate has come.</summary>
-    public static int Executes;
+    /// <summary>For the checks: how often the ultimate and the passive that uses up bleed have come.</summary>
+    public static int Executes, Drinks;
 
     protected override float Gash => BleedHurts * Might;
     protected override int Cuts(Fighter foe, in Strike s) => Form == Form.Wolf ? s.basic ? TrailBleed : 0 : Assassin && s.basic && ++thrusts % BleedEvery == 0 ? BleedHit : 0;
     protected override Strike Whet(Strike s, Fighter at)
     {
         if (Class == Job.Ranger && Form != Form.Sister && s.damage > 0 && Flat(at.transform.position - transform.position).magnitude > AimFar) { if (s.force <= 0) s.force = s.damage / Normal; s.damage *= 1 + AimMore; }          // the passive of the ranger
-        if (!Assassin || at.BleedStacks < BleedUses) return s; at.Drain(); if (s.force <= 0) s.force = s.damage / Normal;
+        if (!Assassin || at.BleedStacks < BleedUses) return s; at.Drain(); Drinks++; if (s.force <= 0) s.force = s.damage / Normal;
         s.damage = Mathf.Max(s.damage, LielleBeats[1].damage * Kit.blow * Grown); s.sure = true; s.rend = BreakLasts; return s;          // the top of her attack: at least her strongest basic attack
     }
     protected override bool Due(Fighter at, in Strike s) => Assassin && at.BleedStacks >= BleedUses || base.Due(at, s);
