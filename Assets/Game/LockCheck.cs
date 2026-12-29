@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Whose movement and numbers the checks judge (owner, 28 December 2026: "only keep ass, warrior, healer or their class I will defined as we go"): the others will be reworked.
 /// Add a class here when the owner names it. Crashes, skills, menus and effects are still checked for everybody.</summary>
@@ -68,7 +69,7 @@ public static class LockCheck
             if (f is not Ranked { Alive: true } r || r is Foe { Giant: true } or Foe { Dummy: true }) continue; if (!eyes.TryGetValue(r, out var e)) eyes[r] = e = new Eye { since = Time.time, combat = r.InCombat }; var at = Flat(r.transform.position); float went = Time.frameCount - e.frame == 1 ? (at - e.at).magnitude / dt : -1; e.at = at; e.frame = Time.frameCount; if (r.InCombat != e.combat) { e.combat = r.InCombat; e.since = Time.time; }
             fought += dt; int held = 0; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && o.Locking == r) held++; if (held > 0) locks++; if (held > 1) many++;
             bool support = Kit.Of(r.Class).role == Role.Support; if (!Judged.Class(r.Class)) continue;
-            if (went >= 0 && !Playground.On && r is not Hero { Paced: true } && r.Runs && !r.Dashing && !e.dashed && r is not Hero { Fleet: true } and not Hero { Piercing: true } and not Hero { Casting: true } && !r.Catching && !r.Carried && !r.Expelled && r is not Hero { Rushing: true } && Time.time - e.since > Settled) { var key = (support ? Job.Supporter : r.Class, r.InCombat); if (!speeds.TryGetValue(key, out var s)) speeds[key] = s = new Sum(); s.way += r.Going.magnitude * dt; s.time += dt; s.top = Mathf.Max(s.top, (r.Going - r.Nudged).magnitude); }
+            if (went >= 0 && !Playground.On && r is not Hero { Paced: true } && r.Runs && !r.Dashing && !e.dashed && r is not Hero { Fleet: true } and not Hero { Piercing: true } and not Hero { Casting: true } && !r.Catching && !r.Carried && !r.Expelled && !r.Lured_ && r is not Hero { Rushing: true } && Time.time - e.since > Settled) { var key = (support ? Job.Supporter : r.Class, r.InCombat); if (!speeds.TryGetValue(key, out var s)) speeds[key] = s = new Sum(); s.way += r.Going.magnitude * dt; s.time += dt; s.top = Mathf.Max(s.top, (r.Going - r.Nudged).magnitude); }
             e.dashed = r.Dashing; if (support) continue;
             bool astray = !Disturbed && r != Hero.Held && r.InCombat && !r.Called_ && !r.Stunned && !r.Carried && !r.Dashing && !r.Bound(r.Against as Ranked); if (astray) { bool group = false; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && r.Bound(o) && !r.Avoids(o)) group = true; astray = group; } e.wrong = astray ? e.wrong + dt : 0; if (e.wrong > Look) { e.wrong = 0; bad++; var what = Who(r, aims.TryGetValue(r, out var a) ? a.now : null) + " fights somebody who is not in the lock"; outside = Note(outside, what); Say_(what); }
         }
@@ -120,5 +121,4 @@ public static class LockCheck
         yield return $"locks: {broken} dashes broken up by a warrior, short stun {stunned}, thrown back {back / Mathf.Max(1, broken):0.00} m on average, still at each other {bound} {(broken < 3 ? "too few to judge" : Say(stunned >= broken * .7f && bound >= broken * .7f))}; {leaps} short dashes of warriors to a new target {(leaps == 0 ? "not seen" : "ok")}{(first == "" ? "" : "; first: " + first)}";
     }
     public static void Tell(StringWriter log) { on = false; foreach (var l in Lines()) log.WriteLine(l); }
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
 }

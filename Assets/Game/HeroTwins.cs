@@ -23,7 +23,7 @@ public partial class Hero
     public Hero Standing_ => half != Half.None && !Alive && Twin && Twin.Alive ? Twin : this;
 
     // ---- the numbers. Seconds, metres, parts of 1; stacks are percent.
-    public const float BondPart = .20f, BondLeech = .12f, BondShare = .30f;          // Shared Breath: the part of the damage the other one takes as well; life steal of both; the part of healing the other one gets as well
+    public const float BondPart = .20f, BondLeech = .08f, BondShare = .30f;          // Shared Breath: the part of the damage the other one takes as well; life steal of both; the part of healing the other one gets as well
     public const int MarkEvery = 4, MarkStacks = 2; public const float MarkTime = 5;          // Follow My Arrow: so many shots, then one that marks; less defense
     public const float SlipRest = 8, SlipFar = 4, SlipHaste = .30f, SlipTime = 3; public const int SlipStacks = 2;          // Slip Away: once in so many seconds; the way at most; attack speed after it; more attack while it is ready
     public const float CallFar = 8, CallWide = 3, CallStun = Defence.Held, CallStays = .75f;          // Call Her Down; so long the angel stands there after the blow, before Eva is herself again
@@ -251,7 +251,7 @@ public partial class Hero
     /// <summary>AUTO: is the ultimate worth it now?</summary>
     bool Pays_()
     {
-        if (!Arena.Fighting) return false; static bool Many(Foe f, int many) => f && (many >= Crowded || f.Giant);
+        if (!Arena.Fighting) return false; if (Saved.AtOnce) return true; static bool Many(Foe f, int many) => f && (many >= Crowded || f.Giant);
         return Form switch
         {
             Form.Sister => Many(half == Half.Eva ? Thickest_(transform.position, 99, VeilWide, out int a) : Thickest_(transform.position, CallFar, CallWide, out a), a),

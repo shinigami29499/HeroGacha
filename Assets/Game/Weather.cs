@@ -104,10 +104,10 @@ public class Weather : MonoBehaviour
         if ((Playground.On ? wish != null : Kind == 2) && (next -= dt) < 0) { next = Random.Range(7.5f, 13f); StartCoroutine(Thunderbolt(mid)); }
         Tell();
         for (int i = 0; i < 6; i++) { var h = i < Hero.Team.Count ? Hero.Team[i] : null; float want = h && h.Alive ? Foe.Left > 0 ? .30f + .45f * h.Stacks / Hero.Most + (h.Casting ? .6f : 0) : .16f : 0; var p = h ? h.transform.position + Vector3.up * .55f : Vector3.zero; fires[i] = new Vector4(p.x, p.y, p.z, Mathf.Lerp(fires[i].w, want * Mathf.Lerp(1.5f, 1, s.day), 1 - Mathf.Exp(-5 * dt))); }
-        Shader.SetGlobalVectorArray(Fires, fires); float far = 1 - FollowCam.Closeup; float x = cam.transform.position.x;
-        look.SetVector(Mid, new Vector4(x, 0, mid.z + 1.5f, s.beams * far)); Graphics.DrawMesh(strips, Matrix4x4.identity, beam, 0, null, 0, look, false, false);
-        if (s.fall <= 0 && Quality.Now.rich > 1 && (motes ??= Motes()) is { } dust) { look.SetVector(Fall, new Vector4(Quality.Now.rich * .4f, 0, 0, far)); Graphics.DrawMesh(mesh, Matrix4x4.identity, dust, 0, null, 0, look, false, false); }
-        if (s.fall <= 0) return; look.SetVector(Fall, new Vector4(s.fall, Kind == 3 ? 1 : 0, s.wind, far)); Graphics.DrawMesh(mesh, Matrix4x4.identity, drops, 0, null, 0, look, false, false);
+        Shader.SetGlobalVectorArray(Fires, fires); float x = cam.transform.position.x;
+        look.SetVector(Mid, new Vector4(x, 0, mid.z + 1.5f, s.beams)); Graphics.DrawMesh(strips, Matrix4x4.identity, beam, 0, null, 0, look, false, false);
+        if (s.fall <= 0 && Quality.Now.rich > 1 && (motes ??= Motes()) is { } dust) { look.SetVector(Fall, new Vector4(Quality.Now.rich * .4f, 0, 0, 1)); Graphics.DrawMesh(mesh, Matrix4x4.identity, dust, 0, null, 0, look, false, false); }
+        if (s.fall <= 0) return; look.SetVector(Fall, new Vector4(s.fall, Kind == 3 ? 1 : 0, s.wind, 1)); Graphics.DrawMesh(mesh, Matrix4x4.identity, drops, 0, null, 0, look, false, false);
     }
 
     /// <summary>Dust in the light of dry weather, only on the upper levels of the picture.</summary>

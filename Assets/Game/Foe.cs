@@ -23,7 +23,7 @@ public partial class Foe : Ranked
     int blow = -1; float guard;                       // next blow; seconds the arms stay up
     public static int Guards;                         // for the checks
 
-    protected override Color Tone => new(.05f, .75f, .68f);
+    protected override Color Tone => Soldier ? Silver : new(.05f, .75f, .68f);
     public const float Blow = 2.1f;          // the damage of the first round; 2.5 until 1.25, lower since Lin evades less and her dome rests longer; 2.2 until 1.29, lower since the court is narrow and her stacks come one by one
     public static float Hard = 1, Fury = 1; public bool Giant { get; set; }       // how much health and how much damage this round brings
 
@@ -73,7 +73,7 @@ public partial class Foe : Ranked
     protected override void OnHurt()
     {
         wait = Mathf.Min(wait, Random.Range(.3f, 1.1f));          // a hit never makes them wait longer
-        if (!Alive) { Sound.Play(Giant ? Cue.GiantFalls : Cue.FoeFalls); Left--; if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
+        if (!Alive) { Sound.Play(Giant ? Cue.GiantFalls : Soldier ? Cue.SteelFalls : Cue.FoeFalls); Left--; LetGo_(); Leaderless(); if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
     }
 
     /// <summary>A block by chance: with the chance of the class, only inside its front angle.</summary>
@@ -88,7 +88,7 @@ public partial class Foe : Ranked
         guard = .34f; wait = .1f; Guards++; Texts.Say(this, Texts.Block, Texts.Event);
         Face(by.transform.position - transform.position);
         var away = -Aim;
-        Shove(away * 3, .06f); Fx.Block(point, away, false); Fx.Dust(transform.position, away, 4); FollowCam.Kick(.03f);
+        Shove(away * 3, .06f); Fx.Block(point, away, false, null, Soldier); if (Soldier) Sound.Play(Cue.SteelBlock); Fx.Dust(transform.position, away, 4); FollowCam.Kick(.03f);
         current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block").impact - .05f));
         return true;
     }
@@ -129,7 +129,7 @@ public partial class Foe : Ranked
         Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
         if (blow < 0) blow = Random.Range(0, Blows.Length);
         for (int i = 0; i < Blows.Length && Lacks(Blows[blow % Blows.Length].name, hero.transform.position.x > transform.position.x); i++) blow++;
-        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : 1); if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
+        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : Hits(post)); if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
         s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
         Begin(s);
     }
@@ -153,9 +153,10 @@ public partial class Foe : Ranked
     void Update()
     {
         shoot -= Time.deltaTime; Grapple();
-        guard -= Time.deltaTime;
+        guard -= Time.deltaTime; Arm_();
         if (!Alive) 
         {
+            if (Flee_()) return;
             Lower(false); Tick(Vector3.zero);         // the fallen still fly, bounce and slide
             // The whole recorded fall is seen, then the body falls apart.
             float was = gone; down += Time.deltaTime; gone = Mathf.Clamp01((down - set.Find("fall").length - .3f) / .8f); Fx.Fade(this, was, gone);
@@ -178,7 +179,7 @@ public partial class Foe : Ranked
         }
         if (Outside_ && !Stunned && !Dashing && move == null) { prey = null; locked = outer = false; var way = Vector3.left * Mathf.Sign(transform.position.x); Head(way); if (Tick(way * March)) Play("run", .15f); return; }          // first onto the court
         Safe = false; if (Eager) { Eager = false; if (!Stunned) Charge(); }
-        Hero.Ring(this); if (!Dashing && Crushes_(Time.deltaTime)) return; if (Passer) { Pass_(); return; }
+        Hero.Ring(this); if (!Dashing && Crushes_(Time.deltaTime)) return; if (Passer) { Pass_(); return; } if (Drill_()) return;
         if (Dashing) { if (Rush()) { Safe = job == Job.Assassin; return; } wait = job == Job.Assassin ? 0 : .1f; }
         else if (!Stunned && (move == null || landed || Needed) && StepIn()) { wait = .1f; return; }
         Relieve(); if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.45f, .65f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
@@ -211,7 +212,7 @@ public partial class Foe : Ranked
             }
             if (Firm) { walk = Vector3.zero; runs = false; } if (runs) Head(walk); else Face(to);
         }
-        if (Hero.Veiled(this)) walk *= 1 - Hero.VeilSlow; if (!Tick(walk)) return;
+        if (Hero.Veiled(this)) walk *= 1 - Hero.VeilSlow; walk *= Chilly; if (!Tick(walk)) return;
         wait -= Time.deltaTime;
         if (Thrower && Close)
         {
@@ -221,7 +222,7 @@ public partial class Foe : Ranked
         {
             wait = Random.Range(.8f, 1.7f); Swing(hero, far, false); return;
         }
-        if (hero.Alive && !Close && (Thrower || far > 2.2f) && far < (Thrower ? 7 : 5.5f) && shoot <= 0 && (Thrower || !Silenced) && Time.time > quiet && (shoot < -2 || !Pressed)) { Shoot(); return; }
+        if (hero.Alive && !Close && (Thrower || far > 2.2f) && far < (Thrower ? 7 : 5.5f) && shoot <= 0 && post == Watch.None && (Thrower || !Silenced) && Time.time > quiet && (shoot < -2 || !Pressed)) { Shoot(); return; }
         Play(runs ? "run" : !hero.Alive && Has("win") ? "win" : "idle", .15f);
     }
 }

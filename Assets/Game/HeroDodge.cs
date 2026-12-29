@@ -9,7 +9,7 @@ public partial class Hero
     struct Swing { public int foot; public float from, to; public Vector3 a, b, toe, turn; } readonly Swing[] swings = new Swing[4]; int steps; readonly Vector3[] treads = new Vector3[2], toes = new Vector3[2];          // foot 0: the left one, 1: the right one; toes: where they point
 
     /// <summary>For the checks: a dodge is under way, how much of it is done, whether it leads behind the attacker, how long its way is.</summary>
-    public bool Evades => evade >= 0; public float Evaded => evade < 0 ? 1 : Mathf.Clamp01(evade / evadeTime); public bool Behind => behind; public float EvadeWay { get; private set; } public float EvadeTime => evadeTime;
+    public bool Evades => evade >= 0; public float Evaded => evade < 0 ? 1 : Mathf.Clamp01(evade / evadeTime); public bool Behind => behind; public float EvadeWay { get; private set; }
     /// <summary>For the checks: she dodges a blow of this one now.</summary>
     public void Elude(Fighter by, bool rested = true, bool shot = false) { if (rested) evadeAt = -9; Slip(by, shot); }
 
@@ -96,13 +96,13 @@ public partial class Hero
     {
         get
         {
-            if (evade < 0) return Piercing ? PiercePose : Hopping ? HopPose : Rushing ? RushPose : Fences && base.Evading != null ? Pose.Mix(Posed, LielleMoves.Dash.At(Right), S(0, .08f, dashed)) : Armed && base.Evading != null ? Pose.Mix(Posed, Elder ? EvamorMoves.EvaDarts : EvamorMoves.MorDarts, S(0, .08f, dashed)) : base.Evading; float u = Evaded; Pose p; static float S(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
+            if (evade < 0) return Casts_ is { } cast ? cast : Moment_ is { } moment ? moment : Piercing ? PiercePose : Hopping ? HopPose : Rushing ? RushPose : Fences && base.Evading != null ? Pose.Mix(Posed, LielleMoves.Dash.At(Right), S(0, .08f, dashed)) : Armed && base.Evading != null ? Pose.Mix(Posed, Elder ? EvamorMoves.EvaDarts : EvamorMoves.MorDarts, S(0, .08f, dashed)) : Hews && base.Evading != null ? Pose.Mix(Posed, IsveigMoves.Dash, S(0, .08f, dashed)) : Slices && base.Evading != null ? Pose.Mix(Posed, SeverineMoves.Dash.At(Right), S(0, .08f, dashed)) : base.Evading; float u = Evaded; Pose p; static float S(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
             float roll_ = (evadeSide > 0 == evadeTo.x > 0 ? 1 : -1);          // 1: she leans towards us
             Pose Turned(Pose q, float by) { var c = Pose.Mix(q, q, 0); c.roll *= by; return c; }
             if (!behind) p = u < .24f ? Pose.Mix(evadeStart, Turned(Lean, roll_), S(-.08f, .24f, u)) : u < .5f ? Pose.Mix(Turned(Lean, roll_), Turned(Past, roll_), S(.24f, .5f, u)) : u < .76f ? Pose.Mix(Turned(Past, roll_), Turned(Catch_, roll_), S(.5f, .76f, u)) : Pose.Mix(Turned(Catch_, roll_), Stance, S(.76f, 1, u));
             else if (!Beyond(u)) p = Pose.Mix(evadeStart, Duck_, S(-.08f, .22f, u));
             else p = u < .76f ? Pose.Mix(By, Turned(Catch_, 0), S(.5f, .76f, u)) : Pose.Mix(Turned(Catch_, 0), Stance, S(.76f, 1, u));
-            if (Fences) p = Pose.Mix(LielleMoves.Slips(p, Right), p, S(.76f, 1, u)); if (Armed) p = Pose.Mix(EvamorMoves.Slips(p, Guards_), p, S(.76f, 1, u));
+            if (Fences) p = Pose.Mix(LielleMoves.Slips(p, Right), p, S(.76f, 1, u)); if (Armed) p = Pose.Mix(EvamorMoves.Slips(p, Guards_), p, S(.76f, 1, u)); if (Hews) p = Pose.Mix(IsveigMoves.Slips(p), p, S(.76f, 1, u)); if (Slices) p = Pose.Mix(SeverineMoves.Slips(p, Right), p, S(.76f, 1, u));
 
             // The feet stand where the plan has them, whatever the body does above.
             float reach = 0; Vector3 Foot(int foot, out float heel, out Vector3 knee) { var at = Tread(foot, out float up, out var toe); knee = Frame.Along(toe).normalized; var q = Frame.Along(Flat(at - transform.position)); float far = Mathf.Sqrt((q.x - p.hip.x) * (q.x - p.hip.x) + q.z * q.z); if (up <= 0) reach = Mathf.Max(reach, far); heel = up > 0 ? 28 * up : 46 * Mathf.InverseLerp(.40f, .85f, far); q.y = at.y / Frame.Leg; return q; }

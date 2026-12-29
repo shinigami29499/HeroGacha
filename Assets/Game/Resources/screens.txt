@@ -132,9 +132,19 @@ fight.next = Stronger enemies
 fight.giant = A giant is coming
 fight.last = Last round
 fight.named = {0} is coming
-// The story lead's names of the two giants, by the chapter in whose last round each comes.
+// The story lead's names of the giants, by the chapter in whose last round each comes (4 and 8: the numbers Trial.cs still gives them).
 giant.4 = The Eldest
 giant.8 = The Lantern Eater
+giant.20 = Nashira
+giant.30 = The Lady Underneath
+giant.39 = The Gilded Mother
+giant.50 = The Last Gale
+giant.59 = Hazard
+giant.69 = The Foreman
+giant.79 = War
+giant.90 = Dream
+giant.96 = Teacher
+giant.99 = What He Carries
 fight.passed = {0} of {1} got past
 result.passed = All your lights went out.
 
@@ -188,7 +198,7 @@ problem.save = Your progress could not be saved. Check that your phone has free 
 
 scene.skip = Skip
 
-role.Lin = Fights up close, grows stronger with every hit and strikes back after a block or an evade.
+role.Lin = Fights up close, attacks faster with every hit and strikes back after a block or an evade.
 role.Lielle = Slips behind an enemy, makes it bleed, then lowers its defense.
 role.Celestia = Stays back to heal and protect her allies, lower the attack of enemies and revive the fallen.
 role.Evamor = Two sisters who fight as one. When one falls, the other takes her true form.
@@ -196,14 +206,49 @@ spoken.Lin = Watch your step.\nSmall things live here too.
 spoken.Lielle = Of course you can trust me.\nWhy would I ever lie to you?
 spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.
 spoken.Evamor = We will keep you alive!\nFor now. I am in no hurry.
+spoken.Isveig = I slept through all your history.\nGo on. Tell me what I missed.
+spoken.Severine = After you. I never strike first.\nI did once. Once was enough.
 title.Lin = The Lone Ember
 title.Celestia = The Unfading Light
 title.Lielle = The Smiling Tide
 title.Evamor = The Unbroken Circle
 title.Eva = The First Breath
 title.Mor = The Last Breath
+title.Isveig = The Waking Frost
+title.Severine = The Patient Blade
 
 settings.frames = Last fight's frame times
 settings.frames.middle = Half under {0} ms
 settings.frames.slow = 95% under {0} ms
 settings.frames.none = Play a fight first
+// Blessings between the rounds of a story fight, and the settings that go with them.
+boon.title = Choose a blessing
+boon.under = It lasts until this fight ends. Each one you take makes the Unquiet stronger too.
+boon.0 = Might
+boon.line.0 = All heroes: +1 attack stack, 10% more damage.
+boon.1 = Ward
+boon.line.1 = All heroes: +1 defense stack, 10% less damage taken.
+boon.2 = Mend
+boon.line.2 = Heal 30% health now. Fallen heroes return with 30%.
+boon.3 = Surge
+boon.line.3 = Ultimates fill 20% at once, then 20% faster.
+boon.4 = Haste
+boon.line.4 = All heroes: +8% attack speed.
+set.blessings = Blessings
+set.ult = AUTO ultimates
+set.ult.0 = Wisely
+set.ult.1 = At once
+set.ult.line.0 = Kept for crowds,\ngiants and weak foes
+set.ult.line.1 = Used as soon as\na foe is in reach
+// The elements (Design/ELEMENTS.md).
+element.fire = Fire
+element.ice = Ice
+element.water = Water
+element.light = Light
+element.dark = Dark
+element.spirit = Spirit
+element.strong = Strong
+element.weak = Weak
+element.beats = Strong against {0}
+element.fears = Weak against {0}
+element.foes = Enemy elements

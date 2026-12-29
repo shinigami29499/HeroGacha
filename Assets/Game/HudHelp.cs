@@ -73,7 +73,7 @@ public partial class Hud
         var need = new List<string>();
         foreach (var x in new[] { Fighter.Mark.Stun, Fighter.Mark.Burn, Fighter.Mark.AttackUp, Fighter.Mark.AttackDown, Fighter.Mark.DefenseUp, Fighter.Mark.DefenseDown, Fighter.Mark.Dome, Fighter.Mark.Barrier }) need.Add("mark:" + x);
         foreach (var x in Enum.GetValues(typeof(Fighter.Reaction))) if ((Fighter.Reaction)x is not (Fighter.Reaction.None or Fighter.Reaction.Pull or Fighter.Reaction.Launch)) need.Add("reaction:" + x);
-        foreach (var x in Enum.GetValues(typeof(Job))) if ((Job)x is not (Job.Mage or Job.Supporter)) need.Add("job:" + x);
+        foreach (var x in Enum.GetValues(typeof(Job))) if ((Job)x is not (Job.Mage or Job.Supporter or Job.Frost)) need.Add("job:" + x);
         need.Add("weather:Thunder");
         need.RemoveAll(known.Contains); need.AddRange(HelpFields(one.HelpBook)); return need;
     }
@@ -101,7 +101,7 @@ public partial class Hud
     void Help()
     {
         var size = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor); if (help && helpBuilt == size || !HelpWay) return; Forget("help", ref help); helpBuilt = size; ruler = Prose.Ruler(plain, heavy, size.scaleFactor);
-        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); helpBody = At(all, (PageW - HelpWide * HelpScale) / 2, HeadHigh_ - HelpTop * HelpScale, HelpWide, 1080); helpBody.localScale = Vector3.one * HelpScale; HelpGo(helpAt, helpEntry, helpPart, true);
+        var all = Hall("Help", out help); Deck(help, Court); helpBack = Header(all, "helpback", "Help", HelpUp); helpBody = At(all, (PageW - HelpWide * HelpScale) / 2, HeadHigh_ - HelpTop * HelpScale, HelpWide, 1080); helpBody.localScale = Vector3.one * HelpScale; HelpGo(helpAt, helpEntry, helpPart, true);
     }
 
     /// <summary>Only for checks: how many points of the screen one of 1080 is, in which Touch is measured.</summary>
@@ -131,6 +131,8 @@ public partial class Hud
         helpAt = Math.Clamp(chapter, 0, HelpBook.Count - 1); helpEntry = Math.Clamp(entry, 0, HelpBook[helpAt].cards.Count - 1); helpPart = Math.Clamp(part, 0, HelpOpen.parts.Count);
         if (helpAt != was) off = 0;
         foreach (Transform old in helpBody) Destroy(old.gameObject); var on = At(helpBody, 0, 0, HelpWide, 1080); helpFade = on.gameObject.AddComponent<CanvasGroup>(); helpFade.alpha = now ? 1 : 0;
+        // A framed panel behind each side column, so that a short one does not stand on bare ground.
+        foreach (var (x, w) in new[] { (28f, TreeWide + 24f), (TermLeft - 12, TermWide + 24) }) { Flat(At(on, x, UnderTabs - 10, w, PageHigh + 20), A(Color.white, .10f)).Round(24); Flat(At(on, x + 6, UnderTabs - 4, w - 12, PageHigh + 8), A(Color.white, .18f)).Round(20).Line(1.5f); }
         HelpTabs(on); HelpTree(on, off); HelpShowCard(on);
     }
 
@@ -240,7 +242,7 @@ public partial class Hud
         var long_ = At(view, 0, 0, TermWide, PageHigh); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = long_; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped;
         float y = 0; int shown = 0;
         // The boxes share the height of the column, so that it is filled.
-        int boxes = marks.Count(m => Glossary.Of(m) is { } g && !string.Equals(g.name, card.title, StringComparison.OrdinalIgnoreCase)); float share = (PageHigh - 14 * (Math.Max(3, boxes) - 1)) / Math.Max(3, boxes);
+        int boxes = marks.Count(m => Glossary.Of(m) is { } g && !string.Equals(g.name, card.title, StringComparison.OrdinalIgnoreCase)); float share = (PageHigh - 14 * (Math.Max(2, boxes) - 1)) / Math.Max(2, boxes);
         foreach (string mark in marks)
         {
             var e = Glossary.Of(mark); if (e == null || string.Equals(e.name, card.title, StringComparison.OrdinalIgnoreCase)) continue;

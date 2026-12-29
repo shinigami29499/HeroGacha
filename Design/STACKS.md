@@ -10,7 +10,7 @@ The owner's rule and what the coordinator filled in: `Teams/confirmed/stacks.md`
 - One portion for each pair of skill and giver. The same pair renews its portion; two Lielles are two givers and add up.
 - All portions of one kind are added, up less down, and then the limit is applied: attack +10 and -10, defense +10 and -10. Whatever the stacks say, a hit always does at least a tenth of its damage and lets at least a tenth through.
 - The attack stacks of the attacker and the defense stacks of the one who is hit count when the hit lands, after the defense of the class. A shot in the air therefore uses the stacks of the moment it lands.
-- Rising Flame: one attack stack a hit, up to five. Each lasts its own 4 s; a hit with all five taken renews nothing. Rising Flame and Last Ember follow from the state of Lin and are written anew whenever somebody reads the stacks.
+- Rising Flame gives no attack stacks any more, only attack speed (owner, 30 December 2026). Last Ember follows from the state of Lin and is written anew whenever somebody reads the stacks.
 - Whoever falls loses all of them.
 - Not touched: burn, bleed, poison, barriers, evade, block, speed, critical hits, the base numbers, and how hard a blow shakes its target.
 
@@ -18,13 +18,15 @@ The owner's rule and what the coordinator filled in: `Teams/confirmed/stacks.md`
 
 | Skill | Before | Now | For |
 |---|---|---|---|
-| Lin, Rising Flame | +4 % damage a hit, up to 12 hits | 4 attack up a hit, up to 48 | 4 s after the last hit |
+| Lin, Rising Flame | +4 % damage a hit, up to 12 hits | none since 30 December 2026: 20 % attack speed a hit, up to five hits, each for its own 4 s | |
+| Isveig, Shatter | | 3 defense down on whoever freezes | 5 s |
+| Severine, Answer in Kind | | 2 defense down on whoever the cut back hits | 4 s |
+| Knight, Steady Shield | | 3 defense up after a block or parry | 4 s |
 | Lin, Last Ember (by missing health) | up to +40 % damage, -40 % damage taken | up to 40 attack up, 40 defense up, in steps of 5 | while her health is low |
 | Celestia, Gentle Flame | -15 % damage dealt | 15 attack down | 3 s |
 | Celestia, Sanctuary | -50 % damage taken | 50 defense up | 5 s |
 | Lielle, defense break | half of the class defense | 30 defense down | 4 s |
 | Interrupted heavy attack | +50 % damage taken | 50 defense down | 6 s |
-| Knight, Dragon Wall (draft) | -50 % damage taken | 50 defense up | 6 s |
 | Supporter, Dragon Blessing (draft) | +30 % damage | 30 attack up; its speed is no stack | 8 s |
 | Lantern Eater, for every light | +15 % damage | 15 attack up, up to 6 lights | the whole fight |
 

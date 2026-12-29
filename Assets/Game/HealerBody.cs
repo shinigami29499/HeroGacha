@@ -35,7 +35,7 @@ public class HealerBody
     /// <summary>For the checks, measured on the staff as it is drawn: metres between the shaft and the palm that holds it, and the second one while both hold it; how far it is tipped from upright, degrees; how far she lies with it, 0 to 1; how deep the shaft is in her trunk, head or legs; how much too near her face it stands for the one who looks.</summary>
     public float Grasp { get { if (!staff || !put) return 0; return Off_(holds); } }
     public int Holder => holds; public bool Both => staff && put && both_ > .99f; public float Gap => Both ? Off_(1 - holds) : 0;
-    public float Tipped => staff ? Vector3.Angle(Way, Vector3.up) : 0; public float Lies => lies;
+    public float Lies => lies;
     public float Pierced => staff && put ? Within(staff.position, Way, Size) : 0;
     public float Brush => staff && put && lies < .5f && Looks ? Short(Palm(holds), Way, Size) : 0;
     float Size => hand[0].lossyScale.x / handScale;

@@ -305,11 +305,11 @@ def giant(j, who="giant"):
             P = curve(line, 9); s.pipe([(p, thick * (1 - .75 * i / 8), thick * (1 - .75 * i / 8)) for i, p in enumerate(P)], ROOT, w, n=6, up=(1, .2, .1))
     return s
 
-# ---------------------------------------------------------------- the soldiers: empty suits of old armour that got up when magic woke. One body and armour, three outfits
+# ---------------------------------------------------------------- the soldiers of the silver kingdom, living people in full plate (owner, 30 December 2026). One body and armour, three outfits
 STEEL, SIGN, PLUME = STONE, ROOT, MOSS                 # their own palette lies on the same fields: PALETTE
 SOLDIERS = ("soldier", "spearman", "captain")
 def soldier(j, who="soldier"):
-    """who: soldier (sword and round shield), spearman, captain (plume, long blade). The sign on the shield is the design lead's: a lamp ring that has gone out. Every face stays as built, nothing is made finer afterwards."""
+    """who: soldier (sword and round shield), spearman, captain (plume, long blade). The sign on the shield is the moon on the lake, our own, no cross; the slit of the helmet is plain dark. Every face stays as built, nothing is made finer afterwards."""
     s = Shape(j); tau = math.tau; hd = s.only("C_Head")
     def oval(z, w, d, y=0.0, n=16, keel=0.0, square=.92):
         """A row that starts in front; keel: how far the middle of the front stands out."""
@@ -319,16 +319,15 @@ def soldier(j, who="soldier"):
     # under the armour, breastplate, belt and the plates below it
     s.loft([oval(.565, .105, .085, n=12), oval(.66, .135, .105, n=12), oval(.755, .130, .100, n=12)], DEEP, s.trunk)
     s.loft([oval(.742, .138, .106), oval(.752, .152, .120, keel=.008), oval(.83, .176, .136, -.004, keel=.020), oval(.92, .194, .146, -.004, keel=.026), oval(1.00, .188, .136, .002, keel=.016), oval(1.055, .150, .112, .010, keel=.006), oval(1.085, .118, .092, .016)], [EDGE, STEEL, STEEL, STEEL, STEEL, DARK], s.trunk)
-    crack = lambda x_, z_: (x_, -.147 - .020 * max(0, 1 - abs(x_) / .10) + .55 * max(0, abs(x_) - .05) ** 2 * 10 + .35 * (z_ - .93) ** 2 * 4, z_)
-    s.strip([crack(.052, 1.005), crack(.078, .965), crack(.060, .930), crack(.092, .880)], [.002, .006, .0045, .001], EMPTY, s.trunk, .006)
+    ridge = lambda z_: (0, -.170 + 1.4 * (z_ - .925) ** 2, z_); s.strip([ridge(1.005), ridge(.965), ridge(.900), ridge(.845)], [.002, .006, .006, .002], EDGE, s.trunk, .006)          # polished ridge of the breastplate
     s.loft([oval(1.05, .128, .100, .014), oval(1.10, .120, .098, .012), oval(1.125, .100, .084, .012)], [EDGE, DARK], s.trunk)      # collar
     s.loft([oval(.712, .150, .118), oval(.716, .166, .132), oval(.752, .160, .127), oval(.756, .140, .108)], DARK, s.trunk)            # belt
     skirt = s.cloth(.45)
     for z, w, d, k in ((.700, .158, .126, 0), (.640, .186, .150, 0)): s.loft([oval(z + .020, w - .020, d - .020), oval(z + .012, w, d), oval(z - .052, w + .026, d + .022), oval(z - .062, w + .018, d + .014), oval(z - .050, w - .01, d - .01)], [STEEL, STEEL, EDGE, DARK], skirt)
-    for y, low, wide in ((-1, .385, .058), (1, .345, .072)):      # a strip of dull cloth in front and behind
-        rows = []                                      # torn at its end
+    for y, low, wide in ((-1, .385, .058), (1, .345, .072)):      # a strip of blue cloth in front and behind
+        rows = []                                      # cut to a point in the middle
         for z_, d_, w_, tear in ((.715, .150, .85, 0), (.600, .182, 1, 0), (.490, .196, 1.08, 0), (low + .045, .201, 1.12, 0), (low, .203, 1.0, 1)):
-            row_ = [(x_ * wide * w_, y * d_, z_ + tear * h_) for x_, h_ in ((-1, .040), (-.55, -.012), (-.15, .046), (.25, .004), (.62, .052), (1, -.004))]; rows.append(row_ + [(p[0], p[1] - y * .012, p[2]) for p in row_[::-1]])
+            row_ = [(x_ * wide * w_, y * d_, z_ + tear * h_) for x_, h_ in ((-1, .040), (-.60, .022), (-.20, .004), (.20, .004), (.60, .022), (1, .040))]; rows.append(row_ + [(p[0], p[1] - y * .012, p[2]) for p in row_[::-1]])
         s.loft(rows, CLOTH, s.cloth(.45))
     for k, m in (("L", 1), ("R", -1)):
         h, n, f = (s.at(f"{k}_{b}") for b in ("UpperLeg", "LowerLeg", "Foot")); x = lambda p, dx=0, dz=0, dy=0: (p[0] + m * dx, p[1] + dy, p[2] + dz); up = (0, 1, 0)
@@ -358,7 +357,7 @@ def soldier(j, who="soldier"):
     s.loft([[on(a, 1.050, 0, .84) for a in A], [on(a, 1.035) for a in A], [on(a, 1.052, .010) for a in A], [on(a, 1.075, .008) for a in A], [on(a, 1.080) for a in A], [on(a, 1.14) for a in A], [on(a, low(a) - .010) for a in A], [on(a, low(a)) for a in A],
             [deep(a, low(a) - .004 * gap(a)) for a in A], [deep(a, high(a) + .010 * gap(a)) for a in A], [on(a, high(a) + .001, .006 * gap(a)) for a in A], [on(a, high(a) + .024, .009 * gap(a)) for a in A], [on(a, high(a) + .030, .002) for a in A], [on(a, 1.34) for a in A]] + [[on(a, z) for a in A] for z in (1.385, 1.43, 1.48, 1.515, 1.535)],
            [DARK, EDGE, EDGE, EDGE, STEEL, STEEL, EDGE, EMPTY, EMPTY, EMPTY, EDGE, DARK] + [STEEL] * 6, hd)
-    c = on(0, SLIT + .004, -.030); s.loft([[(c[0] + r_ * .072 * math.sin(tau * q / 10), c[1] - y_ + .10 * (r_ * .072 * math.sin(tau * q / 10)) ** 2 * 10, c[2] + r_ * .036 * math.cos(tau * q / 10)) for q in range(10)] for y_, r_ in ((-.012, .70), (.0, 1.0), (.012, .80), (.020, .35))], LIGHT, hd)      # the cold light in it
+    c = on(0, SLIT + .004, -.030); s.loft([[(c[0] + r_ * .072 * math.sin(tau * q / 10), c[1] - y_ + .10 * (r_ * .072 * math.sin(tau * q / 10)) ** 2 * 10, c[2] + r_ * .036 * math.cos(tau * q / 10)) for q in range(10)] for y_, r_ in ((-.012, .70), (.0, 1.0), (.012, .80), (.020, .35))], EMPTY, hd)      # behind it only the dark: field 6 would glow in the game
     for a in (.34, .56, .78):                          # breathing slots, slanted
         for m in (1, -1): s.strip([on(m * a, 1.155, .001), on(m * (a - .07), 1.098, .001)], [.0065, .0065], EMPTY, hd, .003, side=(math.cos(a), m * math.sin(a), 0))
     s.pipe([(on(b, z, o), .015, .013) for b, z, o in ((0, 1.305, .002), (0, 1.37, .008), (0, 1.43, .012), (0, 1.49, .016), (0, 1.535, .014), (math.pi, 1.515, .014), (math.pi, 1.45, .012), (math.pi, 1.36, .008), (math.pi, 1.24, .004))], EDGE, hd, n=6, up=(1, 0, 0))      # ridge from brow to nape
@@ -372,18 +371,20 @@ def soldier(j, who="soldier"):
     if who == "soldier":
         at, w = carried("R", 1.0); blade(at, w, .068, .44, .032, .010, .070)
         e, w = s.at("L_LowerArm"), s.at("L_Hand"); mid = ((e[0] + w[0]) / 2 + .04, e[1], e[2]); only = s.only("L_LowerArm"); t = math.radians(25); out, long = (0, math.cos(t), math.sin(t)), (0, -math.sin(t), math.cos(t)); N = 20
-        bent = lambda q, r: r * (1 - (.075 if q in (4, 11) else .030 if q in (5, 12) else 0) * (r > .2))
+        bent = lambda q, r: r
         disc = lambda r0, off: [add((mid[0] + r * math.sin(tau * q / N), mid[1], mid[2]), add(mul(out, .098 + off), mul(long, r * math.cos(tau * q / N)))) for q in range(N) for r in (bent(q, r0),)]
-        s.loft([disc(.10, .0), disc(.205, -.030), disc(.222, -.022), disc(.224, -.008), disc(.206, .004), disc(.184, .002), disc(.182, -.006), disc(.12, .016), disc(.070, .028), disc(.066, .042), disc(.046, .060), disc(.012, .070)], [DARK, DARK, EDGE, EDGE, EDGE, DARK, CLOTH, CLOTH, DARK, STEEL, EDGE], only)
-        # the sign: one ring round the boss, open for 50 degrees at the upper right in the game, thickest opposite the gap; two old cuts across it
-        field = lambda r_: ramp(r_, (.066, .028), (.120, .016), (.182, -.006)); GAP, HALF_ = math.radians(45), math.radians(25); spot = lambda a, r_, off: add((mid[0] + r_ * math.sin(a), mid[1], mid[2]), add(mul(out, .098 + field(r_) + off), mul(long, r_ * math.cos(a)))); rows = []
-        for i in range(19): g_ = i / 18; a = GAP + HALF_ + (tau - 2 * HALF_) * g_; r_ = .090 + .015 + .030 * math.sin(math.pi * g_) ** 1.2; rows.append([spot(a, .090, -.004), spot(a, .090, .0045), spot(a, (.090 + r_) / 2, .0055), spot(a, r_, .0045), spot(a, r_, -.004)])
+        s.loft([disc(.10, .0), disc(.205, -.030), disc(.222, -.022), disc(.224, -.008), disc(.206, .004), disc(.184, .002), disc(.182, -.006), disc(.12, .016), disc(.060, .025), disc(.012, .028)], [DARK, DARK, EDGE, EDGE, EDGE, DARK, CLOTH, CLOTH, CLOTH], only)
+        # the sign: the moon on the lake, a round moon above one wavy line (Design/story/ENEMIES.md); UP turns it upright for the stance behind the shield
+        field = lambda r_: ramp(r_, (.012, .028), (.060, .025), (.120, .016), (.182, -.006)); UP = math.radians(0); cu, su = math.cos(UP), math.sin(UP)
+        def spot(x_, y_, off): h, v = x_ * cu + y_ * su, y_ * cu - x_ * su; return add((mid[0] + h, mid[1], mid[2]), add(mul(out, .098 + field(math.hypot(h, v)) + off), mul(long, v)))
+        s.loft([[spot(r_ * math.sin(tau * q / 16), .052 + r_ * math.cos(tau * q / 16), off) for q in range(16)] for r_, off in ((.068, -.006), (.068, .005), (.058, .009), (.010, .010))], SIGN, only)
+        rows = []
+        for i in range(21): x_ = -.128 + .256 * i / 20; y_ = -.078 + .018 * math.sin(tau * 2 * i / 20); w_ = .0190 * (1 if 0 < i < 20 else .35); rows.append([spot(x_, y_ - w_, -.006), spot(x_, y_ - w_, .005), spot(x_, y_, .008), spot(x_, y_ + w_, .005), spot(x_, y_ + w_, -.006)])
         s.loft(rows, SIGN, only)
-        for a, b in (((GAP + 2.45, .080), (GAP + 2.75, .146)), ((GAP + 4.05, .150), (GAP + 4.22, .084))): s.strip([spot(*a, .006), spot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .008), spot(*b, .006)], [.001, .0045, .001], DARK, only, .003, side=(0, math.sin(t), -math.cos(t)))
-    if who == "spearman":
-        at, w = carried("R", .30); s.loft([[at(u, r * math.sin(tau * q / 6), r * math.cos(tau * q / 6)) for q in range(6)] for u, r in ((-.52, .010), (-.50, .015), (.70, .014))], [EDGE, DARK], w)
-        s.loft([[at(u, r * math.sin(tau * q / 8), r * math.cos(tau * q / 8)) for q in range(8)] for u, r in ((.665, .015), (.675, .026), (.70, .026), (.725, .016))], DARK, w)
-        s.loft([[at(u, q * r, t_ * .012 * k) for q, t_ in ((1, 0), (.25, 1), (-.25, 1), (-1, 0), (-.25, -1), (.25, -1))] for u, r, k in ((.710, .012, 1), (.760, .046, 1), (.80, .040, 1), (.92, .002, .15))], EDGE, w)
+    if who == "spearman":                              # the spear is long enough to strike over the shield of the one in front
+        at, w = carried("R", .30); s.loft([[at(u, r * math.sin(tau * q / 6), r * math.cos(tau * q / 6)) for q in range(6)] for u, r in ((-.52, .010), (-.50, .015), (1.10, .014))], [EDGE, DARK], w)
+        s.loft([[at(u, r * math.sin(tau * q / 8), r * math.cos(tau * q / 8)) for q in range(8)] for u, r in ((1.055, .015), (1.065, .026), (1.09, .026), (1.115, .016))], DARK, w)
+        s.loft([[at(u, q * r, t_ * .012 * k) for q, t_ in ((1, 0), (.25, 1), (-.25, 1), (-1, 0), (-.25, -1), (.25, -1))] for u, r, k in ((1.100, .012, 1), (1.155, .052, 1), (1.20, .045, 1), (1.32, .002, .15))], EDGE, w)
     if who == "captain":
         at, w = carried("R", 1.0); blade(at, w, .075, .74, .046, .013, .150)
         P = curve([(0, .112, 1.470), (0, .128, 1.570), (0, .195, 1.665), (0, .310, 1.650), (0, .400, 1.545), (0, .425, 1.385)], 11); R = (.020, .026, .040, .054, .062, .064, .060, .051, .038, .022, .003)
@@ -391,5 +392,5 @@ def soldier(j, who="soldier"):
     s.rough = set(range(len(s.F))); return s
 
 MAKE = dict(fighter=fighter, shield=shield, caster=caster, giant=giant, eldest=lambda j: giant(j, "eldest"), eater=lambda j: giant(j, "eater"), soldier=soldier, spearman=lambda j: soldier(j, "spearman"), captain=lambda j: soldier(j, "captain"))
-PALETTE = {k: ["5f6673", "8b93a1", "3c4250", "4a4163", "28243a", "0b0b12", "d6fff7", "5b4f7c", "9fb0bc"] + ["5f6672"] * 7 for k in SOLDIERS}      # dull cold steel; the violet cloth of the other Unquiet; no gold, nothing warm
+PALETTE = {k: ["97a3b7", "cdd6e4", "465068", "2a529c", "222b46", "0b0b12", "0b0b12", "3162ba", "dfe6f0"] + ["97a3b7"] * 7 for k in SOLDIERS}      # bright silver plate, blue cloth, plume and shield face; no light in the slit, no gold
 TALL = dict.fromkeys(SOLDIERS, .86)                    # how large the game shows them: short beside a hero

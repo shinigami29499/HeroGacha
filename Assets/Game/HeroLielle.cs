@@ -7,9 +7,9 @@ public partial class Hero
 {
     public const float DodgePlus = .25f, FleetTime = 6, FleetHaste = 1.2f, FleetPace = 1.2f;          // chance to evade on top of the class; after an evade: seconds, times the attack speed, times the speed on foot
     public const int BleedEvery = 2, BleedHit = 1, BleedUses = 3;          // so many basic hits for that many stacks; from so many stacks on the next hit uses all of them up
-    public const float EdgeOften = .10f, EdgeGain = .025f;          // the passive of the class: more critical chance; what every hit that is not critical adds to the critical damage until one is
+    public const float EdgeOften = .10f, EdgeGain = .05f;          // the passive of the class: more critical chance; what every hit that is not critical adds to the critical damage until one is
     public const float PierceFar = 6, PierceSilence = SilenceLasts; public const int PierceBleed = 1, FallBleed = 1;          // the skill: metres to the target at most, seconds, stacks; stacks of the ultimate
-    public const float PreyRest = 3, PreyMend = .10f;          // for every enemy she brings down, also by bleed: seconds less until her skill is ready, health back as a part of all
+    public const float PreyRest = 3, PreyMend = .15f;          // for every enemy she brings down, also by bleed: seconds less until her skill is ready, health back as a part of all
     const float PierceCoil = .12f, PierceSpeed = 16, PierceRound = .14f;          // seconds she crouches; metres a second of the way there; seconds of the way round to the back
     const float FallCoil = .22f;          // seconds she crouches before she is gone
 
@@ -33,8 +33,8 @@ public partial class Hero
 
     /// <summary>On the way of her skill.</summary>
     public bool Piercing => pierce >= 0 && Alive; public bool Fleet => fleet > 0 && Alive; public float Edge_ => edge;
-    /// <summary>For the checks: how often the skill, the ultimate and the passive that uses up bleed have come.</summary>
-    public static int Pierces, Executes, Drinks;
+    /// <summary>For the checks: how often the ultimate and the passive that uses up bleed have come.</summary>
+    public static int Executes, Drinks;
 
     protected override float Gash => BleedHurts * Might;
     protected override int Cuts(Fighter foe, in Strike s) => Form == Form.Wolf ? s.basic ? TrailBleed : 0 : Assassin && s.basic && ++thrusts % BleedEvery == 0 ? BleedHit : 0;
@@ -54,7 +54,7 @@ public partial class Hero
 
     void Pierce_(Fighter foe)
     {
-        Cancel(); Unrush(); Halt(); chain = Over; roll = 0; evade = ward = -1; Wait = Kit.rest; pierced = foe; pierce = 0; Safe = true; Pierces++;
+        Cancel(); Unrush(); Halt(); chain = Over; roll = 0; evade = ward = -1; Wait = Kit.rest; pierced = foe; pierce = 0; Safe = true;
         var off = Flat(transform.position - foe.transform.position); if (off.magnitude < .05f) off = -Aim * .05f; pierceWide = Mathf.Max(off.magnitude, Back_); pierceFrom = Mathf.Atan2(off.z, off.x); pierceRun = Mathf.Clamp(pierceWide / PierceSpeed, .10f, .40f);
         pierceTurn = Round(foe, off); Face(-off); current = null; Play("idle", .04f); Fx.Dust(transform.position, off.normalized * 1.8f, 8);
     }
@@ -93,7 +93,7 @@ public partial class Hero
     void Again()
     {
         pierce = -1; Safe = aimed = false; Foe next = null; float least = PierceFar; foreach (var f in All) if (f is Foe { Alive: true, Safe: false } x) { float d = Flat(x.transform.position - transform.position).magnitude; if (d < least) { least = d; next = x; } }
-        if (!next) { Wait = 0; return; } Pierce_(next); Pierces--;
+        if (!next) { Wait = 0; return; } Pierce_(next);
     }
     Pose PiercePose { get { if (Fences) return Darts(pierce / PierceCoil, (pierce - PierceCoil) / .06f); var p = pierce < PierceCoil ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, pierce / PierceCoil)) : Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (pierce - PierceCoil) / .06f)); return Right ? p : p.Flipped(); } }
 

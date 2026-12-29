@@ -2,13 +2,13 @@ using System;
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks: Celeste's skills in the normal team, one after the other, about 25 s of play. Everybody else is kept at full health, so no round ends in between. Part of the word touch.</summary>
 public static class HolyCheck
 {
     /// <summary>What comes through to her at full health: Last Ember depends on the health and would count into the comparison.</summary>
     static float Whole_(Hero h) { float had = h.Health / h.maxHealth; h.Leave(1); float through = h.Open; h.Leave(had); return through; }
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
     static float Gap(Fighter a, Fighter b) { var d = a.transform.position - b.transform.position; d.y = 0; return d.magnitude; }
 
     public static IEnumerator Run(StringWriter log, Func<string, IEnumerator> shot)

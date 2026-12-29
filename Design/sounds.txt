@@ -614,3 +614,37 @@ AngelFall-2 | rocks.wav | 1.9 | 0.16 | -11 | 5000
 AngelFall-2 | chime:62 | 0 | 0.03 | -6
 AngelFall-2 | chime:69 | 0 | 0.05 | -6
 AngelFall-2 | chime:78 | 0 | 0.07 | -6
+# The soldiers of the silver kingdom: steel on cloth, a shield that stops a blow, armour that falls, the sign of the captain
+SteelHit-1 | shears.wav | 1.36 |  | -2 | 7000 | 0.9
+SteelHit-1 | gore.wav | 2.25 | 0.006 | 0 | 1800
+SteelHit-1 | iron.wav | 0 |  | -9 | 6000 | 0.8
+SteelHit-2 | shears.wav | 0.53 |  | -2 | 7000 | 0.95
+SteelHit-2 | gore.wav | 4.61 | 0.006 | 0 | 1800
+SteelHit-2 | iron.wav | 1.8 |  | -9 | 6000 | 0.84
+SteelHit-3 | shears.wav | 1.02 |  | -2 | 7000 | 0.86
+SteelHit-3 | gore.wav | 16.6 | 0.006 | 0 | 1800
+SteelHit-3 | iron.wav | 3.59 |  | -9 | 6000 | 0.76
+SteelHit-4 | shears.wav | 1.36 |  | -2 | 7000 | 0.98
+SteelHit-4 | gore.wav | 13.76 | 0.006 | 0 | 1800
+SteelHit-4 | iron.wav | 5.35 |  | -9 | 6000 | 0.88
+SteelBlock-1 | shieldblock.wav | 0.06 |  | 0 | 5000 | 1.05
+SteelBlock-1 | iron.wav | 0 |  | -5 | 7500 | 0.7
+SteelBlock-1 | box.wav | 0.28 |  | -7 | 2400 | 0.9
+SteelBlock-2 | shieldblock.wav | 2.55 |  | 0 | 5000 | 1
+SteelBlock-2 | iron.wav | 1.8 |  | -5 | 7500 | 0.75
+SteelBlock-2 | box.wav | 0.28 |  | -7 | 2400 | 0.9
+SteelBlock-3 | shieldblock.wav | 4.87 |  | 0 | 5000 | 1.1
+SteelBlock-3 | iron.wav | 3.59 |  | -5 | 7500 | 0.66
+SteelBlock-3 | box.wav | 0.28 |  | -7 | 2400 | 0.9
+SteelFalls-1 | toolbox.wav | 1.89 |  | 0 | 6000 | 0.85
+SteelFalls-1 | scrapfall.wav | 0.03 | 0.05 | -5 | 6500 | 0.9
+SteelFalls-1 | gore.wav | 2.25 |  | -4 | 1500 | 0.8
+SteelFalls-2 | toolbox.wav | 8.9 |  | 0 | 6000 | 0.9
+SteelFalls-2 | scrapfall.wav | 0.03 | 0.09 | -5 | 6500 | 1
+SteelFalls-2 | gore.wav | 4.61 |  | -4 | 1500 | 0.8
+SteelFalls-3 | toolbox.wav | 14.13 |  | 0 | 6000 | 0.8
+SteelFalls-3 | scrapfall.wav | 0.03 | 0.03 | -5 | 6500 | 0.82
+SteelFalls-3 | gore.wav | 16.6 |  | -4 | 1500 | 0.8
+SteelSign-1 | shears.wav | 0.08 |  | -6 | 9000 | 0.8
+SteelSign-1 | spade.wav | 0.07 | 0.05 | 0 | 8000 | 1.15
+SteelSign-1 | iron.wav | 0 | 0.05 | -8 | 8000 | 1.3

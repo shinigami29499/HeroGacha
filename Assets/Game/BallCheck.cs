@@ -3,11 +3,12 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): the Fire Dome has to be a perfect ball, cut off by the ground, in every view. Everything stands still, the dome alone is drawn at the left edge, in the middle and at the right edge of the picture, from near and from far, while it rises, stands and is struck (at the end its plates fly apart). The fire of the new shell climbs up from the ground, so while that one rises only its width counts (Storm.On). Its outline is measured in the finished picture: height against width; upwards it is as high as its radius, downwards as far as the front of its circle on the ground. Pictures ball0 to ball2. About 20 s.</summary>
 public static class BallCheck
 {
-    const float Allowed = .03f; static string Say(bool ok) => ok ? "ok" : "WRONG";
+    const float Allowed = .03f;
 
     public static IEnumerator Run(StringWriter log, string folder, Func<Texture2D, float> mean)
     {

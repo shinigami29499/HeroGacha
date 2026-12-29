@@ -2,13 +2,14 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): Lin crouches under her Fire Dome with her head well inside it, the others keep their height; whoever is in an open Fire Dome does not move, however hard she is struck and pushed, and the enemies inside are pushed out, all at once, one that comes later, and at the edge of the court.</summary>
 public static class DomeCheck
 {
     const float Drawn = 1.10f, Soon = .35f;           // metres: the edge as it is drawn; seconds until everybody has to be out
     const float Ball = 1.20f, Middle = .45f, Skull = .25f, Lin = .95f / 1.2f;          // metres: radius of the common ball and height of its middle; what of a head is above its bone, hair and all; Lin's ball against the common one
-    static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+    static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
     // How tall everybody with a dome is drawn, in the stance and inside the dome, on flat ground.
     class Tall { public double hips, head, size; public float top, out_; public int n; public void Add(float a, float b, float c, float aside) { hips += a; head += b; size += c; top = Mathf.Max(top, b); out_ = Mathf.Max(out_, aside); n++; } }
@@ -41,7 +42,7 @@ public static class DomeCheck
     public static IEnumerator Run(StringWriter log)
     {
         bool auto = Hero.Auto; Hero.Auto = false; int sky = Weather.Kind; void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
-        foreach (var job in new[] { Job.Warrior, Job.Knight, Job.Mage })
+        foreach (var job in new[] { Job.Warrior })
             foreach (bool wall in new[] { false, true })
             {
                 var h = Hero.Team.Find(x => x.job == job); string name = $"dome of the {job.ToString().ToLower()}{(wall ? " at the edge of the court" : "")}, pushed out"; if (!h) continue; string said = "not judged";

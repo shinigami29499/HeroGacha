@@ -107,3 +107,35 @@ def spark(c, out, r, thick, colour, weight, n=8, turn_=0, inner=.42):
     global WHOLE
     c, out = U(c), U(out).normalized(); a = out.cross(U((0, 0, 1))).normalized(); b = a.cross(out).normalized(); m = 2 * n; at = lambda i: c + (a * math.sin(turn_ + math.tau * i / m) + b * math.cos(turn_ + math.tau * i / m)) * (r * (1 if i % 2 == 0 else inner) * (1 if i % 4 == 0 else .82 if i % 2 == 0 else 1))
     old, WHOLE = WHOLE, True; add([at(i) for i in range(m)] + [c + out * thick, c - out * thick], [(i, (i + 1) % m, m) for i in range(m)] + [((i + 1) % m, i, m + 1) for i in range(m)], colour, weight, smooth=False); WHOLE = old
+# chains, cut stones and what is tied to a chain of bones in any direction (Isveig, Severine)
+def follow(name, pts):
+    """Tied to a chain in any direction: every point follows the two nearest pieces."""
+    q = np.array([tuple(p) for p in pts], float); d = q[1:] - q[:-1]; n = len(d)
+    def f(p):
+        t = np.clip(((np.array(tuple(p)) - q[:-1]) * d).sum(1) / (d * d).sum(1), 0, 1); i = int(np.argmin(np.linalg.norm(q[:-1] + d * t[:, None] - np.array(tuple(p)), axis=1))); x = i + float(t[i]) - .5; a = max(0, min(n - 1, math.floor(x))); u = min(1, max(0, x - a)); b = min(a + 1, n - 1); w = {f"{name}_{a}": 1 - u}; w[f"{name}_{b}"] = w.get(f"{name}_{b}", 0) + u; return w
+    f.region = None; return f
+def fixed(w): f = lambda p: w; f.region = None; return f
+def link(c, way, flat, long_, wide, r, colour, weight, n=None):
+    """One link of a chain. way: along the chain, flat: across it, in the plane of the link."""
+    n = n or (8 if LOW else 14); c, way = U(c), U(way).normalized(); flat = U(flat); flat = (flat - way * flat.dot(way)).normalized(); pts = []
+    for a in np.linspace(0, math.tau, n, False): s, k = math.sin(a), math.cos(a); pts.append(c + way * (k * wide + math.copysign(max(0, long_ - wide), k) * min(1, abs(k) * 3)) + flat * s * wide)
+    first = len(V); tube(pts, r, colour, weight, sides=4 if LOW else 6, closed=True); m = (len(V) - first) // len(pts)
+    if m: tone(first, [m] * len(pts), lambda i, u: .52 + .40 * math.cos(math.tau * u + .8))
+def crystal(top, tip, r, colour, weight, sides=6, waist=.30, turn_=0):
+    """A cut crystal with a point at both ends; flat faces."""
+    top, tip = U(top), U(tip); d = (tip - top).normalized(); a = d.cross(U((.2, 1, .1))).normalized(); b = d.cross(a); mid = top.lerp(tip, waist); ring_ = [mid + (a * math.cos(turn_ + math.tau * i / sides) + b * math.sin(turn_ + math.tau * i / sides)) * r for i in range(sides)]; first = len(V)
+    add(ring_ + [top, tip], [(i, (i + 1) % sides, sides) for i in range(sides)] + [((i + 1) % sides, i, sides + 1) for i in range(sides)], colour, weight, smooth=False)
+    if len(V) > first: TONE.update({first + i: x for i, x in enumerate([(1, .15, .75, .10, .90, .30)[i % 6] for i in range(sides)] + [.70, .45])})
+# a flower for the hair (Lielle, Nashira)
+def flower(c, out, n, long_, wide, colour, weight, curl=.6, turn_=0):
+    """A flower of n pointed petals that open round the way out and bend back at their tips."""
+    global WHOLE
+    c, out = U(c), U(out).normalized(); ea = out.cross(U((0, 0, 1))).normalized(); eb = ea.cross(out).normalized(); old, WHOLE = WHOLE, True
+    for i in range(n):
+        a = turn_ + math.tau * i / n; r = ea * math.cos(a) + eb * math.sin(a); s = out.cross(r).normalized(); high = long_ * (.62 if i % 2 else .50); g = []
+        for t in np.linspace(.04, 1, 4 if LOW else 6):
+            h = wide * math.sin(math.pi * min(1, t * .88 + .06)) ** .8 * (1 - .5 * step(.75, 1, t)) + .0008
+            p = c + r * long_ * t + out * high * (t - curl * t * t)
+            g.append([p - s * h + out * h * .35, p, p + s * h + out * h * .35])
+        slab(g, .0022, colour, weight)
+    WHOLE = old

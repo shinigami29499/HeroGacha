@@ -8,6 +8,14 @@ public static class Amounts
     public static readonly bool Lielle = LielleMoves.OwnBody;
     /// <summary>Evamor is in the game, by the same rule: her two bodies decide it (Hero.OwnBodies).</summary>
     public static readonly bool Evamor = Hero.OwnBodies;
+    /// <summary>Isveig and Severine have no card pictures yet (Assets/UI/Resources/Cards): the player could not field them, and Recruit showed a blank box. Off by hand until the cards are there (release 1.32).</summary>
+    const bool FrostCard = false, SeverineCard = false;
+    /// <summary>Isveig, the second warrior, is in the game, by the same rule: her own body decides it (Hero.FrostBody), and Motion switches that on together with her moves. Offered only with her card (FrostCard).</summary>
+    public static readonly bool Frost = Hero.FrostBody && FrostCard;
+    /// <summary>Severine, the first knight, is in the game. The same rule (Hero.KnightBody, SeverineCard).</summary>
+    public static readonly bool Severine = Hero.KnightBody && SeverineCard;
+    /// <summary>Nashira, the first mage, is in the game. Off by hand until her body has moves of its own: her body is on already, so that it can be looked at.</summary>
+    public static readonly bool Nashira = false;
     /// <summary>A hero of whom only one can stand in a team: Evamor, because she brings two bodies.</summary>
     public static bool Single(Job hero) => hero == Job.Supporter;
     /// <summary>Recruiting and the gem shop are open. They come with Lielle (coordinator, 28 December 2026): without her every draw gives shards that have no use. False also hides gems, tickets and shards, which are only good for them, and gives something useful in the two missions that would give a ticket.</summary>
@@ -18,8 +26,8 @@ public static class Amounts
     /// <summary>The heroes a new player has.</summary>
     public static readonly Job[] Starts = { Job.Warrior, Job.Healer };
     /// <summary>The heroes that are built: a draw can be about each of these.</summary>
-    public static readonly Job[] Built = Built_();
-    static Job[] Built_() { var all = new System.Collections.Generic.List<Job> { Job.Warrior, Job.Healer }; if (Lielle) all.Add(Job.Assassin); if (Evamor) all.Add(Job.Supporter); return all.ToArray(); }
+    public static Job[] Built { get; private set; } = Built_();          // the simulator adds heroes who are not offered yet
+    static Job[] Built_() { var all = new System.Collections.Generic.List<Job> { Job.Warrior, Job.Healer }; if (Lielle) all.Add(Job.Assassin); if (Evamor) all.Add(Job.Supporter); if (Frost) all.Add(Job.Frost); if (Severine) all.Add(Job.Knight); if (Nashira) all.Add(Job.Mage); return all.ToArray(); }
     /// <summary>Everybody has every built hero, new players and those who play already (owner, 29 December 2026: "Unlock all hero"). False: only those of Starts, the others come out of draws; whoever has one keeps her.</summary>
     public static readonly bool Unlocked = true;
     /// <summary>The heroes everybody has without a draw.</summary>
@@ -52,11 +60,13 @@ public static class Amounts
     public const float StarGain = .04f;
 
     // Story: the chapters, the rounds of the fight after the first one and after every other one; every so many rounds a giant comes (in the endless fight too).
-    public const int Chapters = 8, FirstFight = 3, StoryFight = 5, GiantEvery = 5;
+    public const int Chapters = 102, FirstFight = 3, StoryFight = 5, GiantEvery = 5;
     public const int RoundCoins = 50, GiantBooks = 1, GiantFirst = 3, GiantGems = 10;
     // GiantBooks: every win over a giant; GiantFirst: the first one instead. FirstCoins: with the first win over the giant of a chapter, times the chapters before it.
     // Together with the start, the welcome letter and the rounds this raises three heroes by one level before each new chapter, without any mission or gift; ProgressCheck counts it.
     public const int FirstCoins = 250;
+    // From this chapter (counted from 0) on a level costs more than that pays: so many coins more for each chapter up to it, and the books of the first giant grow with the price of a level. From chapter Top on a first win pays what that one pays: no level is left to buy.
+    public const int LateFrom = 7, LateCoins = 50;
 
     /// <summary>A day begins at this hour of local time.</summary>
     public const int DayStarts = 4;
