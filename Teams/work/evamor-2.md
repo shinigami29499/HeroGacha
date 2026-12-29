@@ -7,10 +7,13 @@
 - **Plan:**
   1. [x] Eva with two swords: hands (`SpiritHand.cs`), both blades drawn (`Spirits.cs`), five blows, guard, run, dash; parry, strike from behind and the hold of the Black Veil are written. Until her new body is there the second sword sits on the bone `Ring`.
   2. [x] The wolf (`WolfBody.cs`, `WolfMoves.cs`): walk, trot and gallop with paws that stay where they are set down, bite, claw, maul, rend, howl, smoke, hit, stunned, thrown, lying, fallen, sitting after the last enemy. Not yet hung on a hero in the game: that needs the model and the Fight lead's `Hero.Form` (`WolfBody.Wear(fighter, model)`)
-  3. [ ] The angel: spear and shield, bow, wings, arrival from the sky
-  4. [ ] Mor: marked shot, way out, dark arrow, three volleys
-  5. [ ] Join with the Fight lead's code, checks, Unity turn, READY
+  3. [x] The angel: spear and shield, bow, her blows, the way up and down the sky (`EvamorMoves.cs`, `TwinFighter.cs`), the exchange of the bodies (`FormBody.cs`: prefabs `Resources/Angel` and `Resources/Wolf`). Open: the wings, they come with the model
+  4. [x] Mor: marked shot, way out, dark arrow, three volleys
+  5. [ ] Joined and checked in the simulator; open: Unity turn, READY. Was: join with the Fight lead's code, checks, Unity turn, READY
 - **Weapons of the angel, smoke and eyes of the wolf** are drawn by the VFX lead's `SpiritArms.cs` (`claude/vfx-evamor-2`): one call for each thing in every picture (`HoldSpear`, `HoldShield`, `HoldBow`, `Fly`, `Plume`, `Eye`). At a change of form the body is hidden from `SpiritArt.Swaps` (.42 s) after `Hero.Formed` on: exchange the bodies there.
 - **Two builds of the body side by side** (`Builds.cs`, asked for by the Model lead): a line `build 2` in the bones.txt of a body; `Vrm.cs` writes it onto the prefab. Both are the same until the Model lead sends the numbers for five and a half heads. In the simulator `BUILD=2` in front of a command takes every body for the second build.
 - **The wolf in the simulator:** `python Tools/sim/wolf.py Logs/film/wolf.bin` makes a plain stand-in, `Tools/sim/run.sh wolf Logs/film/wolf.bin [move] [draw=<folder>]` checks it: paws that slide, sink or hover, torn legs, leaps.
-- **Checked:** `spirit` 88 runs and `wolf` 38 runs, 0 wrong; staff, blade, places, cape, guard, lielle, evamor and the skirts are right.
+- **Checked in the simulator** (29 December, evening): `spirit own|spear|bow` 146 runs, `wolf` 38 and `wolf <bin> real` 36 (Mor becomes the wolf by the real rules), all without a fault; staff in both builds, blade, places, cape, guard, lielle, evamor and three skirts are right. Nothing of it has run in Unity yet; `FormBody.cs` still needs its `.meta` from there.
+- **New bodies of Eva and Mor** (Model lead, in work, build 2): Eva has `Sword` and `Sword_L`, no `Ring`; a short coat with slits between chains 2 and 3 and between 7 and 8 (lines `slit` in bones.txt), the white bow on `Cloth_Skirt_5_0`. Mor has no legs but a tail of white flame, `Spirit_0` to `Spirit_7` on the hips. **Still to write:** the movement of that tail (`Sway.cs` does not know the name `Spirit_`), and her skirt without legs under it (`Cloth.cs`).
+- **First body of the wolf** (Model lead): `D:/AnimeArt/HeroGacha/work/handover/wolf/wolf.bin`. It holds in all moves; the round stifle and the missing fold at the groin were sent back (`moves/close.png` there).
+- **To improve in the howl:** a sitting wolf has its hocks on the floor; here they still stand upright.
