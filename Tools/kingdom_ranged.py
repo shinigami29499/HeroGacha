@@ -95,11 +95,11 @@ def goldmage(j):
     rows = [[surface(w * k, z, 1, out) for k, out in ((-1, .026), (-.78, .050), (0, .052), (.78, .050), (1, .026))] for z, w in ((.752, .130), (.820, .142), (.900, .164), (.960, .180), (1.010, .166))]
     ribbon(s, rows, (G.GOLD, G.IVORY, G.IVORY, G.GOLD, G.IVORY), s.trunk)
     # the long tabard: two straight panels in front, two at each side, a whole one behind, down to the shins, gold hems and slits
-    wide = lambda z: ramp(z, (.235, .296), (.40, .288), (.60, .256), (.735, .194)); deep = lambda z: ramp(z, (.235, .276), (.40, .268), (.60, .236), (.735, .165))
+    wide = lambda z: ramp(z, (.235, .296), (.40, .288), (.60, .260), (.69, .238), (.735, .194)); deep = lambda z: ramp(z, (.235, .276), (.40, .268), (.60, .246), (.69, .220), (.735, .165))          # full below the belt, or the crimson under it comes through in the stance
     at = around(wide, deep)
-    coat(s, at, ((.6, 48), (-48, -.6)), (.235, .40, .54, .66, .735), skirt, G.IVORY, G.GOLD)
-    coat(s, at, ((54, 122), (-122, -54)), (.245, .40, .54, .66, .735), skirt, G.IVORY, G.GOLD)
-    coat(s, at, ((128, 232),), (.235, .40, .54, .66, .735), skirt, G.IVORY, G.GOLD)
+    coat(s, at, ((.6, 48), (-48, -.6)), (.235, .40, .54, .69, .735), skirt, G.IVORY, G.GOLD)
+    coat(s, at, ((54, 122), (-122, -54)), (.245, .40, .54, .69, .735), skirt, G.IVORY, G.GOLD)
+    coat(s, at, ((128, 232),), (.235, .40, .54, .69, .735), skirt, G.IVORY, G.GOLD)
     s.loft([[around(lambda z: w_, lambda z: d_)(360 * q / 10, z) for q in range(10)] for z, w_, d_ in ((.56, .145, .100), (.72, .150, .112))], G.RED, skirt)          # crimson under it, with the same weights so that it stays inside
     # a closed book at the belt, on the side away from the staff
     a = 68; p = at(a, .622, .052); out = unit((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)); across = (-out[1], out[0], 0); up = (0, 0, 1); w = rigid(skirt, at(a, .66))
@@ -149,7 +149,7 @@ def goldbow(j):
     # a short gold plate over each hip, on the skirt
     for m in (1, -1):
         angles = (58, 76, 96, 118); over = skirt
-        rows = [[at(m * a, z, out) for z, out in ((.722, .020), (.700, .046), (.640, .058), (.620, .054), (.628, .026), (.712, .008))] for a in angles]
+        rows = [[at(m * a, z, out) for z, out in ((.722, .024), (.700, .058), (.640, .076), (.620, .073), (.628, .046), (.712, .012))] for a in angles]
         ribbon(s, rows, (G.GOLD, G.GOLD, G.BRIGHT, G.BRIGHT, G.SHADE, G.SHADE), over)
     for k in "LR": glove(s, k, G.RED)
     quiver(s)
@@ -257,7 +257,6 @@ def alchemist(j):
     coat(s, at, ((-44, 44),), (.335, .54, .735), skirt, BLUE, LEATHER, hem=.034)
     coat(s, at, ((51, 124), (-124, -51)), (.345, .54, .735), skirt, BLUE, LEATHER, hem=.034)
     coat(s, at, ((131, 178.5), (181.5, 229)), (.335, .54, .735), skirt, BLUE, LEATHER, hem=.034)
-    for a in (-30, 30): block(s, at(a, .400, .014), unit((math.cos(math.radians(a)), math.sin(math.radians(a)), 0)), (0, 0, 1), unit((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)), (.011, .011, .007), BRASS, rigid(skirt, at(a, .40)), .004)
     # pouches on the belt
     for a in (-52, 56):
         out = unit((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)); across = (-out[1], out[0], 0); c = at(a, .690, .040)
