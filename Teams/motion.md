@@ -9,7 +9,7 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 - **Status:** Isveig's moves are done. `main` with 1.31 and rules 6.0 (`dfca4fda`) and her covered body (`c6f9e687`, Model lead) are merged here on 30 December.
 - **Her body:** only the covered one may ship: `git rev-parse --short HEAD:Assets/Isveig/Hero.fbx` must say `481da3f2`. `ac1d85f8` and `a380dd04` are the open shirt: never take `Assets/Isveig` from an older commit.
 - **Checked on the merge, outside Unity:** `axes` 50 of 50 (6 of 6 critical), hip cloth 34 of 34, `frost 8`, old saves. `blade`, `spirit`, `daze`, `guard`, `staff`, `play`, `straight`, `light`, `posture`, `held` and `lielle` have as many WRONG as `main`.
-- **Unity with the covered body:** not seen yet; the run waits for memory and a slot (`Logs/turn/whole.sh` through `heavy.py`: `build`, then four films into `Logs/turn/films/c1` to `c4`).
+- **Unity with the covered body** (30 December, battle camera): stance, attack 1, attack 2 and dash seen facing right, all good, shirt closed in every picture. The run was ended by hand at 0.5 GB of free memory, with three editors open. The other moves are queued: `heavy.py --need 8` with `Logs/turn/whole.sh` (it runs `build` first, films into `Logs/turn/films/d1` to `d5`, and closes its Unity below 700 MB). A cyan bar in one picture is the editor compiling a shader, not a fault.
 - **Next:** Severine's moves, a fresh Motion session, once her body is accepted. The silver soldiers (`claude/bright-guard`) clash with this branch: see "Merging the silver soldiers".
 
 ## This batch (for the release after 1.30)
