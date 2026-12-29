@@ -55,6 +55,30 @@ One bar of mana for both ultimates, full after 45 s; whichever is used spends it
 - **Ultimate 1, Under Her Wings:** nothing can hurt any hero for 3 s.
 - **Ultimate 2, Falling Star (ours):** a spear of light falls on a place up to 8 m away: 80 damage within 1 m, 35 up to 2.8 m, stunned for 1.5 s. It breaks off a crushing blow like every ultimate. So she has one ultimate that saves and one that strikes.
 
+## Measured
+
+Simulator, 29 December 2026, AUTO, usual columns (1, 1, 1, 2, 3), heroes at the level of the chapter. "With a Lin" is the usual team of four Lins and Celestia; "with Evamor" has her in the place of the fourth Lin.
+
+| Chapter | With a Lin | With Evamor, 75 health each, first rules | With Evamor, 95 and 55 health, Mor sought first |
+|---|---|---|---|
+| 5 | 69 % of 32 | 69 % of 32 | 91 % of 32 |
+| 8 | 62 % of 32 | 72 % of 32 | 72 % of 32 |
+| both | 66 % of 64 | 70 % of 64 | 81 % of 64 |
+
+Read a value of 32 fights as give or take 16, one of 64 as give or take 11. **The last column is probably too strong**, and it is not the final state.
+
+- **Who falls first decides which true form the player sees, and this is not solved yet.** Counted over all runs:
+
+| Values | Eva fell first | Mor fell first |
+|---|---|---|
+| 75 and 75 | 13 | 0 |
+| 95 and 55 | 19 | 4 |
+| 95 and 55, and enemies who strike from afar, and assassins, go for Mor first | 18 | 7 |
+
+  A first short run of the last line showed 2 and 2 and looked like a solution; 21 more cases showed 16 and 5. So the angel comes in about one change of four. Whether the target rule adds anything to the health is not shown by these numbers.
+- **Damage a second:** both sisters together about 35, the wolf about 35, of which more than half is bleed. The angel has been seen too seldom for a sure number; about 15 with the spear and 30 with the bow. She is the one who lasts.
+- **AUTO hunts from 3 strikes on.** With 4 it hardly ever used Moonless Night, because Howl of Grief came first.
+
 ## How the owner's words were read
 
 - "b2" is "behind", "vile" is "veil". "Sword instantly break all state and dash to the enemy": Eva, the sister with the swords, breaks free of every state.

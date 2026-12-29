@@ -32,7 +32,7 @@ public partial class Hero
     public const float VeilHold = 3, VeilWide = 2.6f, VeilTime = 5, VeilSlow = .40f; public const int VeilVolleys = 3;          // Black Veil: the enemy is held; the smoke
     const float HopSpeed = 16, Beside = .95f, Pressed_ = 2.2f, ArrowFlies = .40f, VolleyDraw = .20f, VolleyFlies = .35f, CallDraw = .35f, VolleyEach = .55f, Rises = .55f, Slams_ = .25f;          // metres a second of her own dashes; so far from an enemy they end; so near somebody is on Mor; seconds of the flights, between two volleys, of the way up and of the way down
     static readonly Strike
-        Behind_ = new() { name = "hit2", pose = "behind", windup = .18f, hold = .16f, recover = .24f, damage = 12, freeze = .16f, push = 3, heavy = true, single = true, sure = true, weight = 2, far = 1.2f },
+        Behind_ = new() { name = "hit2", pose = "behind", windup = .18f, hold = .16f, recover = .24f, damage = 12, freeze = .16f, push = 3, heavy = true, single = true, sure = true, weight = 2, far = 2.2f },
         Volley_ = new() { name = "black veil", great = true, damage = 16, freeze = .06f, push = 1, weight = 1 },
         CallBlow = new() { name = "call her down", great = true, damage = 30, freeze = .14f, push = 5, heavy = true, weight = 3 };
     // Calls that only look: nothing of them strikes by itself.
@@ -141,7 +141,7 @@ public partial class Hero
     void Turn_(Fighter by)
     {
         Turns++; Texts.Say(this, Texts.Parry, Texts.Event); Sound.Play(Cue.Block); Acts("parry", 0, by.transform.position, by); Frame.Spirit?.Meet(by.Drawn + Vector3.up * .8f); by.Grant(Source.TurnedBlade, this, Trait.Defense, -ParryStacks, ParryTime); by.Stagger(Vector3.zero, ParryStun);
-        var to = At_(by, true); Hop_(() => to, .22f, true, () => { if (!by || !by.Alive) return; chosen = by; look_ = 1; answering = aimed = true; Safe = true; Attack(Behind_, by); });
+        var to = At_(by, true); var off = to - Flat(by.transform.position); Hop_(() => by ? Court_(Flat(by.transform.position) + off) : to, .22f, true, () => { if (!by || !by.Alive) return; chosen = by; look_ = 1; answering = aimed = true; Safe = true; Attack(Behind_, by); });
     }
     /// <summary>Mor has marked this enemy: Eva shakes off everything that holds her and dashes there.</summary>
     void Follow_(Ranked foe)
