@@ -86,7 +86,6 @@ public static partial class HolyArt
     struct Flake { public Vector3 at, way; public float age, life, size, spin, own, sway; public int kind; }          // kind: 0 feather, 1 petal, 2 mote
     static readonly Flake[] flakes = new Flake[200]; static float dice = 1, clock;
     static float Dice(float a, float b) { dice = (dice + 1.37f) % 9973; return a + (b - a) * R(dice); }
-    public static int Loose { get { int n = 0; for (int i = 0; i < flakes.Length; i++) if (flakes[i].life > 0) n++; return n; } }
 
     static void Drop(int kind, Vector3 at, Vector3 way, float size, float life)
     {
@@ -215,7 +214,7 @@ public static partial class HolyArt
 
     // ---------------------------------------------------------------- Sanctuary
 
-    public const float Wide = .95f, Rising = .30f, Falling = .45f, Linger = .30f;          // how far the tips of the petals reach; seconds it takes to rise and to go, and how long it is still seen after its end
+    public const float Falling = .45f, Linger = .30f;          // seconds it takes to go, and how long it is still seen after its end
     /// <summary>The other barriers that stand near the next one that is drawn: place, and in w how far each is there (0..1). Sanctuary empties the list again.</summary>
     public static readonly Vector4[] Others = new Vector4[8]; public static int Beside;
 
