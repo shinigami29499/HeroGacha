@@ -31,5 +31,5 @@ C=B.copy(); M=Image.new('L',B.size)
 g=px(772,900); dark=px(676,1010); q=ImageDraw.Draw(M); d=ImageDraw.Draw(C); d.rectangle((*z((655,935))[0],*z((700,1012))[0]),fill=(74,76,92)); d.rectangle((*z((700,925))[0],*z((760,985))[0]),fill=(150,164,200)); q.polygon(z((664,958),(688,950),(700,950),(704,1002),(684,994),(664,986)),fill=255); q.polygon(z((722,934),(746,934),(750,960),(740,972),(728,972)),fill=255); B=Image.composite(C,B,M.filter(ImageFilter.GaussianBlur(9))); d=ImageDraw.Draw(B)
 bl=[(692,936),(722,930),(744,1012),(708,1020)]; d.polygon(z(*bl),fill=(214,240,254)); d.polygon(z((703,934),(713,932),(733,1014),(718,1018)),fill=(250,254,255)); d.line(z((692,936),(708,1020)),fill=(96,150,196),width=8); d.line(z((722,930),(744,1012)),fill=(96,150,196),width=8)
 sk=px(705,905); fill([(686,922),(702,914),(726,916),(731,928),(724,942),(706,948),(690,942)],sk,(52,40,46),1.6); [stroke([(694+i*9,928-i),(697+i*9,945-i*1.5)],1.4,(90,62,62)) for i in range(4)]
-o=B.resize(A.size,1); o.save('start/spirit-fine.png')
+o=B.resize(A.size,1); B.resize((1248,2208),1).save('start/spirit-fine.png')
 c=Image.new('RGB',(1500,1500)); c.paste(o.crop((190,300,640,750)).resize((1500,1500),1)); c.save('../cards-redraw-2026-12-29/last.png'); o.crop((620,860,800,1100)).resize((720,960),1).save('../cards-redraw-2026-12-29/two.png')

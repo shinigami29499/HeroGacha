@@ -1,0 +1,78 @@
+{
+ "celeste": {
+  "mark": "celestia",
+  "skills": {
+   "third": "out/fskc0.png",
+   "sanctuary": "out/fskc1.png",
+   "vow": "out/fskc2.png",
+   "return": "out/fskc3.png"
+  },
+  "faces": [
+   [
+    "out/fd-glad.png",
+    [
+     400,
+     330,
+     905,
+     835
+    ]
+   ],
+   [
+    "celestia-final.png",
+    [
+     400,
+     330,
+     905,
+     835
+    ]
+   ],
+   [
+    "out/fd-worry.png",
+    [
+     400,
+     330,
+     905,
+     835
+    ]
+   ]
+  ]
+ },
+ "lielle": {
+  "mark": "lielle",
+  "skills": {
+   "water": "out/fskl0.png",
+   "current": "out/fskl1.png",
+   "trust": "out/fskl2.png",
+   "smile": "out/fskl3.png"
+  },
+  "faces": [
+   [
+    "out/fl-glad-60-24.png",
+    [
+     600,
+     380,
+     1190,
+     970
+    ]
+   ],
+   [
+    "out/fl-calm-70-24.png",
+    [
+     600,
+     380,
+     1190,
+     970
+    ]
+   ],
+   [
+    "out/fl-cold-60-24.png",
+    [
+     600,
+     380,
+     1190,
+     970
+    ]
+   ]
+  ]
+ }
+}

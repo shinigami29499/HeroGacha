@@ -16,4 +16,4 @@ m=m.resize((310,370),1); q=Image.fromarray((np.asarray(q)*np.array([.78,.76,.93]
 X,Y=738,1005; big=o.resize((W*3,H*3),1); d=ImageDraw.Draw(big); t=lambda *v:[(3*(X+x),3*(Y+y)) for x,y in v]
 for p,c in (([(-14,20),(-30,62),(-26,112),(-12,100),(0,116),(0,62),(4,22)],(44,74,150)),([(4,20),(24,60),(22,104),(36,92),(48,100),(42,50),(22,14)],(56,92,176))): d.polygon(t(*p),fill=c); d.line(t(*p,p[0]),fill=(22,24,56),width=5)
 o=big.resize((W,H),1); o.paste(q,(X-q.width//2,Y-q.height//2),q)
-o.save('start/nashira-c.png'); o.resize((736,1300),1).save('../cards-redraw-2026-12-29/last.png')
+o.resize((1248,2208),1).save('start/nashira-c.png'); o.resize((736,1300),1).save('../cards-redraw-2026-12-29/last.png')

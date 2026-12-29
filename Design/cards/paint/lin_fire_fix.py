@@ -9,4 +9,4 @@ q=a[424:450,392:410]; w=(q.min(2)>225).astype(np.float32); w=cv2.GaussianBlur(cv
 # hair
 h=cv2.cvtColor(np.clip(a,0,255).astype(np.uint8),cv2.COLOR_RGB2HSV).astype(np.float32); z=Image.new('L',(W,H)); ImageDraw.Draw(z).polygon([(262,430),(330,260),(430,225),(560,270),(832,430),(832,620),(700,600),(560,480),(500,560),(300,540)],fill=255); z=np.asarray(z.filter(ImageFilter.GaussianBlur(4)),np.float32)/255
 t=z*((h[...,0]<9)|(h[...,0]>172))*np.clip((h[...,1]-140)/30,0,1)*(np.abs(a-np.array([190,102,88])).max(2)>16); h[...,1]=np.clip(h[...,1]*(1+.14*t),0,255); h[...,2]=np.clip(h[...,2]*(1+.10*t),0,255); h[...,0]=np.where((t>.3)&(h[...,0]>3)&(h[...,0]<9),h[...,0]-1.5,h[...,0]); a=cv2.cvtColor(h.astype(np.uint8),cv2.COLOR_HSV2RGB)
-Image.fromarray(a).save('start/lin-fire-fine.png'); Image.fromarray(a).resize((736,1300),1).save('../cards-redraw-2026-12-29/last.png')
+Image.fromarray(a).resize((1248,2208),1).save('start/lin-fire-fine.png'); Image.fromarray(a).resize((736,1300),1).save('../cards-redraw-2026-12-29/last.png')

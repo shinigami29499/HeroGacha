@@ -1,0 +1,216 @@
+[
+ {
+  "name": "fskc0",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold and rose background, first light of dawn, sunrise glow, upper body, from side, profile, gentle smile, looking up, one hand raised palm up, large glowing white lily floating above hand, vertical beam of light, white petals, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, flower made of golden light, light beam from above",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff",
+  "start": "sk-c0",
+  "much": [
+   0.4
+  ]
+ },
+ {
+  "name": "fskc1",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold and rose background, first light of dawn, sunrise glow, upper body, eyes closed, gentle smile, arms crossed over chest, inside giant white lily, large white flower petals closing around her, glowing petals, protected, light rays, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, close-up, inside lotus-like lily bud, big petals in front",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff, arms up",
+  "start": "sk-c1",
+  "much": [
+   0.45,
+   0.55
+  ]
+ },
+ {
+  "name": "fskc2",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold and rose background, first light of dawn, sunrise glow, upper body, serious, determined, looking at viewer, both hands forward, glowing four-pointed star of light before her palms, light barrier, dark sword blade stopped by light, sparks, golden halo behind head, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, dark greatsword from right, tip stopped by star",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff, holding sword, smile",
+  "start": "sk-c2",
+  "much": [
+   0.45,
+   0.55
+  ]
+ },
+ {
+  "name": "fskc3",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, navy blue wide belt, medium breasts, pale gold and rose background, first light of dawn, sunrise glow, upper body, from below, leaning forward, reaching out hand towards viewer, foreshortening, open hand, tender smile, looking at viewer, beam of light from above, white petals, glowing halo behind head, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, open palm, dawn sky",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, two staffs, lantern, short hair, wings, evil smile, animal ears, black hair, brown hair, cross, crucifix, nun, veil, bare shoulders, bare legs, staff",
+  "start": "sk-c3",
+  "much": [
+   0.4
+  ]
+ },
+ {
+  "name": "fskl0",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, blue eyes, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, upper body, leaning back, dodging, calm, eyes half closed, body turning into water, flowing water, splashing water, water stream around her, hair flowing, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, dark greatsword passing through her, water splash where the sword passes",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, holding sword",
+  "start": "sk-l0",
+  "much": [
+   0.45,
+   0.55
+  ]
+ },
+ {
+  "name": "fskl1",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, blue eyes, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, dashing forward, lunging, thrusting rapier, holding rapier, dynamic angle, foreshortening, intense stare, long dark blue cape turning into water, water trail, speed, hair flowing, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, standing",
+  "start": "sk-l1",
+  "much": [
+   0.45,
+   0.55
+  ]
+ },
+ {
+  "name": "fskl2",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, blue eyes, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, upper body, cold stare, thrusting rapier, rapier piercing dark shield, broken shield, cracked, shattering, shield fragments flying, water drops, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, close-up, face above shield, large round dark steel shield breaking into pieces, sword tip breaking through",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, smile",
+  "start": "sk-l2",
+  "much": [
+   0.45,
+   0.55
+  ]
+ },
+ {
+  "name": "fskl3",
+  "square": 1,
+  "share": [
+   0.5
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, slender, very long hair, light blue hair, white lily hair ornament, blue hair ribbon, blue eyes, white dress, high collar, blue ribbon, white detached sleeves, medium breasts, pale blue gray background, upper body, eyes closed, gentle smile, finger to mouth, shushing, behind dark armored knight, black helmet in foreground, over shoulder, holding rapier, white petals, hair flowing, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, close-up, dark steel helmet with visor slit in front of her, knight unaware",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, shaded face, shadow on face, glossy, shiny, black background, bloom, animal ears, wings, halo, blonde hair, dark hair, blood, bare legs, two swords, open mouth",
+  "start": "sk-l3",
+  "much": [
+   0.45,
+   0.55
+  ]
+ },
+ {
+  "name": "std-lin",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, toned, very long hair, scarlet red hair, single long braid, loose bangs, amber eyes, yellow eyes, narrow eyes, serious, stern, closed mouth, clear face, bright face, black sleeveless shirt, high collar, gold trim, brown leather corset, belt buckles, leather harness, leather bracers, long red coat skirt, layered skirt, high-low skirt, gold embroidered trim, red tassels, black shorts, black thigh wraps, brown leather boots, medium breasts, clenched fists, arms at sides, confident stance, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, full body, standing, head to toe, feet visible, looking at viewer, wide shot",
+  "seeds": [
+   24
+  ],
+  "size": [
+   832,
+   1472
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, light particles, petals, glowing, gradient background, green clothes, green hair, sword, weapon, gloves, armor, smile, halo, staff, multiple braids, twin braids, horns, animal ears, red eyes, angry, dark skin, shoulder armor, pants, shaded face",
+  "share": [
+   0.5
+  ]
+ },
+ {
+  "name": "std-celestia",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, straight hair, blonde hair, light yellow hair, crown braid, pink rose hair ornament, dark blue ribbon, purple eyes, gentle smile, hopeful, closed mouth, clear face, bright face, head tilt, white robe, high collar, white capelet, gold trim, gold four-pointed star brooch, long wide sleeves, gold embroidery, navy blue wide belt, gold tassels, layered long skirt, white boots, medium breasts, holding long staff upright, staff with golden ring on top, crystal inside ring, other hand on chest, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, full body, standing, head to toe, feet visible, looking at viewer, wide shot",
+  "seeds": [
+   24
+  ],
+  "size": [
+   832,
+   1472
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, light particles, petals, glowing, gradient background, green clothes, green hair, two staffs, sword, lantern, short hair, wings, halo, evil smile, animal ears, black hair, dark hair, brown hair, cross, crucifix, nun, veil, shaded face",
+  "share": [
+   0.5
+  ]
+ },
+ {
+  "name": "std-nashira",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, wavy hair, multicolored hair, pink bangs, pink sidelocks, dark purple hair, violet eyes, narrow eyes, confident smile, closed mouth, clear face, bright face, head tilt, silver crescent horns, pink moth on horn, black long coat, constellation print, high collar, silver trim, crossed brown belts, star buckle, dark purple cloak, hood down, starry sky print inside cloak, silver bracers, metal boots, layered clothes, medium breasts, one hand raised, index finger up, other hand holding cloak, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, full body, standing, head to toe, feet visible, looking at viewer, wide shot",
+  "seeds": [
+   24
+  ],
+  "size": [
+   832,
+   1472
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, light particles, petals, glowing, gradient background, green clothes, green hair, sword, weapon, staff, wand, halo, wings, animal ears, tail, hood up, shaded face",
+  "share": [
+   0.5
+  ]
+ },
+ {
+  "name": "std-eva",
+  "start": "stand-eva",
+  "share": [
+   0.5
+  ],
+  "much": [
+   0.55,
+   0.65
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, wavy hair, hair flowing, black hair, brown eyes, serious, closed mouth, white frilled headband, black hair bows, short black dress, loose frilled dress, thigh-length dress, spaghetti straps, black bow on chest, puffy detached sleeves, ruffled hem, bows on skirt, bare legs, black shoes, arms at sides, confident stance, backlighting, rim light, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, full body, standing, head to toe, feet visible, looking at viewer, wide shot, medium breasts",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, petals, glowing, gradient background, green clothes, maid, apron, wings, halo, long dress, gown, corset, shaded face, weapon, 2girls"
+ },
+ {
+  "name": "std-mor",
+  "start": "stand-mor",
+  "share": [
+   0.5
+  ],
+  "much": [
+   0.55,
+   0.65
+  ],
+  "seeds": [
+   24
+  ],
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, wavy hair, hair flowing, silver white hair, violet eyes, faint smile, closed mouth, white frilled headband, black hair bows, short white dress, loose frilled dress, thigh-length dress, spaghetti straps, black bow on chest, puffy detached sleeves, ruffled hem, black bows on skirt, white pantyhose, black shoes, arms at sides, relaxed stance, backlighting, rim light, clear face, bright face, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, full body, standing, head to toe, feet visible, looking at viewer, wide shot, medium breasts",
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, petals, glowing, gradient background, green clothes, maid, apron, wings, halo, long dress, gown, corset, shaded face, weapon, 2girls"
+ }
+]
