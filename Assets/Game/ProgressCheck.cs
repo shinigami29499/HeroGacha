@@ -13,7 +13,7 @@ public static class ProgressCheck
     public static int Run(string folder, Action<string> say)
     {
         root = folder; log = say; wrong = 0;
-        try { New(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
+        try { New(); Everybody(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
         catch (Exception e) { Ok("the check ran to its end: " + e, false); }
         Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
         log(wrong == 0 ? "progress: all ok" : $"progress: {wrong} WRONG"); return wrong;
@@ -58,6 +58,18 @@ public static class ProgressCheck
         Ok("the team is kept, a hero the player does not have leaves its place empty", Progress.Team.SequenceEqual(new Job?[] { Job.Healer, null, null, Job.Warrior, Job.Healer }));
         Progress.Team = new Job?[5]; Progress.HomeHero = Job.Knight; Again();
         Ok("a team of nobody and a home hero the player does not have are not taken", Progress.Team[0] == Job.Healer && Progress.HomeHero == Job.Healer);
+    }
+
+    /// <summary>The heroes everybody has come into a new game and into one that is played already, and nothing else changes.</summary>
+    static void Everybody()
+    {
+        Start("everybody"); Ok($"a new player has {string.Join(", ", Amounts.Given)} and nobody else", Enum.GetValues(typeof(Job)).Cast<Job>().All(j => Progress.Owns(j) == Amounts.Given.Contains(j)) && Amounts.Given.All(j => Progress.Level(j) == 1 && Progress.Shards(j) == 0));
+        Put(Saved(4321, 77, 9, 12, more: ",\"home\":\"healer\",\"team\":[\"healer\",\"warrior\",null,null,null],\"heroes\":{\"warrior\":{\"level\":17,\"shards\":60},\"healer\":{\"level\":4,\"shards\":0}}"));
+        Ok("a saved game gets those who are missing, at level 1", Amounts.Given.All(Progress.Owns) && Amounts.Given.Where(j => !Amounts.Starts.Contains(j)).All(j => Progress.Level(j) == 1 && Progress.Shards(j) == 0));
+        Ok("and keeps its levels, shards, money, team and home hero", Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Progress.Level(Job.Healer) == 4 && Purse() == "4321/77/9/12" && Progress.HomeHero == Job.Healer && Progress.Team.SequenceEqual(new Job?[] { Job.Healer, Job.Warrior, null, null, null }) && Progress.Problem == null);
+        Progress.Buy(G("book")); Again(); Ok("the same after it was saved and read again", Amounts.Given.All(Progress.Owns) && Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Progress.Books == 13);
+        if (!Amounts.Built.Contains(Job.Assassin)) return; Put(Saved(more: ",\"heroes\":{\"warrior\":{\"level\":2,\"shards\":0},\"healer\":{\"level\":1,\"shards\":0},\"assassin\":{\"level\":9,\"shards\":40}}"));
+        Ok("whoever has Lielle already keeps her as she is", Progress.Level(Job.Assassin) == 9 && Progress.Shards(Job.Assassin) == 40);
     }
 
     static void Cut()
@@ -167,9 +179,9 @@ public static class ProgressCheck
         Put("{\"version\":1,\"coins\":-5,\"gems\":1e30,\"tickets\":\"many\",\"books\":99999999999999,\"heroes\":{\"warrior\":{\"level\":99,\"shards\":-1},\"healer\":{\"level\":0,\"shards\":2.7}},\"team\":7,\"day\":[],\"read\":5,\"home\":3}");
         Ok("values out of range are put into it", Purse() == $"0/{Amounts.Max}/0/{Amounts.Max}" && Progress.Level(Job.Warrior) == Amounts.Top && Progress.Level(Job.Healer) == 1 && Progress.Shards(Job.Warrior) == 0 && Progress.Shards(Job.Healer) == 2);
         Ok("wrong kinds of values do no harm", Progress.Team[0] == Job.Warrior && Progress.HomeHero == Job.Warrior && Progress.GiftReady && !StoryRun.Read(0) && Progress.Problem == null);
-        Put(Saved(Amounts.Max - 1, Amounts.Max, Amounts.Max, Amounts.Max, more: $",\"heroes\":{{\"warrior\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"healer\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"assassin\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}}}}"));
+        Put(Saved(Amounts.Max - 1, Amounts.Max, Amounts.Max, Amounts.Max, more: $",\"heroes\":{{\"warrior\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"healer\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"assassin\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"supporter\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}}}}"));
         Progress.Recruit(); Progress.Take(Welcome); Progress.TakeGift();          // the draw first: it takes a ticket
-        Ok("sums stop at the top and never turn round", Purse() == $"{Amounts.Max}/{Amounts.Max}/{Amounts.Max}/{Amounts.Max}" && (Progress.Shards(Job.Warrior) == Amounts.Max || Progress.Shards(Job.Healer) == Amounts.Max || Progress.Shards(Job.Assassin) == Amounts.Max));          // the draw brings any of the three
+        Ok("sums stop at the top and never turn round", Purse() == $"{Amounts.Max}/{Amounts.Max}/{Amounts.Max}/{Amounts.Max}" && Amounts.Built.Any(j => Progress.Shards(j) == Amounts.Max));          // the draw brings any of those who are built
     }
 
     static void Blocked()
@@ -224,7 +236,7 @@ public static class ProgressCheck
         const int Times = 20000; Start("draws"); Put(Saved(tickets: Times, version: 2));          // a later version: nothing is written, so so many draws take no time
         var got = new int[Amounts.Built.Length]; int fresh = 0, shards = 0; bool counted = true;
         for (int i = 0; i < Times; i++) { if (Progress.Recruit() is not { } one) { counted = false; break; } got[Array.IndexOf(Amounts.Built, one.hero)]++; if (one.fresh) fresh++; shards += one.shards; }
-        int lacking = Amounts.Built.Count(j => !Amounts.Starts.Contains(j)), kept = Amounts.Built.Sum(j => Progress.Shards(j)); bool all_ = Amounts.Built.All(Progress.Owns);
+        int lacking = Amounts.Built.Count(j => !Amounts.Given.Contains(j)), kept = Amounts.Built.Sum(j => Progress.Shards(j)); bool all_ = Amounts.Built.All(Progress.Owns);
         Ok($"{Times} draws: each takes one ticket, the first copy brings the hero ({lacking} new), a second one gives {Amounts.Shards} shards", counted && all_ && Progress.Tickets == 0 && Progress.Recruit() == null && fresh == lacking && shards == (Times - fresh) * Amounts.Shards && kept == shards);
         Ok($"every built hero comes equally often: {string.Join(" ", got)}", Even(got, Times));
         foreach (int count in new[] { 3, 7 })

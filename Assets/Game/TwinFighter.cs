@@ -4,7 +4,7 @@ using UnityEngine;
 public partial class Hero
 {
     /// <summary>Her own body, with sword and ring or with the bow.</summary>
-    bool Armed => Frame.Spirit != null; bool Elder => half == Half.Eva;
+    public bool Armed => Frame.Spirit != null; bool Elder => half == Half.Eva;
     /// <summary>The weapons are there: while she fights. They come apart when she lies, has fallen or has won, and outside a fight the hands are free.</summary>
     public bool Wields => Alive && !Lying && current is not ("win" or "rest") && (Arena.Fighting || Playground.On);
 
@@ -17,6 +17,8 @@ public partial class Hero
 
     /// <summary>Where her feet go back to between the blows: Mor stands narrower than the others.</summary>
     protected override Pose Feet => Armed ? Elder ? EvamorMoves.EvaStands : EvamorMoves.MorStands : base.Feet;
+
+    protected override bool Skirted => Armed;
 
     // ---- calls
 

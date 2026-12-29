@@ -40,7 +40,10 @@ Shader "Game/Spirit"
             {
                 float age = saturate(p.x), y = p.y * .5 + .5, w = max(fwidth(p.y), 1e-4), n = .6 * Noise(float2(far * 2.0 + own, y * 8 + own)) + .4 * Noise(float2(far * 3.5, y * 21 + own * 3)); float there = smoothstep(0, .5, fast) * (1 - gone);
                 float low = lerp(.10, .97, pow(saturate(far), .75)) + age * .55 + (1 - there) * .9, d = (y - low) / 1.0 - (n - .30) * (.35 + .9 * age) * (1.1 - y * .55), top = 1 - y; half in_ = smoothstep(-.02, .05, d) * smoothstep(0, w * 1.2, top) * smoothstep(0, .15, there) * smoothstep(1.0, .75, age);
-                float heat = saturate(d * 1.15) * (1 - .55 * far) + smoothstep(.80, .99, y) * (.75 - .55 * age) + (n - .5) * .35; float s = max(fwidth(heat) * .8, .04); half3 c = lerp(Deep * 1.5, Clear, smoothstep(.16 - s, .16 + s, heat)); c = lerp(c, Light, smoothstep(.48 - s, .48 + s, heat)); c = lerp(c, Core, smoothstep(.86 - s, .86 + s, heat)); return half4(c, 1) * in_ * lerp(.45, .92, smoothstep(.1, .7, heat));
+                float heat = saturate(d * 1.15) * (1 - .55 * far) + smoothstep(.80, .99, y) * (.75 - .55 * age) + (n - .5) * .35; float s = max(fwidth(heat) * .8, .04); half3 c = lerp(Deep * 1.5, Clear, smoothstep(.16 - s, .16 + s, heat)); c = lerp(c, Light, smoothstep(.48 - s, .48 + s, heat)); c = lerp(c, Core, smoothstep(.86 - s, .86 + s, heat)); 
+                // Not one smooth sheet: threads that run along the way of the point, close together at the edge, with the ground between them further in and later on.
+                float run = far * 1.3 + own, thread = .62 * Noise(float2(run, y * 15 + own * 2)) + .38 * Noise(float2(run * 1.9 + 4, y * 38 + own)), open = saturate(.22 + (1 - y) * 1.7 + age * .55 + far * .20), t_ = max(fwidth(thread), .03), full = smoothstep(open * .72 - t_, open * .72 + t_ + .05, thread);
+                c = lerp(c, Core, smoothstep(.70, .82, thread) * .55 * (1 - age)); return half4(c, 1) * in_ * lerp(.06, lerp(.62, .95, smoothstep(.1, .7, heat)), full);
             }
             half4 Bow(float2 p, float t, float gone, float own, float drawn, float loose, float high)
             {

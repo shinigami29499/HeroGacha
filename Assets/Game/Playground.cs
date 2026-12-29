@@ -57,7 +57,7 @@ public static partial class Playground
         arena = a; Busy = false; again = queued = null; dummies.Clear(); Fx.Speed = speed; Star.Await(Star.Kit.Far ? Behind : Place); if (Ally) Ally.Await(Beside); Gather(crowd); float idle = 0;
         while (true)
         {
-            var h = Star; if (h && !h.Alive && h.Down > 2.4f && !Holy.Returning(h)) h.Rise(1, h.job is Job.Warrior or Job.Assassin);          // nobody stays down here; the ally does, until the healer calls her back or she is needed
+            var h = Star; if (h && !h.Alive && h.Down > 2.4f && !Holy.Returning(h)) h.Rise(1, h.half == Hero.Half.None && h.job is Job.Warrior or Job.Assassin);          // nobody stays down here; the ally does, until the healer calls her back or she is needed
             idle = Free() ? idle + Time.deltaTime : 0; if (idle > .4f && (queued ?? again) is { } next) { queued = null; arena.StartCoroutine(Show(next())); }          // a short breath between two
             yield return null;
         }
@@ -189,7 +189,7 @@ public static partial class Playground
 
     // Evamor. Eva is the first of the team, Mor the second.
     static void Calls(Hero h) { h.Fill(); h.Ask(); }
-    static IEnumerator Both(float eva, float mor) { foreach (var h in Hero.Team) if (!h.Alive) { h.Rise(1); yield return Wait(.8f); } Hero.Team[0].Leave(eva); Hero.Team[1].Leave(mor); yield return Wait(.5f); }
+    static IEnumerator Both(float eva, float mor) { foreach (var h in Hero.Team) if (!h.Alive) { h.Rise(1, false); yield return Wait(.8f); } Hero.Team[0].Leave(eva); Hero.Team[1].Leave(mor); yield return Wait(.5f); }
     /// <summary>Eva has more health first, then Mor: the team gets defense, then attack.</summary>
     static IEnumerator Scales() { yield return Both(.9f, .5f); Star.AskSpirit(); yield return Wait(2.4f); yield return Both(.5f, .9f); Star.AskSpirit(); yield return Wait(1.5f); }
     static IEnumerator Circle() { yield return Both(.8f, .25f); yield return Ultimate(); yield return Wait(1); }
@@ -200,7 +200,7 @@ public static partial class Playground
     static IEnumerator Alone_(bool mor, Action<Hero> what, float seconds)
     {
         yield return Both(1, 1); Hero gone = Hero.Team[mor ? 0 : 1], left = Hero.Team[mor ? 1 : 0]; left.Leave(.5f); yield return Fall(gone); if (!left.Alive) yield break; what(left); yield return Wait(seconds); for (float t = 0; t < 5 && left.Alive && left.Engrossed; t += Time.deltaTime) yield return null;
-        if (!gone.Alive) gone.Rise(1); yield return Wait(.8f);
+        if (!gone.Alive) gone.Rise(1, false); yield return Wait(.8f);
     }
 
     static IEnumerator Up() { if (Ally && !Ally.Alive && !Holy.Returning(Ally)) { Ally.Rise(1, Ally.job is Job.Warrior or Job.Assassin); yield return Wait(.6f); } }

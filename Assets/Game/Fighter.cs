@@ -133,8 +133,9 @@ public partial class Fighter : MonoBehaviour
             arms[h].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(fingers, level.normalized - Vector3.up * .15f), rests) * arms[h].rotation; return;
         }
         if (current != "fall" || !Lying || Downed) return; var s = body.GetCurrentAnimatorStateInfo(0); float size = transform.lossyScale.y, floor = transform.position.y; if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips);
-        float much = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, .85f, s.normalizedTime)) * Mathf.InverseLerp(.50f, .34f, (hips.position.y - floor) / size); if (much <= 0) return;          // not a body that is lifted up to rise again
-        arms ??= System.Array.ConvertAll(Arms_, b => body.GetBoneTransform(b)); var line = Flat(head.position - hips.position); if (!Alive) Rests(floor, size, much);
+        float high = (hips.position.y - floor) / size, much = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, .85f, s.normalizedTime)) * Mathf.InverseLerp(.50f, .34f, high);          // not a body that is lifted up to rise again
+        if (!Alive) Rests(floor, size, Skirted ? Mathf.Max(much, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.20f, .38f, s.normalizedTime)) * Mathf.InverseLerp(.80f, .55f, high)) : much); if (much <= 0) return;
+        arms ??= System.Array.ConvertAll(Arms_, b => body.GetBoneTransform(b)); var line = Flat(head.position - hips.position);
         for (int i = 0; i < arms.Length; i++)
         {
             if (i % 4 == 3 || !arms[i] || !arms[i + 1]) continue; Vector3 from = arms[i].position, way = arms[i + 1].position - from; float far = way.magnitude; if (far < .001f) continue;
@@ -145,11 +146,14 @@ public partial class Fighter : MonoBehaviour
         }
     }
 
+    /// <summary>She wears a short, loose skirt: when she falls, her legs do not fly up but come down with her.</summary>
+    protected virtual bool Skirted => false;
     static readonly HumanBodyBones[] Legs_ = { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.RightToes }; Transform[] legs;
     /// <summary>The recorded fall also ends with one leg in the air. The fallen let their legs sink as well, thigh and shin one after the other; a knee may stay a little bent. They come to lie close together: a leg that points away from us would still look raised from above.
     /// The toes stay up: under the floor they would lift the whole body (Stand).</summary>
     void Rests(float floor, float size, float much)
     {
+        if (much <= 0) return;
         legs ??= System.Array.ConvertAll(Legs_, b => body.GetBoneTransform(b)); var feet = -Flat(head.position - hips.position).normalized;
         for (int i = 0; i < legs.Length; i++)
         {
@@ -606,8 +610,8 @@ public partial class Fighter : MonoBehaviour
         Wear(new Vector4(Drawn.x, Drawn.z, shake, stretch), tone);
         LightPart.End();
         using (BurnPart.Auto()) { Burn(); Smart(); Drips(); }
-        if (echo) { echo = false; if (!SlashDraw.Owns(this)) Fx.Echo(this, Tone, strike.weight); }
-        if (smear) { smear = false; if (!SlashDraw.Owns(this)) Fx.Trail(this, Tone, strike.weight); }
+        if (echo) { echo = false; if (!SlashDraw.Bare(this)) Fx.Echo(this, Tone, strike.weight); }
+        if (smear) { smear = false; if (!SlashDraw.Bare(this)) Fx.Trail(this, Tone, strike.weight); }
         if (!cut || move == null || (Keys(move) ?? (move.end > 0 ? Poses.Find(strike.pose) : null)) is not { } b) return;          // a cut recording takes the fire of the pose that stands in for it
         cut = false;                                  // the thrown pose stands since this picture
         if (Shines(Limb(move))) return;          // light of her own instead of fire (HolyHand.cs)
@@ -675,7 +679,7 @@ public partial class Fighter : MonoBehaviour
         if (s.flow && target) Fx.Dust(transform.position, Aim * -1.2f, 4);
         current = null;
         Play(s.name, .05f, Mathf.Max(clock, .0001f));
-        if (s.heavy && !Carries(s) && !SlashDraw.Owns(this)) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);
+        if (s.heavy && !Carries(s) && !SlashDraw.Bare(this)) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);
     }
 
     /// <summary>This blow is a leap: crouch, away over the others, a dive onto the place. Glide says how fast the body travels over the floor then; u: share of the wind-up.</summary>
