@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.11 · 2026-12-30 · One task per session, then hand over
+
+- **Before:** a session could plan, build and go on into the next task; an error could be tried again and again.
+- **After:** one task and one delivered commit per session; big work is planned first and built by a fresh one; noisy work goes to subagents; stop and hand over at a finished plan, a context 40 to 50% full, or the same error twice. The task's log is the plan and the handoff. Exceptions: the coordinator is not held to one task, and known failures are no strike.
+- **Why:** the owner: "update workflow", with rules against context rot.
+- **Read:** `WORKING.md` "One task per session".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.10 · 2026-12-30 · Done and stale jobs leave STATE.md
 
 - **Before:** "finished things leave it" was one clause, and STATE.md grew to over 400 lines.

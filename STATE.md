@@ -43,7 +43,6 @@ Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions" (rele
 
 ## Waiting for the owner
 
-- The workflow rule "One task per session": drafted, uncommitted in the coordinator's folder, two exceptions proposed (the coordinator; known failures). After the yes it also goes to `E:\Project\agent-workflow`, which is in step up to 3.10.
 - "Unquiet motion": the monsters or the plain grey body?
 - A try of 1.29 on the phone, the new healing sound included.
 - Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life; was the war that took Lin's family between the two kingdoms?
@@ -68,5 +67,6 @@ Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions" (rele
 - Uncommitted files in the main folder are not ours to commit or throw away. `Assets/Moves/Lin Fast Run.fbx` lies there only.
 - Heavy jobs take turns by `D:/AnimeArt/HeroGacha/work/heavy.lock`. Pushing: `Teams/release.md`.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`. New PC: `RECOVERY.md`. Download address and key: `E:\Secrets\HeroGacha`.
+- The general rules, `E:\Project\agent-workflow` (public), are in step up to 3.11.
 - Do not touch: the old cloudflared service, existing DNS records, ShinigaCim, the signing key.
 - Next merge: write "Celestia" in prose in START.md and ASSETS.md; names in code stay `celeste`.
