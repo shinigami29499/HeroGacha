@@ -251,7 +251,7 @@ public partial class Hero
     /// <summary>AUTO: is the ultimate worth it now?</summary>
     bool Pays_()
     {
-        if (!Arena.Fighting) return false; static bool Many(Foe f, int many) => f && (many >= Crowded || f.Giant);
+        if (!Arena.Fighting) return false; if (Saved.AtOnce) return true; static bool Many(Foe f, int many) => f && (many >= Crowded || f.Giant);
         return Form switch
         {
             Form.Sister => Many(half == Half.Eva ? Thickest_(transform.position, 99, VeilWide, out int a) : Thickest_(transform.position, CallFar, CallWide, out a), a),
