@@ -8,7 +8,7 @@
 ## What is there (all of it already on this branch)
 
 - **Body:** `Assets/Nashira`, `Hero.fbx` = `4456f637`, build 2, no weapon. For the simulator: `python Tools/sim/mesh.py D:/AnimeArt/HeroGacha/work/nashira-model/face4/nashira/out/Hero.fbx <same folder>/materials.txt Logs/bodies/nashira.bin` (made, ignored by Git).
-- **Rules:** `Assets/Game/HeroNight.cs`, `Design/MAGE.md`. Switch `Hero.NightBody` (true), `Setup.Night()`, live command and film word `nashira`. Whether players get her is `Amounts.Nashira`: Fight's.
+- **Rules:** `Assets/Game/HeroNight.cs`, `Design/MAGE.md`. Switch `Hero.NightBody` (true), `Setup.Night()`, live command and film word `nashira`. Whether players get her is `Amounts.Nashira`: off by hand until she has moves (Fight lead).
 - **Cloth and hair bones:** `Cloth_Skirt` 10 chains of 4 (closed ring, both skirts hang on it), `Cloth_Cloak` 7 chains of 4 (cape from under the capelet, behind the arms), `Cloth_SleeveL/R` 3 chains of 3 (as Lielle), `Ribbon_neckL/R`, `Ribbon_armL/R_0..1`, `Ribbon_lily_0..1` (2 bones each), `Hair_tail_0`, `Hair_tail_L/M/R` (4 each), `Hair_lock_front0..3`, `Hair_lock_longL/R`. `Cloth.cs` and `Sway.cs` know all these words.
 
 Moments (`Acts`), with their place in `ActedTo` and their length; damage and time are Fight's:

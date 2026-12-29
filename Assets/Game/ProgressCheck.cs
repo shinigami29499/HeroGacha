@@ -46,17 +46,17 @@ public static class ProgressCheck
     {
         Start("new");
         Ok("a new player has 1000 coins, 100 gems, 3 tickets, 5 books", Purse() == "1000/100/3/5" && Progress.Problem == null);
-        Ok("and Lin and Celestia at level 1", Progress.Owns(Job.Warrior) && Progress.Owns(Job.Healer) && !Progress.Owns(Job.Knight) && Progress.Level(Job.Warrior) == 1 && Progress.Level(Job.Healer) == 1 && Progress.Level(Job.Knight) == 0);
+        Ok("and Lin and Celestia at level 1", Progress.Owns(Job.Warrior) && Progress.Owns(Job.Healer) && !Progress.Owns(Job.Ranger) && Progress.Level(Job.Warrior) == 1 && Progress.Level(Job.Healer) == 1 && Progress.Level(Job.Ranger) == 0);
         Ok("the usual team", Progress.Team.SequenceEqual(Amounts.Team.Select(j => (Job?)j)) && Progress.HomeHero == Job.Warrior);
         Ok("nothing is written before anything happens", !File.Exists(Real));
         int told = 0; Progress.Changed += () => told++;
         Ok("a book is bought for 300 coins and the screens are told", Progress.Buy(G("book")) && Purse() == "700/100/3/6" && told == 1);
         var first = Bytes(Real); Ok("a ticket is bought for 100 gems", Progress.Buy(G("ticket")) && Purse() == "700/0/4/6");
         Ok("the file before the last one is kept as the copy", Same(Bytes(Copy), first) && !Same(Bytes(Real), first) && !File.Exists(At(Progress.NewName)));
-        Progress.HomeHero = Job.Healer; var team = new Job?[] { Job.Healer, null, Job.Knight, Job.Warrior, Job.Healer }; Progress.Team = team; Again();
+        Progress.HomeHero = Job.Healer; var team = new Job?[] { Job.Healer, null, Job.Ranger, Job.Warrior, Job.Healer }; Progress.Team = team; Again();
         Ok("after a new start all is there", Purse() == "700/0/4/6" && Progress.HomeHero == Job.Healer && Progress.Problem == null);
         Ok("the team is kept, a hero the player does not have leaves its place empty", Progress.Team.SequenceEqual(new Job?[] { Job.Healer, null, null, Job.Warrior, Job.Healer }));
-        Progress.Team = new Job?[5]; Progress.HomeHero = Job.Knight; Again();
+        Progress.Team = new Job?[5]; Progress.HomeHero = Job.Ranger; Again();
         Ok("a team of nobody and a home hero the player does not have are not taken", Progress.Team[0] == Job.Healer && Progress.HomeHero == Job.Healer);
     }
 
@@ -254,7 +254,7 @@ public static class ProgressCheck
         }
         Ok($"raised from 1 to 30: every step costs 100 x level coins and 1 + level / 10 books ({coins} coins, {books} books)", all && coins == 43500 && books == 59);
         Again(); Ok("level 30 is the top", Progress.Level(Job.Warrior) == 30 && Progress.RaiseCost(Job.Warrior) == (0, 0) && !Progress.Raise(Job.Warrior) && Progress.Level(Job.Warrior) == 30 && Progress.Coins == 56500 && Progress.Books == 41);
-        Ok("nobody the player does not have is raised", !Progress.Raise(Job.Knight) && Progress.Level(Job.Knight) == 0 && Progress.Coins == 56500);
+        Ok("nobody the player does not have is raised", !Progress.Raise(Job.Ranger) && Progress.Level(Job.Ranger) == 0 && Progress.Coins == 56500);
     }
 
     /// <summary>Evamor brings two bodies, so a team takes her once.</summary>
@@ -308,7 +308,7 @@ public static class ProgressCheck
         Put(Saved(more: $",\"heroes\":{{\"warrior\":{{\"level\":3,\"shards\":{all + 5}}},\"healer\":{{\"level\":1,\"shards\":19}}}}")); bool good = Progress.Stars(Job.Warrior) == 0; int paid = 0;
         for (int n = 1; n <= Amounts.StarsMost; n++) { int cost = Progress.StarCost(Job.Warrior); paid += cost; good &= cost == Amounts.StarShards * n && Progress.RaiseStar(Job.Warrior) && Progress.Stars(Job.Warrior) == n; }
         Again(); Ok($"{Amounts.StarsMost} stars cost {paid} shards and are saved", good && paid == all && Progress.Stars(Job.Warrior) == Amounts.StarsMost && Progress.Shards(Job.Warrior) == 5 && Progress.Level(Job.Warrior) == 3);
-        Ok("no star beyond the last, without the shards, or for nobody", Progress.StarCost(Job.Warrior) == 0 && !Progress.RaiseStar(Job.Warrior) && !Progress.RaiseStar(Job.Healer) && Progress.Stars(Job.Healer) == 0 && !Progress.RaiseStar(Job.Knight));
+        Ok("no star beyond the last, without the shards, or for nobody", Progress.StarCost(Job.Warrior) == 0 && !Progress.RaiseStar(Job.Warrior) && !Progress.RaiseStar(Job.Healer) && Progress.Stars(Job.Healer) == 0 && !Progress.RaiseStar(Job.Ranger));
         Put(Saved(more: ",\"heroes\":{\"warrior\":{\"level\":3,\"shards\":0,\"stars\":77}}")); Ok("too many stars in the file count as the most", Progress.Stars(Job.Warrior) == Amounts.StarsMost);
     }
     /// <summary>Within five times the usual spread: a fair pick is outside this about once in a million runs.</summary>
