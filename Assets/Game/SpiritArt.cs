@@ -131,7 +131,7 @@ public static class SpiritArt
     static void Snows(One w)
     {
         const int Arrows = 11, Flakes = 56; float t = w.age, fell = w.size, since = t - fell, gone = S(.70f, 1.55f, since);
-        if (Spirits.Fits(4)) { float r = w.wide * 1.06f, there = Mathf.Max(1 - S(0, fell * .8f, t), gone); var m = w.at; m.y = .035f; Spirits.Pair(m + new Vector3(-r, 0, -r), m + new Vector3(-r, 0, r), -1, Spirits.Kind.Pool, clock, there, w.own, 0, Mathf.Clamp01(1 - since * 3) * (since > 0 ? 1 : 0), false); Spirits.Pair(m + new Vector3(r, 0, -r), m + new Vector3(r, 0, r), 1, Spirits.Kind.Pool, clock, there, w.own, 0, Mathf.Clamp01(1 - since * 3) * (since > 0 ? 1 : 0), true); }
+        if (Spirits.Fits(4)) { float r = w.wide * 1.06f, there = Mathf.Max(1 - S(0, fell * .8f, t), gone); var m = w.at; m.y = .07f; Spirits.Pair(m + new Vector3(-r, 0, -r), m + new Vector3(-r, 0, r), -1, Spirits.Kind.Pool, clock, there, w.own, 0, Mathf.Clamp01(1 - since * 3) * (since > 0 ? 1 : 0), false); Spirits.Pair(m + new Vector3(r, 0, -r), m + new Vector3(r, 0, r), 1, Spirits.Kind.Pool, clock, there, w.own, 0, Mathf.Clamp01(1 - since * 3) * (since > 0 ? 1 : 0), true); }
         // Four arms of smoke run inwards and turn.
         const int Long = 26; for (int i = 0; i < 4; i++) { float head = Out(t / (fell * 1.5f)), tail = .75f * S(fell * .8f, w.life, t); for (int k = 0; k < Long; k++) { float x = Mathf.Lerp(tail, head, k / (Long - 1f)), a = w.own + i * Mathf.PI / 2 + x * 3.4f + t * 1.1f, r = w.wide * (.90f - .74f * x); way[k] = w.at + new Vector3(Mathf.Cos(a) * r, .10f + .10f * x, Mathf.Sin(a) * r); } Stream(Long, .50f, true, gone, w.own + i * 3, 1); }
         if (t < .30f) Spirits.Fly(w.from + new Vector3(0, 1, .1f) * (14 * t), new Vector3(0, 1, .1f).normalized, 1.3f, w.own);
