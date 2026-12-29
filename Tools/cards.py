@@ -36,6 +36,8 @@ HEROES = {
         tiles=dict(skill=("card", (210, 110, 300, 300)), ultimate=("card", (188, 40, 344, 512)), great=("card", (130, 60, 460, 460)))),
     "nashira": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872), cards=[],
         tiles=dict(skill=("card", (210, 110, 300, 300)), ultimate=("card", (188, 40, 344, 512)), great=("card", (130, 60, 460, 460)))),
+    "isveig": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872), cards=[],
+        tiles=dict(skill=("card", (210, 110, 300, 300)), ultimate=("card", (188, 40, 344, 512)), great=("card", (130, 60, 460, 460)))),
 }
 SHEET, SHARP = 1024, 2          # the points of the sheet, and how many pixels each point has
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
