@@ -390,7 +390,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Whose feet show where she stands when she steps or lands: Lin stands a little wider and shorter than the rest.</summary>
     protected virtual Pose Feet => Boxes ? Poses.Boxer : Poses.Guard;
     /// <summary>The stance of this body, and the same one lower down; it breathes between the two.</summary>
-    protected virtual Pose Resting => Poses.Guard; protected virtual Pose Sunken => Poses.Sink; protected virtual Pose Winning => Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_);
+    protected virtual Pose Resting => Poses.Guard; protected virtual Pose Sunken => Poses.Sink; protected virtual Pose Winning => Poses.Salute(beat, goal_);
     /// <summary>What this body does with its arms over a walk or a run.</summary>
     protected virtual Pose Carries(Pose run) => run;
     /// <summary>How fast the body gets into that pose: 24 takes about .12 s, 12 about .25 s.</summary>

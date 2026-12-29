@@ -30,6 +30,8 @@ public partial class Foe
 
     protected override Pose Resting => kind switch { "shield" => Armed(Bearer.up), "giant" or "eldest" => Huge.up, "eater" => Eater_.up, _ => base.Resting };
     protected override Pose Sunken => kind switch { "shield" => Armed(Bearer.low), "giant" or "eldest" => Huge.low, "eater" => Eater_.low, _ => base.Sunken };
+    protected override Pose Winning => Poses.Gloat(kind, Resting, Time.time + home, gloat_); readonly Pose gloat_ = new();
+    protected override Vector3 Glad => kind switch { "fighter" or "giant" => new(-22, 60, 0), "eater" => new(16, 50, 8), "caster" => new(-14, 66, 6), _ => new(-6, 66, 2) };
     protected override Pose Shelter => kind == "shield" ? Armed(Poses.ShieldBlock) : base.Shelter;
 
     /// <summary>The Eldest has only one hand: no blow with the other. east: the opponent stands to the right.</summary>

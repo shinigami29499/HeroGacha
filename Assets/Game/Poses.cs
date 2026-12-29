@@ -108,6 +108,42 @@ public static partial class Poses
     }
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
 
+    // Victory (owner, 29 December 2026: "have victory pose for each char and monster diff"). Lielle, Eva, Mor and Celestia have theirs with their moves.
+    /// <summary>Lin: no cheer. Feet together, the fist laid into the open hand before her chest, the head a little bowed, one slow breath after the other.</summary>
+    public static Pose Salute(float t, Pose into)
+    {
+        var p = new Pose { hip = H(-.02f, .97f), turn = 58, chest = 5 + 1.5f * Mathf.Sin(t * 2), twist = 56, lead = P(.44f, -.22f, .26f), rear = P(.44f, -.24f, -.26f), leadElbow = P(-.2f, -.5f, -1), rearElbow = P(-.2f, -.5f, 1), leadFoot = P(.13f, 0, -.05f), rearFoot = P(-.13f, 0, .07f), leadKnee = P(.9f, 0, .4f), rearKnee = P(.5f, 0, .9f) };
+        return Pose.Mix(p, p, 0, into);
+    }
+
+    /// <summary>An enemy over a fallen party, each kind in its own way (Design/unquiet). t: seconds, for the rhythm.</summary>
+    public static Pose Gloat(string kind, Pose stance, float t, Pose into)
+    {
+        var a = Pose.Mix(stance, stance, 0); var b = Pose.Mix(stance, stance, 0); float way;
+        switch (kind)
+        {
+            case "shield":          // the shield set down before it, the other fist knocking on it
+                a.lead = b.lead = P(.52f, -.58f, -.02f); a.hip = b.hip = H(-.02f, .93f); a.chest = -12; b.chest = 14; a.rear = P(.02f, .86f, .42f); b.rear = P(.56f, -.40f, -.12f); a.rearElbow = P(-1, 0, .6f);
+                way = Mathf.Pow(.5f + .5f * Mathf.Sin(t * 9), 3); break;
+            case "caster":          // both open hands rise slowly, the body sways with them
+                a.hip = b.hip = H(0, .97f); a.lead = P(.40f, .30f, -.60f); b.lead = P(.20f, .80f, -.45f); a.rear = P(.20f, .80f, .45f); b.rear = P(.40f, .30f, .60f); a.chest = b.chest = -10; a.roll = -7; b.roll = 7; a.open = b.open = 1;
+                way = .5f + .5f * Mathf.Sin(t * 2.6f); break;
+            case "giant":           // beats its chest, one fist after the other
+                a.hip = b.hip = H(-.04f, .90f); a.chest = b.chest = -22; a.lead = P(.12f, -.30f, .20f); b.lead = P(.42f, -.04f, -.80f); a.rear = P(.42f, -.04f, .80f); b.rear = P(.12f, -.30f, -.20f); a.leadElbow = b.leadElbow = P(0, -.2f, -1); a.rearElbow = b.rearElbow = P(0, -.2f, 1); a.twist = 44; b.twist = 68;
+                way = Mathf.SmoothStep(0, 1, .5f + .8f * Mathf.Sin(t * 11)); break;
+            case "eldest":          // its one arm straight up, and then nothing moves but its breath
+                a.hip = b.hip = H(0, .97f); a.lead = b.lead = P(.12f, .97f, -.18f); a.rear = b.rear = P(.12f, .97f, .18f); a.leadElbow = b.leadElbow = P(1, 0, -.2f); a.rearElbow = b.rearElbow = P(1, 0, .2f); a.chest = -8; b.chest = -14;
+                way = .5f + .5f * Mathf.Sin(t * 1.6f); break;
+            case "eater":           // bent over the lights in its belly, both hands round them, rocking
+                a.hip = H(-.06f, .80f); b.hip = H(.02f, .84f); a.chest = 40; b.chest = 26; a.pelvis = b.pelvis = 8; a.lead = b.lead = P(.46f, -.56f, .14f); a.rear = b.rear = P(.46f, -.58f, -.14f);
+                way = .5f + .5f * Mathf.Sin(t * 3.2f); break;
+            default:                // the fighter: fists flung wide, head thrown back, a roar that shakes it
+                a.hip = b.hip = H(0, .82f); a.chest = -24; b.chest = -34; a.lead = b.lead = P(.20f, .14f, -.92f); a.rear = b.rear = P(-.06f, .14f, .94f); a.leadFoot = b.leadFoot = P(.46f, 0, -.12f); a.rearFoot = b.rearFoot = P(-.46f, 0, .12f);
+                way = .5f + .5f * Mathf.Sin(t * 13); break;
+        }
+        return Pose.Mix(a, b, way, into);
+    }
+
     public static readonly Pose
         Guard = new() { hip = H(-.02f, .88f), pelvis = 1, turn = 50, chest = 2, twist = 52, lead = P(.66f, .10f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.02f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
         Sink = new() { hip = H(-.01f, .82f), pelvis = 1, turn = 54, chest = 2, twist = 57, lead = P(.64f, .04f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.07f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 20, leadHeel = 3, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },

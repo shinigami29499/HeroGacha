@@ -9,7 +9,7 @@ public partial class Hero
     protected override Pose Resting => Fences ? LielleMoves.Stance.At(Right) : Armed ? Stands_(false) : base.Resting; protected override Pose Sunken => Fences ? LielleMoves.Low.At(Right) : Armed ? Stands_(true) : base.Sunken;
     protected override Pose Winning => Fences ? LielleMoves.Won.At(Right) : Armed ? Elder ? EvamorMoves.EvaWon : EvamorMoves.MorWon : base.Winning;
     /// <summary>In victory her head leans towards the finger at her lips, the face lifted about 8 degrees and turned to us so that the slanted camera sees it, and she stands so for a moment longer.</summary>
-    protected override Vector3 Glad => Fences ? new(-18, Right ? 88 : 64, Right ? -6 : 6) : base.Glad; float Cheers => Fences ? 1.7f : 1.2f;
+    protected override Vector3 Glad => Fences ? new(-18, Right ? 88 : 64, Right ? -6 : 6) : base.Glad; float Cheers => 1.8f;          // long enough to be seen
     protected override bool Skims => Fences && (Rushing || Piercing);
     protected override Pose Carries(Pose run) => Fences ? LielleMoves.Carried(run, Right, Softly > .5f ? 1 : 0) : Armed ? Carries_(run) : base.Carries(run);
     /// <summary>The way of a dash: down first when she has the time for it, then flat over the floor.</summary>
