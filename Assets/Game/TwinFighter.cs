@@ -46,12 +46,22 @@ public partial class Hero
     // ---- the angel in the air
 
     const float High = 6.5f, Behind__ = 2.4f, Leaves = .24f;          // metres: how high she rises, how far behind the place she comes down from; so much of the way up she only bends her knees
-    /// <summary>She rises out of the picture and comes down on the place (Descends_, HeroForms.cs).</summary>
+    const float Floats = .11f, Breathes = .018f; float floats; int floatedAt = -1; bool legless;          // metres Mor hangs over the floor since she has no legs, and how far she goes up and down there
+    Vector3 Floats_
+    {
+        get
+        {
+            if (!legless && !(legless = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Hips).Find("Spirit_0") != null)) return Vector3.zero;
+            if (floatedAt != Time.frameCount) { floatedAt = Time.frameCount; floats = Mathf.MoveTowards(floats, Alive && !Lying && !Beastly ? 1 : 0, Time.deltaTime * 2.5f); }
+            return Vector3.up * (Mathf.SmoothStep(0, 1, floats) * (Floats + Breathes * Mathf.Sin(Time.time * 1.9f)));
+        }
+    }
+    /// <summary>The angel rises out of the picture and comes down on the place (Descends_, HeroForms.cs); Mor without legs floats.</summary>
     protected override Vector3 Raised_
     {
         get
         {
-            if (!Armed || !Angelic || !Alive || Act is not ("leap" or "slam")) return Vector3.zero; float t = Time.time - ActedAt;
+            if (!Elder) return Floats_; if (!Armed || !Angelic || !Alive || Act is not ("leap" or "slam")) return Vector3.zero; float t = Time.time - ActedAt;
             if (Act == "leap") return t > ActFor + .1f ? Vector3.zero : Vector3.up * (High * Mathf.Pow(Mathf.InverseLerp(Leaves, 1, t / ActFor), 1.4f)); float left = 1 - Mathf.Clamp01(t / ActFor); return (Vector3.up * High - Aim * Behind__) * left;
         }
     }

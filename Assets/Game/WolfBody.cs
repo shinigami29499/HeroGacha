@@ -183,6 +183,7 @@ public class WolfBody : MonoBehaviour
         var ball = spot + Vector3.up * (l.thick * (1 - now.loose));
         // The part over the paw: straight as at rest while it stands, folded back while it is carried, and drawn out when the body is far away.
         Vector3 foot = l.d.at - l.c.at; float long_ = foot.magnitude; Quaternion level = Quaternion.LookRotation(Vector3.Cross(axis, -down).normalized, -down); var bent = level * (Quaternion.AngleAxis((l.front ? 62 : 34) * curl, Vector3.right) * foot);
+        if (!l.front && now.sits > 0) bent = Vector3.Slerp(bent.normalized, level * Vector3.forward * .97f + down * .24f, now.sits).normalized * long_;
         if (l.top != null) { var hangs = ball - l.top.t.position; float swing = Mathf.Clamp(Mathf.Atan2(Vector3.Dot(hangs, level * Vector3.forward), Vector3.Dot(hangs, down)) * Mathf.Rad2Deg - Mathf.Atan2(l.d.at.z - l.top.at.z, l.top.at.y - l.d.at.y) * Mathf.Rad2Deg, -48, 62); l.top.t.rotation = Quaternion.AngleAxis(-swing * .42f, axis) * turn * l.top.rest; }
         var hip = l.a.t.position; float x = (l.b.at - l.a.at).magnitude, y = (l.c.at - l.b.at).magnitude; var pull = (ball - hip).normalized; for (int k = 0; k < 4 && (ball - bent - hip).magnitude > l.reach; k++) bent = Vector3.Slerp(bent, pull * long_, .4f).normalized * long_;
         var ankle = ball - bent; var to = ankle - hip; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(x - y) + .02f, l.reach); to = to.normalized; ankle = hip + to * d;
