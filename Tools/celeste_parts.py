@@ -321,14 +321,15 @@ def turned(hs, colour):
 turned([(0, .003), (.018, .016), (.032, .021), (.040, .015), (.205, .0165)], "bronze"); turned([(.200, .021), (.224, .021)], "bronze"); turned([(.215, .0145), (.75, .0145), (1.345, .0145)], "wood")
 turned([(1.334, .0205), (1.350, .0205)], "bronze"); turned([(1.345, .0165), (1.475, .0165), (1.480, .024), (1.500, .020), (1.516, .014)], "bronze")
 # the head of the staff is her halo (owner, 29 December 2026: "maybe move the halo b2 her into the staff. she is a human after all"): a ring with thorns, two open arcs outside it, the crystal in the middle, pale gold
-TOP, R = 1.674, .128; turned([(1.510, .013), (TOP - R, .010)], "bronze")
-def at_(g, r): return pole(TOP + math.cos(deg(g)) * r, 0, math.sin(deg(g)) * r)          # degrees from straight up; the ring faces the camera of the fight
+TOP, R = 1.700, .166;          # 1.3 times larger (owner, 29 December 2026: "staff head can be bigger")
+turned([(1.510, .013), (TOP - R, .010)], "bronze")
+def at_(g, r): return pole(TOP + math.cos(deg(g)) * r, math.sin(deg(g)) * r)          # degrees from straight up; spread along x: so the game holds it flat to its camera (play_moves does not)
 tube([at_(g, R) for g in np.linspace(0, 360, 32 if LOW else 48, False)], .0137, "halo", SW, sides=6, closed=True)
-for g, long_ in ((0, .115), (45, .072), (-45, .072), (90, .042), (-90, .042), (135, .036), (-135, .036)):
-    WHOLE = True; tube([at_(g, R + .004 + long_ * t) for t in (0, .35, .7, 1)], lambda t, w=.0104 + long_ * .078: w * (1 - t) + .0010, "halo", SW, sides=4); WHOLE = False
+for g, long_ in ((0, .150), (45, .094), (-45, .094), (90, .055), (-90, .055), (135, .047), (-135, .047)):
+    WHOLE = True; tube([at_(g, R + .004 + long_ * t) for t in (0, .35, .7, 1)], lambda t, w=.0104 + long_ * .060: w * (1 - t) + .0010, "halo", SW, sides=4); WHOLE = False
 for s_ in (1, -1):
-    tube([at_(s_ * g, .172) for g in np.linspace(24, 152, 12 if LOW else 22)], lambda t: .0013 + .011 * math.sin(math.pi * t) ** .8, "halo", SW, sides=5)
-v_ = [pole(TOP + .091)] + [pole(TOP + h, .039 * math.cos(a), .039 * math.sin(a)) for h in (.039, -.042) for a in np.linspace(0, math.tau, 6, False)] + [pole(TOP - .091)]
+    tube([at_(s_ * g, .224) for g in np.linspace(24, 152, 12 if LOW else 22)], lambda t: .0013 + .011 * math.sin(math.pi * t) ** .8, "halo", SW, sides=5)
+v_ = [pole(TOP + .118)] + [pole(TOP + h, .051 * math.cos(a), .051 * math.sin(a)) for h in (.051, -.055) for a in np.linspace(0, math.tau, 6, False)] + [pole(TOP - .118)]
 add(v_, [(0, 1 + i, 1 + (i + 1) % 6) for i in range(6)] + [(1 + i, 7 + i, 7 + (i + 1) % 6, 1 + (i + 1) % 6) for i in range(6)] + [(13, 7 + (i + 1) % 6, 7 + i) for i in range(6)], "crystal", SW, smooth=False)
 
 # ---------------------------------------------------------------- a second ribbon, as on her card (the card's lilies are its background, only the rose is on her head)
