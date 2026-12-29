@@ -1,6 +1,22 @@
 # Release lead
 
-Held by: **nobody** since 29 December, evening. The owner stopped the Orca sessions ("time to swap to claude"); a new release lead goes on from Git alone. Last holder: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`. Branch `claude/release-lead-4`, worktree `.claude/worktrees/release-lead-4` (it replaces `-2` and `-3` wherever this note names them).
+Held by: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbef660`, branch `hand4-fsocp-release-lead`, worktree `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-turbo-succotash`) since 29 December, 21:12, under the Copilot coordinator. Before it: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, branch `claude/release-lead-4`.
+
+## Queue for the Unity window (29 December, 21:30)
+
+| # | Team | Commit | Checks | State |
+| --- | --- | --- | --- | --- |
+| 1 | Interface | `hand4-fsocp-interface-unity-turn` (evamor-2, fixes, portraits at 2048) | its own list | in the window since 21:09 (`unity-turn`, heavy lock) |
+| 2 | Release | Interface READY + `hand4-fsocp-ui-writer-evamor-patch-lines` | build, start, one fight; `contents.txt`: five portraits about 5-6 MB; note names a patch | after 1 |
+| 3 | Model | Blender turn (Lin on the new base), heavy lock only | its own | after 2 |
+| 4 | Fight | when READY | its own | |
+| 5 | VFX | `claude/vfx-graphics` `b0a9c37d` (four levels, weather, settings, areas, fight and crowd numbers per level), then `claude/vfx-evamor-lit` `970fff4b` (film every move) | both compile outside Unity (21:30, release lead) | waits for READY; the release lead runs it in the main folder, VFX cannot reach it |
+| 6 | Motion | `claude/fine-cloth` | join with Interface's Evamor first | when READY |
+| 7 | Sound | FightFull opening and revised effects | `touch music`; music in `contents.txt` under 8 MB (1.28: 3.6 MB) | booked 21:20 |
+
+Teams that cannot reach `E:/Project/HeroGacha` (Copilot worktrees) hand the release lead commit and checks; it runs them visibly in the owner's Unity and sends back the lines.
+
+**Memory at 21:20:** 4.6 GiB free, 7.1 GiB commit headroom. A release build needs more than 6 GiB of the lower one.
 
 ## Handover (29 December, evening): read this first
 
