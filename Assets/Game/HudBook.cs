@@ -194,7 +194,7 @@ public partial class Hud
         var told = Told(k); heroSkills = told.Count; float SkillY = StatY + Stats_ + (sisters ? 14 : 28); const float High_ = 172, Pic = 96; int across = told.Count == 4 ? 2 : 3; float Cell_ = (SideW - (across - 1) * 12) / across; RectTransform note = null; int noted = -1; places.Remove("herotip");
         for (int i = 0; i < told.Count; i++)
         {
-            int n = i; var s = told[i]; bool great = Greater(k, s), passive = !great && (s != k.Active || !k.Cools); float from = i % across * (Cell_ + 12), x = (Cell_ - Pic) / 2; var r = At(column, from, SkillY + i / across * High_, Cell_, High_); places["heroskill" + i] = r; const float round = 22;
+            int n = i; var s = told[i]; bool great = Greater(k, s), passive = !great && (s != k.Active || !k.Cools); float from = i % across * (Cell_ + 12), x = (Cell_ - Pic) / 2; var r = At(column, from, SkillY + i / across * (High_ + 12), Cell_, High_); places["heroskill" + i] = r; const float round = 22;
             Flat(At(r, x, 6, Pic, Pic), great ? A(Gold, .55f) : new Color(.02f, .02f, .05f, .45f)).Round(round).Soft(great ? 24 : 16); SkillTile(r, x, 2, Pic, k, s, "hero", round); if (great) Flat(At(r, x, 2, Pic, Pic), Gold).Round(round).Line(4);
             string kind = Kind(k, s); float size = Mathf.Min(33, 33 * Cell_ / Wide(s.name, 33)), small = Mathf.Min(31, 31 * Cell_ / Wide(kind, 31)); if (size < Smallest || small < Smallest) heroFault += $" {s.name}: letters of {Mathf.Min(size, small):0};";
             Word(At(r, 0, 100, Cell_, 40), s.name, (int)size, great ? Gold : White, TextAnchor.MiddleCenter, true, false); Word(At(r, 0, 136, Cell_, 36), kind, (int)small, great ? A(Gold, .8f) : passive ? Dim : Glossary.Event, TextAnchor.MiddleCenter, true, false);
