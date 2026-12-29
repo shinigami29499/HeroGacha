@@ -66,7 +66,7 @@ public class Dangle : MonoBehaviour
                     // A slow breath through the tail, so that it never stands quite still.
                     var next = p + go * keep + Vector3.down * ((s.falls + 8 * soft) * h * h); if (s.tail && soft < 1) next += turn * Vector3.right * (Mathf.Sin((Own < 0 ? Time.time : Time.unscaledTime) * 1.5f - i * .5f) * .5f * (1 - soft) * i / n * h * h * 8);
                     var free = next; next = Vector3.Lerp(next, root + want * long_, 1 - Mathf.Exp(-s.hold[i] * (1 - .93f * soft) * h)); free = Vector3.Lerp(free, next, .30f);          // a part of the way back becomes speed: it swings past and settles
-                    if (taut) next = free = Vector3.Lerp(next, root + (home - root).normalized * long_, .5f);          // on the way out the chain is pulled straight
+                    if (taut) next = free = Vector3.Lerp(next, root + (home - root).normalized * long_, .94f);          // on the way out the chain is pulled straight
                     else if (s.axe < 0 || i > 0) Off(ref next, wide, s.axe >= 0 ? 0 : s.tail ? .02f : .035f);
                     if (next.y < floor + wide + .004f) { next.y = floor + wide + .004f; var stays = (p - next) * .5f; stays.y = 0; next += stays; }
                     var line = (next - root).normalized; if (line.sqrMagnitude < .5f) line = want; var from = s.tail ? want : i == 0 ? line : over; float most = s.bend + (s.tail ? .5f * soft : 0); if (Vector3.Angle(from, line) > most * Mathf.Rad2Deg) line = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(from, line), most * Mathf.Rad2Deg) * from;
