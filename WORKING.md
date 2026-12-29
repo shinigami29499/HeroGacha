@@ -439,6 +439,7 @@ It is shared with the ShinigaCim sessions and has crashed from too many heavy jo
 - **A slot for each job:** make the folder `D:/AnimeArt/HeroGacha/work/heavy.lock`, `heavy-2.lock` or `heavy-3.lock`, with `who.txt` in it, and remove it at the end. All three taken: wait.
 - One job on a project folder or a model file at a time. Two renders share one graphics card and slow each other.
 - Stop only programs you started.
+- **Clear up after each finished job** (owner, 30 December 2026: "I want it auto delete and u supervise every task done. then u decide what to remove"). The coordinator runs `python -I .claude/scripts/clean.py`, reads the list, then runs it with `--delete`. It removes only what can be made again or was temporary: test output, caches of idle worktrees, finished project copies, old session temp folders. Anything else that takes space is asked first: chat histories, installed programs, downloaded models, release builds, art.
 
 ## The interface
 

@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.13 · 2026-12-30 · The coordinator clears up after each finished job
+
+- **Before:** test output, caches and temp folders piled up until the drives were nearly full.
+- **After:** after each finished job the coordinator runs `.claude/scripts/clean.py` (report first, then `--delete`).
+- **Why:** the owner: "I want it auto delete and u supervise every task done. then u decide what to remove".
+- **Read:** `WORKING.md` "The computer".
+- **On the next request:** nothing.
+- **Ask first:** deleting anything the script does not list.
+
 ### 3.12 · 2026-12-30 · Up to three heavy jobs at once
 
 - **Before:** one heavy job at a time over all teams; three Unity editors were allowed beside that rule.
