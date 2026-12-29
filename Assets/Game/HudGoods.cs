@@ -33,7 +33,7 @@ public partial class Hud
         if (pulled is { } got) Drawn(got, can);
     }
 
-    void Draw_() { var got = Progress.Recruit(); if (got == null) return; pulled = got; Open("recruit"); }
+    void Draw_() { var got = Progress.Recruit(); if (got == null) return; pulled = got; Sound.Play(got.Value.fresh ? Cue.Joined : Cue.Reward); Open("recruit"); }
 
     /// <summary>What the draw gave, over the page.</summary>
     void Drawn((Job hero, bool fresh, int shards) got, bool again)
@@ -89,7 +89,7 @@ public partial class Hud
         const float w = 520, h = 700, gap = 60; IReadOnlyList<Good> goods = Drawing ? Progress.Shop : Array.Empty<Good>(); float x = 960 - ((goods.Count + 1) * w + goods.Count * gap) / 2;
         // The free daily gift first.
         bool ready = Progress.GiftReady; var gift = Card(x, "shop.gift"); for (int i = 0; i < Progress.Gift.Count; i++) { var g = Progress.Gift[i]; float cx = w / 2 - Progress.Gift.Count * 110 + i * 220; Worth(gift, cx + 40, 170, 140, g.what); Word(At(gift, cx, 330, 220, 60), "+" + Amount(g.amount), 48, Ink, TextAnchor.MiddleCenter, true, false); }
-        Orange(gift, (w - SmallW) / 2, 536, false, "shopgift", Said(ready ? "shop.free" : "shop.taken"), () => { if (Progress.TakeGift()) Open("shop"); }, can: ready);
+        Orange(gift, (w - SmallW) / 2, 536, false, "shopgift", Said(ready ? "shop.free" : "shop.taken"), () => { if (Progress.TakeGift()) { Sound.Play(Cue.Reward); Open("shop"); } }, can: ready);
         if (ready) Waits_(gift, w - 20, -12);
         foreach (var good in goods)
         {

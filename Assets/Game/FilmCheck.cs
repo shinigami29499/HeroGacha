@@ -26,12 +26,15 @@ public static class FilmCheck
         for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null;
         if (Trial.Now.eater) { Arena.Return(Amounts.GiantEvery); yield return null; yield return null; for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; }
         log.WriteLine($"{name}: round {Arena.Round}, {Hero.Team.Count} heroes, story fight {(StoryRun.On ? "runs WRONG" : "does not run ok")}, rules {(Trial.Now == Trial.Of(chapter) ? "ok" : "WRONG")}");
+        int step = 0; var heard = new StringWriter(); void Hear(string what, float pitch, float loud) => heard.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1}|{2:0.000}|{3:0.0000}", step, what, pitch, loud)); Sound.Played += Hear;          // in sixtieths of a second, for Tools/listen.py
         for (int i = 0; i < 1500; i++)
         {
+            step = i;
             yield return end; int gone = Trial.Swallowed + Trial.Through; if (gone > lost) log.WriteLine($"{name}: light {gone} lost in picture {shot}"); lost = gone; var spot = Camera.main.WorldToViewportPoint(Trial.Light); bool seen = spot.x is > .02f and < .98f && spot.y is > .02f and < .98f; if (seen) near++;
             if (i % 4 == 0) { var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
             yield return null;
         }
+        Sound.Played -= Hear; File.WriteAllText(into + "/sounds.txt", heard.ToString());
         log.WriteLine($"{name}: {shot} pictures, the light stands in {near * 100 / 1500} % of them"); Trial.Filmed = -1; Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 
