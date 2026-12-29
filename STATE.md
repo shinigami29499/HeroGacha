@@ -2,9 +2,13 @@
 
 Written by the main session only (the coordinator). Last change: 29 December 2026, 11:00. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, evening): wrapped up for the move to Claude. Read this first.
+## Now (29 December, 20:58): Copilot resumed. Read this first.
 
-The owner: "time to swap to claude. wrap ur work all now". **Nobody holds the coordinator's seat**; the last was Orca `7f390958-ba90-45a5-b8f7-7ea4dad754b5`. All Orca leads have stopped, their work is committed and pushed, and each team's handover is in `Teams/<team>.md` (on `main`; the newest may be on its branch). On "continue": `WORKING.md`, "Picking up after a stop".
+Copilot session `254d181f-aa3b-4eda-b446-1dff774e2cc3` took the coordinator seat on "continue" at 20:55. The previous coordinator was Orca `7f390958-ba90-45a5-b8f7-7ea4dad754b5`. Three leads are running under this session: Interface (`hand4-fsocp-interface-unity-turn`), Design (`hand4-fsocp-design-lead-art-compress`) and Model (`hand4-fsocp-model-lead-lin-base`). All three were busy at the last check; none had reported changes yet.
+
+The Interface lead owns the first Unity turn. The Design lead reported resizing five hero card textures through their `.meta` files and asked Interface not to edit those files; Interface was told to check the next build's `contents.txt`. The Model lead owns Lin's model turn. A new task starts when a lead frees up, within the plan's three-lead limit.
+
+The silent watch runs, with 4.4 GB of free memory. Copilot credit is not readable by the watch. No phone or Windows testing has been done yet.
 
 **Out: 1.28** (build 34), the download address answers it. In it: every page redrawn for the phone, Heroes and Team as one page, one Back place, Lin's first fight alone, story mode in the order of time, the camera showing both teams, music, surroundings and clearer sounds, sharper hero pictures. APK 139 MB, to be installed whole; **the release after it is the first small update.** Not tried on a phone or on Windows. The download server runs; leave it on.
 
@@ -319,7 +323,8 @@ Picks taken by the coordinator on 28 December, each open to a "no": hero page A 
 
 ## Sessions
 
-- **Coordinator:** Copilot app session `254d181f-aa3b-4eda-b446-1dff774e2cc3` (branch `hand4-fsocp-cautious-happiness`), took the seat on "continue", 29 December 2026, 20:55. Older: Orca `7f390958-ba90-45a5-b8f7-7ea4dad754b5`; earlier: this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
+- **Coordinator:** Copilot app session `254d181f-aa3b-4eda-b446-1dff774e2cc3` (branch `hand4-fsocp-copilot-herogacha-coordinator`), took the seat on "continue", 29 December 2026, 20:55. Older: Orca `7f390958-ba90-45a5-b8f7-7ea4dad754b5`; earlier: this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
+- **Copilot leads:** Interface `7123b898-920f-47bb-bc8b-198337c7a40f` · Design `8492258e-11c2-4ee4-bc50-82e79fcea4ea` · Model `be2bdc88-556a-4fe7-910d-f0d4160456d1`. All are child sessions of the coordinator.
 - Fight lead `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00` · Motion lead `local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a` · Model lead `local_0173e163-ff9d-4c96-bd6e-2fd109565bd4` · VFX lead `local_f29e9944-edd0-4c55-aae5-778284a10a73` · Design lead `local_d1c99d02-0c4f-4aeb-831d-ad94483e939d` · Interface lead `local_e412d9c7-48c9-4f76-b998-13e12002f268` · UI writer lead `local_acb6078a-9ba0-4d93-8b87-acacdfec79f5` · Story lead `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` · Release lead `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4`.
 - The release lead keeps the order of the Unity window.
 - The owner, 28 December: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". Rule in WORKING.md, "In Orca". The caveman plugin keeps its mode for each session, so only the Story lead and the UI writer lead switch it off, with "stop caveman" at the start of their launch prompt.
