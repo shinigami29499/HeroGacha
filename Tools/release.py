@@ -446,7 +446,7 @@ def windows(version):
 def publish_windows(zipped, version, notes, place=PLACE):
     """As publish() for the phones: the zip first, the note last and in one step. The note is plain lines, read by WindowsUpdate.cs: build, name, size, sha256, then the patch notes."""
     os.makedirs(place, exist_ok=True)
-    file = f"HeroGacha-{version['name']}-windows.zip"
+    file = f"HeroGacha-{version['name']}-windows-{sha256(zipped)[:8]}.zip"          # a zip made anew never takes the place of one that is being loaded
     shutil.copyfile(zipped, f"{place}/{file}.part")
     rename(f"{place}/{file}.part", f"{place}/{file}")
     need(sha256(f"{place}/{file}") == sha256(zipped), "the copy differs from the file")
@@ -455,7 +455,7 @@ def publish_windows(zipped, version, notes, place=PLACE):
         f.write(f"{version['build']}\n{version['name']}\n{os.path.getsize(f'{place}/{file}')}\n{sha256(f'{place}/{file}')}\n" + "\n".join(newest_notes) + "\n")
     rename(place + "/windows.txt.new", place + "/windows.txt")
     for f in os.listdir(place):
-        if f != file and re.fullmatch(r"HeroGacha-[\d.]+-windows\.zip(\.part)?", f):
+        if f != file and re.fullmatch(r"HeroGacha-[\d.]+-windows(-[0-9a-f]{8})?\.zip(\.part)?", f):
             try:
                 os.remove(f"{place}/{f}")
             except PermissionError:          # someone is loading it; it goes with the next release

@@ -24,6 +24,7 @@ public class WindowsUpdate
 
     int asks; volatile int answers, state; volatile bool reached, preparing; long size, loaded;
     volatile string name = "", news = "", trouble = ""; string hash = ""; int offered;
+    readonly object gate = new();
 
     public WindowsUpdate(string link, int build, string game) { this.link = link.TrimEnd('/'); this.build = build; this.game = game; }
 
@@ -50,20 +51,24 @@ public class WindowsUpdate
                 using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(20));
                 using var got = await Web.GetAsync(link + "/windows", stop.Token);
                 if (got.StatusCode != HttpStatusCode.NotFound) { got.EnsureSuccessStatusCode(); Hear(await got.Content.ReadAsStringAsync()); }
-                reached = true;
+                Answered(mine, true);
             }
-            catch (Exception) { reached = false; }
-            answers = mine;
+            catch (Exception) { Answered(mine, false); }
         });
         return mine;
     }
+
+    /// <summary>A slow older question that ends after a newer one says nothing.</summary>
+    void Answered(int mine, bool got) { lock (gate) if (mine > answers) { reached = got; answers = mine; } }
 
     /// <summary>Takes over a note. A newer one than the one on offer takes its place, unless it is being loaded.</summary>
     public void Hear(string note)
     {
         var lines = note.Replace("\r", "").Split('\n');
         if (lines.Length < 4 || !int.TryParse(lines[0], out int newest) || !long.TryParse(lines[2], out long bytes) || lines[3].Length != 64) throw new FormatException("not a note");
-        if (newest <= build || state == Loading || newest == offered && state != None) return;
+        lock (gate)
+        {
+        if (newest <= build || state == Loading || newest == offered && lines[3] == hash && state != None) return;
         var missed = new StringBuilder(); bool take = false;
         for (int i = 4; i < lines.Length; i++)
         {
@@ -72,17 +77,19 @@ public class WindowsUpdate
             if (take) missed.Append(l).Append('\n');
         }
         offered = newest; name = lines[1]; hash = lines[3]; news = missed.ToString(); trouble = ""; Interlocked.Exchange(ref size, bytes); state = Offer;
+        }
     }
 
     /// <summary>Loads, checks and unpacks. A broken download goes on where it stopped.</summary>
     public Task Load()
     {
-        state = Loading; preparing = false; trouble = ""; Interlocked.Exchange(ref loaded, 0);
+        int wanted; string sum; long want;
+        lock (gate) { state = Loading; preparing = false; trouble = ""; Interlocked.Exchange(ref loaded, 0); wanted = offered; sum = hash; want = Size; }          // this load keeps what it was asked for
         return Task.Run(async () =>
         {
             try
             {
-                string part = Path.Combine(Work, $"{offered.ToString(CultureInfo.InvariantCulture)}.zip.part");
+                string part = Path.Combine(Work, $"{wanted.ToString(CultureInfo.InvariantCulture)}-{sum.Substring(0, 8)}.zip.part");
                 try
                 {
                     Directory.CreateDirectory(Work);
@@ -90,14 +97,14 @@ public class WindowsUpdate
                     File.WriteAllText(Path.Combine(Work, "can write"), "");
                 }
                 catch (Exception e) when (e is UnauthorizedAccessException or IOException) { Fail("folder"); return; }
-                long want = Size, have = File.Exists(part) ? new FileInfo(part).Length : 0;
+                long have = File.Exists(part) ? new FileInfo(part).Length : 0;
                 // The zip, and what comes out of it, which is at most some three times as large.
                 if (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(game))).AvailableFreeSpace < want - have + 3 * want) { Fail("space"); return; }
                 if (have > want) { File.Delete(part); have = 0; }
-                if (have < want) await Fetch(part, have);
+                if (have < want) await Fetch(wanted, part, have);
                 preparing = true;
                 if (new FileInfo(part).Length != want) { Fail("network"); return; }
-                if (Sum(part) != hash) { File.Delete(part); Fail("invalid"); return; }
+                if (Sum(part) != sum) { File.Delete(part); Fail("invalid"); return; }
                 if (!Unpack(part, Path.Combine(Work, "new"))) { File.Delete(part); Fail("invalid"); return; }
                 state = Ready;
             }
@@ -109,19 +116,23 @@ public class WindowsUpdate
 
     void Fail(string why) { trouble = why; preparing = false; state = Failed; }
 
-    async Task Fetch(string part, long have)
+    async Task Fetch(int wanted, string part, long have)
     {
-        using var ask = new HttpRequestMessage(HttpMethod.Get, $"{link}/zip?build={offered.ToString(CultureInfo.InvariantCulture)}");
+        using var ask = new HttpRequestMessage(HttpMethod.Get, $"{link}/zip?build={wanted.ToString(CultureInfo.InvariantCulture)}");
         if (have > 0) ask.Headers.Range = new RangeHeaderValue(have, null);
-        using var got = await Web.SendAsync(ask, HttpCompletionOption.ResponseHeadersRead);
+        using var patience = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var got = await Web.SendAsync(ask, HttpCompletionOption.ResponseHeadersRead, patience.Token);
+        if ((int)got.StatusCode == 416) File.Delete(part);          // the part is of another file
         got.EnsureSuccessStatusCode();
         if (got.StatusCode != HttpStatusCode.PartialContent) have = 0;          // the whole file comes
         using var from = await got.Content.ReadAsStreamAsync();
         using var to = new FileStream(part, have > 0 ? FileMode.Append : FileMode.Create, FileAccess.Write);
         var piece = new byte[64 * 1024];
+        // A minute without a byte ends it; closing the answer also ends a read that does not listen to the token.
+        using var stop = new CancellationTokenSource(); using var end = stop.Token.Register(got.Dispose);
         while (true)
         {
-            using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(60));          // a minute without a byte ends it
+            stop.CancelAfter(TimeSpan.FromSeconds(60));
             int n = await from.ReadAsync(piece, 0, piece.Length, stop.Token);
             if (n == 0) break;
             to.Write(piece, 0, n); Interlocked.Exchange(ref loaded, have += n);
@@ -160,52 +171,91 @@ public class WindowsUpdate
         {
             string script = Path.Combine(Work, "swap.ps1");
             File.WriteAllText(script, Swap, new UTF8Encoding(true));
+            string started = Path.Combine(Work, "started"); File.Delete(started);
             var run = new ProcessStartInfo("powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{script}\" -Id {Process.GetCurrentProcess().Id} -Game \"{game.TrimEnd('\\', '/')}\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetTempPath() };
-            return Process.Start(run) != null;
+            var helper = Process.Start(run);
+            // The game closes only once the script says it is at work; a blocked script would leave the player with nothing.
+            for (int i = 0; i < 100 && helper != null; i++)
+            {
+                if (File.Exists(started)) return true;
+                if (helper.HasExited) break;
+                Thread.Sleep(100);
+            }
+            try { helper?.Kill(); } catch (Exception) { }
+            Fail("folder"); return false;
         }
         catch (Exception) { Fail("folder"); return false; }
     }
 
     /// <summary>Only what the new version brings is touched: each of its files and folders takes the place of the old one of the same name, which waits in .update/old until all are in.
-    /// If one cannot be moved, everything goes back and the old game starts.</summary>
+    /// If one cannot be moved, everything goes back and the old game starts. A swap that was cut off is undone first, by the next one or by the repair file that lies in the game's folder while files move.</summary>
     public const string Swap = @"param([int]$Id, [string]$Game)
 $ErrorActionPreference = 'Stop'
 $work = Join-Path $Game '.update'
 $new = Join-Path $work 'new'
 $old = Join-Path $work 'old'
-function Move-Patiently($from, $to) {
+$repair = Join-Path $Game 'Repair Afterquiet.cmd'
+Set-Content -LiteralPath (Join-Path $work 'started') -Value 'yes'
+# A rename in one step, for a file and for a whole folder: it either happens or nothing has moved.
+function Move-Whole($from, $to) {
     for ($i = 1; ; $i++) {
-        try { Move-Item -LiteralPath $from -Destination $to; return }
+        try { if ([IO.Directory]::Exists($from)) { [IO.Directory]::Move($from, $to) } else { [IO.File]::Move($from, $to) }; return }
         catch { if ($i -ge 20) { throw }; Start-Sleep -Milliseconds 500 }
     }
+}
+# What waits in old goes back to its place; what had taken that place goes back to new. False: something is still out of place.
+function Restore-Old {
+    $all = $true
+    foreach ($item in @(Get-ChildItem -LiteralPath $old -Force -ErrorAction SilentlyContinue)) {
+        try {
+            $at = Join-Path $Game $item.Name
+            if (Test-Path -LiteralPath $at) {
+                $back = Join-Path $new $item.Name
+                if (Test-Path -LiteralPath $back) { $back = Join-Path $work ('aside-' + [guid]::NewGuid().ToString('N')) }
+                New-Item -ItemType Directory -Path $new -Force | Out-Null
+                Move-Whole $at $back
+            }
+            Move-Whole $item.FullName $at
+        } catch { $all = $false }
+    }
+    return $all
+}
+function Start-Game {
+    if (-not $Id) { return }
+    $p = New-Object Diagnostics.ProcessStartInfo
+    $p.FileName = Join-Path $Game 'Afterquiet.exe'
+    $p.WorkingDirectory = $Game
+    $p.UseShellExecute = $false
+    [Diagnostics.Process]::Start($p) | Out-Null
 }
 if ($Id) {
     Wait-Process -Id $Id -Timeout 60 -ErrorAction SilentlyContinue
     if (Get-Process -Id $Id -ErrorAction SilentlyContinue) { exit 1 }
 }
-if (-not (Test-Path -LiteralPath (Join-Path $new 'Afterquiet.exe'))) { exit 1 }
-if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force }
-New-Item -ItemType Directory -Path $old | Out-Null
-$done = @()
+# old holds something only after a swap that did not finish: a finished one renames it away.
+if (-not (Restore-Old)) { exit 3 }
+if (-not (Test-Path -LiteralPath (Join-Path $new 'Afterquiet.exe'))) { Start-Game; exit 1 }
+New-Item -ItemType Directory -Path $old -Force | Out-Null
+Set-Content -LiteralPath $repair -Value '@powershell -NoProfile -ExecutionPolicy Bypass -File ""%~dp0.update\swap.ps1"" -Game ""%~dp0.""'
+$added = @()
 $good = $false
 try {
     foreach ($item in @(Get-ChildItem -LiteralPath $new -Force)) {
         $at = Join-Path $Game $item.Name
-        $had = Test-Path -LiteralPath $at
-        if ($had) { Move-Patiently $at (Join-Path $old $item.Name) }
-        $done += [pscustomobject]@{ Name = $item.Name; Had = $had }
-        Move-Patiently $item.FullName $at
+        if (Test-Path -LiteralPath $at) { Move-Whole $at (Join-Path $old $item.Name) } else { $added += $item.Name }
+        Move-Whole $item.FullName $at
     }
+    Move-Whole $old (Join-Path $work ('done-' + [guid]::NewGuid().ToString('N')))
     $good = $true
 } catch {
-    foreach ($d in $done) {
-        $at = Join-Path $Game $d.Name
-        if (-not (Test-Path -LiteralPath (Join-Path $new $d.Name))) { Move-Patiently $at (Join-Path $new $d.Name) }
-        if ($d.Had) { Move-Patiently (Join-Path $old $d.Name) $at }
+    foreach ($name in $added) {
+        $at = Join-Path $Game $name
+        try { if (-not (Test-Path -LiteralPath (Join-Path $new $name))) { Move-Whole $at (Join-Path $new $name) } } catch { }
     }
+    if (-not (Restore-Old)) { exit 3 }          # the repair file stays
 }
-$exe = Join-Path $Game 'Afterquiet.exe'
-if ($Id) { Start-Process -FilePath $exe -WorkingDirectory $Game }
+Remove-Item -LiteralPath $repair -Force -ErrorAction SilentlyContinue
+Start-Game
 if ($good) { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue } else { exit 2 }
 ";
 }

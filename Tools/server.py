@@ -14,7 +14,7 @@ PORT = 8377
 FOLDER, LINK = "E:/Project/HeroGacha-Releases", "E:/Secrets/HeroGacha/link.txt"
 OURS = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}(\.[1-9]\d?)?\.apk")
 PATCH = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}(\.[1-9]\d?)?-from-[1-9]\d{0,8}\.patch")
-ZIP = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}(\.[1-9]\d?)?-windows\.zip")
+ZIP = re.compile(r"HeroGacha-1\.[1-9]\d{0,5}(\.[1-9]\d?)?-windows-[0-9a-f]{8}\.zip")
 NONE_YET = b"no version yet\n"          # only for who knows the key: release.py --check tells by it that the way works before the first release
 
 
@@ -101,8 +101,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 text = f.read()
             if asked == "windows":
                 return self.answer(200, "text/plain; charset=utf-8", text)
-            newest, version = text.split(b"\n")[:2]
-            name = f"HeroGacha-{version.decode('ascii')}-windows.zip"
+            newest, version, _, digest = text.split(b"\n")[:4]
+            name = f"HeroGacha-{version.decode('ascii')}-windows-{digest[:8].decode('ascii')}.zip"
             if build != newest.decode("ascii") or not ZIP.fullmatch(name):
                 return self.answer(404)
             file = open(f"{self.server.folder}/{name}", "rb")
