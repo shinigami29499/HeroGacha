@@ -234,3 +234,7 @@ The owner's: there is a dark world, it rises after the first awakening, and it h
 ## Worlds 2 and 3 (30 December 2026)
 
 The owner's: two or three worlds of seven to twelve chapters from the first awakening on. **All that happens in chapters 13 to 30 is ours** ([WORLDS.md](WORLDS.md)): the Regent Maren Aldane and her son, the room without a window, the late mornings, the stair that goes down to the Lampless, Lielle taking Celestia's place, the golden Vigil on the stair, the coat on the peg, Lin without her fire, Lielle called back, and the coal of the ember in the Lady's hands. None of it is canon until the owner lets it stand.
+
+## The truth behind the legend (30 December 2026)
+
+The owner's: the man, the goddess, the gods' greed, his wit, their darkness in him, his pain, his lost name, his end-or-save day, and Lin as the goddess reborn. Ours, all in [WORLDBOOK.md](WORLDBOOK.md): that the Lady Underneath whispered the gods into greed; seven gods; why the name is gone; why Lin was frail; why he left; Hazard; the Kiln and its demons; the six kingdoms; Time, War and Dream; and that the player learns the truth in chapter 29.
