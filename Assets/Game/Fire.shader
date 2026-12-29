@@ -25,15 +25,14 @@ Shader "Game/Fire"
                 if (i.c.a > .5) { half white = smoothstep(1, .5, abs(i.uv.y - .5) * 2 + abs(i.uv.x - .5)); return Shine(lerp(half3(2.2, 1.9, 1.2), 0, _Impact) * white, white); }
                 float x = i.uv.x, y = i.uv.y, side = abs(y - .5) * 2, t = _Time.y, l = i.l.x, s = i.l.y;
                 float n = Flow(float2(y * 1.7 + s, l * 5.5 - t * 3.4)), lick = Noise(float2(y * 4.2 + s, l * 13 - t * 7)), fine = Noise(float2(y * 11 + s, l * 9 - t * 5));
-                float body = 1.0 - x * .95 - side * (.55 + .75 * x) + (n - .5) * (.5 + 2.0 * x) + (lick - .5) * (.35 + 1.1 * x) + (fine - .5) * .45 * x - i.c.g * (.55 + 1.1 * n + .5 * x);
-                float m = saturate(smoothstep(.06, .30, body)), h = saturate(body * (.56 + .40 * i.c.r) + (fine - .5) * .08);
+                float body = 1.0 - x * .95 - side * (.55 + .75 * x) + (n - .5) * (.25 + 1.3 * x) + (lick - .5) * (.12 + .55 * x) + (fine - .5) * .15 * x - i.c.g * (.55 + 1.1 * n + .5 * x);
+                float m = smoothstep(-.04, .50, body), h = saturate(body * (.56 + .40 * i.c.r) + (fine - .5) * .08);
                 bool sea = i.c.b > .75 && i.c.b < .93; half3 edge = sea ? half3(.16, .30, .51) : i.c.b > .75 ? half3(.03, .50, .52) : i.c.b > .25 ? half3(.04, .52, .13) : half3(.82, .055, .012), core = sea ? half3(.70, .93, 1.13) : half3(.55, 1.5, 1.3); h = Steps(h, .60);
-                half3 c = lerp(edge * .38, edge, smoothstep(.02, .24, h)); c = lerp(c, lerp(edge, core, .45), smoothstep(.30, .46, h)); c = lerp(c, core, smoothstep(.52, .66, h)); c = lerp(c, core * .5 + 1.35, smoothstep(.76, .94, h)); if (i.c.b < .25) c = Lava(h); else if (i.c.b < .75) c = Leaf(h);
+                half3 c = lerp(edge * .85, edge, smoothstep(.02, .24, h)); c = lerp(c, lerp(edge, core, .45), smoothstep(.30, .46, h)); c = lerp(c, core, smoothstep(.52, .66, h)); c = lerp(c, core * .5 + 1.35, smoothstep(.76, .94, h)); if (i.c.b < .25) c = Lava(h); else if (i.c.b < .75) c = Leaf(h);
                 // a slightly deeper tone on the lower side
                 float2 grow = float2(ddx(m), ddy(m) * -sign(ddy(i.high) + 1e-9) * -1); 
                 float under = smoothstep(.15, .75, dot(normalize(grow + 1e-6), float2(.63, .78))) * (1 - smoothstep(.30, .80, m)); c = lerp(c, c * half3(.72, .50, .50), under * .35 * (1 - smoothstep(.74, .96, h)));
-                half full = m * (2 - m), ink = Drawn(body - .10, i.high, max(smoothstep(.55, .95, x), i.c.g));          // only the thinnest places let a little of the ground through, never enough to colour the fire
-                c = lerp(c, i.c.b > .75 ? InkCold : i.c.b > .25 ? InkLeaf : InkFire, ink); full = max(full, ink * smoothstep(.05, .12, body)); return Shine(c * full, full * max(lerp(.92, .98, m), ink));
+                half full = m * (2 - m); return Shine(c * full, full * lerp(.70, .97, m));          // no drawn line, a soft edge (owner, 29 December 2026: "make more smooth with soft outline only")
             }
             ENDHLSL
         }
