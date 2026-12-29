@@ -10,7 +10,7 @@ Added by the Gameplay lead on the owner's order of 30 December 2026 ("refine gam
 - "Mend" is offered only when the team is hurt (health under 80 %) or somebody has fallen. With somebody fallen, or health under 50 %, it is always there and suggested.
 - The enemies grow with each blessing taken (`Boons.FoeMore`), so that a chapter stays about as hard as before.
 - "Same round again" from the pause menu gives back what was taken after that round began.
-- Settings: "Blessings" off gives the fight as it was, enemies too.
+- Settings: "Blessings" off gives the fight as it was, enemies too. **Off by default** until the numbers are set and the screen has been seen in Unity (30 December 2026).
 
 | Blessing | What it does |
 | --- | --- |
