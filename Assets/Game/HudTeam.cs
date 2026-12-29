@@ -9,7 +9,7 @@ public partial class Hud
 {
     // ---------------------------------------------------------------- team positions
 
-    class Card { public int place; public Job job; public Kit kit; public Hero live; public RectTransform at; public Slab line; public Vector2 goal; public bool held; }
+    class Card { public int place, slot; public Job job; public Kit kit; public Hero live; public RectTransform at; public Slab line; public Vector2 goal; public bool held; }
     class Lane { public Slab plate, line, sign; public Figure number; public Text name, who; }
     string seated; readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Text advice, when; RectTransform redo;
     const float LaneW = 380, LaneGap = 24, LaneY = 146, LaneH = 880, CardW = 340, CardH = 140;
@@ -39,7 +39,7 @@ public partial class Hud
             var foes = At(all, LaneX(1) + LaneW + LaneGap, LaneY, 138, LaneH); Flat(foes, new Color(.80f, .81f, .84f)).Round(14); Sign(At(foes, 41, LaneH / 2 - 62, 56, 56), "skull", Ink); Word(At(foes, 0, LaneH / 2 + 6, 138, 40), "Enemies", 25, Ink, TextAnchor.MiddleCenter, dark: false);
             for (int i = 0; i < fielded.Length; i++)
             {
-                var h = new Card { place = i, job = fielded[i], kit = Kit.Of(fielded[i]), live = i < Hero.Team.Count && Hero.Team[i].job == fielded[i] ? Hero.Team[i] : null }; var r = At(all, 0, 0, CardW, CardH); places["card" + i] = r; var k = h; k.at = r; cards.Add(k); Flat(At(r, 0, 5, CardW, CardH), new Color(.1f, .1f, .18f, .35f)).Round(12).Soft(18); Flat(At(r, 0, 0, CardW, CardH), new Color(.16f, .10f, .13f)).Round(12);
+                var h = new Card { place = i, slot = Progress.Slot(i), job = fielded[i], kit = Kit.Of(fielded[i]), live = i < Hero.Team.Count && Hero.Team[i].job == fielded[i] ? Hero.Team[i] : null }; var r = At(all, 0, 0, CardW, CardH); places["card" + i] = r; var k = h; k.at = r; cards.Add(k); Flat(At(r, 0, 5, CardW, CardH), new Color(.1f, .1f, .18f, .35f)).Round(12).Soft(18); Flat(At(r, 0, 0, CardW, CardH), new Color(.16f, .10f, .13f)).Round(12);
                 Draw(At(r, 10, 0, 118, CardH), Portrait(h.kit, i, 118 / CardH, .80f), Color.white); Edge(r, 11, Element(h.kit).strip); Number(At(r, 148, 20, 40, 32), (i + 1).ToString(), White); Word(At(r, 184, 14, 140, 42), h.kit.hero, 33, White, thick: true); Sign(At(r, 148, 78, 34, 34), Names[(int)h.job], Gold); Word(At(r, 192, 74, 140, 42), h.kit.Name, 25, Dim);
                 k.line = Flat(At(r, 0, 0, CardW, CardH), White).Round(12); var glass = Flat(At(r, 0, 0, CardW, CardH), Clear); OnTap(glass, () => Pick(k)); var grip = glass.gameObject.AddComponent<Grip>(); grip.board = all; grip.moved = at => { k.held = true; k.at.SetAsLastSibling(); k.at.anchoredPosition = at + new Vector2(-CardW / 2, CardH / 2); }; grip.dropped = () => Drop(k);
             }
@@ -61,7 +61,7 @@ public partial class Hud
     /// <summary>What becomes of the change. In a fight the player chooses: wait for the next round, or begin this one again with the new places.</summary>
     void Ask()
     {
-        bool moved = false; foreach (var k in cards) moved |= k.live && Formation.Of(k.place, k.job) != k.live.Column; moved &= Arena.Fighting; redo.gameObject.SetActive(moved);
+        bool moved = false; foreach (var k in cards) moved |= k.live && Formation.Of(k.slot, k.job) != k.live.Column; moved &= Arena.Fighting; redo.gameObject.SetActive(moved);
         when.text = !Arena.Fighting ? Said("team.now") : moved ? Said("team.moved") : Said("team.later");
     }
     string Title(Card k) { int n = 0; foreach (var x in cards) if (x.kit.hero == k.kit.hero) n++; return n > 1 ? k.kit.hero + " " + (k.place + 1) : k.kit.hero; }
@@ -70,8 +70,8 @@ public partial class Hud
 
     void Send(Card k, int column)
     {
-        bool was = Formation.Of(k.place, k.job) == column, done = Formation.Put(k.place, k.job, column); Settle(); Ask();
-        advice.text = !done ? k.kit.Far ? "Ranged and support heroes never stand in front." : "Melee heroes never stand in the back." : was ? Title(k) + " stays\nin column " + column + "." : Title(k) + " now stands\nin column " + column + ".";
+        bool was = Formation.Of(k.slot, k.job) == column, done = Formation.Put(k.slot, k.job, column); Settle(); Ask();
+        advice.text = !done ? Formation.Allowed(k.job, column) ? Said("team.full", Formation.Most) : k.kit.Far ? "Ranged and support heroes never stand in front." : "Melee heroes never stand in the back." : was ? Title(k) + " stays\nin column " + column + "." : Title(k) + " now stands\nin column " + column + ".";
     }
 
     /// <summary>The finger lets go: the column under the middle of the card counts, else the card goes back.</summary>
@@ -86,8 +86,8 @@ public partial class Hud
     {
         for (int c = 1; c <= Formation.Columns; c++)
         {
-            int n = 0, i = 0; foreach (var k in cards) if (Formation.Of(k.place, k.job) == c) n++; float room = Mathf.Min(CardH + 40, (LaneH - 124 - CardH) / Mathf.Max(1, n - 1)), mid = LaneY + 104 + (LaneH - 104) / 2;
-            foreach (var k in cards) if (Formation.Of(k.place, k.job) == c) k.goal = new Vector2(LaneX(c) + (LaneW - CardW) / 2, -(mid + (i++ - (n - 1) / 2f) * room - CardH / 2));
+            int n = 0, i = 0; foreach (var k in cards) if (Formation.Of(k.slot, k.job) == c) n++; float room = Mathf.Min(CardH + 40, (LaneH - 124 - CardH) / Mathf.Max(1, n - 1)), mid = LaneY + 104 + (LaneH - 104) / 2;
+            foreach (var k in cards) if (Formation.Of(k.slot, k.job) == c) k.goal = new Vector2(LaneX(c) + (LaneW - CardW) / 2, -(mid + (i++ - (n - 1) / 2f) * room - CardH / 2));
         }
     }
     void Glide(float dt) { foreach (var k in cards) if (!k.held && k.at.anchoredPosition != k.goal) { var p = Vector2.Lerp(k.at.anchoredPosition, k.goal, 1 - Mathf.Exp(-14 * dt)); k.at.anchoredPosition = (p - k.goal).sqrMagnitude < .2f ? k.goal : p; } }
