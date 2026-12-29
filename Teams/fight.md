@@ -7,21 +7,24 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 ## Now (30 December): the balance is ready for a release
 
-**On the branch, with `main` 1.31 and the Gameplay lead's blessings joined:** the balance of all seven heroes, elements, Isveig, Severine and Nashira with their rules, saved teams, the end of a fight. Built and measured in the simulator, **not seen in Unity since the join**.
+**On the branch, with `main` 1.31 and the Gameplay lead's blessings joined:** the balance of all seven heroes, elements, Isveig, Severine and Nashira with their rules, saved teams, the end of a fight. Measured in the simulator and seen in Unity on 30 December, 05:34 to 06:03 (without a window): it builds, the demo fight passes, the three bodies stand and fight, chapter 7 runs, the blessing screen works, no new text is cut off and every number in the texts is right.
 
 - **Balance:** what changed and the measurement stand in `Design/STATS.md`, "Balance of 30 December 2026". Elements: `Design/ELEMENTS.md`, `Assets/Game/Elements.cs`. Everybody is within 7 points of the others, before within 19.
 - **How to measure again:** `python -I Tools/sim/roster.py <store.csv> 12 6` for all teams of five, about five minutes on a free computer. `Teams/work/fight-checks/trial.sh` and `sum.py` for one line-up. `ELEMENTS=0`, `BOONS=0`, `BOONFOE=<x>` switch things off. Our stores: `Logs/balance`, not in Git.
-- **Texts:** written by a writer with the UI writer's rules (skills of the three new heroes, elements, blessings, AUTO's setting). Whether they fit their cards has not been checked: `WordCheck` and `BookCheck` need Unity.
+- **Texts:** written by a writer with the UI writer's rules (skills of the three new heroes, elements, blessings, AUTO's setting). They fit: `WordCheck` and `BookCheck` found nothing in them.
 - **AUTO's setting "At once"** holds for every hero. Celestia still keeps Return to Light for somebody who is hurt or has fallen, or it would be wasted.
 
-**Next: the three new bodies.** Isveig, Severine and Nashira are accepted by the Design lead; their folders lie here exactly as in `5de7f1fd` (`claude/great-jepsen-5dbf3f`), with the older setting files. Not opened in Unity yet. To do there: import (Severine's folder gets its meta files), set `Hero.FrostBody` and `Hero.KnightBody`, look at all three. Their moves belong to Motion lead 2. All three heroes stay hidden from players until then (`Amounts.Frost`, `Severine`, `Nashira`).
+**The three new bodies** lie here exactly as in `5de7f1fd` (`claude/great-jepsen-5dbf3f`). Motion lead 2 turns on `Hero.FrostBody` and `Hero.KnightBody` on their branch together with the moves; `Amounts.Frost` and `Amounts.Severine` follow these switches, so both heroes are playable from then on. Nashira stays hidden (`Amounts.Nashira`) until she has moves.
 
-**One Unity turn is needed** (free heavy slot, 6 GB): compile, one fight, meta files of the new scripts (`Boons`, `HudBoons`, `Elements`), films `nashira` and `severine`, chapter 7, `WordCheck` and `BookCheck` for the new texts.
+**Unity turn from this folder:** start it through `.claude/scripts/heavy.py`; after a checkout send `build` first, because the scene in Git is an old one and a film then finds no camera. Unity rewrites files of other teams (`Assets/Base`, `Lielle`, `Scenes`, `Stage`, `Packages`, `ProjectSettings`): put them back, never commit them. New film word: `blessings` beside a chapter.
+
+**When the 102 chapters are joined:** the Story lead's table replaces `Elements.Fights` (`Design/ELEMENTS.md`, "The 102 chapters"). The chapter worker measures how strong the chapters are.
 
 **Open for others**
-1. Interface lead 2: signs and places for the elements (told them). `Hud.Element(Kit)` still goes by names and shows fire for three heroes.
+1. Interface lead 2: signs and places for the elements (built on their side, `33504776`), and the grey line under "Choose a blessing", which is hard to read over the field. `Hud.Element(Kit)` still goes by names and shows fire for three heroes.
 2. Motion: `daze 0 4 mixed`, a thrown and stunned enemy lies 1.5 to 2.3 cm above the floor.
-3. Joining the soldiers (`claude/bright-guard`): `Fighter.cs`, `FilmCheck.cs`, `Poses.cs`, `Stacks.cs`, `Tools/sim/Main.cs`, `sim.csproj` meet; keep both sides. `977b60fd` shows how; take only the way of joining from it, because its branch may hold the open shirt.
+3. VFX: the hits of Isveig, Severine and Nashira still carry Lin's fire and the orange marks; they need ice, steel and night.
+4. Joining the soldiers (`claude/bright-guard`): `Fighter.cs`, `FilmCheck.cs`, `Poses.cs`, `Stacks.cs`, `Tools/sim/Main.cs`, `sim.csproj` meet; keep both sides. `977b60fd` shows how; take only the way of joining from it, because its branch may hold the open shirt.
 
 ## A Unity turn, what worked
 
