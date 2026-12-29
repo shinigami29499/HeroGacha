@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>The body of Celestia in the fight: her own stance, moves and walk (HealerMoves.cs) with staff, robe and level head (HealerBody.cs). In the air, on the floor and while she stands up she moves like everybody; the staff stays in her fist all the time.
-/// Any body with a cape is hers.</summary>
+/// Any body with the bone of a staff is hers.</summary>
 public partial class Fighter
 {
     HealerBody hers; readonly HealerMoves.Walk gliding = new(); float after, dropped; bool own_;          // after: seconds since her blow landed; dropped: 0 she is up .. 1 she is down, the staff flat in her fist; own_: Glide has posed her in this picture

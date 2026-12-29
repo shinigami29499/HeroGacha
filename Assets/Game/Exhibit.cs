@@ -47,7 +47,7 @@ public class Exhibit : MonoBehaviour
         {
             body = GetComponent<Animator>(); body.enabled = false; body.applyRootMotion = false; neck = body.GetBoneTransform(HumanBodyBones.Neck); head = body.GetBoneTransform(HumanBodyBones.Head); headRest = Quaternion.Inverse(transform.rotation) * head.rotation;
             poser = new Poser(body); joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake();
-            foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("Cloth_Cape_")) { hers = new HealerBody(body, poser) { Step_ = 0, Eye = all.Eye }; poser.Staff = true; break; }
+            if (HealerBody.Fits(this)) { hers = new HealerBody(body, poser) { Step_ = 0, Eye = all.Eye }; poser.Staff = true; }
             poser.Bare = job == Job.Warrior; poser.Size(true); if (hers != null) joints.Settle(body); else if (job == Job.Healer) HolyDress.Wear(this);
             skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); own = Fighter.Copies(skins, out _);
             foreach (var r in skins) if (r is SkinnedMeshRenderer { sharedMesh: { } m } s) { s.forceMeshLod = (short)Mathf.Min(2, m.lodCount - 1); r.enabled = false; }          // as light as everybody but the leader in the fight; hidden until it stands
