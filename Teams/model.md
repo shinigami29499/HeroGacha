@@ -2,12 +2,13 @@
 # Model team
 
 Lead: Model lead, since 29 December 2026 (owner: "Yes, split it"). Area: the 3D bodies, that is shape, face, hair, clothes, skeleton, weights, solid weapons, textures, light meshes, export into Unity. Not here: drawings, cards and the verdict on looks (design lead), how bodies move (motion lead), effects and Evamor's weapons of light and smoke (VFX lead), rules (fight lead).
-Held by: Orca session `866b51d9`, branch `claude/model-lead-4`, since 29 December 2026, 08:47, from the Claude app's Model lead (`claude/model-lead-390293`).
+Held by: Copilot Model lead `1ee23483-bf4d-4b6b-a3eb-7db5fda09dc9` on `hand4-fsocp-model-lead-lin-base` for this Blender turn, from the Orca Model lead (`claude/model-lead-4` at `525979cd`).
 
 ## Now: bugged and odd models (since 29 December, 08:47)
 
 - **Task:** owner, 29 December, about 08:43: "Even maded stuff. Ex the story chat ui not very emersive and some model is bugged or qweird". Look at every body in the game, list the faults with pictures, mend the worst first, then the corrections of Eva, Mor and Nashira below.
 - **Pictures:** `D:/AnimeArt/HeroGacha/work/model-faults`. Films looked at: `D:/AnimeArt/HeroGacha/work/motion/unity-126/full`.
+- **29 December, Blender turn cleared at 21:02.** The earlier hold at the top of this file is no longer current. Run `sh Tools/drafts/three.sh <staged hero.vrm>` from this branch. This copy of `work/lin-model/three.sh` runs the same builders one at a time, checks live RAM and commit headroom after taking `heavy.lock` and before each launch, and keeps the output in a new `work/lin-model/form/turn-*` folder. It does not read the main checkout. Confirmed `form/before-chin/{face3,face-game}.png` match the original 18:11 renders byte for byte. Compare them with the new views after Blender, then check the remaining exports before replacing any game assets.
 
 | Fault | Cause | State |
 | --- | --- | --- |
