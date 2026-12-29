@@ -380,3 +380,6 @@ Skill wording on `claude/words-evamor` ea3260af, on top of `claude/celestia-stan
 
 ## Fight (heading in the notes)
 - Story: Lin fights the first battle alone, with a full ultimate. Your team is back after it.
+
+**Sixth line of 1.27** (design lead's new hero pictures, 9f556660), under Heroes:
+- Lin, Celestia and Lielle have new pictures. The cards of Celestia and Lielle no longer move.
