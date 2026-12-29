@@ -126,7 +126,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Used for: every hit taken
 = The part of each hit that does no damage.
 = [defup:Defense up] and [defdown:defense down] count after it.
-= It does not work against [burn:burn].
+= It does not work against [burn:burn] or [bleed:bleed].
 - Nothing special
 ! Nothing special
 ### Warrior | Warrior
@@ -140,7 +140,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Used for: more damage
 = A hit that does extra damage.
 = Usually a [n:@often%] chance to do [n:@times] times the damage.
-= [burn:Burn] is never critical.
+= [burn:Burn] and [bleed:bleed] are never critical.
 - A hit on a [point:weak point] is always critical.
 ! Nothing special
 
@@ -383,6 +383,29 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - [cleanse:Cleanse].
 ! Nothing special
 
+## Bleed | fangs
+^ mark:Bleed
++ Lasts: [n:@bleedlasts s]
++ Again after: at once
++ From: skills
+= Each stack: [n:@bleedhurts damage/sec].
+= At most [n:@bleedmost] stacks.
+= A new stack restarts the time of all.
+= Defense and defense stacks do not change it.
+- [cleanse:Cleanse].
+! Nothing special
+
+## Silence | taunt
+^ mark:Silence
++ Lasts: [n:@silencelasts s]
++ Again after: at once
++ From: skills
+= Unable to use the skill or the [ultimate:ultimate].
+= Basic attacks and movement go on.
+= Melee enemies also cannot throw.
+- [cleanse:Cleanse].
+! Nothing special
+
 ## Attack and defense stacks | power
 ^ mark:AttackUp mark:AttackDown mark:DefenseUp mark:DefenseDown
 + Lasts: by skill
@@ -402,7 +425,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Lasts: at once
 + Again after: Nothing special
 + From: skills
-= Remove [burn:burn], [stun:stun], [atkdown:attack down] and [defdown:defense down].
+= Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [atkdown:attack down] and [defdown:defense down].
 = A hero lying under a [stun:stun] gets back up.
 - Nothing special
 ! Nothing special
