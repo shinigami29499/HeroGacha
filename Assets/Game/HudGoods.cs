@@ -22,7 +22,7 @@ public partial class Hud
         float panelX = EdgeL + Rail + Gap, panelW = Mathf.Clamp(wide * .38f, 960, 1180), artW = Mathf.Clamp(wide - panelX - panelW + 240, 900, 1350), foot = PageH - EdgeB - MainH, right = wide - EdgeR;
 
         // The drawing of the one who is looked for, over the right side, coming out of the dark.
-        if (k.art != null) { var art = At(root, wide - artW, 0, artW, PageH); var drawn = Draw(art, null, new Rect(0, 0, 1, 1), Color.white); Tint(drawn, Color.white, false); Late("recruit", drawn, k, "portrait", () => OldFace(0, artW / PageH)); Slide(art, 70); Alive.Make(drawn, .010f, Vector2.zero, 5.5f); }
+        if (k.art != null) { var art = At(root, wide - artW, 0, artW, PageH); var drawn = Draw(art, null, new Rect(0, 0, 1, 1), Color.white); Tint(drawn, Color.white, false); Late("recruit", drawn, k, "portrait", () => OldFace(0, artW / PageH)); Slide(art, 70); }          // and there it stands still (owner: "stop zoom in and out for this")
 
         Header(root, "recruitback", Said("recruit"), () => Open(Back_("recruit")), true);
         var way = At(root, right - Finger + 30, 0, Finger, Finger); places["recruithome"] = way; MenuSign(At(way, (Finger - 52) / 2, 34, 52, 52), "home", White); OnTap(Flat(At(way, 0, 0, Finger, Finger), Clear), ToHome);
