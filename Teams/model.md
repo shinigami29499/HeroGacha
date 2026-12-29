@@ -31,7 +31,7 @@
 - `Tools/drafts/lin.py` needs `cv2`, which this PC's `python` does not have.
 
 Lead: Model lead, since 29 December 2026 (owner: "Yes, split it"). Area: the 3D bodies, that is shape, face, hair, clothes, skeleton, weights, solid weapons, textures, light meshes, export into Unity. Not here: drawings, cards and the verdict on looks (design lead), how bodies move (motion lead), effects and Evamor's weapons of light and smoke (VFX lead), rules (fight lead).
-Held by: Copilot Model lead `1ee23483-bf4d-4b6b-a3eb-7db5fda09dc9` on `hand4-fsocp-model-lead-lin-base` for this Blender turn, from the Orca Model lead (`claude/model-lead-4` at `525979cd`).
+Held by: Claude Model lead `local_` session of `claude/great-jepsen-5dbf3f` (worktree `bold-gagarin-c4ab73`), since 30 December 2026, from `claude/model-lead-5-df2c8d`. Batch: Lin (fringe over the eyes, outfit to her newest card, look at fight size), then Lielle's rapier to her card. Celestia and Evamor wait for the Design lead's cards.
 
 ## Now: bugged and odd models (since 29 December, 08:47)
 
