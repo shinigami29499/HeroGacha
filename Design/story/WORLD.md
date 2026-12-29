@@ -1,12 +1,12 @@
 # The story of the world
 
-This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Nashira and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
+This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Nashira, Isveig and Severine, and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
 ## The world
 
 In the beginning, the gods made the world, and they did not spare their colours. While they held it, the skies blazed blue by day and burned gold at evening, the seas flashed green and silver, and every hill was drunk with blossom. Rivers ran bright, the very air seemed to sing, and the nights were so crowded with stars that the dark could scarcely find a place to rest. It was a world brimming over with life, beautiful past all telling, and there was peace from one edge of it to the other.
 
-But whatever is beautiful is sure to be seen, and not every eye that sees it is kind. There was a man whose heart the darkness had taken. He lifted his hand against the very gods who had made all things, and one by one they fell, until not one was left to fall. Then he was gone, and the magic of the world went with him, as warmth goes with the setting sun.
+But whatever is beautiful is sure to be seen, and not every eye that sees it is kind. There was a man whose heart the darkness had taken. He lifted his hand against the very gods who had made all things, and one by one they fell, until not one was left to fall. Then he was gone, and the magic of the world went with him, as warmth goes with the setting sun. So, at least, the story is told.
 
 So the world grew quiet, and the quiet was peaceful. It was a beautiful, gentle stillness, soft as a field beneath new snow, and it lasted while thousands of years drifted by.
 
@@ -18,39 +18,55 @@ But spring did not stop at a single shoot. Another awakened, and another, and so
 
 Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle and of the mage; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; Nashira, the embodiment of betrayal and lies, who taught Lielle and betrayed her; Lielle, the reincarnation of naivety and kindness; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 30 to 37 and 43 to 68). That Lielle and Nashira come from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
 
+### The Lampless
+
+Its one line: Under the world lies the dark that was there first, and it has seen a light.
+
+Before the first day, everything was dark. When the gods made the world, they did not drive that dark away. They laid their bright work over it, as one spreads a cloth on a bare table, and there it stayed, underneath. It has no colour and no warmth, and it cannot make a single thing. It can only keep what it takes. Those who have seen its edge call it the Lampless.
+
+For thousands of quiet years it slept. Then, a hundred years ago, a frail girl woke with the first flame in her, and far below, something opened its eyes. That night the first of the Gloam came up through the ground. The dark has been rising ever since, like water in a cellar, and the more people awaken, the higher it comes.
+
+Where it rises, the birds stop first. The grass turns grey, lamps burn without giving any warmth, and whoever stays too long forgets the colour of their own door, and at last their own name. These are the Faded. They go down to lay tables in a town where no lamp is ever lit. Yet they can still be called back, by somebody who says their name and means it.
+
+At the very bottom sits the Lady Underneath, among all the lights that she has ever taken. She is cold, for whatever she holds goes out. The people in pale robes call her the holy goddess, and she has never told them that they are wrong.
+
 ### Argenmere
 
 Its one line: The Silver Kingdom, where everything shines and nobody speaks of the dark.
 
 In the middle of Argenmere lies a lake so still that the sky comes down to rest in it. Silver sleeps in the hills all around, and on a clear night no one can say where the water ends and the moonlight begins. All through the long quiet it was a gentle place, with boats on the lake and bells in the hills, and it was happy to be looked at.
 
-But silver darkens when it is left alone. So the people of Argenmere polish. They polish their spoons and their mirrors, their doorknobs and their manners, and every child there learns the same saying: what shines is good. When the world fell into chaos, they only polished harder, and no one liked to ask what it was that they were rubbing away.
+But silver darkens when it is left alone, and since the magic woke it has darkened every night, from underneath. So the people of Argenmere polish, and every child there learns that what shines is good. They say that there is no magic, only tricks and sickness. They say that no god is coming and none is wanted, for people will save people. They are clever, and they are not always wrong.
 
-Since those days there has been a stair in the palace by the lake of which nobody at court will speak. At the bottom of it taught a mage named Nashira. Nobody could remember who had invited her. She was charming, she knew the night sky by heart, and she had promised the same star to everyone at court.
+And in the palace by the lake there is a stair of which nobody at court will speak. At the bottom of it taught a mage named Nashira. Nobody could remember who had invited her. She was charming, she knew the night sky by heart, and she had promised the same star to everyone at court.
 
 Lielle was a child when she was led down that stair. There she learned to smile, to lie and to kill, and Nashira praised her so warmly that Lielle believed every word. Later the two of them worked side by side. Then, one night, Nashira stepped aside and let the blades through. "That was the last lesson," she said. "Trust no one." Lielle came away with little more than her life. By morning the mage was gone, and the court agreed that there had never been a mage, or a stair.
 
 ### Orisande
 
-Its one line: The land of the Holy Council, whose throne is kept free for a god.
+Its one line: The Golden Kingdom, whose throne is kept free for a god.
 
-Beside Argenmere lies Orisande, the Waiting Kingdom. When the first human awakened and the prophecy went from mouth to mouth, people came from everywhere to ask the king of Orisande whether it was true. He did not know. But he was old and had no children, and he thought about it for a whole night. In the morning he took off his crown, laid it on the seat of his throne, and said that it was only right to keep a place free. Since that day a Holy Council has cared for the land in the name of the god who is to return. The crown still lies where he put it, and every morning somebody dusts it.
+Beside Argenmere lies Orisande, under a golden banner. It became a kingdom when everyone was talking of the prophecy, in the years when the wars began. People came from everywhere to ask the first lord of that land whether it was true. He did not know. But he was old and had no children, and he thought about it for a whole night. In the morning he took off his crown, laid it on the seat of his throne, and said that it was only right to keep a place free. Since that day a Holy Council has cared for the land in the name of the god who is to return. The crown still lies where he put it, and every morning somebody dusts it.
 
-The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have once been at war with each other. Neither of them likes to say who began it.
+The Council's soldiers wear gold, and nobody on earth is better drilled. Where the grey comes up out of the ground, they stand before it shoulder to shoulder, and they call this the Vigil. No one leaves a post. When one falls, the next steps into the place. Each has sworn to die there gladly, for the god is coming, and somebody must keep the ground until then.
 
-Celestia is the high priestess of Orisande, and the youngest who ever sat in its Council. The others have learned to wait. She never has. One morning she looked for a long time at the crown on the empty throne, and then she said that somebody ought to leave a light on. They told her that a god needs no lantern to find the way home. "No," said Celestia, "but wouldn't it be nice?" Nobody there has ever managed to say no to her. So she took her staff, walked to the far end of the old road, and began to light the way back.
+The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have often been at war with each other. Neither of them likes to say who began it.
 
-### The border village
+Celestia is the high priestess of Orisande, and the youngest who ever sat in its Council. The others have learned to wait. She never has. When they told her that hope could be sent from here by messenger, she took her staff, gathered a small company and the golden banner, and set out to carry it from village to village herself. Nobody there has ever managed to say no to her.
 
-Its one line: Here the last ember of the first fire lay asleep, until it found Lin.
+### Lin's village
 
-There is a village on the border of the two kingdoms. The maps of Argenmere show it in Orisande, and the maps of Orisande show it in Argenmere, so in a good year nobody comes for the taxes, and in a bad year nobody comes to help. When the war came that way, it did not ask which map was right. It passed through the village once in each direction, and when it was over, Lin was small and had no family left. A martial artist took her in, and the house where the two of them lived had been built over a very old hearth.
+Its one line: The first flame came back here, for a girl who had gone in after her brother.
 
-Something older than any kingdom lay asleep beneath it. When the world was new, there was a first fire, and every other fire was lit from it. It went out when the magic went, all but one ember, deep in the ash of that hearth and too small for anyone to miss. There it slept through the long quiet. Then magic awakened, and the spirit of the ember awoke with it, alone in the dark, and it was cold. It waited for someone who would be kind to a small thing, and the one who came was Lin.
+A hundred years ago there stood a village where the two kingdoms would one day draw their border. In it lived a girl named Lin, who had come into the world too soon and had been frail ever since. Her family wrapped her up warm and loved her very much.
 
-It gave her its blessing, and it gave her all of it at once. It had been an ember for so long that it had forgotten how great a fire it came from. It killed her teacher and burned the house to ash, and its light called the Unquiet, who hate every light. By morning they had broken the whole village. The people called it a curse, and Lin believed them.
+One night the house caught fire. Nobody had meant it to. Lin, who could hardly carry a bucket, went in and brought out her brother, and she did not come out again herself.
 
-That was fifty years ago. The ember has never left her since. It has no words to tell her what it is, or how sorry, so it keeps her warm. It knows nothing of years, and whatever it keeps warm, it keeps as it is. Lin still has the face she had that night.
+The spirit of the first flame found her there. It was the oldest fire of all, asleep since the magic went, and it had never seen anything so small do anything so large. So it woke her. She was the first in all those long ages to awaken with magic in her hands.
+
+But magic draws what is hungry for it. While she still lay senseless, the Gloam came up out of the ground, from the dark under the world. Her father stood in their way, and it was not enough. When she opened her eyes there was nobody left, and people in pale robes were lifting her up. They called themselves the cult of the holy goddess, and they meant to give her to the goddess on their altar.
+
+A man whom nobody knew saw it, and took her away from them. He looked at her for a long time, as though he knew her face. Nothing in that village has had its colour since.
 
 ### The first dawn
 
@@ -58,11 +74,11 @@ Its one line: The first morning of the world came back, and it came with open ha
 
 Before the first day there was a first dawn. The world lay finished in the dark, and nobody had ever seen it, not even those who had made it. Then the light came up over the edge of the sea, and there it all was, every hill and every river, shining with dew. That dawn had a spirit, and the spirit loved what it saw so much that it could hardly bear to make room for the day.
 
-It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
+It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. Nothing under the world can keep it, for it gives itself away. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
 
-So it was born in Orisande, as a child. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry.
+So it was born as a child, in a village of the land that is now Orisande. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry. When she was still small, the cult came for her village, and a woman with fire in her hands stood in its way, and took no life, and left.
 
-Celestia does not know who she is. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith in the goddess of creation. She believes in her as one believes in somebody one has met.
+Celestia does not know who she is. She believes that the goddess has returned, for she has seen her. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith. She believes as one believes in somebody one has met.
 
 ### Kindness and the lie
 
@@ -78,7 +94,7 @@ Since then Lielle has sworn never to trust again, which kindness had not done in
 
 And if you ask Nashira about Lielle, she says that she never cared for her. It is the only thing she ever says without pointing at anyone. People forget that she always lies.
 
-### The child in the snow
+### The snow child
 
 Its one line: Death came for a child, and the child moved over to make room.
 
@@ -88,7 +104,7 @@ The one who came was death. It was a white spirit, as old as the world, and it h
 
 She fell asleep against its shoulder, and she dreamed of a little sister whom she could look after. The spirit saw the dream and thought it beautiful, and it took that shape as well as it could. When the child woke, a small white girl was sitting next to her. The child asked what she was called. Death began to say it, and stopped halfway: Mor. And because no one had left the child a name, Mor gave her one. She called her Eva, which is an old word for life.
 
-Now they wander the spirit realm and look for everyone who was left behind and still believes that someone will come. Mor is not finished yet. At the edges she turns to mist, and on some mornings she forgets to have a shadow.
+Now they wander the spirit realm and protect everyone who was left behind and still believes that someone will come. Mor is not finished yet. At the edges she turns to mist, and on some mornings she forgets to have a shadow.
 
 But when Eva falls, nobody is left who sees a sister in her, and Mor is the dark wolf again. And when Mor falls, a light with white wings rises out of Eva and stands guard over her sister. Eva never remembers it afterwards. Mor does. She knows now who it was that made room for her in the snow, and she has not told her.
 
@@ -99,21 +115,21 @@ Three parts for each hero, each a heading of one or two words and at most 160 ch
 ### Lin
 
 **Past**
-War took her family while she was still small. A martial artist took her in, and under that one steady roof she learned to have a home again.
+She was born too soon and was frail, and much loved. She went into her burning house for her brother and died there, until the first flame woke her.
 
 **Path**
-Fifty years ago the last ember of the first fire awoke in her. It took her teacher and her house, and the village turned its back. She has not aged since.
+A stranger saved her from a cult, taught her to fight, and one day did not come back. A hundred years on she has not aged, and she still looks for him.
 
 **Heart**
-She walks alone and tries to be hard as stone. Yet her heart is gentle as a warm sun, and small things are very dear to her.
+She walks alone and tries to be hard as stone, yet her heart is as gentle as a warm sun. She stops every fight she can, and she has never taken a life.
 
 ### Celestia
 
 **Past**
-The spirit of the first dawn came into the world as a golden child. Luck went with her like morning light, and happiness was never far behind.
+The spirit of the first dawn came into the world as a golden child. When she was small, a woman with fire in her hands saved her village.
 
 **Path**
-She could not pass by anyone in need. Helping, and helping still, she grew to be the high priestess of the kingdom.
+She took that woman for the goddess returned. High priestess now, she carries the golden banner from village to village, to bless them and give hope.
 
 **Heart**
 Soft, innocent and full of hope, she believes in the goddess of creation with a faith that no night has ever put out.
@@ -135,7 +151,7 @@ Sweet, smiling, innocent: she thinks it is only a mask. The water beneath runs d
 She was a child whom nobody came back for. Death found her in the snow, sat down beside her, and became what she dreamed of: a little sister.
 
 **Path**
-Hand in hand they wander the spirit realm. They look for all who were left behind, as she was, and who still believe that someone will come.
+Hand in hand they wander the spirit realm. They protect all who were left behind, as she was, and who still believe that someone will come.
 
 **Heart**
 People kneel to the white one and run from the black one. Yet in truth the white one is a dark wolf, and the black one an angel. Only Mor knows.
@@ -151,6 +167,28 @@ She taught Lielle to smile, to lie and to kill, and then became her partner. Whe
 **Heart**
 She tells you what you long to hear, and has promised everyone the same star. Ask about Lielle, and she says that she never cared for her.
 
+### Isveig
+
+**Past**
+Her people had dragon in their blood. When magic left the world they lay down in the northern snow, and she slept there while thousands of years went by.
+
+**Path**
+She woke alone, and the others still sleep under the ice. She cannot wake them, so she fights for a world that will be worth waking to.
+
+**Heart**
+Calm, blunt and curious about everything, she takes her time and keeps her word. What she holds dear, she never lets out of reach.
+
+### Severine
+
+**Past**
+She was a captain of the night guard in Orisande. One black night she struck before she looked, and the man who fell had only come to relieve her.
+
+**Path**
+She left the guard and took to the roads. She has not struck first since. She lets the blow come, turns it on her blade, and only then answers.
+
+**Heart**
+Grave, exact and very polite, she stands where the blow will fall. His charm hangs from her hilt and rings whenever she moves to draw.
+
 ## Heroes, the title
 
 It stands under or behind the name: "Lin, The Lone Ember".
@@ -164,6 +202,8 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Eva, alone | The First Breath |
 | Mor, alone | The Last Breath |
 | Nashira | The Brightest Night |
+| Isveig | The Waking Frost |
+| Severine | The Patient Blade |
 
 ## Heroes, the spoken line
 
@@ -194,25 +234,39 @@ Mor, second row: For now. I am in no hurry.
 Do you see that star? It is yours.
 I have never told anyone that before.
 
+### Isveig
+
+I slept through all your history.
+Go on. Tell me what I missed.
+
+### Severine
+
+After you. I never strike first.
+I did once. Once was enough.
+
 ## Heroes, the long version
 
 The background of each hero, for us. The pages of Story mode are their own texts and stand in `Assets/Game/Resources/chapters.txt`; if something changes here, look there as well.
 
 ### Lin
 
-Lin was still small when war swept through her life and left her without a family. A martial artist took her in and raised her, and for a while the world was kind to her again.
+Lin came into the world too soon, and she was frail from the first day. Her family loved her all the more for it, and her brother walked beside her so slowly that the neighbours laughed.
 
-Then, fifty years ago, the power awakened. It came as fire, and it came from her. Before it was done, the one who had raised her was dead, and the house that had sheltered her was ash. Its light called the Unquiet, and by morning the village lay broken. Those who were left looked at Lin, and turned their backs.
+Then, a hundred years ago, their house caught fire. She went in for him and brought him out, and the fire kept her. The spirit of the first flame woke her again, and she was the first human being to awaken. Its light called the Gloam. Her father fought them, and it was not enough. By the time she could stand she had no family, and the cult of the holy goddess had its hands on her.
 
-So she stands alone, and the years pass her by without touching her. She is a warrior now, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
+A man she had never seen took her away. He brought her up as his own and taught her to fight, and he taught her that a fight can be ended without ending anybody. He told her that the world had woken once more, and that she would save it. One morning he went out, and he did not come back.
+
+She has looked for him ever since. She has not aged by a day. She is a warrior, grave and guarded, forever trying to be tougher than she feels, and she goes where she is needed and leaves before she can be thanked. She has never taken a life. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
 
 ### Celestia
 
 Some lives seem to begin in sunlight. Celestia was a golden child, and wherever she went, luck and happiness went with her, as though they could not bear to be anywhere else.
 
-She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her all the way to the highest honour of her faith: high priestess of the kingdom.
+When she was small, robed people came for her village, and a woman with fire in her hands stood in their way. The woman killed nobody. She sent them all running, set the roof beam back where it had been, and walked on before anyone had learned her name. Celestia remembered the light, and the face, and she was quite certain what she had seen. The goddess had come back.
 
-Yet the world has not made her hard. She is soft still, innocent still, and brimming with hope, and her faith in the goddess of creation has no end to it. She carries a staff, and when she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
+She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her to the highest honour of her faith: high priestess of the Golden Kingdom. Now she walks from village to village with a small company and a golden banner, so that hope may reach the places where no messenger goes.
+
+The world has not made her hard. She is soft still, innocent still, and brimming with hope. She carries a staff, and when she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
 
 ### Lielle
 
@@ -221,6 +275,8 @@ She grew up within the walls of a palace, and there she was made into an assassi
 To those who meet her she is all sweetness and innocence, with a smile that never fades. Behind it waits a quick and cunning mind. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught.
 
 Then Nashira, who had become her partner, betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still. But something older lies beneath it, and it is kind.
+
+Now she has come out of the Silver Kingdom with a mission, and has joined the little company that walks under the golden banner by pretending to be somebody she is not. What her mission is, nobody knows.
 
 Water is her element, and a single rapier is her blade: slender, silent and very sharp.
 
@@ -234,7 +290,7 @@ She fell asleep against its shoulder, and she dreamed of a little sister whom sh
 
 They went away together into the spirit realm, where the lost ones wander. Eva grew up there, and Mor grew up behind her, always a little smaller, as a younger sister should be. She is not finished yet. At the edges she still turns to mist, and on some mornings she forgets to have a shadow. Eva tells her that it will come with time.
 
-Now they look for everyone who shares what Eva had: people who have been left behind, and who still believe that someone will come. And someone comes. Eva is the first to arrive, with a sword in each hand, and believes whatever she is told. Mor stands behind her with her bow, so white and so still that people kneel to her and beg for a long life, while they run from Eva in her black. Eva has never understood it. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
+Now they protect everyone who shares what Eva had: people who have been left behind, and who still believe that someone will come. And someone comes. Eva is the first to arrive, with a sword in each hand, and believes whatever she is told. Mor stands behind her with her bow, so white and so still that people kneel to her and beg for a long life, while they run from Eva in her black. Eva has never understood it. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
 
 Mor became a sister because somebody saw one in her. So when Eva falls, there is nobody left who does, and she is once again what everyone else has always seen: a dark wolf, made of smoke, that comes for the weakest first. It is not anger. It is what is left of her without Eva, and she does not want Eva to see it.
 
@@ -247,3 +303,29 @@ Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her
 ### Nashira
 
 Her long version is "Kindness and the lie", above. She has it together with Lielle.
+
+### Isveig
+
+In the age of the gods there lived in the far north a people who had something of the dragon in them. They had horns, long ears and heavy tails, and magic ran in them as warmth runs in others. So when the magic left the world, they could not stay awake without it. They did not weep, and there was nobody to fight. They walked together into a high valley, wrapped their tails about themselves, and let the snow come.
+
+It lay over them while thousands of years went by.
+
+When the world began to come back to life, the ice started to drip, and one of them opened her eyes. She had been a grown woman when she lay down, and she woke no older. She called the others by name. Not one of them answered. They are there still, under the ice, breathing so slowly that she sat a whole day to see it happen once. There is not yet magic enough in the world to wake so many, and no blow of hers can do it.
+
+So she cut two axes out of the ice that had held her, and it has not melted since. She hung each of them on a chain, because she has lost enough and does not mean to lose anything else: what she throws, she draws back. Then she walked south to see what had become of everything.
+
+What had become of it was chaos, and she did not care for it at all. Somebody, she said, had better tidy up before the others woke.
+
+Isveig says what she means, in as few words as will do. She asks what things are, and listens to the whole answer. She is in no hurry, having seen what hurry comes to after a few thousand years, yet when she has said that she will do a thing, it is done. Cold does not trouble her, but she is very fond of warm things. She has discovered soup, and she thinks it the best thing that has happened since she lay down.
+
+### Severine
+
+She was a captain of the night guard in Orisande, in the years of war, when the Gloam walked the roads and nobody slept soundly. She was good at it. She was quick, quicker than anyone in her company, and she was proud of being so.
+
+One night the lamps had failed and the fog lay thick, and she had stood too long at her post. Something moved in the dark behind her. She drew and struck before she had turned her head. It was her own lieutenant, who had walked out early to relieve her, so that she could rest.
+
+The guard called it a misfortune of the times, and said that no one would have done otherwise. She listened politely until they had finished, and then she gave back her commission. She kept the cap. From his sword she took the little charm with its tassel, and she hung it by a chain from her own hilt, so that she could never again draw without hearing it first. And she had the blade blackened, for she could not bear to see it shine.
+
+Now she walks the roads where there is no guard at all. She asks who goes there, and she waits for the answer. When a blow comes, she lets it come: she sets herself in its way, turns it on her blade, and only then does she strike. People who travel behind her say that they have never been so safe, or seen anyone so slow to begin and so quick to finish.
+
+Severine is grave and exact. Her manners are perfect, even to those who are trying to kill her, and she lets them go first through every door and into every fight. She counts the people in her care each evening and again each morning. She does not talk about that night. But if someone who is young and quick draws too soon, she lays two fingers on their wrist, and waits, and lets them look.

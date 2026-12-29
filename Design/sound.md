@@ -121,6 +121,10 @@ The second design (`Design/EVAMOR.md`). Eva is steel and dark air, Mor is a gut 
 | `FoeShotHit` | the shot lands, or comes back to them | a small, cold burst | 0.35 | -12 | 3 |
 | `GiantHit` | a giant's blow lands | a boulder set down hard | 0.8 | -6 | 3 |
 | `FoeFalls` | one of them falls | stones that crumble softly, and at the end a light that is put out | 1 | -9 | 4 |
+| `SteelHit` | the sword or spear of a silver soldier lands on a hero | steel on cloth, bright and short | 0.35 | -11 | 4 |
+| `SteelBlock` | a silver soldier stops a blow with shield or weapon | a full shield, struck | 0.4 | -10 | 3 |
+| `SteelFalls` | a silver soldier goes down | armour that falls on stone and settles | 0.8 | -9 | 3 |
+| `SteelSign` | their captain points the way | a blade drawn, it rings on | 0.7 | -13 | 1 |
 | `GiantFalls` | a giant falls | a small rockslide, dust, then the light goes out | 2 | -3 | 1 |
 
 ## The crushing blow

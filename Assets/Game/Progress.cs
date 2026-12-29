@@ -212,8 +212,8 @@ public static partial class Progress
     static int Prize(int chapter, int round) => chapter * 1000 + round;          // one giant of one fight
     static List<Reward> Pays(int chapter, int round, out bool giant, out bool first)
     {
-        giant = round % Amounts.GiantEvery == 0; first = giant && !Listed("won", chapter) && !Listed("prizes", Prize(chapter, round));
-        var got = new List<Reward> { new(Reward.Of.Coins, Amounts.RoundCoins + (first ? Amounts.FirstCoins * chapter : 0)) }; if (giant) got.Add(new(Reward.Of.Books, first ? Amounts.GiantFirst : Amounts.GiantBooks)); if (first) got.Add(new(Reward.Of.Gems, Amounts.GiantGems)); return got;
+        int paid = Math.Min(chapter, Amounts.Top - 1); giant = round % Amounts.GiantEvery == 0; first = giant && !Listed("won", chapter) && !Listed("prizes", Prize(chapter, round));
+        var got = new List<Reward> { new(Reward.Of.Coins, Amounts.RoundCoins + (first ? Amounts.FirstCoins * paid + (paid >= Amounts.LateFrom ? Amounts.LateCoins * (paid + 1) : 0) : 0)) }; if (giant) got.Add(new(Reward.Of.Books, first ? Amounts.GiantFirst * (1 + (paid + 1) / Amounts.BookEvery) : Amounts.GiantBooks)); if (first) got.Add(new(Reward.Of.Gems, Amounts.GiantGems)); return got;
     }
     /// <summary>What all rounds of this fight would give if it were won now, in the order of Reward.Of. Gives nothing.</summary>
     public static int[] Ahead(int chapter) { Load(); var sum = new int[4]; for (int n = 1; n <= StoryRun.Rounds(chapter); n++) foreach (var r in Pays(chapter, n, out _, out _)) sum[(int)r.what] += r.amount; return sum; }

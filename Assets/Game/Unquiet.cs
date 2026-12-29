@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>What the bodies of the Unquiet need of their own (Design/unquiet/UNQUIET.md): a stance that does not hide their light, the shield arm, the missing arm of the Eldest, the lights in the Lantern Eater. Looks only, but for the hand that strikes. Built by Setup.Unquiet, sent in by Arena.Body.</summary>
 public partial class Foe
 {
-    /// <summary>fighter, shield, caster, giant, eldest or eater; empty: the dark body of the field.</summary>
+    /// <summary>fighter, shield, caster, giant, eldest or eater, of the soldiers (Soldiers.cs) soldier, spearman or captain; empty: the dark body of the field.</summary>
     public string kind = "";
 
     static Pose Over(Pose under, Vector3 lead, Vector3 leadElbow, Vector3 rear, Vector3 rearElbow, float pelvis, float chest, float turn, float twist)
@@ -21,18 +21,19 @@ public partial class Foe
     static Pose Crossed(Pose p)
     {
         if (crossed.TryGetValue(p, out var c)) return c; static Vector3 N(Vector3 v) => new(v.x, v.y, -v.z);
-        c = Pose.Mix(p, p, 0); c.lead = N(p.rear); c.rear = N(p.lead); c.leadElbow = N(p.rearElbow); c.rearElbow = N(p.leadElbow); c.turn = 10; c.twist = 4; return crossed[p] = c;
+        c = Pose.Mix(p, p, 0); c.lead = N(p.rear); c.rear = N(p.lead); c.leadElbow = N(p.rearElbow); c.rearElbow = N(p.leadElbow); c.staff = N(p.staff); c.turn = 10; c.twist = 4; return crossed[p] = c;
     }
     static readonly Dictionary<Pose, Pose> crossed = new();
     /// <summary>The shield sits on the right forearm, and the Eldest has only its right hand (files of d7dd3801): enemies nearly always face left, and so both are on the side of the one who looks. For files made the other way round: true.</summary>
     static readonly bool ShieldLeft = false;
     Pose Armed(Pose p) => Right == ShieldLeft ? p : Crossed(p);
 
-    protected override Pose Resting => kind switch { "shield" => Armed(Bearer.up), "giant" or "eldest" => Huge.up, "eater" => Eater_.up, _ => base.Resting };
-    protected override Pose Sunken => kind switch { "shield" => Armed(Bearer.low), "giant" or "eldest" => Huge.low, "eater" => Eater_.low, _ => base.Sunken };
+    protected override Pose Resting => Soldier ? Drawn_(false) : kind switch { "shield" => Armed(Bearer.up), "giant" or "eldest" => Huge.up, "eater" => Eater_.up, _ => base.Resting };
+    protected override Pose Sunken => Soldier ? Drawn_(true) : kind switch { "shield" => Armed(Bearer.low), "giant" or "eldest" => Huge.low, "eater" => Eater_.low, _ => base.Sunken };
     protected override Pose Winning => Poses.Gloat(kind, Resting, Time.time + home, gloat_); readonly Pose gloat_ = new();
     protected override Vector3 Glad => kind switch { "fighter" or "giant" => new(-22, 60, 0), "eater" => new(16, 50, 8), "caster" => new(-14, 66, 6), _ => new(-6, 66, 2) };
-    protected override Pose Shelter => kind == "shield" ? Armed(Poses.ShieldBlock) : base.Shelter;
+    protected override Pose Shelter => kind is "shield" or "soldier" ? Armed(Poses.ShieldBlock) : base.Shelter;
+    protected override Pose ShieldUp => Sentinel ? Armed(Wall.up) : base.ShieldUp;
 
     /// <summary>The Eldest has only one hand: no blow with the other. east: the opponent stands to the right.</summary>
     bool Lacks(string blow, bool east) => kind == "eldest" && Poses.Find(blow) is { } b && Poser.Bone(b.part, east) == (ShieldLeft ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);

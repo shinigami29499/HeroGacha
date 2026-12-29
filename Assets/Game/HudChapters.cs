@@ -188,24 +188,26 @@ public partial class Hud
         }
         var p = At(all, from, top, panelW, high); Slide(p, 50); Flat(p, Ink).Round(22); Flat(At(p, 10, 10, panelW - 20, high - 20), A(White, .16f)).Round(14).Line(1.5f); Flat(At(p, 0, 44, 8, 110), Fire);
         const float pad = 48; float inner = panelW - 2 * pad; Word(At(p, pad, 40, inner, 70), c.title, (int)Mathf.Min(54, 54 * inner / Wide(c.title, 54)), White, thick: true);
-        Word(At(p, pad, 120, inner, 44), Said("story.rounds", StoryRun.Rounds(fight)) + (Has("giant." + (fight + 1)) ? "  \u00b7  " + Said("giant." + (fight + 1)) : ""), 34, Dim); Flat(At(p, pad, 190, inner, 1.5f), A(White, .18f));
+        Word(At(p, pad, 120, inner, 44), Said("story.rounds", StoryRun.Rounds(fight)) + (Trial.Of(fight).named is var n && n > 0 && Has("giant." + n) ? "  \u00b7  " + Said("giant." + n) : ""), 34, Dim); Flat(At(p, pad, 190, inner, 1.5f), A(White, .18f));
         string rule = Rule_(fight); if (Has(rule)) { var says = Word(At(p, pad, 216, inner, 140), Said(rule), 36, White, TextAnchor.UpperLeft, false, false, true); while (says.preferredHeight > 108 && says.fontSize > 30) says.fontSize -= 1; }
-        if (Has("ready.foes")) Word(At(p, pad, 328, inner, 38), Said("ready.foes"), 30, Dim);
-        // Who comes, as small pictures.
-        const float foe = 156; int seen = 0; foreach (var kind in Arena.Kinds(fight)) if (Resources.Load<Texture>("Foes/" + kind) is { } face) Draw(At(p, pad + seen++ * (foe + 20), 372, foe, foe), face, new Rect(0, 0, 1, 1), Color.white).Round(16);
+        const float foe = 156; int seen = 0; var kinds = Arena.Kinds(fight); if (Has("ready.foes") && kinds.Exists(k => Resources.Load<Texture>("Foes/" + k))) Word(At(p, pad, 328, inner, 38), Said("ready.foes"), 30, Dim);
+        // Who comes, as small pictures; an enemy without one (the Bright Guard) is left out.
+        foreach (var kind in kinds) if (Resources.Load<Texture>("Foes/" + kind) is { } face) Draw(At(p, pad + seen++ * (foe + 20), 372, foe, foe), face, new Rect(0, 0, 1, 1), Color.white).Round(16);
         var gives = Progress.Ahead(fight); float x = 0; for (int i = 0; i < gives.Length; i++) if (gives[i] > 0) { Flat(At(p, pad + x, 556, 200, 210), A(White, .88f)).Round(18); Item_(p, pad + x, 556, 200, (Reward.Of)i, gives[i], "+", null, 0); x += 220; }
         float y = high - MainH - 40; Press(p, pad, y - 130, inner, 96, "readyheroes", Said("result.heroes"), Kind_.White, () => Go("heroes")); Orange(p, pad + (inner - MainW) / 2, y, true, "readyfight", "Fight", () => ToFight(fight));
     }
 
-    /// <summary>The key of the line that says what is new in this fight. Where all enemies hunt one hero (chapter 7), "your healer" is only right if the healer is the one they hunt (Trial.Hunted).</summary>
+    /// <summary>The key of the line that says what is new in this fight. Where all enemies hunt one hero (chapter 10), "your healer" is only right if the healer is the one they hunt (Trial.Hunted).</summary>
     static string Rule_(int chapter)
     {
-        string key = "rule." + (chapter + 1); if (!Trial.Of(chapter).hunted) return key; bool healer = false, first = false; foreach (var j in Progress.Fielded()) { healer |= j == Job.Healer; first |= j == Job.Assassin; }
+        string key = "rule." + Trial.Of(chapter).says; if (!Trial.Of(chapter).hunted) return key; bool healer = false, first = false; foreach (var j in Progress.Fielded()) { healer |= j == Job.Healer; first |= j == Job.Assassin; }
         return healer && !first ? key : key + ".other";
     }
 
     /// <summary>Only for checks: how many chapters there are, and how far the text of the open one runs past its panel.</summary>
     public static (int all, float over) ChapterState => (one.Chapters.Count, one.chapterOver);
+    /// <summary>Only for checks: the world whose list holds the chapter of this fight.</summary>
+    public static int WorldOf(int fight) => one.Chapters[fight].world;
     /// <summary>Only for checks: how many places wait for their text, and the number shown for the first and the last fight.</summary>
     public static (int waiting, int first, int last) TaleState => (one.Places_.Count - one.Chapters.Count, Numbered(0), Numbered(one.Chapters.Count - 1));
 }

@@ -11,7 +11,9 @@ public static class FilmCheck
     static readonly string[] Hers = { "Stand", "Walk", "Holy shot", "Staff push", "Third Light", "Sanctuary", "Heavy hit", "Slam", "Get up" };
 
     static bool Ending(string x) => x.Equals("won", System.StringComparison.OrdinalIgnoreCase) || x.Equals("lost", System.StringComparison.OrdinalIgnoreCase);
-    static bool Whole(string x) => Chapter(x) >= 0 || Ending(x) || x.Equals("field", System.StringComparison.OrdinalIgnoreCase) || x.Equals("domes", System.StringComparison.OrdinalIgnoreCase) || Levels(x);
+    static bool Whole(string x) => Chapter(x) >= 0 || Ending(x) || x.Equals("field", System.StringComparison.OrdinalIgnoreCase) || x.Equals("domes", System.StringComparison.OrdinalIgnoreCase) || Levels(x) || Squad(x) > 0;
+    // "squad": the first round with the Bright Guard; "squad 9": that round. 0: another word.
+    static int Squad(string x) => x.Equals("squad", System.StringComparison.OrdinalIgnoreCase) ? Foe.WatchFrom : x.StartsWith("squad ", System.StringComparison.OrdinalIgnoreCase) && int.TryParse(x.Substring(6), out int n) ? n : 0;
     static bool Levels(string x) => x.Equals("levels", System.StringComparison.OrdinalIgnoreCase);
     static bool TakeWord(ref string[] words, string word) { int had = words.Length; words = System.Array.FindAll(words, x => !x.Equals(word, System.StringComparison.OrdinalIgnoreCase)); return words.Length < had; }
 
@@ -64,6 +66,25 @@ public static class FilmCheck
         log.WriteLine($"{name}: {shot} pictures"); Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 
+    /// <summary>"squad", "squad 9": a round of the endless fight with the Bright Guard (FoeWatch.cs), five heroes on AUTO, the whole picture as the player sees it, from the moment they march in until the round is over, at most 30 s with 30 pictures a second. The log counts the soldiers, and says when the line stood, when the captain fell and how many ran off the court.</summary>
+    static IEnumerator Line_(string folder, StringWriter log, int round)
+    {
+        int best = Arena.Best, sky = Weather.Kind, shot = 0, line = -1, fell = -1, ran = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string name = "squad " + round, into = folder + "/" + name; Directory.CreateDirectory(into);
+        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Arena.Jump(round); Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
+        int step = 0; var heard = new StringWriter(); void Hear(string what, float pitch, float loud) => heard.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1}|{2:0.000}|{3:0.0000}", step, what, pitch, loud)); Sound.Played += Hear;
+        for (int i = 0; i < 1200 && Arena.Round != round; i++) yield return null; var all = new System.Collections.Generic.List<Foe>(); var kinds = new System.Collections.Generic.Dictionary<string, int>(); Foe captain = null;
+        for (int i = 0, after = 0; i < 1800 && after < 150; i++)
+        {
+            step = i; foreach (var f in Fighter.All) if (f is Foe { Soldier: true } o && !all.Contains(o)) { all.Add(o); kinds[o.kind] = kinds.TryGetValue(o.kind, out int n) ? n + 1 : 1; if (o.kind == "captain") captain = o; }
+            if (line < 0 && Foe.Marching) line = shot; if (fell < 0 && !ReferenceEquals(captain, null) && (!captain || !captain.Alive)) fell = shot; if (all.Count > 0 && (Arena.Round != round || Foe.Left == 0)) after++;
+            yield return end; if (i % 2 == 0) { var shows = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", shows.EncodeToJPG(92)); Object.Destroy(shows); }
+            yield return null;
+        }
+        foreach (var o in all) if (!o) ran++; Sound.Played -= Hear; File.WriteAllText(into + "/sounds.txt", heard.ToString()); string who = ""; foreach (var k in kinds) who += $"{k.Value} {k.Key}, ";
+        log.WriteLine($"{name}: {who}{shot} pictures; the line stands in picture {line}, the captain falls in {fell}, {ran} are gone from the court {(all.Count >= Foe.WatchFew && line >= 0 && kinds.Count == 3 ? "ok" : "WRONG")}");
+        Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
+    }
+
     /// <summary>"levels": the same round in Evening for every level of the picture (Quality), the usual one first and once more at the end. Each run captures the same moments, then a picture in each other weather. The log compares positions and health at each sampled moment of the Evening fights.</summary>
     static IEnumerator Rungs(string folder, StringWriter log)
     {
@@ -107,7 +128,7 @@ public static class FilmCheck
         float speed = Fx.Speed; int sky = Weather.Kind; var log = new StringWriter();
         offers = TakeWord(ref only, "blessings"); int level = -1; for (int i = 0; i < Quality.Count; i++) if (TakeWord(ref only, "level" + i)) level = i;
         Storm.On = !System.Array.Exists(only, Plates); only = System.Array.FindAll(only, x => !Plates(x)); static bool Plates(string x) => x.Equals("plates", System.StringComparison.OrdinalIgnoreCase);          // "plates": with the old shell of the Fire Dome, to compare
-        if (System.Array.Exists(only, Whole)) { static bool Lielle(string x) => x.Equals("lielle", System.StringComparison.OrdinalIgnoreCase); hers = System.Array.Exists(only, Lielle); if (hers) only = System.Array.FindAll(only, x => !Lielle(x)); static bool Evamor(string x) => x.Equals("evamor", System.StringComparison.OrdinalIgnoreCase); two = System.Array.Exists(only, Evamor); if (two) only = System.Array.FindAll(only, x => !Evamor(x)); foreach (var x in only) if (Chapter(x) >= 0) yield return Story(folder, log, Chapter(x)); else if (Levels(x)) yield return Rungs(folder, log); else if (Ending(x)) yield return Ends(folder, log, x.Equals("won", System.StringComparison.OrdinalIgnoreCase)); else if (Whole(x)) yield return Field(folder, log, x.Equals("domes", System.StringComparison.OrdinalIgnoreCase)); hers = two = false; only = System.Array.FindAll(only, x => !Whole(x)); if (only.Length == 0) { File.WriteAllText(folder + "/log.txt", log.ToString()); yield break; } }
+        if (System.Array.Exists(only, Whole)) { static bool Lielle(string x) => x.Equals("lielle", System.StringComparison.OrdinalIgnoreCase); hers = System.Array.Exists(only, Lielle); if (hers) only = System.Array.FindAll(only, x => !Lielle(x)); static bool Evamor(string x) => x.Equals("evamor", System.StringComparison.OrdinalIgnoreCase); two = System.Array.Exists(only, Evamor); if (two) only = System.Array.FindAll(only, x => !Evamor(x)); foreach (var x in only) if (Chapter(x) >= 0) yield return Story(folder, log, Chapter(x)); else if (Levels(x)) yield return Rungs(folder, log); else if (Squad(x) > 0) yield return Line_(folder, log, Squad(x)); else if (Ending(x)) yield return Ends(folder, log, x.Equals("won", System.StringComparison.OrdinalIgnoreCase)); else if (Whole(x)) yield return Field(folder, log, x.Equals("domes", System.StringComparison.OrdinalIgnoreCase)); hers = two = false; only = System.Array.FindAll(only, x => !Whole(x)); if (only.Length == 0) { File.WriteAllText(folder + "/log.txt", log.ToString()); yield break; } }
         int savedLevel = Quality.Held; bool held = level >= 0 && only.Length > 0;
         var run = Named(folder, only, log, speed, sky);
         try
@@ -123,7 +144,7 @@ public static class FilmCheck
     {
         var end = new WaitForEndOfFrame(); Texture2D cut = null; Fighter aim = null; string scene = ""; int shot = 0, tick = 0;
         bool Word(string word) => TakeWord(ref only, word);
-        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"), lielle = Word("lielle") && !healer, frost = Word("isveig"), night = Word("nashira"), knight = Word("severine"), pair = Word("evamor") && !healer && !lielle, mor = Word("mor") && pair, eva = Word("eva") && pair; Vector3? look = null; Fighter.Fateful = Word("hard"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : lielle ? Job.Assassin : pair ? Job.Supporter : frost ? Job.Frost : night ? Job.Mage : knight ? Job.Knight : Job.Warrior; if (healer && only.Length == 0) only = Hers; if ((lielle || frost || night || knight) && only.Length == 0) only = new[] { "Attack 1", "Attack 2" }; if (pair && only.Length == 0) only = new[] { "Stand", "Attack 1", "Arrows" };
+        bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"), lielle = Word("lielle") && !healer, frost = Word("isveig"), night = Word("nashira"), knight = Word("severine"), pair = Word("evamor") && !healer && !lielle, mor = Word("mor") && pair, eva = Word("eva") && pair; Vector3? look = null; Fighter.Fateful = Word("hard"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater", "soldier", "spearman", "captain" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : lielle ? Job.Assassin : pair ? Job.Supporter : frost ? Job.Frost : night ? Job.Mage : knight ? Job.Knight : Job.Warrior; if (healer && only.Length == 0) only = Hers; if ((lielle || frost || night || knight) && only.Length == 0) only = new[] { "Attack 1", "Attack 2" }; if (pair && only.Length == 0) only = new[] { "Stand", "Attack 1", "Arrows" };
         Time.captureFramerate = 60; Fx.Speed = 1; Weather.Set(0); Playground.Enter(who); for (int i = 0; i < 30; i++) yield return null;
         for (int view = 0; view < (sided ? 2 : 1); view++)
         for (int side = 0; side < 2; side++)

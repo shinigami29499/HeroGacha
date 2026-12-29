@@ -16,7 +16,7 @@ from synth import VOICE, voice
 ROOT = Path(__file__).resolve().parent.parent
 RATE = 32000
 LOUD = -17.0          # the loudest tenth of a second of every file as a phone plays it, dB below full
-BLOWS = {"LinPunch", "LinKick", "DomeHit", "FoeHit", "GiantHit", "Critical", "Block", "HeroFalls", "FoeShotHit", "CrushLands", "LinSlam", "DomeBurst", "CrushStopped", "Press", "LielleBlade", "LiellePierce", "LielleFall", "EvaBlade", "EvaParry", "EvaWeak", "MorHit", "WolfBite", "WolfMaul", "WolfRend", "AngelSlam", "AngelSpear", "AngelBash", "AngelHit", "AngelFall"}          # these begin with the hit itself
+BLOWS = {"LinPunch", "LinKick", "DomeHit", "FoeHit", "GiantHit", "Critical", "Block", "HeroFalls", "FoeShotHit", "CrushLands", "LinSlam", "DomeBurst", "CrushStopped", "Press", "LielleBlade", "LiellePierce", "LielleFall", "EvaBlade", "EvaParry", "EvaWeak", "MorHit", "WolfBite", "WolfMaul", "WolfRend", "AngelSlam", "AngelSpear", "AngelBash", "AngelHit", "AngelFall", "SteelHit", "SteelBlock"}          # these begin with the hit itself
 OUT = ROOT / "Assets/Sounds/Resources/Sounds"
 KINDS = {".wav", ".flac", ".ogg", ".mp3", ".aif", ".aiff"}
 
@@ -45,7 +45,7 @@ BLOW, AIR, WARM, SWEET, PLAIN, HUGE, STRING = (-5, 4, 3, -2), (-3, 2, 3, -2), (-
 SOFT = (-3, -8, -10, 0)          # a sound that is heard again and again and should never sting
 ATTACK = {"CelestiaHeal": .12}          # seconds in which it comes up
 ECHO = {"CelestiaHeal": .35}          # seconds in which the air around it fades to a third
-TONE = {**{s: STRING for s in ("MorShot", "MorMark", "MorVolley")}, "CelestiaHeal": SOFT, **{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot", "EvaDash", "MorAway", "MorVeil", "WolfSmoke", "AngelCone")},
+TONE = {**{s: STRING for s in ("MorShot", "MorMark", "MorVolley")}, "CelestiaHeal": SOFT, **{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise", "SteelFalls"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot", "EvaDash", "MorAway", "MorVeil", "WolfSmoke", "AngelCone", "SteelSign")},
         **{s: WARM for s in ("CelestiaCall", "CelestiaSanctuary", "LielleGone", "AngelHeaven", "AngelLeap", "WolfForm")}, **{s: SWEET for s in ("CelestiaReturn", "Victory", "Defeat", "Reward", "LevelUp", "Joined", "DrawWait", "DrawGather", "DrawCommon", "DrawRare", "DrawGreat", "DrawCard")}, **{s: HUGE for s in ("CrushLands", "LinSlam", "GiantFalls", "GiantHit", "FoeFalls")}}
 
 
