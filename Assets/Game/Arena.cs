@@ -32,6 +32,14 @@ public class Arena : MonoBehaviour
         return (i % 8) switch { 1 => (Job.Knight, false), 2 => (Job.Assassin, false), var n => (Job.Warrior, n == (round % 2 == 0 ? 4 : 6)) };
     }
 
+    /// <summary>The kinds of enemy a story fight brings (the names of Body), for the screen before it: as Post and the giant's round decide it.</summary>
+    public static System.Collections.Generic.List<string> Kinds(int chapter)
+    {
+        var rule = Trial.Of(chapter); int rounds = StoryRun.Rounds(chapter), reach = rounds + Mathf.RoundToInt(rule.start); var kinds = new System.Collections.Generic.List<string> { "fighter" };
+        if (!rule.plain && reach >= 3) kinds.Add("shield"); if (!rule.plain && reach >= 2) kinds.Add("caster"); if (rounds >= Amounts.GiantEvery) kinds.Add(rule.eldest ? "eldest" : rule.eater ? "eater" : "giant");
+        return kinds;
+    }
+
     int story;                                        // the run of the story fight this field was built for
     bool Telling => StoryRun.On && story == StoryRun.Number;
 

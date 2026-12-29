@@ -113,9 +113,9 @@ public static partial class Progress
         }
         set
         {
-            Load(); if (value == null) return; var list = new List<object>(); bool any = false;
-            for (int i = 0; i < Amounts.Team.Length; i++) { string name = i < value.Length && value[i] is { } j && Stands(j) && !Twice(value, i, j) ? keys[(int)j] : null; any |= name != null; list.Add(name); }
-            if (!any) return; doc["team"] = list; Keep();
+            Load(); if (value == null) return; var list = new List<object>(); bool any = false; var before = Team; var raw = doc.TryGetValue("team", out var t) ? t as List<object> : null;
+            for (int i = 0; i < Amounts.Team.Length; i++) { string name = i < value.Length && value[i] is { } j && Stands(j) && !Twice(value, i, j) ? keys[(int)j] : null; any |= name != null; list.Add(name == null && before[i] == null && raw != null && i < raw.Count && raw[i] is string old && Named(old) == null ? old : name); }          // a hero this build cannot show keeps her key where nobody was put
+            if (!any) return; doc["team"] = list; Touched(before, Team); Keep();
         }
     }
 
