@@ -77,8 +77,8 @@ public static partial class Playground
 
     // ---------------------------------------------------------------- the buttons
 
-    /// <summary>Everything this hero can show, in the order of the screen: tab by tab, and in a tab block by block (owner, 28 December 2026: "detail list with play button like epic seven"). While Plain is true the Common board, whoever is asked for.</summary>
-    public static List<Act> Actions(Job who)
+    /// <summary>Everything this hero can show, in the order of the screen: tab by tab, and in a tab block by block (owner, 28 December 2026: "detail list with play button like epic seven"). While Plain is true the Common board, whoever is asked for; common asks for one or the other.</summary>
+    public static List<Act> Actions(Job who, bool? common = null)
     {
         var all = new List<Act>(); var kit = Kit.Of(who); string tab = "Skills", head = null;
         Act Put(Group g, string name, Func<IEnumerator> show, string label = null)
@@ -96,7 +96,7 @@ public static partial class Playground
         void Tab(string name, string over = null) { tab = name; head = over; }
         void Poses() { Tab("Poses"); Move("Idle", Idle); Move("Victory", Victory); Move("Defeated", Defeated); }
 
-        if (Plain)
+        if (common ?? Plain)
         {
             Tab("Movement"); Move("Idle", Idle); Move("Walk", Walk); Move("Run", Run);
             Tab("Reactions"); Light(); Move("Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Move("Crushing blow", () => Crushing(false)); Move("Interrupt", () => Crushing(true)); Move("Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));

@@ -92,6 +92,9 @@ public class HealerBody
     int floorAt = -9; float floorTime = -9; bool hadAt; Vector3 floorFist, floorWay, hadFist, hadWay, fromFist, fromWay;          // where the staff was in the picture before, against her place, and where this picture's pose has it
     const float Beside = .24f, Above = .04f;          // metres from her shoulder to the staff on the floor, and from the floor to the middle of the shaft in her fingers
 
+    /// <summary>A body that brings the bone of a staff is hers, whatever she wears.</summary>
+    public static bool Fits(Component body) { foreach (var t in body.GetComponentsInChildren<Transform>(true)) if (t.name == "Staff") return true; return false; }
+
     public HealerBody(Animator body, Poser poser)
     {
         this.poser = poser; root = body.transform; cloth = body.GetComponent<Cloth>();
@@ -201,7 +204,7 @@ public class HealerBody
         var fist = Palm(first); float raise = Mathf.Max(0, root.position.y + .02f - (fist.y - way.y * Foot * scale)) / Mathf.Max(.3f, way.y); raise = slid_ = Mathf.Max(raise, slid_ - Slides * since); var at = fist + way * raise;          // a staff that would go into the floor slides up in her fist, and gently down again
         holds = first; var turnStaff = Quaternion.LookRotation(way, near) * Quaternion.Inverse(Quaternion.LookRotation(root.forward, up)) * root.rotation * staffRest; inHand = hand[first].InverseTransformPoint(at); turnHand = Quaternion.Inverse(hand[first].rotation) * turnStaff; put = true;
 
-        float grip = both_ = p.both * holding, gathers = p.hold * (1 - Mathf.Clamp01(grip * 4));          // the hand that is on the staff, or on its way there, lets go of the robe
+        float grip = both_ = p.both * holding, gathers = cloth && cloth.Robe ? p.hold * (1 - Mathf.Clamp01(grip * 4)) : 0;          // the hand that is on the staff, or on its way there, lets go of the robe
         var to = Vector3.zero;
         if (grip > 0)
         {

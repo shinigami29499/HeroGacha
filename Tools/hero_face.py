@@ -14,8 +14,8 @@ def slim(cheek=.045, jaw=.125):
         ear = step(-.025, .025, p.y) * step(.078, .104, abs(p.x)); t = step(1.520, 1.440, p.z) * (1 - ear); d = back @ Vector((-p.x * (cheek * step(1.560, 1.500, p.z) * (1 - ear) + jaw * t), .004 * t * step(.03, .0, p.y), 0))
         for k in keys: k.data[i].co += d
         face.data.vertices[i].co = keys[0].data[i].co
-def large_eyes(grow=1.15, nearer=.0030, tall=None):
-    """Eyes a little larger and closer together (design lead, 29 December 2026, after her face cards). Whites, iris, lids, lashes and the skin round them slide along the curve of the face, in the face and in every expression. tall: the height by itself, for calmer eyes; the iris stays round."""
+def large_eyes(grow=1.15, nearer=.0030, tall=None, iris_=1):
+    """Eyes a little larger and closer together (design lead, 29 December 2026, after her face cards). Whites, iris, lids, lashes and the skin round them slide along the curve of the face, in the face and in every expression. tall: the height by itself, for calmer eyes; the iris stays round. iris_: the iris by itself, so that less white shows round it."""
     tall = tall or grow; m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
     of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}
     ring_ = [at[i] for i in of("EyeIris")]; ex, ez = float(np.mean([abs(p.x) for p in ring_])), float(np.mean([p.z for p in ring_]))
@@ -28,8 +28,23 @@ def large_eyes(grow=1.15, nearer=.0030, tall=None):
         x, z = math.copysign(ex + dx * (1 + (wide - 1) * t) - nearer * t, p.x), ez + dz * (1 + (tall - 1) * t); return Vector((x, p.y + deep(x, z) - deep(p.x, p.z), z))
     for k in keys:
         for i, q in enumerate(k.data): q.co = back @ moved(m @ q.co, tall if i in iris else grow)
+        if iris_ != 1:
+            for i in iris: p = m @ k.data[i].co; x, z = math.copysign(ex - nearer + (abs(p.x) - ex + nearer) * iris_, p.x), ez + (p.z - ez) * iris_; k.data[i].co = back @ Vector((x, p.y + deep(x, z) - deep(p.x, p.z), z))
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
     print("EYES at %.4f %.4f from %d places of skin" % (ex, ez, len(near)))
+def lift_corners(up=.0018, reach=.026):
+    """The outer corners of the eyes a little higher (owner, 29 December 2026, four pictures of Lin): lids, lashes, whites and the skin round them rise towards the outer end, the inner half stays. In the face and in every expression. up: metres at the outer corner; reach: from the middle of the iris to the outer corner."""
+    m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = [m @ k.co for k in keys[0].data]
+    of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}
+    ring_ = [at[i] for i in of("EyeIris")]; ex, ez = float(np.mean([abs(p.x) for p in ring_])), float(np.mean([p.z for p in ring_])); iris = of("EyeIris") | of("EyeHighlight")
+    for i, p in enumerate(at):
+        if i in iris or p.y > -.02: continue
+        out = (abs(p.x) - ex) / reach; t = step(0, 1, out) * step(1.9, 1.2, out) * step(.034, .016, abs(p.z - ez))
+        if t <= 0: continue
+        d = back @ Vector((0, 0, up * t))
+        for k in keys: k.data[i].co += d
+        face.data.vertices[i].co = keys[0].data[i].co
+    print("CORNERS up %.4f at %.4f %.4f" % (up, ex, ez))
 def lift_brows(up=.003, stern=.16):
     """Brows a little higher, clear of a larger lid, with the inner end lower for a stern look; in the face and in every expression."""
     m, back = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks
@@ -54,7 +69,7 @@ def own_face():
     import shutil
     own = os.path.join(os.path.dirname(here), "Assets", globals().get("ASSETS", MARK)); names_ = dict(l.split("=") for l in open(os.path.join(folder, "materials.txt"), encoding="utf-8").read().split("\n") if "=" in l)
     for m in face.data.materials:
-        file = next((v for k, v in names_.items() if m.name.startswith(k)), None); path = os.path.join(own, file or "none")
+        file = next((v for k, v in names_.items() if m.name.startswith(k)), None); path = os.path.join(own, file or "none"); draft = os.path.join(os.environ.get("PICTURES", "none"), os.path.basename(own), file or "none"); path = draft if os.path.exists(draft) else path          # PICTURES: a folder with pictures that are not accepted yet, <folder>/Design/picture3.png
         if not os.path.exists(path): continue
         if os.path.abspath(folder) != os.path.abspath(own): shutil.copy2(path, os.path.join(folder, file))
         for n in m.node_tree.nodes:
@@ -66,3 +81,37 @@ def reach(**way):
         k, part = n.split("_"); x = Vector(x).normalized(); t = Vector(t); t = (t - x * t.dot(x)).normalized(); X = x if k == "L" else -x; Y = -t; r = Matrix((X, Y, X.cross(Y))).transposed()
         up = {"LowerArm": "UpperArm", "Hand": "LowerArm"}.get(part); above = seen_.get(f"{k}_{up}", RIGHT); seen_[n] = r; p[f"J_Bip_{n}"] = above.inverted() @ r
     return p
+JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0115, .0190, .0280, .0475, .0635, .0725, .0790, .0860, .0898, .095, .097))          # the edge of the face in the owner's drawing (30 December 2026, lower row of owner-correction.webp): height from the chin (0) to the eyes (1), half the width in metres of the grown face
+def card_map(at, skin, iris, mouth_, chin=.0105, open_=.72, wide=.88, tilt=.17, iris_=.93, brow=.0085, stern=.16, thick=1.5, flat=.45, back_=.0030, muzzle=.0085):
+    """Lin's face: narrow angular eyes and low sharp brows after her card, jaw and nose after the owner's drawing over the model (30 December 2026: a round, smooth jaw and no point, the chin higher so that the neck shows, a small simple nose). Gives a function from places to places for card_face() and Tools/drafts/face.py; metres of the grown face, she looks to -y.
+    chin: the chin goes up by this, the mouth stays; the outline from the front follows JAW_LINE; open_, wide: height and width of the eyes; tilt: outer corners up; iris_: size of the iris; brow, stern: brows down, their inner ends more; thick: height of the brows; flat: the tip of the nose goes back by this part of what it stands out; back_: the tip of the chin back by this; muzzle: what stands out beside the mouth and over the chin back by this."""
+    at = np.asarray(at, float); ex, ez = float(np.abs(at[iris, 0]).mean()), float(at[iris, 2].mean()); low = float(at[skin, 2].min()); H = ez - low; ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); hill = lambda x, mid, w: np.exp(-((x - mid) / w) ** 2)
+    raised = lambda z, y, a: z + chin * ease(.46, .04, (z - low) / H) * ease(.07, .0, y) * (1 - .6 * ease(.018, .070, a)); high = lambda z: (z - low - chin) / (H - chin)
+    q = at[skin]; h_, a_ = high(raised(q[:, 2], q[:, 1], np.abs(q[:, 0]))), np.abs(q[:, 0]); jaw = (q[:, 1] < .05) & (a_ < .104); steps = np.linspace(0, .92, 24); own = np.array([a_[jaw & (np.abs(h_ - h) < .045)].max() for h in steps])
+    for _ in range(3): own[1:-1] = (own[:-2] + 2 * own[1:-1] + own[2:]) / 4
+    want = np.interp(steps, *JAW_LINE) / own; print("JAW from", own[::4].round(3), "times", want[::4].round(2))
+    def moved(p, eye=(), lines=()):
+        p = np.array(p, float); x, y, z = p[:, 0].copy(), p[:, 1].copy(), p[:, 2].copy(); s = np.sign(x); a = np.abs(x); special = np.zeros(len(p), bool); special[list(lines)] = True; round_ = np.zeros(len(p), bool); round_[list(eye)] = True; front = ease(.080, .045, y)
+        # eyes: lower and a little longer, the outer end up; the iris stays round
+        dx, dz = a - ex, z - ez; t = ease(1.75, .85, np.hypot(dx / .032, dz / .028)) * ease(.0, -.035, y) * ease(.004, .016, a) * ~special
+        lid = np.where(dz > 0, open_ - .04, open_ + .06); nx = np.where(round_, dx * iris_, dx * (1 + (wide - 1) * t)); nz = np.where(round_, dz * iris_, dz * (1 + (lid - 1) * t) + tilt * np.clip(dx, -.016, .026) * t)
+        a2, z2 = ex + nx, ez + nz; a2 = np.where(a < .004, a, a2)
+        # brows: down to the eye, the inner end lower
+        if special.any(): fit = np.polyfit(a[special], z[special], 2); z = np.where(special, np.polyval(fit, a) + (z - np.polyval(fit, a)) * thick, z)
+        z2 = np.where(special, z - brow + stern * np.clip(a - ex, -.026, .020), z2); y2 = y - np.where(special, .0008, 0)
+        # the chin up, and the outline on the line of the owner; what lies in the middle moves less than the edge
+        z2 = np.where(special, z2, z2 + raised(z, y, a) - z); h = high(raised(z, y, a)); edge = np.interp(h, steps, own)
+        a2 = a2 * (1 + (np.interp(h, steps, want) - 1) * front * ease(.112, .100, a) * ease(.90, .55, h) * (.25 + .75 * np.clip(a / edge, 0, 1) ** 1.5) * ~special)
+        # the nose: a small tip without a ridge
+        nose = hill((z - low) / H, .52, .11) * hill(a, 0, .011) * ease(-.05, -.08, y) * ~special; y2 = y2 + flat * .0085 * nose + (back_ * hill(h, .06, .16) * hill(a, 0, .030) + muzzle * hill(h, .36, .15) * hill(a, .042, .022)) * front * ~special
+        return np.stack([s * a2, y2, z2], 1)
+    return moved
+def card_face(**way):
+    """Shapes the finished face by card_map(), in the face itself and in every expression. Call it last, after full_jaw()."""
+    of = lambda part: sorted({i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}); m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks
+    small = HEADSIZE; mid = np.array([0, .02, 1.432]); grown = lambda k: mid + (np.array([m @ q.co for q in k.data]) - mid) / small
+    move = card_map(grown(keys[0]), of("_Face_00_SKIN"), of("EyeIris"), of("FaceMouth"), **way); eye, lines = of("EyeIris") + of("EyeHighlight"), of("FaceBrow")
+    for k in keys:
+        for q, p in zip(k.data, mid + (move(grown(k), eye, lines) - mid) * small): q.co = back @ Vector(p)
+    for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
+    print("CARD FACE shaped, %d corners" % len(face.data.vertices))
