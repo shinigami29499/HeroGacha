@@ -82,9 +82,9 @@ public partial class Hud
         var (most, some) = Elements.Of(fight);
         void Chip(Made foe)
         {
-            int sign = Elements.Sign(hero, foe); if (sign == 0) return; var look = Look(foe); string edge = Edge_(sign); float w = Wide(edge, 30), all = w + 58;
+            int sign = Elements.Sign(hero, foe); if (sign == 0) return; var look = Look(foe); string edge = Edge_(sign); float w = Wide(edge, 30), all = w + 48;
             var r = At(card, x, y, all, 46); Flat(r, A(Night, .86f)).Round(12); if (sign > 0) Flat(At(r, 0, 0, all, 46), Gold).Round(12).Line(2);
-            Word(At(r, 10, 0, w + 4, 46), edge, 30, sign > 0 ? Gold : Weaker, thick: true); Sign(At(r, w + 18, 8, 30, 30), look.sign, look.tone); x += all + 10;
+            Word(At(r, 10, 0, w + 4, 46), edge, 30, sign > 0 ? Gold : Weaker, thick: true); Sign(At(r, w + 14, 9, 28, 28), look.sign, look.tone); x += all + 8;
         }
         Chip(most); if (some != most) Chip(some);
     }
