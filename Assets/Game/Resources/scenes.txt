@@ -168,9 +168,9 @@ Lielle (sad): Far too well.
 [before]
 Celestia (worried): Silver again! And so many of them.
 Lin (angry): Stay by me. Both of you.
-Lielle (sad): Lin. Whatever happens now... keep your eyes open.
-Celestia (surprised): What does she mean?
-! Argenmere has come for the priestess. Someone has shown them the way.
+Lielle (sly): Old friends of yours? How very popular you are.
+Celestia (worried): Stay together. Please, stay together.
+! The Bright Guard again. This time it has not stopped to talk.
 [after]
 Lin (angry): Celestia! CELESTIA!
 > Only the banner answers, stirring in the mud.

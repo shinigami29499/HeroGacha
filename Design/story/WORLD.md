@@ -262,7 +262,7 @@ To those who meet her she is all sweetness and innocence, with a smile that neve
 
 Then Nashira, who had become her partner, betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still. But something older lies beneath it, and it is kind.
 
-Now the Silver Kingdom has given her an errand: to join the little company that walks under the yellow banner, to be loved there, and to bring its priestess home to Argenmere. She is very good at being loved.
+Now she has come out of the Silver Kingdom with a mission, and has joined the little company that walks under the yellow banner by pretending to be somebody she is not. What her mission is, nobody knows.
 
 Water is her element, and a single rapier is her blade: slender, silent and very sharp.
 

@@ -26,7 +26,7 @@ The numbers of chapters in this table are the numbers of the fights (`STORYMODE.
 | 9 | Celestia walks an old road of seven temple courts and lights a lantern in each, so that her goddess can find the way home | All chapters | The scenes need another reason to travel |
 | 10 | The enemies are called **the Unquiet**. They woke when magic did, and they come to put out its light | The "!" line of every chapter, and fights 1, 2, 4, 6 and 8 | Another name goes in; the scenes stay |
 | 11 | Taken back on 29 December 2026: the first human awakened in the fourth court. The owner drafts that story, so no scene speaks of it any more | Nowhere | Nothing |
-| 12 | Someone has paid Lielle for Celestia's life. She has not done it and has not given it up. What she chooses, and who paid, are the owner's to decide | The last line of 3 and 6, both scenes of 7 | Those lines; the rest stands |
+| 12 | No longer holds. Lielle's mission is unknown (owner, 30 December 2026: "lielle's mission is unknow") | | |
 | 13 | Lielle says that her father taught her the sword. It is one of her lies: the palace did | Chapter 3 | One line |
 | 14 | The Unquiet take Lielle for one of their own, because of the dark that grows in her | Chapter 7, first scene | Its "!" line and two spoken lines |
 | 15 | The lamp in the window: see 73 | Chapter 6, second scene | Six lines |
@@ -202,7 +202,7 @@ The owner's own: `OWNER.md`, "Lore update". The twelve chapters, their scenes an
 | 106 | Small Celestia holds a stick like a staff, and her hands already glow | Not so | Chapter 7 |
 | 107 | Celestia takes Lin for the goddess returned, and Lin says she is not | Celestia does not say it aloud | Chapters 7 and 8, "The first dawn", Celestia's page |
 | 108 | Yellow Kingdom is Orisande with a yellow banner, Silver is Argenmere; the lord who left his crown stays | Other names | "Orisande" |
-| 109 | Argenmere attacks because it does not care for so much hope on its border, and later sends Lielle to bring Celestia in | Another motive; the owner's | Chapters 8 and 10, Lielle's long version |
+| 109 | Argenmere attacks because it does not care for so much hope on its border | Another motive | Chapter 8 |
 | 110 | Lielle pretends she was robbed and has no boots; she straightens a blanket | Another way in | Chapter 10 |
 | 111 | At the end Lin is held by a wall of shields, ties the banner round her arm and follows; her own trail leads the other way | The owner says what she was torn between | Chapter 12 |
 | 112 | Lin's teacher may be two days down the other road. Who he is stays untold | No trail | Chapter 12, two lines |

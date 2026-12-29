@@ -137,4 +137,4 @@ I found nothing in Lin's, Celestia's or Lielle's background that contradicts the
 - **53. Lin never kills, yet the fights end with enemies down.** Mended in words; the pictures have to show them getting away (`STORYMODE.md`).
 - **54. Why did the man in the grey coat leave, and who is he?** Left open for the owner. He knew that he had one day left.
 - **55. Why did Celestia, saved as a child, only now set out?** She is grown when the wars begin; before that she was learning.
-- **56. Lielle was Nashira's pupil and was betrayed (older word); now she has a mission from Argenmere.** Both hold if the mission comes after the betrayal, and she takes orders from the court. Who gives the order is not said.
+- **56. Lielle was Nashira's pupil and was betrayed; now she has a mission.** **Her mission is unknown** (owner: "lielle's mission is unknow"), so no text says what it is, who gave it or why. This also sets aside numbers 10, 24 and 28 on who paid for Celestia's life.

@@ -1,6 +1,10 @@
 # Names
 
-## The game: Afterquiet
+## The game: Gloamfire
+
+**Gloamfire**, since 30 December 2026: the owner chose "Pick a new one", and the story lead picked. It puts the two things the story begins with side by side: the Gloam, which come for every light, and the first flame, which woke Lin. It is one word, easy to say (GLOHM-fire), and gives nothing away. One web search the same day found no game of this title; the nearest are *Gloamfall* and *Gloamwood*. No trademark or store search was done. Only the shown name changes: never the Android package id or the signing.
+
+## The earlier name: Afterquiet
 
 Owner, 28 December 2026: "base on our story. plz rename that game". **Afterquiet** is the coordinator's pick. The owner has not yet said yes or no to it.
 

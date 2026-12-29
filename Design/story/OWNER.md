@@ -275,6 +275,6 @@ Read by the story lead, open to the owner's change (details: `OURS.md`, 97 to 11
 - This is taken to be **the first chapters the owner said they would draft** (100 years ago, the first human who awakens): Lin is that first human.
 - "cult of holy godes" is read as the cult of the holy goddess, the same cult that took Lin. It uses the goddess's name; it is not Celestia's Holy Council.
 - "yellow kindom" is Orisande, Celestia's land; "silve kindom" is Argenmere.
-- "lielle from silver kingdom pretened got the mission. pretended to join": Lielle is given the mission to bring Celestia in, and joins her company under false colours.
+- "lielle from silver kingdom pretened got the mission. pretended to join": Lielle comes from Argenmere with a mission and joins under false colours. **What the mission is, is unknown** (owner, 30 December 2026, of our first reading: "lielle's mission is unknow"). No text says or implies it.
 - "after ward , she can't decide waht to do. but realize celes he firne dneed her more. go after llile": "she" is Lin, who is held back, is torn, and then goes after Lielle for the sake of Celestia, her friend.
 - "Lin never kill" holds in every text.

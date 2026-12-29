@@ -2,6 +2,11 @@
 
 Held by: Claude session "Story lead", since 29 December 2026, 21:40, from nobody (the Orca story lead wrapped up in the evening, when the owner moved the work to Claude). Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. Branch `claude/story-lead-5-166120`, cut from `claude/story-lead-2-d89135`; the newest commit of text before the takeover is `b05276e1`. No worker, program or monitor is running.
 
+## Lielle's mission and the game's name (30 December 2026)
+
+- [x] The owner: "lielle's mission is unknow". Taken out of chapters 10 and 12, Lielle's long version, `OWNER.md`, `OURS.md`, `HOLES.md`. **Never write what it is.**
+- [x] The game is **Gloamfire** (`NAMES.md`). The name in code and screens is for Interface, the UI writer and Release.
+
 ## The silver soldiers (30 December 2026)
 
 - [x] Named for the Soldiers lead: the Bright Guard (Mirror Shield, Lake Spear, Silver Captain); `ENEMIES.md` corrected, the Old Watch retired. Chapters 8 and 12 only; none of the old eight.
