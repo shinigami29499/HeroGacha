@@ -123,4 +123,6 @@ All 21 teams of five out of the seven heroes, on AUTO, in chapters 4, 5, 7 and 8
 
 The span from the best to the weakest went from 32 to 13 points. Mixed teams now win 84 % of these fights, before 72 %.
 
+The starting team (four Lins and Celestia, AUTO, 48 fights each at the level of the chapter) wins chapter 2 in 98 %, 3 in 69, 4 in 54, 5 in 38, 6 in 62, 7 in 60 and 8 in 50 %. That is a little lower than before (`CHAPTERS.md`). Chapter 5 is its hardest on purpose: water beats Lin's fire there, and mixed teams win it in 77 % one level lower.
+
 What was learned: more damage hardly helps a hero in the front (a quarter more for Isveig changed nothing that could be measured). What the whole team feels does.
