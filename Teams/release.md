@@ -36,6 +36,12 @@ Built in `14743f51` on `claude/release-lead-5-bbf89b` (not in `main`): `WindowsU
 
 **Motion's turn is now `dce2598a`** (`claude/motion-lead-5-a86726`, holds `main` `a0a299bb`): crushing blow, victory poses, Celestia's robe in falls and her shot, Lin's stance and attacks. The 2 s and camera at a fight's end need Fight's `c19a6896` (WIP, not compiled, not in `dce2598a`). **Before it ships:** `HeadAt` .595 is for Celestia's new card body; if that body is not in the same build, revert `98cfce4b` (back to .539). The new body (`930a5f95`) is held back, so today it must be reverted. Known `WRONG`: Lielle's head tilt 3.2 degrees.
 
+## One combined turn (coordinator's decision, 29 December, late; owner: "I feel like we moving so slow. any way to speed thing up?")
+
+- Every ready team branch (Fight, Motion, VFX, Interface, Sound, Design art, Windows updates) is joined into one, compiled once, checked and filmed once; each lead gets its pictures. It replaces the separate turns and their order below. Release what passes at once.
+- Offline compiles and simulator runs no longer wait for `heavy.lock` when 4 GB of memory or more is free. The lock stays for Unity, Blender, the graphics card and builds.
+- Asked all leads for their ready commit and shortest check list. Waiting: their answers and the end of VFX's running turn.
+
 ## Queue for the Unity window (29 December, 21:30)
 
 | # | Team | Commit | Checks | State |
