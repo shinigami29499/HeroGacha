@@ -36,27 +36,27 @@ Sizes named further down were written for a sheet 1080 high. They are units now:
 
 Owner, with three pictures of the hero page from the phone: "Also diff postion see?".
 
-- **One rule for every hero on every page:** the eyes at 330 of 1080, the head 270 high, the face at the same spot, cut by the lower edge. In code `EyeLine`, `HeadHigh`, `Hung` and `Staged` in `Assets/Game/HudBook.cs`. The story scene uses the same measures with its own two places.
-- **Until then no cut-out is shown** (owner, 29 December: "Art card look bad whn cut out to plcae in hero  heroes"). The whole card picture stands at the edge of the page, as high as the page, and fades into it at its inner side: hero page, chapters, result, story scene. In the scene Lin has the left side; at the right stands whoever of Lielle and Celestia spoke last. `Standing` in `HudBook.cs` switches between the two.
-- **New drawings are on the way** (design lead, 29 December): whole figures from hair to boots without effects, on one canvas of 1100 x 2300, middle between the eyes at x 550, y 332, head 270 high, the same for every hero. When they are in `Cards/<hero>/stand.png`: one line in `Measures` for everybody, take out the fade for Celestia in `Staged`, set `Standing = true`, look at every page. The same place on every card: 720 x 1008, eyes at x 360, y 264, head 214 (`Design/cards/RULE.md`).
-- **Each drawing is measured once** (`Measures`: size, middle between the eyes, height of the head). A new hero needs a line there and no place of her own.
+- **The card pictures fill their frames, and no standing cut-outs are made** (owner, 29 December, evening: "Whole stamind figurre is forr what. I only need the art to fit the frame . Nothing more"). Hero page and recruiting: 48 % of the glass wide, cut at the foot. Chapters and result: the whole card, as high as the page, fading into it at its inner side. `Staged` in `Assets/Game/HudBook.cs`.
 - **Nothing lies over her:** no name panel, no line of speech, no buttons over her head. On the hero page all of that stands at the right: name with element and class, title, what she does, what she says behind a short orange line, then the numbers and skills.
 - **No slabs and no large ring lines behind her.** The ground alone carries her colour. A chapter without a hero shows only its number.
 - "Level up" is the main button of the hero page and has its size.
 - All three laid over each other: `D:/AnimeArt/HeroGacha/interface/small/heroes-overlaid.jpg`.
+
+## Settings (owner, 29 December 2026: "Setting ui is bad")
+
+Three groups at the left, one panel at the right. A row is a name at the left and its control at the right: a switch, a rail, or choices side by side in one groove with the chosen one orange. No setting has a box of its own. Figures for us (the frame times) are not shown to the player; a tap on the name "Frame rate" shows them.
 
 ## The story scene (owner, 29 December 2026)
 
 Owner: "Ex the story chat ui not very emersive". One is in the scene now, not in front of a chat over a fight. Code: `Assets/Game/HudScene.cs`.
 
 - **The place fills the glass.** It is a little larger than the glass and moves slowly to the side of whoever speaks. Nothing moves while the player reads.
-- **The heroes stand large,** heads equally big, cut by the lower edge. Who speaks is lit and comes 3 % closer; who listens is dimmed and cooler, never grey. On narrow glass three heroes stand smaller.
-- **Entrances:** a hero comes softly from her own side in 0.7 s. In the very first scene Lin comes in with her first words, because she only passes by.
-- **No box.** The name is small, in the hero's colour, with a short orange line below; the words stand on a soft dark that begins at the hips. The small orange square says that the line is whole.
-- **What nobody says** (the lines with "!" and ">"): the heroes go, the place grows dark, the words come alone.
+- **The speaker is a face card** (owner, 29 December, evening: "Throw in the face card better, u csn create diff emotion if needd"): square, 520 units, at the left of the words, with an edge in the hero's colour, always at the same place. The face follows the mood that the story lead has written behind the name in `scenes.txt`. It changes softly in 0.22 s; another speaker comes in from the side in half a second.
+- **No box** round the words. The name stands above them in the hero's colour, with a short orange line below. The small orange square says that the line is whole.
+- **What nobody says** (the lines with "!" and ">"): the card goes, the place grows dark, the words come alone.
 - **Tap anywhere** for the whole line and then the next. "Skip" is a plain word at the upper right, not on the last line. No part of the fight is seen.
 - **The result and the title stand in the same place:** no paper, no white board; the words on a soft dark, the hero cut out in front (dimmed after a lost fight). `Behind_` in the code draws the place for all three.
-- The order of the heroes, Lielle's step in front of Celestia and all words are the story lead's (`Design/story/STORYMODE.md`).
+- All words and moods are the story lead's (`Design/story/STORYMODE.md`).
 
 **Art that is needed (design lead), most important first:**
 1. Done: the painted temple court with lanterns (design lead, `Places/court.png`, 2048 x 944). The scene and the result stand in it, the title keeps the view of the home screen.

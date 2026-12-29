@@ -199,34 +199,21 @@ public partial class Hud
         float takes = k.health * grown / Mathf.Max(.05f, k.soak * (1 - k.evade) * (1 - k.block * .5f)), deals = (k.Far ? k.shot : 13.5f * k.blow) * grown / k.interval * (1 + k.often * (k.times - 1)); return Mathf.Round(Mathf.Sqrt(takes * deals) * 10 * Mathf.Max(1, k.healing));
     }
 
-    /// <summary>The drawing "stand" of each hero, measured in its own points: its size, the middle between the eyes from its upper left corner, and how high the head is (hair to chin, evened out for a head that looks up or down). A new hero needs a line here.</summary>
-    static (Vector2 size, Vector2 eyes, float head) Measures(string hero) => hero == "Celestia" ? (new(864, 1210), new(420, 284), 250) : hero == "Lielle" ? (new(1024, 2048), new(496, 199), 285) : (new(1024, 1188), new(433, 200), 290);
-    /// <summary>One rule for every hero on every page (owner, 29 December 2026: "Also diff postion see?"): the eyes at this height and the head this high, on a sheet 1080 high.</summary>
-    const float EyeLine = 330, HeadHigh = 270;
-    /// <summary>A box for the drawing of a hero that hangs on the middle between the eyes: its place is where the eyes are, its scale the size of the head.</summary>
-    static RectTransform Hung(RectTransform on, string hero, float x, float eyes, float head, bool turned = false)
-    {
-        var (size, at, own) = Measures(hero); float side = at.x / size.x; var r = Box(on, Corner, x, -eyes, size.x, size.y, new Vector2(turned ? 1 - side : side, 1 - at.y / size.y)); r.localScale = Vector3.one * (head / own); return r;
-    }
-    /// <summary>Whether the heroes stand free, cut out. Off until the design lead's own standing drawings are there (owner, 29 December 2026: "Art card look bad whn cut out"): until then the whole card picture stands at the edge of the page, as high as the page, and fades into it at its inner side.</summary>
-    static readonly bool Standing = false;
     const float PanelHigh = 1080, PanelWide = PanelHigh * 5 / 7;
     /// <summary>The colour of such a card, and which side is the outer one. Its inner side always ends in nothing.</summary>
     static void Tint(Slab s, Color c, bool left) { if (left) { s.color = c; s.Far(A(c, 0)).Ramp(.55f, 1); } else { s.color = A(c, 0); s.Far(c).Ramp(0, .45f); } s.free = true; }
-    /// <summary>The hero cut out, large, cut by the lower edge of the page. eyes: how far from the left, on a sheet 1080 high. A class without a drawing of its own shows the old face.</summary>
-    Slab Staged(RectTransform all, string page, Kit k, float eyes, float wide = 0) => Staged(all, page, k.hero, k.art != null ? File(k, "stand") : null, eyes, wide);
+    /// <summary>The card of the hero, as high as the page. eyes: how far from the left, on a sheet 1080 high. A class without a drawing of its own shows the old face.</summary>
+    Slab Staged(RectTransform all, string page, Kit k, float eyes, float wide = 0) => Staged(all, page, k.hero, k.art != null ? File(k, "portrait") : null, eyes, wide);
     /// <summary>The same for a hero who may have no class yet: the name and the drawing, null for none. wide: the card fills so many units from the edge of the glass and is cut at its foot, 0: the whole card is seen.</summary>
     Slab Staged(RectTransform all, string page, string hero, string file, float eyes, float wide = 0)
     {
-        if (!Standing && file != null)
+        if (file != null)
         {
             // At the edge of the glass, also where the page itself is a board in its middle.
             bool board = all.parent != pages; var place = Painted(board ? all.parent : all, 0); if (board) place.SetSiblingIndex(1); float broad = Mathf.Max(PanelWide, wide * Size); var card = At(place, 0, 0, broad, PanelHigh); var whole = Draw(card, null, new Rect(0, 0, 1, 1), Color.white); Tint(whole, Color.white, true); if (wide > 0) whole.Ramp(.84f, 1);
-            larges.Add(new Large { page = page, on = whole, file = file.Replace("/stand", "/portrait"), part = whole.part, window = broad / PanelHigh, old = () => OldFace(0, broad / PanelHigh) }); Slide(card, -70); Alive.Make(whole, .010f, Vector2.zero, 5.5f); return whole;
+            larges.Add(new Large { page = page, on = whole, file = file, part = whole.part, window = broad / PanelHigh, old = () => OldFace(0, broad / PanelHigh) }); Slide(card, -70); Alive.Make(whole, .010f, Vector2.zero, 5.5f); return whole;
         }
-        var on = Painted(all, 0); var figure = file != null ? Hung(on, hero, eyes, EyeLine, HeadHigh) : At(on, eyes - 295, 130, 590, 826); var size = figure.sizeDelta;
-        var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); if (hero == "Celestia") { drawn.color = A(Color.white, 0); drawn.Far(Color.white).Ramp(0, .07f).free = true; }          // her drawing is cut off at the left: the edge would show
-        larges.Add(new Large { page = page, on = drawn, file = file, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); Alive.Make(drawn, .006f, Vector2.zero, 5.5f); return drawn;
+        var figure = At(Painted(all, 0), eyes - 295, 130, 590, 826); var drawn = Draw(figure, OldFace(0, 590f / 826), Color.white); Slide(figure, -70); return drawn;
     }
 
     /// <summary>Metres a second on the way outside of combat, as the fight does it (Locks.cs).</summary>
