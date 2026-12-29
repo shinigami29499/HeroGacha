@@ -105,13 +105,17 @@ public static class Beds
 /// <summary>The music: which piece plays where, and how loud. The pieces are played by Tools/music.py from the scores in Design/sound/music; Music.cs plays them in the game.</summary>
 public static class Songs
 {
-    public static readonly string[] Names = { "Home", "FightLow", "FightFull" };
+    public static readonly string[] Names = { "HomeBed", "HomeTune", "FightLow", "FightFull", "Giant" };
     /// <summary>Loudness at the full volume. The fight stays about 11 dB under its file at the first volume, so that no blow is hidden (Tools/hear.py mask).</summary>
-    public static readonly float[] Full = { .75f, .4f, .4f };
+    public static readonly float[] Full = { .75f, .75f, .4f, .4f, .42f };
     /// <summary>Seconds until a piece or a layer is there, and until it is gone.</summary>
     public const float Comes = 1.5f, Goes = 2.5f;
-    /// <summary>The first name of the next piece: the two layers of the fight are one piece.</summary>
-    public static int After(int first) => first == 0 ? 1 : Names.Length;
-    /// <summary>0 to 1. fighting: a round is at work; over: the fight has ended and its last phrase plays.</summary>
-    public static float Loud(int song, Beds.Place place, bool fighting, bool over) => song == 0 ? place == Beds.Place.Home ? 1 : place == Beds.Place.Talk ? .75f : 0 : place != Beds.Place.Fight || over ? 0 : song == 1 || fighting ? 1 : 0;
+    /// <summary>The first name of the next piece. Home and the fight have two layers each, the giant one.</summary>
+    public static int After(int first) => first == 0 ? 2 : first == 2 ? 4 : Names.Length;
+    /// <summary>0 to 1. fighting: a round is at work; giant: it is the round of a giant; over: the fight has ended and its last phrase plays.</summary>
+    public static float Loud(int song, Beds.Place place, bool fighting, bool giant, bool over)
+    {
+        if (place != Beds.Place.Fight) return song == 0 || song == 1 && place == Beds.Place.Home ? 1 : 0;          // under a story talk only the bed, without the tune
+        bool great = fighting && giant; return over || song < 2 ? 0 : song == 4 ? great ? 1 : 0 : great ? 0 : song == 2 || fighting ? 1 : 0;
+    }
 }

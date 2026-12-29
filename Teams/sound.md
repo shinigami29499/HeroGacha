@@ -10,24 +10,24 @@ Brief: `D:/AnimeArt/HeroGacha/work/briefs/sound-lead-1.md`. Branch `claude/sound
   2. [x] Measuring: `Tools/hear.py`
   3. [x] Sketches of the home theme and one fight theme
   4. [x] First round of effects, worst first (all blows, the bells, seven new cuts)
-  5. [x] Music player in the game, home and fight. [ ] Its run in Unity
-  6. [ ] A piece for giants; the story talk without its melody; second round of effects after the owner's word
-- **Result:** both clips are on the owner's Drive (`listen/music-first-sketches-2026-12-29.mp4`, `listen/effects-old-then-new-2026-12-29.mp4`). Passed: compile, simulator build, `run.sh cues 6` (all of it read), comments, loop seams, loudness. **Not run in Unity, not on a phone, heard by nobody.**
-- **Next step:** when the Interface lead sends the commit that passed: merge it here, `Tools/compile.sh`, `Tools/sim/run.sh build`, `run.sh cues 6`, then join the queue for Unity. To check there: no error at import, music on title and home, change to the fight, the full layer comes with the round, silence at the end of the fight and then the phrase, return home; whether both layers of the fight stay together over several loops; what the music adds to the APK.
+  5. [x] Music player in the game: home, story talk, fight, giant. [ ] Its run in Unity
+  6. [ ] Second round of effects and music after the owner's word
+- **Result:** two clips are on the owner's Drive (`listen/music-first-sketches-2026-12-29.mp4`, `listen/effects-old-then-new-2026-12-29.mp4`), and a third one, `listen/music-giant-and-story-2026-12-29.mp4`. Passed: compile, simulator build, `run.sh cues 6` (all of it read), comments, loop seams, loudness. **Not run in Unity, not on a phone, heard by nobody.**
+- **Next step:** when the Interface lead sends the commit that passed: merge it here together with the settings row for the music (`claude/interface-music-row`, only after the Interface lead has sent the commit that compiles), `Tools/compile.sh`, `Tools/sim/run.sh build`, `run.sh cues 6`, then join the queue for Unity. To check there: no error at import, music on title and home, change to the fight, the full layer comes with the round, the giant's piece in the round of a giant, only the bed under a story talk, silence at the end of the fight and then the phrase, return home; whether both layers of the fight stay together over several loops; what the music adds to the APK.
 
 ## How to make it again
 
 Python for all of it: `D:/AnimeArt/HeroGacha/sound/measure/env/Scripts/python.exe` (numpy, scipy, soundfile, pyloudnorm, matplotlib, pillow).
 
 - Effects: `Tools/sounds.py cut D:/AnimeArt/HeroGacha/sound/picked [<sound>...]`, about 25 s for all.
-- Music: `Tools/music.py play home` and `play fight`, about 40 s each, to `D:/AnimeArt/HeroGacha/sound/music`; then `ffmpeg -i <wav> -c:a libvorbis -q:a 7` to `Assets/Sounds/Resources/Music` (`home` = `Home`, `fight-low` = `FightLow`, `fight-full` = `FightFull`). After new instruments: `music.py tune` once.
+- Music: `Tools/music.py play home`, `play fight` and `play giant`, about 40 s each, to `D:/AnimeArt/HeroGacha/sound/music`; then `ffmpeg -i <wav> -c:a libvorbis -q:a 6` to `Assets/Sounds/Resources/Music` (`home-bed` = `HomeBed`, `home-tune` = `HomeTune`, `giant` = `Giant`, `fight-low` = `FightLow`, `fight-full` = `FightFull`). After new instruments: `music.py tune` once.
 - Clips: `Tools/listen2.py`, then `robocopy "D:\AnimeArt\HeroGacha\listen" "I:\My Drive\HeroGacha\Art storage\listen" /E` (never `/MIR`).
 - The released sounds of 1.26.2, to compare with: `D:/AnimeArt/HeroGacha/sound/old-1262`.
 
 ## Decided by the Sound lead, easy to change
 
 - Music is made of played recordings after our own scores, not by a music model. ACE-Step 1.5 (MIT) stays a second way if the owner finds this too plain.
-- Budget for all music: 8 MB of the APK. The three files are 6.4 MB as sources; Unity packs them again and smaller. Not measured yet.
+- Budget for all music: 8 MB of the APK. The five files are 9.5 MB as sources; Unity packs them again at a lower rate, about 6 MB by estimate. To measure in the next build (`contents.txt`).
 - The fight music lies about 11 dB under its file.
 
 ## Weak spots

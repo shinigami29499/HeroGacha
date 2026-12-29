@@ -131,15 +131,15 @@ The game's own soundtrack, Afterquiet. One tune goes through all of it: up from 
 | Where | What is heard |
 |---|---|
 | Title, home and its pages | home theme, 1:56, D major: piano alone, then flute, violin and strings, then piano alone again. It goes on where it was left |
-| Story talk, result | the same, a little quieter |
+| Story talk, result | the same without its tune: slow piano, strings, harp |
 | Fight, between the rounds | fight theme, 1:16, B minor, the quiet layer: short cellos, plucked bass, hand drum, dan tranh |
 | Fight, a round at work | the full layer comes in on top: horn, violins, drums |
+| Fight, the round of a giant | a piece of its own, 1:05: the tune turned over, so that it falls; heavy drums, low strings, horn |
 | The fight has ended | the music goes, and the phrase of victory or defeat stands alone |
 
 - Under a great sound the music steps back like the surroundings; in the pause it is half as loud.
 - In a fight it lies about 11 dB under its file at the first volume, so that blows stay clear. By measurement only the button and a blow on the Fire Dome come close to being covered.
 - It has its own volume, `Saved.Music`, first value 0.7. The row in the settings is still to come from the Interface lead.
-- Not made yet: a piece for giants, and the story talk without its melody.
 
 ## Before a recording goes in
 
