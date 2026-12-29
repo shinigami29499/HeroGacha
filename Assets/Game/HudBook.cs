@@ -71,8 +71,8 @@ public partial class Hud
         float x0 = Lone ? 60 : FieldX + FieldW + 50, room = PageW - 40 - x0; var all = roster = At(teamAll, x0, 0, room, PageH); marks_.Clear(); var every = Everybody();
         // Only what a hero has, as wide as the row allows. A second tap takes the choice back.
         var elements = new List<(string sign, string word, Color tone, Color strip)>(); foreach (var j in every) { var e = Element(Kit.Of(j)); if (!elements.Exists(o => o.word == e.word)) elements.Add(e); }
-        float each = room / Mathf.Max(4, elements.Count), at = 0; foreach (var e in elements) { string word = e.word; Choice(at, 12, each, "element" + word, e.sign, word, e.strip, onlyElement == word, () => { onlyElement = onlyElement == word ? null : word; Open("heroes"); }); at += each; }
-        each = room / Mathf.Max(4, every.Count); at = 0; foreach (var job in every) { var c = job; Choice(at, 12 + Finger - 34, each, "class" + job, Names[(int)job], Kit.Of(job).Name, Ink, onlyClass == job, () => { onlyClass = onlyClass == c ? null : c; Open("heroes"); }); at += each; }
+        float each = room / Mathf.Max(4, elements.Count), at = 0; foreach (var e in elements) { string word = e.word; Choice(at, 0, each, "element" + word, e.sign, word, e.strip, onlyElement == word, () => { onlyElement = onlyElement == word ? null : word; Open("heroes"); }); at += each; }
+        each = room / Mathf.Max(4, every.Count); at = 0; foreach (var job in every) { var c = job; Choice(at, Finger + 1, each, "class" + job, Names[(int)job], Kit.Of(job).Name, Ink, onlyClass == job, () => { onlyClass = onlyClass == c ? null : c; Open("heroes"); }); at += each; }
 
         const float Top = 356, Gap = 24; var list = every.FindAll(j => (onlyClass is not { } o || j == o) && (onlyElement == null || Element(Kit.Of(j)).word == onlyElement)); if (list.Count == 0) { Word(At(all, 0, Top, room, PageH - Top - 200), Said("heroes.none"), 34, Lead, TextAnchor.MiddleCenter, dark: false); return; }
         int columns = Mathf.Max(3, Mathf.RoundToInt(room / (every.Count > 6 ? 300 : 380))); float wide = (room - (columns - 1) * Gap) / columns, seen = PageH - Top, high = Mathf.Min(wide * 7 / 5, Mathf.Max(wide * 1.12f, (seen - 26 - Gap - EdgeB) / 2)); int rows = (list.Count + columns - 1) / columns; float whole = rows * (high + Gap) + 26 - Gap + EdgeB;          // two rows are seen whole
@@ -83,8 +83,8 @@ public partial class Hud
 
         void Choice(float x, float y, float w, string place, string sign, string word, Color tone, bool on, Action act)
         {
-            const float h = 92; var r = At(all, x, y, w - 1, Finger - 1); places[place] = r; float top = (Finger - 1 - h) / 2; var back = At(r, 5, top, w - 11, h); if (on) Flat(At(back, 0, 5, w - 11, h), A(tone, .45f)).Capsule(h / 2).Soft(20); Flat(back, on ? tone : A(Color.white, .75f)).Capsule(h / 2);
-            var ink = !on ? Ink : tone.maxColorComponent > .9f && tone.g > .6f ? Ink : Color.white; float size = Mathf.Min(30, 30 * (w - 104) / Wide(word, 30)), own = 44 + 12 + Wide(word, size), from = (w - 11 - own) / 2; Sign(At(back, from, (h - 44) / 2, 44, 44), sign, on ? ink : tone); Word(At(back, from + 56, 0, w, h), word, (int)size, ink, thick: true, dark: false); OnTap(Flat(At(r, 0, 0, w - 1, Finger - 1), Clear), act);
+            const float h = 100; var r = At(all, x, y, w - 1, Finger); places[place] = r; float top = (Finger - h) / 2; var back = At(r, 5, top, w - 11, h); if (on) Flat(At(back, 0, 5, w - 11, h), A(tone, .45f)).Capsule(h / 2).Soft(20); Flat(back, on ? tone : A(Color.white, .75f)).Capsule(h / 2);
+            var ink = !on ? Ink : tone.maxColorComponent > .9f && tone.g > .6f ? Ink : Color.white; float size = Mathf.Min(30, 30 * (w - 104) / Wide(word, 30)), own = 44 + 12 + Wide(word, size), from = (w - 11 - own) / 2; Sign(At(back, from, (h - 44) / 2, 44, 44), sign, on ? ink : tone); Word(At(back, from + 56, 0, w, h), word, (int)size, ink, thick: true, dark: false); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), act);
         }
     }
     const int Many = 8;          // with more heroes the cards take the face from the sheet of the fight, which is in memory anyway, and do not move

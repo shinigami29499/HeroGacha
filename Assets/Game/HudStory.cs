@@ -61,7 +61,7 @@ public partial class Hud
     {
         if (legend) { legendShow(); return; }
         var all = Hall("Legend", out legend); Header(all, "legendback", Said("world"), () => Open(hub)); all = Middle(all);
-        const float top = 172, high = 880, tabHigh = 64, between = 24; float wide = Broad - 80; var signs = new List<(Slab plate, Slab line, Text name)>(); var areas = new List<RectTransform>(); float names = 0; tales.Clear();
+        const float top = 218, high = 868, tabHigh = 64, between = 24; float wide = Broad - 80; var signs = new List<(Slab plate, Slab line, Text name)>(); var areas = new List<RectTransform>(); float names = 0; tales.Clear();
         foreach (var raw in (Resources.Load<TextAsset>("world") is { } file ? file.text : "").Split('\n'))
         {
             var line = raw.Trim(); if (line == "" || line.StartsWith("//")) continue;
