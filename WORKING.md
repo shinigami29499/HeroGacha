@@ -69,6 +69,7 @@ Questions go up one level at a time: worker, lead, main session, owner. The owne
 | UI writer lead | every interface word a player reads: skill texts, tooltips, help, menus, patch notes, `Design/WORDS.md`; studies how good games write | none usually |
 | Sound lead | sound effects, sounds of the surroundings, the soundtrack, how they are mixed and played, the code and checks of it; studies how good games do it, `Design/sound/` (owner, 29 December 2026: "maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff") | one for each kind of sound |
 | Story team lead | world, story, names and lore; reads classic fiction, fantasy and myths, writes in our own words (`Design/story/`); the owner's story is the canon; no game code, no game rules | none usually |
+| House chore lead | how the project is worked on: rule changes, the watch, clearing up after jobs, stale entries, disk and memory, `.claude/scripts`, speed and cost of checks (owner, 30 December 2026: "clean up job put to improvement lead . maybe rename him house chore. he handle workflow update, watcher bg job, task cleanup and stuff"); no game code, art or story | none usually |
 | Release lead | joins the teams' tested work, checks that it runs together, pushes, `START.md` and `ASSETS.md`, builds, download server, tunnel, updates; works alone | none |
 
 A lead:
@@ -154,13 +155,7 @@ These figures are first estimates. At every wrap-up, write in STATE.md what was 
 
 An idle lead does not count; a contractor counts as a lead. Start as few as the work needs. On `20` a lead does its units itself and keeps the worker for the second check.
 
-| Used | Do |
-| --- | --- |
-| Under 60% | As the plan says |
-| 60% to 85% | Half the workers and running leads, rounded down, at least 1 |
-| Over 85% | Start nothing new. Finish what is at work, write the notes, tell the owner the reset time |
-
-The owner can set another number, in STATE.md or in words. This replaces "a plan limit is no reason to do less" of 27 December.
+**The owner decides how many work at once** (30 December 2026: "rmove that rule. That for 5h limit but I test and think I should decide it"). Usage alone cuts no worker and no lead. The owner sets another number in words or in STATE.md. The plan table above and "Handing over before the credit runs out" stay.
 
 ### In Orca
 
@@ -238,6 +233,7 @@ The owner on 27 December 2026: "add rule to document work as we go, so whenever 
 | `Teams/work/<task>.md` | that worker only | on the worker's branch; the lead deletes it when joining |
 
 - Main session: a new wish goes into STATE.md with the owner's words before the order goes out. Update it again after each READY, merge, test, build and decision of the owner. It says what is true now, not what happened: finished things leave it, lasting rules move to this file, lasting facts about the game to START.md. At most about 100 lines.
+- **A done or stale job leaves STATE.md, as a worker's log is removed** (owner, 30 December 2026): in the same turn it is finished, replaced or dropped. What stays true goes first into the team's note, `Teams/confirmed/`, this file or START.md. Git keeps the old text.
 - Lead and worker: the note has the task with the owner's words, what is done (commits), what is next as a step someone else could do at once, what was tried and failed, open questions, programs that run and how to start them again. Write it when you take the task, after every step, and before every long job.
 - Commit work in progress after every step that stands alone, and never sit on more than about 20 minutes of work. Start the message with `WIP` when it does not compile or was not checked.
 - No fact lives only in a chat, a temporary folder or a private memory. Pictures and plans others need go into the project or `D:\AnimeArt\HeroGacha`, with the path in the note. Never write keys, passwords or the secret download address into a note; name the place where they lie.
@@ -265,6 +261,19 @@ The top of every log, so that another account or tool can go on the same way (ow
 ```
 
 Decisions the owner confirmed go, with their source and date, into `Teams/confirmed/<subject>.md`, written by the main session from the owner's words, and are kept.
+
+## One task per session
+
+The owner, 30 December 2026 ("update workflow"). For every tool.
+
+- **One session, one task, one delivered commit.** A lead's batch is one task: one READY, one branch, one commit; `WIP` commits on the way are fine. An unrelated task gets a fresh session, which takes nothing over but the notes. The coordinator is the exception: it runs on through many tasks and commits its notes as it goes.
+- **Planning apart from building.** For work of more than one unit, looking around and planning end with the plan in the task's log. A fresh worker or lead builds it from that log. The one above starts it at once; nobody waits for the owner. A small task is planned and built in one.
+- **Subagents take the noisy work:** searching the code, reading many files, running check suites and linters and reading their logs, independent reviews of code and security. They return the result, not the output. The session keeps its context for core edits and decisions. The limits of "Account and usage" still count.
+- **The log is the plan and the handoff.** `PLAN` is its Plan part; `HANDOFF` is its top (Status, Result, Next step, the blocker). No separate `PLAN.md` or `HANDOFF.md`. Under 100 lines. Removed when the work is joined ("Every worker keeps a temporary work copy").
+- **Stop and hand over** at any of these. Write the log, commit, tell the level above. Only this task stops; the others go on.
+  1. The plan of a work of more than one unit is written.
+  2. The context is 40 to 50% full. **Not the coordinator** (owner, 30 December 2026: "u as coordiator u can by pass 86% full. a coordinator stay with me until I sign off"): it stays until the owner signs off, keeps STATE.md true, and the app shortens its history.
+  3. **Two strikes:** the same compile, lint or test error twice in a row. No third try and no guessing: write the exact lines and what was tried. A failure already recorded as known does not count.
 
 ## Read the log before going on
 
@@ -304,6 +313,7 @@ The hook `.claude/hooks/workflow-sync.sh` shows each checkout the entries it has
 The general form of these rules, without anything of this project, lies in `E:\Project\agent-workflow`, the private repository https://github.com/shinigami29499/agent-workflow. On another PC: `git clone` it first.
 
 - Every change to how sessions work (this file, `CLAUDE.md`, `AGENTS.md`) is carried there in the same turn: no project name, path, person or secret. Add an entry to its `CHANGELOG.md`, read the whole diff for names, paths, people and secrets (it is public), then commit and push.
+- **Standing yes** (owner, 30 December 2026: "when update ur rule. plz also update agent work flow as well"): every rule change goes to the public copy without asking again. A refused push is told to the coordinator, not got round.
 - This project's own rule files go to its GitHub at once as well, without game code that has not passed.
 - STATE.md says up to which version of its `CHANGELOG.md` the rules are in step. On picking up, compare and carry over what is general before other work.
 
@@ -417,7 +427,17 @@ A subagent ends by itself. Its worktree and branch are removed only after its wo
 
 ## The computer
 
-It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. At most one heavy job at a time over all teams (Blender, renders, builds). No heavy job beside a test in the Unity window. Stop only programs you started.
+It is shared with the ShinigaCim sessions and has crashed from too many heavy jobs. The owner, 30 December 2026: "allow up to 3. count same with heavy job ... I will allow up to 15gb".
+
+- **Up to three heavy jobs at once** over all teams. A Unity editor, Blender, a render and a build each count as one.
+- **Together at most 15 GB of memory.** Count about 4 GB for an editor or Blender, and measure where it matters.
+- **The free memory still decides.** Start a job only with about 5 GB free, a release build with 6 GB.
+- **A slot for each job:** make the folder `D:/AnimeArt/HeroGacha/work/heavy.lock`, `heavy-2.lock` or `heavy-3.lock`, with `who.txt` in it, and remove it at the end. All three taken: wait.
+- One job on a project folder or a model file at a time. Two renders share one graphics card and slow each other.
+- Stop only programs you started.
+- **Clear up after each finished job** (owner, 30 December 2026: "I want it auto delete and u supervise every task done. then u decide what to remove"). The coordinator runs `python -I .claude/scripts/clean.py`, reads the list, then runs it with `--delete`. It removes only what can be made again or was temporary: test output, caches of idle worktrees, finished project copies without a build in them, old temp folders of this project's sessions, and browser leftovers and random-id `.tmp` files older than two days in the temp folder. It does not follow folder links and keeps hand-written scripts in `Logs/`. Anything else that takes space is asked first: chat histories, installed programs, downloaded models, release builds, art.
+- **The House chore lead does this** and may also remove other temporary data and caches that programs make again, without asking (owner, 30 December 2026: "let him decide and delete. no need to ask me"). It leaves what changed in the last two days, never follows a folder link, and reports what went, with sizes. Never: chat histories, `Claude-Data`, downloaded models, installed programs, release builds, art, files of a running program.
+- **The House chore lead's round:** after each finished job, `clean.py` report, then `--delete`; keep `.claude/scripts/watch.py` running and tell the lead concerned about a low memory warning; tell the coordinator what should leave STATE.md; retire finished worktrees as in "Closing a worker".
 
 ## The interface
 

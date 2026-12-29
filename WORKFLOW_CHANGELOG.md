@@ -7,6 +7,62 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 4.0 · 2026-12-30 · The owner decides how many work at once; the House chore lead
+
+A major number: the table that cut workers and leads by usage is removed.
+
+- **Before:** over 60% of a limit half the workers and leads, over 85% nothing new; the coordinator handed over at a half-full context; the Improvement lead had disk, scripts, checks and rule drafts.
+- **After:** usage alone cuts nothing, the owner decides; the coordinator stays until the owner signs off; rule changes go to the public copy without asking; the Improvement lead is now the House chore lead (also the watch, clearing up and stale entries) and may delete temporary data; `clean.py` also takes old browser leftovers and random-id `.tmp` files from the temp folder.
+- **Why:** the owner: "rmove that rule ... I should decide it", "a coordinator stay with me until I sign off", "when update ur rule. plz also update agent work flow as well", "maybe rename him house chore", "let him decide and delete. no need to ask me".
+- **Read:** `WORKING.md` "Account and usage", "One task per session", "The general rules repository", "The computer".
+- **On the next request:** nothing.
+- **Ask first:** nothing new.
+
+### 3.14 · 2026-12-30 · An Improvement lead, and a safer cleanup script
+
+- **Before:** the coordinator did the housekeeping itself; `clean.py` followed folder links and took temp folders of every project on the PC.
+- **After:** an Improvement lead looks after how the project is worked on. `clean.py` follows no link, takes only this project's temp folders, and keeps builds, hand-written files and the cache of a project Unity has open.
+- **Why:** the owner: "Can u assign a project improvement lead . I don't want u to fall too much to this matter".
+- **Read:** `WORKING.md` "Teams" and "The computer".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
+### 3.13 · 2026-12-30 · The coordinator clears up after each finished job
+
+- **Before:** test output, caches and temp folders piled up until the drives were nearly full.
+- **After:** after each finished job the coordinator runs `.claude/scripts/clean.py` (report first, then `--delete`).
+- **Why:** the owner: "I want it auto delete and u supervise every task done. then u decide what to remove".
+- **Read:** `WORKING.md` "The computer".
+- **On the next request:** nothing.
+- **Ask first:** deleting anything the script does not list.
+
+### 3.12 · 2026-12-30 · Up to three heavy jobs at once
+
+- **Before:** one heavy job at a time over all teams; three Unity editors were allowed beside that rule.
+- **After:** up to three heavy jobs together (editors, Blender, renders, builds), at most 15 GB of memory, a lock folder for each; free memory still decides.
+- **Why:** the owner: "allow up to 3 . count same with heavy job", "I will allow upt o 15gb".
+- **Read:** `WORKING.md` "The computer".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
+### 3.11 · 2026-12-30 · One task per session, then hand over
+
+- **Before:** a session could plan, build and go on into the next task; an error could be tried again and again.
+- **After:** one task and one delivered commit per session; big work is planned first and built by a fresh one; noisy work goes to subagents; stop and hand over at a finished plan, a context 40 to 50% full, or the same error twice. The task's log is the plan and the handoff. Exceptions: the coordinator is not held to one task, and known failures are no strike.
+- **Why:** the owner: "update workflow", with rules against context rot.
+- **Read:** `WORKING.md` "One task per session".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
+### 3.10 · 2026-12-30 · Done and stale jobs leave STATE.md
+
+- **Before:** "finished things leave it" was one clause, and STATE.md grew to over 400 lines.
+- **After:** a done or stale job is removed in the same turn, like a worker's log. What stays true is moved first.
+- **Why:** the owner: "done stale job in state should be remove. just like how we remove worker log".
+- **Read:** `WORKING.md` "Write it down as you go".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.9 · 2026-12-29 · No owner lock on the rules
 
 - **Before:** a hook ran before every file edit and the rules could be locked to one person. The hook command failed under Copilot on Windows, so every edit there was denied.

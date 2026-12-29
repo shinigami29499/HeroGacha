@@ -28,6 +28,8 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 - Evamor: see `twins.md` for the newest clothes and weapons; a short, loose skirt, never a long gown. Think of how cloth moves before making it longer.
 - Effects take the dragon as the reference: its line, softness and weight, in the hero's colour.
 - Art lives in `D:\AnimeArt\HeroGacha` and is copied to the Drive with `robocopy "D:\AnimeArt\HeroGacha" "I:\My Drive\HeroGacha\Art storage" /E /XF .git` (never `/MIR`, which deletes). Downloads must not ask the owner where to save.
+- **Model faces** (owner, 30 December 2026, in the Model lead's chat, about Lin: "when u build model. for faces. can u cross check with design lead. have him decide the accepted face by banana. This face look bad"): for every hero the Design lead decides the accepted face with Nano Banana, the Model lead builds to it, and the Design lead checks the render before export.
+- **Google Flow for art** (owner, 30 December 2026, while the Nano Banana tool had no key: "use google flow built in or cic"): make pictures in Google Flow, in the built-in browser or Claude in Chrome. Projects and credit limits: `Teams/design.md`, "Google Flow".
 
 ## Storage
 
@@ -45,9 +47,10 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 ## Unity
 
-- **Up to three Unity editors at once** (owner, 29 December 2026: "also allow upto 3 editor"). Each runs without a window on its own project folder. Start one only with about 5 GB of memory free for it; drive `E:` had 26 GB free, so check the space before making another copy. This stands over the older rule of one editor and one turn at a time.
+- **Up to three heavy jobs at once, within 15 GB** (owner, 30 December 2026: "allow up to 3 . count same with heavy job", "I will allow upt o 15gb"). Unity editors, Blender, renders and builds count together; the slots are in `WORKING.md`, "The computer". Each editor runs without a window on its own project folder. Start a job only with about 5 GB of memory free for it; drive `E:` had 26 GB free, so check the space before making another copy. This stands over the older rule of one editor and one turn at a time.
 
 - **No live work is needed** (owner, 29 December 2026, late: "okay note no mre live work needed", after being told Unity can run without a window). Teams run Unity from the command line (batch mode, with the graphics card for pictures and films), one run at a time on a project folder. No turn waits for, or opens, an editor window. Check scripts that expect a window are changed to run without one. The owner closes their own editor; the teams do not quit it.
+- **Close the editor after the job** (owner, 30 December 2026: "Yes, close them"): a team closes the Unity editor it started when its job is done. An editor the owner opened is left alone. This replaces "Unity stays open" of 28 December wherever it still stands.
 
 ## Sessions
 
