@@ -13,7 +13,7 @@ public static class ProgressCheck
     public static int Run(string folder, Action<string> say)
     {
         root = folder; log = say; wrong = 0;
-        try { New(); Everybody(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
+        try { New(); Everybody(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); }
         catch (Exception e) { Ok("the check ran to its end: " + e, false); }
         Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
         log(wrong == 0 ? "progress: all ok" : $"progress: {wrong} WRONG"); return wrong;
@@ -181,7 +181,7 @@ public static class ProgressCheck
         Ok("wrong kinds of values do no harm", Progress.Team[0] == Job.Warrior && Progress.HomeHero == Job.Warrior && Progress.GiftReady && !StoryRun.Read(0) && Progress.Problem == null);
         Put(Saved(Amounts.Max - 1, Amounts.Max, Amounts.Max, Amounts.Max, more: $",\"heroes\":{{\"warrior\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"healer\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"assassin\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"supporter\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}}}}"));
         Progress.Recruit(); Progress.Take(Welcome); Progress.TakeGift();          // the draw first: it takes a ticket
-        Ok("sums stop at the top and never turn round", Purse() == $"{Amounts.Max}/{Amounts.Max}/{Amounts.Max}/{Amounts.Max}" && Amounts.Built.Any(j => Progress.Shards(j) == Amounts.Max));          // the draw brings any of those who are built
+        Ok("sums stop at the top and never turn round", Purse() == $"{Amounts.Max}/{Amounts.Max}/{Amounts.Max}/{Amounts.Max}" && Amounts.Built.All(j => Progress.Shards(j) is 0 or 10 or 40 or Amounts.Max - 5 or Amounts.Max));          // the draw may be about anybody
     }
 
     static void Blocked()
@@ -233,19 +233,48 @@ public static class ProgressCheck
 
     static void Draws()
     {
-        const int Times = 20000; Start("draws"); Put(Saved(tickets: Times, version: 2));          // a later version: nothing is written, so so many draws take no time
-        var got = new int[Amounts.Built.Length]; int fresh = 0, shards = 0; bool counted = true;
-        for (int i = 0; i < Times; i++) { if (Progress.Recruit() is not { } one) { counted = false; break; } got[Array.IndexOf(Amounts.Built, one.hero)]++; if (one.fresh) fresh++; shards += one.shards; }
-        int lacking = Amounts.Built.Count(j => !Amounts.Given.Contains(j)), kept = Amounts.Built.Sum(j => Progress.Shards(j)); bool all_ = Amounts.Built.All(Progress.Owns);
-        Ok($"{Times} draws: each takes one ticket, the first copy brings the hero ({lacking} new), a second one gives {Amounts.Shards} shards", counted && all_ && Progress.Tickets == 0 && Progress.Recruit() == null && fresh == lacking && shards == (Times - fresh) * Amounts.Shards && kept == shards);
-        Ok($"every built hero comes equally often: {string.Join(" ", got)}", Even(got, Times));
+        const int Times = 20000; Start("draws"); Put(Saved(tickets: Times, version: 2)); Progress.Wish = Job.Healer;          // a later version: nothing is written, so so many draws take no time
+        var shares = Progress.Chances; Ok($"the shares of all {shares.Count} results are 1 together", Math.Abs(shares.Sum(x => x.share) - 1) < 1e-4f && shares.All(x => x.share > 0)); int[] seen = new int[shares.Count], start = { Progress.Coins, Progress.Books, Amounts.Built.Sum(Progress.Shards) };
+        int early = 0, sure = 0, shards = 0, coins = 0, books = 0, unknown = 0, since = 0, longest = 0; bool counted = true;
+        for (int i = 0; i < Times / 10; i++)
+        {
+            if (Progress.Recruit(10) is not { Count: 10 } ten) { counted = false; break; }
+            foreach (var d in ten)
+            {
+                since++; longest = Math.Max(longest, since); if (d.sure && since != Amounts.SureAfter || !d.sure && since == Amounts.SureAfter) counted = false; if (d.rank == 3) since = 0; shards += d.shards; if (d.gives is { } g) { if (g.what == Reward.Of.Coins) coins += g.amount; else books += g.amount; }
+                if (d.sure) { sure++; continue; } early++; int k = shares.FindIndex(x => x.rank == d.rank && x.hero == d.hero && x.shards == d.shards && x.gives?.what == d.gives?.what && x.gives?.amount == d.gives?.amount); if (k < 0) unknown++; else seen[k]++;
+            }
+            counted &= Progress.UntilSure == Amounts.SureAfter - since;
+        }
+        Ok($"{Times} draws, ten at once: each takes one ticket, the great one comes at the latest with draw {Amounts.SureAfter} ({longest}, {sure} times), the count is right", counted && longest == Amounts.SureAfter && sure > 0 && Progress.Tickets == 0 && Progress.Recruit() == null);
+        // The guaranteed one comes only after draws that were not great, so a plain draw is judged without the last one of each such row.
+        Ok($"every result comes as often as its share says: {string.Join(", ", shares.Select((x, i) => $"{x.hero?.ToString() ?? x.gives?.what.ToString()} {100.0 * seen[i] / early:0.0} of {100 * x.share:0.0} %"))}", unknown == 0 && shares.Select((x, i) => Math.Abs(seen[i] - early * (double)x.share) <= 5 * Math.Sqrt(early * x.share * (1 - x.share))).All(x => x));
+        Ok($"all of it has arrived: {shards} shards, {coins} coins, {books} books", Amounts.Built.Sum(Progress.Shards) - start[2] == shards && Progress.Coins - start[0] == coins && Progress.Books - start[1] == books);
         foreach (int count in new[] { 3, 7 })
         {
             var n = new int[count]; bool inside = true; for (int i = 0; i < Times; i++) { int k = Progress.Pick(count); if (k < 0 || k >= count) inside = false; else n[k]++; }
-            Ok($"the same with {count} to pick from: {string.Join(" ", n)}", inside && Even(n, Times));
+            Ok($"a pick out of {count} is even: {string.Join(" ", n)}", inside && Even(n, Times));
         }
-        Start("draw"); var made = Progress.Recruit(); Again();
-        Ok("a draw is saved", made is { } d && Progress.Tickets == 2 && Progress.Owns(d.hero) && Progress.Shards(d.hero) == (d.fresh ? 0 : Amounts.Shards));
+        Start("draw"); string Line(Drawn d) => $"{d.rank} {d.hero} {d.shards} {d.gives?.what} {d.gives?.amount} {d.fresh} {d.sure}";
+        Ok("not more than the tickets, none, or eleven at once", Progress.Recruit(4) == null && Progress.Recruit(0) == null && Progress.Recruit(11) == null && Progress.Tickets == 3 && Progress.Drawings.Count == 0);
+        var made = Progress.Recruit(3); Again(); var past = Progress.Drawings;
+        Ok("three draws are saved, with the count and the history, the newest first", made is { Count: 3 } && Progress.Tickets == 0 && past.Count == 3 && past.Select(Line).SequenceEqual(made.AsEnumerable().Reverse().Select(Line)) && past[0].at == now && Progress.UntilSure == Amounts.SureAfter - made.AsEnumerable().Reverse().TakeWhile(d => d.rank < 3).Count());
+        Ok("one free draw a day, one at a time, without a ticket", Progress.FreeDraw && Progress.Recruit(2, true) == null && Progress.Recruit(1, true) is { Count: 1 } && !Progress.FreeDraw && Progress.Recruit(1, true) == null && Progress.Tickets == 0);
+        Again(); bool again = Progress.FreeDraw; now = now.AddDays(1); Ok("the next day there is a new one", !again && Progress.FreeDraw);
+        Progress.Wish = Job.Warrior; Again(); Ok("whom the player looks for is kept", Progress.Wish == Job.Warrior); Progress.Wish = Job.Mage; Ok("nobody who is not built can be looked for", Progress.Wish == Job.Warrior);
+        Put(Saved(tickets: 100, more: ",\"draws\":{\"since\":29}")); Ok("the guaranteed one", Progress.UntilSure == 1 && Progress.Recruit() is { } last && last[0].sure && last[0].rank == 3 && Progress.UntilSure == Amounts.SureAfter);
+        for (int i = 0; i < 9; i++) Progress.Recruit(10); Ok($"the history keeps the last {Amounts.DrawsKept}", Progress.Drawings.Count == Amounts.DrawsKept);
+        Put(Saved(more: ",\"draws\":{\"since\":-4,\"wish\":7,\"past\":[3,{\"at\":\"x\"},{\"at\":5,\"rank\":9,\"hero\":\"nobody\"},{\"at\":5,\"rank\":2,\"hero\":\"healer\",\"shards\":10}]}")); Ok("wrong values in it do no harm", Progress.UntilSure == Amounts.SureAfter && Progress.Drawings.Count == 1 && Progress.Recruit(3) != null && Progress.Drawings.Count == 4);
+    }
+
+    static void Stars_()
+    {
+        Start("stars"); int all = 0; for (int n = 1; n <= Amounts.StarsMost; n++) all += Amounts.StarShards * n;
+        Put(Saved(more: $",\"heroes\":{{\"warrior\":{{\"level\":3,\"shards\":{all + 5}}},\"healer\":{{\"level\":1,\"shards\":19}}}}")); bool good = Progress.Stars(Job.Warrior) == 0; int paid = 0;
+        for (int n = 1; n <= Amounts.StarsMost; n++) { int cost = Progress.StarCost(Job.Warrior); paid += cost; good &= cost == Amounts.StarShards * n && Progress.RaiseStar(Job.Warrior) && Progress.Stars(Job.Warrior) == n; }
+        Again(); Ok($"{Amounts.StarsMost} stars cost {paid} shards and are saved", good && paid == all && Progress.Stars(Job.Warrior) == Amounts.StarsMost && Progress.Shards(Job.Warrior) == 5 && Progress.Level(Job.Warrior) == 3);
+        Ok("no star beyond the last, without the shards, or for nobody", Progress.StarCost(Job.Warrior) == 0 && !Progress.RaiseStar(Job.Warrior) && !Progress.RaiseStar(Job.Healer) && Progress.Stars(Job.Healer) == 0 && !Progress.RaiseStar(Job.Knight));
+        Put(Saved(more: ",\"heroes\":{\"warrior\":{\"level\":3,\"shards\":0,\"stars\":77}}")); Ok("too many stars in the file count as the most", Progress.Stars(Job.Warrior) == Amounts.StarsMost);
     }
     /// <summary>Within five times the usual spread: a fair pick is outside this about once in a million runs.</summary>
     static bool Even(int[] got, int times) { double p = 1.0 / got.Length, spread = Math.Sqrt(times * p * (1 - p)); return got.All(n => Math.Abs(n - times * p) <= 5 * spread); }

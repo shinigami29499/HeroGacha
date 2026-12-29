@@ -33,7 +33,7 @@ public static partial class SpiritArt
             {
                 case Arm.Spear: Lance(h.at + h.way * SpearAhead, h.way, SpearLong, .17f, gone, h.own); break;
                 case Arm.Shield: { if (!Spirits.Fits(4)) break; var n = (h.way + near * .55f).normalized; var u = Vector3.ProjectOnPlane(Vector3.up, n); u = u.sqrMagnitude > 1e-4f ? u.normalized : Vector3.right; var v = Vector3.Cross(n, u); float r = ShieldFar * 1.08f * (1 + .35f * gone + .06f * h.more); u *= r; v *= r; Spirits.Pair(h.at - v - u, h.at - v + u, -1, Spirits.Kind.Shield, clock, gone, h.own, 0, h.more, false); Spirits.Pair(h.at + v - u, h.at + v + u, 1, Spirits.Kind.Shield, clock, gone, h.own, 0, h.more, true); break; }          // it leans a little to the camera, or from the side it would be a line
-                case Arm.Bow: Bough(h, gone); break; case Arm.Plume: Plumes(h, gone); break; case Arm.Eye: Tile(h.at + near * .04f, h.more * (1 + .12f * Mathf.Sin(clock * 7 + h.own)), Spirits.Kind.Fleck, gone, h.own, 2); break;
+                case Arm.Bow: Bough(h, gone); break; case Arm.Plume: Plumes(h, gone); break; case Arm.Eye: Tile(h.at + near * .04f, h.more * (1 + .12f * Mathf.Sin(clock * 7 + h.own)), Spirits.Kind.Fleck, gone, h.own, 2.5f); break;
                 case Arm.Arrow: Shaft(h.at, h.at - h.way * (1.7f * h.more), .10f * h.more, 0, h.own, 1, 2); Lance(h.at + h.way * (.05f * h.more), h.way, .75f * h.more, .085f * h.more, 0, h.own); break;
             }
         }

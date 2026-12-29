@@ -99,7 +99,7 @@ public static class World{
   foreach(var m in live.ToArray())if(!m.dead)Fast(m,"Update");
   foreach(var c in cos.ToArray()){if(c.who.dead){cos.Remove(c);continue;}if(c.until>Time.time||c.end)continue;if(!Step(c))cos.Remove(c);}
   foreach(var m in live.ToArray())if(!m.dead&&m is Fighter)m.GetComponent<Animator>().Rest();
-  foreach(var m in live.ToArray())if(!m.dead)Fast(m,"LateUpdate");
+  foreach(var m in live.ToArray())if(!m.dead&&m.gameObject.activeSelf)Fast(m,"LateUpdate");
   foreach(var c in cos.ToArray())if(c.end&&!c.who.dead&&!Step(c))cos.Remove(c);          // WaitForEndOfFrame: after the picture is posed
   foreach(var g in Doomed)Kill(g);Doomed.Clear();After?.Invoke();}
  static void Kill(GameObject g){if(g.dead)return;foreach(var p in g.parts){if(p is MonoBehaviour m&&m.awake){Call(m,"OnDisable");Call(m,"OnDestroy");live.Remove(m);}p.dead=true;}g.dead=true;}

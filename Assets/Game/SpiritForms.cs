@@ -69,7 +69,7 @@ public static partial class SpiritArt
     /// <summary>The spear sweeps a piece of a circle. degrees: from edge to edge.</summary>
     public static void Cone(Vector3 at, Vector3 way, float reach, float degrees) { var w = Begin(Act.Cone, .60f, null, at); way.y = 0; w.from = way.normalized; w.wide = reach; w.size = degrees * Mathf.Deg2Rad; }
     /// <summary>The arrow of light that goes through everybody on its line.</summary>
-    public static void Ray(Vector3 from, Vector3 to, float wide) { var w = Begin(Act.Ray, .62f, null, to); w.from = from; w.wide = wide; }
+    public static void Ray(Vector3 from, Vector3 to, float wide, float flies) { var w = Begin(Act.Ray, flies + .48f, null, to); w.from = from; w.wide = wide; w.size = Mathf.Max(.05f, flies); }
     /// <summary>One volley of arrows of light out of the sky. falls: seconds until it lands.</summary>
     public static void Rain(Vector3 from, Vector3 at, float wide, float falls) { var w = Begin(Act.Rain, falls + .85f, null, at); w.from = from; w.wide = wide; w.size = falls; w.white = true; }
     /// <summary>The power of heaven on one of the team: nothing hurts her while a ring of light stands over her head.</summary>
@@ -147,7 +147,8 @@ public static partial class SpiritArt
 
     static void Turning(One w)
     {
-        if (w.who && w.age < Swaps) w.at = Fighter.Spot_(w.who); float t = w.age, shut = S(0, Swaps * .85f, t), open = S(Swaps + .10f, Turns, t), head = Out(t / (Swaps * 1.2f)); bool dark = !w.white; const int Long = 26;
+        if (w.who && w.age < Swaps && !w.broke) { var to = Fighter.Spot_(w.who); if ((to - w.at).magnitude > .8f) w.broke = true; else w.at = to; }          // whoever leaps out of it leaves it behind
+        float t = w.age, shut = S(0, Swaps * .85f, t), open = S(Swaps + .10f, Turns, t), head = Out(t / (Swaps * 1.2f)); bool dark = !w.white; const int Long = 26;
         Shell(w.at, w.wide * (1 + .35f * open), w.size * (1 + .15f * open), dark, shut, open, w.own);
         for (int side = 0; side < 3; side++) { for (int k = 0; k < Long; k++) { float s = Mathf.Lerp(S(Swaps, Turns, t), head, k / (Long - 1f)), a = w.own + side * 2.094f + s * 8 + t * 3, r = w.wide * (1.05f - .35f * s) * (1 + .4f * open); way[k] = w.at + new Vector3(Mathf.Cos(a) * r, .05f + w.size * 1.02f * s, Mathf.Sin(a) * r); } Stream(Long, .15f, dark, S(.45f, 1, open), w.own + side * 3); }
         float o = t - Swaps; if (o <= 0) return; if (dark) { Tongues(w.at + Vector3.up * w.size * .4f, 8, w.wide * 1.7f, .26f, true, false, o / (Turns - Swaps), w.own); Flies(w.at + Vector3.up * .5f, 12, 2, 2.2f, 2.4f, o, .6f, w.own, .055f); } else { Feathers(w.at, 12, w.wide * 2.0f, w.size * 1.1f, o, .62f, w.own, .11f); Flies(w.at + Vector3.up * .8f, 10, 1, 2.0f, 2.2f, o, .6f, w.own, .055f); }
@@ -283,9 +284,9 @@ public static partial class SpiritArt
 
     static void Rays(One w)
     {
-        float t = w.age, d = Mathf.Clamp01(t / .14f), gone = S(.12f, .60f, t); var tip = Vector3.Lerp(w.from, w.at, d); var way_ = (w.at - w.from).normalized; Shaft(tip, w.from, w.wide * 1.5f * (1 - .4f * S(.1f, .5f, t)), gone, w.own, .55f, 2); if (d < 1) Tile(tip, .30f, Spirits.Kind.Star, 0, w.own); float far = (w.at - w.from).magnitude;
-        for (int i = 0; i < 2; i++) { const int Long = 30; float tail = S(.10f, .5f, t), head = d; if (head - tail < .02f) continue; var a0 = Spirits.Across(way_, near, Vector3.up); var b0 = Vector3.Cross(way_, a0); for (int k = 0; k < Long; k++) { float x = Mathf.Lerp(tail, head, k / (Long - 1f)), a = x * far * 2.4f + i * Mathf.PI - t * 6; way[k] = Vector3.Lerp(w.from, w.at, x) + (a0 * Mathf.Cos(a) + b0 * Mathf.Sin(a)) * (w.wide * .75f); } Stream(Long, .085f, false, gone, w.own + i * 3, .5f); }
-        for (int i = 1; i < 4; i++) { float at = i / 4f, s = t - .14f * at; if (s > 0 && s < .4f) Hoop(Vector3.Lerp(w.from, w.at, at), (way_ + near * .7f).normalized, w.wide * (.5f + 1.3f * Out(s / .4f)), .085f, false, S(.08f, .4f, s), w.own + i, .2f); }
+        float t = w.age, fly = w.size, d = Mathf.Clamp01(t / fly), gone = S(fly, fly + .46f, t); var tip = Vector3.Lerp(w.from, w.at, d); var way_ = (w.at - w.from).normalized; Shaft(tip, w.from, w.wide * 1.5f * (1 - .4f * S(fly * .8f, fly + .36f, t)), gone, w.own, .55f, 2); if (d < 1) Tile(tip, .30f, Spirits.Kind.Star, 0, w.own); float far = (w.at - w.from).magnitude;
+        for (int i = 0; i < 2; i++) { const int Long = 30; float tail = S(fly * .8f, fly + .36f, t), head = d; if (head - tail < .02f) continue; var a0 = Spirits.Across(way_, near, Vector3.up); var b0 = Vector3.Cross(way_, a0); for (int k = 0; k < Long; k++) { float x = Mathf.Lerp(tail, head, k / (Long - 1f)), a = x * far * 2.4f + i * Mathf.PI - t * 6; way[k] = Vector3.Lerp(w.from, w.at, x) + (a0 * Mathf.Cos(a) + b0 * Mathf.Sin(a)) * (w.wide * .75f); } Stream(Long, .085f, false, gone, w.own + i * 3, .5f); }
+        for (int i = 1; i < 4; i++) { float at = i / 4f, s = t - fly * at; if (s > 0 && s < .4f) Hoop(Vector3.Lerp(w.from, w.at, at), (way_ + near * .7f).normalized, w.wide * (.5f + 1.3f * Out(s / .4f)), .085f, false, S(.08f, .4f, s), w.own + i, .2f); }
     }
 
     static void Heavens(One w)

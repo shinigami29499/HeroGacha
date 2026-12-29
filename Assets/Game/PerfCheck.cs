@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 /// taken from the real clock. While it measures it gives out no memory of its own.
 /// Words after "perf": "fight", "crowd", "pages" take only these scenes. "nosmaa", "nopost", "nomsaa", "nohdr" switch this off on the camera for the run, to see what it costs and how the picture
 /// looks without it; nothing of it is kept. "where" (editor only): Unity's profiler runs along and the report says for each scene which script or part of the drawing takes the time of the main
-/// thread and gives out memory. "evamor": Evamor leads a fixed team of five and in the crowd all her skills are seen in turn; "nospirit": the same without drawing her weapons and skills, so that the difference of the two runs is their cost. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
+/// thread and gives out memory. "evamor": Evamor leads a fixed team of five and in the crowd the ultimates of both sisters are seen in turn; "nospirit": the same without drawing her weapons and skills, so that the difference of the two runs is their cost. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
 /// The other figures of a "where" or "sway" run are not to be compared: the profiler and the second count take time themselves.</summary>
 public static class PerfCheck
 {

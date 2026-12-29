@@ -44,6 +44,8 @@ import org.json.JSONObject;
 
 /**
  * Asks for the note about the newest version, downloads it and hands it to Android's own installer. Updates.cs reads the fields and speaks to the player.
+ * If the note names a small update for the installed build, only that is loaded and the new file is rebuilt here from the installed one (Patching.java);
+ * whatever goes wrong with it, the whole file is loaded as before.
  * Only a file that can really update this game is kept: size and SHA-256 as in the note, same package, same signature, higher version.
  * The address of the note stands in the manifest (Assets/Editor/Release.cs puts it there). Without one nothing is ever asked.
  * While the game is closed, Android looks about once a day (UpdateJob) and shows one quiet notification for each new version; a tap leads to the news (OpenNews).
@@ -70,11 +72,15 @@ public final class Updates {
     private static volatile int answers;
     private static volatile boolean reached;
     private static volatile boolean tapped;
+    private static volatile boolean preparing;
 
     private static final class Note {
         int build;
         long size;
         String name, sha256, news;
+        /** The small update for this phone's build; size 0 if there is none. volatile: given up in the worker, read by the game. */
+        volatile long patchSize;
+        String patchSha256;
     }
 
     private static final class Trouble extends Exception {
@@ -87,7 +93,10 @@ public final class Updates {
     public static long loaded() { return loaded; }
     /** "network", "space" or "invalid" after a download that failed. */
     public static String trouble() { return trouble; }
-    public static long size() { Note n = note; return n == null ? 0 : n.size; }
+    /** What is to be loaded: the small update while there is one. */
+    public static long size() { Note n = note; return n == null ? 0 : n.patchSize > 0 ? n.patchSize : n.size; }
+    /** The small update is loaded and the new file is being built from it. */
+    public static boolean preparing() { return preparing; }
     public static String name() { Note n = note; return n == null ? "" : n.name; }
     public static String news() { Note n = note; return n == null ? "" : n.news; }
 
@@ -106,7 +115,7 @@ public final class Updates {
                 boolean newer = found.build > ownBuild(context);
                 File ready = newer ? file(context, found.build) : null;
                 // What is left of an update that was installed, or of an older one that never was.
-                for (File old : files(context)) if (!old.equals(ready) && !(newer && old.equals(begun(context, found.build)))) old.delete();
+                for (File old : files(context)) if (!old.equals(ready) && !(newer && (old.equals(begun(context, found.build)) || old.equals(small(context, found.build))))) old.delete();
                 got = true;
                 if (!newer) { notices(context).cancel(SIGN); step = NONE; note = null; return; }
                 note = found;
@@ -209,7 +218,7 @@ public final class Updates {
                 fetch(context, wanted);
                 step = READY;
             } catch (Trouble exception) {
-                fail(exception.getMessage());
+                fail(exception.getMessage().equals("gone") ? "network" : exception.getMessage());
             } catch (IOException | RuntimeException exception) {
                 fail("network");
             }
@@ -318,49 +327,104 @@ public final class Updates {
             }
             found.news = news.toString();
             if (found.build <= 0 || found.size <= 0 || found.size > MOST_FILE || !found.sha256.matches("[0-9a-f]{64}")) throw new Trouble("invalid");
+            JSONObject patches = json.optJSONObject("patches"), small = patches == null ? null : patches.optJSONObject(Long.toString(own));
+            if (small != null && small.optString("sha256").matches("[0-9a-f]{64}")) {
+                found.patchSha256 = small.getString("sha256");
+                long length = small.optLong("size");
+                found.patchSize = length > 0 && length < found.size ? length : 0;
+            }
             return found;
         } finally {
             connection.disconnect();
         }
     }
 
-    /** What came before a break stays, and the next try asks only for the rest. */
+    /** A broken connection ends the try, for the small update and for the whole file alike; only a small update that cannot be used gives way to the whole file. */
     private static void fetch(Context context, Note wanted) throws Trouble, IOException {
-        File file = file(context, wanted.build), part = begun(context, wanted.build);
+        File file = file(context, wanted.build), part = begun(context, wanted.build), patch = small(context, wanted.build);
         if (file.exists() && fits(context, file, wanted)) return;
-        for (File old : files(context)) if (!old.equals(part)) old.delete();
-        if (part.length() > wanted.size) part.delete();
-        long sum = part.length();
-        if (sum < wanted.size) {
-            if (wanted.size - sum + 32L * 1024 * 1024 > folder(context).getUsableSpace()) throw new Trouble("space");
-            HttpURLConnection connection = open(address(context) + "/apk?build=" + wanted.build);
-            if (sum > 0) connection.setRequestProperty("Range", "bytes=" + sum + "-");
-            try {
-                int code = connection.getResponseCode();
-                if (code == 200) sum = 0;          // the whole file again
-                else if (code != 206 || sum == 0) throw new Trouble("network");
-                loaded = sum;
-                try (InputStream from = connection.getInputStream(); OutputStream to = new FileOutputStream(part, sum > 0)) {
-                    byte[] buffer = new byte[64 * 1024];
-                    for (int count; (count = from.read(buffer)) >= 0; ) {
-                        sum += count;
-                        if (sum > wanted.size) {
-                            part.delete();
-                            throw new Trouble("invalid");
-                        }
-                        to.write(buffer, 0, count);
-                        loaded = sum;
-                    }
-                }
-                if (sum < wanted.size) throw new Trouble("network");
-            } finally {
-                connection.disconnect();
-            }
-        }
+        for (File old : files(context)) if (!old.equals(part) && !old.equals(patch)) old.delete();
+        // A whole file that is half there is finished first: its small update has failed before.
+        if (wanted.patchSize > 0 && part.exists()) wanted.patchSize = 0;
+        if (wanted.patchSize > 0 && rebuild(context, wanted, patch, file)) return;
+        String whole = address(context) + "/apk?build=" + wanted.build;
+        download(context, whole, part, wanted.size);
         if (!fits(context, part, wanted) || !part.renameTo(file)) {
             part.delete();
             throw new Trouble("invalid");
         }
+    }
+
+    /** True if file is there and fits. False: the small update is given up for this version, size() says the whole file from now on. */
+    private static boolean rebuild(Context context, Note wanted, File patch, File file) throws Trouble, IOException {
+        File built = new File(folder(context), "HeroGacha-" + wanted.build + ".apk.built"), work = new File(context.getCacheDir(), "patching");
+        try {
+            // The old parts unpacked, the new file and some room over.
+            if (wanted.patchSize + 600L * 1024 * 1024 <= folder(context).getUsableSpace()) {
+                download(context, address(context) + "/apk?build=" + wanted.build + "&from=" + ownBuild(context), patch, wanted.patchSize);
+                if (wanted.patchSha256.equals(sha256(patch))) {
+                    preparing = true;
+                    work.mkdirs();
+                    Patching.apply(new File(context.getApplicationInfo().sourceDir), patch, built, work);
+                    if (fits(context, built, wanted) && built.renameTo(file)) {
+                        patch.delete();
+                        return true;
+                    }
+                }
+            }
+        } catch (Trouble exception) {
+            // No connection: what is loaded stays, and the next try goes on with it. A server without the file: the whole one.
+            if (exception.getMessage().equals("network")) throw exception;
+        } catch (IOException exception) {
+            if (patch.length() < wanted.patchSize) throw exception;          // broke off while loading
+        } catch (RuntimeException | OutOfMemoryError exception) {
+            // A fault in the rebuilding: the whole file.
+        } finally {
+            preparing = false;
+            built.delete();
+            File[] left = work.listFiles();
+            if (left != null) for (File f : left) f.delete();
+        }
+        patch.delete();
+        wanted.patchSize = 0;
+        loaded = 0;
+        return false;
+    }
+
+    /** What came before a break stays, and the next try asks only for the rest. */
+    private static void download(Context context, String address, File part, long size) throws Trouble, IOException {
+        if (part.length() > size) part.delete();
+        long sum = part.length();
+        loaded = sum;
+        if (sum == size) return;
+        if (size - sum + 32L * 1024 * 1024 > folder(context).getUsableSpace()) throw new Trouble("space");
+        HttpURLConnection connection = open(address);
+        if (sum > 0) connection.setRequestProperty("Range", "bytes=" + sum + "-");
+        try {
+            int code = connection.getResponseCode();
+            if (code == 200) sum = 0;          // the whole file again
+            else if (code != 206 || sum == 0) throw new Trouble(code == 404 ? "gone" : "network");
+            loaded = sum;
+            try (InputStream from = connection.getInputStream(); OutputStream to = new FileOutputStream(part, sum > 0)) {
+                byte[] buffer = new byte[64 * 1024];
+                for (int count; (count = from.read(buffer)) >= 0; ) {
+                    sum += count;
+                    if (sum > size) {
+                        part.delete();
+                        throw new Trouble("invalid");
+                    }
+                    to.write(buffer, 0, count);
+                    loaded = sum;
+                }
+            }
+            if (sum < size) throw new Trouble("network");
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private static File small(Context context, int build) {
+        return new File(folder(context), "HeroGacha-" + build + ".patch.part");
     }
 
     private static File begun(Context context, int build) {

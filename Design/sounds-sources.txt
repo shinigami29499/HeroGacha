@@ -85,6 +85,7 @@ subimpact.wav = InMotionAudio - Submerge/WATRImpt_Impact20_InMotionAudio_Submerg
 waterrock.wav = InMotionAudio - Submerge/WATRMvmt_WaterRockMovement04_InMotionAudio_Submerge.wav
 swordcut.wav = Rogue Waves - Anime Studio/WEAPSwrd_Mecha Energy Sword Cut_RogueWaves_AnimeStudio.wav
 dmin.wav = Used Bin Loops - Lo-Tech Premium Degraded Tape FX/UBL_Lo-Tech_110_one_shot_pad_Dmin.wav
+page.wav = Mechanical Wave - Cardboard and Paper/PAPRHndl_Large Book Squeak Page Turn_ 01_MWSFX_CDAP.wav
 
 # The surroundings (Tools/surroundings.py). The short names are the files in the folder of the originals.
 softwind.wav = Sonik Sound Library - Spatial Countryside/WIND_Wind, Soft Wind Howling, Soft Leaves Rustle on Concrete_KS_Spatial Counstryside-Stereo_KSL_KS011.wav
@@ -100,4 +101,5 @@ fire.wav = the wood stove recording named above
 
 # Lines for ASSETS.md (the release lead puts them in):
 # - **Sounds of the surroundings** (`Assets/Sounds/Resources/Surroundings`): loops and thunder cut, layered and filtered by `Tools/surroundings.py` from recordings of the Sonniss #GameAudioGDC Bundle 2024, under the same licence as the sounds above; no new download. The originals stay outside Git. The temple bells are worked out by the script and are our own. Which recording is used where: `Design/sounds-sources.txt`.
-# - **Soft bells in the effects** (healing, rewards, end of a fight): worked out by `Tools/sounds.py`, our own.
+# - **Bells in the effects** (healing, rewards, end of a fight): hand chime and concert harp of the Versilian Community Sample Library (https://github.com/sgossner/VCSL), CC0 1.0.
+# - **Music** (`Assets/Sounds/Resources/Music`): our own composition (`Design/sound/music`), played by `Tools/music.py` on VSCO 2 Community Edition (https://github.com/sgossner/VSCO-2-CE) and the Versilian Community Sample Library, both by Versilian Studios, CC0 1.0: any use, no credit needed. The recordings stay outside Git, in `D:/AnimeArt/HeroGacha/sound/instruments`.
