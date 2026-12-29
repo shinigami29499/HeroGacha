@@ -7,6 +7,7 @@
 A line of Design/sounds.txt:  LinPunch-1 | path below the folder | from (s) | later by (s) | dB | darker than (Hz) | speed
 The last four may be missing; a speed below 1 makes it slower and deeper. Instead of a path, chime:<note> is a soft bell this script works out itself (note 69 is the A of 440 Hz). Lines with the same name are laid over each other. The longest length comes from Design/sound.md."""
 import re, subprocess, sys, wave
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 
@@ -69,6 +70,24 @@ def chime(note, length):
     return x + .22 * wet
 
 
+# The first instant of a blow, by what strikes: lowest and highest Hz of the noise, how fast it is gone (ms), tones that ring for a moment (Hz), dB against the blow.
+SNAP = {"LinPunch": (1800, 5200, 7, (), -1), "LinKick": (1300, 4200, 10, (), -1), "LinCounter": (1500, 5000, 14, (), -3), "LinSlam": (1200, 5500, 16, (), -1), "DomeHit": (900, 3200, 9, (620,), -2), "DomeBurst": (1500, 6500, 14, (), -3),
+        "LielleBlade": (5000, 12500, 6, (4300, 6900), -4), "LiellePierce": (4500, 12000, 8, (3900, 6400), -4), "LielleFall": (4000, 12000, 12, (3500, 5900), -5), "Critical": (2600, 9000, 6, (), 0), "Block": (900, 3000, 8, (), -1), "HeroFalls": (900, 2600, 12, (), -5),
+        "FoeHit": (800, 2600, 9, (), -1), "FoeShotHit": (3000, 9000, 7, (), -4), "GiantHit": (700, 2600, 14, (), -1), "FoeFalls": (900, 2800, 10, (), -4), "CrushLands": (900, 5000, 18, (), 0), "CrushStopped": (2500, 10000, 12, (2900, 4700), -3), "Press": (1100, 3600, 4, (1450,), 1)}
+
+
+def snap(sound, n, which):
+    low, high, ms, tones, gain = SNAP[sound]; m = min(n, int(.12 * RATE)); t = np.arange(m) / RATE; r = np.random.default_rng(which * 7 + len(sound)); f = np.fft.rfftfreq(m, 1 / RATE)
+    x = np.fft.irfft(np.fft.rfft(r.standard_normal(m)) * (f > low * r.uniform(.9, 1.1)) * (f < high), m); x = x / np.abs(x).max() * np.exp(-t / (ms / 1000)); x += sum(.3 * np.sin(2 * np.pi * h * r.uniform(.97, 1.03) * t) * np.exp(-t / (ms / 350)) for h in tones)
+    x[:16] *= np.linspace(0, 1, 16); out = np.zeros(n); out[:m] = x / np.abs(x).max(); return out, 10 ** (gain / 20)
+
+
+def strike(mix, sound, which):
+    """The blow stands at the very beginning: what swells up before its strongest point is shortened, then the first instant is laid on top."""
+    e = np.sqrt(np.convolve(mix * mix, np.ones(96) / 96, "same")); top = int(np.argmax(e[:int(.14 * RATE)])); mix = mix[max(0, top - int(.006 * RATE)):].copy(); go = min(len(mix), int(.004 * RATE)); mix[:go] *= np.linspace(0, 1, go) ** .5
+    first, gain = snap(sound, len(mix), which); return mix + first * gain * np.abs(mix[:int(.05 * RATE)]).max()
+
+
 def lengths():
     rows = re.findall(r"^\| `(\w+)` \|.*\| ([\d.]+) \| -?\d+ \| (\d+) \|$", (ROOT / "Design/sound.md").read_text(encoding="utf8"), re.M)
     return {name: (float(sec), int(many)) for name, sec, many in rows}
@@ -92,34 +111,42 @@ def look(path, a=0.0, b=None):
         i = j + 1
 
 
+def make(job):
+    folder, name, layers, most = job; sound = name.rsplit("-", 1)[0]
+    mix = np.zeros(int(most * RATE))
+    for path, start, *more in layers:
+        later, gain, dark, speed = (more + [""] * 4)[:4]; at = int(float(later or 0) * RATE)
+        x = chime(float(path[6:]), most - at / RATE) if path.startswith("chime:") else read(Path(folder) / path, float(start), most - at / RATE, dark or None, float(speed or 1))
+        x = x * 10 ** ((LOUD - loud(x) + float(gain or 0)) / 20); x = x[:len(mix) - at]; mix[at:at + len(x)] += x
+    mix -= mix.mean(); heard = np.nonzero(np.abs(mix) > np.abs(mix).max() * .004)[0]; mix = mix[max(0, heard[0] - 32):heard[-1] + 1]
+    if sound in BLOWS:
+        e = np.sqrt(np.convolve(mix * mix, np.ones(160) / 160, "same")); mix = mix[max(0, int(np.argmax(e > .7 * e.max())) - 320):]
+    mix = tone(mix, TONE.get(sound, PLAIN)); mix /= np.abs(mix).max()
+    if loud(phone(mix)) < loud(mix) - 3:          # a deep blow gets overtones of its lowest part only, so that a phone can play it and the rest stays clean
+        f = np.fft.rfftfreq(len(mix), 1 / RATE); low = np.fft.irfft(np.fft.rfft(mix) / (1 + (f / 180) ** 4), len(mix)); over = np.tanh(3.5 * low / max(np.abs(low).max(), 1e-9))
+        over = np.fft.irfft(np.fft.rfft(over) * np.clip((f - 150) / 100, 0, 1) / (1 + (f / 900) ** 4), len(mix)); mix = mix + .7 * over; mix /= np.abs(mix).max()
+    if sound in SNAP: mix = strike(mix, sound, int(name.rsplit("-", 1)[1]))
+    for _ in range(5): mix = smaller(mix * 10 ** (min(6, LOUD - loud(phone(mix))) / 20))          # turning peaks down costs loudness, so it is asked for again
+    if sound == "CrushRise": mix *= 10 ** (np.linspace(-12, 0, len(mix)) / 20); mix *= 10 ** ((LOUD - loud(phone(mix))) / 20); mix = smaller(mix)          # it grows until the blow
+    go = min(48, len(mix) // 8); mix[:go] *= np.linspace(0, 1, go); end = 960 if sound == "CrushRise" else min(int(.35 * len(mix)), int(.4 * RATE)); mix[-end:] *= np.cos(np.linspace(0, np.pi / 2, end)) ** 2
+    with wave.open(str(OUT / f"{name}.wav"), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes((mix * 32767).astype("<i2").tobytes())
+    return (f"{name}: {len(mix) / RATE:.2f} s, peak {20 * np.log10(np.abs(mix).max()):.1f} dB")
+
+
 def cut(folder, only):
     long, many, bad = lengths(), {}, []
     lines = [l.split("|") for l in (ROOT / "Design/sounds.txt").read_text(encoding="utf8").splitlines() if l.strip() and not l.startswith("#")]
     parts = {}
     for l in lines: l = [c.strip() for c in l]; parts.setdefault(l[0], []).append(l[1:])
     OUT.mkdir(parents=True, exist_ok=True)
+    jobs = []
     for name, layers in parts.items():
         sound = name.rsplit("-", 1)[0]
         if sound not in long: bad.append(f"{name} is not in Design/sound.md"); continue
         many[sound] = many.get(sound, 0) + 1
-        if only and sound not in only: continue
-        most = long[sound][0]; mix = np.zeros(int(most * RATE))
-        for path, start, *more in layers:
-            later, gain, dark, speed = (more + [""] * 4)[:4]; at = int(float(later or 0) * RATE)
-            x = chime(float(path[6:]), most - at / RATE) if path.startswith("chime:") else read(Path(folder) / path, float(start), most - at / RATE, dark or None, float(speed or 1))
-            x = x * 10 ** ((LOUD - loud(x) + float(gain or 0)) / 20); x = x[:len(mix) - at]; mix[at:at + len(x)] += x
-        mix -= mix.mean(); heard = np.nonzero(np.abs(mix) > np.abs(mix).max() * .004)[0]; mix = mix[max(0, heard[0] - 32):heard[-1] + 1]
-        if sound in BLOWS:
-            e = np.sqrt(np.convolve(mix * mix, np.ones(160) / 160, "same")); mix = mix[max(0, int(np.argmax(e > .7 * e.max())) - 320):]
-        mix = tone(mix, TONE.get(sound, PLAIN)); mix /= np.abs(mix).max()
-        if loud(phone(mix)) < loud(mix) - 3:          # a deep blow gets overtones of its lowest part only, so that a phone can play it and the rest stays clean
-            f = np.fft.rfftfreq(len(mix), 1 / RATE); low = np.fft.irfft(np.fft.rfft(mix) / (1 + (f / 180) ** 4), len(mix)); over = np.tanh(3.5 * low / max(np.abs(low).max(), 1e-9))
-            over = np.fft.irfft(np.fft.rfft(over) * np.clip((f - 150) / 100, 0, 1) / (1 + (f / 900) ** 4), len(mix)); mix = mix + .7 * over; mix /= np.abs(mix).max()
-        mix *= 10 ** ((LOUD - loud(phone(mix))) / 20); mix = smaller(mix)
-        if sound == "CrushRise": mix *= 10 ** (np.linspace(-12, 0, len(mix)) / 20); mix *= 10 ** ((LOUD - loud(phone(mix))) / 20); mix = smaller(mix)          # it grows until the blow
-        go = min(48, len(mix) // 8); mix[:go] *= np.linspace(0, 1, go); end = 960 if sound == "CrushRise" else min(int(.35 * len(mix)), int(.4 * RATE)); mix[-end:] *= np.cos(np.linspace(0, np.pi / 2, end)) ** 2
-        with wave.open(str(OUT / f"{name}.wav"), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes((mix * 32767).astype("<i2").tobytes())
-        print(f"{name}: {len(mix) / RATE:.2f} s, peak {20 * np.log10(np.abs(mix).max()):.1f} dB")
+        if not only or sound in only: jobs.append((folder, name, layers, long[sound][0]))
+    with ProcessPoolExecutor(8) as pool:
+        for line in pool.map(make, jobs): print(line)
     for sound, (_, want) in long.items():
         if only and sound not in only: continue
         if many.get(sound, 0) != want: bad.append(f"{sound}: {many.get(sound, 0)} of {want}")
