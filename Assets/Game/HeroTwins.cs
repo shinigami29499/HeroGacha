@@ -24,7 +24,7 @@ public partial class Hero
     public const float SnowWide = 3.6f;          // Last Snow: metres around its middle
     public const float DareWide = 6, DareTime = 3; public const int DareStacks = 40;          // Come and Try: metres, seconds, stacks of defense behind the shield
     public const float NightWide = 4.5f, NightLeast = .10f, NightEach = .04f, NightMost = .30f, NightTime = 8;          // Sheltering Night: metres; the shield as a part of the full health: always, for each enemy it hit, at most; seconds
-    const float Leash = 2.8f, Before = 1.1f, HalfBlow = .5f, Apart = 2.4f;          // metres from Mor an enemy may stand for Eva to fight it; how far before Mor she stands; the mana a blow of one of the two brings, against a usual one; so far Mor goes from Eva
+    const float Leash = 3.2f, Nigh = 2.8f, Before = 1.1f, HalfBlow = .5f, Apart = 2.4f;          // metres from Mor an enemy may stand for Eva to fight it; so near Mor goes to an enemy while Eva has nobody to fight; how far before Mor she stands; the mana a blow of one of the two brings, against a usual one; so far Mor goes from Eva
     static readonly Strike Mark_ = new() { name = "numbered days", damage = 30, freeze = .08f, push = 1.5f, weight = 1 }, Snow_ = new() { name = "last snow", great = true, damage = 34, freeze = .12f, push = 2.5f, heavy = true, weight = 2 }, Night_ = new() { name = "sheltering night", great = true, damage = 30, freeze = .14f, push = 5, heavy = true, weight = 2 };
     const float SnowMore = 1.5f;          // so much more it takes from somebody with no health left, as a part; nothing more at full health
 
