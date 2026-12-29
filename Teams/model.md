@@ -1,7 +1,19 @@
 - **29 December, 21:10, model lead (branch hand4-fsocp-model-lead-lin-base): render NOT run.** Coordinator reported 0.94 GB free RAM (floor 3 GB), so D:/AnimeArt/HeroGacha/work/lin-model/three.sh was not started. Before launch it waited for heavy.lock (held by the Interface lead's evamor-2 Unity turn) until it cleared. Prerequisites checked: Blender 5.3.1, hero.vrm and Tools/show_form.py are present. Note: 	hree.sh reads scripts from E:/Project/HeroGacha/.claude/worktrees/model-lead-4, which is at 525979cd, the same commit as this branch. Still to do once the coordinator clears RAM: run sh three.sh, render the chin before/after pictures (front and side) from work/lin-model/form, keep them for the owner, then go on with Eva, Mor, the angel and the wolf.
 # Model team
 
-## 30 December 2026: Lin and Lielle's rapier after their cards. Read this first.
+## 30 December 2026: Isveig, the warrior with the twin ice axes. Newest work, read this first.
+
+- **Where:** `Tools/make_isveig.py`, `Tools/isveig_parts.py`, entries `isveig` in `paint_eyes.py` and `paint_face.py`; branch `claude/great-jepsen-5dbf3f`, no push. Brief: `Teams/confirmed/frost-warrior.md`; the owner's sheets are `Design/ref/frost-warrior-*.webp`.
+- **State:** built in Blender at 02:21 (`D:/AnimeArt/HeroGacha/work/frost-warrior/build4/isveig/{out,pics}`): no open edges, 39,568 triangles for the fight, 94,898 for the grown body. **Not in `Assets` yet:** the Design lead has the face for acceptance (`work/frost-warrior/isveig-face-2026-12-30.jpg`). Never seen in Unity.
+- **After the yes:** copy `out/` to `Assets/Isveig`, let Unity make the `.meta` files once, report READY to the coordinator with the renders.
+- **Quieter than the sheet, on purpose, agreed with the Design lead:** the opening over the chest is small and high, the shorts reach the waist and cover the hips. The card follows this.
+- **Bones, agreed with the Motion lead:** `Drake_0..8` (dragon tail; not "tail", because `Sway.cs` takes that word for hair; it needs code of the Motion team), `Hair_tail_L/R_0..6`, `Hair_lock_*`, `Cloth_Skirt_0..4_0..3` (only from the front of the right hip to beside the tail; the Motion lead checks whether `Cloth.cs` takes so wide a gap for an open coat), `Axe_L/R` in the fists, `Chain_L/R_0..5` behind the shafts, `Charm_0..1`. `Link.fbx` is one loose link for the chain of a throw. The Motion lead has the files and the thickness of legs and tail; the build prints them (`THICK` in `log.txt`).
+- **Draft without Blender:** `python Tools/drafts/isveig.py . <out.jpg> round|two|head|axe`, half a minute; it shows Lin's face as a stand-in.
+- **Learned:** measure wrists on the faces of the skin only, the source wears wide sleeves (her forearms flared like sleeves); neighbouring strands of the fringe need lifts at least 6 mm apart, or their surfaces cut through each other in jagged steps.
+- **Next: Severine, the tank with the black katana** (`Teams/confirmed/katana-tank.md` on `main`; mind D5, short shorts and not briefs).
+
+
+## 30 December 2026: Lin and Lielle's rapier after their cards.
 
 - **Branch** `claude/great-jepsen-5dbf3f` (main of 30 December merged in, `ee88a256`; compiles, simulator builds). No push, no merge.
 - **Lin** (`make_red.py`, `red_parts.py`), after `Assets/Art/lin/card.png`: parting a little to her right with a free wedge of forehead, no lock ends over an eye lower than 1.600 (rule and reason stand at `STRANDS`), no bun, all hair back into a low thick braid; black vest with a gold line and high collar, harness, corset with three belts, one arm band on her left, wound bracers and legs, slim boots, red coat open in front with leather flaps and tassels.

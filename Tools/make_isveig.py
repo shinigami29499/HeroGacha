@@ -102,9 +102,9 @@ def loose_link():
 loose_link()
 def thickness():
     """For the Motion lead: how far the surface of the fight body lies from the line of a bone, middle and widest, in metres."""
-    names = [g.name for g in simple.vertex_groups]; w_ = simple.matrix_world; most = {}
-    for v in simple.data.vertices:
-        if v.groups: g = max(v.groups, key=lambda g: g.weight); most.setdefault(names[g.group], []).append(w_ @ v.co)
+    names = [g.name for g in simple.vertex_groups]; most = {}
+    for v, p in zip(simple.data.vertices, seen(simple, True)):                 # as the fight draws it: the file keeps it in the pose of the grown body
+        if v.groups: g = max(v.groups, key=lambda g: g.weight); most.setdefault(names[g.group], []).append(Vector(p))
     for n in [f"J_Bip_{k}_{p}" for k in "LR" for p in ("UpperLeg", "LowerLeg")] + [f"Drake_{i}" for i in range(9)]:
         to = {"UpperLeg": n.replace("Upper", "Lower"), "LowerLeg": n.replace("LowerLeg", "Foot")}.get(n[8:]) or (f"Drake_{int(n[-1]) + 1}" if n != "Drake_8" else "Drake_end"); a = SMALL[n][0]; d = SMALL[to][0] - a; far = []
         for p in most.get(n, []):
