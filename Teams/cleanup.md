@@ -13,6 +13,10 @@
 - **Result:** nothing changed yet
 - **Next step:** read the worker's scan (shared notes folder, `deadcode-scan.md`), then remove
 
+## Proof that nothing changed
+
+Baseline on the untouched code: both compiles pass, 18 simulator modes with fixed seeds, run twice. All repeat byte for byte except `progress` (its five lines of random draws differ). Script and results, in this session's temporary folder: `simset.sh <repo> <outdir>`, `base/`.
+
 ## Files not to touch
 
 - `Assets/Game/Hud*.cs`: the new Interface lead (`local_65e325a8-93e7-4c09-806c-cc8a6a885453`, `claude/gifted-lehmann-df5795`) is rebuilding the screens. Dead code found there goes to that lead as a list.
