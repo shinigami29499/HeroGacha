@@ -1,0 +1,20 @@
+[
+ {
+  "name": "std-lielle",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, straight hair, pale blue hair, white hair, white lily hair ornament, blue and white hair ribbon, blue eyes, half-closed eyes, sweet smile, closed mouth, shaded face, head tilt, white dress, high collar, navy blue neck ribbon, detached sleeves, long white sleeves, blue ribbon sash, layered skirt, high-low skirt, white thigh boots, blue laces, medium breasts, single rapier, thin silver blade, swept hilt, blue hilt, hand gripping sword hilt, holding rapier at her side, sword pointed down, other hand on chest, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, green background, plain background, full body, standing, head to toe, feet visible, looking at viewer, wide shot",
+  "seeds": [
+   24,
+   25
+  ],
+  "size": [
+   832,
+   1472
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, cropped, cropped feet, out of frame, shadow on ground, floor, water, fire, light particles, petals, glowing, gradient background, green clothes, green hair, two swords, dual wielding, multiple swords, katana, halo, staff, floating sword, sword not held",
+  "share": [
+   0.5,
+   0
+  ]
+ }
+]

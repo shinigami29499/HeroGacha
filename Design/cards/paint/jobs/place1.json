@@ -1,0 +1,17 @@
+[
+ {
+  "name": "pl-draw",
+  "size": [
+   1536,
+   712
+  ],
+  "seeds": [
+   24,
+   31,
+   47
+  ],
+  "fine": 1.34,
+  "prompt": "scenery, no humans, wide shot, ancient round stone hall open to night sky, still black water covering floor, reflection, broken pillars at left and right edges, empty calm center, thin ring of stones in water, faint mist, few white petals on water, dark blue violet sky, one pale band of light on horizon, few stars, quiet, silent, dark, symmetrical composition, muted colors, flat color, thin lineart, anime coloring, detailed background",
+  "negative": "1girl, person, statue, face, animal, text, sun, moon, bright, colorful, clutter, lantern, fire, neon, painterly, photo"
+ }
+]

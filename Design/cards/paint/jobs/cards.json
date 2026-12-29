@@ -1,0 +1,66 @@
+[
+ {
+  "name": "lin-a",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, toned, very long hair, scarlet red hair, single long braid, loose bangs, amber eyes, narrow eyes, serious, stern, closed mouth, shaded face, looking at viewer, black sleeveless shirt, high collar, gold trim, brown leather corset, belt buckles, leather harness, leather bracers, long red coat skirt, layered skirt, high-low skirt, gold embroidered trim, red tassels, black shorts, black thigh wraps, fire, fire ribbon swirling around her, embers, eastern dragon made of fire behind her, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, dark red background, medium breasts, clenched fists, fighting stance, fire around fists, cowboy shot",
+  "seeds": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, sword, weapon, holding weapon, gloves, armor, smile, halo, staff, multiple braids, twin braids, horns, animal ears"
+ },
+ {
+  "name": "celestia-a",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, straight hair, pale blonde hair, crown braid, pink rose hair ornament, black hair ribbon, purple eyes, gentle smile, hopeful, closed mouth, shaded face, head tilt, looking up, white priest robe, high collar, white capelet, gold trim, gold star brooch, long wide sleeves, gold embroidery, navy blue wide belt, gold tassels, layered long skirt, golden halo behind head, glowing white lily, white petals, light particles, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, pale gold background, medium breasts, holding long staff, staff with golden ring on top, crystal inside ring, other hand open palm up, flower floating above hand, cowboy shot",
+  "seeds": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, two staffs, sword, lantern, short hair, wings, evil smile, animal ears"
+ },
+ {
+  "name": "nashira-a",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, wavy hair, multicolored hair, pink bangs, pink sidelocks, dark purple hair, violet eyes, narrow eyes, confident smile, closed mouth, shaded face, head tilt, looking at viewer, silver crescent horns, pink moth on horn, black long coat, constellation print, high collar, silver trim, crossed brown belts, star buckle, dark purple cloak, hood down, starry sky print inside cloak, silver bracers, layered clothes, small dark star with purple rim above finger, stars, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, muted purple background, medium breasts, one arm raised, index finger pointing up, other hand holding cloak open, cowboy shot",
+  "seeds": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, sword, weapon, staff, wand, halo, wings, animal ears, tail, hood up"
+ },
+ {
+  "name": "evamor-a",
+  "prompt": "2girls, original, mature female, adult, tall women, long legs, slender, small head, sisters, black hair girl in front, white hair girl behind her, very long hair, wavy hair, white frilled headband, black hair bows, black hair, brown eyes, serious, closed mouth, black frilled dress, layered skirt, puffy armbands, black bow on chest, arm outstretched, holding glowing sword of white water, water ring, silver white hair, purple eyes, faint smile, finger to mouth, white frilled dress, black ribbons, white pantyhose, bow made of black smoke, water drops, black smoke wisps, shaded face, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, pale silver gray background, medium breasts, standing close together, cowboy shot",
+  "seeds": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, 3girls, solo, twintails, maid, apron, wings, halo, gun"
+ }
+]

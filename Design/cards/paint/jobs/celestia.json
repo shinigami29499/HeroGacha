@@ -1,0 +1,18 @@
+[
+ {
+  "name": "celestia-a",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, straight hair, pale blonde hair, crown braid, pink rose hair ornament, black hair ribbon, purple eyes, gentle smile, hopeful, closed mouth, shaded face, head tilt, looking up, white priest robe, high collar, white capelet, gold trim, gold star brooch, long wide sleeves, gold embroidery, navy blue wide belt, gold tassels, layered long skirt, golden halo behind head, glowing white lily, white petals, light particles, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, pale gold background, medium breasts, holding long staff, staff with golden ring on top, crystal inside ring, other hand open palm up, flower floating above hand, cowboy shot",
+  "seeds": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, two staffs, sword, lantern, short hair, wings, evil smile, animal ears"
+ }
+]

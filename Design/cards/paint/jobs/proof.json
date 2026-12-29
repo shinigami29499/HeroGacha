@@ -1,0 +1,15 @@
+[
+ {
+  "name": "proof-hush",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, straight hair, pale blue hair, white hair, white lily hair ornament, blue and white hair ribbon, closed eyes, ^ ^, sweet smile, sinister smile, smug, shaded face, head tilt, white dress, high collar, navy blue neck ribbon, detached sleeves, long white sleeves, blue ribbon sash, criss-cross ribbons at waist, layered skirt, high-low skirt, white boots, blue laces, single rapier, thin silver blade, swept hilt, blue hilt, water, water ribbon swirling around her, water drops, standing on dark water, reflection, white petals, night, large pale moon behind head, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, dark blue gray background, medium breasts, white thigh boots, blue leg ribbons, cowboy shot, index finger to mouth, shushing, evil smile, holding rapier in other hand at her side, hand gripping sword hilt, sword pointed down, blade tip touching water",
+  "seeds": [
+   24
+  ],
+  "size": [
+   832,
+   1472
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, two swords, dual wielding, multiple swords, katana, thick outlines, painterly, open eyes, halo, staff, large breasts, huge breasts, floating sword, sword not held, open clothes"
+ }
+]

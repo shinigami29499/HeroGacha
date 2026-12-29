@@ -1,0 +1,113 @@
+{
+ "celeste": {
+  "mark": "celestia",
+  "skills": {
+   "third": "out/fskc0-warm.png",
+   "sanctuary": "out/fskc1-s50m45-24-draft.png",
+   "vow": "out/fskc2-ok.png",
+   "return": "out/fskc3-ok.png"
+  },
+  "faces": [
+   [
+    "out/fd-glad-35-24.png",
+    [
+     400,
+     330,
+     905,
+     835
+    ]
+   ],
+   [
+    "celestia-final.png",
+    [
+     400,
+     330,
+     905,
+     835
+    ]
+   ],
+   [
+    "out/fd-worry-35-24.png",
+    [
+     400,
+     330,
+     905,
+     835
+    ]
+   ]
+  ]
+ },
+ "lielle": {
+  "mark": "lielle",
+  "skills": {
+   "water": "out/fskl0b-ok.png",
+   "current": "out/fskl1-ok.png",
+   "trust": "out/fskl2-ok.png",
+   "smile": "out/fskl3-ok.png"
+  },
+  "faces": [
+   [
+    "out/fl-glad-60-24.png",
+    [
+     600,
+     380,
+     1190,
+     970
+    ]
+   ],
+   [
+    "out/fl-calm-70-24.png",
+    [
+     600,
+     380,
+     1190,
+     970
+    ]
+   ],
+   [
+    "out/fl-cold-60-24.png",
+    [
+     600,
+     380,
+     1190,
+     970
+    ]
+   ]
+  ]
+ },
+ "lin": {
+  "mark": "lin",
+  "skills": {
+   "dragon": "out/fskn3-ok.png"
+  },
+  "faces": [
+   [
+    "out/fn-angry-45-24.png",
+    [
+     380,
+     360,
+     920,
+     900
+    ]
+   ],
+   [
+    "lin-face.png",
+    [
+     380,
+     360,
+     920,
+     900
+    ]
+   ],
+   [
+    "out/fn-soft-45-24.png",
+    [
+     380,
+     360,
+     920,
+     900
+    ]
+   ]
+  ]
+ }
+}
