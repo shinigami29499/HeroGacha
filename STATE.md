@@ -48,6 +48,7 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "Setting ui is bad": Interface redoes the settings page, with a place for the graphics levels.
 - "Oksy lgtm ... a bit more inwward chin ... mỏe bit a round chin on right siđe" (on the early look at Lin's face): the new face is liked; Model pulls the chin in a little and rounds its right side, on the common base.
 - "i want work flow to define continue func ... include re-assig current chat into cooridnta": defined in WORKING.md, "Picking up after a stop", with "wrap up" as its other half.
+- "add rule to start handoff if remining credit is critical. est base on task and account left over": WORKING.md, "Account and usage". First reading, during the wrap-up of 29 December: 14% of the 5-hour limit used (resets 22:50), 59% of the week (resets Monday 06:00).
 - "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
@@ -358,6 +359,6 @@ Team notes are `Teams/<team>.md`, newest on the team's branch.
 - Seven old folders under `.claude/worktrees/` hold work that is not on `main` (`agent-a282…`, `agent-ae2d…`, `beautiful-kapitsa`, `camera`, `celeste-model`, `relaxed-driscoll`, `words-7033e2`): do not remove them. `D:/AnimeArt/HeroGacha` and `E:/Project/HeroGacha-Build` have unsaved files too.
 - Uncommitted in the main folder and not ours to commit or throw away: `Fight.unity`, `Arena.asset`, `ProjectSettings`, `Packages`, `Assets/_Recovery*`, `CLAUDE_GLOBAL.md`.
 - Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock`.
-- The general form of the working rules: `E:\Project\agent-workflow`, public, version 3.2 (`5b05e13`).
+- The general form of the working rules: `E:\Project\agent-workflow`, public, version 3.3 (`66dd919`).
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`. A new PC: `RECOVERY.md`. Download address and key lie in `E:\Secrets\HeroGacha`.
 - Do not touch: the old cloudflared service of this PC, existing DNS records, ShinigaCim, the signing key.
