@@ -5,7 +5,8 @@ using UnityEngine;
 /// Lose, draw and injured wait until the design team has made their poses.</summary>
 public static partial class Playground
 {
-    static readonly Vector3 Away = new(-4, 0, 0);          // how far she goes from her post and back: away from the dummies
+    /// <summary>Where she goes from her post and back: 4 m away from the dummies, but not against the edge of the court; who stands too near to it goes towards them.</summary>
+    static Vector3 Away(Vector3 home) { float room = home.x + Fighter.Edge - .2f; return home + Vector3.right * (room > 2.5f ? -Mathf.Min(4, room) : 3.4f); }
 
     internal static IEnumerator Walk() => GoThere(Pace.WalkMedium, 1);
     internal static IEnumerator Run() => GoThere(Who == Job.Healer ? Pace.RunLow : Pace.RunMedium, 0);
@@ -46,8 +47,8 @@ public static partial class Playground
     /// <summary>To a place behind her post and back, so fast, in a walk or a run.</summary>
     static IEnumerator GoThere(float pace, float soft)
     {
-        var h = Star; var home = h.Post;
-        h.Stride_(pace, soft); h.Head_(home + Away); yield return Arrive(h); if (h.Alive && h.Post == home + Away) { h.Head_(home); yield return Arrive(h); }
+        var h = Star; Vector3 home = h.Post, there = Away(home);
+        h.Stride_(pace, soft); h.Head_(there); yield return Arrive(h); if (h.Alive && h.Post == there) { h.Head_(home); yield return Arrive(h); }
         h.Stride_(0, 0);
     }
     static IEnumerator Home() { yield return Arrive(Star); }
