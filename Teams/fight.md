@@ -6,11 +6,13 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
 - **Running programs, monitors, workers:** no Fight run or lock. The two workers returned an aim-check commit and a diagnosis of `firm`; neither ran Unity or the simulator.
 
-## Claude Fight lead, 29 December, 21:35
+## Claude Fight lead, 29 December, 22:05: this beats what is below
 
-- **Status:** waiting for the Interface lead (asked by message: is its Unity turn still running, and where is its Evamor evidence). Live checks were still writing `Logs/live-done.txt` at 21:33, so no simulator build beside them.
-- **Aimed check (`c7976e88`):** read against the game code, the test's assumptions hold (spot inside reach and court, both ultimates dig a crater at the chosen point, act names "dark" and "spear"). **Not compiled, not run.**
-- **Next step:** when the window is free: `bash Tools/sim/run.sh build` (look for "error"), then `bash Teams/work/fight-checks/checks.sh <Logs/sim/out/sim.exe> Teams/work/fight-checks/list.txt <folder inside the repository>` with full paths, `firm 0 4 lin` and `firm 0 36 lin` among them.
+- **Status:** offline checks done on `c4e2937f` (the Interface turn's `144ab970` joined). Waiting for the Release lead to call for a Unity turn (asked for 20 minutes).
+- **Simulator, all 27 runs of `Teams/work/fight-checks` plus `firm 0 36 lin`:** nothing new. The WRONG lines are the known ones of `main`: `daze` 16, `holy` 4, `locks` 1, `firm` 1 (0 to 4) and 4 (0 to 36). The drag-aimed check of Call Her Down and Falling Star (`c7976e88`) passes in both `evamor` runs.
+- **Unity pictures (`D:/AnimeArt/HeroGacha/interface/turn-2026-12-29-night`, `row*.png`, `row.txt`):** both skills and ultimates of every form answer; sisters and angel draw right. **Mor as the wolf is still her own body with the black bow** (no `Resources/Wolf` yet, Model lead). The bow looks wrong for a biter; `SpiritHand.Due` (Motion lead's file) could give her no weapon whenever `Form` is `Wolf`.
+- **Not seen:** Evamor's playground, anything that moves (change of form, Eva's thrust after a parry, how smoothly it runs).
+- **Next steps:** (1) the Unity turn: playground of Evamor and one ordinary fight, filmed, judged by eye. (2) `firm`: isolate a failing seed and trace `StunLeft`, hit stop, airborne state and the start of the rise before changing a rule.
 
 ## Now (29 December 2026, end of the Orca sessions): this beats everything older below
 
