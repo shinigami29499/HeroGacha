@@ -84,7 +84,7 @@ public partial class Hud
         float left = EdgeL, right = EdgeR;
         var r = Whole(pages, "Home"); home = r; const float Own_ = 2048f / 944; float shape = size.x / size.y;
         var view = Draw(Whole(r, "Place"), null, new Rect(0, 0, 1, 1), Color.white); view.raycastTarget = true; larges.Add(new Large { page = "home", on = view, file = "Places/home", part = shape < Own_ ? new Rect(1 - shape / Own_, 0, shape / Own_, 1) : new Rect(0, (1 - Own_ / shape) / 2, 1, Own_ / shape), old = () => default });
-        Alive.Make(view, .012f, new Vector2(size.x * .012f, 0), 38, 1.03f); Air(r, new Color(1, .89f, .85f, .75f), 18, false);
+        Alive.Make(view, 0, new Vector2(size.x * .012f, 0), 38, 1.03f); Air(r, new Color(1, .89f, .85f, .75f), 18, false);
 
         const float Sign_ = (Finger - 56) / 2;          // where a sign of 56 stands in the middle of a finger
         // The upper right: the settings, the help, the letters, and what the player has.
