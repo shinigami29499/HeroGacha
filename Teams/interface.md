@@ -4,6 +4,44 @@
 
 Before that, held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · Interface lead · Orca"), since 29 December 2026, 08:45, from `local_e412d9c7-48c9-4f76-b998-13e12002f268` (Claude app), who had stopped after 1.26. Branch `claude/interface-lead-4`, folder `.claude/worktrees/interface-lead-4`, from `main` `c89938c1`.
 
+## The owner's UI samples (29 December 2026): the look wanted. Do not ask for them again
+
+All in `D:/AnimeArt/HeroGacha/work/ui/size-owner-2026-12-29/`. Our own design, nothing copied from the game in them. Sizes and the flat main button: `Teams/confirmed/owner-preferences.md`.
+
+| Picture | Wanted | Built |
+|---|---|---|
+| `czn-home.png` | least size of buttons and letters | part: letters 24, Back 80, main button in `7bf8135b`, not seen in Unity; round icon buttons and row text not gone through |
+| `czn-build-preset.png` | pages fill the screen | no |
+| `czn-details.png` | the hero detail page: heroes in a rail at the left, sections as a list, the hero large in the middle, a dense panel at the right with level, stats, skills and the two buttons below | no: our hero page has the art at the left and the rest at the right |
+| `czn-banners.png` | banners: wide rows with art and a short coloured title | no |
+| `czn-pregame.png` | the team screen before a fight: the team as tall cards, the fight's enemies and rewards at the right, one button to enter | no: Fight starts at once |
+
+The owner also said "hero art look stretched": `144ab970` holds `ce666f2d` (portraits keep 1336 x 1872, not scaled to a power of two), and the Unity turn ran on it.
+
+## Unity turn finished, 29 December 2026, 22:10 (Claude lead): pass, with minor bugs
+
+- **Ship:** `144ab970` on `claude/interface-lead-5-dc7086` (= `e23b5b70`, the .meta files Unity made, and two mended checks). Later commits on this branch are not tested: do not take them with it.
+- **Ran in the visible editor:** simulator `build`, `progress`, `places`, `evamor`, `cues 6`, `yard 2` ok; "pages" at glass phone and glass wide, no WRONG; "bottom row" all ok (both of Evamor's squares for the sisters, the wolf and the angel); "music" alone all ok, no changed `.meta` in `Assets/Sounds`; "buttons and menus".
+- **Left from "buttons and menus" (minor):** "soft, help book to menu" changes 8.3 where 8 is allowed; "home" reports homenews over homestory and the playground reports playtab0/1 and 1/2 overlapping on two boards of "Everyone". The pictures show nothing on top of anything; most likely the checks, not proven (the run of 21:20 had neither). Celestia has no soft face: not judged, the calm face is shown.
+- **Not done:** Evamor's playground and one ordinary fight with her watched by eye (Fight lead); nothing tried on a phone.
+- Check output: `D:/AnimeArt/HeroGacha/interface/turn-2026-12-29-night/` (before pictures: `interface/phone-pages/`). Test frames removed by the owner's storage rule; a few for review are in the shared notes folder of the sessions, `interface-turn/`.
+- The main folder is back on `main` (`e1de17ff`), its uncommitted files as before; lock off; Unity left open.
+- **Next:** the owner's words of 21:14 to 21:25. A flat main button, letters at least 24, Back 80 units high: written and compiling outside Unity in the newest commit, not seen in Unity; needs a turn ("pages" in both shapes, "buttons and menus"). "Fill the screen" (large panels, no empty ground) is not begun.
+
+## Copilot Unity turn, 29 December 2026, 21:00 (branch `hand4-fsocp-interface-unity-turn`, on `c4619eb5`): short, cut off by low memory
+
+- **Done:** simulator `build` clean; `progress`, `places`, `evamor` (seeds 1 and 2, every rule ok), `cues 6` (all ok), `yard 2` (ok). Unity compiled the branch (`Csc ... Assembly-CSharp.dll` ran, domain reloaded). A first compile in the log showed `error CS0103/0117` for `Hud.Size`, `PageH`, `Finger`, `RowOf`; it came from the checkout moving files under Unity and the next compile passed. If it comes again, look at the last compile in `Logs/editor.log`, not the first.
+- **Fixed:** `Tools/sim/Twins.cs`, Turned Blade: `First()` threw "Sequence contains no elements" when no foe was free; now it waits half a second and tries again.
+- **Not run (the coordinator reported 0.7 GB free RAM, floor 3 GB, so no more Unity work):** "pages" at `glass phone` and `glass wide`, "buttons and menus", "bottom row", the story scenes with moods, Evamor's playground and fight, "music", the settings page and hero page seen in the game. **No new pictures exist**, so no before and after for the three pages. The turn was ended (`turn.sh end`, lock off, main folder on `main`). Unity was never closed.
+- **Next:** a turn with enough free memory, exactly the steps of the handover below from step 2 on.
+- **Owner, 29 December, 21:07 (via the coordinator): live work in a visible editor, so the owner can watch.** The only editor is the owner's, open on the main folder `E:/Project/HeroGacha`. The live checks (`live.sh`, `touch.sh`) talk to that window, and `turn.sh begin` puts that same folder on the branch under test. The coordinator's rules for this run are to leave that editor open, start no second editor and not touch the main folder. Under those rules a visible run cannot be done, so it is blocked, and no headless run replaces it. A visible run needs a change of those rules, and only the coordinator can make it.
+- **Coordinator, 21:15: the owner may switch their editor to this worktree by hand.** Read-only check of what this worktree lacks for the live checks:
+  - Ignored files the fights need, present only in the main folder: `Assets/Moves/*.fbx` with their `.meta` (20 files, 19 MB), `Assets/Guest/` (the stand-in hero), `Assets/UnityChan/` (141 MB) and `Assets/Generated/` (the built bodies: Eva, Mor, Celestia, Lielle, Common, six Unquiet, with controllers and materials). Without them `Arena` loads no body ("The body of ... is missing"), and `Game / Build ...` cannot rebuild them without the moves and a hero. They are not ours to hand out, so they are never committed; the owner copies them in or says we may.
+  - No `Library/`: the first open imports the whole project, which is heavy and needs the free memory the coordinator asks for.
+  - The tools assume the main folder: `live.sh`, `touch.sh`, `film.sh`, `turn.sh`, `interface/go.sh`, `sheet.py`, `window.ps1` all name `/e/Project/HeroGacha`. The editor side (`Live.cs`, `Autopilot.cs`) uses `Logs/` inside the open project, so only the scripts need to follow the project folder. `turn.sh` is not used in such a run.
+  - UI writer, 21:15: the two Evamor tabs in `Forms_` (`HudBook.cs`) both say "Angel"; the writer's words are "Angel, spear" and "Angel, bow", or "Spear" and "Bow" if those do not fit. Their lines are in their commit `bc653776`. Look at it in the hero-page check.
+- The Design lead set `nPOTScale` to ToLarger in five `Assets/UI/Resources/Cards/*/*.meta` files against the raw 13 MB pictures: do not touch those, check `contents.txt` after the next build.
+
 ## Handover, 29 December 2026, evening: start here
 
 The owner moves from Orca to Claude sessions ("time to swap to claude. wrap ur work all now"). The Orca session of this team has stopped. Its branch is **`claude/interface-evamor-2`**; the newest commit is the one that holds this note. Nothing of it is in the game yet, nothing runs, no lock is held.
