@@ -57,6 +57,8 @@ public abstract partial class Ranked
     Ranked First_(Ranked present)
     {
         var all = Open_(); if (all.Count == 0) return Close ? Holder : null; bool hunts = Class == Job.Assassin;
+        // The player has pointed at a soldier of the Old Watch who stands in the line: nobody in the line follows a hero, so nobody there holds one back either.
+        if (Flank < 0 && !Close && Hero.Wanted is { InLine: true } post && all.Contains(post)) return post;
         // Locked: the highest threat of the group.
         some.Clear(); foreach (var r in all) if (Bound(r) || r == Holder) some.Add(r);
         if (some.Count > 0) return Highest(some, present);

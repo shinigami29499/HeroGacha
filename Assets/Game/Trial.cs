@@ -40,6 +40,8 @@ public static class Trial
     /// <summary>Only for films (FilmCheck): the rules of this chapter without a story fight, so nothing is won, paid or saved; -1: as usual.</summary>
     public static int Filmed = -1;
 
+    /// <summary>The rules of the endless fight.</summary>
+    public static Rule Free => Endless;
     public static Rule Now { get; private set; } = Endless;
     /// <summary>Lights the Lantern Eater has swallowed in this fight; enemies who have reached the light behind the heroes in this round.</summary>
     public static int Swallowed; public static int Through;
