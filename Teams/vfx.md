@@ -11,7 +11,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
 ## Graphics levels (29 December 2026), branch `claude/vfx-graphics`
-**State:** built, compiles, not yet seen in Unity; the turn at the window is asked for. Owner: "Limit for phone is lifted. Go all out, but add setting for graphic which alow set graphic for pc and phone".
+**State:** built and compiled, main 1.27.1 is inside; not yet seen in Unity. It waits for its turn at the window. The rebuilt pages are joined and the row for the level is shown (`Hud.Levels`). Owner: "Limit for phone is lifted. Go all out, but add setting for graphic which alow set graphic for pc and phone".
 - `Quality.cs` holds the table (`Quality.Now`), the choice, the level a device starts on and everything that is switched. The page with the rows is the Interface lead's, the words the UI writer's. Whoever draws asks `Quality.Now` for what the level holds, never for its number.
 - Level 0: picture at 72 %, cheap edges, small glow. Level 1: the picture as it was, phones start here. Level 2: real shadows, light of effects on ground, stones and bodies, stones that stand out, full bodies for the enemies, fine glow. Level 3 (strong PCs): the same with finer shadows, 16 lights, dark corners where things meet, and drawn at 150 %.
 - Real shadows: the engine draws what the sun sees (passes `ShadowCaster` in Toon and Stone), our own `Shade` in `Light.hlsl` reads it, sharp near the thing and soft far from it. The light source "Sun" of the scene only gives the direction. The painted shadows then belong to the lamps alone. A body throws none on itself, so faces stay as drawn.
@@ -19,7 +19,9 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - While nothing is chosen, a level that made the last fight too slow goes down by one from the next field on (`Quality.Felt`).
 - The pipeline is changed in a copy while the game runs; the asset stays. `Setup` makes a second renderer (dark corners) and a profile that keeps the fine glow in a build, both in `Assets/Generated`. No project setting is changed.
 - Checks: `film levels` (the same fight on every level, and whether it went alike), `level0` to `level3` in the words of `perf`; `python Tools/shaders.py` compiles every pass of our shaders against the real files of the pipeline without Unity.
-- Open: seen and measured in Unity; more sparks and motes on the upper levels (`rich` is in the table, nothing asks for it yet). No phone is measured, and none can be from here.
+- `rich` says how many small things there are: more of them fly on the upper levels. The rim of the area markers is corrected too (`touch areas` said WRONG); the check itself runs in the Unity turn.
+- In the Unity turn: `film levels`, all four levels in every weather, the row in the settings, `touch areas`, then the cost of `fight` and `crowd` with `level0` to `level3`.
+- Open: seen and measured in Unity. No phone is measured, and none can be from here.
 
 ## Evamor's skills in water and smoke (29 December 2026), branch `claude/vfx-evamor-skills`, on top of the weapon light
 **State:** built and seen in the browser with the real shader; the simulator and the compilers are clean, the rules give the same numbers as before. Out with 1.27. The corrections after it are seen in Unity and wait for the next release. Not measured on a phone.
