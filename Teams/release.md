@@ -4,13 +4,25 @@ Held by: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f` (release lead, O
 
 **The owner, 29 December, through the main session:** "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u." Nothing waits for the owner or the main session to look first. Ship finished parts as they arrive, one version after another, without waiting for the whole wish.
 
+## 1.27.1 is out (29 December, build 33)
+
+Built from `f6c96d2c`, pushed; the download address answers 1.27.1. APK 101 MB, Windows 99 MB. In it: the VFX lead's `5aad9bc7` (smoke ring and small embers before Last Snow) and the UI writer's `58c60d22` (In Her Shadow explains "stun"). Looked at in Unity: one demo, `touch buttons and menus` (only "moving row" `WRONG`). Not tried: a phone, the Windows version.
+
+**Queue now:** 1. Design (has the heavy lock: hero figures and skill squares, the owner asked; `fa9ce441` on `claude/design-lead-4`, sharper hero pictures, is for the next version). 2. Interface (`claude/interface-team` `91603114`, simulator under the lock, then about 30 minutes in Unity; the owner says the pages are broken on the phone, so it is urgent. It holds `claude/vfx-graphics` `701020f0`, which VFX called not ready: the two agree first). 3. Motion (`claude/fine-cloth` `ecff5a1e`, 10 minutes). 4. VFX (`claude/vfx-graphics`, graphics levels). 5. Sound (`claude/sound-lead` `7b59a0a4`, about 20 minutes).
+
+**The owner, 29 December:** phone limits are lifted, go all out, with a graphics setting for PC and phone (VFX leads). Project settings are the release lead's to change.
+
+## Updates that download only what is new (owner, 29 December)
+
+The owner: "I want 1 big apk and update only download next stuff". Measured, nothing built yet: reusing unchanged bytes of the APK as built now, 1.26.3 to 1.26.4 needs 46 MB and 1.26.4 to 1.27 needs 63 MB. With differences taken on the unpacked content (libraries, metadata, the LZ4 blocks inside `data.unity3d`), about 9 MB and 22 MB.
+
+**Plan:** `release.py` packs the libraries, metadata and the blocks of `data.unity3d` again with a compressor of our own in Java, then aligns and signs. The patch says how to rebuild the new APK from the installed one: copy, literal bytes, or "unpack the old part, apply the difference, pack with the same code". The phone checks the SHA-256 of the whole file; anything wrong means the full download, which stays. No library and no download needed (HDiffPatch was allowed, not used). Prove it on the PC by rebuilding one released version from the one before, byte for byte. The first version that can patch is installed whole. Measuring scripts: the release lead's scratch folder (`blocks.py`, `approx.py`, `unityfs.py`).
+
 ## 1.27 is out (29 December, build 32)
 
 Version commit `18a53181`, pushed; the download address answers 1.27. APK 101 MB, Windows 99 MB. In it: Evamor (`claude/evamor-join` `d223200b`) with the twins' pages, Celestia's own body and standing pose (`claude/celestia-own-body` `737e5060`, `claude/celestia-stance` `5b4b61db`), design `9f556660` (pictures), patch lines of the UI writer (`claude/words-evamor` `ea3260af`), and `spoken.Evamor` in `screens.txt`, the Story lead's two rows word for word (`50c62960`, added here because no branch had it). Looked at in Unity: one demo, `touch buttons and menus` run twice, heroes page, the four hero pages, Evamor's card and skills, team members. Known `WRONG`: "moving row" and "stunned is not the plain form" (In Her Shadow; its explanation panel is empty). Not tried: a phone, the Windows version. Last Snow's ring is still orange; the VFX commit for it comes next.
 
-**Queue now:** 1. VFX (`claude/vfx-evamor-skills` `734dc46e`, Unity, about 10 minutes; `handoff` sent). 2. Design part 2 (heavy lock, about 25 minutes: Lin's three other skill pictures, standing figures, item pictures, draw place, Mor sheet). 3. Interface (`claude/interface-team` `0f661e2c`, one commit, never merge its parts one by one; they join `main` first, compile and rewrite the columns check). 4. Sound (`claude/sound-lead` `7b59a0a4`, Unity, about 20 minutes).
-
-**For the next version:** the UI writer's `58c60d22` (In Her Shadow says "under a stun"), joined on the release branch, text check not run yet.
+**Queue of that time:** see the top.
 
 ## 1.26.4 is out (29 December, build 31)
 
