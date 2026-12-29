@@ -77,6 +77,7 @@ public class Fx : MonoBehaviour
         dust = Balls("Dust", puff, 90); blast = Balls("Blast", fire, 80); smoke = Balls("Smoke", fume, 110); var swell = smoke.sizeOverLifetime; swell.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .35f, 0, 3), new Keyframe(.35f, .9f), new Keyframe(1, 1.35f))); plates = Forge.Plates(); fist = Forge.Fist(); slowTo = 1; slowLeft = 0; Paused = false; gameObject.AddComponent<Blaze>().skin = flame;
         bowl = Turned(48, 14, t => new Vector2(Mathf.Cos(t * Mathf.PI * .5f), Mathf.Sin(t * Mathf.PI * .5f))); flash = Quad(); star = Star(); pyre = Turned(32, 14, t => new Vector2(.66f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, .42f)) * (1 - .45f * t), t * 2.7f));          // a closed drop, so no ring is seen from above
         plane = new Mesh { vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(-.5f, .5f), new Vector3(.5f, .5f), new Vector3(.5f, -.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) };
+        layer = new GameObject("Shades").AddComponent<MeshRenderer>(); layer.transform.SetParent(transform, false); layer.gameObject.AddComponent<MeshFilter>().sharedMesh = plane; layer.sharedMaterial = soft; layer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; layer.receiveShadows = layer.enabled = false;
         Crater.Begin(gameObject, crater); Marks.Begin(gameObject, crater); if (surge) roll = Roller(); Hitmarks.Begin(gameObject);
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += DrawTrail;
     }
@@ -611,7 +612,7 @@ public class Fx : MonoBehaviour
 
     // --- Shades are collected, drawn into a picture of their own and laid behind all figures, so the fighters stay the sharpest thing.
     readonly System.Collections.Generic.List<(Mesh mesh, int part, Matrix4x4 at, Material skin, Color tone, Vector4 copy)> shown = new();
-    RenderTexture trail; Mesh plane;
+    RenderTexture trail; Mesh plane; MeshRenderer layer;          // layer: a real part of the stage, not Graphics.DrawMesh: a film draws each picture four times, and what is laid by DrawMesh is only in the first
     static readonly int Shades = Shader.PropertyToID("_Shades");
 
     void Update()
@@ -625,16 +626,14 @@ public class Fx : MonoBehaviour
     /// <summary>The picture of the shades is large (screen size, four samples). It is borrowed for the picture it is drawn in: Unity hands the same one out again at once while there are shades, and frees it a moment after the last.</summary>
     void Given() { if (trail) { RenderTexture.ReleaseTemporary(trail); trail = null; } }
 
-    void LateUpdate() { Ghosts.Flakes(); Lay(); }
-    /// <summary>Lays the picture of the shades into the next picture that is drawn. Films call it once more: a screenshot at twice the size draws everything again, and what was laid is gone by then.</summary>
-    public static void Lay() { if (one && one.shown.Count > 0) Graphics.DrawMesh(one.plane, Matrix4x4.identity, one.soft, 0, Camera.main, 0, null, false, false); }
+    void LateUpdate() => Ghosts.Flakes();
 
     /// <summary>One more shade in this picture, with a look of its own. The mesh has one part.</summary>
     public static void Ghost(Mesh mesh, Matrix4x4 at, Material skin, Color tone, Vector4 copy) { if (one) one.shown.Add((mesh, 0, at, skin, tone, copy)); }
 
     void DrawTrail(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
     {
-        if (shown.Count == 0 || cam != Camera.main) return;
+        bool here = shown.Count > 0 && cam == Camera.main; if (layer && layer.enabled != here) layer.enabled = here; if (!here) return;          // only the camera of the fight sees it
         int h = Mathf.Min(1080, cam.pixelHeight), w = h * cam.pixelWidth / cam.pixelHeight;
         if (!trail || trail.width != w || trail.height != h)
         {
