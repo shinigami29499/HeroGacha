@@ -1,4 +1,4 @@
-"""isveig.py <worktree> <out.jpg> [round|two|head|axe]   Isveig without Blender: arms out, light from TONE, Lin's finished face as a stand-in. Only for finding mistakes early; about half a minute a sheet, run the sheets side by side."""
+"""isveig.py <worktree> <out.jpg> [round|two|head|axe|shirt]   Isveig without Blender: arms out, light from TONE, Lin's finished face as a stand-in. Only for finding mistakes early; about half a minute a sheet, run the sheets side by side."""
 import sys, ast
 R, OUT = sys.argv[1:3]; WHICH = (sys.argv[3:] or ["round"])[0]; src = open(R + "/Tools/drafts/lin.py", encoding="utf-8").read(); sys.argv = ["lin.py", R, "isveig", OUT, WHICH]
 exec(src[:src.index('take("make_red.py", "SPOT TRUNK')])
@@ -19,5 +19,5 @@ for low in (True, False):
 first = src.index("V = np.array(G"); exec(src[first:src.index("# which pictures")])
 half = "head" == WHICH; head_ = dict(mid=(0, .02, 1.58), high=.62); g_ = tuple(G["GRIP"][-1] + Vector((0, -.12, 0)))
 pics = dict(round=lambda: [view(d, mid=(0, .06, .92), high=1.92) for d in ((0, -1, 0), (1, 0, 0), (0, 1, 0))], two=lambda: [view((-1, 0, 0), mid=(0, .06, .92), high=1.92), view((-.36, -.62, .70), mid=(0, 0, .86), high=2.0), view((.45, .62, .64), mid=(0, 0, .86), high=2.0)],
-            head=lambda: [view((0, -1, .02), **head_), view((-.62, -.78, .1), **head_), view((-.36, -.62, .70), **head_), view((.36, -.62, .70), **head_), view((1, .1, .05), **head_)], axe=lambda: [view((-1, 0, 0), (0, -1, 0), g_, .95), view((0, 0, -1), (0, -1, 0), g_, .95)])[WHICH]()
+            shirt=lambda: [view(d, mid=(0, .02, 1.16), high=.62) for d in ((0, -1, 0), (.82, -.57, .05), (1, 0, 0), (0, 1, 0))], head=lambda: [view((0, -1, .02), **head_), view((-.62, -.78, .1), **head_), view((-.36, -.62, .70), **head_), view((.36, -.62, .70), **head_), view((1, .1, .05), **head_)], axe=lambda: [view((-1, 0, 0), (0, -1, 0), g_, .95), view((0, 0, -1), (0, -1, 0), g_, .95)])[WHICH]()
 Image.fromarray(np.hstack(pics)).save(OUT, quality=92)
