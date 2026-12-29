@@ -23,7 +23,7 @@ public partial class Hud
         {
             if (!g.enabled || g.color.a * Through(g.transform) < .1f || !Read_(g, out var own, out string what)) continue; var a = OnGlass(g.rectTransform, own); a = Rect.MinMaxRect(a.xMin / k, a.yMin / k, a.xMax / k, a.yMax / k);
             var mask = g.GetComponentInParent<RectMask2D>(); bool list = mask;
-            if (mask) { var m = OnGlass(mask.rectTransform, mask.rectTransform.rect); if (!Rect.MinMaxRect(m.xMin / k, m.yMin / k, m.xMax / k, m.yMax / k).Overlaps(a)) continue; }          // a list runs on under the lower edge
+            if (mask) { var m = OnGlass(mask.rectTransform, mask.rectTransform.rect); var seen_ = Rect.MinMaxRect(m.xMin / k, m.yMin / k, m.xMax / k, m.yMax / k); if (!seen_.Overlaps(a)) continue; a.xMin = Mathf.Max(a.xMin, seen_.xMin); a.xMax = Mathf.Min(a.xMax, seen_.xMax); }          // a list runs on under the lower edge
             string off = a.xMin < inside.xMin ? $"left {a.xMin:0}" : a.xMax > inside.xMax ? $"right {Screen.width / k - a.xMax:0}" : !list && a.yMin < inside.yMin ? $"below {a.yMin:0}" : !list && a.yMax > inside.yMax ? $"above {PageH - a.yMax:0}" : ""; if (off != "" && said.Add(what)) bad += $" {what} {off};";
             if (g is Text t && t.text != "" && Spills(t) is { } spill && said.Add("+" + what)) bad += $" {what} {spill};";
         }
