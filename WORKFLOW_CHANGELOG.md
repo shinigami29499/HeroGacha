@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.10 · 2026-12-30 · Done and stale jobs leave STATE.md
+
+- **Before:** "finished things leave it" was one clause, and STATE.md grew to over 400 lines.
+- **After:** a done or stale job is removed in the same turn, like a worker's log. What stays true is moved first.
+- **Why:** the owner: "done stale job in state should be remove. just like how we remove worker log".
+- **Read:** `WORKING.md` "Write it down as you go".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.9 · 2026-12-29 · No owner lock on the rules
 
 - **Before:** a hook ran before every file edit and the rules could be locked to one person. The hook command failed under Copilot on Windows, so every edit there was denied.
