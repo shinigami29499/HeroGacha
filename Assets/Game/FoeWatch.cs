@@ -6,8 +6,8 @@ public partial class Foe
 {
     public enum Watch { None, Guard, Spear, Captain }
     public Watch post;
-    /// <summary>Squads come in the endless fight. Off until their bodies have been seen in the game.</summary>
-    public static bool Watches;
+    /// <summary>Squads come, in the endless fight and in the chapters that name a round for them. False: only for checks that compare with the fight without them.</summary>
+    public static bool Watches = true;
 
     /// <summary>First round with a squad, and one every so many rounds after it; how many come early and later on.</summary>
     public const int WatchFrom = 4, WatchEvery = 5, WatchFew = 8, WatchAll = 10;
@@ -72,7 +72,7 @@ public partial class Foe
     void Thrust_(Hero hero, float far)
     {
         Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero; var s = Blows[0]; s.damage = Normal * Hits(post); s.force = s.damage; bool spear = post == Watch.Spear;
-        if (spear) { s.far = SpearFar - .1f; s.single = true; s.windup = .62f; if (far < SpearNear) s.damage *= SpearWeak; }
+        if (spear) { s.pose = SpearBlow; s.far = SpearFar - .1f; s.single = true; s.windup = .62f; if (far < SpearNear) s.damage *= SpearWeak; }
         s.step = Mathf.Clamp(far - Reach(s) - .22f, 0, .35f); Begin(s);
     }
 
