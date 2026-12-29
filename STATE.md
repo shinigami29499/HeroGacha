@@ -13,14 +13,13 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 | At work | Where it stands |
 | --- | --- |
-| Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19` | Join compiled; Unity checks next. At most two editors |
+| Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19` (`c4633af5`) | Rebuilding, not published yet. Lin's new body and `claude/motion-lin` reverted, jaw fix and 1.4x outline in |
 | Motion lead `local_cd1fc153-95f3-49c2-84a6-9bb121f7a598` | READY, offline checks only: `claude/cool-goldwasser-ec5584` `aff7a224` (stances, punches, hit and lying poses). Ships on today's Lin after one Unity turn after 1.30; the new Lin follows later (her coat needs a `Cloth.cs` change). `13aea0ea` is not wanted: the owner dislikes that face. Left: daze off the floor, Lielle's victory pose, Celestia's defeat robe, `lielle 8` |
 | Interface lead `local_fbccf8f7-f405-418a-9952-7915e0ea3220` | First: the summon screen after the owner's sample ("summon ui like this better", `D:/AnimeArt/HeroGacha/work/ui/summon-owner-2026-12-30/banner.png`). Done: five sample fixes and the enemy tiles on `claude/admiring-cannon-b15af6` `649ca7e9`, not seen in Unity, not for 1.30. The summon screen is written too (`d32e80a2`). Needs a Unity turn after 1.30; the UI writer's words and the "View hero" button are on that branch too (`2b855514`, `7156aca0`; do not take the writer's own `a7024b5c`) |
 | VFX lead `local_9ae1229a-4a2f-499f-baf8-0cfcc2e244d1` | READY for a Unity turn after 1.30: `claude/reverent-edison-d1e9cf` `85b602e7` (soft swirls, crater style, Lielle's ultimate, angel effects; holds Fight's `7c82de61`). Turn list: top of `Teams/vfx.md` on that branch |
 | Fight lead `local_6bbbcd39-8b08-49f0-b13b-bf7b19bed76a` | Repairs done on `claude/lucid-chatelet-20cec9` `1959bfac` (not seen in Unity); balance measurements running, READY when in |
 | Model lead `local_88c3671c-d1d7-4ce1-a74d-2e5e3547ef73` | Lielle's rapier READY, `claude/great-jepsen-5dbf3f` `8520d9c1` (only `Assets/Lielle/Hero.fbx`; not seen in Unity). Lin built as a draft, not in the game files: waits for her new card and accepted face; her coat check has 3 of 12 wrong. Celestia and Evamor wait for their cards |
 | Design lead (owner: "Start Design lead"), started 30 December, from `claude/design-lead-5-d3b089` | First: Lin's card redrawn in the other cards' line style (owner: "should match"; `D:/AnimeArt/HeroGacha/work/lin-style-owner-2026-12-30`), her face sheet, then Evamor's card, Celestia's with much less cloth; in Google Flow; not in 1.30 |
-| Outline 1.4x (owner: "Use 1.4x"), branch `worktree-agent-a031b340bcd050975`, `54a2755e` | Sent to the Release lead: into 1.30 if not yet built, else the next one |
 | House chore lead, `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` (owner: "he handle workflow update, watcher bg job, task cleanup and stuff") | Rules, watcher, clean-up after each job (`clean.py --delete`), stale entries; then faster checks. Deletes temporary data and remakeable caches without asking (owner, 30 December: "let him decide and delete. no need to ask me") |
 
 **Out:** 1.29 (build 35), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
@@ -63,6 +62,7 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 
 ## Good to know
 
+- **Before the Motion batch is merged:** 1.30 reverted `claude/motion-lin` (`1911e875`). Revert that revert first, or its changes stay missing although Git counts them as merged. The same holds for Lin's body (`1af859a1`) if its files are wanted again.
 - Old folders under `.claude/worktrees/` hold work that is not on `main` (`agent-a282…`, `agent-ae2d…`, `beautiful-kapitsa`, `camera`, `celeste-model`, `relaxed-driscoll`, `words-7033e2`): do not remove them. `D:/AnimeArt/HeroGacha` and `E:/Project/HeroGacha-Build` have unsaved files too.
 - Uncommitted files in the main folder are not ours to commit or throw away. `Assets/Moves/Lin Fast Run.fbx` lies there only.
 - Up to three heavy jobs, 15 GB together: `WORKING.md`, "The computer". Pushing: `Teams/release.md`.
