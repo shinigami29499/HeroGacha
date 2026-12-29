@@ -26,5 +26,19 @@
   ],
   "prompt": "no humans, game skill icon, emblem, single glowing cut crystal gem, eight pointed silver star, silver ring, engraved metal, soft white light, floating light motes, centered, symmetrical, flat color, thin lineart, anime coloring, dark slate blue background, dark clouds",
   "negative": "1girl, person, hands, feet, face, body, gold, red, orange, purple, green, text, letters, frame, border"
+ },
+ {
+  "name": "rally",
+  "start": "rally",
+  "much": [
+   0.45,
+   0.6
+  ],
+  "seeds": [
+   24,
+   7
+  ],
+  "prompt": "no humans, game skill icon, winged shield, white kite shield with feathered wings, silver spear planted behind the shield, dome of holy light, glowing circle on the ground, shockwave, floating feathers, dramatic light, ink, flat color, thin lineart, anime coloring, dark violet background, monochrome purple and white",
+  "negative": "1girl, person, hands, feet, face, body, legs, angel girl, gold, red, orange, green, text, letters, frame, border"
  }
 ]
