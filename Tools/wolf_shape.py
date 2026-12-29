@@ -1,5 +1,6 @@
 """wolf_shape.py : the body of the dark wolf, Mor's true form, as numbers: one smooth skin grown from soft shapes round the bones, with locks of fur, mane, tail, white streak, ribbon, eyes, teeth and claws. Needs only numpy, so it can be drawn and checked without Blender:
 python Tools/wolf_shape.py draft <out.jpg>          six views, the triangles and the weights (needs cv2)
+python Tools/wolf_shape.py legs <out.jpg>           the hind legs at rest, folded, swung back and swung forward
 python Tools/wolf_shape.py sim <out.bin>            the body for the motion lead's simulator (Tools/sim/run.sh wolf <out.bin>)
 Tools/make_wolf.py builds the model from it. Look: Design/cards/TWINS.md, second design (29 December 2026): a real wolf, lean and long-legged, dark violet black, mane and tail run out into black smoke, one white streak like a flame from the forehead along the spine, Mor's violet eyes, a narrow white ribbon with a bow at the neck. No mask, no armour, no blood.
 Metres as in Blender: it looks to -Y, its left is +X, Z is up. The joints are those of the motion lead (Teams/work/evamor-2.md, Tools/sim/wolf.py)."""
@@ -45,7 +46,8 @@ def leg_front(p, s):
     d = cone(p, at(.078 * s, 1.03, .30), g("UpperArm"), .080, .078, .62); d = soft(d, cone(p, g("UpperArm") - A3(.012 * s, 0, 0), g("LowerArm"), .074, .054, .74), .05); d = soft(d, egg(p, at(.142 * s, .575, .268), (.030, .036, .036)), .03)
     d = soft(d, cone(p, g("LowerArm"), at(.140 * s, .40, .325), .050, .038), .03); d = soft(d, cone(p, at(.140 * s, .40, .325), g("Hand"), .038, .031), .02); d = soft(d, egg(p, g("Hand"), (.034, .035, .036)), .02)
     d = soft(d, cone(p, g("Hand"), at(.140 * s, .070, .385), .029, .030), .02); return paw(p, d, .140 * s, .395)
-def fold_skin(p, s): return egg(p, at(.104 * s, .775, -.292), (.020, .125, .100), 38)          # the fold from the belly to the stifle, which closes the groin when the thigh swings back
+def fold_skin(p, s):
+    a, b, c = at(.080 * s, .872, -.150), at(.098 * s, .812, -.292), at(.122 * s, .665, -.352); return soft(soft(cone(p, a, b, .026, .020, .62), cone(p, b, c, .020, .022, .62), .02), cone(p, at(.092 * s, .880, -.300), at(.112 * s, .745, -.395), .050, .034, .55), .03)          # the fold from the belly to the stifle, which closes the groin when the thigh swings back
 def leg_back(p, s):
     k = "_L" if s > 0 else "_R"; g = lambda n: J[n + k]
     d = egg(p, at(.098 * s, .80, -.455), (.066, .130, .190), 24); knee = at(.128 * s, .605, -.352); d = soft(d, cone(p, at(.104 * s, .90, -.50), knee, .098, .046, .70), .05); d = soft(d, cone(p, knee, at(.130 * s, .445, -.488), .046, .046, .90), .03)          # little flesh before the joint, or it folds into a ball
@@ -217,9 +219,14 @@ def build(step_=.0105):
     for w_ in W: q = sum(w_.values()); [w_.__setitem__(k, x / q) for k, x in w_.items()]; [w_.pop(k) for k in [k for k, x in w_.items() if x < 1e-4]]
     return len(v)
 SHADED = dict(fur=("3a3049", "17111f", "62547a"), ash=("493c5c", "1f172a", "76668f"), belly=("6b5d80", "352a46", "9283a8"), smoke=("251c33", "0d0913", "4f3f68"), white=("f3f2f8", "b5b0cf", "ffffff"), line=("120e17", "09070c", "3a3344"), iris=("9b7cf0", "6a48cc", "d9c8ff"), glint=("ffffff", "e6dcff", "ffffff"), mouth=("6a2f45", "3a1626", "93506a"), claw=("ece9f2", "a49dbb", "ffffff"))
-def draft(out):
+def posed(turns):
+    """The corners with bones turned about the sideways axis, degrees; plus: the lower end goes to the front."""
+    M = {}
+    for n in NAMES_: a = math.radians(-turns.get(n.split("_L")[0].split("_R")[0], 0)); R = A3((1, 0, 0), (0, math.cos(a), -math.sin(a)), (0, math.sin(a), math.cos(a))).reshape(3, 3); Q, o = M[UP[n]] if UP[n] else (np.eye(3), A3(0, 0, 0)); M[n] = (Q @ R, Q @ (J[n] - R @ J[n]) + o)
+    return np.array([sum(x * (M[n][0] @ p + M[n][1]) for n, x in w.items()) for p, w in zip(V, W)])
+def draft(out, turns=None):
     import cv2
-    P = np.array(V); tri = [(q[0], q[i], q[i + 1], c) for q, c in zip(F, C) for i in range(1, len(q) - 1)]; Q = np.array([t[:3] for t in tri]); tone = np.array(T); col = {n: [np.array([int(c[k:k + 2], 16) for k in (4, 2, 0)], float) for c in v] for n, v in SHADED.items()}
+    P = np.array(V) if turns is None else posed(turns); tri = [(q[0], q[i], q[i + 1], c) for q, c in zip(F, C) for i in range(1, len(q) - 1)]; Q = np.array([t[:3] for t in tri]); tone = np.array(T); col = {n: [np.array([int(c[k:k + 2], 16) for k in (4, 2, 0)], float) for c in v] for n, v in SHADED.items()}
     base, dark, light = (np.array([col[t[3]][i] for t in tri]) for i in range(3)); N_ = np.cross(P[Q[:, 1]] - P[Q[:, 0]], P[Q[:, 2]] - P[Q[:, 0]]); N_ /= np.linalg.norm(N_, axis=1, keepdims=True) + 1e-12
     def view(d, mid, high, size):
         """Seen from d: every triangle that looks this way, the far ones first, with a dark line behind the whole."""
@@ -229,6 +236,7 @@ def draft(out):
         for i in order:
             if seen[i]: cv2.fillConvexPoly(im, xy[Q[i]], shade_[i].tolist(), cv2.LINE_AA, 4)
         return im
+    if turns is not None: return np.vstack([view((1, 0, .02), (0, .36, .68), 1.05, (740, 620)), view((.6, -.75, .12), (0, .30, .68), 1.05, (740, 620))])
     s_ = math.radians(44); a = np.hstack([view((1, 0, .02), (0, .02, .70), 1.75, (1300, 900)), view((.05, -1, .05), (0, 0, .70), 1.75, (700, 900)), view((.7, .75, .25), (0, 0, .70), 1.75, (900, 900))]); b = np.hstack([view((.75, -.66, .12), (0, -.86, 1.17), .62, (1000, 900)), view((1, -.12, .05), (0, -.80, 1.15), .72, (1000, 900)), view((-.5 * math.cos(s_), -.86 * math.cos(s_), math.sin(s_)), (0, 0, .70), 2.1, (900, 900))]); cv2.imwrite(out, np.vstack([a, b]))
 def sim(out):
     """The format of Tools/sim/mesh.py: there the wolf looks to +Z, its left is -X, Y is up."""
@@ -244,4 +252,5 @@ if __name__ == "__main__":
     P = np.array(V); by = {}
     for c, f in zip(C, F): by[c] = by.get(c, 0) + len(f) - 2
     print("WOLF", len(V), "corners,", skin, "of them skin;", sum(by.values()), "triangles", by); print("open edges", sum(c != 2 for c in cnt.values()), "unknown bones", {n for w in W for n in w} - set(J), "size", (P.max(0) - P.min(0)).round(3), "lowest", P[:, 2].min().round(4))
-    (draft if sys.argv[1] == "draft" else sim)(sys.argv[2])
+    if sys.argv[1] == "legs": import cv2; cv2.imwrite(sys.argv[2], np.hstack([draft("", t) for t in ({}, {"Thigh": 22, "Shin": -62, "Hock": 40}, {"Thigh": -34, "Shin": 6, "Hock": -8}, {"Thigh": 34, "Shin": -30, "Hock": 10})]))
+    else: (draft if sys.argv[1] == "draft" else sim)(sys.argv[2])
