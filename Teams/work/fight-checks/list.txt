@@ -2,7 +2,7 @@ yard yard 2
 spirit spirit
 locks locks 4 100 mixed
 stacks stacks
-lielle lielle
+lielle lielle 24
 guard guard
 vow vow 4
 fate fate 0 4
