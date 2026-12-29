@@ -30,7 +30,7 @@ public class PoleHand
     }
 
     /// <summary>At the end of the picture: neither end goes through the floor, also while a recording moves the body.</summary>
-    public void Keep() { if (Gone) return; var way = Way; var to = Above(way); if (to != way) Turn(to); if (Struck >= Time.frameCount - 1) Steel.Cut(this, Point, Way, ahead * Size); }
+    public void Keep() { if (Gone) return; var way = Way; var to = Above(way); if (to != way) Turn(to); if (Struck >= Time.frameCount - 1) Steel.Cut(this, Point, Way, (ahead > 1 ? .34f : ahead) * Size); }          // of a spear only the blade cuts, not the pole
 
     Vector3 Above(Vector3 to)
     {

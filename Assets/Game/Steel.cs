@@ -6,12 +6,12 @@ using UnityEngine.Rendering;
 [DefaultExecutionOrder(416)]
 public class Steel : MonoBehaviour
 {
-    const int Most = 8, Kept = 9, Fine = 4;          // bands at once, places kept of each, steps drawn between two of them
+    const int Most = 8, Kept = 9, Fine = 4, Rows = 5;          // bands at once, places kept of each, steps drawn between two of them, corners across a band: with two its rim has teeth
     const float Lasts = .11f, Slow = 5, Quick = 11;          // seconds; metres a second of the point from which a band is seen, and from which it is whole
     class Band { public PoleHand of; public readonly Vector3[] tip = new Vector3[Kept], way = new Vector3[Kept]; public readonly float[] at = new float[Kept], fast = new float[Kept]; public int n; public float length; }
 
     static Steel one; readonly Band[] bands = new Band[Most]; Mesh mesh; Material skin; MeshRenderer shows;
-    readonly List<Vector3> points = new(Most * Kept * Fine * 2); readonly List<Vector4> looks = new(Most * Kept * Fine * 2); readonly List<int> order = new(Most * Kept * Fine * 6);
+    readonly List<Vector3> points = new(Most * Kept * Fine * Rows); readonly List<Vector4> looks = new(Most * Kept * Fine * Rows); readonly List<int> order = new(Most * Kept * Fine * 6 * (Rows - 1));
 
     static bool Ready()
     {
@@ -42,8 +42,8 @@ public class Steel : MonoBehaviour
                 var at = .5f * (2 * c + (d - a) * t + (2 * a - 5 * c + 4 * d - e) * t * t + (3 * c - a - 3 * d + e) * t * t * t); var run = d - c; var way = Vector3.Slerp(b.way[i], b.way[i + 1], t);
                 float age = Mathf.Clamp01((now - Mathf.Lerp(b.at[i], b.at[i + 1], t)) / Lasts), fast = Mathf.Lerp(b.fast[i], b.fast[i + 1], t), cut = run.sqrMagnitude > 1e-6f ? Vector3.Cross(run.normalized, way).magnitude : 0;
                 var over = Vector3.Cross(run, near); over = over.sqrMagnitude > 1e-8f ? over.normalized : Vector3.up; if (Vector3.Dot(over, way) < 0) over = -over; float thin = .055f * (1 - age) * (1 - cut * .7f);
-                points.Add(at + over * thin); points.Add(at - over * thin - way * (b.length * .62f * cut * (1 - .5f * age))); looks.Add(new Vector4(age, 1, fast, cut)); looks.Add(new Vector4(age, 0, fast, cut));
-                if (k < steps) { int p = first + k * 2; order.Add(p); order.Add(p + 1); order.Add(p + 2); order.Add(p + 2); order.Add(p + 1); order.Add(p + 3); }
+                Vector3 upper = at + over * thin, lower = at - over * thin - way * (b.length * .62f * cut * (1 - .5f * age)); for (int j = 0; j < Rows; j++) { float y = 1 - j / (Rows - 1f); points.Add(Vector3.Lerp(lower, upper, y)); looks.Add(new Vector4(age, y, fast, cut)); }
+                if (k < steps) for (int j = 0; j < Rows - 1; j++) { int p = first + k * Rows + j, q = p + Rows; order.Add(p); order.Add(p + 1); order.Add(q); order.Add(q); order.Add(p + 1); order.Add(q + 1); }
             }
         }
         shows.enabled = order.Count > 0; if (!shows.enabled) return; mesh.Clear(); mesh.SetVertices(points); mesh.SetUVs(0, looks); mesh.SetTriangles(order, 0, false); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f);
