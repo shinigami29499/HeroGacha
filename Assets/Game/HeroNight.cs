@@ -7,15 +7,15 @@ using UnityEngine;
 /// She has no poses of her own yet (Motion) and her stars are not drawn yet (VFX): every moment that needs a pose or an effect is one named call of Acts.</summary>
 public partial class Hero
 {
-    public const int NightHit = 1; public const float StarWide_ = Sizes.Small, SweepApart = 2.2f, SweepPart = .75f; const float StarFalls = .45f, StarLeads = .30f;          // stacks of a falling star; metres one star reaches; metres between the three of attack 2; damage of each of these, against attack 1; seconds of the fall; so many seconds ahead of a walking enemy she aims
-    public const float DarkFar = 8, DarkDraws = 3, DarkTime = 1.5f, DarkWide = Sizes.Small, DarkRest = 10; public const int DarkStars = 2, DarkWorth = 3;          // Dark Star: metres; metres around it from which it draws; seconds; metres of the burst; night stars; so many enemies are worth it
+    public const int NightHit = 1; public const float StarWide_ = Sizes.Small, SweepApart = 2.2f, SweepPart = .55f; const float StarFalls = .45f, StarLeads = .30f;          // stacks of a falling star; metres one star reaches; metres between the three of attack 2; damage of each of these, against attack 1; seconds of the fall; so many seconds ahead of a walking enemy she aims
+    public const float DarkFar = 8, DarkDraws = 3, DarkTime = 1.5f, DarkWide = Sizes.Small, DarkRest = 10; public const int DarkStars = 1, DarkWorth = 3;          // Dark Star: metres; metres around it from which it draws; seconds; metres of the burst; night stars; so many enemies are worth it
     const float DarkSpeed = 2.5f, DarkPoints = .35f, DarkAfter = .25f, DomeGap = 2.4f;          // metres a second; seconds she points, and stands afterwards; so far from an open dome it stays
     public const float NightFar = 8, NightWide = 4.5f; public const int NightAdds = 1; const float NightBegins = .60f, NightEach = .12f, NightEnds = .45f; const int NightMost = 12;          // Nightfall: metres; metres around the place; night stars for everybody in it; seconds; enemies that burst one after the other, the rest go with the last
     public const float PeaceWide = 4, PeaceAfter = 2; public const int PeaceStacks = 2;          // Out of Reach: metres; seconds; attack stacks
 
     static readonly Strike
-        Dark_ = new() { name = "dark star", damage = 30, freeze = .08f, push = 0, weight = 1 },
-        Nightfall_ = new() { name = "nightfall", great = true, damage = 25, freeze = .05f, push = 0, weight = 1 };          // for each night star
+        Dark_ = new() { name = "dark star", damage = 20, freeze = .08f, push = 0, weight = 1 },
+        Nightfall_ = new() { name = "nightfall", great = true, damage = 20, freeze = .05f, push = 0, weight = 1 };          // for each night star
 
     /// <summary>Nashira wears her own body (Assets/Nashira, Setup.Night). Off: she borrows Lin's. Whether players get her is another switch: Amounts.Nashira.</summary>
     public static bool NightBody = true;
@@ -115,7 +115,7 @@ public partial class Fighter
     /// <summary>The way a dark star draws this one now, metres a second. Its own steps away from the star do not count meanwhile.</summary>
     Vector3 Lured(float dt, ref Vector3 walk)
     {
-        for (int i = wells.Count - 1; i >= 0; i--) if (Time.time >= wells[i].until) wells.RemoveAt(i); if (wells.Count == 0 || this is not Foe { Alive: true, Giant: false } || Safe || Unmovable || Downed || Airborne) return Vector3.zero;
+        for (int i = wells.Count - 1; i >= 0; i--) if (Time.time >= wells[i].until) wells.RemoveAt(i); if (wells.Count == 0 || this is not Foe { Alive: true, Giant: false } || Safe || Unmovable || Downed || Lying || Airborne || tumble != null && tumble.Now is not (Tumble.Part.None or Tumble.Part.Reels) || push.magnitude > .5f) return Vector3.zero;          // a push wins: whoever is being thrown is drawn again only when that is over
         foreach (var w in wells)
         {
             var to = Flat(w.at - transform.position); float far = to.magnitude; if (far >= w.wide || far < Heart) continue; to /= far; if (Vector3.Dot(walk, to) is < 0 and var back) walk -= to * back; return to * Mathf.Min(w.speed, (far - Heart) / dt);
