@@ -10,7 +10,7 @@ public static partial class Sim{
   ["comes down"]=(h,_)=>{h.Twin.Leave(.01f);h.StartCoroutine(Left_(h,()=>{}));},["called"]=(h,_)=>h.StartCoroutine(Great_(h.Twin,0)),["vows"]=(h,_)=>h.StartCoroutine(Great_(h,0))};
  static readonly string[] Shown_={"stands","attack","one","slips","won","walks","runs","blocks","turned round","bashes","great one","great two","swaps"};
  static IEnumerator Later_(float s,Action then){for(float t=0;t<s;t+=Time.deltaTime)yield return null;then();}
- static IEnumerator Go_(Hero h,float pace,float soft){var home=h.Post;h.Stride_(pace,soft);h.Head_(home+new Vector3(home.x<h.Twin.transform.position.x?-4:4,0,0));for(float t=0;t<1.2f;t+=Time.deltaTime)yield return null;h.Head_(home);for(float t=0;t<1.2f;t+=Time.deltaTime)yield return null;h.Stride_(0,0);}
+ static IEnumerator Go_(Hero h,float pace,float soft){var home=h.Post;h.Stride_(pace,soft);{float way=home.x<h.Twin.transform.position.x?-1:1;h.Head_(home+new Vector3(way*Mathf.Min(4,Fighter.Edge-.1f-home.x*way),0,0));}for(float t=0;t<1.2f;t+=Time.deltaTime)yield return null;h.Head_(home);for(float t=0;t<1.2f;t+=Time.deltaTime)yield return null;h.Stride_(0,0);}
  static readonly Dictionary<string,Action<Hero,Fighter>> Sisters_=new(){
   ["stands"]=(h,_)=>{},["attack"]=(h,_)=>h.Drill(h.half==Hero.Half.Mor?3:5),["one"]=(h,_)=>h.Drill(1),["slips"]=(h,_)=>h.AskSlip(),["calls"]=(h,_)=>{h.Fill();h.Ask();},
   ["alone skill"]=(h,_)=>h.StartCoroutine(Left_(h,()=>{h.Fill();h.Ask(1);})),["alone ultimate"]=(h,_)=>h.StartCoroutine(Left_(h,()=>{h.Fill();h.Ask();})),
