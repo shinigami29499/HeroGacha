@@ -4,7 +4,7 @@ here = os.path.dirname(os.path.abspath(__file__)); sys.argv, args = ['x'], sys.a
 src = open(here + '/page.py', encoding='utf8').read(); env = {'__file__': here + '/page.py'}; exec(src[:src.index('noise, ink')], env); glsl = env['glsl']; read = env['read']
 area = read('Resources/Area.shader'); area = glsl(area[area.index('// BEGIN PAINT'):area.index('// END PAINT')])
 head = '''#version 300 es
-precision highp float; uniform float T; uniform vec4 Pl, Lo, No, S; in vec3 at; out vec4 o; const vec4 _Air = vec4(0.0); const float _Night = 0.0; const vec4 _SkyTone = vec4(1.0), _SunTone = vec4(1.0);
+precision highp float; uniform float T; uniform vec4 Pl, Lo, No, S; in vec3 at; out vec4 o; const vec4 _Air = vec4(0.0); const float _Night = 0.0; const vec4 _SkyTone = vec4(1.0), _SunTone = vec4(1.0), _ScaledScreenParams = vec4(1438.0, 766.0, 0.0, 0.0);
 float saturate(float x) { return clamp(x, 0.0, 1.0); } vec2 saturate(vec2 x) { return clamp(x, 0.0, 1.0); } vec3 saturate(vec3 x) { return clamp(x, 0.0, 1.0); }
 '''
 code = head + glsl(read('Noise.hlsl')) + glsl(read('Ink.hlsl')) + 'vec3 Air(vec3 c, vec3 w) { return c; }\n' + area + '''

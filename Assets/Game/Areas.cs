@@ -21,7 +21,7 @@ public class Areas : MonoBehaviour
     public const float Opens = .26f, Closes = .45f, Leaves = .22f, Quick = .35f, Patience = .3f, Shatters = .50f;
     const int Side = 12;                              // the squares have points in between, so that they can follow a crater
 
-    struct Mark { public bool on, thin, lasts; public int id; public Shape shape; public Kind kind; public Sign sign; public Add add; public Vector3 at, way; public float reach, wide, seconds, age, grown, there, fed, hit, gone, broke, calm, hush; }          // seconds 0: the skill feeds it; hit: seconds since the impact, gone: since it was dropped, both -1 before; calm: how strong it is beside a danger; hush: 1 its drawing is gone, because an older one with the same lies close by
+    struct Mark { public bool on, thin, lasts, landed; public int id; public Shape shape; public Kind kind; public Sign sign; public Add add; public Vector3 at, way; public float reach, wide, seconds, age, grown, there, fed, hit, gone, broke, calm, hush; }          // seconds 0: the skill feeds it; hit: seconds since the impact, gone: since it was dropped, both -1 before; calm: how strong it is beside a danger; hush: 1 its drawing is gone, because an older one with the same lies close by
     static readonly Mark[] all = new Mark[Most]; static Areas one; static int count;
     readonly Vector4[] place = new Vector4[Most], look = new Vector4[Most], now = new Vector4[Most]; Vector3[] points; Vector2[] ride; Mesh mesh; Material skin; MaterialPropertyBlock block; bool bent;
     static readonly int Place = Shader.PropertyToID("_Place"), Look = Shader.PropertyToID("_Look"), Now = Shader.PropertyToID("_Now");
@@ -109,6 +109,8 @@ public class Areas : MonoBehaviour
             else if (m.lasts) { m.grown = Mathf.Min(open, 1 - Mathf.Clamp01(m.age / Mathf.Max(m.seconds, .01f))); if (m.age >= m.seconds) m.gone = 0; }
             else if (m.seconds > 0) { m.grown = Mathf.Clamp01(m.age / m.seconds); if (m.age >= m.seconds) m.hit = m.age - m.seconds; }
             else if ((m.fed += dt) > Patience) m.gone = 0;
+            // Our skill lands: the floor breaks along the rim (owner, 29 December 2026: "u see the cradle is better?"). The line itself stays exactly where it is.
+            if (m.hit >= 0 && !m.landed) { m.landed = true; if (m.kind == Kind.Attack && m.shape == Shape.Circle && !m.thin) Crater.Rim(m.at, m.reach, m.sign == Sign.Fire); }
             m.there = open; if (m.hit >= 0) { pulse = Soft(m.hit / .10f) * (1 - Soft((m.hit - .10f) / (Closes - .10f))); m.there *= 1 - Soft((m.hit - .08f) / (Closes - .08f)); } if (m.gone >= 0) m.there *= 1 - Soft(m.gone / Leaves);
             if (m.broke >= 0) pulse = 1 + Mathf.Min(1, m.broke / Shatters);
             if (m.hit >= Closes || m.gone >= Leaves || m.broke >= Shatters) { m.on = false; continue; }

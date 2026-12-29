@@ -16,7 +16,7 @@ Sent with `Design/ref/katana-tank-body.webp` (front, back, both sides) and `Desi
 - D2 / parry: where the class would block, she **parries**: her block chance is a parry with the blade. What a parried attacker suffers is Fight's to decide.
 - D3 / the twins: parry is no longer marked "unique" for Eva. Eva keeps her Turned Blade as it is. No shown text of the game says "unique", so this is a change of the design notes only.
 - D4 / weapon: one black katana with chain, cross and tassel, and its scabbard.
-- D5 / look: as the sheet (cap, hair pins, off-shoulder sleeves, straps, stockings, high boots), black with small red and tan touches. She is an adult and is never sexualised: the bottoms are close short shorts that cover the hips, not briefs, and card and camera stay neutral (no low or rear close-ups). The owner may say "as drawn".
+- D5 / look: the owner asked for the sheets exactly ("plz match the outfit exactly. this is not sexualize. it just good for motion"). **Not done for the revealing parts, and not to be tried by another team or tool:** on the in-game body (large head, small frame) she looks young, and high-cut bottoms, garter straps, a bare middle and an open chest are not put on such a figure (Model lead, agreed by the coordinator, 30 December). She wears a **closed top down to the belt, shorts and opaque leggings**, on the model and on her card alike. Everything else is as drawn: cap, hair and fringe, pins, choker, crossed straps, puffed sleeve, belts, pouches, hanging cloth, boots, katana and cross. The owner is told this plainly.
 
 ## Who makes what
 

@@ -14,6 +14,8 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 
 `bash Tools/look/run.sh lin 1|6|12` shows Lin running, kicking and striking with so many stacks: the balls of fire on her limbs, their trails, her burning steps (right side of the page). A third number turns her (degrees). Her real fist and shoe, measured on the model, are painted pink there: `python Tools/look/covered.py <page>` counts what still shows of them, 0 is right; it takes pages of `fight` too.
 
+`bash Tools/look/run.sh deluge` shows Lielle's ultimate (`Deluge.cs` with the real `Deluge.shader`) with stand-ins for her and the target; `near.py ... 0` is it without the water (her thrust alone), `... 2` as now. The hole and stones of `Crater.cs` are not in this picture.
+
 `bash Tools/look/run.sh slam` shows the ground wave and pillars of her slam (`Thrust.cs`); the dragon is a mesh and is not drawn.
 
 `bash Tools/look/run.sh dome` shows the burning ring, flames and smoke at the foot of her dome (`Domefire.cs`), the flames on its edge, what flies when it breaks and the ring of its blast; the ball is a mesh and is not drawn. With it: `python Tools/look/shell.py <page of run.sh dome> <new page> storm|plates [two]`, `calm` with a page of `run.sh dome calm`, then `near.py ... 2`. The plates alone: `python Tools/look/dome.py <picture of the game> <out.jpg>`, above as on main, below as now: whole, half used up, two that overlap, three moments of the burst.
