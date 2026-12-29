@@ -100,7 +100,7 @@ public partial class Cloth
     const float Leap = 40, Behind = 1.1f;          // degrees in one picture; so fast, metres per second, cloth is left behind at most: a quick turn does not fling it up
     Quaternion hipsWas;
 
-    const float Sinks = 9, Trails = 13, Far = .045f, Slips = .07f, Closes = .3f, Falls = .085f;          // how fast the wide side turns down and how fast the hem follows, per second; how far it may stay behind and how far it slides down a raised arm, metres; how much closer round an upright arm its wide end lies, in parts; how much further its deep edge falls there, metres
+    const float Sinks = 9, Trails = 13, Far = .045f, Slips = .07f, Closes = .52f, Falls = .085f;          // how fast the wide side turns down and how fast the hem follows, per second; how far it may stay behind and how far it slides down a raised arm, metres; how much closer round an upright arm its wide end lies, in parts; how much further its deep edge falls there, metres
     Vector3 Fore(Panel s) { int k = s.left ? 0 : 1; return (hand[k].position - lowerArm[k].position).normalized; }
     /// <summary>A sleeve: the wide side turns down round the arm, however the arm is turned, and the hem stays a little behind the arm and comes after it without swinging over. carry: where a point of the cloth goes with her; sinks: the wide side, gone along.</summary>
     void Hang(Panel s, System.Func<Vector3, Vector3> carry, Vector3 sinks, float dt)
