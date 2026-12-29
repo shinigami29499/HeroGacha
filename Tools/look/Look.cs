@@ -6,10 +6,10 @@ public class Cloth:MonoBehaviour{}
 public class Hero:Fighter{public enum Half{None,Eva,Mor}public Half half;public Job job;public float Flare=1;}
 public static class Glows{public static int New(int n)=>0;public static void Put(int who,UnityEngine.Vector3 at,float reach,UnityEngine.Color tone,float power){}public static void Flash(UnityEngine.Vector3 at,float reach,UnityEngine.Color tone,float power,float life){}}
 public static class Quality{public class Set{public float rich=1;}public static readonly Set Now=new();}
-public static class FollowCam{public static float Closeup=>0;public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
+public static class FollowCam{public static float Closeup=>0;public static void Kick(float a,float b=0){}public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
 public static class Areas{public static bool Ready=true;}
 public static class Storm{public static bool On=Environment.GetEnvironmentVariable("STORM")!=null;}          // STORM=1: with the smoke of the new shell
-public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;}
+public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;public static bool Dig(Vector3 a,float s,float f)=>true;}
 public static class Forge{public static Mesh Head()=>new Mesh();}
 public static class Fx{public const float BallWide=1.20f,BallHigh=.45f,BallMark=1.10f;public static void Track(Vector3 a,float b,Color c,Vector3 back=default)=>Footfire.Drop(a,back,b);public static void Tongue(Mesh m,float h,float o,Color c){}public static bool Paused;public static void Indraw(Vector3 a,float b,float c){}}
 public static class Resources{public static T Load<T>(string s) where T:class=>null;}
@@ -92,6 +92,29 @@ public static class Look
     {
         int m=Slashes.Step(dt,FollowCam.Near);w.Write(Slashes.Count);w.Write(m);for(int v=0;v<Slashes.Count;v++){var p=Slashes.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.a.x,p.a.y,p.a.z,p.a.w,p.b.x,p.b.y,p.b.z,p.b.w,0,0}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Slashes.Order[v]);
     }
+    // Lielle's ultimate: she crouches on the right, is gone, stands behind the target and strikes. Left slot: what Slash.shader draws (today's heavy thrust, all there was), right slot: the water of Deluge.cs. "before" is slot 0 alone, "after" both (near.py ... 2).
+    static void Ult(string file)
+    {
+        const int fps=30,frames=81,appear=10,wind=10,blow=19;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);UnityEngine.Random.R=new System.Random(5);
+        var who=new GameObject("Hero").AddComponent<Fighter>();who.transform.rotation=Quaternion.LookRotation(Vector3.right);Slashes.Clear();Deluge.Clear();
+        Vector3 start=new(2.3f,0,-.7f),behind=new(-.95f,0,0),foe=default;var json=new System.Text.StringBuilder("[");int snare=0,most=0;
+        void Man(List<string> seg,Vector3 at,float low,float way){Vector3 M(float y,float u=0)=>at+Vector3.right*(u*way)+Vector3.up*(y*low);foreach(var (a,b,r) in new[]{(M(1.02f),M(1.02f),.14f),(M(.55f),M(.84f),.11f),(M(.53f),M(.05f,-.14f),.065f),(M(.53f),M(.05f,.14f),.065f),(M(.80f),M(.62f,.26f),.05f)})seg.Add(FormattableString.Invariant($"[{a.x:0.###},{a.y:0.###},{a.z:0.###},{b.x:0.###},{b.y:0.###},{b.z:0.###},{r:0.###}]"));}
+        for(int i=0;i<frames;i++)
+        {
+            float dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;var her=i<appear?start:behind;who.transform.position=her;
+            if(i==3)Deluge.Gather(start);
+            if(i==wind)snare=Deluge.Snare(foe,Vector3.right);
+            if(i>wind&&i<blow)Deluge.Hold(snare,foe);
+            if(i==blow){Slashes.Blow(Slashes.Look.Water,who,her+new Vector3(.10f,.86f,0),her+new Vector3(.50f,.88f,0),her+new Vector3(.28f,.88f,0),null,true,1);Deluge.Burst(foe,Vector3.right);}
+            Lash(w,dt);
+            int m=Deluge.Step(dt,FollowCam.Near);most=Math.Max(most,Deluge.Count);w.Write(Deluge.Count);w.Write(m);for(int v=0;v<Deluge.Count;v++){var p=Deluge.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.a.x,p.a.y,p.a.z,p.a.w,p.b.x,p.b.y,p.b.z,p.b.w,0,0}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Deluge.Order[v]);
+            var seg=new List<string>();Man(seg,foe,1,1);if(i<8||i>=appear)Man(seg,her,i>=3&&i<8?.72f:1,i<appear?-1:1);json.Append(i>0?",[":"[").Append(string.Join(",",seg)).Append(']');
+        }
+        File.WriteAllText(file+".json",json.Append(']').ToString());Console.WriteLine($"deluge: most corner points in one picture {most}; still alive at the end: {Deluge.Live}");
+        // Given up in the wind-up (nobody holds the rings any more): they must be gone soon.
+        Deluge.Clear();Deluge.Snare(foe,Vector3.right);for(int i=0;i<12;i++)Deluge.Step(1f/fps,FollowCam.Near);Console.WriteLine(Deluge.Live==0?"rings let go: gone":"WRONG: rings left hanging");
+        if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
+    }
     static void Slash(string file,bool water)
     {
         const int fps=60,each=30;int count=water?3:2;using var w=new BinaryWriter(File.Create(file));w.Write(count*each);w.Write(fps);UnityEngine.Random.R=new System.Random(5);
@@ -123,7 +146,7 @@ w.Write(0);w.Write(0);
     }
     static void Main(string[] a)
     {
-        if(a[1]=="slash"){Slash(a[0],true);return;}
+        if(a[1]=="slash"){Slash(a[0],true);return;}if(a[1]=="deluge"){Ult(a[0]);return;}
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
         if(a[1]=="fight"){Fight(a);return;}if(a[1]=="bless"){Bless(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="cold"){Colds(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
         Console.WriteLine("no such picture: "+a[1]);
