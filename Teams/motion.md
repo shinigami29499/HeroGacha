@@ -20,6 +20,8 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **Test output (29 December, relayed by the coordinator from the owner):** after a Unity turn keep only what the owner needs to see, delete the other frames and films of the turn, and copy no test output to the Drive.
 
+- **Celestia's shot (29 December, late).** Owner: "either u throw spell from hand or the staff. u don't throw both like that". Both hands stay on the staff; it is now drawn back and then swung forward, so its head points at the enemy when the light leaves (`HealerMoves` `draw`, `send`; same timing). The bolt leaves from the `Lantern` bone at the staff head; the light on her hand is the VFX lead's repair (`claude/vfx-celestia` `88dffc26`). Simulator only.
+
 ## Who owns what
 
 - **Mine:** `Poses.cs` (with `Poser`), `PosesSkills.cs`, `Gait.cs`, `Footwork.cs`, `Runner.cs`, `Sway.cs`, `Cloth.cs`, `HealerBody.cs`, `HealerCloth.cs`, `HealerMoves.cs`, `HealerFighter.cs`, `HolyDress.cs`, `RapierHand.cs`, `LielleMoves.cs`, `LielleFighter.cs`, `Tools/play_moves.py`, and in `Tools/sim` the files `Staff.cs`, `Sleeve.cs`, `Robe.cs`, `Draw.cs`, `Cape.cs`, `Chin.cs`, `Guard.cs`, `Blade.cs`.
