@@ -1,5 +1,9 @@
 # Design team (lead note)
 
+**Held by:** Claude Design lead, branch `claude/bold-bhaskara-504148`, folder `.claude/worktrees/motion-lead-0f59e7`, under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`, since 30 December 2026. The older "Held by" lines below are history.
+
+**Batch (30 December):** Evamor's card, Celestia's card with much less cloth, then the six item pictures and the place behind the draw. Nothing for 1.30. Nano Banana 3 did not work on 30 December ("API key not valid"), so cards are painted on this PC.
+
 **Held by:** Claude session "Hero Gacha Design lead" (`local_d49bb8ef-437d-427a-9436-388134321514`), branch `claude/design-lead-5-d3b089`, folder `.claude/worktrees/design-lead-5-d3b089`, under the coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`, since 29 December 2026, 21:40. Taken over from the Copilot Design lead (`hand4-fsocp-design-lead-art-compress`). The older "Held by" lines below are history.
 
 **Now (29 December 2026, 22:00, Claude Design lead).** `main` is merged into this branch and the branch is pushed; READY sent to the release lead.
