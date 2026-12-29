@@ -51,7 +51,7 @@ MANE = (.06, .28, .46, .64, .82, 1)
 LOCKS = {f"Hair_lock_front{i}": [skull(deg(az * t), deg(66 - 54 * t), .008) for t in (.05, .5, 1)] for i, az in enumerate((-34, -11, 11, 34))}
 SIDE = {}
 for s, k in ((1, "L"), (-1, "R")):
-    SIDE[k] = [skull(s * deg(62), deg(50), -.008), skull(s * deg(68), deg(20), .011), Vector((s * .117, -.066, 1.535)), Vector((s * .110, -.080, 1.445)), Vector((s * .119, -.094, 1.345)), Vector((s * .114, -.126, 1.225)), Vector((s * .106, -.124, 1.105))]
+    SIDE[k] = [skull(s * deg(56), deg(50), -.008), skull(s * deg(62), deg(20), .010), Vector((s * .108, -.074, 1.540)), Vector((s * .093, -.090, 1.462)), Vector((s * .098, -.096, 1.370)), Vector((s * .108, -.126, 1.235)), Vector((s * .102, -.126, 1.105))]          # in around the cheek, as on the sheet
     LOCKS[f"Hair_lock_long{k}"] = SIDE[k][1:]
 
 # ---------------------------------------------------------------- the cap: a ring round the head, higher in front; a = 0 is the front
@@ -117,7 +117,27 @@ def ears_back():
         for k in keys: q = m @ k.data[i].co; q.x = math.copysign(a + (line + (a - line) * .08 - a) * t, q.x); k.data[i].co = back @ q
         face.data.vertices[i].co = keys[0].data[i].co
     print("EARS laid back, %d corners" % n)
-def LAST(): card_face(open_=.72, wide=.92, tilt=.07, iris_=.95, brow=.0055, stern=.02, thick=1.0); ears_back()
+def fine_map(at, skin, iris, open_=1.06, wide=1.14, tilt=-.07, iris_=1.04, round_=.20, brow=.0060, thin=.62, flat=.45, up=.0075, down=.0085):
+    """The last corrections after the Design lead's comparison with the sheet (30 December 2026), on the face that card_face() has shaped; Tools/drafts can show it without Blender. Gives a function from places to places; metres of the grown face, she looks to -y.
+    One smooth line from the temple to the chin: the lobes of the ears ended at the height of the mouth and stood out there as a step. Eyes taller and rounder (round_: more between the middle and the corners), a larger iris; brows lower, thinner and flatter. up, down: the eyes go up and the chin down by this, what lies between goes along: the face of the sheet is longer below the eyes, and that makes her look grown."""
+    at = np.asarray(at, float); ex, ez = float(np.abs(at[iris, 0]).mean()), float(at[iris, 2].mean()); low = float(at[skin, 2].min()); H = ez - low; ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+    line = lambda h: np.interp(h, (0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1.0), (.0118, .0330, .0519, .0650, .0735, .0797, .0843, .0880, .0912, .0942, .0965))
+    def moved(p, eye=(), lines=()):
+        p = np.array(p, float); x, y, z = p[:, 0].copy(), p[:, 1].copy(), p[:, 2].copy(); s = np.sign(x); a = np.abs(x); special = np.zeros(len(p), bool); special[list(lines)] = True; ball = np.zeros(len(p), bool); ball[list(eye)] = True
+        dx, dz = a - ex, z - ez; t = ease(1.75, .85, np.hypot(dx / .032, dz / .026)) * ease(.0, -.035, y) * ease(.004, .016, a) * ~special
+        more = round_ * np.exp(-((np.abs(dx) - .014) / .007) ** 2); nx = np.where(ball, dx * iris_, dx * (1 + (wide - 1) * t)); nz = np.where(ball, dz * iris_, dz * (1 + (open_ - 1 + more) * t) + tilt * np.clip(dx, -.016, .026) * t); a2, z2 = ex + nx, ez + nz
+        if special.any(): curve = np.polyfit(a[special], z[special], 2); on = np.polyval(curve, a); mid = float(np.polyval(curve, ex)); z2 = np.where(special, mid + (on - mid) * flat + (z - on) * thin - brow, z2); a2 = np.where(special, a, a2)
+        h = (z - low) / H; edge = line(h) - .010 * ease(-.012, .008, y) * ease(1.0, .75, h); out = ~special & ~ball & (a2 > edge) & (h < 1.25); a2 = np.where(out, a2 + (edge + (a2 - edge) * .06 - a2) * ease(1.25, .95, h), a2)
+        front = ease(.030, -.030, y); z2 = z2 + up * ease(2.1, 1.15, h) * ease(.0, 1.0, h) * np.maximum(front, ease(.70, 1.0, h) * front) - down * ease(1.0, .0, h) * front
+        return np.stack([s * a2, y, z2], 1)
+    return moved
+def fine_face():
+    of = lambda part: sorted({i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}); m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks
+    mid = np.array([0, .02, 1.432]); grown = lambda k: mid + (np.array([m @ q.co for q in k.data]) - mid) / HEADSIZE; eye, lines = of("EyeIris") + of("EyeHighlight"), of("FaceBrow"); move = fine_map(grown(keys[0]), of("_Face_00_SKIN"), of("EyeIris"))
+    for k in keys:
+        for q, p in zip(k.data, mid + (move(grown(k), eye, lines) - mid) * HEADSIZE): q.co = back @ Vector(p)
+    for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
+def LAST(): card_face(open_=.72, wide=.92, tilt=.07, iris_=.95, brow=.0055, stern=.02, thick=1.0); ears_back(); fine_face()
 save(lambda g: np.clip(np.where(g < .5, np.array([.34, .08, .07]) * (.4 + .6 * g / .5), np.array([.34, .08, .07]) + (g - .5) / .5 * np.array([.56, .38, .32])), 0, 1)); own_face()
 
 def thickness():
