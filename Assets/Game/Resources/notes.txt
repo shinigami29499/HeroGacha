@@ -1,3 +1,13 @@
+# 34 1.28 2026-12-29
+- Story mode now begins fifty years ago, on the night Lin's village fell, and she fights it alone. Your wins stay.
+- The menus are redrawn to fit your phone, and Heroes and Team are now one screen.
+- After this version, an update downloads only what changed, usually a few MB instead of about 100.
+## Heroes
+- Recruiting: choose the hero you are looking for, draw ten at once, and get a free draw every day.
+- Shards now add stars to a hero, and each star raises attack and health.
+## Screens
+- There is music now, with its own volume, and new sounds. Hero pictures are twice as sharp.
+
 # 33 1.27.1 2026-12-29
 ## Heroes
 - Evamor, In Her Shadow: the skill now shows an explanation of stun beside it.

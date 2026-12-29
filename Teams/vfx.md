@@ -23,6 +23,35 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - In the Unity turn: `film levels`, all four levels in every weather, the row in the settings, `touch areas`, then the cost of `fight` and `crowd` with `level0` to `level3`.
 - Open: seen and measured in Unity. No phone is measured, and none can be from here.
 
+## Handover (29 December 2026, 19:15): start here
+The Orca sessions stopped here (owner: "time to swap to claude. wrap ur work all now"). Worktree `.claude/worktrees/vfx-lead-4`. No job runs, no lock and no Unity turn is held. Nothing below is in the game yet, and nothing of it has been seen or measured in Unity.
+
+| Branch | Work as of | What it is |
+|---|---|---|
+| `claude/vfx-graphics` | `206ce45c` | The four graphics levels with the row in the settings. Compiles, shaders are clean. Main as of `f203a165` is inside. |
+| `claude/vfx-evamor-2` | `3ad2fa03` | Evamor's second design: the Fight lead's rules, the Motion lead's bodies (`e926fccb`) and all effects. |
+| `claude/vfx-evamor-lit` | `8f635e72` | Both together; here her effects also light what is around them on the two upper levels. Its newest commit joins this note. |
+
+**Half done:** nothing in the code. What is missing is the look in Unity.
+
+**Next step:** one Unity turn, handed over by the release lead.
+1. `claude/vfx-graphics` alone: `film levels` (needs more than the usual 100 seconds), every level in every weather, the row in the settings, `touch areas` (the rim of a marker may be wrong by at most 3 %), then the cost of `fight` and `crowd` with `level0` to `level3`; no exceptions, no shader errors, the same fight on every level. Driver: `Tools/look/evamor/turn-graphics.sh` (`build`, `film "<words>" <name> [seconds]`, `cost <label> "<words>"`); it wants `who.txt` in the heavy lock to begin with "VFX lead: graphics".
+2. If that is right, it goes to the release lead. The main session waits for the result (owner: "Limit for phone is lifted. Go all out, but add setting for graphic which alow set graphic for pc and phone"). Say plainly that no phone was measured. Tell Model, Motion and Design that they ask `Quality.Now` for what a level holds (`whole`, `rich`), never for its number.
+3. `claude/vfx-evamor-lit` in the same turn: a film of every move of Evamor, and the cost.
+
+**To look at in those films:** whether the area markers of the rules (`Areas`, smoke and light) and my patches on the floor are too much together; the streak of light of Turned Blade, which ends where the enemy stood even if it is knocked away; the change of the bodies .42 seconds after `Formed`; feathers and embers, which do not ask for `rich` yet.
+
+**Waits for others:** the angel has no body yet, so her effects were seen on Eva's old body only. Mor's new body has a tail of white flame; whether it needs light of ours is open. The thread for the health bar (`Bond.cs`) is built: `Bond.Lay(rect, 0, 0, 100, 12)`, then `Show(hero, share, dt)`; the Interface lead places it.
+
+**Only we know:** the preview scripts are in `Tools/look/evamor`, run from the root of the worktree: `sheets.sh <1 to 7>` single effects, `real.sh` whole moves by the rules, `wolf.sh` and `wolf2.sh` the wolf. They want `Logs/film/evab.bin` and `morb.bin` (copies in `D:/AnimeArt/HeroGacha/work/vfx-evamor-2/models`) and the folder `Logs/look/spirit`; they write to `Logs/look`. If the simulator does not build, `run.sh` goes on with the older program and the checks say nothing about the new code: look at the output of `run.sh build` first. The scripts were moved here at the end and have not been run from this place.
+
+## Evamor's second design (29 December 2026, evening), branch `claude/vfx-evamor-2`
+**State:** every effect is built, tied to the running rules of the Fight lead (`claude/evamor-2`, joined) and seen in the browser with the real shader, single effects as well as whole moves played by the rules. Code, shaders, `spirit`, `evamor 2 1 armed`, `twins`, `lielle 1` and `dodge 0 2 lin` are run on it. Nothing of it has been in Unity, and its cost is not measured. The Motion lead's bodies are joined (`claude/evamor-2-moves`): the smoke, the eyes, the change, the bites, the hunt and the howl were seen on the first wolf in the browser (`lit` with `beast=<wolf.bin>`, and `turned=1` when she is the wolf from the beginning). There is no body of the angel yet. When the wolf falls it lies there first, its smoke and eyes go out, then the shell closes and Mor lies in its place (seen; the angel uses the same code). Open: Mor's new body has a tail of white flame (`SpiritTail.cs`); whether it needs light of ours is to be judged when the body is there. The graphics levels (`claude/vfx-graphics`) are not inside.
+- `SpiritForms.cs`: every effect as one call (dash, parry, blow from behind, Black Veil with its hold, the dark arrow, the angel's rise, fall, shield, cone, arrow of light, rain, spear from heaven, Under Her Wings; the wolf's claws, smoke, strikes and howl; the change of form; life and hurt that go from one sister to the other). `SpiritShow.cs`: which move of `Design/EVAMOR.md` shows which of them. `SpiritArms.cs`: what is seen all the time and is told anew in every picture: the angel's spear, shield, bow and arrows, the wolf's smoke and eyes. Paint: `SpiritArt.shader`, kinds 12 to 24.
+- Every ultimate begins with a sign of its own: a sun of clear light behind Eva and the angel, a black moon with a burning edge behind Mor and the wolf.
+- See it: `lit <model> <out> "art <name>"` in the simulator (names in `Tools/sim/Sister.cs`; `art act <move>` goes through `SpiritShow.cs`), then `spirit.py`. Pictures of 29 December: `D:/AnimeArt/HeroGacha/work/vfx-evamor-2`.
+- **Next:** 1. Done: `SpiritShow.Listen` hears `Hero.Acted`, `Formed`, `Passed` and `Shared`; metres and seconds come from the constants of the rules. The effects of the first design that nobody called any more are deleted. `bash Logs/look/real.sh` was the preview of whole moves: `lit` with `calls`, `slips`, `alone skill`, `alone ultimate`. 2. The dark and white thread on the health bar is built (`Bond.cs`, `Resources/Bond.shader`, picture `bond.png` beside the others); the Interface lead places it. 3. When the graphics levels are out: light on the surroundings (`Glows`) for the new effects, more feathers and embers by `Quality.Now.rich`. 4. A Unity turn: films of every move and the cost.
+
 ## Evamor's skills in water and smoke (29 December 2026), branch `claude/vfx-evamor-skills`, on top of the weapon light
 **State:** built and seen in the browser with the real shader; the simulator and the compilers are clean, the rules give the same numbers as before. Out with 1.27. The corrections after it are seen in Unity and wait for the next release. Not measured on a phone.
 - `SpiritArt.cs` (what is where, no Unity parts) and `Resources/SpiritArt.shader`; the common paint is `Spirit.hlsl`. Same mesh as the weapons, a second draw that exists only while a skill is seen. At most 1432 points in a picture (Last Snow).
