@@ -152,7 +152,7 @@ public partial class Hud
         TopBack(all, "back", "Heroes", () => Open("heroes"), true); bookBack = places["back"]; var bar = At(all, wide - edge - 1850, 0, 1920, Finger); Where_(bar); if (HelpWay) HelpButton(bar);
 
         // Above the right side: the name, element and class, the title, what the hero does, and what the hero says behind a small line of its own.
-        var name = At(all, right, 176, SideW, 290); Slide(name, 50); Word(At(name, 0, 0, 500, 60), k.hero, 52, White, thick: true); float next = Wide(k.hero, 52) + 34; Badge(e.sign, e.word, e.strip, e.sign == "light" ? Ink : Color.white); Badge(Names[(int)k.job], k.Name, Ink, Color.white);
+        var name = At(all, right, 176, SideW, 290); Slide(name, 50); Word(At(name, 0, 0, 500, 60), k.hero, 52, White, thick: true); float next = Wide(k.hero, 52) + 34; Badge(e.sign, e.word, e.strip, e.sign == "light" ? Ink : Color.white); Badge(Names[(int)k.job], k.Name, White, Ink);
         if (Fights(k)) { Word(At(name, SideW - 240, 0, 200, 60), "In the team", 25, Gold, TextAnchor.MiddleRight, true); Member(name, SideW - 30, 16, 28, Gold); } TitleOf(name, k.hero, 0, 62, SideW, 28, TextAnchor.MiddleLeft);
         if (cut) { Fit("role", Word(At(name, 0, 110, SideW, 76), Said("role." + k.hero), 27, White, TextAnchor.UpperLeft, wrap: true), 76); Flat(At(name, 0, 206, 4, 72), Fire); Fit("spoken", Word(At(name, 24, 204, SideW - 24, 76), Said("spoken." + k.hero), 28, Pale, TextAnchor.MiddleLeft), 76); }
         void Badge(string sign, string word, Color plate, Color ink) { Flat(At(name, next, 10, 42, 42), plate).Cut(8); Sign(At(name, next + 6, 16, 30, 30), sign, ink); Word(At(name, next + 54, 8, 300, 46), word, 28, White, thick: true); next += Wide(word, 28) + 84; }
@@ -173,8 +173,8 @@ public partial class Hud
         if (owned) { string text = Said("level", level); Word(At(column, 24, StatY, CellW - 30, CellH), text, (int)Mathf.Min(38, 38 * (CellW - 36) / Wide(text, 38)), Fire, thick: true, dark: false); }
         for (int i = 0; i < list.Length; i++)
         {
-            var (sign, what, text) = list[i]; var c = At(column, (i + 1) % 4 * CellW, StatY + (i + 1) / 4 * CellH, CellW, CellH); Sign(At(c, 22, 14, 26, 26), sign, Lead);
-            Word(At(c, 54, 9, CellW - 58, 36), what, (int)Mathf.Min(25, 25 * (CellW - 62) / Wide(what, 25)), Lead, dark: false); Word(At(c, 22, 43, CellW - 30, 40), text, (int)Mathf.Min(31, 31 * (CellW - 36) / Wide(text, 31)), Ink, thick: true, dark: false);
+            var (sign, what, text) = list[i]; var c = At(column, (i + 1) % 4 * CellW, StatY + (i + 1) / 4 * CellH, CellW, CellH); Sign(At(c, 14, 14, 26, 26), sign, Lead);
+            Word(At(c, 44, 9, CellW - 48, 36), what, (int)Mathf.Min(25, 25 * (CellW - 48) / Wide(what, 25)), Lead, dark: false); Word(At(c, 15, 43, CellW - 30, 40), text, (int)Mathf.Min(31, 31 * (CellW - 36) / Wide(text, 31)), Ink, thick: true, dark: false);
         }
 
         // The skills: picture, kind and name.

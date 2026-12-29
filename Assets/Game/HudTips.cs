@@ -80,7 +80,8 @@ public partial class Hud
         // The note stands above the place, else beside or below it, inside the glass.
         float k = Screen.height / PageH; var board = new Rect(0, 0, Screen.width / k, PageH); var c = new Vector3[4]; places[tipPlace].GetWorldCorners(c); var spot = new Rect(c[0].x / k, board.height - c[1].y / k, (c[2].x - c[0].x) / k, (c[1].y - c[0].y) / k);          // not asked of the sheet: in the picture that makes it, it does not know its scale yet
         tipFrame.anchoredPosition = new Vector2(spot.x - 8, -spot.y + 8); tipFrame.sizeDelta = spot.size + new Vector2(16, 16); var view = Hint.Shrink(new Rect(0, 0, board.width, board.height)); float x = Mathf.Clamp(spot.center.x - size.x / 2, view.xMin, view.xMax - size.x), y;
-        if (spot.yMin - 30 - size.y >= view.yMin) y = spot.yMin - 30 - size.y; else if (spot.yMax + 30 + size.y <= view.yMax) y = spot.yMax + 30; else { y = Mathf.Clamp(spot.center.y - size.y / 2, view.yMin, view.yMax - size.y); x = spot.xMin - 30 - size.x >= view.xMin ? spot.xMin - 30 - size.x : spot.xMax + 30; }
+        if (tipPage == "home" && spot.xMin - 30 - size.x >= view.xMin) { x = spot.xMin - 30 - size.x; y = Mathf.Clamp(spot.center.y - size.y / 2, view.yMin, view.yMax - size.y); }          // beside the menu nothing is covered, above it stand the coins
+        else if (spot.yMin - 30 - size.y >= view.yMin) y = spot.yMin - 30 - size.y; else if (spot.yMax + 30 + size.y <= view.yMax) y = spot.yMax + 30; else { y = Mathf.Clamp(spot.center.y - size.y / 2, view.yMin, view.yMax - size.y); x = spot.xMin - 30 - size.x >= view.xMin ? spot.xMin - 30 - size.x : spot.xMax + 30; }
         tipAt.anchoredPosition = new Vector2(x, -y);
     }
 

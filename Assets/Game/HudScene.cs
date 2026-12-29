@@ -99,7 +99,7 @@ public partial class Hud
         sceneName.text = who; int i = System.Array.IndexOf(Cast, who); sceneName.color = i < 0 ? White : Blocks_[i].Item1; Letter();
     }
     /// <summary>The letters that are not there yet are written without colour, so no word jumps to the next row.</summary>
-    void Letter() { var line = said_[beat].line; int n = Mathf.Min((int)typed, line.Length); sceneLine.text = n >= line.Length ? line : line[..n] + "<color=#00000000>" + line[n..] + "</color>"; more.enabled = n >= line.Length; }
+    void Letter() { var line = said_[beat].line; int n = Mathf.Min((int)typed, line.Length); sceneLine.text = n >= line.Length ? line : line[..n] + "<color=#00000000>" + line[n..] + "</color>"; more.enabled = n >= line.Length; if (more.enabled) more.rectTransform.anchoredPosition = new Vector2(Mathf.Min(sceneLine.preferredWidth, sceneLine.rectTransform.sizeDelta.x) + 18, -98); }
 
     void NextLine()
     {
