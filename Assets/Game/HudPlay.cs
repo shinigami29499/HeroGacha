@@ -106,7 +106,7 @@ public partial class Hud
         foreach (var a in acts)
         {
             if (a.head != head && (head = a.head) != null) { Word(At(list, 20, y + 4, Across, 32), head, 25, Ink, thick: true, dark: false); Flat(At(list, 20, y + 38, PanelW - 40, 2), Hair); Flat(At(list, 20, y + 36, 40, 5), Fire); y += HeadH; }
-            MoveRow(list, y, a, k, board); y += RowH;
+            y += MoveRow(list, y, a, k, board);
         }
         list.sizeDelta = new Vector2(PanelW, Mathf.Max(high, y)); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; Thumb(push, PanelW - 9, 6, Lead); lists_.Add((tab, view, push));
     }
@@ -115,18 +115,20 @@ public partial class Hud
     static (Kit kit, Skill skill)? Spirit_(Kit k, Playground.Act a) { if (Forms_(k) is { } forms) foreach (var (_, kit) in forms) foreach (var s in Told(kit)) if (s.name == a.name) return (kit, s); return null; }
 
     /// <summary>One move or skill: its picture, its name, its line and the play button.</summary>
-    void MoveRow(RectTransform list, float y, Playground.Act a, Kit k, string board)
+    float MoveRow(RectTransform list, float y, Playground.Act a, Kit k, string board)
     {
-        var r = At(list, 0, y, PanelW, RowH); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, RowH - 8), Color.white).Round(20); var bar = Flat(At(r, Margin + 6, 24, 6, RowH - 48), Fire).Capsule(3); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
-        var tile = At(r, 28, (RowH - 92) / 2, 92, 92);
+        string name = a.Label.Replace('\n', ' '), line = Line(board, name); const int size = 23; int rows = RowsOf(line, Sized(size)); if (line == "" || rows > 3) mute.Add($"{board}/{name}");          // counted with the size the letters really have
+        float step = Sized(size) * 1.24f, high = RowH + Mathf.Max(0, rows - 2) * step;          // a third row makes the row higher
+        var r = At(list, 0, y, PanelW, high); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, high - 8), Color.white).Round(20); var bar = Flat(At(r, Margin + 6, 24, 6, high - 48), Fire).Capsule(3); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
+        var tile = At(r, 28, (high - 92) / 2, 92, 92);
         if (Spirit_(k, a) is { } own) lamp.picture = SpiritTile(tile, 92, own.kit, own.skill, 10);
         else if (a.skill >= 0) { var s = k.skills[a.skill]; lamp.picture = Draw(tile, null, new Rect(0, 0, 1, 1), Color.white).Cut(10); Late("play", lamp.picture, k, "skill" + a.skill, () => OldSkill(s, 1)); }
         else { Flat(tile, Ink).Cut(10); string sign = MoveSigns.GetValueOrDefault(a.name, "fist"); var mark = Sign(At(tile, 17, 17, 58, 58), sign == "star" ? "supporter" : sign, White); if (sign == "star") mark.part = Star; }
-        string name = a.Label.Replace('\n', ' '), line = Line(board, name); int size = 23, rows = RowsOf(line, size); while (rows > 2 && size > 20) rows = RowsOf(line, --size); if (line == "" || rows > 2) mute.Add($"{board}/{name}");
-        float step = Sized(size) * 1.24f, top = 4 + (RowH - 8 - 36 - rows * step) / 2; Word(At(r, 138, top, LineW, 34), name, (int)Mathf.Min(29, 29 * LineW / Wide(name, 29)), Ink, thick: true, dark: false);
+        float top = 4 + (high - 8 - 36 - rows * step) / 2; Word(At(r, 138, top, LineW, 34), name, (int)Mathf.Min(29, 29 * LineW / Wide(name, 29)), Ink, thick: true, dark: false);
         if (line != "") Word(At(r, 138, top + 37, LineW + 2, rows * step), line, size, Lead, TextAnchor.UpperLeft, dark: false, wrap: true);
-        var disc = At(r, PanelW - 96, (RowH - 68) / 2, 68, 68); lamp.disc = Flat(disc, Ink).Capsule(34); Sign(At(disc, 18, 16, 35, 35), "play", White); lamps.Add(lamp);
-        var tap = Flat(At(r, Margin, 0, Across, RowH), Clear); OnTap(tap, () => { playPicked = a.name; a.run?.Invoke(); }); tap.GetComponent<Tap>().late = true;          // late: the list is pushed with the same finger
+        var disc = At(r, PanelW - 96, (high - 68) / 2, 68, 68); lamp.disc = Flat(disc, Ink).Capsule(34); Sign(At(disc, 18, 16, 35, 35), "play", White); lamps.Add(lamp);
+        var tap = Flat(At(r, Margin, 0, Across, high), Clear); OnTap(tap, () => { playPicked = a.name; a.run?.Invoke(); }); tap.GetComponent<Tap>().late = true;          // late: the list is pushed with the same finger
+        return high;
     }
 
     /// <summary>In how many rows a line stands, broken between words.</summary>
@@ -148,7 +150,7 @@ public partial class Hud
     public static void PlayTab(string move)
     {
         if (!one || !one.places.TryGetValue("act:" + move, out var row) || !row) return;
-        foreach (var l in one.lists_) if (row.IsChildOf(l.view)) { one.ShowTab(l.tab); l.push.velocity = Vector2.zero; float high = l.view.sizeDelta.y, y = -row.anchoredPosition.y, off = l.push.content.anchoredPosition.y; if (y < off || y + RowH > off + high) l.push.content.anchoredPosition = new Vector2(0, Mathf.Clamp(y - (high - RowH) / 2, 0, l.push.content.sizeDelta.y - high)); return; }
+        foreach (var l in one.lists_) if (row.IsChildOf(l.view)) { one.ShowTab(l.tab); l.push.velocity = Vector2.zero; float high = l.view.sizeDelta.y, y = -row.anchoredPosition.y, off = l.push.content.anchoredPosition.y; if (y < off || y + row.rect.height > off + high) l.push.content.anchoredPosition = new Vector2(0, Mathf.Clamp(y - (high - RowH) / 2, 0, l.push.content.sizeDelta.y - high)); return; }
     }
 
     /// <summary>Only for checks: every place of the playground that can be touched now, with what of its area is in sight.</summary>
