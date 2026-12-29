@@ -81,16 +81,16 @@ public static partial class SpiritArt
     }
     /// <summary>A beam between two places: thin and bright inside, soft outside. lit: 0 whole length alike .. 1 it fades out towards b.</summary>
     static void Shaft(Vector3 a, Vector3 b, float wide, float gone, float own, float fades = 0, float runs = 1) { if (gone >= 1 || !Spirits.Fits(4)) return; var side = Spirits.Across(b - a, near, Vector3.right) * wide; float more = (b - a).magnitude; Spirits.Pair(a - side, a + side, 0, Spirits.Kind.Shaft, clock, gone, own, more * runs, fades, false); Spirits.Pair(b - side, b + side, 1, Spirits.Kind.Shaft, clock, gone, own, more * runs, fades, true); }
-    /// <summary>A shell that closes over a body: light or smoke. shut: 0 open .. 1 nothing is seen through it.</summary>
-    static void Shell(Vector3 foot, float wide, float high, bool dark, float shut, float gone, float own) { if (gone >= 1 || shut <= 0 || !Spirits.Fits(4)) return; var side = Spirits.Across(Vector3.up, near, Vector3.right) * wide; var top = foot + Vector3.up * high; Spirits.Pair(foot - side, foot + side, 0, Spirits.Kind.Shell, clock, gone, own, dark ? 1 : 0, shut, false); Spirits.Pair(top - side, top + side, 1, Spirits.Kind.Shell, clock, gone, own, dark ? 1 : 0, shut, true); }
+    /// <summary>A shell that closes over a body, on the side of the camera: light or smoke. shut: 0 open .. 1 nothing is seen through it.</summary>
+    static void Shell(Vector3 foot, float wide, float high, bool dark, float shut, float gone, float own) { if (gone >= 1 || shut <= 0 || !Spirits.Fits(4)) return; foot += near * .62f - Vector3.up * .34f; high += .24f; var side = Spirits.Across(Vector3.up, near, Vector3.right) * wide; var top = foot + Vector3.up * high; Spirits.Pair(foot - side, foot + side, 0, Spirits.Kind.Shell, clock, gone, own, dark ? 1 : 0, shut, false); Spirits.Pair(top - side, top + side, 1, Spirits.Kind.Shell, clock, gone, own, dark ? 1 : 0, shut, true); }
     /// <summary>A low curtain of smoke that stands on a circle and is blown about.</summary>
     static void Curtain(Vector3 foot, float far, float high, float gone, float own)
     {
         const int Long = 40; if (gone >= 1 || !Spirits.Fits(Long * 2 + 2)) return; foot.y += .02f; var up = (Vector3.up - near * (near.y * .55f)).normalized * high;
         for (int k = 0; k <= Long; k++) { float x = k / (float)Long, a = x * Mathf.PI * 2; var r = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); Spirits.Pair(foot + r * far, foot + r * (far * .97f) + up * (1 + .14f * Mathf.Sin(a * 3 + clock * .8f + own)), x, Spirits.Kind.Curtain, clock, gone, own, far * 6.2832f / high, 0, k > 0); }
     }
-    /// <summary>A round patch on the floor. bright: light, else smoke; extra: how much it has just been struck.</summary>
-    static void Patch(Vector3 at, float r, bool bright, float gone, float own, float extra = 0) { if (gone >= 1 || !Spirits.Fits(4)) return; r *= 1.06f; at.y = .07f; var kind = bright ? Spirits.Kind.Dawn : Spirits.Kind.Pool; Spirits.Pair(at + new Vector3(-r, 0, -r), at + new Vector3(-r, 0, r), -1, kind, clock, gone, own, 0, extra, false); Spirits.Pair(at + new Vector3(r, 0, -r), at + new Vector3(r, 0, r), 1, kind, clock, gone, own, 0, extra, true); }
+    /// <summary>A round patch on the floor. bright: light, else smoke; extra: how much it has just been struck; dense: 0 .. 1, how little of the floor is seen through the smoke.</summary>
+    static void Patch(Vector3 at, float r, bool bright, float gone, float own, float extra = 0, float dense = 0) { if (gone >= 1 || !Spirits.Fits(4)) return; r *= 1.06f; at.y = .07f; var kind = bright ? Spirits.Kind.Dawn : Spirits.Kind.Pool; Spirits.Pair(at + new Vector3(-r, 0, -r), at + new Vector3(-r, 0, r), -1, kind, clock, gone, own, dense, extra, false); Spirits.Pair(at + new Vector3(r, 0, -r), at + new Vector3(r, 0, r), 1, kind, clock, gone, own, dense, extra, true); }
     /// <summary>Feathers of light that come loose around a place and sink in slow turns.</summary>
     static void Feathers(Vector3 at, int n, float far, float high, float t, float life, float own, float size)
     {
@@ -152,27 +152,27 @@ public static partial class SpiritArt
 
     static void Greatly(One w)
     {
-        if (w.who) w.at = Fighter.Spot_(w.who); float t = w.age, come = S(0, .26f, t), gone = Mathf.Max(1 - come, S(.62f, w.life, t)); var mid = w.at + Vector3.up * (.95f * w.size) - near * .45f; Tile(mid, (1.30f + .22f * Out(t / w.life)) * w.size, Spirits.Kind.Moon, gone, w.own, w.white ? 0 : 1); Hoop(w.at + Vector3.up * .07f, Vector3.up, (.35f + 1.05f * Out(t / .6f)) * w.size, .17f, !w.white, S(.20f, .75f, t), w.own + 3, .4f);
+        if (w.who) w.at = Fighter.Spot_(w.who); float t = w.age, come = S(0, .26f, t), gone = Mathf.Max(1 - come, S(.62f, w.life, t)); var mid = w.at + Vector3.up * (.95f * w.size) - near * .45f; Tile(mid, (1.30f + .22f * Out(t / w.life)) * w.size, Spirits.Kind.Moon, gone, w.own, w.white ? 0 : 1); Hoop(w.at + Vector3.up * .07f, Vector3.up, (.35f + 1.05f * Out(t / .6f)) * w.size, w.white ? .08f : .17f, !w.white, S(.20f, .75f, t), w.own + 3, w.white ? 0 : .4f);
         if (w.white) Feathers(w.at, 8, 1.1f * w.size, 1.6f * w.size, t, .95f, w.own, .10f); else { Tongues(w.at + Vector3.up * .1f, 7, 1.5f * w.size, .22f, true, true, Mathf.Clamp01(t / .9f), w.own); Flies(w.at + Vector3.up * .3f, 14, 2, 1.5f, 2.6f, t, .9f, w.own, .055f); }
     }
 
     static void Marked(One w)
     {
-        Loses(w); if (w.who) w.at = Fighter.Spot_(w.who); float t = w.age, gone = Mathf.Max(1 - S(0, .20f, t), S(w.life - .25f, w.life, t)), draw = 1 - S(0, .28f, t); var mid = w.at + Vector3.up * .62f;          // it closes around the body from outside, and stays as a loose turning ring with one thorn of smoke above
-        Hoop(mid, new Vector3(.24f * Mathf.Sin(t * 1.7f), 1, .24f * Mathf.Cos(t * 1.7f)).normalized, .52f + .5f * draw, .15f, true, gone, w.own, .25f * draw); var top = w.at + Vector3.up * (1.62f + .04f * Mathf.Sin(t * 3)); for (int i = 0; i < 2; i++) { float a = t * 1.6f + i * Mathf.PI; const int Long = 10; for (int k = 0; k < Long; k++) { float x = k / (Long - 1f), b = a + x * 2.7f; way[k] = top + Spirits.Across(Vector3.up, near, Vector3.right) * (Mathf.Cos(b) * .13f) + Vector3.up * (Mathf.Sin(b) * .13f); } Stream(Long, .045f, true, gone, w.own + i * 3, .4f); }
+        Loses(w); if (w.who) w.at = Fighter.Spot_(w.who); float t = w.age, gone = Mathf.Max(1 - S(0, .20f, t), S(w.life - .25f, w.life, t)), draw = 1 - S(0, .28f, t); var mid = w.at + Vector3.up * .62f;          // it closes around the body from outside, and stays as a loose turning ring; the arrow stays in it, and a small black moon stands above
+        Hoop(mid, new Vector3(.24f * Mathf.Sin(t * 1.7f), 1, .24f * Mathf.Cos(t * 1.7f)).normalized, .52f + .5f * draw, .17f, true, gone, w.own, .15f + .25f * draw); var into = new Vector3(Any(w.own, 3) < .5f ? .60f : -.60f, -.72f, .10f).normalized; Spirits.Stick(mid + Vector3.up * .15f + into * .10f, into, 1.05f, 1.9f, gone, w.own); Tile(w.at + Vector3.up * (1.72f + .03f * Mathf.Sin(t * 3)), .17f, Spirits.Kind.Moon, gone, w.own, 1);
     }
 
     static void Heralds(One w)
     {
         float t = w.age, fly = Mathf.Min(.24f, w.size * .5f), there = t - fly; var way_ = (w.at + Vector3.up * .05f - w.from).normalized; if (there < 0) { Spirits.Fly(Vector3.Lerp(w.from, w.at + Vector3.up * .05f, t / fly), way_, 1.5f, w.own); return; }
-        float gone = Mathf.Max(1 - S(0, .20f, there), S(w.size, w.life, t)), run = Mathf.Clamp01(there / Mathf.Max(.1f, w.size - fly)); Patch(w.at, w.wide, false, gone, w.own); Spirits.Stick(w.at, way_, 1.15f, 2.1f, S(w.size - .1f, w.size + .2f, t), w.own);
+        float gone = Mathf.Max(1 - S(0, .20f, there), S(w.size, w.life, t)), run = Mathf.Clamp01(there / Mathf.Max(.1f, w.size - fly)); Patch(w.at, w.wide, false, gone, w.own, 0, .45f); Spirits.Stick(w.at, way_, 1.15f, 2.1f, S(w.size - .1f, w.size + .2f, t), w.own);
         Hoop(w.at + Vector3.up * .08f, Vector3.up, w.wide * Mathf.Lerp(1, .30f, run), .17f, true, gone, w.own + 3, .3f * run); if (there < .5f) Tongues(w.at + Vector3.up * .1f, 7, w.wide * .7f, .20f, true, true, there / .5f, w.own);          // it draws together: there she comes down
     }
 
     static void Parries(One w)
     {
-        float t = w.age / w.life, o = Out(t * 2.6f), gone = S(.28f, 1, t); Vector3 u = Spirits.Across(Vector3.up, near, Vector3.right), v = Vector3.Cross(u, near).normalized; if (v.y < 0) v = -v; if (Vector3.Dot(u, w.from) < 0) u = -u; var mid = w.at - u * .42f;
-        Crescent(mid, u, v, 1.15f, -.75f, .78f, .30f, false, o, gone, w.own); Crescent(mid, u, v, -1.15f, .75f, .78f, .30f, false, o, gone, w.own + 5); Tile(w.at, .34f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.6f + .12f)), Spirits.Kind.Star, 0, w.own); Hoop(w.at, (near + w.from * .6f).normalized, .16f + .50f * Out(t * 1.6f), .10f, false, S(.2f, .8f, t), w.own + 2, .3f);
+        float t = w.age / w.life, o = Out(t * 2.6f), gone = S(.28f, 1, t); Vector3 u = Spirits.Across(Vector3.up, near, Vector3.right), v = Vector3.Cross(u, near).normalized; if (v.y < 0) v = -v; if (Vector3.Dot(u, w.from) < 0) u = -u; 
+        for (int i = -1; i <= 1; i += 2) { Vector3 a = (u * .80f + v * (.60f * i)).normalized, b = (v * .80f - u * (.60f * i)).normalized * i; Crescent(w.at - a * .66f, a, b, -1.0f, 1.0f, .86f, .24f, false, o, gone, w.own + i * 3); } Tile(w.at, .34f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.6f + .12f)), Spirits.Kind.Star, 0, w.own); Hoop(w.at, (near + w.from * .6f).normalized, .10f + .34f * Out(t * 1.6f), .07f, false, S(.2f, .8f, t), w.own + 2, .1f);
         Flies(w.at, 14, 1, 2.8f, 2.2f, w.age, .5f, w.own, .05f);
     }
 
@@ -180,15 +180,15 @@ public static partial class SpiritArt
     {
         float t = w.age / w.life, o = Out(t * 2.8f), gone = S(.30f, 1, t); Vector3 d = w.from, v = Vector3.ProjectOnPlane(Vector3.Cross(near, d), d).normalized; if (v.y < 0) v = -v;          // two long cuts that meet in one point, and the light runs on through
         for (int i = -1; i <= 1; i += 2) { var c = (d * .9f + v * (.42f * i)).normalized; Bowed(w.at - c * .85f, w.at + c * .75f, .10f * i, S(.35f, 1, t), o, .13f, false, gone, w.own + i * 3); } Shaft(w.at - d * .25f, w.at + d * (1.35f * o), .15f * (1 - .5f * t), gone, w.own, 1);
-        Tile(w.at, .42f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.4f + .10f)), Spirits.Kind.Star, 0, w.own); Hoop(w.at, d, .15f + .55f * Out(t * 1.5f), .13f, false, S(.2f, .85f, t), w.own + 2, .4f); Flies(w.at + d * .2f, 16, 1, 3.0f, 2.4f, w.age, .55f, w.own, .055f);
+        Tile(w.at, .42f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.4f + .10f)), Spirits.Kind.Star, 0, w.own); Hoop(w.at, (d + near * .8f).normalized, .15f + .45f * Out(t * 1.5f), .10f, false, S(.2f, .85f, t), w.own + 2, .2f); Flies(w.at + d * .2f, 16, 1, 3.0f, 2.4f, w.age, .55f, w.own, .055f);
     }
 
     static void Doomed(One w)
     {
         Loses(w, .3f); if (w.who) w.at = Fighter.Spot_(w.who); float t = w.age, shut = S(0, .30f, t), gone = Mathf.Max(1 - shut, S(w.life - .3f, w.life, t)); const int Long = 20;          // six bands come up out of the floor around it and hold it
-        for (int i = 0; i < 6; i++) { float a0 = i * 1.0472f + w.own, sway = .05f * Mathf.Sin(t * 3 + i * 2); for (int k = 0; k < Long; k++) { float x = k / (Long - 1f) * Mathf.Lerp(.15f, 1, shut), r = Mathf.Lerp(1.05f, .30f, Mathf.Pow(x, .55f)) + sway * x, a = a0 + x * 1.5f; way[k] = w.at + new Vector3(Mathf.Cos(a) * r, .04f + (.62f + .13f * (i % 3)) * x, Mathf.Sin(a) * r); } Stream(Long, .105f, true, gone, w.own + i * 3, .55f); }
+        for (int i = 0; i < 6; i++) { float a0 = i * 1.0472f + w.own, sway = .05f * Mathf.Sin(t * 3 + i * 2); for (int k = 0; k < Long; k++) { float x = k / (Long - 1f) * Mathf.Lerp(.15f, 1, shut), r = Mathf.Lerp(1.05f, .30f, Mathf.Pow(x, .55f)) + sway * x, a = a0 + x * 1.5f; way[k] = w.at + new Vector3(Mathf.Cos(a) * r, .04f + (.62f + .13f * (i % 3)) * x, Mathf.Sin(a) * r); } Stream(Long, .15f, true, gone, w.own + i * 3, .55f); }
         Hoop(w.at + Vector3.up * .06f, Vector3.up, 1.08f + .5f * (1 - shut), .19f, true, gone, w.own, .3f); Hoop(w.at + Vector3.up * .72f, new Vector3(.10f, 1, .06f).normalized, .36f + .4f * (1 - shut), .13f, true, gone, w.own + 7, .5f);
-        var top = w.at + Vector3.up * 1.72f; float beat = .5f + .5f * Mathf.Sin(t * 4.2f); Vector3 u = Spirits.Across(Vector3.up, near, Vector3.right), v = Vector3.Cross(u, near).normalized; if (v.y < 0) v = -v; for (int i = 0; i < 2; i++) Crescent(top + v * .04f, u, v, i == 0 ? .5f : .5f + Mathf.PI, i == 0 ? 2.64f : 2.64f + Mathf.PI, .20f + .02f * beat, .085f, true, shut, gone, w.own + i); Tile(top + v * .04f, .055f + .02f * beat, Spirits.Kind.Fleck, gone, w.own, 2);          // a closed eye of smoke with one ember in it
+        var top = w.at + Vector3.up * 1.72f; float beat = .5f + .5f * Mathf.Sin(t * 4.2f); Tile(top, .30f + .03f * beat, Spirits.Kind.Moon, gone, w.own, 1); Patch(w.at, 1.05f, false, gone, w.own, 0, .8f);          // the black moon over the one who is meant
     }
 
     /// <summary>One volley: arrows of smoke or of light, one after another within a moment, each with its own small mark where it lands.</summary>
@@ -201,48 +201,48 @@ public static partial class SpiritArt
             float a = i * 2.39996f + w.own, r = w.wide * .88f * Mathf.Sqrt((i + .5f) / Arrows), land = falls + .16f * (Any(i, w.own) - .5f), h = land - t; if (h > Drop) continue; var foot = w.at + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); foot.y = .02f; float since = -h;
             if (h > 0) { var p = foot - down * (h / Drop * 4.4f); if (white) Shaft(p, p - down * 1.7f, .10f, 0, w.own + i, 1); else Spirits.Fly(p, down, 1.6f, w.own + i); continue; }
             if (white) { float g = S(.05f, .55f, since); Shaft(foot, foot - down * (1.8f - .5f * g), .12f * (1 - .4f * g), g, w.own + i, 1); } else { float g = S(.20f, .70f, since); if (g < 1) Spirits.Stick(foot, down, 1.2f, 1.8f, g, w.own + i); }
-            float q = since / .45f; if (q < 1) Hoop(foot + Vector3.up * .03f, Vector3.up, .12f + .40f * Out(q), .12f, !white, S(.2f, 1, q), w.own + i, .3f);
+            float q = since / .45f; if (q < 1) Hoop(foot + Vector3.up * .03f, Vector3.up, .12f + (white ? .22f : .40f) * Out(q), white ? .06f : .12f, !white, S(.2f, 1, q), w.own + i, .3f);
         }
         float s = t - falls; if (s > 0) { Hoop(w.at + Vector3.up * .08f, Vector3.up, w.wide * (.35f + .65f * Out(s / .45f)), .24f, !white, S(.12f, .55f, s), w.own + 4, .5f * (1 - Out(s / .45f))); if (white) Feathers(w.at, 9, w.wide * .8f, .9f, s, .75f, w.own, .10f); else Flies(w.at + Vector3.up * .1f, 12, 2, 2.2f, 2.0f, s, .6f, w.own, .05f); }
     }
 
     static void Veils(One w)
     {
-        float t = w.age, gone = Mathf.Max(1 - S(0, .55f, t), S(w.life - .7f, w.life, t)); Patch(w.at, w.wide, false, gone, w.own); Curtain(w.at, w.wide * .97f, .62f, Mathf.Max(gone, .10f), w.own); Curtain(w.at, w.wide * .60f, .40f, Mathf.Max(gone, .22f), w.own + 6); const int Long = 16;          // and long breaths of smoke that creep over the ground inside
-        for (int i = 0; i < 6; i++) { float s = t * .22f + i / 6f; s -= Mathf.Floor(s); float a0 = w.own + i * 2.39996f, r = w.wide * (.25f + .55f * Any(i, w.own)); for (int k = 0; k < Long; k++) { float x = k / (Long - 1f), a = a0 + (s * 2.4f + x * 1.1f) * (i % 2 == 0 ? 1 : -1); way[k] = w.at + new Vector3(Mathf.Cos(a) * r, .12f + .10f * Mathf.Sin(x * 3.1f), Mathf.Sin(a) * r); } Stream(Long, .22f, true, Mathf.Max(gone, 1 - Mathf.Sin(s * Mathf.PI)), w.own + i * 3, 1); }
+        float t = w.age, gone = Mathf.Max(1 - S(0, .55f, t), S(w.life - .7f, w.life, t)); Patch(w.at, w.wide, false, gone, w.own, 0, 1); for (int i = 0; i < 3; i++) Curtain(w.at, w.wide * (.97f - .30f * i), .85f - .14f * i, Mathf.Max(gone, .06f * i), w.own + i * 6); const int Long = 16;          // and long breaths of smoke that creep over the ground inside
+        for (int i = 0; i < 6; i++) { float s = t * .22f + i / 6f; s -= Mathf.Floor(s); float a0 = w.own + i * 2.39996f, r = w.wide * (.25f + .55f * Any(i, w.own)); for (int k = 0; k < Long; k++) { float x = k / (Long - 1f), a = a0 + (s * 2.4f + x * 1.1f) * (i % 2 == 0 ? 1 : -1); way[k] = w.at + new Vector3(Mathf.Cos(a) * r, .12f + .10f * Mathf.Sin(x * 3.1f), Mathf.Sin(a) * r); } Stream(Long, .30f, true, Mathf.Max(gone, 1 - Mathf.Sin(s * Mathf.PI)), w.own + i * 3, 1); }
     }
 
     static void Claws(One w)
     {
-        float t = w.age / w.life, z = w.wide; Vector3 d = w.from, u = Vector3.ProjectOnPlane(d, near); u = u.sqrMagnitude > 1e-4f ? u.normalized : Vector3.right; var v = Vector3.Cross(near, u).normalized; if (v.y < 0) v = -v; for (int i = 0; i < 3; i++) { float o = Out((t - i * .05f) * 2.8f), y = (i - 1) * .17f * z; Crescent(w.at + v * (y - .55f * z) - u * (.10f * z), u, v, 2.35f, .55f, (.80f + .05f * (i == 1 ? 1 : 0)) * z, .15f * z, true, o, S(.30f, 1, t - i * .04f), w.own + i * 4); }
-        Flies(w.at + u * (.2f * z), 9, 2, 2.4f * z, 1.8f, w.age - .05f, .42f, w.own, .05f * z);
+        float t = w.age / w.life, z = w.wide; Vector3 d = w.from, u = Vector3.ProjectOnPlane(d, near); u = u.sqrMagnitude > 1e-4f ? u.normalized : Vector3.right; var v = Vector3.Cross(near, u).normalized; if (v.y < 0) v = -v; for (int i = 0; i < 3; i++) { float o = Out((t - i * .05f) * 2.8f), y = (i - 1) * .26f * z; Crescent(w.at + v * (y - .62f * z) - u * (.10f * z), u, v, 2.45f, .45f, (.95f + .08f * (i == 1 ? 1 : 0)) * z, .30f * z, true, o, S(.30f, 1, t - i * .04f), w.own + i * 4); }
+        Flies(w.at + u * (.2f * z), 9, 2, 2.4f * z, 1.8f, w.age - .05f, .42f, w.own, .036f * z); Flies(w.at + u * (.25f * z), 5, 3, 1.8f * z, 1.6f, w.age - .05f, .42f, w.own + 3, .045f * z);
     }
 
     static void Vanishes(One w)
     {
-        float t = w.age / w.life; var mid = w.at + Vector3.up * .55f; if (!w.white) { Shell(w.at, .80f * (1 + .5f * t), 1.25f, true, S(0, .10f, t), S(.10f, .80f, t), w.own); Tongues(mid, 9, 1.25f, .27f, true, false, t, w.own); Tongues(w.at + Vector3.up * .1f, 6, 1.2f, .22f, true, true, t, w.own + 5); Flies(mid, 10, 2, 1.6f, 2.2f, w.age, .6f, w.own, .05f); return; }
+        float t = w.age / w.life; var mid = w.at + Vector3.up * .55f; if (!w.white) { Shell(w.at, .80f * (1 + .5f * t), 1.6f, true, S(0, .10f, t), S(.10f, .80f, t), w.own); Tongues(mid, 9, 1.25f, .27f, true, false, t, w.own); Tongues(w.at + Vector3.up * .1f, 6, 1.2f, .22f, true, true, t, w.own + 5); Flies(mid, 10, 2, 1.6f, 2.2f, w.age, .6f, w.own, .05f); return; }
         // It comes together: the tongues run backwards, into the body.
         float back = 1 - S(0, .45f, t); const int Long = 14; if (back > 0) for (int i = 0; i < 9; i++) { float a0 = i * .698f + w.own, far = 1.7f * back; for (int k = 0; k < Long; k++) { float x = k / (Long - 1f), r = far * (1 - x * .75f), a = a0 + (1 - x) * .9f; way[k] = mid + new Vector3(Mathf.Cos(a) * r, .55f * Mathf.Sin(i * 1.7f) * (1 - x) * back, Mathf.Sin(a) * r); } Stream(Long, .24f, true, 1 - S(0, .12f, t), w.own + i * 3); }
-        Shell(w.at, .80f, 1.25f, true, S(.12f, .42f, t), S(.50f, 1, t), w.own); float o = (t - .45f) / .55f; if (o > 0) { Hoop(w.at + Vector3.up * .08f, Vector3.up, .4f + 1.0f * Out(o), .20f, true, S(.2f, 1, o), w.own + 2, .4f); Flies(mid, 10, 2, 2.4f, 1.8f, o * .33f, .33f, w.own, .055f); }
+        Shell(w.at, .80f, 1.6f, true, S(.12f, .42f, t), S(.50f, 1, t), w.own); float o = (t - .45f) / .55f; if (o > 0) { Hoop(w.at + Vector3.up * .08f, Vector3.up, .4f + 1.0f * Out(o), .20f, true, S(.2f, 1, o), w.own + 2, .4f); Flies(mid, 10, 2, 2.4f, 1.8f, o * .33f, .33f, w.own, .055f); }
     }
 
     static void Rips(One w)
     {
         float t = w.age / w.life; var d = w.at - w.from; float far = d.magnitude; if (far < .01f) return; d /= far; Vector3 a = w.from + Vector3.up * .55f, b = w.at + Vector3.up * .55f, mid = (a + b) * .5f; for (int i = 0; i < 3; i++) Bowed(a + Vector3.up * (.18f * (i - 1)), b + Vector3.up * (.18f * (i - 1)), .16f * (i - 1), S(.12f, .80f, t), Out(t * 3.6f), .17f, true, S(.40f, 1, t), w.own + i * 3);
-        var u = Vector3.ProjectOnPlane(d, near).normalized; var v = Vector3.Cross(near, u).normalized; if (v.y < 0) v = -v; Crescent(mid - v * .62f, u, v, 2.45f, .65f, 1.05f, .30f, true, Out((t - .08f) * 3), S(.35f, 1, t), w.own + 7); float s = w.age - .10f; Flies(mid, 13, 2, 3.0f, 2.4f, s, .5f, w.own, .065f); Flies(mid, 9, 3, 2.2f, 2.0f, s, .5f, w.own + 3, .060f);
+        var u = Vector3.ProjectOnPlane(d, near).normalized; var v = Vector3.Cross(near, u).normalized; if (v.y < 0) v = -v; Crescent(mid - v * .62f, u, v, 2.55f, .55f, 1.20f, .46f, true, Out((t - .08f) * 3), S(.35f, 1, t), w.own + 7); float s = w.age - .10f; Flies(mid, 11, 2, 3.0f, 2.4f, s, .5f, w.own, .042f); Flies(mid, 12, 3, 2.4f, 2.2f, s, .5f, w.own + 3, .060f);
     }
 
     static void Howls(One w)
     {
-        if (w.who) w.at = Fighter.Spot_(w.who); float t = w.age; for (int i = 0; i < 3; i++) { float s = t - .20f * i, x = s / .75f; if (x <= 0 || x >= 1) continue; float r = .4f + (w.wide - .4f) * Out(x); Curtain(w.at, r, .95f * (1 - .45f * x), S(.40f, 1, x), w.own + i * 5); Hoop(w.at + Vector3.up * .10f, Vector3.up, r, .24f, true, S(.35f, 1, x), w.own + i, .5f * (1 - x)); }
-        Tongues(w.at + Vector3.up * .15f, 11, w.wide * .95f, .34f, true, true, Mathf.Clamp01(t / 1.1f), w.own); Flies(w.at + Vector3.up * .5f, 22, 2, 3.6f, 2.8f, t, 1.0f, w.own, .065f);
+        if (w.who) w.at = Fighter.Spot_(w.who); float t = w.age; for (int i = 0; i < 3; i++) { float s = t - .20f * i, x = s / .75f; if (x <= 0 || x >= 1) continue; float r = .4f + (w.wide - .4f) * Out(x); Curtain(w.at, r, 1.25f * (1 - .40f * x), S(.45f, 1, x), w.own + i * 5); Curtain(w.at, r * .86f, .80f * (1 - .40f * x), Mathf.Max(.25f, S(.35f, 1, x)), w.own + i * 5 + 2); if (i == 0) Hoop(w.at + Vector3.up * .10f, Vector3.up, r, .26f, true, S(.35f, 1, x), w.own + i, .5f * (1 - x)); }
+        Patch(w.at, .4f + (w.wide - .4f) * Out(t / .9f), false, S(.45f, 1.2f, t), w.own, 0, .55f); Flies(w.at + Vector3.up * .5f, 22, 2, 3.6f, 2.8f, t, 1.0f, w.own, .065f);
     }
 
     static void Spears(One w)
     {
         float t = w.age, falls = w.size, since = t - falls, core = w.from.x; var way_ = new Vector3(.16f, -1, .10f).normalized; const float Drop = .16f, Long_ = 3.4f; Patch(w.at, w.wide, true, Mathf.Max(1 - S(0, falls * .8f, t), S(falls + .55f, w.life, t)), w.own, since > 0 ? Mathf.Clamp01(1 - since * 2) : 0); Hoop(w.at + Vector3.up * .08f, Vector3.up, core * (since < 0 ? Mathf.Lerp(1.9f, 1, t / falls) : 1), .15f, false, Mathf.Max(1 - S(0, falls * .5f, t), S(falls + .1f, falls + .6f, t)), w.own + 3, .3f);
-        if (since < -Drop) { float r = Mathf.Clamp01(t / (falls - Drop)); var high = w.at - way_ * 4.2f; Lance(high, way_, Long_ * .8f, .34f * r, 1 - S(0, .8f, r), w.own); Shaft(w.at, high, .13f, 1 - S(.2f, 1, r), w.own, .3f, -1); return; }          // it gathers in the air above the place
-        float d = S(-Drop, 0, since); var tip = Vector3.Lerp(w.at - way_ * 4.2f, w.at + way_ * .25f, d); Shaft(tip, tip - way_ * 7, .65f * (1 - .5f * S(0, .5f, since)), S(.02f, .55f, since), w.own + 1, .9f, -1.6f); Lance(tip, way_, Long_, .36f, S(.45f, 1.15f, since), w.own);
+        if (since < -Drop) { float r = Mathf.Clamp01(t / (falls - Drop)); var high = w.at - way_ * 4.2f; Lance(high, way_, Long_ * .8f, .55f * r, 1 - S(0, .8f, r), w.own); Shaft(w.at, high, .13f, 1 - S(.2f, 1, r), w.own, .3f, -1); return; }          // it gathers in the air above the place
+        float d = S(-Drop, 0, since); var tip = Vector3.Lerp(w.at - way_ * 4.2f, w.at + way_ * .25f, d); Shaft(tip, tip - way_ * 7, .65f * (1 - .5f * S(0, .5f, since)), S(.02f, .55f, since), w.own + 1, .9f, -1.6f); Lance(tip, way_, Long_, .58f, S(.45f, 1.15f, since), w.own);
         if (since <= 0) return; float o = Out(since / .5f); Wave(w.at, .25f + (w.wide - .25f) * o, 1.25f * (1 - .5f * o), S(.20f, .68f, since), w.own); if (since > .07f) Wave(w.at, .2f + (core * 1.2f - .2f) * Out((since - .07f) / .4f), 1.5f * (1 - .5f * S(.05f, .6f, since)), S(.25f, .70f, since), w.own + 6); const int Long = 12;
         for (int i = 0; i < 11; i++) { float a = i * .571f + w.own, l = w.wide * (.8f + .25f * Any(i, w.own)); var r = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var s = new Vector3(-r.z, 0, r.x); for (int k = 0; k < Long; k++) { float x = Mathf.Lerp(S(.15f, .8f, since), Out(since / .30f), k / (Long - 1f)); way[k] = w.at + r * (l * x) + s * (.12f * Mathf.Sin(x * 8 + i * 2)) + Vector3.up * .07f; } Stream(Long, .14f, false, S(.35f, .85f, since), w.own + i * 3, 1); }
         Feathers(w.at, 16, w.wide * .8f, 2.0f, since - .2f, 1.1f, w.own, .12f); Flies(w.at + Vector3.up * .3f, 26, 1, 5.0f, 4.2f, since, .9f, w.own, .075f);
@@ -266,7 +266,7 @@ public static partial class SpiritArt
 
     static void Bashes(One w)
     {
-        float t = w.age / w.life; var n = (w.from + near * .5f).normalized; for (int i = 0; i < 2; i++) Hoop(w.at + w.from * (.12f + .35f * Out(t * 1.8f) * i), n, .28f + (.42f + .18f * i) * Out(t * 1.7f - .15f * i), .16f, false, S(.22f, .90f, t), w.own + i * 4, .55f * (1 - t)); Tile(w.at, .36f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.5f + .10f)), Spirits.Kind.Star, 0, w.own); Flies(w.at, 14, 1, 3.0f, 2.2f, w.age, .5f, w.own, .055f);
+        float t = w.age / w.life; var n = (w.from + near * .5f).normalized; for (int i = 0; i < 2; i++) Hoop(w.at + w.from * (.12f + .35f * Out(t * 1.8f) * i), n, .28f + (.42f + .18f * i) * Out(t * 1.7f - .15f * i), .13f, false, S(.22f, .90f, t), w.own + i * 4, .16f * (1 - t)); Tile(w.at, .36f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.5f + .10f)), Spirits.Kind.Star, 0, w.own); Flies(w.at, 14, 1, 3.0f, 2.2f, w.age, .5f, w.own, .055f);
     }
 
     static void Cones(One w)
@@ -281,13 +281,13 @@ public static partial class SpiritArt
     {
         float t = w.age, d = Mathf.Clamp01(t / .14f), gone = S(.12f, .60f, t); var tip = Vector3.Lerp(w.from, w.at, d); var way_ = (w.at - w.from).normalized; Shaft(tip, w.from, w.wide * 1.5f * (1 - .4f * S(.1f, .5f, t)), gone, w.own, .55f, 2); if (d < 1) Tile(tip, .30f, Spirits.Kind.Star, 0, w.own); float far = (w.at - w.from).magnitude;
         for (int i = 0; i < 2; i++) { const int Long = 30; float tail = S(.10f, .5f, t), head = d; if (head - tail < .02f) continue; var a0 = Spirits.Across(way_, near, Vector3.up); var b0 = Vector3.Cross(way_, a0); for (int k = 0; k < Long; k++) { float x = Mathf.Lerp(tail, head, k / (Long - 1f)), a = x * far * 2.4f + i * Mathf.PI - t * 6; way[k] = Vector3.Lerp(w.from, w.at, x) + (a0 * Mathf.Cos(a) + b0 * Mathf.Sin(a)) * (w.wide * .75f); } Stream(Long, .085f, false, gone, w.own + i * 3, .5f); }
-        for (int i = 1; i < 4; i++) { float at = i / 4f, s = t - .14f * at; if (s > 0 && s < .4f) Hoop(Vector3.Lerp(w.from, w.at, at), way_, w.wide * (.5f + 1.3f * Out(s / .4f)), .10f, false, S(.08f, .4f, s), w.own + i, .2f); }
+        for (int i = 1; i < 4; i++) { float at = i / 4f, s = t - .14f * at; if (s > 0 && s < .4f) Hoop(Vector3.Lerp(w.from, w.at, at), (way_ + near * .7f).normalized, w.wide * (.5f + 1.3f * Out(s / .4f)), .085f, false, S(.08f, .4f, s), w.own + i, .2f); }
     }
 
     static void Heavens(One w)
     {
         Loses(w); if (w.who) w.at = Fighter.Spot_(w.who); float t = w.age, ends = S(w.life - .4f, w.life, t), come = S(0, .35f, t), gone = Mathf.Max(1 - come, ends); Shaft(w.at, w.at + Vector3.up * 5.5f, .55f, Mathf.Max(1 - S(0, .2f, t), S(.35f, 1.0f, t)), w.own, 1, -1);          // the light falls on her once ..
-        var head = w.at + Vector3.up * (1.62f + .6f * (1 - come) + .03f * Mathf.Sin(t * 2.2f)); Hoop(head, new Vector3(.10f, 1, -.22f).normalized, .27f, .075f, false, gone, w.own, .30f); Hoop(w.at + Vector3.up * .07f, Vector3.up, .62f, .13f, false, gone, w.own + 3, .12f);          // .. and stays as a ring over her head and one at her feet
+        var head = w.at + Vector3.up * (1.62f + .6f * (1 - come) + .03f * Mathf.Sin(t * 2.2f)); Hoop(head, new Vector3(.10f, 1, -.22f).normalized, .27f, .075f, false, gone, w.own, .30f); Patch(w.at, .72f, true, gone, w.own + 3);          // .. and stays as a ring over her head and one at her feet
         const int Long = 16; for (int i = 0; i < 2; i++) { for (int k = 0; k < Long; k++) { float x = k / (Long - 1f), a = t * 1.8f + i * Mathf.PI + x * 1.9f; way[k] = w.at + new Vector3(Mathf.Cos(a) * .52f, .12f + 1.35f * x, Mathf.Sin(a) * .52f); } Stream(Long, .095f, false, Mathf.Max(gone, .15f), w.own + i * 3, 1); }
         if (t < 1.3f) Feathers(w.at, 7, .75f, 1.8f, t, 1.2f, w.own, .10f);
     }
