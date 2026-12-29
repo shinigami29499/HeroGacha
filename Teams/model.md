@@ -1,6 +1,15 @@
 - **29 December, 21:10, model lead (branch hand4-fsocp-model-lead-lin-base): render NOT run.** Coordinator reported 0.94 GB free RAM (floor 3 GB), so D:/AnimeArt/HeroGacha/work/lin-model/three.sh was not started. Before launch it waited for heavy.lock (held by the Interface lead's evamor-2 Unity turn) until it cleared. Prerequisites checked: Blender 5.3.1, hero.vrm and Tools/show_form.py are present. Note: 	hree.sh reads scripts from E:/Project/HeroGacha/.claude/worktrees/model-lead-4, which is at 525979cd, the same commit as this branch. Still to do once the coordinator clears RAM: run sh three.sh, render the chin before/after pictures (front and side) from work/lin-model/form, keep them for the owner, then go on with Eva, Mor, the angel and the wolf.
 # Model team
 
+## 30 December 2026: Lin and Lielle's rapier after their cards. Read this first.
+
+- **Branch** `claude/great-jepsen-5dbf3f` (main of 30 December merged in, `ee88a256`; compiles, simulator builds). No push, no merge.
+- **Lin** (`make_red.py`, `red_parts.py`), after `Assets/Art/lin/card.png`: parting a little to her right with a free wedge of forehead, no lock ends over an eye lower than 1.600 (rule and reason stand at `STRANDS`), no bun, all hair back into a low thick braid; black vest with a gold line and high collar, harness, corset with three belts, one arm band on her left, wound bracers and legs, slim boots, red coat open in front with leather flaps and tassels.
+- **Bones changed on Lin:** `Panel_tail_*`, `Tassel_tail_*` and `Hair_bun_0` are gone; new `Cloth_Skirt_0..7_0..3` (open coat, as Nashira's: `Cloth.cs` sees the gap); `Hair_tail_0` starts lower, at the nape. No code names the old bones. The Motion lead has to check the coat in her kicks (`run.sh coat <lin.bin> who=lin`).
+- **Lielle's rapier** (`lielle_parts.py`): navy grip, round pommel, straight bar, one bow, two open rings, a lily on both sides, ridged blade. Bone `Rapier`, grip and the .92 m to the point are unchanged.
+- **State:** both seen only as drafts without Blender. `sh Tools/drafts/build.sh D:/AnimeArt/HeroGacha/work/lin-model/card-2026-12-30 red lielle` builds and draws both; it waits for a slot and 6 GB. Then look, mend, copy `out/` to `Assets/Design` and `Assets/Lielle` (not the painted `picture*.png`), run the simulator checks, report READY.
+- Drafts in seconds: `python Tools/drafts/lin.py . lin <out.jpg> two|round|head`, `python Tools/drafts/rapier.py . <out.jpg>` (no OpenCV needed now).
+
 ## Claude Model lead, 29 December, night (`claude/model-lead-5-df2c8d`). Read this first.
 
 - **Order:** (1) Lin: eyes (`6bf433b9`) and jaw, visible Blender render with `Tools/drafts/live_lin.py` when `heavy.lock` is free; (2) Celestia to her card (`D:/AnimeArt/HeroGacha/work/celestia-owner-2026-12-29/card.png`); the model's staff stays, send the Design lead a clear render of it; tell the Motion lead about cloth or hand changes.
