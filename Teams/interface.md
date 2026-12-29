@@ -24,7 +24,7 @@ The owner also said "hero art look stretched": `144ab970` holds `ce666f2d` (port
 - **Ran in the visible editor:** simulator `build`, `progress`, `places`, `evamor`, `cues 6`, `yard 2` ok; "pages" at glass phone and glass wide, no WRONG; "bottom row" all ok (both of Evamor's squares for the sisters, the wolf and the angel); "music" alone all ok, no changed `.meta` in `Assets/Sounds`; "buttons and menus".
 - **Left from "buttons and menus" (minor):** "soft, help book to menu" changes 8.3 where 8 is allowed; "home" reports homenews over homestory and the playground reports playtab0/1 and 1/2 overlapping on two boards of "Everyone". The pictures show nothing on top of anything; most likely the checks, not proven (the run of 21:20 had neither). Celestia has no soft face: not judged, the calm face is shown.
 - **Not done:** Evamor's playground and one ordinary fight with her watched by eye (Fight lead); nothing tried on a phone.
-- Pictures and check output: `D:/AnimeArt/HeroGacha/interface/turn-2026-12-29-night/` (before: `interface/phone-pages/`).
+- Check output: `D:/AnimeArt/HeroGacha/interface/turn-2026-12-29-night/` (before pictures: `interface/phone-pages/`). Test frames removed by the owner's storage rule; a few for review are in the shared notes folder of the sessions, `interface-turn/`.
 - The main folder is back on `main` (`e1de17ff`), its uncommitted files as before; lock off; Unity left open.
 - **Next:** the owner's words of 21:14 to 21:25. A flat main button, letters at least 24, Back 80 units high: written and compiling outside Unity in the newest commit, not seen in Unity; needs a turn ("pages" in both shapes, "buttons and menus"). "Fill the screen" (large panels, no empty ground) is not begun.
 
