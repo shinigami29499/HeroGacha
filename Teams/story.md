@@ -32,6 +32,13 @@ Neither may go into a build without its code.
 - `D:/AnimeArt/HeroGacha/work/story/world.txt` and `Assets/Game/Resources/world.txt` are both made from `WORLD.md`. If one changes, change all three.
 - The rules about lengths: parts of a hero page 160 letters, one-line texts 84, spoken line on the hero page two rows of 38, call-outs in a fight 34 for each half, lines in a scene 72, a world page about 1,660.
 
+## Newest work (29 December 2026, night): the talk scenes and Evamor's lines checked (Claude)
+
+- [x] Read against `Design/story/OWNER.md`: all eight scenes in `scenes.txt`, the chapters, Evamor's page and every line in `voices.txt`. No scene or spoken line goes against the owner's words. `check_story.py` ends with "bad 0", and no half of a voice line is over 34 letters.
+- [x] One thing was missing and is mended: the owner says the sisters are "looking to **protect** those who share the same faith", and our texts only said that they "look for" them. Changed in `story.txt`, `world.txt`, `WORLD.md` (three places) and `D:/AnimeArt/HeroGacha/work/story/world.txt`. The world page is one letter shorter than before.
+- [ ] To go in: `story.txt` and `world.txt` from this branch, over the ones on `claude/interface-evamor-2`. Its other story texts are the same as here.
+- Read in the code of `claude/interface-evamor-2` (not run): `veil`, `call`, `angel`, `ultimate2` and `back` are all called, under the right headings, and the line at `angel` is heard even right after another line. Seeing it in the game is still open (next step 4).
+
 ## Newest work (29 December 2026, evening): faces with moods
 
 - The owner: "I think ingamr dialog. Throw in the face card better, u csn create diff emotion if needd".
