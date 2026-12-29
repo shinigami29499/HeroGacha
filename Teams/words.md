@@ -2,6 +2,10 @@
 
 Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
 
+## Recruiting, stars and the hero page (sent to the Interface lead, 29 December)
+
+`claude/words-recruit` `7969e6e4`, from `claude/interface-recruit` `8c7b182f`: the words in `screens.txt`, "Each star adds" in the help book, and the fact `stargain` in `Glossary.cs`. Not compiled. Patch lines of this release are still to write. With heroes locked again (`Amounts.Unlocked` off), `recruit.shards` and `recruit.sure` still hold.
+
 ## Heroes page and team page (sent to the Interface lead, 29 December)
 
 For `claude/interface-alive`; team.full goes with `claude/balance-126` (three heroes to a column).
