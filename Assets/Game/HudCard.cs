@@ -21,13 +21,11 @@ public partial class Hud
         var root = Whole(pages, "Card"); screens["card"] = root; var ground = Flat(Whole(root, "Ground"), new Color(.045f, .05f, .075f)); ground.raycastTarget = true;
         var all = Box(root, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW);
 
-        // The blocks of the other pages, only just seen, so that the card is the one bright thing.
-        var (tone, deep) = Blocks_[Own(cardHero)];
-        void Lean(float x, float y, float w, float h) => Flat(At(all, x / Size, y / Size, w / Size, h / Size), A(tone, .16f)).Foot(A(deep, .16f)).lean = h / Size * .25f;
-        Lean(250, 130, 520, 300); Lean(1190, 640, 520, 300);
+        // A faint light in the colour of the hero behind the card, so that the card is the one bright thing.
+        Flat(At(all, PageW / 2 - 760, 60, 1520, PageH - 120), A(Blocks_[Own(cardHero)].Item1, .3f)).Round(300).Soft(300);
 
         // The card, 5:7.
-        const float H = PageH - 64, W = H * 5 / 7; var r = At(all, PageW / 2 - W / 2, 32, W, H); Slide(r, 50); Flat(At(r, 0, 10, W, H), A(Color.black, .6f)).Round(18).Soft(40); Flat(At(r, 0, 0, W, H), Night).Round(18);
+        const float H = PageH - 76, W = H * 5 / 7; var r = At(all, PageW / 2 - W / 2, 38, W, H); Slide(r, 50); Flat(At(r, 0, 10, W, H), A(Color.black, .6f)).Round(18).Soft(40); Flat(At(r, 0, 0, W, H), Night).Round(18);
         var s = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(18); larges.Add(cardOn = new Large { page = "card", on = s, file = "Cards/" + cardArt + (cardArt == "celeste" ? "/still" : "/portrait"), part = s.part, window = W / H, old = () => OldFace(0, W / H) });
         loopOn = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), A(Color.white, 0)).Round(18); loopOn.enabled = false; Flat(At(r, 0, 0, W, H), A(Color.white, .85f)).Round(18).Line(3);
 

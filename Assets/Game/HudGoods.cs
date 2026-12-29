@@ -35,7 +35,7 @@ public partial class Hud
 
         // How far it is to the guaranteed result: a thin line that fills.
         int still = Progress.UntilSure; Word(At(p, 0, 476, SideW, 44), Said(still == 1 ? "recruit.sure.next" : "recruit.sure", still), 32, still <= 5 ? Gold : White, thick: true, dark: false);
-        Flat(At(p, 0, 532, SideW, 6), A(White, .18f)).Capsule(3); float gone = (Amounts.SureAfter - still) / (float)(Amounts.SureAfter - 1); if (gone > 0) Flat(At(p, 0, 532, Mathf.Max(6, SideW * gone), 6), Gold).Capsule(3); Flat(At(p, SideW - 11, 524, 22, 22), Gold).Cut(11);
+        Flat(At(p, 0, 532, SideW, 6), A(White, .18f)).Capsule(3); float gone = (Amounts.SureAfter - still) / (float)(Amounts.SureAfter - 1); if (gone > 0) Flat(At(p, 0, 532, Mathf.Max(6, SideW * gone), 6), Gold).Capsule(3); Flat(At(p, SideW - 22, 524, 22, 22), Gold).Cut(11);
 
         // What is read now and then.
         x = -20; foreach (var (key, sign, act) in new (string, string, Action)[] { ("chances", "star", () => NoteOver("chances")), ("past", "news", () => NoteOver("past")), ("shop", "shop", () => Go("shop")) })
@@ -66,7 +66,7 @@ public partial class Hud
     /// <summary>A quiet dark note with a list that can be pushed. A tap beside it closes it.</summary>
     RectTransform Listed(RectTransform root, string title, float whole)
     {
-        var over = Whole(root, "Note"); var back = Flat(over, A(Night, .72f)); OnTap(back, () => NoteOver("")); places["recruitclose"] = over; const float W = 1240, H = 1130, Top = 120; var all = Box(over, Mid, 0, 0, W, H); Flat(At(all, 0, 0, W, H), new Color(.075f, .07f, .105f, .98f)).Round(30).raycastTarget = true; Grow(all, Mid); BackOn(over, "recruitnote", "", () => NoteOver(""));
+        var over = Whole(root, "Note"); var back = Flat(over, A(Night, .72f)); OnTap(back, () => NoteOver("")); places["recruitclose"] = over; const float W = 1240, H = 1130, Top = 120; var all = Box(over, Mid, 0, 0, W, H); Flat(At(all, 0, 0, W, H), new Color(.075f, .07f, .105f, 1)).Round(30).raycastTarget = true; Grow(all, Mid); BackOn(over, "recruitnote", "", () => NoteOver(""));
         Word(At(all, 50, 34, W - 100, 60), title, 38, White, thick: true, dark: false); var view = At(all, 50, Top, W - 100, H - Top - 30); Flat(view, Clear).raycastTarget = true; places["recruitlist"] = view; view.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 24); var list = At(view, 0, 0, W - 100, Mathf.Max(whole, H - Top - 30));
         if (whole > H - Top - 30) { var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; } return list;
     }

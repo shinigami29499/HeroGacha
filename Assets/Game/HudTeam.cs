@@ -100,7 +100,7 @@ public partial class Hud
     {
         if (stage) { stage.SetActive(true); return; }
         stage = new GameObject("Team field"); stage.transform.position = Away_; var view = Quaternion.Euler(Slant, 0, 0); eye = new GameObject("Eye").AddComponent<Camera>(); eye.transform.SetParent(stage.transform, false); const float Lens = 14; eye.fieldOfView = Lens; eye.nearClipPlane = 5; eye.farClipPlane = 60;
-        eye.transform.SetPositionAndRotation(Away_ + new Vector3(0, .42f, .1f) - view * Vector3.forward * (SeenM / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad)), view); eye.clearFlags = CameraClearFlags.SolidColor; eye.backgroundColor = new Color(.16f, .15f, .21f); eye.aspect = FieldW / FieldH; eye.depth = -10;
+        eye.transform.SetPositionAndRotation(Away_ + new Vector3(0, .42f, -.34f) - view * Vector3.forward * (SeenM / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad)), view); eye.clearFlags = CameraClearFlags.SolidColor; eye.backgroundColor = new Color(.16f, .15f, .21f); eye.aspect = FieldW / FieldH; eye.depth = -10;
         var data = eye.GetUniversalAdditionalCameraData(); data.renderPostProcessing = false; data.renderShadows = false; data.antialiasing = AntialiasingMode.None;
         float share = pages.GetComponent<Canvas>().scaleFactor * teamAll.localScale.x; seenField = new RenderTexture(Mathf.RoundToInt(FieldW * share), Mathf.RoundToInt(FieldH * share), 24) { name = "Team field", antiAliasing = 4 }; eye.targetTexture = seenField; fieldOn.picture = seenField; fieldOn.SetAllDirty();
         var go = new GameObject("Floor", typeof(RectTransform)); go.transform.SetParent(stage.transform, false); var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.WorldSpace; c.worldCamera = eye; c.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2; floor_ = (RectTransform)go.transform; floor_.sizeDelta = new Vector2(1400, 1200); floor_.localRotation = Quaternion.Euler(90, 0, 0); floor_.localScale = Vector3.one * Unit_; floor_.localPosition = Vector3.zero;
@@ -123,12 +123,13 @@ public partial class Hud
     int Under(Vector3 at) { int best = 1; for (int c = 2; c <= Formation.Columns; c++) if (Mathf.Abs(at.x - LaneMid(c)) < Mathf.Abs(at.x - LaneMid(best))) best = c; return best; }
     /// <summary>The hero who stands right there, for a change of places.</summary>
     Card Near(Vector3 at, Card but) { Card best = null; float least = .55f; foreach (var k in cards) if (k != but) { float d = Mathf.Max(Mathf.Abs(at.x - k.goal.x) * .8f, Mathf.Abs(at.z - k.goal.z)); if (d < least) { least = d; best = k; } } return best; }
-    static Vector3 Spot_(int column, int index, int count) => new(LaneMid(column), 0, .1f + ((count - 1) / 2f - index) * ApartM);
+    /// <summary>Three in a column stand in a zigzag, so that nobody's name lies on the head of the next one.</summary>
+    static Vector3 Spot_(int column, int index, int count) => new(LaneMid(column) + (count < 3 ? 0 : index == 1 ? .34f : -.34f), 0, .1f + ((count - 1) / 2f - index) * ApartM);
 
     /// <summary>The columns are places to tap, as large as they look.</summary>
     void Lanes_()
     {
-        for (int c = 1; c <= Formation.Columns; c++) { var a = OnPage(new Vector3(LaneMid(c) - LaneM / 2 + .03f, 0, 2.3f)); var b = OnPage(new Vector3(LaneMid(c) + LaneM / 2 - .03f, 0, -2.2f)); var r = places["column" + c]; r.anchoredPosition = new Vector2(a.x - FieldX, a.y + FieldY); r.sizeDelta = new Vector2(b.x - a.x, a.y - b.y); gives[c].anchoredPosition = new Vector2((a.x + b.x) / 2 - FieldX - GivesW / 2, b.y + FieldY - 12); }
+        for (int c = 1; c <= Formation.Columns; c++) { var a = OnPage(new Vector3(LaneMid(c) - LaneM / 2 + .03f, 0, 2.3f)); var b = OnPage(new Vector3(LaneMid(c) + LaneM / 2 - .03f, 0, -2.2f)); var r = places["column" + c]; r.anchoredPosition = new Vector2(a.x - FieldX, a.y + FieldY); r.sizeDelta = new Vector2(b.x - a.x, a.y - b.y); gives[c].anchoredPosition = new Vector2((a.x + b.x) / 2 - FieldX - GivesW / 2, Mathf.Max(b.y + FieldY - 12, 84 - FieldH)); }
     }
 
     /// <summary>The field shows the team as it is saved now. at once: nobody walks there.</summary>

@@ -74,7 +74,8 @@ public partial class Hud
         var s = go.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(PageW, PageH); s.matchWidthOrHeight = 1; return c;
     }
     /// <summary>The part of the glass without camera hole and round corners.</summary>
-    static RectTransform Safe(Canvas c) { var r = Whole(c.transform, "Safe"); var a = Screen.safeArea; r.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); r.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); return r; }
+    static RectTransform Safe(Canvas c) { var r = Whole(c.transform, "Safe"); Fitted(r); return r; }
+    static void Fitted(RectTransform r) { var a = SafeA; r.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); r.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); }
 
     readonly Dictionary<string, RectTransform> places = new();
     /// <summary>Only for checks: where a button is on the glass.</summary>

@@ -96,7 +96,7 @@ public partial class Hud
     void Help()
     {
         var size = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor); if (help && helpBuilt == size || !HelpWay) return; Forget("help", ref help); helpBuilt = size; ruler = Prose.Ruler(plain, heavy, size.scaleFactor);
-        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); helpBody = At(all, (PageW - 1920 * HelpScale) / 2, (PageH - HelpHigh * HelpScale) / 2 - HelpTop * HelpScale + 50, 1920, 1080); helpBody.localScale = Vector3.one * HelpScale; HelpGo(helpAt, helpEntry, helpPart, true);
+        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); helpBody = At(all, (PageW - 1920 * HelpScale) / 2, (PageH - HelpHigh * HelpScale) / 2 - HelpTop * HelpScale + 86 - EdgeB, 1920, 1080); helpBody.localScale = Vector3.one * HelpScale; HelpGo(helpAt, helpEntry, helpPart, true);
     }
 
     /// <summary>Only for checks: how many points of the screen one of 1080 is, in which Touch is measured.</summary>

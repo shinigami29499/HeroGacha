@@ -40,7 +40,7 @@ public partial class Hud
             float x = side == 0 ? own.xMin : side == 1 ? own.center.x - w / 2 : own.xMax - w, y = up == 0 ? own.yMax - h : up == 1 ? own.center.y - h / 2 : own.yMin; own = new Rect(x, y, w, h); what = "\"" + (t.text.Length > 24 ? t.text[..24] : t.text).Replace('\n', ' ') + "\""; return true;
         }
         if (g is Prose) { what = "text"; return true; }
-        if (g is not Slab s || s.soft > 0) return false; if (s.picture && (s.picture == one.icons || s.picture == one.menuSigns)) { what = $"sign in {g.transform.parent.name} {own.width:0}"; return true; }
+        if (g is not Slab s || s.soft > 0) return false; if (s.picture && (s.picture == one.icons && s.part != Cell("") || s.picture == one.menuSigns)) { what = $"sign in {g.transform.parent.name} {own.width:0}"; return true; }
         // A button: the plate itself takes the finger, or the pane that does lies over it.
         var tap = g.GetComponent<Tap>(); if (!tap) foreach (Transform x in g.transform.parent) if (x.TryGetComponent(out Tap other) && ((RectTransform)x).rect.width < 1000 && other.TryGetComponent(out Slab pane) && pane.color.a < .1f) { tap = other; break; }
         if (!tap || own.width > 1100 || own.height > 900) return false; what = "button"; foreach (var (name, r) in one.places) if (r && (r == tap.transform || r == tap.transform.parent)) what = name; return true;
@@ -63,7 +63,7 @@ public partial class Hud
         }
         foreach (bool hole in new[] { false, true })
         {
-            Hole = hole ? new Rect(Screen.width * .045f, Screen.height * .025f, Screen.width * .955f, Screen.height * .975f) : null; one.homeBuilt = default; one.built = default; one.framed = default; one.settingsBuilt = null; one.Forget("legend", ref one.legend); one.helpBuilt = default; one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); one.tales.Clear();
+            Hole = hole ? new Rect(Screen.width * .045f, Screen.height * .025f, Screen.width * .955f, Screen.height * .975f) : null; Fitted(one.fight); one.homeBuilt = default; one.built = default; one.framed = default; one.settingsBuilt = null; one.Forget("legend", ref one.legend); one.helpBuilt = default; one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); one.tales.Clear();
             foreach (string page in new[] { "title", "home" }) { Open(page); yield return One(page, false); }
             foreach (string page in new[] { "chapters", "chapter", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "help", "heroes" }) { if (page == "chapter") one.chosen = 0; Open(page); yield return One(page); }
             foreach (var job in Heroes) { one.inStory = false; Turn(job); yield return One("hero-" + Kit.Of(job).hero); if (hole) continue; one.inStory = true; Open("hero"); yield return One("hero-" + Kit.Of(job).hero + "-story"); one.inStory = false; }
@@ -71,7 +71,7 @@ public partial class Hud
             Open("recruit"); one.NoteOver("chances"); yield return One("recruit-chances"); one.NoteOver("past"); yield return One("recruit-past"); one.NoteOver("");
             one.sceneOf = 1; one.sceneAfter = false; Open("scene"); yield return One("scene"); one.outcome = (0, true, new List<Reward>()); Open("result"); yield return One("result"); one.outcome = null; one.fought = false; Open("end"); yield return One("end"); Open(""); yield return Calm(); yield return One("fight", false);
         }
-        Hole = null; one.homeBuilt = default; one.built = default; one.framed = default; one.settingsBuilt = null; one.helpBuilt = default; one.Forget("legend", ref one.legend); one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); Open("");
+        Hole = null; Fitted(one.fight); one.homeBuilt = default; one.built = default; one.framed = default; one.settingsBuilt = null; one.helpBuilt = default; one.Forget("legend", ref one.legend); one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); Open("");
         log.WriteLine($"pages, {size}: {pages} looked at, {faults} with faults {(faults == 0 && string.Join(" ", saved) == string.Join(" ", Progress.Team) ? "ok" : "WRONG")}"); yield return Calm();
     }
 }
