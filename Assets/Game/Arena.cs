@@ -104,7 +104,7 @@ public class Arena : MonoBehaviour
                 FollowCam.Wide = .8f;                 // both teams are in the picture
                 if (sent < first && t >= sent * .07f)
                 {
-                    int c = Formation.Usual(Post(sent, Round, giant).job); var spot = Formation.Spot(c, next[c]++, count[c], 1); var f = Send(sent++, giant, new Vector3(Mathf.Min(spot.x + 6.5f - t * Foe.March, Fighter.Edge), 0, spot.z)); f.Spot = spot; f.Eager = true; giant = false; Coming--;
+                    int c = Formation.Usual(Post(sent, Round, giant).job); var spot = Formation.Spot(c, next[c]++, count[c], 1); var f = Send(sent++, giant, new Vector3(Mathf.Max(spot.x + 6.5f - t * Foe.March, spot.x), 0, spot.z)); f.Spot = spot; f.Eager = true; giant = false; Coming--;
                 }
                 yield return null;
             }
@@ -151,11 +151,8 @@ public class Arena : MonoBehaviour
     /// <summary>Somebody already stands before an enemy, because a check led her there: no more waiting.</summary>
     static bool Touching() { foreach (var f in Fighter.All) if (f is Foe && f.Alive) foreach (var h in Hero.Team) if (h.Alive && (h.transform.position - f.transform.position).sqrMagnitude < 4) return true; return false; }
 
-    /// <summary>Where the ones who follow later come in: outside the picture, from the side of the enemies. Only if the view stands so far there that no room is left, from the other side.</summary>
-    static Vector3 Outside(int i, bool behind = false)
-    {
-        float mid = FollowCam.Middle.x, off = 7.5f + i % 3, x = mid + off; if (behind) x = mid - off < -Fighter.Edge ? -Fighter.Edge : mid - off; else if (x > Fighter.Edge) x = mid + 7 < Fighter.Edge ? Fighter.Edge : mid - off; return new Vector3(x, 0, Rows[i % Rows.Length]);
-    }
+    /// <summary>Where the ones who follow later come in: beside the court, outside of what the camera shows by itself, from the side of the enemies; behind: from the side of the heroes.</summary>
+    static Vector3 Outside(int i, bool behind = false) => new((Fighter.Edge + 2 + i % 3) * (behind ? -1 : 1), 0, Rows[i % Rows.Length]);
 
     /// <summary>Seconds this field has been fought on, without the way in and the pauses between rounds.</summary>
     public static float Fought { get; private set; } static float whole, rest, plain_ = 1;          // whole: the health of all enemies of this round together, one plain enemy counts 1; rest: of those who have not come yet; plain_: the health of a plain one
@@ -182,7 +179,7 @@ public class Arena : MonoBehaviour
     Foe Send(int i, bool giant, Vector3 at)
     {
         var f = Instantiate(Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.Column = Formation.Usual(f.job); f.Passer = !giant && Trial.Now.through > 0 && i % 3 == 1;
-        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
+        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.Enter(); f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
     }
 
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>

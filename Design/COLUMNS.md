@@ -32,7 +32,7 @@ Owner, 29 December 2026: "vermoe special. 2 sister can be put on diff position".
 - Each follows the rule of her weapon: Eva with her swords stands in 1 or 2, Mor with her bow in 2 or 3. As long as the player has not chosen, Eva stands in 2 and Mor in 3.
 - Each takes what the column she stands in gives, also in her true form: the column stays hers when the other sister has fallen.
 - Each counts as one of the three who fit into a column. Six bodies always find a place.
-- In the code the number of the place in the team means Eva and `Formation.Mor` means Mor, in `Of`, `Fits`, `Put`, `Swap`, `Allowed`, `Usual` and `Arena.Stands`. `Hero.Seat` is that number for a body on the field.
+- In the code the number of the place in the team means Eva and `Formation.Mor` means Mor, in `Of`, `Fits`, `Put`, `Swap`, `Allowed`, `Usual` and `Arena.Stands`. `Hero.Berth` is that number for a body on the field.
 - Saved teams from before have one column for both. Mor keeps it if she may stand there (2 or 3). Eva keeps it if it is 2; where it was 3, she moves to 2. The first change on the team page saves a column for each.
 - Not measured yet: what a front row with Eva is worth against two sisters in the back.
 

@@ -92,7 +92,7 @@ public partial class Hud
     /// <summary>What becomes of the change. In a fight the player chooses: wait for the next round, or begin this one again with the new places. Another hero comes with the next fight.</summary>
     void Ask()
     {
-        bool moved = false, others = false; foreach (var k in cards) { var live = Hero.Team.Find(h => h.Seat == k.slot && (h.job == k.job || k.job == Job.Supporter && h.half != Hero.Half.None)); if (live) moved |= Formation.Of(k.slot, k.job) != live.Column; else if (k.slot != Formation.Mor) others = true; } others |= Heroes_ != Hero.Team.FindAll(h => h.half != Hero.Half.Mor).Count;
+        bool moved = false, others = false; foreach (var k in cards) { var live = Hero.Team.Find(h => h.Berth == k.slot && (h.job == k.job || k.job == Job.Supporter && h.half != Hero.Half.None)); if (live) moved |= Formation.Of(k.slot, k.job) != live.Column; else if (k.slot != Formation.Mor) others = true; } others |= Heroes_ != Hero.Team.FindAll(h => h.half != Hero.Half.Mor).Count;
         moved &= Arena.Fighting; redo.gameObject.SetActive(moved && !others); when.text = others ? Said("members.note") : !Arena.Fighting ? Said("team.now") : moved ? Said("team.moved") : Said("team.later");
     }
     /// <summary>The name of a hero, with the number of the place only if the same hero stands in the team more than once.</summary>

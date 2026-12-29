@@ -43,7 +43,7 @@ public static partial class Sim{
  /// The heroes and the columns out of TEAM and COLS. A field reads both when it is built, and Start clears PlayerPrefs, so the columns are set after it, before anybody moves.
  static void Owned_(Job job){if(!Progress.Owns(job))((Dictionary<string,object>)typeof(Progress).GetProperty("Heroes",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).GetValue(null))[job.ToString().ToLowerInvariant()]=new Dictionary<string,object>{["level"]=1L,["shards"]=0L};}
  static void Lineup(){if(Environment.GetEnvironmentVariable("TEAM") is not { } t)return;if(t.Contains("Assassin"))Owned_(Job.Assassin);Progress.Team=t.Split(",").Select(j=>(Job?)Enum.Parse<Job>(j)).ToArray();}
- static void Columns_(){if(Environment.GetEnvironmentVariable("COLS") is not { } t)return;var c=t.Split(",").Select(int.Parse).ToArray();Formation.Restore(c);foreach(var h in Hero.Team){h.Column=Arena.Stands(h.Seat);if(h.Seat<c.Length&&h.Column!=c[h.Seat])throw new Exception($"{h.job} may not stand in column {c[h.Slot]}, or it is full");}}
+ static void Columns_(){if(Environment.GetEnvironmentVariable("COLS") is not { } t)return;var c=t.Split(",").Select(int.Parse).ToArray();Formation.Restore(c);foreach(var h in Hero.Team){h.Column=Arena.Stands(h.Berth);if(h.Berth<c.Length&&h.Column!=c[h.Berth])throw new Exception($"{h.job} may not stand in column {c[h.Slot]}, or it is full");}}
  /// The player calls this ultimate: by a tap, or by hand to the best place there is.
  static void Send_(Hero h,Foe crusher,bool byHand){if(!byHand||h.Aims==Hero.Aiming.None){h.Ask();return;}
   var foes=Fighter.All.OfType<Foe>().Where(f=>f.Alive&&!f.Safe).ToList();if(foes.Count==0){h.Ask();return;}
