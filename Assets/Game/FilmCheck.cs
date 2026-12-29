@@ -11,9 +11,9 @@ public static class FilmCheck
 
     static bool Whole(string x) => Chapter(x) >= 0 || x.Equals("field", System.StringComparison.OrdinalIgnoreCase) || x.Equals("domes", System.StringComparison.OrdinalIgnoreCase);
 
-    // The same five in every film, whoever the player has: four of Lin and Celestia. false: back to the team of the game.
-    static Job[] mix;
-    static void Five(bool on) { if (on && mix == null) { mix = Arena.Mix; Arena.Mix = new[] { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer }; } else if (!on && mix != null) { Arena.Mix = mix; mix = null; } Arena.Mixed = on; }
+    // The same five in every film, whoever the player has: four of Lin and Celestia; with the word "lielle" beside a chapter or the field two of Lielle in place of two of Lin. false: back to the team of the game.
+    static Job[] mix; static bool hers;
+    static void Five(bool on) { if (on && mix == null) { mix = Arena.Mix; Arena.Mix = new[] { Job.Warrior, Job.Warrior, hers ? Job.Assassin : Job.Warrior, hers ? Job.Assassin : Job.Warrior, Job.Healer }; } else if (!on && mix != null) { Arena.Mix = mix; mix = null; } Arena.Mixed = on; }
 
     // "chapter 6" .. : 0 to 7, otherwise -1.
     static int Chapter(string x) => x.StartsWith("chapter ", System.StringComparison.OrdinalIgnoreCase) && int.TryParse(x.Substring(8), out int n) && n >= 1 && n <= StoryRun.Chapters ? n - 1 : -1;
@@ -64,7 +64,7 @@ public static class FilmCheck
         if (Directory.Exists(folder)) Directory.Delete(folder, true); Directory.CreateDirectory(folder);
         var end = new WaitForEndOfFrame(); Texture2D cut = null; Fighter aim = null; string scene = ""; int shot = 0, tick = 0; float speed = Fx.Speed; int sky = Weather.Kind; var log = new StringWriter();
         Storm.On = !System.Array.Exists(only, Plates); only = System.Array.FindAll(only, x => !Plates(x)); static bool Plates(string x) => x.Equals("plates", System.StringComparison.OrdinalIgnoreCase);          // "plates": with the old shell of the Fire Dome, to compare
-        if (System.Array.Exists(only, Whole)) { foreach (var x in only) if (Chapter(x) >= 0) yield return Story(folder, log, Chapter(x)); else if (Whole(x)) yield return Field(folder, log, x.Equals("domes", System.StringComparison.OrdinalIgnoreCase)); only = System.Array.FindAll(only, x => !Whole(x)); if (only.Length == 0) { File.WriteAllText(folder + "/log.txt", log.ToString()); yield break; } }
+        if (System.Array.Exists(only, Whole)) { static bool Lielle(string x) => x.Equals("lielle", System.StringComparison.OrdinalIgnoreCase); hers = System.Array.Exists(only, Lielle); if (hers) only = System.Array.FindAll(only, x => !Lielle(x)); foreach (var x in only) if (Chapter(x) >= 0) yield return Story(folder, log, Chapter(x)); else if (Whole(x)) yield return Field(folder, log, x.Equals("domes", System.StringComparison.OrdinalIgnoreCase)); hers = false; only = System.Array.FindAll(only, x => !Whole(x)); if (only.Length == 0) { File.WriteAllText(folder + "/log.txt", log.ToString()); yield break; } }
         bool Word(string word) { int had = only.Length; only = System.Array.FindAll(only, x => !x.Equals(word, System.StringComparison.OrdinalIgnoreCase)); return only.Length < had; }
         bool sided = Word("side"), healer = Word("healer"), ally = Word("ally") && healer, wide = Word("wide"), lielle = Word("lielle") && !healer; Fighter.Fateful = Word("hard"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : lielle ? Job.Assassin : Job.Warrior; if (healer && only.Length == 0) only = Hers; if (lielle && only.Length == 0) only = new[] { "Attack 1", "Attack 2" };
         Time.captureFramerate = 60; Fx.Speed = 1; Weather.Set(0); Playground.Enter(who); for (int i = 0; i < 30; i++) yield return null;
