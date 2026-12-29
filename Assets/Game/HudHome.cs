@@ -127,7 +127,7 @@ public partial class Hud
             Word(At(b, 40, 46, 470, 80), title, (int)Mathf.Min(62, 62 * 460 / Wide(title, 62)), tone, TextAnchor.MiddleLeft, true); Word(At(b, 40, 132, 470, 48), under, (int)Mathf.Min(32, 32 * 460 / Mathf.Max(1, Wide(under, 32))), White, TextAnchor.MiddleLeft);
             OnTap(Flat(At(b, 0, 0, BannerW, BannerH), Clear), act);
         }
-        if (Drawing) { var wished = Kit.Of(Progress.Wish); Banner("bannerrecruit", Said("recruit"), wished.hero, Gold, a => Draw(a, Portrait(wished, 0, a.sizeDelta.x / a.sizeDelta.y, .22f), Color.white).Cut(16), () => Go("recruit")); }
+        if (Drawing) { var wished = Kit.Of(Progress.Wish); Banner("bannerrecruit", Said("recruit"), wished.hero, Gold, a => { const float share = .5f; float wide = a.sizeDelta.x * share; var face = Draw(At(a, a.sizeDelta.x - wide, 0, wide, a.sizeDelta.y), null, new Rect(0, 0, 1, 1), Color.white).Cut(16); float own = 5f / 7, seen = own / (wide / a.sizeDelta.y); larges.Add(new Large { page = "home", on = face, file = File(wished, "portrait"), part = new Rect(0, 1 - .06f - seen, 1, seen), old = () => OldFace(0, wide / a.sizeDelta.y) }); }, () => Go("recruit")); }
         if (Chapters.Count > next) Banner("bannerstory", "Story", Chapters[next].title, Fire, a => { if (Resources.Load<Texture>(Court) is { } court) { float share = Mathf.Min(1, court.width / (float)court.height / (a.sizeDelta.x / a.sizeDelta.y)); Draw(a, court, new Rect(0, (1 - share) / 2, 1, share), Color.white).Cut(16); } }, () => Open("chapters"));
 
         // The lower left: the gift of the day.
