@@ -10,9 +10,11 @@ The owner, in Orca: "There is another coordinator session. Go ask then start res
 
 So: finish and release 1.26 as planned. After it, start nothing new (no 1.27, no new lead turn). Have the leads commit, push and write their notes, update this page with what still runs and what waits for the owner, and stop. The Orca main session takes over from this page.
 
-## Now (29 December, 07:50): read this first, it beats everything older below
+**Read by the coordinator in the Claude app at 08:26 and followed:** 1.26 is finished and released, nothing new is started, the leads write their notes and stop.
 
-**The night is over.** 1.25 and 1.25.1 are out. **Since 07:45 the Claude app works on 1.26 again** (the owner wrote there): the fight lead joins `claude/stacks`, the interface lead adds the sounds, the release lead waits for the tested commit. A session in Orca must not start 1.26 a second time. Unity is open; look at the lock before using it. A new session needs nothing but Git and this page; each lead's note lies on the lead's own branch (table below), not on `main`.
+## Now (29 December, 08:30): read this first, it beats everything older below
+
+**The night is over.** 1.25 and 1.25.1 are out. **Since 07:45 the Claude app works on 1.26 again** (the owner wrote there): the tested state `b85f011a` is merged into `main` and the release lead builds it. A session in Orca must not start 1.26 a second time. Unity is open; look at the lock before using it. A new session needs nothing but Git and this page; each lead's note lies on the lead's own branch (table below), not on `main`.
 
 **What the owner has to look at** (all in `D:\AnimeArt\HeroGacha\morning-2026-12-29`, numbered): Evamor's sheet, Nashira's sheet, the new bodies beside Lin, the beasts, the faces, the soldiers, the sound clip, old and new dome, Celestia in a fight. **Only the owner can do:** try 1.25.1 on the phone. The sounds are approved.
 
@@ -29,13 +31,14 @@ So: finish and release 1.26 as planned. After it, start nothing new (no 1.27, no
 **Open points that need care**
 
 - **Celestia's own body is off** (`Celeste.OwnBody`). Close up she is good, but at fight distance she still seems to sit: feet stand in front of the hips, the front panel of the robe lies on the knee like a thigh. Motion lead next. The coordinator decides after a film from the joined version; the owner may decide otherwise after film 9.
-- **Sounds:** 28 moments on `claude/sound`, cut from the Sonniss GDC 2024 set in `D:\AnimeArt\HeroGacha\sound\sonniss-gdc2024` (licence https://sonniss.com/gdc-bundle-license/: any project, not to be passed on as sound files, not for training AI; originals never into Git). **Approved by the owner** (29 December, about 07:40, after the listening clip: "Yes, put them in"). They go into 1.26, switched on, with the sound rows in the settings shown again. No background music yet.
+- **Sounds:** 28 moments on `claude/sound`, cut from the Sonniss GDC 2024 set in `D:\AnimeArt\HeroGacha\sound\sonniss-gdc2024` (licence https://sonniss.com/gdc-bundle-license/: any project, not to be passed on as sound files, not for training AI; originals never into Git). **Approved by the owner** (29 December, about 07:40, after the listening clip: "Yes, put them in"). They go into 1.26, switched on, with the sound rows in the settings shown again. No background music yet. **Ten more sounds are waiting for the owner's ear** (five of Lielle, the giant's fall, a defeat, and in the menus a reward, a hero growing stronger, a new hero; clip `D:\AnimeArt\HeroGacha\sound\listening-clip-lielle-2026-12-29.mp4`, sent 29 December): they stay silent in 1.26 behind one switch (`Cues.TenNew` in `Assets/Game/Cues.cs`, `c89938c1`) until the owner says yes. Nobody has listened to the running game for crackle or a stutter at the first sound.
 - **Effects for 1.26:** higher flames when Lin stands still, no pointed scraps when the dome breaks. Lin's fist and foot stay fully covered by the fire (owner).
 - **Home screen:** the river should become warm pale gold; blue-green belongs to the Unquiet.
 - The small star in model-made pictures is Google's mark and stays: never paint it out or cover it on purpose.
-- Celestia's four new skill pictures replace the ones in the game with 1.26 (coordinator: yes; `Design/cards/waiting/celestia-skills.jpg`, design branch).
+- Celestia's four new skill pictures are **not in 1.26** (the coordinator's yes did not reach the interface lead in time). They are accepted and go into the version after it, as a commit of their own; files in `D:\AnimeArt\HeroGacha\celeste\skills-new` ( `Design/cards/waiting/celestia-skills.jpg`, design branch).
 - The rule about the heroes' ages in CLAUDE.md: `main` still says "Heroes are adults, never sexualised"; the newer line with the owner's words of 29 December lies on `claude/elastic-antonelli-8d5ed8` and waits for the owner's yes.
 - No version has been tried on a phone since 1.23.
+- **1.26, not proven:** Lielle's blue revival, the gem shop with her, her walk and an enemy's fall have not been looked at closely; the case that her target falls first ran only in the simulator (1 of 197 ultimates lost, before about 12 of 100). The training hall with her is being checked by the release lead. Films of the Unity turn: `D:\AnimeArt\HeroGacha\work\motion\unity-126\full`; cost the same as before the sounds (8.8 ms in a fight). Details: `Teams/fight.md` on `claude/fight-lead-3-bb67d8` (`dcd5d8a0`).
 
 **The owner's words of this night**
 
