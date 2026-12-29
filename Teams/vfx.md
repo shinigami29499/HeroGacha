@@ -1,5 +1,22 @@
 # VFX team
 
+## Batch after 1.30 (30 December 2026): start here
+
+- **Held by:** Claude VFX lead, since 30 December 2026, started by coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`. Branch `claude/reverent-edison-d1e9cf`, worktree `.claude/worktrees/story-lead-2-d89135`.
+- **Status:** planned, building. Base: `main` with `claude/vfx-soft-swirls` `cc4e243a` joined (`417f690c`); that brings markers, Celestia, the slam and Motion's newer blow with it. Nothing pushed, no Unity run yet.
+- **Result:** none yet.
+- **Next step:** step 1 below.
+- **Blocker:** Unity needs 6 GB free and no release build; at the start 3.1 to 3.8 GB were free.
+
+### Plan (in this order, before and after pictures for each)
+
+1. **Soft swirls** (built, never seen): draw old and new in `Tools/look` (fire cords, Celestia's lights, Evamor's water and smoke), fix what still reads as a line.
+2. **Crater mark, fire dome:** the shell stays clear over Lin's body (she must be readable); add weight at its foot: cracked glowing ground, lifted stone chunks, embers that fall. `Storm.cs`, `Firedome.shader`, `Domefire.cs`, stones as in `Crater.cs`.
+3. **Crater mark, ground rings:** the area markers keep their exact rim (rules, `touch areas`). Our own markers get depth under the drawing: cracks and chips along the rim when the skill lands. Then list the remaining flat effects here.
+4. **Lielle's ultimate** (`HeroLielle.cs`, `Slashes.cs`, `Slash.shader`), hit timing unchanged: water drawn in while she crouches; rings closing behind the target during the wind-up; at the blow a great lance of water, a column of splash, stones and cracks; then ripples, falling drops and mist for about 1.5 s.
+5. **Spear angel:** `rally`, `shelter`, `taunt` in `SpiritShow.cs`; smaller sign than `SpiritArt.Great` for `howl` and the bow's `spear`. Needs the Fight lead's `7c82de61` joined first.
+6. **Slam:** built (`47c7597d`, `bd88ae3f`); check it is whole, then film with Motion's blow.
+
 ## Taken over (29 December 2026, evening): start here
 
 - **Held by:** Claude VFX lead `local_a808d5d8-bea8-435d-ac8b-6f2602f7f62b`, since 29 December 2026, 21:36, from the Copilot VFX lead. Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. Branch `claude/vfx-lead-5-c2d9de`, worktree `.claude/worktrees/vfx-lead-5-c2d9de`.
