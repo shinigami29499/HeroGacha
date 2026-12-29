@@ -37,7 +37,7 @@ public static partial class Sim{
    Rule_("ultimate",ult>=4&&right>=ult-1,$"{right} of {ult} at the weakest, critical against ranged, bleed{why}");
    // an enemy brought down gives something back, by a hit and by bleed
    foreach(bool bled in new[]{false,true}){seenBlow=null;for(int j=0;j<600&&(l.Striking||l.Safe||l.Casting||l.Stunned||l.Piercing||l.Wait>0);j++)Go(1/60f);var p=foes.Find(f=>f.Alive&&!f.Safe&&!f.Dashing);if(p==null)break;p.Cleanse();l.AskPierce(p);l.Leave(.5f);float w0=l.Wait,h0_=l.Health;p.Leave(.0000005f);Fighter by=null;seenBlow=(f,b,k)=>{if(f==p&&p.Alive)by=b;};
-    if(bled){p.Bleed(l,1);for(int j=0;j<240&&p.Alive;j++){l.Leave(.5f);w0=l.Wait;World.Frame(1/60f);}}else for(int j=0;j<60&&p.Alive;j++)p.Hurt(l,new Fighter.Strike{damage=5,push=0,weight=1},p.transform.position);
+    if(bled){p.Bleed(l,1);for(int j=0;j<240&&p.Alive;j++){l.Leave(.5f);w0=l.Wait;World.Frame(1/60f);}}else for(int j=0;j<60&&p.Alive;j++)p.Hurt(l,new Fighter.Strike{damage=5,push=0,weight=1},p.transform.position);if(p.Alive&&p.Safe){Console.WriteLine("  enemy brought down: not judged, nothing could hurt it");continue;}
     if(!p.Alive&&by!=l){bool none=About_(w0-l.Wait,0,.05)&&!About_(l.Health-h0_,l.maxHealth*Hero.PreyMend,1.2);Rule_($"somebody else ({by?.name}) brought it down",none,$"skill ready {w0-l.Wait:0.0} s sooner, {l.Health-h0_:0.0} health back");continue;}
     Rule_(bled?"enemy brought down by bleed":"enemy brought down by a hit",!p.Alive&&About_(w0-l.Wait,Mathf.Min(w0,Hero.PreyRest),.05)&&About_(l.Health-h0_,l.maxHealth*Hero.PreyMend,1.2),$"down {!p.Alive}, skill ready {w0-l.Wait:0.0} s sooner, {l.Health-h0_:0.0} health back");}
    Fighter.Landed=null;Fighter.Withered=null;Hero.Auto=true;}

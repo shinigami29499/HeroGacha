@@ -33,6 +33,9 @@ public static class Glossary
         E("defdown", "Defense down", "cracked", Event, "Take [n:@stackworth%] more damage from hits for each defense stack."),
         E("atkdown", "Attack down", "snapped", Event, "Deal [n:@stackworth%] less damage with hits for each attack stack."),
         E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [atkdown:attack down] and [defdown:defense down]."),
+        E("chill", "Chill", "pace", Event, "Move slower for each chill stack: [n:-@chillslow%] movement speed. At [n:@chillmost] stacks, [freeze:freeze]. A new stack restarts the time of all."),
+        E("freeze", "Freeze", "lock", Stun, "Trapped in ice under a [stun:stun]. It uses up all [chill:chill] stacks."),
+        E("nightstar", "Night star", "cracked", Event, "Each one counts as [n:-1] [defdown:defense stack]. A new one restarts the time of all."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "Stop a hit and take no damage."),
         E("barrier", "Barrier", "dome", Event, "A shield that takes damage until it runs out."),

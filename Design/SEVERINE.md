@@ -29,10 +29,10 @@ The dash into a new target and the end of a longer run are a leap with the blade
 | Working name | What it does |
 |---|---|
 | Answer in Kind, passive 1 | The parry and the cut back, as above. |
-| Come Closer, skill, every 12 s | Enemies within 4.5 m fight only her for 3 s, and in this time she has 45 % more chance to parry. It comes by itself when two enemies, or all that are left, are that near. She cannot be hurt while she takes the stance (0.35 s). |
-| Third Lesson, passive 2 | After every 3 parries her next basic attack is a drawn cut: 45 damage, lowered by the low attack of the class, to everybody up to 3.2 m in front of her, and they are knocked down. |
-| Clean Cut, ultimate, 50 s | She sheathes the blade and draws it once through a line 8 m long and 2.6 m wide: 55 damage and a stun of 1.5 s. Every hero gets a barrier of 15 % of their own full health for 5 s. She cannot be hurt until the end (about 1.2 s). It breaks off a crushing blow, as every ultimate. |
-| Class passive | Steady Shield, the same as of Eva's true form with the spear. |
+| Come Closer, skill, every 10 s | Enemies within 4.5 m fight only her for 4 s, and in this time she has 45 % more chance to parry. It comes by itself when two enemies, or all that are left, are that near. She cannot be hurt while she takes the stance (0.35 s). |
+| Third Lesson, passive 2 | After every 3 parries her next basic attack is a drawn cut: 55 damage, lowered by the low attack of the class, to everybody up to 3.2 m in front of her, and they are knocked down. |
+| Clean Cut, ultimate, 50 s | She sheathes the blade and draws it once through a line 8 m long and 2.6 m wide: 55 damage and a stun of 1.5 s. Every hero gets a barrier of 25 % of their own full health for 5 s. She cannot be hurt until the end (about 1.2 s). It breaks off a crushing blow, as every ultimate. |
+| Class passive | Steady Shield, the same as of Eva's true form with the spear: 3 defense stacks for 4 s after a block or parry. |
 
 ## For Motion and VFX: the moments
 
@@ -42,7 +42,7 @@ What is no blow is told by `Hero.Acts(name, seconds)`: `Act`, `ActFor` (seconds 
 |---|---|---|
 | `parry` | she turns a blow or a shot aside | 0.12 until the cut back |
 | `riposte` | the cut back | 0.08 |
-| `stance` | she takes the stance and calls them | 0.35; then `Hero.Stancing` is true for 3 s |
+| `stance` | she takes the stance and calls them | 0.35; then `Hero.Stancing` is true for 4 s |
 | `sheathe` | the blade goes into the scabbard, everything holds its breath | 0.60 |
 | `sever` | the cut through the line, to `ActAt` | 0.10, then 0.45 to stand up |
 

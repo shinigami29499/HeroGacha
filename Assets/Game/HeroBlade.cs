@@ -14,7 +14,7 @@ public partial class Hero
 
     static readonly Strike
         Riposte_ = new() { name = "riposte", damage = 16, freeze = .08f, push = 1.5f, weight = 1 },
-        Drawn_Cut = new() { basic = true, name = "hit9", windup = .34f, hold = .20f, recover = .46f, damage = 45, freeze = .20f, push = 5, far = DrawnFar, flow = true, heavy = true, weight = 2 },
+        Drawn_Cut = new() { basic = true, name = "hit9", windup = .34f, hold = .20f, recover = .46f, damage = 55, freeze = .20f, push = 5, far = DrawnFar, flow = true, heavy = true, weight = 2 },
         Sever_ = new() { name = "sever", great = true, damage = 55, freeze = .18f, push = 1, weight = 3 };
 
     /// <summary>Severine. Eva and Mor fight by the row of the knight too in one of their forms, but have rules of their own.</summary>

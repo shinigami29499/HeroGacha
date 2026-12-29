@@ -69,9 +69,9 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 |---|---|---|---|---|
 | `stun` | Stun: unable to act | | `counter` | Counter |
 | `mini` | Mini stun | | `crit` | Critical hit |
-| | | | `speed` | Attack speed |
+| `chill` | Chill: slower, in chill stacks | | `speed` | Attack speed |
 | `burn` | Burn | | `stacks` | Stacks |
-| | | | `area` | Around the impact (m) |
+| `freeze` | Freeze: a stun in ice | | `area` | Around the impact (m) |
 | `block` | Block | | `near` | Nearby, around a hero (m) |
 | `evade` | Evade | | `range` | Range |
 | `deflect` | Deflect: a shot goes back to its thrower | | `cc` | Crowd control: push back, knockdown, drag, launch, stun, mini stun |
@@ -84,7 +84,7 @@ Damage is the usual number, before stacks and other bonuses. Percent of health i
 | `atkup`, `atkdown` | Attack up, Attack down: attack stacks | | `regen` | Healing, bit by bit |
 | `push` | Push back, on the feet | | `point` | Weak point: always critical |
 | `barrier` | Barrier: absorbs damage | | `down` | Knockdown, to the ground |
-| | | | `cleanse` | Removes bad states |
+| `nightstar` | Night star: 1 defense stack less | | `cleanse` | Removes bad states |
 
 A skill that pushes back and knocks down says both, with their two marks (owner, 28 December 2026: not "knock away").
 
@@ -102,6 +102,9 @@ Not used: resistance (say less damage taken), dodge (evade), cannot be hurt (inv
 | Getting a hero with a ticket | Recruit (the page), Draw (the button) |
 | Story mode | Story is the chapters; The world is the page with the story of the world. Not "Records": in a game that means best scores |
 | Touching the screen | Tap; keep the finger on it: Hold; two fingers: Pinch. Never "touch" |
+| The six elements | Fire, Ice, Water, Light, Dark, Spirit |
+| One element against another | Strong, Weak; "Strong against ...", "Weak against ..." |
+| Elements of the enemies before a fight | Enemy elements |
 | Where a hero stands | Column 1, 2, 3; the page is Team positions, its button Team |
 | When a change counts | "takes effect in the next round", "in the next fight" |
 

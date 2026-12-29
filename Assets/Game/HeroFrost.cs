@@ -15,7 +15,7 @@ public partial class Hero
     static readonly Strike
         Vault = new() { basic = true, name = "hit3", far = .90f, windup = .36f, hold = .2f, recover = .34f, damage = 14, freeze = .13f, push = 5, step = 2.4f, follow = 1.5f, flow = true, hop = .34f, weight = 1 },          // her dash into a lock and the end of a longer run: as strong as Lin's knee
         Hook_ = new() { name = "haul", damage = 24, freeze = .08f, push = 0, weight = 1 },
-        Whirl_ = new() { name = "frost ring", great = true, damage = 9, freeze = .04f, push = 0, weight = 1 }, Crash_ = new() { name = "frost ring", great = true, damage = 40, freeze = .16f, push = 1, weight = 3 },
+        Whirl_ = new() { name = "frost ring", great = true, damage = 9, freeze = .04f, push = 0, weight = 1 }, Crash_ = new() { name = "frost ring", great = true, damage = 50, freeze = .16f, push = 1, weight = 3 },
         Shard_ = new() { name = "ice shards", damage = 16, freeze = .06f, push = 1, weight = 1 };
 
     /// <summary>Isveig wears her own body with the two axes (Assets/Isveig, Setup.Frost); off: she borrows Lin's. Whether players get her is another switch: Amounts.Frost.</summary>
@@ -27,7 +27,7 @@ public partial class Hero
 
     protected override int Cools_(Fighter foe, in Strike s) => Icy && s.basic ? FrostHit : 0;
     /// <summary>Somebody froze because of her.</summary>
-    internal void Iced() { if (Icy && Alive) { Shell(maxHealth * IceShell, IceShellTime); Holy.Barrier(this, IceShellTime, false); } }
+    internal void Iced() { if (Icy && Alive) foreach (var h in Team) if (h.Alive) { h.Shell(h.maxHealth * IceShell, IceShellTime); Holy.Barrier(h, IceShellTime, false); } }
     /// <summary>One she hit has fallen. The shards come a moment later, so that a row of falling enemies is seen one after the other.</summary>
     IEnumerator Breaks_(Vector3 at)
     {
