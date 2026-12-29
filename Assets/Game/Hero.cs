@@ -130,7 +130,7 @@ public partial class Hero : Ranked
     public bool Ready => Power >= 1 && Alive && (warm || Playground.On || Arena.Fought >= Early); bool warm;          // warm: only for checks and the playground, which fill it by hand
     public bool Casting => casting;
 
-    protected override void Awake() { if (half != Half.None) Form = Form.Sister; Kit = half switch { Half.Eva => Kit.EvaPair, Half.Mor => Kit.MorPair, _ => Kit.Of(job) }; maxHealth = Kit.health * Grown; base.Awake(); Frame.Bare = half == Half.None && job == Job.Warrior; if (half != Half.None) shapes = FormBody.Make(this, Joins_); Place = Team.Count; Team.Add(this); if (Healer && Hers == null) HolyDress.Wear(this); Power = .25f + .06f * (Place * 3 % 7); }
+    protected override void Awake() { if (half != Half.None) Form = Form.Sister; Kit = half switch { Half.Eva => Kit.EvaPair, Half.Mor => Kit.MorPair, _ => Kit.Of(job) }; maxHealth = Kit.health * Grown; base.Awake(); if (half != Half.None) shapes = FormBody.Make(this, Joins_); Place = Team.Count; Team.Add(this); if (Healer && Hers == null) HolyDress.Wear(this); Power = .25f + .06f * (Place * 3 % 7); }
     protected override void OnDestroy() { base.OnDestroy(); Team.Remove(this); }
     /// <summary>A new game begins.</summary>
     public static void Clear() { Team.Clear(); Holy.Clear(); leader = null; songEnd = blessEnd = 0; howlEnd = -9; smokes.Clear(); called = CalledAt = -9; Caller = null; }
