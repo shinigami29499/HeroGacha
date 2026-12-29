@@ -29,7 +29,7 @@ public class Runner
         float Slope(int i) => i <= 0 || i >= When.Length - 1 ? 0 : (At(i + 1) - At(i - 1)) / (When[i + 1] - When[i - 1]);
         float a = At(k), b = At(k + 1), u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + b * (3 * u2 - 2 * u3) + (Slope(k) * (u3 - 2 * u2 + u) + Slope(k + 1) * (u3 - u2)) * wide;
     }
-    const float Shoulders = .95f, Hips = .7f, Sway = .2f, Raised = .2f, Low = .90f, Outward = .2f, Longest = .96f, Slower = 1.09f, Earlier = .13f;          // of the recording: how far the shoulders swing, how far the hips tilt; how much of the lean that is taken away the arms follow. Height of the hips at full speed, and the way of a standing foot, leg lengths: a runner's foot stands for 30 % of the double step at 3.6 m/s and 21 % at 6.6, the recorded one for half of that, which looked like floating (Design/MOTION.md); how much longer her steps last than the recorded ones; and the share of the way by which it stands further ahead than recorded, so that the leg reaches its last spot
+    const float Shoulders = .75f, Sway = .2f, Raised = .2f, Low = .90f, Outward = .2f, Longest = .96f, Slower = 1.09f, Earlier = .13f;          // of the recording: how far the shoulders swing, how far the hips tilt; how much of the lean that is taken away the arms follow. Height of the hips at full speed, and the way of a standing foot, leg lengths: a runner's foot stands for 30 % of the double step at 3.6 m/s and 21 % at 6.6, the recorded one for half of that, which looked like floating (Design/MOTION.md); how much longer her steps last than the recorded ones; and the share of the way by which it stands further ahead than recorded, so that the leg reaches its last spot
     static readonly float[] Place = { 0, 0, -.22f, .28f, 0, 0 };
 
     /// <summary>The pose of this picture. now: what was shown before; calm: 0 a fighter's run, 1 a walk; glance: degrees the chest may turn to us. carry: how she holds her upper body while running, put on the run before it grows out of the stance, so it is never put on twice.</summary>
@@ -85,18 +85,18 @@ public class Runner
 
         // One line: hips over the feet, chest over the hips. Lowest while a foot carries her, highest in the air.
         float mine = (phase + lead * .5f) % 1, swing = Mathf.Cos((mine - .97f) * 2 * Mathf.PI), later = Mathf.Cos((mine - .99f) * 2 * Mathf.PI), lean = Mathf.Lerp(4, 8, force) + 2 * Mathf.InverseLerp(4.5f, 6.6f, pace);          // the faster, the further ahead
-        p.hip = new Vector2(.02f, .94f - Mathf.Lerp(.010f, .032f, force) * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.pelvis = lean * Hips; p.chest = lean + .5f;
+        p.hip = new Vector2(.02f, .94f - Mathf.Lerp(.010f, .032f, force) * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.pelvis = lean; p.chest = lean + .5f;
         p.turn = Mathf.Lerp(4, 9, force) * swing; p.twist = -Mathf.Lerp(5, 12, force) * later + glance * (east ? .2f : -.2f); p.roll = 0;
 
         if (walks)
         {
             // Highest over the standing leg, lowest while both feet stand; upright, the arms hang and swing a little.
-            p.hip = new Vector2(.01f, Mathf.Lerp(HipWalk, HipFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) + .020f * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.chest = Mathf.Lerp(3, 7, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); p.pelvis = p.chest * .6f; p.turn = 8 * swing; p.twist = -10 * later + glance * (east ? .2f : -.2f);
+            p.hip = new Vector2(.01f, Mathf.Lerp(HipWalk, HipFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) + .016f * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.chest = Mathf.Lerp(3, 7, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); p.pelvis = p.chest - 1; p.turn = 6 * swing; p.twist = -5 * later + glance * (east ? .2f : -.2f);
         }
         if (played)
         {
             var m = gait.At(gait.When(phase, hold)); float sign = east ? 1 : -1, much = Mathf.Lerp(.45f, 1, force);
-            p.hip.y = Mathf.Lerp(.94f, Low, force) + m.hip * much; p.pelvis = lean * Hips + m.pelvis * .6f * much; p.chest = lean + 1 + m.chest * .6f * much;
+            p.hip.y = Mathf.Lerp(.94f, Low, force) + m.hip * much; p.pelvis = lean + m.pelvis * .6f * much; p.chest = lean + 1 + m.chest * .6f * much;
             p.turn = m.turn * sign * much; p.twist = m.twist * Shoulders * sign * much + glance * (east ? .2f : -.2f); p.roll = m.roll * Sway * sign * much;
             // The recorded arms belong to a chest that leans far ahead: they come up with ours, a part of the way.
             float up = (gait.bend - p.chest) * Raised * Mathf.Deg2Rad, sin = Mathf.Sin(up), cos = Mathf.Cos(up);
@@ -107,11 +107,11 @@ public class Runner
         }
 
         // Elbows at right angles and close to the body, the hand comes up to the chest in front and to the hip behind.
-        float wide = walks ? Walked(20, 25, 30) : Mathf.Lerp(16, 46, force), bend = walks ? Walked(18, 28, 46) : 94, middle = walks ? -7 : -17;          // a walking arm hangs nearly straight and swings about evenly around that, the faster the more bent (Design/MOTION.md); a running one reaches farther back
+        float wide = walks ? Walked(14, 16, 20) : Mathf.Lerp(16, 46, force), bend = walks ? Walked(20, 35, 60) : 94, middle = walks ? -7 : -17;          // a walking arm hangs nearly straight and swings about evenly around that, the faster the more bent (Design/MOTION.md); a running one reaches farther back
         float Walked(float low, float medium, float fast) => pace < Pace.WalkMedium ? Mathf.Lerp(low, medium, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkMedium, pace)) : Mathf.Lerp(medium, fast, Mathf.InverseLerp(Pace.WalkMedium, Pace.WalkFast, pace));
         void Arm(float s, float inward, out Vector3 hand, out Vector3 elbow)
         {
-            float a = (middle + wide * s) * Mathf.Deg2Rad, b = a + (bend + 4 * s) * Mathf.Deg2Rad; var upper = new Vector3(Mathf.Sin(a), -Mathf.Cos(a), 0); hand = (upper + new Vector3(Mathf.Sin(b), -Mathf.Cos(b), 0)) * .5f; hand.z = inward * ((walks ? -.13f : -.06f) + .10f * Mathf.Max(0, s)); elbow = upper; elbow.z = -inward * .34f;
+            float a = (middle + wide * s) * Mathf.Deg2Rad, b = a + (bend + 4 * s) * Mathf.Deg2Rad; var upper = new Vector3(Mathf.Sin(a), -Mathf.Cos(a), 0); hand = (upper + new Vector3(Mathf.Sin(b), -Mathf.Cos(b), 0)) * .5f; hand.z = inward * (-.06f + .10f * Mathf.Max(0, s)); elbow = upper; elbow.z = -inward * .34f;
         }
         Arm(-later, 1, out p.lead, out p.leadElbow); Arm(later, -1, out p.rear, out p.rearElbow);
         return Out(p);
