@@ -1,9 +1,8 @@
 # Nashira's new body (Model lead)
 
-- **Held by:** nobody yet. Planned on 30 December 2026 by the Model lead on branch `claude/great-jepsen-5dbf3f`; a fresh Model lead builds it ("One task per session", WORKING.md).
-- **Status:** planned, nothing built. **Blocker:** none.
-- **Result so far:** the sheet is measured, the colours are chosen, the parts to reuse are named below.
-- **Next step:** step 1 of the plan, on a branch cut from `claude/great-jepsen-5dbf3f` (it holds `hero_dress.py` with `follow`, `fixed`, `link`, `crystal`, `show_form.py` with the turnaround pictures, and `Tools/drafts/build.sh`, none of them on `main` yet).
+- **Held by:** a temporary model worker of the coordinator, since 30 December 2026, on branch `worktree-agent-a1986594e33fedbe9` (cut from `main`, `claude/great-jepsen-5dbf3f` merged in).
+- **Status:** steps 1 to 7 are being written (`make_nashira.py`, `nashira_parts.py`, `Tools/drafts/nashira.py`). **Blocker:** none.
+- **Next step:** draft without Blender, then step 9.
 
 ## What is asked
 
