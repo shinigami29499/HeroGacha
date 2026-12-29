@@ -22,6 +22,8 @@ Her five texts stand in `Kit.cs` and the three words in `Glossary.cs`, written a
 
 **Changed for 1.26:** defense break is now a loss of defense stacks (`STACKS_WORDS.md`). Her line there replaces the last line of Broken Trust, and the word Defense break is gone from the texts below.
 
+**In the game files since 29 December 2026** (she is part of 1.26, `74e74767`): the explanations, the help cards, her playground lines and her hero page lines. From now on the files count. Not added: the board lines for Bleed, Silence and Defense down of everyone, and Gathering Tide, since no board shows them.
+
 ## New explained words, for `Glossary.cs`
 
 The marks are `bleed` and `silence`. `rend` goes; `atkdown` and `defdown` come from `STACKS_WORDS.md`.
