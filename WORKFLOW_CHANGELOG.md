@@ -7,6 +7,42 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.13 · 2026-12-30 · The coordinator clears up after each finished job
+
+- **Before:** test output, caches and temp folders piled up until the drives were nearly full.
+- **After:** after each finished job the coordinator runs `.claude/scripts/clean.py` (report first, then `--delete`).
+- **Why:** the owner: "I want it auto delete and u supervise every task done. then u decide what to remove".
+- **Read:** `WORKING.md` "The computer".
+- **On the next request:** nothing.
+- **Ask first:** deleting anything the script does not list.
+
+### 3.12 · 2026-12-30 · Up to three heavy jobs at once
+
+- **Before:** one heavy job at a time over all teams; three Unity editors were allowed beside that rule.
+- **After:** up to three heavy jobs together (editors, Blender, renders, builds), at most 15 GB of memory, a lock folder for each; free memory still decides.
+- **Why:** the owner: "allow up to 3 . count same with heavy job", "I will allow upt o 15gb".
+- **Read:** `WORKING.md` "The computer".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
+### 3.11 · 2026-12-30 · One task per session, then hand over
+
+- **Before:** a session could plan, build and go on into the next task; an error could be tried again and again.
+- **After:** one task and one delivered commit per session; big work is planned first and built by a fresh one; noisy work goes to subagents; stop and hand over at a finished plan, a context 40 to 50% full, or the same error twice. The task's log is the plan and the handoff. Exceptions: the coordinator is not held to one task, and known failures are no strike.
+- **Why:** the owner: "update workflow", with rules against context rot.
+- **Read:** `WORKING.md` "One task per session".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
+### 3.10 · 2026-12-30 · Done and stale jobs leave STATE.md
+
+- **Before:** "finished things leave it" was one clause, and STATE.md grew to over 400 lines.
+- **After:** a done or stale job is removed in the same turn, like a worker's log. What stays true is moved first.
+- **Why:** the owner: "done stale job in state should be remove. just like how we remove worker log".
+- **Read:** `WORKING.md` "Write it down as you go".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.9 · 2026-12-29 · No owner lock on the rules
 
 - **Before:** a hook ran before every file edit and the rules could be locked to one person. The hook command failed under Copilot on Windows, so every edit there was denied.

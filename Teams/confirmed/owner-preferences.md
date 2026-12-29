@@ -39,9 +39,25 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 ## Delivery
 
+- **Fewer, fuller releases, each with a fresh Release lead** (owner, 29 December 2026, "okay do that", to the coordinator's advice on saving tokens): gather the ready work of several teams into one release, and start a new Release lead for it from the release notes in place of one with a long history.
+
 - **Push `main` without asking** (owner, 29 December 2026, after being told the 1.29 push needed a yes: "do not ask for my yes next time"). The Release lead pushes tested releases to `main` and does not ask first. A block by the app's auto mode is not got round: it is reported in one line.
 
+## Unity
+
+- **Up to three heavy jobs at once, within 15 GB** (owner, 30 December 2026: "allow up to 3 . count same with heavy job", "I will allow upt o 15gb"). Unity editors, Blender, renders and builds count together; the slots are in `WORKING.md`, "The computer". Each editor runs without a window on its own project folder. Start a job only with about 5 GB of memory free for it; drive `E:` had 26 GB free, so check the space before making another copy. This stands over the older rule of one editor and one turn at a time.
+
+- **No live work is needed** (owner, 29 December 2026, late: "okay note no mre live work needed", after being told Unity can run without a window). Teams run Unity from the command line (batch mode, with the graphics card for pictures and films), one run at a time on a project folder. No turn waits for, or opens, an editor window. Check scripts that expect a window are changed to run without one. The owner closes their own editor; the teams do not quit it.
+
 ## Sessions
+
+- **How the coordinator runs the work** (owner, 29 December 2026, "yes" to the coordinator's four changes; they stand over WORKING.md where the two differ):
+  1. See work before starting more: finished work is tested and released before new wishes go to the leads.
+  2. Fewer leads: Fight, Motion with Model, Design and Release stand; VFX, Sound, Interface, UI writer and Story are started only when there is a job.
+  3. Short-lived leads: each starts from its team note, does one batch and ends.
+  4. Wishes go out in batches: one list per round to each lead, not one message per wish. The owner is asked to send them that way when they can.
+
+- **Harder leads run higher** (owner, 29 December 2026: "it is okay for some hard core lead to use higher model and effort", then chose the coordinator's pick): Fight, Motion and Model leads on Opus 5.6, high; the other leads on Sonnet 5.6, medium. This stands over the table in WORKING.md, "Agent budget".
 
 - **Idle leads are ended** (owner, 29 December 2026: "yeah end lead when they idle for a long time. no need to ask. bring them up wheneded"). The coordinator ends the process of a lead idle about 20 minutes, with its work saved and no job running, and wakes it with a message when there is work.
 
