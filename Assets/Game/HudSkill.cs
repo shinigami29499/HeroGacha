@@ -74,7 +74,7 @@ public partial class Hud
     {
         var r = At(on, x, y, s, s); int i = Array.IndexOf(k.skills, skill);
         if (i >= 0) { Late(page, Draw(r, null, new Rect(0, 0, 1, 1), Color.white).Cut(10), k, "skill" + i, () => OldSkill(skill, 1)); return; }
-        bool light = Element(k).sign == "light"; Flat(r, light ? new Color(.97f, .82f, .47f) : new Color(.94f, .478f, .11f)).Cut(10); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
+        var e = Element(k); bool light = e.sign == "light"; Flat(r, light ? new Color(.97f, .82f, .47f) : e.sign == "water" ? e.strip : new Color(.94f, .478f, .11f)).Cut(10); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
     }
 
     /// <summary>A name in one row or more, broken between words, as large as the longest word allows.</summary>

@@ -146,7 +146,7 @@ public partial class Hero : Ranked
     public event System.Action<float> Got;
     /// <summary>Back on her feet.</summary>
     /// <param name="bless">False: without the light of the old effect, whoever calls shows an own one.</param>
-    public void Rise(float share, bool bless = true) { if (Alive) return; Wipe(); Health = maxHealth * share; Both_(share); Texts.Say(this, Texts.Revive, Texts.Event); Recover(); Down = 0; current = null; guard = evade = ward = -1; due = false; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f); }
+    public void Rise(float share, bool bless = true) { if (Alive) return; Wipe(); Health = maxHealth * share; Both_(share); Texts.Say(this, Texts.Revive, Texts.Event); Recover(); Down = 0; current = null; guard = evade = ward = -1; due = false; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f, 1, Assassin); }
 
     /// <summary>A round begins again: she is as she was at its beginning. No life: she had already fallen and lies there.</summary>
     public void Resume(float life, float power) { Power = power; if (life > 0) { Leave(life); return; } Lie(); }
@@ -188,7 +188,7 @@ public partial class Hero : Ranked
 
     void Raise(Fighter by)
     {
-        Recover(); Unrush(); chain = Over; roll = 0; evade = -1; ward = -1; guard = 0; due = false; Wait = Kit.rest; if (job == Job.Warrior) { healing = HealTime; open = 0; Barrier = BarrierFull = DomeStrength; } current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);          // enemies inside are pushed out: Fighter.Ousted
+        Recover(); Unrush(); chain = Over; roll = 0; evade = -1; ward = -1; guard = 0; due = false; Wait = Kit.rest; if (job == Job.Warrior) { Sound.Play(Cue.DomeRise); healing = HealTime; open = 0; Barrier = BarrierFull = DomeStrength; } current = null; if (by) Face(by.transform.position - transform.position); Fx.Shield(this);          // enemies inside are pushed out: Fighter.Ousted
     }
 
     void Roll(Vector3 way)
@@ -212,7 +212,7 @@ public partial class Hero : Ranked
         if (s.art != Art.Slam) return;
         if (leap) { Place_(new Vector3(land.x, transform.position.y, land.z)); Stand(.6f); }          // exactly on the place; whoever stands there gives way
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool knight = job == Job.Knight, lead = this == One; Fx.Dust(transform.position, Aim, knight ? 14 : 6);
-        if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else Fx.Slam(at, Right ? 1 : -1, Tone, dragon, leap ? .75f : 1, lead);
+        if (knight) { Fx.Quake(at, Right ? 1 : -1, Tone, .8f); FollowCam.Kick(lead ? .5f : .15f); if (lead) Fx.Slow(.30f, .30f); } else { Fx.Slam(at, Right ? 1 : -1, Tone, dragon, leap ? .75f : 1, lead); Sound.Play(Cue.LinSlam); }
         dragon = null;          // from here on the effect leads it
         if (leap) { Burst(at); return; }
         var hard = Quake; hard.great = true; hard.damage *= Might; if (knight) { hard.damage *= WallPart; foreach (var h in Team) h.Grant(Source.DragonWall, this, Trait.Defense, WallStacks, WallTime); Stand(1.6f); Fx.Shield(this, 1.6f); foreach (var h in Team) if (h != this && h.Alive) Fx.Bless(h.transform, 1.4f, 1.2f); }
@@ -438,7 +438,7 @@ public partial class Hero : Ranked
     /// <summary>Whom she fights: the rules in Targets.cs.</summary>
     Fighter Pick() => Strays ? Beside_() : Choose(chosen as Ranked);
 
-    protected override void OnHurt() { if (Unbroken()) return; if (!Alive) Voice.Call(this, Voice.Kind.Lose); else if (Health < maxHealth * Voice.Low) Voice.Call(this, Voice.Kind.Low); if (!Alive) { FollowCam.Kick(.2f); if (Beaten) { Fx.Slow(.3f, .6f); if (!StoryRun.On) Sound.Play(Tones.Kind.Lose); } } }
+    protected override void OnHurt() { if (Unbroken()) return; if (!Alive) Voice.Call(this, Voice.Kind.Lose); else if (Health < maxHealth * Voice.Low) Voice.Call(this, Voice.Kind.Low); if (!Alive) { FollowCam.Kick(.2f); Sound.Play(Cue.HeroFalls); if (Beaten) { Fx.Slow(.3f, .6f); if (!StoryRun.On) Sound.Play(Cue.Defeat); } } }
 
     /// <summary>Her place in the team. The fallen leave no gap.</summary>
     public Vector3 Spot { get { if (Strays) return Shields_(); int k = 0, n = 0; foreach (var h in Team) if ((h.Alive || h == this) && !h.Strays && h.Column == Column) { n++; if (h.Place < Place) k++; } return Formation.Spot(Column, k, n, Flank); } }

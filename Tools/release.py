@@ -182,6 +182,9 @@ def unity(target="Android", method="Release.Batch", answer="result.txt", journal
         lines = open(log, encoding="utf-8", errors="replace").read().splitlines() if os.path.exists(log) else []
         found = [l for l in lines if re.search(r"error CS|Shader error|BuildFailedException|^Error|FAILURE:|What went wrong|OutOfMemory", l)]
         raise Stop(said + "\n" + "\n".join(dict.fromkeys(found[-15:])) + f"\nLog: {log}")
+    # A shader of the game that does not compile leaves a hole on the phone, and Unity builds on all the same.
+    bad = [l for l in open(log, encoding="utf-8", errors="replace").read().splitlines() if l.startswith("Shader error in 'Game/")]
+    need(not bad, "a shader of the game does not compile:\n" + "\n".join(dict.fromkeys(bad[:6])) + f"\nLog: {log}")
     return said
 
 

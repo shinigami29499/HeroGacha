@@ -54,7 +54,8 @@ public partial class Hud
     static Slab Draw(RectTransform r, Texture from, Rect part, Color c) { var s = r.gameObject.AddComponent<Slab>(); s.picture = from; s.part = part; s.color = c; s.raycastTarget = false; return s; }
     static Slab Draw(RectTransform r, Pic p, Color c) => Draw(r, p.from, p.part, c);
     Slab Flat(RectTransform r, Color c) => Draw(r, icons, Cell(""), c);
-    Slab Sign(RectTransform r, string name, Color c) => Draw(r, icons, Cell(name), c);
+    /// <summary>A sign by its name, from the sheet of the fight or, if it is not there, from that of the menus.</summary>
+    Slab Sign(RectTransform r, string name, Color c) => Array.IndexOf(MenuSigns, name) >= 0 && Array.IndexOf(Names, name) < 0 ? MenuSign(r, name, c) : Draw(r, icons, Cell(name), c);
     Figure Number(RectTransform r, string text, Color c, float side = 0) { var f = r.gameObject.AddComponent<Figure>(); f.picture = icons; f.side = side; f.color = c; f.raycastTarget = false; f.Text = text; return f; }
     /// <summary>Letters. dark: they stand over the fight and get a soft shadow.</summary>
     Text Word(RectTransform r, string text, int size, Color c, TextAnchor side = TextAnchor.MiddleLeft, bool thick = false, bool dark = true, bool wrap = false)

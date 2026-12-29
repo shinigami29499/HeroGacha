@@ -167,9 +167,9 @@ public static class ProgressCheck
         Put("{\"version\":1,\"coins\":-5,\"gems\":1e30,\"tickets\":\"many\",\"books\":99999999999999,\"heroes\":{\"warrior\":{\"level\":99,\"shards\":-1},\"healer\":{\"level\":0,\"shards\":2.7}},\"team\":7,\"day\":[],\"read\":5,\"home\":3}");
         Ok("values out of range are put into it", Purse() == $"0/{Amounts.Max}/0/{Amounts.Max}" && Progress.Level(Job.Warrior) == Amounts.Top && Progress.Level(Job.Healer) == 1 && Progress.Shards(Job.Warrior) == 0 && Progress.Shards(Job.Healer) == 2);
         Ok("wrong kinds of values do no harm", Progress.Team[0] == Job.Warrior && Progress.HomeHero == Job.Warrior && Progress.GiftReady && !StoryRun.Read(0) && Progress.Problem == null);
-        Put(Saved(Amounts.Max - 1, Amounts.Max, Amounts.Max, Amounts.Max, more: $",\"heroes\":{{\"warrior\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"healer\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}}}}"));
+        Put(Saved(Amounts.Max - 1, Amounts.Max, Amounts.Max, Amounts.Max, more: $",\"heroes\":{{\"warrior\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"healer\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}},\"assassin\":{{\"level\":1,\"shards\":{Amounts.Max - 5}}}}}"));
         Progress.Recruit(); Progress.Take(Welcome); Progress.TakeGift();          // the draw first: it takes a ticket
-        Ok("sums stop at the top and never turn round", Purse() == $"{Amounts.Max}/{Amounts.Max}/{Amounts.Max}/{Amounts.Max}" && (Progress.Shards(Job.Warrior) == Amounts.Max || Progress.Shards(Job.Healer) == Amounts.Max));
+        Ok("sums stop at the top and never turn round", Purse() == $"{Amounts.Max}/{Amounts.Max}/{Amounts.Max}/{Amounts.Max}" && (Progress.Shards(Job.Warrior) == Amounts.Max || Progress.Shards(Job.Healer) == Amounts.Max || Progress.Shards(Job.Assassin) == Amounts.Max));          // the draw brings any of the three
     }
 
     static void Blocked()

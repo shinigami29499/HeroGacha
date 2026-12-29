@@ -32,7 +32,7 @@ public static class Glossary
         E("silence", "Silence", "lock", Event, "Unable to use the skill or the ultimate. Melee enemies also cannot throw."),
         E("defdown", "Defense down", "cracked", Event, "Take [n:@stackworth%] more damage from hits for each defense stack."),
         E("atkdown", "Attack down", "snapped", Event, "Deal [n:@stackworth%] less damage with hits for each attack stack."),
-        E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [stun:stun], [atkdown:attack down] and [defdown:defense down]."),
+        E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [atkdown:attack down] and [defdown:defense down]."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "Stop a hit and take no damage."),
         E("barrier", "Barrier", "dome", Event, "A shield that takes damage until it runs out."),
@@ -49,7 +49,7 @@ public static class Glossary
         E("weak", "Lowest health", "health", Strong, "Whoever has the smallest percentage of health left."),
         // blows
         E("counter", "Counter", "fist", Event, "Strike back at an enemy."),
-        E("crit", "Critical hit", "power", Number, "A hit with extra damage. [burn:Burn] is never critical."),
+        E("crit", "Critical hit", "power", Number, "A hit with extra damage. [burn:Burn] and [bleed:bleed] are never critical."),
         E("point", "Weak point", "hunt", Number, "A hit here is always [crit:critical]."),
         E("atkup", "Attack up", "power", Number, "Deal [n:@stackworth%] more damage with hits for each attack stack."),
         E("speed", "Attack speed", "fangs", Strong, "How fast attacks follow each other."),

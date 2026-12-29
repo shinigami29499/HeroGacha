@@ -134,7 +134,7 @@ public partial class Fighter : MonoBehaviour
         }
         if (current != "fall" || !Lying || Downed) return; var s = body.GetCurrentAnimatorStateInfo(0); float size = transform.lossyScale.y, floor = transform.position.y; if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips);
         float much = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, .85f, s.normalizedTime)) * Mathf.InverseLerp(.50f, .34f, (hips.position.y - floor) / size); if (much <= 0) return;          // not a body that is lifted up to rise again
-        arms ??= System.Array.ConvertAll(Arms_, b => body.GetBoneTransform(b)); var line = Flat(head.position - hips.position);
+        arms ??= System.Array.ConvertAll(Arms_, b => body.GetBoneTransform(b)); var line = Flat(head.position - hips.position); if (!Alive) Rests(floor, size, much);
         for (int i = 0; i < arms.Length; i++)
         {
             if (i % 4 == 3 || !arms[i] || !arms[i + 1]) continue; Vector3 from = arms[i].position, way = arms[i + 1].position - from; float far = way.magnitude; if (far < .001f) continue;
@@ -142,6 +142,22 @@ public partial class Fighter : MonoBehaviour
             var end = Flat(from + flat * far - hips.position); float along = Mathf.Clamp01(Vector3.Dot(end, line) / Mathf.Max(.001f, line.sqrMagnitude)); bool over = i % 4 != 0 && (end - line * along).magnitude < .17f * size;
             float goal = over ? hips.position.y + .12f * size : floor + (i % 4 == 0 ? .06f : .04f) * size; if (way.y + from.y <= goal) continue;
             float up = Mathf.Clamp((goal - from.y) / far, -.95f, .95f); var to = flat * Mathf.Sqrt(1 - up * up) + Vector3.up * up; arms[i].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(way, to), much) * arms[i].rotation;
+        }
+    }
+
+    static readonly HumanBodyBones[] Legs_ = { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.RightToes }; Transform[] legs;
+    /// <summary>The recorded fall also ends with one leg in the air. The fallen let their legs sink as well, thigh and shin one after the other; a knee may stay a little bent. They come to lie close together: a leg that points away from us would still look raised from above.
+    /// The toes stay up: under the floor they would lift the whole body (Stand).</summary>
+    void Rests(float floor, float size, float much)
+    {
+        legs ??= System.Array.ConvertAll(Legs_, b => body.GetBoneTransform(b)); var feet = -Flat(head.position - hips.position).normalized;
+        for (int i = 0; i < legs.Length; i++)
+        {
+            int part = i % 4; if (part == 3 || !legs[i] || !legs[i + 1]) continue; Vector3 from = legs[i].position, way = legs[i + 1].position - from; float far = way.magnitude; if (far < .001f) continue;
+            float goal = part == 0 ? Mathf.Min(from.y + way.y, floor + .16f * size) : part == 1 ? floor + .09f * size : from.y + far * .45f; if (part == 2 && from.y + way.y >= goal) continue;          // the shin of a bent leg would go through the floor when its thigh sinks
+            float wide = part == 0 ? 18 : 30; var flat = Flat(way); flat = flat.magnitude < far * .2f ? feet : Quaternion.AngleAxis(Mathf.Clamp(Vector3.SignedAngle(feet, flat, Vector3.up), -wide, wide), Vector3.up) * feet;
+            float up = Mathf.Clamp((goal - from.y) / far, -.95f, .95f); var to = flat * Mathf.Sqrt(1 - up * up) + Vector3.up * up; legs[i].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(way, to), much) * legs[i].rotation;
+            if (part != 1) continue; way = legs[i + 1].position - from; float least = floor + .08f * size - from.y; if (way.y >= least) continue; flat = Flat(way).normalized; up = Mathf.Clamp(least / far, -.95f, .95f); legs[i].rotation = Quaternion.FromToRotation(way, flat * Mathf.Sqrt(1 - up * up) + Vector3.up * up) * legs[i].rotation;
         }
     }
 
@@ -418,7 +434,7 @@ public partial class Fighter : MonoBehaviour
         }
         else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Poses.Bounce(beat + home, goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
-        else if (current == "win") { goal = Winning; speed = 9; }
+        else if (current == "win") { goal = poser.Blade != null ? Upright(Winning, dt) : Winning; speed = 9; }
         if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
         if (Alive && !flying && gave < Settles && hurting >= .13f) speed *= Mathf.Lerp(.2f, 1, gave / Settles);          // down again: the arms are still high and sink with the knees
         if (goal != null && dt > 0) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));          // paused, the step is nothing: no new pose for it
