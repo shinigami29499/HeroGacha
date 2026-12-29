@@ -10,6 +10,7 @@
   2. `film evamor,wide,level2,Red Trail,Made of Smoke,Moonless Night,Howl of Grief,wolf reactions,wolf fall`
   3. `film evamor,wide,level2,Descent,Guarding Light,Far Light,Under Her Wings,Falling Star,angel reactions,angel fall,bow reactions,bow fall`
 - **Storage rule (owner, 29 December, passed on by the coordinator):** after a Unity turn keep only what the owner needs to see, delete the other frames and films of that turn, and copy no test output to the Drive.
+- **Ground markers** (owner, 29 December: "ground marker should have thinner outliner and sharper resolution"): branch `claude/vfx-markers` `acfdaeef`, on top of graphics `a037d152`. Lines about half as wide, edges about one point of the picture; still a little uneven, so not the raw hard line of before 28 December. Shaders compile, seen in the browser preview at 1438 x 766 only. In the Unity turn: `film markers` on `a037d152` (before), then on `acfdaeef` (after), and `touch areas` on `acfdaeef` (rim against the reach, not run). Not seen on a phone.
 - **Next step:** check and measure graphics levels `a037d152` alone, then film every move of Evamor on `24f20f5d` (details in the handover of 19:15 below).
 
 
