@@ -97,14 +97,14 @@ for s in (1, -1):
     # A trained arm: round shoulder muscle that narrows to a point on the upper arm, biceps in front, triceps behind, slim elbow.
     def muscle(x, n=24):
         y0, z0 = .022, float(np.interp(x, [.06, .085, .105, .125, .155], [1.312, 1.318, 1.322, 1.326, 1.329])); hill = lambda mid, wide: math.exp(-((x - mid) / wide) ** 2)
-        ry = float(np.interp(x, [.06, .085, .105, .125, .155, .185, .21, .26, .31, .35, .38, .43], [.039, .0435, .0465, .046, .0385, .0355, .0375, .0355, .0325, .0315, .034, .0335])); rz = ry - float(np.interp(x, [.06, .105, .155, .3], [.004, .002, .001, .001])); ring = []
+        ry = float(np.interp(x, [.06, .085, .105, .125, .155, .185, .21, .26, .31, .35, .38, .43], [.039, .0405, .0415, .0405, .0370, .0355, .0375, .0355, .0325, .0315, .034, .0335])); rz = ry - float(np.interp(x, [.06, .105, .155, .3], [.004, .002, .001, .001])); ring = []
         for a in np.linspace(0, math.tau, n, False):
             back, up = math.cos(a), math.sin(a)
-            r = .0115 * hill(.128, .033) * (.55 + .45 * max(0, up)) + .0095 * hill(.272, .040) * max(0, -back) ** 1.3 + .0095 * hill(.252, .046) * max(0, back * .8 - up * .35) - .0028 * hill(.188, .014) * (1 - .4 * max(0, -up))
+            r = .0055 * hill(.128, .033) * (.55 + .45 * max(0, up)) + .0095 * hill(.272, .040) * max(0, -back) ** 1.3 + .0095 * hill(.252, .046) * max(0, back * .8 - up * .35) - .0028 * hill(.188, .014) * (1 - .4 * max(0, -up))
             ring.append(Vector((s * x, y0 + (ry + r) * back, z0 + (rz + r) * up)))
         return ring
     loft([muscle(x) for x in (.060, .078, .092, .105, .118, .131, .144, .157, .170, .183, .196, .209, .224, .240, .256, .272, .288, .304, .320, .336, .352, .368, .385, .43)], "skin", w, "SKIN")
-    tube([Vector((s * (.104 - .020 * math.sin(a)), .024 + .056 * math.cos(a), 1.313 + .058 * math.sin(a))) for a in np.linspace(0, math.tau, 24, False)], .0045, "gold", trunk, sides=6, closed=True)
+    tube([Vector((s * (.104 - .020 * math.sin(a)), .024 + .050 * math.cos(a), 1.315 + .052 * math.sin(a))) for a in np.linspace(0, math.tau, 24, False)], .0045, "gold", trunk, sides=6, closed=True)
     def band(x0, x1, r0, r1, colour, trim=None, weight=w):
         loft([cuff(x0, r0 - .008, r0 - .008), cuff(x0, r0, r0), cuff((x0 + x1) / 2, (r0 + r1) / 2, (r0 + r1) / 2), cuff(x1, r1, r1), cuff(x1, r1 - .008, r1 - .008)], colour, weight)
         if trim: [tube(cuff(x, r + .0005, r + .0005), .0026, trim, weight, sides=5, closed=True) for x, r in ((x0, r0), (x1, r1))]

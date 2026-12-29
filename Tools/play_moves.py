@@ -444,6 +444,10 @@ def fists(body, left=1., right=.25):
             for j, a in ((1, 68), (2, 80), (3, 50)):
                 q = q @ spin((0, 0, 1), s_ * a * x)
                 if B_(f"{k}_{f}{j}") in body.D: body.D[B_(f"{k}_{f}{j}")] = q
+        q = body.D[B_(f"{k}_Hand")]                                        # the thumb lies over the fingers; left straight, every fist was a thumbs up
+        for j, turns in ((1, (((0, 0, 1), s_ * 26), ((1, 0, 0), 24))), (2, (((0, 0, 1), s_ * 30),)), (3, (((0, 0, 1), s_ * 26),))):
+            for axis, a in turns: q = q @ spin(axis, a * x)
+            if B_(f"{k}_Thumb{j}") in body.D: body.D[B_(f"{k}_Thumb{j}")] = q
 class Dress:
     def __init__(s, body): s.sheets = [Sheet(body, n) for n in sorted({b.split("_")[1] for b in BONES if b.startswith("Cloth_")})]; s.strands = [Strand(body, n, i * 1.9) for i, n in enumerate(sorted({b.rsplit("_", 1)[0] for b in BONES if b.startswith("Hair_tail_")}))]
     def move(s, body, dt, moved=vec(0, 0, 0)):
