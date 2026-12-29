@@ -109,7 +109,7 @@ A button says what it does in one or two words. A line about a problem says what
 
 ## Attack stacks and defense stacks (from 1.26)
 
-Owner, 29 December 2026: a skill gives stacks, each worth 1%, and no longer a percentage. All texts: `STACKS_WORDS.md`. Texts of 1.24 and 1.25 stay in percent.
+Owner, 29 December 2026: a skill gives stacks, each worth 10% with at most 10 of a kind, and no longer a percentage. All texts: `STACKS_WORDS.md`. Texts of 1.24 and 1.25 stay in percent.
 
 1. Two kinds, each with a sign: "+30 defense stacks", "-15 attack stacks". No percent sign behind them, and no "gain", "apply" or "give". One of them: "+1 attack stack".
 2. Who gets them stands before, or behind for an enemy: "All heroes: +30 defense stacks for 8 s", "-15 attack stacks on the enemy for 4 s".
