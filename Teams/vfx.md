@@ -3,7 +3,8 @@
 ## Taken over (29 December 2026, evening): start here
 
 - **Held by:** Claude VFX lead `local_a808d5d8-bea8-435d-ac8b-6f2602f7f62b`, since 29 December 2026, 21:36, from the Copilot VFX lead. Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. Branch `claude/vfx-lead-5-c2d9de`, worktree `.claude/worktrees/vfx-lead-5-c2d9de`.
-- **Status:** waiting for the Unity window, which the Release lead hands out after the Interface lead's turn.
+- **Status:** Unity turn running since 22:57 (lock held by the VFX lead). Done: the 1.29 hero pictures for the Release lead (`work/release-129/fresh`). Running: the graphics check on `claude/vfx-turn-graphics` `c71b7751` (`a037d152` with main `a0a299bb` merged).
+- **Candidates of the turn, main merged in, all local:** graphics `c71b7751`; films "after" for markers, Celestia and slam on `claude/vfx-turn-motion` `04d11f6e` (holds `claude/vfx-turn-looks` `568017d2` and Motion's `dce2598a`), "before" on `c71b7751`; Evamor on `claude/vfx-turn-lit` `07251e52`.
 - **Checked before the turn (by Git only):** `a037d152` holds `claude/vfx-graphics` `b0a9c37d`; `24f20f5d` holds `claude/vfx-evamor-lit` `970fff4b`. The compile and shader results are those in the handover below. The lit candidate lacks only the weather word for measuring, which its `level2` run does not use.
 - **Films of `24f20f5d`, every move, three batches** (rebuilt from `Playground.cs` and `FilmCheck.cs`, not yet run; a wrong name shows in `Logs/film/log.txt`). Save each `Logs/film` before the next batch:
   1. `film evamor,wide,level2,Unseen Step,Shared Breath,Turned Blade,Black Veil,Follow My Arrow,Slip Away,Call Her Down,Attack 1,Arrows,shared healing`
