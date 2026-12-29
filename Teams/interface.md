@@ -551,3 +551,16 @@ Not checked:
 Saved teams are agreed with the Fight lead (above) and not started. The unknown `Assets/Game/WindowsUpdate.cs.meta` Unity made in the main folder is left there.
 
 Saved teams, the Fight lead's request (30 December 2026, also `Teams/fight.md` point 5 on their branch): when a change of the team is written back into a slot holding a hero this build does not know, keep that hero's key in every place the player did not touch, so that an older build does not erase her. The Fight lead adds the checks once `Assets/Game/ProgressTeams.cs` exists. Their branch `claude/lucid-chatelet-20cec9` now also holds the Motion branch (63fe7585) and the new Lin with Isveig's body (09bc7598): a join brings those too.
+
+## 30 December 2026: saved teams built
+
+- `Assets/Game/ProgressTeams.cs` (store) and `HudTeams.cs` (three boards in the head of the Heroes screen and of the pre-fight page; numbers and faces only, no new words). Hidden where Lin fights alone.
+- Seen in Unity: the page check finds no fault (68 pages, owner's shape; the phone shape was not run again), the "teams" touch check passes, pictures `work\ui\screens-2026-12-30\after-wide\page-1529x860-heroes.png` and `ready-with-teams.png`.
+- A review found ways an unknown hero's key could be lost; mended in 1b0a60ed. The Fight lead's `ProgressCheck` checks are still to come.
+- Unity deleted the `.meta` files of the two new scripts when the turn ended; the next Unity turn makes them, commit them then.
+
+## Handover (30 December 2026)
+
+1. Playground tabs: "buttons and menus" reported `playtab0 over playtab1` on the Common board, Movement tab only, though the picture shows them apart. The check now prints both places; run it once in a Unity turn and mend from the numbers. The run started for this was stopped to give memory to release 1.31.
+2. `Teams/confirmed/ui-czn.md`, A items in order: not started. Start them in a fresh session.
+3. No new Unity job until the coordinator says 1.31 is out.
