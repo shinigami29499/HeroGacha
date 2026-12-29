@@ -70,6 +70,32 @@ Texts: `claude/words-columns-sisters`. `team.wrong.eva` and `team.wrong.mor` are
 ## Screens (heading in the notes)
 - Evamor: Eva and Mor can now stand in different columns, and each takes the bonus of her own.
 
+## Patch lines of the version after 1.29 (sent to the Release lead, 29 December)
+
+Set A, without the Fight lead's work:
+
+- The crushing blow is now a great leap with both fists, and the winners cheer when a fight ends.
+- The menus have a new look: banners on the home screen, a new hero page, and your team before a story fight.
+## Heroes
+- Celestia: her healing sounds softer, and on her card the halo has moved to the head of her staff.
+## Screens
+- Sound: clearer button presses, and the fight music plays at full strength from the start.
+- Settings: a new Graphics choice, from Low to Ultra, sets how rich the game looks and how much battery it uses.
+- Windows: the game can now update itself. Unzip this version by hand, and later ones install from the game.
+
+Set B, with the Fight lead's work (all of it):
+
+- Evamor: the sisters can now stand in different columns, and each takes the bonus of her own.
+- Evamor: the wolf and the angel now have one ultimate each, and a skill that is ready again after 12 s.
+## Fight
+- Attack and defense stacks are now worth 10% each, with at most 10 of a kind.
+- The crushing blow is now a great leap with both fists, and the winners cheer when a fight ends.
+## Screens
+- The menus have a new look: banners on the home screen, a new hero page, and your team before a story fight.
+- Windows: the game can now update itself. Unzip this version by hand, and later ones install from the game.
+
+If graphics does not pass, set A takes in its place, under Heroes: "Celestia: her robe and staff now move better when she falls."
+
 ## Windows self-update (sent to the Release lead, 29 December)
 
 For `claude/release-lead-5-bbf89b` (`Updates.cs`): trouble "folder" = "The game folder is locked"; the button stays "Install", and on Windows the line at Ready reads "The game will restart". Patch line, under Screens: "Windows: the game can now update itself. Unzip this version by hand, and later ones install from the game."
