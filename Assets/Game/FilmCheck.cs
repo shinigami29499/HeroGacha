@@ -31,7 +31,7 @@ public static class FilmCheck
         {
             step = i;
             yield return end; int gone = Trial.Swallowed + Trial.Through; if (gone > lost) log.WriteLine($"{name}: light {gone} lost in picture {shot}"); lost = gone; var spot = Camera.main.WorldToViewportPoint(Trial.Light); bool seen = spot.x is > .02f and < .98f && spot.y is > .02f and < .98f; if (seen) near++;
-            if (i % 4 == 0) { var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
+            if (i % 4 == 0) { Fx.Lay(); var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
             yield return null;
         }
         Sound.Played -= Hear; File.WriteAllText(into + "/sounds.txt", heard.ToString());
@@ -53,7 +53,7 @@ public static class FilmCheck
                 if (near) { lins[0].Rear(near); lins[1].Rear(near); } log.WriteLine($"domes: both stand {(lins[0].Guarding && lins[1].Guarding ? "ok" : "WRONG")}");
             }
             if (domes && i == 270) Fx.Shatter(lins[1]);
-            yield return end; if (i % 2 == 0) { var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
+            yield return end; if (i % 2 == 0) { Fx.Lay(); var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
             yield return null;
         }
         log.WriteLine($"{name}: {shot} pictures"); Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
@@ -187,7 +187,7 @@ public static class FilmCheck
             yield return end; if (tick++ % 2 == 0)
             {
                 // The game window is small, so the picture is drawn at twice its size. The dome and Dragon Flame need nearly all of its height.
-                var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var spot = (aim ? aim : Hero.Team[0]).transform.position; if (healer && Hero.Team.Count > 1) { var other = Hero.Team[1].transform.position; spot = ally ? other : wide ? (spot + other) / 2 : spot; } var at = Camera.main.WorldToScreenPoint(spot + Vector3.up * .7f) * big;
+                Fx.Lay(); var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var spot = (aim ? aim : Hero.Team[0]).transform.position; if (healer && Hero.Team.Count > 1) { var other = Hero.Team[1].transform.position; spot = ally ? other : wide ? (spot + other) / 2 : spot; } var at = Camera.main.WorldToScreenPoint(spot + Vector3.up * .7f) * big;
                 int h = (int)(all.height * (wide || scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("dragon", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("light", System.StringComparison.OrdinalIgnoreCase) ? .95f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
                 if (!cut || cut.width != w || cut.height != h) { if (cut) Object.Destroy(cut); cut = new Texture2D(w, h, TextureFormat.RGB24, false); }
                 cut.SetPixels(all.GetPixels(x, y, w, h)); Object.Destroy(all); File.WriteAllBytes($"{folder}/{scene}/{shot++:000}.jpg", cut.EncodeToJPG(93));
