@@ -12,6 +12,14 @@ The owner: "clean up my drive. we pushin 70gb of art on it. only keep important 
 - Copy only finished art and the owner's own pictures to the Drive, never the whole art folder.
 - Keep the 5 newest APK versions in `HeroGacha\App versions` (the coordinator's figure; check how `release.py` fills that folder at the next release).
 
+## 1.29: where it stands (29 December, about 22:30)
+
+- Checked in Unity and merged into local `main` `3e08d274`: Interface `144ab970`, Design `88d03487`, the story mend `d6f8e758`, the text fix `f2b18e64`, three import settings. Build without errors, one demo fight without exceptions, `touch pages` 66 looked at, 0 with faults. Not tried: a phone, Windows, Evamor in a fight or the playground. Evamor's skill squares still show plain signs, not Design's paintings.
+- **Not built yet:** waiting for 6 GB of free memory (a background job holds `heavy.lock` and waits). Then, from the main folder: `release.py` with the six lines of `Teams/words.md` (`claude/ui-writer-lead-5-a32025` `1dc9b483`), headings `## Heroes` and `## Screens`; check that the note names a patch.
+- **Not pushed:** auto mode blocked the push with the token of `shinigami29499`. It needs the owner's yes.
+- After the release: contents.txt lines to Design, then call VFX.
+- Removed for disk space: `Logs/live-3e08d274`, `live-9b025c77`, `live-d96c8649`, `live-e06bee6f` and this turn's demo pictures. `Logs/live-*` still holds about 60 GB of old turn pictures.
+
 ## Queue for the Unity window (29 December, 21:30)
 
 | # | Team | Commit | Checks | State |
