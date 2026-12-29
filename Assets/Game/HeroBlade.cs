@@ -10,7 +10,7 @@ public partial class Hero
     public const int ResolveMost = 3; public const float DrawnFar = 3.2f;          // so many parries for one drawn cut; metres it reaches
     public const float StanceRest = 10, StanceTime = 4, StanceWide = 4.5f, StanceParry = .45f;          // the skill: seconds; how long the stance and the call last; metres; more chance to parry
     public const float SeverFar = 8, SeverHalf = 1.3f, SeverShell = .25f, SeverShellTime = 5;          // the ultimate: metres of the line, half its width; the barrier of every hero, part of the own full health; seconds
-    const float RiposteHalf = 75, RiposteAfter = .12f, StanceAfter = .35f, SeverDraws = .60f, SeverSheathes = .55f;          // degrees to each side; seconds of the pictures
+    public const float RiposteHalf = 75; const float RiposteAfter = .12f, StanceAfter = .35f, SeverDraws = .60f, SeverSheathes = .55f;          // degrees to each side; seconds of the pictures
 
     static readonly Strike
         Riposte_ = new() { name = "riposte", damage = 16, freeze = .08f, push = 1.5f, weight = 1 },

@@ -1,6 +1,7 @@
 // Lays the fire of the game (the real Blaze.cs, Threads.cs, Pyre.cs, Flames.cs) picture by picture and writes the strips to a file that page.py turns into a page with the real shaders. See README.md.
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Reflection;using UnityEngine;
 public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;public float windup;}public bool Right=true,Busy_=true,Stunned=false;public Vector3 Drawn=>default;public void Fists(Vector4 a,Vector4 b){}}
+public static class Hits{public enum Look{Fire,Cold,Holy,Seal,Unquiet,Water,Ice,Steel,Night}}
 public enum Job{Warrior,Knight,Assassin,Mage,Ranger,Healer,Supporter}
 public class Cloth:MonoBehaviour{}
 public class Hero:Fighter{public enum Half{None,Eva,Mor}public Half half;public Job job;public float Flare=1;}
@@ -99,6 +100,49 @@ public static class Look
     {
         int m=Slashes.Step(dt,FollowCam.Near);w.Write(Slashes.Count);w.Write(m);for(int v=0;v<Slashes.Count;v++){var p=Slashes.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.a.x,p.a.y,p.a.z,p.a.w,p.b.x,p.b.y,p.b.z,p.b.w,0,0}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Slashes.Order[v]);
     }
+    // The effects of Isveig (ice), Severine (steel) and Nashira (night): Crafts.cs on the right, nothing on the left. One hero and the enemies stand as dark figures.
+    // ice-swing, ice-hit (usual, then heavy), ice-haul, ice-ring (two turns and the crash), ice-break (a freeze, then the break); steel-swing (cuts and the drawn cut), steel-hit, steel-parry (parry and the cut back), steel-stance, steel-sever; night-stars, night-hit, night-dark, night-fall.
+    static void Crafted(string file,string scene)
+    {
+        const int fps=30;var near=FollowCam.Near;Crafts.Clear();UnityEngine.Random.R=new System.Random(5);
+        Transform At(Vector3 p){var t=new GameObject("at").transform;t.position=p;return t;}
+        var her=At(new(-1.2f,0,0));var hand=At(new(-.9f,.95f,0));Vector3 h=her.position;Vector3[] foes={new(.2f,0,0),new(1.6f,0,.8f),new(1.4f,0,-.9f)};var marks=foes.Select(At).ToArray();
+        var R=Vector3.right;var U=Vector3.up;Vector3 chest=h+U*.85f,foe=foes[0]+U*.75f;
+        var craft=scene.StartsWith("ice")?Hits.Look.Ice:scene.StartsWith("steel")?Hits.Look.Steel:Hits.Look.Night;
+        var list=new List<(float at,Action act)>();void On(float at,Action act)=>list.Add((at,act));
+        // A sweep from behind over the top to the front, as a right hand strikes it.
+        void Swing(bool heavy){var u=(R+U*.05f).normalized;var v=(Vector3.down*.55f+Vector3.forward*-.83f).normalized;Crafts.Swing(craft,chest,u,v,heavy?1.05f:.95f,heavy,null);}
+        float seconds=2;bool gather=false;
+        switch(scene)
+        {
+            case "ice-swing":case "night-swing":On(.1f,()=>Swing(false));On(.7f,()=>Swing(true));On(1.3f,()=>Crafts.Thrust(craft,chest,foe,true));break;
+            case "ice-hit":case "night-hit":case "steel-hit":seconds=2.4f;On(.1f,()=>Crafts.Hit(craft,foe-R*.2f,R,1));On(.8f,()=>Crafts.Hit(craft,foe-R*.2f,R,2));On(1.6f,()=>Crafts.Guard(craft,h+U*.9f+R*.4f,-R,true));break;
+            case "ice-haul":seconds=1.4f;On(.1f,()=>{Crafts.Haul(hand,marks[1],foes[1],.35f,false,1);Crafts.Haul(hand,marks[2],foes[2],.35f,false,-1);});On(.45f,()=>{Crafts.Haul(hand,marks[1],foes[1],.45f,true,1);Crafts.Haul(hand,marks[2],foes[2],.45f,true,-1);});break;
+            case "ice-ring":seconds=2.4f;On(.05f,()=>Crafts.RingBegins(h,4,1.0f));On(.3f,()=>Crafts.Turn(her,h,4,.34f,0));On(.64f,()=>Crafts.Turn(her,h,4,.34f,1));On(.98f,()=>Crafts.Crash(h,4,.3f));break;
+            case "ice-break":seconds=2.2f;On(.1f,()=>Crafts.Frozen(foes[0],1,7));On(.5f,()=>Crafts.Chilled(foes[1],5));On(.9f,()=>Crafts.Chilled(foes[2],3));On(1.3f,()=>{Crafts.End(7);Crafts.Shatter(foes[0],2.5f,.12f);});break;
+            case "steel-swing":seconds=2.2f;On(.1f,()=>Swing(false));On(.7f,()=>Swing(true));On(1.3f,()=>Crafts.DrawnCut(h,R,3.2f));break;
+            case "steel-parry":On(.2f,()=>Crafts.Parry(h+R*.45f+U*.95f,R));On(.32f,()=>Crafts.Riposte(h,R,2.2f,75));On(1.1f,()=>Crafts.Parry(h+R*.45f+U*.95f,R));break;
+            case "steel-stance":seconds=2.4f;On(.1f,()=>Crafts.Stance(h,4.5f,.35f));On(.45f,()=>Crafts.Guarding(her,1.6f,9));break;
+            case "steel-sever":seconds=2.4f;On(.1f,()=>Crafts.Sheathe(h,h+R*6,1.3f,.6f));On(.7f,()=>{Crafts.Sever(h,h+R*6,1.3f);Crafts.Covered(h,.2f);});break;
+            case "night-stars":On(.05f,()=>{Crafts.Pointing(hand.position);Crafts.Falls(foes[0],.45f,1);});On(.5f,()=>Crafts.StarLands(foes[0],1.1f));On(1,()=>{foreach(var f in foes)Crafts.Falls(f,.45f,.85f);});On(1.45f,()=>{foreach(var f in foes)Crafts.StarLands(f,1);});break;
+            case "night-dark":seconds=2.6f;On(.05f,()=>{Crafts.Pointing(hand.position);Crafts.Seeds(new(.9f,0,0),.35f);});On(.4f,()=>Crafts.Draws(new(.9f,0,0),3,1.5f));On(1.9f,()=>Crafts.Collapses(new(.9f,0,0),1.6f));break;
+            case "night-fall":seconds=2.6f;On(.05f,()=>Crafts.Night(new(1,0,0),4.5f,.6f,11));On(.65f,()=>Crafts.Bursts(foes[0],3));On(.77f,()=>Crafts.Bursts(foes[1],2));On(.89f,()=>Crafts.Bursts(foes[2],1));On(1.7f,()=>{Crafts.End(11);Crafts.Dawn(new(1,0,0),4.5f);});break;
+            case "night-rise":case "ice-rise":case "steel-rise":On(.1f,()=>Crafts.Rise(craft,h));break;
+            default:Console.WriteLine("no such scene: "+scene);return;
+        }
+        int frames=(int)(seconds*fps),most=0;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);var json=new System.Text.StringBuilder("[");var sw=new System.Diagnostics.Stopwatch();
+        for(int i=0;i<frames;i++)
+        {
+            float dt=1f/fps,t=i*dt;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;foreach(var (at,act) in list)if(at>=t&&at<t+dt)act();
+            if(scene=="ice-haul"&&t>.45f){marks[1].position=Vector3.Lerp(foes[1],h+R*1.2f+Vector3.forward*.4f,(t-.45f)/.4f);marks[2].position=Vector3.Lerp(foes[2],h+R*1.2f-Vector3.forward*.4f,(t-.45f)/.4f);}
+            sw.Start();int m=Crafts.Step(dt,near);sw.Stop();most=Math.Max(most,Crafts.Count);
+            w.Write(0);w.Write(0);w.Write(Crafts.Count);w.Write(m);for(int v=0;v<Crafts.Count;v++){var p=Crafts.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.uv.x,p.uv.y,0,0,p.how.x,p.how.y,p.tone.r,p.tone.g,p.tone.b,p.tone.a}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Crafts.Order[v]);
+            var seg=new List<string>();foreach(var at in new[]{her.position,marks[0].position,marks[1].position,marks[2].position}){Vector3 M(float y,float u=0)=>at+Vector3.right*u+Vector3.up*y;foreach(var (a,b,r) in new[]{(M(1.02f),M(1.02f),.14f),(M(.55f),M(.84f),.11f),(M(.53f),M(.05f,-.14f),.065f),(M(.53f),M(.05f,.14f),.065f),(M(.80f),M(.62f,.26f),.05f)})seg.Add(FormattableString.Invariant($"[{a.x:0.###},{a.y:0.###},{a.z:0.###},{b.x:0.###},{b.y:0.###},{b.z:0.###},{r:0.###}]"));}
+            json.Append(i>0?",[":"[").Append(string.Join(",",seg)).Append(']');
+        }
+        File.WriteAllText(file+".json",json.Append(']').ToString());Console.WriteLine($"{scene}: most corner points in one picture {most} of {Crafts.Room}; still alive at the end: {Crafts.Live}; {sw.Elapsed.TotalMilliseconds/frames:0.00} ms a picture");
+        if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
+    }
     // Lielle's ultimate: she crouches on the right, is gone, stands behind the target and strikes. Left slot: what Slash.shader draws (today's heavy thrust, all there was), right slot: the water of Deluge.cs. "before" is slot 0 alone, "after" both (near.py ... 2).
     static void Ult(string file)
     {
@@ -153,7 +197,7 @@ w.Write(0);w.Write(0);
     }
     static void Main(string[] a)
     {
-        if(a[1]=="slash"){Slash(a[0],true);return;}if(a[1]=="deluge"){Ult(a[0]);return;}
+        if(a[1]=="crafts"){Crafted(a[0],a[2]);return;}if(a[1]=="slash"){Slash(a[0],true);return;}if(a[1]=="deluge"){Ult(a[0]);return;}
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
         if(a[1]=="fight"){Fight(a);return;}if(a[1]=="bless"){Bless(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="cold"){Colds(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="rim"){float reach=a.Length>2?float.Parse(a[2],System.Globalization.CultureInfo.InvariantCulture):2.2f;File.WriteAllText(a[0]+".clay.json",Crater.Meshes(("rim",Crater.Clay.Rim(reach,(int)Math.Round(Math.Clamp(reach*6,8,24))))));Console.WriteLine($"rim of {reach} m");return;}if(a[1]=="dragon"){Drakes(a);return;}
         Console.WriteLine("no such picture: "+a[1]);

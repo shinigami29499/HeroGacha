@@ -34,6 +34,9 @@ if mode == 'slash':          # swings and thrusts: right Slash.shader, left noth
 if mode == 'deluge':          # Lielle's ultimate: left Slash.shader, right Deluge.shader
     def painted(f, call): s = read('Resources/' + f); return head + noise + ink + glsl(s[s.index('// BEGIN PAINT'):s.index('// END PAINT')]) + 'void main() { o = ' + call + '; if (o.a < .004) discard; o = Shine(o.rgb, o.a); }'
     old, new = painted('Slash.shader', 'Paint(uv, a.x, a.y, b.x, b.y, c.x, c.y, high)'), painted('Deluge.shader', 'Paint(uv, a.x, a.y, b.x, b.y, c.x)')
+if mode == 'crafts':          # ice, steel and night (Crafts.cs): only on the right
+    s = read('Resources/Crafts.shader'); s = glsl(s[s.index('// BEGIN PAINT'):s.index('// END PAINT')])
+    old = new = head + noise + ink + s + 'void main() { o = Paint(uv, b.x, b.y, c); o = Shine(o.rgb, o.a); }'
 if mode == 'holy': old = new = lit          # her light, not fire
 if mode == 'live': old, new = new, live          # the live fire on the right
 if mode == 'fight': marks_ = read('HitShape.hlsl'); old, new = head + noise + ink + glsl(marks_[marks_.index('// One tongue'):]).replace('vec4 o = 0.0;', 'vec4 o = vec4(0.0);') + 'void main() { o = HitShape(uv, vec4(b.y, c.xyz), b.x, a.y, high); if (o.a < .004) discard; o = Shine(o.rgb, o.a); }', live          # the marks of the hits and the live fire, both in one picture

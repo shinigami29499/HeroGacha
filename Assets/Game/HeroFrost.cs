@@ -38,7 +38,7 @@ public partial class Hero
     // ---------------------------------------------------------------- the skill
 
     /// <summary>Whom the axes would hook: whoever fights from afar first, then the farthest.</summary>
-    Foe[] Hooks_() => All.OfType<Foe>().Where(f => f.Alive && !f.Safe && !f.Firm && Mathf.Abs(f.transform.position.x) <= Edge && Flat(f.transform.position - transform.position).magnitude < HaulFar).OrderBy(f => f.Far ? 0 : 1).ThenByDescending(f => Flat(f.transform.position - transform.position).magnitude).Take(HaulMost).ToArray();
+    internal Foe[] Hooks_() => All.OfType<Foe>().Where(f => f.Alive && !f.Safe && !f.Firm && Mathf.Abs(f.transform.position.x) <= Edge && Flat(f.transform.position - transform.position).magnitude < HaulFar).OrderBy(f => f.Far ? 0 : 1).ThenByDescending(f => Flat(f.transform.position - transform.position).magnitude).Take(HaulMost).ToArray();
     /// <summary>It comes by itself, like the skill of every hero: when somebody stands away from her whom she can fetch.</summary>
     bool Fetches_() { foreach (var f in Hooks_()) if (Flat(f.transform.position - transform.position).magnitude > HaulPays) return true; return false; }
     /// <summary>For the playground: the skill now.</summary>

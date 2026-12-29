@@ -43,7 +43,7 @@ public static class Slashes
 
     /// <summary>From our camera a swing at the wrong slant is only a line. It is turned about its way until we see at least this much of its face; which way round it goes stays as it is.</summary>
     const float Seen = .78f;
-    static Quaternion Open(Quaternion turn, Vector3 way, Vector3 near)
+    internal static Quaternion Open(Quaternion turn, Vector3 way, Vector3 near)
     {
         var n = turn * Vector3.forward; float d = Vector3.Dot(n, near), sign = d < 0 ? -1 : 1; if (d * sign >= Seen) return turn;
         var flat = Vector3.ProjectOnPlane(near, way); if (flat.sqrMagnitude < .01f) return turn; float best = Mathf.Min(flat.magnitude, Seen); flat = flat.normalized * sign; var side = Vector3.Cross(way, flat); if (Vector3.Dot(side, n) < 0) side = -side;
