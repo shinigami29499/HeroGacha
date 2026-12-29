@@ -15,7 +15,7 @@ fire = read('Fire.shader'); flow = glsl(re.search(r'float Flow[^\n]*', fire)[0])
 thread = read('Resources/Thread.shader'); thread = glsl(thread[thread.index('// BEGIN PAINT'):thread.index('// END PAINT')])
 holy = read('Resources/Holy.shader'); holy = holy[holy.index('float4 _Air;'):holy.index('ENDHLSL')]; holy = re.sub(r'\n\s*struct A [^\n]*|\n\s*struct V [^\n]*|\n\s*V vert[^\n]*', '', holy); holy = glsl(holy).replace(': SV_Target', '').replace('uniform', '').replace('vec4 _Air;', 'const vec4 _Air = vec4(0.0);').replace('mix(c, 1.0, _Impact)', 'c')
 head = '''#version 300 es
-precision highp float; uniform float T; uniform vec4 S; in vec2 uv, a, b; in vec4 c; in float high; out vec4 o;
+precision highp float; const vec4 _ScaledScreenParams = vec4(1438.0, 766.0, 0.0, 0.0); uniform float T; uniform vec4 S; in vec2 uv, a, b; in vec4 c; in float high; out vec4 o;
 float saturate(float x) { return clamp(x, 0.0, 1.0); } vec2 saturate(vec2 x) { return clamp(x, 0.0, 1.0); } vec3 saturate(vec3 x) { return clamp(x, 0.0, 1.0); }
 '''
 old = head + noise + lava + ink + flow + 'struct V { vec2 uv; vec2 l; vec4 c; float high; };' + fire + 'void main() { o = frag(V(uv, a, c, high)); }'
@@ -31,6 +31,9 @@ if mode == 'hit':          # left the hit marks of main, right as now
 if mode == 'slash':          # swings and thrusts: right Slash.shader, left nothing
     s = read('Resources/Slash.shader'); s = glsl(s[s.index('// BEGIN PAINT'):s.index('// END PAINT')])
     new = head + noise + ink + s + 'void main() { o = Paint(uv, a.x, a.y, b.x, b.y, c.x, c.y, high); if (o.a < .004) discard; o = Shine(o.rgb, o.a); }'
+if mode == 'deluge':          # Lielle's ultimate: left Slash.shader, right Deluge.shader
+    def painted(f, call): s = read('Resources/' + f); return head + noise + ink + glsl(s[s.index('// BEGIN PAINT'):s.index('// END PAINT')]) + 'void main() { o = ' + call + '; if (o.a < .004) discard; o = Shine(o.rgb, o.a); }'
+    old, new = painted('Slash.shader', 'Paint(uv, a.x, a.y, b.x, b.y, c.x, c.y, high)'), painted('Deluge.shader', 'Paint(uv, a.x, a.y, b.x, b.y, c.x)')
 if mode == 'holy': old = new = lit          # her light, not fire
 if mode == 'live': old, new = new, live          # the live fire on the right
 if mode == 'fight': marks_ = read('HitShape.hlsl'); old, new = head + noise + ink + glsl(marks_[marks_.index('// One tongue'):]).replace('vec4 o = 0.0;', 'vec4 o = vec4(0.0);') + 'void main() { o = HitShape(uv, vec4(b.y, c.xyz), b.x, a.y, high); if (o.a < .004) discard; o = Shine(o.rgb, o.a); }', live          # the marks of the hits and the live fire, both in one picture
