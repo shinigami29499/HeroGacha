@@ -40,7 +40,7 @@ public class Arena : MonoBehaviour
         here = this; story = StoryRun.Number; Trial.Begin(); Voice.Begin();
         Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Formation.Load(); var stands = Trial.Field(Trial.Now); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : System.Array.ConvertAll(System.Array.FindAll(stands, j => j != null), j => j.Value); bool even = Playground.On || Mixed || Lins; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
         var slot = new int[team.Length]; field = even ? System.Array.ConvertAll(team, j => (Job?)j) : stands; for (int i = 0, s = 0; i < team.Length; i++, s++) { while (field[s] == null) s++; slot[i] = s; } laid = null;
-        for (int i = 0; i < team.Length; i++) count[Stands(slot[i])]++;
+        for (int i = 0; i < team.Length; i++) { count[Stands(slot[i])]++; if (team[i] == Job.Supporter) count[Stands(Formation.Mor)]++; }
         for (int i = 0; i < team.Length; i++)
         {
             int c = Stands(slot[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
@@ -49,14 +49,14 @@ public class Arena : MonoBehaviour
         // The second body of Evamor comes after everybody else, so the places of the others stay.
         for (int i = 0; i < team.Length; i++) if (team[i] == Job.Supporter && Hero.Team[i] is { half: Hero.Half.Eva } eva)
         {
-            var m = Instantiate(Of(Job.Ranger, Hero.Half.Mor), eva.transform.position + new Vector3(-1.1f, 0, .2f), eva.transform.rotation); m.name = "Mor"; eva.name = "Eva"; m.job = Job.Ranger; m.half = Hero.Half.Mor; m.Column = eva.Column; m.Slot = eva.Slot; m.home = eva.home + .5f; m.level = eva.level; m.stars = eva.stars; m.gameObject.SetActive(true); Hero.Pair(eva, m);
+            int c = Stands(Formation.Mor); var at = Formation.Spot(c, next[c]++, count[c], -1); var m = Instantiate(Of(Job.Ranger, Hero.Half.Mor), at, eva.transform.rotation); m.name = "Mor"; eva.name = "Eva"; m.job = Job.Ranger; m.half = Hero.Half.Mor; m.Column = c; m.Slot = eva.Slot; m.home = at.z + team.Length; m.level = eva.level; m.stars = eva.stars; m.gameObject.SetActive(true); Hero.Pair(eva, m);
         }
         if (Trial.Now.ready) Hero.Team[0].Begin_(); Fought = into = 0; Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
     }
 
     // Who stands on the field, by the places of the team, empty ones too, and the columns they have.
     static Job?[] field; static int[] laid; static int laidAt;
-    /// <summary>The column this place of the team on the field has between the rounds.</summary>
+    /// <summary>The column this place of the team on the field has between the rounds; Formation.Mor: that of the second sister.</summary>
     public static int Stands(int slot) { if (laid == null || laidAt != Formation.Stamp) { laid = Formation.Lay(field); laidAt = Formation.Stamp; } return laid[slot]; }
 
     static Hero healer, assassin, common, sister, other;
@@ -104,7 +104,7 @@ public class Arena : MonoBehaviour
                 FollowCam.Wide = .8f;                 // both teams are in the picture
                 if (sent < first && t >= sent * .07f)
                 {
-                    int c = Formation.Usual(Post(sent, Round, giant).job); var spot = Formation.Spot(c, next[c]++, count[c], 1); var f = Send(sent++, giant, new Vector3(Mathf.Min(spot.x + 6.5f - t * Foe.March, Fighter.Edge), 0, spot.z)); f.Spot = spot; f.Eager = true; giant = false; Coming--;
+                    int c = Formation.Usual(Post(sent, Round, giant).job); var spot = Formation.Spot(c, next[c]++, count[c], 1); var f = Send(sent++, giant, new Vector3(Mathf.Max(spot.x + 6.5f - t * Foe.March, spot.x), 0, spot.z)); f.Spot = spot; f.Eager = true; giant = false; Coming--;
                 }
                 yield return null;
             }
@@ -153,11 +153,8 @@ public class Arena : MonoBehaviour
     /// <summary>Somebody already stands before an enemy, because a check led her there: no more waiting.</summary>
     static bool Touching() { foreach (var f in Fighter.All) if (f is Foe && f.Alive) foreach (var h in Hero.Team) if (h.Alive && (h.transform.position - f.transform.position).sqrMagnitude < 4) return true; return false; }
 
-    /// <summary>Where the ones who follow later come in: outside the picture, from the side of the enemies. Only if the view stands so far there that no room is left, from the other side.</summary>
-    static Vector3 Outside(int i, bool behind = false)
-    {
-        float mid = FollowCam.Middle.x, off = 7.5f + i % 3, x = mid + off; if (behind) x = mid - off < -Fighter.Edge ? -Fighter.Edge : mid - off; else if (x > Fighter.Edge) x = mid + 7 < Fighter.Edge ? Fighter.Edge : mid - off; return new Vector3(x, 0, Rows[i % Rows.Length]);
-    }
+    /// <summary>Where the ones who follow later come in: beside the court, outside of what the camera shows by itself, from the side of the enemies; behind: from the side of the heroes.</summary>
+    static Vector3 Outside(int i, bool behind = false) => new((Fighter.Edge + 2 + i % 3) * (behind ? -1 : 1), 0, Rows[i % Rows.Length]);
 
     /// <summary>Seconds this field has been fought on, without the way in and the pauses between rounds.</summary>
     public static float Fought { get; private set; } static float whole, rest, plain_ = 1;          // whole: the health of all enemies of this round together, one plain enemy counts 1; rest: of those who have not come yet; plain_: the health of a plain one
@@ -184,7 +181,7 @@ public class Arena : MonoBehaviour
     Foe Send(int i, bool giant, Vector3 at)
     {
         var f = Instantiate(Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.Column = Formation.Usual(f.job); f.Passer = !giant && Trial.Now.through > 0 && i % 3 == 1;
-        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
+        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.Enter(); f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
     }
 
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>

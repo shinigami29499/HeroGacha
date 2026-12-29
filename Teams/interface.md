@@ -4,13 +4,27 @@
 
 Before that, held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · Interface lead · Orca"), since 29 December 2026, 08:45, from `local_e412d9c7-48c9-4f76-b998-13e12002f268` (Claude app), who had stopped after 1.26. Branch `claude/interface-lead-4`, folder `.claude/worktrees/interface-lead-4`, from `main` `c89938c1`.
 
+## The owner's UI samples (29 December 2026): the look wanted. Do not ask for them again
+
+All in `D:/AnimeArt/HeroGacha/work/ui/size-owner-2026-12-29/`. Our own design, nothing copied from the game in them. Sizes and the flat main button: `Teams/confirmed/owner-preferences.md`.
+
+| Picture | Wanted | Built |
+|---|---|---|
+| `czn-home.png` | least size of buttons and letters | part: letters 24, Back 80, main button in `7bf8135b`, not seen in Unity; round icon buttons and row text not gone through |
+| `czn-build-preset.png` | pages fill the screen | no |
+| `czn-details.png` | the hero detail page: heroes in a rail at the left, sections as a list, the hero large in the middle, a dense panel at the right with level, stats, skills and the two buttons below | no: our hero page has the art at the left and the rest at the right |
+| `czn-banners.png` | banners: wide rows with art and a short coloured title | no |
+| `czn-pregame.png` | the team screen before a fight: the team as tall cards, the fight's enemies and rewards at the right, one button to enter | no: Fight starts at once |
+
+The owner also said "hero art look stretched": `144ab970` holds `ce666f2d` (portraits keep 1336 x 1872, not scaled to a power of two), and the Unity turn ran on it.
+
 ## Unity turn finished, 29 December 2026, 22:10 (Claude lead): pass, with minor bugs
 
 - **Ship:** `144ab970` on `claude/interface-lead-5-dc7086` (= `e23b5b70`, the .meta files Unity made, and two mended checks). Later commits on this branch are not tested: do not take them with it.
 - **Ran in the visible editor:** simulator `build`, `progress`, `places`, `evamor`, `cues 6`, `yard 2` ok; "pages" at glass phone and glass wide, no WRONG; "bottom row" all ok (both of Evamor's squares for the sisters, the wolf and the angel); "music" alone all ok, no changed `.meta` in `Assets/Sounds`; "buttons and menus".
 - **Left from "buttons and menus" (minor):** "soft, help book to menu" changes 8.3 where 8 is allowed; "home" reports homenews over homestory and the playground reports playtab0/1 and 1/2 overlapping on two boards of "Everyone". The pictures show nothing on top of anything; most likely the checks, not proven (the run of 21:20 had neither). Celestia has no soft face: not judged, the calm face is shown.
 - **Not done:** Evamor's playground and one ordinary fight with her watched by eye (Fight lead); nothing tried on a phone.
-- Pictures and check output: `D:/AnimeArt/HeroGacha/interface/turn-2026-12-29-night/` (before: `interface/phone-pages/`).
+- Check output: `D:/AnimeArt/HeroGacha/interface/turn-2026-12-29-night/` (before pictures: `interface/phone-pages/`). Test frames removed by the owner's storage rule; a few for review are in the shared notes folder of the sessions, `interface-turn/`.
 - The main folder is back on `main` (`e1de17ff`), its uncommitted files as before; lock off; Unity left open.
 - **Next:** the owner's words of 21:14 to 21:25. A flat main button, letters at least 24, Back 80 units high: written and compiling outside Unity in the newest commit, not seen in Unity; needs a turn ("pages" in both shapes, "buttons and menus"). "Fill the screen" (large panels, no empty ground) is not begun.
 

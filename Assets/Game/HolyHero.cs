@@ -114,7 +114,7 @@ public partial class Hero
     // ---------------------------------------------------------------- Sanctuary
 
     /// <summary>The player touches a skill that does not trigger by itself: it comes at once, or as soon as she can within half a second.</summary>
-    public void AskSkill() { if (Healer && Alive && Wait <= 0) touched = .5f; }
+    public void AskSkill() { if (half != Half.None) { Ask(CallOwn); return; } if (Healer && Alive && Wait <= 0) touched = .5f; }
     /// <summary>She can use it: also while she walks or shoots, not while she is stunned, thrown down or casts her ultimate.</summary>
     bool Calling => Healer && Alive && Wait <= 0 && !Stunned && !Lying && !casting && Can(Kit.Active);
     /// <summary>For the checks: why it was used last, and how often for each reason.</summary>

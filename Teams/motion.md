@@ -54,6 +54,25 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **To do with the new base (Model lead, 29 December):** the build 2 numbers in `Builds.cs`/`Joints.cs` need Shoulder 1.06 (was .92). It concerns Lin and the sisters, not Celestia. Those numbers are not on this branch; add it where they are, together with the new bodies.
 
+## Handover, 29 December 2026, late evening: start here
+
+Everything is on `claude/motion-lin`, committed and pushed. It holds Motion's `34e86a26`, the Fight lead's `84c69e55` and the angel's poses (`claude/motion-angel`). Game, editor and simulator compile. **Nothing on it has been seen in Unity.**
+
+**Done and checked in the simulator:**
+
+- **Walk and run** (the critique): everybody now leans against the camera's slant while standing, walking and running (`Fighter.Stage`, `HealerFighter.Upright`), so nobody looks as if falling over near the edge of the screen. The hips lean less than the chest, the shoulders and arms swing more (`Runner.cs`). Film for the owner, before and after: `D:/AnimeArt/HeroGacha/work/motion/walk-2026-12-29/walk-before-after.mp4`. The Unquiet were drawn running as well (`run.sh foes <bin> <out> do=run see=game`) and keep their outline.
+- **Lin's fists** (`Fist.cs`): drawn close in the stance, facing both ways. The fingers are closed and no thumb sticks out. Not looked at yet: Attack 1 and victory, and the thumb from below.
+- **The angel's skill "At Your Side"**: `Rallies_` uses the poses "shelter" and "taunt". Barrier and call come at the same moments as before. Drawn facing right and looked at; `spirit "great two"` is ok for spear and bow. For the Fight lead: `ed7f3098` on `claude/motion-angel` is that change alone, on top of `84c69e55`.
+
+**For the Release and Model leads:** Lin's new body (`13aea0ea` on `claude/model-ready`) needs this branch. The remark "not compiled" about it is out of date.
+
+**Open faults in the checks:**
+
+- `guard`: Lin's Attack 2 facing right, the rear fist is .20 beside the middle of the face. `lielle`: "after the ultimate she stays with it", 16 of 18. Both were ok on this branch before `84c69e55` was joined, and both already show on `claude/motion-angel`, which differs from the Fight lead's branch only in the angel's skill. So they came with that merge; the cause has not been looked for.
+- `straight 0 2 mixed`: the chests of the Knight and of the Mage lean 3.2 and 3.3 degrees while standing, limit 3. Before the merge it was Lielle's head with 3.2.
+
+**Next:** judge the films of the shared Unity turn; then the redesign of Lin's motions on her new body, stance first (`bash Logs/film/lin_all.sh` is a scratch script of this worktree: a page of every motion). Celestia waits for her new body.
+
 ## For the shared Unity turn (29 December 2026, 23:30)
 
 The Release lead runs one Unity turn for all teams. Our part is this branch: the crushing blow, the victory poses, Fight's end-of-fight hold and camera, Celestia's closed robe in falls, Lin's stance. `98cfce4b` is taken back. Game, editor and simulator code compile. Clean: `blow 3`, `chin`, `straight 0 2 lin`, `guard`, `light 0 8`, `play 0 2 mixed`, `skirt` and `robe` with `celeste.bin`, `staff`. `twins 3 60` and `fights 0 2 mixed` ran to the end. **Correction:** the earlier word that `play` and `light` were clean was wrong. They had been called without their numbers and crashed at once; `run.sh` ends with 0 even then, so look for "Unhandled exception" as well as "WRONG".
@@ -68,9 +87,9 @@ Must not go in: `claude/motion-lin` (Lin's fists, not compiled) and Celestia's c
 
 **Branches.** `claude/motion-lead-5-a86726` at `fb9b561c` is the commit for the Unity turn. Everything new for Lin goes on `claude/motion-lin`.
 
-**Lin's fist** (owner's picture of a thumb sticking out, passed on by the Model lead, `work/handover/owner-face-2026-12-29/9.png`): until now her fingers came from the recordings alone. `Fist.cs` on `claude/motion-lin` closes both hands in code, the thumb across the bent fingers, for Lin only (`Poser.Bare`). Written, not compiled and not drawn. To check: a close-up of both fists in the stance, Attack 1 and victory, and that no fingertip goes through the palm.
+**Lin's fist** (owner's picture of a thumb sticking out, passed on by the Model lead, `work/handover/owner-face-2026-12-29/9.png`): until now her fingers came from the recordings alone. `Fist.cs` on `claude/motion-lin` closes both hands in code, the thumb across the bent fingers, for Lin only (`Poser.Bare`). Compiled, and drawn in the stance (see the handover above). To check: a close-up of both fists in the stance, Attack 1 and victory, and that no fingertip goes through the palm.
 
-**Celestia's short dress** (coming from the Model lead: one `Cloth_Skirt` ring of 10 chains with 4 bones, no cape, sleeve or tassel bones). The game knew her body by its cape bones; without them she would have lost the staff grip and her own moves. On `claude/motion-lin` it now goes by the bone `Staff`, and her free hand gathers a robe only where there is one. This has to go into the game together with that body. Not compiled.
+**Celestia's short dress** (coming from the Model lead: one `Cloth_Skirt` ring of 10 chains with 4 bones, no cape, sleeve or tassel bones). The game knew her body by its cape bones; without them she would have lost the staff grip and her own moves. On `claude/motion-lin` it now goes by the bone `Staff`, and her free hand gathers a robe only where there is one. This has to go into the game together with that body. Compiled.
 
 **The critique of the walk** (another model's words, shared by the owner, passed on by the coordinator on 29 December 2026; `D:/AnimeArt/HeroGacha/work/motion/critique-2026-12-29/unquiet-walk.png`). It is advice, not an order.
 

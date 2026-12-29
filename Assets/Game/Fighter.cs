@@ -22,7 +22,12 @@ public struct Defence
 public partial class Fighter : MonoBehaviour
 {
     public static readonly List<Fighter> All = new();
-    public const float Edge = 14, Front_ = -2.3f, Back = 2.9f;            // the court: this far to each side, to us and away from us
+    public const float Edge = 6, Front_ = -2.3f, Back = 2.9f;            // the court: this far to each side, to us and away from us. Narrow, so that the whole of it is seen within 1.25 pictures (owner, 29 December 2026); CourtView.cs counts with it
+    /// <summary>How far to each side this one may be right now: the edge of the court, or for an enemy who is still on the way in the place it has reached. Nobody goes out again.</summary>
+    public float Bound => Mathf.Max(Edge, outside); protected float outside;
+    /// <summary>On the way in, not on the court yet: nobody can choose it as a target, and it does nothing but come.</summary>
+    public bool Outside_ => Mathf.Abs(transform.position.x) > Edge + .1f;
+    Vector3 Kept(Vector3 at) { var on = new Vector3(Mathf.Clamp(at.x, -Bound, Bound), at.y, Mathf.Clamp(at.z, Front_, Back)); outside = Mathf.Min(outside, Mathf.Abs(on.x)); return on; }
 
     public MoveSet set;
     public float maxHealth = 100;
@@ -421,7 +426,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>How the upper body is held over a walk or a run: everybody moves by the common walk and run, arms swinging (owner, 28 December 2026: "Walk and run motion of lin shouldnt have her hand raise guard"); only a knight keeps the shield before it as far as it is up.</summary>
     Pose Carry(Pose run) => Guarded <= 0 ? Boxes ? Bent(run) : Carries(run) : Overlay(run, Poses.ShieldBlocked(run), Guarded, false);
     /// <summary>Lin runs with a rounded back, bent forward like a boxer on the way in; her arms swing (the line above).</summary>
-    static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 1.5f; p.chest += 5; return p; }
+    static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 2; p.chest += 5; return p; }
     /// <summary>Arms, chest and, standing, the turn of the shoulders of the stance over whatever the body does; legs and hips stay.</summary>
     static Pose Overlay(Pose under, Pose stance, float part, bool standing)
     {
@@ -987,7 +992,7 @@ public partial class Fighter : MonoBehaviour
         bool ousted = Expelled = Ousted(dt, out var off); if (ousted) firm = false;          // out of a dome goes everybody, also who stands firm
         var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; if (ousted) { go = off; walk = stroll = Vector3.zero; if (move == null && stun <= 0) { free = false; body.speed = 1; } } else if (Alive) go = Outside(go, dt, move == null && walk.magnitude > Stride + .01f); if (borne && !ousted && Alive) { go = Outside(ride, dt, true); firm = false; stroll = Vector3.zero; } Going = ousted ? off : walk + apart; Nudged = Alive && !ousted && !borne ? apart : Vector3.zero;
         walker.Move((go + Vector3.up * fall) * dt);
-        var at = transform.position; transform.position = firm ? new Vector3(spot.x, at.y, spot.z) : new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back));
+        var at = transform.position; transform.position = firm ? new Vector3(spot.x, at.y, spot.z) : Kept(at);
         return free;
     }
 
@@ -1053,7 +1058,7 @@ public partial class Fighter : MonoBehaviour
     }
 
     /// <summary>Moves over the floor and stays on the court.</summary>
-    protected void Drift(Vector3 way, float dt) { walker.Move(way * dt); var at = transform.position; transform.position = new Vector3(Mathf.Clamp(at.x, -Edge, Edge), at.y, Mathf.Clamp(at.z, Front_, Back)); }
+    protected void Drift(Vector3 way, float dt) { walker.Move(way * dt); transform.position = Kept(transform.position); }
 
     /// <summary>A flying body knocks over friends it meets and loses speed.</summary>
     void Bowl()
@@ -1133,12 +1138,12 @@ public partial class Fighter : MonoBehaviour
     protected bool Lock(float far, float enter, float leave) => locked = far < (locked ? leave : enter);
 
     /// <summary>Would this way soon end at the edge of the court? way: length 1.</summary>
-    protected bool Outward(Vector3 way) { var at = transform.position; return at.z > Back - .3f && way.z > .2f || at.z < Front_ + .3f && way.z < -.2f || at.x > Edge - .3f && way.x > .2f || at.x < -Edge + .3f && way.x < -.2f; }
+    protected bool Outward(Vector3 way) { var at = transform.position; return at.z > Back - .3f && way.z > .2f || at.z < Front_ + .3f && way.z < -.2f || at.x > Bound - .3f && way.x > .2f || at.x < -Bound + .3f && way.x < -.2f; }
 
     /// <summary>Nobody walks against the edge of the court: only the part along it is left.</summary>
     protected Vector3 Kerb(Vector3 v)
     {
-        var at = transform.position; if (at.z > Back - .05f && v.z > 0 || at.z < Front_ + .05f && v.z < 0) v.z = 0; if (at.x > Edge - .05f && v.x > 0 || at.x < -Edge + .05f && v.x < 0) v.x = 0; return v;
+        var at = transform.position; if (at.z > Back - .05f && v.z > 0 || at.z < Front_ + .05f && v.z < 0) v.z = 0; if (at.x > Bound - .05f && v.x > 0 || at.x < -Bound + .05f && v.x < 0) v.x = 0; return v;
     }
 
     /// <summary>The way to run to the goal, around whoever stands in between; otherwise the others would hold the runner back on the spot. to: the way to the goal.</summary>

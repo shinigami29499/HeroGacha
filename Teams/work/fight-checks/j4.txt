@@ -1,0 +1,4 @@
+ev4 | COLS=1,1,1,2,3 TEAM=Warrior,Warrior,Warrior,Supporter,Healer | 4 | auto | 5 | 1 | 64
+ev4 | COLS=1,1,1,2,3 TEAM=Warrior,Warrior,Warrior,Supporter,Healer | 7 | auto | 8 | 1 | 64
+lins | COLS=1,1,1,2,3 TEAM=Warrior,Warrior,Warrior,Warrior,Healer | 4 | auto | 5 | 33 | 32
+lins | COLS=1,1,1,2,3 TEAM=Warrior,Warrior,Warrior,Warrior,Healer | 7 | auto | 8 | 33 | 32

@@ -13,10 +13,10 @@ public class Exhibit : MonoBehaviour
     public const float Rate = 30;
 
     /// <summary>One hero at this place of the world. Evamor is one object with both sisters under it. Null while no fight is loaded, because the bodies come from there.</summary>
-    public static Exhibit Make(Job job, Vector3 at)
+    public static Exhibit Make(Job job, Vector3 at, Hero.Half half = Hero.Half.None)          // half: only this sister of Evamor
     {
         var root = new GameObject("Exhibit " + job); root.SetActive(false); root.transform.position = at; var e = root.AddComponent<Exhibit>(); e.Job = job;
-        bool two = job == Job.Supporter && Hero.OwnBodies; bool made = two ? e.Add(job, Hero.Half.Eva, new Vector3(.36f, 0, -.10f)) && e.Add(job, Hero.Half.Mor, new Vector3(-.36f, 0, .20f)) : e.Add(job, Hero.Half.None, Vector3.zero);
+        bool two = job == Job.Supporter && half == Hero.Half.None && Hero.OwnBodies; bool made = two ? e.Add(job, Hero.Half.Eva, new Vector3(.36f, 0, -.10f)) && e.Add(job, Hero.Half.Mor, new Vector3(-.36f, 0, .20f)) : e.Add(job, half, Vector3.zero);
         if (!made) { DestroyImmediate(root); return null; }
         root.SetActive(true); return e;
     }
