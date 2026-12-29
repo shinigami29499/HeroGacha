@@ -22,6 +22,7 @@ public static class Trial
         public bool eater;                        // the giant has swallowed a light for every crushing blow that nobody stopped, and grows with it
         public int watch;                         // this round opens with a squad of the Bright Guard (FoeWatch.cs); 0: none. The endless fight has its own beat (Arena)
         public int watchMany = 8;                 // how many the squad of that round has
+        public bool watchGold;                    // the squad is of the golden kingdom
     }
 
     static readonly Rule Endless = new() { crushFrom = 3 }, Quiet = new();

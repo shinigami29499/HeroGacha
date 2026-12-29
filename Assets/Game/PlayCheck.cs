@@ -52,7 +52,7 @@ public static class PlayCheck
     static void Board(StringWriter log, string who, List<Playground.Act> acts, string[][] want)
     {
         var should = new List<string>(); foreach (var block in want) { var place = block[0].Split('/'); for (int i = 1; i < block.Length; i++) { if (want == Celestia && !Celeste.Staff && block[i] is ("Staff push" or "Walk")) continue; var part = block[i].Split('='); should.Add($"{(block[0] == "Skills" ? "Skills" : "Moves")}|{place[0]}|{(place.Length > 1 ? place[1] : "")}|{part[0]}|{part[part.Length - 1]}"); } }
-        foreach (var d in new[] { "One|1", "Three|3", "Eight|8", "Bright Guard|Bright Guard", "Stand still|Stand still", "Fight back|Fight back" }) should.Add($"Dummies|||{d}");
+        foreach (var d in new[] { "One|1", "Three|3", "Eight|8", "Bright Guard|Bright Guard", Foe.Golds ? "Golden Guard|Golden Guard" : "", "Stand still|Stand still", "Fight back|Fight back" }) if (d != "") should.Add($"Dummies|||{d}");
         var has = acts.ConvertAll(a => $"{a.group}|{a.tab}|{a.head}|{a.name}|{a.Label}");
         for (int i = 0; i < Mathf.Max(should.Count, has.Count); i++) { string s = i < should.Count ? should[i] : "nothing", h = i < has.Count ? has[i] : "nothing"; if (s != h) { log.WriteLine($"playground, {who}: button {i} is \"{h}\", should be \"{s}\" WRONG"); return; } }
         log.WriteLine($"playground, {who}: {has.Count} buttons as listed ok");

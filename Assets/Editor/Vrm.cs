@@ -118,6 +118,8 @@ public static class Vrm
         m.SetFloat("_Cutoff", ink || iris ? .35f : .5f); m.SetFloat("_Line", Is("_Face_00_SKIN") ? .8f : face ? 0 : hair ? 1.15f : 1); m.SetFloat("_Face", face ? 1 : 0);
         // The Unquiet wear painted colours, not the dark look with cracks. Their one light is the brightest spot: _Lamp makes it glow (Toon.shader, VFX lead), the rim stays below it.
         if (Is("_Unquiet_")) { m.SetFloat("_Void", 0); m.SetFloat("_Eye", 0); m.SetFloat("_Painted", 1); m.SetColor("_Tint", Color.white); m.SetColor("_Shade", new Color(.55f, .52f, .7f)); m.SetColor("_Rim", new Color(.12f, .8f, .72f, .25f)); m.SetFloat("_Face", 0); m.SetFloat("_Line", 1); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", 1); if (Of != null && Of.EndsWith("/eater") && m.HasProperty("_Lamps")) m.SetFloat("_Lamps", 1); }
+        // The soldiers of the golden kingdom, people as well: warm shades and a warm pale edge.
+        if (Is("_Unquiet_") && Of != null && Regex.IsMatch(Of, "/gold[a-z]+$")) { m.SetColor("_Shade", new Color(.72f, .52f, .46f)); m.SetColor("_Rim", new Color(1, .95f, .82f, .34f)); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", 0); }
         // The soldiers of the silver kingdom are people in armour: no light in the slit of the helmet, silver with cool shades, and a pale edge instead of the green one.
         if (Is("_Unquiet_") && Of != null && Regex.IsMatch(Of, "/(soldier|spearman|captain)$")) { m.SetColor("_Shade", new Color(.50f, .57f, .80f)); m.SetColor("_Rim", new Color(.86f, .94f, 1, .38f)); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", 0); }
     }

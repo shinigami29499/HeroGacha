@@ -9,6 +9,19 @@ public partial class Foe
     /// <summary>Squads come, in the endless fight and in the chapters that name a round for them. False: only for checks that compare with the fight without them.</summary>
     public static bool Watches = true;
 
+    /// <summary>The soldiers of the golden kingdom (Design/ENEMIES.md) take turns with the silver ones. False until their bodies are built: then only checks bring them.</summary>
+    public static bool Golds;
+    /// <summary>Which squads of the endless fight are golden: 1 the second, fourth and so on; a check may put 0, then the first.</summary>
+    public static int GoldTurn = 1;
+    /// <summary>One of the golden kingdom. They fight by the same line, and with more discipline: all spears strike together on the captain's sign, a torn wall closes sooner, and when the captain falls they go on, harder and with less care for themselves.</summary>
+    public bool Golden => kind != null && kind.StartsWith("gold");
+    public const float VolleyEvery = 2.7f, VolleyAt = .5f, TornGold = 1;          // seconds from one sign to the next, from the sign to the spears; seconds a torn golden wall stays open
+    public const int WallGold = 4, OrderDefense = 3;          // defense of a golden wall and of a golden captain's bonus
+    public const int ZealAttack = 4, ZealDefense = -3;          // golden soldiers whose captain has fallen, for the rest of the fight
+    static float Since => Time.time - marchedAt; static int beat;          // seconds since the line began to march; how many signs the spears have had
+    /// <summary>In this picture the spears strike: the golden captain gave the sign, and nobody has dazed him or brought him down.</summary>
+    static bool volley;
+
     /// <summary>First round with a squad, and one every so many rounds after it; how many come early and later on.</summary>
     public const int WatchFrom = 4, WatchEvery = 5, WatchFew = 8, WatchAll = 10;
     const float Beside = .95f, Behind = 1.05f, Last = 2.3f, Pace_ = 1.5f, Halt_ = 1.4f;          // metres from shield to shield, from the shields to the spears and to the captain; metres a second the line walks; metres before the nearest hero where it stands
@@ -19,7 +32,9 @@ public partial class Foe
     /// <summary>What number i of a squad of so many is: half of them shields, the last one the captain, the others spears.</summary>
     public static Watch PostOf(int i, int many) => i >= many ? Watch.None : i == many - 1 ? Watch.Captain : i < many / 2 ? Watch.Guard : Watch.Spear;
     /// <summary>The body that belongs to it.</summary>
-    public static string Dress(Watch w) => w switch { Watch.Guard => "soldier", Watch.Spear => "spearman", _ => "captain" };
+    public static string Dress(Watch w, bool gold = false) => w switch { Watch.Guard => gold ? "goldguard" : "soldier", Watch.Spear => gold ? "goldspear" : "spearman", _ => gold ? "goldcaptain" : "captain" };
+    /// <summary>What a body is by its kind.</summary>
+    public static Watch RankOf(string kind) => kind switch { "soldier" or "goldguard" => Watch.Guard, "spearman" or "goldspear" => Watch.Spear, "captain" or "goldcaptain" => Watch.Captain, _ => Watch.None };
     public static float Worth(Watch w) => w switch { Watch.Guard => .8f, Watch.Spear => .5f, Watch.Captain => 1.1f, _ => 1 };
     /// <summary>Where number i of a squad of so many stands in the playground, before the fight moves the line.</summary>
     public static Vector3 Parade(int i, int many) { int half = many / 2; return PostOf(i, many) switch { Watch.Guard => new(1.5f, 0, .3f + (i - (half - 1) / 2f) * Beside), Watch.Spear => new(1.5f + Behind, 0, .3f + (i - half - (many - half - 2) / 2f) * Beside * 1.1f), _ => new(1.5f + Last, 0, .3f) }; }
@@ -36,7 +51,7 @@ public partial class Foe
         if (lineAt == Time.frameCount) return; lineAt = Time.frameCount; bool was = marching; shields.Clear(); spears.Clear(); captain = null;
         foreach (var f in All) if (f is Foe { Alive: true } o) { if (o.post == Watch.Guard) shields.Add(o); else if (o.post == Watch.Spear) spears.Add(o); else if (o.post == Watch.Captain) captain = o; }
         marching = captain && shields.Count > 1 && Arena.Fighting; if (!marching) return;
-        shields.Sort(deep); spears.Sort(deep); float near = 1e9f, middle = 0; foreach (var o in shields) middle += o.transform.position.x / shields.Count; if (!was) { line = middle; marchedAt = Time.time; }
+        shields.Sort(deep); spears.Sort(deep); float near = 1e9f, middle = 0; foreach (var o in shields) middle += o.transform.position.x / shields.Count; if (!was) { line = middle; marchedAt = Time.time; beat = -1; } int now = Mathf.FloorToInt((Since - VolleyAt) / VolleyEvery); volley = captain.Golden && now > beat && !captain.Stunned && !captain.Lying; beat = now;
         foreach (var h in Hero.Team) if (h.Alive && h.transform.position.x < line + .5f) near = Mathf.Min(near, line - h.transform.position.x);          // the line looks to the heroes' side; whoever has got behind it is for the captain and the spears
         if (near > 1e8f) near = 0; line = Mathf.Clamp(line - Mathf.Clamp(near - Halt_, -1, 1) * Pace_ * Time.deltaTime, -Edge + 3, Edge - 3);
     }
@@ -53,12 +68,13 @@ public partial class Foe
     bool Drill_()
     {
         if (post == Watch.None) return false; float dt = Time.deltaTime; March_(); open_ -= dt;
-        if (post == Watch.Captain) foreach (var f in All) if (f is Foe { Alive: true } o && o.post != Watch.None && Flat(o.transform.position - transform.position).magnitude < BonusWide) { o.Grant(Source.Captain, this, Trait.Attack, BonusAttack, .3f); o.Grant(Source.Captain, this, Trait.Defense, BonusDefense, .3f); }
+        if (post == Watch.Captain) foreach (var f in All) if (f is Foe { Alive: true } o && o.post != Watch.None && Flat(o.transform.position - transform.position).magnitude < BonusWide) { o.Grant(Source.Captain, this, Trait.Attack, BonusAttack, .3f); o.Grant(Source.Captain, this, Trait.Defense, Golden ? OrderDefense : BonusDefense, .3f); }
         if (post == Watch.Guard) Wall_();
         if (!marching || Stunned) return false;
         var to = Slot() - Flat(transform.position); Hero hero = null; float far = 1e9f; foreach (var h in Hero.Team) if (h.Alive) { float d = Flat(h.transform.position - transform.position).magnitude; if (d < far) { far = d; hero = h; } } if (!hero) return false;
         prey = hero; locked = outer = false; var walk = move == null && !Firm ? Vector3.ClampMagnitude(to * 4, to.magnitude > 1.5f ? March : 2.2f) : Vector3.zero; bool runs = walk.magnitude > 2.4f; var way = Flat(hero.transform.position - transform.position);
         if (move == null) { if (runs) Head(walk); else Face(far < SpearFar + 1 ? way : Vector3.left); } if (!Tick(walk)) return true; wait -= dt;
+        if (Golden && post == Watch.Spear) { if (volley && move == null && to.magnitude < 1 && far < SpearFar + .3f) { Thrust_(hero, far); return true; } Play(runs ? "run" : "idle", .15f); return true; }          // together, on the sign
         if (wait <= 0 && move == null && to.magnitude < 1 && far < (post == Watch.Spear ? SpearFar + .3f : 2.1f)) { wait = Random.Range(.8f, 1.7f); Thrust_(hero, far); return true; }
         Play(runs ? "run" : "idle", .15f); return true;
     }
@@ -66,9 +82,9 @@ public partial class Foe
     /// <summary>Shield beside shield: each one is harder to hurt. Whoever is dazed or knocked off its feet tears the wall, for its neighbours too; a light stun or a push only takes itself out of it.</summary>
     void Wall_()
     {
-        if (marching && (Stunned || Flat(Slot() - transform.position).magnitude > 1.2f)) { open_ = Mathf.Max(open_, .1f); if (Dizzy || Lying) foreach (var o in shields) if (o != this && Next(o)) o.open_ = Torn; }
+        if (marching && (Stunned || Flat(Slot() - transform.position).magnitude > 1.2f)) { open_ = Mathf.Max(open_, .1f); if (Dizzy || Lying) foreach (var o in shields) if (o != this && Next(o)) o.open_ = Golden ? TornGold : Torn; }
         bool beside = false; if (marching && open_ <= 0) foreach (var o in shields) beside |= o != this && o.open_ <= 0 && Next(o);
-        Grant(Source.ShieldWall, this, Trait.Defense, beside ? WallStacks : 0, .3f);
+        Grant(Source.ShieldWall, this, Trait.Defense, beside ? Golden ? WallGold : WallStacks : 0, .3f);
     }
     bool Next(Foe o) => Flat(o.transform.position - transform.position).magnitude < WallWide;
 
@@ -80,12 +96,13 @@ public partial class Foe
         s.step = Mathf.Clamp(far - Reach(s) - .22f, 0, .35f); Begin(s);
     }
 
-    /// <summary>The captain has fallen: his soldiers do not know what to do for a moment, and without him they strike weaker and stand less firm until the end.</summary>
+    /// <summary>The captain has fallen. The golden ones fight on for what they believe in. The silver ones do not know what to do for a moment, and without him they strike weaker and stand less firm until the end.</summary>
     void Leaderless()
     {
         if (post != Watch.Captain) return;
         foreach (var f in All) if (f is Foe { Alive: true } o && o != this && o.post != Watch.None)
         {
+            if (o.Golden) { o.Grant(Source.Captain, this, Trait.Attack, ZealAttack, 999); o.Grant(Source.Captain, this, Trait.Defense, ZealDefense, 999); continue; }
             o.Grant(Source.Captain, this, Trait.Attack, LostAttack, 999); o.Grant(Source.Captain, this, Trait.Defense, LostDefense, 999);
             if (Flat(o.transform.position - transform.position).magnitude < BonusWide) o.Stagger(Vector3.zero, Defence.Held);
         }

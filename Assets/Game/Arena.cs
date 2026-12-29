@@ -31,6 +31,8 @@ public class Arena : MonoBehaviour
         var rule = Trial.Now; if (!Foe.Watches || rule.plain) return 0; if (rule.watch > 0) return round == rule.watch ? rule.watchMany : 0;
         return rule != Trial.Free || round < Foe.WatchFrom || (round - Foe.WatchFrom) % Foe.WatchEvery != 0 ? 0 : round < Foe.WatchFrom + Foe.WatchEvery ? Foe.WatchFew : Foe.WatchAll;
     }
+    /// <summary>The squad of this round is of the golden kingdom: in a story fight as the chapter says, in the endless fight every second one.</summary>
+    static bool Gold(int round) { var rule = Trial.Now; return rule.watch > 0 ? rule.watchGold : Foe.Golds && (round - Foe.WatchFrom) / Foe.WatchEvery % 2 == Foe.GoldTurn; }
     static Foe.Watch Watch_(int i, int round) => Foe.PostOf(i, Squad(round));
     /// <summary>The column in which number i comes in.</summary>
     static int Row(int i, bool giant) => Watch_(i, Round) switch { Foe.Watch.Guard => 1, Foe.Watch.Spear => 2, Foe.Watch.Captain => 3, _ => Formation.Usual(Post(i, Round, giant).job) };
@@ -187,21 +189,21 @@ public class Arena : MonoBehaviour
     }
     /// <summary>stand: the kind whose body is worn while this one is not built.</summary>
     Foe Body(string kind, string stand = null) { if (!bodies.TryGetValue(kind, out var b) || !b) bodies[kind] = b = Resources.Load<Foe>("Unquiet " + kind); return b ? b : stand != null ? Body(stand) : foe; }
-    /// <summary>The bodies of the Bright Guard; while one is missing, the Unquiet of the same class stands in.</summary>
-    Foe Soldier(Foe.Watch post) => post switch { Foe.Watch.Guard => Body("soldier", "shield"), Foe.Watch.Spear => Body("spearman", "fighter"), _ => Body("captain", "fighter") };
+    /// <summary>The bodies of the soldiers; while one is missing, the silver one stands in for the golden one and the Unquiet of the same class for the silver one.</summary>
+    Foe Soldier(Foe.Watch post, bool gold) { string own = Foe.Dress(post), stand = post == Foe.Watch.Guard ? "shield" : "fighter"; if (!gold) return Body(own, stand); string of = Foe.Dress(post, true); var b = Body(of); return b != foe ? b : Body(own, stand); }
     /// <summary>Only for films: the body the dummies of the playground wear (Foe.kind); null: the dark one.</summary>
     public static string Worn;
 
     Foe Send(int i, bool giant, Vector3 at)
     {
-        var f = Instantiate(!giant && Watch_(i, Round) is var w and not Foe.Watch.None ? Soldier(w) : Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.post = giant ? Foe.Watch.None : Watch_(i, Round); if (f.post != Foe.Watch.None && f.kind == "") f.kind = Foe.Dress(f.post); f.Column = Row(i, giant); f.Passer = !giant && Trial.Now.through > 0 && i % 3 == 1;
+        var f = Instantiate(!giant && Watch_(i, Round) is var w and not Foe.Watch.None ? Soldier(w, Gold(Round)) : Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.post = giant ? Foe.Watch.None : Watch_(i, Round); if (f.post != Foe.Watch.None) f.kind = Foe.Dress(f.post, Gold(Round)); f.Column = Row(i, giant); f.Passer = !giant && Trial.Now.through > 0 && i % 3 == 1;
         f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.Enter(); f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
     }
 
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>
-    public Foe Dummy(Vector3 at, Foe.Watch post = Foe.Watch.None)
+    public Foe Dummy(Vector3 at, Foe.Watch post = Foe.Watch.None, bool gold = false)
     {
-        var f = Instantiate(post != Foe.Watch.None ? Soldier(post) : Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = post == Foe.Watch.Guard ? Job.Knight : Job.Warrior; f.post = post; if (post != Foe.Watch.None && f.kind == "") f.kind = Foe.Dress(post); f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
+        var f = Instantiate(post != Foe.Watch.None ? Soldier(post, gold) : Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = post == Foe.Watch.Guard ? Job.Knight : Job.Warrior; f.post = post; if (post != Foe.Watch.None) f.kind = Foe.Dress(post, gold); f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
     }
 
     public static void Restart() { Hud.Part(); Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }

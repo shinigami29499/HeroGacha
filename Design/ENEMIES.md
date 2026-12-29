@@ -20,6 +20,20 @@ The silver soldiers (owner, 29 December 2026: "The silver soldiers: put in game 
 
 **In numbers** (simulator, 30 December 2026). Round 4 of the endless fight, 54 fights each way, all won: the squad takes about as long as the usual round and costs a little less health, and much less when the captain is tapped. A whole endless fight on AUTO ends after 9.1 rounds with squads and 9.6 without (32 fights each). With 4 attack stacks for the captain it was 8.7.
 
+## The golden soldiers
+
+Owner, 30 December 2026: "i need golden kingdom soldier", "gold -> more discliper -> ready to die for faith". Sheet and parts: `Design/GOLDEN-SOLDIERS.md`. Their names, their side and their places are for the story to say; until then they are only the golden soldiers. Living people, beaten and never killed, like the Bright Guard.
+
+They are the same squad of three ranks with the same line, wall and numbers (`FoeWatch.cs`), and three things are different, because they are more disciplined:
+
+- **The volley.** The captain gives a sign every 2.7 seconds, and half a second later all spears strike together. A captain who is stunned or down gives no sign, and then no spear strikes.
+- **The order.** Their wall gives 4 stacks of defense (silver 3) and their captain 3 (silver 2), and a torn wall closes after 1 second (silver 2).
+- **The faith.** When their captain falls nobody is stunned and nobody loses heart: for the rest of the fight each has 4 stacks more attack and 3 less defense. So the silver captain is beaten first, the golden one last.
+
+In the simulator (20 fights, round 4, eight soldiers): 20.3 s and 208 damage taken on AUTO, 18.1 s and 251 with the captain tapped first; the silver ones 18.5 s and about 215, and 18.2 s and about 175.
+
+In the endless fight they take turns with the silver ones: every second squad is golden. In a story fight `Trial.Rule.watchGold` picks them. `Foe.Golds` is false until their bodies are built; the code already knows the kinds `goldguard`, `goldspear` and `goldcaptain`.
+
 ## The beasts
 
 | Who | Health, damage | What is special | What it asks of the player |

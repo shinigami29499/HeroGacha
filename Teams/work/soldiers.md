@@ -20,3 +20,10 @@
 - **To look at first in Unity:** the dropped weapon and the silver trail (neither can be seen in the simulator), sounds, lying and getting up, the word on the button, ten soldiers on the clock (if they cost more than 1 ms on the PC: four shields, three spears and the captain).
 - **After READY** (coordinator, 30 December 2026): the golden soldiers, once the Design lead has sent the sheet. The twelve story chapters belong to Story lead 2, not to us. For them: `Foe.Flee_` (`Soldiers.cs`) is how a beaten soldier runs off the court; `Trial.Rule.watch` names the round of the squad and `watchMany` its size; a chapter of soldiers alone, or one won by lasting or getting through, still needs a rule.
 - **Next step:** step 9
+
+## The golden soldiers
+
+- **Task:** the owner: "i need golden kingdom soldier. design it."; the Soldiers lead puts them in the game. Branch `claude/golden-guard`, on top of `claude/bright-guard`, so that the silver ones can be delivered first and alone.
+- **Done:** rules, playground button and simulator check (`GOLD=1 bash Tools/sim/run.sh squad 5 0`; all in `Design/ENEMIES.md`, "The golden soldiers"). `GOLD=1 ... play 0 1 all`: 0 WRONG. Parts of five fights from seeds 5, 10 and 15 all ok; from seed 0 "side by side" 71 % where the limit is 75 %, over all twenty 81 %.
+- **Waiting for:** the bodies (Model lead: folders `Assets/Unquiet/goldguard`, `goldspear`, `goldcaptain`; asked on 30 December); names, side and places (Story lead 2, asked); then the word on the button from the UI writer lead ("Golden Guard" is only a stand-in).
+- **When the bodies are there:** draw the moves with them (tower shield against the legs in the crouch, mace, pennant), set `Foe.Golds = true`, build in Unity ("Held: ... ok" for each), film, `perf crowd squad10`.
