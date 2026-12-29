@@ -60,6 +60,14 @@ The owner asked for effects that are "more clear, beautifully". All 38 effects w
 
 The blows were late (up to 80 ms to their strongest point) and dull. Each now begins with a short first instant of its own, worked out by the script. The great blows and the enemies that fall got more clearness for small speakers. New cuts: `Press-1`, `Press-2`, `Evade-4`, `FoeHit-4`, `FoeHit-5`, `LinKick-1`, `CrushLands-1`. The bells are recorded ones now. `Victory` rises through the first notes of the home theme, `Defeat` goes down through them. Clip, old then new: `D:/AnimeArt/HeroGacha/listen/effects-old-then-new-2026-12-29.mp4`. The owner has not judged it yet.
 
+## For the recruiting scene, 29 December 2026
+
+Six sounds, `DrawWait` to `DrawCard`. Recorded hand chime, harp, violins and cellos (VCSL and VSCO 2 CE, CC0), and from the Sonniss bundle a page turn (PAPRHndl_Large Book Squeak Page Turn_ 01_MWSFX_CDAP), reversed glass, a dark glass tone, a boom and a percussion hit. The owner has not heard them yet.
+
+## For taps and pages, 29 December 2026
+
+`Tap`, `Tick`, `PageOpen`, `PageBack`, `HeroLift`, `HeroSet`, `NoPlace`. From the Sonniss bundle: a small piece of wood that drops, a plastic switch, the page turn, a fabric mask, a chess piece, a cardboard box; the harp is from VCSL (CC0). The owner has not heard them yet.
+
 ## The surroundings
 
 Loops and single sounds in `Assets/Sounds/Resources/Surroundings`. Where each is heard: `Design/sound.md`.

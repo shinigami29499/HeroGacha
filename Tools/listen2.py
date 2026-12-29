@@ -1,5 +1,6 @@
 """Clips for the owner's ears: old, then new. Pictures only name what is heard.
   listen2.py effects <folder of the old wav> <out.mp4> <sound>...      each sound: twice as it was, twice as it is now, at its loudness in the game
+  listen2.py new <out.mp4> <sound>...                          sounds that have no old version; Tick and DrawCard ten times in a row, as in the game
   listen2.py music <out.mp4> <title>=<wav>[:<from>-<to>]...            pieces one after the other
 Python: see Tools/hear.py."""
 import subprocess, sys, tempfile
@@ -12,6 +13,8 @@ from hear import ROOT, SOUNDS, levels
 from listen import FIRST, NEW
 
 RATE = 48000
+DRAW = [("DrawWait", "Recruiting: a light floats"), ("DrawGather", "Recruiting: it gathers"), ("DrawCommon", "Recruiting: common"), ("DrawRare", "Recruiting: rare"), ("DrawGreat", "Recruiting: great"), ("DrawCard", "Recruiting: a card is turned"),
+        ("Tap", "Menu: a light tap"), ("Tick", "Menu: a number counts up"), ("PageOpen", "Menu: a page opens"), ("PageBack", "Menu: a page goes back"), ("HeroLift", "Team: a hero is picked up"), ("HeroSet", "Team: the hero is set down"), ("NoPlace", "Team: does not go there")]
 FONT = str(ROOT / "Assets/UI/Fonts/Roboto-Bold.ttf")
 
 
@@ -38,13 +41,20 @@ def film(parts, out):
 if __name__ == "__main__":
     what, *rest = sys.argv[1:] or [""]; Path(rest[1 if what == "effects" else 0]).parent.mkdir(parents=True, exist_ok=True)
     if what == "effects":
-        names, at, parts = dict(FIRST + NEW), levels(), []
+        names, at, parts = dict(FIRST + NEW + DRAW), levels(), []
         for cue in rest[2:]:
             for folder, line, color in ((Path(rest[0]), "before", (190, 150, 120)), (SOUNDS, "now", (150, 210, 160))):
                 files = sorted(folder.glob(f"{cue}-*.wav"))[:2]; row = [np.zeros((int(.15 * RATE), 2))]
                 for f in files if len(files) > 1 else files * (1 if len(wav(files[0])) > RATE else 2): x = wav(f) * 10 ** (max(at[cue], -10) / 20) * 1.05; row += [x, np.zeros((max(int(.12 * RATE), int(.55 * RATE) - len(x)), 2))]
                 parts.append((names[cue], line, color, np.concatenate(row + [np.zeros((int(.2 * RATE), 2))])))
         film(parts, rest[1])
+    elif what == "new":
+        names, at, parts = dict(FIRST + NEW + DRAW), levels(), []; pace = {"Tick": .05, "DrawCard": .22}
+        for cue in rest[1:]:
+            files = sorted(SOUNDS.glob(f"{cue}-*.wav")); many = 10 if cue in pace else max(2, min(3, len(files))) if len(wav(files[0])) < RATE else 1; row = np.zeros((int(5.5 * RATE), 2)); t = .3
+            for i in range(many): x = wav(files[(i * 3) % len(files) if cue in pace else i % len(files)]) * 10 ** ((max(at[cue], -14) - min(6, 2 * i if cue in pace else 0)) / 20) * 1.05; k = int(t * RATE); row[k:k + len(x)] += x; end = k + len(x); t += pace.get(cue, .6)
+            parts.append((names[cue], "", (150, 210, 160), row[:end + RATE // 2]))
+        film(parts, rest[0])
     elif what == "music":
         parts = []
         for item in rest[1:]:
