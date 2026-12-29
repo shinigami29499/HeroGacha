@@ -152,7 +152,7 @@ def at_rest():
         rest = k.name not in ("Fcl_EYE_Close", "Fcl_EYE_Joy")
         for i, q in enumerate(k.data): q.co += d[i] + (shut[i] * lids if rest else Vector())
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
-at_rest(); slim(.020, .070); large_eyes(1.10, .0010, 1.06, 1.05); lift_brows(.0030, 0)
+at_rest(); slim(.020, .070); large_eyes(1.10, .0035, 1.08, 1.05); lift_brows(.0030, 0)
 parts("nashira_parts.py")
 def kept(c, name):
     """Of the old body only neck, hands and the scalp stay."""
@@ -164,5 +164,7 @@ exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), 
 SHADES["CLOTH"] = (.72, .70, .84); SHADES["HAIR"] = (.77, .71, .86)
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0034, .0014)
-def LAST(): card_face(open_=.78, wide=.95, tilt=.035, iris_=.97, brow=.0045, stern=-.02, thick=.95); ears_back()          # the jaw as the owner drew it for Lin; calm, nearly level eyes
+# her face after the sheet, a grown woman's: slimmer towards a small round chin than Lin's and Severine's (the owner rejected Severine's wide jaw on 30 December 2026), level eyes filled by the iris, brows near them
+JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0100, .0170, .0245, .0395, .0530, .0615, .0690, .0775, .0835, .0915, .0945))
+def LAST(): card_face(chin=.0060, open_=.82, wide=.90, tilt=.0, iris_=1.08, brow=.0020, stern=-.04, thick=.85, back_=.0010); ears_back()
 save(lambda g: np.repeat(g, 3, 1)); own_face(); thickness()

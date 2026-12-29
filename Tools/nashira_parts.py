@@ -193,19 +193,21 @@ def fringe_w(az):
     x = float(np.interp(az, (-34, -11, 11, 34), range(4))); i = min(2, int(x)); x -= i; a, b = (ends[f"Hair_lock_front{k}"] for k in (i, i + 1))
     def w(p): m = {}; [m.__setitem__(n, m.get(n, 0) + q * k) for f, k in ((a, 1 - x), (b, x)) for n, q in f(p).items()]; return best4(m)
     w.region = None; return w
-# a full fringe to the brows, longer towards the temples: one closed layer, over it broad soft locks that lie in two heights
-HEM = lambda az: float(np.interp(abs(az), [0, 10, 24, 36, 46, 56, 66], [1.606, 1.608, 1.613, 1.611, 1.600, 1.574, 1.545])); elev = lambda z: math.degrees(math.asin((z - MID.z) / SIZE.z)); start = len(V)
+# as on the sheet: broad straight locks with blunt ends down to the eyes in the middle, a gap over each eye, longer locks swept to the temples, fuller at her left; under them one closed layer
+HEM = lambda az: float(np.interp(az, [-66, -52, -44, -36, -29, -23, 0, 24, 30, 36, 45, 54, 66], [1.548, 1.576, 1.606, 1.632, 1.630, 1.604, 1.596, 1.604, 1.630, 1.630, 1.602, 1.572, 1.540])); elev = lambda z: math.degrees(math.asin((z - MID.z) / SIZE.z)); start = len(V)
 FA = np.linspace(-66, 66, 23 if LOW else 45); g = [[skull(deg(a), deg(74 + (elev(HEM(a)) - 74) * t), .0045 + .003 * math.sin(math.pi * t)) for a in FA] for t in np.linspace(0, 1, 6 if LOW else 10)]; it = iter([fringe_w(a) for _ in range(2) for _ in g for a in FA]); fw_ = lambda p: next(it)(p); fw_.region = None; first = len(V); slab(g, .0035, "rose", fw_, "HAIR")
 if len(V) > first: TONE.update({first + i * len(FA) + j: .16 + .10 * i / len(g) for i in range(len(g)) for j in range(len(FA))})
-def bang(a0, a1, tip, wide, lift, dark, sway):
+def bang(a0, a1, tip, wide, lift, dark, sway, blunt):
     e = elev(tip); q = [skull(deg(a0 + (a1 - a0) * t ** .8 + sway * max(0, t - .6) / .4), deg(74 + (e - 74) * t), .003 + lift * (.35 + .65 * math.sin(math.pi * min(1, .1 + .72 * t)))) for t in np.linspace(0, 1, 9)]; n = 12 if LOW else 20; first = len(V)
-    lock(q, wide, "rose", .22, fringe_w(a1), shape=lambda u: min(1, .45 + 1.1 * u) * (1 - .94 * max(0, (u - .66) / .34) ** 1.35), n=n); shade(first, n, 8, lambda u, g: max(0, .46 - dark + .40 * bump(u, .50, .06) * (math.sin(g) > .3) - .34 * max(0, math.cos(g) + .1) + .06 * u))
-for a1, tip, wide, up_, sway in ((0, 1.572, .0235, 1, 3), (-12, 1.590, .0190, 0, -2), (12, 1.592, .0180, 0, 2), (-21, 1.580, .0240, 1, -5), (21, 1.578, .0250, 1, 5), (-33, 1.594, .0185, 0, -3), (33, 1.594, .0190, 0, 3), (-43, 1.570, .0250, 1, -3), (43, 1.573, .0245, 1, 3), (-56, 1.552, .0200, 0, -2), (55, 1.556, .0200, 0, 2)): bang(a1 * .70, a1, tip, wide, (.0035, .0105)[up_], (.07, 0)[up_], sway)
+    lock(q, wide, "rose", .22, fringe_w(a1), shape=lambda u: min(1, .45 + 1.1 * u) * (1 - (.62 if blunt else .94) * max(0, (u - (.80 if blunt else .60)) / (.20 if blunt else .40)) ** 1.5), n=n); shade(first, n, 8, lambda u, g: max(0, .46 - dark + .40 * bump(u, .50, .06) * (math.sin(g) > .3) - .34 * max(0, math.cos(g) + .1) + .06 * u))
+for a0, a1, tip, wide, up_, sway, blunt in ((-2, -3, 1.571, .0185, 1, 0, 1), (5, 8, 1.575, .0170, 0, 1, 1), (-9, -14, 1.578, .0165, 0, -1, 1), (12, 18, 1.581, .0165, 1, 2, 1), (-16, -23, 1.590, .0135, 1, -3, 0), (18, 26, 1.593, .0130, 0, 3, 0),
+                                            (20, 43, 1.586, .0210, 0, 2, 0), (24, 53, 1.546, .0240, 1, 3, 0), (-22, -43, 1.592, .0180, 0, -2, 0), (-28, -53, 1.556, .0200, 1, -2, 0)): bang(a0, a1, tip, wide, (.0035, .0105)[up_], (.07, 0)[up_], sway, blunt)
 soft_ = lambda u: min(1, .15 + 2.2 * u) * (1 - .96 * max(0, (u - .56) / .44) ** 1.4)
 for s, k in ((1, "L"), (-1, "R")):                       # the long ends of the fringe at the temples, down to the jaw; behind them one over the ear
     w = ends[f"Hair_lock_long{k}"]
-    for path, wide, thick in ((((58, 62, .000), (64, 40, .012), (66, 18, .015)), .0215, 0), (((72, 58, .000), (78, 36, .012), (80, 14, .013)), .0230, .012)):
-        q = [skull(s * deg(a), deg(e), o) for a, e, o in path] + [U((s * x, y + thick, z)) for x, y, z in (((.1315, -.043, 1.562), (.1290, -.052, 1.520), (.1200, -.058, 1.482), (.1080, -.064, 1.452)) if not thick else ((.1375, -.018, 1.560), (.1370, -.020, 1.515), (.1300, -.030, 1.470), (.1180, -.040, 1.432)))]
+    big = 1.25 if s > 0 else .92; low__ = 0 if s > 0 else .006
+    for path, wide, thick in ((((44, 64, .000), (58, 42, .013), (66, 20, .016)), .0205 * big, 0), (((66, 60, .000), (76, 36, .012), (80, 14, .013)), .0225, .014)):
+        q = [skull(s * deg(a), deg(e), o) for a, e, o in path] + [U((s * x, y + thick, z + low__)) for x, y, z in (((.1220, -.058, 1.566), (.1190, -.066, 1.535), (.1130, -.070, 1.502), (.1010, -.074, 1.474)) if not thick else ((.1330, -.030, 1.560), (.1310, -.034, 1.520), (.1240, -.042, 1.482), (.1130, -.050, 1.456)))]
         n = 14 if LOW else 26; first = len(V); lock(q, wide, "rose", .32, w, shape=soft_, n=n); shade(first, n, 8, lambda u, g: max(0, .46 + .36 * bump(u, .30, .05) * (math.sin(g) > .2) - .30 * max(0, math.cos(g)) + .06 * u))
     lock([skull(s * deg(88), deg(66), -.002), skull(s * deg(88), deg(46), .007), skull(s * deg(89), deg(22), .009), skull(s * deg(90), deg(0), .008), skull(s * deg(92), deg(-16), .004)], .028, "hair", .26, HEADW, shape=full, n=8 if LOW else 14)          # over the seam between rose and violet
 crowned(start)
