@@ -14,7 +14,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 RATE = 32000
 LOUD = -17.0          # the loudest tenth of a second of every file as a phone plays it, dB below full
-BLOWS = {"LinPunch", "LinKick", "DomeHit", "FoeHit", "GiantHit", "Critical", "Block", "HeroFalls", "FoeShotHit", "CrushLands", "LinSlam", "DomeBurst", "CrushStopped", "Press", "LielleBlade", "LiellePierce", "LielleFall", "EvaBlade", "EvaParry", "EvaWeak", "MorHit", "WolfBite", "WolfMaul", "WolfRend", "AngelSlam", "AngelSpear", "AngelBash", "AngelHit", "AngelFall"}          # these begin with the hit itself
+BLOWS = {"LinPunch", "LinKick", "DomeHit", "FoeHit", "GiantHit", "Critical", "Block", "HeroFalls", "FoeShotHit", "CrushLands", "LinSlam", "DomeBurst", "CrushStopped", "Press", "LielleBlade", "LiellePierce", "LielleFall", "EvaBlade", "EvaParry", "EvaWeak", "MorHit", "WolfBite", "WolfMaul", "WolfRend", "AngelSlam", "AngelSpear", "AngelBash", "AngelHit", "AngelFall", "SteelHit", "SteelBlock"}          # these begin with the hit itself
 OUT = ROOT / "Assets/Sounds/Resources/Sounds"
 KINDS = {".wav", ".flac", ".ogg", ".mp3", ".aif", ".aiff"}
 
@@ -43,7 +43,7 @@ BLOW, AIR, WARM, SWEET, PLAIN, HUGE, STRING = (-5, 4, 3, -2), (-3, 2, 3, -2), (-
 SOFT = (-3, -8, -10, 0)          # a sound that is heard again and again and should never sting
 ATTACK = {"CelestiaHeal": .12}          # seconds in which it comes up
 ECHO = {"CelestiaHeal": .35}          # seconds in which the air around it fades to a third
-TONE = {**{s: STRING for s in ("MorShot", "MorMark", "MorVolley")}, "CelestiaHeal": SOFT, **{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot", "EvaDash", "MorAway", "MorVeil", "WolfSmoke", "AngelCone")},
+TONE = {**{s: STRING for s in ("MorShot", "MorMark", "MorVolley")}, "CelestiaHeal": SOFT, **{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise", "SteelFalls"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot", "EvaDash", "MorAway", "MorVeil", "WolfSmoke", "AngelCone", "SteelSign")},
         **{s: WARM for s in ("CelestiaCall", "CelestiaSanctuary", "LielleGone", "AngelHeaven", "AngelLeap", "WolfForm")}, **{s: SWEET for s in ("CelestiaReturn", "Victory", "Defeat", "Reward", "LevelUp", "Joined", "DrawWait", "DrawGather", "DrawCommon", "DrawRare", "DrawGreat", "DrawCard")}, **{s: HUGE for s in ("CrushLands", "LinSlam", "GiantFalls", "GiantHit", "FoeFalls")}}
 
 
@@ -86,6 +86,7 @@ SNAP = {"EvaBlade": (4500, 12500, 5, (3600, 5700), -3), "EvaParry": (3500, 12000
         "LinPunch": (1800, 5200, 7, (), -1), "LinKick": (1300, 4200, 10, (), -1), "LinCounter": (1500, 5000, 14, (), -3), "LinSlam": (1200, 5500, 16, (), -1), "DomeHit": (900, 3200, 9, (620,), -2), "DomeBurst": (1500, 6500, 14, (), -3),
         "LielleBlade": (5000, 12500, 6, (4300, 6900), -4), "LiellePierce": (4500, 12000, 8, (3900, 6400), -4), "LielleFall": (4000, 12000, 12, (3500, 5900), -5), "Critical": (2600, 9000, 6, (), 0), "Block": (900, 3000, 8, (), -1), "HeroFalls": (900, 2600, 12, (), -5),
         "FoeHit": (500, 1700, 9, (), -4), "FoeShotHit": (3000, 9000, 7, (), -4), "GiantHit": (700, 2600, 14, (), -1), "FoeFalls": (900, 2800, 10, (), -4), "CrushLands": (900, 5000, 18, (), 0), "CrushStopped": (2500, 10000, 12, (2900, 4700), -3), "Press": (1100, 3600, 4, (1450,), 1),
+        "SteelHit": (3000, 9500, 6, (2600, 4300), -4), "SteelBlock": (1800, 7000, 9, (1500, 2700), -2), "SteelFalls": (1500, 6500, 10, (1900,), -4), "SteelSign": (4000, 11000, 6, (3300, 5200), -6),
         "Tap": (1400, 4200, 3, (), -4), "Tick": (1800, 5000, 2, (), -4), "HeroSet": (1000, 3200, 4, (), -3)}
 
 

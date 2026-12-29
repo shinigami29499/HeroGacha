@@ -25,9 +25,19 @@ public class Arena : MonoBehaviour
     public static Job[] Mix = { Job.Knight, Job.Warrior, Job.Assassin, Job.Mage, Job.Healer };
     static readonly Job[] Team = Amounts.Team;          // for the check with five times Lin only: the team of the game is Progress.Team
 
+    /// <summary>Some rounds begin with a squad of the Bright Guard (FoeWatch.cs), in the endless fight by a steady beat, in a story fight the one the chapter names (Trial.Rule.watch): how many it has; 0: none.</summary>
+    static int Squad(int round)
+    {
+        var rule = Trial.Now; if (!Foe.Watches || rule.plain) return 0; if (rule.watch > 0) return round == rule.watch ? rule.watchMany : 0;
+        return rule != Trial.Free || round < Foe.WatchFrom || (round - Foe.WatchFrom) % Foe.WatchEvery != 0 ? 0 : round < Foe.WatchFrom + Foe.WatchEvery ? Foe.WatchFew : Foe.WatchAll;
+    }
+    static Foe.Watch Watch_(int i, int round) => Foe.PostOf(i, Squad(round));
+    /// <summary>The column in which number i comes in.</summary>
+    static int Row(int i, bool giant) => Watch_(i, Round) switch { Foe.Watch.Guard => 1, Foe.Watch.Spear => 2, Foe.Watch.Captain => 3, _ => Formation.Usual(Post(i, Round, giant).job) };
     /// <summary>What number i of a round is. From round 2 on every fourth throws, from round 3 on every eighth is a knight, an assassin or a warrior who breaks up dashes. That warrior stands in the middle in even rounds and at the edge in odd ones.</summary>
     static (Job job, bool drilled) Post(int i, int round, bool giant)
     {
+        if (Watch_(i, round) is var w and not Foe.Watch.None) return (w == Foe.Watch.Guard ? Job.Knight : Job.Warrior, false);
         if (giant || Trial.Now.plain) return (Job.Warrior, false); round += Mathf.RoundToInt(Trial.Now.start); if (round > 1 && i % 4 == 3) return (Job.Ranger, false); if (round < 3) return (Job.Warrior, false);
         return (i % 8) switch { 1 => (Job.Knight, false), 2 => (Job.Assassin, false), var n => (Job.Warrior, n == (round % 2 == 0 ? 4 : 6)) };
     }
@@ -109,13 +119,14 @@ public class Arena : MonoBehaviour
             Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (!StoryRun.On && Round > Best) Best = Round;
             var rule = Trial.Now; Trial.Through = 0; Coming = Mathf.Min(Mathf.RoundToInt((4 + Round * 2) * rule.crowd), 40); bool giant = Round % Amounts.GiantEvery == 0; float harder = Mathf.Pow(1.12f, Round - 1 + rule.start); Foe.Hard = harder * rule.life; Foe.Fury = Foe.Blow * harder * rule.might; int sent = 0; whole = into = 0; for (int i = 0; i < Coming; i++) whole += Weighs(i, giant && i == 0); rest = whole; plain_ = foe.maxHealth * Foe.Hard;
             // The first of them come in as a team.
-            int first = Mathf.Min(rule.ambush ? (Coming + 1) / 2 : Coming, rule.wave > 0 ? rule.wave : Mathf.Min(Crowd, 4 + Round)); var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1]; for (int i = 0; i < first; i++) count[Formation.Usual(Post(i, Round, giant && i == 0).job)]++;
+            int first = Mathf.Min(rule.ambush ? (Coming + 1) / 2 : Coming, Mathf.Max(Squad(Round), rule.wave > 0 ? rule.wave : Mathf.Min(Crowd, 4 + Round)));          // a squad comes in all at once
+            var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1]; for (int i = 0; i < first; i++) count[Row(i, giant && i == 0)]++;
             for (float t = 0; sent < first || t < 2.2f && !Stand() && !Touching(); t += Time.deltaTime)
             {
                 FollowCam.Wide = .8f;                 // both teams are in the picture
                 if (sent < first && t >= sent * .07f)
                 {
-                    int c = Formation.Usual(Post(sent, Round, giant).job); var spot = Formation.Spot(c, next[c]++, count[c], 1); var f = Send(sent++, giant, new Vector3(Mathf.Max(spot.x + 6.5f - t * Foe.March, spot.x), 0, spot.z)); f.Spot = spot; f.Eager = true; giant = false; Coming--;
+                    int c = Row(sent, giant); var spot = Formation.Spot(c, next[c]++, count[c], 1); var f = Send(sent++, giant, new Vector3(Mathf.Max(spot.x + 6.5f - t * Foe.March, spot.x), 0, spot.z)); f.Spot = spot; f.Eager = true; giant = false; Coming--;
                 }
                 yield return null;
             }
@@ -170,7 +181,7 @@ public class Arena : MonoBehaviour
     /// <summary>Seconds this field has been fought on, without the way in and the pauses between rounds.</summary>
     public static float Fought { get; private set; } static float whole, rest, plain_ = 1;          // whole: the health of all enemies of this round together, one plain enemy counts 1; rest: of those who have not come yet; plain_: the health of a plain one
     /// <summary>So many plain enemies this one is worth in health. A knight stands longer and an assassin falls sooner than the others: together as much as two plain ones.</summary>
-    static float Weighs(int i, bool giant) => giant ? 6 : Post(i, Round, false).job switch { Job.Knight => 1.4f, Job.Assassin => .6f, _ => 1 };
+    static float Weighs(int i, bool giant) => giant ? 6 : Watch_(i, Round) is var w and not Foe.Watch.None ? Foe.Worth(w) : Post(i, Round, false).job switch { Job.Knight => 1.4f, Job.Assassin => .6f, _ => 1 };
     const float Long = 25, Rises = .15f; static float into;          // seconds of a story round after which blows grow; by so much each second; into: seconds this round has been fought
     /// <summary>Times the damage of every blow, of heroes and enemies alike, and healing is divided by it. A story round that drags on, nearly always Celestia alone against the giant, comes to its end by it.</summary>
     public static float Pressing => StoryRun.On ? 1 + Mathf.Max(0, into - Long) * Rises : 1;
@@ -185,20 +196,23 @@ public class Arena : MonoBehaviour
         string kind = giant ? Trial.Now.eldest ? "eldest" : Trial.Now.eater ? "eater" : "giant" : job is Job.Warrior or Job.Assassin ? "fighter" : job == Job.Knight ? "shield" : "caster";
         return Body(kind);
     }
-    Foe Body(string kind) { if (!bodies.TryGetValue(kind, out var b) || !b) bodies[kind] = b = Resources.Load<Foe>("Unquiet " + kind); return b ? b : foe; }
+    /// <summary>stand: the kind whose body is worn while this one is not built.</summary>
+    Foe Body(string kind, string stand = null) { if (!bodies.TryGetValue(kind, out var b) || !b) bodies[kind] = b = Resources.Load<Foe>("Unquiet " + kind); return b ? b : stand != null ? Body(stand) : foe; }
+    /// <summary>The bodies of the Bright Guard; while one is missing, the Unquiet of the same class stands in.</summary>
+    Foe Soldier(Foe.Watch post) => post switch { Foe.Watch.Guard => Body("soldier", "shield"), Foe.Watch.Spear => Body("spearman", "fighter"), _ => Body("captain", "fighter") };
     /// <summary>Only for films: the body the dummies of the playground wear (Foe.kind); null: the dark one.</summary>
     public static string Worn;
 
     Foe Send(int i, bool giant, Vector3 at)
     {
-        var f = Instantiate(Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.Column = Formation.Usual(f.job); f.Passer = !giant && Trial.Now.through > 0 && i % 3 == 1;
+        var f = Instantiate(!giant && Watch_(i, Round) is var w and not Foe.Watch.None ? Soldier(w) : Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.post = giant ? Foe.Watch.None : Watch_(i, Round); if (f.post != Foe.Watch.None && f.kind == "") f.kind = Foe.Dress(f.post); f.Column = Row(i, giant); f.Passer = !giant && Trial.Now.through > 0 && i % 3 == 1;
         f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.Enter(); f.gameObject.SetActive(true); if (giant && Trial.Now.eater) f.Feed(Trial.Swallowed); return f;
     }
 
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>
-    public Foe Dummy(Vector3 at)
+    public Foe Dummy(Vector3 at, Foe.Watch post = Foe.Watch.None)
     {
-        var f = Instantiate(Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = Job.Warrior; f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
+        var f = Instantiate(post != Foe.Watch.None ? Soldier(post) : Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = post == Foe.Watch.Guard ? Job.Knight : Job.Warrior; f.post = post; if (post != Foe.Watch.None && f.kind == "") f.kind = Foe.Dress(post); f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
     }
 
     public static void Restart() { Hud.Part(); Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }

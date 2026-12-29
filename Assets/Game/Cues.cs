@@ -15,7 +15,8 @@ public enum Cue
     Tap, Tick, PageOpen, PageBack, HeroLift, HeroSet, NoPlace,
     EvaBlade, EvaDash, EvaParry, EvaWeak, EvaDoom, MorShot, MorHit, MorMark, MorAway, MorVolley, MorVeil, MorDark,
     WolfForm, WolfBite, WolfMaul, WolfSmoke, WolfRend, WolfHowl,
-    AngelLeap, AngelSlam, AngelSpear, AngelBash, AngelCone, AngelSwap, AngelShot, AngelHit, AngelBeam, AngelRain, AngelHeaven, AngelFall
+    AngelLeap, AngelSlam, AngelSpear, AngelBash, AngelCone, AngelSwap, AngelShot, AngelHit, AngelBeam, AngelRain, AngelHeaven, AngelFall,
+    SteelHit, SteelBlock, SteelFalls, SteelSign
 }
 
 public static class Cues
@@ -47,7 +48,8 @@ public static class Cues
         new(Cue.WolfRend, 4, -7, .07f, 1, .06f, .3f), new(Cue.WolfHowl, 1, -5, .5f, 3, 0, 3), new(Cue.AngelLeap, 1, -5, .5f, 3, 0, 1.4f), new(Cue.AngelSlam, 2, -1, .3f, 3, 0, 1.8f),
         new(Cue.AngelSpear, 4, -10, .08f, 0, .05f, .35f), new(Cue.AngelBash, 2, -6, .2f, 2, .03f, .6f), new(Cue.AngelCone, 2, -8, .2f, 1, .04f, .6f), new(Cue.AngelSwap, 1, -10, .5f, 2, 0, 1),
         new(Cue.AngelShot, 4, -15, .15f, 0, .03f, .35f), new(Cue.AngelHit, 3, -12, .1f, 0, .04f, .4f), new(Cue.AngelBeam, 2, -7, .2f, 2, .02f, .9f), new(Cue.AngelRain, 2, -7, .3f, 2, .02f, 1.3f),
-        new(Cue.AngelHeaven, 1, -3, .5f, 3, 0, 3), new(Cue.AngelFall, 2, -4, .3f, 3, 0, 2)
+        new(Cue.AngelHeaven, 1, -3, .5f, 3, 0, 3), new(Cue.AngelFall, 2, -4, .3f, 3, 0, 2),
+        new(Cue.SteelHit, 4, -11, .10f, 0, .06f, .35f), new(Cue.SteelBlock, 3, -10, .12f, 1, .05f, .4f), new(Cue.SteelFalls, 3, -9, .15f, 1, .05f, .8f), new(Cue.SteelSign, 1, -13, 1, 1, .02f, .7f)
     };
 
     /// <summary>Sounds at once: few, so that each one is heard clearly.</summary>
@@ -64,7 +66,7 @@ public static class Cues
     public static Cue? Of(Fighter who, Fighter by, in Fighter.Strike s)
     {
         if (by == who || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Bleed) return null;
-        if (by is Foe foe) return s.art == Fighter.Art.Crush ? null : s.shot ? Cue.FoeShotHit : foe.Giant ? Cue.GiantHit : Cue.FoeHit;
+        if (by is Foe foe) return s.art == Fighter.Art.Crush ? null : s.shot ? Cue.FoeShotHit : foe.Giant ? Cue.GiantHit : foe.Soldier ? Cue.SteelHit : Cue.FoeHit;
         if (by is not Hero hero || s.name is "dragon" or "dome blast" or "giant fist") return null; if (s.name == "star sent back") return Cue.FoeShotHit;
         if (hero.half != Hero.Half.None) return Sister(hero, s);
         return hero.job switch

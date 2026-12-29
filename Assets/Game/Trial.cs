@@ -20,6 +20,8 @@ public static class Trial
         public int through;                       // every third enemy walks past the heroes to the light behind them; this many there and the fight is lost; 0: nobody does
         public bool hunted;                       // all who are free go for one hero
         public bool eater;                        // the giant has swallowed a light for every crushing blow that nobody stopped, and grows with it
+        public int watch;                         // this round opens with a squad of the Bright Guard (FoeWatch.cs); 0: none. The endless fight has its own beat (Arena)
+        public int watchMany = 8;                 // how many the squad of that round has
     }
 
     static readonly Rule Endless = new() { crushFrom = 3 }, Quiet = new();
@@ -47,6 +49,8 @@ public static class Trial
     /// <summary>Only for films (FilmCheck): the rules of this chapter without a story fight, so nothing is won, paid or saved; -1: as usual.</summary>
     public static int Filmed = -1;
 
+    /// <summary>The rules of the endless fight.</summary>
+    public static Rule Free => Endless;
     public static Rule Now { get; private set; } = Endless;
     /// <summary>Lights the Lantern Eater has swallowed in this fight; enemies who have reached the light behind the heroes in this round.</summary>
     public static int Swallowed; public static int Through;

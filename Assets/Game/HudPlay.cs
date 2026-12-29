@@ -47,9 +47,9 @@ public partial class Hud
         Word(At(head, left + 4, top + 6, 200, 28), "Dummies", 22, White, thick: true);
         for (int i = 0; i < dummies.Count; i++)
         {
-            var a = dummies[i]; var cell = At(head, left + i * Finger + (i >= 3 ? 16 : 0), top, Finger, Finger); places["act:" + a.name] = cell; OnTap(Flat(cell, Clear), () => a.run?.Invoke());
+            var a = dummies[i]; var cell = At(head, left + i * Finger + (a.name is "Stand still" or "Fight back" ? 16 : 0), top, Finger, Finger); places["act:" + a.name] = cell; OnTap(Flat(cell, Clear), () => a.run?.Invoke());
             var r = At(cell, 4, 46, Finger - 8, 72); var plate = Flat(At(r, 0, 0, Finger - 8, 72), Color.white).Capsule(36);
-            float size = a.name == "Stand still" || a.name == "Fight back" ? 27 : 34; var word = Word(At(r, 0, 0, Finger - 8, 72), a.Label, (int)Mathf.Min(size, size * (Finger - 38) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
+            float size = a.name is "Stand still" or "Fight back" or "Bright Guard" ? 27 : 34; var word = Word(At(r, 0, 0, Finger - 8, 72), a.Label, (int)Mathf.Min(size, size * (Finger - 38) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, word = word, on = a.on, can = a.can, chosen = Fire });
         }
     }

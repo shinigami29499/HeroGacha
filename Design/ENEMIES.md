@@ -1,22 +1,24 @@
 # New enemies: their roles in the fight
 
-Fight lead, 29 December 2026. On paper only; no code before the owner has seen the pictures. Names: Story lead (`Design/story/ENEMIES.md` on their branch). Sketches: Design lead. The soldier models are finished.
+Fight lead, 29 December 2026. The soldiers are built (30 December); the beasts are on paper only. Names: Story lead (`Design/story/ENEMIES.md` on their branch). Sketches: Design lead. The soldier models are finished.
 
 **The rule for all of them.** Heroes fight on their own, and the player has three answers: tap an enemy, use an ultimate at the right moment, set the columns before a fight. So each new enemy asks for exactly one of these. AUTO can beat each of them without it, only slower. Every strong move shows itself at least 1.5 s before it hits.
 
 Health and damage are compared with a plain enemy (1 and 1). All numbers are starting values for the simulator.
 
-## The Old Watch
+## The Bright Guard of Argenmere
 
-| Who | Class in the code | Health, damage | What is special | What it asks of the player |
+The silver soldiers (owner, 29 December 2026: "The silver soldiers: put in game plz"). Living people in bright plate, called the Old Watch in this file and in older notes until 30 December. Names and story: `Design/story/ENEMIES.md`. They are beaten, never killed: whoever has no health left lies for a second, gets up and runs off the court. The weapon falls from the hand and lies on the floor for about two seconds; the shield is strapped to the arm and stays.
+
+| Who | Body and class in the code | Health, damage | What is special | What it asks of the player |
 | --- | --- | --- | --- | --- |
-| **Gate Guard** | knight | 0.8, 0.6 | Two or more within 1.6 m of each other form a wall: 30 defense stacks each. Whoever is stunned or pushed away loses it; a daze or a blow that knocks him down also takes it from his neighbours for 2 s | Nothing alone: he buys time for the others |
-| **Night Spear** | warrior | 0.5, 1.3 | Stands 1.4 m behind a guard and strikes over him, 3 m far. Anyone who gets within 1.2 m of him takes only half the damage | Tap a spear, and the free heroes go around the wall |
-| **Watch Captain** | warrior | 1.1, 1.2 | While he stands, every soldier within 6 m has 40 attack stacks and 25 defense stacks. When he falls, those near him are stunned for 1.5 s, and all of them have 30 attack and 30 defense stacks less until the end | Tap him, or keep an ultimate for him |
+| **Mirror Shield** | `soldier`, knight | 0.8, 0.6 | Two or more within 1.6 m of each other form a wall: 3 defense stacks each. Whoever is stunned or pushed away loses it; a daze or a blow that knocks him down also takes it from his neighbours for 2 s | Nothing alone: he buys time for the others |
+| **Lake Spear** | `spearman`, warrior | 0.5, 1.3 | Stands 1.05 m behind a shield and strikes over him, 2.6 m far. Anyone who gets within 1.2 m of him takes only half the damage | Tap a spear, and the free heroes go around the wall |
+| **Silver Captain** | `captain`, warrior | 1.1, 1.2 | While he stands, every soldier within 6 m has 3 attack stacks and 2 defense stacks. When he falls, those near him are stunned, and all of them have 3 attack and 3 defense stacks less until the end | Tap him, or keep an ultimate for him |
 
-**One squad:** 5 guards, 4 spears, 1 captain. Together they are worth about 7.5 plain enemies in health, against 8 plain ones on the field today. They come in as one block, guards in front, and wait for each other. Once the captain has fallen, each fights for himself.
+**Where:** in the endless fight a squad opens round 4 (4 shields, 3 spears, captain), then every fifth round (5, 4, captain). In the playground the button "Soldiers" puts a line of eight there. In the story they belong to chapters 8 and 12 of the twelve, which the game does not have yet; `Trial.Rule.watch` names the round. Once the captain has fallen or one shield is left, each fights for himself. A hero whom the player sends to a soldier in the line goes there even if a shield holds them.
 
-**Built in the simulator** (29 December 2026, `claude/watch` `c07f4af8`, `FoeWatch.cs`, switch `Foe.Watches`, off). In the endless fight a squad opens round 4 (4 guards, 3 spears, captain), then every fifth round (5, 4, captain). A hero whom the player sends to a soldier in the line goes there even if a shield holds them. Round 4, 108 fights each: as usual 20.0 s, squad left to AUTO 20.7 s, captain tapped 19.7 s, with 302, 250 and 250 damage taken. A whole endless fight with squads lasts 7.8 rounds instead of 8.1 (144 fights each).
+**In numbers** (simulator, 30 December 2026). Round 4 of the endless fight, 54 fights each way, all won: the squad takes about as long as the usual round and costs a little less health, and much less when the captain is tapped. A whole endless fight on AUTO ends after 9.1 rounds with squads and 9.6 without (32 fights each). With 4 attack stacks for the captain it was 8.7.
 
 ## The beasts
 
@@ -54,7 +56,7 @@ Without a hero who fights from afar the Shutterwing still comes down every 8 s, 
 
 ## Order I would build them in
 
-1. **The Old Watch.** The models are done and use the heroes' skeleton. New are only the stance behind the shield and the thrust of the spear (motion lead).
+1. **The Bright Guard.** Built.
 2. **Snufflings.** No skeleton, small work, and they give area ultimates a reason.
 3. **Cobbleback,** then **Hushhound.** Both need a skeleton of their own. The hound on four legs is the most work for the motion lead.
 4. **Shutterwing.** Flying is new for targeting: every rule asks today only how far away somebody is, never how high.
@@ -66,4 +68,4 @@ Until then they appear in the endless fight first. The eight chapters stay as th
 
 - **Hushhound:** "put your heroes close together under Team positions" helps only in the first seconds, because the heroes spread out on their own afterwards. What works all the time is tapping a hound.
 - **Shutterwing:** most fields have no lamps, so it goes for the hero whose mana shines brightest. "It flies to every lamp" stays true as a story.
-- **Cobbleback:** correct as written. **The Old Watch and the Hill:** correct as written.
+- **Cobbleback:** correct as written. **The Bright Guard and the Hill:** correct as written.

@@ -16,6 +16,7 @@ using UnityEngine.SceneManagement;
 /// Words after "perf": "fight", "crowd", "pages" take only these scenes. "nosmaa", "nopost", "nomsaa", "nohdr" switch this off on the camera for the run, to see what it costs and how the picture
 /// looks without it; nothing of it is kept. "where" (editor only): Unity's profiler runs along and the report says for each scene which script or part of the drawing takes the time of the main
 /// thread and gives out memory. "evamor": Evamor leads a fixed team of five and in the crowd the ultimates of both sisters are seen in turn; "nospirit": the same without drawing her weapons and skills, so that the difference of the two runs is their cost. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
+/// "squad8", "squad10": the crowd is the round of the endless fight with that many of the Bright Guard; with "nosquad" the same round without them, so that the difference is what they cost. No enemy falls in these.
 /// The other figures of a "where" or "sway" run are not to be compared: the profiler and the second count take time themselves.</summary>
 public static class PerfCheck
 {
@@ -70,11 +71,12 @@ public static class PerfCheck
             yield return Measure(log, "fight", 60 * Rate, null); Mark(log);
             yield return Shot("fight", words);
         }
+        lasting = words.Contains("squad8") || words.Contains("squad10"); if (words.Contains("nosquad")) Foe.Watches = false;
         if (all || words.Contains("crowd"))
         {
             SceneManager.sceneLoaded += seed; Arena.Restart(); yield return null; yield return null; SceneManager.sceneLoaded -= seed;
-            Begin(words, 12, weather); for (int i = 0; i < Warm + 3 * Rate; i++) { Heavy(i); yield return null; }          // until both teams have met
-            yield return Measure(log, "crowd with domes, Dragon Flame, cold fire and Sanctuary", 30 * Rate, n => Heavy(Warm + 3 * Rate + n)); Mark(log);
+            Begin(words, words.Contains("squad8") ? Foe.WatchFrom : words.Contains("squad10") ? Foe.WatchFrom + Foe.WatchEvery : 12, weather); for (int i = 0; i < Warm + 3 * Rate; i++) { Heavy(i); yield return null; }          // until both teams have met
+            log.WriteLine($"enemies on the field: {Foe.Left}"); yield return Measure(log, "crowd with domes, Dragon Flame, cold fire and Sanctuary", 30 * Rate, n => Heavy(Warm + 3 * Rate + n)); Mark(log);
             yield return Shot("crowd", words);
         }
         if (all || words.Contains("pages"))
@@ -96,7 +98,7 @@ public static class PerfCheck
         Sway.Proving = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
-        taken = null; SpiritDraw.Hidden = false; if (Quality.Held >= 0) Quality.Hold(-1); Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
+        taken = null; lasting = false; Foe.Watches = true; SpiritDraw.Hidden = false; if (Quality.Held >= 0) Quality.Hold(-1); Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
         log.WriteLine("--- end");
     }
 
@@ -131,9 +133,11 @@ public static class PerfCheck
         if (view && words.Contains("nosmaa")) view.antialiasing = AntialiasingMode.None; if (view && words.Contains("nopost")) view.renderPostProcessing = false;
     }
 
+    static bool lasting;
     /// <summary>A fixed run of skills, so that the heaviest effects are there again and again: domes, Sanctuary, Dragon Flame, the cold fire of the enemies. Nobody falls.</summary>
     static void Heavy(int n)
     {
+        if (lasting && n % 20 == 0) foreach (var f in Fighter.All) if (f is Foe { Alive: true } && f.Health < f.maxHealth * .6f) f.Leave(1);
         const int Turn = 8 * Rate; int at = n % Turn, lin = 0; var team = Hero.Team;
         for (int i = 0; i < team.Count; i++)
         {
