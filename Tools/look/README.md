@@ -28,8 +28,12 @@ Light, tone and glow are only nearly those of Unity. No other effects, only a st
 
 `bash Tools/sim/run.sh clay <file.json>` writes the mesh of the crater, `python Tools/look/crater.py <file.json> Assets/Stage/ground.png <out.png> [an older Crater.shader]` draws six moments of it with the real `Crater.shader`; the light is a plain stand-in.
 
+`python Tools/look/wake.py <out folder> lin=<file>[,old][,right=<m>][,high=<m>] ...` shows the after-images of an evade on the hero's own model, with the real `Ghost.shader` and `Flake.shader`: pictures, a film for each and one sheet (about 20 s for six films). `old` draws the trail as it was before 29 December 2026. The files come from `bash Tools/sim/run.sh wake <model.bin> <file> <button> who=lin|lielle|celestia` (`Tools/sim/Wake.cs`), the models from `Tools/sim/mesh.py`. Give the simulator full paths: it runs in a folder of its own. It also prints how much of the picture the trail covers.
+
 ## Single pictures without a browser
 
 `still.py` draws the live fire of `frames.bin` on one core in about 0.3 s a picture, so it needs no heavy lock. `still_paint.py` holds the formulas of `Blaze.shader` by hand: change both together. `still.py <out.jpg> <pixels per metre> <columns> <frames.bin,picture,x,z,width,height[,brightness of the floor]> ...`; `frames.bin.json` must lie beside it. `still_dome.py <out.jpg>` does the same for the new Fire Dome (`Firedome.shader`). They show the drawing; the real shader is checked with `run.sh` and in Unity.
 
 `STORM=1 run.sh dome` adds the smoke of the new dome. `heavy.sh <what for> <command>` waits for the heavy lock, runs the command and gives the lock back.
+
+`python Tools/look/spirit.py <out folder> <name>=<file>[,high=<m>][,floor=<how light>][,every=<n>][,row=<picture>+<picture>...] ...` shows Evamor with the light of her weapons, with the real `Spirit.shader`. The files come from `bash Tools/sim/run.sh lit <model.bin> <out.bin> <name> who=eva|mor way=right|left most=<pictures>` (names in `Tools/sim/Sister.cs`), the model files from `mesh.py Assets/Eva/Hero.fbx Assets/Eva/materials.txt <file> bare`: without `bare` the plain shapes of the weapons would lie inside the light.

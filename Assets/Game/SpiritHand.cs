@@ -32,7 +32,11 @@ public class SpiritHand
     public Vector3 Middle { get; private set; } public Vector3 Faces { get; private set; }
     /// <summary>Bow: its middle, where the upper limb points and where an arrow goes; the place of the hand at the string, and how far it is drawn, 0 to 1.</summary>
     public Vector3 Bow { get; private set; } public Vector3 Upper { get; private set; } public Vector3 Arrow { get; private set; } public Vector3 Nock { get; private set; } public float Drawn { get; private set; }
-    public bool Archer => bow != null;
+    public bool Archer => bow != null; public Transform Root => root;
+    /// <summary>Towards the camera that looks at her; nothing said: the camera of the fight.</summary>
+    public Vector3 Near;
+    /// <summary>The ring has just stopped a blow at this place: it is thicker there for a moment. Met: seconds ago.</summary>
+    public void Meet(Vector3 at) { MetAt = at; Met = 0; } public Vector3 MetAt { get; private set; } public float Met { get; private set; } = 9;
     /// <summary>For the checks: how far a hand is from what it should hold, metres; how deep the blade runs through her own trunk or head.</summary>
     public float Off { get; private set; } public float Pierced => sword == null || Gathered < .5f ? 0 : Within();
     /// <summary>For the checks: where the pose wants the blade or the upper limb of the bow to point, and how far the wrist and the grip in the fist are turned for it, degrees.</summary>
@@ -55,7 +59,7 @@ public class SpiritHand
             h.rest = back * h.hand.rotation; h.size = h.hand.lossyScale.x; for (int i = 0; i < 15; i++) if (B((left ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal) + i) is { } t && t) { h.finger[i] = t; h.fingerRest[i] = back * t.rotation; }
         }
         Thing Make(Transform t, int home, float full) => t ? new Thing { bone = t, home = home, rest = back * t.rotation, held = Quaternion.identity, grip = back * (t.position - hand[home].hand.position), size = root.lossyScale.x, full = full } : null;
-        sword = Make(s, 1, SwordSize); ring = Make(r, 0, RingSize); bow = Make(b, 0, BowSize);
+        sword = Make(s, 1, SwordSize); ring = Make(r, 0, RingSize); bow = Make(b, 0, BowSize); SpiritDraw.Take(s, r, b);
     }
 
     // ---- one hand
@@ -163,6 +167,7 @@ public class SpiritHand
             Put(sword, Rear, Grip, turn, g); Middle = At(Lead, ring); var f = Frame(Lead); Faces = f * Vector3.down; Put(ring, Lead, Middle, f * ring.rest, g);
         }
         if (bow != null) { Bow = At(Lead, bow); var turn = Lead.hand.rotation * bow.held; Arrow = Aims(Lead); Upper = Limbs(Lead); if (both <= 0) Nock = Bow - Arrow * String; Put(bow, Lead, Bow, turn, g); }
+        float dt = Step < 0 ? Time.deltaTime : Step; Met += dt; Spirits.Keep(this, dt, Near == Vector3.zero ? FollowCam.Near : Near);          // what they are made of (Spirits.cs)
     }
     static void Put(Thing t, Hand h, Vector3 at, Quaternion turn, float gathered) { t.bone.SetPositionAndRotation(at, turn); t.bone.localScale = Vector3.one * (Mathf.Max(.001f, gathered) * t.full * t.size / Mathf.Max(.01f, t.bone.parent.lossyScale.x)); }
 
