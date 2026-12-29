@@ -34,7 +34,7 @@
 - **Task:** the owner: "add mage and range to silver and gold kingdom sol". Same branch, `claude/golden-guard`. Sheet: `Design/KINGDOM-MAGE-RANGED.md`.
 - **Done:** rules, places in squads of ten, playground (ten instead of eight once they are on), what flies (`Fx.Missile`: arrow, bolt, flask), simulator check: `FAR=1` before `squad` (with `GOLD=1` the golden ones), `BIG=1` for the same round without them. All in `Design/ENEMIES.md`, "The two who fight from afar".
 - **Switched off** by `Foe.Fars` until the bodies exist.
-- **Waiting for:** the bodies (Model lead, asked, after the golden three: `goldmage`, `goldbow`, `alchemist`, `crossbow`); names and lines (Story lead 2, asked).
+- **Waiting for:** the bodies (Model lead, asked, after the golden three: `goldmage`, `goldbow`, `alchemist`, `crossbow`); names and lines (Story lead 2, asked). The Model lead has taken the four, after the golden three and the silver crest. Agreed: lean in the hand .30 for the staff, 1.0 for crossbow and nozzle (`Arm_`); the bow has no string, its two tips come as places measured from the fist; brass and flask liquid are in fields 7 and 8.
 - **When the bodies are there:** stances and shots with key poses of their own (today they use the common throw), `Arm_` numbers (staff 1.00 and .52, crossbow .50 and .22), the bow hangs on the right hand, so `Setup.Held_` and `LetGo_` need that hand, the flask leaves the hand when it is thrown, the string of the bow is drawn by the game, the lamp glows (`Vrm.cs` knows only `goldspear`), and the shades of the silver pair in `Vrm.cs`. Then see `Fx.Missile` in Unity; nobody has seen it yet.
 
 ## For whoever builds the story chapters (a worker of the coordinator, settled 30 December 2026; not us)
