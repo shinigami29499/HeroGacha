@@ -2,19 +2,38 @@
 
 Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app, Sonnet 5.6), since 28 December 2026, about 21:20, from `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (wrapped up). Branch `claude/release-lead-3`: it replaces `claude/release-lead-2` wherever "Handoff" names it. It stands under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`; report by SendMessage, not Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
-## In hand (29 December, about 03:30)
+## In hand (29 December, 09:25)
 
-- **Owner's word for the night** (they sleep): "from now on until 7h tmr. u decide what best, do not ask. If thing is bad then just ship, I will check on final ouput / please make sure to wrap up everythingg by 6:45 so I can work remote from orca after". Small faults in looks hold nothing up; crashes, lost progress and fights that cannot end do.
-- **Times** (coordinator): 1.25 out about 04:30. 1.25.1: commits by 05:15, shipped by 06:10. No new Unity turn or build after 06:15. By 06:30 Unity idle (open, not in Play mode), no `heavy.lock`, `main` and every lead's branch pushed, a list of versions, branches and open work here.
-- **Out:** 1.24 (build 24), APK and Windows zip.
-- **1.25:** interface lead (`local_e412d9c7-48c9-4f76-b998-13e12002f268`) has the window since 03:12, branch `claude/interface-buttons-join`. In it: story scenes, eight chapters, crushing blow, the Unquiet, number colours, no 1 2 3 on the fighters. 1.24's fire and Fire Dome. Sound off and hidden (owner: "sound is really bad"). Simulator at `fb3c2ac4` (release lead): player compile ok, save checks ok (save format unchanged), every chapter's fights end (chapter 6 is the hardest: 33 % won on AUTO at level 4). Patch lines: the UI writer's, 6 lines (story; crushing blow, chapters, tap an enemy, AUTO, the Unquiet).
-- **1.25.1** (`python Tools/release.py --point ...`): VFX finer fire with trail (`local_f29e9944-edd0-4c55-aae5-778284a10a73`; `Storm.On` false until the owner accepts the new dome); motion lead (`local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a`, `b5608880`: Lin's boxing guard, Celestia's own body; `OwnBody` on only if their film shows staff, hands, sleeves and shoulders in order, model from `c3209ce3`); design lead: card B, face cards. UI writer's lines per item: ask them again or see their branch.
-- **1.25.2:** the clean-up (`claude/cleanup` `934d75f9`) alone, after two clean full checks; "fallen, hips" first. `Storm` is not dead code. Until it is in, run `Tools/compile_player.sh` from a temporary copy (`git show claude/cleanup:Tools/compile_player.sh`) before a release.
-- **Window order:** interface, then the 1.25 build, then VFX and motion (whoever is ready first), then the 1.25.1 run and build.
-- **Old lines of the full check:** six "glass:" finger lines and "moving row, after closing: nets 2" (editor state), "texts, holy: healing 22 in 2 numbers", "celeste, Unbroken Vow: burning stops at 66 %".
-- **To do with the .exe:** open it in a window and try the mouse (the owner is away now), after the 1.25 build.
-- **Memory:** the build needs 6 GB free; the Windows build alone runs with about 5. "Quiet time" to the teams before a build, lift it after.
-- **Unity stays open** (owner, 28 December: "no just don't close it"). Close no program of the owner's.
+For a session that knows nothing: this section is what is out, what is open and where it lies. Below it is how a release is made. The owner's word, given to the Orca main session: after 1.26 the Claude app starts nothing new and the Orca main session takes over (`STATE.md`, "Handover").
+
+### Out
+- **1.26** (build 27), 09:18, built from `c89938c1`, version commit `6f9ea080` on `main`, APK 92 MB and Windows 90 MB, in Drive `HeroGacha/Latest` and `App versions/1.26 (2026-12-29)`; the download address answers 1.26. New: Lielle, recruiting and the gem shop, attack and defense stacks, critical blows, aiming an ultimate by hand, sounds.
+- 1.25.1 (build 26) 05:21, 1.25 (build 25) 03:59.
+- **Not tried:** nothing on a phone. Nobody has listened to the sounds in a running fight (crackle in a crowd and a stutter at the first sound can only be judged there). The Windows version starts and runs 25 s without an error; its window, mouse and sound were not tried.
+
+### What was checked for 1.26
+- Fight lead's Unity turn on `b85f011a` and before it (`Teams/fight.md`): text, status, two filmed fights with Lielle, buttons and menus, teams, lin, bottom row, celeste, light hit, skills of a hero; cost measured before the last change. Left `WRONG`: "moving row" 0.6 MB (since 1.25).
+- On `c89938c1`: compile and player compile; two filmed fights with Lielle (chapters 4 and 8): 25 of the approved sounds played, none of the ten; "playground" whole run, no `WRONG` (it visits Lin and Celestia only, never Lielle); Lielle's 13 playground buttons pressed once by a temporary script, all ran out, no exception. The build logs hold no compile or shader error.
+
+### Open
+1. **Ten sounds are silent** (`Cues.TenNew = false`, `Assets/Game/Cues.cs`): Lielle's five, the giant's fall, defeat, a reward, a hero growing stronger, a new hero joining. The owner has their clip and has not answered. With a yes: set it to `true`, compile, ship as 1.26.1 (`--point`); the sound patch line then names rewards too (`Teams/words.md` on `claude/words-126`).
+2. **Clean-up:** `claude/cleanup` `934d75f9` (my earlier join: `claude/release-cleanup`). Two clean full checks first, and the "fallen, hips" line solved. `Storm` is not dead code. It was made before 1.26: join it anew.
+3. **Celestia's own body** is in the game but off (`Celeste.OwnBody = false`).
+4. **Lielle in "playground":** the check does not visit her (`Assets/Game/PlayCheck.cs`, `Run`).
+5. **Later work, not to be started by the Claude app:** 1.27 (`claude/evamor`, `claude/motion-127`, `claude/words-127`, `claude/motion-nashira`), and Orca's `claude/balance-126`, which is not in 1.26.
+
+### Known faults (none stops a fight or loses a save)
+- Rarely an enemy trembles at the edge of a dome (mended in `claude/clean-126` if not joined by `claude/stacks`; not checked).
+- "ball" check: 6 `WRONG` lines, it measures the new dome while it climbs.
+- "moving row, after closing" keeps 0.6 MB (since 1.24).
+
+### To know before a release
+- `python Tools/release.py [--point] "## Fight" "line" ...` from the main folder on `main`, with `D:/AnimeArt/HeroGacha/work/heavy.lock` held. It needs 6 GB of memory free and stops if a shader of the game does not compile. The Windows version is made by the same run.
+- With many sessions open the memory is short: 1.26 waited from 08:30 to 09:11 (Unity about 12 GB, the rest mostly sessions).
+- `bash Tools/compile.sh`; the player's code is compiled by `Tools/compile_player.sh`, which is only on `claude/cleanup`: `git show claude/cleanup:Tools/compile_player.sh > Tools/compile_player.sh`, run, delete.
+- Unity stays open (owner: "no just don't close it"). Close no program of the owner's.
+- The main folder has changed `Assets/Lielle/*.meta` and older changed files that nobody commits. They do not reach a release, which is built from a commit.
+- Patch notes and every player word come from the story and UI writer leads, word for word.
 
 ## Handoff (28 December)
 
@@ -64,6 +83,9 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 
 ## Versions of 28 and 29 December
 
+- 1.26 (build 27), 09:18: `claude/stacks` `b85f011a` (Lielle, recruiting, stacks, hand-aimed ultimates, critical blows, new interface, sounds) and `claude/sound-126` `c89938c1` (ten sounds silent).
+- 1.25.1 (build 26), 05:21: VFX and motion `ca055784`, interface `8c12c89e`, the crater shader's mend (`13d45019`, the VFX lead's version of the file). Celestia's body switched on and off again before the build. `main` `d7541538`. Unity: build and menu checks by the interface lead, films by VFX and motion; simulator: every chapter's fights end, save checks ok. Not tried on a phone.
+- 1.25 (build 25), 03:59: `claude/interface-buttons-join` `e06bee6f` (story scenes, eight chapters, crushing blow, the Unquiet with bodies, number colours, no 1 2 3 on the fighters, sound off and hidden, 1.24's fire and Fire Dome). APK 75 MB, Windows 75 MB. `main` pushed (`925a3f58`). Checks: interface lead's Unity turn and fight lead's films both READY; left `WRONG`: "moving row, after closing" (0.6 MB stay, as in 1.24) and "soft, Night, hero to next" (one picture jumps in brightness); not run: part "hits", a whole chapter to its end in Unity; simulator: saves ok, every chapter's fights end. Not tried on a phone.
 - 1.24 (build 24): `claude/interface-124` `9b025c77` (saved progress, level ups, missions, mail, daily gift, chapters open by winning, skill page, playground list, frame-time figures in Settings; fight fixes and the targeting fix `d96c8649`; effects `e9ae616d`) plus `claude/vfx-124` `b4e652c0` (no rays on Dragon Flame's circle). APK 65 MB, Windows 66 MB, in the Drive and on the download route. `main` pushed (`b4837250`). Check: the leads' turns (`buttons and menus` with 3 known `WRONG`, one demo fight, 32 pages looked at), then `refresh`, `build`, `touch areas` with 0 `WRONG`, the player's compile. Not tried on a phone.
 - 1.23 (build 23): interface `e8c5500a` (still 5:7 cards of Lin and Celestia B, moving cards out, face cards in the fight, sharper skill pictures, one size for the orange button), APK 64 MB and the first Windows zip (66 MB), in the Drive and on the download route. `main` pushed (`aac28f35`). Check: the interface's finger, menu and playground runs, then `refresh`, `build`, one `demo` with 0 `WRONG` and no errors, one picture looked at. The ground mark of Dragon Flame still has arrow shapes (as in 1.22; mended on the VFX and fight branches). Not tried on a phone; two-finger zoom and one-finger moving want a try there (`camera drag` failed for a few minutes in the open editor, then passed).
 - 1.22 (build 22): interface `370eb3db` (title, home, new pause menu, the world's story, Story chapters), the game is named Afterquiet (`productName`; package, folders, key and address unchanged), in the Drive and on the download route. `main` pushed. Patch notes: `Teams/words.md` of `7c6e041e`, without the playground line; its newer list (`bdc9b6ef`) still holds lines for title, home and chapters, which are shipped now. Check: the interface's two runs, then `refresh`, `build`, one `demo` and `touch buttons and menus` with 0 `WRONG` and no errors, pictures of title, home, records and fight looked at. The APK's label reads Afterquiet. Not tried on a phone, nor an update from 1.21 on one.
@@ -106,10 +128,11 @@ Never commit or throw away what lies uncommitted in the main folder: `Assets/Sce
 | done | Release lead | `claude/cleanup` `934d75f9`: measured, not taken into 1.24 | yes |
 | done | Fight | 1.24, READY `d96c8649` | yes |
 | done | Interface | 1.24, READY `9b025c77`, shipped | yes |
-| now | VFX | `bb76f844` for 1.25 | no |
-| next | Motion | Celestia's own body | no |
-| then | Fight | `929e6e48` for 1.25 | no |
+| old | VFX | `bb76f844` for 1.25 | no |
+| old | Motion | Celestia's own body | no |
+| old | Fight | `929e6e48` for 1.25 | no |
 | dropped | Fight | Celestia's own body, `claude/celestia-body`: turned down by the owner | yes |
+| done | Fight | 1.26: `claude/stacks` `b85f011a` with the sounds; passed, shipped in 1.26 | yes |
 
 ## Known WRONG lines
 

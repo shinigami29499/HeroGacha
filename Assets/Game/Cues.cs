@@ -1,0 +1,67 @@
+using System;
+using UnityEngine;
+
+/// <summary>Everything that sounds: which recording belongs to it, how loud it is against the others, how often it may come and what it gives way to. What each one should feel like: Design/sound.md. The recordings lie in Assets/Sounds/Resources/Sounds as &lt;name&gt;-1, &lt;name&gt;-2 and so on.</summary>
+public enum Cue
+{
+    LinPunch, LinKick, LinCounter, LinLeap, LinSlam, DomeRise, DomeHit, DomeBurst,
+    CelestiaShot, CelestiaHit, CelestiaHeal, CelestiaSanctuary, CelestiaCall, CelestiaReturn,
+    LielleBlade, LielleDash, LiellePierce, LielleGone, LielleFall,
+    Critical, Block, Evade, HeroFalls,
+    FoeHit, FoeShot, FoeShotHit, GiantHit, FoeFalls, GiantFalls,
+    CrushRise, CrushStopped, CrushLands,
+    Victory, Defeat, Press, Reward, LevelUp, Joined
+}
+
+public static class Cues
+{
+    /// <summary>The switch for the ten sounds the owner has not heard yet (Design/sounds-list.md, "New in 1.26"). Off: these moments are silent. true: they sound like the others.</summary>
+    public static bool TenNew = false;
+    public static bool Silent(Cue cue) => !TenNew && cue is (Cue.LielleBlade or Cue.LielleDash or Cue.LiellePierce or Cue.LielleGone or Cue.LielleFall or Cue.GiantFalls or Cue.Defeat or Cue.Reward or Cue.LevelUp or Cue.Joined);
+
+    /// <summary>variants: how many recordings are wanted; level: decibels against the loudest, 0; gap: seconds until the same one may come again; rank: 0 gives way first, 3 last; spread: how far the height may differ from one time to the next.</summary>
+    public readonly struct Row { public readonly Cue cue; public readonly int variants, rank; public readonly float level, gap, spread, longest; public Row(Cue cue, int variants, float level, float gap, int rank, float spread, float longest) { this.cue = cue; this.variants = variants; this.level = level; this.gap = gap; this.rank = rank; this.spread = spread; this.longest = longest; } }
+
+    //                                      recordings, level, gap, rank, spread, seconds at most
+    public static readonly Row[] All =
+    {
+        new(Cue.LinPunch, 5, -9, .08f, 0, .05f, .35f), new(Cue.LinKick, 4, -7, .10f, 1, .05f, .45f), new(Cue.LinCounter, 3, -5, .20f, 2, .04f, .70f), new(Cue.LinLeap, 1, -5, .50f, 3, 0, 1.3f), new(Cue.LinSlam, 2, -1, .30f, 3, 0, 1.6f),
+        new(Cue.DomeRise, 2, -7, .30f, 2, .03f, .70f), new(Cue.DomeHit, 4, -10, .10f, 1, .05f, .30f), new(Cue.DomeBurst, 2, -3, .30f, 3, .03f, 1.2f),
+        new(Cue.CelestiaShot, 4, -15, .15f, 0, .04f, .35f), new(Cue.CelestiaHit, 4, -13, .10f, 0, .04f, .40f), new(Cue.CelestiaHeal, 3, -10, .30f, 2, .02f, .90f), new(Cue.CelestiaSanctuary, 2, -6, .30f, 3, 0, 1.4f), new(Cue.CelestiaCall, 1, -5, .50f, 3, 0, 1.6f), new(Cue.CelestiaReturn, 1, -4, .50f, 3, 0, 2.2f),
+        new(Cue.LielleBlade, 5, -10, .08f, 0, .05f, .30f), new(Cue.LielleDash, 2, -9, .20f, 1, .04f, .50f), new(Cue.LiellePierce, 2, -6, .20f, 2, .03f, .70f), new(Cue.LielleGone, 1, -6, .50f, 3, 0, .60f), new(Cue.LielleFall, 2, -2, .30f, 3, 0, 1.4f),
+        new(Cue.Critical, 3, -8, .14f, 1, .04f, .40f), new(Cue.Block, 3, -10, .12f, 1, .05f, .35f), new(Cue.Evade, 4, -13, .15f, 0, .06f, .35f), new(Cue.HeroFalls, 1, -5, .50f, 3, 0, 1.2f),
+        new(Cue.FoeHit, 5, -12, .10f, 0, .06f, .35f), new(Cue.FoeShot, 3, -14, .20f, 0, .05f, .40f), new(Cue.FoeShotHit, 3, -12, .15f, 0, .05f, .35f), new(Cue.GiantHit, 3, -6, .20f, 2, .04f, .80f), new(Cue.FoeFalls, 4, -9, .15f, 1, .06f, 1.0f), new(Cue.GiantFalls, 1, -3, .50f, 3, 0, 2.0f),
+        new(Cue.CrushRise, 1, -5, .50f, 3, 0, 2.6f), new(Cue.CrushStopped, 2, -2, .30f, 3, 0, 1.2f), new(Cue.CrushLands, 2, 0, .30f, 3, 0, 1.6f),
+        new(Cue.Victory, 1, -5, 1, 3, 0, 3.5f), new(Cue.Defeat, 1, -7, 1, 3, 0, 3.5f), new(Cue.Press, 3, -18, .05f, 1, .02f, .10f), new(Cue.Reward, 2, -10, .20f, 2, 0, 1.2f), new(Cue.LevelUp, 1, -8, .30f, 2, 0, 1.6f), new(Cue.Joined, 1, -5, .50f, 3, 0, 2.6f)
+    };
+
+    /// <summary>What a landed blow sounds like. None: whoever struck has made its sound already, or it is silent like burn, poison and bleed.</summary>
+    public static Cue? Of(Fighter who, Fighter by, in Fighter.Strike s)
+    {
+        if (by == who || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Bleed) return null;
+        if (by is Foe foe) return s.art == Fighter.Art.Crush ? null : s.shot ? Cue.FoeShotHit : foe.Giant ? Cue.GiantHit : Cue.FoeHit;
+        if (by is not Hero hero || s.name is "dragon" or "dome blast" or "giant fist") return null; if (s.name == "star sent back") return Cue.FoeShotHit;
+        return hero.job switch
+        {
+            Job.Warrior => s.pose is "linkick" or "linlow" or "linside" or "linknee" ? Cue.LinKick : Cue.LinPunch,
+            Job.Healer => Cue.CelestiaHit,
+            Job.Assassin => s.great ? Cue.LielleFall : s.single ? Cue.LiellePierce : Cue.LielleBlade,
+            _ => null          // the heroes who are not in the game yet have no sounds
+        };
+    }
+    /// <summary>What a hero's ultimate begins with. The heroes who are not in the game yet have none.</summary>
+    public static Cue? Ultimate(Job job) => job switch { Job.Warrior => Cue.LinLeap, Job.Healer => Cue.CelestiaCall, Job.Assassin => Cue.LielleGone, _ => null };
+
+    /// <summary>The loudest point that may leave the game, 0..1: 1 dB below the top.</summary>
+    public const float Limit = .89f;
+    /// <summary>Keeps the sum of all sounds below Limit. What is quieter stays as it is; a louder moment is turned down at once and comes back softly, so nothing is cut off. held: the loudest point just now, kept from one call to the next; rate: samples a second of data.</summary>
+    public static void Hold(float[] data, int channels, int rate, ref float held)
+    {
+        float back = Mathf.Exp(-1 / (.12f * rate));
+        for (int i = 0; i + channels <= data.Length; i += channels)
+        {
+            float loud = 0; for (int c = 0; c < channels; c++) loud = Mathf.Max(loud, Mathf.Abs(data[i + c]));
+            held = Mathf.Max(loud, held * back); if (held <= Limit) continue; float less = Limit / held; for (int c = 0; c < channels; c++) data[i + c] *= less;
+        }
+    }
+}
