@@ -2,6 +2,20 @@
 
 Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
 
+## Patch lines of 1.26.4, the whole version (sent to the Release lead, 29 December)
+
+Columns (`claude/words-columns` `2e092cbe`) and the Interface work (`claude/interface-realms` `21540d3b`). Six lines, the release tool's limit. They replace the five column lines further down.
+
+## Fight (heading in the notes)
+- Columns now give bonuses: 40 shared defense stacks in 1, 30 attack stacks each in 2, 25% faster mana in 3.
+- Columns 2 and 3 need a living hero in front. A column now holds three at most, and extra heroes move over.
+- Story: chapters 3 to 8 are now stronger.
+
+## Screens (heading in the notes)
+- Sound: the places and the weather can now be heard, with their own volume, and fight sounds are clearer.
+- The world: it now has seven pages, with the realms of Argenmere and Orisande.
+- The hero stories and the text of chapter 7 are new.
+
 ## Evamor's playground board (sent to the Fight lead, 29 December)
 
 `claude/words-evamor-play` `c9991be6`, from `claude/evamor-join` `d2cdb550`: sixteen lines in `playground.txt` and `role.Evamor` in `screens.txt`. Still to write for Evamor: patch lines. Her story tab and spoken line are the Story lead's.
