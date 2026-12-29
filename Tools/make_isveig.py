@@ -89,7 +89,7 @@ def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0040, .0018)
 # the round jaw the owner drew for Lin; calm level eyes, lower than those of the source, brows thin and nearly straight
 JAW_LINE = (JAW_LINE[0], (.0145, .0245, .0355, .0565, .0705, .0775, .0820, .0868, .0898, .095, .097))          # fuller below than Lin's: with her narrow side locks the same jaw read as a V (Design lead)
-FINE = dict(open_=.98, wide=1.18, tilt=-.10, iris_=(1.10, .99), round_=.16, up=.0050, down=.0070, brow=.0040, oval=(OVAL[0], (.0095, .0218, .0312, .0428, .0502, .0578, .0650, .0718, .0810, .0845, .0865, .0885, .0920)))          # grown up, measured on the Design lead's target face (isveig-face-target.png, 30 December 2026)
+FINE = dict(open_=.98, wide=1.18, tilt=-.10, iris_=(1.10, .99), round_=.16, up=.0050, down=.0070, brow=.0040, oval=(OVAL[0], (.0105, .0235, .0330, .0440, .0502, .0578, .0650, .0718, .0810, .0845, .0865, .0885, .0920)))          # grown up, measured on the Design lead's target face (isveig-face-target.png, 30 December 2026)
 def LAST(): card_face(open_=.84, wide=.93, tilt=.05, iris_=.98, brow=.0050, stern=-.04, thick=1.0); fine_face(**FINE)
 save(lambda g: np.clip(np.where(g < .5, np.array([.04, .34, .30]) * (.4 + .6 * g / .5), np.array([.04, .34, .30]) + (g - .5) / .5 * np.array([.45, .60, .50])), 0, 1)); own_face()
 def loose_link():
