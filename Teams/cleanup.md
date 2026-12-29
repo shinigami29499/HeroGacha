@@ -2,7 +2,7 @@
 
 ## Now (30 December)
 
-Removals joined and reviewed. Left: one built fight in Unity (waiting for a heavy slot and memory), then READY to the coordinator. Script: `fight.sh` in this session's temporary folder.
+**READY** on `claude/angry-kowalevski-1e7606`: 1.31 is in, the game compiles, one fight was built and played, old saves load. Not tried: a phone, a release build. The task is done; a later round takes the lists below once the open branches are in.
 
 - **Task:** "start improve code. remove dead code, remove stpid code but not break the game." (owner, 30 December 2026; `Teams/confirmed/improve.md`, row "Code")
 - **Held by:** code clean-up lead, session started by the coordinator, since 30 December 2026
@@ -25,7 +25,7 @@ Removals joined and reviewed. Left: one built fight in Unity (waiting for a heav
 - Game, editor and player code compile. `Tools/comments.py` is silent.
 - No new merge conflict with the unmerged branches.
 - A second worker that wrote none of it found no fault in saves, updates, signing or behaviour.
-- **Not yet:** a built fight in Unity (the fight builder and the three shaders have only been read).
+- Built fight in Unity (Android target, no window): build, demo and `Tools/three.sh fight` passed, 0 exceptions, compile or shader errors; the picture looks whole. `Tools/three.sh saves` passed.
 
 ## Left for the owners of the files
 
