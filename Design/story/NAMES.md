@@ -82,6 +82,10 @@ One quick web search the same day found no game character called Isveig. No trad
 
 Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Say it SEV-er-een. From the Latin *severus*, grave and strict. **Title:** The Patient Blade. One quick web search the same day found no hero of this name; no trademark search was done. The names of her skills are the UI writer's.
 
+## The enemies drawn to magic: the Gloam
+
+30 December 2026, after "unquiet -> rename sth else". An old word for the dusk: what comes when a light is seen. Plural, "the Gloam come"; one of them, "a Gloam". A common English word, so other games may use it; no trademark search. **Elm Cross** is the town of chapter 6, and **the Yellow Kingdom** is Orisande.
+
 ## The first mage: Nashira
 
 Final, 29 December 2026. The owner left the choice to the coordinator ("she is a dark element, but then u decide"), who took our pick.

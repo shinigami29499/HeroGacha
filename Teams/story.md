@@ -2,6 +2,17 @@
 
 Held by: Claude session "Story lead", since 29 December 2026, 21:40, from nobody (the Orca story lead wrapped up in the evening, when the owner moved the work to Claude). Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. Branch `claude/story-lead-5-166120`, cut from `claude/story-lead-2-d89135`; the newest commit of text before the takeover is `b05276e1`. No worker, program or monitor is running.
 
+## The owner's lore update (30 December 2026)
+
+First priority of the story. Branch `claude/cranky-gould-fc1df7`.
+
+- [x] Folded into `OWNER.md`; world pages (Orisande, the border village, the first dawn) and `world.txt`; Lin's and Celestia's hero pages; long versions; the enemy is **the Gloam** (commit `f36e50a6`).
+- [x] Story mode rebuilt: 12 chapters in `chapters.txt` and `scenes.txt`, plan in `STORYMODE.md`. `check_story.py` "bad 0". Nothing seen in the game.
+- [ ] **The two files go in only with fight code for twelve chapters.** The game has eight. Do not release them before.
+- [ ] UI writer: `rule.1` to `rule.8` and `giant.8` in `screens.txt` belong to the old chapters; new ones needed for 9 to 12. The old patch note in `notes.txt` says "Unquiet" and may stay as history.
+- [ ] Design: faces and places (`STORYMODE.md`), the cult and the soldiers (`ENEMIES.md`).
+- [ ] When the owner answers `HOLES.md` 49 to 51, correct the texts named in `OURS.md`.
+
 ## Severine, the new tank (30 December 2026)
 
 Same holder and branch as Isveig below.

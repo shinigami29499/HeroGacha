@@ -2,7 +2,16 @@
 
 29 December 2026. **Final text.** It goes into the game as each enemy is built, and the owner looks at it there ("Put ingame dont ask me, i review ig", 29 December 2026). The owner's words: "sol model. cook some monster", with a picture of a squad of small knights in full plate. That there are soldiers like these and monsters of our own is the owner's; the rest of this page is ours.
 
-What the story already says of the Unquiet: they woke when magic did, and they come to put out its light. All of that stays.
+What the story already says of the Gloam: they woke when magic did, and they come to put out its light. All of that stays.
+
+## For the story as it stands (30 December 2026)
+
+The Unquiet are now **the Gloam**; they are drawn to magic. The lore update brings two enemies that are people. **Neither is ever killed:** a beaten one runs, or drops what it holds and gets away.
+
+| Enemy | Looks | Chapters |
+| --- | --- | --- |
+| **The cult of the holy goddess** | Pale hooded robes, a lamp on a staff, no blades that show; a taller one who leads | 7 |
+| **Argenmere's soldiers** | Silver armour and long shields, silver-blue banners; a captain | 8 and 12 |
 
 ## The soldiers: the Old Watch
 

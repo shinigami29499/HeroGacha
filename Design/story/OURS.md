@@ -184,6 +184,29 @@ The owner gave her two sheets and the words "cook a hero . tank" (`OWNER.md`, "T
 | 95 | She never strikes first: she takes the blow on the blade, then answers. This is her parry told as a vow | She strikes as anyone does | Spoken line, "Path", voice lines |
 | 96 | Grave, exact, very polite | Another nature | "Heart", the long version, `voices.txt` |
 
+## The lore update (30 December 2026)
+
+The owner's own: `OWNER.md`, "Lore update". The twelve chapters, their scenes and every detail around the owner's words are ours. Older points that the update overrules (the war that took Lin's family, the village turning its back, the ember killing her teacher, the lanterns of the old road, the girl who waved) no longer hold: 10's name, 14, 19, 69 to 78 as far as they speak of these.
+
+| | Ours | If the owner says no | What then changes |
+| --- | --- | --- | --- |
+| 97 | The enemies are called **the Gloam** (owner: "unquiet -> rename sth else") | Another name | Every chapter, scene and world page that names them |
+| 98 | Lin is the first human to awaken, so the fire was a hundred years ago | The owner's draft of the first chapters says otherwise | Chapters 1 to 4, Lin's page, two world pages |
+| 99 | Born too soon; the brother walks slowly beside her; she cannot carry a bucket | Another weakness | Chapter 1 |
+| 100 | Her father fights with a wood axe; the brother dies with the rest | The brother lives | Chapter 1, and a new thread |
+| 101 | The cult calls its captives gifts, wears pale robes and lays her on a white stone | Another cult | Chapters 1, 2, 7, the village page |
+| 102 | The man in the grey coat, the mountain house, the ford, two spoons of salt | Other places and marks | Chapters 2 to 5 |
+| 103 | "A fight is something you stop": he is the reason Lin never kills | Another reason | Chapters 2, 9 |
+| 104 | The cult is the cult of the holy goddess and has nothing to do with the Holy Council | They are one, which changes Celestia deeply | Chapter 7, the village page |
+| 105 | The town is called Elm Cross | Any name | Chapter 6 |
+| 106 | Small Celestia holds a stick like a staff, and her hands already glow | Not so | Chapter 7 |
+| 107 | Celestia takes Lin for the goddess returned, and Lin says she is not | Celestia does not say it aloud | Chapters 7 and 8, "The first dawn", Celestia's page |
+| 108 | Yellow Kingdom is Orisande with a yellow banner, Silver is Argenmere; the lord who left his crown stays | Other names | "Orisande" |
+| 109 | Argenmere attacks because it does not care for so much hope on its border, and later sends Lielle to bring Celestia in | Another motive; the owner's | Chapters 8 and 10, Lielle's long version |
+| 110 | Lielle pretends she was robbed and has no boots; she straightens a blanket | Another way in | Chapter 10 |
+| 111 | At the end Lin is held by a wall of shields, ties the banner round her arm and follows; her own trail leads the other way | The owner says what she was torn between | Chapter 12 |
+| 112 | Lin's teacher may be two days down the other road. Who he is stays untold | No trail | Chapter 12, two lines |
+
 ## An earlier version
 
 An earlier version of the same day had one kingdom for all, with the Council in a white hall across the lake and an empty chair at its table. It was replaced when the owner spoke of two kingdoms.

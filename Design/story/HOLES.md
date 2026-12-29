@@ -127,3 +127,14 @@ I found nothing in Lin's, Celestia's or Lielle's background that contradicts the
 - **46. Nobody has ever spoken of horned people.** Her people slept under snow in the far north for all of the quiet, so nobody alive had seen one. The other world pages need no change.
 - **47. Snow twice.** Evamor's story has a child in the snow as well. The two differ: one waits for somebody to come, the other wakes and goes out herself.
 - **48. She never strikes first, yet in a fight she attacks on her own.** Left as it is: the vow is about beginning a fight, and by the time heroes fight, the other side has begun. No tooltip may say that she only attacks after a parry unless the fight rules say so.
+
+## Ninth pass, 30 December 2026: the lore update
+
+- **49. Fifty years or a hundred?** The update says only "years before today's". We take the fire to be a hundred years ago (`OURS.md`, 98), which overrules the owner's "50 years ago" of 29 December. **Question for the owner.**
+- **50. "Cult of holy godes": whose cult?** Read as the cult of the holy goddess, the same that took Lin (104). If it is Celestia's own church, she was saved from her own faith.
+- **51. "She can't decide what to do": who?** Read as Lin (`OWNER.md`). If it is Lielle, chapter 12 ends with her doubt and Lin's hunt as two threads.
+- **52. A village on the border of two kingdoms, before there were kingdoms.** Mended: it stood where the border was drawn later.
+- **53. Lin never kills, yet the fights end with enemies down.** Mended in words; the pictures have to show them getting away (`STORYMODE.md`).
+- **54. Why did the man in the grey coat leave, and who is he?** Left open for the owner. He knew that he had one day left.
+- **55. Why did Celestia, saved as a child, only now set out?** She is grown when the wars begin; before that she was learning.
+- **56. Lielle was Nashira's pupil and was betrayed (older word); now she has a mission from Argenmere.** Both hold if the mission comes after the betrayal, and she takes orders from the court. Who gives the order is not said.
