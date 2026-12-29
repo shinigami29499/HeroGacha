@@ -46,7 +46,7 @@ Shader "Game/Holy"
             {
                 float x = i.a.x, y = abs(i.a.y), s = i.what.y, t = _Time.y, n = Noise(float2(i.a.y * 1.6 + s, x * 5 - t * 1.5 + s)) * .65 + Noise(float2(i.a.y * 4 - s, x * 11 - t * 2.4)) * .35;
                 float body = 1.05 - y * (.72 + .55 * x) - x * .55 + (n - .5) * (.45 + 1.1 * x) * (.4 + i.b.w) - i.b.x * (.6 + n);
-                float m = smoothstep(.08, .08 + max(.07, fwidth(body) * 1.5), body); half ink = Drawn(body - .10, i.high, max(smoothstep(.35, .80, x), i.b.x)) * .8; return Paint(lerp(Grace(Steps(saturate(body * .95 + .10 * i.b.y + .12 * i.a.y), .5)), InkHoly, ink), max(m, ink * smoothstep(.04, .10, body)) * i.b.z * (1 - .35 * x));
+                float m = smoothstep(.02, .02 + max(.22, fwidth(body) * 1.5), body); return Paint(Grace(Steps(saturate(body * .95 + .10 * i.b.y + .12 * i.a.y), .3)), m * i.b.z * (1 - .35 * x));
             }
 
             // Petal: warm white, nearly solid at its tip and clear at its foot, so that it never takes on the colour of the floor; one thin golden edge all round and a fold along its middle, nothing else on it. b.w: 0 clear at the foot .. 1 full.
@@ -88,7 +88,7 @@ Shader "Game/Holy"
                 float2 p = i.a.xy; float r = length(p), age = i.b.y, m = max(i.b.w, .3), d = (r - (.12 + .82 * age)) * m, e = fwidth(d) * .8 + .001; if (d > .06 || r > 1) return half4(0, 0, 0, 0);
                 float a = atan2(p.y, p.x), n = Noise(float2(cos(a), sin(a)) * 7 + i.what.y), fine = Noise(float2(cos(a), sin(a)) * 19 - i.what.y), late = smoothstep(.55, 1, age), thick = .085 * (1 - .72 * late) * (.75 + .5 * n);
                 float band = smoothstep(e, -e, abs(d + thick * .5) - thick * .5), back = -d - thick, long_ = (.10 + .75 * fine * fine) * (1 - .6 * late), wake = saturate(1 - back / long_) * step(0, back) * smoothstep(.49, .53, fine);
-                half3 c = lerp(half3(.86, .46, .08), half3(1.14, .82, .32), smoothstep(-.55, -.50, d / thick - .15)); c = lerp(c, half3(1.45, 1.36, 1.10), smoothstep(-.52, -.44, d / thick) * smoothstep(-.12, -.20, d / thick)); c = lerp(c, half3(.42, .17, .03), smoothstep(-.012 - e, -.012 + e, d) * .9);
+                half3 c = lerp(half3(.86, .46, .08), half3(1.14, .82, .32), smoothstep(-.55, -.50, d / thick - .15)); c = lerp(c, half3(1.45, 1.36, 1.10), smoothstep(-.52, -.44, d / thick) * smoothstep(-.12, -.20, d / thick)); c = lerp(c, half3(.42, .17, .03), smoothstep(-.03 - e, .006 + e, d) * .3);
                 return Paint(lerp(Grace(.52), c, band), max(band * .96, wake * .34) * i.b.z * (1 - late * late));
             }
 
@@ -113,7 +113,7 @@ Shader "Game/Holy"
                 float2 p = i.a.xy; float d = HaloD(p, i.b.w), e = fwidth(d) * .8 + .001, n = Noise(p * 3 + i.what.y), h = .012;
                 float2 g = float2(HaloD(p + float2(h, 0), i.b.w) - d, HaloD(p + float2(0, h), i.b.w) - d) / h; float light = dot(g, float2(-.45, .80)) * smoothstep(-.045, -.004, d);          // round like a bent rod: lit from above, violet below
                 half3 c = Grace(saturate(.66 + .34 * light + .14 * (n - .5))); float a = smoothstep(e, -e, d), glow = exp(-max(d, 0) * 34) * .38, veil = smoothstep(.62, .1, length(p)) * .05;
-                c = lerp(c, InkHoly, Drawn(-d, i.high, 0) * .75); float shown = smoothstep(0, .2, i.b.y * 1.3 - length(p) * .9), keep = shown * smoothstep(0, .16, 1.12 - i.b.x * 1.35 - n * .3);
+                float shown = smoothstep(0, .2, i.b.y * 1.3 - length(p) * .9), keep = shown * smoothstep(0, .16, 1.12 - i.b.x * 1.35 - n * .3);
                 return Paint(lerp(Grace(.36), c, a), max(a * .97, max(glow, veil) * smoothstep(1, .7, length(p))) * keep * i.b.z);
             }
 
@@ -125,7 +125,7 @@ Shader "Game/Holy"
                 float along = min(W * .5 - .085 - abs(z), (kept * W - z - W * .5) + step(1, kept)), f = min(along, .105 + .050 * mid - abs(off)), px = fwidth(off), e = px * .7 + .001, rim = max(.026, px * 1.3);
                 float light = saturate(.5 + off * 3.2 + p.y * .28), star = Star(float2(z, off), .150), hit = i.b.y;
                 half3 c = lerp(half3(.72, .31, .020), half3(1.02, .56, .055), smoothstep(.40, .47, light)); c = lerp(c, half3(1.55, 1.46, 1.20), max(smoothstep(e, -e, star), hit * .42));
-                c = lerp(c, half3(.17, .050, .008), smoothstep(rim + e, rim - e, f) * .95);
+                c = lerp(c, half3(.17, .050, .008), smoothstep(rim * 2 + e, 0, f) * .45);
                 float body = smoothstep(-e, e, f), line_ = smoothstep(.012 + e, .012, abs(off)) * step(kept, .999) * .45, glow = exp(-max(-f, 0) * 32) * smoothstep(.34, .20, abs(off)) * (.42 + .3 * hit) * step(.001, kept);
                 return Paint(lerp(lerp(half3(.26, .10, .012), half3(1.10, .62, .12), hit), c, body), max(body * .97, max(line_, glow)) * i.b.z * (1 - i.b.x));
             }
@@ -186,8 +186,8 @@ Shader "Game/Holy"
                 if (i.b.y > .5) return Column(i);
                 float back = i.a.x, y = i.a.y * 1.5, t = _Time.y, s = i.what.y, sway = Noise(float2(back * .34 + t * 1.5, s + (y < 0 ? 0 : 17))) - .5, bend = Noise(float2(back * .26 + t * 1.3, s + 31)) - .5;
                 float r = length(float2(y * (1 - .30 * sway), max(0, 1.5 - back))), f = 1 - r, flow = Noise(float2(y * 2.6 + s, back * .16 + t * 1.6)) * .6 + Noise(float2(y * 6.0 - s, back * .30 + t * 2.4)) * .4;
-                float body = smoothstep(0, max(fwidth(f) * 1.2, .015), f), wave = bend * .5 + (flow - .5) * .45, belly = smoothstep(-.03, .05, y + wave);
-                half3 c = Grace(lerp(.40 + .15 * flow, .74 + .24 * flow, belly) - .10 * smoothstep(.22, 0, f)); c = lerp(c, InkHoly, Drawn(f, i.high, 0) * .8);
+                float body = smoothstep(-.03, .16, f), wave = bend * .5 + (flow - .5) * .45, belly = smoothstep(-.03, .05, y + wave);
+                half3 c = Grace(lerp(.40 + .15 * flow, .74 + .24 * flow, belly) - .10 * smoothstep(.22, 0, f)); 
                 float glow = exp(-max(r - 1, 0) * 13.0) * smoothstep(1.5, 1.05, r) * .30; return Paint(lerp(Grace(.41), c, body), max(body, glow) * i.b.z);
             }
 

@@ -34,12 +34,12 @@ Shader "Game/Blaze"
                 c = lerp(c, float3(1.70, .80, .035), smoothstep(.39, .57, heat));
                 return lerp(c, float3(2.50, 2.05, .95), smoothstep(.57, .75, heat));
             }
-            // A soft round cord of fire: a swirl round an arm. far: how many times longer than half its width.
+            // A soft round cord of fire: a swirl round an arm. Smooth, both ends run out thin, a soft edge and no line (owner, 29 December 2026: "make more smooth with soft outline only"). far: how many times longer than half its width.
             float4 Strip(float x, float y, float seed, float t, float power, float far, float bare)
             {
-                float roll = Billow(float2(x * .9 + seed, y * far * .55 - t * 2.4)), rest = min(y, 1 - y) * far, wide = .74, thick = rest < wide ? sqrt(max(0, wide * wide - (wide - rest) * (wide - rest))) : wide;          // round at both ends
-                float d = thick * (.72 + .40 * roll) - abs(x) - bare * 1.6, cover = smoothstep(0, .30, d) * .90 * power;
-                return float4(Ramp(.24 + d * .52 + (roll - .4) * .20) * cover, cover);
+                float roll = Billow(float2(x * .9 + seed, y * far * .55 - t * 2.4)), thick = .74 * pow(saturate(min(y, 1 - y) * far / max(min(far * .4, 4), 1e-3)), .6);          // thin at both ends
+                float d = thick * (.90 + .20 * roll) - abs(x) - bare * 1.6, cover = smoothstep(-.04, .38, d) * .90 * power;
+                return float4(Ramp(.36 + max(d, 0) * .50 + (roll - .4) * .14) * cover, cover);
             }
             // The same fire drawn by hand: five clear tones, dark red outside, red, orange, yellow, a small pale heart (owner, 29 December 2026: "need more refined").
             float3 Tones(float h)
