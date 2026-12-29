@@ -2,7 +2,42 @@
 
 Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · Interface lead · Orca"), since 29 December 2026, 08:45, from `local_e412d9c7-48c9-4f76-b998-13e12002f268` (Claude app), who had stopped after 1.26. Branch `claude/interface-lead-4`, folder `.claude/worktrees/interface-lead-4`, from `main` `c89938c1`.
 
-## Now (Orca, 29 December): read this first
+## Handover, 29 December 2026, evening: start here
+
+The owner moves from Orca to Claude sessions ("time to swap to claude. wrap ur work all now"). The Orca session of this team has stopped. Its branch is **`claude/interface-evamor-2`**; the newest commit is the one that holds this note. Nothing of it is in the game yet, nothing runs, no lock is held.
+
+**In the game:** the mended pages (`claude/interface-pages` `05ef46c2`) are in `main` and in 1.28, if the release lead has published it.
+
+**Pushed, not in the game, all on `claude/interface-evamor-2`.** It compiles against Unity's libraries. **Nobody has seen it in Unity, and the simulator has not run on it** (one build failed at `Tools/sim/Crush.cs`, which is mended; the "ok" lines after it came from an older build and count for nothing).
+1. Story talk with face cards and moods.
+2. The right side of the hero page.
+3. The settings page.
+4. Evamor's second design: her two ultimate buttons, health and mana of each sister, the angel's role with its seconds, the thread, five tabs on her page. It holds the Fight lead's `cfd1e494` (rules, moves, bodies, effects, sounds, texts) and `main` of 1.28's evening.
+
+`claude/interface-talk` holds 1 to 3 alone, with the first nine faces only. It can ship without Evamor if she is not ready; take `9dfb94c3` along.
+
+**Next step, one Unity turn of about 45 minutes** (place in the queue: the release lead knows it):
+1. First the simulator under the heavy lock, about 2 minutes: `bash Tools/sim/run.sh build`, **look whether it says "error"**, then `progress`, `places`, `evamor`, `cues 6`, `yard 2`.
+2. `bash Tools/turn.sh begin <commit> "<who: what for>"` in the main folder. Put new `.meta` files into the branch.
+3. `Tools/live.sh "glass phone"`, then `bash Tools/touch.sh "pages" <copy>`; the same with `glass wide`. Look at every picture yourself.
+4. "bottom row" (presses both squares for the sisters, the wolf and the angel), "buttons and menus" (five minutes, nobody else may use the computer), the scenes with their moods.
+5. For the Fight lead: Evamor's playground, Call Her Down and Falling Star sent by hand, one ordinary fight with her. Does the change into wolf and angel look right, does Eva's thrust after a parry meet the enemy, does the card follow the one who still stands? Every WRONG goes to the Fight lead.
+6. For the Sound lead: no changed `.meta` in `Assets/Sounds`; `music` run by itself, only its WRONG lines; no audio error in the console.
+7. End with `glass wide`, then `turn.sh end` until it says "lock off".
+8. Pictures of the hero page, the settings and the story talk at 2000 x 923 to the main session, beside the old ones in `D:/AnimeArt/HeroGacha/interface/phone-pages/`. Then hand the commit to the release lead.
+
+**Waiting for others:**
+- Design: two faces (Celestia soft, Lielle sad), as single commits of `claude/design-lead-4`. Never merge that branch: it holds the flat skill squares the owner refused. The new painted squares; Evamor's go to `Cards/evamor/<name>.png` and need no code. Six item pictures and the place behind the draw.
+- VFX: the graphics levels. The row in the settings is built and hidden (`Hud.Levels`); join their newest commit, keep their `Quality.cs`, set it to true.
+
+**Open:** nothing was tried on a real phone and the speed was not measured there. "buttons and menus" last had two WRONG: "moving row, after closing" 0.6 MB (old), and "menu to the notes" 8.1 where 8 is allowed (the fade was made slower afterwards, not run again). Help cards for "Ultimate" and stacks are wished for (words: UI writer).
+
+**Good to know:**
+- `Tools/interface/`: `ed.py` changes the long lines of the `Hud*.cs` files safely, `sheet.py <out.jpg> <width> <pictures>` lays pictures side by side, `go.sh <commit>` brings the main folder to a newer commit inside a turn.
+- A check that measures fades gives false WRONGs while something else compiles or runs. "music" is only right when it runs alone.
+- `row-aim` and the barrier check in `RowCheck.cs` count blocks (`Hud.RowOf_`), not places in `Hero.Team`, because Mor has no block of her own.
+
+## Before the handover (Orca, 29 December): details
 
 - **Counts before everything below: the screen pass (owner, 29 December, evening).** Their words: "This look pretty bad ... Plz check all"; "combine with team"; "Some can be bigger, some shoul same, some small"; "Back button not consitent location. Also some ui too close to edge"; "add setting for graphic". All of it is on `claude/interface-team` and goes out with it as one.
   - **Seen in Unity on 29 December, 17:00, every page at 2000 x 923 and at 16:9, each also with a camera hole:** boards as wide as the glass; the hero page and recruiting with the hero on half of the glass; Heroes and Team as one page (`Gallery` in `HudBook.cs`, field in `HudTeam.cs`; the page "team" is only another name for "heroes"); one Back button (`BackOn`); one margin (`EdgeL` and so on, for the fight too); larger portraits of the Design lead; the rule in `Design/UI.md`, "Every size by its worth".
