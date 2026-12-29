@@ -748,8 +748,50 @@ def round_jaw(tuck=.0028, tip=.0042, full=.0042, broad=.22):
         me.vertices[i].co = keys[0].data[i].co
     print("JAW chin %.4f" % low)
 
+def full_jaw(much=.8, spread=38, calm=.10, mouthy=2, loose=.1):
+    """Seen from the camera of the fight, the far side of every face was cut straight from the cheek to the tip of the chin (owner, 29 December 2026: "their face look weird from top down", with the missing piece painted in). The skin of jaw and chin comes ahead until the outline
+    is a round bow there, from every side she can turn to. Solved for each face by itself, because each has its own chin; from the front nothing changes. In the face and in every expression. save() calls it, after all other changes of the face.
+    much: how much of the bow is filled; spread: half the turn of the bow in degrees; calm: holds back needless change; mouthy: holds the lips; loose: weight of places that already stand far enough out."""
+    m, turn = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = np.array([m @ k.co for k in keys[0].data])
+    skin = np.array(sorted({i for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name for i in p.vertices}))
+    ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); normal = lambda k: np.array((math.cos(math.radians(k)), math.sin(math.radians(k))))
+    low, X, H, s = at[skin][:, 2].min(), np.arange(0, .0601, .012), np.arange(-.004, .0601, .0105), .0125; nx, nh = len(X), len(H)
+    def hills(p):
+        """Soft hills over jaw and chin, the same on both sides; none at the eyes, the ears and the neck."""
+        x, h = np.abs(p[:, 0]), p[:, 2] - low
+        g = [(np.exp(-((x - a) / s) ** 2) + np.exp(-((x + a) / s) ** 2)) / (2 if a == 0 else 1) * np.exp(-((h - b) / s) ** 2) for a in X for b in H]
+        return np.array(g).T * (ease(-.01, -.055, p[:, 1]) * ease(.074, .050, h) * ease(.080, .056, x))[:, None]
+    q = at[skin]; q = q[(q[:, 1] < .02) & (q[:, 2] - low < .11)]; G = hills(q); h = q[:, 2] - low; views = []
+    for up in (36, 44, 52):                              # the camera, and heads that nod
+        for a in range(-72, -20, 8):
+            a_, e_ = math.radians(a), math.radians(up); d = np.array((math.sin(a_) * math.cos(e_), -math.cos(a_) * math.cos(e_), math.sin(e_))); r = np.cross((0, 0, 1), d); r /= np.linalg.norm(r); u = np.cross(d, r); f = np.c_[q @ r, q @ u]
+            chin, cheek = f[np.argmax(np.where(h < .02, f @ normal(-68), -9))], f[np.argmax(np.where(h < .062, f @ normal(-12), -9))]
+            w = cheek - chin; long_ = np.linalg.norm(w); out = np.array((w[1], -w[0])) / long_; to = math.degrees(math.atan2(out[1], out[0])); rho = long_ / 2 / math.sin(math.radians(spread)); mid = (chin + cheek) / 2 - out * rho * math.cos(math.radians(spread))
+            for k in np.linspace(to - spread * .92, to + spread * .92, 9): n = normal(k); views.append((-(r[1] * n[0] + u[1] * n[1]), mid @ n + rho, f @ n))
+    rough = []
+    for i in range(nx):
+        for j in range(nh):
+            row = np.zeros((nx, nh)); row[i, j] = calm * (1 + (3 * mouthy if X[i] < .02 and .026 < H[j] < .056 else 0)); rough.append(row.ravel())
+            if i + 1 < nx: row = np.zeros((nx, nh)); row[i, j] -= .44; row[abs(i - 1), j] += .22; row[i + 1, j] += .22; rough.append(row.ravel())
+            if 0 < j < nh - 1: row = np.zeros((nx, nh)); row[i, j] -= .44; row[i, j - 1] += .22; row[i, j + 1] += .22; rough.append(row.ravel())
+    c = np.zeros(nx * nh); first = None
+    for _ in range(30):
+        go = G @ c; A, b, gap = [], [], []
+        for k, want, was in views:
+            now = was + go * k; i = int(np.argmax(now)); goal = was.max() + much * max(0, want - was.max()); miss = goal - now[i]; gap.append(miss); weight = 1 if miss > 0 else loose
+            A.append(G[i] * k * weight); b.append((goal - was[i]) * weight)
+        first = first or max(gap); c += .5 * (np.linalg.lstsq(np.array(A + rough), np.r_[b, np.zeros(len(rough))], rcond=None)[0] - c)
+    global JAW_AHEAD; ahead = JAW_AHEAD = hills(at) @ c              # kept so that show_form.py can draw the face without it
+    for i, a in enumerate(ahead):
+        if abs(a) < 1e-6: continue
+        d = turn @ Vector((0, -a, 0))
+        for k in keys: k.data[i].co += d
+        face.data.vertices[i].co = keys[0].data[i].co
+    print("FULL JAW: the outline was short by %.4f, now %.4f; the skin comes ahead by up to %.4f" % (first, max(gap), ahead.max()))
+
 def save(iris):
     """Lists, eyes and the FBX. iris(grey): colours of the eyes from their light and dark."""
+    full_jaw()
     lines = [l for l in open(os.path.join(folder, "materials.txt"), encoding="utf-8").read().split("\n") if "_Face" in l or "_Eye" in l]
     for l in lines:
         if "EyeIris" in l:

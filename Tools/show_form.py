@@ -19,4 +19,17 @@ for name, pose in (("stand", g["idle"](0)), ("blow", g["strike"]("hit3", .5, .1,
 head = g["SMALL"]["J_Bip_C_Head"][0].z + .13; got = put(g["frame_of"](rest, True)); g["stage"]((700, 900))
 g["shot"](os.path.join(pics, "whole.png"), (-.35, -.93, .10), (0, 0, .80), 1.78); g["stage"]((800, 800))
 for name, way in (("face", (0, -1, .04)), ("face3", (-.62, -.78, .10)), ("face-game", (-.35, -.62, .70)), ("side", (-1, -.02, 0))): g["shot"](os.path.join(pics, name + ".png"), way, (0, 0, head), .56)
-away(got); at = g["skinned"](g["simple"], g["frame_of"](rest, True)); chin = min(v.z for v, p in zip(g["skinned"](g["face"], g["frame_of"](rest, True), {"Round": 1}), g["face"].data.vertices)); high = max(p.z for p in at); print("FORM head joint %.3f chin %.3f top %.3f, %.2f heads from the chin to the top of the hair" % (g["SMALL"]["J_Bip_C_Head"][0].z, chin, high, high / (high - chin)))
+away(got)
+def jaw(share):                                          # the bow of full_jaw() taken off (-1) or put back (1), for a picture before and after
+    f = g["face"]; turn_ = f.matrix_world.inverted().to_3x3()
+    for i, a in enumerate(g["JAW_AHEAD"]):
+        if abs(a) < 1e-6: continue
+        for k in f.data.shape_keys.key_blocks: k.data[i].co += turn_ @ mathutils.Vector((0, -a * share, 0))
+        f.data.vertices[i].co = f.data.shape_keys.key_blocks[0].data[i].co
+turned = (-.75 * math.cos(s_), -.66 * math.cos(s_), math.sin(s_))
+for tag, share in (("before", -1), ("after", 1)) if "JAW_AHEAD" in g else (("after", 0),):
+    if share: jaw(share)
+    got = put(g["frame_of"](rest, True))
+    for name, way in (("turned", turned), ("near", game(-30)), ("side", (-1, -.02, 0)), ("front", (0, -1, .04))): g["shot"](os.path.join(pics, f"jaw-{name}-{tag}.png"), way, (0, 0, head - .03), .46)
+    away(got)
+at = g["skinned"](g["simple"], g["frame_of"](rest, True)); chin = min(v.z for v, p in zip(g["skinned"](g["face"], g["frame_of"](rest, True), {"Round": 1}), g["face"].data.vertices)); high = max(p.z for p in at); print("FORM head joint %.3f chin %.3f top %.3f, %.2f heads from the chin to the top of the hair" % (g["SMALL"]["J_Bip_C_Head"][0].z, chin, high, high / (high - chin)))
