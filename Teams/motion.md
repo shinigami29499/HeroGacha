@@ -3,8 +3,8 @@
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
-- **Held by:** Claude Motion lead, session of worktree `cool-goldwasser-ec5584` (branch `claude/cool-goldwasser-ec5584`), since 30 December 2026, 00:45, from the Claude Motion lead on `claude/motion-lin` (`62f84f5d`), under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`.
-- **Status:** batch done offline; waits for its Unity turn (30 December 2026, 01:20: 1.30 is being built, 2.1 GB of RAM free).
+- **Held by:** Claude Motion lead, session of worktree `vigilant-pascal-ef5c18` (branch `claude/vigilant-pascal-ef5c18`), since 30 December 2026, from the Claude Motion lead on `claude/cool-goldwasser-ec5584` (`63fe7585`), under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`.
+- **Status:** building the moves of Isveig (30 December 2026). `claude/cool-goldwasser-ec5584`, `claude/great-jepsen-5dbf3f` and `claude/lucid-chatelet-20cec9` are merged here (one clash in `Tools/sim/sim.csproj`, both sides kept).
 
 ## This batch (for the release after 1.30)
 
