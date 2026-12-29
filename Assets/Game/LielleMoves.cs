@@ -39,6 +39,16 @@ public static class LielleMoves
         Low = new(
             But(Stance.west, p => { p.hip = H(-.01f, .895f); p.chest = 3; p.lead += P(.01f, -.03f); p.rear += P(0, -.03f); p.staff = P(1, .13f, .03f); p.rearHeel = 11; }),
             But(Stance.east, p => { p.hip = H(-.01f, .895f); p.chest = 3; p.rear += P(.01f, -.03f); p.lead += P(0, -.03f); p.staff = P(1, .13f, -.05f); p.rearHeel = 11; })),
+        /// <summary>Struck: the chest is thrown back, the point flies up, the blade stays in her hand and in front of her. Folded: a blow into the belly. Totters: she catches herself on the back foot, the point low.</summary>
+        Struck = new(
+            But(Stance.west, p => { p.hip = H(-.16f, .85f); p.pelvis = -8; p.chest = -26; p.lead = P(.52f, .02f, .10f); p.staff = P(.80f, .60f, .06f); p.rear = P(-.62f, -.12f, .34f); p.leadFoot.x = .32f; p.rearFoot.x = -.38f; p.leadHeel = -14; p.rearHeel = 8; }),
+            But(Stance.east, p => { p.hip = H(-.16f, .85f); p.pelvis = -8; p.chest = -26; p.rear = P(.52f, .02f, .10f); p.staff = P(.80f, .60f, .02f); p.lead = P(-.48f, -.52f, -.20f); p.leadFoot.x = .32f; p.rearFoot.x = -.38f; p.leadHeel = -14; p.rearHeel = 8; })),
+        Folded = new(
+            But(Stance.west, p => { p.hip = H(-.18f, .78f); p.pelvis = 14; p.chest = 34; p.lead = P(.50f, -.46f, .12f); p.staff = P(.92f, -.30f, .04f); p.rear = P(.10f, -.40f, .40f); p.rearElbow = P(-.6f, -.6f, .5f); p.leadFoot.x = .32f; p.rearFoot.x = -.38f; p.rearHeel = 24; }),
+            But(Stance.east, p => { p.hip = H(-.18f, .78f); p.pelvis = 14; p.chest = 34; p.rear = P(.50f, -.46f, .16f); p.staff = P(.92f, -.30f, 0); p.lead = P(.14f, -.50f, .22f); p.leadElbow = P(-.6f, -.6f, -.4f); p.leadFoot.x = .32f; p.rearFoot.x = -.38f; p.rearHeel = 24; })),
+        Totters = new(
+            But(Stance.west, p => { p.hip = H(-.12f, .84f); p.pelvis = 3; p.chest = 13; p.lead = P(.50f, -.48f, .12f); p.staff = P(.90f, -.36f, .05f); p.rearFoot.x = -.42f; p.rearHeel = 26; }),
+            But(Stance.east, p => { p.hip = H(-.12f, .84f); p.pelvis = 3; p.chest = 13; p.rear = P(.52f, -.50f, .14f); p.staff = P(.90f, -.36f, 0); p.rearFoot.x = -.42f; p.rearHeel = 26; })),
         /// <summary>The gesture of her card: a finger at her lips, the blade lowered.</summary>
         Hush = new(
             But(W(H(-.04f, .86f), 1, 66, 3, 66, P(.24f, -.78f, -.10f), P(-.6f, -.5f, -.5f), P(.72f, -.55f, .1f), P(.42f, .10f, .20f), P(-.1f, -1, .5f), .22f, -.22f, 14), p => p.hold = 1),

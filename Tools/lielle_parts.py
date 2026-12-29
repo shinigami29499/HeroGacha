@@ -290,27 +290,31 @@ bow(KNOT, (0, 1, .25), (0, 0, 1), OUT, .058, .022, .012, "blue", HEADW)
 for i in range(2):
     name = f"Ribbon_lily_{i}"; pts = RIBBONS[name][1]; strip(pts, lambda u: .009 + .006 * u, (-1, 0, 0), "blue", there(along(name, pts), None))
 
-# ---------------------------------------------------------------- rapier: silver blue, a hilt of swept loops with a small white flower, a long thin blade
+# ---------------------------------------------------------------- rapier after her card (30 December 2026): a smooth navy grip, a round pommel with a small knob, a straight cross bar, one bow over the knuckles, two open rings before the bar, a white lily where they meet, a long blade with a ridge
 RW = rigid("Rapier")
 def pole(h, x=0, z=0): return RAPIER + BLADE * h + U((x, 0, z))
-def turned(hs, colour, n=8):
+KNUCK, FACE_ = (-.74, -.67), (-.67, .74)                 # across the blade: to the knuckles of the closed fist, and out of its back, where the lily sits. The bar lies along KNUCK, so that it passes above the wrist.
+def hilt(h, k, f=0): return pole(h, KNUCK[0] * k + FACE_[0] * f, KNUCK[1] * k + FACE_[1] * f)          # h along the blade, k to the knuckles, f out of the back of the fist
+def turned(hs, colour, n=10):
     loft([[pole(h, r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, math.tau, n, False)] for h, r in hs], colour, RW)
 WHOLE = True
-turned([(-.112, .0015), (-.096, .013), (-.082, .009), (-.072, .013)], "silver", 6)                 # pommel
-turned([(-.074, .0105), (.0, .0120), (.052, .0105)], "steel")                                        # grip
-if not LOW:
-    for h in np.linspace(-.056, .034, 6): tube([pole(h + .006 * math.sin(a), .0128 * math.cos(a), .0128 * math.sin(a)) for a in np.linspace(0, math.tau, 12, False)], .0030, "silver", RW, sides=4, closed=True)
-turned([(.050, .012), (.058, .020), (.072, .016), (.084, .009)], "silver")
-# the cross bar with curled ends, up and down
-for s in (1, -1): tube([pole(.060), pole(.062, 0, s * .040), pole(.070, -.004, s * .068), pole(.090, -.008, s * .080), pole(.102, -.008, s * .068), pole(.093, -.008, s * .060)], .0056, "silver", RW, sides=6)
-# the loops over the knuckles, which lie on the outer side of the fist
-for dz, far, high in ((0, -.078, -.038), (1, -.060, .034)):
-    tube([pole(.060), pole(.050, far * .72, high * .60), pole(.008, far, high), pole(-.045, far * .80, high * .70), pole(-.082, -.010, .002 * dz)], .0042, "silver", RW, sides=6)
-for h, r in ((.100, .030), (.072, .044)):
-    tube([pole(h + .010 * math.cos(a), r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, math.tau, 24, False)], .0040, "silver", RW, sides=6, closed=True)
-jewel(pole(.064, 0, 0) + U((-.020, 0, 0)), .012, .020, .006, "pearl", there(RW, None))
-flower(pole(.074, -.016, .040), (-.55, -.2, .8), 5, .030, .010, "petal", RW, curl=.25)
-ball(pole(.074, -.019, .045), (.006,) * 3, "gold", RW, n=6, m=5)
+turned([(-.128, .0020), (-.125, .0062), (-.119, .0068), (-.113, .0040), (-.111, .0085), (-.105, .0142), (-.096, .0166), (-.087, .0142), (-.081, .0085), (-.077, .0110), (-.072, .0110)], "silver")          # knob, ball, collar
+turned([(-.073, .0104), (-.045, .0122), (-.010, .0126), (.030, .0118), (.052, .0108)], "navy")                 # grip
+turned([(.050, .0125), (.056, .0150), (.066, .0150), (.074, .0110)], "silver")
+# the bar: round, a little thicker towards its flat ends
+for s in (1, -1):
+    tube([hilt(.062, s * k) for k in (.004, .030, .060, .076)], lambda t: .0052 + .0016 * t, "silver", RW, sides=8); tube([hilt(.062, s * .075), hilt(.062, s * .083)], .0086, "silver", RW, sides=8)
+# the bow: from the pommel in one sweep over the knuckles to the bar
+tube([hilt(*q) for q in ((-.100, .012), (-.106, .034), (-.090, .058), (-.050, .073), (-.005, .070), (.035, .050), (.057, .024))], .0050, "silver", RW, sides=8)
+# two open rings on the side of the blade, each end rolled into a bead
+for s in (1, -1):
+    ring_ = [hilt(.086 + .0265 * math.sin(a), s * (.031 - .0265 * math.cos(a))) for a in np.linspace(-.95, math.pi + .75, 11 if LOW else 18)]
+    tube(ring_, .0042, "silver", RW, sides=6); ball(ring_[-1], (.0068,) * 3, "silver", RW, n=8, m=6)
+# the lily: six pointed petals, open towards whoever looks at the back of her hand; a smaller one on the other side, so that it shows whichever way she faces
+for side_, long_ in ((1, .042), (-1, .034)):
+    c = hilt(.064, 0, side_ * .0145); out = hilt(.064, 0, side_) - hilt(.064, 0, 0)
+    flower(c, out, 6, long_, long_ * .21, "petal", RW, curl=.60, turn_=.3); ball(c + out * .007, (.0045,) * 3, "gold", RW, n=6, m=5)
 WHOLE = False
 def section(h, w, t): return [pole(h, 0, w), pole(h, t, 0), pole(h, 0, -w), pole(h, -t, 0)]
-loft([section(h, w, t) for h, w, t in ((.075, .0120, .0058), (.20, .0100, .0052), (.55, .0085, .0046), (.82, .0064, .0038), (.90, .0006, .0006))], "silver", RW)
+first = len(V); loft([section(h, w, t) for h, w, t in ((.070, .0135, .0064), (.105, .0135, .0064), (.125, .0112, .0060), (.20, .0104, .0056), (.55, .0088, .0048), (.82, .0066, .0040), (.90, .0006, .0006))], "silver", RW)
+if len(V) > first: tone(first, [4] * 7, lambda i, u: (.62, .95, .30, .70)[int(u * 4 + .5) % 4])          # its ridge parts a light half from a dark one
