@@ -47,7 +47,7 @@ def arrow(s, a, x=0, y=0, k=1):
 def dragon(s):
     s.line(*[(.62 * math.sin(t * 5.2 + .5) * (1 - .35 * t) - .05, .52 - 1.5 * t) for t in [i / 50 for i in range(51)]], w=.24)
     return s.poly((-.05, .95), (.35, .98), (.85, .62), (.92, .38), (.50, .46), (.80, .22), (.42, .24), (.05, .38), (-.25, .62), (-.55, .98), (-.30, .52), (-.62, .55), (-.15, .30)).disc(.38, .68, .065, 0)
-MENU = "home mail tasks bag shop gear book cards ticket gem coin star check plus flag raise news water".split()
+MENU = "home mail tasks bag shop gear book cards ticket gem coin star check plus flag raise news water ice dark".split()
 def menu(n):
     s = Sheet()
     if n == "home": s.poly((0, .98), (1, .08), (.68, .08), (.68, -.9), (.2, -.9), (.2, -.3), (-.2, -.3), (-.2, -.9), (-.68, -.9), (-.68, .08), (-1, .08))
@@ -73,6 +73,11 @@ def menu(n):
     elif n == "flag": s.line((-.64, .9), (-.64, -.9), w=.18).poly((-.54, .86), (.84, .86), (.84, -.04), (-.54, -.04))
     elif n == "water":          # a drop with a glint: the element of Lielle
         s.disc(0, -.32, .62).poly((0, 1), (.13, .66), (.34, .30), (.535, 0), (-.535, 0), (-.34, .30), (-.13, .66)); s.line(*[(.36 * math.cos(R(a)), -.32 + .36 * math.sin(R(a))) for a in range(190, 266, 5)], w=.13, c=0)
+    elif n == "ice":          # three crystals out of one foot: the element ice (straight points, no branches, so no chevrons)
+        s.poly((-.24, -.92), (-.24, .56), (0, 1), (.24, .56), (.24, -.92)).line((0, .5), (0, -.92), w=.07, c=0)
+        for k in (-1, 1): s.poly((k * .34, -.92), (k * .42, .02), (k * .92, .34), (k * .86, -.24), (k * .66, -.92))
+    elif n == "dark":          # a sickle moon with one small star: the element dark
+        s.disc(-.08, -.04, .9).disc(.34, .20, .74, 0).star(.52, .12, .30, 4, .36)
     elif n == "raise": s.line((0, .3), (0, -.82), w=.3).poly((0, .98), (.72, .18), (-.72, .18))
     elif n == "news": s.poly((-.92, .78), (.62, .78), (.62, -.78), (-.92, -.78)).poly((.7, .4), (.94, .4), (.94, -.6), (.7, -.76)); [s.line((-.66, y), (.36, y), w=.11 if y < .3 else .22, c=0) for y in (.42, -.06, -.36, -.56)]
     return s.im
