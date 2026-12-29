@@ -1,6 +1,25 @@
 # Story team
 
-Held by: `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` ("Hero Gacha · Story lead · Claude"), since 28 December 2026, evening, from `orca_session_id:e5c12b98-efe2-4da5-8f1b-c8349dbd76b2`, who had wrapped up. Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
+Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", Orca), since 29 December 2026, 12:10, from `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (the Claude app has stopped). Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
+
+## Newest work (29 December 2026, afternoon): story mode follows time
+
+- The owner: the first chapters begin 100 years ago with the first human who awakens, **and the owner drafts them. Nothing about the first awakening or the first human is written until that draft is here.** The night of Lin's village, 50 years ago, is a chapter in the middle (`Design/story/OWNER.md`, the end).
+- [x] Written and final: `Assets/Game/Resources/chapters.txt` and `scenes.txt`, eleven places, eight of them with a fight. The plan and why it is so: `Design/story/STORYMODE.md`. Lin has not aged since that night (`OURS.md`, 69 to 78; `HOLES.md`, 32 to 38). One paragraph on the world page "The border village" and one sentence on Lin's hero page are new with it. `D:/AnimeArt/HeroGacha/work/story/world.txt` is up to date.
+- [ ] To go in: the Interface lead. **The new `chapters.txt` must not go into a build without its code,** because the game of today would show the waiting places as chapters with a fight.
+- [ ] When the owner's draft comes: write the first chapters from it, and read the texts named in `HOLES.md`, 37, again.
+
+## Before that (29 December 2026): the world's story and the spirits
+
+- **The owner reviews in the game** (29 December 2026: "Put ingame dont ask me, i review ig"). Finished texts go straight to the lead who builds them in.
+- [x] The owner's words: `Design/story/OWNER.md`, from "The silver kingdom" on.
+- [x] Written and final in `Design/story/WORLD.md`, "The realms", seven pages with the legend: The world, **Argenmere** (Lielle and Nashira in the palace), **Orisande** (the Holy Council, Celestia), **The border village** (Lin and the ember spirit), **The first dawn** (Celestia), **Kindness and the lie** (Lielle and Nashira), **The child in the snow** (Evamor). What is ours: `OURS.md`, 21 to 37 and 43 to 68. Plot holes 6 to 31: `HOLES.md`. The names: `NAMES.md`.
+- [x] The hero pages, `Assets/Game/Resources/story.txt`: one sentence each for Lin and Celestia; Lielle written again; Evamor and Nashira added. Three sentences on Lielle changed in `chapters.txt` (chapter 7). `voices.txt` has the lines of Evamor, Eva, Mor and Nashira.
+- [ ] To go in: the Interface lead builds the pages on `claude/interface-realms`. All of `a46607c0` is in there: seven pages, hero pages, chapter 7 and lines. By its measurement everything fits. The row of titles is full with seven, so an eighth page needs shorter titles or another way to choose. **A page holds about 1,660 letters:** "The child in the snow" fills its page to the last line and must not grow. Nothing has been seen in Unity yet. The file ready for it is `D:/AnimeArt/HeroGacha/work/story/world.txt`, made from `WORLD.md`; if one changes, make the other again.
+- [ ] Open for the owner: who paid Lielle, and whether the war between the two kingdoms is the one that took Lin's family.
+
+- [x] **Evamor's story written again** after the owner's newest words (29 December 2026): short and long background in `WORLD.md`. Titles, spoken line, skill names and all lines in `voices.txt` were read again and stay. Her short background is in `story.txt`.
+- [ ] Wrong now outside this team: `Teams/confirmed/twins.md` (the sentences on "ageless spirits" and "world spirit", main session).
 
 ## Now (28 December 2026, evening)
 
@@ -14,28 +33,19 @@ The owner: "plz keep track of story as this is most importance think of the game
 - [x] Lines in the fight, two for each hero and moment: `Assets/Game/Resources/voices.txt`.
 - [x] Lielle's skill names agreed with the UI writer (`2faac0cc`): Like Water, Silent Current, Broken Trust, Parting Smile, Gathering Tide.
 - [ ] See the scenes on the screen once the interface lead has built them. The two files have no `.meta` yet; Unity writes them.
+- [x] The owner's next hero, two spirits in one (29 December 2026): **Evamor** while both stand, **Eva** (black, life, the older sister) and **Mor** (white, death, the younger sister) alone. Final since 29 December 2026; the rule is the owner's, the pick the coordinator's; before it they were Evyn and Nyve. Names with two other sets (`NAMES.md`), background short and long and the spoken line (`WORLD.md`), voices together, alone and when one falls (`voices.txt`), what is ours (`OURS.md`, 21 to 26, 28 and 29). The short background goes into `story.txt` when the hero is built, not before.
+- [x] Their eight skill names agreed with the UI writer (`0d8ee75c`, `NAMES.md`).
+- **Who they are, newest word of the owner (29 December 2026):** Eva was an abandoned child with a pure soul. The white spirit of death chose her and took the shape of the sister she dreamed of; Mor is that spirit, still becoming a person. The black one is the older sister, grown up in the spirit realm, and looks about as old as Lin; Mor is the younger and the cunning one. No text calls them little or children as they are today, and no line of theirs is ever romantic, flirting or about their looks. What holds them together is the devotion of two sisters. All of it: `OURS.md`, 21 to 29, 58 and 59; `HOLES.md`, 16 to 21.
+- How they speak: Eva begins and Mor ends the sentence in another way than Eva meant. Eva is loud, short and takes everything at its word. Mor is polite, dry and never lies. Neither ever speaks of the gods. Lielle lies sweetly and Mor tells the truth, which keeps the two apart.
+- [x] The first mage, dark element: **Nashira, The Brightest Night**, final since 29 December 2026. Texts in `WORLD.md` and `voices.txt`, personality and the rest in `MAGE.md`. **Written again on 29 December 2026:** she is the first lie, who taught Lielle and betrayed her.
+- [ ] New enemies (29 December 2026): soldiers of the Old Watch, four beasts and a boss are on one page, `Design/story/ENEMIES.md`, final since 29 December 2026; each goes in when it is built. The sentences on how to beat them match the fight lead's rules on paper.
+- The mage's marks in a fight are called **stars** (coordinator, 29 December 2026), because Mor has marks of her own.
+- [x] A title for each hero (`WORLD.md`, "Heroes, the title"). Celestia is "The Unfading Light", not "Dawn", because Leona of League of Legends is "the Radiant Dawn".
 - Follow-up outside this team: `CLAUDE.md` still calls "Hero Gacha" the working name.
 
 ## Story mode: what the screen shows
 
-For the interface lead. These words are final and go in as they stand. A chapter opens to the text that is already written: chapters 1 to 5 are the five paragraphs of "## The world" in `Design/story/WORLD.md`, in order (the interface lead's `world.txt` is the same text), and chapters 6 to 8 are the three under "## Heroes, the long version". Word for word, nothing added.
-
-| Part | Chapter title | Its one line |
-| --- | --- | --- |
-| The Legend | When the World Was New | The gods made the world, and they did not spare their colours. |
-| The Legend | The Fall of the Gods | A man whose heart the darkness had taken lifted his hand against the gods. |
-| The Legend | The Long Quiet | The world lay gentle and still while thousands of years drifted by. |
-| The Awakening | The First Awakening | A hundred years ago someone awakened with magic, and a whisper grew into prophecy. |
-| The Awakening | A World in Chaos | Another awakened, and another, until the sleeping world woke into chaos. |
-| Heroes | The Warm Sun | War took Lin's family and her own fire took her home, yet her heart is still gentle. |
-| Heroes | Still Water | Lielle smiles so sweetly, and she has sworn never to trust again. |
-| Heroes | The Golden Child | Celestia walks in hope, and her faith in the goddess of creation has no end. |
-
-- The longest title is 22 characters and the longest line 84.
-- In the game code: `Assets/Game/Resources/chapters.txt` on `claude/interface-home` (`59a348a2`), checked here on 28 December 2026: every title, line and paragraph is word for word. It was being run in Unity, result not yet known. If this table or `WORLD.md` changes, tell the interface lead.
-- Only if the screen shows a closed place for what comes later: title **Not Yet Told**, line **This part of the story is still waiting to be told.**
-- Numbers, "Chapter", button words and the name of the mode are interface words and belong to the UI writer.
-- Chapters open one after another and have a fight each (`Teams/confirmed/game-rules.md` and the fight lead's amounts).
+The words stand in `Assets/Game/Resources/chapters.txt`, which is their source now; the table with the order is in `Design/story/STORYMODE.md`. The longest title has 22 letters and the longest line 80. A waiting place shows its title **Not Yet Told** and its line **This part of the story is still waiting to be told.** Button words, numbers and the name of the mode are interface words and belong to the UI writer.
 
 ## For a fresh session
 
