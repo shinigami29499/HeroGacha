@@ -7,9 +7,12 @@ public class Sound : MonoBehaviour
 {
     const int Most = Cues.Most; const float Fade = .08f; static Sound one; static List<AudioClip>[] clips;
     readonly AudioSource[] voices = new AudioSource[Most]; readonly int[] what = new int[Most]; readonly float[] leaves = new float[Most], loud = new float[Most], last = new float[Cues.All.Length]; readonly int[] before = new int[Cues.All.Length];
-    readonly float[] heat = new float[Cues.All.Length]; float great;
+    readonly float[] heat = new float[Cues.All.Length]; float great, breath;
     /// <summary>One of the great sounds is playing: the others step back.</summary>
     public static bool Great => one && Now < one.great;
+    /// <summary>The world holds its breath: music and surroundings are silent for so many seconds and then come back softly. For the moment before a great result.</summary>
+    public static void Breath(float seconds) { if (one) one.breath = Now + seconds; }
+    public static bool Breathless => one && Now < one.breath;
 
     /// <summary>There are recordings. Without them nothing is played and the settings do not offer sound; vibration works all the same.</summary>
     public static bool Ready { get; private set; }

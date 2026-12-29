@@ -75,7 +75,7 @@ public partial class Hud
     }
 
     RectTransform row; readonly List<Block> blocks = new(); static readonly int TurnId = Shader.PropertyToID("_Turn"); const float Lap = 2.4f;          // seconds for the light to run once around a square
-    const float Gap_ = 16, Face_ = 106, Stripe = 8, Wide_ = 354, High = 172, Side = 114, Pict = 106, Between = 28, Under_ = 24, Over = 50;          // the card of the hero, its strip in the colour of the element, a block, where the bars begin, a square, the room between two squares (the finger has it), below the row (the finger has it too), how far above the block its signs begin
+    const float Gap_ = 16, Face_ = 106, Stripe = 8, Wide_ = 354, High = 172, Side = 114, Pict = 106, Between = 28, Under_ = 36, Over = 50;          // the card of the hero, its strip in the colour of the element, a block, where the bars begin, a square, the room between two squares (the finger has it), below the row (the finger has it too), how far above the block its signs begin
 
     /// <summary>Five blocks along the lower edge. Each holds all that belongs to one hero, also to one of two bodies: the second body has no block of its own.</summary>
     void Blocks()

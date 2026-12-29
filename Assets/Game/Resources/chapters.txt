@@ -1,39 +1,69 @@
-// The chapters of Story mode. Titles, parts and the one line: Teams/story.md, "Story mode: what the screen shows" (story lead). The texts: Design/story/WORLD.md, "The world" (chapters 1 to 5) and "Heroes, the long version" (6 to 8).
+// The chapters of Story mode, in the order of time. This file is the source of these words (story lead); the plan behind them: Design/story/STORYMODE.md.
 // Every word is the story lead's and goes in as it stands. "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
-# The Legend
-## When the World Was New
-> The gods made the world, and they did not spare their colours.
-In the beginning, the gods made the world, and they did not spare their colours. While they held it, the skies blazed blue by day and burned gold at evening, the seas flashed green and silver, and every hill was drunk with blossom. Rivers ran bright, the very air seemed to sing, and the nights were so crowded with stars that the dark could scarcely find a place to rest. It was a world brimming over with life, beautiful past all telling, and there was peace from one edge of it to the other.
-## The Fall of the Gods
-> A man whose heart the darkness had taken lifted his hand against the gods.
-But whatever is beautiful is sure to be seen, and not every eye that sees it is kind. There was a man whose heart the darkness had taken. He lifted his hand against the very gods who had made all things, and one by one they fell, until not one was left to fall. Then he was gone, and the magic of the world went with him, as warmth goes with the setting sun.
-## The Long Quiet
-> The world lay gentle and still while thousands of years drifted by.
-So the world grew quiet, and the quiet was peaceful. It was a beautiful, gentle stillness, soft as a field beneath new snow, and it lasted while thousands of years drifted by.
-# The Awakening
-## The First Awakening
-> A hundred years ago someone awakened with magic, and a whisper grew into prophecy.
-Then, a hundred years ago, someone awakened with magic in their hands, the first in all those long ages. It was the first green shoot after an endless winter: the world was coming back to life. People began to whisper, and the whisper grew into a prophecy. The god will return, it says, and set the world in balance once more.
+// "~ pending" marks a place that waits for the owner's own draft: it has a number, but no page, no scene and no fight, and it holds nothing back. The first chapter with a fight is the first one without this mark.
+# A Hundred Years Ago
+## Not Yet Told
+~ pending
+> This part of the story is still waiting to be told.
+## Not Yet Told
+~ pending
+> This part of the story is still waiting to be told.
+## Not Yet Told
+~ pending
+> This part of the story is still waiting to be told.
+# Fifty Years Ago
+## The Night of the Ember
+= Lin
+> In a single night Lin lost her home, and a whole village lost its own.
+Fifty years ago a village lay on the border of two kingdoms, and in its last house lived a martial artist and a young woman named Lin. War had taken her family when she was small, and the martial artist had raised her. There she had learned to stand, to breathe and to get up again, and she had learned that a home is a place where somebody asks where you have been.
+One evening the old hearth was glowing, although nobody had lit it. Deep in the ash lay an ember no larger than a hazelnut, and it was shivering. Lin had never in her life walked past a small thing that was cold. She cupped her hands around it.
+It was the last ember of the first fire. It had slept for thousands of years, and in all that time nobody had been kind to it. So it gave her its blessing, and it gave her all of it at once.
+When Lin could see again, the roof was gone and the stars were looking in. Her teacher had run towards the fire and not away from it, and lay still. And outside, all along the street, the lamps were going out, one after another. Something had seen the light, and it was coming to put it out.
+# The Old Road
+## The First Lantern
+= Celestia
+> Fifty years later, a priestess sits on the old road and tells a lantern a story.
+Fifty years went by. Wherever the Unquiet came, Lin stood in their way, and she left before anyone could thank her. Children who had hidden behind her grew up, and their hair turned grey. Lin still had the face of that night. An ember that has slept for thousands of years knows nothing of birthdays, and whatever it keeps warm, it keeps as it is.
+Along the old road stand seven temple courts, and in each of them hangs a lantern that nobody had lit for longer than anyone could remember. On the steps of the first one sat a young priestess with a staff across her knees. There was no one else there. She was telling the lantern a story.
+"In the beginning," she said, "the gods made the world, and they did not spare their colours." She told it how the seas had flashed green and silver, how every hill had been drunk with blossom, and how the nights had been so crowded with stars that the dark could scarcely find a place to rest. She told it beautifully, and the lantern listened as well as it could.
+Lin had only meant to walk past.
+## The Lost Traveller
+= Lielle
+> A girl with a lovely smile stands on the empty road and says that she is lost.
+So they went on together, and Lin always walked a little too far away. In the evenings Celestia told her the rest of the tale. There was the man whose heart the darkness had taken. He lifted his hand against the very gods who had made all things, and one by one they fell, until not one was left to fall. Celestia always wished to stop before that part, and she never did, because people would think that the story ends there.
+"And then?" asked Lin, who had not meant to ask.
+"Then he was gone, and the magic went with him, and it was quiet," said Celestia. "For thousands of years. But it was a gentle quiet, as soft as a field beneath new snow."
+They both listened. It was quiet now as well, but not in that way. The hedges had no birds in them. And in the middle of the road before the second lantern stood a girl with a slender blade at her side and a smile like an open window. She was so glad to see them, she said. She was lost.
+## The Eldest
+> Beside the third gate stands something that nobody likes to look at.
+Before the third court the old road makes a wide bend, as though it had thought better of it. The people who live nearby hang up their washing in such a way that they cannot see the gate. If you ask them, they will tell you that something stands beside it, and that it stood there before their grandmothers were born. It has never moved. One old man wishes it a good morning every day, to be on the safe side.
+But nobody goes there with a lamp. Every light that was ever carried up to that gate has gone out, and so the third lantern has never been lit again.
+"Then it has been waiting for a very long time," said Celestia, and took up her staff. Lielle remarked that the bend in the road was surely there for a reason. Lin said nothing. She had just noticed that she was walking closer to the other two than she had the day before.
 ## A World in Chaos
-> Another awakened, and another, until the sleeping world woke into chaos.
-But spring did not stop at a single shoot. Another awakened, and another, and soon more than anyone could count. And the world that had slept so peacefully awakened into chaos.
-# Heroes
+> Hundreds awakened in a single week, and none of them had asked for it.
+Beyond the hill lay a town in which hundreds of people had awakened with magic in a single week. Nobody had asked them whether they wanted it. The baker's loaves rose, and went on rising, until they lifted the roof. A boy had sneezed and frozen the river. An old man gave off sparks whenever he laughed, and so he had stopped laughing.
+This was what the world had come to. For thousands of years it had slept so peacefully, and now it was awake everywhere at once, and frightened of itself. Some called the magic a blessing and some called it a curse, and both of them bolted their doors against their neighbours. The god will return, people whispered, and set the world in balance once more. But nobody could say when, and it was getting dark.
+For where so many lights wake at once, the Unquiet are never far behind. When Celestia, Lin and Lielle came over the hill, the sky above the town was red, and everyone who could run was running.
+# The Way Home
 ## The Warm Sun
 = Lin
-> War took Lin's family and her own fire took her home, yet her heart is still gentle.
-Lin was still small when war swept through her life and left her without a family. A martial artist took her in and raised her, and for a while the world was kind to her again.
-Then the power awakened. It came as fire, and it came from her. Before it was done, the one who had raised her was dead, and the house that had sheltered her was ash. The whole village saw what her fire had left behind, and turned its back.
-So she stands alone. She is a warrior now, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
+> For fifty years Lin has walked around one valley. Now the road leads through it.
+The fifth lantern hangs above a village on the border of two kingdoms, and for fifty years Lin had made a long way around it. The houses have been built up again, a little higher on the hill than before. But below them one place has stayed empty. No grass grows there, and in the middle of it lies an old hearth that has never quite gone cold.
+On the way she told the other two about it, in few words, with her eyes on her boots. The ember. Her teacher. The people who had looked at her in the morning, and then had not looked at her any more.
+"Fifty years ago," said Lielle. "You have kept rather well."
+"I don't get older," said Lin. "I think it is part of the punishment."
+So she has stood alone, grave and guarded, forever trying to be tougher than she feels. But the fire never reached the best part of her. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small. At the last bend before the village a snail was crossing the road. Lin stopped, and waited until it was over.
 ## Still Water
 = Lielle
 > Lielle smiles so sweetly, and she has sworn never to trust again.
-She grew up within the walls of a palace, and there she was made into an assassin. Her teacher was a mage named Nashira, and she learned her lessons far too well. Only one person lies better than she does, and no one betrays so gently.
-To those who meet her she is all sweetness and innocence, with a smile that never fades. Behind it waits a quick and cunning mind. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught.
+On the way to the sixth lantern Lielle took the last watch, although nobody had asked her to. For a long time she stood over Celestia with her hand on her rapier. Then she saw that the blanket had slipped, and she pulled it straight. It was only practice, she told herself.
+She grew up within the walls of a palace, and there she was made into an assassin. Her teacher was a mage named Nashira, and she learned her lessons far too well. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught. Only one person lies better than she does, and no one betrays so gently.
 Then Nashira, who had become her partner, betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still. But something older lies beneath it, and it is kind.
-Water is her element, and a single rapier is her blade: slender, silent and very sharp.
+In the morning Celestia thanked everyone for the quiet night, and she looked at Lielle a little longer than at the others.
 ## The Golden Child
 = Celestia
 > Celestia walks in hope, and her faith in the goddess of creation has no end.
-Some lives seem to begin in sunlight. Celestia was a golden child, and wherever she went, luck and happiness went with her, as though they could not bear to be anywhere else.
-She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her all the way to the highest honour of her faith: high priestess of the kingdom.
-Yet the world has not made her hard. She is soft still, innocent still, and brimming with hope, and her faith in the goddess of creation has no end to it. She carries a staff, and when she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
+The last lantern hangs in Orisande, in the temple where Celestia learned to walk, and to talk, and to carry things for other people. From its steps one can see the whole of the old road. She had been looking forward to it for weeks: six lights in a row, all the way to the edge of the sky.
+Some lives seem to begin in sunlight. Celestia was a golden child, and wherever she went, luck and happiness went with her, as though they could not bear to be anywhere else. She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her all the way to the highest honour of her faith: high priestess of the kingdom.
+Yet the world has not made her hard. She is soft still, innocent still, and brimming with hope, and her faith in the goddess of creation has no end to it. When she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
+She ran up the last of the steps. Then she turned around to look.
