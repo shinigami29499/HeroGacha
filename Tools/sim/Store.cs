@@ -1,4 +1,4 @@
-using UnityEngine;using System;using System.Collections.Generic;using System.IO;
+using UnityEngine;using System;using System.Collections.Generic;using System.IO;using System.Linq;
 // "progress": the checks of the saved progress (Assets/Game/ProgressCheck.cs), then real story fights, to see that Arena and Hero do their part.
 public static partial class Sim{
  static void Store_(string[] a){
@@ -32,6 +32,14 @@ public static partial class Sim{
   Start(1,true);Ready();Ok("the checks' own teams count level 1",Health(Job.Warrior)==one);
   Playground.Enter(Job.Warrior);Start(1,false);Ready();Ok("the playground counts level 1",Playground.On&&Health(Job.Warrior)==one);Playground.Leave();
   var team=new Job?[]{Job.Healer,null,Job.Warrior,null,null};Progress.Team=team;Start(1,false);Ready();Ok($"the team of the player takes the field ({Hero.Team.Count})",Hero.Team.Count==2&&Hero.Team[0].job==Job.Healer&&Hero.Team[1].job==Job.Warrior);
+  // Evamor out of the saved team, as the player gets her: one place, two bodies, and her calls.
+  if(Amounts.Evamor){var own=Path.Combine(dir,"sisters");Progress.Apart(own);Directory.CreateDirectory(own);File.WriteAllText(Path.Combine(own,Progress.FileName),"{\"version\":1,\"heroes\":{\"warrior\":{\"level\":1},\"healer\":{\"level\":1},\"supporter\":{\"level\":1}}}");Progress.Reset();
+   Progress.Team=new Job?[]{Job.Warrior,Job.Supporter,null,null,Job.Healer};var said=new List<string>();Action<Hero,Voice.Kind> hears=(h,k)=>said.Add(h.Kit.hero+" "+k);Voice.Spoken+=hears;Start(1,false);Ready();
+   var e=Hero.Team[1];var m=Hero.Team[^1];Ok($"Evamor of the saved team brings two bodies ({Hero.Team.Count})",Hero.Team.Count==4&&e.half==Hero.Half.Eva&&m.half==Hero.Half.Mor&&e.Joined);
+   Run_until(()=>Arena.Fighting);void Fell(Hero h){for(int i=0;i<900&&h.Alive;i++){foreach(var o in Hero.Team)if(o!=h&&o.Alive)o.Leave(1);h.Leave(.001f);if(Fighter.All.OfType<Foe>().FirstOrDefault(f=>f.Alive) is {} foe)h.Hurt(foe,new Fighter.Strike{damage=90,push=0,weight=1},h.transform.position);World.Frame(1/60f);}World.Frame(1/60f);}
+   said.Clear();Fell(e);Ok($"Eva falls: she says nothing, Mor calls ({string.Join(", ",said)})",!e.Alive&&m.Alive&&said.Contains("Mor Enter")&&!said.Any(x=>x.EndsWith("Lose")));
+   for(int i=0;i<300;i++){foreach(var o in Hero.Team)if(o.Alive)o.Leave(1);World.Frame(1/60f);}said.Clear();e.Rise(.6f);World.Frame(1/60f);World.Frame(1/60f);Ok($"she stands again: both call as one ({string.Join(", ",said)})",e.Joined&&said.Contains("Evamor Back"));
+   Fell(m);said.Clear();Fell(e);Ok($"the last one of the two falls ({string.Join(", ",said)})",!e.Alive&&!m.Alive&&said.Contains("Eva Lose"));Voice.Spoken-=hears;}
   // A restart from the pause menu loads the field again while the same fight runs on.
   Progress.Apart(Path.Combine(dir,"again"));StoryRun.Ended+=(c,won,got)=>{ended=$"{c} {won}";foreach(var r in got)ended+=$" {r.what} {r.amount}";};
   void Run_until(Func<bool> done){float limit=Time.time+600;while(!done()&&Time.time<limit)World.Frame(1/60f);}

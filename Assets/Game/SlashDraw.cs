@@ -20,6 +20,8 @@ public class SlashDraw : MonoBehaviour
 
     /// <summary>Lielle: her slash is the only large shape of a blow. The swirl of a heavy wind-up, the coloured copies of the body and flying tongues stay away from her (they covered half of her).</summary>
     public static bool Owns(Fighter f) => f is Hero { Blank: false, job: Job.Assassin };
+    /// <summary>Whose blows show no fire and no copies of the body: the slashes here, or weapons that leave their own light behind (Spirits.cs).</summary>
+    public static bool Bare(Fighter f) => Owns(f) || f is Hero { Armed: true };
 
     /// <summary>A blow of this one is thrown. True: its trace is drawn here; false: it is not one of these.</summary>
     public static bool Takes(Fighter f, in Fighter.Strike s, float? roll, Vector3 from, Transform limb)
