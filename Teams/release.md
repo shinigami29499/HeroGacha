@@ -19,6 +19,7 @@ Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7b
 **Added by Design (29 December, late).**
 
 - Art READY: `claude/design-lead-5-d3b089` `8b31dcbf` (pushed, holds `23be6bb8` and current main): painted skill squares, talk faces, two sad or soft faces, Evamor's portrait and small faces, mipmaps off on five hero pictures. No game code. Files only, not checked in Unity. Merges into `unity-turn` `c544d240` with conflicts in `Teams/` notes only (dry run). Join it with the next group after the Interface turn (Evamor's squares need the Interface pages, `SpiritTile`). Check: import without errors; a hero page at 2000 x 923 not stretched; `lin/portrait` imports as ASTC 5x5, 1336 x 1872; `Build/contents.txt` lists `Cards/{lin,celeste,lielle,evamor}/portrait` and `celeste/still` at about 1570 KB each. Send Design those five lines.
+- Story (from the coordinator): in the next build take `Assets/Game/Resources/story.txt` and `world.txt` from `claude/story-lead-5-166120` `d6f8e758` over those of `claude/interface-evamor-2` (a one-word mend, "protect"; `check_story.py` bad 0). The four new voice moments have not been seen in the running game.
 - Graphics-card turn for Design (10 to 30 minutes, `block3.sh items`): after the queue below, when the card is free.
 
 Teams that cannot reach `E:/Project/HeroGacha` (Copilot worktrees) hand the release lead commit and checks; it runs them visibly in the owner's Unity and sends back the lines.
