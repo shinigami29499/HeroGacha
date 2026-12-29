@@ -29,6 +29,7 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 - Effects take the dragon as the reference: its line, softness and weight, in the hero's colour.
 - Art lives in `D:\AnimeArt\HeroGacha` and is copied to the Drive with `robocopy "D:\AnimeArt\HeroGacha" "I:\My Drive\HeroGacha\Art storage" /E /XF .git` (never `/MIR`, which deletes). Downloads must not ask the owner where to save.
 - **Model faces** (owner, 30 December 2026, in the Model lead's chat, about Lin: "when u build model. for faces. can u cross check with design lead. have him decide the accepted face by banana. This face look bad"): for every hero the Design lead decides the accepted face with Nano Banana, the Model lead builds to it, and the Design lead checks the render before export.
+- **Google Flow for art** (owner, 30 December 2026, while the Nano Banana tool had no key: "use google flow built in or cic"): make pictures in Google Flow, in the built-in browser or Claude in Chrome. Projects and credit limits: `Teams/design.md`, "Google Flow".
 
 ## Storage
 
