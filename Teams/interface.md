@@ -15,7 +15,7 @@ Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · 
   - **State, 29 December 13:00: all six steps are written, nothing of them is compiled, checked in the simulator or seen in Unity.** Each branch holds the one before it:
     1. `claude/interface-alive` `fcb74b26`: steps 1, 2, 4, and items, shop, missions, mail and result of step 6.
     2. `claude/interface-recruit`: plus step 5 with the rules (`c3a3bc45`) and the light (`9e48e291`), and the soft shapes on chapters, pause menu, end, patch notes, settings, help, playground and hints.
-    3. `claude/interface-team`: plus step 3 with the Fight lead's `507678ee` (columns, `Exhibit.Make`, Evamor, `main` up to `d89a50e1`) and the UI writer's final words (`claude/words-recruit`, `claude/words-columns`).
+    3. `claude/interface-team`: plus step 3 with the Fight lead's `8eaa8015` and `4d193708` (columns, `Exhibit.Make`, Evamor, `main` up to `d89a50e1`) and the UI writer's final words (`claude/words-recruit`, `claude/words-columns`).
   - **When the lock is ours:** compile all three, simulator `build` and `cues 6` in full, `Tools/comments.py`. In Unity: "Game/Build Evamor" once in the folder, "buttons and menus", "teams", "columns", "playground"; look at every picture; measure pictures a second and overdraw on home, hero page, recruiting and team.
   - **To look at first:** the standing models have never run in Unity (first picture, hair and cloth while dragged, Celestia's staff), tell the Fight lead what is wrong; the light of the draw, tell the VFX lead.
   - **Still open:** the sheet of every screen before and after; painted item pictures (msg_b7532bbc2894) and the place behind the draw from the Design lead.
