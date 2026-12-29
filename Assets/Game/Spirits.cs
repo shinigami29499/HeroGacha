@@ -6,13 +6,13 @@ using UnityEngine;
 public static class Spirits
 {
     /// <summary>What a band is; the shader draws by it. Along it is a.x, across it a.y (-1 .. 1).</summary>
-    public enum Kind { Blade, Wake, Ring, Bow, String, Arrow, Water, Smoke, Hoop, Wave, Fleck, Pool }          // from Water on: the skills (SpiritArt.cs)
+    public enum Kind { Blade, Wake, Ring, Bow, String, Arrow, Water, Smoke, Hoop, Wave, Fleck, Pool, Cut, Gash, Shaft, Shell, Curtain, Dawn, Feather, Star, Fan, Moon, Lance, Bough, Shield }          // from Water on: the skills (SpiritArt.cs)
     public struct Point { public Vector3 at; public Vector4 a, b; }          // a: along, across, kind, own clock; b: how much of it is gone, own number, more, extra (see each part)
     /// <summary>Where the sword was: the fist and the way of the blade as the body sees them, and how fast the point went.</summary>
     struct Was { public Vector3 grip, way; public float age, fast; }
     class One { public SpiritHand from; public readonly List<Was>[] was = { new(), new() }; public float clock, own, shot, drawn; public Vector3 near; }
 
-    const int Most = 8, Shots = 24, Skills = 2600, BladeLong = 14, WakeMost = 10, Fine = 7, RingLong = 32, BowLong = 24, StringLong = 4, ArrowLong = 5;
+    const int Most = 8, Shots = 24, Skills = 6000, BladeLong = 14, WakeMost = 10, Fine = 7, RingLong = 32, BowLong = 24, StringLong = 4, ArrowLong = 5;
     const int Each = 2 * (BladeLong + WakeMost * Fine + 2) + RingLong + 1, Dark = BowLong + StringLong + ArrowLong + 3; public const int Room = (Most * (Each > Dark ? Each : Dark) + Shots * 2 * (ArrowLong + 1)) * 2 + Skills, Corners = Room * 3;
     public static readonly Point[] Points = new Point[Room]; public static readonly ushort[] Order = new ushort[Corners]; public static int Count { get; private set; } static int order;
     /// <summary>So many of the corners belong to the skills; they come first and are a draw of their own.</summary>
@@ -59,7 +59,7 @@ public static class Spirits
     /// <summary>Lays all of them for this picture; gives back how many corners there are.</summary>
     public static int Lay(float clock, float dt, Vector3 near)
     {
-        Count = order = 0; SpiritArt.Lay(clock, dt, near); Split = order;
+        Count = order = 0; SpiritArt.Lay(clock, dt, near); SpiritArt.Arms(); Split = order;
         for (int i = all.Count - 1; i >= 0; i--)
         {
             var w = all[i]; var h = w.from; if (!h.Root || h.Gathered <= 0) { all.RemoveAt(i); continue; } if (!h.Root.gameObject.activeInHierarchy) continue;
