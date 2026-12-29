@@ -9,7 +9,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 ## Claude Fight lead, 30 December, 01:30: this beats everything below
 
-On `claude/lucid-chatelet-20cec9`, for the release after 1.30. Compiles, ran in the simulator, **not in Unity**.
+On `claude/lucid-chatelet-20cec9`, for the release after 1.30. **READY** with `main` `fbc9ca1c` (1.30) joined, `d594e1f6`. Compiles, the whole check list ran in the simulator on that commit, **not in Unity**. For the Unity turn: films `won` and `lost`, the parts `lin` and `firm` of the live check, Celestia's Walk in the training hall.
 
 - **The end of a fight** (`c19a6896`) was already finished and joined with `84c69e55`. Three gaps are mended: a won fight no longer leaves its state behind for the training hall (`Arena.Over`), the camera on the winners stays inside the court, and the two seconds count by the real clock (at double speed they were one). To see in Unity: films `won` and `lost`.
 - **Celestia's "Walk" in the training hall** ran 6 s against the edge of the narrow court (1.30 has this fault; the Release lead knows). Whoever stands near the edge now goes towards the dummies (`PlayMoves.Away`).
