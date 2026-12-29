@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.3 · 2026-12-29 · Hand over before the credit runs out
+
+- **Before:** over 85% used, nothing new was started; nobody saved and stopped in time on purpose.
+- **After:** the coordinator reads the limits, keeps a reserve for saving everything, and starts "wrap up" by itself when what is left gets close to it.
+- **Why:** the owner: "add rule to start handoff if remining credit is critical. est base on task and account left over".
+- **Read:** `WORKING.md` "Account and usage".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 3.2 · 2026-12-29 · "continue" and "wrap up"; names are tool, game, role
 
 - **Before:** "continue" made a chat the main session only as its first message; session names ended with the tool.

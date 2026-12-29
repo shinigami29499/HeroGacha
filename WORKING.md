@@ -133,7 +133,18 @@ The owner on 29 December 2026: "change rule on naming -> orca - gamename - role.
 Work at the same time spends the plan limit faster. Read plan and usage before starting a lead or a group of workers.
 
 - **Plan:** `.local/plan` (ignored by Git, each person their own) holds `20`, `100` or `200`. A Team Standard seat counts as `20`, a Team Premium seat as `100`. The file also names the account: another account, or one that cannot be told, is asked again. Missing and not named by the tool: ask once; no answer: `20`.
-- **Usage:** where the tool shows it, the fuller of the short and weekly limit counts. Elsewhere go by the plan and stop at the first limit warning.
+- **Usage:** read it with `"$ORCA_CLI_COMMAND" account list --agent claude --json` (`rateLimits.claude.session` is the 5-hour limit, `.weekly` the week; `usedPercent` and the reset time). The answer also holds account names, so take only those fields. Where the tool shows it, the fuller of the short and weekly limit counts. Elsewhere go by the plan and stop at the first limit warning.
+
+**Handing over before the credit runs out.** The owner on 29 December 2026: "add rule to start handoff if remining credit is critical. est base on task and account left over". The coordinator starts "wrap up" by itself, without being asked.
+
+- **Left** is 100 minus the fuller of the two limits.
+- **Reserve** is what saving everything still needs: 5% for the coordinator, 2% for each lead with unsaved work, and what the step in hand still needs (a release: 5%).
+- **Look** before starting a lead or a job, after each READY, and at least every half hour while teams work.
+- **Before a job** estimate its cost: a small fix 2%, a step with its test turn 8%, a whole feature 15%. A job that does not fit in what is left above the reserve is not started; a smaller one is.
+- **Left under twice the reserve:** start nothing new.
+- **Left under the reserve plus 5%:** critical. Wrap up now, then tell the owner what is saved, what is not finished and when the limit resets.
+
+These figures are first estimates. At every wrap-up, write in STATE.md what was left before and after and what it cost, and correct the figures from that.
 
 | Plan | Workers at work at once, over all teams | Leads at work at once |
 | --- | --- | --- |
