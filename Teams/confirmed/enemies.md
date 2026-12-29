@@ -23,3 +23,7 @@ Decided by the coordinator:
 ## Golden kingdom soldiers (owner, 30 December 2026)
 
 "i need golden kingdom soldier. design it." Their words on both kingdoms: `Design/story/OWNER-2026-12-30.md`. The Design lead draws the sheet first; the Soldiers lead then puts them in the game, without asking. Same three ranks as the silver soldiers, clearly different in shape as well as colour. No chevron marks, rank badges included. Whether they fight beside the player or against is for the story to say and is not decided.
+
+## Mage and ranged soldiers (owner, 30 December 2026)
+
+"add mage and range to silver and gold kingdom sol". One mage and one ranged soldier for each kingdom. The silver kingdom does not believe in magic (the owner's own words), so its mage role works by craft: alchemist's fire and devices, no spells. Design draws the sheet, the Soldiers lead builds after the golden three.

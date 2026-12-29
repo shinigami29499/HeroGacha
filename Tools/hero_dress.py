@@ -83,8 +83,8 @@ def hang(name, us, rows):
             for r, q in ((i, 1 - y), (n, y)): w[f"Cloth_{name}_{a}_{r}"] = w.get(f"Cloth_{name}_{a}_{r}", 0) + p * q
         return w
     return f
-def cloth(point, vs, cols, thick, tie, out, inner, shape, trim, trim_colour, middle, light=None, uv_out=None, uv_in=None, marks=()):
-    """A cut of cloth with a lining and a flat border of one width at both sides and at the hem. point(u, v); tie(u, v, p): weights; out: colour, or a function of u and v; light(u, v): painted light outside; uv_out, uv_in: place of a corner in a painted field (written into SPOT)."""
+def cloth(point, vs, cols, thick, tie, out, inner, shape, trim, trim_colour, middle, light=None, uv_out=None, uv_in=None, marks=(), under=None):
+    """A cut of cloth with a lining and a flat border of one width at both sides and at the hem. point(u, v); tie(u, v, p): weights; out: colour, or a function of u and v; light(u, v): painted light outside, under(u, v): on the lining; uv_out, uv_in: place of a corner in a painted field (written into SPOT)."""
     colour = out if callable(out) else lambda u, v: out; fine = np.linspace(0, 1, 121); rows = [v for v in vs if v < .955]; a, b = point(.5, 1), point(.5, .97); rows += [1 - .03 * trim / (a - b).length, 1]; g, uv = [], []
     for v in rows:
         q = np.array([tuple(point(u, v)) for u in fine]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; us = np.interp([0, *np.linspace(trim, L[-1] - trim, cols), L[-1]], L, fine)
@@ -99,7 +99,7 @@ def cloth(point, vs, cols, thick, tie, out, inner, shape, trim, trim_colour, mid
     flat = [(u, v) for us, v in zip(uv, rows) for u in us]; ways = iter([tie(u, v, U(p)) for (u, v), p in zip(flat + flat, v_)]); w = lambda p: next(ways); w.region = shape; k, first = len(C), len(V); add(v_, f, "black", w); C[k:] = c
     for i, (u, v) in enumerate(flat):
         if light: TONE[first + i] = max(0, min(1, light(u, v)))
-        TONE[first + o + i] = .40
+        TONE[first + o + i] = max(0, min(1, under(u, v))) if under else .40
         if uv_out: SPOT[first + i] = uv_out(u, v)
         if uv_in: SPOT[first + o + i] = uv_in(u, v)
 def spark(c, out, r, thick, colour, weight, n=8, turn_=0, inner=.42):
