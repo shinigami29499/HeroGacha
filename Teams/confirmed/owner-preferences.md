@@ -12,6 +12,8 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 ## Interface
 
 - No big interface and no big fonts, but never one shrink factor for everything: size element by element (some larger, some the same, some smaller), then lay the screen out again and look at it in the phone's shape (2000 x 923).
+- **Least size of buttons and letters** (owner, 29 December 2026, 21:14, with a picture of Chaos Zero Nightmare's season page, `D:\AnimeArt\HeroGacha\work\ui\size-owner-2026-12-29\czn-home.png`: "i want ui to have at least this size of button and text"). This is a floor, not a scale for everything; it beats "no big fonts" above where they meet. Measured on that picture (711 high) and given in points of 1080, as `HudSize.cs` counts: the smallest text (counts, times, levels) 24; menu and row text 32; headings 40; big titles 46; round icon buttons 90 across; the Back button 64 high; a pill button 66 high and about 360 wide.
+- **Fill the screen** (owner, 29 December 2026, 21:16, with Chaos Zero Nightmare's Build Preset page, `czn-build-preset.png` in the same folder: "ui screen is filled. our look spacious, empty. and boring"). Large framed panels, big cards close together, dense side panels with stat grids and full-width rows, tabs down the edge, small decoration (thin borders, corner marks). No large empty ground. Our own look; nothing copied.
 - Chaos Zero Nightmare is the base for composition and look; our own identity grows from it, and nothing of that game is used. No chevron arrows.
 - One Back place on every page, nothing close to the edge.
 
