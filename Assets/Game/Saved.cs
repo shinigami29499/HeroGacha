@@ -9,6 +9,8 @@ public static class Saved
     public static bool Shake { get => PlayerPrefs.GetInt("shake", 1) == 1; set => PlayerPrefs.SetInt("shake", value ? 1 : 0); }
     public static bool Auto { get => PlayerPrefs.GetInt("auto", 0) == 1; set => PlayerPrefs.SetInt("auto", value ? 1 : 0); }
     public static int Speed { get => PlayerPrefs.GetInt("speed", 1); set => PlayerPrefs.SetInt("speed", value); }
+    /// <summary>How loud the surroundings are, 0 to 1, on top of the volume of the sound. Saved at once, like that one.</summary>
+    public static float Around { get => PlayerPrefs.GetFloat("surroundings", .7f); set { PlayerPrefs.SetFloat("surroundings", Mathf.Clamp01(value)); PlayerPrefs.Save(); } }
     public static int Weather { get => PlayerPrefs.GetInt("weather", 0); set => PlayerPrefs.SetInt("weather", value); }
     /// <summary>The screen does not go dark while the game is open: a fight plays without a touch.</summary>
     public static bool KeepOn { get => PlayerPrefs.GetInt("keep on", 1) == 1; set { PlayerPrefs.SetInt("keep on", value ? 1 : 0); Wake(); } }

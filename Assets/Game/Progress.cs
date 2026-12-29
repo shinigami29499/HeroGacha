@@ -119,6 +119,8 @@ public static class Progress
         }
     }
 
+    /// <summary>The place in the team of the hero with this number among those who take the field.</summary>
+    public static int Slot(int number) { var team = Team; for (int i = 0; i < team.Length; i++) if (team[i] != null && number-- == 0) return i; return 0; }
     /// <summary>The team as the fight takes it: the empty places left out.</summary>
     internal static Job[] Fielded() { var all = new List<Job>(); foreach (var j in Team) if (j is { } hero) all.Add(hero); return all.ToArray(); }
 
@@ -253,7 +255,7 @@ public static class Progress
     static Dictionary<string, object> Fresh()
     {
         var all = new Dictionary<string, object> { { "version", (long)Version }, { "coins", (long)Amounts.Coins }, { "gems", (long)Amounts.Gems }, { "tickets", (long)Amounts.Tickets }, { "books", (long)Amounts.Books } };
-        var heroes = new Dictionary<string, object>(); foreach (var j in Amounts.Starts) heroes[keys[(int)j]] = Hero(); all["heroes"] = heroes; return all;
+        var heroes = new Dictionary<string, object>(); foreach (var j in Amounts.Given) heroes[keys[(int)j]] = Hero(); all["heroes"] = heroes; return all;
     }
 
     /// <summary>What is at a place. Shut: there is something that cannot be opened, so nothing is known about it. Broken: it was read and is not a whole saved file.</summary>
@@ -307,7 +309,7 @@ public static class Progress
     static void Clamp()
     {
         foreach (var name in money) doc[name] = (long)Within(doc, name, 0, Amounts.Max);
-        var heroes = Map(doc, "heroes"); foreach (var j in Amounts.Starts) if (!(heroes.TryGetValue(keys[(int)j], out var x) && x is Dictionary<string, object>)) heroes[keys[(int)j]] = Hero();
+        var heroes = Map(doc, "heroes"); foreach (var j in Amounts.Given) if (!(heroes.TryGetValue(keys[(int)j], out var x) && x is Dictionary<string, object>)) heroes[keys[(int)j]] = Hero();
         foreach (var name in keys) if (heroes.TryGetValue(name, out var v))
         {
             if (v is not Dictionary<string, object> h) { heroes.Remove(name); continue; }

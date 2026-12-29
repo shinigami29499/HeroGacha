@@ -52,6 +52,28 @@ Clip: `D:/AnimeArt/HeroGacha/sound/listening-clip-lielle-2026-12-29.mp4` (33 s, 
 
 The enemy's shot (`FoeShot`) and its hit (`FoeShotHit`) are in the table above and were heard in the fight of the first clip, but not named there.
 
+## Made clearer on 29 December 2026
+
+The owner asked for effects that are "more clear, beautifully". All 38 effects were cut again from the same recordings. Blows are less muffled, the muddy middle is lower, and healing, rewards, a new level, a new hero, victory and defeat now have soft bells that are worked out by the script instead of one slowed hand bell. The owner has not heard the new versions yet. Film with old and new: `D:/AnimeArt/HeroGacha/sound/listening-clip-surroundings-2026-12-29.mp4`.
+
+## The surroundings
+
+Loops and single sounds in `Assets/Sounds/Resources/Surroundings`. Where each is heard: `Design/sound.md`.
+
+| Sound | Recordings |
+| --- | --- |
+| Wind and leaves | Soft Wind Howling, Soft Leaves Rustle (Sonik) |
+| Birds | Spring Afternoon Edge of Mixed Forest, Yellowhammer, Blackcap (Justsoundeffects) |
+| Night | Nighttime Woodlands (Systematic Sound), Cicadas and Crickets (Jake Fielding), Tawny Owls (Justsoundeffects) |
+| Rain | Rain Mixed Forest Dropping on Leaves (Justsoundeffects) |
+| Heavy rain | Rain at Night (Bolt), Rain on Leaves (Justsoundeffects) |
+| Snow wind | Soft Wind Howling (Sonik) |
+| Braziers | Wood Stove crackling (UberDuo), Soft Wind (Sonik) |
+| Temple court | Coniferous Forest Coal Tit (Justsoundeffects), Soft Wind (Sonik) |
+| Court with lanterns | Nighttime Woodlands (Systematic Sound), Cicadas and Crickets (Jake Fielding), Soft Wind (Sonik) |
+| Thunder | Distant Thunder and Rain (Bolt) |
+| Temple bell | no recording, worked out by `Tools/surroundings.py` |
+
 ## Silent on purpose
 
 - A stack that is added or runs out, and bleed and burn: they come many times a second in a full fight.

@@ -434,7 +434,7 @@ public class Autopilot : MonoBehaviour
         (Job job, string may, int usual)[] rule = { (Job.Warrior, "12", 1), (Job.Knight, "12", 1), (Job.Assassin, "12", 2), (Job.Mage, "23", 3), (Job.Ranger, "23", 3), (Job.Healer, "23", 3), (Job.Supporter, "23", 3) };
         foreach (var (job, may, usual) in rule) { if (!Judged.Class(job)) continue; string got = ""; for (int c = 0; c < 5; c++) if (Formation.Allowed(job, c)) got += c; log.WriteLine($"columns {job}: may stand in {got}, usually {Formation.Usual(job)} {Say(got == may && Formation.Usual(job) == usual)}"); }
         var saved = Formation.Saved(); bool auto = Hero.Auto; float speed = Fx.Speed; int sky = Weather.Kind; Hero.Auto = false; Fx.Speed = 1; Time.captureFramerate = 60; Formation.Restore(new int[5]); Arena.Mixed = true; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
-        Weather.Set(0); int Stands(int i) => Formation.Of(i, Hero.Team[i].job);
+        Weather.Set(0); int Stands(int i) => Arena.Stands(i);
 
         if (Wanted("columns"))
         {
@@ -897,6 +897,7 @@ public class Autopilot : MonoBehaviour
         bool plain = Hero.Plain; Hero.Plain = true; Hero hero = null; Foe foe = null;
         for (int i = 0; i < 1500; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && h.Alive && !h.Casting && !h.Guarding && !h.Safe); foe = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive && (!foe || x.Health > foe.Health)) foe = x; if (hero && foe && foe.Health > 40) break; yield return null; }          // Last Ember is the warrior's
         if (!hero || !foe || foe.Health <= 40) { log.WriteLine("ember: nobody to try it on"); Hero.Plain = plain; yield break; }
+        bool gives = Formation.Gives; Formation.Gives = false; yield return null;          // the numbers below are hers alone, without what her column gives
         float had = hero.Health / hero.maxHealth; var k = hero.Kit;
         foreach (float life in new[] { 1, .6f, .2f })
         {
@@ -908,7 +909,7 @@ public class Autopilot : MonoBehaviour
         }
         // The glow around her grows in its own time.
         for (float t = 0; t < 1.9f; t += Time.unscaledDeltaTime) { hero.Leave(.2f); yield return null; }
-        if (hero.Alive) { int up = Hud.Count(hero, Fighter.Mark.AttackUp), guard = Hud.Count(hero, Fighter.Mark.DefenseUp); log.WriteLine($"ember in the block: attack {up} of {hero.AttackStacks}, defense {guard} of {hero.DefenseStacks} {(up > 0 && guard > 0 && up == hero.AttackStacks && guard == hero.DefenseStacks ? "ok" : "WRONG")}"); log.WriteLine($"ember glow around her {Kindle.Shown(hero):0.00} of {hero.Ember:0.00} {(Mathf.Abs(Kindle.Shown(hero) - hero.Ember) < .12f ? "ok" : "WRONG")}"); if (foe && foe.Alive) { foe.Take(hero, hero.Strong(new Fighter.Strike { damage = 6, push = 1 }), foe.transform.position + Vector3.up * .7f); for (int i = 0; i < 18; i++) yield return null; log.WriteLine($"ember sparks on their way back {Kindle.Flying} {(Kindle.Flying > 0 ? "ok" : "WRONG")}"); } yield return shot("ember"); hero.Leave(had); } else { log.WriteLine("ember: she fell before the picture"); hero.Rise(had); }
+        if (hero.Alive) { int up = Hud.Count(hero, Fighter.Mark.AttackUp), guard = Hud.Count(hero, Fighter.Mark.DefenseUp); log.WriteLine($"ember in the block: attack {up} of {hero.AttackStacks}, defense {guard} of {hero.DefenseStacks} {(up > 0 && guard > 0 && up == hero.AttackStacks && guard == hero.DefenseStacks ? "ok" : "WRONG")}"); log.WriteLine($"ember glow around her {Kindle.Shown(hero):0.00} of {hero.Ember:0.00} {(Mathf.Abs(Kindle.Shown(hero) - hero.Ember) < .12f ? "ok" : "WRONG")}"); if (foe && foe.Alive) { foe.Take(hero, hero.Strong(new Fighter.Strike { damage = 6, push = 1 }), foe.transform.position + Vector3.up * .7f); for (int i = 0; i < 18; i++) yield return null; log.WriteLine($"ember sparks on their way back {Kindle.Flying} {(Kindle.Flying > 0 ? "ok" : "WRONG")}"); } yield return shot("ember"); hero.Leave(had); } else { log.WriteLine("ember: she fell before the picture"); hero.Rise(had); } Formation.Gives = gives;
         Hero.Plain = plain;
     }
 
