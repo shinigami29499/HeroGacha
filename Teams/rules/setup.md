@@ -28,7 +28,7 @@ Find the tiers in the tool's own model list, never from memory, and take the new
 | UI writer lead: short texts with written rules | Middle, medium | Middle, high |
 | Gameplay lead: feel and balance, the owner plays it | Middle, high | Strong, high |
 | Code clean-up lead: a fault breaks what worked | Middle, medium | Middle, high |
-| Gamer review lead: plays and judges, writes no code | Middle, medium | Middle, medium |
+| Gamer review lead: taste is the whole job | Middle, medium | Strong, high |
 | House chore lead: rules and scripts | Middle, medium | Middle, high |
 | Release lead: fixed steps with checks | Middle, medium | Middle, high |
 | Worker: texts, renames, searches, a small fix with a clear check | Middle, low | Middle, low |

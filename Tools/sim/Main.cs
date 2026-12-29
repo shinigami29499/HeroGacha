@@ -11,6 +11,8 @@ public static partial class Sim{
   if(Environment.GetEnvironmentVariable("LIELLE") is { } l_)LielleMoves.OwnBody=l_!="0";
   if(Environment.GetEnvironmentVariable("OWN")=="0")Celeste.OwnBody=false;
   if(Environment.GetEnvironmentVariable("OWN")=="1"||a[0] is "staff" or "cape" or "sleeve" or "draw" or "robe")Celeste.OwnBody=true;
+  if(a[0]=="edge"){Edge_(a);return;}
+  if(a[0]=="hall"){Hall_();return;}
   if(a[0]=="gone"){Gone_(a);return;}
   if(a[0]=="spent"){Spent_(a);return;}
   if(a[0]=="watch"){LockCheck.Begin();LockCheck.Listen();LockCheck.Loud=true;LockCheck.Told=Console.WriteLine;World.After=LockCheck.Step;Main(a[1..]);foreach(var l in LockCheck.Lines())if(l.StartsWith("aims")||l.Contains("WRONG"))Console.WriteLine(l);return;}

@@ -16,6 +16,7 @@ def storm():
     vs, fs = shader(s.replace('float Bar_; float Weave(', 'float Bar(').replace('Weave(', 'Bar(')); return v, t, vs, fs
 if kind == 'storm': v, tri, vs, fs = storm()
 else: (v, tri), (vs, fs) = plates(), shader(read('Dome.shader'))
+fs = fs.replace('precision highp float;', 'precision highp float; const vec4 _ScaledScreenParams = vec4(1438.0, 766.0, 0.0, 0.0);')          # Ink.hlsl asks how large the picture is
 # The camera of the page instead of a common one, the depth as there.
 clip = 'uniform vec4 L; uniform float F; vec4 TransformWorldToHClip(vec3 p) { vec4 e = VW * vec4(p, 1.0); float far = -e.z; return vec4(e.x / L.y / (L.x / 24.0), e.y / (L.x / 24.0), (far - 12.0) / 12.0 * far, far); }'
 vs, fs = (re.sub(r'vec4 TransformWorldToHClip\(vec3 p\) \{[^}]*\}', clip, x) for x in (vs, fs))

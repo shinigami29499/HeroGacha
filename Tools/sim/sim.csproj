@@ -7,6 +7,7 @@
 <Compile Include="$(Src)/Builds.cs"/>
 <Compile Include="$(Src)/CourtView.cs"/>
 <Compile Include="$(Src)/EvamorMoves.cs"/>
+<Compile Include="$(Src)/Fist.cs"/>
 <Compile Include="$(Src)/FormBody.cs"/>
 <Compile Include="$(Src)/Gait.cs"/>
 <Compile Include="$(Src)/HeroAim.cs"/>
@@ -21,6 +22,7 @@
 <Compile Include="$(Src)/SpiritHand.cs"/>
 <Compile Include="$(Src)/Spirits.cs"/>
 <Compile Include="$(Src)/SpiritShow.cs"/>
+<Compile Include="$(Src)/SpiritTail.cs"/>
 <Compile Include="$(Src)/TwinFighter.cs"/>
 <Compile Include="$(Src)/WolfBody.cs"/>
 <Compile Include="$(Src)/WolfMoves.cs"/>
@@ -79,6 +81,7 @@
 <Compile Include="Unity.cs"/>
 <Compile Include="View.cs"/>
 <Compile Include="Vow.cs"/>
+<Compile Include="Wall.cs"/>
 <Compile Include="Wolf.cs"/>
 <Compile Include="$(Out)/PosesD.cs"/>
 <Compile Include="$(Src)/AimCheck.cs"/>
