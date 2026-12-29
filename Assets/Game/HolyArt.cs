@@ -84,7 +84,7 @@ public static partial class HolyArt
     // ---------------------------------------------------------------- loose things: feathers, small petals, motes
 
     struct Flake { public Vector3 at, way; public float age, life, size, spin, own, sway; public int kind; }          // kind: 0 feather, 1 petal, 2 mote
-    static readonly Flake[] flakes = new Flake[110]; static float dice = 1, clock;
+    static readonly Flake[] flakes = new Flake[200]; static float dice = 1, clock;
     static float Dice(float a, float b) { dice = (dice + 1.37f) % 9973; return a + (b - a) * R(dice); }
     public static int Loose { get { int n = 0; for (int i = 0; i < flakes.Length; i++) if (flakes[i].life > 0) n++; return n; } }
 
@@ -95,7 +95,7 @@ public static partial class HolyArt
     /// <summary>Some of them leave a place in all directions.</summary>
     public static void Scatter(Vector3 at, Vector3 way, int feathers, int petals, int motes, float wild, float spread, float life = 1.1f)
     {
-        int n = feathers + petals + motes; for (int i = 0; i < n; i++)
+        motes = Mathf.RoundToInt(motes * Quality.Now.rich); int n = feathers + petals + motes; for (int i = 0; i < n; i++)
         {
             float a = Dice(0, 6.283f), r = Dice(.3f, 1); var d = Side(a) * r + Vector3.up * Dice(-.1f, .9f); int kind = i < feathers ? 0 : i < feathers + petals ? 1 : 2;
             Drop(kind, at + Side(a) * (spread * r), way * Dice(.5f, 1.1f) + d * wild, kind == 0 ? Dice(.12f, .19f) : kind == 1 ? Dice(.05f, .08f) : Dice(.028f, .05f), life * Dice(.75f, 1.25f));
@@ -241,15 +241,26 @@ public static partial class HolyArt
 
     // ---------------------------------------------------------------- the barrier
 
-    public const float BarrierFall = .45f; public const int Sixths = 6;          // seconds it takes to go; parts of the halo
-    const float Round = .34f;          // radius of the halo, metres
-    /// <summary>The middle of the part k of the halo round this head; the first one is right of the top, then clockwise.</summary>
-    public static Vector3 Sixth(Vector3 head, int k) { float a = (k + .5f) * 6.283f / Sixths; return head + (Right * Mathf.Sin(a) + Up * Mathf.Cos(a)) * Round; }
-    /// <summary>A barrier of light: her halo stands behind the head, the body stays free. Each of its six parts is a sixth of the barrier; what is used up goes part by part and leaves a faint line. head: the middle of the head; share: 0..1, so much of it is left; struck: 1..0 after a blow took some of it; left: seconds until it is gone.</summary>
-    public static void Barrier(Vector3 head, float own, float t, float left, float share, float struck)
+    public const float BarrierFall = .45f; public const int Sixths = 6;          // seconds it takes to go; parts of the ring
+    const float Round = .44f, Waist = .55f;          // radius of the ring round a body and how high it hangs, metres
+    static readonly Vector3 Back = Vector3.forward;          // away from the camera, on the floor: a ring laid with Right and Back lies flat round a body, which hides its far side
+    /// <summary>The middle of the part k of the ring round whoever stands here; the first one is right of the far side, then clockwise.</summary>
+    public static Vector3 Sixth(Vector3 feet, int k) { float a = (k + .5f) * 6.283f / Sixths; return feet + Vector3.up * Waist + (Right * Mathf.Sin(a) + Back * Mathf.Cos(a)) * Round; }
+    /// <summary>A barrier of light: a ring round the body, never a halo behind the head (owner, 29 December 2026: "maybe move the halo b2 her into the staff. she is a human after all"). It forms from the head of her staff: a band of light flies from there and opens into the ring.
+    /// Each of its six parts is a sixth of the barrier; what is used up goes part by part and leaves a faint line. feet: where the body stands; staff: the head of her staff; share: 0..1, so much of it is left; struck: 1..0 after a blow took some of it; left: seconds until it is gone.</summary>
+    public static void Barrier(Vector3 feet, Vector3 staff, float own, float t, float left, float share, float struck)
     {
-        float on = S(0, .10f, t) * S(0, BarrierFall, left), size = Round * 1.35f * (.55f + .45f * Over(t / .30f)) * (1 + .06f * struck); if (on <= 0) return;
-        Card(Kind.Sixths, head - Near * .24f, Right * size, Up * size, own, 1 - S(0, BarrierFall, left), Mathf.Max(struck, S(.34f, .06f, t)), on, share);
+        float on = S(0, .10f, t) * S(0, BarrierFall, left); if (on <= 0) return; var middle = feet + Vector3.up * Waist;
+        Gathers(staff, middle, own, t);
+        float open = Over(Mathf.Max(0, t - .12f) / .30f), size = Round * 1.35f * (.25f + .75f * open) * (1 + .06f * struck);
+        Card(Kind.Sixths, middle, Right * size, Back * size, own, 1 - S(0, BarrierFall, left), Mathf.Max(struck, S(.46f, .18f, t)), on * S(.08f, .20f, t), share);
+    }
+    /// <summary>Her light on its way from the head of the staff to the place where it takes its shape, in the first third of a second.</summary>
+    static void Gathers(Vector3 from, Vector3 to, float own, float t)
+    {
+        float head = Out(t / .18f), tail = S(.08f, .32f, t); if (head - tail <= .03f) return; const int n = 10;
+        for (int k = 0; k < n; k++) { float s = k / (n - 1f), q = Mathf.Lerp(tail, head, s); line[k] = Vector3.Lerp(from, to, q) + Vector3.up * (.22f * Mathf.Sin(q * Mathf.PI)); wide[k] = .060f * S(0, .8f, s); }
+        Stream(n, own + 3, 0, .96f, null);
     }
 
     /// <summary>Seconds the cleansing is seen.</summary>
@@ -265,11 +276,12 @@ public static partial class HolyArt
     // ---------------------------------------------------------------- Unbroken Vow
 
     public const float VowTime = 1.10f, VowWide = 2.4f;
-    /// <summary>A line of her health holds. line: 1 at 66 %, 2 at 33 %: the halo behind her stands up large and has lost one ray or two, a ring runs over the floor as far as the push. head: the middle of her head.</summary>
-    public static void Vow(Vector3 at, Vector3 head, int line_, float own, float t)
+    /// <summary>A line of her health holds. line: 1 at 66 %, 2 at 33 %: her sun opens large round her body, rising from the floor, and has lost one ray or two; a ring runs over the floor as far as the push. It comes down from the head of her staff.</summary>
+    public static void Vow(Vector3 at, Vector3 staff, int line_, float own, float t)
     {
-        Ring(at, VowWide, own, t / .5f, 1); float size = (.72f + .06f * line_) * (.55f + .45f * Over(t / .22f));
-        Card(Kind.Halo, head - Near * .32f, Right * size, Up * size, own, S(.70f, VowTime, t), S(0, .2f, t), S(0, .06f, t), line_);
+        Ring(at, VowWide, own, t / .5f, 1); float size = (.72f + .06f * line_) * (.55f + .45f * Over(t / .22f)); var middle = at + Vector3.up * (.12f + (Waist - .12f) * Out(t / .30f));
+        Gathers(staff, middle, own, t);
+        Card(Kind.Halo, middle, Right * size, Back * size, own, S(.70f, VowTime, t), S(0, .2f, t), S(0, .06f, t), line_);
     }
 
     /// <summary>Seconds one of the pushes after the vow is seen, and her step from one place to another.</summary>

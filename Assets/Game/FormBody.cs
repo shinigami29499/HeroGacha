@@ -6,8 +6,9 @@ using UnityEngine;
 [DefaultExecutionOrder(55)]          // after Fighter, before the wolf, hair and cloth
 public class FormBody : MonoBehaviour
 {
+    const float Comes = .9f;          // seconds until somebody who falls lies on the floor
     const float Lent = .38f;          // seconds after the call of her sister the angel is there, when nobody sees her any more
-    Hero hero; GameObject model; WolfBody wolf; readonly List<GameObject> skin = new(); readonly List<(Transform from, Transform to)> bones = new(); bool other; Form last; bool lent; float changes = -1;
+    Hero hero; GameObject model; WolfBody wolf; readonly List<GameObject> skin = new(); readonly List<(Transform from, Transform to)> bones = new(); bool other; Form last; bool lent; float changes = -1, falls = -1; bool closes;
 
     /// <summary>The wolf is drawn now.</summary>
     public bool Beast => other && wolf; public WolfBody Wolf => wolf;
@@ -45,6 +46,9 @@ public class FormBody : MonoBehaviour
     void LateUpdate()
     {
         if (!hero || !model) return; bool wants = hero.Alive && (wolf ? hero.Form == Form.Wolf : hero.Form >= Form.Spear || hero.Borrowed);
+        // Who falls in her other form comes to lie in it; then the light closes over her once more, and the sister lies there.
+        if (hero.Alive) { falls = -1; closes = false; } else if (falls < 0) { falls = Time.time + Comes; if (closes = other && last == hero.Form) changes = falls + SpiritArt.Swaps; }
+        if (closes && Time.time >= falls) { closes = false; SpiritShow.Formed(hero, false, false); }
         if (last != hero.Form || lent != hero.Borrowed) { bool real = last != hero.Form; last = hero.Form; lent = hero.Borrowed; if (wants != other) changes = Time.time + (real || !lent ? SpiritArt.Swaps : Lent); }
         if (wants == other) changes = -1; else if (changes < 0 || Time.time >= changes) Change(wants);
         // The two ways of drawing Lin (Fighter.Fine) switch skins on and off too: hers stays off as long as the other one is there.

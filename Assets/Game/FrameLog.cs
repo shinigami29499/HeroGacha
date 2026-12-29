@@ -19,7 +19,7 @@ public static class FrameLog
         boxes[Mathf.Clamp((int)(seconds * 1000 / Box), 0, Boxes - 1)]++; count++;
     }
 
-    static void Keep() { if (count < Enough || count == kept) return; kept = count; PlayerPrefs.SetFloat("frame middle", Under(.5f)); PlayerPrefs.SetFloat("frame slow", Under(.95f)); }
+    static void Keep() { if (count < Enough || count == kept) return; kept = count; PlayerPrefs.SetFloat("frame middle", Under(.5f)); PlayerPrefs.SetFloat("frame slow", Under(.95f)); Quality.Felt(Under(.5f)); }
 
     /// <summary>The time in thousandths of a second that this part of the pictures stays under.</summary>
     static float Under(float part) { int want = Mathf.CeilToInt(count * part), sum = 0; for (int i = 0; i < Boxes; i++) if ((sum += boxes[i]) >= want) return (i + .5f) * Box; return Boxes * Box; }

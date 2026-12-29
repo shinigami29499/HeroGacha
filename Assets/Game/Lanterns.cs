@@ -36,11 +36,12 @@ public class Lanterns : MonoBehaviour
         for (int i = flights.Count - 1; i >= 0; i--) if (!Fly(flights[i], dt)) flights.RemoveAt(i);
     }
 
+    static readonly int lamp = Glows.New(1);
     static void Stand(float dt)
     {
         float share = left_ / (float)of_, time = Time.time; pool = Mathf.MoveTowards(pool, share, dt * 1.2f);
         // The pool gets dimmer and smaller with every light that is lost.
-        float wide = 2 * Ring * Mathf.Lerp(1.3f, 2.2f, pool), breath = 1 + .05f * Mathf.Sin(time * 1.9f); Pyre.Floor(place, wide, wide, .75f * pool * breath);
+        float wide = 2 * Ring * Mathf.Lerp(1.3f, 2.2f, pool), breath = 1 + .05f * Mathf.Sin(time * 1.9f); Pyre.Floor(place, wide, wide, .75f * pool * breath); Glows.Put(lamp, place + Vector3.up * .5f, wide * .55f, new Color(1, .56f, .18f), .8f * pool * breath);
         for (int i = 0; i < of_; i++)
         {
             bool on = i < left_; float was = burns[i]; burns[i] = Mathf.MoveTowards(was, on ? 1 : 0, dt / Goes); var foot = place + Spot(i);

@@ -394,7 +394,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Whose feet show where she stands when she steps or lands: Lin stands a little wider and shorter than the rest.</summary>
     protected virtual Pose Feet => Boxes ? Poses.Boxer : Poses.Guard;
     /// <summary>The stance of this body, and the same one lower down; it breathes between the two.</summary>
-    protected virtual Pose Resting => Poses.Guard; protected virtual Pose Sunken => Poses.Sink; protected virtual Pose Winning => Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_);
+    protected virtual Pose Resting => Poses.Guard; protected virtual Pose Sunken => Poses.Sink; protected virtual Pose Winning => Poses.Salute(beat, goal_);
     /// <summary>What this body does with its arms over a walk or a run.</summary>
     protected virtual Pose Carries(Pose run) => run;
     /// <summary>Metres her body is drawn away from her place, high in the air: the angel who rises and comes down. A look only.</summary>
@@ -488,6 +488,7 @@ public partial class Fighter : MonoBehaviour
     Pose Throw(Blow b, out float thrown)
     {
         if (Fated) b = Poses.Hard(b); float back = b.wide != null ? .52f : .40f, go = b.wide != null ? b.hit.aim > 0 ? .70f : .80f : .72f, u = raised / strike.windup; thrown = 0;          // a critical one is drawn back longer and thrown faster; it lands at the same moment
+        if (strike.art == Art.Crush) return Poses.Slam(b, start, Stance, u, landed, held, held < strike.hold ? 0 : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, Mathf.Min(move.length - move.impact, .6f), clock - move.impact) * 1.15f), out thrown);
         if (!landed)
         {
             if (Leaps && u < Fall + .18f)
@@ -633,7 +634,7 @@ public partial class Fighter : MonoBehaviour
     }
 
     /// <summary>How light the body is drawn: 0 everything, more = fewer triangles. Faces and the small bodies of the Unquiet stop before they lose their shape.</summary>
-    protected void Light(int step) { if (step == drawn) return; drawn = step; foreach (var s in skins) if (s is SkinnedMeshRenderer { sharedMesh: { } m }) s.forceMeshLod = (short)Whole(m, Mathf.Min(step, m.lodCount - 1)); }
+    protected void Light(int step) { if (Quality.Now.whole) step = 0; if (step == drawn) return; drawn = step; foreach (var s in skins) if (s is SkinnedMeshRenderer { sharedMesh: { } m }) s.forceMeshLod = (short)Whole(m, Mathf.Min(step, m.lodCount - 1)); }
     static int Whole(Mesh m, int step)
     {
         for (; step > 0; step--) { long corners = 0; for (int i = 0; i < m.subMeshCount; i++) corners += m.GetIndexCount(i, step); if (corners >= 3000 * 3) break; }
@@ -668,7 +669,7 @@ public partial class Fighter : MonoBehaviour
     {
         skipped = true; smear = true;
         Fx.Shade(this, Tone, 0, 1, false, .42f + .1f * strike.weight, .14f + .1f * strike.weight);
-        stretch = -.13f;                              // long and low, like a drawn dash
+        stretch = strike.art == Art.Crush ? .10f : -.13f;          // long and low, like a drawn dash; the crushing blow grows tall as it rises
         if (Mathf.Abs(strike.step) > .5f) Fx.Dust(transform.position, Aim * -1.6f, 6);
         if (!strike.flow) clock = Mathf.Max(clock, move.impact - Ahead);
         if (strike.flow) return;
@@ -1158,6 +1159,7 @@ public partial class Fighter : MonoBehaviour
     void Land()
     {
         landed = cut = true;
+        if (strike.art == Art.Crush) stretch = -.17f;          // pressed flat by its own weight
         Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist or Art.Crush) { freeze = strike.freeze; return; }          // hits all around by itself
         if (move == null) return;                           // the own shot met a barrier at once and threw this one off
         var bone = Limb(move);
