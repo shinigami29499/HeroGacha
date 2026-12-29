@@ -70,7 +70,7 @@ CLOAKV = np.r_[0, np.cumsum(np.hypot(np.diff(CLOAK[:, 0]), np.diff(CLOAK[:, 3]))
 def cloak(u, v, off=0):
     """u from her right (0) to her left (1), v from the neck to the hem; at both front edges it ends in a long point."""
     z, wide, rx, ry, yc, hump = (curve(v, list(CLOAKV), list(CLOAK[:, k])) for k in range(6)); a = (2 * u - 1) * wide; s, c = math.sin(a), math.cos(a); t = step(.20, .80, v); e = abs(2 * u - 1); fold = .015 * t * math.cos(4.5 * math.tau * (u - .5)) + .004 * t * math.cos(23 * u + 1)
-    return Vector((s * (rx + off + fold), yc + c * (ry + off + fold), z + max(0, hump) * s * s + v ** 4 * (.040 * math.exp(-((e - .74) / .13) ** 2) - .062 * step(.84, 1, e))))
+    return Vector((s * (rx + off + fold), yc + c * (ry + off + fold), z + max(0, hump) * s * s + v ** 4 * (.040 * math.exp(-((e - .74) / .13) ** 2) - .062 * step(.84, 1, e) - .030 * math.exp(-(e / .50) ** 2))))
 CLOAKTOP = .20                                           # from here on it hangs free
 
 # long hair behind her, open, over the cape

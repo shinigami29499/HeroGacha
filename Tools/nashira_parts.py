@@ -113,7 +113,7 @@ def on_cloak(u, v, p):
     for n, x in tie_cloak(u, (v - CLOAKTOP) / (1 - CLOAKTOP)).items(): w[n] = w.get(n, 0) + x * own
     return best4(w)
 first = len(V); cloth(cloak, (0, .06, .12, .19, .27, .36, .47, .60, .73, .86, .95) if LOW else np.linspace(0, 1, 26), 32 if LOW else 64, .006, on_cloak, "dress", "sky", small_cloak, .006, "dress", (0, -.06, .9), lambda u, v: .44 + .30 * math.cos(4.5 * math.tau * (u - .5)) * step(.12, .6, v) + .10 * v, None, lambda u, v: (u, 1 - v))
-LENGTH.update({i: step(1.15, .40, V[i][2]) for i in range(first, len(V))})
+LENGTH.update({i: step(.92, .36, V[i][2]) for i in range(first, len(V))})
 
 # ---------------------------------------------------------------- arms: the dark blouse to the wrists, over it the bell sleeves with a ribbon
 for s in (1, -1):
@@ -156,8 +156,8 @@ for s in (1, -1):
     m_ = 14 if LOW else 20; YS = [r[0] for r in shoe] if LOW else np.r_[np.linspace(.074, .050, 4), np.linspace(.035, -.095, 12), np.linspace(-.106, -.128, 4)]; grab = lambda y: [float(np.interp(-y, [-r[0] for r in shoe], [r[j] for r in shoe])) for j in (1, 2, 3)]
     first = len(V); loft([hoop2(y, *grab(y)) for y in YS], "navy", fw); tone(first, [m_] * len(YS), lambda i, u: .42 + .26 * math.sin(math.tau * u) + .26 * bump(YS[i], -.078, .018) * max(0, math.sin(math.tau * u)))
     def block(ys, z0, z1, narrow, colour="navy"): first = len(V); path = [(1, y) for y in ys] + [(-1, y) for y in reversed(ys)]; loft([[U((s * X + sx * grab(y)[0] * n, y, z)) for sx, y in path] for z, n in ((z0, narrow * .92), ((z0 + z1) / 2, narrow * .95), (z1, narrow))], colour, fw); tone(first, [len(path)] * 3, lambda i, u: .22 + .10 * i)
-    block((.030, .046, .062, .070), 0, .058, .96); block((-.020, -.046, -.072, -.096, -.113, -.124), 0, .011, 1.03)
-    thin([limb(s, z, 0, .0165) for z in (.194, .172, .150)] + [U((s * X, y, grab(y)[2] + .0015)) for y in (-.022, -.050, -.080)], .0018, "sash", fw)          # the seam in front
+    block((.030, .046, .062, .070), 0, .058, .96); block((-.044, -.060, -.078, -.096, -.113, -.123), 0, .015, 1.0)
+    thin([limb(s, z, 0, .0165) for z in (.186, .168, .150)] + [U((s * X, y, grab(y)[2] + .0015)) for y in (-.022, -.050, -.080)], .0013, "sash", fw)          # the seam in front
 
 # ---------------------------------------------------------------- hair: rose from ear to ear in front, night violet behind, its ends rose
 def grown(first, z0=1.235, z1=1.055): LENGTH.update({i: step(z0, z1, V[i][2]) for i in range(first, len(V))})
@@ -224,6 +224,8 @@ def wing(root, way, side, long_, wide, belly):
     """A rose wing with a dark edge: rows from the root to the tip."""
     way, side = U(way).normalized(), U(side); side = (side - way * side.dot(way)).normalized(); T_ = (0, .22, .48, .74, .92, 1) if LOW else (0, .12, .26, .42, .58, .74, .87, .96, 1); h = lambda t: wide * (.10 + .90 * math.sin(math.pi * min(1, .08 + belly * t)) ** .8); g = [[root + way * long_ * t + side * h(t) * x + way * long_ * -.10 * x * x * t for x in (-.55, -.1, .45, 1)] for t in T_]
     first = len(V); slab(g, .0026, "moth", HEADW, edge="dark", edge_r=.0030)
+    if not LOW:                                          # dark veins, seen on both faces
+        for j in (1, 2): tube([(g[i][j] + g[i][j - 1 if j == 1 else j + 1] * (T_[i] * .35)) / (1 + T_[i] * .35) for i in range(1, len(T_) - 1)], lambda t: .0021 - .0004 * t, "dark", HEADW, sides=4)
     if len(V) > first: TONE.update({first + i * 4 + j: .86 - .60 * T_[i] + .06 * j for i in range(len(T_)) for j in range(4)})
 for f_ in (1, -1):                                        # the two wings of a side stand half open
     wing(at + U((0, -.003 * f_, .004)), YAW @ U((.10, -.50 * f_, .92)), YAW @ U((.90, -.10 * f_, .10)), .086, .044, .74); wing(at + body_ * .010 + U((0, -.003 * f_, 0)), YAW @ U((.92, -.46 * f_, .10)), YAW @ U((.15, .10 * f_, -.95)), .056, .030, .70)
