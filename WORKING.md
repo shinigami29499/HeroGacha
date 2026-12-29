@@ -297,7 +297,7 @@ A change of the rules reaches other sessions and people through [WORKFLOW_CHANGE
 7. Read it from the last version seen: `sh .claude/scripts/log-since.sh WORKFLOW_CHANGELOG.md <version>`.
 8. A sync informs. It never commits, pushes or rewrites existing work.
 
-The hook `.claude/hooks/workflow-sync.sh` shows each checkout the entries it has not seen, on its next prompt. A tool without the hook runs it once before its first task. Who may change the rules and how scripts are written: `.claude/SKILL_RULES.md`.
+The hook `.claude/hooks/workflow-sync.sh` shows each checkout the entries it has not seen, on its next prompt. A tool without the hook runs it once before its first task. How scripts are written: `.claude/SKILL_RULES.md`.
 
 ## The general rules repository
 
