@@ -145,7 +145,7 @@ public class Updates : MonoBehaviour
     static void Install() => Java.CallStatic("install", Screen);
     static void Read(bool anew)
     {
-        var before = now; now = (Step)Java.CallStatic<int>("step"); if (now == Step.Loading) loaded = Java.CallStatic<long>("loaded"); if (now == before && !anew) return;
+        var before = now; now = (Step)Java.CallStatic<int>("step"); if (now == Step.Loading) { loaded = Java.CallStatic<long>("loaded"); size = Java.CallStatic<long>("size"); } if (now == before && !anew) return;          // the size changes if the small update gives way to the whole file
         fresh = Plain(Java.CallStatic<string>("name")); missed = Notes.Read(Java.CallStatic<string>("news")); size = Java.CallStatic<long>("size"); trouble = Java.CallStatic<string>("trouble");
     }
 #else
