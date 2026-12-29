@@ -6,7 +6,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 
 **The night is over.** 1.25 and 1.25.1 are out. From 06:45 the owner works from Orca; the sessions in the Claude app stay still until the owner writes there. Unity is open, out of Play mode, no lock. A new session needs nothing but Git and this page; each lead's note lies on the lead's own branch (table below), not on `main`.
 
-**What the owner has to look at** (all in `D:\AnimeArt\HeroGacha\morning-2026-12-29`, numbered): Evamor's sheet, Nashira's sheet, the new bodies beside Lin, the beasts, the faces, the soldiers, the sound clip, old and new dome, Celestia in a fight. **Only the owner can do:** try 1.25.1 on the phone; say whether the sounds are good.
+**What the owner has to look at** (all in `D:\AnimeArt\HeroGacha\morning-2026-12-29`, numbered): Evamor's sheet, Nashira's sheet, the new bodies beside Lin, the beasts, the faces, the soldiers, the sound clip, old and new dome, Celestia in a fight. **Only the owner can do:** try 1.25.1 on the phone. The sounds are approved.
 
 | Version | What is in it | Where it stands |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 **Open points that need care**
 
 - **Celestia's own body is off** (`Celeste.OwnBody`). Close up she is good, but at fight distance she still seems to sit: feet stand in front of the hips, the front panel of the robe lies on the knee like a thigh. Motion lead next. The coordinator decides after a film from the joined version; the owner may decide otherwise after film 9.
-- **Sounds:** 28 moments on `claude/sound`, cut from the Sonniss GDC 2024 set in `D:\AnimeArt\HeroGacha\sound\sonniss-gdc2024` (licence https://sonniss.com/gdc-bundle-license/: any project, not to be passed on as sound files, not for training AI; originals never into Git). Nobody has heard them. Nothing ships before the owner's word. No background music yet.
+- **Sounds:** 28 moments on `claude/sound`, cut from the Sonniss GDC 2024 set in `D:\AnimeArt\HeroGacha\sound\sonniss-gdc2024` (licence https://sonniss.com/gdc-bundle-license/: any project, not to be passed on as sound files, not for training AI; originals never into Git). **Approved by the owner** (29 December, about 07:40, after the listening clip: "Yes, put them in"). They go into 1.26, switched on, with the sound rows in the settings shown again. No background music yet.
 - **Effects for 1.26:** higher flames when Lin stands still, no pointed scraps when the dome breaks. Lin's fist and foot stay fully covered by the fire (owner).
 - **Home screen:** the river should become warm pale gold; blue-green belongs to the Unquiet.
 - The small star in model-made pictures is Google's mark and stays: never paint it out or cover it on purpose.
@@ -45,7 +45,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 | VFX | `Teams/vfx.md`, `claude/priceless-euclid-1872bc` | effects of 1.26, light on Evamor's weapons |
 | Design | `Teams/design.md`, `claude/design-lead-3-396d51` | gold river, corrections of the new bodies |
 | Model | `Teams/model.md`, `claude/model-lead-390293` | corrections of Eva, Mor and Nashira |
-| Interface | `Teams/interface.md`, `claude/interface-lead-3-dd015b` | 1.26, sounds after the owner's word |
+| Interface | `Teams/interface.md`, `claude/interface-lead-3-dd015b` | 1.26 with the approved sounds |
 | Story | `Teams/story.md`, `claude/story-lead-2-d89135` | whatever the owner says to the enemies |
 | UI writer | words of 1.26 and 1.27 done | patch lines |
 
