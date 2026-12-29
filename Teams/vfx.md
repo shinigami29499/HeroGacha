@@ -10,6 +10,14 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Celestia, after the fire: "her self buff aoe still kind big. put it same size with lin dom. also add pulsing effect with push enemy back . for 33 66 spell . on trigger, trigger 3 more push after  celestia teleport to safe range". Sanctuary's petals to 0.95 m, fewer marks, one gold edge; Unbroken Vow: three outward pulses after the teleport (`Holy.Pulse(Fighter who, int number, float wide)`, called by the fight lead; no chevrons) and something that shows the teleport. The fight lead does the ground mark and the push.
 - Unity: never quit or restart the owner's editor; start it only if it is not running.
 
+## Evamor's skills in water and smoke (29 December 2026), branch `claude/vfx-evamor-skills`, on top of the weapon light
+**State:** built and seen in the browser with the real shader; the simulator and the compilers are clean, the rules give the same numbers as before. Not yet in Unity, cost not measured, not on a phone. It must not hold back her first release: `claude/vfx-evamor-weapons` can go without it.
+- `SpiritArt.cs` (what is where, no Unity parts) and `Resources/SpiritArt.shader`; the common paint is `Spirit.hlsl`. Same mesh as the weapons, a second draw that exists only while a skill is seen. At most 900 points in a picture.
+- One large shape for each skill. Tipping Scale: a stream winds up around every hero, white for defense, black for attack, both when even. Full Circle: a white and a black stream run around the sisters while she calls, close the circle when it takes effect, and climb together; then both colours around every hero. Numbered Days: a black arrow stays in each enemy and a ring of smoke tightens until it breaks. Last Snow: arrows fall, four arms of smoke turn inwards, pale snow. Come and Try: a low wave runs out 6 m, two rings of water stay around Eva for its 3 seconds (Lin's fire dome is gone from her). Sheltering Night: a high wave to 4.5 m, a small crater, water around every hero. The Other Half: the push comes in the colour of the one who is left, and both colours wind around her.
+- Learned: closed clouds of smoke looked like pebbles or petals, plain noise in the wave like ice. Long streams with threads along their way are what reads as water and as smoke.
+- See it: `lit` in the simulator with `weighs`, `closes`, `alone skill`, `alone ultimate` (`twin=<model>` shows the other sister too), then `spirit.py`. Films: `D:\AnimeArt\HeroGacha\work\vfx-evamor-skills`.
+- Open: Unity turn; the hit marks of both; whether the ring marker (`Areas`) and the whirl of Last Snow sit well together.
+
 ## Evamor's weapons are light and smoke (29 December 2026, 13:20), branch `claude/vfx-evamor-weapons`, for 1.27
 **State:** built and seen in the browser with the real shader on her real motion; the simulator and the compiler are clean. Not yet in Unity, cost not measured, not on a phone.
 - `Spirits.cs` says what is where (no Unity parts, so the simulator and the preview run the real code), `SpiritDraw.cs` draws everything as one mesh and one draw for both sisters and for the menu figures, `Resources/Spirit.shader` paints it. At most 296 points in a picture of a fight.
@@ -17,7 +25,7 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 - Mor's bow: two strands of black smoke with wisps and a few embers. It bends as she draws, comes loose for .4 s after a shot, and its string swings. The arrow lies on the string and flies as black smoke in place of the ball of fire (`Spirits.Fly` in `Hero.Bolt`); it leaves from the bow, not from her chest.
 - The plain shapes from `Assets/Eva/Weapons` and `Assets/Mor/Weapons` are hidden while the shader works, and stay visible if it is missing.
 - See it: `bash Tools/sim/run.sh lit ...` and `python Tools/look/spirit.py ...` (`Tools/look/README.md`). Films: `D:\AnimeArt\HeroGacha\work\vfx-evamor-weapons`.
-- Open: the Unity turn (films, playground, menu figures, `measure.sh`); her skills still use the common fire and light: black smoke for Last Snow and Numbered Days, white water for Come and Try, Tipping Scale and Sheltering Night, both for Full Circle; the hit marks of both.
+- Open: the Unity turn (films, playground, menu figures, `measure.sh`). Her skills: the section above.
 
 ## Now (29 December 2026, Orca): an evade trail of their own for every hero, branch `claude/vfx-lead-4`
 
