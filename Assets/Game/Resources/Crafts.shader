@@ -46,10 +46,10 @@ Shader "Game/Crafts"
                 if (kind < 7.5) { float d = (r - .86) / .042; a = col.a * exp(-d * d) * (.55 + .7 * Noise(float2(atan2(uv.y, uv.x) * 6.0 + own, r * 4.0))) * step(r, 1.0); a = saturate(a); return half4(col.rgb * a, a); }
                 // the night: darker inside, soft at the rim, a few stars lie in it
                 a = col.a * smoothstep(1.0, .72, r + (Noise(uv * 4.0 + own) - .5) * .16);
-                float2 cell = uv * 9.0, at = floor(cell), in_ = frac(cell) - .5; float pick = Noise(at * 1.7 + own), where = Noise(at * 2.3 + 4.1);
-                float star = exp(-dot(in_ - (float2(pick, where) - .5) * .6, in_ - (float2(pick, where) - .5) * .6) * 190.0) * step(.45, pick) * (.55 + .45 * sin(t * (2.0 + where * 4.0) + pick * 20.0)) * smoothstep(1.0, .6, r);
+                float2 cell = uv * 8.0, at = floor(cell), in_ = frac(cell) - .5; float pick = Noise(at * 1.7 + own), where = Noise(at * 2.3 + 4.1);
+                float star = exp(-dot(in_ - (float2(pick, where) - .5) * .6, in_ - (float2(pick, where) - .5) * .6) * 700.0) * step(.68, pick) * (.55 + .45 * sin(t * (2.0 + where * 4.0) + pick * 20.0)) * smoothstep(1.0, .6, r);
                 float veil = smoothstep(.35, .9, Noise(uv * 2.4 + float2(t * .12, own))) * a * .5;
-                return half4(col.rgb * a + float3(.10, .035, .26) * veil + float3(1.2, 1.1, 1.7) * (star * col.a * 2.4), saturate(a));
+                return half4(col.rgb * a + float3(.045, .012, .14) * veil + float3(1.2, 1.1, 1.7) * (star * col.a * 2.4), saturate(a));
             }
             // END PAINT
             half4 frag(V i) : SV_Target { half4 o = Paint(i.uv, i.how.x, i.how.y, i.c); if (o.a < .002 && max(o.r, max(o.g, o.b)) < .004) discard; return Shine(o.rgb, o.a); }

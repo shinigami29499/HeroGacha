@@ -39,7 +39,7 @@ public static class Crafts
     // ---------------------------------------------------------------- the colours
     public static readonly Color Ice = new(.30f, .66f, 1.02f), IceDeep = new(.025f, .11f, .40f), IceWhite = new(.80f, .96f, 1.12f), IceLight = new(.25f, .62f, 1.45f), Mist = new(.55f, .78f, 1.02f);
     public static readonly Color Steel = new(.78f, .82f, .90f), SteelDeep = new(.16f, .17f, .24f), Ink = new(.028f, .022f, .042f), InkSoft = new(.055f, .045f, .085f), Fire = new(2.2f, 1.7f, .9f), Gleam = new(1.5f, 1.55f, 1.8f);
-    public static readonly Color Violet = new(.55f, .28f, 1.15f), Deep = new(.045f, .020f, .14f), Starlight = new(1.5f, 1.3f, 2.0f), Dusk = new(.20f, .10f, .46f), Rose = new(1.1f, .55f, 1.3f);
+    public static readonly Color Violet = new(.55f, .28f, 1.15f), Deep = new(.045f, .020f, .14f), Starlight = new(1.5f, 1.3f, 2.0f), Dusk = new(.20f, .10f, .46f), Rose = new(1.1f, .55f, 1.3f), Rock = new(.30f, .17f, .50f), RockDeep = new(.035f, .018f, .085f);
 
     // ---------------------------------------------------------------- the pieces
 
@@ -261,14 +261,14 @@ public static class Crafts
     /// <summary>Night stone: small dark rocks with violet edges that fly from where a star strikes.</summary>
     static void Rubble(Vector3 at, int many, float size, float delay = 0)
     {
-        for (int i = 0; i < many; i++) { var o = Round_(Random.Range(0, 6.28f)); Chip(at + o * .15f + Vector3.up * .08f, o * Random.Range(1f, 2.6f) + Vector3.up * Random.Range(1.6f, 3.4f), size * Random.Range(.6f, 1.6f), Random.Range(.6f, 1.0f), Violet, Deep, 1.5f, delay); }
+        for (int i = 0; i < many; i++) { var o = Round_(Random.Range(0, 6.28f)); Chip(at + o * .15f + Vector3.up * .08f, o * Random.Range(1f, 2.6f) + Vector3.up * Random.Range(1.6f, 3.4f), size * Random.Range(.7f, 1.8f), Random.Range(.6f, 1.0f), Rock, RockDeep, 1.3f, delay); }
     }
     static void Burst(Vector3 foot, float wide, float delay)
     {
         foot.y = 0; var p = foot + Vector3.up * .45f;
         Flare(p, wide * 1.1f, .22f, A(Violet, 1), delay); Star(p, wide * 1.6f, .24f, A(Starlight, 1), delay);
-        Wave(foot, .15f, wide, .30f, A(Violet, .9f), delay); Floor(foot, wide * .66f, 1.3f, A(Deep, .72f), delay);
-        float start = Random.Range(0, 6.28f); for (int i = 0; i < Some(8); i++) { var o = Round_(start + i * 6.28f / 8); float h = wide * Random.Range(.28f, .55f); Spike(foot + o * wide * Random.Range(.28f, .44f), o * .9f, h, h * .2f, 1.0f, Violet, Deep, delay + .02f); }
+        Wave(foot, .15f, wide, .30f, A(Violet, .9f), delay); Floor(foot, wide * .75f, 1.3f, A(Deep, .85f), delay);
+        float start = Random.Range(0, 6.28f); for (int i = 0; i < Some(8); i++) { var o = Round_(start + i * 6.28f / 8); float h = wide * Random.Range(.28f, .55f); Spike(foot + o * wide * Random.Range(.28f, .44f), o * .9f, h, h * .30f, 1.0f, Rock, RockDeep, delay + .02f); Stroke(foot + o * wide * .18f + Vector3.up * .016f, foot + o * wide * Random.Range(.62f, .85f) + Vector3.up * .016f, .06f, 1.2f, A(Violet, .9f), Paint.Beam, delay, .1f); /* cracks of light between the broken stone */ }
         Rubble(foot, Some(7), .09f, delay); Motes(p, Some(8), 1.8f, .09f, .55f, delay);
         for (int i = 0; i < Some(4); i++) Cloud(p + Spread() * .15f, Spread() * .8f + Vector3.up * .3f, Random.Range(.25f, .4f) * wide, .7f, A(Dusk, .5f), delay);
     }
@@ -284,7 +284,7 @@ public static class Crafts
         float s = grade == 0 ? .6f : grade == 1 ? 1 : grade == 2 ? 1.25f : 1.5f;
         Flare(at, .30f * s, .18f, A(Violet, 1)); Star(at, .58f * s, .22f, A(Starlight, 1)); Motes(at, Some(3 + 2 * grade), 1.6f * s, .07f, .45f);
         for (int i = 0; i < Some(1 + grade); i++) Cloud(at + Spread() * .1f, away * .5f + Spread() * .3f, Random.Range(.15f, .25f) * s, .45f, A(Dusk, .5f));
-        for (int i = 0; i < Some(grade + 1); i++) Chip(at, (Spread() + away).normalized * Random.Range(1.5f, 2.8f) + Vector3.up, .05f * s, .5f, Violet, Deep, 1.6f);
+        for (int i = 0; i < Some(grade + 1); i++) Chip(at, (Spread() + away).normalized * Random.Range(1.5f, 2.8f) + Vector3.up, .06f * s, .5f, Rock, RockDeep, 1.4f);
     }
     static void NightSwing(Vector3 mid, Vector3 u, Vector3 v, float radius, bool heavy, Transform with)
     {
@@ -316,7 +316,7 @@ public static class Crafts
         at.y = 0; Add(new Bit { what = What.Night, at = at, size = wide, life = 12, tone = A(Deep, .33f), tag = tag });          // phones: at most a third darker
         Wave(at, wide * 1.02f, wide * .4f, wait, A(Violet, .6f));
         for (int i = 0; i < Some(34); i++) { var p = at + Round_(i * 2.4f) * wide * Mathf.Sqrt((i + .5f) / Some(34)) + Vector3.up * Random.Range(1.7f, 2.9f); Star(p, Random.Range(.09f, .20f), 6, A(i % 4 == 0 ? Rose : Starlight, .95f), Random.Range(0, wait), default, tag); }
-        for (int i = 0; i < Some(12); i++) { var o = Round_(i * 6.28f / 12); Cloud(at + o * wide * .8f + Vector3.up * .2f, o * -.25f, Random.Range(.5f, .8f), 2.2f, A(Dusk, .28f), Random.Range(0, wait), tag); }
+        for (int i = 0; i < Some(12); i++) { var o = Round_(i * 6.28f / 12); Cloud(at + o * wide * .8f + Vector3.up * .2f, o * -.25f, Random.Range(.5f, .8f), 2.2f, A(Deep, .26f), Random.Range(0, wait), tag); }
     }
     /// <summary>The stars of one enemy burst: a shaft of starlight falls on it.</summary>
     public static void Bursts(Vector3 at, int stars)
