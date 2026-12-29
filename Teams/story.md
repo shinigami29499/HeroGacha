@@ -2,14 +2,16 @@
 
 Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", Orca), since 29 December 2026, 12:10, from `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (the Claude app has stopped). Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
 
-## Newest work (29 December 2026): the two kingdoms and Lin's village
+## Newest work (29 December 2026): the world's story and the spirits
 
-- [x] The owner's words: `Design/story/OWNER.md`, the last two sections.
-- [x] Written and final in `Design/story/WORLD.md`, "The realms": **Argenmere, the Silver Kingdom** (Lielle, Nashira), **Orisande and the Holy Council** (Celestia), **The village on the border** (Lin and the ember spirit). What is ours: `OURS.md`, 43 to 57. Plot holes 6 to 15: `HOLES.md`. The names: `NAMES.md`.
-- [ ] Not in the game. The world page (`HudStory.cs`, `Legend()`) shows one title and the text of `world.txt` on one spread, so each of the three needs a page of its own from the Interface lead. The texts must not simply be added to `world.txt`.
+- **The owner reviews in the game** (29 December 2026: "Put ingame dont ask me, i review ig"). Finished texts go straight to the lead who builds them in.
+- [x] The owner's words: `Design/story/OWNER.md`, from "The silver kingdom" on.
+- [x] Written and final in `Design/story/WORLD.md`, "The realms", six pages with the legend: The world, **Argenmere** (Lielle, Nashira), **Orisande** (the Holy Council, Celestia), **The border village** (Lin and the ember spirit), **The first dawn** (Celestia), **The child in the snow** (Evamor). What is ours: `OURS.md`, 21 to 29 and 43 to 65. Plot holes 6 to 25: `HOLES.md`. The names: `NAMES.md`.
+- [x] The hero pages, `Assets/Game/Resources/story.txt`: one sentence each for Lin and Celestia, and Evamor added. `voices.txt` has the lines of Evamor, Eva, Mor and Nashira.
+- [ ] To go in: the Interface lead builds the pages on `claude/interface-realms`. The file ready for it is `D:/AnimeArt/HeroGacha/work/story/world.txt`, made from `WORLD.md`; if one changes, make the other again.
 - [ ] Open for the owner: who paid Lielle, and whether the war between the two kingdoms is the one that took Lin's family.
 
-- [x] **Evamor's story written again** after the owner's newest words (29 December 2026): short and long background in `WORLD.md`. Titles, spoken line, skill names and all lines in `voices.txt` were read again and stay. Her short background goes into `story.txt` when the hero is built.
+- [x] **Evamor's story written again** after the owner's newest words (29 December 2026): short and long background in `WORLD.md`. Titles, spoken line, skill names and all lines in `voices.txt` were read again and stay. Her short background is in `story.txt`.
 - [ ] Wrong now outside this team: `Teams/confirmed/twins.md` (the sentences on "ageless spirits" and "world spirit", main session).
 
 ## Now (28 December 2026, evening)
@@ -29,7 +31,7 @@ The owner: "plz keep track of story as this is most importance think of the game
 - **Who they are, newest word of the owner (29 December 2026):** Eva was an abandoned child with a pure soul. The white spirit of death chose her and took the shape of the sister she dreamed of; Mor is that spirit, still becoming a person. The black one is the older sister, grown up in the spirit realm, and looks about as old as Lin; Mor is the younger and the cunning one. No text calls them little or children as they are today, and no line of theirs is ever romantic, flirting or about their looks. What holds them together is the devotion of two sisters. All of it: `OURS.md`, 21 to 29, 58 and 59; `HOLES.md`, 16 to 21.
 - How they speak: Eva begins and Mor ends the sentence in another way than Eva meant. Eva is loud, short and takes everything at its word. Mor is polite, dry and never lies. Neither ever speaks of the gods. Lielle lies sweetly and Mor tells the truth, which keeps the two apart.
 - [x] The first mage, dark element: **Nashira, The Brightest Night**, final since 29 December 2026. Texts in `WORLD.md` and `voices.txt`, personality and the rest in `MAGE.md`. Her short background goes into `story.txt` when the hero is built, not before.
-- [ ] New enemies (29 December 2026): soldiers of the Old Watch, four beasts and a boss are drafted on one page, `Design/story/ENEMIES.md`, and wait for the owner. The sentences on how to beat them match the fight lead's rules on paper.
+- [ ] New enemies (29 December 2026): soldiers of the Old Watch, four beasts and a boss are on one page, `Design/story/ENEMIES.md`, final since 29 December 2026; each goes in when it is built. The sentences on how to beat them match the fight lead's rules on paper.
 - The mage's marks in a fight are called **stars** (coordinator, 29 December 2026), because Mor has marks of her own.
 - [x] A title for each hero (`WORLD.md`, "Heroes, the title"). Celestia is "The Unfading Light", not "Dawn", because Leona of League of Legends is "the Radiant Dawn".
 - Follow-up outside this team: `CLAUDE.md` still calls "Hero Gacha" the working name.

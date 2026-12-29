@@ -73,9 +73,9 @@ The owner's own: she is the first mage, her element is the dark, and the picture
 
 She has no link to the man of the tale beyond the tale that everybody knows, and she appears in no chapter.
 
-## New enemies, a draft
+## New enemies
 
-The owner's own: soldiers like those in the picture, and monsters for us to invent ("sol model. cook some monster"), 29 December 2026. That the soldiers are empty armour of the Unquiet, their three ranks and the kinds of beasts are the coordinator's. Everything is on one page, [ENEMIES.md](ENEMIES.md), and nothing of it is in the game before the owner has seen it.
+The owner's own: soldiers like those in the picture, and monsters for us to invent ("sol model. cook some monster"), 29 December 2026. That the soldiers are empty armour of the Unquiet, their three ranks and the kinds of beasts are the coordinator's. Everything is on one page, [ENEMIES.md](ENEMIES.md), and each enemy goes into the game when it is built.
 
 | | Ours | If the owner says no |
 | --- | --- | --- |
@@ -108,5 +108,20 @@ The owner's own: a silver kingdom, whose name we choose; "Lielle mage"; a Holy C
 | 55 | The blessing killed her teacher because the ember gave all of it at once and had forgotten its own strength. That her fire did it is the owner's | Two sentences |
 | 56 | Lin does not know that it was a blessing. She believes the village, which called it a curse | Two sentences. The scenes stay, because there she fears her fire |
 | 57 | The ember is still with her, is sorry, and cannot speak | The last two sentences |
+
+## Celestia and the first dawn
+
+The owner's own, 29 December 2026: "Clestia. Avatar of spriit of the first dawn". The rest is ours: [WORLD.md](WORLD.md), "The first dawn".
+
+| | Ours | If the owner says no |
+| --- | --- | --- |
+| 60 | The first dawn was the first to see the finished world, and loved it | The first paragraph |
+| 61 | It wanted to be a person because a dawn has no hands. Avatar is told as: the spirit was born as a child, and that child is Celestia | The second and third paragraphs |
+| 62 | The roosters that crowed an hour too early | One sentence |
+| 63 | Celestia does not know who she is | Three sentences. The scenes stay, because nobody there speaks of it |
+| 64 | Her faith has no end because the dawn has met the goddess | The last two sentences |
+| 65 | On the hero pages, one sentence for Lin (the ember of the first fire) and one for Celestia (the spirit of the first dawn) | The old sentences, in Git before this day |
+
+## An earlier version
 
 An earlier version of the same day had one kingdom for all, with the Council in a white hall across the lake and an empty chair at its table. It was replaced when the owner spoke of two kingdoms.

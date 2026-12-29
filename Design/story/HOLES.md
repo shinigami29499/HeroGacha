@@ -81,6 +81,14 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 - **20. If death became a little sister, who comes for everyone else?** She still does; she is only in no hurry, and her lines in the fight say the same. No text claims that people have stopped dying.
 - **21. Kindred,** the pair the owner names, belongs to League of Legends. They are also death in two bodies, a pale one and a dark one. Ours differ in what matters: two sisters, one of them a human child, a shield in place of a hunt, and a dream as the beginning. No text of ours uses a lamb, a wolf, a mask, a hunt, or the thought that death was lonely and split itself in two. The look belongs to the design lead.
 
+## Fourth pass, 29 December 2026: Celestia, the first dawn
+
+- **22. She was there when the gods fell.** The spirit of the first dawn has seen every morning since the beginning, and death has seen it too. So two of our heroes could know what really happened, and that touches the owner's secret. Held for now: Celestia does not know who she is, and Mor never speaks of the gods. **Question for later: does Celestia remember one day?** It would be a strong way into the later chapters.
+- **23. If the dawn became a girl, why does the sun still rise?** The spirit is not the sun, and the text does not say that anything is missing from the mornings. Nobody has to explain it.
+- **24. Whoever paid for Celestia's life may know what she is.** This makes number 10 weightier: a price on a priestess, or on the dawn? The text does not touch it.
+- **25. Three spirits now:** the first fire with Lin, the first dawn in Celestia, death beside Eva. Lielle and Nashira have none, and nothing was invented for them. **Question: do they get one, too?** Water and the first night would lie near.
+- **Her title stays The Unfading Light.** "Dawn" is still kept out of it, because Leona of League of Legends is the Radiant Dawn.
+
 ## The three backgrounds
 
 I found nothing in Lin's, Celestia's or Lielle's background that contradicts the legend or the secret.

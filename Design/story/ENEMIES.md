@@ -1,6 +1,6 @@
-# New enemies: a draft for the owner
+# New enemies
 
-29 December 2026. **Draft. Nothing of this is in the game, and nothing goes in before the owner has seen it.** The owner's words: "sol model. cook some monster", with a picture of a squad of small knights in full plate. That there are soldiers like these and monsters of our own is the owner's; the rest of this page is ours.
+29 December 2026. **Final text.** It goes into the game as each enemy is built, and the owner looks at it there ("Put ingame dont ask me, i review ig", 29 December 2026). The owner's words: "sol model. cook some monster", with a picture of a squad of small knights in full plate. That there are soldiers like these and monsters of our own is the owner's; the rest of this page is ours.
 
 What the story already says of the Unquiet: they woke when magic did, and they come to put out its light. All of that stays.
 
@@ -51,5 +51,5 @@ In the form of the "!" lines in `scenes.txt`, each at most 72 letters:
 ## For the leads
 
 - **Fight:** the sentences on how to beat them match the rules on paper (`Design/ENEMIES.md` on the fight lead's branch, checked by the fight lead on 29 December 2026; the Hushhound and the Shutterwing were written again after that). Nothing is built yet. If a rule changes, the sentence changes and I write it again.
-- **Drawing and model:** the bell has to be seen swinging, because the sound is off. The captain's plume may keep the blue of the picture. No fire, no gold, nothing gory; the armour is empty.
+- **Drawing and model:** the bell has to be seen swinging, because many people play without sound. The captain's plume may keep the blue of the picture. No fire, no gold, nothing gory; the armour is empty.
 - **UI writer:** the sentences on how to beat them are the content, not the final help texts. Those are yours.

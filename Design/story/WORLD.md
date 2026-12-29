@@ -16,9 +16,9 @@ But spring did not stop at a single shoot. Another awakened, and another, and so
 
 ## The realms
 
-The owner's words are a silver kingdom, the home of Lielle and of the mage, a Holy Council with Celestia, and Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her. The rest is ours ([OURS.md](OURS.md), 43 to 57). The heroes' own texts stay as they are. That Lielle and Nashira come from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
+Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle and of the mage; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 43 to 65). That Lielle and Nashira come from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
 
-### Argenmere, the Silver Kingdom
+### Argenmere
 
 Its one line: The Silver Kingdom, where everything shines and nobody speaks of the dark.
 
@@ -30,9 +30,9 @@ Since those days there has been a stair in the palace by the lake of which nobod
 
 Nashira was born up in the hills, in a small town where the lamps burn all night. She wears her dark openly, with all the stars in it, and they barred their doors against her. So Argenmere smiles at the one and is afraid of the other, and it is mistaken in both.
 
-### Orisande and the Holy Council
+### Orisande
 
-Its one line: A kingdom whose throne is kept free for the god who is to return.
+Its one line: The land of the Holy Council, whose throne is kept free for a god.
 
 Beside Argenmere lies Orisande, the Waiting Kingdom. When the first human awakened and the prophecy went from mouth to mouth, people came from everywhere to ask the king of Orisande whether it was true. He did not know. But he was old and had no children, and he thought about it for a whole night. In the morning he took off his crown, laid it on the seat of his throne, and said that it was only right to keep a place free. Since that day a Holy Council has cared for the land in the name of the god who is to return. The crown still lies where he put it, and every morning somebody dusts it.
 
@@ -40,7 +40,7 @@ The Council is very polite to Argenmere, and Argenmere is very polite to the Cou
 
 Celestia is the high priestess of Orisande, and the youngest who ever sat in its Council. The others have learned to wait. She never has. One morning she looked for a long time at the crown on the empty throne, and then she said that somebody ought to leave a light on. They told her that a god needs no lantern to find the way home. "No," said Celestia, "but wouldn't it be nice?" Nobody there has ever managed to say no to her. So she took her staff, walked to the far end of the old road, and began to light the way back.
 
-### The village on the border
+### The border village
 
 Its one line: Here the last ember of the first fire lay asleep, until it found Lin.
 
@@ -49,6 +49,32 @@ There is a village on the border of the two kingdoms. The maps of Argenmere show
 Something older than any kingdom lay asleep beneath it. When the world was new, there was a first fire, and every other fire was lit from it. It went out when the magic went, all but one ember, deep in the ash of that hearth and too small for anyone to miss. There it slept through the long quiet. Then magic awakened, and the spirit of the ember awoke with it, alone in the dark, and it was cold. It waited for someone who would be kind to a small thing, and the one who came was Lin.
 
 It gave her its blessing, and it gave her all of it at once. It had been an ember for so long that it had forgotten how great a fire it came from. By morning her teacher was dead and the house was ash. The village called it a curse, and Lin believed them. The ember has never left her since. It has no words to tell her what it is, or how sorry, so it keeps her warm.
+
+### The first dawn
+
+Its one line: The first morning of the world came back, and it came with open hands.
+
+Before the first day there was a first dawn. The world lay finished in the dark, and nobody had ever seen it, not even those who had made it. Then the light came up over the edge of the sea, and there it all was, every hill and every river, shining with dew. That dawn had a spirit, and the spirit loved what it saw so much that it could hardly bear to make room for the day.
+
+It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
+
+So it was born in Orisande, as a child. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry.
+
+Celestia does not know who she is. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith in the goddess of creation. She believes in her as one believes in somebody one has met.
+
+### The child in the snow
+
+Its one line: Death came for a child, and the child moved over to make room.
+
+In a hard winter of the chaos, a child was left at the edge of a forest and told to wait. So she waited. She was not angry, and she did not cry, for she was quite sure that somebody would come. When it began to snow, she moved over on her stone, so that there would be room for them.
+
+The one who came was death. It was a white spirit, as old as the world, with no face and no name that anyone liked to say. It had come for more people than there are stars, and not one of them had ever moved over for it. The child looked up and asked whether it was cold, too. So it sat down beside her, and for the first time since the world began, it was in no hurry.
+
+She fell asleep against its shoulder, and she dreamed that she had a little sister, somebody smaller than herself, whom she could look after. The spirit saw the dream and thought it beautiful, and it took that shape as well as it could. When the child opened her eyes, a small white girl was sitting next to her, who had got nearly everything right. The child asked what she was called. Death began to say it, and stopped halfway. And because no one had left the child a name, Mor gave her one. She called her Eva, which is an old word for life.
+
+They went away together into the spirit realm, where the lost ones wander. Eva grew up there, and Mor grew up behind her, always a little smaller, as a younger sister should be. She is not finished yet. At the edges she still turns to mist, and on some mornings she forgets to have a shadow. Eva tells her that it will come with time.
+
+Now the two of them look for everyone who has been left behind and still believes that someone will come. And someone comes.
 
 ## Heroes, for the game screen
 
@@ -60,7 +86,7 @@ Three parts for each hero, each a heading of one or two words and at most 160 ch
 War took her family while she was still small. A martial artist took her in, and under that one steady roof she learned to have a home again.
 
 **Path**
-Then her own fire awakened. It took her teacher and it took her house, and when the flames died, the whole village turned its back on her.
+Then the last ember of the first fire awakened in her. It took her teacher and her house, and when the flames died, the village turned its back.
 
 **Heart**
 She walks alone and tries to be hard as stone. Yet her heart is gentle as a warm sun, and small things are very dear to her.
@@ -68,7 +94,7 @@ She walks alone and tries to be hard as stone. Yet her heart is gentle as a warm
 ### Celestia
 
 **Past**
-She was a golden child. Luck came with her like morning light through an open door, and happiness was never far behind.
+The spirit of the first dawn came into the world as a golden child. Luck went with her like morning light, and happiness was never far behind.
 
 **Path**
 She could not pass by anyone in need. Helping, and helping still, she grew to be the high priestess of the kingdom.

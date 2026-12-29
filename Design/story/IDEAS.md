@@ -14,7 +14,6 @@ These were our own additions. They were taken out of the story on 28 December 20
 - Lin's teacher taught her to stand, to breathe and to hold her temper.
 - Celestia's quote: "There is good in you. I'm sure of it. Hold still?"
 - Celestia trusts every stranger, and nobody who sits beside her stays sad for long.
-- The flower of light in Celestia's hand is the last spark of the goddess, and she does not know it.
 - Celestia is sure that the god of the prophecy will be her goddess.
 - Lielle's quote: "Of course you can trust me. Close your eyes."
 - Lielle's smile is the first thing she learned, and her partner was the only one she had ever let stand behind her.
