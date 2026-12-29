@@ -73,7 +73,7 @@ public partial class Foe : Ranked
     protected override void OnHurt()
     {
         wait = Mathf.Min(wait, Random.Range(.3f, 1.1f));          // a hit never makes them wait longer
-        if (!Alive) { Left--; if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
+        if (!Alive) { Sound.Play(Giant ? Cue.GiantFalls : Cue.FoeFalls); Left--; if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
     }
 
     /// <summary>A block by chance: with the chance of the class, only inside its front angle.</summary>
@@ -97,7 +97,7 @@ public partial class Foe : Ranked
     public void Shoot() { shoot = Thrower ? Random.Range(2.2f, 3.4f) : Random.Range(6f, 10f); quiet = Time.time + (Thrower ? .8f : 2); if (!Alive || Stunned) return; Fx.Warn(Drawn + Vector3.up * 1.5f); Cancel(); target = null; ByHand = false; since = 0; Begin(Throw); }
     protected override void Caught() => wait = Mathf.Min(wait, .4f);
 
-    protected override void Struck(Strike s) { if (s.art == Art.Crush) Crash(); if (s.art == Art.Wave && prey && !Close) prey.StartCoroutine(Fly(this)); }
+    protected override void Struck(Strike s) { if (s.art == Art.Crush) Crash(); if (s.art == Art.Wave && prey && !Close) { Sound.Play(Cue.FoeShot); prey.StartCoroutine(Fly(this)); } }
 
     static System.Collections.IEnumerator Fly(Foe by)
     {
