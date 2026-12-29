@@ -38,9 +38,9 @@ public class RapierHand
         for (int i = 0; i < 2; i++) { leg[i, 0] = B(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg); leg[i, 1] = B(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); }
     }
 
-    // How the right hand closes round the grip (model lead, the end of Tools/make_lielle.py): for each joint, on top of the one before, the turn against the open hand, in the axes of her body as she stands.
-    static Quaternion Curl(float degrees) => Quaternion.AngleAxis(-degrees, Vector3.forward); static Quaternion Thumb(float across, float roll) => Quaternion.AngleAxis(across, Vector3.up) * Quaternion.AngleAxis(roll, Vector3.right);
-    static readonly Quaternion[] Closed = { Thumb(26, 24), Thumb(30, 0), Thumb(26, 0), Curl(72), Curl(72), Curl(50) };
+    // How the right hand closes round the grip (model lead, the end of Tools/make_lielle.py; SpiritHand.cs uses it too): for each joint, on top of the one before, the turn against the open hand, in the axes of her body as she stands.
+    internal static Quaternion Curl(float degrees) => Quaternion.AngleAxis(-degrees, Vector3.forward); internal static Quaternion Thumb(float across, float roll) => Quaternion.AngleAxis(across, Vector3.up) * Quaternion.AngleAxis(roll, Vector3.right);
+    internal static readonly Quaternion[] Closed = { Thumb(26, 24), Thumb(30, 0), Thumb(26, 0), Curl(72), Curl(72), Curl(50) };
 
     /// <summary>For the checks: where the blade points; where its point is; how far it runs through her own body, metres; how far the wrist is bent sideways and how far the blade is turned in the fist, degrees.</summary>
     public Vector3 Way => blade.rotation * Quaternion.Inverse(bladeRest) * Vector3.forward; public Vector3 Grip => blade.position; public Vector3 Point => blade.position + Way * (Blade * Size); public float Pierced => Within(blade.position, Way); public float Wrist { get; private set; }
@@ -115,10 +115,12 @@ public class RapierHand
         for (int k = 0; k < 15; k++) { var c = k is >= 3 and < 6 ? Quaternion.identity : Closed[k < 3 ? k : 3 + k % 3]; c = new Quaternion(c.x, -c.y, -c.z, c.w); turn = k % 3 == 0 ? c : turn * c; if (fingerL[k]) fingerL[k].rotation = Quaternion.Slerp(fingerL[k].rotation, stands * turn * fingerRestL[k], much); }
     }
     const float MouthUp = .008f, MouthOut = .115f, Finger = .125f;          // metres on a head and hand of size 1: from the head bone up and ahead to just before her lips; from the wrist to the last joint of the first finger
-    void Reach(Vector3 goal)
+    void Reach(Vector3 goal) => Bend(upperL, lowerL, handL, goal, Vector3.down + root.forward * .25f, false);
+    /// <summary>An arm of upper arm a, forearm b and hand c brings the wrist to goal, its elbow towards a direction. spare: where that direction lies along the arm, the elbow goes down.</summary>
+    internal static void Bend(Transform a, Transform b, Transform c, Vector3 goal, Vector3 towards, bool spare)
     {
-        Transform a = upperL, b = lowerL, c = handL; float x = Vector3.Distance(a.position, b.position), y = Vector3.Distance(b.position, c.position); var to = goal - a.position; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(x - y) + .02f, (x + y) * .998f); to.Normalize();
-        var hint = Vector3.ProjectOnPlane(Vector3.down + root.forward * .25f, to).normalized; float k = Mathf.Clamp((x * x + d * d - y * y) / (2 * x * d), -1, 1); var joint = to * (k * x) + hint * (Mathf.Sqrt(1 - k * k) * x);
+        float x = Vector3.Distance(a.position, b.position), y = Vector3.Distance(b.position, c.position); var to = goal - a.position; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(x - y) + .02f, (x + y) * .998f); to.Normalize();
+        var hint = Vector3.ProjectOnPlane(towards, to); hint = !spare || hint.sqrMagnitude > 1e-6f ? hint.normalized : Vector3.ProjectOnPlane(Vector3.down, to).normalized; float k = Mathf.Clamp((x * x + d * d - y * y) / (2 * x * d), -1, 1); var joint = to * (k * x) + hint * (Mathf.Sqrt(1 - k * k) * x);
         a.rotation = Quaternion.FromToRotation(b.position - a.position, joint) * a.rotation; b.rotation = Quaternion.FromToRotation(c.position - b.position, a.position + to * d - b.position) * b.rotation;
     }
 
