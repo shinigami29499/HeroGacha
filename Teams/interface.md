@@ -527,3 +527,8 @@ On `claude/lucid-chatelet-20cec9` (`ac3280b6` key apart from class, `3b755cad` k
 
 - Owner: "fix miss place and not rotate". The arrow ring and the word stand on one line with "x1"; the ring turns while AUTO is on, the play mark stays.
 - In the Unity turn: two pictures a moment apart in a fight with AUTO on, and one with it off.
+
+## Saved teams: the save agreed with the Fight lead (30 December 2026)
+
+- `progress.json`: `team` unchanged (always the team that fights); `teams`: list of `{heroes: five hero keys or null, columns: six numbers (five places, then Mor; 0 = usual)}` or null; `teamat`: chosen slot. `Amounts.TeamsMost = 3`; no names. A hero unknown or not owned shows as an empty place, not deleted. Version stays 1.
+- Interface writes `Assets/Game/ProgressTeams.cs`; Fight adds the checks in `ProgressCheck`.
