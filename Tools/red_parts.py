@@ -18,7 +18,24 @@ def front(x, z, off=0):
     w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off
     s = max(-1, min(1, x / w)); return around(z, math.copysign(math.asin(abs(s) ** (1 / .88)), s), off)
 
-ROUND = 28 if LOW else 40                              # the same corners on every layer of the trunk, so none looks through another
+# Folds of cloth: lines on a surface (sideways, up; metres), each a soft ridge with a valley at one side; the same numbers move the cloth and paint its light.
+def folds(lines, x, z):
+    h = 0
+    for (x0, z0), (x1, z1), wide, high in lines:
+        wide *= 1.5 if LOW else 1          # fewer corners in the fight: broader folds
+        dx, dz = x1 - x0, z1 - z0; n = math.hypot(dx, dz); t = ((x - x0) * dx + (z - z0) * dz) / n / n; d = ((x - x0) * dz - (z - z0) * dx) / n
+        if -.15 < t < 1.15: h += high * math.sin(math.pi * min(1, max(0, (t + .15) / 1.3))) ** .8 * (math.exp(-(d / wide) ** 2) - .85 * math.exp(-((d - 1.7 * wide) / wide) ** 2))
+    return max(-1, min(1, h))
+def lit(first, values, base=.52, deep=.34, high=.30):
+    """Paints the folds: values, one for every corner from first on."""
+    if len(V) > first: TONE.update({first + i: max(0, min(1, base + (high if h > 0 else deep) * h)) for i, h in enumerate(values)})
+both_sides = lambda lines: lines + [((-a[0], a[1]), (-b[0], b[1]), w, h) for a, b, w, h in lines]
+VEST = both_sides([((.118, 1.292), (.040, 1.262), .0065, .8), ((.126, 1.272), (.062, 1.232), .0060, .7), ((.036, 1.222), (.026, 1.160), .0060, .9), ((.066, 1.218), (.050, 1.158), .0060, .9), ((.098, 1.214), (.078, 1.158), .0065, .9), ((.140, 1.218), (.112, 1.158), .0070, .8),
+                   ((.205, 1.262), (.150, 1.200), .0080, .8), ((.265, 1.240), (.215, 1.165), .0085, .8), ((.300, 1.200), (.275, 1.158), .0070, .7), ((.052, 1.345), (.074, 1.300), .0055, .6)])
+SHORTS = both_sides([((.008, .868), (.058, .905), .0060, .9), ((.010, .852), (.082, .872), .0060, .9), ((.014, .892), (.044, .945), .0065, .6), ((.150, .960), (.128, .880), .0080, .6), ((.215, .930), (.190, .850), .0080, .7), ((.330, .880), (.262, .858), .0070, .8), ((.325, .905), (.250, .900), .0070, .6)])
+across = lambda a: ((a + math.pi) % math.tau - math.pi) * .125                     # how far round the trunk from the middle of the front
+
+ROUND = 56 if LOW else 96                              # the same corners on every layer of the trunk, so none looks through another
 ANGLES = np.linspace(0, math.tau, ROUND, False)
 def wrap(top, bottom, off, colour, weight=trunk, rows=5, n=ROUND):
     A = np.linspace(-math.pi, math.pi, n, False)
@@ -29,9 +46,11 @@ def wrap(top, bottom, off, colour, weight=trunk, rows=5, n=ROUND):
     add(v, [(a * n + i, a * n + (i + 1) % n, (a + 1) % k * n + (i + 1) % n, (a + 1) % k * n + i) for a in range(k) for i in range(n)], colour, weight)
 def cord(z, off, r, colour, weight=trunk, n=ROUND): tube([around(z(a), a, off) for a in np.linspace(-math.pi, math.pi, n, False)], r, colour, weight, sides=5, closed=True)
 
-loft([[around(z, a) for a in ANGLES] for z in (1.0, 1.04, 1.08, 1.12, 1.16, 1.19, 1.22, 1.245, 1.27, 1.295, 1.32, 1.34, 1.355, 1.368, 1.38)], "vest", trunk)
+ZV = (1.0, 1.06, 1.12, *np.arange(1.144, 1.36, .013), 1.366, 1.38) if LOW else (1.0, 1.06, 1.12, *np.arange(1.144, 1.372, .0075), 1.38)
+fold = [folds(VEST, across(a), z) for z in ZV for a in ANGLES]; first = len(V); loft([[around(z, a, .0026 * fold[j * ROUND + i]) for i, a in enumerate(ANGLES)] for j, z in enumerate(ZV)], "vest", trunk); lit(first, fold)
 # shorts
-loft([[around(z, a) for a in ANGLES] for z in (1.05, 1.0, .96, .92, .88, .85, .83)], "shorts", pelvis)
+ZS = (1.05, *np.arange(1.0, .829, -.0142)) if LOW else (1.05, 1.02, *np.arange(1.0, .829, -.0085))
+fold = [folds(SHORTS, across(a), z) for z in ZS for a in ANGLES]; first = len(V); loft([[around(z, a, .0030 * fold[j * ROUND + i]) for i, a in enumerate(ANGLES)] for j, z in enumerate(ZS)], "shorts", pelvis); lit(first, fold)
 for s in (1, -1):
     rings = [(.90, .066, .070, .086), (.85, .077, .072, .096), (.82, .080, .076, .098), (.79, .084, .079, .097), (.775, .085, .080, .097)]
     def hoop(z, x, rx, ry, off=0): return [Vector((s * x + (rx + off) * math.cos(a), .002 + (ry + off) * math.sin(a), z)) for a in np.linspace(0, math.tau, 24, False)]
@@ -109,7 +128,9 @@ for s in (1, -1):
         t = (1.0 - z) / .30
         return Vector((s * (.142 + .098 * t + out - bow * abs(u) ** 2.2), .012 + u * half * (.90 + .22 * t), z))
     foot = lambda u: .722 + .030 * (u + 1) / 2 + .012 * abs(u) - (.020 if u < -.9 else 0)
-    slab([[side(u, .955 + (foot(u) - .955) * t, 0, .100) for u in np.linspace(-1, 1, 9)] for t in np.linspace(0, 1, 9)], .004, "red", tie, edge="gold", edge_r=.0042)
+    US, TS = np.linspace(-1, 1, 9 if LOW else 25), np.linspace(0, 1, 9 if LOW else 13); hang = lambda u, t: math.sin(u * 7.4 + .6 + .5 * t) * step(.05, .75, t) * (1 - .5 * abs(u) ** 3); first = len(V)
+    slab([[side(u, .955 + (foot(u) - .955) * t, .0052 * hang(u, t), .100) for u in US] for t in TS], .004, "red", tie, edge="gold", edge_r=.0042)
+    if len(V) > first: TONE.update({first + i * len(US) + j: .50 + (.30 if hang(u, t) > 0 else .34) * hang(u, t) - .12 * (1 - t) for i, t in enumerate(TS) for j, u in enumerate(US)})
     # small gold ornament in the front lower corner
     for q in range(3):
         c = side(-.62 + q * .13, .765 + (q % 2) * .016, .003, .100); ball(c, (.003, .008, .009 - q * .002), "gold", tie, n=8, m=6)
@@ -159,11 +180,13 @@ for s in (1, -1):
     def ring(y, half, z0, z1, n=18):
         c, h = (z0 + z1) / 2, (z1 - z0) / 2
         return [Vector((s * X + math.copysign(abs(math.cos(a)) ** .75, math.cos(a)) * half, y, c + math.copysign(abs(math.sin(a)) ** .75, math.sin(a)) * h)) for a in np.linspace(0, math.tau, n, False)]
-    shoe = [(.082, .022, .060, .120), (.076, .034, .052, .150), (.050, .041, .050, .172), (.015, .042, .046, .168), (-.018, .042, .040, .142), (-.050, .044, .032, .112), (-.085, .046, .026, .094), (-.118, .042, .024, .080), (-.140, .031, .024, .066), (-.150, .016, .028, .052)]
+    shoe = [(.080, .020, .060, .120), (.074, .031, .052, .150), (.050, .037, .050, .172), (.015, .0375, .046, .168), (-.018, .0365, .040, .139), (-.050, .0375, .032, .107), (-.085, .0390, .026, .087), (-.118, .0345, .024, .073), (-.140, .0245, .024, .060), (-.151, .012, .028, .048)]          # slimmer than the first ones, with a narrower toe
     def at(y, grow=0):
         ys = [-r[0] for r in shoe]; r = [float(np.interp(-y, ys, [q[k2] for q in shoe])) for k2 in (1, 2, 3)]
         return ring(y, r[0] + grow, r[1] - grow * .5, r[2] + grow)
-    loft([ring(*r) for r in shoe], "boot", fw)
+    YS = [q[0] for q in shoe] if LOW else [*np.linspace(.080, .050, 4), *np.linspace(.040, -.095, 22), *np.linspace(-.105, -.151, 7)]; crease = lambda y: sum(math.exp(-((y + c) / .0050) ** 2) - .8 * math.exp(-((y + c + .0085) / .0050) ** 2) for c in (.004, .024, .074)); first = len(V)
+    loft([at(y, .0016 * crease(y) * (not LOW)) for y in YS], "boot", fw)
+    if len(V) > first: TONE.update({first + i * 18 + j: max(0, min(1, .42 + .16 * math.sin(math.tau * j / 18) + .30 * crease(y) * max(0, math.sin(math.tau * j / 18)))) for i, y in enumerate(YS) for j in range(18)})
     loft([at(-.104, -.004), at(-.104, .003), at(-.120, .003), at(-.138, .003), at(-.150, .003), at(-.153, .001)], "brown", fw)               # toe cap
     loft([at(-.034, -.004), at(-.034, .0045), at(-.062, .0045), at(-.062, -.004)], "tan", fw)                                                  # strap
     loft([at(.050, -.004), at(.050, .003), at(.070, .003), at(.080, .003), at(.083, .001)], "brown", fw)                                       # heel cap
