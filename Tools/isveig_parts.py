@@ -74,7 +74,7 @@ for s in (1, -1):
     if s > 0:                                            # wound cloth: turns that lie over each other, a dark gap between
         first = len(V); n = 13 if LOW else 33; T_ = np.linspace(0, 1, n); lies = lambda t, a: (t * 4 + .28 * math.sin(a)) % 1; B = np.linspace(0, math.tau, 20 if LOW else 28, False)
         loft([[on_arm(s, .196 + .078 * t, a, .0035 + .0035 * (1 - lies(t, a)) ** .7) for a in B] for t in T_], "band", w)
-        tone(first, [len(B)] * n, lambda i, u: .62 - .50 * step(.72, 1, lies(T_[i], math.tau * u)) + .14 * step(.3, 0, lies(T_[i], math.tau * u)))
+        tone(first, [len(B)] * n, lambda i, u: .66 - .66 * step(.62, .95, lies(T_[i], math.tau * u)) + .14 * step(.3, 0, lies(T_[i], math.tau * u)))
     WHOLE = True                                         # three strokes round the outer side, one on the back of the wrist
     for x0, x1, a0, a1, wide in ((.420, .462, 2.75, .75, .0085), (.448, .490, 2.55, .85, .0080), (.476, .512, 2.35, 1.00, .0070)):
         g = [[on_arm(s, x0 + (x1 - x0) * t + q * wide * math.sin(math.pi * min(1, .04 + .96 * t)) ** .7, a0 + (a1 - a0) * t, .0012) for q in (-1, 0, 1)] for t in np.linspace(0, 1, 6 if LOW else 11)]; slab(g, .0030, "trim", w)

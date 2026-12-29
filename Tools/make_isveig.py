@@ -106,7 +106,7 @@ def thickness():
     for v in simple.data.vertices:
         if v.groups: g = max(v.groups, key=lambda g: g.weight); most.setdefault(names[g.group], []).append(w_ @ v.co)
     for n in [f"J_Bip_{k}_{p}" for k in "LR" for p in ("UpperLeg", "LowerLeg")] + [f"Drake_{i}" for i in range(9)]:
-        b = rig.data.bones[n]; a, d = rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_local - rig.matrix_world @ b.head_local; far = []
+        to = {"UpperLeg": n.replace("Upper", "Lower"), "LowerLeg": n.replace("LowerLeg", "Foot")}.get(n[8:]) or (f"Drake_{int(n[-1]) + 1}" if n != "Drake_8" else "Drake_end"); a = SMALL[n][0]; d = SMALL[to][0] - a; far = []
         for p in most.get(n, []):
             t = (p - a).dot(d) / d.dot(d)
             if 0 <= t <= 1: far.append((t, (p - a - d * t).length))
