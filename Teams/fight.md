@@ -20,6 +20,7 @@ Everything is on `claude/lucid-chatelet-20cec9`. **Joined on 30 December:** Mode
 7. **Fault found, belongs to Motion:** `daze 0 4 mixed` says that an enemy who was thrown and stunned lies 1.5 to 2.3 cm above the floor in some fights. It is there without the pull of Dark Star too.
 8. **Join with the soldiers:** they ship from `claude/bright-guard` (no files of Isveig in it). Six files meet: `Fighter.cs`, `FilmCheck.cs`, `Poses.cs`, `Stacks.cs`, `Tools/sim/Main.cs`, `sim.csproj`; both sides are kept. `977b60fd` on `claude/jolly-cray-ff390a` shows how; take only the way of joining from it, because that branch still holds the open shirt.
 9. **The twelve chapters of the new story belong to the Story lead** (`claude/twelve-chapters`, which holds this branch and `claude/bright-guard`). Do not build them here, and leave chapter rules, `Amounts.Chapters`, saved chapter progress and the chapter screens alone.
+10. **Join with the Gameplay lead** (`claude/musing-lalande-272e06`, from `main`; blessings between rounds, a setting for when AUTO sends ultimates): that setting sits in `Hero.Pays`. Nashira decides in `Worthy_` (`HeroNight.cs`) and Severine partly in `Hero.Worth`, so at the join both must follow the setting too.
 
 The hero in the fourth place, column 2, beside three Lins and Celestia; Severine in the first column, with the fourth Lin behind. AUTO, 72 fights each on the same seeds, heroes at the level of the chapter:
 
