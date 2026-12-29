@@ -33,6 +33,10 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 - **Keep the Drive small** (owner, 29 December 2026: "clean up my drive. we pushin 70gb of art on it. only keep important stuff. trash plz remove, also remove after done using for future work"). Keep: finished art, its sources, the owner's own pictures, the newest APK. Test films and pictures, downloaded sound and instrument packs and other working files are not copied to the Drive, and are removed when the work that used them is done. This replaces copying all of `D:\AnimeArt\HeroGacha` with `robocopy /E`: until the list is settled, copy only the folders that hold finished art.
 
+## Motion
+
+- **Motion is the team's to decide** (owner, 29 December 2026: "i think ur model and motion of the unquiet is very good. So i will let u decide the motion from now on. after model confirm please redesign current motion (all) as u see fit. no limit"). Once the new models are confirmed by the owner, the Motion lead redesigns every current motion, with the Unquiet as the mark of quality.
+
 ## Heroes
 
 - Lin is always serious, a lone warrior who loves small things: no grins or winks, a slightly muscular build, fire that is powerful but gentle.
