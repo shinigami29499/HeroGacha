@@ -387,3 +387,5 @@ Skill wording on `claude/words-evamor` ea3260af, on top of `claude/celestia-stan
 **1.27.1** (29 December), under Heroes. `claude/words-shadow` 58c60d22 is in it.
 - Evamor, In Her Shadow: the skill now shows an explanation of stun beside it.
 - Evamor, Last Snow: the ring on the ground is now smoke instead of orange fire, with small round embers.
+
+**Graphics row** (29 December): `set.graphics*` words are on `claude/words-graphics` aae98e85, sent to the Interface lead. Not built. The battery notes assume a richer level uses more battery; check when the VFX lead has filled the levels. A patch line is owed for the version that brings the row. The Interface lead will send what the merged Heroes and Team screen needs.
