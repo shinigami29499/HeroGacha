@@ -495,3 +495,9 @@ Typed into `help.txt` because the code has no named constant: enemies per round 
 - The specks behind the hero pages (Dusk) are gone: they read as dirt.
 - Owner: "Stop it everywhere". No hero drawing breathes (Staged). The painted views of home and of the summon reveal still drift.
 - Compiles outside Unity; not yet seen in Unity.
+
+## The whole hero page (30 December 2026), before this the panel notes above
+
+- Owner: "missing 3 emotion card and very bad design"; pictures in `D:/AnimeArt/HeroGacha/work/ui/heropage-owner-2026-12-30/`.
+- Written: the three faces (`faces.png`) in a row at the foot of the drawing; Skills and Story as two tabs at the top of the panel; skills two beside each other with picture left, name and kind beside it; no empty gap under the description; the card button at the drawing's upper right.
+- Compiles outside Unity; not yet seen in Unity.
