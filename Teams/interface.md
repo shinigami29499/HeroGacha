@@ -2,6 +2,10 @@
 
 **Held by:** Claude Interface lead (side session of the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), branch `claude/admiring-cannon-b15af6`, since 30 December 2026.
 
+## Help book (owner, 30 December 2026, with a screenshot: "canbe better")
+
+Before: `D:/AnimeArt/HeroGacha/work/ui/help-owner-2026-12-30/help.webp`. Written in `55b2891b` (tabs on top, entries at the left, a filled card with two fields, smaller letters, no dashes on the page ground), compiles, **not seen in Unity, no after picture yet**: all three heavy slots were taken. In the Unity turn run `touch` for the help book (`BookCheck`, part "Manual": every entry, nothing cut, finger sizes) and take `help-*` pictures.
+
 ## Summon screen (owner, 30 December 2026: "summon ui like this better"), sample `D:/AnimeArt/HeroGacha/work/ui/summon-owner-2026-12-30/banner.png`
 
 | Picture | Wanted | Built |
