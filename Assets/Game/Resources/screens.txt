@@ -133,6 +133,7 @@ set.sound.head = Sound and vibration
 set.sound = Sound
 set.volume = Main volume
 set.surround = Background sounds
+set.music = Music
 set.vibration = Vibration
 
 hint.story = Start here. Read a chapter, then win its fight to open the next one.
