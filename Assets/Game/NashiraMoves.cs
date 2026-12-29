@@ -45,7 +45,7 @@ public static class NashiraMoves
     /// <summary>By hand, when somebody will not let go of her: she shoos him off with the flat hand, more bored than angry.</summary>
     public static readonly Blow Shoos = new()
     {
-        part = Blow.Part.LeadHand,
+        part = Blow.Part.LeadHand, through = true,          // through: also a critical one ends where it hits, it does not carry her arm round behind her
         coil = Lifts(K(H(-.10f, .92f), -3, 58, -8, 70, P(.40f, .10f, .20f), P(-.1f, -1, -.4f), P(.02f, -.80f, .44f), P(-.8f, -.3f, .5f), .20f, -.24f, 6), P(.10f, 1, .20f), P(.80f, 0, .60f)),
         hit = Lifts(K(H(.06f, .91f), 3, 50, 2, 40, P(.95f, .10f, 0), P(0, -1, -.2f), P(-.16f, -.78f, .44f), P(-.8f, -.1f, .5f), .32f, -.30f, 20), P(.45f, .90f, 0), P(.90f, -.45f, 0)),
     };
@@ -57,7 +57,7 @@ public static class NashiraMoves
     public static Pose Carried(Pose run, float walks)
     {
         var p = Pose.Mix(run, run, 0); float a = run.lead.x, b = run.rear.x; p.chest = run.chest * .35f - 2; p.pelvis *= .6f; p.open = 1; p.leadFoot.y *= .72f; p.rearFoot.y *= .72f;
-        p.lead = Vector3.Lerp(P(-.42f, -.76f, -.36f), P(-.12f, -.90f, -.26f), walks) + P(.10f, .02f) * a; p.rear = Vector3.Lerp(P(-.48f, -.74f, .40f), P(-.14f, -.90f, .28f), walks) + P(.10f, .02f) * b; p.leadElbow = P(-.8f, .1f, -.6f); p.rearElbow = P(-.8f, .1f, .6f); return p;
+        p.lead = Vector3.Lerp(P(-.38f, -.88f, -.22f), P(-.12f, -.94f, -.18f), walks) + P(.10f, .02f) * a; p.rear = Vector3.Lerp(P(-.42f, -.86f, .26f), P(-.14f, -.94f, .20f), walks) + P(.10f, .02f) * b; p.leadElbow = P(-1, -.3f, -.25f); p.rearElbow = P(-1, -.3f, .25f); return p;
     }
 
     /// <summary>A quick way over the floor, low for her, both arms and the cape behind.</summary>

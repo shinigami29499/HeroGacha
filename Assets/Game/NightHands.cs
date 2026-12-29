@@ -5,7 +5,7 @@ using UnityEngine;
 public class NightHands
 {
     class Side { public bool left; public Transform upper, lower, hand; public Quaternion rest; public readonly Transform[] finger = new Transform[15]; public readonly Quaternion[] fingerRest = new Quaternion[15]; }
-    const float Bends = 58, Shares = .55f;          // degrees the wrist bends at most; how much of a turn of the hand about the forearm the forearm makes too, so that the wrist is not wrung
+    const float Bends = 58, Turns = 88, Shares = .55f;          // degrees the wrist bends at most; degrees a forearm turns either way; how much of a turn of the hand about the forearm the forearm makes too, so that the wrist is not wrung
     readonly Side[] sides = new Side[2]; readonly Transform root, head; readonly Quaternion headRest; int laid = -9; float brow, yawn; bool east = true;
 
     /// <summary>Whether this is her body: nobody else wears a lily with ribbons in the hair.</summary>
@@ -69,7 +69,7 @@ public class NightHands
     public void Keep()
     {
         if (laid != Time.frameCount) { brow = yawn = 0; foreach (var s in sides) Shape(s, .9f, 0, 1); return; }
-        var lead = sides[east ? 0 : 1]; if (brow > 0) Face(lead, new Vector3(.30f, .90f, -.25f), new Vector3(.142f, .100f, .150f), .85f, Mathf.SmoothStep(0, 1, brow)); if (yawn > 0) Face(lead, new Vector3(.80f, .50f, -.06f), new Vector3(.010f, .012f, .150f), 0, Mathf.SmoothStep(0, 1, yawn));
+        var lead = sides[east ? 0 : 1]; if (brow > 0) Face(lead, new Vector3(.30f, .90f, -.25f), new Vector3(.148f, .098f, .154f), .85f, Mathf.SmoothStep(0, 1, brow)); if (yawn > 0) Face(lead, new Vector3(.80f, .50f, -.06f), new Vector3(.010f, .012f, .150f), 0, Mathf.SmoothStep(0, 1, yawn));
     }
 
     /// <summary>One hand before her face. points: the way of the fingers, x across the face to the other side, y up, z ahead; at: the place of the middle of the fingers, x to the side of this hand; metres on a head of size 1. The palm looks at her; beside: how far it looks across her face instead, for a hand at her temple.</summary>
@@ -87,7 +87,9 @@ public class NightHands
         var before = s.hand.rotation; var fore = (s.hand.position - s.lower.position).normalized; float far = Vector3.Angle(fore, way); if (far > Bends) way = Vector3.Slerp(fore, way, Bends / far).normalized; palm = Vector3.ProjectOnPlane(palm, way); if (palm.sqrMagnitude < 1e-4f) palm = Vector3.ProjectOnPlane(Vector3.down, way);
         var full = Quaternion.LookRotation(palm, way) * Quaternion.Inverse(Quaternion.LookRotation(Vector3.down, s.left ? Vector3.left : Vector3.right)) * s.rest;
         // How far the hand is turned about the forearm: straightened into its line it differs from the hand as the arm brings it only by that.
-        var straight = Quaternion.FromToRotation(way, fore) * full * Quaternion.Inverse(s.rest) * Vector3.down; var had = before * Quaternion.Inverse(s.rest) * Vector3.down; float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(had, fore), Vector3.ProjectOnPlane(straight, fore), fore);
+        var straight = Quaternion.FromToRotation(way, fore) * full * Quaternion.Inverse(s.rest) * Vector3.down; var arm = s.lower.position - s.upper.position;
+        if (Vector3.Angle(arm, fore) > 25) { float off = Vector3.SignedAngle(Vector3.Cross(arm, fore) * (s.left ? -1 : 1), Vector3.ProjectOnPlane(straight, fore), fore), over = off - Mathf.Clamp(off, -Turns, Turns); if (over != 0) { full = Quaternion.AngleAxis(-over, way) * full; straight = Quaternion.AngleAxis(-over, fore) * straight; } }          // no farther than a forearm turns
+        var had = before * Quaternion.Inverse(s.rest) * Vector3.down; float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(had, fore), Vector3.ProjectOnPlane(straight, fore), fore);
         s.lower.rotation = Quaternion.AngleAxis(roll * Shares * much, fore) * s.lower.rotation; s.hand.rotation = Quaternion.Slerp(before, full, much);
     }
 

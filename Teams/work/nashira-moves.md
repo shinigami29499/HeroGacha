@@ -2,8 +2,8 @@
 
 - **Task:** all moves of Nashira, the first mage: stance, walk, run, attacks, skill, ultimate, reactions, fall, victory, and her cloth. Coordinator, 30 December 2026: "Nashira's moves and cloth are yours too, after Severine: body in 5de7f1fd (claude/great-jepsen-5dbf3f), bones in `Teams/work/nashira-model.md`, brief `Teams/confirmed/mage.md`."
 - **Held by:** Claude Motion lead, worktree `vigilant-pascal-ef5c18` (branch `claude/vigilant-pascal-ef5c18`). A fresh session may take it over: this file is all it needs.
-- **Status:** planned, nothing built
-- **Next step:** step 1
+- **Status:** steps 1 to 6 are done outside Unity by a worker (30 December 2026, branch `worktree-agent-ade1cad16a51e3ad7`). Every move was looked at both ways in the simulator. Nothing has been seen in Unity yet.
+- **Next step:** step 7, the lead's: Unity, the film and the `.meta` files of the three new scripts
 
 ## What is there (all of it already on this branch)
 
@@ -40,13 +40,37 @@ A grown teacher: proud, theatrical, sleepy. She hardly moves her feet; the arm, 
 
 ## Steps
 
-1. [ ] **Hand:** a new weight in the pose (`Pose.points`): the index finger stretched, thumb and the others closed; and an open, soft hand. Today fingers know only fist and open (`Poser`, `Open`). Pattern: `HealerBody.Close`, `Curl`.
-2. [ ] **`NashiraMoves.cs`** (poses) and **`NightFighter.cs`** (where they come into the fight), after `SeverineMoves.cs` and `BladeFighter.cs` (plan of Severine: `git show 325df334:Teams/work/severine-moves.md`): a test like `Slices` (her own body: `Frame.Night`, or the name of the prefab), `Moment_` for the five moments, and one line each in `HeroDodge.cs`, `HeroRush.cs`, `HeroCounter.cs`, `LielleFighter.cs` (`Resting`, `Sunken`, `Reeling`, `Winning`, `Carries`), `Exhibit.cs`.
-3. [ ] **Simulator:** `Draw.cs`, `Coat.cs` and `Unity.cs` learn `who=nashira` (`Job.Mage`). The playground offers no buttons for her yet: `Playground.cs`, `case Job.Mage`, needs attack 1, attack 2, Dark Star (`AskStar`) and Nightfall.
-4. [ ] **Cloth:** `coat` for skirt and cape in every move, `Sleeve.cs` for the sleeves. Traps to look at: the raised arm against the cape, two skirts on one ring, the hem on the floor in low poses.
-5. [ ] **Check** `night` in `Tools/sim`: the finger points at the place when the star lands (within 10 degrees), hands out of face, hair and trunk, both ways.
-6. [ ] Everything else as before: `katana`, `axes`, `blade`, `lielle`, `parry`, `frost`, `stars`, `Tools/compile.sh`, `Tools/comments.py`, `Tools/three.sh saves`.
+1. [x] **Hand:** a new weight in the pose (`Pose.points`): the index finger stretched, thumb and the others closed; and an open, soft hand. Today fingers know only fist and open (`Poser`, `Open`). Pattern: `HealerBody.Close`, `Curl`.
+2. [x] **`NashiraMoves.cs`** (poses) and **`NightFighter.cs`** (where they come into the fight), after `SeverineMoves.cs` and `BladeFighter.cs` (plan of Severine: `git show 325df334:Teams/work/severine-moves.md`): a test like `Slices` (her own body: `Frame.Night`, or the name of the prefab), `Moment_` for the five moments, and one line each in `HeroDodge.cs`, `HeroRush.cs`, `HeroCounter.cs`, `LielleFighter.cs` (`Resting`, `Sunken`, `Reeling`, `Winning`, `Carries`), `Exhibit.cs`.
+3. [x] **Simulator:** `Draw.cs`, `Coat.cs` and `Unity.cs` learn `who=nashira` (`Job.Mage`). The playground offers no buttons for her yet: `Playground.cs`, `case Job.Mage`, needs attack 1, attack 2, Dark Star (`AskStar`) and Nightfall.
+4. [x] **Cloth:** `coat` for skirt and cape in every move, `Sleeve.cs` for the sleeves. Traps to look at: the raised arm against the cape, two skirts on one ring, the hem on the floor in low poses.
+5. [x] **Check** `night` in `Tools/sim`: the finger points at the place when the star lands (within 10 degrees), hands out of face, hair and trunk, both ways.
+6. [x] Everything else as before: `katana`, `axes`, `blade`, `lielle`, `parry`, `frost`, `stars`, `Tools/compile.sh`, `Tools/comments.py`, `Tools/three.sh saves`.
 7. [ ] Unity: copy `Logs/turn/whole-sev.sh`, film words `nashira,...`, `--need 8`; film for the owner in `D:/AnimeArt/HeroGacha/work/motion/nashira-<date>/`; commit the `.meta` files Unity makes; put back what it rewrote.
 8. [ ] `Teams/motion.md`, READY; this file is removed.
 
 **Traps:** do not change files under `Assets` while Unity films in the same worktree. `Fighter.cs`, `Hero.cs` and `HeroDodge.cs` are shared with Fight. Her stars are not drawn yet (VFX), so in the film only the landing circles show. Player texts are the UI writer's.
+
+## What was built (30 December 2026)
+
+- **Whose moves:** `NightHands.Fits` looks for the bone `Ribbon_lily_0_0`, which only her body has. `Poser.Night` is then set and `Hero.Conjures` is true. Everybody else, and she on a borrowed body, moves as before.
+- **Hands (`NightHands.cs`):** the pose says for each hand where the fingers point, where the palm looks and whether only the first finger is stretched (`leadFingers`, `leadPalm`, `leadOne`, and the same for `rear`). The wrist bends at most 58 degrees, the forearm turns at most 88. `brow` and `yawn` bring the leading hand to her face after the head has been aimed. `Aim` settles the pointing arm on the place in the world, also while she runs.
+- **Poses (`NashiraMoves.cs`)** serve both sides and are mirrored by themselves.
+- **Moments (`NightFighter.cs`):** her stars leave the common shot `Shoot_`, which has a wind-up of .24 s before `point` or `sweep` is told. The finger rises in that wind-up and comes down with the star, so the whole gesture lasts .69 s until the star lands. `star`, `burst`, `bursts` and `draws` overwrite `Act`, therefore she remembers herself what her hand is doing; `burst` is the flick.
+- **Changes in files that were not on the worker's list:** `Fighter.cs` has two new hooks, `Chin` (raises or lowers the head) and `Freely` (a blow whose body is shown by `Evading`), and the call `Night?.Keep()`; `Daze.cs` has `Reels_` (own arms while dizzy). All are without effect for everybody else.
+- **Check:** `night <nashira.bin>` (`Tools/sim/Nashira.cs`, README there). `coat` measured sleeves with the thickness of a thigh and the shin with that of the thigh; that is put right.
+
+## Numbers
+
+- `night`: 52 runs, 2 WRONG. Both are the same picture (Attack 2 and Star Rain to the left, picture 50): she already runs away and the forearm of the arm she takes back is turned 109 degrees. The finger is 0 to 3 degrees off the place when the star lands, 4 degrees off straight up in Nightfall.
+- `coat who=nashira`: clean in every move on her feet except the run and the run after attack 2 (skirt 2.8 to 3.1 cm in a leg for a moment, 2 allowed). Falls: skirt up to 3.7 cm in a leg, a sleeve up to 6.7 cm in the trunk while she lies; Lielle has up to 7.1 cm in the same falls. `Cloth.cs` and `Sway.cs` were not touched.
+- The others are byte for byte as before: `katana` 4 of 48, `axes` 0 of 50, `blade` 4 of 50, `spirit` 4 of 154, `lielle` ok, `parry` 2, `frost` ok, `stars` ok. `compile.sh`, `comments.py` and `three.sh saves` pass.
+
+## To look at in Unity
+
+- The recorded fall and "Defeated": the simulator does not judge them; her hands are held softly open there.
+- The gallery and the team screen (`Exhibit.cs`): compiled, never drawn.
+- `NashiraMoves.Dash` (a dash, a hop): written, but nothing in the playground makes her do it, so nobody has seen it.
+- The stride of walk and run is the common one (`Runner.cs`); the plan wanted smaller steps.
+- When she turns away right after an attack, the pointing hand changes from one side to the other while her body turns.
+- Nightfall with many enemies: the flick was seen with one enemy only.
