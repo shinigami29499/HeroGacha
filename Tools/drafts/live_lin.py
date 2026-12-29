@@ -10,7 +10,7 @@ if bpy.app.background:
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ns = {"__name__": "__main__", "__file__": os.path.join(here, "show_form.py")}
     exec(compile(open(ns["__file__"], encoding="utf-8").read(), ns["__file__"], "exec"), ns)
-    g = ns["g"]; got = ns["put"](g["frame_of"](g["REST"], True))
+    g = ns["g"]; got = ns["put"](g["frame_of"](ns["rest"], True))          # play_moves puts its own REST over the builder's
     for o in got: o.hide_viewport = False; o.hide_set(False)
     for o in bpy.data.objects:                                            # the rig and the builder's own meshes would stand inside the posed copy
         if o not in got and o.type in {"MESH", "ARMATURE", "EMPTY"}: o.hide_set(True)

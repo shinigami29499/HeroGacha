@@ -26,29 +26,29 @@ def robe(a, v, off=0):
     return Vector((math.copysign(abs(s) ** e, s) * (wide + r), mid - math.copysign(abs(c) ** e, c) * (deep + r), BELT + (HEM - BELT) * v))
 def wrap_low(a):
     """How far down the wrap over the robe reaches (0 belt, 1 hem): short where it opens, from there it falls in steps, as on her card."""
-    d = abs((a - SPLIT + math.pi) % math.tau - math.pi); return .43 - .27 * math.exp(-(d / .42) ** 1.7) + .030 * math.cos(9 * d) * math.exp(-(d / 1.1) ** 2)
+    d = abs((a - SPLIT + math.pi) % math.tau - math.pi); return .64 - .40 * math.exp(-(d / .42) ** 1.7) + .065 * math.cos(9 * d) * math.exp(-(d / 1.1) ** 2)
 def wrap_robe(u, v):
     a = SPLIT + .05 + (math.tau - .10) * u; d = abs((a - SPLIT + math.pi) % math.tau - math.pi)
     return robe(a, v * wrap_low(a), .014 + .016 * v ** 2 * (.5 + .5 * math.cos(9 * d)) * math.exp(-(d / 1.1) ** 2))
 def cape(u, v, off=0):
     """Hangs over lowered arms: from the neck over the shoulders to the elbows."""
     a0 = math.radians(mix(v, 26, 32, 28, 24, 21)); a = a0 + (math.tau - 2 * a0) * u; s, c = math.sin(a), math.cos(a); side = abs(s) ** 1.4
-    wide = mix(v, .066, .158, .216, .258, .296) + off; front, back = mix(v, .062, .120, .150, .156, .150) + off, mix(v, .058, .098, .128, .150, .166) + off
-    low = 1.082 + .066 * side if c > 0 else 1.108 + .040 * side; top = 1.392
+    wide = mix(v, .066, .140, .178, .196, .208) + off; front, back = mix(v, .062, .108, .132, .138, .134) + off, mix(v, .058, .094, .118, .136, .148) + off
+    low = 1.215 + .045 * side if c > 0 else 1.190 + .030 * side; top = 1.392
     drop = mix(v, 0, .13, .38, .68, 1) * (1 - side) + mix(v, 0, .10, .34, .66, 1) * side
     fold = .006 * v ** 1.5 * math.cos(7 * (a - math.pi))
     return Vector((s * (wide + fold), .022 - c * ((front if c > 0 else back) + fold), top + (low - top) * drop + off))
-SLEEVE = (.300, .575)                                  # from above the elbow to the wrist
+SLEEVE = (.240, .580)                                  # from above the elbow to the wrist
 def sleeve(s, v, a, off=0):
     """Round the arm; a = 0 is up, the wide part hangs down from the arm."""
-    x = SLEEVE[0] + (SLEEVE[1] - SLEEVE[0]) * v; r = mix(v, .050, .054, .060, .066, .070) + off; deep = mix(v, .052, .078, .112, .146, .172) + off; up = math.cos(a)
+    x = SLEEVE[0] + (SLEEVE[1] - SLEEVE[0]) * v; r = mix(v, .050, .058, .070, .082, .092) + off; deep = mix(v, .056, .100, .160, .220, .270) + off; up = math.cos(a)
     return Vector((s * (x + .020 * v * max(0, -up)), .022 + math.sin(a) * r * (1 - .18 * v * max(0, -up)), 1.331 + up * (r * .86 if up > 0 else deep)))
 
 HANGS = {"Cape": (cape, (.05, .275, .5, .725, .95), 2)}
 HAIRROW = [(1.590, .146), (1.470, .152), (1.300, .182), (1.080, .232), (.870, .258), (.670, .222)]                        # height and depth of the long hair behind her
 def mane(u, v, off=0):
     """The long hair as one mantle; u from her right (0) to her left (1), v from the crown of the braid to the tips."""
-    s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, .122, .128, .158, .232, .262, .170) + off
+    s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, .122, .142, .205, .310, .350, .250) + off
     bow = mix(v, .110, .092, .078, .080, .075, .040)
     return Vector((wide * math.sin(s * 1.35) / math.sin(1.35), y - bow * abs(s) ** 2.2 + off, z))
 MANE = (.14, .42, .70, 1)                             # where the pieces of the long hair meet
