@@ -92,7 +92,7 @@ public class Arena : MonoBehaviour
     IEnumerator Start()
     {
         if (Playground.On) { yield return null; Foe.Hard = 1; Foe.Fury = Foe.Blow; Crater.Shut(); Marks.Shut(); Fighting = true; yield return Playground.Run(this); }
-        yield return new WaitForSeconds(.6f);
+        Over = 0; yield return new WaitForSeconds(.6f);
         while (true)
         {
             Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (!StoryRun.On && Round > Best) Best = Round;
@@ -111,9 +111,10 @@ public class Arena : MonoBehaviour
             Fighting = true; if (Round == 1) Voice.Any(Voice.Kind.Enter, StoryRun.Number); foreach (var h in Hero.Team) h.Eager = true; FollowCam.Wide = 1.2f;
             while (Coming > 0 || Foe.Left > 0)
             {
-                Fought += Time.deltaTime; into += Time.deltaTime; if (Telling && Hero.Beaten) StoryRun.Lost();
+                Fought += Time.deltaTime; into += Time.deltaTime;
+                if (Hero.Beaten) { End(false); if (Telling) StoryRun.Lost(); yield break; }
                 // Too many have reached the light behind the heroes.
-                if (Telling && rule.through > 0 && Trial.Through >= rule.through && !Hero.Beaten) { Fighting = false; foreach (var f in Fighter.All) if (f is Foe o) o.Spot = o.transform.position; StoryRun.Lost(); yield break; }
+                if (Telling && rule.through > 0 && Trial.Through >= rule.through && !Hero.Beaten) { End(false); StoryRun.Lost(); yield break; }
                 if (Coming > 0 && (rule.wave > 0 || rule.ambush))
                 {
                     // A group at once: the next wave, or those who lay in wait, from behind the heroes.
@@ -123,8 +124,8 @@ public class Arena : MonoBehaviour
                 else if (Coming > 0 && Foe.Left < Mathf.Min(Crowd, 4 + Round) && !Hero.Beaten) { Send(sent, false, Outside(sent)).Appear(); sent++; Coming--; yield return new WaitForSeconds(.22f); }
                 else yield return null;
             }
-            Fighting = false; whole = into = 0; if (Hero.Beaten) { if (Telling) StoryRun.Lost(); yield break; } foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
-            for (float t = 0; t < 1.2f || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Time.deltaTime) yield return null;
+            Fighting = false; whole = into = 0; if (Hero.Beaten) { End(false); if (Telling) StoryRun.Lost(); yield break; } if (Final || Telling && Round >= StoryRun.Rounds(StoryRun.Chapter)) Over = 1; foreach (var h in Hero.Team) h.Heal(h.maxHealth * .25f);
+            for (float t = 0, least = Over > 0 ? Cheers : 1.2f; t < least || t < 2.4f && !Hero.Team.TrueForAll(h => h.Settled); t += Time.deltaTime) yield return null;
             // A story fight pays and saves the round now, well after the last blow; after its last round nothing more comes.
             if (Telling) { if (Round >= StoryRun.Rounds(StoryRun.Chapter)) Voice.Any(Voice.Kind.Win, StoryRun.Number + 1); StoryRun.Cleared(Round); if (!StoryRun.On) yield break; }
         }
@@ -141,6 +142,13 @@ public class Arena : MonoBehaviour
         }
     }
 
+    /// <summary>The fight is decided: 1 the heroes have won it, -1 the enemies; 0 not yet. The camera goes to the winners (FollowCam).</summary>
+    public static int Over { get; private set; }
+    /// <summary>Only for looking (FilmCheck, "won"): this round ends like the last one of a chapter.</summary>
+    public static bool Final;
+    const float Cheers = 2;          // seconds the field stays with the winners before the result (owner: a victory pose for each)
+    /// <summary>Lost: whoever of the enemies is left stays where it stands.</summary>
+    static void End(bool won) { Fighting = false; whole = into = 0; Over = won ? 1 : -1; foreach (var f in Fighter.All) if (f is Foe o) o.Spot = o.transform.position; }
     static bool Stand() { foreach (var f in Fighter.All) if (f is Foe { Settled: false }) return false; return true; }
     /// <summary>Somebody already stands before an enemy, because a check led her there: no more waiting.</summary>
     static bool Touching() { foreach (var f in Fighter.All) if (f is Foe && f.Alive) foreach (var h in Hero.Team) if (h.Alive && (h.transform.position - f.transform.position).sqrMagnitude < 4) return true; return false; }

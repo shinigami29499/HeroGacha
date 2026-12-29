@@ -56,6 +56,17 @@ public class FollowCam : MonoBehaviour
         mid = Vector3.Lerp(mid, new Vector3((from + to) / 2 + Panel / 2160 * tall, 0, Mathf.Clamp(deep, -.6f, 1.2f)), 1 - Mathf.Exp(-4.5f * dt));
     }
 
+    /// <summary>The fight is decided: close enough to see the winners, all of them in the picture.</summary>
+    void Winners(float dt)
+    {
+        float left = 99, right = -99, back = -99, front = 99;
+        foreach (var f in Fighter.All) if (f.Alive && (f is Foe) == Arena.Over < 0) { var at = f.transform.position; left = Mathf.Min(left, at.x); right = Mathf.Max(right, at.x); front = Mathf.Min(front, at.z); back = Mathf.Max(back, at.z); }
+        if (right < left) return;
+        float want = Mathf.Clamp(Mathf.Max((right - left + 2) / (lens.aspect * High), (back - front + 2) / High), Nearest, 1.3f);
+        mid = Vector3.Lerp(mid, new Vector3((left + right) / 2, 0, (front + back) / 2), 1 - Mathf.Exp(-3 * dt)); room = Mathf.Lerp(room, want, 1 - Mathf.Exp(-2.5f * dt));
+    }
+    const float Nearest = .65f;          // at the closest so much of the usual height of the picture
+
     void LateUpdate()
     {
         var hero = Hero.One;
@@ -68,6 +79,7 @@ public class FollowCam : MonoBehaviour
         lens.nearClipPlane = .3f;
         float dt = Blaze.Real;
         if (Playground.On) Beside(hero, dt);
+        else if (Arena.Over != 0 && !CamDrag.Held && !CamDrag.Pinching) Winners(dt);
         else
         {
             var sum = hero.transform.position * 3; float n = 3, spread = 0, low = hero.transform.position.z; foreach (var h in Hero.Team) if (h != hero && h.Alive) { sum += h.transform.position * .5f; n += .5f; spread = Mathf.Max(spread, Mathf.Abs(h.transform.position.x - hero.transform.position.x), 1.5f * Mathf.Abs(h.transform.position.z - hero.transform.position.z)); low = Mathf.Min(low, h.transform.position.z); }
