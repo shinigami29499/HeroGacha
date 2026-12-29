@@ -61,8 +61,8 @@ public partial class Hud
     void Gallery()
     {
         inStory = false; bool fresh = Page != "heroes"; var glass = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor, Lone);
-        if (!gallery || framed != glass) { EndStage(); Forget("heroes", ref gallery); framed = glass; roster = null; hung = default; teamAll = Hall("Heroes", out gallery); if (!Lone) Field(teamAll); Header(teamAll, "back", "Heroes", () => Open(Back_("heroes"))); galleryBack = places["back"]; fresh = true; }
-        Roster(); if (!Lone) Lined(fresh);
+        if (!gallery || framed != glass) { EndStage(); Forget("heroes", ref gallery); framed = glass; roster = null; hung = default; teamAll = Hall("Heroes", out gallery); if (!Lone) Field(teamAll); Header(teamAll, "back", "Heroes", () => Open(Back_("heroes"))); galleryBack = places["back"]; teamChips = Lone ? null : At(teamAll, TeamsX, 0, FieldX + FieldW + 30 - TeamsX, Finger); fresh = true; }
+        Roster(); if (!Lone) { Lined(fresh); Teams_(); }
     }
 
     /// <summary>The right side: which heroes are seen, and the heroes themselves. Made anew only when something of it has changed; the field stays.</summary>
@@ -73,7 +73,7 @@ public partial class Hud
         // Two bars, the elements above the classes, only what a hero has (owner, 30 December 2026: "bad filter"). The first part of each shows everybody and is the one filled when nothing is chosen.
         var elements = new List<(string sign, string word, Color tone, Color strip)>(); foreach (var j in every) { var e = Element(Kit.Of(j)); if (!elements.Exists(o => o.word == e.word)) elements.Add(e); }
         const float Whole_ = 190; float each = (room - Whole_) / elements.Count, at = Whole_; Bar(0); Choice(0, 0, Whole_, "elementAll", "heroes", "", Ink, onlyElement == null, () => { onlyElement = null; Open("heroes"); }); foreach (var e in elements) { string word = e.word; Choice(at, 0, each, "element" + word, e.sign, word, e.strip, onlyElement == word, () => { onlyElement = word; Open("heroes"); }); at += each; }
-        each = (room - Whole_) / every.Count; at = Whole_; Bar(Finger + 1); Choice(0, Finger + 1, Whole_, "classAll", "heroes", "", Ink, onlyClass == null, () => { onlyClass = null; Open("heroes"); }); foreach (var job in every) { var c = job; Choice(at, Finger + 1, each, "class" + job, Names[(int)job], Kit.Of(job).Name, Ink, onlyClass == job, () => { onlyClass = c; Open("heroes"); }); at += each; }
+        each = (room - Whole_) / every.Count; at = Whole_; Bar(Finger + 1); Choice(0, Finger + 1, Whole_, "classAll", "heroes", "", Ink, onlyClass == null, () => { onlyClass = null; Open("heroes"); }); foreach (var job in every) { var c = job; Choice(at, Finger + 1, each, "class" + job, Names[(int)Kit.Of(job).Class], Kit.Of(job).Name, Ink, onlyClass == job, () => { onlyClass = c; Open("heroes"); }); at += each; }
 
         const float Top = 356, Gap = 24; var list = every.FindAll(j => (onlyClass is not { } o || j == o) && (onlyElement == null || Element(Kit.Of(j)).word == onlyElement)); if (list.Count == 0) { Word(At(all, 0, Top, room, PageH - Top - 200), Said("heroes.none"), 34, Lead, TextAnchor.MiddleCenter, dark: false); return; }
         int columns = Mathf.Max(3, Mathf.RoundToInt(room / (every.Count > 6 ? 300 : 380))); float wide = (room - (columns - 1) * Gap) / columns, seen = PageH - Top, high = Mathf.Min(wide * 7 / 5, Mathf.Max(wide * 1.12f, (seen - 26 - Gap - EdgeB) / 2)); int rows = (list.Count + columns - 1) / columns; float whole = rows * (high + Gap) + 26 - Gap + EdgeB;          // two rows are seen whole
@@ -102,7 +102,7 @@ public partial class Hud
         if (small) Draw(At(r, 0, 0, w, h), Portrait(k, 0, w / h, .72f), tone).Round(24); else Late("heroes", Draw(At(r, 0, 0, w, h), null, new Rect(0, 0, 1, 1), tone).Round(24), k, "portrait", () => OldFace(0, w / h));
         Flat(At(r, 0, h - 210, w, 210), A(deep, 0)).Foot(A(deep, .92f)).Ramp(0, .75f).Round(24).free = true;
         Word(At(r, 22, h - 116, w - 40, 58), k.hero, (int)Mathf.Min(44, 44 * (w - 44) / Wide(k.hero, 44)), White, thick: true);
-        Sign(At(r, 22, h - 52, 30, 30), e.sign, e.tone); Sign(At(r, 62, h - 52, 30, 30), Names[(int)job], White); if (owned) Word(At(r, w - 172, h - 56, 150, 38), Said("level", Progress.Level(job)), 25, White, TextAnchor.MiddleRight);
+        Sign(At(r, 22, h - 52, 30, 30), e.sign, e.tone); Sign(At(r, 62, h - 52, 30, 30), Names[(int)Kit.Of(job).Class], White); if (owned) Word(At(r, w - 172, h - 56, 150, 38), Said("level", Progress.Level(job)), 25, White, TextAnchor.MiddleRight);
         var star = At(r, w - 74, 14, 60, 60); Flat(star, A(deep, .75f)).Capsule(30); Member(star, 14, 14, 32, Gold); marks_[job] = (star.gameObject, Word(At(r, w - 170, 14, 86, 60), "", 32, Gold, TextAnchor.MiddleRight, true)); Marked(job);
         var tap = Flat(At(r, 0, 0, w, h), Clear); OnTap(tap, () => { if (awaits > 0 && owned) Called_(job); else Turn(job); }); tap.GetComponent<Tap>().late = true; if (owned && !Lone) Pulled(tap, job, push); return r;
     }
@@ -148,7 +148,7 @@ public partial class Hud
         bool owned = Progress.Owns(shown); int level = Progress.Level(shown); int stars = Progress.Stars(shown); float grown = Grown(level, stars);
         var name = At(all, right, EdgeT + 150, SideW, 290); Slide(name, 50); float full = SideW - 420, big = Mathf.Min(88, 88 * full / Wide(k.hero, 88)); Word(At(name, 0, -20, full, 100), k.hero, (int)big, White, thick: true); TitleOf(name, k.hero, 2, 82, full, 31, TextAnchor.MiddleLeft);
         Word(At(name, SideW - 400, 0, 300, 76), PowerOf(k, grown).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture), 66, Gold, TextAnchor.MiddleRight, true); Word(At(name, SideW - 400, 78, 300, 36), Said("power"), 24, Dim, TextAnchor.MiddleRight);
-        float next = 0; const float Facts = 140; Fact(e.sign, e.word, e.tone); Fact(Names[(int)k.job], k.Name, White); if (owned) Fact(null, Said("level", level), White); if (owned) { for (int i = 0; i < Amounts.StarsMost; i++) { Flat(At(name, next, Facts + 13, 20, 20), i < stars ? Gold : A(White, .22f)).Cut(10); next += 25; } next += 18; } if (Fights(k)) { Member(name, next, Facts + 9, 28, Gold); Word(At(name, next + 38, Facts, 240, 46), "In the team", 26, Gold); }
+        float next = 0; const float Facts = 140; Fact(e.sign, e.word, e.tone); Fact(Names[(int)k.Class], k.Name, White); if (owned) Fact(null, Said("level", level), White); if (owned) { for (int i = 0; i < Amounts.StarsMost; i++) { Flat(At(name, next, Facts + 13, 20, 20), i < stars ? Gold : A(White, .22f)).Cut(10); next += 25; } next += 18; } if (Fights(k)) { Member(name, next, Facts + 9, 28, Gold); Word(At(name, next + 38, Facts, 240, 46), "In the team", 26, Gold); }
         void Fact(string sign, string word, Color c) { if (sign != null) { Sign(At(name, next, Facts + 6, 34, 34), sign, c); next += 44; } Word(At(name, next, Facts, 300, 46), word, 28, c, thick: true); next += Wide(word, 28) + 44; }
         // What the hero does; in the quiet of the story what the hero says stands there instead.
         if (cut) { if (inStory && Stories.ContainsKey(k.hero)) { Flat(At(name, 0, 208, 4, 76), Fire); Fit("spoken", Word(At(name, 26, 206, SideW - 26, 80), Said("spoken." + k.hero), 29, Pale, TextAnchor.MiddleLeft), 80); } else Fit("role", Word(At(name, 0, 208, SideW, 86), Said("role." + k.hero), 30, Pale, TextAnchor.UpperLeft, wrap: true), 86); }
@@ -260,7 +260,7 @@ public partial class Hud
     }
 
     /// <summary>Metres a second on the way outside of combat, as the fight does it (Locks.cs).</summary>
-    static float Travels(Kit k) => k.role == Role.Support ? Pace.WalkFast : k.job == Job.Warrior ? Pace.RunMedium : k.job == Job.Assassin ? Pace.RunFast : k.pace;
+    static float Travels(Kit k) => k.role == Role.Support ? Pace.WalkFast : k.Class == Job.Warrior ? Pace.RunMedium : k.job == Job.Assassin ? Pace.RunFast : k.pace;
 
     /// <summary>The faces of the heroes under each other in a rail at the left: a tap opens the page of that hero, a push on the figure the next one.</summary>
     void Others(RectTransform all, float x, float y, float room, Kit k)

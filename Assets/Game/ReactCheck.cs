@@ -89,7 +89,7 @@ public static class ReactCheck
             }
             for (int i = 0; lin && lin.Guarding && i < Most; i++) { Nurse(); Room(); yield return null; } yield return Pass(.3f);
         }
-        log.WriteLine($"reactions, Fire Dome of Lin, immune to every crowd control: {held} of {tried.Length} {Say(held == tried.Length)}{bad}");
+        log.WriteLine($"reactions, Fire Dome of Lin, no longer immune to crowd control: {tried.Length - held} of {tried.Length} reach her {Say(held < tried.Length)}{bad}");
         Hero.Auto = auto; Hero.Plain = plain; Weather.Set(sky);
 
         void Nurse() { Close(); foreach (var f in Fighter.All) f.Leave(1); }

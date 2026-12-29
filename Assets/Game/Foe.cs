@@ -211,7 +211,7 @@ public partial class Foe : Ranked
             }
             if (Firm) { walk = Vector3.zero; runs = false; } if (runs) Head(walk); else Face(to);
         }
-        if (Hero.Veiled(this)) walk *= 1 - Hero.VeilSlow; if (!Tick(walk)) return;
+        if (Hero.Veiled(this)) walk *= 1 - Hero.VeilSlow; walk *= Chilly; if (!Tick(walk)) return;
         wait -= Time.deltaTime;
         if (Thrower && Close)
         {

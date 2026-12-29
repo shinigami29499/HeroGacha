@@ -389,7 +389,7 @@ public partial class Fighter : MonoBehaviour
     protected virtual float StillSpeed => 12; Pose Held_(Pose still, ref float speed) { speed = StillSpeed; return still; }
 
     /// <summary>Lin holds herself like a boxer; everybody else as before.</summary>
-    bool Boxes => this is Hero { Class: Job.Warrior };
+    bool Boxes => this is Hero { job: Job.Warrior };
     bool lightly;          // the last blow that broke something off was not a heavy one
     // Lin after a light hit: her hands stay up (Design/BOXING.md). The face, and the belly.
     static readonly Pose
@@ -546,6 +546,8 @@ public partial class Fighter : MonoBehaviour
     public Vector3 Steps => stroll;
     /// <summary>For the checks: how fast the neighbours push this body now, metres a second; a blow is under way, or its end.</summary>
     public Vector3 Nudged { get; private set; } public bool Busy_ => move != null;
+    /// <summary>A dark star draws it now.</summary>
+    public bool Lured_ { get; private set; }
     public bool Expelled { get; private set; }          // a dome is putting it out: no speed of its own
     public bool Carried => freeze > 0 || flying || Borne || push.magnitude > .5f;
 
@@ -633,7 +635,7 @@ public partial class Fighter : MonoBehaviour
         Weather.Lit(transform.position, out var way, out var tone, out var drop); float soft = shone ? 1 - Mathf.Exp(-9 * Time.deltaTime) : 1; shone = true; light_ = Vector4.Lerp(light_, way, soft); drop_ = Vector4.Lerp(drop_, drop, soft);
         Wear(new Vector4(Drawn.x, Drawn.z, shake, stretch), tone);
         LightPart.End();
-        using (BurnPart.Auto()) { Burn(); Smart(); Drips(); }
+        using (BurnPart.Auto()) { Burn(); Smart(); Drips(); Chills_(); }
         if (echo) { echo = false; if (!SlashDraw.Bare(this)) Fx.Echo(this, Tone, strike.weight); }
         if (smear) { smear = false; if (!SlashDraw.Bare(this)) Fx.Trail(this, Tone, strike.weight); }
         if (!cut || move == null || (Keys(move) ?? (move.end > 0 ? Poses.Find(strike.pose) : null)) is not { } b) return;          // a cut recording takes the fire of the pose that stands in for it
@@ -794,7 +796,7 @@ public partial class Fighter : MonoBehaviour
     public void Take(Fighter by, Strike s, Vector3 point)
     {
         Landed?.Invoke(this, by, s); Sound.Struck(this, by, s);
-        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * by.Dealt * Arena.Pressing)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); Wounded(by, s, point); if (s.great) Shaken(by); }
+        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * Versus(by) * by.Dealt * Arena.Pressing)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); Wounded(by, s, point); if (s.great) Shaken(by); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = !(Sealed && Alive) && Breaks(heavy, force, s.Last && by is Hero && this is not Foe { Giant: true }); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         bool hard = (s.critical || Fateful) && s.hand && Alive, giant = this is Foe { Giant: true }; if (hard && (giant || Unmovable)) shudder = .22f;
@@ -921,7 +923,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Health that burn or bleed takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody. Nobody blocks, evades or answers it.</summary>
     void Wither(Fighter by, float loss, Texts.Kind kind)
     {
-        loss = Bear(loss); Withered?.Invoke(this, by, Mathf.Min(loss, Health), kind); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
+        loss = Bear(loss * Versus(by)); Withered?.Invoke(this, by, Mathf.Min(loss, Health), kind); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
         Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = Drawn + Vector3.up * .6f; Take(by ? by : this, last, at);
     }
 
@@ -993,8 +995,9 @@ public partial class Fighter : MonoBehaviour
         if (aside != 0 && !Safe && Vector3.Dot(walk, apart) < 0) walk -= apart * (Vector3.Dot(walk, apart) / apart.sqrMagnitude);          // caught between a dome and the edge: out first, nobody runs against the way out
         // In the stance the feet also step where a neighbour pushes, and both together are never faster than the steps.
         if (move == null && !flying && stun <= 0 && walk.magnitude <= Stride + .01f) { apart = Vector3.ClampMagnitude(walk + apart, Stride) - walk; stroll = walk + apart; } else { stroll = Vector3.zero; if (move == null && !flying && stun <= 0 && walk.magnitude <= Fastest) apart = Vector3.ClampMagnitude(walk + apart, Fastest) - walk; }
+        var lure = borne ? Vector3.zero : Lured(dt, ref walk); apart += lure; Lured_ = lure != Vector3.zero;
         bool ousted = Expelled = Ousted(dt, out var off); if (ousted) firm = false;          // out of a dome goes everybody, also who stands firm
-        var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; if (ousted) { go = off; walk = stroll = Vector3.zero; if (move == null && stun <= 0) { free = false; body.speed = 1; } } else if (Alive) go = Outside(go, dt, move == null && walk.magnitude > Stride + .01f); if (borne && !ousted && Alive) { go = Outside(ride, dt, true); firm = false; stroll = Vector3.zero; } Going = ousted ? off : walk + apart; Nudged = Alive && !ousted && !borne ? apart : Vector3.zero;
+        var spot = transform.position; if (firm) walk = push = apart = stroll = Vector3.zero; var go = walk + push; go.y = 0; go += apart; if (ousted) { go = off; walk = stroll = Vector3.zero; if (move == null && stun <= 0) { free = false; body.speed = 1; } } else if (Alive) go = Outside(go, dt, move == null && walk.magnitude > Stride + .01f); if (borne && !ousted && Alive) { go = Outside(ride, dt, true); firm = false; stroll = Vector3.zero; } Going = ousted ? off : walk + apart; Nudged = Alive && !ousted && !borne && !firm ? apart - lure : Vector3.zero;          // what neighbours do to it, not what a dark star does
         walker.Move((go + Vector3.up * fall) * dt);
         var at = transform.position; transform.position = firm ? new Vector3(spot.x, at.y, spot.z) : Kept(at);
         return free;

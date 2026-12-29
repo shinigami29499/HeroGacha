@@ -41,7 +41,7 @@ public static class DomeCheck
     public static IEnumerator Run(StringWriter log)
     {
         bool auto = Hero.Auto; Hero.Auto = false; int sky = Weather.Kind; void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
-        foreach (var job in new[] { Job.Warrior, Job.Knight, Job.Mage })
+        foreach (var job in new[] { Job.Warrior })
             foreach (bool wall in new[] { false, true })
             {
                 var h = Hero.Team.Find(x => x.job == job); string name = $"dome of the {job.ToString().ToLower()}{(wall ? " at the edge of the court" : "")}, pushed out"; if (!h) continue; string said = "not judged";

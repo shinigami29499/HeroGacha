@@ -119,6 +119,9 @@ public static class Live
                 case "build": Setup.Build(); break;
                 case "healer": Setup.Healer(); Celeste.OwnBody = true; break;                 // only the body of Celestia, built anew
                 case "lielle": Setup.Assassin(); LielleMoves.OwnBody = true; break;                 // the body of Lielle built anew
+                case "isveig": Setup.Frost(); Hero.FrostBody = true; break;                 // the body of Isveig built anew
+                case "nashira": Setup.Night(); Hero.NightBody = true; break;                 // the body of Nashira built anew
+                case "severine": Setup.Knight(); Hero.KnightBody = true; break;                 // the body of Severine built anew
                 case "evamor": Setup.Sisters(); Hero.OwnBodies = true; break;                 // the two bodies of Evamor built anew
                 case "unquiet": Setup.Unquiet(); break;               // the bodies of the new enemies
                 case "common": Setup.Common(); break;                 // only the plain body of the playground
