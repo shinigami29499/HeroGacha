@@ -28,9 +28,9 @@ The dash into a new target and the end of a longer run are a leap with both axes
 | Working name | What it does |
 |---|---|
 | Frostbite, passive 1 | Every basic hit gives 1 stack of chill. |
-| Haul, skill, every 10 s | Both axes fly out up to 6 m and hook two enemies: those who fight from afar first, then the farthest. 18 damage and 2 stacks of chill each, and they are dragged to her. She cannot be hurt meanwhile (0.8 s). It comes by itself when somebody stands more than 2.6 m away. |
-| Shatter, passive 2 | 30 % more damage against a frozen enemy. When an enemy freezes, she gets a barrier of 10 % of her health for 4 s. When a chilled or frozen enemy falls to her, it breaks: 16 damage and 2 stacks of chill to everybody within 2.5 m. |
-| Winter's Ring, ultimate, 46 s | Both axes swing round her on their chains four times: 9 damage and 1 stack of chill each to everybody within 4 m, and they are drawn closer. Then both axes come down: 40 damage, and everybody is frozen. She cannot be hurt until the end (about 2.6 s). |
+| Haul, skill, every 7 s | Both axes fly out up to 6 m and hook two enemies: those who fight from afar first, then the farthest. 24 damage and 2 stacks of chill each, and they are dragged to her. She cannot be hurt meanwhile (0.8 s). It comes by itself when somebody stands more than 2.6 m away. |
+| Shatter, passive 2 | An enemy that freezes has 3 defense stacks less for 5 s, so the whole team hits it harder (since 30 December; before, only she did 30 % more damage). Every hero gets a barrier of 15 % of their own full health for 4 s (before, only she, 10 %). When a chilled or frozen enemy falls to her, it breaks: 16 damage and 2 stacks of chill to everybody within 2.5 m. |
+| Winter's Ring, ultimate, 46 s | Both axes swing round her on their chains four times: 9 damage and 1 stack of chill each to everybody within 4 m, and they are drawn closer. Then both axes come down: 50 damage, and everybody is frozen. She cannot be hurt until the end (about 2.6 s). |
 | Class passive | The same as Lin's Last Ember. It may have a name of its own for her, as Lielle's and the wolf's have for the assassin. |
 
 ## For Motion and VFX: the moments

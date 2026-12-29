@@ -76,7 +76,7 @@ public partial class Hero
     // ---------------------------------------------------------------- the ultimate
 
     /// <summary>AUTO keeps it for three enemies in the circle, a giant, or an enemy who is badly hurt.</summary>
-    bool Worthy_(Fighter foe) { if (foe is Foe { Giant: true } || foe.Health < foe.maxHealth * Dying) return true; Heart_(NightFar, NightWide, out int many); return many >= Crowded; }
+    bool Worthy_(Fighter foe) { if (Saved.AtOnce || foe is Foe { Giant: true } || foe.Health < foe.maxHealth * Dying) return true; Heart_(NightFar, NightWide, out int many); return many >= Crowded; }
 
     IEnumerator Nights_()
     {

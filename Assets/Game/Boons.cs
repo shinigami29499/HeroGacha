@@ -12,7 +12,7 @@ public static class Boons
     const float Waits = 12, Sure = 4;                                            // seconds until the suggested one is taken: by hand, and under AUTO
 
     /// <summary>The enemies grow too: so much more health and damage for every blessing the team holds, so that a chapter stays about as hard as without them.</summary>
-    public static float FoeMore = .06f;
+    public static float FoeMore = .05f;
 
     static readonly List<(int round, Kind kind)> taken = new();
     static int run = -1, after;

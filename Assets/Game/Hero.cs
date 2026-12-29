@@ -77,7 +77,7 @@ public partial class Hero : Ranked
     static readonly Strike FistBlow = new() { name = "hit2", windup = .42f, hold = .26f, recover = .42f, damage = 10, freeze = .06f, push = 4, heavy = true, stay = true, weight = 2, art = Art.Fist };
     static readonly Strike Great = new() { name = "giant fist", damage = 22, freeze = .12f, push = 7, heavy = true, weight = 1 };
 
-    const float Faster = .16f, Fresh = 4; public const int Most = 5;          // Rising Flame, for every hit: attack speed; stacks at most. No attack any more (owner, 30 December 2026: "u can drop lin add attack on hit"). Each stack has its own time, a new hit renews none (owner, 29 December 2026)
+    const float Faster = .20f, Fresh = 4; public const int Most = 5;          // Rising Flame, for every hit: attack speed; stacks at most. No attack any more (owner, 30 December 2026: "u can drop lin add attack on hit"). Each stack has its own time, a new hit renews none (owner, 29 December 2026)
     readonly float[] ends = new float[Most]; float next;       // ends: when each stack of Rising Flame runs out; next: seconds until the next blow
     public int Stacks { get { int n = 0; foreach (var e in ends) if (e > Time.time) n++; return n; } }
     float Freshest { get { float left = 0; foreach (var e in ends) left = Mathf.Max(left, e - Time.time); return left; } }          // seconds until the last stack is gone
@@ -415,7 +415,7 @@ public partial class Hero : Ranked
     bool Worth(Fighter foe, float far) => job switch
     {
         Job.Healer => Celeste.Worth(this),
-        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < SeverFar && (foe is Foe { Giant: true } || Lined_(Lane_()).Length >= Crowded || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Assassin => Frailest(), Job.Frost => foe && far < RingWide && Pays(foe, RingWide), Job.Mage => foe && far < NightFar && Worthy_(foe), _ => foe && far < 7 && Pays(foe, 7),
+        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < SeverFar && (Saved.AtOnce || foe is Foe { Giant: true } || Lined_(Lane_()).Length >= Crowded || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Assassin => Frailest(), Job.Frost => foe && far < RingWide && Pays(foe, RingWide), Job.Mage => foe && far < NightFar && Worthy_(foe), _ => foe && far < 7 && Pays(foe, 7),
     };
     const float Early = 5, PerBlow = .006f, Dying = .4f; const int Crowded = 3;          // seconds of fighting before the first ultimate; mana for each blow that lands, 0..1; so little health an enemy has left; so many enemies
     /// <summary>AUTO keeps the ultimate for three enemies in reach, a giant, or an enemy who is badly hurt. An enemy who prepares a crushing blow is no reason: that is for the player to see.</summary>
