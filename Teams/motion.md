@@ -2,10 +2,15 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Now
+
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
 - **Held by:** Claude Motion lead, session of worktree `vigilant-pascal-ef5c18` (branch `claude/vigilant-pascal-ef5c18`), since 30 December 2026, from the Claude Motion lead on `claude/cool-goldwasser-ec5584` (`63fe7585`), under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`.
-- **DO NOT MERGE THIS BRANCH INTO `main` YET** (coordinator, 30 December 2026): `Assets/Isveig/Hero.fbx` here (blob `a380dd04`, and `ac1d85f8` before it) is Isveig with the open shirt, and that must not ship or be filmed. The covered one comes from the Model lead on `claude/great-jepsen-5dbf3f`: `ec715eca` changes the script, the `Hero.fbx` is not built yet. Merge that branch here once the file is built, check that `git rev-parse HEAD:Assets/Isveig/Hero.fbx` is neither of the two, run `axes` and `coat`, then film her and take this line out. `main` has no body of Isveig so far.
-- **Status:** the moves of Isveig are done and seen in Unity (30 December 2026), READY for the coordinator. `claude/cool-goldwasser-ec5584`, `claude/great-jepsen-5dbf3f` and `claude/lucid-chatelet-20cec9` are merged here (one clash in `Tools/sim/sim.csproj`, both sides kept). Next task: Severine.
+- **Status:** Isveig's moves are done. `main` with 1.31 and rules 6.0 (`dfca4fda`) and her covered body (`c6f9e687`, Model lead) are merged here on 30 December.
+- **Her body:** only the covered one may ship: `git rev-parse --short HEAD:Assets/Isveig/Hero.fbx` must say `481da3f2`. `ac1d85f8` and `a380dd04` are the open shirt: never take `Assets/Isveig` from an older commit.
+- **Checked on the merge, outside Unity:** `axes` 50 of 50 (6 of 6 critical), hip cloth 34 of 34, `frost 8`, old saves. `blade`, `spirit`, `daze`, `guard`, `staff`, `play`, `straight`, `light`, `posture`, `held` and `lielle` have as many WRONG as `main`.
+- **Unity with the covered body:** not seen yet; the run waits for memory and a slot (`Logs/turn/whole.sh` through `heavy.py`: `build`, then four films into `Logs/turn/films/c1` to `c4`).
+- **Next:** Severine's moves, a fresh Motion session, once her body is accepted. The silver soldiers (`claude/jolly-cray-ff390a`) clash with this branch: see "Merging the silver soldiers".
 
 ## This batch (for the release after 1.30)
 
@@ -43,15 +48,21 @@ For the owner: `D:\AnimeArt\HeroGacha\work\motion\lin-form-2026-12-30\lin-before
 - **Seen in Unity**, battle camera, facing right and left: stance, run, dash, both attacks, haul, shatter, ultimate, heavy hit, push, stun, knocked down, thrown, launched, defeat, victory, figure of the hero page. Not seen: the light hit (the film scene "Light hit" brings no enemy to her; clean in the simulator), a whole fight with her in the team, the phone, the frame rate.
 - **Changed in files of the Fight lead**, small and only for a body with axes: `Fighter.cs` (`poser.Holds`, the hook `Hurls`, `Axes.Keep` at the end of `LateUpdate`), `HeroCounter.cs`, `HeroDodge.cs`, `HeroRush.cs`, `Arena.cs`, `FilmCheck.cs`. `Daze.cs`: the four falling poses say where axes point; bodies without axes ignore it.
 - **For the VFX lead:** her blows still wear Lin's fire and red trails, and the fire starts at the hand. A slash should start at `Frame.Axes.Top(left)`, the middle of the head of the axe; on the chain it is the same call. Ring and crash of the ultimate are Lin's colours too.
-- **Open shirt** (`779d7cc3`): merged here after the film and clean in the simulator (`axes` 50 of 50, hip cloth 34 of 34), but withdrawn: see the first line under "Held by". Never opened in Unity. The covered body needs the same two checks again.
-- **Film:** `D:/AnimeArt/HeroGacha/work/motion/isveig-2026-12-30/isveig-in-game.mp4` (78 s, 25 scenes with their names). It shows an older open shirt: good for judging the moves, not for showing her look. To be filmed again with the covered body. The effects in it are still Lin's, and the skill pictures in the playground are placeholders.
+- **Film:** `D:/AnimeArt/HeroGacha/work/motion/isveig-2026-12-30/isveig-in-game.mp4` (78 s, 25 scenes with their names). It shows her with an older open shirt: for judging the moves only, never for showing her look. The effects in it are still Lin's, and the skill pictures in the playground are placeholders.
 - **For the Release lead:** `Assets/Game/WindowsUpdate.cs` has no `.meta` in Git; every editor makes a new one. It should be committed once.
 
-**Merging the silver soldiers** (`e92624fd`, `claude/jolly-cray-ff390a`, Soldiers lead, still WIP): tried without changing anything, five files clash; keep both sides.
+**Merging the silver soldiers** (`150aacee`, `claude/jolly-cray-ff390a`, Soldiers lead): tried without changing anything.
+- **`Assets/Isveig`: take this branch's folder whole.** Theirs is the body with the open shirt (`ac1d85f8`, from `09bc7598`). The ids in the `.meta` files are the same on all branches (`aaa52861`); only `Link.fbx.meta` differs: here `isReadable: 1`, which `ChainLinks` needs.
+- `Setup.cs`, `Live.cs`, `Arena.cs`: both branches build Isveig. Keep `Frost()` with `Fetter`, the word `isveig` and `Arena.Of` from here, and add their `Held_` for the soldiers. `Hero.FrostBody` of theirs is not needed for her moves.
 - `Fighter.cs`: in the "win" line and after `poser.Apply` use `poser.Holds`, add the branch `Gathering`, take `ShieldUp`, keep `Upright` and `Hurls`/`Axes.Keep`, add `poser.Pole?.Keep()`.
 - `Poses.cs`: keep `Axes` and `Pole`; `Holds` gets `|| Pole != null` (a soldier who wins then stands `Upright` too: look at it); lay both at the end of `Apply`.
-- `Stacks.cs`: `Riposte` replaced `DragonWall` (`2c634bb4`), so keep `Riposte` and add `Captain, ShieldWall`.
-- `Main.cs` and `sim.csproj` in `Tools/sim`: both sets of words and files.
+- `Stacks.cs`: `Riposte` replaced `DragonWall` (`2c634bb4`), so keep `Riposte` and add theirs.
+- `FilmCheck.cs` and the files in `Tools/sim`: both sets of words and files.
+
+**Merging the Fight lead's newer branch** (`78c69aba`, `claude/lucid-chatelet-20cec9`; `claude/twelve-chapters` holds the same): tried without changing anything.
+- `Assets/Isveig/Hero.fbx`: they took the open shirt out (`7af30f5b`), so Git asks: keep the file from here.
+- `Setup.cs`, `Live.cs`, `Arena.cs`, `FilmCheck.cs`: both build Isveig; keep `Frost()` with `Fetter` from here, next to their Severine and Nashira. Their switch `Hero.FrostBody` (off, "she borrows Lin's") goes, or is set to true.
+- `Game.cs`, `Main.cs`, `sim.csproj` in `Tools/sim`: both sets of lines.
 
 **Next task, for a fresh Motion session: Severine, the tank who parries with a katana** (`Teams/confirmed/katana-tank.md`). First body, face not accepted yet, bones final: `D:/AnimeArt/HeroGacha/work/katana-tank/build5/severine/out`; `severine.bin` lies with the other simulator bodies, `BUILD=2`. Her torn cloth passes the coat check, 24 of 24; one thing to watch: facing left she stands with the hem at 8 m/s in Lin's stance, so look at it in her own. `Charm_0..3` at the end of the handle is stiff until we write code. `Thigh_ribbon_0..2` is moved by `Sway.cs`, which takes it for short hair because of its name; look whether that is good enough. `Katana` and `Scabbard` have the same curve, so she can draw and sheathe. From the Model lead: keep her chin up, or the peak of the cap hides her eyes, and keep the upright blade out of her face.
 
