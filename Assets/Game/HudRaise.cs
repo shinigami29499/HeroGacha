@@ -8,21 +8,21 @@ public partial class Hud
     // ---------------------------------------------------------------- raising a hero
 
     /// <summary>What the level adds to health and attack, as the fight counts it (Hero.Grown).</summary>
-    static float Grown(int level) => 1 + Amounts.Gain * (Mathf.Max(1, level) - 1);
+    static float Grown(int level, int stars) => Amounts.Grown(Mathf.Max(1, level), stars);
     static string Hits(Kit k, float grown) => k.Far ? $"{k.shot * grown:0}" : $"{7 * k.blow * grown:0} - {20 * k.blow * grown:0}";
 
     void RaisePage()
     {
         var all = Ledger("raise", Said("raise"), () => Open("hero"), Reward.Of.Coins, Reward.Of.Books);
-        var job = shown; var k = Kit.Of(job); int level = Progress.Level(job); bool top = level >= Amounts.Top; var (coins, books) = Progress.RaiseCost(job);
+        var job = shown; var k = Kit.Of(job); int level = Progress.Level(job), stars = Progress.Stars(job); bool top = level >= Amounts.Top; var (coins, books) = Progress.RaiseCost(job);
         HeroCard(all, "raise", job, 60, 150, 460, false);
         var p = Sheet_(all, 580, 150, 1300, 620, Color.white);
         float now = 620, next = 1000;
         Word(At(p, now - 300, 40, 300, 44), Said("raise.now"), 32, Lead, TextAnchor.MiddleRight, true, false); if (!top) Word(At(p, next - 300, 40, 300, 44), Said("raise.next"), 32, Fire, TextAnchor.MiddleRight, true, false);
         Line(100, 190, Said("raise.level"), level.ToString(), (level + 1).ToString(), 130);
         Flat(At(p, 60, 312, 1180, 2), Hair);
-        Line(340, 100, Said("raise.health"), $"{k.health * Grown(level):0}", $"{k.health * Grown(level + 1):0}", 56);
-        Line(460, 100, Said("raise.attack"), Hits(k, Grown(level)), Hits(k, Grown(level + 1)), 56);
+        Line(340, 100, Said("raise.health"), $"{k.health * Grown(level, stars):0}", $"{k.health * Grown(level + 1, stars):0}", 56);
+        Line(460, 100, Said("raise.attack"), Hits(k, Grown(level, stars)), Hits(k, Grown(level + 1, stars)), 56);
         if (top) { Word(At(all, 580, 800, 1300, 90), Said("raise.top"), 52, Ink, TextAnchor.MiddleCenter, true, false); return; }
 
         // What it costs, and what is there of it.

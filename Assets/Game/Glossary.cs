@@ -106,7 +106,7 @@ public static class Glossary
     /// <summary>A number out of the rules, as it is written, or null if nobody knows it. k: whose skill it is.</summary>
     /// <summary>The damage that a hero's level raises (Hero.Grown): the texts name what this player's hero does. In the playground everybody is level 1.</summary>
     static readonly string[] Grows = { "daysdamage", "snow", "snowmost", "night", "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "wallslam", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
-    static float Grown(Job job) => Playground.On ? 1 : 1 + Amounts.Gain * (Mathf.Max(1, Progress.Level(job)) - 1);
+    static float Grown(Job job) => Playground.On ? 1 : Amounts.Grown(Mathf.Max(1, Progress.Level(job)), Progress.Stars(job));
     public static string Fact(string name, Kit k)
     {
         float v = name switch

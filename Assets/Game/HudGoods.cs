@@ -8,7 +8,7 @@ public partial class Hud
 {
     // ---------------------------------------------------------------- recruit
 
-    (Job hero, bool fresh, int shards)? pulled;          // what the last draw gave, while it is shown
+    Drawn? pulled;          // what the last draw gave, while it is shown
 
     void RecruitPage()
     {
@@ -17,13 +17,13 @@ public partial class Hud
         float w = Mathf.Min(400, (900 - (list.Length - 1) * 30) / list.Length), x = 60, y = 150;
         foreach (var job in list)
         {
-            var card = HeroCard(all, "recruit", job, x, y, w); string chance = Said("recruit.chance", Mathf.RoundToInt(100f / list.Length));
+            var card = HeroCard(all, "recruit", job, x, y, w); float part = 0; foreach (var one in Progress.Chances) if (one.hero == job) part += one.share; string chance = Said("recruit.chance", Mathf.RoundToInt(100 * part));
             Word(At(all, x, y + card.sizeDelta.y + 14, w, 40), chance, 32, Ink, TextAnchor.MiddleCenter, true, false); x += w + 30;
         }
         var board = Sheet_(all, 1020, 150, 860, 440, Color.white); Worth(board, 50, 50, 96, Reward.Of.Tickets);
         Word(At(board, 180, 50, 600, 96), Said("recruit.title"), 56, Ink, thick: true, dark: false);
-        Word(At(board, 50, 190, 760, 220), Said("recruit.rule", Amounts.Shards), 34, Lead, TextAnchor.UpperLeft, false, false, true);
-        bool can = Progress.Tickets > 0;
+        Word(At(board, 50, 190, 760, 220), Said("recruit.rule", Amounts.GreatShards), 34, Lead, TextAnchor.UpperLeft, false, false, true);
+        bool can = Progress.Tickets > 0 || Progress.FreeDraw;
         Orange(all, 1880 - MainW, 850, true, "recruitdraw", Said("recruit.draw"), Draw_, can: can); Worth(all, 1880 - MainW / 2 - 50, 782, 48, Reward.Of.Tickets); Word(At(all, 1880 - MainW / 2 + 10, 782, 80, 48), "1", 42, can ? Ink : Lead, thick: true, dark: false);          // what it costs stands over it
         if (!can)
         {
@@ -33,14 +33,15 @@ public partial class Hud
         if (pulled is { } got) Drawn(got, can);
     }
 
-    void Draw_() { var got = Progress.Recruit(); if (got == null) return; pulled = got; Sound.Play(got.Value.fresh ? Cue.Joined : Cue.Reward); Open("recruit"); }
+    void Draw_() { var got = Progress.Recruit(1, Progress.FreeDraw); if (got == null) return; pulled = got[0]; Sound.Play(got[0].fresh ? Cue.Joined : Cue.Reward); Open("recruit"); }
 
     /// <summary>What the draw gave, over the page.</summary>
-    void Drawn((Job hero, bool fresh, int shards) got, bool again)
+    void Drawn(Drawn got, bool again)
     {
         var over = Whole(screens["recruit"], "Drawn"); Flat(over, A(Night, .9f)).raycastTarget = true; var all = Box(over, Mid, 0, 0, 1920, 1080);
-        Word(At(all, 0, 60, 1920, 90), got.fresh ? Said("recruit.new") : Said("recruit.shards", got.shards), 70, got.fresh ? Gold : White, TextAnchor.MiddleCenter, true);
-        HeroCard(all, "recruit", got.hero, 960 - 190, 180, 380); TitleOf(all, Kit.Of(got.hero).hero, 460, 732, 1000, 38, TextAnchor.MiddleCenter);
+        if (got.gives is { } goods) { Worth(all, 960 - 130, 380, 120, goods.what); Word(At(all, 980, 380, 400, 120), Amount(goods.amount), 80, White, thick: true); }
+        else Word(At(all, 0, 60, 1920, 90), got.fresh ? Said("recruit.new") : Said("recruit.shards", got.shards), 70, got.fresh ? Gold : White, TextAnchor.MiddleCenter, true);
+        if (got.hero is { } who) { HeroCard(all, "recruit", who, 960 - 190, 180, 380); TitleOf(all, Kit.Of(who).hero, 460, 732, 1000, 38, TextAnchor.MiddleCenter); }
         Press(all, again ? 480 : 730, 880, MainW, MainH, "recruitdone", Said("done"), Kind_.White, () => { pulled = null; Open("recruit"); });
         if (again) Orange(all, 980, 880, true, "recruitagain", Said("recruit.again"), Draw_);
     }
