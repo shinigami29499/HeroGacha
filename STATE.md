@@ -59,6 +59,7 @@ Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions" (rele
 ## Limits and models
 
 - **Standing yes:** commit, push, releases, closing old sessions.
+- **Usage does not cut leads or workers by itself** (owner, 30 December: "rmove that rule ... I should decide it"). The House chore lead is taking the table out of `WORKING.md`.
 - **Account:** Team plan, `.local/plan` says `100`. 60% of the week used on 30 December, 00:00; it resets 4 January, 06:00. The watch cannot read Claude's credit here, so the usage tool is read by hand.
 - **Models:** Fight, Motion and Model leads on Opus 5.6 high; other leads Sonnet 5.6 medium. Strong: `claude-opus-5-6`. Middle: `claude-sonnet-5-6`. Light: not used. Codex on this PC: `gpt-6-luna` for small work with a clear check.
 
