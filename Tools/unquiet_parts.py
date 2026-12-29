@@ -206,7 +206,11 @@ def shield(j):
         s.pipe([(x(h, .015, .0), .095, .100), (x(n, .025, .08), .092, .100), (x(n, .025), .088, .096), (x(f, .020, .10), .096, .104), (x(f, .015, -.02), .100, .110), (x(f, .012, -.080), .094, .100)], [DARK, DARK, STONE, STONE, STONE], s.leg(k), n=10, square=.75, up=(0, 1, 0))
         s.foot(k, .108, .21, .130, DARK)
         a, e, w = (s.at(f"{k}_{b}") for b in ("UpperArm", "LowerArm", "Hand"))
-        s.block([(m * .13, -.150, .945), (m * .400, -.165, .925), (m * .400, .165, .925), (m * .13, .150, .945), (m * .12, -.135, 1.135), (m * .375, -.150, 1.160), (m * .375, .150, 1.160), (m * .12, .135, 1.135)], STONE if m > 0 else DARK, s.only(f"{k}_Shoulder"), .022)
+        # two domed shoulder plates with a rim, sloping to the outside (they were square boxes that hid the light in the cap)
+        lean = math.radians(20); u, v, up = (math.cos(lean), 0, -m * math.sin(lean)), (0, 1, 0), (m * math.sin(lean), 0, math.cos(lean))
+        for mid, big, rim in (((m * .315, .005, .915), .88, .020), ((m * .262, .005, .985), 1.0, .024)):
+            row = [(-.045, .118, .146), (-.045, .150, .176), (-.045 + rim, .152, .178), (-.038 + rim, .140, .165), (.030, .134, .156), (.078, .104, .122), (.104, .056, .066), (.110, .012, .014)]
+            s.loft([s.ring(add(mid, mul(up, h_ * big)), a_ * big, b_ * big, 14, .72, u, v) for h_, a_, b_ in row], [DARK, EDGE, EDGE, STONE, STONE, STONE, STONE], s.only(f"{k}_Shoulder"))
         s.pipe([(x(a, .0), .070, .070), (x(e, -.05), .064, .064), (x(e, .01), .066, .066)], DARK, s.arm(k), n=8)
         s.pipe([(x(e, -.03), .062, .062), (x(e, .02), .086, .086), (x(w, -.02), .092, .092), (x(w, .05), .092, .086), (x(w, .13), .078, .070), (x(w, .16), .040, .036)], [DARK, DARK, DARK, STONE, STONE], s.arm(k), n=8, square=.75)
     # the shield: on the left forearm. In the pose ShieldBlock the side of the arm that looks back in the T looks at the opponent, so it sits there, tilted a little for the walking guard.

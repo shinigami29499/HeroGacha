@@ -14,8 +14,11 @@ Held by: Orca session `866b51d9`, branch `claude/model-lead-4`, since 29 Decembe
 | **Lin's eyes are two dark points** at the size of a fight | small eyes, dark red pictures with a slit | pictures painted anew in amber after her face cards (`paint_eyes.py Assets/Design red`); larger eyes are in `make_red.py`, **the model is not built yet** (needs Blender) |
 | **Enemies: angular light, rough hood; companions: coarse faces** | `Light(2)` draws the bodies of the Unquiet with 1,900 of 7,400 triangles and faces with 2,500 of 9,000 | `Fighter.Light` stops at 3,000 triangles; compiles, not seen in Unity. Costs about 24,000 triangles more for each pass |
 | **Brown inside the hoods and sleeves of the enemies** | edge light and sun are added on black | one line in `Toon.shader`, not seen in Unity. The VFX lead should know |
+| **Shield bearer: two square boxes for shoulders** that also hid the light in the cap | boxes in `shield()` | domed plates with a rim in `Tools/unquiet_parts.py`, drawn without Blender in the fight's proportions; the model is not built yet |
+| Gaps at necks, moss and knees in the files of the enemies | the files carry the grown skeleton; in the fight's proportions the gaps are closed | no fault, nothing to do |
 | **Celestia looks like a boxer in shorts**, not like her card | her own body is off (`Celeste.OwnBody`), she looks seated from the fight's camera | open: dark gap between the panels of the robe makes a thigh of the front panel |
 
+- **Waiting for the lock:** `sh D:/AnimeArt/HeroGacha/work/lin-model/model.sh` and `.../shield-model.sh` build Lin and the shield bearer into `out/` there; start them again if the session was stopped.
 - **Next step:** when `heavy.lock` is free, build Lin (`make_red.py`), then `Tools/paint_face.py` and `Tools/paint_eyes.py Assets/Design red`; look at her from the camera of the fight.
 
 ## Tasks
