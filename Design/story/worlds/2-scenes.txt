@@ -1,0 +1,122 @@
+// World 2, the scenes of chapters 13 to 21, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 13
+[before]
+Lin: Two sets. One of them is being very careful.
+Lin (surprised): A print. Right in the soft mud.
+Lin (angry): Are you showing me the way, or laying a trap?
+! The Gloam have followed her ember through the dark.
+[after]
+Lin: Go back down. I'm busy.
+Lin (soft): ...Hold on, Celestia. I'm slow, but I don't stop.
+> At dawn, very late, she sees silver roofs beyond the hills.
+
+## 14
+[before]
+! "No magic here," says the man with the cloth, without looking up.
+Lin: Then what did that boy just do?
+! "Nothing," he says firmly, and then, much lower, "Run him home."
+Lin (angry): He's a child. Put your hands down.
+! The Bright Guard has come to take the boy where lights are kept.
+[after]
+Lin (soft): Go on. Tell your mother to shut the curtains.
+! "Is it bad, what I did?" asks the boy.
+Lin (soft): No. It's loud. We'll work on that.
+> The man with the cloth writes nothing down, and shows her the way.
+
+## 15
+[before]
+! "Sugar?" asks the Regent.
+Lin: Salt.
+Lin (sad): I'm sorry about your son.
+! "Then help us," says the Regent. "Give us your fire to shut away."
+Lin (angry): You can't keep people in cupboards.
+! The Regent nods to her captain. She is truly sorry, and it shows.
+[after]
+Lin: Your men are all breathing. Count them.
+! "You could have killed them," says the Regent. She sounds surprised.
+Lin: I don't.
+> Somewhere below the floor, a lock turns that should not.
+
+## 16
+[before]
+Lielle (sly): Just a walk. A lady may walk.
+Lielle (surprised): Who sings that badly at this hour?
+Lielle (sad): ...Oh. It's her.
+! "Who goes there?" The guards have heard the keys.
+Lielle (sly): Nobody at all. Do close your eyes.
+! The palace guard cannot let anyone near the door without a handle.
+[after]
+Lielle: Sleep well, boys. You never saw me.
+Lielle (sad): This is stupid. This is really very stupid.
+> The ninth key fits.
+
+## 17
+[before]
+Celestia (surprised): Lielle? Have you come to take me somewhere worse?
+Lielle: Probably. Can you stand?
+Celestia (soft): Not very well. You came back for me.
+Lielle (angry): I came for a walk. Don't make it into something.
+Celestia (worried): What is that, coming under the door?
+! With no dawn to stop them, the Gloam have come into the palace.
+[after]
+Celestia (glad): You stood in front of me!
+Lielle: You were in the way. I had to stand somewhere.
+Celestia (soft): I forgive you, you know.
+Lielle (sad): I didn't ask you to.
+> Out in the hall they meet Lin, who is not in a mood to be thanked.
+
+## 18
+[before]
+Lin (soft): You found her.
+Lielle (sly): Somebody had to. You were having tea.
+Celestia (worried): The lake. Oh, Lin, look at the lake.
+Lin: Their end of the bridge first. Then the houses.
+! The dark under the water has come up to meet the city.
+[after]
+! "We were measuring the wrong thing," says the Regent quietly.
+Lin: Yes.
+Celestia (worried): It's still rising. Where is it coming from?
+Lielle (sad): I think I know.
+> She leads them back into the palace, and does not smile once.
+
+## 19
+[before]
+Lielle: Stay behind me. I know which steps creak.
+Lin: You've been here.
+Lielle (sad): I was little here.
+! "My very best," says a warm voice from below. "You brought me friends."
+! Nashira has opened the door under the stair, and the dark obeys her.
+[after]
+Celestia (worried): She isn't running away. She's waiting.
+Lielle: She always waits. It's what she's good at.
+Lin (angry): Then we don't keep her waiting.
+> The room at the bottom has no walls that anyone can find.
+
+## 20
+[before]
+! "I never cared for you," says Nashira, pointing straight at Lielle.
+Lielle (surprised): ...You pointed.
+Lielle (soft): You always point. You never do it when you mean it.
+Lin: What does that mean?
+Lielle (sad): It means nothing. Watch that side.
+! Nashira calls up every lie she has, and the dark takes their shapes.
+[after]
+! "Good," says Nashira, stepping back into the dark. "You trusted them."
+! "That was always the next lesson. I shall enjoy watching it end."
+Lin: Let her talk. Help Celestia up.
+Lielle (soft): ...You had my back.
+Lin: You asked.
+> They begin to climb. Far above, something is getting light.
+
+## 21
+[before]
+Celestia (soft): I can smell the morning. It's nearly here.
+Lin (angry): So are they. Carry her up. I'll hold the stair.
+Lielle (sly): How heroic. Is there a part where I run?
+! The Gloam will not give up the light they have waited for.
+[after]
+Celestia (worried): Lielle? Lielle, that's the wrong way!
+Lielle (glad): Don't be silly. I never go the wrong way.
+Lielle (soft): If I'm not back by supper... don't come looking.
+> The door swings shut. Below the lake a soft voice says, "There you are."
