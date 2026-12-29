@@ -1,5 +1,17 @@
 # Interface team
 
+**Held by:** Claude Interface lead (side session of the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), branch `claude/admiring-cannon-b15af6`, since 30 December 2026.
+
+## Batch for the release after 1.30: the owner's UI samples, finished
+
+All four sample screens were already built by the last lead and are in the 1.30 join; the release lead's pictures (`D:/AnimeArt/HeroGacha/work/release-130/after-pages`, 30 December 00:19) show them for the first time. The table below is older than the code. What still falls short, one commit each:
+
+1. [ ] Team screen before a fight: cards crop to the eyes; the enemies of the fight are missing from the panel.
+2. [ ] Home banners: the Recruit drawing shows only eyes.
+3. [ ] Hero page: "... PASSIVE" wider than its place; an empty band above the numbers; way buttons over the margin.
+4. [ ] Heroes and team: the bonus boxes cover the field; "Needs a living hero" 11 too high.
+5. [ ] Shop, Items, Mail fill the screen; buttons and row text to the owner's least sizes.
+
 **Taken over** on 29 December 2026, 21:40, by the Claude Interface lead `local_ecc06c64-5c32-4411-9e4d-a1becd06c37b`, branch `claude/interface-lead-5-dc7086`, from the Copilot lead (`hand4-fsocp-interface-unity-turn`, `e23b5b70`). First job: finish its Unity turn (the lock and the main folder are still in that turn), record the result, hand back.
 
 Before that, held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · Interface lead · Orca"), since 29 December 2026, 08:45, from `local_e412d9c7-48c9-4f76-b998-13e12002f268` (Claude app), who had stopped after 1.26. Branch `claude/interface-lead-4`, folder `.claude/worktrees/interface-lead-4`, from `main` `c89938c1`.
