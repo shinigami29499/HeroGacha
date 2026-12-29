@@ -1,7 +1,7 @@
 # Nashira's new body (Model lead)
 
 - **Held by:** a temporary model worker of the coordinator, since 30 December 2026, on branch `worktree-agent-a1986594e33fedbe9` (cut from `main`, `claude/great-jepsen-5dbf3f` merged in).
-- **Status, 30 December 2026, 05:10:** finished on the branch `worktree-agent-a1986594e33fedbe9`: built in Blender, read back, exported to `Assets/Nashira` in a commit of its own. The accepted run is `D:/AnimeArt/HeroGacha/work/nashira-model/new7`; `new1` to `new6` are earlier tries. No blocker.
+- **Status, 30 December 2026, 05:10:** finished on the branch `worktree-agent-a1986594e33fedbe9`: built in Blender, read back, exported to `Assets/Nashira` in a commit of its own. The exported run is `D:/AnimeArt/HeroGacha/work/nashira-model/new7`; `new1` to `new6` are earlier tries. No blocker.
 - **Next step:** the Design lead judges the face (`D:/AnimeArt/HeroGacha/work/nashira-model/nashira-face-beside-sheet-2026-12-30.jpg`). After a yes: the Motion lead checks skirt, cape, sleeves and hair with `Cloth.cs`, then a look in Unity. After a no: change the numbers in `LAST()` of `make_nashira.py` and build with `PICTURES=D:/AnimeArt/HeroGacha/work/nashira-model/pictures sh Tools/drafts/build.sh <folder> nashira`.
 - **Decided while building, different from the plan:** the bones `Cloth_Skirt` are one closed ring of ten chains as on Lielle, and both skirts hang on them, so the inner skirt cannot come through the outer one and the game treats her skirt like Lielle's, not like an open coat. The cape keeps its seven chains. `palette.png` is 2048 x 2048, because the sky needs the room. Capelet, inner skirt and boots share one colour; the shorts under the skirt, the blouse and the tights another.
 
