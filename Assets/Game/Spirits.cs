@@ -10,10 +10,10 @@ public static class Spirits
     public struct Point { public Vector3 at; public Vector4 a, b; }          // a: along, across, kind, own clock; b: how much of it is gone, own number, more, extra (see each part)
     /// <summary>Where the sword was: the fist and the way of the blade as the body sees them, and how fast the point went.</summary>
     struct Was { public Vector3 grip, way; public float age, fast; }
-    class One { public SpiritHand from; public readonly List<Was> was = new(); public float clock, own, shot, drawn; public Vector3 near; }
+    class One { public SpiritHand from; public readonly List<Was>[] was = { new(), new() }; public float clock, own, shot, drawn; public Vector3 near; }
 
     const int Most = 8, Shots = 24, Skills = 2600, BladeLong = 14, WakeMost = 10, Fine = 7, RingLong = 32, BowLong = 24, StringLong = 4, ArrowLong = 5;
-    const int Each = BladeLong + WakeMost * Fine + RingLong + 3, Dark = BowLong + StringLong + ArrowLong + 3; public const int Room = (Most * (Each > Dark ? Each : Dark) + Shots * 2 * (ArrowLong + 1)) * 2 + Skills, Corners = Room * 3;
+    const int Each = 2 * (BladeLong + WakeMost * Fine + 2) + RingLong + 1, Dark = BowLong + StringLong + ArrowLong + 3; public const int Room = (Most * (Each > Dark ? Each : Dark) + Shots * 2 * (ArrowLong + 1)) * 2 + Skills, Corners = Room * 3;
     public static readonly Point[] Points = new Point[Room]; public static readonly ushort[] Order = new ushort[Corners]; public static int Count { get; private set; } static int order;
     /// <summary>So many of the corners belong to the skills; they come first and are a draw of their own.</summary>
     public static int Split { get; private set; }
@@ -39,10 +39,15 @@ public static class Spirits
         if (w == null) { if (hand.Gathered <= 0) return; if (all.Count >= Most) all.RemoveAt(0); all.Add(w = new One { from = hand, own = seed = (seed + 7.31f) % 50 }); }
         w.near = near; w.clock = (w.clock + dt) % 300; if (dt <= 0) return;
         if (hand.Archer) { if (hand.Drawn < .3f && w.drawn > .6f) { w.shot = Loose; w.drawn = 0; } else w.drawn = hand.Drawn > .3f ? Mathf.Max(w.drawn, hand.Drawn) : 0; w.shot = Mathf.Max(0, w.shot - dt); return; }
-        for (int i = w.was.Count - 1; i >= 0; i--) { var o = w.was[i]; o.age += dt; if (o.age > Stays || i < w.was.Count - WakeMost) w.was.RemoveAt(i); else w.was[i] = o; }
+        for (int k = 0; k < (hand.Twin ? 2 : 1); k++) Remember(w.was[k], hand, k == 0 ? hand.Grip : hand.Grip2, k == 0 ? hand.Way : hand.Way2, dt);
+    }
+
+    static void Remember(List<Was> was, SpiritHand hand, Vector3 grip, Vector3 way, float dt)
+    {
+        for (int i = was.Count - 1; i >= 0; i--) { var o = was[i]; o.age += dt; if (o.age > Stays || i < was.Count - WakeMost) was.RemoveAt(i); else was[i] = o; }
         // Against the body: a dash carries the sword along, but it is no blow.
-        var back = Quaternion.Inverse(hand.Root.rotation); var now = new Was { grip = back * (hand.Grip - hand.Root.position), way = back * hand.Way }; if (w.was.Count > 0) { var o = w.was[^1]; if ((now.grip - o.grip).sqrMagnitude > .12f) w.was.Clear(); else now.fast = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Slow, Quick, (now.grip + now.way - o.grip - o.way).magnitude / dt)); }          // the sword has changed hands: nothing was swung
-        w.was.Add(now);
+        var back = Quaternion.Inverse(hand.Root.rotation); var now = new Was { grip = back * (grip - hand.Root.position), way = back * way }; if (was.Count > 0) { var o = was[^1]; if ((now.grip - o.grip).sqrMagnitude > .12f) was.Clear(); else now.fast = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Slow, Quick, (now.grip + now.way - o.grip - o.way).magnitude / dt)); }          // the sword has changed hands: nothing was swung
+        was.Add(now);
     }
 
     /// <summary>One of her black arrows in the air, for one picture. way: where it flies; size: 1 a usual one.</summary>
@@ -58,7 +63,7 @@ public static class Spirits
         for (int i = all.Count - 1; i >= 0; i--)
         {
             var w = all[i]; var h = w.from; if (!h.Root || h.Gathered <= 0) { all.RemoveAt(i); continue; } if (!h.Root.gameObject.activeInHierarchy) continue;
-            if (h.Archer) Bow(w, h); else { Wake(w, h); Blade(w, h); Ring(w, h); }
+            if (h.Archer) Bow(w, h); else { Wake(w, h, w.was[0]); if (h.Twin) Wake(w, h, w.was[1]); Blade(w, h, w.was[0], h.Grip, h.Way); if (h.Twin) Blade(w, h, w.was[1], h.Grip2, h.Way2); else Ring(w, h); }
         }
         foreach (var (at, way, size, own) in shots) Arrow(at + way * (ArrowSize * .5f * size), way, FlightSize * size, size, clock, own, 0, 1, near); shots.Clear(); foreach (var (tip, way, far, size, gone, own) in stuck) Arrow(tip, way, far, size, clock, own, gone, .3f, near); stuck.Clear(); return order;
     }
@@ -72,23 +77,23 @@ public static class Spirits
     /// <summary>Across a line, flat to the camera.</summary>
     internal static Vector3 Across(Vector3 along, Vector3 near, Vector3 other) { var s = Vector3.Cross(along, near); return s.sqrMagnitude > 1e-6f ? s.normalized : other; }
 
-    /// <summary>more: how fast it goes, 0 .. 1.</summary>
-    static void Blade(One w, SpiritHand h)
+    /// <summary>more: how fast it goes, 0 .. 1; it also lights up when it has just stopped a blow.</summary>
+    static void Blade(One w, SpiritHand h, List<Was> was, Vector3 grip, Vector3 way)
     {
-        var side = Across(h.Way, w.near, Vector3.right); float fast = w.was.Count > 0 ? w.was[^1].fast : 0, whole = SpiritHand.Long + Behind + Beyond;
-        for (int k = 0; k <= BladeLong; k++) { float x = k / (float)BladeLong; var at = h.Grip + h.Way * (x * whole - Behind); Put(at - side * BladeWide, x, -1, Kind.Blade, w.clock, 1 - h.Gathered, w.own, fast, 0); Put(at + side * BladeWide, x, 1, Kind.Blade, w.clock, 1 - h.Gathered, w.own, fast, 0); if (k > 0) Tie(); }
+        var side = Across(way, w.near, Vector3.right); float fast = Mathf.Max(was.Count > 0 ? was[^1].fast : 0, h.Met < Caught ? 1 - h.Met / Caught : 0), whole = SpiritHand.Long + Behind + Beyond;
+        for (int k = 0; k <= BladeLong; k++) { float x = k / (float)BladeLong; var at = grip + way * (x * whole - Behind); Put(at - side * BladeWide, x, -1, Kind.Blade, w.clock, 1 - h.Gathered, w.own, fast, 0); Put(at + side * BladeWide, x, 1, Kind.Blade, w.clock, 1 - h.Gathered, w.own, fast, 0); if (k > 0) Tie(); }
     }
 
     /// <summary>The way of the last blow: along it the age (0 now .. 1 gone), across it from the fist to the point; more: how fast it was there; extra: 0 at the blade .. 1 at the end of the sheet.</summary>
-    static void Wake(One w, SpiritHand h)
+    static void Wake(One w, SpiritHand h, List<Was> was)
     {
-        bool begun = false; var turn = h.Root.rotation; var foot = h.Root.position; int last = -1; for (int i = 0; i < w.was.Count; i++) if (w.was[i].fast > .02f) { last = i; break; } if (last < 0) return; last = Mathf.Max(0, last - 1); int whole = w.was.Count - 1 - last;
-        for (int i = w.was.Count - 1; i > last; i--)
+        bool begun = false; var turn = h.Root.rotation; var foot = h.Root.position; int last = -1; for (int i = 0; i < was.Count; i++) if (was[i].fast > .02f) { last = i; break; } if (last < 0) return; last = Mathf.Max(0, last - 1); int whole = was.Count - 1 - last;
+        for (int i = was.Count - 1; i > last; i--)
         {
-            Was a = w.was[i], b = w.was[i - 1]; b.fast = Mathf.Max(b.fast, i == last + 1 ? a.fast : 0);
+            Was a = was[i], b = was[i - 1]; b.fast = Mathf.Max(b.fast, i == last + 1 ? a.fast : 0);
             for (int k = begun ? 1 : 0; k <= Fine; k++)
             {
-                float s = k / (float)Fine; var way = turn * Vector3.Slerp(a.way, b.way, s).normalized; var grip = foot + turn * Vector3.Lerp(a.grip, b.grip, s); float age = Mathf.Lerp(a.age, b.age, s) / Stays, fast = Mathf.Lerp(a.fast, b.fast, s), far = (w.was.Count - 1 - i + s) / whole;
+                float s = k / (float)Fine; var way = turn * Vector3.Slerp(a.way, b.way, s).normalized; var grip = foot + turn * Vector3.Lerp(a.grip, b.grip, s); float age = Mathf.Lerp(a.age, b.age, s) / Stays, fast = Mathf.Lerp(a.fast, b.fast, s), far = (was.Count - 1 - i + s) / whole;
                 Put(grip + way * (SpiritHand.Long * .25f), age, -1, Kind.Wake, w.clock, 1 - h.Gathered, w.own, fast, far); Put(grip + way * (SpiritHand.Long + .03f), age, 1, Kind.Wake, w.clock, 1 - h.Gathered, w.own, fast, far); if (begun) Tie(); begun = true;
             }
         }
