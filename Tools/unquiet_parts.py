@@ -379,10 +379,10 @@ def soldier(j, who="soldier"):
         for i in range(19): g_ = i / 18; a = GAP + HALF_ + (tau - 2 * HALF_) * g_; r_ = .090 + .004 + .062 * math.sin(math.pi * g_) ** 1.3; rows.append([spot(a, .090, -.004), spot(a, .090, .0045), spot(a, (.090 + r_) / 2, .0055), spot(a, r_, .0045), spot(a, r_, -.004)])
         s.loft(rows, SIGN, only)
         for a, b in (((GAP + 2.45, .080), (GAP + 2.75, .146)), ((GAP + 4.05, .150), (GAP + 4.22, .084))): s.strip([spot(*a, .006), spot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .008), spot(*b, .006)], [.001, .0045, .001], SIGN, only, .003, side=(0, math.sin(t), -math.cos(t)))
-    if who == "spearman":
-        at, w = carried("R", .30); s.loft([[at(u, r * math.sin(tau * q / 6), r * math.cos(tau * q / 6)) for q in range(6)] for u, r in ((-.52, .010), (-.50, .015), (.70, .014))], [EDGE, DARK], w)
-        s.loft([[at(u, r * math.sin(tau * q / 8), r * math.cos(tau * q / 8)) for q in range(8)] for u, r in ((.665, .015), (.675, .026), (.70, .026), (.725, .016))], DARK, w)
-        s.loft([[at(u, q * r, t_ * .012 * k) for q, t_ in ((1, 0), (.25, 1), (-.25, 1), (-1, 0), (-.25, -1), (.25, -1))] for u, r, k in ((.710, .012, 1), (.760, .046, 1), (.80, .040, 1), (.92, .002, .15))], EDGE, w)
+    if who == "spearman":                              # the spear is long enough to strike over the shield of the one in front
+        at, w = carried("R", .30); s.loft([[at(u, r * math.sin(tau * q / 6), r * math.cos(tau * q / 6)) for q in range(6)] for u, r in ((-.52, .010), (-.50, .015), (1.10, .014))], [EDGE, DARK], w)
+        s.loft([[at(u, r * math.sin(tau * q / 8), r * math.cos(tau * q / 8)) for q in range(8)] for u, r in ((1.055, .015), (1.065, .026), (1.09, .026), (1.115, .016))], DARK, w)
+        s.loft([[at(u, q * r, t_ * .012 * k) for q, t_ in ((1, 0), (.25, 1), (-.25, 1), (-1, 0), (-.25, -1), (.25, -1))] for u, r, k in ((1.100, .012, 1), (1.155, .052, 1), (1.20, .045, 1), (1.32, .002, .15))], EDGE, w)
     if who == "captain":
         at, w = carried("R", 1.0); blade(at, w, .075, .74, .046, .013, .150)
         P = curve([(0, .112, 1.470), (0, .128, 1.570), (0, .195, 1.665), (0, .310, 1.650), (0, .400, 1.545), (0, .425, 1.385)], 11); R = (.020, .026, .040, .054, .062, .064, .060, .051, .038, .022, .003)
