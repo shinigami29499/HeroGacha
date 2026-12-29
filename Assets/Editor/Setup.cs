@@ -136,8 +136,8 @@ public static class Setup
             string kind = Path.GetFileName(home), folder = Out + "/Unquiet/" + kind; Directory.CreateDirectory(folder); GameObject go = null;
             try
             {
-                Vrm.Of = home; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder); if (Foe.RankOf(kind) != Foe.Watch.None) Held_(body);
-                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
+                Vrm.Of = home; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
+                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); if (Foe.RankOf(kind) != Foe.Watch.None) Held_(go); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
                 PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Unquiet " + kind + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log("Unquiet " + kind + " is ready");
             }
             finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
@@ -467,7 +467,7 @@ public static class Setup
             }).ToArray();
         var a = go.GetComponent<Animator>();
         a.runtimeAnimatorController = moves; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        go.AddComponent<Sway>(); go.AddComponent<Cloth>(); go.AddComponent<Mood>();
+        go.AddComponent<Sway>(); go.AddComponent<Cloth>(); go.AddComponent<Mood>(); if (go.GetComponentsInChildren<Transform>().Any(t => t.name == "Spirit_0")) go.AddComponent<SpiritTail>();
         var blob = GameObject.CreatePrimitive(PrimitiveType.Quad);
         UnityEngine.Object.DestroyImmediate(blob.GetComponent<Collider>());
         blob.name = "Shadow"; blob.transform.SetParent(go.transform, false);

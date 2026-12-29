@@ -6,7 +6,7 @@ using UnityEngine;
 public static partial class SpiritArt
 {
     enum Act { Coil, Share, Drink, Slip, Haste, Turn, Mark, Herald, Parry, Weak, Doom, Volley, Veil, Claw, Vanish, Rip, Soar, Descend, Bash, Cone, Ray, Rain, Heaven, Great, Howl, Spear }
-    class One { public Act act; public float age, life, own, size, wide; public bool white, black, broke; public Transform who, other; public Vector3 at, from; }
+    class One { public readonly int lamp = Glows.New(1); public Act act; public float age, life, own, size, wide; public bool white, black, broke; public Transform who, other; public Vector3 at, from; }
     static readonly List<One> all = new(); static readonly Vector3[] way = new Vector3[64]; static float seed, clock; static Vector3 near; const int Most = 40;
 
     public static int Live => all.Count; public static void Clear() { all.Clear(); held.Clear(); SpiritShow.Clear(); }
@@ -70,9 +70,23 @@ public static partial class SpiritArt
         for (int i = 0; i < all.Count; i++)
         {
             var w = all[i]; if (w.age < 0) { w.age += dt; continue; } switch (w.act) { case Act.Coil: Coils(w); break; default: More(w); break; }
-            w.age += dt;
+            Lamp(w); w.age += dt;
         }
         for (int i = all.Count - 1; i >= 0; i--) if (all[i].age >= all[i].life) all.RemoveAt(i);
+    }
+
+    /// <summary>The clear water throws a pale light on whoever stands beside it; the smoke throws none, only its embers a little.</summary>
+    static void Lamp(One w)
+    {
+        // from: when it begins, in seconds; what falls lights the ground when it lands. Smoke gives only the glow of its embers.
+        var (reach, power, pale, from) = w.act switch
+        {
+            Act.Coil => (1.1f, .35f, w.white, 0f), Act.Turn => (1.7f, .8f, w.white, .1f), Act.Great => (1.9f * w.size, .75f, w.white, 0), Act.Doom => (1.2f, .25f, false, 0), Act.Herald => (w.wide * .7f, .35f, false, w.size),
+            Act.Volley => (w.wide * .7f, .35f, false, w.size), Act.Veil => (w.wide * .7f, .18f, false, 0), Act.Rip => (1.1f, .35f, false, 0), Act.Vanish => (1.1f, .30f, false, 0), Act.Howl => (w.wide * .6f, .5f, false, 0),
+            Act.Soar => (1.8f, .8f, true, 0), Act.Descend => (w.wide * .8f, 1.1f, true, w.size * .6f), Act.Spear => (w.wide * .9f, 1.2f, true, w.size * .7f), Act.Rain => (w.wide * .8f, .6f, true, w.size), Act.Heaven => (1.3f, .45f, true, 0),
+            Act.Parry or Act.Bash => (1.1f, .5f, true, 0), Act.Cone => (w.wide * .7f, .5f, true, 0), Act.Ray => (1.6f, .6f, true, w.size * .5f), _ => (0, 0f, false, 0f)
+        };
+        if (power > 0 && w.age > from) Glows.Put(w.lamp, w.at + Vector3.up * .55f, reach, pale ? new Color(.90f, .95f, 1) : new Color(1, .34f, .10f), power * S(0, .16f, w.age - from) * S(0, .4f, w.life - w.age));
     }
 
     static void Coils(One w)

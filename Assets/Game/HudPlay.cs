@@ -42,14 +42,14 @@ public partial class Hud
         var tile = At(common, (Finger - 104) / 2, 14, 104, 104); Flat(tile, plain ? Fire : Color.white).Round(26); var ink = plain ? Color.white : Ink;
         Flat(At(tile, 42, 12, 20, 20), ink).Capsule(10); Flat(At(tile, 36, 35, 32, 30), ink).Round(8); Word(At(tile, 0, 70, 104, 30), "Everyone", (int)Mathf.Min(20, 20 * 98 / Wide("Everyone", 20)), ink, TextAnchor.MiddleCenter, true, false);
 
-        var dummies = all.FindAll(a => a.group == Playground.Group.Dummies); float edge = PageH * Screen.width / Screen.height - Aside - PanelW, need = dummies.Count * Finger + 16;
+        var dummies = all.FindAll(a => a.group == Playground.Group.Dummies); float edge = PageH * Screen.width / Screen.height - Aside - PanelW, need = 16; float Room(Playground.Act a) => Mathf.Max(Finger, a.name is "Bright Guard" or "The Vigil" ? Wide(a.Label, 27) * 1.08f + 60 : 0); foreach (var a in dummies) need += Room(a);          // a word is never made smaller than can be read, so its button grows
         float left = x + 16, top = 0; if (left + need > edge) { left = 40; top = Finger; }
         Word(At(head, left + 4, top + 6, 200, 28), "Dummies", 22, White, thick: true);
-        for (int i = 0; i < dummies.Count; i++)
+        float next = left; for (int i = 0; i < dummies.Count; i++)
         {
-            var a = dummies[i]; var cell = At(head, left + i * Finger + (a.name is "Stand still" or "Fight back" ? 16 : 0), top, Finger, Finger); places["act:" + a.name] = cell; OnTap(Flat(cell, Clear), () => a.run?.Invoke());
-            var r = At(cell, 4, 46, Finger - 8, 72); var plate = Flat(At(r, 0, 0, Finger - 8, 72), Color.white).Capsule(36);
-            float size = a.name is "Stand still" or "Fight back" or "Bright Guard" or "The Vigil" ? 27 : 34; var word = Word(At(r, 0, 0, Finger - 8, 72), a.Label, (int)Mathf.Min(size, size * (Finger - 38) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
+            var a = dummies[i]; float room = Room(a); var cell = At(head, next + (a.name is "Stand still" or "Fight back" ? 16 : 0), top, room, Finger); next += room; places["act:" + a.name] = cell; OnTap(Flat(cell, Clear), () => a.run?.Invoke());
+            var r = At(cell, 4, 46, room - 8, 72); var plate = Flat(At(r, 0, 0, room - 8, 72), Color.white).Capsule(36);
+            float size = a.name is "Stand still" or "Fight back" or "Bright Guard" or "The Vigil" ? 27 : 34; var word = Word(At(r, 0, 0, room - 8, 72), a.Label, (int)Mathf.Min(size, size * (room - 38) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, word = word, on = a.on, can = a.can, chosen = Fire });
         }
     }

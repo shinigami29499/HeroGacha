@@ -69,7 +69,16 @@ public static partial class Poses
         if (b.through) return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = Turned(hit, 5, 4), part = b.part, swing = b.swing, through = true };          // a long shaft goes on straight: torn aside, its other half would go through her
         Vector3 On(Vector3 v) => Quaternion.AngleAxis((blade ? -20 : -48) * side, Vector3.up) * v; if (blade && b.swing == null) wide.staff = Quaternion.AngleAxis(-32 * side, Vector3.up) * wide.staff;
         if (lead) { wide.lead = On(wide.lead).normalized * .97f; wide.leadElbow = On(wide.leadElbow); } if (rear) { wide.rear = On(wide.rear).normalized * .97f; wide.rearElbow = On(wide.rearElbow); }
+        if (rear && !blade) { wide.twist -= side * 18; wide.rear = (Quaternion.AngleAxis(-20 * side, Vector3.up) * hit.rear + Vector3.down * .42f).normalized * .97f; }          // the back hand sweeps down across her, not away from us, where it looked like a raised arm
         return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = wide, part = b.part, swing = b.swing };
+    }
+    static readonly Dictionary<Blow, Pose> past = new();
+    /// <summary>Where a punch of bare fists drifts to while it stands: hips and shoulders go on a little in the way of the turn and the weight sinks onto the front foot, so that the blow never freezes. Much less than after a critical one (Hard).</summary>
+    public static Pose Past(Blow b)
+    {
+        if (past.TryGetValue(b, out var p)) return p; float side = b.hit.twist >= b.coil.twist ? 1 : -1; p = Pose.Mix(b.hit, b.hit, 0); bool lead = b.part == Blow.Part.LeadHand; p.twist += (lead ? 13 : 4) * side; p.turn += 8 * side; p.hip += new Vector2(.035f, -.03f); p.rearHeel += 6;
+        if (lead) { p.lead = Quaternion.AngleAxis(-16 * side, Vector3.up) * p.lead; p.leadElbow = Quaternion.AngleAxis(-16 * side, Vector3.up) * p.leadElbow; } else p.rear.y -= .16f;          // the back hand would swing away from us, which looks like a raised arm from the high camera: it sinks instead
+        return past[b] = p;
     }
     /// <summary>A hurt pose after a critical blow: the same, thrown further out of the stance.</summary>
     public static Pose Harsh(Pose hurt, Pose stance, float much) => harsh.TryGetValue(hurt, out var p) ? p : harsh[hurt] = Pose.Mix(stance, hurt, much);
@@ -148,8 +157,8 @@ public static partial class Poses
     }
 
     public static readonly Pose
-        Guard = new() { hip = H(-.02f, .88f), pelvis = 1, turn = 50, chest = 2, twist = 52, lead = P(.66f, .10f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.02f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
-        Sink = new() { hip = H(-.01f, .82f), pelvis = 1, turn = 54, chest = 2, twist = 57, lead = P(.64f, .04f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.07f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 20, leadHeel = 3, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
+        Guard = new() { hip = H(-.02f, .88f), pelvis = 1, turn = 50, chest = 1, twist = 52, lead = P(.66f, .10f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.02f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 14, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
+        Sink = new() { hip = H(-.01f, .82f), pelvis = 1, turn = 54, chest = 1, twist = 57, lead = P(.64f, .04f, .22f), leadElbow = P(.05f, -1, .25f), rear = P(.34f, -.07f, .40f), rearElbow = P(-.35f, -1, .55f), leadFoot = P(.38f, 0, -.12f), rearFoot = P(-.36f, 0, .10f), rearHeel = 20, leadHeel = 3, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
         // Dome: as tall as in the stance (the middle of Guard and Sink), one open palm at the enemy, the other raised behind.
         Dome = new() { hip = H(0, .85f), pelvis = 4, turn = 80, chest = 9, twist = 78, lead = P(.90f, .20f, .15f), rear = P(-.72f, .52f, .2f), leadElbow = P(0, -1, .2f), rearElbow = P(-.3f, -1, .1f), leadFoot = P(.42f, 0, 0), rearFoot = P(-.42f, 0, .04f), rearHeel = 10, leadKnee = P(1, 0, .5f), rearKnee = P(-.4f, 0, .9f), open = 1 },
         Cover = new() { hip = H(-.14f, .74f), pelvis = 10, turn = 50, chest = 18, twist = 40, lead = P(.74f, 0, .12f), leadElbow = P(.10f, -1, -.45f), rear = P(.66f, -.16f, .04f), rearElbow = P(.15f, -1, .65f), leadFoot = P(.34f, 0), rearFoot = P(-.52f, 0, .08f), rearHeel = 34 },
@@ -313,7 +322,7 @@ public class Poser
         toes0 = all.ContainsKey(Left[6]) ? At(Left[5]).y - At(Left[6]).y : 0;
         socket0 = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
         for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
-        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); build = Builds.Of(a);
+        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); fist = new Fist(a); build = Builds.Of(a);
         Size(false);
     }
 
@@ -325,6 +334,8 @@ public class Poser
     public PoleHand Pole { get; private set; }
     /// <summary>From now on this hand holds such a weapon (PoleHand.cs).</summary>
     public void Hold(HumanBodyBones hand, Vector3 axis, float ahead, float behind, Vector3? carried) => Pole = new PoleHand(root, all[hand].bone, all[hand].rest, axis, ahead, behind, carried);
+    /// <summary>She strikes with bare fists: they are closed in code (Fist.cs), as far as the pose does not open the hand.</summary>
+    public bool Bare; readonly Fist fist;
     /// <summary>She carries a staff in her leading hand.</summary>
     public bool Staff;
     bool small;
@@ -444,6 +455,7 @@ public class Poser
 
         Arm(lead, right ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder, p.lead, p.leadElbow); Arm(rear, right ? HumanBodyBones.RightShoulder : HumanBodyBones.LeftShoulder, p.rear, p.rearElbow);
         Limb(lead, p.leadFoot, p.leadKnee, p.leadHeel, p.leadFree, leadOff, 0); Limb(rear, p.rearFoot, p.rearKnee, p.rearHeel, p.rearFree, rearOff, 1);
+        if (Bare) { fist.Close(true, share); fist.Close(false, share); }
         // A hand that holds a staff is a fist round it, whatever the pose says: the leading one always, the other as far as it holds on too.
         if (p.open > 0) { Open(right ? leftFingers : rightFingers, Staff ? p.open * p.lying : p.open); Open(right ? rightFingers : leftFingers, Staff ? p.open * (1 - p.both) : p.open); }
         void Open(List<(Transform, Quaternion)> list, float open) { if (open > 0) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, open * share * .85f); }

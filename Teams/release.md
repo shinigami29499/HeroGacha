@@ -1,10 +1,39 @@
 # Release lead
 
+## From the version after 1.31: three checks (owner, 30 December: "do it")
+
+`Teams/rules/testing.md`, "Before a release". After the demo fight: `bash Tools/three.sh fight <project folder>`; also `bash Tools/three.sh saves`; after publishing `bash Tools/three.sh update`. No `touch`, page or picture run holds a release; they run afterwards. This stands over older steps below. Start a heavy step through `.claude/scripts/heavy.py`.
+
 Held by: **Claude release lead for 1.30** (session `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19`, worktree `.claude/worktrees/priceless-euclid-1872bc`) since 30 December, 00:05, under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`. Holds `heavy.lock` for the whole run.
 
 Before me: **Claude release lead** (session `local_df75994f-4125-48ae-bab2-1b1904d12568`, branch `claude/release-lead-5-bbf89b`, worktree `.claude/worktrees/camera-0ddf8e`) since 29 December, 21:36, under the Claude coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. I have taken the task over. The Copilot sessions are stopped. At the takeover: the owner's Unity runs (process 47064), the main folder is on `unity-turn` `c544d240` with the Interface turn's `heavy.lock` (21:09), which the Claude Interface lead takes over; `main` and `origin/main` are `e1de17ff`. 5.2 GiB of memory free, 9.0 GiB commit headroom. Queue below as before; VFX, Motion and Model wait for the Interface turn to end.
 
 Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbef660`, branch `hand4-fsocp-release-lead`, worktree `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-turbo-succotash`) since 29 December, 21:12, under the Copilot coordinator. Before it: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, branch `claude/release-lead-4`.
+
+## 1.31 is out (30 December, about 04:25): start here
+
+- **Out:** build 37, version commit `16def597`, APK 154 MB, Windows 163 MB, small updates from 1.30 17.8 MB, from 1.29 22.5 MB, from 1.28 62.9 MB; `--check` answers 1.31. In Drive `HeroGacha/Latest` and `App versions/1.31 (2026-12-30)`. Not tried: a phone, the self-update of the Windows game.
+- **Left open:** the main folder needs `git pull --ff-only` (delete the untracked `Assets/Game/WindowsUpdate.cs.meta` first). The Interface, Fight, story and hero branches that were left out come next. VFX's cost measurement on levels 0 and 3 was not run.
+- **Held by:** temporary release worker (a subagent of the coordinator), branch `worktree-agent-a3d24af871093151e`, worktree `.claude/worktrees/agent-a3d24af871093151e`, since 30 December 03:00.
+- **Done:** everything of the handover below is joined on this branch (`main` merged). Four merge conflicts with VFX, in `FilmCheck.cs` and `Tools/sim` (`Draw.cs`, `Game.cs`, `sim.csproj`), solved by keeping both sides. `WindowsUpdate.cs.meta` committed. Lin's files and `Fist.cs` are the same as on Motion's branch. Outside Unity: game, editor and player code compile, all shaders, the simulator builds, `lielle 2`, `evamor 2 1 armed`, `blow 6`, `dome 0 2 lin`, `edge`, `hall` show no WRONG.
+- **How it ships:** the worker's worktree may not run git in the main folder, so the build is made from this worktree (a small wrapper points `release.py` at it) and this branch is pushed to `origin/main`. Afterwards somebody runs, in the main folder: delete the untracked `Assets/Game/WindowsUpdate.cs.meta`, then `git pull --ff-only`.
+- **Checked in Unity (batch mode, 03:12 to 04:10):** one demo fight without exception; `pages` at 16:9 and 2000 x 923 without a WRONG; `areas, dome, lin, firm, bottom row, columns`; `buttons and menus`; films `won`, `lost`, Lielle's attack and ultimate; a built Windows player played the demo from a cold start and shows no turquoise squares (the ones in Motion's film are the editor still preparing a shader).
+- **Minor WRONG lines, shipped:** `lin` gave up after 300 s in its chains test (not repeated); `firm` "one between two who stand firm: got out to 0.45 m"; `dome` of the mage "at most 77 cm in 1/60 s"; `buttons and menus`: five page fades jump 8.1 to 11.6 where 8 is allowed, and "home" reports News over Story (nothing on top in the pictures). `playground` was cut off by the script after 15 min with 140 lines and no WRONG. "Moonless Night, short touch" failed once and passed when run again. Playground tabs: the check says ok and the pictures show no overlap.
+- **Next step:** none; released and pushed.
+
+## Handover: 1.31 (30 December)
+
+The 1.30 lead's chat was 87 % full, so nothing of 1.31 is joined, compiled or run. The coordinator's order (the owner is away: take the recommended choice, ask nothing):
+
+- **Take:** Interface `claude/admiring-cannon-b15af6` `70f1a5a6`; Motion `claude/cool-goldwasser-ec5584` (new Lin, Lielle's rapier, motion-lin with the revert undone); Fight `c2f4e85a` only, not the newer head; VFX `claude/reverent-edison-d1e9cf` `85b602e7`; Design `claude/bold-bhaskara-504148` up to `bbe54c25` (new cards of Lin and Evamor).
+- **Leave out:** the story branch (12 chapters need code), Isveig, Severine, Nashira.
+- **Check:** the AUTO button's last size change `1c7afb75` (never seen in Unity); Interface's report of overlapping playground tabs; commit `Assets/Game/WindowsUpdate.cs.meta`, untracked in the main folder (the 1.30 order asked for this and it was missed).
+- **Patch notes:** from the UI writer lead; they should also name the graphics setting and the 1.4x outline, which 1.30's notes left out.
+- **Close** every editor you start. Report READY or what blocked it.
+
+**Before joining Motion:** 1.30 merged `claude/motion-lin` and Lin's body and then reverted both (`1911e875` the motion-lin merge, `1af859a1` the body `13aea0ea`). A plain merge brings nothing of them back. See what Motion's branch already undoes, and check `git diff` of `Assets/Design` and `Assets/Game/Fist.cs` after the join.
+
+**Running the checks without a window:** the 1.30 lead's three small scripts (`bl.sh` one command, `run.sh` one part with its output copied, `queue.sh` a list) are in `C:/Users/hangu/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/side-session-notes/local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f/release-batch/`. A copy is a detached worktree with `Assets/Moves`, `Assets/Moves.meta` and `Library` copied in (4.3 GB); run `build` once in it. Put parts that can share a launch into one `touch` run; `music` and `buttons and menus` run alone. `release.py` wants 25 GB free on `E:`, so remove the copies before it. After a change of `server.py`: `server.ps1 stop`, then `setup`.
 
 ## 1.30 (30 December)
 

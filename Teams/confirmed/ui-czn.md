@@ -65,3 +65,5 @@ Card decks, partners, memory fragment gear and the roguelike Chaos runs are a ch
 ## What we could not find out about CZN
 
 Several wiki and notice sites refused automated reading. We did not learn the exact layout of its character list, inventory, mail, mission, result or settings screens, or whether it has a damage report, a dialogue log or "Claim all". A picture from the owner would settle any of these.
+
+Check every screen of this list against `Design/UI-CHECKS.md`.

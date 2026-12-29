@@ -137,7 +137,7 @@ public static class PerfCheck
     /// <summary>A fixed run of skills, so that the heaviest effects are there again and again: domes, Sanctuary, Dragon Flame, the cold fire of the enemies. Nobody falls.</summary>
     static void Heavy(int n)
     {
-        if (lasting && n % 20 == 0) foreach (var f in Fighter.All) if (f is Foe { Alive: true } && f.Health < f.maxHealth * .6f) f.Leave(1);
+        if (lasting && n % 5 == 0) foreach (var f in Fighter.All) if (f is Foe { Alive: true }) { f.maxHealth = 99999; f.Leave(1); }
         const int Turn = 8 * Rate; int at = n % Turn, lin = 0; var team = Hero.Team;
         for (int i = 0; i < team.Count; i++)
         {
