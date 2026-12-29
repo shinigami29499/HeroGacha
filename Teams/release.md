@@ -12,16 +12,15 @@ The owner: "clean up my drive. we pushin 70gb of art on it. only keep important 
 - Copy only finished art and the owner's own pictures to the Drive, never the whole art folder.
 - Keep the 5 newest APK versions in `HeroGacha\App versions` (the coordinator's figure; check how `release.py` fills that folder at the next release).
 
-## 1.29: where it stands (29 December, about 22:30)
+## 1.29 is out (29 December, about 22:40, build 35)
 
-- Checked in Unity and merged into local `main` `3e08d274`: Interface `144ab970`, Design `88d03487`, the story mend `d6f8e758`, the text fix `f2b18e64`, three import settings. Build without errors, one demo fight without exceptions, `touch pages` 66 looked at, 0 with faults. Not tried: a phone, Windows, Evamor in a fight or the playground. Evamor's skill squares still show plain signs, not Design's paintings.
-- **Not built yet:** waiting for 6 GB of free memory (a background job holds `heavy.lock` and waits). Then, from the main folder: `release.py` with the six lines of `Teams/words.md` (`claude/ui-writer-lead-5-a32025` `1dc9b483`), headings `## Heroes` and `## Screens`; check that the note names a patch.
-- **Pushed:** `main` `3e08d274`, after the owner's yes in this session (auto mode had blocked the push with the token of `shinigami29499` once). The version commit of the release is still to be pushed.
-- The coordinator passes on the owner's words from the main chat: "do not ask for my yes next time" (`Teams/confirmed/owner-preferences.md`, its branch). Push tested releases without asking first. If auto mode blocks a push, do not work round it; report it in one line.
-- After 1.29 is built: merge the coordinator's notes, `claude/wonderful-jones-648e01`, into `main` and push. The coordinator's session now works from the main folder.
-- 1.29 is building since about 22:35, log `Logs/release-129.log`.
-- After the release: contents.txt lines to Design, then call VFX.
-- Removed for disk space: `Logs/live-3e08d274`, `live-9b025c77`, `live-d96c8649`, `live-e06bee6f` and this turn's demo pictures. `Logs/live-*` still holds about 60 GB of old turn pictures.
+Built from `3e08d274`, version commit `6137ef7e`. APK 150 MB, Windows 161 MB, in Drive `HeroGacha/Latest` and `App versions/1.29 (2026-12-29)`; the download address answers 1.29. The first small update: `HeroGacha-1.29-from-34.patch`, 53.7 MB, named in `android.json` for build 34 (1.28). That is more than the 9 to 22 MB measured before; not looked into.
+
+- In it: Interface `144ab970` (story talk, hero page, settings, Evamor's second design, cloth), Design `88d03487` (five hero pictures now 1570.5 KB each), the story mend `d6f8e758`, the text fix `f2b18e64`, the UI writer's six patch lines.
+- Checked before the build: no compile or shader error, one demo fight without exceptions, `touch pages` 66 looked at, 0 with faults. **Not tried:** a phone (also not the small update), Windows, Evamor in a fight or the playground.
+- Open: Evamor's skill squares show plain signs, not Design's paintings (for Design and Interface).
+- `release.py` keeps every folder in `App versions`; the storage rule's "5 newest" is not done, deleting there needs a look first.
+- Removed for disk space: `Logs/live-3e08d274`, `live-9b025c77`, `live-d96c8649`, `live-e06bee6f` and that turn's demo pictures. `Logs/live-*` still holds about 60 GB of old turn pictures.
 
 **Order now (29 December, about 22:30):** Design's current graphics-card run (lock taken 22:22, Evamor card redraw, the owner's wish), the 1.29 build, then Sound (1 min render), Fight (3 min simulator, stacks rule, not for 1.29), Design's further runs, then the Unity window: VFX (also `film markers` on `a037d152` and `acfdaeef`, `touch areas` on `acfdaeef`), Motion with Model (`5a5f2f51`, with VFX `88dffc26`), Fight's editor turn, Interface (`b6c0ba30`, about 30 min). For the version after 1.29: Design `504d9c8f`.
 
