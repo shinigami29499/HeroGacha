@@ -6,13 +6,13 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
 - **Held by:** Claude Motion lead, session of worktree `vigilant-pascal-ef5c18` (branch `claude/vigilant-pascal-ef5c18`), since 30 December 2026, from the Claude Motion lead on `claude/cool-goldwasser-ec5584` (`63fe7585`), under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`.
-- **Status:** Isveig's moves READY, seen in Unity with her covered body (30 December). `main` with 1.31 and rules 6.0 (`dfca4fda`) and that body (`c6f9e687`, Model lead) are merged here.
+- **Status:** Isveig and Severine READY, both seen in Unity (30 December). `main` (`e8a6299d`), Model (`100e5d44`) and Fight (`fb761b2c`) are joined here.
 - **Her body:** only the covered one may ship: `git rev-parse --short HEAD:Assets/Isveig/Hero.fbx` must say `481da3f2`. `ac1d85f8` and `a380dd04` are the open shirt: never take `Assets/Isveig` from an older commit.
 - **Checked on the merge, outside Unity:** `axes` 50 of 50 (6 of 6 critical), hip cloth 34 of 34, `frost 8`, old saves. `blade`, `spirit`, `daze`, `guard`, `staff`, `play`, `straight`, `light`, `posture`, `held` and `lielle` have as many WRONG as `main`.
 - **Unity with the covered body** (battle camera, both ways or one): stance, run, dash, attack 1 and 2, haul, ultimate, push, stun, heavy hit, falls, defeat, victory and the figure of the hero page are good; no exception. Not seen: the light hit (no enemy comes in that film scene), the shards of Shatter, a whole fight with her in the team, the phone, the frame rate.
 - **A film run by itself:** `python -I .claude/scripts/heavy.py "<who>" --need 8 -- bash Logs/turn/whole.sh` (copy in `D:/AnimeArt/HeroGacha/work/motion`): starts Unity, runs `build`, films, stops when memory gets low, closes Unity. Cyan patches in the first pictures of a scene are the editor compiling a shader, not a fault: they come only the first time an effect is shown.
-- **Now at work:** Severine's moves, built and checked outside Unity (`katana` 44 of 48, hip cloth 26 of 26), the film in Unity is queued. Log: `Teams/work/severine-moves.md`. Agreed with the Fight lead (30 December): both switches, `Hero.FrostBody` and `Hero.KnightBody`, are turned on here, and with them both heroes become playable (`Amounts.Frost`, `Amounts.Severine`). **If something ships before Severine is READY, `KnightBody` has to be false in it.** The Fight branch is joined up to `b633d7f0`; its `parry` has the same 2 WRONG alone (drawn cut with another count of parries). The film in Unity waits for 8 GB of free memory. The `.meta` files of `Assets/Severine` are committed here first: whoever joins branches keeps these.
-- **After that:** Nashira's moves and cloth (coordinator, 30 December): body `5de7f1fd` on `claude/great-jepsen-5dbf3f`, bones in `Teams/work/nashira-model.md`, brief `Teams/confirmed/mage.md`.
+- **Severine: READY.** Bodies must be `b23a66dd` (hers) and `481da3f2` (Isveig). Both switches, `Hero.FrostBody` and `Hero.KnightBody`, are on here, agreed with the Fight lead: with them both heroes are playable. Film for the owner: `D:/AnimeArt/HeroGacha/work/motion/severine-2026-12-30/severine-in-game.mp4` (87 s, 29 scenes). Details below.
+- **Next:** Nashira's moves and cloth, plan and first step in `Teams/work/nashira-moves.md`, for a fresh session.
 
 ## This batch (for the release after 1.30)
 
@@ -38,6 +38,15 @@ For the owner: `D:\AnimeArt\HeroGacha\work\motion\lin-form-2026-12-30\lin-before
 `main` with 1.30 is merged; 1.30 had taken the changes of `claude/motion-lin` out (`1911e875`), `09489c76` brings them back, so whoever merges this branch gets them with a plain merge. The film tool can press the reactions of the common board again (`FilmCheck.cs`; "Stun", "Push", "Heavy hit", "Slam" and "Throw" had moved there).
 
 **A Unity turn in this worktree** (scripts also in `D:/AnimeArt/HeroGacha/work/motion`; the path of the worktree stands inside them and has to be changed for another one): pictures filled in with `git lfs checkout`, `Library` and the borrowed folders copied from the main folder (all ignored by Git). `Logs/turn/turn.sh begin` (in the background), then `Logs/turn/live.sh build` (a new editor opens an empty scene; without it a film hangs), `glass wide`, `turn.sh film <name> <scenes>`, `turn.sh end`. A film run empties `Logs/film`. Afterwards put back the tracked files that Unity rewrote (scene, `.meta`, project settings). Later: Lielle's longer stillness before the thrust with the Fight lead.
+
+**Severine, the tank with the katana: READY.** All of her moves are her own.
+
+- **Moves** (`SeverineMoves.cs`, joined in `BladeFighter.cs`): stance, walk, run, dash, attack 1 and 2, parry, cut back, Come Closer, the drawn cut of Third Lesson, Clean Cut (blade home, stillness, one cut), stagger, blow into the belly, stun, guard, falls, victory (blade home, one look to us).
+- **Hand** (`RapierHand.cs`, shared with Lielle): second fist on the grip, left hand on the scabbard, the blade slides in and out of it. New weights in the pose: `both`, `hold`, `sheath`. The left hand lets go for a moment where a wide cut takes the grip out of its reach.
+- **What hangs** (`Dangle.cs`): cross at the end of the katana, strap at the thigh. The hip cloth is in `Cloth.cs`.
+- **Checks:** `katana` (new) 44 of 48, critical blows 6 of 6; `coat ... who=severine` 26 of 26. The four WRONG are one to three pictures in quick moves: two throws, the turn into the run, the draw of Clean Cut to the left. Nothing of it shows in the film.
+- **Seen in Unity** from the battle camera, both ways: every move above but the walk and the blow into the belly. No exception. Not seen: a whole fight with her in the team, the phone, the frame rate.
+- **For others:** her blows wear Lin's fire, and Clean Cut has only a small ring (VFX). In the warm beam of light on the court her black clothes look brown, in the shade they are black (Model or VFX, a matter of taste). The buttons of the playground show the fire picture for all her skills (Interface).
 
 **Isveig, the frost warrior: READY.** All of her moves are hers now, none is a recording of the common body (the last seconds of a defeat are the common fall with her own axes and tail).
 
