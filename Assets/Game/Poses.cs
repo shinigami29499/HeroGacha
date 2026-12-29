@@ -93,14 +93,14 @@ public static partial class Poses
             return let < .55f ? Mix(down, push, Mathf.SmoothStep(0, 1, let / .55f)) : Mix(push, stance, Mathf.SmoothStep(0, 1, (let - .55f) / .45f));
         }
         thrown = 0;
-        if (u < Gathered) return Mix(start, load, Mathf.SmoothStep(0, 1, u / Gathered));
-        if (u < Raised) return Mix(load, b.coil, Mathf.SmoothStep(0, 1, (u - Gathered) / (Raised - Gathered)));
-        float more = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Raised, Highest, u)); var top = Mix(load, b.coil, 1 + .12f * more);
+        if (u < Sunk_) return Mix(start, load, Mathf.SmoothStep(0, 1, u / Sunk_));
+        if (u < Heaved) return Mix(load, b.coil, Mathf.SmoothStep(0, 1, (u - Sunk_) / (Heaved - Sunk_)));
+        float more = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Heaved, Top_, u)); var top = Mix(load, b.coil, 1 + .12f * more);
         top.chest -= 6 * more; top.leadHeel += 24 * more; top.rearHeel += 14 * more;
         // Shaking with the strain, more and more, and not at all in the last moment before the fall.
-        if (u < Highest) { float shake = Mathf.Sin(u * 190) * 2.6f * more; top.chest += shake; top.twist += shake * .6f; }
-        float air = u < Leap ? 0 : u < Drop ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(Leap, Highest, u)) : 1;
-        float fall = Mathf.Pow(Mathf.InverseLerp(Drop, 1, u), 2.2f); thrown = fall;
+        if (u < Top_) { float shake = Mathf.Sin(u * 190) * 2.6f * more; top.chest += shake; top.twist += shake * .6f; }
+        float air = u < Off_ ? 0 : u < Down_ ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(Off_, Top_, u)) : 1;
+        float fall = Mathf.Pow(Mathf.InverseLerp(Down_, 1, u), 2.2f); thrown = fall;
         var out_ = fall > 0 ? Mix(top, b.hit, fall) : top;
         // The leap: the whole body leaves the floor, the knees drawn up a little; it comes down with the fists.
         float high = SlamAir * air * (1 - fall); out_.hip.y += high * 1.1f; out_.leadFoot.y += high; out_.rearFoot.y += high * 1.25f;
