@@ -126,7 +126,7 @@ These limits come before every other rule about sessions.
 
 ### Session names
 
-The owner on 28 December 2026: "add rule to add sufix to the session base on what using. example claude orca". Every session name ends with the tool it runs in, so that nobody mistakes one for another: `Hero Gacha · Coordinator · Claude`, `Hero Gacha · Fight lead · Claude`, `Hero Gacha · Fight lead · Orca`, `Hero Gacha · Contractor · <task> · Claude`. Another tool ends with its own name (`Codex`, `Copilot`). Name or rename the session right after its start.
+The owner on 29 December 2026: "change rule on naming -> orca - gamename - role. instead of current. apply to all session". Every session name is the tool it runs in, the game and the role: `Orca - HeroGacha - Coordinator`, `Orca - HeroGacha - Fight lead`, `Orca - HeroGacha - Contractor <task>`. A session in another tool starts with that tool's name instead (`Claude - HeroGacha - Fight lead`, `Codex`, `Copilot`), so that nobody mistakes one for another. Name or rename the session right after its start. This replaces the names with the tool at the end.
 
 ### Account and usage
 
@@ -161,7 +161,7 @@ The owner on 28 December 2026: "also next time I dont want orca to create sessio
 
 - A lead does **not** work in the main folder. It makes a plain `git worktree` of its own for its files (under `.claude/worktrees/`, which Orca keeps hidden) and works there by path. The main folder stays the release lead's and the Unity window's.
 - A helper run of Claude Code (`claude -p`, for example with Chrome) takes `--no-session-persistence`, so that it leaves no chat behind. With Chrome also `--disallowedTools "mcp__claude-in-chrome__javascript_tool"`.
-- Names: as in "Session names", ending in ` · Orca`; the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name '... · Orca'`. Branches: `claude/<team>-lead`, and `claude/<task>` for a worker. Put a longer brief into a file and name its path.
+- Names: as in "Session names" (`Orca - HeroGacha - <role>`); the chat is renamed right after the start with `chat rename --session orca_session_id:<id> --name 'Orca - HeroGacha - <role>'`. Branches: `claude/<team>-lead`, and `claude/<task>` for a worker. Put a longer brief into a file and name its path.
 - Reports and questions go by Orca mail, never typed into another session: `orchestration send --to orca_session_id:<id> --type merge_ready|question|status --subject '...' --body-file <file>`. A `status` wakes nobody: READY is `merge_ready`, BLOCKED and everything that needs an answer is `question`, work passed on is `handoff`.
 - Keep the card true: `worktree set --worktree active --comment '<status>'`.
 - Memory: each open lead holds about 700 MB and a release build needs 6 GB free. Orca cannot close a chat from the command line, so the process of a lead that is idle and has saved its work is ended by its session id (`D:/AnimeArt/HeroGacha/work/mem/close-idle.ps1`); the chat stays and the lead comes back when it gets a message. Unity's two asset import workers (`-name AssetImportWorkerHW...`, 1.8 GB each) may be stopped as well; the editor starts them again.
