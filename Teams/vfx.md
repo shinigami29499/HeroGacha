@@ -9,6 +9,7 @@
   1. `film evamor,wide,level2,Unseen Step,Shared Breath,Turned Blade,Black Veil,Follow My Arrow,Slip Away,Call Her Down,Attack 1,Arrows,shared healing`
   2. `film evamor,wide,level2,Red Trail,Made of Smoke,Moonless Night,Howl of Grief,wolf reactions,wolf fall`
   3. `film evamor,wide,level2,Descent,Guarding Light,Far Light,Under Her Wings,Falling Star,angel reactions,angel fall,bow reactions,bow fall`
+- **Storage rule (owner, 29 December, passed on by the coordinator):** after a Unity turn keep only what the owner needs to see, delete the other frames and films of that turn, and copy no test output to the Drive.
 - **Next step:** check and measure graphics levels `a037d152` alone, then film every move of Evamor on `24f20f5d` (details in the handover of 19:15 below).
 
 
