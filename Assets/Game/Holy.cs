@@ -47,6 +47,8 @@ public class Holy : MonoBehaviour
         if (Find(f.transform, "Lantern") is { } l) return l.position;
         var hand = f.GetComponent<Animator>().GetBoneTransform(f.Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand); return (hand ? hand.position : f.Drawn + Vector3.up * .8f) + Vector3.up * .35f;
     }
+    /// <summary>What a light of hers stays on: the head of her staff ("Lantern"), or the hand given here while she has none.</summary>
+    public static Transform Head(Fighter f, Transform hand) => Find(f.transform, "Lantern") is { } l ? l : hand;
     static Transform Find(Transform t, string name) { if (t.name == name) return t; for (int i = 0; i < t.childCount; i++) if (Find(t.GetChild(i), name) is { } found) return found; return null; }
 
     /// <summary>A bolt of light flies to somebody and bursts there. Gives back the seconds it flies. met: called when it arrives, with whom it was meant for; that one may have fallen meanwhile.</summary>
@@ -59,7 +61,7 @@ public class Holy : MonoBehaviour
     /// <summary>Only the burst of a bolt. away: where it flew.</summary>
     public static void Hit(Vector3 at, Vector3 away) { var a = Start_(Kind.Hit, null, HolyArt.HitTime); a.at = a.goal = at; a.goal.y = 0; a.way = away.sqrMagnitude > .001f ? away.normalized : Vector3.right; }
 
-    /// <summary>A soft light on her striking hand, which goes with the hand (HolyHand.cs).</summary>
+    /// <summary>A soft light where her spell leaves, which goes with it: the head of the staff, without one the hand (HolyHand.cs).</summary>
     public static void Glint(Fighter by, Transform hand) { var a = Start_(Kind.Glint, by, HolyArt.GlintTime); a.mark = hand; a.at = hand.position; HolyArt.Scatter(a.at, by.Aim * .9f, 0, 2, 5, .45f, .08f, .6f); }
 
     /// <summary>Third Light: a holy beam comes down on the one who is healed. healed: called when it arrives.</summary>
