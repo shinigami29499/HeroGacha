@@ -30,8 +30,8 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the page
 
-    const float HelpTop = 136, HelpHigh = 922, TreeRow = 120, TreeWide = 400, CardLeft = 470, CardWide = 960, SmallHigh = 144, TermLeft = 1462, TermWide = 418;
-    const float TreeTop = 144;          // the list begins under the back button's area of a touch, which reaches to 144
+    const float HelpTop = 136, HelpHigh = 1040, TreeRow = RowOf, TreeWide = 400, CardLeft = 470, CardWide = 960, SmallHigh = Finger, TermLeft = 1462, TermWide = 418;
+    const float TreeTop = 144;          // the list begins a little lower than the card
     bool HelpWay => HelpBook.Count > 0;
 
     RectTransform help, helpBack, helpBody; CanvasGroup helpFade; ScrollRect rail; (Vector2, float) helpBuilt; string helpFrom = "pause";
@@ -90,19 +90,19 @@ public partial class Hud
     }
 
     /// <summary>The way from the page of a hero: a round button left of the team positions.</summary>
-    void HelpButton(RectTransform all) { var r = At(all, 1386, 28, 64, 64); Flat(r, Color.white).Capsule(32); Flat(At(r, 0, 0, 64, 64), Hair).Capsule(32).Line(1.5f); Word(At(r, 0, 0, 64, 64), "?", 34, Fire, TextAnchor.MiddleCenter, true, false); var tap = At(r, -60, -28, 144, 144); places["helphero"] = tap; OnTap(Flat(tap, Clear), () => Open("help")); }
+    void HelpButton(RectTransform all) { var r = At(all, 1386, 28, 64, 64); Flat(r, Color.white).Capsule(32); Flat(At(r, 0, 0, 64, 64), Hair).Capsule(32).Line(1.5f); Word(At(r, 0, 0, 64, 64), "?", 34, Fire, TextAnchor.MiddleCenter, true, false); var tap = At(r, 64 + 18 - Finger, -28, Finger, Finger); places["helphero"] = tap; OnTap(Flat(tap, Clear), () => Open("help")); }
 
     void Help()
     {
         var size = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor); if (help && helpBuilt == size || !HelpWay) return; Forget("help", ref help); helpBuilt = size; ruler = Prose.Ruler(plain, heavy, size.scaleFactor);
-        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); var way = helpBack.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["helpbackarea"] = (RectTransform)way.transform; helpBody = At(all, 0, 0, 1920, 1080); HelpGo(helpAt, helpEntry, helpPart, true);
+        var all = Hall("Help", out help); helpBack = Header(all, "helpback", "Help", HelpUp); var way = helpBack.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, Finger); places["helpbackarea"] = (RectTransform)way.transform; helpBody = At(all, (PageW - 1920) / 2, (PageH - HelpHigh) / 2 - HelpTop + 50, 1920, 1080); HelpGo(helpAt, helpEntry, helpPart, true);
     }
 
     /// <summary>Makes the area of a touch larger than what is drawn: from so far left of its button and above it, so wide and so high.</summary>
     static void Reach(Tap tap, float left, float up, float w, float h) { var r = (RectTransform)tap.transform; r.anchoredPosition = new Vector2(-left, up); r.sizeDelta = new Vector2(w, h); }
 
-    /// <summary>Only for checks: how many points of the screen one unit of the pages has.</summary>
-    public static float Unit => one.pages.GetComponent<Canvas>().scaleFactor;
+    /// <summary>Only for checks: how many points of the screen one of 1080 is, in which Touch is measured.</summary>
+    public static float Unit => Screen.height / 1080f;
     /// <summary>Only for checks: every place of the help book that can be touched now, with what of its area is in sight.</summary>
     public static List<(string name, Rect seen)> HelpTaps() => Taps(one.help);
     static List<(string name, Rect seen)> Taps(RectTransform page)
@@ -146,7 +146,7 @@ public partial class Hud
         {
             int c = i; var one_ = HelpBook[i]; bool open = i == helpAt && !helpFolded;
             var r = TreeItem(list, row++, 0, false, "chapter" + i, () => { if (c != helpAt) HelpGo(c, 0, 0, false); else { helpFolded = !helpFolded; HelpGo(c, helpEntry, helpPart, false); } });
-            HelpBadge(r, 14, 26, 60, one_.cards[0].sign, HelpColor(i)); Word(At(r, 86, 0, TreeWide - 120, TreeRow - 8), one_.title, 30, Ink, thick: true, dark: false);
+            HelpBadge(r, 14, (TreeRow - 68) / 2, 60, one_.cards[0].sign, HelpColor(i)); Word(At(r, 86, 0, TreeWide - 120, TreeRow - 8), one_.title, 30, Ink, thick: true, dark: false);
             Word(At(r, TreeWide - 70, 0, 40, TreeRow - 8), one_.cards.Count.ToString(), 24, Lead, TextAnchor.MiddleRight, dark: false);
             if (!open) continue;
             for (int k = 0; k < one_.cards.Count; k++)
@@ -255,7 +255,7 @@ public partial class Hud
     /// <summary>Breaks a line with its marks into rows, in the colours for white. thick: all of it in the heavy letters.</summary>
     Passage HelpLay(string line, Job job, float w, float size, bool thick)
     {
-        var p = Passage.Lay(line, Kit.Of(job), w, size, thick ? (c, _, s) => ruler(c, true, s) : ruler);
+        size = Sized(size); var p = Passage.Lay(line, Kit.Of(job), w, size, thick ? (c, _, s) => ruler(c, true, s) : ruler);
         for (int i = 0; i < p.runs.Count; i++) { var run = p.runs[i]; run.color = OnPaper(run.color); run.bold |= thick; p.runs[i] = run; }
         return p;
     }

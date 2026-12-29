@@ -28,10 +28,10 @@ public partial class Hud
     /// The fight, made soft, stays seen at the left, with the version and the notice of a new one.</summary>
     void Menu()
     {
-        const float high = 910;
+        const float high = 900, Low_ = 168;          // Low_: a tile of the lower row
         var r = Whole(pages, "Pause"); menu = r; menuBack = Draw(Whole(r, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.62f, .66f, .74f)); menuBack.raycastTarget = true;
         // Beside a camera hole or round corners the card and the notice stand further in.
-        float unit = 1080f / Screen.height, wide = Screen.width * unit; var safe = Screen.safeArea; float left = Mathf.Max(40, safe.xMin * unit + 16), right = Mathf.Max(40, (Screen.width - safe.xMax) * unit + 16);
+        float unit = PageH / Screen.height, wide = Screen.width * unit; var safe = Screen.safeArea; float left = Mathf.Max(40, safe.xMin * unit + 16), right = Mathf.Max(40, (Screen.width - safe.xMax) * unit + 16);
         float w = Mathf.Clamp(wide - left - right - 500, 900, 1060), inner = w - 60;
         var p = Box(r, new Vector2(1, .5f), -right, 0, w, high, new Vector2(1, .5f));
         Flat(At(p, 0, 8, w, high), new Color(0, 0, .04f, .5f)).Round(24).Soft(40); Flat(At(p, 0, 0, w, high), Paper).Round(24).Foot(new Color(.86f, .87f, .89f));
@@ -45,7 +45,7 @@ public partial class Hud
         int heroes = Everybody().Count; Big(0, "heroes", "Heroes", heroes == 1 ? "1 hero" : $"{heroes} heroes", "heroes", () => Open("heroes")); Big(1, "melee", "Team", Said("team.note"), "team", () => Open("team")); Big(2, "fist", "Playground", "Try a hero", "playground", () => Try(Playground.Who));
 
         // Now and then: help, the settings, the weather and a new start. The weather's tile puts the five weathers in the place of this row.
-        usual = At(p, 30, 530, inner, 160); skies = At(p, 30, 530, inner, 160); var row = new List<(string name, Action<RectTransform, float> face, string text, string note, Action act)>();
+        usual = At(p, 30, 530, inner, Low_); skies = At(p, 30, 530, inner, Low_); var row = new List<(string name, Action<RectTransform, float> face, string text, string note, Action act)>();
         if (HelpWay) row.Add(("help", (t, x) => Word(At(t, x, 14, 80, 80), "?", 64, Fire, TextAnchor.MiddleCenter, true, false), "Help", "", () => Open("help")));
         row.Add(("legend", (t, x) => Tome(t, x + 8, 22), Said("world"), "", () => Open("legend")));
         row.Add(("settings", (t, x) => { var c = Box(t, Corner, x + 40, -54, 56, 56); Cog(c, 28, 28, Ink); c.localScale = Vector3.one * 1.8f; }, "Settings", "", () => Open("settings")));
@@ -54,8 +54,8 @@ public partial class Hud
         float small = (inner - (row.Count - 1) * 13) / row.Count;
         for (int i = 0; i < row.Count; i++)
         {
-            var (name, face, text, note, act) = row[i]; var t = MenuTile(usual, i * (small + 13), 0, small, 160, name, act, Color.white, 14, out _);
-            float x = (small - 80) / 2; if (face != null) face(t, x); else skyNow = At(t, 0, 0, small, 160);
+            var (name, face, text, note, act) = row[i]; var t = MenuTile(usual, i * (small + 13), 0, small, Low_, name, act, Color.white, 14, out _);
+            float x = (small - 80) / 2; if (face != null) face(t, x); else skyNow = At(t, 0, 0, small, Low_);
             if (text == "") continue; Word(At(t, 0, note == "" ? 102 : 88, small, 38), text, 30, Ink, TextAnchor.MiddleCenter, true, false); if (note != "") Word(At(t, 0, 122, small, 28), note, 22, Lead, TextAnchor.MiddleCenter, dark: false);
         }
         if (places.TryGetValue("settings", out var set)) places["settingsarea"] = set;
@@ -63,8 +63,8 @@ public partial class Hud
         var plates_ = new Slab[5]; var marks = new RectTransform[5]; var words = new Text[5]; float one_ = (inner - 4 * 13) / 5;
         for (int i = 0; i < 5; i++)
         {
-            int k = i; var t = MenuTile(skies, i * (one_ + 13), 0, one_, 160, "weather" + i, () => { if (k != Weather.Kind) { Weather.Set(k); Change(); Pick(); } Skies(false); }, Color.white, 14, out plates_[i]);
-            marks[i] = At(t, 0, 0, one_, 160); words[i] = Word(At(t, 0, 102, one_, 38), Weather.Names[i], 28, Ink, TextAnchor.MiddleCenter, true, false);
+            int k = i; var t = MenuTile(skies, i * (one_ + 13), 0, one_, Low_, "weather" + i, () => { if (k != Weather.Kind) { Weather.Set(k); Change(); Pick(); } Skies(false); }, Color.white, 14, out plates_[i]);
+            marks[i] = At(t, 0, 0, one_, Low_); words[i] = Word(At(t, 0, 102, one_, 38), Weather.Names[i], 28, Ink, TextAnchor.MiddleCenter, true, false);
         }
         void Pick()
         {

@@ -28,7 +28,7 @@ public partial class Hud
         int all = Trial.Now.through; if (all == 0 && lights.Count == 0) return; const float D = 26, Step = 44;
         if (lights.Count != all)
         {
-            if (!passed) { passed = Box(fight, new Vector2(.5f, 1), 0, -58, 360, 76, new Vector2(.5f, 1)); places["passed"] = passed; passedWord = Word(At(passed, 0, 38, 360, 34), "", 24, White, TextAnchor.MiddleCenter, true); }
+            if (!passed) { passed = Box(fight, new Vector2(.5f, 1), 0, -58, 360, 76, new Vector2(.5f, 1)); places["passed"] = passed; passedWord = Word(At(passed, 0, 40, 360, 34), "", 24, White, TextAnchor.MiddleCenter, true); }
             foreach (var l in lights) Destroy(l.gameObject); lights.Clear(); gone = -1; goneAt = 9; passed.gameObject.SetActive(all > 0); for (int i = 0; i < all; i++) lights.Add(Flat(Box(passed, new Vector2(.5f, 1), (i - (all - 1) / 2f) * Step, -16, D, D), Gold).Cut(D / 2)); if (all == 0) return;
         }
         int now = Mathf.Min(Trial.Through, all); if (now != gone) { goneAt = gone >= 0 && now > gone ? 0 : 9; gone = now; passedWord.text = Said("fight.passed", now, all); for (int i = 0; i < all; i++) { lights[i].color = i < all - now ? Gold : A(Night, .6f); lights[i].transform.localScale = Vector3.one; } }

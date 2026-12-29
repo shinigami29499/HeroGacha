@@ -23,7 +23,8 @@ public static class ClothRig
         var weights = mesh.boneWeights.Select(Read).ToArray();
 
         // Skirt: everything that hung on the old skirt bones.
-        var loose = weights.Select(w => w.Where(x => bones[x.Key].name.Contains("Skirt")).Sum(x => x.Value)).ToArray();
+        // A model that brings its own cloth bones (Cloth_Skirt_...) keeps them: a second set under the same names made Lielle's skirt collapse (29 December 2026).
+        var loose = weights.Select(w => w.Where(x => bones[x.Key].name.Contains("Skirt") && !bones[x.Key].name.StartsWith("Cloth_")).Sum(x => x.Value)).ToArray();
         var dress = Enumerable.Range(0, at.Length).Where(i => loose[i] > .02f).ToArray();
         // A tight skirt has no bones of its own: it simply goes with hips and thighs.
         float high = ownDress || dress.Length == 0 ? 1.04f : dress.Max(i => at[i].y), low = dress.Length == 0 ? 0 : dress.Min(i => at[i].y);

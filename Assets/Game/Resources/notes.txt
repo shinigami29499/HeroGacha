@@ -1,3 +1,18 @@
+# 29 1.26.2 2026-12-29
+## Screens
+- Text, buttons and bars are now smaller, in menus and in fights, so you see more of the picture.
+- Story: the talks now take place in a temple court with lanterns, and the text box is gone.
+- Hero page: every hero now stands in the same place, and you see her whole card picture.
+- Victory and defeat: the white board is gone, and your hero now stands in the temple court.
+- Title screen: the painted view from the home screen now lies behind the heroes.
+
+# 28 1.26.1 2026-12-29
+- Sound: you now also hear rewards, level ups, a new hero, a lost fight, a falling giant and Lielle's attacks.
+## Heroes
+- Lielle: her skirt no longer collapses, and now hangs as it should.
+- Celestia: her four skills have new pictures.
+- Lin and Celestia: their card pictures are now sharper.
+
 # 27 1.26 2026-12-29
 - Lielle: a new assassin you can draw with recruit tickets. Recruiting and the gem shop are now open.
 - Sound: fights and buttons can now be heard. Switch it off or turn it down in Settings.
