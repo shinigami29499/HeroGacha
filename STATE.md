@@ -14,6 +14,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | At work | Where it stands |
 | --- | --- |
 | Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19` | Join compiled; Unity checks next. At most two editors |
+| Outline 1.4x (owner: "Use 1.4x"), branch `worktree-agent-a031b340bcd050975`, `54a2755e` | Sent to the Release lead: into 1.30 if not yet built, else the next one |
 | House chore lead, `local_04f7e6cd-67c7-4980-b3ee-0ee7e3919f0a` (owner: "he handle workflow update, watcher bg job, task cleanup and stuff") | Rules, watcher, clean-up after each job (`clean.py --delete`), stale entries; then faster checks. Deletes temporary data and remakeable caches without asking (owner, 30 December: "let him decide and delete. no need to ask me") |
 
 **Out:** 1.29 (build 35), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
@@ -43,7 +44,6 @@ Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions" (rele
 
 ## Waiting for the owner
 
-- The fighters' outline: now, 1.4x or 1.8x (pictures `D:/AnimeArt/HeroGacha/work/outline-2026-12-30`; branch `worktree-agent-a031b340bcd050975` holds 1.4x, not merged; advice: 1.4x).
 - "Unquiet motion": the monsters or the plain grey body?
 - A try of 1.29 on the phone, the new healing sound included.
 - Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life; was the war that took Lin's family between the two kingdoms?
