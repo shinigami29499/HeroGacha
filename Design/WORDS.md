@@ -160,7 +160,7 @@ No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame
 | Stands dizzy and cannot act. Stars and a white bar show it. | Unable to act. |
 | Not affected by what the skill names, for example a stun. | Unaffected by the named effect. |
 | Unable to act for 1.6 s. (in an explanation) | Unable to act. |
-| Stacks: every hit adds one, up to 12. (one skill of Lin's) | The same effect, added up. |
+| Stacks: every hit adds one, up to 5. (one skill of Lin's) | The same effect, added up. |
 | Burns for 6 s, 2 health a second. | 1 burn level: 2 damage/sec for 6 s. |
 | Heals 20 health in 4 s. | Heals 5 health/sec for 4 s. |
 | Enemies around the impact take 34 damage. They are stunned for 2.4 s. | 34 damage to enemies around the impact. Stuns for 2.4 s. |
