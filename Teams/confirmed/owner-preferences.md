@@ -45,6 +45,8 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 ## Unity
 
+- **Up to three Unity editors at once** (owner, 29 December 2026: "also allow upto 3 editor"). Each runs without a window on its own project folder. Start one only with about 5 GB of memory free for it; drive `E:` had 26 GB free, so check the space before making another copy. This stands over the older rule of one editor and one turn at a time.
+
 - **No live work is needed** (owner, 29 December 2026, late: "okay note no mre live work needed", after being told Unity can run without a window). Teams run Unity from the command line (batch mode, with the graphics card for pictures and films), one run at a time on a project folder. No turn waits for, or opens, an editor window. Check scripts that expect a window are changed to run without one. The owner closes their own editor; the teams do not quit it.
 
 ## Sessions
