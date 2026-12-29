@@ -36,7 +36,7 @@ def read_pose(text):
         if h: q = num(v); q += [0] * ((2 if h == "H" else 3) - len(q)); p[k] = np.array(q)
         elif k in p: p[k] = float(x)
     return p
-_t = open(os.path.join(GAME, "Poses.cs"), encoding="utf-8").read(); _t = _t[_t.index("class Poses"):_t.index("public class Poser")] + "\n" + open(os.path.join(GAME, "PosesSkills.cs"), encoding="utf-8").read()
+_t = open(os.path.join(GAME, "Poses.cs"), encoding="utf-8").read(); _t = _t[_t.index("public static class Poses"):_t.index("public class Poser")]
 STILL = {n: read_pose(b) for n, b in re.findall(r"^\s+(?:public static readonly Pose\s+)?(\w+) = new\(\) \{ (.*?) \}[,;]", _t, re.M)}
 BLOW = {n: {k: read_pose(b) for k, b in re.findall(r"(coil|way|hit) = new\(\) \{ (.*?) \},", c)} for n, c in re.findall(r'\["(\w+)"\] = new\(\)\s*\{(.*?)\n        \},', _t, re.S)}
 def blend(a, b, t):

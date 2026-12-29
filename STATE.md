@@ -1,18 +1,70 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 29 December 2026, 06:20. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 29 December 2026, 11:00. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Handover: the coordinator in the Claude app reads this before any further order (29 December, 08:25)
+## Now (29 December, 11:00): the Orca main session coordinates. Read this first.
 
-From the Orca main session (`7f390958`). My direct message to you was held, because the two sessions run in different permission modes, so the owner's words are written here.
+The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped. **1.27.1 is out** (build 33, `84126912`): Last Snow's ring is smoke, In Her Shadow explains stun. **1.27** (build 32) before it: Evamor playable and every player has her, Celestia has her own body, new pictures of Lin, Celestia and Lielle. Small updates are being built by the release lead (measured: about 9 to 22 MB a version instead of about 100). Not tried on a phone or on Windows; sounds not listened to in the game. Release queue: VFX (Evamor's effects), Design (new cards of all heroes), Interface (team package, story mode in order of time with Lin alone in chapter 4), Sound (effects and music). Today's earlier versions: 1.26.1 (ten sounds, Lielle's skirt), 1.26.2 (smaller interface), 1.26.3 (all heroes unlocked, evade trails), 1.26.4 (column bonuses, sounds of the surroundings, story pages).
 
-The owner, in Orca: "There is another coordinator session. Go ask then start resuming project work. Report to me before continue", and after that report: "Take over after. Also tell it by someway, i am not at my pc so I cant". "After" is after 1.26, as my report proposed.
+**The owner's words this morning**
 
-So: finish and release 1.26 as planned. After it, start nothing new (no 1.27, no new lead turn). Have the leads commit, push and write their notes, update this page with what still runs and what waits for the owner, and stop. The Orca main session takes over from this page.
+- "I am gonna let u guys keep improving my app un intterrupted. Keep improving it" and "Aight. U work, dont ask me shit. I am off for the day".
+- "Sound approve . Go": the ten silent sounds are approved.
+- "Also the ui is better. But i am the kind of guy who dknt like big ui, big font".
+- "Even maded stuff. Ex the story chat ui not very emersive and some model is bugged or qweird": finished things are to be improved too.
+- Three pictures of the hero page from their phone, "By ought i mean this" and "Also diff postion see?": `D:\AnimeArt\HeroGacha\work\owner-2026-12-29\`.
+- "If refuse on banana 3 use banana 2.1", for pictures made in Flow.
+- On the cards: "some card need redesign. As they dont look to have same art style. Fsce drawing style. Posture drawing style. And their position as well. Need to set ground rule for head position to be exactly same position in card"; "level of detail in art need to match"; "While redesign it. Lielle art need rapier fix"; "lielle art is more of my style"; "Use local as base line first then banana to refine it a bit". Flow credits may be used for tests down to 190.
+- "Art card look bad whn cut out to plcae in hero  heroes".
+- On the hero page, later: "Hmmm cutout still better than put a hold card in. But u need to refine the edge poly yeh?" So cut-outs return once Design has clean ones (brief `D:\AnimeArt\HeroGacha\work\briefs\cutouts-2.md`).
+- "Why u keep using the celes art with weird face brother": Celestia's new face comes first and nothing new is made from the old one. Three faces: `D:\AnimeArt\HeroGacha\cards-xl\celestia-faces.png`; Design goes on with A, the owner may pick another.
+- To the Design lead: "Eva twin art need to use my given outfit. Shorter long dress. So motion team dont suffer".
+- On the cards after the row of five: "Mage pos need diff", "Twin art feel out of style", "Lin add some fire eff", "Celes and lielle and redesign skill with new art", "Twine position so that mid view can see both char". All sent to Design.
+- On the story: "Add story for silver kingdom name ur choice / Lielle mage / Holy concil celes" (read as: the kingdom is Lielle's and Nashira's, the council Celestia's). Written and shown: Argenmere, Orisande with the Holy Council, and the village on the border (`claude/story-lead-2-d89135` `a110cc4c`); Interface adds the three pages. Then: "Lin com from village at border of 2 kingdom. Blessed by the ember spiti of first fire" (with the Story lead). Open for the owner: who paid Lielle for Celestia's life; whether the war that took Lin's family was between the two kingdoms.
+- On Evamor: "Evamore an abandon child. Pure soul, chosen by the white spirit of death, dreaming of a sister which uwhite spirit form into. Uwandering the spriti realm, looking to protect those who share the same fsith" and "Make the white lil sis more spirit. Likr a spirit trying to form into human like kindread and the wolf". With Story and Design; Mor's body waits for the new sheet (our own design, nothing of the other game).
+- "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u": every team ships what it has checked; this goes before any "shown to the owner first" below.
+- "Clestia. Avatar of spriit of the first dawn". With Story and Design.
+- "Nashita the mage who mentor, and betray lielle. Embodiement of betrsyllyal and lie". With Story and Design; it explains "Lielle mage" and replaces the written part on Nashira.
+- "Lille . Is reincarcition of the concept naive and kind". With Story, in the same rewrite.
+- "Improve gâcha system, interface": Interface leads (screens), Fight has the rules. "Unlock all hero": every player owns every built hero, one switch, shipped first by itself (Fight).
+- "Hero 5 selecion is ui of team which need reangean so it fit both. Heroe now show list with filtered calss elemenetal system": Interface (team page rearranged; Heroes as a list filtered by class and element).
+- "Make the ui more alive. Onlick, bg motion stuff...": Interface (press feedback, page transitions, moving backgrounds; mind battery).
+- "Team anrage is plsce and drag model íntead of current / Sllow max 3 per col only": Interface (drag the battle models on the team page), Fight (rule: three in a column).
+- "Need better ui for hero detail": Interface, a new single-hero page.
+- "Beytet item ui. Not all stuff need to be sharp border box check all uu": Interface (item looks; fewer hard boxes on every screen).
+- "Story mode. First story start at 50 years ago when li. Village was destroy instead of creatiom": Story lead; Lin's age after 50 years must be explained. Then: "That is mid chap. Let some first chsp pending, i want first chap star at 100 year when first human awken power, but i need to draft the sotry first": the village night is a middle chapter; the first chapter waits for the owner's draft and nobody writes it.
+- "I want 1 big apk and update only download next stuff": Release lead (measure a patch between APKs first, keep the full download as fallback).
+- "Limit for phone is lifted. Go all out, but add setting for graphic which alow set graphic for pc and phone": VFX leads (graphics levels), Interface the settings rows.
+- With a phone screenshot of the hero page: "This look pretty bad. I think part of the request to have smaller ui and font kind break the beatiful ui of some screen. Plz check all". And: Heroes "combine with team". Interface: every screen at the phone's shape (2000 x 923), Heroes and Team as one screen, before its package ships.
+- "Rework some ui skill square icon. Putting dont put too much char inside. Likr a wholr face is actually bad. Maybe full body but in far view is okay": Design, the skill icons of all heroes.
+- "Added up to the ui. Some can be bigger, some shoul same, some small. Not the whole request is scale down": sizes are chosen element by element.
+- "Back button not consitent location. Also some ui too close to edge": Interface (one Back place, one safe margin, a check for both).
+- "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
+- "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
-## Now (29 December, 07:50): read this first, it beats everything older below
+**What is in work**
 
-**The night is over.** 1.25 and 1.25.1 are out. **Since 07:45 the Claude app works on 1.26 again** (the owner wrote there): the fight lead joins `claude/stacks`, the interface lead adds the sounds, the release lead waits for the tested commit. A session in Orca must not start 1.26 a second time. Unity is open; look at the lock before using it. A new session needs nothing but Git and this page; each lead's note lies on the lead's own branch (table below), not on `main`.
+| Work | Where it stands |
+| --- | --- |
+| Cards (Design) | Five cards redrawn in Lielle's style on one head mark, shown to the owner (`claude/design-lead-4`, `Design/cards/waiting/five-new.jpg`, rule in `Design/cards/RULE.md`). Lin goes back: keep the chosen pose, fire and dragon ring. Then clean cut-out drawings for the hero page, then story art. Nothing in the game is replaced yet |
+| Effects (VFX) | Evade trails shipped in 1.26.3. Evamor's weapon light built (`claude/vfx-evamor-weapons` `71574012`, Unity turn to come); her skill effects ordered |
+| Sound (new Sound lead) | The owner: "maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff". The lead studies first, then effects and the game's own music. The clearer effects and surroundings already made (`claude/sound-surroundings`) get the Interface lead's one Unity turn and ship; brief `D:\AnimeArt\HeroGacha\work\briefs\sound-lead-1.md`. First clips are in the Drive (`Art storage/listen`, three films); effects and music are built on `claude/sound-lead`, waiting for the Interface lead's Unity turn and a music volume row |
+| Fight | Measuring `claude/balance-126` `84eabed7`, then Evamor joined with main (`claude/evamor-join` `6190c48b`); note on `claude/fight-lead-4` |
+| Interface, next | Team, shop, missions, mail and items pages in the new look; faces with moods; compress the temple picture (10 MB of the APK); swap in the clean standing drawings |
+| Model, when a slot is free | Faults in the bodies: Lin's eyes at fight size, the enemies' hoods and eyes, Celestia's own body (`claude/model-lead-4` `c083718d`, not built); Lielle's rapier to follow the new card |
+| Motion, when a slot is free | Celestia's stance, the sisters' moves |
+| Story | Evamor's lines exist only on the story branch; `HudVoice` does not split " \| " and `Voice.cs` has no "back" moment (tell Fight and Interface before 1.27); the "Story" section below is out of date (the world legend and eight chapters are in the game) |
+| Later | 1.27 Evamor, 1.28 Nashira, soldiers and beasts, the speed clean-up shipped alone |
+
+**Queue for a free place:** Motion lead (Eva: sword and shield, Mor: bow; guard, one basic attack each, skill calls; bones `Sword`, `Ring`, `Bow`; asked by Fight) when the VFX turn is over; Model lead (Eva's rebuilt body, then Mor as the spirit from Design's sheet) when Blender and the heavy lock are free.
+
+**Leads in Orca** (all in the one workspace; `Hero Gacha · <Team> lead · Orca`): Release `1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, UI writer `35a9c7bb-2987-4ba2-a97d-1e1593d194ad`, Story `d843f7be-e43d-4dd1-94b0-2b662aa6b88d`, Interface `dc9f139f-4592-4680-9b71-2e0c64b0ab3e`, Fight `1eba1669-0939-466c-95f4-1a9e6ae9b0ae`, Motion `0a415650-2394-4574-b617-1dee4d9b199c`, Model `866b51d9-a322-4047-874e-3c1d4fcbd6b9`, VFX `d9ab7a12-b249-417e-94c5-bbbff2d84f7c`, Design `3afc05f5-9ee3-4bb2-b323-b7454c4fa794`, Sound `0d970703-0afb-469c-8775-73166c9c3f47`. Three work at a time (a fourth for now: the owner asked for the Sound lead). Idle ones have their processes closed to free memory (`WORKING.md`, "In Orca"); mail to them starts them again.
+
+**Waiting for the owner:** a try of 1.26.2 on the phone (the small text and buttons first); the new sounds in a fight; their verdict on the new cards; the rule line about the heroes' ages; whether `Assets/UnityChan` may be deleted; whether the old chat histories may be erased.
+
+## The Claude app's last page on the night (29 December, 08:30)
+
+**The night is over.** 1.25 and 1.25.1 are out. **Since 07:45 the Claude app works on 1.26 again** (the owner wrote there): the tested state `b85f011a` is merged into `main` and the release lead builds it. A session in Orca must not start 1.26 a second time. Unity is open; look at the lock before using it. A new session needs nothing but Git and this page; each lead's note lies on the lead's own branch (table below), not on `main`.
 
 **What the owner has to look at** (all in `D:\AnimeArt\HeroGacha\morning-2026-12-29`, numbered): Evamor's sheet, Nashira's sheet, the new bodies beside Lin, the beasts, the faces, the soldiers, the sound clip, old and new dome, Celestia in a fight. **Only the owner can do:** try 1.25.1 on the phone. The sounds are approved.
 
@@ -29,13 +81,14 @@ So: finish and release 1.26 as planned. After it, start nothing new (no 1.27, no
 **Open points that need care**
 
 - **Celestia's own body is off** (`Celeste.OwnBody`). Close up she is good, but at fight distance she still seems to sit: feet stand in front of the hips, the front panel of the robe lies on the knee like a thigh. Motion lead next. The coordinator decides after a film from the joined version; the owner may decide otherwise after film 9.
-- **Sounds:** 28 moments on `claude/sound`, cut from the Sonniss GDC 2024 set in `D:\AnimeArt\HeroGacha\sound\sonniss-gdc2024` (licence https://sonniss.com/gdc-bundle-license/: any project, not to be passed on as sound files, not for training AI; originals never into Git). **Approved by the owner** (29 December, about 07:40, after the listening clip: "Yes, put them in"). They go into 1.26, switched on, with the sound rows in the settings shown again. No background music yet.
+- **Sounds:** 28 moments on `claude/sound`, cut from the Sonniss GDC 2024 set in `D:\AnimeArt\HeroGacha\sound\sonniss-gdc2024` (licence https://sonniss.com/gdc-bundle-license/: any project, not to be passed on as sound files, not for training AI; originals never into Git). **Approved by the owner** (29 December, about 07:40, after the listening clip: "Yes, put them in"). They go into 1.26, switched on, with the sound rows in the settings shown again. No background music yet. **Ten more sounds are waiting for the owner's ear** (five of Lielle, the giant's fall, a defeat, and in the menus a reward, a hero growing stronger, a new hero; clip `D:\AnimeArt\HeroGacha\sound\listening-clip-lielle-2026-12-29.mp4`, sent 29 December): they stay silent in 1.26 behind one switch (`Cues.TenNew` in `Assets/Game/Cues.cs`, `c89938c1`) until the owner says yes. Nobody has listened to the running game for crackle or a stutter at the first sound.
 - **Effects for 1.26:** higher flames when Lin stands still, no pointed scraps when the dome breaks. Lin's fist and foot stay fully covered by the fire (owner).
 - **Home screen:** the river should become warm pale gold; blue-green belongs to the Unquiet.
 - The small star in model-made pictures is Google's mark and stays: never paint it out or cover it on purpose.
-- Celestia's four new skill pictures replace the ones in the game with 1.26 (coordinator: yes; `Design/cards/waiting/celestia-skills.jpg`, design branch).
+- Celestia's four new skill pictures are **not in 1.26** (the coordinator's yes did not reach the interface lead in time). They are accepted and go into the version after it, as a commit of their own; files in `D:\AnimeArt\HeroGacha\celeste\skills-new` ( `Design/cards/waiting/celestia-skills.jpg`, design branch).
 - The rule about the heroes' ages in CLAUDE.md: `main` still says "Heroes are adults, never sexualised"; the newer line with the owner's words of 29 December lies on `claude/elastic-antonelli-8d5ed8` and waits for the owner's yes.
 - No version has been tried on a phone since 1.23.
+- **1.26, not proven:** Lielle's blue revival, the gem shop with her, her walk and an enemy's fall have not been looked at closely; the case that her target falls first ran only in the simulator (1 of 197 ultimates lost, before about 12 of 100). The training hall with her is being checked by the release lead. Films of the Unity turn: `D:\AnimeArt\HeroGacha\work\motion\unity-126\full`; cost the same as before the sounds (8.8 ms in a fight). Details: `Teams/fight.md` on `claude/fight-lead-3-bb67d8` (`dcd5d8a0`).
 
 **The owner's words of this night**
 
@@ -240,7 +293,7 @@ Picks taken by the coordinator on 28 December, each open to a "no": hero page A 
 - **Coordinator** (the main session): this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
 - Fight lead `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00` · Motion lead `local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a` · Model lead `local_0173e163-ff9d-4c96-bd6e-2fd109565bd4` · VFX lead `local_f29e9944-edd0-4c55-aae5-778284a10a73` · Design lead `local_d1c99d02-0c4f-4aeb-831d-ad94483e939d` · Interface lead `local_e412d9c7-48c9-4f76-b998-13e12002f268` · UI writer lead `local_acb6078a-9ba0-4d93-8b87-acacdfec79f5` · Story lead `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` · Release lead `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4`.
 - The release lead keeps the order of the Unity window.
-- The owner, 28 December: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". Rule in WORKING.md, "In Orca". The caveman plugin is off for the whole project so that one workspace serves the writers too (told to the owner, no objection).
+- The owner, 28 December: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". Rule in WORKING.md, "In Orca". The caveman plugin keeps its mode for each session, so only the Story lead and the UI writer lead switch it off, with "stop caveman" at the start of their launch prompt.
 - Kept for tomorrow, all wrapped up: main `7f390958`, release `9143f8c0`, interface `b41847e2`, design `45518e5c`, fight `89cba57f`, story `e5c12b98`, UI writer `854a1fdf` (Orca ids). Reopen one by message, or start a fresh one from its team note.
 - The Orca project is named "Orca - HeroGacha". The Claude app takes its group name from the folder and has no rename that we found.
 

@@ -1,6 +1,48 @@
 # UI writer team
 
-Held by: the UI writer lead in the Claude app (branch `claude/ui-writer-2-3c9048`), since 28 December 2026, evening. It stands under the coordinator and has no worker open. The branch holds `claude/ui-writer` and `main` 1.21.
+Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
+
+## Patch line of 1.26.3, sent to the Release lead (29 December)
+
+Checked against `claude/vfx-lead-4` `734479d6` (the code, not the film). "Quick moves", since Celestia has no evade.
+
+## Heroes (heading in the notes)
+- Lin, Lielle and Celestia: each now leaves her own trail on quick moves: embers, water drops, or light and petals.
+
+## Evamor's element (sent to the Interface lead, 29 December)
+
+The word on the hero page is **Spirit**, from the owner's "world spirit, life and death" (`Teams/confirmed/twins.md`).
+
+## Patch lines of 1.26.2, sent to the Release lead (29 December)
+
+Checked against `claude/interface-lead-4` `68556c7f` and the pictures in `D:\AnimeArt\HeroGacha\interface\small\after`; not seen on a phone.
+
+## Screens (heading in the notes)
+- Text, buttons and bars are now smaller, in menus and in fights, so you see more of the picture.
+- Story: the talks now take place in a temple court with lanterns, and the text box is gone.
+- Hero page: every hero now stands in the same place, and you see her whole card picture.
+- Victory and defeat: the white board is gone, and your hero now stands in the temple court.
+- Title screen: the painted view from the home screen now lies behind the heroes.
+
+## Volume labels (sent to the Interface lead, 29 December)
+
+For `claude/sound-surroundings`, which is not in 1.26.2: `set.surround` = Background sounds, `set.volume` = Main volume. For `claude/interface-music-row`: `set.music` = Music. The release that ships it needs a patch line for the new sounds.
+
+## Patch lines of 1.26.1, sent to the Release lead (29 December)
+
+The six lines of 1.26 are in `notes.txt` on `main` word for word (checked).
+
+Certain (the first line has no heading and stands on top):
+
+- Sound: you now also hear rewards, level ups, a new hero, a lost fight, a falling giant and Lielle's attacks.
+
+## Heroes (heading in the notes)
+- Lielle: her skirt no longer collapses, and now hangs as it should.
+
+Only if they get in, also under Heroes:
+
+- Celestia: her four skills have new pictures.
+- Lin and Celestia: their card pictures are now sharper.
 
 The game is now named **Afterquiet** (the coordinator's pick; the owner asked for a new name). Player texts use that name. The package id, folders and file names keep the old one.
 
@@ -203,7 +245,7 @@ When one falls, the name on the health bar becomes Eva or Mor.
 | Mor alone, ranger | Numbered Days | Last Snow | |
 | Eva alone, knight | Come and Try | Sheltering Night | |
 
-No name yet: the class passives of supporter, ranger and knight, because the rules do not say what they do. The texts are written once the fight lead has built the rules. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
+**The eight texts are in `Kit.cs`** (`claude/words-127`, on `claude/evamor` `fcd0fc7a`), their numbers in `Glossary.Fact`, and the word check reads them; not seen in Unity. Still without words: the class passives of supporter, ranger and knight (the rules give them none), and `role.Evamor` and her spoken line for the hero page, needed once a player can choose her. What the rules call a shield is a "barrier" in the texts, the word the game explains already.
 
 ## Attack and defense stacks (1.26)
 
@@ -243,11 +285,11 @@ Six lines at most: drop Lin's burning steps first, then the Fire Dome ring, then
 
 **1.25.1, final at 04:50** (replaces the two lists above): Heroes: "Lin, Rising Flame: fire now closes around her fists and feet, and flows out behind her blows." / "Lin, Fire Dome: it is now a ball of fire that climbs from the ground, and you still see who is inside." / "Lin: she now stands in a new boxing guard." / "Lin: a new card picture, with her dragon as a ring around her." / "Lin: when she leads the team, her steps now leave low flames from her first hit on." Fight: "Heavy blows: broken ground, with its craters, slabs and cracks, now shows on phones too." Only if they get in: Celestia's body (first under Heroes, steps line out), the home screen (top, no heading, guard line out).
 
-## Patch lines of 1.26, six (with Lielle)
+## Patch lines of 1.26, six (with Lielle and sound, final 29 December, morning)
 
 (no heading)
-- Lielle, a new hero: an assassin who slips behind an enemy, makes it bleed, then lowers its defense.
-- Recruit and the gem shop are open: use a recruit ticket to draw a hero.
+- Lielle: a new assassin you can draw with recruit tickets. Recruiting and the gem shop are now open.
+- Sound: fights and buttons can now be heard. Switch it off or turn it down in Settings.
 
 ## Heroes (heading in the notes)
 - Lin: her chance to evade is now 25% instead of 40%.
@@ -256,3 +298,7 @@ Six lines at most: drop Lin's burning steps first, then the Fire Dome ring, then
 ## Fight (heading in the notes)
 - Attack and defense bonuses are now stacks. Each stack is worth 1%, and plus and minus cancel out.
 - Ultimates: slide from the picture onto the field to choose where yours goes.
+
+Left out for the limit of six: the moving cards of Celestia and Lielle (looks only).
+
+The sound line is for a build with `Cues.TenNew = false` (`c89938c1`). If the ten are switched on before delivery, it says "fights, buttons and rewards".

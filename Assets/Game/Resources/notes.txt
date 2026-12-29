@@ -1,3 +1,57 @@
+# 33 1.27.1 2026-12-29
+## Heroes
+- Evamor, In Her Shadow: the skill now shows an explanation of stun beside it.
+- Evamor, Last Snow: the ring on the ground is now smoke instead of orange fire, with small round embers.
+
+# 32 1.27 2026-12-29
+- Evamor, the twin sisters Eva and Mor, is a new hero. Every player has her now.
+## Heroes
+- Evamor takes one place in your team. Add her with Choose heroes on the Team page.
+- Evamor: a support hero. Eva fights up close and Mor shoots from afar, and together they strengthen the team.
+- Evamor: when one sister falls, the other fights on alone, with skills of her own.
+- Celestia: she now has her own body, with staff and robe. She stands straighter and never runs.
+- Lin, Celestia and Lielle have new pictures. The cards of Celestia and Lielle no longer move.
+
+# 31 1.26.4 2026-12-29
+## Fight
+- Columns now give bonuses: 40 shared defense stacks in 1, 30 attack stacks each in 2, 25% faster mana in 3.
+- Columns 2 and 3 need a living hero in front. A column now holds three at most, and extra heroes move over.
+- Story: chapters 3 to 8 are now stronger.
+## Screens
+- Sound: the places and the weather can now be heard, with their own volume, and fight sounds are clearer.
+- The world: it now has seven pages, with the realms of Argenmere and Orisande.
+- The hero stories and the text of chapter 7 are new.
+
+# 30 1.26.3 2026-12-29
+## Heroes
+- Every player now has Lin, Celestia and Lielle. Add them to your team with Choose heroes on the Team page.
+- Lin, Lielle and Celestia: each now leaves her own trail on quick moves: embers, water drops, or light and petals.
+
+# 29 1.26.2 2026-12-29
+## Screens
+- Text, buttons and bars are now smaller, in menus and in fights, so you see more of the picture.
+- Story: the talks now take place in a temple court with lanterns, and the text box is gone.
+- Hero page: every hero now stands in the same place, and you see her whole card picture.
+- Victory and defeat: the white board is gone, and your hero now stands in the temple court.
+- Title screen: the painted view from the home screen now lies behind the heroes.
+
+# 28 1.26.1 2026-12-29
+- Sound: you now also hear rewards, level ups, a new hero, a lost fight, a falling giant and Lielle's attacks.
+## Heroes
+- Lielle: her skirt no longer collapses, and now hangs as it should.
+- Celestia: her four skills have new pictures.
+- Lin and Celestia: their card pictures are now sharper.
+
+# 27 1.26 2026-12-29
+- Lielle: a new assassin you can draw with recruit tickets. Recruiting and the gem shop are now open.
+- Sound: fights and buttons can now be heard. Switch it off or turn it down in Settings.
+## Heroes
+- Lin: her chance to evade is now 25% instead of 40%.
+- Lin, Fire Dome: she can use it again after 10 seconds instead of 7.
+## Fight
+- Attack and defense bonuses are now stacks. Each stack is worth 1%, and plus and minus cancel out.
+- Ultimates: slide from the picture onto the field to choose where yours goes.
+
 # 26 1.25.1 2026-12-29
 - Home: the first screen is now one painted view, with the menu at its right edge.
 ## Heroes

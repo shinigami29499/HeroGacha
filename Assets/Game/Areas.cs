@@ -11,7 +11,8 @@ public class Areas : MonoBehaviour
     /// <summary>Break: a heavy attack that an ultimate can break. Show(Kind.Break, Sign.None, at, 3, 2.6f) fills by itself and closes with the blow; Shatter when it was broken in time. Its colour is used for nothing else. Aim: nothing has happened yet, the player only chooses a place (Aim.cs): pale, so that it stands out from fire, craters and the marker of the blow itself; one that is only an edge is fainter still.</summary>
     public enum Kind { Attack, Danger, Help, Break, Aim }
     public enum Shape { Circle, Fan, Line }
-    public enum Sign { None, Fire, Light, Bolt }
+    /// <summary>The element, drawn in the middle. Smoke has no drawing: it paints the whole marker of ours in dark smoke with a pale line instead of fire (Mor).</summary>
+    public enum Sign { None, Fire, Light, Bolt, Smoke }
     /// <summary>What a skill of a hero adds to the common marker, a drawing of its own between edge and sign: Dragon Flame two coiling dragons, the counter tongues of fire, Dragon Wall scales, Rain of Fire falling drops, Sanctuary petals, Unbroken Vow feathers of light. Enemies and weather have none, so whatever carries a drawing is ours.</summary>
     public enum Add { None, Dragons, Tongues, Scales, Drops, Petals, Feathers }
     /// <summary>Markers at once: the first ones for ours, the rest only for danger, so ours can never push out a warning.</summary>

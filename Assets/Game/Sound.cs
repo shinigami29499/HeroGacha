@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Plays the recordings (Cues.cs says which belongs to what). At most Most at once: what matters more takes the place of what matters less, and the same one does not come again before its gap is over, so a crowd does not rattle. The same recording never comes twice in a row if there is another. Two switches and a volume in the settings, and a short vibration when a crushing blow is interrupted or lands.</summary>
+/// <summary>Plays the recordings (Cues.cs says which belongs to what). At most Cues.Most at once: what matters more takes the place of what matters less, and the same one does not come again before its gap is over, so a crowd does not rattle. The same recording never comes twice in a row if there is another. Two switches and a volume in the settings, and a short vibration when a crushing blow is interrupted or lands.</summary>
 public class Sound : MonoBehaviour
 {
-    const int Most = 8; const float Fade = .08f; static Sound one; static List<AudioClip>[] clips;
+    const int Most = Cues.Most; const float Fade = .08f; static Sound one; static List<AudioClip>[] clips;
     readonly AudioSource[] voices = new AudioSource[Most]; readonly int[] what = new int[Most]; readonly float[] leaves = new float[Most], loud = new float[Most], last = new float[Cues.All.Length]; readonly int[] before = new int[Cues.All.Length];
+    readonly float[] heat = new float[Cues.All.Length]; float great;
+    /// <summary>One of the great sounds is playing: the others step back.</summary>
+    public static bool Great => one && Now < one.great;
 
     /// <summary>There are recordings. Without them nothing is played and the settings do not offer sound; vibration works all the same.</summary>
     public static bool Ready { get; private set; }
@@ -41,7 +44,7 @@ public class Sound : MonoBehaviour
     {
         var all = clips[k]; if (all == null) return; ref readonly var row = ref Cues.All[k]; float now = Now; if (now < last[k] + row.gap) return; int best = -1;
         for (int i = 0; i < Most; i++) { if (!voices[i].isPlaying) { best = i; break; } int rank = Cues.All[what[i]].rank; if (rank < row.rank && (best < 0 || rank < Cues.All[what[best]].rank)) best = i; }
-        if (best < 0) return; last[k] = now; what[best] = k; leaves[best] = 0; loud[best] = Mathf.Pow(10, row.level / 20);
+        if (best < 0) return; float again = Cues.Again(row.rank, now - last[k], ref heat[k]); last[k] = now; what[best] = k; leaves[best] = 0; loud[best] = Mathf.Pow(10, row.level / 20) * again * (row.rank < 2 && now < great ? Cues.Under : 1); if (row.rank == 3) great = Mathf.Max(great, now + row.longest * .8f);
         int pick = UnityEngine.Random.Range(0, all.Count); if (pick == before[k]) pick = (pick + 1) % all.Count; before[k] = pick;
         var v = voices[best]; v.Stop(); v.clip = all[pick]; v.pitch = 1 + UnityEngine.Random.Range(-row.spread, row.spread); v.volume = volume * loud[best]; v.Play(); Played?.Invoke(v.clip.name, v.pitch, loud[best]);
     }

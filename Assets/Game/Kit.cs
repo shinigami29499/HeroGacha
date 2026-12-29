@@ -55,7 +55,7 @@ public class Kit
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
-    public enum Second { Dome, Pierce, Leap, Sanctuary, Song }
+    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit }
     public Job job; public Role role; public string about;
     public float might = 1, pace = 5.6f, interval = .85f, rest = 9, charge = 46, impact, mend;       // might: strength of the class's own skills, not of its plain attack; charge: seconds until the ultimate is full; impact: so hard a plain shot counts against a defence, this many / 9 usual blows; mend: part of the full health that comes back every second, before the healing of the class
     // The base stats of the class, out of its row (Stats).
@@ -68,6 +68,8 @@ public class Kit
     /// <summary>Chance to evade and to block a hit: what every hero of the class has, and for the warrior Ember Step on top (owner: "lin add more on top").</summary>
     public float evade => Stat.dodge + (job == Job.Warrior ? StepEvade : job == Job.Assassin ? Hero.DodgePlus : 0); public float block => Stat.block + (job == Job.Warrior ? StepBlock : 0);
     public const float StepEvade = .15f, StepBlock = .05f;
+    /// <summary>The full health: that of the class, or half of the supporter's for each of the two of Evamor while both stand.</summary>
+    public float Whole => together ? Stats.Of(Job.Supporter).health / 2 : health; public bool together;
     public float reach => Stat.Range;
     /// <summary>The plain attack, so that damage a second follows the attack of the class whatever its pace: what the blows of the chain are multiplied with, and the damage of one shot.</summary>
     public float blow => attack * interval / Stats.MiddlePace; public float shot => Far ? Stats.MiddleBlow * blow : 0;
@@ -89,6 +91,12 @@ public class Kit
 
     static Skill S(string name, string tag, string icon, string text) => new() { name = name, tag = tag, icon = icon, text = text, art = icon switch { "dome" => 0, "dragon" => 1, "fist" => 2, _ => 3 }, auto = icon is "dome" };
     static Skill Hers(int i, string icon) { var t = Celeste.Texts[i]; return S(t.name, t.tag, icon, t.text); }
+
+    // Evamor (HeroTwins.cs): one kit for each of the two, together and alone. The names are the Story lead's, the texts the UI writer's.
+    static readonly Skill[]
+        pair = { S("In Her Shadow", "Passive", "guard", "[on:When one sister is hit:] the other takes [n:@shadowpart%] of the damage, if the attacker is within her reach.\nNot while the other is under a [stun:stun].\n[dim:This part cannot bring her down.]"), S("Tipping Scale", "Skill", "bless", "[on:Eva has more health:] [n:+@scaleleast] to [n:+@scalemost] [defup:defense stacks] for all heroes for [n:@scaletime s].\n[on:Mor has more health:] the same in [atkup:attack stacks].\n[on:Nearly equal health:] [n:+@scaleboth] [atkup:attack stacks] and [n:+@scaleboth] [defup:defense stacks].\n[dim:Most when one has twice the other's health.]"), S("The Other Half", "Passive", "heart", "[on:When one sister falls:] the other fights on alone, Eva as a knight, Mor as a ranger.\n[on:At that moment:] [heal:heal] [n:@halfheal%] health, [push:push back] [near:nearby enemies] and be [safe:invulnerable] for [n:@halfsafe s].\n[on:On revive:] both fight together again."), S("Full Circle", "Ultimate", "rebirth", "Even out the health of the two sisters, then [heal:heal] each [n:@circleheal%] health.\n[on:All heroes:] [n:+@circlestacks] [atkup:attack stacks] and [n:+@circlestacks] [defup:defense stacks] for [n:@circletime s].") },
+        mor = { S("In Her Shadow", "Passive", "guard", "[on:When one sister is hit:] the other takes [n:@shadowpart%] of the damage, if the attacker is within her reach.\nNot while the other is under a [stun:stun].\n[dim:This part cannot bring her down.]"), S("Numbered Days", "Skill", "hunt", "Mark up to [n:@daysmost] enemies within [n:@daysfar m], those with the [weak:lowest health] first.\n[on:After @daystime s:] [n:@daysdamage damage] to each."), S("The Other Half", "Passive", "heart", "[on:When one sister falls:] the other fights on alone, Eva as a knight, Mor as a ranger.\n[on:At that moment:] [heal:heal] [n:@halfheal%] health, [push:push back] [near:nearby enemies] and be [safe:invulnerable] for [n:@halfsafe s].\n[on:On revive:] both fight together again."), S("Last Snow", "Ultimate", "storm", "[n:@snow damage] to enemies [area m=@snowwide:in a circle] where the most of them stand.\n[on:Against lower health:] more damage, up to [n:@snowmost].") },
+        eva = { S("In Her Shadow", "Passive", "guard", "[on:When one sister is hit:] the other takes [n:@shadowpart%] of the damage, if the attacker is within her reach.\nNot while the other is under a [stun:stun].\n[dim:This part cannot bring her down.]"), S("Come and Try", "Skill", "taunt", "All enemies within [n:@darewide m] fight only her for [n:@daretime s].\n[n:+@darestacks] [defup:defense stacks] for [n:@daretime s]."), S("The Other Half", "Passive", "heart", "[on:When one sister falls:] the other fights on alone, Eva as a knight, Mor as a ranger.\n[on:At that moment:] [heal:heal] [n:@halfheal%] health, [push:push back] [near:nearby enemies] and be [safe:invulnerable] for [n:@halfsafe s].\n[on:On revive:] both fight together again."), S("Sheltering Night", "Ultimate", "wall", "[n:@night damage] to enemies [area m=@nightwide:around her]. [down:Knock them down].\n[on:All heroes:] a [barrier:barrier] of [n:@nightleast%] health, [n:+@nighteach%] for each enemy hit, up to [n:@nightmost%], for [n:@nighttime s].") };
 
     static readonly Kit[] all =
     {
@@ -120,12 +128,16 @@ public class Kit
             S("Keen Eye", "Passive", "eye", "[on:Every @sharp arrows:] deal [n:@sharptimes] times the damage."),
             S("Arrow Storm", "Ultimate", "storm", "[n:@fans] times [n:@fan] arrows.\nPierce all enemies in the way.") } },
         new() { job = Job.Healer, role = Role.Support, about = "Heals and protects the team.", hero = "Celestia", might = .55f, pace = 5, interval = 1.2f, impact = 9, mend = .02f, rest = Celeste.SanctuaryRest, charge = 56, second = Second.Sanctuary, art = "celeste", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
-        new() { job = Job.Supporter, role = Role.Support, about = "Makes the whole team stronger.", might = .65f, pace = 5.2f, interval = 1.05f, impact = 9, rest = 9, charge = 55, second = Second.Song, skills = new[] {
-            S("Spark", "Attack", "spark", "[n:@shot damage], [range:from afar]."),
-            S("War Song", "Skill", "song", "[on:Enemy near:] [n:+@songhaste%] [speed:attack speed] for all heroes for [n:@songtime s]."),
-            S("Inner Fire", "Passive", "inner", "Fill [mana:mana] of all heroes [n:@inner%] faster."),
-            S("Dragon Blessing", "Ultimate", "bless", "[on:All heroes:] [n:+@blesshaste%] [speed:attack speed] and [n:+@blessmight] [atkup:attack stacks] for [n:@blesstime s].") } },
+        // Evamor as the pages show her: one hero with the whole health of the supporter. In the fight each of the two has a kit of her own, see below.
+        new() { job = Job.Supporter, role = Role.Support, about = "Makes the whole team stronger.", hero = "Evamor", art = Amounts.Evamor ? "evamor" : null, pace = 5.6f, interval = .70f, impact = 7, rest = 8, charge = 50, second = Second.Spirit, skills = pair },
     };
+
+    /// <summary>Evamor in the fight: one kit for each of the two, together and alone.</summary>
+    public static readonly Kit
+        EvaPair = new() { job = Job.Knight, role = Role.Melee, hero = "Evamor", together = true, pace = 5.8f, interval = 1.05f, rest = 8, charge = 50, second = Second.Spirit, skills = pair },
+        MorPair = new() { job = Job.Ranger, role = Role.Range, hero = "Evamor", together = true, pace = 5.6f, interval = .70f, impact = 7, rest = 8, charge = 50, second = Second.Spirit, skills = pair },
+        Eva = new() { job = Job.Knight, role = Role.Melee, hero = "Eva", pace = 5.2f, interval = 1.05f, rest = 9, charge = 45, second = Second.Spirit, skills = eva },
+        Mor = new() { job = Job.Ranger, role = Role.Range, hero = "Mor", pace = 5.8f, interval = .70f, impact = 7, rest = 8, charge = 45, second = Second.Spirit, skills = mor };
 
     public static Kit Of(Job j) => all[(int)j];
 }

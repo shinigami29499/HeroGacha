@@ -1,9 +1,5 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/UI/Resources/Cards/lielle/fight.png.meta
-guid: 4db24ae594a8458ca16ff70163e1e3b0
-========
 guid: 7cd5cbdf96ee49c79c4403916225cae8
->>>>>>>> main:Assets/UI/Resources/Cards/celeste/faces.png.meta
 TextureImporter:
   serializedVersion: 13
   mipmaps:

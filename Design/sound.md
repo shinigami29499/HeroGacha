@@ -2,7 +2,7 @@
 
 Interface lead, 29 December 2026. The owner about the calculated sounds: "sound is really bad. continue to work on it". So the game gets real recordings. This is the list of what is needed. The code is ready for them: `Assets/Game/Cues.cs` holds the numbers of this list, `Assets/Game/Sound.cs` plays the files.
 
-**State:** all 38 sounds are cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`) and go into 1.26. The owner heard the first 28 in a clip and said on 29 December 2026: "Yes, put them in". The other ten (Lielle's five, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`, `Joined`) were only measured; the owner has not heard them yet. Which recording belongs to which moment, and what stays silent on purpose: `Design/sounds-list.md`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. The calculated tones of before are out of the game. The ten sounds the owner has not heard are silent in 1.26: `Cues.TenNew` in `Assets/Game/Cues.cs`, `true` turns them on.
+**State:** all 38 sounds are cut from the free Sonniss GDC 2024 recordings (`Tools/sounds.py`, `Design/sounds.txt`) and are in the game. The owner heard the first 28 in a clip and said on 29 December 2026: "Yes, put them in". The other ten (Lielle's five, `GiantFalls`, `Defeat`, `Reward`, `LevelUp`, `Joined`) were silent in 1.26; the owner approved them on 29 December 2026 ("Sound approve . Go") and they play from 1.26.1. Which recording belongs to which moment, and what stays silent on purpose: `Design/sounds-list.md`. What the bundle does not have: real flames that rush (only one crackling stove), a punch on a body without metal, and voices for `CelestiaCall`. The rush of fire is made of steam, wind and a vortex for now. The calculated tones of before are out of the game. The switch for those ten is `Cues.TenNew` in `Assets/Game/Cues.cs`.
 
 ## The feeling as a whole
 
@@ -88,17 +88,40 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 |---|---|---|---|---|---|
 | `Victory` | the fight is won | a short, warm phrase, a deep breath out; no fanfare | 3.5 | -5 | 1 |
 | `Defeat` | the fight is lost | the same instruments, lower and slower; quiet, not mocking | 3.5 | -7 | 1 |
-| `Press` | a button is pressed | a fingertip on wood | 0.1 | -18 | 3 |
+| `Press` | a button is pressed | a fingertip on wood | 0.1 | -15 | 3 |
 | `Reward` | a gift, a letter or a mission is claimed | a few small, round things laid down on cloth | 1.2 | -10 | 2 |
 | `LevelUp` | a hero has become stronger | a warm swell with one clear tone on top | 1.6 | -8 | 1 |
 | `Joined` | a draw brings a new hero | glass that opens, a warm chord and five small bells that climb; the festive one of the menus | 2.6 | -5 | 1 |
 
 ## How the game mixes them
 
-- At most eight sounds at once. If more are asked for, menus and light blows give way first; ultimates, falling heroes and the crushing blow never do.
+- At most six sounds at once, so that each one is heard. If more are asked for, menus and light blows give way first; ultimates, falling heroes and the crushing blow never do.
+- A small sound that comes again and again gets 2 dB quieter each time, 6 dB at most, and is at full strength again after a short quiet. Each one also changes its height a little.
+- While one of the great sounds plays (an ultimate, a falling hero, the crushing blow), the small sounds and the surroundings step back.
 - Each sound has a gap in which it cannot come again, so a crowd does not rattle.
 - A limit keeps the sum of all sounds below the point where a phone distorts, at every volume.
 - The files go in with one channel at 32,000 samples a second, short ones as ADPCM, long ones as Vorbis (`Assets/Editor/SoundFiles.cs` sets this by itself).
+- Each finished sound is made clear by `Tools/sounds.py`: less of the muddy middle (around 320 Hz), more edge (around 3,500 Hz), and peaks are turned down softly instead of being bent.
+- Healing, rewards and the end of a fight use soft bells that the script works out itself (`chime:` in `Design/sounds.txt`), all from notes that agree with each other.
+
+## The surroundings
+
+The owner on 29 December 2026 asked for "environment sfx". Soft loops lie under everything. `Beds` in `Assets/Game/Cues.cs` says which play where, `Assets/Game/Surroundings.cs` plays them, `Tools/surroundings.py` makes them.
+
+| Where | What is heard |
+|---|---|
+| Evening | wind and leaves, birds, the fire of the braziers |
+| Rain | rain on leaves, a little wind, the braziers |
+| Thunder | heavy rain, wind, the braziers, and thunder after each lightning |
+| Snow | a hushed wind, the braziers |
+| Night | crickets and owls, a little wind, the braziers |
+| Home screen and the pages behind it | the temple court: one small bird and a breeze |
+| Story talk and result | the court with lanterns: a quiet hum of insects, a soft wind, lantern fire |
+
+- A far temple bell sounds every 45 to 100 seconds, except in thunder.
+- A change of place or weather fades one into the other in about two seconds.
+- The surroundings follow the sound switch, stop when the game goes to the background, and have their own volume in the settings (on top of the volume of the sound).
+- A loop is loaded only while it is heard.
 
 ## Before a recording goes in
 

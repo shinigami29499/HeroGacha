@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>Where the explanation of a sign in the fight stands (HudRow.cs), and how long a finger has to stay for it.</summary>
 public static class Hint
 {
-    public const float Hold = .3f, Margin = 22; const float Finger = 66, Gap = 16;          // seconds; the panel stays so far away from the edge; what a finger hides to each side; room to the panel
+    public const float Hold = .3f, Margin = 22; const float Finger = 66 / Hud.Size, Gap = 16;          // seconds; the panel stays so far away from the edge; what a finger hides to each side; room to the panel
     public static Rect Shrink(Rect r) => Rect.MinMaxRect(r.xMin + Margin, r.yMin + Margin, r.xMax - Margin, r.yMax - Margin);
     static Rect Around(Rect a, Rect b) => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
     static Rect Under(Vector2 finger) => new(finger.x - Finger, finger.y - Finger, Finger * 2, Finger * 2);

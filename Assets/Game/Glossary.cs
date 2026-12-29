@@ -105,7 +105,7 @@ public static class Glossary
 
     /// <summary>A number out of the rules, as it is written, or null if nobody knows it. k: whose skill it is.</summary>
     /// <summary>The damage that a hero's level raises (Hero.Grown): the texts name what this player's hero does. In the playground everybody is level 1.</summary>
-    static readonly string[] Grows = { "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "wallslam", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
+    static readonly string[] Grows = { "daysdamage", "snow", "snowmost", "night", "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "wallslam", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
     static float Grown(Job job) => Playground.On ? 1 : 1 + Amounts.Gain * (Mathf.Max(1, Progress.Level(job)) - 1);
     public static string Fact(string name, Kit k)
     {
@@ -127,9 +127,11 @@ public static class Glossary
             "back" => Celeste.Back * 100, "graceleast" => Celeste.MendLeast * k.healing * 100, "gracemost" => Celeste.MendMost * k.healing * 100, "gracefrom" => Celeste.MendFrom * 100, "light" => Celeste.BlessTime, "lightbarrier" => Celeste.LightBarrier * 100, "lightveil" => Celeste.LightBarrierTime, "weakencut" => Celeste.WeakenStacks, "weakentime" => Celeste.WeakenTime, "lightmend" => Celeste.BlessMend * k.healing * 100,
             // the help book
             "health" => k.health, "persec" => Mathf.Round(10 / k.interval) / 10, "blowleast" => Mathf.Round(7 * k.blow), "blowmost" => Mathf.Round(20 * k.blow), "bolt" => Weather.Reach, "held" => Defence.Held, "ministun" => Defence.Mini, "breath" => Fighter.Breath, "binds" => Ranked.Binds, "loses" => Ranked.Loses, "giantevery" => Amounts.GiantEvery, "giantfirst" => Amounts.GiantFirst, "giantbooks" => Amounts.GiantBooks, "roundcoins" => Amounts.RoundCoins, "gain" => Amounts.Gain * 100, "seeks" => Stats.Of(Job.Warrior).search, "search" => Stats.Of(k.job).search, "threat" => Stats.Of(k.job).threat, "mostraised" => Ranked.MostRaised, "guards" => Ranked.Guards, "nearer" => Ranked.Nearer, "angle" => k.angle, "classblock" => Stats.Of(k.job).block * 100, "classevade" => Stats.Of(k.job).dodge * 100, "lingers" => Ranked.Lingers, "sure" => Ranked.Sure,
-            "lookstays" => CamDrag.Stays, "stackslast" => Hero.StacksLast, "stackworth" => Fighter.StackWorth, "atkmost" => Fighter.AttackMost, "atkleast" => -Fighter.AttackLeast, "defmost" => Fighter.DefenseMost, "defleast" => -Fighter.DefenseLeast, "walkmed" => Pace.WalkMedium, "walkfast" => Pace.WalkFast, "runlow" => Pace.RunLow, "runmed" => Pace.RunMedium, "runfast" => Pace.RunFast, "dash" => Pace.Dash, "lindefense" => Stopped(Kit.Of(Job.Warrior).defense), "foedefense" => Stopped(Stats.MedDefense), "knee" => Mathf.Round(Blow("Flying") * Kit.Of(Job.Warrior).might),
+            "lookstays" => CamDrag.Stays, "stackslast" => Hero.StacksLast, "stackworth" => Fighter.StackWorth, "colfront" => Formation.FrontStacks, "colmiddle" => Formation.MiddleStacks, "colback" => Formation.BackMana * 100, "atkmost" => Fighter.AttackMost, "atkleast" => -Fighter.AttackLeast, "defmost" => Fighter.DefenseMost, "defleast" => -Fighter.DefenseLeast, "walkmed" => Pace.WalkMedium, "walkfast" => Pace.WalkFast, "runlow" => Pace.RunLow, "runmed" => Pace.RunMedium, "runfast" => Pace.RunFast, "dash" => Pace.Dash, "lindefense" => Stopped(Kit.Of(Job.Warrior).defense), "foedefense" => Stopped(Stats.MedDefense), "knee" => Mathf.Round(Blow("Flying") * Kit.Of(Job.Warrior).might),
             // the crushing blow
             "crushevery" => Foe.CrushEvery, "crushwind" => Foe.CrushWind, "crushwide" => Foe.CrushWide, "crushpart" => Foe.CrushPart * 100, "crushgiant" => Foe.CrushGiant * 100, "crushmore" => Foe.CrushStacks, "crushopen" => Foe.CrushOpen, "crushmana" => Foe.CrushMana * 100,
+            // the columns
+            "colmost" => Formation.Most,
             // the drafts
             "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => Rule("WallStacks"), "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide"),
             // the assassin
@@ -139,6 +141,10 @@ public static class Glossary
             "ballwide" => Rule("BallWide"), "ballstacks" => Rule("BallStacks"), "rainballs" => Rule("RainBalls"), "rainwide" => Rule("RainWide"), "rainstacks" => Rule("RainStacks"),
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
             "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => Rule("BlessStacks"),
+            // Evamor (HeroTwins.cs)
+            "scaletime" => Hero.ScaleTime, "scaleleast" => Hero.ScaleLeast, "scalemost" => Hero.ScaleMost, "scaleboth" => Hero.ScaleBoth, "circleheal" => Hero.CircleHeal * 100, "circletime" => Hero.CircleTime, "circlestacks" => Hero.CircleStacks, "shadowpart" => Mathf.Round(Hero.ShadowPart * 100), "halfsafe" => Hero.HalfSafe, "halfheal" => Hero.HalfHeal * 100,
+            "daysfar" => Hero.DaysFar, "daystime" => Hero.DaysTime, "daysmost" => Hero.DaysMost, "daysdamage" => Mathf.Round(Blow("Mark_") * k.might), "snowwide" => Hero.SnowWide, "snow" => Mathf.Round(Blow("Snow_") * k.might), "snowmost" => Mathf.Round(Blow("Snow_") * k.might * (1 + Rule("SnowMore"))),
+            "darewide" => Hero.DareWide, "daretime" => Hero.DareTime, "darestacks" => Hero.DareStacks, "night" => Mathf.Round(Blow("Night_") * k.might), "nightwide" => Hero.NightWide, "nightleast" => Hero.NightLeast * 100, "nighteach" => Hero.NightEach * 100, "nightmost" => Hero.NightMost * 100, "nighttime" => Hero.NightTime,
             _ => float.NaN,
         };
         if (Array.IndexOf(Grows, name) >= 0) { float grown = Grown(name == "knee" ? Job.Warrior : k.job); v = name is "flame" or "bleedhurts" ? Mathf.Round(v * grown * 10) / 10 : Mathf.Round(v * grown); }

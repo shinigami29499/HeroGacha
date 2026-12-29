@@ -133,8 +133,9 @@ public partial class Fighter : MonoBehaviour
             arms[h].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(fingers, level.normalized - Vector3.up * .15f), rests) * arms[h].rotation; return;
         }
         if (current != "fall" || !Lying || Downed) return; var s = body.GetCurrentAnimatorStateInfo(0); float size = transform.lossyScale.y, floor = transform.position.y; if (!hips) hips = body.GetBoneTransform(HumanBodyBones.Hips);
-        float much = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, .85f, s.normalizedTime)) * Mathf.InverseLerp(.50f, .34f, (hips.position.y - floor) / size); if (much <= 0) return;          // not a body that is lifted up to rise again
-        arms ??= System.Array.ConvertAll(Arms_, b => body.GetBoneTransform(b)); var line = Flat(head.position - hips.position); if (!Alive) Rests(floor, size, much);
+        float high = (hips.position.y - floor) / size, much = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, .85f, s.normalizedTime)) * Mathf.InverseLerp(.50f, .34f, high);          // not a body that is lifted up to rise again
+        if (!Alive) Rests(floor, size, Skirted ? Mathf.Max(much, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.20f, .38f, s.normalizedTime)) * Mathf.InverseLerp(.80f, .55f, high)) : much); if (much <= 0) return;
+        arms ??= System.Array.ConvertAll(Arms_, b => body.GetBoneTransform(b)); var line = Flat(head.position - hips.position);
         for (int i = 0; i < arms.Length; i++)
         {
             if (i % 4 == 3 || !arms[i] || !arms[i + 1]) continue; Vector3 from = arms[i].position, way = arms[i + 1].position - from; float far = way.magnitude; if (far < .001f) continue;
@@ -145,11 +146,14 @@ public partial class Fighter : MonoBehaviour
         }
     }
 
+    /// <summary>She wears a short, loose skirt: when she falls, her legs do not fly up but come down with her.</summary>
+    protected virtual bool Skirted => false;
     static readonly HumanBodyBones[] Legs_ = { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.RightToes }; Transform[] legs;
     /// <summary>The recorded fall also ends with one leg in the air. The fallen let their legs sink as well, thigh and shin one after the other; a knee may stay a little bent. They come to lie close together: a leg that points away from us would still look raised from above.
     /// The toes stay up: under the floor they would lift the whole body (Stand).</summary>
     void Rests(float floor, float size, float much)
     {
+        if (much <= 0) return;
         legs ??= System.Array.ConvertAll(Legs_, b => body.GetBoneTransform(b)); var feet = -Flat(head.position - hips.position).normalized;
         for (int i = 0; i < legs.Length; i++)
         {
@@ -300,7 +304,9 @@ public partial class Fighter : MonoBehaviour
     static float FaceOf(string state) => state switch { "react" or "body" => .35f, "fall" => 0, "dodge" => .6f, _ => 1 };
 
     /// <summary>The chibi has a rounder face.</summary>
-    void Round(bool on) { foreach (var r in skins) if (r is SkinnedMeshRenderer s) for (int i = 0; i < s.sharedMesh.blendShapeCount; i++) if (s.sharedMesh.GetBlendShapeName(i).EndsWith("Round")) s.SetBlendShapeWeight(i, on ? 100 : 0); }
+    void Round(bool on) => Round(skins, on);
+    /// <summary>The rounder shapes a body has for the fight.</summary>
+    public static void Round(Renderer[] skins, bool on) { foreach (var r in skins) if (r is SkinnedMeshRenderer s) for (int i = 0; i < s.sharedMesh.blendShapeCount; i++) if (s.sharedMesh.GetBlendShapeName(i).EndsWith("Round")) s.SetBlendShapeWeight(i, on ? 100 : 0); }
 
     /// <summary>How the chibi head is held: level, the eyes on the enemy, never up to the camera.</summary>
     public static Vector3 Gaze(Vector3 nod) => new(nod.x * .5f + 1, nod.y * .8f + 4, nod.z * .6f);
@@ -382,7 +388,7 @@ public partial class Fighter : MonoBehaviour
     const float Tucked = 0; float tuck;          // degrees her face is down in the guard; a little of the recording comes on top
     protected Pose Stance => Boxes ? Poses.Boxer : Resting;
     /// <summary>Whose feet show where she stands when she steps or lands: Lin stands a little wider and shorter than the rest.</summary>
-    protected Pose Feet => Boxes ? Poses.Boxer : Poses.Guard;
+    protected virtual Pose Feet => Boxes ? Poses.Boxer : Poses.Guard;
     /// <summary>The stance of this body, and the same one lower down; it breathes between the two.</summary>
     protected virtual Pose Resting => Poses.Guard; protected virtual Pose Sunken => Poses.Sink; protected virtual Pose Winning => Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_);
     /// <summary>What this body does with its arms over a walk or a run.</summary>
@@ -434,7 +440,7 @@ public partial class Fighter : MonoBehaviour
         }
         else if (Alive && current == "idle") goal = Still is { } still ? still : Boxes ? Poses.Bounce(beat + home, goal_) : Pose.Mix(Resting, Sunken, .5f + .5f * Mathf.Sin(beat * 7.2f + home * 2), goal_);
         else if (current == "block") { goal = Shelter; speed = ShelterSpeed; if (goal == Poses.Dome) goal = Circle(goal); }
-        else if (current == "win") { goal = poser.Blade != null ? Upright(Winning, dt) : Winning; speed = 9; }
+        else if (current == "win") { goal = poser.Blade != null || poser.Spirit != null ? Upright(Winning, dt) : Winning; speed = 9; }
         if (Guarded > 0 && goal != null && Alive && stun <= 0 && current == "idle") goal = Overlay(goal, Poses.ShieldBlock, Guarded, true);
         if (Alive && !flying && gave < Settles && hurting >= .13f) speed *= Mathf.Lerp(.2f, 1, gave / Settles);          // down again: the arms are still high and sink with the knees
         if (goal != null && dt > 0) pose = Pose.Mix(pose, goal, 1 - Mathf.Exp(-speed * dt));          // paused, the step is nothing: no new pose for it
@@ -443,7 +449,7 @@ public partial class Fighter : MonoBehaviour
         if (posed <= 0) { pose = Stance; hips.position += Vector3.up * lift + Shift; return; }
         hips.position += Shift;
         var shown = blow == null && current == "idle" && !Skims ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give); poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift);
-        if (blow == null || poser.Blade != null) return;          // a blade is long enough, and it would grow with the hand
+        if (blow == null || poser.Blade != null || poser.Spirit != null) return;          // a blade is long enough, and it would grow with the hand
         // The hitting hand or foot comes towards us: it grows, and the limb gets longer than it is.
         Throw(blow, out float out_); out_ *= strike.heavy ? 1 : .75f; if (out_ <= .01f || blow.part is Blow.Part.LeadKnee or Blow.Part.RearKnee) return;
         bool foot = blow.part is Blow.Part.LeadFoot or Blow.Part.RearFoot; var end = body.GetBoneTransform(Bone(move));
@@ -549,17 +555,21 @@ public partial class Fighter : MonoBehaviour
     void Wear(Vector4 stand, Vector4 tone)
     {
         if (own == null) Copy();
-        foreach (var m in own) { m.SetVector(StandAt, stand); m.SetFloat(Gone, gone); m.SetVector(KeyWay, light_); m.SetVector(KeyColour, tone); m.SetVector(DropTo, drop_); }
+        Dress(own, stand, gone, light_, tone, drop_);
     }
+    /// <summary>Where a body stands and how it is lit, for the materials it wears.</summary>
+    public static void Dress(Material[] own, Vector4 stand, float gone, Vector4 way, Vector4 tone, Vector4 drop) { foreach (var m in own) { m.SetVector(StandAt, stand); m.SetFloat(Gone, gone); m.SetVector(KeyWay, way); m.SetVector(KeyColour, tone); m.SetVector(DropTo, drop); } }
 
     /// <summary>At the first picture, when the body wears what it will wear (Arena.Of). One copy of each material for this body. The outline pass of a material without a line
     /// throws every pixel away (Toon.shader, clip): switched off it is one draw less for each, and the picture is the same. The eight parts of a face have none.</summary>
-    void Copy()
+    void Copy() => own = Copies(skins, out first);
+    /// <summary>The same for any body. The caller destroys the copies; worn: what each part wore before.</summary>
+    public static Material[] Copies(Renderer[] skins, out Material[][] worn_)
     {
-        var made = new Dictionary<Material, Material>(); first = new Material[skins.Length][];
+        var made = new Dictionary<Material, Material>(); worn_ = new Material[skins.Length][];
         for (int i = 0; i < skins.Length; i++)
         {
-            var worn = first[i] = skins[i].sharedMaterials; var mine = new Material[worn.Length];
+            var worn = worn_[i] = skins[i].sharedMaterials; var mine = new Material[worn.Length];
             for (int k = 0; k < worn.Length; k++)
             {
                 if (!worn[k]) continue;
@@ -572,7 +582,7 @@ public partial class Fighter : MonoBehaviour
             }
             skins[i].sharedMaterials = mine;
         }
-        own = new Material[made.Count]; made.Values.CopyTo(own, 0);
+        var own = new Material[made.Count]; made.Values.CopyTo(own, 0); return own;
     }
 
     static readonly int Fist0 = Shader.PropertyToID("_Fist0"), Fist1 = Shader.PropertyToID("_Fist1");
@@ -590,7 +600,7 @@ public partial class Fighter : MonoBehaviour
     {
         using (PosePart.Auto()) { Flip(); Settle(); Present(); }
         using (GroundPart.Auto()) { Sink(); Lay(); Recoil(); Stand(); }
-        using (JointPart.Auto()) joints.Fit(); hers?.Keep(); poser.Blade?.Keep();
+        using (JointPart.Auto()) joints.Fit(); hers?.Keep(); poser.Blade?.Keep(); poser.Spirit?.Keep(Right);
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : (shudder -= Time.deltaTime) > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * .1f * shudder : 0;
@@ -600,8 +610,8 @@ public partial class Fighter : MonoBehaviour
         Wear(new Vector4(Drawn.x, Drawn.z, shake, stretch), tone);
         LightPart.End();
         using (BurnPart.Auto()) { Burn(); Smart(); Drips(); }
-        if (echo) { echo = false; if (!SlashDraw.Owns(this)) Fx.Echo(this, Tone, strike.weight); }
-        if (smear) { smear = false; if (!SlashDraw.Owns(this)) Fx.Trail(this, Tone, strike.weight); }
+        if (echo) { echo = false; if (!SlashDraw.Bare(this)) Fx.Echo(this, Tone, strike.weight); }
+        if (smear) { smear = false; if (!SlashDraw.Bare(this)) Fx.Trail(this, Tone, strike.weight); }
         if (!cut || move == null || (Keys(move) ?? (move.end > 0 ? Poses.Find(strike.pose) : null)) is not { } b) return;          // a cut recording takes the fire of the pose that stands in for it
         cut = false;                                  // the thrown pose stands since this picture
         if (Shines(Limb(move))) return;          // light of her own instead of fire (HolyHand.cs)
@@ -674,7 +684,7 @@ public partial class Fighter : MonoBehaviour
         if (s.flow && target) Fx.Dust(transform.position, Aim * -1.2f, 4);
         current = null;
         Play(s.name, .05f, Mathf.Max(clock, .0001f));
-        if (s.heavy && !Carries(s) && !SlashDraw.Owns(this)) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);
+        if (s.heavy && !Carries(s) && !SlashDraw.Bare(this)) Fx.Charge(Limb(m), m.impact - clock, s.weight, Tone);
     }
 
     /// <summary>This blow is a leap: crouch, away over the others, a dive onto the place. Glide says how fast the body travels over the floor then; u: share of the wind-up.</summary>
@@ -1194,7 +1204,7 @@ public partial class Fighter : MonoBehaviour
     {
         bool now = transform.forward.x < (left ? .15f : -.15f);          // running straight up or down keeps its side
         if (now == left) return;
-        left = now; poser.East = !now; if (Runs) { pose = pose?.Flipped(); runner.Flip(); } else if (poser.Blade != null) { pose = pose?.Crossed(); start = start?.Crossed(); } footwork.Flip(); flipped = Time.frameCount; body.SetBool("Mirror", now); body.SetBool("Swap", !now);
+        left = now; poser.East = !now; if (Runs) { var was_ = pose; pose = pose?.Flipped(); if (poser.Spirit != null) pose = pose?.Armed(was_); runner.Flip(); } else if (poser.Blade != null) { pose = pose?.Crossed(); start = start?.Crossed(); } footwork.Flip(); flipped = Time.frameCount; body.SetBool("Mirror", now); body.SetBool("Swap", !now);
         if (started == Time.frameCount) return;       // a move that begins in this frame takes the new side by itself
         var s = body.IsInTransition(0) ? body.GetNextAnimatorStateInfo(0) : body.GetCurrentAnimatorStateInfo(0);
         body.Play(s.fullPathHash, 0, s.normalizedTime);

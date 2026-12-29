@@ -1,9 +1,5 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/UI/Resources/Cards/lielle/portrait.png.meta
-guid: ae31ca136de84b55b28e943c83306a01
-========
 guid: 9866f110e75d42e7bb1470e335e267b8
->>>>>>>> main:Assets/UI/Resources/Cards/celeste/still.png.meta
 TextureImporter:
   serializedVersion: 13
   mipmaps:

@@ -16,7 +16,7 @@ public enum Cue
 public static class Cues
 {
     /// <summary>The switch for the ten sounds the owner has not heard yet (Design/sounds-list.md, "New in 1.26"). Off: these moments are silent. true: they sound like the others.</summary>
-    public static bool TenNew = false;
+    public static bool TenNew = true;
     public static bool Silent(Cue cue) => !TenNew && cue is (Cue.LielleBlade or Cue.LielleDash or Cue.LiellePierce or Cue.LielleGone or Cue.LielleFall or Cue.GiantFalls or Cue.Defeat or Cue.Reward or Cue.LevelUp or Cue.Joined);
 
     /// <summary>variants: how many recordings are wanted; level: decibels against the loudest, 0; gap: seconds until the same one may come again; rank: 0 gives way first, 3 last; spread: how far the height may differ from one time to the next.</summary>
@@ -32,8 +32,18 @@ public static class Cues
         new(Cue.Critical, 3, -8, .14f, 1, .04f, .40f), new(Cue.Block, 3, -10, .12f, 1, .05f, .35f), new(Cue.Evade, 4, -13, .15f, 0, .06f, .35f), new(Cue.HeroFalls, 1, -5, .50f, 3, 0, 1.2f),
         new(Cue.FoeHit, 5, -12, .10f, 0, .06f, .35f), new(Cue.FoeShot, 3, -14, .20f, 0, .05f, .40f), new(Cue.FoeShotHit, 3, -12, .15f, 0, .05f, .35f), new(Cue.GiantHit, 3, -6, .20f, 2, .04f, .80f), new(Cue.FoeFalls, 4, -9, .15f, 1, .06f, 1.0f), new(Cue.GiantFalls, 1, -3, .50f, 3, 0, 2.0f),
         new(Cue.CrushRise, 1, -5, .50f, 3, 0, 2.6f), new(Cue.CrushStopped, 2, -2, .30f, 3, 0, 1.2f), new(Cue.CrushLands, 2, 0, .30f, 3, 0, 1.6f),
-        new(Cue.Victory, 1, -5, 1, 3, 0, 3.5f), new(Cue.Defeat, 1, -7, 1, 3, 0, 3.5f), new(Cue.Press, 3, -18, .05f, 1, .02f, .10f), new(Cue.Reward, 2, -10, .20f, 2, 0, 1.2f), new(Cue.LevelUp, 1, -8, .30f, 2, 0, 1.6f), new(Cue.Joined, 1, -5, .50f, 3, 0, 2.6f)
+        new(Cue.Victory, 1, -5, 1, 3, 0, 3.5f), new(Cue.Defeat, 1, -7, 1, 3, 0, 3.5f), new(Cue.Press, 3, -15, .05f, 1, .02f, .10f), new(Cue.Reward, 2, -10, .20f, 2, 0, 1.2f), new(Cue.LevelUp, 1, -8, .30f, 2, 0, 1.6f), new(Cue.Joined, 1, -5, .50f, 3, 0, 2.6f)
     };
+
+    /// <summary>Sounds at once: few, so that each one is heard clearly.</summary>
+    public const int Most = 6;
+    /// <summary>A small sound that comes again and again gets quieter: 2 dB for each time it has just been heard, 6 dB at most. heat: how often lately, kept from one time to the next; since: seconds since the last one. Returns the loudness, 0..1. What has rank 2 or 3 is always heard in full.</summary>
+    public static float Again(int rank, float since, ref float heat)
+    {
+        heat *= Mathf.Exp(-Mathf.Max(0, since) / .7f); float less = rank > 1 ? 0 : Mathf.Min(3, heat) * 2; heat += 1; return Mathf.Pow(10, -less / 20);
+    }
+    /// <summary>While one of the great sounds (rank 3) plays, the small ones and the surroundings step back to this loudness, so that it stands out.</summary>
+    public const float Under = .6f;
 
     /// <summary>What a landed blow sounds like. None: whoever struck has made its sound already, or it is silent like burn, poison and bleed.</summary>
     public static Cue? Of(Fighter who, Fighter by, in Fighter.Strike s)
@@ -63,5 +73,31 @@ public static class Cues
             float loud = 0; for (int c = 0; c < channels; c++) loud = Mathf.Max(loud, Mathf.Abs(data[i + c]));
             held = Mathf.Max(loud, held * back); if (held <= Limit) continue; float less = Limit / held; for (int c = 0; c < channels; c++) data[i + c] *= less;
         }
+    }
+}
+
+/// <summary>The surroundings: which soft loops play where and how loud. The loops are made by Tools/surroundings.py; Surroundings.cs plays them.</summary>
+public static class Beds
+{
+    public enum Place { Home, Talk, Fight }
+    public static readonly string[] Names = { "Wind", "Birds", "Night", "Rain", "Storm", "Snow", "Brazier", "Court", "Lantern" };
+    //                                   wind, birds, night, rain, storm, snow, brazier, court, lantern
+    static readonly float[][] weathers =
+    {
+        new[] { .7f, .9f, 0, 0, 0, 0, .8f, 0, 0 },          // evening
+        new[] { .25f, 0, 0, .8f, 0, 0, .4f, 0, 0 },         // rain
+        new[] { .3f, 0, 0, 0, .9f, 0, .3f, 0, 0 },          // thunder
+        new[] { 0, 0, 0, 0, 0, 1f, .8f, 0, 0 },             // snow
+        new[] { .25f, 0, 1f, 0, 0, 0, 1f, 0, 0 },           // night
+    };
+    static readonly float[] home = { 0, 0, 0, 0, 0, 0, 0, 1f, 0 }, talk = { 0, 0, 0, 0, 0, 0, .5f, 0, 1f };
+    /// <summary>0 to 1 for each loop in Names. weather: as in Weather.Names.</summary>
+    public static float[] Mix(Place place, int weather) => place == Place.Home ? home : place == Place.Talk ? talk : weathers[Mathf.Clamp(weather, 0, weathers.Length - 1)];
+    /// <summary>Where the player is, by the open page. under: what lies behind the other pages (menu, lists, settings): the home screen or the fight, kept from one time to the next.</summary>
+    public static Place Where(string page, ref Place under)
+    {
+        if (page is "title" or "home") under = Place.Home; else if (page is "" or "play" or "pause" or "end") under = Place.Fight;
+        else if (page == "scene") return Place.Talk; else if (page == "result") { under = Place.Home; return Place.Talk; }
+        return under;
     }
 }

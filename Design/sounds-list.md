@@ -33,9 +33,9 @@ All come from the free Sonniss GDC 2024 bundle and are cut, layered and mostly s
 | Enemy: shoots | AIRBrst_Steam Release Short 03_JSE_SG_Mono; HMNBrth_Human, Adult, Female, Yawn 3_UberDuo_INHL |
 | Enemy: a shot lands | ICEMisc_Ice Sizzle_05_MWSFX_SEC; GOREFlsh_Flesh Drops on Floor 03_JSE_GMP; Bluezone_BC0292_alien_tripod_debris_glass_falling_003 |
 
-## New in 1.26, not heard by the owner yet
+## The ten added with Lielle
 
-Clip: `D:/AnimeArt/HeroGacha/sound/listening-clip-lielle-2026-12-29.mp4` (33 s, the ten names and then 11 s of a fight with Lielle). Nobody has judged these by ear. **They are silent in 1.26:** the switch is `Cues.TenNew` in `Assets/Game/Cues.cs`, `false` = silent, `true` = on. The files stay in the game.
+Clip: `D:/AnimeArt/HeroGacha/sound/listening-clip-lielle-2026-12-29.mp4` (33 s, the ten names and then 11 s of a fight with Lielle). The owner approved them on 29 December 2026 ("Sound approve . Go"). **They were silent in 1.26 and play from 1.26.1:** the switch is `Cues.TenNew` in `Assets/Game/Cues.cs`, `true` = on, `false` = silent.
 
 | Moment | Recordings |
 | --- | --- |
@@ -51,6 +51,28 @@ Clip: `D:/AnimeArt/HeroGacha/sound/listening-clip-lielle-2026-12-29.mp4` (33 s, 
 | Menu: a new hero joins | GLASMisc_Reverse Glass Effect_04_MWSFX_GL; GLASTonl_Dark Tone Thrill_07_MWSFX_GL; UBL_Lo-Tech_90_one_shot_atmosphere_C#maj; BELLHand_Metallic Bell_ 22_MWSFX_SEC; Bluezone_BC0294_modern_cinematic_impact_percussion_009 |
 
 The enemy's shot (`FoeShot`) and its hit (`FoeShotHit`) are in the table above and were heard in the fight of the first clip, but not named there.
+
+## Made clearer on 29 December 2026
+
+The owner asked for effects that are "more clear, beautifully". All 38 effects were cut again from the same recordings. Blows are less muffled, the muddy middle is lower, and healing, rewards, a new level, a new hero, victory and defeat now have soft bells that are worked out by the script instead of one slowed hand bell. The owner has not heard the new versions yet. Film with old and new: `D:/AnimeArt/HeroGacha/sound/listening-clip-surroundings-2026-12-29.mp4`.
+
+## The surroundings
+
+Loops and single sounds in `Assets/Sounds/Resources/Surroundings`. Where each is heard: `Design/sound.md`.
+
+| Sound | Recordings |
+| --- | --- |
+| Wind and leaves | Soft Wind Howling, Soft Leaves Rustle (Sonik) |
+| Birds | Spring Afternoon Edge of Mixed Forest, Yellowhammer, Blackcap (Justsoundeffects) |
+| Night | Nighttime Woodlands (Systematic Sound), Cicadas and Crickets (Jake Fielding), Tawny Owls (Justsoundeffects) |
+| Rain | Rain Mixed Forest Dropping on Leaves (Justsoundeffects) |
+| Heavy rain | Rain at Night (Bolt), Rain on Leaves (Justsoundeffects) |
+| Snow wind | Soft Wind Howling (Sonik) |
+| Braziers | Wood Stove crackling (UberDuo), Soft Wind (Sonik) |
+| Temple court | Coniferous Forest Coal Tit (Justsoundeffects), Soft Wind (Sonik) |
+| Court with lanterns | Nighttime Woodlands (Systematic Sound), Cicadas and Crickets (Jake Fielding), Soft Wind (Sonik) |
+| Thunder | Distant Thunder and Rain (Bolt) |
+| Temple bell | no recording, worked out by `Tools/surroundings.py` |
 
 ## Silent on purpose
 
