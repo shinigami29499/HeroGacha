@@ -20,7 +20,7 @@ public class Updates : MonoBehaviour
     const string Stamp = "update checked";            // when the server last answered, in Unix seconds, kept by the phone
     const string Starts = "update starts";            // how often the game was started, up to the one at which the player is asked about notifications
     const int Later = 3;                              // not at the first start: at this one, on a page
-    static Step now; static string fresh = "", trouble = ""; static List<Notes.Note> missed = new(); static long size, loaded; static bool waits, asked; static float next, look;
+    static Step now; static string fresh = "", trouble = ""; static List<Notes.Note> missed = new(); static long size, loaded; static bool waits, asked, preparing; static float next, look;
     static Updates one; static Answer answer; static int heard, awaited; static float since; static bool news;
 
     /// <summary>Where the update stands. The notice is shown for everything but None.</summary>
@@ -57,7 +57,7 @@ public class Updates : MonoBehaviour
     public static string Line => now switch
     {
         Step.Offer => Mega(size) + " MB",
-        Step.Loading => $"{Mega(loaded)} of {Mega(size)} MB",
+        Step.Loading => preparing ? "Preparing update" : $"{Mega(loaded)} of {Mega(size)} MB",
         Step.Ready => asked ? "Allow installs for Afterquiet" : "Ready",
         Step.Failed => trouble switch { "space" => "Not enough space", "invalid" => "The file is damaged", _ => "No connection" },
         _ => "",
@@ -83,7 +83,7 @@ public class Updates : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Begin()
     {
-        now = Step.None; fresh = trouble = ""; missed = new(); size = loaded = 0; waits = asked = news = false; next = look = since = 0; answer = Answer.NotYet; heard = awaited = 0; one = null;          // the editor keeps them from the last run
+        now = Step.None; fresh = trouble = ""; missed = new(); size = loaded = 0; waits = asked = news = preparing = false; next = look = since = 0; answer = Answer.NotYet; heard = awaited = 0; one = null;          // the editor keeps them from the last run
         if (Application.platform != RuntimePlatform.Android && !Application.isEditor) return;
         var go = new GameObject("Updates"); DontDestroyOnLoad(go); one = go.AddComponent<Updates>();
         PlayerPrefs.SetInt(Starts, Mathf.Min(PlayerPrefs.GetInt(Starts, 0) + 1, Later + 1)); PlayerPrefs.Save();
@@ -145,7 +145,7 @@ public class Updates : MonoBehaviour
     static void Install() => Java.CallStatic("install", Screen);
     static void Read(bool anew)
     {
-        var before = now; now = (Step)Java.CallStatic<int>("step"); if (now == Step.Loading) loaded = Java.CallStatic<long>("loaded"); if (now == before && !anew) return;
+        var before = now; now = (Step)Java.CallStatic<int>("step"); if (now == Step.Loading) { loaded = Java.CallStatic<long>("loaded"); size = Java.CallStatic<long>("size"); preparing = Java.CallStatic<bool>("preparing"); } if (now == before && !anew) return;          // the size changes if the small update gives way to the whole file
         fresh = Plain(Java.CallStatic<string>("name")); missed = Notes.Read(Java.CallStatic<string>("news")); size = Java.CallStatic<long>("size"); trouble = Java.CallStatic<string>("trouble");
     }
 #else

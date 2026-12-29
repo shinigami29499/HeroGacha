@@ -32,15 +32,14 @@ public partial class Hud
     /// <summary>The way back, who is tried, and the dummies. On narrow glass the dummies stand in a second row.</summary>
     void YardTop(List<Playground.Act> all, Job tried, bool plain)
     {
-        var head = Box(play, Corner, 0, 0, 1280, 2 * Finger, Corner); var back = At(head, 40, 28, 118, 64); places["playback"] = back; Flat(back, Ink).Cut(12); Sign(At(back, 40, 13, 38, 38), "back", White);
-        var way = At(back, -40, -28, 184, Finger); places["playbackarea"] = way; OnTap(Flat(way, Clear), Quit); float x = 188;
+        var head = Box(play, Corner, EdgeL - 40, 20 - EdgeT, 1280, 2 * Finger, Corner); BackOn(play, "playback", "", Quit); float x = 202;
         foreach (var job in Everybody())
         {
             var cell = At(head, x, 0, Finger, Finger); x += Finger; places["play" + job] = cell; var j = job; bool mine = !plain && job == tried; OnTap(Flat(cell, Clear), () => { if (j != Playground.Who || Playground.Plain) Try(j); });
-            var f = At(cell, (Finger - 92) / 2, 20, 92, 92); Flat(f, mine ? Fire : Color.white).Cut(10); Draw(At(f, 5, 5, 82, 82), Head(Kit.Of(job)), mine ? Color.white : new Color(.7f, .7f, .72f)).Round(8);
+            var f = At(cell, (Finger - 92) / 2, 20, 92, 92); Flat(f, mine ? Fire : Color.white).Capsule(46); Draw(At(f, 5, 5, 82, 82), Head(Kit.Of(job)), mine ? Color.white : new Color(.7f, .7f, .72f)).Capsule(41);
         }
         var common = At(head, x, 0, Finger, Finger); x += Finger; places["playcommon"] = common; OnTap(Flat(common, Clear), () => { if (!Playground.Plain) Plainly(); });
-        var tile = At(common, (Finger - 104) / 2, 14, 104, 104); Flat(tile, plain ? Fire : Color.white).Cut(10); Flat(At(tile, 5, 5, 94, 94), plain ? Ink : Color.white).Cut(8); var ink = plain ? Color.white : Ink;
+        var tile = At(common, (Finger - 104) / 2, 14, 104, 104); Flat(tile, plain ? Fire : Color.white).Round(26); var ink = plain ? Color.white : Ink;
         Flat(At(tile, 42, 12, 20, 20), ink).Capsule(10); Flat(At(tile, 36, 35, 32, 30), ink).Round(8); Word(At(tile, 0, 70, 104, 30), "Everyone", (int)Mathf.Min(20, 20 * 98 / Wide("Everyone", 20)), ink, TextAnchor.MiddleCenter, true, false);
 
         var dummies = all.FindAll(a => a.group == Playground.Group.Dummies); float edge = PageH * Screen.width / Screen.height - Aside - PanelW, need = dummies.Count * Finger + 16;
@@ -49,8 +48,8 @@ public partial class Hud
         for (int i = 0; i < dummies.Count; i++)
         {
             var a = dummies[i]; var cell = At(head, left + i * Finger + (i >= 3 ? 16 : 0), top, Finger, Finger); places["act:" + a.name] = cell; OnTap(Flat(cell, Clear), () => a.run?.Invoke());
-            var r = At(cell, 0, 42, Finger, 80); var plate = Flat(At(r, 0, 0, Finger, 80), Color.white); Flat(At(r, 0, 0, Finger, 80), Hair).Line(1.5f);
-            float size = a.name == "Stand still" || a.name == "Fight back" ? 27 : 34; var word = Word(At(r, 0, 0, Finger, 80), a.Label, (int)Mathf.Min(size, size * (Finger - 14) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
+            var r = At(cell, 4, 46, Finger - 8, 72); var plate = Flat(At(r, 0, 0, Finger - 8, 72), Color.white).Capsule(36);
+            float size = a.name == "Stand still" || a.name == "Fight back" ? 27 : 34; var word = Word(At(r, 0, 0, Finger - 8, 72), a.Label, (int)Mathf.Min(size, size * (Finger - 38) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, word = word, on = a.on, can = a.can, chosen = Fire });
         }
     }
@@ -59,8 +58,8 @@ public partial class Hud
     void YardBoard(List<Playground.Act> all, Kit k, bool plain)
     {
         var side = Box(play, new Vector2(1, .5f), -Aside, 0, PanelW, PanelH, new Vector2(1, .5f)); places["playpanel"] = side;          // no scaling: the pages are always PageH units high, and just after the scene loads their height is not yet set
-        var sheet = Flat(At(side, 0, 0, PanelW, PanelH), A(Paper, .96f)).Round(14); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
-        Flat(At(side, Margin, 8, Across, 54), Ink).Round(10); Word(At(side, 36, 8, Across - 48, 54), plain ? "Everyone  ·  Shared moves" : k.hero + "  ·  " + k.Name, 32, Color.white, thick: true, dark: false);
+        var sheet = Flat(At(side, 0, 0, PanelW, PanelH), A(Paper, .96f)).Round(28); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
+        Word(At(side, 36, 8, Across - 48, 54), plain ? "Everyone  ·  Shared moves" : k.hero + "  ·  " + k.Name, 32, Ink, thick: true, dark: false);
         var acts = all.FindAll(a => a.group != Playground.Group.Dummies); var tabs = new List<string>(); foreach (var a in acts) if (!tabs.Contains(a.tab)) tabs.Add(a.tab); if (!tabs.Contains(playTab)) playTab = tabs[0];
         lists_.Clear(); mute.Clear(); float wide = Across / tabs.Count;
         for (int i = 0; i < tabs.Count; i++)
@@ -84,7 +83,7 @@ public partial class Hud
         for (int i = 0; i < keys.Count; i++)
         {
             var (name, text, act, on, says) = keys[i]; var cell = At(side, Margin + i * w, FootY, w, Finger); places[name] = cell; OnTap(Flat(cell, Clear), act);
-            var r = At(cell, 4, 44, w - 8, 68); var plate = Flat(r, Plate).Cut(12); var bar = Flat(At(r, (w - 8) / 2 - 40, 60, 80, 4), Fire); bar.enabled = false;
+            var r = At(cell, 4, 44, w - 8, 68); var plate = Flat(r, Plate).Capsule(34); var bar = Flat(At(r, (w - 8) / 2 - 40, 60, 80, 4), Fire); bar.enabled = false;
             var word = Word(At(r, 0, 0, w - 8, 66), text, (int)Mathf.Min(25, 25 * (w - 24) / Wide(text, 25)), Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, bar = bar, word = word, on = on, says = says });
         }
@@ -115,7 +114,7 @@ public partial class Hud
     /// <summary>One move or skill: its picture, its name, its line and the play button.</summary>
     void MoveRow(RectTransform list, float y, Playground.Act a, Kit k, string board)
     {
-        var r = At(list, 0, y, PanelW, RowH); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, RowH - 8), Color.white).Cut(12); var bar = Flat(At(r, Margin, 18, 7, RowH - 36), Fire); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
+        var r = At(list, 0, y, PanelW, RowH); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, RowH - 8), Color.white).Round(20); var bar = Flat(At(r, Margin + 6, 24, 6, RowH - 48), Fire).Capsule(3); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
         var tile = At(r, 28, (RowH - 92) / 2, 92, 92);
         if (a.skill >= 0) { var s = k.skills[a.skill]; lamp.picture = Draw(tile, null, new Rect(0, 0, 1, 1), Color.white).Cut(10); Late("play", lamp.picture, k, "skill" + a.skill, () => OldSkill(s, 1)); }
         else { Flat(tile, Ink).Cut(10); string sign = MoveSigns.GetValueOrDefault(a.name, "fist"); var mark = Sign(At(tile, 17, 17, 58, 58), sign == "star" ? "supporter" : sign, White); if (sign == "star") mark.part = Star; }

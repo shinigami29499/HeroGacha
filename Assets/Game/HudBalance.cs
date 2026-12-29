@@ -8,7 +8,7 @@ public partial class Hud
 
     void Balance_()
     {
-        var r = Box(fight, new Vector2(.5f, 1), 0, -28, BalanceW, BalanceH, new Vector2(.5f, 1)); places["balance"] = r; Flat(At(r, -4, -4, BalanceW + 8, BalanceH + 8), A(Night, .66f)).Cut(6);
+        var r = Box(fight, new Vector2(.5f, 1), 0, -41, BalanceW, BalanceH, new Vector2(.5f, 1)); places["balance"] = r; Flat(At(r, -4, -4, BalanceW + 8, BalanceH + 8), A(Night, .66f)).Cut(6);
         Shaded(Flat(At(r, 0, 0, BalanceW, BalanceH), White), Hostile).Cut(4); ours = Shaded(Flat(At(r, 0, 0, BalanceW, BalanceH), White), Healthy).Cut(4);
         meet = At(r, 0, -7, 6, BalanceH + 14); Flat(meet, White).Cut(3);          // the place alone tells it too, for whoever cannot tell green from red
     }

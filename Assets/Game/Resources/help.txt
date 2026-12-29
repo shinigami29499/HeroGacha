@@ -14,7 +14,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - Heroes still standing [heal:heal] 25% health.
 - They go back to their columns.
 - You get [n:@roundcoins] coins, and keep them if you lose later.
-! Tap Team in the pause menu to change their columns.
+! Tap Heroes in the pause menu to change their columns.
 
 # classes Classes
 & Range, Hits first, Moves | Has
@@ -49,7 +49,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Goes for your heroes who fight from afar.
 = Among those, takes the one with the least health first.
 = Goes for a knight only when nobody else is left.
-= Appears from chapter 2.
+= Appears from chapter [n:@secondfight].
 - [safe:Invulnerable] while it dashes.
 ! Put a warrior in column 2 to guard your healer.
 
@@ -60,7 +60,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs
 = An enemy that throws stars.
 = Keeps away from your heroes.
-= Appears from chapter 2.
+= Appears from chapter [n:@secondfight].
 - Throws stars, see Shots.
 ! Nothing special
 
@@ -71,7 +71,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: runs
 = Stands in front and is harder to bring down.
 = Your heroes go for a knight nearby first.
-= Appears from chapter 2.
+= Appears from chapter [n:@secondfight].
 - Can [block:block] light blows, see Defense.
 ! Nothing special
 
@@ -94,6 +94,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = A hero with no health falls.
 - [heal:Heal] and the end of a round give it back.
 - Each level adds [n:@gain%].
+- Each star adds [n:@stargain%].
 ! Nothing special
 ### Warrior | Warrior
 ~ [n:@health] health.
@@ -108,6 +109,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - [atkup:Attack up] raises it.
 - [atkdown:Attack down] lowers it.
 - Each level adds [n:@gain%].
+- Each star adds [n:@stargain%].
 ! Nothing special
 ### Warrior | Warrior
 ~ Medium.

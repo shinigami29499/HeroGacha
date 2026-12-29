@@ -1,52 +1,52 @@
 # Story mode: the chapters and their order
 
-A plan for us. The game reads none of this file. The titles and lines the player reads are in [Teams/story.md](../../Teams/story.md), "Story mode: what the screen shows".
+A plan for us. The game reads none of this file. The words the player reads stand in `Assets/Game/Resources/chapters.txt` (the pages) and `scenes.txt` (what is said).
 
-Owner, 28 December 2026, ordering the whole interface: "add all ui like that, except game mode current have story mode". Read as: **Story is the only game mode.**
+**Newest, 29 December 2026** (owner): story mode follows the order of time. It begins 100 years ago, when the first human awakens; **the owner drafts that part, and nothing of it is written before the draft is here.** The night of Lin's village, 50 years ago, is a chapter in the middle. The creation of the world is no longer the beginning. It stands on the world page, and Celestia tells it on the road.
 
 ## What is planned
 
-Eight chapters, in this order. Every one of them already has its full text in [WORLD.md](WORLD.md), so nothing new has to be written for a chapter to be read.
-
-| Order | Part | Chapter | From the owner's words | Its full text in `WORLD.md` |
+| Read as | Fight | Part | Chapter | When |
 | --- | --- | --- | --- | --- |
-| 1 | The Legend | When the World Was New | "gods create the world. It was peace and beutiful" | "The world", paragraph 1 |
-| 2 | The Legend | The Fall of the Gods | "a human, corupted by darkness challenge gods of creation" | paragraph 2 |
-| 3 | The Legend | The Long Quiet | "the wwolrd gona quiet ever since" | paragraph 3 |
-| 4 | The Awakening | The First Awakening | "first human ever awoken magic after milinet", the prophecy | paragraph 4 |
-| 5 | The Awakening | A World in Chaos | "more and more ppl get power. The world fall into chaos" | paragraph 5 |
-| 6 | Heroes | Lin | the owner's lines on Lin | "Heroes, the long version", Lin |
-| 7 | Heroes | Lielle | the owner's lines on Lielle | Lielle |
-| 8 | Heroes | Celestia | the owner's lines on Celestia | Celestia |
+| 1, 2, 3 | none | A Hundred Years Ago | Not Yet Told, three places | 100 years ago; the owner's draft |
+| 4 | 1 | Fifty Years Ago | The Night of the Ember | one evening, one night, one morning |
+| 5 | 2 | The Old Road | The First Lantern | today |
+| 6 | 3 | The Old Road | The Lost Traveller | today |
+| 7 | 4 | The Old Road | The Eldest | today |
+| 8 | 5 | The Old Road | A World in Chaos | today |
+| 9 | 6 | The Way Home | The Warm Sun (Lin) | today, in Lin's village |
+| 10 | 7 | The Way Home | Still Water (Lielle) | today |
+| 11 | 8 | The Way Home | The Golden Child (Celestia) | today, in Celestia's temple |
 
-- The order of chapters 1 to 5 is the order the owner told them in. The break between the two parts is the owner's "Time skip".
-- The heroes stand in the order the owner told them: Lin, Lielle, Celestia.
-- What we filled in ourselves, each point with what changes if the owner says no: [OURS.md](OURS.md).
-- **Not told yet:** what happens after chapter 8. That belongs to the owner.
+- **The waiting places hold nothing back.** They have a number, a title and a line, but no page, no scene and no fight. A new player begins with chapter 4. In `chapters.txt` they carry the mark `~ pending`.
+- **Three is only a place holder.** If the owner's draft needs more or fewer, the places change and the numbers move along. The fights and everything a player has won count by the fight's own number, so nothing is lost.
+- **When the draft is here,** read these again, because they already speak of that time: the last two paragraphs of "The world", the first paragraph of "Orisande", and the title of the part.
+- What we filled in ourselves: [OURS.md](OURS.md). What does not hold yet: [HOLES.md](HOLES.md).
+- **Not told yet:** what happens after chapter 11. That belongs to the owner.
 
 ## How a chapter runs
 
-The player reads the chapter, the heroes speak, and one line says who the enemy is. Then comes the fight, and after a win they speak again and one last line leads on. The spoken words are in `Assets/Game/Resources/scenes.txt`. The three heroes speak in every scene they belong to, whoever stands in the player's team.
+The player reads the chapter, the heroes speak, and one line says who the enemy is. Then comes the fight, and after a win they speak again and one last line leads on. Whoever stands in the player's team, the scenes stay the same. Only in the first fight there is no team: Lin stands alone.
 
 ### How a scene plays
 
-The heroes stand before the temple court as large figures. Lin always stands at the left and Celestia always at the right, turned towards each other. Lielle stands at the right too, a step behind Celestia, until chapter 7, where she steps in front of her on "Stay behind me" and remains there. Whoever speaks is bright and the others are dimmed; her name and her line stand at the bottom, one line at a time. A tap anywhere shows the next line, and nothing moves on by itself. A tap while a line is still appearing shows the whole of it first. "Skip" is there from the first line to the last and ends only this scene: it goes on to the fight, or to the result. The "!" line stands alone before the fight, and the ">" line alone at the end. After a lost fight nobody speaks, and a chapter that was won lets the player see its scenes again.
+The heroes stand in the place of the chapter as large figures, and **only those who speak in this chapter are there**. So in the night of the ember Lin stands alone. On the old road Lin always stands at the left and Celestia always at the right, turned towards each other, and in the first scene with the lantern (fight 2) Lin only comes in with her first words. Lielle stands at the right too, a step behind Celestia, until the chapter Still Water (fight 7), where she steps in front of her on "Stay behind me" and remains there. Whoever speaks is bright and the others are dimmed; her name and her line stand at the bottom, one line at a time. A tap anywhere shows the next line, and nothing moves on by itself. A tap while a line is still appearing shows the whole of it first. "Skip" is there from the first line to the last and ends only this scene: it goes on to the fight, or to the result. The lines with "!" and ">" are said by nobody, and the line stands alone. Between two spoken lines the heroes stay where they are and only their light goes out; before the first and after the last spoken line nobody is there. In the night of the ember there are several of them between the spoken lines. The last one of a scene leads into the fight or to the next chapter. After a lost fight nobody speaks, and a chapter that was won lets the player see its scenes again.
 
 ### The chapters
 
-The legend is the tale Celestia tells at each court of the old road, so the page the player reads and the scene that follows belong together. The arena is always a temple court with lanterns, which is why every chapter takes place in one. No scene names an hour or a weather, because the player chooses those.
+The arena is a temple court with lanterns. No scene on the road names an hour or a weather, because the player chooses those. The night of the ember is the exception: it is a village street at night, with a fire, and it needs its own place behind Lin.
 
-| | What happens | What the player learns | The enemy, and why they fight |
+| Fight | What happens | What the player learns | The enemy, and why they fight |
 | --- | --- | --- | --- |
-| 1 | Lin stops Celestia from lighting a lantern with a nest in it, and goes along "to the next one" | The world was once bright, and Celestia wants to light its way back | The Unquiet, who want to put out the light of magic |
-| 2 | Celestia asks why Lin fights so far from her | The gods fell. Lin fears her own fire | They followed the first lantern, led by their first giant |
-| 3 | Lielle joins, "lost", with clean shoes | The quiet was gentle, but this silence is not. Lielle was paid, and the name is Celestia | They were waiting, as if someone had shown them the way |
-| 4 | At the court of the first awakening Lielle saves Celestia, and is not pleased with herself | Whoever awakens is alone. Lin was, and Celestia means to change that | **The Eldest,** the first of them, still standing where it woke. One light got away from it, and it lets no other go |
+| 1 | An ember gives Lin its whole blessing at once. Her teacher is dead, the house is gone, and she stands alone between the Unquiet and the last houses. In the morning the village is broken, and those she saved turn their backs | Where Lin comes from, and what she believes she has done. A small girl waves, and Lin does not see it | The Unquiet, who have seen the light. Her ultimate is full from the start, which is the ember's gift. **Lin fights alone here** (Fight lead, `claude/lin-alone`) |
+| 2 | Fifty years later. Lin stops Celestia from lighting a lantern with a nest in it, and goes along "to the next one" | Lin does not grow older. The world was once bright. Lin fears her own fire, and Celestia feels only that it is warm | They know what the priestess came to light, and bring their first giant |
+| 3 | Lielle joins, "lost", with clean shoes | The gods fell, and it was quiet, but this silence is another one. Lielle was paid, and the name is Celestia | They were waiting, as if someone had shown them the way |
+| 4 | At a gate that no light has ever passed, Lielle saves Celestia, and is not pleased with herself | Whoever goes first goes alone, unless all go first | **The Eldest,** the oldest of them |
 | 5 | They hold a gate so that hundreds of frightened people can flee | What the chaos looks like, and that Lielle stays although she could leave | They hunt the newly awakened |
-| 6 | Lin protects the village that sent her away, with Celestia at her side | What Lin's fire did, and that she can let someone stand close | They want the old fire in the ashes of her house |
+| 6 | Lin comes back to the village and protects it, with Celestia at her side | The girl who waved is an old woman now, and has lit a lamp every night. She saw that the Unquiet broke the village, and she lives because Lin stood there alone | They want the old fire in the ashes of her house |
 | 7 | Lielle tells Celestia that she was paid for her life, and protects her "today" | Celestia knew, and trusts her. Lielle herself does not know what she will do | They take Lielle for one of their own |
-| 8 | The seven lanterns have gone dark. Celestia doubts herself, Lin gives her own fire and tells her to look up, and all eight burn | What Celestia's hope costs her. The colours of the old world begin to return | **The Lantern Eater,** which has swallowed the seven lights. They glow inside it, and it wants the last |
+| 8 | The six lanterns have gone dark. Celestia doubts herself, Lin gives her own fire and tells her to look up, and all seven burn | What Celestia's hope costs her. The colours of the old world begin to return | **The Lantern Eater,** which has swallowed the six lights and wants the last |
 
-The Eldest and the Lantern Eater need no new rule: each is the giant that already comes in the fifth and last round. The glowing cracks in its dark body are the swallowed lights in chapter 8. A name over its health bar would be enough to make it more than one of a crowd.
+The rules of the eight fights are the ones the game already has, in the same order (`Design/CHAPTERS.md`); the story was written to them. The Lantern Eater swallows at most six lights there, and six are gone here.
 
-Lielle's betrayal is left as a choice. She comes close to it in chapters 3, 6 and 7 and has neither done it nor given it up at the end of chapter 8, so the owner can still take her either way.
+Lielle's betrayal is left as a choice. She comes close to it in the fights 3, 6 and 7 and has neither done it nor given it up at the end, so the owner can still take her either way.
