@@ -32,6 +32,15 @@ The audio render is waiting for Interface's Unity turn to end and for the
 memory watch to clear. Main at `e1de17ff` is merged into this branch. The
 render and Unity checks are not complete yet.
 
+The effect pass clarifies the weakest wooden button contact (`Press-1`) and
+brings out the first impact in all three blocks. It uses the same licensed
+source collection, without new downloads, runtime gain changes, or importer
+changes. Against the 1.28 fight bed, the worker measured an improvement of
+4.3 dB for the press and 1.1 to 2.5 dB for the blocks in the 1.2–4 kHz band.
+The four new recordings peak below −1.35 dBTP. The cue check passed again
+after integration. Check the mix again with the round-two stems and listen
+to the press and block in the editor; neither has been heard in the game.
+
 **Where everything is**
 
 | What | Where | State |
