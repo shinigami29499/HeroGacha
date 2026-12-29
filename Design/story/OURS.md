@@ -49,10 +49,20 @@ The owner's own: black is tough, strong and naive and stands in front; white loo
 | 24 | "The same faith" is told as the faith Eva had: that someone will come. The typed word could also mean "fate"; the text holds for both | "Path", the fifth part of the long version | One sentence in each |
 | 25 | People mistake them for each other. Mor never lies, she only lets them believe it | "Heart", the fifth part of the long version | "Heart" is written again |
 | 26 | Eva begins a sentence, and Mor ends it in another way than Eva meant. When one has fallen, the other speaks into a silence | `voices.txt`, the spoken line | The voice lines are written again |
-| 28 | Eva grew up in the spirit realm, and Mor grew up behind her. This is how a child can look as old as Lin today | The fourth part of the long version | Two sentences |
-| 29 | Each carries a piece of the other, and when one falls, the other still holds the colour of the one who is gone. The colours of the weapons are the owner's, the meaning is the coordinator's | The end of the long version | The two sentences are cut back to the colours |
+| 28 | Eva grew up in the spirit realm, and Mor grew up behind her. This is how a child can look as old as Lin today | The fourth part of the long version. It has left the world page, which is full | Two sentences |
+| 29 | Each carries a piece of the other. The colours of the weapons are the owner's, the meaning is the coordinator's | The end of the long version | The two sentences are cut back to the colours |
 | 58 | How one sees that Mor is not finished: she turns to mist at the edges and sometimes forgets her shadow. That she is still forming is the owner's | The fourth part of the long version | One sentence |
-| 59 | Eva has never asked whether she woke up in the snow | The sixth part of the long version | That part goes; nothing else hangs on it |
+| 59 | Eva has never asked whether she woke up in the snow | The eighth part of the long version | That part goes; nothing else hangs on it |
+
+**The true forms** (owner, 29 December 2026, evening: when one dies, the other takes her true form; Mor is a dark wolf, Eva an angel, the spirit of light, with spear and shield or a bow; Mor's skill calls the angel for one blow). Ours is why:
+
+| | Ours | Where | If the owner says no |
+| --- | --- | --- | --- |
+| 79 | Death has no face of its own. Everyone who feared it saw a dark wolf, and only the child did not. This joins the "white spirit" with the wolf | World page, second and fifth part | Three sentences |
+| 80 | Mor is a sister because Eva sees one in her. Without Eva she is the wolf again. It is grief and not anger | The same, and two lines in the fight | Those lines |
+| 81 | The light was in Eva from the beginning. It is what the owner calls her pure soul, and death sat down beside it without knowing | The same | Two sentences |
+| 82 | Eva never remembers being the angel. Mor knows, and has not told her. She does not lie about it, she only answers something else | The same, "Heart", one line in the fight | Three sentences and one line |
+| 83 | People kneel to the wolf and run from the angel | "Heart" | One sentence |
 
 Until the owner's newest word, both were world spirits who had slept through the long quiet (the old 23, 24 and 28).
 

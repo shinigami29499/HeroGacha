@@ -2,7 +2,13 @@
 
 Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", Orca), since 29 December 2026, 12:10, from `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (the Claude app has stopped). Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
 
-## Newest work (29 December 2026, afternoon): story mode follows time
+## Newest work (29 December 2026, evening): Evamor in truth
+
+- The owner's second design: two swords for Eva, a bow for Mor, and a true form for each when the other falls, an angel and a dark wolf (`Design/story/OWNER.md`, the end; the fight lead is in charge of the whole wish).
+- [x] Written and final: the world page "The child in the snow" (1,653 letters, full), "Heart" on the hero page, the long version, and the lines in `voices.txt` with two new moments, `angel` and `volley`. What is ours: `OURS.md`, 79 to 83. What to be careful about: `HOLES.md`, 39 to 44, above all 40 (Kindred).
+- [ ] To go in **together with the fight lead's new rules and not before,** because the game of today has neither the wolf nor the angel, and it still uses the old ultimate lines. The two new moments need the fight lead (`Voice.cs`).
+
+## Story mode (29 December 2026, afternoon): story mode follows time
 
 - The owner: the first chapters begin 100 years ago with the first human who awakens, **and the owner drafts them. Nothing about the first awakening or the first human is written until that draft is here.** The night of Lin's village, 50 years ago, is a chapter in the middle (`Design/story/OWNER.md`, the end).
 - [x] Written and final: `Assets/Game/Resources/chapters.txt` and `scenes.txt`, eleven places, eight of them with a fight. The plan and why it is so: `Design/story/STORYMODE.md`. Lin has not aged since that night (`OURS.md`, 69 to 78; `HOLES.md`, 32 to 38). One paragraph on the world page "The border village" and one sentence on Lin's hero page are new with it. `D:/AnimeArt/HeroGacha/work/story/world.txt` is up to date.

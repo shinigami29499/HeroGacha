@@ -11,6 +11,9 @@
 // The hero of two bodies has three headings. "Evamor": both stand, and " | " parts what Eva says from what Mor answers.
 // "Eva" and "Mor", the older sister and the younger one: the other one has fallen, and this one fights alone. "enter" is then the moment in which the other falls.
 // back          the fallen one stands again
+// angel         Evamor only, both stand: Eva has just come down as the angel and is herself again
+// volley        Evamor only, both stand: Eva holds the marked enemy, and Mor begins to shoot
+// In "Eva" and "Mor", "enter" is also the moment of the true form: Eva becomes the angel, Mor the dark wolf.
 
 # Lin
 enter = Stay behind me.
@@ -51,8 +54,10 @@ lose = Never... turn your back.
 # Evamor
 enter = Nobody gets past me! | Nobody living, at least.
 enter = Stay close to me, sister! | If you insist.
-ultimate = Breathe in, everyone! | And out.
-ultimate = Both of us, together! | And round it goes.
+angel = Did I just fly? | You landed very well.
+angel = Why are they all lying down? | Manners.
+volley = This one has so many friends! | Had.
+volley = I've got this one! Hurry! | I never hurry.
 low = It's only a scratch! | It is not only a scratch.
 low = I can still stand! | Then do it in front of me.
 win = Look, they're all asleep! | Yes, Eva. Asleep.
@@ -65,8 +70,8 @@ back = I missed you! | It was half a minute.
 # Eva
 enter = She fell! ...I'll stand for two!
 enter = Give me back my sister. Now!
-ultimate = Everyone, get behind me!
 ultimate = Nobody else is leaving!
+ultimate = Not one of you falls today!
 low = Big sisters don't fall!
 low = Mor always knows what to do.
 win = Mor has to see this! We won!
@@ -76,9 +81,9 @@ lose = I stood... as long as I could.
 
 # Mor
 enter = Eva? ...Oh, you will regret that.
-enter = She was the kind one, you know.
-ultimate = Hush. It's only snow.
-ultimate = You are a little early.
+enter = Don't look at me now, Eva.
+ultimate = You were right to be afraid.
+ultimate = Hush. It will be quick.
 low = How rude. I decide when.
 low = Eva, do get up. I mean it.
 win = There. All quiet. ...Eva?
