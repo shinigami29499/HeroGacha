@@ -337,12 +337,25 @@ public static class Setup
         if (!pipe) { pipe = UniversalRenderPipelineAsset.Create(data); pipe.msaaSampleCount = 4; AssetDatabase.CreateAsset(pipe, p); }
         if (!data.postProcessData) data.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
         data.copyDepthMode = CopyDepthMode.ForcePrepass;                    // the figures read the depth while they are drawn, for the lines inside them
-        EditorUtility.SetDirty(data);
+        EditorUtility.SetDirty(data); Fine(data, pipe);
         pipe.supportsCameraDepthTexture = true; pipe.supportsHDR = true; pipe.shadowDistance = 26; EditorUtility.SetDirty(pipe);
         GraphicsSettings.defaultRenderPipeline = pipe;
         int now = QualitySettings.GetQualityLevel();
         for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = pipe; }
         QualitySettings.SetQualityLevel(now, true);
+    }
+
+    /// <summary>The second renderer, for the richest level of the picture (Quality): the same one with dark corners where things meet. It has to be there, and switched on, in every build: Unity leaves out what no renderer uses.</summary>
+    static void Fine(UniversalRendererData data, UniversalRenderPipelineAsset pipe)
+    {
+        const string path = Out + "/Renderer fine.asset"; AssetDatabase.DeleteAsset(path);
+        var rich = UnityEngine.Object.Instantiate(data); rich.name = "Renderer fine"; AssetDatabase.CreateAsset(rich, path);
+        var corners = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>(); corners.name = "Corners"; AssetDatabase.AddObjectToAsset(corners, rich); AssetDatabase.TryGetGUIDAndLocalFileIdentifier(corners, out _, out long id);
+        var c = new SerializedObject(corners); void Set(string name, float to) { var p = c.FindProperty("m_Settings." + name); if (p == null) Debug.LogError("Corner shading has no setting " + name); else if (p.propertyType == SerializedPropertyType.Float) p.floatValue = to; else if (p.propertyType == SerializedPropertyType.Boolean) p.boolValue = to > 0; else p.intValue = (int)to; }
+        Set("AfterOpaque", 1); Set("Source", 0); Set("NormalSamples", 2); Set("Intensity", 1.6f); Set("Radius", .28f); Set("Samples", 1); Set("BlurQuality", 0); Set("Falloff", 40); c.ApplyModifiedPropertiesWithoutUndo();          // after the solid things: our own shaders know nothing of it
+        var s = new SerializedObject(rich); void Add(string list, Action<SerializedProperty> put) { var l = s.FindProperty(list); l.arraySize = 1; put(l.GetArrayElementAtIndex(0)); }
+        Add("m_RendererFeatures", p => p.objectReferenceValue = corners); Add("m_RendererFeatureMap", p => p.longValue = id); s.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(rich);
+        var both = new SerializedObject(pipe); var all = both.FindProperty("m_RendererDataList"); all.arraySize = 2; all.GetArrayElementAtIndex(0).objectReferenceValue = data; all.GetArrayElementAtIndex(1).objectReferenceValue = rich; both.FindProperty("m_DefaultRendererIndex").intValue = 0; both.ApplyModifiedPropertiesWithoutUndo();
     }
 
     /// <summary>Colour grading, glow and dark corners for the whole picture.</summary>
@@ -358,6 +371,9 @@ public static class Setup
         var edge = p.Add<Vignette>(); edge.intensity.Override(.2f); edge.smoothness.Override(.55f); edge.color.Override(new Color(.01f, .01f, .03f));
         foreach (var c in p.components) AssetDatabase.AddObjectToAsset(c, p);
         EditorUtility.SetDirty(p);
+        // The upper levels filter the glow finely (Quality). A build keeps only what some profile uses, so this one stands there for it; nothing else needs it.
+        const string kept = Out + "/Look kept.asset"; AssetDatabase.DeleteAsset(kept); var fine = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(fine, kept);
+        fine.Add<Tonemapping>().mode.Override(TonemappingMode.Neutral); var bloom = fine.Add<Bloom>(); bloom.intensity.Override(.85f); bloom.highQualityFiltering.Override(true); foreach (var c in fine.components) AssetDatabase.AddObjectToAsset(c, fine); EditorUtility.SetDirty(fine);
         return p;
     }
 
@@ -434,7 +450,7 @@ public static class Setup
             }).ToArray();
         var a = go.GetComponent<Animator>();
         a.runtimeAnimatorController = moves; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        go.AddComponent<Sway>(); go.AddComponent<Cloth>(); go.AddComponent<Mood>();
+        go.AddComponent<Sway>(); go.AddComponent<Cloth>(); go.AddComponent<Mood>(); if (go.GetComponentsInChildren<Transform>().Any(t => t.name == "Spirit_0")) go.AddComponent<SpiritTail>();
         var blob = GameObject.CreatePrimitive(PrimitiveType.Quad);
         UnityEngine.Object.DestroyImmediate(blob.GetComponent<Collider>());
         blob.name = "Shadow"; blob.transform.SetParent(go.transform, false);

@@ -12,6 +12,7 @@ using UnityEngine.SceneManagement;
 /// <summary>Only for checks (Autopilot, command "perf"): what a picture of the game costs. The same fight with the same seed for 60 s, a crowded field with the heaviest effects, and the pages
 /// standing still. Writes Logs/perf.txt and one picture of each scene into Logs/perf. Time runs by 60 pictures a second of the game, so that two runs play the same fight; what a picture costs is
 /// taken from the real clock. While it measures it gives out no memory of its own.
+/// "weather=Evening|Rain|Thunder|Snow|Night" selects one weather for the run (default Evening). Compare levels within the same weather: lightning can change a fight.
 /// Words after "perf": "fight", "crowd", "pages" take only these scenes. "nosmaa", "nopost", "nomsaa", "nohdr" switch this off on the camera for the run, to see what it costs and how the picture
 /// looks without it; nothing of it is kept. "where" (editor only): Unity's profiler runs along and the report says for each scene which script or part of the drawing takes the time of the main
 /// thread and gives out memory. "evamor": Evamor leads a fixed team of five and in the crowd the ultimates of both sisters are seen in turn; "nospirit": the same without drawing her weapons and skills, so that the difference of the two runs is their cost. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
@@ -42,32 +43,44 @@ public static class PerfCheck
     public static IEnumerator Run(string path, string[] only)
     {
         var log = new Diary(path); var words = new HashSet<string>(); foreach (var w in only) foreach (var x in w.Split(' ')) if (x != "") words.Add(x);
+        int weather = -1;
+        foreach (var word in words)
+        {
+            const string prefix = "weather=";
+            if (!word.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+            int pick = Array.FindIndex(Weather.Names, name => name.Equals(word.Substring(prefix.Length), StringComparison.OrdinalIgnoreCase));
+            if (weather >= 0 || pick < 0) { log.WriteLine($"WRONG: expected one weather name ({string.Join(", ", Weather.Names)}), got {word}"); log.WriteLine("--- end"); yield break; }
+            weather = pick;
+        }
+        if (weather < 0) weather = 0;
         bool all = !words.Contains("fight") && !words.Contains("crowd") && !words.Contains("pages");
         int rate = Time.captureFramerate, best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain, sisters = words.Contains("evamor"), mixed = Arena.Mixed; float speed = Fx.Speed; var places = Formation.Saved(); var mix = Arena.Mix;
         if (sisters) { Arena.Mix = new[] { Job.Supporter, Job.Warrior, Job.Assassin, Job.Warrior, Job.Healer }; Arena.Mixed = true; } SpiritDraw.Hidden = words.Contains("nospirit");
+        for (int i = 0; i < Quality.Count; i++) if (words.Contains("level" + i)) Quality.Hold(i);          // "level0" to "level3": that level of the picture
         where = words.Contains("where") && Application.isEditor; Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
         UnityEngine.Events.UnityAction<Scene, LoadSceneMode> seed = (_, _) => UnityEngine.Random.InitState(Seed);
         Time.captureFramerate = Rate; yield return null; Formation.Restore(new int[5]); Tell(log, words);
+        log.WriteLine($"measurement weather: {Weather.Names[weather]}");
         Sway.Proving = words.Contains("sway"); Sway.Forget();
 
         if (all || words.Contains("fight"))
         {
             SceneManager.sceneLoaded += seed; Arena.Restart(); yield return null; yield return null; SceneManager.sceneLoaded -= seed;
-            Begin(words, 1); for (int i = 0; i < Warm; i++) yield return null;
+            Begin(words, 1, weather); for (int i = 0; i < Warm; i++) yield return null;
             yield return Measure(log, "fight", 60 * Rate, null); Mark(log);
             yield return Shot("fight", words);
         }
         if (all || words.Contains("crowd"))
         {
             SceneManager.sceneLoaded += seed; Arena.Restart(); yield return null; yield return null; SceneManager.sceneLoaded -= seed;
-            Begin(words, 12); for (int i = 0; i < Warm + 3 * Rate; i++) { Heavy(i); yield return null; }          // until both teams have met
+            Begin(words, 12, weather); for (int i = 0; i < Warm + 3 * Rate; i++) { Heavy(i); yield return null; }          // until both teams have met
             yield return Measure(log, "crowd with domes, Dragon Flame, cold fire and Sanctuary", 30 * Rate, n => Heavy(Warm + 3 * Rate + n)); Mark(log);
             yield return Shot("crowd", words);
         }
         if (all || words.Contains("pages"))
         {
             SceneManager.sceneLoaded += seed; Arena.Restart(); yield return null; yield return null; SceneManager.sceneLoaded -= seed;
-            Begin(words, 1); for (int i = 0; i < Warm + 5 * Rate; i++) yield return null;
+            Begin(words, 1, weather); for (int i = 0; i < Warm + 5 * Rate; i++) yield return null;
             Hud.Open("pause"); yield return Still(log, "pause page, standing still", "pause", words);
             Hud.Open("heroes"); yield return Still(log, "hero page with all heroes", "heroes", words);
             Tap("heroWarrior"); yield return Still(log, "page of one hero", "hero", words);
@@ -83,7 +96,7 @@ public static class PerfCheck
         Sway.Proving = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
-        taken = null; SpiritDraw.Hidden = false; Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
+        taken = null; SpiritDraw.Hidden = false; if (Quality.Held >= 0) Quality.Hold(-1); Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
         log.WriteLine("--- end");
     }
 
@@ -103,16 +116,16 @@ public static class PerfCheck
         var pipe = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; var cam = Camera.main; var view = cam ? cam.GetComponent<UniversalAdditionalCameraData>() : null;
         log.WriteLine($"perf, {DateTime.Now:yyyy-MM-dd HH:mm}, Unity {Application.unityVersion}, {(Application.isEditor ? "editor" : "player")}, {SystemInfo.graphicsDeviceType}, {SystemInfo.graphicsDeviceName}, {Screen.width} x {Screen.height}");
         log.WriteLine($"quality \"{QualitySettings.names[QualitySettings.GetQualityLevel()]}\", target {Application.targetFrameRate} pictures a second, vSync {QualitySettings.vSyncCount}, window in front {Application.isFocused}");
-        if (pipe) log.WriteLine($"MSAA {pipe.msaaSampleCount}, HDR {pipe.supportsHDR}, depth texture {pipe.supportsCameraDepthTexture}, render scale {pipe.renderScale:0.00}; camera post {(view ? view.renderPostProcessing : false)}, anti-aliasing {(view ? view.antialiasing.ToString() : "-")}");
+        if (pipe) log.WriteLine($"MSAA {pipe.msaaSampleCount}, HDR {pipe.supportsHDR}, depth texture {pipe.supportsCameraDepthTexture}, render scale {pipe.renderScale:0.00}, level {Quality.Level}, shadows {(Quality.Now.Real ? pipe.mainLightShadowmapResolution : 0)}; camera post {(view ? view.renderPostProcessing : false)}, anti-aliasing {(view ? view.antialiasing.ToString() : "-")}");
         log.WriteLine($"seed {Seed}, words: {(words.Count == 0 ? "none" : string.Join(" ", words))}");
         var missing = new List<string>(); for (int i = 0; i < Stats.Length; i++) if (!recorders[i].Valid && !Own_(i)) missing.Add(Stats[i].name); if (missing.Count > 0) log.WriteLine("not counted here: " + string.Join(", ", missing));
         log.WriteLine("each line: middle / slowest 5 % begin at / worst");
     }
 
     /// <summary>After a new start of the scene: the same settings in every run, whatever the player had chosen.</summary>
-    static void Begin(HashSet<string> words, int round)
+    static void Begin(HashSet<string> words, int round, int weather)
     {
-        Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold(); Arena.Jump(round);
+        Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(weather); Weather.Hold(); Arena.Jump(round);
         var cam = Camera.main; if (!cam) return; var view = cam.GetComponent<UniversalAdditionalCameraData>();
         if (words.Contains("nomsaa")) cam.allowMSAA = false; if (words.Contains("nohdr")) cam.allowHDR = false;
         if (view && words.Contains("nosmaa")) view.antialiasing = AntialiasingMode.None; if (view && words.Contains("nopost")) view.renderPostProcessing = false;
