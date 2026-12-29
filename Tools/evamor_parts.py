@@ -36,41 +36,46 @@ else:
     bow(CHEST, (1, 0, 0), (0, 0, 1), (0, -1, .08), .046, .017, .0080, "black", there(trunk, "trunk"))
     for k in "LR": name = f"Ribbon_chest{k}"; pts = RIBBONS[name][1]; strip(pts, lambda u: .0075 + .0050 * u, (0, -1, 0), "black", there(along(name, pts), "trunk"))
 
-# ---------------------------------------------------------------- skirt and the cushion that closes it from below: one skin without an opening
+# ---------------------------------------------------------------- skirt. Mor: one skin without an opening, a cushion closes it from below. Eva: a front and a back, open at each side for running, over solid trousers
 def small_skirt(p):
     top, low = small_trunk(U((0, 0, SKTOP))).z, small_leg(U((.09, 0, RUFFLE))).z; t = (SKTOP - p.z) / (SKTOP - RUFFLE); return U((p.x * .97, .012 + (p.y - .012) * .97, top + (low - top) * t))
 def on_skirt(a, z, k=1):
-    """Weights: the trunk at the top, further down the two nearest of ten chains. k under 1: inside the cushion, where it follows the thighs more and more (Mor: the hips)."""
-    d = max(0, min(1, (SKTOP - z) / (SKTOP - RUFFLE))); own = step(.05, .34, d) * step(.10, .80, k); p = cloth_line(a, z); q = U((p.x * k, .012 + (p.y - .012) * k, .80 if k < 1 else z))
-    w = {n: x * (1 - own) for n, x in ((pelvis(q) if EVA else {"J_Bip_C_Hips": 1}) if k < 1 else trunk(p)).items()}; c = (a / math.tau * 10) % 10; i = int(c); f = c - i; r = d * 3 - .5; j = max(0, min(2, math.floor(r))); g = min(1, max(0, r - j)); n = min(2, j + 1)
+    """Weights: the trunk at the top, further down the two nearest of ten chains. k under 1: inside Mor's cushion, which stays with the hips."""
+    d = max(0, min(1, (SKTOP - z) / (SKTOP - RUFFLE))); own = step(.05, .34, d) * step(.10, .80, k); p = cloth_line(a, z)
+    w = {n: x * (1 - own) for n, x in ({"J_Bip_C_Hips": 1} if k < 1 else trunk(p)).items()}; c = (a / math.tau * 10) % 10; i = int(c); f = c - i; r = d * 3 - .5; j = max(0, min(2, math.floor(r))); g = min(1, max(0, r - j)); n = min(2, j + 1)
     for chain_, x in ((i % 10, 1 - f), ((i + 1) % 10, f)):
         for row, y in ((j, 1 - g), (n, g)): w[f"Cloth_Skirt_{chain_}_{row}"] = w.get(f"Cloth_Skirt_{chain_}_{row}", 0) + x * y * own
     return best4(w)
-SLIT = 1.22                                             # where the back of Eva's coat lies over its front, at each side
-SA = np.linspace(0, math.tau, 72 if LOW else 144, False)
+PL = 16; pleat = lambda a, v: math.cos(PL * a) * v
 if EVA:
-    for x in (SLIT, math.tau - SLIT): i = int(np.argmin(np.abs(SA - x))); SA[i] = x + .004 * (1 if x < 3 else -1); j = i - 1 if x < 3 else i + 1; SA[j] = x - .004 * (1 if x < 3 else -1)
-flap = lambda a, z: (lambda b: 0 if not EVA or b < SLIT else .014 * math.exp(-(b - SLIT) / .40) * step(SKTOP - .02, SKTOP - .12, z))(abs(signed(a))); crease = lambda a: -.45 * (EVA and 0 < SLIT - abs(signed(a)) < .10) + .22 * (EVA and 0 <= abs(signed(a)) - SLIT < .06)
-PL = 16; rows, ways, col, lit = [], [], [], []
-def row(f, light, k=1, colour="dress"): rows.append([f(a) for a in SA]); ways.extend(on_skirt(a, rows[-1][j].z, k) for j, a in enumerate(SA)); col.append(colour); lit.append(light)
-def inside(z, k): return lambda a: (lambda q: U((q.x * k, .004 + (q.y - .004) * k, z)))(cloth_line(a, RUFFLE))
-if EVA: fold_ = lambda t: lambda a: .54 + .30 * math.cos(FOLDS * a + .4) * min(1, .2 + t) + crease(a) * min(1, t * 4) - .30 * (t < .10)
-else: fold_ = lambda t: lambda a: .62 + .50 * math.cos(FOLDS * a + .5) * min(1, .15 + 1.1 * t) - .34 * (t < .05) + .10 * (t > .95)
-END = SKLOW if EVA else RUFFLE
-for t in ((0, .06, .20, .38, .58, .80, 1) if LOW else np.linspace(0, 1, 13)): row(lambda a, z=SKTOP + (END - SKTOP) * t: cloth_line(a, z, .004 + flap(a, z)), fold_(t))
-pleat = lambda a, v: math.cos(PL * a) * v; crisp = lambda x: lambda a: x + .46 * math.cos(PL * a + .3) + crease(a) * .6; low_ = lambda a, off, up=0: cloth_line(a, RUFFLE + up, off + flap(a, RUFFLE))
-if EVA:
-    row(lambda a: cloth_line(a, SKLOW + .004, .012 + flap(a, SKLOW)), lambda a: .80, 1, "frill")
-    row(lambda a: cloth_line(a, (SKLOW + RUFFLE) / 2, .018 + pleat(a, .007) + flap(a, SKLOW)), crisp(.56), 1, "frill")
-    row(lambda a: low_(a, .029 + pleat(a, .013), -.005 * math.cos(PL * a)), crisp(.62), 1, "frill")
-    row(lambda a: low_(a, .019 + pleat(a, .013), .004 - .005 * math.cos(PL * a)), lambda a: .15, 1, "frill")
+    # each slit stands halfway between two chains (2 and 3, 7 and 8; written into bones.txt): the front edge goes with the chain before it, the back edge with the one behind it, and at rest the back lies two centimetres over the front
+    LAP = .048; first_, last_ = math.pi / 2 - LAP, math.pi / 2 + LAP
+    def tie(a, z, low, high):
+        d = max(0, min(1, (SKTOP - z) / (SKTOP - RUFFLE))); own = step(.05, .34, d); w = {n: x * (1 - own) for n, x in trunk(cloth_line(a, z)).items()}; c = a / math.tau * 10; c += (max(low, min(high, c)) - c) * step(.10, .26, d); i = math.floor(c); f = c - i; r = d * 3 - .5; j = max(0, min(2, math.floor(r))); g = min(1, max(0, r - j)); n = min(2, j + 1)
+        for chain_, x in ((i % 10, 1 - f), ((i + 1) % 10, f)):
+            for row, y in ((j, 1 - g), (n, g)): w[f"Cloth_Skirt_{chain_}_{row}"] = w.get(f"Cloth_Skirt_{chain_}_{row}", 0) + x * y * own
+        return best4({n: x for n, x in w.items() if x > 1e-6})
+    TS = (0, .06, .20, .38, .58, .80, .985) if LOW else np.r_[np.linspace(0, .9, 11), .985]
+    for from_, to, low, high, over_ in ((-last_, last_, -2, 2, 0), (first_, math.tau - first_, 3, 7, 1)):
+        AS = np.linspace(from_, to, 37 if LOW else 73); near = lambda a: min(a - from_, to - a); lift = lambda a, z: over_ * .0095 * math.exp(-near(a) / .45) * step(SKTOP, SKTOP - .08, z); grid, ties_, light = [], [], []
+        def row(z, off, l, up=lambda a: 0): grid.append([cloth_line(a, z + up(a), off(a) + lift(a, z)) for a in AS]); ties_.append([tie(a, z, low, high) for a in AS]); light.append([max(0, min(1, l(a) + (.26 * (near(a) < .03) if over_ else -.40 * (near(a) < .16)) * (z < SKTOP - .09))) for a in AS])
+        for t in TS: row(SKTOP + (SKLOW - SKTOP) * t, lambda a: .004, lambda a, t=t: .54 + .30 * math.cos(FOLDS * a + .4) * min(1, .2 + t) - .30 * (t < .10))
+        cut_ = len(grid) - 1; row(SKLOW + .003, lambda a: .0125, lambda a: .80); row((SKLOW + RUFFLE) / 2, lambda a: .019 + pleat(a, .0065), lambda a: .56 + .44 * math.cos(PL * a + .3)); row(RUFFLE, lambda a: .030 + pleat(a, .0125), lambda a: .62 + .44 * math.cos(PL * a + .3), lambda a: -.005 * math.cos(PL * a))
+        it = iter([w for q in ties_ for w in q] * 2); f_ = lambda p: next(it); f_.region = small_skirt; first, k = len(V), len(C); slab(grid, .0050, "dress", f_); n_ = len(AS)
+        for i in range(cut_ * (n_ - 1) * 2, (len(grid) - 1) * (n_ - 1) * 2): C[k + i] = "frill"
+        for i, l in enumerate(x for q in light for x in q): TONE[first + i] = l; TONE[first + len(grid) * n_ + i] = .10
 else:
+    SA = np.linspace(0, math.tau, 72 if LOW else 144, False); rows, ways, col, lit = [], [], [], []
+    def row(f, light, k=1, colour="dress"): rows.append([f(a) for a in SA]); ways.extend(on_skirt(a, rows[-1][j].z, k) for j, a in enumerate(SA)); col.append(colour); lit.append(light)
+    def inside(z, k): return lambda a: (lambda q: U((q.x * k, .004 + (q.y - .004) * k, z)))(cloth_line(a, RUFFLE))
+    fold_ = lambda t: lambda a: .62 + .50 * math.cos(FOLDS * a + .5) * min(1, .15 + 1.1 * t) - .34 * (t < .05) + .10 * (t > .95)
+    for t in ((0, .06, .20, .38, .58, .80, 1) if LOW else np.linspace(0, 1, 13)): row(lambda a, z=SKTOP + (RUFFLE - SKTOP) * t: cloth_line(a, z, .004), fold_(t))
     row(lambda a: cloth_line(a, RUFFLE + .003, -.006), lambda a: .15)
-for z, k in ((.039, .97), (.052, .86), (.068, .60), (.076, .30)): row(inside(RUFFLE + z, k), lambda a, k=k: .14 + .10 * math.cos(PL * a) * (k > .8), min(.999, k), "frill")
-ways += [trunk((0, -.02, SKTOP)), on_skirt(0, RUFFLE + .074, .02)]; it = iter(ways); f_ = lambda p: next(it); f_.region = small_skirt; first = len(V)
-bands(rows, col[:-1], f_)
-for i, l in enumerate(lit):
-    for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, l(a)))
+    for z, k in ((.039, .97), (.052, .86), (.068, .60), (.076, .30)): row(inside(RUFFLE + z, k), lambda a, k=k: .14 + .10 * math.cos(PL * a) * (k > .8), min(.999, k), "frill")
+    ways += [trunk((0, -.02, SKTOP)), on_skirt(0, RUFFLE + .074, .02)]; it = iter(ways); f_ = lambda p: next(it); f_.region = small_skirt; first = len(V)
+    bands(rows, col[:-1], f_)
+    for i, l in enumerate(lit):
+        for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, l(a)))
 if EVA:                                                 # one white ribbon bow at the back with two short ends, which lie on the skirt and go with it
     c = around(1.120, math.pi, .026); knot = there(lambda p, q=trunk(tuple(c)): dict(q), "trunk"); bow(c, (1, 0, 0), (0, 0, 1), (0, 1, .10), .092, .030, .0170, "white", knot)
     for k in "LR": name = f"Ribbon_back{k}"; pts = RIBBONS[name][1]; strip([c + U((0, -.004, -.006))] + pts[1:], lambda u: .012 + .014 * u, (0, 1, .12), "white", there(along(name, pts, "J_Bip_C_Spine"), small_skirt), n=5 if LOW else 11)

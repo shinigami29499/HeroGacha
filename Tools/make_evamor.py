@@ -2,7 +2,8 @@
 blender -b --factory-startup -P Tools/make_evamor.py -- hero.vrm <out folder> <folder for pictures or -> <eva | mor> [--grown: also pictures of the grown body]
 Look and rules: Design/cards/TWINS.md, "Second design" (29 December 2026), sheets D:/AnimeArt/HeroGacha/twins/sheet-second-2026-12-29/eva.png and mor.png; faces and hair stay those of the owner's first picture. Common parts: hero_base.py, hero_face.py, hero_dress.py; clothes and hair: evamor_parts.py; pictures: hero_view.py.
 Both are grown and have the same skeleton, so every move fits both; Mor has no legs, her tail of white flame hangs on the chain Spirit_0 to Spirit_7. Eva stands as tall as Lin; Mor is drawn in the game at SCALE and is slimmer.
-Always: solid cloth and a skirt that is closed from below by a cushion of its own cloth (closed_below() checks it in several poses). Their weapons are light and smoke and come from the VFX lead: only the bones Sword, Sword_L (Eva) and Bow (Mor) mark where they are held."""
+Always: solid cloth and a skirt that shows nothing from below: Mor's is closed by a cushion of its own cloth, Eva wears solid trousers under her coat (closed_below() checks both in several poses). Their weapons are light and smoke and come from the VFX lead: only the bones Sword, Sword_L (Eva) and Bow (Mor) mark where they are held."""
+REMARKS = ("slit 2 3", "slit 7 8") if sys.argv[sys.argv.index("--") + 4].lower() == "eva" else ()           # for bones.txt: the two chains of the skirt beside each slit of Eva's coat
 FORM = 2                                                # the new form of 29 December 2026 (five and a half heads); see hero_base.py
 import os, sys
 here = os.path.dirname(os.path.abspath(__file__))
@@ -129,12 +130,12 @@ if EVA: shows = reach(L_UpperArm=((.62, -.70, -.25), (0, 0, 1)), L_LowerArm=((.2
 else: shows = reach(L_UpperArm=((.80, -.50, -.25), (0, 0, 1)), L_LowerArm=((.75, -.62, .10), (0, 0, 1)), L_Hand=((.75, -.62, .1), (0, 0, 1)), R_UpperArm=((-.70, .10, -.45), (0, 0, 1)), R_LowerArm=((.55, -.80, .28), (0, 0, 1)), R_Hand=((.55, -.80, .28), (0, 0, 1))) | fist("L") | fist("R", 50)
 walks = stands | {"J_Bip_R_UpperLeg": turn("X", -34), "J_Bip_R_LowerLeg": turn("X", 30), "J_Bip_L_UpperLeg": turn("X", 24), "J_Bip_L_LowerLeg": turn("X", 18)}
 def closed_below(one, name, pose):
-    """Straight up from under the hem nothing but cushion, legs, boots or tail may be met, never the inside of the skirt or trousers higher than the cushion."""
+    """Straight up from under the hem nothing but cushion and tail may be met (Mor), nothing but coat, trousers and boots (Eva), never skin or an opening."""
     from mathutils.bvhtree import BVHTree
     fr = frame_of(pose, True); at = skinned(one, fr); tree = BVHTree.FromPolygons(at, [tuple(p.vertices) for p in one.data.polygons]); rim = [fr["J_Bip_C_Hips"] @ skirt(a, RUFFLE) for a in np.linspace(0, math.tau, 72, False)]; low = min(p.z for p in at)
     hem = min(p.z for p, v in zip(at, one.data.vertices) if any("Cloth_Skirt" in one.vertex_groups[g.group].name for g in v.groups)); mid = sum(rim, Vector()) / len(rim); bad = 0; top = 0
     for p in rim:
-        for k in np.linspace(.03, .86, 24): q = mid.lerp(p, k); q.z = low - .1; hit = tree.ray_cast(q, Vector((0, 0, 1)))[0]; bad += hit is None or hit.z > hem + .17; top = max(top, hit.z - hem if hit else 9)
+        for k in np.linspace(.03, .86, 24): q = mid.lerp(p, k); q.z = low - .1; hit, _, index, _ = tree.ray_cast(q, Vector((0, 0, 1))); bad += hit is None or (one.data.materials[one.data.polygons[index].material_index].name.endswith("SKIN") if EVA else hit.z > hem + .17); top = max(top, hit.z - hem if hit else 9)
     print(f"BELOW {MARK} {name}: {len(rim) * 24} looks, open {bad}, deepest {top:.3f} over the hem")
 closed_below(simple, "stand", stands); closed_below(simple, "walk", walks)
 at_ = skinned(simple, frame_of(stands, True)); print("SIZE", MARK, "with the band %.3f m, in the game %.3f m" % (max(p.z for p in at_) - min(p.z for p in at_), SCALE * (max(p.z for p in at_) - min(p.z for p in at_))))

@@ -745,7 +745,7 @@ def save(iris):
         if f.startswith("picture") and f.endswith(".png") and f not in keep: os.remove(os.path.join(folder, f))         # written by vrm2fbx a moment ago
     with open(os.path.join(folder, "materials.txt"), "w", encoding="utf-8") as f: f.write("\n".join(lines + [f"N00_{MARK}_{k}=palette.png" for k in KINDS]))
     if FORM > 1:                                         # Assets/Editor/Vrm.cs reads which build the body is made for
-        with open(os.path.join(folder, "bones.txt"), "a", encoding="utf-8") as f: f.write(f"build {FORM}\n")
+        with open(os.path.join(folder, "bones.txt"), "a", encoding="utf-8") as f: f.write(f"build {FORM}\n" + "".join(l + "\n" for l in globals().get("REMARKS", ())))
     bpy.ops.export_scene.fbx(filepath=os.path.join(folder, "Hero.fbx"), object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=False,
                              mesh_smooth_type="OFF", path_mode="STRIP", apply_scale_options="FBX_SCALE_ALL", bake_space_transform=False)
 
