@@ -67,7 +67,8 @@ public static class MusicCheck
             played = null; Sound.Play(Cue.DrawGreat); yield return Until(() => plays[Songs.Boss].volume <= Songs.Full[Songs.Boss] * Main * Own * Cues.Under * 1.03f, 1); log.WriteLine($"music, under a great sound: {plays[Songs.Boss].volume:0.000} after {took:0.00} s {Say(good && played != null)}");
             Hud.Open("end"); yield return Calm(); yield return Until(() => Only(1), 4); log.WriteLine($"music, end of the fight: silent after {took:0.0} s {Say(good)}");
 
-            Hud.Open("home"); yield return Until(() => plays[Songs.Home].isPlaying && plays[Songs.Home].volume > 0, 6); float again = plays[Songs.Home].time - left; log.WriteLine($"music, home goes on where it was left: {again:0.0} s further {Say(good && again is >= -.1f and < 4.5f)}"); yield return Until(() => Only(1, Songs.Home), 14); log.WriteLine($"music, home again: {Now()} {Say(good)}"); yield return Seam(log, Songs.Home);
+            Hud.Open("home"); yield return Until(() => plays[Songs.Home].isPlaying && plays[Songs.Home].volume > 0, 6); float again = plays[Songs.Home].time - left; if (again < -1 && plays[Songs.Home].clip) again += plays[Songs.Home].clip.length;          // it may have gone round meanwhile
+            log.WriteLine($"music, home goes on where it was left: {again:0.0} s further {Say(good && again is >= -.1f and < 4.5f)}"); yield return Until(() => Only(1, Songs.Home), 14); log.WriteLine($"music, home again: {Now()} {Say(good)}"); yield return Seam(log, Songs.Home);
         }
         finally
         {

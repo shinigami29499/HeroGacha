@@ -8,7 +8,7 @@ public class Music : MonoBehaviour
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin() { if (one || !Sound.Ready) return; var go = new GameObject("Music"); DontDestroyOnLoad(go); one = go.AddComponent<Music>(); }
-    void Awake() { for (int i = 0; i < plays.Length; i++) { var v = plays[i] = gameObject.AddComponent<AudioSource>(); v.playOnAwake = false; v.spatialBlend = 0; v.loop = true; v.priority = 0; } own = Saved.Music; }
+    void Awake() { for (int i = 0; i < plays.Length; i++) { var v = plays[i] = gameObject.AddComponent<AudioSource>(); v.playOnAwake = false; v.volume = 0; v.spatialBlend = 0; v.loop = true; v.priority = 0; } own = Saved.Music; }
     /// <summary>Set in the settings; kept here so that the saved value is not read every picture.</summary>
     public static float Volume { get => Saved.Music; set { Saved.Music = value; if (one) one.own = Saved.Music; } }
     void OnApplicationPause(bool paused) { away = paused; foreach (var v in plays) if (paused) v.Pause(); else v.UnPause(); }
