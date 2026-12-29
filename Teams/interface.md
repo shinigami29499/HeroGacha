@@ -539,3 +539,13 @@ On `claude/lucid-chatelet-20cec9` (`ac3280b6` key apart from class, `3b755cad` k
 - Owner: "bad pause menu"; picture `D:/AnimeArt/HeroGacha/work/ui/pause-owner-2026-12-30/pause.webp`.
 - Written: left the fight that waits (rounds of the chapter, the team with health, the enemies), right one column of dark tiles, two beside each other, Resume below, news and home above them.
 - Not seen in Unity. In the turn: `pause` in a story fight and in the endless fight, the weather tiles, and the notice at the lower left against the team.
+
+## 30 December 2026: the Unity turn for the screen mends
+
+Seen in Unity at both shapes: the page check finds no fault on 68 pages, on the phone shape and on the owner's window. Pictures: `D:\AnimeArt\HeroGacha\work\ui\screens-2026-12-30\` (`after-wide`, `after-phone`, `auto-turning.png`). Before pictures are the owner's own, in `work\ui\*-owner-2026-12-30\`.
+
+Not checked:
+- The last change to the AUTO button (a slightly smaller arrow, commit 1c7afb75) compiles but was not seen in Unity.
+- "buttons and menus" (`menus.txt`) ran before the last mends and was not run again. It reported: brightness steps on the way from pause to heroes, news and help; the playground tabs lying over each other; skill tiles too low (mended since).
+
+Saved teams are agreed with the Fight lead (above) and not started. The unknown `Assets/Game/WindowsUpdate.cs.meta` Unity made in the main folder is left there.
