@@ -395,3 +395,5 @@ Skill wording on `claude/words-evamor` ea3260af, on top of `claude/celestia-stan
 **Small updates** (29 December, sent to the Release lead): the line beside the update button while the phone builds the new version is "Preparing update". Patch line, no heading: "After this version, an update downloads only what changed, usually a few MB instead of about 100."
 
 **Evamor, second design** (29 December, evening): class Twinsoul, element Spirit; names and skill texts in `Design/EVAMOR2_WORDS.md` on `claude/words-evamor2` 152b7402, sent to the Fight lead. Still to write: the Twinsoul help cards, `hidden` and `parry` in `Glossary.cs`, playground lines, hero page lines, patch notes for each step.
+
+Evamor's texts are now at `claude/words-evamor2` 93a4008d: they follow `Design/EVAMOR.md` on `claude/evamor-2`, with Howl of Grief, Falling Star, Steady Shield and Long Aim. Waiting for the Fight lead: the names after `@` in the code, and the first running version.
