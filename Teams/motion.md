@@ -140,6 +140,8 @@ Plan only. Nothing is built before the coordinator says so. From `Teams/confirme
 
 ## Job 4: Lin's boxing stance, for 1.25.1
 
+- **29 December, evening (Claude).** Owner, with a fight picture: "this look weird as f" (`D:/AnimeArt/HeroGacha/work/lin-model/owner-weird-2026-12-29.png`). Her stance was part of it: the front arm stuck out straight and the feet stood wide apart in depth, which from the game camera reads as a lifted leg. Changed `Boxer` and `BoxerLow`: front elbow bent, fist closer and higher, feet closer, a little taller; stance B and the rear fist beside the chin stay. `chin`, `straight`, `guard`, `linc`, `dodge`, `light`, `play` clean; punches and kicks drawn. Before and after: `D:/AnimeArt/HeroGacha/work/motion/lin-stance-weird-2026-12-29/before-after.png`. The change is moderate; head and body shape are the Model lead's. Not seen in Unity.
+
 Owner, 29 December 2026, with a picture: "bad posture. triangle hand better. bad boxing pose." and "please go watch some miketyson, muhamed alii pose".
 
 - **Built:** stance B, after Ali ("i would pick ally"). Tall, front hand long, rear fist beside the chin, back straight, a light bounce from foot to foot. Stance C (the triangle, `7f2d9ce1`) was built before the owner chose and is replaced.
