@@ -104,7 +104,10 @@ public class Tap : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPoint
     void Leave() { id = int.MinValue; finger = null; if (told) hold(null); told = false; if (aims) { aims = false; loose(null); } }
     void OnApplicationFocus(bool on) { if (!on && id != int.MinValue) Leave(); }
     public void OnPointerClick(PointerEventData e) { if (late) Do(); }
-    void Do() { if (act == null) return; Sound.Play(Cue.Press); act(); }
+    /// <summary>A real button, in contrast to a card, a tab or a filter: it has the firmer sound.</summary>
+    public bool firm;
+    /// <summary>One sound for one touch: a page that comes or goes has its own, else the button or the lighter tap.</summary>
+    void Do() { if (act == null) return; string was = Hud.Page; bool sure = firm || was == ""; act(); int way = was == "" || Hud.Page == "" ? 0 : Hud.Way(was, Hud.Page); Sound.Play(way > 0 ? Cue.PageOpen : way < 0 ? Cue.PageBack : sure ? Cue.Press : Cue.Tap); }
     void OnDisable() { Rest(); if (id != int.MinValue) Leave(); }
     void Update() { if (id != int.MinValue && aim != null && aim(finger.position, told, aims)) { aims = true; if (told) { told = false; hold(null); } } if (id != int.MinValue && !aims && !told && (since += Mathf.Min(Time.unscaledDeltaTime, .05f)) >= Hint.Hold) { told = true; hold(from); } if (springs) Spring(); }
 

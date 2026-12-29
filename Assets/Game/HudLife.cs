@@ -13,11 +13,11 @@ public partial class Hud
 
     const float SlideTime = .32f, Rise = 34, Wave = .15f;          // seconds one part needs; how far below its place it begins; seconds between the first part of a page and the last
     /// <summary>A part on its way. now: how far it is from its place. Only the difference is added, so something else may move the same part meanwhile (Tap).</summary>
-    class Coming { public RectTransform at; public Vector2 off, now; public float since; }
-    readonly List<Coming> comings = new();
+    class Mover { public RectTransform at; public Vector2 off, now; public float since; }
+    readonly List<Mover> comings = new();
     /// <summary>This part comes to its place from so far to the right (below 0: from the left).</summary>
     void Slide(RectTransform r, float off) => Come(r, new Vector2(off, 0), 0);
-    void Come(RectTransform r, Vector2 off, float wait) { if (comings.Exists(c => c.at == r)) return; r.anchoredPosition += off; comings.Add(new Coming { at = r, off = off, now = off, since = -wait }); }
+    void Come(RectTransform r, Vector2 off, float wait) { if (comings.Exists(c => c.at == r)) return; r.anchoredPosition += off; comings.Add(new Mover { at = r, off = off, now = off, since = -wait }); }
     void Slides()
     {
         for (int i = comings.Count - 1; i >= 0; i--)
@@ -47,7 +47,7 @@ public partial class Hud
     {
         for (int i = climbs.Count - 1; i >= 0; i--)
         {
-            var (at, from, to, since, say) = climbs[i]; if (!at) { climbs.RemoveAt(i); continue; } since += Tick; float left = 1 - Mathf.Clamp01(since / ClimbTime); string now = say(left <= 0 ? to : Mathf.Lerp(to, from, left * left * left)); if (at.text != now) at.text = now;
+            var (at, from, to, since, say) = climbs[i]; if (!at) { climbs.RemoveAt(i); continue; } since += Tick; float left = 1 - Mathf.Clamp01(since / ClimbTime); string now = say(left <= 0 ? to : Mathf.Lerp(to, from, left * left * left)); if (at.text != now) { at.text = now; Sound.Play(Cue.Tick); }
             if (left <= 0) climbs.RemoveAt(i); else climbs[i] = (at, from, to, since, say);
         }
     }

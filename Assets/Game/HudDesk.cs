@@ -81,9 +81,9 @@ public partial class Hud
     /// <summary>A white or a dark button with straight cut corners, in any size; the orange one is Orange. The whole of it takes the finger, never lower than Finger. can: false shows it grey and it does nothing.</summary>
     RectTransform Press(Transform on, float x, float y, float w, float h, string place, string text, Kind_ kind, Action act, bool can = true, float size = 40)
     {
-        float more = Mathf.Max(0, Finger - h) / 2, cut = h < 100 ? 18 : 24; var r = At(on, x, y - more, w, h + 2 * more); places[place] = r; var fill = !can ? Plate : kind == Kind_.Ink ? Ink : Color.white; if (can) OnTap(Flat(r, Clear), act);
-        if (can) Flat(At(r, 0, more + 8, w, h), new Color(.1f, .1f, .18f, .25f)).Cut(cut).Soft(22);
-        Flat(At(r, 0, more, w, h), fill).Cut(cut); if (can && kind == Kind_.White) Flat(At(r, 0, more, w, h), Hair).Cut(cut).Line(1.5f);
+        float more = Mathf.Max(0, Finger - h) / 2; var r = At(on, x, y - more, w, h + 2 * more); places[place] = r; var fill = !can ? Plate : kind == Kind_.Ink ? Ink : Color.white; if (can) { OnTap(Flat(r, Clear), act); r.GetComponent<Tap>().firm = true; }
+        if (can) Flat(At(r, 0, more + 8, w, h), new Color(.1f, .1f, .18f, .25f)).Capsule(h / 2).Soft(22);
+        Flat(At(r, 0, more, w, h), fill).Capsule(h / 2); if (can && kind == Kind_.White) Flat(At(r, 0, more, w, h), Hair).Capsule(h / 2).Line(1.5f);
         if (text != "") Word(At(r, 0, more, w, h), text, (int)Mathf.Min(size, size * (w - 30) / Wide(text, size)), !can ? Lead : kind == Kind_.White ? Ink : Color.white, TextAnchor.MiddleCenter, true, false);
         return r;
     }

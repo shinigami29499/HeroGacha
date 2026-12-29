@@ -21,6 +21,9 @@ public partial class Hud
     /// <summary>Whether a page is still coming or going, or the weather behind the menu still changing.</summary>
     public static bool Fading { get { if (one && one.mist > 0 || Parting.Left) return true; if (one && one.sheet && (one.sheetGoes || one.sheetShare < 1)) return true; if (one) foreach (var l in one.leaves) if (l.share > 0 && (l.share < 1 || !one.Mine(l))) return true; return false; } }
 
+    /// <summary>1: from this page one goes further in, -1: back, 0: the same page.</summary>
+    public static int Way(string from, string to) => Math.Sign(Array.IndexOf(Order, to) - Array.IndexOf(Order, from));
+
     bool Mine(Leaf l) => !l.going && open != "" && Order[l.rank] == open;
     RectTransform Root(string name) => name switch { "title" => title, "home" => home, "chapters" => chapterList, "chapter" => chapterPage, "pause" => menu, "settings" => settings, "legend" => legend, "news" => news, "heroes" => gallery, "hero" => book, "team" => team, "help" => help, "play" => play, "end" => end, _ => screens.TryGetValue(name, out var made) ? made : null };
 
