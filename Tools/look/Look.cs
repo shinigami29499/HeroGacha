@@ -4,7 +4,7 @@ public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;
 public enum Job{Warrior,Knight,Assassin,Mage,Ranger,Healer,Supporter}
 public class Cloth:MonoBehaviour{}
 public class Hero:Fighter{public Job job;public float Flare=1;}
-public static class FollowCam{public static float Closeup=>0;public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
+public static class FollowCam{public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
 public static class Areas{public static bool Ready=true;}
 public static class Storm{public static bool On=Environment.GetEnvironmentVariable("STORM")!=null;}          // STORM=1: with the smoke of the new shell
 public static class Crater{public static Vector3 Shift(Vector3 a)=>Vector3.zero;}

@@ -29,12 +29,12 @@ public class Crater : MonoBehaviour
 
     // ---------------------------------------------------------------- the height of the ground
 
-    static int told = -1; static bool any; static Vector3 eye; static float level;
+    static int told = -1; static bool any; static Vector3 eye;
 
     /// <summary>Counts the age of the holes, once a picture: whoever asks first for the ground does it, so figures and ground are never one picture apart.</summary>
     static void Count()
     {
-        if (!one || told == Time.frameCount) return; told = Time.frameCount; float dt = Time.deltaTime; any = false; var cam = Camera.main; if (cam) eye = cam.transform.position; level = 1 - FollowCam.Closeup;
+        if (!one || told == Time.frameCount) return; told = Time.frameCount; float dt = Time.deltaTime; any = false; var cam = Camera.main; if (cam) eye = cam.transform.position;
         foreach (var h in one.holes)
         {
             if (!h.on) continue; h.age += dt; if (h.gone > 0 || h.age > Stay) h.gone += dt * h.pace; if (h.gone >= 1) { h.on = false; continue; }
@@ -64,7 +64,7 @@ public class Crater : MonoBehaviour
 
     /// <summary>What lies at this height is seen at another place of the flat floor: so far from its own one. The ground is drawn there, and whatever stands on it has to be drawn there too:
     /// really lower it would disappear behind the floor.</summary>
-    public static Vector3 Shift(Vector3 at, float height) { if (height == 0) return Vector3.zero; float s = height * level / Mathf.Max(.5f, eye.y - height); return new Vector3((at.x - eye.x) * s, 0, (at.z - eye.z) * s); }
+    public static Vector3 Shift(Vector3 at, float height) { if (height == 0) return Vector3.zero; float s = height / Mathf.Max(.5f, eye.y - height); return new Vector3((at.x - eye.x) * s, 0, (at.z - eye.z) * s); }
     /// <summary>The same for the ground itself at this place.</summary>
     public static Vector3 Shift(Vector3 at) => Any ? Shift(at, Ground(at)) : Vector3.zero;
 

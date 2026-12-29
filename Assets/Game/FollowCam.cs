@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Looks down on the fight at a steep slant, like in League of Legends. Follows the middle between her and the enemies near her; goes down to her face for the finisher.</summary>
+/// <summary>Looks down on the fight at a steep slant, like in League of Legends. Follows the middle between her and the enemies near her.</summary>
 public class FollowCam : MonoBehaviour
 {
     public const float Slope = 44, Away = 12; const float Tilt = Slope;    // degrees down, metres: distance. Steep and with some perspective, like the view of League of Legends
@@ -10,17 +10,13 @@ public class FollowCam : MonoBehaviour
     public static Vector3 Middle { get; private set; }
 
     static readonly int Pan = Shader.PropertyToID("_Pan");
-    static float shake, push, roll, close, closing; static Fighter star;      // close: 0 the fight .. 1 her face; closing: seconds the close-up lasts
-    public static float Closeup => close;
-    /// <summary>In the close-up: 1 her face, more = further back; Wide: seconds the fight is seen from further away.</summary>
-    public static float Zoom = 1, Wide; static float wide;
+    static float shake, push, roll;
+    /// <summary>Seconds the fight is seen from further away.</summary>
+    public static float Wide; static float wide;
     /// <summary>How the camera looks: flat effects are turned with it.</summary>
     public static Quaternion View { get; private set; } = Quaternion.Euler(Tilt, 0, 0);
     /// <summary>One step towards the camera.</summary>
     public static Vector3 Near => View * Vector3.back;
-
-    /// <summary>Goes up to a fighter for a moment.</summary>
-    public static void Close(Fighter f, float seconds) { star = f; closing = seconds; }
 
     /// <summary>The player may switch the shaking off in the menu.</summary>
     public static bool Shaking { get => shaking ??= Saved.Shake; set { shaking = value; Saved.Shake = value; if (!value) { shake = push = roll = drop = 0; } } }
@@ -46,7 +42,7 @@ public class FollowCam : MonoBehaviour
 
     const float Damp = 6; Camera lens; Vector3 mid; float room = 1, tall = 5; Vector2 shaken;
 
-    void Awake() { shake = push = roll = drop = close = closing = Wide = wide = keep = 0; Zoom = 1; CamDrag.Reset(); Middle = Vector3.zero; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
+    void Awake() { shake = push = roll = drop = Wide = wide = keep = 0; CamDrag.Reset(); Middle = Vector3.zero; lens = GetComponent<Camera>(); lens.nearClipPlane = .3f; lens.farClipPlane = 160; }
 
     /// <summary>The playground: its panel covers this much of the right side, in points of a picture 1080 high. Everybody stands in the middle of the rest: the heroes, and the dummies within 10 m of the hero. The fight's own aim is not used here: two aims would leave the camera half way between them.</summary>
     const float Panel = Hud.Covered_ * Hud.Size;
@@ -95,16 +91,14 @@ public class FollowCam : MonoBehaviour
             if (!CamDrag.Held && !CamDrag.Pinching) room = Mathf.Lerp(room, 1 + CourtView.Apart * Mathf.InverseLerp(2.6f, 7.5f, spread), 1 - Mathf.Exp((two ? -4 : -1.5f) * dt));          // the player's picture does not zoom by itself
         }
         shake *= Mathf.Exp(-9 * dt); push *= Mathf.Exp(-4.5f * dt); roll *= Mathf.Exp(-5 * dt); fallen += dt; float swing = drop * Mathf.Exp(-Damp * fallen) * Mathf.Sin(15 * fallen);
-        // A cut in, a slow drift closer, a quick way back.
-        Wide -= dt; wide = Mathf.Lerp(wide, Wide > 0 ? 1 : 0, 1 - Mathf.Exp(-(Wide > 0 ? 14 : 2.2f) * dt)); closing -= dt; close = closing > 0 && star ? Mathf.Max(close, .86f) + (1 - Mathf.Max(close, .86f)) * (1 - Mathf.Exp(-2.5f * dt)) : Mathf.MoveTowards(close, 0, dt * 9);
+        Wide -= dt; wide = Mathf.Lerp(wide, Wide > 0 ? 1 : 0, 1 - Mathf.Exp(-(Wide > 0 ? 14 : 2.2f) * dt));
         if (dt > 0) shaken = Random.insideUnitCircle;          // a paused game holds the shake still: the shake does not die down then, the picture would tremble on and on
-        Vector3 jolt = shaken * shake * .3f; jolt.y -= swing * (1 - close); float side = star ? star.Right ? 1 : -1 : 0;
-        var face = star ? star.transform.position + new Vector3(side * .22f, 1.10f, 0) : Vector3.zero;
-        float away = Mathf.Lerp(Away, 2.25f * Zoom, close), fight = Mathf.Min((tall = CamDrag.Tall(High * room, dt)) * (1 + (Playground.On ? .22f : CourtView.Begins) * wide), Mathf.Max(CamDrag.Farthest, High * room * (1 + (Playground.On ? .22f : CourtView.Begins) * wide))) * (1 - .10f * push - .15f * swing), high = Mathf.Lerp(fight, 1.35f * Zoom, close);
-        lens.fieldOfView = 2 * Mathf.Atan(high / 2 / away) * Mathf.Rad2Deg;
-        var turn = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, roll * .6f - 5 * side * close); Middle = CamDrag.Step(lens, mid, fight, Away, dt, close > .02f); var look = Vector3.Lerp(Middle + Vector3.up * Lift + Vector3.back * .62f, face, close);          // a little below the fight: the cards cover the lower edge
-        View = Quaternion.Euler(Mathf.Lerp(Tilt, 3, close), 0, 0);
-        transform.SetPositionAndRotation(look + turn * (jolt + Vector3.back * away), turn);
-        Shader.SetGlobalVector(Pan, new Vector4(look.x, 0, high / 2 * lens.aspect, high / 2));
+        Vector3 jolt = shaken * shake * .3f; jolt.y -= swing;
+        float fight = Mathf.Min((tall = CamDrag.Tall(High * room, dt)) * (1 + (Playground.On ? .22f : CourtView.Begins) * wide), Mathf.Max(CamDrag.Farthest, High * room * (1 + (Playground.On ? .22f : CourtView.Begins) * wide))) * (1 - .10f * push - .15f * swing);
+        lens.fieldOfView = 2 * Mathf.Atan(fight / 2 / Away) * Mathf.Rad2Deg;
+        var turn = Quaternion.Euler(Tilt, 0, roll * .6f); Middle = CamDrag.Step(lens, mid, fight, Away, dt); var look = Middle + Vector3.up * Lift + Vector3.back * .62f;          // a little below the fight: the cards cover the lower edge
+        View = Quaternion.Euler(Tilt, 0, 0);
+        transform.SetPositionAndRotation(look + turn * (jolt + Vector3.back * Away), turn);
+        Shader.SetGlobalVector(Pan, new Vector4(look.x, 0, fight / 2 * lens.aspect, fight / 2));
     }
 }

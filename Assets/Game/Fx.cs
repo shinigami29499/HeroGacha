@@ -95,12 +95,11 @@ public class Fx : MonoBehaviour
         for (float t = 0; t < seconds && limb; t += Time.deltaTime)
         {
             float a = t / seconds, size = weight >= 2 ? Mathf.Lerp(.20f, .42f, Mathf.Sin(a * 2.6f)) : Mathf.Lerp(.27f + .03f * weight, .09f, a * a); int arms = weight >= 2 ? 6 : 3;
-            if (FollowCam.Closeup < .02f)                                          // the close-up stays free of it
-                for (int i = 0; i < arms; i++)
-                {
-                    for (int k = 0; k < 11; k++) { float s = k / 10f, w = spin * (i * 6.283f / arms + t * 13 + s * 2.8f), r = size * (.15f + 1.25f * s); Blaze.P[k] = limb.position + FollowCam.View * new Vector3(Mathf.Cos(w) * r, Mathf.Sin(w) * r, -.06f); }
-                    Blaze.Strip(11, size * .34f, 0, 1, 1, own + i * 7, 0, Cold(tone));
-                }
+            for (int i = 0; i < arms; i++)
+            {
+                for (int k = 0; k < 11; k++) { float s = k / 10f, w = spin * (i * 6.283f / arms + t * 13 + s * 2.8f), r = size * (.15f + 1.25f * s); Blaze.P[k] = limb.position + FollowCam.View * new Vector3(Mathf.Cos(w) * r, Mathf.Sin(w) * r, -.06f); }
+                Blaze.Strip(11, size * .34f, 0, 1, 1, own + i * 7, 0, Cold(tone));
+            }
             yield return null;
         }
     }
