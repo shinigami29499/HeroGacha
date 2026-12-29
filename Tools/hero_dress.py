@@ -126,3 +126,16 @@ def crystal(top, tip, r, colour, weight, sides=6, waist=.30, turn_=0):
     top, tip = U(top), U(tip); d = (tip - top).normalized(); a = d.cross(U((.2, 1, .1))).normalized(); b = d.cross(a); mid = top.lerp(tip, waist); ring_ = [mid + (a * math.cos(turn_ + math.tau * i / sides) + b * math.sin(turn_ + math.tau * i / sides)) * r for i in range(sides)]; first = len(V)
     add(ring_ + [top, tip], [(i, (i + 1) % sides, sides) for i in range(sides)] + [((i + 1) % sides, i, sides + 1) for i in range(sides)], colour, weight, smooth=False)
     if len(V) > first: TONE.update({first + i: x for i, x in enumerate([(1, .15, .75, .10, .90, .30)[i % 6] for i in range(sides)] + [.70, .45])})
+# a flower for the hair (Lielle, Nashira)
+def flower(c, out, n, long_, wide, colour, weight, curl=.6, turn_=0):
+    """A flower of n pointed petals that open round the way out and bend back at their tips."""
+    global WHOLE
+    c, out = U(c), U(out).normalized(); ea = out.cross(U((0, 0, 1))).normalized(); eb = ea.cross(out).normalized(); old, WHOLE = WHOLE, True
+    for i in range(n):
+        a = turn_ + math.tau * i / n; r = ea * math.cos(a) + eb * math.sin(a); s = out.cross(r).normalized(); high = long_ * (.62 if i % 2 else .50); g = []
+        for t in np.linspace(.04, 1, 4 if LOW else 6):
+            h = wide * math.sin(math.pi * min(1, t * .88 + .06)) ** .8 * (1 - .5 * step(.75, 1, t)) + .0008
+            p = c + r * long_ * t + out * high * (t - curl * t * t)
+            g.append([p - s * h + out * h * .35, p, p + s * h + out * h * .35])
+        slab(g, .0022, colour, weight)
+    WHOLE = old

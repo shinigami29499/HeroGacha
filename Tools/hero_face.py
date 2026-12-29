@@ -115,3 +115,23 @@ def card_face(**way):
         for q, p in zip(k.data, mid + (move(grown(k), eye, lines) - mid) * small): q.co = back @ Vector(p)
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
     print("CARD FACE shaped, %d corners" % len(face.data.vertices))
+def ears_back():
+    """The lobes of the ears ended where the jaw begins and made a step at the cheeks (Design lead). They lie on the line of the face now, under the hair, in every expression."""
+    of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}; m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; k0 = [m @ q.co for q in keys[0].data]
+    skin = of("_Face_00_SKIN"); low = min(k0[i].z for i in skin); eye = float(np.mean([k0[i].z for i in of("EyeIris")])); n = 0
+    for i in skin:
+        h = (k0[i].z - low) / (eye - low); line = float(np.interp(h, *JAW_LINE)) * HEADSIZE; a = abs(k0[i].x)
+        if h < .30 or a <= line: continue
+        t = step(.30, .40, h); n += 1
+        for k in keys: q = m @ k.data[i].co; q.x = math.copysign(a + (line + (a - line) * .08 - a) * t, q.x); k.data[i].co = back @ q
+        face.data.vertices[i].co = keys[0].data[i].co
+    print("EARS laid back, %d corners" % n)
+def thickness(*more):
+    """For the Motion lead: how far the surface of the fight body lies from the line of a bone, middle/widest, in metres."""
+    names = [g.name for g in simple.vertex_groups]; most = {}
+    for v, p in zip(simple.data.vertices, seen(simple, True)):                 # as the fight draws it: the file keeps it in the pose of the grown body
+        if v.groups: most.setdefault(names[max(v.groups, key=lambda g: g.weight).group], []).append(Vector(p))
+    for a_, b_ in [(f"J_Bip_{k}_{p}", f"J_Bip_{k}_{q}") for k in "LR" for p, q in (("UpperLeg", "LowerLeg"), ("LowerLeg", "Foot"))]:
+        a = SMALL[a_][0]; d = SMALL[b_][0] - a; far = [(t, (p - a - d * t).length) for p in most.get(a_, []) for t in [(p - a).dot(d) / d.dot(d)] if 0 <= t <= 1]
+        if far: print("THICK", a_, "long %.3f" % d.length, " ".join("%.1f:%.3f/%.3f" % (t0, np.mean(q), max(q)) for t0 in (.1, .3, .5, .7, .9) for q in [[r for t, r in far if abs(t - t0) < .15]] if q))
+    for n in more: q = [p for p in most.get(n, [])]; print("THICK", n, "joint %s" % [round(x, 3) for x in SMALL[n][0]], "farthest point %.3f" % max((p - SMALL[n][0]).length for p in q))
