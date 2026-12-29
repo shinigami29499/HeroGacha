@@ -2,6 +2,18 @@
 
 Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
 
+## Heroes page and team page (sent to the Interface lead, 29 December)
+
+For `claude/interface-alive`; team.full goes with `claude/balance-126` (three heroes to a column).
+
+- `heroes.none` = No hero matches your filters.
+- `team.full` = A column holds {0} heroes at most.
+- `team.wrong.far` = Ranged and support heroes cannot stand in front.
+- `team.wrong.near` = Melee heroes cannot stand in the back.
+- `team.hint` = Drag heroes to move or swap them, from the list to add them, or off the field to remove them.
+
+**Still to do when `claude/balance-126` ships:** its patch lines, and the help book says neither that a column holds three heroes at most nor what each column gives (`Formation.cs`).
+
 ## Patch line of 1.26.3, sent to the Release lead (29 December)
 
 Checked against `claude/vfx-lead-4` `734479d6` (the code, not the film). "Quick moves", since Celestia has no evade.
