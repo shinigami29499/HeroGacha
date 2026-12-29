@@ -2,7 +2,7 @@
 Lin | Fire Dome | Raise a barrier before a hit. If it breaks, burn enemies.
 Lin | Ember Step | Block or evade a hit, then strike back with fire.
 Lin | Dragon Flame | Leap into the biggest group to knock down, stun and burn.
-Lin | Rising Flame | Each hit adds speed and damage. Some hits also burn.
+Lin | Rising Flame | Each hit adds attack speed. Some hits also add burn.
 Lin | Attack 1 | Throw two hooks, then a roundhouse kick.
 Lin | Attack 2 | Throw a jab, then a low kick and a side kick.
 Lin | Flying knee | Jump at the nearest enemy and strike with her knee.

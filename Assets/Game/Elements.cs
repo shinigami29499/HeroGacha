@@ -6,6 +6,8 @@ public static class Elements
 {
     /// <summary>So much more damage does an element do to the one it beats, and so much less to the one that beats it. It is no stack: it counts on top of them, like the defense of a class.</summary>
     public const float Edge = .20f;
+    /// <summary>The passive of the mages: so much more damage where their element is strong, instead of Edge. Being weak costs them as much as everybody.</summary>
+    public const float MageEdge = .35f;
     /// <summary>Only for checks: false, and no element does anything.</summary>
     public static bool On = true;
 
@@ -43,7 +45,7 @@ public partial class Fighter
     /// <summary>The element of this one; None for the plain ones of the playground and of checks.</summary>
     public virtual Element Element => Element.None;
     /// <summary>What the element does to the damage of this attacker here; nobody: 1.</summary>
-    public float Versus(Fighter by) => by ? Elements.Against(by.Element, Element) : 1;
+    public float Versus(Fighter by) => !by ? 1 : by is Hero { Class: Job.Mage } && Elements.Sign(by.Element, Element) > 0 ? 1 + Elements.MageEdge : Elements.Against(by.Element, Element);
 }
 
 public partial class Hero { public override Element Element => Kit.element; }

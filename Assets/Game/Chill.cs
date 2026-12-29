@@ -24,7 +24,7 @@ public partial class Fighter
     public bool Freeze(Hero by, bool great = false)
     {
         if (!Alive || Safe || Sealed || Firm || Clearheaded && !great || !React(Reaction.None, Vector3.zero, true, great) || !Dizzy) return false;
-        cold = 0; chilling = 0; iced = true; Freezes++; Froze?.Invoke(this, by); by.Iced(); return true;
+        cold = 0; chilling = 0; iced = true; Grant(Source.Brittle, by, Trait.Defense, -Hero.BrittleStacks, Hero.BrittleTime); Freezes++; Froze?.Invoke(this, by); by.Iced(); return true;
     }
     void Chills_()
     {
