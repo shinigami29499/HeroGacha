@@ -1,17 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Attack and defense in stacks (owner, 29 December 2026: "each stack 1%"; Teams/confirmed/stacks.md, Design/STACKS.md). The one place for everything that makes a fighter deal or take more or less damage for a while. One stack of attack: 1 % more damage dealt; one of defense: 1 % less damage taken; below zero the other way round.
+/// <summary>Attack and defense in stacks (owner, 29 December 2026: "10% per layer . max 10 stack"; Teams/confirmed/stacks.md, Design/STACKS.md). The one place for everything that makes a fighter deal or take more or less damage for a while. One stack of attack: 10 % more damage dealt; one of defense: 10 % less damage taken; a hit always does and keeps at least a tenth, so nobody is made useless or invulnerable; below zero the other way round.
 /// Portions of different skills add up. The same skill of the same giver renews its own portion and never piles up. Each portion ends as a whole. Up and down cancel out, and the limits hold for what is left. It counts for hits only: burn, bleed, barriers, speed and critical chance are not touched, nor how hard a blow shakes somebody. The defense of the class is counted first.</summary>
 public partial class Fighter
 {
     public enum Trait { Attack, Defense }
     /// <summary>The skills that give stacks.</summary>
-    public enum Source { RisingFlame, LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, DragonWall, DragonBlessing, Lights, Column, FollowMyArrow, SlipAway, UnseenStep, TurnedBlade, Howl, FarLight, SteadyShield }
+    public enum Source { RisingFlame, LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, DragonWall, DragonBlessing, Lights, Column, FollowMyArrow, SlipAway, UnseenStep, TurnedBlade, Howl, FarLight, SteadyShield, Rally }
     /// <summary>At most so many are left on somebody: attack up and down, defense up and down.</summary>
-    public const int AttackMost = 100, AttackLeast = -50, DefenseMost = 60, DefenseLeast = -60;
+    public const int AttackMost = 10, AttackLeast = -10, DefenseMost = 10, DefenseLeast = -10;
     /// <summary>What one stack is worth, percent.</summary>
-    public const int StackWorth = 1;
+    public const int StackWorth = 10;
+    const float Least = .1f;          // the part of a hit that is left whatever the stacks say
 
     struct Portion { public Source from; public Fighter by; public Trait of; public int count; public float until, full; }
     readonly List<Portion> portions = new();
@@ -33,9 +34,9 @@ public partial class Fighter
     }
     public int AttackStacks => Sum(Trait.Attack); public int DefenseStacks => Sum(Trait.Defense);
     /// <summary>The part of its damage that this one deals now, 1 = all. It counts for the health taken, not for how hard a blow strikes against the defence.</summary>
-    public float Dealt => 1 + AttackStacks * StackWorth / 100f;
+    public float Dealt => Mathf.Max(Least, 1 + AttackStacks * StackWorth / 100f);
     /// <summary>The part of the damage of a hit that the stacks let through.</summary>
-    float Taken => 1 - DefenseStacks * StackWorth / 100f;
+    float Taken => Mathf.Max(Least, 1 - DefenseStacks * StackWorth / 100f);
 
     /// <summary>Seconds that a skill's stacks still last on this one, whoever gave them; 0: none.</summary>
     public float Left(Source from) { float left = 0; if (Alive) foreach (var p in portions) if (p.from == from) left = Mathf.Max(left, p.until - Time.time); return left; }
@@ -50,8 +51,8 @@ public partial class Fighter
 
 public partial class Hero
 {
-    /// <summary>The stacks of Last Ember go in steps of five, so that the number beside the sign stays still while her health moves (UI writer).</summary>
-    public static int Step(int most, float awake) => Mathf.RoundToInt(most * awake / 5) * 5;
+    /// <summary>The stacks of Last Ember that this part of the most she can get is worth, in whole stacks.</summary>
+    public static int Step(int most, float awake) => Mathf.RoundToInt(most * awake);
     /// <summary>Her column helps her now (Formation, "What a column gives"): during a round, in the first column always, behind it as long as somebody stands in a column before hers.</summary>
     public bool Holds { get { if (!Formation.Gives || Playground.On || !Arena.Fighting || !Alive) return false; if (Column == 1) return true; foreach (var h in Team) if (h && h.Alive && h.Column < Column) return true; return false; } }
     /// <summary>So many heroes stand in the first column now.</summary>
@@ -61,6 +62,6 @@ public partial class Hero
         bool holds = Holds; Grant(Source.Column, this, Trait.Defense, holds && Column == 1 ? Formation.FrontStacks / Front_Count : 0, float.PositiveInfinity); Grant(Source.Column, this, Trait.Attack, holds && Column == 2 ? Formation.MiddleStacks : 0, float.PositiveInfinity);
         if (half != Half.None) { Grant(Source.SlipAway, this, Trait.Attack, Form == Form.Sister && half == Half.Mor && slip <= 0 ? SlipStacks : 0, float.PositiveInfinity); Grant(Source.FarLight, this, Trait.Attack, Form == Form.Bow ? FarStacks : 0, float.PositiveInfinity); }
         if (job != Job.Warrior) return; float awake = Ember;
-        Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, fresh, Fresh); Grant(Source.LastEmber, this, Trait.Attack, Step(Kit.EmberAttack, awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Step(Kit.EmberDefense, awake), float.PositiveInfinity);
+        Grant(Source.RisingFlame, this, Trait.Attack, FlameStacks * Stacks, Freshest, Fresh); Grant(Source.LastEmber, this, Trait.Attack, Step(Kit.EmberAttack, awake), float.PositiveInfinity); Grant(Source.LastEmber, this, Trait.Defense, Step(Kit.EmberDefense, awake), float.PositiveInfinity);
     }
 }

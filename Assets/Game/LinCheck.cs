@@ -112,7 +112,7 @@ public static class LinCheck
             Fighter.Landed = (who, by, s) => { landed?.Invoke(who, by, s); if (who == foe && by == hero && s.basic && hit < 0) { hit = Time.time - from; hurt = s.critical ? s.damage / hero.Kit.times : s.damage; } else if (who == foe || who == hero) other = true; }; Fighter.Met = (who, how, striking, s) => { met?.Invoke(who, how, striking, s); if (who == foe && by_(s)) what = how; };
             bool by_(Fighter.Strike s) => s.basic; hero.Try(k == 1, n, foe); while (hero.Engrossed && Time.time - from < 3) { Room(); yield return null; } float end = Time.time - from; for (float t = 0; t < .25f; t += Time.deltaTime) { Room(); yield return null; }
             Fighter.Landed = landed; Fighter.Met = met; got[k, n] = (hit, end, hurt / might, what, hit > 0 && !other && hero.Alive && foe.Alive && !hero.Stunned && (k == 0 || !got[0, n].ok || what == got[0, n].what));          // who only flinches holds her blow for a shorter time than who is stopped by it: compared only where both did the same
-            void Room() { Nurse(); foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(-9, 0, r.transform.position.z)); }
+            void Room() { Nurse(); foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(-Fighter.Edge, 0, r.transform.position.z)); }
         }
         Hero.Plain = plain; Fighter.Landed = landed; Fighter.Met = met; string said = ""; float late = 0, more = 0; int judged = 0; bool same = true;
         for (int n = 0; n < 3; n++) { var a = got[0, n]; var b = got[1, n]; said += $"; {n + 1}: "; if (!a.ok || !b.ok) { said += "not judged"; continue; } judged++; late = Mathf.Max(late, Mathf.Abs(a.hit - b.hit), Mathf.Abs(a.end - b.end)); more = Mathf.Max(more, Mathf.Abs(a.harm - b.harm)); said += $"lands {a.hit:0.00} {b.hit:0.00} s, free {a.end:0.00} {b.end:0.00} s, damage {a.harm:0.0} {b.harm:0.0}, {a.what} {b.what}"; }
@@ -131,7 +131,7 @@ public static class LinCheck
             var at = new Vector3(0, 0, .3f); hero.Put(at); Room(); foe.Put(at + Vector3.right * far); int was = hero.Answers, runs = hero.Rushes; if (block) hero.Fend(foe, true, shot); else hero.Elude(foe, true, shot);
             bool whole = true; while (hero.Warding || hero.Evades) { Room(); if (hero.Alive && foe.Alive) foe.Put(at + Vector3.right * far); whole &= !hero.Stunned; yield return null; }
             if (!whole || !hero.Alive || !foe.Alive) continue; came[k] = hero.Answers - was; ran[k] = hero.Rushes - runs;
-            void Room() { Nurse(); foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(-9, 0, r.transform.position.z)); }
+            void Room() { Nurse(); foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(-Fighter.Edge, 0, r.transform.position.z)); }
         }
         string Tell(int k, int want) => $"{(k % 3 == 0 ? "by hand" : k % 3 == 1 ? "shot from 2 m" : "shot from 5 m")} {(came[k] < 0 ? "not judged" : came[k] == want && (want > 0 || ran[k] == 0) ? (want > 0 ? "answered" : "not answered") + " ok" : $"{came[k]} answers, {ran[k]} runs WRONG")}";
         log.WriteLine($"counter, its reach: after a block {Tell(0, 1)}, {Tell(1, 1)}, {Tell(2, 0)}; after an evade {Tell(3, 1)}, {Tell(4, 1)}, {Tell(5, 0)}");
@@ -217,7 +217,7 @@ public static class LinCheck
             {
                 yield return Ready_(4); Hero hero = null; for (int i = 0; i < 300 && !hero; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && Free(h)); Nurse(); if (!hero) yield return null; } if (!hero) continue;
                 var all = new List<Foe>(); foreach (var f in Fighter.All) if (f is Foe { Alive: true, Dizzy: false, Safe: false, Giant: false, Dashing: false } x) all.Add(x); if (all.Count < 3) { for (int i = 0; i < 40; i++) { Nurse(); yield return null; } continue; }
-                hero.Put(new Vector3(Mathf.Clamp(hero.transform.position.x, -6, 6), 0, .3f)); var at = Flat(hero.transform.position); foreach (var f in Fighter.All) if (f != hero && f is Ranked { Alive: true } r) r.Put(at + new Vector3(-5, 0, r.transform.position.z - at.z));          // everybody out of the way
+                hero.Put(new Vector3(Mathf.Clamp(hero.transform.position.x, 5 - Fighter.Edge, Fighter.Edge - 2), 0, .3f)); var at = Flat(hero.transform.position); foreach (var f in Fighter.All) if (f != hero && f is Ranked { Alive: true } r) r.Put(at + new Vector3(-5, 0, r.transform.position.z - at.z));          // everybody out of the way
                 all[0].Put(at + Vector3.right * 1.5f); all[1].Put(at + new Vector3(1.9f, 0, 1)); all[2].Put(at + Vector3.left * 2.2f); foreach (var f in all) f.Ignite(hero, 0, 0);
                 var struck = new Dictionary<Fighter, int>(); bool critical = true; float first = -1; int wrong = 0, points = hero.Answers; void Blow(Fighter of, Fighter by, Fighter.Strike s) { if (by != hero || s.name != "giant fist" && s.burn != Hero.PointBurn) return; if (first < 0) first = Time.time; struck[of] = struck.GetValueOrDefault(of) + 1; critical &= s.critical; }
                 Fighter.Landed += Blow; float start = Time.time; if (kind == 0) hero.Fend(all[0]); else hero.Elude(all[0]);

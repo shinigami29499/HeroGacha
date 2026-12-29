@@ -26,7 +26,7 @@ public static class BookCheck
         // Texts: every class once.
         foreach (Job job in Enum.GetValues(typeof(Job)))
         {
-            Hud.Turn(job); yield return null; var now = Hud.HeroState; log.WriteLine($"page {job}: {now.skills} skills{now.fault} {Say(now.fault == "" && now.skills == (Kit.Of(job).Own == null ? 4 : 5))}"); if (job is Job.Healer or Job.Warrior) { yield return new WaitForSecondsRealtime(1); yield return shot(job == Job.Healer ? "page-healer" : "page-warrior"); }
+            Hud.Turn(job); yield return null; var now = Hud.HeroState; log.WriteLine($"page {job}: {now.skills} skills{now.fault} {Say(now.fault == "" && now.skills == Kit.Of(job).skills.Length + (Kit.Of(job).Own == null ? 0 : 1))}"); if (job is Job.Healer or Job.Warrior) { yield return new WaitForSecondsRealtime(1); yield return shot(job == Job.Healer ? "page-healer" : "page-warrior"); }
         }
         WordCheck.Run(log);
         Hud.Turn(Job.Warrior); yield return new WaitForSecondsRealtime(1); foreach (string place in new[] { "to" + who[0], "raise", "heroskill0", "heroskill4", "herotabarea0", "backarea" }) { var a = Hud.Area(place); if (a.width > 0) log.WriteLine($"page, {place}: {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0} {Say(Mathf.Min(a.width, a.height) >= Hud.Touch * Hud.Unit - .5f)}"); }
@@ -114,7 +114,7 @@ public static class BookCheck
             foreach (string n_ in names) if (!met.Contains(n_)) bad += $" {n_} is nowhere;";
             log.WriteLine($"settings, {names.Count} places to touch{bad} {Say(bad == "")}");
             foreach (int rate in offer) { s = touch("fps" + rate); yield return null; log.WriteLine($"settings, {s}: the game draws {Application.targetFrameRate}, kept {Saved.Rate} {Say(Application.targetFrameRate == rate && Saved.Rate == rate)}"); }
-            int level = Quality.Level; for (int i = 0; Hud.Levels && i < Quality.Count; i++) { s = touch("graphics" + i); yield return null; log.WriteLine($"settings, {s}: graphics level {Quality.Level} {Say(Quality.Level == i && PlayerPrefs.GetInt("graphics", -1) == i)}"); } if (Hud.Levels) Quality.Level = level;
+            int level = Quality.Level; bool chosen = PlayerPrefs.HasKey("graphics"); for (int i = 0; Hud.Levels && i < Quality.Count; i++) { s = touch("graphics" + i); yield return null; log.WriteLine($"settings, {s}: graphics level {Quality.Level} {Say(Quality.Level == i && PlayerPrefs.GetInt("graphics", -1) == i)}"); } if (Hud.Levels) { Quality.Level = level; if (!chosen) PlayerPrefs.DeleteKey("graphics"); }          // nothing chosen before: the device goes on choosing by itself
             bool n = Texts.Numbers, w = Texts.Words, sh = FollowCam.Shaking; touch("setgroup1"); yield return null; string g = touch("numbers"), h = touch("words"), j = touch("shake"); yield return null; bool turned = Texts.Numbers != n && Saved.Numbers != n && Texts.Words != w && Saved.Words != w && FollowCam.Shaking != sh && Saved.Shake != sh; touch("numbers"); touch("words"); touch("shake"); yield return null;
             log.WriteLine($"settings, {g}, {h}, {j}: turned, kept and back {Say(turned && Texts.Numbers == n && Texts.Words == w && FollowCam.Shaking == sh)}");
             touch("setgroup0"); yield return null; bool on = Saved.KeepOn; string turnedIt = "";
@@ -231,7 +231,7 @@ public static class BookCheck
         // A story fight, lost and then won, by a new player: the hints and the second chapter depend on that. Never on the save of the game itself.
         if (Progress.Folder == null) { log.WriteLine("screens, the story fight: no save of its own WRONG"); yield break; } Progress.Apart(Progress.Folder);
         Hud.Open("home"); yield return Calm(); yield return new WaitForSecondsRealtime(1); var note = Hud.TipState; log.WriteLine($"hint, home: \"{note.words}\", on the glass {Say(note.words != "" && note.inside)}"); yield return shot("hint-home");
-        Hud.Open("chapters"); yield return Calm(); touch("chapter0"); yield return Calm(); touch("chapterfight"); yield return Calm(); Large("scene", "sceneskip"); var read = Hud.ScenesRead; float over = Hud.SceneOver();
+        Hud.Open("chapters"); yield return Calm(); touch("chapter0"); yield return Calm(); touch("chapterfight"); yield return Calm(); if (Hud.Page == "ready") { touch("readyfight"); yield return Calm(); } Large("scene", "sceneskip"); var read = Hud.ScenesRead; float over = Hud.SceneOver();
         log.WriteLine($"scene, before the first fight: page {Hud.Page}, {read.all} scenes, {read.strangers} lines of nobody, the longest line {over:0} past its place {Say(Hud.Page == "scene" && read.all == StoryRun.Chapters && read.strangers == 0 && over <= 0)}");
         log.WriteLine($"scene, moods without a face: {(Hud.Faceless == "" ? "none ok" : Hud.Faceless + ", not judged, the calm face is shown")}");
         yield return new WaitForSecondsRealtime(2); var told = Hud.SceneState; yield return shot("scene-first"); touch("scenenext"); yield return null; yield return null; for (int i = 0; i < 4 && Hud.SceneState.who == ""; i++) { yield return new WaitForSecondsRealtime(1); yield return shot("scene-between"); touch("scenenext"); yield return null; yield return null; } var next = Hud.SceneState; touch("scenenext"); yield return null; yield return null; bool whole = Hud.SceneState.whole && Hud.SceneState.beat == next.beat;

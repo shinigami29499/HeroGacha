@@ -7,6 +7,17 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 5.0 · 2026-12-30 · Teams close the Unity editor they started
+
+A major number: "Unity stays open" is reversed.
+
+- **Before:** no team quit or restarted a Unity editor.
+- **After:** a team closes the editor it started when its job is done; one the owner opened, or one another job uses, is left alone.
+- **Why:** the owner: "Yes, close them".
+- **Read:** `WORKING.md` "Testing"; `Teams/release.md`.
+- **On the next request:** close an editor of yours that no job needs.
+- **Ask first:** closing the owner's editor.
+
 ### 4.0 · 2026-12-30 · The owner decides how many work at once; the House chore lead
 
 A major number: the table that cut workers and leads by usage is removed.

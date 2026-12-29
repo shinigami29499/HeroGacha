@@ -130,7 +130,7 @@ public abstract partial class Ranked : Fighter
             float u = 1 - d / want; sum += u * u * (r.Far ? 1.2f : r.Against == this ? 6 : 3.8f) * (r.Stunned ? .5f : 1);
         }
         if (foe) sum += Mathf.Max(0, Flat(foe.transform.position - p).magnitude - reach) * (1.1f + Mathf.Clamp(since - 2.5f, 0, 5));          // who has not struck for long goes nearer
-        float side = Mathf.InverseLerp(Edge - 4, Edge, Mathf.Abs(p.x)), deep = Mathf.InverseLerp(1.5f, 2.6f, Mathf.Abs(p.z - (Front_ + Back) / 2)); sum += side * side * 1.4f + deep * deep * .22f;
+        float side = Mathf.InverseLerp(Edge - 1.5f, Edge, Mathf.Abs(p.x)), deep = Mathf.InverseLerp(1.5f, 2.6f, Mathf.Abs(p.z - (Front_ + Back) / 2)); sum += side * side * 1.4f + deep * deep * .22f;
         if (cover) sum += Mathf.Clamp(rear - (p.x - front) * Flank, 0, 3) * .30f;
         return sum;
     }

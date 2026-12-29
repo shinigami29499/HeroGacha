@@ -50,6 +50,7 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 - **Up to three heavy jobs at once, within 15 GB** (owner, 30 December 2026: "allow up to 3 . count same with heavy job", "I will allow upt o 15gb"). Unity editors, Blender, renders and builds count together; the slots are in `WORKING.md`, "The computer". Each editor runs without a window on its own project folder. Start a job only with about 5 GB of memory free for it; drive `E:` had 26 GB free, so check the space before making another copy. This stands over the older rule of one editor and one turn at a time.
 
 - **No live work is needed** (owner, 29 December 2026, late: "okay note no mre live work needed", after being told Unity can run without a window). Teams run Unity from the command line (batch mode, with the graphics card for pictures and films), one run at a time on a project folder. No turn waits for, or opens, an editor window. Check scripts that expect a window are changed to run without one. The owner closes their own editor; the teams do not quit it.
+- **Close the editor after the job** (owner, 30 December 2026: "Yes, close them"): a team closes the Unity editor it started when its job is done. An editor the owner opened is left alone. This replaces "Unity stays open" of 28 December wherever it still stands.
 
 ## Sessions
 

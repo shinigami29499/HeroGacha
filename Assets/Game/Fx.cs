@@ -576,6 +576,7 @@ public class Fx : MonoBehaviour
     /// <summary>A blow lights up the figures and the ground. It swells and fades softly and never jumps: with five heroes hitting at once, hard flashes would flicker, which hurts the eyes and can be dangerous.</summary>
     void Light(Vector3 at, Color tone, float strength, float size, float life, float dark)
     {
+        var glow = Color.Lerp(tone, Warm(tone), .5f); Glows.Flash(at + Vector3.up * .15f, size * .55f, glow / Mathf.Max(.01f, glow.maxColorComponent), Mathf.Min(strength, 1.5f) * .75f, life);
         strength = Mathf.Min(strength, 1.5f) * .5f; if (strength < lampWant * .7f) return; lampWant = strength; shadeWant = Mathf.Max(shadeWant, dark > .4f ? .22f : 0);
         if (lamp < .08f) { lampAt = at; lampSize = size; } lampGoal = at; sizeGoal = size; Shader.SetGlobalColor(FlareTone, Color.Lerp(tone, Warm(tone), .5f));
     }
@@ -583,7 +584,7 @@ public class Fx : MonoBehaviour
 
     void Glimmer()
     {
-        float dt = Blaze.Real; lamp = Mathf.Lerp(lamp, lampWant, 1 - Mathf.Exp(-9 * dt)); lampWant = Mathf.MoveTowards(lampWant, 0, dt * 1.1f); shade = Mathf.Lerp(shade, shadeWant, 1 - Mathf.Exp(-4 * dt)); shadeWant = Mathf.MoveTowards(shadeWant, 0, dt * .25f);
+        float dt = Blaze.Real; Glows.Step(dt); lamp = Mathf.Lerp(lamp, lampWant, 1 - Mathf.Exp(-9 * dt)); lampWant = Mathf.MoveTowards(lampWant, 0, dt * 1.1f); shade = Mathf.Lerp(shade, shadeWant, 1 - Mathf.Exp(-4 * dt)); shadeWant = Mathf.MoveTowards(shadeWant, 0, dt * .25f);
         lampAt = Vector3.Lerp(lampAt, lampGoal, 1 - Mathf.Exp(-9 * dt)); lampSize = Mathf.Lerp(lampSize, sizeGoal, 1 - Mathf.Exp(-9 * dt)); var cam = Camera.main; if (!cam) return;
         var v = cam.WorldToViewportPoint(lampAt) * 2 - Vector3.one; var pan = Shader.GetGlobalVector("_Pan"); Shader.SetGlobalVector(HotAt, new Vector4(lampAt.x, lampAt.y, lampAt.z, lampSize * .75f));
         Shader.SetGlobalVector(Flare, new Vector4(v.x * pan.z, v.y * pan.w + pan.y - .3f, lamp, lampSize * .9f)); Shader.SetGlobalFloat(Dim, shade);
