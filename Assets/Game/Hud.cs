@@ -115,16 +115,16 @@ public partial class Hud : MonoBehaviour
     void Rounds_(int now)
     {
         int all = InTale ? StoryRun.Rounds(StoryRun.Chapter) : 0; if (all > 0 && (!numbers.TryGetValue(best, out var old) || old != -now)) { numbers[best] = -now; best.text = Said("fight.round", now, all); }
-        if (ways == all) return; ways = all; int shown = all == 0 ? 5 : Mathf.Min(5, all); for (int i = 0; i < 5; i++) nodes[i].enabled = i < shown; giant.enabled = shown == 5; wayLine.sizeDelta = new Vector2((shown - 1) * 51, 3);
+        if (ways == all) return; ways = all; int shown = all == 0 ? 5 : Mathf.Min(5, all); for (int i = 0; i < 5; i++) nodes[i].enabled = i < shown; giant.enabled = shown == 5 && !(all > 0 && Trial.Of(StoryRun.Chapter).guard); wayLine.sizeDelta = new Vector2((shown - 1) * 51, 3);
         // "Round 1 of 3" says it all: the large number beside it would say the same once more, so it goes, and the rest moves to its place.
         bool tale = all > 0; roundAt.gameObject.SetActive(!tale); wayAt.anchoredPosition = new Vector2(tale ? -90 : 30, -12); best.rectTransform.anchoredPosition = new Vector2(tale ? 164 : 316, -20); best.fontSize = tale ? 26 : 21; best.color = tale ? White : Dim;
     }
     /// <summary>The name of the giant of this story fight, null for one without a name.</summary>
-    string GiantName => InTale && Has("giant." + (StoryRun.Chapter + 1)) ? Said("giant." + (StoryRun.Chapter + 1)) : null;
+    string GiantName => InTale && Trial.Of(StoryRun.Chapter).named is var n && n > 0 && Has("giant." + n) ? Said("giant." + n) : null;
     /// <summary>The line under the number of a new round.</summary>
     void Headline()
     {
-        int r = Arena.Round; if (saidRound == r) return; saidRound = r; bool great = r % Amounts.GiantEvery == 0;
+        int r = Arena.Round; if (saidRound == r) return; saidRound = r; bool great = r % Amounts.GiantEvery == 0 && !(InTale && Trial.Of(StoryRun.Chapter).guard);
         small.text = great ? GiantName is { } name ? Said("fight.named", name) : Said("fight.giant") : InTale ? r == 1 ? Said("fight.first", Numbered(StoryRun.Chapter)) : r == StoryRun.Rounds(StoryRun.Chapter) ? Said("fight.last") : Said("fight.next") : r == 1 ? "" : Said("fight.next");
     }
 

@@ -178,3 +178,251 @@ Lin (sad): He might be two days down that road. I might never be this close.
 Lin (sad): She'd tell me to stay and help them. She would, too.
 Lin (angry): Then somebody has to think about her.
 > Lin ties the golden banner round her arm and turns north, after Lielle.
+// World 2, the scenes of chapters 13 to 21, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 13
+[before]
+Lin: Two sets. One of them is being very careful.
+Lin (surprised): A print. Right in the soft mud.
+Lin (angry): Are you showing me the way, or laying a trap?
+! "Heads, you find her," says a man with a coin. It does not come down.
+! The Gloam have followed her ember through the dark.
+[after]
+Lin: Go back down. I'm busy.
+Lin (soft): ...Hold on, Celestia. I'm slow, but I don't stop.
+> At dawn, very late, she sees silver roofs beyond the hills.
+
+## 14
+[before]
+! "No magic here," says the man with the cloth, without looking up.
+Lin: Then what did that boy just do?
+! "Nothing," he says firmly, and then, much lower, "Run him home."
+Lin (angry): He's a child. Put your hands down.
+! The Bright Guard has come to take the boy where lights are kept.
+[after]
+Lin (soft): Go on. Tell your mother to shut the curtains.
+! "Is it bad, what I did?" asks the boy.
+Lin (soft): No. It's loud. We'll work on that.
+> The man with the cloth writes nothing down, and shows her the way.
+
+## 15
+[before]
+! "Sugar?" asks the Regent.
+Lin: Salt.
+Lin (sad): I'm sorry about your son.
+! "Then help us," says the Regent. "Give us your fire to shut away."
+Lin (angry): You can't keep people in cupboards.
+! The Regent nods to her captain. She is truly sorry, and it shows.
+[after]
+Lin: Your men are all breathing. Count them.
+! "You could have killed them," says the Regent. She sounds surprised.
+Lin: I don't.
+> Somewhere below the floor, a lock turns that should not.
+
+## 16
+[before]
+Lielle (sly): Just a walk. A lady may walk.
+Lielle (surprised): Who sings that badly at this hour?
+Lielle (sad): ...Oh. It's her.
+! "Who goes there?" The guards have heard the keys.
+Lielle (sly): Nobody at all. Do close your eyes.
+! The palace guard cannot let anyone near the door without a handle.
+[after]
+Lielle: Sleep well, boys. You never saw me.
+Lielle (sad): This is stupid. This is really very stupid.
+> The ninth key fits.
+
+## 17
+[before]
+Celestia (surprised): Lielle? Have you come to take me somewhere worse?
+Lielle: Probably. Can you stand?
+Celestia (soft): Not very well. You came back for me.
+Lielle (angry): I came for a walk. Don't make it into something.
+Celestia (worried): What is that, coming under the door?
+! With no dawn to stop them, the Gloam have come into the palace.
+[after]
+Celestia (glad): You stood in front of me!
+Lielle: You were in the way. I had to stand somewhere.
+Celestia (soft): I forgive you, you know.
+Lielle (sad): I didn't ask you to.
+> Out in the hall they meet Lin, who is not in a mood to be thanked.
+
+## 18
+[before]
+Lin (soft): You found her.
+Lielle (sly): Somebody had to. You were having tea.
+Celestia (worried): The lake. Oh, Lin, look at the lake.
+Lin: Their end of the bridge first. Then the houses.
+! The dark under the water has come up to meet the city.
+[after]
+! "We were measuring the wrong thing," says the Regent quietly.
+Lin: Yes.
+Celestia (worried): It's still rising. Where is it coming from?
+Lielle (sad): I think I know.
+> She leads them back into the palace, and does not smile once.
+
+## 19
+[before]
+Lielle: Stay behind me. I know which steps creak.
+Lin: You've been here.
+Lielle (sad): I was little here.
+! "My very best," says a warm voice from below. "You brought me friends."
+! Nashira has opened the door under the stair, and the dark obeys her.
+[after]
+Celestia (worried): She isn't running away. She's waiting.
+Lielle: She always waits. It's what she's good at.
+Lin (angry): Then we don't keep her waiting.
+> The room at the bottom has no walls that anyone can find.
+
+## 20
+[before]
+! "I never cared for you," says Nashira, pointing straight at Lielle.
+Lielle (surprised): ...You pointed.
+Lielle (soft): You always point. You never do it when you mean it.
+Lin: What does that mean?
+Lielle (sad): It means nothing. Watch that side.
+! Nashira calls up every lie she has, and the dark takes their shapes.
+[after]
+! "Good," says Nashira, stepping back into the dark. "You trusted them."
+! "That was always the next lesson. I shall enjoy watching it end."
+Lin: Let her talk. Help Celestia up.
+Lielle (soft): ...You had my back.
+Lin: You asked.
+> They begin to climb. Far above, something is getting light.
+
+## 21
+[before]
+Celestia (soft): I can smell the morning. It's nearly here.
+Lin (angry): So are they. Carry her up. I'll hold the stair.
+Lielle (sly): How heroic. Is there a part where I run?
+! The Gloam will not give up the light they have waited for.
+[after]
+Celestia (worried): Lielle? Lielle, that's the wrong way!
+Lielle (glad): Don't be silly. I never go the wrong way.
+Lielle (soft): If I'm not back by supper... don't come looking.
+> The door swings shut. Below the lake a soft voice says, "There you are."
+// World 3, the scenes of chapters 22 to 30, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
+
+## 22
+[before]
+! "Holiness," says the captain in gold, kneeling. "Please go home."
+Celestia (soft): I can't. A friend of mine is down there.
+Lin: Is she your friend now?
+Celestia (worried): Please stand aside. I don't want anybody hurt.
+! "Nor do we," says the captain, and locks his shield to the next.
+! The Vigil has sworn to die before the priestess goes down.
+[after]
+! "You could have gone past us the quick way," says the captain.
+Lin: There isn't a quick way I'd use.
+Celestia (soft): Will you keep the stair for us? And not die on it?
+! He thinks about it. "Until you come back, Holiness. However long."
+> The golden shields close behind them, facing the other way.
+
+## 23
+[before]
+Celestia (worried): It's so quiet. I can't even see the water.
+Lin (soft): Walk where I walk.
+Lin: They've seen the fire. All of them.
+! In the Lampless there is one light, and everything wants it.
+[after]
+Celestia (soft): You were frightened, weren't you?
+Lin: Yes.
+Celestia (surprised): You said yes!
+Lin (soft): Don't make it into something.
+> On the far shore a lamp post stands with no lamp, and then a gate.
+
+## 24
+[before]
+! "Come in," says a grey woman kindly. "I've laid a place."
+Lin (surprised): That's... our well. That's our door.
+Lin (sad): He took two spoons. It's half empty.
+Celestia (worried): Lin, there are tall people in the lane.
+! The Wickmen have come to carry the newcomers to bed for good.
+[after]
+Celestia (soft): Was it his coat?
+Lin (soft): It had his patch on the elbow. I sewed it.
+Celestia (soft): I think this is only how somebody remembers it.
+Lin (sad): Then somebody remembers us very well.
+> Beyond the roofs, something is glittering on bare branches.
+
+## 25
+[before]
+Celestia (surprised): Oh, look how many. They're all somebody's.
+Celestia (glad): Don't worry, little ones. I'm opening everything.
+Lin: That's going to be noticed.
+! The keepers of the orchard do not give back what has been taken.
+[after]
+Celestia (glad): There they go! Straight up, every one.
+Lin (soft): Is hers here?
+Celestia (worried): No. I looked twice. Hers isn't here.
+Lin: Then she still has it. Keep walking.
+> Behind them the branches are bare, and somebody very tall counts them.
+
+## 26
+[before]
+Lin (surprised): ...Cold. Why am I so cold?
+Celestia (worried): Your fire! It's gone out. Get behind me.
+Lin (angry): No.
+Lin (soft): Feet. All right. I hear you.
+! The Wickmen close in on a girl with nothing left but her stance.
+[after]
+Celestia (surprised): There! In your hand. A spark.
+Lin (soft): It was only listening.
+Celestia (soft): Listening to what?
+Lin: To see whether I'd manage.
+> Ahead, in one window, somebody is laying a table.
+
+## 27
+[before]
+Lielle (soft): Do I know you? You look like somebody I fooled.
+Lin: Lielle. That's your name. Lielle.
+Lielle (surprised): You mean it. How very odd of you.
+Lielle (sly): Well. If you're going to insist on my being someone...
+! The dark has come to fetch back what was nearly its own.
+[after]
+Lielle: I want it understood that the stair was a trick.
+Celestia (glad): It was a lovely trick.
+Lielle (sad): I didn't think anyone would come.
+Lin: You were wrong.
+> Lielle takes the second cup with her, and does not say why.
+
+## 28
+[before]
+Lin: You again.
+Celestia (worried): It's enormous. Have you met?
+Lin (sad): It came to the house. After he left.
+! The Eldest has waited a hundred years for this much warmth.
+[after]
+Lin (soft): Lie down. That's it. You're tired too.
+Celestia (soft): It looks almost peaceful.
+Lielle (sly): You do say goodnight to the strangest things.
+> The Eldest lays its head on the dead lamps and watches them go up.
+
+## 29
+[before]
+! "Stay," says the Lady Underneath softly. "Only stay. I am so cold."
+Celestia (soft): How long have you been sitting here by yourself?
+Lielle (angry): Don't. That's how it starts. I know that voice.
+Lin: Sleeve. I've got your sleeve.
+! Then she sees Lin. Every Gloam on the hill rises to keep them both.
+[after]
+Celestia (soft): I told you. I told you the goddess had come back.
+Lin (angry): I'm not her. I'm Lin.
+Celestia (glad): All right. Then Lin came back.
+Lin (sad): ...He knew. All that time, he knew.
+> Lin walks on up alone, with her hand closed.
+
+## 30
+[before]
+Lin: I've brought you something. Put your hands down first.
+! The Lady does not know how to be given anything. She snatches.
+Lin (angry): All right. Stop first. Then you can have it.
+Celestia (worried): Lin, we're right behind you!
+! The last of her hosts stand between the ember and her hands.
+[after]
+Celestia (glad): It isn't going out. Look! It's staying warm.
+Lielle (surprised): You gave her some of yours? After all that?
+Lin (soft): It lights another. It isn't any less.
+Celestia (soft): Which way now?
+Lin (soft): ...Where there's salt.
+> Far off, a man on a road draws a whole breath and does not know why.

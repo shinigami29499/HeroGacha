@@ -166,6 +166,7 @@ public static class BookCheck
         float worst = float.MinValue; string lost = "";
         for (int i = 0; i < chapters; i++)
         {
+            if (!Hud.Seen("chapter" + i)) { touch("world" + Hud.WorldOf(i)); yield return Calm(); }          // the list shows one world at a time
             s = touch("chapter" + i); yield return Calm(); if (Hud.Page != "chapter") { lost += " " + s; continue; } worst = Mathf.Max(worst, Hud.ChapterState.over); if (i == 0 || i == 5) yield return shot("chapter-" + (i + 1)); if (i < chapters - 1) { touch("chapterback"); yield return Calm(); }
         }
         log.WriteLine($"story, every chapter opens{lost}, the longest runs {Mathf.Max(0, worst):0} past its panel {Say(lost == "" && worst <= 0)}");

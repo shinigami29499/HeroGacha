@@ -28,7 +28,7 @@ public class Arena : MonoBehaviour
     /// <summary>Some rounds begin with a squad of the Bright Guard (FoeWatch.cs), in the endless fight by a steady beat, in a story fight the one the chapter names (Trial.Rule.watch): how many it has; 0: none.</summary>
     static int Squad(int round)
     {
-        var rule = Trial.Now; if (!Foe.Watches || rule.plain) return 0; if (rule.watch > 0) return round == rule.watch ? rule.watchMany : 0;
+        var rule = Trial.Now; if (rule.guard) return Mathf.Min(Foe.WatchAll, 5 + round); if (!Foe.Watches || rule.plain) return 0; if (rule.watch > 0) return round == rule.watch ? rule.watchMany : 0;
         return rule != Trial.Free || round < Foe.WatchFrom || (round - Foe.WatchFrom) % Foe.WatchEvery != 0 ? 0 : round < Foe.WatchFrom + Foe.WatchEvery ? Foe.WatchFew : Foe.WatchAll;
     }
     static Foe.Watch Watch_(int i, int round) => Foe.PostOf(i, Squad(round));
@@ -45,7 +45,7 @@ public class Arena : MonoBehaviour
     /// <summary>The kinds of enemy a story fight brings (the names of Body), for the screen before it: as Post and the giant's round decide it.</summary>
     public static System.Collections.Generic.List<string> Kinds(int chapter)
     {
-        var rule = Trial.Of(chapter); int rounds = StoryRun.Rounds(chapter), reach = rounds + Mathf.RoundToInt(rule.start); var kinds = new System.Collections.Generic.List<string> { "fighter" };
+        var rule = Trial.Of(chapter); if (rule.guard) return new() { "soldier", "spearman", "captain" }; int rounds = StoryRun.Rounds(chapter), reach = rounds + Mathf.RoundToInt(rule.start); var kinds = new System.Collections.Generic.List<string> { "fighter" };
         if (!rule.plain && reach >= 3) kinds.Add("shield"); if (!rule.plain && reach >= 2) kinds.Add("caster"); if (rounds >= Amounts.GiantEvery) kinds.Add(rule.eldest ? "eldest" : rule.eater ? "eater" : "giant");
         return kinds;
     }
@@ -117,7 +117,7 @@ public class Arena : MonoBehaviour
         while (true)
         {
             Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (!StoryRun.On && Round > Best) Best = Round;
-            var rule = Trial.Now; Trial.Through = 0; Coming = Mathf.Min(Mathf.RoundToInt((4 + Round * 2) * rule.crowd), 40); bool giant = Round % Amounts.GiantEvery == 0; float harder = Mathf.Pow(1.12f, Round - 1 + rule.start); Foe.Hard = harder * rule.life; Foe.Fury = Foe.Blow * harder * rule.might; int sent = 0; whole = into = 0; for (int i = 0; i < Coming; i++) whole += Weighs(i, giant && i == 0); rest = whole; plain_ = foe.maxHealth * Foe.Hard;
+            var rule = Trial.Now; Trial.Through = 0; Coming = rule.guard ? Squad(Round) : Mathf.Min(Mathf.RoundToInt((4 + Round * 2) * rule.crowd), 40); bool giant = !rule.guard && Round % Amounts.GiantEvery == 0; float harder = Mathf.Pow(1.12f, Round - 1 + rule.start); Foe.Hard = harder * rule.life; Foe.Fury = Foe.Blow * harder * rule.might; int sent = 0; whole = into = 0; for (int i = 0; i < Coming; i++) whole += Weighs(i, giant && i == 0); rest = whole; plain_ = foe.maxHealth * Foe.Hard;
             // The first of them come in as a team.
             int first = Mathf.Min(rule.ambush ? (Coming + 1) / 2 : Coming, Mathf.Max(Squad(Round), rule.wave > 0 ? rule.wave : Mathf.Min(Crowd, 4 + Round)));          // a squad comes in all at once
             var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1]; for (int i = 0; i < first; i++) count[Row(i, giant && i == 0)]++;

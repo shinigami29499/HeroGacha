@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Story mode (owner, 28 December 2026: "the chapters are read, with today's fights between them"): all chapters on one page, a column for each part, and the page on which one chapter is read, with the way on into the fight.
+/// <summary>Story mode (owner, 28 December 2026: "the chapters are read, with today's fights between them"): the chapters of one world on one page, a column for each part, the worlds to choose above them, and the page on which one chapter is read, with the way on into the fight.
 /// The words are the story lead's and stand in Resources/chapters.txt. A chapter opens when the fight before it is won (StoryRun); a locked one shows neither its name nor its words. A place with the mark "~ pending" waits for its text: it is seen with its number, cannot be opened and holds nothing back.
 /// Two ways to count: everything inside (fights, saves, rules, scenes) counts the chapters with a fight from 0; the player reads the place in the file (Numbered).</summary>
 public partial class Hud
 {
-    class Chapter { public string part, title, hero, line; public int place; public bool pending; public readonly List<string> text = new(); }
+    class Chapter { public string part, title, hero, line; public int place, world; public bool pending; public readonly List<string> text = new(); }
+    readonly List<(string name, string line)> worlds = new(); int shownWorld, seenNext = -1;          // the worlds of the file; which one the list shows; the chapter to go on with when the list was last built
     List<Chapter> chapters, tale; RectTransform chapterList, chapterPage; int chosen; float chapterOver;          // chapterOver: how far the text of the open chapter runs past its panel
 
     /// <summary>The chapters with a fight, in the order of the fights.</summary>
@@ -24,7 +25,9 @@ public partial class Hud
             foreach (var raw in (Resources.Load<TextAsset>("chapters") is { } file ? file.text : "").Split('\n'))
             {
                 var line = raw.Trim(); if (line == "" || line.StartsWith("//")) continue;
-                if (line.StartsWith("## ")) tale.Add(c = new Chapter { part = part, title = line[3..], place = tale.Count + 1 });
+                if (line.StartsWith("@ ")) { worlds.Add((line[2..], "")); c = null; }          // a world, and after "~>" its one line
+                else if (line.StartsWith("~> ")) { if (worlds.Count > 0) worlds[^1] = (worlds[^1].name, line[3..]); }
+                else if (line.StartsWith("## ")) tale.Add(c = new Chapter { part = part, title = line[3..], place = tale.Count + 1, world = Mathf.Max(0, worlds.Count - 1) });
                 else if (line.StartsWith("# ")) part = line[2..];
                 else if (c == null) continue;
                 else if (line.StartsWith("~")) c.pending = true;
@@ -52,7 +55,7 @@ public partial class Hud
     void ChapterList()
     {
         Forget("chapters", ref chapterList); var all = Hall("Chapters", out chapterList); if (Chapters.Count == 0) { Header(all, "chaptersback", "Story", () => Open(Back_("chapters"))); return; }
-        int next = Next_; var now = Chapters[next]; Front(all, "chapters", next); Header(all, "chaptersback", "Story", () => Open(Back_("chapters")), Art(now) != null);
+        int next = Next_; var now = Chapters[next]; if (next != seenNext) { seenNext = next; shownWorld = now.world; } Front(all, "chapters", next); Header(all, "chaptersback", "Story", () => Open(Back_("chapters")), Art(now) != null);
 
         // The chapter to go on with: its name on a panel, and the one button of the page.
         const float PlateW = 620, PlateH = 226, PlateX = 350 / Size - PlateW / 2; float ButtonY = PageH - MainH - Mathf.Max(40, EdgeB), PlateY = ButtonY - PlateH - 40; OnTap(Flat(At(all, PlateX, Finger, PlateW, PlateY + PlateH - Finger), Clear), () => Read(next)); var plate = At(all, PlateX, PlateY, PlateW, PlateH);
@@ -63,10 +66,19 @@ public partial class Hud
         Orange(all, PlateX + (PlateW - MainW) / 2, ButtonY, true, "chapternext", Said("go"), () => Read(next));
 
         // All chapters, a column for each part.
-        const float From = 710 / Size, Gap = 20, Top = 190; var parts = new List<string>(); foreach (var c in Places_) if (!parts.Contains(c.part)) parts.Add(c.part);
-        float wide = (PageW - 40 - From - (parts.Count - 1) * Gap) / parts.Count; var full = new int[parts.Count]; int most = 0; foreach (var part in parts) most = Mathf.Max(most, Places_.FindAll(c => c.part == part).Count); float high = Mathf.Min(300, (PageH - Top - 24) / Mathf.Max(1, most) - Gap), top = Mathf.Max(Top, (PageH - most * (high + Gap)) / 2 + 30);          // four in a column fit
+        const float From = 710 / Size, Gap = 20, Top = 260; var here = Places_.FindAll(c => c.world == shownWorld); var parts = new List<string>(); foreach (var c in here) if (!parts.Contains(c.part)) parts.Add(c.part);
+        // The worlds to choose from, and below them the one line of the world that is shown.
+        const float TabH = 80; float tab = (PageW - 40 - From - (worlds.Count - 1) * Gap) / Mathf.Max(1, worlds.Count);
+        for (int n = 0; n < worlds.Count; n++)
+        {
+            int me = n; var r = At(all, From + n * (tab + Gap), EdgeT, tab, TabH); places["world" + n] = r; bool open_ = n == shownWorld, shut = !StoryRun.Open(Chapters.FindIndex(c => c.world == me));
+            Flat(At(r, 0, 0, tab, TabH), open_ ? Ink : A(Color.white, shut ? .5f : .92f)).Capsule(TabH / 2); Word(At(r, 20, 0, tab - 40, TabH), worlds[n].name, (int)Mathf.Min(36, 36 * (tab - 60) / Wide(worlds[n].name, 36)), open_ ? Color.white : shut ? Lead : Ink, TextAnchor.MiddleCenter, true, false);
+            OnTap(Flat(At(r, 0, -EdgeT, tab, Finger), Clear), () => { if (shownWorld == me) return; shownWorld = me; ChapterList(); });
+        }
+        if (shownWorld < worlds.Count) Word(At(all, From, EdgeT + TabH + 6, PageW - 40 - From, 40), worlds[shownWorld].line, 28, Lead, TextAnchor.MiddleCenter, false, false);
+        float wide = (PageW - 40 - From - (parts.Count - 1) * Gap) / parts.Count; var full = new int[parts.Count]; int most = 0; foreach (var part in parts) most = Mathf.Max(most, here.FindAll(c => c.part == part).Count); float high = Mathf.Min(300, (PageH - Top - 24) / Mathf.Max(1, most) - Gap), top = Mathf.Max(Top, (PageH - most * (high + Gap)) / 2 + 30);          // four in a column fit
         for (int n = 0; n < parts.Count; n++) { float x = From + n * (wide + Gap); Word(At(all, x, top - 82, wide, 60), parts[n], (int)Mathf.Min(36, 36 * wide / Wide(parts[n], 36)), Ink, TextAnchor.MiddleLeft, true, false); Flat(At(all, x, top - 20, wide, 4), Hair); }
-        foreach (var c in Places_) { int column = parts.IndexOf(c.part); float x = From + column * (wide + Gap), y = top + full[column]++ * (high + Gap); if (c.pending) Waits(c, x, y, wide, high); else Card(Chapters.IndexOf(c), c, x, y, wide, high); }
+        foreach (var c in here) { int column = parts.IndexOf(c.part); float x = From + column * (wide + Gap), y = top + full[column]++ * (high + Gap); if (c.pending) Waits(c, x, y, wide, high); else Card(Chapters.IndexOf(c), c, x, y, wide, high); }
 
         // A place that still waits for its text: quiet, and nothing to touch.
         void Waits(Chapter c, float x, float y, float w, float h)
@@ -94,7 +106,7 @@ public partial class Hud
         }
     }
 
-    void Read(int i) { chosen = i; Open("chapter"); }
+    void Read(int i) { chosen = i; if (i >= 0 && i < Chapters.Count) shownWorld = Chapters[i].world; Open("chapter"); }
 
     void ChapterPage()
     {
@@ -147,24 +159,26 @@ public partial class Hud
         }
         var p = At(all, from, top, panelW, high); Slide(p, 50); Flat(p, Ink).Round(22); Flat(At(p, 10, 10, panelW - 20, high - 20), A(White, .16f)).Round(14).Line(1.5f); Flat(At(p, 0, 44, 8, 110), Fire);
         const float pad = 48; float inner = panelW - 2 * pad; Word(At(p, pad, 40, inner, 70), c.title, (int)Mathf.Min(54, 54 * inner / Wide(c.title, 54)), White, thick: true);
-        Word(At(p, pad, 120, inner, 44), Said("story.rounds", StoryRun.Rounds(fight)) + (Has("giant." + (fight + 1)) ? "  \u00b7  " + Said("giant." + (fight + 1)) : ""), 34, Dim); Flat(At(p, pad, 190, inner, 1.5f), A(White, .18f));
+        Word(At(p, pad, 120, inner, 44), Said("story.rounds", StoryRun.Rounds(fight)) + (Trial.Of(fight).named is var n && n > 0 && Has("giant." + n) ? "  \u00b7  " + Said("giant." + n) : ""), 34, Dim); Flat(At(p, pad, 190, inner, 1.5f), A(White, .18f));
         string rule = Rule_(fight); if (Has(rule)) { var says = Word(At(p, pad, 216, inner, 140), Said(rule), 36, White, TextAnchor.UpperLeft, false, false, true); while (says.preferredHeight > 108 && says.fontSize > 30) says.fontSize -= 1; }
-        if (Has("ready.foes")) Word(At(p, pad, 328, inner, 38), Said("ready.foes"), 30, Dim);
-        // Who comes, as small pictures.
-        const float foe = 156; int seen = 0; foreach (var kind in Arena.Kinds(fight)) if (Resources.Load<Texture>("Foes/" + kind) is { } face) Draw(At(p, pad + seen++ * (foe + 20), 372, foe, foe), face, new Rect(0, 0, 1, 1), Color.white).Round(16);
+        const float foe = 156; int seen = 0; var kinds = Arena.Kinds(fight); if (Has("ready.foes") && kinds.Exists(k => Resources.Load<Texture>("Foes/" + k))) Word(At(p, pad, 328, inner, 38), Said("ready.foes"), 30, Dim);
+        // Who comes, as small pictures; an enemy without one (the Bright Guard) is left out.
+        foreach (var kind in kinds) if (Resources.Load<Texture>("Foes/" + kind) is { } face) Draw(At(p, pad + seen++ * (foe + 20), 372, foe, foe), face, new Rect(0, 0, 1, 1), Color.white).Round(16);
         var gives = Progress.Ahead(fight); float x = 0; for (int i = 0; i < gives.Length; i++) if (gives[i] > 0) { Flat(At(p, pad + x, 556, 200, 210), A(White, .88f)).Round(18); Item_(p, pad + x, 556, 200, (Reward.Of)i, gives[i], "+", null, 0); x += 220; }
         float y = high - MainH - 40; Press(p, pad, y - 130, inner, 96, "readyheroes", Said("result.heroes"), Kind_.White, () => Go("heroes")); Orange(p, pad + (inner - MainW) / 2, y, true, "readyfight", "Fight", () => ToFight(fight));
     }
 
-    /// <summary>The key of the line that says what is new in this fight. Where all enemies hunt one hero (chapter 7), "your healer" is only right if the healer is the one they hunt (Trial.Hunted).</summary>
+    /// <summary>The key of the line that says what is new in this fight. Where all enemies hunt one hero (chapter 10), "your healer" is only right if the healer is the one they hunt (Trial.Hunted).</summary>
     static string Rule_(int chapter)
     {
-        string key = "rule." + (chapter + 1); if (!Trial.Of(chapter).hunted) return key; bool healer = false, first = false; foreach (var j in Progress.Fielded()) { healer |= j == Job.Healer; first |= j == Job.Assassin; }
+        string key = "rule." + Trial.Of(chapter).says; if (!Trial.Of(chapter).hunted) return key; bool healer = false, first = false; foreach (var j in Progress.Fielded()) { healer |= j == Job.Healer; first |= j == Job.Assassin; }
         return healer && !first ? key : key + ".other";
     }
 
     /// <summary>Only for checks: how many chapters there are, and how far the text of the open one runs past its panel.</summary>
     public static (int all, float over) ChapterState => (one.Chapters.Count, one.chapterOver);
+    /// <summary>Only for checks: the world whose list holds the chapter of this fight.</summary>
+    public static int WorldOf(int fight) => one.Chapters[fight].world;
     /// <summary>Only for checks: how many places wait for their text, and the number shown for the first and the last fight.</summary>
     public static (int waiting, int first, int last) TaleState => (one.Places_.Count - one.Chapters.Count, Numbered(0), Numbered(one.Chapters.Count - 1));
 }

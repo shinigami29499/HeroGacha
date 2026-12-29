@@ -1,6 +1,8 @@
 // The chapters of Story mode, in the order of time. This file is the source of these words (story lead); the plan behind them: Design/story/STORYMODE.md.
 // Every word is the story lead's and goes in as it stands. "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
 // "~ pending" marks a place that waits for its text: it has a number, but no page, no scene and no fight, and it holds nothing back.
+@ The Waking World
+~> A frail girl wakes with the first flame, and the world wakes after her.
 # The First Flame
 ## The Night of the Flame
 = Lin
@@ -94,3 +96,150 @@ They came at first light, more of them than before, and they did not waste time 
 Beyond the wall of shields she heard Celestia call her name, once. She saw a light go up like a white flower, and close.
 When the last of the soldiers had run, there was a golden banner in the mud, and two sets of tracks going north. One of them was very small and neat, as of a person who does not care to be followed.
 On the other road lay the village, with its wounded, and the trail she had followed for so long. Lin stood between them until the sun was up.
+// World 2, "The Silver Kingdom": chapters 13 to 21, in the form of Assets/Game/Resources/chapters.txt. Every word is the story lead's and goes in as it stands. The plan: Design/story/WORLDS.md.
+// @ the world, ~> its one line, "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
+@ The Silver Kingdom
+~> Where everything shines, nobody believes in magic, and the dawn comes late.
+# Under Silver
+## Small, Neat Footprints
+= Lin
+> Two sets of tracks lead north, and one of them does not care to be followed.
+Lin walked north with a golden banner tied round her arm. She had spent a hundred years looking for one man, and she had grown very good at reading the ground.
+There were two sets of tracks. One was deep and uneven, and it wandered toward every flower by the road. The other was small and neat, and it kept to the stones. Nobody who walked like that had ever been followed against her will.
+And yet, once each evening, where the mud was softest, there was a single clear print pointing the way. Lin looked at it for a long time. Then she banked her fire low, so that nothing would see it, and walked on through the night.
+On the second day a lanky young man sat on a milestone, tossing a coin that did not come down. He said that he was called Hazard, that he used to be a god and that he still was, and that he had once played this very game with her teacher.
+That night, something saw her fire.
+## What Shines Is Good
+= Lin
+> In the Silver City nobody has magic, and anybody who has it is taken away.
+The Silver City stood round its lake, so clean that Lin did not know where to put her feet. There were mirrors in the doorways. People polished as they talked.
+Notices on every corner said that there was no magic, and that anyone who noticed some should report it at once. A man with a white cloth was wiping the rail of a bridge. He looked at the cloth, sighed and wrote down a number.
+All that week the mornings came late. Nobody mentioned it, for there is no polite way to complain of a sunrise.
+Then a little boy sneezed, and every lamp in the street blew out. Three silver helmets turned. Lin had meant to be very careful in this city. She was already walking toward the child.
+## The Regent's Tea
+= Lin
+> The Regent is polite, reasonable and certain that she is saving everybody.
+The Regent of Argenmere was called Maren Aldane. She poured the tea herself, and she did not once raise her voice.
+"I had a son," she said. "My neighbour's boy woke one spring, a sweet child who made small lights in his hands. Three nights later something came up through the floor to look at them."
+Behind her stood a little statue of a man with no face, in a long coat. "The first of us," she said. "He had no magic at all, and he beat the gods by thinking."
+She turned her cup until the handle faced her. No god had come that night, she said, and she had since stopped waiting for one. People would have to save people. If lights called the dark, then the lights must be shut away, and the brightest first.
+"Where is she?" said Lin.
+The Regent looked sorry. Behind the screens, somebody drew a sword.
+# The Shut Room
+## Practice
+= Lielle
+> Lielle has a very soft bed and no wish at all to sleep in it.
+Lielle had brought the priestess to the palace by the lake. She was given a room with a soft bed, and she did not sleep in it.
+On the third night she borrowed the Regent's keys, only to see whether she still could. On the fourth she walked down a long hall of mirrors, only to stretch her legs.
+At the end of it there was a door without a handle. Behind the door somebody was singing, badly and much too loud, as people sing when they are frightened.
+Lielle stood there until her feet were cold. It was nothing to her. A good liar should know every door in a house, she said to herself, and she began to try the keys.
+## No Window
+= Celestia
+> They have shut the dawn in a room where no morning can find her.
+The room was all silver. Very good engineers had built it, and the best of them had small horns and a contract. It had no window, so that no light in it could be seen from above or below. The Regent thought this the kindest way. Nobody was hurt. The priestess had a chair, a bed and a very good supper.
+Celestia had not missed a sunrise in her life. Now she had missed nine. She did not know why that made her so weak, or why her guards complained that it was still dark at eight.
+She told the mirrors about the goddess, who grumbled, and tied up wounds, and would certainly come.
+When the lock clicked, she sat up. In the doorway stood the girl who had carried her off, holding a ring of keys and looking extremely cross.
+## The Lake Climbs
+= Lin
+> With the dawn shut away, the city under the water comes up to the city above.
+Without a true morning there was nothing to push the dark back down. On the tenth night the lake, which had shown the city upside down and unlit for so long, began to show it closer.
+The grey came up the water stairs and over the flower beds. It took the colour from the doors, and then it took the names off them. Argenmere had no magic to meet it with, and no prayer, and had been very proud of both.
+The Bright Guard stood on the bridge in the only order it knew. Orisande's scouts had followed their priestess north, and their golden shields were there too. Lin had spent weeks getting past shields like these. She looked at them, and at what was coming, and she stood down at their end of the bridge.
+At the far end a courteous soldier with no banner was watching. War had grown a head taller since sunset. When silver, gold and a girl who belonged to neither stood in one line, he looked a little smaller.
+"Feet," Lin told the captain.
+# The Stair
+## The Bottom Step
+= Lielle
+> The stair where Lielle learned everything goes further down than she knew.
+The grey was rising out of the palace itself. Lielle knew the place at once, though the court agreed that there was no such place. It was the stair.
+She had learned to smile at the fourteenth step and to lie at the twentieth. She had always thought that the little room at the bottom was the bottom.
+There was another door in it now, standing open, and more stairs going down, and cold air coming up.
+Somebody was sitting on the top one, mending a glove by the light of no lamp at all. "There you are," said Nashira, as though Lielle were a little late. "My very best. I have kept your place."
+## The Brightest Night
+= Lielle
+> Nashira has one more promise for everybody, and one more lesson for Lielle.
+Nashira promised Lin a man in a grey coat. She promised Celestia a world where nobody would ever cry again. She pointed at each of them as though she had been waiting for that one alone. She even knew the man's name, she said, which was how Lin knew that it was a lie.
+To Lielle she promised nothing. "You know better," she said warmly. "I taught you. Turn your back on these people, before they turn theirs."
+Lielle had been taught very well. She measured the room, the lie and the distance to the door. Then she did the one thing that had never been part of any lesson.
+She turned her back on Lin, who did not like her and had a great deal of fire, and said, "Watch that side."
+## There You Are
+= Lielle
+> The morning comes back, and something will not go down without a prize.
+They brought Celestia up the last steps into the open. The sky over the lake turned rose, and then gold, for the first time in ten days, and all along the water people stopped polishing to look.
+The dark drew back before it. It went down the water stairs and down the other stair, like a tide, and it did not mean to go with empty hands. A soft voice called for the dawn.
+Celestia could not stand. Lielle looked at her, and at the open door, and worked out an excellent trick.
+"You called?" she said sweetly, and walked down in the priestess's place. She meant to slip away at the first landing. It was the first trick she had ever played that left someone else safe.
+// World 3, "The Lampless": chapters 22 to 30, in the form of Assets/Game/Resources/chapters.txt. Every word is the story lead's and goes in as it stands. The plan: Design/story/WORLDS.md.
+// @ the world, ~> its one line, "#" a part, "##" a chapter, "=" its hero, ">" its one line, then its paragraphs.
+@ The Lampless
+~> Under the world, everything that was ever taken is waiting to be called.
+# The Way Down
+## The Golden Stair
+= Celestia
+> The golden Vigil has sworn that its high priestess will not go into the dark.
+News travels fast when a lake turns grey. Within the week a column in gold marched into the Silver City, and for once nobody stopped it, for everybody had seen the water.
+The Vigil formed up across the head of the stair. Its captain knelt to Celestia first, very properly. Then he stood again and did not move. The Council, he said, had kept one place empty for a hundred years, and it would not have a second.
+"She went down instead of me," said Celestia.
+"Yes," said the captain. His eyes were wet, and his shield did not give way by the width of a finger. Every man behind him had sworn to die on that step. Celestia would have to see to it that none of them did.
+## The Black Mere
+= Lin
+> Below the lake there is water that reflects nothing, and Lin is the only light.
+The stair ended at a black shore. Overhead hung the roots of the Silver City, and under them lay a water that gave nothing back, not a face and not a flame.
+Lin held up her hand with a little fire in it. It was the only light there was. She knew what that meant, for she had been the only light once before.
+From all over the dark, things turned round to look.
+On the shore sat an old woman mending a net. Her name was Time, she said, and she had forgotten nothing since the first day except one name. She looked at the way Lin stood, and bit off her thread.
+"Good," said Lin. It was better that they looked at her. Celestia was tired, and somebody else was down here alone, with no fire at all.
+## The Still Town
+= Lin
+> Every house is laid for supper, and in one of them hangs a grey coat.
+Beyond the water stood a town. It had gates and wells and washing lines, all copied from whatever the dark had got hold of, and all a little wrong. People in it were laying tables. They looked up politely and could not say who they were.
+At the end of a lane Lin stopped. It was her own village, door for door, with a house that had never burned.
+Inside, two bowls stood on the table, and a cellar of salt that was half empty. A grey coat hung on the peg.
+No man lived here. This was only how somebody remembered it, and remembered it very often. She straightened the coat and went to find the others.
+# What the Dark Keeps
+## The Orchard
+= Celestia
+> Every light the dark has taken hangs here in a cage, slowly going out.
+The trees of the orchard had no leaves. From every branch hung a little cage, and in every cage a light: a baker's, a child's, a boy's who had once frozen a river by sneezing.
+"Those belong to people," said Celestia, in the voice of one who has found a dog tied up in the sun.
+The cages had no locks. All they needed was somebody to open them, and nobody down here had ever thought of giving anything back. She began with the lowest branch.
+Far above, in Argenmere and Elm Cross and places with no names, people woke in the night and felt suddenly warm.
+## Without Fire
+= Lin
+> The Wickmen put out the one light that has never gone out before.
+The Wickmen came when she was tired. They were very tall and very polite in their movements, and they carried long poles with snuffers on the end. One of them stooped, and Lin's fire was gone.
+She had not been cold in a hundred years. Her hands shook. For the first time since the night of the flame she was only a small frail girl in the dark.
+Then somebody patient seemed to say it, just behind her ear. Feet.
+She set them. It turned out that the ember had given her many things, but not this. She had learned this herself, a whole July of it, standing in a river.
+## A Table for Two
+= Lielle
+> Lielle has set a place for somebody and cannot remember who.
+They found her in a little kitchen, laying a table. Her hair had lost its colour, and so had her mouth. She set down two cups, moved one an inch and smiled pleasantly at the strangers in the door.
+"I'm expecting someone," she said. "I don't think they're coming."
+A Faded can be called back by somebody who says her name and means it. Celestia meant it at once, and a little pink came into Lielle's fingers. It was not enough. She had always known that Celestia would be kind to anybody.
+Lin did not like her and never pretended to. She sat down at the table, in front of the second cup. "Lielle," she said. "Get up. I need that side watched."
+# The Lady's Seat
+## The Eldest Comes Home
+= Lin
+> The oldest of the Gloam has followed one light for a hundred years.
+The hill of the Lady was made of dead lamps, heap upon heap, and at the foot of it something very old was waiting.
+Lin knew the scorched side. It had seen the first flame wake, and it had been coming after her ever since, over mountains and fences and one swept yard. Here it did not have to climb. Here it was at home.
+It was not angry. It only wanted to be warm, as it had wanted for a hundred years, and it did not know how to want anything gently.
+"I know," said Lin, and set her feet.
+## The Lady Underneath
+= Celestia
+> At the top of the hill sits the one who knows the whole story.
+The higher they climbed, the less colour there was. Lielle complained that her ribbon had turned grey, which was how they knew that she was quite herself again.
+The Lady sat on the summit with her hands cupped in her lap. She looked at the dawn, and then past her at Lin, and her hands began to shake. "I know you," she said. "You made the morning."
+She told them the rest very gently. A goddess had loved a man, and put down her power to live beside him. The Lady whispered to the other gods, and they wanted all that beauty for themselves. The man lost everyone. With nothing but his wits he brought the gods down, and he drew her whispers out of each of them into his own heart.
+"They call him the Betrayer," said the Lady. "He has what is mine. You called him Teacher."
+## Something Warm
+= Lin
+> A fight is something you stop, even this one.
+It could not be ended. You cannot cut down the dark, and Lin would not have if she could. She held the Lady's hosts until the hill was still, and then she walked up alone.
+The first fire of the world had lit every other fire and was never the smaller for it. Lin took a coal of her ember and laid it in those cupped hands.
+The Lady waited for it to go out. It did not, for the ember keeps whatever it warms just as it is. For the first time since before the first day she was not reaching for anything else.
+Far away, on a road, a man in a grey coat stood still. The ache under his ribs had eased. He could not remember when he had last drawn a whole breath.
+How long that will last, nobody can say. They climbed up into a morning, and Celestia asked which way they were going now. Lin thought of two spoons of salt.
+"You're coming?" she said.

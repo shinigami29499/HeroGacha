@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>What is special about the fight that runs: the endless one, or one of the eight chapters (Design/CHAPTERS.md). Arena, Foe and Targets ask here; nothing else knows the chapter.</summary>
+/// <summary>What is special about the fight that runs: the endless one, or one of the thirty chapters of three worlds (Design/CHAPTERS.md, Design/story/WORLDS.md). Arena, Foe and Targets ask here; nothing else knows the chapter.</summary>
 public static class Trial
 {
     public class Rule
@@ -22,19 +22,47 @@ public static class Trial
         public bool eater;                        // the giant has swallowed a light for every crushing blow that nobody stopped, and grows with it
         public int watch;                         // this round opens with a squad of the Bright Guard (FoeWatch.cs); 0: none. The endless fight has its own beat (Arena)
         public int watchMany = 8;                 // how many the squad of that round has
+        public bool guard;                        // every round is a squad of the Bright Guard and nothing else: no Gloam and no giant
+        public int says;                          // the line "rule.N" that says what is new in this fight (screens.txt); 0: nothing is new
+        public int named;                         // the giant has the name of the line "giant.N"; 0: none
     }
 
     static readonly Rule Endless = new() { crushFrom = 3 }, Quiet = new();
     static readonly Rule[] Chapters =
     {
-        new() { start = 0, life = .45f, crowd = 1.3f, might = 1.5f, plain = true, ready = true, alone = true },
-        new() { start = 2, life = Shorter, crushFrom = 1, gentle = true },
-        new() { start = 4, life = Shorter, crushFrom = 1, ambush = true },
-        new() { start = 4.5f, life = Shorter, crushFrom = 1, eldest = true },
-        new() { start = 6.2f, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
+        // World 1, The Waking World (Design/story/STORYMODE.md). Not built yet, so a stand-in fights: the cult of chapter 7 is the Gloam.
+        new() { start = 0, life = .45f, crowd = 1.3f, might = 1.5f, plain = true, ready = true, alone = true, says = 1 },
+        new() { start = 2, life = Shorter, crushFrom = 1, gentle = true, says = 2 },
+        new() { start = 4, life = Shorter, crushFrom = 1, ambush = true, says = 3 },
+        new() { start = 4.5f, life = Shorter, crushFrom = 1, eldest = true, says = 4, named = 4 },
+        new() { start = 6.2f, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f, says = 5 },
+        new() { start = 6, life = Shorter, crushFrom = 1, through = 5, says = 6 },
+        new() { start = 5, life = Shorter, crushFrom = 1 },
+        new() { start = 12, life = Shorter, crushFrom = 1, guard = true },
         new() { start = 6, life = Shorter, crushFrom = 1, through = 5 },
-        new() { start = 4, life = Shorter, crushFrom = 1, hunted = true },
-        new() { start = 4.8f, life = Shorter, crushFrom = 1, eater = true },
+        new() { start = 5, life = Shorter, crushFrom = 1, hunted = true, says = 7 },
+        new() { start = 5, life = Shorter, crushFrom = 1, eater = true, says = 8, named = 8 },
+        new() { start = 12.5f, life = Shorter, crushFrom = 1, guard = true },
+        // World 2, The Silver Kingdom (Design/story/WORLDS.md). Stand-ins: the great one of chapter 18 and Nashira (chapter 20) are the giant of the Gloam.
+        new() { start = 6, life = Shorter, crushFrom = 1, ambush = true },
+        new() { start = 13, life = Shorter, crushFrom = 1, guard = true },
+        new() { start = 13.5f, life = Shorter, crushFrom = 1, guard = true },
+        new() { start = 13.2f, life = Shorter, crushFrom = 1, guard = true },
+        new() { start = 7, life = Shorter, crushFrom = 1 },
+        new() { start = 7, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
+        new() { start = 7.5f, life = Shorter, crushFrom = 1, ambush = true },
+        new() { start = 8, life = Shorter, crushFrom = 1 },
+        new() { start = 8, life = Shorter, crushFrom = 1, through = 5 },
+        // World 3, The Lampless. Stand-ins: the golden Vigil (chapter 22) is the silver Bright Guard; the other new beings are the Gloam and its giant.
+        new() { start = 14.5f, life = Shorter, crushFrom = 1, guard = true },
+        new() { start = 8, life = Shorter, crushFrom = 1, ambush = true },
+        new() { start = 8.5f, life = Shorter, crushFrom = 1 },
+        new() { start = 8.5f, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
+        new() { start = 9, life = Shorter, crushFrom = 1 },
+        new() { start = 9, life = Shorter, crushFrom = 1, ambush = true },
+        new() { start = 9, life = Shorter, crushFrom = 1, eldest = true, named = 4 },
+        new() { start = 9.5f, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
+        new() { start = 10, life = Shorter, crushFrom = 1 },
     };
     const float Shorter = .7f;
     /// <summary>The rule of a chapter: for the pages before the fight, and for checks that tune it.</summary>
