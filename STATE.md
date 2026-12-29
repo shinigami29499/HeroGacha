@@ -36,6 +36,7 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "I want 1 big apk and update only download next stuff": Release lead (measure a patch between APKs first, keep the full download as fallback).
 - "Limit for phone is lifted. Go all out, but add setting for graphic which alow set graphic for pc and phone": VFX leads (graphics levels), Interface the settings rows.
 - With a phone screenshot of the hero page: "This look pretty bad. I think part of the request to have smaller ui and font kind break the beatiful ui of some screen. Plz check all". And: Heroes "combine with team". Interface: every screen at the phone's shape (2000 x 923), Heroes and Team as one screen, before its package ships.
+- "Rework some ui skill square icon. Putting dont put too much char inside. Likr a wholr face is actually bad. Maybe full body but in far view is okay": Design, the skill icons of all heroes.
 - "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
