@@ -2,6 +2,17 @@
 
 Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
 
+## Patch line of 1.26.3, sent to the Release lead (29 December)
+
+Checked against `claude/vfx-lead-4` `734479d6` (the code, not the film). "Quick moves", since Celestia has no evade.
+
+## Heroes (heading in the notes)
+- Lin, Lielle and Celestia: each now leaves her own trail on quick moves: embers, water drops, or light and petals.
+
+## Evamor's element (sent to the Interface lead, 29 December)
+
+The word on the hero page is **Spirit**, from the owner's "world spirit, life and death" (`Teams/confirmed/twins.md`).
+
 ## Patch lines of 1.26.2, sent to the Release lead (29 December)
 
 Checked against `claude/interface-lead-4` `68556c7f` and the pictures in `D:\AnimeArt\HeroGacha\interface\small\after`; not seen on a phone.

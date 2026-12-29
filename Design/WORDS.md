@@ -177,6 +177,8 @@ No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame
 
 `Assets/Game/Resources/notes.txt`, for players. Shown on the page What's new; the first two lines of a version also stand in the update notice.
 
+**Keep apart** (from the Story lead, 29 December 2026): no patch note, news or other interface text brings the first lie (Nashira) and the tale of the gods together, or players could guess a secret of the owner's.
+
 1. What is new and what it means in the fight. What no player notices is left out.
 2. One change to a line, one to six lines, at most 120 letters.
 3. The name of the hero or skill first: "Lin, Fire Dome: ...".
