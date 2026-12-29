@@ -21,3 +21,5 @@ Golden colours and body parts: as in [GOLDEN-SOLDIERS.md](GOLDEN-SOLDIERS.md).
 - **Silver crossbowman:** round helmet with a narrow visor slit and blue plume, blue quilted skirt, a crossbow in both hands, a bolt case at the hip, a tall wooden pavise on the back, painted blue with a silver boss.
 
 Build notes: no upright ridge above the golden eye slit (it reads as a cross). No chevrons. The silver pair matches the silver melee three by plate, blue and plume.
+
+The silver rows are drawn larger than the golden ones. In the game all of them are one body size.
