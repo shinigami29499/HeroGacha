@@ -141,7 +141,7 @@ The owner's own, 29 December 2026: story mode follows time; the first chapters b
 | 71 | On that night Lin was twenty and no child. She was small when the war came, about fifteen years earlier. So the drawings of her are right for the night as well | Two sentences in chapter 4 |
 | 72 | Her fire took her teacher and the house, and the Unquiet, drawn by the light, broke the rest of the village. Lin believes that all of it was her doing | The village falls by her fire alone: four lines in the scenes, one sentence on the world page |
 | 73 | The small girl who waved, and who has put a lamp in her window every night for fifty years | Six lines in the scenes |
-| 74 | The old woman saw lights beside Lin that night. This is why the player's whole team can fight there. Who the lights were is not told; the first dawn and the first kindness are older than Celestia and Lielle | One line |
+| 74 | Lin stood alone that night, and the girl lives because of it. The lights beside her, an earlier answer of the same day, are gone since she really fights alone | One line |
 | 75 | The village was built up again, a little higher on the hill | The first paragraph of chapter 9 |
 | 76 | The creation and the fall of the gods are told by Celestia on the road, in the words of the legend | Two paragraphs |
 | 77 | The three waiting places, their title and their line, and the names of the parts | Other words, another number |
