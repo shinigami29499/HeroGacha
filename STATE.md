@@ -12,7 +12,9 @@ The owner asked to start all leads and use Copilot Fusion High. Use Auto with Fu
 
 The silent watch runs, but cannot read Copilot credit. `watch.py status` now samples available RAM and commit headroom live. After restarting it: 9.1 GiB available RAM, 13.1 GiB commit headroom. The earlier WMI reading was not the right gate. The heavy lock was free and Model was cleared to take the Blender turn. The UI writer was launched as child session `df4b72ab-4e0e-48a5-a3b0-47c8e9b6b0b1` with Fusion High.
 
-Interface reported a clean compile and simulation checks at `9b78262e`; the live pages, fight and audio checks still need a separate approved Unity turn in the lead's workspace. Design's texture change is saved at `80400d3b`; the APK size and appearance are not verified. No phone or Windows playtest has been reported.
+Interface reported a clean compile and simulation checks at `9b78262e`; the live pages, fight and audio checks still need a separate approved Unity turn in the lead's workspace. Design's texture change is saved at `80400d3b`; the APK size and appearance are not verified. Design's art handover is at `7e6d069c`; Lielle's sad face still needs Flow.
+
+Model could not start Blender: the runner's only known input is the main checkout's `hero.vrm`. The owner can copy it to `D:\AnimeArt\HeroGacha\work\lin-model\hero.vrm` so the lead can use it without touching the main checkout. No phone or Windows playtest has been reported.
 
 Bring up the other leads as memory allows. The UI writer checks Evamor's final text and prepares patch notes. Release takes the tested build and notes, with more than 6 GB free before building. Fight checks Evamor's rules and timing, Motion checks the cloth and reactions, and Sound checks the cues and music; they use the Interface evidence first rather than opening another editor. VFX takes the next separate Unity turn for graphics levels, then Evamor's effects. Story checks the talk and Evamor voice lines once a playable build is available; Chapter 1 remains the owner's to draft.
 
