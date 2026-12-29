@@ -69,7 +69,7 @@ public static class FilmCheck
     static IEnumerator Line_(string folder, StringWriter log, int round)
     {
         int best = Arena.Best, sky = Weather.Kind, shot = 0, line = -1, fell = -1, ran = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string name = "squad " + round, into = folder + "/" + name; Directory.CreateDirectory(into);
-        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Arena.Return(round); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
+        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Arena.Jump(round); Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
         int step = 0; var heard = new StringWriter(); void Hear(string what, float pitch, float loud) => heard.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1}|{2:0.000}|{3:0.0000}", step, what, pitch, loud)); Sound.Played += Hear;
         for (int i = 0; i < 1200 && Arena.Round != round; i++) yield return null; var all = new System.Collections.Generic.List<Foe>(); var kinds = new System.Collections.Generic.Dictionary<string, int>(); Foe captain = null;
         for (int i = 0, after = 0; i < 1800 && after < 150; i++)
