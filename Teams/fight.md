@@ -19,7 +19,7 @@ Everything is on `claude/lucid-chatelet-20cec9`. **Joined on 30 December:** Mode
 6. **Saved teams: done.** The Interface lead's branch `claude/admiring-cannon-b15af6` (`5e3b020d`) is joined, `HudBook.cs` solved with `Kit.Class` on their new lines, and `ProgressCheck.Teams_` goes through the three teams (all ok). Still theirs: with two warriors the class filter shows two buttons with the same word.
 7. **Fault found, belongs to Motion:** `daze 0 4 mixed` says that an enemy who was thrown and stunned lies 1.5 to 2.3 cm above the floor in some fights. It is there without the pull of Dark Star too.
 8. **Join with the soldiers:** they ship from `claude/bright-guard` (no files of Isveig in it). Six files meet: `Fighter.cs`, `FilmCheck.cs`, `Poses.cs`, `Stacks.cs`, `Tools/sim/Main.cs`, `sim.csproj`; both sides are kept. `977b60fd` on `claude/jolly-cray-ff390a` shows how; take only the way of joining from it, because that branch still holds the open shirt.
-9. **Next: twelve chapters of the new story** (`Design/story/STORYMODE.md`, `claude/cranky-gould-fc1df7`), unless the coordinator gives them to a lead of their own, as proposed.
+9. **The twelve chapters of the new story belong to the Story lead** (`claude/twelve-chapters`, which holds this branch and `claude/bright-guard`). Do not build them here, and leave chapter rules, `Amounts.Chapters`, saved chapter progress and the chapter screens alone.
 
 The hero in the fourth place, column 2, beside three Lins and Celestia; Severine in the first column, with the fourth Lin behind. AUTO, 72 fights each on the same seeds, heroes at the level of the chapter:
 
