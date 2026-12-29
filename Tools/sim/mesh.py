@@ -58,7 +58,7 @@ for gid, g in things.items():
             for k in range(begin + 1, e): tris.append([start + idx[begin], start + idx[k], start + idx[k + 1]]); tints.append(col[:3])
         begin = e + 1
     pts.append(v); start += len(v)
-# weapons that lie beside the body as files of their own (Assets/Eva/Weapons): the shape sits on the bone of the same name, upright as the standing body
+# weapons that lie beside the body as files of their own (Assets/Eva/Weapons; "bare" as the last word leaves them out): the shape sits on the bone of the same name, upright as the standing body
 def weapon(file, bone, colour):
     global data, version, wide, head, size, start
     keep = data, version, wide, head, size; data = open(file, "rb").read(); version = struct.unpack_from("<I", data, 23)[0]; wide = version >= 7500; head, size = ("<QQQB", 25) if wide else ("<IIIB", 13); p, geo = 27, None
@@ -81,7 +81,7 @@ for i, n in things.items():
                 if b and name(b) not in at: at[name(b)] = np.array(val(q, "Matrix")).reshape(4, 4).T[:3, 3]; 
 parent = {name(things[i]): name(things[b]) for i in things if things[i][0] == "Model" for b in up.get(i, []) if b in things and things[b][0] == "Model"}
 k_ = .01 if np.abs(np.concatenate(pts)).max() > 10 else 1
-for file in sorted(os.listdir(folder + "/Weapons")) if os.path.isdir(folder + "/Weapons") else []:
+for file in sorted(os.listdir(folder + "/Weapons")) if os.path.isdir(folder + "/Weapons") and "bare" not in sys.argv else []:
     if file.endswith(".fbx"):
         b = file[:-4]
         if b not in bones: bones.append(b); rest.append(None)

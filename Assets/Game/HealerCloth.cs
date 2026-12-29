@@ -104,7 +104,7 @@ public partial class Cloth
         var d = now * Quaternion.Inverse(was); return Mathf.DeltaAngle(0, 2 * Mathf.Atan2(d.y, d.w) * Mathf.Rad2Deg);
     }
 
-    const float Sinks = 9, Trails = 13, Far = .045f, Slips = .07f, Closes = .3f;          // how fast the wide side turns down and how fast the hem follows, per second; how far it may stay behind and how far it slides down a raised arm, metres; how much closer round an upright arm its wide end lies, in parts
+    const float Sinks = 9, Trails = 13, Far = .045f, Slips = .07f, Closes = .3f, Falls = .085f;          // how fast the wide side turns down and how fast the hem follows, per second; how far it may stay behind and how far it slides down a raised arm, metres; how much closer round an upright arm its wide end lies, in parts; how much further its deep edge falls there, metres
     Vector3 Fore(Panel s) { int k = s.left ? 0 : 1; return (hand[k].position - lowerArm[k].position).normalized; }
     /// <summary>A sleeve: the wide side turns down round the arm, however the arm is turned, and the hem stays a little behind the arm and comes after it without swinging over. carry: where a point of the cloth goes with her; sinks: the wide side, gone along.</summary>
     void Hang(Panel s, System.Func<Vector3, Vector3> carry, Vector3 sinks, float dt)
@@ -126,8 +126,10 @@ public partial class Cloth
         s.clear = Vector3.Lerp(s.clear, push, 1 - Mathf.Exp(-16 * dt)); off += s.clear + Vector3.up * lift;
         for (int c = 0; c < s.chains; c++)
         {
-            Vector3 top = s.raw[c, 0], end = s.raw[c, s.rows - 1]; var tip = Quaternion.FromToRotation(end - top, end + off - top);
-            for (int r = 0; r < s.rows; r++) { s.aim[c, r] = s.raw[c, r]; s.now[c, r] = s.last[c, r] = s.raw[c, r] + off * (r / (s.rows - 1f)); s.bone[c, r].SetPositionAndRotation(s.now[c, r], tip * (r == 0 ? upper : lower) * s.anchor.rotation * s.turn[c, r]); }
+            // On a raised arm the deep edge falls towards the elbow and the upper one stays: the opening hangs open to the side, no cup that stands round the hand.
+            Vector3 top = s.raw[c, 0], end = s.raw[c, s.rows - 1]; float deep = Mathf.Clamp01(.5f + .5f * Vector3.Dot(Vector3.ProjectOnPlane(end - elbow, way).normalized, s.sinks)); var goes = off + Vector3.Lerp(-way, Vector3.down, .5f).normalized * (Falls * size * raised * deep * deep);
+            var tip = Quaternion.FromToRotation(end - top, end + goes - top);
+            for (int r = 0; r < s.rows; r++) { s.aim[c, r] = s.raw[c, r]; s.now[c, r] = s.last[c, r] = s.raw[c, r] + goes * (r / (s.rows - 1f)); s.bone[c, r].SetPositionAndRotation(s.now[c, r], tip * (r == 0 ? upper : lower) * s.anchor.rotation * s.turn[c, r]); }
         }
     }
 

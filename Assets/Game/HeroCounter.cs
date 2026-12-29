@@ -58,7 +58,7 @@ public partial class Hero
     void Brace(Fighter by, Vector3 point, bool shot = false, bool low = false)
     {
         Recover(); chain = 0; roll = 0; evade = -1; ward = 0; beneath = low; dropped = -9; Safe = true; Face(by.transform.position - transform.position); var away = -Aim; current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block") is { } m ? m.impact - .05f : 0));
-        Sound.Play(Cue.Block); Shove(away * 2, .05f); sparks = job == Job.Warrior; if (!sparks) Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = job == Job.Warrior ? 1.4f : 0; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);          // only the warrior's block has a counter
+        Sound.Play(Cue.Block); Frame.Spirit?.Meet(point); Shove(away * 2, .05f); sparks = job == Job.Warrior; if (!sparks) Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = job == Job.Warrior ? 1.4f : 0; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);          // only the warrior's block has a counter
     }
     /// <summary>For the checks: she blocks a blow of this one by chance; she raises the dome against it.</summary>
     public void Fend(Fighter by, bool rested = true, bool shot = false) { if (rested) blockAt = -9; Brace(by, Drawn + Vector3.up * .8f, shot); } public void Rear(Fighter by) => Raise(by);

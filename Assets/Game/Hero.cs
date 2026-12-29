@@ -146,7 +146,7 @@ public partial class Hero : Ranked
     public event System.Action<float> Got;
     /// <summary>Back on her feet.</summary>
     /// <param name="bless">False: without the light of the old effect, whoever calls shows an own one.</param>
-    public void Rise(float share, bool bless = true) { if (Alive) return; Wipe(); Health = maxHealth * share; Both_(share); Texts.Say(this, Texts.Revive, Texts.Event); Recover(); Down = 0; current = null; guard = evade = ward = -1; due = false; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f, 1, Assassin); }
+    public void Rise(float share, bool bless = true) { if (Alive) return; Wipe(); Health = maxHealth * share; Both_(share); Texts.Say(this, Texts.Revive, Texts.Event); Recover(); Down = 0; current = null; guard = evade = ward = -1; due = false; roll = 0; casting = answering = false; Play("idle", .3f); if (bless) Fx.Bless(transform, 1.1f, 1, Assassin || Armed); }
 
     /// <summary>A round begins again: she is as she was at its beginning. No life: she had already fallen and lies there.</summary>
     public void Resume(float life, float power) { Power = power; if (life > 0) { Leave(life); return; } Lie(); }
@@ -247,7 +247,7 @@ public partial class Hero : Ranked
     void Loose()
     {
         if (Lights) { Gleam(); return; } if (Close) return; var foe = target && target.Alive ? target : Pick(); if (!foe) return; shots++;
-        var from = transform.position + Aim * .55f + Vector3.up * .85f;
+        var from = half == Half.Mor && Armed ? Frame.Spirit.Bow - Shift : transform.position + Aim * .55f + Vector3.up * .85f;          // her arrow leaves the bow
         switch (job)
         {
             case Job.Mage: StartCoroutine(Bolt(foe, from, 8.5f, .30f, 1, BallWide, BallStacks)); break;
@@ -267,7 +267,7 @@ public partial class Hero : Ranked
         for (float t = 0; t < 1.6f; t += Time.deltaTime)
         {
             if (foe && foe.Alive) way = (foe.transform.position + Vector3.up * .7f - at).normalized; else { way = (way + Vector3.down * (2.5f * Time.deltaTime)).normalized; if (at.y < .08f) { Fx.Land(at, Tone, size); yield break; } }          // its target has fallen: it comes down
-            at += way * (speed * Time.deltaTime); float left = foe && foe.Alive ? (foe.transform.position + Vector3.up * .7f - at).magnitude : 1; ride = Vector3.Lerp(ride, foe && foe.Alive ? foe.Shift : Crater.Shift(at), speed * Time.deltaTime / Mathf.Max(left, speed * Time.deltaTime)); Fx.Comet(at + ride, way, size, own); if (foe && foe is Ranked { Alive: true } aim) aim.Aimed(.1f, -way);
+            at += way * (speed * Time.deltaTime); float left = foe && foe.Alive ? (foe.transform.position + Vector3.up * .7f - at).magnitude : 1; ride = Vector3.Lerp(ride, foe && foe.Alive ? foe.Shift : Crater.Shift(at), speed * Time.deltaTime / Mathf.Max(left, speed * Time.deltaTime)); if (half == Half.Mor && Armed) Spirits.Fly(at + ride, way, size / .16f, own); else Fx.Comet(at + ride, way, size, own); if (foe && foe is Ranked { Alive: true } aim) aim.Aimed(.1f, -way);
             if (foe && foe.Alive && (foe.transform.position + Vector3.up * .7f - at).magnitude < .30f + speed * Time.deltaTime)
             {
                 if (wide > 0) { Fx.Boom(at + ride, wide * .75f); foreach (var f in All.ToArray()) if (f is Foe && f != foe && f.Alive && Flat(f.transform.position - at).magnitude < wide) f.Hurt(this, s, f.Drawn + Vector3.up * .7f); }

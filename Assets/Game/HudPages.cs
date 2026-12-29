@@ -38,8 +38,8 @@ public partial class Hud
         Word(At(r, left + 8, 40, 600, 36), Updates.Installed, 26, Pale);
 
         // Where to go.
-        float big = (inner - 40) / 3;
-        int heroes = Everybody().Count; Big(0, "heroes", "Heroes", heroes == 1 ? "1 hero" : $"{heroes} heroes", "heroes", () => Open("heroes")); Big(1, "melee", "Team", Said("team.note"), "team", () => Open("team")); Big(2, "fist", "Playground", "Try a hero", "playground", () => Try(Playground.Who));
+        bool lone = Lone; int ways = lone ? 2 : 3; float big = (inner - (ways - 1) * 20) / ways;
+        int heroes = Everybody().Count; Big(0, "heroes", "Heroes", heroes == 1 ? "1 hero" : $"{heroes} heroes", "heroes", () => Open("heroes")); if (!lone) Big(1, "melee", "Team", Said("team.note"), "team", () => Open("team")); Big(ways - 1, "fist", "Playground", "Try a hero", "playground", () => Try(Playground.Who));
 
         // Now and then: help, the settings, the weather and a new start. The weather's tile puts the five weathers in the place of this row.
         usual = At(p, 30, 530, inner, Low_); skies = At(p, 30, 530, inner, Low_); var row = new List<(string name, Action<RectTransform, float> face, string text, string note, Action act)>();

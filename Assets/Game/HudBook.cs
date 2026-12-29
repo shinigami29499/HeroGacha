@@ -57,7 +57,7 @@ public partial class Hud
     /// <summary>All heroes as a grid that is pushed up and down (owner, 29 December 2026: "Heroe now show list with filtered calss elemenetal system"). At the left the elements and the classes, a second tap takes the choice back; a tap on a card opens the page of the hero.</summary>
     void Gallery()
     {
-        inStory = false; string now = ""; foreach (var j in Progress.Fielded()) now += Kit.Of(j).hero + " "; foreach (var j in Everybody()) now += Progress.Level(j) + (Progress.Owns(j) ? "+" : "-"); var want = (((RectTransform)pages).rect.size, onlyClass, onlyElement, now); if (gallery && hung == want) return; hung = want; Forget("heroes", ref gallery);
+        inStory = false; string now = Lone ? "alone " : ""; foreach (var j in Progress.Fielded()) now += Kit.Of(j).hero + " "; foreach (var j in Everybody()) now += Progress.Level(j) + (Progress.Owns(j) ? "+" : "-"); var want = (((RectTransform)pages).rect.size, onlyClass, onlyElement, now); if (gallery && hung == want) return; hung = want; Forget("heroes", ref gallery);
         var all = Hall("Gallery", out gallery); galleryBack = Header(all, "back", "Heroes", () => Open(Back_("heroes"))); Where_(all); var every = Everybody();
         // The elements that heroes have, and all classes; what nobody has is pale and takes no finger.
         const float RailY = 200; float y = RailY; var elements = new List<(string sign, string word, Color tone, Color strip)>(); foreach (var j in every) { var e = Element(Kit.Of(j)); if (!elements.Exists(x => x.word == e.word)) elements.Add(e); }
@@ -79,7 +79,9 @@ public partial class Hud
     }
     const float ChoiceH = Finger - 1, GridX = 56 + 2 * Finger + 70; const int Many = 8;          // Many: with more heroes the cards take the face from the sheet of the fight, which is in memory anyway, and do not move
     /// <summary>The way to the places of the team.</summary>
-    void Where_(RectTransform all) { var r = At(all, 1470, 28, 380, 64); places["positions"] = r; Flat(r, Color.white).Capsule(32); Flat(At(r, 0, 0, 380, 64), Hair).Capsule(32).Line(1.5f); Sign(At(r, 30, 15, 34, 34), "melee", Fire); Word(At(r, 82, 0, 270, 64), "Team positions", 29, Ink, dark: false); OnTap(Flat(At(r, 0, -28, 380, Finger), Clear), () => Open("team")); }
+    /// <summary>A story fight that Lin fights by herself is running: another team would change nothing in it, so no way leads to the team.</summary>
+    static bool Lone => StoryRun.On && Trial.Now.alone; bool bookLone;
+    void Where_(RectTransform all) { if (Lone) return; var r = At(all, 1470, 28, 380, 64); places["positions"] = r; Flat(r, Color.white).Capsule(32); Flat(At(r, 0, 0, 380, 64), Hair).Capsule(32).Line(1.5f); Sign(At(r, 30, 15, 34, 34), "melee", Fire); Word(At(r, 82, 0, 270, 64), "Team positions", 29, Ink, dark: false); OnTap(Flat(At(r, 0, -28, 380, Finger), Clear), () => Open("team")); }
 
     /// <summary>A hero in the grid: the drawing to its edges, no frame; the words lie on a dark that comes out of the drawing itself. late: the grid can be pushed, so a tap counts when the finger goes.</summary>
     RectTransform Plate_(RectTransform on, Job job, float x, float y, float w, float h, bool small, bool late)
@@ -108,7 +110,7 @@ public partial class Hud
     /// <summary>The page of one hero (Design/UI.md, "Where a hero stands"): the hero stands large at the left, cut out, alone on a ground that goes from the colour of the element into dark, nothing over her. At the right the name with element and class, what the hero does and says, the numbers, the skills as pictures (a tap opens the skill page, where every word is explained) and the way to the next level.</summary>
     void Book()
     {
-        if (book && built == Glass()) return; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); heroFault = ""; ruler = Prose.Ruler(plain, heavy, built.Item3);
+        if (book && built == Glass() && bookLone == Lone) return; bookLone = Lone; Forget("hero", ref book); var k = Kit.Of(shown); var e = Element(k); built = Glass(); heroFault = ""; ruler = Prose.Ruler(plain, heavy, built.Item3);
         var all = Whole(pages, "Hero"); book = all; float wide = built.Item2.x, unit = PageH / Screen.height, edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16), left = Mathf.Max(0, Screen.safeArea.xMin * unit), right = wide - edge - SideW, down = PageH - SideH - 56;          // the right side stands low, under the thumb, and the hero has the rest
         Dusk(all, k.hero);
 
