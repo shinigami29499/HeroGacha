@@ -26,7 +26,7 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 
 | Work | Where it stands |
 | --- | --- |
-| Cards (Design) | Head rule written (`Design/cards/RULE.md`, `claude/design-lead-4`), Lielle put on the mark with a mended rapier. Now drawing Lin, Celestia, Evamor and Nashira on this PC on the same mark, Banana only to refine a little. After that: clean standing drawings for the hero page, art for the story talk. Nothing replaces game art before the owner has seen it |
+| Cards (Design) | Five cards redrawn in Lielle's style on one head mark, shown to the owner (`claude/design-lead-4`, `Design/cards/waiting/five-new.jpg`, rule in `Design/cards/RULE.md`). Lin goes back: keep the chosen pose, fire and dragon ring. Then clean cut-out drawings for the hero page, then story art. Nothing in the game is replaced yet |
 | Evade trails (VFX) | Built (`claude/vfx-lead-4` `ecef0ed3`), seen in a preview only; Unity turn follows the card drawing, cost not measured |
 | Sound (new Sound lead) | The owner: "maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff". The lead studies first, then effects and the game's own music. The clearer effects and surroundings already made (`claude/sound-surroundings`) get the Interface lead's one Unity turn and ship; brief `D:\AnimeArt\HeroGacha\work\briefs\sound-lead-1.md` |
 | Fight | Measuring `claude/balance-126` `84eabed7`, then Evamor joined with main (`claude/evamor-join` `6190c48b`); note on `claude/fight-lead-4` |
