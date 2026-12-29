@@ -14,7 +14,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | At work | Where it stands |
 | --- | --- |
 | Release lead for 1.30, `local_cb47cea1-99f5-49a8-b8c8-bb6713f937f6`, branch `claude/release-lead-130-6b7a19` | Join compiled; Unity checks next. At most two editors |
-| Motion lead `local_cd1fc153-95f3-49c2-84a6-9bb121f7a598` | Lin's movement, better standing and moving; after 1.30 |
+| Motion lead `local_cd1fc153-95f3-49c2-84a6-9bb121f7a598` | READY, offline checks only: `claude/cool-goldwasser-ec5584` `aff7a224` (stances, punches, hit and lying poses). Must go in together with Lin's new body `13aea0ea` (`claude/model-ready`). Unity turn after 1.30. Left: daze off the floor, Lielle's victory pose, Celestia's defeat robe, `lielle 8` |
 | Interface lead `local_fbccf8f7-f405-418a-9952-7915e0ea3220` | First: the summon screen after the owner's sample ("summon ui like this better", `D:/AnimeArt/HeroGacha/work/ui/summon-owner-2026-12-30/banner.png`). Done: five sample fixes and the enemy tiles on `claude/admiring-cannon-b15af6` `649ca7e9`, not seen in Unity, not for 1.30. The summon screen is written too (`d32e80a2`). Needs a Unity turn after 1.30; the UI writer's words and the "View hero" button are on that branch too (`2b855514`, `7156aca0`; do not take the writer's own `a7024b5c`) |
 | VFX lead `local_9ae1229a-4a2f-499f-baf8-0cfcc2e244d1` | READY for a Unity turn after 1.30: `claude/reverent-edison-d1e9cf` `85b602e7` (soft swirls, crater style, Lielle's ultimate, angel effects; holds Fight's `7c82de61`). Turn list: top of `Teams/vfx.md` on that branch |
 | Fight lead `local_6bbbcd39-8b08-49f0-b13b-bf7b19bed76a` | `linc`, `guard`, `firm`, `wolf`, balance with Evamor, the fight's end camera; after 1.30 |
