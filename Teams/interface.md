@@ -10,6 +10,27 @@ Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · 
   - **What ships is `claude/interface-pages`:** the same pages without the graphics levels, whose row is hidden (`Hud.Levels`). `claude/interface-team` also holds `claude/vfx-graphics` `701020f0`, which nobody has seen in Unity. When the VFX lead says the levels are ready: join their newest commit, take their `Quality.cs`, set `Levels` to true.
   - **Next:** the standing figures of the Design lead (`1ad4974c`), then the graphics levels. Not tried on a phone, frames not measured there.
   - A Unity turn must end with `glass wide`, so that the owner's window is as before.
+- **Evamor, second design (owner, 29 December, evening; words: `D:/AnimeArt/HeroGacha/work/briefs/evamor-2-words.md`, `Teams/confirmed/twins.md`).** The Fight lead is in charge. Our part waits for the rules of step 1. Sent to the Fight lead:
+
+  What the interface builds for the new Evamor, and what it reads from the rules. I build it on your branch as soon as step 1 has these names; tell me the commit. If a rule needs something else, your rule wins.
+  
+  In the fight, her one block:
+  1. While both sisters stand: the two squares are the two tapped skills, Eva's at the left, Mor's at the right, each with its own waiting time. No square for an ultimate, because the sisters have none.
+  2. In a true form: the right square is the ultimate of the form, filled by mana as for every hero. The left square is not a button: it shows the role of the angel (spear or bow) and counts down to the next change; for the wolf it shows the sign of its own passive.
+  3. The two health halves stay, Eva at the left and Mor at the right. In a true form one full bar takes the whole width.
+  4. Damage passed to the other sister and healing shared with her run as a thin dark or white thread along the lower edge of the bar. It covers neither the barrier, the flash of a loss nor the signs. I agree the look with the VFX lead.
+  
+  What I need to read, for each body:
+  - her own skill (Kit.Active), its wait, and AskSkill, each sister for herself;
+  - aiming for both skills in the same way as the ultimates have it now (Aims, how far, how wide), if the player may choose the place or the target;
+  - the form: none, wolf, angel with spear, angel with bow; and for the angel the seconds left until the change and the full length of that time;
+  - two events with an amount: damage passed on, healing passed on (from whom, to whom);
+  - whether the body can be targeted now, for the target signs.
+  
+  One point for you to settle: what mana does while both sisters stand, since they have no ultimate then. My proposal: it fills as usual and is kept for the true form. The bar then shows something true the whole time.
+  
+  On her page: three tabs, the two sisters, the wolf, the angel, each with its own numbers and skills. The page needs a kit for every form, readable without a fight.
+
 - **New wishes of the owner, 29 December, in the order they are built** (after the Unity turn of `claude/interface-realms`, which goes first as soon as the release lead hands over). All on `claude/interface-alive`, made of `claude/interface-gacha`. Nothing waits for a look first; each step is checked, shipped, and then the main session hears what to look at.
   1. **"Make the ui more alive. Onlick, bg motion stuff..."** (msg_2f9cd20cc0fc). Shared pieces in `Assets/Game/HudLife.cs`, so that every page has them: what is tapped gives way, springs back and lights up; the parts of a page arrive one after the other; numbers count up; a calm motion behind the pages. Nothing delays a tap. Only what is on the screen moves, the frame cap stays, and it is measured.
   2. **Heroes page: "show list with filtered calss elemenetal system"** (msg_2b5ec55bbc92): a grid of cards that holds many heroes, filters by class and by element; a tap opens the page of the hero.
