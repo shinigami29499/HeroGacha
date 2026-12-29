@@ -1,10 +1,10 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 29 December 2026, 11:00. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 29 December 2026, 20:58. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
 ## Now (29 December, 20:58): Copilot resumed. Read this first.
 
-Copilot session `254d181f-aa3b-4eda-b446-1dff774e2cc3` took the coordinator seat on "continue" at 20:55. The previous coordinator was Orca `7f390958-ba90-45a5-b8f7-7ea4dad754b5`. Three leads are running under this session: Interface (`hand4-fsocp-interface-unity-turn`), Design (`hand4-fsocp-design-lead-art-compress`) and Model (`hand4-fsocp-model-lead-lin-base`). All three were busy at the last check; none had reported changes yet.
+Copilot session `254d181f-aa3b-4eda-b446-1dff774e2cc3` took the coordinator seat on "continue" at 20:55. The previous coordinator was Orca `7f390958-ba90-45a5-b8f7-7ea4dad754b5`. Three leads are running under this session: Interface (`hand4-fsocp-interface-unity-turn`), Design (`hand4-fsocp-design-lead-art-compress`) and Model (`hand4-fsocp-model-lead-lin-base`). All three were busy at the last check; no build or test results were reported. Design reported changes to five card texture `.meta` files.
 
 The Interface lead owns the first Unity turn. The Design lead reported resizing five hero card textures through their `.meta` files and asked Interface not to edit those files; Interface was told to check the next build's `contents.txt`. The Model lead owns Lin's model turn. A new task starts when a lead frees up, within the plan's three-lead limit.
 
