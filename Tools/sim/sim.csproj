@@ -150,6 +150,7 @@
 <Compile Include="$(Src)/Texts.cs"/>
 <Compile Include="$(Src)/Trial.cs"/>
 <Compile Include="$(Src)/Unquiet.cs"/>
+<Compile Include="$(Src)/Verdict.cs"/>
 <Compile Include="$(Src)/Voice.cs"/>
 <Compile Include="$(Src)/Wakes.cs"/>
 <Compile Include="$(Src)/Wanted.cs"/>

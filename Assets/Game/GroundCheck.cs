@@ -2,12 +2,12 @@ using System;
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): whoever stands, walks or lies in a crater goes with the drawn ground. Distances of the feet in the middle, half way and at the rim, a walk right through, and two pictures.</summary>
 public static class GroundCheck
 {
     const float Wide = 1.4f, Near = .03f, Step = .02f;          // radius of the test hole; how far a foot may be off; the most a body may rise or sink from one picture to the next
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
 
     public static IEnumerator Run(StringWriter log, Func<string, IEnumerator> shot, Func<IEnumerator> busy)
     {

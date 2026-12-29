@@ -4,12 +4,11 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot, "touch"): the page of the hero: every text of every class fits and knows its marks, every skill opens its page. The help book and the playground too. Begins and ends in the pause menu. About 80 s.</summary>
 public static class BookCheck
 {
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
-
     /// <param name="touch">Touches a button by its name.</param>
     /// <param name="shot">Saves a picture under this name.</param>
     /// <param name="mean">Takes the screen into a picture and gives its mean brightness, 0 to 255.</param>

@@ -2,12 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using static Verdict;
 
 /// <summary>Only for checks: the words of the skill texts and explanations, see Design/WORDS.md. Needs no page and no picture; whether a text fits its card is seen by BookCheck.</summary>
 public static class WordCheck
 {
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
-
     /// <summary>Sentences out of the skill texts, and out of the explanation of a word in a skill, with what the rules say for #. No word: the skill text itself.</summary>
     static readonly (Job job, string skill, string word, string shows, float rule)[] examples =
     {

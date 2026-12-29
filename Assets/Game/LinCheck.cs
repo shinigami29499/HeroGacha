@@ -3,11 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): the burn (stacks, levels, an entry for each attacker, its damage and its end) and what Lin does out of her defence: the wide punch after a block, with and without the dome, the one blow at the weak point after an evade, a stack for every second usual hit. Watch looks all over the check whether anybody stands in the guard without a reason.</summary>
 public static class LinCheck
 {
-    static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static readonly WaitForEndOfFrame End = new();
+    static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static readonly WaitForEndOfFrame End = new();
     static void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
     static readonly Dictionary<Hero, float> stands = new(); static float longest;          // seconds in the guard without dome or block
 

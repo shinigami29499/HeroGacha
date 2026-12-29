@@ -3,11 +3,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks (Autopilot.Touch): presses every button of the demo playground, for every designed hero and for the plain model, and looks whether each board holds what it should, whether what a button says has happened, once and with Repeat, whether she waits between them, whether no dummy falls, and whether the fight goes on where it was.</summary>
 public static class PlayCheck
 {
-    static string Say(bool ok) => ok ? "ok" : "WRONG";
     // What happened since the button was pressed.
     static int blows, shots, hurt, heavy, broke; static bool lay, stunned, burnt, weaker, opened, fell, allyFell; static float healed, moved, high;
 

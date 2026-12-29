@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 
 /// <summary>Only for checks: watches all bodies picture by picture. Whoever has fallen lies still, and on the way back to their places nobody is held up by a friend.</summary>
 public static class BodyCheck
@@ -60,7 +61,6 @@ public static class BodyCheck
     public static void Tell(StringWriter log)
     {
         on = false;
-        static string Say(bool ok) => ok ? "ok" : "WRONG";
         string Lay(string who, int n, float way, float seen) => n == 0 ? $"{who}: nobody fell" : $"{n} {who}: feet {way * 100:0.0} cm {Say(way < .005f)}, hips {seen * 100:0.0} cm {Say(seen < .02f)}";
         log.WriteLine($"fallen, way after coming to rest: {Lay("heroes", heroes, heroWay, heroSeen)}; {Lay("enemies", foes, foeWay, foeSeen)}; a hero lay up to {longestDown:0} s");
         log.WriteLine(walkers == 0 ? "way back: nobody walked, not judged" : $"way back: stood {stops} times, longest {longest:0.00} s {Say(longest <= .3f)}{(longest > .3f ? $" ({worst})" : "")}, ran on the spot {onSpot:0.00} s {Say(onSpot <= .1f)}, slower than half the pace for {slowest:0.00} s {Say(slowest <= .15f)}; held up beside a friend at {(farthest == 0 ? "no distance" : $"{nearest:0.00} to {farthest:0.00} m")}"); log.WriteLine($"bodies that are a wall for others: {walls} {Say(walls == 0)}");

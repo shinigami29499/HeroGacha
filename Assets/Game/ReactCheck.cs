@@ -1,12 +1,13 @@
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using static Verdict;
 using Reaction = Fighter.Reaction;
 
 /// <summary>Only for checks (Autopilot.Touch): every reaction of Design/REACTIONS.md, for a hero and an enemy, alone and together with a stun, with each of the two immunities; then the rules between them: which one replaces which, the breath after a stun, no stun without end, lying, a giant. Lines that begin with "reactions". About 60 s.</summary>
 public static class ReactCheck
 {
-    static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+    static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     const float Held = 1.5f, Rest = 1;          // told once more on purpose: seconds of a stun, and after it without a new one
     const int Most = 900;          // pictures: no wait lasts longer, also when the time of the game stands
     struct Seen { public float way, high, stunned, lain, stop, free; public bool down, dizzy, struck; }          // metres along the wish, off the floor; seconds dizzy, until it lay, until it no longer flew, until it could act
