@@ -20,6 +20,8 @@ public static class EvamorMoves
         leadFoot = P(front, 0, -.04f), rearFoot = P(back, 0, .06f), rearHeel = heel, leadKnee = P(1, 0, .2f), rearKnee = P(.4f, 0, 1),
     };
     static Blow Sword(float swing, Pose coil, Pose way, Pose hit, Blow.Part part = Blow.Part.RearHand) => new() { part = part, swing = swing, coil = coil, way = way, hit = hit };
+    /// <summary>A thrust with the long spear: it stays in its line, a critical one too.</summary>
+    static Blow Spear(float swing, Pose coil, Pose way, Pose hit) { var b = Sword(swing, coil, way, hit); b.through = true; return b; }
 
     // ---------------------------------------------------------------- Eva
 
@@ -98,7 +100,7 @@ public static class EvamorMoves
 
     public static readonly Blow
         /// <summary>The usual thrust: over the rim of the shield, the arm out to its full length.</summary>
-        Thrust = Sword(0,
+        Thrust = Spear(0,
             A(H(-.12f, .85f), 3, 54, 4, 66, P(.60f, -.12f, .04f), P(-.1f, -1, -.2f), P(1, .06f, .16f), P(-.46f, .06f, .38f), P(-1, .2f, .5f), P(.99f, .06f, .05f), .30f, -.34f, 14), null,
             A(H(.14f, .81f), 8, 34, 12, 14, P(.14f, -.30f, -.34f), P(-.8f, -.5f, -.4f), P(.60f, .10f, -.80f), P(.96f, .00f, .12f), P(0, -1, .5f), P(.995f, -.04f, .02f), .46f, -.40f, 32)),
         /// <summary>The shield itself is the blow: her whole weight behind the fist.</summary>
@@ -106,21 +108,21 @@ public static class EvamorMoves
             coil = A(H(-.12f, .82f), 6, 38, 12, 22, P(.24f, -.10f, .20f), P(-.5f, -.9f, .1f), P(.94f, .10f, .34f), P(-.10f, -.44f, .40f), P(-1, -.1f, .5f), P(.80f, .58f, .12f), .32f, -.36f, 16),
             hit = A(H(.15f, .83f), 9, 58, 12, 70, P(.96f, .04f, -.04f), P(0, -1, -.3f), P(1, .06f, .02f), P(-.40f, -.42f, .40f), P(-1, .1f, .5f), P(.93f, .34f, .12f), .46f, -.40f, 30) },
         /// <summary>From above, over the shield down into the enemy.</summary>
-        Stoops = Sword(172,
+        Stoops = Spear(172,
             A(H(-.10f, .93f), -5, 54, -9, 66, P(.62f, -.06f, .00f), P(-.1f, -1, -.2f), P(1, .14f, .12f), P(-.20f, .66f, .40f), P(-.8f, .3f, .7f), P(.94f, -.32f, .06f), .26f, -.32f, 18), null,
             A(H(.15f, .79f), 12, 36, 20, 18, P(.16f, -.36f, -.32f), P(-.8f, -.5f, -.4f), P(.60f, .05f, -.80f), P(.90f, -.06f, .14f), P(0, .2f, 1), P(.90f, -.44f, .02f), .46f, -.40f, 32)),
         /// <summary>Low from behind the shield up under the guard.</summary>
-        Lifts = Sword(20,
+        Lifts = Spear(20,
             A(H(-.08f, .74f), 12, 52, 20, 60, P(.60f, .02f, .00f), P(-.1f, -1, -.2f), P(1, .16f, .10f), P(-.34f, -.62f, .40f), P(-1, 0, .5f), P(.97f, -.10f, .10f), .34f, -.38f, 20), null,
-            A(H(.13f, .86f), 2, 32, 2, 14, P(.10f, -.40f, -.32f), P(-.8f, -.5f, -.4f), P(.60f, -.10f, -.80f), P(.90f, .16f, .14f), P(0, -1, .5f), P(.88f, .47f, .04f), .44f, -.40f, 34)),
+            A(H(.13f, .86f), 2, 32, 2, 14, P(.10f, -.40f, -.32f), P(-.8f, -.5f, -.4f), P(.60f, -.10f, -.80f), P(.88f, .16f, .24f), P(0, -1, .5f), P(.88f, .47f, .00f), .44f, -.40f, 34)),
         /// <summary>The last of the chain: a long step, and the spear goes through whatever stands there.</summary>
-        Lunges = Sword(0,
+        Lunges = Spear(0,
             A(H(-.14f, .76f), 9, 56, 16, 74, P(.64f, .02f, .02f), P(-.1f, -1, -.2f), P(1, .08f, .12f), P(-.58f, -.10f, .34f), P(-1, .2f, .5f), P(.99f, .08f, .06f), .34f, -.42f, 26), null,
             A(H(.22f, .70f), 16, 32, 24, 8, P(-.30f, -.44f, -.34f), P(-.9f, -.1f, -.5f), P(-.20f, -.20f, -.95f), P(.98f, -.02f, .10f), P(0, -.8f, .7f), P(.99f, -.05f, .00f), .54f, -.48f, 42)),
         /// <summary>Every third blow: the spear flat round her, everybody before her gets it.</summary>
         Rounds = Sword(-15,
-            A(H(-.08f, .80f), 5, 74, 9, 98, P(.40f, -.14f, .10f), P(-.4f, -.9f, -.1f), P(.90f, .10f, .40f), P(-.44f, -.18f, .40f), P(-1, .1f, .5f), P(-.42f, .12f, .90f), .34f, -.36f, 18),
-            A(H(.05f, .79f), 7, 48, 11, 46, P(.10f, -.40f, -.30f), P(-.8f, -.5f, -.4f), P(.50f, 0, -.86f), P(.62f, -.14f, .44f), P(-.1f, -.5f, 1), P(.62f, .04f, .78f), .42f, -.38f, 26),
+            A(H(-.08f, .80f), 5, 74, 9, 98, P(.40f, -.14f, .10f), P(-.4f, -.9f, -.1f), P(.90f, .10f, .40f), P(-.56f, -.34f, .30f), P(-1, .1f, .5f), P(-.42f, .12f, .90f), .34f, -.36f, 18),
+            A(H(.05f, .79f), 7, 48, 11, 46, P(.10f, -.40f, -.30f), P(-.8f, -.5f, -.4f), P(.50f, 0, -.86f), P(.30f, -.30f, .80f), P(-.1f, -.5f, 1), P(.62f, .04f, .78f), .42f, -.38f, 26),
             A(H(.12f, .80f), 7, 22, 10, -4, P(-.30f, -.36f, -.30f), P(-1, -.1f, -.4f), P(-.50f, 0, -.86f), P(.66f, -.16f, -.18f), P(.1f, -.9f, .5f), P(.60f, .02f, -.80f), .46f, -.40f, 32)),
         /// <summary>Down out of the sky: the spear before her, the shield thrown back; then on one bent knee, its point in the floor.</summary>
         Slams = Sword(172,

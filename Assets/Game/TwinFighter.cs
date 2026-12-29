@@ -16,21 +16,29 @@ public partial class Hero
     const float MarkShown = .5f; bool Did(string act, float seconds) => Act == act && Time.time - ActedAt < seconds;
     Blow Struck_(in Strike s) { Frame.Spirit.Struck = Time.frameCount; return Angelic ? EvamorMoves.Angel(s, Afar) : Elder ? EvamorMoves.Eva(s) : EvamorMoves.Mor(s, Form == Form.Sister && (arrows >= MarkEvery || Did("marked", MarkShown))); }
     /// <summary>How she stands; Eva crosses her blades, or the angel goes behind her shield, when somebody is at her or aims at her (Stance.cs).</summary>
-    Pose Stands_(bool low) => !Elder ? low ? EvamorMoves.MorSinks : EvamorMoves.MorStands : Afar ? low ? EvamorMoves.AngelRests : EvamorMoves.AngelWaits : Pose.Mix(Angelic ? low ? EvamorMoves.AngelSinks : EvamorMoves.AngelStands : low ? EvamorMoves.EvaSinks : EvamorMoves.EvaStands, Guards_, Mathf.SmoothStep(0, 1, base.Guarded));
+    Pose Stands_(bool low) => !Elder ? low ? EvamorMoves.MorSinks : EvamorMoves.MorStands : Between(low ? EvamorMoves.EvaSinks : EvamorMoves.EvaStands, low ? EvamorMoves.AngelSinks : EvamorMoves.AngelStands, low ? EvamorMoves.AngelRests : EvamorMoves.AngelWaits, true);
+    /// <summary>What she does as Eva, as the angel with the spear and as the angel with the bow. She goes from one to the other in a moment, or a body that is only lent would jump back. guards: with the blades or the shield before her, if she needs them.</summary>
+    Pose Between(Pose eva, Pose spear, Pose far, bool guards)
+    {
+        if (changedAt != Time.frameCount) { changedAt = Time.frameCount; float by = Time.deltaTime / Changes; angel = Mathf.MoveTowards(angel, Angelic ? 1 : 0, by); archer = Mathf.MoveTowards(archer, Afar ? 1 : 0, by); }
+        float a = Mathf.SmoothStep(0, 1, angel), b = Mathf.SmoothStep(0, 1, archer); var p = a <= 0 ? eva : a >= 1 ? spear : Pose.Mix(eva, spear, a);
+        if (guards && base.Guarded > 0) p = Pose.Mix(p, Angelic ? EvamorMoves.AngelBlocks : EvamorMoves.EvaBlocks, Mathf.SmoothStep(0, 1, base.Guarded)); return b <= 0 ? p : b >= 1 ? far : Pose.Mix(p, far, b);
+    }
+    const float Changes = .22f; float angel, archer; int changedAt = -1;          // seconds from one way of standing to the other; how far she is on it
     /// <summary>How she guards herself with what she has in her hands.</summary>
     Pose Guards_ => !Elder ? EvamorMoves.MorBlocks : Afar ? EvamorMoves.AngelShuns : Angelic ? EvamorMoves.AngelBlocks : EvamorMoves.EvaBlocks;
     /// <summary>The common shield of a knight is an arm in front; hers are blades of light or a shield of light.</summary>
     protected override float Guarded => Armed ? 0 : base.Guarded;
     Pose Carries_(Pose run)
     {
-        var p = Angelic ? EvamorMoves.Bears(run, Afar) : EvamorMoves.Carried(run, Elder); if (Elder && !Afar && base.Guarded > 0) p = p.Armed(Pose.Mix(p, Guards_, Mathf.SmoothStep(0, 1, base.Guarded)));
+        var p = Angelic || angel > 0 ? Between(EvamorMoves.Carried(run, true), EvamorMoves.Bears(run, false), EvamorMoves.Bears(run, true), false) : EvamorMoves.Carried(run, false); if (Elder && !Afar && base.Guarded > 0) p = p.Armed(Pose.Mix(p, Guards_, Mathf.SmoothStep(0, 1, base.Guarded)));
         return Signing(p) ?? p;
     }
     /// <summary>In a dash of her own (Hop_): the angel behind her shield; after a parry Eva first throws the weapon of the enemy aside.</summary>
     Pose Hopped_ => !Angelic && Elder && Act == "parry" && hop < Throws ? Pose.Mix(Posed, EvamorMoves.Parries.hit, Mathf.SmoothStep(0, 1, hop / (Throws * .7f))) : Pose.Mix(Posed, Angelic && !Afar ? EvamorMoves.AngelDarts : Elder && !Afar ? EvamorMoves.EvaDarts : EvamorMoves.MorDarts, Mathf.SmoothStep(0, 1, hop / .08f)); const float Throws = .09f;
 
     /// <summary>Where her feet go back to between the blows: Mor stands narrower than the others, the angel too.</summary>
-    protected override Pose Feet => !Armed ? base.Feet : !Elder ? EvamorMoves.MorStands : Afar ? EvamorMoves.AngelWaits : Angelic ? EvamorMoves.AngelStands : EvamorMoves.EvaStands;
+    protected override Pose Feet => !Armed ? base.Feet : !Elder ? EvamorMoves.MorStands : Between(EvamorMoves.EvaStands, EvamorMoves.AngelStands, EvamorMoves.AngelWaits, false);
     Pose Won_ => !Elder ? EvamorMoves.MorWon : Afar ? EvamorMoves.AngelWaits : Angelic ? EvamorMoves.AngelWon : EvamorMoves.EvaWon;
 
     protected override bool Skirted => Armed;
