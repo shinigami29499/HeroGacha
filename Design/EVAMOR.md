@@ -78,7 +78,7 @@ Read a value of 64 fights as give or take 11, one of 128 as give or take 8. On t
 
 - The last line counts only seeds that were not used to choose the values. 95 and 40, and 95 and 30, did about as well as 85 and 35 in the first trial, so the exact split matters little as long as Mor is frail.
 - The win rate with 95 and 55 was 81 % of 64, but it was measured before the new moves were joined, so it cannot be compared directly.
-- **Damage a second:** both sisters together about 34, the wolf about 34, of which more than half is bleed, the angel about 13 with the spear and 25 with the bow. The angel's values come from few fights.
+- **Damage a second:** both sisters together about 35, the wolf about 34, of which more than half is bleed, the angel about 16 with the spear and 33 with the bow. The angel's values come from few fights.
 - **AUTO hunts from 2 strikes on.** With 4 and with 3 it hardly ever used Moonless Night, because Howl of Grief came first. With 2 it uses both about equally often, each once in about five minutes of fight. The win rates above were measured with 3.
 - **Seldom seen under AUTO:** Under Her Wings (once in about seven minutes) and Falling Star.
 
