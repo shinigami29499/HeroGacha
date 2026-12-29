@@ -87,3 +87,15 @@ Lin com from village at border of 2 kingdom. Blessed by the ember spiti of first
 ```
 
 Read by the coordinator as: Lin's village lies on the border between two kingdoms, and her fire is the blessing of the ember spirit of the first fire.
+
+## The story of Evamor
+
+29 December 2026. Kept as typed. Where it differs from "The hero of two spirits" above, this is the newer word.
+
+```text
+Evamore an abandon child. Pure soul, chosen by the white spirit of death, dreaming of a sister which uwhite spirit form into. Uwandering the spriti realm, looking to protect those who share the same fsith
+
+Make the white lil sis more spirit. Likr a spirit trying to form into human like kindread and the wolf
+```
+
+Read by the coordinator as: Evamor was an abandoned child with a pure soul, chosen by the white spirit of death; she dreamed of a sister, and the white spirit took that shape, so Mor is a spirit still forming into a person; they wander the spirit realm to protect those who share the same faith. "Kindred and the wolf" is another game's pair: only the idea of two who are one, never its names, looks or words.
