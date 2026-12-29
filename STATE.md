@@ -46,6 +46,7 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "I think ingamr dialog. Throw in the face card better, u csn create diff emotion if needd": the story talk shows the speaker's face card, with moods; Interface (layout), Design (faces), Story (mood of each line).
 - "Hero detil look better. But still can imprvoed, focus on the rright bar": Interface redoes the information side of the hero page.
 - "Setting ui is bad": Interface redoes the settings page, with a place for the graphics levels.
+- "Oksy lgtm ... a bit more inwward chin ... mỏe bit a round chin on right siđe" (on the early look at Lin's face): the new face is liked; Model pulls the chin in a little and rounds its right side, on the common base.
 - "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
