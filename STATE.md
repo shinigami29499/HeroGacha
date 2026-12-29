@@ -4,7 +4,7 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 
 ## Now (29 December, 11:00): the Orca main session coordinates. Read this first.
 
-The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped. **1.26.2 is out** (build 29): smaller interface and text, the story talk in the temple court, the hero page with every hero in the same place, new title and result screens. 1.26.1 (build 28) before it turned the ten approved sounds on and mended Lielle's skirt. Nobody has tried these on a phone or on the Windows version.
+The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped. **1.26.3 is out** (build 30, `737ffc54`): every player has Lin, Celestia and Lielle, and each has her own evade trail; nobody has tried it on a phone. Next in the release lead's queue: the Interface turn (sounds, story pages), 1.26.4 with that and the columns, Motion's Evamor turn, Design's drawing, VFX's Evamor weapons. Before it, **1.26.2** (build 29): smaller interface and text, the story talk in the temple court, the hero page with every hero in the same place, new title and result screens. 1.26.1 (build 28) before it turned the ten approved sounds on and mended Lielle's skirt. Nobody has tried these on a phone or on the Windows version.
 
 **The owner's words this morning**
 
@@ -40,7 +40,7 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 | Work | Where it stands |
 | --- | --- |
 | Cards (Design) | Five cards redrawn in Lielle's style on one head mark, shown to the owner (`claude/design-lead-4`, `Design/cards/waiting/five-new.jpg`, rule in `Design/cards/RULE.md`). Lin goes back: keep the chosen pose, fire and dragon ring. Then clean cut-out drawings for the hero page, then story art. Nothing in the game is replaced yet |
-| Evade trails (VFX) | Built (`claude/vfx-lead-4` `ecef0ed3`), seen in a preview only; Unity turn follows the card drawing, cost not measured |
+| Effects (VFX) | Evade trails shipped in 1.26.3. Evamor's weapon light built (`claude/vfx-evamor-weapons` `71574012`, Unity turn to come); her skill effects ordered |
 | Sound (new Sound lead) | The owner: "maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff". The lead studies first, then effects and the game's own music. The clearer effects and surroundings already made (`claude/sound-surroundings`) get the Interface lead's one Unity turn and ship; brief `D:\AnimeArt\HeroGacha\work\briefs\sound-lead-1.md`. First clips are in the Drive (`Art storage/listen`, three films); effects and music are built on `claude/sound-lead`, waiting for the Interface lead's Unity turn and a music volume row |
 | Fight | Measuring `claude/balance-126` `84eabed7`, then Evamor joined with main (`claude/evamor-join` `6190c48b`); note on `claude/fight-lead-4` |
 | Interface, next | Team, shop, missions, mail and items pages in the new look; faces with moods; compress the temple picture (10 MB of the APK); swap in the clean standing drawings |
