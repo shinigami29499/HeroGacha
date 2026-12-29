@@ -107,7 +107,7 @@ public partial class Hero
     /// <summary>The third attack: only a holy beam that comes down on the ally with the least health. It strikes nobody, so it also comes with somebody at her heels.</summary>
     void Gleam()
     {
-        Rules.Attack(); Thirds++; Holy.Glint(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand));          // a light on her raised hand: it is she who calls it
+        Rules.Attack(); Thirds++; Holy.Glint(this, Holy.Head(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand)));          // a light on the head of her staff: it is she who calls it
         Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); ((Hero)f).Heal(f.maxHealth * Celeste.Third * Kit.healing); } });
     }
 

@@ -1,6 +1,7 @@
 // The one marker for every area skill (Areas.cs): shape says where, colour and edge say who, the growing surface says when.
 // All markers are squares of one mesh. They lie on the floor, above craters and burns, under all figures and their shadows. The outer rim of the drawn edge is exactly the reach of the rule.
-// No edge is a hard even line (owner, 29 December 2026: "ground marker make outliner softer so it does not looked raw"): each fades to both sides, is a little uneven like paint on stone, and the surface is brighter along it.
+// No edge is a hard even line (owner, 29 December 2026: "ground marker make outliner softer so it does not looked raw"), and none is broad or blurred (the same day, later: "ground marker should have thinner outliner and sharper resolution"):
+// each line is thin and ends within a point or two of the picture, is only a little uneven like paint on stone, and the surface is brighter along it. The widths are in metres, but never under what a phone can draw.
 // Ours: one line that swells like a brush stroke. Danger: broad rounded dashes and a striped surface, so it is known without its colour. Help: two thin lines with pearls between them.
 // Aim: the line of ours in a pale colour, for a place the player is only choosing.
 // Break: a heavy attack that can be broken. A solid rim round a cracked plate; the cracks light up from the middle outwards. This magenta is used for nothing else in the game.
@@ -94,10 +95,10 @@ Shader "Game/Area"
                 float off = s - id + (abs(frac(bend) - .5) - .25) * .9 + (abs(frac(bend * 2.7 + kink) - .5) - .25) * .22, left = id + (off < 0.0 ? -1.0 : 0.0), own = frac((left - 7.0 * floor(left / 7.0)) * .618 + .13), f = off + (off < 0.0 ? .5 : -.5);
                 float crack = min(abs(off) * .8976 * r, abs(u - .36 - .34 * own - f * (own > .5 ? .26 : -.22)) * reach);
                 float full = smoothstep(grown + soft, grown - soft, u) * step(.001, grown), lip = full * smoothstep(grown - .09, grown, u) * saturate((1.0 - grown) * 9.0);
-                float a = (lerp(.20, .50, full) + .22 * lip) * smoothstep(-.03, .03, in_); half4 o = half4(lerp(deep, hot, lip * .6) * a, a);
+                float a = (lerp(.20, .50, full) + .22 * lip) * smoothstep(-px, px, in_); half4 o = half4(lerp(deep, hot, lip * .6) * a, a);
                 float bed = smoothstep(.052 + e, .0, crack) * lerp(.45, .75, full), line_ = smoothstep(e, -e, crack - lerp(.006, .024, full)) * lerp(.25, .95, full);
                 o = o * (1.0 - bed) + half4(ink, 1) * bed; o = o * (1.0 - line_) + half4(lerp(hot, pale, full), 1) * line_;
-                float rim = abs(in_ - .070 + (Noise(q * 5.0) - .5) * .03) - .042, dark = smoothstep(.055 + e, .0, rim) * .7, edge = smoothstep(.040 + e, -.026, rim) * .96; o = o * (1.0 - dark) + half4(ink, 1) * dark; o = o * (1.0 - edge) + half4(hot * (.92 + .25 * saturate(pulse)), 1) * edge;
+                float rim = abs(in_ - .034 + (Noise(q * 5.0) - .5) * .016) - max(.024, px), dark = smoothstep(.022 + e, .0, rim) * .7, edge = smoothstep(e, -e, rim) * .96; o = o * (1.0 - dark) + half4(ink, 1) * dark; o = o * (1.0 - edge) + half4(hot * (.92 + .25 * saturate(pulse)), 1) * edge;
                 if (gone > 0.0) { float piece = smoothstep(-e, e, crack - gone * gone * .46), glow = smoothstep(.10, .0, crack - gone * gone * .46); o.rgb = lerp(o.rgb, pale * o.a, glow * .7); o *= piece * (1.0 - gone * gone); }
                 return o;
             }
@@ -120,26 +121,26 @@ Shader "Game/Area"
                 float core = place.w < .5 ? look.z : 0.0, far = length(q), deep = core > 0.0 ? smoothstep(core + px, core - px, far) : 0.0, a = lerp(.15, .36, full) + .18 * lip; if (kind > .5 && kind < 1.5) { float stripe = abs(frac((w.x + w.z) * 1.35) - .5) * 2.0; a += (.20 * full + .08) * smoothstep(.40, .52, stripe); }
                 if (place.w < 1.5) a *= lerp(1.0, .66, smoothstep(1.2, 3.4, place.z));          // a large one covers much of the picture: calmer
                 if (core > 0.0) a = lerp(a * .62, a * 1.55 + .10, deep);          // the inner area is the hot one
-                a = (a * (1.0 - thin) + (.30 - .10 * thin) * exp(-max(in_, 0.0) * 6.5) * (.7 + .6 * n)) * smoothstep(-.03, .035, in_) * faint; half3 c = kind < .5 ? lerp(ground, half3(1.10, .10, .015), deep * .8) : lerp(ground, half3(1.05, .34, .05), aim * deep * step(.5, sign) * step(sign, 1.5)); half4 o = half4(c * a, a);
+                a = (a * (1.0 - thin) + (.30 - .10 * thin) * exp(-max(in_, 0.0) * 6.5) * (.7 + .6 * n)) * smoothstep(-px, px, in_ - .004) * faint; half3 c = kind < .5 ? lerp(ground, half3(1.10, .10, .015), deep * .8) : lerp(ground, half3(1.05, .34, .05), aim * deep * step(.5, sign) * step(sign, 1.5)); half4 o = half4(c * a, a);
 
-                // The edge. Its outer rim is the reach. body: metres from the rim inwards to the middle of the line, less half its width.
-                // body: metres to the middle of the line; fade: over how many metres it fades, to both sides. It lies .022 further in, so that what fades outwards ends at the reach and promises no more than the rule.
-                float body, bed = 0.0, fade, uneven = (n - .5) * .022 + (grain - .5) * .012, inn = in_ + uneven - .022;
-                if (kind < .5 || aim > .5) { float swell = .5 + .5 * cos(on * 2.0944); body = abs(inn - .040) - .002 - .014 * swell * swell; fade = .072; }
-                else if (kind < 1.5) { float2 e = float2(max(dash * .52 - .135, 0.0), inn - .066); body = min(length(e) - .036, abs(inn - .020) + .012); fade = .044; bed = smoothstep(.19, .07, in_) * smoothstep(-.015, .035, in_) * .72; }          // the dashes lie on a dark band: seen without any colour
-                else { float2 e = float2(dash * .52, inn - .088); body = min(min(abs(inn - .032) - .002, abs(inn - .160) + .010), length(e) - .014); fade = .048; }
-                fade += px * .5; float line_ = smoothstep(fade, -fade * .35, body); line_ *= .86 + .28 * grain; float dark = smoothstep(fade + .05, .0, body) * (1.0 - saturate(line_)) * .26;
+                // The edge. Its outer rim is the reach. body: metres to the middle of the line, less half its width; aa: half the width over which it ends, about a point of the picture.
+                // thinnest: half the width a line needs so that it does not break up on a small screen.
+                float body, bed = 0.0, aa = px * .75 + .003, thinnest = px * .7, uneven = (n - .5) * .010 + (grain - .5) * .004, inn = in_ + uneven;
+                if (kind < .5 || aim > .5) { float swell = .5 + .5 * cos(on * 2.0944); body = abs(inn - .024) - max(.011 + .008 * swell * swell, thinnest); }
+                else if (kind < 1.5) { float2 e = float2(max(dash * .52 - .135, 0.0), inn - .046); body = min(length(e) - max(.022, thinnest), abs(inn - .008) - max(.005, thinnest * .5)); bed = smoothstep(.13, .06, in_) * smoothstep(-px, px, in_) * .66; }          // the dashes lie on a dark band: seen without any colour
+                else { float2 e = float2(dash * .52, inn - .062); body = min(min(abs(inn - .016) - max(.008, thinnest), abs(inn - .108) - max(.005, thinnest * .6)), length(e) - max(.014, thinnest)); }
+                float line_ = smoothstep(aa, -aa, body); line_ *= .92 + .14 * grain; float dark = smoothstep(.026 + aa, .0, body) * (1.0 - saturate(line_)) * .34;
                 line_ = saturate(line_) * faint; float lit = (.90 + .22 * pulse); dark = max(dark, bed * (1.0 - line_)); o = o * (1.0 - dark) + half4(ink, 1) * dark; o = o * (1.0 - line_ * .94) + half4(edge * lit, 1) * line_ * .94;
 
                 if (core > 0.0)
                 {
-                    float rim_ = abs(far - core + .045) - .034, many = floor(6.2832 * (core + place.z) * .5 / 1.05 + .5), side = abs((frac(atan2(q.y, q.x) / 6.2832 * many) - .5) * 6.2832 / many * far), to = (far - lerp(core, place.z, .54)) / .13;          // solid edge; short strokes, as wide outside as inside: a pointed one is read as an arrow head (never a chevron or an arrow, owner, 28 December 2026)
-                    float ray = max((abs(to) - 1.0) * .13, side - .019), f = min(rim_, ray) + uneven * .6, e = px * .8 + .034, shape = smoothstep(e, -e, f), under = smoothstep(.05 + e, .0, f) * (1.0 - shape) * .55, shown = rim_ < ray ? .96 : lerp(.55, .92, max(full, thin));
+                    float rim_ = abs(far - core + .028) - max(.019, thinnest), many = floor(6.2832 * (core + place.z) * .5 / 1.05 + .5), side = abs((frac(atan2(q.y, q.x) / 6.2832 * many) - .5) * 6.2832 / many * far), to = (far - lerp(core, place.z, .54)) / .13;          // solid edge; short strokes, as wide outside as inside: a pointed one is read as an arrow head (never a chevron or an arrow, owner, 28 December 2026)
+                    float ray = max((abs(to) - 1.0) * .13, side - .019), f = min(rim_, ray) + uneven * .6, shape = smoothstep(aa, -aa, f), under = smoothstep(.026 + aa, .0, f) * (1.0 - shape) * .55, shown = rim_ < ray ? .96 : lerp(.55, .92, max(full, thin));
                     o = o * (1.0 - under * shown) + half4(ink, 1) * (under * shown); o = o * (1.0 - shape * shown) + half4(edge * lit, 1) * (shape * shown);
                 }
                 if (add > .5)
                 {
-                    float f = Extra(add, q, core > 0.0 ? core * .97 : place.z, look.z) + 9.0 * step(core, far) * step(.01, core), e = px * .8 + .009, shape = smoothstep(e, -e, f), rim = smoothstep(.03 + e, .0, f) * (1.0 - shape) * .30, shown = lerp(.34, .78, max(full, thin)) * step(d, -.10) * (1.0 - hush);
+                    float f = Extra(add, q, core > 0.0 ? core * .97 : place.z, look.z) + 9.0 * step(core, far) * step(.01, core), e = px * .75 + .002, shape = smoothstep(e, -e, f), rim = smoothstep(.016 + e, .0, f) * (1.0 - shape) * .30, shown = lerp(.34, .78, max(full, thin)) * step(d, -.10) * (1.0 - hush);
                     o = o * (1.0 - rim * shown) + half4(ink, 1) * (rim * shown); o = o * (1.0 - shape * shown) + half4(edge * lit, 1) * (shape * shown);
                 }
                 // The sign of the element, upright for us whatever way the marker points.
@@ -148,7 +149,7 @@ Shader "Game/Area"
                     float size = place.w < .5 ? (core > 0.0 ? core * .30 : place.z * .22) : place.w < 1.5 ? place.z * .30 * sin(look.z) : look.z * .50; size = clamp(size, .13, .42); float2 mid = place.w < .5 ? float2(0, 0) : float2(place.z * (place.w < 1.5 ? .62 : .5), 0), p = q - mid; p = look.xy * p.x + float2(-look.y, look.x) * p.y; p = float2(p.x, p.y * .74) / size;
                     if (max(abs(p.x), abs(p.y)) < 1.4)
                     {
-                        float f = (sign < 1.5 ? Flame(p) : sign < 2.5 ? Light(p) : Bolt(p)) * size, e = px * .8 + .008, shape = smoothstep(e, -e, f), rim = smoothstep(.035 + e, .0, f) * (1.0 - shape) * .36;
+                        float f = (sign < 1.5 ? Flame(p) : sign < 2.5 ? Light(p) : Bolt(p)) * size, e = px * .75 + .002, shape = smoothstep(e, -e, f), rim = smoothstep(.018 + e, .0, f) * (1.0 - shape) * .36;
                         o = o * (1.0 - rim) + half4(ink, 1) * rim; o = o * (1.0 - shape * .85) + half4(edge * lit, 1) * shape * .85;
                     }
                 }
