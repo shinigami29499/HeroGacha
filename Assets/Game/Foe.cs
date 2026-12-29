@@ -24,7 +24,7 @@ public partial class Foe : Ranked
     public static int Guards;                         // for the checks
 
     protected override Color Tone => new(.05f, .75f, .68f);
-    public const float Blow = 2.2f;          // the damage of the first round; 2.5 until 1.25, lower since Lin evades less and her dome rests longer
+    public const float Blow = 2.1f;          // the damage of the first round; 2.5 until 1.25, lower since Lin evades less and her dome rests longer; 2.2 until 1.29, lower since the court is narrow and her stacks come one by one
     public static float Hard = 1, Fury = 1; public bool Giant { get; set; }       // how much health and how much damage this round brings
 
     Hero prey;                                        // whom it is after
