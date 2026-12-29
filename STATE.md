@@ -40,7 +40,6 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 
 - Design: approve Claude in Chrome (the notification in Chrome) and say yes to saving about 10 PNG pictures from Flow.
 - Empty the recycle bin on `E:` (13 GB)? It cannot be undone.
-- Three extracts from the Blender pack are picked (painted shade, hair cards, knee bending), not yet added.
 - The `nanobanana` picture tool has no key (`GEMINI_API_KEY` is not set). Not urgent: card art and face sheets are made in Google Flow (owner: "use google flow built in or cic").
 - "Unquiet motion": the monsters or the plain grey body?
 - A try of 1.29 on the phone, the new healing sound included.
