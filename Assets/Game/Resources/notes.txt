@@ -1,3 +1,17 @@
+# 33 1.27.1 2026-12-29
+## Heroes
+- Evamor, In Her Shadow: the skill now shows an explanation of stun beside it.
+- Evamor, Last Snow: the ring on the ground is now smoke instead of orange fire, with small round embers.
+
+# 32 1.27 2026-12-29
+- Evamor, the twin sisters Eva and Mor, is a new hero. Every player has her now.
+## Heroes
+- Evamor takes one place in your team. Add her with Choose heroes on the Team page.
+- Evamor: a support hero. Eva fights up close and Mor shoots from afar, and together they strengthen the team.
+- Evamor: when one sister falls, the other fights on alone, with skills of her own.
+- Celestia: she now has her own body, with staff and robe. She stands straighter and never runs.
+- Lin, Celestia and Lielle have new pictures. The cards of Celestia and Lielle no longer move.
+
 # 31 1.26.4 2026-12-29
 ## Fight
 - Columns now give bonuses: 40 shared defense stacks in 1, 30 attack stacks each in 2, 25% faster mana in 3.

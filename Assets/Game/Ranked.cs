@@ -44,6 +44,8 @@ public abstract partial class Ranked : Fighter
     /// <summary>For the checks: its own side of a duel, also when the other one has turned to somebody else.</summary>
     public bool Rivals_(Ranked other) => other && Rival == other;
     void Meet(Ranked other, float seconds) { rival = other; until = Time.time + seconds; look_ = 0; }
+    /// <summary>Somebody calls it out: for so many seconds it fights only that one.</summary>
+    public void Drawn_(Ranked by, float seconds) { Meet(by, seconds); }
     const float Shuns = 3;                            // seconds somebody driven off does not go back to the one it was driven off from
     Ranked shunned, shunned2; float shuns, shuns2;    // who that is, and until when; two, because Sanctuary covers two and may throw the same one off both
     bool Shuns_(Ranked r) => r && (r == shunned && Time.time < shuns || r == shunned2 && Time.time < shuns2);

@@ -1,0 +1,86 @@
+[
+ {
+  "name": "it-coins",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "fine": 1.0,
+  "prompt": "still life, stack of gold coins, three large round gold coins, engraved four-pointed star on coin, close-up, no humans, single object, centered, muted colors, flat color, thin lineart, anime coloring, cel shading, simple background, green background, plain background",
+  "negative": "1girl, person, hand, face, text, letters, numbers, multiple views, cropped, shadow on ground, photo, thick outlines, painterly, green object, frame, border"
+ },
+ {
+  "name": "it-gem",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "fine": 1.0,
+  "prompt": "still life, single large cut gemstone, faceted crystal, violet blue gem, star shaped sparkle inside, close-up, no humans, single object, centered, muted colors, flat color, thin lineart, anime coloring, cel shading, simple background, green background, plain background",
+  "negative": "1girl, person, hand, face, text, letters, numbers, multiple views, cropped, shadow on ground, photo, thick outlines, painterly, green object, frame, border"
+ },
+ {
+  "name": "it-ticket",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "fine": 1.0,
+  "prompt": "still life, single ornate paper ticket, ivory white card, gold trim, blue ribbon, wax seal, four-pointed star emblem, blank card, tilted, close-up, no humans, single object, centered, muted colors, flat color, thin lineart, anime coloring, cel shading, simple background, green background, plain background",
+  "negative": "1girl, person, hand, face, text, letters, numbers, multiple views, cropped, shadow on ground, photo, thick outlines, painterly, green object, frame, border"
+ },
+ {
+  "name": "it-book",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "fine": 1.0,
+  "prompt": "still life, single thick closed old book, dark blue leather cover, gold corners, gold star emblem on cover, ribbon bookmark, leather strap, tilted, close-up, no humans, single object, centered, muted colors, flat color, thin lineart, anime coloring, cel shading, simple background, green background, plain background",
+  "negative": "1girl, person, hand, face, text, letters, numbers, multiple views, cropped, shadow on ground, photo, thick outlines, painterly, green object, frame, border"
+ },
+ {
+  "name": "it-shard",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "fine": 1.0,
+  "prompt": "still life, single tall broken crystal shard, pale white crystal, translucent, sharp edges, facets, faint glow, close-up, no humans, single object, centered, muted colors, flat color, thin lineart, anime coloring, cel shading, simple background, green background, plain background",
+  "negative": "1girl, person, hand, face, text, letters, numbers, multiple views, cropped, shadow on ground, photo, thick outlines, painterly, green object, frame, border"
+ },
+ {
+  "name": "it-gift",
+  "size": [
+   1024,
+   1024
+  ],
+  "seeds": [
+   24,
+   31
+  ],
+  "fine": 1.0,
+  "prompt": "still life, single small gift box, white box, blue ribbon bow, white lily on top, gold trim, close-up, no humans, single object, centered, muted colors, flat color, thin lineart, anime coloring, cel shading, simple background, green background, plain background",
+  "negative": "1girl, person, hand, face, text, letters, numbers, multiple views, cropped, shadow on ground, photo, thick outlines, painterly, green object, frame, border"
+ }
+]

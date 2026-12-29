@@ -47,7 +47,7 @@ public static partial class Playground
 
     /// <summary>The healer has an ally with her, or her light would have nobody.</summary>
     public static Job[] Team => Who == Job.Healer ? new[] { Job.Healer, Job.Warrior } : new[] { Who };
-    static Hero Star => Hero.Team.Count > 0 ? Hero.Team[0] : null; static Hero Ally => Hero.Team.Count > 1 ? Hero.Team[1] : null;
+    static Hero Star => Hero.Team.Count > 0 ? Hero.Team[0].Standing_ : null; static Hero Ally => Hero.Team.Count > 1 ? Hero.Team[1] : null;
     static readonly Vector3 Place = new(-2.4f, 0, .3f), Behind = new(-4.2f, 0, .3f), Beside = new(-1.9f, 0, -.9f);          // where a hero stands who fights by hand, one who fights from afar, and the ally
     static readonly Vector3[] Spots = { new(1.6f, 0, .3f), new(2.7f, 0, 1.4f), new(2.7f, 0, -.8f), new(3.8f, 0, .3f), new(4.4f, 0, 1.7f), new(4.4f, 0, -1.1f), new(5.4f, 0, 1.0f), new(5.4f, 0, -.4f) };
 
@@ -57,7 +57,7 @@ public static partial class Playground
         arena = a; Busy = false; again = queued = null; dummies.Clear(); Fx.Speed = speed; Star.Await(Star.Kit.Far ? Behind : Place); if (Ally) Ally.Await(Beside); Gather(crowd); float idle = 0;
         while (true)
         {
-            var h = Star; if (h && !h.Alive && h.Down > 2.4f && !Holy.Returning(h)) h.Rise(1, h.job is Job.Warrior or Job.Assassin);          // nobody stays down here; the ally does, until the healer calls her back or she is needed
+            var h = Star; if (h && !h.Alive && h.Down > 2.4f && !Holy.Returning(h)) h.Rise(1, h.half == Hero.Half.None && h.job is Job.Warrior or Job.Assassin);          // nobody stays down here; the ally does, until the healer calls her back or she is needed
             idle = Free() ? idle + Time.deltaTime : 0; if (idle > .4f && (queued ?? again) is { } next) { queued = null; arena.StartCoroutine(Show(next())); }          // a short breath between two
             yield return null;
         }
@@ -129,6 +129,14 @@ public static partial class Playground
                 Tab("Defense"); Move("Only evade", OnlyEvade); Move("Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star)); Light();
                 Poses();
                 break;
+            case Job.Supporter:          // Eva is the star, Mor the ally; what one of them does alone needs the other one down for a while
+                Skill(1, Scales); Skill(3, Circle); Skill(0, Shadow); Skill(2, () => Alone_(false, _ => { }, .8f));
+                Tab("Alone", "Eva"); Move(Kit.Eva.Active.name, () => Alone_(false, h => h.AskSpirit(), 3)); Move(Kit.Eva.Ultimate.name, () => Alone_(false, Calls, 1.5f));
+                head = "Mor"; Move(Kit.Mor.Active.name, () => Alone_(true, h => h.AskSpirit(), 3)); Move(Kit.Mor.Ultimate.name, () => Alone_(true, Calls, 1.5f));
+                Tab("Actions", "Eva"); Move("Attack 1", () => Blows(5)); head = "Mor"; Move("Arrows", Arrows);
+                Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
+                Poses();
+                break;
             default:          // not designed yet
                 Skill(0, () => Blows(3)); if (kit.second == Kit.Second.Dome) Skill(1, () => Struck(Hero.Fate.Dome)); Skill(3, Ultimate);
                 Poses();
@@ -179,6 +187,22 @@ public static partial class Playground
     }
     static IEnumerator Ultimate() { Star.Fill(); Star.Ask(); yield return Wait(.3f); }
 
+    // Evamor. Eva is the first of the team, Mor the second.
+    static void Calls(Hero h) { h.Fill(); h.Ask(); }
+    static IEnumerator Both(float eva, float mor) { foreach (var h in Hero.Team) if (!h.Alive) { h.Rise(1, false); yield return Wait(.8f); } Hero.Team[0].Leave(eva); Hero.Team[1].Leave(mor); yield return Wait(.5f); }
+    /// <summary>Eva has more health first, then Mor: the team gets defense, then attack.</summary>
+    static IEnumerator Scales() { yield return Both(.9f, .5f); Star.AskSpirit(); yield return Wait(2.4f); yield return Both(.5f, .9f); Star.AskSpirit(); yield return Wait(1.5f); }
+    static IEnumerator Circle() { yield return Both(.8f, .25f); yield return Ultimate(); yield return Wait(1); }
+    /// <summary>A blow at Eva, of which Mor takes a part.</summary>
+    static IEnumerator Shadow() { yield return Both(1, 1); yield return Struck(Hero.Fate.None, Foe.Order.Blow, Hero.Team[0]); }
+    static IEnumerator Arrows() { yield return Both(1, 1); var h = Hero.Team[1]; h.Drill(3); for (float t = 0; t < 8 && h.Alive && h.Drilling; t += Time.deltaTime) yield return null; yield return Wait(1.2f); }
+    /// <summary>One of the two falls, the other gets her strength back and shows this, then both stand again.</summary>
+    static IEnumerator Alone_(bool mor, Action<Hero> what, float seconds)
+    {
+        yield return Both(1, 1); Hero gone = Hero.Team[mor ? 0 : 1], left = Hero.Team[mor ? 1 : 0]; left.Leave(.5f); yield return Fall(gone); if (!left.Alive) yield break; what(left); yield return Wait(seconds); for (float t = 0; t < 5 && left.Alive && left.Engrossed; t += Time.deltaTime) yield return null;
+        if (!gone.Alive) gone.Rise(1, false); yield return Wait(.8f);
+    }
+
     static IEnumerator Up() { if (Ally && !Ally.Alive && !Holy.Returning(Ally)) { Ally.Rise(1, Ally.job is Job.Warrior or Job.Assassin); yield return Wait(.6f); } }
     static IEnumerator Third() { yield return Up(); Ally.Leave(.5f); Star.Renew(); yield return Blows(3); }
     static IEnumerator Gentle() { Star.Leave(.5f); yield return Blows(1); yield return Wait(1.5f); }
@@ -198,7 +222,8 @@ public static partial class Playground
 
     static IEnumerator Thunder() { Weather.Thunder(Star.transform.position); yield return Wait(1.4f); }
     /// <summary>Beaten, to look at the fall itself: from health below the lines of the healer's vow, or she would show that twice first. It has a button of its own.</summary>
-    static IEnumerator Defeated() { Star.Renew(); Star.Leave(Mathf.Min(Star.Health / Star.maxHealth, .3f)); return Fall(Star); }
+    static IEnumerator Defeated() { if (Who == Job.Supporter) return Lost(); Star.Renew(); Star.Leave(Mathf.Min(Star.Health / Star.maxHealth, .3f)); return Fall(Star); }
+    static IEnumerator Lost() { yield return Fall(Hero.Team[1]); yield return Fall(Hero.Team[0]); }
     /// <summary>Loses all health. The healer's vow holds before that, as always.</summary>
     static IEnumerator Fall(Hero h) { for (float t = 0; t < 6 && h.Alive; t += Time.deltaTime) { if (!h.Safe) h.Take(h, new Fighter.Strike { damage = 9999, freeze = .05f, push = 1, heavy = true }, h.transform.position + Vector3.up * .6f); yield return null; } yield return Wait(1.4f); }
 }

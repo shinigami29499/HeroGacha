@@ -4,6 +4,8 @@ using UnityEngine;
 /// It stays in the right hand whichever way she faces. Poser calls Lay after every pose, Fighter calls Keep when the whole body is done. A pose that says nothing about the blade (aim 0) lets it follow the forearm.</summary>
 public class RapierHand
 {
+    /// <summary>Seconds this picture takes for a body that is shown outside the fight (Exhibit.cs); below 0: the time of the game.</summary>
+    public float Step = -1; float Dt => Step < 0 ? Time.deltaTime : Step;
     /// <summary>Metres from the middle of the fist to the point, on the body in the fight.</summary>
     public const float Blade = .92f;
     const float Fist = 35, Back = -20;          // degrees the blade turns in the fist: from across the palm towards the fingers, and the other way
@@ -56,7 +58,7 @@ public class RapierHand
     Vector3 Eased(Vector3 to)
     {
         if (nowAt != Time.frameCount) { held = now_; side = sideNow; heldAt = nowAt; nowAt = Time.frameCount; } var goal = Quaternion.Inverse(root.rotation) * to;
-        if (heldAt == Time.frameCount - 1 && Time.deltaTime > 0)
+        if (heldAt == Time.frameCount - 1 && Dt > 0)
         {
             float far = Vector3.Angle(held, goal), most = Most;
             if (far > most) goal = Swung(held, goal, most);
@@ -64,7 +66,7 @@ public class RapierHand
         now_ = goal; return root.rotation * goal;
     }
 
-    float Most => (Struck >= Time.frameCount - 1 ? Swift : Calm) * Time.deltaTime;
+    float Most => (Struck >= Time.frameCount - 1 ? Swift : Calm) * Dt;
 
     /// <summary>From a so many degrees towards b, both in the axes of her body; a long way round goes low and outside, or above her when she lies.</summary>
     Vector3 Swung(Vector3 a, Vector3 b, float degrees)
@@ -94,7 +96,7 @@ public class RapierHand
             out_ = out_.sqrMagnitude > .0025f ? out_.normalized : Vector3.Cross(Vector3.up, spine); var to = hips.position + spine * Mathf.Clamp(Vector3.Dot(from, spine), 0, .45f) + out_ * Mathf.Max(Aside, Vector3.Dot(from, out_)); to.y = root.position.y + Clear;
             spot = back * (to - root.position); falls = back * (spine + out_ * .3f).normalized;
         }
-        dropped += Time.deltaTime; float t = Mathf.Clamp01(dropped / Falls), down = t * t, turn = Mathf.SmoothStep(0, 1, t); var held = blade.position; var place = root.position + root.rotation * spot;
+        dropped += Dt; float t = Mathf.Clamp01(dropped / Falls), down = t * t, turn = Mathf.SmoothStep(0, 1, t); var held = blade.position; var place = root.position + root.rotation * spot;
         var at = Vector3.Lerp(held, place, turn); at.y = Mathf.Lerp(held.y, place.y, down); blade.position = at; blade.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Way, root.rotation * falls), turn) * blade.rotation;
         Loosen(turn * .7f);
     }
@@ -123,7 +125,7 @@ public class RapierHand
     /// <summary>When she lies the blade lies too: it sinks to the floor beside her, away from her head.</summary>
     Vector3 Sunk(Vector3 to)
     {
-        var spine = (neck.position - hips.position).normalized; bool down = spine.y < .45f && hips.position.y - root.position.y < .42f; if (sunkAt < Time.frameCount - 1) lies = 0; if (sunkAt != Time.frameCount) lies = Mathf.MoveTowards(lies, down ? 1 : 0, Time.deltaTime * 6); sunkAt = Time.frameCount; if (lies <= 0) return to;
+        var spine = (neck.position - hips.position).normalized; bool down = spine.y < .45f && hips.position.y - root.position.y < .42f; if (sunkAt < Time.frameCount - 1) lies = 0; if (sunkAt != Time.frameCount) lies = Mathf.MoveTowards(lies, down ? 1 : 0, Dt * 6); sunkAt = Time.frameCount; if (lies <= 0) return to;
         var feet = Vector3.ProjectOnPlane(-spine, Vector3.up).normalized; var out_ = Vector3.ProjectOnPlane(upper.position - upperL.position, Vector3.up); out_ = Vector3.ProjectOnPlane(out_, feet); out_ = out_.sqrMagnitude > 1e-4f ? out_.normalized : Vector3.Cross(Vector3.up, feet);
         float y = Mathf.Clamp((root.position.y + Clear + .01f - blade.position.y) / Blade, -.3f, .3f); var flat = (out_ + feet * .5f).normalized * Mathf.Sqrt(1 - y * y) + Vector3.up * y; return Between(to, flat, Mathf.SmoothStep(0, 1, lies));
     }
@@ -140,7 +142,7 @@ public class RapierHand
         // In the plane of forearm and blade: angle is counted from the forearm, 90 is straight across.
         float asked = Mathf.Atan2(Vector3.Dot(to, across), Vector3.Dot(to, fore)) * Mathf.Rad2Deg, angle = asked, fist = Mathf.Clamp(90 - angle, Back, Fist), wrist = Mathf.Clamp(90 - fist - angle, -Up, Down); angle = 90 - fist - wrist; Wrist = wrist; Turned = fist;
         // Where the wrist cannot bend that far the blade must not jump to the other side of the forearm: it goes round it.
-        if (Mathf.Abs(asked - angle) > 3 && heldAt == Time.frameCount - 1 && Time.deltaTime > 0 && Vector3.ProjectOnPlane(root.rotation * side, fore) is { sqrMagnitude: > .01f } old) { float round = Vector3.SignedAngle(old, across, fore), most = Most / Mathf.Max(.35f, Mathf.Sin(angle * Mathf.Deg2Rad)); if (Mathf.Abs(round) > most) { var near = (Quaternion.AngleAxis(Mathf.Clamp(round, -most, most), fore) * old).normalized; if (fore.y * Mathf.Cos(angle * Mathf.Deg2Rad) + near.y * Mathf.Sin(angle * Mathf.Deg2Rad) >= least) across = near; } }
+        if (Mathf.Abs(asked - angle) > 3 && heldAt == Time.frameCount - 1 && Dt > 0 && Vector3.ProjectOnPlane(root.rotation * side, fore) is { sqrMagnitude: > .01f } old) { float round = Vector3.SignedAngle(old, across, fore), most = Most / Mathf.Max(.35f, Mathf.Sin(angle * Mathf.Deg2Rad)); if (Mathf.Abs(round) > most) { var near = (Quaternion.AngleAxis(Mathf.Clamp(round, -most, most), fore) * old).normalized; if (fore.y * Mathf.Cos(angle * Mathf.Deg2Rad) + near.y * Mathf.Sin(angle * Mathf.Deg2Rad) >= least) across = near; } }
         sideNow = Quaternion.Inverse(root.rotation) * across;
         Vector3 At(float a) => fore * Mathf.Cos(a * Mathf.Deg2Rad) + across * Mathf.Sin(a * Mathf.Deg2Rad); var toBody = Quaternion.Inverse(Quaternion.LookRotation(root.forward, root.right)) * root.rotation;
         var full = Quaternion.LookRotation(At(90 - wrist), At(-wrist)) * toBody; var had = before * Quaternion.Inverse(root.rotation * handRest) * root.forward;

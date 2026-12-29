@@ -67,7 +67,7 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set); Common(); Unquiet(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab");          // what lies in Resources goes into the game, used or not
+        Scene(hero, controller, set); Common(); Unquiet(); if (Celeste.OwnBody) Healer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.OwnBodies) Sisters(); else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
     }
 
@@ -79,6 +79,24 @@ public static class Setup
     [MenuItem("Game/Build Lielle")]
     public static void Assassin() => Heroine("Assets/Lielle", "Lielle");
 
+    /// <summary>The two bodies of Evamor from Assets/Eva and Assets/Mor (Tools/make_evamor.py), with the plain shapes of their weapons on the bones that are made for them; the rest as for Celestia.</summary>
+    [MenuItem("Game/Build Evamor")]
+    public static void Sisters() { Heroine("Assets/Eva", "Eva"); Heroine("Assets/Mor", "Mor"); }
+
+    /// <summary>Weapons that lie beside a body as files of their own (Weapons/, Tools/make_evamor_weapons.py) go onto the bones of the same names. Their origin is the place of the bone, their axes are those of the standing body.</summary>
+    static void Arm(GameObject go, string from, string name)
+    {
+        if (!Directory.Exists(from + "/Weapons")) return;
+        foreach (var file in Directory.GetFiles(from + "/Weapons", "*.fbx"))
+        {
+            string kind = Path.GetFileNameWithoutExtension(file); var bone = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == kind); var shape = AssetDatabase.LoadAssetAtPath<GameObject>(file.Replace('\\', '/'));
+            if (!bone || !shape) { Debug.LogError($"{name}: no {(bone ? "shape" : "bone")} for {kind}"); continue; }
+            var w = UnityEngine.Object.Instantiate(shape); w.name = kind + " shape"; w.transform.SetPositionAndRotation(bone.position, go.transform.rotation * w.transform.rotation); w.transform.SetParent(bone, true); bool dark = kind == "Bow";
+            foreach (var t in w.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = go.layer;
+            foreach (var r in w.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = Mat($"{name}-{kind}", "Game/Toon", m => { m.SetColor("_Tint", dark ? new Color(.16f, .15f, .22f) : new Color(.92f, .97f, 1)); m.SetColor("_Shade", dark ? new Color(.5f, .45f, .7f) : new Color(.72f, .78f, .95f)); m.SetColor("_Rim", dark ? new Color(.72f, .66f, 1, .8f) : new Color(1, 1, 1, .8f)); m.SetFloat("_Painted", 1); m.SetFloat("_Fighter", 1); m.SetFloat("_Line", dark ? 0 : .6f); m.renderQueue = 2010; });
+        }
+    }
+
     static void Heroine(string from, string name)
     {
         string folder = Out + "/" + Path.GetFileName(from); if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first"); if (!File.Exists(from + "/Hero.fbx")) { Debug.LogError(from + "/Hero.fbx is missing"); return; }
@@ -86,7 +104,7 @@ public static class Setup
         try
         {
             Vrm.Of = from; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
-            go = Body(body, name, false, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); var hero = go.AddComponent<Hero>(); hero.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); hero.maxHealth = 100; go.SetActive(false);
+            go = Body(body, name, false, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); Arm(go, from, name); var hero = go.AddComponent<Hero>(); hero.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); hero.maxHealth = 100; go.SetActive(false);
             PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/" + name + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log(name + " is ready");
         }
         finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }

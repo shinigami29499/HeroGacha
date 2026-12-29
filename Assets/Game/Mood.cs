@@ -11,6 +11,11 @@ public class Mood : MonoBehaviour
         "MTH_A", "MTH_I", "MTH_O", "MTH_Angry", "MTH_Joy", "MTH_Sorrow",
     };
 
+    /// <summary>Seconds this picture takes, given by whoever shows the body outside the fight (Exhibit.cs); below 0: the time of the game.</summary>
+    public float Own = -1;
+    /// <summary>What the face shows on a body that is no fighter (Exhibit.cs).</summary>
+    public Fighter.Mind Shown = Fighter.Mind.Calm;
+
     SkinnedMeshRenderer skin; Fighter fighter;
     readonly int[] shape = new int[Names.Length];
     readonly float[] want = new float[Names.Length], now = new float[Names.Length], shown = new float[Names.Length];
@@ -21,7 +26,7 @@ public class Mood : MonoBehaviour
         fighter = GetComponent<Fighter>();
         string Of(Mesh m, string name) => Enumerable.Range(0, m.blendShapeCount).Select(m.GetBlendShapeName).FirstOrDefault(n => n.EndsWith(name));
         skin = GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(s => Of(s.sharedMesh, Names[0]) != null);
-        if (!skin || !fighter) { enabled = false; return; }
+        if (!skin || !fighter && Own < 0) { enabled = false; return; }
         for (int i = 0; i < Names.Length; i++) shape[i] = Of(skin.sharedMesh, Names[i]) is { } n ? skin.sharedMesh.GetBlendShapeIndex(n) : -1;
     }
 
@@ -33,8 +38,8 @@ public class Mood : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Time.deltaTime;
-        if (fighter.Feels != mind) { mind = fighter.Feels; since = 0; }
+        float dt = Own < 0 ? Time.deltaTime : Own; var feels = fighter ? fighter.Feels : Shown;
+        if (feels != mind) { mind = feels; since = 0; }
         since += dt;
         System.Array.Clear(want, 0, want.Length);
         float breath = .5f + .5f * Mathf.Sin(Time.time * 9);

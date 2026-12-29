@@ -17,7 +17,7 @@ public partial class Hero
     /// <summary>For the screen: seconds until the vow holds again at line 1 or 2.</summary>
     public float VowWait(int line) => Healer ? Rules.Wait(line, Time.time) : 0;
 
-    static readonly Color Gold = new(1, .78f, .36f), Water = new(.24f, .56f, .95f); protected override Color Tone => Healer ? Gold : Assassin ? Water : base.Tone;
+    static readonly Color Gold = new(1, .78f, .36f), Water = new(.24f, .56f, .95f), Glassy = new(.74f, .88f, 1), Smoke = new(.40f, .36f, .52f); protected override Color Tone => Healer ? Gold : Assassin ? Water : Armed ? half == Half.Eva ? Glassy : Smoke : base.Tone;          // Glassy and Smoke: what the weapons of Eva and Mor are made of (Spirits.cs)
     // The arm that lifts the lantern for Sanctuary. Only a gesture: the petals stand already.
     static readonly Strike Lift = new() { name = "hit1", pose = "sanctuary", windup = .20f, hold = .16f, recover = .22f, stay = true, art = Art.Call };
 
@@ -27,7 +27,7 @@ public partial class Hero
     /// <summary>Every picture, for every hero, before anything else.</summary>
     void Hallow(float dt)
     {
-        Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = veil = veiled = 0; fled = -1; return; } Flee_(dt);
+        Twins_(); Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = veil = veiled = 0; fled = -1; return; } Flee_(dt);
         if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat * Kit.Of(Job.Healer).healing); }
         if (!Healer) return; unused = Wait <= 0 && Foe.Left > 0 && Arena.Fighting ? unused + dt : 0; Shelter_(); touched -= dt;
     }
@@ -42,7 +42,8 @@ public partial class Hero
     /// <summary>What a blow, burn or bleed really takes. The barrier of light takes it first; Unbroken Vow stops the rest at its line.</summary>
     protected override float Bear(float loss)
     {
-        if (unhurt > 0) return 0;
+        if (unhurt > 0) { struckBy = null; return 0; }
+        loss = Shadow_(loss);
         if (LightBarrier > 0) { float took = Mathf.Min(veil, loss); veil -= took; loss -= took; if (loss <= 0) return 0; }
         if (!Healer || !Alive) return loss;
         float left = Rules.Hold(Health, Health - loss, maxHealth, Time.time, out int line); if (line == 0) return loss;
@@ -140,6 +141,8 @@ public partial class Hero
         // Until she stands she lies for the game: nobody can hit her, and she does nothing.
         Returns++; Sound.Play(Cue.CelestiaReturn); Holy.Return(h, Celeste.BlessTime, f => { if (f is Hero { Alive: false } x) { x.Rise(Celeste.Back, false); x.unhurt = HolyArt.Done - HolyArt.Stands; x.Safe = true; x.Stand(x.unhurt); x.next = x.unhurt; x.Hallowed_(); } });
     }
+    /// <summary>A shield that takes so much damage, for so many seconds. A stronger one that still stands stays.</summary>
+    void Shell(float much, float seconds) { if (LightBarrier > much) return; veil = much; veiled = seconds; }
     void Hallowed_() { blest = Celeste.BlessTime; beat_ = Celeste.Beat; veil = LightBarrierFull; veiled = Celeste.LightBarrierTime; Holy.Barrier(this, Celeste.LightBarrierTime, false); }
 
     /// <summary>Only for checks: both lines of the vow are ready again.</summary>
