@@ -1,5 +1,13 @@
 # Nashira, The Brightest Night: card and body sheet
 
+**30 December 2026: new look, teacher of Lielle** (owner: "Nashira's update as newest art style. model and put ingame. tks . chnge her art a bit like lielle . so they fit more of mentor and student type"). This replaces the card and the body description further down; those are kept as history.
+
+- **Card:** `Assets/Art/nashira/card.png`, beside Lielle: `waiting/nashira-lielle-1230.jpg`. Local painting as the base, redrawn in Google Flow (Nano Banana 3, 0 credits). Google's small star stays.
+- **Body sheet, for the Model lead:** `D:/AnimeArt/HeroGacha/mage/sheet-2026-12-30/body.png` (copy: `waiting/nashira-body-1230.jpg`). Where an old description below differs from this sheet, the sheet counts.
+- **Shared with Lielle:** high closed collar with a tied ribbon, detached bell sleeves tied with ribbons, short tiered skirt with a scalloped hem, sash, white lily with ribbons in the hair, the one raised finger.
+- **Hers:** two silver horns with the rose butterfly on her left one, rose fringe with night-violet hair ending in rose, violet and silver, crescent buckle, the cape that is the night sky inside, the dark star.
+- **Body:** dark tights and low-heeled ankle boots on both legs (no more one white and one black leg, no bracers, no metal boots). Size stays 1.48 m. No weapon.
+
 **Who she is, 29 December 2026 (owner):** "Nashita the mage who mentor, and betray lielle. Embodiement of betrsyllyal and lie".
 
 - Her smile is warm, her eyes are not: half closed and cold. She looks like a charming teacher whom one should not believe.

@@ -1,5 +1,15 @@
 # Design team (lead note)
 
+**Held by:** Claude Design lead, branch `claude/bold-bhaskara-504148`, folder `.claude/worktrees/motion-lead-0f59e7`, under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`, since 30 December 2026. The older "Held by" lines below are history.
+
+**Batch (30 December):** Evamor's card, Celestia's card with much less cloth, then the six item pictures and the place behind the draw. Nothing for 1.30. Nano Banana 3 did not work on 30 December ("API key not valid"), so cards are painted on this PC.
+
+**Owner on Lin's model face, 30 December** (`D:/AnimeArt/HeroGacha/work/lin-model/face-2026-12-30/owner-correction.webp`, red is wrong, green is wanted): 1 a round, smooth U-shaped jaw, not a pointed V; 2 the chin higher, so the neck shows between chin and collar; 3 a small simple nose mark, no shaded wedge from the battle camera. Beats the Design lead's earlier ruling of a pointed chin.
+
+**Owner, 30 December, to the Design lead:** "let vemor to carry and double blade fit assasin type". Read as: Evamor carries the bow and the double blades, and the blades are of an assassin's kind (short, curved, one in reverse grip), not long swords. Model, Motion and VFX need to know.
+
+**Owner, 30 December, later:** "veramore. remind black -> double blade. white bow. mask only black . white a spirit smoke human like b2 black". Read as: the black-haired sister carries the double blades and is the only one masked; the white sister holds the bow and is a human-shaped smoke spirit behind her. Replaces "Read as" above: the two do not share the weapons.
+
 **Held by:** Claude session "Hero Gacha Design lead" (`local_d49bb8ef-437d-427a-9436-388134321514`), branch `claude/design-lead-5-d3b089`, folder `.claude/worktrees/design-lead-5-d3b089`, under the coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`, since 29 December 2026, 21:40. Taken over from the Copilot Design lead (`hand4-fsocp-design-lead-art-compress`). The older "Held by" lines below are history.
 
 **Now (29 December 2026, 22:00, Claude Design lead).** `main` is merged into this branch and the branch is pushed; READY sent to the release lead.
@@ -216,3 +226,13 @@ Originals in `D:/AnimeArt/HeroGacha` (worktree of branch `art-storage`), copied 
 - Poses are data in `Poses.cs` and `PosesSkills.cs`; with the fight lead, agree one file split in one mail.
 - Release lead: `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae`. Fight lead: above. Interface lead: `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`. Main: `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - Worker worktrees of the two card videos remain under `E:/Project/HeroGacha/.claude/worktrees/` (nothing deleted).
+
+## Stopped for the owner's wrap-up (29 December 2026, late evening, Claude Design lead)
+
+Nothing is running or queued. The art to ship stays `e7211b34`; no file under `Assets/` changed after it. Next, in this order:
+
+1. **Repaint, never run** (needs `heavy.lock`, about 5 minutes; from `D:\AnimeArt`): `paint_over.py HeroGacha/cards-xl/jobs/over5.json` (passive icon, Rally square, Celestia's short dress), then `paint_part.py HeroGacha/cards-xl/jobs/mor5.json` (Mor's upper body). The first pass (`out/ev4-over-*`, `passive-*`, `rally-*`, `celeste-short-*`) was too flat to ship.
+2. **Evamor's card** (owner: black is a dual sword assassin, white a ranger, a spirit turning human): draft `out/ev4-a-crouch-s50-24-draft.png`, pass `ev4-over-45-24.png`. Then compare beside the other cards, send the owner, cut the game set, tell the Model lead (all four bodies are reworked from this card; it needs both faces clear and back views; angel and wolf from words).
+3. **Celestia in less loose cloth** (owner): short close dress flaring from the hip, fitted sleeves, one closed hem, opaque white tights (Motion and Model agreed). `Design/cards/paint/celeste_short.py back <painted> <out>` puts her face and staff head back. Then old and new side by side to the owner, and for the Model lead a front view to the boots and a back view.
+4. **Icons**: `Assets/UI/Resources/Cards/passive.png` (every class passive, owner) and `Cards/evamor/rally.png` (the angel's new spear skill, asked by Fight). The Interface lead has both names.
+

@@ -97,7 +97,7 @@ for s in (1, -1):
 def ring_band(z0, z1, off, colour, rim=None, dip=0, rows=4):
     r = [[around(z0 + (z1 - z0) * t - dip * t * math.exp(-(((a + math.pi) % math.tau - math.pi) / .32) ** 2), a, o) for a in ANGLES] for t, o in [(0, off - .008)] + [(t, off) for t in ([0, .13] + list(np.linspace(.13, .87, rows)[1:-1]) + [.87, 1])] + [(1, off - .008)]]
     bands(r, [rim or colour, rim or colour] + [colour] * (rows - 1) + [rim or colour] * 2, trunk)
-v0, f0 = len(V), len(F); ring_band(1.137, 1.046, .010, "navy", "bronze", .010); belt = Skin(v0, f0); on_belt = lambda x, z: front(x, z, .010)
+v0, f0 = len(V), len(F); ring_band(1.118, 1.046, .010, "navy", "bronze", .010); belt = Skin(v0, f0); on_belt = lambda x, z: front(x, z, .010)
 for way in [((-.044, 1.122), (0, 1.082), (.044, 1.122))] + [q for s in (1, -1) for q in (((s * .046, 1.060), (s * .016, 1.090)), ((s * .073, 1.122), (s * .052, 1.092), (s * .078, 1.060)))]: inlay(belt, on_belt, way, .0085, "bronze", (0, .0, 1.09), thick=.003, piece=.06)
 ring_band(1.052, 1.038, .021, "bronze", rows=2)        # the lower rim lies over the top of the robe
 # high collar: white, navy rim that runs down in front
@@ -117,9 +117,10 @@ def on_robe(a, v):
 RA = np.linspace(0, math.tau, 88 if LOW else 176, False); EDGE = .024; rings, ways, col, lit = [], [], [], []
 def ring(v, off, colour, light): rings.append([robe(a, v, off) for a in RA]); ways.extend(on_robe(a, v) for a in RA); col.append(colour); lit.append(light)
 pale = lambda v: lambda a: .58 + (.10 + .40 * v) * math.cos(PLEATS * a + .5) - .10 * math.cos(3 * a + 1.1) * v          # the folds, painted as well as shaped: light on the ridge, soft violet between
-for v in np.linspace(0, 1 - EDGE, 9 if LOW else 17): ring(v, 0, "robe", pale(v))
-col[-1] = "bronze"; ring(1, .001, "bronze", lambda a: .55); ring(1, -.006, "lining", lambda a: .45)
-for v in (.84, .60, .34, .12): ring(v, -.006, "lining", lambda a, v=v: .20 + .25 * v)
+DOWN = list(np.linspace(0, 1 - EDGE, 9 if LOW else 17))
+for v in DOWN: ring(v, 0, "robe", pale(v))
+col[-1] = "bronze"; ring(1, .001, "bronze", lambda a: .55); ring(1, -.009, "lining", lambda a: .45)
+for v in DOWN[::-1]: ring(v, -.009, "lining", lambda a, v=v: .20 + .25 * v)          # the lining has the same corners and weights as the robe, else it cuts through the folds when she walks
 ways += [on_robe(0, 0), {"J_Bip_C_Hips": 1.0}]; it = iter(ways); hangs = lambda p: next(it); hangs.region = small_robe; v0, f0 = len(V), len(F)
 bands(rings, col[:-1], hangs); skirt_ = Skin(v0, f0)
 for i, l in enumerate(lit):
@@ -127,8 +128,6 @@ for i, l in enumerate(lit):
 def on_front(x, z):
     v = (BELT - z) / (BELT - HEM); s = max(-1, min(1, x / mix(v, .126, .161, .192, .238, .304))); return robe(math.copysign(math.asin(abs(s) ** (1 / .94)), s), v)
 IN = (0, .1, .6)
-for s in (1, -1):
-    inlay(skirt_, on_front, ((0, .520), (s * .027, .450), (0, .380)), .0120, "bronze", IN, thick=.003); inlay(skirt_, on_front, ((0, .380), (s * .026, .330), (s * .100, .228)), .0120, "bronze", IN, thick=.003)      # diamond and gable over the hem
 # the wrap over it: open over her left hip, its gold edge falls from there in steps
 def on_wrap(u, v): a = SPLIT + .05 + (math.tau - .10) * u; return on_robe(a % math.tau, v * wrap_low(a))
 v0, f0 = len(V), len(F); cloth(wrap_robe, np.linspace(0, 1, 6 if LOW else 10), 64 if LOW else 120, .004, lambda u, v, p: on_wrap(u, v), "robe", "lining", small_robe, trim=.014, middle=(0, .02, .8)); over = Skin(v0, f0)
@@ -166,27 +165,16 @@ for m in (0, 1):
         if up > 0: continue
         for a, far in ((1.45, .020),) if LOW else ((.85, .017), (1.75, .020)):      # two leaves stand on the crest
             q = x + .012; w = slope(q) + a; put([(q + math.cos(w) * r * far, stem(q) + math.sin(w) * r * far) for r in (0, .25, .5, .75, 1)], lambda u: (.0095 if LOW else .0070) * math.sin(math.pi * min(1, .1 + .9 * u)) + .0004)
-def shawl(u, v):
-    """The flat round collar that lies on the cape; its ends meet under the brooch."""
-    a0 = deg(4); a = a0 + (math.tau - 2 * a0) * u; w = v * .34; a1 = deg(mix(w, 26, 32, 28, 24, 21)); q = cape((a - a1) / (math.tau - 2 * a1), w, 0); f = max(0, math.cos(a))
-    over = abs(math.sin(a)) * math.sin(math.pi * min(1, .15 + .85 * v)) ** .5          # lies higher on the shoulder, where the cape came through it
-    return U((q.x * (1.03 + .030 * over), q.y - .008 - .020 * v * f ** 2, q.z + .007 + .0075 * over - v * .034 * f ** 3))
-cloth(shawl, np.linspace(0, 1, 5), 24 if LOW else 36, .004, lambda u, v, p: on_cape(u, v * .36, p), lambda u: "gold" if .07 < min(u, 1 - u) < .37 else "robe", "robe", small_cape, trim=.0, hem=False, sides=False, middle=(0, .02, 1.2))
 def fixed(region):
     f = lambda p: trunk((0, p[1], 1.30)); f.region = region; return f
-BROOCH = U((0, -.136, 1.318)); LEAN = Matrix.Rotation(deg(-20), 3, "X"); pin = fixed(small_cape); v_ = [BROOCH + LEAN @ U((0, -.014, 0)), BROOCH + LEAN @ U((0, .006, 0))]
-for i in range(8):
-    a = math.radians(45 * i); r = (.063, .0265)[i % 2] if i != 4 else .078; v_.append(BROOCH + LEAN @ U((math.sin(a) * r, .002, math.cos(a) * r)))
-add(v_, [(0, 2 + i, 2 + (i + 1) % 8) for i in range(8)] + [(1, 2 + (i + 1) % 8, 2 + i) for i in range(8)], "bronze", pin, smooth=False)
-def facets(v_, tones, colour):
-    """Every cut face with a light of its own, laid over the solid shape."""
-    global WHOLE
-    WHOLE = True
-    for i, x in enumerate(tones): first = len(V); add([U(q) + LEAN @ U((0, -.0008, 0)) for q in (v_[0], v_[1 + i], v_[1 + (i + 1) % len(tones)])], [(0, 2, 1)], colour, pin, smooth=False); FLAT.add(len(F) - 1); TONE.update({j: x for j in range(first, len(V))})
-    WHOLE = False
-facets([v_[0]] + v_[2:], (.45, 1, 0, .15, 0, .8, .5, 1), "bronze")
-WHOLE = True; v_ = [BROOCH + LEAN @ U(q) for q in ((0, -.024, 0), (0, -.012, .021), (.016, -.012, 0), (0, -.012, -.021), (-.016, -.012, 0))]; add(v_, [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (4, 3, 2, 1)], "crystal", pin, smooth=False); WHOLE = False
-facets(v_, (.55, .1, .4, 1), "crystal")
+pin = fixed(small_cape)
+for s_ in (1, -1): slab([[front(s_ * x, z, .016) for x in (.002, w * .5, w)] for z, w in ((1.385, .046), (1.350, .036), (1.310, .020), (1.270, .006))], .004, "navy", trunk, edge="bronze", edge_r=.0022)
+GEM = front(0, 1.352, .024); WHOLE = True
+ball(GEM, (.011, .008, .013), "bronze", pin, n=8, m=6); ball(GEM + U((0, -.006, 0)), (.0085, .0065, .011), "gem", pin, n=8, m=6)
+WHOLE = False
+for s_ in (1, -1):
+    for way in (((.040, 1.362), (.058, 1.352), (.066, 1.336), (.058, 1.326), (.052, 1.334)), ((.050, 1.318), (.070, 1.312), (.084, 1.298))):
+        tube([front(s_ * x, z, .019) for x, z in way], .0016, "gold", pin, sides=4)
 
 # ---------------------------------------------------------------- sleeves
 N = 20 if LOW else 28; A = np.linspace(0, math.tau, N, False)
@@ -205,13 +193,13 @@ for s in (1, -1):
     for way, wide in ((((1.35, .02), (1.75, .22), (2.35, .50)), .018), (((4.95, .02), (4.55, .24), (3.95, .52)), .018), (((1.0, .30), (1.35, .50), (1.75, .78)), .014), (((5.3, .30), (4.95, .52), (4.55, .80)), .014)): inlay(cuff_, on, way, lambda u, w=wide: w * fold(u), "robe", (s * .44, .022, 1.30), tone=0, lift=.0018)
 
 # ---------------------------------------------------------------- tassels
-for s, colour in ((1, "rose"), (-1, "navy")):
-    k = "L" if s > 0 else "R"; pts = [(s * .076, -.128, 1.030), (s * .076, -.150, .815)]; tw = along(f"Tassel_tail_{k}", pts); tw.region = None; WHOLE = True
-    at = lambda z: U((s * .076, float(np.interp(-z, [-1.03, -.905, -.815], [-.128, -.146, -.150])) - .006, z))
+for s, tx in ((1, .092), (-1, .056)):                    # two gold tassels together at her left, as on the card
+    k = "L" if s > 0 else "R"; pts = [(tx, -.128, 1.030), (tx, -.150, .815)]; tw = along(f"Tassel_tail_{k}", pts); tw.region = None; WHOLE = True
+    at = lambda z: U((tx, float(np.interp(-z, [-1.03, -.905, -.815], [-.128, -.146, -.150])) - .006, z))
     tube([at(z) for z in (1.010, 1.0, .96, .935)], .0030, "bronze", tw, sides=4)
     for z, r, h in ((1.002, .008, .009), (.975, .016, .026), (.944, .009, .009)): loft([[at(z + dz) + U((math.cos(a) * q, math.sin(a) * q * .8, 0)) for a in np.linspace(0, math.tau, 4 if r > .01 else 6, False)] for dz, q in ((h, .001), (0, r), (-h, .001))], "bronze", tw)
-    ball(at(.927), (.012, .012, .012), colour, tw, n=8, m=6)
-    tube([at(z) for z in (.922, .912, .880, .820)], lambda t: float(np.interp(t, [0, .2, .6, 1], [.009, .013, .016, .019])), "tassel" if s > 0 else "navy", tw, sides=9); tube([at(.914), at(.907)], .0135, "bronze", tw, sides=8); WHOLE = False
+    ball(at(.927), (.012, .012, .012), "gold", tw, n=8, m=6)
+    tube([at(z) for z in (.922, .912, .880, .820)], lambda t: float(np.interp(t, [0, .2, .6, 1], [.009, .013, .016, .019])), "gold", tw, sides=9); tube([at(.914), at(.907)], .0135, "bronze", tw, sides=8); WHOLE = False
 
 # ---------------------------------------------------------------- legs and boots
 def limb(s, z, a, off):
@@ -272,6 +260,12 @@ def hanging(u):
 #          across, from, to, half width, how far the tip bends to the middle: wide soft locks over the mantle, their tips end round like a bow
 for i, (u, v0, v1, wide, bend) in enumerate(((.03, .20, .76, .026, .05), (.13, .28, .90, .034, .05), (.25, .24, .98, .038, .04), (.38, .30, 1.0, .038, .02), (.50, .26, 1.03, .038, 0), (.62, .30, 1.0, .038, -.02), (.75, .24, .97, .038, -.04), (.87, .28, .90, .034, -.05), (.97, .20, .77, .026, -.05))):
     lock([mane(u + bend * t * t, v0 + (v1 - v0) * t, -.006 + .013 * math.sin(t * math.pi) ** .6) for t in np.linspace(0, 1, 9)], wide, "hair", .26, hanging(u), U((0, -.10, 1.05)), lambda u: min(1, .15 + 2.2 * u) * (1 - max(0, (u - .57) / .43) ** 1.35), 14 if LOW else 22)
+# waves that stream out to both sides, as her hair does on the card
+for s_, u in ((1, .96), (-1, .04)):
+    for way, wide in ((((.150, 1.520), (.200, 1.400), (.260, 1.310), (.260, 1.210), (.320, 1.120), (.370, 1.130)), .040),
+                      (((.140, 1.500), (.160, 1.340), (.215, 1.200), (.200, 1.060), (.255, .940), (.320, .920)), .046),
+                      (((.130, 1.480), (.145, 1.250), (.180, 1.040), (.160, .860), (.200, .720), (.250, .670)), .042)):
+        lock([mane(u, .12)] + [U((s_ * x, .150 + .02 * (i % 2), z)) for i, (x, z) in enumerate(way)], wide, "hair", .26, hanging(u), U((0, -.10, 1.10)), lambda q: min(1, .20 + 2.0 * q) * (1 - max(0, (q - .76) / .24) ** 1.3), 16 if LOW else 26)
 # the crown of the head behind the braid: flat strands from the middle down, so that it is no smooth ball from above
 for i, az in enumerate((78, 104, 130, 156, 182, 208, 234, 260, 286)):
     first = len(V); lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 26) - 84) * t), .0030 + .0045 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .033, "hair", .12, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=10)
@@ -315,21 +309,10 @@ for n, r, wide, high, open_, colour in ((5, .034, .80, .010, .30, "rose"), (5, .
     for i in range(n): petal(math.tau * i / n + r * 60, r, wide, high, open_, colour)
 ball(ROSE, (.012, .012, .012), "rose", HEADW, n=8, m=6)
 KNOT = ROSE + U((.000, .004, -.036))
-for dx, dy, z1, wide in ((.010, -.026, -.088, .012), (.012, .004, -.118, .014), (.010, .034, -.100, .013)):
+for dx, dy, z1, wide in ((.010, -.030, -.150, .012), (.012, .006, -.200, .014), (.010, .040, -.170, .013)):
     p = [KNOT + EA * dy * t + U((-dx * t, 0, z1 * t)) for t in np.linspace(0, 1, 5)]; slab([[q + EA * wide * x * (.45 + .75 * t) + U((0, 0, -.012 * (1 - abs(x)) * (-1 if t == 1 else 0))) for x in (-1, 0, 1)] for t, q in zip(np.linspace(0, 1, 5), p)], .003, "navy", HEADW)
 for d in (-1, 1): ball(KNOT + EA * d * .018 + U((-.002, 0, .004)), (.013, .014, .012), "navy", HEADW, n=8, m=6)
 WHOLE = False
-
-# ---------------------------------------------------------------- halo of her card: two whole rings with arches between them, eight long rays and eight short ones
-HW = rigid("Halo"); HC = U((0, .215 if LOW else .190, 1.655 if LOW else 1.640)); HK = .196 / 170; tilt = Matrix.Rotation(math.radians(-24 if LOW else 16), 3, "X")      # leans back in the fight, so that the camera above sees the ring
-def disc(a, r, y=0): a = math.radians(a); return HC + tilt @ U((r * HK * math.sin(a), y, r * HK * math.cos(a)))
-def hoop(r, wide, deep_, n): loft([[disc(g, q, y) for q, y in ((r + wide, 0), (r, -deep_), (r - wide, 0), (r, deep_))] for g in np.linspace(0, 360, n + 1)], "halo", HW)
-hoop(166, 9, .005, 40 if LOW else 64); hoop(124, 6, .004, 32 if LOW else 64)
-for i in range(16):                                      # the arches: each springs from the inner ring at one ray and meets the outer one at the next
-    for d in (-1, 1): tube([disc(22.5 * i + d * 22.5 * t, 124 + 42 * math.sin(t * math.pi / 2)) for t in np.linspace(0, 1, 4 if LOW else 7)], .0030, "halo", HW, sides=4)
-for i in range(16):
-    g = 22.5 * i; long_, half = (150, 15) if i % 4 == 0 else (105, 14) if i % 2 == 0 else (40, 8); r0, r1 = 162, 170 + long_; m_ = r0 + (r1 - r0) * .22; w_ = math.degrees(half / m_)
-    WHOLE = True; v_ = [disc(g, r0), disc(g - w_, m_), disc(g, m_, -.007), disc(g + w_, m_), disc(g, m_, .007), disc(g, r1)]; add(v_, [(0, 1 + i, 1 + (i + 1) % 4) for i in range(4)] + [(5, 1 + (i + 1) % 4, 1 + i) for i in range(4)], "halo", HW, smooth=False); WHOLE = False
 
 # ---------------------------------------------------------------- staff: 1.78 m, held at GRIP above its foot
 SW = rigid("Staff"); GRIP = 1.0; pole = lambda h, x=0, y=0: STAFF + STAFF_UP * (h - GRIP) + U((x, 0, y)); n = 8
@@ -337,6 +320,22 @@ def turned(hs, colour):
     loft([[pole(h, r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, math.tau, n, False)] for h, r in hs], colour, SW)
 turned([(0, .003), (.018, .016), (.032, .021), (.040, .015), (.205, .0165)], "bronze"); turned([(.200, .021), (.224, .021)], "bronze"); turned([(.215, .0145), (.75, .0145), (1.345, .0145)], "wood")
 turned([(1.334, .0205), (1.350, .0205)], "bronze"); turned([(1.345, .0165), (1.475, .0165), (1.480, .024), (1.500, .020), (1.516, .014)], "bronze")
-TOP = 1.674; tube([pole(TOP + math.cos(a) * .155, math.sin(a) * .155) for a in np.linspace(0, math.tau, 32 if LOW else 44, False)], .0175, "bronze", SW, sides=6, closed=True)
-v_ = [pole(TOP + .091)] + [pole(TOP + h, .039 * math.cos(a), .039 * math.sin(a)) for h in (.039, -.042) for a in np.linspace(0, math.tau, 6, False)] + [pole(TOP - .091)]
+# the head of the staff is her halo (owner, 29 December 2026: "maybe move the halo b2 her into the staff. she is a human after all"): a ring with thorns, two open arcs outside its upper half, the crystal in the middle, deep gold as on the card of e7211b34
+TOP, R = 1.700, .166;          # 1.3 times larger (owner, 29 December 2026: "staff head can be bigger")
+turned([(1.510, .013), (TOP - R, .010)], "bronze")
+def at_(g, r): return pole(TOP + math.cos(deg(g)) * r, math.sin(deg(g)) * r)          # degrees from straight up; spread along x: so the game holds it flat to its camera (play_moves does not)
+tube([at_(g, R) for g in np.linspace(0, 360, 32 if LOW else 48, False)], .0137, "halo", SW, sides=6, closed=True)
+for g, long_ in ((0, .150), (32, .078), (-32, .078), (82, .068), (-82, .068), (116, .100), (-116, .100), (150, .068), (-150, .068)):
+    WHOLE = True; tube([at_(g, R + .004 + long_ * t) for t in (0, .35, .7, 1)], lambda t, w=.0104 + long_ * .060: w * (1 - t) + .0010, "halo", SW, sides=4); WHOLE = False
+for s_ in (1, -1):
+    tube([at_(s_ * g, .224) for g in np.linspace(18, 80, 8 if LOW else 14)], lambda t: .0013 + .011 * math.sin(math.pi * t) ** .8, "halo", SW, sides=5)
+v_ = [pole(TOP + .118)] + [pole(TOP + h, .051 * math.cos(a), .051 * math.sin(a)) for h in (.051, -.055) for a in np.linspace(0, math.tau, 6, False)] + [pole(TOP - .118)]
 add(v_, [(0, 1 + i, 1 + (i + 1) % 6) for i in range(6)] + [(1 + i, 7 + i, 7 + (i + 1) % 6, 1 + (i + 1) % 6) for i in range(6)] + [(13, 7 + (i + 1) % 6, 7 + i) for i in range(6)], "crystal", SW, smooth=False)
+
+# ---------------------------------------------------------------- a second ribbon, as on her card (the card's lilies are its background, only the rose is on her head)
+WHOLE = True
+K2 = U((.138, .030, 1.585))
+for dx, z1, wide in ((.014, -.150, .012), (.044, -.195, .013)):
+    p = [K2 + U((dx * t, -.004 * t, z1 * t)) for t in np.linspace(0, 1, 5)]; slab([[q + U((wide * x * (.45 + .75 * t), 0, 0)) for x in (-1, 0, 1)] for t, q in zip(np.linspace(0, 1, 5), p)], .003, "navy", HEADW)
+for d in (-1, 1): ball(K2 + U((0, d * .018, .004)), (.013, .014, .012), "navy", HEADW, n=8, m=6)
+WHOLE = False
