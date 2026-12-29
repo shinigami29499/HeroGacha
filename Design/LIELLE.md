@@ -12,6 +12,7 @@ The owner's words and the settled rules: `Teams/confirmed/lielle.md`. Here: how 
 - **Class passive:** 10 % more critical chance. Each hit that is not critical adds 2.5 % critical damage until the next critical hit.
 - **An enemy brought down** (29 December, for 1.26): her skill is ready 3 s sooner and she gets 10 % of her health back, also when bleed does it. Decided by the fight lead after the coordinator's wish that she stands longer.
 - While one of the two great thrusts winds up she follows her target (at most 6 m a second). Without that, 1 of 12 skills and up to 2 of 6 ultimates hit the air, because the target walked on.
+- If that enemy falls to somebody else before her blow lands, she goes on to the next one: with the ultimate to whoever now has the smallest share of health, with the skill to the nearest within 6 m. If nobody is left, her mana comes back and her skill is ready again. Without that, 12 of 100 ultimates were spent for nothing (`spent 24`, 29 December 2026).
 
 ## Shared effects
 
