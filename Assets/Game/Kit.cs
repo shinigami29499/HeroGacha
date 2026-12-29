@@ -138,8 +138,8 @@ public class Kit
 
     /// <summary>Evamor in the fight: one kit for each of the two sisters, and one for each true form.</summary>
     public static readonly Kit
-        EvaPair = new() { job = Job.Assassin, role = Role.Melee, hero = "Evamor", life = 75, pace = 6.2f, interval = .85f, charge = 50, second = Second.Spirit, skills = eva },
-        MorPair = new() { job = Job.Ranger, role = Role.Range, hero = "Evamor", life = 75, pace = 5.6f, interval = .70f, impact = 7, charge = 50, second = Second.Spirit, skills = mor },
+        EvaPair = new() { job = Job.Assassin, role = Role.Melee, hero = "Evamor", life = 95, pace = 6.2f, interval = .85f, charge = 50, second = Second.Spirit, skills = eva },
+        MorPair = new() { job = Job.Ranger, role = Role.Range, hero = "Evamor", life = 55, pace = 5.6f, interval = .70f, impact = 7, charge = 50, second = Second.Spirit, skills = mor },
         Wolf = new() { job = Job.Assassin, role = Role.Melee, hero = "Mor", life = 130, pace = 6.8f, interval = .70f, charge = 40, often = Often + Hero.EdgeOften, second = Second.Spirit, skills = wolf, Second_ = S("Howl of Grief", "Ultimate", "burn", "[n:@howlbleed] [bleed:bleed stacks] to enemies [area m=@howlwide:around her]. They get [n:-@howlstacks] [atkdown:attack stacks] for [n:@howltime s].\n[on:All heroes:] [n:+@howlleech%] [leech:life steal] for [n:@howltime s].") },
         Spear = new() { job = Job.Knight, role = Role.Melee, hero = "Eva", life = 170, more = Hero.GuardBlock, pace = 5.4f, interval = 1.05f, charge = 45, second = Second.Spirit, skills = spear, Second_ = star },
         Bow = new() { job = Job.Ranger, role = Role.Range, hero = "Eva", life = 170, far = 8, pace = 5.6f, interval = .80f, impact = 7, charge = 45, second = Second.Spirit, skills = bow, Second_ = star };
