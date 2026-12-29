@@ -1,6 +1,12 @@
 - **29 December, 21:10, model lead (branch hand4-fsocp-model-lead-lin-base): render NOT run.** Coordinator reported 0.94 GB free RAM (floor 3 GB), so D:/AnimeArt/HeroGacha/work/lin-model/three.sh was not started. Before launch it waited for heavy.lock (held by the Interface lead's evamor-2 Unity turn) until it cleared. Prerequisites checked: Blender 5.3.1, hero.vrm and Tools/show_form.py are present. Note: 	hree.sh reads scripts from E:/Project/HeroGacha/.claude/worktrees/model-lead-4, which is at 525979cd, the same commit as this branch. Still to do once the coordinator clears RAM: run sh three.sh, render the chin before/after pictures (front and side) from work/lin-model/form, keep them for the owner, then go on with Eva, Mor, the angel and the wolf.
 # Model team
 
+## Claude Model lead, 29 December, night (`claude/model-lead-5-df2c8d`). Read this first.
+
+- **Order:** (1) Lin: eyes (`6bf433b9`) and jaw, visible Blender render with `Tools/drafts/live_lin.py` when `heavy.lock` is free; (2) Celestia to her card (`D:/AnimeArt/HeroGacha/work/celestia-owner-2026-12-29/card.png`); the model's staff stays, send the Design lead a clear render of it; tell the Motion lead about cloth or hand changes.
+- **Owner on Lin in the game:** "this look weird as f" (`work/lin-model/owner-weird-2026-12-29.png`, about 150 px tall). Judged at that size against the 18:11 renders: large hair cap, bun and fringe read as a helmet and hide an eye; thin bare upper arms beside large forearm guards; belt, flaps and tassels make a wide box at the hips; heavy boots. The wide crouch is the stance (Motion lead). The raised thumbs are in the Blender preview, not in the game picture. The game still shows the old body, not the new base. Compare the next render at the same size and angle.
+- `Tools/drafts/lin.py` needs `cv2`, which this PC's `python` does not have.
+
 Lead: Model lead, since 29 December 2026 (owner: "Yes, split it"). Area: the 3D bodies, that is shape, face, hair, clothes, skeleton, weights, solid weapons, textures, light meshes, export into Unity. Not here: drawings, cards and the verdict on looks (design lead), how bodies move (motion lead), effects and Evamor's weapons of light and smoke (VFX lead), rules (fight lead).
 Held by: Copilot Model lead `1ee23483-bf4d-4b6b-a3eb-7db5fda09dc9` on `hand4-fsocp-model-lead-lin-base` for this Blender turn, from the Orca Model lead (`claude/model-lead-4` at `525979cd`).
 
