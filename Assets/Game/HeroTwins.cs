@@ -45,7 +45,7 @@ public partial class Hero
         if (!alone && !Twin.Alive)
         {
             alone = true; Form_(half == Half.Eva ? Kit.Eva : Kit.Mor, Share + HalfHeal); if (half == Half.Eva) EvaLeft++; else MorLeft++;
-            Cancel(); casting = answering = false; unhurt = Mathf.Max(unhurt, HalfSafe); Safe = true; Stand(HalfSafe); Wait = Mathf.Min(Wait, 1); chosen = null; look_ = 0; Celeste.Pulse(this); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Voice.Call(this, Voice.Kind.Enter, true);
+            Cancel(); casting = answering = false; unhurt = Mathf.Max(unhurt, HalfSafe); Safe = true; Stand(HalfSafe); Wait = Mathf.Min(Wait, 1); chosen = null; look_ = 0; Celeste.Pulse(this); SpiritArt.Left(transform, half == Half.Eva, Celeste.PulseWide); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Voice.Call(this, Voice.Kind.Enter, true);
         }
         else if (alone && Twin.Alive)
         {
@@ -92,7 +92,7 @@ public partial class Hero
     void Tips_()
     {
         Rests(); Sign(Elder ? EvamorMoves.EvaWeighs : EvamorMoves.MorWeighs); Twin.Sign(Elder ? EvamorMoves.MorWeighs : EvamorMoves.EvaWeighs); Scales++; var eva = half == Half.Eva ? this : Twin; var (d, a) = Scale(eva.Share, eva.Twin.Share);
-        foreach (var h in Team) { h.Grant(Source.TippingScale, eva, Trait.Defense, d, ScaleTime); h.Grant(Source.TippingScale, eva, Trait.Attack, a, ScaleTime); if (h.Alive) Fx.Bless(h.transform, .7f, .6f, true); }
+        foreach (var h in Team) { h.Grant(Source.TippingScale, eva, Trait.Defense, d, ScaleTime); h.Grant(Source.TippingScale, eva, Trait.Attack, a, ScaleTime); if (h.Alive) SpiritArt.Coil(h.transform, d > 0, a > 0, 1.0f); }
     }
     /// <summary>For the playground and the films: her skill now, whatever it is in this form.</summary>
     public void AskSpirit() { if (half == Half.None || !Alive) return; if (Joined) Tips_(); else if (half == Half.Mor) StartCoroutine(Marks_()); else Dares_(); }
@@ -101,7 +101,7 @@ public partial class Hero
     IEnumerator Closes_()
     {
         Circles++; if (Twin && Twin.Alive) { float all = (Share + Twin.Share) / 2; Health = maxHealth * all; Twin.Health = Twin.maxHealth * all; Twin.Heal(Twin.maxHealth * CircleHeal); } Heal(maxHealth * CircleHeal);
-        foreach (var h in Team) { h.Grant(Source.FullCircle, this, Trait.Defense, CircleStacks, CircleTime); h.Grant(Source.FullCircle, this, Trait.Attack, CircleStacks, CircleTime); } foreach (var h in Team.ToArray()) { if (h.Alive) Fx.Bless(h.transform, 1.2f, 1, true); yield return new WaitForSeconds(.05f); }
+        foreach (var h in Team) { h.Grant(Source.FullCircle, this, Trait.Defense, CircleStacks, CircleTime); h.Grant(Source.FullCircle, this, Trait.Attack, CircleStacks, CircleTime); } foreach (var h in Team.ToArray()) { if (h.Alive) SpiritArt.Coil(h.transform, true, true, 1.2f); yield return new WaitForSeconds(.05f); }
     }
     const float CircleLow = .45f, CircleWell = .85f;          // AUTO closes the circle when one of them is as low as this, or for a crowd when both together have lost some
 
@@ -110,8 +110,9 @@ public partial class Hero
     IEnumerator Marks_()
     {
         Rests(); Sign(EvamorMoves.Counts); Days++; var from = transform.position; var on = All.OfType<Foe>().Where(f => f.Alive && !f.Safe && Flat(f.transform.position - from).magnitude < DaysFar).OrderBy(f => f.Health).Take(DaysMost).ToArray();
+        foreach (var f in on) SpiritArt.Nail(Armed ? Frame.Spirit.Bow : Drawn + Vector3.up * .8f, f.transform, DaysTime);
         for (float t = 0; t < DaysTime; t += Time.deltaTime) yield return null;
-        foreach (var f in on) if (f && f.Alive) { f.Hurt(this, Strong(Mark_), f.Drawn + Vector3.up * .7f); Fx.Boom(f.Drawn + Vector3.up * .6f, .5f); }
+        foreach (var f in on) if (f && f.Alive) { f.Hurt(this, Strong(Mark_), f.Drawn + Vector3.up * .7f); SpiritArt.Break(f.Drawn + Vector3.up * .7f, 1); }
     }
 
     /// <summary>The place where Last Snow meets the most enemies.</summary>
@@ -122,23 +123,23 @@ public partial class Hero
     }
     IEnumerator Falls_()
     {
-        Snows++; var at = Snows_(chosen); Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, SnowWide, .5f); yield return new WaitForSeconds(.5f); FollowCam.Kick(.2f);
+        Snows++; var at = Snows_(chosen); Areas.Show(Areas.Kind.Attack, Areas.Sign.None, at, SnowWide, .5f); SpiritArt.Snow(Armed ? Frame.Spirit.Bow : Drawn + Vector3.up * .8f, at, SnowWide, .5f); yield return new WaitForSeconds(.5f); FollowCam.Kick(.2f);
         foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < SnowWide) { var s = Strong(Snow_); s.damage *= 1 + SnowMore * (1 - f.Health / f.maxHealth); f.Hurt(this, s, f.Drawn + Vector3.up * .6f); }
     }
 
     /// <summary>Come and Try: whoever is near fights her for some seconds, whatever its rules say.</summary>
     void Dares_()
     {
-        Rests(); Sign(EvamorMoves.Dares); Dares++; Grant(Source.ComeAndTry, this, Trait.Defense, DareStacks, DareTime); Fx.Shield(this, DareTime); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < DareWide) r.Drawn_(this, DareTime);
+        Rests(); Sign(EvamorMoves.Dares); Dares++; Grant(Source.ComeAndTry, this, Trait.Defense, DareStacks, DareTime); SpiritArt.Dare(transform, DareWide, DareTime); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < DareWide) r.Drawn_(this, DareTime);
     }
     /// <summary>Is it worth it: three are near, or one who is after somebody else.</summary>
     bool Dared() { int n = 0; foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < DareWide - .5f) { n++; if (r.Against is Hero h && h != this || n >= Crowded) return true; } return false; }
 
     IEnumerator Shelters_()
     {
-        Nights++; int n = 0; var at = transform.position; Fx.Quake(at + Vector3.up * .1f, 1, Tone, .8f); FollowCam.Kick(.3f);
+        Nights++; int n = 0; var at = transform.position; Crater.Dig(at, .85f, 0); SpiritArt.Night(at, NightWide); FollowCam.Kick(.3f);
         foreach (var f in All.ToArray()) if (f is Foe && f.Alive && Flat(f.transform.position - at).magnitude < NightWide) { n++; f.Hurt(this, Strong(Night_), f.Drawn + Vector3.up * .6f); }
-        foreach (var h in Team) if (h.Alive) { h.Shell(h.maxHealth * Mathf.Min(NightMost, NightLeast + NightEach * n), NightTime); Fx.Bless(h.transform, 1.2f, 1, true); } yield break;
+        foreach (var h in Team) if (h.Alive) { h.Shell(h.maxHealth * Mathf.Min(NightMost, NightLeast + NightEach * n), NightTime); SpiritArt.Coil(h.transform, true, false, 1.2f); } yield break;
     }
 
     // ---- what the common code asks

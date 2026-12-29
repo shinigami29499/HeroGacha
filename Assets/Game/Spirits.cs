@@ -6,16 +6,18 @@ using UnityEngine;
 public static class Spirits
 {
     /// <summary>What a band is; the shader draws by it. Along it is a.x, across it a.y (-1 .. 1).</summary>
-    enum Kind { Blade, Wake, Ring, Bow, String, Arrow }
+    public enum Kind { Blade, Wake, Ring, Bow, String, Arrow, Water, Smoke, Hoop, Wave, Fleck, Pool }          // from Water on: the skills (SpiritArt.cs)
     public struct Point { public Vector3 at; public Vector4 a, b; }          // a: along, across, kind, own clock; b: how much of it is gone, own number, more, extra (see each part)
     /// <summary>Where the sword was: the fist and the way of the blade as the body sees them, and how fast the point went.</summary>
     struct Was { public Vector3 grip, way; public float age, fast; }
     class One { public SpiritHand from; public readonly List<Was> was = new(); public float clock, own, shot, drawn; public Vector3 near; }
 
-    const int Most = 8, Shots = 24, BladeLong = 14, WakeMost = 10, Fine = 7, RingLong = 32, BowLong = 24, StringLong = 4, ArrowLong = 5;
-    const int Each = BladeLong + WakeMost * Fine + RingLong + 3, Dark = BowLong + StringLong + ArrowLong + 3; public const int Room = (Most * (Each > Dark ? Each : Dark) + Shots * (ArrowLong + 1)) * 2, Corners = Room * 3;
+    const int Most = 8, Shots = 24, Skills = 2600, BladeLong = 14, WakeMost = 10, Fine = 7, RingLong = 32, BowLong = 24, StringLong = 4, ArrowLong = 5;
+    const int Each = BladeLong + WakeMost * Fine + RingLong + 3, Dark = BowLong + StringLong + ArrowLong + 3; public const int Room = (Most * (Each > Dark ? Each : Dark) + Shots * 2 * (ArrowLong + 1)) * 2 + Skills, Corners = Room * 3;
     public static readonly Point[] Points = new Point[Room]; public static readonly ushort[] Order = new ushort[Corners]; public static int Count { get; private set; } static int order;
-    static readonly List<One> all = new(); static readonly List<(Vector3 at, Vector3 way, float size, float own)> shots = new(); static float seed;
+    /// <summary>So many of the corners belong to the skills; they come first and are a draw of their own.</summary>
+    public static int Split { get; private set; }
+    static readonly List<One> all = new(); static readonly List<(Vector3 at, Vector3 way, float size, float own)> shots = new(); static readonly List<(Vector3 tip, Vector3 way, float far, float size, float gone, float own)> stuck = new(); static float seed;
 
     /// <summary>Metres: half the width of the band of the sword (the blade itself is a third of it, the rest is for what flies off it), how far it reaches beyond the point and behind the fist.</summary>
     const float BladeWide = .100f, Beyond = .10f, Behind = .05f;
@@ -27,7 +29,7 @@ public static class Spirits
     /// <summary>So long the bow is loose after a shot, and the ring thick where it caught something, seconds.</summary>
     const float Loose = .40f, Caught = .45f;
 
-    public static void Clear() { all.Clear(); shots.Clear(); Count = order = 0; }
+    public static void Clear() { SpiritArt.Clear(); stuck.Clear(); all.Clear(); shots.Clear(); Count = order = 0; }
     public static int Live => all.Count;
 
     /// <summary>The weapons of this body stand where they are now (at the end of SpiritHand.Keep). dt: seconds since the picture before, by the clock of the body; near: towards the camera that looks at it.</summary>
@@ -46,23 +48,29 @@ public static class Spirits
     /// <summary>One of her black arrows in the air, for one picture. way: where it flies; size: 1 a usual one.</summary>
     public static void Fly(Vector3 at, Vector3 way, float size, float own) { if (shots.Count < Shots) shots.Add((at, way, size, own)); }
 
+    /// <summary>One that has hit and stays, for one picture. gone: 0 whole .. 1.</summary>
+    public static void Stick(Vector3 tip, Vector3 way, float far, float size, float gone, float own) { if (stuck.Count < Shots) stuck.Add((tip, way, far, size, gone, own)); }
+
     /// <summary>Lays all of them for this picture; gives back how many corners there are.</summary>
-    public static int Lay(float clock, Vector3 near)
+    public static int Lay(float clock, float dt, Vector3 near)
     {
-        Count = order = 0;
+        Count = order = 0; SpiritArt.Lay(clock, dt, near); Split = order;
         for (int i = all.Count - 1; i >= 0; i--)
         {
             var w = all[i]; var h = w.from; if (!h.Root || h.Gathered <= 0) { all.RemoveAt(i); continue; } if (!h.Root.gameObject.activeInHierarchy) continue;
             if (h.Archer) Bow(w, h); else { Wake(w, h); Blade(w, h); Ring(w, h); }
         }
-        foreach (var (at, way, size, own) in shots) Arrow(at + way * (ArrowSize * .5f * size), way, FlightSize * size, size, clock, own, 0, 1, near); shots.Clear(); return order;
+        foreach (var (at, way, size, own) in shots) Arrow(at + way * (ArrowSize * .5f * size), way, FlightSize * size, size, clock, own, 0, 1, near); shots.Clear(); foreach (var (tip, way, far, size, gone, own) in stuck) Arrow(tip, way, far, size, clock, own, gone, .3f, near); stuck.Clear(); return order;
     }
 
     static void Put(Vector3 at, float x, float y, Kind kind, float clock, float gone, float own, float more, float extra) { ref var p = ref Points[Count++]; p.at = at; p.a = new Vector4(x, y, (int)kind, clock); p.b = new Vector4(gone, own, more, extra); }
     /// <summary>Ties the last two points to the two before them.</summary>
     static void Tie() { int d = Count - 1, c = d - 1, b = d - 2, a = d - 3; Order[order++] = (ushort)a; Order[order++] = (ushort)b; Order[order++] = (ushort)d; Order[order++] = (ushort)a; Order[order++] = (ushort)d; Order[order++] = (ushort)c; }
+    /// <summary>For the skills: is there room for so many points more; two points across a band, tied to the two before them.</summary>
+    internal static bool Fits(int more) => Count + more <= Skills;
+    internal static void Pair(Vector3 a, Vector3 b, float x, Kind kind, float clock, float gone, float own, float more, float extra, bool tied) { Put(a, x, -1, kind, clock, gone, own, more, extra); Put(b, x, 1, kind, clock, gone, own, more, extra); if (tied) Tie(); }
     /// <summary>Across a line, flat to the camera.</summary>
-    static Vector3 Across(Vector3 along, Vector3 near, Vector3 other) { var s = Vector3.Cross(along, near); return s.sqrMagnitude > 1e-6f ? s.normalized : other; }
+    internal static Vector3 Across(Vector3 along, Vector3 near, Vector3 other) { var s = Vector3.Cross(along, near); return s.sqrMagnitude > 1e-6f ? s.normalized : other; }
 
     /// <summary>more: how fast it goes, 0 .. 1.</summary>
     static void Blade(One w, SpiritHand h)
