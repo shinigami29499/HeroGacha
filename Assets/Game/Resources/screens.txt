@@ -69,8 +69,8 @@ mission.once_first_chapter = Read your first chapter
 mail = Mail
 mail.empty = You have no mail.
 mail.welcome.title = A welcome gift
-mail.welcome.from = The Afterquiet team
-mail.welcome.text = Welcome to Afterquiet. Here are some coins to help you start.
+mail.welcome.from = The Gloamfire team
+mail.welcome.text = Welcome to Gloamfire. Here are some coins for the road.
 
 raise = Level up
 raise.button = Level up
