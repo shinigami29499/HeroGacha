@@ -216,3 +216,13 @@ Originals in `D:/AnimeArt/HeroGacha` (worktree of branch `art-storage`), copied 
 - Poses are data in `Poses.cs` and `PosesSkills.cs`; with the fight lead, agree one file split in one mail.
 - Release lead: `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae`. Fight lead: above. Interface lead: `orca_session_id:b41847e2-bfb5-47ca-a371-837138d42bd8`. Main: `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - Worker worktrees of the two card videos remain under `E:/Project/HeroGacha/.claude/worktrees/` (nothing deleted).
+
+## Stopped for the owner's wrap-up (29 December 2026, late evening, Claude Design lead)
+
+Nothing is running or queued. The art to ship stays `e7211b34`; no file under `Assets/` changed after it. Next, in this order:
+
+1. **Repaint, never run** (needs `heavy.lock`, about 5 minutes; from `D:\AnimeArt`): `paint_over.py HeroGacha/cards-xl/jobs/over5.json` (passive icon, Rally square, Celestia's short dress), then `paint_part.py HeroGacha/cards-xl/jobs/mor5.json` (Mor's upper body). The first pass (`out/ev4-over-*`, `passive-*`, `rally-*`, `celeste-short-*`) was too flat to ship.
+2. **Evamor's card** (owner: black is a dual sword assassin, white a ranger, a spirit turning human): draft `out/ev4-a-crouch-s50-24-draft.png`, pass `ev4-over-45-24.png`. Then compare beside the other cards, send the owner, cut the game set, tell the Model lead (all four bodies are reworked from this card; it needs both faces clear and back views; angel and wolf from words).
+3. **Celestia in less loose cloth** (owner): short close dress flaring from the hip, fitted sleeves, one closed hem, opaque white tights (Motion and Model agreed). `Design/cards/paint/celeste_short.py back <painted> <out>` puts her face and staff head back. Then old and new side by side to the owner, and for the Model lead a front view to the boots and a back view.
+4. **Icons**: `Assets/UI/Resources/Cards/passive.png` (every class passive, owner) and `Cards/evamor/rally.png` (the angel's new spear skill, asked by Fight). The Interface lead has both names.
+
