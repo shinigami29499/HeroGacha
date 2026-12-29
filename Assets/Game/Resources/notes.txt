@@ -1,3 +1,8 @@
+# 33 1.27.1 2026-12-29
+## Heroes
+- Evamor, In Her Shadow: the skill now shows an explanation of stun beside it.
+- Evamor, Last Snow: the ring on the ground is now smoke instead of orange fire, with small round embers.
+
 # 32 1.27 2026-12-29
 - Evamor, the twin sisters Eva and Mor, is a new hero. Every player has her now.
 ## Heroes
