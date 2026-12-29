@@ -16,6 +16,7 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "If refuse on banana 3 use banana 2.1", for pictures made in Flow.
 - On the cards: "some card need redesign. As they dont look to have same art style. Fsce drawing style. Posture drawing style. And their position as well. Need to set ground rule for head position to be exactly same position in card"; "level of detail in art need to match"; "While redesign it. Lielle art need rapier fix"; "lielle art is more of my style"; "Use local as base line first then banana to refine it a bit". Flow credits may be used for tests down to 190.
 - "Art card look bad whn cut out to plcae in hero  heroes".
+- On the hero page, later: "Hmmm cutout still better than put a hold card in. But u need to refine the edge poly yeh?" So cut-outs return once Design has clean ones (brief `D:\AnimeArt\HeroGacha\work\briefs\cutouts-2.md`).
 - "Each hero evade should have have own ghost trail effect".
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
