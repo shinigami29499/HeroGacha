@@ -7,6 +7,9 @@ public partial class Hud
 {
     RectTransform settings; string settingsBuilt; RectTransform settingsBack; Action settingsShow;
 
+    /// <summary>The row of the graphics levels is shown. Off until the levels of the VFX lead (claude/vfx-graphics) are in the game: without them a choice would do nothing.</summary>
+    public static readonly bool Levels = false;
+
     void Settings()
     {
         var offer = Frames.Offered(); string key = ((RectTransform)pages).rect.width + " " + string.Join(" ", offer);
@@ -16,10 +19,10 @@ public partial class Hud
         all = Middle(all); var shows = new List<Action>(); settingsShow = () => { foreach (var s in shows) s(); };
         const float step = 248, high = Finger, first = 60, under = 62, Gap = 24; float span = Broad - 80, W = (span - 3 * Gap) / 4, y = first;
         // The graphics: one tile for each level, the richest on the right; a line of its own marks the one that suits this device.
-        Part(y, Said("set.graphics"));
-        for (int i = 0; i < Quality.Count; i++) { int level = i; Choice("graphics" + i, 40 + i * (W + Gap), Said("set.graphics." + i), 36, 190, () => Said(level == Quality.Suits ? "set.graphics.suits" : "set.graphics.line." + level), () => level == Quality.Level, () => Quality.Level = level); }
+        if (Levels) Part(y, Said("set.graphics"));
+        for (int i = 0; Levels && i < Quality.Count; i++) { int level = i; Choice("graphics" + i, 40 + i * (W + Gap), Said("set.graphics." + i), 36, 190, () => Said(level == Quality.Suits ? "set.graphics.suits" : "set.graphics.line." + level), () => level == Quality.Level, () => Quality.Level = level); }
         // The frame rate: one tile for each rate this screen can do.
-        y += step; Part(y, "Frame rate"); Smooth(); float x = 40;
+        if (Levels) y += step; Part(y, "Frame rate"); Smooth(); float x = 40;
         foreach (int one in offer) { int rate = one; Choice("fps" + rate, x, rate.ToString(), 64, 150, () => rate == 30 ? "Saves the most battery" : rate == 60 ? "Smooth, normal battery use" : rate == 90 ? "Smoother, more battery use" : "Smoothest, most battery use", () => rate == Frames.Chosen, () => Saved.Rate = rate); x += W + Gap; }
         y += step; Part(y, "In the fight"); y += under; const float SoundWide = 340, ShakeWide = 376; float Rails = (span - 4 * Gap - SoundWide - ShakeWide) / 3;          // the row of the sound: a switch, three volumes, a switch
         Switch(0, y, "Damage numbers", "numbers", () => Texts.Numbers, on => Texts.Numbers = on, W); Switch(1, y, "Status words", "words", () => Texts.Words, on => Texts.Words = on, W); Switch(2, y, "Screen shake", "shake", () => FollowCam.Shaking, on => FollowCam.Shaking = on, W); Switch(3, y, "Keep screen on", "keepon", () => Saved.KeepOn, on => Saved.KeepOn = on, W);
