@@ -17,16 +17,17 @@ Names and stories are the Story lead's. Until they come, a hero is known by a co
 
 ## Homelands
 
-Orisande (golden) and Argenmere (silver) are the owner's two kingdoms. The owner asked for more; the three new ones are only sketched here, for the Story lead to name, change or replace.
+The six kingdoms are the Story lead's (`WORLDBOOK.md`, commit `1351aaee`). Orisande and Argenmere come from the owner; the other four are our idea.
 
-| Code | Homeland | Sketch | Heroes |
-|---|---|---|---|
-| O | Orisande | Gold, white and lamps. Discipline, faith, a post that is never left | T1, T2, S1 |
-| A | Argenmere | Silver, blue and lake. Craft, cunning, no magic | T6, R1, M4, H1 |
-| K3 | A mountain kingdom (to be named) | Bronze foundries, bells, high passes. A sound carries for miles | T3, R4, M1, M2 |
-| K4 | A river and island kingdom (to be named) | Boats, nets, reeds, kites over the water | R2, R3, R6, M3 |
-| K5 | A dry kingdom of the south (to be named) | Red rock, caravans, long distances, contracts kept | T4, R5, M6 |
-| W | Outside every kingdom | The old forest and the spirit realm | T5, M5 |
+| Homeland | What it is | Heroes |
+|---|---|---|
+| Orisande | Golden. Discipline, faith, a post that is never left | T1, T2, S1 |
+| Argenmere | Silver. Craft, cunning, no magic | T6, R1, M4, H1 |
+| Skarne, the White North | Storm. Hunting clans | T3, R4, M1, M2 |
+| Vellamar, the Tide Isles | Sea. Traders, divers, magic in bottles | R2, R3, R6, M3 |
+| Cindral, the Ember Reach | Red desert. Smiths and demon bargains | T4, R5, M6 |
+| Thornwild, the Deep Wood | Forest. Beasts and people keep an old pact | T5 |
+| The spirit realm | Outside every kingdom | M5 |
 
 ## Tanks (Knight)
 
@@ -54,7 +55,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 - **Ultimate, All of It:** for 5 s all damage to the team goes to her, much reduced, and she cannot fall below 1 health. Afterwards she heals a share of what she carried.
 - **Look:** 31, sturdy, broad shoulders. Dark skin, cropped white-streaked hair, one old scar across the nose. Short golden surcoat over mail, trousers, heavy boots. The two shields close into one round shape when her arms cross. Theme colour: deep amber.
 
-### T3, the Bell Bearer (K3)
+### T3, the Bell Bearer (Skarne)
 
 - **Weapon:** a bronze bell carried on the left arm like a shield, and a wooden beam mallet.
 - **Movement:** common, slow.
@@ -63,9 +64,9 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 - **Skill, Toll:** he strikes the bell. The stored damage goes out as a ring: damage around him, and a stun if the gauge was full.
 - **Passive 2, Low Hum:** while the gauge is over half, enemies near him have attack stacks taken away.
 - **Ultimate, The Great Peal:** a huge ghostly bell drops over him and rings three times. Each ring interrupts, pushes back and strikes harder than the last. He cannot be hurt until it ends.
-- **Look:** 44, a big round-bellied man with a braided grey beard and a bald head. Leather foundry apron over a quilted coat, forearm wraps, wooden-soled boots. Green-tinged bronze. Theme colour: verdigris.
+- **Look:** 44, a big round-bellied man with a braided grey beard and a bald head. Leather foundry apron over a fur-lined quilted coat, forearm wraps, wooden-soled boots. Green-tinged bronze. Theme colour: verdigris.
 
-### T4, the Holder (K5)
+### T4, the Holder (Cindral)
 
 - **Weapon:** two heavy iron gauntlets with clasps that lock shut.
 - **Movement:** common, with her own lunge of two steps to seize.
@@ -77,7 +78,7 @@ All six: high health and defense, low attack, the highest threat, walk slowly in
 - **Look:** 29, the tallest and most muscular woman of the roster. Black hair in one thick braid, a red headband. Sleeveless closed wrestling jacket, wide cloth belt, loose trousers tied at the shin. The gauntlets reach the elbow and are bigger than her head. Theme colour: brick red.
 - **Note:** holding and throwing are two-body moves. They are the most costly motion work on this page.
 
-### T5, the Rooted (W)
+### T5, the Rooted (Thornwild)
 
 - **Weapon:** a club grown from one root, and a shield of living bark on the other arm.
 - **Movement:** common walk; her feet leave a few leaves.
@@ -114,7 +115,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 - **Ultimate, Pinned:** she picks the strongest enemy and puts three great bolts into it. The last nails it to the ground: stunned, and it takes more damage from everyone.
 - **Look:** 28, lean, calm. Long black hair tied low, one lock over the left eye. High-collared dark blue coat to the knee with the front open over trousers, a silver half breastplate, a quiver of thick bolts at the hip. Theme colour: midnight blue.
 
-### R2, the Ferrywoman (K4)
+### R2, the Ferrywoman (Vellamar)
 
 - **Weapon:** ring blades: one large in the hand, small ones stacked on her forearm.
 - **Movement:** common run; she turns on one foot as she throws.
@@ -125,7 +126,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 - **Ultimate, Whirlpool:** she throws every ring she has. They circle one group for 4 s, cutting again and again and adding bleed.
 - **Look:** 23, light and quick. Sun-browned, teal hair in two short tails. Closed wrap jacket, knee trousers over leggings, straw sandals laced high, a flat straw hat on her back. Theme colour: teal.
 
-### R3, the Netter (K4)
+### R3, the Netter (Vellamar)
 
 - **Weapon:** weighted casting nets and a belt of spring traps, a short gaff hook.
 - **Movement:** common run.
@@ -136,7 +137,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 - **Ultimate, The Haul:** one great net over half the field. He drags everyone in it into one heap and knocks them down.
 - **Look:** 38, weathered man, stubble, cropped dark hair under a knitted cap. Oilskin vest over a rolled-sleeve shirt, waders folded at the knee, coils of line across the chest. Theme colour: reed olive.
 
-### R4, the Falconer (K3)
+### R4, the Falconer (Skarne)
 
 - **Weapon:** a hunting eagle, a thick glove, a bone whistle.
 - **Movement:** common run.
@@ -148,7 +149,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 - **Look:** 33, upright, sharp-eyed. White hair cut short with a feather braided in, ruddy cheeks. Fur-collared riding coat to the thigh, trousers, tall boots, leather gauntlet to the shoulder on the left arm. The eagle is brown with a pale head. Theme colour: sky grey with rust.
 - **Note:** the bird is a second small body to model and animate.
 
-### R5, the Caravan Guard (K5)
+### R5, the Caravan Guard (Cindral)
 
 - **Weapon:** javelins in a back quiver and a throwing lever.
 - **Movement:** common run; a short run-up before the big throw.
@@ -159,7 +160,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 - **Ultimate, Fence of Spears:** a rain of javelins lands as a half circle. They stay for 6 s and hurt anyone who crosses.
 - **Look:** 35, a lean man, dark, with a short beard and a sand-coloured head wrap. Closed layered travel coat to the thigh, wide trousers, sandals with shin guards. Theme colour: ochre.
 
-### R6, the Reed Apothecary (K4)
+### R6, the Reed Apothecary (Vellamar)
 
 - **Weapon:** a long blowpipe of black reed and a bandolier of darts.
 - **Movement:** common run.
@@ -174,7 +175,7 @@ All six: medium health, low defense, high attack, reach 5 m, run, keep their dis
 
 All six: low health, no defense, very high attack, reach 8 m, warriors first, back away. The mage class passive is the Fight lead's to set.
 
-### M1, the Storm Reader (K3)
+### M1, the Storm Reader (Skarne)
 
 - **Element:** lightning.
 - **Weapon:** a copper rod with a forked tip.
@@ -186,7 +187,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 - **Ultimate, Thunderhead:** a cloud covers the field for 5 s and strikes every charged enemy each second, and one uncharged enemy besides.
 - **Look:** 22, eager, windburnt. Spiky yellow-white hair that stands up, round dark glasses. Short oilcloth cape, closed jacket, trousers, rubber-soled boots, copper wire wound round one arm. Theme colour: electric yellow.
 
-### M2, the Mason (K3)
+### M2, the Mason (Skarne)
 
 - **Element:** stone.
 - **Weapon:** a long chisel as a staff and a mallet at the belt.
@@ -196,9 +197,9 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 - **Skill, Raise:** two stone pillars rise. They block the way and stop shots for 5 s.
 - **Passive 2, Break:** when a pillar falls, or he strikes it, it bursts on whoever stands near.
 - **Ultimate, Quarry:** a ring of stone rises round a group and shuts them in, then caves in on them.
-- **Look:** 52, short, very broad man, grey walrus moustache, leather cap. Stone-dusted smock, padded knees, iron-capped boots, a roll of tools on his back. Theme colour: slate with chalk white.
+- **Look:** 52, short, very broad man, grey walrus moustache, leather cap. Stone-dusted smock with a sheepskin collar, padded knees, iron-capped boots, a roll of tools on his back. Theme colour: slate with chalk white.
 
-### M3, the Kite Flyer (K4)
+### M3, the Kite Flyer (Vellamar)
 
 - **Element:** wind.
 - **Weapon:** a kite on a reel of cord.
@@ -222,7 +223,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 - **Ultimate, The Whole Shelf:** she empties the satchel over a wide area: oil, then acid, then one spark.
 - **Look:** 41, a thin, precise woman. Auburn hair pinned up, half-moon spectacles, stained fingers. Long dark leather apron split for walking over a closed silver-grey dress coat to the knee and trousers; glass flasks with coloured liquid across the chest. Theme colour: acid green on silver.
 
-### M5, the Piper (W)
+### M5, the Piper (spirit realm)
 
 - **Element:** spirit. A lost child of the road, grown, who plays for the other lost ones.
 - **Weapon:** a long bone-white flute.
@@ -235,7 +236,7 @@ All six: low health, no defense, very high attack, reach 8 m, warriors first, ba
 - **Look:** 21, pale, barefoot look but in wrapped cloth shoes. Silver-lavender hair to the waist, eyes half closed. Closed tunic with a ragged hood and short layered cloth at the back, leggings. Theme colour: pale lavender.
 - **Note:** the hounds are a second body. Without a falling enemy she needs a starting wisp, so she begins a fight with one.
 
-### M6, the Signatory (K5)
+### M6, the Signatory (Cindral)
 
 - **Element:** infernal. She holds a contract with a demon and reads the small print.
 - **Weapon:** a chained book, and the demon's arm as a shadow beside her own.
