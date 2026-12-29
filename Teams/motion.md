@@ -54,7 +54,11 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **To do with the new base (Model lead, 29 December):** the build 2 numbers in `Builds.cs`/`Joints.cs` need Shoulder 1.06 (was .92). It concerns Lin and the sisters, not Celestia. Those numbers are not on this branch; add it where they are, together with the new bodies.
 
-## Redesign of every motion (Lin and Celestia may start)
+## Redesign of every motion (Lin may start, Celestia waits)
+
+**29 December 2026, 23:15.** Celestia is on hold again, her motions, her cloth and her staff clearance: the owner finds "too much cloth affect physic", so Design redraws her outfit and Model rebuilds her. `card4.bin` below is out of date with that. Lin goes ahead.
+
+**The angel's new skill** (Fight lead, `7f4d7dfe` on `claude/fight-lead-5-cd9f04`, `Rallies_`): two poses are drafted in `EvamorMoves.cs`, "shelter" and "taunt". Nothing asks for them yet. Not compiled and not drawn.
 
 **29 December 2026, 23:05.** The coordinator says the owner approved the new models of Lin and Celestia, so the redesign starts for these two, Lin first. The other heroes wait for their models. State:
 
