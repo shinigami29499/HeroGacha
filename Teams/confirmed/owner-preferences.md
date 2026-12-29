@@ -41,6 +41,10 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 - **Push `main` without asking** (owner, 29 December 2026, after being told the 1.29 push needed a yes: "do not ask for my yes next time"). The Release lead pushes tested releases to `main` and does not ask first. A block by the app's auto mode is not got round: it is reported in one line.
 
+## Unity
+
+- **No live work is needed** (owner, 29 December 2026, late: "okay note no mre live work needed", after being told Unity can run without a window). Teams run Unity from the command line (batch mode, with the graphics card for pictures and films), one run at a time on a project folder. No turn waits for, or opens, an editor window. Check scripts that expect a window are changed to run without one. The owner closes their own editor; the teams do not quit it.
+
 ## Sessions
 
 - **Harder leads run higher** (owner, 29 December 2026: "it is okay for some hard core lead to use higher model and effort", then chose the coordinator's pick): Fight, Motion and Model leads on Opus 5.6, high; the other leads on Sonnet 5.6, medium. This stands over the table in WORKING.md, "Agent budget".
