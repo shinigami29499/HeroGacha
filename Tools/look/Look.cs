@@ -109,11 +109,23 @@ w.Write(0);w.Write(0);
         }
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
+    // The swirls of fire round somebody who is healed or made stronger (Fx.Wind): one figure in the middle.
+    static void Bless(string[] a)
+    {
+        const int fps=30,frames=36;Time.captureFramerate=fps;using var w=new BinaryWriter(File.Create(a[0]));w.Write(frames);w.Write(fps);Live();UnityEngine.Random.R=new System.Random(5);var json=new System.Text.StringBuilder("[");
+        for(int i=0;i<frames;i++)
+        {
+            Time.frameCount++;Time.deltaTime=1f/fps;Time.time+=1f/fps;float t=i/(float)fps,k=i/(float)frames;var foot=Vector3.zero;
+            for(int j=0;j<3;j++)Blaze.Spiral(foot,1.5f,.52f,.36f,.06f,j*2.094f+t*7,.9f,.065f,1,.9f,5+j*5,Mathf.InverseLerp(.65f,1,k),default,Mathf.Max(0,k*1.5f-.6f),Mathf.Min(1,k*3));
+            Dump(w,typeof(Blaze),false);Flare(w,1f/fps);json.Append(i>0?",[]":"[]");
+        }
+        File.WriteAllText(a[0]+".json",json.Append(']').ToString());
+    }
     static void Main(string[] a)
     {
         if(a[1]=="slash"){Slash(a[0],true);return;}
         if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
-        if(a[1]=="fight"){Fight(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="cold"){Colds(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
+        if(a[1]=="fight"){Fight(a);return;}if(a[1]=="bless"){Bless(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="cold"){Colds(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="dragon"){Drakes(a);return;}
         Console.WriteLine("no such picture: "+a[1]);
     }
     static Threads Held;
