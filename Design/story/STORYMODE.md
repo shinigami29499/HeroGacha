@@ -26,7 +26,7 @@ A plan for us. The game reads none of this file. The words the player reads stan
 
 ## How a chapter runs
 
-The player reads the chapter, the heroes speak, and one line says who the enemy is. Then comes the fight, and after a win they speak again and one last line leads on. Whoever stands in the player's team, the scenes stay the same.
+The player reads the chapter, the heroes speak, and one line says who the enemy is. Then comes the fight, and after a win they speak again and one last line leads on. Whoever stands in the player's team, the scenes stay the same. Only in the first fight there is no team: Lin stands alone.
 
 ### How a scene plays
 
@@ -38,12 +38,12 @@ The arena is a temple court with lanterns. No scene on the road names an hour or
 
 | Fight | What happens | What the player learns | The enemy, and why they fight |
 | --- | --- | --- | --- |
-| 1 | An ember gives Lin its whole blessing at once. Her teacher is dead, the house is gone, and she stands alone between the Unquiet and the last houses. In the morning the village is broken, and those she saved turn their backs | Where Lin comes from, and what she believes she has done. A small girl waves, and Lin does not see it | The Unquiet, who have seen the light. Her ultimate is full from the start, which is the ember's gift |
+| 1 | An ember gives Lin its whole blessing at once. Her teacher is dead, the house is gone, and she stands alone between the Unquiet and the last houses. In the morning the village is broken, and those she saved turn their backs | Where Lin comes from, and what she believes she has done. A small girl waves, and Lin does not see it | The Unquiet, who have seen the light. Her ultimate is full from the start, which is the ember's gift. **Lin fights alone here** (Fight lead, `claude/lin-alone`) |
 | 2 | Fifty years later. Lin stops Celestia from lighting a lantern with a nest in it, and goes along "to the next one" | Lin does not grow older. The world was once bright. Lin fears her own fire, and Celestia feels only that it is warm | They know what the priestess came to light, and bring their first giant |
 | 3 | Lielle joins, "lost", with clean shoes | The gods fell, and it was quiet, but this silence is another one. Lielle was paid, and the name is Celestia | They were waiting, as if someone had shown them the way |
 | 4 | At a gate that no light has ever passed, Lielle saves Celestia, and is not pleased with herself | Whoever goes first goes alone, unless all go first | **The Eldest,** the oldest of them |
 | 5 | They hold a gate so that hundreds of frightened people can flee | What the chaos looks like, and that Lielle stays although she could leave | They hunt the newly awakened |
-| 6 | Lin comes back to the village and protects it, with Celestia at her side | The girl who waved is an old woman now, and has lit a lamp every night. She saw that the Unquiet broke the village, and that Lin was not alone | They want the old fire in the ashes of her house |
+| 6 | Lin comes back to the village and protects it, with Celestia at her side | The girl who waved is an old woman now, and has lit a lamp every night. She saw that the Unquiet broke the village, and she lives because Lin stood there alone | They want the old fire in the ashes of her house |
 | 7 | Lielle tells Celestia that she was paid for her life, and protects her "today" | Celestia knew, and trusts her. Lielle herself does not know what she will do | They take Lielle for one of their own |
 | 8 | The six lanterns have gone dark. Celestia doubts herself, Lin gives her own fire and tells her to look up, and all seven burn | What Celestia's hope costs her. The colours of the old world begin to return | **The Lantern Eater,** which has swallowed the six lights and wants the last |
 

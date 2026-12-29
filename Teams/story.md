@@ -9,6 +9,8 @@ Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", O
 - [ ] To go in: the Interface lead has written all of it with the texts of `4d7ca9aa` on `claude/interface-team` `f60c80c1`; not compiled or seen yet, it waits for the machine. The lead then says which page or line does not fit, and this team shortens it. The Design lead is asked for the village street at night (`Places/village`); until then the court is shown in the dark. **The new `chapters.txt` must not go into a build without its code,** because the game of today would show the waiting places as chapters with a fight.
 - [ ] When the owner's draft comes: write the first chapters from it, and read the texts named in `HOLES.md`, 37, again.
 
+- [x] Lin fights alone in the night of the ember (Fight lead, `claude/lin-alone` `cfe8f3cf`), so one line of chapter 9 is new. The Interface lead has been told.
+
 ## Before that (29 December 2026): the world's story and the spirits
 
 - **The owner reviews in the game** (29 December 2026: "Put ingame dont ask me, i review ig"). Finished texts go straight to the lead who builds them in.

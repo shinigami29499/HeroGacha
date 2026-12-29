@@ -111,7 +111,7 @@ Lielle: Look, the last window. An old woman has put a lamp in it.
 Celestia: She has lit it every night since you left. She waved to you, once.
 Lin: ...I didn't see it.
 Celestia: She says it was the Unquiet who broke the village, and never you.
-Lielle: And she says you weren't alone that night. There were lights by you.
+Lielle: She says you stood there all alone, and that is why she lives.
 Lin: It's a small lamp. ...I like it.
 > Two lanterns are left, and so is the name that Lielle was paid for.
 

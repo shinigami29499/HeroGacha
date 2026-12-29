@@ -104,9 +104,9 @@ Numbers 6 to 9, 13 and 14 are mended for now in the text, each open to the owner
 - **33. The others.** Celestia, Lielle and the war fit. Celestia was born when the chaos had already come, and is about twenty. Lielle is about as old, and the stair in the palace is older than she is. Nashira and Mor are spirits, and Eva grew up in the spirit realm. No text gives any of them a year.
 - **34. The war between the two kingdoms** was about sixty-five years ago, if it is the one that took Lin's family. The prophecy and the Holy Council were there already, so both could fight. It also makes number 11 easier: Celestia was not born yet. Nobody at the head of either kingdom today needs to have been in it.
 - **35. "Village was destroy", and before that "all the village turn their back on her".** Both stay true: the village falls in the night, and those who are left turn their backs in the morning. That the Unquiet did the breaking is ours. If her fire did it all, the chapter is darker, and the return in chapter 9 cannot take the guilt from her.
-- **36. Three heroes fight in a night in which Lin was alone.** The player's team stands in every fight, and Celestia was not born yet. Mended by one line in chapter 9: an old woman saw lights beside her. It would be stronger if Lin really fought alone in that chapter, but that is a rule of the fight and not mine to make.
+- **36. Three heroes fight in a night in which Lin was alone.** Closed on 29 December 2026: the Fight lead lets Lin fight alone in that chapter. The line about lights beside her has left chapter 9.
 - **37. Texts that already speak of the first awakening:** the last two paragraphs of "The world" (in the owner's own first words) and the first paragraph of "Orisande". They stay until the owner's draft is here, and are read again then. The scene in which the first human awakened in the fourth court is gone.
-- **38. The dawn, the kindness and the lights of that night.** This is only an offer: the lights could have been the first dawn and the first kindness, before they were called Celestia and Lielle. Celestia does not know who she is, so nobody in the scene guesses it.
+- **38. The lights of that night** are gone together with number 36.
 
 ## The three backgrounds
 
