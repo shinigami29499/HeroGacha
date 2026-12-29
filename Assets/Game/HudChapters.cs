@@ -130,7 +130,7 @@ public partial class Hud
     {
         if (screens.TryGetValue("ready", out var old)) { screens.Remove("ready"); Forget("ready", ref old); larges.RemoveAll(x => x.page == "old" && !x.on); }
         if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen]; int fight = chosen;
-        var all = Hall("Ready", out var root); screens["ready"] = root; Header(all, "readyback", Said("fight.first", Numbered(fight)), () => Open("chapter"));
+        var all = Hall("Ready", out var root); screens["ready"] = root; Header(all, "readyback", Said("fight.first", Numbered(fight)), () => Open("chapter")); if (!Trial.Of(fight).alone) TeamChips(At(all, TeamsX, 0, PageW - 40 - 780 - 20 - TeamsX, Finger), () => Open("ready"));
         const float panelW = 780, gap = 26, top = Finger + 40; float high = PageH - top - 40, from = PageW - 40 - panelW;
         var team = Trial.Of(fight).alone ? new[] { Job.Warrior } : Progress.Fielded(); int places_ = Trial.Of(fight).alone ? 1 : Amounts.Team.Length;          // only who fights: Lin alone where she fights alone (owner, 30 December 2026)
         float room = from - 40 - gap, w = Mathf.Min(places_ == 1 ? 640 : 420, (room - (places_ - 1) * gap) / places_), start = 40 + (room - places_ * w - (places_ - 1) * gap) / 2;
@@ -141,7 +141,7 @@ public partial class Hud
             {
                 var job = team[i]; var k = Kit.Of(job); var e = Element(k); Late("ready", Draw(At(card, 0, 0, w, high), null, new Rect(0, 0, 1, 1), Color.white).Round(20), k, "portrait", () => OldFace(0, w / high));
                 Flat(At(card, 0, high - 240, w, 240), A(Night, 0)).Foot(A(Night, .92f)).Ramp(0, .7f).Round(20); Flat(At(card, 0, 0, 8, high), e.tone);
-                Word(At(card, 24, high - 150, w - 40, 60), k.hero, (int)Mathf.Min(50, 50 * (w - 44) / Wide(k.hero, 50)), White, thick: true); Sign(At(card, 24, high - 78, 40, 40), e.sign, e.tone); Sign(At(card, 72, high - 78, 40, 40), Names[(int)job], White); Word(At(card, w - 170, high - 80, 146, 44), Said("level", Progress.Level(job)), 30, White, TextAnchor.MiddleRight, true);
+                Word(At(card, 24, high - 150, w - 40, 60), k.hero, (int)Mathf.Min(50, 50 * (w - 44) / Wide(k.hero, 50)), White, thick: true); Sign(At(card, 24, high - 78, 40, 40), e.sign, e.tone); Sign(At(card, 72, high - 78, 40, 40), Names[(int)Kit.Of(job).Class], White); Word(At(card, w - 170, high - 80, 146, 44), Said("level", Progress.Level(job)), 30, White, TextAnchor.MiddleRight, true);
             }
             Flat(At(card, 8, 8, w - 16, high - 16), A(White, .35f)).Round(16).Line(2);
         }

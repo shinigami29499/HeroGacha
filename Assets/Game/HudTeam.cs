@@ -148,13 +148,17 @@ public partial class Hud
         for (int c = 1; c <= Formation.Columns; c++) { var a = OnPage(new Vector3(LaneMid(c) - LaneM / 2 + .03f, 0, 2.8f)); var b = OnPage(new Vector3(LaneMid(c) + LaneM / 2 - .03f, 0, -2.6f)); var r = places["column" + c]; r.anchoredPosition = new Vector2(a.x - FieldX, a.y + FieldY); r.sizeDelta = new Vector2(b.x - a.x, a.y - b.y); gives[c].anchoredPosition = new Vector2((a.x + b.x) / 2 - GivesW / 2, -(FieldY + FieldH + 12)); }
     }
 
+    RectTransform teamChips;
+    /// <summary>The saved teams above the field; another one walks onto it.</summary>
+    void Teams_() => TeamChips(teamChips, () => { picked = null; fresh_ = null; awaits = 0; Sync(false); Mean(); Ask(); Teams_(); });
+
     /// <summary>The field shows the team as it is saved now. at once: nobody walks there.</summary>
     void Sync(bool atOnce)
     {
         var now = Progress.Team; bool two = Array.IndexOf(now, Job.Supporter) >= 0; for (int i = cards.Count - 1; i >= 0; i--) if (cards[i].slot == Formation.Mor ? !two : now[cards[i].slot] != cards[i].job) { Gone(cards[i]); cards.RemoveAt(i); }
         for (int i = 0; i < now.Length; i++) if (now[i] is { } job && !cards.Exists(c => c.slot == i)) cards.Add(Stand_(i, job)); if (two && !cards.Exists(c => c.slot == Formation.Mor)) cards.Add(Stand_(Formation.Mor, Job.Supporter)); cards.Sort((a, b) => a.slot - b.slot);
         for (int c = 1; c <= Formation.Columns; c++) { int n = 0, i = 0; foreach (var k in cards) if (Formation.Of(k.slot, k.job) == c) n++; foreach (var k in cards) if (Formation.Of(k.slot, k.job) == c) { k.goal = Spot_(c, i++, n); if (k.spot.y < 0 || atOnce) k.spot = k.goal; } }
-        foreach (var k in cards) Put_(k);
+        foreach (var k in cards) Put_(k); Teams_();
     }
     Card Stand_(int slot, Job job)
     {

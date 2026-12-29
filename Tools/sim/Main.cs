@@ -3,14 +3,18 @@ public static partial class Sim{
  static MoveSet Moves(){var s=new MoveSet();var l=new List<MoveSet.Move>();void A(string n,float len,float imp=0,float reach=0,float raise=0,float pace=0,float end=0){l.Add(new MoveSet.Move{name=n,length=len,impact=imp,reach=reach,raise=raise,pace=pace,end=end,limb=HumanBodyBones.LeftHand});}
   A("win",4.5f);A("hit7",2.25f,.863f,.375f,.713f);A("hit8",1.1f,.605f,.554f,.488f);A("hit9",2.25f,.647f,.496f,.047f);A("body",1.2f);A("block",1.77f,1.467f);A("hit5",2,.743f,.708f,.427f);A("fall",2.6f);A("react",1.43f);A("dodge",.98f);A("hit6",2.13f,.987f,.713f,.887f);A("hit4",2,.677f,.7f,.477f);A("hit3",2.167f,1.04f,.592f,.44f);A("hit2",2,1.143f,.584f,.91f);A("hit1",1.783f,.493f,.572f,.283f);A("run",.517f,pace:4.396f);A("backhook",1.1f,.32f,.554f,.07f,end:.60f);A("rest",3.27f);A("idle",3.3f);s.gait=Gaits.Load();s.moves=l.ToArray();return s;}
  static T Proto<T>(string n,MoveSet s,float hp)where T:Fighter,new(){var g=new GameObject(n);g.activeSelf=false;g.AddComponent<Animator>();g.AddComponent<CharacterController>();var t=g.AddComponent<T>();t.set=s;t.maxHealth=hp;return t;}
- public static void Start(int seed,bool mixed){World.Reset();SpiritShow.Listen();Fighter.All.Clear();UnityEngine.Random.R=new System.Random(seed);PlayerPrefs.d.Clear();Hero.Plain=false;Hero.Auto=true;Arena.Mixed=mixed;var set=Moves();var g=new GameObject("Arena");g.activeSelf=false;var a=g.AddComponent<Arena>();a.hero=Proto<Hero>("hero",set,100);a.foe=Proto<Foe>("foe",set,110);g.SetActive(true);Ranked.Ended=null;Fighter.Met=null;}
+ public static void Start(int seed,bool mixed){World.Reset();SpiritShow.Listen();Fighter.All.Clear();UnityEngine.Random.R=new System.Random(seed);PlayerPrefs.d.Clear();Saved.Blessings=Environment.GetEnvironmentVariable("BOONS")!="0";Saved.AtOnce=Environment.GetEnvironmentVariable("ATONCE")=="1";if(Environment.GetEnvironmentVariable("BOONFOE") is { } bf_)Boons.FoeMore=float.Parse(bf_,System.Globalization.CultureInfo.InvariantCulture);Hero.Plain=false;Hero.Auto=true;Arena.Mixed=mixed;var set=Moves();var g=new GameObject("Arena");g.activeSelf=false;var a=g.AddComponent<Arena>();a.hero=Proto<Hero>("hero",set,100);a.foe=Proto<Foe>("foe",set,110);g.SetActive(true);Ranked.Ended=null;Fighter.Met=null;}
  static float Gap(Fighter a,Fighter b){var d=a.transform.position-b.transform.position;d.y=0;return d.magnitude;}
  class S{public double sum,early;public int n,en;public float min=99;public int shots,blows,frames,sw;public double melee,edge,slow,run;public float longest,runs,shortClose=99,shortOpen=99;public int idle,quick;public int[] bins=new int[8];}
- static void Main(string[] a){if(Environment.GetEnvironmentVariable("BUILD") is { } b_)Builds.Try=int.Parse(b_);
+ static void Main(string[] a){Elements.On=Environment.GetEnvironmentVariable("ELEMENTS")!="0"&&a[0]!="stacks";if(Environment.GetEnvironmentVariable("BUILD") is { } b_)Builds.Try=int.Parse(b_);
   if(Environment.GetEnvironmentVariable("CRIT")=="1")Fighter.Fateful=true;
   if(Environment.GetEnvironmentVariable("LIELLE") is { } l_)LielleMoves.OwnBody=l_!="0";
   if(Environment.GetEnvironmentVariable("OWN")=="0")Celeste.OwnBody=false;
   if(Environment.GetEnvironmentVariable("OWN")=="1"||a[0] is "staff" or "cape" or "sleeve" or "draw" or "robe")Celeste.OwnBody=true;
+  if(a[0]=="frost"){Frost_(a);return;}
+  if(a[0]=="parry"){Parry_(a);return;}
+  if(a[0]=="stars"){Stars_(a);return;}
+  if(a[0]=="elements"){Elements_(a);return;}
   if(a[0]=="edge"){Edge_(a);return;}
   if(a[0]=="hall"){Hall_();return;}
   if(a[0]=="gone"){Gone_(a);return;}

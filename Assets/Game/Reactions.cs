@@ -14,11 +14,11 @@ public partial class Fighter
     float breath, noMove, noStun;          // seconds left: of the breath; in which this one is immune to Move, to Stun
     /// <summary>Immune to one of the systems, or both, for so many seconds. A running stun goes on.</summary>
     public void Resist(bool move, bool stun, float seconds) { if (move) noMove = seconds; if (stun) noStun = seconds; }
-    /// <summary>Immune to Stun: during the breath, in the Fire Dome, or by a skill.</summary>
+    /// <summary>Immune to Stun: during the breath or by a skill.</summary>
     public virtual bool Clearheaded => Alive && (breath > 0 || noStun > 0);
     /// <summary>Immune to Move: stands firm, under Sanctuary, or by a skill.</summary>
     public bool Unmovable => Firm || Unmoved;
-    /// <summary>Immune to every crowd control, also to blows and pushes that ask for no reaction: Lin under her Fire Dome (owner, 28 December 2026: "Dom now immune to crowd control").</summary>
+    /// <summary>Immune to every crowd control, also to blows and pushes that ask for no reaction: the two sisters in their own dashes and ultimates. Lin under her Fire Dome was too until 30 December 2026 (owner: "remove immune to abc").</summary>
     protected virtual bool Sealed => false;
     /// <summary>Has just been stunned or got up.</summary>
     public bool Breathes => breath > 0 && Alive;
