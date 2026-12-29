@@ -117,7 +117,7 @@ def ears_back():
         for k in keys: q = m @ k.data[i].co; q.x = math.copysign(a + (line + (a - line) * .08 - a) * t, q.x); k.data[i].co = back @ q
         face.data.vertices[i].co = keys[0].data[i].co
     print("EARS laid back, %d corners" % n)
-FINE = dict(open_=.92, wide=1.19, tilt=-.10, iris_=(1.05, .85))
+FINE = dict(open_=.92, wide=1.19, tilt=-.10, iris_=(1.05, .85), thin=1.05, brow=.0045)
 def LAST(): card_face(open_=.72, wide=.92, tilt=.07, iris_=.95, brow=.0055, stern=.02, thick=1.0); ears_back(); fine_face(**FINE)
 save(lambda g: np.clip(np.where(g < .5, np.array([.34, .08, .07]) * (.4 + .6 * g / .5), np.array([.34, .08, .07]) + (g - .5) / .5 * np.array([.56, .38, .32])), 0, 1)); own_face()
 
