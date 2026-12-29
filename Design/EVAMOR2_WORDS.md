@@ -8,7 +8,7 @@ By the UI writer lead, 29 December 2026, from the owner's words (`Teams/confirme
 - Element: **Spirit** (hers alone)
 - Everything the player taps is an ultimate: one for each sister, two for each true form. She has no skill on a cooldown.
 - "True form" for what the owner calls the truth form. The two are **the wolf** (Mor) and **the angel** (Eva).
-- No "hunt", "prey", "lamb" or "mask" for them; no "dawn" or "morning" for Eva's light; no word on where it comes from. Name Mor only where "more" would make no sense.
+- No "dawn" or "morning" for Eva's light, and no word on where it comes from. Name Mor only where "more" would make no sense.
 
 ## Both sisters
 
