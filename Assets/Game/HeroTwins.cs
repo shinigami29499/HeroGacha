@@ -76,7 +76,7 @@ public partial class Hero
     }
     /// <summary>Mor goes no farther from Eva than this, for Eva may be held up or thrown back: what leads away from her falls away.</summary>
     Vector3 Tether(Vector3 way) { if (half != Half.Mor || !Joined) return way; var to = Flat(Twin.transform.position - transform.position); float far = to.magnitude; if (far < Apart) return way; to /= far; float off = Vector3.Dot(way, to); return off < 0 ? way - to * off : way; }
-    bool Strays => half == Half.Eva && Joined;
+    bool Strays => half == Half.Eva && Joined && !Drilling;          // on an order of the playground she goes to her enemy
     /// <summary>Where Eva stands while nobody is near enough: before Mor, towards the nearest enemy.</summary>
     Vector3 Shields_()
     {

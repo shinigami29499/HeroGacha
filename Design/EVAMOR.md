@@ -2,7 +2,7 @@
 
 The rules of the hero as they are built, for version 1.27. The owner's words and the coordinator's additions stand in `Teams/confirmed/twins.md`; the names come from the Story lead. Code: `Assets/Game/HeroTwins.cs`. Checks: `evamor` and `twins` in the simulator.
 
-State, 29 December 2026: the rules run in the simulator. Not yet seen in Unity. Both borrow Lin's body, and no player can choose her.
+State, 29 December 2026, afternoon: complete in code on `claude/evamor-join` and offered to the player (`Amounts.Evamor`, `Hero.OwnBodies`). Both have their own bodies (drafts of the Model lead), their own weapons and poses (Motion lead), a card with provisional pictures (Interface lead) and a board in the playground. She takes one place in the team, in column 2 or 3; Mor shares the column of Eva. Checks: `evamor`, `twins` (both also `armed`, with the real bodies), `spirit`, `yard`. She has never run in Unity: the Motion lead takes that turn.
 
 ## How she is built
 
@@ -44,6 +44,7 @@ The first draft had Eva fall first in 13 of 14 changes, so nobody would have see
 - **Who is left:** Eva in 47 % of 132 changes, Mor in 53 %. The first change comes after about 90 s of fighting.
 - **Rounds:** 7.9. With a Lin in that place 8.2, with Lielle 8.4. That is within what chance does in so few fights.
 - **Again on 29 December, with the rules of 1.26:** 7.4 rounds (72 fights), with a Lin in that place 7.8 (48 fights). On her feet 72 % of the time, 15 % of the team's damage (Lin 26 %). She is a little weaker than Lin, as before; nothing was changed for it.
+- **In the story, with the columns** (AUTO, 48 fights each, give or take 14; chapters 5 and 8): in place of a Lin 54 and 60 %, together with Lielle 65 and 75 %, four Lins 73 and 60 %. The differences are within what chance does in so few fights, so nothing was changed.
 - **On her feet:** 72 % of the time, in one form or the other.
 - **Distance between the two:** 1.4 m in the middle.
 
