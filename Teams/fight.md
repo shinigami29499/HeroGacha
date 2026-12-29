@@ -6,6 +6,12 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
 - **Running programs, monitors, workers:** no Fight run or lock. The two workers returned an aim-check commit and a diagnosis of `firm`; neither ran Unity or the simulator.
 
+## Claude Fight lead, 29 December, 21:35
+
+- **Status:** waiting for the Interface lead (asked by message: is its Unity turn still running, and where is its Evamor evidence). Live checks were still writing `Logs/live-done.txt` at 21:33, so no simulator build beside them.
+- **Aimed check (`c7976e88`):** read against the game code, the test's assumptions hold (spot inside reach and court, both ultimates dig a crater at the chosen point, act names "dark" and "spear"). **Not compiled, not run.**
+- **Next step:** when the window is free: `bash Tools/sim/run.sh build` (look for "error"), then `bash Teams/work/fight-checks/checks.sh <Logs/sim/out/sim.exe> Teams/work/fight-checks/list.txt <folder inside the repository>` with full paths, `firm 0 4 lin` and `firm 0 36 lin` among them.
+
 ## Now (29 December 2026, end of the Orca sessions): this beats everything older below
 
 **Copilot pickup, 21:12:** The coordinator assigned Evamor's second design first, then the remaining checks. The owner said, "like no limit. work all out bro". The Interface lead was asked for its live results before any Unity booking. Next: take the tested integration onto this branch and run the outside-Unity gates here.
