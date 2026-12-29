@@ -397,3 +397,14 @@ Skill wording on `claude/words-evamor` ea3260af, on top of `claude/celestia-stan
 **Evamor, second design** (29 December, evening): class Twinsoul, element Spirit; names and skill texts in `Design/EVAMOR2_WORDS.md` on `claude/words-evamor2` 152b7402, sent to the Fight lead. Still to write: the Twinsoul help cards, `hidden` and `parry` in `Glossary.cs`, playground lines, hero page lines, patch notes for each step.
 
 Evamor's texts are now at `claude/words-evamor2` 93a4008d: they follow `Design/EVAMOR.md` on `claude/evamor-2`, with Howl of Grief, Falling Star, Steady Shield and Long Aim. Waiting for the Fight lead: the names after `@` in the code, and the first running version.
+
+**1.28** (29 December, sent to the Release lead; the first three lines have no heading):
+
+Story mode now begins fifty years ago, on the night Lin's village fell, and she fights it alone. Your wins stay.
+The menus are redrawn to fit your phone, and Heroes and Team are now one screen.
+After this version, an update downloads only what changed, usually a few MB instead of about 100.
+## Heroes
+Recruiting: choose the hero you are looking for, draw ten at once, and get a free draw every day.
+Shards now add stars to a hero, and each star raises attack and health.
+## Screens
+There is music now, with its own volume, and new sounds. Hero pictures are twice as sharp.
