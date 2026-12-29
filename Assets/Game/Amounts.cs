@@ -8,7 +8,7 @@ public static class Amounts
     public static readonly bool Lielle = LielleMoves.OwnBody;
     /// <summary>Evamor is in the game, by the same rule: her two bodies decide it (Hero.OwnBodies).</summary>
     public static readonly bool Evamor = Hero.OwnBodies;
-    /// <summary>Isveig, the second warrior, is in the game. False until her own body is built and her kit is measured; then every player gets her like the others.</summary>
+    /// <summary>Isveig, the second warrior, is in the game. False until her body has moves of its own (Motion); then every player gets her like the others.</summary>
     public static readonly bool Frost = false;
     /// <summary>Severine, the first knight, is in the game. The same rule.</summary>
     public static readonly bool Severine = false;

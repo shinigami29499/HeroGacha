@@ -59,14 +59,15 @@ public class Arena : MonoBehaviour
     /// <summary>The column this place of the team on the field has between the rounds; Formation.Mor: that of the second sister.</summary>
     public static int Stands(int slot) { if (laid == null || laidAt != Formation.Stamp) { laid = Formation.Lay(field); laidAt = Formation.Stamp; } return laid[slot]; }
 
-    static Hero healer, assassin, common, sister, other;
+    static Hero healer, assassin, frost, common, sister, other;
     /// <summary>Only for checks: the plain model has its own body, not Lin's.</summary>
     public static bool Grey { get; private set; }
-    /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer), once Celeste.OwnBody is on, and Lielle hers with LielleMoves.OwnBody. The plain model of the playground has one too (Setup.Common); as long as that is not made, it is Lin's.</summary>
+    /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer), once Celeste.OwnBody is on, Lielle hers with LielleMoves.OwnBody and Isveig hers with Hero.FrostBody. The plain model of the playground has one too (Setup.Common); as long as that is not made, it is Lin's.</summary>
     Hero Of(Job job, Hero.Half half)
     {
         Grey = false; if (Playground.On && Playground.Plain) { if (!common) common = Resources.Load<Hero>("Common"); Grey = common; return common ? common : hero; }
         if (job == Job.Assassin && LielleMoves.OwnBody) { if (!assassin) assassin = Resources.Load<Hero>("Lielle"); if (!assassin) Debug.LogError("The body of Lielle is missing: Game / Build Lielle"); return assassin ? assassin : hero; }
+        if (job == Job.Frost && Hero.FrostBody) { if (!frost) frost = Resources.Load<Hero>("Isveig"); if (!frost) Debug.LogError("The body of Isveig is missing: Game / Build Isveig"); return frost ? frost : hero; }
         if (half != Hero.Half.None && Hero.OwnBodies)
         {
             bool eva = half == Hero.Half.Eva; if (!sister) sister = Resources.Load<Hero>("Eva"); if (!other) other = Resources.Load<Hero>("Mor"); var body = eva ? sister : other;

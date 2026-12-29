@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>The second warrior (Teams/confirmed/frost-warrior.md, Design/FROST.md): two axes of ice, each on its own chain. She has the row, the walk, the targets and the class passive of every warrior. Her own: hits chill, enough chill freezes, frozen enemies break. Her skill drags the ones farthest away to her, her ultimate draws everybody around her in and freezes them.
-/// Until she has a body of her own she borrows the common one, so no axe is seen yet. Every moment that needs a pose or an effect is one named call of Acts.</summary>
+/// Her blows still carry recorded moves made for fists, until Motion gives them poses of her own. Every moment that needs a pose or an effect is one named call of Acts.</summary>
 public partial class Hero
 {
     public const int FrostHit = 1; public const float BrittleMore = .30f, IceShell = .10f, IceShellTime = 4;          // stacks of chill of a basic hit; more damage against a frozen enemy; the barrier when an enemy freezes, part of her full health, and its seconds
@@ -18,6 +18,8 @@ public partial class Hero
         Whirl_ = new() { name = "frost ring", great = true, damage = 9, freeze = .04f, push = 0, weight = 1 }, Crash_ = new() { name = "frost ring", great = true, damage = 40, freeze = .16f, push = 1, weight = 3 },
         Shard_ = new() { name = "ice shards", damage = 16, freeze = .06f, push = 1, weight = 1 };
 
+    /// <summary>Isveig wears her own body with the two axes (Assets/Isveig, Setup.Frost). Off: she borrows Lin's. Whether players get her is another switch: Amounts.Frost.</summary>
+    public static bool FrostBody = true;
     /// <summary>The second warrior.</summary>
     bool Icy => job == Job.Frost;
     /// <summary>For the checks: skills, enemies they dragged, ultimates, enemies that broke.</summary>
