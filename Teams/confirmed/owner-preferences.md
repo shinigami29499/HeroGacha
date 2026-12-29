@@ -12,6 +12,10 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 ## Interface
 
 - No big interface and no big fonts, but never one shrink factor for everything: size element by element (some larger, some the same, some smaller), then lay the screen out again and look at it in the phone's shape (2000 x 923).
+- **Least size of buttons and letters** (owner, 29 December 2026, 21:14, with a picture of Chaos Zero Nightmare's season page, `D:\AnimeArt\HeroGacha\work\ui\size-owner-2026-12-29\czn-home.png`: "i want ui to have at least this size of button and text"). This is a floor, not a scale for everything; it beats "no big fonts" above where they meet. Measured on that picture (711 high) and given in points of 1080, as `HudSize.cs` counts: the smallest text (counts, times, levels) 24; menu and row text 32; headings 40; big titles 46; round icon buttons 90 across; the Back button 64 high; a pill button 66 high and about 360 wide.
+- **Fill the screen** (owner, 29 December 2026, 21:16, with Chaos Zero Nightmare's Build Preset page, `czn-build-preset.png` in the same folder: "ui screen is filled. our look spacious, empty. and boring"). Large framed panels, big cards close together, dense side panels with stat grids and full-width rows, tabs down the edge, small decoration (thin borders, corner marks). No large empty ground. Our own look; nothing copied.
+- **Screen samples** (owner, 29 December 2026, with pictures in `D:\AnimeArt\HeroGacha\work\ui\size-owner-2026-12-29\`): `czn-details.png` "hero detail", `czn-banners.png` "banner", `czn-pregame.png` "pre game". The look wanted for those screens, in our own design.
+- **No orange gradient pill** (owner, 29 December 2026, 21:25: "the orange gradient pill button look terrbile"). The main button is flat: no capsule, no gradient, no blurred shadow; small cut or slightly rounded corners, a thin inner line, one strong accent colour and an icon.
 - Chaos Zero Nightmare is the base for composition and look; our own identity grows from it, and nothing of that game is used. No chevron arrows.
 - One Back place on every page, nothing close to the edge.
 
@@ -24,6 +28,22 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 - Evamor: see `twins.md` for the newest clothes and weapons; a short, loose skirt, never a long gown. Think of how cloth moves before making it longer.
 - Effects take the dragon as the reference: its line, softness and weight, in the hero's colour.
 - Art lives in `D:\AnimeArt\HeroGacha` and is copied to the Drive with `robocopy "D:\AnimeArt\HeroGacha" "I:\My Drive\HeroGacha\Art storage" /E /XF .git` (never `/MIR`, which deletes). Downloads must not ask the owner where to save.
+
+## Storage
+
+- **Keep the Drive small** (owner, 29 December 2026: "clean up my drive. we pushin 70gb of art on it. only keep important stuff. trash plz remove, also remove after done using for future work"). Keep: finished art, its sources, the owner's own pictures, the newest APK. Test films and pictures, downloaded sound and instrument packs and other working files are not copied to the Drive, and are removed when the work that used them is done. This replaces copying all of `D:\AnimeArt\HeroGacha` with `robocopy /E`: until the list is settled, copy only the folders that hold finished art.
+
+## Motion
+
+- **Motion is the team's to decide** (owner, 29 December 2026: "i think ur model and motion of the unquiet is very good. So i will let u decide the motion from now on. after model confirm please redesign current motion (all) as u see fit. no limit"). Once the new models are confirmed by the owner, the Motion lead redesigns every current motion, with the Unquiet as the mark of quality.
+
+## Delivery
+
+- **Push `main` without asking** (owner, 29 December 2026, after being told the 1.29 push needed a yes: "do not ask for my yes next time"). The Release lead pushes tested releases to `main` and does not ask first. A block by the app's auto mode is not got round: it is reported in one line.
+
+## Sessions
+
+- **Idle leads are ended** (owner, 29 December 2026: "yeah end lead when they idle for a long time. no need to ask. bring them up wheneded"). The coordinator ends the process of a lead idle about 20 minutes, with its work saved and no job running, and wakes it with a message when there is work.
 
 ## Heroes
 

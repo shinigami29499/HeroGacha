@@ -116,7 +116,7 @@ public partial class Hud
     static float SideW => GlassW - EdgeR - ArtW - 50;
     static readonly Color Deep = new(.071f, .024f, .035f);
     /// <summary>What a hero can be in the fight, each with its own numbers and skills: Evamor's two sisters and their true forms, the angel in both of her roles. Null: the hero is always the same.</summary>
-    static (string name, Kit kit)[] Forms_(Kit k) => k.Cools ? null : new[] { ("Eva", Kit.EvaPair), ("Mor", Kit.MorPair), ("Wolf", Kit.Wolf), ("Angel", Kit.Spear), ("Angel", Kit.Bow) };
+    static (string name, Kit kit)[] Forms_(Kit k) => k.Cools ? null : new[] { ("Eva", Kit.EvaPair), ("Mor", Kit.MorPair), ("Wolf", Kit.Wolf), ("Angel, spear", Kit.Spear), ("Angel, bow", Kit.Bow) };
     int form;          // which of them the page shows
     Kit Seen_Kit { get { var k = Kit.Of(shown); return Forms_(k) is { } all ? all[Mathf.Clamp(form, 0, all.Length - 1)].kit : k; } }
     Job shown = Job.Warrior; (Job, Vector2, float, bool, bool, int, int, int) built; Func<char, bool, float, float> ruler;
@@ -156,8 +156,8 @@ public partial class Hud
         // Evamor: whose numbers and skills these are, with the sign of the class she fights in.
         if (Forms_(k) is { } forms)
         {
-            const float from = 380; float w = (SideW - from) / forms.Length;
-            for (int i = 0; i < forms.Length; i++) { int n = i; var (word, kit) = forms[i]; bool on = form == i; var r = At(column, from + i * w, (64 - Finger) / 2, w - 1, Finger); places["heroform" + i] = r; float size = Mathf.Min(29, 29 * (w - 56) / Wide(word, 29)), all_ = 38 + Wide(word, size), x = (w - all_) / 2, y = (Finger - 64) / 2; if (on) Flat(At(r, 4, y, w - 9, 64), A(e.tone, .20f)).Capsule(32); Sign(At(r, x, y + 17, 30, 30), Names[(int)kit.job], on ? White : Dim); Word(At(r, x + 38, y, w, 64), word, (int)size, on ? White : Dim, thick: true); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), () => { if (form == n) return; form = n; Open("hero"); }); }
+            const float from = 380; float w = (SideW - from) / forms.Length; bool brief = false; foreach (var (tab, _) in forms) brief |= 29 * (w - 56) / Wide(tab, 29) < 24;          // the writer's short names ("Spear", "Bow") when the long ones would shrink
+            for (int i = 0; i < forms.Length; i++) { int n = i; var (word, kit) = forms[i]; if (brief && word.IndexOf(", ") is > 0 and var c) word = char.ToUpper(word[c + 2]) + word.Substring(c + 3); bool on = form == i; var r = At(column, from + i * w, (64 - Finger) / 2, w - 1, Finger); places["heroform" + i] = r; float size = Mathf.Min(29, 29 * (w - 56) / Wide(word, 29)), all_ = 38 + Wide(word, size), x = (w - all_) / 2, y = (Finger - 64) / 2; if (on) Flat(At(r, 4, y, w - 9, 64), A(e.tone, .20f)).Capsule(32); Sign(At(r, x, y + 17, 30, 30), Names[(int)kit.job], on ? White : Dim); Word(At(r, x + 38, y, w, 64), word, (int)size, on ? White : Dim, thick: true); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), () => { if (form == n) return; form = n; Open("hero"); }); }
             k = Seen_Kit;
         }
 

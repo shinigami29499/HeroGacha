@@ -140,7 +140,7 @@ public partial class Hero
     /// <summary>Turned Blade: the blow is turned aside, she comes out behind whoever struck.</summary>
     void Turn_(Fighter by)
     {
-        Turns++; Texts.Say(this, Texts.Parry, Texts.Event); Sound.Play(Cue.Block); Acts("parry", 0, by.transform.position, by); Frame.Spirit?.Meet(by.Drawn + Vector3.up * .8f); by.Grant(Source.TurnedBlade, this, Trait.Defense, -ParryStacks, ParryTime); by.Stagger(Vector3.zero, ParryStun);
+        Turns++; Texts.Say(this, Texts.Parry, Texts.Event); Acts("parry", 0, by.transform.position, by); Frame.Spirit?.Meet(by.Drawn + Vector3.up * .8f); by.Grant(Source.TurnedBlade, this, Trait.Defense, -ParryStacks, ParryTime); by.Stagger(Vector3.zero, ParryStun);
         var to = At_(by, true); var off = to - Flat(by.transform.position); Hop_(() => by ? Court_(Flat(by.transform.position) + off) : to, .22f, true, () => { if (!by || !by.Alive) return; chosen = by; look_ = 1; answering = aimed = true; Safe = true; Attack(Behind_, by); });
     }
     /// <summary>Mor has marked this enemy: Eva shakes off everything that holds her and dashes there.</summary>
