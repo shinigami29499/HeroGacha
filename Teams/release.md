@@ -34,6 +34,7 @@ The owner: "clean up my drive. we pushin 70gb of art on it. only keep important 
 - Motion: its turn now tests `83f614cc` (`claude/motion-lead-5-a86726`) instead of `2e4590f8`: the robe in falls plus Lin's changed stance. Also film Lin standing and both attacks.
 - Interface READY `144ab970` (29 December, about 21:55), joined with `main`, Design `88d03487`, the story mend and `f2b18e64` as `d36e15cb`, to be checked and released as the next version. Not tried by Interface: phone, Windows, Evamor's playground, an ordinary fight by eye.
 - Interface asks one more short turn (about 15 minutes) for the flat button `7bf8135b`: when the window suits, after that release.
+- Fight asks about 20 minutes: Evamor's playground and one ordinary fight with her, by eye. `claude/fight-lead-5-cd9f04` (Interface's `144ab970` plus simulator checks and notes, no game code). Order after the release: VFX, Motion with Model, then Fight and Interface's flat button.
 - Graphics-card turn for Design (10 to 30 minutes, `block3.sh items`): after the queue below, when the card is free.
 
 Teams that cannot reach `E:/Project/HeroGacha` (Copilot worktrees) hand the release lead commit and checks; it runs them visibly in the owner's Unity and sends back the lines.
