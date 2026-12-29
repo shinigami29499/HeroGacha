@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.6 · 2026-12-29 · "continue" starts the two watchers
+
+- **Before:** the watchers for credit and memory were described, but picking up did not start them.
+- **After:** every coordinator starts both when it takes the seat.
+- **Why:** the owner: "i mean watch for ram": it is to be watching, not only written down.
+- **Read:** `WORKING.md` "Picking up after a stop".
+- **On the next request:** a coordinator with no watcher running starts both.
+- **Ask first:** nothing.
+
 ### 3.5 · 2026-12-29 · A script watches the free memory
 
 - **Before:** memory was looked at by hand, before a release or after something had gone wrong.

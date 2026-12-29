@@ -2,7 +2,24 @@
 
 Written by the main session only (the coordinator). Last change: 29 December 2026, 11:00. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, 11:00): the Orca main session coordinates. Read this first.
+## Now (29 December, evening): wrapped up for the move to Claude. Read this first.
+
+The owner: "time to swap to claude. wrap ur work all now". **Nobody holds the coordinator's seat**; the last was Orca `7f390958-ba90-45a5-b8f7-7ea4dad754b5`. All Orca leads have stopped, their work is committed and pushed, and each team's handover is in `Teams/<team>.md` (on `main`; the newest may be on its branch). On "continue": `WORKING.md`, "Picking up after a stop".
+
+**Out: 1.28** (build 34), the download address answers it. In it: every page redrawn for the phone, Heroes and Team as one page, one Back place, Lin's first fight alone, story mode in the order of time, the camera showing both teams, music, surroundings and clearer sounds, sharper hero pictures. APK 139 MB, to be installed whole; **the release after it is the first small update.** Not tried on a phone or on Windows. The download server runs; leave it on.
+
+**Next, in this order** (none of the branches below has been seen in Unity):
+
+1. **One Unity turn for `claude/interface-evamor-2` `c4619eb5`** (it holds `claude/fine-cloth` too): story talk with face cards, right side of the hero page, settings page (all three the owner's wishes of this evening), Evamor's second design with moves, bodies and sounds, skirts and Celestia's robe. About 55 minutes; steps in `Teams/interface.md`, `fight.md`, `motion.md`, `sound.md`. Then release, with the UI writer's patch lines, and check that the note names a patch (`Teams/release.md`, "Handover"). Send the owner before and after pictures of the three pages.
+2. **Compress the hero pictures** (they made the APK grow from 101 to 139 MB): Interface and Design.
+3. **Graphics levels** `claude/vfx-graphics` `b0a9c37d`: check and measure alone, then release. **Evamor's new effects** `claude/vfx-evamor-lit` `970fff4b`: film every move (`Teams/vfx.md`, "Handover").
+4. **Models** (`claude/model-lead-4` `525979cd`, `Teams/model.md`): Lin on the new base, five and a half heads, with the owner's chin changes, written but not built: run `D:/AnimeArt/HeroGacha/work/lin-model/three.sh` in a Blender turn and **send the owner the two views of the chin, before and after**. Then Eva, Mor, the angel and the wolf.
+5. **Art** (`claude/design-lead-4` `e4a2d084`, `Teams/design.md`): 22 pictures saved in `D:/AnimeArt/HeroGacha/flow-full/`. Cut the painted skill squares (no bodies, no feet) and **show them to the owner**, put in the faces for the talk, draw Lielle's sad face again, cut Evamor's portrait and small faces from her new card.
+6. **Story** waits for the owner's own draft of the first chapter (100 years ago). Nobody writes it.
+
+Soldiers: parked until the owner gives them a job (`claude/soldiers`). Limits at the wrap: 14% of the 5-hour limit and 59% of the week used; what the wrap-up itself cost could not be told from these readings.
+
+## Owner's words of 29 December and the work table (from the Orca main session; "Now" above is newer)
 
 The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped. **1.27.1 is out** (build 33, `84126912`): Last Snow's ring is smoke, In Her Shadow explains stun. **1.27** (build 32) before it: Evamor playable and every player has her, Celestia has her own body, new pictures of Lin, Celestia and Lielle. Small updates are being built by the release lead (measured: about 9 to 22 MB a version instead of about 100). Not tried on a phone or on Windows; sounds not listened to in the game. Release queue: VFX (Evamor's effects), Design (new cards of all heroes), Interface (team package, story mode in order of time with Lin alone in chapter 4), Sound (effects and music). Today's earlier versions: 1.26.1 (ten sounds, Lielle's skirt), 1.26.2 (smaller interface), 1.26.3 (all heroes unlocked, evade trails), 1.26.4 (column bonuses, sounds of the surroundings, story pages).
 
@@ -300,7 +317,7 @@ Picks taken by the coordinator on 28 December, each open to a "no": hero page A 
 
 ## Sessions
 
-- **Coordinator** (the main session): this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
+- **Coordinator:** see "Now" at the top; the one who takes the seat writes its id here. Older: this Claude session, `local_185ab84c-8d69-403f-807b-77fc9a211ecd`. The owner, 28 December: "Create 1 coordinator: then continue", then "sry . u are the cooridiantor". Its name: "Claude: Hero Gacha" (owner: "Rename: Claude: Game name").
 - Fight lead `local_f7fcbbfb-7911-4f4e-953b-feddba4bcc00` · Motion lead `local_f4dca1bd-3a27-4a38-ac4f-27ef25ab4a2a` · Model lead `local_0173e163-ff9d-4c96-bd6e-2fd109565bd4` · VFX lead `local_f29e9944-edd0-4c55-aae5-778284a10a73` · Design lead `local_d1c99d02-0c4f-4aeb-831d-ad94483e939d` · Interface lead `local_e412d9c7-48c9-4f76-b998-13e12002f268` · UI writer lead `local_acb6078a-9ba0-4d93-8b87-acacdfec79f5` · Story lead `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` · Release lead `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4`.
 - The release lead keeps the order of the Unity window.
 - The owner, 28 December: "also next time I dont want orca to create session all overthe place like that. at least group them up in 1 workspace". Rule in WORKING.md, "In Orca". The caveman plugin keeps its mode for each session, so only the Story lead and the UI writer lead switch it off, with "stop caveman" at the start of their launch prompt.
