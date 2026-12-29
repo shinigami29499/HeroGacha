@@ -85,7 +85,7 @@ parts("red_parts.py")
 def kept(c, name):
     """Of the old body only neck, forearms with hands, legs down into the boots and the scalp stay."""
     if "HairBack" in name: return ("HAIR", "hair") if c.z > 1.478 else None      # lower it showed from the side as a red slab under the ear
-    if "Body_00_SKIN" in name and (c.z < .815 and c.z > .30 or c.z > 1.352 and abs(c.x) < .075 or abs(c.x) > .40): return ("SKIN", "skin") if c.z > .712 else ("CLOTH", "stocking")
+    if "Body_00_SKIN" in name and (c.z < .815 and c.z > .30 or c.z > 1.352 and abs(c.x) < .058 or abs(c.x) > .40): return ("SKIN", "skin") if c.z > .712 else ("CLOTH", "stocking")
 cut(kept); fight_build(); both(); smaller_head(); round_chin(); soft_profile(.0044, .0022)
 
 LAST = card_face                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)

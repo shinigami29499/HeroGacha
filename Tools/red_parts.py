@@ -205,9 +205,9 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
     first = len(V); loft(rings, colour, weight, "HAIR")
     if shape is sharp: shade(first, n, 8, lambda u, g: max(0, .54 + .22 * math.exp(-((u - .35) / .16) ** 2) * (math.sin(g) > .3) - .46 * max(0, math.cos(g)) ** 1.5 - .15 * u))
 
-# cap under everything: hairline high in front, above the ear at the side, low in the neck
+# cap under everything: in front it ends under the strands (lower its edge cut into the bare forehead), above the ear at the side, low in the neck
 def line(az):
-    a = abs(math.degrees(az)); return math.radians(float(np.interp(a, [0, 40, 70, 95, 120, 180], [41, 36, 18, 14, -30, -47])))
+    a = abs(math.degrees(az)); return math.radians(float(np.interp(a, [0, 25, 45, 70, 95, 120, 180], [56, 50, 34, 18, 14, -30, -47])))
 N = 48; A = np.linspace(-math.pi, math.pi, N, False)
 rings = [[skull(az, line(az) + (math.radians(84) - line(az)) * t) for az in A] for t in np.linspace(0, 1, 12)]
 CAP = len(V); loft([[skull(az, line(az), -.016) for az in A]] + rings, "hair", HEADW, "HAIR")
