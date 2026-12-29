@@ -3,11 +3,15 @@
 ## Batch after 1.30 (30 December 2026): start here
 
 - **Held by:** Claude VFX lead, since 30 December 2026, started by coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`. Branch `claude/reverent-edison-d1e9cf`, worktree `.claude/worktrees/story-lead-2-d89135`.
-- **Status:** planned, building. Base: `main` with `claude/vfx-soft-swirls` `cc4e243a` joined (`417f690c`); that brings markers, Celestia, the slam and Motion's newer blow with it. Nothing pushed, no Unity run yet.
-- **Result:** step 1 (swirls) done in the preview. The swirl round Lin in the owner's picture is drawn by `Fire.shader`, which `cc4e243a` had not touched; it has no drawn line, a soft edge and a smoother body now (sweeps of blows share the shader). Celestia's barrier and vow are soft in the preview. Evamor's swirls are NOT checked: `Tools/look/spirit.py` draws them in false colours (`GL error 1282`), so look at them in Unity. Pictures: `D:/AnimeArt/HeroGacha/work/vfx/batch-after-130`. Game and editor code compile (`Tools/compile.sh`), 42 shaders clean.
-- **Next step:** two helpers are building steps 2 and 4 (logs `Teams/work/vfx-crater.md`, `Teams/work/vfx-lielle.md`); read their commits, join them, look at their pictures, run `Tools/compile.sh`, `Tools/shaders.py`, then report READY.
-- **Done here:** step 5 (`rally`, `shelter`, `taunt` in `SpiritShow.cs`; `howl` and `spear` open with a sign of size .65; Fight's `7c82de61` joined; compiles, `evamor 2 1 armed` ok; not seen, the preview draws Evamor in false colours). Step 6: the slam is whole after the joins, `blow 6` ok; not seen.
-- **Blocker:** Unity needs 6 GB free and no release build; at the start 3.1 to 3.8 GB were free.
+- **Status:** built and joined (30 December 2026); READY for a Unity turn, not for a release before it. Base: `main`, `claude/vfx-soft-swirls` `cc4e243a` and the Fight lead's `7c82de61`, all joined here. Nothing pushed.
+- **Result:** steps 1 to 5 built, step 6 checked. Game and editor code compile, 43 shaders clean, sim build; `lielle 2`, `evamor 2 1 armed`, `blow 6`, `dome 0 2 lin` ok. Seen only in the browser preview. Pictures: `D:/AnimeArt/HeroGacha/work/vfx/batch-after-130`.
+  - Swirls: the swirl round Lin in the owner's picture was drawn by `Fire.shader`, which `cc4e243a` had not touched; no drawn line, soft edge, smoother body now (sweeps of blows share it). Celestia's barrier and vow soft.
+  - Crater mark: the dome's near fire thinned over Lin, broken floor and stones at its foot; our circle markers break the floor along the rim on landing.
+  - Lielle's ultimate: `Deluge.cs`, `DelugeDraw.cs`, `Deluge.shader`.
+  - Spear angel: `rally`, `shelter`, `taunt`; smaller sign for `howl` and `spear`.
+- **Next step:** one Unity turn (6 GB free, no release build). `touch areas`, `touch dome`; before and after films of: swirls (Lin's heal, Evamor's smoke and water, Celestia), dome, a landing Dragon Flame, Lielle's ultimate, the spear angel's three moves and two skills, the giant's slam, markers, Celestia's shot; then the cost of `fight` and `crowd` on levels 0 and 3.
+- **Not seen at all:** Evamor's swirls and the spear angel's moves (`Tools/look/spirit.py` draws Evamor in false colours, `GL error 1282`), the slam. Real Lin in the dome. Lielle's stones together with her water.
+- **Still flat or see-through (later):** floor marks of `Marks.cs`; `Pyre.Scorch` and `Domefire.Blast`; the slam's ground wave, `Thrust.Crown`, `Fx.Ring`, `Fx.Quake`; `Fx.Fan` and the counter fist's rings; Sanctuary's ring and the vow's pushes (`HolyArt`). Help, Danger and heavy-attack markers stay flat on purpose.
 
 ### Plan (in this order, before and after pictures for each)
 
