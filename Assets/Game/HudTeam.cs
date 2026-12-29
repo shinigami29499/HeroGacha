@@ -95,7 +95,7 @@ public partial class Hud
     // ---------------------------------------------------------------- the field
 
     // The heroes stand on a floor of their own far away from the court, seen from above as in the fight; its picture lies on the page. The floor is a sheet of the interface laid flat, so its marks have the shapes of all the others.
-    const float Seen_ = 4.3f, Wide_m = Seen_ * FieldW / FieldH, LaneM = 1.75f, Between = 1.42f, Unit_ = .01f, Slant = 42;          // metres: height and width of the picture, width of a column, from one hero to the next; units of the floor; degrees the view looks down
+    const float SeenM = 4.3f, Wide_m = SeenM * FieldW / FieldH, LaneM = 1.75f, ApartM = 1.42f, Unit_ = .01f, Slant = 42;          // metres: height and width of the picture, width of a column, from one hero to the next; units of the floor; degrees the view looks down
     static readonly Vector3 Away_ = new(400, 0, 0);
     GameObject stage; Camera eye; RenderTexture seenField; Slab fieldOn, mark; RectTransform fieldAt, floor_; int refused; float refusing;
     static float LaneMid(int column) => (2 - column) * LaneM - .45f;          // column 1 at the right, next to the enemies
@@ -104,7 +104,7 @@ public partial class Hud
     {
         if (stage) { stage.SetActive(true); return; }
         stage = new GameObject("Team field"); stage.transform.position = Away_; var view = Quaternion.Euler(Slant, 0, 0); eye = new GameObject("Eye").AddComponent<Camera>(); eye.transform.SetParent(stage.transform, false); const float Lens = 14; eye.fieldOfView = Lens; eye.nearClipPlane = 5; eye.farClipPlane = 60;
-        eye.transform.SetPositionAndRotation(Away_ + new Vector3(0, .42f, .1f) - view * Vector3.forward * (Seen_ / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad)), view); eye.clearFlags = CameraClearFlags.SolidColor; eye.backgroundColor = new Color(.16f, .15f, .21f); eye.aspect = FieldW / FieldH; eye.depth = -10;
+        eye.transform.SetPositionAndRotation(Away_ + new Vector3(0, .42f, .1f) - view * Vector3.forward * (SeenM / 2 / Mathf.Tan(Lens / 2 * Mathf.Deg2Rad)), view); eye.clearFlags = CameraClearFlags.SolidColor; eye.backgroundColor = new Color(.16f, .15f, .21f); eye.aspect = FieldW / FieldH; eye.depth = -10;
         var data = eye.GetUniversalAdditionalCameraData(); data.renderPostProcessing = false; data.renderShadows = false; data.antialiasing = AntialiasingMode.None;
         float share = pages.GetComponent<Canvas>().scaleFactor * teamAll.localScale.x; seenField = new RenderTexture(Mathf.RoundToInt(FieldW * share), Mathf.RoundToInt(FieldH * share), 24) { name = "Team field", antiAliasing = 4 }; eye.targetTexture = seenField; fieldOn.picture = seenField; fieldOn.SetAllDirty();
         var go = new GameObject("Floor", typeof(RectTransform)); go.transform.SetParent(stage.transform, false); var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.WorldSpace; c.worldCamera = eye; c.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2; floor_ = (RectTransform)go.transform; floor_.sizeDelta = new Vector2(1400, 1200); floor_.localRotation = Quaternion.Euler(90, 0, 0); floor_.localScale = Vector3.one * Unit_; floor_.localPosition = Vector3.zero;
@@ -127,7 +127,7 @@ public partial class Hud
     int Under(Vector3 at) { int best = 1; for (int c = 2; c <= Formation.Columns; c++) if (Mathf.Abs(at.x - LaneMid(c)) < Mathf.Abs(at.x - LaneMid(best))) best = c; return best; }
     /// <summary>The hero who stands right there, for a change of places.</summary>
     Card Near(Vector3 at, Card but) { Card best = null; float least = .55f; foreach (var k in cards) if (k != but) { float d = Mathf.Max(Mathf.Abs(at.x - k.goal.x) * .8f, Mathf.Abs(at.z - k.goal.z)); if (d < least) { least = d; best = k; } } return best; }
-    static Vector3 Spot_(int column, int index, int count) => new(LaneMid(column), 0, .1f + ((count - 1) / 2f - index) * Between);
+    static Vector3 Spot_(int column, int index, int count) => new(LaneMid(column), 0, .1f + ((count - 1) / 2f - index) * ApartM);
 
     /// <summary>The columns are places to tap, as large as they look.</summary>
     void Lanes_()
