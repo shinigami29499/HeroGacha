@@ -82,7 +82,7 @@ public partial class Hud
     {
         if (!pauseAt) return; Clean(pauseAt); float lw = pauseAt.sizeDelta.x;
         if (StoryRun.On) { int rounds = StoryRun.Rounds(StoryRun.Chapter), now = Mathf.Max(1, Arena.Round); float each = Mathf.Min(150, (lw - (rounds - 1) * 10) / rounds); for (int i = 0; i < rounds; i++) Flat(At(pauseAt, i * (each + 10), 0, each, 10), i + 1 < now ? Color.white : i + 1 == now ? Fire : A(Color.white, .22f)).Capsule(5); }
-        var team = Hero.Team.FindAll(h => h); if (team.Count == 0) return; const float Top = 46, Gap = 16; float cw = Mathf.Min(220, (lw - (team.Count - 1) * Gap) / team.Count), ch = cw * 1.45f;
+        var team = Hero.Team.FindAll(h => h); if (team.Count == 0) return; const float Top = 46, Gap = 16; float cw = Mathf.Min(270, (lw - (team.Count - 1) * Gap) / team.Count), ch = cw * 1.45f;
         for (int i = 0; i < team.Count; i++)
         {
             var h = team[i]; var c = At(pauseAt, i * (cw + Gap), Top, cw, ch); var deep = new Color(.045f, .02f, .035f); float share = Mathf.Clamp01(h.Health / h.maxHealth); string word = h.half == Hero.Half.Mor ? "Mor" : h.half == Hero.Half.Eva ? "Eva" : h.Kit.hero;

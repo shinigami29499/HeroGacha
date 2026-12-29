@@ -132,8 +132,9 @@ public partial class Hud
         if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen]; int fight = chosen;
         var all = Hall("Ready", out var root); screens["ready"] = root; Header(all, "readyback", Said("fight.first", Numbered(fight)), () => Open("chapter"));
         const float panelW = 780, gap = 26, top = Finger + 40; float high = PageH - top - 40, from = PageW - 40 - panelW;
-        var team = Progress.Fielded(); float room = from - 40 - gap, w = Mathf.Min(420, (room - (Amounts.Team.Length - 1) * gap) / Amounts.Team.Length), start = 40 + (room - Amounts.Team.Length * w - (Amounts.Team.Length - 1) * gap) / 2;
-        for (int i = 0; i < Amounts.Team.Length; i++)
+        var team = Trial.Of(fight).alone ? new[] { Job.Warrior } : Progress.Fielded(); int places_ = Trial.Of(fight).alone ? 1 : Amounts.Team.Length;          // only who fights: Lin alone where she fights alone (owner, 30 December 2026)
+        float room = from - 40 - gap, w = Mathf.Min(places_ == 1 ? 640 : 420, (room - (places_ - 1) * gap) / places_), start = 40 + (room - places_ * w - (places_ - 1) * gap) / 2;
+        for (int i = 0; i < places_; i++)
         {
             var card = At(all, start + i * (w + gap), top, w, high); Flat(card, A(Ink, .10f)).Round(20);
             if (i < team.Length)
