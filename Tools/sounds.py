@@ -41,7 +41,8 @@ def phone(x):
 # What each finished sound gets so that it is heard clearly: dB around 320 Hz (the mud), dB around 3500 Hz (the edge), dB above 7000 Hz (the air), dB below 130 Hz.
 BLOW, AIR, WARM, SWEET, PLAIN, HUGE, STRING = (-5, 4, 3, -2), (-3, 2, 3, -2), (-6, 3, 4, 0), (-3, 2, 6, 0), (-3, 2, 2, 0), (-6, 9, 8, -5), (-10, 6, 4, -3)
 SOFT = (-3, -8, -10, 0)          # a sound that is heard again and again and should never sting
-ATTACK = {"CelestiaHeal": .09}          # seconds in which it comes up
+ATTACK = {"CelestiaHeal": .12}          # seconds in which it comes up
+ECHO = {"CelestiaHeal": .35}          # seconds in which the air around it fades to a third
 TONE = {**{s: STRING for s in ("MorShot", "MorMark", "MorVolley")}, "CelestiaHeal": SOFT, **{s: BLOW for s in BLOWS | {"LinCounter", "LinLeap", "GiantFalls", "FoeFalls", "CrushRise"}}, **{s: AIR for s in ("Evade", "DomeRise", "LielleDash", "FoeShot", "EvaDash", "MorAway", "MorVeil", "WolfSmoke", "AngelCone")},
         **{s: WARM for s in ("CelestiaCall", "CelestiaSanctuary", "LielleGone", "AngelHeaven", "AngelLeap", "WolfForm")}, **{s: SWEET for s in ("CelestiaReturn", "Victory", "Defeat", "Reward", "LevelUp", "Joined", "DrawWait", "DrawGather", "DrawCommon", "DrawRare", "DrawGreat", "DrawCard")}, **{s: HUGE for s in ("CrushLands", "LinSlam", "GiantFalls", "GiantHit", "FoeFalls")}}
 
@@ -136,6 +137,9 @@ def make(job):
     mix -= mix.mean(); heard = np.nonzero(np.abs(mix) > np.abs(mix).max() * .004)[0]; mix = mix[max(0, heard[0] - 32):heard[-1] + 1]
     if sound in BLOWS:
         e = np.sqrt(np.convolve(mix * mix, np.ones(160) / 160, "same")); mix = mix[max(0, int(np.argmax(e > .7 * e.max())) - 320):]
+    if sound in ECHO:
+        size = int(3 * ECHO[sound] * RATE); air = np.random.default_rng(int(name[-1])).standard_normal(size) * np.exp(-np.arange(size) / (ECHO[sound] * RATE)); air[:int(.02 * RATE)] = 0; air /= np.sqrt((air * air).sum())
+        k = len(mix) + size; end = min(k, int(most * RATE)); mix = np.pad(mix, (0, k - len(mix))) + .35 * np.fft.irfft(np.fft.rfft(mix, k) * np.fft.rfft(air, k), k); mix = mix[:end]
     mix = tone(mix, TONE.get(sound, PLAIN)); mix /= np.abs(mix).max()
     if loud(phone(mix)) < loud(mix) - 3:          # a deep blow gets overtones of its lowest part only, so that a phone can play it and the rest stays clean
         f = np.fft.rfftfreq(len(mix), 1 / RATE); low = np.fft.irfft(np.fft.rfft(mix) / (1 + (f / 180) ** 4), len(mix)); over = np.tanh(3.5 * low / max(np.abs(low).max(), 1e-9))

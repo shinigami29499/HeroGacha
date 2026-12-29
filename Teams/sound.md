@@ -77,6 +77,13 @@ Clip: `D:/AnimeArt/HeroGacha/listen/celestia-heal-old-then-new-2026-12-29.mp4`
 (also on the Drive). Not heard in the game. For `ASSETS.md` (release lead): this
 effect now uses the VSCO 2 CE and VCSL instruments too.
 
+**Second try, the same night** (owner: "can u remove the eh eh sound at 15s. the
+sound not very holy"). The bowed pad and the backwards harp are out: they rose
+again and again in the first half second. Now it is one quiet chord of hand
+chimes with a low harp under it and a short echo, all at once, rising in .12 s;
+this replaces the description above. No rise after .2 s by measurement, and
+nothing left at 2-5 kHz. Clip: `listen/celestia-heal-holy-2026-12-29.mp4`.
+
 **Where everything is**
 
 | What | Where | State |
