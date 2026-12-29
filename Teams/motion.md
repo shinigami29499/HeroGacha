@@ -3,7 +3,13 @@
 Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in WORKING.md).
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
-- **Held by:** nobody. The Motion lead stopped on 29 December 2026, evening, because the owner moves from Orca to Claude ("time to swap to claude. wrap ur work all now"). The next Motion lead goes on from here. Everything is committed and pushed; this note is newest on `claude/evamor-2-moves`.
+- **Held by:** Claude Motion lead, local_83e1522b-ec75-407a-ab66-bc3d131a76dc, since 29 December 2026, 21:40, from the Copilot Motion lead (`hand4-fsocp-motion-lead`), on `claude/motion-lead-5-a86726`.
+- **Current handover (29 December 2026, Claude):** the robe in a fall is finished and checked in the simulator. While her body tumbles or lies, the robe is laid in rings round her legs (`Cloth.FitFallenRobe`), goes over to that in .08 s and back in .25 s, and stays above the floor. `run.sh skirt <celeste.bin> who=healer`, 60 a second: worst leg through the robe 12.0 cm before, 2.8 cm now; corners outside 1.53 before, 0.10 now; 0 of 20 wrong. At 30 a second 2.4 cm; at 120, thrown away, still up to 11.6 cm for a moment while she gets up (12 cm before). `cape`, `staff`, `robe` clean; `sleeve` "(slammed), left" still 25.6 cm (limit 24.4), older. Not seen in Unity. Look there at: knocked down, thrown up, thrown away and her defeat. Lying, the robe reads smoother and rounder than before, with fewer folds, and balloons a little while she gets up.
+- **Sisters:** Interface already carries the second Evamor in `a99cd71f`; do not merge the older `claude/evamor-2-moves` over it. The integrated tree passed `spirit own` (94), `spirit spear` (26), `spirit bow` (26), `wolf` (38) and `wolf real` (36). The wolf runs used the simulator's stand-in mesh. No combat timings, reach or stats changed here.
+- **Waiting:** Interface's short Unity turn compiled, but its handover records no visual run. The single live editor is not accessible from this worktree without the release handoff; do not open another editor. `Builds.cs` is in the Evamor integration and still has identical defaults for builds 1 and 2. Model's notes mark the 5.5-head measurements as not final until Lin is built and checked. Apply the confirmed values there, then book a shared visible turn to look at the robe beside Lin and all four Evamor forms.
+- **Now:** Evamor and Celestia's own body are out with 1.27. Skirts lie over a raised knee (`Teams/work/fine-cloth.md`, `claude/fine-cloth`), waiting for a Unity turn. The branch also holds the cloth and hair code for Nashira; her model stays on `claude/motion-nashira`.
+- **Status at closing time (29 December, 06:26). Everything is committed and pushed; this note is newest on `claude/motion-nashira`.**
+
 
 ### Where things stand (closing note, 29 December 2026, evening)
 
@@ -36,6 +42,84 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
   - `claude/motion-nashira`: `claude/motion-127` plus Nashira's model `c67621b7` and her hair, coat and cloak. For later, simulator only.
   - Switches in `claude/stacks`: **Celestia's own body was off** (`Celeste.OwnBody`; on again since 29 December, afternoon); **Lielle's own body on** (`LielleMoves.OwnBody`, fight lead, `74e74767`).
   - Lielle's defeat: seen in Unity on `ec2522ac` and accepted by the design lead, hair included (`work/motion/unity-126/late/lielle-end`). The grey inner side of her hair gets strand lines from the model lead; do not change the fall.
+  - **The one next step:** in the next Unity turn run `unity.sh falls` (`work/motion/unity-126`) on `claude/stacks`, for Lin's defeat and an enemy's, whose legs change too. `Tools/live.sh` has changed there: "build" makes Lielle's body itself, "dress" is only Celestia; check the `lielle` step in `falls` against that first.
+- **Running programs, workers:** none.
+- **Next step:** the Unity turn (queued with the Release lead): the skirts, then Celestia's closed robe in falls, beside Lin and all four Evamor forms. Later: Lielle's head at rest leans up to 4.5 degrees (`OWN=1 straight 0 1 mixed 40`).
+
+- **Test output (29 December, relayed by the coordinator from the owner):** after a Unity turn keep only what the owner needs to see, delete the other frames and films of the turn, and copy no test output to the Drive.
+
+- **Celestia's shot (29 December, late).** Owner: "either u throw spell from hand or the staff. u don't throw both like that". Both hands stay on the staff; it is now drawn back and then swung forward, so its head points at the enemy when the light leaves (`HealerMoves` `draw`, `send`; same timing). The bolt leaves from the `Lantern` bone at the staff head; the light on her hand is the VFX lead's repair (`claude/vfx-celestia` `88dffc26`). Simulator only.
+
+- **Celestia's card body (29 December, late).** From the Model lead: `D:/AnimeArt/HeroGacha/work/handover/celestia-card/Hero.fbx`, scripts on `claude/model-lead-5-df2c8d`, not in `Assets/Celeste` yet. In the simulator it works with the cloth code after one change (`HealerCloth` `Closes` .3 to .52, the wider sleeve closes more on a raised arm): `skirt who=healer` 0 of 20 wrong, `robe` clean on the old and the new body. Drawn: walk, shot, Third Light, push, knockdown, hair moving. Not seen in Unity.
+
+- **To do with the new base (Model lead, 29 December):** the build 2 numbers in `Builds.cs`/`Joints.cs` need Shoulder 1.06 (was .92). It concerns Lin and the sisters, not Celestia. Those numbers are not on this branch; add it where they are, together with the new bodies.
+
+## Handover, 29 December 2026, late evening: start here
+
+Everything is on `claude/motion-lin`, committed and pushed. It holds Motion's `34e86a26`, the Fight lead's `84c69e55` and the angel's poses (`claude/motion-angel`). Game, editor and simulator compile. **Nothing on it has been seen in Unity.**
+
+**Done and checked in the simulator:**
+
+- **Walk and run** (the critique): everybody now leans against the camera's slant while standing, walking and running (`Fighter.Stage`, `HealerFighter.Upright`), so nobody looks as if falling over near the edge of the screen. The hips lean less than the chest, the shoulders and arms swing more (`Runner.cs`). Film for the owner, before and after: `D:/AnimeArt/HeroGacha/work/motion/walk-2026-12-29/walk-before-after.mp4`. The Unquiet were drawn running as well (`run.sh foes <bin> <out> do=run see=game`) and keep their outline.
+- **Lin's fists** (`Fist.cs`): drawn close in the stance, facing both ways. The fingers are closed and no thumb sticks out. Not looked at yet: Attack 1 and victory, and the thumb from below.
+- **The angel's skill "At Your Side"**: `Rallies_` uses the poses "shelter" and "taunt". Barrier and call come at the same moments as before. Drawn facing right and looked at; `spirit "great two"` is ok for spear and bow. For the Fight lead: `ed7f3098` on `claude/motion-angel` is that change alone, on top of `84c69e55`.
+
+**For the Release and Model leads:** Lin's new body (`13aea0ea` on `claude/model-ready`) needs this branch. The remark "not compiled" about it is out of date.
+
+**Open faults in the checks:**
+
+- `guard`: Lin's Attack 2 facing right, the rear fist is .20 beside the middle of the face. `lielle`: "after the ultimate she stays with it", 16 of 18. Both were ok on this branch before `84c69e55` was joined, and both already show on `claude/motion-angel`, which differs from the Fight lead's branch only in the angel's skill. So they came with that merge; the cause has not been looked for.
+- `straight 0 2 mixed`: the chests of the Knight and of the Mage lean 3.2 and 3.3 degrees while standing, limit 3. Before the merge it was Lielle's head with 3.2.
+
+**Next:** judge the films of the shared Unity turn; then the redesign of Lin's motions on her new body, stance first (`bash Logs/film/lin_all.sh` is a scratch script of this worktree: a page of every motion). Celestia waits for her new body.
+
+## For the shared Unity turn (29 December 2026, 23:30)
+
+The Release lead runs one Unity turn for all teams. Our part is this branch: the crushing blow, the victory poses, Fight's end-of-fight hold and camera, Celestia's closed robe in falls, Lin's stance. `98cfce4b` is taken back. Game, editor and simulator code compile. Clean: `blow 3`, `chin`, `straight 0 2 lin`, `guard`, `light 0 8`, `play 0 2 mixed`, `skirt` and `robe` with `celeste.bin`, `staff`. `twins 3 60` and `fights 0 2 mixed` ran to the end. **Correction:** the earlier word that `play` and `light` were clean was wrong. They had been called without their numbers and crashed at once; `run.sh` ends with 0 even then, so look for "Unhandled exception" as well as "WRONG".
+
+Films: `film giant,Crushing blow`; `film won,lost` (new: three seconds of the first round, then one side falls); `film Stand,Attack 1,Attack 2`; `film healer,side,Defeated,Get up,Holy shot`.
+
+Must not go in: `claude/motion-lin` (Lin's fists, not compiled) and Celestia's card bodies. The angel's poses "shelter" and "taunt" are in the code, but nothing asks for them.
+
+## Redesign of every motion (Lin may start, Celestia waits)
+
+**29 December 2026, 23:15.** Celestia is on hold again, her motions, her cloth and her staff clearance: the owner finds "too much cloth affect physic", so Design redraws her outfit and Model rebuilds her. `card4.bin` below is out of date with that. Lin goes ahead.
+
+**Branches.** `claude/motion-lead-5-a86726` at `fb9b561c` is the commit for the Unity turn. Everything new for Lin goes on `claude/motion-lin`.
+
+**Lin's fist** (owner's picture of a thumb sticking out, passed on by the Model lead, `work/handover/owner-face-2026-12-29/9.png`): until now her fingers came from the recordings alone. `Fist.cs` on `claude/motion-lin` closes both hands in code, the thumb across the bent fingers, for Lin only (`Poser.Bare`). Compiled, and drawn in the stance (see the handover above). To check: a close-up of both fists in the stance, Attack 1 and victory, and that no fingertip goes through the palm.
+
+**Celestia's short dress** (coming from the Model lead: one `Cloth_Skirt` ring of 10 chains with 4 bones, no cape, sleeve or tassel bones). The game knew her body by its cape bones; without them she would have lost the staff grip and her own moves. On `claude/motion-lin` it now goes by the bone `Staff`, and her free hand gathers a robe only where there is one. This has to go into the game together with that body. Compiled.
+
+**The critique of the walk** (another model's words, shared by the owner, passed on by the coordinator on 29 December 2026; `D:/AnimeArt/HeroGacha/work/motion/critique-2026-12-29/unquiet-walk.png`). It is advice, not an order.
+
+- **Whose walk it is:** the picture shows the plain body of the playground (`Assets/Base`; smooth egg-shaped head, no cap, no light), not an Unquiet. That body moves as Lin does (`Playground.EnterPlain`). So the points are taken up first in Lin's walk and run (`Runner.cs`). The enemies run through the same `Runner`, so they are drawn before and after as well.
+- **From the code, not yet seen in frames:** pelvis and chest lean the same way by almost the same angle (walk 2 to 7 degrees, run 4 to 10, and the recording adds to it), so the trunk is one stiff board and the bend sits in the hip. In the run the front foot comes down only a little ahead of the hips. In a walk hips and shoulders turn against each other by only 6 and 5 degrees. At the edge of the picture the camera adds up to 17 degrees of lean outwards, which `HealerFighter.Upright` takes back for Celestia only.
+- **To try, after a look at the frames:** less lean in the pelvis and the rest spread up the spine; hips a little further back over the feet; more counter-turn of the shoulders; arms that hang loosely and swing further, away from the sides; the correction against the camera for everybody who walks or runs. It stays a forward run, without a tilt to the left or right.
+- **Left as they are:** proportions, thin neck, smooth joints (coordinator). The owner gets a before and after.
+
+**The angel's new skill** (Fight lead, `7f4d7dfe` on `claude/fight-lead-5-cd9f04`, `Rallies_`): two poses are drafted in `EvamorMoves.cs`, "shelter" and "taunt". Nothing asks for them yet. Not compiled and not drawn. The skill is called "At Your Side". Agreed with the Fight lead (`40a0bd02`, `RallyDraws` .40 s): once the poses are checked, this team changes `Rallies_` in `HeroForms.cs` itself: "shelter" in place of "heaven", hold .12 s, `Signs__("taunt", .28f, .20f, .30f, transform.position)`, and .28 s later the existing `Acts("taunt")` and the draw. `Over_` comes after the taunt has recovered only if the pose would be cut off, and no later than needed, because nothing can hurt her until then.
+
+**29 December 2026, 23:05.** The coordinator says the owner approved the new models of Lin and Celestia, so the redesign starts for these two, Lin first. The other heroes wait for their models. State:
+
+- The new sizes stand in `Builds.cs` as build 2 (from `FORM = 2` in the Model lead's `Tools/hero_base.py`). No body in `Assets` uses them yet.
+- Lin's approved body for the simulator: `D:/AnimeArt/HeroGacha/work/lin-model/form/turn-20261229-221420-WvoXjT/out`, turned into `Logs/film/lin2.bin`. Celestia's: `2e764153` on `claude/model-lead-5-df2c8d`, turned into `Logs/film/card4.bin`; a later one with the same sizes ships.
+- Next: when `heavy.lock` is free, first compile and check the commit for the Unity turn, then run `bash Logs/film/lin_all.sh <lin2.bin> <folder> 2` for a page of every motion she has, judge them, and pose them anew. The redesign goes on a branch of its own, apart from the commit for the Unity turn.
+
+
+Owner, 29 December 2026, relayed by the coordinator: "i think ur model and motion of the unquiet is very good. So i will let u decide the motion from now on. after model confirm please redesign current motion (all) as u see fit. no limit". **Start only when the coordinator says the owner has confirmed the models.** Fixed: the hit moments and reach of the fight rules; no body leans left or right; no chevron shapes; the fight camera decides what reads.
+
+**The mark, the Unquiet** (`Unquiet.cs`): each body has one stance of its own that reads by its outline, the arms hang where they leave the light free, a missing arm never strikes, and there are few poses, each clean. The same for every hero: one outline per hero, told apart at fight size without colour.
+
+**Order of work** (one hero at a time, each with simulator film, checks and a Unity turn):
+
+1. **Lin** (hot, forward, never still). Motions: stance and bounce, walk, run, Attack 1, Attack 2, dash, flying knee, threat, block and its three answers, dome, evade and counters, light hit, victory, defeat, Dragon Flame and the other skills. Change: stance judged again on the new body; bigger wind-up and follow-through in the hips for every punch and kick; her own flinch, block and victory in place of the shared ones.
+2. **Celestia** (upright, soft, hopeful). Motions: stand, walk, shot, push, heal, Third Light, Sanctuary, Vow, Return to Light, stun, victory, defeat, getting up. Change: each of the four spells gets its own gathering gesture with the staff (now they share `gather` and `lift`); victory and defeat of her own; getting up by planting the staff.
+3. **Lielle** (narrow, still, sudden). Motions: stance, walk, run, dash, two thrusts, lunge, slash, skill, ultimate, evade, hit, stagger, victory, defeat. Change: longer stillness before the thrust and a quicker blade; her own hit and stagger (common ones now); the lunge turned so that we do not see only her back facing right.
+4. **Evamor** (two that move as one). Motions: stances, walk, run, Eva's sword and shield, Mor's bow, the calls, one alone, the other coming back, hit, thrown, victory. Change: each sister's rhythm set off from the other's; plain poses, skirts kept down, no low camera.
+5. **Shared reactions and falls** (all heroes and the field): hit, crushing blow, push, pull, slam, throw, launch, stun, lying, getting up. Change: weight and order (head first, then chest, then arms), and no body lying above the floor (6 to 8 cm now).
+6. **The Unquiet** stay the mark; touched only where a hero's new reaction needs an answer. The soldiers are parked (owner).
+
   - Never done: in a Unity turn run `unity.sh falls` (`work/motion/unity-126`) on `claude/stacks`, for Lin's defeat and an enemy's, whose legs change too. `Tools/live.sh` has changed there: "build" makes Lielle's body itself, "dress" is only Celestia; check the `lielle` step in `falls` against that first.
 - **Running programs, workers:** none. No lock and no Unity turn is held.
 
@@ -161,6 +245,8 @@ Plan only. Nothing is built before the coordinator says so. From `Teams/confirme
 
 ## Job 4: Lin's boxing stance, for 1.25.1
 
+- **29 December, evening (Claude).** Owner, with a fight picture: "this look weird as f" (`D:/AnimeArt/HeroGacha/work/lin-model/owner-weird-2026-12-29.png`). Her stance was part of it: the front arm stuck out straight and the feet stood wide apart in depth, which from the game camera reads as a lifted leg. Changed `Boxer` and `BoxerLow`: front elbow bent, fist closer and higher, feet closer, a little taller; stance B and the rear fist beside the chin stay. `chin`, `straight`, `guard`, `linc`, `dodge`, `light`, `play` clean; punches and kicks drawn. Before and after: `D:/AnimeArt/HeroGacha/work/motion/lin-stance-weird-2026-12-29/before-after.png`. The change is moderate; head and body shape are the Model lead's. Not seen in Unity.
+
 Owner, 29 December 2026, with a picture: "bad posture. triangle hand better. bad boxing pose." and "please go watch some miketyson, muhamed alii pose".
 
 - **Built:** stance B, after Ali ("i would pick ally"). Tall, front hand long, rear fist beside the chin, back straight, a light bounce from foot to foot. Stance C (the triangle, `7f2d9ce1`) was built before the owner chose and is replaced.
@@ -254,3 +340,15 @@ Her switch stays off until this is good (coordinator; the film stays for the own
 4. Still open there: knees bent up to 26 degrees in single pictures at rest; `sleeve` just over the limit in "(slammed), left" (25.6 cm, limit 24.4) and "Third Light, left" (11.2, limit 10.9).
 
 Known already: straighter knees alone hardly change the picture, the lean against the camera (`HealerFighter.Upright`) changed most. A straighter `gather` pose puts the staff into her body in Third Light.
+
+## The crushing blow (29 December, owner: "the giant monster slam feel no power")
+
+Done and checked in the simulator, not seen in Unity yet. `Poses.Slam` in `Poses.cs`, with a one line hook in `Fighter.Throw`, a stretch as it rises and a squash at the hit. The hit lands at the same moment as before (`blow`: ok). Over the wind-up: a sink to gather, a slow heave, down into the legs, a leap of about 35 cm for the giant, a dead stop at the top, then the fall in 0.22 s (it was 0.7 s). At the hit it stays low and then pushes itself up slowly. It applies to every enemy that uses the crushing blow.
+
+The impact (short stop, camera, crater, cracks, stones, dust) is the VFX lead's commit `47c7597d` on `claude/vfx-slam`, on the same beat.
+
+## Victory poses (29 December, owner: "have victory pose for each char and monster diff")
+
+Done and checked in the simulator, not seen in Unity yet. Lin sets both fists against each other before her chest (`Poses.Salute`); Lielle, Celestia, Eva and Mor keep the ones they had. The enemies are in `Poses.Gloat`: the fighter flings both blades up, the shield bearer knocks on its shield, the caster sways with spread arms, the giant beats its chest, the Eldest raises its one arm, the Lantern Eater leans back and holds the lights in its belly. The soldiers are in no fight yet and have none; without a case of their own they would do what the fighter does. Time and camera at the end of a fight are the Fight lead's `c19a6896`.
+
+Films: `D:/AnimeArt/HeroGacha/work/motion/slam-and-victory-2026-12-29`. An enemy is drawn in the simulator with `run.sh foes` (`Tools/sim/Foes.cs`); its model comes from `mesh.py` and `Assets/Unquiet/<kind>`.

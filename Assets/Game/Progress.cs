@@ -206,12 +206,19 @@ public static partial class Progress
     /// If it cannot be saved the player keeps it, and it is written with the next change.</summary>
     internal static List<Reward> RoundCleared(int chapter, int round, bool last)
     {
-        Today(); bool giant = round % Amounts.GiantEvery == 0;
-        int prize = chapter * 1000 + round;          // one giant of one fight
-        bool first = giant && !Listed("won", chapter) && !Listed("prizes", prize); var got = new List<Reward> { new(Reward.Of.Coins, Amounts.RoundCoins + (first ? Amounts.FirstCoins * chapter : 0)) }; if (giant) got.Add(new(Reward.Of.Books, first ? Amounts.GiantFirst : Amounts.GiantBooks));
-        if (first) { got.Add(new(Reward.Of.Gems, Amounts.GiantGems)); List_(doc, "prizes").Add((long)prize); }
+        Today(); var got = Pays(chapter, round, out bool giant, out bool first);
+        if (first) List_(doc, "prizes").Add((long)Prize(chapter, round));
         Give(got); Count("rounds"); if (giant) Count("giants"); if (last && !Listed("won", chapter)) List_(doc, "won").Add((long)chapter); Keep(); return got;
     }
+
+    static int Prize(int chapter, int round) => chapter * 1000 + round;          // one giant of one fight
+    static List<Reward> Pays(int chapter, int round, out bool giant, out bool first)
+    {
+        giant = round % Amounts.GiantEvery == 0; first = giant && !Listed("won", chapter) && !Listed("prizes", Prize(chapter, round));
+        var got = new List<Reward> { new(Reward.Of.Coins, Amounts.RoundCoins + (first ? Amounts.FirstCoins * chapter : 0)) }; if (giant) got.Add(new(Reward.Of.Books, first ? Amounts.GiantFirst : Amounts.GiantBooks)); if (first) got.Add(new(Reward.Of.Gems, Amounts.GiantGems)); return got;
+    }
+    /// <summary>What all rounds of this fight would give if it were won now, in the order of Reward.Of. Gives nothing.</summary>
+    public static int[] Ahead(int chapter) { Load(); var sum = new int[4]; for (int n = 1; n <= StoryRun.Rounds(chapter); n++) foreach (var r in Pays(chapter, n, out _, out _)) sum[(int)r.what] += r.amount; return sum; }
 
     // Changing.
     static void Give(IReadOnlyList<Reward> rewards) { foreach (var r in rewards) doc[money[(int)r.what]] = (long)Sum(Int(doc, money[(int)r.what]), r.amount); }

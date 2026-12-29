@@ -29,7 +29,7 @@ public static class Release
         EditorApplication.Exit(good ? 0 : 1);
     }
 
-    /// <summary>For the command line: the same game for Windows, in a folder that is handed on as a zip. It holds no address for updates, so it never asks for a newer version.</summary>
+    /// <summary>For the command line: the same game for Windows, in a folder that is handed on as a zip. Like the phone it asks for newer versions, at the address written beside it.</summary>
     public static void Windows()
     {
         answer = WindowsAnswer; bool good = false;
@@ -58,6 +58,10 @@ public static class Release
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = Exe, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.CompressWithLz4HC });
             if (report.summary.result != BuildResult.Succeeded) return Tell($"failed: {report.summary.result}, {report.summary.totalErrors} errors, see the log");
             List(report, WindowsContents); bad = File.ReadAllLines(WindowsContents).Where(l => Never.Any(n => l.Contains("KB  " + n))).ToArray(); if (bad.Length > 0) return Tell("failed: must not be in the game: " + string.Join(", ", bad));
+            // The address of the updates and the number of this build, for Updates.cs. It lies only in the built folder, never in the repository.
+            string link = File.Exists(Link) ? File.ReadAllText(Link).Trim() : "";
+            if (link.StartsWith("https://")) { Directory.CreateDirectory(Windows64 + "/Afterquiet_Data/StreamingAssets"); File.WriteAllText(Windows64 + "/Afterquiet_Data/StreamingAssets/update.txt", link + "\n" + build + "\n"); }
+            else Debug.LogWarning("No address for updates in " + Link + ": this build never asks for a newer one.");
             return Tell($"ok {build} {name} {report.summary.totalTime.TotalSeconds:0}s");
         }
         finally

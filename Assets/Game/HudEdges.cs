@@ -16,7 +16,7 @@ public partial class Hud
     public static string Faults(bool back)
     {
         var h = one; float k = Screen.height / PageH; var root = h.open == "" ? h.fight : h.Root(h.open); if (!root) return " no page;"; string bad = ""; int seen = 0;
-        foreach (var (name, r) in h.backs) { if (!r || !r.gameObject.activeInHierarchy || !r.IsChildOf(root)) continue; seen++; var a = OnGlass(r, r.rect); if (Mathf.Abs(a.xMin / k - EdgeL) > 1 || Mathf.Abs((Screen.height - a.yMax) / k - EdgeT) > 1 || Mathf.Abs(a.width / k - 128) > 1 || Mathf.Abs(a.height / k - 72) > 1) bad += $" {name} at {a.xMin / k:0}, {(Screen.height - a.yMax) / k:0}, {a.width / k:0} x {a.height / k:0};"; }
+        foreach (var (name, r) in h.backs) { if (!r || !r.gameObject.activeInHierarchy || !r.IsChildOf(root)) continue; seen++; var a = OnGlass(r, r.rect); if (Mathf.Abs(a.xMin / k - EdgeL) > 1 || Mathf.Abs((Screen.height - a.yMax) / k - EdgeT) > 1 || Mathf.Abs(a.width / k - 128) > 1 || Mathf.Abs(a.height / k - 80) > 1) bad += $" {name} at {a.xMin / k:0}, {(Screen.height - a.yMax) / k:0}, {a.width / k:0} x {a.height / k:0};"; }
         if (back != seen > 0) bad += back ? " no Back;" : " a Back that does not belong here;";
         var inside = Rect.MinMaxRect(EdgeL - 1, EdgeB - 1, Screen.width / k - EdgeR + 1, PageH - EdgeT + 1); var said = new HashSet<string>();
         foreach (var g in root.GetComponentsInChildren<Graphic>())
@@ -65,7 +65,7 @@ public partial class Hud
         {
             Hole = hole ? new Rect(Screen.width * .045f, Screen.height * .025f, Screen.width * .955f, Screen.height * .975f) : null; Fitted(one.fight); one.homeBuilt = default; one.built = default; one.framed = default; one.settingsBuilt = null; one.Forget("legend", ref one.legend); one.helpBuilt = default; one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); one.tales.Clear();
             foreach (string page in new[] { "title", "home" }) { Open(page); yield return One(page, false); }
-            foreach (string page in new[] { "chapters", "chapter", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "help", "heroes" }) { if (page == "chapter") one.chosen = 0; Open(page); yield return One(page); if (page != "settings") continue; for (int g = 1; g < 3; g++) { touch("setgroup" + g); yield return One("settings-" + g); } touch("setgroup0"); }
+            foreach (string page in new[] { "chapters", "chapter", "ready", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "help", "heroes" }) { if (page == "chapter") one.chosen = 0; Open(page); yield return One(page); if (page != "settings") continue; for (int g = 1; g < 3; g++) { touch("setgroup" + g); yield return One("settings-" + g); } touch("setgroup0"); }
             foreach (var job in Heroes) { one.inStory = false; Turn(job); yield return One("hero-" + Kit.Of(job).hero); if (hole) continue; one.inStory = true; Open("hero"); yield return One("hero-" + Kit.Of(job).hero + "-story"); one.inStory = false; }
             Turn(Heroes[0]); yield return Calm(); touch("heroskill1"); yield return One("hero-note"); Open("skill"); yield return One("skill"); Open("raise"); yield return One("raise"); ShowCard("Lin", "lin"); yield return One("card");
             Open("recruit"); one.NoteOver("chances"); yield return One("recruit-chances"); one.NoteOver("past"); yield return One("recruit-past"); one.NoteOver("");

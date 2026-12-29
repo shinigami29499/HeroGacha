@@ -123,10 +123,10 @@ Shader "Game/Area"
                 a = (a * (1.0 - thin) + (.30 - .10 * thin) * exp(-max(in_, 0.0) * 6.5) * (.7 + .6 * n)) * smoothstep(-.03, .035, in_) * faint; half3 c = kind < .5 ? lerp(ground, half3(1.10, .10, .015), deep * .8) : lerp(ground, half3(1.05, .34, .05), aim * deep * step(.5, sign) * step(sign, 1.5)); half4 o = half4(c * a, a);
 
                 // The edge. Its outer rim is the reach. body: metres from the rim inwards to the middle of the line, less half its width.
-                // body: metres to the middle of the line; fade: over how many metres it fades, to both sides.
-                float body, bed = 0.0, fade, uneven = (n - .5) * .022 + (grain - .5) * .012, inn = in_ + uneven;
+                // body: metres to the middle of the line; fade: over how many metres it fades, to both sides. It lies .022 further in, so that what fades outwards ends at the reach and promises no more than the rule.
+                float body, bed = 0.0, fade, uneven = (n - .5) * .022 + (grain - .5) * .012, inn = in_ + uneven - .022;
                 if (kind < .5 || aim > .5) { float swell = .5 + .5 * cos(on * 2.0944); body = abs(inn - .040) - .002 - .014 * swell * swell; fade = .072; }
-                else if (kind < 1.5) { float2 e = float2(max(dash * .52 - .135, 0.0), inn - .066); body = min(length(e) - .036, abs(inn - .020) + .012); fade = .044; bed = smoothstep(.19, .07, in_) * smoothstep(-.035, .02, in_) * .72; }          // the dashes lie on a dark band: seen without any colour
+                else if (kind < 1.5) { float2 e = float2(max(dash * .52 - .135, 0.0), inn - .066); body = min(length(e) - .036, abs(inn - .020) + .012); fade = .044; bed = smoothstep(.19, .07, in_) * smoothstep(-.015, .035, in_) * .72; }          // the dashes lie on a dark band: seen without any colour
                 else { float2 e = float2(dash * .52, inn - .088); body = min(min(abs(inn - .032) - .002, abs(inn - .160) + .010), length(e) - .014); fade = .048; }
                 fade += px * .5; float line_ = smoothstep(fade, -fade * .35, body); line_ *= .86 + .28 * grain; float dark = smoothstep(fade + .05, .0, body) * (1.0 - saturate(line_)) * .26;
                 line_ = saturate(line_) * faint; float lit = (.90 + .22 * pulse); dark = max(dark, bed * (1.0 - line_)); o = o * (1.0 - dark) + half4(ink, 1) * dark; o = o * (1.0 - line_ * .94) + half4(edge * lit, 1) * line_ * .94;

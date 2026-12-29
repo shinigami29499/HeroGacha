@@ -109,7 +109,7 @@ A button says what it does in one or two words. A line about a problem says what
 
 ## Attack stacks and defense stacks (from 1.26)
 
-Owner, 29 December 2026: a skill gives stacks, each worth 1%, and no longer a percentage. All texts: `STACKS_WORDS.md`. Texts of 1.24 and 1.25 stay in percent.
+Owner, 29 December 2026: a skill gives stacks, each worth 10% with at most 10 of a kind, and no longer a percentage. All texts: `STACKS_WORDS.md`. Texts of 1.24 and 1.25 stay in percent.
 
 1. Two kinds, each with a sign: "+30 defense stacks", "-15 attack stacks". No percent sign behind them, and no "gain", "apply" or "give". One of them: "+1 attack stack".
 2. Who gets them stands before, or behind for an enemy: "All heroes: +30 defense stacks for 8 s", "-15 attack stacks on the enemy for 4 s".
@@ -160,7 +160,7 @@ No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame
 | Stands dizzy and cannot act. Stars and a white bar show it. | Unable to act. |
 | Not affected by what the skill names, for example a stun. | Unaffected by the named effect. |
 | Unable to act for 1.6 s. (in an explanation) | Unable to act. |
-| Stacks: every hit adds one, up to 12. (one skill of Lin's) | The same effect, added up. |
+| Stacks: every hit adds one, up to 5. (one skill of Lin's) | The same effect, added up. |
 | Burns for 6 s, 2 health a second. | 1 burn level: 2 damage/sec for 6 s. |
 | Heals 20 health in 4 s. | Heals 5 health/sec for 4 s. |
 | Enemies around the impact take 34 damage. They are stunned for 2.4 s. | 34 damage to enemies around the impact. Stuns for 2.4 s. |

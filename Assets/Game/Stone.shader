@@ -60,7 +60,7 @@ Shader "Game/Stone"
                 int kind = round(i.size.w); half3 base = i.c.rgb * (1 + s * (kind == 6 ? .2 : .55)), glow = Surface(kind, i.uv, i.size.xy, s, base);
                 float turn = dot(n, _Sun.xyz) - .06 + s * .45, soft = fwidth(turn) + .16;
                 half lit = smoothstep(-soft, soft, turn), high = smoothstep(.62, .62 + soft, turn);
-                half snow = Cover(i.w, n.y); base = lerp(base, half3(.56, .63, .74), snow * .92) * lerp(1, .80, _Air.y); float open = Open(i.w);
+                half snow = Cover(i.w, n.y); base = lerp(base, half3(.56, .63, .74), snow * .92) * lerp(1, .80, _Air.y); float open = Open(i.w) * Shade(i.w + n * .03);
                 half3 o = base * (_SkyTone.rgb * lerp(.62, .92, n.y * .5 + .5) + _SunTone.rgb * open * (lit * 1.05 + high * .30) + half3(.18, .22, .42) * _Air.w);           // the sky lights everything, the sun only what looks to it
                 float2 e = min(i.uv, i.size.xy - i.uv); float side = min(e.x, e.y);
                 if (kind == 0 || kind == 3) o = lerp(o, base * 1.45 + .03, step(side, .014 + s * .045) * (.08 + .25 * lit * open));
@@ -70,6 +70,18 @@ Shader "Game/Stone"
                 o = lerp(i.c.rgb * 2.2, o, i.c.a) + glow;
                 return half4(Air(o, i.w), 1);
             }
+            ENDHLSL
+        }
+        Pass
+        {
+            // What the sun sees of it, for the real shadows of the upper levels (Quality).
+            Tags { "LightMode"="ShadowCaster" }
+            ColorMask 0 Cull Off
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            float4 vert(A i) : SV_POSITION { return TransformWorldToHClip(Place(i)); }
+            half4 frag() : SV_Target { return 0; }
             ENDHLSL
         }
         Pass

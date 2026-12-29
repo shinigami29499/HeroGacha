@@ -8,8 +8,8 @@ public partial class Hud
 {
     RectTransform settings; string settingsBuilt; RectTransform settingsBack; Action settingsShow; int settingsAt;          // settingsAt: the group that is open
 
-    /// <summary>The row of the graphics levels is shown. Off until the levels of the VFX lead (claude/vfx-graphics) are in the game: without them a choice would do nothing.</summary>
-    public static readonly bool Levels = false;
+    /// <summary>The row of the graphics levels (Quality) is shown.</summary>
+    public static readonly bool Levels = true;
 
     void Settings()
     {
@@ -37,7 +37,7 @@ public partial class Hud
         {
             int me = ++group; on = At(all, left, Top, W, 0); pages_.Add(on); y = 0; var mine = on; var paper = Flat(At(on, 0, 0, W, 10), A(Color.white, .92f)).Round(30); var shadow = Flat(At(on, 0, 8, W, 10), new Color(.1f, .1f, .18f, .2f)).Round(30).Soft(28); shadow.transform.SetAsFirstSibling();
             var r = At(all, 40, Top + me * (Finger + Between_), GroupW, Finger); places["setgroup" + me] = r; var plate = Flat(At(r, 0, 12, GroupW, Finger - 24), Ink).Round(26); var name = Word(At(r, 40, 0, GroupW - 60, Finger), Said("set.group." + me), 38, Ink, TextAnchor.MiddleLeft, true, false); var mark = Flat(At(r, 0, 44, 8, Finger - 88), Fire).Capsule(4);
-            shows.Add(() => { bool open_ = settingsAt == me; plate.enabled = mark.enabled = open_; name.color = open_ ? Color.white : Ink; mine.gameObject.SetActive(open_); float high = 0; foreach (Transform t in mine) if (t.name == "Row") high += Row; paper.rectTransform.sizeDelta = shadow.rectTransform.sizeDelta = new Vector2(W, high); });
+            shows.Add(() => { bool open_ = settingsAt == me; plate.enabled = mark.enabled = open_; name.color = open_ ? Color.white : Ink; mine.gameObject.SetActive(open_); float high = 0; foreach (Transform t in mine) if (t.name == "Row") high += Row; paper.rectTransform.sizeDelta = shadow.rectTransform.sizeDelta = new Vector2(W, Mathf.Max(high, 1080 - Top - 40)); });          // the panel fills the page (owner: "ui screen is filled")
             OnTap(Flat(At(r, 0, 0, GroupW, Finger), Clear), () => { if (settingsAt == me) return; settingsAt = me; settingsShow(); foreach (Transform t in mine) if (t.name == "Row") Come((RectTransform)t, new Vector2(0, -14), .03f * t.GetSiblingIndex()); });
         }
         // One line of the panel with its name, and a second, quiet one under it if there is more to say.

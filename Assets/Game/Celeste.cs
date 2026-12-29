@@ -14,7 +14,7 @@ public class Celeste
     /// The size of Lin's dome (owner, 28 December 2026: "put it same size with lin dom"): the ring as hers, the reach as the blast of her dome. An enemy who strikes stands about 1.1 m away, so a push only as wide as the ring would reach nobody.</summary>
     public const float SanctuaryRest = 10, SanctuaryTime = 5, SanctuaryWide = Sizes.Small, SanctuaryTouch = .87f, SanctuaryPush = Away, SanctuaryStun = Defence.Held;
     /// <summary>Whom the petals cover: stacks of defense. Blows land, but push nobody back and throw nobody down (owner, 27 December 2026: "50% less"). Burn and bleed are not blows and keep their full strength.</summary>
-    public const int SanctuaryStacks = 50;
+    public const int SanctuaryStacks = 5;
     /// <summary>When she uses it by herself (owner): an ally below this share of the health; ready but unused for so many seconds; at once when an enemy is at her by hand. Reach: so far away the ally may stand whom it protects besides her (metres). Near: an enemy so close is a danger (metres).</summary>
     public const float SanctuaryHurt = .8f, SanctuaryIdle = 2, SanctuaryReach = 8, SanctuaryNear = Sizes.Medium;
     /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
@@ -29,7 +29,7 @@ public class Celeste
     /// Then, for both: the barrier of light (part of the full health it takes, and its seconds; the seconds are ours), and the white light: seconds, part of the full health won each second, seconds from one bit of it to the next.</summary>
     public const float Back = .5f, MendLeast = .30f, MendMost = .60f, MendFrom = .5f, LightBarrier = .5f, LightBarrierTime = 5, BlessTime = 5, BlessMend = .05f, Beat = .5f;
     /// <summary>Weaken, laid on an enemy by every attack of hers that lands: stacks of less attack (owner: 15 %), seconds (ours).</summary>
-    public const int WeakenStacks = 15; public const float WeakenTime = 3;
+    public const int WeakenStacks = 2; public const float WeakenTime = 3;
 
     // ---------------------------------------------------------------- her own body, with the staff
 
