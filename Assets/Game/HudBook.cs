@@ -178,15 +178,15 @@ public partial class Hud
 
         // The numbers stand on the panel itself, one like the other, parted by thin lines (owner, 30 December 2026: "can be better"): at the left the three that decide a fight, at the right the four others. Defense is the part of a hit that never arrives.
         static string Part(float v) => (v * 100).ToString("0") + "%";
-        bool sisters = Forms_(Kit.Of(shown)) != null; float StatY = sisters ? 84 : 0, Row_ = sisters ? 56 : 62, Stats_ = 4 * Row_; const float Gap_ = 56; var stats = At(column, 0, StatY, SideW, Stats_);
+        bool sisters = Forms_(Kit.Of(shown)) != null; float StatY = sisters ? 84 : 0, Row_ = sisters ? 56 : 62, Stats_ = 4 * Row_; const float Gap_ = 40; var stats = At(column, 0, StatY, SideW, Stats_);
         (string sign, string name, string text)[] first = { ("health", "Health", (k.health * grown).ToString("0")), ("power", "Attack", Hits(k, grown)), ("knight", "Defense", Part(1 - k.soak)) }, rest = { ("vanish", "Evade", Part(k.evade)), ("guard", "Block", Part(k.block)), ("assassin", "Attack speed", (1 / k.interval).ToString("0.0") + "/sec"), ("step", "Movement speed", Travels(k).ToString("0.0") + " m/sec") };
         for (int side = 0; side < 2; side++)
         {
             var list = side == 0 ? first : rest; float w = (SideW - Gap_) / 2;
             for (int i = 0; i < list.Length; i++)
             {
-                var (sign, what, text) = list[i]; var c = At(stats, side * (w + Gap_), i * Row_, w, Row_); float value = Wide(text, 40), named = w - 46 - value - 18;
-                Sign(At(c, 0, (Row_ - 32) / 2, 32, 32), sign, side == 0 ? e.tone : Dim); Word(At(c, 46, 0, named, Row_), what, (int)Mathf.Min(30, 30 * named / Wide(what, 30)), Dim, TextAnchor.MiddleLeft, dark: false); Word(At(c, w - value - 12, 0, value + 12, Row_), text, 40, White, TextAnchor.MiddleRight, true, false); Flat(At(c, 0, Row_ - 1.5f, w, 1.5f), A(White, .12f));
+                var (sign, what, text) = list[i]; var c = At(stats, side * (w + Gap_), i * Row_, w, Row_); float value = Wide(text, 36), named = w - 42 - value - 12;
+                Sign(At(c, 0, (Row_ - 32) / 2, 32, 32), sign, side == 0 ? e.tone : Dim); Word(At(c, 42, 0, named, Row_), what, (int)Mathf.Min(30, 30 * named / Wide(what, 30)), Dim, TextAnchor.MiddleLeft, dark: false); Word(At(c, w - value - 12, 0, value + 12, Row_), text, 36, White, TextAnchor.MiddleRight, true, false); Flat(At(c, 0, Row_ - 1.5f, w, 1.5f), A(White, .12f));
             }
         }
 
