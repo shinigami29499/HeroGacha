@@ -24,8 +24,8 @@ public static class NashiraMoves
 
     public static readonly Pose
         /// <summary>The stance: the weight on the back leg, one finger raised beside her cheek, the other arm folded under that elbow.</summary>
-        Stance = Folds(One(K(H(-.05f, .955f), -1, 62, -3, 58, P(.42f, .10f, .10f), P(.30f, -1, -.25f), default, default), P(.12f, 1, .06f), P(.45f, 0, .90f))),
-        Low = But(Stance, p => { p.hip = H(-.05f, .945f); p.chest = -1; p.lead += P(0, -.03f, .01f); p.rear += P(0, -.02f, 0); }),
+        Stance = Folds(One(K(H(-.05f, .975f), -2, 62, -4, 58, P(.42f, .10f, .10f), P(.30f, -1, -.25f), default, default, .13f, -.13f), P(.12f, 1, .06f), P(.45f, 0, .90f))),
+        Low = But(Stance, p => { p.hip = H(-.05f, .966f); p.chest = -2; p.lead += P(0, -.03f, .01f); p.rear += P(0, -.02f, 0); }),
         /// <summary>Struck: the shoulders give, the hands fly open. Folded: a blow into the belly, both arms before her. Totters: she catches herself.</summary>
         Struck = K(H(-.13f, .90f), -7, 58, -22, 62, P(.62f, .12f, -.20f), P(0, -1, -.4f), P(.30f, -.40f, .40f), P(-.6f, -.8f, .5f), .28f, -.32f, 8),
         Folded = But(K(H(-.17f, .82f), 14, 56, 34, 54, P(.26f, -.64f, .28f), P(.5f, -.3f, -.7f), P(.50f, -.52f, .05f), P(-.5f, -.4f, .7f), .24f, -.36f, 22), p => p.open = .7f),
@@ -39,7 +39,7 @@ public static class NashiraMoves
         Won = Folds(One(K(H(-.05f, .96f), -2, 72, -4, 74, P(.38f, .13f, .02f), P(.35f, -1, -.25f), default, default, .13f, -.12f, 3), P(.20f, 1, .10f), P(.30f, 0, .95f)));
 
     /// <summary>The other arm lies across her waist, its hand under the leading elbow.</summary>
-    static Pose Folds(Pose p) { p.rear = P(.62f, -.52f, .0f); p.rearElbow = P(-.6f, -.7f, .6f); p.rearFingers = P(.85f, .30f, -.35f); p.rearPalm = P(-.3f, .9f, -.2f); return p; }
+    static Pose Folds(Pose p) { p.rear = P(.56f, -.42f, .04f); p.rearElbow = P(-.6f, -.7f, .6f); p.rearFingers = P(.85f, .30f, -.35f); p.rearPalm = P(-.3f, .9f, -.2f); return p; }
     static Pose Palms(Pose p) { p.leadFingers = P(.25f, .95f, .15f); p.leadPalm = P(1, -.1f, 0); p.rearFingers = P(.25f, .95f, -.25f); p.rearPalm = P(1, -.1f, 0); return p; }
 
     /// <summary>By hand, when somebody will not let go of her: she shoos him off with the flat hand, more bored than angry.</summary>
@@ -73,17 +73,17 @@ public static class NashiraMoves
 
     static readonly Pose
         /// <summary>Attack 1: the finger to the sky. Where it comes down is said by the target (Aimed).</summary>
-        Sky = One(K(H(-.06f, .965f), -3, 60, -7, 62, P(.30f, .93f, .05f), P(.7f, -.1f, -.6f), P(-.22f, -.84f, .30f), P(-.8f, -.3f, .5f), .18f, -.18f, 7), P(.10f, 1, 0), P(.75f, 0, .65f)),
+        Sky = One(K(H(-.06f, .975f), -3, 60, -7, 60, P(.42f, .87f, .05f), P(.7f, -.1f, -.6f), P(.0f, -.82f, .42f), P(-.8f, -.3f, .5f), .18f, -.18f, 7), P(.10f, 1, 0), P(.75f, 0, .65f)),
         /// <summary>Attack 2: the open hand on her far side, past the middle, and on her near side; the chest goes with it.</summary>
-        Far = Flat(K(H(-.05f, .94f), -1, 46, -2, 18, P(.52f, .20f, -.80f), P(0, -1, -.6f), P(-.10f, -.84f, .34f), P(-.8f, -.3f, .5f), .20f, -.20f, 6), P(.55f, .15f, -.80f)),
-        Middle = Flat(K(H(.02f, .92f), 2, 56, 3, 46, P(.97f, .04f, -.08f), P(0, -1, -.3f), P(-.30f, -.80f, .30f), P(-.8f, -.1f, .5f), .26f, -.22f, 12), P(1, .02f, -.05f)),
-        Near = Flat(K(H(.03f, .925f), 1, 70, 2, 86, P(.62f, -.10f, .74f), P(.6f, -.9f, 0), P(-.36f, -.78f, .16f), P(-.8f, 0, .4f), .26f, -.22f, 14), P(.62f, -.10f, .78f)),
+        Far = Flat(K(H(-.05f, .94f), -1, 50, -2, 30, P(.74f, .10f, -.60f), P(0, -1, -.6f), P(-.02f, -.82f, .42f), P(-.8f, -.3f, .5f), .20f, -.20f, 6), P(.76f, .10f, -.62f)),
+        Middle = Flat(K(H(.02f, .92f), 2, 56, 3, 46, P(.97f, .04f, -.08f), P(0, -1, -.3f), P(-.08f, -.80f, .42f), P(-.8f, -.1f, .5f), .26f, -.22f, 12), P(1, .02f, -.05f)),
+        Near = Flat(K(H(.03f, .925f), 1, 70, 2, 86, P(.62f, -.10f, .74f), P(.6f, -.9f, 0), P(-.14f, -.80f, .40f), P(-.8f, 0, .5f), .26f, -.22f, 14), P(.62f, -.10f, .78f)),
         /// <summary>The skill: both hands round a ball before her, one above and one below; then they close.</summary>
-        Holds = Ball(K(H(-.04f, .92f), 2, 52, 4, 46, default, P(.2f, -.2f, -1), default, P(-.5f, -1, .4f), .20f, -.20f, 8), P(.62f, -.16f, .26f), .27f),
-        Closes = Ball(K(H(-.02f, .90f), 5, 52, 10, 46, default, P(.2f, -.4f, -1), default, P(-.5f, -1, .4f), .20f, -.20f, 10), P(.66f, -.18f, .24f), .10f),
+        Holds = Ball(K(H(-.04f, .92f), 2, 52, 4, 46, default, P(.2f, -.2f, -1), default, P(-.5f, -1, .4f), .20f, -.20f, 8), P(.70f, -.12f, .28f), .34f),
+        Closes = Ball(K(H(-.02f, .90f), 5, 52, 10, 46, default, P(.2f, -.4f, -1), default, P(-.5f, -1, .4f), .20f, -.20f, 10), P(.72f, -.16f, .26f), .09f),
         /// <summary>The ultimate: she gathers herself, then one arm straight up, the head back, on her toes.</summary>
         Gathers = One(K(H(-.05f, .87f), 5, 62, 12, 60, P(.34f, -.56f, .26f), P(.2f, -.8f, -.5f), P(.0f, -.86f, .36f), P(-.8f, -.3f, .5f), .20f, -.20f, 8), P(.60f, -.75f, .15f)),
-        Night = But(One(K(H(-.02f, .985f), -5, 64, -14, 66, P(.16f, .98f, -.02f), P(.8f, 0, -.5f), P(-.42f, -.72f, .46f), P(-.8f, 0, .5f), .15f, -.17f, 16), P(.04f, 1, 0), P(.55f, 0, .85f)), p => { p.rearFingers = P(-.35f, -.55f, .75f); p.rearPalm = P(.7f, .1f, .7f); p.leadHeel = 8; }),
+        Night = But(One(K(H(-.02f, .985f), -5, 64, -14, 66, P(.16f, .98f, -.02f), P(.8f, 0, -.5f), P(-.36f, -.50f, .72f), P(-.8f, -.3f, .3f), .15f, -.17f, 16), P(.04f, 1, 0), P(.55f, 0, .85f)), p => { p.rearFingers = P(-.25f, -.20f, .95f); p.rearPalm = P(.6f, .8f, .2f); p.leadHeel = 8; }),
         Flicks = But(Night, p => { p.lead = P(.36f, .88f, .04f); p.leadFingers = P(.62f, .78f, 0); p.chest = -11; p.hip.y = .975f; }),
         /// <summary>The end of it: the arm sinks, the hand closes, the chin goes down.</summary>
         Dawns = But(K(H(-.04f, .93f), 2, 62, 8, 58, P(.40f, -.22f, .22f), P(.1f, -1, -.4f), P(.0f, -.88f, .32f), P(-.8f, -.3f, .5f), .17f, -.16f, 6), p => { p.open = 0; p.leadFingers = P(.35f, .92f, 0); p.leadPalm = P(-.7f, .2f, .7f); });
@@ -99,7 +99,7 @@ public static class NashiraMoves
     /// <summary>Arm and finger one straight line onto the place; to: the way there from her leading shoulder. The chest goes with it.</summary>
     static Pose Aimed(Vector3 to)
     {
-        float round = Mathf.Atan2(to.z, Mathf.Max(.2f, to.x)) * Mathf.Rad2Deg; var p = One(K(H(.03f, .925f), 3, 54 + .3f * round, 5, 44 + .5f * round, to * .985f, P(0, -1, -.35f), P(-.34f, -.78f, .32f), P(-.8f, -.1f, .5f), .27f, -.23f, 14), to); return p;
+        float round = Mathf.Atan2(to.z, Mathf.Max(.2f, to.x)) * Mathf.Rad2Deg; var p = One(K(H(.03f, .925f), 3, 54 + .3f * round, 5, 44 + .5f * round, to * .985f, P(0, -1, -.35f), P(-.12f, -.80f, .42f), P(-.8f, -.1f, .5f), .27f, -.23f, 14), to); return p;
     }
 
     /// <summary>Attack 1, t seconds since it began; to: the way from her leading shoulder to the place, lands: when the star is there.</summary>

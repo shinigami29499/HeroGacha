@@ -416,8 +416,11 @@ public partial class Fighter : MonoBehaviour
     protected virtual float ShelterSpeed => 24;
 
     /// <summary>The pose of a dodge at this moment, its feet already where they stand; null: no dodge. Eyes: degrees the face is turned to us meanwhile.</summary>
-    protected virtual Pose Evading => null; protected virtual float? Eyes => null; /// <summary>Degrees her chin is raised in a move of her own; below 0: lowered.</summary>
-    protected virtual float Chin => 0; protected Pose Posed => pose ?? Poses.Guard;
+    protected virtual Pose Evading => null; protected virtual float? Eyes => null;
+    /// <summary>Degrees her chin is raised in a move of her own; below 0: lowered.</summary>
+    protected virtual float Chin => 0;
+    /// <summary>The blow that runs is a gesture of her own: Evading shows it from beginning to end, over feet that step as in the stance.</summary>
+    protected virtual bool Freely => false; protected Pose Posed => pose ?? Poses.Guard;
 
     /// <summary>Runs, and nothing else moves the body.</summary>
     public bool Runs => hers == null && current == "run" && move == null && !flying && stun <= 0 && Alive;
@@ -447,7 +450,7 @@ public partial class Fighter : MonoBehaviour
     void Stage(Transform hips)
     {
         float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt; own_ = hers != null && Alive && !flying; if (own_) { Glide(dt); return; }
-        var blow = move != null ? Keys(move) : null; Pose goal = null; float speed = 12;
+        var blow = move != null && !Freely ? Keys(move) : null; Pose goal = null; float speed = 12;
         var duck = blow == null && Alive && stun <= 0 ? Evading : null;
         if (blow != null) pose = Throw(blow, out _);
         else if (duck != null) pose = duck;
@@ -469,7 +472,7 @@ public partial class Fighter : MonoBehaviour
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : 15 : 8));
         if (posed <= 0) { pose = Stance; hips.position += Vector3.up * lift + Shift + Raised_; return; }
         hips.position += Shift + Raised_;
-        var shown = blow == null && current == "idle" && !Skims && Raised_ == Vector3.zero ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give);
+        var shown = blow == null && (current == "idle" || Freely) && !Skims && Raised_ == Vector3.zero ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give);
         // Standing, walking or running, everybody leans against the slant of the camera, as Celestia does: near the edge of the picture an upright body looked as if it fell over (owner, 29 December 2026, a critique of the walk).
         righted = Mathf.MoveTowards(righted, blow == null && duck == null && Alive && !flying && stun <= 0 && (Runs || current == "idle") ? 1 : 0, dt * 6); Leans = 0; if (righted > 0) shown = Upright(shown, dt, Mathf.SmoothStep(0, 1, righted), tall_);
         poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift, Raised_);
