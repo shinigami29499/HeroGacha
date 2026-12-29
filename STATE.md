@@ -359,6 +359,6 @@ Team notes are `Teams/<team>.md`, newest on the team's branch.
 - Seven old folders under `.claude/worktrees/` hold work that is not on `main` (`agent-a282…`, `agent-ae2d…`, `beautiful-kapitsa`, `camera`, `celeste-model`, `relaxed-driscoll`, `words-7033e2`): do not remove them. `D:/AnimeArt/HeroGacha` and `E:/Project/HeroGacha-Build` have unsaved files too.
 - Uncommitted in the main folder and not ours to commit or throw away: `Fight.unity`, `Arena.asset`, `ProjectSettings`, `Packages`, `Assets/_Recovery*`, `CLAUDE_GLOBAL.md`.
 - Heavy jobs take turns by the lock `D:/AnimeArt/HeroGacha/work/heavy.lock`.
-- The general form of the working rules: `E:\Project\agent-workflow`, public, version 3.3 (`66dd919`).
+- The general form of the working rules: `E:\Project\agent-workflow`, public, version 3.4 (`c646a15`).
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`. A new PC: `RECOVERY.md`. Download address and key lie in `E:\Secrets\HeroGacha`.
 - Do not touch: the old cloudflared service of this PC, existing DNS records, ShinigaCim, the signing key.
