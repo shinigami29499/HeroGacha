@@ -24,3 +24,5 @@ wolf wolf WOLFBIN
 evamor1 evamor 2 1 armed
 evamor3 evamor 4 3
 twins twins 7 130 700
+hall hall
+edge edge 4 120
