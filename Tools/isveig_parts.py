@@ -62,7 +62,7 @@ WHOLE = True; drop = neck(1.398, .0625, 0); crystal(drop, drop + U((0, -.012, -.
 def arm_ring(s, x, off=0, n=20 if LOW else 28):
     y0, z0 = .022, float(np.interp(x, [.06, .085, .105, .125, .155], [1.312, 1.318, 1.322, 1.326, 1.329])); hill = lambda mid, wide: math.exp(-((x - mid) / wide) ** 2)
     ry = float(np.interp(x, [.06, .085, .105, .125, .155, .185, .21, .26, .31, .35, .39, .43, .47], [.038, .0395, .0400, .0390, .0355, .0335, .0350, .0335, .0305, .0295, .0320, .0320, .0300])); rz = ry - float(np.interp(x, [.06, .105, .155, .3], [.004, .002, .001, .001]))
-    t = step(.40, .47, x); yw, zw, rw, qw = (float(np.interp(x, WRISTX, WRIST[:, k])) for k in range(4)); y0, z0, ry, rz = y0 + (yw - y0) * t, z0 + (zw - z0) * t, ry + (rw + .0006 - ry) * t, rz + (qw + .0006 - rz) * t; out = []
+    t = step(.40, .47, x); yw, zw, rw, qw = (float(np.interp(x, WRISTX, WRIST[:, k])) for k in range(4)); y0, z0, ry, rz = y0 + (yw - y0) * t, z0 + (zw - z0) * t, ry + (rw + .0006 - .0024 * step(.515, .556, x) - ry) * t, rz + (qw + .0006 - .0024 * step(.515, .556, x) - rz) * t; out = []
     for a in np.linspace(0, math.tau, n, False):
         b, u = math.cos(a), math.sin(a); r = off + .0045 * hill(.128, .033) * (.55 + .45 * max(0, u)) + .0070 * hill(.272, .040) * max(0, -b) ** 1.3 + .0070 * hill(.252, .046) * max(0, b * .8 - u * .35) - .0022 * hill(.188, .014) * (1 - .4 * max(0, -u)); out.append(U((s * x, y0 + (ry + r) * b, z0 + (rz + r) * u)))
     return out
