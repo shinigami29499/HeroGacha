@@ -39,7 +39,7 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 |---|---|---|---|---|---|
 | `CelestiaShot` | she sends off a light | a breath with a trace of a small bell | 0.35 | -15 | 4 |
 | `CelestiaHit` | her light lands | a soft, warm touch, more air than metal | 0.4 | -13 | 4 |
-| `CelestiaHeal` | a beam heals somebody | two or three quiet chimes that rise | 0.9 | -10 | 3 |
+| `CelestiaHeal` | a beam heals somebody | one quiet chord of hand chimes with air around it; calm and holy, it never stings (owner, 29 December 2026) | 1.6 | -13 | 3 |
 | `CelestiaSanctuary` | Sanctuary opens | a wide, gentle swell with a low push under it, because it throws enemies back | 1.4 | -6 | 2 |
 | `CelestiaCall` | her ultimate begins, she calls | distant voices or a glass harmonica that grow; calm, not sad | 1.6 | -5 | 1 |
 | `CelestiaReturn` | a fallen hero comes back | light comes down, touches the floor and opens; the most beautiful sound of the game | 2.2 | -4 | 1 |
@@ -201,7 +201,7 @@ The game's own soundtrack, Afterquiet. One tune goes through all of it: up from 
 
 - Under a great sound the music steps back like the surroundings; in the pause it is half as loud.
 - In a fight it lies about 11 dB under its file at the first volume, so that blows stay clear. By measurement only the button and a blow on the Fire Dome come close to being covered.
-- It has its own volume, `Saved.Music`, first value 0.7. The row in the settings is still to come from the Interface lead.
+- It has its own volume, `Saved.Music`, first value 0.7. Its row in the settings is called "Music".
 
 ## Before a recording goes in
 

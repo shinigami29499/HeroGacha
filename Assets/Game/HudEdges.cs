@@ -16,7 +16,7 @@ public partial class Hud
     public static string Faults(bool back)
     {
         var h = one; float k = Screen.height / PageH; var root = h.open == "" ? h.fight : h.Root(h.open); if (!root) return " no page;"; string bad = ""; int seen = 0;
-        foreach (var (name, r) in h.backs) { if (!r || !r.gameObject.activeInHierarchy || !r.IsChildOf(root)) continue; seen++; var a = OnGlass(r, r.rect); if (Mathf.Abs(a.xMin / k - EdgeL) > 1 || Mathf.Abs((Screen.height - a.yMax) / k - EdgeT) > 1 || Mathf.Abs(a.width / k - 128) > 1 || Mathf.Abs(a.height / k - 72) > 1) bad += $" {name} at {a.xMin / k:0}, {(Screen.height - a.yMax) / k:0}, {a.width / k:0} x {a.height / k:0};"; }
+        foreach (var (name, r) in h.backs) { if (!r || !r.gameObject.activeInHierarchy || !r.IsChildOf(root)) continue; seen++; var a = OnGlass(r, r.rect); if (Mathf.Abs(a.xMin / k - EdgeL) > 1 || Mathf.Abs((Screen.height - a.yMax) / k - EdgeT) > 1 || Mathf.Abs(a.width / k - 128) > 1 || Mathf.Abs(a.height / k - 80) > 1) bad += $" {name} at {a.xMin / k:0}, {(Screen.height - a.yMax) / k:0}, {a.width / k:0} x {a.height / k:0};"; }
         if (back != seen > 0) bad += back ? " no Back;" : " a Back that does not belong here;";
         var inside = Rect.MinMaxRect(EdgeL - 1, EdgeB - 1, Screen.width / k - EdgeR + 1, PageH - EdgeT + 1); var said = new HashSet<string>();
         foreach (var g in root.GetComponentsInChildren<Graphic>())

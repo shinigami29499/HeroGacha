@@ -40,7 +40,7 @@ public partial class Hud : MonoBehaviour
     void Top()
     {
         // Round, and the way to the next giant: five points on a line.
-        roundAt = At(fight, 64, 34, 120, 76); Word(At(roundAt, 0, 0, 90, 22), "ROUND", 19, Dim, thick: true); round = Number(At(roundAt, 0, 26, 120, 50), "1", White); wayAt = At(fight, 0, 0, 500, 100);
+        roundAt = At(fight, 64, 34, 120, 76); Word(At(roundAt, 0, 0, 120, 22), "ROUND", 19, Dim, thick: true); round = Number(At(roundAt, 0, 26, 120, 50), "1", White); wayAt = At(fight, 0, 0, 500, 100);
         var way = At(wayAt, 150, 58, 300, 30); wayLine = Flat(At(way, 14, 13.5f, 204, 3), A(White, .28f)).rectTransform; for (int i = 0; i < 5; i++) { float d = i == 4 ? 34 : 18; nodes[i] = Flat(Box(way, Corner, 14 + i * 51, -15, d, d), White).Round(d / 2); } giant = Sign(Box(way, Corner, 218, -15, 25, 25), "skull", Night);
         Balance_(); best = Word(At(wayAt, 316, 20, 220, 28), "", 21, Dim);
         RectTransform Button(float x, string name, Action act) { var r = Box(fight, Vector2.one, x - 24, -6, 144, 144, Vector2.one); places[name] = r; OnTap(Flat(r, Clear), act); return r; }
