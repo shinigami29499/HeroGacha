@@ -298,3 +298,7 @@ Read by the coordinator as: the golden kingdom is disciplined and ready to die f
 ```text
 create dark world. rise after first awoken. story for it
 ```
+
+## The man who took down the gods, and more
+
+30 December 2026. The words as typed are in [OWNER-2026-12-30.md](OWNER-2026-12-30.md): the man who saved Lin is the one who took down the gods, his name is unknown, and Lin is the goddess reborn; and "add beast . monster, add spirit realm. add chaos god. add demon from hell, add conceptual embodiement". Our working out of it: [WORLDBOOK.md](WORLDBOOK.md). This is the plot twist of 28 December, now told in full.

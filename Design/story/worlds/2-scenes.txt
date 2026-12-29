@@ -5,6 +5,7 @@
 Lin: Two sets. One of them is being very careful.
 Lin (surprised): A print. Right in the soft mud.
 Lin (angry): Are you showing me the way, or laying a trap?
+! "Heads, you find her," says a man with a coin. It does not come down.
 ! The Gloam have followed her ember through the dark.
 [after]
 Lin: Go back down. I'm busy.

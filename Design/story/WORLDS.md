@@ -2,6 +2,8 @@
 
 30 December 2026. The owner: "you start building story and world. make around 2-3 world. each wordl 7-12 chap. from first awoken on ward" (`OWNER-2026-12-30.md`). The game reads none of this file.
 
+**The truth behind all three worlds** is in [WORLDBOOK.md](WORLDBOOK.md): the owner's man who took down the gods, and Lin the goddess reborn. World 1 hints at it, World 2 shows his statue, chapter 29 tells it.
+
 **What is the owner's** in these chapters: everything in the lore update and in the older texts (`OWNER.md`), which World 1 tells, and the two kingdoms and the dark world as words. **Everything that happens in World 2 and World 3 is ours,** and the owner may change any of it.
 
 | World | Name | Its one line | Chapters | Texts |
@@ -50,7 +52,6 @@ The owner had asked for one at the end of each part and wanted to tell them; the
 
 ## Left open for the owner
 
-- Who the man in the grey coat is, and whether it is his coat on the peg in chapter 24.
+- Whether the man in the grey coat ends the world or saves it, and where he is.
 - What Lielle's mission was, and who gave it.
-- What the gods have to do with any of it.
 - What happens after chapter 30.

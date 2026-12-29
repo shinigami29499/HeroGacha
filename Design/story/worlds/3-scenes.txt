@@ -38,8 +38,8 @@ Celestia (worried): Lin, there are tall people in the lane.
 [after]
 Celestia (soft): Was it his coat?
 Lin (soft): It had his patch on the elbow. I sewed it.
-Celestia (glad): Then he came this way. And coats can be fetched.
-Lin (sad): ...Not today.
+Celestia (soft): I think this is only how somebody remembers it.
+Lin (sad): Then somebody remembers us very well.
 > Beyond the roofs, something is glittering on bare branches.
 
 ## 25
@@ -101,12 +101,12 @@ Lielle (sly): You do say goodnight to the strangest things.
 Celestia (soft): How long have you been sitting here by yourself?
 Lielle (angry): Don't. That's how it starts. I know that voice.
 Lin: Sleeve. I've got your sleeve.
-! Every Gloam on the hill rises to keep the dawn where it is.
+! Then she sees Lin. Every Gloam on the hill rises to keep them both.
 [after]
-Celestia (worried): She hasn't moved. She's only waiting.
-Lielle (soft): She'll wait until one of us is kind enough.
-Celestia (sad): I could be. I think I could be that kind.
-Lin: There's another way. Both of you stay here.
+Celestia (soft): I told you. I told you the goddess had come back.
+Lin (angry): I'm not her. I'm Lin.
+Celestia (glad): All right. Then Lin came back.
+Lin (sad): ...He knew. All that time, he knew.
 > Lin walks on up alone, with her hand closed.
 
 ## 30
@@ -122,4 +122,4 @@ Lielle (surprised): You gave her some of yours? After all that?
 Lin (soft): It lights another. It isn't any less.
 Celestia (soft): Which way now?
 Lin (soft): ...Where there's salt.
-> Behind them, far below, one small light stays where it is.
+> Far off, a man on a road draws a whole breath and does not know why.

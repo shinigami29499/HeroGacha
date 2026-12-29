@@ -21,6 +21,8 @@ Before the first day, everything was dark. The gods did not drive that dark away
 
 It has no colour, no warmth and no voice of its own, and it cannot make anything at all. That is the whole of its nature, and the whole of its hunger: what it cannot make, it takes, and what it takes, it keeps. It takes beautiful things first. Everything down there that looks like a house, a tree or a face is a copy of something above, and each copy is a little wrong.
 
+**Since the owner told who took down the gods** ([WORLDBOOK.md](WORLDBOOK.md)): the dark's will is the Lady Underneath. She whispered to the gods and made them greedy. A man drew those whispers out of them into his own heart and has carried them ever since, which is why she wants him, why he hurts and why his name is gone. Lin's light was the goddess's light come back, and that is what woke the dark.
+
 It is not death. Death is a white spirit that sits down beside a child in the snow (Evamor). The Lampless does not sit down beside anybody. It keeps them. Nor is it the spirit realm, where the lost ones wander and can still be found.
 
 ## What woke it, and how it rises
@@ -127,7 +129,7 @@ All of them are **the Gloam**. A Gloam is the dark drawn up into a shape around 
 
 ## Left open on purpose
 
-- Who the man in the grey coat is, and how he knew so much about what had woken.
+- Whether the man in the grey coat will end the world or save it.
 - What becomes of a Faded whom nobody ever calls.
 - Whether the Lady can ever be warmed.
 - Whether Argenmere is right that the dark would sleep again if all the magic went.
