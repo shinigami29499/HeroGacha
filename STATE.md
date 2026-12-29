@@ -1,10 +1,10 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 29 December 2026, 06:20. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
+Written by the main session only (the coordinator). Last change: 29 December 2026, 11:00. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, 09:25): the Orca main session has taken over. Read this first.
+## Now (29 December, 11:00): the Orca main session coordinates. Read this first.
 
-The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped (the release lead there was writing its last note). **1.26 is out** (build 27, 09:18); nobody has tried it on a phone.
+The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`. The sessions of the Claude app have stopped. **1.26.2 is out** (build 29): smaller interface and text, the story talk in the temple court, the hero page with every hero in the same place, new title and result screens. 1.26.1 (build 28) before it turned the ten approved sounds on and mended Lielle's skirt. Nobody has tried these on a phone or on the Windows version.
 
 **The owner's words this morning**
 
@@ -14,21 +14,31 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "Even maded stuff. Ex the story chat ui not very emersive and some model is bugged or qweird": finished things are to be improved too.
 - Three pictures of the hero page from their phone, "By ought i mean this" and "Also diff postion see?": `D:\AnimeArt\HeroGacha\work\owner-2026-12-29\`.
 - "If refuse on banana 3 use banana 2.1", for pictures made in Flow.
+- On the cards: "some card need redesign. As they dont look to have same art style. Fsce drawing style. Posture drawing style. And their position as well. Need to set ground rule for head position to be exactly same position in card"; "level of detail in art need to match"; "While redesign it. Lielle art need rapier fix"; "lielle art is more of my style"; "Use local as base line first then banana to refine it a bit". Flow credits may be used for tests down to 190.
+- "Art card look bad whn cut out to plcae in hero  heroes".
+- On the hero page, later: "Hmmm cutout still better than put a hold card in. But u need to refine the edge poly yeh?" So cut-outs return once Design has clean ones (brief `D:\AnimeArt\HeroGacha\work\briefs\cutouts-2.md`).
+- "Why u keep using the celes art with weird face brother": Celestia's new face comes first and nothing new is made from the old one. Three faces: `D:\AnimeArt\HeroGacha\cards-xl\celestia-faces.png`; Design goes on with A, the owner may pick another.
+- To the Design lead: "Eva twin art need to use my given outfit. Shorter long dress. So motion team dont suffer".
+- "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
+- "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
 **What is in work**
 
 | Work | Where it stands |
 | --- | --- |
-| **1.26.1, next** | The ten sounds on (`Cues.TenNew`); Lielle's skirt, which is collapsed in 1.26 (`claude/lielle-skirt` `f22616fb`, her body must be built again in Unity); Celestia's four new skill pictures; the sharp cards of Lin and Celestia (`claude/design-lead-4`). Patch lines: UI writer |
-| Interface | Smaller interface and text, story talk staged as a scene, hero page with every hero in the same place (`claude/interface-lead-4`, not compiled; `D:\AnimeArt\HeroGacha\work\briefs\interface-turn-2.md`) |
-| Fight | Balance (`claude/balance-126` `84eabed7`) and Evamor joined with main (`claude/evamor-join` `6190c48b`); neither compiled or measured; note on `claude/fight-lead-4` |
-| Model | Faults in the bodies: Lin's eyes at fight size, the enemies' hoods and eyes, Celestia's own body (`claude/model-lead-4` `c083718d`, not built) |
-| Design | New cards of Evamor and Nashira shown to the owner (drawn by Nano Banana 2.1, `claude/design-lead-4`); art for the story talk; faces and skill pictures of the two |
+| Cards (Design) | Five cards redrawn in Lielle's style on one head mark, shown to the owner (`claude/design-lead-4`, `Design/cards/waiting/five-new.jpg`, rule in `Design/cards/RULE.md`). Lin goes back: keep the chosen pose, fire and dragon ring. Then clean cut-out drawings for the hero page, then story art. Nothing in the game is replaced yet |
+| Evade trails (VFX) | Built (`claude/vfx-lead-4` `ecef0ed3`), seen in a preview only; Unity turn follows the card drawing, cost not measured |
+| Sound (new Sound lead) | The owner: "maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff". The lead studies first, then effects and the game's own music. The clearer effects and surroundings already made (`claude/sound-surroundings`) get the Interface lead's one Unity turn and ship; brief `D:\AnimeArt\HeroGacha\work\briefs\sound-lead-1.md` |
+| Fight | Measuring `claude/balance-126` `84eabed7`, then Evamor joined with main (`claude/evamor-join` `6190c48b`); note on `claude/fight-lead-4` |
+| Interface, next | Team, shop, missions, mail and items pages in the new look; faces with moods; compress the temple picture (10 MB of the APK); swap in the clean standing drawings |
+| Model, when a slot is free | Faults in the bodies: Lin's eyes at fight size, the enemies' hoods and eyes, Celestia's own body (`claude/model-lead-4` `c083718d`, not built); Lielle's rapier to follow the new card |
+| Motion, when a slot is free | Celestia's stance, the sisters' moves |
+| Story | Evamor's lines exist only on the story branch; `HudVoice` does not split " \| " and `Voice.cs` has no "back" moment (tell Fight and Interface before 1.27); the "Story" section below is out of date (the world legend and eight chapters are in the game) |
 | Later | 1.27 Evamor, 1.28 Nashira, soldiers and beasts, the speed clean-up shipped alone |
 
-**Leads in Orca** (all in the one workspace; `Hero Gacha · <Team> lead · Orca`): Release `1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, UI writer `35a9c7bb-2987-4ba2-a97d-1e1593d194ad`, Story `d843f7be-e43d-4dd1-94b0-2b662aa6b88d`, Interface `dc9f139f-4592-4680-9b71-2e0c64b0ab3e`, Fight `1eba1669-0939-466c-95f4-1a9e6ae9b0ae`, Motion `0a415650-2394-4574-b617-1dee4d9b199c`, Model `866b51d9-a322-4047-874e-3c1d4fcbd6b9`, VFX `d9ab7a12-b249-417e-94c5-bbbff2d84f7c`, Design `3afc05f5-9ee3-4bb2-b323-b7454c4fa794`. Three work at a time. Idle ones had their processes closed so that 1.26 could be built (`WORKING.md`, "In Orca").
+**Leads in Orca** (all in the one workspace; `Hero Gacha · <Team> lead · Orca`): Release `1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, UI writer `35a9c7bb-2987-4ba2-a97d-1e1593d194ad`, Story `d843f7be-e43d-4dd1-94b0-2b662aa6b88d`, Interface `dc9f139f-4592-4680-9b71-2e0c64b0ab3e`, Fight `1eba1669-0939-466c-95f4-1a9e6ae9b0ae`, Motion `0a415650-2394-4574-b617-1dee4d9b199c`, Model `866b51d9-a322-4047-874e-3c1d4fcbd6b9`, VFX `d9ab7a12-b249-417e-94c5-bbbff2d84f7c`, Design `3afc05f5-9ee3-4bb2-b323-b7454c4fa794`, Sound `0d970703-0afb-469c-8775-73166c9c3f47`. Three work at a time (a fourth for now: the owner asked for the Sound lead). Idle ones have their processes closed to free memory (`WORKING.md`, "In Orca"); mail to them starts them again.
 
-**Waiting for the owner:** their verdict on the new cards of Evamor and Nashira; a try of 1.26 on the phone; the rule line about the heroes' ages; whether `Assets/UnityChan` may be deleted.
+**Waiting for the owner:** a try of 1.26.2 on the phone (the small text and buttons first); the new sounds in a fight; their verdict on the new cards; the rule line about the heroes' ages; whether `Assets/UnityChan` may be deleted; whether the old chat histories may be erased.
 
 ## The Claude app's last page on the night (29 December, 08:30)
 
