@@ -94,7 +94,7 @@ public partial class Hero
     }
     void Tips_()
     {
-        Rests(); Scales++; var eva = half == Half.Eva ? this : Twin; var (d, a) = Scale(eva.Share, eva.Twin.Share);
+        Rests(); Sign(Elder ? EvamorMoves.EvaWeighs : EvamorMoves.MorWeighs); Twin.Sign(Elder ? EvamorMoves.MorWeighs : EvamorMoves.EvaWeighs); Scales++; var eva = half == Half.Eva ? this : Twin; var (d, a) = Scale(eva.Share, eva.Twin.Share);
         foreach (var h in Team) { h.Grant(Source.TippingScale, eva, Trait.Defense, d, ScaleTime); h.Grant(Source.TippingScale, eva, Trait.Attack, a, ScaleTime); if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
     }
     void Rests() { Wait = Kit.rest; if (Joined) Twin.Wait = Wait; }
@@ -110,7 +110,7 @@ public partial class Hero
 
     IEnumerator Marks_()
     {
-        Rests(); Days++; var from = transform.position; var on = All.OfType<Foe>().Where(f => f.Alive && !f.Safe && Flat(f.transform.position - from).magnitude < DaysFar).OrderBy(f => f.Health).Take(DaysMost).ToArray();
+        Rests(); Sign(EvamorMoves.Counts); Days++; var from = transform.position; var on = All.OfType<Foe>().Where(f => f.Alive && !f.Safe && Flat(f.transform.position - from).magnitude < DaysFar).OrderBy(f => f.Health).Take(DaysMost).ToArray();
         for (float t = 0; t < DaysTime; t += Time.deltaTime) yield return null;
         foreach (var f in on) if (f && f.Alive) { f.Hurt(this, Strong(Mark_), f.Drawn + Vector3.up * .7f); Fx.Boom(f.Drawn + Vector3.up * .6f, .5f); }
     }
@@ -130,7 +130,7 @@ public partial class Hero
     /// <summary>Come and Try: whoever is near fights her for some seconds, whatever its rules say.</summary>
     void Dares_()
     {
-        Rests(); Dares++; Grant(Source.ComeAndTry, this, Trait.Defense, DareStacks, DareTime); Fx.Shield(this, DareTime); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < DareWide) r.Drawn_(this, DareTime);
+        Rests(); Sign(EvamorMoves.Dares); Dares++; Grant(Source.ComeAndTry, this, Trait.Defense, DareStacks, DareTime); Fx.Shield(this, DareTime); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < DareWide) r.Drawn_(this, DareTime);
     }
     /// <summary>Is it worth it: three are near, or one who is after somebody else.</summary>
     bool Dared() { int n = 0; foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < DareWide - .5f) { n++; if (r.Against is Hero h && h != this || n >= Crowded) return true; } return false; }
