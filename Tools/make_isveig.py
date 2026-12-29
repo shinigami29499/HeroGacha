@@ -46,7 +46,7 @@ LONG = {s: [KNOTS[s] + Vector((s * x, y, z)) for x, y, z in ((0, 0, 0), (.026, .
 LOCKS = {f"Hair_lock_front{i}": [skull(deg(az * t), deg(66 - 56 * t), .008) for t in (.05, .5, 1)] for i, az in enumerate(FRINGE)}
 SIDE = {}
 for s, k in ((1, "L"), (-1, "R")):
-    SIDE[k] = [skull(s * deg(60), deg(48), -.008), skull(s * deg(73), deg(22), .012), Vector((s * .108, -.066, 1.548)), Vector((s * .097, -.080, 1.478)), Vector((s * .092, -.086, 1.415)), Vector((s * .086, -.090, 1.362))]          # close in at the cheeks, as on the sheet
+    SIDE[k] = [skull(s * deg(60), deg(48), -.008), skull(s * deg(73), deg(22), .012), Vector((s * .110, -.064, 1.552)), Vector((s * .1015, -.078, 1.502)), Vector((s * .0990, -.083, 1.458)), Vector((s * .1130, -.086, 1.424))]          # close in at the cheeks, the end at the jaw flicks out, as on the sheet
     LOCKS[f"Hair_lock_long{k}"] = [SIDE[k][1], SIDE[k][2], SIDE[k][3], SIDE[k][4], SIDE[k][5]]
     LOCKS[f"Hair_lock_bow{k}"] = [KNOTS[s] + Vector((s * x, y, z)) for x, y, z in ((.006, .016, 0), (.050, .046, -.040), (.082, .070, -.105))]
 CURL = [Vector(p) for p in ((.004, .004, 1.712), (-.016, -.004, 1.748), (-.014, -.004, 1.784), (.014, .006, 1.806), (.052, .020, 1.806))]
@@ -89,7 +89,7 @@ def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0040, .0018)
 # the round jaw the owner drew for Lin; calm level eyes, lower than those of the source, brows thin and nearly straight
 JAW_LINE = (JAW_LINE[0], (.0145, .0245, .0355, .0565, .0705, .0775, .0820, .0868, .0898, .095, .097))          # fuller below than Lin's: with her narrow side locks the same jaw read as a V (Design lead)
-FINE = dict(open_=.86, wide=1.14, tilt=-.10, iris_=(1.04, .86), up=.0050, down=.0075, brow=.0035)          # grown up: a longer lower face, narrower cheeks, lidded eyes (30 December 2026)
+FINE = dict(open_=.86, wide=1.20, tilt=-.10, iris_=(1.06, .87), up=.0050, down=.0062, brow=.0035, oval=(OVAL[0], (.0090, .0208, .0315, .0445, .0530, .0610, .0668, .0722, .0778, .0808, .0830, .0850, .0900)))          # grown up: a longer lower face, narrower cheeks, lidded eyes (30 December 2026)
 def LAST(): card_face(open_=.84, wide=.93, tilt=.05, iris_=.98, brow=.0050, stern=-.04, thick=1.0); fine_face(**FINE)
 save(lambda g: np.clip(np.where(g < .5, np.array([.04, .34, .30]) * (.4 + .6 * g / .5), np.array([.04, .34, .30]) + (g - .5) / .5 * np.array([.45, .60, .50])), 0, 1)); own_face()
 def loose_link():
