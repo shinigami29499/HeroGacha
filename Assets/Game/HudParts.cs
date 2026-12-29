@@ -60,14 +60,14 @@ public partial class Hud
     /// <summary>Letters. dark: they stand over the fight and get a soft shadow.</summary>
     Text Word(RectTransform r, string text, int size, Color c, TextAnchor side = TextAnchor.MiddleLeft, bool thick = false, bool dark = true, bool wrap = false)
     {
-        var t = r.gameObject.AddComponent<Text>(); t.font = thick ? heavy : plain; t.fontSize = size; t.color = c; t.alignment = side; t.text = text; t.raycastTarget = false; t.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.lineSpacing = 1.08f;
+        var t = r.gameObject.AddComponent<Text>(); t.font = thick ? heavy : plain; t.fontSize = Mathf.RoundToInt(Sized(size)); t.color = c; t.alignment = side; t.text = text; t.raycastTarget = false; t.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.lineSpacing = 1.08f;
         if (dark) { var o = r.gameObject.AddComponent<Shadow>(); o.effectColor = new Color(0, 0, .03f, .75f); o.effectDistance = new Vector2(1.5f, -1.5f); } return t;
     }
     static void OnTap(Graphic g, Action act) { g.raycastTarget = true; g.gameObject.AddComponent<Tap>().act = act; }
     Canvas Sheet(string name, int order)
     {
         var go = new GameObject(name); go.transform.SetParent(transform, false); var c = go.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order; c.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2;
-        var s = go.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1; return c;
+        var s = go.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(PageW, PageH); s.matchWidthOrHeight = 1; return c;
     }
     /// <summary>The part of the glass without camera hole and round corners.</summary>
     static RectTransform Safe(Canvas c) { var r = Whole(c.transform, "Safe"); var a = Screen.safeArea; r.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); r.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); return r; }
@@ -94,16 +94,16 @@ public partial class Hud
     // ---------------------------------------------------------------- the orange button
 
     /// <summary>The two sizes of the orange button (Design/UI.md, "The orange button"): the one main button of a page, and the one inside a card, a panel or a strip. No screen has another.</summary>
-    const float MainW = 460, MainH = 150, SmallW = 300, SmallH = 88;
+    const float MainW = 400, MainH = 120, SmallW = 290, SmallH = 80;
     static readonly Color Amber = new(1, .55f, .18f), AmberFoot = new(.91f, .37f, .07f), AmberFlat = new(.97f, .47f, .13f);
-    /// <summary>An orange button with its upper left corner here. What the finger hits is never lower than 144. can: false shows it grey and it does nothing.</summary>
+    /// <summary>An orange button with its upper left corner here. What the finger hits is never lower than Finger. can: false shows it grey and it does nothing.</summary>
     RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, out Slab plate, out Text word, string sign = "", bool menu = false, bool can = true)
     {
-        float w = main ? MainW : SmallW, h = main ? MainH : SmallH, more = Mathf.Max(0, 144 - h) / 2, cut = main ? 30 : 18, face = main ? 72 : 36, gap = main ? 24 : 14; int size = main ? 60 : 31; var ink = can ? Color.white : Lead;
+        float w = main ? MainW : SmallW, h = main ? MainH : SmallH, more = Mathf.Max(0, Finger - h) / 2, cut = main ? 24 : 16, face = main ? 58 : 34, gap = main ? 20 : 14; int size = main ? 48 : 30; var ink = can ? Color.white : Lead;
         var cell = At(on, x, y - more, w, h + 2 * more); places[place] = cell; if (can) OnTap(Flat(cell, Clear), act);
         if (can) Flat(At(cell, 0, more + (main ? 8 : 5), w, h), new Color(.1f, .1f, .16f, .30f)).Cut(cut).Soft(main ? 26 : 14); plate = Flat(At(cell, 0, more, w, h), Amber).Cut(cut); Meant(plate, can, Plate); if (can && !main) { plate.color = AmberFlat; plate.Foot(AmberFlat); }
         if (sign == "") { if (text != "") size = (int)Mathf.Min(size, size * (w - 40) / Wide(text, size)); word = Word(At(cell, 0, more, w, h), text, size, ink, TextAnchor.MiddleCenter, true, false); return cell; }
-        float room = w - face - gap - (main ? 70 : 40), said = Wide(text, size); if (said > room) { size = (int)(size * room / said); said = Wide(text, size); }
+        float room = w - face - gap - (main ? 60 : 40), said = Wide(text, size); if (said > room) { size = (int)(size * room / said); said = Wide(text, size); }
         float from = (w - face - gap - said) / 2; var s = At(cell, from, more + (h - face) / 2, face, face); if (menu) MenuSign(s, sign, ink); else Sign(s, sign, ink);
         word = Word(At(cell, from + face + gap, more, said, h), text, size, ink, thick: true, dark: false); return cell;
     }
@@ -131,8 +131,8 @@ public partial class Hud
     void Divider(Transform on, float y, float w) { Flat(Box(on, new Vector2(.5f, 1), 0, -y, w, 2), Hair); Flat(Box(on, new Vector2(.5f, 1), 0, -y, 54, 5), Lead); for (int i = -1; i < 2; i++) Flat(Box(on, new Vector2(.5f, 1), i * 14, -y - 12, i == 0 ? 9 : 6, i == 0 ? 9 : 6), i == 0 ? Fire : Hair).Cut(i == 0 ? 4.5f : 3); }
     /// <summary>The star: this hero is in the team.</summary>
     void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
-    /// <summary>The light ground of a whole page and the board of 1920 x 1080 on it. On narrow glass the board becomes smaller.</summary>
-    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); var all = Box(on, Mid, 0, 0, 1920, 1080); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / 1920); return all; }
+    /// <summary>The light ground of a whole page and the board of PageW x PageH on it. On narrow glass the board becomes smaller.</summary>
+    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW); return all; }
     /// <summary>The way back in the upper left corner, and the name of the page. dusk: it stands on the dark ground of a hero.</summary>
-    RectTransform Header(RectTransform all, string place, string title, Action act, bool dusk = false) { var on = dusk ? White : Ink; var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, on).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", dusk ? Ink : White); OnTap(Flat(At(r, -16, -20, 150, 104), Clear), act); Word(At(all, 184, 28, 420, 64), title, 36, on, thick: true, dark: false); Flat(At(all, 184, 90, 56, 6), Fire); Flat(At(all, 246, 90, 14, 6), on); return r; }
+    RectTransform Header(RectTransform all, string place, string title, Action act, bool dusk = false) { var on = dusk ? White : Ink; var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, on).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", dusk ? Ink : White); OnTap(Flat(At(r, -26, -28, 170, Finger), Clear), act); Word(At(all, 184, 28, 420, 64), title, 36, on, thick: true, dark: false); Flat(At(all, 184, 90, 56, 6), Fire); Flat(At(all, 246, 90, 14, 6), on); return r; }
 }

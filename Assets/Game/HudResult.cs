@@ -22,10 +22,10 @@ public partial class Hud
         if (screens.TryGetValue("result", out var old)) { screens.Remove("result"); Forget("result", ref old); }
         if (outcome is not { } o) return; int chapter = o.chapter; var got = Given(o.got); hub = "home";
         var all = Whole(pages, "Result"); screens["result"] = all; var ground = Draw(Whole(all, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground);
-        float wide = ((RectTransform)pages).rect.width, unit = 1080f / Screen.height, left = Mathf.Max(0, Screen.safeArea.xMin * unit), edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16);
+        float wide = ((RectTransform)pages).rect.width, unit = PageH / Screen.height, left = Mathf.Max(0, Screen.safeArea.xMin * unit), edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16);
         // The hero of the home screen, dimmed after a lost fight.
         var figure = Staged(all, "result", Kit.Of(Progress.HomeHero), left); if (!o.won) figure.color = Dim_;
-        const float W = 950, H = 960, half = (W - 30) / 2; var p = At(all, wide - edge - W, 60, W, H); Slide(p, 50);
+        const float W = 950, H = 960, half = (W - 30) / 2; var p = At(all, wide - edge - W, (PageH - H) / 2, W, H); Slide(p, 50);
         Flat(At(p, -10, -10, W + 20, 610), A(Color.white, .5f)).Cut(16); Flat(At(p, 0, 0, W, 590), A(Color.white, .96f)).Cut(10); Flat(At(p, 0, 0, W, 170), Ink).Cut(10); Flat(At(p, 40, 166, 150, 8), o.won ? Fire : Lead);
         Word(At(p, 40, 0, W - 80, slipped ? 118 : 166), Said(o.won ? "result.won" : "result.lost"), slipped ? 72 : 84, Color.white, thick: true, dark: false); if (slipped) Word(At(p, 40, 108, W - 80, 48), Said("result.passed"), 34, Gold, dark: false);
         if (chapter >= 0 && chapter < Chapters.Count) Word(At(p, 40, 196, W - 80, 60), Chapters[chapter].title, 44, Ink, thick: true, dark: false);

@@ -24,12 +24,12 @@ public partial class Hud
     {
         var k = Kit.Of(shown); var told = Told(k); skillAt = Mathf.Clamp(skillAt, 0, told.Count - 1); skillFault = ""; ruler = Prose.Ruler(plain, heavy, pages.GetComponent<Canvas>().scaleFactor);
         var all = Ledger("skill", k.hero, () => Open("hero"));
-        const float Top = 150, Step = 172, High = 156, RowW = 440;
+        const float Top = 110, Step = 182, High = 168, RowW = 440;
         for (int i = 0; i < told.Count; i++)
         {
             int n = i; var s = told[i]; bool on = i == skillAt; var r = At(all, 60, Top + i * Step, RowW, High); places["skill" + i] = r;
             Flat(At(r, 0, 5, RowW, High), new Color(.1f, .1f, .18f, .22f)).Cut(18).Soft(16); Flat(At(r, 0, 0, RowW, High), on ? Ink : Color.white).Cut(18); if (on) Flat(At(r, 0, 24, 8, High - 48), Fire);
-            SkillTile(r, 22, 18, 120, k, s);
+            SkillTile(r, 22, 24, 120, k, s);
             var (rows, size) = Named(s.name, 31, RowW - 182); float y = (High - rows.Count * size * 1.14f - 30) / 2; foreach (string part in rows) { Word(At(r, 162, y, RowW - 182, size * 1.14f), part, (int)size, on ? Color.white : Ink, thick: true, dark: false); y += size * 1.14f; }
             string kind = Kind(k, s); Word(At(r, 162, y + 4, RowW - 182, 26), kind, (int)Mathf.Min(21, 21 * (RowW - 182) / Wide(kind, 21)), on ? Pale : Lead, thick: true, dark: false);
             OnTap(Flat(At(r, 0, 0, RowW, High), Clear), () => { if (n != skillAt) ShowSkill(n); });
@@ -60,7 +60,7 @@ public partial class Hud
         foreach (string id in spots)
         {
             var g = Glossary.Of(id); if (g == null || !seen.Add(g.name + g.text)) continue; if (at > 0) { Flat(At(list, 0, at + 13, wordsW, 1.5f), A(White, .16f)); at += 28; }
-            var p = Passage.Lay(g.text, k, wordsW - In - 14, 24, ruler, flat: true); foreach (string bad in p.wrong) skillFault += $" {g.name}: {bad};";
+            var p = Passage.Lay(g.text, k, wordsW - In - 14, Sized(24), ruler, flat: true); foreach (string bad in p.wrong) skillFault += $" {g.name}: {bad};";
             Flat(At(list, 0, at + 2, 46, 46), g.color).Cut(23); var sign = Sign(At(list, 9, at + 11, 28, 28), g.sign == "star" ? "supporter" : g.sign, new Color(.085f, .08f, .12f)); if (g.sign == "star") sign.part = Star;
             Word(At(list, In, at, wordsW - In, 36), g.name, (int)Mathf.Min(29, 29 * (wordsW - In) / Wide(g.name, 29)), g.color, thick: true, dark: false); Say(list, In, at + 40, p); at += Mathf.Max(50, 40 + p.high);
         }

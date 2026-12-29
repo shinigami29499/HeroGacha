@@ -33,7 +33,7 @@ public partial class Hud
             bool story = i == 1, on = inStory == story; var r = At(all, x + i * (w + 8), y, w, 80); places["herotab" + i] = r;
             Flat(r, on ? Ink : Color.white).Cut(14); if (on) Flat(At(r, 30, 68, w - 60, 6), Fire);
             Word(At(r, 0, 0, w, 80), story ? "Story" : "Skills", 34, on ? Color.white : Ink, TextAnchor.MiddleCenter, true, false);
-            var tap = At(r, 0, -24, w, 144); places["herotabarea" + i] = tap; OnTap(Flat(tap, Clear), () => { if (inStory == story) return; inStory = story; Open("hero"); });
+            var tap = At(r, 0, (80 - Finger) / 2, w, Finger); places["herotabarea" + i] = tap; OnTap(Flat(tap, Clear), () => { if (inStory == story) return; inStory = story; Open("hero"); });
         }
     }
 
@@ -60,9 +60,9 @@ public partial class Hud
     void Legend()
     {
         if (legend) return;
-        var all = Hall("Legend", out legend); var back = Header(all, "legendback", Said("world"), () => Open(hub)); var way = back.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, 144); places["legendbackarea"] = (RectTransform)way.transform;
+        var all = Hall("Legend", out legend); var back = Header(all, "legendback", Said("world"), () => Open(hub)); var way = back.GetComponentInChildren<Tap>(); Reach(way, 26, 28, 170, Finger); places["legendbackarea"] = (RectTransform)way.transform; all = Middle(all);
         const float wide = 1840, high = 896, pad = 80, gap = 120, column = (wide - 2 * pad - gap) / 2, top = 48, room = high - 2 * top, head = 74;
-        var r = At(all, 40, 140, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16); Flat(At(r, wide / 2 - 1, top, 2, room), A(Hair, .5f));
+        var r = At(all, 40, 100, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16); Flat(At(r, wide / 2 - 1, top, 2, room), A(Hair, .5f));
         var told = new List<Text>(); string title = "";
         foreach (var raw in (Resources.Load<TextAsset>("world") is { } file ? file.text : "").Split('\n'))
         {

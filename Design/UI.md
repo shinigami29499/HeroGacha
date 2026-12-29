@@ -6,7 +6,7 @@ Owner: "Also the ui is better. But i am the kind of guy who dknt like big ui, bi
 
 - **The look stays, everything drawn is small:** text, panels, buttons, signs, bars, the controls of the fight and the numbers over the heads. More of the picture shows. When unsure between two sizes, take the smaller one that can still be read.
 - **One number sets it:** `Hud.Size` in `Assets/Game/HudSize.cs`, 0.8 now. The sheets of the interface are 1080 / Size units high, so every size in the code is a size in units and becomes smaller with this number. "Still too big" is 0.75, "a bit too small" is 0.85; nothing else has to change between 0.72 and 0.9.
-- **Pictures are not interface:** the drawing of a hero, the painted home and a whole card keep their size on the glass (a box with the scale 1 / Size, `Hud.Art`).
+- **Pictures are not interface:** the drawing of a hero, the painted home and a whole card keep their size on the glass (a box with the scale 1 / Size, `Hud.Painted`).
 - **The finger does not shrink:** a place to touch is at least 132 of 1080 each way (48 dp on a 6 inch phone, `Hud.Touch`), a row of a list that is as wide as the list 108, also where the drawn button is smaller. In code: `Finger` and `RowOf` in units.
 - **Text has a floor:** what was at most 20 of 1080 stays as it is, everything else never falls under 20 (`Sized`). On a 6 inch phone that is about 7 dp, the least that can still be read, and only for labels. Text that is really read (story, help, skills) is about 23 to 30.
 - **What the room is used for:** air, a longer list or more of the picture, never larger panels.

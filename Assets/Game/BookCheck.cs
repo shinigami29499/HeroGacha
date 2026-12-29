@@ -29,9 +29,9 @@ public static class BookCheck
             Hud.Turn(job); yield return null; var now = Hud.HeroState; log.WriteLine($"page {job}: {now.skills} skills{now.fault} {Say(now.fault == "" && now.skills == (Kit.Of(job).Own == null ? 4 : 5))}"); if (job is Job.Healer or Job.Warrior) { yield return new WaitForSecondsRealtime(1); yield return shot(job == Job.Healer ? "page-healer" : "page-warrior"); }
         }
         WordCheck.Run(log);
-        Hud.Turn(Job.Warrior); yield return new WaitForSecondsRealtime(1); foreach (string place in new[] { "to" + who[0], "raise", "heroskill0", "heroskill4", "herotabarea0", "backarea" }) { var a = Hud.Area(place); if (a.width > 0) log.WriteLine($"page, {place}: {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0} {Say(Mathf.Min(a.width, a.height) >= 144 * Hud.Unit - .5f)}"); }
+        Hud.Turn(Job.Warrior); yield return new WaitForSecondsRealtime(1); foreach (string place in new[] { "to" + who[0], "raise", "heroskill0", "heroskill4", "herotabarea0", "backarea" }) { var a = Hud.Area(place); if (a.width > 0) log.WriteLine($"page, {place}: {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0} {Say(Mathf.Min(a.width, a.height) >= Hud.Touch * Hud.Unit - .5f)}"); }
         string tile = touch("heroskill1"); yield return new WaitForSecondsRealtime(1); log.WriteLine($"page, {tile}: page {Hud.Page} {Say(Hud.Page == "skill")}"); yield return Skills(log, touch, shot); Hud.Turn(Job.Warrior); yield return null; yield return null;
-        var ask = Hud.Area("helphero"); log.WriteLine($"help button of the hero page: {ask.width / Hud.Unit:0} x {ask.height / Hud.Unit:0} {Say(Mathf.Min(ask.width, ask.height) >= 144 * Hud.Unit - .5f)}");
+        var ask = Hud.Area("helphero"); log.WriteLine($"help button of the hero page: {ask.width / Hud.Unit:0} x {ask.height / Hud.Unit:0} {Say(Mathf.Min(ask.width, ask.height) >= Hud.Touch * Hud.Unit - .5f)}");
         log.WriteLine($"page, {touch("back")}"); yield return null; yield return null; log.WriteLine($"gallery, {touch("back")}, {Hud.Page} {Say(Hud.Page == "pause")}"); yield return null;
         yield return Options(log, touch, shot); yield return World(log, touch, shot); yield return Homes(log, touch, shot); yield return Screens(log, touch, shot); yield return Resting(log); yield return Manual(log, mean, touch, shot); yield return Yard(log, touch, shot);
         // Every page has been open by now, so every button is known.
@@ -62,7 +62,7 @@ public static class BookCheck
             for (int i = 0; i < count; i++)
             {
                 string s = touch("skill" + i); yield return Calm(); var p = Hud.Larges("skill"); var names = new List<string> { "skillbackarea", "skillhome" }; for (int k = 0; k < count; k++) names.Add("skill" + k); if (Hud.Area("skilltry").width > 0) names.Add("skilltry");
-                string bad = Hud.SkillState.fault; for (int n = 0; n < names.Count; n++) { var a = Hud.Area(names[n]); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {names[n]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = n + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[n]} over {names[k]};"; }
+                string bad = Hud.SkillState.fault; for (int n = 0; n < names.Count; n++) { var a = Hud.Area(names[n]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {names[n]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = n + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[n]} over {names[k]};"; }
                 log.WriteLine($"skill page, {job}, {s}: pictures {p.drawn} of {p.all}, words can be pushed by {Hud.Scroll("skillwords", 0):0}{bad} {Say(bad == "" && Hud.Page == "skill" && p.all == p.drawn && p.all > 0)}"); yield return shot($"skill-{job}-{i}");
             }
             string t = touch("skillbackarea"); yield return Calm(); log.WriteLine($"skill page, {t}: page {Hud.Page} of {Hud.Shown} {Say(Hud.Page == "hero" && Hud.Shown == job)}");
@@ -82,7 +82,7 @@ public static class BookCheck
         foreach (var job in who)
         {
             Hud.Turn(job); yield return null; yield return null; var area = Hud.Area("herotabarea1"); string s = touch("herotab1"); yield return null; yield return null; for (int i = 0; i < 100 && Hud.Fading; i++) yield return null;
-            var now = Hud.StoryState; bool large = Mathf.Min(area.width, area.height) >= 144 * Hud.Unit - .5f;
+            var now = Hud.StoryState; bool large = Mathf.Min(area.width, area.height) >= Hud.Touch * Hud.Unit - .5f;
             log.WriteLine($"{what} of {Kit.Of(job).hero}, {s}: shown {now.shown}, past the panel {Mathf.Max(0, now.over):0}, tab {area.width / Hud.Unit:0} x {area.height / Hud.Unit:0} {Say(now.shown && now.over <= 0 && large)}");
             yield return shot(what + "-" + job); string t = touch("herotab0"); yield return null; yield return null; log.WriteLine($"story, {t}: the skills again, {Hud.HeroState.skills} skills {Say(!Hud.StoryState.shown && Hud.HeroState.skills > 0)}");
         }
@@ -100,7 +100,7 @@ public static class BookCheck
             Frames.Pretend = screen; string s = touch("settings"); yield return Calm(); var offer = Frames.Offered();
             var button = Hud.Area("settingsarea"); log.WriteLine($"settings, {s}: page {Hud.Page}, {offer.Count} frame rates {Say(Hud.Page == "settings" && offer.Count == (screen.Length > 1 ? 4 : 2))}");
             var names = new List<string> { "setbackarea", "numbers", "words", "shake", "keepon", "vibration" }; if (Sound.Ready) names.AddRange(new[] { "sound", "volume" }); foreach (int rate in offer) names.Add("fps" + rate);
-            string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
+            string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
             log.WriteLine($"settings, {names.Count} places to touch{bad} {Say(bad == "")}");
             foreach (int rate in offer) { s = touch("fps" + rate); yield return null; log.WriteLine($"settings, {s}: the game draws {Application.targetFrameRate}, kept {Saved.Rate} {Say(Application.targetFrameRate == rate && Saved.Rate == rate)}"); }
             bool n = Texts.Numbers, w = Texts.Words, sh = FollowCam.Shaking; string g = touch("numbers"), h = touch("words"), j = touch("shake"); yield return null; bool turned = Texts.Numbers != n && Saved.Numbers != n && Texts.Words != w && Saved.Words != w && FollowCam.Shaking != sh && Saved.Shake != sh; touch("numbers"); touch("words"); touch("shake"); yield return null;
@@ -129,7 +129,7 @@ public static class BookCheck
         IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 40; i++) yield return null; }
         string s = touch("pausehome"); yield return Calm(); log.WriteLine($"home, {s}: page {Hud.Page} {Say(Hud.Page == "home")}"); yield return shot("home");
         var names = new List<string> { "homemail", "homenews", "homestory", "homesettings", "homeheroes", "hometeam", "homeitems", "homeplayground", "homeplay", "homemissions", "homeshop" }; if (Hud.Drawing) names.Add("homerecruit"); if (Hud.Where("homehelp").x >= 0) names.Add("homehelp");
-        string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; if (a.xMin < 0 || a.yMin < 0 || a.xMax > Screen.width + .5f || a.yMax > Screen.height + .5f) bad += $" {names[i]} past the glass;"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
+        string bad = ""; for (int i = 0; i < names.Count; i++) { var a = Hud.Area(names[i]); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f) bad += $" {names[i]} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; if (a.xMin < 0 || a.yMin < 0 || a.xMax > Screen.width + .5f || a.yMax > Screen.height + .5f) bad += $" {names[i]} past the glass;"; for (int k = i + 1; k < names.Count; k++) if (a.Overlaps(Hud.Area(names[k]))) bad += $" {names[i]} over {names[k]};"; }
         log.WriteLine($"home, {names.Count} places to touch{bad} {Say(bad == "")}");
         foreach (var (on, page, back) in new[] { ("homeheroes", "heroes", "back"), ("hometeam", "team", "teamback"), ("homesettings", "settings", "setback"), ("homenews", "news", "newsback"), ("homestory", "legend", "legendback"), ("homemail", "mail", "mailback"), ("homemissions", "missions", "missionsback"), ("homerecruit", "recruit", "recruitback"), ("homeitems", "items", "itemsback"), ("homeshop", "shop", "shopback") })
         {
@@ -163,7 +163,7 @@ public static class BookCheck
         IEnumerator Fight() { float t = Time.realtimeSinceStartup; yield return null; yield return null; while ((Hero.Team.Count == 0 || Hud.Page != "" || Arena.Round < 1) && Time.realtimeSinceStartup - t < 15) yield return null; for (int i = 0; i < 30; i++) yield return null; }
         void Large(string page, params string[] names)
         {
-            string bad = ""; foreach (var name in names) { var a = Hud.Area(name); if (Mathf.Min(a.width, a.height) < 144 * Hud.Unit - .5f || a.xMin < -.5f || a.yMin < -.5f || a.xMax > Screen.width + .5f || a.yMax > Screen.height + .5f) bad += $" {name} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; }
+            string bad = ""; foreach (var name in names) { var a = Hud.Area(name); if (Mathf.Min(a.width, a.height) < Hud.Touch * Hud.Unit - .5f || a.xMin < -.5f || a.yMin < -.5f || a.xMax > Screen.width + .5f || a.yMax > Screen.height + .5f) bad += $" {name} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};"; }
             log.WriteLine($"screens, {page}: {names.Length} places to touch{bad} {Say(bad == "" && Hud.Page == page)}");
         }
         string s;
@@ -244,13 +244,13 @@ public static class BookCheck
             return name + (on && on.GetComponent<Tap>() ? ": ok" : ": no button");
         }
         string Cut() { var cut = Hud.HelpCut(); return cut.Count == 0 ? "nothing cut ok" : "cut " + string.Join(" / ", cut) + " WRONG"; }
-        // Every place to touch is at least 144 units (48 dp) each way, a row of the list at least 120, and none lies over another.
+        // Every place to touch is at least Hud.Touch each way (48 dp), a row of the list at least Hud.TouchRow, and none lies over another.
         string Taps()
         {
             var taps = Hud.HelpTaps(); string bad = "";
             for (int i = 0; i < taps.Count; i++)
             {
-                var a = Hud.Area(taps[i].name); float least = taps[i].name.StartsWith("chapter") || taps[i].name.StartsWith("entry") ? 120 : 144;
+                var a = Hud.Area(taps[i].name); float least = taps[i].name.StartsWith("chapter") || taps[i].name.StartsWith("entry") ? Hud.TouchRow : Hud.Touch;
                 if (Mathf.Min(a.width, a.height) < least * Hud.Unit - .5f) bad += $" {taps[i].name} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};";
                 var s = taps[i].seen; var inner = Rect.MinMaxRect(s.xMin + 1, s.yMin + 1, s.xMax - 1, s.yMax - 1); for (int k = i + 1; k < taps.Count; k++) if (inner.width > 0 && inner.height > 0 && taps[k].seen.width > 2 && taps[k].seen.height > 2 && inner.Overlaps(taps[k].seen)) bad += $" {taps[i].name} over {taps[k].name};";
             }
@@ -305,13 +305,13 @@ public static class BookCheck
         var rows = new HashSet<string>();
         // A move of the list: its tab is opened and its row brought into sight first.
         IEnumerator Bring(string move) { Hud.PlayTab(move); yield return Frames(3); }
-        // Every place to touch is at least 144 units (48 dp) each way, a row of the list at least 120, and none lies over another.
+        // Every place to touch is at least Hud.Touch each way (48 dp), a row of the list at least Hud.TouchRow, and none lies over another.
         IEnumerator Look(string who, string name)
         {
             yield return Frames(20); var taps = Hud.PlayTaps(); string bad = "";
             for (int i = 0; i < taps.Count; i++)
             {
-                var a = Hud.Area(taps[i].name); float least = rows.Contains(taps[i].name) ? 120 : 144; if (Mathf.Min(a.width, a.height) < least * Hud.Unit - .5f) bad += $" {taps[i].name} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};";
+                var a = Hud.Area(taps[i].name); float least = rows.Contains(taps[i].name) ? Hud.TouchRow : Hud.Touch; if (Mathf.Min(a.width, a.height) < least * Hud.Unit - .5f) bad += $" {taps[i].name} {a.width / Hud.Unit:0} x {a.height / Hud.Unit:0};";
                 var s = taps[i].seen; var inner = Rect.MinMaxRect(s.xMin + 1, s.yMin + 1, s.xMax - 1, s.yMax - 1); for (int k = i + 1; k < taps.Count; k++) if (inner.width > 0 && inner.height > 0 && taps[k].seen.width > 2 && taps[k].seen.height > 2 && inner.Overlaps(taps[k].seen)) bad += $" {taps[i].name} over {taps[k].name};";
                 var p = Hud.Area("playpanel"); if (s.xMin > p.xMin && (s.yMin < p.yMin - 1 || s.yMax > p.yMax + 1 || s.xMax > p.xMax + 1)) bad += $" {taps[i].name} past the board;";
             }
@@ -378,7 +378,7 @@ public static class BookCheck
         const string Long = "- The bottom row is calmer to read, the signs of all states stand in a line of their own, and a long press explains it now"; string text = "# 14 1.14\n- One\n- Two\n- Three\n- Four\n- Five\n# 13 1.13\n"; for (int i = 0; i < 6; i++) text += Long + "\n"; for (int i = 12; i > 0; i--) text += $"# {i} 1.{i}\n- One\n" + (i == 12 ? "- Two\n- Three\n" : ""); var play = Notes.Read(text);
         Hud.Play(play); yield return null; string s = "", more = ""; yield return Watch(log, "menu to the notes", mean, 0, () => s = touch("whatsnew")); yield return Calm(); n = Hud.Newest;
         log.WriteLine($"notes, {s}: page {Hud.Page}, {n.tickets} versions, version {n.build} {Say(Hud.Page == "news" && n.tickets == 14 && n.fits)}"); yield return shot("notes");
-        Hud.Choose(13); yield return Calm(); n = Hud.Newest; log.WriteLine($"notes, the longest version: {n.lines} changes, end at {n.low:0} of 1080 {Say(n.build == 13 && n.lines == 6)}"); yield return shot("notes-all");
+        Hud.Choose(13); yield return Calm(); n = Hud.Newest; log.WriteLine($"notes, the longest version: {n.lines} changes, end at {n.low:0} of {Hud.PageH:0} {Say(n.build == 13 && n.lines == 6)}"); yield return shot("notes-all");
         more = touch("newsupdate"); yield return Calm(); log.WriteLine($"notes, {more}: {Updates.Checked}, {Updates.Now} {Say(Updates.Checked != Updates.Answer.NotYet || Updates.Now != Updates.Step.None)}"); yield return shot("notes-check");
         Hud.Choose(1); yield return Calm(); n = Hud.Newest; log.WriteLine($"notes, the oldest version: {n.lines} change {Say(n.build == 1 && n.lines == 1)}"); s = touch("newsback"); yield return Calm(); log.WriteLine($"notes, {s}, page {Hud.Page} {Say(Hud.Page == "pause")}");
         yield return Watch(log, "sheet after an update", mean, 0, () => Hud.Sheeted(play[1])); yield return Calm(); n = Hud.Newest; log.WriteLine($"notes, sheet: there {n.sheet}, fits {n.fits} {Say(n.sheet && n.fits)}"); yield return shot("notes-sheet");
