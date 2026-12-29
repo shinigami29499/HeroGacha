@@ -12,7 +12,7 @@ One hero, one place in the team, two bodies: **Eva**, the black sister, and **Mo
 |---|---|---|
 | Fights like | assassin: hand to hand, goes for whom an assassin goes for | ranger: 5 m |
 | Weapons | two white swords | a black bow |
-| Health | 95 | 55. The split decides who falls first, so that the player meets both true forms (see "Measured") |
+| Health | 85 | 35. The split decides who falls first, so that the player meets both true forms (see "Measured") |
 | Passive 1 | **Dash.** While she dashes nobody sees her, and nothing can hurt or hold her. After every dash: +25 % attack speed and 20 attack stacks for 3 s | **Mark shot.** After every 4 shots the next one marks: 20 defense stacks less for 5 s. Eva at once shakes off every state and dashes to that enemy |
 | Passive 2 | **Parry.** 20 % chance against a blow by hand. The enemy is stunned for 1.5 s and has 20 defense stacks less for 4 s; she goes round behind it, untouchable, hits a weak point for 24 damage and knocks it down | **Way out.** Every 8 s, when an enemy is on her: she dashes to the safest place within 4 m, unseen and untouchable, then +30 % attack speed for 3 s. While it is ready: 15 attack stacks |
 | Ultimate, 50 s | **Black Veil.** She dashes to the enemy with the most others around it and holds it in place for 3 s. Nothing can hurt or hold Mor while she shoots three volleys there. The first leaves a black smoke on the ground, 2.6 m, 5 s: whoever is in it is 40 % slower and can neither evade nor block. The second and the third hit everybody in it for 16 damage each | **Call Her Down.** Mor's dark arrow marks a place up to 8 m away, 3 m around it. Eva becomes the angel, flies up and comes down there: 30 damage, knocked back, stunned for 1.5 s. Then she is herself again |
@@ -59,25 +59,28 @@ One bar of mana for both ultimates, full after 45 s; whichever is used spends it
 
 Simulator, 29 December 2026, AUTO, usual columns (1, 1, 1, 2, 3), heroes at the level of the chapter. "With a Lin" is the usual team of four Lins and Celestia; "with Evamor" has her in the place of the fourth Lin.
 
-| Chapter | With a Lin | With Evamor, 75 health each, first rules | With Evamor, 95 and 55 health, Mor sought first |
-|---|---|---|---|
-| 5 | 69 % of 32 | 69 % of 32 | 91 % of 32 |
-| 8 | 62 % of 32 | 72 % of 32 | 72 % of 32 |
-| both | 66 % of 64 | 70 % of 64 | 81 % of 64 |
+| Chapter | With a Lin | With Evamor as she is now |
+|---|---|---|
+| 5 | 73 % of 64 | 73 % of 64 |
+| 8 | 62 % of 64 | 78 % of 64 |
+| both | 68 % of 128 | 76 % of 128 |
 
-Read a value of 32 fights as give or take 16, one of 64 as give or take 11. **The last column is probably too strong**, and it is not the final state.
+Read a value of 64 fights as give or take 11, one of 128 as give or take 8. On the same 128 seeds she wins 33 fights that the Lin loses, and loses 23 that the Lin wins. So she is at least as strong as a Lin; whether she is a little stronger is not certain.
 
-- **Who falls first decides which true form the player sees, and this is not solved yet.** Counted over all runs:
+**Who falls first** decides which true form the player sees:
 
-| Values | Eva fell first | Mor fell first |
+| Health of Eva and Mor | Eva fell first | Mor fell first |
 |---|---|---|
 | 75 and 75 | 13 | 0 |
 | 95 and 55 | 19 | 4 |
 | 95 and 55, and enemies who strike from afar, and assassins, go for Mor first | 18 | 7 |
+| 85 and 35 with the same rule (now) | 18 | 20 |
 
-  A first short run of the last line showed 2 and 2 and looked like a solution; 21 more cases showed 16 and 5. So the angel comes in about one change of four. Whether the target rule adds anything to the health is not shown by these numbers.
-- **Damage a second:** both sisters together about 35, the wolf about 35, of which more than half is bleed. The angel has been seen too seldom for a sure number; about 15 with the spear and 30 with the bow. She is the one who lasts.
-- **AUTO hunts from 3 strikes on.** With 4 it hardly ever used Moonless Night, because Howl of Grief came first.
+- The last line counts only seeds that were not used to choose the values. 95 and 40, and 95 and 30, did about as well as 85 and 35 in the first trial, so the exact split matters little as long as Mor is frail.
+- The win rate with 95 and 55 was 81 % of 64, but it was measured before the new moves were joined, so it cannot be compared directly.
+- **Damage a second:** both sisters together about 34, the wolf about 34, of which more than half is bleed, the angel about 13 with the spear and 25 with the bow. The angel's values come from few fights.
+- **AUTO hunts from 2 strikes on.** With 4 and with 3 it hardly ever used Moonless Night, because Howl of Grief came first. With 2 it uses both about equally often, each once in about five minutes of fight. The win rates above were measured with 3.
+- **Seldom seen under AUTO:** Under Her Wings (once in about seven minutes) and Falling Star.
 
 ## How the owner's words were read
 

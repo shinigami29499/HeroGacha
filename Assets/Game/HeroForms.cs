@@ -20,7 +20,7 @@ public partial class Hero
     public const float WingsTime = 3;          // Under Her Wings
     public const float StarFar = 8, StarCore = 1, StarWide = 2.8f, StarStun = Defence.Held;          // Falling Star
     const float Mist = .35f, HuntEach = .17f, HuntHits = .10f, HowlAfter = .45f, RainAfter = .45f, RainEach = .5f, WingsAfter = .5f, StarAfter = .7f, BashSpeed = 11, BashRest = 3;          // seconds and metres a second of the pictures
-    const int HuntWell = 3;          // AUTO hunts for so many strikes
+    const int HuntWell = 2;          // AUTO hunts for so many strikes
 
     static readonly Strike
         Rend_ = new() { name = "moonless night", great = true, damage = 14, freeze = .05f, push = 1, weight = 2, bleed = HuntBleed },
