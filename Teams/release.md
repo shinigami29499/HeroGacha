@@ -4,6 +4,14 @@ Held by: **Claude release lead** (session `local_df75994f-4125-48ae-bab2-1b1904d
 
 Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbef660`, branch `hand4-fsocp-release-lead`, worktree `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-turbo-succotash`) since 29 December, 21:12, under the Copilot coordinator. Before it: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, branch `claude/release-lead-4`.
 
+## Storage (owner, 29 December, through the coordinator)
+
+The owner: "clean up my drive. we pushin 70gb of art on it. only keep important stuff. trash plz remove, also remove after done using for future work". The full rule: `Teams/confirmed/owner-preferences.md`, "Storage" (`claude/wonderful-jones-648e01`, `ccf304a0`).
+
+- Remove my test frames and films once the work that used them is done.
+- Copy only finished art and the owner's own pictures to the Drive, never the whole art folder.
+- Keep the 5 newest APK versions in `HeroGacha\App versions` (the coordinator's figure; check how `release.py` fills that folder at the next release).
+
 ## Queue for the Unity window (29 December, 21:30)
 
 | # | Team | Commit | Checks | State |
