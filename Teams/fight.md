@@ -7,6 +7,11 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
 - **Running programs, monitors, workers:** no Fight run or lock. The two workers returned an aim-check commit and a diagnosis of `firm`; neither ran Unity or the simulator.
 
+## Orders open now (30 December, 02:00)
+
+1. **Evamor's balance** (in hand). Chapter 8, AUTO, 72 fights each, same seeds: all skills 86 %, without Falling Star 79, without At Your Side 85, without Howl of Grief 86, a Lin 65. So no new skill is the cause by itself. Chapters 4, 5 and 7 are being measured; then one number is lowered, in a commit of its own, and the UI writer hears of it if it is shown. Tools: `Teams/work/fight-checks/trial.sh`, `sum.py`; the trial build with numbers from `EXP=` lies in `Logs/sim/exp`, not in Git.
+2. **The frost warrior** (`Teams/confirmed/frost-warrior.md` on `main`): her kit inside the warrior class, decided here without asking; and D5, a hero's identity apart from the class so that two warriors can exist, with saved progress kept, in its own commit. Then the kit's names and effects go to the coordinator, and to the Interface lead what the screens need.
+
 ## Claude Fight lead, 30 December, 01:30: this beats everything below
 
 On `claude/lucid-chatelet-20cec9`, for the release after 1.30. **READY** with `main` `fbc9ca1c` (1.30) joined, `d594e1f6`. Compiles, the whole check list ran in the simulator on that commit, **not in Unity**. For the Unity turn: films `won` and `lost`, the parts `lin` and `firm` of the live check, Celestia's Walk in the training hall.
