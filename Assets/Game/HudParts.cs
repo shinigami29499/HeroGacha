@@ -139,7 +139,13 @@ public partial class Hud
     /// <summary>The star: this hero is in the team.</summary>
     void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
     /// <summary>The light ground of a whole page and the board of PageW x PageH on it, as wide as the glass. On narrow glass the board becomes smaller.</summary>
-    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); Air(on, new Color(.80f, .62f, .42f, .30f), 16, false); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Fitting; return all; }
+    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); Air(on, new Color(.80f, .62f, .42f, .30f), 16, false); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Fitting; Framed(all); return all; }
+    /// <summary>One large framed panel under the head of a light page, so that no wide empty ground is left (owner, 29 December 2026: "ui screen is filled. our look spacious, empty. and boring"): a thin line and a mark in each corner.</summary>
+    void Framed(RectTransform all)
+    {
+        const float x = 24, top = Finger + 6; float w = PageW - 2 * x, h = PageH - top - 22; var p = At(all, x, top, w, h); Flat(p, new Color(1, 1, 1, .38f)).Round(18); Flat(At(p, 0, 0, w, h), A(Hair, .55f)).Round(18).Line(2);
+        foreach (var (cx, cy) in new[] { (14f, 14f), (w - 40, 14f), (14f, h - 40), (w - 40, h - 40) }) { Flat(At(p, cx, cy, 26, 4), A(Fire, .7f)); Flat(At(p, cx + (cx > w / 2 ? 22 : 0), cy + (cy > h / 2 ? -22 : 0), 4, 26), A(Fire, .7f)); }
+    }
     /// <summary>The way back in the upper left corner, and the name of the page. dusk: it stands on the dark ground of a hero.</summary>
     RectTransform Header(Transform on, string place, string title, Action act, bool dusk = false) { while (on.parent != pages) on = on.parent; return BackOn(on, place, title, act, dusk); }
     /// <summary>The one Back button of the game (owner, 29 December 2026: "Back button not consitent location"): the same place, size and look on every page and everything that lies over one. on: fills the glass. The place is the button, with "area" behind it what the finger can touch.</summary>
