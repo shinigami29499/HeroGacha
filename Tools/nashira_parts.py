@@ -18,9 +18,10 @@ def thin(points, r, colour, weight, sides=4):
     """A drawn line that stays in both bodies, although it is thin."""
     global WHOLE
     old, WHOLE = WHOLE, True; tube(points, lambda t: r * (.55 + .45 * math.sin(math.pi * min(1, max(0, t)))), colour, weight, sides=sides); WHOLE = old
-def curl_line(at, size, mirror, r, weight, turns=.85, colour="silver"):
-    """A silver curl on a surface. at(x, y): a point of the surface in metres round the start."""
-    thin([at(mirror * size * (1.15 * t - .55 * bump(t, 1, .35)), size * (.9 * math.sin(t * math.pi * turns) - .1)) for t in np.linspace(0, .62, 5)] + [at(mirror * size * (.62 + .24 * math.cos(b)), size * (.42 + .24 * math.sin(b))) for b in np.linspace(.9, -3.6, 7 if LOW else 11)], r, colour, weight)
+def curl_line(at, size, mirror, weight, r=.0034, colour="silver"):
+    """A silver curl on a surface: rises from the seam in a bow, gets thinner and rolls in at its tip. at(x, y): a point of the surface in metres round its foot."""
+    global WHOLE
+    way = [(1.0, .02), (.86, .34), (.58, .66), (.22, .86), (-.08, .80), (-.16, .58), (.02, .46)]; old, WHOLE = WHOLE, True; tube([at(mirror * size * x, size * y) for x, y in eased([(x, y, 0) for x, y in way], 9 if LOW else 16)[:, :2]], lambda t: r * (1 - .72 * t), colour, weight, sides=4 if LOW else 6); WHOLE = old
 
 # ---------------------------------------------------------------- trunk: the dark blouse, over it the sleeveless bodice with silver seams
 ZS = np.linspace(1.0, 1.385, 14 if LOW else 28); first = len(V); loft([[around(z, a, -.001) for a in ANGLES] for z in ZS], "dark", trunk); tone(first, [ROUND] * len(ZS), lambda i, u: .42 + .16 * bump(abs(turned(math.tau * u)), .8, .3))
@@ -34,7 +35,7 @@ for s in (1, -1):
     thin([front(s * x, z, .0056) for x, z in ((.088, 1.268), (.084, 1.230), (.073, 1.190), (.064, 1.150), (.062, 1.112))], .0021, "silver", trunk)
     thin([front(s * .0, 1.300, .0056) + U((0, -.001, 0)), front(s * .012, 1.314, .0056), front(s * .026, 1.322, .0056)], .0024, "silver", trunk)          # the small point under the capelet
     if not LOW: thin([around(z, math.pi - s * x, .0056) for x, z in ((.62, 1.31), (.56, 1.24), (.50, 1.17), (.52, 1.112))], .0018, "silver", trunk)
-    curl_line(lambda x, y, s=s: front(s * (.078 + x), 1.276 + y, .0060), .018, 1, .0021, trunk)
+    curl_line(lambda x, y, s=s: front(s * (.066 + x), 1.268 + y, .0056), .024, 1, trunk, .0028)
     for z in (1.166, 1.134): p = front(s * .045, z, .0050); o = front(s * .045, z, .02) - p; spark(p, o, .0125 if LOW else .0110, .0035, "silver", trunk, 4, inner=.30)
 
 # ---------------------------------------------------------------- collar and capelet: night blue with cut edges in silver
@@ -86,12 +87,12 @@ hoop_of(rows, back_rows, ["dress"] * (len(WV) + 3), [skirt_w(p) for r in rows + 
 def on_over(u, v): return lambda x, y: over(u + x / 1.35, v - y / .42, .0035)
 for u in (.075, .175, .285, .50, .715, .825, .925):
     v = .86; p = over(u, v, .003); o = p - over(u, v, -.01); spark(p, o, .021, .0040, "silver", skirt_w, 4, inner=.28)
-    for m_ in (1, -1): curl_line(on_over(u + m_ * .026, .935), .026, m_, .0024, skirt_w)
+    for m_ in (1, -1): curl_line(on_over(u + m_ * .016, .955), .034, m_, skirt_w)
 for u in (.012, .988): p = over(u + (.030 if u < .5 else -.030), .50, .003); spark(p, p - over(u + (.030 if u < .5 else -.030), .50, -.01), .016, .0036, "silver", skirt_w, 4, inner=.28)
 
 # ---------------------------------------------------------------- belt: brown above and below, a blue sash between, a silver crescent as buckle
 AS = np.linspace(-math.pi, math.pi, 44 if LOW else 88, False); tilt = lambda a: .005 * math.sin(a) - .006 * bump(turned(a), -.25, .5)
-def belt_(a, z, off): return around(z, a, .010 + off) if z >= SKTOP else outer(a, z, .018 + off)
+def belt_(a, z, off): return around(z, a, .010 + off) if z >= SKTOP else outer(a, z, .013 + off)
 B_ = ((1.113, .000), (1.110, .0055), (1.092, .0050), (1.088, .0020), (1.074, .0040), (1.056, .0045), (1.042, .0025), (1.039, .0075), (1.020, .0090), (1.004, .0120), (1.001, .0080)); BC = ["belt", "belt", "belt", "sash", "sash", "sash", "belt", "belt", "belt", "belt", "belt"]
 rows = [[belt_(a, z + tilt(a), o) for a in AS] for z, o in B_]; back_rows = [[belt_(a, z + tilt(a), -.006) for a in AS] for z in (1.004, 1.06, 1.110)]
 hoop_of(rows, back_rows, BC + ["belt"] * 3, [onbody(p) for r in rows + back_rows for p in r], "trunk", lambda i, j: (.35, .66, .44, .36, .52, .46, .30, .62, .50, .44, .2)[i] + .22 * bump(turned(AS[j]), .55, .22) + .14 * bump(turned(AS[j]), -.8, .25))
@@ -125,7 +126,7 @@ for s in (1, -1):
         for i, x in ((c, 1 - f), ((c + 1) % 3, f)):
             for row, y in ((j, 1 - g), (n, g)): o[f"Cloth_Sleeve{k}_{i}_{row}"] = o.get(f"Cloth_Sleeve{k}_{i}_{row}", 0) + x * y * own
         return best4(o)
-    vs = [0, .10, .22, .36, .50, .64, .78, .88, .945, 1]; rows = [(v, 0) for v in vs]; ins = [(1, -.005), (.90, -.006), (.55, -.007), (.25, -.007), (0, -.005)]
+    vs = [0, .10, .22, .36, .50, .64, .78, .88, .968, 1]; rows = [(v, 0) for v in vs]; ins = [(1, -.005), (.90, -.006), (.55, -.007), (.25, -.007), (0, -.005)]
     out_ = [[sleeve(s, v, a, o) for a in AR] for v, o in rows]; in_ = [[sleeve(s, v, a, o) for a in AR] for v, o in ins]; ways = [tie(p, v, a) for (v, _), r in zip(rows + ins, out_ + in_) for a, p in zip(AR, r)]
     first = hoop_of(out_, in_, ["sleeve"] * 8 + ["silver"] + ["silver"] + ["dress"] * 5, ways, "arm", lambda i, j: .46 + .34 * math.cos(6 * AR[j] + .5) * min(1, .25 + vs[i]) - .10 * (i < 2) + .10 * math.sin(vs[i] * 21 + 3 * math.cos(AR[j])) * bump(vs[i], .35, .2), .12)
     for a in (.55, 1.65, 2.6, 3.7, 4.65, 5.75):          # small stars over the bows of the hem
@@ -191,7 +192,7 @@ def fringe_w(az):
     def w(p): m = {}; [m.__setitem__(n, m.get(n, 0) + q * k) for f, k in ((a, 1 - x), (b, x)) for n, q in f(p).items()]; return best4(m)
     w.region = None; return w
 # a full fringe to the brows, longer towards the temples: one closed layer, over it broad soft locks that lie in two heights
-HEM = lambda az: float(np.interp(abs(az), [0, 10, 24, 36, 46, 56, 66], [1.594, 1.596, 1.602, 1.600, 1.588, 1.560, 1.530])); elev = lambda z: math.degrees(math.asin((z - MID.z) / SIZE.z)); start = len(V)
+HEM = lambda az: float(np.interp(abs(az), [0, 10, 24, 36, 46, 56, 66], [1.606, 1.608, 1.613, 1.611, 1.600, 1.574, 1.545])); elev = lambda z: math.degrees(math.asin((z - MID.z) / SIZE.z)); start = len(V)
 FA = np.linspace(-66, 66, 23 if LOW else 45); g = [[skull(deg(a), deg(74 + (elev(HEM(a)) - 74) * t), .0045 + .003 * math.sin(math.pi * t)) for a in FA] for t in np.linspace(0, 1, 6 if LOW else 10)]; it = iter([fringe_w(a) for _ in range(2) for _ in g for a in FA]); fw_ = lambda p: next(it)(p); fw_.region = None; first = len(V); slab(g, .0035, "rose", fw_, "HAIR")
 if len(V) > first: TONE.update({first + i * len(FA) + j: .16 + .10 * i / len(g) for i in range(len(g)) for j in range(len(FA))})
 def bang(a0, a1, tip, wide, lift, dark, sway):
@@ -208,21 +209,21 @@ for s, k in ((1, "L"), (-1, "R")):                       # the long ends of the 
 crowned(start)
 
 # ---------------------------------------------------------------- two slim silver horns, the butterfly on the one at her left
-HORN = ((.070, .004, 1.640), (.104, .002, 1.655), (.128, .000, 1.682), (.137, -.002, 1.718), (.132, -.004, 1.754), (.115, -.006, 1.796))
+HORN = ((.048, .006, 1.632), (.104, .002, 1.655), (.128, .000, 1.682), (.137, -.002, 1.718), (.132, -.004, 1.754), (.115, -.006, 1.796))
 WHOLE = True
 for s in (1, -1):
     n = 12 if LOW else 22; q = [U((s * x, y, z)) for x, y, z in eased(HORN, n)]; first = len(V); rings = []
     for i, (p, a, b) in enumerate(frames(q)): t = i / (n - 1); r = .0205 * (1 - t ** 1.9) ** .9 * (1 + .035 * math.sin(i * (2.2 if LOW else 1.3)) * (t < .55)) + .0004; rings.append([p + a * math.cos(g) * r + b * math.sin(g) * r * .92 for g in np.linspace(0, math.tau, 8 if LOW else 12, False)])
     m_ = len(rings[0]); loft(rings, "silver", HEADW); ax = [((rings[2][j] - q[2]).normalized()) for j in range(m_)]; tone(first, [m_] * n, lambda i, u: .46 + .42 * ax[round(u * m_)].dot(U((-.35, -.75, .55))) + .05 * math.sin(i * 1.3))
-at = U((.150, -.006, 1.748)); body_ = U((.72, 0, -.42)).normalized()          # it sits on the horn and looks towards her
+at = U((.150, -.006, 1.748)); YAW = Matrix.Rotation(deg(-32), 3, "Z"); body_ = YAW @ U((.72, 0, -.42)).normalized()          # it sits on the horn and looks towards her
 def wing(root, way, side, long_, wide, belly):
     """A rose wing with a dark edge: rows from the root to the tip."""
     way, side = U(way).normalized(), U(side); side = (side - way * side.dot(way)).normalized(); T_ = (0, .22, .48, .74, .92, 1) if LOW else (0, .12, .26, .42, .58, .74, .87, .96, 1); h = lambda t: wide * (.10 + .90 * math.sin(math.pi * min(1, .08 + belly * t)) ** .8); g = [[root + way * long_ * t + side * h(t) * x + way * long_ * -.10 * x * x * t for x in (-.55, -.1, .45, 1)] for t in T_]
     first = len(V); slab(g, .0026, "moth", HEADW, edge="dark", edge_r=.0030)
     if len(V) > first: TONE.update({first + i * 4 + j: .86 - .60 * T_[i] + .06 * j for i in range(len(T_)) for j in range(4)})
 for f_ in (1, -1):                                        # the two wings of a side stand half open
-    wing(at + U((0, -.003 * f_, .004)), (.10, -.42 * f_, .95), (.90, -.10 * f_, .10), .086, .044, .74); wing(at + body_ * .010 + U((0, -.003 * f_, 0)), (.92, -.40 * f_, .10), (.15, .10 * f_, -.95), .056, .030, .70)
-    q = at + body_ * .010 + U((.92, -.40 * f_, .10)).normalized() * .046; tube([q + U((-.004, 0, -.014)), q + U((.008, -.004 * f_, -.030)), q + U((.010, -.006 * f_, -.044))], lambda t: .0040 * (1 - .6 * t), "dark", HEADW, sides=4)          # the tail of the hind wing
+    wing(at + U((0, -.003 * f_, .004)), YAW @ U((.10, -.50 * f_, .92)), YAW @ U((.90, -.10 * f_, .10)), .086, .044, .74); wing(at + body_ * .010 + U((0, -.003 * f_, 0)), YAW @ U((.92, -.46 * f_, .10)), YAW @ U((.15, .10 * f_, -.95)), .056, .030, .70)
+    q = at + body_ * .010 + (YAW @ U((.92, -.46 * f_, .10))).normalized() * .046; tube([q + U((-.004, 0, -.014)), q + U((.008, -.004 * f_, -.030)), q + U((.010, -.006 * f_, -.044))], lambda t: .0040 * (1 - .6 * t), "dark", HEADW, sides=4)          # the tail of the hind wing
     if not LOW: tube([at - body_ * .016, at - body_ * .026 + U((0, -.006 * f_, .010)), at - body_ * .034 + U((0, -.012 * f_, .012))], .0010, "dark", HEADW, sides=4)
 tube([at + body_ * x for x in (-.018, -.012, .0, .014, .030)], lambda t: .0046 * math.sin(math.pi * (.12 + .80 * t)) + .0006, "dark", HEADW, sides=6)
 WHOLE = False

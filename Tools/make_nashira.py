@@ -60,7 +60,7 @@ def hung(a, z):
 SLEEVE = (.232, .505)
 def sleeve(s, v, a, off=0):
     """Round the arm; a = 0 is up, the wide part hangs down from the arm. The hem is cut in bows."""
-    x = SLEEVE[0] + (SLEEVE[1] - SLEEVE[0]) * v; r = mix(v, .042, .046, .053, .064, .076) + off; deep = mix(v, .044, .054, .080, .112, .136) + off; up = math.cos(a); k = 1 + .10 * v ** 1.5 * math.cos(6 * a); r, deep = r * k, deep * k
+    x = SLEEVE[0] + (SLEEVE[1] - SLEEVE[0]) * v; r = mix(v, .042, .046, .054, .068, .085) + off; deep = mix(v, .044, .054, .080, .114, .146) + off; up = math.cos(a); k = 1 + .10 * v ** 1.5 * math.cos(6 * a); r, deep = r * k, deep * k
     far = .020 * v * max(0, -up) + .020 * abs(math.sin(a * 3)) * step(.90, 1, v)
     return Vector((s * (x + far), .022 + math.sin(a) * r * (1 - .15 * v * max(0, -up)), 1.331 + up * (r * .9 if up > 0 else deep)))
 
