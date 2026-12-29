@@ -14,6 +14,8 @@ Each Claude lead starts from the Copilot branch of its team (`hand4-fsocp-*`; St
 
 **Claude leads, started 21:36** (branch `claude/<team>-lead-5`): Release `local_df75994f-4125-48ae-bab2-1b1904d12568`, Interface `local_ecc06c64-5c32-4411-9e4d-a1becd06c37b`, Fight `local_3ad88463-989c-4c8e-8930-ad11e3b21c64`, Design `local_d49bb8ef-437d-427a-9436-388134321514`, Model `local_fe964f56-af88-4e07-a2bc-124cb7a7ba5d`, Motion `local_83e1522b-ec75-407a-ab66-bc3d131a76dc`, VFX `local_a808d5d8-bea8-435d-ac8b-6f2602f7f62b`, Sound `local_cc000465-be42-406c-88f6-9767c1067976`, UI writer `local_22b1c9cf-705c-4926-9302-53455c47bc64`, Story `local_e3fa7052-65a0-437f-ba03-e27c702d94d1`. Fight and Motion run on medium effort; the table asks high.
 
+**Celestia** (owner, 29 December, with her card, `D:\AnimeArt\HeroGacha\work\celestia-owner-2026-12-29\card.png`): "staff need fix to match model. also model need fix to match this card art". Read as: the card's staff is redrawn to match the staff of her model (Design), and her model is brought to the card (Model; Motion for hands and cloth).
+
 **Out: 1.28** (build 34), the download address answers it. In it: every page redrawn for the phone, Heroes and Team as one page, one Back place, Lin's first fight alone, story mode in the order of time, the camera showing both teams, music, surroundings and clearer sounds, sharper hero pictures. APK 139 MB, to be installed whole; **the release after it is the first small update.** Not tried on a phone or on Windows. The download server runs; leave it on.
 
 **Next, in this order** (none of the branches below has been seen in Unity):
