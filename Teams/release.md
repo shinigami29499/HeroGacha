@@ -20,6 +20,8 @@ The owner: "clean up my drive. we pushin 70gb of art on it. only keep important 
 - After the release: contents.txt lines to Design, then call VFX.
 - Removed for disk space: `Logs/live-3e08d274`, `live-9b025c77`, `live-d96c8649`, `live-e06bee6f` and this turn's demo pictures. `Logs/live-*` still holds about 60 GB of old turn pictures.
 
+**Order now (29 December, about 22:30):** Design's current graphics-card run (lock taken 22:22, Evamor card redraw, the owner's wish), the 1.29 build, then Sound (1 min render), Fight (3 min simulator, stacks rule, not for 1.29), Design's further runs, then the Unity window: VFX (also `film markers` on `a037d152` and `acfdaeef`, `touch areas` on `acfdaeef`), Motion with Model (`5a5f2f51`, with VFX `88dffc26`), Fight's editor turn, Interface (`b6c0ba30`, about 30 min). For the version after 1.29: Design `504d9c8f`.
+
 ## Queue for the Unity window (29 December, 21:30)
 
 | # | Team | Commit | Checks | State |
