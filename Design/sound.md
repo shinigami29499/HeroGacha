@@ -88,7 +88,7 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 |---|---|---|---|---|---|
 | `Victory` | the fight is won | a short, warm phrase, a deep breath out; no fanfare | 3.5 | -5 | 1 |
 | `Defeat` | the fight is lost | the same instruments, lower and slower; quiet, not mocking | 3.5 | -7 | 1 |
-| `Press` | a button is pressed | a fingertip on wood | 0.1 | -18 | 3 |
+| `Press` | a button is pressed | a fingertip on wood | 0.1 | -15 | 3 |
 | `Reward` | a gift, a letter or a mission is claimed | a few small, round things laid down on cloth | 1.2 | -10 | 2 |
 | `LevelUp` | a hero has become stronger | a warm swell with one clear tone on top | 1.6 | -8 | 1 |
 | `Joined` | a draw brings a new hero | glass that opens, a warm chord and five small bells that climb; the festive one of the menus | 2.6 | -5 | 1 |

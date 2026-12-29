@@ -17,5 +17,12 @@ public static partial class Sim{
   foreach(float volume in new[]{.6f,.8f,1f}){var r=new System.Random(1);const int rate=32000;var two=new float[rate*40];for(int n=0;n<900;n++){int at=r.Next(rate*20-rate/2),tall=r.Next(80,900);float loud=.2f+.6f*(float)r.NextDouble();for(int i=0;i<rate/2;i++){float x=loud*volume*Mathf.Exp(-i/3000f)*Mathf.Sin(6.2832f*tall*i/rate);two[2*(at+i)]+=x;two[2*(at+i)+1]+=x;}}
    float before=two.Max(Math.Abs),held=0;var calm=two.Select(x=>Math.Clamp(x,-.5f,.5f)).ToArray();var same=(float[])calm.Clone();for(int at=0;at<two.Length;at+=2048){var part=two[at..Math.Min(two.Length,at+2048)];Cues.Hold(part,2,rate,ref held);part.CopyTo(two,at);}held=0;Cues.Hold(same,2,rate,ref held);float after=two.Max(Math.Abs);
    Console.WriteLine($"  limit, volume {volume*100:0} %: loudest {before:0.00} becomes {after:0.00}, quiet moments unchanged {Say(before>1&&after<=Cues.Limit+.0001f&&same.SequenceEqual(calm))}");}
+  {float heat=0;var told=Enumerable.Range(0,8).Select(i=>Cues.Again(0,i==0?99:.12f,ref heat)).ToArray();float after=Cues.Again(0,5,ref heat),great=0;for(int i=0;i<5;i++)great=Cues.Again(3,.3f,ref heat);
+   Console.WriteLine($"cues: a small sound in a row {told[0]:0.00}, {told[1]:0.00}, {told[2]:0.00}, then {told[^1]:0.00}; after five quiet seconds {after:0.00} {Say(told[0]==1&&told.Zip(told.Skip(1)).All(x=>x.Second<=x.First)&&told[^1]>=.5f&&after>.99f&&great==1)}");
+   var under=Beds.Place.Home;string seen=string.Join(" ",new[]{"title","home","heroes","settings","","pause","settings","scene","result","chapters","end"}.Select(x=>Beds.Where(x,ref under)));
+   Console.WriteLine($"cues: surroundings by page {Say(seen=="Home Home Home Home Fight Fight Fight Talk Talk Home Fight")}");
+   var there=new HashSet<int>();bool fine=true;foreach(Beds.Place where in Enum.GetValues<Beds.Place>())for(int weather=0;weather<5;weather++){var mix=Beds.Mix(where,weather);fine&=mix.Length==Beds.Names.Length&&mix.All(x=>x>=0&&x<=1)&&mix.Count(x=>x>0) is >0 and <=3;for(int i=0;i<mix.Length;i++)if(mix[i]>0)there.Add(i);}
+   var beds=Path.Combine(root.FullName,"Assets","Sounds","Resources","Surroundings");var missing=Beds.Names.Concat(new[]{"Bell-1","Bell-2","Thunder-1","Thunder-2"}).Where(n=>!File.Exists(Path.Combine(beds,n+".ogg"))).ToList();
+   Console.WriteLine($"cues: {Beds.Names.Length} loops, at most three at once, each used somewhere {Say(fine&&there.Count==Beds.Names.Length)}, every file there {Say(missing.Count==0)}");}
   Console.WriteLine(wrong==0?"cues: all ok":$"cues: {wrong} WRONG");}
 }
