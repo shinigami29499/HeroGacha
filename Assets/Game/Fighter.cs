@@ -382,7 +382,7 @@ public partial class Fighter : MonoBehaviour
     const float Tucked = 0; float tuck;          // degrees her face is down in the guard; a little of the recording comes on top
     protected Pose Stance => Boxes ? Poses.Boxer : Resting;
     /// <summary>Whose feet show where she stands when she steps or lands: Lin stands a little wider and shorter than the rest.</summary>
-    protected Pose Feet => Boxes ? Poses.Boxer : Poses.Guard;
+    protected virtual Pose Feet => Boxes ? Poses.Boxer : Poses.Guard;
     /// <summary>The stance of this body, and the same one lower down; it breathes between the two.</summary>
     protected virtual Pose Resting => Poses.Guard; protected virtual Pose Sunken => Poses.Sink; protected virtual Pose Winning => Pose.Mix(Poses.Cheer, Poses.Guard, .05f + .05f * Mathf.Sin(beat * 2.4f), goal_);
     /// <summary>What this body does with its arms over a walk or a run.</summary>

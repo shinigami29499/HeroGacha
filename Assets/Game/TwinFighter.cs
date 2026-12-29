@@ -15,6 +15,9 @@ public partial class Hero
     protected override float Guarded => Armed ? 0 : base.Guarded;
     Pose Carries_(Pose run) { var p = EvamorMoves.Carried(run, Elder); if (Elder && base.Guarded > 0) p = p.Armed(Pose.Mix(p, EvamorMoves.EvaBlocks, Mathf.SmoothStep(0, 1, base.Guarded))); return Signing(p) ?? p; }
 
+    /// <summary>Where her feet go back to between the blows: Mor stands narrower than the others.</summary>
+    protected override Pose Feet => Armed ? Elder ? EvamorMoves.EvaStands : EvamorMoves.MorStands : base.Feet;
+
     // ---- calls
 
     /// <summary>So long a call lasts, seconds; and so much later her next blow comes, or nobody would see it.</summary>
@@ -25,7 +28,7 @@ public partial class Hero
     Pose Signing(Pose under)
     {
         float t = (Time.time - signed) / signFor; if (sign == null || t >= 1) return null; static float S(float a, float b, float x) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, x));
-        var arms = t < .30f ? Pose.Mix(under, sign.coil, S(0, .30f, t)) : t < .72f ? Pose.Mix(sign.coil, sign.hit, S(.30f, .52f, t)) : Pose.Mix(sign.hit, under, S(.72f, 1, t)); var p = under.Armed(arms); p.chest = arms.chest; p.twist = arms.twist; return p;
+        var arms = t < .24f ? Pose.Mix(under, sign.coil, S(0, .24f, t)) : t < .76f ? Pose.Mix(sign.coil, sign.hit, S(.24f, .44f, t)) : Pose.Mix(sign.hit, under, S(.76f, 1, t)); var p = under.Armed(arms); p.chest = arms.chest; p.twist = arms.twist; return p;
     }
     Pose Signs_ => Signing(Stands_(false));
 }

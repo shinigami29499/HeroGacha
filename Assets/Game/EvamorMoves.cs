@@ -123,14 +123,28 @@ public static class EvamorMoves
 
     public static readonly Blow
         /// <summary>Tipping Scale: the two are the pans of a scale, Eva's hand goes up with the ring, Mor's with nothing in it, the weapons go down.</summary>
-        EvaWeighs = new() { coil = E(H(-.02f, .90f), 2, 56, 5, 56, P(.60f, -.36f, .10f), P(-.1f, -1, -.1f), P(.2f, .97f, .1f), P(-.34f, -.70f, .36f), P(-1, -.2f, .5f), P(-.86f, -.16f, .48f), .26f, -.24f), hit = E(H(-.02f, .95f), 0, 58, -5, 58, P(.66f, .48f, .06f), P(.2f, -.9f, -.3f), P(.1f, 1, .05f), P(-.40f, -.78f, .36f), P(-1, -.2f, .5f), P(-.66f, -.52f, .54f), .22f, -.22f) },
-        MorWeighs = new() { coil = M(H(-.01f, .93f), 1, 62, 4, 64, P(.70f, -.30f, .06f), P(0, -1, 0), P(.40f, .9f, .2f), P(.30f, -.50f, .40f), P(-.6f, -.7f, .5f), -1, .16f, -.18f), hit = M(H(-.01f, .96f), 0, 64, -4, 66, P(.62f, -.64f, .08f), P(-.1f, -.8f, -.4f), P(.74f, .60f, .28f), P(.10f, .52f, .66f), P(-.6f, -.8f, .4f), -1, .14f, -.16f) },
-        /// <summary>Come and Try: the ring drawn in, then both arms wide open and the chin up.</summary>
-        Dares = new() { coil = E(H(-.06f, .87f), 4, 50, 9, 46, P(.44f, .02f, .12f), P(-.5f, -1, .1f), P(1, 0, .1f), P(-.10f, -.30f, .60f), P(-.9f, -.4f, .5f), P(.20f, .96f, .20f), .30f, -.30f), hit = E(H(.03f, .93f), -2, 66, -8, 70, P(.56f, .08f, -.60f), P(-.2f, -.9f, -.3f), P(.90f, .10f, .30f), P(-.10f, .04f, .92f), P(-.5f, -.8f, .3f), P(-.16f, .92f, .40f), .30f, -.28f) },
+        EvaWeighs = new() { coil = E(H(-.02f, .90f), 2, 56, 5, 56, P(.60f, -.36f, .10f), P(-.1f, -1, -.1f), P(.2f, .97f, .1f), P(-.34f, -.70f, .36f), P(-1, -.2f, .5f), P(-.86f, -.16f, .48f), .26f, -.24f), hit = E(H(-.02f, .95f), 0, 58, -5, 58, P(.62f, .70f, .06f), P(.3f, -.9f, -.3f), P(.1f, 1, .05f), P(-.40f, -.78f, .36f), P(-1, -.2f, .5f), P(-.66f, -.52f, .54f), .22f, -.22f) },
+        MorWeighs = new() { coil = M(H(-.01f, .93f), 1, 62, 4, 64, P(.70f, -.30f, .06f), P(0, -1, 0), P(.40f, .9f, .2f), P(.30f, -.50f, .40f), P(-.6f, -.7f, .5f), -1, .16f, -.18f), hit = M(H(-.01f, .96f), 0, 64, -4, 66, P(.62f, -.64f, .08f), P(-.1f, -.8f, -.4f), P(.74f, .60f, .28f), P(-.42f, .56f, .40f), P(-.7f, -.7f, .4f), -1, .14f, -.16f) },
+        /// <summary>Come and Try: the ring drawn in, then both arms open, the blade raised for all to see and the chin up.</summary>
+        Dares = new() { coil = E(H(-.06f, .87f), 4, 50, 9, 46, P(.44f, .02f, .12f), P(-.5f, -1, .1f), P(1, 0, .1f), P(-.30f, -.46f, .44f), P(-.9f, -.2f, .6f), P(-.50f, .50f, .50f), .30f, -.30f), hit = E(H(.03f, .93f), -2, 62, -9, 66, P(.84f, .04f, -.34f), P(-.1f, -1, -.2f), P(.96f, .10f, .20f), P(-.40f, .74f, .36f), P(-.9f, .1f, .5f), P(-.42f, .90f, .06f), .30f, -.28f) },
         /// <summary>Numbered Days: a hand from her lips out towards them, as if she blew something off it.</summary>
         Counts = new() { coil = M(H(-.02f, .94f), 1, 62, 4, 64, P(.62f, -.50f, .06f), P(0, -1, -.1f), P(.55f, .80f, .2f), P(.44f, .20f, .10f), P(-.1f, -1, .5f), -1, .16f, -.18f), hit = M(H(.01f, .95f), 2, 56, 4, 48, P(.40f, -.70f, .02f), P(-.3f, -.8f, -.3f), P(.80f, .50f, .2f), P(.92f, .14f, .20f), P(0, -1, .5f), -1, .20f, -.18f) };
 
     // ---------------------------------------------------------------- on the way
+
+    public static readonly Pose
+        EvaDips = E(H(-.10f, .78f), 8, 54, 14, 54, P(.62f, .08f, .08f), P(-.1f, -1, 0), P(1, .02f, .12f), P(-.46f, -.56f, .36f), P(-1, 0, .5f), P(-.92f, .04f, .40f), .28f, -.32f, 24),
+        EvaDarts = Off(E(H(.10f, .80f), 16, 50, 26, 52, P(.86f, .10f, .06f), P(0, -1, 0), P(1, .02f, .10f), P(-.58f, -.40f, .34f), P(-.9f, .3f, .5f), P(-.97f, .08f, .24f), .34f, -.46f, 48)),
+        MorDips = M(H(-.08f, .80f), 8, 58, 14, 60, P(.44f, -.46f, .08f), P(-.4f, -.9f, 0), P(.78f, .58f, .20f), P(-.36f, -.50f, .30f), P(-1, 0, .4f), -1, .24f, -.30f, 22),
+        MorDarts = Off(M(H(.08f, .82f), 14, 54, 24, 56, P(.40f, -.50f, .06f), P(-.5f, -.8f, -.1f), P(.86f, .46f, .20f), P(-.60f, -.44f, .26f), P(-.9f, .3f, .4f), -1, .32f, -.44f, 46));
+    /// <summary>Both feet leave the floor a little, the stride stays small under the skirt.</summary>
+    static Pose Off(Pose p) { p.leadFoot.y = .10f; p.rearFoot.y = .16f; p.leadHeel = -8; return p; }
+    /// <summary>The way to a blow: down behind the ring (0 to 1), off along the floor (0 to 1), then drawn up for the blow already (0 to 1).</summary>
+    public static Pose Darts(Pose from, bool eva, float down, float off, float halt, Pose coil)
+    {
+        static float S(float t) => Mathf.SmoothStep(0, 1, t); Pose dips = eva ? EvaDips : MorDips, darts = eva ? EvaDarts : MorDarts; if (down < 1) return Pose.Mix(from, dips, S(down)); if (halt <= 0 || coil == null) return Pose.Mix(dips, darts, S(off));
+        var stop = Pose.Mix(coil, coil, 0); stop.hip = H(-.06f, .87f); stop.leadFoot = P(.30f, 0, -.05f); stop.leadHeel = -6; return Pose.Mix(darts, stop, S(halt));
+    }
 
     /// <summary>Over the common walk or run: Eva keeps the ring before her and the blade trails behind, Mor carries the bow low beside her. The free arm swings as it did.</summary>
     public static Pose Carried(Pose run, bool eva)
