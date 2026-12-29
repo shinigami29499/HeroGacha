@@ -57,9 +57,10 @@ the next build.
 
 **Blocked:** at 21:56 on 29 December every file in the sound Python environment
 (`D:/AnimeArt/HeroGacha/sound/measure/env`: `python.exe`, all `.py` and `.pyd`)
-and `measure/start.txt` disappeared; folders remain. Cause unknown. The recordings
-in `picked` and `instruments` are there. Rebuilding needs a download of numpy,
-scipy, soundfile, pyloudnorm, matplotlib and pillow, which waits for a yes.
+and `measure/start.txt` disappeared in the coordinator's cleanup, with the files of
+`work-surroundings` (copies of Sonniss recordings: cut them again from
+`sonniss-gdc2024` by `Design/sounds-sources.txt`). `picked` and `instruments` are there. Rebuilding needs a download of numpy,
+scipy, soundfile, pyloudnorm, matplotlib and pillow, which the coordinator is asking the owner about. Do not download before that.
 
 **Next:** once the environment is back and the Fight lead releases `heavy.lock`, render the two fight stems
 (`Tools/music.py play fight` uses six processes), encode them into
