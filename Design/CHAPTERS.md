@@ -17,18 +17,18 @@ All enemies have 70 % of the usual health, so that a round stays short; chapter 
 
 ## Who wins
 
-24 new fights for each value, heroes at the level of the chapter's number, as the story alone pays for (`Amounts.cs`). Read each value as give or take 20.
+Heroes at the level of the chapter's number, as the story alone pays for (`Amounts.cs`). Chapters 3 to 8 were measured again on 29 December 2026 with the columns (`COLUMNS.md`) and the stronger start values: 64 new fights for each value of AUTO in the usual line-up 1, 1, 1, 2, 3 (give or take 12), 32 for each of the other two in 1, 1, 1, 1, 3 (give or take 16 at most). Chapters 1 and 2 are from before, 24 fights each. The seconds are from before as well.
 
 | Chapter | Level | Never | AUTO | Well | Seconds a round | Longest round |
 |---|---|---|---|---|---|---|
 | 1 | 1 | 100 % | 100 % | 100 % | 18-21 | 29 |
 | 2 | 2 | 96 % | 100 % | 100 % | 15-17 | 49 |
-| 3 | 3 | 50 % | 75 % | 100 % | 18-19 | 48 |
-| 4 | 4 | 13 % | 75 % | 100 % | 17-18 | 46 |
-| 5 | 5 | 21 % | 58 % | 100 % | 21 | 44 |
-| 6 | 6 | 8 % | 54 % | 92 % | 18-19 | 62 |
-| 7 | 7 | 21 % | 54 % | 96 % | 18-19 | 43 |
-| 8 | 8 | 8 % | 50 % | 96 % | 17-18 | 44 |
+| 3 | 3 | 28 % | 78 % | 100 % | 18-19 | 48 |
+| 4 | 4 | 16 % | 61 % | 94 % | 17-18 | 46 |
+| 5 | 5 | 31 % | 62 % | 91 % | 21 | 44 |
+| 6 | 6 | 6 % | 56 % | 84 % | 18-19 | 62 |
+| 7 | 7 | 9 % | 56 % | 94 % | 18-19 | 43 |
+| 8 | 8 | 12 % | 56 % | 100 % | 17-18 | 44 |
 
 Chapter 7 gets its real shape when Lielle can be played.
 

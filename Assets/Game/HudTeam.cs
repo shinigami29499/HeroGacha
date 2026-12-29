@@ -16,6 +16,7 @@ public partial class Hud
     /// <summary>A strip of the field. plate lies on the floor.</summary>
     class Lane { public Slab plate; public Text who; public Slab sign; }
     readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Job? fresh_; Text advice, when; RectTransform redo, teamAll, ghost; readonly Dictionary<Job, (Slab ring, Text many)> choices = new();          // fresh_: the hero of the list that is meant
+    readonly RectTransform[] gives = new RectTransform[Formation.Columns + 1]; const float GivesW = 390;          // what a column gives, at its near end
     const float FieldX = 60, FieldY = 150, FieldW = 1560, FieldH = 970, ListX = 1690, ListW = 650;
 
     void Positions()
@@ -24,7 +25,7 @@ public partial class Hud
         {
             var all = Hall("Team", out team); teamAll = all; TopBack(all, "teamback", "Team", () => Open(cameFrom)); choices.Clear();
             fieldAt = At(all, FieldX, FieldY, FieldW, FieldH); Flat(At(fieldAt, 0, 10, FieldW, FieldH), new Color(.1f, .1f, .18f, .35f)).Round(30).Soft(40); fieldOn = Draw(At(fieldAt, 0, 0, FieldW, FieldH), null, new Rect(0, 0, 1, 1), Color.white).Round(30);
-            for (int c = 1; c <= Formation.Columns; c++) { int n = c; var r = At(fieldAt, 0, 0, 10, 10); places["column" + c] = r; OnTap(Flat(r, Clear), () => { if (picked != null) Send(picked, n); else if (fresh_ is { } job) Bring(job, n, null); else Tell(Said("team.first")); }); }
+            for (int c = 1; c <= Formation.Columns; c++) { int n = c; var r = At(fieldAt, 0, 0, 10, 10); places["column" + c] = r; OnTap(Flat(r, Clear), () => { if (picked != null) Send(picked, n); else if (fresh_ is { } job) Bring(job, n, null); else Tell(Said("team.first")); }); gives[c] = At(fieldAt, 0, 0, GivesW, 64); string gift = c == 1 ? Said("team.gives.1", Formation.FrontStacks) : c == 2 ? Said("team.gives.2", Formation.MiddleStacks) : Said("team.gives.3", Mathf.RoundToInt(Formation.BackMana * 100)); Word(At(gives[c], 0, 0, GivesW, 34), gift, 25, White, TextAnchor.MiddleCenter, true); if (c > 1) Word(At(gives[c], 0, 34, GivesW, 30), Said("team.gives.needs"), 21, A(White, .7f), TextAnchor.MiddleCenter); }
             advice = Word(At(all, FieldX, FieldY + FieldH + 18, FieldW, 44), "", 29, Ink, TextAnchor.MiddleLeft, true, false); when = Word(At(all, FieldX, FieldY + FieldH + 66, FieldW - SmallW - 60, 80), "", 25, Lead, TextAnchor.UpperLeft, dark: false, wrap: true); redo = At(all, FieldX + FieldW - SmallW, FieldY + FieldH + 76, SmallW, SmallH); Orange(redo, 0, 0, false, "redo", "Restart round", Arena.Redo, "again");
             Choices(all);
         }
@@ -131,7 +132,7 @@ public partial class Hud
     /// <summary>The columns are places to tap, as large as they look.</summary>
     void Lanes_()
     {
-        for (int c = 1; c <= Formation.Columns; c++) { var a = OnPage(new Vector3(LaneMid(c) - LaneM / 2 + .03f, 0, 2.3f)); var b = OnPage(new Vector3(LaneMid(c) + LaneM / 2 - .03f, 0, -2.2f)); var r = places["column" + c]; r.anchoredPosition = new Vector2(a.x - FieldX, a.y + FieldY); r.sizeDelta = new Vector2(b.x - a.x, a.y - b.y); }
+        for (int c = 1; c <= Formation.Columns; c++) { var a = OnPage(new Vector3(LaneMid(c) - LaneM / 2 + .03f, 0, 2.3f)); var b = OnPage(new Vector3(LaneMid(c) + LaneM / 2 - .03f, 0, -2.2f)); var r = places["column" + c]; r.anchoredPosition = new Vector2(a.x - FieldX, a.y + FieldY); r.sizeDelta = new Vector2(b.x - a.x, a.y - b.y); gives[c].anchoredPosition = new Vector2((a.x + b.x) / 2 - FieldX - GivesW / 2, b.y + FieldY - 12); }
     }
 
     /// <summary>The field shows the team as it is saved now. at once: nobody walks there.</summary>

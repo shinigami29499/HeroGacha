@@ -130,6 +130,8 @@ public static class Glossary
             "lookstays" => CamDrag.Stays, "stackslast" => Hero.StacksLast, "stackworth" => Fighter.StackWorth, "colfront" => Formation.FrontStacks, "colmiddle" => Formation.MiddleStacks, "colback" => Formation.BackMana * 100, "atkmost" => Fighter.AttackMost, "atkleast" => -Fighter.AttackLeast, "defmost" => Fighter.DefenseMost, "defleast" => -Fighter.DefenseLeast, "walkmed" => Pace.WalkMedium, "walkfast" => Pace.WalkFast, "runlow" => Pace.RunLow, "runmed" => Pace.RunMedium, "runfast" => Pace.RunFast, "dash" => Pace.Dash, "lindefense" => Stopped(Kit.Of(Job.Warrior).defense), "foedefense" => Stopped(Stats.MedDefense), "knee" => Mathf.Round(Blow("Flying") * Kit.Of(Job.Warrior).might),
             // the crushing blow
             "crushevery" => Foe.CrushEvery, "crushwind" => Foe.CrushWind, "crushwide" => Foe.CrushWide, "crushpart" => Foe.CrushPart * 100, "crushgiant" => Foe.CrushGiant * 100, "crushmore" => Foe.CrushStacks, "crushopen" => Foe.CrushOpen, "crushmana" => Foe.CrushMana * 100,
+            // the columns
+            "colmost" => Formation.Most,
             // the drafts
             "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => Rule("WallStacks"), "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide"),
             // the assassin
