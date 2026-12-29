@@ -8,6 +8,8 @@
 
 **Owner, 30 December, to the Design lead:** "let vemor to carry and double blade fit assasin type". Read as: Evamor carries the bow and the double blades, and the blades are of an assassin's kind (short, curved, one in reverse grip), not long swords. Model, Motion and VFX need to know.
 
+**Owner, 30 December, later:** "veramore. remind black -> double blade. white bow. mask only black . white a spirit smoke human like b2 black". Read as: the black-haired sister carries the double blades and is the only one masked; the white sister holds the bow and is a human-shaped smoke spirit behind her. Replaces "Read as" above: the two do not share the weapons.
+
 **Held by:** Claude session "Hero Gacha Design lead" (`local_d49bb8ef-437d-427a-9436-388134321514`), branch `claude/design-lead-5-d3b089`, folder `.claude/worktrees/design-lead-5-d3b089`, under the coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`, since 29 December 2026, 21:40. Taken over from the Copilot Design lead (`hand4-fsocp-design-lead-art-compress`). The older "Held by" lines below are history.
 
 **Now (29 December 2026, 22:00, Claude Design lead).** `main` is merged into this branch and the branch is pushed; READY sent to the release lead.
