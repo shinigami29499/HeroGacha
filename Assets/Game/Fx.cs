@@ -858,7 +858,14 @@ public class Fx : MonoBehaviour
         one.look ??= new MaterialPropertyBlock(); var look = one.look; look.SetColor(Edge, flask ? new Color(.42f, .20f, .10f) : new Color(.22f, .17f, .16f)); look.SetColor(Core, flask ? new Color(.77f, .44f, .23f) : new Color(.72f, .70f, .68f)); look.SetVector(Age, new Vector4(0, 0, Facet, 0));
         Graphics.DrawMesh(mesh, Matrix4x4.TRS(at, Quaternion.FromToRotation(Vector3.up, way) * (flask ? Quaternion.Euler(0, 0, Time.time * 620) : Quaternion.identity), Vector3.one), one.cel, 0, null, 0, look, false, false);
     }
-    static readonly Mesh[] shafts = new Mesh[4];
+    static readonly Mesh[] shafts = new Mesh[4]; static Mesh cord;
+    /// <summary>A pale string from here to there (BowString.cs).</summary>
+    public static void Cord(Vector3 from, Vector3 to, float thick)
+    {
+        var way = to - from; if (!one || way.sqrMagnitude < 1e-5f) return; if (!cord) cord = Turned(5, 2, t => new Vector2(1, t - .5f));
+        one.look ??= new MaterialPropertyBlock(); var look = one.look; look.SetColor(Edge, new Color(.62f, .55f, .45f)); look.SetColor(Core, new Color(.95f, .92f, .84f)); look.SetVector(Age, new Vector4(0, 0, Facet, 0));
+        Graphics.DrawMesh(cord, Matrix4x4.TRS((from + to) * .5f, Quaternion.FromToRotation(Vector3.up, way), new Vector3(thick, way.magnitude, thick)), one.cel, 0, null, 0, look, false, false);
+    }
 
     /// <summary>Draws a thrown shot for one picture: a turning star with a tail. way: -1 or 1.</summary>
     public static void Dart(Vector3 at, Vector3 way, Color tone)

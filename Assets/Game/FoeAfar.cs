@@ -4,8 +4,8 @@ using UnityEngine;
 /// <summary>The two of a large squad who fight from afar (Design/ENEMIES.md): one shoots, one has a craft of its own. Silver: a crossbowman who takes aim along a line on the floor and then reloads behind the shield on his back, and an alchemist who throws fire. Golden: an archer whose arrow comes down with the spears, on the captain's sign, and a mage whose lamp gives the others health. They stand beside the captain (FoeWatch.cs), and without a line they keep away like any thrower. Whatever flies is met by the rules of the thrown star: stepped aside from, blocked, or stopped by the dome.</summary>
 public partial class Foe
 {
-    /// <summary>Large squads bring them. False until their bodies are built: then only checks do.</summary>
-    public static bool Fars;
+    /// <summary>Large squads bring them. False: only checks do.</summary>
+    public static bool Fars = true;
 
     public const float BoltAims = 1.1f, BoltFar = 9, BoltWide = .42f, BoltPace = 17, BoltHurts = 15, Reloads = 2.6f;          // seconds he aims; metres it flies, half the width of its line, metres a second; damage; seconds he reloads
     public const int PaviseStacks = 4;          // defense while he reloads
@@ -32,7 +32,7 @@ public partial class Foe
     /// <summary>Every picture, also while he is dazed: a shot that was broken off takes its marker with it.</summary>
     void Afield_()
     {
-        if (!Afar_) return; ready -= Time.deltaTime; lamp -= Time.deltaTime; if (reload > 0) { reload -= Time.deltaTime; if (Alive) Grant(Source.ShieldWall, this, Trait.Defense, PaviseStacks, .3f); }
+        if (!Afar_) return; Refills_(); ready -= Time.deltaTime; lamp -= Time.deltaTime; if (reload > 0) { reload -= Time.deltaTime; if (Alive) Grant(Source.ShieldWall, this, Trait.Defense, PaviseStacks, .3f); }
         if (deed == Deed.None || move != null && Alive) return; if (aims != 0) Areas.Drop(aims); aims = 0; deed = Deed.None; Spoilt++;
     }
 
@@ -48,7 +48,7 @@ public partial class Foe
         ready = ArrowEvery; if (Golden) return Do(Deed.Arrow, ArrowShot);
         aims = Areas.Line(Areas.Kind.Danger, Areas.Sign.None, Flat(transform.position), aimed, BoltFar, BoltWide, BoltAims); return Do(Deed.Bolt, BoltShot);
     }
-    bool Do(Deed what, Strike s) { Fx.Warn(Drawn + Vector3.up * 1.5f); if (what == Deed.Lamp) Sound.Play(Cue.SteelSign); target = null; ByHand = false; since = 0; s.single = true; Begin(s); deed = what; Shots++; return true; }
+    bool Do(Deed what, Strike s) { Fx.Warn(Drawn + Vector3.up * 1.5f); if (what == Deed.Lamp) Sound.Play(Cue.SteelSign); target = null; ByHand = false; since = 0; s.single = true; shown = what; Begin(s); deed = what; Shots++; return true; }
 
     /// <summary>One of the squad near the lamp has lost enough for it to be worth while.</summary>
     bool Hurt_() { foreach (var f in All) if (f is Foe { Alive: true } o && o.post != Watch.None && o.Health < o.maxHealth * .8f && Flat(o.transform.position - transform.position).magnitude < LampWide) return true; return false; }
@@ -67,9 +67,10 @@ public partial class Foe
             case Deed.Bolt: reload = Reloads; ready = Reloads + .8f; prey.StartCoroutine(Fly(this, aimed, new Strike { shot = true, damage = BoltHurts * Fury, freeze = .12f, push = 5, force = 2 }, BoltPace, BoltFar / BoltPace, Fx.Shaft.Bolt)); break;
             case Deed.Spark: prey.StartCoroutine(Fly(this, aimed, Lit(Star), 7.5f, 1.6f, Fx.Shaft.Star)); break;
             case Deed.Arrow: prey.StartCoroutine(Falls(this, prey.transform.position, ArrowFlies, 3.4f, ArrowWide, new Strike { shot = true, damage = ArrowHurts * Fury, freeze = .08f, push = 1.5f }, Fx.Shaft.Arrow)); break;
-            case Deed.Flask: prey.StartCoroutine(Falls(this, prey.transform.position, FlaskFlies, 2.2f, FlaskWide, new Strike { shot = true, damage = FlaskHurts * Fury, freeze = .08f, push = 2 }, Fx.Shaft.Flask)); break;
+            case Deed.Flask: empty = 1.2f; prey.StartCoroutine(Falls(this, prey.transform.position, FlaskFlies, 2.2f, FlaskWide, new Strike { shot = true, damage = FlaskHurts * Fury, freeze = .08f, push = 2 }, Fx.Shaft.Flask)); break;
             case Deed.Lamp:
                 foreach (var f in All.ToArray()) if (f is Foe { Alive: true } o && o.post != Watch.None && Flat(o.transform.position - transform.position).magnitude < LampWide) { float was = o.Health; o.Health = Mathf.Min(o.maxHealth, was + o.maxHealth * LampMends); Mended += o.Health - was; Fx.Mend(o.Drawn, .7f); }
+                if (poser?.Pole is { Gone: false } staff) Fx.Mend(staff.Point - Vector3.up * .5f, .5f);
                 break;
         }
     }
@@ -78,7 +79,7 @@ public partial class Foe
     /// <summary>Thrown or shot high over the line: it comes down where the marker lies, and meets everybody who is still there.</summary>
     static IEnumerator Falls(Foe by, Vector3 at, float flies, float high, float wide, Strike s, Fx.Shaft look)
     {
-        bool fire = look == Fx.Shaft.Flask; at = Flat(at); var from = by.Drawn + Vector3.up * .9f; var foot = Flat(by.transform.position); int mark = Areas.Show(Areas.Kind.Danger, fire ? Areas.Sign.Fire : Areas.Sign.None, at, wide, flies); bool warned = false;
+        bool fire = look == Fx.Shaft.Flask; at = Flat(at); var from = by.Muzzle_; var foot = Flat(by.transform.position); int mark = Areas.Show(Areas.Kind.Danger, fire ? Areas.Sign.Fire : Areas.Sign.None, at, wide, flies); bool warned = false;
         Vector3 On(float u) => Vector3.Lerp(from, at + Vector3.up * .05f + Crater.Shift(at), u) + Vector3.up * (high * 4 * u * (1 - u));
         for (float t = 0; t < flies; t += Time.deltaTime)
         {
