@@ -292,8 +292,12 @@ Known already: straighter knees alone hardly change the picture, the lean agains
 
 ## The crushing blow (29 December, owner: "the giant monster slam feel no power")
 
-Written, not yet compiled or seen: `Poses.Slam` in `Poses.cs`, with a one line hook in `Fighter.Throw`, a stretch as it rises and a squash at the hit. The hit still lands at 2.6 s. Over the wind-up: a deep sink to gather (0.3 s), a slow heave (1 s), further back with growing strain, a leap with both feet off the floor, a dead stop at the top, then the fall in 0.22 s. At the hit the body sinks on, and it pushes itself up slowly. It applies to every enemy that uses the crushing blow, the giant largest by its size.
+Done and checked in the simulator, not seen in Unity yet. `Poses.Slam` in `Poses.cs`, with a one line hook in `Fighter.Throw`, a stretch as it rises and a squash at the hit. The hit lands at the same moment as before (`blow`: ok). Over the wind-up: a sink to gather, a slow heave, down into the legs, a leap of about 35 cm for the giant, a dead stop at the top, then the fall in 0.22 s (it was 0.7 s). At the hit it stays low and then pushes itself up slowly. It applies to every enemy that uses the crushing blow.
 
-The impact (short stop, camera, crater, cracks, stones, dust) is the VFX lead's commit `47c7597d` on `claude/vfx-slam`.
+The impact (short stop, camera, crater, cracks, stones, dust) is the VFX lead's commit `47c7597d` on `claude/vfx-slam`, on the same beat.
 
-Still to do, once the Release lead has built 1.29 and the heavy lock is free: compile, `blow` in the simulator, film before and after with `draw`, then the Unity check.
+## Victory poses (29 December, owner: "have victory pose for each char and monster diff")
+
+Done and checked in the simulator, not seen in Unity yet. Lin sets both fists against each other before her chest (`Poses.Salute`); Lielle, Celestia, Eva and Mor keep the ones they had. The enemies are in `Poses.Gloat`: the fighter flings both blades up, the shield bearer knocks on its shield, the caster sways with spread arms, the giant beats its chest, the Eldest raises its one arm, the Lantern Eater leans back and holds the lights in its belly. The soldiers are in no fight yet and have none; without a case of their own they would do what the fighter does. Time and camera at the end of a fight are the Fight lead's `c19a6896`.
+
+Films: `D:/AnimeArt/HeroGacha/work/motion/slam-and-victory-2026-12-29`. An enemy is drawn in the simulator with `run.sh foes` (`Tools/sim/Foes.cs`); its model comes from `mesh.py` and `Assets/Unquiet/<kind>`.
