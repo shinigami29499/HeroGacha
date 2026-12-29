@@ -1,6 +1,75 @@
 # Release lead
 
-Held by: **nobody** since 29 December, evening. The owner stopped the Orca sessions ("time to swap to claude"); a new release lead goes on from Git alone. Last holder: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`. Branch `claude/release-lead-4`, worktree `.claude/worktrees/release-lead-4` (it replaces `-2` and `-3` wherever this note names them).
+Held by: **Claude release lead** (session `local_df75994f-4125-48ae-bab2-1b1904d12568`, branch `claude/release-lead-5-bbf89b`, worktree `.claude/worktrees/camera-0ddf8e`) since 29 December, 21:36, under the Claude coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. I have taken the task over. The Copilot sessions are stopped. At the takeover: the owner's Unity runs (process 47064), the main folder is on `unity-turn` `c544d240` with the Interface turn's `heavy.lock` (21:09), which the Claude Interface lead takes over; `main` and `origin/main` are `e1de17ff`. 5.2 GiB of memory free, 9.0 GiB commit headroom. Queue below as before; VFX, Motion and Model wait for the Interface turn to end.
+
+Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbef660`, branch `hand4-fsocp-release-lead`, worktree `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-turbo-succotash`) since 29 December, 21:12, under the Copilot coordinator. Before it: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, branch `claude/release-lead-4`.
+
+## Storage (owner, 29 December, through the coordinator)
+
+The owner: "clean up my drive. we pushin 70gb of art on it. only keep important stuff. trash plz remove, also remove after done using for future work". The full rule: `Teams/confirmed/owner-preferences.md`, "Storage" (`claude/wonderful-jones-648e01`, `ccf304a0`).
+
+- Remove my test frames and films once the work that used them is done.
+- Copy only finished art and the owner's own pictures to the Drive, never the whole art folder.
+- Keep the 5 newest APK versions in `HeroGacha\App versions` (the coordinator's figure; check how `release.py` fills that folder at the next release).
+
+## 1.29 is out (29 December, about 22:40, build 35)
+
+Built from `3e08d274`, version commit `6137ef7e`. APK 150 MB, Windows 161 MB, in Drive `HeroGacha/Latest` and `App versions/1.29 (2026-12-29)`; the download address answers 1.29. The first small update: `HeroGacha-1.29-from-34.patch`, 53.7 MB, named in `android.json` for build 34 (1.28). That is more than the 9 to 22 MB measured before; not looked into.
+
+- In it: Interface `144ab970` (story talk, hero page, settings, Evamor's second design, cloth), Design `88d03487` (five hero pictures now 1570.5 KB each), the story mend `d6f8e758`, the text fix `f2b18e64`, the UI writer's six patch lines.
+- Checked before the build: no compile or shader error, one demo fight without exceptions, `touch pages` 66 looked at, 0 with faults. **Not tried:** a phone (also not the small update), Windows, Evamor in a fight or the playground.
+- Open: Evamor's skill squares show plain signs, not Design's paintings (for Design and Interface).
+- `release.py` keeps every folder in `App versions`; the storage rule's "5 newest" is not done, deleting there needs a look first.
+- Removed for disk space: `Logs/live-3e08d274`, `live-9b025c77`, `live-d96c8649`, `live-e06bee6f` and that turn's demo pictures. `Logs/live-*` still holds about 60 GB of old turn pictures.
+
+**Order now (29 December, about 22:30):** Design's current graphics-card run (lock taken 22:22, Evamor card redraw, the owner's wish), the 1.29 build, then Sound (1 min render), Fight (3 min simulator, stacks rule, not for 1.29), Design's further runs, then the Unity window: VFX (also `film markers` on `a037d152` and `acfdaeef`, `touch areas` on `acfdaeef`), Motion with Model (`5a5f2f51`, with VFX `88dffc26`), Fight's editor turn, Interface (`b6c0ba30`, about 30 min). For the version after 1.29: Design `504d9c8f`.
+
+Later changes: VFX adds Celestia films (before on `a037d152`, after on `claude/vfx-celestia` `1a3ee50a` with Motion's `5a5f2f51`, words in `Teams/vfx.md`, about 15 minutes, may be a second turn). Motion's turn tests `53e3fa1f` (head of `claude/motion-lead-5-a86726`) with VFX `88dffc26`. Design's run should end about 22:35 and removes the lock itself.
+
+For the version after 1.29, Design is now `e7211b34` (same branch, Celestia's repainted staff head), in place of `504d9c8f`.
+
+**Held back:** Celestia's body from `930a5f95` (Model lead: her staff ring is edge-on in the game; a new render is owed). It is not in `main` or in 1.29.
+
+## Queue for the Unity window (29 December, 21:30)
+
+| # | Team | Commit | Checks | State |
+| --- | --- | --- | --- | --- |
+| 1 | Interface | `hand4-fsocp-interface-unity-turn` (evamor-2, fixes, portraits at 2048) | its own list | in the window since 21:09 (`unity-turn`, heavy lock) |
+| 2 | Release | Interface READY + `hand4-fsocp-ui-writer-evamor-patch-lines` | build, start, one fight; `contents.txt`: the five pictures of `265e66f1` (portrait of celeste, evamor, lielle, lin, and `celeste/still.png`; 13 MB each in 1.28) about 5-6 MB; note names a patch | after 1 |
+| 3 | Model | Blender turn (Lin on the new base), heavy lock only | its own | after 2 |
+| 4 | Fight | when READY | its own | |
+| 5 | VFX | graphics only: `a037d152` (`5586eca8` plus a weather choice for measuring; main `e1de17ff` in): Build test fight, `film levels` (80 JPGs, 5 "the same fight ok", 4 levels x 5 weathers), `touch areas,buttons and menus`, then 20 measures `measure graphics-a037d152 "fight crowd levelN weather=W" 300` (N 0-3; W Evening, Rain, Thunder, Snow, Night), each with `measurement weather:` and `--- end`; compare fights only within one weather; archive under `D:/AnimeArt/HeroGacha/work/vfx-graphics/unity/levels-a037d152`. then, only after graphics alone: lit `24f20f5d` (`hand4-fsocp-hero-gacha-vfx`, main in, compiles outside Unity 21:25): three `film evamor,wide,level2,...` runs (480 s; lists in the VFX lead message of 21:22), each `Logs/film` saved to its own subfolder of `D:/AnimeArt/HeroGacha/work/vfx-evamor-lit/unity`, then `measure evamor-lit-24f20f5d "fight crowd evamor level2" 300`; wolf and angel on fallback skins (their final bodies: a later, separate turn after Model's Blender turn). Every reading and film goes to the VFX lead too | `a037d152` compiles outside Unity (21:30); `b0a9c37d`, `970fff4b` too (21:30) | waits for READY; the release lead runs it in the main folder, VFX cannot reach it |
+| 6 | Motion with Model, shared, visible | `d830b373` (cherry-picked onto the combined Interface and Evamor tree) | after Lin's build 2 measurements are final and the editor can be handed over safely: Celestia idle and holy shot beside Lin at the centre and edges, run and knockdown both ways, then Eva and Mor, angel spear and bow, wolf. Diagnosis only, not a release: the robe passes at 60 fps but clips in knockdown at 30 and 120 fps | booked 21:25 |
+| 7 | Sound | FightFull opening and revised effects | `touch music`; music in `contents.txt` under 8 MB (1.28: 3.6 MB) | booked 21:20 |
+
+**Added by Design (29 December, late).**
+
+- Art READY: `claude/design-lead-5-d3b089` `8b31dcbf` (pushed, holds `23be6bb8` and current main): painted skill squares, talk faces, two sad or soft faces, Evamor's portrait and small faces, mipmaps off on five hero pictures. No game code. Files only, not checked in Unity. Merges into `unity-turn` `c544d240` with conflicts in `Teams/` notes only (dry run). Join it with the next group after the Interface turn (Evamor's squares need the Interface pages, `SpiritTile`). Check: import without errors; a hero page at 2000 x 923 not stretched; `lin/portrait` imports as ASTC 5x5, 1336 x 1872; `Build/contents.txt` lists `Cards/{lin,celeste,lielle,evamor}/portrait` and `celeste/still` at about 1570 KB each. Send Design those five lines.
+- Story (from the coordinator): in the next build take `Assets/Game/Resources/story.txt` and `world.txt` from `claude/story-lead-5-166120` `d6f8e758` over those of `claude/interface-evamor-2` (a one-word mend, "protect"; `check_story.py` bad 0). The four new voice moments have not been seen in the running game.
+- Motion READY for its turn (row 6): `claude/motion-lead-5-a86726` `2e4590f8` (finishes Celestia's closed robe in falls), checked in the simulator only. In Unity: knocked down, thrown up, thrown away, her defeat.
+- UI writer (through the coordinator, not checked by it): the six final patch lines are in `Teams/words.md` on `claude/ui-writer-lead-5-a32025` `1dc9b483`; cherry-pick the one-line text fix `f2b18e64` of `claude/words-evamor-final` (`Kit.cs`, made on `e23b5b70`). The UI writer says `e23b5b70` does not hold main 1.28: check and join `main` first.
+- Design: take `88d03487` instead of `8b31dcbf` (same branch, pushed). It adds only Celestia's repainted staff on her card pictures (`Art/celeste/card.png`, `Cards/celeste/portrait.png`, `still.png`) and notes. Seen as files only.
+- Motion: its turn now tests `83f614cc` (`claude/motion-lead-5-a86726`) instead of `2e4590f8`: the robe in falls plus Lin's changed stance. Also film Lin standing and both attacks.
+- Interface READY `144ab970` (29 December, about 21:55), joined with `main`, Design `88d03487`, the story mend and `f2b18e64` as `d36e15cb`, to be checked and released as the next version. Not tried by Interface: phone, Windows, Evamor's playground, an ordinary fight by eye.
+- Interface asks one more short turn (about 15 minutes) for the flat button `7bf8135b`: when the window suits, after that release.
+- Fight asks about 20 minutes: Evamor's playground and one ordinary fight with her, by eye. `claude/fight-lead-5-cd9f04` (Interface's `144ab970` plus simulator checks and notes, no game code). Order after the release: VFX, Motion with Model, then Fight and Interface's flat button.
+- Graphics-card turn for Design (10 to 30 minutes, `block3.sh items`): after the queue below, when the card is free.
+
+Teams that cannot reach `E:/Project/HeroGacha` (Copilot worktrees) hand the release lead commit and checks; it runs them visibly in the owner's Unity and sends back the lines.
+
+**Pushing (owner, 21:17: "can u push under s1 else account?"):** the app's `GH_TOKEN` is `HaND4_fsocp`, which has no write access (403). Push as the owner's account `shinigami29499`, which is signed in to `gh` in the keyring, for this one command only, in PowerShell:
+
+```
+Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+$t = gh auth token -u shinigami29499
+git -c credential.helper= -c "credential.helper=!f() { echo username=shinigami29499; echo password=$t; }; f" push origin main
+```
+
+Never write the token into a file, note or commit message; change no global git or gh setting. Push only what ships, after the check for borrowed files (`Assets/Guest`, `Assets/Moves`, `.vrm`, `.vroid`, `.pmx`) and secrets. At 21:20 `main` = `origin/main` = `e1de17ff`; nothing waits to be pushed.
+
+**Done here, 21:40:** `release.py` makes small updates only from build 34 on (`PATCHABLE`), the open item of the handover. Compile copies outside the main folder for teams that cannot reach it: `D:/AnimeArt/HeroGacha/work/rl-compile/<name>` (detached worktrees; `compile.sh` there reads the main `Library` only).
+
+**Memory at 21:20:** 4.6 GiB free, 7.1 GiB commit headroom. A release build needs more than 6 GiB of the lower one.
 
 ## Handover (29 December, evening): read this first
 

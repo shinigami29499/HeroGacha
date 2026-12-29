@@ -23,13 +23,13 @@ MARK_FACE, MARK_EYES = ("card", (257, 128, 206, 308)), ("card", (220, 212, 280, 
 HEROES = {
     "lin": dict(          # her 5:7 card ("card"), 720 x 1008: one face and one band of the eyes for all five places
         faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
-        cards=[("rising-square", (0, 0, 512, 512)), ("dome-square", (0, 0, 512, 512)), ("ember-square", (0, 0, 512, 512)), ("dragon-square", (0, 0, 512, 512))], ultimate=("dragon-square", (92, 0, 344, 512))),
+        cards=[("rising-square", (0, 0, 512, 512)), ("dome-square", (0, 0, 512, 512)), ("ember-square", (0, 0, 512, 512)), ("dragon-square", (0, 0, 512, 512))], ultimate=("dragon-square", (168, 0, 344, 512))),
     "lielle": dict(       # her 5:7 card, as Lin's
         faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
-        cards=[("water-square", (0, 0, 512, 512)), ("current-square", (0, 0, 512, 512)), ("trust-square", (0, 0, 512, 512)), ("smile-square", (0, 0, 512, 512))], ultimate=("smile-square", (62, 0, 344, 512))),
+        cards=[("water-square", (0, 0, 512, 512)), ("current-square", (0, 0, 512, 512)), ("trust-square", (0, 0, 512, 512)), ("smile-square", (0, 0, 512, 512))], ultimate=("smile-square", (84, 0, 344, 512))),
     "celeste": dict(      # her 5:7 card
         faces=[MARK_FACE], eyes=[MARK_EYES],
-        ultimate=("return-square", (104, 0, 344, 512)),
+        ultimate=("return-square", (56, 0, 344, 512)),
         portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872), cards=[("third-square", (0, 0, 512, 512)), ("sanctuary-square", (0, 0, 512, 512)), ("vow-square", (0, 0, 512, 512)), ("return-square", (0, 0, 512, 512))]),
 }
 SHEET, SHARP = 1024, 2          # the points of the sheet, and how many pixels each point has
