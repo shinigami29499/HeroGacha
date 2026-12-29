@@ -33,10 +33,11 @@ public static class Trial
     // Nearly none of their enemies is built. Stand-ins: every beast, spirit and demon is the Gloam, every boss its giant, every soldier the silver Bright Guard.
     static readonly string[] Later = { "ppgagpagbg", "wtagppppgb", "wpgwgpggbw", "wpawhppabp", "wgwhggggbg", "pawpapwhpb", "wptapbwwbpth" };
     // Heroes stop growing at level 30 (Amounts.Top), about chapter 30, so from here on the fights of one kind are equally strong.
-    static Rule Kind(char c) => new()
+    static Rule Kind(char c, int chapter) => new()
     {
         start = c == 'g' ? 16 : c == 'b' ? 10.5f : c == 'h' ? 8 : c == 't' ? 9 : 10, life = c == 'w' ? Shorter * .7f : Shorter, crushFrom = 1,
         guard = c == 'g', ambush = c == 'a', wave = c == 'w' ? 7 : 0, crowd = c == 'w' ? 1.6f : 1, hunted = c == 'h', through = c == 't' ? 5 : 0,
+        named = c == 'b' ? chapter : 0,          // the line "giant.N" goes by the number of the chapter
     };
     static readonly Rule[] Chapters = All(new Rule[]
     {
@@ -61,7 +62,7 @@ public static class Trial
         new() { start = 7, life = Shorter, crushFrom = 1 },
         new() { start = 7, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
         new() { start = 7.5f, life = Shorter, crushFrom = 1, ambush = true },
-        new() { start = 8, life = Shorter, crushFrom = 1 },
+        new() { start = 8, life = Shorter, crushFrom = 1, named = 20 },
         new() { start = 8, life = Shorter, crushFrom = 1, through = 5 },
         // World 3, The Lampless. Stand-ins: the golden Vigil (chapter 22) is the silver Bright Guard; the other new beings are the Gloam and its giant.
         new() { start = 14.5f, life = Shorter, crushFrom = 1, guard = true },
@@ -72,9 +73,9 @@ public static class Trial
         new() { start = 9, life = Shorter, crushFrom = 1, ambush = true },
         new() { start = 9, life = Shorter, crushFrom = 1, eldest = true, named = 4 },
         new() { start = 9.5f, life = Shorter * .7f, crushFrom = 1, wave = 7, crowd = 1.6f },
-        new() { start = 10, life = Shorter, crushFrom = 1 },
+        new() { start = 10, life = Shorter, crushFrom = 1, named = 30 },
     });
-    static Rule[] All(Rule[] first) { var all = new System.Collections.Generic.List<Rule>(first); foreach (var world in Later) foreach (char c in world) all.Add(Kind(c)); return all.ToArray(); }
+    static Rule[] All(Rule[] first) { var all = new System.Collections.Generic.List<Rule>(first); foreach (var world in Later) foreach (char c in world) all.Add(Kind(c, all.Count + 1)); return all.ToArray(); }
     const float Shorter = .7f;
     /// <summary>The rule of a chapter: for the pages before the fight, and for checks that tune it.</summary>
     public static Rule Of(int chapter) => Chapters[chapter];
