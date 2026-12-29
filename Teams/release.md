@@ -1,6 +1,12 @@
 # Release lead
 
-Held by: `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (release lead, Claude app, Sonnet 5.6), since 28 December 2026, about 21:20, from `orca_session_id:9143f8c0-7c8d-4fc0-89bd-8d21444bfaae` (wrapped up). Branch `claude/release-lead-3`: it replaces `claude/release-lead-2` wherever "Handoff" names it. It stands under the coordinator `local_185ab84c-8d69-403f-807b-77fc9a211ecd`; report by SendMessage, not Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
+Held by: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f` (release lead, Orca), since 29 December 2026, about 09:15, from `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (Claude app, stopped). Branch `claude/release-lead-4`, worktree `.claude/worktrees/release-lead-4`: it replaces `claude/release-lead-2` and `-3` wherever this note names them. It stands under the Orca main session `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`; report by Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
+
+## 1.26.1 (29 December, about 09:40)
+
+Joined: `claude/lielle-skirt` `f22616fb`, the ten sounds on (`Cues.TenNew`), `claude/design-lead-4` `ce5853d0` (Celestia's four skill pictures, sharp cards of Lin and Celestia). Unity on `80660eaa`: Lielle built anew (40 skirt bones), filmed before and after (`D:/AnimeArt/HeroGacha/work/release-1261`), one demo fight, `touch buttons and menus,skills of a hero` (one known `WRONG`, "moving row"), hero and skill pages looked at. Patch lines: UI writer, `claude/ui-writer-lead-4` `8d6738d5`. Release: `--point`, next step.
+
+After it: the Unity window goes to the Interface lead first (`claude/interface-lead-4`, about 20 minutes).
 
 ## In hand (29 December, 09:25)
 
