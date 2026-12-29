@@ -33,8 +33,13 @@ public class NightHands
     public Vector3 Way(bool left) { var s = sides[left ? 0 : 1]; return (s.finger[5].position - s.finger[3].position).normalized; }
     public Vector3 Tip(bool left) { var s = sides[left ? 0 : 1]; return s.finger[5].position + (s.finger[5].position - s.finger[4].position); }
     public Vector3 Wrist(bool left) => sides[left ? 0 : 1].hand.position; public Vector3 Elbow(bool left) => sides[left ? 0 : 1].lower.position; public Vector3 Shoulder(bool left) => sides[left ? 0 : 1].upper.position;
-    /// <summary>For the checks: degrees the wrist bends, and degrees the hand is turned about the forearm against how the arm brings it.</summary>
-    public float Bent(bool left) => bent[left ? 0 : 1]; public float Wrung(bool left) => wrung[left ? 0 : 1]; readonly float[] bent = new float[2], wrung = new float[2];
+    /// <summary>For the checks: degrees the wrist bends, and degrees the hand is turned about the forearm away from its middle, in which the palm looks along the axis of the elbow; a forearm gives about 90 either way. 0 with a straight arm: there the shoulder turns too.</summary>
+    public float Bent(bool left) { var s = sides[left ? 0 : 1]; return Vector3.Angle(s.hand.position - s.lower.position, s.hand.rotation * Quaternion.Inverse(s.rest) * (left ? Vector3.left : Vector3.right)); }
+    public float Wrung(bool left)
+    {
+        var s = sides[left ? 0 : 1]; Vector3 a = s.lower.position - s.upper.position, b = s.hand.position - s.lower.position; if (Vector3.Angle(a, b) < 25) return 0; var axis = Vector3.Cross(a, b).normalized * (left ? -1 : 1);
+        var hand = s.hand.rotation * Quaternion.Inverse(s.rest); var palm = Quaternion.FromToRotation(hand * (left ? Vector3.left : Vector3.right), b.normalized) * hand * Vector3.down; return Vector3.SignedAngle(axis, Vector3.ProjectOnPlane(palm, b), b) * (left ? -1 : 1);
+    }
 
     /// <summary>The way from the shoulder of the leading arm to a place in the world, as a pose counts it, 1 long.</summary>
     public Vector3 Toward(Vector3 place, bool right) { var way = place - Shoulder(right); var ahead = root.forward; var near = right ? Vector3.Cross(Vector3.up, ahead) : Vector3.Cross(ahead, Vector3.up); return new Vector3(Vector3.Dot(way, ahead), way.y, Vector3.Dot(way, near)).normalized; }
@@ -46,24 +51,33 @@ public class NightHands
         foreach (var s in sides)
         {
             bool lead = s.left == east; Vector3 to = lead ? p.leadFingers : p.rearFingers, palm = lead ? p.leadPalm : p.rearPalm; float much = Mathf.Clamp01(to.magnitude * 1.35f), one = lead ? p.leadOne : p.rearOne;          // half way from up to ahead both together are shorter, but the hand is no less sure of itself
-            if (much > .01f) { if (palm.sqrMagnitude < .04f) palm = new Vector3(to.y, -to.x, 0); Turn(s, World(to).normalized, World(palm), much * share); } else bent[s.left ? 0 : 1] = wrung[s.left ? 0 : 1] = 0;
+            if (much > .01f) Turn(s, World(to).normalized, World(palm.sqrMagnitude < 1e-6f ? new Vector3(to.y, -to.x, 0) : palm), much * share);
+            if (lead && aimed >= Time.frameCount - 1 && aim > 0)
+            {
+                var way = (goal - s.upper.position).normalized; float much_ = aim * share, all = Vector3.Distance(s.upper.position, s.lower.position) + Vector3.Distance(s.lower.position, s.hand.position); var turned = s.hand.rotation;
+                Reach(s.upper, s.lower, s.hand, Vector3.Lerp(s.hand.position, s.upper.position + way * all * .985f, much_), Vector3.down - near * .35f); s.hand.rotation = turned; Turn(s, (goal - s.hand.position).normalized, World(new Vector3(-.2f, -1, .35f)), much_);
+            }
             Shape(s, p.open, one, share);
         }
     }
+
+    Vector3 goal; float aim; int aimed = -9;
+    /// <summary>The leading arm and its finger onto this place in the world, whatever the body does meanwhile, for this picture. much: 0 to 1.</summary>
+    public void Aim(Vector3 place, float much) { goal = place; aim = much; aimed = Time.frameCount; }
 
     /// <summary>After everything else that moves the body in a picture: a hand at her face, set against the head as it stands now, and in a recorded move the fingers of somebody who holds nothing.</summary>
     public void Keep()
     {
         if (laid != Time.frameCount) { brow = yawn = 0; foreach (var s in sides) Shape(s, .9f, 0, 1); return; }
-        var lead = sides[east ? 0 : 1]; if (brow > 0) Face(lead, new Vector3(.62f, .62f, -.12f), new Vector3(.030f, .118f, .112f), Mathf.SmoothStep(0, 1, brow)); if (yawn > 0) Face(lead, new Vector3(.80f, .50f, -.06f), new Vector3(.010f, .012f, .150f), Mathf.SmoothStep(0, 1, yawn));
+        var lead = sides[east ? 0 : 1]; if (brow > 0) Face(lead, new Vector3(.30f, .90f, -.25f), new Vector3(.142f, .100f, .150f), .85f, Mathf.SmoothStep(0, 1, brow)); if (yawn > 0) Face(lead, new Vector3(.80f, .50f, -.06f), new Vector3(.010f, .012f, .150f), 0, Mathf.SmoothStep(0, 1, yawn));
     }
 
-    /// <summary>One hand before her face. points: the way of the fingers, x across the face to the other side, y up, z ahead; at: the place of the middle of the fingers, x to the side of this hand; metres on a head of size 1. The palm looks at her.</summary>
-    void Face(Side s, Vector3 points, Vector3 at, float much)
+    /// <summary>One hand before her face. points: the way of the fingers, x across the face to the other side, y up, z ahead; at: the place of the middle of the fingers, x to the side of this hand; metres on a head of size 1. The palm looks at her; beside: how far it looks across her face instead, for a hand at her temple.</summary>
+    void Face(Side s, Vector3 points, Vector3 at, float beside, float much)
     {
         var face = head.rotation * Quaternion.Inverse(headRest); Vector3 up = face * Vector3.up, ahead = face * Vector3.forward, out_ = face * (s.left ? Vector3.left : Vector3.right); float size = head.lossyScale.y;
         var way = (-out_ * points.x + up * points.y + ahead * points.z).normalized; var goal = head.position + (out_ * at.x + up * at.y + ahead * at.z) * size - way * (Middle * s.hand.lossyScale.x); var free = s.hand.rotation;
-        Reach(s.upper, s.lower, s.hand, Vector3.Lerp(s.hand.position, goal, much), Vector3.down + out_ * .55f + ahead * .15f); s.hand.rotation = free; Turn(s, way, -ahead, much); Shape(s, 1, 0, much);
+        Reach(s.upper, s.lower, s.hand, Vector3.Lerp(s.hand.position, goal, much), Vector3.down + out_ * .55f + ahead * .15f); s.hand.rotation = free; Turn(s, way, -ahead - out_ * beside * 1.6f, much); Shape(s, 1, 0, much);
     }
     const float Middle = .10f;          // metres from the wrist to the middle of the fingers on a hand of size 1
 
@@ -74,7 +88,7 @@ public class NightHands
         var full = Quaternion.LookRotation(palm, way) * Quaternion.Inverse(Quaternion.LookRotation(Vector3.down, s.left ? Vector3.left : Vector3.right)) * s.rest;
         // How far the hand is turned about the forearm: straightened into its line it differs from the hand as the arm brings it only by that.
         var straight = Quaternion.FromToRotation(way, fore) * full * Quaternion.Inverse(s.rest) * Vector3.down; var had = before * Quaternion.Inverse(s.rest) * Vector3.down; float roll = Vector3.SignedAngle(Vector3.ProjectOnPlane(had, fore), Vector3.ProjectOnPlane(straight, fore), fore);
-        int i = s.left ? 0 : 1; bent[i] = Mathf.Min(far, Bends) * much; wrung[i] = roll * much; s.lower.rotation = Quaternion.AngleAxis(roll * Shares * much, fore) * s.lower.rotation; s.hand.rotation = Quaternion.Slerp(before, full, much);
+        s.lower.rotation = Quaternion.AngleAxis(roll * Shares * much, fore) * s.lower.rotation; s.hand.rotation = Quaternion.Slerp(before, full, much);
     }
 
     void Shape(Side s, float open, float one, float much)

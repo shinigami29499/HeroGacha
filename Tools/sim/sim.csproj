@@ -146,6 +146,7 @@
 <Compile Include="Hair.cs"/>
 <Compile Include="Held.cs"/>
 <Compile Include="Katana.cs"/>
+<Compile Include="Nashira.cs"/>
 <Compile Include="Leapm.cs"/>
 <Compile Include="Legs.cs"/>
 <Compile Include="Lielle.cs"/>
