@@ -330,12 +330,12 @@ public class Poser
     public readonly RapierHand Blade;
     /// <summary>The weapons of Eva or Mor; null: none.</summary>
     public readonly SpiritHand Spirit;
-    /// <summary>She strikes with bare fists: they are closed in code (Fist.cs), as far as the pose does not open the hand.</summary>
-    public bool Bare; readonly Fist fist;
     /// <summary>The sword or spear that is part of a soldier's hand; null: none.</summary>
     public PoleHand Pole { get; private set; }
     /// <summary>From now on this hand holds such a weapon (PoleHand.cs).</summary>
     public void Hold(HumanBodyBones hand, Vector3 axis, float ahead, float behind, Vector3? carried) => Pole = new PoleHand(root, all[hand].bone, all[hand].rest, axis, ahead, behind, carried);
+    /// <summary>She strikes with bare fists: they are closed in code (Fist.cs), as far as the pose does not open the hand.</summary>
+    public bool Bare; readonly Fist fist;
     /// <summary>She carries a staff in her leading hand.</summary>
     public bool Staff;
     bool small;

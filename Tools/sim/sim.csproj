@@ -11,6 +11,11 @@
 <Compile Include="$(Src)/FormBody.cs"/>
 <Compile Include="$(Src)/Gait.cs"/>
 <Compile Include="$(Src)/HeroAim.cs"/>
+<Compile Include="$(Src)/FoeWatch.cs"/>
+<Compile Include="$(Src)/Soldiers.cs"/>
+<Compile Include="$(Src)/PoleHand.cs"/>
+<Compile Include="$(Src)/Dropped.cs"/>
+<Compile Include="Watch.cs"/>
 <Compile Include="$(Src)/HeroForms.cs"/>
 <Compile Include="$(Src)/LielleFighter.cs"/>
 <Compile Include="$(Src)/LielleMoves.cs"/>
