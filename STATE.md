@@ -34,10 +34,11 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 
 ## Story (the most important part of the game)
 
-- **Canon:** the owner's words, `Design/story/OWNER.md`. The coordinator keeps this section current.
-- **In the game:** the world legend, the hero stories, eight chapters.
-- **Open:** chapter 1 (100 years ago, the first human awakens power) waits for the owner's own draft, and nobody writes it. The village night (50 years ago) is a middle chapter, and Lin's age after 50 years must be explained. The hidden twist is not written. The four final bosses (`Design/story/BOSSES.md` on the story branch). Plot holes: `Design/story/HOLES.md`.
-- **Name:** Afterquiet, the coordinator's pick, open to a "no".
+- **Canon:** the owner's words: `Design/story/OWNER.md`, and the newer lore update `Design/story/OWNER-2026-12-30.md` (30 December), which wins where they differ. The coordinator keeps this section current.
+- **The update, short:** Lin is born weak, dies saving her brother from a house fire and is revived by the spirit of the first flame. Her family dies in an attack of the Unquiet (to be renamed); a cult takes her for sacrifice; an unnamed man saves and trains her, then leaves. She never ages, never kills. She saves young Celestia's village; years later Celestia, of the yellow kingdom, travels with her; Lielle of the silver kingdom joins under pretence and takes Celestia; Lin goes after. The story stops there for now.
+- **In the game:** the world legend, the hero stories, eight chapters, all from before this update.
+- **Now:** the Story lead rebuilds story mode after it and renames the Unquiet; then Fight (chapter fights) and Design (places) get their parts, UI writer the words.
+- **Name:** Afterquiet, the coordinator's pick, open to a "no"; check it against the new enemy name.
 
 ## Waiting for the owner
 
@@ -45,7 +46,7 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 - The `nanobanana` picture tool has no key (`GEMINI_API_KEY` is not set). Not urgent: card art and face sheets are made in Google Flow (owner: "use google flow built in or cic").
 - "Unquiet motion": the monsters or the plain grey body?
 - A try of 1.30 on the phone, the new healing sound included.
-- Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life; was the war that took Lin's family between the two kingdoms?
+- Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life?
 - The newer line about the heroes' ages for CLAUDE.md (`claude/elastic-antonelli-8d5ed8`).
 - May `Assets/UnityChan` (142 MB, only on this PC) be deleted? May `C:\Users\hangu\.claude\old-chats-2026-12-28` (2.6 GB) be erased? Neither can be undone.
 
