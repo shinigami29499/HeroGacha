@@ -87,13 +87,13 @@ lose = So this is... how it feels.
 lose = Don't start... without me.
 
 # Nashira
-enter = You there! Yes, you. Look up!
-enter = I am Nashira. Remember it.
-ultimate = Lamps out. Now you'll see.
+enter = You there! Yes, you. I like you.
+enter = Trust me. Everyone does, once.
+ultimate = Lights out. Believe what you see.
 ultimate = Every star, come when I call!
-low = I'm not tired. You're tired.
-low = Careful! There's a moth in here!
-win = Naturally. ...Did you see it?
-win = There. Now the stars can be seen.
-lose = Is it... morning already?
-lose = Somebody... write down my name.
+low = That didn't hurt at all.
+low = All of this is part of my plan.
+win = I never doubted any of you.
+win = I did it all alone. Ask anyone.
+lose = I'm not... falling.
+lose = Tell them... that I won.
