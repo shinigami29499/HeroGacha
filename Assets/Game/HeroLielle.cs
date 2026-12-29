@@ -41,7 +41,7 @@ public partial class Hero
     protected override Strike Whet(Strike s, Fighter at)
     {
         if (Class == Job.Ranger && Form != Form.Sister && s.damage > 0 && Flat(at.transform.position - transform.position).magnitude > AimFar) { if (s.force <= 0) s.force = s.damage / Normal; s.damage *= 1 + AimMore; }          // the passive of the ranger
-        if (!Assassin || at.BleedStacks < BleedUses) return s; at.Drain(); Drinks++; if (s.force <= 0) s.force = s.damage / Normal;
+        if (Icy) return Brittle(s, at); if (!Assassin || at.BleedStacks < BleedUses) return s; at.Drain(); Drinks++; if (s.force <= 0) s.force = s.damage / Normal;
         s.damage = Mathf.Max(s.damage, LielleBeats[1].damage * Kit.blow * Grown); s.sure = true; s.rend = BreakLasts; return s;          // the top of her attack: at least her strongest basic attack
     }
     protected override bool Due(Fighter at, in Strike s) => Assassin && at.BleedStacks >= BleedUses || base.Due(at, s);

@@ -24,7 +24,6 @@ The owner's rule and what the coordinator filled in: `Teams/confirmed/stacks.md`
 | Celestia, Sanctuary | -50 % damage taken | 50 defense up | 5 s |
 | Lielle, defense break | half of the class defense | 30 defense down | 4 s |
 | Interrupted heavy attack | +50 % damage taken | 50 defense down | 6 s |
-| Knight, Dragon Wall (draft) | -50 % damage taken | 50 defense up | 6 s |
 | Supporter, Dragon Blessing (draft) | +30 % damage | 30 attack up; its speed is no stack | 8 s |
 | Lantern Eater, for every light | +15 % damage | 15 attack up, up to 6 lights | the whole fight |
 

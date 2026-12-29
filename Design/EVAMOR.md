@@ -16,7 +16,7 @@ One hero, one place in the team, two bodies: **Eva**, the black sister, and **Mo
 | Weapons | two white swords | a black bow |
 | Health | 85 | 35. The split decides who falls first, so that the player meets both true forms (see "Measured") |
 | Passive 1 | **Dash.** While she dashes nobody sees her, and nothing can hurt or hold her. After every dash: +25 % attack speed and 20 attack stacks for 3 s | **Mark shot.** After every 4 shots the next one marks: 20 defense stacks less for 5 s. Eva at once shakes off every state and dashes to that enemy |
-| Passive 2 | **Parry.** 20 % chance against a blow by hand. The enemy is stunned for 1.5 s and has 20 defense stacks less for 4 s; she goes round behind it, untouchable, hits a weak point for 24 damage and knocks it down | **Way out.** Every 8 s, when an enemy is on her: she dashes to the safest place within 4 m, unseen and untouchable, then +30 % attack speed for 3 s. While it is ready: 15 attack stacks |
+| Passive 2 | **Parry** (no longer only hers: Severine parries too, owner, 30 December 2026). 20 % chance against a blow by hand. The enemy is stunned for 1.5 s and has 20 defense stacks less for 4 s; she goes round behind it, untouchable, hits a weak point for 24 damage and knocks it down | **Way out.** Every 8 s, when an enemy is on her: she dashes to the safest place within 4 m, unseen and untouchable, then +30 % attack speed for 3 s. While it is ready: 15 attack stacks |
 | Ultimate, 50 s | **Black Veil.** She dashes to the enemy with the most others around it and holds it in place for 3 s. Nothing can hurt or hold Mor while she shoots three volleys there. The first leaves a black smoke on the ground, 2.6 m, 5 s: whoever is in it is 40 % slower and can neither evade nor block. The second and the third hit everybody in it for 16 damage each | **Call Her Down.** Mor's dark arrow marks a place up to 8 m away, 3 m around it. Eva becomes the angel, flies up and comes down there: 30 damage, knocked back, stunned for 1.5 s. Then she is herself again |
 
 **Both together, always:**
@@ -59,7 +59,9 @@ Health 170 in both roles. Attack and defense follow the role.
 
 ## Measured
 
-Everything in this part was measured before Howl of Grief and Falling Star became skills and before a stack was worth 10 %.
+**30 December 2026, with her skills as they are now and a stack worth 10 %:** in the fourth place of the usual team she wins 84 % of 288 fights in chapters 4, 5, 7 and 8, Lielle 78 %, Isveig 62 %, a Lin 60 %. None of her three newest skills makes the difference by itself. No number was changed; the table is in `Teams/fight.md`.
+
+Everything below was measured before Howl of Grief and Falling Star became skills and before a stack was worth 10 %.
 
 Simulator, 29 December 2026, AUTO, usual columns (1, 1, 1, 2, 3), heroes at the level of the chapter. "With a Lin" is the usual team of four Lins and Celestia; "with Evamor" has her in the place of the fourth Lin.
 

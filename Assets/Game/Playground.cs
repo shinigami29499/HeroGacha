@@ -77,8 +77,8 @@ public static partial class Playground
 
     // ---------------------------------------------------------------- the buttons
 
-    /// <summary>Everything this hero can show, in the order of the screen: tab by tab, and in a tab block by block (owner, 28 December 2026: "detail list with play button like epic seven"). While Plain is true the Common board, whoever is asked for.</summary>
-    public static List<Act> Actions(Job who)
+    /// <summary>Everything this hero can show, in the order of the screen: tab by tab, and in a tab block by block (owner, 28 December 2026: "detail list with play button like epic seven"). While Plain is true the Common board, whoever is asked for; common asks for one or the other.</summary>
+    public static List<Act> Actions(Job who, bool? common = null)
     {
         var all = new List<Act>(); var kit = Kit.Of(who); string tab = "Skills", head = null;
         Act Put(Group g, string name, Func<IEnumerator> show, string label = null)
@@ -96,7 +96,7 @@ public static partial class Playground
         void Tab(string name, string over = null) { tab = name; head = over; }
         void Poses() { Tab("Poses"); Move("Idle", Idle); Move("Victory", Victory); Move("Defeated", Defeated); }
 
-        if (Plain)
+        if (common ?? Plain)
         {
             Tab("Movement"); Move("Idle", Idle); Move("Walk", Walk); Move("Run", Run);
             Tab("Reactions"); Light(); Move("Heavy hit", () => Struck(Hero.Fate.None, Foe.Order.Heavy)); Move("Crushing blow", () => Crushing(false)); Move("Interrupt", () => Crushing(true)); Move("Shot", () => Struck(Hero.Fate.None, Foe.Order.Star));
@@ -127,6 +127,24 @@ public static partial class Playground
                 Skill(1, () => Now(h => h.AskPierce(Near(h)))); Skill(3, Ultimate); Skill(0, () => Struck(Hero.Fate.Evade)); Skill(2, () => Now(h => { Near(h).Bleed(h, Hero.BleedUses); h.Drill(1); }));
                 Tab("Actions"); Move("Attack 1", () => Blows(2)); Move("Attack 2", () => Blows(2, true)); Move("Dash", Dash);
                 Tab("Defense"); Move("Only evade", OnlyEvade); Move("Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star)); Light();
+                Poses();
+                break;
+            case Job.Frost:          // not offered before she has her own body
+                Skill(0, () => Blows(5)); Skill(1, () => Now(h => h.AskHaul())); Skill(2, () => Now(h => { Near(h).Chill(h, Fighter.ChillMost); })); Skill(3, Ultimate);
+                Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true)); Move("Dash", Dash);
+                Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
+                Poses();
+                break;
+            case Job.Mage:          // not offered before her body has moves
+                Skill(0, () => Blows(4)); Skill(1, () => Now(h => h.AskStar())); Skill(3, Ultimate);
+                Tab("Actions"); Move("Attack 1", () => Blows(1)); Move("Attack 2", () => Blows(2));
+                Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
+                Poses();
+                break;
+            case Job.Knight:          // not offered before she has her own body
+                Skill(0, () => Struck(Hero.Fate.Block)); Skill(1, () => Now(h => h.AskStance())); Skill(2, () => Now(h => { for (int i = 0; i < Hero.ResolveMost; i++) h.Fend(Near(h)); h.Drill(1); })); Skill(3, Ultimate);
+                Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));
+                Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;
             case Job.Supporter:          // Eva is the star, Mor the ally; a true form needs the other one down for a while

@@ -2,11 +2,74 @@
 
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Last change: 29 December 2026, end of the Orca sessions: **Evamor, second design, is joined on `claude/evamor-2` `cfd1e494` and waits for Unity, see "Now".** Before that: **1.26 is finished and handed to the release lead: `claude/stacks` `b85f011a`.** Before that: **1.26 is joined on `claude/stacks`, has run in Unity up to `77372081` and has Lielle in it.** Before that: **Evamor's rules run in the simulator, 1.25 is judged READY, the new enemies are on paper.** Before that: **motion went to its own lead; `claude/stacks` holds all of 1.26 so far.** Before that: **Celestia's staff and sleeves are repaired in the simulator, 1.24 has run in Unity.** Before that, 01:36: **attack and defense in stacks is built on `claude/stacks`, simulator only.** Before that, 00:55: **the six bodies of the Unquiet and the lanterns are in `claude/next-125`, simulator only.** Before that: **the crushing blow, eight chapters with their own rules, and calculated sound are built on `claude/next-125`; simulator only, never run in Unity.** Before that, **Lielle's rules are built and proven in the simulator (`claude/lielle`); the feel of the fight is measured.** Before that, 22:49: **Celestia's own body waits behind one switch, `Celeste.OwnBody`, off; `claude/owner-fixes` is READY.** The longer rows of finished work: `git show 963136c0:Teams/fight.md`; the history before that: `git show 1ccd934:Teams/fight.md`.
 
-- **Held by:** Claude Fight lead, branch `claude/fight-lead-5-cd9f04` (cut from `hand4-fsocp-fight-lead` `7a831971`), since 29 December 2026, 21:36, from the Copilot Fight lead `f5178cf1-a6de-48da-b446-1dff774e2cc3`. Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`.
+- **Held by:** Claude Fight lead (session in worktree `interface-lead-3-dd015b`), branch `claude/lucid-chatelet-20cec9` (cut from `claude/fight-lead-5-cd9f04` `7c82de61`, `main` `bb6b7948` joined), since 30 December 2026, from the Fight lead on `claude/fight-lead-5-cd9f04`. Coordinator: `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`.
+- **Task of this session (one batch, for a release after 1.30):** mend `linc`; look at `guard`, `firm`, `wolf`; measure the endless fight and the team with Evamor; finish `c19a6896`. The Motion lead (`claude/cool-goldwasser-ec5584`) has `guard`, `straight 0 2 mixed` and the lying bodies of `daze`, pose lines of `Fighter.cs`, `Hero.cs` and `HeroDodge.cs` included: do not mend them here. Plan: [x] linc [x] guard (Motion) [x] firm [x] wolf [x] measure [x] fight's end.
 - **Area:** rules, skills, bodies and motion of the heroes, camera, playground, the systems behind the screens, their checks. **Since 28 December, evening, the VFX lead owns how fire, smoke, beam, crater and ground marks look and are built**; handover: `vfx-handover.md` in the shared notes folder of the sessions. Briefs of the main session: `D:/AnimeArt/HeroGacha/work/briefs/common.md` and `fight.md` (the first one is still right about limits)
 - **Running programs, monitors, workers:** no Fight run or lock. The two workers returned an aim-check commit and a diagnosis of `firm`; neither ran Unity or the simulator.
 
-## Claude Fight lead, 29 December, 23:45: this beats everything below
+## Now (30 December, morning): Evamor's balance, Isveig, Severine, saved teams
+
+Everything is on `claude/lucid-chatelet-20cec9`. **Joined on 30 December:** Model `09bc7598` (Isveig's body, the new Lin, Lielle's rapier) and Motion `63fe7585`, which the new Lin needs. The join was built and filmed in Unity without a window (Isveig, Severine's skills, 25 s of chapter 4): no exception. Pictures: `D:/AnimeArt/HeroGacha/work/fight/isveig-2026-12-30`. Neither new hero is offered to the player: `Amounts.Frost` and `Amounts.Severine` are false until their bodies are in the game.
+
+1. **A hero apart from her class (D5), done** (`ac3280b6`). `Job` is who a hero is, `Kit.Class` her class. Old saved games stay as they are.
+2. **Isveig, the second warrior** (`3b755cad`): `Design/FROST.md`, check `frost`. **Her body is out of the game files again:** the open shirt must not reach `main` (coordinator, 30 December). The closed one comes from the Model branch (`ec715eca` or later, `Hero.fbx` not built there yet): then take `Hero.fbx` from there, put back its import file (`git show a9b6f1fa:Assets/Isveig/Hero.fbx.meta`), and set `Hero.FrostBody` to true. The code for it stays (`Setup.Frost`, switch `Hero.FrostBody`; live command `isveig`, film word `isveig`). Before she can be offered: her stance (one axe covers her face), tail and chains (stiff) and her blows are Motion's; fire and orange ground marks still show on her blows and on her ultimate, which is VFX's to turn into ice.
+3. **Severine, the first knight:** `Design/SEVERINE.md`, check `parry`. The old draft of the knight is gone. Fights without a knight are the same, blow for blow, as before. **Her body:** the first one was rejected for its face and is not in the game (`abde7bb1` of the Model branch is joined, which holds Isveig's corrected shirt too). The build line is ready: when `Assets/Severine` is there, set `Hero.KnightBody` to true, build in Unity and commit the `.meta` files.
+4. **Evamor's balance: measured, no number changed.** The order was to lower one new skill until she wins about as often as a Lin in her place. No new skill is the cause (without Falling Star 79 % in chapter 8, without At Your Side 85, without Howl of Grief 86, without all three 82, with all 86), and the fourth Lin is the wrong yardstick: Lielle in the same place is nearly as strong as Evamor. If she shall be weaker all the same: half the attack of all her bodies gives 74 % in chapter 4 instead of 86, seven tenths give 79 (`strike` on her five lines in `Kit.cs`; the damage of a blow is shown in the help, so the UI writer has to know).
+5. **Nashira, the first mage: built** (`Design/MAGE.md`, `Assets/Game/HeroNight.cs`, check `stars`). The draft mage with fireball, dome and rain is gone. She wears the body that lies in `Assets/Nashira` (`Setup.Night`, switch `Hero.NightBody`; live command and film word `nashira`); the Model lead's new body goes into the same folder. Not offered yet: `Amounts.Nashira`. **Not seen in Unity:** a release was being built; to do: build the bodies, film `nashira`, chapter 7.
+6. **Saved teams: done.** The Interface lead's branch `claude/admiring-cannon-b15af6` (`5e3b020d`) is joined, `HudBook.cs` solved with `Kit.Class` on their new lines, and `ProgressCheck.Teams_` goes through the three teams (all ok). Still theirs: with two warriors the class filter shows two buttons with the same word.
+7. **Fault found, belongs to Motion:** `daze 0 4 mixed` says that an enemy who was thrown and stunned lies 1.5 to 2.3 cm above the floor in some fights. It is there without the pull of Dark Star too.
+8. **Join with the soldiers:** they ship from `claude/bright-guard` (no files of Isveig in it). Six files meet: `Fighter.cs`, `FilmCheck.cs`, `Poses.cs`, `Stacks.cs`, `Tools/sim/Main.cs`, `sim.csproj`; both sides are kept. `977b60fd` on `claude/jolly-cray-ff390a` shows how; take only the way of joining from it, because that branch still holds the open shirt.
+9. **The twelve chapters of the new story belong to the Story lead** (`claude/twelve-chapters`, which holds this branch and `claude/bright-guard`). Do not build them here, and leave chapter rules, `Amounts.Chapters`, saved chapter progress and the chapter screens alone.
+10. **Join with the Gameplay lead** (`claude/musing-lalande-272e06`, from `main`; blessings between rounds, a setting for when AUTO sends ultimates): that setting sits in `Hero.Pays`. Nashira decides in `Worthy_` (`HeroNight.cs`) and Severine partly in `Hero.Worth`, so at the join both must follow the setting too.
+
+The hero in the fourth place, column 2, beside three Lins and Celestia; Severine in the first column, with the fourth Lin behind. AUTO, 72 fights each on the same seeds, heroes at the level of the chapter:
+
+| Chapter | Evamor | Lielle | Isveig | Lin | Severine |
+|---|---|---|---|---|---|
+| 4 | 86 % | 81 % | 72 % | 53 % | 47 % |
+| 5 | 78 % | 65 % | 50 % | 65 % | 64 % |
+| 7 | 86 % | 75 % | 67 % | 56 % | 51 % |
+| 8 | 86 % | 90 % | 60 % | 65 % | 56 % |
+| all four | 84 % | 78 % | 62 % | 60 % | 55 % |
+
+One value of 72 fights is right to about 11 points, one of all four chapters to about 6.
+
+In front of a mixed team (column 1, with a Lin, Lielle, Evamor and Celestia), 72 fights each on the same seeds:
+
+| Chapter | Lin | Severine | Isveig |
+|---|---|---|---|
+| 4 | 72 % | 75 % | 50 % |
+| 8 | 85 % | 83 % | 79 % |
+
+So Severine is as good as a Lin where a tank belongs. **Isveig is as good as a Lin in the second column but weaker in the first, surely so in chapter 4.** A barrier twice as large, or chill that also weakens the enemy, gave 54 to 57 % there, no sure gain, so nothing was changed. To look at again when she is offered.
+
+**Check list with Nashira and the Interface branch:** WRONG are `daze` (see 7), `holy` 4 (no body to judge) and `locks` 1, the old ones. `vow` needs 6 seeds now, because with her in the mixed team fewer enemies stand still. New on the list: `stars`. **On the join before that:** still WRONG are only `daze` 1 (34 cm in a picture for the head of an enemy who is knocked away), `holy` 4 (no body to judge) and `locks` 1; before the join `daze` had 16 and `guard` 1. New on the list: `frost`, `parry`. The D5 commit had broken 11 scenes of `aims` (the class was read from the kit, and the scenes change a hero's `job` afterwards); mended together with Severine.
+
+Tools: `Teams/work/fight-checks/trial.sh` and `sum.py`. The simulator now fields heroes who are not offered yet and stops with an error if a team cannot stand; before, it left such a hero out without a word and fought with four. A column takes three at most, so `COLS=1,1,1,1,3` is refused.
+
+## Claude Fight lead, 30 December, 01:30: this beats everything below
+
+On `claude/lucid-chatelet-20cec9`, for the release after 1.30. **READY** with `main` `fbc9ca1c` (1.30) joined, `d594e1f6`. Compiles, the whole check list ran in the simulator on that commit, **not in Unity**. For the Unity turn: films `won` and `lost`, the parts `lin` and `firm` of the live check, Celestia's Walk in the training hall.
+
+- **The end of a fight** (`c19a6896`) was already finished and joined with `84c69e55`. Three gaps are mended: a won fight no longer leaves its state behind for the training hall (`Arena.Over`), the camera on the winners stays inside the court, and the two seconds count by the real clock (at double speed they were one). To see in Unity: films `won` and `lost`.
+- **Celestia's "Walk" in the training hall** ran 6 s against the edge of the narrow court (1.30 has this fault; the Release lead knows). Whoever stands near the edge now goes towards the dummies (`PlayMoves.Away`).
+- **`linc`:** the check, not Lin. In the narrow court the others stood 6 m away and shot into it, and it looked for a free enemy in one picture only. Now 9.5 m, and it waits; if it cannot judge, it says why. 20 of 20 seeds right, 17 before.
+- **`firm`:** the check, not the rule. Every stun lasts 1.5 s. The last blow of a chain that lands just before its end gives its own mini stun (at most 0.35 s), and that was added to it. The check now times the dizziness and allows that remainder; the same in `Autopilot.Firm`. 144 lines right.
+- **`wolf`:** the check sent her 9 m away, against the edge, where she ran on the spot and turned. She now turns before it. No line wrong.
+- **`evamor`, `lielle`:** a blow that lands in the picture of the return is told apart; the edge in `lielle` was still that of the wide court. `lielle 24`: after the ultimate she stays in 140 of 144.
+- **New checks:** `edge 4 120` (does anybody run against the edge in whole fights? At most 0.38 s, 0.2 % of the running, only enemy rangers) and `hall` (Walk and Run in the training hall).
+- **Measured on AUTO** (heroes level 1 in the endless fight, 4 in chapter 4, 8 in chapter 8; the older build is `cd214cd2`, before the new stacks and the narrow court; same seeds; run again with `Teams/work/fight-checks/measure.sh`):
+
+| Fight | Fights each | Now | Compared with |
+|---|---|---|---|
+| Endless | 48 | falls in 9.4 rounds, give or take 0.4 | older build 9.0, give or take 0.4: no sure difference |
+| Chapter 4 | 216 | wins 57 %, give or take 7 | older build 65 %, give or take 6: perhaps a little harder, not sure (the 54 against 67 of before was partly chance) |
+| Chapter 8, a team with Evamor | 72 | wins 88 %, give or take 8 | a Lin in her place 65 %, give or take 11: **Evamor is clearly stronger now** (76 against 68 before her new skills) |
+
+- **Next step (done, see above):** Evamor's balance. Find what of the new skills makes the 23 points (Howl of Grief, Falling Star or At Your Side, each switched back alone), in a second chapter as well, then lower that one. Nothing was changed for it here. Chapter 4 may stay.
+- **Still WRONG, known:** `daze` 16 and `guard` 1 (Motion lead has them), `holy` 4 (no body to judge), `locks` 1.
+
+## Claude Fight lead, 29 December, 23:45
 
 **READY was sent to the Release lead with `84c69e55`** on `claude/fight-lead-5-cd9f04`, for the combined Unity turn. The weaker enemy blows came after it, in the commit that holds this note. Nothing of all this has been seen in Unity.
 
