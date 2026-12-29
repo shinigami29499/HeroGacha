@@ -7,6 +7,8 @@ using UnityEngine;
 public partial class Hero
 {
     public enum Half { None, Eva, Mor }
+    /// <summary>The one switch for Evamor: her two bodies (Resources/Eva and Mor, made by Setup.Sisters), and with them her page, the draws and her place in the team (Amounts.Evamor).</summary>
+    public static bool OwnBodies = true;
     /// <summary>Which of the two this is. Set before she wakes (Arena).</summary>
     public Half half; public Hero Twin { get; private set; }
     /// <summary>Both stand: the supporter. alone: the other one has fallen and this one has her own class.</summary>
@@ -43,12 +45,12 @@ public partial class Hero
         if (!alone && !Twin.Alive)
         {
             alone = true; Form_(half == Half.Eva ? Kit.Eva : Kit.Mor, Share + HalfHeal); if (half == Half.Eva) EvaLeft++; else MorLeft++;
-            Cancel(); casting = answering = false; unhurt = Mathf.Max(unhurt, HalfSafe); Safe = true; Stand(HalfSafe); Wait = Mathf.Min(Wait, 1); chosen = null; look_ = 0; Celeste.Pulse(this); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3);
+            Cancel(); casting = answering = false; unhurt = Mathf.Max(unhurt, HalfSafe); Safe = true; Stand(HalfSafe); Wait = Mathf.Min(Wait, 1); chosen = null; look_ = 0; Celeste.Pulse(this); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Voice.Call(this, Voice.Kind.Enter, true);
         }
         else if (alone && Twin.Alive)
         {
             // Both have the share of the one who has more: what one of them had left to give is parted between two bodies of half the size.
-            float share = Mathf.Max(Share, Twin.Share); Together_(share); Twin.Together_(share); Twin.Power = Power; Twin.Wait = Wait; Joins++;
+            float share = Mathf.Max(Share, Twin.Share); Together_(share); Twin.Together_(share); Twin.Power = Power; Twin.Wait = Wait; Joins++; Voice.Call(this, Voice.Kind.Back);
         }
         if (Joined && half == Half.Mor) { Wait = Twin.Wait = Mathf.Max(Wait, Twin.Wait); Power = Twin.Power = Mathf.Max(Power, Twin.Power); }
     }
