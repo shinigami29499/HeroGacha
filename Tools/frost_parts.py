@@ -119,8 +119,8 @@ def on_sash(u, v, p):
     return best4(w)
 cloth(sash, np.linspace(0, 1, 9 if LOW else 18), 18 if LOW else 40, .005, on_sash, "sash", "sash", small_sash, .010, "line", (0, .01, .75), lambda u, v: .50 + .36 * math.cos(4.5 * math.tau * u + .6) * min(1, v * 1.6) - .18 * max(0, 1 - 5 * v), under=lambda u, v: .10 + .22 * v)
 def drape(q, r):
-    """q round the hip from the front, a little to her left (0), to the middle of the back (1); r from the upper edge to the lower."""
-    a = deg(24 - 206 * q); hang_ = math.sin(math.pi * min(1, q * 1.12)) ** 1.1; hi = 1.002 - .050 * hang_; lo = hi - (.020 + .135 * math.sin(math.pi * min(1, .06 + q * 1.02)) ** .9); z = hi + (lo - hi) * r; ply = r * 3.2 + .5 * math.sin(q * 4); full_ = .010 * math.sin(math.pi * min(1, max(0, q * 1.05))) ** .5
+    """q round the hip from the front, a little to her left (0), to beside the root of the tail (1); r from the upper edge to the lower."""
+    a = deg(24 - 186 * q); hang_ = math.sin(math.pi * min(1, q * 1.12)) ** 1.1; hi = 1.002 - .050 * hang_; lo = hi - (.020 + .135 * math.sin(math.pi * min(1, .06 + q * 1.02)) ** .9); z = hi + (lo - hi) * r; ply = r * 3.2 + .5 * math.sin(q * 4); full_ = .010 * math.sin(math.pi * min(1, max(0, q * 1.05))) ** .5
     return around(max(z, .80), a, .0100 + .024 * r * step(0, .18, q) * step(1, .82, q) + full_ * (.55 + .45 * math.cos(math.tau * ply)) * (1 - .4 * abs(2 * r - 1)))
 Q, R_ = np.linspace(0, 1, 26 if LOW else 52), np.linspace(0, 1, 9 if LOW else 19); first = len(V); hipw = lambda p: pelvis(p); hipw.region = "pelvis"
 slab([[drape(q, r) for q in Q] for r in R_], .0050, "sash", hipw, edge="line", edge_r=.0026)

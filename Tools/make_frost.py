@@ -33,8 +33,8 @@ def front(x, z, off=0): w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off;
 # ---------------------------------------------------------------- the cloth that hangs from her right hip, open all the way round the other side
 SASHTOP = .930; HEM = ((0, .15, .30, .50, .62, 1), (.40, .30, .33, .44, .50, .53))
 def sash(u, v, off=0):
-    """u from the front of her right hip (0) round the side to the middle of the back (1), v from the hip to the hem, which falls in two points."""
-    low = float(np.interp(u, *HEM)); z = SASHTOP + (low - SASHTOP) * v; a = -deg(58 + 118 * u); s, c = math.sin(a), math.cos(a); top = around(SASHTOP, a, .006); deep = min(1, (SASHTOP - z) / .55)
+    """u from the front of her right hip (0) round the side to the edge beside the tail (1), v from the hip to the hem, which falls in two points."""
+    low = float(np.interp(u, *HEM)); z = SASHTOP + (low - SASHTOP) * v; a = -deg(58 + 98 * u); s, c = math.sin(a), math.cos(a); top = around(SASHTOP, a, .006); deep = min(1, (SASHTOP - z) / .55)
     p = top.lerp(Vector((s * .255, .020 - c * .235, z)), .92 * deep ** 1.25); p.z = z; fold = .013 * min(1, 1.6 * v) * math.cos(4.5 * math.tau * u + .6)
     return p + Vector((s, -c, 0)) * (off + fold + .010 * math.sin(math.pi * min(1, v)))
 SASHU = np.linspace(.04, .96, 5)
