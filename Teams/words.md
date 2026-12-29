@@ -13,7 +13,7 @@ The Orca lead stopped on the owner's word ("time to swap to claude. wrap ur work
 - `claude/words-evamor2` `9b1f6f41`: the design of names and texts, `Design/EVAMOR2_WORDS.md`. It is on no other branch. The code has its texts; where the two differ, the code is newer (Guarding Light says mini stun there).
 
 **Next steps:**
-1. Patch lines for the new Evamor when `claude/evamor-2` ships (none are written; the 1.27 lines stay as history). Check her texts against the final code first: the numbers and AUTO changed after the words went in.
+1. Patch lines for the new Evamor: written as candidates against `9b78262e`, see "Candidate patch lines: the new Evamor and the interface" below. Check them once more against the commit that really ships.
 2. A patch line for the graphics row, once a released version shows it (`HudSettings.cs`, `if (Levels)`), if no line has named it.
 3. Check the new words by eye in the game; the team has not seen them there.
 
@@ -24,9 +24,59 @@ The Orca lead stopped on the owner's word ("time to swap to claude. wrap ur work
 - Limits on wording (Evamor's light and Mor's name, the first lie kept apart from the tale of the gods) are in this note below and in `Design/WORDS.md`.
 - Evamor's light: never "dawn", "morning" or sunrise gold, and no word of where it comes from or which god sent it ("Heaven" is the owner's word and fine for ultimates). Mor never lies. The Story lead's limits on "hunt", "prey" and a girl beside a wolf were withdrawn after the owner's answer.
 
+## Candidate patch lines: the new Evamor and the interface (29 December, 21:00)
+
+Written by the Copilot UI writer lead on branch `hand4-fsocp-ui-writer-evamor-patch-lines`, against the combined Interface candidate `hand4-fsocp-interface-unity-turn` at `9b78262e`, read through Git only. Unity was not started. **Nothing here has shipped, and no version number is given:** the candidate still says 1.27.1 in `version.json` and does not hold `main` 1.28, so the Release lead joins it with `main` and picks the number. The texts are final as words; whether each line goes in depends only on what the version really holds.
+
+**Checked against the code of `9b78262e`:** `Kit.cs` (Eva, Mor, wolf and angel kits), `HeroTwins.cs` and `HeroForms.cs` (rules and AUTO), `Design/EVAMOR.md`, `HudBook.cs` (hero page and Evamor's tabs), `HudSettings.cs` and `screens.txt` (settings groups), `scenes.txt` (moods), `help.txt`, `Glossary.cs`, `playground.txt`.
+
+**If the version holds both Evamor's second design and the interface work (six lines, the limit):**
+
+(no heading)
+- Evamor now fights in a new way: Eva with two swords, Mor with a bow, and each sister has an ultimate of her own.
+- Evamor: when one sister falls, the other takes her true form. Mor becomes a dark wolf, and Eva an angel of light.
+
+## Heroes (heading in the notes)
+- Evamor: the sisters share part of every hit and every heal, and both steal life from the enemies they strike.
+
+## Fight (heading in the notes)
+- AUTO: Evamor's angel uses Under Her Wings when a hero is close to falling.
+
+## Screens (heading in the notes)
+- Story: the one who speaks now shows on a face card beside the words, with a face for the mood.
+- Hero page: health, attack and defense now stand large, and the cost of a level up stands beside its button.
+
+Spare lines, in this order, for a version with room or with less in it:
+- Hero page: tap a skill for a short note, and tap it again to open its whole page. (Screens)
+- Settings: the page now has three groups, Display, Fight and Sound. (Screens)
+- Evamor, wolf and angel: each true form has two ultimates, which share one bar of mana. (Heroes)
+- Evamor: in a fight, each sister has her own health, mana and ultimate button. (Screens)
+- Evamor: her hero page now has a tab for each sister and for each true form. (Screens; only after the tab fault below is mended)
+
+**If only the interface work ships (`claude/interface-talk`, without the new Evamor):** no heading for the first two, then `## Screens`:
+- Story: the one who speaks now shows on a face card beside the words, with a face for the mood.
+- Hero page: health, attack and defense now stand large, and the cost of a level up stands beside its button.
+- Hero page: tap a skill for a short note, and tap it again to open its whole page.
+- Settings: the page now has three groups, Display, Fight and Sound.
+
+**What the lines rest on (from the code):**
+- Sisters: Eva 85 health, Mor 35; each fills her own mana for her own ultimate (Black Veil, Call Her Down). A hit on one costs the other 20% of it, never her last health; both have 12% life steal; 30% of a heal or of stolen life goes to the other too. No cooldown skill (owner's correction in `Design/EVAMOR.md`).
+- True forms: wolf (Moonless Night, Howl of Grief) and angel (Under Her Wings, Falling Star), each with one bar of mana for both ultimates.
+- AUTO (`Pays_` in `HeroTwins.cs`): the sisters' ultimates and Howl of Grief and Falling Star wait for three enemies together or a giant; Moonless Night once it would strike at least twice (`HuntWell = 2`); Under Her Wings when one hero with an enemy within 3 m is below 30% health, or two such heroes are below half. Only the angel's rule has a line: the others are the rule every hero has had since 1.25.
+- Settings groups are `set.group.0`–`2` in `screens.txt`. The graphics row is still hidden (`Levels = false` in `HudSettings.cs`, on `main` too), so it gets no line yet.
+
+**Not checked, and to look at in a live Unity turn or on the phone:**
+- Nothing of the candidate has been seen in Unity or on a phone. The Interface lead's short Unity turn compiled it and ran the simulator (`evamor` ok), but not "pages", "bottom row", "buttons and menus", the story scenes with moods, Evamor's playground and fight, "music", the settings page or the hero page.
+- **Word fault, for the Interface lead:** Evamor's hero page has two tabs that both read "Angel" (`Forms_` in `HudBook.cs`, spear and bow). They should read **Angel, spear** and **Angel, bow**. If that does not fit the tab, **Spear** and **Bow**, with the angel named in the tab's own page. Not mended here: the line is the Interface lead's code. Check in Unity that the words fit.
+- AUTO's behaviour was measured only in the simulator; its win rates (76% of 128) were taken with `HuntWell = 3`, before the change to 2. Under Her Wings came about once in seven minutes there, so the AUTO line may be seldom seen. Watch one fight with her on AUTO before the line goes in.
+- Which true form a player meets: Mor fell first in 20 of 38 simulated cases. The second top line names both forms; it holds either way.
+- The Twinsoul help card, the role line and the playground lines (`37b28007`) are in the candidate and match the code; they have not been seen on screen. The new glossary words `parry` and `hidden` (shown as "Invisible") have not been seen in their panels.
+- The face cards: two faces are still missing (Celestia soft, Lielle sad); the calm face stands in for them. The line stays true either way.
+- Still wished by the Interface lead and not written: help cards for "Ultimate" and for stacks.
+
 ## Writer-final patch lines prepared for the next release
 
-**Status:** 29 December 2026. Final wording for the first small update. The phone's update and patch paths have not been tested. Evamor 2 and graphics levels are not named because they have not been seen live.
+**Status:** 29 December 2026. Final wording for the first small update. 1.28 shipped with its own line about small updates (`notes.txt` on `main`: "After this version, an update downloads only what changed..."), so use the line below only if the Release lead asks for a second one. The phone's update and patch paths have not been tested. Evamor 2 and graphics levels are not named because they have not been seen live.
 
 (no heading)
 - This release adds small-update support. The full APK remains available as a fallback.
