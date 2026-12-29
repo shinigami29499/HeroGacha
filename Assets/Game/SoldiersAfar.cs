@@ -72,11 +72,12 @@ public partial class Foe
     /// <summary>The string is drawn: how far, 0 to 1.</summary>
     public bool Draws_ => deed == Deed.Arrow;
 
-    /// <summary>The lamp of the golden mage throws its light on everybody round him, more while he lifts it.</summary>
+    /// <summary>The lamp of the golden mage throws its light on everybody round him, more while he lifts it: then a pool of light grows on the floor as far as it will heal, so that it can be seen in time to stop him.</summary>
     void Shines_()
     {
         if (kind != "goldmage" || !Alive || poser?.Pole is not { Gone: false } p) return; if (glow < 0) glow = Glows.New(1); bright = Mathf.MoveTowards(bright, deed == Deed.Lamp ? 1 : 0, Time.deltaTime * 1.4f);
-        Glows.Put(glow, p.Point - p.Way * .16f, .55f + .75f * bright, new Color(1, .74f, .36f), .30f + .45f * bright);
+        var at = p.Point - p.Way * .16f; Glows.Put(glow, at, .60f + 1.4f * bright, new Color(1, .74f, .36f), .40f + .75f * bright); Pyre.Glow(at, .55f + 1.1f * bright, .22f + .45f * bright, -.1f);
+        if (bright > 0) { float wide = 2 * LampWide * Mathf.SmoothStep(.25f, 1, bright); Pyre.Floor(Flat(transform.position), wide, wide, .42f * bright); }
     }
     int glow = -1; float bright;
 

@@ -49,7 +49,7 @@ All damage is that of round 1 and grows like every other. They stand at the capt
 
 In the simulator (round 9, 12 fights a row, squad on AUTO): silver 41 to 48 s and 766 to 943 damage taken, without the two 42 to 46 s and 803 to 875; golden 47 s and 891, without 48 s and 859 to 881. With the captain tapped 590 to 750. The usual round 9 takes 50 to 55 s and about 1040.
 
-`Foe.Fars` is false until the four bodies are built.
+`Foe.Fars` is true: every squad of ten has the pair. False: only the simulator brings them (`FAR=1`).
 
 ## The beasts
 

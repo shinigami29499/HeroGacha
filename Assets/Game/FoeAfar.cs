@@ -69,7 +69,7 @@ public partial class Foe
             case Deed.Arrow: prey.StartCoroutine(Falls(this, prey.transform.position, ArrowFlies, 3.4f, ArrowWide, new Strike { shot = true, damage = ArrowHurts * Fury, freeze = .08f, push = 1.5f }, Fx.Shaft.Arrow)); break;
             case Deed.Flask: empty = 1.2f; prey.StartCoroutine(Falls(this, prey.transform.position, FlaskFlies, 2.2f, FlaskWide, new Strike { shot = true, damage = FlaskHurts * Fury, freeze = .08f, push = 2 }, Fx.Shaft.Flask)); break;
             case Deed.Lamp:
-                foreach (var f in All.ToArray()) if (f is Foe { Alive: true } o && o.post != Watch.None && Flat(o.transform.position - transform.position).magnitude < LampWide) { float was = o.Health; o.Health = Mathf.Min(o.maxHealth, was + o.maxHealth * LampMends); Mended += o.Health - was; Fx.Mend(o.Drawn, .7f); }
+                foreach (var f in All.ToArray()) if (f is Foe { Alive: true } o && o.post != Watch.None && Flat(o.transform.position - transform.position).magnitude < LampWide) { float was = o.Health; o.Health = Mathf.Min(o.maxHealth, was + o.maxHealth * LampMends); Mended += o.Health - was; Texts.Number(o, o.Health - was, Texts.Kind.Heal); for (int i = 0; i < 4; i++) Fx.Mend(o.Drawn, 1.3f); }
                 if (poser?.Pole is { Gone: false } staff) Fx.Mend(staff.Point - Vector3.up * .5f, .5f);
                 break;
         }

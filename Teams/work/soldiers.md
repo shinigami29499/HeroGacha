@@ -32,10 +32,11 @@
 ## The mage and the ranged soldier of each kingdom
 
 - **Task:** the owner: "add mage and range to silver and gold kingdom sol". Same branch, `claude/golden-guard`. Sheet: `Design/KINGDOM-MAGE-RANGED.md`.
-- **Done:** rules, places in squads of ten, playground (ten instead of eight once they are on), what flies (`Fx.Missile`: arrow, bolt, flask), simulator check: `FAR=1` before `squad` (with `GOLD=1` the golden ones), `BIG=1` for the same round without them. All in `Design/ENEMIES.md`, "The two who fight from afar".
-- **Switched off** by `Foe.Fars` until the bodies exist.
-- **Waiting for:** the bodies (Model lead, asked, after the golden three: `goldmage`, `goldbow`, `alchemist`, `crossbow`). Names and lines are there, final (`be9afc14` on `claude/upbeat-tereshkova-a85563`): Moon Crossbow, Proof Flask, Bell Bow, Prayer Lantern; if a rule changes, tell the Story lead. The Model lead has taken the four, after the golden three and the silver crest. Agreed: lean in the hand .30 for the staff, 1.0 for crossbow and nozzle (`Arm_`); the bow has no string, its two tips come as places measured from the fist; brass and flask liquid are in fields 7 and 8.
-- **When the bodies are there:** stances and shots with key poses of their own (today they use the common throw), `Arm_` numbers (staff 1.00 and .52, crossbow .50 and .22), the bow hangs on the right hand, so `Setup.Held_` and `LetGo_` need that hand, the flask leaves the hand when it is thrown, the string of the bow is drawn by the game, the lamp glows (`Vrm.cs` knows only `goldspear`), and the shades of the silver pair in `Vrm.cs`. Then see `Fx.Missile` in Unity; nobody has seen it yet.
+- **Done:** rules, places in squads of ten, playground, what flies (`Fx.Missile`), names (final, `be9afc14`: Moon Crossbow, Proof Flask, Bell Bow, Prayer Lantern). Rules: `Design/ENEMIES.md`, "The two who fight from afar".
+- **Bodies:** `7f5b2c3b` (Model lead, `claude/mage-ranged-model`), joined. How they stand, shoot, throw, reload and lift the lamp: `SoldiersAfar.cs`; the string and the arrow on it: `BowString.cs`. For these four everything on the hand alone is the weapon (`Setup.Held_`); the archer holds his bow in the right hand.
+- **Size:** the import makes every body 14 % smaller (`Chibi.SizesForBorrowed`). Lengths of weapons are given as modelled, `PoleHand.Made` makes them smaller too.
+- **Simulator:** `FAR=1 ... squad 6 0` with the pair (`GOLD=0`: silver), `BIG=1` the same round without them. Pictures of a shot without Unity: `run.sh soldier <body.bin> <folder> kind=goldbow do=arrow` (also `bolt`, `flask`, `lamp`, `spark`); the string is a blue line.
+- **Films in Unity:** `squad 9` is the golden ten, `squad 14` the silver ten.
 
 ## For whoever builds the story chapters (a worker of the coordinator, settled 30 December 2026; not us)
 
