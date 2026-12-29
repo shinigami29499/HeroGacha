@@ -1,5 +1,26 @@
 # Evamor: the sisters Eva and Mor. Card, body sheet, weapons
 
+## Second design, 29 December 2026, evening. It beats everything below about clothes, weapons and signs
+
+Owner: "Base card art keep the same, change weapn. Chsnge colthing for blsck, white dknt have maid braid anymore, change model". "Dont show her as a wolf in art. Art should cover base model which she is still a human spriti". "Whole stamind figurre is forr what. I only need the art to fit the frame". Their words on the skills: `Teams/confirmed/twins.md`; the rules: `Design/EVAMOR.md`; the names: `Design/EVAMOR2_WORDS.md`.
+
+What a player sees as a picture (card, hero page, story talk, chapters, small faces) is always the base form: two sisters. The wolf and the angel are seen only in battle; their sheets are for the models, the motion and the effects.
+
+| | Eva, black | Mor, white |
+|---|---|---|
+| Weapon | **two long narrow swords of white water-light**, no guard, no handle, one pale blue core line, the edge running out into drops. The ring at her hand is gone | **a bow of black smoke**: twisted strands, thick in the middle, thin at both open ends, a thin dark string |
+| Clothes | **new:** a short fitted black coat-dress of solid cloth, closed high collar, long narrow sleeves, a slanting row of small silver buttons, one flat ruffle at the hem in the middle of the thigh, slits at the sides for running; a wide sash with one white ribbon bow at the back; black trousers in knee-high flat boots; white ruffled cuffs, black gloves | the owner's white dress as before, black bows |
+| Head | black hair, a small black bow at each side, her narrow white band stays | **no band any more**, only the two black bows |
+| Below | legs | no legs: from the hem down one tail of white spirit flame |
+
+The colours stay crossed: the black one carries white (swords, ribbon, cuffs), the white one black (bow, bows). The true form is that other colour let out.
+
+- **The angel (Eva):** the same face and the same black hair, red-brown eyes, sure of herself. White knight's coat to the middle of the thigh over white trousers, silver breastplate, shoulder plates like folded feathers, silver bracers and boots, a black sash. Two great white wings, the outermost feathers tipped with black. A long white spear with a narrow leaf blade and a tall white kite shield with one line like a feather; as archer a slender bow of white light. No gold, no halo, no sign of a god.
+- **The wolf (Mor):** a real wolf on four legs, lean, long-legged, dark violet black; mane and tail run out into black smoke; one white streak like a flame from the forehead along the spine; Mor's violet eyes; a narrow white ribbon with a bow at the neck. No mask, no armour, no blood.
+- **Skill squares:** signs from the owner's words, without people, faces, feet or the wolf. How they are painted: `RULE.md`, point 9.
+
+The rest of this page is older.
+
 **What Mor is, 29 December 2026, 12:18 (owner):** "Make the white lil sis more spirit. Likr a spirit trying to form into human like kindread and the wolf", with the story "Evamore an abandon child. Pure soul, chosen by the white spirit of death, dreaming of a sister which uwhite spirit form into. Uwandering the spriti realm, looking to protect those who share the same fsith".
 
 - Mor is the white spirit of death, shaping itself into the sister Eva dreamed of. Face, hand and the ruffled top of the white dress are formed; hair and lower body are still white flame that curls round Eva. She has no legs, skirt or tights any more.
