@@ -6,7 +6,6 @@ public static class SpiritShow
 {
     const float ConeWide = 2.8f, ConeOpen = 110;          // the wide blow of the spear: metres and degrees
     const float Beside = .95f;          // so far from an enemy her ways end
-    const float Stays = .3f;          // the angel called by Mor stands so long after her slam before she is Eva again
     const float HuntRest = .6f;          // after so long without a strike the next one opens a new hunt
     const float Again = .35f;          // so often at most the thread between the sisters is seen
     static float harmed = -9, healed = -9; static readonly Dictionary<Hero, (float when, Vector3 at)> hunts = new();
@@ -43,7 +42,7 @@ public static class SpiritShow
             case "volley2": case "volley3": SpiritArt.Volley(Hand(h), at, Hero.VeilWide, seconds); break;
             // the angel
             case "leap": if (h.Borrowed) Formed(h, false, false); SpiritArt.Soar(here); break;
-            case "slam": SpiritArt.Descend(at, h.Borrowed ? Hero.CallWide : Hero.DescentWide, seconds); if (h.Borrowed) SpiritArt.After(seconds + Mathf.Max(0, Stays - SpiritArt.Swaps), () => Formed(h, false, false)); break;          // never before the blow: the landing has to be seen
+            case "slam": SpiritArt.Descend(at, h.Borrowed ? Hero.CallWide : Hero.DescentWide, seconds); if (h.Borrowed) SpiritArt.After(seconds + Mathf.Max(0, Hero.CallStays - SpiritArt.Swaps), () => Formed(h, false, false)); break;          // never before the blow: the landing has to be seen
             case "bash": SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(seconds, () => SpiritArt.Bash(to - way * .3f, way)); break;
             case "cone": SpiritArt.After(seconds, () => SpiritArt.Cone(here, way, ConeWide, ConeOpen)); break;
             case "swap": if (Flat(at - here).magnitude > .3f) SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(Mathf.Max(0, seconds - SpiritArt.Swaps), () => Formed(h, false, false)); break;

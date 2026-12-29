@@ -84,13 +84,13 @@ Its one line: Death came for a child, and the child moved over to make room.
 
 In a hard winter of the chaos, a child was left at the edge of a forest and told to wait. So she waited. She was not angry, and she did not cry, for she was quite sure that somebody would come. When it began to snow, she moved over on her stone, so that there would be room for them.
 
-The one who came was death. It was a white spirit, as old as the world, with no face and no name that anyone liked to say. It had come for more people than there are stars, and not one of them had ever moved over for it. The child looked up and asked whether it was cold, too. So it sat down beside her, and for the first time since the world began, it was in no hurry.
+The one who came was death. It was a white spirit, as old as the world, and it had no face of its own. Everyone it had ever come for had been afraid, and so they had all seen a dark wolf. But the child was not afraid. She looked up and asked whether it was cold, too. So it sat down beside her, and for the first time since the world began, it was in no hurry.
 
-She fell asleep against its shoulder, and she dreamed that she had a little sister, somebody smaller than herself, whom she could look after. The spirit saw the dream and thought it beautiful, and it took that shape as well as it could. When the child opened her eyes, a small white girl was sitting next to her, who had got nearly everything right. The child asked what she was called. Death began to say it, and stopped halfway. And because no one had left the child a name, Mor gave her one. She called her Eva, which is an old word for life.
+She fell asleep against its shoulder, and she dreamed of a little sister whom she could look after. The spirit saw the dream and thought it beautiful, and it took that shape as well as it could. When the child woke, a small white girl was sitting next to her. The child asked what she was called. Death began to say it, and stopped halfway: Mor. And because no one had left the child a name, Mor gave her one. She called her Eva, which is an old word for life.
 
-They went away together into the spirit realm, where the lost ones wander. Eva grew up there, and Mor grew up behind her, always a little smaller, as a younger sister should be. She is not finished yet. At the edges she still turns to mist, and on some mornings she forgets to have a shadow. Eva tells her that it will come with time.
+Now they wander the spirit realm and look for everyone who was left behind and still believes that someone will come. Mor is not finished yet. At the edges she turns to mist, and on some mornings she forgets to have a shadow.
 
-Now the two of them look for everyone who has been left behind and still believes that someone will come. And someone comes.
+But when Eva falls, nobody is left who sees a sister in her, and Mor is the dark wolf again. And when Mor falls, a light with white wings rises out of Eva and stands guard over her sister. Eva never remembers it afterwards. Mor does. She knows now who it was that made room for her in the snow, and she has not told her.
 
 ## Heroes, for the game screen
 
@@ -138,7 +138,7 @@ She was a child whom nobody came back for. Death found her in the snow, sat down
 Hand in hand they wander the spirit realm. They look for all who were left behind, as she was, and who still believe that someone will come.
 
 **Heart**
-People kneel to the white one and run from the black one. Eva has never understood why. Mor understands it very well, and has told no one.
+People kneel to the white one and run from the black one. Yet in truth the white one is a dark wolf, and the black one an angel. Only Mor knows.
 
 ### Nashira
 
@@ -228,17 +228,21 @@ Water is her element, and a single rapier is her blade: slender, silent and very
 
 In a hard winter of the chaos, a child was left at the edge of a forest and told to wait. So she waited. She was not angry, and she did not cry, for she was quite sure that somebody would come. When it began to snow, she moved over on her stone, so that there would be room for them.
 
-The one who came was death. It was a white spirit, as old as the world, with no face and no name that anyone liked to say. It had come for more people than there are stars, and not one of them had ever moved over for it. The child looked up and asked whether it was cold, too. So it sat down beside her, and for the first time since the world began, it was in no hurry.
+The one who came was death. It was a white spirit, as old as the world, and it had no face of its own. Everyone it had ever come for had been afraid, and so they had all seen a dark wolf. But the child was not afraid. She looked up and asked whether it was cold, too. So it sat down beside her, and for the first time since the world began, it was in no hurry.
 
-She fell asleep against its shoulder, and she dreamed that she had a little sister, somebody smaller than herself, whom she could look after. The spirit saw the dream and thought it beautiful, and it took that shape as well as it could. When the child opened her eyes, a small white girl was sitting next to her, who had got nearly everything right. The child asked what she was called. Death began to say it, and stopped halfway. And because no one had left the child a name, Mor gave her one. She called her Eva, which is an old word for life.
+She fell asleep against its shoulder, and she dreamed of a little sister whom she could look after. The spirit saw the dream and thought it beautiful, and it took that shape as well as it could. When the child woke, a small white girl was sitting next to her. The child asked what she was called. Death began to say it, and stopped halfway: Mor. And because no one had left the child a name, Mor gave her one. She called her Eva, which is an old word for life.
 
 They went away together into the spirit realm, where the lost ones wander. Eva grew up there, and Mor grew up behind her, always a little smaller, as a younger sister should be. She is not finished yet. At the edges she still turns to mist, and on some mornings she forgets to have a shadow. Eva tells her that it will come with time.
 
-Now they look for everyone who shares what Eva had: people who have been left behind, and who still believe that someone will come. And someone comes. Eva plants herself in front of them, and of her sister most of all, and believes whatever she is told. Mor stands behind her, so white and so still that people kneel to her and beg for a long life, while they run from Eva in her black dress. Eva has never understood it. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
+Now they look for everyone who shares what Eva had: people who have been left behind, and who still believe that someone will come. And someone comes. Eva is the first to arrive, with a sword in each hand, and believes whatever she is told. Mor stands behind her with her bow, so white and so still that people kneel to her and beg for a long life, while they run from Eva in her black. Eva has never understood it. Mor understands it perfectly. She never lies. She only lets people finish the thought for themselves.
 
-There is one thing that Eva has never asked, and that is whether she ever woke from that sleep in the snow. Mor is very glad of it.
+Mor became a sister because somebody saw one in her. So when Eva falls, there is nobody left who does, and she is once again what everyone else has always seen: a dark wolf, made of smoke, that comes for the weakest first. It is not anger. It is what is left of her without Eva, and she does not want Eva to see it.
 
-Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her big sister is a great fool, and has never once let go of her hand. Say their names in one breath, and there is a word in the middle that neither of them has alone. Even their weapons tell of it: Eva's sword and shield are white, and Mor's bow is black, for each of them carries a piece of the other. When one of them falls, the other takes up the work of both, and waits, still holding the colour of the one who is gone.
+And when Mor falls, a light rises out of Eva. It has white wings, and a spear and a shield, or a bow, and it stands guard until her sister opens her eyes. People would call it an angel. Mor has learned to call it for the length of a single blow, by laying an arrow where it should come down. Afterwards Eva stands there with her two swords and wonders why everybody is lying on the ground.
+
+There is one thing that Eva has never asked, and that is whether she ever woke from that sleep in the snow. Mor is very glad of it. She came that night for a child whom everyone had forgotten, and she sat down beside something that shines.
+
+Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her big sister is a great fool, and has never once let go of her hand. Say their names in one breath, and there is a word in the middle that neither of them has alone. Even their weapons tell of it: Eva's swords are white, and Mor's bow is black, for each of them carries a piece of the other. And each of them has the other's colour at the very bottom of her heart, where only a fall can bring it to light.
 
 ### Nashira
 
