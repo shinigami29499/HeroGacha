@@ -2,10 +2,10 @@
 
 - **Task:** all moves of Severine, the tank with the katana: stance, walk, attacks, parry, skills, reactions, fall, victory. Coordinator, 30 December 2026: "After Isveig, Severine's moves are yours too: body at b5c9331c, brief `Teams/confirmed/katana-tank.md`; agree her setup line with the Fight lead." Owner's words: "cook a hero . tank. block convert to parried."
 - **Held by:** Claude Motion lead, session of worktree `vigilant-pascal-ef5c18`, since 30 December 2026
-- **Status:** planned, nothing built
+- **Status:** steps 1 to 5 done and checked outside Unity; the film in Unity is queued (30 December, 05:40)
 - **Plan:** below
-- **Result:** none yet
-- **Next step:** step 1 of the plan, once Isveig's films are done and Unity is closed in this worktree
+- **Result:** commits `cf0c69f2`, `c872e803` and the ones after it on `claude/vigilant-pascal-ef5c18`
+- **Next step:** step 6: `python -I .claude/scripts/heavy.py "motion lead: Severine" --need 8 -- bash Logs/turn/whole-sev.sh` (copy in `D:/AnimeArt/HeroGacha/work/motion`), then judge `Logs/turn/films/s1`, `s2`, `s3`
 
 ## What is there
 
@@ -46,13 +46,20 @@ Upright, sparing, no hurry: Isveig's opposite. She never winds up wide; the blad
 
 ## Steps
 
-1. [ ] Join `claude/lucid-chatelet-20cec9` (steps in `Teams/motion.md`), then her body. `Hero.KnightBody = true`; Isveig's switch becomes `Hero.FrostBody`, the same kind. `Amounts.Severine` stays false: that is Fight's.
-2. [ ] The hand: `RapierHand.cs` takes `Katana` as well (`Find` looks for `Rapier` only). `Hero.Fences` today means "has a blade", so it must ask for the rapier, and a new `Hero.Cuts_` for the katana. New in the hand: the left fist on the grip by a weight in the pose (`both`), and the blade held in the scabbard by a weight (`sheathed`), hand on the grip.
-3. [ ] `SeverineMoves.cs` (poses) and `BladeFighter.cs` (where they come into the fight), after the pattern of `IsveigMoves.cs` and `FrostFighter.cs`; she stays right-handed whichever way she faces, like Lielle (`At(Right)`).
-4. [ ] Charm and thigh ribbon in `Dangle.cs`, which already hangs Isveig's short chains; the cloth at her left hip through `Cloth.cs`, the legs of its check with her leggings and boots.
-5. [ ] Check `katana` in `Tools/sim` after the pattern of `axes`: blade out of her body and off the floor, wrist within limits, left fist on the grip when it should be, blade inside the scabbard while sheathed, feet on the floor. Then `coat` with `who=severine`, and the other heroes against the state before, Lielle first: she shares the hand.
+1. [x] Join `claude/lucid-chatelet-20cec9` (steps in `Teams/motion.md`), then her body. `Hero.KnightBody = true`; Isveig's switch becomes `Hero.FrostBody`, the same kind. `Amounts.Severine` stays false: that is Fight's.
+2. [x] The hand: `RapierHand.cs` takes `Katana` as well (`Find` looks for `Rapier` only). `Hero.Fences` today means "has a blade", so it must ask for the rapier, and a new `Hero.Cuts_` for the katana. New in the hand: the left fist on the grip by a weight in the pose (`both`), and the blade held in the scabbard by a weight (`sheathed`), hand on the grip.
+3. [x] `SeverineMoves.cs` (poses) and `BladeFighter.cs` (where they come into the fight), after the pattern of `IsveigMoves.cs` and `FrostFighter.cs`; she stays right-handed whichever way she faces, like Lielle (`At(Right)`).
+4. [x] Charm and thigh ribbon in `Dangle.cs`, which already hangs Isveig's short chains; the cloth at her left hip through `Cloth.cs`, the legs of its check with her leggings and boots.
+5. [x] Check `katana` in `Tools/sim` after the pattern of `axes`: blade out of her body and off the floor, wrist within limits, left fist on the grip when it should be, blade inside the scabbard while sheathed, feet on the floor. Then `coat` with `who=severine`, and the other heroes against the state before, Lielle first: she shares the hand.
 6. [ ] Unity through `heavy.py --need 8`: `build`, commit the new `.meta` files once, film both ways, judge, film for the owner in `D:/AnimeArt/HeroGacha/work/motion/severine-<date>/`.
 7. [ ] `Teams/motion.md`, READY; this log is removed.
+
+## Checked outside Unity (30 December, build 2)
+
+- `katana` (48 runs, both ways): 44 clean, critical blows 6 of 6. The four WRONG are single pictures in the middle of quick moves: thrown up (blade 8.6 cm in her body for three pictures), thrown forward and the turn into the run (the blade turns 74 and 51 degrees in one picture), and the draw of Clean Cut to the left (fist 6.8 cm off the grip in one picture).
+- `coat ... who=severine`: 26 of 26, the hip cloth never gets into a leg.
+- `parry`, `frost`, `stars`, old saves: clean. `blade` 4, `spirit` 4 and `lielle` 1 WRONG, all of the other heroes; `blade` and `lielle` had them before her moves.
+- The arm held in front (the shield of the knights) covered her own guard in Answer in Kind: `Guarded` is 0 for her now (`TwinFighter.cs`), she raises the blade instead.
 
 **Files it owns:** `SeverineMoves.cs`, `BladeFighter.cs`, `RapierHand.cs`, `Dangle.cs`, the check. **Fight's, only the lines above:** `HeroBlade.cs` (the switch), `Arena.cs`, `Hero.cs` (nothing but reading). **Not hers to change:** moments, reach, numbers.
 
