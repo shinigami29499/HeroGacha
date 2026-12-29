@@ -52,7 +52,9 @@ public static class SpiritShow
     public static void Formed(Hero h, bool wolf, bool true_) { if (!h) return; bool white = h.half == Hero.Half.Eva; if (true_) SpiritArt.Great(h.transform, white, 1.45f); SpiritArt.Turn(h.transform, white, wolf ? 1.05f : .80f, 1.85f); }
 
     /// <summary>A part of what hurts one goes over to her sister (black), or of what heals her (white).</summary>
-    public static void Went(Hero from, Hero to, bool heals) { if (!from || !to || Time.time - (heals ? healed : harmed) < Again) return; if (heals) healed = Time.time; else harmed = Time.time; SpiritArt.Share(from.transform, to.transform, heals); }
+    public static void Went(Hero from, Hero to, bool heals) { if (!from || !to || Time.time - (heals ? healed : harmed) < Again) return; if (heals) healed = Time.time; else harmed = Time.time; Passes++; Heals = heals; SpiritArt.Share(from.transform, to.transform, heals); }
+    /// <summary>For the health bars (Bond.cs): how often something went over, and what it was the last time.</summary>
+    public static int Passes { get; private set; } public static bool Heals { get; private set; }
     /// <summary>For a new fight: the clock may have begun again.</summary>
     public static void Clear() => harmed = healed = -9;
 }
