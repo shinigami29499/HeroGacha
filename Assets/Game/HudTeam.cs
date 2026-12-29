@@ -75,7 +75,7 @@ public partial class Hud
         picked = null; fresh_ = null; awaits = 0; Sound.Play(done ? Cue.HeroSet : Cue.NoPlace); Sync(false); Mean(); Ask(); if (done) { Tell(Said("team.hint")); return; }
         Tell(!Formation.Allowed(k.job, column) ? Said(k.Far ? "team.wrong.far" : "team.wrong.near") : Said("team.full", Formation.Most), true); refused = column; refusing = 1;
     }
-    void Tell(string text, bool wrong = false) { advice.text = text.Replace('\n', ' '); advice.color = wrong ? new Color(.80f, .20f, .12f) : Ink; }
+    void Tell(string text, bool wrong = false) { text = text.Replace('\n', ' '); advice.text = text; advice.fontSize = (int)Mathf.Min(31, 31 * FieldW / Wide(text, 31)); advice.color = wrong ? new Color(.80f, .20f, .12f) : Ink; }
 
     /// <summary>What becomes of the change. In a fight the player chooses: wait for the next round, or begin this one again with the new places. Another hero comes with the next fight.</summary>
     void Ask()
@@ -91,7 +91,7 @@ public partial class Hud
     // The heroes stand on a floor of their own far away from the court, seen from above as in the fight; its picture lies on the page. The floor is a sheet of the interface laid flat, so its marks have the shapes of all the others.
     const float LaneM = 1.75f, ApartM = 1.42f, Unit_ = .01f, Slant = 42;          // metres: width of a column, from one hero to the next; units of the floor; degrees the view looks down
     /// <summary>Metres the picture is high: on a narrow field more, so that all three columns are seen.</summary>
-    static float SeenM => Mathf.Max(4.3f, 6.35f * FieldH / FieldW);
+    static float SeenM => Mathf.Max(4.3f, 6.7f * FieldH / FieldW);
     static readonly Vector3 Away_ = new(400, 0, 0);
     GameObject stage; Camera eye; RenderTexture seenField; Slab fieldOn, mark; RectTransform fieldAt, floor_; int refused; float refusing;
     static float LaneMid(int column) => (2 - column) * LaneM - .45f;          // column 1 at the right, next to the enemies

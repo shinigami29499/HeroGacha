@@ -111,7 +111,7 @@ public partial class Hud
     void DrawScene(RectTransform root)
     {
         var over = Whole(root, "Drawn"); Flat(over, new Color(.02f, .022f, .04f)).raycastTarget = true; var back = Behind_(over, "recruit", new Color(.20f, .22f, .30f), Resources.Load<Texture>("Places/draw") ? "Places/draw" : Court); Alive.Make(back, .015f, new Vector2(14, 0), 30, 1.02f); Air(over, new Color(.75f, .82f, 1, .4f), 22, true);
-        var all = Box(over, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW); bool single = pulled.Count == 1; best_ = 0; foreach (var d in pulled) best_ = Mathf.Max(best_, d.rank); wons.Clear(); turned_ = 0; breathed = false;
+        var all = Box(over, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Fitting; bool single = pulled.Count == 1; best_ = 0; foreach (var d in pulled) best_ = Mathf.Max(best_, d.rank); wons.Clear(); turned_ = 0; breathed = false;
         const float W = 430, H = W * 7 / 5, SmallW_ = 236, SmallH_ = SmallW_ * 7 / 5, Gap = 26; const int Across = 5; int rows = (pulled.Count + Across - 1) / Across; var area = single ? new Vector2(W, H) : new Vector2(Across * SmallW_ + (Across - 1) * Gap, rows * SmallH_ + (rows - 1) * Gap); float mid = 540;
         float side = Mathf.Max(area.y * 1.7f, area.x * (single ? 1.7f : 1.35f)); var light = Box(all, Corner, PageW / 2, -mid, side, side); light.gameObject.AddComponent<CanvasRenderer>(); omen = light.gameObject.AddComponent<Omen>(); omen.card = area;
         for (int i = 0; i < pulled.Count; i++)

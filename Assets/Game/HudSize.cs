@@ -15,6 +15,8 @@ public partial class Hud
     static float EdgeB => Mathf.Max(36, SafeA.yMin * PageH / Screen.height + 16);
     /// <summary>The width of the board of a page: as wide as the glass, so that 40 units from its side is the margin. A phone of 19.5:9 has 2925 units of glass, so nothing on a page may be placed for one width only.</summary>
     public static float PageW => Mathf.Clamp(Screen.width * PageH / Mathf.Max(1, Screen.height) - 2 * (Mathf.Max(EdgeL, EdgeR) - 40), PageLeast, 3150);
+    /// <summary>How much smaller the whole board becomes on glass that is too narrow for the least width inside its margins.</summary>
+    static float Fitting => Mathf.Min(1, (Screen.width * PageH / Mathf.Max(1, Screen.height) - 2 * Mathf.Max(EdgeL, EdgeR)) / (PageW - 80));
     /// <summary>The least a finger needs, of 1080: 48 dp on a phone of 6 inches. Row: a row of a list that is as wide as the list.</summary>
     public const float Touch = 132, TouchRow = 108;
     /// <summary>The same in units.</summary>
