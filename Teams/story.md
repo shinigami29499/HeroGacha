@@ -2,6 +2,14 @@
 
 Held by: Claude session "Story lead", since 29 December 2026, 21:40, from nobody (the Orca story lead wrapped up in the evening, when the owner moved the work to Claude). Coordinator: `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. Branch `claude/story-lead-5-166120`, cut from `claude/story-lead-2-d89135`; the newest commit of text before the takeover is `b05276e1`. No worker, program or monitor is running.
 
+## Severine, the new tank (30 December 2026)
+
+Same holder and branch as Isveig below.
+
+- [x] Written and final: **Severine** (SEV-er-een), **The Patient Blade**, hero page in `story.txt`, lines in `voices.txt` (enter, ultimate, low, win, lose), `spoken.Severine` and `title.Severine` in `screens.txt`, the same and the long version in `WORLD.md`. Ours: `OURS.md`, 91 to 96. Holes: `HOLES.md`, 48. Lengths checked by script; `check_story.py` "bad 0". Nothing seen in the game.
+- [ ] Goes in with her code: the hero name in code is exactly `Severine`.
+- [ ] For the UI writer: `role.Severine` and her skill names.
+
 ## Isveig, the new warrior (30 December 2026)
 
 Held by: Claude session "Story lead" (`local_` child of the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), branch `claude/cranky-gould-fc1df7`, which holds `claude/story-lead-5-166120` merged in. Go on from this branch.

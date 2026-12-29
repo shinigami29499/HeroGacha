@@ -126,6 +126,16 @@ new model . + weaspon. warrior. cook a hero
 
 Read by the coordinator as: a new hero of the warrior class, looking as the sheets show. The words say nothing of who she is, so all of that is ours (`OURS.md`, 84 to 90).
 
+## The tank with a black katana
+
+30 December 2026, as typed, with two sheets (`Design/ref/katana-tank-body.webp` and `katana-tank-katana.webp`):
+
+```text
+cook a hero . tank. block convert to parried. remove uniqe tag on twin parri
+```
+
+Read by the coordinator as: a new hero of the Knight class, the tank, who parries where her class would block; Eva's parry is no longer marked as unique. The words say nothing of who she is, so all of that is ours (`OURS.md`, 91 to 96).
+
 ## A final boss
 
 29 December 2026, as passed on by the coordinator, and then the owner's answer to the story lead's question whether "each chapter" means all eleven chapters or the four parts:

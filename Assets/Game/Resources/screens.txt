@@ -195,6 +195,7 @@ spoken.Lielle = Of course you can trust me.\nWhy would I ever lie to you?
 spoken.Celestia = Look up with me.\nTomorrow will be kinder, I know it.
 spoken.Evamor = We will keep you alive!\nFor now. I am in no hurry.
 spoken.Isveig = I slept through all your history.\nGo on. Tell me what I missed.
+spoken.Severine = After you. I never strike first.\nI did once. Once was enough.
 title.Lin = The Lone Ember
 title.Celestia = The Unfading Light
 title.Lielle = The Smiling Tide
@@ -202,6 +203,7 @@ title.Evamor = The Unbroken Circle
 title.Eva = The First Breath
 title.Mor = The Last Breath
 title.Isveig = The Waking Frost
+title.Severine = The Patient Blade
 
 settings.frames = Last fight's frame times
 settings.frames.middle = Half under {0} ms
