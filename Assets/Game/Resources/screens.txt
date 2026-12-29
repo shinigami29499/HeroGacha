@@ -74,9 +74,6 @@ raise.books = You do not have enough training books.
 
 heroes.none = No hero matches your filters.
 power = Power
-members = Your team
-members.button = Choose heroes
-members.empty = Empty
 members.note = A change takes effect in the next fight.
 
 home.change = Change
@@ -99,7 +96,10 @@ result.heroes = Heroes
 world = The world
 
 team.note = Who fights where
-team.hint = Drag a hero into a column, or tap the hero and then the column.
+team.hint = Drag heroes to move or swap them, from the list to add them, or off the field to remove them.
+team.full = A column holds {0} heroes at most.
+team.wrong.far = Ranged and support heroes cannot stand in front.
+team.wrong.near = Melee heroes cannot stand in the back.
 team.first = Tap a hero first.
 team.choose = Now choose a column\nfor {0}.
 team.now = Your heroes move there right away.
