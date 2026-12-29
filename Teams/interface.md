@@ -532,3 +532,9 @@ On `claude/lucid-chatelet-20cec9` (`ac3280b6` key apart from class, `3b755cad` k
 
 - `progress.json`: `team` unchanged (always the team that fights); `teams`: list of `{heroes: five hero keys or null, columns: six numbers (five places, then Mor; 0 = usual)}` or null; `teamat`: chosen slot. `Amounts.TeamsMost = 3`; no names. A hero unknown or not owned shows as an empty place, not deleted. Version stays 1.
 - Interface writes `Assets/Game/ProgressTeams.cs`; Fight adds the checks in `ProgressCheck`.
+
+## Pause menu (30 December 2026)
+
+- Owner: "bad pause menu"; picture `D:/AnimeArt/HeroGacha/work/ui/pause-owner-2026-12-30/pause.webp`.
+- Written: left the fight that waits (rounds of the chapter, the team with health, the enemies), right one column of dark tiles, two beside each other, Resume below, news and home above them.
+- Not seen in Unity. In the turn: `pause` in a story fight and in the endless fight, the weather tiles, and the notice at the lower left against the team.
