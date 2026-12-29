@@ -26,6 +26,21 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
 
 - **To do with the new base (Model lead, 29 December):** the build 2 numbers in `Builds.cs`/`Joints.cs` need Shoulder 1.06 (was .92). It concerns Lin and the sisters, not Celestia. Those numbers are not on this branch; add it where they are, together with the new bodies.
 
+## Redesign of every motion (planned, waits for the owner's yes on the new models)
+
+Owner, 29 December 2026, relayed by the coordinator: "i think ur model and motion of the unquiet is very good. So i will let u decide the motion from now on. after model confirm please redesign current motion (all) as u see fit. no limit". **Start only when the coordinator says the owner has confirmed the models.** Fixed: the hit moments and reach of the fight rules; no body leans left or right; no chevron shapes; the fight camera decides what reads.
+
+**The mark, the Unquiet** (`Unquiet.cs`): each body has one stance of its own that reads by its outline, the arms hang where they leave the light free, a missing arm never strikes, and there are few poses, each clean. The same for every hero: one outline per hero, told apart at fight size without colour.
+
+**Order of work** (one hero at a time, each with simulator film, checks and a Unity turn):
+
+1. **Lin** (hot, forward, never still). Motions: stance and bounce, walk, run, Attack 1, Attack 2, dash, flying knee, threat, block and its three answers, dome, evade and counters, light hit, victory, defeat, Dragon Flame and the other skills. Change: stance judged again on the new body; bigger wind-up and follow-through in the hips for every punch and kick; her own flinch, block and victory in place of the shared ones.
+2. **Celestia** (upright, soft, hopeful). Motions: stand, walk, shot, push, heal, Third Light, Sanctuary, Vow, Return to Light, stun, victory, defeat, getting up. Change: each of the four spells gets its own gathering gesture with the staff (now they share `gather` and `lift`); victory and defeat of her own; getting up by planting the staff.
+3. **Lielle** (narrow, still, sudden). Motions: stance, walk, run, dash, two thrusts, lunge, slash, skill, ultimate, evade, hit, stagger, victory, defeat. Change: longer stillness before the thrust and a quicker blade; her own hit and stagger (common ones now); the lunge turned so that we do not see only her back facing right.
+4. **Evamor** (two that move as one). Motions: stances, walk, run, Eva's sword and shield, Mor's bow, the calls, one alone, the other coming back, hit, thrown, victory. Change: each sister's rhythm set off from the other's; plain poses, skirts kept down, no low camera.
+5. **Shared reactions and falls** (all heroes and the field): hit, crushing blow, push, pull, slam, throw, launch, stun, lying, getting up. Change: weight and order (head first, then chest, then arms), and no body lying above the floor (6 to 8 cm now).
+6. **The Unquiet** stay the mark; touched only where a hero's new reaction needs an answer. The soldiers are parked (owner).
+
 ## Who owns what
 
 - **Mine:** `Poses.cs` (with `Poser`), `PosesSkills.cs`, `Gait.cs`, `Footwork.cs`, `Runner.cs`, `Sway.cs`, `Cloth.cs`, `HealerBody.cs`, `HealerCloth.cs`, `HealerMoves.cs`, `HealerFighter.cs`, `HolyDress.cs`, `RapierHand.cs`, `LielleMoves.cs`, `LielleFighter.cs`, `Tools/play_moves.py`, and in `Tools/sim` the files `Staff.cs`, `Sleeve.cs`, `Robe.cs`, `Draw.cs`, `Cape.cs`, `Chin.cs`, `Guard.cs`, `Blade.cs`.
