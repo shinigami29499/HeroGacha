@@ -1,0 +1,18 @@
+[
+ {
+  "name": "nashira-a",
+  "prompt": "1girl, solo, original, mature female, adult, tall woman, long legs, slender, small head, very long hair, wavy hair, multicolored hair, pink bangs, pink sidelocks, dark purple hair, violet eyes, narrow eyes, confident smile, closed mouth, shaded face, head tilt, looking at viewer, silver crescent horns, pink moth on horn, black long coat, constellation print, high collar, silver trim, crossed brown belts, star buckle, dark purple cloak, hood down, starry sky print inside cloak, silver bracers, layered clothes, small dark star with purple rim above finger, stars, backlighting, rim light, muted colors, flat color, thin lineart, anime coloring, simple background, muted purple background, medium breasts, one arm raised, index finger pointing up, other hand holding cloak open, cowboy shot",
+  "seeds": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "size": [
+   960,
+   1344
+  ],
+  "fine": 1.5,
+  "negative": "chibi, big head, short, young, child, petite, thick outlines, painterly, large breasts, huge breasts, open clothes, sword, weapon, staff, wand, halo, wings, animal ears, tail, hood up"
+ }
+]

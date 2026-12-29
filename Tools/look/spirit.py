@@ -4,7 +4,7 @@ import sys, os, re, json, math, threading, subprocess, tempfile, http.server
 import numpy as np, cv2
 here = os.path.dirname(os.path.abspath(__file__)); out = os.path.abspath(sys.argv[1]); os.makedirs(out, exist_ok=True); argv, sys.argv = sys.argv, ['x']
 src = open(here + '/page.py', encoding='utf8').read(); env = {'__file__': here + '/page.py'}; exec(src[:src.index('noise, ink')], env); glsl, read = env['glsl'], env['read']
-s = read('Resources/Spirit.shader'); s = glsl(s[s.index('// BEGIN PAINT'):s.index('// END PAINT')]); s = re.sub(r'for \(int (\w) = 0\.0; \w < (\d+)\.0; \w\+\+\)', r'for (int \1 = 0; \1 < \2; \1++)', s).replace('vec4 o = 0.0;', 'vec4 o = vec4(0.0);')
+cut = lambda f: (lambda s: s[s.index('// BEGIN PAINT'):s.index('// END PAINT')])(read(f)); s = glsl(read('Spirit.hlsl') + cut('Resources/Spirit.shader').replace('half4 Paint(', 'half4 Arms(') + cut('Resources/SpiritArt.shader').replace('half4 Paint(', 'half4 Skills(') + 'half4 Paint(float2 p, float kind, float t, float gone, float own, float more, float extra, float high) { if (kind < 5.5 && (kind < 1.5 || kind > 2.5)) return Arms(p, kind, t, gone, own, more, extra, high); return Skills(p, kind, t, gone, own, more, extra, high); }'); s = re.sub(r'for \(int (\w) = (\d+)\.0; \w < (\d+)\.0; \w\+\+\)', r'for (int \1 = \2; \1 < \3; \1++)', s).replace('vec4 o = 0.0;', 'vec4 o = vec4(0.0);')
 films, paths = [], {}
 for a in argv[2:]:
     name, rest = a.split('=', 1); f, *more = rest.split(','); o = dict(m.split('=') for m in more); paths['/' + name + '.bin'] = f; os.makedirs(f'{out}/{name}', exist_ok=True); [os.remove(f'{out}/{name}/{p}') for p in os.listdir(f'{out}/{name}') if re.fullmatch(r'\d+\.jpg', p)]

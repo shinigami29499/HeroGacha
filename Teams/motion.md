@@ -9,11 +9,11 @@ Written by the Motion lead only (rules: "Teams" and "Write it down as you go" in
   - `claude/motion-critical` `9093e0c8`: my part of 1.26 (Lielle, critical blows, Celestia's mended stance, Lielle's defeat). Joined into `claude/stacks` (fight lead, `34df84a9` or newer), which is the base from now on.
   - `claude/motion-127` `5bd1956b`: the same plus Celestia's critical push, softer sleeve and new sleeve lining. For 1.27, simulator only.
   - `claude/motion-nashira`: `claude/motion-127` plus Nashira's model `c67621b7` and her hair, coat and cloak. For later, simulator only.
-  - Switches in `claude/stacks`: **Celestia's own body off** (`Celeste.OwnBody`, coordinator: at the size of the fight she still looks as if she sat); **Lielle's own body on** (`LielleMoves.OwnBody`, fight lead, `74e74767`).
+  - Switches in `claude/stacks`: **Celestia's own body was off** (`Celeste.OwnBody`; on again since 29 December, afternoon); **Lielle's own body on** (`LielleMoves.OwnBody`, fight lead, `74e74767`).
   - Lielle's defeat: seen in Unity on `ec2522ac` and accepted by the design lead, hair included (`work/motion/unity-126/late/lielle-end`). The grey inner side of her hair gets strand lines from the model lead; do not change the fall.
   - **The one next step:** in the next Unity turn run `unity.sh falls` (`work/motion/unity-126`) on `claude/stacks`, for Lin's defeat and an enemy's, whose legs change too. `Tools/live.sh` has changed there: "build" makes Lielle's body itself, "dress" is only Celestia; check the `lielle` step in `falls` against that first.
 - **Running programs, workers:** none.
-- **Next step:** the main session's word on Celestia's own body; the end of her Third Light, which still looks low. Later: a knee of Evamor pushes through the cloth while she sits up; Lielle's head at rest leans up to 4.5 degrees (`OWN=1 straight 0 1 mixed 40`).
+- **Next step:** film Celestia at the left edge once more in the next Unity turn; her own body is on since `claude/celestia-own-body`. Later: a knee of Evamor pushes through the cloth while she sits up; Lielle's head at rest leans up to 4.5 degrees (`OWN=1 straight 0 1 mixed 40`).
 
 ## Who owns what
 

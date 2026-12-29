@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 /// taken from the real clock. While it measures it gives out no memory of its own.
 /// Words after "perf": "fight", "crowd", "pages" take only these scenes. "nosmaa", "nopost", "nomsaa", "nohdr" switch this off on the camera for the run, to see what it costs and how the picture
 /// looks without it; nothing of it is kept. "where" (editor only): Unity's profiler runs along and the report says for each scene which script or part of the drawing takes the time of the main
-/// thread and gives out memory. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
+/// thread and gives out memory. "evamor": Evamor leads a fixed team of five and in the crowd all her skills are seen in turn; "nospirit": the same without drawing her weapons and skills, so that the difference of the two runs is their cost. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
 /// The other figures of a "where" or "sway" run are not to be compared: the profiler and the second count take time themselves.</summary>
 public static class PerfCheck
 {
@@ -43,7 +43,8 @@ public static class PerfCheck
     {
         var log = new Diary(path); var words = new HashSet<string>(); foreach (var w in only) foreach (var x in w.Split(' ')) if (x != "") words.Add(x);
         bool all = !words.Contains("fight") && !words.Contains("crowd") && !words.Contains("pages");
-        int rate = Time.captureFramerate, best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved();
+        int rate = Time.captureFramerate, best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain, sisters = words.Contains("evamor"), mixed = Arena.Mixed; float speed = Fx.Speed; var places = Formation.Saved(); var mix = Arena.Mix;
+        if (sisters) { Arena.Mix = new[] { Job.Supporter, Job.Warrior, Job.Assassin, Job.Warrior, Job.Healer }; Arena.Mixed = true; } SpiritDraw.Hidden = words.Contains("nospirit");
         where = words.Contains("where") && Application.isEditor; Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
         UnityEngine.Events.UnityAction<Scene, LoadSceneMode> seed = (_, _) => UnityEngine.Random.InitState(Seed);
         Time.captureFramerate = Rate; yield return null; Formation.Restore(new int[5]); Tell(log, words);
@@ -82,7 +83,7 @@ public static class PerfCheck
         Sway.Proving = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
-        taken = null; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
+        taken = null; SpiritDraw.Hidden = false; Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
         log.WriteLine("--- end");
     }
 
@@ -126,11 +127,19 @@ public static class PerfCheck
             var h = team[i]; if (!h.Alive) { h.Rise(1, false); continue; } if (at % Rate == 0 && h.Health < h.maxHealth * .5f) h.Leave(1);
             if (h.job == Job.Healer) { if (at == 40) { h.Refresh(); h.AskSkill(); } continue; }
             var foe = Nearest(h); if (!foe) { lin++; continue; }
+            if (h.half == Hero.Half.Eva) Sisters(h, foe, at);
             if (at == 10 + lin * 12) h.Rear(foe);
             if (at == 3 * Rate + lin * 40) { h.Fill(); h.Ask(); }
             if (at == 6 * Rate + lin * 6) h.Ignite(foe, 3, 1);
             lin++;
         }
+    }
+    /// <summary>The skills of Evamor: the common one as in a fight, those of a sister who is alone only as pictures, because here nobody falls.</summary>
+    static void Sisters(Hero eva, Foe foe, int at)
+    {
+        var on = foe.transform; var spot = eva.transform.position;
+        if (at == 2 * Rate) eva.AskSpirit(); if (at == 4 * Rate) SpiritArt.Dare(eva.transform, Hero.DareWide, Hero.DareTime); if (at == 5 * Rate) SpiritArt.Nail(spot + Vector3.up, on, 1.5f);
+        if (at == 6 * Rate + Rate / 2) SpiritArt.Snow(spot + Vector3.up, on.position, Hero.SnowWide, .5f); if (at == 7 * Rate) SpiritArt.Night(spot, Hero.NightWide);
     }
     static Foe Nearest(Hero h) { Foe best = null; float least = 1e9f; var all = Fighter.All; for (int i = 0; i < all.Count; i++) if (all[i] is Foe { Alive: true } f) { float far = (f.transform.position - h.transform.position).sqrMagnitude; if (far < least) { least = far; best = f; } } return best; }
 

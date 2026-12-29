@@ -1,6 +1,15 @@
 # Evamor: the sisters Eva and Mor. Card, body sheet, weapons
 
-**New card, 29 December 2026, 09:13:** `waiting/card-evamor.png`, beside the other heroes `waiting/all-five-cards.jpg`. Closer, cut under the knees, plain soft silver grey, clean lines and flat shading. Faces, hair, clothes, weapons and poses as on the third sheet; both are clearly grown women. Drawn by Nano Banana 2.1 in Google Flow, 0 credits, because Nano Banana 3 had reached its usage limit (owner: "If refuse on banana 3 use banana 2.1"). Files, prompts and `card.py`: `D:\AnimeArt\HeroGacha\cards-redraw-2026-12-29\`. The owner has not judged it yet; the body sheet below still holds.
+**What Mor is, 29 December 2026, 12:18 (owner):** "Make the white lil sis more spirit. Likr a spirit trying to form into human like kindread and the wolf", with the story "Evamore an abandon child. Pure soul, chosen by the white spirit of death, dreaming of a sister which uwhite spirit form into. Uwandering the spriti realm, looking to protect those who share the same fsith".
+
+- Mor is the white spirit of death, shaping itself into the sister Eva dreamed of. Face, hand and the ruffled top of the white dress are formed; hair and lower body are still white flame that curls round Eva. She has no legs, skirt or tights any more.
+- The game the owner names is only the idea: no mask, no wolf, nothing else of its figures.
+- The pair stands in the middle of the card, so that a piece cut out of the middle shows both (rule: `RULE.md`, section 1). The ground is a quiet grey violet, so that the white spirit stands out.
+- Starting pictures: `paint/evamor_spirit.py`. The body sheet for the Model lead follows from the finished card.
+
+**Newest card, 29 December 2026, 11:53:** `waiting/mark-evamor.png`, in one row with the others `waiting/five-new.jpg`. Painted on our own PC in Lielle's style, in the owner's outfit (owner: "Eva twin art need to use my given outfit. Shorter long dress. So motion team dont suffer"; a draft with a long gown and a corset is thrown away). Eva's head is on the mark, Mor stands behind her with a finger at her faint smile. Eva's sword still has a formed guard; the owner has not judged this card yet.
+
+**The card before, 29 December 2026, 09:13:** `waiting/card-evamor.png`, beside the other heroes `waiting/all-five-cards.jpg`. Closer, cut under the knees, plain soft silver grey, clean lines and flat shading. Faces, hair, clothes, weapons and poses as on the third sheet; both are clearly grown women. Drawn by Nano Banana 2.1 in Google Flow, 0 credits, because Nano Banana 3 had reached its usage limit (owner: "If refuse on banana 3 use banana 2.1"). Files, prompts and `card.py`: `D:\AnimeArt\HeroGacha\cards-redraw-2026-12-29\`. The owner has not judged it yet; the body sheet below still holds.
 
 Eva is the black one, the older sister, life; Mor is the white one, the younger sister, death. The owner's words, the rules and the look: `Teams/confirmed/twins.md`, first block.
 
