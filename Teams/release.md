@@ -6,6 +6,22 @@ Before me: **Claude release lead** (session `local_df75994f-4125-48ae-bab2-1b190
 
 Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbef660`, branch `hand4-fsocp-release-lead`, worktree `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-turbo-succotash`) since 29 December, 21:12, under the Copilot coordinator. Before it: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, branch `claude/release-lead-4`.
 
+## 1.30 (30 December)
+
+**Out** 30 December, about 02:45: build 36, version commit `13f4fe34`, APK 152 MB, Windows 161 MB, small update from 1.28 57.9 MB; the download address answers 1.30. **Windows self-update tried once on this PC** against the real server: the 1.30 folder set back to build 35 loaded the zip, swapped its files, started again as 36 and left no `.update` or repair file (the code of the built game was driven from PowerShell; the button in the game was not clicked). `server.ps1 stop` and `setup` done.
+
+**In:** everything of `f9c5ff46` (Fight, Interface, Design art, Sound, VFX graphics levels, Windows self-update), Fight head `7c82de61`, the jaw fix `9b8f4bfc` (Lielle, Nashira), the outline 1.4x (`54a2755e`, `Toon.shader` only), `PlayMoves.cs` of `claude/lucid-chatelet-20cec9` (training hall Walk; not run in Unity).
+
+**Left out:** Lin's body `13aea0ea` (the owner: "This face look bad") and `claude/motion-lin`, which only works with it. Both were merged once and then **reverted**: a later merge of those branches brings nothing until the two revert commits are reverted. Also out: `claude/model-lead-5-df2c8d`, `04d11f6e`, `07251e52`, `cc4e243a`.
+
+**Checks now run without a window** (batch mode, one project copy each): start `Unity.exe -batchmode -projectPath <copy> -logFile <copy>/Logs/editor.log`, then write commands into `<copy>/Logs/live.txt` as `live.sh` does; `glass phone` and `glass wide` set the picture size there too. A film ends with `Logs/film/log.txt`, a touch run with `--- end`. Send `stop` and wait some seconds before the next command, or play mode may not start.
+
+**Known, shipped as they are:** `pages` 9 of 68 `WRONG` (the word "... PASSIVE" runs a little past its cell, `button above 32` only with the made-up camera hole); playground tabs overlap their tap areas by a few units; the two help-book fades change 8 to 9 of 255 a picture (1.29: 7 to 8); films find no button "Crushing blow" or "Get up" (same on 1.29); "camera: the floor stays under the finger" is `WRONG` because the narrow court stops the view.
+
+**Not tried:** a phone, the small update on a phone.
+
+Pictures, before and after: `D:/AnimeArt/HeroGacha/work/release-130/shown`.
+
 ## Storage (owner, 29 December, through the coordinator)
 
 The owner: "clean up my drive. we pushin 70gb of art on it. only keep important stuff. trash plz remove, also remove after done using for future work". The full rule: `Teams/confirmed/owner-preferences.md`, "Storage" (`claude/wonderful-jones-648e01`, `ccf304a0`).
