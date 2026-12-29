@@ -55,6 +55,10 @@ If the cloth work (`claude/fine-cloth`) is taken out, drop the robe and skirt li
 
 **Text fix to take with the release:** `claude/words-evamor-final` `f2b18e64`, one line of `Kit.cs` on top of `e23b5b70`. Descent and Falling Star now say "Push back" (the rules throw enemies there), and Shared Breath says "hit" instead of "hurt". It compiles outside Unity. In the Unity turn, check that the three longer texts still fit their panels.
 
+## Windows self-update (sent to the Release lead, 29 December)
+
+For `claude/release-lead-5-bbf89b` (`Updates.cs`): trouble "folder" = "The game folder is locked"; the button stays "Install", and on Windows the line at Ready reads "The game will restart". Patch line, under Screens: "Windows: the game can now update itself. Unzip this version by hand, and later ones install from the game."
+
 ## Stacks worth 10% each (with the Fight lead's `claude/fight-lead-5-cd9f04`)
 
 Texts: `claude/words-stacks`, one commit on the Fight lead's `a7f9e09c` (Rising Flame, the stacks help card, one example in `Design/WORDS.md`). Patch lines for the release that holds the rule, not for the one before it:
