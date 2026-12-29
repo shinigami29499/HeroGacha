@@ -4,8 +4,8 @@ using UnityEngine;
 /// <summary>When a hero calls something out in the fight. The words and how they are shown belong to the screens (Resources/voices.txt, the interface); here is only who speaks and why, so that never two speak at once and nobody chatters.</summary>
 public static class Voice
 {
-    /// <summary>Enter: the fight begins. Ultimate: she begins it. Low: her health has become low. Win: the fight is won. Lose: she falls.</summary>
-    public enum Kind { Enter, Ultimate, Low, Win, Lose }
+    /// <summary>Enter: the fight begins. Ultimate: she begins it. Low: her health has become low. Win: the fight is won. Lose: she falls. Back: one of Evamor's two stands again beside the other. When one of them falls, nobody says Lose: the other one says her own Enter.</summary>
+    public enum Kind { Enter, Ultimate, Low, Back, Win, Lose }
     public static event Action<Hero, Kind> Spoken;
     /// <summary>Low is below this share of full health.</summary>
     public const float Low = .3f;
@@ -16,11 +16,12 @@ public static class Voice
     /// <summary>A field is built.</summary>
     internal static void Begin() { last = lastUltimate = -99; lowRound = -1; lowSaid = 0; }
 
-    internal static void Call(Hero h, Kind kind)
+    /// <summary>first: heard even so soon after another call, as a fall is.</summary>
+    internal static void Call(Hero h, Kind kind, bool first = false)
     {
-        if (!h || Playground.On || Spoken == null) return; float now = Time.time;
+        if (!h || Playground.On || Spoken == null) return; if (h.half != Hero.Half.None && h.Twin && h.Twin.Alive) { if (kind == Kind.Lose) return; if (h.half == Hero.Half.Mor && h.Joined) h = h.Twin; } float now = Time.time;          // together the two are one speaker
         if (kind == Kind.Low) { if (lowRound != Arena.Round) { lowRound = Arena.Round; lowSaid = 0; } if ((lowSaid & 1ul << h.Place) != 0) return; lowSaid |= 1ul << h.Place; }          // each of them once a round
-        if (kind < Kind.Win && now < last + Quiet || kind == Kind.Ultimate && now < lastUltimate + Ultimates) return;
+        if (kind < Kind.Win && !first && now < last + Quiet || kind == Kind.Ultimate && now < lastUltimate + Ultimates) return;
         last = now; if (kind == Kind.Ultimate) lastUltimate = now; foreach (Action<Hero, Kind> one in Spoken.GetInvocationList()) try { one(h, kind); } catch (Exception e) { Debug.LogError(e); }
     }
     /// <summary>One of those who stand, for the beginning and the end; by turns, so it is not always the same one.</summary>

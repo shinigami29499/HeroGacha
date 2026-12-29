@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>A rapier in the closed right hand (Lielle). The model brings the blade on a bone of that hand, across the open palm; here the fingers close round the grip, the blade turns in the fist and the wrist bends the rest, so that it points where the pose asks.
+/// <summary>A rapier in the closed right hand (Lielle), or the sword of Eva, who fences with the same poses until she has her own. The model brings the blade on a bone of that hand, across the open palm; here the fingers close round the grip, the blade turns in the fist and the wrist bends the rest, so that it points where the pose asks.
 /// It stays in the right hand whichever way she faces. Poser calls Lay after every pose, Fighter calls Keep when the whole body is done. A pose that says nothing about the blade (aim 0) lets it follow the forearm.</summary>
 public class RapierHand
 {
@@ -22,8 +22,8 @@ public class RapierHand
     public int Struck = -9;
     const float Calm = 1700, Swift = 3600;          // degrees a second the blade turns at most, carried and in a blow
 
-    /// <summary>The bone of the blade; null: this body has none.</summary>
-    public static Transform Find(Animator body) { foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name == "Rapier") return t; return null; }
+    /// <summary>The bone of the blade, Rapier or Sword; null: this body has none.</summary>
+    public static Transform Find(Animator body) { foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name is "Rapier" or "Sword") return t; return null; }
 
     /// <summary>To be made while the body still stands in its rest pose.</summary>
     public RapierHand(Animator body, Transform blade)

@@ -72,5 +72,5 @@ public partial class Hud
     }
 
     /// <summary>Into the chosen place. A team without anybody is not taken.</summary>
-    void Seat(Job? job) { var team_ = Progress.Team; team_[slot] = job; Progress.Team = team_; Open("members"); }
+    void Seat(Job? job) { Progress.Seat(slot, job); Open("members"); }
 }

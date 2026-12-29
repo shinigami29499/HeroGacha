@@ -103,6 +103,7 @@ public static class Live
                 case "build": Setup.Build(); break;
                 case "healer": Setup.Healer(); Celeste.OwnBody = true; break;                 // only the body of Celestia, and she wears it until the code is built again
                 case "lielle": Setup.Assassin(); LielleMoves.OwnBody = true; break;                 // the body of Lielle built anew
+                case "evamor": Setup.Sisters(); Hero.OwnBodies = true; break;                 // the two bodies of Evamor built anew
                 case "unquiet": Setup.Unquiet(); break;               // the bodies of the new enemies
                 case "common": Setup.Common(); break;                 // only the plain body of the playground
                 case "dress": Celeste.OwnBody = false; AssetDatabase.DeleteAsset("Assets/Generated/Resources/Celestia.prefab"); break;                 // Lin's body for Celestia again, as in the game that goes out
