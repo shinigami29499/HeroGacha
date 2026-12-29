@@ -41,7 +41,7 @@ public abstract partial class Ranked
             s = Set(job, (Job.Mage, 1.5f, 20, true), (Job.Knight, 2, 200, true));
             Judge($"locked {job}, a knight holds it too", me.Choose(null), s[1]);
         }
-        { var s = Set(Job.Assassin, (Job.Knight, 2.5f, 200, false), (Job.Mage, 9, 60, false)); Judge("free assassin beside a knight", me.Choose(null), s[1]); s = Set(Job.Assassin, (Job.Knight, 5, 200, false)); Judge("assassin with only a knight left", me.Choose(null), s[0]); s = Set(Job.Assassin, (Job.Warrior, 3, 100, false), (Job.Mage, 20, 60, false)); Judge("assassin, a mage at the other end", me.Choose(null), s[1]); }
+        { var s = Set(Job.Assassin, (Job.Knight, 2.5f, 200, false), (Job.Mage, 9, 60, false)); Judge("free assassin beside a knight", me.Choose(null), s[1]); s = Set(Job.Assassin, (Job.Knight, 5, 200, false)); Judge("assassin with only a knight left", me.Choose(null), s[0]); s = Set(Job.Assassin, (Job.Warrior, 3, 100, false), (Job.Mage, Edge - West - .5f, 60, false)); Judge("assassin, a mage at the other end", me.Choose(null), s[1]); }
         // Raised threat: before others of the same class, never before a higher class.
         foreach (var job in new[] { Job.Warrior, Job.Knight, Job.Healer })
         {
