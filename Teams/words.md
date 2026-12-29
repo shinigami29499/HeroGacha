@@ -2,6 +2,28 @@
 
 Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
 
+## Where it stands: wrap-up of 29 December, read this first
+
+The Orca lead stopped on the owner's word ("time to swap to claude. wrap ur work all now"). Go on from here. Branch `claude/ui-writer-lead-4` holds this note and is pushed; the last commit before the note was `0a2aa9c6`. No worker, no background job, no lock held. Nothing is half written.
+
+**Done and in `main` (`f203a165`):** every `claude/words-*` branch below except the two for the new Evamor.
+
+**Pushed, not in `main`:**
+- `claude/words-evamor2-play` `37b28007`: playground lines, role line, Twinsoul help card, three help lines. It is already joined into `claude/evamor-2` (`cfd1e494` when checked), where the class also reads Twinsoul. Not seen in the running game by the writer.
+- `claude/words-evamor2` `9b1f6f41`: the design of names and texts, `Design/EVAMOR2_WORDS.md`. It is on no other branch. The code has its texts; where the two differ, the code is newer (Guarding Light says mini stun there).
+
+**Next steps:**
+1. Patch lines for the new Evamor when `claude/evamor-2` ships (none are written; the 1.27 lines stay as history). Check her texts against the final code first: the numbers and AUTO changed after the words went in.
+2. A patch line for the graphics row, once a released version shows it (`HudSettings.cs`, `if (Levels)`), if no line has named it.
+3. Check the new words by eye in the game; the team has not seen them there.
+
+**Worth knowing:**
+- The text check (`WordCheck.cs`) refuses forms such as "stunned" or "pushes" in skill texts. One such word left the panel beside In Her Shadow empty in 1.27.
+- Patch lines: `## Heroes`, `## Fight`, `## Screens`, six lines at most, 120 letters each; the first two show in the update notice.
+- Text files may be CRLF or carry a BOM; keep their bytes as they are.
+- Limits on wording (Evamor's light and Mor's name, the first lie kept apart from the tale of the gods) are in this note below and in `Design/WORDS.md`.
+- Evamor's light: never "dawn", "morning" or sunrise gold, and no word of where it comes from or which god sent it ("Heaven" is the owner's word and fine for ultimates). Mor never lies. The Story lead's limits on "hunt", "prey" and a girl beside a wolf were withdrawn after the owner's answer.
+
 ## Patch lines of 1.26.4, the whole version (sent to the Release lead, 29 December)
 
 Columns (`claude/words-columns` `2e092cbe`) and the Interface work (`claude/interface-realms` `21540d3b`). Six lines, the release tool's limit. They replace the five column lines further down.
