@@ -6,13 +6,6 @@ using UnityEngine.UI;
 /// <summary>The pause menu and the end of a run: soft shapes, orange for what is meant, the soft fight behind.</summary>
 public partial class Hud
 {
-    /// <summary>The soft picture of the fight and a light panel in the middle of it.</summary>
-    RectTransform Panel(string name, float w, float h, string title, out Slab back)
-    {
-        var r = Whole(pages, name); back = Draw(Whole(r, "Back"), blur, new Rect(0, 0, 1, 1), new Color(.62f, .66f, .74f)); back.raycastTarget = true; var p = Box(r, Mid, 0, 0, w, h); Flat(At(p, 0, 0, w, h), new Color(0, 0, .04f, .55f)).Round(28).Soft(46); Flat(At(p, 0, 0, w, h), Paper).Round(28).Foot(new Color(.86f, .87f, .89f));
-        Flat(At(p, w / 2 - 36, 96, 72, 5), Fire).Capsule(2.5f); Word(At(p, 0, 32, w, 56), title, 44, Ink, TextAnchor.MiddleCenter, true, false); return p;
-    }
-
     /// <summary>A cog: the sheet of the signs has no free field, so it is built of a ring and eight round teeth.</summary>
     void Cog(RectTransform on, float x, float y, Color c)
     {
@@ -154,9 +147,18 @@ public partial class Hud
 
     static void Again() { Fx.Paused = false; Arena.Restart(); }
 
+    /// <summary>The end of the endless fight, on the whole glass (HudDefeat.cs). The words and buttons stand; the team is laid anew at every showing.</summary>
     void End()
     {
-        const float W = 880, home = 330, gap = 30; var p = Panel("End", W, 570, "Defeated", out endBack); end = (RectTransform)p.parent; BackOn(end, "endback", "", ToHome); NewNotice("end", end, Mid, Mid, new Vector2(0, -363), 1240); Word(At(p, 0, 124, W, 30), "ROUND", 24, Lead, TextAnchor.MiddleCenter, true, false); endRound = Number(At(p, 0, 164, W, 116), "1", Ink, .5f); Flat(At(p, 190, 221, 130, 2), Hair); Flat(At(p, W - 320, 221, 130, 2), Hair);
-        float x = (W - home - gap - MainW) / 2; Press(p, x, 374, home, MainH, "endhome", Said("result.home"), Kind_.White, ToHome); Orange(p, x + home + gap, 374, true, "again", "Fight again", Again, "again");
+        var r = Whole(pages, "End"); end = r; endBack = Behind_Fight(r); float wide = ((RectTransform)pages).rect.width, left = EdgeL, right = wide - EdgeR, y = PageH - EdgeB - MainH;
+        var team = Whole(r, "Team"); BackOn(r, "endback", "", ToHome); NewNotice("end", r, Vector2.one, Vector2.one, new Vector2(-EdgeR, -EdgeT), 1000);
+        Word(At(r, left, EdgeT + 90, 1200, 110), Said("result.lost"), 84, Color.white, thick: true); Word(At(r, left, 250, 200, 60), "ROUND", 36, Dim, thick: true); endRound = Number(At(r, left + 170, 248, 200, 64), "1", White); Word(At(r, left, 320, 1400, 48), Said("hint.lost"), 34, White);
+        Press(r, left, y + 8, 330, 104, "endhome", Said("result.home"), Kind_.White, ToHome); Press(r, left + 360, y + 8, 330, 104, "endheroes", Said("result.heroes"), Kind_.White, () => { came.Clear(); hub = "home"; Open("heroes"); });
+        Orange(r, right - MainW, y, true, "again", "Fight again", Again, "again");
+        r.gameObject.AddComponent<Anew>().act = () =>
+        {
+            foreach (var x in larges) if (x.page == "end" && x.on && x.on.transform.IsChildOf(team)) { x.page = "old"; Leave(x); }
+            larges.RemoveAll(x => x.page == "old" && x.on && x.on.transform.IsChildOf(team)); Clean(team); Fallen(team, "end"); Hold("end"); endRound.Text = Mathf.Max(1, Arena.Round).ToString();
+        };
     }
 }
