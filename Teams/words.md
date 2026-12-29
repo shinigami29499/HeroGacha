@@ -55,6 +55,14 @@ If the cloth work (`claude/fine-cloth`) is taken out, drop the robe and skirt li
 
 **Text fix to take with the release:** `claude/words-evamor-final` `f2b18e64`, one line of `Kit.cs` on top of `e23b5b70`. Descent and Falling Star now say "Push back" (the rules throw enemies there), and Shared Breath says "hit" instead of "hurt". It compiles outside Unity. In the Unity turn, check that the three longer texts still fit their panels.
 
+## Evamor's true forms have a skill (with the Fight lead's `7f4d7dfe`)
+
+Name and texts: `claude/words-rally` (At Your Side, the Skill card in the help, a playground line). Patch lines for the release that holds it:
+
+## Heroes (heading in the notes)
+- Evamor: the wolf and the angel now have one ultimate each, and a skill that is ready again after 12 s.
+- Evamor, At Your Side: the spear angel rushes to a hurt hero, shields those nearby, and draws enemies to her.
+
 ## Windows self-update (sent to the Release lead, 29 December)
 
 For `claude/release-lead-5-bbf89b` (`Updates.cs`): trouble "folder" = "The game folder is locked"; the button stays "Install", and on Windows the line at Ready reads "The game will restart". Patch line, under Screens: "Windows: the game can now update itself. Unzip this version by hand, and later ones install from the game."
