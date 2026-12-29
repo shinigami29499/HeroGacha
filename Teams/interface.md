@@ -514,6 +514,7 @@ Typed into `help.txt` because the code has no named constant: enemies per round 
 On `claude/lucid-chatelet-20cec9` (`ac3280b6` key apart from class, `3b755cad` kit; `Design/FROST.md` there), not on `main`. After the owner's screen jobs, once that is joined:
 - Class filter (`HudBook.Roster`): each class once, compare `Kit.Of(job).Class`.
 - Element frost (sign, word, ice blue): `HudBook.Element`, `HudHome.Theirs`, `HudParts.Own`, `HudScene.Cast`; by `Kit.hero` ("Frost warrior" until Story names her). The word is the UI writer's.
+- Severine (`Job.Knight`, `Design/SEVERINE.md`): two signs beside her, `Hero.Resolve` (0 to 3) and `Hero.StanceLeft` (seconds).
 - A chill sign over an enemy: `Fighter.ChillStacks` (0 to 5), `ChillTime` of `ChillLasts`.
 
 ## Next after the screen mends: saved teams (30 December 2026)
