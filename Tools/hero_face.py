@@ -81,24 +81,29 @@ def reach(**way):
         k, part = n.split("_"); x = Vector(x).normalized(); t = Vector(t); t = (t - x * t.dot(x)).normalized(); X = x if k == "L" else -x; Y = -t; r = Matrix((X, Y, X.cross(Y))).transposed()
         up = {"LowerArm": "UpperArm", "Hand": "LowerArm"}.get(part); above = seen_.get(f"{k}_{up}", RIGHT); seen_[n] = r; p[f"J_Bip_{n}"] = above.inverted() @ r
     return p
-def card_map(at, skin, iris, mouth_, jaw=.14, tip=.29, open_=.72, wide=.96, tilt=.17, bridge=.0042, iris_=.86, brow=.0085, stern=.16, thick=1.5, longer=.003):
-    """Lin's face after her card (owner, 30 December 2026: "This face look bad"; the Design lead: a slim face with a soft point of a chin, narrow angular eyes, low sharp brows, a small bridge of the nose). Gives a function from places to places for card_face() and Tools/drafts/face.py; metres of the grown face, she looks to -y.
-    jaw, tip: jaw and chin narrower by these parts; open_, wide: height and width of the eyes; tilt: outer corners up; bridge: how far the nose stands out between the eyes; iris_: size of the iris; brow, stern: brows down, their inner ends more; thick: height of the brows; longer: the chin down."""
+JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.013, .0225, .0320, .0510, .0660, .0745, .0805, .0860, .0898, .095, .097))          # the edge of the face in the owner's drawing (30 December 2026, lower row of owner-correction.webp): height from the chin (0) to the eyes (1), half the width in metres of the grown face
+def card_map(at, skin, iris, mouth_, chin=.0105, open_=.72, wide=.96, tilt=.17, iris_=.86, brow=.0085, stern=.16, thick=1.5, flat=.45, back_=.0030):
+    """Lin's face: narrow angular eyes and low sharp brows after her card, jaw and nose after the owner's drawing over the model (30 December 2026: a round, smooth jaw and no point, the chin higher so that the neck shows, a small simple nose). Gives a function from places to places for card_face() and Tools/drafts/face.py; metres of the grown face, she looks to -y.
+    chin: the chin goes up by this, the mouth stays; the outline from the front follows JAW_LINE; open_, wide: height and width of the eyes; tilt: outer corners up; iris_: size of the iris; brow, stern: brows down, their inner ends more; thick: height of the brows; flat: the tip of the nose goes back by this part of what it stands out; back_: the tip of the chin back by this."""
     at = np.asarray(at, float); ex, ez = float(np.abs(at[iris, 0]).mean()), float(at[iris, 2].mean()); low = float(at[skin, 2].min()); H = ez - low; ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); hill = lambda x, mid, w: np.exp(-((x - mid) / w) ** 2)
+    raised = lambda z, y: z + chin * ease(.46, .04, (z - low) / H) * ease(.07, .0, y); high = lambda z: (z - low - chin) / (H - chin)
+    q = at[skin]; h_, a_ = high(raised(q[:, 2], q[:, 1])), np.abs(q[:, 0]); jaw = (q[:, 1] < .05) & (a_ < .104); steps = np.linspace(0, .92, 24); own = np.array([a_[jaw & (np.abs(h_ - h) < .045)].max() for h in steps])
+    for _ in range(3): own[1:-1] = (own[:-2] + 2 * own[1:-1] + own[2:]) / 4
+    want = np.interp(steps, *JAW_LINE) / own; print("JAW from", own[::4].round(3), "times", want[::4].round(2))
     def moved(p, eye=(), lines=()):
-        p = np.array(p, float); x, y, z = p[:, 0].copy(), p[:, 1].copy(), p[:, 2].copy(); s = np.sign(x); a = np.abs(x); h = (z - low) / H; front = ease(.035, -.02, y); special = np.zeros(len(p), bool); special[list(lines)] = True; round_ = np.zeros(len(p), bool); round_[list(eye)] = True
+        p = np.array(p, float); x, y, z = p[:, 0].copy(), p[:, 1].copy(), p[:, 2].copy(); s = np.sign(x); a = np.abs(x); special = np.zeros(len(p), bool); special[list(lines)] = True; round_ = np.zeros(len(p), bool); round_[list(eye)] = True; front = ease(.080, .045, y)
         # eyes: lower and a little longer, the outer end up; the iris stays round
         dx, dz = a - ex, z - ez; t = ease(1.75, .85, np.hypot(dx / .032, dz / .028)) * ease(.0, -.035, y) * ease(.004, .016, a) * ~special
-        flat = np.where(dz > 0, open_ - .04, open_ + .06); nx = np.where(round_, dx * iris_, dx * (1 + (wide - 1) * t)); nz = np.where(round_, dz * iris_, dz * (1 + (flat - 1) * t) + tilt * np.clip(dx, -.016, .026) * t)
+        lid = np.where(dz > 0, open_ - .04, open_ + .06); nx = np.where(round_, dx * iris_, dx * (1 + (wide - 1) * t)); nz = np.where(round_, dz * iris_, dz * (1 + (lid - 1) * t) + tilt * np.clip(dx, -.016, .026) * t)
         a2, z2 = ex + nx, ez + nz; a2 = np.where(a < .004, a, a2)
         # brows: down to the eye, the inner end lower
         if special.any(): fit = np.polyfit(a[special], z[special], 2); z = np.where(special, np.polyval(fit, a) + (z - np.polyval(fit, a)) * thick, z)
         z2 = np.where(special, z - brow + stern * np.clip(a - ex, -.026, .020), z2); y2 = y - np.where(special, .0008, 0)
-        # cheek, jaw and chin run together to a soft point
-        k = (jaw * ease(1.0, .25, h) + (tip - jaw) * ease(.26, .0, h)) * front * ease(.108, .088, a); a2 = a2 * (1 - k)
-        z2 = z2 - longer * hill(a, 0, .022) * ease(.30, .02, h) * front; y2 = y2 - .0035 * hill(a, 0, .015) * hill(h, .05, .10) * front
-        # the nose: a narrow ridge from between the eyes to the tip
-        ridge = np.where(h > .52, ease(1.25, .75, h), hill(h, .52, .05)) * hill(a, 0, .0075) * ease(-.05, -.08, y); y2 = y2 - (bridge * ridge + .0004 * hill(h, .50, .05) * hill(a, 0, .008) * ease(-.05, -.08, y)) * ~special
+        # the chin up, and the outline on the line of the owner; what lies in the middle moves less than the edge
+        z2 = np.where(special, z2, z2 + raised(z, y) - z); h = high(raised(z, y)); edge = np.interp(h, steps, own)
+        a2 = a2 * (1 + (np.interp(h, steps, want) - 1) * front * ease(.112, .100, a) * ease(.90, .55, h) * (.25 + .75 * np.clip(a / edge, 0, 1) ** 1.5) * ~special)
+        # the nose: a small tip without a ridge
+        nose = hill((z - low) / H, .52, .11) * hill(a, 0, .011) * ease(-.05, -.08, y) * ~special; y2 = y2 + flat * .0085 * nose + back_ * hill(h, .06, .16) * hill(a, 0, .030) * front * ~special
         return np.stack([s * a2, y2, z2], 1)
     return moved
 def card_face(**way):

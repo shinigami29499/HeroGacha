@@ -29,7 +29,7 @@ of = lambda w: sorted(i for h, s in part.items() if w in h for i in s)
 if not NOW:
     ns = {"math": math, "np": np}; tree = ast.parse(open(R + "/Tools/hero_face.py", encoding="utf-8").read())
     for n in tree.body:
-        if isinstance(n, ast.FunctionDef) and n.name == "card_map": exec(compile(ast.Module([n], []), "hero_face.py", "exec"), ns)
+        if isinstance(n, ast.FunctionDef) and n.name == "card_map" or isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == "JAW_LINE": exec(compile(ast.Module([n], []), "hero_face.py", "exec"), ns)
     fp = ns["card_map"](fp, of("_Face_00_SKIN"), of("EyeIris"), of("FaceMouth"))(fp, of("EyeIris") + of("EyeHighlight"), of("FaceBrow"))
 print("face", fp[of("_Face_00_SKIN")].min(0).round(4), "iris", np.abs(fp[of("EyeIris")]).mean(0).round(4), "corners", len(fp))
 FRONT = lambda m: .005 if "EyeIris" in m else .008 if "Highlight" in m else .035 if "Brow" in m else .006 if "FaceEye" in m else 0
