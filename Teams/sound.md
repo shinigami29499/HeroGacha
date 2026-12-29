@@ -3,26 +3,44 @@
 Brief: `D:/AnimeArt/HeroGacha/work/briefs/sound-lead-1.md`. Branch `claude/sound-lead`, folder `.claude/worktrees/sound-lead`.
 
 - **Task:** the owner, 29 December 2026: "Hmm maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff". Earlier the same day: "Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it".
-- **Held by:** orca_session_id:0d970703-0afb-469c-8775-73166c9c3f47, since 29 December 2026, 11:35
-- **Status:** working, since 29 December 2026, 11:35
-- **Plan:**
-  1. [x] Study: `Design/sound/GUIDE.md`
-  2. [x] Measuring: `Tools/hear.py`
-  3. [x] Sketches of the home theme and one fight theme
-  4. [x] First round of effects, worst first (all blows, the bells, seven new cuts)
-  5. [x] Music player in the game: home, story talk, fight, giant. [ ] Its run in Unity
-  6. [x] Sounds for the recruiting scene (`DrawWait` to `DrawCard`) and for taps and pages (`Tap` to `NoPlace`), asked for by the Interface lead on 29 December (owner: "Improve gâcha system, interface", "Make the ui more alive. Onlick, bg motion stuff..."). The Interface lead builds them into the screens
-  7. [ ] Second round of effects and music after the owner's word
-- **Result:** two clips are on the owner's Drive (`listen/music-first-sketches-2026-12-29.mp4`, `listen/effects-old-then-new-2026-12-29.mp4`), `listen/music-giant-and-story-2026-12-29.mp4` and `listen/recruiting-and-menu-sounds-2026-12-29.mp4`. Passed: compile, simulator build, `run.sh cues 6` (all of it read), comments, loop seams, loudness. **Not run in Unity, not on a phone, heard by nobody.**
-- **Joined on 29 December, afternoon:** `claude/interface-realms` `21540d3b` (interface and surroundings, with the release lead for 1.26.4) and the settings row for the music (`cb41444c`). On the joined state passed: `Tools/compile.sh`, `Tools/sim/run.sh build`, `run.sh cues 6` (all of it read), `Tools/comments.py`.
-- **Import fault: solved.** New sound files that arrive with a new rule in `Assets/Editor/SoundFiles.cs` were imported with the old one. The rule now has a number (`GetVersion`): raise it with every change. The release lead ran it in Unity for 1.26.4: imported again, no `.meta` changed.
-- **Check in the running game:** `bash Tools/live.sh touch music` (`Assets/Game/MusicCheck.cs`, about two minutes, lines that begin with "music"): which piece plays on each page, in the round of a giant, in the pause and after a fight, surroundings by place, both layers over the seam, `Sound.Breath`, stepping back, volume at nothing, every sound once. Compiled on `df246f7d` (with `main` 1.26.4), where the simulator build, `cues 6` and comments passed too. **Not run in Unity yet**, so the check itself may still be wrong.
-- **Music and surroundings passed in Unity** (Interface lead, 29 December, `touch music` with `6a68d524`): no line says WRONG. They ship with `claude/interface-pages`. In a long run after "playground" the same check said WRONG, because the clock of `Sound.cs` changes with `Time.captureFramerate`; `Sound.Update` now forgets the old times when that happens.
-- **Import rule:** raise `GetVersion` in `Assets/Editor/SoundFiles.cs` with every change of the rule. It is 3.
-- **Evamor (Fight lead, 29 December, msg_fa3064268086; the owner's words: `D:/AnimeArt/HeroGacha/work/briefs/evamor-2-words.md`, rules: `Design/EVAMOR.md` on `claude/evamor-2`):** 30 sounds in 71 recordings, `EvaBlade` to `AngelFall`, clip `listen/evamor-sounds-2026-12-29.mp4`. She was silent in every version up to 1.27.1; her blows and Mor's arrows sound now, also with the old rules (`Cues.Of`, `Hero.Loose`). `Cues.Begins(move)` and `Cues.Blow(move)` know all 25 names of the moves.
-- **Next step:** when the code of `claude/evamor-2` is there, join it and wire: `Hero.Acted` plays `Cues.Begins(name)`, and `MorVeil` with `volley1`; `Hero.Formed` plays `WolfForm` for the wolf, `AngelSwap` when a sister is herself again (the angel's own form begins with `leap`); ordinary blows by `Hero.Form`: wolf `WolfBite`, spear `AngelSpear`, bow `AngelShot` when it leaves and `AngelHit` when it lands. Fit the lengths to the real times of the moves. Then a turn in Unity.
-- **Still open:** nobody has listened to anything in the running game (crackle, stutter, beauty), no phone, the row "Music" by hand, a great and a skipped draw, the size of the music in `contents.txt`.
-- **For the second round of music:** the full layer of the fight rests for its first 15 s and its last 5 s, so a round that begins there does not sound fuller. Give it something to play from the first bar.
+- **Held by:** nobody. The Orca session `orca_session_id:0d970703-0afb-469c-8775-73166c9c3f47` stopped on 29 December 2026, evening, on the owner's word: "time to swap to claude. wrap ur work all now". Nothing of it runs, it holds no lock and no turn.
+- **Status:** stopped cleanly; everything is committed and pushed.
+
+## Start here
+
+**Where everything is**
+
+| What | Where | State |
+|---|---|---|
+| Music (home, story talk, fight, giant), surroundings, clearer effects, 13 sounds for recruiting and taps, volume rows | `main` `f203a165`, so in 1.28, which the release lead was building when this was written | passed `touch music` in Unity |
+| Evamor's 30 sounds (71 recordings) and their connection to her second design | `claude/evamor-2` `cfd1e494` (Fight lead), `claude/interface-evamor-2` `88285724` (Interface lead), `claude/sound-lead` | **not in the game yet.** `cues 6` all ok on `cfd1e494` by the Fight lead's report. I compiled it before the last join (`b6dd796a`), not `cfd1e494` itself. Never run in Unity |
+
+`claude/sound-lead` is `cfd1e494` plus this note: nothing else of the sound team is waiting to be joined.
+
+**Next step**
+
+1. Evamor's sounds go to Unity together with the second Evamor, in the Interface lead's turn (`claude/interface-evamor-2`), as agreed with them and the release lead on 29 December. Compile that branch first. Then check:
+   - after the import `git status` shows no changed `.meta` in `Assets/Sounds`;
+   - `bash Tools/live.sh touch music`, by itself, has no line with WRONG (about two minutes, longer than `live.sh` waits: read the lines that begin with "music" in the progress file). Its line "every sound once" covers Evamor's too;
+   - no audio error in the console in a fight with Evamor;
+   - in the fight: the slam, the spear from heaven and the shield are heard when they land, Mor's string when the arrow leaves.
+2. Read the size of the five music files in `contents.txt` of the 1.28 build. Budget 8 MB, estimate 6 MB.
+3. Second round of the music: the full layer of the fight (`FightFull`) rests for its first 15 s and its last 5 s, so a round that begins there does not sound fuller. Give it something to play from the first bar (`Design/sound/music/fight.txt`).
+4. Second round of effects, after the owner's word on the clips. No answer about the music or the clips has come yet.
+
+**Not done by anybody:** no person has listened to the sound in the running game (crackle in a crowd, a stutter at the first sound, beauty), nothing was tried on a phone, nobody moved the row "Music" by hand while music plays, and a great and a skipped draw have not been listened to. All judgement so far is measurement.
+
+**Clips for the owner**, in `D:/AnimeArt/HeroGacha/listen/` and on the Drive in `Art storage/listen`: `music-first-sketches-2026-12-29.mp4`, `effects-old-then-new-2026-12-29.mp4`, `music-giant-and-story-2026-12-29.mp4`, `recruiting-and-menu-sounds-2026-12-29.mp4`, `evamor-sounds-2026-12-29.mp4`.
+
+## What one has to know
+
+- **Study and targets:** `Design/sound/GUIDE.md`. What each sound should feel like: `Design/sound.md`. Recipes: `Design/sounds.txt`. Sources and lines for `ASSETS.md`: `Design/sounds-sources.txt`; the lines for the music and for Evamor are in `ASSETS.md` already on the branches above.
+- **Evamor:** `Cues.Moves` says what each move sounds like and when (impacts at the landing, dropped if she falls first), `Cues.Forms` the changes of form, `Cues.Sister` her blows. The game (`Sound.cs`) and the simulator (`Tools/sim/Cues.cs`) use the same functions. A renamed move is silent, and the simulator does not notice it if its own list of names is not changed too. Up to 1.27.1 her blows were silent.
+- **A new sound** needs a row in `Cues.cs`, a row in `Design/sound.md` with the same numbers, a recipe, and a `.meta` file: compression 1 (Vorbis) for files over one second, 2 (ADPCM) for shorter ones. `run.sh cues 6` compares all of it.
+- **Import rule:** raise `GetVersion` in `Assets/Editor/SoundFiles.cs` with every change of the rule (it is 3), or Unity keeps the settings of the old rule.
+- **`touch music` runs alone.** After "playground" it said WRONG, because the clock of `Sound.cs` changes with `Time.captureFramerate`. The cure is on Evamor's branches, not in `main`, and has not run in Unity.
+- **Originals outside Git:** `D:/AnimeArt/HeroGacha/sound/picked` (cuts by their short names; `picked.txt` says what each one is), `sonniss-gdc2024` (never into Git, never to an AI), `instruments` (CC0), `nps-wolf` (the wolf of the US National Park Service, public domain, with both licence pages).
+- `HANDS=3` before `Tools/sounds.py cut` lets it use three processes instead of eight, when somebody else needs the PC.
 
 ## How to make it again
 
@@ -47,5 +65,5 @@ Python for all of it: `D:/AnimeArt/HeroGacha/sound/measure/env/Scripts/python.ex
 
 ## Agreed with others
 
-- `claude/sound-surroundings` is done: its work came here through `21540d3b`.
+- The old branches `claude/sound-surroundings` and `claude/interface-music-row` are used up: their work is in `main`.
 - Volume rows: the Interface lead. Words: the UI writer lead.

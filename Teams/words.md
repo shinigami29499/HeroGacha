@@ -2,12 +2,85 @@
 
 Held by: the UI writer lead in Orca (`orca_session_id:35a9c7bb-2987-4ba2-a97d-1e1593d194ad`), since 29 December 2026, morning, from the UI writer lead in the Claude app. Branch `claude/ui-writer-lead-4` (worktree `.claude/worktrees/ui-writer-lead-4`), which holds `claude/words-126` and `main` 1.26. It stands under the Orca main session and has no worker open.
 
+## Where it stands: wrap-up of 29 December, read this first
+
+The Orca lead stopped on the owner's word ("time to swap to claude. wrap ur work all now"). Go on from here. Branch `claude/ui-writer-lead-4` holds this note and is pushed; the last commit before the note was `0a2aa9c6`. No worker, no background job, no lock held. Nothing is half written.
+
+**Done and in `main` (`f203a165`):** every `claude/words-*` branch below except the two for the new Evamor.
+
+**Pushed, not in `main`:**
+- `claude/words-evamor2-play` `37b28007`: playground lines, role line, Twinsoul help card, three help lines. It is already joined into `claude/evamor-2` (`cfd1e494` when checked), where the class also reads Twinsoul. Not seen in the running game by the writer.
+- `claude/words-evamor2` `9b1f6f41`: the design of names and texts, `Design/EVAMOR2_WORDS.md`. It is on no other branch. The code has its texts; where the two differ, the code is newer (Guarding Light says mini stun there).
+
+**Next steps:**
+1. Patch lines for the new Evamor when `claude/evamor-2` ships (none are written; the 1.27 lines stay as history). Check her texts against the final code first: the numbers and AUTO changed after the words went in.
+2. A patch line for the graphics row, once a released version shows it (`HudSettings.cs`, `if (Levels)`), if no line has named it.
+3. Check the new words by eye in the game; the team has not seen them there.
+
+**Worth knowing:**
+- The text check (`WordCheck.cs`) refuses forms such as "stunned" or "pushes" in skill texts. One such word left the panel beside In Her Shadow empty in 1.27.
+- Patch lines: `## Heroes`, `## Fight`, `## Screens`, six lines at most, 120 letters each; the first two show in the update notice.
+- Text files may be CRLF or carry a BOM; keep their bytes as they are.
+- Limits on wording (Evamor's light and Mor's name, the first lie kept apart from the tale of the gods) are in this note below and in `Design/WORDS.md`.
+- Evamor's light: never "dawn", "morning" or sunrise gold, and no word of where it comes from or which god sent it ("Heaven" is the owner's word and fine for ultimates). Mor never lies. The Story lead's limits on "hunt", "prey" and a girl beside a wolf were withdrawn after the owner's answer.
+
+## Patch lines of 1.26.4, the whole version (sent to the Release lead, 29 December)
+
+Columns (`claude/words-columns` `2e092cbe`) and the Interface work (`claude/interface-realms` `21540d3b`). Six lines, the release tool's limit. They replace the five column lines further down.
+
+## Fight (heading in the notes)
+- Columns now give bonuses: 40 shared defense stacks in 1, 30 attack stacks each in 2, 25% faster mana in 3.
+- Columns 2 and 3 need a living hero in front. A column now holds three at most, and extra heroes move over.
+- Story: chapters 3 to 8 are now stronger.
+
+## Screens (heading in the notes)
+- Sound: the places and the weather can now be heard, with their own volume, and fight sounds are clearer.
+- The world: it now has seven pages, with the realms of Argenmere and Orisande.
+- The hero stories and the text of chapter 7 are new.
+
+## Evamor's playground board (sent to the Fight lead, 29 December)
+
+`claude/words-evamor-play` `c9991be6`, from `claude/evamor-join` `d2cdb550`: sixteen lines in `playground.txt` and `role.Evamor` in `screens.txt`. Still to write for Evamor: patch lines. Her story tab and spoken line are the Story lead's.
+
+## Recruiting, stars and the hero page (sent to the Interface lead, 29 December)
+
+`claude/words-recruit` `7969e6e4`, from `claude/interface-recruit` `8c7b182f`: the words in `screens.txt`, "Each star adds" in the help book, and the fact `stargain` in `Glossary.cs`. Not compiled. Patch lines of this release are still to write. With heroes locked again (`Amounts.Unlocked` off), `recruit.shards` and `recruit.sure` still hold.
+
+## Heroes page and team page (sent to the Interface lead, 29 December)
+
+For `claude/interface-alive`; team.full goes with `claude/balance-126` (three heroes to a column).
+
+- `heroes.none` = No hero matches your filters.
+- `team.full` = A column holds {0} heroes at most.
+- `team.wrong.far` = Ranged and support heroes cannot stand in front.
+- `team.wrong.near` = Melee heroes cannot stand in the back.
+- `team.hint` = Drag heroes to move or swap them, from the list to add them, or off the field to remove them.
+
+## The columns (sent to the Fight and Interface leads, 29 December)
+
+`claude/words-columns` `2e092cbe`, from `claude/balance-126` `c9f0fb33`: a help entry "Columns" (States), a line on the Mana card, `team.full`, four `team.gives.*` keys for the team page (not wired yet), and the fact `colmost`. Not compiled. Merge it with `balance-126` when that ships.
+
+Patch lines of that release, to send to the Release lead when asked:
+
+## Fight (heading in the notes)
+- Columns: column 1 now gives 40 defense stacks, shared by the heroes who stand in it.
+- Columns: each hero in column 2 gets 30 attack stacks while a hero lives in column 1.
+- Columns: in column 3, mana fills 25% faster while a hero lives in column 1 or 2.
+- A column now takes three heroes at most. A saved team with four in front has its fourth moved to column 2.
+- Story: chapters 3 to 8 are now stronger.
+
 ## Patch line of 1.26.3, sent to the Release lead (29 December)
 
 Checked against `claude/vfx-lead-4` `734479d6` (the code, not the film). "Quick moves", since Celestia has no evade.
 
 ## Heroes (heading in the notes)
 - Lin, Lielle and Celestia: each now leaves her own trail on quick moves: embers, water drops, or light and petals.
+
+Second line, for `claude/unlock-all` `a38d46b6` (everybody has every built hero):
+
+- Every player now has Lin, Celestia and Lielle. Add them to your team with Choose heroes on the Team page.
+
+With it go three texts in `screens.txt` on this branch: `recruit.title`, `recruit.rule` and `item.tickets.text`. They say that a draw gives shards. **When the new recruiting comes, or `Amounts.Unlocked` is turned off, write them again.**
 
 ## Evamor's element (sent to the Interface lead, 29 December)
 
@@ -302,3 +375,60 @@ Six lines at most: drop Lin's burning steps first, then the Fire Dome ring, then
 Left out for the limit of six: the moving cards of Celestia and Lielle (looks only).
 
 The sound line is for a build with `Cues.TenNew = false` (`c89938c1`). If the ten are switched on before delivery, it says "fights, buttons and rewards".
+
+## Story in the order of time (29 December, with `claude/words-story` 51870e54)
+
+Interface words are on that branch, on top of `claude/interface-team` f60c80c1. Patch lines for the version that brings it, no heading, on top:
+- Story mode now begins fifty years ago, on the night Lin's village fell.
+- Story: Lin, Celestia and Lielle now travel the old road, past seven lanterns.
+- Story: the chapters before the night Lin's village fell are still to come. What you have won stays.
+
+The third line's last sentence holds only if progress is still counted by the fight's own number, as STORYMODE.md says.
+
+## 1.27, Evamor (29 December)
+
+Skill wording on `claude/words-evamor` ea3260af, on top of `claude/celestia-stance` 5b4b61db; sent to the Release lead with these patch lines:
+
+(no heading)
+- Evamor, the twin sisters Eva and Mor, is a new hero. Every player has her now.
+
+## Heroes (heading in the notes)
+- Evamor takes one place in your team. Add her with Choose heroes on the Team page.
+- Evamor: a support hero. Eva fights up close and Mor shoots from afar, and together they strengthen the team.
+- Evamor: when one sister falls, the other fights on alone, with skills of her own.
+- Celestia: she now has her own body, with staff and robe. She stands straighter and never runs.
+
+**Lin alone** (`claude/lin-alone` cfe8f3cf ships in the same version): `rule.1` is changed on `claude/words-story`. One more patch line for that version:
+
+## Fight (heading in the notes)
+- Story: Lin fights the first battle alone, with a full ultimate. Your team is back after it.
+
+**Sixth line of 1.27** (design lead's new hero pictures, 9f556660), under Heroes:
+- Lin, Celestia and Lielle have new pictures. The cards of Celestia and Lielle no longer move.
+
+**1.27.1** (29 December), under Heroes. `claude/words-shadow` 58c60d22 is in it.
+- Evamor, In Her Shadow: the skill now shows an explanation of stun beside it.
+- Evamor, Last Snow: the ring on the ground is now smoke instead of orange fire, with small round embers.
+
+**Graphics row** (29 December): `set.graphics*` words are on `claude/words-graphics` aae98e85, sent to the Interface lead. Not built. The battery notes assume a richer level uses more battery; check when the VFX lead has filled the levels. A patch line is owed for the version that brings the row. The Interface lead will send what the merged Heroes and Team screen needs.
+
+**Heroes and Team are one screen** (29 December): words on `claude/words-heroes-team` 08af89ab, sent to the Interface lead. Not built. A patch line is owed for the version that brings it.
+
+**Small updates** (29 December, sent to the Release lead): the line beside the update button while the phone builds the new version is "Preparing update". Patch line, no heading: "After this version, an update downloads only what changed, usually a few MB instead of about 100."
+
+**Evamor, second design** (29 December, evening): class Twinsoul, element Spirit; names and skill texts in `Design/EVAMOR2_WORDS.md` on `claude/words-evamor2` 152b7402, sent to the Fight lead. Still to write: the Twinsoul help cards, `hidden` and `parry` in `Glossary.cs`, playground lines, hero page lines, patch notes for each step.
+
+Evamor's texts are now at `claude/words-evamor2` 93a4008d: they follow `Design/EVAMOR.md` on `claude/evamor-2`, with Howl of Grief, Falling Star, Steady Shield and Long Aim. Waiting for the Fight lead: the names after `@` in the code, and the first running version.
+
+**1.28** (29 December, sent to the Release lead; the first three lines have no heading):
+
+Story mode now begins fifty years ago, on the night Lin's village fell, and she fights it alone. Your wins stay.
+The menus are redrawn to fit your phone, and Heroes and Team are now one screen.
+After this version, an update downloads only what changed, usually a few MB instead of about 100.
+## Heroes
+Recruiting: choose the hero you are looking for, draw ten at once, and get a free draw every day.
+Shards now add stars to a hero, and each star raises attack and health.
+## Screens
+There is music now, with its own volume, and new sounds. Hero pictures are twice as sharp.
+
+**Evamor 2 in the game** (29 December): playground lines, role line, Twinsoul help card and three help fixes on `claude/words-evamor2-play` 37b28007, on top of `claude/evamor-2` 44fe59b9. Tab names sent: Eva, Mor, Wolf, Angel. Owed: patch lines when the new Evamor ships (the 1.27 lines stay as history), and a check that the class shows as Twinsoul.

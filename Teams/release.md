@@ -1,6 +1,28 @@
 # Release lead
 
-Held by: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f` (release lead, Orca), since 29 December 2026, about 09:15, from `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (Claude app, stopped). Branch `claude/release-lead-4`, worktree `.claude/worktrees/release-lead-4`: it replaces `claude/release-lead-2` and `-3` wherever this note names them. It stands under the Orca main session `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`; report by Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
+Held by: **nobody** since 29 December, evening. The owner stopped the Orca sessions ("time to swap to claude"); a new release lead goes on from Git alone. Last holder: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`. Branch `claude/release-lead-4`, worktree `.claude/worktrees/release-lead-4` (it replaces `-2` and `-3` wherever this note names them).
+
+## Handover (29 December, evening): read this first
+
+**1.28 is out** (build 34, version commit `770235b8`, pushed; the download address answers 1.28). APK 139 MB, Windows 134 MB. In it: the Interface lead's `05ef46c2` (pages redrawn for the phone, music, new sounds, story mode in order of time, sharper hero pictures) and updates that download only what changed. Seen in Unity: one demo, `touch buttons and menus,columns` (only "moving row" `WRONG`), pages looked at. The released APK holds the same files as Unity's own, unpacked. Not tried: a phone, the Windows version.
+
+**Open from it:** the APK grew from 101 to 139 MB, because the sharper pictures are stored uncompressed (each card portrait 13 MB, `faces.png` 13 MB, `ground.png` 18 MB; see `Build/contents.txt`). Compressing them is for Interface and Design, and is worth doing next.
+
+**Pushed, not in the game, never seen in Unity** (newest commits when this was written):
+
+- `claude/interface-evamor-2` `88285724` (Interface): story talk with face cards, right side of the hero page, new settings page (owner's wishes of this evening), and the Fight lead's second Evamor with her moves, bodies and sounds (`cfd1e494`, holds the Sound lead's work). Compiles. About 45 minutes in Unity; during its "buttons and menus" check nothing else may run on the PC, about 5 minutes.
+- `claude/fine-cloth` `550cfa7d` (Motion): skirts lie over a raised knee, Celestia's new body, and the Model lead's bodies of Lin, the shield bearer and Nashira with a change in `Fighter.cs` and `Toon.shader`. About 10 minutes in Unity. **This and the Interface branch both touch Evamor and bodies: join them before looking.**
+- `claude/vfx-graphics` `206ce45c` (graphics levels, owner's wish) and `claude/vfx-evamor-2` (new effects of Evamor). Neither is ready to merge before its Unity turn.
+- `claude/design-lead-4`: the owner rejected the flat skill squares of `1ad4974c` / `9737aed7` ("bad child drawing") and wants no standing figures. Take only what `Teams/design.md` on that branch says is redone. `fa9ce441` (sharper pictures) is already in 1.28.
+
+**What a new release lead needs to know and will not find elsewhere:**
+
+- Run the release as `D:/AnimeArt/env/Scripts/python.exe Tools/release.py ...` (numpy). The heavy lock is `D:/AnimeArt/HeroGacha/work/heavy.lock` (`mkdir`, then `who.txt`); hold it for the whole build.
+- `turn.sh begin` prints `taken:` and fails when the lock is held. Run `live.sh` only inside `if bash Tools/turn.sh begin ...; then ... fi`, or the checks run on `main` under somebody else's lock.
+- Before a `touch` run delete `Logs/demo/log.txt`: the old "touch: end of" line looks like a finished run.
+- Too little memory: stop Unity's asset import worker, `dotnet build-server shutdown`, end idle sessions whose work is committed. Never close the owner's Unity editor.
+- Known `WRONG` line that does not block: "moving row, after closing".
+- **Small updates, open:** the next release is the first that offers a patch (it patches from 1.28). `release.py` also makes patches from builds before 34, which have no patch code on the phone: wasted time, about 2 minutes each; skip builds below 34 in `publish()`. Nothing of the patch path has run on a phone. Check after that release: the note names a patch and `release.py --check` is content.
 
 **The owner, 29 December, through the main session:** "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u." Nothing waits for the owner or the main session to look first. Ship finished parts as they arrive, one version after another, without waiting for the whole wish.
 
@@ -8,7 +30,7 @@ Held by: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f` (release lead, O
 
 Built from `f6c96d2c`, pushed; the download address answers 1.27.1. APK 101 MB, Windows 99 MB. In it: the VFX lead's `5aad9bc7` (smoke ring and small embers before Last Snow) and the UI writer's `58c60d22` (In Her Shadow explains "stun"). Looked at in Unity: one demo, `touch buttons and menus` (only "moving row" `WRONG`). Not tried: a phone, the Windows version.
 
-**Queue now:** 1. Design (has the heavy lock: hero figures and skill squares, the owner asked; `fa9ce441` on `claude/design-lead-4`, sharper hero pictures, is for the next version). 2. Interface (`claude/interface-team` `91603114`, simulator under the lock, then about 30 minutes in Unity; the owner says the pages are broken on the phone, so it is urgent. It holds `claude/vfx-graphics` `701020f0`, which VFX called not ready: the two agree first). 3. Motion (`claude/fine-cloth` `ecff5a1e`, 10 minutes). 4. VFX (`claude/vfx-graphics`, graphics levels). 5. Sound (`claude/sound-lead` `7b59a0a4`, about 20 minutes).
+**Queue of that time:** see the handover at the top.
 
 **The owner, 29 December:** phone limits are lifted, go all out, with a graphics setting for PC and phone (VFX leads). Project settings are the release lead's to change.
 
