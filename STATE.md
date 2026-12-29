@@ -16,6 +16,8 @@ Each Claude lead starts from the Copilot branch of its team (`hand4-fsocp-*`; St
 
 **Celestia** (owner, 29 December, with her card, `D:\AnimeArt\HeroGacha\work\celestia-owner-2026-12-29\card.png`): "staff need fix to match model. also model need fix to match this card art". Read as: the card's staff is redrawn to match the staff of her model (Design), and her model is brought to the card (Model; Motion for hands and cloth).
 
+**Evamor's card** (owner, 29 December, `D:\AnimeArt\HeroGacha\work\twins-owner-2026-12-29\owner-redesign.webp`): "not match the art style. with the others. not match the age as well. also let mor wear an mask and more more white ban on hair) for a unique heroin. this does not amazed me at all". With Design; the models follow the new card.
+
 **Out: 1.28** (build 34), the download address answers it. In it: every page redrawn for the phone, Heroes and Team as one page, one Back place, Lin's first fight alone, story mode in the order of time, the camera showing both teams, music, surroundings and clearer sounds, sharper hero pictures. APK 139 MB, to be installed whole; **the release after it is the first small update.** Not tried on a phone or on Windows. The download server runs; leave it on.
 
 **Next, in this order** (none of the branches below has been seen in Unity):
