@@ -154,8 +154,9 @@ def cut(folder, only):
         if not only or sound in only: jobs.append((folder, name, layers, long[sound][0]))
     with ProcessPoolExecutor(int(os.environ.get("HANDS", 8))) as pool:
         for line in pool.map(make, jobs): print(line)
+    from menu_sounds import MADE          # calculated by that script, no lines here
     for sound, (_, want) in long.items():
-        if only and sound not in only: continue
+        if sound in MADE or only and sound not in only: continue
         if many.get(sound, 0) != want: bad.append(f"{sound}: {many.get(sound, 0)} of {want}")
     print("missing or too many: " + (", ".join(bad) or "none"))
 
