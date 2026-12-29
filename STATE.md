@@ -2,9 +2,9 @@
 
 Written by the main session only (the coordinator). Last change: 29 December 2026, 06:20. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop".
 
-## Now (29 December, 06:20): read this first, it beats everything older below
+## Now (29 December, 07:50): read this first, it beats everything older below
 
-**The night is over.** 1.25 and 1.25.1 are out. From 06:45 the owner works from Orca; the sessions in the Claude app stay still until the owner writes there. Unity is open, out of Play mode, no lock. A new session needs nothing but Git and this page; each lead's note lies on the lead's own branch (table below), not on `main`.
+**The night is over.** 1.25 and 1.25.1 are out. **Since 07:45 the Claude app works on 1.26 again** (the owner wrote there): the fight lead joins `claude/stacks`, the interface lead adds the sounds, the release lead waits for the tested commit. A session in Orca must not start 1.26 a second time. Unity is open; look at the lock before using it. A new session needs nothing but Git and this page; each lead's note lies on the lead's own branch (table below), not on `main`.
 
 **What the owner has to look at** (all in `D:\AnimeArt\HeroGacha\morning-2026-12-29`, numbered): Evamor's sheet, Nashira's sheet, the new bodies beside Lin, the beasts, the faces, the soldiers, the sound clip, old and new dome, Celestia in a fight. **Only the owner can do:** try 1.25.1 on the phone. The sounds are approved.
 
