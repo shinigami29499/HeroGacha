@@ -18,6 +18,7 @@ The owner: "clean up my drive. we pushin 70gb of art on it. only keep important 
 - **Not built yet:** waiting for 6 GB of free memory (a background job holds `heavy.lock` and waits). Then, from the main folder: `release.py` with the six lines of `Teams/words.md` (`claude/ui-writer-lead-5-a32025` `1dc9b483`), headings `## Heroes` and `## Screens`; check that the note names a patch.
 - **Pushed:** `main` `3e08d274`, after the owner's yes in this session (auto mode had blocked the push with the token of `shinigami29499` once). The version commit of the release is still to be pushed.
 - The coordinator passes on the owner's words from the main chat: "do not ask for my yes next time" (`Teams/confirmed/owner-preferences.md`, its branch). Push tested releases without asking first. If auto mode blocks a push, do not work round it; report it in one line.
+- After 1.29 is built: merge the coordinator's notes, `claude/wonderful-jones-648e01`, into `main` and push. The coordinator's session now works from the main folder.
 - 1.29 is building since about 22:35, log `Logs/release-129.log`.
 - After the release: contents.txt lines to Design, then call VFX.
 - Removed for disk space: `Logs/live-3e08d274`, `live-9b025c77`, `live-d96c8649`, `live-e06bee6f` and this turn's demo pictures. `Logs/live-*` still holds about 60 GB of old turn pictures.
