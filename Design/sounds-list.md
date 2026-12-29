@@ -35,7 +35,7 @@ All come from the free Sonniss GDC 2024 bundle and are cut, layered and mostly s
 
 ## New in 1.26, not heard by the owner yet
 
-Clip: `D:/AnimeArt/HeroGacha/sound/listening-clip-new-2026-12-29.mp4`. Nobody has judged these by ear.
+Clip: `D:/AnimeArt/HeroGacha/sound/listening-clip-lielle-2026-12-29.mp4` (34 s, the ten names and then 13 s of a fight with Lielle). Nobody has judged these by ear.
 
 | Moment | Recordings |
 | --- | --- |

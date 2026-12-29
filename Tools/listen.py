@@ -1,6 +1,6 @@
 """A clip to judge the sounds by ear: first each sound with its name on the screen, then a stretch of a real fight with the sounds the game played in it.
 Usage: listen.py <film folder of a chapter, with sounds.txt> <from (s)> <to (s)> <out.mp4>
-       listen.py new <out.mp4>          only the names, of the sounds the owner has not heard yet"""
+       listen.py new [<film folder> <from> <to>] <out.mp4>          the names of the sounds the owner has not heard yet"""
 import re, subprocess, sys, tempfile, wave
 from pathlib import Path
 import numpy as np
@@ -70,5 +70,5 @@ def main(film, a, b, out):
     print(f"{out}: names until {head:.0f} s, whole {len(mix) / RATE:.0f} s, {len([v for v in live if v[0] >= a])} sounds in the fight, loudest before the limit {peaks.max():.2f}")
 
 
-if __name__ == "__main__" and sys.argv[1:2] == ["new"] and len(sys.argv) == 3: FIRST[:] = NEW; main(None, 0, 0, sys.argv[2])
+if __name__ == "__main__" and sys.argv[1:2] == ["new"] and len(sys.argv) in (3, 6): FIRST[:] = NEW; main(*(sys.argv[2:] if len(sys.argv) == 6 else (None, 0, 0, sys.argv[2])))
 elif __name__ == "__main__": main(*sys.argv[1:]) if len(sys.argv) == 5 else sys.exit(__doc__)
