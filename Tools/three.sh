@@ -20,7 +20,7 @@ fight)
     if grep -nE "Exception|error CS|Shader error" "$log/editor.log" | head -10 | grep .; then echo "fight: FAILED"; exit 1; fi
     echo "fight: passed" ;;
 update)
-    python -I Tools/release.py --check ;;
+    D:/AnimeArt/env/Scripts/python.exe -B Tools/release.py --check ;;          # not -I: release.py imports patch.py beside it
 *)
     sed -n '2,6p' "$0"; exit 1 ;;
 esac
