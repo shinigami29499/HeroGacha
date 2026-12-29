@@ -13,6 +13,11 @@
   - `alchemist`: nozzle right, .34 ahead; flask left, a piece of its own; the hose may end at the hip.
   - `crossbow`: crossbow left, .50 ahead and .22 behind, bow arms flat; pavise fixed to the chest bone at the back.
   - Everything held hangs on its hand bone alone, in pieces apart from the glove. No kind uses palette field 6 or 10 to 15; field 9 only for the lamps. That leaves eight colours for each silver one, which is enough.
+- **Three new heroes: Vesna (R1, crossbow ranger), Aldith (T1, door-shield tank), Tova (M1, lightning mage).** Not begun, no holder. Order in `Design/ROSTER.md` (`d8bfbd37`): Vesna, Aldith, Tova. Cards, body sheets and build notes: `Design/ROSTER-ART.md` (`61d68370` on `claude/bold-bhaskara-504148`), full size in `D:/AnimeArt/HeroGacha/roster/`. The card wins over the sheet.
+  - Each is a job for a session of its own, not for the present Model lead's long one.
+  - Start with the face: a target picture of the face from the Design lead (front and three-quarter, like `isveig-face-target.png`), the draft laid over it, then hair, body and weapon. Isveig came close only after the target was there. Asked of the Design lead.
+  - Pointed edges on the pictures become straight or rounded (no chevrons): the lower edge of Vesna's breastplate, Aldith's knee plates and the top of her shield.
+  - Open: Tova's left arm. The card shows the wire on the bare forearm under a rolled sleeve, the build note and the sheet show it over the sleeve.
 - **Severine's and Isveig's faces:** both drafts are cleared for the Blender build by the Design lead; the final grade comes on the real render, and only then the export. Severine: `make_severine.py`, build 9. Isveig: laid over `isveig-face-target.png`, `039f390a`, build 12. The tops of both stay closed.
 
 ## 30 December 2026: Severine, the tank with the black katana. Newest work, read this first.
