@@ -26,7 +26,7 @@ The numbers of chapters in this table are the numbers of the fights (`STORYMODE.
 | 9 | Celestia walks an old road of seven temple courts and lights a lantern in each, so that her goddess can find the way home | All chapters | The scenes need another reason to travel |
 | 10 | The enemies are called **the Unquiet**. They woke when magic did, and they come to put out its light | The "!" line of every chapter, and fights 1, 2, 4, 6 and 8 | Another name goes in; the scenes stay |
 | 11 | Taken back on 29 December 2026: the first human awakened in the fourth court. The owner drafts that story, so no scene speaks of it any more | Nowhere | Nothing |
-| 12 | Someone has paid Lielle for Celestia's life. She has not done it and has not given it up. What she chooses, and who paid, are the owner's to decide | The last line of 3 and 6, both scenes of 7 | Those lines; the rest stands |
+| 12 | No longer holds. Lielle's mission is unknown (owner, 30 December 2026: "lielle's mission is unknow") | | |
 | 13 | Lielle says that her father taught her the sword. It is one of her lies: the palace did | Chapter 3 | One line |
 | 14 | The Unquiet take Lielle for one of their own, because of the dark that grows in her | Chapter 7, first scene | Its "!" line and two spoken lines |
 | 15 | The lamp in the window: see 73 | Chapter 6, second scene | Six lines |
@@ -126,7 +126,7 @@ The owner's own, 29 December 2026: "Clestia. Avatar of spriit of the first dawn"
 | | Ours | If the owner says no |
 | --- | --- | --- |
 | 60 | The first dawn was the first to see the finished world, and loved it | The first paragraph |
-| 61 | It wanted to be a person because a dawn has no hands. Avatar is told as: the spirit was born as a child, and that child is Celestia | The second and third paragraphs |
+| 61 | It wanted to be a person because a dawn has no hands. Avatar is told as: the spirit was born as a child, and that child is Celestia. She is a human being (owner, `OWNER.md`) | The second and third paragraphs |
 | 62 | The roosters that crowed an hour too early | One sentence |
 | 63 | Celestia does not know who she is | Three sentences. The scenes stay, because nobody there speaks of it |
 | 64 | Her faith has no end because the dawn has met the goddess | The last two sentences |
@@ -156,6 +156,60 @@ The owner's own, 29 December 2026: story mode follows time; the first chapters b
 | 76 | The creation and the fall of the gods are told by Celestia on the road, in the words of the legend | Two paragraphs |
 | 77 | The three waiting places, their title and their line, and the names of the parts | Other words, another number |
 | 78 | Seven lanterns, one court fewer than before, so that the night has its place among the eight fights | The numbers in the scenes |
+
+## Isveig, the warrior of the ice (30 December 2026)
+
+The owner gave her two sheets and the words "warrior. cook a hero" (`OWNER.md`, "The warrior with two ice axes"). Her looks, her class and her two axes on chains are theirs. **Everything about who she is, is ours.** Her story says nothing of the man who challenged the gods, and nothing of the first human who awoke, which waits for the owner's draft.
+
+| | Ours | If the owner says no | What then changes |
+| --- | --- | --- | --- |
+| 84 | Her name, Isveig, and her title, The Waking Frost | Another name | Every text that names her, and the code's hero name |
+| 85 | A people with dragon in their blood lived in the far north in the age of the gods. They have no name of their own yet | She is the only one of her kind | "Past", "Path", the long version |
+| 86 | Magic ran in them as warmth does in others, so without it they slept under the snow for thousands of years | Another reason for her age, or none | The same |
+| 87 | She woke when the world began to come back to life. No text says whether that was before or after the first human awoke | The owner's draft fixes the time | One sentence |
+| 88 | The others still sleep, and only more magic will wake them. She fights so that they wake into a world worth having | Another aim | "Path", the long version |
+| 89 | She cut her axes from the ice that held her, it does not melt, and the chains are there so that she loses nothing else | The design lead or the owner gives the axes another root | Three sentences |
+| 90 | Calm, blunt, curious, in no hurry, true to her word, fond of warm things and of soup | Another nature | "Heart", the long version, every line in `voices.txt` |
+
+## Severine, the tank with the black katana (30 December 2026)
+
+The owner gave her two sheets and the words "cook a hero . tank" (`OWNER.md`, "The tank with a black katana"). Her looks, her class, her parry and her blade with chain, charm and tassel are theirs. **Everything about who she is, is ours.**
+
+| | Ours | If the owner says no | What then changes |
+| --- | --- | --- | --- |
+| 91 | Her name, Severine, and her title, The Patient Blade | Another name | Every text that names her, and the code's hero name |
+| 92 | A human woman, once a captain of the night guard in Orisande | Another land or calling | "Past", the long version |
+| 93 | She struck in the dark before she looked and killed her own lieutenant | A lighter or another reason to wait | All her texts |
+| 94 | The charm and tassel were his, and the chain is there so that she hears it before she draws; the blade is blackened for the same night | The design lead or the owner gives them another root | "Heart" and two sentences |
+| 95 | She never strikes first: she takes the blow on the blade, then answers. This is her parry told as a vow | She strikes as anyone does | Spoken line, "Path", voice lines |
+| 96 | Grave, exact, very polite | Another nature | "Heart", the long version, `voices.txt` |
+
+## The lore update (30 December 2026)
+
+The owner's own: `OWNER.md`, "Lore update". The twelve chapters, their scenes and every detail around the owner's words are ours. Older points that the update overrules (the war that took Lin's family, the village turning its back, the ember killing her teacher, the lanterns of the old road, the girl who waved) no longer hold: 10's name, 14, 19, 69 to 78 as far as they speak of these.
+
+| | Ours | If the owner says no | What then changes |
+| --- | --- | --- | --- |
+| 97 | The enemies are called **the Gloam** (owner: "unquiet -> rename sth else") | Another name | Every chapter, scene and world page that names them |
+| 98 | Lin is the first human to awaken, so the fire was a hundred years ago | The owner's draft of the first chapters says otherwise | Chapters 1 to 4, Lin's page, two world pages |
+| 99 | Born too soon; the brother walks slowly beside her; she cannot carry a bucket | Another weakness | Chapter 1 |
+| 100 | Her father fights with a wood axe; the brother dies with the rest | The brother lives | Chapter 1, and a new thread |
+| 101 | The cult calls its captives gifts, wears pale robes and lays her on a white stone | Another cult | Chapters 1, 2, 7, the village page |
+| 102 | The man in the grey coat, the mountain house, the ford, two spoons of salt | Other places and marks | Chapters 2 to 5 |
+| 103 | "A fight is something you stop": he is the reason Lin never kills | Another reason | Chapters 2, 9 |
+| 104 | The cult is the cult of the holy goddess and has nothing to do with the Holy Council | They are one, which changes Celestia deeply | Chapter 7, the village page |
+| 105 | The town is called Elm Cross | Any name | Chapter 6 |
+| 106 | Small Celestia holds a stick like a staff, and her hands already glow | Not so | Chapter 7 |
+| 107 | Celestia takes Lin for the goddess returned, and Lin says she is not | Celestia does not say it aloud | Chapters 7 and 8, "The first dawn", Celestia's page |
+| 108 | Yellow Kingdom is Orisande with a yellow banner, Silver is Argenmere; the lord who left his crown stays | Other names | "Orisande" |
+| 109 | Argenmere attacks because it does not care for so much hope on its border | Another motive | Chapter 8 |
+| 110 | Lielle pretends she was robbed and has no boots; she straightens a blanket | Another way in | Chapter 10 |
+| 111 | At the end Lin is held by a wall of shields, ties the banner round her arm and follows; her own trail leads the other way | The owner says what she was torn between | Chapter 12 |
+| 112 | Lin's teacher may be two days down the other road. Who he is stays untold | No trail | Chapter 12, two lines |
+
+## The Bright Guard (30 December 2026)
+
+The owner's: the silver soldiers, living people of Argenmere. Ours, and open to change: the names Bright Guard, Mirror Shield, Lake Spear and Silver Captain, the moon on the lake as their crest, and what the page says of each ([ENEMIES.md](ENEMIES.md)). Points 38 and 40 (the Old Watch) no longer hold.
 
 ## An earlier version
 
