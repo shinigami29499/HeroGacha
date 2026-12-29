@@ -32,6 +32,29 @@ The player reads the chapter, the heroes speak, and one line says who the enemy 
 
 The heroes stand in the place of the chapter as large figures, and **only those who speak in this chapter are there**. So in the night of the ember Lin stands alone. On the old road Lin always stands at the left and Celestia always at the right, turned towards each other, and in the first scene with the lantern (fight 2) Lin only comes in with her first words. Lielle stands at the right too, a step behind Celestia, until the chapter Still Water (fight 7), where she steps in front of her on "Stay behind me" and remains there. Whoever speaks is bright and the others are dimmed; her name and her line stand at the bottom, one line at a time. A tap anywhere shows the next line, and nothing moves on by itself. A tap while a line is still appearing shows the whole of it first. "Skip" is there from the first line to the last and ends only this scene: it goes on to the fight, or to the result. The lines with "!" and ">" are said by nobody, and the line stands alone. Between two spoken lines the heroes stay where they are and only their light goes out; before the first and after the last spoken line nobody is there. In the night of the ember there are several of them between the spoken lines. The last one of a scene leads into the fight or to the next chapter. After a lost fight nobody speaks, and a chapter that was won lets the player see its scenes again.
 
+### The faces
+
+Owner, 29 December 2026: "I think ingamr dialog. Throw in the face card better, u csn create diff emotion if needd". Whoever speaks is shown by her face card, and the face follows the line. In `scenes.txt` the mood stands behind the name: `Lin (sad): ...`. A line without a mood has the calm face, and so has every mood that is not drawn yet.
+
+How many lines use each face:
+
+| Mood | Lin | Celestia | Lielle |
+| --- | --- | --- | --- |
+| **calm** | 7 | 3 | - |
+| **glad** | - | 14 | 3 |
+| **soft** | 7 | 9 | 5 |
+| **worried** | - | 7 | - |
+| **sad** | 9 | - | 4 |
+| **angry** | 8 | - | 1 |
+| **surprised** | 3 | - | 4 |
+| **sly** | - | - | 7 |
+
+What a mood means for each of them:
+
+- **Lin** never laughs. Sad: her eyes go down and she closes her mouth over it. Angry: she is about to fight, teeth or none. Soft: the smallest smile there is. Surprised: her brows go up and her guard is gone for a moment. Calm: grave.
+- **Celestia** shows everything at once. Glad: she beams. Soft: tender and quite sure of the other one, which is another face than glad. Worried: her brows are drawn together, for somebody else more often than for herself.
+- **Lielle** hides. **Glad is her false smile,** too sweet and too perfect. Sly: she enjoys herself, eyes half closed. The other four are the moments in which the mask slips, and they have no smile at all, or a different one. Surprised: at herself. Sad: serious, tired, for once telling the truth. Soft: a small real smile that she would deny. Angry: one line only, "Stay behind me", and the most important face she has.
+
 ### The chapters
 
 The arena is a temple court with lanterns. No scene on the road names an hour or a weather, because the player chooses those. The night of the ember is the exception: it is a village street at night, with a fire, and it needs its own place behind Lin.

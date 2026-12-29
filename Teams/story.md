@@ -2,7 +2,13 @@
 
 Held by: `orca_session_id:d843f7be-e43d-4dd1-94b0-2b662aa6b88d` ("Story lead", Orca), since 29 December 2026, 12:10, from `local_c3c6f9b7-cc19-47f2-90b3-bd4905588a8c` (the Claude app has stopped). Branch `claude/story-lead-2-d89135`. No worker, program or monitor is running.
 
-## Newest work (29 December 2026, evening): Evamor in truth
+## Newest work (29 December 2026, evening): faces with moods
+
+- The owner: "I think ingamr dialog. Throw in the face card better, u csn create diff emotion if needd".
+- [x] Every spoken line in `Assets/Game/Resources/scenes.txt` has its mood behind the name, `Lin (sad): ...`; the words are the same. Which hero needs which face: `Design/story/STORYMODE.md`, "The faces".
+- [ ] To go in **with the Interface lead's code that reads the mood**, because the code before it takes "Lin (sad)" for a stranger. Design draws the seven faces that are missing.
+
+## Evamor in truth (29 December 2026, evening)
 
 - The owner's second design: two swords for Eva, a bow for Mor, and a true form for each when the other falls, an angel and a dark wolf (`Design/story/OWNER.md`, the end; the fight lead is in charge of the whole wish).
 - [x] Written and final: the world page "The child in the snow" (1,648 letters, full), "Heart" on the hero page, the long version, and the lines in `voices.txt` with four new moments, `veil`, `call`, `angel` and `ultimate2`, since each sister has an ultimate now and each true form has two (the owner's correction, `Design/EVAMOR.md` on `claude/evamor-2`). What is ours: `OURS.md`, 79 to 83. Plot holes: `HOLES.md`, 39 to 44. The likeness to Kindred is settled: the owner wants their idea as it is, without limits (40).
