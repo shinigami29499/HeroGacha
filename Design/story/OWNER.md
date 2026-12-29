@@ -121,3 +121,9 @@ Nashita the mage who mentor, and betray lielle. Embodiement of betrsyllyal and l
 ```
 
 Read by the coordinator as: Nashira was Lielle's mentor and then betrayed her, so she is very likely the partner of the first telling; and she is the embodiment of betrayal and lies.
+
+And a few minutes later, of Lielle:
+
+```text
+Lille . Is reincarcition of the concept naive and kind
+```
