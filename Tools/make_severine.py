@@ -1,6 +1,6 @@
 """Builds Severine, the tank with the black katana, on the skeleton, face, hands and legs of our own VRoid hero.
 blender -b --factory-startup -P Tools/make_severine.py -- hero.vrm <out folder> <folder for pictures or ->
-Her look is the owner's sheet of 30 December 2026: Design/ref/katana-tank-body.webp and katana-tank-katana.webp (Teams/confirmed/katana-tank.md). Quieter than there: short shorts, a top closed to the collar, a low platform under the boots, a cap that leaves both eyes clear from the camera of the fight.
+Her look is the owner's sheet of 30 December 2026: Design/ref/katana-tank-body.webp and katana-tank-katana.webp (Teams/confirmed/katana-tank.md). Cap, hair, straps, boots and katana as drawn there; closed top, shorts and opaque leggings instead of the bare parts, because this body looks young.
 Common parts: hero_base.py, hero_face.py, hero_dress.py; clothes, hair, cap, katana and scabbard: severine_parts.py; pictures: hero_view.py, show_form.py.
 Bones: Hair_tail_0 and Hair_tail_L/M/R_0..3 the long hair as on Lielle, Cloth_Skirt_0..3_0..3 the torn cloth at her left hip, Thigh_ribbon_0..2 on the right leg, Katana in the right fist with Charm_0..3 at its end, Scabbard at the left hip.
 Metres, Z up, she looks to -Y, her left is +X."""
@@ -13,7 +13,7 @@ exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), 
 
 # ---------------------------------------------------------------- colours: plain, shade, light. All of it is black on the sheet: cloth, leather and hair differ in warmth and in how much they shine
 SHADED = dict(skin=("fae3d6", "d9a298", "fff1e8"), hair=("38373f", "1b1a20", "777583"), deep=("55535f", "33313b", "74727f"), cloth=("37373f", "1c1c23", "5b5c68"), leather=("26262c", "121217", "6a6c78"),
-              steel=("777b87", "3a3d48", "c6cad6"), iron=("4b4e58", "26282f", "8b8f9c"), stocking=("3d3634", "211c1d", "6f6260"), veil=("44444f", "24242d", "6c6d7c"), boot=("2a2a31", "141419", "737683"),
+              steel=("777b87", "3a3d48", "c6cad6"), iron=("4b4e58", "26282f", "8b8f9c"), stocking=("35323a", "1c1a20", "5d5964"), veil=("44444f", "24242d", "6c6d7c"), boot=("2a2a31", "141419", "737683"),
               tan=("a8703c", "6d4224", "d9a468"), gold=("cfa869", "94703c", "f3dca4"), red=("9a3230", "5c1a1e", "d2625a"), blade=("3f424d", "1f2129", "7b808f"), edge=("aab0be", "6c7282", "f2f5fb"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
@@ -29,8 +29,8 @@ def around(z, a, off=0):
     return Vector((math.copysign(abs(s) ** e, s) * (w + off), mid - math.copysign(abs(c) ** e, c) * (deep + off), z))
 def front(x, z, off=0): w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off; return around(z, math.copysign(math.asin(min(1, abs(x) / w) ** (1 / .88)), x), off)
 
-# ---------------------------------------------------------------- the torn cloth: falls from her left hip to the ankle
-VEILTOP = .955; TORN = ((0, .16, .34, .52, .70, .86, 1), (.40, .30, .33, .17, .22, .145, .20))
+# ---------------------------------------------------------------- the torn cloth: falls from her left hip to the floor
+VEILTOP = .955; TORN = ((0, .16, .34, .52, .70, .86, 1), (.36, .22, .11, .055, .10, .050, .16))
 def veil(u, v, off=0):
     """u from the front of her left hip (0) to behind it (1), v from the belt to the torn hem."""
     low = float(np.interp(u, *TORN)); z = VEILTOP + (low - VEILTOP) * v; a = deg(58 + 66 * u); s, c = math.sin(a), math.cos(a); top = around(VEILTOP, a, .010); p = top.lerp(Vector((.090 + s * .150, .020 - c * .150, z)), min(1, (VEILTOP - z) / .30) ** .9); p.z = z
@@ -55,8 +55,9 @@ for s, k in ((1, "L"), (-1, "R")):
     LOCKS[f"Hair_lock_long{k}"] = SIDE[k][1:]
 
 # ---------------------------------------------------------------- the cap: a ring round the head, higher in front; a = 0 is the front
-BAND = Vector((0, .034, 1.631)); TILT = deg(19.5); BACKWARD, UPWARD = Vector((0, math.cos(TILT), -math.sin(TILT))), Vector((0, math.sin(TILT), math.cos(TILT)))
-def cap(a, h, k=1.0, more=0): return BAND + Vector((math.sin(a) * (.139 * k + more), 0, 0)) - BACKWARD * (math.cos(a) * (.148 * k + more)) + UPWARD * h
+BAND = Vector((0, .034, 1.631)); TILT, ROLL = deg(21), deg(8); BACKWARD, UPWARD = Vector((0, math.cos(TILT), -math.sin(TILT))), Vector((0, math.sin(TILT), math.cos(TILT)))
+SIDEWARD = Vector((math.cos(ROLL), 0, math.sin(ROLL))); UPWARD = (UPWARD * math.cos(ROLL) - Vector((math.sin(ROLL), 0, 0))).normalized()          # lower on her right, as she wears it
+def cap(a, h, k=1.0, more=0): return BAND + SIDEWARD * (math.sin(a) * (.139 * k + more)) - BACKWARD * (math.cos(a) * (.148 * k + more)) + UPWARD * h
 
 # ---------------------------------------------------------------- katana and scabbard. t: metres along the blade from the middle of the fist towards the point
 GRIP = Vector((-.668, -.004, 1.296)); POMMEL, GUARD, TIP = -.128, .112, .860
@@ -97,15 +98,26 @@ def kept(c, name):
     if "Body_00_SKIN" not in name: return None
     if abs(c.x) > .545: return ("CLOTH", "leather") if TREE.find(c)[2] < 1e-5 else ("SKIN", "skin")
     if c.z > 1.352 and abs(c.x) < (.058 if c.z < 1.385 else .075): return "SKIN", "skin"
-    if .15 < c.z < .815 and abs(c.x) < .3: return ("SKIN", "skin") if .620 < c.z < .775 else ("CLOTH", "stocking")
+    if .15 < c.z < .815 and abs(c.x) < .3: return "CLOTH", "stocking"
 SIZES |= {f"Hair_tail_{k}_0": .90 for k in "LMR"}                                      # Builds.cs, "hair"
 cut(kept); fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
 SHADES["CLOTH"] = (.70, .71, .84); SHADES["HAIR"] = (.74, .73, .80)
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0040, .0018)
-JAW_LINE = (JAW_LINE[0], (.0140, .0232, .0330, .0522, .0660, .0738, .0795, .0852, .0892, .094, .097))          # round, a little slimmer than Isveig's
-LAST = lambda: card_face(open_=.72, wide=.92, tilt=.07, iris_=.95, brow=.0055, stern=.02, thick=1.0)
+# the jaw as the owner drew it for Lin: slimmer than Isveig's, a grown face (JAW_LINE of hero_face.py)
+def ears_back():
+    """The lobes of the ears ended where the jaw begins and made a step at the cheeks (Design lead). They lie on the line of the face now, under the hair, in every expression."""
+    of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}; m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; k0 = [m @ q.co for q in keys[0].data]
+    skin = of("_Face_00_SKIN"); low = min(k0[i].z for i in skin); eye = float(np.mean([k0[i].z for i in of("EyeIris")])); n = 0
+    for i in skin:
+        h = (k0[i].z - low) / (eye - low); line = float(np.interp(h, *JAW_LINE)) * HEADSIZE; a = abs(k0[i].x)
+        if h < .30 or a <= line: continue
+        t = step(.30, .40, h); n += 1
+        for k in keys: q = m @ k.data[i].co; q.x = math.copysign(a + (line + (a - line) * .08 - a) * t, q.x); k.data[i].co = back @ q
+        face.data.vertices[i].co = keys[0].data[i].co
+    print("EARS laid back, %d corners" % n)
+def LAST(): card_face(open_=.72, wide=.92, tilt=.07, iris_=.95, brow=.0055, stern=.02, thick=1.0); ears_back()
 save(lambda g: np.clip(np.where(g < .5, np.array([.34, .08, .07]) * (.4 + .6 * g / .5), np.array([.34, .08, .07]) + (g - .5) / .5 * np.array([.56, .38, .32])), 0, 1)); own_face()
 
 def thickness():

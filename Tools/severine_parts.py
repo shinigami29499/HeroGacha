@@ -1,5 +1,5 @@
 """severine_parts.py: clothes, hair, cap, katana and scabbard of Severine. Run by make_severine.py, twice: LOW = False for the grown body, LOW = True for the one of the fight.
-Heights of the grown body: chin 1.44, collar 1.42, hem of the top 1.10, belt .99, shorts down to .745, stockings from .625, boots up to .215."""
+After the owner's sheet, but covered: the top is closed down to the belt, over opaque leggings she wears shorts. Heights of the grown body: chin 1.44, collar 1.42, belt .985, shorts down to .745, boots up to .23."""
 U = Vector
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
 ROUND = 48 if LOW else 88; ANGLES = np.linspace(0, math.tau, ROUND, False); D = math.degrees; turned = lambda a: (a + math.pi) % math.tau - math.pi
@@ -34,9 +34,9 @@ def pouch(c, size, turn_, colour, weight):
     box(U(c) + m @ U((0, -d * .58, -h * .02)), (w * .24, .006, h * .72), "leather", weight, m); box(U(c) + m @ U((0, -d * .62, h * .02)), (w * .34, .006, h * .13), "steel", weight, m)
 facing = lambda a: Matrix.Rotation(a, 3, "Z")            # turns what looks to -Y so that it looks out at the angle a of around()
 
-# ---------------------------------------------------------------- trunk: skin, over it the short top, closed to the collar; the shoulders are bare
+# ---------------------------------------------------------------- trunk: skin, over it the top, closed from the collar down into the shorts; the shoulders are bare
 loft([[around(z, a, -.003) for a in ANGLES] for z in (np.linspace(1.0, 1.385, 16) if LOW else np.linspace(1.0, 1.385, 32))], "skin", trunk, "SKIN")
-TOPA = lambda a: float(np.interp(abs(D(turned(a))), [0, 26, 40, 52, 66, 90, 116, 134, 150, 180], [1.386, 1.386, 1.362, 1.322, 1.286, 1.268, 1.284, 1.326, 1.366, 1.386])); HEMT = lambda a: 1.098 + .006 * math.cos(a)
+TOPA = lambda a: float(np.interp(abs(D(turned(a))), [0, 26, 40, 52, 66, 90, 116, 134, 150, 180], [1.386, 1.386, 1.362, 1.322, 1.286, 1.268, 1.284, 1.326, 1.366, 1.386])); HEMT = lambda a: 1.004
 def cloth_light(x, z, a): f = max(0, math.cos(a)); return .46 + .30 * bump(z, 1.232, .024) * f * bump(abs(x), .055, .040) - .24 * bump(z, 1.158, .022) * f + .12 * math.sin(16 * x + 60 * z) * bump(z, 1.145, .03) - .14 * step(.8, 1.7, abs(turned(a)))
 shell(TOPA, HEMT, .0045, "cloth", onbody, 14 if LOW else 30, cloth_light)
 tube([around(TOPA(a), a, .005) for a in ANGLES], .0032, "leather", onbody, sides=5, closed=True); belt(lambda a: 1.108 + .006 * math.cos(a), .022, .005, "leather", onbody)
@@ -49,10 +49,11 @@ bands([[around(1.381, a, .0052) for a in A], [around(1.381, a, .0052).lerp(neck(
 for a in (-1.0, -.5, .5, 1.0): ball(neck(1.410, .0595, a), (.0034, .0034, .0034), "steel", trunk, n=6, m=4)
 WHOLE = True; c = neck(1.409, .0600, 0); link(c, (1, 0, 0), (0, 0, 1), .0125, .0120, .0030, "steel", trunk)
 # crossed straps over the chest, a ring where they meet, from there round the shoulders to a band on each arm
-hub = front(0, 1.322, .012); out = (front(0, 1.322, .03) - front(0, 1.322, .01)).normalized(); link(hub, (1, 0, 0), U((1, 0, 0)).cross(out), .0170, .0165, .0036, "steel", trunk, 14); ball(hub - out * .003, (.012, .006, .012), "leather", trunk, n=10, m=5); WHOLE = False
+hub = front(0, 1.329, .011); out = (front(0, 1.329, .03) - front(0, 1.329, .01)).normalized(); ball(hub, (.0125, .0070, .0125), "steel", trunk, n=12, m=6); link(hub + out * .003, (1, 0, 0), U((1, 0, 0)).cross(out), .0130, .0128, .0030, "iron", trunk, 12); WHOLE = False
 for s in (1, -1):
-    strap([on(s * .046, 1.380), on(s * .024, 1.350), on(s * .008, 1.328)], .0085, "leather", trunk); strap([on(s * .008, 1.317), on(s * .046, 1.302), on(s * .080, 1.292), on(s * .104, 1.284, .009)], .0085, "leather", trunk)
-    WHOLE = True; p, o = on(s * .078, 1.293, .012); buckle(p, o, (0, 0, 1), .010, .012, trunk); WHOLE = False
+    strap([on(s * .044, 1.360), on(s * .022, 1.345), on(0, 1.329, .008 if s > 0 else .0095), on(-s * .034, 1.312), on(-s * .066, 1.294), on(-s * .092, 1.276)], .0080, "leather", trunk)          # from the yoke across the middle to the other side of the top
+    strap([on(s * .064, 1.352), on(s * .080, 1.322), on(s * .092, 1.296), on(s * .100, 1.274)], .0100, "leather", trunk)
+    WHOLE = True; p, o = on(s * .083, 1.316, .012); buckle(p, o, (-s * .3, 0, 1), .013, .012, trunk, .0034); WHOLE = False
 
 # ---------------------------------------------------------------- arms: left bare with a glove, right in a puffed sleeve that begins under the shoulder
 def arm_ring(s, x, off=0, n=20 if LOW else 28):
@@ -76,16 +77,20 @@ puff = lambda x: float(np.interp(x, [.176, .18, .20, .27, .35, .41, .445, .465, 
 fold = lambda x, a: puff(x) * (1 + .20 * math.cos(5 * a + 14 * x) * step(.18, .26, x) + .16 * math.cos(9 * a - 9 * x) * step(.34, .45, x) + .55 * max(0, -math.sin(a)) ** 1.5)
 first = len(V); loft([arm_ring(s, x, lambda a, x=x: fold(x, a), 24 if LOW else 40) for x in SX], "cloth", w); m_ = 24 if LOW else 40
 tone(first, [m_] * len(SX), lambda i, u: .44 + .26 * math.cos(5 * math.tau * u + 14 * SX[i]) + .16 * math.cos(9 * math.tau * u - 9 * SX[i]) * step(.34, .45, SX[i]) - .20 * bump(SX[i], .47, .02) - .12 * max(0, -math.sin(math.tau * u)))
-ring_band(s, .470, .488, .0105, "leather", w, .5)
+ring_band(s, .470, .488, .0105, "leather", w, .5); WHOLE = True
+for x in (.534, .546, .558):
+    q = arm_ring(s, x, .0050, 24); tube([q[4], q[6] + U((s * .004, 0, .001)), q[8]], .0029, "tan", w, sides=4)          # tan lacing on the back of the wrist
+WHOLE = False
 
-# ---------------------------------------------------------------- waist: two crossing belts over a strip of skin, the broad belt with its hooks, close short shorts
+# ---------------------------------------------------------------- waist: two crossing belts over the top, the broad belt with its hooks, close short shorts
 ZS = np.linspace(1.040, .830, 12 if LOW else 24); first = len(V); crease = lambda x, z: math.sin(38 * z + 26 * abs(x)) * bump(z, .865, .045)
 loft([[around(z, a, .0010 + .0016 * crease(around(z, a).x, z)) for a in ANGLES] for z in ZS], "cloth", pelvis); tone(first, [ROUND] * len(ZS), lambda i, u: .40 + .20 * crease(around(ZS[i], math.tau * u).x, ZS[i]) + .18 * bump(abs(math.sin(math.tau * u)), .75, .18))
-belt(lambda a: 1.062 - .013 * math.sin(a), .017, .003, "leather", onbody); belt(lambda a: 1.056 + .015 * math.sin(a), .017, .006, "leather", onbody); belt(lambda a: .992 + .003 * math.cos(a), .030, .010, "leather", hipw)
+belt(lambda a: 1.062 - .013 * math.sin(a), .017, .006, "leather", onbody); belt(lambda a: 1.056 + .015 * math.sin(a), .017, .009, "leather", onbody); belt(lambda a: .985 + .003 * math.cos(a), .028, .010, "leather", hipw); strap([on(-.046, 1.050, .010), on(-.047, 1.020, .008), on(-.048, .990, .018)], .0110, "leather", onbody)
 WHOLE = True
-for x, z, w_, h_, f in ((-.012, 1.060, .017, .012, onbody), (0, .994, .016, .017, hipw), (-.062, .994, .011, .018, hipw)): buckle(front(x, z, .0125 if f is onbody else .0165), front(x, z, .03) - front(x, z, .01), (0, 0, 1), w_, h_, f, .0032)
-for x, low_ in ((-.074, .900), (.070, .915)):            # hooks with a tan drop on both sides
-    z1 = .975; link(front(x, z1, .020), (0, 0, 1), (1, 0, 0), .0120, .0070, .0030, "steel", hipw); link(front(x, z1 - .022, .020), (0, 0, 1), (0, 1, 0), .0120, .0070, .0030, "steel", hipw); tube([front(x, z1 - .034, .020), front(x, z1 - .044, .020), front(x, low_, .019)], .0052, "tan", hipw, sides=6)
+for x, z, w_, h_, f in ((-.012, 1.060, .017, .012, onbody), (-.004, .987, .010, .016, hipw), (.022, .987, .008, .016, hipw), (-.048, .987, .014, .017, hipw)): buckle(front(x, z, .0125 if f is onbody else .0165), front(x, z, .03) - front(x, z, .01), (0, 0, 1), w_, h_, f, .0032)
+for x, low_ in ((-.060, .880), (.062, .888)):            # hooks with a tan drop, two in front and two behind
+    z1 = .968; link(front(x, z1, .020), (0, 0, 1), (1, 0, 0), .0120, .0070, .0030, "steel", hipw); link(front(x, z1 - .022, .020), (0, 0, 1), (0, 1, 0), .0120, .0070, .0030, "steel", hipw); tube([front(x, z1 - .034, .020), front(x, z1 - .044, .020), front(x, low_, .012)], .0052, "tan", hipw, sides=6)
+for a in (deg(146), deg(-146)): link(around(.962, a, .018), (0, 0, 1), (1, 0, 0), .0120, .0070, .0030, "steel", hipw); link(around(.942, a, .016), (0, 0, 1), (0, 1, 0), .0120, .0070, .0030, "steel", hipw); tube([around(.930, a, .014), around(.910, a, .013), around(.880, a, .012)], .0052, "tan", hipw, sides=6)
 WHOLE = False
 q = [around(.962 - .062 * math.sin(math.pi * t), deg(-28 - 80 * t), .012 + .006 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 9 if LOW else 17)]; tube(q, .0034, "iron", hipw, sides=5)          # a slack chain at her right
 def limb(s, z, a, off=0): x, y, rx, ry = (float(np.interp(z, heights, table[:, k])) for k in range(4)); return U((s * (x + math.sin(a) * (rx + off)), y - math.cos(a) * (ry + off), z))
@@ -98,41 +103,46 @@ for s in (1, -1):
     legw = lambda p, f=w: pelvis(p) if p[2] > .80 else f(p); legw.region = "pelvis"
     first = len(V); hoops = [hoop(*r) for r in ((.90, .066, .070, .086), (.85, .077, .072, .096), (.82, .080, .075, .097), (.79, .083, .077, .095))] + [[limb(s, z, a, .0055) for a in A] for z in (.77, .757, .745)] + [[limb(s, .745, a, -.004) for a in A]]
     loft(hoops, "cloth", legw); tone(first, [LN] * len(hoops), lambda i, u: .40 + .22 * bump((u + .5) % 1, .60, .08)); tube([limb(s, .7455, a, .0050) for a in A], .0030, "leather", w, sides=5, closed=True)
-    if LOW: loft([[limb(s, z, a, 0) for a in A] for z in np.linspace(.760, .590, 7)], "skin", w, "SKIN")
-    edge_ = lambda a: .622 + .014 * math.sin(a); zs = np.linspace(0, 1, 15 if LOW else 30); first = len(V)          # stockings, higher on the outside
-    loft([[limb(s, edge_(a), a, .0005) for a in A]] + [[limb(s, edge_(a) + (.170 - edge_(a)) * t, a, .0032) for a in A] for t in zs], "stocking", w); tone(first, [LN] * (len(zs) + 1), lambda i, u: .36 + .40 * bump((u + .5) % 1, .57, .075) - .14 * bump(i / len(zs), .30, .03) + .14 * bump(i, 2, 1.4))
-    for d_ in (.004, .026): tube([limb(s, edge_(a) - d_, a, .0040) for a in A], .0026 if not LOW else .0030, "leather", w, sides=4, closed=True)
-    for z, o in (((.705, .0075), (.662, .0075)) if s < 0 else ((.690, .0080),)):
-        thigh_band(s, z, .017, o, w, tilt=.004); WHOLE = True; p = limb(s, z, deg(18), o + .002); buckle(p, p - limb(s, z, deg(18), 0), (0, 0, 1), .012, .012, w, .0030); WHOLE = False
-    # the strap down the outside from the belt to the stocking, with a crossed plate on it
-    strap([(around(.975, s * deg(90), .013), (s, 0, 0)), (around(.90, s * deg(90), .014), (s, 0, 0)), (limb(s, .82, s * s * deg(90), .020), (s, 0, 0)), (limb(s, .74, deg(90), .013), (s, 0, 0)), (limb(s, .640, deg(90), .010), (s, 0, 0))], .0100, "leather", legw)
-    p = limb(s, .688, deg(90), .013); box(p, (.007, .040, .044), "leather", w); WHOLE = True
-    for t in (1, -1): tube([p + U((s * .0045, -.015 * t, -.016)), p + U((s * .0045, .015 * t, .016))], .0026, "steel", w, sides=4)
-    WHOLE = False
-    # boots: three straps with buckles, a low platform and a block heel
-    BT = np.linspace(.215, .100, 7 if LOW else 12); first = len(V); loft([[limb(s, .212, a, .002) for a in A]] + [[limb(s, z, a, .0085 + .0015 * math.sin(z * 190)) for a in A] for z in BT] + [[limb(s, .098, a, .001) for a in A]], "boot", shin); tone(first, [LN] * (len(BT) + 2), lambda i, u: .34 + .44 * bump((u + .5) % 1, .58, .055) + .10 * math.sin(i * 1.7))
-    tube([limb(s, .215, a, .0080) for a in A], .0040, "leather", shin, sides=5, closed=True)
-    for z in (.190, .148): thigh_band(s, z, .018, .0155, shin, tilt=.003); WHOLE = True; p = limb(s, z, deg(58), .0175); buckle(p, p - limb(s, z, deg(58), 0), (0, 0, 1), .011, .012, shin, .0030); WHOLE = False
+    zs = np.linspace(0, 1, 18 if LOW else 40); first = len(V)          # opaque leggings from under the shorts down into the boots
+    loft([[limb(s, .765, a, .0004) for a in A]] + [[limb(s, .765 - .595 * t, a, .0032) for a in A] for t in zs], "stocking", w); tone(first, [LN] * (len(zs) + 1), lambda i, u: .36 + .34 * bump((u + .5) % 1, .57, .075) - .12 * bump(i / len(zs), .50, .03))
+    for z, o in (((.714, .0100), (.684, .0100), (.652, .0100)) if s < 0 else ((.708, .0100), (.652, .0100))):
+        thigh_band(s, z, .017, o, w, tilt=.004); p = limb(s, z, deg(18), o + .002); WHOLE = True
+        if z == .714: [tube([p + U((x * .013, -.002, y * .013)), p - U((x * .013, .002, y * .013))], .0052, "steel", w, sides=5) for x, y in ((1, 0), (0, 1))]          # a small cross of steel on the uppermost
+        else: buckle(p, p - limb(s, z, deg(18), 0), (0, 0, 1), .013, .012, w, .0032)
+        WHOLE = False
+    # boots: two straps round the ankle, one slanting over the instep, one over the toes, a thick platform and a high heel
+    BT = np.linspace(.230, .135, 7 if LOW else 12); first = len(V); loft([[limb(s, .227, a, .002) for a in A]] + [[limb(s, z, a, .0085 + .0015 * math.sin(z * 190)) for a in A] for z in BT] + [[limb(s, .133, a, .001) for a in A]], "boot", shin); tone(first, [LN] * (len(BT) + 2), lambda i, u: .34 + .44 * bump((u + .5) % 1, .58, .055) + .10 * math.sin(i * 1.7))
+    tube([limb(s, .230, a, .0080) for a in A], .0040, "leather", shin, sides=5, closed=True)
+    for z in (.208, .184): thigh_band(s, z, .017, .0155, shin, tilt=.003); WHOLE = True; p = limb(s, z, deg(62), .0175); buckle(p, p - limb(s, z, deg(62), 0), (0, 0, 1), .012, .011, shin, .0032); WHOLE = False
+    tube([limb(s, .222, math.pi, .010), limb(s, .244, math.pi, .014), limb(s, .244, math.pi, .006), limb(s, .222, math.pi, .008)], .0034, "leather", shin, sides=5)
     X = float(np.interp(.12, heights, table[:, 0])); fw = lambda p, k=k: (lambda t: {f"J_Bip_{k}_Foot": 1 - t, f"J_Bip_{k}_ToeBase": t})(step(-.045, -.085, p[1]))
-    shoe = [(.080, .018, .062, .118), (.074, .031, .054, .148), (.050, .0365, .050, .172), (.015, .0370, .045, .166), (-.018, .0355, .036, .138), (-.050, .0365, .030, .108), (-.085, .0385, .028, .090), (-.116, .0350, .028, .078), (-.137, .0260, .028, .066), (-.149, .012, .030, .052)]
+    shoe = [(.080, .018, .110, .150), (.072, .031, .101, .168), (.046, .0365, .094, .182), (.012, .0370, .080, .174), (-.020, .0360, .064, .146), (-.052, .0370, .055, .122), (-.086, .0390, .053, .108), (-.116, .0360, .053, .097), (-.137, .0270, .053, .086), (-.149, .013, .055, .072)]
     def hoop2(y, half, z0, z1, n=12 if LOW else 18): c, h = (z0 + z1) / 2, (z1 - z0) / 2; return [U((s * X + math.copysign(abs(math.cos(a)) ** .75, math.cos(a)) * half, y, c + math.copysign(abs(math.sin(a)) ** .75, math.sin(a)) * h)) for a in np.linspace(0, math.tau, n, False)]
     YS = [r[0] for r in shoe] if LOW else np.r_[np.linspace(.080, .050, 5), np.linspace(.035, -.105, 13), np.linspace(-.118, -.149, 5)]; grab = lambda y: [float(np.interp(-y, [-r[0] for r in shoe], [r[j] for r in shoe])) for j in (1, 2, 3)]
     first = len(V); loft([hoop2(y, *grab(y)) for y in YS], "boot", fw); m_ = 12 if LOW else 18; tone(first, [m_] * len(YS), lambda i, u: .36 + .28 * math.sin(math.tau * u) + .30 * bump(YS[i], -.112, .016) * max(0, math.sin(math.tau * u)))
-    def sole(ys, z0, z1): o = [(y, .0040 + grab(y)[0]) for y in ys]; path = [(s * X + h, y) for y, h in o] + [(s * X - h, y) for y, h in reversed(o)]; loft([[U((x, y, z)) for x, y in path] for z in (z0, (z0 + z1) / 2, z1)], "leather", fw)
-    sole((-.151, -.143, -.128, -.10, -.07, -.04, -.018), 0, .036); sole((.026, .045, .066, .080), 0, .064); sole((-.03, 0, .035), .032, .054)
-    first = len(V); loft([[p + (p - U((s * X, y, .06))).normalized() * o for p in hoop2(y, *grab(y))] for y, o in ((-.052, .0005), (-.052, .0050), (-.070, .0050), (-.070, .0005))], "leather", fw); WHOLE = True; y_ = -.061; g_ = grab(y_); buckle((s * (X + .018), y_, g_[2] + .0035), (s * .45, -.3, 1), (0, 1, 0), .010, .011, fw, .0030); WHOLE = False
-pouch(limb(-1, .610, deg(90), .024), (.052, .030, .088), facing(-deg(90)), "cloth", leg(-1)); pouch(around(.862, deg(98), .034), (.054, .034, .092), facing(deg(98)), "cloth", hipw)
+    o_ = [(y, .0045 + grab(y)[0]) for y in (-.152, -.145, -.128, -.10, -.07, -.04, -.022)]; path = [(s * X + h, y) for y, h in o_] + [(s * X - h, y) for y, h in reversed(o_)]; first = len(V); loft([[U((s * X + (x - s * X) * k_, -.085 + (y + .085) * k_, z)) for x, y in path] for z, k_ in ((0, .95), (.004, .98), (.050, 1.0), (.057, .97))], "leather", fw); tone(first, [len(path)] * 4, lambda i, u: (.2, .30, .62, .5)[i] + .3 * bump(u, .12, .06))
+    heel = lambda z: (.0105 + .0135 * (z / .112) ** 2.2, .0110 + .0150 * (z / .112) ** 2.2, .058 - .006 * (z / .112) ** 2); first = len(V); HZ = np.linspace(0, .112, 5 if LOW else 10); loft([[U((s * X + math.cos(a) * heel(z)[0], heel(z)[2] + math.sin(a) * heel(z)[1], z)) for a in np.linspace(0, math.tau, 10, False)] for z in HZ], "leather", fw); tone(first, [10] * len(HZ), lambda i, u: .30 + .5 * bump(u, .1, .08))
+    first = len(V); loft([[p + (p - U((s * X, y, .09))).normalized() * o for p in hoop2(y, *grab(y))] for y, o in ((-.050, .0005), (-.050, .0052), (-.070, .0052), (-.070, .0005))], "leather", fw); WHOLE = True; g_ = grab(-.060); buckle((s * (X + .020), -.060, g_[2] + .0030), (s * .45, -.3, 1), (0, 1, 0), .010, .011, fw, .0032); WHOLE = False
+    for t_ in (1, -1): strap([((s * X + t_ * .040, .010, .118), (t_, 0, .2)), ((s * X + t_ * .030, -.012, .152), (t_ * .7, -.4, .8)), ((s * X, -.026, .152), (0, -.5, 1)), ((s * X - t_ * .031, -.036, .122), (-t_, -.4, .6))], .0080, "leather", fw)          # crossed over the instep
+    WHOLE = True; buckle((s * (X + .027), -.018, .160), (s * .6, -.5, .8), (s * .4, .8, .5), .011, .011, fw, .0032); WHOLE = False
+
+pouch(limb(-1, .643, deg(90), .024), (.054, .032, .094), facing(-deg(90)), "cloth", leg(-1)); pouch(around(.905, deg(100), .034), (.056, .038, .104), facing(deg(100)), "cloth", hipw)
+WHOLE = True; c_ = limb(1, .822, deg(70), .030); link(c_, (0, 0, 1), (0, 1, 0), .0170, .0090, .0034, "steel", hipw); link(c_ - U((0, 0, .026)), (0, 0, 1), (1, 0, 0), .0110, .0070, .0030, "steel", hipw); tube([c_ - U((0, 0, .036)), c_ - U((0, 0, .100))], .0046, "iron", hipw, sides=6); WHOLE = False          # a snap hook with a small rod
 q = RIBBON; rb = follow("Thigh_ribbon", RIBBON); strip(q, .0085, (-1, 0, .1), "veil", rb, .0040)
 
 # ---------------------------------------------------------------- the torn cloth at her left hip
 def small_veil(p):
-    a, b = small_trunk(U((0, 0, VEILTOP))).z, small_leg(U((.09, 0, .16))).z; return U((p.x * .96, .012 + (p.y - .012) * .96, a + (b - a) * (VEILTOP - p.z) / (VEILTOP - .16)))
+    a, b = small_trunk(U((0, 0, VEILTOP))).z, small_leg(U((.09, 0, .06))).z; return U((p.x * .96, .012 + (p.y - .012) * .96, a + (b - a) * (VEILTOP - p.z) / (VEILTOP - .06)))
 tie_veil = hang("Skirt", VEILU, 3)
 def on_veil(u, v, p):
     own = step(.02, .22, v); w = {n: x * (1 - own) for n, x in pelvis((p.x, p.y, max(p.z, .87))).items()}
     for n, x in tie_veil(u, (v - .06) / .94).items(): w[n] = w.get(n, 0) + x * own
     return best4(w)
 cloth(veil, np.linspace(0, 1, 10 if LOW else 20), 14 if LOW else 34, .005, on_veil, "veil", "veil", small_veil, .006, "cloth", (0, .01, .75), lambda u, v: .44 + .36 * math.cos(3.2 * math.tau * u + .5) * min(1, v * 1.6) + .12 * v - .2 * max(0, 1 - 5 * v), under=lambda u, v: .08 + .2 * v)
+
+for u_, v1, h_ in ((.10, .62, .0095), (.90, .50, .0095), (.55, .80, .0080)):          # single ribbons over it, one with a red-brown end
+    q = [veil(u_, v, .012) for v in np.linspace(.03, v1, 6 if LOW else 11)]; a_ = deg(58 + 66 * u_); rw = lambda p, u_=u_: on_veil(u_, min(1, max(0, (VEILTOP - p[2]) / (VEILTOP - float(np.interp(u_, *TORN))))), U(p)); rw.region = small_veil; strip(q, h_, (math.sin(a_), -math.cos(a_), 0), "veil", rw, .0036)
+    if u_ == .55: WHOLE = True; box(q[-1] + U((0, 0, .012)), (.006, .012, .018), "tan", rw); WHOLE = False
 
 # ---------------------------------------------------------------- hair: black, straight, from under the cap down to the hips
 def edge2(az): return deg(float(np.interp(abs(D(az)), [0, 40, 62, 82, 100, 125, 180], [46, 40, 22, 12, -6, -34, -48])))
@@ -149,17 +159,17 @@ def fringe_w(az):
     x = float(np.interp(az, FRONT4, range(4))); i = min(2, int(x)); x -= i; a, b = (ends[f"Hair_lock_front{k}"] for k in (i, i + 1))
     def w(p): m = {}; [m.__setitem__(n, m.get(n, 0) + q * k) for f, k in ((a, 1 - x), (b, x)) for n, q in f(p).items()]; return best4(m)
     w.region = None; return w
-# From the camera of the fight nothing over an eye may end lower than about 1.600. Under the locks lies one closed layer, so that a gap shows hair and not skin.
-HEM = lambda az: float(np.interp(abs(az), [0, 7, 13, 40, 47, 54, 60], [1.599, 1.603, 1.614, 1.615, 1.600, 1.572, 1.545]))
+# As long as on the sheet: the middle between the brows, the locks beside it over the brows, a gap over each eye. From the camera of the fight the far eye lies partly under it; the owner wants it as drawn.
+HEM = lambda az: float(np.interp(abs(az), [0, 8, 14, 22, 32, 42, 50, 57, 62], [1.590, 1.592, 1.604, 1.612, 1.606, 1.596, 1.586, 1.566, 1.545]))
 elev = lambda z: D(math.asin((z - MID.z) / SIZE.z))
-FA = np.linspace(-60, 60, 25 if LOW else 49); g = [[skull(deg(a), deg(72 + (elev(HEM(a) + .0035 * (j % 2)) - 72) * t), .0045 + .003 * math.sin(math.pi * t)) for j, a in enumerate(FA)] for t in np.linspace(0, 1, 6 if LOW else 10)]
+FA = np.linspace(-62, 62, 25 if LOW else 49); g = [[skull(deg(a), deg(72 + (elev(HEM(a) + .0020 * (j % 2)) - 72) * t), .0045 + .003 * math.sin(math.pi * t)) for j, a in enumerate(FA)] for t in np.linspace(0, 1, 6 if LOW else 10)]
 it = iter([fringe_w(a) for _ in range(2) for _ in g for a in FA]); fw_ = lambda p: next(it)(p); fw_.region = None; first = len(V); slab(g, .0035, "hair", fw_, "HAIR")
 if len(V) > first: TONE.update({first + i * len(FA) + j: .20 + .10 * i / len(g) for i in range(len(g)) for j in range(len(FA))})
 def bang(a0, a1, tip, wide, lift, dark=0):
-    """A lock of the straight fringe: broad down to its end and cut off nearly level."""
+    """A lock of the straight fringe: thin, straight, the end a soft point."""
     e = elev(tip); q = [skull(deg(a0 + (a1 - a0) * t ** .8), deg(68 + (e - 68) * t), .003 + lift * (.35 + .65 * math.sin(math.pi * min(1, .1 + .75 * t)))) for t in np.linspace(0, 1, 8)]; n = 10 if LOW else 16; first = len(V)
-    lock(q, wide, "hair", .24, fringe_w(a1), shape=lambda u: min(1, .55 + 1.1 * u) * (1 - .45 * max(0, (u - .82) / .18) ** 1.6), n=n); shade(first, n, 8, lambda u, g: max(0, .34 - dark + .44 * bump(u, .60, .07) * (math.sin(g) > .3) - .34 * max(0, math.cos(g) + .1)))
-for a0, a1, tip, wide, lift, dark in ((-2, -3, 1.595, .0165, .008, 0), (6, 8, 1.600, .0120, .003, .05), (-11, -16, 1.611, .0140, .003, .05), (13, 19, 1.609, .0170, .008, 0), (-20, -28, 1.609, .0165, .008, 0), (22, 32, 1.611, .0130, .003, .05), (-31, -41, 1.607, .0150, .003, .04), (33, 44, 1.604, .0165, .008, 0), (-43, -56, 1.562, .0140, .008, 0), (45, 58, 1.558, .0125, .003, .04)): bang(a0, a1, tip, wide, lift, dark)
+    lock(q, wide, "hair", .24, fringe_w(a1), shape=lambda u: min(1, .55 + 1.1 * u) * (1 - .90 * max(0, (u - .74) / .26) ** 1.5), n=n); shade(first, n, 8, lambda u, g: max(0, .34 - dark + .44 * bump(u, .60, .07) * (math.sin(g) > .3) - .34 * max(0, math.cos(g) + .1)))
+for i, (a1, tip, wide) in enumerate(((-1, 1.580, .0130), (6.5, 1.583, .0105), (-8.5, 1.584, .0110), (14, 1.590, .0110), (-16, 1.588, .0115), (22, 1.602, .0100), (-24, 1.603, .0100), (31, 1.592, .0120), (-33, 1.590, .0125), (39, 1.588, .0110), (-41, 1.589, .0105), (47, 1.580, .0125), (-49, 1.578, .0125), (55, 1.562, .0120), (-57, 1.560, .0120))): bang(a1 * .74, a1, tip, wide, (.008, .0025)[(i + 1) // 2 % 2], (0, .05)[(i + 1) // 2 % 2])
 slim_ = lambda u: min(1, .15 + 2.4 * u) * (1 - .95 * max(0, (u - .62) / .38) ** 1.6)
 for s, k in ((1, "L"), (-1, "R")):
     w = ends[f"Hair_lock_long{k}"]; n = 16 if LOW else 30; q = SIDE[k]
@@ -174,16 +184,18 @@ CROWN = ((.020, 1.0), (.026, 1.03), (.040, 1.12), (.056, 1.20), (.070, 1.225), (
 first = len(V); loft([[cap(a, high(h, a, k), k * soft(a, h)) for a in CA] for h, k in ((.010, .95),) + CROWN], "cloth", HEADW); tone(first, [CN] * (len(CROWN) + 1), lambda i, u: (.2, .16, .22, .36, .52, .66, .70, .62, .56, .54, .54)[i] + .14 * math.cos(3 * math.tau * u + 1) + .10 * math.cos(math.tau * u - .8)); TONE.update({first + CN * (len(CROWN) + 1) + i: .5 for i in range(2)})
 tube([cap(a, high(.070, a), 1.232 * soft(a, .07)) for a in CA], .0028, "leather", HEADW, sides=4, closed=True)
 first = len(V); r = [[cap(a, h, 1, o) for a in CA] for h, o in ((-.012, -.004), (-.012, .004), (.000, .0062), (.012, .0062), (.024, .004), (.024, -.004))]; add([p for q in r for p in q], [(a * CN + i, a * CN + (i + 1) % CN, (a + 1) % 6 * CN + (i + 1) % CN, (a + 1) % 6 * CN + i) for a in range(6) for i in range(CN)], "leather", HEADW); tone(first, [CN] * 6, lambda i, u: gloss(math.tau * u, .35, .16))
-PA = np.linspace(-deg(66), deg(66), 11 if LOW else 21); reach_ = lambda a: .050 * max(0, math.cos(a * 90 / 68)) ** .65
-g = [[cap(a, -.006 - .024 * t ** 1.6, 1, .003 + reach_(a) * t) for a in PA] for t in np.linspace(0, 1, 4 if LOW else 7)]; first = len(V); slab(g, .0050, "leather", HEADW, edge="iron", edge_r=.0026)
+PA = np.linspace(-deg(66), deg(66), 11 if LOW else 21); reach_ = lambda a: .062 * max(0, math.cos(a * 90 / 68)) ** .65
+g = [[cap(a, -.006 - .034 * t ** 1.5, 1, .003 + reach_(a) * t) for a in PA] for t in np.linspace(0, 1, 4 if LOW else 7)]; first = len(V); slab(g, .0050, "leather", HEADW, edge="iron", edge_r=.0026)
 if len(V) > first:
     for i in range(len(g)):
         for j, a in enumerate(PA): TONE[first + i * len(PA) + j] = .40 + .60 * bump(a, .28, .20) + .30 * bump(a, -.42, .13)
 WHOLE = True
 for a in (.95, -.95): p = cap(a, .006, 1, .009); buckle(p, p - cap(a, .006, 1, 0), UPWARD, .012, .013, HEADW, .0030)
-p = cap(-.42, .006, 1, .009); box(p, (.014, .004, .010), "red", HEADW, facing(-.42)); p = cap(.42, high(.047, .42), 1.19, .005); o = (p - cap(.42, high(.047, .42), 1.0)).normalized()          # a wing of steel as badge, a touch of red in the band
-for x, y, a_ in ((0, .024, 0), (-.010, .017, .5), (.010, .017, -.5), (-.013, .004, 1.0), (.013, .004, -1.0)): e1 = UPWARD.cross(o).normalized(); tube([p - UPWARD * .014, p + e1 * x * .7 + UPWARD * y * .5, p + e1 * x * 1.3 + UPWARD * y], lambda t: .0046 * math.sin(math.pi * (.15 + .80 * t)) ** .7 + .0004, "steel", HEADW, sides=5)
-spark(p - UPWARD * .012 + o * .003, o, .009, .004, "red", HEADW, 4)
+p = cap(-.42, .006, 1, .009); box(p, (.014, .004, .010), "red", HEADW, facing(-.42)); p = cap(.66, high(.048, .66), 1.17, .007); o = (p - cap(.66, high(.048, .66), 1.0)).normalized(); e1 = UPWARD.cross(o).normalized(); e2 = o.cross(e1)          # a moth of steel wire as badge, touches of red in the band
+box(cap(-.56, .006, 1, .009), (.010, .004, .010), "red", HEADW, facing(-.56))
+for s in (1, -1):
+    for x, y, a_, l_, w_ in ((.012, .014, .55, .020, .0095), (.010, -.009, 2.2, .015, .0080)): d_ = e1 * s * math.sin(a_) + e2 * math.cos(a_); f_ = e1 * s * math.cos(a_) - e2 * math.sin(a_); q = p + e1 * s * x * .8 + e2 * y; tube([q + d_ * math.cos(t) * l_ * .8 + f_ * math.sin(t) * w_ for t in np.linspace(0, math.tau, 10 if LOW else 16, False)], .0030, "steel", HEADW, sides=4, closed=True); spark(q + d_ * l_ * .15 + o * .001, o, l_ * .42, .004, "iron", HEADW, 4, .3)
+tube([p + e2 * .020 + o * .002, p + o * .004, p - e2 * .024 + o * .002], lambda t: .0044 * math.sin(math.pi * (.15 + .7 * t)), "steel", HEADW, sides=5)
 root_ = skull(-deg(128), deg(6), .016); tip_ = U((-.232, .150, 1.532)); tube([root_, root_.lerp(tip_, .34), root_.lerp(tip_, .60), root_.lerp(tip_, .66), tip_], lambda t: .0050 * (1 - t) ** .8 + .0008 + .0045 * bump(t, .58, .045), "iron", HEADW, sides=6)
 TURN_ = 1.05 if LOW else 1.5
 for a0, a1, dip, r in ((-98, -166, .074, .0068), (-106, -158, .050, .0050)):
@@ -218,7 +230,8 @@ for i in range(N_): t = (i + .5) / N_; p = a_.lerp(b_, t) + U((0, 0, -.052 * mat
 cw = follow("Charm", CHARM); e = CHARM[0]; link(e, (0, 0, 1), (0, 1, 0), .0110, .0100, .0030, "steel", kw)
 for i in range(3): link(e + U((0, 0, -.020 - .014 * i)), (0, 0, 1), (1, 0, 0) if i % 2 == 0 else (0, 1, 0), .0095, .0055, .0030, "steel", cw)
 c_ = e + U((0, 0, -.084))
-for d_, l in (((0, 0, 1), .020), ((0, 0, -1), .034), ((0, 1, 0), .015), ((0, -1, 0), .015)): d_ = U(d_); s_ = d_.cross(U((1, 0, 0))); g = [[c_ + d_ * l * t + s_ * k * w_ + U((.0022, 0, 0)) for k in (-1, 0, 1)] for t, w_ in ((0, .0026), (.70, .0026), (.80, .0050), (1, .0008))]; slab(g, .0044, "steel", cw)          # the cross
+for d_, l in (((0, 0, 1), .021), ((0, 0, -1), .033), ((0, 1, 0), .020), ((0, -1, 0), .020)): d_ = U(d_); s_ = d_.cross(U((1, 0, 0))); g = [[c_ + d_ * l * t + s_ * k * w_ + U((.0022, 0, 0)) for k in (-1, 0, 1)] for t, w_ in ((0, .0032), (.52, .0034), (.68, .0078), (.80, .0050), (.88, .0052), (1, .0006))]; slab(g, .0044, "steel", cw)
+ball(c_, (.0050, .0050, .0050), "iron", cw, n=8, m=5)          # the cross
 ball(e + U((0, 0, -.120)), (.0060, .0060, .0060), "gold", cw, n=8, m=5); bow(e + U((0, 0, -.136)), (0, 1, 0), (0, 0, 1), (1, 0, 0), .026, .010, .0036, "gold", cw); tube([e + U((0, 0, z)) for z in (-.140, -.156)], .0066, "gold", cw, sides=6)
 for y, z1, w_ in ((-.005, -.272, .0100), (.006, -.290, .0105)): strip([e + U((0, y * .4, -.150)), e + U((0, y, -.20)), e + U((.002, y * 1.5, z1))], w_, (1, 0, 0), "gold", cw, .0040)
 tube([e + U((0, 0, -.150)), e + U((.003, .016, -.21)), e + U((.003, .019, -.262))], .0022 if not LOW else .0030, "gold", cw, sides=4)
