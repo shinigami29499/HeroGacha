@@ -25,6 +25,7 @@ The Orca main session is `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
 - "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u": every team ships what it has checked; this goes before any "shown to the owner first" below.
 - "Clestia. Avatar of spriit of the first dawn". With Story and Design.
 - "Nashita the mage who mentor, and betray lielle. Embodiement of betrsyllyal and lie". With Story and Design; it explains "Lielle mage" and replaces the written part on Nashira.
+- "Lille . Is reincarcition of the concept naive and kind". With Story, in the same rewrite.
 - "Each hero evade should have have own ghost trail effect". Later: "For hero with no dash (yet) then dont make one": no hero gets a dash it does not have, and no dash trail.
 - "Stop working on sound effect. Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it". "Stop" was read as a typing slip for "Start", and the owner was told so.
 
