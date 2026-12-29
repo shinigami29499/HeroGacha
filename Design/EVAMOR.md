@@ -8,7 +8,7 @@ State, 29 December 2026, afternoon: complete in code on `claude/evamor-join` and
 
 - **One place in the team, two bodies.** Eva is a knight and Mor a ranger from the first moment, in everything that follows from the class: threat (8000 and 2000), defense, attack and reach.
 - **Together** they are the supporter. Each has half of its health (60). They share the mana and the waiting time of the skill. A blow of either brings half the usual mana, because there are two of them.
-- **Eva never leaves Mor.** She fights only enemies within 2.8 m of Mor and otherwise stands 1.1 m in front of her, towards the nearest enemy. Mor in turn does not go on while Eva is more than 2.4 m behind.
+- **Eva never leaves Mor.** She fights only enemies within 3.2 m of Mor and otherwise stands 1.1 m in front of her, towards the nearest enemy. **While Eva has nobody to fight, Mor steps up to 2.8 m from her own target**, so that the fight comes into Eva's reach; as soon as Eva fights, Mor shoots from afar again. Before this rule (29 December 2026) Eva had somebody to fight only 33 to 35 % of the time they were together, now 57 to 60 %. In place of a Lin, AUTO wins 65 % of chapter 5 and 67 % of chapter 8 with it (48 fights each, give or take 14), against 71 and 75 % before and 62 and 56 % for the usual team. Mor in turn does not go on while Eva is more than 2.4 m behind.
 - **One falls:** the other takes the full health of her own class (Mor 120, Eva 190) with the same share of it and a quarter of it on top, and her own skills.
 - **The hero is down** only when both are.
 
