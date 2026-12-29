@@ -30,6 +30,8 @@ public partial class Fighter : MonoBehaviour
 
     public float Health { get; protected set; }
     public bool Alive => Health > 0;
+    /// <summary>Nobody sees this one now. Untargeted: nobody can choose it as a target.</summary>
+    public virtual bool Unseen => false; public virtual bool Untargeted => false;
     /// <summary>Dead, or knocked down and not up again yet.</summary>
     public bool Lying => !Alive || current == "fall" && stun > 0 || Downed;
     public bool Safe { get; protected set; }          // cannot be hit (dodging)
@@ -254,7 +256,7 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>The key poses of a blow that only this body has; null: the common ones.</summary>
     protected virtual Blow Own(in Strike s) => null;
-    Blow Keys(MoveSet.Move m) => m == move && Own(strike) is { } own ? own : m.end > 0 ? null : Poses.Find(m == move && strike.pose != null ? strike.pose : m.name);
+    Blow Keys(MoveSet.Move m) => m == move && Own(strike) is { } own ? own : m.end > 0 ? null : (m == move && Poses.Find(strike.pose) is { } named ? named : Poses.Find(m.name));
     static float Ends(MoveSet.Move m) => m.end > 0 ? m.end : m.length; static float Before(MoveSet.Move m) => m.end > 0 ? m.impact - m.raise : Approach;          // where a move is over; seconds of the recording that lead up to a flowing blow
     HumanBodyBones Bone(MoveSet.Move m) => Keys(m) is { } b ? Poser.Bone(b.part, Right) : Right != m.swap ? m.limb : m.limb switch
     {

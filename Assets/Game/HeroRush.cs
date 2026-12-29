@@ -8,7 +8,7 @@ public partial class Hero
     float rush = -1, rushRun, crouch, brake; Strike rushBlow; Fighter rushAt;          // rush: seconds since it began, -1: none
     /// <summary>On the way to a blow.</summary>
     public bool Rushing => rush >= 0 && Alive;
-    protected override bool OwnWay => Rushing || Piercing || base.OwnWay;          // the run-up of an own blow is not held
+    protected override bool OwnWay => Rushing || Piercing || Hopping || base.OwnWay;          // the run-up of an own blow is not held
     /// <summary>For the checks: how often this one has run to a blow.</summary>
     public int Rushes { get; private set; }
 
@@ -16,6 +16,7 @@ public partial class Hero
         Coil_ = new() { hip = new(-.08f, .66f), pelvis = 16, turn = 50, chest = 30, twist = 44, lead = new(.48f, .17f, .05f), rear = new(.47f, .00f, .19f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.30f, 0, -.08f), rearFoot = new(-.40f, 0, .10f), rearHeel = 40, leadKnee = new(1, 0, .2f), rearKnee = new(1, 0, .4f) },
         Stop_ = new() { hip = new(-.18f, .72f), pelvis = -4, turn = 54, chest = 4, twist = 50, lead = new(.33f, .16f, .04f), rear = new(.40f, .11f, .20f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.60f, 0, -.10f), rearFoot = new(-.34f, 0, .10f), leadHeel = -16, rearHeel = 18, leadKnee = new(1, 0, .22f), rearKnee = new(.4f, 0, 1) };
 
+    Pose HopPose => Armed ? Pose.Mix(Posed, Elder ? EvamorMoves.EvaDarts : EvamorMoves.MorDarts, Mathf.SmoothStep(0, 1, hop / .08f)) : Pose.Mix(Posed, Right ? Running : Running.Flipped(), Mathf.SmoothStep(0, 1, hop / .08f));
     Pose RushPose
     {
         get
