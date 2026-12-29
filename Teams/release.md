@@ -49,6 +49,8 @@ Next:
 
 **Arrived after the wrap-up (Model, for the next turn):** clean branch `claude/model-ready` (pushed, without Celestia; their other branch stays out). `9b8f4bfc`: faces of Lielle and Nashira, can go alone. `13aea0ea`: Lin's new body, **only with `claude/motion-lin`** (which Motion earlier marked not compiled: ask Motion first). Both Blender-only. Check: reimport and rebuild the three prefabs (Lin's needs `Joints.number = 2`); faces from the battle camera and the side, blinking, open mouth; Lin's feet, stride, fists, panels and braid, height. If Lin fails, leave her out and send Model the picture.
 
+**Fight, after the wrap-up:** merge `30b0e9ce` (one commit on `84c69e55`: the balance repair) before anything goes to players; that settles point 2 above as far as balance goes. Compiled and measured in story fights, the whole check list not rerun.
+
 ## One combined turn (coordinator's decision, 29 December, late; owner: "I feel like we moving so slow. any way to speed thing up?")
 
 - Every ready team branch (Fight, Motion, VFX, Interface, Sound, Design art, Windows updates) is joined into one, compiled once, checked and filmed once; each lead gets its pictures. It replaces the separate turns and their order below. Release what passes at once.
