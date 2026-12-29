@@ -63,6 +63,7 @@ Evamor | Howl of Grief | Make enemies bleed and hit weaker, while heroes steal l
 Evamor | Descent | Slam down from the sky, then change between spear and bow.
 Evamor | Guarding Light | Bash with the shield, draw enemies, then strike all in front.
 Evamor | Far Light | Shoot an arrow of light through a whole line of enemies.
+Evamor | At Your Side | Dash to a hurt hero, shield those near, and draw enemies.
 Evamor | Under Her Wings | Make every hero invulnerable for a while.
 Evamor | Falling Star | Drop a spear of light to hurt and stun where it lands.
 Evamor | Attack 1 | Strike five blows up close.
