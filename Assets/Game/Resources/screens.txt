@@ -132,9 +132,19 @@ fight.next = Stronger enemies
 fight.giant = A giant is coming
 fight.last = Last round
 fight.named = {0} is coming
-// The story lead's names of the two giants, by the chapter in whose last round each comes.
+// The story lead's names of the giants, by the chapter in whose last round each comes (4 and 8: the numbers Trial.cs still gives them).
 giant.4 = The Eldest
 giant.8 = The Lantern Eater
+giant.20 = Nashira
+giant.30 = The Lady Underneath
+giant.39 = The Gilded Mother
+giant.50 = The Last Gale
+giant.59 = Hazard
+giant.69 = The Foreman
+giant.79 = War
+giant.90 = Dream
+giant.96 = Teacher
+giant.99 = What He Carries
 fight.passed = {0} of {1} got past
 result.passed = All your lights went out.
 

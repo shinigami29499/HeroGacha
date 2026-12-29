@@ -80,7 +80,9 @@ Lin, Celestia and Lielle climbed out of the Lampless. Lin gave the Lady Undernea
 
 Their stories are in `../HEROES-NEW.md`. They speak in `!` lines and appear in the chapter text. The team that fights is the player's choice, so no chapter may depend on a new hero being in it.
 
-## The form (see `2-chapters.txt` and `2-scenes.txt` as the pattern)
+## The form
+
+The chapters now stand in `Assets/Game/Resources/chapters.txt` and `scenes.txt`; a new world is added there, in this form:
 
 - Chapter file: two comment lines, `@ World name`, `~> its one line` (at most 80 letters), three `# Part` headings, and for each chapter `## Title` (at most 22 letters), `= Lin`, `= Celestia` or `= Lielle`, `> one line` (at most 80), then three to five paragraphs, one a line, 600 to 900 letters in all.
 - Scene file: `## N` (the chapter number), `[before]`, four to six lines, `[after]`, three to five lines. Spoken lines `Lin (soft): ...` for Lin, Celestia and Lielle only (moods: glad, soft, worried, sad, angry, surprised, sly; none is calm). Everybody else speaks in a `! ...` line. The last `!` line of `[before]` says who the enemy is and why they fight. `[after]` ends with one `> ...` line that leads on. No line over 72 letters.
