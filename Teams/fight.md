@@ -12,11 +12,12 @@ Orders of the main session, in this order: unlock every hero (done), the rule fo
 
 | Branch, folder under `.claude/worktrees/` | Commit | Holds | State |
 | --- | --- | --- | --- |
-| `claude/unlock-all` | `a38d46b6` | every player owns every built hero | with the release lead for 1.26.3 |
-| `claude/balance-126` | `2e092cbe` | columns with an effect, at most three in a column, stronger chapters 3 to 8, the texts for it | with the release lead for the version after 1.26.3, who looks at it in Unity |
+| `claude/unlock-all` | `a38d46b6` | every player owns every built hero | out since 1.26.3 |
+| `claude/balance-126` | `2e092cbe` | columns with an effect, at most three in a column, stronger chapters 3 to 8, the texts for it | out in 1.26.4 |
 | `claude/evamor-join` | newest | balance, Evamor with rules, bodies, poses, card and playground board, and the standing models (`Exhibit.cs`) | complete in code; the Motion lead takes the Unity turn after the release build and the Interface lead's turn |
-| `claude/gacha-rules` | `8f4151ef` | recruiting: ranks, wish, guaranteed draw, stars (`ProgressDraws.cs`, `Amounts.cs`), with all of `claude/evamor-join` in it | with the Interface lead for the new page; must not ship without it |
+| `claude/gacha-rules` | `d2e34ccf` | recruiting: ranks, wish, guaranteed draw, stars (`ProgressDraws.cs`, `Amounts.cs`), with all of `claude/evamor-join` in it | with the Interface lead for the new page; must not ship without it |
 
+- **Main 1.26.4 is joined** into `claude/evamor-join` (`5928bcb5`) and `claude/gacha-rules`; the part "columns" of the play check is corrected there, not yet run in Unity.
 - **Checked, 13:30:** all 26 checks of the joined Evamor branch are right, except the known line of `locks`. Five stars are worth about seven levels (`game-rules.md`).
 - **Next:** (1) Mend what the Unity turns of Motion and Interface find. (2) When her turn is clean: `claude/evamor-join` to the release lead as `merge_ready`, then one short READY to the main session that says what to look at. (3) Then join `claude/evamor-join` into `claude/gacha-rules` again.
 - **Asked of others:** the UI writer has the list of Evamor's playground buttons (`playground.txt`). The Model lead rebuilds Eva and draws Mor anew, VFX and sounds come later: all of it is swapped in when it is there.
