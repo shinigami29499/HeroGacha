@@ -86,21 +86,18 @@ CelestiaHit-3 | bell.wav | 0.06 |  | -13 | 4800 | 0.67
 CelestiaHit-4 | whsynth.wav | 3.94 |  | 0 | 3900 | 1.24
 CelestiaHit-4 | gore.wav | 16.6 |  | -7 | 770
 CelestiaHit-4 | bell.wav | 0.06 |  | -13 | 4800 | 0.94
-CelestiaHeal-1 | chime:74 | 0 | 0 | -2
-CelestiaHeal-1 | chime:78 | 0 | 0.12 | -2
-CelestiaHeal-1 | chime:81 | 0 | 0.24 | -1
-CelestiaHeal-1 | chime:86 | 0 | 0.36 | -6
-CelestiaHeal-1 | whsynth.wav | 3.55 |  | -13 | 2600 | 0.8
-CelestiaHeal-2 | chime:76 | 0 | 0 | -2
-CelestiaHeal-2 | chime:81 | 0 | 0.12 | -2
-CelestiaHeal-2 | chime:83 | 0 | 0.24 | -1
-CelestiaHeal-2 | chime:88 | 0 | 0.36 | -6
-CelestiaHeal-2 | whsynth.wav | 3.55 |  | -13 | 2600 | 0.8
-CelestiaHeal-3 | chime:78 | 0 | 0 | -2
-CelestiaHeal-3 | chime:81 | 0 | 0.12 | -2
-CelestiaHeal-3 | chime:86 | 0 | 0.24 | -1
-CelestiaHeal-3 | chime:90 | 0 | 0.36 | -7
-CelestiaHeal-3 | whsynth.wav | 3.55 |  | -13 | 2600 | 0.8
+CelestiaHeal-1 | play:chime:74 | 0 | 0 | -3
+CelestiaHeal-1 | play:chime:78 | 0 | 0 | -7
+CelestiaHeal-1 | play:chime:81 | 0 | 0 | -8
+CelestiaHeal-1 | play:harp:62 | 0 | 0 | -11
+CelestiaHeal-2 | play:chime:71 | 0 | 0 | -3
+CelestiaHeal-2 | play:chime:74 | 0 | 0 | -7
+CelestiaHeal-2 | play:chime:79 | 0 | 0 | -8
+CelestiaHeal-2 | play:harp:67 | 0 | 0 | -11
+CelestiaHeal-3 | play:chime:73 | 0 | 0 | -3
+CelestiaHeal-3 | play:chime:76 | 0 | 0 | -7
+CelestiaHeal-3 | play:chime:81 | 0 | 0 | -8
+CelestiaHeal-3 | play:harp:57 | 0 | 0 | -11
 CelestiaSanctuary-1 | atmos.wav | 1.0 |  | 0 | 6600
 CelestiaSanctuary-1 | boom.wav | 0 | 0.12 | -4 | 200
 CelestiaSanctuary-1 | revglass.wav | 0.35 |  | -10 | 8800 | 0.9
@@ -163,8 +160,11 @@ CrushLands-2 | doors.wav | 11.14 |  | 0 | 1540 | 0.8
 CrushLands-2 | stonesteel.wav | 0 |  | -5 | 4400 | 0.6
 CrushLands-2 | rocks.wav | 2.6 | 0.1 | -6 | 5500
 Press-1 | chess.wav | 1.99 |  |  |  | 1.12
+Press-1 | wooddrop.wav | 0.06 | 0.009 | -3 | 4500 | 1.2
 Press-2 | chess.wav | 1.99 |  |  |  | 0.9
+Press-2 | wooddrop.wav | 0.06 | 0.009 | 0 | 4500 | 0.95
 Press-3 | chess.wav | 1.99
+Press-3 | wooddrop.wav | 0.06 | 0.009 | -3 | 4500 | 1.15
 Victory-1 | atmos.wav | 2 |  | -7 | 8800
 Victory-1 | chime:69 | 0 | 0.05 | -4
 Victory-1 | chime:74 | 0 | 0.32 | -3
@@ -183,14 +183,14 @@ Critical-3 | woodcrash.wav | 0.12 |  | 0 | 7700 | 1
 Critical-3 | flesh.wav | 9.77 |  | -2 | 4840
 Critical-3 | gore.wav | 4.61 |  | -4 | 1540
 Block-1 | gore.wav | 2.25 |  | 0 | 1760
-Block-1 | box.wav | 0.28 |  | -3 | 2640 | 0.9
-Block-1 | stonesteel.wav | 0 |  | -9 | 3300 | 0.7
+Block-1 | box.wav | 0.28 |  | -2 | 2640 | 0.9
+Block-1 | stonesteel.wav | 0 | 0.008 | -5 | 4100 | 0.7
 Block-2 | gore.wav | 4.61 |  | 0 | 1760
-Block-2 | box.wav | 0.28 |  | -3 | 2640 | 0.98
-Block-2 | stonesteel.wav | 0 |  | -9 | 3300 | 0.7
+Block-2 | box.wav | 0.28 |  | -2 | 2640 | 0.98
+Block-2 | stonesteel.wav | 0 | 0.013 | -4 | 4100 | 0.7
 Block-3 | gore.wav | 16.6 |  | 0 | 1760
-Block-3 | box.wav | 0.28 |  | -3 | 2640 | 1.06
-Block-3 | stonesteel.wav | 0 |  | -9 | 3300 | 0.7
+Block-3 | box.wav | 0.28 | 0.006 | -3 | 2640 | 1.06
+Block-3 | stonesteel.wav | 0 | 0.004 | -3 | 4100 | 0.7
 Evade-1 | whfast.wav | 0.42 |  | 0 | 4200 | 1
 Evade-1 | glove.wav | 6.2 |  | -8 | 7700
 Evade-2 | whwater.wav | 1.4 |  | 0 | 6600 | 1.2
