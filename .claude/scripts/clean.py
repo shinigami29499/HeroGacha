@@ -144,7 +144,8 @@ def main():
             or (norm(folder).lower() + '"') in running
 
     def consider(kind, path, hours):
-        if os.path.islink(path) or not os.path.exists(path):
+        # A junction is not a link to os.path.islink, and walking into one would empty the folder it points to.
+        if not os.path.lexists(path) or os.path.islink(path) or getattr(os.lstat(path), 'st_file_attributes', 0) & 0x400:
             return
         size, newest = measure(path)
         if size and now - newest > hours * 3600:
