@@ -129,7 +129,7 @@ public static class FilmCheck
         for (int side = 0; side < 2; side++)
         {
             FollowCam.Level = view == 1 ? Hero.Team[0].transform : null;
-            string way = side == 0 ? "right" : "left"; float far = healer || night ? 5.8f : 4; var place = new Vector3(1.6f + (side == 0 ? -far : far), 0, .3f);          // the dummy stands at 1.6
+            string way = side == 0 ? "right" : "left"; float far = healer || night ? 5.8f : 4; var place = new Vector3(Mathf.Min(1.6f + (side == 0 ? -far : far), Fighter.Edge - .4f), 0, .3f);          // the dummy stands at 1.6; beyond the edge of the court nobody arrives, and she would walk on the spot
             if (only.Length == 0) { yield return Back(); Begin("stand"); for (int i = 0; i < 90; i++) yield return Picture(); }
             for (int d = 0; only.Length == 0 && side == 0 && d < 8; d++)
             {
