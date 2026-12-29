@@ -34,7 +34,7 @@ public class SpiritHand
     /// <summary>For effects and checks: 0 the weapons are gone .. 1 they are whole.</summary>
     public float Gathered { get; private set; }
     /// <summary>The sword in the hand behind: the fist, the way of the blade, its point. Then the same of the one in the hand nearer to the enemy, if she has two (Twin).</summary>
-    public Vector3 Grip => edge[0].grip; public Vector3 Way => edge[0].way; public Vector3 Point => Grip + Way * Ahead; public bool Twin => left != null; public Vector3 Grip2 => edge[1].grip; public Vector3 Way2 => edge[1].way; public Vector3 Point2 => Grip2 + Way2 * Long;
+    public Vector3 Grip => edge[0].grip; public Vector3 Way => edge[0].way; public Vector3 Point => Grip + Way * Ahead; public bool Twin => left != null; public Vector3 Grip2 => edge[1].grip; public Vector3 Way2 => edge[1].way;
     /// <summary>The shield of the angel: its middle and where it looks.</summary>
     public Vector3 Middle { get; private set; } public Vector3 Faces { get; private set; }
     /// <summary>Bow: its middle, where the upper limb points and where an arrow goes; the place of the hand at the string, and how far it is drawn, 0 to 1.</summary>
@@ -43,7 +43,7 @@ public class SpiritHand
     /// <summary>Towards the camera that looks at her; nothing said: the camera of the fight.</summary>
     public Vector3 Near;
     /// <summary>Blades or shield have just stopped a blow at this place: they light up for a moment. Met: seconds ago.</summary>
-    public void Meet(Vector3 at) { MetAt = at; Met = 0; } public Vector3 MetAt { get; private set; } public float Met { get; private set; } = 9;
+    public void Meet(Vector3 at) { Met = 0; } public float Met { get; private set; } = 9;
     /// <summary>For the checks: how far a hand is from what it should hold, metres; how deep the blade runs through her own trunk or head.</summary>
     public float Off { get; private set; } public float Pierced => sword == null || Gathered < .5f ? 0 : Mathf.Max(Within(At(Rear, Blade(Rear)), Way), Twin ? Within(At(Lead, left), Way2) : 0);
     /// <summary>For the checks: where the pose wants the blade or the upper limb of the bow to point, and how far the wrist and the grip in the fist are turned for it, degrees.</summary>

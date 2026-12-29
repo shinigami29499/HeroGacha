@@ -13,14 +13,14 @@ public class WolfBody : MonoBehaviour
     class Trail { public Bone[] bone; public Vector3[] rest, way; public float stiff; public bool tail; }
 
     public Fighter Who { get; private set; }
-    Bone hips, spine0, spine1, chest, neck0, neck1, head, jaw, earL, earR; readonly Leg[] legs = new Leg[4]; readonly List<Trail> trails = new(); Animator body;
+    Bone hips, spine0, spine1, chest, neck0, neck1, head, jaw, earL, earR; readonly Leg[] legs = new Leg[4]; readonly List<Trail> trails = new();
     readonly Beast now = new(), goal = new(), rest = new(), still = new(); float yaw, yawing, beat, bank, speed; Vector3 was, moving; bool started; float size = 1;
     int count; bool striking; string act; float acted = -9, actFor = 1; float up_, rising, high_;
 
-    /// <summary>The way it looks, flat on the floor, and for effects the place of its jaws and of its paws (near and far in front, near and far behind).</summary>
-    public Vector3 Ahead => Quaternion.AngleAxis(yaw, Vector3.up) * Vector3.forward; public Vector3 Jaws => head.t.position + head.t.rotation * Quaternion.Inverse(head.rest) * new Vector3(0, -.05f, .28f) * size; public Vector3 Paw(int i) => legs[Of(i)].d.t.position;
+    /// <summary>The way it looks, flat on the floor.</summary>
+    public Vector3 Ahead => Quaternion.AngleAxis(yaw, Vector3.up) * Vector3.forward;
     /// <summary>For the checks: how far a paw that stands slid in the last picture, and how far one is under the floor, metres; how many paws stand; how far one that should stand is over the floor.</summary>
-    public float Slid { get; private set; } public float Under { get; private set; } public int Standing { get; private set; } public float Hovers { get; private set; } public bool Airy => now.loose > .05f;
+    public float Slid { get; private set; } public float Under { get; private set; } public int Standing { get; private set; } public float Hovers { get; private set; }
 
     /// <summary>The model beside the fighter becomes its body. Null: the model has not the bones of the wolf. To be called while the model still stands in its rest pose.</summary>
     public static WolfBody Wear(Fighter who, GameObject model)
@@ -116,8 +116,6 @@ public class WolfBody : MonoBehaviour
 
     bool East => Mathf.Sin(yaw * Mathf.Deg2Rad) >= 0;          // to the right of the picture: its right side is the one we see
     float Side => East ? 1 : -1;
-    /// <summary>The paw with this number of a pose: near and far in front, near and far behind.</summary>
-    int Of(int i) => i / 2 * 2 + ((i % 2 == 0) == East ? 1 : 0);
     int Role(int leg) => leg / 2 * 2 + ((leg % 2 == 1) == East ? 0 : 1);
 
     float phase, gallop, trot, period = .8f, duty = .62f;

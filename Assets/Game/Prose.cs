@@ -8,11 +8,11 @@ using UnityEngine.UI;
 public class Passage
 {
     /// <summary>Letters in one row that look alike. y: the line they stand on.</summary>
-    public struct Run { public string text; public float x, y, wide; public bool bold; public Color color; }
-    /// <summary>A word with an explanation, or the part of it in one row. id: the whole mark with its values, as Glossary.Of takes it. group: the same for all parts of one word.</summary>
-    public struct Spot { public string id; public int group; public Rect at; public float line; public Color color; }
+    public struct Run { public string text; public float x, y; public bool bold; public Color color; }
+    /// <summary>A word with an explanation, or the part of it in one row. id: the whole mark with its values, as Glossary.Of takes it.</summary>
+    public struct Spot { public string id; public Rect at; public float line; public Color color; }
     public readonly List<Run> runs = new(); public readonly List<Spot> spots = new();
-    public float size, wide, high; public int rows; public bool torn;          // wide: the longest row; torn: a word was longer than a row
+    public float size, wide, high; public bool torn;          // wide: the longest row; torn: a word was longer than a row
     /// <summary>Marks and numbers nobody knows.</summary>
     public readonly List<string> wrong = new();
 
@@ -21,7 +21,7 @@ public class Passage
     /// <summary>Breaks the text into rows, never between a number and what it counts. ruler: width of a letter, thick or not, at this size. tone: one colour for all; flat: no word is explained.</summary>
     public static Passage Lay(string text, Kit kit, float width, float size, Func<char, bool, float, float> ruler, Color? tone = null, bool flat = false)
     {
-        var p = new Passage { size = size }; float top = 0; int group = 0; string full = Fill(text, kit, p.wrong); var letters = new List<char>(); var of = new List<int>(); var looks = new List<(string id, Color color, bool bold, bool tied)>();
+        var p = new Passage { size = size }; float top = 0; string full = Fill(text, kit, p.wrong); var letters = new List<char>(); var of = new List<int>(); var looks = new List<(string id, Color color, bool bold, bool tied)>();
         foreach (string thought in full.Split('\n'))
         {
             letters.Clear(); of.Clear(); looks.Clear(); if (top > 0) top += size * Gap;
@@ -38,11 +38,10 @@ public class Passage
                 for (int i = from; i < end;)
                 {
                     int look = of[i], j = i; float w = 0; while (j < end && of[j] == look) w += Wide(j++); var (id, color, bold, _) = looks[look]; float line = top + size * Foot;
-                    p.runs.Add(new Run { text = string.Concat(letters.GetRange(i, j - i)), x = x, y = line, wide = w, bold = bold, color = color }); if (id != null) p.spots.Add(new Spot { id = id, group = group + look, at = new Rect(x, top, w, size * Row), line = line, color = color }); x += w; i = j;
+                    p.runs.Add(new Run { text = string.Concat(letters.GetRange(i, j - i)), x = x, y = line, bold = bold, color = color }); if (id != null) p.spots.Add(new Spot { id = id, at = new Rect(x, top, w, size * Row), line = line, color = color }); x += w; i = j;
                 }
-                p.wide = Mathf.Max(p.wide, x); top += size * Row; p.rows++; from = to; while (from < letters.Count && letters[from] == ' ') from++;
+                p.wide = Mathf.Max(p.wide, x); top += size * Row; from = to; while (from < letters.Count && letters[from] == ' ') from++;
             }
-            group += looks.Count;
         }
         p.high = top; return p;
     }

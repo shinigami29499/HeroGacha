@@ -9,12 +9,12 @@ public static class LinCheck
 {
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; } static readonly WaitForEndOfFrame End = new();
     static void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
-    static readonly Dictionary<Hero, float> stands = new(); static float longest, still;          // seconds: in the guard without dome or block; in the dome without a punch although somebody is near
+    static readonly Dictionary<Hero, float> stands = new(); static float longest;          // seconds in the guard without dome or block
 
     /// <summary>Runs beside all other checks.</summary>
     public static IEnumerator Watch()
     {
-        stands.Clear(); longest = still = 0; var idle = new Dictionary<Hero, float>();
+        stands.Clear(); longest = 0; var idle = new Dictionary<Hero, float>();
         while (true)
         {
             yield return End; float dt = Time.deltaTime; if (dt <= 0) continue;
@@ -114,7 +114,7 @@ public static class LinCheck
             Fighter.Landed = landed; Fighter.Met = met; got[k, n] = (hit, end, hurt / might, what, hit > 0 && !other && hero.Alive && foe.Alive && !hero.Stunned && (k == 0 || !got[0, n].ok || what == got[0, n].what));          // who only flinches holds her blow for a shorter time than who is stopped by it: compared only where both did the same
             void Room() { Nurse(); foreach (var f in Fighter.All) if (f != hero && f != foe && f is Ranked { Alive: true } r) r.Put(new Vector3(-Fighter.Edge, 0, r.transform.position.z)); }
         }
-        Hero.Plain = plain; Fighter.Landed = landed; Fighter.Met = met; string said = ""; float late = 0, more = 0; int judged = 0; bool same = true;
+        Hero.Plain = plain; Fighter.Landed = landed; Fighter.Met = met; string said = ""; float late = 0, more = 0; int judged = 0;
         for (int n = 0; n < 3; n++) { var a = got[0, n]; var b = got[1, n]; said += $"; {n + 1}: "; if (!a.ok || !b.ok) { said += "not judged"; continue; } judged++; late = Mathf.Max(late, Mathf.Abs(a.hit - b.hit), Mathf.Abs(a.end - b.end)); more = Mathf.Max(more, Mathf.Abs(a.harm - b.harm)); said += $"lands {a.hit:0.00} {b.hit:0.00} s, free {a.end:0.00} {b.end:0.00} s, damage {a.harm:0.0} {b.harm:0.0}, {a.what} {b.what}"; }
         log.WriteLine($"chains, attack 1 and 2 struck one by one{said}: {judged} of 3 judged {Say(judged > 1)}, times differ by {late * 1000:0} ms {Say(late < .05f)}, damage by {more:0.0} {Say(more < .1f)}");
     }

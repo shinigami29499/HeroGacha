@@ -7,7 +7,7 @@ using UnityEngine;
 public static class BodyCheck
 {
     const float Thrown = 1.5f, Slow = .3f, Goal = .8f;          // seconds a fallen body may fly, bounce and slide; slower than so many metres a second is standing; nearer to the place nobody has to walk any more
-    class Look { public Vector3 at, hips, bed; public float down, still, spot, slow, way, seen, left; public bool dead; public void Rest() => still = spot = slow = left = 0; }
+    class Look { public Vector3 at, bed; public float down, still, spot, slow, way, seen, left; public bool dead; public void Rest() => still = spot = slow = left = 0; }
     static readonly Dictionary<Fighter, Look> looks = new(); static readonly List<Fighter> lost = new();
     static int heroes, foes, walkers, stops, walls; static float heroWay, foeWay, heroSeen, foeSeen, longest, slowest, onSpot, nearest, farthest, longestDown; static string worst;
 
@@ -38,9 +38,9 @@ public static class BodyCheck
         float dt = Time.deltaTime; if (dt <= 0) return; lost.Clear(); foreach (var f in looks.Keys) if (!f) lost.Add(f); foreach (var f in lost) looks.Remove(f);
         foreach (var f in Fighter.All)
         {
-            var at = Flat(f.transform.position); var hips = Flat(f.Middle - f.Shift); if (!looks.TryGetValue(f, out var l)) looks[f] = l = new Look { at = at, hips = hips };
+            var at = Flat(f.transform.position); var hips = Flat(f.Middle - f.Shift); if (!looks.TryGetValue(f, out var l)) looks[f] = l = new Look { at = at };
             if (f.Wall) walls++; if (!Judged.It(f)) continue;
-            float went = (at - l.at).magnitude; l.at = at; l.hips = hips; if (went > .6f) { l.Rest(); continue; }          // put there by another check
+            float went = (at - l.at).magnitude; l.at = at; if (went > .6f) { l.Rest(); continue; }          // put there by another check
             if (!f.Alive)
             {
                 if (!l.dead) { l.dead = true; l.down = l.way = 0; l.seen = -1; if (f is Hero) heroes++; else foes++; }

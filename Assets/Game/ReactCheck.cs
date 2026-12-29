@@ -9,7 +9,7 @@ public static class ReactCheck
     static string Say(bool ok) => ok ? "ok" : "WRONG"; static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
     const float Held = 1.5f, Rest = 1;          // told once more on purpose: seconds of a stun, and after it without a new one
     const int Most = 900;          // pictures: no wait lasts longer, also when the time of the game stands
-    struct Seen { public float way, high, stunned, lain, stop, free, health; public bool down, dizzy, struck; }          // metres along the wish, off the floor; seconds dizzy, until it lay, until it no longer flew, until it could act
+    struct Seen { public float way, high, stunned, lain, stop, free; public bool down, dizzy, struck; }          // metres along the wish, off the floor; seconds dizzy, until it lay, until it no longer flew, until it could act
 
     public static IEnumerator Run(StringWriter log)
     {
