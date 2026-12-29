@@ -1,6 +1,7 @@
 """Purpose: free the disk space that finished jobs leave behind.
 
-Job: looks at test output, caches of idle worktrees, finished project copies and old session temp folders.
+Job: looks at test output, caches of idle worktrees, finished project copies, old session temp folders, and leftovers
+of headless browsers and loose <id>.tmp files in the temp folder of the PC.
 Without --delete it only reports. With --delete it removes exactly what the report lists, for good.
 It never touches: tracked files, Assets of a checkout, chat histories, D: or the Drive, release builds (a project copy
 with one in Build stays whole), downloaded models, installed programs, hand-written files in the test output (scripts,
@@ -11,13 +12,18 @@ folders of worktrees nobody is working in (Unity builds them again).
 
     python -I .claude/scripts/clean.py                report only
     python -I .claude/scripts/clean.py --delete       remove what the report lists
-    options: --test-hours 6  --cache-hours 6  --copy-hours 6  --scratch-hours 48
+    options: --test-hours 6  --cache-hours 6  --copy-hours 6  --scratch-hours 48  --temp-hours 48
+
+Only the names in LEFTOVER are taken from the temp folder: what else lies there may be somebody's work.
 """
 import argparse, glob, os, re, shutil, stat, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Written by hand, so no run makes them again: they stay in the test output.
 BY_HAND = ('.py', '.sh', '.ps1', '.patch', '.diff', '.blend', '.fbx', '.keep')
+# What programs leave in the temp folder and make again: browser profiles and drag folders, and files named by a random id.
+LEFTOVER = re.compile(r'^(playwright_chromiumdev_profile-|playwright-artifacts-|scoped_dir\d+_|chrome_drag\d+_)'
+                      r'|^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.tmp(\.\w+)?$', re.I)
 
 
 def git(folder, *args):
@@ -187,6 +193,7 @@ def main():
     p.add_argument('--cache-hours', type=float, default=6)
     p.add_argument('--copy-hours', type=float, default=6)
     p.add_argument('--scratch-hours', type=float, default=48)
+    p.add_argument('--temp-hours', type=float, default=48)
     a = p.parse_args()
 
     common = git(HERE, 'rev-parse', '--path-format=absolute', '--git-common-dir')
@@ -246,6 +253,11 @@ def main():
             folder = os.path.join(scratch, name)
             if os.path.isdir(folder) and name in ours and now - ours[name] > a.scratch_hours * 3600:
                 consider('old session temp folder', folder, a.scratch_hours)
+
+    if running is not None:
+        for name in os.listdir(tempfile.gettempdir()):
+            if LEFTOVER.match(name):
+                consider('old temporary leftovers', os.path.join(tempfile.gettempdir(), name), a.temp_hours)
 
     if running is None:
         print('Running programs cannot be read: only test output is looked at.')
