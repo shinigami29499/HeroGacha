@@ -8,19 +8,26 @@ The owner: "cherry pick sfx. tell re-design" and "combat, menu, game start, game
 
 ## Status
 
-Started. Nothing changed yet but this log.
+Done and committed, not pushed. Nothing was run in Unity and nobody has heard the files.
 
 ## Plan
 
-1. `Tools/menu_sounds.py` (new) makes the menu sounds and the new pace sounds; their lines leave `Design/sounds.txt`, and `Tools/sounds.py cut` no longer reports them as missing.
-2. New cues at the end of `Cue`: Opening, Embark, Wave, Boss, Danger, LastFoe, RoundWon; rows in `Cues.All` and `Design/sound.md`.
-3. The deciding logic in `Cues.cs`, called from `Sound.Update`; Tick and Reward climb a pentatonic step.
-4. Checks in `Tools/sim/Cues.cs`; `run.sh cues 6`, `compile.sh`, `comments.py`; measure the files.
+1. `Tools/menu_sounds.py` makes the menu sounds and the new pace sounds; their lines left `Design/sounds.txt`, and `Tools/sounds.py cut` no longer reports them as missing. Done.
+2. New cues at the end of `Cue`: Opening, Embark, Wave, Boss, Danger, LastFoe, RoundWon. Done.
+3. `Cues.Pace` decides, `Sound.Update` calls it; `Cues.Climb` for Tick and Reward. Done.
+4. Checks. Done.
 
 ## Result
 
-None yet.
+- `bash Tools/sim/run.sh cues 6`: "cues: all ok" (pace from made-up states, three real fights with 29 rounds, the climb of the pitch).
+- `bash Tools/compile.sh`: game and editor code compile. `python Tools/comments.py`: nothing found.
+- `Tools/hear.py effects`: no click at any start or end among these files. By its own measure on a phone speaker some lie 2 to 3.5 dB under the median of all files (Boss, Danger, Defeat, Victory, Embark, Press, HeroLift-1, HeroSet).
+- `Tools/hear.py mask` with the fight and giant music at -11 dB: the pace cues, victory and defeat stand 8.6 dB or more above it in one band.
 
 ## Next step
 
-Write `Tools/menu_sounds.py`.
+The Sound lead merges the branch. Unity imports the new files (their `.meta` files are written by the script, copied from `Press-1.wav.meta` with new ids). Then the owner listens in the game.
+
+## Not checked
+
+The sound itself and the game in Unity or on a phone: when the title sound comes against the home theme, whether the pace cues come at the right moment on the screen, and `MusicCheck`'s "every sound once".

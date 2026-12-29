@@ -7,7 +7,7 @@ public class Sound : MonoBehaviour
 {
     const int Most = Cues.Most; const float Fade = .08f; static Sound one; static List<AudioClip>[] clips;
     readonly AudioSource[] voices = new AudioSource[Most]; readonly int[] what = new int[Most]; readonly float[] leaves = new float[Most], loud = new float[Most], last = new float[Cues.All.Length]; readonly int[] before = new int[Cues.All.Length];
-    readonly float[] heat = new float[Cues.All.Length]; float great, breath; bool filmed; readonly List<(Cue cue, float left, Hero who)> soon = new();          // soon: sounds of moves that have begun and not yet landed, in the time of the fight
+    readonly float[] heat = new float[Cues.All.Length]; readonly int[] step = new int[Cues.All.Length]; Cues.Told told; static readonly Action<Cue> tell = c => Play(c); float great, breath; bool filmed; readonly List<(Cue cue, float left, Hero who)> soon = new();          // soon: sounds of moves that have begun and not yet landed, in the time of the fight
     /// <summary>One of the great sounds is playing: the others step back.</summary>
     public static bool Great => one && Now < one.great;
     /// <summary>The world holds its breath: music and surroundings are silent for so many seconds and then come back softly. For the moment before a great result.</summary>
@@ -37,7 +37,7 @@ public class Sound : MonoBehaviour
     {
         if (one || !Ready) return; on = On; volume = Volume; var go = new GameObject("Sound"); DontDestroyOnLoad(go); one = go.AddComponent<Sound>();
         Hero.Acted += h => Cues.Moves(h.Act, h.ActFor, (cue, wait) => { if (wait <= 0) Play(cue); else one.soon.Add((cue, wait, h)); }); Hero.Formed += (_, old, now) => Play(Cues.Forms(old, now));
-        for (int i = 0; i < Most; i++) { var v = one.voices[i] = go.AddComponent<AudioSource>(); v.playOnAwake = false; v.spatialBlend = 0; } for (int i = 0; i < Cues.All.Length; i++) { one.last[i] = -9; one.before[i] = -1; } Guard(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) => Guard();
+        for (int i = 0; i < Most; i++) { var v = one.voices[i] = go.AddComponent<AudioSource>(); v.playOnAwake = false; v.spatialBlend = 0; } for (int i = 0; i < Cues.All.Length; i++) { one.last[i] = -99; one.before[i] = -1; } Guard(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) => Guard();
     }
     /// <summary>The ear of the scene gets the limit; every scene has a new one.</summary>
     static void Guard() { var ear = FindAnyObjectByType<AudioListener>(); if (ear && !ear.GetComponent<Limiter>()) ear.gameObject.AddComponent<Limiter>(); }
@@ -48,16 +48,17 @@ public class Sound : MonoBehaviour
     {
         var all = clips[k]; if (all == null) return; ref readonly var row = ref Cues.All[k]; float now = Now; if (now < last[k] + row.gap) return; int best = -1;
         for (int i = 0; i < Most; i++) { if (!voices[i].isPlaying) { best = i; break; } int rank = Cues.All[what[i]].rank; if (rank < row.rank && (best < 0 || rank < Cues.All[what[best]].rank)) best = i; }
-        if (best < 0) return; float again = Cues.Again(row.rank, now - last[k], ref heat[k]); last[k] = now; what[best] = k; leaves[best] = 0; loud[best] = Mathf.Pow(10, row.level / 20) * again * (row.rank < 2 && now < great ? Cues.Under : 1); if (row.rank == 3) great = Mathf.Max(great, now + row.longest * .8f);
+        if (best < 0) return; float again = Cues.Again(row.rank, now - last[k], ref heat[k]), climb = Cues.Climb((Cue)k, now - last[k], ref step[k]); last[k] = now; what[best] = k; leaves[best] = 0; loud[best] = Mathf.Pow(10, row.level / 20) * again * (row.rank < 2 && now < great ? Cues.Under : 1); if (row.rank == 3) great = Mathf.Max(great, now + row.longest * .8f);
         int pick = UnityEngine.Random.Range(0, all.Count); if (pick == before[k]) pick = (pick + 1) % all.Count; before[k] = pick;
-        var v = voices[best]; v.Stop(); v.clip = all[pick]; v.pitch = 1 + UnityEngine.Random.Range(-row.spread, row.spread); v.volume = volume * loud[best]; v.Play(); Played?.Invoke(v.clip.name, v.pitch, loud[best]);
+        var v = voices[best]; v.Stop(); v.clip = all[pick]; v.pitch = climb * (1 + UnityEngine.Random.Range(-row.spread, row.spread)); v.volume = volume * loud[best]; v.Play(); Played?.Invoke(v.clip.name, v.pitch, loud[best]);
     }
     /// <summary>This one is over before its end: it fades in a moment.</summary>
     public static void Hush(Cue cue) { if (one) Played?.Invoke("stop " + cue, 1, 0); if (one) for (int i = 0; i < Most; i++) if (one.what[i] == (int)cue && one.leaves[i] <= 0 && one.voices[i].isPlaying) one.leaves[i] = Fade; }
     void Update()
     {
-        if (filmed != Time.captureFramerate > 0) { filmed = !filmed; great = breath = 0; for (int i = 0; i < last.Length; i++) last[i] = -9; }          // another clock from now on (Now): times of the old one would keep sounds silent
+        if (filmed != Time.captureFramerate > 0) { filmed = !filmed; great = breath = 0; for (int i = 0; i < last.Length; i++) last[i] = -99; }          // another clock from now on (Now): times of the old one would keep sounds silent
         if (Fx.Paused) Hush(Cue.CrushRise);          // the fight stands still, so nothing may go on rising
+        Cues.Pace(Cues.Course.Now(Hud.Page), ref told, tell);          // game start, rounds, danger, the last enemy
         for (int i = soon.Count - 1; i >= 0; i--) { var (cue, left, who) = soon[i]; left -= Time.deltaTime; if (left > 0 && who && who.Alive) { soon[i] = (cue, left, who); continue; } soon.RemoveAt(i); if (who && who.Alive) Play(cue); }
         for (int i = 0; i < Most; i++) if (leaves[i] > 0) { leaves[i] -= Time.unscaledDeltaTime; if (leaves[i] <= 0) voices[i].Stop(); else voices[i].volume = volume * loud[i] * leaves[i] / Fade; }
     }

@@ -31,6 +31,24 @@ public static partial class Sim{
    foreach(bool wolf in new[]{true,false}){Team_(Job.Warrior,Job.Supporter,Job.Warrior);Start(70+(wolf?1:0),true);Ready();var gone=Hero.Team.First(h=>h.half==(wolf?Hero.Half.Eva:Hero.Half.Mor));var left_=Hero.Team.First(h=>h.half==(wolf?Hero.Half.Mor:Hero.Half.Eva));          // one sister falls early, the other fights on in her true form and uses both ultimates
     for(int i=0;i<5400;i++){foreach(var h in Hero.Team)if(h.Alive&&(h!=gone||i<900))h.Leave(1);if(i>=900&&gone.Alive&&!gone.Safe){gone.Leave(.001f);var foe=Fighter.All.OfType<Foe>().FirstOrDefault(f=>f.Alive);if(foe)gone.Hurt(foe,new Fighter.Strike{damage=50,push=0,weight=1},gone.transform.position);}if(i>1200&&i%420==0&&left_.Alive){left_.Fill();left_.Ask(i/420%2);}World.Frame(1/60f);}
     Console.WriteLine($"cues: {(wolf?"Eva":"Mor")} falls, the other is {left_.Form}, round {Arena.Round}");}
-   var unheard=Cues.All.Select(r=>r.cue).Where(c=>c>=Cue.EvaBlade&&!Sound.Played.ContainsKey(c)).ToList();Console.WriteLine($"cues: Evamor's {moves.Length} moves, without a sound: {(dumb.Count==0?"none":string.Join(" ",dumb))} {Say(dumb.Count==0)}, none before it begins or after it lands {Say(!early)}; never asked for: {(unheard.Count==0?"none":string.Join(" ",unheard))} {Say(unheard.Count==0)}");}
+   var unheard=Cues.All.Select(r=>r.cue).Where(c=>c is>=Cue.EvaBlade and<=Cue.AngelFall&&!Sound.Played.ContainsKey(c)).ToList();Console.WriteLine($"cues: Evamor's {moves.Length} moves, without a sound: {(dumb.Count==0?"none":string.Join(" ",dumb))} {Say(dumb.Count==0)}, none before it begins or after it lands {Say(!early)}; never asked for: {(unheard.Count==0?"none":string.Join(" ",unheard))} {Say(unheard.Count==0)}");}
+  // The pace, from made-up states: every cue in its state, and not twice.
+  {var kept_=new Cues.Told();var said=new List<Cue>();string Step(Cues.Course c){said.Clear();Cues.Pace(c,ref kept_,said.Add);var first=string.Join("+",said);said.Clear();Cues.Pace(c,ref kept_,said.Add);return said.Count>0?"TWICE":first==""?"-":first;}
+   var at=new Cues.Course{title=true,began=-9};var got=new List<string>{Step(at)};at.title=false;got.Add(Step(at));at.title=true;got.Add(Step(at));at.title=false;
+   at.fight=true;at.round=1;at.began=1;at.coming=4;at.left=2;got.Add(Step(at));at.fighting=true;got.Add(Step(at));at.coming=0;at.left=1;got.Add(Step(at));at.left=2;got.Add(Step(at));at.left=1;got.Add(Step(at));
+   at.low=1;got.Add(Step(at));at.low=3;got.Add(Step(at));at.low=2;got.Add(Step(at));at.fighting=false;at.left=0;got.Add(Step(at));at.low=0;got.Add(Step(at));
+   at.round=2;at.began=2;got.Add(Step(at));at.fighting=true;at.coming=1;at.left=3;got.Add(Step(at));at.low=2;got.Add(Step(at));at.fighting=false;at.over=1;got.Add(Step(at));
+   at.over=0;at.round=Amounts.GiantEvery;at.began=3;got.Add(Step(at));at.fighting=true;got.Add(Step(at));at.fighting=false;at.round=Amounts.GiantEvery-1;got.Add(Step(at));at.round=Amounts.GiantEvery;at.began=4;got.Add(Step(at));
+   at.round=0;got.Add(Step(at));at.round=1;at.began=5;got.Add(Step(at));at.fighting=true;at.fight=false;at.low=4;got.Add(Step(at));at.fighting=false;at.beaten=true;at.fight=true;got.Add(Step(at));
+   string want="Opening - - Embark - LastFoe - - Danger Danger - RoundWon - Wave - Danger - Boss - - Boss - Embark - -",is_=string.Join(" ",got);
+   Console.WriteLine($"cues: the pace from made-up states {Say(is_==want)}{(is_==want?"":": "+is_)}");}
+  // The pace in real fights: one start of a round for each round, never two for one, at most one last enemy and one won round each.
+  {int rounds=0,starts=0,lasts=0,wins=0,dangers=0,bad_=0;for(int s=1;s<=3;s++){Team_(Job.Warrior,Job.Warrior,Job.Assassin,Job.Healer);Start(40+s,true);Ready();Hud.Page="";var kept_=new Cues.Told();int seen=0,lastAt=0,wonAt=0;
+     while(!Hero.Beaten&&Time.time<400){World.Frame(1/60f);var now=Cues.Course.Now(Hud.Page);Cues.Pace(now,ref kept_,c=>{if(c is Cue.Embark or Cue.Wave or Cue.Boss){starts++;if(c!=(Arena.Round%Amounts.GiantEvery==0?Cue.Boss:seen==0?Cue.Embark:Cue.Wave))bad_++;seen++;rounds++;}
+        else if(c==Cue.LastFoe){lasts++;if(Foe.Left!=1||Arena.Coming!=0||lastAt==Arena.Round)bad_++;lastAt=Arena.Round;}else if(c==Cue.RoundWon){wins++;if(Arena.Fighting||Hero.Beaten||wonAt==Arena.Round)bad_++;wonAt=Arena.Round;}else if(c==Cue.Danger)dangers++;else bad_++;});}
+     if(seen!=Arena.Round)bad_++;}
+   Console.WriteLine($"cues: in three fights {starts} rounds begun, {lasts} last enemies, {wins} rounds won, {dangers} times danger {Say(bad_==0&&starts>3&&lasts>0&&wins>0&&dangers>0)}");}
+  {int step=0;var up=Enumerable.Range(0,9).Select(i=>Cues.Climb(Cue.Tick,i==0?9:.1f,ref step)).ToArray();float again=Cues.Climb(Cue.Tick,.6f,ref step);int other=0;
+   Console.WriteLine($"cues: counting climbs {string.Join(" ",up.Select(x=>x.ToString("0.00",inv)))}, after a quiet {again:0.00} {Say(up[0]==1&&up.Zip(up.Skip(1)).All(x=>x.Second>=x.First)&&Math.Abs(up[^1]-2)<.001f&&again==1&&Cues.Climb(Cue.Press,.1f,ref other)==1)}");}
   Console.WriteLine(wrong==0?"cues: all ok":$"cues: {wrong} WRONG");}
 }

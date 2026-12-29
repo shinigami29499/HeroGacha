@@ -15,7 +15,8 @@ public enum Cue
     Tap, Tick, PageOpen, PageBack, HeroLift, HeroSet, NoPlace,
     EvaBlade, EvaDash, EvaParry, EvaWeak, EvaDoom, MorShot, MorHit, MorMark, MorAway, MorVolley, MorVeil, MorDark,
     WolfForm, WolfBite, WolfMaul, WolfSmoke, WolfRend, WolfHowl,
-    AngelLeap, AngelSlam, AngelSpear, AngelBash, AngelCone, AngelSwap, AngelShot, AngelHit, AngelBeam, AngelRain, AngelHeaven, AngelFall
+    AngelLeap, AngelSlam, AngelSpear, AngelBash, AngelCone, AngelSwap, AngelShot, AngelHit, AngelBeam, AngelRain, AngelHeaven, AngelFall,
+    Opening, Embark, Wave, Boss, Danger, LastFoe, RoundWon
 }
 
 public static class Cues
@@ -47,7 +48,9 @@ public static class Cues
         new(Cue.WolfRend, 4, -7, .07f, 1, .06f, .3f), new(Cue.WolfHowl, 1, -5, .5f, 3, 0, 3), new(Cue.AngelLeap, 1, -5, .5f, 3, 0, 1.4f), new(Cue.AngelSlam, 2, -1, .3f, 3, 0, 1.8f),
         new(Cue.AngelSpear, 4, -10, .08f, 0, .05f, .35f), new(Cue.AngelBash, 2, -6, .2f, 2, .03f, .6f), new(Cue.AngelCone, 2, -8, .2f, 1, .04f, .6f), new(Cue.AngelSwap, 1, -10, .5f, 2, 0, 1),
         new(Cue.AngelShot, 4, -15, .15f, 0, .03f, .35f), new(Cue.AngelHit, 3, -12, .1f, 0, .04f, .4f), new(Cue.AngelBeam, 2, -7, .2f, 2, .02f, .9f), new(Cue.AngelRain, 2, -7, .3f, 2, .02f, 1.3f),
-        new(Cue.AngelHeaven, 1, -3, .5f, 3, 0, 3), new(Cue.AngelFall, 2, -4, .3f, 3, 0, 2)
+        new(Cue.AngelHeaven, 1, -3, .5f, 3, 0, 3), new(Cue.AngelFall, 2, -4, .3f, 3, 0, 2),
+        new(Cue.Opening, 1, -8, 5, 2, 0, 3.2f), new(Cue.Embark, 1, -6, 1, 2, 0, 1.4f), new(Cue.Wave, 2, -9, 1, 2, 0, .8f), new(Cue.Boss, 1, -4, 2, 3, 0, 2.2f),
+        new(Cue.Danger, 1, -8, 15, 2, 0, .9f), new(Cue.LastFoe, 1, -9, 3, 2, 0, .8f), new(Cue.RoundWon, 1, -8, 1, 2, 0, 1.2f)
     };
 
     /// <summary>Sounds at once: few, so that each one is heard clearly.</summary>
@@ -57,6 +60,46 @@ public static class Cues
     {
         heat *= Mathf.Exp(-Mathf.Max(0, since) / .7f); float less = rank > 1 ? 0 : Mathf.Min(3, heat) * 2; heat += 1; return Mathf.Pow(10, -less / 20);
     }
+    /// <summary>Tick and Reward that come again within half a second climb a step of the pentatonic each time, an octave at most; after a quiet they begin at the bottom again. since: seconds since the last one; step: kept from one time to the next. Returns the height, 1: as recorded.</summary>
+    public static float Climb(Cue cue, float since, ref int step)
+    {
+        if (cue is not (Cue.Tick or Cue.Reward)) return 1;
+        step = since < .5f ? Mathf.Min(step + 1, Steps.Length - 1) : 0; return Mathf.Pow(2, Steps[step] / 12f);
+    }
+    static readonly int[] Steps = { 0, 2, 4, 7, 9, 12 };
+
+    /// <summary>What the course of the game is just now, as far as it is heard. title: the title is open; fight: the fight is on the screen; began: when the last round began; low: one bit for each living hero whose health is low (Voice.Low).</summary>
+    public struct Course
+    {
+        public bool title, fight, fighting, beaten; public int round, over, coming, left, low; public float began;
+        public static Course Now(string page)
+        {
+            var now = new Course { title = page == "title", fight = page == "", fighting = Arena.Fighting, beaten = Hero.Beaten, round = Arena.Round, over = Arena.Over, coming = Arena.Coming, left = Foe.Left, began = Arena.Began };
+            for (int i = 0; i < Hero.Team.Count; i++) { var h = Hero.Team[i]; if (h && h.Alive && h.Health < h.maxHealth * Voice.Low) now.low |= 1 << i; }
+            return now;
+        }
+    }
+    /// <summary>What has been told of it, kept from one time to the next.</summary>
+    public struct Told { public bool opened, fighting, many, last; public int round, low; public float began; }
+    /// <summary>The sounds of the game's start and of the pace of a fight that are due now: the title appears (once); a battle is entered (the first round seen, or one begun again); a new round begins, or one with a giant; a hero's health becomes low; only one enemy is left and no more are coming (once a round); a round is won and the fight goes on. Nothing of a fight is heard while it is not on the screen.</summary>
+    public static void Pace(in Course now, ref Told was, Action<Cue> play)
+    {
+        if (now.title && !was.opened) { was.opened = true; play(Cue.Opening); }
+        if (now.round > 0 && now.began != was.began)
+        {
+            if (now.fight) play(now.round % Amounts.GiantEvery == 0 ? Cue.Boss : now.round == 1 || now.round <= was.round || was.round == 0 ? Cue.Embark : Cue.Wave);
+            was.began = now.began; was.round = now.round; was.many = was.last = false;
+        }
+        bool on = now.fighting && !now.beaten && now.round > 0 && now.fight;
+        // A field that has been built anew has another round number, so it wins nothing.
+        if (was.fighting && !now.fighting && !now.beaten && now.over == 0 && now.round > 0 && now.round == was.round && now.fight) play(Cue.RoundWon);
+        was.fighting = now.fighting;
+        if (!on) { was.low &= now.low; return; }          // healed between the rounds: the next time counts again
+        if ((now.low & ~was.low) != 0) play(Cue.Danger); was.low = now.low;
+        if (was.last) return;
+        if (now.coming + now.left > 1) was.many = true; else if (was.many && now.coming == 0 && now.left == 1) { was.last = true; play(Cue.LastFoe); }
+    }
+
     /// <summary>While one of the great sounds (rank 3) plays, the small ones and the surroundings step back to this loudness, so that it stands out.</summary>
     public const float Under = .6f;
 
