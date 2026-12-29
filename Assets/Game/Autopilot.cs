@@ -560,14 +560,14 @@ public class Autopilot : MonoBehaviour
         static string Say(bool ok) => ok ? "ok" : "WRONG"; static float Gap(Vector3 a, Vector3 b) { a -= b; a.y = 0; return a.magnitude; }
         Arena.Jump(3); for (float from = Time.time; !Arena.Fighting && Time.time - from < 8;) yield return null; if (!Arena.Fighting) { log.WriteLine("dome: WRONG, no fight"); yield break; }
         bool auto = Hero.Auto; Hero.Auto = false; void Nurse() { foreach (var f in Fighter.All) f.Leave(1); }
-        foreach (var job in new[] { Job.Warrior, Job.Knight })
+        foreach (var job in new[] { Job.Warrior, Job.Mage })
         {
             var h = Hero.Team.Find(x => x.job == job); string name = $"dome of the {job.ToString().ToLower()}"; if (!h) { log.WriteLine($"{name}: not in the team"); continue; }
             while (h.Guarding) { Nurse(); yield return null; }          // one that is up already would end too soon
             for (float from = Time.time; !h.Guarding && Time.time - from < 20;) { Nurse(); if (h.Wait <= 0 && !h.Casting && !h.Safe) foreach (var f in Fighter.All) if (f is Foe { Alive: true }) { h.Hurt(f, new Fighter.Strike { damage = .1f, force = .01f, push = 0 }, h.transform.position + Vector3.up * .8f); break; } if (!h.Guarding) yield return null; }
             if (!h.Guarding) { log.WriteLine($"{name}: did not rise, not tried"); continue; }
-            // Friends and enemies right against her; the knight's rises at the edge of the court, with one between him and the edge.
-            if (job == Job.Knight) h.Put(new Vector3(Mathf.Clamp(h.transform.position.x, -8, 8), 0, Fighter.Back - .25f)); var at = h.transform.position; var close = new System.Collections.Generic.List<Ranked>(); int foes = 0, friends = 0;
+            // Friends and enemies right against her; the mage's rises at the edge of the court, with one between him and the edge.
+            if (job == Job.Mage) h.Put(new Vector3(Mathf.Clamp(h.transform.position.x, -8, 8), 0, Fighter.Back - .25f)); var at = h.transform.position; var close = new System.Collections.Generic.List<Ranked>(); int foes = 0, friends = 0;
             foreach (var f in Fighter.All) if (f is Ranked r && r != h && r.Alive && !r.Safe && !r.Carried && !(r is Hero { Guarding: true }) && (r is Hero ? friends++ < 2 : foes++ < 3)) { float a = close.Count * 1.9f + Mathf.PI / 2; r.Put(at + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * .2f); close.Add(r); }
             var was = close.ConvertAll(r => r.transform.position); float slid = 0, dome = 0, jump = 0, seconds = 0; int inside = 0; var left = close.ConvertAll(_ => 0f); var struck = close.ConvertAll(r => r.Striking);
             while (h.Guarding)

@@ -1,20 +1,28 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
-// blade [button,...] [loud]: Lielle's rapier in the real game code, both ways, every button of the playground and what is done to her. Judged in every picture:
-// deep: how far the blade runs through her own trunk, head or legs; floor: how far its point is under the floor; palm: how far the grip has moved against her hand; fist: how far the fingertips' joints are from the grip; turn: degrees the blade turns from one picture to the next, in a blow or a dash (at most 75) and otherwise (at most 40, and 70 while she is thrown about and the arm itself is flung; against her body, which changes its side in one picture); aim: in the picture a thrust lands, degrees between the blade and the way to the enemy.
+// blade [seeds] [first seed]: each rule of Severine (Design/SEVERINE.md), one after the other, in a real fight that is arranged for it.
 public static partial class Sim{
- static void Blade_(string[] a){Component.Dressed=true;bool loud=a.Contains("loud");var only=a.Length>1&&a[1]!="loud"?a[1].Split(','):null;int bad=0,runs=0;
-  foreach(var way in new[]{"right","left"}){var (s0,_,_)=Alone_(way,Job.Assassin);var names=Playground.Actions(Job.Assassin).Where(x=>x.group!=Playground.Group.Dummies).Select(x=>x.name).Concat(Hurt_.Keys).ToArray();
-   foreach(var name in names){if(only!=null&&!only.Contains(name))continue;var (star,dummy,eye)=Alone_(way,Job.Assassin);bool own=Hurt_.ContainsKey(name);var act=Playground.Actions(Job.Assassin).Find(x=>x.name==name);if(!own&&!act.can()){Console.WriteLine($"{name}, {way}: not possible now WRONG");bad++;continue;}
-    var body=star.GetComponent<Animator>();var hand=body.GetBoneTransform(HumanBodyBones.RightHand);var blade=star.Frame.Blade;var tips=new[]{HumanBodyBones.RightIndexDistal,HumanBodyBones.RightMiddleDistal,HumanBodyBones.RightRingDistal,HumanBodyBones.RightLittleDistal}.Select(b=>body.GetBoneTransform(b)).ToArray();
-    float deep=0,floor=0,palm=0,fist=0,quick=0,calm=0,aim=0;int deepAt=0,calmAt=0,aims=0;Vector3 Own_()=>Quaternion.Inverse(body.transform.rotation)*blade.Way;Vector3 last=Own_();bool side=star.Right;int since=9;var held=hand.InverseTransformPoint(blade.Grip);bool landed=false;Fighter.Landed=(f,b,k)=>{if(b==star)landed=true;};
-    if(own)Hurt_[name](star,dummy);else act.run();
-    for(int i=0;i<300&&(i<(own?170:20)||!own&&Playground.Busy);i++){eye();World.Frame(1/60f);Texts.Step(1/60f);if(!star.Alive){if(i==0)Console.Write("(not judged: only Unity lets her fall) ");break;}
-     float d=blade.Pierced;if(d>deep){deep=d;deepAt=i;}floor=Mathf.Max(floor,star.transform.position.y-blade.Point.y);palm=Mathf.Max(palm,(hand.InverseTransformPoint(blade.Grip)-held).magnitude);
-     foreach(var t in tips){var o=t.position-blade.Grip;o-=blade.Way*Vector3.Dot(o,blade.Way);fist=Mathf.Max(fist,o.magnitude);}
-     since=star.Right!=side?0:since+1;side=star.Right;float turn=Vector3.Angle(last,Own_());last=Own_();if(loud&&(turn>28||d>.03f||since<3||i%10==0&&own))Console.WriteLine($"  {i}: ahead {body.transform.forward}, up {body.transform.up}, right {star.Right}, fore {Quaternion.Inverse(body.transform.rotation)*(hand.position-body.GetBoneTransform(HumanBodyBones.RightLowerArm).position).normalized}, way {Quaternion.Inverse(body.transform.rotation)*blade.Way}, asked {blade.Asked}, wrist {blade.Wrist:0}, fist {blade.Turned:0}, turns {turn:0}, deep {d*100:0.0} cm, striking {star.Striking}, dashing {star.Dashing||star.Piercing}");
-     {if(star.Striking||star.Dashing||star.Piercing)quick=Mathf.Max(quick,turn);else if(turn>calm){calm=turn;calmAt=i;}}
-     if(landed){landed=false;if(name is "Attack 1" or "Silent Current" or "Parting Smile"){var to=dummy.transform.position-star.transform.position;to.y=0;var w=blade.Way;w.y=0;aim=Mathf.Max(aim,Vector3.Angle(to,w));aims++;}}}
-    Fighter.Landed=null;runs++;var wrong=new List<string>();if(deep>.05f)wrong.Add("in her body");if(floor>.005f)wrong.Add("under the floor");if(palm>.001f)wrong.Add("slips in her hand");if(fist>.06f)wrong.Add("the fist is open");bool thrown=own&&name is not("walk" or "run" or "turned round");if(calm>(thrown?70:40))wrong.Add("leaps");if(quick>75)wrong.Add("leaps in a blow");if(aim>15)wrong.Add("past the enemy");if(wrong.Count>0)bad++;
-    Console.WriteLine($"{name}, {way}: deep {deep*100:0.0} cm at {deepAt}, floor {floor*100:0.0} cm, palm {palm*1000:0.0} mm, fist {fist*100:0.0} cm, turns {quick:0} in a blow, {calm:0} at {calmAt} otherwise{(aims>0?$", {aim:0} degrees off the enemy":"")} {(wrong.Count>0?"WRONG "+string.Join(", ",wrong):"ok")}");}}
-  Console.WriteLine($"blade: {runs} runs, {bad} WRONG");}
-}
+ static void Blade_(string[] a){int seeds=a.Length>1?int.Parse(a[1]):3,first=a.Length>2?int.Parse(a[2]):1;wrongs_=0;
+  for(int s=first;s<first+seeds;s++){Console.WriteLine($"seed {s}");Team_(Job.Knight,Job.Warrior,Job.Healer);Start(s,true);Ready();for(int i=0;i<60+(s%30+1)*17||i<3000&&(!Hero.Team[0].Alive||Fighter.All.Count(f=>f is Foe{Alive:true,Giant:false,Safe:false})<4);i++)World.Frame(1/60f);
+   var l=Hero.Team[0];var foes=Fighter.All.OfType<Foe>().Where(f=>f.Alive&&!f.Giant).ToList();Hero.Auto=false;Foe.Tame=true;
+   void Nurse(){foreach(var h in Hero.Team)if(h.Alive)h.Leave(1);foreach(var f in foes)if(f.Alive)f.Leave(1);}
+   void Go(float t){for(int i=0;i<t*60;i++){Nurse();World.Frame(1/60f);}}
+   void Free(){for(int i=0;i<1200&&(!l.Alive||l.Casting||l.Stunned||l.Safe);i++){Nurse();World.Frame(1/60f);}}
+   Foe Any()=>foes.FirstOrDefault(f=>f.Alive&&!f.Safe&&!f.Dashing&&!f.Downed)??foes.First(f=>f.Alive);
+   foreach(var f in foes)f.maxHealth=1e6f;Nurse();var hits=new List<(Fighter f,Fighter by,string name,float damage)>();Fighter.Landed=(f,b,k)=>hits.Add((f,b,k.name,k.damage));
+   Rule_("class",l.Class==Job.Knight&&l.Kit.hero=="Severine"&&l.Kit.block>0,$"{l.Class}, {l.Kit.health} health, {l.Kit.block*100:0}% parry");
+   // plain attacks
+   foreach(var h in Hero.Team.Skip(1))h.Stand(14);for(int i=0;i<600;i++){Nurse();World.Frame(1/60f);}var hers=hits.Where(h=>h.by==l).ToList();Rule_("plain attack",hers.Count>4,$"{hers.Count} hits in 10 s, {string.Join(" ",hers.GroupBy(h=>h.name).Select(g=>g.Key+" x"+g.Count()))}, {hers.Sum(h=>h.damage)/10:0.0} damage a second");
+   // a parry by hand: no damage, a cut back, less defense for the attacker, more for her
+   Free();Go(1);Free();var x=Any();x.Put(l.transform.position+Vector3.right*(l.transform.position.x>0?-1:1)*1.2f);hits.Clear();int r0=Hero.Ripostes,c0=l.Resolve;float hp=l.Health;l.Fend(x);bool whole=l.Health>=hp;Go(.3f);bool cut=hits.Any(h=>h.by==l&&h.f==x&&h.name=="riposte");
+   Rule_("parry by hand",whole&&cut&&Hero.Ripostes==r0+1&&l.Resolve==Mathf.Min(Hero.ResolveMost,c0+1),$"cut back {cut}, parries gathered {l.Resolve}, defense of the attacker {x.DefenseStacks}, hers {l.DefenseStacks}");
+   Free();Go(1);Free();r0=Hero.Ripostes;l.Fend(Any(),true,true);Go(.3f);Rule_("parry of a shot",Hero.Ripostes==r0,"no cut back");
+   // three parries: one drawn cut, then none before three more
+   Free();int d0=Hero.DrawnCuts;for(int k=0;k<6&&l.Resolve<Hero.ResolveMost&&Hero.DrawnCuts==d0;k++){l.Fend(Any());Go(.1f);}bool ready=l.Resolve==Hero.ResolveMost||Hero.DrawnCuts>d0;float w=0;while(Hero.DrawnCuts==d0&&w<8){Nurse();World.Frame(1/60f);w+=1/60f;}int left=l.Resolve;Rule_("drawn cut",ready&&Hero.DrawnCuts==d0+1&&left==0,$"after {w:0.0} s, {left} parries left");
+   // the skill: they fight only her, she parries more often
+   Free();Go(5);Free();var near=foes.Where(f=>f.Alive&&!f.Safe).Take(3).ToList();int n_=0;foreach(var f in near)f.Put(l.transform.position+new Vector3(Mathf.Cos(n_)*2,0,Mathf.Sin(n_++)*1.2f));int st=Hero.Stances;l.AskStance();float held=0;bool all=false;for(int i=0;i<360;i++){Nurse();World.Frame(1/60f);if(l.Stancing){held+=1/60f;all|=near.All(f=>!f.Alive||f.Against==l);}}
+   Rule_("skill",Hero.Stances==st+1&&held>Hero.StanceTime-.1f&&held<Hero.StanceTime+.1f&&all,$"held {held:0.00} s, all three against her {all}");
+   // the ultimate: the line, the barrier of everybody, no damage meanwhile
+   Free();Go(2);Free();float side=l.transform.position.x>0?-1:1;int q=0;foreach(var f in foes.Where(f=>f.Alive&&!f.Safe).Take(3))f.Put(l.transform.position+Vector3.right*side*(1.5f+q++*1.6f));hits.Clear();int sv=Hero.Severs;l.Fill();l.Ask();bool hurt=false;float cast=0,shell=0;for(int i=0;i<400&&(Hero.Severs==sv||l.Casting);i++){Nurse();float was=l.Health;World.Frame(1/60f);cast+=1/60f;hurt|=l.Casting&&l.Health<was-.01f;shell=Mathf.Max(shell,Hero.Team.Where(h=>h.Alive).Min(h=>h.LightBarrier));}
+   int met=hits.Where(h=>h.name=="sever").Select(h=>h.f).Distinct().Count();Rule_("ultimate",Hero.Severs==sv+1&&met>0&&!hurt&&shell>0&&hits.Count(h=>h.name=="sever")==met,$"{met} enemies cut once each, {hits.Where(h=>h.name=="sever").Sum(h=>h.damage):0} damage, least barrier {shell:0}, {cast:0.0} s, hurt meanwhile {hurt}");
+   Fighter.Landed=null;Foe.Tame=false;Hero.Held=null;}
+  Console.WriteLine(wrongs_==0?"blade: everything ok":$"blade: {wrongs_} WRONG");}}

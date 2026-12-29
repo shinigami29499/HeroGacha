@@ -12,7 +12,7 @@ public partial class Hero
         bool slams = Striking && strike.art == Art.Slam;
         if (slams)
         {
-            var at = Centre; if (blow_ == 0) { fan = false; blow_ = Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, leap ? CycloneWide : SlamWide, 0, job == Job.Knight ? Areas.Add.Scales : Areas.Add.Dragons); if (leap) Areas.Core(blow_, CoreWide); }
+            var at = Centre; if (blow_ == 0) { fan = false; blow_ = Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, leap ? CycloneWide : SlamWide, 0, Areas.Add.Dragons); if (leap) Areas.Core(blow_, CoreWide); }
         }
         if (blow_ != 0)
         {

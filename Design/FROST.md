@@ -1,6 +1,6 @@
-# The frost warrior: her kit
+# Isveig, the frost warrior: her kit
 
-Fight lead, 30 December 2026. The brief is `Teams/confirmed/frost-warrior.md`. The owner's words are "new model . + weaspon. warrior. cook a hero"; everything on this page is our own idea and can change when the owner has seen it. Rules: `Assets/Game/HeroFrost.cs` (she) and `Assets/Game/Chill.cs` (cold on an enemy). **All names are working names**: Story names her, the UI writer names the skills and writes the texts. The texts in `Kit.cs` are drafts.
+Fight lead, 30 December 2026. The brief is `Teams/confirmed/frost-warrior.md`. The owner's words are "new model . + weaspon. warrior. cook a hero"; everything on this page is our own idea and can change when the owner has seen it. Rules: `Assets/Game/HeroFrost.cs` (she) and `Assets/Game/Chill.cs` (cold on an enemy). Her name is Story's and stands in the code exactly as **Isveig**. **The names of the skills are working names**: the UI writer names them and writes the texts. The texts in `Kit.cs` are drafts.
 
 She is a **warrior**, like Lin: 120 health, high defense, the same walk, the same choice of targets, the same class passive (the lower her health, the more attack, defense and life steal). Lin burns and gets faster; **she controls**: she fetches enemies with her chains, slows them, freezes them and breaks them.
 

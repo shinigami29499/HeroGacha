@@ -42,7 +42,9 @@ public static partial class Sim{
   Fighter.Met=null;o.fought=Arena.Fought;o.won=end=="won";o.round=Arena.Round;o.time=Time.time;o.begun=Foe.Crushes;o.stopped=Foe.Interrupts;o.landed=Foe.Crushed;o.ults=Hero.Calls-calls;if(chapter>=0)StoryRun.Ended-=told;StoryRun.Quit();return o;}
  /// The heroes and the columns out of TEAM and COLS. A field reads both when it is built, and Start clears PlayerPrefs, so the columns are set after it, before anybody moves.
  static void Owned_(Job job){if(!Progress.Owns(job))((Dictionary<string,object>)typeof(Progress).GetProperty("Heroes",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).GetValue(null))[job.ToString().ToLowerInvariant()]=new Dictionary<string,object>{["level"]=1L,["shards"]=0L};}
- static void Lineup(){if(Environment.GetEnvironmentVariable("TEAM") is not { } t)return;if(t.Contains("Assassin"))Owned_(Job.Assassin);Progress.Team=t.Split(",").Select(j=>(Job?)Enum.Parse<Job>(j)).ToArray();}
+ static void Lineup(){if(Environment.GetEnvironmentVariable("TEAM") is not { } t)return;var who=t.Split(",").Select(j=>(Job?)Enum.Parse<Job>(j)).ToArray();foreach(var j in who.Select(j=>j.Value).Distinct()){Offer_(j);Owned_(j);}Progress.Team=who;if(!Progress.Team.SequenceEqual(who))throw new Exception("this team cannot stand: "+t+", it became "+string.Join(",",Progress.Team));}
+ // A hero who is not offered to players yet (Amounts) can fight here all the same.
+ static void Offer_(Job job){if(!Amounts.Built.Contains(job))typeof(Amounts).GetProperty("Built").SetValue(null,Amounts.Built.Append(job).ToArray());}
  static void Columns_(){if(Environment.GetEnvironmentVariable("COLS") is not { } t)return;var c=t.Split(",").Select(int.Parse).ToArray();Formation.Restore(c);foreach(var h in Hero.Team){h.Column=Arena.Stands(h.Berth);if(h.Berth<c.Length&&h.Column!=c[h.Berth])throw new Exception($"{h.job} may not stand in column {c[h.Slot]}, or it is full");}}
  /// The player calls this ultimate: by a tap, or by hand to the best place there is.
  static void Send_(Hero h,Foe crusher,bool byHand){if(!byHand||h.Aims==Hero.Aiming.None){h.Ask();return;}

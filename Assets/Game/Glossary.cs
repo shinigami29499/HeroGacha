@@ -107,7 +107,7 @@ public static class Glossary
 
     /// <summary>A number out of the rules, as it is written, or null if nobody knows it. k: whose skill it is.</summary>
     /// <summary>The damage that a hero's level raises (Hero.Grown): the texts name what this player's hero does. In the playground everybody is level 1.</summary>
-    static readonly string[] Grows = { "hauldamage", "sharddamage", "ringdamage", "crashdamage", "calldamage", "parrydamage", "veildamage", "huntdamage", "descentdamage", "raindamage", "starcoredamage", "stardamage", "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "wallslam", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
+    static readonly string[] Grows = { "hauldamage", "sharddamage", "ringdamage", "crashdamage", "calldamage", "parrydamage", "veildamage", "huntdamage", "descentdamage", "raindamage", "starcoredamage", "stardamage", "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "ripostedamage", "drawndamage", "severdamage", "stab", "execute", "executecrit", "bleedhurts", "knee", "blowleast", "blowmost" };
     static float Grown(Job job) => Playground.On ? 1 : Amounts.Grown(Mathf.Max(1, Progress.Level(job)), Progress.Stars(job));
     public static string Fact(string name, Kit k)
     {
@@ -135,7 +135,7 @@ public static class Glossary
             // the columns
             "colmost" => Formation.Most,
             // the drafts
-            "knightheal" => Rule("KnightHeal"), "walltime" => Rule("WallTime"), "wallguard" => Rule("WallStacks"), "wallslam" => Mathf.Round(Blow("Quake") * k.might * Rule("WallPart")), "wallarea" => Rule("SlamWide"),
+            "ripostedamage" => Mathf.Round(Blow("Riposte_") * k.might), "ripostestacks" => Hero.RiposteStacks, "ripostetime" => Hero.RiposteTime, "stancewide" => Hero.StanceWide, "stancetime" => Hero.StanceTime, "stanceparry" => Hero.StanceParry * 100, "resolvemost" => Hero.ResolveMost, "drawndamage" => Mathf.Round(Blow("Drawn_Cut") * k.blow), "drawnfar" => Hero.DrawnFar, "severfar" => Hero.SeverFar, "severdamage" => Mathf.Round(Blow("Sever_") * k.might), "severshell" => Hero.SeverShell * 100, "severshelltime" => Hero.SeverShellTime,
             // the assassin
             "dodgeplus" => Hero.DodgePlus * 100, "preyrest" => Hero.PreyRest, "preymend" => Hero.PreyMend * 100, "fleethaste" => (Hero.FleetHaste - 1) * 100, "fleetpace" => (Hero.FleetPace - 1) * 100, "fleettime" => Hero.FleetTime, "bleedevery" => Hero.BleedEvery, "bleedhit" => Hero.BleedHit, "bleeduses" => Hero.BleedUses, "edgeoften" => Hero.EdgeOften * 100, "edgegain" => Hero.EdgeGain * 100,
             "stab" => Mathf.Round(Blow("Stab") * k.might * k.times), "execute" => Mathf.Round(Blow("Execute") * k.might), "executecrit" => Mathf.Round(Blow("Execute") * k.might * k.times), "piercebleed" => Hero.PierceBleed, "fallbleed" => Hero.FallBleed, "piercefar" => Hero.PierceFar,
