@@ -16,7 +16,15 @@ Held by: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbe
 
 Teams that cannot reach `E:/Project/HeroGacha` (Copilot worktrees) hand the release lead commit and checks; it runs them visibly in the owner's Unity and sends back the lines.
 
-**Push is blocked (21:30):** the Copilot app pushes as `HaND4_fsocp`, which has no write access ("Permission ... denied to HaND4_fsocp", 403). Merging into `main` locally, building and the download server still work. Told the coordinator; giving that account write access is the owner's. The owner's stored credential is not used around the app.
+**Pushing (owner, 21:17: "can u push under s1 else account?"):** the app's `GH_TOKEN` is `HaND4_fsocp`, which has no write access (403). Push as the owner's account `shinigami29499`, which is signed in to `gh` in the keyring, for this one command only, in PowerShell:
+
+```
+Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+$t = gh auth token -u shinigami29499
+git -c credential.helper= -c "credential.helper=!f() { echo username=shinigami29499; echo password=$t; }; f" push origin main
+```
+
+Never write the token into a file, note or commit message; change no global git or gh setting. Push only what ships, after the check for borrowed files (`Assets/Guest`, `Assets/Moves`, `.vrm`, `.vroid`, `.pmx`) and secrets. At 21:20 `main` = `origin/main` = `e1de17ff`; nothing waits to be pushed.
 
 **Done here, 21:40:** `release.py` makes small updates only from build 34 on (`PATCHABLE`), the open item of the handover. Compile copies outside the main folder for teams that cannot reach it: `D:/AnimeArt/HeroGacha/work/rl-compile/<name>` (detached worktrees; `compile.sh` there reads the main `Library` only).
 
