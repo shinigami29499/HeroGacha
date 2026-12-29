@@ -60,12 +60,12 @@ public partial class Hud
         bool three = false; foreach (var s in new[] { Lines(sceneOf, false), Lines(sceneOf, true) }) foreach (var l in s) three |= l.who == "Lielle";
         // The heroes: whole drawings, cut by the lower edge. On narrow glass three of them stand smaller. Lin and Celestia are turned towards each other.
         crowd = three ? Mathf.Min(1, wide * Size / 2300) : 1; var cast = Painted(root, 0, wide * Size);
-        void Stand_(int who, string art, float w, float h, float scale, bool turned)
+        void Stand_(int who, string art, bool turned)
         {
-            scale *= crowd; var r = Box(cast, Corner, 0, 0, w * scale, h * scale, new Vector2(.5f, 0)); var s = figures[who] = Draw(r, null, new Rect(0, 0, 1, 1), Clear); var part = turned ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1);
+            var s = figures[who] = Draw(Hung(cast, Cast[who], 0, 0, 1, turned), null, new Rect(0, 0, 1, 1), Clear); var part = turned ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1);
             larges.Add(new Large { page = "scene", on = s, file = "Cards/" + art + "/stand", part = part, old = () => new Pic { from = icons, part = new Rect(0, 0, 0, 0) } });
         }
-        Stand_(0, "lin", 1024, 1188, 1.08f, true); if (three) Stand_(1, "lielle", 893, 1250, 1, false); Stand_(2, "celeste", 864, 1210, 1.25f, true);
+        Stand_(0, "lin", true); if (three) Stand_(1, "lielle", false); Stand_(2, "celeste", true);
         // A soft dark at the foot, and on it the name and the words.
         var low = At(root, 0, PageH - 550, wide, 550); var shade = Flat(low, A(Night, 0)); shade.free = true; shade.Foot(A(Night, .9f)).Ramp(0, .75f);
         float w_ = Mathf.Min(SaidW, wide - left - side); panel = At(root, Mathf.Clamp((wide - w_) / 2, left, wide - side - w_), PageH - 250, w_, 230);
@@ -136,9 +136,9 @@ public partial class Hud
         for (int i = 0; i < 3; i++)
         {
             var f = figures[i]; if (!f) continue; var r = f.rectTransform; float come = Mathf.SmoothStep(0, 1, here[i]), light = Mathf.SmoothStep(0, 1, lit[i]), off = 70 * (1 - come), front = Mathf.SmoothStep(0, 1, step_);
-            // Where the middle of the drawing stands, from the left, and how far it reaches below the glass.
-            float x = i == 0 ? 373 * crowd - off : i == 2 ? wide - 535 * crowd + off : wide - Mathf.Lerp(1182, 1130, front) * crowd + off, below = i == 0 ? 273 : i == 2 ? 363 : Mathf.Lerp(210, 235, front);
-            r.anchoredPosition = new Vector2(x, -1080 - below * crowd); r.localScale = Vector3.one * (1 + Closer * light); f.color = A(Color.Lerp(Dusk_, Color.white, light), come); f.enabled = come > 0;
+            // Where the eyes are, and how high the head: the same for all, only Lielle is a little smaller while she stands a step behind.
+            float x = i == 0 ? 458 * crowd - off : i == 2 ? wide - 520 * crowd + off : wide - Mathf.Lerp(1190, 1130, front) * crowd + off, head = i == 1 ? Mathf.Lerp(288, 312, front) : 312;
+            r.anchoredPosition = new Vector2(x, (1080 - 286) * crowd - 1080); r.localScale = Vector3.one * (head / Measures(Cast[i]).head * crowd * (1 + Closer * light)); f.color = A(Color.Lerp(Dusk_, Color.white, light), come); f.enabled = come > 0;
         }
         if (figures[1]) { int hers = figures[2].transform.GetSiblingIndex(), mine = figures[1].transform.GetSiblingIndex(); if (InFront != mine > hers) figures[1].transform.SetSiblingIndex(hers); }
     }

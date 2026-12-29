@@ -36,13 +36,11 @@ public partial class Hud
     /// <summary>The folder with the drawings of the hero whose chapter it is, null for a chapter without one. A hero who cannot fight yet has drawings all the same.</summary>
     static string Art(Chapter c) { if (c.hero == null) return null; var all = Everybody(); int job = all.FindIndex(j => Kit.Of(j).hero == c.hero); return job >= 0 ? Kit.Of(all[job]).art : c.hero.ToLowerInvariant(); }
 
-    /// <summary>The left side of both pages: the hero whose chapter it is, or its number on leaning blocks.</summary>
+    /// <summary>The left side of both pages: the hero whose chapter it is, or its number.</summary>
     void Front(RectTransform all, string page, int i)
     {
-        var c = Chapters[i]; if (Art(c) is { } art) { Staged(all, page, c.hero, "Cards/" + art + "/stand", -280 / Size); return; }
-        var (tone, deep) = Blocks_[c.part == Chapters[0].part ? 2 : 1]; var r = Painted(all, 0, 680); Flat(At(r, -110, 60, 860, 860), A(tone, .5f)).Round(430).Line(12);
-        void Lean(float x, float y, float w, float h) => Flat(At(r, x, y, w, h), tone).Foot(deep).lean = h * .25f;
-        Lean(20, 150, 560, 190); Lean(90, 365, 480, 230); Lean(-60, 620, 420, 200); Number(At(r, 40, 215, 620, 340), (i + 1).ToString(), Color.white, .5f); Slide(r, -70);
+        var c = Chapters[i]; if (Art(c) is { } art) { Staged(all, page, c.hero, "Cards/" + art + "/stand", 330); return; }
+        var r = Painted(all, 0, 680); Number(At(r, 40, 215, 620, 340), (i + 1).ToString(), Blocks_[c.part == Chapters[0].part ? 2 : 1].Item2, .5f); Slide(r, -70);
     }
 
     void ChapterList()

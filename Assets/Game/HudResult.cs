@@ -24,7 +24,7 @@ public partial class Hud
         var all = Whole(pages, "Result"); screens["result"] = all; Behind_(all, "result", o.won ? Day_ : Alone_);
         float wide = ((RectTransform)pages).rect.width, unit = PageH / Screen.height, left = Mathf.Max(0, Screen.safeArea.xMin * unit), edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16);
         // The hero of the home screen, dimmed after a lost fight.
-        var figure = Staged(all, "result", Kit.Of(Progress.HomeHero), left, true, true); if (!o.won) { figure.color = A(Dusk_, figure.color.a); figure.Far(Dusk_); }
+        var figure = Staged(all, "result", Kit.Of(Progress.HomeHero), left * Size + 560); if (!o.won) { figure.color = A(Dusk_, figure.color.a); figure.Far(Dusk_); }
         var shade = Flat(At(all, wide - 1500, 0, 1500, PageH), A(Night, 0)); shade.free = true; shade.Far(A(Night, .85f)).Ramp(0, .5f);
         const float W = 950, H = 960, half = (W - 30) / 2; var p = At(all, wide - edge - W, (PageH - H) / 2, W, H); Slide(p, 50);
         Flat(At(p, 40, 166, 150, 6), o.won ? Fire : Lead);
