@@ -49,6 +49,8 @@ public class Holy : MonoBehaviour
     }
     /// <summary>What a light of hers stays on: the head of her staff ("Lantern"), or the hand given here while she has none.</summary>
     public static Transform Head(Fighter f, Transform hand) => Find(f.transform, "Lantern") is { } l ? l : hand;
+    /// <summary>The head of the staff her light comes from, also when it lies on somebody else; without a staff in the fight, a little above that body.</summary>
+    static Vector3 Staff(Fighter on, Vector3 at) { foreach (var h in Hero.Team) if (h && Find(h.transform, "Lantern") is { } l) return l.position; return at + Vector3.up * 1.2f; }
     static Transform Find(Transform t, string name) { if (t.name == name) return t; for (int i = 0; i < t.childCount; i++) if (Find(t.GetChild(i), name) is { } found) return found; return null; }
 
     /// <summary>A bolt of light flies to somebody and bursts there. Gives back the seconds it flies. met: called when it arrives, with whom it was meant for; that one may have fallen meanwhile.</summary>
@@ -83,7 +85,7 @@ public class Holy : MonoBehaviour
     public static void Barrier(Fighter who, float seconds, bool vow)
     {
         int line = vow ? 1 : 0; foreach (var x in Ready().acts) if (x.kind == Kind.Barrier && x.who == who && x.line == line) { x.life = x.t + seconds + HolyArt.BarrierFall; return; }
-        var a = Start_(Kind.Barrier, who, seconds + HolyArt.BarrierFall); a.line = line; a.struck = 1; a.mark = Bone(who, HumanBodyBones.Head); a.shed = HolyArt.Sixths;
+        var a = Start_(Kind.Barrier, who, seconds + HolyArt.BarrierFall); a.line = line; a.struck = 1; a.shed = HolyArt.Sixths;
     }
     /// <summary>Something bad is taken off: motes and small petals rise from the body.</summary>
     public static void Cleansed(Fighter who) { Start_(Kind.Cleanse, who, HolyArt.CleanseTime); HolyArt.Scatter(who.Drawn + Vector3.up * .25f, Vector3.up * 1.5f, 0, 3, 8, .35f, .34f, .9f); }
@@ -95,7 +97,7 @@ public class Holy : MonoBehaviour
     /// <summary>She is gone from one place and stands at another one, both on the floor.</summary>
     public static void Blink(Fighter who, Vector3 from, Vector3 to) { var a = Start_(Kind.Blink, null, HolyArt.BlinkTime); a.from = from; a.goal = to; HolyArt.Scatter(from + Vector3.up * .5f, Vector3.up * .6f, 1, 0, 6, .5f, .2f, .7f); }
     /// <summary>Unbroken Vow. line: 1 at 66 %, 2 at 33 %.</summary>
-    public static void Vow(Fighter who, int line) { var a = Start_(Kind.Vow, who, HolyArt.VowTime); a.line = line; a.mark = Bone(who, HumanBodyBones.Head); }
+    public static void Vow(Fighter who, int line) { var a = Start_(Kind.Vow, who, HolyArt.VowTime); a.line = line; }
 
     /// <summary>Return to Light for somebody who has fallen: the beam, the way up, the landing. blessing: seconds the white light stays afterwards.
     /// stands: called when the body is on its way up from the knee (HolyArt.Stands). That is the moment to give the health back; before it the fighter must neither move nor be hurt.</summary>
@@ -185,7 +187,7 @@ public class Holy : MonoBehaviour
             case Kind.Blink: HolyArt.Blink(a.from, a.goal, a.own, a.t); break;
             case Kind.Vow:
                 if (Passed(a, 0, .1f)) HolyArt.Scatter(a.at + up * .5f, up * .6f, 8, 4, 4, 1.5f, .3f);
-                HolyArt.Vow(a.at, a.mark ? a.mark.position + up * .10f : a.at + up * 1.05f, a.line, a.own, a.t); break;
+                HolyArt.Vow(a.at, Staff(a.who, a.at), a.line, a.own, a.t); break;
             case Kind.Return:
                 if (Passed(a, 0, .5f)) HolyArt.Scatter(a.at + up * .4f, up * 1.6f, 5, 3, 6, .6f, .5f);
                 if (Passed(a, 1, HolyArt.Lands)) { HolyArt.Scatter(a.at + up * .2f, up * .5f, 7, 6, 6, 1.4f, .4f); FollowCam.Kick(.10f); }
@@ -196,8 +198,8 @@ public class Holy : MonoBehaviour
             case Kind.Glint: if (a.mark) a.at = a.mark.position; HolyArt.Glint(a.at, a.own, a.t); break;
             case Kind.Barrier:
                 float share = Left >= 0 ? Left : a.line == 1 ? 1 : a.who is Hero h ? h.LightShare : 0; if (share <= 0) a.life = Mathf.Min(a.life, a.t + HolyArt.BarrierFall); else { if (share < a.struck - .001f) a.blessing = 1; a.struck = Mathf.MoveTowards(a.struck, share, dt * 1.5f); }
-                var crown = a.mark ? a.mark.position + up * .09f : a.at + up * 1.05f; while (a.shed > 0 && a.struck * HolyArt.Sixths <= a.shed - 1 + .001f && share < 1) { a.shed--; HolyArt.Scatter(HolyArt.Sixth(crown, a.shed), up * .3f, 0, 0, 4, .7f, .05f, .6f); }          // a part is gone: it leaves as motes
-                HolyArt.Barrier(crown, a.own, a.t, a.life - a.t, a.struck, a.blessing); a.blessing *= Mathf.Exp(-7 * dt); break;
+                while (a.shed > 0 && a.struck * HolyArt.Sixths <= a.shed - 1 + .001f && share < 1) { a.shed--; HolyArt.Scatter(HolyArt.Sixth(a.at, a.shed), up * .3f, 0, 0, 4, .7f, .05f, .6f); }          // a part is gone: it leaves as motes
+                HolyArt.Barrier(a.at, Staff(a.who, a.at), a.own, a.t, a.life - a.t, a.struck, a.blessing); a.blessing *= Mathf.Exp(-7 * dt); break;
         }
     }
 }
