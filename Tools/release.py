@@ -8,7 +8,8 @@
                                             It commits in the checkout this script lies in, so it also works from another branch.
 It builds that commit in a second, clean copy of the project, signs it, checks it, puts it into the owner's Google Drive and into the folder of the download server, from where the phones update themselves.
 If anything fails, the version stays. How it all fits together: RELEASE.md."""
-import ctypes, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request, zipfile
+import ctypes, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request, zipfile
+import patch          # Tools/patch.py: the small updates; it needs numpy, which D:/AnimeArt/env/Scripts/python.exe has
 
 MAIN, COPY, PLACE, DRIVE = "E:/Project/HeroGacha", "E:/Project/HeroGacha-Build", "E:/Project/HeroGacha-Releases", "I:/My Drive/HeroGacha"
 # The same key as ShinigaCim: the test key of this PC. Its password is known to everybody ("android"), the file itself is what counts. Phones only take updates made with it, so a changed one is noticed here.
@@ -22,6 +23,7 @@ TOOLS, JAVA = "E:/JDK-SDK/Android/SDK/build-tools/36.0.0", "E:/JDK-SDK/Java/jdk-
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 WAITS, COPIES = (0, 2, 4, 8, 16, 30), 3          # seconds before each look at a copy in the drive, a minute in all; so often it is copied
 PACKAGE, KEEP, FREE_GB, MINUTES = "com.herogacha.game", 5, 6, 90
+FROM, WORTH_IT = 3, 0.7          # small updates are made from so many older versions, and offered only if below this share of the whole file
 # What the open window writes by itself. The scene and the stage are built anew in the copy; the assistant in Packages must stay out.
 UNITYS = re.compile(r"^(Assets/Scenes/|Assets/Stage/Arena\.asset|ProjectSettings/|Packages/)|\.meta$")
 OURS = re.compile(r"^HeroGacha-1\.([1-9]\d{0,5})(?:\.[1-9]\d?)?\.apk$")          # "HeroGacha-1.12.apk", "HeroGacha-1.25.1.apk"
@@ -189,6 +191,15 @@ def unity(target="Android", method="Release.Batch", answer="result.txt", journal
 
 
 def sign(raw, out):
+    """Packs the large parts anew with our own packers, so that a phone can rebuild this very file from a small update, aligns it again and signs it."""
+    with tempfile.TemporaryDirectory() as folder:
+        folder = folder.replace("\\", "/")
+        patch.java(folder, "repack", raw, folder + "/packed.apk")
+        run(TOOLS + "/zipalign.exe", "-f", "-P", "16", "4", folder + "/packed.apk", folder + "/aligned.apk")
+        signature(folder + "/aligned.apk", out)
+
+
+def signature(raw, out):
     run(JAVA, "-jar", TOOLS + "/lib/apksigner.jar", "sign", "--ks", KEY, "--ks-key-alias", "androiddebugkey", "--ks-pass", "pass:android", "--out", out, raw)
 
 
@@ -234,16 +245,36 @@ def publish(apk, version, notes, place=PLACE):
     note = {**version, "file": file, "size": os.path.getsize(f"{place}/{file}"), "sha256": sha256(f"{place}/{file}"), "notes": told(notes)[:TOLD],
             "older": {str(b): f for b, f in older}}
     need(note["sha256"] == sha256(apk), "the copy differs from the file")
+    note["patches"] = small(place, version["name"], file, older[:FROM])
     with open(place + "/android.json.new", "w", encoding="utf-8", newline="\n") as f:
         json.dump(note, f, ensure_ascii=False)
     rename(place + "/android.json.new", place + "/android.json")          # the server may hold the old one for a moment
     kept = {file, *(f for _, f in older)}
-    for f in [f for f in os.listdir(place) if OURS.match(f) and f not in kept]:
+    kept |= {p["file"] for p in note["patches"].values()}
+    for f in [f for f in os.listdir(place) if (OURS.match(f) or f.endswith((".patch", ".patch.part"))) and f not in kept]:
         try:
             os.remove(f"{place}/{f}")
         except PermissionError:          # a phone is loading it; it goes with the next release
             pass
     return note
+
+
+def small(place, name, file, older):
+    """The small updates from older versions to this one, each proven by rebuilding the file. A phone without one loads the whole file, so a fault here holds nothing up."""
+    out = {}
+    for build, old in older:
+        made = f"HeroGacha-{name}-from-{build}.patch"
+        try:
+            size = patch.make(f"{place}/{old}", f"{place}/{file}", f"{place}/{made}.part")
+            if size > WORTH_IT * os.path.getsize(f"{place}/{file}"):
+                os.remove(f"{place}/{made}.part")
+                continue
+            os.replace(f"{place}/{made}.part", f"{place}/{made}")
+            out[str(build)] = {"file": made, "size": size, "sha256": sha256(f"{place}/{made}")}
+            print(f"Small update from {old}: {size / 2**20:.1f} MB", flush=True)
+        except Exception as e:          # whatever it is: the release goes on with the whole file
+            print(f"WARNING: no small update from {old}: {type(e).__name__}: {e}", flush=True)
+    return out
 
 
 def rename(old, new):
@@ -331,6 +362,10 @@ def outside():
         with ask(file, Range="bytes=100-199") as r:
             if r.status != 206 or len(r.read()) != 100:
                 return False, "it does not hand out pieces, a broken download would begin anew"
+        for build, small_one in list(note.get("patches", {}).items())[:1]:
+            with ask(f"{file}&from={int(build)}", "HEAD") as r:
+                if r.headers.get("Content-Length") != str(small_one["size"]):
+                    return False, "it does not hand out the small updates (server.py there is an older one: server.ps1 stop, then setup)"
         return True, f"version {note['name']}"
     except urllib.error.HTTPError as e:
         if e.code == 404 and e.read(100).strip() == b"no version yet":
