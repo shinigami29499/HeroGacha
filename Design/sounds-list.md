@@ -86,6 +86,10 @@ Loops and single sounds in `Assets/Sounds/Resources/Surroundings`. Where each is
 | Thunder | Distant Thunder and Rain (Bolt) |
 | Temple bell | no recording, worked out by `Tools/surroundings.py` |
 
+## The redesign of 30 December 2026
+
+Fight sounds keep their recordings and get calculated layers (`Tools/synth.py`). Menu sounds, `Victory` and `Defeat` are calculated by `Tools/menu_sounds.py` and no longer cut from recordings, whatever the sections above say. New: `Opening` when the title appears, `Embark` when a battle is entered, `Wave` for a new round, `Boss` for a giant's round, `Danger` when a hero's health is low, `LastFoe` for the last enemy, `RoundWon` when a round is over and the fight goes on.
+
 ## Silent on purpose
 
 - A stack that is added or runs out, and bleed and burn: they come many times a second in a full fight.

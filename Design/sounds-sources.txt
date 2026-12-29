@@ -94,7 +94,7 @@ snap1.wav = the snap at 0.56 s of snap.wav, 0.3 s long
 spade.wav = Pole Position - The Metal Hit Sweeteners Library/Spade - HIT - Drumstick - Ring - Mute.wav
 wolf.wav = "Wolf", recorded in Denali National Park & Preserve, credit NPS, https://www.nps.gov/subjects/sound/sounds-wolf.htm (nri-WolfDENA.mp3), without what lies below 330 Hz. Public domain: "The files are in the public domain and may be downloaded." (https://www.nps.gov/subjects/sound/gallery.htm, read on 29 December 2026)
 
-# The surroundings (Tools/surroundings.py). The short names are the files in the folder of the originals.
+# The surroundings (Tools/surroundings.py). The short names are the files in the folder of the originals (D:/AnimeArt/HeroGacha/sound/work-surroundings/originals, taken out of the nine archives in sonniss-gdc2024 again on 30 December 2026).
 softwind.wav = Sonik Sound Library - Spatial Countryside/WIND_Wind, Soft Wind Howling, Soft Leaves Rustle on Concrete_KS_Spatial Counstryside-Stereo_KSL_KS011.wav
 blackcap.wav = Justsoundeffects - Forest Ambiences/AMBForst_Spring Afternoon Edge of Mixed Forest Yellowhammer Eurasian Blackcap Tree Pipit Insects_JSE_FA.wav
 coaltit.wav = Justsoundeffects - Forest Ambiences/BIRDSong_Spring Noon Coniferous Forest Coal Tit Wind_JSE_FA.wav
@@ -105,9 +105,15 @@ rainleaves.wav = Justsoundeffects - Forests of Norway/RAINVege_Rain Mixed Forest
 rainnight.wav = Bolt - Backyard Rain & Thunder - Suburban Rain Recordings/RAIN_Rain at Night Slow Crescendo Calm Suburban_BOLT_BackyardRain_UsiPro.wav
 thunder.wav = Bolt - Backyard Rain & Thunder - Suburban Rain Recordings/RAIN_Distant Thunder and Rain Long Thunderstorm C_BOLT_BackyardRain_UsiPro.wav
 fire.wav = the wood stove recording named above
+willow.wav = Justsoundeffects - Forests of Norway/AMBForst_Morning Small Birch Forest Willow Warbler Singing Many Insects Humming_JSE_FoN_Quad.wav
+leaves.wav = Justsoundeffects - Forest Ambiences/AMBForst_Spring Noon Deciduous Forest Gentle Wind Leaves Rustling Blackbird Raven in Background_JSE_FA.wav
+aspen.wav = Pole Position - Wind In Trees/Wind - Aspen - Gusts - Close - Inside Canopy - XY - MKH8060.wav
+oak.wav = Pole Position - Wind In Trees/Wind - Oak - Calm - Close - Inside Canopy - XY - MKH8060.wav
+cherry.wav = Pole Position - Wind In Trees/Wind - Cherry Tree - Strong - Bed - On Ground - ORTF - CMC6.wav
+stream.wav = Nick McMahan - Cascadia Flowing Water/WATRFlow_Stream Small Alpine Loop_Cascadia FW.wav
 
 # Lines for ASSETS.md (the release lead puts them in):
-# - **Sounds of the surroundings** (`Assets/Sounds/Resources/Surroundings`): loops and thunder cut, layered and filtered by `Tools/surroundings.py` from recordings of the Sonniss #GameAudioGDC Bundle 2024, under the same licence as the sounds above; no new download. The originals stay outside Git. The temple bells are worked out by the script and are our own. Which recording is used where: `Design/sounds-sources.txt`.
+# - **Sounds of the surroundings** (`Assets/Sounds/Resources/Surroundings`): loops and thunder cut, layered and filtered by `Tools/surroundings.py` from recordings of the Sonniss #GameAudioGDC Bundle 2024, under the same licence as the sounds above; no new download. The originals stay outside Git. The temple bells, and the drops, gusts, chimes, sparks and ice in the loops, are worked out by the script and are our own. Which recording is used where: `Design/sounds-sources.txt` and the table `LOOPS` in the script.
 # - **Bells in the effects** (healing, rewards, end of a fight): hand chime and concert harp of the Versilian Community Sample Library (https://github.com/sgossner/VCSL), CC0 1.0.
 # - **Music** (`Assets/Sounds/Resources/Music`): our own composition (`Design/sound/music`), played by `Tools/music.py` on VSCO 2 Community Edition (https://github.com/sgossner/VSCO-2-CE) and the Versilian Community Sample Library, both by Versilian Studios, CC0 1.0: any use, no credit needed. The recordings stay outside Git, in `D:/AnimeArt/HeroGacha/sound/instruments`.
 # - **Howl of the wolf** (`WolfForm`, `WolfHowl`): "Wolf", recorded in Denali National Park & Preserve, by the US National Park Service, https://www.nps.gov/subjects/sound/sounds-wolf.htm, public domain, no account; credit to the National Park Service is asked for. The wolves of Yellowstone are not used: their recordings are credited to a university too, whose own archive allows no commercial use.

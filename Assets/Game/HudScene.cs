@@ -34,7 +34,7 @@ public partial class Hud
     void ToFight(int chapter) { fromPage = true; if (Lines(chapter, false).Count > 0) Tell(chapter, false); else StartStory(chapter); }
     /// <summary>Whether the scene after this fight is shown now, before its result.</summary>
     bool Told(int chapter, bool won) => !won || Lines(chapter, true).Count == 0 || !fromPage && Progress.Listed("told", chapter);
-    void Tell(int chapter, bool after) { sceneOf = chapter; sceneAfter = after; Open("scene"); }
+    void Tell(int chapter, bool after) { sceneOf = chapter; sceneAfter = after; Songs.Chapter = chapter; Songs.After = after; Open("scene"); }
 
     // ---------------------------------------------------------------- the page
 
