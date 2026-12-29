@@ -1,61 +1,69 @@
-# Evamor: one hero, two bodies
+# Evamor, second design
 
-The rules of the hero as they are built, for version 1.27. The owner's words and the coordinator's additions stand in `Teams/confirmed/twins.md`; the names come from the Story lead. Code: `Assets/Game/HeroTwins.cs`. Checks: `evamor` and `twins` in the simulator.
+Fight lead, 29 December 2026. The owner's words stand in `D:/AnimeArt/HeroGacha/work/briefs/evamor-2-words.md` and in `Teams/confirmed/twins.md`; they beat everything older. This page says how they are built. **Every number is a starting value** until the section "Measured" says otherwise. All of them have a name in `Assets/Game/HeroTwins.cs` or a line in `Kit.cs`, so a change is one number. The rules of 1.27 (Tipping Scale, Full Circle, In Her Shadow, The Other Half and the skills of the one who was left alone) are gone; they are in Git.
 
-State, 29 December 2026, afternoon: complete in code on `claude/evamor-join` and offered to the player (`Amounts.Evamor`, `Hero.OwnBodies`). Both have their own bodies (drafts of the Model lead), their own weapons and poses (Motion lead), a card with provisional pictures (Interface lead) and a board in the playground. She takes one place in the team, in column 2 or 3; Mor shares the column of Eva. Checks: `evamor`, `twins` (both also `armed`, with the real bodies), `spirit`, `yard`. She has never run in Unity: the Motion lead takes that turn.
+One hero, one place in the team, two bodies: **Eva**, the black sister, and **Mor**, the white one. While both stand they are the two sisters. When one falls, the other takes her true form: Mor is a dark wolf, Eva an angel of light.
 
-## How she is built
+## The two sisters
 
-- **One place in the team, two bodies.** Eva is a knight and Mor a ranger from the first moment, in everything that follows from the class: threat (8000 and 2000), defense, attack and reach.
-- **Together** they are the supporter. Each has half of its health (60). They share the mana and the waiting time of the skill. A blow of either brings half the usual mana, because there are two of them.
-- **Eva never leaves Mor.** She fights only enemies within 3.2 m of Mor and otherwise stands 1.1 m in front of her, towards the nearest enemy. **While Eva has nobody to fight, Mor steps up to 2.8 m from her own target**, so that the fight comes into Eva's reach; as soon as Eva fights, Mor shoots from afar again. Before this rule (29 December 2026) Eva had somebody to fight only 33 to 35 % of the time they were together, now 57 to 60 %. In place of a Lin, AUTO wins 65 % of chapter 5 and 67 % of chapter 8 with it (48 fights each, give or take 14), against 71 and 75 % before and 62 and 56 % for the usual team. Mor in turn does not go on while Eva is more than 2.4 m behind.
-- **One falls:** the other takes the full health of her own class (Mor 120, Eva 190) with the same share of it and a quarter of it on top, and her own skills.
-- **The hero is down** only when both are.
-
-## Skills
-
-| When | Name | What it does |
+| | Eva | Mor |
 |---|---|---|
-| Together, passive | In Her Shadow | A third of a blow at Mor goes to Eva if the enemy stands in Eva's reach, and a third of a blow at Eva goes to Mor if the enemy is within 5 m of her. It counts against the defense of the one who takes it and never brings her down |
-| Together, skill, 8 s | Tipping Scale | For 6 s the whole team gets defense stacks if Eva has more health, attack stacks if Mor has more: 20 for a small lead, up to 35 at twice the share. Within 5 % of each other: 15 of both |
-| Together, ultimate, 50 s | Full Circle | Both halves are set to their average, then each is healed by 25 %. The team gets 20 stacks of attack and of defense for 8 s |
-| Passive | The Other Half | When one falls, the other gets back a quarter of her new full health, nobody can hurt her for 1.5 s, and she pushes back everybody near |
-| Mor alone, skill, 8 s | Numbered Days | Marks up to 3 enemies within 7 m, those with the least health first. After 2 s the marks break for 30 damage each |
-| Mor alone, ultimate, 45 s | Last Snow | A circle of 3.6 m where most enemies stand: 34 damage, rising to two and a half times that against an enemy with almost no health |
-| Eva alone, skill, 9 s | Come and Try | All enemies within 6 m fight only her for 3 s. She has 40 defense stacks for that time |
-| Eva alone, ultimate, 45 s | Sheltering Night | Knocks down everybody within 4.5 m for 30 damage. Every hero gets a shield of 10 % of the full health and 4 % more for each enemy hit, at most 30 %, for 8 s |
+| Fights like | assassin: hand to hand, goes for whom an assassin goes for | ranger: 5 m |
+| Weapons | two white swords | a black bow |
+| Health | 75 | 75 |
+| Passive 1 | **Dash.** While she dashes nobody sees her, and nothing can hurt or hold her. After every dash: +25 % attack speed and 20 attack stacks for 3 s | **Mark shot.** After every 4 shots the next one marks: 20 defense stacks less for 5 s. Eva at once shakes off every state and dashes to that enemy |
+| Passive 2 | **Parry.** 20 % chance against a blow by hand. The enemy is stunned for 1 s and has 20 defense stacks less for 4 s; she goes round behind it, untouchable, hits a weak point for 24 damage and knocks it down | **Way out.** Every 8 s, when an enemy is on her: she dashes to the safest place within 4 m, unseen and untouchable, then +30 % attack speed for 3 s. While it is ready: 15 attack stacks |
+| Skill, tapped, every 14 s | **Mark for death.** She dashes to the enemy with the most others around it and holds it in place for 3 s. Nothing can hurt or hold Mor while she shoots three volleys there. The first leaves a black smoke on the ground, 2.6 m, 5 s: whoever is in it is 40 % slower and can neither evade nor block. The second and the third hit everybody in it for 16 damage each | **The angel's blow.** Mor's dark arrow marks a place up to 8 m away, 3 m around it. Eva becomes the angel, flies up and comes down there: 30 damage, knocked back, stunned for 1.2 s. Then she is herself again |
 
-**Coming back.** If the fallen one is raised, both are together again, each with the share of the one who has more. If both were down, a revive raises both. Celestia raises a hero who is down before one half of Evamor, and she helps an ally below half health first as well.
+**Both together, always:**
+- When one is hurt, the other loses 20 % of the same damage as well. That part never brings her down.
+- Both steal 12 % of the damage they deal by hits as life.
+- Of all healing and stolen life one of them gets, the other gets 30 % on top. What was passed on is not passed on again, in both rules.
+- They share the mana. It fills as for every hero and is kept for the true form; the sisters have no ultimate.
+- When one falls, the other takes her true form with full health.
+- If the fallen one is raised, both are sisters again.
 
-**AUTO.** Tipping Scale as soon as it is ready and an enemy is near. Full Circle when one half is below 45 %, or against a crowd when both together are below 85 %.
+**AUTO** uses both tapped skills when they are worth it (three enemies near the place, or a giant). Without AUTO they wait for the player.
 
-## What differs from the first draft, and why
+## Mor's true form: the wolf (assassin)
 
-The first draft had Eva fall first in 13 of 14 changes, so nobody would have seen her alone. The aim is that neither form comes in less than a third of the changes.
+Health 130, attack and defense of the assassin.
 
-1. **Nobody runs across the field to Eva while both stand.** Every enemy goes for a knight before anybody else, so all of them ran past the three Lins to a body with 60 health. Together they are a supporter and are treated as one. Whoever is already fighting close to the two still chooses Eva first, because of her threat. Enemies who strike from afar, and assassins, go for Mor first.
-2. **In Her Shadow works both ways.** As first written it did almost nothing: most blows at Mor come from afar, where Eva cannot reach. Now each covers the other.
-3. **Some numbers are higher.** With the first ones the team got 7.4 rounds far, with a Lin in that place 8.2. So: the skill is ready after 8 s instead of 10; its stacks go from 20 to 35 instead of 15 to 30, and 15 of both instead of 10; Full Circle heals 25 % instead of 20; and the one who is left gets a quarter of her health back.
+- **Passive 1:** every basic hit adds 1 bleed stack. Against an enemy that bleeds, 20 % of the damage comes back as health.
+- **Passive 2:** 20 % chance to evade, and 4 % more for every second since the last evade, at most 60 %. After an evade there is no step aside: the wolf falls apart into smoke and forms again at the enemy with the least health, knocks it down and adds 2 bleed stacks. It cannot be hurt on the way.
+- **Class passive of the assassin:** more critical hits, and every hit that is not critical makes the next critical one stronger (as Lielle has it).
+- **Ultimate, 40 s:** appears behind every bleeding enemy and strikes: one strike for every 2 bleed stacks it had, at least one, 14 damage and 2 bleed stacks each. At most 12 strikes in all. Without a bleeding enemy it cannot be used. It cannot be hurt until the last strike.
 
-## Measured
+## Eva's true form: the angel (spear and shield, or bow)
 
-72 fights with three Lins, Evamor and Celestia, simulator:
+Health 170 in both roles. Attack and defense follow the role.
 
-- **Who is left:** Eva in 47 % of 132 changes, Mor in 53 %. The first change comes after about 90 s of fighting.
-- **Rounds:** 7.9. With a Lin in that place 8.2, with Lielle 8.4. That is within what chance does in so few fights.
-- **Again on 29 December, with the rules of 1.26:** 7.4 rounds (72 fights), with a Lin in that place 7.8 (48 fights). On her feet 72 % of the time, 15 % of the team's damage (Lin 26 %). She is a little weaker than Lin, as before; nothing was changed for it.
-- **In the story, with the columns** (AUTO, 48 fights each, give or take 14; chapters 5 and 8): in place of a Lin 54 and 60 %, together with Lielle 65 and 75 %, four Lins 73 and 60 %. The differences are within what chance does in so few fights, so nothing was changed.
-- **On her feet:** 72 % of the time, in one form or the other.
-- **Distance between the two:** 1.4 m in the middle.
+- **Passive 1:** she takes the form by rising high into the sky and slamming down: 28 damage and 1.5 s stun within 3.2 m. She begins with spear and shield. After 10 s she changes to the bow: unseen and untouchable she dashes to the safest place behind the team, and two volleys rain onto the largest group (2.4 m, 14 damage each). After 8 s she changes back to the spear.
+- **Passive 2, spear (knight's place):** 20 % more block chance. When nobody is within her reach but somebody within 6 m, she dashes in behind the shield: a stun of 0.6 s, and everybody within 3 m fights only her for 3 s. After every 2 hits the next blow hits everybody in front of her within 2.8 m.
+- **Passive 2, bow (long range, 8 m):** 20 attack stacks. After every 2 hits the next shot is an arrow of light that goes through everybody in a line. Nobody chooses her as a target while another hero of the team stands.
+- **Class passive of her role:** knight: every block gives 15 defense stacks for 4 s. Ranger: hits from farther than 5 m deal 10 % more damage. Knight and ranger had none; these two are ours.
+- **Ultimate, 50 s:** nothing can hurt any hero for 3 s.
 
-## Still open
+## How the owner's words were read
 
-- **Motion lead:** two bodies, the walk side by side, the poses. In the code the skills are called with the common raised arms, or without a pose (Tipping Scale, Numbered Days, Come and Try).
-- **VFX lead:** the circle, black arrows, white sword and shield. The rules borrow old effects.
-- **Interface lead:** one card for two bodies with a bar in two halves. `Hero.Team` holds six bodies then; Mor is always after the others. `Hero.Standing_` gives the one to show, `Hero.Twin` the other.
-- **UI writer:** the texts of all eight skills. They are empty in `Kit.cs` (`Kit.EvaPair`, `MorPair`, `Eva`, `Mor`); the numbers have names in `HeroTwins.cs`, and I add them to the word list when the texts are there.
-- **The old draft of the supporter** (War Song, Dragon Blessing) still stands under `Job.Supporter`, which now means Evamor. It goes with the clean-up of the draft classes.
+- "b2" is "behind", "vile" is "veil". "Sword instantly break all state and dash to the enemy": Eva, the sister with the swords, breaks free of every state.
+- "Cant not be target qwhile other alive" (bow of the angel): while another hero of the team stands.
+- "when not evade hit increase x percen per sec": the chance grows every second until she evades, then begins again.
+- "Always walk together" (28 December) holds between the rounds. In the fight Eva goes where an assassin goes, because the new words send her there by dash after dash.
+- "Per 2 bleed they have minimum 1 strike": the stacks count at the moment the ultimate begins. Otherwise the 2 new stacks of each strike would feed the next one without end.
 
-## Their age
+## Names in the code
 
-Since 29 December 2026 both sisters are older, about as tall as Lin (owner). The rules on this page stay as they are.
+For the leads who read the rules. These names stay as they are while the numbers move.
+
+- `Hero.half` (`Eva`, `Mor`), `Hero.Twin`, `Hero.Joined`: both sisters stand.
+- `Hero.Form`: `None` (every other hero), `Sister`, `Wolf`, `Spear`, `Bow`. `Hero.Formed`: a static event (hero, old form, new form).
+- `Hero.SwapLeft`, `Hero.SwapFull`: seconds until the angel changes her role, and the whole time.
+- The tapped skill, for each body on its own: `Hero.Taps` (she has one now), `Hero.Wait` and `Kit.rest`, `Hero.Tappable` (ready now), `Hero.AskSkill()`, `Hero.AskSkill(Vector3 finger)`, `Hero.SkillAims` (`Enemy` for Eva, `Place` for Mor), `Hero.SkillSize` (reach, core, wide), `Hero.SkillAimed_(finger, out at, out who)`. They work as `Ask`, `Aims`, `AimSize`, `Aimed_` do for an ultimate.
+- `Hero.Passed` (from, to, damage) and `Hero.Shared` (from, to, health): static events.
+- `Fighter.Untargeted`: nobody can choose this one now. `Fighter.Unseen`: this one is invisible now (dash, smoke, change of role).
+- Kits, readable without a fight: `Kit.EvaPair`, `Kit.MorPair`, `Kit.Wolf`, `Kit.Spear`, `Kit.Bow`. In the two of the sisters `skills[1]` is the tapped skill and `skills[3]` the bond they share; `Kit.Ultimate` counts only where `Kit.together` is false.
+
+## Pictures until the new bodies are there
+
+The sisters keep today's bodies and weapons. The angel is Eva's body with her white sword and ring, the wolf is Mor's body. Every place that needs a pose, an effect or a body is one named call, listed here when it is built.
