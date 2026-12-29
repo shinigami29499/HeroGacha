@@ -119,7 +119,7 @@ exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), 
 if EVA: SHADES["CLOTH"] = (.80, .74, .78); SHADES["HAIR"] = (.74, .74, .86)
 else: SHADES["CLOTH"] = (.74, .76, .88); SHADES["HAIR"] = (.86, .85, .91)                   # white cloth and pale hair need a cool shade, in the game too
 def seen(one, low): return skinned(one, frame_of(REST, low))
-both(); smaller_head(HEADSIZE * .92); round_chin(); soft_profile(chin_=0); short_chin(-.0030, .0020)                 # a smaller head and a longer chin than the other heroes, so that they look grown (design lead); the bone of the head keeps its place
+both(); smaller_head(HEADSIZE * .97); round_chin(); soft_profile(chin_=0); short_chin(-.0030, .0020)                 # a slightly smaller head and a longer chin than the other heroes, so that they look grown (design lead); the bone of the head keeps its place
 save(lambda g: np.repeat(g, 3, 1)); own_face()
 
 # ---------------------------------------------------------------- checks and pictures
