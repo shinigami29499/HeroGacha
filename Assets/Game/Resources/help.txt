@@ -178,7 +178,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ## Skill | dragon
 + Use: tap, or by itself
 + Wait: by skill
-= Most heroes have one skill. Evamor has only ultimates.
+= Most heroes have one skill. Evamor's two sisters have none, and each true form has one.
 = One marked "Auto skill" on the hero page starts only by itself.
 = Any other you can tap, and the hero may use it too.
 - [stun:Stun].
