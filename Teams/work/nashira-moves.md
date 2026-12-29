@@ -2,7 +2,7 @@
 
 - **Task:** all moves of Nashira, the first mage: stance, walk, run, attacks, skill, ultimate, reactions, fall, victory, and her cloth. Coordinator, 30 December 2026: "Nashira's moves and cloth are yours too, after Severine: body in 5de7f1fd (claude/great-jepsen-5dbf3f), bones in `Teams/work/nashira-model.md`, brief `Teams/confirmed/mage.md`."
 - **Held by:** Claude Motion lead, worktree `vigilant-pascal-ef5c18` (branch `claude/vigilant-pascal-ef5c18`). A fresh session may take it over: this file is all it needs.
-- **Status:** steps 1 to 6 are done outside Unity by a worker (30 December 2026, branch `worktree-agent-ade1cad16a51e3ad7`). Every move was looked at both ways in the simulator. Nothing has been seen in Unity yet.
+- **Status:** steps 1 to 6 are done outside Unity by a worker (30 December 2026, branch `worktree-agent-ade1cad16a51e3ad7`). Every move except the dash was looked at both ways in the simulator. Nothing has been seen in Unity yet.
 - **Next step:** step 7, the lead's: Unity, the film and the `.meta` files of the three new scripts
 
 ## What is there (all of it already on this branch)
@@ -62,7 +62,7 @@ A grown teacher: proud, theatrical, sleepy. She hardly moves her feet; the arm, 
 
 ## Numbers
 
-- `night`: 52 runs, 2 WRONG. Both are the same picture (Attack 2 and Star Rain to the left, picture 50): she already runs away and the forearm of the arm she takes back is turned 109 degrees. The finger is 0 to 3 degrees off the place when the star lands, 4 degrees off straight up in Nightfall.
+- `night`: 52 runs, 2 WRONG. Both are the same picture (Attack 2 and Star Rain to the left, picture 50): she already runs away and the forearm of the arm she takes back is turned 109 degrees. The finger is 1.3 to 2.1 degrees off the place when the star lands, 4 degrees off straight up in Nightfall.
 - `coat who=nashira`: clean in every move on her feet except the run and the run after attack 2 (skirt 2.8 to 3.1 cm in a leg for a moment, 2 allowed). Falls: skirt up to 3.7 cm in a leg, a sleeve up to 6.7 cm in the trunk while she lies; Lielle has up to 7.1 cm in the same falls. `Cloth.cs` and `Sway.cs` were not touched.
 - The others are byte for byte as before: `katana` 4 of 48, `axes` 0 of 50, `blade` 4 of 50, `spirit` 4 of 154, `lielle` ok, `parry` 2, `frost` ok, `stars` ok. `compile.sh`, `comments.py` and `three.sh saves` pass.
 
@@ -73,4 +73,6 @@ A grown teacher: proud, theatrical, sleepy. She hardly moves her feet; the arm, 
 - `NashiraMoves.Dash` (a dash, a hop): written, but nothing in the playground makes her do it, so nobody has seen it.
 - The stride of walk and run is the common one (`Runner.cs`); the plan wanted smaller steps.
 - When she turns away right after an attack, the pointing hand changes from one side to the other while her body turns.
+- At the left end of the court she goes on stepping on the spot in the simulator (walk, run, after a step aside or a shove to the left). Lielle and Severine do the same at the same distances, so it is not from her moves; whether Unity shows it is not known.
+- `night` stops measuring when the playground is no longer busy, so the end of Dark Star (after picture 37) was looked at but not measured. `draw` shows it with `least=190`.
 - Nightfall with many enemies: the flick was seen with one enemy only.
