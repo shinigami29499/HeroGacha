@@ -129,7 +129,7 @@ public class Arena : MonoBehaviour
             // A story fight pays and saves the round now, well after the last blow; after its last round nothing more comes.
             if (Telling) { if (Round >= StoryRun.Rounds(StoryRun.Chapter)) Voice.Any(Voice.Kind.Win, StoryRun.Number + 1); StoryRun.Cleared(Round); if (!StoryRun.On) yield break; }
             // The fight goes on: the team takes a blessing first (Boons.cs).
-            if (Telling) { Boons.Ask(Round); while (Boons.Waiting) { Boons.Step(Time.unscaledDeltaTime); yield return null; } }
+            if (Telling) { Boons.Ask(Round); while (Boons.Waiting && Telling && !Hero.Beaten) { Boons.Step(Time.unscaledDeltaTime); yield return null; } Boons.Drop(); }
         }
     }
 

@@ -28,7 +28,7 @@ public partial class Hud : MonoBehaviour
     void Awake()
     {
         one = this; played = null; _ = Notes.New;          // asked at the very start, so that a phone remembers the version it was installed with, even if nobody opens the menu
-        Slab.Look = plates; Hero.Auto = Saved.Auto; Fx.Speed = Saved.Speed; StoryRun.Ended += Heed; Voice.Spoken += Spoke;
+        Slab.Look = plates; Hero.Auto = Saved.Auto; Fx.Speed = Mathf.Clamp(Saved.Speed, 1, Speeds.Length); StoryRun.Ended += Heed; Voice.Spoken += Spoke;
         if (!EventSystem.current) new GameObject("Touch", typeof(EventSystem), typeof(InputSystemUIInputModule));
         over = (RectTransform)Sheet("Bars", 0).transform; texts = (RectTransform)Sheet("Texts", 1).transform; Print.Begin(texts, icons, heavy); var main = glass = Sheet("Fight", 2); main.gameObject.AddComponent<GraphicRaycaster>();
         // The fades reach to the edge of the glass.

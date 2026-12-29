@@ -38,7 +38,7 @@ public partial class Hud
 
     void HeldBoons()
     {
-        int count = 0; for (int i = 0; i < Boons.Kinds; i++) if (i != (int)Boons.Kind.Mend) count = count * 10 + Boons.Of((Boons.Kind)i);
+        int count = 0; for (int i = 0; i < Boons.Kinds; i++) if (i != (int)Boons.Kind.Mend) count = count * 100 + Boons.Of((Boons.Kind)i);
         if (count == boonsCounted && boonsHeld) return; boonsCounted = count; if (boonsHeld) Destroy(boonsHeld.gameObject);
         boonsHeld = At(fight, 64, 118, 420, 52); float x = 0;
         for (int i = 0; i < Boons.Kinds; i++)

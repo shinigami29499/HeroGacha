@@ -14,8 +14,8 @@ Added by the Gameplay lead on the owner's order of 30 December 2026 ("refine gam
 
 | Blessing | What it does |
 | --- | --- |
-| Might | The team deals 12 % more damage |
-| Ward | The team takes 10 % less damage (never under half, however many) |
+| Might | One stack of attack for everybody: 10 % more damage (`Design/STACKS.md`) |
+| Ward | One stack of defense for everybody: 10 % less damage taken |
 | Mend | At once: 30 % of full health to everybody; the fallen stand up with 30 % |
 | Surge | At once: ultimates 20 % fuller; from then on they fill 20 % faster |
 | Haste | Attacks 8 % faster |
