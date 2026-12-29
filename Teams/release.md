@@ -1,6 +1,8 @@
 # Release lead
 
-Held by: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbef660`, branch `hand4-fsocp-release-lead`, worktree `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-turbo-succotash`) since 29 December, 21:12, under the Copilot coordinator. Before it: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, branch `claude/release-lead-4`.
+Held by: **Claude release lead** (session `local_df75994f-4125-48ae-bab2-1b1904d12568`, branch `claude/release-lead-5-bbf89b`, worktree `.claude/worktrees/camera-0ddf8e`) since 29 December, 21:36, under the Claude coordinator `local_a4b52b19-3a37-4872-af5c-d1177acc397a`. I have taken the task over. The Copilot sessions are stopped. At the takeover: the owner's Unity runs (process 47064), the main folder is on `unity-turn` `c544d240` with the Interface turn's `heavy.lock` (21:09), which the Claude Interface lead takes over; `main` and `origin/main` are `e1de17ff`. 5.2 GiB of memory free, 9.0 GiB commit headroom. Queue below as before; VFX, Motion and Model wait for the Interface turn to end.
+
+Before me: **Copilot release lead** (app session `7a67d35c-9ce9-4825-86ad-ceaa7bbef660`, branch `hand4-fsocp-release-lead`, worktree `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-turbo-succotash`) since 29 December, 21:12, under the Copilot coordinator. Before it: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f`, branch `claude/release-lead-4`.
 
 ## Queue for the Unity window (29 December, 21:30)
 
