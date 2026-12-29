@@ -36,6 +36,17 @@ Built in `14743f51` on `claude/release-lead-5-bbf89b` (not in `main`): `WindowsU
 
 **Motion's turn is now `dce2598a`** (`claude/motion-lead-5-a86726`, holds `main` `a0a299bb`): crushing blow, victory poses, Celestia's robe in falls and her shot, Lin's stance and attacks. The 2 s and camera at a fight's end need Fight's `c19a6896` (WIP, not compiled, not in `dce2598a`). **Before it ships:** `HeadAt` .595 is for Celestia's new card body; if that body is not in the same build, revert `98cfce4b` (back to .539). The new body (`930a5f95`) is held back, so today it must be reverted. Known `WRONG`: Lielle's head tilt 3.2 degrees.
 
+## Wrapped up, 29 December, 23:40 (owner: account at 88 %): start here
+
+**Ready, joined and compiling, never run in Unity:** `f9c5ff46` on `claude/release-lead-5-bbf89b`. It holds Fight `84c69e55` (with Motion `34e86a26` and Interface `932c2637`), Design `e7211b34`, Sound `e4ccab97`, VFX graphics `c71b7751` and the Windows updates. Not in it: Model's branch, VFX `04d11f6e`/`07251e52`/`cc4e243a`. Main folder is on `main` (`a0a299bb`), lock off, nothing released since 1.29. The turn was stopped in its first film.
+
+Next:
+1. `bash Tools/turn.sh begin <branch head> "release lead: combined turn"`, commit the new `WindowsUpdate.cs.meta`. Films: `field,evamor` (`glass wide` and `glass phone`; the same on `main` as "before"), `won,lost`, `giant,wide,Crushing blow`, `healer,side,Defeated,Get up,Holy shot`, `Stand,Attack 1,Attack 2`, `evamor,wide,At Your Side,Howl of Grief,Falling Star`. Touch: `pages` (phone and wide), `bottom row`, `columns,camera drag`, `music` alone, `buttons and menus` 900. By hand: team page with Eva and Mor in different columns; the settings graphics row.
+2. **Ask the Fight lead before shipping their part to players** (AUTO with four Lins and Celestia won 38 of 72 story fights, before 54; still measuring). If `field` or `columns` fails, leave Fight out: take `932c2637` with `34e86a26`.
+3. Graphics levels ship only if the two open items are accepted (VFX below). `HeadAt` is .539 already.
+4. Patch lines: UI writer, `ddf910e6` (`Teams/words.md` on their branch), set A without Fight, set B with it.
+5. Windows updates need a Windows build and one real update on this PC, then `server.ps1 stop` and `setup`, `--check`.
+
 ## One combined turn (coordinator's decision, 29 December, late; owner: "I feel like we moving so slow. any way to speed thing up?")
 
 - Every ready team branch (Fight, Motion, VFX, Interface, Sound, Design art, Windows updates) is joined into one, compiled once, checked and filmed once; each lead gets its pictures. It replaces the separate turns and their order below. Release what passes at once.
