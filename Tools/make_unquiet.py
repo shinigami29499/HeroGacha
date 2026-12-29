@@ -3,7 +3,7 @@ blender -b --factory-startup -P Tools/make_unquiet.py -- Assets/Design/Hero.fbx 
 Makes one folder for each (parts.KINDS; or only those named after the folder for pictures) that loads like any other body (Vrm.Of): Hero.fbx with one mesh "Body", bones.txt, materials.txt, palette.png.
 One material each, no face, no hair, no cloth bones. The picture has 16 fields side by side, each from shadow (below) over the plain colour to light (above), as on the heroes.
 Field 6 is their cold light and has to glow in the game; fields 9 to 15 are the seven lights in the chest of the Lantern Eater."""
-import math, os, shutil, sys
+import math, os, sys
 import bpy, bmesh
 import numpy as np
 from mathutils import Vector, Matrix
@@ -83,7 +83,8 @@ def build(kind, picture=False):
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); m.node_tree.links.new(t.outputs[0], b.inputs[0]); m.node_tree.nodes.active = t
     if picture: return show(kind, rig, joints)
     with open(os.path.join(folder, "materials.txt"), "w", encoding="utf-8") as f: f.write("N00_Unquiet_PLAIN=palette.png")
-    shutil.copy(os.path.join(os.path.dirname(source), "bones.txt"), os.path.join(folder, "bones.txt"))
+    with open(os.path.join(os.path.dirname(source), "bones.txt"), encoding="utf-8") as f: lines = [l for l in f if not l.startswith("build ")]          # the hero may have a newer build (Joints.cs); these bodies are drawn for the first one
+    with open(os.path.join(folder, "bones.txt"), "w", encoding="utf-8", newline="\n") as f: f.writelines(lines)
     bpy.ops.export_scene.fbx(filepath=os.path.join(folder, "Hero.fbx"), object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=False,
                              mesh_smooth_type="OFF", path_mode="STRIP", apply_scale_options="FBX_SCALE_ALL", bake_space_transform=False)
     print("UNQUIET", kind, len(me.polygons), "triangles", len(rig.data.bones), "bones")
