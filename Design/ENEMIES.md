@@ -8,7 +8,7 @@ Health and damage are compared with a plain enemy (1 and 1). All numbers are sta
 
 ## The Bright Guard of Argenmere
 
-The silver soldiers (owner, 29 December 2026: "The silver soldiers: put in game plz"). Living people in bright plate, called the Old Watch in this file and in older notes until 30 December. Names and story: `Design/story/ENEMIES.md`. They are beaten, never killed: whoever has no health left lies for a second, gets up and runs off the court.
+The silver soldiers (owner, 29 December 2026: "The silver soldiers: put in game plz"). Living people in bright plate, called the Old Watch in this file and in older notes until 30 December. Names and story: `Design/story/ENEMIES.md`. They are beaten, never killed: whoever has no health left lies for a second, gets up and runs off the court. A beaten one lets go of the weapon, which falls and lies there for two seconds, gets up and runs off the court; the shield is strapped to the arm and stays.
 
 | Who | Body and class in the code | Health, damage | What is special | What it asks of the player |
 | --- | --- | --- | --- | --- |

@@ -73,7 +73,7 @@ public partial class Foe : Ranked
     protected override void OnHurt()
     {
         wait = Mathf.Min(wait, Random.Range(.3f, 1.1f));          // a hit never makes them wait longer
-        if (!Alive) { Sound.Play(Giant ? Cue.GiantFalls : Soldier ? Cue.SteelFalls : Cue.FoeFalls); Left--; Leaderless(); if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
+        if (!Alive) { Sound.Play(Giant ? Cue.GiantFalls : Soldier ? Cue.SteelFalls : Cue.FoeFalls); Left--; LetGo_(); Leaderless(); if (Left == 0 && Arena.Coming == 0) Fx.Slow(.3f, .45f); }       // the last one falls in slow motion
     }
 
     /// <summary>A block by chance: with the chance of the class, only inside its front angle.</summary>

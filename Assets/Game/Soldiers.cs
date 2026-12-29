@@ -80,7 +80,13 @@ public partial class Foe
     float fled = -1; protected override bool Flees => fled >= 0;
     static readonly Pose Scramble = new() { hip = new(-.04f, .56f), pelvis = 34, turn = 60, chest = 52, twist = 58, lead = new(.40f, -.70f, .1f), rear = new(.10f, -.72f, .3f), leadFoot = new(.34f, 0, -.05f), rearFoot = new(-.48f, 0, .1f), rearHeel = 44 };
     protected override Pose Gathering => fled is >= 0 and < Rises_ ? Scramble : null;
-    /// <summary>A beaten soldier gets up and runs off the court on his own side. False: he still lies, or this enemy is none of the soldiers.</summary>
+    /// <summary>What he holds flies out of his hand the way he is struck; the shield is strapped to his arm and stays.</summary>
+    void LetGo_()
+    {
+        if (!Soldier || poser?.Pole is not { Gone: false } pole) return; pole.Gone = true; var held = pole.Hand.Find(Dropped.Bone); if (!held) return;
+        held.gameObject.AddComponent<Dropped>().Begin(this, pole.Axis, new Vector3((transform.position.x < 0 ? .5f : -.5f) * Random.Range(.4f, 1.2f), Random.Range(2.2f, 3.2f), -Random.Range(.5f, 1.3f)), transform.position.y);
+    }
+    /// <summary>A beaten soldier gets up, leaves his weapon and runs off the court on his own side. False: he still lies, or this enemy is none of the soldiers.</summary>
     bool Flee_()
     {
         if (!Soldier) return false; float dt = Time.deltaTime; down += dt; if (down < Lies_ || flying_) { Tick(Vector3.zero); return true; }

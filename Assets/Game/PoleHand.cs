@@ -8,6 +8,8 @@ public class PoleHand
     Vector3 now, held; int nowAt = -9, heldAt = -9;
     /// <summary>The picture in which it last struck: a blow may swing it faster.</summary>
     public int Struck = -9;
+    /// <summary>He has let go of it: the hand is free again.</summary>
+    public bool Gone; public Vector3 Axis => Quaternion.Inverse(rest) * axis; public Transform Hand => hand;
 
     /// <summary>rest: the hand in the rest pose, in the axes of the body; axis: where the weapon points there; ahead, behind: metres from the fist to its point and to its other end, on a body of size 1; carried: where it points while no pose speaks of it (x towards the enemy, y up, z towards the viewer), null: it follows the hand.</summary>
     public PoleHand(Transform root, Transform hand, Quaternion rest, Vector3 axis, float ahead, float behind, Vector3? carried) { this.root = root; this.hand = hand; this.rest = rest; this.axis = axis.normalized; this.ahead = ahead; this.behind = behind; this.carried = carried; }
@@ -18,7 +20,7 @@ public class PoleHand
     /// <summary>The hand after the arm has been posed. front, near: how the pose counts (x, z).</summary>
     public void Lay(Pose p, Vector3 front, Vector3 near, float share)
     {
-        if (share <= 0) return; Vector3 World(Vector3 v) => (front * v.x + Vector3.up * v.y + near * v.z).normalized;
+        if (share <= 0 || Gone) return; Vector3 World(Vector3 v) => (front * v.x + Vector3.up * v.y + near * v.z).normalized;
         var free = Way; var to = carried is { } c ? World(c) : free; if (p.aim > 0 && p.staff.sqrMagnitude > 1e-6f) to = Vector3.Slerp(to, World(p.staff), p.aim);
         to = Vector3.Slerp(free, to, share);
         // It never leaps, not even when the pose is mirrored.
@@ -28,7 +30,7 @@ public class PoleHand
     }
 
     /// <summary>At the end of the picture: neither end goes through the floor, also while a recording moves the body.</summary>
-    public void Keep() { var way = Way; var to = Above(way); if (to != way) Turn(to); if (Struck >= Time.frameCount - 1) Steel.Cut(this, Point, Way, ahead * Size); }
+    public void Keep() { if (Gone) return; var way = Way; var to = Above(way); if (to != way) Turn(to); if (Struck >= Time.frameCount - 1) Steel.Cut(this, Point, Way, ahead * Size); }
 
     Vector3 Above(Vector3 to)
     {
