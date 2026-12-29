@@ -49,6 +49,22 @@ Celestia | Stun | Stand unable to act, in her own way.
 Celestia | Idle | Stand ready.
 Celestia | Victory | Celebrate a win.
 Celestia | Defeated | Lose all health and fall.
+Evamor | In Her Shadow | One sister takes a part of a blow that hits the other.
+Evamor | Tipping Scale | Raise the team's defense if Eva has more health, attack if Mor has.
+Evamor | The Other Half | When one sister falls, the other fights on with some health back.
+Evamor | Full Circle | Set both to the same health, heal them and strengthen the team.
+Evamor | Come and Try | Make nearby enemies fight only Eva, who gains defense.
+Evamor | Sheltering Night | Knock down the enemies around Eva and give every hero a barrier.
+Evamor | Numbered Days | Mark the weakest enemies. Soon the marks break and hurt them.
+Evamor | Last Snow | Strike the biggest group, harder the less health an enemy has.
+Evamor | Attack 1 | Strike five blows up close.
+Evamor | Arrows | Shoot three arrows from afar.
+Evamor | Light hit | Take a light blow in her own way.
+Evamor | Push back | Move back without falling, in her own way.
+Evamor | Stun | Stand unable to act, in her own way.
+Evamor | Idle | Stand ready, side by side.
+Evamor | Victory | Celebrate a win.
+Evamor | Defeated | Lose all health and fall, one sister after the other.
 Everyone | Idle | Stand and wait.
 Everyone | Walk | Walk a few steps away and back.
 Everyone | Run | Run a few steps away and back.

@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>Celestia's light at the hand that strikes, in place of the fire every other key-pose blow draws (owner: soft, hopeful, white light; 28 December 2026 it read as a flame).</summary>
 public partial class Hero
 {
-    protected override bool Shines(Transform limb) { if (!Healer) return false; Holy.Glint(this, limb); return true; }
+    protected override bool Shines(Transform limb) { if (Armed) return true; if (!Healer) return false; Holy.Glint(this, limb); return true; }
 }
 
 public static partial class HolyArt

@@ -184,10 +184,10 @@ for s in (1, -1):
         own = step(.10, .60, v); u = a / math.tau * 3; c = int(u) % 3; f = u - int(u); out = {n: x * (1 - own) for n, x in w(p).items()}
         for i, x in ((c, 1 - f), ((c + 1) % 3, f)): out[f"Cloth_Sleeve{k}_{i}_0"] = x * own
         best = sorted(out.items(), key=lambda q: -q[1])[:4]; total = sum(x for _, x in best); return {n: x / total for n, x in best}
-    vs = [0, .10, .22, .36, .50, .64, .78, .915, 1] ; rows = [(v, 0) for v in vs] + [(1, -.006), (.915, -.006), (.5, -.007), (.25, -.009)]
+    vs = [0, .10, .22, .36, .50, .64, .78, .915, 1] ; rows = [(v, 0) for v in vs] + [(1, -.006), (.915, -.006), (.78, -.0063), (.64, -.0066), (.50, -.007), (.36, -.008), (.22, -.009)]          # the lining has the rows of the outside, so both bend alike and the white never comes through
     rings = [[sleeve(s, v, a, off) for a in A] for v, off in rows]; ways = [tie(p, v, a) for (v, _), r in zip(rows, rings) for a, p in zip(A, r)]
     ways += [w(np.mean([tuple(p) for p in rings[i]], axis=0)) for i in (0, -1)]; it = iter(ways); f = lambda p: next(it); f.region = "arm"
-    v0, f0 = len(V), len(F); bands(rings, ["robe"] * 7 + ["bronze"] * 2 + ["bronze"] + ["lining"] * 2, f); cuff_ = Skin(v0, f0); on = lambda a, v: sleeve(s, v, a)
+    v0, f0 = len(V), len(F); bands(rings, ["robe"] * 7 + ["bronze"] * 2 + ["bronze"] + ["lining"] * 5, f); cuff_ = Skin(v0, f0); on = lambda a, v: sleeve(s, v, a)
     for way, wide in ((((1.35, .02), (1.75, .22), (2.35, .50)), .018), (((4.95, .02), (4.55, .24), (3.95, .52)), .018), (((1.0, .30), (1.35, .50), (1.75, .78)), .014), (((5.3, .30), (4.95, .52), (4.55, .80)), .014)): inlay(cuff_, on, way, lambda u, w=wide: w * fold(u), "robe", (s * .44, .022, 1.30), tone=0, lift=.0018)
 
 # ---------------------------------------------------------------- tassels

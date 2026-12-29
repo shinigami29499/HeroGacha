@@ -77,8 +77,10 @@ public class Celeste
     /// <summary>For whom Return to Light is cast: whoever has been down longest, else the weakest of the others. Never herself. Somebody who is already on the way back does not count. Null if nobody is left.</summary>
     public static Hero Called(Hero self)
     {
-        Hero best = null; foreach (var h in Hero.Team) if (h && h != self && !h.Alive && !Holy.Returning(h) && (!best || h.Down > best.Down)) best = h;
-        if (best) return best; best = Weakest(self); if (best != self) return best;
+        Hero best = null; foreach (var h in Hero.Team) if (h && h != self && !h.Alive && h.Standing_ == h && !Holy.Returning(h) && (!best || h.Down > best.Down)) best = h;
+        if (best) return best; best = Weakest(self); if (best != self && best.Health <= best.maxHealth * MendFrom) return best;
+        foreach (var h in Hero.Team) if (h && !h.Alive && h.Standing_ != h && !Holy.Returning(h)) return h;          // one of the two of Evamor lies there and the other still fights: only when nobody needs it more
+        if (best != self) return best;
         foreach (var h in Hero.Team) if (h && h != self && h.Alive) return h; return null;
     }
 

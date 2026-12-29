@@ -9,14 +9,10 @@ public partial class Fighter
     public HealerBody Hers => hers; public bool Glides => own_;
 
     /// <summary>Cloth and hair measure themselves at their start: they shall find her as small as she fights, her soles on the floor.</summary>
-    void Settled_()
-    {
-        Transform foot = body.GetBoneTransform(HumanBodyBones.LeftFoot), hips = body.GetBoneTransform(HumanBodyBones.Hips); float ankle = (foot.position.y - transform.position.y) * Joints.Feet;
-        joints.Build(true); hips.position -= Vector3.up * (foot.position.y - transform.position.y - ankle);
-    }
+    void Settled_() => joints.Settle(body);
 
     /// <summary>Which of her moves a blow is: the staff goes up for whatever is called down, is sent to the enemy for a shot, is pushed close up.</summary>
-    static HealerMoves.Act Plays(in Strike s) => HealerMoves.Acts[s.art == Art.Call || s.pose is "sanctuary" or "rebirth" or "cast" ? "heal" : s.art == Art.Bolt ? "ranged" : "push"];
+    HealerMoves.Act Plays(in Strike s) => HealerMoves.Acts[s.art == Art.Call || s.pose is "sanctuary" or "rebirth" or "cast" ? "heal" : s.art == Art.Bolt ? "ranged" : Fated ? "shove" : "push"];
 
     /// <summary>One picture of her on her feet. The light leaves, or the staff lands, exactly when the fight says so: her move is played as fast as the blow is.</summary>
     void Glide(float dt)

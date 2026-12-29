@@ -42,14 +42,14 @@ public partial class Hero
     void Falls() { guard = -1; if (job != Job.Warrior) return; bool broke = Barrier <= 0; if (broke) due = Safe = true; DomeEnded?.Invoke(this, BarrierSpent, broke); }
 
     /// <summary>Under her dome Lin goes down from standing into a crouch block and holds it, breathing slowly (owner, 28 December 2026). The others stand in the common pose.</summary>
-    protected override Pose Shelter => !Guarding ? job == Job.Warrior ? Arms : base.Shelter : job != Job.Warrior ? Poses.Dome : Pose.Mix(Poses.DomeCrouch, Poses.DomeBreath, .5f - .5f * Mathf.Cos(guard * 2.6f));
+    protected override Pose Shelter => Armed ? Elder ? EvamorMoves.EvaBlocks : EvamorMoves.MorBlocks : !Guarding ? job == Job.Warrior ? Arms : base.Shelter : job != Job.Warrior ? Poses.Dome : Pose.Mix(Poses.DomeCrouch, Poses.DomeBreath, .5f - .5f * Mathf.Cos(guard * 2.6f));
     protected override float ShelterSpeed => job != Job.Warrior ? base.ShelterSpeed : Guarding ? 12 : ward >= 0 ? Snaps : base.ShelterSpeed;
     // Her block by chance, seconds: the arms are up; the blow jolts her until here. The counter comes at Braced, as before.
     const float Up_ = .05f, Snaps = 60; bool sparks;
     // No counter follows: the arms stay up for a moment longer, seconds; a look only, she may already act.
     const float Lowers = .18f; float dropped = -9; bool beneath;          // beneath: the blow comes low
     Pose Arms => ward >= Up_ && ward < Up_ + .07f ? beneath ? Poses.RaisedLowJolt : Poses.RaisedJolt : beneath ? Poses.RaisedLow : Poses.Raised;
-    protected override Pose Still => job == Job.Warrior && Time.time - dropped < Lowers ? Arms : Fences && casting && move == null ? LielleMoves.Hush.At(Right) : null;
+    protected override Pose Still => job == Job.Warrior && Time.time - dropped < Lowers ? Arms : Fences && casting && move == null ? LielleMoves.Hush.At(Right) : Armed ? Signs_ : null;
     /// <summary>Where her forearms are.</summary>
     Vector3 Forearms { get { var a = GetComponent<Animator>(); Vector3 At(HumanBodyBones b) => a.GetBoneTransform(b).position; return (At(HumanBodyBones.LeftLowerArm) + At(HumanBodyBones.LeftHand) + At(HumanBodyBones.RightLowerArm) + At(HumanBodyBones.RightHand)) / 4; } }
     public override float Flame => Kit.flame * Might;
@@ -58,7 +58,7 @@ public partial class Hero
     void Brace(Fighter by, Vector3 point, bool shot = false, bool low = false)
     {
         Recover(); chain = 0; roll = 0; evade = -1; ward = 0; beneath = low; dropped = -9; Safe = true; Face(by.transform.position - transform.position); var away = -Aim; current = null; Play("block", .03f, Mathf.Max(.0001f, set.Find("block") is { } m ? m.impact - .05f : 0));
-        Sound.Play(Cue.Block); Shove(away * 2, .05f); sparks = job == Job.Warrior; if (!sparks) Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = job == Job.Warrior ? 1.4f : 0; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);          // only the warrior's block has a counter
+        Sound.Play(Cue.Block); Frame.Spirit?.Meet(point); Shove(away * 2, .05f); sparks = job == Job.Warrior; if (!sparks) Fx.Block(point, away, false, this); Fx.Dust(transform.position, away, 4); Shake(.1f); prey = by; open = job == Job.Warrior ? 1.4f : 0; within = shot ? FistWide : 99; Blocks++; Wards++; Texts.Say(this, Texts.Block, Texts.Event);          // only the warrior's block has a counter
     }
     /// <summary>For the checks: she blocks a blow of this one by chance; she raises the dome against it.</summary>
     public void Fend(Fighter by, bool rested = true, bool shot = false) { if (rested) blockAt = -9; Brace(by, Drawn + Vector3.up * .8f, shot); } public void Rear(Fighter by) => Raise(by);
