@@ -48,10 +48,22 @@ ones (`Press-1`: 1.6 dB), with true peaks between -1.53 and -1.41 dBTP. This is
 the level of the files themselves; the margin over the fight bed was not measured
 again. `run.sh cues 6` is all ok. Nothing was heard in the game.
 
-Waiting for the Interface lead: release of `heavy.lock`, then render the two fight
-stems (`Tools/music.py play fight` uses six processes) and put them into
-`Assets/Sounds/Resources/Music`. Their Unity results for Evamor's sounds and the
-music were asked for by message.
+**Interface's Unity turn, 29 December, night** (`claude/interface-evamor-2`):
+no changed `.meta` in `Assets/Sounds` after the import; `touch music` alone all
+ok, no WRONG (`D:/AnimeArt/HeroGacha/interface/turn-2026-12-29-night/music.txt`);
+no audio error and no "sound without a place" in their runs. No separate Evamor
+fight was watched, and nobody has listened. Music file sizes: ask Release after
+the next build.
+
+**Blocked:** at 21:56 on 29 December every file in the sound Python environment
+(`D:/AnimeArt/HeroGacha/sound/measure/env`: `python.exe`, all `.py` and `.pyd`)
+and `measure/start.txt` disappeared; folders remain. Cause unknown. The recordings
+in `picked` and `instruments` are there. Rebuilding needs a download of numpy,
+scipy, soundfile, pyloudnorm, matplotlib and pillow, which waits for a yes.
+
+**Next:** once the environment is back and the Fight lead releases `heavy.lock`, render the two fight stems
+(`Tools/music.py play fight` uses six processes), encode them into
+`Assets/Sounds/Resources/Music` and check that bar 1 of `FightFull` is heard.
 
 **Where everything is**
 
