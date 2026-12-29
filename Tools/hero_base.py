@@ -748,10 +748,10 @@ def round_jaw(tuck=.0028, tip=.0042, full=.0042, broad=.22):
         me.vertices[i].co = keys[0].data[i].co
     print("JAW chin %.4f" % low)
 
-def full_jaw(much=.8, spread=38, calm=.10, mouthy=2, loose=.1):
+def full_jaw(much=.75, lip=.6, spread=38, calm=.10, mouthy=2, loose=.1):
     """Seen from the camera of the fight, the far side of every face was cut straight from the cheek to the tip of the chin (owner, 29 December 2026: "their face look weird from top down", with the missing piece painted in). The skin of jaw and chin comes ahead until the outline
     is a round bow there, from every side she can turn to. Solved for each face by itself, because each has its own chin; from the front nothing changes. In the face and in every expression. save() calls it, after all other changes of the face.
-    much: how much of the bow is filled; spread: half the turn of the bow in degrees; calm: holds back needless change; mouthy: holds the lips; loose: weight of places that already stand far enough out."""
+    much: how much of the bow is filled; lip: the upper lip stays back by this part, so that the nose stands before the mouth from the side (it is not on the outline from above); spread: half the turn of the bow in degrees; calm: holds back needless change; mouthy: holds the lips; loose: weight of places that already stand far enough out."""
     m, turn = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; at = np.array([m @ k.co for k in keys[0].data])
     skin = np.array(sorted({i for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name for i in p.vertices}))
     ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); normal = lambda k: np.array((math.cos(math.radians(k)), math.sin(math.radians(k))))
@@ -781,7 +781,7 @@ def full_jaw(much=.8, spread=38, calm=.10, mouthy=2, loose=.1):
             now = was + go * k; i = int(np.argmax(now)); goal = was.max() + much * max(0, want - was.max()); miss = goal - now[i]; gap.append(miss); weight = 1 if miss > 0 else loose
             A.append(G[i] * k * weight); b.append((goal - was[i]) * weight)
         first = first or max(gap); c += .5 * (np.linalg.lstsq(np.array(A + rough), np.r_[b, np.zeros(len(rough))], rcond=None)[0] - c)
-    global JAW_AHEAD; ahead = JAW_AHEAD = hills(at) @ c              # kept so that show_form.py can draw the face without it
+    global JAW_AHEAD; ahead = JAW_AHEAD = hills(at) @ c * (1 - lip * np.exp(-(at[:, 0] / .018) ** 2 - ((at[:, 2] - low - .054) / .015) ** 2))              # kept so that show_form.py can draw the face without it
     for i, a in enumerate(ahead):
         if abs(a) < 1e-6: continue
         d = turn @ Vector((0, -a, 0))
