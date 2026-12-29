@@ -128,7 +128,7 @@ public partial class Hud
     /// <summary>Before a story fight (owner's sample of a team screen, 29 December 2026): the team as tall cards, and at the right one dark panel with the fight, what it gives, and the way in. Our own drawings and words.</summary>
     void ReadyPage()
     {
-        if (screens.TryGetValue("ready", out var old)) { screens.Remove("ready"); Forget("ready", ref old); }
+        if (screens.TryGetValue("ready", out var old)) { screens.Remove("ready"); Forget("ready", ref old); larges.RemoveAll(x => x.page == "old" && !x.on); }
         if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen]; int fight = chosen;
         var all = Hall("Ready", out var root); screens["ready"] = root; Header(all, "readyback", Said("fight.first", Numbered(fight)), () => Open("chapter"));
         const float panelW = 780, gap = 26, top = Finger + 40; float high = PageH - top - 40, from = PageW - 40 - panelW;
@@ -138,7 +138,7 @@ public partial class Hud
             var card = At(all, start + i * (w + gap), top, w, high); Flat(card, A(Ink, .10f)).Round(20);
             if (i < team.Length)
             {
-                var job = team[i]; var k = Kit.Of(job); var e = Element(k); Draw(At(card, 0, 0, w, high), Portrait(k, 0, w / high, .72f), Color.white).Round(20);
+                var job = team[i]; var k = Kit.Of(job); var e = Element(k); Late("ready", Draw(At(card, 0, 0, w, high), null, new Rect(0, 0, 1, 1), Color.white).Round(20), k, "portrait", () => OldFace(0, w / high));
                 Flat(At(card, 0, high - 240, w, 240), A(Night, 0)).Foot(A(Night, .92f)).Ramp(0, .7f).Round(20); Flat(At(card, 0, 0, 8, high), e.tone);
                 Word(At(card, 24, high - 150, w - 40, 60), k.hero, (int)Mathf.Min(50, 50 * (w - 44) / Wide(k.hero, 50)), White, thick: true); Sign(At(card, 24, high - 78, 40, 40), e.sign, e.tone); Sign(At(card, 72, high - 78, 40, 40), Names[(int)job], White); Word(At(card, w - 170, high - 80, 146, 44), Said("level", Progress.Level(job)), 30, White, TextAnchor.MiddleRight, true);
             }
@@ -146,7 +146,7 @@ public partial class Hud
         }
         var p = At(all, from, top, panelW, high); Slide(p, 50); Flat(p, Ink).Round(22); Flat(At(p, 10, 10, panelW - 20, high - 20), A(White, .16f)).Round(14).Line(1.5f); Flat(At(p, 0, 44, 8, 110), Fire);
         const float pad = 48; float inner = panelW - 2 * pad; Word(At(p, pad, 40, inner, 70), c.title, (int)Mathf.Min(54, 54 * inner / Wide(c.title, 54)), White, thick: true);
-        Word(At(p, pad, 120, inner, 44), Said("story.rounds", StoryRun.Rounds(fight)), 34, Dim); Flat(At(p, pad, 190, inner, 1.5f), A(White, .18f));
+        Word(At(p, pad, 120, inner, 44), Said("story.rounds", StoryRun.Rounds(fight)) + (Has("giant." + (fight + 1)) ? "  \u00b7  " + Said("giant." + (fight + 1)) : ""), 34, Dim); Flat(At(p, pad, 190, inner, 1.5f), A(White, .18f));
         string rule = Rule_(fight); if (Has(rule)) { var says = Word(At(p, pad, 220, inner, 280), Said(rule), 36, White, TextAnchor.UpperLeft, false, false, true); while (says.preferredHeight > 280 && says.fontSize > 30) says.fontSize -= 1; }
         var gives = Progress.Ahead(fight); float x = 0; for (int i = 0; i < gives.Length; i++) if (gives[i] > 0) { Flat(At(p, pad + x, 540, 200, 210), A(White, .88f)).Round(18); Item_(p, pad + x, 540, 200, (Reward.Of)i, gives[i], "+", null, 0); x += 220; }
         float y = high - MainH - 40; Press(p, pad, y - 130, inner, 96, "readyheroes", Said("result.heroes"), Kind_.White, () => Go("heroes")); Orange(p, pad + (inner - MainW) / 2, y, true, "readyfight", "Fight", () => ToFight(fight));
