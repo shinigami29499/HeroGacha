@@ -32,7 +32,7 @@ public partial class Hud
     /// <summary>From now on this page is the open one. It has been made already.</summary>
     void Show(string what)
     {
-        open = what; bool made = false;
+        bool other = open != what; open = what; bool made = false;
         for (int i = 0; i < Order.Length; i++)
         {
             var root = Root(Order[i]); if (!root || leaves.Exists(l => l.root == root)) continue; made = true;
@@ -43,7 +43,7 @@ public partial class Hud
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; bool mine = Mine(l); l.group.blocksRaycasts = mine;
-            if (mine) { if (covered) l.share = 1; l.group.alpha = Seen(l.share); l.root.gameObject.SetActive(true); }          // under a page that covers everything it may be there at once
+            if (mine) { if (other && !covered && l.share <= 0 && what is not ("play" or "scene" or "title" or "card")) Arrive(l.root); if (covered) l.share = 1; l.group.alpha = Seen(l.share); l.root.gameObject.SetActive(true); }          // under a page that covers everything it may be there at once
             covered |= l.share >= 1 && Order[l.rank] != "play";          // the playground hides nothing
         }
         Hold(what); Bare(Covering);          // a way back to the fight: the camera has all back before the next picture
@@ -66,7 +66,7 @@ public partial class Hud
     void LateUpdate()
     {
         if (mist > 0) { mist = Mathf.MoveTowards(mist, 0, Tick / Turning); Thin(); if (mist <= 0 && stale) { stale = false; Change(); } }
-        Slides(); Speak(); Roll(); Loops(); bool covered = false; float step = Tick / (open == "hero" ? Soft * 1.3f : Soft); int now = Array.IndexOf(Order, open);
+        Slides(); Climbs(); Speak(); Roll(); Loops(); bool covered = false; float step = Tick / (open == "hero" ? Soft * 1.3f : Soft); int now = Array.IndexOf(Order, open);
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; if (l.share <= 0 && !Mine(l)) { if (l.root.gameObject.activeSelf || l.going) Away(l); continue; }
@@ -75,19 +75,6 @@ public partial class Hud
         }
         var hud = fight.parent.gameObject; bool see = open == "" || !covered && open != "play"; if (hud.activeSelf != see) hud.SetActive(see);          // no blocks of the team in the playground
         Rest();
-    }
-
-    // Parts of a page that come from the side while it opens. Only their place changes, nothing is drawn anew.
-    const float SlideTime = .32f; readonly List<(RectTransform at, float goal, float off, float since)> slides = new();
-    /// <summary>This part comes to its place from so far to the right (below 0: from the left).</summary>
-    void Slide(RectTransform r, float off) { slides.Add((r, r.anchoredPosition.x, off, 0)); r.anchoredPosition += new Vector2(off, 0); }
-    void Slides()
-    {
-        for (int i = slides.Count - 1; i >= 0; i--)
-        {
-            var (at, goal, off, since) = slides[i]; if (!at) { slides.RemoveAt(i); continue; } since += Tick; float left = 1 - Mathf.Clamp01(since / SlideTime); at.anchoredPosition = new Vector2(goal + off * left * left * left, at.anchoredPosition.y);
-            if (left <= 0) slides.RemoveAt(i); else slides[i] = (at, goal, off, since);
-        }
     }
 
     /// <summary>Nothing of this page is seen any more: its large pictures go, and an old one goes altogether.</summary>

@@ -215,11 +215,11 @@ public partial class Hud
         {
             // At the edge of the glass, also where the page itself is a board in its middle.
             bool board = all.parent != pages; var place = Painted(board ? all.parent : all, 0); if (board) place.SetSiblingIndex(1); var card = At(place, 0, 0, PanelWide, PanelHigh); var whole = Draw(card, null, new Rect(0, 0, 1, 1), Color.white); Tint(whole, Color.white, true);
-            larges.Add(new Large { page = page, on = whole, file = file.Replace("/stand", "/portrait"), part = whole.part, old = () => OldFace(0, 5 / 7f) }); Slide(card, -70); return whole;
+            larges.Add(new Large { page = page, on = whole, file = file.Replace("/stand", "/portrait"), part = whole.part, old = () => OldFace(0, 5 / 7f) }); Slide(card, -70); Alive.Make(whole, .010f, Vector2.zero, 5.5f); return whole;
         }
         var on = Painted(all, 0); var figure = file != null ? Hung(on, hero, eyes, EyeLine, HeadHigh) : At(on, eyes - 295, 130, 590, 826); var size = figure.sizeDelta;
         var drawn = Draw(figure, null, new Rect(0, 0, 1, 1), Color.white); if (hero == "Celestia") { drawn.color = A(Color.white, 0); drawn.Far(Color.white).Ramp(0, .07f).free = true; }          // her drawing is cut off at the left: the edge would show
-        larges.Add(new Large { page = page, on = drawn, file = file, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); return drawn;
+        larges.Add(new Large { page = page, on = drawn, file = file, part = new Rect(0, 0, 1, 1), old = () => OldFace(0, size.x / size.y) }); Slide(figure, -70); Alive.Make(drawn, .006f, Vector2.zero, 5.5f); return drawn;
     }
 
     /// <summary>Metres a second on the way outside of combat, as the fight does it (Locks.cs).</summary>

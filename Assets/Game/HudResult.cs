@@ -21,7 +21,7 @@ public partial class Hud
     {
         if (screens.TryGetValue("result", out var old)) { screens.Remove("result"); Forget("result", ref old); }
         if (outcome is not { } o) return; int chapter = o.chapter; var got = Given(o.got); hub = "home";
-        var all = Whole(pages, "Result"); screens["result"] = all; Behind_(all, "result", o.won ? Day_ : Alone_);
+        var all = Whole(pages, "Result"); screens["result"] = all; Behind_(all, "result", o.won ? Day_ : Alone_); Air(all, o.won ? new Color(1, .80f, .50f, .6f) : new Color(.7f, .76f, .9f, .3f), o.won ? 26 : 12, o.won);
         float wide = ((RectTransform)pages).rect.width, unit = PageH / Screen.height, left = Mathf.Max(0, Screen.safeArea.xMin * unit), edge = Mathf.Max(60, (Screen.width - Screen.safeArea.xMax) * unit + 16);
         // The hero of the home screen, dimmed after a lost fight.
         var figure = Staged(all, "result", Kit.Of(Progress.HomeHero), left * Size + 560); if (!o.won && !Standing) Tint(figure, Dusk_, true); else if (!o.won) { figure.color = A(Dusk_, figure.color.a); figure.Far(Dusk_); }
@@ -31,7 +31,7 @@ public partial class Hud
         Word(At(p, 0, 0, W - 80, slipped ? 118 : 166), Said(o.won ? "result.won" : "result.lost"), slipped ? 72 : 84, Color.white, thick: true); if (slipped) Word(At(p, 0, 108, W - 80, 48), Said("result.passed"), 34, Gold);
         if (chapter >= 0 && chapter < Chapters.Count) Word(At(p, 0, 196, W - 80, 60), Chapters[chapter].title, 44, White, thick: true);
         Word(At(p, 0, 262, W - 80, 44), Said(got.Count > 0 ? "result.gained" : "result.nothing"), 32, Dim);
-        float x = 0; foreach (var r in got) { var t = At(p, x, 330, 205, 220); x += 220; Flat(t, A(Color.white, .92f)).Cut(16); Worth(t, 52, 26, 100, r.what); Word(At(t, 0, 146, 205, 56), "+" + Amount(r.amount), 46, Ink, TextAnchor.MiddleCenter, true, false); }
+        float x = 0; foreach (var r in got) { var t = At(p, x, 330, 205, 220); x += 220; Flat(t, A(Color.white, .92f)).Cut(16); Worth(t, 52, 26, 100, r.what); Climb(Word(At(t, 0, 146, 205, 56), "", 46, Ink, TextAnchor.MiddleCenter, true, false), 0, r.amount, v => "+" + Amount(Mathf.RoundToInt(v)), .4f); }
         // Two white buttons, and below them the one that leads on.
         const float y = 640, on = H - MainH; bool more = o.won && chapter + 1 < StoryRun.Chapters;
         bool young = Newcomer; if (!young) Press(p, 0, y, half, 104, "resulthome", Said("result.home"), Kind_.White, ToHome);

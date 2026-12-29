@@ -33,7 +33,7 @@ public partial class Hud : MonoBehaviour
         over = (RectTransform)Sheet("Bars", 0).transform; texts = (RectTransform)Sheet("Texts", 1).transform; Print.Begin(texts, icons, heavy); var main = glass = Sheet("Fight", 2); main.gameObject.AddComponent<GraphicRaycaster>();
         // The fades reach to the edge of the glass.
         var low = Whole(main.transform, "Low"); low.anchorMax = new Vector2(1, 0); low.sizeDelta = new Vector2(0, 350); low.pivot = new Vector2(.5f, 0); low.anchoredPosition = Vector2.zero; Flat(low, A(Night, 0)).Foot(A(Night, .985f)).Ramp(0, .62f).free = true; var high = Whole(main.transform, "High"); high.anchorMin = new Vector2(0, 1); high.sizeDelta = new Vector2(0, 170); high.pivot = new Vector2(.5f, 1); high.anchoredPosition = Vector2.zero; Flat(high, A(Night, .62f)).Foot(A(Night, 0));
-        fight = Safe(main); var top = Sheet("Pages", 3); top.gameObject.AddComponent<GraphicRaycaster>(); pages = top.transform; Touches.On(Sheet("Touches", 9)); Top();
+        fight = Safe(main); var top = Sheet("Pages", 3); top.gameObject.AddComponent<GraphicRaycaster>(); pages = Tap.Pages = top.transform; Touches.On(Sheet("Touches", 9)); Top();
     }
     void OnDestroy() { StoryRun.Ended -= Heed; Voice.Spoken -= Spoke; if (blur) blur.Release(); if (frost) frost.Release(); if (former) former.Release(); Rolled(); EndLoop(); }
 

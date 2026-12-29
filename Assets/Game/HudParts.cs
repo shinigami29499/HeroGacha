@@ -124,7 +124,7 @@ public partial class Hud
     static int Own(string hero) => hero == "Celestia" ? 2 : hero == "Lielle" ? 1 : hero is "Evamor" or "Eva" or "Mor" ? 3 : 0;
     static readonly (Color, Color)[] Dusks = { (new(.56f, .17f, .15f), new(.085f, .035f, .05f)), (new(.17f, .33f, .52f), new(.035f, .05f, .085f)), (new(.60f, .44f, .19f), new(.085f, .06f, .045f)), (new(.36f, .32f, .48f), new(.06f, .05f, .085f)) };
     /// <summary>The ground of a page that belongs to a hero: her colour behind her, dark where the words and tiles stand. One layer, no picture.</summary>
-    Slab Dusk(RectTransform page, string hero) { var (tone, dark) = Dusks[Own(hero)]; var g = Flat(Whole(page, "Ground"), tone).Far(dark).Ramp(.12f, .86f); g.raycastTarget = true; return g; }
+    Slab Dusk(RectTransform page, string hero) { var (tone, dark) = Dusks[Own(hero)]; var g = Flat(Whole(page, "Ground"), tone).Far(dark).Ramp(.12f, .86f); g.raycastTarget = true; Air(page, A(Color.Lerp(tone, Color.white, .55f), .45f), 18, true); return g; }
 
     /// <summary>The coloured edge of a card with its little marks.</summary>
     void Edge(RectTransform card, float wide, Color c)
@@ -136,7 +136,7 @@ public partial class Hud
     /// <summary>The star: this hero is in the team.</summary>
     void Member(Transform on, float x, float y, float s, Color c) { var star = Sign(At(on, x, y, s, s), "supporter", c); star.part = Star; }
     /// <summary>The light ground of a whole page and the board of PageW x PageH on it. On narrow glass the board becomes smaller.</summary>
-    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW); return all; }
+    RectTransform Hall(string name, out RectTransform on) { on = Whole(pages, name); var ground = Draw(Whole(on, "Ground"), page, new Rect(0, 0, 1, 1), Color.white); ground.raycastTarget = true; grounds.Add(ground); Air(on, new Color(.80f, .62f, .42f, .30f), 16, false); var all = Box(on, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW); return all; }
     /// <summary>The way back in the upper left corner, and the name of the page. dusk: it stands on the dark ground of a hero.</summary>
     RectTransform Header(RectTransform all, string place, string title, Action act, bool dusk = false) { var on = dusk ? White : Ink; var r = At(all, 40, 28, 118, 64); places[place] = r; Flat(r, on).Cut(12); Sign(At(r, 40, 13, 38, 38), "back", dusk ? Ink : White); OnTap(Flat(At(r, -26, -28, 170, Finger), Clear), act); if (dusk) Flat(At(all, 168, 28, Wide(title, 36) + 32, 76), A(Night, .5f)).Cut(12); Word(At(all, 184, 28, 420, 64), title, 36, on, thick: true, dark: dusk); Flat(At(all, 184, 90, 56, 6), Fire); Flat(At(all, 246, 90, 14, 6), on); return r; }
 }

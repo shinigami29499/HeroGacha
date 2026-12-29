@@ -69,7 +69,7 @@ public partial class Hud
         foreach (var what in money)
         {
             var r = At(all, x, 36, 212, 72); x += 232; Flat(At(r, 0, 5, 212, 72), new Color(.1f, .1f, .18f, .2f)).Capsule(36).Soft(14); Flat(At(r, 0, 0, 212, 72), Color.white).Capsule(36); Worth(r, 24, 16, 40, what);
-            string n = Amount(Owned(what)); Word(At(r, 72, 0, 116, 72), n, (int)Mathf.Min(34, 34 * 116 / Wide(n, 34)), Ink, TextAnchor.MiddleRight, true, false);
+            string n = Amount(Owned(what)); Owning(Word(At(r, 72, 0, 116, 72), n, (int)Mathf.Min(34, 34 * 116 / Wide(n, 34)), Ink, TextAnchor.MiddleRight, true, false), what);
         }
         return Middle(all, 30);
     }

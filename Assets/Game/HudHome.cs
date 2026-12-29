@@ -55,7 +55,7 @@ public partial class Hud
 
     void Title()
     {
-        if (title) return; var r = Whole(pages, "Title"); title = r; Behind_(r, "title", Day_, "Places/home"); var foot = Flat(At(r, 0, PageH - 620, ((RectTransform)pages).rect.width, 620), A(Night, 0)); foot.free = true; foot.Foot(A(Night, .88f)).Ramp(0, .75f); var tap = Whole(r, "Tap"); places["titlearea"] = tap; OnTap(Flat(tap, Clear), () => Open("home"));
+        if (title) return; var r = Whole(pages, "Title"); title = r; Behind_(r, "title", Day_, "Places/home"); Air(r, new Color(1, .89f, .85f, .7f), 18, false); var foot = Flat(At(r, 0, PageH - 620, ((RectTransform)pages).rect.width, 620), A(Night, 0)); foot.free = true; foot.Foot(A(Night, .88f)).Ramp(0, .75f); var tap = Whole(r, "Tap"); places["titlearea"] = tap; OnTap(Flat(tap, Clear), () => Open("home"));
         var all = Box(r, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Mathf.Min(1, ((RectTransform)pages).rect.width / PageW);
         // Every hero there is, side by side, and the name of the game under them.
         var list = Everybody(); const float gap = 36; float w = Mathf.Min(520 / Size, (PageW - 80 - (list.Count - 1) * gap) / list.Count), h = w * 7 / 5, x = PageW / 2 - (list.Count * w + (list.Count - 1) * gap) / 2;
@@ -84,7 +84,7 @@ public partial class Hud
         float unit = PageH / Screen.height, left = Mathf.Max(56, Screen.safeArea.xMin * unit + 24), right = Mathf.Max(56, (Screen.width - Screen.safeArea.xMax) * unit + 24);
         var r = Whole(pages, "Home"); home = r; const float Own_ = 2048f / 944; float shape = size.x / size.y;
         var view = Draw(Whole(r, "Place"), null, new Rect(0, 0, 1, 1), Color.white); view.raycastTarget = true; larges.Add(new Large { page = "home", on = view, file = "Places/home", part = shape < Own_ ? new Rect(1 - shape / Own_, 0, shape / Own_, 1) : new Rect(0, (1 - Own_ / shape) / 2, 1, Own_ / shape), old = () => default });
-        Whole(r, "Petals").gameObject.AddComponent<Petals>().Begin(size);
+        Alive.Make(view, .012f, new Vector2(size.x * .012f, 0), 38, 1.03f); Air(r, new Color(1, .89f, .85f, .75f), 18, false);
 
         const float Sign_ = (Finger - 56) / 2;          // where a sign of 56 stands in the middle of a finger
         // The upper right: the settings, the help, the letters, and what the player has.
@@ -123,30 +123,5 @@ public partial class Hud
 
         marked = mail ? "homemail" : task ? "homemissions" : ticket ? "homerecruit" : gift ? "homeshop" : null;
         Slab Dot(RectTransform on, float at, float y) => Flat(At(on, at, y, 26, 26), Fire).Cut(13);
-    }
-}
-
-/// <summary>A few petals that drift over the home screen. They have a canvas of their own, so that only they are drawn anew while the page stands still. Whoever has switched off the shaking of the picture sees them lie still.</summary>
-public class Petals : MonoBehaviour
-{
-    const int Many = 14; readonly RectTransform[] all = new RectTransform[Many]; readonly float[] seed = new float[Many]; Vector2 size;
-    public void Begin(Vector2 glass)
-    {
-        size = glass; gameObject.AddComponent<Canvas>(); var dice = new System.Random(4);
-        for (int i = 0; i < Many; i++)
-        {
-            var r = all[i] = (RectTransform)new GameObject("Petal", typeof(RectTransform)).transform; r.SetParent(transform, false); r.anchorMin = r.anchorMax = Vector2.zero; float s = 11 + (float)dice.NextDouble() * 11; r.sizeDelta = new Vector2(s, s * .6f); seed[i] = (float)dice.NextDouble() * 100;
-            var leaf = r.gameObject.AddComponent<Slab>(); leaf.color = new Color(1, .89f, .85f, .55f + .3f * (float)dice.NextDouble()); leaf.raycastTarget = false; leaf.Capsule(s * .3f);
-        }
-        Drift(0);
-    }
-    void Update() { if (FollowCam.Shaking) Drift(Time.unscaledTime); }
-    void Drift(float t)
-    {
-        for (int i = 0; i < Many; i++)
-        {
-            float own = seed[i], pace = 16 + own % 7 * 3, wide = size.x + 80, high = size.y + 80, x = Mathf.Repeat(own * 97 + t * pace, wide) - 40, y = high - Mathf.Repeat(own * 53 + t * pace * .7f, high) - 40;
-            all[i].anchoredPosition = new Vector2(x + Mathf.Sin(t * .5f + own) * 18, y); all[i].localEulerAngles = new Vector3(0, 0, own * 40 + Mathf.Sin(t * .7f + own * 2) * 50);
-        }
     }
 }

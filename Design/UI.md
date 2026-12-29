@@ -1,5 +1,21 @@
 # The whole interface
 
+## Shapes and motion (29 December 2026; counts before everything older in this file)
+
+The owner: "Not all stuff need to be sharp border box check all uu" and "Make the ui more alive. Onlick, bg motion stuff...". This replaces the straight cut corners of 27 December.
+
+**The shapes, and no others:**
+1. **Nothing at all.** Words, signs and pictures stand on the background itself, kept apart by space. This is the first choice.
+2. **A soft fade** behind words that stand on a picture (`Ramp`), never a box.
+3. **A thin line** between two parts that would run together.
+4. **A soft plate** (`Round`), only for what is touched as a whole (a card, a tile) or read as one long text. No frame around it, no plate inside a plate.
+5. **Round ends** (`Capsule`) for buttons, switches, filters and small labels.
+6. **A small diamond** as the mark of the game: a dot of news, a divider, a rank. Never larger than a word is high.
+
+No chevrons. All corners are decided in one place, `Slab.Form`.
+
+**Motion** (`Assets/Game/HudLife.cs`, `Tap` in `Slab.cs`): what is touched gives way around its middle, springs back and lights up; the parts of a page rise to their places within half a second; numbers count; specks drift over the ground, a painted view drifts, a hero breathes. A button works from the first picture on. The motion behind a page runs at 30 pictures a second and stops with the switch "shake" in the settings.
+
 ## Small interface (owner, 29 December 2026): a lasting rule, it beats every size below
 
 Owner: "Also the ui is better. But i am the kind of guy who dknt like big ui, big font".
@@ -147,7 +163,7 @@ Sources: a Japanese UI designer's critique with screenshots (<https://note.com/t
 
 ## Our look
 
-- The light card style the game already has: paper ground, white plates with straight cut corners, an ink head, orange only for the main action, the chosen thing and what waits.
+- The light card style the game already has: paper ground, white plates with soft corners, an ink head, orange only for the main action, the chosen thing and what waits.
 - Every screen but home, title and the fight has the same bar: back at the top left (an arrow with a shaft), the screen's name, what is owned, and home at the top right.
 - One main action a screen, orange and largest, at the bottom right under the right thumb.
 - Something that waits shows a small orange square set on its point, never a number bubble and never an arrow.
