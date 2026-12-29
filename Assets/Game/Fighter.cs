@@ -359,7 +359,7 @@ public partial class Fighter : MonoBehaviour
         var nod_ = nod;
         // The chibi head is large enough to be read: it stays level and never looks up at the sky.
         if (small) nod_ = Gaze(nod_);
-        if (Eyes is { } eyes) nod_.y = eyes;
+        if (Eyes is { } eyes) nod_.y = eyes; nod_.x -= Chin;
         // Lin: chin level however far the back is bent, also through the blows of her usual attacks. Lowered, the slanted camera sees only hair from the side (owner, 28 December 2026: her head "looks weird" facing an enemy sideways); raised to the camera the owner turned it down twice. It comes and goes within a few pictures, so the head never snaps when a blow begins.
         tuck = Mathf.MoveTowards(tuck, (Boxes && (move == null || move != null && (strike.basic || strike.pose is "coverfist" or "evadeblow")) || move == null && Guarded > .5f) && stun <= 0 && Alive ? 1 : 0, Time.deltaTime * 8);
         nod_.x = Mathf.Lerp(nod_.x, Tucked, tuck);
@@ -416,7 +416,11 @@ public partial class Fighter : MonoBehaviour
     protected virtual float ShelterSpeed => 24;
 
     /// <summary>The pose of a dodge at this moment, its feet already where they stand; null: no dodge. Eyes: degrees the face is turned to us meanwhile.</summary>
-    protected virtual Pose Evading => null; protected virtual float? Eyes => null; protected Pose Posed => pose ?? Poses.Guard;
+    protected virtual Pose Evading => null; protected virtual float? Eyes => null;
+    /// <summary>Degrees her chin is raised in a move of her own; below 0: lowered.</summary>
+    protected virtual float Chin => 0;
+    /// <summary>The blow that runs is a gesture of her own: Evading shows it from beginning to end, over feet that step as in the stance.</summary>
+    protected virtual bool Freely => false; protected Pose Posed => pose ?? Poses.Guard;
 
     /// <summary>Runs, and nothing else moves the body.</summary>
     public bool Runs => hers == null && current == "run" && move == null && !flying && (stun <= 0 && Alive || Flees);
@@ -450,7 +454,7 @@ public partial class Fighter : MonoBehaviour
     void Stage(Transform hips)
     {
         float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt; own_ = hers != null && Alive && !flying; if (own_) { Glide(dt); return; }
-        var blow = move != null ? Keys(move) : null; Pose goal = null; float speed = 12;
+        var blow = move != null && !Freely ? Keys(move) : null; Pose goal = null; float speed = 12;
         var duck = blow == null && Alive && stun <= 0 ? Evading : null;
         if (blow != null) pose = Throw(blow, out _);
         else if (duck != null) pose = duck;
@@ -473,7 +477,7 @@ public partial class Fighter : MonoBehaviour
         posed = freeze > 0 && own && posed > 0 && blow == null ? 1 : Mathf.MoveTowards(posed, own ? 1 : 0, dt * (own ? blow != null || duck != null ? 26 : Gathering != null ? 3.5f : 15 : 8));
         if (posed <= 0) { pose = Stance; hips.position += Vector3.up * lift + Shift + Raised_; return; }
         hips.position += Shift + Raised_;
-        var shown = blow == null && current == "idle" && !Skims && Raised_ == Vector3.zero ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give);
+        var shown = blow == null && (current == "idle" || Freely) && !Skims && Raised_ == Vector3.zero ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give);
         // Standing, walking or running, everybody leans against the slant of the camera, as Celestia does: near the edge of the picture an upright body looked as if it fell over (owner, 29 December 2026, a critique of the walk).
         righted = Mathf.MoveTowards(righted, blow == null && duck == null && Alive && !flying && stun <= 0 && (Runs || current == "idle") ? 1 : 0, dt * 6); Leans = 0; if (righted > 0) shown = Upright(shown, dt, Mathf.SmoothStep(0, 1, righted), tall_);
         poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift, Raised_);
@@ -634,7 +638,7 @@ public partial class Fighter : MonoBehaviour
     {
         using (PosePart.Auto()) { Flip(); Settle(); Present(); }
         using (GroundPart.Auto()) { Sink(); Lay(); Recoil(); Stand(); }
-        using (JointPart.Auto()) joints.Fit(); hers?.Keep(); poser.Blade?.Keep(); poser.Spirit?.Keep(Right); poser.Pole?.Keep(); if (poser.Axes != null) { Hurls(); poser.Axes.Keep(); }
+        using (JointPart.Auto()) joints.Fit(); hers?.Keep(); poser.Blade?.Keep(); poser.Spirit?.Keep(Right); poser.Pole?.Keep(); if (poser.Axes != null) { Hurls(); poser.Axes.Keep(); } poser.Night?.Keep();
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : (shudder -= Time.deltaTime) > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * .1f * shudder : 0;

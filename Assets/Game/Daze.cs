@@ -160,7 +160,7 @@ float u = Mathf.Clamp01(Time_ / air), way = Phase < 0 ? u : Phase; if (arc > 0) 
     /// <summary>Hips and chest go round in a slow circle, the arms hang and come after, the knees give in turn.</summary>
     Pose Swaying(float a)
     {
-        var p = Pose.Mix(Swim, Swim, 0); float s = Mathf.Sin(a), c = Mathf.Cos(a), late = Mathf.Sin(a - .8f), later = Mathf.Cos(a - 1.0f), soft = Mathf.Sin(a * 2 + own);
+        var p = Arms == null ? Pose.Mix(Swim, Swim, 0) : Swim.Armed(Arms); float s = Mathf.Sin(a), c = Mathf.Cos(a), late = Mathf.Sin(a - .8f), later = Mathf.Cos(a - 1.0f), soft = Mathf.Sin(a * 2 + own);
         p.hip += new Vector2(.13f * s, .03f * soft); p.pelvis += 7 * s; p.chest += 14 * Mathf.Sin(a - .35f); p.roll = 15 * c; p.twist += 9 * late; p.turn += 4 * late;
         p.lead += new Vector3(.20f * late, .02f * later, .16f * later); p.rear += new Vector3(.22f * Mathf.Sin(a - 1.1f), .02f * later, .18f * Mathf.Cos(a - 1.2f)); p.rearHeel = 7 + 7 * s; p.leadHeel = Mathf.Max(0, -6 * s); return p;
     }
@@ -183,6 +183,8 @@ float u = Mathf.Clamp01(Time_ / air), way = Phase < 0 ? u : Phase; if (arc > 0) 
 
     // Under a gown a raised knee lifts the hem: she lies with that leg lower.
     static readonly Pose Gown = Low(Pose.Mix(Flat, Flat, 0)); static Pose Low(Pose p) { p.leadFree = p.rearFree = 1; p.rearFoot = P(.62f, .02f, -.12f); return p; }
+    /// <summary>What this body does with its arms while it reels; null: they hang.</summary>
+    public Pose Arms;
     public bool Robed; Pose Laid => Robed ? Gown : Flat;
 
     /// <summary>On the back, a little on the side to us. Dizzy: the head rolls, a hand moves over the belly, now and then it tries to get up and sinks back.</summary>
@@ -217,6 +219,8 @@ public partial class Fighter
     /// <summary>A push from this speed on, metres a second, knocks somebody off the feet; so Sanctuary (7) and Unbroken Vow (6) do; the Fire Dome only pushes away.</summary>
     const float Knock = 5.5f;
     Tumble tumble; bool knocked;
+    /// <summary>The arms of this body while it is dizzy on its feet; null: the common ones.</summary>
+    protected virtual Pose Reels_ => null;
     /// <summary>On the floor after a knock, from the landing until upright: may not act, can be hit, is not thrown again and is in nobody's way.</summary>
     public bool Downed => tumble != null && tumble.Down;
     /// <summary>For the checks: what runs now.</summary>
@@ -265,6 +269,6 @@ public partial class Fighter
         bool up = tumble.Step(Dizzy, flying || tossed > 0, true, t); if (tumble.Now != Tumble.Part.Reels) stun = up ? Mathf.Max(0, dizzy) : Mathf.Max(stun, .5f); if (up && tumble.Now != Tumble.Part.Reels) breath = Breath;          // may act again from here on
         // Dizzy or off the feet a blow only jerks the body a little, or the flinch would throw the face up to the sky, lift the body off the floor and whip the head about.
         jolting = Vector3.ClampMagnitude(jolting, Jolt * Quick * 2.72f * .3f);
-        tumble.Stands = hers != null ? HealerMoves.Calm["stand"] : Stance; tumble.Show(lift, t); posed = facing = 1; pose = tumble.Shown; if (up) tumble.Clear(); return true;
+        tumble.Stands = hers != null ? HealerMoves.Calm["stand"] : Stance; tumble.Arms = Reels_; tumble.Show(lift, t); posed = facing = 1; pose = tumble.Shown; if (up) tumble.Clear(); return true;
     }
 }

@@ -6,13 +6,14 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
 - **Held by:** Claude Motion lead, session of worktree `vigilant-pascal-ef5c18` (branch `claude/vigilant-pascal-ef5c18`), since 30 December 2026, from the Claude Motion lead on `claude/cool-goldwasser-ec5584` (`63fe7585`), under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`.
-- **Status:** Isveig and Severine READY, both seen in Unity (30 December). `main` (`e8a6299d`), Model (`100e5d44`) and Fight (`fb761b2c`) are joined here.
+- **Status:** Isveig, Severine and Nashira READY, all three seen in Unity (30 December). `main` with 1.32 and Fight (`fb761b2c` and one later commit) are joined here (`68e45359`). That last merge was checked outside Unity only.
 - **Her body:** only the covered one may ship: `git rev-parse --short HEAD:Assets/Isveig/Hero.fbx` must say `481da3f2`. `ac1d85f8` and `a380dd04` are the open shirt: never take `Assets/Isveig` from an older commit.
 - **Checked on the merge, outside Unity:** `axes` 50 of 50 (6 of 6 critical), hip cloth 34 of 34, `frost 8`, old saves. `blade`, `spirit`, `daze`, `guard`, `staff`, `play`, `straight`, `light`, `posture`, `held` and `lielle` have as many WRONG as `main`.
 - **Unity with the covered body** (battle camera, both ways or one): stance, run, dash, attack 1 and 2, haul, ultimate, push, stun, heavy hit, falls, defeat, victory and the figure of the hero page are good; no exception. Not seen: the light hit (no enemy comes in that film scene), the shards of Shatter, a whole fight with her in the team, the phone, the frame rate.
 - **A film run by itself:** `python -I .claude/scripts/heavy.py "<who>" --need 8 -- bash Logs/turn/whole.sh` (copy in `D:/AnimeArt/HeroGacha/work/motion`): starts Unity, runs `build`, films, stops when memory gets low, closes Unity. Cyan patches in the first pictures of a scene are the editor compiling a shader, not a fault: they come only the first time an effect is shown.
 - **Severine: READY.** Bodies must be `b23a66dd` (hers) and `481da3f2` (Isveig). Both switches, `Hero.FrostBody` and `Hero.KnightBody`, are on here, agreed with the Fight lead: with them both heroes are playable. Film for the owner: `D:/AnimeArt/HeroGacha/work/motion/severine-2026-12-30/severine-in-game.mp4` (87 s, 29 scenes). Details below.
-- **Next:** Nashira's moves and cloth, plan and first step in `Teams/work/nashira-moves.md`, for a fresh session.
+- **Nashira: READY.** Body must be `4456f637`. `Amounts.Nashira` is still off: it is the Fight lead's switch and can follow now; 1.32 offers no new hero before she has card pictures. Film for the owner: `D:/AnimeArt/HeroGacha/work/motion/nashira-2026-12-30/nashira-in-game.mp4` (64 s, 24 scenes). Details below.
+- **Next:** nothing is open here. The next order comes from the coordinator; what was found for others stands in the parts of the three heroes.
 
 ## This batch (for the release after 1.30)
 
@@ -75,6 +76,19 @@ For the owner: `D:\AnimeArt\HeroGacha\work\motion\lin-form-2026-12-30\lin-before
 - `Game.cs`, `Main.cs`, `sim.csproj` in `Tools/sim`: both sets of lines.
 
 **Next task, for a fresh Motion session: Severine, the tank who parries with a katana** (`Teams/confirmed/katana-tank.md`). First body, face not accepted yet, bones final: `D:/AnimeArt/HeroGacha/work/katana-tank/build5/severine/out`; `severine.bin` lies with the other simulator bodies, `BUILD=2`. Her torn cloth passes the coat check, 24 of 24; one thing to watch: facing left she stands with the hem at 8 m/s in Lin's stance, so look at it in her own. `Charm_0..3` at the end of the handle is stiff until we write code. `Thigh_ribbon_0..2` is moved by `Sway.cs`, which takes it for short hair because of its name; look whether that is good enough. `Katana` and `Scabbard` have the same curve, so she can draw and sheathe. From the Model lead: keep her chin up, or the peak of the cap hides her eyes, and keep the upright blade out of her face.
+
+**Nashira, the mage with empty hands: READY.** All of her moves are her own.
+
+- **Moves** (`NashiraMoves.cs`, joined in `NightFighter.cs`): stance with one finger raised beside her cheek, walk, run, attack 1 (the finger to the sky, then onto the place), attack 2 (one flat sweep), Dark Star (both hands close round a ball), Nightfall (the arm straight up, a flick for each burst, then the hand closes), stagger, blow into the belly, stun, guard, step aside, shove by hand, falls, victory (a yawn behind her hand, then the finger).
+- **Hands** (`NightHands.cs`): a pose says where the fingers of each hand point, where the palm looks and whether only the first finger is stretched (`leadFingers`, `leadPalm`, `leadOne`, the same for `rear`). `Aim` holds the finger on a place in the world, `brow` and `yawn` bring a hand to her face. Only on her own body, known by the bone `Ribbon_lily_0_0` (`Hero.Conjures`).
+- **Shared files changed:** `Fighter.cs` (hooks `Chin` and `Freely`, the call `Night?.Keep()`) and `Daze.cs` (`Reels_`), without effect for everybody else.
+- **Her gesture remembers itself:** `star`, `burst`, `bursts` and `draws` overwrite `Act`, so `NightFighter.cs` keeps what her hand is doing. The finger rises already in the wind-up of the common shot; .69 s until the star lands.
+- **Checks:** `night` (new, `Tools/sim/Nashira.cs`) 52 runs, 2 WRONG, both the same picture: she runs away to the left after attack 2 and the forearm is turned 109 degrees. The finger is 1.3 to 2.1 degrees off the place when the star lands. `coat who=nashira`: only the run is WRONG on her feet (skirt 2.8 to 3.1 cm in a leg, 2 allowed); in the falls 8 lines (skirt up to 3.7 cm in a leg, a sleeve up to 6.7 cm in the trunk).
+- **`coat` measures differently since then:** sleeves against forearm and trunk, a skirt against 8.5 cm thighs and 6.5 cm shins as `Cloth.cs` has them (10.5 cm before), limit 2.05 cm (2.0 before). With the old measure Nashira has 16 WRONG in nine moves in place of 3 and Lielle 9 in place of 4. Older numbers cannot be compared.
+- **Seen in Unity,** battle camera, both ways: stance, run, both attacks, Dark Star, Nightfall, push, heavy hit, throw, stun, defeat, victory; no exception. **Not seen:** walk, guard, step aside, shove by hand, the dash (nothing in the playground makes her do it), the gallery and the team screen, Nightfall with many enemies, a whole fight, the phone, the frame rate.
+- **Small things left:** when she turns away right after an attack the pointing hand changes sides during the turn; walk and run use the common stride, the plan wanted smaller steps; in the run the hem crumples over the raised knee for a moment.
+- **Film from the left:** the post of a hero who fights from afar lay at 7.4 m, outside the court (6 m), and she walked on the spot. Mended in `FilmCheck.cs`; Celestia's older films from the left had the same place. The scene `pace 5` still sends everybody to 7 m: cut it after 85 pictures.
+- **For others:** her stars, Dark Star and Nightfall have no effects of their own yet, only landing circles and cracks (VFX); the playground buttons show the fire picture (Interface).
 
 ## Where the earlier work stands
 

@@ -38,7 +38,7 @@ public partial class Hero
     Pose Hopped_ => !Angelic && Elder && Act == "parry" && hop < Throws ? Pose.Mix(Posed, EvamorMoves.Parries.hit, Mathf.SmoothStep(0, 1, hop / (Throws * .7f))) : Pose.Mix(Posed, Angelic && !Afar ? EvamorMoves.AngelDarts : Elder && !Afar ? EvamorMoves.EvaDarts : EvamorMoves.MorDarts, Mathf.SmoothStep(0, 1, hop / .08f)); const float Throws = .09f;
 
     /// <summary>Where her feet go back to between the blows: Mor stands narrower than the others, the angel too.</summary>
-    protected override Pose Feet => !Armed ? base.Feet : !Elder ? EvamorMoves.MorStands : Between(EvamorMoves.EvaStands, EvamorMoves.AngelStands, EvamorMoves.AngelWaits, false);
+    protected override Pose Feet => Conjures ? NashiraMoves.Stance : !Armed ? base.Feet : !Elder ? EvamorMoves.MorStands : Between(EvamorMoves.EvaStands, EvamorMoves.AngelStands, EvamorMoves.AngelWaits, false);
     Pose Won_ => !Elder ? EvamorMoves.MorWon : Afar ? EvamorMoves.AngelWaits : Angelic ? EvamorMoves.AngelWon : EvamorMoves.EvaWon;
 
     protected override bool Skirted => Armed;

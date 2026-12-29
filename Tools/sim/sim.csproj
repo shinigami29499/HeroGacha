@@ -58,6 +58,9 @@
 <Compile Include="$(Src)/HeroFrost.cs"/>
 <Compile Include="$(Src)/HeroLielle.cs"/>
 <Compile Include="$(Src)/HeroNight.cs"/>
+<Compile Include="$(Src)/NashiraMoves.cs"/>
+<Compile Include="$(Src)/NightFighter.cs"/>
+<Compile Include="$(Src)/NightHands.cs"/>
 <Compile Include="$(Src)/HeroRush.cs"/>
 <Compile Include="$(Src)/HeroTwins.cs"/>
 <Compile Include="$(Src)/Hits.cs"/>
@@ -149,6 +152,7 @@
 <Compile Include="Hair.cs"/>
 <Compile Include="Held.cs"/>
 <Compile Include="Katana.cs"/>
+<Compile Include="Nashira.cs"/>
 <Compile Include="Leapm.cs"/>
 <Compile Include="Legs.cs"/>
 <Compile Include="Lielle.cs"/>
