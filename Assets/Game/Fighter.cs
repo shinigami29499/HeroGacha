@@ -634,7 +634,7 @@ public partial class Fighter : MonoBehaviour
     }
 
     /// <summary>How light the body is drawn: 0 everything, more = fewer triangles. Faces and the small bodies of the Unquiet stop before they lose their shape.</summary>
-    protected void Light(int step) { if (step == drawn) return; drawn = step; foreach (var s in skins) if (s is SkinnedMeshRenderer { sharedMesh: { } m }) s.forceMeshLod = (short)Whole(m, Mathf.Min(step, m.lodCount - 1)); }
+    protected void Light(int step) { if (Quality.Now.whole) step = 0; if (step == drawn) return; drawn = step; foreach (var s in skins) if (s is SkinnedMeshRenderer { sharedMesh: { } m }) s.forceMeshLod = (short)Whole(m, Mathf.Min(step, m.lodCount - 1)); }
     static int Whole(Mesh m, int step)
     {
         for (; step > 0; step--) { long corners = 0; for (int i = 0; i < m.subMeshCount; i++) corners += m.GetIndexCount(i, step); if (corners >= 3000 * 3) break; }

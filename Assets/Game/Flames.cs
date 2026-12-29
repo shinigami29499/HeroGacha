@@ -4,6 +4,7 @@ using UnityEngine;
 /// <summary>Fire that lives on fists and feet, as much as her stacks of Rising Flame give (Lit). Lin's (Ruled) is drawn: a ball of fire with a trail on each of them, and quick steps leave burning prints on the floor. All others draw tongues behind the limbs: every limb remembers where it was a moment ago, and the old places rise like hot air.</summary>
 public class Flames : MonoBehaviour
 {
+    readonly int lamps = Glows.New(4); static readonly Color Glowing_ = new(1, .40f, .10f);          // its light on ground and bodies
     class Limb { public Transform bone, joint, end; public float length = 1, scale = 1;  public float heat, reach, size = 1, free = 1; public readonly List<(Vector3 at, float age)> way = new(); public Mesh mesh; public float own, pull, big, gone; public float calm; public Vector3 last, vel; }          // pull: 0..1 drawn long by a dive or a dash; size: of the limb against the first build; free: 0 it strikes, then its fire is that of the blow; end: the knuckles or the toes; length, scale: of the lower arm or leg and of the hand or foot when it was built, against the whole body; big, last, vel, gone: of the live fire on it, gone is the way since its last smoke
 
     static readonly Unity.Profiling.ProfilerMarker Shaping = new("Flame shapes");          // for the "where" list of the performance check
@@ -136,7 +137,7 @@ public class Flames : MonoBehaviour
             before += ball * Mathf.Max(0, Vector3.Dot(dir, into));          // the forearm and the shin go into it too
             // How far behind the limb the trail burns: behind the forearm as well. The smoke stands even behind her head.
             float deep = hand ? Mathf.Clamp(Vector3.Dot(l.joint.position - l.bone.position, into) + .05f * tall, .7f * R, .18f * tall) : .6f * R, past = Mathf.Clamp(Vector3.Dot(mind - at, into) + .30f * tall, .30f * tall, .8f * tall);
-            Pyre.Floor(floor, 8 * R, 5.5f * R, .16f * on); Pyre.Glow(at, 2.8f * ball * flick, .20f * on, past);
+            Glows.Put(lamps + i, at, .55f + 1.6f * ball, Glowing_, .55f * on * flick); Pyre.Floor(floor, 8 * R, 5.5f * R, .16f * on); Pyre.Glow(at, 2.8f * ball * flick, .20f * on, past);
             float full = Mathf.InverseLerp(Third, 1, Lit);          // few stacks: the fire sits on the limb; all of them: long trails behind arms and legs
             Trail(l, ball * (strikes && !hand ? 1.32f : 1.12f), strikes ? Mathf.Lerp(8.5f, 14, full) : Mathf.Lerp(4, 9, full), own, on, hand && new Vector2(Vector3.Dot(off, right), Vector3.Dot(off, up)).magnitude < .34f * tall ? past : deep); Smokes(l, ball, strikes, past, dt);
             if (hand) { var sphere = new Vector4(at.x, at.y, at.z, 1.35f * Fist * tall * Mathf.Clamp(l.size, .8f, 1.4f) * on); if (i == 0) first = sphere; else second = sphere; }
