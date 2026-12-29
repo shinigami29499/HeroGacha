@@ -8,14 +8,14 @@ public static class Amounts
     public static readonly bool Lielle = LielleMoves.OwnBody;
     /// <summary>Evamor is in the game, by the same rule: her two bodies decide it (Hero.OwnBodies).</summary>
     public static readonly bool Evamor = Hero.OwnBodies;
-    /// <summary>Isveig and Severine have no card pictures yet (Assets/UI/Resources/Cards): the player could not field them, and Recruit showed a blank box. Off by hand until the cards are there (release 1.32).</summary>
-    const bool FrostCard = false, SeverineCard = false;
+    /// <summary>Isveig and Severine have their card pictures (Assets/UI/Resources/Cards): offered to the player since 1.33. False hides a hero whose cards are gone.</summary>
+    const bool FrostCard = true, SeverineCard = true;
     /// <summary>Isveig, the second warrior, is in the game, by the same rule: her own body decides it (Hero.FrostBody), and Motion switches that on together with her moves. Offered only with her card (FrostCard).</summary>
     public static readonly bool Frost = Hero.FrostBody && FrostCard;
     /// <summary>Severine, the first knight, is in the game. The same rule (Hero.KnightBody, SeverineCard).</summary>
     public static readonly bool Severine = Hero.KnightBody && SeverineCard;
-    /// <summary>Nashira, the first mage, is in the game. Off by hand until her body has moves of its own: her body is on already, so that it can be looked at.</summary>
-    public static readonly bool Nashira = false;
+    /// <summary>Nashira, the first mage, is in the game. The same rule (Hero.NightBody): her body, her moves and her card are there since 1.33.</summary>
+    public static readonly bool Nashira = Hero.NightBody;
     /// <summary>A hero of whom only one can stand in a team: Evamor, because she brings two bodies.</summary>
     public static bool Single(Job hero) => hero == Job.Supporter;
     /// <summary>Recruiting and the gem shop are open. They come with Lielle (coordinator, 28 December 2026): without her every draw gives shards that have no use. False also hides gems, tickets and shards, which are only good for them, and gives something useful in the two missions that would give a ticket.</summary>
