@@ -122,7 +122,8 @@ def on_coat(u, v, p):
     own = step(.02, .26, v); w = {n: x * (1 - own) for n, x in trunk((p.x, p.y, max(p.z, .90))).items()}
     for n, x in tie_coat(u, (v - .06) / .94).items(): w[n] = w.get(n, 0) + x * own
     return best4(w)
-cloth(coat, np.linspace(0, 1, 9 if LOW else 17), 30 if LOW else 60, .005, on_coat, "red", "red", small_coat, .012, "gold", (0, .01, .75), lambda u, v: .50 + .34 * math.cos(7 * math.tau * (u - .5)) * min(1, v * 1.6) - .16 * max(0, 1 - v * 5))
+cloth(coat, np.linspace(0, 1, 9 if LOW else 17), 30 if LOW else 60, .005, on_coat, "red", "red", small_coat, .012, "gold", (0, .01, .75), lambda u, v: .50 + .34 * math.cos(7 * math.tau * (u - .5)) * min(1, v * 1.6) - .16 * max(0, 1 - v * 5),
+      under=lambda u, v: .10 + .34 * v + .16 * v * math.cos(7 * math.tau * (u - .5) + math.pi))          # the lining: deep shade under the belt, lighter to the hem, the folds of the outside turned round
 GU, GV = np.linspace(0, 1, 61), np.linspace(-.05, 1.05, 34); GRID = np.array([[tuple(coat(u, max(0, v), .012)) for v in GV] for u in GU])
 def lies_on(p):
     """Weights of what lies on the coat: those of the cloth under it."""
@@ -132,6 +133,9 @@ for s in (1, -1):
     def flap(q, r):
         v = -.02 + (.40 + .26 * q - .05 * math.sin(math.pi * q)) * r; u = .030 + .015 * r + (.185 + .015 * r) * q; return coat(u if s < 0 else 1 - u, max(0, v), .010 + .004 * r) + U((0, 0, .5 * min(0, v) * -.02))
     first = len(V); QS, RS = np.linspace(0, 1, 7 if LOW else 13), np.linspace(0, 1, 7 if LOW else 15); slab([[flap(q, r) for q in QS] for r in RS], .0045, "brown", lies_on, edge="dark", edge_r=.0034)
+    if len(V) > first:                                  # leather: shade under the belt and in the middle of the bend, worn light towards its lower edge
+        for i, r in enumerate(RS):
+            for j, q in enumerate(QS): TONE[first + i * len(QS) + j] = max(0, min(1, .50 - .34 * math.exp(-(r / .16) ** 2) + .22 * math.exp(-((r - .90) / .10) ** 2) + .16 * math.sin(math.pi * q * 1.5 + .4) * r))
     if not LOW:                                         # tooled scrolls in the leather
         for q0, r0, big in ((.30, .30, .13), (.62, .38, .12), (.40, .58, .12), (.74, .62, .12), (.62, .82, .10)):
             tube([flap(q0 + big * (1 - .7 * t) * math.cos(1 + 8 * t), r0 + big * .8 * (1 - .7 * t) * math.sin(1 + 8 * t)) + (flap(q0, r0) - U((0, .01, flap(q0, r0).z))).normalized() * .001 for t in np.linspace(0, 1, 14)], .0017, "tan", lies_on, sides=4)
@@ -160,7 +164,11 @@ for s in (1, -1):
     wound(lambda t, a, o: limb(s, .706 - .356 * t, a, .0030 + o), A, 8, .30 * s, "wrap", w, 1)
     sock(.712, .694, .0070, "dark", 3)
     # boot: soft and slim, a folded edge and two straps
-    sock(.386, .10, .0068, "boot", 9, shin); sock(.392, .368, .0105, "brown", 3, shin)
+    first = len(V); sock(.386, .10, .0068, "boot", 9, shin)
+    if len(V) > first:                                  # shade under the folded edge and under both straps, a light along the outer front
+        for i, z in enumerate([.386, *np.linspace(.386, .10, 9), .10]):
+            for j, a in enumerate(A): TONE[first + i * len(A) + j] = max(0, min(1, .44 + .34 * math.exp(-((a - .7) / .50) ** 2) - .20 * max(0, -math.cos(a)) - .26 * sum(math.exp(-((z - c) / .020) ** 2) for c in (.360, .272, .156))))
+    sock(.392, .368, .0105, "brown", 3, shin)
     for z in (.292, .176):
         sock(z + .0095, z - .0095, .0098, "tan", 3, shin); WHOLE = True; box(limb(s, z, 1.15, .0125), (.007, .020, .022), "metal", shin); WHOLE = False
     # shoe
@@ -202,7 +210,11 @@ def line(az):
     a = abs(math.degrees(az)); return math.radians(float(np.interp(a, [0, 40, 70, 95, 120, 180], [41, 36, 18, 14, -30, -47])))
 N = 48; A = np.linspace(-math.pi, math.pi, N, False)
 rings = [[skull(az, line(az) + (math.radians(84) - line(az)) * t) for az in A] for t in np.linspace(0, 1, 12)]
-loft([[skull(az, line(az), -.016) for az in A]] + rings, "hair", HEADW, "HAIR")
+CAP = len(V); loft([[skull(az, line(az), -.016) for az in A]] + rings, "hair", HEADW, "HAIR")
+if len(V) > CAP:                                        # seen from above the crown was one flat field: the valley of the parting lies in the shade
+    for i in range(len(rings) + 1):
+        for j in range(N): TONE[CAP + i * N + j] = .40 - .30 * step(7, 12, i)
+    for i in range(CAP + (len(rings) + 1) * N, len(V)): TONE[i] = .10
 
 def laid(places, wide, lift, side, colour="hair"):
     """A broad strand that leaves the parting, lies over the side of the head and runs back into the neck, where the braid begins. places: (angle, height) in degrees; neighbours lie at two heights, so that no two surfaces cut each other. side: which edge lies in the shade."""
@@ -221,6 +233,9 @@ for name, _, points, wide, colour in LOOSE:
 def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
+# thin strands over the broad ones, no two of one width or length; none ends before an eye (z 1.600, 12 to 42 degrees). Only in the grown body: from the camera of the fight they are thinner than a point of the screen
+if not LOW:
+    for az0, az1, tip, wide, up in ((-9, -31, 1.630, .0050, .0065), (-10, -55, 1.560, .0068, .0085), (-12, -70, 1.520, .0055, .0120), (-3, 45, 1.605, .0060, .0075), (-2, 70, 1.530, .0066, .0110)): strand(az0, az1, tip, wide, "hair", carried(az1), top=72, start=-.003, end=.001, bow=up)
 for s, k in ((1, "L"), (-1, "R")):                     # a second, thinner strand beside each long one
     name = f"Hair_lock_long{k}"; lock([skull(s * deg(72), deg(46), -.008), skull(s * deg(86), deg(18), .011), Vector((s * .137, -.006, 1.545)), Vector((s * .134, -.016, 1.480)), Vector((s * .120, -.034, 1.425)), Vector((s * .130, -.058, 1.378))], .026, "mid", weight=along(name, CHAINS[name]), shape=sharp)
 

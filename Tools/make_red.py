@@ -70,7 +70,7 @@ skeleton(grow)
 COLOURS = dict(skin="f8e3d5", vest="322c30", red="8a3230", gold="b48d52", brown="63433a", tan="75503f", dark="38261f", shorts="302e33",
                stocking="4c3a33", wrap="4c3a33", boot="3c2c28", sole="2e2220", hair="b52f2f", deep="78222a", metal="a99572", mid="972a2c")
 NAMES = list(COLOURS)
-plain_tones = tones; LIT = dict(hair=("6c1722", "ee7059"), mid=("58121d", "cf5144"), deep=("4a0f1a", "a83a3a"), vest=("161316", "5a525a"), shorts=("161518", "57545c"), brown=("33201b", "9a6e59"), tan=("3f2821", "ac7f66"), dark=("1f1512", "5b4238"), stocking=("291d19", "775e52"), wrap=("291d19", "775e52"), boot=("1d1513", "68514a"), red=("4b171b", "bd5648"), gold=("654925", "ecc989"), metal=("57452f", "e6d5b2"))
+plain_tones = tones; LIT = dict(hair=("6c1722", "ee7059"), mid=("58121d", "cf5144"), deep=("4a0f1a", "a83a3a"), vest=("14121d", "5a525a"), shorts=("14131e", "57545c"), brown=("2e1b23", "9a6e59"), tan=("3a2329", "ac7f66"), dark=("1c1218", "5b4238"), stocking=("251a20", "775e52"), wrap=("251a20", "775e52"), boot=("1a131a", "68514a"), red=("481722", "bd5648"), gold=("654925", "ecc989"), metal=("57452f", "e6d5b2"))
 def tones(name, base):
     """Her hair, cloth and leather take a deeper shade and a warmer light than the common ones, as on her card."""
     return tuple(np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)]) for c in LIT[name]) if name in LIT else plain_tones(name, base)

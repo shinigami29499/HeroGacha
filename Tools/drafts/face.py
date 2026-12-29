@@ -1,8 +1,9 @@
-"""face.py <worktree> <out.jpg> [now]   Lin's face without Blender: the finished face of Assets/Design/Hero.fbx with its pictures and normals, shaped by card_face() of hero_face.py, under the new hair of red_parts.py. Four views: front, three quarters, the camera of the fight, and the side; below them the same at the size of a fight. "now": without card_face().
+"""face.py <worktree> <out.jpg> [now] [full]   Lin's face without Blender: the finished face of Assets/Design/Hero.fbx with its pictures and normals, shaped by card_face() of hero_face.py, under the new hair of red_parts.py. Four views: front, three quarters, the camera of the fight, and the side; below them the same at the size of a fight. "now": without card_face(); "full": the hair of the grown body, not of the fight.
 The pictures of eyes and brows are read from <PICTURES>/Design when PICTURES is set (python Tools/paint_eyes.py <PICTURES>/Design red), else from Assets/Design."""
 import sys, os, io, contextlib, hashlib
-R, OUT = sys.argv[1:3]; NOW = "now" in sys.argv[3:]; sys.argv = ["lin.py", R, "lin", OUT, "head"]
+R, OUT = sys.argv[1:3]; NOW = "now" in sys.argv[3:]; FULL = "full" in sys.argv[3:]; sys.argv = ["lin.py", R, "lin", OUT, "head"]
 src = open(R + "/Tools/drafts/lin.py", encoding="utf-8").read()
+if FULL: src = src.replace("for low in (False, True)", "for low in (True, False)")
 with contextlib.redirect_stdout(io.StringIO()): exec(src[:src.index("# the finished face, grown back")])
 sys.argv = ["mesh.py", R + "/Assets/Design/Hero.fbx", R + "/Assets/Design/materials.txt", "-"]; g = {"__name__": "x"}
 code = open(R + "/Tools/sim/mesh.py", encoding="utf-8").read(); exec(compile(code[:code.index("for gid, g in things.items()")], "mesh.py", "exec"), g)
