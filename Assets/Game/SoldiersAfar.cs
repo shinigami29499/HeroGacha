@@ -50,8 +50,8 @@ public partial class Foe
 
     // ---- shots: drawn back, there at the moment it leaves the hand, and what follows (wide)
     static readonly global::Blow
-        // High over the line in front. The bow stands across the way of the arrow.
-        Arrow_ = new() { part = global::Blow.Part.RearHand, coil = Hands(Feet(-.04f, .84f, 2, 70, -6, 72), V(-.52f, .85f, .02f), V(.76f, .42f, -.06f), V(-.1f, -1, -.2f), V(.52f, .10f, .16f), V(-.4f, .1f, 1)), hit = Hands(Feet(-.10f, .82f, -2, 72, -14, 84), V(-.55f, .83f, .02f), V(.84f, .50f, -.06f), V(-.1f, -1, -.2f), V(.02f, .06f, .30f), V(-1, .05f, .5f)), wide = Hands(Feet(-.06f, .84f, 0, 70, -8, 84), V(-.40f, .92f, .02f), V(.88f, .44f, -.06f), V(-.1f, -1, -.2f), V(-.46f, .10f, .40f), V(-1, .3f, .4f)) },
+        // High over the line in front. The bow stands across the way of the arrow, its upper end towards the viewer: the string passes in front of the helmet.
+        Arrow_ = new() { part = global::Blow.Part.RearHand, coil = Hands(Feet(-.04f, .84f, 2, 70, -6, 72), V(-.40f, .88f, .24f), V(.76f, .42f, -.06f), V(-.1f, -1, -.2f), V(.52f, .10f, .16f), V(-.4f, .1f, 1)), hit = Hands(Feet(-.10f, .82f, -2, 72, -14, 84), V(-.40f, .87f, .28f), V(.84f, .50f, -.06f), V(-.1f, -1, -.2f), V(.12f, .02f, .46f), V(-1, .05f, .5f)), wide = Hands(Feet(-.06f, .84f, 0, 70, -8, 84), V(-.28f, .93f, .20f), V(.88f, .44f, -.06f), V(-.1f, -1, -.2f), V(-.46f, .10f, .40f), V(-1, .3f, .4f)) },
         Bolt_ = new() { part = global::Blow.Part.RearHand, coil = Aiming(0, 1, 0, 0), hit = Aiming(-.02f, 1, .01f, 0), wide = Aiming(-.09f, .90f, .42f, -.10f) },
         Flask_ = new() { part = global::Blow.Part.RearHand, coil = Hands(Feet(-.16f, .82f, -4, 70, -14, 92), V(-.40f, .92f, 0), V(.82f, .10f, -.10f), V(-.1f, -1, -.4f), V(-.42f, .62f, .24f), V(-.8f, .4f, .6f)), hit = Hands(Feet(.14f, .78f, 10, 40, 18, 12), V(.55f, .83f, 0), V(-.10f, -.50f, -.30f), V(-1, -.1f, -.6f), V(.66f, .60f, .02f), V(.2f, -.2f, 1)), wide = Hands(Feet(.18f, .74f, 16, 36, 32, 2), V(1, .1f, 0), V(-.24f, -.46f, -.34f), V(-1, .1f, -.6f), V(.80f, -.30f, -.12f), V(0, -.4f, 1)) },
         // He bows over the lamp, then lifts it over everybody.
@@ -68,9 +68,17 @@ public partial class Foe
     global::Blow Shot_(in Strike s) => s.art == Art.Wave ? shown switch { Deed.Arrow => Arrow_, Deed.Bolt => Bolt_, Deed.Flask => Flask_, Deed.Lamp => Lamp_, Deed.Spark => Spark_, _ => null } : Pole_ ? null : Bash;
 
     /// <summary>Where the shot is seen to leave.</summary>
-    Vector3 Muzzle_ => poser?.Pole is { Gone: false } p ? kind == "alchemist" ? p.Grip + p.Way * .15f : p.Grip : Drawn + Vector3.up * .9f;
+    Vector3 Muzzle_ => poser?.Pole is { Gone: false } p ? kind == "alchemist" ? p.Grip + p.Way * .13f : p.Grip : Drawn + Vector3.up * .9f;
     /// <summary>The string is drawn: how far, 0 to 1.</summary>
     public bool Draws_ => deed == Deed.Arrow;
+
+    /// <summary>The lamp of the golden mage throws its light on everybody round him, more while he lifts it.</summary>
+    void Shines_()
+    {
+        if (kind != "goldmage" || !Alive || poser?.Pole is not { Gone: false } p) return; if (glow < 0) glow = Glows.New(1); bright = Mathf.MoveTowards(bright, deed == Deed.Lamp ? 1 : 0, Time.deltaTime * 1.4f);
+        Glows.Put(glow, p.Point - p.Way * .16f, .55f + .75f * bright, new Color(1, .74f, .36f), .30f + .45f * bright);
+    }
+    int glow = -1; float bright;
 
     /// <summary>The flask has left his hand, and after a while he has taken the next from his strap.</summary>
     void Refills_()

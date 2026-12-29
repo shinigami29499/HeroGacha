@@ -32,7 +32,7 @@ public partial class Foe
     /// <summary>Every picture, also while he is dazed: a shot that was broken off takes its marker with it.</summary>
     void Afield_()
     {
-        if (!Afar_) return; Refills_(); ready -= Time.deltaTime; lamp -= Time.deltaTime; if (reload > 0) { reload -= Time.deltaTime; if (Alive) Grant(Source.ShieldWall, this, Trait.Defense, PaviseStacks, .3f); }
+        if (!Afar_) return; Refills_(); Shines_(); ready -= Time.deltaTime; lamp -= Time.deltaTime; if (reload > 0) { reload -= Time.deltaTime; if (Alive) Grant(Source.ShieldWall, this, Trait.Defense, PaviseStacks, .3f); }
         if (deed == Deed.None || move != null && Alive) return; if (aims != 0) Areas.Drop(aims); aims = 0; deed = Deed.None; Spoilt++;
     }
 

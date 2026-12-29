@@ -18,7 +18,8 @@ public class PoleHand
     public Vector3 Grip => hand.position; public Vector3 Way => hand.rotation * Quaternion.Inverse(rest) * axis; public Vector3 Point => Grip + Way * (ahead * Size);
     /// <summary>A place of the weapon, given from the bone of the hand in the rest pose and the axes of the body, where it is now; on: the hand, or the bone of a weapon that was dropped.</summary>
     public Vector3 From(Transform on, Vector3 v) => on.position + on.rotation * Quaternion.Inverse(rest) * v * Size;
-    float Size => root.lossyScale.y;
+    const float Made = .86f;          // the model is made this much smaller for the game (Chibi.SizesForBorrowed), its measures are given as modelled
+    float Size => root.lossyScale.y * Made;
 
     /// <summary>The hand after the arm has been posed. front, near: how the pose counts (x, z).</summary>
     public void Lay(Pose p, Vector3 front, Vector3 near, float share)
