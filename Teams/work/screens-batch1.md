@@ -5,7 +5,7 @@
   1. [x] Merge saved teams (`claude/admiring-cannon-b15af6`)
   2. [x] Pale pages (joined; compiles, not seen in Unity; new `Assets/Game/HudDeck.cs` needs its .meta from Unity)
   3. [x] Pause, defeat, victory (joined; compiles, not seen in Unity)
-  4. [ ] Home with a hero; Heroes and team (worker, `Teams/work/home-team.md`)
+  4. [x] Home with a hero; Heroes and team (joined; new saved value `shelf`; `HudStand.cs`, `HudShelf.cs` need .meta)
   5. [ ] See in Unity after 1.31 is out, before and after pictures, READY
   6. [ ] CZN list, part A in order (later batches)
 - **Result:** pause and defeat joined, compiles, not seen in Unity
