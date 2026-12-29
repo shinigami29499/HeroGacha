@@ -26,7 +26,7 @@ public sealed class Wake
         new() { name = "water", whose = h => h.job == Job.Assassin, old = C(.36f, .50f, .66f, .74f), young = C(.70f, .80f, .88f, .88f), line = C(.13f, .20f, .32f, .9f), heart = C(.94f, .97f, 1), ends = Ends.Drops, life = .52f, begins = .18f, grain = 6.5f, order = -.7f, sway = .05f, waves = 7, rise = -.22f,
             bit = Bit.Drop, bits = 4, size = .05f, stays = .42f, wild = .55f, way = new(0, .5f, 0), weight = 5, dark = C(.34f, .47f, .62f), light = C(.82f, .90f, .96f) },
         // Lin, and whoever has no entry: round holes with glowing edges eat the copies from the head down (from the feet up the hood was left last, as an arch that looked like an arrowhead), sparks rise.
-        new() { name = "embers", whose = _ => true, old = C(.78f, .09f, .02f, .74f), young = C(1, .42f, .03f, .92f), line = C(.10f, .02f, .03f, 1), heart = C(1, .74f, .20f), ends = Ends.Burn, begins = .22f, grain = 5, order = -.5f, sway = .02f, waves = 4, rise = .14f,
+        new() { name = "embers", whose = _ => true, old = C(.80f, .13f, .05f, .74f), young = C(1, .57f, .13f, .92f), line = C(.10f, .02f, .03f, 1), heart = C(1, .80f, .34f), ends = Ends.Burn, begins = .22f, grain = 5, order = -.5f, sway = .02f, waves = 4, rise = .14f,
             bit = Bit.Spark, bits = 4, size = .034f, stays = .55f, wild = .5f, way = new(0, .8f, 0), weight = -.9f, flutter = .03f, dark = C(.95f, .28f, .05f), light = C(1, .86f, .42f) },
     };
     public static Wake Of(Hero who) => Array.Find(All, w => w.whose(who));

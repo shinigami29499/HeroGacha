@@ -33,7 +33,7 @@ public static class Ghosts
                 {
                     float age = i.age - n * Later, share = i.copies > 1 ? (n + 1f) / i.copies : i.share; if (age < 0 || age >= wake.life) continue; var move = Matrix4x4.Translate(i.jump * n / i.copies);
                     var c = Color.Lerp(wake.old, wake.young, share); c.a *= Mathf.SmoothStep(0, 1, age / In); var copy = new Vector4(age / wake.life, (1 - share) * count, share, 0);
-                    for (int k = 0; k < i.parts; k++) Fx.Ghost(i.meshes[k], move * i.at[k], look, c, copy);
+                    for (int k = 0; k < i.parts; k++) Fx.Ghost(i.meshes[k], move * i.at[k], look, c.linear, copy);          // linear: a command buffer hands a colour on as it is, a material would turn it
                 }
             }
             if (seen == 0 && (jumps || steps.Over)) yield break; yield return null;
