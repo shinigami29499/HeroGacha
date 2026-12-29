@@ -9,7 +9,8 @@ Held by: `orca_session_id:dc9f139f-4592-4680-9b71-2e0c64b0ab3e` ("Hero Gacha · 
 - **The owner is away for the day** ("U work, dont ask me shit"): decide everything here.
 - **No dotnet build, simulator or Unity while `D:/AnimeArt/HeroGacha/work/heavy.lock` is there** (1.26 is being built). Never take it from the release lead.
 - **Plan:** [x] sizes in code, [x] story talk in code (both not compiled), [ ] compile, [ ] Unity: "buttons and menus", "bottom row", "playground", "camera drag", pictures before and after, [ ] READY to the main session (`orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`) with the paths of the pictures.
-- **Next step:** see the first open box; the newest commit of the branch says what is written.
+- **Paused on 29 December, about 09:00, for the 1.26 build (memory).** Written and pushed: the small interface, the story scene, result and title in the painted place. Nothing of it has been compiled or run. The list of new art went to the main session and stands in `Design/UI.md`, "The story scene".
+- **Next step when woken, with the Unity window free:** `bash Tools/compile.sh`, `Tools/comments.py`, `bash Tools/sim/run.sh build`, then the Unity turn and the pictures from after. Those from before are in `D:/AnimeArt/HeroGacha/interface/small/before/`. `Assets/Game/HudSize.cs` still needs its `.meta` from Unity.
 
 ## Stopped here, 29 December, 08:27 (the Claude app lead; older than "Now")
 
