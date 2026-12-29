@@ -2,11 +2,19 @@
 
 Held by: `orca_session_id:1cd1e806-9ad5-4ff4-8735-ee22094bac2f` (release lead, Orca), since 29 December 2026, about 09:15, from `local_68eb75f7-6266-43aa-8d40-6ee978bf55e4` (Claude app, stopped). Branch `claude/release-lead-4`, worktree `.claude/worktrees/release-lead-4`: it replaces `claude/release-lead-2` and `-3` wherever this note names them. It stands under the Orca main session `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`; report by Orca mail. Older parts of this note are in Git (`git log -p Teams/release.md`).
 
+**The owner, 29 December, through the main session:** "I gave idea u form it. Put ingame dont ask me, i review ig . If ever want change i tell u." Nothing waits for the owner or the main session to look first. Ship finished parts as they arrive, one version after another, without waiting for the whole wish.
+
+## 1.26.3 is out (29 December, build 30)
+
+Version commit `737ffc54`, pushed; the download address answers 1.26.3. APK 99 MB, Windows 95 MB. In it: `claude/unlock-all` `a38d46b6` (everybody has Lin, Celestia and Lielle), the corrected recruit texts (`claude/ui-writer-lead-4` `6b3456d0`) and `claude/vfx-lead-4` `734479d6` (evade trails). Looked at in Unity: one demo, `touch buttons and menus` (one known `WRONG`), recruit, items and hero pages. Not tried: a phone, the Windows version.
+
+**Queue now:** 1. Interface (`claude/interface-realms`, has the window). 2. My 1.26.4: that work plus `claude/balance-126` `2e092cbe` (columns, joined on my branch; patch lines in `Teams/words.md` of the UI writer; in Unity look at the old team page with a full column; part `columns` of the check still expects four in column 2). 3. Motion (Evamor, `claude/evamor-join` `8eaa8015`). 4. Design (heavy lock, part 1 about 25 minutes; part 2 later). 5. VFX (`claude/vfx-evamor-weapons` `71574012`, Unity). Then the Sound lead's turns.
+
 ## 1.26.2 is out (29 December, build 29)
 
 Version commit `6fec3ff3` on `main`, pushed. APK 99 MB and Windows 95 MB, in Drive `HeroGacha/Latest` and `App versions/1.26.2 (2026-12-29)`; the download address answers 1.26.2. In it: `claude/interface-lead-4` `68556c7f` (smaller interface, story talk in the temple court, hero page, title and result screens), `ASSETS.md` line for `court.png`. Looked at in Unity before the build: team page, team columns by dragging (`touch teams,buttons and menus` and `columns`, one known `WRONG`, "moving row"). **Not tried:** a phone, the Windows version. `court.png` is stored raw (10 MB in the APK); compressing it is the Interface lead's.
 
-**Queue now:** 1. Design (heavy lock only, tells us when a block ends). 2. VFX (`claude/vfx-lead-4` `ecef0ed3`, Unity; send a `handoff`; goes out in the release after). 3. Interface sounds (`claude/sound-surroundings` `b3c43118` or newer, Unity).
+**Queue of that time:** done, see the top.
 
 **Memory:** before both builds of the day less than 6 GB was free. Stop Unity's asset import worker and end the processes of idle leads whose work is committed (their chats come back with the next message).
 

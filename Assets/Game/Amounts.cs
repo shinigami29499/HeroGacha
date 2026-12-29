@@ -20,6 +20,10 @@ public static class Amounts
     /// <summary>The heroes that are built: every draw picks one of these, each with the same chance.</summary>
     public static readonly Job[] Built = Built_();
     static Job[] Built_() { var all = new System.Collections.Generic.List<Job> { Job.Warrior, Job.Healer }; if (Lielle) all.Add(Job.Assassin); if (Evamor) all.Add(Job.Supporter); return all.ToArray(); }
+    /// <summary>Everybody has every built hero, new players and those who play already (owner, 29 December 2026: "Unlock all hero"). False: only those of Starts, the others come out of draws; whoever has one keeps her.</summary>
+    public static readonly bool Unlocked = true;
+    /// <summary>The heroes everybody has without a draw.</summary>
+    public static Job[] Given => Unlocked ? Built : Starts;
     /// <summary>The five places of the team as long as the player has not chosen.</summary>
     public static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer };
 
