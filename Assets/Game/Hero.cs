@@ -15,7 +15,8 @@ public partial class Hero : Ranked
     public static bool Unwatched(Fighter f) => f is Hero h && Team.Count > 1 && h != One;
     public static bool Beaten { get { if (Playground.On) return false; foreach (var h in Team) if (h && (h.Alive || Holy.Returning(h))) return false; return Team.Count > 0; } }
 
-    public Job job; public int level = 1; public Kit Kit { get; private set; } public int Place { get; private set; }
+    public Job job; public int level = 1; public Kit Kit { get; private set; } public int Place { get; private set; } public int Slot;          // Place: her number among those on the field; Slot: her place in the team, where empty ones count
+   
     public override Job Class => job; public override Fighter Against => chosen ? chosen : null; protected override float Flank => -1; protected override bool Watchful => job == Job.Warrior; protected override float Ends => job == Job.Warrior && !sprint ? KneeFrom : base.Ends; protected override bool Tied => casting || answering || guard >= 0 || Rushing && rushBlow.rest != 0;
 
     // Rising Flame is a chain of five blows, all with the fists or all with the feet, by chance (owner, 27 December 2026: "same total time to finish animation, same damage"). Everything the rules know of a blow stands here once for both; the two lists below only say what it looks like. So neither chain can be better than the other, whether it lands, is hit or is broken off. Every blow travels: it drives the enemy back and she presses after.
@@ -460,7 +461,7 @@ public partial class Hero : Ranked
         if (!Alive)
         {
             // She lies there: thrown to the end, then nothing moves her, neither a step that was begun nor the way back to her place.
-            Down += dt; roll = idle = running = 0; chain = Over; Unrush(); guard = evade = ward = pierce = -1; edge = fleet = 0; due = false; answering = casting = asked = sent = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Formation.Of(Place, job);
+            Down += dt; roll = idle = running = 0; chain = Over; Unrush(); guard = evade = ward = pierce = -1; edge = fleet = 0; due = false; answering = casting = asked = sent = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Arena.Stands(Slot);
             Tick(Vector3.zero); return;
         }
 
@@ -484,7 +485,7 @@ public partial class Hero : Ranked
 
         // Everybody goes where the class wants to be. Only checks lead the leader by hand (TouchPad.Demo); the player cannot.
         var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f, able = !led && !Plain && !Waits && guard < 0 && !casting && !Stunned && Alive;
-        if (!Arena.Fighting) { Column = Formation.Of(Place, job); chosen = null; locked = false; look_ = 0; Calm(); }          // before the round everybody has a place in the team
+        if (!Arena.Fighting) { Column = Arena.Stands(Slot); chosen = null; locked = false; look_ = 0; Calm(); }          // before the round everybody has a place in the team
         if (Eager && Arena.Fighting) { Eager = false; if (able) Charge(); }
         if (!Dashing) sprint = false;
         if (Dashing)
