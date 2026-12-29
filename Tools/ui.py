@@ -158,7 +158,6 @@ def page():
     for px in range(60, W, 120):
         for py in range(60, H, 120): d.line([(px * k - 8, py * k), (px * k + 8, py * k)], fill=44, width=2); d.line([(px * k, py * k - 8), (px * k, py * k + 8)], fill=44, width=2)
     d.line([(0, 118 * k), (W * k, 118 * k)], fill=46, width=2)
-    for i in range(12): d.rectangle([(1640 + i * 20) * k, 1046 * k, (1652 + i * 20) * k, 1050 * k], fill=70 if i % 3 else 130)
     a = np.asarray(ink.resize((W, H), Image.LANCZOS), float)[..., None] / 255; c = c * (1 - a) + np.array([92, 100, 116]) * a; return Image.fromarray(np.uint8(np.clip(c, 0, 255)))
 
 if __name__ == "__main__":

@@ -55,7 +55,7 @@ public partial class Hud
         for (int i = 0; i < list.Count && i < 5; i++)
         {
             int n = i; var l = list[i]; bool on = i == letter; var r = At(all, 40, 110 + i * 184, 640, 168); places["letter" + i] = r; if (fresh) Come(r, new Vector2(0, -Rise), .05f * i);
-            Flat(At(r, 0, 175, 640, 1.5f), A(Hair, .6f));          // the line to the next one
+            Framed(r, 640, 168, on ? .95f : .55f); if (on) Flat(At(r, 0, 24, 7, 120), Fire);          // each letter on its own plate
             // The chosen one: in a warm light and larger.
             if (on) Flat(At(r, 34, 46, 76, 76), A(Fire, .4f)).Capsule(38).Soft(44);
             float s = on ? 76 : 56; MenuSign(At(r, 72 - s / 2, 84 - s / 2, s, s), l.taken ? "check" : "mail", l.taken ? Lead : Fire);
@@ -64,7 +64,7 @@ public partial class Hud
             OnTap(Flat(At(r, 0, 0, 640, 168), Clear), () => { letter = n; Open("mail"); });
         }
         // The open letter: words on the ground itself.
-        var m = list[letter]; float room = Broad - 760; var p = At(all, 720, 110, room, 904); if (turned) Slide(p, 50);
+        var m = list[letter]; float room = Broad - 760; Framed(At(all, 720, 110, room - 10, 940), room - 10, 940, .8f); var p = At(all, 720, 110, room, 904); if (turned) Slide(p, 50);
         string head = Said($"mail.{m.id}.title"); Word(At(p, 56, 40, room - 120, 70), head, (int)Mathf.Min(56, 56 * (room - 120) / Wide(head, 56)), Ink, thick: true, dark: false); Word(At(p, 56, 116, 1040, 40), Said($"mail.{m.id}.from"), 30, Lead, dark: false); Flat(At(p, 56, 172, room - 112, 1.5f), A(Hair, .6f));
         Word(At(p, 56, 200, Mathf.Min(1300, room - 112), 340), Said($"mail.{m.id}.text"), 36, Ink, TextAnchor.UpperLeft, false, false, true);
         List<Reward> gifts = Given(m.reward); for (int i = 0; i < gifts.Count; i++)

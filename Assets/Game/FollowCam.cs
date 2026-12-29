@@ -64,7 +64,8 @@ public class FollowCam : MonoBehaviour
         foreach (var f in Fighter.All) if (f.Alive && (f is Foe) == Arena.Over < 0) { var at = f.transform.position; left = Mathf.Min(left, at.x); right = Mathf.Max(right, at.x); front = Mathf.Min(front, at.z); back = Mathf.Max(back, at.z); }
         if (right < left) return;
         float want = Mathf.Clamp(Mathf.Max((right - left + 2) / (lens.aspect * High), (back - front + 2) / High), Nearest, 1.3f);
-        mid = Vector3.Lerp(mid, new Vector3((left + right) / 2, 0, (front + back) / 2), 1 - Mathf.Exp(-3 * dt)); room = Mathf.Lerp(room, want, 1 - Mathf.Exp(-2.5f * dt));
+        float side = CamDrag.Side(lens, tall);          // never past the sides of the court, like the fight's own aim
+        mid = Vector3.Lerp(mid, new Vector3(Mathf.Clamp((left + right) / 2, -side, side), 0, (front + back) / 2), 1 - Mathf.Exp(-3 * dt)); room = Mathf.Lerp(room, want, 1 - Mathf.Exp(-2.5f * dt));
     }
     const float Nearest = .65f;          // at the closest so much of the usual height of the picture
 

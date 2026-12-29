@@ -22,6 +22,8 @@ public partial class Cloth
     const float Thigh = .100f, Shin = .085f, Arm = .075f, Near = .015f, Wide = .75f;          // Wide: so far a piece of the cape swings out, in parts of its length; Near: so much closer to her trunk than cut the cape may come
     /// <summary>The points of the cape or the cloak, for the hair that lies on it; null: she has none.</summary>
     public Vector3[] Cape { get; private set; }
+    /// <summary>She wears a robe with a cape, which her free hand can gather; a short dress it leaves alone.</summary>
+    public bool Robe => hers != null;
     /// <summary>0..1: her free hand has the side of the front panel and lifts it (HealerBody sets it, with the place of the palm).</summary>
     [System.NonSerialized] public float Held; [System.NonSerialized] public Vector3 Palm; [System.NonSerialized] public bool HeldLeft;          // HeldLeft: she faces west, the free hand is the left one
     /// <summary>Where the free hand takes hold of the robe.</summary>

@@ -28,7 +28,7 @@ public class Tumble
         Hurled = new() { hip = new(-.26f, .66f), pelvis = -26, turn = 52, chest = -20, twist = 56, lead = P(.88f, .06f, .24f), rear = P(.80f, -.14f, .46f), leadElbow = P(0, -.5f, 1), rearElbow = P(-.3f, -.5f, 1), leadFoot = P(.64f, -.62f, .04f), rearFoot = P(.40f, -.78f, .20f), leadFree = 1, rearFree = 1, leadHeel = 34, rearHeel = 44, leadKnee = P(1, .6f, .2f), rearKnee = P(1, .5f, .6f), open = 1 },
         Arched = new() { hip = new(-.22f, .40f), pelvis = -56, turn = 52, chest = -90, twist = 60, roll = 4, lead = P(.40f, .74f, .45f), rear = P(-.04f, .66f, .75f), leadElbow = P(.2f, -.2f, 1), rearElbow = P(-.6f, .2f, .8f), leadFoot = P(.80f, -.06f, .04f), rearFoot = P(.60f, -.42f, .22f), leadFree = 1, rearFree = 1, leadHeel = 40, rearHeel = 48, leadKnee = P(.5f, 1, .2f), rearKnee = P(.7f, .8f, .5f), open = 1 },
         Topples = new() { hip = new(-.16f, .20f), pelvis = -106, turn = 48, chest = -98, twist = 54, lead = P(.16f, .60f, .66f), rear = P(-.28f, .40f, .82f), leadElbow = P(.4f, -.2f, 1), rearElbow = P(-.5f, .1f, 1), leadFoot = P(.56f, .64f, .05f), rearFoot = P(.66f, .30f, .22f), leadFree = 1, rearFree = 1, leadHeel = 34, rearHeel = 42, leadKnee = P(.3f, 1, .2f), rearKnee = P(.3f, 1, .5f), open = 1 },
-        Flat = new() { hip = new(-.16f, -.10f), pelvis = -88, turn = 40, chest = -84, twist = 48, lead = P(.52f, -.06f, .06f), rear = P(.66f, -.10f, .46f), leadElbow = P(.4f, -.7f, -1), rearElbow = P(.2f, -.4f, 1), leadFoot = P(.94f, -.02f, .14f), rearFoot = P(.62f, -.04f, -.12f), leadFree = 1, rearFree = 1, leadHeel = 34, rearHeel = 30, leadKnee = P(.1f, 1, .6f), rearKnee = P(.2f, 1, .1f), open = 1 },
+        Flat = new() { hip = new(-.16f, -.10f), pelvis = -88, turn = 40, chest = -84, twist = 48, lead = P(.52f, -.06f, .06f), rear = P(.66f, -.10f, .46f), leadElbow = P(.4f, -.7f, -1), rearElbow = P(.2f, -.4f, 1), leadFoot = P(.94f, -.10f, .12f), rearFoot = P(.64f, .15f, -.10f), leadFree = 1, rearFree = 1, leadHeel = 34, rearHeel = 20, leadKnee = P(.1f, 1, .6f), rearKnee = P(.2f, 1, .1f), open = 1 },
         Prop = new() { hip = new(-.20f, -.02f), pelvis = -46, turn = 50, chest = -30, twist = 62, lead = P(.55f, -.35f, .35f), rear = P(-.55f, -.80f, .20f), leadElbow = P(-.2f, -.3f, -1), rearElbow = P(-.9f, .2f, .3f), leadFoot = P(.48f, 0, -.06f), rearFoot = P(.20f, 0, .16f), leadKnee = P(.5f, .9f, .1f), rearKnee = P(.4f, .7f, .7f), open = 1 },
         Push = new() { hip = new(-.06f, .34f), pelvis = 22, turn = 46, chest = 46, twist = 34, lead = P(.18f, -.65f, .20f), rear = P(.10f, -.96f, .30f), leadElbow = P(-.5f, -.3f, -1), rearElbow = P(-.8f, .2f, .6f), leadFoot = P(.40f, 0, -.08f), rearFoot = P(-.26f, 0, .12f), leadKnee = P(1, .3f, .2f), rearKnee = P(.7f, 0, .75f), rearHeel = 40, open = 1 };          // the free hand rests on the lead knee
 
@@ -120,7 +120,7 @@ public class Tumble
             case Part.Flies:
             {
 float u = Mathf.Clamp01(Time_ / air), way = Phase < 0 ? u : Phase; if (arc > 0) lift += arc * 4 * u * (1 - u);
-                goal = way > 1 ? Pose.Mix(Topples, Flat, .6f) : Pose.Mix(Pose.Mix(Hurled, Arched, Ease(Mathf.InverseLerp(.06f, .56f, way))), Topples, Ease(Mathf.InverseLerp(.58f, 1, way))); goal = Pose.Mix(from, goal, Ease(Time_ / Mathf.Min(.09f, air * .6f)));
+                goal = way > 1 ? Pose.Mix(Topples, Laid, .6f) : Pose.Mix(Pose.Mix(Hurled, Arched, Ease(Mathf.InverseLerp(.06f, .56f, way))), Topples, Ease(Mathf.InverseLerp(.58f, 1, way))); goal = Pose.Mix(from, goal, Ease(Time_ / Mathf.Min(.09f, air * .6f)));
                 nod = way > .6f ? Vector3.Lerp(new Vector3(-20, 30, 6), new Vector3(26, 28, 3), Mathf.InverseLerp(.6f, 1, way)) : Vector3.Lerp(new Vector3(34, 34, 2), new Vector3(-20, 30, 6), Ease(way / .6f)); Follow(goal, nod, 0, 34, dt, 17); break;          // chin on the chest, thrown back, tucked in again before the floor
             }
             case Part.Lies: goal = Lying(out nod); Follow(goal, nod, 0, Time_ < .12f ? 26 : 11, dt, Mathf.Min(11, 4 + 34 * Time_)); break;          // trunk first, arms and legs drop after it
@@ -181,12 +181,16 @@ float u = Mathf.Clamp01(Time_ / air), way = Phase < 0 ? u : Phase; if (arc > 0) 
         }
     }
 
+    // Under a gown a raised knee lifts the hem: she lies with that leg lower.
+    static readonly Pose Gown = Low(Pose.Mix(Flat, Flat, 0)); static Pose Low(Pose p) { p.leadFree = p.rearFree = 1; p.rearFoot = P(.62f, .02f, -.12f); return p; }
+    public bool Robed; Pose Laid => Robed ? Gown : Flat;
+
     /// <summary>On the back, a little on the side to us. Dizzy: the head rolls, a hand moves over the belly, now and then it tries to get up and sinks back.</summary>
     Pose Lying(out Vector3 nod)
     {
-        float t = clock, a = t * 2.6f + own; nod = new Vector3(14, 26, 0); if (!dazed) return Flat;
+        float t = clock, a = t * 2.6f + own; nod = new Vector3(14, 26, 0); if (!dazed) return Laid;
         const float every = 1.45f; float u = Mathf.Repeat((t - .30f) / every, 1), raise = t < .30f ? 0 : u < .42f ? Ease(u / .42f) : u < .55f ? 1 - .06f * Mathf.Sin((u - .42f) / .13f * Mathf.PI) : 1 - Ease((u - .55f) / .27f); raise *= .60f;
-        var p = Pose.Mix(Flat, Prop, raise); p.leadFree = p.rearFree = 1; p.leadFoot = Flat.leadFoot + new Vector3(-.08f * raise, .02f + .10f * raise, 0); p.rearFoot = Vector3.Lerp(Flat.rearFoot, new Vector3(.54f, .06f, .02f), raise * 1.6f); p.rear = Vector3.Lerp(Flat.rear, new Vector3(-.42f, -.40f, .80f), raise); p.lead += new Vector3(.08f * Mathf.Sin(a), .02f + .02f * Mathf.Sin(a * 1.3f), 0);          // the hand moves over the belly, it does not rise from it
+        var p = Pose.Mix(Laid, Prop, raise); p.leadFree = p.rearFree = 1; p.leadFoot = Laid.leadFoot + new Vector3(-.08f * raise, .05f + .16f * raise, 0); p.rearFoot = Vector3.Lerp(Laid.rearFoot, new Vector3(.56f, Robed ? .06f : .24f, .02f), raise * 1.6f); p.rear = Vector3.Lerp(Laid.rear, new Vector3(-.42f, -.40f, .80f), raise); p.lead += new Vector3(.08f * Mathf.Sin(a), .02f + .02f * Mathf.Sin(a * 1.3f), 0);          // the hand moves over the belly, it does not rise from it
         nod += new Vector3(10 * raise * 2 + 5 * Mathf.Sin(a * .8f), 16 * Mathf.Sin(a), 12 * Mathf.Cos(a)); return p;
     }
 
@@ -239,7 +243,7 @@ public partial class Fighter
     /// <summary>Shows dizzy, flying, lying and getting up. True: the whole body is posed here. To be asked once a picture, before the other key poses.</summary>
     bool Dazed()
     {
-        float dt = Time.deltaTime; if (tumble == null) return false;
+        float dt = Time.deltaTime; if (tumble == null) return false; tumble.Robed = hers != null;
         if (!Alive)
         {
             if (!tumble.Down) { tumble.Clear(); knocked = false; return false; }          // on the feet or in the air: the fall of the dead
