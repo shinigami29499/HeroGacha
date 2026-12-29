@@ -1,9 +1,10 @@
 # Sound team
 
-Brief: `D:/AnimeArt/HeroGacha/work/briefs/sound-lead-1.md`. Branch `claude/sound-lead`, folder `.claude/worktrees/sound-lead`.
+**Held by:** Claude Sound lead (branch `claude/sound-lead-5-cc7eeb`, folder `.claude/worktrees/sound-lead-5-cc7eeb`), since 29 December 2026, 21:40, from the Copilot Sound lead (`4f14f3f1`).
+
+Brief: `D:/AnimeArt/HeroGacha/work/briefs/sound-lead-1.md`.
 
 - **Task:** the owner, 29 December 2026: "Hmm maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff". Earlier the same day: "Current is dêcnt but i want sth more clear, beautifully. Also add environment sfx while u at it".
-- **Held by:** nobody. The Orca session `orca_session_id:0d970703-0afb-469c-8775-73166c9c3f47` stopped on 29 December 2026, evening, on the owner's word: "time to swap to claude. wrap ur work all now". Nothing of it runs, it holds no lock and no turn.
 - **Status:** stopped cleanly; everything is committed and pushed.
 
 ## Start here
