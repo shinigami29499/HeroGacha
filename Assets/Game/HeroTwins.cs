@@ -97,6 +97,8 @@ public partial class Hero
         Rests(); Sign(Elder ? EvamorMoves.EvaWeighs : EvamorMoves.MorWeighs); Twin.Sign(Elder ? EvamorMoves.MorWeighs : EvamorMoves.EvaWeighs); Scales++; var eva = half == Half.Eva ? this : Twin; var (d, a) = Scale(eva.Share, eva.Twin.Share);
         foreach (var h in Team) { h.Grant(Source.TippingScale, eva, Trait.Defense, d, ScaleTime); h.Grant(Source.TippingScale, eva, Trait.Attack, a, ScaleTime); if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
     }
+    /// <summary>For the playground and the films: her skill now, whatever it is in this form.</summary>
+    public void AskSpirit() { if (half == Half.None || !Alive) return; if (Joined) Tips_(); else if (half == Half.Mor) StartCoroutine(Marks_()); else Dares_(); }
     void Rests() { Wait = Kit.rest; if (Joined) Twin.Wait = Wait; }
 
     IEnumerator Closes_()

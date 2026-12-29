@@ -32,6 +32,8 @@ public class SpiritHand
     public bool Archer => bow != null;
     /// <summary>For the checks: how far a hand is from what it should hold, metres; how deep the blade runs through her own trunk or head.</summary>
     public float Off { get; private set; } public float Pierced => sword == null || Gathered < .5f ? 0 : Within();
+    /// <summary>For the checks: where the pose wants the blade or the upper limb of the bow to point, and how far the wrist and the grip in the fist are turned for it, degrees.</summary>
+    public Vector3 Asked { get; private set; } public float Wrist { get; private set; } public float Turn { get; private set; }
     readonly Transform hips, chest, neck, head;
 
     /// <summary>Null: this body has none of these weapons. To be made while it still stands in its rest pose.</summary>
@@ -63,7 +65,7 @@ public class SpiritHand
     Quaternion Holds(Hand h, Vector3 to, float fistMost, float fistLeast, float share)
     {
         var before = h.hand.rotation; var thumb = Frame(h) * Vector3.forward; var fore = (h.hand.position - h.lower.position).normalized; var across = Vector3.ProjectOnPlane(to, fore); if (across.sqrMagnitude < 1e-4f) across = Vector3.ProjectOnPlane(thumb, fore); across = across.normalized;
-        float asked = Mathf.Atan2(Vector3.Dot(to, across), Vector3.Dot(to, fore)) * Mathf.Rad2Deg, fist = Mathf.Clamp(90 - asked, fistLeast, fistMost), wrist = Mathf.Clamp(90 - fist - asked, -Up, Down), angle = 90 - fist - wrist;
+        float asked = Mathf.Atan2(Vector3.Dot(to, across), Vector3.Dot(to, fore)) * Mathf.Rad2Deg, fist = Mathf.Clamp(90 - asked, fistLeast, fistMost), wrist = Mathf.Clamp(90 - fist - asked, -Up, Down), angle = 90 - fist - wrist; Wrist = wrist; Turn = fist;
         Vector3 At(float a) => fore * Mathf.Cos(a * Mathf.Deg2Rad) + across * Mathf.Sin(a * Mathf.Deg2Rad); Turned(h, before, thumb, fore, Quaternion.LookRotation(At(90 - wrist), At(-wrist)) * Base(h), share); return Quaternion.LookRotation(At(angle), At(angle - 90));
     }
     /// <summary>The open hand looks to n with its palm, the fingers up.</summary>
@@ -114,13 +116,13 @@ public class SpiritHand
         Vector3 Between(Vector3 own, Vector3 asked) => aim <= 0 || asked.sqrMagnitude < 1e-6f ? own : aim >= 1 ? asked.normalized : Vector3.Slerp(own, asked.normalized, aim);
         if (sword != null)
         {
-            var h = Rear; var frame = Frame(h); var own = frame * (Quaternion.AngleAxis(Carried * h.side.x, Vector3.up) * Vector3.forward); var to = Off_(Eased(Between(own, World(p == null ? Vector3.zero : p.staff))));
-            if (g > 0) sword.held = Quaternion.Inverse(h.hand.rotation) * Wield(h, to, share * g); h.close = g; h.open *= 1 - g;
+            var h = Rear; var frame = Frame(h); var own = frame * (Quaternion.AngleAxis(Carried * h.side.x, Vector3.up) * Vector3.forward); Asked = Between(own, World(p == null ? Vector3.zero : p.staff)); var to = Off_(Eased(Asked));
+            if (g > 0) { var w = Wield(h, to, share * g); sword.held = Quaternion.Inverse(h.hand.rotation) * w; } h.close = g; h.open *= 1 - g;
             var l = Lead; float ward = p == null ? 0 : p.ward * g; if (ward > 0) { var n = World(p.palm); Looks(l, n.sqrMagnitude > 1e-6f ? n.normalized : ahead_, ward * share); } l.open = Mathf.Max(l.open, g);
         }
         if (bow != null)
         {
-            var h = Lead; var own = Frame(h) * Vector3.forward; var to = Eased(Between(own, World(p == null ? Vector3.zero : p.staff)));
+            var h = Lead; var own = Frame(h) * Vector3.forward; Asked = Between(own, World(p == null ? Vector3.zero : p.staff)); var to = Eased(Asked);
             if (g > 0) { var w = Holds(h, to, 0, 0, share * g); bow.held = Quaternion.Inverse(h.hand.rotation) * (Quaternion.LookRotation(w * Vector3.up, w * Vector3.forward) * bow.rest); } h.close = g; h.open *= 1 - g;
             both = p == null ? 0 : p.both * g * share; above = p == null ? 0 : p.above; if (both > 0) { var a = At(h, bow); var way = Aims(h); Pull(Rear, a, way, Limbs(h)); Rear.hook = both; Rear.open *= 1 - both; }
         }
@@ -132,7 +134,7 @@ public class SpiritHand
     /// <summary>The hand at the string: the fingers hook round it, pointing along the arrow.</summary>
     void Pull(Hand h, Vector3 middle, Vector3 way, Vector3 limb)
     {
-        var nock = middle - way * (String + above); var full = Quaternion.LookRotation(limb, way) * Base(h) * h.rest; var wrist = nock - way * (Hook * h.hand.lossyScale.x / h.size * bow.size); var from = h.hand.position; Reach(h, Vector3.Lerp(from, wrist, both)); h.hand.rotation = Quaternion.Slerp(h.hand.rotation, full, both); Nock = nock; Off = Mathf.Max(0, Vector3.Distance(h.hand.position, wrist)) * both;
+        var nock = middle - way * (String + above); var full = Quaternion.LookRotation(limb, way) * Base(h) * h.rest; var wrist = nock - way * (Hook * h.hand.lossyScale.x / h.size * bow.size); var from = h.hand.position; Reach(h, Vector3.Lerp(from, wrist, both)); h.hand.rotation = Quaternion.Slerp(h.hand.rotation, full, both); Nock = nock; Off = both > .98f ? Vector3.Distance(h.hand.position, wrist) : 0;
     }
     const float Hook = .085f;          // metres on a hand of size 1, from the wrist to where the string lies in the fingers
 

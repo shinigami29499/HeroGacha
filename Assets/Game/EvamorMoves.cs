@@ -31,7 +31,7 @@ public static class EvamorMoves
         /// <summary>After the last enemy: a hand held out low for her sister, the other on her heart.</summary>
         EvaWon = new() { hip = H(-.01f, .97f), pelvis = 0, turn = 60, chest = -1, twist = 60, lead = P(.40f, -.74f, .22f), leadElbow = P(-.3f, -.6f, -.5f), rear = P(.30f, -.24f, .22f), rearElbow = P(-.6f, -.8f, .4f), leadFoot = P(.12f, 0, -.03f), rearFoot = P(-.12f, 0, .05f), leadKnee = P(.9f, 0, .4f), rearKnee = P(.5f, 0, .9f), open = 1 };
 
-    static readonly Blow
+    public static readonly Blow
         /// <summary>From high behind her down across the enemy.</summary>
         Cut = Sword(150,
             E(H(-.12f, .85f), -4, 62, -6, 86, P(.70f, .02f, .02f), P(0, -1, .1f), P(1, .05f, .2f), P(-.30f, .66f, .36f), P(-1, .3f, .6f), P(-.58f, .74f, .28f), .30f, -.34f, 12),
@@ -86,7 +86,7 @@ public static class EvamorMoves
         /// <summary>After the last enemy: both hands behind her back.</summary>
         MorWon = new() { hip = H(0, .975f), pelvis = -1, turn = 66, chest = -2, twist = 66, lead = P(-.30f, -.76f, -.20f), leadElbow = P(-.2f, -.4f, -1), rear = P(-.44f, -.70f, .04f), rearElbow = P(-.5f, -.3f, 1), leadFoot = P(.08f, 0, -.03f), rearFoot = P(-.10f, 0, .05f), leadKnee = P(.9f, 0, .4f), rearKnee = P(.5f, 0, .9f), leadHeel = 6, open = .6f };
 
-    static readonly Blow
+    public static readonly Blow
         /// <summary>One calm shot: the arm out, the string to her cheek, the hand springs open.</summary>
         Shot = new()
         {

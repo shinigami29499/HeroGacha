@@ -18,13 +18,13 @@ public partial class Hero
     // ---- calls
 
     /// <summary>So long a call lasts, seconds; and so much later her next blow comes, or nobody would see it.</summary>
-    public const float SignTime = .62f, SignHolds = .42f; Blow sign; float signed = -9;
+    public const float SignTime = .62f, SignHolds = .42f; Blow sign; float signed = -9, signFor = SignTime;
     /// <summary>She calls a skill that is no blow: only a look, the skill itself does not wait for it.</summary>
-    void Sign(Blow call) { if (!Armed || !Alive || move != null) return; sign = call; signed = Time.time; next = Mathf.Max(next, SignHolds); }
+    void Sign(Blow call, float seconds = SignTime) { if (!Armed || !Alive || move != null) return; sign = call; signed = Time.time; signFor = seconds; next = Mathf.Max(next, seconds - SignTime + SignHolds); }
     /// <summary>The call over what she does; null: none now.</summary>
     Pose Signing(Pose under)
     {
-        float t = (Time.time - signed) / SignTime; if (sign == null || t >= 1) return null; static float S(float a, float b, float x) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, x));
+        float t = (Time.time - signed) / signFor; if (sign == null || t >= 1) return null; static float S(float a, float b, float x) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, x));
         var arms = t < .30f ? Pose.Mix(under, sign.coil, S(0, .30f, t)) : t < .72f ? Pose.Mix(sign.coil, sign.hit, S(.30f, .52f, t)) : Pose.Mix(sign.hit, under, S(.72f, 1, t)); var p = under.Armed(arms); p.chest = arms.chest; p.twist = arms.twist; return p;
     }
     Pose Signs_ => Signing(Stands_(false));
