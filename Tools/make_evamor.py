@@ -40,12 +40,18 @@ def skirt(a, z, off=0):
     p = top.lerp(Vector((s * .226 * n, .004 - c * (.186 if c > 0 else .204) * n, z)), t ** .94); p.z = z; out = Vector((s, -c, 0)).normalized()
     return p + out * (off + FOLD * min(1, t * 1.4) * math.cos(FOLDS * a) + .004 * t * math.cos(4 * a + 1) + .005 * math.sin(math.pi * min(1, t * .8)))
 
-# ---------------------------------------------------------------- long hair behind them: Eva's to the waist, Mor's to the hips and wider
-HAIRROW = [(1.600, .146), (1.470, .156), (1.350, .182), (1.230, .206), (1.130, .214), (1.050, .222)] if EVA else [(1.600, .146), (1.470, .156), (1.320, .186), (1.170, .214), (1.030, .230), (.900, .226)]
-WIDE_ = (.120, .134, .160, .182, .186, .170) if EVA else (.120, .134, .166, .206, .226, .196)
+def cloth_line(a, z, off=0):
+    """The dress itself: close over the hips for the first third, then it flares to the same hem as skirt(). The bones stay on skirt(), so no move changes (design lead, 29 December 2026)."""
+    t = max(0, min(1.12, (SKTOP - z) / (SKTOP - SKLOW))); loose = t ** .94; close = float(np.interp(t, [0, .06, .12, .18, .25, .34, .48, .65, .80, 1, 1.12], [0, .025, .055, .10, .17, .28, .44, .64, .81, 1, 1.12 ** .94]))
+    top = around(SKTOP, a, .008); far = skirt(a, z, off); s, c = math.sin(a), math.cos(a); n = .94 if not EVA else 1; way = Vector((s * .226 * n, .004 - c * (.186 if c > 0 else .204) * n, z)) - top; way.z = 0; p = far - way * (loose - close); p.z = z; return p
+
+# ---------------------------------------------------------------- long hair behind them: Eva's to the waist, Mor's a hand below it and wider; wide waves in the lower half
+HAIRROW = [(1.600, .146), (1.470, .156), (1.370, .180), (1.270, .200), (1.180, .210), (1.095, .214)] if EVA else [(1.600, .146), (1.470, .156), (1.345, .184), (1.225, .206), (1.115, .220), (1.015, .222)]
+WIDE_ = (.120, .134, .158, .178, .184, .172) if EVA else (.120, .134, .164, .194, .208, .190)
+def curl(t, turn_=0): return math.sin(t * 14 + turn_) * step(.30, .62, t)                 # the same wide wave in every strand; t from the crown (0) to the tip (1)
 def mane(u, v, off=0):
     """The long hair as one mantle; u from her right (0) to her left (1), v from the crown to the tips."""
-    s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, *WIDE_) + off; bow_ = mix(v, .110, .095, .080, .080, .080, .060); wave_ = .016 * math.sin(v * 11 + u * 9) * step(.2, .5, v)
+    s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, *WIDE_) + off; bow_ = mix(v, .110, .095, .080, .080, .080, .060); wave_ = .022 * curl(v, u * 1.6)
     return Vector((wide * math.sin(s * 1.35) / math.sin(1.35) + wave_ * .8, y - bow_ * abs(s) ** 2.2 + off + wave_ * .6, z))
 OVER = .24
 def fall_(u, v, off=0):
