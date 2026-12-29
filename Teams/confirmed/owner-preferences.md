@@ -49,6 +49,12 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 ## Sessions
 
+- **How the coordinator runs the work** (owner, 29 December 2026, "yes" to the coordinator's four changes; they stand over WORKING.md where the two differ):
+  1. See work before starting more: finished work is tested and released before new wishes go to the leads.
+  2. Fewer leads: Fight, Motion with Model, Design and Release stand; VFX, Sound, Interface, UI writer and Story are started only when there is a job.
+  3. Short-lived leads: each starts from its team note, does one batch and ends.
+  4. Wishes go out in batches: one list per round to each lead, not one message per wish. The owner is asked to send them that way when they can.
+
 - **Harder leads run higher** (owner, 29 December 2026: "it is okay for some hard core lead to use higher model and effort", then chose the coordinator's pick): Fight, Motion and Model leads on Opus 5.6, high; the other leads on Sonnet 5.6, medium. This stands over the table in WORKING.md, "Agent budget".
 
 - **Idle leads are ended** (owner, 29 December 2026: "yeah end lead when they idle for a long time. no need to ask. bring them up wheneded"). The coordinator ends the process of a lead idle about 20 minutes, with its work saved and no job running, and wakes it with a message when there is work.

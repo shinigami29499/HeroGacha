@@ -4,6 +4,8 @@ Written by the main session only (the coordinator). Last change: 29 December 202
 
 ## Wrap up (29 December, 23:40): the owner is changing account. Read this first; it is newer than everything below.
 
+**Before starting any lead:** read `Teams/confirmed/owner-preferences.md`, "Sessions": test and release what is ready first, fewer and short-lived leads, wishes in batches.
+
 **Out: 1.29** (build 35), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The push of `main` needs no yes. The download server stays on.
 
 **Nothing below "Ready, not released" is in the game.** No Claude lead of this account can be reached from another: start new ones from these branches and read each one's `Teams/<team>.md`.
