@@ -127,7 +127,7 @@ public partial class Hud
         // Without a loaded fight there is none, and the old dark plate stands there.
         void Ground_()
         {
-            var court = GameObject.Find("Stage/Floor"); var stones = court && court.TryGetComponent(out Renderer lies) && lies.sharedMaterial.HasProperty("_Map") ? lies.sharedMaterial.GetTexture("_Map") : null;
+            var court = GameObject.Find("Stage/Floor"); var stones = court && court.TryGetComponent(out Renderer lies) && lies.sharedMaterial && lies.sharedMaterial.HasProperty("_Map") ? lies.sharedMaterial.GetTexture("_Map") : null;
             if (!stones) { Flat(On(new Vector3(-.1f, 0, .1f), 7.4f, 6.6f), new Color(.30f, .28f, .37f, .75f)).Round(300).Soft(180); return; }
             const float W = 14, H = 12; Flat(On(Vector3.zero, W, H), new Color(.92f, .46f, .18f)); Draw(On(Vector3.zero, W, H), stones, new Rect((10 - W / 2) / 20, (7 - H / 2) / 14, W / 20, H / 14), new Color(.80f, .80f, .85f));
         }

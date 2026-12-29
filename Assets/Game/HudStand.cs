@@ -59,7 +59,7 @@ public partial class Hud
     /// <summary>Every owned hero as a face; a tap puts her on the home screen, a tap beside the board closes it.</summary>
     void Picker()
     {
-        Unsay(); var home_ = (RectTransform)homeMenu.parent; float wide = home_.rect.width; var all = homePick = Whole(home_, "Pick"); var dim = Flat(Whole(all, "Dim"), A(Night, .7f)); OnTap(dim, () => Uncover());
+        Uncover(); Unsay(); var home_ = (RectTransform)homeMenu.parent; float wide = home_.rect.width; var all = homePick = Whole(home_, "Pick"); var dim = Flat(Whole(all, "Dim"), A(Night, .7f)); OnTap(dim, () => Uncover());
         var list = Pickable(); const float Face = 240, Gap = 28, Pad = 48; int across = Mathf.Min(list.Count, 6), rows = (list.Count + across - 1) / across; string title = Said("home.pick");
         float w = Mathf.Max(across * (Face + Gap) - Gap, Wide(title, 40)) + 2 * Pad, h = 130 + rows * (Face + 70 + Gap) - Gap + Pad; var p = At(all, (wide - w) / 2, (PageH - h) / 2, w, h); Flat(p, A(Night, .96f)).Cut(24).raycastTarget = true;
         Word(At(p, 0, 36, w, 60), title, 40, White, TextAnchor.MiddleCenter, true); Flat(At(p, w / 2 - 40, 108, 80, 5), Fire);
