@@ -9,6 +9,12 @@ Checked against `claude/vfx-lead-4` `734479d6` (the code, not the film). "Quick 
 ## Heroes (heading in the notes)
 - Lin, Lielle and Celestia: each now leaves her own trail on quick moves: embers, water drops, or light and petals.
 
+Second line, for `claude/unlock-all` `a38d46b6` (everybody has every built hero):
+
+- Every player now has Lin, Celestia and Lielle. Add them to your team with Choose heroes on the Team page.
+
+With it go three texts in `screens.txt` on this branch: `recruit.title`, `recruit.rule` and `item.tickets.text`. They say that a draw gives shards. **When the new recruiting comes, or `Amounts.Unlocked` is turned off, write them again.**
+
 ## Evamor's element (sent to the Interface lead, 29 December)
 
 The word on the hero page is **Spirit**, from the owner's "world spirit, life and death" (`Teams/confirmed/twins.md`).
