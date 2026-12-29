@@ -14,21 +14,12 @@ Lead: "Hero Gacha · VFX lead · Claude", `local_f29e9944-edd0-4c55-aae5-778284a
 
 - **Task:** owner, 29 December: "Each hero evade should have have own ghost trail effect". Held by `orca_session_id:d9ab7a12-b249-417e-94c5-bbbff2d84f7c`, worktree `.claude/worktrees/vfx-lead-4`.
 - **Built:** `Wakes.cs` has one entry for each look, `Ghosts.cs` lays the images, `Ghost.shader` draws them, `Flake.shader` draws the small things that come off (one mesh, one draw for all heroes). Lin: copies of ember that burn away through round holes, sparks rise. Celestia: still copies of light that get thin, a few petals sink. Lielle: watery copies that sink and break into round drops.
-- **Where:** dodge, fall back, Celestia's jump after the vow (`Ghosts.Jump`: one pose, four images along the way; before, two of three stood on top of each other at the goal), Lielle's dash (her second set of copies, `Fx.Shade`, is gone there). Her ultimate and the dashes of the others keep `Fx.Shade`: they are attacks.
-- **Checked:** compiles; simulator `dodge 0 2 lin` and `mixed` without WRONG, `holy 0 2 mixed` only the old line "no body to judge"; the real shaders in the browser on the heroes' own models. **Not in Unity yet, not on a phone.**
+- **Where:** dodge (Lin, Lielle), Celestia's jump after the vow (`Ghosts.Jump`: one pose, four images along the way; before, two of three stood on top of each other at the goal), Lielle's dash (her second set of copies, `Fx.Shade`, is gone there). Her ultimate and the dashes of the others keep `Fx.Shade`: they are attacks.
+- **Checked** on the state joined with `main` of 1.26.2: compiles; simulator `dodge 0 2 lin` and `mixed`, `lielle 4`, `vow 4`, `linc 0 2 lin` without WRONG, `holy 0 2 mixed` only the old line "no body to judge"; the real shaders in the browser on the heroes' own models. **Not in Unity yet, not on a phone.**
 - **Cost, by the preview:** the trail of a dodge covers 0.65 (Lin) and 0.76 m2s (Lielle) against 0.96 before, because the images go earlier; each point is drawn once, as before. At most as many images as before, one more draw while small things fly. Time on the graphics chip: not measured.
 - **Film and pictures:** `D:\AnimeArt\HeroGacha\work\vfx-evade-trails` (`trails.mp4`, half speed; `trails.jpg`). Celestia is shown on Lin's body without her colours.
-- **Next step:** Unity turn: `film Only evade`, `film lielle,Only evade,Silent Current`, `film healer,evade,Unbroken Vow`; `touch` with the part of the dodge, `lielle` and `celeste`; `measure.sh` "fight" and "crowd" against main. Then READY to the main session.
-- **For Eva, Mor and Nashira:** these entries were tried on Lin's body and work without any other change (`six-looks-close.jpg` in the same folder). Put them before Lin's entry in `Wakes.cs` when the heroes come, with their own `whose`; the design lead judges the colours then.
-
-```
-        new() { name = "eva", whose = h => h.half == Hero.Half.Eva, old = C(.62f, .70f, .84f, .60f), young = C(.96f, .98f, 1, .90f), line = C(.46f, .54f, .74f, .85f), heart = C(1, 1, 1), ends = Ends.Drops, life = .58f, begins = .2f, grain = 4.5f, order = .7f, sway = .03f, waves = 5, rise = .10f,
-            bit = Bit.Star, bits = 3, size = .075f, stays = .6f, wild = .3f, way = new(0, .45f, 0), dark = C(.66f, .76f, .95f), light = C(1, 1, 1) },
-        new() { name = "mor", whose = h => h.half == Hero.Half.Mor, old = C(.07f, .06f, .08f, .62f), young = C(.20f, .17f, .21f, .88f), line = C(.02f, .02f, .03f, .9f), heart = C(.46f, .40f, .44f), ends = Ends.Burn, life = .6f, begins = .15f, grain = 4, order = .5f, sway = .09f, waves = 4, rise = .20f, swell = .03f,
-            bit = Bit.Puff, bits = 3, size = .10f, stays = .6f, wild = .25f, way = new(0, .5f, 0), dark = C(.06f, .05f, .07f), light = C(.30f, .26f, .30f) },
-        new() { name = "nashira", whose = h => h.job == Job.Mage, old = C(.13f, .08f, .30f, .66f), young = C(.38f, .28f, .66f, .88f), line = C(.90f, .80f, 1, .55f), heart = C(.92f, .86f, 1), ends = Ends.Fade, life = .6f, begins = .2f, order = -.8f, rise = .04f,
-            bit = Bit.Star, bits = 4, size = .06f, stays = .7f, wild = .22f, way = new(0, .12f, 0), dark = C(.52f, .40f, .85f), light = C(1, .97f, .86f) },
-```
+- **Next step:** Unity turn: `film Only evade`, `film lielle,Only evade,Silent Current`, `film healer,Unbroken Vow`; `touch` with the part of the dodge, `lielle` and `celeste`; `measure.sh` "fight" and "crowd" against main. Then READY to the main session.
+- **Only real moves** (owner, 29 December: "For hero with no dash (yet) then dont make one :))"): a trail belongs to a move the hero has. Nothing is kept ready for Eva, Mor and Nashira; each gets an entry in `Wakes.cs` when she is in the game with such a move. Ranged classes have no dodge (`Design/STATS.md`), so Celestia's only evade is the jump after the vow. No hero of today uses the fall back (`Hero.Roll`, ranger); it is as it was.
 
 ## Where VFX stands (29 December 2026, 06:15)
 
