@@ -8,7 +8,11 @@ Copilot session `254d181f-aa3b-4eda-b446-1dff774e2cc3` took the coordinator seat
 
 The Interface lead owns the first Unity turn. The Design lead reported resizing five hero card textures through their `.meta` files and asked Interface not to edit those files; Interface was told to check the next build's `contents.txt`. The Model lead owns Lin's model turn. A new task starts when a lead frees up, within the plan's three-lead limit.
 
-The silent watch runs, with 4.4 GB of free memory. Copilot credit is not readable by the watch. No phone or Windows testing has been done yet.
+The owner asked to start all leads and use Copilot Fusion High. Use Auto with Fusion High (`hydrafusion`) for new Copilot leads. The three running leads started before that request; their model settings were not changed.
+
+The silent watch runs, but cannot read Copilot credit. A live Windows check showed 0.94 GB RAM free, below the 3 GB floor. Interface, Design and Model were told to continue with lightweight work and not start heavy jobs. Design's texture change is saved at `80400d3b`; the APK size and appearance are not verified. No phone or Windows testing has been reported.
+
+Bring up the other leads as memory allows. The UI writer checks Evamor's final text and prepares patch notes. Release takes the tested build and notes, with more than 6 GB free before building. Fight checks Evamor's rules and timing, Motion checks the cloth and reactions, and Sound checks the cues and music; they use the Interface evidence first rather than opening another editor. VFX takes the next separate Unity turn for graphics levels, then Evamor's effects. Story checks the talk and Evamor voice lines once a playable build is available; Chapter 1 remains the owner's to draft.
 
 **Out: 1.28** (build 34), the download address answers it. In it: every page redrawn for the phone, Heroes and Team as one page, one Back place, Lin's first fight alone, story mode in the order of time, the camera showing both teams, music, surroundings and clearer sounds, sharper hero pictures. APK 139 MB, to be installed whole; **the release after it is the first small update.** Not tried on a phone or on Windows. The download server runs; leave it on.
 
