@@ -109,10 +109,10 @@ public static class Setup
         }
     }
 
-    /// <summary>What hangs on Isveig (Dangle) and the long chains of her throws (ChainLinks). The link lies beside the body as a file of its own.</summary>
+    /// <summary>What hangs on Isveig and Severine (Dangle) and the long chains of Isveig's throws (ChainLinks). The link lies beside the body as a file of its own.</summary>
     static void Fetter(GameObject go, string from, string name)
     {
-        if (!go.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Drake_0")) return; go.AddComponent<Dangle>(); string file = from + "/Link.fbx"; if (!File.Exists(file)) return;
+        if (!go.GetComponentsInChildren<Transform>(true).Any(t => t.name is "Drake_0" or "Thigh_ribbon_0")) return; go.AddComponent<Dangle>(); string file = from + "/Link.fbx"; if (!File.Exists(file)) return;
         if (AssetImporter.GetAtPath(file) is ModelImporter { isReadable: false } m) { m.isReadable = true; m.SaveAndReimport(); }
         var shape = AssetDatabase.LoadAssetAtPath<GameObject>(file)?.GetComponentInChildren<MeshFilter>(); if (!shape) { Debug.LogError($"{name}: no mesh in {file}"); return; }
         var o = new GameObject("Chains") { layer = go.layer }; o.transform.SetParent(go.transform, false); o.AddComponent<MeshFilter>(); var r = o.AddComponent<MeshRenderer>(); r.enabled = false;

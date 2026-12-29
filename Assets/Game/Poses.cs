@@ -16,6 +16,8 @@ public class Pose
     public Vector3 staff = new(.05f, 1, .02f); public float both, above, lying, hold;
     // Lielle only (LielleMoves.cs, RapierHand.cs): how much her blade points where "staff" says; 0: it follows her forearm.
     public float aim;
+    // Severine only (SeverineMoves.cs, RapierHand.cs), who also uses staff and aim, "both" for the left fist on the grip and "hold" for the left hand on the scabbard: how far the blade is in the scabbard; up to .3 it only finds the mouth, 1: to the guard.
+    public float sheath;
     // Evamor only (EvamorMoves.cs, SpiritHand.cs), who also uses staff and aim for her blade and the upper limb of her bow, and both and above for the hand at the string: where the open leading hand looks with its palm, and how much that counts.
     public Vector3 palm = new(1, 0, 0); public float ward;
     // Isveig only (IsveigMoves.cs, AxeHands.cs): where the heads of her two axes point, that of the leading hand and that of the other; the length says how much that counts, 0: the axe is only carried.
@@ -25,14 +27,14 @@ public class Pose
     public Pose Flipped()
     {
         static Vector3 N(Vector3 v) => new(v.x, v.y, -v.z);
-        return new Pose { hip = hip, pelvis = pelvis, turn = -turn, chest = chest, twist = -twist, roll = -roll, lead = N(rear), rear = N(lead), leadElbow = N(rearElbow), rearElbow = N(leadElbow), leadFoot = N(rearFoot), rearFoot = N(leadFoot), leadKnee = N(rearKnee), rearKnee = N(leadKnee), leadHeel = rearHeel, rearHeel = leadHeel, leadFree = rearFree, rearFree = leadFree, open = open, staff = N(staff), both = both, above = above, lying = lying, hold = hold, aim = aim, palm = N(palm), ward = ward, leadAxe = N(rearAxe), rearAxe = N(leadAxe) };
+        return new Pose { hip = hip, pelvis = pelvis, turn = -turn, chest = chest, twist = -twist, roll = -roll, lead = N(rear), rear = N(lead), leadElbow = N(rearElbow), rearElbow = N(leadElbow), leadFoot = N(rearFoot), rearFoot = N(leadFoot), leadKnee = N(rearKnee), rearKnee = N(leadKnee), leadHeel = rearHeel, rearHeel = leadHeel, leadFree = rearFree, rearFree = leadFree, open = open, staff = N(staff), both = both, above = above, lying = lying, hold = hold, aim = aim, sheath = sheath, palm = N(palm), ward = ward, leadAxe = N(rearAxe), rearAxe = N(leadAxe) };
     }
 
     /// <summary>The same picture with the arms exchanged: whoever holds a blade in one hand keeps it there, and where it was, when the body is mirrored.</summary>
     public Pose Crossed() { var p = Mix(this, this, 0); (p.lead, p.rear, p.leadElbow, p.rearElbow, p.leadAxe, p.rearAxe) = (rear, lead, rearElbow, leadElbow, rearAxe, leadAxe); return p; }
 
     /// <summary>These legs with the arms of another pose, and what they hold.</summary>
-    public Pose Armed(Pose arms) { var p = Mix(this, this, 0); p.lead = arms.lead; p.rear = arms.rear; p.leadElbow = arms.leadElbow; p.rearElbow = arms.rearElbow; p.staff = arms.staff; p.aim = arms.aim; p.palm = arms.palm; p.ward = arms.ward; p.both = arms.both; p.above = arms.above; p.open = arms.open; p.leadAxe = arms.leadAxe; p.rearAxe = arms.rearAxe; return p; }
+    public Pose Armed(Pose arms) { var p = Mix(this, this, 0); p.lead = arms.lead; p.rear = arms.rear; p.leadElbow = arms.leadElbow; p.rearElbow = arms.rearElbow; p.staff = arms.staff; p.aim = arms.aim; p.palm = arms.palm; p.ward = arms.ward; p.both = arms.both; p.above = arms.above; p.sheath = arms.sheath; p.open = arms.open; p.leadAxe = arms.leadAxe; p.rearAxe = arms.rearAxe; return p; }
 
     /// <summary>A mixture; t over 1 goes past the second pose.</summary>
     public static Pose Mix(Pose a, Pose b, float t) => Mix(a, b, t, new Pose());
@@ -47,7 +49,7 @@ public class Pose
         into.leadFoot = V(a.leadFoot, b.leadFoot); into.rearFoot = V(a.rearFoot, b.rearFoot); into.leadKnee = V(a.leadKnee, b.leadKnee); into.rearKnee = V(a.rearKnee, b.rearKnee);
         into.leadHeel = F(a.leadHeel, b.leadHeel); into.rearHeel = F(a.rearHeel, b.rearHeel); into.leadFree = Mathf.Clamp01(F(a.leadFree, b.leadFree)); into.rearFree = Mathf.Clamp01(F(a.rearFree, b.rearFree)); into.open = Mathf.Clamp01(F(a.open, b.open));
         float shown = a.aim * (1 - t) + b.aim * t; into.staff = a.aim <= 0 && b.aim <= 0 || shown <= 0 ? V(a.staff, b.staff) : t > 1 || a.aim == b.aim ? V(a.staff, b.staff) : a.staff * (a.aim * (1 - t) / shown) + b.staff * (b.aim * t / shown); into.aim = Mathf.Clamp01(shown);          // a pose that says nothing about the blade has no say in where it points
-        into.both = Mathf.Clamp01(F(a.both, b.both)); into.above = F(a.above, b.above); into.lying = Mathf.Clamp01(F(a.lying, b.lying)); into.hold = Mathf.Clamp01(F(a.hold, b.hold)); into.palm = V(a.palm, b.palm); into.ward = Mathf.Clamp01(F(a.ward, b.ward)); into.leadAxe = V(a.leadAxe, b.leadAxe); into.rearAxe = V(a.rearAxe, b.rearAxe);
+        into.both = Mathf.Clamp01(F(a.both, b.both)); into.above = F(a.above, b.above); into.lying = Mathf.Clamp01(F(a.lying, b.lying)); into.hold = Mathf.Clamp01(F(a.hold, b.hold)); into.sheath = Mathf.Clamp01(F(a.sheath, b.sheath)); into.palm = V(a.palm, b.palm); into.ward = Mathf.Clamp01(F(a.ward, b.ward)); into.leadAxe = V(a.leadAxe, b.leadAxe); into.rearAxe = V(a.rearAxe, b.rearAxe);
         return into;
     }
 }
@@ -328,7 +330,7 @@ public class Poser
         Size(false);
     }
 
-    /// <summary>The rapier in her right hand; null: none.</summary>
+    /// <summary>The rapier or katana in her right hand; null: none.</summary>
     public readonly RapierHand Blade;
     /// <summary>The weapons of Eva or Mor; null: none.</summary>
     public readonly SpiritHand Spirit;

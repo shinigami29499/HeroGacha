@@ -6,6 +6,7 @@
 <Compile Include="$(Out)/SwayD.cs"/>
 <Compile Include="$(Src)/AxeHands.cs"/>
 <Compile Include="$(Src)/Boons.cs"/>
+<Compile Include="$(Src)/BladeFighter.cs"/>
 <Compile Include="$(Src)/Builds.cs"/>
 <Compile Include="$(Src)/Chill.cs"/>
 <Compile Include="$(Src)/CourtView.cs"/>
@@ -27,6 +28,7 @@
 <Compile Include="$(Src)/ProgressDraws.cs"/>
 <Compile Include="$(Src)/ProgressTeams.cs"/>
 <Compile Include="$(Src)/RapierHand.cs"/>
+<Compile Include="$(Src)/SeverineMoves.cs"/>
 <Compile Include="$(Src)/SpiritArms.cs"/>
 <Compile Include="$(Src)/SpiritArt.cs"/>
 <Compile Include="$(Src)/SpiritForms.cs"/>
@@ -68,6 +70,7 @@
 <Compile Include="Guard.cs"/>
 <Compile Include="Hair.cs"/>
 <Compile Include="Held.cs"/>
+<Compile Include="Katana.cs"/>
 <Compile Include="Leapm.cs"/>
 <Compile Include="Legs.cs"/>
 <Compile Include="Lielle.cs"/>

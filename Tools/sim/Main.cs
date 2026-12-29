@@ -54,6 +54,7 @@ public static partial class Sim{
   if(a[0]=="cape"){Cape_(a);return;}
   if(a[0]=="coat"){Coat_(a);return;}
   if(a[0]=="axes"){Axes_(a);return;}
+  if(a[0]=="katana"){Katana_(a);return;}
   if(a[0]=="skirt"){Skirt_(a);return;}
   if(a[0]=="sleeve"){Sleeve_(a);return;}
   if(a[0]=="draw"){Draw_(a);return;}

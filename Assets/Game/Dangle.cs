@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>What hangs on Isveig and has weight of its own: the dragon tail (Drake_*), the chains behind her axes (Chain_L_*, Chain_R_*) and the crystal at her hip (Charm_*). Hair and cloth have Sway.cs and Cloth.cs.
+/// <summary>What hangs on Isveig and Severine and has weight of its own: the dragon tail (Drake_*), the chains behind the axes (Chain_L_*, Chain_R_*) and the crystal at the hip of Isveig (Charm_*); the chain with the cross at the end of the katana (Charm_* too) and the strap at the right thigh of Severine (Thigh_ribbon_*). Hair and cloth have Sway.cs and Cloth.cs.
 /// The tail is a limb and no rope: thick and slow, it holds up its own curve, trails a little behind every turn and swings past before it settles; it stays off her legs and above the floor and lies down when she lies. A chain only falls.</summary>
 [DefaultExecutionOrder(205)]          // after the pose, the axes and the hair, before the cloth
 public class Dangle : MonoBehaviour
@@ -11,7 +11,7 @@ public class Dangle : MonoBehaviour
 
     class Strand
     {
-        public bool tail; public int axe = -1;          // axe: the chain behind the left (0) or right (1) one
+        public bool tail, free, near; public int axe = -1;          // axe: the chain behind the left (0) or right (1) one; free: a chain that swings with a blade; near: lies on the leg
         public Transform[] bone; public Quaternion[] rest; public Vector3[] axis; public float[] length, hold, thick; public Vector3[] now, last;          // hold: how strongly a piece goes back to its shape, per second
         public float drag, bend, falls, goes;          // bend: most a piece may turn away from the one before it, radians; falls: metres a second squared; goes: how much of the way of the body it goes along at once
     }
@@ -26,16 +26,16 @@ public class Dangle : MonoBehaviour
         if (begun) return; begun = true; axes = hands; fighter = GetComponent<Fighter>(); hips = body.GetBoneTransform(HumanBodyBones.Hips); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         for (int i = 0; i < 2; i++) { leg[i, 0] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg); leg[i, 1] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg); leg[i, 2] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); }
         var by = new Dictionary<string, Transform>(); foreach (var t in bones) by[t.name] = t;
-        Grow("Drake", 9); Grow("Chain_L", 6); Grow("Chain_R", 6); Grow("Charm", 2); before = Stands(transform); trunk = Stands(hips); faced = Facing;
+        bool sword = by.ContainsKey("Katana"); Grow("Drake", 9); Grow("Chain_L", 6); Grow("Chain_R", 6); Grow("Charm", sword ? 4 : 2); Grow("Thigh_ribbon", 3); before = Stands(transform); trunk = Stands(hips); faced = Facing;
         void Grow(string name, int n)
         {
-            if (!by.ContainsKey(name + "_0")) return; var s = new Strand { tail = name == "Drake", axe = name == "Chain_L" ? 0 : name == "Chain_R" ? 1 : -1, bone = new Transform[n], rest = new Quaternion[n], axis = new Vector3[n], length = new float[n], hold = new float[n], thick = new float[n], now = new Vector3[n], last = new Vector3[n] };
+            if (!by.ContainsKey(name + "_0")) return; var s = new Strand { tail = name == "Drake", axe = name == "Chain_L" ? 0 : name == "Chain_R" ? 1 : -1, free = sword && name == "Charm", near = name == "Thigh_ribbon", bone = new Transform[n], rest = new Quaternion[n], axis = new Vector3[n], length = new float[n], hold = new float[n], thick = new float[n], now = new Vector3[n], last = new Vector3[n] };
             for (int i = 0; i < n; i++)
             {
                 var b = s.bone[i] = by[$"{name}_{i}"]; var tip = by.TryGetValue(i + 1 < n ? $"{name}_{i + 1}" : name + "_end", out var end) ? end.localPosition : b.localPosition; s.rest[i] = b.localRotation; s.axis[i] = tip.normalized; s.length[i] = tip.magnitude;
-                float t = i / (float)(n - 1); s.hold[i] = s.tail ? Mathf.Lerp(26, 5.5f, Mathf.Sqrt(t)) : s.axe >= 0 ? 0 : 3; s.thick[i] = s.tail ? Thick[i] : .012f; s.now[i] = s.last[i] = b.TransformPoint(tip);
+                float t = i / (float)(n - 1); s.hold[i] = s.tail ? Mathf.Lerp(26, 5.5f, Mathf.Sqrt(t)) : s.axe >= 0 || s.free ? 0 : 3; s.thick[i] = s.tail ? Thick[i] : .012f; s.now[i] = s.last[i] = b.TransformPoint(tip);
             }
-            (s.drag, s.bend, s.falls, s.goes) = s.tail ? (2.4f, .42f, 1.6f, .72f) : s.axe >= 0 ? (1.6f, 1.25f, 9.8f, .80f) : (2.2f, .9f, 9.8f, .85f); all.Add(s);
+            (s.drag, s.bend, s.falls, s.goes) = s.tail ? (2.4f, .42f, 1.6f, .72f) : s.axe >= 0 || s.free ? (1.6f, 1.25f, 9.8f, .80f) : (2.2f, .9f, 9.8f, .85f); all.Add(s);
         }
     }
 
@@ -67,9 +67,9 @@ public class Dangle : MonoBehaviour
                     var next = p + go * keep + Vector3.down * ((s.falls + 8 * soft) * h * h); if (s.tail && soft < 1) next += turn * Vector3.right * (Mathf.Sin((Own < 0 ? Time.time : Time.unscaledTime) * 1.5f - i * .5f) * .5f * (1 - soft) * i / n * h * h * 8);
                     var free = next; next = Vector3.Lerp(next, root + want * long_, 1 - Mathf.Exp(-s.hold[i] * (1 - .93f * soft) * h)); free = Vector3.Lerp(free, next, .30f);          // a part of the way back becomes speed: it swings past and settles
                     if (taut) next = free = Vector3.Lerp(next, root + (home - root).normalized * long_, .94f);          // on the way out the chain is pulled straight
-                    else if (s.axe < 0 || i > 0) Off(ref next, wide, s.axe >= 0 ? 0 : s.tail ? .02f : .035f);
+                    else if (s.axe < 0 || i > 0) Off(ref next, wide, s.axe >= 0 || s.free || s.near ? 0 : s.tail ? .02f : .035f);
                     if (next.y < floor + wide + .004f) { next.y = floor + wide + .004f; var stays = (p - next) * .5f; stays.y = 0; next += stays; }
-                    var line = (next - root).normalized; if (line.sqrMagnitude < .5f) line = want; var from = s.tail ? want : i == 0 ? line : over; float most = s.bend + (s.tail ? .5f * soft : 0); if (Vector3.Angle(from, line) > most * Mathf.Rad2Deg) line = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(from, line), most * Mathf.Rad2Deg) * from;
+                    var line = (next - root).normalized; if (line.sqrMagnitude < .5f) line = want; var from = s.tail || s.near && i == 0 ? want : i == 0 ? line : over; float most = s.bend + (s.tail ? .5f * soft : 0); if (Vector3.Angle(from, line) > most * Mathf.Rad2Deg) line = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(from, line), most * Mathf.Rad2Deg) * from;
                     var stood = root + line * long_; if (s.tail && i > 0) for (int k = 0; k < 3; k++) { Off(ref stood, wide, .01f); line = (stood - root).normalized; stood = root + line * long_; }          // a leg that kicks back pushes the tail further than it bends by itself
                     if (stood.y < floor + wide) { var flat = line; flat.y = 0; flat = flat.sqrMagnitude > 1e-4f ? flat.normalized : -Facing; float y = Mathf.Clamp((floor + wide - root.y) / long_, -1, .95f); line = flat * Mathf.Sqrt(1 - y * y) + Vector3.up * y; stood = root + line * long_; }          // the floor has the last word
                     s.last[i] = p + (next - free) + (stood - next); s.now[i] = stood; over = line; turn = Quaternion.FromToRotation(want, line) * turn; root = stood;

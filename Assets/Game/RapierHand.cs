@@ -1,13 +1,16 @@
 using UnityEngine;
 
-/// <summary>A rapier in the closed right hand (Lielle). The model brings the blade on a bone of that hand, across the open palm; here the fingers close round the grip, the blade turns in the fist and the wrist bends the rest, so that it points where the pose asks.
-/// It stays in the right hand whichever way she faces. Poser calls Lay after every pose, Fighter calls Keep when the whole body is done. A pose that says nothing about the blade (aim 0) lets it follow the forearm.</summary>
+/// <summary>A blade in the closed right hand: the rapier of Lielle or the katana of Severine. The model brings the blade on a bone of that hand, across the open palm; here the fingers close round the grip, the blade turns in the fist and the wrist bends the rest, so that it points where the pose asks.
+/// It stays in the right hand whichever way she faces. Poser calls Lay after every pose, Fighter calls Keep when the whole body is done. A pose that says nothing about the blade (aim 0) lets it follow the forearm.
+/// The katana can do more: the left fist takes the end of the grip (both), the left hand rests on the scabbard (hold), and the blade slides into the scabbard (sheath).</summary>
 public class RapierHand
 {
     /// <summary>Seconds this picture takes for a body that is shown outside the fight (Exhibit.cs); below 0: the time of the game.</summary>
     public float Step = -1; float Dt => Step < 0 ? Time.deltaTime : Step;
     /// <summary>Metres from the middle of the fist to the point, on the body in the fight.</summary>
-    public const float Blade = .92f;
+    public readonly float Blade;
+    /// <summary>It is the katana of Severine.</summary>
+    public readonly bool Katana;
     const float Fist = 35, Back = -20;          // degrees the blade turns in the fist: from across the palm towards the fingers, and the other way
     const float Down = 45, Up = 35;             // degrees the wrist bends sideways: towards the little finger, towards the thumb
     const float Carried = 28;                   // a blade that is only carried lies so far from across the palm towards the fingers
@@ -25,13 +28,13 @@ public class RapierHand
     const float Calm = 1700, Swift = 3600;          // degrees a second the blade turns at most, carried and in a blow
 
     /// <summary>The bone of the blade; null: this body has none.</summary>
-    public static Transform Find(Animator body) { foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name == "Rapier") return t; return null; }
+    public static Transform Find(Animator body) { foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name is "Rapier" or "Katana") return t; return null; }
 
     /// <summary>To be made while the body still stands in its rest pose.</summary>
     public RapierHand(Animator body, Transform blade)
     {
-        this.body = body; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
-        upper = B(HumanBodyBones.RightUpperArm); lower = B(HumanBodyBones.RightLowerArm); hand = B(HumanBodyBones.RightHand); handRest = back * hand.rotation; bladeRest = back * blade.rotation; size0 = hand.lossyScale.x;
+        Katana = blade.name == "Katana"; Blade = Katana ? .865f : .92f; this.body = body; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
+        upper = B(HumanBodyBones.RightUpperArm); lower = B(HumanBodyBones.RightLowerArm); hand = B(HumanBodyBones.RightHand); handRest = back * hand.rotation; bladeRest = back * blade.rotation; gripAt = back * (blade.position - hand.position); if (Katana) { bladeRest = Quaternion.AngleAxis(90, Vector3.forward) * bladeRest; foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name == "Scabbard") { scabbard = t; sheathRest = Quaternion.Inverse(t.rotation) * root.rotation; } } size0 = hand.lossyScale.x;
         for (int k = 0; k < 15; k++) if (B(HumanBodyBones.RightThumbProximal + k) is { } t && t) { finger[k] = t; fingerRest[k] = back * t.rotation; }
         upperL = B(HumanBodyBones.LeftUpperArm); lowerL = B(HumanBodyBones.LeftLowerArm); handL = B(HumanBodyBones.LeftHand); handRestL = back * handL.rotation; for (int k = 0; k < 15; k++) if (B(HumanBodyBones.LeftThumbProximal + k) is { } t && t) { fingerL[k] = t; fingerRestL[k] = back * t.rotation; }
         hips = B(HumanBodyBones.Hips); chest = B(HumanBodyBones.UpperChest); neck = B(HumanBodyBones.Neck); head = B(HumanBodyBones.Head); headRest = back * head.rotation;
@@ -50,7 +53,7 @@ public class RapierHand
     /// <summary>The hand after the arm has been posed. ahead, near: how the pose counts (x, z).</summary>
     public void Lay(Pose p, Vector3 ahead, Vector3 near, float share)
     {
-        if (share <= 0) return; laid = Time.frameCount; hush = p.hold * share; var carried = Sunk(Carry()); var asked = ahead * p.staff.x + Vector3.up * p.staff.y + near * p.staff.z;
+        if (share <= 0) return; if (Katana && dropped <= 0) blade.localPosition = gripRest; laid = Time.frameCount; if (Katana) { both = p.both * share; rests = p.hold * share; sheath = p.sheath * share; } else hush = p.hold * share; var carried = Sunk(Carry()); var asked = ahead * p.staff.x + Vector3.up * p.staff.y + near * p.staff.z;
         way = p.aim <= 0 || asked.sqrMagnitude < 1e-6f ? carried : Between(carried, asked.normalized, p.aim); if (Struck < Time.frameCount - 1) way = OffBody(way); way = Eased(way); Turn(way, share); Close(share); whole = share >= 1;
     }
 
@@ -79,10 +82,58 @@ public class RapierHand
     /// <summary>After everything else that moves the body in a picture: the hand is closed also when a recording has moved it, and the point stays above the floor.</summary>
     public void Keep()
     {
-        if (laid != Time.frameCount) { way = Eased(OffBody(Sunk(Carry()))); Turn(way, 1); Close(1); hush = 0; }
+        if (Katana && dropped <= 0) blade.localPosition = gripRest;          // out of the scabbard it is where the hand has it
+        if (laid != Time.frameCount) { way = Eased(OffBody(Sunk(Carry()))); Turn(way, 1); Close(1); hush = 0; both = Fades(both); rests = Fades(rests); sheath = Fades(sheath); }
         else if (!whole) { Turn(way, 1); Close(1); }          // half a pose over a recording is still a whole grip
         var now = Way; if (blade.position.y + now.y * Blade < root.position.y + Clear) Turn(now, 1);
-        if (hush > 0) Lips(Mathf.SmoothStep(0, 1, hush)); Drop();
+        if (hush > 0) Lips(Mathf.SmoothStep(0, 1, hush)); if (Katana && !(fighter && !fighter.Alive)) { if (sheath > 0) Sheathe(sheath); Second(); } Drop();
+    }
+
+    // ---- the katana: scabbard and second hand
+
+    readonly Transform scabbard; readonly Quaternion sheathRest; readonly Vector3 gripAt; float both, rests, sheath;          // sheathRest: from the axes of the standing body to those of the scabbard; gripAt: from the wrist to the middle of the grip, in the open hand
+    float Fades(float x) => Mathf.MoveTowards(x, 0, Dt * 9);          // a blow that breaks a pose off does not tear the hand away in one picture
+    // Measured on her model, in the axes of the standing body: the line from the mouth of the scabbard to its end, the side its curve bulges to, and the way the blade points in it.
+    static readonly Vector3 Runs = new Vector3(-.181f, -.356f, -.917f).normalized, Bulges = new Vector3(.113f, -.935f, .337f).normalized, Points = Quaternion.AngleAxis(5, Vector3.Cross(Runs, Bulges)) * Runs;
+    const float Guard = .085f, Slides = .60f, Aligned = .30f, Behind = .10f, Rests = .05f;          // metres: from the middle of the fist to the guard; how far the grip goes on the way in; up to this share the blade only finds the mouth; the second fist behind the first; the free hand behind the mouth
+    float Big => root.lossyScale.x;
+
+    /// <summary>How deep the blade is in the scabbard, for the checks: 0 not at all, 1 to the guard; metres between the grip and where it then belongs.</summary>
+    public float Sheathed => sheath; public Vector3 Mouth => scabbard ? scabbard.position : root.position; public Vector3 Lies => scabbard ? scabbard.rotation * (sheathRest * Runs) : Vector3.down;
+    /// <summary>For the checks: metres between the middle of the left palm and the place it should hold; below 0: it holds nothing.</summary>
+    public float Slips { get; private set; } = -1;
+
+    /// <summary>Up to a third the point finds the mouth, then the blade goes in along it. The hand goes with the grip.</summary>
+    void Sheathe(float much)
+    {
+        if (!scabbard) return; float near = Mathf.SmoothStep(0, 1, much / Aligned), rest = 1 - Mathf.Clamp01((much - Aligned) / (1 - Aligned)); var turn = scabbard.rotation * sheathRest; Vector3 along = turn * Points, line = turn * Runs, edge = turn * Bulges; float size = hand.lossyScale.x / size0;
+        var goal = scabbard.position - line * ((Guard * size + rest * Slides) * Big); var into = Vector3.Slerp(Way, along, near); var held = blade.position; var place = Vector3.Lerp(held, goal, near);
+        for (int k = 0; k < 3; k++) { Reach(upper, lower, hand, hand.position + (place - blade.position), Vector3.down * .7f - Chest * .5f + Right_ * .6f); Turn(into, 1); }
+        Close(1); var fits = Quaternion.LookRotation(along, edge) * Quaternion.Inverse(Quaternion.LookRotation(Vector3.forward, Vector3.right)) * bladeRest;
+        blade.SetPositionAndRotation(Vector3.Lerp(blade.position, place, near), Quaternion.Slerp(blade.rotation, fits, near)); way = Way; now_ = Quaternion.Inverse(root.rotation) * way;
+    }
+    Vector3 Chest => Vector3.Cross(upper.position - upperL.position, Vector3.up).normalized; Vector3 Right_ => (upper.position - upperL.position).normalized;
+
+    /// <summary>The left hand: on the end of the grip, or on the scabbard just behind its mouth.</summary>
+    void Second()
+    {
+        Slips = -1; if (both <= 0 && rests <= 0) return; float size = hand.lossyScale.x / size0; if (rests > 0 && scabbard) Grasp(scabbard.position + Lies * (Rests * Big), -Lies, Mathf.SmoothStep(0, 1, rests));
+        if (both > 0) Grasp(blade.position - Way * (Behind * size * Big), Way, Mathf.SmoothStep(0, 1, both));
+    }
+
+    /// <summary>The left fist round something at this place that runs this way, the thumb ahead. What the fist cannot turn the wrist bends.</summary>
+    void Grasp(Vector3 at, Vector3 along, float much)
+    {
+        float size = handL.lossyScale.x / size0; var palm = new Vector3(-gripAt.x, gripAt.y, gripAt.z) * size; var from = handL.position; var free = handL.rotation; var turn = Quaternion.identity; var wrist = from; var back = Quaternion.Inverse(Quaternion.LookRotation(Vector3.forward, Vector3.left));
+        for (int k = 0; k < 3; k++)
+        {
+            var fore = (k == 0 ? at - lowerL.position : handL.position - lowerL.position).normalized; var across = Vector3.ProjectOnPlane(along, fore); across = across.sqrMagnitude > 1e-4f ? across.normalized : Vector3.up; float off = Vector3.Angle(along, across);
+            var thumb = off < .5f ? along : Vector3.Slerp(along, across, Mathf.Min(1, (Vector3.Dot(along, fore) > 0 ? Fist : -Back) / off)); var fingers = Vector3.ProjectOnPlane(fore, thumb).normalized;
+            turn = Quaternion.LookRotation(thumb, fingers) * back; wrist = at - turn * palm; Reach(upperL, lowerL, handL, wrist, Vector3.down - Right_ * .55f + Chest * .1f);
+        }
+        Reach(upperL, lowerL, handL, Vector3.Lerp(from, wrist, much), Vector3.down - Right_ * .55f + Chest * .1f); var full = turn * handRestL; handL.rotation = Quaternion.Slerp(free, full, much); if (much >= 1) Slips = (handL.position + turn * palm - at).magnitude;
+        var stands = handL.rotation * Quaternion.Inverse(handRestL); var bent = Quaternion.identity;
+        for (int k = 0; k < 15; k++) { var c = Closed[k < 3 ? k : 3 + k % 3]; c = new Quaternion(c.x, -c.y, -c.z, c.w); bent = k % 3 == 0 ? c : bent * c; if (fingerL[k]) fingerL[k].rotation = Quaternion.Slerp(fingerL[k].rotation, stands * bent * fingerRestL[k], much); }
     }
 
     /// <summary>Somebody who has fallen lets go: the blade drops out of the opening hand and lies flat on the floor beside her, pointing past her head: along her body it is seen to lie, across it our slanted view would show it standing. Whoever is only knocked down keeps it.</summary>
@@ -110,15 +161,16 @@ public class RapierHand
     {
         var face = head.rotation * Quaternion.Inverse(root.rotation * headRest) * root.rotation; Vector3 up = face * Vector3.up, ahead = face * Vector3.forward, left = face * Vector3.left; float size = head.lossyScale.y;
         var mouth = head.position + (up * MouthUp + ahead * MouthOut) * size; var free = handL.rotation; var points = (up * .92f + (-left) * .30f + ahead * .10f).normalized; var palm = Vector3.ProjectOnPlane(-ahead - left * .5f, points).normalized;          // slanting inwards, the palm to her
-        var full = Quaternion.LookRotation(palm, points) * Quaternion.Inverse(Quaternion.LookRotation(Vector3.down, Vector3.left)); var goal = mouth - points * Finger; Reach(Vector3.Lerp(handL.position, goal, much)); handL.rotation = Quaternion.Slerp(free, full * handRestL, much);
+        var full = Quaternion.LookRotation(palm, points) * Quaternion.Inverse(Quaternion.LookRotation(Vector3.down, Vector3.left)); var goal = mouth - points * Finger; Reach(upperL, lowerL, handL, Vector3.Lerp(handL.position, goal, much), Vector3.down + root.forward * .25f); handL.rotation = Quaternion.Slerp(free, full * handRestL, much);
         var stands = handL.rotation * Quaternion.Inverse(handRestL); var turn = Quaternion.identity;
         for (int k = 0; k < 15; k++) { var c = k is >= 3 and < 6 ? Quaternion.identity : Closed[k < 3 ? k : 3 + k % 3]; c = new Quaternion(c.x, -c.y, -c.z, c.w); turn = k % 3 == 0 ? c : turn * c; if (fingerL[k]) fingerL[k].rotation = Quaternion.Slerp(fingerL[k].rotation, stands * turn * fingerRestL[k], much); }
     }
     const float MouthUp = .008f, MouthOut = .115f, Finger = .125f;          // metres on a head and hand of size 1: from the head bone up and ahead to just before her lips; from the wrist to the last joint of the first finger
-    void Reach(Vector3 goal)
+    /// <summary>The arm brings its wrist here; aside: where the elbow points.</summary>
+    static void Reach(Transform a, Transform b, Transform c, Vector3 goal, Vector3 aside)
     {
-        Transform a = upperL, b = lowerL, c = handL; float x = Vector3.Distance(a.position, b.position), y = Vector3.Distance(b.position, c.position); var to = goal - a.position; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(x - y) + .02f, (x + y) * .998f); to.Normalize();
-        var hint = Vector3.ProjectOnPlane(Vector3.down + root.forward * .25f, to).normalized; float k = Mathf.Clamp((x * x + d * d - y * y) / (2 * x * d), -1, 1); var joint = to * (k * x) + hint * (Mathf.Sqrt(1 - k * k) * x);
+        float x = Vector3.Distance(a.position, b.position), y = Vector3.Distance(b.position, c.position); var to = goal - a.position; float d = Mathf.Clamp(to.magnitude, Mathf.Abs(x - y) + .02f, (x + y) * .998f); to.Normalize();
+        var hint = Vector3.ProjectOnPlane(aside, to).normalized; float k = Mathf.Clamp((x * x + d * d - y * y) / (2 * x * d), -1, 1); var joint = to * (k * x) + hint * (Mathf.Sqrt(1 - k * k) * x);
         a.rotation = Quaternion.FromToRotation(b.position - a.position, joint) * a.rotation; b.rotation = Quaternion.FromToRotation(c.position - b.position, a.position + to * d - b.position) * b.rotation;
     }
 
