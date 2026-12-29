@@ -21,6 +21,9 @@ public class SpiritHand
     /// <summary>The picture in which she last struck: a blow may swing the blade faster.</summary>
     public int Struck = -9;
 
+    /// <summary>For a body that is no fighter (Exhibit.cs): whether it holds its weapons, and seconds since its last picture; less than 0: the clock of the fight.</summary>
+    public bool Shown = true; public float Step = -1;
+
     /// <summary>For effects and checks: 0 the weapons are gone .. 1 they are whole.</summary>
     public float Gathered { get; private set; }
     /// <summary>Sword: the fist, the way of the blade, its point.</summary>
@@ -152,7 +155,7 @@ public class SpiritHand
     /// <summary>After everything else that moves the body in a picture: the hands are closed also when a recording has moved them, the weapons lie in them, and the point stays above the floor.</summary>
     public void Keep(bool toEast)
     {
-        Axes(toEast); Gathered = Mathf.MoveTowards(Gathered, hero && hero.Wields ? 1 : 0, Time.deltaTime * (hero && hero.Wields ? Comes : Goes)); if (laid != Time.frameCount) Set(null, 1); float g = Mathf.SmoothStep(0, 1, Gathered); Drawn = both * Mathf.Clamp01(above / Full); if (both <= 0) Off = 0;
+        Axes(toEast); bool there = hero ? hero.Wields : Shown; Gathered = Mathf.MoveTowards(Gathered, there ? 1 : 0, (Step < 0 ? Time.deltaTime : Step) * (there ? Comes : Goes)); if (laid != Time.frameCount) Set(null, 1); float g = Mathf.SmoothStep(0, 1, Gathered); Drawn = both * Mathf.Clamp01(above / Full); if (both <= 0) Off = 0;
         if (sword != null)
         {
             Grip = At(Rear, sword); var turn = Rear.hand.rotation * sword.held; Way = turn * Quaternion.Inverse(sword.rest) * Vector3.forward; float least = (root.position.y + Clear - Grip.y) / Long;

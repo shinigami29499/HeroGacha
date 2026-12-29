@@ -6,12 +6,12 @@ Fight lead, 29 December 2026. Code: `Assets/Game/Trial.cs` (one line of numbers 
 |---|---|---|
 | 1 | 0 | Plain warriors only. The first hero's ultimate is full from the start |
 | 2 | 2 | A giant leads them, and crushing blows. Here a crushing blow never kills |
-| 3 | 3.5 | They lie in wait: a second group comes from behind |
-| 4 | 4 | The Eldest: a giant whose ring is 4 m wide and who strikes again after 5 s |
-| 5 | 5.5 | A large crowd in waves of seven, each enemy weaker |
-| 6 | 5.5 | A third of them walk past the heroes to a goal. Five of them there and the chapter is lost. Tapping an enemy sends the free heroes to it |
-| 7 | 3.5 | All of them turn on one hero: Lielle, and until she can be played the healer; without a healer the first hero who stands |
-| 8 | 5 | The Lantern Eater swallows a light with each blow that is not interrupted: +10 % health, +15 % damage, a little larger, at most six times |
+| 3 | 4 | They lie in wait: a second group comes from behind |
+| 4 | 4.5 | The Eldest: a giant whose ring is 4 m wide and who strikes again after 5 s |
+| 5 | 6.2 | A large crowd in waves of seven, each enemy weaker |
+| 6 | 6 | A third of them walk past the heroes to a goal. Five of them there and the chapter is lost. Tapping an enemy sends the free heroes to it |
+| 7 | 4 | All of them turn on one hero: Lielle, and until she can be played the healer; without a healer the first hero who stands |
+| 8 | 5.4 | The Lantern Eater swallows a light with each blow that is not interrupted: +10 % health, +15 % damage, a little larger, at most six times |
 
 All enemies have 70 % of the usual health, so that a round stays short; chapter 5 has 49 %, chapter 1 has 140 % and more enemies, because its rounds lasted only 6 s.
 

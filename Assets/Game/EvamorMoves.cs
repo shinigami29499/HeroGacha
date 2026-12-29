@@ -119,6 +119,9 @@ public static class EvamorMoves
     /// <summary>Which of Mor's blows this is.</summary>
     public static Blow Mor(in Fighter.Strike s, bool joined) => s.art == Fighter.Art.Call ? joined ? MorCloses : Skyward : s.art == Fighter.Art.Bolt ? Shot : Shove;
 
+    /// <summary>Standing there outside a fight: 0 to 1 is one breath.</summary>
+    public static Pose Stands(bool eva, float breath, Pose into) => eva ? Pose.Mix(EvaStands, EvaSinks, breath, into) : Pose.Mix(MorStands, MorSinks, breath, into);
+
     // ---------------------------------------------------------------- calls: a skill that is no blow. Only arms and chest are taken from these, so they also fit over a walk.
 
     public static readonly Blow

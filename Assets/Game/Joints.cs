@@ -59,6 +59,13 @@ public class Joints : MonoBehaviour
     /// <summary>Sets the chibi or the grown build. Before the pose is made, every picture.</summary>
     public void Build(bool small) { foreach (var (b, size) in build) b.localScale = Vector3.one * (small ? size : 1); }
 
+    /// <summary>The body small, as it fights, in its rest pose with the soles on the floor.</summary>
+    public void Settle(Animator body)
+    {
+        Transform foot = body.GetBoneTransform(HumanBodyBones.LeftFoot), hips = body.GetBoneTransform(HumanBodyBones.Hips); float ankle = (foot.position.y - transform.position.y) * Feet;
+        Build(true); hips.position -= Vector3.up * (foot.position.y - transform.position.y - ankle);
+    }
+
     /// <summary>After the pose is made.</summary>
     public void Fit() { foreach (var h in all) h.Fit(); }
 }

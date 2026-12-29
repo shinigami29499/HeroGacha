@@ -300,7 +300,9 @@ public partial class Fighter : MonoBehaviour
     static float FaceOf(string state) => state switch { "react" or "body" => .35f, "fall" => 0, "dodge" => .6f, _ => 1 };
 
     /// <summary>The chibi has a rounder face.</summary>
-    void Round(bool on) { foreach (var r in skins) if (r is SkinnedMeshRenderer s) for (int i = 0; i < s.sharedMesh.blendShapeCount; i++) if (s.sharedMesh.GetBlendShapeName(i).EndsWith("Round")) s.SetBlendShapeWeight(i, on ? 100 : 0); }
+    void Round(bool on) => Round(skins, on);
+    /// <summary>The rounder shapes a body has for the fight.</summary>
+    public static void Round(Renderer[] skins, bool on) { foreach (var r in skins) if (r is SkinnedMeshRenderer s) for (int i = 0; i < s.sharedMesh.blendShapeCount; i++) if (s.sharedMesh.GetBlendShapeName(i).EndsWith("Round")) s.SetBlendShapeWeight(i, on ? 100 : 0); }
 
     /// <summary>How the chibi head is held: level, the eyes on the enemy, never up to the camera.</summary>
     public static Vector3 Gaze(Vector3 nod) => new(nod.x * .5f + 1, nod.y * .8f + 4, nod.z * .6f);
@@ -549,17 +551,21 @@ public partial class Fighter : MonoBehaviour
     void Wear(Vector4 stand, Vector4 tone)
     {
         if (own == null) Copy();
-        foreach (var m in own) { m.SetVector(StandAt, stand); m.SetFloat(Gone, gone); m.SetVector(KeyWay, light_); m.SetVector(KeyColour, tone); m.SetVector(DropTo, drop_); }
+        Dress(own, stand, gone, light_, tone, drop_);
     }
+    /// <summary>Where a body stands and how it is lit, for the materials it wears.</summary>
+    public static void Dress(Material[] own, Vector4 stand, float gone, Vector4 way, Vector4 tone, Vector4 drop) { foreach (var m in own) { m.SetVector(StandAt, stand); m.SetFloat(Gone, gone); m.SetVector(KeyWay, way); m.SetVector(KeyColour, tone); m.SetVector(DropTo, drop); } }
 
     /// <summary>At the first picture, when the body wears what it will wear (Arena.Of). One copy of each material for this body. The outline pass of a material without a line
     /// throws every pixel away (Toon.shader, clip): switched off it is one draw less for each, and the picture is the same. The eight parts of a face have none.</summary>
-    void Copy()
+    void Copy() => own = Copies(skins, out first);
+    /// <summary>The same for any body. The caller destroys the copies; worn: what each part wore before.</summary>
+    public static Material[] Copies(Renderer[] skins, out Material[][] worn_)
     {
-        var made = new Dictionary<Material, Material>(); first = new Material[skins.Length][];
+        var made = new Dictionary<Material, Material>(); worn_ = new Material[skins.Length][];
         for (int i = 0; i < skins.Length; i++)
         {
-            var worn = first[i] = skins[i].sharedMaterials; var mine = new Material[worn.Length];
+            var worn = worn_[i] = skins[i].sharedMaterials; var mine = new Material[worn.Length];
             for (int k = 0; k < worn.Length; k++)
             {
                 if (!worn[k]) continue;
@@ -572,7 +578,7 @@ public partial class Fighter : MonoBehaviour
             }
             skins[i].sharedMaterials = mine;
         }
-        own = new Material[made.Count]; made.Values.CopyTo(own, 0);
+        var own = new Material[made.Count]; made.Values.CopyTo(own, 0); return own;
     }
 
     static readonly int Fist0 = Shader.PropertyToID("_Fist0"), Fist1 = Shader.PropertyToID("_Fist1");
