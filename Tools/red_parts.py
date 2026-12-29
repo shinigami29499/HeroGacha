@@ -190,22 +190,18 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
 def line(az):
     a = abs(math.degrees(az)); return math.radians(float(np.interp(a, [0, 40, 70, 95, 120, 180], [38, 34, 16, 14, -30, -47])))
 N = 48; A = np.linspace(-math.pi, math.pi, N, False)
-def comb(az, t): return .004 * abs(math.sin(az * 8)) * (1 - t)
-rings = [[skull(az, line(az) + (math.radians(84) - line(az)) * t, comb(az, t)) for az in A] for t in np.linspace(0, 1, 12)]
+rings = [[skull(az, line(az) + (math.radians(84) - line(az)) * t) for az in A] for t in np.linspace(0, 1, 12)]
 loft([[skull(az, line(az), -.016) for az in A]] + rings, "hair", HEADW, "HAIR")
 BUN = Vector((0, .142, 1.671)); TIGHT = .84                            # low at the back of the head, or the head looks too long
-for az in (-2.6, -1.9, 1.9, 2.6):                                      # drawn lines from the hairline to the bun, at the back only: at the side they read as stitches
-    a = skull(az, line(az) + .05, .003); pts = []
-    for t in np.linspace(0, .86, 9):
-        d = (a.lerp(BUN, t) - MID).normalized(); el, z2 = math.asin(max(-1, min(1, d.z))), math.atan2(d.x, -d.y); pts.append(skull(z2, el, .0045))
-    tube(pts, lambda t: .0017 * (1 - t) + .0005, "deep", HEADW, "HAIR", 4)
 
-def combed(az, el, end, wide, colour):
-    """A flat strand over the crown, from the fringe back to end: seen from above the head is not a smooth ball."""
-    a = skull(deg(az), deg(el)); pts = []
-    for t in np.linspace(0, 1, 9): d = (a.lerp(end, t) - MID).normalized(); pts.append(skull(math.atan2(d.x, -d.y), math.asin(max(-1, min(1, d.z))), -.004 + .006 * math.sin(math.pi * t) ** .6))
-    lock(pts, wide, colour, .16, HEADW, shape=lambda u: math.sin(math.pi * min(1, .06 + .90 * u)) ** .7)
-for az, el, wide, colour in ((-78, 44, .024, "hair"), (-52, 56, .026, "hair"), (-24, 63, .026, "hair"), (6, 66, .027, "hair"), (34, 63, .026, "hair"), (60, 54, .026, "hair"), (82, 42, .024, "hair")): combed(az, el, BUN, wide, colour)
+def combed(az, el, end, wide, lift, side):
+    """A broad strand from the hairline over the head to the bun. It leaves the cap at once and stays a whole step above it, and neighbours lie at two heights, so that no two surfaces cut each other in teeth. side: which edge lies in the shade."""
+    a = skull(deg(az), deg(el)); pts = []; n = 12 if LOW else 18
+    for t in np.linspace(0, 1, 11): d = (a.lerp(end, t) - MID).normalized(); pts.append(skull(math.atan2(d.x, -d.y), math.asin(max(-1, min(1, d.z))), -.010 + (.010 + lift) * step(0, .16, t)))
+    first = len(V); lock(pts, wide, "hair", .17, HEADW, shape=lambda u: (.45 + .55 * step(0, .30, u)) * (1 - .62 * step(.55, 1, u)), n=n)
+    shade(first, n, 8, lambda u, g: max(0, .52 + .40 * math.exp(-((u - .34) / .13) ** 2) * (math.sin(g) > .3) + .10 * math.sin(3 * g + 9 * u) - .55 * max(0, side * math.cos(g) + .15) ** .9 - .22 * step(.6, 1, u)))
+for i, (az, el, wide) in enumerate(((-172, -38, .036), (-138, -30, .034), (-112, 2, .032), (-88, 26, .030), (-64, 42, .030), (-40, 54, .029), (-16, 62, .029), (8, 65, .029), (30, 62, .029), (52, 52, .029), (74, 38, .030), (96, 20, .030), (120, -8, .032), (146, -34, .034), (172, -38, .034))):
+    combed(az, el, BUN, wide, .0085 if i % 2 else .0045, 1 if az > 6 else -1)
 BUNW = rigid("Hair_bun_0")
 # bun: ball with three twisted strands around it, small loose tip
 ball(BUN, (.062 * TIGHT, .060 * TIGHT, .060 * TIGHT), "hair", BUNW, "HAIR", n=18, m=12)
