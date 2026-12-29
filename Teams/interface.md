@@ -16,7 +16,7 @@ All five are written, committed one by one and compile with `bash Tools/compile.
 
 **Next step, one Unity turn** (free heavy slot, 6 GB free, not during a release build): `glass phone`, `touch pages`, look at home, ready, hero-Lin, hero-Lielle, hero-note, heroes (nobody's head cut at the top of the field), shop, items, mail; `bottom row` is not needed; end with `glass wide`.
 
-Not done, needs others: enemy tiles on the team screen (pictures from Design, a heading from the UI writer); round icon buttons and row text were not measured one by one against the owner's least sizes.
+Enemy tiles are on the team screen too (Design's `4e3ab338`, cherry-picked; `Arena.Kinds`): look at `ready` in the same turn and commit the `.meta` files Unity makes for `Assets/UI/Resources/Foes/`. Not done: a heading over the tiles (UI writer); round icon buttons and row text were not measured one by one against the owner's least sizes.
 
 ## The owner's UI samples (29 December 2026): the look wanted. Do not ask for them again
 
