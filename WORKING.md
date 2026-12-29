@@ -11,7 +11,7 @@ The owner on 26 December 2026: work as ShinigaCim does. "u the orchestrator. any
 | A question, a review, one small edit | Do it. No team, no worker |
 | One unit that finishes in one session | The area's lead. A note if it may stop |
 | Several units, several agents, or work over more than a session | Leads, workers and notes |
-| "continue", a new account, after a stop | "Picking up after a stop" |
+| "continue" (in any chat), a new account, after a stop; "wrap up" | "Picking up after a stop" |
 
 The owner does not have to name a team or a skill: the session chooses from what they ask. "do A and B match?", "is it ready?" and "does the code match the design?" are read only; "recheck" redoes the failed points only; "we decided: ..." goes to `Teams/confirmed/`. With no target named, take it from the open wishes in STATE.md, then the conversation, and say which was taken. Nothing fits or several do: one question.
 
@@ -297,15 +297,19 @@ The general form of these rules, without anything of this project, lies in `E:\P
 
 ## Picking up after a stop
 
-For a new account or a new session. One request such as "continue" is enough; ask the owner nothing that can be read here.
+**"continue" is a command.** The owner on 29 December 2026: "i want work flow to define continue func. which when said will start the whole circuit instead of me need to tell every time. include re-assig current chat into cooridnta".
 
-1. Read [STATE.md](STATE.md), then this file. You are the main session now, unless your first message is a brief from another session.
-2. Compare it with what is there: `git -C E:/Project/HeroGacha status --short`, `git worktree list`, `git log --oneline -5 main`, and for each branch in STATE.md `git log --oneline main..<branch>` and `git -C <its folder> status --short`. Git wins over the note.
-3. Read each open branch's note: `git show <branch>:Teams/<team>.md`, or the file in its folder, which may be newer. Then the logs of its open workers: `Teams/work/<task>.md` on their branches.
-4. Look at the session list. Leads that are there and answer go on as they are. Leads of another account are not there. Start one for each open job ("Starting sessions"), with `Teams/<team>.md` and the branch in its brief. It makes its own worktree from that branch. Uncommitted work in the old folder is committed there first as `WIP`, never thrown away.
-5. Make sure no old session still works on the same files.
-6. Work that was not tested live goes to its own team's tester first ("Testing").
-7. Write the new session ids into STATE.md and tell the owner in a few lines where things stand.
+When the owner writes "continue" (or plainly means it) in a chat, **that chat is the coordinator from then on**, whether it is new or has been doing something else. One exception: a chat that a brief started as a lead, contractor or worker keeps its role and goes on with its own task. The one word starts all of the following; ask the owner nothing that can be read here.
+
+1. **Take the seat.** Rename the chat `<Tool> - HeroGacha - Coordinator` (a tool that cannot rename says the name once). Write this session's id and the date under "Coordinator" in [STATE.md](STATE.md), with the one before, and commit. An old coordinator that can be reached is told it has been replaced and stops directing: there are never two.
+2. **Read.** STATE.md, then this file.
+3. **Compare with what is there:** `git fetch`, `git -C E:/Project/HeroGacha status --short`, `git worktree list`, `git log --oneline -5 main`, and for each branch in STATE.md `git log --oneline main..<branch>` and `git -C <its folder> status --short`. Git wins over the note.
+4. **Read each open branch's note:** `git show <branch>:Teams/<team>.md`, or the file in its folder, which may be newer. Then the logs of its open workers: `Teams/work/<task>.md` on their branches.
+5. **Start the teams.** Leads that are there and answer go on as they are. Leads of another account or app are not there: start one for each open job ("Starting sessions"), with `Teams/<team>.md` and the branch in its brief, up to the plan's limit and as far as memory allows. It makes its own worktree from that branch. Uncommitted work in an old folder is committed there first as `WIP`, never thrown away. Make sure no old session still works on the same files.
+6. **Take up what was in hand:** a release that was running, the order of the Unity and Blender turns, and work that was never tried live, which goes to its own team's tester first ("Testing").
+7. **Tell the owner** in a few lines where things stand, what is running now and what to look at. Then keep going: a free lead gets the next job, each tested step is shipped with its APK, a READY is passed on with pictures, and art is copied to the Drive, until the owner says stop or "wrap up".
+
+**"wrap up" is the other half** (also "swap to ..."). Each lead finishes only the step in its hands, commits, pushes, writes its note and stops. A release that is running is finished; no other one is started. The coordinator gathers the notes, merges them into `main`, writes the next steps in STATE.md, and only then tells the owner it is safe to switch.
 
 ## Workers and their files
 

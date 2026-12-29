@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 3.2 · 2026-12-29 · "continue" and "wrap up"; names are tool, game, role
+
+- **Before:** "continue" made a chat the main session only as its first message; session names ended with the tool.
+- **After:** "continue" in any chat not briefed as lead or worker makes it the coordinator and starts the whole circuit; "wrap up" saves everything for a switch. Names are `Orca - HeroGacha - <role>`, `Claude - HeroGacha - <role>`.
+- **Why:** the owner: "define continue func ... instead of me need to tell every time. include re-assig current chat into cooridnta"; "change rule on naming -> orca - gamename - role".
+- **Read:** `WORKING.md` "Picking up after a stop", "Session names".
+- **On the next request:** rename your session.
+- **Ask first:** nothing.
+
 ### 3.1 · 2026-12-28 · Session names end with the tool; the story comes first
 
 - **Before:** Orca sessions started with `Orca · `; no rule for other tools; the story had no place of its own in the state note.
