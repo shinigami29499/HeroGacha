@@ -57,6 +57,8 @@ Added by the owner right after, as typed: "Syster have 2 skill which is 2 ultims
 
 On the warning that a white girl with a bow and a dark wolf comes close to Kindred, as typed: "Look like knidread? Maybe the concert but art, skill, nothing alikr. Plz stick to mine idea". So the owner's idea is built as given, and no limit is added only to keep a distance; art and skills stay our own.
 
+On the art, as typed: "Dont show her as a wolf in art. Art should cover base model which she is still a human spriti". So pictures show the base forms (the white sister as a human spirit); the wolf and the angel are seen in battle only.
+
 The coordinator's reading and who does what: `D:\AnimeArt\HeroGacha\work\briefs\evamor-2.md`.
 
 **Newest, 29 December 2026, late morning; it beats the older words below about who they are** (the age and clothing words below stay). Owner, as typed: "Evamore an abandon child. Pure soul, chosen by the white spirit of death, dreaming of a sister which uwhite spirit form into. Uwandering the spriti realm, looking to protect those who share the same fsith". And: "Make the white lil sis more spirit. Likr a spirit trying to form into human like kindread and the wolf". So the earlier "ageless world spirits" is replaced: Evamor was an abandoned child, and Mor is the white spirit of death, still taking the shape of the sister she dreamed of. The reference gives the idea only; nothing of that game is copied. Never sexualised, as before.
