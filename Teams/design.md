@@ -1,5 +1,7 @@
 # Design team (lead note)
 
+**Third grade of the Kiln Brute, `claude/model-captain-2` `0a8aa164`: PASS. Quality 7 of 10, likeness 6 of 10.** The plates have ragged rims with single scales and the teeth sit in the mouth. In the battle camera it reads at once as a hunched demon. Still smoother than the concept on legs and back: does not block. Blender renders only; look once in Unity (`Design/models/kilnbrute-grade.jpg`). With the captain's pass in `43897c00`, both new foes may be merged.
+
 **Second grade, `claude/model-captain-2` `43897c00`: the captain passes, the Kiln Brute fails.** Blender renders only, not Unity. Pictures: `Design/models/highcaptain-grade.jpg`, `kilnbrute-grade.jpg`.
 
 **Captain: PASS. Quality 7 of 10, likeness 7 of 10.** All four faults are fixed. His face stays flatter than a hero's, which suits a mini boss. Look once in Unity.
