@@ -13,9 +13,11 @@ def opening(off, wide, colour, z0, z1):
     slab(rows, .002, colour, trunk)
 opening(.0062, .0185, "pale", 1.168, 1.308)
 opening(.0074, .0130, "skin", 1.180, 1.296)
+WHOLE = True
 for z in (1.336, 1.316):
     tube([front(x, z, .010) for x in np.linspace(-.030, .030, 7)], lambda t: .0020, "rope", trunk, sides=5)
     for x in (-.026, 0, .026): ball(front(x, z, .012), (.0085, .0050, .0075), "gold", trunk, n=8, m=6)
+WHOLE = False
 def neck(z, r, a): return U((math.sin(a) * r, .030 - math.cos(a) * r - .5 * max(0, 1.40 - z) * max(0, math.cos(a)), z))
 A = ringa(24 if LOW else 40)
 bands([[neck(1.362, .066, a) for a in A], [neck(1.385, .0560, a) for a in A], [neck(1.420, .0540, a) for a in A], [neck(1.422, .0505, a) for a in A], [neck(1.38, .050, a) for a in A]], ["white", "white", "pale", "pale"], trunk)
@@ -152,8 +154,8 @@ for pts, wide, lift, dark, side, i in (
 fall = lambda u: min(1, .10 + 2.6 * u) * (1 - max(0, (u - .45) / .55) ** 1.3)
 for s, k in ((1, "L"), (-1, "R")):                       # the two long strands that frame the face
     name = f"Hair_lock_long{k}"; w = along(name, LOCKS[name])
-    lock([skull(s * deg(52), deg(48), -.008)] + LOCKS[name] + [U((s * .100, -.084, 1.300))], .014, weight=w, shape=fall, n=18 if LOW else 26)
-    lock([skull(s * deg(76), deg(30), -.008), skull(s * deg(80), deg(6), .016), U((s * .132, -.012, 1.505)), U((s * .122, -.016, 1.440)), U((s * .130, -.030, 1.395))], .012, "deep", weight=w, shape=fall)
+    lock([skull(s * deg(52), deg(48), -.008)] + LOCKS[name] + [U((s * .098, -.084, 1.370))], .014, weight=w, shape=fall, n=18 if LOW else 26)
+    lock([skull(s * deg(76), deg(30), -.008), skull(s * deg(80), deg(6), .016), U((s * .132, -.012, 1.505)), U((s * .124, -.016, 1.450))], .012, "deep", weight=w, shape=fall)
 
 # ---------------------------------------------------------------- the woven cone hat, its knot of hair, pin and two pale ribbons
 NA, NT = (40, 8) if LOW else (64, 14)
