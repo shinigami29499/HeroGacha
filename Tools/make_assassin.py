@@ -25,7 +25,9 @@ borrow("TRUNK = [", "# ---------------------------------------------------------
 
 # ---------------------------------------------------------------- the long robe: one shape for its panels
 SKTOP, SKLOW = 1.050, .250
+# an open coat, as the sheet shows it open over her right leg: chains only where cloth is, so that Cloth.cs takes it for a coat (a closed ring balled up into a lump when she ran)
 SKC, SKR = 24, 5
+SKA0, SKA1 = -.16, 4.75                                  # the angles of the first and the last chain: the outer cuts of the panels
 def sash_z(a): return 1.045 + .012 * math.sin(a)
 def skirt(a, z, off=0):
     t = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .008)
@@ -61,7 +63,7 @@ for n_, (parent_, pts_) in list(RIBBONS.items()):
 RAPIER, BLADE = Vector((-.668, -.004, 1.296)), Vector((0, -1, 0))         # the grip of her sword, under the name the assassin's weapon has in the game
 
 def grow():
-    for c in range(SKC): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [skirt(math.tau * c / SKC, SKTOP + (SKLOW - SKTOP) * r / (SKR - 1), .008) for r in range(SKR)])
+    for c in range(SKC): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [skirt(SKA0 + (SKA1 - SKA0) * c / (SKC - 1), SKTOP + (SKLOW - SKTOP) * r / (SKR - 1), .008) for r in range(SKR)])
     for s, k in ((1, "L"), (-1, "R")):
         for c in range(8): chain_at(f"Cloth_Sleeve{k}_{c}", f"J_Bip_{k}_UpperArm", [sleeve(s, v, math.tau * c / 8) for v in (.30, .53, .76, 1)])
     for name, points in LOCKS.items(): chain(name, "J_Bip_C_Head", points)

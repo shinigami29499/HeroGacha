@@ -31,8 +31,8 @@ def small_skirt(p):
     return U((p.x * mix(min(1, max(0, t)), .915, .95), .012 + (p.y - .012) * mix(min(1, max(0, t)), .93, .95), top + (low - top) * t))
 def on_skirt(a, z):
     d = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); own = step(.04, .22, d); p = skirt(a, z)
-    w = {n: x * (1 - own) for n, x in trunk(p).items()}; c = (a / math.tau * SKC) % SKC; i = int(c) % SKC; f = c - int(c); r = d * (SKR - 1) - .5; j = max(0, min(SKR - 2, math.floor(r))); g = min(1, max(0, r - j)); n = min(SKR - 2, j + 1)
-    for chain_, x in ((i, 1 - f), ((i + 1) % SKC, f)):
+    w = {n: x * (1 - own) for n, x in trunk(p).items()}; c = (a - SKA0) % math.tau; c = (0 if c > (SKA1 - SKA0 + math.tau) / 2 else min(c, SKA1 - SKA0)) / (SKA1 - SKA0) * (SKC - 1); i = min(SKC - 2, int(c)); f = c - i; r = d * (SKR - 1) - .5; j = max(0, min(SKR - 2, math.floor(r))); g = min(1, max(0, r - j)); n = min(SKR - 2, j + 1)
+    for chain_, x in ((i, 1 - f), (i + 1, f)):
         for row, y in ((j, 1 - g), (n, g)): w[f"Cloth_Skirt_{chain_}_{row}"] = w.get(f"Cloth_Skirt_{chain_}_{row}", 0) + x * y * own
     return best4(w)
 def panel(a0, a1, hem, colour, off, cut=0, cols=None):
