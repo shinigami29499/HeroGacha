@@ -32,6 +32,6 @@ if who == "red": lay(layer(lambda ink: stroke(ink, [(501, 660), (511, 667), (521
 lay(layer(lambda ink: stroke(ink, [(494, 806), (511, 810), (528, 806)], 5)) * .8, (226, 178, 168))      # only a breath of shade under the lip
 # the chin's shade is thrown by the game itself (Toon.shader, Under); the bangs lie too close to the forehead for that, so theirs is painted, with a hard edge (soft, it showed as pink smudges)
 if who == "red":          # one band along the hairline, at most a fifth of the forehead, a few large points, warm and not pink (Design lead, 30 December 2026); nothing of it comes near an eye
-    under_ = [(215, 440), (270, 400), (285, 455), (345, 345), (425, 275), (440, 335), (500, 220), (575, 285), (605, 350), (625, 295), (690, 350), (735, 455), (750, 390), (810, 450), (800, 330), (660, 220), (500, 90), (340, 230), (220, 360)]
+    under_ = [(215, 440), (275, 395), (300, 418), (345, 345), (415, 278), (448, 296), (500, 220), (565, 285), (595, 308), (628, 292), (690, 350), (730, 418), (750, 390), (810, 450), (800, 330), (660, 220), (500, 90), (340, 230), (220, 360)]
     lay(layer(lambda ink: ink.polygon([(x * k * R, y * k * R) for x, y in under_], 255)), (236, 203, 186))
 Image.fromarray(p).save(out)

@@ -73,7 +73,9 @@ def drawn(one, places, line=.0042):
     edge = me.copy(); bm = bmesh.new(); bm.from_mesh(edge)
     if is_face: bmesh.ops.delete(bm, geom=[f for f in bm.faces if "_Face_00_SKIN" not in mats_[f.material_index].name], context="FACES")
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.00005); bm.normal_update()
-    for v in bm.verts: v.co += v.normal * line * (.60 if is_face else 1)
+    lips = [me.vertices[i].co.copy() for p in me.polygons if "FaceMouth" in mats_[p.material_index].name for i in p.vertices] if is_face else []
+    if lips: bmesh.ops.delete(bm, geom=[f for f in bm.faces if any((v.co - q).length < .009 for v in f.verts for q in lips)], context="FACES"); bm.verts.ensure_lookup_table()
+    for v in bm.verts: v.co += v.normal * line * (.60 if is_face else 1)          # none round the mouth: its shell came through as stripes under the lip
     bmesh.ops.reverse_faces(bm, faces=bm.faces); bm.to_mesh(edge); bm.free()
     for i, m in enumerate(mats_): edge.materials[i] = toon(m, (1, 1, 1), True)
     e = bpy.data.objects.new("Line", edge); bpy.context.scene.collection.objects.link(e); got.append(e)
@@ -122,7 +124,14 @@ def under(path, high, ortho, away):
     part = part * (mine & ~ink_ & ~skin)
     col[..., :3] *= 1 - part[..., None] * (1 - np.where(bare[..., None], np.array((.90, .77, .71)), np.array((.70, .66, .78))))
     wide = max(1, round(H / 820)); near = [np.roll(z, k * wide, a) for a, k in ((1, -1), (1, 1), (0, -1), (0, 1))]; dd = [z - n for n in near]; dd = [np.where(q < -.12, 0, q) for q in dd]
-    jump = np.maximum(np.minimum(dd[0] + dd[1], np.maximum(dd[0], dd[1])), np.minimum(dd[2] + dd[3], np.maximum(dd[2], dd[3]))); step_ = np.where(skin, .007, .02)
+    jump = np.maximum(np.minimum(dd[0] + dd[1], np.maximum(dd[0], dd[1])), np.minimum(dd[2] + dd[3], np.maximum(dd[2], dd[3]))); step_ = np.where(skin, .025, .02)
+    near_ = ink_.copy()          # the layers of eyes and mouth lie over the skin: no line is made out of their edges
+    for k in range(1, 3 * wide + 1):
+        for a, s_ in ((1, k), (1, -k), (0, k), (0, -k)): near_ |= np.roll(ink_, s_, a)
+    far_ = z > away + 1.5
+    for k in range(1, 4 * wide + 1):          # at the outer edge of the figure the shell is the line already; a second one inside it made teeth
+        for a, s_ in ((1, k), (1, -k), (0, k), (0, -k)): near_ |= np.roll(far_, s_, a) & skin
+    mine = mine & ~near_
     t = np.clip((jump - step_) / (step_ * .6), 0, 1) * mine; k = (t * np.where(skin, .75, .65))[..., None]
     col[..., :3] = col[..., :3] * (1 - k) + col[..., :3] * np.array((.26, .15, .15)) * k
     out = bpy.data.images.new("under", W_, H, alpha=True); out.colorspace_settings.name = "sRGB"; out.pixels.foreach_set(col.astype(np.float32).ravel()); out.filepath_raw = path; out.file_format = "PNG"; out.save(); bpy.data.images.remove(out)
