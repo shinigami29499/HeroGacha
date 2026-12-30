@@ -5,7 +5,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 ## For 1.39
 
 - **Lielle's new card** (Design; owner, 31 December: "change lielle art style"): `D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-31/card.webp`.
-- **Remove the elemental system** (Fight; owner, 31 December).
+- **Elements removed:** `claude/fight-no-elements` `67c166e5`, not seen in Unity (hero page, hero list and pre-fight page need a look). Before release, UI writer: Deep Study text (draft "+5% damage."), a patch line, element words out of `Design/WORDS.md`. Release: `START.md` still says "role and element on every hero".
 - **Celestia's new model:** `claude/model-celestia` `e4589b04`, lead's grade 7 and 6.5.
 
 ## Next release (1.38; 1.37 build 43 is out, its leads are archived)
