@@ -85,7 +85,8 @@ def build(kind, picture=False):
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); m.node_tree.links.new(t.outputs[0], b.inputs[0]); m.node_tree.nodes.active = t
     if picture: return show(kind, rig, joints)
     with open(os.path.join(folder, "materials.txt"), "w", encoding="utf-8") as f: f.write("N00_Unquiet_PLAIN=palette.png")
-    with open(os.path.join(os.path.dirname(source), "bones.txt"), encoding="utf-8") as f: lines = [l for l in f if not l.startswith("build ")]          # the hero may have a newer build (Joints.cs); these bodies are drawn for the first one
+    with open(os.path.join(os.path.dirname(source), "bones.txt"), encoding="utf-8") as f: lines = [l for l in f if not l.startswith("build ")]          # the hero may have a newer build (Joints.cs) than a body here
+    if kind in parts.GROWN: lines.append(("" if lines[-1].endswith("\n") else "\n") + "build 2\n")          # the soldiers have the second build (Builds.cs)
     with open(os.path.join(folder, "bones.txt"), "w", encoding="utf-8", newline="\n") as f: f.writelines(lines)
     bpy.ops.export_scene.fbx(filepath=os.path.join(folder, "Hero.fbx"), object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=False,
                              mesh_smooth_type="OFF", path_mode="STRIP", apply_scale_options="FBX_SCALE_ALL", bake_space_transform=False)
@@ -96,7 +97,7 @@ def show(kind, rig, joints):
     from mathutils import Quaternion
     os.makedirs(review, exist_ok=True); names = {b.name: b for b in rig.data.bones}; J = {n: rig.matrix_world @ b.head_local for n, b in names.items()}; small = {}
     def place(b):
-        up = small.get(b.parent.name) if b.parent else None; size = parts.SIZE.get(b.name[6:]) if b.name.startswith("J_Bip_") else None; size = size or (up[1] if up else 1)
+        up = small.get(b.parent.name) if b.parent else None; size = parts.sizes(kind).get(b.name[6:]) if b.name.startswith("J_Bip_") else None; size = size or (up[1] if up else 1)
         small[b.name] = (up[0] + (J[b.name] - J[b.parent.name]) * up[1] if up else J[b.name].copy(), size)
         for c in b.children: place(c)
     for b in rig.data.bones:

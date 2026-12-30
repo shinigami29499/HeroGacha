@@ -45,7 +45,7 @@ def curve(points, n):
 class Shape:
     def __init__(self, joints):
         """joints: bone name without J_Bip_ -> place in the grown skeleton."""
-        self.V, self.W, self.F, self.C, self.rough = [], [], [], [], set()      # rough: faces that stay as they are, the rest gets softer edges
+        self.V, self.W, self.F, self.C, self.rough = [], [], [], [], set(); self.size = SIZE; self.gloves = set()      # rough: faces that stay as they are, the rest gets softer edges
         self.rest = joints; self.fight = {"C_Hips": joints["C_Hips"]}
         for b, p in PARENT.items(): self.fight[b] = add(self.fight[p], mul(sub(joints[b], joints[p]), SIZE[p]))
         low = self.fight["L_Foot"][2] - SIZE["L_Foot"] * joints["L_Foot"][2]                 # how far the short legs lift the feet
@@ -66,8 +66,8 @@ class Shape:
         return rows
     def back(self, p, w):
         """From the build of the fight to the grown skeleton of the file."""
-        s = sum(v * SIZE[b] for b, v in w.items()); o = (0, 0, 0)
-        for b, v in w.items(): o = add(o, mul(sub(self.fight[b], mul(self.rest[b], SIZE[b])), v))
+        s = sum(v * self.size[b] for b, v in w.items()); o = (0, 0, 0)
+        for b, v in w.items(): o = add(o, mul(sub(self.fight[b], mul(self.rest[b], self.size[b])), v))
         return mul(sub(p, o), 1 / s)
     def grown(self): return [self.back(p, w) for p, w in zip(self.V, self.W)]
     def turned(self):
@@ -75,6 +75,9 @@ class Shape:
         enemies nearly always look to the left and their right hand leads: turned round, they look there as they do on the pictures (shield in front, the Eldest's stump behind)."""
         side = lambda n: {"L": "R", "R": "L"}.get(n[0], n[0]) + n[1:]
         self.V = [(-x, y, z) for x, y, z in self.V]; self.W = [{side(b): v for b, v in w.items()} for w in self.W]; self.F = [tuple(f)[::-1] for f in self.F]; return self
+    def glove_(self, *a, **k):
+        """A pipe that is a glove: tall() makes it smaller, and leaves the size of what the hand holds."""
+        first = len(self.V); self.pipe(*a, **k); self.gloves |= set(range(first, len(self.V)))
     @property
     def triangles(self): return sum(len(f) - 2 for f in self.F)
 
@@ -345,7 +348,7 @@ def soldier(j, who="soldier", leave=(), breast=None):
             s.loft([[(m * (cx + .10 * u * rx) + r_ * rx * math.sin(tau * q / 12), .012 + r_ * ry * math.cos(tau * q / 12), cz + u * rz) for q in range(12)] for u, r_, _ in rows], [c_ for *_, c_ in rows][:-1], half)
         s.ball(x(e, .004), .070, STEEL, arm, n=8, m=5)
         s.pipe([(x(e, .035), .050, .050), (x(e, .040), .068, .068), (x(e, .10), .072, .072), (x(w, -.045), .064, .064), (x(w, .004), .088, .088), (x(w, .010), .068, .068)], [EDGE, STEEL, STEEL, STEEL, EDGE], arm, n=10)
-        if "gloves" not in leave: s.pipe([(x(w, -.01), .046, .046), (x(w, .025), .066, .060), (x(w, .065), .068, .062), (x(w, .098), .050, .048)], DARK, s.only(f"{k}_Hand"), n=8, square=.8)
+        if "gloves" not in leave: s.glove_([(x(w, -.01), .046, .046), (x(w, .025), .066, .060), (x(w, .065), .068, .062), (x(w, .098), .050, .048)], DARK, s.only(f"{k}_Hand"), n=8, square=.8)
     if "helmet" not in leave:
         # ---- helmet: closed, tipped back a little for the camera above; it runs up to a blunt point like the caps of the others
         n = 24; tilt = .27; y0, z0 = .012, 1.10; co, si_ = math.cos(tilt), math.sin(tilt)
@@ -396,4 +399,64 @@ def soldier(j, who="soldier", leave=(), breast=None):
 
 MAKE = dict(fighter=fighter, shield=shield, caster=caster, giant=giant, eldest=lambda j: giant(j, "eldest"), eater=lambda j: giant(j, "eater"), soldier=soldier, spearman=lambda j: soldier(j, "spearman"), captain=lambda j: soldier(j, "captain"))
 PALETTE = {k: ["97a3b7", "cdd6e4", "465068", "2a529c", "222b46", "0b0b12", "0b0b12", "3162ba", "dfe6f0"] + ["97a3b7"] * 7 for k in SOLDIERS}      # bright silver plate, blue cloth, plume and shield face; no light in the slit, no gold
-TALL = dict.fromkeys(SOLDIERS, .86)                    # how large the game shows them: short beside a hero
+TALL = dict.fromkeys(SOLDIERS, .86)                    # how large the game shows them: as large as the heroes (Chibi.SizesForBorrowed)
+
+# ---------------------------------------------------------------- soldiers in the build of the heroes (owner, 30 December 2026: "Smaller scale compare to hero or some what the same, dont do chibi style")
+# Their shapes are drawn on the build above and then moved, piece by piece, to the second build of the heroes (FORM 2 in hero_base.py, Builds.cs): five and a half heads, a little smaller than a hero.
+SIZE2 = {"C_Hips": .95, "C_Spine": .86, "C_Chest": .89, "C_UpperChest": .92, "C_Neck": .92, "C_Head": 1.08}
+for _k in "LR": SIZE2 |= {f"{_k}_Shoulder": 1.06, f"{_k}_UpperArm": .90, f"{_k}_LowerArm": .90, f"{_k}_Hand": .90, f"{_k}_UpperLeg": .90, f"{_k}_LowerLeg": .90, f"{_k}_Foot": .88}
+HEAD, TRUNK, LIMB, LEG, FOOT, ARM, PAD, GLOVE, BOARD = .59, .86, .80, .84, .80, .78, .68, .78, .94          # how large each part is beside what it was; BOARD: shields and what is carried on the back
+GROWN = set()                                          # the kinds that are built so
+def sizes(kind): return SIZE2 if kind in GROWN else SIZE
+
+def tall(s):
+    """Moves a finished body to the second build. A piece (faces that hang together) on one bone that is a thing of its own (helmet, shoulder plate, shield, pavise, what a
+    hand holds) keeps its form and is moved and made smaller as a whole; everything else follows the joints corner by corner. Weapons keep their size, so reaches and the game's numbers for them hold."""
+    old = s.fight; s.size = SIZE2; new = {"C_Hips": s.rest["C_Hips"]}
+    for b, p in PARENT.items(): new[b] = add(new[p], mul(sub(s.rest[b], s.rest[p]), SIZE2[p]))
+    low = new["L_Foot"][2] - SIZE2["L_Foot"] * s.rest["L_Foot"][2]; new = {b: (p[0], p[1], p[2] - low) for b, p in new.items()}
+    zs = [(0, 0)] + [(old[b][2], new[b][2]) for b in ("L_Foot", "L_LowerLeg", "L_UpperLeg", "C_Hips", "C_Spine", "C_Chest", "C_UpperChest", "C_Neck", "C_Head")]
+    def height(z): return ramp(z, *zs) if z <= zs[-1][0] else zs[-1][1] + (z - zs[-1][0]) * HEAD
+    xs = [(0, 0)] + [(old[f"L_{b}"][0], new[f"L_{b}"][0]) for b in ("Shoulder", "UpperArm", "LowerArm", "Hand")]
+    def along(x): return ramp(x, *xs) if x <= xs[-1][0] else xs[-1][1] + (x - xs[-1][0]) * LIMB
+    def place(p, bone):
+        side, part = bone.split("_", 1); m = -1 if side == "R" else 1
+        if part == "Head": return add(new[bone], mul(sub(p, old[bone]), HEAD))
+        if part in ("Shoulder", "UpperArm", "LowerArm", "Hand"): a, b = old["L_UpperArm"], new["L_UpperArm"]; return (m * along(m * p[0]), b[1] + (p[1] - a[1]) * ARM, b[2] + (p[2] - a[2]) * ARM)
+        if part == "Foot": a, b = old[bone], new[bone]; return (b[0] + (p[0] - a[0]) * FOOT, b[1] + (p[1] - a[1]) * FOOT, p[2] * b[2] / a[2])
+        if part in ("UpperLeg", "LowerLeg"): a, b = old[f"{side}_UpperLeg"][0], new[f"{side}_UpperLeg"][0]; return (b + (p[0] - a) * LEG, p[1] * LEG, height(p[2]))
+        return (p[0] * TRUNK, p[1] * TRUNK, height(p[2]))
+    top = list(range(len(s.V)))
+    def root(i):
+        while top[i] != i: top[i] = top[top[i]]; i = top[i]
+        return i
+    for f in s.F:
+        for i in f[1:]: top[root(i)] = root(f[0])
+    pieces = defaultdict(list)
+    for i in range(len(s.V)): pieces[root(i)].append(i)
+    out = [None] * len(s.V)
+    def whole(ids, a, b, k):
+        for i in ids: out[i] = add(b, mul(sub(s.V[i], a), k))
+    for ids in pieces.values():
+        bones = {b for i in ids for b in s.W[i]}; one = next(iter(bones)) if len(bones) == 1 else None; side = next(iter(bones))[0]
+        mid = mul(tuple(map(sum, zip(*(s.V[i] for i in ids)))), 1 / len(ids))
+        if all(b.split("_", 1)[1] in ("Shoulder", "UpperArm") for b in bones) and sum(v for i in ids for b, v in s.W[i].items() if b.endswith("Shoulder")) >= .5 * len(ids):
+            whole(ids, old[f"{side}_UpperArm"], new[f"{side}_UpperArm"], PAD)
+        elif one and one.endswith("Hand"):          # the middle of the fist stays .055 past the wrist: the game holds by these numbers
+            m = -1 if side == "R" else 1; whole(ids, add(old[one], (m * .055, 0, 0)), add(new[one], (m * .055, 0, 0)), GLOVE if ids[0] in s.gloves else 1.0)
+        elif one and one.endswith("LowerArm") and max(math.hypot(s.V[i][1] - old[one][1], s.V[i][2] - old[one][2]) for i in ids) > .095:          # a shield, and what is painted on it
+            whole(ids, lerp(old[one], old[f"{side}_Hand"], .5), lerp(new[one], new[f"{side}_Hand"], .5), BOARD)
+        elif one and one.split("_", 1)[1] in ("Chest", "UpperChest") and mid[1] > .12:          # pavise, tank, quiver: on the back, one anchor for all their pieces
+            whole(ids, old[one], new[one], BOARD)
+        else:
+            for i in ids:
+                p = (0, 0, 0)
+                for b, v in s.W[i].items(): p = add(p, mul(place(s.V[i], b), v))
+                out[i] = p
+    s.V = out; s.fight = new; return s
+
+def grow_up(kinds):
+    """From now on these kinds are built in the second build."""
+    for k in kinds:
+        if k not in GROWN: GROWN.add(k); MAKE[k] = (lambda f: lambda j: tall(f(j)))(MAKE[k])
+grow_up(SOLDIERS)

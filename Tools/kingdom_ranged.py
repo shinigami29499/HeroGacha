@@ -1,8 +1,8 @@
 """The shapes of the two soldiers of each kingdom who fight from afar (Design/KINGDOM-MAGE-RANGED.md): goldmage (lamp staff), goldbow (longbow, drawn without a string: the game draws it),
-alchemist (flame nozzle, flask, tank on the back) and crossbow (crossbow, pavise on the back). They stand on the bodies of golden_parts.golden and unquiet_parts.soldier, with parts left out
+goldcaster (sun rod), alchemist (flask, box of flasks on the back) and crossbow (crossbow, pavise on the back) and silverbow (longbow, quiver). They stand on the bodies of golden_parts.golden and unquiet_parts.soldier, with parts left out
 and others put on. Plain Python. Everything held hangs on its hand bone alone, in pieces apart from the glove, so that the game can take it away; the glove itself never has that bone alone.
 Hands are those of this script; the file for the game is turned round (Shape.turned), so what is in R_Hand here is in the left hand there.
-Importing this file registers the four kinds in unquiet_parts."""
+Importing this file registers the six kinds in unquiet_parts."""
 import math
 import unquiet_parts as P
 import golden_parts as G
@@ -14,7 +14,7 @@ PLATE, LIT, DARK, BLUE, LIQUID, BRASS, LEATHER = 0, 1, 2, 3, 4, 7, 8
 tau = math.tau
 # half width of the bow limbs, how far the tips of the bow lie behind the grip, and where the tips are: along the weapon, towards the body (see bow_tips)
 BOW = dict(half=.700, sweep=.165, flick=.045)
-FOREIGN = ("goldmage", "goldbow", "alchemist", "crossbow")
+FOREIGN = ("goldmage", "goldbow", "goldcaster", "alchemist", "crossbow", "silverbow")
 
 # ---------------------------------------------------------------- building blocks
 def carried(s, k, lean):
@@ -123,6 +123,34 @@ def goldmage(j):
     hoop(s, lambda v, u, n: at(.972 + u, v, n), .028, .013, .010, G.GOLD, w, n=8, edge=G.BRIGHT)          # the ring at its top, 1.00 from the fist
     return done(s)
 
+# ---------------------------------------------------------------- golden: the war mage
+def goldcaster(j):
+    """The second of their two who work by the light: a long crimson coat where the lantern bearer wears ivory, an ivory stole, and a short rod with a great sun disc."""
+    s = G.golden(j, "goldcaster", leave=("chest cloth", "hanging", "tassets", "gloves"), pads=.80, sleeve=G.RED)
+    surface, skirt = s.surface, long_cloth(s)
+    for m in (1, -1):          # the stole: two straight ivory bands with gold edges from the shoulders to the belt
+        rows = [[surface(m * x + dx, z, -1, out) for dx, out in ((-.030, .022), (-.022, .048), (.022, .048), (.030, .022))] for z, x in ((.752, .072), (.850, .082), (.950, .100), (1.030, .118))]
+        ribbon(s, rows, (G.GOLD, G.IVORY, G.GOLD, G.SHADE), s.trunk)
+    wide = lambda z: ramp(z, (.235, .286), (.40, .276), (.60, .256), (.69, .234), (.735, .194)); deep = lambda z: ramp(z, (.235, .268), (.40, .258), (.60, .240), (.69, .216), (.735, .165))
+    at = around(wide, deep)
+    coat(s, at, ((14, 64), (-64, -14)), (.235, .40, .54, .69, .735), skirt, G.RED, G.GOLD)          # open in front over crimson
+    coat(s, at, ((70, 140), (-140, -70)), (.245, .40, .54, .69, .735), skirt, G.RED, G.GOLD)
+    coat(s, at, ((146, 214),), (.235, .40, .54, .69, .735), skirt, G.RED, G.GOLD)
+    s.loft([[around(lambda z: w_, lambda z: d_)(360 * q / 10, z) for q in range(10)] for z, w_, d_ in ((.50, .160, .112), (.72, .150, .112))], G.IVORY, skirt)
+    for k in "LR": glove(s, k, G.IVORY)
+    at, w = carried(s, "R", .30)
+    rod(s, at, w, ((-.300, .020), (.520, .020)), G.WOOD, 8)
+    rod(s, at, w, ((-.320, .014), (-.305, .034), (-.270, .034), (-.258, .019)), G.GOLD, 8)          # butt
+    rod(s, at, w, ((.500, .022), (.512, .040), (.548, .040), (.566, .026)), G.GOLD, 8)          # neck
+    disc_ = lambda v, u, n: at(.720 + u, v, n)
+    hoop(s, disc_, .165, .122, .020, G.GOLD, w, n=12, edge=G.BRIGHT)
+    s.loft([[at(.720 + r * math.cos(tau * q / 10), r * math.sin(tau * q / 10), k) for q in range(10)] for r, k in ((.030, -.026), (.062, -.012), (.062, .012), (.030, .026))], G.GLASS, w)          # the light in its middle
+    for q in range(8):          # spokes and rays
+        a = tau * (q + .5) / 8; c, si = math.cos(a), math.sin(a)
+        s.pipe([(at(.720 + r * c, r * si), .009, .009) for r in (.058, .126)], G.SHADE, w, n=4, up=(0, 0, 1))
+        s.pipe([(at(.720 + r * c, r * si), t_, t_) for r, t_ in ((.160, .022), (.205, .010), (.245, .002))], G.BRIGHT, w, n=4, up=(0, 0, 1))
+    return done(s)
+
 # ---------------------------------------------------------------- golden: the archer
 def bow_line(u):
     """The middle line of the bow: how far towards the archer it lies at u from the grip. The limbs sweep back and the ends flick forward again."""
@@ -152,34 +180,37 @@ def goldbow(j):
         rows = [[at(m * a, z, out) for z, out in ((.722, .024), (.700, .058), (.640, .076), (.620, .073), (.628, .046), (.712, .012))] for a in angles]
         ribbon(s, rows, (G.GOLD, G.GOLD, G.BRIGHT, G.BRIGHT, G.SHADE, G.SHADE), over)
     for k in "LR": glove(s, k, G.RED)
-    quiver(s)
-    # ---- the longbow, upright when the arm points forward (the thumb looks up then); .70 to each side of the fist; no string
+    quiver(s, G.RED, G.IVORY, G.GOLD, G.WOOD, G.IVORY)
+    longbow(s, G.WOOD, G.GOLD, G.IVORY)
+    return done(s)
+
+def longbow(s, wood, band, ivory):
+    """The longbow, upright when the arm points forward (the thumb looks up then); .70 to each side of the fist; no string: the game draws it."""
     at, w = carried(s, "L", 0); half = BOW["half"]
     us = [-half + 2 * half * u for u in (0, .025, .07, .14, .22, .30, .38, .44, .50, .56, .62, .70, .78, .86, .93, .975, 1)]
     def section(u):
         t = abs(u) / half; wide, deep = ramp(t, (0, .032), (.16, .040), (.55, .035), (.90, .024), (1, .015)), ramp(t, (0, .030), (.16, .024), (.55, .021), (1, .015)); v = bow_line(u)
         return [at(u, v + deep * cv, wide * st) for cv, st in ((1, 0), (.55, 1), (-.55, 1), (-1, 0), (-.55, -1), (.55, -1))]
-    s.loft([section(u) for u in us], G.WOOD, w)
+    s.loft([section(u) for u in us], wood, w)
     def wrap(u0, u1, r, colour):
         s.loft([[at(u, bow_line(u) + r * math.sin(tau * q / 6), 1.2 * r * math.cos(tau * q / 6)) for q in range(6)] for u in (u0, u1)], colour, w)
     for side in (1, -1):
-        wrap(*sorted((side * .095, side * .130)), .033, G.GOLD)          # bindings above and below the hand
-        wrap(*sorted((side * .628, side * .664)), .025, G.IVORY)          # where the string sits
-        wrap(*sorted((side * .672, side * .700)), .018, G.GOLD)          # tip
-    return done(s)
+        wrap(*sorted((side * .095, side * .130)), .033, band)          # bindings above and below the hand
+        wrap(*sorted((side * .628, side * .664)), .025, ivory)          # where the string sits
+        wrap(*sorted((side * .672, side * .700)), .018, band)          # tip
 
-def quiver(s):
-    """Square, ivory and crimson, across his back, its mouth over the shoulder of the bow hand, arrows in it."""
+def quiver(s, body, trim, band, wood, fletch):
+    """Square, across his back, its mouth over the shoulder of the bow hand, arrows in it."""
     w = s.only("C_Chest"); foot, mouth = (-.130, .292, .700), (.180, .292, 1.095); d = unit(sub(mouth, foot)); side = unit((d[2], 0, -d[0])); back = (0, 1, 0); long = math.dist(foot, mouth)
     def ring(f, k, deep): return [add(foot, add(mul(d, f * long), add(mul(side, a * k), mul(back, b * deep)))) for a, b in ((-1, -.6), (-.6, -1), (.6, -1), (1, -.6), (1, .6), (.6, 1), (-.6, 1), (-1, .6))]
     rows = ((0, .044, .032), (.03, .056, .044), (.14, .060, .046), (.17, .056, .043), (.66, .066, .050), (.69, .072, .056), (.97, .074, .058), (1.0, .066, .050))
-    s.loft([ring(*r) for r in rows], [G.RED, G.RED, G.RED, G.IVORY, G.RED, G.RED, G.GOLD], w)
+    s.loft([ring(*r) for r in rows], [body, body, body, trim, body, body, band], w)
     for i, (a, b, up) in enumerate(((-.040, -.012, .180), (-.004, .016, .225), (.034, -.014, .198), (.006, -.028, .160))):
         base = add(mouth, add(mul(side, a), mul(back, b))); top = add(base, add(mul(d, up), mul(side, a * .5)))
-        s.pipe([(sub(base, mul(d, .05)), .0075, .0075), (top, .0075, .0075)], G.WOOD, w, n=4, up=back)
+        s.pipe([(sub(base, mul(d, .05)), .0075, .0075), (top, .0075, .0075)], wood, w, n=4, up=back)
         for turn in (side, back):          # two crossed feathers, seen from every way
             thin = back if turn is side else side
-            s.loft([[add(add(top, mul(d, h)), add(mul(turn, x * wide), mul(thin, y * .005))) for x, y in ((-1, 0), (0, 1), (1, 0), (0, -1))] for h, wide in ((-.095, .012), (-.065, .038), (.004, .016))], G.IVORY, w)
+            s.loft([[add(add(top, mul(d, h)), add(mul(turn, x * wide), mul(thin, y * .005))) for x, y in ((-1, 0), (0, 1), (1, 0), (0, -1))] for h, wide in ((-.095, .012), (-.065, .038), (.004, .016))], fletch, w)
 
 # ---------------------------------------------------------------- silver: what the alchemist and the crossbowman share
 TILT, Y0, Z0 = .27, .012, 1.10
@@ -234,22 +265,12 @@ def recolour(s, old, new):
 def alchemist(j):
     s = P.soldier(j, "alchemist", leave=("ridge", "skirt", "gloves", "helmet"), breast=[DARK, BLUE, BLUE, BLUE, BLUE, BLUE])
     recolour(s, P.DEEP, BLUE)          # blue sleeves and hose where the melee soldiers wear dark cloth
-    hd = s.only("C_Head"); round_helmet(s, ((1.226, 1.266, .030, LEATHER, LEATHER), (1.300, 1.334, .016, LIT, PLATE)))          # the strap of the goggles, the round brow
-    # ---- the face: a leather mask, two goggles on a strap, three round filters
-    patch(s, 1.062, 1.285, lambda z: -ramp(z, (1.06, .80), (1.16, 1.12), (1.28, 1.16)), lambda z: ramp(z, (1.06, .80), (1.16, 1.12), (1.28, 1.16)), .014, LEATHER, hd, 6)
-    def facing(a, z, off):
-        """A flat frame on the helmet at this place: (x to the side, y up, n out) to a point."""
-        o = on_helm(a, z, off); n = unit(sub(on_helm(a, z, off + .1), o)); u = unit((math.cos(a), math.sin(a), 0)); v = (n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0])
-        if v[2] < 0: v = mul(v, -1)
-        return lambda x, y, k: add(o, add(mul(u, x), add(mul(v, y), mul(n, k))))
-    for a in (.37, -.37):
-        f = facing(a, 1.246, .036)
-        ribbon(s, [[f(r * math.sin(tau * (q + .5) / 8), r * math.cos(tau * (q + .5) / 8), k) for r, k in ((.068, -.012), (.064, .020), (.046, .020), (.042, -.012))] for q in range(8)], (LEATHER, BRASS, DARK, DARK), hd, loop=True)          # the rim
-        slab(s, disc(.048, 6), f, -.012, .006, LIT, hd, .006, PLATE)
-    for a, z, r in ((0, 1.100, .060), (.62, 1.140, .050), (-.62, 1.140, .050)):
-        f = facing(a, z, .002)
-        s.loft([[f(x, y, k) for x, y in disc(q, 6)] for q, k in ((r * .80, -.010), (r, .028), (r, .062), (r * .82, .072))], [DARK, BRASS, BRASS], hd)
-        slab(s, disc(r * .56, 6), f, .060, .080, LEATHER, hd, .004)
+    hd = s.only("C_Head"); round_helmet(s, ((1.300, 1.334, .016, LIT, PLATE),))          # the round brow
+    # ---- the face: a narrow slit under the brow and a veil of leather over nose and mouth, a hem at its upper edge
+    patch(s, 1.222, 1.262, lambda z: -1.20, lambda z: 1.20, .006, EMPTY, hd, 10)
+    jaw = lambda z: ramp(z, (1.058, .74), (1.12, 1.10), (1.20, 1.30))
+    patch(s, 1.062, 1.205, lambda z: -jaw(z), jaw, .020, LEATHER, hd, 10)
+    patch(s, 1.190, 1.212, lambda z: -1.30, lambda z: 1.30, .030, BRASS, hd, 10)
     # ---- the long blue apron coat, leather along its edges: one apron in front, a panel at each side, two behind
     skirt = long_cloth(s)
     wide = lambda z: ramp(z, (.335, .286), (.54, .264), (.735, .180)); deep = lambda z: ramp(z, (.335, .262), (.54, .242), (.735, .148))
@@ -275,14 +296,7 @@ def alchemist(j):
     # a strap over the back to the tank
     band(s, ((-.190, 1.040), (-.080, .965), (.040, .870), (.140, .790)), .026, .040, .030, LEATHER, s.trunk, side=1)
     for k in "LR": glove(s, k, LEATHER)
-    tank(s, skirt)
-    # ---- the brass nozzle: a short barrel with a flared mouth, .34 ahead of the fist
-    at, w = carried(s, "L", 1.0)
-    rod(s, at, w, ((-.085, .022), (-.072, .040), (-.040, .040), (-.030, .032)), BRASS, 6)
-    rod(s, at, w, ((-.034, .033), (.080, .036), (.090, .048), (.120, .048), (.130, .034), (.240, .034), (.250, .052), (.282, .052), (.286, .040), (.306, .046), (.340, .066)), BRASS, 6)
-    rod(s, at, w, ((.318, .040), (.341, .046)), P.EMPTY, 6)          # the mouth
-    s.pipe([(at(u, 0, t), r, r) for u, t, r in ((.040, -.030, .024), (.012, -.090, .024), (-.012, -.128, .022))], LEATHER, w, n=6, up=(1, 0, 0))          # grip
-    s.pipe([(at(u, 0, t), .011, .011) for u, t in ((.095, .040), (.105, .080), (.140, .092))], DARK, w, n=4, up=(1, 0, 0))          # lever
+    flask_box(s)
     # ---- the flask in the other hand: upright when that arm points forward, a piece of its own
     at, w = carried(s, "R", 0)
     rod(s, at, w, ((.030, .032), (.050, .066), (.085, .086), (.118, .089), (.150, .072), (.178, .044), (.192, .029), (.232, .029), (.238, .040), (.252, .040)),
@@ -290,25 +304,19 @@ def alchemist(j):
     rod(s, at, w, ((.248, .027), (.292, .031)), LEATHER, 8)
     return done(s)
 
-def tank(s, skirt):
-    """The brass tank on his back, two bands round it, a valve on top; a hose from the valve round to its foot, and one from there to the belt."""
-    w = s.only("C_Chest"); cx, cy = -.055, .364
-    def ring(z, r, n=12): return [(cx + 1.18 * r * math.sin(tau * q / n), cy + 1.14 * r * math.cos(tau * q / n), z) for q in range(n)]
-    rows = ((.706, .070), (.732, .106), (.770, .108), (.774, .122), (.812, .122), (.816, .108), (1.004, .108), (1.008, .122), (1.046, .122), (1.050, .108), (1.100, .096), (1.146, .034))
-    s.loft([ring(z, r, 10) for z, r in rows], [DARK, BRASS, BRASS, LEATHER, BRASS, BRASS, BRASS, LEATHER, BRASS, BRASS, BRASS], w)
-    s.pipe([((cx, cy, z), r, r) for z, r in ((1.138, .034), (1.180, .034), (1.184, .024), (1.206, .024))], BRASS, w, n=8, up=(1, 0, 0))
-    for x, z in ((-.07, .90), (.07, .90)): block(s, (cx + x, cy + .085, z), (1, 0, 0), (0, 0, 1), (0, 1, 0), (.012, .012, .012), LEATHER, w, .005)
-    for z in (.91,): s.pipe([((cx, cy - .10, z), .022, .022), ((cx, .120, z), .022, .022)], DARK, w, n=5)          # it sits off the back on two arms
-    loop = curve([(cx, cy, 1.196), (cx - .085, cy + .010, 1.225), (cx - .175, cy + .020, 1.140), (cx - .200, cy + .020, .940), (cx - .180, cy + .015, .770), (cx - .110, cy, .690), (cx - .02, cy, .690)], 10)
-    s.pipe([(p, .027, .027) for p in loop], LEATHER, w, n=6, up=(0, 1, 0))
-    def along(p): a = min(1, max(0, (p[1] - .08) / .22)); return {"C_Chest": a + 1e-9, "C_Hips": 1 - a + 1e-9}
-    low = curve([(cx, cy, .715), (cx + .03, cy + .02, .625), (.120, .310, .585), (.220, .200, .615), (.245, .060, .680), (.215, -.005, .712)], 10)
-    s.pipe([(p, .025, .025) for p in low], LEATHER, along, n=5)
-    s.pipe([((.216, -.006, .712), .034, .034), ((.198, -.048, .716), .034, .034)], BRASS, s.only("C_Hips"), n=8)          # where it ends at the belt
+def flask_box(s):
+    """A leather box of spare flasks high on his back: blunt, square, their corked necks standing out of the top."""
+    w = s.only("C_Chest"); up, side, back = (0, 0, 1), (1, 0, 0), (0, 1, 0)
+    block(s, (0, .215, .900), side, up, back, (.125, .150, .070), LEATHER, w, .014)
+    for z in (.800, 1.000): block(s, (0, .215, z), side, up, back, (.131, .014, .076), BRASS, w, .004)
+    for x in (-.070, 0, .070):
+        s.pipe([((x, .215, z), r, r) for z, r in ((1.040, .026), (1.095, .026), (1.100, .016), (1.125, .016))], LIQUID, w, n=6, up=(1, 0, 0))
+        s.pipe([((x, .215, z), .019, .019) for z in (1.120, 1.150)], DARK, w, n=6, up=(1, 0, 0))
 
-# ---------------------------------------------------------------- silver: the crossbowman
-def crossbow(j):
-    s = P.soldier(j, "crossbow", leave=("skirt", "gloves", "helmet"))
+# ---------------------------------------------------------------- silver: the crossbowman and the archer
+def marksman(j, who):
+    """The body of the two who shoot: round helmet with a narrow visor, quilted blue skirt."""
+    s = P.soldier(j, who, leave=("skirt", "gloves", "helmet"))
     recolour(s, P.DEEP, BLUE)
     hd = s.only("C_Head"); round_helmet(s, ((1.270, 1.318, .022, PLATE, LIT),))          # the brow
     # ---- the visor: a narrow straight slit under a round brow, a round chin piece below it with breathing slits at the sides only
@@ -333,12 +341,24 @@ def crossbow(j):
     under = around(lambda z: ramp(z, (.51, .212), (.73, .150)), lambda z: ramp(z, (.51, .172), (.73, .120)), .72)
     s.loft([[under(360 * q / 10, z) for q in range(10)] for z in (.515, .620, .725)], DARK, skirt)
     block(s, silver_front(0, .733, .036), (1, 0, 0), (0, 0, 1), (0, -1, 0), (.030, .024, .006), PLATE, s.only("C_Hips"), .004)
-    # strap of the pavise across the breast
+    for k in "LR": glove(s, k, LEATHER)
+    return s, skirt
+
+def strap(s):
+    """Across the breast, with a buckle: it holds what he carries on his back."""
     line = ((.190, 1.048), (.130, 1.000), (.060, .935), (-.010, .870), (-.075, .810), (-.140, .772))
     band(s, line, .028, .046, .030, LEATHER, s.trunk)
     block(s, silver_front(.096, .968, .054), unit((1, 0, .9)), unit((-.9, 0, 1)), (0, -1, 0), (.030, .036, .008), PLATE, s.only("C_UpperChest"), .004, LIT)
-    for k in "LR": glove(s, k, LEATHER)
-    bolt_case(s, skirt); pavise(s); weapon(s)
+
+def crossbow(j):
+    s, skirt = marksman(j, "crossbow")
+    strap(s); bolt_case(s, skirt); pavise(s); weapon(s)
+    return done(s)
+
+def silverbow(j):
+    """The silver archer (owner: "Silver -> add bow"): the longbow, a blue quiver on his back and no pavise."""
+    s, skirt = marksman(j, "silverbow")
+    strap(s); quiver(s, BLUE, PLATE, LIT, LEATHER, LIT); longbow(s, LEATHER, PLATE, LIT)
     return done(s)
 
 def bolt_case(s, skirt):
@@ -398,13 +418,14 @@ def weapon(s):
     beam(((.120, .040, .040, .072), (.160, .040, .040, .072)), PLATE)          # the nut that holds the string
 
 # ---------------------------------------------------------------- what make_unquiet.py needs to know of them
-MAKE = dict(goldmage=goldmage, goldbow=goldbow, alchemist=alchemist, crossbow=crossbow)
+MAKE = dict(goldmage=goldmage, goldbow=goldbow, goldcaster=goldcaster, alchemist=alchemist, crossbow=crossbow, silverbow=silverbow)
 # silver: plate, its light, its shade and blue as the three silver melee soldiers have them (their blue is the plume's), the flask's liquid, the black of the slit, brass, leather; no 6 and nothing from 9 on burns
 SILVER = ["97a3b7", "cdd6e4", "465068", "3162ba", "c4703a", "0b0b12", "0b0b12", "b8924a", "6e4a30"] + ["97a3b7"] * 7
-P.MAKE.update(MAKE); P.PALETTE.update(goldmage=G.PALETTE, goldbow=G.PALETTE, alchemist=SILVER, crossbow=SILVER); P.TALL.update(dict.fromkeys(FOREIGN, P.TALL["soldier"]))
+P.MAKE.update(MAKE); P.PALETTE.update(goldmage=G.PALETTE, goldbow=G.PALETTE, goldcaster=G.PALETTE, alchemist=SILVER, crossbow=SILVER, silverbow=SILVER); P.TALL.update(dict.fromkeys(FOREIGN, P.TALL["soldier"])); P.grow_up(FOREIGN)
 # the mage holds his staff as the spearmen hold theirs; the archer stands side on, the bow arm out, the other hand at the chest;
-# the alchemist points the nozzle level and holds the flask up beside him; the crossbowman holds the stock at the hip with the elbow out (so the bow lies flat), the other hand under it
-P.STANCE["goldmage"] = P.STANCE["spearman"]
+# the alchemist holds the flask up beside him, the other hand ready; the crossbowman holds the stock at the hip with the elbow out (so the bow lies flat); the silver archer stands as the golden one
+P.STANCE["goldmage"] = P.STANCE["goldcaster"] = P.STANCE["spearman"]
 P.STANCE["goldbow"] = dict(lead=(.99, -.07, -.07), leadElbow=(-.1, -1, -.15), rear=(.20, -.36, .48), rearElbow=(-.6, -.6, .8), pelvis=4, chest=8, turn=52, twist=56)
-P.STANCE["alchemist"] = dict(lead=(.70, -.68, -.08), leadElbow=(-.2, -1, -.3), rear=(.42, -.46, .72), rearElbow=(-.5, -.8, .7), pelvis=6, chest=12, turn=36, twist=26)
+P.STANCE["alchemist"] = dict(lead=(.55, -.66, -.24), leadElbow=(-.2, -1, -.3), rear=(.42, -.46, .72), rearElbow=(-.5, -.8, .7), pelvis=6, chest=12, turn=36, twist=26)
 P.STANCE["crossbow"] = dict(lead=(.58, -.83, .52), leadElbow=(-.2, -1, -.2), rear=(.34, -.50, .42), rearElbow=(-.67, -.20, .57), pelvis=5, chest=8, turn=40, twist=30)
+P.STANCE["silverbow"] = P.STANCE["goldbow"]

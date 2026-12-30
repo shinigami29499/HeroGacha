@@ -1,5 +1,13 @@
 # Model team
 
+## Soldiers (Soldiers lead, `claude/soldiers-resize`). Read this first for any soldier.
+
+- **Held by:** Claude Soldiers lead, since 30 December 2026. Coordinator `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
+- **Task (owner, 30 December):** "Solider model need update. Smaller scale compare to hero or some what the same , dont do chibi style as given sheet. Use new size. Remove any gun model. Silver -> add bow. Gol-> add healer and mage". Then: "Crossbow can keep. Only fantasy weapon is allow, no gun, no tech".
+- **Plan:** [ ] 1. all soldiers on the hero build (`tall()` in `Tools/unquiet_parts.py`); [ ] 2. alchemist without nozzle, hose, tank, goggles, filter mask; new `silverbow`; new `goldcaster` (war mage; `goldmage` stays the healer); [ ] 3. Blender export; [ ] 4. game code, after `claude/fight-story-plain` is merged in.
+- **Next step:** see Result; scripts are in `Tools/`, drafts go to `D:/AnimeArt/HeroGacha/work/soldiers-resize`.
+- **Result:** shapes written (steps 1 and 2); drafts being looked at. Not built in Blender.
+
 ## Now (30 December 2026)
 
 - **Nashira:** new body and face finished and in `Assets/Nashira` (run `face4`, 30 December). The Design lead's final grade: face 8/10, likeness 7/10, yes to the export. Seen in Blender only; no fighter and no line in `Setup.cs` yet. Never ship the copy of `worktree-agent-a1986594e33fedbe9` (old face). Section below, log in [work/nashira-model.md](work/nashira-model.md).

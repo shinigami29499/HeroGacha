@@ -12,7 +12,7 @@ import kingdom_ranged as K
 parts = D.parts
 
 # what each holds: (hand in the script, lean of the weapon)
-HOLDS = dict(goldmage=(("R", .30, "staff"),), goldbow=(("L", 0.0, "bow"),), alchemist=(("L", 1.0, "nozzle"), ("R", 0.0, "flask")), crossbow=(("R", 1.0, "crossbow"),))
+HOLDS = dict(goldmage=(("R", .30, "staff"),), goldbow=(("L", 0.0, "bow"),), alchemist=(("R", 0.0, "flask"),), crossbow=(("R", 1.0, "crossbow"),), silverbow=(("L", 0.0, "bow"),), goldcaster=(("R", .30, "rod"),))
 
 def aim(hand, m, lean, goal, up):
     """Turns a hand so that its weapon looks along goal, and what points up with the arms spread along up."""
@@ -22,11 +22,11 @@ def quiet(m):
     k = m.kind; pose = D.QUIET
     if k in ("alchemist", "crossbow"): pose = dict(D.QUIET, **{a: v for a, v in D.arrays(parts.STANCE[k]).items() if a in ("lead", "leadElbow", "rear", "rearElbow")})
     D.body.pose(pose)
-    if k in ("goldmage", "goldbow"):          # the arms further out than the golden three have them, so that what he holds is seen beside him
+    if k in ("goldmage", "goldbow", "goldcaster", "silverbow"):          # the arms further out than the golden three have them, so that what he holds is seen beside him
         for h, m_ in (("L", 1.), ("R", -1.)): D.turned_so(h + "_UpperArm", ((m_, 0, 0), (0, 0, 1.)), ((m_ * .80, .0, -.60), (m_ * .60, 0, .80))); D.turned_so(h + "_LowerArm", ((m_, 0, 0), (0, 0, 1.)), ((m_ * .60, -.55, -.58), (0, 0, 1.)))
-    if k == "goldmage": aim("R", -1, .30, (-.03, -.05, 1.), (0, -1, 0))
-    if k == "goldbow": D.turned_so("L_Hand", ((0, -1., 0), (-1., 0, 0)), ((.03, -.05, 1.), (-1., -.1, 0)))
-    if k == "alchemist": aim("L", 1, 1.0, (.55, -.66, -.52), (.1, -.6, .8)); D.turned_so("R_Hand", ((0, -1., 0), (-1., 0, 0)), ((0, -.1, 1.), (1., 0, 0)))
+    if k in ("goldmage", "goldcaster"): aim("R", -1, .30, (-.03, -.05, 1.), (0, -1, 0))
+    if k in ("goldbow", "silverbow"): D.turned_so("L_Hand", ((0, -1., 0), (-1., 0, 0)), ((.03, -.05, 1.), (-1., -.1, 0)))
+    if k == "alchemist": D.turned_so("R_Hand", ((0, -1., 0), (-1., 0, 0)), ((0, -.1, 1.), (1., 0, 0)))
     if k == "crossbow": aim("R", -1, 1.0, (.72, -.62, -.30), (.25, -.15, .95))
     return D.skin(m.s, m.V)
 
@@ -35,7 +35,7 @@ def shot(m, P, way, wide, high, scale, mid, over=2):
     flip = lambda q: (-q[0], q[1], q[2])
     return ImageOps.mirror(D.picture(m, P, flip(way), wide, high, scale, np.array(flip(mid), float), over))
 
-ROW = dict(goldmage=0, goldbow=1, alchemist=2, crossbow=3)
+ROW = dict(goldmage=0, goldbow=1, alchemist=2, crossbow=3, goldcaster=0, silverbow=3)
 # on the sheet, in its own pixels: the top of the helmet and the soles of each row; the middle of each figure's body, for each column
 HEAD = (80, 525, 988, 1627); SOLE = (413, 848, 1487, 2140); MIDDLE = ((652, 1530, 2390), (667, 1526, 2382), (662, 1528, 2357), (655, 1530, 2357))
 FIGHT = D.FIGHT; OTHER = (-FIGHT[0], FIGHT[1], FIGHT[2]); MINE = (-FIGHT[0], 0, FIGHT[2]); FAR = (FIGHT[0], 0, FIGHT[2])          # MINE: the camera of the game, the enemy looking left
@@ -59,10 +59,10 @@ def compare(m):
 
 def small_(models):
     """150 pixels high from the camera of the fight, all four in their stances; below, the same enlarged; last, seen from the other side."""
-    row = Image.new("RGB", (720, 300), (236, 236, 236))
+    row = Image.new("RGB", (1080, 300), (236, 236, 236))
     for j, way in enumerate((MINE, FAR)):
         for i, m in enumerate(models): row.paste(shot(m, m.posed(D.stance(m.kind)), way, 180, 150, 150 / 2.3, (0, -.20, .80), over=4), (180 * i, 150 * j))
-    big = Image.new("RGB", (2160, 1200), (236, 236, 236)); big.paste(row, (720, 0)); big.paste(row.resize((2160, 900), Image.NEAREST), (0, 300))
+    big = Image.new("RGB", (3240, 1200), (236, 236, 236)); big.paste(row, (1080, 0)); big.paste(row.resize((3240, 900), Image.NEAREST), (0, 300))
     big.save(f"{OUT}/draft-small.jpg", quality=95)
 
 # ---------------------------------------------------------------- the checks
@@ -114,7 +114,7 @@ def others(m, held):
 
 def bow_tips(m):
     """The two tips from the middle of the fist, in the finished file (turned round, grown skeleton, arms spread)."""
-    s = m.s; wrist = np.array(s.at("L_Hand")); fist = wrist + (.055, 0, 0); size = parts.SIZE["L_Hand"]
+    s = m.s; wrist = np.array(s.at("L_Hand")); fist = wrist + (.055, 0, 0); size = parts.SIZE2["L_Hand"]
     print("bow tips of goldbow from the middle of the fist (R_Hand of the file):")
     for u in (.70, -.70):
         d = np.array((0, -1., 0)); v = np.array((-1., 0, 0)); p = fist + d * u + v * K.bow_line(u); q = p - fist
