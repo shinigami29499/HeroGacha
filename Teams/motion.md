@@ -2,6 +2,16 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Captured Muay Thai and taekwondo for Lin (31 December 2026, branch `claude/motion-capture`)
+
+- **Owner:** "use this motion pack as u wished. change lin motion combat to use cherry pick from muaythai and karate". The pack has no karate; taekwondo stands for it.
+- **What:** eight of her blows (three of Attack 1, three of Attack 2 with `linlow` and `linside`, the two counter punches) play a sampled capture: `Tools/capture.py` writes `LinCapture.cs`, `Capture` in `LinLively.cs` fits it, `Captured` in `Fighter.cs` plays it. At the hit the striking limb is the old one (reach and moment unchanged). Includes `claude/motion-runs-136`.
+- **Kept ours:** stance (a Muay Thai high guard failed `guard`), flying knee, ultimate, Fire Dome, reactions, falls (the pack has no hit reactions).
+- **Checked:** compile; `guard`, `strikes`, `play`, `linc`, `light`, `chin` without WRONG; `straight` 2 and `posture` 21 as before; seen in Unity (film Attack 1 and 2, windowless, no exception).
+- **Not checked:** the phone, a whole fight, critical blows and facing left by picture, braid and coat checks, the new Lin of `claude/model-sheet-3`.
+- **Honest grade:** wind-ups and recoveries differ; contact poses look as before. **Next:** harder contact poses for the kicks, then reactions.
+- **Pictures:** `D:/AnimeArt/HeroGacha/work/motion/capture-2026-12-31/` (old above, new below; `unity-*.png`).
+
 ## A run that differs from hero to hero (30 December 2026, branch `claude/motion-runs-136`)
 
 - **Held by:** Claude Motion lead, from `claude/motion-lively-3` `19a86a68`. Status: delivered, waits for a release.
