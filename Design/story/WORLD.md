@@ -52,7 +52,7 @@ The Council's soldiers wear gold, and nobody on earth is better drilled. Where t
 
 The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have often been at war with each other. Neither of them likes to say who began it.
 
-Celestia is the high priestess of Orisande, and the youngest who ever sat in its Council. The others have learned to wait. She never has. When they told her that hope could be sent from here by messenger, she took her staff, gathered a small company and the golden banner, and set out to carry it from village to village herself. Nobody there has ever managed to say no to her.
+Tansy is chief healer to the Council of Orisande, and the youngest who ever sat among them. The others have learned to wait. She never has. When they told her that hope could be sent from here by messenger, she took her satchel, gathered a small company and the golden banner, and set out to carry it from village to village herself. Nobody there has ever managed to say no to her.
 
 ### Lin's village
 
@@ -68,17 +68,17 @@ But magic draws what is hungry for it. While she still lay senseless, the Gloam 
 
 A man whom nobody knew saw it, and took her away from them. He looked at her for a long time, as though he knew her face. Nothing in that village has had its colour since.
 
-### The first dawn
+### The girl with a stick
 
-Its one line: The first morning of the world came back, and it came with open hands.
+Its one line: Not every light is holy. Some of them only make things grow.
 
-Before the first day there was a first dawn. The world lay finished in the dark, and nobody had ever seen it, not even those who had made it. Then the light came up over the edge of the sea, and there it all was, every hill and every river, shining with dew. That dawn had a spirit, and the spirit loved what it saw so much that it could hardly bear to make room for the day.
+In the fields that are now Orisande there was a village with one street, and at the end of it a woman who dried herbs. When magic came back, her daughter woke with a very small share of it. Nothing shone. No bell rang. But whatever she pushed into the ground took root, and a cut flower in her hand would last until she remembered to put it down.
 
-It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. Nothing under the world can keep it, for it gives itself away. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
+Her name was Tansy, after a bitter yellow weed that comes up wherever it likes. Her mother used it for fevers. The neighbours mostly asked the girl to see to their leeks.
 
-So it was born as a child, in a village of the land that is now Orisande. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry. When she was still small, the cult came for her village, and a woman with fire in her hands stood in its way, and took no life, and left.
+One evening the pale robes came up the street, asking for her by name. She took a bean pole and stood in the road, because nobody else was standing there. A woman with fire in her hands came down the hill and stood beside her. When it was over, nobody was dead, and the woman had a cut on her arm. Tansy had it half tied up with a dock leaf when the woman said that she had to go.
 
-Celestia does not know who she is. She believes that the goddess has returned, for she has seen her. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith. She believes as one believes in somebody one has met.
+Tansy has not liked to leave a thing half done since. She learned every leaf her mother knew, and then she went to people who knew more. She does not call herself holy, and she is rather puzzled when others try. She boils the water, washes her hands and stays until the fever turns.
 
 ### Kindness and the lie
 
@@ -123,16 +123,16 @@ A stranger saved her from a cult, taught her to fight, and one day did not come 
 **Heart**
 She walks alone and tries to be hard as stone, yet her heart is as gentle as a warm sun. She stops every fight she can, and she has never taken a life.
 
-### Celestia
+### Tansy
 
 **Past**
-The spirit of the first dawn came into the world as a golden child. When she was small, a woman with fire in her hands saved her village.
+Her mother dried herbs, and whatever the child planted took root. A woman with fire in her hands saved her village, and left before her arm was tied up.
 
 **Path**
-She took that woman for the goddess returned. High priestess now, she carries the golden banner from village to village, to bless them and give hope.
+So she learned to heal, to finish what she began. Now she carries the Council's banner from village to village, and looks at every stranger's arms.
 
 **Heart**
-Soft, innocent and full of hope, she believes in the goddess of creation with a faith that no night has ever put out.
+Soft, trusting and full of hope, she will sit up all night with anybody. She sings when she is frightened, and she never gives up on a patient.
 
 ### Lielle
 
@@ -189,6 +189,28 @@ She left the guard and took to the roads. She has not struck first since. She le
 **Heart**
 Grave, exact and very polite, she stands where the blow will fall. His charm hangs from her hilt and rings whenever she moves to draw.
 
+### Reinhart
+
+**Past**
+A cooper's son, he held the door with a barrel lid the night the Gloam came. He was too small. A neighbour stood in front of him, and was lost.
+
+**Path**
+He made a round shield of oak and iron and learned the sword. Now he walks the roads, and stands in front of whoever has nobody else to do it.
+
+**Heart**
+Quiet, stubborn and very bad at being thanked, he counts the others first, then counts them again, and himself not at all.
+
+### Suyin
+
+**Past**
+She was the quiet child of a roadside wine house, where she learned which guests never take off their swords, and what people say at the third cup.
+
+**Path**
+She is paid to reach men whom no law reaches. Before the work she pours them a cup and listens. Some she leaves alive, and she keeps no money for those.
+
+**Heart**
+Dry, unhurried and seemingly half asleep, she misses nothing. One of her gourds stays full, for someone she has not met a second time.
+
 ## Heroes, the title
 
 It stands under or behind the name: "Lin, The Lone Ember".
@@ -196,7 +218,7 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Hero | Title |
 | --- | --- |
 | Lin | The Lone Ember |
-| Celestia | The Unfading Light |
+| Tansy | The Mending Hand |
 | Lielle | The Smiling Tide |
 | Evamor | The Unbroken Circle |
 | Eva, alone | The First Breath |
@@ -204,6 +226,8 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Nashira | The Brightest Night |
 | Isveig | The Waking Frost |
 | Severine | The Patient Blade |
+| Reinhart | The Sworn Shield |
+| Suyin | The Last Cup |
 
 ## Heroes, the spoken line
 
@@ -214,10 +238,10 @@ One line each, said to the player beside the hero on the hero page. Two rows, br
 Watch your step.
 Small things live here too.
 
-### Celestia
+### Tansy
 
-Look up with me.
-Tomorrow will be kinder, I know it.
+Sit, and let me see that.
+No, sitting means sitting down.
 
 ### Lielle
 
@@ -244,6 +268,16 @@ Go on. Tell me what I missed.
 After you. I never strike first.
 I did once. Once was enough.
 
+### Reinhart
+
+Get behind me.
+I will count heads afterwards.
+
+### Suyin
+
+Sit. Have a cup.
+Tell me who sent you, and slowly.
+
 ## Heroes, the long version
 
 The background of each hero, for us. The pages of Story mode are their own texts and stand in `Assets/Game/Resources/chapters.txt`; if something changes here, look there as well.
@@ -258,15 +292,13 @@ A man she had never seen took her away. He brought her up as his own and taught 
 
 She has looked for him ever since. She has not aged by a day. She is a warrior, grave and guarded, forever trying to be tougher than she feels, and she goes where she is needed and leaves before she can be thanked. She has never taken a life. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
 
-### Celestia
+### Tansy
 
-Some lives seem to begin in sunlight. Celestia was a golden child, and wherever she went, luck and happiness went with her, as though they could not bear to be anywhere else.
+Tansy's mother dried herbs at the end of the one street in the village, and Tansy grew up among bundles hung from the beams. When magic came back she woke with a very small share of it: whatever she planted took root.
 
-When she was small, robed people came for her village, and a woman with fire in her hands stood in their way. The woman killed nobody. She sent them all running, set the roof beam back where it had been, and walked on before anyone had learned her name. Celestia remembered the light, and the face, and she was quite certain what she had seen. The goddess had come back.
+When she was small, robed people came for her by name, and a woman with fire in her hands stood beside her in the road. Nobody was killed. The woman walked on with a cut on her arm, before the child had finished tying it up. Tansy learned healing so that she would not leave a thing half done again.
 
-She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her to the highest honour of her faith: high priestess of the Golden Kingdom. Now she walks from village to village with a small company and a golden banner, so that hope may reach the places where no messenger goes.
-
-The world has not made her hard. She is soft still, innocent still, and brimming with hope. She carries a staff, and when she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
+She is soft, trusting and full of hope, sings when she is frightened, and will not give up on anybody. She is not holy and does not claim to be. She carries the golden banner because the Council gave it to her, and only much later learns that they gave it to keep her where they could see her.
 
 ### Lielle
 
@@ -329,3 +361,13 @@ The guard called it a misfortune of the times, and said that no one would have d
 Now she walks the roads where there is no guard at all. She asks who goes there, and she waits for the answer. When a blow comes, she lets it come: she sets herself in its way, turns it on her blade, and only then does she strike. People who travel behind her say that they have never been so safe, or seen anyone so slow to begin and so quick to finish.
 
 Severine is grave and exact. Her manners are perfect, even to those who are trying to kill her, and she lets them go first through every door and into every fight. She counts the people in her care each evening and again each morning. She does not talk about that night. But if someone who is young and quick draws too soon, she lays two fingers on their wrist, and waits, and lets them look.
+
+## Reinhart and Suyin, the long version
+
+### Reinhart
+
+A cooper's son. The night the Gloam came to his street he held the door with a barrel lid, and a neighbour had to step in front of him and was lost. He made a proper shield afterwards, round and of oak, and he has stood in front of people since. He is tied to no other hero.
+
+### Suyin
+
+She grew up in a roadside wine house, watching guests. She is paid to reach people whom no law reaches, hears them out over a cup first, and now and then leaves one alive and keeps no money for it. One of her gourds is kept full for somebody. She is tied to no other hero.

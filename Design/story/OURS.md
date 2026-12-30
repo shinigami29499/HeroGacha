@@ -246,3 +246,7 @@ The owner's: a mage and a ranged soldier for both the golden and the silver king
 ## Worlds 4 to 10 (30 December 2026)
 
 The owner's: more chapters, many worlds built on their story, and the theme of twist, betrayal, lies, broken people and beauty. **All that happens in chapters 31 to 102 is ours** ([worlds/PLAN.md](worlds/PLAN.md), and the last section of [WORLDBOOK.md](WORLDBOOK.md)). Number 104 no longer holds: from chapter 31 the cult and the Holy Council are one.
+
+## Tansy, Reinhart and Suyin (31 December 2026)
+
+The owner's: the three heroes and their looks, that the healer takes Celestia's part and is not holy, and Reinhart's name. **Ours:** Tansy's mother, her small gift of making things grow, the cut arm she did not finish tying up, her post as chief healer to the Council, and that the Council gave it to watch her; the rooms full of shut-away lights that call the lake up in Argenmere; Reinhart the cooper's son and the neighbour; Suyin's wine house, her cups and her gourd. The world page of the first dawn is gone, and nothing in the story is now a first dawn.

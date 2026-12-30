@@ -78,7 +78,7 @@ public partial class Hud
         if (Whom_(k) >= 0) { SpiritTile(r, s, k, skill, round); return; }
         int i = Array.IndexOf(k.skills, skill);
         if (i >= 0) { Late(page, Draw(r, null, new Rect(0, 0, 1, 1), Color.white).Round(round), k, "skill" + i, () => OldSkill(skill, 1)); return; }
-        var e = Element(k); bool light = e.sign == "light"; Flat(r, light ? new Color(.97f, .82f, .47f) : e.sign is "water" or "ice" or "dark" ? e.strip : new Color(.94f, .478f, .11f)).Round(round); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
+        bool spirit = k.second == Kit.Second.Spirit, light = !spirit && k.job is Job.Knight; Flat(r, light ? new Color(.97f, .82f, .47f) : !spirit && k.job is Job.Healer or Job.Assassin or Job.Mage or Job.Frost or Job.Guard or Job.Wanderer ? Theme(k).strip : new Color(.94f, .478f, .11f)).Round(round); Sign(At(r, s * .2f, s * .2f, s * .6f, s * .6f), skill.icon, light ? Ink : Color.white);
     }
 
     static bool OfClass(Skill s) => s.tag.EndsWith(" passive");          // "Warrior passive" and the like; a passive of one hero is only "Passive"

@@ -200,7 +200,7 @@ public partial class Fighter : MonoBehaviour
         Health = maxHealth;
         head = body.GetBoneTransform(HumanBodyBones.Head); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         look = Quaternion.Inverse(Quaternion.Inverse(head.rotation) * transform.rotation);
-        poser = new Poser(body); tumble = new Tumble(body, poser, home); runner = new Runner(poser, transform, set.gait); footwork = new Footwork(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); if (HealerBody.Fits(this)) { hers = new HealerBody(body, poser); poser.Staff = true; } poser.Size(true);
+        poser = new Poser(body); tumble = new Tumble(body, poser, home); runner = new Runner(poser, transform, set.gait); footwork = new Footwork(poser, transform); pose = Poses.Guard; joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake(); poser.Size(true);
         body.SetBool("Swap", true);
         skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); Round(true);
         // Heel and ball of both shoes, taken from the standing rest pose, where the soles lie on the floor.
@@ -209,9 +209,24 @@ public partial class Fighter : MonoBehaviour
             var t = body.GetBoneTransform(b); if (!t) continue;
             var p = t.position; p.y = transform.position.y; soles.Add((t, t.InverseTransformPoint(p)));
         }
-        if (hers != null) Settled_();
+        
     }
 
+    const float Against = .95f, Most = .21f;          // how much of the slant is taken back, in parts; how far she leans for it at most: metres to a metre of height
+    float against;
+    /// <summary>How far she leans against the slant now, along her way, metres to a metre of height.</summary>
+    public float Leans { get; private set; }
+    /// <summary>The camera looks down from near by: towards the edges of the picture whatever is upright leans outwards, and in a long robe a body then looks as if it sat. She leans a few degrees against it, over feet that stay where they are.</summary>
+    /// part: how much of it, 0 to 1; into: a pose the caller owns.
+    Pose Upright(Pose p, float dt, float part = 1, Pose into = null)
+    {
+        var cam = Camera.main; float goal = 0;
+        if (cam) { var eye = cam.transform; var to = transform.position - eye.position; float deep = Vector3.Dot(to, eye.forward); if (deep > 4) goal = Mathf.Clamp(Against * Vector3.Dot(to, eye.right) * eye.forward.y / deep, -Most, Most); }
+        against = Mathf.Lerp(against, goal, 1 - Mathf.Exp(-6 * dt)); float by = cam ? part * against * Vector3.Dot(transform.forward, cam.transform.right) : 0; Leans = by; if (Mathf.Abs(by) < .002f) return p;
+        var q = into == null ? Pose.Mix(p, p, 0) : Pose.Mix(p, p, 0, into); float tips = Mathf.Atan(by) * Mathf.Rad2Deg; q.hip.x += by; q.pelvis += tips; q.chest += tips; q.staff.x += by * q.staff.y; return q;
+    }
+    /// <summary>For the cloth of a long robe (HealerCloth.cs): off the ground or down.</summary>
+    internal bool RobeTumbling => Airborne || Lying;
     readonly List<(Transform bone, Vector3 at)> soles = new();
     public float Sunk { get; private set; }           // how far the recorded pose had a sole below the floor, metres
     /// <summary>What her face shows.</summary>
@@ -355,8 +370,8 @@ public partial class Fighter : MonoBehaviour
         if (landed && strike.art == Art.Slam) lift = 0; else if (!up) lift = Borne ? hover : Mathf.Max(hover, lift - dt * 3.2f); else if (landed && Vaults) { float down = Mathf.InverseLerp(.1f, .92f, held / strike.hold); lift = strike.hop * (1 - down * down); }          // the flying knee does not hang at the top: it falls while the blow stands
         else if (!landed) { float r = raised / strike.windup; lift = strike.hop * (strike.art == Art.Slam ? r < .82f ? Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.16f, .44f, r)) + .05f * Mathf.InverseLerp(.44f, .82f, r) : 1.05f * (1 - Mathf.Pow(Mathf.InverseLerp(.82f, 1, r), 2.2f)) : Mathf.Sin(Mathf.PI / 2 * Mathf.InverseLerp(.35f, 1, r))); }          // a slam hangs in the air and falls at once          // the cyclone says the height itself, whoever it lets go falls
         Nod(hips.position.y - transform.position.y);
-        if (Dazed()) { if (hers != null) Droop(dt); return; }          // Daze.cs
-        Stage(hips); if (hers != null) { if (own_) return; Droop(dt); }          // her own body holds her head itself (HealerFighter.cs)
+        if (Dazed()) return;          // Daze.cs
+        Stage(hips);
 
         if (facing < .01f) return;
         var nod_ = nod;
@@ -426,7 +441,7 @@ public partial class Fighter : MonoBehaviour
     protected virtual bool Freely => false; protected Pose Posed => pose ?? Poses.Guard;
 
     /// <summary>Runs, and nothing else moves the body.</summary>
-    public bool Runs => hers == null && current == "run" && move == null && !flying && (stun <= 0 && Alive || Flees);
+    public bool Runs => current == "run" && move == null && !flying && (stun <= 0 && Alive || Flees);
     /// <summary>Beaten, and on the way off the court; the pose in which such a one gets up, null: not now.</summary>
     protected virtual bool Flees => false; protected virtual Pose Gathering => null; protected bool flying_ => flying;
     /// <summary>1: a soft run, smaller steps, calmer arms.</summary>
@@ -460,7 +475,7 @@ public partial class Fighter : MonoBehaviour
 
     void Stage(Transform hips)
     {
-        float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt; own_ = hers != null && Alive && !flying; if (own_) { Glide(dt); return; }
+        float dt = Time.deltaTime; beat += dt; if (freeze <= 0) hurting += dt;
         var blow = move != null && !Freely ? Keys(move) : null; Pose goal = null; float speed = 12;
         var duck = blow == null && Alive && stun <= 0 ? Evading : null;
         if (blow != null) pose = Throw(blow, out _);
@@ -666,7 +681,7 @@ public partial class Fighter : MonoBehaviour
     {
         using (PosePart.Auto()) { Flip(); Settle(); Present(); }
         using (GroundPart.Auto()) { Sink(); Lay(); Recoil(); Stand(); }
-        using (JointPart.Auto()) joints.Fit(); hers?.Keep(); poser.Blade?.Keep(); poser.Spirit?.Keep(Right); poser.Pole?.Keep(); if (poser.Axes != null) { Hurls(); poser.Axes.Keep(); } poser.Night?.Keep();
+        using (JointPart.Auto()) joints.Fit(); poser.Blade?.Keep(); poser.Spirit?.Keep(Right); poser.Pole?.Keep(); if (poser.Axes != null) { Hurls(); poser.Axes.Keep(); } poser.Night?.Keep();
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : (shudder -= Time.deltaTime) > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * .1f * shudder : 0;
@@ -836,7 +851,7 @@ public partial class Fighter : MonoBehaviour
     public void Take(Fighter by, Strike s, Vector3 point)
     {
         Landed?.Invoke(this, by, s); Sound.Struck(this, by, s);
-        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * Versus(by) * by.Dealt * Arena.Pressing)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); Wounded(by, s, point); if (s.great) Shaken(by); }
+        float comes = Comes(by), force = (s.force > 0 ? s.force : s.damage / by.Normal) * comes, loss = Mathf.Min(Health, Bear(s.damage * comes * Study(by) * by.Dealt * Arena.Pressing)); bool striking = Striking; Health -= loss; Texts.Number(this, loss, s.kind, s.critical); if (by != this) { by.Scored(this, loss); by.Weakens(this); if (Alive && s.burn + by.Sparks(this, s, point) is > 0 and var lit) Sear(by, lit); Wounded(by, s, point); if (s.great) Shaken(by); }
         var away = Flat(transform.position - by.transform.position); away = away == Vector3.zero ? by.Aim : away.normalized;
         bool heavy = s.heavy && (!s.mild && !Firm && !Unmoved && !Breathes || !Alive), through = !(Sealed && Alive) && Breaks(heavy, force, s.Last && by is Hero && this is not Foe { Giant: true }); Met?.Invoke(this, !through ? Impact.Flinch : !Alive ? Impact.Fall : heavy ? Impact.Heavy : Impact.Mini, striking, s);
         bool hard = (s.critical || Fateful) && s.hand && Alive, giant = this is Foe { Giant: true }; if (hard && (giant || Unmovable)) shudder = .22f;
@@ -963,7 +978,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>Health that burn or bleed takes. The last of it falls as a blow of the one who caused it; if that one is gone from the field, as a blow of nobody. Nobody blocks, evades or answers it.</summary>
     void Wither(Fighter by, float loss, Texts.Kind kind)
     {
-        loss = Bear(loss * Versus(by)); Withered?.Invoke(this, by, Mathf.Min(loss, Health), kind); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
+        loss = Bear(loss * Study(by)); Withered?.Invoke(this, by, Mathf.Min(loss, Health), kind); if (Health > loss) { Health -= loss; Texts.Number(this, loss, kind); return; }
         Safe = false; var last = new Strike { damage = 99, push = 1, weight = 1, kind = kind }; var at = Drawn + Vector3.up * .6f; Take(by ? by : this, last, at);
     }
 

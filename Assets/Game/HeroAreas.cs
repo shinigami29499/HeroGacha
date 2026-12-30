@@ -20,7 +20,7 @@ public partial class Hero
             else { if (Alive && move != null && landed) Areas.Hit(blow_); else Areas.Drop(blow_); blow_ = 0; }
         }
         // Sanctuary: as long as the petals stand, as wide as they push enemies off.
-        if (haven > Mathf.Max(0, shelterHad)) { Areas.Drop(shelter_); shelter_ = Areas.Last(Areas.Kind.Help, Areas.Sign.Light, transform.position, Celeste.SanctuaryTouch, haven, Areas.Add.Petals); }
+        if (haven > Mathf.Max(0, shelterHad)) { Areas.Drop(shelter_); shelter_ = Areas.Last(Areas.Kind.Help, Areas.Sign.None, transform.position, Celeste.SanctuaryTouch, haven, Areas.Add.Petals); }
         if (shelter_ != 0) { if (!Sheltered) { Areas.Drop(shelter_); shelter_ = 0; } } shelterHad = haven;
     }
 
@@ -39,5 +39,5 @@ public partial class Hero
     }
 
     /// <summary>To be called when Unbroken Vow stops a blow: a short edge as wide as it throws the enemies off.</summary>
-    void Vowed_() => Areas.Show(Areas.Kind.Help, Areas.Sign.Light, transform.position, Celeste.VowWide, .2f, Areas.Add.Feathers);
+    void Vowed_() => Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, Celeste.VowWide, .2f, Areas.Add.Petals);
 }

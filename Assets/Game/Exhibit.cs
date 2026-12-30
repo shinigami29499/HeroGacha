@@ -36,7 +36,7 @@ public class Exhibit : MonoBehaviour
     {
         public Job job; public float home; public Exhibit all;          // home: seconds its breath is ahead of the others
         const float Up = .22f, Held = 1.1f, Down = .45f;          // seconds of the gesture: into it, in it, out of it
-        Animator body; Poser poser; Joints joints; HealerBody hers; Transform neck, head; Quaternion headRest; Cloth cloth; Sway sway; Dangle hangs; Mood mood; Renderer[] skins; Material[] own;
+        Animator body; Poser poser; Joints joints; Transform neck, head; Quaternion headRest; Cloth cloth; Sway sway; Dangle hangs; Mood mood; Renderer[] skins; Material[] own;
         (Transform bone, Vector3 at, Quaternion turn)[] stands; int born; float clock, wait, cheer = -1; Pose calm = new(); readonly Pose shown = new();
 
         public void Cheer() => cheer = cheer > Up && cheer < Up + Held ? Up : cheer >= 0 && cheer <= Up ? cheer : 0;
@@ -45,8 +45,8 @@ public class Exhibit : MonoBehaviour
         {
             body = GetComponent<Animator>(); body.enabled = false; body.applyRootMotion = false; neck = body.GetBoneTransform(HumanBodyBones.Neck); head = body.GetBoneTransform(HumanBodyBones.Head); headRest = Quaternion.Inverse(transform.rotation) * head.rotation;
             poser = new Poser(body); joints = GetComponent<Joints>(); if (!joints) joints = gameObject.AddComponent<Joints>(); joints.Wake();
-            if (HealerBody.Fits(this)) { hers = new HealerBody(body, poser) { Step_ = 0, Eye = all.Eye }; poser.Staff = true; }
-            poser.Bare = job == Job.Warrior; poser.Size(true); if (hers != null) joints.Settle(body); else if (job == Job.Healer) HolyDress.Wear(this);
+            
+            poser.Bare = job == Job.Warrior; poser.Size(true); 
             skins = GetComponentsInChildren<SkinnedMeshRenderer>(true); own = Fighter.Copies(skins, out _);
             foreach (var r in skins) if (r is SkinnedMeshRenderer { sharedMesh: { } m } s) { s.forceMeshLod = (short)Mathf.Min(2, m.lodCount - 1); r.enabled = false; }          // as light as everybody but the leader in the fight; hidden until it stands
             Fighter.Round(skins, true); if (poser.Blade != null) poser.Blade.Step = 0; if (poser.Axes != null) poser.Axes.Step = 0;
@@ -77,11 +77,11 @@ public class Exhibit : MonoBehaviour
         {
             foreach (var (bone, at, turn) in stands) bone.SetLocalPositionAndRotation(at, turn);
             bool katana = poser.Blade is { Katana: true }, blade = poser.Blade != null && !katana, axes = poser.Axes != null, night = poser.Night != null; float t = clock, glad = cheer < 0 ? 0 : cheer < Up ? cheer / Up : cheer < Up + Held ? 1 : 1 - (cheer - Up - Held) / Down; glad = Mathf.SmoothStep(0, 1, glad); float breath = .5f + .5f * Mathf.Sin(t * 2.6f);
-            if (hers != null) calm = HealerMoves.Stand(t); else if (poser.Spirit != null) EvamorMoves.Stands(!poser.Spirit.Archer, breath, calm); else if (blade) Pose.Mix(LielleMoves.Stance.At(true), LielleMoves.Low.At(true), breath, calm); else if (katana) Pose.Mix(SeverineMoves.Stance.At(true), SeverineMoves.Low.At(true), breath, calm); else if (axes) Pose.Mix(IsveigMoves.Stance, IsveigMoves.Low, breath, calm); else if (night) Pose.Mix(NashiraMoves.Stance, NashiraMoves.Low, .5f + .5f * Mathf.Sin(t * 1.5f), calm); else if (job == Job.Warrior) Poses.Bounce(t * .8f, calm); else Pose.Mix(Poses.Guard, Poses.Sink, breath, calm);
-            var p = calm; if (glad > 0) p = Pose.Mix(calm, hers != null ? HealerMoves.Calm["lift"] : poser.Spirit != null ? poser.Spirit.Archer ? EvamorMoves.MorWon : EvamorMoves.EvaWon : blade ? LielleMoves.Won.At(true) : katana ? SeverineMoves.Won.At(true) : axes ? IsveigMoves.Won : night ? NashiraMoves.Won : Poses.Salute(t, new Pose()), hers != null ? glad * .75f : glad, shown);
-            if (blade || katana) poser.Blade.Step = dt; if (axes) poser.Axes.Step = dt; if (poser.Spirit != null) { poser.Spirit.Step = dt; poser.Spirit.Shown = glad < .1f; poser.Spirit.Near = all.Eye ? -all.Eye.transform.forward : Vector3.back; } if (hers != null) { hers.Step_ = dt; hers.Clock = t; hers.Eye = all.Eye; }
-            poser.Apply(p, 1, 0); if (hers != null) hers.Lay(p); else Look(t, glad, blade);
-            joints.Fit(); hers?.Keep(); poser.Blade?.Keep(); poser.Axes?.Keep(); poser.Night?.Keep(); poser.Spirit?.Keep(true); if (mood) mood.Shown = glad > .3f ? Fighter.Mind.Joy : Fighter.Mind.Calm;
+            if (poser.Spirit != null) EvamorMoves.Stands(!poser.Spirit.Archer, breath, calm); else if (blade) Pose.Mix(LielleMoves.Stance.At(true), LielleMoves.Low.At(true), breath, calm); else if (katana) Pose.Mix(SeverineMoves.Stance.At(true), SeverineMoves.Low.At(true), breath, calm); else if (axes) Pose.Mix(IsveigMoves.Stance, IsveigMoves.Low, breath, calm); else if (night) Pose.Mix(NashiraMoves.Stance, NashiraMoves.Low, .5f + .5f * Mathf.Sin(t * 1.5f), calm); else if (job == Job.Warrior) Poses.Bounce(t * .8f, calm); else Pose.Mix(Poses.Guard, Poses.Sink, breath, calm);
+            var p = calm; if (glad > 0) p = Pose.Mix(calm, poser.Spirit != null ? poser.Spirit.Archer ? EvamorMoves.MorWon : EvamorMoves.EvaWon : blade ? LielleMoves.Won.At(true) : katana ? SeverineMoves.Won.At(true) : axes ? IsveigMoves.Won : night ? NashiraMoves.Won : Poses.Salute(t, new Pose()), glad, shown);
+            if (blade || katana) poser.Blade.Step = dt; if (axes) poser.Axes.Step = dt; if (poser.Spirit != null) { poser.Spirit.Step = dt; poser.Spirit.Shown = glad < .1f; poser.Spirit.Near = all.Eye ? -all.Eye.transform.forward : Vector3.back; }
+            poser.Apply(p, 1, 0); Look(t, glad, blade);
+            joints.Fit(); poser.Blade?.Keep(); poser.Axes?.Keep(); poser.Night?.Keep(); poser.Spirit?.Keep(true); if (mood) mood.Shown = glad > .3f ? Fighter.Mind.Joy : Fighter.Mind.Calm;
         }
 
         /// <summary>The face half towards us and level, with the same small motion as in the fight.</summary>

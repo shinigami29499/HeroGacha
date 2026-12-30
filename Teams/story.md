@@ -1,6 +1,13 @@
 # Story team
 
-## Now (30 December 2026)
+## Now (31 December 2026): Tansy, Reinhart and Suyin (`claude/story-tansy`, on `main`)
+
+- **Done:** Tansy holds Celestia's part in chapters, scenes, hero page, voices, world pages and titles, with a story of her own (not holy). Reinhart and Suyin have Past, Path, Heart, title, spoken line and voices. `check_story.py`: bad 0. Not seen in Unity.
+- **Join with the Fight branch that adds Tansy:** the story files now key on `Tansy`, `Reinhart`, `Suyin`. `HudScene.cs` `Cast` still maps only `Celestia` to a face, so Tansy needs an entry (glad, calm, worried) or her scenes have no portrait.
+- **Left to others:** `role.` lines, patch notes and playground lines (UI writer); Celestia in code (Fight); Reinhart's drafts on `claude/fight-reinhart` are replaced by this branch.
+- **Stale:** design notes under `Design/story/` other than `WORLD.md`, `NAMES.md`, `OURS.md` and the OWNER notes still say Celestia; read it as Tansy, without the holy part.
+
+## Before that (30 December 2026)
 
 **Held by:** the Story lead session of worktree `admiring-cannon-b15af6`, branch `claude/story-words`, on top of the built chapters (`121be522`; `main` 1.31 is not in it). Nothing pushed, nothing seen in the game. No program or worker is running.
 
@@ -24,7 +31,7 @@
 - The owner's words: `Design/story/OWNER.md` and the newer `OWNER-2026-12-30.md`, which wins. Our own inventions are listed in `OURS.md`, plot holes in `HOLES.md`, names in `NAMES.md`.
 - Theme: twist, betrayal, lies, broken people, beauty. A scene is very quiet and tender or shattering, never lukewarm.
 - Lin never kills. Nothing romantic between the man and Lin, ever. His name is never told or hinted.
-- Celestia is human and never learns she is the first dawn. Lielle's mission is never stated. Mor never lies; "Mor" never stands where "more" would make sense.
+- Tansy is not holy: no holy light, blessing or dawn in anything about her. Lielle's mission is never stated. Mor never lies; "Mor" never stands where "more" would make sense.
 - No world page tells what a later chapter overturns: the pages keep the legends.
 
 ## How this team writes
@@ -43,7 +50,7 @@ Parts of a hero page 160 letters, one-line texts 84, the spoken line on the hero
 ## The owner's words on this work
 
 - "Ah i think we need a story team lead, create 1, go read story, fantasy, ancenit myth, stuff"
-- World: fantasy, with angels, a goddess, monsters and knights. Lin is always a serious lone warrior who loves small things. Celestia is naive, soft and hopeful.
+- World: fantasy, with angels, a goddess, monsters and knights. Lin is always a serious lone warrior who loves small things. Celestia (now Tansy) is naive, soft and hopeful.
 - "For story i want beatiful word".
 - "their word is final as in put in the game and do not change"
 - "A story teller should correct me for plot hole yeah. We gonna cook sth"
