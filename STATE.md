@@ -35,6 +35,17 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 **Out:** 1.30 (build 36), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
 
+## Next (wrap up, 30 December)
+
+The owner: "start wraping". Leads are stopped; no new release after 1.33. Their branches are pushed.
+
+1. **1.33** was being built when we stopped (see the 1.33 line above). If `origin/main` has no "Version 1.33", a release worker finishes it from those branches.
+2. Owner tries the newest version on the phone and Windows self-update, listens to the soundtrack, and looks at Isveig, Severine, Nashira and the new soldiers.
+3. Difficulty of chapters 67, 72, 81, 85, 88, 90, 94 and 98.
+4. A fresh Interface session: end of `Teams/interface.md` (on `claude/gifted-lehmann-df5795`).
+5. New heroes from `Design/ROSTER.md`, first Vesna, Aldith, Tova (cards and sheets ready).
+6. `Teams/story.md` on `claude/upbeat-tereshkova-a85563` was cut short and clashes with `main`: the Story lead joins it next time.
+
 ## Branches and what waits
 
 In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab97`, graphics levels `c71b7751`, patch lines `ddf910e6`. Each team's note is `Teams/<team>.md` on its branch. Story waits on `claude/story-lead-5-166120` for the owner. Before starting a lead: `Teams/confirmed/owner-preferences.md`, "Sessions".
@@ -58,25 +69,19 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 - **To tell the owner when back:** Severine does not wear the sheet's revealing parts (her in-game figure looks young): closed top, shorts, opaque leggings, model and card (`Teams/confirmed/katana-tank.md`, D5). Said in chat on 30 December.
 - The `nanobanana` picture tool has no key (`GEMINI_API_KEY` is not set). Not urgent: card art and face sheets are made in Google Flow (owner: "use google flow built in or cic").
 - "Unquiet motion": the monsters or the plain grey body?
-- A try of 1.30 on the phone, the new healing sound included.
 - Story: the four bosses, and whether the Eldest and the Lantern Eater stay; who paid Lielle for Celestia's life?
 - The newer line about the heroes' ages for CLAUDE.md (`claude/elastic-antonelli-8d5ed8`).
 - Kept, not asked again unless space runs short (owner, 30 December, chose only the recycle bin): `Assets/UnityChan` (142 MB, only on this PC) and `C:\Users\hangu\.claude\old-chats-2026-12-28` (2.6 GB).
 
 ## Later, not started
 
-- Nashira as a hero (`Design/MAGE.md` on the fight branch, `Design/story/MAGE.md` on the story branch).
 - Old parked branch `claude/soldiers`: the Soldiers lead looks at it. Nothing is deleted.
-- Code clean-up (`claude/release-cleanup`): held back for a fault; whether it was mended is not checked.
 
 ## Limits and models
 
 - **Standing yes:** commit, push, releases, closing old sessions.
 - **Usage** (owner, 30 December, going to sleep): "Let all run". No lead is stopped for weekly usage (69% then).
 - **Overnight** (owner: "okay i sleep . just work. do not ask anything more"): ask nothing, choose and go on. Queued: after 1.31, merge and push, tell the leads Unity is free, ship the next versions as batches come READY; first new heroes R1, T1, M1 (Design, then Model, Motion, Fight); soundtrack (`Teams/confirmed/soundtrack.md`, half the Flow credits at most).
-- **For the morning:** the soundtrack needs the owner to sign in at https://www.flowmusic.app/ in the built-in browser of the Sound lead's session (the connected Chrome is the company machine, which blocks the site). Nothing spent; licence allows game use; track plan in `Teams/sound.md` (`8ab2869c`).
-- **Balance pass** (owner, 30 December): `Teams/confirmed/balance.md`, Fight lead. Skills, movement, class passives, base stats and new counter elements may change; signature mechanics stay.
-- **1.31 is out** (build 37, 30 December, `d3c83417`): download answers; not checked on a phone or the Windows self-update; a few minor WRONG lines shipped (`Teams/release.md`). Left out: story, Isveig, Severine, Nashira, saved teams. Unity is free: one heavy job at a time while memory is near 5 GB. House chore merges its rules branch.
 - **1.32 is out** (build 38, `origin/main` `f2efd1b1`, 30 December): balance, 102 chapters, new pages, Flow Music soundtrack, clean-up. Old saves pass, the update downloads. Isveig and Severine not offered yet; no element signs. Not checked: phone, Windows self-update, menu pages with the new chapter list, sounds by ear. Someone who won the old 8 chapters sees new 1-8 as won and goes on at 9.
 - **1.33:** a release worker (coordinator's subagent) is joining soldiers `61126a0c`, hero cards `6e6ba038` + `88fc55e7` (Isveig and Severine turned on), Interface `5a9843e3`, hero sounds `ce8fc039`; VFX `5aa2cc75` and Nashira only if READY before the build. The main folder is on branch `unity-turn` (a Unity turn): leave it, pull `main` there afterwards. Left for a fresh Interface session: end of `Teams/interface.md`.
 - **New bodies:** Isveig, Severine and Nashira, all accepted by the Design lead, in one commit `5de7f1fd` (`claude/great-jepsen-5dbf3f`). Ship these three folders only from it or later; older copies on other branches hold rejected or uncovered versions, and `worktree-agent-a1986594e33fedbe9` is never merged. Not yet opened in Unity; fighters (Fight) and moves (Motion lead 2) to do.
