@@ -168,7 +168,7 @@ def ears_back():
         h = (k0[i].z - low) / (eye - low); line = float(np.interp(h, *JAW_LINE)) * HEADSIZE; a = abs(k0[i].x)
         if h < .30 or a <= line: continue
         t = step(.30, .40, h); n += 1
-        for k in keys: q = m @ k.data[i].co; q.x = math.copysign(a + (line + (a - line) * .08 - a) * t, q.x); k.data[i].co = back @ q
+        for k in keys: q = m @ k.data[i].co; q.x = math.copysign(a + (line - .0035 - a) * t, q.x); k.data[i].co = back @ q
         face.data.vertices[i].co = keys[0].data[i].co
     print("EARS laid back, %d corners" % n)
 def thickness(*more):

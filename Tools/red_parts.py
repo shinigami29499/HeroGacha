@@ -230,12 +230,12 @@ def laid(places, wide, lift, side, colour="hair"):
     shade(first, n, 8, lambda u, g: max(0, .54 + .40 * math.exp(-((u - .34) / .12) ** 2) * (math.sin(g) > .3) + .08 * math.sin(3 * g + 9 * u) - .55 * max(0, side * math.cos(g) + .15) ** .9 - .20 * step(.6, 1, u)))
 for s in (1, -1):
     for i, (e0, a1, e1, a2, e2, a3, e3, wide) in enumerate(((64, 50, 56, 84, 30, 112, 4, .031), (72, 66, 56, 98, 28, 128, -4, .034), (80, 88, 58, 116, 28, 142, -12, .036), (87, 116, 60, 136, 28, 156, -18, .036))):
-        laid(((PARTING, e0), (s * a1, e1), (s * a2, e2), (s * a3, e3)), wide, .024 if i % 2 else .016, s)
-    laid(((180 + PARTING, 82), (s * 158, 56), (s * 160, 22), (s * 168, -20)), .034, .020, s)
-laid(((180 + PARTING, 74), (180, 48), (180, 14), (180, -22)), .032, .016, 1)
+        laid(((PARTING, e0), (s * a1, e1), (s * a2, e2), (s * a3, e3)), wide, .027 if i % 2 else .019, s)
+    laid(((180 + PARTING, 82), (s * 158, 56), (s * 160, 22), (s * 168, -20)), .034, .023, s)
+laid(((180 + PARTING, 74), (180, 48), (180, 14), (180, -22)), .032, .020, 1)
 
 # fringe, side strands and flicks
-full = lambda u: min(1, .40 + 2.0 * u) * (1 - max(0, (u - .46) / .54) ** 1.4)          # the broad locks keep their width far down, so that they read as locks and not as spikes
+full = lambda u: min(1, .40 + 2.0 * u) * (1 - max(0, (u - .40) / .60) ** 1.8)          # the broad locks keep their width far down, so that they read as locks and not as spikes
 for name, _, points, wide, colour in LOOSE:
     if wide: lock(points, wide, colour, weight=along(name, CHAINS[name]), shape=full if "long" in name or "under" in name or "back" in name else sharp, n=18)
 def carried(az):

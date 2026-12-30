@@ -113,7 +113,7 @@ Shader "Game/Toon"
         float Deep(float2 at) { return LinearEyeDepth(LoadSceneDepth(at), _ZBufferParams); }
         half Contour(float4 at)
         {
-            float wide = max(1, _ScaledScreenParams.y / 820), step_ = _Face > .5 ? .007 : .02, here = Deep(at.xy);
+            float wide = max(1, _ScaledScreenParams.y / 820), step_ = _Face > .5 ? .025 : .02, here = Deep(at.xy);
             float4 d = here - float4(Deep(at.xy + float2(wide, 0)), Deep(at.xy - float2(wide, 0)), Deep(at.xy + float2(0, wide)), Deep(at.xy - float2(0, wide)));
             d = d < -.12 ? 0 : d;                     // the stage behind
             float2 jump = min(max(d.xz, d.yw), d.xz + d.yw);         // a slope goes on to the other side, an edge does not
