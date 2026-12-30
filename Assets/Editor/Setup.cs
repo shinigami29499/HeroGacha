@@ -81,9 +81,6 @@ public static class Setup
     [MenuItem("Game/Build Lielle")]
     public static void Assassin() => Heroine("Assets/Lielle", "Lielle");
 
-    /// <summary>The body of Suyin (working name), the second assassin, from Assets/Suyin (Tools/make_assassin.py), with her straight sword on the assassin's weapon bone; the rest as for Tansy.</summary>
-    [MenuItem("Game/Build Suyin")]
-    public static void Wanderer() => Heroine("Assets/Suyin", "Suyin");
 
     /// <summary>The body of Isveig from Assets/Isveig (Tools/make_isveig.py), with an axe in each hand and the long chains for the throws; the rest as for Tansy.</summary>
     [MenuItem("Game/Build Isveig")]
