@@ -2,18 +2,16 @@
 
 Written by the main session only (the coordinator). Last change: 30 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
-## Next release (for new leads; the old ones are archived)
+## Next release (1.38; 1.37 build 43 is out, its leads are archived)
 
-- **1.37 is not out yet:** `local_b6b4adf6-3140-416b-b27c-a90012a71d0d` is checking it. After it, archive Release lead 137 and Interface lead 137.
-- **One hero of each in a team** (Fight): `claude/fight-one-of-each`, chapter strengths set again; needs one last check run, then READY.
-- **Smaller attack areas, ultimates medium or large** (Fight, fresh, after the job above): brief `fight-aoe-brief.md` in the shared notes folder.
-- **Lin, then Lielle** (Model): `local_b87a155c-d9cc-4701-8da2-7b6a01938e6f` is working.
-- **Lin's captured kicks and punches** (Motion): `claude/motion-capture` `360e98af`, ready to join; Muay Thai and taekwondo (the pack has no karate). Not checked: a whole fight, a phone, her new model.
-- **Celestia's new model** (Model, after Lielle; owner, 31 December: "celestia new model . art I give later"): her sheet with the staff is `D:/AnimeArt/HeroGacha/work/celestia-owner-2026-12-31/sheet.webp`. 400 to 500 bones. Her card comes later from the owner; do not wait for it.
-- **Running since 31 December:** Motion lead `local_d3a04326-f664-4a43-876a-5f3c60b39279` (Lin, Muay Thai and karate pack), Model lead `local_d9bf280c-4ed2-4f35-9116-82f222812e43` (Lielle, then Lin's hair).
+- **Celestia card** (Design): the owner's `D:/AnimeArt/HeroGacha/work/celestia-owner-2026-12-31/card.webp` goes into the game as her card; never repainted.
+- **Celestia's new model** (Model, after Lielle): `sheet.webp` in the same folder, staff included, 400 to 500 bones.
+- **Lielle, then Lin's hair** (Model `local_d9bf280c-4ed2-4f35-9116-82f222812e43`). Lin's attempt so far: `claude/model-sheet-3` `20cc2b62`, not good enough to merge.
+- **Lin's captured kicks and punches** (Motion): `claude/motion-capture` `360e98af`, ready to join. Not checked: a whole fight, a phone.
+- **One hero of each in a team** (Fight): `claude/fight-one-of-each` `e334d0a0`, needs one check run; then smaller attack areas, ultimates medium or large (`fight-aoe-brief.md`).
+- **Patch notes** (UI writer): 1.37 names nothing for the runs, cards, Lielle's ultimate or the mini bosses.
 - **Isveig and Severine cards:** wait for the owner's drawings.
-- **Help book:** the entry "Attack and defense stacks" sits 6 units high (Interface).
-- **DLSS:** the terms ask for a notice to NVIDIA, which only the owner can send.
+- **DLSS:** the terms ask for a notice to NVIDIA, which only the owner can send; not tried in a built game.
 
 ## Now
 
