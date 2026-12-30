@@ -165,16 +165,5 @@ SHADES["CLOTH"] = (.72, .70, .84); SHADES["HAIR"] = (.77, .71, .86)
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(.0034, .0014)
 # her face after the sheet, a grown woman's: the steps made for Severine after the owner's rejection of 30 December 2026 (long oval, no step at the cheeks); softer than hers: level, rounder eyes filled by the iris
-def close_needles():
-    """Where round_chin() cut the cheek, a needle-thin triangle stood out of the skin and drew a dark mark beside her mouth. Its middle corner is joined with the nearer end, in every expression, and the triangle is gone. The list JAW_AHEAD counts the old corners, so it goes too: show_form.py then draws the jaw only as it is."""
-    import bmesh
-    me = face.data; m = face.matrix_world; at = [m @ q.co for q in me.shape_keys.key_blocks[0].data]; middle = float(np.mean([v.z for v in at])); join = {}
-    for p in me.polygons:
-        q = list(p.vertices)
-        if len(q) != 3 or "_Face_00_SKIN" not in me.materials[p.material_index].name: continue
-        c = sum((at[i] for i in q), Vector()) / 3; k = max(range(3), key=lambda k: (at[q[k]] - at[q[k - 1]]).length); a_, b_, tip = q[k - 1], q[k], q[(k + 1) % 3]; d = at[b_] - at[a_]; off = (at[tip] - at[a_]).cross(d).length / d.length
-        if off > .06 * d.length or d.length < .002 or c.y > -.04 or abs(c.x) < .02 or c.z > middle + .02: continue
-        join[tip] = min((a_, b_), key=lambda i: (at[i] - at[tip]).length)
-    b = bmesh.new(); b.from_mesh(me); b.verts.ensure_lookup_table(); bmesh.ops.weld_verts(b, targetmap={b.verts[i]: b.verts[j] for i, j in join.items() if j not in join}); b.to_mesh(me); b.free(); me.update(); globals().pop("JAW_AHEAD", None); print("NEEDLES joined:", len(join), "corners now", len(me.vertices))
 def LAST(): card_face(open_=.88, wide=.92, tilt=.03, iris_=1.0, brow=.0045, stern=-.17, thick=.95); ears_back(); close_needles(); fine_face(open_=.95, wide=1.17, tilt=-.21, round_=.24, iris_=(1.11, .98), brow=.0025, thin=1.25, down=.0050)
 save(lambda g: np.repeat(g, 3, 1)); own_face(); thickness()

@@ -5,7 +5,7 @@ Her look is the card (rapier/draft/rapier2-hush-24.png); the draft sheet only sa
 Neutral stand only: no attacks, skills or effects. Her eyes are open and light water blue (the owner's picture of her face, 29 December 2026), closed when she smiles or wins. There is no scabbard."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
-MARK = "Lielle"
+MARK = "Lielle"; FORM = 2                              # five and a half heads (owner, 29 December 2026), as Lin and Nashira; see hero_base.py
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
@@ -147,6 +147,7 @@ SHADES["CLOTH"] = (.66, .71, .87); SHADES["HAIR"] = (.72, .80, .92)             
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(chin_=0)
 short_chin()
+def LAST(): card_face(open_=.82, wide=.95, tilt=.02, iris_=.98, brow=.0035, stern=-.08, thick=.95); ears_back(); close_needles()      # a grown face with calm eyes, half open (owner: adults; card: a small chin, a quiet look)
 save(lambda g: np.clip(np.where(g < .5, np.array([.08, .26, .54]) * (.35 + .65 * g / .5), np.array([.08, .26, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue
 
 own_face()

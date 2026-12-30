@@ -2,7 +2,8 @@
 
 ## Now (30 December 2026)
 
-- **Evamor's true forms:** angel and wolf built and exported on `claude/model-twins-lielle`, not seen in Unity. Section below. Lielle's new body is next.
+- **Evamor's true forms:** angel and wolf built and exported on `claude/model-twins-lielle`, not seen in Unity. Section below.
+- **Lielle:** new body in the 5.5-head form in `Assets/Lielle` on the same branch, seen in Blender only. Merge it only with the Motion lead's check of her moves. Section below.
 - **Nashira:** new body and face finished and in `Assets/Nashira` (run `face4`, 30 December). The Design lead's final grade: face 8/10, likeness 7/10, yes to the export. Seen in Blender only; no fighter and no line in `Setup.cs` yet. Never ship the copy of `worktree-agent-a1986594e33fedbe9` (old face). Section below, log in [work/nashira-model.md](work/nashira-model.md).
 - **Silver soldiers:** delivered to the Soldiers lead, branch `claude/silver-soldiers-model` (`efffbf6d`, `190af0f1` with the longer spear). Seen in Blender only. The new crest (a round moon above one wavy line, wording by the Story lead) is `76547a63` on that branch, reported to the Soldiers lead; not yet seen in Unity.
 - **Golden soldiers** (owner: "i need golden kingdom soldier"): `goldguard`, `goldspear`, `goldcaptain` are in `Assets/Unquiet` on `claude/golden-soldiers-model` (`a578a38e`, holds the silver crest too), reported to the Soldiers lead. Shapes in `Tools/golden_parts.py`, draft and checks without Blender in `Tools/drafts/golden.py`. Seen in Blender only, no `.meta` files yet. Renders: `D:/AnimeArt/HeroGacha/enemies/golden/golden-build2.jpg`. Beside the sheet: little crimson shows on the upper arms, and the back plates look flatter.
@@ -28,7 +29,15 @@
 - **Not seen in Unity.** No `.meta` files yet. New menu "Game/Build the true forms" (`Setup.TrueForms`) makes `Resources/Angel` and `Resources/Wolf`; it compiles, was never run, and is not part of the whole build. After a good look in Unity, call it beside `Sisters()` in `Setup.All`.
 - **Open:** `FormBody` copies Eva's bone places onto the angel, and Eva in the game is still the old build, so the angel stands in Eva's old proportions until Eva is built anew from the owner's new art. Her face pictures are copies of `Assets/Eva`. No code in `Assets/Game` moves a `Wing_` bone, so her wings stay spread as in the rest pose until the Motion lead gives them movement. Simpler than the sheet: feathers are flat and stiff, hair ends at the waist, the eyes are brown rather than red.
 - **Bones:** angel `Cloth_Skirt_0..9_0..2` (slits between chains 2|3 and 7|8), `Hair_tail_0`, `Hair_tail_L/M/R_*`, `Hair_lock_front0..2`, `Hair_lock_longL/R`, `Ribbon_backL/R`, `Wing_L/R_0..3`, `Wing_L/R_Fan_0..4`, `Spear`, `Shield`, `Bow`. Wolf `Wolf_*`, unchanged names (59 bones).
-- **Next step:** Lielle on FORM 2, following `Teams/confirmed/lielle.md` and her card.
+- **Next step:** a Unity turn for the two forms. The owner's new art decides Eva and Mor; not begun.
+
+## 30 December 2026: Lielle in the 5.5-head form. Branch `claude/model-twins-lielle`.
+
+- **Done:** `FORM = 2` in `make_lielle.py`; a grown face with calm, half-open eyes (`card_face` as her `LAST`); wider waves in the long hair; shorter lily stamens; the sash and waist fitted to the slimmer trunk. `close_needles()` moved from `make_nashira.py` to `hero_face.py` (Nashira built again without an error). 42,426 triangles for the fight, no open edges. Own grade: look 8/10, likeness 7.5/10. Picture: `Design/models/lielle-55.jpg`.
+- **Bones:** same names as before; `bones.txt` gained the line `build 2`. `.meta` files and her face pictures are unchanged.
+- **Not checked:** Unity, and her moves on the new sizes (they were made on build 1): the Motion lead checks blade, skirt and hair before she goes into a release.
+- **Simpler than the card:** the hair flows less, and her eyes stay open (the owner's picture of her face), where the card shows them closed.
+- **Build:** the same `build.sh` as above with `lielle`.
 
 ## 30 December 2026: Nashira, the dark mage, new body after her sheet.
 
