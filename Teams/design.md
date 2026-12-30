@@ -1,5 +1,13 @@
 # Design team (lead note)
 
+**Second grade, `claude/model-captain-2` `43897c00`: the captain passes, the Kiln Brute fails.** Blender renders only, not Unity. Pictures: `Design/models/highcaptain-grade.jpg`, `kilnbrute-grade.jpg`.
+
+**Captain: PASS. Quality 7 of 10, likeness 7 of 10.** All four faults are fixed. His face stays flatter than a hero's, which suits a mini boss. Look once in Unity.
+
+**Kiln Brute: FAIL, close. Quality 6 of 10, likeness 6 of 10.** Head, chest mass, fist and hunch in the fight stance are fixed; keep them. Left:
+1. The plates on the hump's back, the thigh and the shins are flat patches with straight edges and read as stickers. Ragged outlines that follow the muscle, breaking into single scales at the rim, as on the concept.
+2. The lower teeth are pegs standing on the chin. Seat them inside the mouth behind the lip.
+
 **Main menu art (30 December 2026), `Assets/Art/menu/`, for the Interface lead.** `menu-bg.png` 2592 x 1080: anchor it right and let the left be cut, so the column stays on 16:9; phone fits with about 5% cut. `icon-*.png` 256 px white signs on `icon-ring.png`, gold `icon-ring-chosen.png` for the chosen one. `banner-hero.png` 640 x 240, its right half left empty for words. Not seen in Unity.
 
 **Grade of the captain and Kiln Brute, `claude/model-captain-2` `d9adabd0`: both fail.** Judged in Blender renders only (Model team's pictures, not Unity). Side by side with concept, head and back: `Design/models/highcaptain-grade.jpg`, `kilnbrute-grade.jpg`. A visible flaw blocks the yes. Replaces the two refusals of `4dfb9ba6`.
