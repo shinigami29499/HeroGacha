@@ -28,7 +28,7 @@ public static class Trial
     // p plain, b the world's boss, g soldiers. Only a boss has anything of its own: crushing blows, with their warning (owner, 30 December 2026).
     // Nearly none of their enemies is built. Stand-ins: every beast, spirit and demon is the Gloam, every boss its giant, every soldier the silver Bright Guard.
     // Later chapters whose fight by its letter was far too easy or too hard in the simulator (the elements differ): their own start.
-    static readonly (int chapter, float start)[] Tuned = { (31, 15), (32, 15), (33, 14.5f), (34, 12.5f), (35, 13.75f), (36, 14.5f), (37, 14.25f), (38, 14.5f), (39, 10.75f), (40, 13), (41, 15.5f), (42, 15.25f), (43, 15.5f), (44, 15.5f), (45, 13.25f), (46, 14.75f), (47, 15.5f), (48, 15.25f), (49, 14.75f), (50, 7.75f), (51, 13), (52, 14.5f), (53, 13.25f), (54, 14.5f), (55, 13), (56, 15), (57, 13.25f), (58, 13), (60, 14.5f), (61, 14.25f), (62, 15), (63, 14), (64, 14.5f), (65, 15), (66, 15), (67, 15), (68, 14.5f), (69, 10.75f), (70, 15), (71, 15), (72, 14.5f), (73, 13.5f), (74, 15), (75, 14.5f), (76, 14.5f), (77, 13.75f), (78, 13), (79, 10.75f), (80, 13), (81, 15), (82, 15), (83, 15), (84, 14.5f), (85, 13.25f), (86, 15.5f), (87, 13.5f), (88, 15), (89, 15), (91, 13.75f), (92, 15), (93, 16), (94, 13), (95, 15.25f), (96, 10), (97, 14), (98, 15.5f), (99, 10), (100, 14.5f), (101, 16), (102, 14) };
+    static readonly (int chapter, float start)[] Tuned = { (31, 14.5f), (32, 15), (33, 14.5f), (34, 12.5f), (35, 13.75f), (36, 14.5f), (37, 14.25f), (38, 14.5f), (39, 10.75f), (40, 13), (41, 15.5f), (42, 15.25f), (43, 15.5f), (44, 15.5f), (45, 13.25f), (46, 14.75f), (47, 15.5f), (48, 15.25f), (49, 14.75f), (50, 7.75f), (51, 13), (52, 14.5f), (53, 13.25f), (54, 13.5f), (55, 13), (56, 14.5f), (57, 13.25f), (58, 13), (60, 14.5f), (61, 14.25f), (62, 15), (63, 14.5f), (64, 14.5f), (65, 15), (66, 15), (67, 14.5f), (68, 14.5f), (69, 10.75f), (70, 14.5f), (71, 14.5f), (72, 14.5f), (73, 13.5f), (74, 15), (75, 14.5f), (76, 14.5f), (77, 13.75f), (78, 13), (79, 10.75f), (80, 13), (81, 14.5f), (82, 14.5f), (83, 14.5f), (84, 14.5f), (85, 13.25f), (86, 15.5f), (87, 13.5f), (88, 14.5f), (89, 14.5f), (91, 13.75f), (92, 15), (93, 16), (94, 13), (95, 15.25f), (96, 11), (97, 14), (98, 15.5f), (99, 11), (100, 14.5f), (101, 16), (102, 14.5f) };
     static readonly string[] Later = { "ppgpgppgbg", "pppgppppgb", "ppgpgpggbp", "ppppppppbp", "pgppggggbg", "pppppppppb", "pppppbppbppp" };
     // Heroes stop growing at level 30 (Amounts.Top), about chapter 30, so from here on the fights of one kind are equally strong.
     static Rule Kind(char c, int chapter) => new()
@@ -44,22 +44,22 @@ public static class Trial
         new() { start = 7, life = Shorter },
         new() { start = 5.25f, life = Shorter, eldest = true, says = 4, named = 4 },
         new() { start = 9.2f, life = Shorter },
-        new() { start = 10.25f, life = Shorter },
+        new() { start = 9.75f, life = Shorter },
         new() { start = 11, life = Shorter },
         new() { start = 9.75f, life = Shorter, guard = true },
         new() { start = 11, life = Shorter },
-        new() { start = 10.25f, life = Shorter },
+        new() { start = 9.75f, life = Shorter },
         new() { start = 7, life = Shorter, eater = true, named = 8 },
         new() { start = 12, life = Shorter, guard = true },
         // World 2, The Silver Kingdom (Design/story/WORLDS.md). Stand-ins: the great one of chapter 18 and Nashira (chapter 20) are the giant of the Gloam.
         new() { start = 13, life = Shorter },
         new() { start = 11.5f, life = Shorter, guard = true },
         new() { start = 11.25f, life = Shorter, guard = true },
-        new() { start = 12.7f, life = Shorter, guard = true },
-        new() { start = 10.75f, life = Shorter },
+        new() { start = 13.2f, life = Shorter, guard = true },
+        new() { start = 11.25f, life = Shorter },
         new() { start = 11.5f, life = Shorter },
         new() { start = 12.5f, life = Shorter },
-        new() { start = 6.5f, life = Shorter, named = 20 },
+        new() { start = 7.5f, life = Shorter, named = 20 },
         new() { start = 14.25f, life = Shorter },
         // World 3, The Lampless. Stand-ins: the golden Vigil (chapter 22) is the silver Bright Guard; the other new beings are the Gloam and its giant.
         new() { start = 13.25f, life = Shorter, guard = true },
@@ -69,7 +69,7 @@ public static class Trial
         new() { start = 15, life = Shorter },
         new() { start = 14, life = Shorter },
         new() { start = 11.25f, life = Shorter, eldest = true, named = 4 },
-        new() { start = 14.5f, life = Shorter },
+        new() { start = 13.5f, life = Shorter },
         new() { start = 10.25f, life = Shorter, named = 30 },
     });
     static Rule[] All(Rule[] first) { var all = new System.Collections.Generic.List<Rule>(first); foreach (var world in Later) foreach (char c in world) all.Add(Kind(c, all.Count + 1)); foreach (var (chapter, start) in Tuned) all[chapter - 1].start = start; foreach (var r in all) if (r.named > 0) r.crushFrom = 1; return all.ToArray(); }

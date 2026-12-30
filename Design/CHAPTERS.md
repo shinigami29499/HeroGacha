@@ -9,6 +9,8 @@ Owner: "Between round there is a choose mechanic. Plz remove that for story", "F
 - Crushing blows, with their warning, only in a fight whose giant has a name (`Trial.Rule.named`). The Eldest keeps its wider ring.
 - Kept: the first fight is Lin's alone, with a full ultimate and warriors only, as the story tells it. Soldiers stay soldiers, with their line and captain.
 
+Strengths were set again after this: every chapter from 3 on is aimed at the share of wins it had before (at least 55, at most 80 %), default team on AUTO. Average 61 %, as before.
+
 The sections below tell how the chapters were before.
 
 ## 102 chapters in ten worlds (30 December 2026)
