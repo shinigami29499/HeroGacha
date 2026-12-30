@@ -11,8 +11,6 @@ public static partial class Sim{
   if(Environment.GetEnvironmentVariable("BUILD") is { } b_)Builds.Try=int.Parse(b_);
   if(Environment.GetEnvironmentVariable("CRIT")=="1")Fighter.Fateful=true;
   if(Environment.GetEnvironmentVariable("LIELLE") is { } l_)LielleMoves.OwnBody=l_!="0";
-  if(Environment.GetEnvironmentVariable("OWN")=="0")Celeste.OwnBody=false;
-  if(Environment.GetEnvironmentVariable("OWN")=="1"||a[0] is "staff" or "cape" or "sleeve" or "draw" or "robe")Celeste.OwnBody=true;
   if(Environment.GetEnvironmentVariable("MINI")=="0")for(int c_=0;c_<Amounts.Chapters;c_++){Trial.Of(c_).captain=0;Trial.Of(c_).brute=0;}
   if(a[0]=="mini"){Mini_(a);return;}
   if(a[0]=="squad"){Squad_(a);return;}
@@ -44,7 +42,7 @@ public static partial class Sim{
   if(a[0]=="twins"){Twins_(a);return;}
   if(a[0]=="wake"){Wake_(a);return;}
   if(a[0]=="lit"){Lit_(a);return;}
-  if(a[0]=="staff"){Staff_(a);return;}
+  
   if(a[0]=="guard"){Guard_(a);return;}
   if(a[0]=="why"){Why_(a);return;}
   if(a[0]=="stacks"){Stacks_(a);return;}
@@ -65,7 +63,7 @@ public static partial class Sim{
   if(a[0]=="katana"){Katana_(a);return;}
   if(a[0]=="strikes"){Strikes_(a);return;}
   if(a[0]=="skirt"){Skirt_(a);return;}
-  if(a[0]=="sleeve"){Sleeve_(a);return;}
+  
   if(a[0]=="draw"){Draw_(a);return;}
   if(a[0]=="robe"){Robe_(a);return;}
   if(a[0]=="clay"){Mud(a[1]);return;}

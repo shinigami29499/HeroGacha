@@ -71,7 +71,7 @@ public partial class Hud
     // ---------------------------------------------------------------- the home screen
 
     /// <summary>The colour of the ground behind a hero's card: that of the card's own ground.</summary>
-    static Color Theirs(Kit k) => k.hero is "Evamor" or "Eva" or "Mor" ? new Color(.46f, .42f, .60f) : k.hero == "Celestia" ? new Color(.82f, .67f, .45f) : k.hero == "Lielle" ? new Color(.36f, .52f, .74f) : new Color(.62f, .22f, .20f);
+    static Color Theirs(Kit k) => k.hero is "Evamor" or "Eva" or "Mor" ? new Color(.46f, .42f, .60f) : k.hero == "Tansy" ? new Color(.46f, .60f, .34f) : k.hero == "Lielle" ? new Color(.36f, .52f, .74f) : new Color(.62f, .22f, .20f);
 
     Texture Menu_(string name) => Resources.Load<Texture>("Menu/" + name);
 

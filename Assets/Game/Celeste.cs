@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>The rules of Celeste the healer as numbers and choices, one object for each of her in the fight. It moves nobody and deals no damage: Hero asks it and acts (HolyHero.cs). Her weak blow by hand is Ranked.Weak, Gentle Flame is Kit.mend.
+/// <summary>The rules of the healer (Tansy; the code keeps the name of Celeste, who had them first) as numbers and choices, one object for each of her in the fight. It moves nobody and deals no damage: Hero asks it and acts (HolyHero.cs). Her weak blow by hand is Ranked.Weak, Gentle Flame is Kit.mend.
 /// Source: Design/celeste/CELESTE.md. Numbers without a word of the owner are ours and wait for a test in play. Every heal of hers (Third, Grace, BlessMend, Kit.mend) is multiplied with the healing of her class (Stats); the revival and the barrier are no heals.</summary>
 public class Celeste
 {
@@ -33,13 +33,8 @@ public class Celeste
     /// <summary>Weaken, laid on an enemy by every attack of hers that lands: stacks of less attack (owner: 15 %), seconds (ours).</summary>
     public const int WeakenStacks = 2; public const float WeakenTime = 3;
 
-    // ---------------------------------------------------------------- her own body, with the staff
+    // ---------------------------------------------------------------- how she walks
 
-    /// <summary>The one switch. Off: she wears Lin's body in her colours (HolyDress) and fights without a staff; nothing of her own model is built into the game. On: her own model with staff, robe and cape (Setup.Healer, Arena.Of).
-    /// On since 29 December 2026, after her legs were straightened (Teams/work/celestia-stance.md). Only for looking, in the open editor: Tools/live.sh dress turns it off, Tools/live.sh healer on again.</summary>
-    public static bool OwnBody = true;
-    /// <summary>With the staff: she walks and never runs, leaves earlier, stays further behind the own warriors, shoots also with somebody at her heels, and strikes with the times of her staff.</summary>
-    public static bool Staff => OwnBody;
     /// <summary>Metres: so much more room she wants to every enemy, and so far she likes to stand behind the own warriors.</summary>
     public const float Early = 2, Behind = 3;
     /// <summary>Part of the full health Return to Light gives to one who stands. share: the health there is, of the full one.</summary>
@@ -138,10 +133,10 @@ public class Celeste
     /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer. The marks in brackets and the numbers (@) are explained in Glossary; how to write stands in Design/WORDS.md.</summary>
     public static readonly (string name, string tag, string text)[] Texts =
     {
-        ("Third Light", "Attack", "[on:In place of every third attack:] [heal:heal] the ally with the [weak:lowest health] by [n:@third%].\nThat ally also gets a [barrier:barrier] of [n:@thirdshell%] of their full health for [n:@thirdshelltime s].\n[dim:Heal herself only when nobody else is hurt.]"),
-        ("Sanctuary", "Skill", "Cover herself and the ally in most danger for [n:@shelter s].\n[on:While covered:] [n:+@shelterguard] [defup:defense stacks]. [immune:Immune] to [push:push back] and [down:knockdown].\n[on:On opening:] [cleanse:cleanse] both, then [push:push back], [down:knock down] and [stun:stun] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
-        ("Unbroken Vow", "Passive", "[on:At @vowfirst% and @vowsecond% health:] the hit stops there. [cleanse:cleanse] herself and become [safe:invulnerable] for [n:@vowsafe s].\n[push:Push back], [down:knock down] and [stun:stun] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[on:Then:] move to safety and [push:push back] [near m=@vowwide:nearby enemies] @vowpulses times.\n[dim:Each works once every @vowrest s.]"),
-        ("Return to Light", "Ultimate", "[on:If an ally is down:] [revive:revive] one with [n:@back%] health.\n[on:Otherwise:] [cleanse:cleanse] the ally with the [weak:lowest health], [heal:heal] [n:@graceleast%], rising to [n:@gracemost%] the lower the health below [n:@gracefrom%].\n[on:After that:] a [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s], and [heal:heal] [n:@lightmend% health/sec] for [n:@light s]."),
-        ("Gentle Flame", "Healer passive", "[heal:Heal] herself for [n:@mend% health/sec].\n[on:On hit:] [n:-@weakencut] [atkdown:attack stacks] on the enemy for [n:@weakentime s]."),
+        ("Third Remedy", "Attack", "[on:In place of every third attack:] [heal:heal] the ally with the [weak:lowest health] by [n:@third%].\nThat ally also gets a [barrier:barrier] of [n:@thirdshell%] of their full health for [n:@thirdshelltime s].\n[dim:Heal herself only when nobody else is hurt.]"),
+        ("Herb Screen", "Skill", "Cover herself and the ally in most danger for [n:@shelter s].\n[on:While covered:] [n:+@shelterguard] [defup:defense stacks]. [immune:Immune] to [push:push back] and [down:knockdown].\n[on:On opening:] [cleanse:cleanse] both, then [push:push back], [down:knock down] and [stun:stun] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
+        ("Last Draught", "Passive", "[on:At @vowfirst% and @vowsecond% health:] the hit stops there. [cleanse:cleanse] herself and become [safe:invulnerable] for [n:@vowsafe s].\n[push:Push back], [down:knock down] and [stun:stun] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[on:Then:] move to safety and [push:push back] [near m=@vowwide:nearby enemies] @vowpulses times.\n[dim:Each works once every @vowrest s.]"),
+        ("Wake-Up Draught", "Ultimate", "[on:If an ally is down:] [revive:revive] one with [n:@back%] health.\n[on:Otherwise:] [cleanse:cleanse] the ally with the [weak:lowest health], [heal:heal] [n:@graceleast%], rising to [n:@gracemost%] the lower the health below [n:@gracefrom%].\n[on:After that:] a [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s], and [heal:heal] [n:@lightmend% health/sec] for [n:@light s]."),
+        ("Bitter Leaf", "Healer passive", "[heal:Heal] herself for [n:@mend% health/sec].\n[on:On hit:] [n:-@weakencut] [atkdown:attack stacks] on the enemy for [n:@weakentime s]."),
     };
 }

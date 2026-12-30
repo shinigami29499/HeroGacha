@@ -146,7 +146,7 @@ public partial class Hero : Ranked
     public bool Ready => Power >= 1 && Alive && (warm || Playground.On || Arena.Fought >= Early); bool warm;          // warm: only for checks and the playground, which fill it by hand
     public bool Casting => casting;
 
-    protected override void Awake() { if (half != Half.None) Form = Form.Sister; Kit = half switch { Half.Eva => Kit.EvaPair, Half.Mor => Kit.MorPair, _ => Kit.Of(job) }; maxHealth = Kit.health * Grown; base.Awake(); Frame.Bare = half == Half.None && job == Job.Warrior; if (half != Half.None) shapes = FormBody.Make(this, Joins_); Place = Team.Count; Team.Add(this); if (Healer && Hers == null) HolyDress.Wear(this); Power = .25f + .06f * (Place * 3 % 7); }
+    protected override void Awake() { if (half != Half.None) Form = Form.Sister; Kit = half switch { Half.Eva => Kit.EvaPair, Half.Mor => Kit.MorPair, _ => Kit.Of(job) }; maxHealth = Kit.health * Grown; base.Awake(); Frame.Bare = half == Half.None && job == Job.Warrior; if (half != Half.None) shapes = FormBody.Make(this, Joins_); Place = Team.Count; Team.Add(this);  Power = .25f + .06f * (Place * 3 % 7); }
     protected override void OnDestroy() { base.OnDestroy(); Team.Remove(this); }
     /// <summary>A new game begins.</summary>
     public static void Clear() { Team.Clear(); Holy.Clear(); leader = null; songEnd = blessEnd = 0; howlEnd = -9; smokes.Clear(); Dries(); called = CalledAt = -9; Caller = null; }
@@ -549,7 +549,7 @@ public partial class Hero : Ranked
         if (roll > 0 || pierce >= 0 || free && move != null) return;          // the skill has begun a move of its own
         if (Kit.Far && Close)
         {
-            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Pause(); since = 0; away_ = Escape; if (Lights) { Attack(NextShot(), foe); return; } var blow = Walking ? StaffPush : Hand; blow.damage = Kit.shot * Weak; blow.force = Kit.impact * Weak / 9; Attack(blow, foe, Grown); ByHand = true; Counts(); return; }
+            if (foe && next <= 0 && far < 2.2f && (led ? free : away_ <= 0)) { next = Pause(); since = 0; away_ = Escape; if (Lights) { Attack(NextShot(), foe); return; } var blow = Walking ? Shove : Hand; blow.damage = Kit.shot * Weak; blow.force = Kit.impact * Weak / 9; Attack(blow, foe, Grown); ByHand = true; Counts(); return; }
         }
         else if (foe && !answering && next <= 0 && Kit.Far && far < Kit.reach && !led && (since > 2.2f || Walking || !Pressed)) { next = Pause(); since = 0; Attack(NextShot(), foe); return; }          // with somebody at her heels she runs first, but not for ever
         bool springs = able && free && Class == Job.Warrior && foe && Springs(far);          // a dash into the lock does not wait for the next blow

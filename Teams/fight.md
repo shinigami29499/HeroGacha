@@ -5,6 +5,18 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (31 December): Tansy takes Celestia's place (`claude/fight-tansy`, holds `claude/fight-assassin` and `claude/story-tansy`)
+
+- **Same saved key** `Job.Healer` (`healer`): teams and upgrades of Celestia are Tansy's with nothing converted.
+- **Rules and numbers unchanged** (the class is still `Celeste.cs`, `HolyHero.cs`; only names in code). She still walks and stays back.
+- **Not holy:** effects green (`Holy.shader`, new `Look.Herb`, plain ring in place of the light sign and feathers), her shot prints a plain number.
+- **Gone:** Celestia's body, art, cards, staff code (`HealerBody`, `HealerFighter`, `HealerMoves`, `HolyDress`), her Blender scripts, sim `staff` and `sleeve`. `HealerCloth.cs` stays: a cape and long dress can use it.
+- **For Model:** `Resources/Tansy` from `Assets/Tansy` (menu Game / Build Tansy), no staff. `Arena.Of` gives the plain body until then.
+- **Drafts for the UI writer:** skill names Third Remedy, Herb Screen, Last Draught, Wake-Up Draught, Bitter Leaf and the texts in `Celeste.cs`; moves "Bottle shot", "Shove" in `playground.txt`; `role.Tansy`, `about`. A patch line. Old lines in `notes.txt` name Celestia as history.
+- **For Sound:** she still plays the `Celestia*` cues (light chimes). **For VFX:** effects are only recoloured. **For Design:** her three story faces are one face; skill squares are details of her drawing; `Design/cards/backgrounds.py` still imports the removed `celeste_card`.
+- **Story lead, files that name Celestia** (not changed): `Design/story/` OWNER, OWNER-2026-12-30 (the owner's words stay), IDEAS, SIDE-STORIES, worlds/PLAN, NAMES, KINGDOMS, MAGE, WORLDS, STUDY, STORYMODE, HOLES, WORLD-CATALOGUE, WORLD, DARKWORLD, ENEMIES, WORLDBOOK, BOSSES, OURS. No game text does, except old patch notes. List: `git grep -n "Celest" -- Design/story`.
+- **Not done:** not seen in Unity (hero page, list, story scenes, her effects). Sim `holy` has one WRONG (Sanctuary "petals let through") that the branch before it has too.
+
 ## Now (31 December): Suyin, the second assassin (`claude/fight-assassin`, on `claude/fight-reinhart`)
 
 - **Name:** "Suyin" is a working one (not found in `Design/`), "The Quiet Road" her title; the Story lead gives hers. Renaming: the texts may change freely; the saved key is `Job.Wanderer` (`wanderer`), which says nothing of her name; `Kit.hero`, `Resources/Suyin` and `Cards/suyin` follow the name.

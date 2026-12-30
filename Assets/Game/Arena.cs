@@ -98,7 +98,7 @@ public class Arena : MonoBehaviour
             bool eva = half == Hero.Half.Eva; if (!sister) sister = Resources.Load<Hero>("Eva"); if (!other) other = Resources.Load<Hero>("Mor"); var body = eva ? sister : other;
             if (!body) Debug.LogError("The bodies of Evamor are missing: Game / Build Evamor"); return body ? body : hero;
         }
-        if (job != Job.Healer || !Celeste.OwnBody) return hero; if (!healer) healer = Resources.Load<Hero>("Celestia"); if (!healer) Debug.LogError("The body of Celestia is missing: Game / Build Celestia"); return healer ? healer : hero;
+        if (job != Job.Healer) return hero; if (!healer) healer = Resources.Load<Hero>("Tansy"); if (healer) return healer; if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero;          // the plain body until Assets/Tansy is built
     }
 
     static Arena here;

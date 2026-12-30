@@ -96,7 +96,7 @@ public partial class Hud
     {
         const float w = Wide_, high = High, fw = Face_, right = Side, rest = w - right;
         {
-            var h = home.Standing_; var b = new Block { home = home, who = h, kit = h.Kit, joined = h.Joined }; b.at = At(row, i * (w + Gap_), 0, w, high); var e = Theme(h.Kit); Color own = h.Kit.second == Kit.Second.Spirit ? new(1, .54f, .17f) : h.Kit.job switch { Job.Knight or Job.Healer => new(1, .87f, .54f), Job.Assassin => new(.46f, .76f, 1), _ => new(1, .54f, .17f) };
+            var h = home.Standing_; var b = new Block { home = home, who = h, kit = h.Kit, joined = h.Joined }; b.at = At(row, i * (w + Gap_), 0, w, high); var e = Theme(h.Kit); Color own = h.Kit.second == Kit.Second.Spirit ? new(1, .54f, .17f) : h.Kit.job switch { Job.Knight => new(1, .87f, .54f), Job.Healer => new(.70f, .90f, .42f), Job.Assassin => new(.46f, .76f, 1), _ => new(1, .54f, .17f) };
             // Owner, 28 December 2026, after a picture: an upright card with nothing but the face, close up, every head as large and every eye as high as the next one's (Tools/cards.py cuts them so), and down its left side a strip in the theme colour.
             var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; Flat(At(face, -2, 4, fw, high), A(Night, .5f)).Round(3).Soft(10);
             if (home.half == Hero.Half.None)

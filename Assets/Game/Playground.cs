@@ -119,7 +119,7 @@ public static partial class Playground
                 break;
             case Job.Healer:
                 Skill(0, Third); Skill(1, Sanctuary); Skill(2, Vow); Skill(3, Return);
-                Tab("Actions"); Move("Holy shot", () => Blows(1)); if (Celeste.Staff) Move("Staff push", Push); Move("Heal an ally", Grace); Move("Cleanse", Cleanse); Move(kit.Own.name, Gentle); if (Celeste.Staff) Move("Walk", Walk);          // both speak of the staff, which only her own body has
+                Tab("Actions"); Move("Bottle shot", () => Blows(1)); Move("Shove", Push); Move("Heal an ally", Grace); Move("Cleanse", Cleanse); Move(kit.Own.name, Gentle); Move("Walk", Walk);
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;

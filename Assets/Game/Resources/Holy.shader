@@ -39,7 +39,7 @@ Shader "Game/Holy"
             float Ray(float2 p, float a, float r0, float r1, float w) { p = Turned(p, -a); float s = saturate((p.x - r0) / (r1 - r0)); return max(abs(p.y) - w * (1 - s) * (.55 + .45 * smoothstep(0, .25, s)), max(r0 - p.x, p.x - r1)); }
             // A ring with a gap at the angle g, half as wide as open; its ends run out thin.
             float Hoop(float2 p, float r, float w, float g, float open) { float a = abs(atan2(p.y, p.x) - g); a = min(a, 6.2832 - a); float k = smoothstep(open, open + .5, a); return abs(length(p) - r) - w * k + .05 * smoothstep(.25, 0, k); }
-            half4 Paint(half3 c, float a) { return Shine(lerp(c, 1, _Impact) * a, a); }
+            half4 Paint(half3 c, float a) { c = half3(c.b * .85, c.r * .95 + c.g * .1, c.g * .55); return Shine(lerp(c, 1, _Impact) * a, a); }          // green, not gold: the healer is not holy (owner, 31 December 2026)
 
             // Ribbon of light: dense at its head, thin veils towards its end. b.w: how torn.
             half4 Ribbon(V i)

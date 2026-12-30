@@ -211,7 +211,7 @@ scene.skip = Skip
 
 role.Lin = Fights up close, attacks faster with every hit and strikes back after a block or an evade.
 role.Lielle = Slips behind an enemy, makes it bleed, then lowers its defense.
-role.Celestia = Stays back to heal and protect her allies, lower the attack of enemies and revive the fallen.
+role.Tansy = Stays back to heal and protect the others, weaken enemies and bring the fallen round.
 role.Evamor = Two sisters who fight as one. When one falls, the other takes her true form.
 role.Nashira = Drops stars on groups of enemies from afar and lowers their defense.
 role.Isveig = Drags enemies in with her chained axes, freezes them and puts a barrier on the team.
