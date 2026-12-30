@@ -150,7 +150,7 @@ def build(j):
             bone([((-.004, hy - .058, 1.308), .022), ((-.072, hy - .030, 1.338), .028)], neck), bone([((.004, hy - .058, 1.308), .022), ((.072, hy - .030, 1.338), .028)], neck)]          # the angry brow
     jaw = [bone([((0, hy + .020, 1.215), .050), ((0, hy - .030, 1.158), .034)], neck)]
     for m in (1, -1): jaw.append(bone([((m * .034, hy - .010, 1.165), .022), ((m * .022, hy - .092, 1.160), .018)], neck))
-    jaw.append(bone([((-.022, hy - .094, 1.158), .018), ((.022, hy - .094, 1.158), .018)], neck))
+    jaw.append(bone([((-.024, hy - .096, 1.167), .020), ((.024, hy - .096, 1.167), .020)], neck))          # the lower lip, in front of the lower teeth
     for m in (1, -1): jaw.append(bone([((m * .056, hy + .030, 1.265), .030), ((m * .042, hy - .030, 1.178), .024)], neck))          # the hinge of the jaw
     head_first = len(s.V); melt(head, .0055, .28, CLAY, None); melt(jaw, .0055, .28, CLAY, None)
     head_end = len(s.F)
@@ -168,9 +168,9 @@ def build(j):
     for x, long in ((-.031, .027), (-.011, .016), (.011, .016), (.031, .027)):
         yy = hy - .112 + 8 * x * x
         cone((x, yy, 1.229), (x, yy - .006, 1.229 - long * .85), .0090, TOOTH, neck, 6)
-    for x, long in ((-.022, .022), (0, .013), (.022, .022)):
-        yy = hy - .102 + 8 * x * x
-        cone((x, yy, 1.172), (x, yy - .006, 1.172 + long * .8), .0080, TOOTH, neck, 6)
+    for x, long in ((-.022, .034), (0, .027), (.022, .034)):
+        yy = hy - .090 + 8 * x * x
+        cone((x, yy, 1.170), (x, yy - .006, 1.170 + long * .8), .0085, TOOTH, neck, 6)
     for m in (1, -1):          # eyes: two solid burning almonds under the brow
         hit = face_tree.ray_cast(Vector((m * .040, -1.0, 1.297)), Vector((0, 1, 0)))[0]; ey = hit[1] if hit else hy - .07
         def almond(k, out, colour, m=m, ey=ey):
@@ -196,7 +196,7 @@ def build(j):
             if dp <= 0: out.append(p)
             if dp * dq < 0: t = dp / (dp - dq); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
         return out
-    def plates(poly, way, size, lift=.010, gap=.0042, body_only=False):
+    def plates(poly, way, size, lift=.010, gap=.0042, body_only=False, loose=False):
         """The outline `poly`, seen along `way` (in the two other axes), cut into plates; each is laid on the skin, low at its rim and fuller in the middle."""
         axis = max(range(3), key=lambda i: abs(way[i])); ia, ib = [i for i in range(3) if i != axis]
         def cast(u, v, near):
@@ -220,10 +220,26 @@ def build(j):
             while u < hi_u + size * .5:
                 k = len(seeds); seeds.append((u + size * .24 * math.sin(k * 2.7), v + size * .22 * math.sin(k * 4.1 + 1))); u += size * (1.0 + .30 * math.sin(k * 1.9))
             v -= size * .82; row += 1
+        cells, single = [], 0
+        if loose:          # the rim goes in and out in scale-sized teeth, and single scales have come away beyond it
+            mu, mv = sum(q[0] for q in poly) / len(poly), sum(q[1] for q in poly) / len(poly); jag, lone = [], []
+            for _ in range(2):          # corners cut off: a patch that follows the muscle has no straight edge
+                poly = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for a, b in zip(poly, poly[1:] + poly[:1]) for t in (.25, .75)]
+            run = 0.0; step = size * .22
+            for a, b in zip(poly, poly[1:] + poly[:1]):
+                for t in range(max(1, round(math.dist(a, b) / step))):
+                    u, v = a[0] + (b[0] - a[0]) * t * step / max(step, math.dist(a, b)), a[1] + (b[1] - a[1]) * t * step / max(step, math.dist(a, b)); k = len(jag)
+                    f = .95 + .16 * abs(math.sin(k * math.pi / 4))          # scalloped, a scale at a time
+                    jag.append((mu + (u - mu) * f, mv + (v - mv) * f))
+                    if k % 11 == 5: lone.append((mu + (u - mu) * 1.30, mv + (v - mv) * 1.30, size * (.30 + .05 * math.sin(k * 1.7))))
+            poly = jag; single = len(lone)
+            for u, v, r in lone: cells.append([(u + r * math.cos(q) * .85, v + r * math.sin(q) * (1.15 if math.sin(q) < 0 else .8)) for q in (math.tau * i / 7 for i in range(7))])
         for i, p in enumerate(seeds):
             cell = list(poly)
             for j, q in enumerate(seeds):
                 if i != j and cell and math.dist(p, q) < size * 3: a, b = q[0] - p[0], q[1] - p[1]; cell = clip(cell, a, b, (a * (p[0] + q[0]) + b * (p[1] + q[1])) / 2)
+            cells.append(cell)
+        for index, cell in enumerate(cells):
             if len(cell) < 3: continue
             cx, cy = sum(q[0] for q in cell) / len(cell), sum(q[1] for q in cell) / len(cell)
             if not all(math.dist(a, b) < size * 3 for a in cell for b in cell): continue
@@ -234,6 +250,8 @@ def build(j):
                 w_ = {b: v for b, v in w_.items() if "Arm" not in b and "Hand" not in b}
                 if sum(w_.values()) < .45: continue
             here_ = (cx, cy, hit[0][axis], w_)
+            if index < single:          # a single scale that would hang over the edge of the limb is left out: it would stand off it like a knob
+                if not all(cast(cx + (u - cx) * 1.7, cy + (v - cy) * 1.7, here_[2]) for u, v in cell): continue
             line = []
             for a, b in zip(cell, cell[1:] + cell[:1]):
                 n = max(1, int(math.dist(a, b) / .028)); line += [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n) for t in range(n)]
@@ -251,15 +269,15 @@ def build(j):
     toward_back, from_above = (0, 1, 0), (0, 0, -1)
     # the spiked ridge: from the top of the great shoulder over the hump
     plates([(.000, -.055), (.120, -.105), (.260, -.095), (.295, .010), (.260, .120), (.140, .180), (.000, .140)], from_above, .085, .012, body_only=True)
-    plates([(.020, 1.120), (.150, 1.080), (.270, 1.130), (.295, 1.230), (.220, 1.310), (.060, 1.290)], (0, -1, 0), .085, .012, body_only=True)          # down the back of the hump
+    plates([(.020, 1.120), (.150, 1.080), (.270, 1.130), (.295, 1.230), (.220, 1.310), (.060, 1.290)], (0, -1, 0), .078, .016, body_only=True, loose=True)          # down the back of the hump
     # chest and belly, one mass running down from the great shoulder
     plates([(.265, 1.245), (.180, 1.215), (.040, 1.135), (-.120, 1.125), (-.240, 1.075), (-.215, .985), (-.100, .945), (-.095, .860), (-.060, .760), (.070, .755), (.110, .870), (.190, .945), (.250, 1.040), (.270, 1.150)], toward_back, .082, .012, body_only=True)
     # the small arm's forearm: from before and from above
     for way, poly in ((toward_back, [(-.462, z - .040), (-.305, z - .058), (-.292, z + .062), (-.440, z + .048)]), (from_above, [(-.462, y - .045), (-.305, y - .060), (-.292, y + .045), (-.440, y + .030)])):
         plates(poly, way, .058, .008)
     # thigh and knee on the great side, the shin on the other
-    plates([(.110, knee + .110), (.215, knee + .130), (.250, knee + .020), (.195, knee - .065), (.120, knee - .005)], toward_back, .068, .009)
-    plates([(-.240, .280), (-.165, .320), (-.130, .210), (-.170, .130), (-.245, .185)], toward_back, .065, .009)
+    plates([(.110, knee + .110), (.215, knee + .130), (.250, knee + .020), (.195, knee - .065), (.120, knee - .005)], toward_back, .066, .015, loose=True)
+    plates([(-.240, .280), (-.165, .320), (-.130, .210), (-.170, .130), (-.245, .185)], toward_back, .064, .015, loose=True)
     # spikes on the ridge
     for x, yy, tall, r in ((.075, .085, .085, .042), (.180, .060, .130, .058), (.270, .045, .120, .052), (.200, .160, .075, .038)):
         got = surface.ray_cast(Vector((x, yy, 2.0)), Vector((0, 0, -1)))

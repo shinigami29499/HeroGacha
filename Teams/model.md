@@ -1,5 +1,10 @@
 # Model team
 
+## 30 December 2026, night: after the second grade (`78a94475`: captain passes, Kiln Brute 6/10).
+
+- **Done:** the brute's patches on hump, thigh and shins have scalloped, rounded rims with single scales coming away; the lower teeth sit inside the mouth behind the lip. Picture: `Design/models/kilnbrute.jpg`. 41,000 to 42,000 triangles. Not seen in Unity.
+- **Next step:** the Design lead's grade of the brute.
+
 ## 30 December 2026, night: both refused models fixed again (Model lead, `claude/model-captain-2`). Newest for the captain and the Kiln Brute.
 
 - **Done:** every fault of the Design lead's grade (`9cf8cc28`) worked on and both exported again. Pictures beside the concepts, the two on the grey-green ground from the battle camera: `Design/models/{highcaptain,kilnbrute}.jpg`.
