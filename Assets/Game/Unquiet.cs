@@ -38,6 +38,6 @@ public partial class Foe
     /// <summary>The Eldest has only one hand: no blow with the other. east: the opponent stands to the right.</summary>
     bool Lacks(string blow, bool east) => kind == "eldest" && Poses.Find(blow) is { } b && Poser.Bone(b.part, east) == (ShieldLeft ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
 
-    /// <summary>One light burns in the Lantern Eater from the beginning, and one more for each it swallows.</summary>
-    void Glow() { if (kind == "eater") Burn_(1 + eaten); }
+    /// <summary>One light burns in the Lantern Eater.</summary>
+    void Glow() { if (kind == "eater") Burn_(1); }
 }

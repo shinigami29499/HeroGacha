@@ -7,7 +7,7 @@ public partial class Hud
 {
     (int chapter, bool won, IReadOnlyList<Reward> got)? outcome; float outcomeAt; bool fought, slipped;          // slipped: lost because too many enemies got past the heroes; fought: this field was a story fight, so the end of the endless fight is never shown over it
 
-    void Heed(int chapter, bool won, IReadOnlyList<Reward> got) { outcome = (chapter, won, got); outcomeAt = Time.unscaledTime; fought = true; slipped = !won && Trial.Now.through > 0 && Trial.Through >= Trial.Now.through; Progress.Mark("fought", 0); }
+    void Heed(int chapter, bool won, IReadOnlyList<Reward> got) { outcome = (chapter, won, got); outcomeAt = Time.unscaledTime; fought = true; Progress.Mark("fought", 0); }
 
     /// <summary>A moment after the fight has ended, its result; a lost one a little later, so that the last fall is seen.</summary>
     void Outcome() { if (outcome is { } o && open == "" && Time.unscaledTime - outcomeAt > (o.won ? .3f : 2)) { if (Told(o.chapter, o.won)) Open("result"); else Tell(o.chapter, true); } }

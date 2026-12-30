@@ -25,11 +25,6 @@ public partial class Hud
         }
         if (open == "chapter" && Newcomer) return Seen_(Tip.Story) ? null : (Tip.Story, "chapterfight", null);
         if (open == "result") return null;          // a lost fight says "hint.lost" on the page itself (HudDefeat.cs)
-        // Chapter 6: the first enemy who gets as far as the heroes and walks on. Whoever has pointed at an enemy before knows it already.
-        if (open == "" && !Seen_(Tip.Pass) && StoryRun.On && Arena.Fighting)
-        {
-            if (Hero.Wanted) Had(Tip.Pass); else if (Trial.Now.through > 0) foreach (var f in Fighter.All) if (f is Foe { Alive: true, Passer: true } && f.transform.position.x < Hero.One.transform.position.x + 1) return (Tip.Pass, "passed", null);
-        }
         if (open != "" || !StoryRun.On || Hero.Auto || !Arena.Fighting || Time.unscaledTime - Arena.Began < 2.2f || blocks.Count == 0) return null;
         if (!Seen_(Tip.Crush) && Foe.Crusher is { } c && c.Crushing is >= 0 and < .6f) for (int i = 0; i < blocks.Count; i++) if (Full_(blocks[i], i, (h, n) => Stops(h, c)) is { } stop) return (Tip.Crush, stop.place, stop.name);
         if (!StoryRun.Won(0))

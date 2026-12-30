@@ -134,16 +134,6 @@ public partial class Foe : Ranked
         Begin(s);
     }
 
-    /// <summary>Walks past the heroes to the light behind them and strikes nobody (Trial.Rule.through).</summary>
-    public bool Passer; const float PassPace = 2;          // metres a second
-    void Pass_()
-    {
-        prey = null; locked = outer = false; if (Stunned) { Tick(Vector3.zero); return; }
-        var to = Flat(Trial.Light - transform.position); if (to.magnitude < .8f) { Trial.Through++; FollowCam.Include(Trial.Light, 1.2f); Destroy(gameObject); return; }          // the lantern that goes out is the sign
-        if (to.magnitude < 3) FollowCam.Include(Trial.Light, .4f);          // the light is seldom in the picture by itself: whoever comes near it is shown in time
-        var walk = Past(to, null) * PassPace; if (Firm) walk = Vector3.zero; else Head(walk); if (Tick(walk)) Play("run", .15f);
-    }
-
     /// <summary>Takes shape in half a second: the player may have the picture so wide that the place is seen. Looks only.</summary>
     public void Appear() => gone = coming = 1; float coming;
     /// <summary>It begins where it stands, also beside the court, and walks in from there.</summary>
@@ -179,7 +169,7 @@ public partial class Foe : Ranked
         }
         if (Outside_ && !Stunned && !Dashing && move == null) { prey = null; locked = outer = false; var way = Vector3.left * Mathf.Sign(transform.position.x); Head(way); if (Tick(way * March)) Play("run", .15f); return; }          // first onto the court
         Safe = false; if (Eager) { Eager = false; if (!Stunned) Charge(); }
-        Hero.Ring(this); if (!Dashing && Crushes_(Time.deltaTime)) return; if (Passer) { Pass_(); return; } if (Drill_()) return;
+        Hero.Ring(this); if (!Dashing && Crushes_(Time.deltaTime)) return; if (Drill_()) return;
         if (Dashing) { if (Rush()) { Safe = job == Job.Assassin; return; } wait = job == Job.Assassin ? 0 : .1f; }
         else if (!Stunned && (move == null || landed || Needed) && StepIn()) { wait = .1f; return; }
         Relieve(); if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.45f, .65f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
@@ -203,7 +193,6 @@ public partial class Foe : Ranked
                 // Keeps away; where the place is good it goes slowly to the side instead of standing there. Caught, it strikes by hand, then breaks away.
                 away_ -= Time.deltaTime; if (Close && away_ <= 0) walk = Kerb(Circle(to, turn, 1.35f, 1)); else if (runs = Retreat(hero, Final ? 3.2f : 5.8f, out var go)) walk = Past(go * 2, null) * 3.6f; else walk = Kerb(Vector3.ClampMagnitude(go + Vector3.Cross(Vector3.up, way) * (turn * .7f), Stride)); locked = !runs;
             }
-            else if (!Final && Holds(hero)) { locked = false; walk = Kerb(Patrol()); }
             else
             {
                 bool back = !Final && ahead > 1 && hero.Chosen != this; if (back == outer) change = .35f; else if ((change -= Time.deltaTime) < 0) { outer = back; change = .35f; }          // the one she fights never draws back into the second ring

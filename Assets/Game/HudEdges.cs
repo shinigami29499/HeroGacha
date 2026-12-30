@@ -67,8 +67,7 @@ public partial class Hud
             Open("home"); yield return Calm(); touch("homehero"); yield return One("home-line", false); one.Unsay(); touch("homeswap"); yield return One("home-board", false); one.Uncover(); touch("homehide"); yield return One("home-hidden", false); one.Uncover();
             one.outcome = (0, false, new List<Reward>()); Open("result"); yield return One("result-lost"); one.outcome = null;
             for (int c = one.Chapters.Count - 1; c > 0; c--) if (one.Chapters[c].world != one.Chapters[0].world) { ChapterBring(c); yield return One("chapters-world"); break; }
-            Open(""); yield return Calm(); float speed = Fx.Speed; bool auto = Hero.Auto, blessed = Saved.Blessings; SetAuto(true); Fx.Speed = 3; yield return One("fight-x3", false); SetAuto(false); Fx.Speed = 1;
-            Saved.Blessings = true; Boons.Ask(2); yield return One("fight-blessings", false); Boons.Take(0); Boons.Ask(3); Boons.Take(1); yield return One("fight-blessings-held", false); Boons.Begin(-1, 0); Saved.Blessings = blessed; Fx.Speed = speed; SetAuto(auto);
+            Open(""); yield return Calm(); float speed = Fx.Speed; bool auto = Hero.Auto; SetAuto(true); Fx.Speed = 3; yield return One("fight-x3", false); SetAuto(false); Fx.Speed = 1; Fx.Speed = speed; SetAuto(auto);
         }
         foreach (bool hole in new[] { false, true })
         {
