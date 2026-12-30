@@ -4,7 +4,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 ## Now
 
-**Coordinator:** none. `orca eacae95c-6600-42bb-b00d-581118090b53` wrapped up on 30 December (owner: "Wrapup. Ready to transfer work"): no lead is running, every branch named here is pushed, the watch is stopped. The next chat that gets "continue" takes over.
+**Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 30 December 21:00 ("continue"), from `orca eacae95c-6600-42bb-b00d-581118090b53`, which wrapped up. Running: Release lead for 1.36.
 
 **Account:** Pro (owner: "This is pro account so use lead wisely"), `.local/plan` says `20`: one lead at a time unless there is real need, Sonnet 5.6, medium. Start of the day: 1% of 5 hours, 51% of the week used (resets Sunday 17:00).
 
