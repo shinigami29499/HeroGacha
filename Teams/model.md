@@ -1,5 +1,42 @@
 # Model team
 
+## 31 December 2026: Lin's hair, braid and coat. Branch `claude/model-lielle-sheet`. Read this first for Lin.
+
+- **Done:** wider, thicker locks and six broad locks behind the neck and ears; one spike less on the forehead; the braid has a solid core and fuller lobes; the coat's front cut again, and her legs no longer come through it (simulator `coat` all ok, deepest 2.0 cm against a limit of 2.05). 414 bones. Picture: `Design/models/lin-sheet-32.jpg`.
+- **Own grade:** likeness 6.5/10, quality 6.5/10. Not graded by Design. Short of the sheet: up close the hair is still separate locks with hooked tips and the forehead looks high; from the side the braid still reads as segments.
+- **Checked:** Unity batch, films of standing and both attacks without an exception; the braid swings and the coat follows the kicks. `braid` has 2 wrong (knocked down, 3.1 and 3.3 cm into an arm), the same with the model before this change.
+- **Not checked:** phone frame cost, expressions, falls in Unity.
+- **After the Motion lead's new moves are merged, run `coat` again:** the coat was fitted to the moves on this branch, with 0.05 cm to spare.
+
+## 31 December 2026: Lielle after the owner's sheet. Branch `claude/model-lielle-sheet` (from `claude/model-sheet-3` and `main`). Read this first for Lielle.
+
+- **Done:** hair to the top of the thighs in soft waves with flicked tips; lighter fringe that leaves both eyes free; open eyes; skirt short in front with a long tail behind and shade under each tier; two rows of cut stones; blue trim on the boots. **431 bones** (were 232): 24 skirt chains of 4, 6 sleeve chains an arm, 6 short chains at the hair tips, 5 to 6 points a ribbon. Picture: `Design/models/lielle-sheet-31.jpg`.
+- **Own grade:** likeness 7.5/10, quality 7/10. Not graded by Design. Short of the sheet: the hair is flatter and more evenly striped, the fringe ends in points, no lace pattern on stockings or hems, the skirt tiers read as stripes from the front, small notches at both cheeks (they were there before).
+- **Checked:** simulator `skirt` 16 of 16 ok (the old body too), `blade` 50 runs 0 wrong; Unity batch: built, films of standing and both attacks without an exception. **Not checked:** phone frame cost, expressions, falls in Unity.
+- **Learned:** more rings in a closed skirt make `Cloth.cs` hold it less (legs came through at 6 rings, none at 4 with more chains). Hair chains of five pieces curl up like claws when streaming; keep four, and let extra chains start near the tips. Bones along the waves of the hair crumple it: keep them almost straight.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/lielle-s/build.sh new`, then `cmp.py new`, `heads.py new`, `run.sh new` (running, beside the old body) there; copy `new/out/*` to `Assets/Lielle/`.
+
+## 31 December 2026 (earlier): Lin again after the sheet, and her braid. Branch `claude/model-sheet-3` (from `claude/model-lin-sheet` and `main`). Read this first for Lin.
+
+- **The hold on hero models is lifted.** Picture: `Design/models/lin-sheet.jpg` (sheet, model in four views, face, fight camera, braid in idle, run and attack). Not graded yet.
+- **Done:** curtain fringe over the forehead and flicked ends at the cheeks; shorter, wider side locks; crossed leg wraps in a lighter brown; bronze buckles with strap ends; sash tails on bones of their own; gold curls on the back of the coat. **414 bones** (two more fringe chains, two sash chains).
+- **Braid (`Sway.cs`):** it whipped about by itself, up over her head even while standing. More drag and hold, less wind: it hangs at rest and trails when she runs and strikes.
+- **Own view:** likeness 6.5/10, quality 6/10. Short of the sheet: hair is separate pointed strands, not a soft mass; braid is smooth beads; buckles small; gold on the chest reads as letters; wraps read a little like lacing; the generated model's painted details are not carried over.
+- **Checks outside Unity:** braid 16 of 18 ok (knocked down: 3.3 cm into an arm); coat 3 WRONG in Attack 1 and 2 (legs 2.2 to 2.7 cm into the coat, as on `d42defdd`; the model in `main` passes: the short front would have to change).
+- **Not checked:** Unity, phone frame cost, expressions.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/lin-s3/build.sh new`, then `cmp.py new`, `heads.py new` there; copy `new/out/*` to `Assets/Design/`.
+- **Next: Lielle**, not started: hand-over note `model-lielle-handover.md` in the coordinator's side-session notes (its hold is lifted).
+
+## 31 December 2026: Lin after the owner's turnaround sheet. Branch `claude/model-lin-sheet` (from 1.36). Read this first for Lin.
+
+- Was on hold (lifted since). Lin stands at `d42defdd`, not graded; do not merge it. Lielle is not started; hand-over note `model-lielle-handover.md` in the coordinator's side-session notes.
+- **Owner's sheet and card:** `D:/AnimeArt/HeroGacha/work/lin-owner-2026-12-30/`. Picture: `Design/models/lin-sheet.jpg` (sheet, then the model in the same four views, then close face and the camera of the fight).
+- **Done** (`make_red.py`, `red_parts.py`): braid down the back to above the knees; fringe that leaves a narrow wedge of forehead, with a few flicked tips; vine of gold on her right; two arm bands on each arm; hand wraps; wider crossing belts with a second plate; sash tail at her left hip; coat shorter in front; gold on the shorts; visible brown leg wraps down to short boots. Bone names and counts unchanged. Fight body 56,872 triangles (1.36 had 51,104).
+- **Against the earlier grades:** the braid lay over her left shoulder (Design lead); the owner's sheet puts it on her back, and the sheet wins.
+- **Still short (own view):** hair is flatter and stringier than the sheet's soft mass, with a gap at the nape; the coat has no back slit or hem embroidery; the braid is smooth beads more than a plait.
+- **Not checked:** Unity, the braid in motion (longer and on another path: the Motion lead runs `run.sh braid` and looks at the run and the kicks), expressions, phone.
+- **Build:** `sh D:/AnimeArt/HeroGacha/work/lin-sheet/build.sh new` under `heavy.py` (it reads the scripts from the worktree `model-captain-2`; change `R` for another), `cmp.py new` for the picture; copy `new/out/*` to `Assets/Design/`.
+
 ## 30 December 2026, night: after the second grade (`78a94475`: captain passes, Kiln Brute 6/10).
 
 - **Done:** the brute's patches on hump, thigh and shins have scalloped, rounded rims with single scales coming away; the lower teeth sit inside the mouth behind the lip. Picture: `Design/models/kilnbrute.jpg`. 41,000 to 42,000 triangles. Not seen in Unity.
