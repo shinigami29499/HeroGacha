@@ -1,5 +1,14 @@
 # Release lead
 
+## 1.36, waiting for the patch lines (30 December): start here
+
+- **Held by:** "Claude - HeroGacha - Release lead 136", worktree `.claude/worktrees/release-134`, branch `claude/release-lead-136` (pushed).
+- **Joined:** `575192c6` (Lin's look), `19a86a68` (motion); `Hero.fbx` is `lin-line`'s. Added: `Character.cs.meta`.
+- **Fixed here** (owner, 30 December, with a screenshot: "weird hair now"): the angry expression dragged Lin's brows over her eyes on the lowered lids (`flat_lids()` now keeps a share of `BRW_Angry`, `EYE_Angry`, `BRW_Sorrow`); side locks flung far from the head hung as separate ropes (`OUT`, `KEEP` in `make_red.py`). Lin rebuilt; only `Hero.fbx` changed. This changes hair the Design lead had accepted: tell Design and Model.
+- **Checked:** demo fight passed, old saves passed, game and editor code compile, films of Lin idle and both attacks.
+- **Not checked:** `braid` and `coat` in the simulator after the chains moved, other heroes' new motion in Unity, a phone.
+- **Left:** the UI writer's patch lines, then `release.py` (wrapper as for 1.35), push `main`, `three.sh update`, "1.36 is out" here.
+
 ## 1.35 is out (30 December, build 41): start here
 
 - **Out:** built from `ae3f6f93`, version commit `b751c8e3`, pushed to `origin/main`. APK 216 MB, Windows 219 MB, small updates from 1.34 8.7 MB, from 1.33 26.1 MB, from 1.32 39.0 MB; `--check` answers 1.35.
