@@ -1,3 +1,14 @@
+# 40 1.34 2026-12-30
+## Heroes
+- Lielle has a new body, and Lin's braid and coat now move with their own weight.
+- Evamor: her angel and dark wolf forms now have bodies of their own.
+## Fight
+- Story fights are plain now: no blessings, lantern lights or attacks from behind, only the warning before a boss's blow.
+- Enemy soldiers are rebuilt in the same style as the heroes, now with a silver archer and a golden war mage.
+- Tanks no longer pace back and forth in one place, and now go straight to their target.
+## Screens
+- Severine, Nashira, Isveig and the class passive have painted skill pictures, and class buttons fit their words.
+
 # 39 1.33 2026-12-30
 ## Heroes
 - Isveig, Severine and Nashira are new heroes, and every player has them now.
