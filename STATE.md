@@ -4,16 +4,20 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 ## Now
 
-**Coordinator:** Claude session `orca 7f390958-ba90-45a5-b8f7-7ea4dad754b5`, since 30 December on "continue", before it `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f` (another account).
+**Coordinator:** `Claude - HeroGacha - Coordinator`, `orca eacae95c-6600-42bb-b00d-581118090b53`, since 30 December, on the owner's word to the Fight lead ("u tske on coordinator rold. Instead of fight role"). Before it `orca 7f390958-ba90-45a5-b8f7-7ea4dad754b5`, whose chat the owner closed by accident: it has ended and is not reopened.
 
 **Account:** Pro (owner: "This is pro account so use lead wisely"), `.local/plan` says `20`: one lead at a time unless there is real need, Sonnet 5.6, medium. Start of the day: 1% of 5 hours, 51% of the week used (resets Sunday 17:00).
 
 **Account swap** (owner, 30 December: "On credit 5h at 80 plz swap to the other hand4 gst team prem account and allow bit more budge. Wrapup b4 if needed"): at 80% of the 5-hour limit (the watch floor of 20% left also covers the week), the leads wrap up; then `orca account select --agent claude --account system` (hand4, team) and a new coordinator chat is launched with "continue". There: a bit more budget, `.local/plan` says `100`, hard leads may run Opus 5.6 high.
 
-| At work | Where it stands |
+| Job | Where it stands |
 | --- | --- |
-| Model lead | Started 30 December (`claude/lin-sleeve`, `orca f174f943-ff72-4813-a79e-5bdc719cff62`): owner on 1.34, "Lin shirt sleeve is bad". Also from the owner: "Dueling weapon posture is very bad", which hero is asked |
-| Fight lead | Started 30 December (`claude/fight-attack-passive`, `orca eacae95c-6600-42bb-b00d-581118090b53`): owner, "Rewrk 1 passive of all hero. Make it a normal attack desc which add some effect". Then the UI writer writes the texts |
+| Normal attacks (owner: "Rewrk 1 passive of all hero. Make it a normal attack desc which add some effect") | Effects done on `claude/fight-attack-passive` (`d830640e`, simulator only). Chapter strengths being retuned in the coordinator's chat (`Logs/balance/tune.py` in that worktree); a Fight lead takes the values over, then release. Texts: UI writer lead (`orca 27aacc1a-d242-496a-86f4-736e1a009c01`, `claude/words-attack`), from `Design/ATTACKS.md`: READY `c9fee8a6`, merge with the effects; not seen in Unity (do the longer texts fit). For Fight: the playground button "Like Water" shows only an evade |
+| Weapons (owner, 30 December: "Fix some model with sword. Rapier, weapon is attack by their hand instead of using the wepon") and "Dueling weapon posture is very bad" | Motion lead `orca c887e0b5-bc56-4ba3-b6c7-2128ac1c0717`, `claude/motion-weapons` |
+| Liveliness (owner, 30 December: "Some char motion is too simple. Lack of liviness. Please treat this as triple a or fighting gsme like tekken expect but diff view") | Motion lead, after the weapons |
+| Bones and faces (owner, 30 December: "the current model is okay but like lack bone, and face not detailed enough"; "match each or at leasst clossely around 400. Try to make the motion best as u can") | Model lead `orca dc51d612-7373-458c-b1a5-0497f605008f`, `claude/model-bones`, Lin first then all; with the Motion lead. Today 172 to 251 bones a hero |
+| Mini boss and monster (owner, 30 December: "can u draft male art captain. this one u can decide. creat an model character forr it with skill but weaker than hero have class. like mino boss. also add demo foe monster as well"; "demo" read as demon) | Art: Design lead `orca 3ce60486-6ff6-4c15-8015-700b9eaaf917`, `claude/design-captain`. Then Model (after Lin's bones), then Fight (skills, numbers, weaker than a hero), Story names him |
+| Lin's sleeve and coat flaps, the bigger wolf (owner: "The woft model look slim and weak") | Model lead done, `claude/lin-sleeve`, not seen in Unity; waits for the release |
 
 **Out:** 1.34 (build 40), `origin/main` `2463e2b2`, APK and Windows zip on the Drive (`HeroGacha/Latest`). Three release checks passed. Not tried: a phone, the Windows self-update, story chapters other than 4 and 8. A new save at level 1 with AUTO lost chapters 4 and 8 (a player gets there higher; not compared with 1.33): Fight checks it next time.
 

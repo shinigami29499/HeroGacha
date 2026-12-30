@@ -1,5 +1,18 @@
 # Model team
 
+## 30 December 2026: the silver mini boss and the demon (Model lead 5, `claude/model-captain`)
+
+- **Task (owner):** "can u draft male art captain ... creat an model character forr it with skill but weaker than hero ... like mino boss. also add demo foe monster". Design: `Design/CAPTAIN-AND-DEMON.md`.
+- **State:** both built, exported to `Assets/Unquiet/{highcaptain,kilnbrute}` (no `.meta` files yet: Unity makes them on first open, commit those). Game and editor code compile. **Not seen in Unity, not seen moving in the game or the simulator.**
+- **Pictures:** `Design/models/highcaptain.jpg`, `kilnbrute.jpg` (beside the concepts), `highcaptain-kilnbrute-sizes.png` (Lin, soldier, captain, brute, before the game's scale).
+- **Shapes:** `Tools/captain_parts.py`, `Tools/brute_parts.py`. Build: `python -I .claude/scripts/heavy.py "model: captain" --need 3 -- <blender> -b --factory-startup -P Tools/make_unquiet.py -- Assets/Design/Hero.fbx Assets/Unquiet <pictures> highcaptain kilnbrute`.
+- **Changed in the game code:** `Setup.cs` scales the two prefabs (captain 1.08, brute 1.4); `Vrm.cs` gives the captain the silver soldiers' light and the brute warm seams (palette field 9) with an orange edge.
+- **For the Fight lead (nothing calls these two yet):** kinds `highcaptain` and `kilnbrute` have no `FoeWatch` rank, so no squad, no soldier moves and no dropped weapon; without new code they fight with an enemy's plain strikes.
+  - **Captain:** 1.70 m. Halberd in the right hand, on the hand bone (no bone of its own): 1.33 m ahead of the fist, .67 m behind it, 2 m in all; crescent blade .30 m to one side of the haft. Arm from shoulder to fist about .5 m, so a thrust reaches about 1.85 m from the shoulder before any step (the design's 2.8 m needs a lunge), a sweep about the same. Both hands look right on the haft only in the spear stance.
+  - **Brute:** 2.0 m to the horns, about 1 m wide in the body, radius about .5 m. No weapon. Right fist very large (about .5 m across), its end about 1 m from the shoulder; left arm thin and about as long as a man's. It stands on the heroes' bones, so all their motion works, but the great arm does not drag in the walk: that needs a stance and moves of its own (Motion lead).
+- **Simpler than the concept:** captain's hair and beard neater, plates smoother, crest is the round moon (not a crescent), no red lining, no cloth motion on cape or tabard (they follow the body); brute is flat plates as on the sheet, no muscles, teeth or lightning.
+- **Not checked:** Unity import, outline, the glow of the seams, the scale in a fight, cape through the legs in kicks and falls, the phone.
+
 ## Soldiers (Soldiers lead, `claude/soldiers-resize`). Read this first for any soldier.
 
 - **Held by:** Claude Soldiers lead, since 30 December 2026. Coordinator `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
