@@ -16,6 +16,7 @@ Held by: the Claude UI writer lead, a side session of the coordinator (`local_12
 Proposed keys for `screens.txt`; not built or seen in Unity. Resolutions show as numbers, like `1920 x 1080`.
 
 ```
+set.group.3 = PC
 set.window = Display mode
 set.window.0 = Window
 set.window.1 = Borderless
