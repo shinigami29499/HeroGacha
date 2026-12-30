@@ -64,7 +64,7 @@ public partial class Hud
         // What lies over the home screen and the fight, and states the list above does not reach. Without the hole only.
         IEnumerator More()
         {
-            Open("home"); yield return Calm(); touch("homehero"); yield return One("home-line", false); one.Unsay(); touch("homeswap"); yield return One("home-board", false); one.Uncover(); touch("homehide"); yield return One("home-hidden", false); one.Uncover();
+            Open("home"); yield return Calm(); touch("homeswap"); yield return One("home-board", false); touch("homepick" + Progress.HomeHero); yield return One("home-line", false); one.Unsay(); touch("homehide"); yield return One("home-hidden", false); one.Uncover();
             one.outcome = (0, false, new List<Reward>()); Open("result"); yield return One("result-lost"); one.outcome = null;
             for (int c = one.Chapters.Count - 1; c > 0; c--) if (one.Chapters[c].world != one.Chapters[0].world) { ChapterBring(c); yield return One("chapters-world"); break; }
             Open(""); yield return Calm(); float speed = Fx.Speed; bool auto = Hero.Auto; SetAuto(true); Fx.Speed = 3; yield return One("fight-x3", false); SetAuto(false); Fx.Speed = 1; Fx.Speed = speed; SetAuto(auto);

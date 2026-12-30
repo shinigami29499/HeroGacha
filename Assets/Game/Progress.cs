@@ -22,11 +22,14 @@ public class Mission
     internal Mission(string id, bool daily, int need, IReadOnlyList<Reward> reward) { this.id = id; this.daily = daily; this.need = need; this.reward = reward; }
 }
 
-/// <summary>A letter in the mail, found by its id.</summary>
+/// <summary>A letter in the mail, found by its id. kind: which words it has ("mail.{kind}.title"). The daily gift comes as a letter of its own each day: day is the day it was sent (0: a letter without a date, which stays until it is deleted).</summary>
 public class Letter
 {
-    public readonly string id; public readonly IReadOnlyList<Reward> reward; public bool taken { get; internal set; }
-    internal Letter(string id, IReadOnlyList<Reward> reward) { this.id = id; this.reward = reward; }
+    public readonly string id, kind; public readonly IReadOnlyList<Reward> reward; public readonly int day; public bool taken { get; internal set; } public bool read { get; internal set; }
+    /// <summary>When it was sent and when it is gone, in local time; only for a letter with a day.</summary>
+    public DateTime Sent => new DateTime(day * TimeSpan.TicksPerDay).AddHours(Amounts.DayStarts);
+    public DateTime Ends => Sent.AddDays(Amounts.GiftStays);
+    internal Letter(string id, IReadOnlyList<Reward> reward, string kind = null, int day = 0) { this.id = id; this.reward = reward; this.kind = kind ?? id; this.day = day; }
 }
 
 /// <summary>Something the shop sells, found by its id. price: coins or gems.</summary>
@@ -171,14 +174,54 @@ public static partial class Progress
         bool done = Step(() => { List_(own.daily ? Map(doc, "day") : doc, "taken").Add(own.id); Give(own.reward); }); Count_(); return done;
     }
 
-    // Mail.
-    public static IReadOnlyList<Letter> Mail { get { Load(); var once = List_(doc, "mail"); foreach (var l in Amounts.Mail) l.taken = once.Contains(l.id); return Amounts.Mail; } }
+    // Mail. In the file: "daily", the days whose gift letter is still in the box; "mail", the claimed letters; "seen", the opened ones; "gone", the deleted ones that have no day.
+    const string GiftId = "gift:";
+    public static IReadOnlyList<Letter> Mail { get { Today(); return Letters(); } }
+
+    /// <summary>The letters in the box: the daily gifts, the newest first, then the others.</summary>
+    static List<Letter> Letters()
+    {
+        List<object> taken = List_(doc, "mail"), seen = List_(doc, "seen"), gone = List_(doc, "gone"); var days = new List<int>(); foreach (var x in List_(doc, "daily")) if (x is long n && !days.Contains((int)n)) days.Add((int)n);
+        days.Sort((a, b) => b - a); var all = new List<Letter>(); foreach (var n in days) all.Add(new Letter(GiftId + n, Amounts.Gift, "gift", n));
+        foreach (var l in Amounts.Mail) if (!gone.Contains(l.id)) all.Add(new Letter(l.id, l.reward));
+        foreach (var l in all) { l.taken = taken.Contains(l.id); l.read = l.taken || seen.Contains(l.id); }
+        return all;
+    }
+    static Letter Held(Letter l) { if (l == null) return null; Today(); return Letters().Find(x => x.id == l.id); }
 
     public static bool Take(Letter l)
     {
-        if (l == null) return false; Load(); Letter own = null; foreach (var x in Mail) if (x.id == l.id) own = x;
-        if (own == null || own.taken) return false;
-        bool done = Step(() => { List_(doc, "mail").Add(own.id); Give(own.reward); }); own.taken = List_(doc, "mail").Contains(own.id); return done;
+        var own = Held(l); if (own == null || own.taken) return false;
+        bool done = Step(() => { List_(doc, "mail").Add(own.id); Give(own.reward); }); l.taken = List_(doc, "mail").Contains(own.id); return done;
+    }
+
+    /// <summary>Every letter that is not claimed yet, as one step.</summary>
+    public static bool TakeAll()
+    {
+        var due = Mail is List<Letter> all ? all.FindAll(x => !x.taken) : new(); if (due.Count == 0) return false;
+        return Step(() => { foreach (var l in due) { List_(doc, "mail").Add(l.id); Give(l.reward); } });
+    }
+
+    /// <summary>The letter was opened.</summary>
+    public static void Open_(Letter l) { var own = Held(l); if (own == null || own.read) return; List_(doc, "seen").Add(own.id); own.read = l.read = true; Keep(); }
+
+    /// <summary>Takes the claimed letters out of the box. One that is not claimed stays.</summary>
+    public static bool DeleteRead()
+    {
+        var done = Mail is List<Letter> all ? all.FindAll(x => x.taken) : new(); if (done.Count == 0) return false;
+        return Step(() => { foreach (var l in done) if (l.day == 0) List_(doc, "gone").Add(l.id); else Drop(l.day); });
+    }
+
+    static void Drop(int day) { List_(doc, "daily").RemoveAll(x => x is long n && n == day); List_(doc, "mail").Remove(GiftId + day); List_(doc, "seen").Remove(GiftId + day); }
+
+    /// <summary>The letters of the day: those that are too old go, and once a day the gift is sent. A save from before the gift came by mail that had claimed it that day gets none for that day.</summary>
+    static void Post()
+    {
+        var day = Map(doc, "day"); int today = Int(day, "number");
+        foreach (var x in List_(doc, "daily").ToArray()) if (x is long n && (n > today || today - n >= Amounts.GiftStays)) Drop((int)n);          // n > today: sent while the clock was far ahead
+        if (day.TryGetValue("sent", out var s) && s is true) return;
+        if (!(day.TryGetValue("gift", out var g) && g is true) && !List_(doc, "daily").Contains((long)today)) List_(doc, "daily").Add((long)today);
+        day["sent"] = day["gift"] = true; Save();          // "gift" stays set, so that an older version of the game does not give it a second time
     }
 
     // Shop.
@@ -191,10 +234,10 @@ public static partial class Progress
         return Step(() => { Pay(own.price.what, own.price.amount); Give(own.gives); });
     }
 
-    // The daily gift.
-    public static IReadOnlyList<Reward> Gift => Amounts.Gift;
-    public static bool GiftReady { get { Today(); return !(Map(doc, "day").TryGetValue("gift", out var g) && g is true); } }
-    public static bool TakeGift() => GiftReady && Step(() => { Map(doc, "day")["gift"] = true; Give(Amounts.Gift); });
+    // The daily gift: the letter of today.
+    static Letter Todays { get { Today(); return Letters().Find(l => l.day != 0 && l.day == Int(Map(doc, "day"), "number")); } }
+    public static bool GiftReady => Todays is { taken: false };
+    public static bool TakeGift() => Take(Todays);
 
     // Story: which chapters are read and which fights are won.
     internal static bool Listed(string list, int chapter) { Load(); foreach (var x in List_(doc, list)) if (x is long n && n == chapter) return true; return false; }
@@ -239,13 +282,14 @@ public static partial class Progress
     static int Now() { var now = (Clock?.Invoke() ?? DateTime.Now).AddHours(-Amounts.DayStarts); return (int)(now.Ticks / TimeSpan.TicksPerDay); }
 
     /// <summary>Starts a new day if one has begun. A clock that is set back gives nothing new; if it stays behind (it was far ahead by mistake), the next day it shows starts afresh, so nobody waits longer than one day.</summary>
-    static void Today()
+    static void Today() { Turn(); Post(); }
+    static void Turn()
     {
         Load(); var day = Map(doc, "day"); int today = Now(), at = Int(day, "number"), back = Int(day, "back");
         if (today == at) { if (back == 0) return; day["back"] = 0L; }
         else if (today < at && (back == 0 || today < back)) day["back"] = (long)today;
         else if (today < at && today == back) return;
-        else { day["number"] = (long)today; day["back"] = 0L; day["gift"] = false; day["draw"] = false; day["rounds"] = 0L; day["giants"] = 0L; day["raises"] = 0L; day["taken"] = new List<object>(); }
+        else { day["number"] = (long)today; day["back"] = 0L; day["gift"] = false; day["sent"] = false; day["draw"] = false; day["rounds"] = 0L; day["giants"] = 0L; day["raises"] = 0L; day["taken"] = new List<object>(); }
         Save();
     }
 
