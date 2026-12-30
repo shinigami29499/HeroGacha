@@ -1,3 +1,13 @@
+# 41 1.35 2026-12-30
+## Heroes
+- Every hero's basic attack now has an effect of its own, told in the skill marked Attack.
+- Lielle no longer speeds up after an evade, and Eva no longer gains a bonus after a dash.
+- Lin has finer hair, face and clothes, and Mor's dark wolf is now bigger and heavier.
+## Fight
+- Swords and spears now hit with the blade, and heroes move with more life as they wait, strike and take hits.
+- Lin has new poses, with a deeper wind-up before her blows and a longer swing after them.
+- Story chapters have new strengths to match the new basic attacks.
+
 # 40 1.34 2026-12-30
 ## Heroes
 - Lielle has a new body, and Lin's braid and coat now move with their own weight.
