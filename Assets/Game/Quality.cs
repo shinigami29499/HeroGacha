@@ -24,12 +24,14 @@ public static class Quality
         public bool relief, corners, whole;
         /// <summary>How many sparks, embers and motes there are, against the usual number.</summary>
         public float rich = 1;
+        /// <summary>Whether the face bones move on top of the expressions (FaceRig.cs).</summary>
+        public bool face = true;
         public bool Real => shadow > 0;
     }
 
     static readonly Rung[] all =
     {
-        new() { size = .72f, samples = 1, edges = AntialiasingMode.FastApproximateAntialiasing, bloom = 3, rich = .6f },
+        new() { size = .72f, samples = 1, edges = AntialiasingMode.FastApproximateAntialiasing, bloom = 3, rich = .6f, face = false },
         new(),
         new() { fine = true, bloom = 6, shadow = 2048, taps = 8, glows = 8, relief = true, whole = true, rich = 1.5f },
         new() { size = 1.5f, fine = true, bloom = 7, shadow = 4096, taps = 16, glows = 16, relief = true, corners = true, whole = true, rich = 2 },

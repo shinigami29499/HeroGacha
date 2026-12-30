@@ -6,7 +6,7 @@ public class Joints : MonoBehaviour
 {
     class Half
     {
-        public Transform bone, limb; public Quaternion rest, limbRest; public Vector3 axis; public float swing, twist; public bool child; float last;
+        public Transform bone, limb; public Quaternion rest, limbRest; public Vector3 axis; public float swing, twist; public bool child, follow; float last;
 
         /// <summary>How far the limb is twisted around its own line since the rest pose, and the turn without that.</summary>
         public void Fit()
@@ -14,6 +14,7 @@ public class Joints : MonoBehaviour
             var d = Quaternion.Inverse(limbRest) * limb.localRotation; if (d.w < 0) d = new Quaternion(-d.x, -d.y, -d.z, -d.w);
             float angle = 2 * Mathf.Atan2(d.x * axis.x + d.y * axis.y + d.z * axis.z, d.w) * Mathf.Rad2Deg; var bend = d * Quaternion.AngleAxis(-angle, axis);
             angle = last + Mathf.DeltaAngle(last, angle); if (Mathf.Abs(angle) > 220) angle -= 360 * Mathf.Sign(angle); last = angle;       // no jump when it passes half a turn
+            if (follow) { bone.localRotation = rest * Quaternion.AngleAxis(angle * twist, axis); return; }                                  // a bone along the limb before: takes a share of the twist of the hand or foot
             if (child) { bone.localRotation = Quaternion.AngleAxis(-angle * (1 - twist), axis); return; }                                    // hangs on the limb itself: only takes twist away
             bone.localRotation = rest * Quaternion.Slerp(Quaternion.identity, bend, swing) * Quaternion.AngleAxis(angle * twist, axis);
             bone.localScale = Vector3.Lerp(Vector3.one, limb.localScale, .5f);
@@ -36,6 +37,22 @@ public class Joints : MonoBehaviour
                 var l = bones[$"J_Bip_{k}_{limb}"]; all.Add(new Half { bone = b, limb = l, rest = b.localRotation, limbRest = l.localRotation, axis = l.InverseTransformPoint(bones[$"J_Bip_{k}_{next}"].position).normalized, swing = swing, twist = twist, child = child });
             }
             Add("Deltoid", "UpperArm", "LowerArm", .5f, .12f); Add("ArmTop", "UpperArm", "LowerArm", 1, .45f, true); Add("Elbow", "LowerArm", "Hand", .5f, .5f); Add("Hip", "UpperLeg", "LowerLeg", .5f, .4f); Add("Knee", "LowerLeg", "Foot", .5f, .5f);
+            // The finer helpers and the twist bones of Tools/hero_rig.py.
+            Add("ElbowIn", "LowerArm", "Hand", .5f, .3f); Add("KneeFront", "LowerLeg", "Foot", .65f, .5f); Add("Butt", "UpperLeg", "LowerLeg", .25f, .2f); Add("HipFront", "UpperLeg", "LowerLeg", .65f, .3f);
+            Add("Armpit", "UpperArm", "LowerArm", .35f, .1f); Add("Scapula", "UpperArm", "LowerArm", .3f, 0); Add("Pec", "UpperArm", "LowerArm", .3f, 0);
+            if (bones.TryGetValue($"Fix_{k}_Wrist", out var wrist)) { var h = bones[$"J_Bip_{k}_Hand"]; all.Add(new Half { bone = wrist, limb = h, rest = wrist.localRotation, limbRest = h.localRotation, axis = h.InverseTransformDirection(h.position - h.parent.position).normalized, swing = .5f, twist = .5f }); }
+            void Along(string limb, int i, float share)          // the limb's own twist: this much of it stays here
+            {
+                if (!bones.TryGetValue($"Twist_{k}_{limb}_{i}", out var b)) return;
+                var l = bones[$"J_Bip_{k}_{limb}"]; var next = bones[$"J_Bip_{k}_{(limb == "UpperArm" ? "LowerArm" : "LowerLeg")}"]; all.Add(new Half { bone = b, limb = l, rest = b.localRotation, limbRest = l.localRotation, axis = l.InverseTransformPoint(next.position).normalized, twist = share, child = true });
+            }
+            void Toward(string limb, string end, int i, float share)          // the twist of the hand or foot, spread along the limb before it
+            {
+                if (!bones.TryGetValue($"Twist_{k}_{limb}_{i}", out var b)) return;
+                var l = bones[$"J_Bip_{k}_{end}"]; all.Add(new Half { bone = b, limb = l, rest = b.localRotation, limbRest = l.localRotation, axis = l.InverseTransformDirection(l.position - l.parent.position).normalized, twist = share, follow = true });
+            }
+            Along("UpperArm", 0, .2f); Along("UpperArm", 1, .6f); Along("UpperLeg", 0, .2f); Along("UpperLeg", 1, .6f);
+            Toward("LowerArm", "Hand", 0, .25f); Toward("LowerArm", "Hand", 1, .5f); Toward("LowerArm", "Hand", 2, .8f); Toward("LowerLeg", "Foot", 0, .4f);
         }
         Transform B(HumanBodyBones b) => body.GetBoneTransform(b);
         // Sizes against the grown body (Builds.cs); every bone is set against the one above it.
