@@ -12,3 +12,5 @@ One line for each, written in the turn it is heard of. "Caught by" names the ste
 | 31 Dec 2026 | 1.38 | Chapters 8, 12, 15, 62 and 64 lost the lower start strength of the mini bosses when the one-of-each retune was joined; win shares not checked, they may be hard | release lead | a simulator run of the joined chapters; not run by the owner's order (no retune) | open |
 | 31 Dec 2026 | 1.38 | Standing still, a fighter keeps punching at nothing | owner | watching a hero stand in the fight for ten seconds | open |
 | 31 Dec 2026 | 1.38 | Walk and run look wrong, arms held straight | owner | a film of walk and run from the fight camera before release | open |
+| 31 Dec 2026 | 1.38 | Lielle attacks and casts with empty-hand gestures, not with her rapier | owner | a film of each hero's attacks and skills with the weapon in view | open |
+| 31 Dec 2026 | 1.38 | Lielle's normal attack splashes and leaves a crater | owner | checking a hero's effects against her weapon | open |

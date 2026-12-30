@@ -4,6 +4,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 ## For 1.39
 
+- **Reinhart:** playable, `claude/fight-reinhart` `8e275f92` (on `fight-no-elements`), stand-in body, not seen in Unity. Drafts for UI writer and Story in `Teams/fight.md`.
 - **Lielle, newer art again** (owner, 31 December: "lielle model and art update"): `D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-31/card-2.webp` and `sheet-2.webp` replace the earlier card and sheet; the model follows `sheet-2`.
 - **Lielle's new card** (Design; owner, 31 December: "change lielle art style"): `D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-31/card.webp`.
 - **Elements removed:** `claude/fight-no-elements` `67c166e5`, not seen in Unity (hero page, hero list and pre-fight page need a look). Before release, UI writer: Deep Study text (draft "+5% damage."), a patch line, element words out of `Design/WORDS.md`. Release: `START.md` still says "role and element on every hero".
