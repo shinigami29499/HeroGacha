@@ -13,6 +13,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | At work | Where it stands |
 | --- | --- |
 | Model lead | Started 30 December (`claude/lin-sleeve`, `orca f174f943-ff72-4813-a79e-5bdc719cff62`): owner on 1.34, "Lin shirt sleeve is bad". Also from the owner: "Dueling weapon posture is very bad", which hero is asked |
+| Fight lead | Started 30 December (`claude/fight-attack-passive`, `orca eacae95c-6600-42bb-b00d-581118090b53`): owner, "Rewrk 1 passive of all hero. Make it a normal attack desc which add some effect". Then the UI writer writes the texts |
 
 **Out:** 1.34 (build 40), `origin/main` `2463e2b2`, APK and Windows zip on the Drive (`HeroGacha/Latest`). Three release checks passed. Not tried: a phone, the Windows self-update, story chapters other than 4 and 8. A new save at level 1 with AUTO lost chapters 4 and 8 (a player gets there higher; not compared with 1.33): Fight checks it next time.
 
