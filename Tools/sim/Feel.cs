@@ -1,5 +1,5 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
-// feel <fights> <seconds> [first seed]: how the fight of the game's own team (four Lins and Celestia) feels, in numbers. Round by round: how long, when the first ultimate comes, how much danger, how long the last enemies take. Blow by blow: wind-up, hit stop, what it does to whoever is hit. And how a fight is lost.
+// feel <fights> <seconds> [first seed]: how the fight of the game's own team (Lin, Severine, Lielle, Nashira, Celestia) feels, in numbers. Round by round: how long, when the first ultimate comes, how much danger, how long the last enemies take. Blow by blow: wind-up, hit stop, what it does to whoever is hit. And how a fight is lost.
 public static partial class Sim{
  class R_{public int n,noUlt,noFall,foes;public double time,first,ults,lost,lowest,tail,quiet,firstBlood;public List<float> long_=new();}
  class B_{public int n,flinch,mini,heavy,fall;public double wind,stop,part;public int critical;}

@@ -8,7 +8,7 @@ public static partial class Sim{
   var fight=Path.Combine(dir,"fight");Directory.CreateDirectory(fight);Progress.Apart(fight);Progress.Clock=()=>new DateTime(2026,12,28,12,0,0);Progress.Reset();
   string ended=null;StoryRun.Ended+=(c,won,got)=>{ended=$"{c} {won}";foreach(var r in got)ended+=$" {r.what} {r.amount}";};
   // One story fight as the screen starts it. lose: Celestia alone with almost no health. Returns how often the file was written, and how many of those times somebody still fought or an enemy was alive.
-  (int written,int early,int rounds) Play_(int chapter,bool lose){ended=null;if(!StoryRun.Fight(chapter))return(-1,0,0);if(lose)Progress.Team=new Job?[]{Job.Healer,null,null,null,null};else Progress.Team=new Job?[]{Job.Warrior,Job.Warrior,Job.Warrior,Job.Warrior,Job.Healer};
+  (int written,int early,int rounds) Play_(int chapter,bool lose){ended=null;if(!StoryRun.Fight(chapter))return(-1,0,0);if(lose)Progress.Team=new Job?[]{Job.Healer,null,null,null,null};else Progress.Team=new Job?[]{Job.Warrior,Job.Knight,Job.Assassin,Job.Mage,Job.Healer};
    Start(3,false);Ready();int written=0,early=0;float limit=Time.time+600;Action saw=()=>{written++;if(Foe.Left>0||Arena.Coming>0||Arena.Fighting)early++;};
    int before=Progress.Saves;Progress.Changed+=saw;
    while(ended==null&&Time.time<limit){World.Frame(1/60f);if(lose&&Arena.Fighting)foreach(var h in Hero.Team)h.Leave(.0001f);}
@@ -25,7 +25,7 @@ public static partial class Sim{
   float Health(Job job){foreach(var h in Hero.Team)if(h.job==job)return h.maxHealth;return 0;} float Grown_(Job job){foreach(var h in Hero.Team)if(h.job==job)return h.Strong(new Fighter.Strike{damage=1}).damage/h.Kit.might;return 0;}
   Start(1,false);Ready();float one=Health(Job.Warrior),two=Health(Job.Healer),blow=Grown_(Job.Warrior);
   Ok("at level 1 a hero has the health and attack of the class",one==Kit.Of(Job.Warrior).health&&two==Kit.Of(Job.Healer).health&&Hero.Team.Count==5);
-  Progress.Team=new Job?[]{Job.Warrior,Job.Warrior,Job.Warrior,Job.Warrior,Job.Healer};while(Progress.Level(Job.Warrior)<5&&Progress.Raise(Job.Warrior));
+  Progress.Team=new Job?[]{Job.Warrior,Job.Knight,Job.Assassin,Job.Mage,Job.Healer};while(Progress.Level(Job.Warrior)<5&&Progress.Raise(Job.Warrior));
   Ok("Lin is raised to level 5",Progress.Level(Job.Warrior)==5);
   Ok("who already stands in the fight does not change",Health(Job.Warrior)==one);
   Start(1,false);Ready();Ok($"at level 5: 12 % more health and attack ({Health(Job.Warrior)/one:0.000} {Grown_(Job.Warrior)/blow:0.000}), Celestia not",Math.Abs(Health(Job.Warrior)/one-1.12f)<1e-4f&&Math.Abs(Grown_(Job.Warrior)/blow-1.12f)<1e-4f&&Health(Job.Healer)==two);

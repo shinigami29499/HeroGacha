@@ -84,11 +84,13 @@ public static partial class Progress
 
     /// <summary>The stars of a hero, 0 to Amounts.StarsMost; 0 if the player does not have her.</summary>
     public static int Stars(Job hero) => Own(hero) is { } h ? Within(h, "stars", 0, Amounts.StarsMost) : 0;
-    /// <summary>How many of her shards the next star costs; 0 if there is none or the player does not have her.</summary>
-    public static int StarCost(Job hero) { int n = Stars(hero); return Owns(hero) && n < Amounts.StarsMost ? Amounts.StarShards * (n + 1) : 0; }
+    /// <summary>Is there a next star for this hero.</summary>
+    public static bool CanStar(Job hero) => Owns(hero) && Stars(hero) < Amounts.StarsMost;
+    /// <summary>How many of her shards the next star costs; 0 if there is none or upgrades are free.</summary>
+    public static int StarCost(Job hero) { int n = Stars(hero); return CanStar(hero) && !Amounts.FreeUpgrades ? Amounts.StarShards * (n + 1) : 0; }
     public static bool RaiseStar(Job hero)
     {
-        int cost = StarCost(hero); if (cost == 0 || Shards(hero) < cost) return false;
+        int cost = StarCost(hero); if (!CanStar(hero) || Shards(hero) < cost) return false;
         return Step(() => { var h = Own(hero); h["shards"] = (long)(Int(h, "shards") - cost); h["stars"] = (long)(Stars(hero) + 1); });
     }
 }

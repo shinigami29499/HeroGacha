@@ -5,6 +5,14 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (31 December): one hero of each (`claude/fight-one-of-each`), then smaller areas (`claude/fight-smaller-areas`)
+
+- **One of each** `61b9fd84`: READY. Check run finished: mean AUTO share 65 % against 62 % before, 17 chapters more than 18 points off.
+- **Smaller areas** (holds the branch above): sizes are in `Sizes.cs`. Small 1.4 m for every basic attack, passive and skill; medium 1.9 m for Call Her Down and the pull of Dark Star; large 2.4 m for Dragon Flame, Winter's Ring, Nightfall and Black Veil. The fans in front reach at most 2.35 m. The help of At Your Side still reaches 4 m, only its taunt shrank. Foes are unchanged. Chapter strengths are set again.
+- Known: `evamor 3 3 armed` shows one WRONG (Made of Smoke, the enemy is not thrown down); the test picks its enemy by chance.
+- **Free upgrades** (`claude/fight-free-upgrades`, holds the smaller areas): `Amounts.FreeUpgrades` makes levels and stars cost nothing; price lines are hidden. The owner stopped the retune (31 December); no win-share check of the smaller areas was finished.
+- Not seen in Unity. After joining `claude/fight-captain-2`, check chapters 8, 12, 15, 62 and 64 again.
+
 ## Now (30 December, night): the mini bosses with the new models (`claude/fight-captain-2`)
 
 - Holds `claude/fight-captain` `f3664c89`, `claude/model-captain-2` `0a8aa164` and `main` (1.36). The brute's great fist reaches farther: it lands 1.15 m ahead (was .9), the backhand 2.15 m (was 1.9). The captain is unchanged: his haft is as long, and the blade's 5 cm are inside the sweep.

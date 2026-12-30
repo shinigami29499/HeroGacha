@@ -11,15 +11,15 @@ public partial class Hero
     public const int TrailBleed = 1, MaulBleed = 2, SmokeBleed = 2; public const float TrailLeech = .20f;          // Red Trail: bleed of every basic hit; life steal against whoever bleeds
     public const float SmokeEvade = .30f, SmokeRise = .04f, SmokeMost = .60f;          // Made of Smoke: chance to evade, more for every second since the last one, at most
     public const int HuntPer = 2, HuntBleed = 2, HuntMost = 12;          // Moonless Night: one strike for so many stacks; stacks of each strike; strikes at most
-    public const float HowlWide = 5, HowlTime = 6, HowlLeech = .10f; public const int HowlBleed = 2, HowlStacks = 2; public const float HowlRest = 12;          // Howl of Grief, a skill with a waiting time since 29 December 2026 (owner), so weaker than it was as an ultimate
+    public const float HowlWide = Sizes.Small, HowlTime = 6, HowlLeech = .10f; public const int HowlBleed = 2, HowlStacks = 2; public const float HowlRest = 12;          // Howl of Grief, a skill with a waiting time since 29 December 2026 (owner), so weaker than it was as an ultimate
     // ---- the angel
-    public const float DescentWide = 3.2f, DescentStun = Defence.Held, SpearFor = 10, BowFor = 8, RainWide_ = 2.4f; public const int RainVolleys = 2;          // Descent: the slam; seconds in each role; the rain of the bow
-    public const float GuardBlock = .20f, GuardFar = 6, BashStun = Defence.Mini, GuardWide = 3, GuardTaunt = 3; public const int GuardEvery = 2;          // Guarding Light
-    public const int FarStacks = 2, FarEvery = 2; const float BeamFar = 10, BeamWide = .5f, BeamTimes = 1.5f, ConeFar = 2.8f;          // Far Light; the arrow of light: metres, half its width, times a usual shot; how far the wide blow of the spear reaches
+    public const float DescentWide = Sizes.Small, DescentStun = Defence.Held, SpearFor = 10, BowFor = 8, RainWide_ = Sizes.Small; public const int RainVolleys = 2;          // Descent: the slam; seconds in each role; the rain of the bow
+    public const float GuardBlock = .20f, GuardFar = 6, BashStun = Defence.Mini, GuardWide = Sizes.Small, GuardTaunt = 3; public const int GuardEvery = 2;          // Guarding Light
+    public const int FarStacks = 2, FarEvery = 2; const float BeamFar = 10, BeamWide = .5f, BeamTimes = 1.5f, ConeFar = 2.35f;          // Far Light; the arrow of light: metres, half its width, times a usual shot; how far the wide blow of the spear reaches
     public const int SteadyStacks = 3; public const float SteadyTime = 4, AimFar = 5, AimMore = .10f;          // class passives: of the knight after a block; of the ranger from farther away than this
     public const float WingsTime = 2;          // Under Her Wings
-    public const float StarFar = 8, StarCore = 1, StarWide = 2.8f, StarStun = Defence.Held, StarRest = 12;          // Falling Star, the skill of the bow
-    public const float RallyRest = 12, RallyWide = 4, RallyTime = 5, RallyBarrier = .15f, RallyTaunt = 3; public const int RallyStacks = 3;          // the skill of the spear: seconds; the circle for friends and enemies; how long defense and barrier last; the barrier, part of the full health of each hero; how long the enemies fight only her
+    public const float StarFar = 8, StarCore = .7f, StarWide = Sizes.Small, StarStun = Defence.Held, StarRest = 12;          // Falling Star, the skill of the bow
+    public const float RallyRest = 12, RallyWide = 4, RallyTauntWide = Sizes.Small, RallyTime = 5, RallyBarrier = .15f, RallyTaunt = 3; public const int RallyStacks = 3;          // the skill of the spear: seconds; the circle for friends and enemies; how long defense and barrier last; the barrier, part of the full health of each hero; how long the enemies fight only her
     const float RallyAfter = .35f, RallyDraws = .40f, RallyBeats = .28f, RallyHurt = .75f;          // seconds from her arrival to the barrier, from there to the call, how much of that she swings the shaft; below this health a hero in combat needs her
     const float Mist = .35f, HuntEach = .17f, HuntHits = .10f, HowlAfter = .45f, RainAfter = .45f, RainEach = .5f, WingsAfter = .5f, StarAfter = .7f, BashSpeed = 11, BashRest = 3;          // seconds and metres a second of the pictures
     const int HuntWell = 2;          // AUTO hunts for so many strikes
@@ -185,7 +185,7 @@ public partial class Hero
         foreach (var h in Team) if (h.Alive && Flat(h.transform.position - transform.position).magnitude < RallyWide) { Rallied++; h.Grant(Source.Rally, this, Trait.Defense, RallyStacks, RallyTime); h.Shell(h.maxHealth * RallyBarrier, RallyTime); Holy.Barrier(h, RallyTime, false); }
         yield return new WaitForSeconds(RallyDraws - RallyBeats); if (!On_(me)) yield break;
         Signs__("taunt", RallyBeats, .20f, .30f, transform.position); yield return new WaitForSeconds(RallyBeats); if (!On_(me)) yield break;          // the shaft meets the shield as the call goes out
-        Acts("taunt", 0, transform.position); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < RallyWide) r.Drawn_(this, RallyTaunt); Over_(me);
+        Acts("taunt", 0, transform.position); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < RallyTauntWide) r.Drawn_(this, RallyTaunt); Over_(me);
     }
     IEnumerator Stars_()
     {

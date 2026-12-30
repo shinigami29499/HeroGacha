@@ -221,7 +221,7 @@ public partial class Hud
             Word(At(r, 0, 100, Cell_, 40), s.name, (int)size, great ? Gold : White, TextAnchor.MiddleCenter, true, false); Word(At(r, 0, 136, Cell_, 36), kind, (int)small, great ? A(Gold, .8f) : passive ? Dim : Glossary.Event, TextAnchor.MiddleCenter, true, false);
             OnTap(Flat(At(r, 0, 0, Cell_, High_), Clear), () => { if (noted == n) ShowSkill(n); else Note(n, from + Cell_ / 2); });
         }
-        if (owned && level < Amounts.Top)
+        if (owned && level < Amounts.Top && !Amounts.FreeUpgrades)
         {
             // What the next level costs, beside the button.
             var (coins, books) = Progress.RaiseCost(shown); float x = SideW - MainW - 60; foreach (var (what, much, has) in new[] { (Reward.Of.Books, books, Progress.Books), (Reward.Of.Coins, coins, Progress.Coins) }) { string text = Amount(much); float w = Wide(text, 36); x -= w; Word(At(column, x, SideH - MainH - 10, w + 20, MainH), text, 36, much <= has ? White : new Color(1, .45f, .40f), TextAnchor.MiddleLeft, true, false); x -= 60; Worth(column, x, SideH - MainH / 2 - 10 - 24, 48, what); x -= 44; }

@@ -13,9 +13,9 @@ public static class ProgressCheck
     public static int Run(string folder, Action<string> say)
     {
         root = folder; log = say; wrong = 0;
-        try { New(); Everybody(); Keys(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Letters_(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); Teams_(); }
+        try { Amounts.FreeUpgrades = false; New(); Everybody(); Keys(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Letters_(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); Teams_(); }
         catch (Exception e) { Ok("the check ran to its end: " + e, false); }
-        Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
+        Amounts.FreeUpgrades = true; Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
         log(wrong == 0 ? "progress: all ok" : $"progress: {wrong} WRONG"); return wrong;
     }
 
@@ -55,7 +55,7 @@ public static class ProgressCheck
         Ok("the file before the last one is kept as the copy", Same(Bytes(Copy), first) && !Same(Bytes(Real), first) && !File.Exists(At(Progress.NewName)));
         Progress.HomeHero = Job.Healer; var team = new Job?[] { Job.Healer, null, Job.Ranger, Job.Warrior, Job.Healer }; Progress.Team = team; Again();
         Ok("after a new start all is there", Purse() == "700/0/4/6" && Progress.HomeHero == Job.Healer && Progress.Problem == null);
-        Ok("the team is kept, a hero the player does not have leaves its place empty", Progress.Team.SequenceEqual(new Job?[] { Job.Healer, null, null, Job.Warrior, Job.Healer }));
+        Ok("the team is kept, a hero the player does not have leaves its place empty", Progress.Team.SequenceEqual(new Job?[] { Job.Healer, null, null, Job.Warrior, null }));
         Progress.Team = new Job?[5]; Progress.HomeHero = Job.Ranger; Again();
         Ok("a team of nobody and a home hero the player does not have are not taken", Progress.Team[0] == Job.Healer && Progress.HomeHero == Job.Healer);
     }
@@ -70,6 +70,12 @@ public static class ProgressCheck
         Progress.Buy(G("book")); Again(); Ok("the same after it was saved and read again", Amounts.Given.All(Progress.Owns) && Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Progress.Books == 13);
         if (!Amounts.Built.Contains(Job.Assassin)) return; Put(Saved(more: ",\"heroes\":{\"warrior\":{\"level\":2,\"shards\":0},\"healer\":{\"level\":1,\"shards\":0},\"assassin\":{\"level\":9,\"shards\":40}}"));
         Ok("whoever has Lielle already keeps her as she is", Progress.Level(Job.Assassin) == 9 && Progress.Shards(Job.Assassin) == 40);
+        const string four = ",\"team\":[\"warrior\",\"warrior\",\"warrior\",\"warrior\",\"healer\"],\"teamat\":0,\"teams\":[null,{\"heroes\":[\"healer\",\"warrior\",\"healer\",null,null]}],\"heroes\":{\"warrior\":{\"level\":17,\"shards\":60},\"healer\":{\"level\":4,\"shards\":0}}";
+        Start("repeats"); Put(Saved(4321, 77, 9, 12, more: four)); var bytes = Bytes(Real); string Line(Job?[] t) => string.Join(" ", t.Select(j => j?.ToString() ?? "-"));
+        bool all = Amounts.Team.All(Amounts.Built.Contains); var now = Progress.Team; var held = Progress.SavedTeam(1);
+        Ok($"a team with a hero more than once loads with everybody once, the other places filled ({Line(now)})", now.All(j => j != null) && now.Distinct().Count() == now.Length && now[0] == Job.Warrior && now[4] == Job.Healer && (!all || now.SequenceEqual(Amounts.Team.Select(j => (Job?)j))));
+        Ok($"so does a saved team that does not fight ({Line(held)})", held.Where(j => j != null).Distinct().Count() == 3 && held.Count(j => j != null) == 3 && held[0] == Job.Healer && held[1] == Job.Warrior);
+        Ok("and nothing of the save is lost or written by looking", Same(bytes, Bytes(Real)) && Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Purse() == "4321/77/9/12" && Progress.Problem == null);
     }
 
     /// <summary>A hero is saved by her own key, not by her class: two of one class do not share a level, and the keys of those who play already never change.</summary>
@@ -79,7 +85,7 @@ public static class ProgressCheck
         Ok("the new warrior reads the row of the warriors and has a kit of her own", Kit.Of(Job.Frost).Class == Job.Warrior && Kit.Of(Job.Warrior).Class == Job.Warrior && Kit.Of(Job.Frost).health == Kit.Of(Job.Warrior).health && Kit.Of(Job.Frost).Name == Kit.Of(Job.Warrior).Name && Kit.Of(Job.Frost).hero != Kit.Of(Job.Warrior).hero && Enum.GetValues(typeof(Job)).Cast<Job>().All(j => Kit.Of(j).job == j));
         Put(Saved(more: ",\"home\":\"warrior\",\"team\":[\"warrior\",\"frost\",\"warrior\",null,\"healer\"],\"heroes\":{\"warrior\":{\"level\":17,\"shards\":60},\"healer\":{\"level\":4,\"shards\":0},\"frost\":{\"level\":3,\"shards\":5}}"));
         bool built = Amounts.Built.Contains(Job.Frost); Ok("both warriors keep a level and shards of their own", Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Progress.Level(Job.Frost) == 3 && Progress.Shards(Job.Frost) == 5);
-        Ok($"she stands in the team only when she is built ({(built ? "she is" : "not yet")}), beside Lin and not in her place", Progress.Team.SequenceEqual(new Job?[] { Job.Warrior, built ? Job.Frost : null, Job.Warrior, null, Job.Healer }));
+        Ok($"she stands in the team only when she is built ({(built ? "she is" : "not yet")}), beside Lin, and a second Lin gives way to somebody else", Progress.Team.SequenceEqual(new Job?[] { Job.Warrior, built ? Job.Frost : null, Amounts.Team[2], null, Job.Healer }));
         Progress.Buy(G("book")); Progress.Raise(Job.Warrior); Again(); Ok("raising one warrior leaves the other alone, also after it was saved and read again", Progress.Level(Job.Frost) == 3 && Progress.Shards(Job.Frost) == 5 && Progress.Level(Job.Warrior) >= 17);
     }
 
@@ -246,6 +252,11 @@ public static class ProgressCheck
 
     static void Raising()
     {
+        Amounts.FreeUpgrades = true; Start("free"); Put(Saved(7, 0, 0, 3)); bool free = Progress.Raise(Job.Warrior) && Progress.RaiseStar(Job.Warrior);
+        Again(); Ok("free upgrades: a level and a star cost nothing and are saved, and what is held stays", free && Progress.Level(Job.Warrior) == 2 && Progress.Stars(Job.Warrior) == 1 && Progress.Coins == 7 && Progress.Books == 3);
+        while (Progress.Raise(Job.Warrior)) { } while (Progress.RaiseStar(Job.Warrior)) { }
+        Ok("free upgrades stop at the top level and the last star, and give nothing to whoever is not there", Progress.Level(Job.Warrior) == Amounts.Top && Progress.Stars(Job.Warrior) == Amounts.StarsMost && !Progress.Raise(Job.Ranger) && !Progress.RaiseStar(Job.Ranger));
+        Amounts.FreeUpgrades = false;
         Start("raise"); Put(Saved(100000, 0, 0, 100)); bool all = true; int coins = 0, books = 0;
         for (int l = 1; l < Amounts.Top; l++)
         {
@@ -263,7 +274,7 @@ public static class ProgressCheck
         if (!Amounts.Evamor) return; Start("alone"); Put(Saved(tickets: 400)); for (int i = 0; i < 400 && !Progress.Owns(Job.Supporter); i++) Progress.Recruit(); string Now() => string.Join(" ", Progress.Team.Select(j => j?.ToString() ?? "-"));
         Ok("a draw brings Evamor", Progress.Owns(Job.Supporter)); Progress.Team = new Job?[] { Job.Warrior, Job.Supporter, Job.Supporter, null, Job.Healer }; Ok($"she stands in a team only once ({Now()})", Now() == "Warrior Supporter - - Healer");
         Progress.Seat(4, Job.Supporter); Again(); Ok($"set on another place she changes with whoever stands there ({Now()})", Now() == "Warrior Healer - - Supporter");
-        Progress.Seat(4, Job.Supporter); Progress.Seat(2, Job.Warrior); Ok($"set on her own place she stays, and others may stand twice ({Now()})", Now() == "Warrior Healer Warrior - Supporter");
+        Progress.Seat(4, Job.Supporter); Progress.Seat(2, Job.Warrior); Ok($"set on her own place she stays, and nobody else stands twice either ({Now()})", Now() == "- Healer Warrior - Supporter");
     }
 
     static void Draws()

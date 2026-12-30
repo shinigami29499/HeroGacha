@@ -22,7 +22,7 @@ public class Celeste
     /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
     public enum Why { None, Hurt, Idle, Struck, Asked }
     /// <summary>Unbroken Vow: the lines (owner), waiting time of each, seconds she cannot be hurt, how far and how long enemies are knocked out. The waiting time is the owner's: 15 s for each line by itself.</summary>
-    public const float VowRest = 15, VowSafe = 1.0f, VowWide = Sizes.Large, VowPush = Away, VowStun = Defence.Held; public static readonly float[] Lines = { .66f, .33f };
+    public const float VowRest = 15, VowSafe = 1.0f, VowWide = Sizes.Small, VowPush = Away, VowStun = Defence.Held; public static readonly float[] Lines = { .66f, .33f };
     /// <summary>After it (owner, 28 December 2026: "on trigger, trigger 3 more push after celestia teleport to safe range"). FleeAfter: seconds until she is gone, so that the first push is seen; Flee: metres from every enemy that are enough, FleeLeast, FleeMost: so far she goes at least and at most.
     /// Pulses: how many pushes come at the new place. Each comes as soon as an enemy who can be pushed is within PulseWide, but not sooner than PulseSoon seconds after the one before (or after she is there), and at the latest after PulseLate: on a fixed beat nearly all of them met nobody, for whoever the first push threw down lies and is not moved.
     /// PulseWide: how far they reach (the same as the first push: the tooltip names one distance for both), PulsePush: how far they push, metres. They stun nobody and throw nobody down.</summary>

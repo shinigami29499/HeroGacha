@@ -4,9 +4,9 @@ using UnityEngine;
 /// Most of it is asked here, once for every basic hit that lands. Elsewhere: the third bite of the wolf (HeroLielle.cs, Cuts), Third Light (HolyHero.cs), the arrow of light of the angel (HeroForms.cs) and the stars of the mage (HeroNight.cs).</summary>
 public partial class Hero
 {
-    public const int BlazeStacks = 2; public const float BlazeWide = 2;          // Lin: burn stacks of the last blow of her chain, and metres around the one it lands on
-    public const float FrostWide = 1.8f; public const int FrostSpread = 1;          // Isveig: the same for chill
-    public const float WaveWide = 1.8f;          // Lielle: metres around the one her second blow lands on; its damage is that of Wave_
+    public const int BlazeStacks = 2; public const float BlazeWide = Sizes.Small;          // Lin: burn stacks of the last blow of her chain, and metres around the one it lands on
+    public const float FrostWide = Sizes.Small; public const int FrostSpread = 1;          // Isveig: the same for chill
+    public const float WaveWide = Sizes.Small;          // Lielle: metres around the one her second blow lands on; its damage is that of Wave_
     public const float GuardShell = .05f, GuardShellTime = 3;          // Severine: the barrier of the last blow of her chain, part of her full health, and seconds
     public const int OpenMost = 3; public const float OpenTime = 4;          // Eva as a sister: defense stacks down, one for each hit, at most; seconds
     public const int QuellMost = 3; public const float QuellTime = 4;          // Mor as a sister: the same for attack

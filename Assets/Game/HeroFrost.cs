@@ -7,9 +7,9 @@ using UnityEngine;
 public partial class Hero
 {
     public const int FrostHit = 1; public const int BrittleStacks = 3; public const float BrittleTime = 5, IceShell = .15f, IceShellTime = 4;          // stacks of chill of a basic hit; less defense for an enemy that freezes, so that the whole team strikes it harder: stacks, seconds; the barrier when an enemy freezes, part of her full health, and its seconds
-    public const float ShardWide = 2.5f; public const int ShardChill = 2;          // an enemy that falls while it is chilled or frozen breaks: metres, stacks
+    public const float ShardWide = Sizes.Small; public const int ShardChill = 2;          // an enemy that falls while it is chilled or frozen breaks: metres, stacks
     public const float HaulFar = 6, HaulNear = 1.3f, HaulRest = 7; public const int HaulMost = 2, HaulChill = 2;          // the skill: metres the axes fly; so far from her the hooked ones end; seconds; one enemy for each axe; stacks
-    public const float RingWide = 4, RingDraws = .9f; public const int RingTurns = 4, RingChill = 1;          // the ultimate: metres; how far each turn draws everybody in; turns; stacks of each
+    public const float RingWide = Sizes.Large, RingDraws = .9f; public const int RingTurns = 4, RingChill = 1;          // the ultimate: metres; how far each turn draws everybody in; turns; stacks of each
     const float HaulFlies = .35f, HaulDrags = .45f, HaulPays = 2.6f, HaulPulls = 1.25f, RingBegins = .30f, RingEach = .34f, RingFalls = .50f, RingEnds = .45f, ShardAfter = .12f;          // seconds of the pictures; from so many metres on somebody is worth the skill; so much harder she pulls than the way asks for, because the blow before it and other bodies on the way take a part
 
     static readonly Strike
