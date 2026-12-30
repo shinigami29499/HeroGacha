@@ -56,7 +56,7 @@ def build(kind, picture=False):
     bpy.ops.object.mode_set(mode="OBJECT")
     joints = {b.name[6:]: tuple(rig.matrix_world @ b.head_local) for b in rig.data.bones if b.name.startswith("J_Bip_")}
     s = parts.MAKE[kind](joints)
-    if not picture: s.turned()
+    if not picture or kind in parts.AS_GAME: s.turned()
 
     grown = s.grown(); m = bpy.data.materials.new("N00_Unquiet_PLAIN"); made = []
     for rough in (False, True):                        # the soft pieces and those that stay rough, joined afterwards
