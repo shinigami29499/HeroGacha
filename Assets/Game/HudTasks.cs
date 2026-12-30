@@ -91,7 +91,7 @@ public partial class Hud
             OnTap(Flat(At(r, 0, 0, ListW, High), Clear), () => { letter = l.id; Open("mail"); });
         }
         bool due = list.Exists(x => !x.taken), old = list.Exists(x => x.taken);
-        Orange(all, 40, 940, false, "mailall", Said("mail.claimall"), () => { if (Progress.TakeAll()) { Sound.Play(Cue.Reward); Open("mail"); } }, can: due);
+        Orange(all, 40, 940, false, "mailall", Said("mail.claimall"), () => { if (Progress.TakeAll()) { Sound.Play(Cue.Reward); Open("mail"); } }, "check", can: due);
         Press(all, 40 + SmallW + 24, 940, ListW - SmallW - 24, SmallH, "maildelete", Said("mail.delete"), Kind_.White, () => { if (Progress.DeleteRead()) { letter = null; Open("mail"); } }, old, 32);
 
         // The open letter: a painted head with its name, the words, and what it brings.
