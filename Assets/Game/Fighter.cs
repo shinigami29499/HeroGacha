@@ -441,6 +441,8 @@ public partial class Fighter : MonoBehaviour
     Pose Carry(Pose run) => RunStyle(Guarded <= 0 ? Boxes ? Bent(run) : Carries(run) : Overlay(run, Poses.ShieldBlocked(run), Guarded, false));
     /// <summary>What is her own in the run, on top of that (Character.cs).</summary>
     protected virtual Pose RunStyle(Pose run) => run;
+    /// <summary>Her own stride, see Runner.</summary>
+    protected virtual (float every, float lift, float wide) Strides => (1, 1, 1);
     /// <summary>Lin runs with a rounded back, bent forward like a boxer on the way in; her arms swing (the line above).</summary>
     static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 4; p.chest += 6; p.hip.x += .02f; p.lead.x = .1f + (p.lead.x - .1f) * 1.35f; p.rear.x = .1f + (p.rear.x - .1f) * 1.35f; p.hip.y = .84f + (p.hip.y - .84f) * 1.3f; return p; }
     /// <summary>Arms, chest and, standing, the turn of the shoulders of the stance over whatever the body does; legs and hips stay.</summary>
@@ -460,7 +462,7 @@ public partial class Fighter : MonoBehaviour
         var duck = blow == null && Alive && stun <= 0 ? Evading : null;
         if (blow != null) pose = Throw(blow, out _);
         else if (duck != null) pose = duck;
-        else if (Runs) pose = runner.Step(pose, Softly, glance, dt, carry_ ??= Carry);
+        else if (Runs) { runner.Tread = Strides; pose = runner.Step(pose, Softly, glance, dt, carry_ ??= Carry); }
         else if (Alive && flying) { goal = fall > 0 ? Pose.Mix(Poses.Floats, Poses.Lifted, Mathf.SmoothStep(0, 1, fall / 3)) : Pose.Mix(Poses.Floats, Poses.Falls, Mathf.SmoothStep(0, 1, -fall / 3)); speed = 15; }          // thrown up, comes down on the feet
         else if (Alive && stun > 0)
         {
