@@ -2,6 +2,20 @@
 
 Held by: the Claude UI writer lead, a side session of the coordinator (`local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), since 30 December 2026, branch `claude/kind-kowalevski-0dda09`.
 
+## Patch lines of 1.34 (sent to the Release lead, 30 December)
+
+Line 2 stands alone so that it can be dropped if the angel and the wolf do not pass in Unity.
+
+## Heroes
+- Lielle has a new body, and Lin's braid and coat now move with their own weight.
+- Evamor: her angel and dark wolf forms now have bodies of their own.
+## Fight
+- Story fights are plain now: no blessings, lantern lights or attacks from behind, only the warning before a boss's blow.
+- Enemy soldiers are rebuilt in the same style as the heroes, now with a silver archer and a golden war mage.
+- Tanks no longer pace back and forth in one place, and now go straight to their target.
+## Screens
+- Severine, Nashira, Isveig and the class passive have painted skill pictures, and class buttons fit their words.
+
 ## Team screen before a fight and summon screen (30 December)
 
 For a release after 1.30; the screens are on the Interface lead's `claude/admiring-cannon-b15af6` (`fcd4d49e`). Two keys in `screens.txt`:
