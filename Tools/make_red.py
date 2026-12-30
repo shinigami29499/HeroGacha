@@ -28,11 +28,11 @@ def front(x, z, off=0):
 COATTOP, COATHEM = 1.000, .540
 def coat(u, v, off=0):
     """u from the edge at her right (0) round the back to the edge at her left (1), v from the belt to the hem."""
-    gap = .46 + .80 * step(0, 1.25, v) ** .8; a = gap + (math.tau - 2 * gap) * u; s, c = math.sin(a), math.cos(a); top = around(COATTOP, a, .012)
-    z = COATTOP + (COATHEM - COATTOP) * v * (1 - .24 * step(.0, .75, c))          # short in front, long at the sides and behind
+    gap = .44 + .80 * step(0, 1.25, v) ** .8; a = gap + (math.tau - 2 * gap) * u; s, c = math.sin(a), math.cos(a); top = around(COATTOP, a, .012)
+    z = COATTOP + (COATHEM - COATTOP) * v * (1 - .25 * step(.0, .75, c))          # short in front, long at the sides and behind (her legs came through the front in the second attack)
     t = .42 * step(0, .45, v) ** 1.0 * v ** .5 + .58 * v ** 1.15; p = top.lerp(Vector((s * .236, .016 - c * (.150 if c > 0 else .208), z)), t); p.z = z + .070 * v ** 1.5 * max(0, c + .15)
     if p.z > .80:                                       # never inside the hips
-        near = around(p.z, a, .016); mid = Vector((0, .004, p.z)); far, own = (near - mid).length, (Vector((p.x, p.y, p.z)) - mid).length
+        near = around(p.z, a, .030); mid = Vector((0, .004, p.z)); far, own = (near - mid).length, (Vector((p.x, p.y, p.z)) - mid).length
         if own < far: p = mid + (p - mid) * (far / own)
     return p + Vector((s, -c, 0)) * (off + .010 * min(1, v * 1.4) * math.cos(7 * math.tau * (u - .5)))
 COATU = np.linspace(.03, .97, 8)
@@ -62,7 +62,7 @@ STRANDS = (# her right: two broad curtain locks out of the parting that sweep do
            (((-8, 1.700), (-15, 1.674), (-22, 1.645), (-30, 1.614), (-40, 1.588)), .017, .0095, .05, 1), (((-7, 1.696), (-8, 1.664), (-11, 1.632), (-13, 1.602), (-17, 1.572)), .0065, .0080, .02, 1),
            # her left, a little lower and no twin of the other side
            (((-6, 1.698), (4, 1.676), (14, 1.652), (24, 1.628), (33, 1.606)), .015, .0085, .05, -1), (((-5, 1.700), (10, 1.682), (24, 1.652), (37, 1.614), (50, 1.566), (64, 1.524)), .034, .0165, 0, -1),
-           (((-5, 1.704), (26, 1.694), (50, 1.660), (68, 1.610), (82, 1.556), (96, 1.512)), .031, .0200, .03, -1), (((-6, 1.698), (-3, 1.668), (1, 1.640), (5, 1.612), (7, 1.586)), .0055, .0070, .04, -1))
+           (((-5, 1.704), (26, 1.694), (50, 1.660), (68, 1.610), (82, 1.556), (96, 1.512)), .031, .0200, .03, -1))
 for s, k in ((1, "L"), (-1, "R")):
     # Locks of three sizes that start at different heights, each curving out and back into one point (Design lead, 30 December 2026). Down to the chin they stay behind y 0, so that the profile shows eye and jaw; only below it may an end come forward, as on her card.
     LOOSE += [(f"Hair_lock_long{k}", 7, [skull(s * deg(84), deg(48), -.006), skull(s * deg(98), deg(22), .030), Vector((s * .182, .040, 1.550)), Vector((s * .166, .040, 1.490)), Vector((s * .128, .008, 1.440)), Vector((s * .140, -.030, 1.404)), Vector((s * (.205 if s > 0 else .186), -.034, 1.398 if s > 0 else 1.426))], .042, "hair"),

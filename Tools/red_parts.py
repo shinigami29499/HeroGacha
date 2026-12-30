@@ -256,7 +256,7 @@ for s in (1, -1):
 laid(((180 + PARTING, 74), (180, 48), (180, 14), (180, -22)), .032, .020, 1)
 def swept(way, wide, colour="hair"):
     """A lock that lies on the ground of strips: leaves it at its own height, curves out and back and ends free. way: (angle, height, off the skull), degrees and metres."""
-    lock([skull(deg(a), deg(e), o) for a, e, o in way], wide, colour, .30, HEADW, shape=clean, n=14 if LOW else 20)
+    lock([skull(deg(a), deg(e), o) for a, e, o in way], wide * 1.15, colour, .42, HEADW, shape=clean, n=14 if LOW else 20)
 # the ends of her sheet: at both cheeks a few broad locks turn out and up, so that the head is wide and soft as on it
 for s in (1, -1):
     d = 0 if s > 0 else .006
@@ -277,10 +277,15 @@ for s in (1, -1):
     swept(((s * 140, 70, .002), (s * 160, 46 - d, .024), (s * 166, 20, .028), (s * 158, -4, .024), (s * 144, -14 - d, .030)), .033)
     swept(((s * 130, 30 + d, .004), (s * 150, 8, .030), (s * 160, -14, .024), (s * 170, -32 + d, .026)), .019, "deep")
 
+# behind the neck and ears broad soft locks to the shoulders close the gaps between the thin ends (owner: her hair looked stringy)
+for az, name in ((112, "Hair_lock_backL"), (140, "Hair_lock_nape0"), (166, "Hair_lock_nape1"), (-166, "Hair_lock_nape2"), (-140, "Hair_lock_nape3"), (-112, "Hair_lock_backR")):
+    s_ = math.sin(deg(az))
+    lock([skull(deg(az), deg(40), -.010), skull(deg(az), deg(8), .010), Vector((s_ * .112, .100 - .02 * abs(s_), 1.470)), Vector((s_ * .112, .108 - .03 * abs(s_), 1.405))], .048, "mid", .40, weight=along(name, CHAINS[name]), shape=lambda u: min(1, .55 + 1.6 * u) * (1 - max(0, (u - .55) / .45) ** 1.6), n=10 if LOW else 16)
+
 # fringe, side strands and flicks
 full = lambda u: min(1, .40 + 2.0 * u) * (1 - max(0, (u - .40) / .60) ** 1.8)          # the broad locks keep their width far down, so that they read as locks and not as spikes
 for name, _, points, wide, colour in LOOSE:
-    if wide: lock(points, wide, colour, weight=along(name, CHAINS[name]), shape=clean, n=18)
+    if wide: lock(points, wide * 1.35, colour, .46, weight=along(name, CHAINS[name]), shape=clean, n=18)
 def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
@@ -302,13 +307,14 @@ tied = along("Hair_tail", BRAID)
 zz = [-p[2] for p in BRAID]
 def mid(z): return Vector((float(np.interp(-z, zz, [p[0] for p in BRAID])), float(np.interp(-z, zz, [p[1] for p in BRAID])), z))
 lock([GATHER + Vector((0, -.050, .050)), GATHER + Vector((0, -.004, .016)), mid(1.480) + Vector((0, .004, 0)), mid(1.440)], .026, thick=.62, weight=tied, centre=Vector((0, 0, 1.5)), shape=lambda u: .70 + .30 * math.sin(u * math.pi))
-count, fat = (15, 1.30) if LOW else (17, 1.16)
+lock([mid(z) for z in np.linspace(1.450, .615, 24)], .030, "deep", .80, tied, Vector((0, 0, 1.0)), lambda u: 1 - .50 * u, 24 if LOW else 40)
+count, fat = (15, 1.56) if LOW else (17, 1.42)
 for i in range(count * 2):
     t = i / (count * 2 - 1); z = 1.470 - t * .855; s = 1 if i % 2 else -1; wide = .038 - .016 * t; c = mid(z)
     lean = (mid(z - .02) - mid(z + .02)).normalized(); tilt = Matrix.Rotation(math.atan2(lean.y, -lean.z), 3, "X") @ Matrix.Rotation(s * .55, 3, "Y")
     # A drop: thick at the outer upper end, thin where it slips under the next one in the middle.
     axis = tilt @ Vector((0, 0, 1)); half = (.035 - .012 * t) * fat; start, stop = c + Vector((s * wide * .42, 0, 0)) + axis * half, c + Vector((s * wide * .42, 0, 0)) - axis * half
-    tube([start.lerp(stop, u) + Vector((s * .005 * math.sin(u * math.pi), 0, 0)) for u in np.linspace(0, 1, 11)], lambda u: wide * .60 * (1.12 if LOW else 1) * math.sin(math.pi * min(1, .06 + u * .92)) ** .75 + .001, "hair" if s > 0 else "mid", tied, "HAIR", 10)
+    tube([start.lerp(stop, u) + Vector((s * .005 * math.sin(u * math.pi), 0, 0)) for u in np.linspace(0, 1, 11)], lambda u: wide * .72 * (1.12 if LOW else 1) * math.sin(math.pi * min(1, .10 + u * .86)) ** .45 + .002, "hair" if s > 0 else "mid", tied, "HAIR", 10)
 end = mid(.600)
 tube([mid(.618), end, mid(.585)], .0125, "dark", tied, "CLOTH", 10); tube([mid(.606), mid(.598)], .0140, "gold", tied, "CLOTH", 10)
 for x, dz, wide, colour in ((0, 0, .017, "hair"), (-.012, .022, .012, "hair"), (.010, .030, .012, "deep")):

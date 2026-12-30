@@ -1,5 +1,13 @@
 # Model team
 
+## 31 December 2026: Lin's hair, braid and coat. Branch `claude/model-lielle-sheet`. Read this first for Lin.
+
+- **Done:** wider, thicker locks and six broad locks behind the neck and ears; one spike less on the forehead; the braid has a solid core and fuller lobes; the coat's front cut again, and her legs no longer come through it (simulator `coat` all ok, deepest 2.0 cm against a limit of 2.05). 414 bones. Picture: `Design/models/lin-sheet-32.jpg`.
+- **Own grade:** likeness 6.5/10, quality 6.5/10. Not graded by Design. Short of the sheet: up close the hair is still separate locks with hooked tips and the forehead looks high; from the side the braid still reads as segments.
+- **Checked:** Unity batch, films of standing and both attacks without an exception; the braid swings and the coat follows the kicks. `braid` has 2 wrong (knocked down, 3.1 and 3.3 cm into an arm), the same with the model before this change.
+- **Not checked:** phone frame cost, expressions, falls in Unity.
+- **After the Motion lead's new moves are merged, run `coat` again:** the coat was fitted to the moves on this branch, with 0.05 cm to spare.
+
 ## 31 December 2026: Lielle after the owner's sheet. Branch `claude/model-lielle-sheet` (from `claude/model-sheet-3` and `main`). Read this first for Lielle.
 
 - **Done:** hair to the top of the thighs in soft waves with flicked tips; lighter fringe that leaves both eyes free; open eyes; skirt short in front with a long tail behind and shade under each tier; two rows of cut stones; blue trim on the boots. **431 bones** (were 232): 24 skirt chains of 4, 6 sleeve chains an arm, 6 short chains at the hair tips, 5 to 6 points a ribbon. Picture: `Design/models/lielle-sheet-31.jpg`.
@@ -8,7 +16,7 @@
 - **Learned:** more rings in a closed skirt make `Cloth.cs` hold it less (legs came through at 6 rings, none at 4 with more chains). Hair chains of five pieces curl up like claws when streaming; keep four, and let extra chains start near the tips. Bones along the waves of the hair crumple it: keep them almost straight.
 - **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/lielle-s/build.sh new`, then `cmp.py new`, `heads.py new`, `run.sh new` (running, beside the old body) there; copy `new/out/*` to `Assets/Lielle/`.
 
-## 31 December 2026: Lin again after the sheet, and her braid. Branch `claude/model-sheet-3` (from `claude/model-lin-sheet` and `main`). Read this first for Lin.
+## 31 December 2026 (earlier): Lin again after the sheet, and her braid. Branch `claude/model-sheet-3` (from `claude/model-lin-sheet` and `main`). Read this first for Lin.
 
 - **The hold on hero models is lifted.** Picture: `Design/models/lin-sheet.jpg` (sheet, model in four views, face, fight camera, braid in idle, run and attack). Not graded yet.
 - **Done:** curtain fringe over the forehead and flicked ends at the cheeks; shorter, wider side locks; crossed leg wraps in a lighter brown; bronze buckles with strap ends; sash tails on bones of their own; gold curls on the back of the coat. **414 bones** (two more fringe chains, two sash chains).
