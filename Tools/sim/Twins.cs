@@ -1,6 +1,6 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
 // evamor [last seed] [first seed] [armed: with her own bodies and weapons]: each rule of Evamor (Design/EVAMOR.md), one after the other, in a real fight that is arranged for it.
-// twins <fights> <seconds> [seed offset] [armed]: the team of the game with Evamor in place of one Lin: rounds, who falls first, how long each form lasts, what each does.
+// twins <fights> <seconds> [seed offset] [armed]: four Lins and Celestia with Evamor in place of one Lin: rounds, who falls first, how long each form lasts, what each does.
 public static partial class Sim{
  static int[] Evas_()=>new[]{Hero.Vanishes,Hero.Turns,Hero.Veils,Hero.Marks_,Hero.Slips,Hero.Falls_,Hero.Smokes,Hero.Hunts,Hero.Howls,Hero.Descents,Hero.Swaps,Hero.Bashes,Hero.Cones,Hero.Beams,Hero.Wings,Hero.Stars,Hero.Rallies,Hero.EvaLeft,Hero.MorLeft,Hero.Joins};
  static readonly string[] evas_="dashes,parries,veils,marks,slips,calls,smokes,hunts,howls,descents,swaps,bashes,cones,beams,wings,stars,rallies,eva-left,mor-left,joined".Split(',');
