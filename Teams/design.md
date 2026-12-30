@@ -2,6 +2,14 @@
 
 **Now (30 December 2026, Claude Design lead, branch `claude/design-captain`).** The silver mini boss and the demon (Kiln Brute) are drawn: `Design/CAPTAIN-AND-DEMON.md`, pictures in `Design/enemies/`, full size `D:/AnimeArt/HeroGacha/enemies/{captain,brute}/`. Painted on this PC (Animagine); the sheets are drawn by `Design/enemies/*_sheet.py`. Next: the Story lead names the captain; the Model and Fight leads build.
 
+**Lin, second grade (`claude/lin-look-2` 41a2cc4d): not accepted yet, but close.** Quality 6 of 10, likeness to the card 7 of 10. Fixed and to keep: the eyes are clear of shade, the braid is thin and shows the chest and belts, the gold is one ornament, neck and thighs are warm, the hair has locks. Fix, most visible first:
+1. Game view (`new/pics/face-game.png`): the mouth breaks into hatched stripes, and the far eye's line breaks up. One clean mouth line from every angle.
+2. Ragged, stair-stepped outline down both cheeks and jaw (`face.png`): white and dark teeth where the face meets the side hair. One smooth line.
+3. Hair from the side and above (`side.png`, `face-game.png`): a smooth cap cut into equal flat slabs that all start at one point, with the face hidden in profile. Lift the crown a little, start the locks at different heights, sweep the side locks back behind the cheek so the profile shows the eye, and make the tips rounder and uneven.
+4. Forehead shade: the three long spikes become shorter and blunter.
+5. Move the braid over her left shoulder, as on the card. The card wins over the painted target.
+Seen in Blender only; look again in Unity before it ships.
+
 **Lin's new look (`claude/lin-look` 20f03b07, picture `D:/AnimeArt/HeroGacha/work/lin-look/lin-before-after-target.jpg`): not accepted.** Quality 4 of 10, likeness to the card 6 of 10. Better than before: the dark outline, narrower eyes, parted forehead, highlight band in the hair, ears no longer stick out. Keep those. Fix, most visible first:
 1. Forehead shade: the pale pink zigzag blotches go. One shade only, a soft-toned but hard-edged band that follows the hairline, at most a fifth of the forehead, a few large clean points, warm skin shade and not pink.
 2. No shade patch at or under the eye on her right side (the viewer's left). Nothing crosses an eye.
