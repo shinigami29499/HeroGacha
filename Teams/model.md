@@ -1,5 +1,14 @@
 # Model team
 
+## 30 December 2026: Lin's hair, three fixes. Branch `claude/lin-hair` (from `claude/lin-look-2`). Read this first for Lin.
+
+- **Held by:** "Claude - HeroGacha - Model lead 4", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-hair.jpg` (before 0fdf39b5, after, target and card; rows: face, whole, side, game camera). One grade asked of the Design lead.
+- **Done** (`make_red.py`, `red_parts.py`; hair only, bone names and counts unchanged): outer fringe turns aside higher, so no lock lies over an eye; broad and middle locks with roots at different heights, each ending in one point (`clean`); side locks swept behind the cheek, so the profile shows eye and jaw. `show_form.py` also draws `stand-game30.png`.
+- **Far eye at the camera of the fight:** in `stand-game.png` (head turned about 60 degrees from the camera) it stays mostly hidden with all hair removed: the face itself covers it, not the hair. With the camera 30 degrees off, both eyes show.
+- **Still short:** the locks hang straighter and have less volume than the card; thin locks are few and barely read at game size; the face outline is ragged beside the front hair, seen large.
+- **Not checked:** Unity, phone speed, hair in motion (the chain paths moved, so `run.sh braid` and the hair simulator were not run), the far side of the head in other poses than stand, blow and run.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead: Lin hair" -- sh D:/AnimeArt/HeroGacha/work/lin-hair/build.sh new`, then `final.py` there; copy `new/out/*` to `Assets/Design/`.
+
 ## 30 December 2026: Lin's look, the seven fixes. Branch `claude/lin-look-2` (`claude/lin-look` + `claude/design-captain` + `ce88041f`). Read this first for Lin.
 
 - **Held by:** "Claude - HeroGacha - Model lead 3", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-look.jpg` (refused, new, target and card). Grade asked of the Design lead.

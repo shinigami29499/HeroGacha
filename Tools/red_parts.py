@@ -210,7 +210,7 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
         out = p - (centre or MID); out = (out - d * out.dot(d)).normalized(); a = d.cross(out); r = max(.0008, wide * shape(u))
         rings.append([p + a * math.cos(g) * r + out * math.sin(g) * r * thick for g in np.linspace(0, math.tau, 8, False)])
     first = len(V); loft(rings, colour, weight, "HAIR")
-    if shape is sharp or shape is full: shade(first, n, 8, lambda u, g: max(0, .54 + .22 * math.exp(-((u - .35) / .16) ** 2) * (math.sin(g) > .3) - .46 * max(0, math.cos(g)) ** 1.5 - .15 * u))
+    if shape is sharp or shape is full or shape is clean: shade(first, n, 8, lambda u, g: max(0, .54 + .22 * math.exp(-((u - .35) / .16) ** 2) * (math.sin(g) > .3) - .46 * max(0, math.cos(g)) ** 1.5 - .15 * u))
 
 # cap under everything: in front it ends under the strands (lower its edge cut into the bare forehead), above the ear at the side, low in the neck
 def line(az):
@@ -223,9 +223,11 @@ if len(V) > CAP:                                        # seen from above the cr
         for j in range(N): TONE[CAP + i * N + j] = .40 - .30 * step(7, 12, i)
     for i in range(CAP + (len(rings) + 1) * N, len(V)): TONE[i] = .10
 
+# one clean point: full soon after the root, then narrower all the way, no step at the end
+clean = lambda u: min(1, .30 + 3.2 * u) * (1 - max(0, (u - .30) / .70) ** 1.0)
 def laid(places, wide, lift, side, colour="hair"):
     """A broad strand that leaves the parting, lies over the side of the head and runs back into the neck, where the braid begins. places: (angle, height) in degrees; neighbours lie at two heights, so that no two surfaces cut each other. side: which edge lies in the shade."""
-    n = 14 if LOW else 22; way = [(skull(deg(a), deg(e)) - MID).normalized() for a, e in places]; q = [Vector(p).normalized() for p in eased([tuple(p) for p in way], 13)]; pts = [skull(math.atan2(p.x, -p.y), math.asin(max(-1, min(1, p.z))), -.008 + (.008 + lift) * step(0, .20, i / 12)) for i, p in enumerate(q)]
+    n = 14 if LOW else 22; way = [(skull(deg(a), deg(e)) - MID).normalized() for a, e in places]; q = [Vector(p).normalized() for p in eased([tuple(p) for p in way], 13)]; pts = [skull(math.atan2(p.x, -p.y), math.asin(max(-1, min(1, p.z))), -.008 + (.008 + lift * .45) * step(0, .20, i / 12)) for i, p in enumerate(q)]
     pts += [pts[-1].lerp(GATHER, .55) + Vector((0, .006, 0)), GATHER + Vector((0, .010, -.006))]; first = len(V); lock(pts, wide, colour, .20, HEADW, shape=lambda u: (.50 + .50 * step(0, .30, u)) * (1 - .55 * step(.60, 1, u)), n=n)
     shade(first, n, 8, lambda u, g: max(0, .54 + .40 * math.exp(-((u - .34) / .12) ** 2) * (math.sin(g) > .3) + .08 * math.sin(3 * g + 9 * u) - .55 * max(0, side * math.cos(g) + .15) ** .9 - .20 * step(.6, 1, u)))
 for s in (1, -1):
@@ -233,21 +235,31 @@ for s in (1, -1):
         laid(((PARTING, e0), (s * a1, e1), (s * a2, e2), (s * a3, e3)), wide, .027 if i % 2 else .019, s)
     laid(((180 + PARTING, 82), (s * 158, 56), (s * 160, 22), (s * 168, -20)), .034, .023, s)
 laid(((180 + PARTING, 74), (180, 48), (180, 14), (180, -22)), .032, .020, 1)
+def swept(way, wide, colour="hair"):
+    """A lock that lies on the ground of strips: leaves it at its own height, curves out and back and ends free. way: (angle, height, off the skull), degrees and metres."""
+    lock([skull(deg(a), deg(e), o) for a, e, o in way], wide, colour, .30, HEADW, shape=clean, n=14 if LOW else 20)
+# broad and middle ones (the thin locks of her hair are the flicks and strands on bones), roots from the crown down to the ear, no two ends level
+for s in (1, -1):
+    d = 0 if s > 0 else 5                                 # no two sides alike
+    swept(((s * 30, 80, .004), (s * 80, 62 + d, .022), (s * 118, 46, .024), (s * 140, 34 + d, .022), (s * 154, 30 + d, .030)), .034)
+    swept(((s * 96, 58 - d, .004), (s * 120, 30, .034), (s * 142, 10, .030), (s * 154, -6 + d, .022), (s * 152, -20 + d, .030)), .022, "mid")
+    swept(((s * 140, 70, .002), (s * 160, 46 - d, .024), (s * 166, 20, .028), (s * 158, -4, .024), (s * 144, -14 - d, .030)), .033)
+    swept(((s * 130, 30 + d, .004), (s * 150, 8, .030), (s * 160, -14, .024), (s * 170, -32 + d, .026)), .019, "deep")
 
 # fringe, side strands and flicks
 full = lambda u: min(1, .40 + 2.0 * u) * (1 - max(0, (u - .40) / .60) ** 1.8)          # the broad locks keep their width far down, so that they read as locks and not as spikes
 for name, _, points, wide, colour in LOOSE:
-    if wide: lock(points, wide, colour, weight=along(name, CHAINS[name]), shape=full if "long" in name or "under" in name or "back" in name else sharp, n=18)
+    if wide: lock(points, wide, colour, weight=along(name, CHAINS[name]), shape=clean, n=18)
 def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
 # two broad swept locks at each side that swing outwards, as on her card, each on bones of its own (make_red.py)
 for s, k in ((1, "L"), (-1, "R")):
-    for i, wide in enumerate((.039, .037)):
-        name, pieces, way, _, colour = next(r for r in LOOSE if r[0] == f"Hair_lock_temple{k}{i}"); lock(way, wide, colour, .30, along(name, CHAINS[name]), shape=full, n=18)
+    for i, wide in enumerate((.034, .022)):
+        name, pieces, way, _, colour = next(r for r in LOOSE if r[0] == f"Hair_lock_temple{k}{i}"); lock(way, wide, colour, .30, along(name, CHAINS[name]), shape=clean, n=18)
 # thin strands over the broad ones, no two of one width or length; none ends before an eye (z 1.600, 12 to 42 degrees). Only in the grown body: from the camera of the fight they are thinner than a point of the screen
 if not LOW:
-    for az0, az1, tip, wide, up in ((-9, -31, 1.630, .0050, .0065), (-10, -55, 1.560, .0068, .0085), (-12, -70, 1.520, .0055, .0120), (-3, 45, 1.605, .0060, .0075), (-2, 70, 1.530, .0066, .0110)): strand(az0, az1, tip, wide, "hair", carried(az1), top=72, start=-.003, end=.001, bow=up)
+    for az0, az1, tip, wide, up in ((-9, -31, 1.660, .0050, .0065), (-10, -66, 1.625, .0068, .0085), (-12, -88, 1.570, .0055, .0120), (-3, 45, 1.650, .0060, .0075), (-2, 84, 1.580, .0066, .0070)): strand(az0, az1, tip, wide, "hair", carried(az1), top=72, start=-.003, end=.001, bow=up)
 # braid: two rows of lobes leaning into each other
 tied = along("Hair_tail", BRAID)
 zz = [-p[2] for p in BRAID]
