@@ -1,6 +1,17 @@
 # Release lead
 
-## 1.33 is out (30 December, build 39): start here
+## 1.34 is out (30 December, build 40): start here
+
+- **Out:** built from `b9fff75e`, version commit `c254b754`, pushed to `origin/main`. APK 215 MB, Windows 218 MB, small updates from 1.33 22.2 MB, from 1.32 35.0 MB, from 1.31 54.6 MB; `--check` answers 1.34.
+- **In:** Interface `e60cbf29` (class words fit), Motion `8f047d16` (Lin's cloth, the new Lielle, Evamor's true forms), soldiers `bb664052`, Fight `882f3aa2` (plain story fights), skill art `d9c8ea69`, patch lines `eb662663`. Nothing left out.
+- **Added while joining:** `Setup.All` builds Evamor's true forms beside the sisters; the wing turn in `FormBody.cs` also compiles in the simulator; `.meta` files of Angel, Wolf, silverbow and goldcaster.
+- **Checked:** old saves passed; a build and one demo fight without an exception; chapters 4 and 8 played to their end; the new bodies looked at beside each other; Evamor's three ultimates filmed (angel and wolf show); `touch pages` without a `WRONG`; settings and the screen before a fight.
+- **For Fight:** with a new save (level 1) and AUTO the starting team lost chapters 4 and 8. Not compared with 1.33.
+- **Not tried:** a phone, the self-update of the Windows game, other chapters.
+- **How it ran:** in batch mode in `.claude/worktrees/release-134` (branch `claude/release-lead-134`). `release.py` was pointed at this worktree by a wrapper that sets `release.MAIN` and `release.git.__kwdefaults__ = {"at": ...}` (`at` is keyword-only; without this it builds the main folder's `main`).
+- **After this release:** in the main folder run `git pull --ff-only`.
+
+## 1.33 is out (30 December, build 39)
 
 - **Out:** built from `f3f117f9`, version commit `1e570a77`, pushed to `origin/main`. APK 197 MB, Windows 198 MB, small updates from 1.32 18.6 MB, from 1.31 38.5 MB, from 1.30 51.4 MB; `--check` answers 1.33.
 - **In:** hero cards `88fc55e7` (branch head `c18ca4f1`), Interface batch 2 `5a9843e3`, soldiers `61126a0c`, hero sounds `ce8fc039`, VFX `766726d6`, Nashira's moves `1a7c8512`. `Amounts.FrostCard`, `SeverineCard` and `Nashira` are on.
