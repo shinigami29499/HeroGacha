@@ -17,10 +17,7 @@ public partial class Hero
     /// <summary>For the screen: seconds until the vow holds again at line 1 or 2.</summary>
     public float VowWait(int line) => Healer ? Rules.Wait(line, Time.time) : 0;
 
-    static readonly Color Gold = new(1, .78f, .36f), Water = new(.24f, .56f, .95f), Glassy = new(.74f, .88f, 1), Smoke = new(.40f, .36f, .52f); protected override Color Tone => job == Job.Frost ? new Color(.55f, .80f, 1) : job == Job.Mage ? new Color(.62f, .38f, 1) : job == Job.Knight && half == Half.None ? new Color(.62f, .66f, .80f) : Healer ? Gold : Assassin ? Water : Armed ? half == Half.Eva ? Glassy : Smoke : base.Tone;          // Glassy and Smoke: what the weapons of Eva and Mor are made of (Spirits.cs)
-    // The arm that lifts the lantern for Sanctuary. Only a gesture: the petals stand already.
-    static readonly Strike Lift = new() { name = "hit1", pose = "sanctuary", windup = .20f, hold = .16f, recover = .22f, stay = true, art = Art.Call };
-
+    static readonly Color Leaf = new(.45f, .82f, .34f), Water = new(.24f, .56f, .95f), Glassy = new(.74f, .88f, 1), Smoke = new(.40f, .36f, .52f); protected override Color Tone => job == Job.Frost ? new Color(.55f, .80f, 1) : job == Job.Mage ? new Color(.62f, .38f, 1) : job == Job.Knight && half == Half.None ? new Color(.62f, .66f, .80f) : Healer ? Leaf : Assassin ? Water : Armed ? half == Half.Eva ? Glassy : Smoke : base.Tone;          // Glassy and Smoke: what the weapons of Eva and Mor are made of (Spirits.cs)
     // Return to Light: hands together, then both open to the sky.
     static readonly Strike Calls_ = new() { name = "hit1", pose = "rebirth", windup = Celeste.Calling, hold = .45f, recover = .4f, stay = true, art = Art.Call };
 
@@ -68,19 +65,19 @@ public partial class Hero
     protected override void Spared() => Unbroken();          // the vow makes her firm, so the blow is only a flinch; a stun she already had ends all the same
     bool Unbroken() { if (!vowed) return false; vowed = false; Recover(); return true; }
 
-    // ---------------------------------------------------------------- her staff (Celeste.Staff; Hero and Ranked ask here)
+    // ---------------------------------------------------------------- her walk and her shots (Hero and Ranked ask here)
 
-    // The light leaves the staff, or the staff lands, when the windup ends: the moments of her own key poses.
-    static readonly Strike StaffShot = new() { name = "hit1", windup = .38f, hold = .10f, recover = .37f, stay = true, art = Art.Bolt };
-    static readonly Strike StaffPush = new() { name = "hit3", windup = .34f, hold = .08f, recover = .40f, freeze = .06f, push = 2 };
-    // Sanctuary with the staff: it goes up and sinks slowly.
-    static readonly Strike StaffLift = new() { name = "hit1", pose = "sanctuary", windup = .45f, hold = .30f, recover = .75f, stay = true, art = Art.Call };
+    // Her blows are slower than the usual ones: she is no fighter.
+    static readonly Strike Lob = new() { name = "hit1", windup = .38f, hold = .10f, recover = .37f, stay = true, art = Art.Bolt };
+    static readonly Strike Shove = new() { name = "hit3", windup = .34f, hold = .08f, recover = .40f, freeze = .06f, push = 2 };
+    // Herb Screen: an arm goes up and sinks slowly.
+    static readonly Strike Lift = new() { name = "hit1", pose = "sanctuary", windup = .45f, hold = .30f, recover = .75f, stay = true, art = Art.Call };
 
     /// <summary>The shot of a plain attack. Hers come in two looks in turn, with the same times (owner: two basic attacks that share their key frame times). The third one is no shot: she raises her hands and calls the light down on an ally.</summary>
-    Strike NextShot() { var s = Walking ? StaffShot : Shoot_; if (Lights) s.pose = "sanctuary"; else if (Healer && (other = !other)) s.pose = "shoot2"; return s; }
+    Strike NextShot() { var s = Walking ? Lob : Shoot_; if (Lights) s.pose = "sanctuary"; else if (Healer && (other = !other)) s.pose = "shoot2"; return s; }
     bool other = true;          // so that the first one is the lead straight
-    /// <summary>She goes with her staff: she walks only.</summary>
-    public bool Walking => Healer && Celeste.Staff;
+    /// <summary>She walks only.</summary>
+    public bool Walking => Healer;
     /// <summary>Metres a second on her way.</summary>
     public float Stroll => stride > 0 ? stride : (Gait_ > 0 ? Gait_ : Kit.pace);
     /// <summary>For finding a good place: more room to every enemy, and how far behind the own warriors she likes to be (the usual: 0 and 1.8).</summary>
@@ -96,7 +93,7 @@ public partial class Hero
 
     void Shine(Fighter foe)
     {
-        Bolts++; Sound.Play(Cue.CelestiaShot); var s = Missile(1); s.kind = Texts.Kind.Holy; Counts();
+        Bolts++; Sound.Play(Cue.CelestiaShot); var s = Missile(1); Counts();
         float flies = Holy.Shoot(Holy.Lantern(this), foe, f => { if (!this || !f || !f.Alive) { BoltsSpent++; return; } BoltsMet++; float was = f.Health; f.Hurt(this, s, f.Drawn + Vector3.up * .72f); if (f.Alive && f.Health >= was) BoltsTurned++; });          // BoltsSpent: the enemy fell while it flew; BoltsTurned: he blocked, stepped aside or could not be hurt
         if (foe is Ranked aim) aim.Aimed(flies, transform.position - aim.transform.position);
     }
@@ -127,7 +124,7 @@ public partial class Hero
     }
     void Cover(Celeste.Why why, Hero ally)
     {
-        Wait = Kit.rest; unused = touched = 0; Havens++; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); Guard(this, this); if (ally) Guard(ally, this); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Walking ? StaffLift : Lift);
+        Wait = Kit.rest; unused = touched = 0; Havens++; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); Guard(this, this); if (ally) Guard(ally, this); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
         static void Guard(Hero h, Hero by) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; h.Grant(Source.Sanctuary, by, Trait.Defense, Celeste.SanctuaryStacks, Celeste.SanctuaryTime); Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
     }
 

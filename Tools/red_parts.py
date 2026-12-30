@@ -233,7 +233,7 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
 
 # cap under everything: in front it ends under the strands (lower its edge cut into the bare forehead), above the ear at the side, low in the neck
 def line(az):
-    a = abs(math.degrees(az)); return math.radians(float(np.interp(a, [0, 25, 45, 70, 95, 120, 180], [56, 50, 34, 18, 14, -30, -47])))
+    a = abs(math.degrees(az)); return math.radians(float(np.interp(a, [0, 25, 45, 70, 95, 120, 180], [43, 41, 32, 18, 14, -30, -47])))
 N = 48; A = np.linspace(-math.pi, math.pi, N, False)
 rings = [[skull(az, line(az) + (math.radians(84) - line(az)) * t) for az in A] for t in np.linspace(0, 1, 12)]
 CAP = len(V); loft([[skull(az, line(az), -.016) for az in A]] + rings, "hair", HEADW, "HAIR")
@@ -289,6 +289,11 @@ for name, _, points, wide, colour in LOOSE:
 def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
+# bangs across the forehead (owner, 31 December 2026: "bald head"): two broad and two thin ones keep their width to just above the brows and leave a narrow parting; the eyes stay free. (angle, height over the ears) in degrees
+bang = lambda u: min(1, .45 + 2.2 * u) * (1 - max(0, (u - .62) / .38) ** 1.3)
+for way, wide in ((((-7, 56), (-14, 43), (-22, 31), (-31, 21), (-41, 11)), .030), (((-6, 55), (-8, 42), (-11, 30), (-14, 20), (-19, 11)), .020),
+                  (((-5, 56), (2, 43), (11, 32), (22, 22), (34, 12)), .030), (((-5, 54), (-1, 41), (3, 30), (8, 21), (9, 11)), .017)):
+    lock([skull(deg(a), deg(e), .006 + .018 * min(1, i / 1.5)) for i, (a, e) in enumerate(way)], wide, "hair", .22, carried(way[-1][0]), shape=bang, n=14 if LOW else 20)
 for way, wide, lift in ((((-8, 1.708), (-15, 1.680), (-25, 1.650), (-36, 1.622), (-48, 1.592), (-60, 1.556), (-72, 1.522)), .034, .027), (((-9, 1.712), (-24, 1.696), (-42, 1.666), (-58, 1.624), (-72, 1.576), (-86, 1.530)), .034, .031),
                         (((-6, 1.708), (3, 1.682), (13, 1.658), (24, 1.636), (36, 1.608), (50, 1.570), (64, 1.530)), .032, .027), (((-5, 1.712), (12, 1.696), (30, 1.668), (48, 1.630), (64, 1.582), (78, 1.534)), .034, .031)):
     sweep(way, wide, carried(way[-1][0]), lift, end=.004, dark=.02, side=1 if way[1][0] < -10 else -1)

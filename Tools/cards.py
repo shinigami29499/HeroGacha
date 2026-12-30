@@ -27,12 +27,14 @@ HEROES = {
     "lielle": dict(       # her 5:7 card, as Lin's
         faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("water-square", (0, 0, 512, 512)), ("current-square", (0, 0, 512, 512)), ("trust-square", (0, 0, 512, 512)), ("smile-square", (0, 0, 512, 512))], ultimate=("smile-square", (84, 0, 344, 512))),
-    "celeste": dict(      # her 5:7 card
-        faces=[MARK_FACE], eyes=[MARK_EYES],
-        ultimate=("return-square", (56, 0, 344, 512)),
-        portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872), cards=[("third-square", (0, 0, 512, 512)), ("sanctuary-square", (0, 0, 512, 512)), ("vow-square", (0, 0, 512, 512)), ("return-square", (0, 0, 512, 512))]),
+    "tansy": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        cards=[("remedy-square", (0, 0, 512, 512)), ("cover-square", (0, 0, 512, 512)), ("belt-square", (0, 0, 512, 512)), ("hand-square", (0, 0, 512, 512))], ultimate=("hand-square", (84, 0, 344, 512))),
     "severine": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("answer-square", (0, 0, 512, 512)), ("closer-square", (0, 0, 512, 512)), ("lesson-square", (0, 0, 512, 512)), ("cut-square", (0, 0, 512, 512))], ultimate=("cut-square", (84, 0, 344, 512))),
+    "reinhart": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        cards=[("rim-square", (0, 0, 512, 512)), ("wall-square", (0, 0, 512, 512)), ("oath-square", (0, 0, 512, 512)), ("unbroken-square", (0, 0, 512, 512))], ultimate=("unbroken-square", (84, 0, 344, 512))),
+    "suyin": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        cards=[("measured-square", (0, 0, 512, 512)), ("draw-square", (0, 0, 512, 512)), ("unwatched-square", (0, 0, 512, 512)), ("crossings-square", (0, 0, 512, 512))], ultimate=("crossings-square", (84, 0, 344, 512))),
     "nashira": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("rain-square", (0, 0, 512, 512)), ("darkstar-square", (0, 0, 512, 512)), ("reach-square", (0, 0, 512, 512)), ("nightfall-square", (0, 0, 512, 512))], ultimate=("nightfall-square", (84, 0, 344, 512))),
     "isveig": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),

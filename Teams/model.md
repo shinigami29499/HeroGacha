@@ -1,5 +1,20 @@
 # Model team
 
+## 31 December 2026 (latest): Lin's front hair and braid. Branch `claude/model-lin-hair` (from `main` after 1.39). Read this first for Lin.
+
+- **Owner:** "front hair, bald head + braid not moving with move".
+- **Done:** the cap's edge at the front lower; four bang locks (two broad, two thin) that keep their width to just above the brows, so the bare forehead is down to a narrow parting and the eyes stay free (`bang` in `red_parts.py`). This covers more forehead than the sheet shows. `Sway.cs`: the braid is damped as before while her head is still and lets go while it moves (`stir`). Picture: `Design/models/lin-hair-33.jpg`.
+- **Simulator `braid`:** rest 5 to 7 cm of tip swing, motion 70 to 150 cm; 5 of 18 go 3.0 to 3.8 cm into an arm (limit 2.05; `main` has 3 of 18). `Sway.cs` has no arm in its collision.
+- **Checked:** Unity batch films of standing, running and moves. **Not checked:** phone frame cost, expressions, falls in Unity. Hair still reads as separate locks.
+
+## 31 December 2026: Lielle after the newer sheet. Branch `claude/model-lielle-sheet2`. Read this first for Lielle.
+
+- **Done** (`sheet-2.webp`, `card-2.webp`): skirt in three short ruffled layers, level all round, with small lace diamonds; white strap shoes instead of boots; hair to the sash with stronger waves; large blue bow in the middle of the back; rapier with a wound grip, pointed pommel, long quillons, three-bar knuckle bow and the lily at the guard. **431 bones**. Picture: `Design/models/lielle-sheet-41.jpg`.
+- **Own grade:** likeness 7.5/10, quality 6.5/10. Not graded by Design. Short of the sheet: hair is flat and evenly striped, the fringe ends in points, the eyes are a stronger blue, the lace on stockings and hems is only hinted, small notches at both cheeks.
+- **Checked:** simulator `skirt` 16 of 16 ok; `blade` 2 of 52 wrong (Parting Smile ends past the enemy, which comes from the move code, not the model).
+- **Not seen in Unity.** A batch Unity in `model-lead-5-df2c8d` imported the new `Hero.fbx` without an import error, but its `film lielle,...` run makes no heroes: `ArgumentOutOfRangeException` at `FilmCheck.cs:273`, the same with the old model. The editor there opens no scene (`Library/LastSceneManagerSetup.txt` is empty), which is the likely cause; setting that file and `-openfile` did not help. Next step: film from a Unity window that has `Fight.unity` open. Phone frame cost and expressions are not checked either.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/lielle-s2/build.sh new`, then `cmp.py new`, `heads.py new`, `sim.sh new` there; copy `new/out/*` to `Assets/Lielle/`.
+
 ## 31 December 2026: Lin's hair, braid and coat. Branch `claude/model-lielle-sheet`. Read this first for Lin.
 
 - **Done:** wider, thicker locks and six broad locks behind the neck and ears; one spike less on the forehead; the braid has a solid core and fuller lobes; the coat's front cut again, and her legs no longer come through it (simulator `coat` all ok, deepest 2.0 cm against a limit of 2.05). 414 bones. Picture: `Design/models/lin-sheet-32.jpg`.

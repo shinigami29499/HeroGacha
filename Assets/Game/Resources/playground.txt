@@ -20,11 +20,11 @@ Lin | Threat | Turn to each enemy that becomes the greatest threat.
 Lin | Idle | Stand ready.
 Lin | Victory | Celebrate a win.
 Lin | Defeated | Lose all health and fall.
-Celestia | Third Light | Every third attack, heal and shield the weakest ally.
-Celestia | Sanctuary | Guard herself and an ally, and throw nearby enemies back.
-Celestia | Unbroken Vow | Stop a hit as health falls and turn invulnerable.
-Celestia | Return to Light | Revive a fallen ally, or cleanse and heal a hurt one.
-Lielle | Like Water | Her attacks splash and add bleed, and she can evade hits.
+Tansy | Third Remedy | Every third attack, heal and shield the weakest ally.
+Tansy | Herb Screen | Guard herself and an ally, and throw nearby enemies back.
+Tansy | Last Draught | Stop a hit as health falls and turn invulnerable.
+Tansy | Wake-Up Draught | Revive a fallen ally, or cleanse and heal a hurt one.
+Lielle | Like Water | Her last blow hits harder, her attacks add bleed, and she can evade.
 Lielle | Silent Current | Dash behind the target, hit a weak point and silence it.
 Lielle | Broken Trust | Use up all bleed for a critical hit that lowers defense.
 Lielle | Parting Smile | Appear behind the enemy with the lowest health and make it bleed.
@@ -37,18 +37,18 @@ Lielle | Light hit | Take a light blow in her own way.
 Lielle | Idle | Stand ready.
 Lielle | Victory | Celebrate a win.
 Lielle | Defeated | Lose all health and fall.
-Celestia | Holy shot | Shoot light from afar to lower the attack of the enemy it hits.
-Celestia | Staff push | Strike an enemy up close with her staff.
-Celestia | Heal an ally | Cleanse a hurt ally, heal them and give them a barrier.
-Celestia | Cleanse | Cleanse burn, attack down and defense down from herself and an ally.
-Celestia | Gentle Flame | Heal herself over time, and lower the attack of enemies she hits.
-Celestia | Walk | Walk away and back with her staff. She never runs.
-Celestia | Light hit | Take a light blow in her own way.
-Celestia | Push back | Move back without falling, in her own way.
-Celestia | Stun | Stand unable to act, in her own way.
-Celestia | Idle | Stand ready.
-Celestia | Victory | Celebrate a win.
-Celestia | Defeated | Lose all health and fall.
+Tansy | Bottle shot | Throw a remedy bottle from afar to lower the attack of the enemy it hits.
+Tansy | Shove | Strike an enemy up close.
+Tansy | Heal an ally | Cleanse a hurt ally, heal them and give them a barrier.
+Tansy | Cleanse | Cleanse burn, attack down and defense down from herself and an ally.
+Tansy | Bitter Leaf | Heal herself over time, and lower the attack of enemies she hits.
+Tansy | Walk | Walk away and back up close. She never runs.
+Tansy | Light hit | Take a light blow in her own way.
+Tansy | Push back | Move back without falling, in her own way.
+Tansy | Stun | Stand unable to act, in her own way.
+Tansy | Idle | Stand ready.
+Tansy | Victory | Celebrate a win.
+Tansy | Defeated | Lose all health and fall.
 Evamor | Unseen Step | Dash unseen to an enemy. Her hits lower its defense.
 Evamor | Shared Breath | One sister is hit, and the other is hurt a little too.
 Evamor | Turned Blade | Parry a blow, then strike from behind and knock down.
@@ -96,3 +96,11 @@ Everyone | Down | Lie dizzy on the floor, then struggle back up.
 Everyone | Get up | Fall flat and get up at once.
 Everyone | Launch | Fly up into the air and come down.
 Everyone | Defeated | Lose all health and fall.
+Reinhart | Iron Rim | End an attack to weaken the enemy and mini stun it.
+Reinhart | Stand Fast | Shield himself and the most hurt, and draw nearby enemies.
+Reinhart | Sworn Word | Put a barrier on an ally whose health runs low.
+Reinhart | Unbroken Wall | Stun nearby enemies, draw them and shield the whole team.
+Suyin | Measured Cut | End an attack to lower the defense of the enemy.
+Suyin | Still Water Draw | Cut and silence all enemies close by.
+Suyin | Unwatched Blade | Hit harder whoever is fighting another hero.
+Suyin | Three Crossings | Cross the thickest group three times and stun it.

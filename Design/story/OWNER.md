@@ -302,3 +302,9 @@ create dark world. rise after first awoken. story for it
 ## The man who took down the gods, and more
 
 30 December 2026. The words as typed are in [OWNER-2026-12-30.md](OWNER-2026-12-30.md): the man who saved Lin is the one who took down the gods, his name is unknown, and Lin is the goddess reborn; and "add beast . monster, add spirit realm. add chaos god. add demon from hell, add conceptual embodiement". Our working out of it: [WORLDBOOK.md](WORLDBOOK.md). This is the plot twist of 28 December, now told in full.
+
+## Tansy takes Celestia's part
+
+Added by the story lead, 31 December 2026. Nothing above is changed. The owner, on the new healer: "New healer replaces her. The story lead rewrites Celestia's part for the new healer", and then: "this healer is not holy. so rewrite another story".
+
+So wherever the words above name Celestia, **Tansy** now holds her part on the road: saved as a child, met again, taken north, and home to the crown and the book. What was Celestia's because she was holy (golden child, high priestess, faith in the goddess, the first dawn) is not Tansy's. The words above stay as typed.

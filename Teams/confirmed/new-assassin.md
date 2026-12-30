@@ -6,6 +6,8 @@
 
 Sent with a card drawing and a four-view sheet with her sword. They are the design and are not repainted: `D:/AnimeArt/HeroGacha/work/assassin-owner-2026-12-31/card.webp` and `sheet.webp`.
 
+**New card art** (owner, 31 December: "update art for this hero"): `card-2.webp` in the same folder replaces `card.webp`. The sheet stays.
+
 ## Decisions (coordinator)
 
 - Class: **Assassin**, the class that exists (Lielle). Not a new class.

@@ -41,11 +41,12 @@ public partial class Hero
     protected override Strike Whet(Strike s, Fighter at)
     {
         if (Class == Job.Ranger && Form != Form.Sister && s.damage > 0 && Flat(at.transform.position - transform.position).magnitude > AimFar) { if (s.force <= 0) s.force = s.damage / Normal; s.damage *= 1 + AimMore; }          // the passive of the ranger
+        if (Wandering && s.damage > 0 && at is Foe prey_ && prey_.Against is Hero other && other != this) { if (s.force <= 0) s.force = s.damage / Normal; s.damage *= 1 + UnseenMore; Backs++; }          // Unwatched Blade (HeroGourd.cs)
         if (!Assassin || at.BleedStacks < BleedUses) return s; at.Drain(); Drinks++; if (s.force <= 0) s.force = s.damage / Normal;
         s.damage = Mathf.Max(s.damage, LielleBeats[1].damage * Kit.blow * Grown); s.sure = true; s.rend = BreakLasts; return s;          // the top of her attack: at least her strongest basic attack
     }
     protected override bool Due(Fighter at, in Strike s) => Assassin && at.BleedStacks >= BleedUses || base.Due(at, s);
-    protected override void Lucked(bool critical) { if (Assassin || Form == Form.Wolf) edge = critical ? 0 : edge + EdgeGain; }
+    protected override void Lucked(bool critical) { if (Assassin || Wandering || Form == Form.Wolf) edge = critical ? 0 : edge + EdgeGain; }
 
     // ---------------------------------------------------------------- the skill
 

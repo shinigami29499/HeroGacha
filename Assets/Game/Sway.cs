@@ -25,7 +25,7 @@ public partial class Sway : MonoBehaviour
         public float bend, drag, beat;                // bend: most a piece may turn away, radians
         public bool tail;                             // a long one that hangs; the others are cut in shape and only swing
         public float[] round;                         // short ones: distance from the middle of the head in the cut, they never sink into it
-        public bool rope, fore; public Vector3 top; public bool seen;          // fore: cut to hang over her shoulder down her front          // a thick braid: heavy, it goes mostly with its root; top: where that was in the last picture
+        public bool rope, fore; public Vector3 top; public bool seen; public float stir;          // stir: of the braid, 0 her head is still .. 1 she moves          // fore: cut to hang over her shoulder down her front          // a thick braid: heavy, it goes mostly with its root; top: where that was in the last picture
         public int depth, first;                      // how many strands it hangs from; where its pieces lie in the lists of the job
     }
 
@@ -122,8 +122,9 @@ public partial class Sway : MonoBehaviour
             s.bend = bun ? .17f : first.name.Contains("front") ? .10f : first.name.Contains("long") || first.name.Contains("under") ? .15f : .3f; s.drag = 6.5f;
         }
         // Lin's braid: one long thick rope. Loose hair ends in several strands of seven pieces at most.
-        s.rope = first.name == "Hair_tail_0" && n >= 8;
-        // Down her back it whipped about by itself, even over her head (owner, 30 December 2026: the braid does not move with her): it is damped and held enough to hang while she stands, and trails and swings when she moves.
+        s.rope = (first.name == "Hair_tail_0" || first.name.StartsWith("Hair_braid")) && n >= 8;          // Lin's one braid, or the healer's two
+        // Down her back it whipped about by itself, even over her head (owner, 30 December 2026): it is damped and held enough to hang while she stands. So damped it stood stiff while she moved (owner, 31 December 2026: "braid not moving with move"),
+        // so while her head moves it lets go (Step: stir) and trails and swings.
         if (s.rope) { s.bend = .45f; s.drag = 16; for (int i = 0; i < n; i++) s.hold[i] = Mathf.Max(s.hold[i], 6); }
         if (s.rope) s.fore = Vector3.Dot(s.now[n - 1] - chest.position, transform.forward) > .03f;
         if (s.fore) { s.bend = .18f; for (int i = 0; i < n; i++) s.hold[i] *= 2.5f; }          // what lies on her chest keeps its place more than what hangs free behind
@@ -171,7 +172,7 @@ public partial class Sway : MonoBehaviour
         {
             for (end = k; end < strands.Count && strands[end].depth == strands[k].depth; end++)
             {
-                var s = strands[end]; var l = locks[end]; l.top = s.bone[0].position; l.rope = s.rope ? 1 : 0; l.fore = s.fore ? 1 : 0; l.gone = s.seen ? l.top - (float3)s.top : float3.zero; s.top = s.bone[0].position; s.seen = true; l.holder = s.bone[0].parent.rotation; locks[end] = l;
+                var s = strands[end]; var l = locks[end]; if (s.rope) { float speed = s.seen ? (s.bone[0].position - s.top).magnitude / dt : 0; s.stir = Mathf.Max(Mathf.MoveTowards(s.stir, 0, dt * 1.2f), Mathf.InverseLerp(.25f, 1.4f, speed)); l.drag = Mathf.Lerp(s.drag, 7, s.stir); l.stir = s.stir; } l.top = s.bone[0].position; l.rope = s.rope ? 1 : 0; l.fore = s.fore ? 1 : 0; l.gone = s.seen ? l.top - (float3)s.top : float3.zero; s.top = s.bone[0].position; s.seen = true; l.holder = s.bone[0].parent.rotation; locks[end] = l;
                 for (int i = 0; i < s.bone.Length; i++) { now[s.first + i] = s.now[i]; last[s.first + i] = s.last[i]; }
             }
             job.from = k; job.to = end; job.Run();
@@ -184,7 +185,7 @@ public partial class Sway : MonoBehaviour
     }
 
     struct Piece { public quaternion rest; public float3 axis; public float length, hold, round; }
-    struct Lock { public int first, count, tail, rope, fore; public float bend, drag, beat; public float3 top, gone; public quaternion holder; }
+    struct Lock { public int first, count, tail, rope, fore; public float bend, drag, beat, stir; public float3 top, gone; public quaternion holder; }
 
     [BurstCompile(CompileSynchronously = true)]
     struct Mane : IJob
@@ -204,7 +205,7 @@ public partial class Sway : MonoBehaviour
                 for (int j = s.first; j < end; j++)
                 {
                     // The braid goes with most of every move of her head, down as well as along, or it is left standing over it. In a turn it goes with her, as all hair does.
-                    if (s.rope != 0 && along < 1) { now[j] += s.gone * .8f; last[j] += s.gone * .8f; continue; }
+                    if (s.rope != 0 && along < 1) { var goes = s.gone * math.lerp(.8f, .55f, s.stir); now[j] += goes; last[j] += goes; continue; }
                     now[j] = math.lerp(now[j], math.transform(carry, now[j]), with);
                     last[j] = math.lerp(last[j], math.transform(carry, last[j]), with);
                 }
@@ -220,11 +221,11 @@ public partial class Sway : MonoBehaviour
                         var p = now[j];
                         // A breath of wind that runs down the strand.
                         float wind = math.sin(time * 2.1f - i * .55f + s.beat) * .9f;
-                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * (((s.fore != 0 ? 0 : .3f) + wind * .12f + rush * (s.fore != 0 ? .2f : .45f)) * still) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
+                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * (((s.fore != 0 ? 0 : .3f) + wind * .12f + rush * (s.fore != 0 ? .2f : 1f)) * still) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
                         var next = p + Clamped(p - last[j], s.rope != 0 ? .02f : .12f) * keep + air * (h * h);
                         // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
                         var free = next;
-                        next = math.lerp(next, root + want * piece.length, math.saturate(1 - math.exp(-piece.hold * (1 - .95f * loose) * h)));
+                        next = math.lerp(next, root + want * piece.length, math.saturate(1 - math.exp(-piece.hold * (1 - .95f * loose) * (1 - .5f * s.stir) * h)));
                         if (!tail)
                         {
                             free = math.lerp(free, next, .16f);                     // part of the pull back to the cut becomes speed: it swings past and settles

@@ -30,7 +30,7 @@ def check(chapter_file, scene_file, first):
         if not l or l.startswith('//') or l.startswith('['): continue
         if l.startswith('## '): n += 1; numbers.append(int(l[3:])); continue
         b = l[2:] if l[0] in '!>' else l.split(': ', 1)[1]
-        if l[0] not in '!>' and not re.match(r'^(Lin|Celestia|Lielle)( \((glad|soft|worried|sad|angry|surprised|sly)\))?: ', l): print('stranger', l); bad += 1
+        if l[0] not in '!>' and not re.match(r'^(Lin|Tansy|Lielle)( \((glad|soft|worried|sad|angry|surprised|sly)\))?: ', l): print('stranger', l); bad += 1
         if len(b) > 72: print('LONG', numbers[-1], len(b), b); bad += 1
     fights = sum(not c['p'] for c in cs)
     if n != fights: print('scenes and fights differ', n, fights); bad += 1
