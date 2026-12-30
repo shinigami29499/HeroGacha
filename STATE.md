@@ -14,6 +14,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | --- | --- |
 | Interface lead  | Started 30 December: the overrunning words "Assassin" and "Twinsoul", the playground tab overlap, then the weak pages (`Teams/interface.md`, "Handover after batches 1 and 2") |
 | Motion lead | Started 30 December: "Lin model now need better cloth physic" (`claude/motion-lin-cloth`) |
+| Fight lead | Started 30 December (`claude/fight-story-plain`): no choice between rounds in story; tanks keep a target; enemies never appear from behind; story fights plain, only bosses keep warnings |
 
 **Out:** 1.30 (build 36), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
 
