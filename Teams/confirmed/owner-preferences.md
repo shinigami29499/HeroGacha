@@ -51,7 +51,7 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 ## Hero and monster models
 
 - **400 to 500 bones for every model, the standard** (owner, 30 December 2026: "increase bone -> 400-500 per model . standard"). Every hero is brought up to it at its next rebuild; new models start there. Measure the frame cost on the phone.
-- **Hero models come from the owner from now on; monsters are the team's** (owner, same message: "future model will sent by me (only hero, monster u cook unless I said otherwise)"). The team fits, paints, rigs and animates what the owner sends; it builds no new hero model of its own. For Lin and Lielle the team goes on with its own models, to the owner's new card and sheet (owner: "nah keep old", about swapping in the generated Lin).
+- **The team builds every 3D model, without asking** (owner, 31 December 2026: "from now u alway build 3d. dont ask me"). This replaces "future model will sent by me" of 30 December. Heroes are built to the owner's card and sheet; monsters are the team's own. A model the owner sends anyway is used as they say.
 
 ## After every release
 
