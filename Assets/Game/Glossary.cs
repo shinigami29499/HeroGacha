@@ -110,7 +110,7 @@ public static class Glossary
 
     /// <summary>A number out of the rules, as it is written, or null if nobody knows it. k: whose skill it is.</summary>
     /// <summary>The damage that a hero's level raises (Hero.Grown): the texts name what this player's hero does. In the playground everybody is level 1.</summary>
-    static readonly string[] Grows = { "sweepdamage", "darkdamage", "nightdamage", "hauldamage", "sharddamage", "ringdamage", "crashdamage", "calldamage", "parrydamage", "veildamage", "huntdamage", "descentdamage", "raindamage", "starcoredamage", "stardamage", "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "ripostedamage", "drawndamage", "severdamage", "stab", "execute", "executecrit", "bleedhurts", "wavedamage", "knee", "blowleast", "blowmost" };
+    static readonly string[] Grows = { "sweepdamage", "darkdamage", "nightdamage", "hauldamage", "sharddamage", "ringdamage", "crashdamage", "calldamage", "parrydamage", "veildamage", "huntdamage", "descentdamage", "raindamage", "starcoredamage", "stardamage", "shot", "domeblast", "fist", "slam", "slamouter", "punch", "point", "flame", "ripostedamage", "unbrokendamage", "drawndamage", "severdamage", "stab", "execute", "executecrit", "bleedhurts", "wavedamage", "knee", "blowleast", "blowmost" };
     static float Grown(Job job) => Playground.On ? 1 : Amounts.Grown(Mathf.Max(1, Progress.Level(job)), Progress.Stars(job));
     public static string Fact(string name, Kit k)
     {
@@ -139,6 +139,9 @@ public static class Glossary
             "colmost" => Formation.Most,
             // the drafts
             "ripostedamage" => Mathf.Round(Blow("Riposte_") * k.might), "ripostestacks" => Hero.RiposteStacks, "ripostetime" => Hero.RiposteTime, "stancewide" => Hero.StanceWide, "stancetime" => Hero.StanceTime, "stanceparry" => Hero.StanceParry * 100, "resolvemost" => Hero.ResolveMost, "drawndamage" => Mathf.Round(Blow("Drawn_Cut") * k.blow), "drawnfar" => Hero.DrawnFar, "severfar" => Hero.SeverFar, "severdamage" => Mathf.Round(Blow("Sever_") * k.might), "severshell" => Hero.SeverShell * 100, "severshelltime" => Hero.SeverShellTime,
+            // the second knight (HeroOath.cs)
+            "rimstacks" => Hero.RimStacks, "rimtime" => Hero.RimTime, "standmost" => Hero.StandMost, "standshell" => Hero.StandShell * 100, "standstacks" => Hero.StandStacks, "standtime" => Hero.StandTime, "standwide" => Hero.StandWide, "standtaunt" => Hero.StandTaunt, "oathlow" => Hero.OathLow * 100, "oathshell" => Hero.OathShell * 100, "oathtime" => Hero.OathTime, "oathrest" => Hero.OathRest,
+            "unbrokendamage" => Mathf.Round(Blow("Unbroken_") * k.might), "unbrokenwide" => Hero.UnbrokenWide, "unbrokenstun" => Hero.UnbrokenStun, "unbrokentaunt" => Hero.UnbrokenTaunt, "unbrokenshell" => Hero.UnbrokenShell * 100, "unbrokenstacks" => Hero.UnbrokenStacks, "unbrokentime" => Hero.UnbrokenTime,
             // the assassin
             "dodgeplus" => Hero.DodgePlus * 100, "preyrest" => Hero.PreyRest, "preymend" => Hero.PreyMend * 100, "wavedamage" => Mathf.Round(Blow("Wave_") * k.blow), "wavewide" => Hero.WaveWide, "bleedevery" => Hero.BleedEvery, "bleedhit" => Hero.BleedHit, "bleeduses" => Hero.BleedUses, "edgeoften" => Hero.EdgeOften * 100, "edgegain" => Hero.EdgeGain * 100,
             "stab" => Mathf.Round(Blow("Stab") * k.might * k.times), "execute" => Mathf.Round(Blow("Execute") * k.might), "executecrit" => Mathf.Round(Blow("Execute") * k.might * k.times), "piercebleed" => Hero.PierceBleed, "fallbleed" => Hero.FallBleed, "piercefar" => Hero.PierceFar,

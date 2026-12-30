@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>The three main classes and their seven sub classes (owner, 26 December 2026).</summary>
 public enum Role { Melee, Range, Support }
 /// <summary>Who a hero is: the key the saved file, the team and the pages know her by. The first seven stand for the first hero of the class of that name (Warrior is Lin) and for the class itself; whoever comes later into a class that has a hero gets a key of her own here, and her kit says which class it is (Kit.Class, Hero.Class). So: job asks "is it Lin?", Class asks "is it a warrior?". The names are written into the saved file: never rename one, never change the order, new ones at the end.</summary>
-public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter, Frost }
+public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter, Frost, Guard }
 /// <summary>How far a class fights: hand to hand, med range or long range. An assassin takes long range before med range.</summary>
 public enum Band { Close, Med, Long }
 
@@ -56,7 +56,7 @@ public class Kit
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
-    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains, Stance, Star }
+    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains, Stance, Star, Rampart }
     public Job job; public Role role; public string about;
     /// <summary>The class. It is the key itself, except for a hero who came into a class that had one already: she names it in into.</summary>
     public Job Class => into ?? job; public Job? into;
@@ -149,6 +149,13 @@ public class Kit
             S("Shatter", "Passive", "guard", "[on:When an enemy freezes:] it gets [n:-@brittle] [defdown:defense stacks] for [n:@brittletime s].\n[on:Then, all heroes:] a [barrier:barrier] of [n:@iceshell%] of their full health for [n:@iceshelltime s].\n[on:When a chilled or frozen enemy falls to her:] [n:@sharddamage damage] and [n:@shardchill] [chill:chill stacks] to [near m=@shardwide:nearby enemies]."),
             S("Winter's Ring", "Ultimate", "storm", "Swing both axes on their chains [n:@ringturns] times.\n[on:Each time:] [n:@ringdamage damage] and [n:@ringchill] [chill:chill stack] to enemies [area m=@ringwide:around her], and [pull:drag] them closer.\n[on:Then:] both axes come down: [n:@crashdamage damage], and [freeze:freeze] them all.\n[safe:Invulnerable] until the end.") },
             Own = S("Last Ember", "Warrior passive", "burn", "[on:As her health drops:] up to [n:+@embermight] [atkup:attack stacks], [n:+@emberguard] [defup:defense stacks] and [n:+@leech%] [leech:life steal].\n[dim:Full strength at @emberfull% health.]") },
+        // Reinhart, the second knight (Teams/confirmed/reinhart.md, HeroOath.cs). The names and texts are Fight's drafts until the UI writer has written them.
+        new() { job = Job.Guard, strike = 1.2f, into = Job.Knight, role = Role.Melee, about = "Holds the line and covers whoever is about to fall.", hero = "Reinhart", art = "reinhart", pace = 5, interval = 1.05f, rest = Hero.StandRest, charge = 50, second = Second.Rampart, skills = new[] {
+            S("Iron Rim", "Attack", "power", "[on:On the last blow of his attack:] [n:-@rimstacks] [atkdown:attack stacks] on the enemy for [n:@rimtime s], and [mini:mini stun] it."),
+            S("Stand Fast", "Skill", "taunt", "He and the [n:@standmost] heroes with the [weak:lowest health] get a [barrier:barrier] of [n:@standshell%] of his full health and [n:+@standstacks] [defup:defense stacks] for [n:@standtime s].\nEnemies [area m=@standwide:around him] fight only him for [n:@standtaunt s]."),
+            S("Sworn Word", "Passive", "guard", "[on:When another hero falls below @oathlow% health:] a [barrier:barrier] of [n:@oathshell%] of his full health for [n:@oathtime s].\n[dim:Once every @oathrest s.]"),
+            S("Unbroken Wall", "Ultimate", "wall", "[n:@unbrokendamage damage] to enemies [area m=@unbrokenwide:around him]. [push:Push back] and [stun:stun] for [n:@unbrokenstun s]. They fight only him for [n:@unbrokentaunt s].\n[on:All heroes:] a [barrier:barrier] of [n:@unbrokenshell%] of his full health and [n:+@unbrokenstacks] [defup:defense stacks] for [n:@unbrokentime s].") },
+            Own = S("Steady Shield", "Knight passive", "guard", "[on:After a block:] [n:+@steadystacks] [defup:defense stacks] for [n:@steadytime s].") },
     };
 
     /// <summary>Evamor in the fight: one kit for each of the two sisters, and one for each true form.</summary>

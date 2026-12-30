@@ -23,7 +23,7 @@ public class Entrance : MonoBehaviour
     /// <summary>The landing of a class: the pose, and the seconds it sinks into it, stays there and gets up. Each adds up to HolyArt.Landing.</summary>
     static (Pose pose, float sink, float stay, float rise) Way(Job job) => job switch
     {
-        Job.Warrior => (Kneel, .09f, .28f, .38f), Job.Knight => (Broad, .11f, .36f, .28f), Job.Assassin or Job.Ranger => (Cat, .08f, .24f, .43f), _ => (Soft, .22f, .13f, .40f)
+        Job.Warrior => (Kneel, .09f, .28f, .38f), Job.Knight or Job.Guard => (Broad, .11f, .36f, .28f), Job.Assassin or Job.Ranger => (Cat, .08f, .24f, .43f), _ => (Soft, .22f, .13f, .40f)
     };
     /// <summary>For the checks: seconds from the touch of the floor until this class stands.</summary>
     public static float Takes(Job job) { var w = Way(job); return w.sink + w.stay + w.rise; }

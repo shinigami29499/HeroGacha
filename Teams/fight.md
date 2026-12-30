@@ -5,6 +5,13 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (31 December): Reinhart, the second knight (`claude/fight-reinhart`, on `claude/fight-no-elements`)
+
+- **In the game:** `Job.Guard` (saved key `guard`), Knight class, `HeroOath.cs`, check mode `oath`. Card from the owner's drawing (`Design/cards/reinhart_card.py`).
+- **Kit:** Iron Rim (last blow: -2 attack stacks 4 s, mini stun); Stand Fast (rest 10 s: him and the 2 worst hurt get a 10% barrier and +2 defense 4 s, enemies within 1.4 m fight him 3 s); Sworn Word (hero under 35%: 12% barrier 4 s, once per 12 s); Unbroken Wall (2.4 m: 45 damage, 1.5 s stun, taunt 4 s; all heroes 15% barrier and +2 defense 5 s). Barriers are parts of his health.
+- **Stand-ins:** the plain body and common moves until `Assets/Reinhart` exists (`Arena.Of` loads `Resources/Reinhart`); skill squares are details of his drawing; no sounds or effects of his own.
+- **Not done:** not seen in Unity; balance of the roster not measured; chapter strengths not retuned.
+
 ## Now (31 December, after 1.38): the elements are gone (`claude/fight-no-elements`)
 
 Owner, 31 December: "remove elemental system".

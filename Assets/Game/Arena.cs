@@ -80,7 +80,7 @@ public class Arena : MonoBehaviour
     /// <summary>The column this place of the team on the field has between the rounds; Formation.Mor: that of the second sister.</summary>
     public static int Stands(int slot) { if (laid == null || laidAt != Formation.Stamp) { laid = Formation.Lay(field); laidAt = Formation.Stamp; } return laid[slot]; }
 
-    static Hero healer, assassin, frost, night, knight, common, sister, other;
+    static Hero healer, assassin, frost, night, knight, guard, common, sister, other;
     /// <summary>Only for checks: the plain model has its own body, not Lin's.</summary>
     public static bool Grey { get; private set; }
     /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer), once Celeste.OwnBody is on, Lielle hers with LielleMoves.OwnBody, Isveig hers with Hero.FrostBody, Nashira hers with Hero.NightBody and Severine hers with Hero.KnightBody. The plain model of the playground has one too (Setup.Common); as long as that is not made, it is Lin's.</summary>
@@ -91,6 +91,7 @@ public class Arena : MonoBehaviour
         if (job == Job.Frost && Hero.FrostBody) { if (!frost) frost = Resources.Load<Hero>("Isveig"); if (!frost) Debug.LogError("The body of Isveig is missing: Game / Build Isveig"); return frost ? frost : hero; }
         if (job == Job.Mage && Hero.NightBody) { if (!night) night = Resources.Load<Hero>("Nashira"); if (!night) Debug.LogError("The body of Nashira is missing: Game / Build Nashira"); return night ? night : hero; }
         if (job == Job.Knight && half == Hero.Half.None && Hero.KnightBody) { if (!knight) knight = Resources.Load<Hero>("Severine"); if (!knight) Debug.LogError("The body of Severine is missing: Game / Build Severine"); return knight ? knight : hero; }
+        if (job == Job.Guard) { if (!guard) guard = Resources.Load<Hero>("Reinhart"); if (guard) return guard; if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero; }          // the plain body until Assets/Reinhart is built
         if (half != Hero.Half.None && Hero.OwnBodies)
         {
             bool eva = half == Hero.Half.Eva; if (!sister) sister = Resources.Load<Hero>("Eva"); if (!other) other = Resources.Load<Hero>("Mor"); var body = eva ? sister : other;

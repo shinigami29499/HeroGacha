@@ -61,3 +61,7 @@
 ## Celestia's card (31 December 2026)
 
 `Assets/Art/celeste/card.png` and her `Cards/celeste/portrait.png`, `fight.png` and face pictures: the owner's own card (`D:/AnimeArt/HeroGacha/work/celestia-owner-2026-12-31/`), not repainted; cut clean and set on a plain ground by our script there.
+
+## Reinhart's card (31 December 2026)
+
+`Assets/Art/reinhart/card.png`, his four stand-in skill squares and the pictures in `Cards/reinhart/`: the owner's own drawing (`D:/AnimeArt/HeroGacha/work/reinhart-owner-2026-12-31/card-2.webp`), not repainted; scaled and set on a ground by `Design/cards/reinhart_card.py`.

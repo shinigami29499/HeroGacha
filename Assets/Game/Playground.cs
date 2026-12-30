@@ -147,6 +147,12 @@ public static partial class Playground
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;
+            case Job.Guard:
+                Skill(0, () => Blows(3)); Skill(1, () => Now(h => h.AskStand())); Skill(2, () => Now(h => Hero.Team[1].Leave(Hero.OathLow * .5f))); Skill(3, Ultimate);
+                Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));
+                Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
+                Poses();
+                break;
             case Job.Supporter:          // Eva is the star, Mor the ally; a true form needs the other one down for a while
                 Tab("Eva"); Skill(0, Dash); Skill(1, () => Struck(Hero.Fate.Parry)); Skill(2, () => Calls(0)); Move(kit.Own.name, Shadow);
                 Tab("Mor"); var her = Kit.MorPair; Move(her.First.name, () => Arrows(Hero.MarkEvery + 1)); Move(her.Other.name, () => Now(_ => Hero.Team[1].AskSlip())); Move(her.Ultimate.name, () => Calls(1));

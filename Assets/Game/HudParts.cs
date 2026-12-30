@@ -65,6 +65,7 @@ public partial class Hud
         Job.Knight or Job.Healer => (new(1, .90f, .66f), new(.96f, .76f, .34f)),
         Job.Assassin => (new(.62f, .84f, 1), new(.20f, .52f, .86f)),
         Job.Mage => (new(.95f, .66f, .84f), new(.50f, .20f, .42f)),
+        Job.Guard => (new(1, .74f, .66f), new(.80f, .24f, .18f)),
         Job.Frost => (new(.76f, .97f, .98f), new(.24f, .66f, .70f)),
         _ => (Gold, Fire),
     };
