@@ -122,7 +122,7 @@ public partial class Hud
         int row = 0;
         void Way(string sign, string name, string place, bool waits, Action act)
         {
-            bool chosen = row == 0; var box = At(ways, 0, row++ * step, Column, step); places[place] = box; float mid = step / 2, ring = chosen ? 176 : 132, centre = Column - Across / 2; int letters = chosen ? 84 : 62;
+            bool chosen = row == 0; var box = At(ways, 0, row++ * step, Column, step - 2); places[place] = box; float mid = step / 2, ring = chosen ? 176 : 132, centre = Column - Across / 2; int letters = chosen ? 84 : 62;
             if (chosen) Flat(At(box, centre - 100, mid - 100, 200, 200), A(Gold, .5f)).Capsule(100).Soft(70);
             Draw(At(box, centre - ring / 2, mid - ring / 2, ring, ring), Menu_(chosen ? "icon-ring-chosen" : "icon-ring"), new Rect(0, 0, 1, 1), Color.white);
             float inner = ring * .62f; Draw(At(box, centre - inner / 2, mid - inner / 2, inner, inner), Menu_("icon-" + sign), new Rect(0, 0, 1, 1), Color.white);
