@@ -2,6 +2,7 @@
 
 ## 31 December 2026: Lin after the owner's turnaround sheet. Branch `claude/model-lin-sheet` (from 1.36). Read this first for Lin.
 
+- **ON HOLD (owner: "hold up on model upgrade. let me see if I can generate").** Stop the new Lin and Lielle models until the owner says. Lin stands at `d42defdd`, not graded; do not merge it. Lielle is not started; hand-over note `model-lielle-handover.md` in the coordinator's side-session notes.
 - **Owner's sheet and card:** `D:/AnimeArt/HeroGacha/work/lin-owner-2026-12-30/`. Picture: `Design/models/lin-sheet.jpg` (sheet, then the model in the same four views, then close face and the camera of the fight).
 - **Done** (`make_red.py`, `red_parts.py`): braid down the back to above the knees; fringe that leaves a narrow wedge of forehead, with a few flicked tips; vine of gold on her right; two arm bands on each arm; hand wraps; wider crossing belts with a second plate; sash tail at her left hip; coat shorter in front; gold on the shorts; visible brown leg wraps down to short boots. Bone names and counts unchanged. Fight body 56,872 triangles (1.36 had 51,104).
 - **Against the earlier grades:** the braid lay over her left shoulder (Design lead); the owner's sheet puts it on her back, and the sheet wins.
