@@ -16,6 +16,7 @@ def put(frame): return [q for o in ones for q in g["drawn"](o, g["skinned"](o, f
 def away(got): [bpy.data.objects.remove(o) for o in got]
 for name, pose in (("stand", g["idle"](0)), ("blow", g["strike"]("hit3", .5, .1, .7, .52)), ("run", g["run"](.1))):
     body.pose(pose); g["fists"](body, 1., 1.); body.place(); got = put(body.frame()); g["stage"]((700, 700)); g["shot"](os.path.join(pics, name + "-game.png"), game(-60), (0, 0, .78), 2.05, False); away(got)
+body.pose(g["idle"](0)); g["fists"](body, 1., 1.); body.place(); got = put(body.frame()); g["stage"]((700, 700)); g["shot"](os.path.join(pics, "stand-game30.png"), game(-30), (0, 0, .78), 2.05, False); away(got)          # the face more towards the camera
 head = g["SMALL"]["J_Bip_C_Head"][0].z + .13; got = put(g["frame_of"](rest, True)); g["stage"]((700, 900))
 g["shot"](os.path.join(pics, "whole.png"), (-.35, -.93, .10), (0, 0, .80), 1.78)
 for name, way in (("front", (0, -1, .02)), ("left", (1, 0, .02)), ("back", (0, 1, .02)), ("right", (-1, 0, .02))): g["shot"](os.path.join(pics, "turn-" + name + ".png"), way, (0, 0, .80), 1.78)          # to lay beside a design sheet

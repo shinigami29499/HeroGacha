@@ -51,7 +51,7 @@ def build(kind, picture=False):
     for o in [o for o in bpy.data.objects if o is not rig]: bpy.data.objects.remove(o)
     # hair, skirt and tassels have nothing to carry here
     bpy.context.view_layer.objects.active = rig; rig.select_set(True); bpy.ops.object.mode_set(mode="EDIT")
-    for b in [b for b in rig.data.edit_bones if not b.name.startswith(("J_Bip_", "J_Adj_", "Fix_"))]:
+    for b in [b for b in rig.data.edit_bones if not b.name.startswith(("J_Bip_", "J_Adj_", "Fix_")) or b.name[6:] in ("ElbowIn", "KneeFront", "Butt", "HipFront", "Armpit", "Scapula", "Pec", "Wrist")]:          # the heroes' finer joint helpers: a soldier does without them
         if not any(c.name.startswith("J_Bip_") for c in b.children_recursive): rig.data.edit_bones.remove(b)
     bpy.ops.object.mode_set(mode="OBJECT")
     joints = {b.name[6:]: tuple(rig.matrix_world @ b.head_local) for b in rig.data.bones if b.name.startswith("J_Bip_")}

@@ -4,26 +4,35 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 ## Now
 
-**Coordinator:** `Claude - HeroGacha - Coordinator`, `orca eacae95c-6600-42bb-b00d-581118090b53`, since 30 December, on the owner's word to the Fight lead ("u tske on coordinator rold. Instead of fight role"). Before it `orca 7f390958-ba90-45a5-b8f7-7ea4dad754b5`, whose chat the owner closed by accident: it has ended and is not reopened.
+**Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 30 December 21:00 ("continue"), from `orca eacae95c-6600-42bb-b00d-581118090b53`, which wrapped up. Running (owner: "work ur ass off"; four at once): Release `local_735c4d84-273d-4c49-ab0f-59de6f5304d3` (1.36), Design `local_6fda58cb-3705-4742-9c01-6a2558f20c24` (grade captain and demon), Motion `local_304d23bf-d107-4b2e-910f-b4d1e6b5aa08` (plainly different run), Interface `local_1d10fbb9-e322-4c48-a4a3-f5fb6bd2bd6a` (1.35 page faults). All Sonnet 5.6 medium; wrap at 80% of the 5 hours.
 
 **Account:** Pro (owner: "This is pro account so use lead wisely"), `.local/plan` says `20`: one lead at a time unless there is real need, Sonnet 5.6, medium. Start of the day: 1% of 5 hours, 51% of the week used (resets Sunday 17:00).
 
 **Account swap** (owner, 30 December: "On credit 5h at 80 plz swap to the other hand4 gst team prem account and allow bit more budge. Wrapup b4 if needed"): at 80% of the 5-hour limit (the watch floor of 20% left also covers the week), the leads wrap up; then `orca account select --agent claude --account system` (hand4, team) and a new coordinator chat is launched with "continue". There: a bit more budget, `.local/plan` says `100`, hard leads may run Opus 5.6 high.
 
+**Next, in order:**
+1. Release 1.36: `claude/lin-line` `575192c6` with `claude/motion-lively-3` `19a86a68` (where `Assets/Design/Hero.fbx` clashes, take `lin-line`'s); look at Lin in Unity before building, above all her eyes at fight size (hard to see in 1.35). Brief to start from: `D:/AnimeArt/HeroGacha/work/briefs/release-135-2026-12-30.md`.
+2. Captain and Kiln Brute: Design grades `claude/model-captain-2` `d9adabd0` (`Design/models/`); Fight merges it into `claude/fight-captain` `f3664c89`, merges `main`, retunes for the brute's longer reach (1.28 m, was 1 m) and the wider halberd blade; a Story lead names the captain; the UI writer writes the texts; release.
+3. Then: a run that differs plainly (Motion), bones to about 400 for the other heroes (Model; `ears_back()` also reaches Lielle, Nashira and Severine at their next rebuild, look at their jaws), the monsters of the worlds.
+4. Interface: the home button on skill pages is 1 under the tap size, three page fades jump (both shipped in 1.35).
+
+Credit at the wrap-up (Pro): 38% of the 5 hours and 68% of the week used; the week stood at 51% at the start of the day.
+
 | Job | Where it stands |
 | --- | --- |
-| Normal attacks (owner: "Rewrk 1 passive of all hero. Make it a normal attack desc which add some effect") | Effects done on `claude/fight-attack-passive` (`d830640e`, simulator only). Chapter strengths being retuned in the coordinator's chat (`Logs/balance/tune.py` in that worktree); a Fight lead takes the values over, then release. Texts: UI writer lead (`orca 27aacc1a-d242-496a-86f4-736e1a009c01`, `claude/words-attack`), from `Design/ATTACKS.md`: READY `c9fee8a6`, merge with the effects; not seen in Unity (do the longer texts fit). For Fight: the playground button "Like Water" shows only an evade |
-| Weapons (owner, 30 December: "Fix some model with sword. Rapier, weapon is attack by their hand instead of using the wepon") and "Dueling weapon posture is very bad" | Motion lead `orca c887e0b5-bc56-4ba3-b6c7-2128ac1c0717`, `claude/motion-weapons` |
-| Liveliness (owner, 30 December: "Some char motion is too simple. Lack of liviness. Please treat this as triple a or fighting gsme like tekken expect but diff view") | Motion lead, after the weapons |
-| Bones and faces (owner, 30 December: "the current model is okay but like lack bone, and face not detailed enough"; "match each or at leasst clossely around 400. Try to make the motion best as u can") | Model lead `orca dc51d612-7373-458c-b1a5-0497f605008f`, `claude/model-bones`, Lin first then all; with the Motion lead. Today 172 to 251 bones a hero |
-| Mini boss and monster (owner, 30 December: "can u draft male art captain. this one u can decide. creat an model character forr it with skill but weaker than hero have class. like mino boss. also add demo foe monster as well"; "demo" read as demon) | Art: Design lead `orca 3ce60486-6ff6-4c15-8015-700b9eaaf917`, `claude/design-captain`. Then Model (after Lin's bones), then Fight (skills, numbers, weaker than a hero), Story names him |
-| Lin's sleeve and coat flaps, the bigger wolf (owner: "The woft model look slim and weak") | Model lead done, `claude/lin-sleeve`, not seen in Unity; waits for the release |
+| Normal attacks (owner: "Rewrk 1 passive of all hero. Make it a normal attack desc which add some effect") | **Out in 1.35.** Balance not seen in Unity |
+| Weapons (owner, 30 December: "Fix some model with sword. Rapier, weapon is attack by their hand instead of using the wepon") and "Dueling weapon posture is very bad" | **Out in 1.35** |
+| Liveliness (owner, 30 December: "Some char motion is too simple. Lack of liviness. Please treat this as triple a or fighting gsme like tekken expect but diff view"; then "Now u have to research and apply new motiom for me") | First layer and Lin's new poses **out in 1.35**. For 1.36: `claude/motion-lively-3` `19a86a68` (own idle and run per hero, own first-attack poses; plain for Severine, Eva, Celestia, small for Mor and Nashira). Not done: a plainly different run |
+| Bones and faces (owner, 30 December: "the current model is okay but like lack bone, and face not detailed enough"; "match each or at leasst clossely around 400. Try to make the motion best as u can"; then "the bone change yet model image the same") | Lin's 390 bones **out in 1.35** (frame cost not measured). New look accepted by the Design lead (7/10, 7/10), `claude/lin-line` `575192c6`, seen in Blender only, for 1.36. The other heroes' bones after that |
+| Mini boss and monster (owner, 30 December: "can u draft male art captain. this one u can decide. creat an model character forr it with skill but weaker than hero have class. like mino boss. also add demo foe monster as well"; "demo" read as demon) | Models `claude/model-captain-2` `d9adabd0` (not yet graded), kits `claude/fight-captain` `f3664c89` (chapters 8, 12, 15, 62, 64 and the playground; not seen in Unity) |
+| Monsters of the worlds (owner's earlier wish: monsters and lore on different kingdoms and worlds) | Lore written and in the game (102 chapters, ten worlds). `Design/story/BESTIARY.md`: beasts, spirits, demons, embodiments not built, stand-ins fight. Queued: Design, then Model, then Fight, after the captain and demon |
+| Lin's sleeve and coat flaps, the bigger wolf (owner: "The woft model look slim and weak") | **Out in 1.35** |
 
-**Out:** 1.34 (build 40), `origin/main` `2463e2b2`, APK and Windows zip on the Drive (`HeroGacha/Latest`). Three release checks passed. Not tried: a phone, the Windows self-update, story chapters other than 4 and 8. A new save at level 1 with AUTO lost chapters 4 and 8 (a player gets there higher; not compared with 1.33): Fight checks it next time.
+**Out:** 1.35 (build 41), `origin/main` `091c2c94`, APK and Windows zip on the Drive (`HeroGacha/Latest`); small update from 1.34 is 8.7 MB. Not tried: a phone, the Windows self-update, balance in Unity (`Teams/release.md`). The main folder is pulled up to it.
 
 ## Next
 
-Waiting: the owner tries 1.34. Eva and Mor's base bodies wait for the owner's new art, Celestia for the owner's new card. Open question: are the T-pose sheets still the owner's (none started until answered)?
+Waiting: the owner tries 1.35. Eva and Mor's base bodies wait for the owner's new art, Celestia for the owner's new card. Open question: are the T-pose sheets still the owner's (none started until answered)?
 
 1. Small things left in 1.33: "Assassin"/"Twinsoul" overrun their cells; placeholder skill icons and draft skill texts for the new heroes; golden soldiers only in the Playground; the app label still says "Afterquiet" (change it only with saves carried over).
 2. Owner tries the newest version on the phone and Windows self-update, listens to the soundtrack, and looks at Isveig, Severine, Nashira and the new soldiers.

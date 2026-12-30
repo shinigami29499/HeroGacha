@@ -9,6 +9,9 @@
 <Compile Include="$(Src)/Amounts.cs"/>
 <Compile Include="$(Src)/Arena.cs"/>
 <Compile Include="$(Src)/AxeHands.cs"/>
+<Compile Include="$(Src)/Liveliness.cs"/>
+<Compile Include="$(Src)/LinLively.cs"/>
+<Compile Include="$(Src)/Character.cs"/>
 <Compile Include="$(Src)/BladeFighter.cs"/>
 <Compile Include="$(Src)/BlockCheck.cs"/>
 <Compile Include="$(Src)/BodyCheck.cs"/>
@@ -131,6 +134,7 @@
 <Compile Include="Chin.cs"/>
 <Compile Include="Chk.cs"/>
 <Compile Include="Coat.cs"/>
+<Compile Include="Braid.cs"/>
 <Compile Include="Crowd.cs"/>
 <Compile Include="Crush.cs"/>
 <Compile Include="Cues.cs"/>
@@ -171,6 +175,7 @@
 <Compile Include="Rise.cs"/>
 <Compile Include="Robe.cs"/>
 <Compile Include="Sister.cs"/>
+<Compile Include="Strikes.cs"/>
 <Compile Include="Skirt.cs"/>
 <Compile Include="Sleeve.cs"/>
 <Compile Include="Spent.cs"/>

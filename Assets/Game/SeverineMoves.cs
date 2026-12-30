@@ -122,6 +122,26 @@ public static class SeverineMoves
             new() { swing = 160, coil = Parries.east, hit = E(Left.Grip, H(.10f, .84f), 7, 28, 11, 16, P(.86f, -.36f, -.26f), P(-.1f, -1, .5f), P(.88f, -.30f, -.36f), .44f, -.42f, 24) });
     static Pose Airs(Pose p, Vector3 lead, Vector3 rear, float heel) { p.leadFoot = lead; p.rearFoot = rear; p.leadFree = p.rearFree = 1; p.leadHeel = heel; p.rearHeel = heel + 14; p.leadKnee = P(1, .3f, .2f); p.rearKnee = P(1, -.1f, .4f); return p; }
 
+    /// <summary>Her own wind-up and follow-through (owner, 30 December 2026): she sinks into a long still draw, and after the cut the blade runs on to its end and stays there, low and straight-backed, before it comes home. The hit itself is as before.</summary>
+    static SeverineMoves()
+    {
+        foreach (var right in new[] { false, true })
+        {
+            float z = right ? -1 : 1;
+            // Sword stances of their own: beside her ear, low behind her, high over her head, level at her eye.
+            Wind(Right_.At(right), right, H(-.10f, .92f), -10, right ? P(-.14f, .34f, .34f) : P(-.04f, .34f, -.28f), P(-.30f, .95f, .10f * z));
+            Wind(Left_.At(right), right, H(-.12f, .74f), 18, right ? P(.10f, -.50f, -.52f) : P(-.02f, -.50f, .54f), P(-.84f, -.30f, -.46f * z));
+            Wind(Down.At(right), right, H(-.08f, .99f), -20, right ? P(.04f, .94f, .04f) : P(.14f, .90f, .10f), P(-.86f, .50f, 0));
+            Wind(Thrusts.At(right), right, H(-.22f, .72f), 6, right ? P(-.22f, .28f, .28f) : P(.06f, .28f, .12f), P(1, -.06f, -.04f * z));
+            Follow(Right_.At(right), right, H(.18f, .72f), 16, P(.34f, -.42f, .62f * z), P(.10f, -.22f, .97f * z));
+            Follow(Left_.At(right), right, H(.17f, .90f), -8, P(.38f, .40f, -.46f * z), P(.04f, .62f, -.78f * z));
+            Follow(Down.At(right), right, H(.20f, .56f), 30, P(.62f, -.68f, .14f * z), P(.66f, -.75f, .04f * z));
+            Follow(Thrusts.At(right), right, H(.30f, .62f), 18, P(.72f, -.24f, .48f * z), P(.74f, -.28f, .60f * z));
+        }
+    }
+    static void Wind(Blow b, bool right, Vector2 hip, float chest, Vector3 hand, Vector3 point) { var p = b.coil; p.hip = hip; p.chest = chest; p.staff = point.normalized; if (right) p.rear = hand; else p.lead = hand; }
+    static void Follow(Blow b, bool right, Vector2 hip, float chest, Vector3 hand, Vector3 point) => b.wide = But(b.hit, p => { p.hip = hip; p.chest = chest; p.pelvis += chest * .3f; p.staff = point.normalized; if (right) p.rear = hand; else p.lead = hand; });
+
     /// <summary>Which of them a blow is. Attack 1 and attack 2 use the same names for different cuts (Cuts1 and Cuts2, Hero.cs).</summary>
     public static Hit For(in Fighter.Strike s, bool second) => s.name switch { "hit9" => s.far == Hero.DrawnFar ? Drawn : second ? Down : Right_, "hit2" => Left_, "hit8" => Down, "hit1" => Thrusts, "hit3" => Passes, _ => Right_ };
 
@@ -174,7 +194,7 @@ public static class SeverineMoves
     /// <summary>The parry, t seconds after the blow was turned aside.</summary>
     public static Pose Turns(Pose from, bool right, float t) => t < .20f ? Pose.Mix(from, Parries.At(right), S(-.01f, .045f, t)) : Pose.Mix(Parries.At(right), Stance.At(right), S(.20f, .42f, t));
     /// <summary>The cut back; it lands at once.</summary>
-    public static Pose Answers(Pose from, bool right, float t) { var hit = Answer.At(right).hit; return t < .18f ? Pose.Mix(from, hit, 1 - Mathf.Pow(1 - Mathf.Clamp01(t / .06f), 2)) : Pose.Mix(hit, Stance.At(right), S(.18f, .40f, t)); }
+    public static Pose Answers(Pose from, bool right, float t) { var hit = Answer.At(right).hit; return t < .18f ? Pose.Mix(from, hit, 1 - Mathf.Pow(1 - Mathf.Clamp01((t + .03f) / .06f), 2)) : Pose.Mix(hit, Stance.At(right), S(.18f, .40f, t)); }
     /// <summary>The skill: the point down, then up to her shoulder.</summary>
     public static Pose Calls(Pose from, bool right, float t) => t < .22f ? Pose.Mix(from, Sets.At(right), S(0, .15f, t)) : Pose.Mix(Sets.At(right), Level.At(right), S(.22f, .40f, t));
     /// <summary>The blade goes home, over so many seconds in all.</summary>

@@ -31,14 +31,14 @@ public static class LielleMoves
 
     // ---------------------------------------------------------------- standing
 
-    /// <summary>The stance: the point at the enemy, the free hand low behind her.</summary>
+    /// <summary>The stance, a fencer's guard (owner, 30 December 2026: "Dueling weapon posture is very bad"): low over wide feet, the sword arm well out with the elbow soft, the point at the enemy's throat, the free hand raised behind her for balance.</summary>
     public static readonly Two
         Stance = new(
-            W(H(-.02f, .92f), 1, 62, 2, 58, P(.62f, -.24f, .10f), P(-.1f, -1, -.35f), P(1, .10f, .03f), P(-.42f, -.62f, .24f), P(-.8f, -.3f, .5f), .28f, -.25f),
-            E(H(-.02f, .92f), 1, 40, 2, 30, P(.66f, -.30f, .10f), P(-.2f, -1, .45f), P(1, .10f, -.05f), P(-.26f, -.72f, -.34f), P(-.8f, -.3f, -.5f), .28f, -.25f)),
+            W(H(-.03f, .85f), 3, 66, 3, 64, P(.94f, -.18f, .08f), P(-.1f, -1, -.35f), P(1, .20f, .03f), P(-.48f, .22f, .24f), P(-.4f, -1, .5f), .36f, -.36f, 16),
+            E(H(-.03f, .85f), 3, 34, 3, 24, P(.96f, -.22f, .08f), P(-.2f, -1, .45f), P(1, .20f, -.05f), P(-.62f, .14f, -.24f), P(-.4f, -1, -.5f), .36f, -.36f, 16)),
         Low = new(
-            But(Stance.west, p => { p.hip = H(-.01f, .895f); p.chest = 3; p.lead += P(.01f, -.03f); p.rear += P(0, -.03f); p.staff = P(1, .13f, .03f); p.rearHeel = 11; }),
-            But(Stance.east, p => { p.hip = H(-.01f, .895f); p.chest = 3; p.rear += P(.01f, -.03f); p.lead += P(0, -.03f); p.staff = P(1, .13f, -.05f); p.rearHeel = 11; })),
+            But(Stance.west, p => { p.hip = H(-.02f, .825f); p.chest = 4; p.lead += P(.01f, -.03f); p.rear += P(0, -.03f); p.staff = P(1, .13f, .03f); p.rearHeel = 20; }),
+            But(Stance.east, p => { p.hip = H(-.02f, .825f); p.chest = 4; p.rear += P(.01f, -.03f); p.lead += P(0, -.03f); p.staff = P(1, .13f, -.05f); p.rearHeel = 20; })),
         /// <summary>Struck: the chest is thrown back, the point flies up, the blade stays in her hand and in front of her. Folded: a blow into the belly. Totters: she catches herself on the back foot, the point low.</summary>
         Struck = new(
             But(Stance.west, p => { p.hip = H(-.16f, .85f); p.pelvis = -8; p.chest = -26; p.lead = P(.52f, .02f, .10f); p.staff = P(.80f, .60f, .06f); p.rear = P(-.62f, -.12f, .34f); p.leadFoot.x = .32f; p.rearFoot.x = -.38f; p.leadHeel = -14; p.rearHeel = 8; }),
@@ -95,6 +95,24 @@ public static class LielleMoves
             new() { coil = E(H(-.22f, .66f), 6, 64, 12, 82, P(-.44f, -.46f, .40f), P(-1, .1f, .5f), P(.94f, -.16f, .05f), P(.70f, .06f, -.02f), P(0, -1, -.3f), .36f, -.50f, 20),
                     way = But(E(H(.10f, .68f), 8, 26, 10, 14, P(.40f, -.30f, .20f), P(-.7f, -.6f, .4f), P(1, .02f, 0), P(-.05f, -.25f, -.40f), P(-.5f, -.5f, -.6f), .20f, .12f, 30), p => p.rearFoot.y = .10f),
                     hit = But(E(H(.34f, .62f), 6, 14, 6, -10, P(.98f, .20f, -.06f), P(0, -1, .4f), P(1, .16f, 0), P(-.70f, -.46f, -.18f), P(-.6f, .1f, -.6f), -.74f, .84f, 0), p => { p.leadHeel = 52; p.leadKnee = P(.5f, 0, -.8f); p.rearKnee = P(1, 0, .1f); }) });
+
+    /// <summary>Her own wind-up and follow-through (owner, 30 December 2026: "fighting gsme like tekken"): a fencer draws back long and narrow, and after the touch she sinks on and flicks the point up, or lets the cut fly high past. The hit itself is as before.</summary>
+    static LielleMoves()
+    {
+        foreach (var right in new[] { false, true })
+        {
+            float z = right ? -1 : 1;
+            // Three wind-ups told apart at a glance: the hilt high beside her cheek; down in a crouch with the free arm high behind; low with the free arm thrown forward.
+            Wind(Thrust.At(right), right, H(-.14f, .92f), -12, right ? P(-.04f, .38f, .22f) : P(.14f, .40f, .06f), P(1, -.10f, 0), P(.55f, .06f, -.22f * z));
+            Wind(Lunge.At(right), right, H(-.24f, .64f), 10, right ? P(-.20f, -.30f, .26f) : P(.18f, -.28f, -.08f), P(1, .24f, 0), P(-.36f, .66f, -.20f * z));
+            Wind(Slash.At(right), right, H(-.14f, .66f), 22, right ? P(-.46f, -.50f, .42f) : P(.02f, -.48f, .48f), P(-.66f, -.34f, .68f), P(.60f, .16f, -.20f * z));
+            Follow(Thrust.At(right), right, H(.20f, .77f), 4, P(.90f, .24f, .06f * z), P(.72f, .70f, -.04f * z), P(-.80f, -.02f, .24f * z));
+            Follow(Lunge.At(right), right, H(.34f, .58f), 22, P(.92f, .26f, .08f * z), P(.80f, .60f, -.04f * z), P(-.90f, .34f, .14f * z));
+            Follow(Slash.At(right), right, H(.12f, .90f), -10, P(.50f, .62f, -.36f * z), P(.14f, .84f, -.52f * z), P(-.78f, -.48f, .30f * z));
+        }
+    }
+    static void Wind(Blow b, bool right, Vector2 hip, float chest, Vector3 hand, Vector3 point, Vector3 free) { var p = b.coil; p.hip = hip; p.chest = chest; p.staff = point.normalized; if (right) { p.rear = hand; p.lead = free; } else { p.lead = hand; p.rear = free; } }
+    static void Follow(Blow b, bool right, Vector2 hip, float chest, Vector3 hand, Vector3 point, Vector3 free) => b.wide = But(b.hit, p => { p.hip = hip; p.chest = chest; p.staff = point.normalized; if (right) { p.rear = hand; p.lead = free; } else { p.lead = hand; p.rear = free; } });
 
     /// <summary>Which of them a blow is.</summary>
     public static Hit For(in Fighter.Strike s) => s.great ? Fall : s.single ? Stab : s.name == "hit9" ? Slash : s.name == "hit1" ? Thrust : Lunge;

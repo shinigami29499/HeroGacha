@@ -2,6 +2,19 @@
 
 Held by: the Claude UI writer lead, a side session of the coordinator (`local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), since 30 December 2026, branch `claude/kind-kowalevski-0dda09`.
 
+## Patch lines of 1.35 (sent to the Release lead, 30 December)
+
+They replace the three lines under "Attack texts" below.
+
+## Heroes
+- Every hero's basic attack now has an effect of its own, told in the skill marked Attack.
+- Lielle no longer speeds up after an evade, and Eva no longer gains a bonus after a dash.
+- Lin has finer hair, face and clothes, and Mor's dark wolf is now bigger and heavier.
+## Fight
+- Swords and spears now hit with the blade, and heroes move with more life as they wait, strike and take hits.
+- Lin has new poses, with a deeper wind-up before her blows and a longer swing after them.
+- Story chapters have new strengths to match the new basic attacks.
+
 ## Attack texts (30 December), branch `claude/words-attack`
 
 Built on the Fight lead's `claude/fight-attack-passive`; merge the two together. Every skill tagged Attack now tells what the basic attack does (`Design/ATTACKS.md`): `Kit.cs`, Third Light in `Celeste.cs`, four lines of `playground.txt`, the line about renewed stacks in `help.txt`, the sources in `Design/WORDS.md`. Lielle's evade chance stays on Like Water as its last line.

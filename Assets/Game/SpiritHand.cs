@@ -22,7 +22,7 @@ public class SpiritHand
     /// <summary>For the checks and for a body that is no fighter: these arms, whatever the rules say.</summary>
     public Arms? Force;
     /// <summary>From the fist to the point, and from the fist to the end behind it: of the sword or of the spear.</summary>
-    float Ahead => Holds_ == Arms.Spear ? SpiritArt.SpearAhead : Long; float Behind => Holds_ == Arms.Spear ? SpiritArt.SpearLong - SpiritArt.SpearAhead : 0; readonly Hero hero;
+    public float Ahead => Holds_ == Arms.Spear ? SpiritArt.SpearAhead : Long; float Behind => Holds_ == Arms.Spear ? SpiritArt.SpearLong - SpiritArt.SpearAhead : 0; readonly Hero hero;
     /// <summary>One blade as it is wielded: [0] in the hand behind, [1] in the hand nearer to the enemy. The bow uses the first.</summary>
     class Edge { public int nowAt = -9, heldAt = -9; public Vector3 now, held, grip, way; } readonly Edge[] edge = { new(), new() };
     int laid = -9; float both, above; bool east = true;

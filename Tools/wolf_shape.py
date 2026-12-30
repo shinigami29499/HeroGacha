@@ -30,37 +30,37 @@ def egg(p, c, r, tilt=0):
     q = p - c; t = math.radians(tilt); y, z = q[:, 1] * math.cos(t) + q[:, 2] * math.sin(t), -q[:, 1] * math.sin(t) + q[:, 2] * math.cos(t); m = np.stack([q[:, 0] / r[0], y / r[1], z / r[2]], 1); n = np.linalg.norm(m, axis=1); g = np.linalg.norm(m / np.array(r), axis=1) + 1e-9; return n * (n - 1) / g
 def soft(a, b, k): h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h - k * h * (1 - h)
 def torso(p):
-    d = egg(p, at(0, .905, .22), (.150, .285, .205), -6)                                          # the deep chest
-    d = soft(d, cone(p, at(0, .985, .10), at(0, .985, -.40), .140, .108, .86), .10)                # loins, drawn in behind the ribs
-    d = soft(d, egg(p, at(0, .955, -.50), (.118, .185, .135), 8), .08)                             # the croup
-    d = soft(d, egg(p, at(0, 1.085, .30), (.060, .14, .055)), .07)                                 # withers
-    d = soft(d, cone(p, at(0, .985, .38), at(0, 1.175, .70), .150, .092, .84), .10)                # neck
-    d = soft(d, cone(p, at(0, .83, .44), at(0, 1.05, .64), .080, .070, .9), .08); return d         # throat
+    d = egg(p, at(0, .905, .22), (.200, .300, .245), -6)                                          # the deep chest
+    d = soft(d, cone(p, at(0, .985, .10), at(0, .985, -.40), .170, .130, .90), .10)                # loins, drawn in behind the ribs
+    d = soft(d, egg(p, at(0, .955, -.50), (.148, .195, .160), 8), .08)                             # the croup
+    d = soft(d, egg(p, at(0, 1.095, .27), (.108, .180, .082)), .08)                                 # withers
+    d = soft(d, cone(p, at(0, .985, .38), at(0, 1.175, .70), .200, .125, .90), .10)                # neck
+    d = soft(d, cone(p, at(0, .83, .44), at(0, 1.05, .64), .122, .096, .95), .08); return d         # throat
 def skull_(p):
-    d = egg(p, at(0, 1.238, .785), (.080, .100, .080), -8); d = soft(d, cone(p, at(0, 1.205, .84), at(0, 1.166, 1.035), .054, .030, .84), .045)
-    d = soft(d, egg(p, at(0, 1.183, 1.045), (.026, .030, .024)), .02)
-    for s in (1, -1): d = soft(d, egg(p, at(.050 * s, 1.195, .785), (.044, .070, .056)), .035); d = soft(d, egg(p, at(.034 * s, 1.262, .868), (.022, .036, .013), -22), .022)      # cheeks, brows
-    return soft(d, cone(p, at(0, 1.150, .82), at(0, 1.142, .985), .036, .018, .95), .02)           # lower jaw, closed
+    d = egg(p, at(0, 1.238, .785), (.098, .108, .091), -8); d = soft(d, cone(p, at(0, 1.205, .84), at(0, 1.166, 1.035), .067, .042, .90), .045)
+    d = soft(d, egg(p, at(0, 1.183, 1.045), (.033, .034, .030)), .02)
+    for s in (1, -1): d = soft(d, egg(p, at(.050 * s, 1.195, .785), (.060, .080, .067)), .035); d = soft(d, egg(p, at(.034 * s, 1.262, .868), (.022, .036, .013), -22), .022)      # cheeks, brows
+    return soft(d, cone(p, at(0, 1.150, .82), at(0, 1.142, .985), .047, .027, .98), .02)           # lower jaw, closed
 def leg_front(p, s):
     k = "_L" if s > 0 else "_R"; g = lambda n: J[n + k]
-    d = cone(p, at(.078 * s, 1.03, .30), g("UpperArm"), .080, .078, .62); d = soft(d, cone(p, g("UpperArm") - A3(.012 * s, 0, 0), g("LowerArm"), .074, .054, .74), .05); d = soft(d, egg(p, at(.142 * s, .575, .268), (.030, .036, .036)), .03)
-    d = soft(d, cone(p, g("LowerArm"), at(.140 * s, .40, .325), .050, .038), .03); d = soft(d, cone(p, at(.140 * s, .40, .325), g("Hand"), .038, .031), .02); d = soft(d, egg(p, g("Hand"), (.034, .035, .036)), .02)
-    d = soft(d, cone(p, g("Hand"), at(.140 * s, .070, .385), .029, .030), .02); return paw(p, d, .140 * s, .395)
+    d = cone(p, at(.078 * s, 1.03, .30), g("UpperArm"), .110, .110, .70); d = soft(d, egg(p, at(.118 * s, .885, .385), (.076, .122, .122), 30), .05); d = soft(d, cone(p, g("UpperArm") - A3(.012 * s, 0, 0), g("LowerArm"), .100, .073, .82), .05); d = soft(d, egg(p, at(.142 * s, .575, .268), (.044, .048, .054)), .03)
+    d = soft(d, cone(p, g("LowerArm"), at(.140 * s, .40, .325), .070, .054), .03); d = soft(d, cone(p, at(.140 * s, .40, .325), g("Hand"), .054, .044), .02); d = soft(d, egg(p, g("Hand"), (.048, .049, .051)), .02)
+    d = soft(d, cone(p, g("Hand"), at(.140 * s, .070, .385), .041, .043), .02); return paw(p, d, .140 * s, .395)
 def fold_skin(p, s):
     a, b, c = at(.080 * s, .872, -.150), at(.098 * s, .812, -.292), at(.122 * s, .665, -.352); return soft(soft(cone(p, a, b, .026, .020, .62), cone(p, b, c, .020, .022, .62), .02), cone(p, at(.092 * s, .880, -.300), at(.112 * s, .745, -.395), .050, .034, .55), .03)          # the fold from the belly to the stifle, which closes the groin when the thigh swings back
 def leg_back(p, s):
     k = "_L" if s > 0 else "_R"; g = lambda n: J[n + k]
-    d = egg(p, at(.098 * s, .80, -.455), (.066, .130, .190), 24); knee = at(.128 * s, .605, -.352); d = soft(d, cone(p, at(.104 * s, .90, -.50), knee, .098, .050, .70), .06); d = soft(d, cone(p, knee, at(.130 * s, .445, -.488), .046, .046, .90), .03)          # little flesh before the joint, or it folds into a ball
-    d = soft(d, egg(p, at(.130 * s, .628, -.322), (.026, .016, .042), 14), .03); d = soft(d, egg(p, at(.122 * s, .555, -.430), (.040, .046, .070), 30), .04)          # the kneecap; the calf behind it
+    d = egg(p, at(.104 * s, .80, -.455), (.088, .158, .216), 24); knee = at(.128 * s, .605, -.352); d = soft(d, cone(p, at(.104 * s, .90, -.50), knee, .125, .069, .76), .06); d = soft(d, cone(p, knee, at(.130 * s, .445, -.488), .062, .059, .92), .03)          # little flesh before the joint, or it folds into a ball
+    d = soft(d, egg(p, at(.130 * s, .628, -.322), (.026, .016, .042), 14), .03); d = soft(d, egg(p, at(.122 * s, .555, -.430), (.051, .059, .088), 30), .04)          # the kneecap; the calf behind it
     d = soft(d, fold_skin(p, s), .035)
-    d = soft(d, cone(p, at(.130 * s, .445, -.482), g("Hock"), .046, .026, .86), .03); d = soft(d, egg(p, at(.130 * s, .300, -.645), (.026, .032, .034)), .02); d = soft(d, cone(p, g("Hock"), at(.130 * s, .075, -.585), .028, .030, .95), .02); return paw(p, d, .130 * s, -.570)
+    d = soft(d, cone(p, at(.130 * s, .445, -.482), g("Hock"), .063, .037, .88), .03); d = soft(d, egg(p, at(.130 * s, .300, -.645), (.036, .044, .047)), .02); d = soft(d, cone(p, g("Hock"), at(.130 * s, .075, -.585), .040, .043, .95), .02); return paw(p, d, .130 * s, -.570)
 def paw(p, d, x, fwd):
-    d = soft(d, egg(p, at(x, .040, fwd + .022), (.046, .062, .038)), .025)
-    for i in (-1.5, -.5, .5, 1.5): d = soft(d, egg(p, at(x + i * .0225, .027, fwd + .078 - .008 * abs(i)), (.0150, .032, .024)), .010)
+    d = soft(d, egg(p, at(x, .050, fwd + .022), (.063, .079, .049)), .025)
+    for i in (-1.5, -.5, .5, 1.5): d = soft(d, egg(p, at(x + i * .031, .033, fwd + .092 - .010 * abs(i)), (.0205, .040, .033)), .012)
     return d
 def tail_(p):
     d = None
-    for i, (ra, rb) in enumerate(((.044, .056), (.056, .068), (.068, .070), (.070, .058), (.058, .034))): q = cone(p, J[f"Tail_{i}"], J[f"Tail_{i + 1}"], ra, rb); d = q if d is None else soft(d, q, .03)
+    for i, (ra, rb) in enumerate(((.060, .078), (.078, .092), (.092, .094), (.094, .076), (.076, .044))): q = cone(p, J[f"Tail_{i}"], J[f"Tail_{i + 1}"], ra, rb); d = q if d is None else soft(d, q, .03)
     return d
 PARTS_ = [(torso, 1), (skull_, .045)] + [(lambda p, s=s, f=f: f(p, s), k) for s in (1, -1) for f, k in ((leg_front, .045), (leg_back, .055))] + [(tail_, .05)]
 def body_(p):
@@ -87,9 +87,9 @@ def nets(f, lo, hi, step_):
     return V, np.concatenate(quads)
 def slope(f, p, e=.004): return (lambda g: g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9))(np.stack([f(p + np.eye(3)[i] * e) - f(p - np.eye(3)[i] * e) for i in range(3)], 1))
 # ---------------------------------------------------------------- weights of the skin: the nearest bones, measured against how thick the limb is there
-LIMBS = [("Hips", at(0, .97, -.62), at(0, .99, -.36), .15), ("Spine_0", J["Spine_0"], J["Spine_1"], .15), ("Spine_1", J["Spine_1"], at(0, .96, .18), .16), ("Chest", at(0, .93, .20), at(0, 1.00, .42), .18), ("Neck_0", J["Neck_0"], J["Neck_1"], .13), ("Neck_1", J["Neck_1"], at(0, 1.19, .72), .10), ("Head", at(0, 1.23, .78), at(0, 1.17, 1.04), .075)] + \
-        [(n + k, a, b, r) for k, s in (("_L", 1), ("_R", -1)) for n, a, b, r in (("Shoulder", at(.090 * s, .98, .32), at(.115 * s, .82, .43), .075), ("UpperArm", J["UpperArm" + k], J["LowerArm" + k], .065), ("LowerArm", J["LowerArm" + k], J["Hand" + k], .042), ("Hand", J["Hand" + k], J["Fingers" + k], .032), ("Fingers", at(.14 * s, .045, .41), at(.14 * s, .035, .48), .036),
-         ("Thigh", at(.105 * s, .86, -.49), J["Shin" + k], .090), ("Shin", J["Shin" + k], J["Hock" + k], .050), ("Hock", J["Hock" + k], J["Toes" + k], .030), ("Toes", at(.13 * s, .045, -.56), at(.13 * s, .035, -.49), .036))] + [(f"Tail_{i}", J[f"Tail_{i}"], J[f"Tail_{i + 1}"] if i < 5 else J["Tail_5"] + (J["Tail_5"] - J["Tail_4"]), .060) for i in range(6)]
+LIMBS = [("Hips", at(0, .97, -.62), at(0, .99, -.36), .18), ("Spine_0", J["Spine_0"], J["Spine_1"], .18), ("Spine_1", J["Spine_1"], at(0, .96, .18), .195), ("Chest", at(0, .93, .20), at(0, 1.00, .42), .225), ("Neck_0", J["Neck_0"], J["Neck_1"], .17), ("Neck_1", J["Neck_1"], at(0, 1.19, .72), .13), ("Head", at(0, 1.23, .78), at(0, 1.17, 1.04), .09)] + \
+        [(n + k, a, b, r) for k, s in (("_L", 1), ("_R", -1)) for n, a, b, r in (("Shoulder", at(.090 * s, .98, .32), at(.115 * s, .82, .43), .10), ("UpperArm", J["UpperArm" + k], J["LowerArm" + k], .088), ("LowerArm", J["LowerArm" + k], J["Hand" + k], .060), ("Hand", J["Hand" + k], J["Fingers" + k], .046), ("Fingers", at(.14 * s, .045, .41), at(.14 * s, .035, .48), .050),
+         ("Thigh", at(.105 * s, .86, -.49), J["Shin" + k], .118), ("Shin", J["Shin" + k], J["Hock" + k], .068), ("Hock", J["Hock" + k], J["Toes" + k], .044), ("Toes", at(.13 * s, .045, -.56), at(.13 * s, .035, -.49), .050))] + [(f"Tail_{i}", J[f"Tail_{i}"], J[f"Tail_{i + 1}"] if i < 5 else J["Tail_5"] + (J["Tail_5"] - J["Tail_4"]), .080) for i in range(6)]
 def weights(p):
     """For every spot its four strongest bones."""
     d = np.stack([np.linalg.norm(p - a - np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)[:, None] * (b - a), axis=1) / r for _, a, b, r in LIMBS], 1); side = np.array([1 if n.endswith("_L") else -1 if n.endswith("_R") else 0 for n, *_ in LIMBS]); d = d + 3 * np.clip(-side[None] * p[:, :1] / .03, 0, 1)
@@ -129,7 +129,7 @@ def tuft(inner, way, flow, long_, wide, colour="fur", lift=.35, w=None, n=7, lig
     lock([p - d * long_ * .22 - o * wide * .30, p + o * wide * rise, p + d * long_ * .5 + o * (wide * .22 + long_ * lift * .30) + side * bend * long_ * .3, p + d * long_ + o * long_ * lift * .75 + side * bend * long_], wide, colour, w, o, n=n, light=light)
 def build(step_=.0105):
     for q in (V, F, C, W, T, KIND): q.clear()
-    rnd = np.random.default_rng(7); v, f = nets(body_, (-.26, -1.12, -.02), (.26, 1.30, 1.40), step_); no = slope(body_, v); w = weights(v)
+    rnd = np.random.default_rng(7); v, f = nets(body_, (-.36, -1.14, -.02), (.36, 1.32, 1.44), step_); no = slope(body_, v); w = weights(v)
     near = np.zeros((len(v), len(LIMB))); cnt = np.zeros(len(v)); e = np.concatenate([f[:, [i, (i + 1) % 4]] for i in range(4)])
     for _ in range(3):                                      # smooth bends
         near[:] = 0; cnt[:] = 0; np.add.at(near, e[:, 0], w[e[:, 1]]); np.add.at(cnt, e[:, 0], 1); w = .5 * w + .5 * near / cnt[:, None]
@@ -156,19 +156,19 @@ def build(step_=.0105):
         leaf(0, 0, .0275, .0180, .0040, "line", 14, .30); leaf(-.001, -.0010, .0215, .0135, .0066, "iris", 12, .30, .66); leaf(-.0005, -.0005, .0052, .0100, .0098, "line", 8); leaf(.0070, .0050, .0040, .0040, .0118, "glint", 6)
         lock([p - fw * .030 + u_ * .006 + o * .002, p + u_ * .0165 + o * .0065, p + fw * .026 - u_ * .002 + o * .004], .0052, "line", H, o, n=7, sides=5, shape=lambda u: math.sin(math.pi * min(1, .08 + .86 * u)) ** .6)
     # nose, line of the mouth, a jaw of its own with teeth (the mouth is closed at rest)
-    ball(at(0, 1.188, 1.068), (.0215, .0165, .0165), "line", H, tone=lambda d: .35 + .5 * max(0, d[2])); nose_ = lambda s: [on_skin(at(0, 1.160 - .003 * i, .885 + .04 * i), A3(s, -.12 * i, .05), skull_)[0] for i in range(4)]
+    ball(at(0, 1.188, 1.068), (.029, .021, .022), "line", H, tone=lambda d: .35 + .5 * max(0, d[2])); nose_ = lambda s: [on_skin(at(0, 1.160 - .003 * i, .885 + .04 * i), A3(s, -.12 * i, .05), skull_)[0] for i in range(4)]
     for s in (1, -1): lock([q + A3(.001 * s, 0, -.004) for q in nose_(s)] + [at(.008 * s, 1.158, 1.066)], .0032, "line", H, A3(s, -.2, 0), n=9, sides=5, shape=lambda u: math.sin(math.pi * min(1, .1 + .8 * u)) ** .5)
-    jaw = {"Jaw": 1}; vj, fj = nets(lambda p: soft(cone(p, at(0, 1.140, .835), at(0, 1.134, .990), .032, .0165, .98), egg(p, at(0, 1.133, .995), (.017, .024, .014)), .01), (-.06, -1.05, 1.07), (.06, -.77, 1.20), .0085); nj = slope(lambda p: cone(p, at(0, 1.140, .835), at(0, 1.134, .990), .032, .0165, .98), vj); add(vj, fj, "fur", [jaw] * len(vj), .34 + .22 * nj[:, 2])
+    jaw = {"Jaw": 1}; vj, fj = nets(lambda p: soft(cone(p, at(0, 1.140, .835), at(0, 1.134, .990), .043, .025, .98), egg(p, at(0, 1.133, .995), (.025, .028, .020)), .01), (-.08, -1.06, 1.06), (.08, -.76, 1.21), .0085); nj = slope(lambda p: cone(p, at(0, 1.140, .835), at(0, 1.134, .990), .043, .025, .98), vj); add(vj, fj, "fur", [jaw] * len(vj), .34 + .22 * nj[:, 2])
     ball(at(0, 1.152, .915), (.016, .072, .005), "mouth", jaw, 10, 5)
     for s in (1, -1):
-        for fwd, long_, r, n_, up in ((1.018, .030, .0052, H, -1), (.985, .012, .0040, H, -1), (.955, .012, .0042, H, -1), (.925, .013, .0046, H, -1), (.992, .022, .0046, jaw, 1), (.965, .011, .0038, jaw, 1), (.935, .012, .0042, jaw, 1)): x = (.017 if up < 0 else .013) * s * (1 + 1.4 * (1.02 - fwd)); z = 1.158 if up < 0 else 1.146; lock([at(x, z, fwd), at(x, z + up * long_ * .5, fwd), at(x, z + up * long_ * .8, fwd - .002)], r, "claw", n_, A3(s, 0, 0), thick=.9, n=4, sides=5)
+        for fwd, long_, r, n_, up in ((1.018, .030, .0052, H, -1), (.985, .012, .0040, H, -1), (.955, .012, .0042, H, -1), (.925, .013, .0046, H, -1), (.992, .022, .0046, jaw, 1), (.965, .011, .0038, jaw, 1), (.935, .012, .0042, jaw, 1)): x = (.0235 if up < 0 else .019) * s * (1 + 1.4 * (1.02 - fwd)); z = 1.158 if up < 0 else 1.146; lock([at(x, z, fwd), at(x, z + up * long_ * .5, fwd), at(x, z + up * long_ * .8, fwd - .002)], r, "claw", n_, A3(s, 0, 0), thick=.9, n=4, sides=5)
     # claws
     for k, s in (("_L", 1), ("_R", -1)):
         for bone_, x, fwd in (("Fingers", .140, .395), ("Toes", .130, -.570)):
-            for i in (-1.5, -.5, .5, 1.5): cx, cf = x * s + i * .0225, fwd + .104 - .008 * abs(i); lock([at(cx, .030, cf - .004), at(cx, .028, cf + .012), at(cx, .010, cf + .024)], .0068, "claw", {bone_ + k: 1}, A3(0, 0, 1), thick=.9, n=5, sides=5)
+            for i in (-1.5, -.5, .5, 1.5): cx, cf = x * s + i * .031, fwd + .124 - .010 * abs(i); lock([at(cx, .030, cf - .004), at(cx, .028, cf + .012), at(cx, .010, cf + .024)], .0095, "claw", {bone_ + k: 1}, A3(0, 0, 1), thick=.9, n=5, sides=5)
     # fur: cheeks, breast, shoulders, elbows, belly, thighs, hocks, back
     for s in (1, -1):
-        for i in range(5): tuft(at(0, 1.200 - .020 * i, .800 - .016 * i), A3(s, .10, -.12 * i), A3(.55 * s, 1, -.55 - .12 * i), .085 + .012 * (i % 2), .024, lift=.42, light=(.44, .32))
+        for i in range(5): tuft(at(0, 1.200 - .020 * i, .800 - .016 * i), A3(s, .10, -.12 * i), A3(.55 * s, 1, -.55 - .12 * i), .115 + .016 * (i % 2), .034, lift=.48, light=(.44, .32))
         for z, fwd, l_, wd in ((1.00, .30, .13, .034), (.94, .37, .13, .034), (.88, .30, .12, .032), (.98, .16, .12, .034), (.90, .16, .11, .032), (.84, .24, .11, .030), (.99, .00, .11, .032), (.92, .02, .10, .030)): tuft(at(.02 * s, z, fwd), A3(s, 0, .1), A3(0, 1, -.45), l_, wd, lift=.12, n=6, light=(.40, .22))
         for z, fwd, l_, wd in ((.96, -.42, .12, .032), (.90, -.52, .13, .034), (.82, -.46, .13, .034), (.76, -.54, .12, .030), (.70, -.42, .11, .028)): tuft(at(.03 * s, z, fwd), A3(s, 0, .05), A3(0, .8, -1), l_, wd, lift=.12, n=6, light=(.40, .22))
         k = "_L" if s > 0 else "_R"
@@ -176,7 +176,7 @@ def build(step_=.0105):
         for i, z in enumerate((.84, .77, .70, .63, .56)): tuft(at(.110 * s, z, -.48), A3(.18 * s, 1, .05), A3(0, .8, -1), .115 - .010 * i, .030 - .002 * i, lift=.36, n=6)
         for i, z in enumerate((.36, .315, .27)): tuft(at(.130 * s, z, -.60), A3(.1 * s, 1, 0), A3(0, .7, -1), .050, .014, lift=.40, n=5)
     for i, (z, fwd) in enumerate(((1.06, .62), (.99, .56), (.92, .50), (.85, .44), (.78, .36))):       # the breast
-        for x in (-1, 0, 1): tuft(at(.02 * x, z, fwd - .04), A3(.62 * x, -1, -.25), A3(.35 * x, -.15 + .10 * i, -1), .125 - .006 * i, .034, "belly" if not x and i else "ash" if not x or i > 2 else "fur", lift=.34, light=(.40, .34))
+        for x in (-1, 0, 1): tuft(at(.02 * x, z, fwd - .04), A3(.62 * x, -1, -.25), A3(.35 * x, -.15 + .10 * i, -1), .155 - .007 * i, .050, "belly" if not x and i else "ash" if not x or i > 2 else "fur", lift=.34, light=(.40, .34))
     for i in range(7): tuft(at(0, .90, .16 - .085 * i), A3(.15 * (-1) ** i, 0, -1), A3(0, 1, -.35), .085 - .004 * i, .026, "belly", lift=.30, n=5, light=(.30, .26))
     # mane: rings of broad soft locks that lie back over the neck one behind the other, and between them thin tongues that curl away as smoke
     neck_ = lambda fwd: at(0, float(np.interp(fwd, [.30, .46, .62, .74], [1.00, 1.045, 1.125, 1.185])), fwd); only = lambda q: soft(torso(q), skull_(q), .045)
@@ -190,23 +190,23 @@ def build(step_=.0105):
         a = math.tau * c / 8; out = A3(math.sin(a), 0, math.cos(a)); side = A3(math.cos(a), 0, -math.sin(a)); pts = []
         for t in (0, .14, .28, .42, .56, .70, .85, 1): q, o = on_skin(neck_(max(.12, fwd - long_ * t)), out, only); pts.append(q + o * (stand * math.sin(math.pi * min(1, .10 + t * .62)) - .018 * (t == 0)) + (o + A3(0, 0, .8 * max(0, math.cos(a)) + .25)) * curl * t ** 2.6 + side * wavy * math.sin(t * 5.2) - A3(0, 0, .05 * max(0, -math.cos(a)) * t))
         lock(pts, wide, colour, lambda u: mane_w(c, u, start), out, thick=.42, n=11, sides=7, light=light, shape=lambda u: min(1, .45 + 2.0 * u) * (1 - max(0, (u - .30) / .70) ** 1.5))
-    for row, (fwd, long_, wide, stand, start, shift) in enumerate(((.44, .27, .062, .034, .6, 0), (.56, .27, .060, .046, .2, .5), (.68, .25, .052, .046, 0, 0))):
+    for row, (fwd, long_, wide, stand, start, shift) in enumerate(((.44, .30, .086, .052, .6, 0), (.56, .30, .082, .062, .2, .5), (.68, .27, .068, .056, 0, 0))):
         for c in range(8):
             x = c + shift; throat = math.cos(math.tau * x / 8) < -.5
             if throat: continue                  # nothing hangs over the pale breast
             strand(x, fwd - .035 * (1 - math.cos(math.tau * x / 8)) / 2, long_ * (1 + .12 * math.sin(c * 2.4 + row)), wide, "fur" if (c + row) % 4 == 1 else "smoke", stand, .040, start, (.44, .30), .024 * (-1) ** c)
     for i in range(18):
         c = (i * 3.236) % 8; high_ = .5 + .5 * math.cos(math.tau * c / 8)
-        if high_ > .25: strand(c, .60 - .16 * ((i * .618) % 1), .30 + .12 * high_, .022 + .006 * (i % 2), "smoke", .054 + .010 * (i % 3), .066 + .030 * high_, .4, (.46, .30), .040 * (-1) ** i)
+        if high_ > .25: strand(c, .60 - .16 * ((i * .618) % 1), .32 + .13 * high_, .030 + .008 * (i % 2), "smoke", .070 + .012 * (i % 3), .066 + .030 * high_, .4, (.46, .30), .040 * (-1) ** i)
     for fwd, start in ((.70, 0), (.60, .2), (.49, .5)): strand(.0 + .10 * (start > 0), fwd, .24, .030, "white", .066, .030, start, (.62, .34), .010)          # the streak goes on over the mane
     # tail: locks round it, longer to the end, where they are smoke
     def tail_w(u): r = min(4.999, max(0, u * 5)); i = int(r); g = r - i; return {f"Tail_{i}": 1 - g, f"Tail_{i + 1}": g}
-    line_ = lambda u: eased([J[f"Tail_{i}"] for i in range(6)] + [J["Tail_5"] * 2 - J["Tail_4"]], 61)[int(round(min(1.2, max(0, u)) / 1.2 * 60))]; fat = lambda u: float(np.interp(u, [0, .2, .4, .6, .8, 1], [.044, .056, .068, .070, .058, .034]))
+    line_ = lambda u: eased([J[f"Tail_{i}"] for i in range(6)] + [J["Tail_5"] * 2 - J["Tail_4"]], 61)[int(round(min(1.2, max(0, u)) / 1.2 * 60))]; fat = lambda u: float(np.interp(u, [0, .2, .4, .6, .8, 1], [.060, .078, .092, .094, .076, .044]))
     for i in range(20):
         u = .04 + .90 * i / 19; a = i * 2.39996; out = A3(math.cos(a), .15, math.sin(a)); smoky = u > .30 or i % 3 == 0; l_ = .24 + .20 * u; p = line_(u) + out * fat(u) * .66; d = line_(min(1.2, u + .12)) - line_(u - .02); d /= np.linalg.norm(d)
         side = np.cross(d, out); side /= np.linalg.norm(side) + 1e-9; wave = .034 * (-1) ** i * (.4 + u)
         pts = [p + d * l_ * q + out * (.034 * math.sin(math.pi * q) + .046 * u * q ** 2) + side * wave * math.sin(q * 6.0) + A3(0, 0, .060 * u * q ** 2.4) for q in (0, .17, .34, .50, .67, .83, 1)]
-        lock(pts, .042 - .010 * u, "smoke" if smoky else "fur", lambda q, u=u, l_=l_: tail_w(u + q * l_ / .55), out, n=13, light=(.44, .30))
+        lock(pts, .054 - .012 * u, "smoke" if smoky else "fur", lambda q, u=u, l_=l_: tail_w(u + q * l_ / .55), out, n=13, light=(.44, .30))
     # the white streak: flames that lie one behind the other from the forehead between the ears along the spine to the tail
     n = 17; deep_ = lambda fwd: float(np.interp(fwd, [-.70, -.30, .10, .40, .62, .75, .95], [.95, .97, .97, 1.0, 1.10, 1.20, 1.18]))
     for i in range(n):

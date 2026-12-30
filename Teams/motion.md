@@ -2,6 +2,70 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Each hero's basic attacks, own wind-up and follow-through (30 December 2026, branch `claude/motion-lively-3`)
+
+- **Held by:** Claude Motion lead 4, worktree `.claude/worktrees/motion-lively-3` (from `claude/motion-lively-2`, `bf1014e1` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`. Status: delivered.
+- **What:** in each `*Moves.cs` a static constructor gives the basic blows their own wind-up (and follow-through) for Lielle, Severine, Isveig, Eva (two swords and spear), Mor, Nashira and Celestia. The pose in which a blow counts is untouched; no reach, time or number changed. `Fighter.cs`: the follow-through pose (`Blow.wide`, Lin's and the critical ones too) is reached after 40 % of the hold, not at its end.
+- **Films, old and new:** `D:/AnimeArt/HeroGacha/work/motion/lively-3-2026-12-30/` (`<hero>.mp4` old left, `<hero>.png` old above). First attack only, facing right, real models.
+- **Honest grade at game distance:** plain for Severine (sword high by her head, blade low after), Eva (swords wide) and Celestia's lean; visible but modest for Isveig and Lielle; small for Mor (arm flung back) and Nashira. The combo cuts a follow-through short at the end of the hold, so wind-ups carry the difference.
+- **Limits found:** Lielle's thrusts cannot be drawn further back (the rapier goes through her side, `blade`); Eva's `Shears` wind-up is left shared (sword 5.9 cm into her with its own).
+- **Checked (simulator):** game and editor code compile; `blade` 50 of 50, `lielle 8`, `strikes` clean; `katana`, `axes`, `spirit`, `posture`, `staff`, `straight` have as many WRONG lines as `claude/motion-lively-2`.
+- **Not checked:** Unity, the phone, a whole fight, facing left by picture, attack 2 by picture, the angel and her spear by picture, critical blows by picture, `coat`; the checks were run before `bf1014e1` was joined (it changes hair and model files), after it only the build and compile.
+- **Not done:** the run that differs plainly. **Next:** that run (`Character.cs`, `RunCheck.cs`), then a Unity film of these attacks.
+
+## Each hero stands and runs in her own way (30 December 2026, branch `claude/motion-lively-2`)
+
+- **Held by:** Claude Motion lead 3, worktree `.claude/worktrees/motion-lively-2` (from `claude/motion-lively`, with `claude/lin-look` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`. Status: finished and stopped on 30 December 2026 (coordinator's order); Motion lead 4 has the next batch, the attack poses included.
+- **Standing** (`Character.cs`): every few seconds Lin throws jabs and a cross, Lielle salutes, Severine shakes her blade clean, Isveig heaves an axe onto her shoulder, Nashira stretches, Eva twirls a blade, Mor tries the bowstring, Celestia lifts her face and hand to the light.
+- **Running** (`Character.cs`): own arms, spring and height. The difference is small beside the standing one: `posture` (RunCheck) holds the lean at 1.5 to 13 degrees (Lin 19) and the hips within .10 leg lengths.
+- **Lin's braid** (`Sway.cs`): the version of `claude/lin-look-2` (`ce88041f`) replaced the one made here. Its braid over the left shoulder (`0fdf39b5`, joined here) looks right in idle and Attack 2; `braid` says 16 WRONG: arms 2 to 4 cm, trunk up to 8.8 cm in attacks facing left, not visible at picture size, not mended.
+- **Films, old and new:** `D:/AnimeArt/HeroGacha/work/motion/lively-2-2026-12-30/`. Stick figures (`run.sh film <file> <job> Stand,Way`); Lin's braid with her model.
+- **Checked (simulator):** game and editor code compile; `coat` with the new Lin clean; `posture`, `blade`, `spirit`, `straight`, `linc`, `chk`, `katana`, `strikes` no worse than before; `staff` 1 WRONG (2 before).
+- **Not checked:** Unity, the phone, a whole fight by picture, weapons in the new gestures by picture (axes, rapier, katana, bow), `axes` check, facing left by picture, Mor and Eva's true forms.
+- **Next:** own key poses for the other heroes' basic attacks (`*Moves.cs`), not started. Judge the gestures in a Unity film first.
+
+## Liveliness and new motion (30 December 2026, branch `claude/motion-lively`)
+
+- **Held by:** Claude Motion lead, worktree `.claude/worktrees/motion-lively` (from `claude/motion-weapons`, with `claude/model-bones` `9d0cd5ce` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`.
+- **Every hero** (`Liveliness.cs`): idle breath, weight from foot to foot and a settling now and then, a rhythm of each one's own (Celestia's very small: robe and staff); blows gathered, thrown from the hips, followed through; a hit rings through the trunk, left and right in turn. Nothing of it is there when a blow counts.
+- **Lin's new key poses** (`LinLively.cs`, `PosesSkills.cs`, `Fighter.cs`): deeper and quicker bounce, hands circling, blows wound up lower and carried through, bigger hit poses, run with more arm and bob. Hit poses of her blows untouched.
+- **390 bones:** coat rows count by depth and a piece stretches 25 % at most (`Cloth.cs`); finer hair bends and holds as the old one did as a whole (`Sway.cs`); the face breathes and a brow stirs (`FaceRig.cs`).
+- **Research:** `Design/MOTION.md`. It is thin: nothing on Tekken itself was found.
+- **Checked (simulator):** old against new, no check has more WRONG; `coat` with the new Lin clean. Lines that were WRONG before still are (`daze` 19, `spirit` 5, `posture` 4, `staff` 4, `katana` 4, `night` 3, `straight` 3, `axes` 1, `blade` 1). Game and editor code compile.
+- **For the owner:** `D:/AnimeArt/HeroGacha/work/motion/lively-2026-12-30/` `lin-old-new.mp4` and `lin-attacks-old-new.png` (old left or above).
+- **Not checked:** Unity (face, twist bones, the look in the game), the phone, a whole fight, the other heroes by picture, facing left by picture.
+- **Honest grade:** the difference shows in wind-ups, follow-through and being hit; idle and run differ only a little at fight size. Not yet "plainly different" everywhere.
+- **Next:** a Unity film; bolder idle and run for Lin; then own key poses for the other heroes (`*Moves.cs`).
+- **Braid over the shoulder** (`claude/lin-look` `20f03b07`, not joined here): `Sway.cs` knows a braid cut to hang in front and keeps it there; before, it went 82 to 98 % of the time behind her, through her body. `braid <lin.bin>` (new check): still up to 8.6 cm into the trunk in a few pictures of Attack 1 and 2 and of one fall, up to 4.3 cm into an arm (the old braid: 4.4). The old braid moves as before. Not seen by picture or in Unity.
+- **Shared files touched:** `Fighter.cs` (one call `Lively`, Lin's two hit poses, her run), `HealerFighter.cs` (the same call). Fight lead's, no rule changed.
+
+## Weapons and the rapier guard (30 December 2026, branch `claude/motion-weapons`)
+
+- **Held by:** Claude Motion lead, `orca c887e0b5-bc56-4ba3-b6c7-2128ac1c0717`, worktree `.claude/worktrees/motion-weapons` (main and `claude/lin-sleeve` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`.
+- **Cause:** the fight stands Eva and the angel .84 m from the enemy (their blows measure the distance of a fist), so the hand arrived and the blade went far past. Lielle's skills came to 1.15 m. In whole fights the same happens to Lielle and Severine when an enemy crowds them.
+- **Mend (no reach, moment or number changed):** `Armslength` (`BladeFighter.cs`): the closer the enemy, the more the elbow is bent and the hips held back. Severine's cut back is out of the parry one picture sooner (her point reached .3 m, now 1.2 m).
+- **Guard:** Lielle stands in a fencer's guard: deeper, wider, the sword arm out, the point at the throat, the free hand raised behind.
+- **Checked (simulator):** `strikes` (new): fists now short of the enemy for all sword heroes; in fights the middle distance from Eva's fist to the enemy's middle is .74 m, was .50. `blade` 50 of 50 (also `CRIT=1`), `spirit` 154 of 154, `lielle 8` clean, `skirt lielle` 16 of 16, `katana` 45 of 48 (as before), `play` clean. `straight` (Nashira) and `posture` have WRONG lines in code this batch does not touch; not compared with `main` today. Game and editor code compile.
+- **Pictures:** `D:/AnimeArt/HeroGacha/work/motion/weapons-2026-12-30/before-after.png`.
+- **Not checked:** Unity, the phone, a film in motion, Severine and the angel by picture.
+- **Bones:** names and drivers agreed with the Model lead (they write the twist and helper part of `Joints.cs` and `FaceRig.cs`; Motion keeps `Sway.cs`, `Cloth.cs`, poses). When Lin's model with more bones is in: retune `Cloth.cs` (rows 1 to 3 pushed by index, stiffness per piece) and `Sway.cs`.
+
+### Handed over by the Model lead, not begun: cloth and hair for Lin's new bones
+
+- **Model:** `claude/model-bones` `9d0cd5ce` (merge it first). Coat `Cloth_Skirt_0..7_0..9` (10 rows, was 4). Braid `Hair_tail_0..15` (was 0..7). Loose strands longer; new `Hair_lock_side{L,R}`, `Hair_lock_nape0..3`, `Hair_lock_temple{L,R}{0,1}`, `Ribbon_tassel`.
+- **To do:** tune `Cloth.cs` and `Sway.cs` (sender: `orca dc51d612-7373-458c-b1a5-0497f605008f`). The kick push near `Cloth.cs` line 233 takes rows 1 to 3 by number, and stiffness works per piece, so with 10 rows it pushes high and hangs soft. No simulator check has run with these chains: run `coat who=lin` first.
+
+### Next batch: liveliness (owner, 30 December: "Some char motion is too simple ... treat this as triple a or fighting game like tekken"), not begun
+
+1. Idle of every hero: a breath and weight shift of her own (now two near-equal poses, `Resting` and `Sunken`), the blade or hands never quite still, the head following.
+2. Attacks: more wind-up in hips and shoulders, a follow-through pose (`Blow.wide`) for every weapon blow that has none, a recovery through a middle pose.
+3. Walk and run of heroes that borrow the common ones; hit reactions that differ by side and height.
+4. Judge all heroes from films in Unity first, then mend the flattest.
+
+## Owner, 30 December 2026, said in the Model lead chat (the coordinator session had ended, so it is written here)
+
+- Verbatim: "Some char motion is too simple. Lack of liviness. Please treat this as triple a or fighting gsme like tekken expect but diff view". No characters named: judge all of them. Not begun; no motion was changed on `claude/lin-sleeve`.
+
 ## Lielle on her new body, the angel's wings (30 December, branch `claude/motion-lielle`)
 
 - **Held by:** Claude Motion lead, worktree `motion-lielle`, under the coordinator `7f390958-ba90-45a5-b8f7-7ea4dad754b5`. Holds Lin's cloth and `claude/model-twins-lielle` (`75df99de`).
