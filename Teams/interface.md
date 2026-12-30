@@ -631,4 +631,6 @@ For the UI writer (keys in `screens.txt`; until then the keys themselves show):
 - Menu (`HudHome.cs`): `Menu/menu-bg`, six ways at the right (Story chosen), signs at the top (shop, world story, news, mail, help, settings), face and name top left (tap: change hero, the hero says a line), banner to the chapters. The standing hero and the two large banners are gone. Nothing on the menu is locked in the game, so no lock is drawn.
 - Mail (`HudTasks.cs`, `Progress.cs`): the daily gift is a letter, one a day, kept 7 days (`Amounts.GiftStays`); claim all; delete removes claimed letters only. The shop sells only; an old save that claimed today's gift gets none for that day.
 - Words: UI writer (`b42e2244`). A patch line is still owed by the writer.
+- Shade and outline (Settings, Display; `Saved.Shade`, `_Soften` in `Toon.shader`): 100, 75, 50, 25 %, PC and phone.
+- Checked in batch mode: simulator `progress` all ok; `pages` 85 of 85 at 2000x923 and 1920x1080; "buttons and menus" had two WRONG: menu places touching (fixed, that part not run again) and the help book entry "Attack and defense stacks" 6 too high (not this batch). Not tried on a phone or in a Windows build. Pictures: `D:/AnimeArt/HeroGacha/work/ui/menu-mail-shade-2026-12-30/`.
 - The Design lead's art is in `Assets/UI/Resources/Menu/` (signs with alpha on). `icon-gift` is not used.
