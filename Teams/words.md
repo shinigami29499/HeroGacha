@@ -19,6 +19,25 @@ mail.left.soon = Under 1 h left
 where.gift = Daily gift by mail
 ```
 
+## Shade and outline setting, and draft patch lines (30 December)
+
+Sent to the Interface lead; not built or seen in Unity.
+
+```
+set.ink = Shade and outline
+set.ink.note = How strong they look on fighters
+set.ink.0 = 100%
+set.ink.1 = 75%
+set.ink.2 = 50%
+set.ink.3 = 25%
+```
+
+Draft patch lines for the version that brings them, under `## Screens`. **Check against the built version, then send to the Release lead.**
+
+- The main menu has a new look.
+- The daily gift now arrives as a letter in your mail, where it is kept for 7 days.
+- Settings: you can now choose how strong the shade and outline on fighters are.
+
 ## Patch lines of 1.36 (sent to the Release lead, 30 December)
 
 ## Heroes
