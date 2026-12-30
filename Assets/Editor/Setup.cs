@@ -69,9 +69,9 @@ public static class Setup
         Debug.Log("Test fight is ready. Press Play.");
     }
 
-    /// <summary>The body of Celestia from Assets/Celeste (Tools/make_celeste.py), with the moves of the fight that is built already. The game finds it by its name (Arena.Of).</summary>
+    /// <summary>The body of the healer from Assets/Healer (Tools/make_healer.py), with the moves of the fight that is built already. The game finds it by its name (Arena.Of).</summary>
     [MenuItem("Game/Build Celestia")]
-    public static void Healer() => Heroine("Assets/Celeste", "Celestia");
+    public static void Healer() => Heroine("Assets/Healer", "Celestia");          // the new healer in her place (owner, 31 December); the prefab keeps its name until the fight renames it
 
     /// <summary>The body of Lielle from Assets/Lielle (Tools/make_lielle.py), with the rapier in her hand; the rest as for Celestia.</summary>
     [MenuItem("Game/Build Lielle")]

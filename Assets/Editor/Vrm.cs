@@ -84,7 +84,7 @@ public static class Vrm
     }
 
     /// <summary>Heroes built by us: their pictures are palettes of plain colours.</summary>
-    const string Hers = "_Red_|_Celeste_|_Lielle_|_Eva_|_Mor_";
+    const string Hers = "_Red_|_Healer_|_Celeste_|_Lielle_|_Eva_|_Mor_";
 
     /// <summary>Very flat look: hair and skin are one colour each, light and folds do not show in them.</summary>
     static void Flat(Material m, string name)
@@ -101,7 +101,7 @@ public static class Vrm
     static void Lent(Material m, string name, Texture picture, bool foe)
     {
         bool Is(string words) => Regex.IsMatch(name, words);
-        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline"), pale = Is("_Celeste_|_Lielle_");
+        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline"), pale = Is("_Healer_|_Celeste_|_Lielle_");
         m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;
         m.SetColor("_Tint", Is("SKIN") ? new Color(.95f, .86f, .82f) : Is("CLOTH") ? Is("_Red_") ? new Color(1.32f, 1.28f, 1.3f) : new Color(1.25f, 1.22f, 1.35f) : Color.white); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
         m.SetColor("_Shade", foe ? new Color(.2f, .2f, .3f) : face ? new Color(.8f, .64f, .7f) : skin && Is("_Red_") ? new Color(.90f, .77f, .71f) : skin ? new Color(.74f, .58f, .66f) : hair ? new Color(.6f, .42f, .55f) : new Color(.55f, .52f, .7f));

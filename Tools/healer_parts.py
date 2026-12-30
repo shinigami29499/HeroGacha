@@ -92,6 +92,7 @@ for i in range(4):
 # the strap from her right hip across to the satchel on her left
 line([skirt(a, z, .040) for a, z in zip(np.linspace(-.95, 1.20, 16), np.linspace(1.045, .880, 16))], .0100, "brown", skirt_way(), sides=5)
 line([around(z, a, .016) for a, z in zip(np.linspace(math.pi + .9, math.pi - .2, 6), np.linspace(1.055, 1.20, 6))], .0080, "brown", trunk, sides=5)
+line([skirt(a, z, .034) for a, z in zip(np.linspace(math.pi - .15, 1.55, 12), np.linspace(1.045, .915, 12))], .0095, "brown", skirt_way(), sides=5)          # behind, down to the satchel
 # satchel and bottle, at her left hip
 BAG = skirt(1.42, .875, .075); OUT = U((math.sin(1.42), -math.cos(1.42), 0)); ACROSS = U((-OUT.y, OUT.x, 0))
 bagw = there(lambda p: on_skirt(1.42, .93), small_skirt)
@@ -193,9 +194,9 @@ TW = 33 if LOW else 57; TR = 9 if LOW else 14
 def tail_low(u): return .590 + .09 * abs(math.sin(u * math.pi * 6)) ** .6 + .50 * step(.62, .18, abs(2 * u - 1))
 def tail_pt(u, v):
     z = 1.205 + (tail_low(u) - 1.205) * v
-    return U(((2 * u - 1) * mix(v, .180, .190, .212, .238, .258), mix(v, .140, .168, .215, .262, .290) - .060 * abs(2 * u - 1) ** 2.2, z))
+    return U(((2 * u - 1) * mix(v, .155, .175, .200, .225, .245), mix(v, .140, .165, .198, .230, .248) - .060 * abs(2 * u - 1) ** 2.2, z))
 def tail_w(p):
-    u = max(0, min(1, p[0] / (2 * max(.19, mix(max(0, min(1, (1.205 - p[2]) / .65)), .180, .190, .212, .238, .258))) + .5)); v = max(0, min(1, (1.205 - p[2]) / .65))
+    u = max(0, min(1, p[0] / (2 * max(.19, mix(max(0, min(1, (1.205 - p[2]) / .65)), .155, .175, .200, .225, .245))) + .5)); v = max(0, min(1, (1.205 - p[2]) / .65))
     c = u * (TC - 1); i = min(TC - 2, int(c)); f = c - i; r = v * TP - .5; j = max(0, min(TP - 1, math.floor(r))); g = min(1, max(0, r - j)); n = min(TP - 1, j + 1); own = step(0, .14, v)
     w = {m: q * (1 - own) for m, q in trunk(p).items()}
     for c_, x in ((i, 1 - f), (i + 1, f)):
@@ -223,7 +224,7 @@ def hood_w(p):
     low = step(1.520, 1.400, p[2]); return best4({"J_Bip_C_Head": 1 - low, "J_Bip_C_Neck": low * .45, "J_Bip_C_UpperChest": low * .55})
 hood_w.region = None
 PH = np.linspace(-2.65, 2.65, 33 if LOW else 57); HR = 12 if LOW else 20
-g_ = [[hood_pt(rim(ph) + (deg(176) - rim(ph)) * t, ph) for ph in PH] for t in np.linspace(0, 1, HR)]
+g_ = [[hood_pt(rim(ph) + (deg(178) - rim(ph)) * t, ph * (1 + (math.pi / 2.65 - 1) * step(.25, .75, t))) for ph in PH] for t in np.linspace(0, 1, HR)]
 first = len(V); slab(g_, .008, "green", hood_w)
 if len(V) > first:
     for i, t in enumerate(np.linspace(0, 1, HR)):
@@ -233,6 +234,19 @@ if len(V) > first:
 line([hood_pt(rim(ph) + .02, ph, .004) for ph in np.linspace(-2.6, 2.6, 30 if LOW else 80)], .0040, "ivory", hood_w)
 line([hood_pt(rim(ph) + .22, ph, .006) for ph in np.linspace(-2.2, 2.2, 30 if LOW else 80)], .0028, "ivory", hood_w)
 loft([[U((math.sin(a) * r, y - math.cos(a) * r * .9, z)) for a in np.linspace(0, math.tau, 24 if LOW else 36, False)] for z, r, y in ((1.372, .108, .052), (1.402, .096, .048), (1.430, .070, .044))], "green", trunk) if False else None
+
+def drape_pt(a, t):
+    top_ = U((math.sin(a) * .100, .048 - math.cos(a) * .100, 1.510))
+    low = cape_pt(a, .46 + .16 * max(0, -math.cos(a)) ** 2, .016)
+    p = top_.lerp(low, t); return p + U((math.sin(a), -math.cos(a), 0)) * .006 * math.sin(math.pi * t)
+AD = np.linspace(1.05, math.tau - 1.05, 29 if LOW else 49)
+g_ = [[drape_pt(a, t) for a in AD] for t in np.linspace(0, 1, 5 if LOW else 8)]
+first = len(V); slab(g_, .006, "green", hood_w)
+if len(V) > first:
+    n_ = len(g_) * len(AD)
+    for i in range(len(g_)):
+        for j, a in enumerate(AD): TONE[first + i * len(AD) + j] = .52 + .18 * math.sin(math.pi * i / (len(g_) - 1)) + .08 * math.cos(a * 11)
+line([drape_pt(a, 1.0) + U((math.sin(a), -math.cos(a), 0)) * .006 for a in AD], .0030, "ivory", hood_w)
 
 # ---------------------------------------------------------------- black hair: a fringe parted a little to her right, long strands at the cheeks, two braids down her front
 def line_(az):

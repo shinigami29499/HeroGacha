@@ -122,7 +122,7 @@ public partial class Sway : MonoBehaviour
             s.bend = bun ? .17f : first.name.Contains("front") ? .10f : first.name.Contains("long") || first.name.Contains("under") ? .15f : .3f; s.drag = 6.5f;
         }
         // Lin's braid: one long thick rope. Loose hair ends in several strands of seven pieces at most.
-        s.rope = first.name == "Hair_tail_0" && n >= 8;
+        s.rope = (first.name == "Hair_tail_0" || first.name.StartsWith("Hair_braid")) && n >= 8;          // Lin's one braid, or the healer's two
         // Down her back it whipped about by itself, even over her head (owner, 30 December 2026: the braid does not move with her): it is damped and held enough to hang while she stands, and trails and swings when she moves.
         if (s.rope) { s.bend = .45f; s.drag = 16; for (int i = 0; i < n; i++) s.hold[i] = Mathf.Max(s.hold[i], 6); }
         if (s.rope) s.fore = Vector3.Dot(s.now[n - 1] - chest.position, transform.forward) > .03f;

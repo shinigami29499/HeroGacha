@@ -72,7 +72,7 @@ def grow():
     single("Lantern", "Staff", STAFF + STAFF_UP * .020, STAFF_UP * .1)          # her light leaves from her hand (Holy.Lantern finds it by name)
 TC, TP = 9, 5                                          # chains of the long ends of the cape, pieces in each
 def tail_at(u, v):
-    s = 2 * u - 1; return Vector((s * mix(v, .180, .190, .212, .238, .258), mix(v, .140, .168, .215, .262, .290) - .060 * abs(s) ** 2.2, 1.205 + (.605 - 1.205) * v))
+    s = 2 * u - 1; return Vector((s * mix(v, .155, .175, .200, .225, .245), mix(v, .140, .165, .198, .230, .248) - .060 * abs(s) ** 2.2, 1.205 + (.605 - 1.205) * v))
 skeleton(grow)
 
 HALF = 0.00                                             # how far her lids are down at rest
