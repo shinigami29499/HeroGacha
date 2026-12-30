@@ -1,5 +1,20 @@
 # Design team (lead note)
 
+**Grade of the captain and Kiln Brute, `claude/model-captain-2` `d9adabd0`: both fail.** Judged in Blender renders only (Model team's pictures, not Unity). Side by side with concept, head and back: `Design/models/highcaptain-grade.jpg`, `kilnbrute-grade.jpg`. A visible flaw blocks the yes. Replaces the two refusals of `4dfb9ba6`.
+
+**Captain: FAIL, close. Quality 7 of 10, likeness to the concept 7 of 10.** He reads as a grown man and a captain, above a soldier and below a hero. Halberd, great shoulder and cape on his left, crescent over the wave: all right, keep. Faults:
+1. Two pairs of eyebrows: a grey pair above a black pair. One pair.
+2. Hair is separate tubes over a flat grey cap, with a skin wedge between them; from above and behind it looks like a comb or claws. Close the mass, fewer and broader swept locks.
+3. Ragged, wavy seams where armour parts cut into each other: bottom of the breastplate, great shoulder, knees. One clean edge each.
+4. A plain white band across both thighs reads as a gap or underwear. Make it armour or dark cloth.
+
+**Kiln Brute: FAIL. Quality 5 of 10, likeness to the concept 5 of 10.** Clearly a demon monster now, with horns, fangs, scales, claws and a great right arm. Faults:
+1. Head: teeth are flat triangles lying over the lips, chin and lip are loose blobs, eyes are thin broken shards, a dark hole sits in the neck beside the jaw. Make one snout with the teeth inside the mouth and two solid glowing eyes.
+2. Scales are equal hexagon coins floating in rows. Make large plates of mixed size that lie on the body, one belly and chest mass as on the concept.
+3. Great arm: a shapeless lump with ring seams. In the game view it hides the legs and reads as a sack or pot. Give it a clear forearm, wrist and knuckled fist.
+4. Stands upright and narrow. Hunch him, much wider shoulders and chest, shorter thicker lower legs.
+5. Painted lines on back, arms and legs are thin black jags that read as cracks or tears. Use soft muscle shade, or orange seams as the design says.
+
 **Now (30 December 2026, Claude Design lead, branch `claude/design-captain`).** The silver mini boss and the demon (Kiln Brute) are drawn: `Design/CAPTAIN-AND-DEMON.md`, pictures in `Design/enemies/`, full size `D:/AnimeArt/HeroGacha/enemies/{captain,brute}/`. Painted on this PC (Animagine); the sheets are drawn by `Design/enemies/*_sheet.py`. Next: the Story lead names the captain; the Model and Fight leads build.
 
 **Lin's new look (`claude/lin-look` 20f03b07, picture `D:/AnimeArt/HeroGacha/work/lin-look/lin-before-after-target.jpg`): not accepted.** Quality 4 of 10, likeness to the card 6 of 10. Better than before: the dark outline, narrower eyes, parted forehead, highlight band in the hair, ears no longer stick out. Keep those. Fix, most visible first:
