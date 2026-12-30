@@ -33,6 +33,7 @@ public partial class Cloth : MonoBehaviour
         public Vector3[] outward, outside; public Vector3 upward;          // a closed skirt: where the outside of each chain is and where up is, seen from the anchor
         public Vector3[] fitted, shown; public float fit;          // shown: what the bones get; fit: how far a fallen robe lies round the legs, 0 to 1
         public bool open;                             // a coat or a cloak: open in front, its last chain is not tied to the first
+        public bool heavy;                            // Lin's long coat: the air takes it when she goes, and it swings on after her
     }
 
     readonly List<Sheet> sheets = new();
@@ -84,15 +85,17 @@ public partial class Cloth : MonoBehaviour
                 trunk.radius = .15f;
                 s.limbs = s.limbs.Append(trunk).Concat(new[] { A(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .06f), A(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, .07f, .08f), A(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .06f), A(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, .07f, .08f) }).ToArray();
             }
+            s.heavy = skirt && s.open && s.chains == 8; if (s.heavy) s.hold = 4;          // only hers has eight chains and is open
             sheets.Add(s); if (cloak) Cape = s.now;
         }
-        before = transform.localToWorldMatrix; who = GetComponent<Fighter>();
+        before = transform.localToWorldMatrix; who = GetComponent<Fighter>(); stood = transform.position;
     }
 
     const float Leaps = 40;                           // degrees her hips turn in one picture when her pose is mirrored in the middle of a turn
     const float RobeFallUp = .86f;                     // about 30 degrees from upright
     const float RobeFitIn = .08f, RobeFitOut = .25f;   // seconds
     Transform middle; Quaternion middleWas;           // her hips, and how they stood in the last picture
+    Vector3 stood, air; float clock;                  // air: what the air does to a heavy coat while she goes, m/s2; it comes and goes, so that the coat swings on when she stops
 
     void LateUpdate()
     {
@@ -102,6 +105,8 @@ public partial class Cloth : MonoBehaviour
         bool flip = Vector3.Dot(before.GetColumn(2), transform.forward) < 0 || Mathf.Abs(Yaw(middle.rotation, middleWas)) > Leaps; middleWas = middle.rotation;
         before = transform.localToWorldMatrix; var up = who ? who.Raised : Vector3.zero; var rise = (up - flown) * Fighter.Flies; flown = up;
         if (hers != null) Drape(carry, flip, dt);
+        var gone = transform.position - stood; stood = transform.position; gone.y = 0; clock += dt;
+        air = flip ? Vector3.zero : Vector3.Lerp(air, Vector3.ClampMagnitude(gone / dt, 6) * -3.6f, 1 - Mathf.Exp(-9 * dt));
         foreach (var s in sheets)
         {
             foreach (var l in s.limbs) { l.from = l.a.position; l.to = l.b.position; }
@@ -120,7 +125,7 @@ public partial class Cloth : MonoBehaviour
             }
             if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);          // before the cloth settles, so the legs have the last word
             if (s.outward != null) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
-            else { Step(s, dt / 2, -transform.forward); Step(s, dt / 2, -transform.forward); }
+            else { var wind = s.heavy ? air : Vector3.zero; Step(s, dt / 2, -transform.forward, wind, clock); Step(s, dt / 2, -transform.forward, wind, clock + dt / 2); }
             s.shown = s.now;
             if (hers != null && s.outward != null)
             {
@@ -182,9 +187,9 @@ public partial class Cloth : MonoBehaviour
         }
     }
 
-    static void Step(Sheet s, float h, Vector3 behind)
+    static void Step(Sheet s, float h, Vector3 behind, Vector3 wind, float time)
     {
-        float keep = Mathf.Exp(-5 * h);
+        float keep = Mathf.Exp((s.heavy ? -3.5f : -5) * h), weight = s.heavy ? 16 : s.weight, gust = wind.magnitude;
         for (int i = 0; i < s.now.Length; i++)
         {
             int row = i % s.rows;
@@ -193,7 +198,9 @@ public partial class Cloth : MonoBehaviour
             if (s.open) speed = Vector3.ClampMagnitude(speed, 2.5f * h);          // a leg that pushes the coat away does not fling it up
             s.last[i] = s.now[i];
             // The hem is nearly free, the upper rows keep more of the cut of the dress.
-            s.now[i] = Vector3.Lerp(s.now[i] + speed + Vector3.down * (s.weight * h * h), s.aim[i], 1 - Mathf.Exp(-s.hold / (row * row) * 2 * h));
+            // The air takes the hem more than the seat, and a wave runs down the cloth while she runs.
+            var pull = Vector3.down * weight + (wind + Vector3.up * (Mathf.Sin(time * 11 - row * 1.6f + i / s.rows * .9f) * gust * .3f)) * (row / (s.rows - 1f));
+            s.now[i] = Vector3.Lerp(s.now[i] + speed + pull * (h * h), s.aim[i], 1 - Mathf.Exp(-s.hold / (row * row) * 2 * h));
         }
         for (int turn = 0; turn < (s.open ? 5 : 3); turn++)
         {

@@ -66,6 +66,14 @@ if EVA:
         it = iter([w for q in ties_ for w in q] * 2); f_ = lambda p: next(it); f_.region = small_skirt; first, k = len(V), len(C); slab(grid, .0050, "dress", f_); n_ = len(AS)
         for i in range(cut_ * (n_ - 1) * 2, (len(grid) - 1) * (n_ - 1) * 2): C[k + i] = "frill"
         for i, l in enumerate(x for q in light for x in q): TONE[first + i] = l; TONE[first + len(grid) * n_ + i] = .10
+        if ANGEL and not over_:                         # her coat stands open in front over the white trousers: a wedge in the shade of the trousers with a trim on both edges
+            def band_(at_, off, colour, light_):
+                zs = np.linspace(SKTOP - .050, RUFFLE + .003, 8 if LOW else 15); turns = [at_(max(0, (SKTOP - .050 - z) / (SKTOP - .050 - RUFFLE))) for z in zs]
+                g = [[cloth_line(a, z, off) for a in q] for q, z in zip(turns, zs)]; it_ = iter([tie(a, z, -2, 2) for q, z in zip(turns, zs) for a in q] * 2); w_ = lambda p: next(it_); w_.region = small_skirt; first_t = len(V); slab(g, .0040, colour, w_)
+                for i in range(len(V) - first_t): TONE[first_t + i] = light_
+            wide_ = lambda d: .030 + .30 * d
+            band_(lambda d: [wide_(d) * x for x in (-1, -.5, 0, .5, 1)], .0135, "legs", .30)
+            for s_ in (1, -1): band_(lambda d, s_=s_: [s_ * (wide_(d) + q) for q in (-.022, .028)], .0165, "silver", .55)
 else:
     SA = np.linspace(0, math.tau, 72 if LOW else 144, False); rows, ways, col, lit = [], [], [], []
     def row(f, light, k=1, colour="dress"): rows.append([f(a) for a in SA]); ways.extend(on_skirt(a, rows[-1][j].z, k) for j, a in enumerate(SA)); col.append(colour); lit.append(light)
@@ -155,13 +163,19 @@ if ANGEL:
     frill([[shell(a, q) for a in BP] for q in HB] + [[shell(a, 1, -.012) for a in BP], [shell(a, 0, -.012) for a in BP]], "silver", there(trunk, "trunk"), 0)
     tone(first, [len(BP)] * (len(HB) + 2), lambda i, u: ((.30, .45, .42, .50, .72, .80, .74, .66, .1, .1)[i] + .30 * math.exp(-((signed(math.tau * u) + .10) / .10) ** 2) - .22 * math.exp(-((signed(math.tau * u) - .16) / .14) ** 2) - .26 * abs(math.sin(math.tau * u)) ** 4) if i < len(HB) else .1)
     for q in (.015, .985): tube([shell(a, q, .003) for a in BP], .0052, "frill", there(trunk, "trunk"), sides=6, closed=True)
-    for s in (1, -1):                                   # three lines like feathers that part from the ridge
-        for i, (q0, q1, a1) in enumerate(((.22, .50, .62), (.40, .70, .74), (.60, .88, .80))): slab([[shell(s * (.10 + (a1 - .10) * t), q0 + (q1 - q0) * t ** .8 + d * .035 * math.sin(math.pi * min(1, .12 + .86 * t)), .0035) for d in (-1, 0, 1)] for t in np.linspace(0, 1, 6 if LOW else 10)], .0026, "frill", there(trunk, "trunk"))
+    tube([shell(a, .36, .003) for a in BP], .0040, "frill", there(trunk, "trunk"), sides=6, closed=True)          # one level seam under the chest, as on her sheet
+    # the black sash: two bands wound round the waist that cross in front
+    for tilt, mid, half, off in ((.014, 1.098, .028, .034), (-.026, 1.078, .022, .041)):
+        frill([[around(mid + tilt * math.sin(a) + half * q, a, off + .003 * (1 - q * q)) for a in BP] for q in (-1, -.5, 0, .5, 1)], "black", there(trunk, "trunk"), 0)
+    for s in (1, -1):
         # shoulder plates like folded feathers, one over the other, over the top of the arm
         k = "L" if s > 0 else "R"; sw = there(lambda p, k=k: {f"J_Bip_{k}_Shoulder": .45, f"Fix_{k}_Deltoid": .55}, bare_arm)
+        def dome(u, v): x = .056 + .100 * u; r = .046 + .024 * math.sqrt(max(0, 1 - (2 * u - 1) ** 2)); a = v * 1.75; return U((s * x, .022 + math.sin(a) * r * 1.05, 1.322 + math.cos(a) * r))          # a round plate under the feathers
+        first = len(V); vs_ = np.linspace(-1, 1, 7 if LOW else 13); us_ = np.linspace(0, 1, 6 if LOW else 11); slab([[dome(u, v) for v in vs_] for u in us_], .0050, "silver", sw)
+        if len(V) > first: [TONE.__setitem__(first + i * len(vs_) + j, .50 + .32 * math.cos(1.75 * v - .3 * s) - .25 * (u > .9)) for i, u in enumerate(us_) for j, v in enumerate(vs_)]
         for i, (turn_, long_, lift) in enumerate(((-.95, .100, .000), (.95, .104, .000), (-.52, .122, .006), (.52, .124, .006), (0, .140, .012))):
             def plate(t, x, turn_=turn_, long_=long_, lift=lift):
-                half = .034 * (min(1, .55 + 1.6 * t)) * (1 - max(0, (t - .55) / .45) ** 2.2) + .0008; a = turn_ * (1 - .25 * t) + x * half / .058; r = .0535 + lift + .004 * (1 - x * x) + .004 * t ** 2; reach_ = .078 + long_ * t; return U((s * reach_, .022 + math.sin(a) * r, float(np.interp(reach_, [.078, .155], [1.318, 1.329])) + math.cos(a) * r - .012 * t * t))
+                half = .046 * (min(1, .55 + 1.6 * t)) * (1 - max(0, (t - .55) / .45) ** 2.2) + .0008; a = turn_ * (1 - .25 * t) + x * half / .066; r = .0615 + lift + .004 * (1 - x * x) + .004 * t ** 2; reach_ = .070 + 1.12 * long_ * t; return U((s * reach_, .022 + math.sin(a) * r, float(np.interp(reach_, [.078, .155], [1.318, 1.329])) + math.cos(a) * r - .012 * t * t))
             first = len(V); xs = (-1, -.5, 0, .5, 1); ts = np.linspace(0, 1, 7 if LOW else 12); slab([[plate(t, x) for x in xs] for t in ts], .0050, "silver", sw)
             if len(V) > first: [TONE.__setitem__(first + a_ * 5 + b_, .40 + .34 * t + (.20 if b_ == 2 else -.16 * abs(x))) for a_, t in enumerate(ts) for b_, x in enumerate(xs)]
         # boots: a plate for the knee with a point, two rims
@@ -187,7 +201,7 @@ if ANGEL:
         both_ = lambda a, b, x: {n: a.get(n, 0) * (1 - x) + b.get(n, 0) * x for n in {**a, **b}}
         arm_ = [mir(wing(t)) for t in np.linspace(0, 4, 17)]; it = iter([w_ for t in np.linspace(0, 4, 17) for w_ in [part(t)] * 8] + [part(0), part(4)]); aw = lambda p: next(it); aw.region = None; loft([[p + a * math.cos(g) * r + b * math.sin(g) * r for g in np.linspace(0, math.tau, 8, False)] for (p, a, b), r in zip(frames(arm_), np.interp(np.linspace(0, 4, 17), [0, .6, 1, 2, 3, 4], [.034, .044, .040, .033, .022, .008]))], "feather", aw, "HAIR")
         back_, n_q = U((0, 1, .05)), len(QUILLS)
-        for i, (t, way, long_, x) in enumerate(QUILLS): feather(mir(wing(t)) + U((0, .004 + .0035 * (i % 2) + .0007 * i, -.004)), mir(way), long_, .052 if t > 2 else .056, back_, held(fan(x)), bend=.07, black=(.30 if i > n_q - 5 else .22 if i > n_q - 8 else 0), base=.52, under=.44)
+        for i, (t, way, long_, x) in enumerate(QUILLS): feather(mir(wing(t)) + U((0, .004 + .0035 * (i % 2) + .0007 * i, -.004)), mir(way), long_, .052 if t > 2 else .056, back_, held(fan(x)), bend=.07, black=(.38 if i > n_q - 8 else .24 if i > n_q - 11 else 0), base=.52, under=.44)
         for face_, d in ((1, .017), (-1, -.013)):       # the two shorter rows, on the back and on the front of the wing
             for i in range(13 if LOW else 17):
                 t = .25 + 3.55 * i / (12 if LOW else 16); near_ = min(QUILLS, key=lambda q: abs(q[0] - t)); feather(mir(wing(t)) + U((0, d + .0016 * (i % 2) * face_, .004)), mir(near_[1]), near_[2] * (.50 if t < 3 else .42), .052, back_ * face_, held(both_(part(t), fan(near_[3]), .55)), bend=.05, base=.50, rows_=6 if LOW else 8, under=.42)

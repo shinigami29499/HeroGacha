@@ -1,0 +1,3 @@
+N00_Wolf_CLOTH=palette.png
+N00_Wolf_HAIR=palette.png
+N00_Wolf_EYE=palette.png

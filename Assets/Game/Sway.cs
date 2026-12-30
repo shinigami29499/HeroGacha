@@ -25,6 +25,7 @@ public partial class Sway : MonoBehaviour
         public float bend, drag, beat;                // bend: most a piece may turn away, radians
         public bool tail;                             // a long one that hangs; the others are cut in shape and only swing
         public float[] round;                         // short ones: distance from the middle of the head in the cut, they never sink into it
+        public bool rope; public Vector3 top; public bool seen;          // a thick braid: heavy, it goes mostly with its root; top: where that was in the last picture
         public int depth, first;                      // how many strands it hangs from; where its pieces lie in the lists of the job
     }
 
@@ -116,6 +117,9 @@ public partial class Sway : MonoBehaviour
             for (int i = 0; i < n; i++) s.hold[i] = bun ? 20 : Mathf.Lerp(17, 6, (i + .5f) / n);
             s.bend = bun ? .17f : first.name.Contains("front") ? .10f : first.name.Contains("long") || first.name.Contains("under") ? .15f : .3f; s.drag = 6.5f;
         }
+        // Lin's braid: one long thick rope. Loose hair ends in several strands of seven pieces at most.
+        s.rope = first.name == "Hair_tail_0" && n >= 8;
+        if (s.rope) { s.bend = .45f; s.drag = 6; }
         strands.Add(s);
         foreach (var b in beside) Grow(b);
     }
@@ -158,7 +162,7 @@ public partial class Sway : MonoBehaviour
         {
             for (end = k; end < strands.Count && strands[end].depth == strands[k].depth; end++)
             {
-                var s = strands[end]; var l = locks[end]; l.top = s.bone[0].position; l.holder = s.bone[0].parent.rotation; locks[end] = l;
+                var s = strands[end]; var l = locks[end]; l.top = s.bone[0].position; l.rope = s.rope ? 1 : 0; l.gone = s.seen ? l.top - (float3)s.top : float3.zero; s.top = s.bone[0].position; s.seen = true; l.holder = s.bone[0].parent.rotation; locks[end] = l;
                 for (int i = 0; i < s.bone.Length; i++) { now[s.first + i] = s.now[i]; last[s.first + i] = s.last[i]; }
             }
             job.from = k; job.to = end; job.Run();
@@ -171,7 +175,7 @@ public partial class Sway : MonoBehaviour
     }
 
     struct Piece { public quaternion rest; public float3 axis; public float length, hold, round; }
-    struct Lock { public int first, count, tail; public float bend, drag, beat; public float3 top; public quaternion holder; }
+    struct Lock { public int first, count, tail, rope; public float bend, drag, beat; public float3 top, gone; public quaternion holder; }
 
     [BurstCompile(CompileSynchronously = true)]
     struct Mane : IJob
@@ -190,6 +194,8 @@ public partial class Sway : MonoBehaviour
                 float with = math.saturate(tail ? along : math.max(along, .84f));
                 for (int j = s.first; j < end; j++)
                 {
+                    // The braid goes with most of every move of her head, down as well as along, or it is left standing over it. In a turn it goes with her, as all hair does.
+                    if (s.rope != 0 && along < 1) { now[j] += s.gone * .8f; last[j] += s.gone * .8f; continue; }
                     now[j] = math.lerp(now[j], math.transform(carry, now[j]), with);
                     last[j] = math.lerp(last[j], math.transform(carry, last[j]), with);
                 }
@@ -205,8 +211,8 @@ public partial class Sway : MonoBehaviour
                         var p = now[j];
                         // A breath of wind that runs down the strand.
                         float wind = math.sin(time * 2.1f - i * .55f + s.beat) * .9f;
-                        var air = tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
-                        var next = p + Clamped(p - last[j], .12f) * keep + air * (h * h);
+                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * ((1f + wind * .4f + rush * .45f) * still) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
+                        var next = p + Clamped(p - last[j], s.rope != 0 ? .045f : .12f) * keep + air * (h * h);
                         // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
                         var free = next;
                         next = math.lerp(next, root + want * piece.length, math.saturate(1 - math.exp(-piece.hold * (1 - .95f * loose) * h)));
@@ -229,7 +235,7 @@ public partial class Sway : MonoBehaviour
                             off = next - crown;
                             var stop = float3.zero;
                             if (off.y > -.45f) stop -= ahead * math.max(0, math.dot(off, ahead) + .06f);
-                            stop.y -= math.max(0, off.y - .1f);
+                            stop.y -= math.max(0, off.y - (s.rope != 0 ? .05f : .1f));
                             stop *= offFace; next += stop; free += stop;
                             off = next - (low + spine * up);
                             if (math.lengthsq(off) < .0169f) next += Unit(off) * (.13f - math.length(off));

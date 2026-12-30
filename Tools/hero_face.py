@@ -149,6 +149,17 @@ def card_face(**way):
         for q, p in zip(k.data, mid + (move(grown(k), eye, lines) - mid) * small): q.co = back @ Vector(p)
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
     print("CARD FACE shaped, %d corners" % len(face.data.vertices))
+def close_needles():
+    """Where round_chin() cut the cheek, a needle-thin triangle stood out of the skin and drew a dark mark beside her mouth. Its middle corner is joined with the nearer end, in every expression, and the triangle is gone. The list JAW_AHEAD counts the old corners, so it goes too: show_form.py then draws the jaw only as it is."""
+    import bmesh
+    me = face.data; m = face.matrix_world; at = [m @ q.co for q in me.shape_keys.key_blocks[0].data]; middle = float(np.mean([v.z for v in at])); join = {}
+    for p in me.polygons:
+        q = list(p.vertices)
+        if len(q) != 3 or "_Face_00_SKIN" not in me.materials[p.material_index].name: continue
+        c = sum((at[i] for i in q), Vector()) / 3; k = max(range(3), key=lambda k: (at[q[k]] - at[q[k - 1]]).length); a_, b_, tip = q[k - 1], q[k], q[(k + 1) % 3]; d = at[b_] - at[a_]; off = (at[tip] - at[a_]).cross(d).length / d.length
+        if off > .06 * d.length or d.length < .002 or c.y > -.04 or abs(c.x) < .02 or c.z > middle + .02: continue
+        join[tip] = min((a_, b_), key=lambda i: (at[i] - at[tip]).length)
+    b = bmesh.new(); b.from_mesh(me); b.verts.ensure_lookup_table(); bmesh.ops.weld_verts(b, targetmap={b.verts[i]: b.verts[j] for i, j in join.items() if j not in join}); b.to_mesh(me); b.free(); me.update(); globals().pop("JAW_AHEAD", None); print("NEEDLES joined:", len(join), "corners now", len(me.vertices))
 def ears_back():
     """The lobes of the ears ended where the jaw begins and made a step at the cheeks (Design lead). They lie on the line of the face now, under the hair, in every expression."""
     of = lambda part: {i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}; m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; k0 = [m @ q.co for q in keys[0].data]
