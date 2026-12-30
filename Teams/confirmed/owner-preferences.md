@@ -57,6 +57,8 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 ## Sessions
 
+- **New leads start and finished ones are archived without asking** (owner, 30 December 2026: "set rule for new lead to auto pop and old lead archived without asking me"). When there is a job, the coordinator starts its lead. When a lead has reported its batch done, and its work is committed and pushed and nothing of its own is still running, the coordinator archives it. Where the app itself shows a card in place of starting (a turn begun by another session's message), that card is all the owner is asked.
+
 - **How the coordinator runs the work** (owner, 29 December 2026, "yes" to the coordinator's four changes; they stand over WORKING.md where the two differ):
   1. See work before starting more: finished work is tested and released before new wishes go to the leads.
   2. Fewer leads: Fight, Motion with Model, Design and Release stand; VFX, Sound, Interface, UI writer and Story are started only when there is a job.
