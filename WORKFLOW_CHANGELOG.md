@@ -7,6 +7,17 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 7.0 · 2026-12-30 · A release ends its leads
+
+A major number: leads are no longer kept into the next release.
+
+- **Before:** leads stayed until retired or idle for long.
+- **After:** after every release the next release's plans go into `STATE.md`, the leads of that phase are archived without asking, and temporary files are cleared.
+- **Why:** the owner: "when a release is done all lead of that phase then archived. don't ask".
+- **Read:** `WORKING.md`, "After a release".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
 ### 6.2 · 2026-12-30 · One worker for each lead on the small plan
 
 - **Before:** on the smallest plan, one worker at a time over all teams.
