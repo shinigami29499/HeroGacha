@@ -95,6 +95,6 @@ public partial class Hero
     {
         if (casting || unhurt > 0 || Piercing) return false; Unrush(); evade = ward = -1; roll = 0; veil = 0; Safe = false; if (Guarding) { guard = -1; Barrier = 0; }
         float loss = maxHealth * share * (Sheltered ? 1 - Celeste.SanctuaryStacks * StackWorth / 100f : 1);
-        Take(by, new Fighter.Strike { name = "crush", damage = loss / Mathf.Max(.01f, Open * Versus(by) * by.Dealt), force = 9, heavy = true, freeze = .16f, push = 5, weight = 3 }, Drawn + Vector3.up * .8f); return true;
+        Take(by, new Fighter.Strike { name = "crush", damage = loss / Mathf.Max(.01f, Open * Study(by) * by.Dealt), force = 9, heavy = true, freeze = .16f, push = 5, weight = 3 }, Drawn + Vector3.up * .8f); return true;
     }
 }

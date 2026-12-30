@@ -119,7 +119,7 @@ public static partial class Playground
                 break;
             case Job.Healer:
                 Skill(0, Third); Skill(1, Sanctuary); Skill(2, Vow); Skill(3, Return);
-                Tab("Actions"); Move("Holy shot", () => Blows(1)); if (Celeste.Staff) Move("Staff push", Push); Move("Heal an ally", Grace); Move("Cleanse", Cleanse); Move(kit.Own.name, Gentle); if (Celeste.Staff) Move("Walk", Walk);          // both speak of the staff, which only her own body has
+                Tab("Actions"); Move("Bottle shot", () => Blows(1)); Move("Shove", Push); Move("Heal an ally", Grace); Move("Cleanse", Cleanse); Move(kit.Own.name, Gentle); Move("Walk", Walk);
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;
@@ -143,6 +143,18 @@ public static partial class Playground
                 break;
             case Job.Knight:          // not offered before she has her own body
                 Skill(0, () => Struck(Hero.Fate.Block)); Skill(1, () => Now(h => h.AskStance())); Skill(2, () => Now(h => { for (int i = 0; i < Hero.ResolveMost; i++) h.Fend(Near(h)); h.Drill(1); })); Skill(3, Ultimate);
+                Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));
+                Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
+                Poses();
+                break;
+            case Job.Guard:
+                Skill(0, () => Blows(3)); Skill(1, () => Now(h => h.AskStand())); Skill(2, () => Now(h => Hero.Team[1].Leave(Hero.OathLow * .5f))); Skill(3, Ultimate);
+                Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));
+                Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
+                Poses();
+                break;
+            case Job.Wanderer:
+                Skill(0, () => Blows(3)); Skill(1, () => Now(h => h.AskDraw())); Skill(2, () => Blows(3, true)); Skill(3, Ultimate);
                 Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();

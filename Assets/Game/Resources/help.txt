@@ -165,18 +165,6 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 - In column 3 it fills [n:@colback%] faster.
 ! Nothing special
 
-## Element | again
-+ Used for: damage
-= Fire beats ice, ice beats water, water beats fire.
-= Light beats dark, dark beats spirit, spirit beats light.
-= Strong: [n:+@elementedge%] damage. Weak: [n:-@elementedge%].
-= It works for heroes and enemies alike.
-= It counts for hits, [burn:burn] and [bleed:bleed].
-= Healing and barriers have no element.
-= In the endless fight, each round has one element.
-- Nothing special
-! Before a story fight, change your team to heroes who are strong there.
-
 # actions Actions
 & Use, Wait | Stopped by
 ## Basic attack | fist

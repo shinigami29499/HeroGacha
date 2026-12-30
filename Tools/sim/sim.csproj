@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><NoWarn>CS0169;CS0649;CS0108;CS0114;CS0660;CS0661;CS8632;CS0414</NoWarn><Src>$(MSBuildThisFileDirectory)../../Assets/Game</Src><Out>$(MSBuildThisFileDirectory)../../Logs/sim</Out><BaseIntermediateOutputPath>$(Out)/obj/</BaseIntermediateOutputPath><EnableDefaultCompileItems>false</EnableDefaultCompileItems><ServerGarbageCollection>false</ServerGarbageCollection></PropertyGroup>
 <ItemGroup>
 <!-- One file a line, in ABC order: two branches that add files then merge by themselves. -->
-<Compile Include="$(Out)/HealerClothD.cs"/>
 <Compile Include="$(Out)/PlainClothD.cs"/>
 <Compile Include="$(Out)/PosesD.cs"/>
 <Compile Include="$(Out)/SwayD.cs"/>
@@ -34,7 +33,6 @@
 <Compile Include="$(Src)/DodgeCheck.cs"/>
 <Compile Include="$(Src)/DomeCheck.cs"/>
 <Compile Include="$(Src)/Dropped.cs"/>
-<Compile Include="$(Src)/Elements.cs"/>
 <Compile Include="$(Src)/Entrance.cs"/>
 <Compile Include="$(Src)/EvamorMoves.cs"/>
 <Compile Include="$(Src)/Fighter.cs"/>
@@ -48,13 +46,12 @@
 <Compile Include="$(Src)/FrostFighter.cs"/>
 <Compile Include="$(Src)/Gait.cs"/>
 <Compile Include="$(Src)/GroundCheck.cs"/>
-<Compile Include="$(Src)/HealerBody.cs"/>
-<Compile Include="$(Src)/HealerFighter.cs"/>
-<Compile Include="$(Src)/HealerMoves.cs"/>
 <Compile Include="$(Src)/Hero.cs"/>
 <Compile Include="$(Src)/HeroAim.cs"/>
 <Compile Include="$(Src)/HeroAreas.cs"/>
 <Compile Include="$(Src)/HeroBlade.cs"/>
+<Compile Include="$(Src)/HeroOath.cs"/>
+<Compile Include="$(Src)/HeroGourd.cs"/>
 <Compile Include="$(Src)/HeroCounter.cs"/>
 <Compile Include="$(Src)/HeroDodge.cs"/>
 <Compile Include="$(Src)/HeroForms.cs"/>
@@ -68,6 +65,7 @@
 <Compile Include="$(Src)/HeroRush.cs"/>
 <Compile Include="$(Src)/HeroTwins.cs"/>
 <Compile Include="$(Src)/Hits.cs"/>
+<Compile Include="$(Out)/HealerClothD.cs"/>
 <Compile Include="$(Src)/HolyArt.cs"/>
 <Compile Include="$(Src)/HolyCheck.cs"/>
 <Compile Include="$(Src)/HolyFighter.cs"/>
@@ -142,7 +140,6 @@
 <Compile Include="DashM.cs"/>
 <Compile Include="Dig.cs"/>
 <Compile Include="Draw.cs"/>
-<Compile Include="Elements.cs"/>
 <Compile Include="Fate.cs"/>
 <Compile Include="Feel.cs"/>
 <Compile Include="Film.cs"/>
@@ -169,6 +166,8 @@
 <Compile Include="Moves.cs"/>
 <Compile Include="Mud.cs"/>
 <Compile Include="Night.cs"/>
+<Compile Include="Oath.cs"/>
+<Compile Include="Gourd.cs"/>
 <Compile Include="Parry.cs"/>
 <Compile Include="Places.cs"/>
 <Compile Include="Play.cs"/>
@@ -178,10 +177,8 @@
 <Compile Include="Sister.cs"/>
 <Compile Include="Strikes.cs"/>
 <Compile Include="Skirt.cs"/>
-<Compile Include="Sleeve.cs"/>
 <Compile Include="Spent.cs"/>
 <Compile Include="Stacks.cs"/>
-<Compile Include="Staff.cs"/>
 <Compile Include="Stars.cs"/>
 <Compile Include="Store.cs"/>
 <Compile Include="Straight.cs"/>

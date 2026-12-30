@@ -76,6 +76,10 @@ The owner's second design replaces these skills (29 December 2026, evening). The
 | Eva alone | Skill, draws the enemies | Come and Try |
 | Eva alone | Ultimate | Sheltering Night |
 
+## The healer: Tansy, the assassin: Suyin, and Reinhart
+
+Chosen by the story lead, 31 December 2026; the owner reviews them in the game. **Tansy** (TAN-zee) is a bitter yellow herb that comes up wherever it likes; title The Mending Hand. **Suyin** (soo-YIN) was the fight lead's working name and fits her, so she keeps it; title The Last Cup. **Reinhart** is the owner's own name; title The Sworn Shield. No trademark search for any of them.
+
 ## The warrior of the ice: Isveig
 
 Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Say it EES-vay. Made after the old northern *ís*, ice, and the ending of names such as Solveig, which is often read as strength. **Title:** The Waking Frost.

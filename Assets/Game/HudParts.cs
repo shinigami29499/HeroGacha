@@ -59,6 +59,18 @@ public partial class Hud
     static Slab Draw(RectTransform r, Pic p, Color c) => Draw(r, p.from, p.part, c);
     Slab Flat(RectTransform r, Color c) => Draw(r, icons, Cell(""), c);
     /// <summary>A sign by its name, from the sheet of the fight or, if it is not there, from that of the menus.</summary>
+    /// <summary>The colours a hero is shown in: tone on dark ground, strip for edges and plates. Their theme, no rule of the fight.</summary>
+    static (Color tone, Color strip) Theme(Kit k) => k.second == Kit.Second.Spirit ? (new(.86f, .82f, 1), new(.56f, .50f, .74f)) : k.job switch
+    {
+        Job.Knight => (new(1, .90f, .66f), new(.96f, .76f, .34f)),
+        Job.Healer => (new(.86f, .95f, .66f), new(.46f, .66f, .22f)),
+        Job.Assassin => (new(.62f, .84f, 1), new(.20f, .52f, .86f)),
+        Job.Mage => (new(.95f, .66f, .84f), new(.50f, .20f, .42f)),
+        Job.Wanderer => (new(.86f, .94f, .82f), new(.30f, .50f, .36f)),
+        Job.Guard => (new(1, .74f, .66f), new(.80f, .24f, .18f)),
+        Job.Frost => (new(.76f, .97f, .98f), new(.24f, .66f, .70f)),
+        _ => (Gold, Fire),
+    };
     Slab Sign(RectTransform r, string name, Color c) => Array.IndexOf(MenuSigns, name) >= 0 && Array.IndexOf(Names, name) < 0 ? MenuSign(r, name, c) : Draw(r, icons, Cell(name), c);
     Figure Number(RectTransform r, string text, Color c, float side = 0) { var f = r.gameObject.AddComponent<Figure>(); f.picture = icons; f.side = side; f.color = c; f.raycastTarget = false; f.Text = text; return f; }
     /// <summary>Letters. dark: they stand over the fight and get a soft shadow.</summary>
@@ -124,8 +136,8 @@ public partial class Hud
     static readonly (Color, Color) Healthy = (new(.55f, .98f, .50f), new(.24f, .76f, .36f)), Manaful = (new(.56f, .85f, 1), new(.24f, .56f, .96f)), Hostile = (new(1, .27f, .32f), new(.70f, .06f, .16f));
     static Slab Shaded(Slab s, (Color, Color) tone) { s.color = tone.Item1; return s.Foot(tone.Item2); }
     /// <summary>The colours of a hero's pages: 0 red, 1 blue, 2 gold (Blocks_, Dusks).</summary>
-    static int Own(string hero) => hero == "Celestia" ? 2 : hero == "Lielle" ? 1 : hero is "Evamor" or "Eva" or "Mor" ? 3 : 0;
-    static readonly (Color, Color)[] Dusks = { (new(.56f, .17f, .15f), new(.085f, .035f, .05f)), (new(.17f, .33f, .52f), new(.035f, .05f, .085f)), (new(.60f, .44f, .19f), new(.085f, .06f, .045f)), (new(.36f, .32f, .48f), new(.06f, .05f, .085f)) };
+    static int Own(string hero) => hero == "Tansy" ? 2 : hero == "Lielle" ? 1 : hero is "Evamor" or "Eva" or "Mor" ? 3 : 0;
+    static readonly (Color, Color)[] Dusks = { (new(.56f, .17f, .15f), new(.085f, .035f, .05f)), (new(.17f, .33f, .52f), new(.035f, .05f, .085f)), (new(.34f, .46f, .20f), new(.05f, .075f, .04f)), (new(.36f, .32f, .48f), new(.06f, .05f, .085f)) };
     /// <summary>The ground of a page that belongs to a hero: her colour behind her, dark where the words and tiles stand. One layer, no picture.</summary>
     Slab Dusk(RectTransform page, string hero) { var (tone, dark) = Dusks[Own(hero)]; var g = Flat(Whole(page, "Ground"), tone).Far(dark).Ramp(.12f, .86f); g.raycastTarget = true; return g; }          // no specks here: on these pages they looked like dirt
 
