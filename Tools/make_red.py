@@ -55,22 +55,23 @@ STRANDS = ((((-9, 1.704), (-34, 1.692), (-60, 1.650), (-76, 1.580), (-78, 1.490)
            (((-6, 1.706), (7, 1.690), (17, 1.668), (26, 1.646), (33, 1.624)), .021, .0070, .05, -1), (((-6, 1.706), (12, 1.692), (29, 1.666), (41, 1.638), (49, 1.606)), .025, .0115, 0, -1),
            (((-6, 1.706), (18, 1.694), (38, 1.660), (51, 1.612), (57, 1.556)), .027, .0105, .05, -1), (((-6, 1.706), (24, 1.694), (50, 1.654), (65, 1.592), (69, 1.512)), .029, .0155, 0, -1), (((-5, 1.704), (30, 1.692), (60, 1.650), (77, 1.578), (80, 1.486)), .031, .0200, .02, -1))
 for s, k in ((1, "L"), (-1, "R")):
-    # long loose strands in front of the ears down to the collarbone, a second one behind them, soft wisps that fall and do not stand off
-    LOOSE += [(f"Hair_lock_long{k}", 7, [skull(s * deg(66), deg(46), -.008), skull(s * deg(80), deg(20), .012), Vector((s * .137, -.022, 1.550)), Vector((s * .130, -.036, 1.480)), Vector((s * .104, -.062, 1.410)), Vector((s * .118, -.092, 1.350)), Vector((s * .088, -.118, 1.285))], .050, "hair"),
-              (f"Hair_lock_under{k}", 5, [skull(s * deg(82), deg(38), -.008), skull(s * deg(90), deg(10), .010), Vector((s * .138, .016, 1.530)), Vector((s * .148, .004, 1.455)), Vector((s * .126, -.012, 1.395)), Vector((s * .146, -.030, 1.335))], .034, "deep"),
-              (f"Hair_lock_flick{k}", 4, [skull(s * deg(74), deg(42), -.008), skull(s * deg(86), deg(16), .014), Vector((s * .146, .000, 1.545)), Vector((s * .148, -.014, 1.490)), Vector((s * .172, -.020, 1.440))], 0, "hair"),
-              (f"Hair_lock_back{k}", 4, [skull(s * deg(112), deg(30), -.008), skull(s * deg(118), deg(2), .010), Vector((s * .124, .080, 1.490)), Vector((s * .138, .076, 1.430)), Vector((s * .124, .078, 1.360))], .030, "hair")]
+    # The hair of her card has volume and ends that sweep, not two straight curtains (Design lead, 30 December 2026): the locks in front of and behind the ears swell out, turn in and flip out again, each to its own length.
+    LOOSE += [(f"Hair_lock_long{k}", 7, [skull(s * deg(64), deg(48), -.008), skull(s * deg(78), deg(22), .022), Vector((s * .156, -.034, 1.555)), Vector((s * .156, -.050, 1.488)), Vector((s * .134, -.072, 1.428)), Vector((s * .130, -.094, 1.375)), Vector((s * (.150 if s > 0 else .140), -.102, 1.322 if s > 0 else 1.345))], .060, "hair"),
+              (f"Hair_lock_under{k}", 5, [skull(s * deg(82), deg(38), -.008), skull(s * deg(92), deg(12), .022), Vector((s * .160, .014, 1.530)), Vector((s * .166, .002, 1.465)), Vector((s * .150, -.014, 1.405)), Vector((s * .170, -.034, 1.350))], .056, "deep"),
+              (f"Hair_lock_flick{k}", 4, [skull(s * deg(70), deg(46), -.008), skull(s * deg(88), deg(22), .022), Vector((s * .164, -.006, 1.565)), Vector((s * .174, -.016, 1.515)), Vector((s * .198, -.030, 1.505))], 0, "mid"),
+              (f"Hair_lock_back{k}", 4, [skull(s * deg(112), deg(30), -.008), skull(s * deg(118), deg(2), .022), Vector((s * .150, .086, 1.490)), Vector((s * .140, .084, 1.425)), Vector((s * .164, .074, 1.368))], .052, "hair")]
 # Finer hair (owner, 30 December 2026, more bones): a strand at each side behind the ear, four short ones low in the neck, and the pointed locks of the temples on bones of their own (width 0: red_parts.py makes them).
 for s, k in ((1, "L"), (-1, "R")):
     LOOSE += [(f"Hair_lock_side{k}", 4, [skull(s * deg(98), deg(30), -.008), skull(s * deg(104), deg(4), .012), Vector((s * .140, .046, 1.485)), Vector((s * .128, .040, 1.415)), Vector((s * .142, .026, 1.362))], .024, "deep"),
-              (f"Hair_lock_temple{k}0", 3, [skull(s * deg(50), deg(50), .002), skull(s * deg(68), deg(30), .014), Vector((s * .143, -.052, 1.592)), Vector((s * .166, -.062, 1.566)), Vector((s * .196, -.068, 1.560))], 0, "hair"),
-              (f"Hair_lock_temple{k}1", 3, [skull(s * deg(62), deg(38), .002), skull(s * deg(78), deg(16), .014), Vector((s * .147, -.036, 1.548)), Vector((s * .164, -.046, 1.520)), Vector((s * .184, -.052, 1.508))], 0, "hair")]
+              # the swept locks of her card: out of the parting, wide over the temple, and thrown out again at the ends, no two sides alike
+              (f"Hair_lock_temple{k}0", 3, [skull(deg(PARTING + s * 14), deg(72), .004), skull(s * deg(48), deg(52), .030), skull(s * deg(74), deg(24), .040), Vector((s * .150, -.070, 1.548)), Vector((s * .166, -.084, 1.478)), Vector((s * (.190 if s > 0 else .174), -.090, 1.425 if s > 0 else 1.390))], 0, "hair"),
+              (f"Hair_lock_temple{k}1", 3, [skull(s * deg(40), deg(66), .004), skull(s * deg(80), deg(44), .032), skull(s * deg(98), deg(16), .046), Vector((s * .180, -.004, 1.535)), Vector((s * .188, -.012, 1.470)), Vector((s * (.222 if s > 0 else .204), -.026, 1.425 if s > 0 else 1.400))], 0, "mid")]
 for i, (az, out, low) in enumerate(((128, .104, 1.375), (150, .070, 1.352), (-150, -.070, 1.358), (-128, -.104, 1.368))):
     LOOSE.append((f"Hair_lock_nape{i}", 3, [skull(deg(az), deg(16), -.008), skull(deg(az), deg(-10), .006), Vector((out * 1.04, .100, 1.430)), Vector((out * 1.16, .092, low))], .017, "deep" if i % 2 else "mid"))
 CHAINS = {name: [tuple(q) for q in eased(p)[np.linspace(0, 13, pieces + 1).round().astype(int)]] for name, pieces, p, _, _ in LOOSE}
 
 GATHER = Vector((0, .150, 1.505))                      # low in the neck: here all hair comes together and the braid begins (her card has no bun)
-BRAID_ = [(0, .138, 1.525), (-.045, .108, 1.448), (-.082, .040, 1.392), (-.094, -.062, 1.345), (-.100, -.150, 1.255), (-.086, -.166, 1.168), (-.076, -.150, 1.078), (-.070, -.146, .985), (-.068, -.152, .890)]          # over her right shoulder and down the front (30 December 2026)
+BRAID_ = [(0, .138, 1.525), (-.055, .108, 1.448), (-.104, .040, 1.392), (-.122, -.050, 1.345), (-.132, -.122, 1.268), (-.130, -.146, 1.195), (-.124, -.136, 1.125), (-.120, -.128, 1.060), (-.118, -.130, 1.000)]          # over her right shoulder, beside the chest, to the waist (Design lead, 30 December 2026)
 BRAID = [q for a, b in zip(BRAID_, BRAID_[1:]) for q in (a, tuple((x + y) / 2 for x, y in zip(a, b)))] + [BRAID_[-1]]          # sixteen pieces
 def grow():
     chain("Hair_tail", "J_Bip_C_Head", BRAID)
