@@ -538,7 +538,7 @@ public partial class Fighter : MonoBehaviour
             return t < .5f ? Pose.Mix(tight, b.way, t * 2) : Pose.Mix(b.way, b.hit, t * 2 - 1);
         }
         float over = 1 + .09f * Mathf.Exp(-held * 11) * Mathf.Cos(held * 30), rest = Mathf.InverseLerp(0, Mathf.Min(move.length - move.impact, .6f), clock - move.impact);
-        var out_ = Pose.Mix(b.way ?? b.coil, b.hit, over); if (b.wide != null) out_ = Pose.Mix(out_, b.wide, Mathf.SmoothStep(0, 1, held / strike.hold));          // after the stop it goes on in the way of the turn
+        var out_ = Pose.Mix(b.way ?? b.coil, b.hit, over); if (b.wide != null) out_ = Pose.Mix(out_, b.wide, Mathf.SmoothStep(0, 1, held / strike.hold * 2.5f));          // after the stop it goes on in the way of the turn
         else if (Boxes && b.back == null && b.part is Blow.Part.LeadHand or Blow.Part.RearHand && strike.art == Art.None && !Leaps) out_ = Pose.Mix(out_, Poses.Past(b), Mathf.SmoothStep(0, 1, held / strike.hold));
         float let = held < strike.hold ? 0 : Mathf.SmoothStep(0, 1, rest * 1.15f); thrown = 1 - Mathf.Clamp01(let * 3);
         // A kick is drawn back to the bent knee as soon as it has landed, then the foot goes down; the flying knee comes down on bent legs.

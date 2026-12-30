@@ -74,6 +74,23 @@ public static class IsveigMoves
     };
     static Pose Airs(Pose p, Vector3 lead, Vector3 rear, float heel) { p.leadFoot = lead; p.rearFoot = rear; p.leadFree = p.rearFree = 1; p.leadHeel = heel; p.rearHeel = heel + 14; p.leadKnee = P(1, .3f, .2f); p.rearKnee = P(1, -.1f, .4f); return p; }
 
+    /// <summary>Her own wind-up and follow-through (owner, 30 December 2026): the whole back goes into drawing the heads, and after the blow their weight drags her on round and down before she heaves them back. The hit itself is as before.</summary>
+    static IsveigMoves()
+    {
+        foreach (var b in new[] { Cleaves, Reaps, Falls, Slings })
+        {
+            float side = b.hit.twist >= b.coil.twist ? 1 : -1; var c = b.coil; c.twist -= side * 24; c.turn -= side * 12; c.hip.y -= .07f; c.hip.x -= .05f;
+        }
+        // The heads go where they read from far off: straight up behind her, far out low, and both as high as they reach.
+        { var c = Cleaves.coil; c.chest = -26; c.rear = P(-.30f, .88f, .36f); c.rearAxe = P(-.92f, .20f, .34f).normalized; c.lead = P(.90f, .04f, -.16f); }
+        { var c = Reaps.coil; c.chest = 36; c.hip.y = .58f; c.lead = P(.06f, -.70f, .44f); c.leadAxe = P(-.50f, -.20f, .84f).normalized; c.rear = P(-.10f, .40f, .66f); }
+        { var c = Falls.coil; c.hip.y = 1.0f; c.chest = -42; c.pelvis = -18; c.lead = P(-.14f, .96f, -.26f); c.rear = P(-.34f, .90f, .30f); c.leadAxe = P(-.90f, .20f, -.38f).normalized; c.rearAxe = P(-.94f, .10f, .34f).normalized; c.leadHeel = c.rearHeel = 36; }
+        { var c = Slings.coil; c.chest = -14; c.rear = P(-.90f, .28f, .34f); }
+        Cleaves.wide = But(Cleaves.hit, p => { p.hip = H(.28f, .56f); p.chest = 46; p.twist = -40; p.turn = 8; p.rear = P(.30f, -.72f, -.56f); p.rearElbow = P(.1f, -.4f, 1); p.rearAxe = P(-.30f, -.62f, -.72f).normalized; p.lead = P(-.70f, -.20f, -.46f); p.leadAxe = P(-.90f, .34f, -.30f).normalized; });
+        Reaps.wide = But(Reaps.hit, p => { p.hip = H(.20f, .86f); p.chest = -18; p.twist = 140; p.turn = 108; p.lead = P(.20f, .66f, -.56f); p.leadAxe = P(-.50f, .72f, -.48f).normalized; p.rear = P(-.74f, -.44f, .30f); p.rearHeel = 62; });
+        Falls.wide = But(Falls.hit, p => { p.hip = H(.20f, .40f); p.pelvis = 40; p.chest = 66; p.lead = P(.66f, -.72f, -.22f); p.leadAxe = P(.70f, -.66f, -.28f).normalized; p.rear = P(.62f, -.76f, .22f); p.rearAxe = P(.70f, -.66f, .28f).normalized; });
+    }
+
     /// <summary>The blow of this name in her attacks (Axes1, Axes2 and Vault, Hero.cs and HeroFrost.cs).</summary>
     public static Blow For(string name) => name switch { "hit9" => Cleaves, "hit2" => Reaps, "hit8" => Falls, "hit6" => Slings, "hit3" => Dives, _ => Cleaves };
     /// <summary>The axe flies round on its chain in this blow.</summary>

@@ -42,6 +42,15 @@ public static class NashiraMoves
     static Pose Folds(Pose p) { p.rear = P(.56f, -.42f, .04f); p.rearElbow = P(-.6f, -.7f, .6f); p.rearFingers = P(.85f, .30f, -.35f); p.rearPalm = P(-.3f, .65f, -.65f); return p; }
     static Pose Palms(Pose p) { p.leadFingers = P(.40f, .90f, .15f); p.leadPalm = P(.80f, -.35f, .45f); p.rearFingers = P(.40f, .90f, -.15f); p.rearPalm = P(.80f, -.35f, -.45f); return p; }
 
+    /// <summary>Lazy, and yet large (owner, 30 December 2026): she is wound up further and the arm sails on through, the hips swinging after it.</summary>
+    static NashiraMoves()
+    {
+        Sky.chest -= 12; Sky.hip.x -= .06f; Sky.lead.y += .08f;
+        Far.twist += 26; Far.turn += 12; Far.hip.x -= .06f; Far.chest -= 6;
+        Near.twist -= 22; Near.turn -= 10; Near.hip.x += .08f; Near.hip.y -= .05f; Near.chest += 12;
+        Shoos.coil.twist += 16; Shoos.coil.chest -= 8; Shoos.wide = But(Shoos.hit, p => { p.twist -= 16; p.chest += 8; p.hip.x += .06f; p.lead = P(.86f, .34f, -.30f); });
+    }
+
     /// <summary>By hand, when somebody will not let go of her: she shoos him off with the flat hand, more bored than angry.</summary>
     public static readonly Blow Shoos = new()
     {
