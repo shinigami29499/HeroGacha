@@ -39,7 +39,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 The owner: "start wraping". Leads are stopped; no new release after 1.33. Their branches are pushed.
 
-1. **1.33** was being built when we stopped (see the 1.33 line above). If `origin/main` has no "Version 1.33", a release worker finishes it from those branches.
+1. Small things left in 1.33: "Assassin"/"Twinsoul" overrun their cells; placeholder skill icons and draft skill texts for the new heroes; golden soldiers only in the Playground; the app label still says "Afterquiet" (change it only with saves carried over).
 2. Owner tries the newest version on the phone and Windows self-update, listens to the soundtrack, and looks at Isveig, Severine, Nashira and the new soldiers.
 3. Difficulty of chapters 67, 72, 81, 85, 88, 90, 94 and 98.
 4. A fresh Interface session: end of `Teams/interface.md` (on `claude/gifted-lehmann-df5795`).
@@ -83,7 +83,7 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 - **Usage** (owner, 30 December, going to sleep): "Let all run". No lead is stopped for weekly usage (69% then).
 - **Overnight** (owner: "okay i sleep . just work. do not ask anything more"): ask nothing, choose and go on. Queued: after 1.31, merge and push, tell the leads Unity is free, ship the next versions as batches come READY; first new heroes R1, T1, M1 (Design, then Model, Motion, Fight); soundtrack (`Teams/confirmed/soundtrack.md`, half the Flow credits at most).
 - **1.32 is out** (build 38, `origin/main` `f2efd1b1`, 30 December): balance, 102 chapters, new pages, Flow Music soundtrack, clean-up. Old saves pass, the update downloads. Isveig and Severine not offered yet; no element signs. Not checked: phone, Windows self-update, menu pages with the new chapter list, sounds by ear. Someone who won the old 8 chapters sees new 1-8 as won and goes on at 9.
-- **1.33:** a release worker (coordinator's subagent) is joining soldiers `61126a0c`, hero cards `6e6ba038` + `88fc55e7` (Isveig and Severine turned on), Interface `5a9843e3`, hero sounds `ce8fc039`; VFX `5aa2cc75` and Nashira only if READY before the build. The main folder is on branch `unity-turn` (a Unity turn): leave it, pull `main` there afterwards. Left for a fresh Interface session: end of `Teams/interface.md`.
+- **1.33 is out** (build 39, `origin/main` `4d0e1f26`, 30 December): Isveig, Severine and Nashira playable, element signs, new soldiers, hero sounds, new effects. Old saves pass, the update downloads. Not checked: phone, Windows self-update, balance of guard chapters with the new ranged soldiers.
 - **New bodies:** Isveig, Severine and Nashira, all accepted by the Design lead, in one commit `5de7f1fd` (`claude/great-jepsen-5dbf3f`). Ship these three folders only from it or later; older copies on other branches hold rejected or uncovered versions, and `worktree-agent-a1986594e33fedbe9` is never merged. Not yet opened in Unity; fighters (Fight) and moves (Motion lead 2) to do.
 - **Release checks** (owner, 30 December: "do it"): from the version after 1.31 only three stand before a release: it builds, starts and plays one fight; old saves load; the update downloads. All others run after. House chore changes the rules and scripts.
 - **The coordinator stays until the owner signs off**, however full its chat is (owner, 30 December). Rule changes also go to `E:\Project\agent-workflow` without asking (owner: "plz also update agent work flow as well").
