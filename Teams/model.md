@@ -1,5 +1,15 @@
 # Model team
 
+## 30 December 2026: Lin's look at rest. Branch `claude/lin-look` (from `claude/model-bones`, `claude/design-captain` merged in). Read this first for Lin.
+
+- **Held by:** "Claude - HeroGacha - Model lead 2", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. **Status:** ready, one batch, then stopped. Picture: `Design/models/lin-look.jpg` (before, after, target).
+- **Every hero (shader):** hard-edged shade; a thrown shade found in the depth picture (`Under` in `Toon.shader`: chin on neck, locks, belts, coat; one more depth look, so it stays on the phone level); wider and darker outline that holds to 14 m; darker inner lines, no pink ones; a band of light on the hair (`_Shine` in `Vrm.cs`). `Tools/hero_view.py` draws the same, so Blender pictures match.
+- **Lin:** lids lower and flatter with a heavier lid line (`flat_lids()` in `make_red.py`), darker top of the iris, ears laid back, painted hard shade under the bangs (the soft pink smudges are gone), no spikes at the temples and no lock between the eyes, braid over her right shoulder down the front, stronger arms, larger gold, darker legs with half the wrap turns. Round jaw, neck and small nose unchanged.
+- **Bones:** same names and count. `Hair_tail_*` now runs over the right shoulder to the front: **the Motion lead has to check the braid** in moves (into chest or right arm).
+- **Not checked:** Unity (shader compiled with `Tools/shaders.py` only, the material values need the hero setup to run again), phone speed, the other heroes under the new shade and outline, the braid and coat in motion, other face expressions and blinking with the lower lids.
+- **Still short of the target:** hair is smoother and more even than the big wavy locks; braid lobes look round and plain; the gold on the chest reads as loose curls, not a knot; fingers are no clearer than before; small ragged edges in the thrown shade beside one eye.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead: Lin look" -- sh D:/AnimeArt/HeroGacha/work/lin-look/build.sh old new` (writes `work/lin-look/{old,new}/{out,pics}`); copy `new/out/*` to `Assets/Design/`. After a change in `paint_eyes.py` or `paint_face.py` run them on `Assets/Design` first: the build takes the pictures from there.
+
 ## 30 December 2026: about 400 bones and a finer face. Lin first. Branch `claude/model-bones` (main + `claude/lin-sleeve`). Read this first.
 
 - **Owner:** "the current model is okay but like lack bone, and face not detailed enough"; "match each or at leasst clossely around 400. Try to make the motion best as u can".

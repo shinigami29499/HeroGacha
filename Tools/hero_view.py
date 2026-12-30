@@ -49,17 +49,20 @@ def toon(old, shade, ink=False):
     tex = new("ShaderNodeTexImage"); tex.image = pic; glow = new("ShaderNodeEmission"); out = new("ShaderNodeOutputMaterial"); mul = new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs[0].default_value = 1
     link(tex.outputs[0], mul.inputs[6]); link(mul.outputs[2], glow.inputs[0])
     lin = lambda c: (*[x ** 2.2 for x in c], 1)
-    if ink: mul.inputs[7].default_value = lin((.50, .36, .40)); m.use_backface_culling = True
+    if ink: mul.inputs[7].default_value = lin((.25, .15, .16)); m.use_backface_culling = True
     else:
-        geo = new("ShaderNodeNewGeometry"); dot = new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"; dot.inputs[1].default_value = KEY; ramp = new("ShaderNodeMapRange"); ramp.interpolation_type = "SMOOTHSTEP"; ramp.inputs[1].default_value, ramp.inputs[2].default_value = -.26, .06
+        geo = new("ShaderNodeNewGeometry"); dot = new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"; dot.inputs[1].default_value = KEY; ramp = new("ShaderNodeMapRange"); ramp.interpolation_type = "SMOOTHSTEP"; ramp.inputs[1].default_value, ramp.inputs[2].default_value = .04, .08
         tone = new("ShaderNodeMix"); tone.data_type = "RGBA"; tone.inputs[6].default_value = lin(shade); tone.inputs[7].default_value = (1, 1, 1, 1)
         link(geo.outputs["Normal"], dot.inputs[0]); link(dot.outputs["Value"], ramp.inputs[0]); link(ramp.outputs[0], tone.inputs[0]); link(tone.outputs[2], mul.inputs[7])
+        if old.name.endswith("HAIR"):          # the band of light on the hair (_Shine in Toon.shader)
+            up = new("ShaderNodeSeparateXYZ"); off = new("ShaderNodeMath"); off.operation = "COMPARE"; off.inputs[1].default_value = .55; off.inputs[2].default_value = .06; add = new("ShaderNodeMix"); add.data_type = "RGBA"; add.blend_type = "ADD"; add.inputs[7].default_value = lin((.45, .40, .36))
+            link(geo.outputs["Normal"], up.inputs[0]); link(up.outputs[2], off.inputs[0]); link(off.outputs[0], add.inputs[0]); link(mul.outputs[2], add.inputs[6]); link(add.outputs[2], glow.inputs[0])
     cut_ = new("ShaderNodeMath"); cut_.operation = "GREATER_THAN"; cut_.inputs[1].default_value = .4; clear = new("ShaderNodeBsdfTransparent"); both_ = new("ShaderNodeMixShader")
     link(tex.outputs[1], cut_.inputs[0]); link(cut_.outputs[0], both_.inputs[0]); link(clear.outputs[0], both_.inputs[1]); link(glow.outputs[0], both_.inputs[2]); link(both_.outputs[0], out.inputs[0])
     return m
 
 SHADES = {"SKIN": (.90, .78, .78), "CLOTH": (.76, .77, .88), "HAIR": (.88, .79, .78)}
-def drawn(one, places, line=.0030):
+def drawn(one, places, line=.0042):
     """A still copy of a part in a pose, with its line. Returns the objects."""
     me = one.data.copy(); got = []
     if me.shape_keys: o = bpy.data.objects.new("tmp", me); o.shape_key_clear(); bpy.data.objects.remove(o)
@@ -70,7 +73,7 @@ def drawn(one, places, line=.0030):
     edge = me.copy(); bm = bmesh.new(); bm.from_mesh(edge)
     if is_face: bmesh.ops.delete(bm, geom=[f for f in bm.faces if "_Face_00_SKIN" not in mats_[f.material_index].name], context="FACES")
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.00005); bm.normal_update()
-    for v in bm.verts: v.co += v.normal * line * (.55 if is_face else 1)
+    for v in bm.verts: v.co += v.normal * line * (.60 if is_face else 1)
     bmesh.ops.reverse_faces(bm, faces=bm.faces); bm.to_mesh(edge); bm.free()
     for i, m in enumerate(mats_): edge.materials[i] = toon(m, (1, 1, 1), True)
     e = bpy.data.objects.new("Line", edge); bpy.context.scene.collection.objects.link(e); got.append(e)
@@ -88,3 +91,36 @@ def shot(path, way, middle, high, ortho=True, away=12):
     if ortho: cam.data.type = "ORTHO"; cam.data.ortho_scale = high
     else: cam.data.type = "PERSP"; cam.data.angle = 2 * math.atan(high / 2 / away)
     sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+    under(path, high, ortho, away)
+
+def under(path, high, ortho, away):
+    """The thrown shadow and the inner line of Toon.shader (Under, Contour), from a second picture of the depth."""
+    sc = bpy.context.scene; seen = [o for o in sc.objects if o.type == "MESH" and not o.hide_render]; kept = {o.name: list(o.data.materials) for o in seen}; made = {}
+    bg = next(n for n in sc.world.node_tree.nodes if n.type == "BACKGROUND"); ground = tuple(bg.inputs[0].default_value)
+    def deep(old):
+        if old.name in made: return made[old.name]
+        m = old.copy(); t = m.node_tree; glow = next(n for n in t.nodes if n.type == "EMISSION"); cam_ = t.nodes.new("ShaderNodeCameraData"); put = t.nodes.new("ShaderNodeCombineColor")
+        sub_ = t.nodes.new("ShaderNodeMath"); sub_.operation = "MULTIPLY_ADD"; sub_.inputs[1].default_value = .25; sub_.inputs[2].default_value = .5 - .25 * away
+        face_ = t.nodes.new("ShaderNodeValue"); face_.outputs[0].default_value = .9 if "_Face_00_SKIN" in old.name else .1 if ("_Face" in old.name or "_Eye" in old.name) else .5
+        t.links.new(cam_.outputs["View Z Depth"], sub_.inputs[0]); t.links.new(sub_.outputs[0], put.inputs[0]); t.links.new(face_.outputs[0], put.inputs[1]); geo_ = t.nodes.new("ShaderNodeNewGeometry"); up_ = t.nodes.new("ShaderNodeSeparateXYZ"); half_ = t.nodes.new("ShaderNodeMath"); half_.operation = "MULTIPLY_ADD"; half_.inputs[1].default_value = .5; half_.inputs[2].default_value = .5; t.links.new(geo_.outputs["Normal"], up_.inputs[0]); t.links.new(up_.outputs[2], half_.inputs[0]); t.links.new(half_.outputs[0], put.inputs[2]); t.links.new(put.outputs[0], glow.inputs[0]); made[old.name] = m; return m
+    for o in seen:
+        for i, m in enumerate(kept[o.name]): o.data.materials[i] = deep(m)
+    bg.inputs[0].default_value = (1, 0, 0, 1); view = sc.view_settings.view_transform; sc.view_settings.view_transform = "Raw"; fmt = sc.render.image_settings
+    was = (fmt.file_format, fmt.color_depth); fmt.file_format = "PNG"; fmt.color_depth = "16"; samples = sc.eevee.taa_render_samples; sc.eevee.taa_render_samples = 1
+    sc.render.filepath = path + ".depth.png"; bpy.ops.render.render(write_still=True)
+    fmt.file_format, fmt.color_depth = was; sc.view_settings.view_transform = view; sc.eevee.taa_render_samples = samples; bg.inputs[0].default_value = ground
+    for o in seen:
+        for i, m in enumerate(kept[o.name]): o.data.materials[i] = m
+    def read(p):
+        im = bpy.data.images.load(p, check_existing=False); im.colorspace_settings.name = "Non-Color"; w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(h, w, 4)
+    col = read(path); d = read(path + ".depth.png"); os.remove(path + ".depth.png")
+    H, W_ = d.shape[:2]; z = (d[..., 0] - .5) * 4 + away; kind = d[..., 1]; skin, ink_ = kind > .7, kind < .3; mine = z < away + 1.5          # rows go from the bottom up
+    px = np.where(skin, .019, .024) * H / (high if ortho else high * z / away); ys, xs = np.mgrid[0:H, 0:W_]
+    gap = z - z[np.clip((ys + px).astype(int), 0, H - 1), np.clip((xs + .45 * px).astype(int), 0, W_ - 1)]
+    shade = mine & ~ink_ & ~(skin & (d[..., 2] < .47)) & (gap > np.where(skin, .012, .018)) & (gap < .22)
+    col[..., :3][shade] *= np.where(skin[shade][:, None], np.array((.86, .72, .76)), np.array((.70, .66, .78)))
+    wide = max(1, round(H / 820)); near = [np.roll(z, k * wide, a) for a, k in ((1, -1), (1, 1), (0, -1), (0, 1))]; dd = [z - n for n in near]; dd = [np.where(q < -.12, 0, q) for q in dd]
+    jump = np.maximum(np.minimum(dd[0] + dd[1], np.maximum(dd[0], dd[1])), np.minimum(dd[2] + dd[3], np.maximum(dd[2], dd[3]))); step_ = np.where(skin, .007, .02)
+    t = np.clip((jump - step_) / (step_ * .6), 0, 1) * mine; k = (t * np.where(skin, .75, .65))[..., None]
+    col[..., :3] = col[..., :3] * (1 - k) + col[..., :3] * np.array((.26, .15, .15)) * k
+    out = bpy.data.images.new("under", W_, H, alpha=True); out.colorspace_settings.name = "sRGB"; out.pixels.foreach_set(col.astype(np.float32).ravel()); out.filepath_raw = path; out.file_format = "PNG"; out.save(); bpy.data.images.remove(out)
