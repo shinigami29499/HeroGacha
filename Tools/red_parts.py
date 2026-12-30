@@ -122,12 +122,12 @@ for s in (1, -1):
 # ---------------------------------------------------------------- the coat below the belt, two flaps of leather on it, tassels at their tips
 def small_coat(p):
     top_, low_ = small_trunk(U((0, 0, COATTOP))).z, small_leg(U((.09, 0, COATHEM))).z; t = (COATTOP - p.z) / (COATTOP - COATHEM); return U((p.x * .96, .012 + (p.y - .012) * .96, top_ + (low_ - top_) * t))
-tie_coat = hang("Skirt", COATU, 3)
+tie_coat = hang("Skirt", COATU, COATROWS)
 def on_coat(u, v, p):
     own = step(.02, .26, v); w = {n: x * (1 - own) for n, x in trunk((p.x, p.y, max(p.z, .90))).items()}
     for n, x in tie_coat(u, (v - .06) / .94).items(): w[n] = w.get(n, 0) + x * own
     return best4(w)
-cloth(coat, np.linspace(0, 1, 9 if LOW else 17), 30 if LOW else 60, .005, on_coat, "red", "red", small_coat, .012, "gold", (0, .01, .75), lambda u, v: .50 + .34 * math.cos(7 * math.tau * (u - .5)) * min(1, v * 1.6) - .16 * max(0, 1 - v * 5),
+cloth(coat, np.linspace(0, 1, 2 * COATROWS - 1 if LOW else 3 * COATROWS - 2), 30 if LOW else 60, .005, on_coat, "red", "red", small_coat, .012, "gold", (0, .01, .75), lambda u, v: .50 + .34 * math.cos(7 * math.tau * (u - .5)) * min(1, v * 1.6) - .16 * max(0, 1 - v * 5),
       under=lambda u, v: .10 + .34 * v + .16 * v * math.cos(7 * math.tau * (u - .5) + math.pi))          # the lining: deep shade under the belt, lighter to the hem, the folds of the outside turned round
 GU, GV = np.linspace(0, 1, 61), np.linspace(-.05, 1.05, 34); GRID = np.array([[tuple(coat(u, max(0, v), .012)) for v in GV] for u in GU])
 def lies_on(p):
@@ -142,7 +142,7 @@ slung(lambda a: .972 - .024 * math.sin(a), .004, .0135, "brown")
 slung(lambda a: .958 + .020 * math.sin(a), .000, .0105, "tan")
 WHOLE = True; at_ = .62; p = around(.958, at_, .040); turn = Matrix.Rotation(at_, 3, "Z"); box(p, (.040, .010, .040), "gold", pelvis, turn); box(p + turn @ Vector((0, -.005, 0)), (.022, .006, .022), "metal", pelvis, turn)
 c = p + turn @ Vector((0, -.006, -.028)); ball(c, (.0085,) * 3, "metal", pelvis, n=8, m=5); ball(c + U((0, 0, -.015)), (.0080, .0080, .0095), "gold", pelvis, n=8, m=5)
-tube([c + U((0, -.002 * i, -.020 - .024 * i)) for i in range(4)], lambda t: .0070 + .0065 * t, "red", pelvis, sides=7); WHOLE = False
+tube(TASSEL, lambda t: .0070 + .0065 * t, "red", along("Ribbon_tassel", TASSEL), sides=7); WHOLE = False
 tube([front(x, z, .004) for x, z in ((-.060, .990), (-.030, .962), (0, .936), (.030, .962), (.060, .990))], .0045, "gold", pelvis, sides=5)          # the point of gold under the belt
 
 # ---------------------------------------------------------------- legs: ellipses measured on the reshaped body
@@ -233,10 +233,10 @@ for name, _, points, wide, colour in LOOSE:
 def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
-# two pointed locks at each temple that swing outwards, as on her card; they hang on the chains of the fringe and need no bones of their own
-for s in (1, -1):
-    for way, wide in (((skull(s * deg(50), deg(50), .002), skull(s * deg(68), deg(30), .014), Vector((s * .143, -.052, 1.592)), Vector((s * .166, -.062, 1.566)), Vector((s * .196, -.068, 1.560))), .021), ((skull(s * deg(62), deg(38), .002), skull(s * deg(78), deg(16), .014), Vector((s * .147, -.036, 1.548)), Vector((s * .164, -.046, 1.520)), Vector((s * .184, -.052, 1.508))), .016)):
-        lock(way, wide, "hair", .30, carried(s * 62), shape=sharp)
+# two pointed locks at each temple that swing outwards, as on her card, each on bones of its own (make_red.py)
+for s, k in ((1, "L"), (-1, "R")):
+    for i, wide in enumerate((.021, .016)):
+        name, pieces, way, _, _ = next(r for r in LOOSE if r[0] == f"Hair_lock_temple{k}{i}"); lock(way, wide, "hair", .30, along(name, CHAINS[name]), shape=sharp)
 # thin strands over the broad ones, no two of one width or length; none ends before an eye (z 1.600, 12 to 42 degrees). Only in the grown body: from the camera of the fight they are thinner than a point of the screen
 if not LOW:
     for az0, az1, tip, wide, up in ((-9, -31, 1.630, .0050, .0065), (-10, -55, 1.560, .0068, .0085), (-12, -70, 1.520, .0055, .0120), (-3, 45, 1.605, .0060, .0075), (-2, 70, 1.530, .0066, .0110)): strand(az0, az1, tip, wide, "hair", carried(az1), top=72, start=-.003, end=.001, bow=up)

@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>Moves her face: anger, shout, pain, joy, blinking. The shapes come with the model (VRoid expressions, kept by Tools/make_red.py).</summary>
-public class Mood : MonoBehaviour
+public partial class Mood : MonoBehaviour
 {
     enum Part { Close, EyeAngry, EyeJoy, EyeSorrow, EyeWide, NoIris, NoLight, BrowAngry, BrowJoy, BrowSorrow, BrowUp, A, I, O, MouthAngry, MouthJoy, MouthSorrow }
     static readonly string[] Names =
@@ -28,6 +28,7 @@ public class Mood : MonoBehaviour
         skin = GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(s => Of(s.sharedMesh, Names[0]) != null);
         if (!skin || !fighter && Own < 0) { enabled = false; return; }
         for (int i = 0; i < Names.Length; i++) shape[i] = Of(skin.sharedMesh, Names[i]) is { } n ? skin.sharedMesh.GetBlendShapeIndex(n) : -1;
+        Face();
     }
 
     // One for each count, not "params": that made a new list for every face of every picture.
@@ -72,5 +73,6 @@ public class Mood : MonoBehaviour
             if (shape[i] < 0 || Mathf.Abs(now[i] - shown[i]) < .004f) continue;
             shown[i] = now[i]; skin.SetBlendShapeWeight(shape[i], now[i] * 100);
         }
+        Features();          // FaceRig.cs
     }
 }

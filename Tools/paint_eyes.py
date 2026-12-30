@@ -4,7 +4,7 @@ import os, sys
 import numpy as np
 from PIL import Image, ImageDraw
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "Assets", "Celeste")
-K = 4
+K, R = 4, 2          # drawn K times as fine, kept R times the size of the source's pictures (owner, 30 December 2026: more detail in the face)
 HUE = {"red": dict(ground=(.34, .14, .04), top=(.52, .27, .05), mid=(.93, .68, .14), low=(1.0, .92, .48), pupil=(.24, .10, .04), lid=(.24, .09, .04), rim=(.30, .11, .05), line=(.09, .03, .04), warm=(.10, .03, .02), crease=(.66, .38, .34), under=(.30, .12, .12), brow=(.34, .06, .07), white=(.72, .64, .70), heavy=1.50, arch=.18, bold=2.5, flick=1, slit=.72, top_cut=81, low_cut=91, under_=4.5),          # Lin: yellow, narrow and stern, as on her card (owner and Design lead, 30 December 2026)
        "celeste": dict(ground=(.42, .22, .50), top=(.50, .28, .60), mid=(.76, .47, .80), low=(1.0, .80, .93), pupil=(.34, .15, .42), lid=(.30, .14, .38), rim=(.38, .18, .44), line=(.27, .16, .18), warm=(.22, .10, .08), crease=(.80, .58, .53), under=(.66, .43, .44), brow=(.66, .49, .38), white=(.86, .79, .86)),
        "lielle": dict(ground=(.16, .36, .60), top=(.17, .39, .66), mid=(.33, .63, .84), low=(.70, .94, .98), pupil=(.08, .23, .47), lid=(.10, .25, .50), rim=(.12, .28, .52), line=(.13, .17, .29), warm=(.10, .12, .16), crease=(.74, .60, .62), under=(.56, .52, .62), brow=(.55, .64, .76), white=(.80, .84, .92)),
@@ -16,32 +16,36 @@ HUE = {"red": dict(ground=(.34, .14, .04), top=(.52, .27, .05), mid=(.93, .68, .
        }[sys.argv[2] if len(sys.argv) > 2 else "celeste"]
 HEAVY, ARCH, BOLD, FLICK, SLIT, TOP_CUT, LOW_CUT, UNDER_, LEAN = 1, 1, 1, 0, 1, 999, 999, 2.2, .42                   # heavier upper lid, flatter and bolder brows, a flick at the outer corner
 globals().update({k.upper(): np.array(v) for k, v in HUE.items()})
-def grid(w, h): return np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
+def grid(w, h): return np.meshgrid((np.arange(w * R) + .5) / R, (np.arange(h * R) + .5) / R)
 def soft(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def save(n, rgb, alpha): Image.fromarray((np.clip(np.dstack([rgb, alpha]), 0, 1) * 255).astype(np.uint8)).save(os.path.join(folder, f"picture{n}.png"))
 def mask(w, h, draw):
-    im = Image.new("L", (w * K, h * K)); draw(ImageDraw.Draw(im)); return np.array(im.resize((w, h), Image.BOX)) / 255.
+    im = Image.new("L", (w * K, h * K)); draw(ImageDraw.Draw(im)); return np.array(im.resize((w * R, h * R), Image.BOX)) / 255.
 def shape(d, pts): d.polygon([(x * K, y * K) for x, y in pts], 255)
 def flip(a): return np.maximum(a, a[:, ::-1])                                          # the right half mirrors the left one
 
 # iris: a circle of radius 118 around (255, 248) and (769, 248); the light comes from the same side in both eyes
-x, y = grid(1024, 512); rgb = np.zeros((512, 1024, 3)) + GROUND; alpha = np.zeros((512, 1024))
+x, y = grid(1024, 512); rgb = np.zeros(x.shape + (3,)) + GROUND; alpha = np.zeros(x.shape)
 for cx in (255, 769):
     dx, dy = x - cx, y - 248; r = np.hypot(dx, dy); t = np.clip((dy + 118) / 236, 0, 1)[..., None]; here = r < 140
     c = np.where(t < .5, TOP + (MID - TOP) * t * 2, MID + (LOW - MID) * (t - .5) * 2)
     def lay(m, colour): return c * (1 - m[..., None]) + np.array(colour) * m[..., None]
     c = lay(.75 * (1 - soft(.80, 1.12, np.hypot(dx / (40 * SLIT), dy / 48))), PUPIL)                       # pupil, soft at its edge
+    turn = np.arctan2(dy, dx); rays = np.maximum(0, np.sin(turn * 23 + 2.1 * np.sin(turn * 7))) ** 3 * soft(34, 62, r) * (1 - soft(82, 100, r))
+    c = lay(.34 * rays * soft(-20, 60, dy), LOW); c = lay(.22 * rays * soft(-30, 40, -dy), PUPIL)                  # fine rays: light below, dark above
+    c = lay(.45 * np.exp(-((np.hypot(dx / SLIT, dy / 1.2) - 50) / 7.) ** 2), RIM)                                  # ring round the pupil
+    c = lay(.55 * np.exp(-((r - 82) / 9.) ** 2) * soft(20, 80, dy), (1, .98, .86))                                 # crescent of light below
     c = lay(.55 * soft(60, 110, -dy + abs(dx) * .15), LID)                                      # shade of the lid
     c = lay(soft(100, 108, r), RIM)                                                             # rim
     c = lay(1 - soft(.92, 1.08, np.hypot((dx + 40) / 35, (dy + 46) / 41)), (1, 1, 1))                       # the large light
     c = lay(1 - soft(.88, 1.12, np.hypot((dx - 42) / 17, (dy - 48) / 19)), (1, .97, 1))                     # the small one across
     rgb[here] = c[here]; alpha = np.where(here, (1 - soft(117, 120, r)) * soft(-TOP_CUT - 2, -TOP_CUT + 2, dy) * (1 - soft(LOW_CUT - 2, LOW_CUT + 2, dy)), alpha)          # TOP_CUT, LOW_CUT: between narrow lids the iris ends there, it is drawn a little before the skin
 save(3, rgb, alpha)
-save(4, np.ones((512, 1024, 3)), np.zeros((512, 1024)))                                # the lights are in the iris
+save(4, np.ones(x.shape + (3,)), np.zeros(x.shape))                                # the lights are in the iris
 
 # eyeball: nearly white, only a narrow soft shade under the upper lid
 edge = 176 + 46 * (np.minimum(abs(x - 250), abs(x - 774)) / 230) ** 2; k = soft(-10, 14, y - edge)[..., None]
-save(7, WHITE * (1 - k) + np.array([.985, .96, .97]) * k, np.ones((512, 1024)))
+save(7, WHITE * (1 - k) + np.array([.985, .96, .97]) * k, np.ones(x.shape))
 
 # lids, 1024 x 256. The lower edge of the band (y 113) lies on the rim of the upper lid
 def arc(xs, base, high, power=1.0, lean=.5):
@@ -52,11 +56,15 @@ FLICK_ = [(150, 84), (124, 80), (100, 72), (78, 60), (92, 78), (110, 96), (126, 
 lid = mask(1024, 256, lambda d: (shape(d, list(zip(xs, top)) + [(496, 114), (106, 114)]), shape(d, FLICK_), FLICK and shape(d, [(138, 120), (126, 126), (112, 138), (124, 129), (140, 124)])))          # with the flick a small lash under the outer corner
 xs2 = np.linspace(200, 366, 50); fold = arc(xs2, 62 - 14 * (HEAVY - 1), 30, .9, .5); crease = mask(1024, 256, lambda d: shape(d, list(zip(xs2, fold - 1.6)) + list(zip(xs2[::-1], fold[::-1] + 1.6))))
 xs3 = np.linspace(196, 372, 40); low = 124 + 5 * np.sin(np.pi * (xs3 - 196) / 176); under = mask(1024, 256, lambda d: shape(d, list(zip(xs3, low - 1.2)) + list(zip(xs3[::-1], low[::-1] + UNDER_))))
-lid, crease, under = flip(lid), flip(crease), flip(under); x, y = grid(1024, 256); rgb = np.zeros((256, 1024, 3)) + LINE
+def lash(d, i, long_, wide):          # at point i of the lid's upper edge (0 .. 59, from the outer end), leaning outwards
+    a, b = xs[i], top[i]; shape(d, [(a - wide, b + 3), (a - long_ * .95, b - long_ * .62), (a + wide, b + 1)])
+lashes = mask(1024, 256, lambda d: [lash(d, i, n, 4.5) for i, n in ((5, 20), (9, 24), (14, 21), (19, 16), (25, 12))])
+lid = np.maximum(lid, lashes)
+lid, crease, under = flip(lid), flip(crease), flip(under); x, y = grid(1024, 256); rgb = np.zeros(x.shape + (3,)) + LINE
 rgb += (WARM * (soft(84, 112, y) * soft(150, 260, np.minimum(x, 1024 - x)) * (1 - soft(330, 430, np.minimum(x, 1024 - x))))[..., None])      # warmer and lighter at the rim
 rgb = np.where((crease > .02)[..., None], CREASE, rgb); rgb = np.where((under > .02)[..., None], UNDER, rgb)
 save(10, rgb, np.maximum(np.maximum(lid, crease), under))
-save(9, np.zeros((256, 1024, 3)) + (.30, .18, .19), np.zeros((256, 1024)))          # no single lashes: from the side they stood as thin lines before the iris
+save(9, np.zeros(x.shape + (3,)) + (.30, .18, .19), np.zeros(x.shape))          # no single lashes: from the side they stood as thin lines before the iris
 # brows: thin, light, round
 xs = np.linspace(104, 452, 60); t = (xs - 104) / 348; mid = 170 - 26 * ARCH * np.sin(np.pi * t ** 1.35) ** .9; half = 10.5 * BOLD * np.minimum(1, t * 1.6 + .12) * np.minimum(1, (1 - t) * 6 + .35)
-save(8, np.zeros((256, 1024, 3)) + BROW, flip(mask(1024, 256, lambda d: shape(d, list(zip(xs, mid - half)) + list(zip(xs[::-1], (mid + half)[::-1]))))))
+save(8, np.zeros(x.shape + (3,)) + BROW, flip(mask(1024, 256, lambda d: shape(d, list(zip(xs, mid - half)) + list(zip(xs[::-1], (mid + half)[::-1]))))))

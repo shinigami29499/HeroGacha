@@ -28,7 +28,7 @@ public partial class Fighter
         else if (stun > 0) { goal = HealerMoves.Calm[Dizzy ? "lean" : "shrink"]; if (hurting < .13f) speed = 45; }
         else if (current == "win") { goal = Pose.Mix(calm, HealerMoves.Calm["lift"], .75f); speed = 6; }
         var v = poser.Along(Going) * poser.Leg; var next = gliding.Step(goal, stun > 0 ? Vector2.zero : new Vector2(v.x, v.z), poser.Leg, dt);
-        if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; var seen = Upright(pose, dt); poser.Apply(seen, 1, lift); hers.Lay(seen); mine = pose; mineAt = Time.frameCount;
+        if (dt > 0) pose = speed > 900 ? next : Pose.Mix(pose, next, 1 - Mathf.Exp(-speed * dt)); posed = 1; dropped = 0; var seen = Upright(Lively(pose, null), dt); poser.Apply(seen, 1, lift); hers.Lay(seen); mine = pose; mineAt = Time.frameCount;
     }
     const float Against = .95f, Most = .21f;          // how much of the slant is taken back, in parts; how far she leans for it at most: metres to a metre of height
     float against;

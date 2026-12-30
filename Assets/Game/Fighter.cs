@@ -396,8 +396,8 @@ public partial class Fighter : MonoBehaviour
     bool lightly;          // the last blow that broke something off was not a heavy one
     // Lin after a light hit: her hands stay up (Design/BOXING.md). The face, and the belly.
     static readonly Pose
-        LinReel = new() { hip = new(-.17f, .85f), pelvis = -10, turn = 66, chest = -22, twist = 82, lead = new(.62f, .02f, .14f), rear = new(.25f, -.04f, .36f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.35f, 0, -.06f), rearFoot = new(-.38f, 0, .11f), leadHeel = -14, rearHeel = 8, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) },
-        LinFold = new() { hip = new(-.20f, .78f), pelvis = 14, turn = 56, chest = 32, twist = 54, lead = new(.52f, -.10f, .14f), rear = new(.27f, -.16f, .34f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.35f, 0, -.06f), rearFoot = new(-.38f, 0, .11f), rearHeel = 26, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) };
+        LinReel = new() { hip = new(-.25f, .80f), pelvis = -17, turn = 74, chest = -40, twist = 100, lead = new(.62f, .02f, .14f), rear = new(.25f, -.04f, .36f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.35f, 0, -.06f), rearFoot = new(-.38f, 0, .11f), leadHeel = -14, rearHeel = 8, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) },
+        LinFold = new() { hip = new(-.29f, .70f), pelvis = 24, turn = 56, chest = 52, twist = 44, lead = new(.52f, -.10f, .14f), rear = new(.27f, -.16f, .34f), leadElbow = new(.10f, -1, -.10f), rearElbow = new(-.05f, -1, .35f), leadFoot = new(.35f, 0, -.06f), rearFoot = new(-.38f, 0, .11f), rearHeel = 26, leadKnee = new(1, 0, .20f), rearKnee = new(.45f, 0, 1) };
     const float Tucked = 0; float tuck;          // degrees her face is down in the guard; a little of the recording comes on top
     protected Pose Stance => Boxes ? Poses.Boxer : Resting;
     /// <summary>The pose of a blow that throws the body back, low: into the belly; and how it staggers after that.</summary>
@@ -440,7 +440,7 @@ public partial class Fighter : MonoBehaviour
     /// <summary>How the upper body is held over a walk or a run: everybody moves by the common walk and run, arms swinging (owner, 28 December 2026: "Walk and run motion of lin shouldnt have her hand raise guard"); only a knight keeps the shield before it as far as it is up.</summary>
     Pose Carry(Pose run) => Guarded <= 0 ? Boxes ? Bent(run) : Carries(run) : Overlay(run, Poses.ShieldBlocked(run), Guarded, false);
     /// <summary>Lin runs with a rounded back, bent forward like a boxer on the way in; her arms swing (the line above).</summary>
-    static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 4; p.chest += 6; p.hip.x += .02f; return p; }
+    static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 4; p.chest += 6; p.hip.x += .02f; p.lead.x = .1f + (p.lead.x - .1f) * 1.35f; p.rear.x = .1f + (p.rear.x - .1f) * 1.35f; p.hip.y = .84f + (p.hip.y - .84f) * 1.3f; return p; }
     /// <summary>Arms, chest and, standing, the turn of the shoulders of the stance over whatever the body does; legs and hips stay.</summary>
     static Pose Overlay(Pose under, Pose stance, float part, bool standing)
     {
@@ -480,6 +480,7 @@ public partial class Fighter : MonoBehaviour
         var shown = blow == null && (current == "idle" || Freely) && !Skims && Raised_ == Vector3.zero ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give);
         // Standing, walking or running, everybody leans against the slant of the camera, as Celestia does: near the edge of the picture an upright body looked as if it fell over (owner, 29 December 2026, a critique of the walk).
         if (blow != null) shown = Armslength(shown);
+        shown = Lively(shown, blow);
         righted = Mathf.MoveTowards(righted, blow == null && duck == null && Alive && !flying && stun <= 0 && (Runs || current == "idle") ? 1 : 0, dt * 6); Leans = 0; if (righted > 0) shown = Upright(shown, dt, Mathf.SmoothStep(0, 1, righted), tall_);
         poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift, Raised_);
         if (blow == null || poser.Holds || poser.Pole != null) return;          // a blade is long enough, and it would grow with the hand
