@@ -28,8 +28,8 @@ def front(x, z, off=0):
 COATTOP, COATHEM = 1.000, .500
 def coat(u, v, off=0):
     """u from the edge at her right (0) round the back to the edge at her left (1), v from the belt to the hem."""
-    gap = .40 + .82 * step(0, 1.25, v) ** .8; a = gap + (math.tau - 2 * gap) * u; s, c = math.sin(a), math.cos(a); z = COATTOP + (COATHEM - COATTOP) * v; top = around(COATTOP, a, .012)
-    t = .42 * step(0, .45, v) ** 1.0 * v ** .5 + .58 * v ** 1.15; p = top.lerp(Vector((s * .262, .016 - c * (.170 if c > 0 else .222), z)), t); p.z = z + .070 * v ** 1.5 * max(0, c + .15)
+    gap = .46 + .80 * step(0, 1.25, v) ** .8; a = gap + (math.tau - 2 * gap) * u; s, c = math.sin(a), math.cos(a); z = COATTOP + (COATHEM - COATTOP) * v; top = around(COATTOP, a, .012)
+    t = .42 * step(0, .45, v) ** 1.0 * v ** .5 + .58 * v ** 1.15; p = top.lerp(Vector((s * .212, .016 - c * (.142 if c > 0 else .196), z)), t); p.z = z + .070 * v ** 1.5 * max(0, c + .15)
     if p.z > .80:                                       # never inside the hips
         near = around(p.z, a, .016); mid = Vector((0, .004, p.z)); far, own = (near - mid).length, (Vector((p.x, p.y, p.z)) - mid).length
         if own < far: p = mid + (p - mid) * (far / own)

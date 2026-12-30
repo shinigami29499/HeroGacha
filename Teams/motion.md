@@ -2,6 +2,10 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Owner, 30 December 2026, said in the Model lead chat (the coordinator session had ended, so it is written here)
+
+- Verbatim: "Some char motion is too simple. Lack of liviness. Please treat this as triple a or fighting gsme like tekken expect but diff view". No characters named: judge all of them. Not begun; no motion was changed on `claude/lin-sleeve`.
+
 ## Lielle on her new body, the angel's wings (30 December, branch `claude/motion-lielle`)
 
 - **Held by:** Claude Motion lead, worktree `motion-lielle`, under the coordinator `7f390958-ba90-45a5-b8f7-7ea4dad754b5`. Holds Lin's cloth and `claude/model-twins-lielle` (`75df99de`).
