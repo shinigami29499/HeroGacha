@@ -3,7 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.Video;
 
 /// <summary>The whole card of a hero, as large as the glass allows, on dark ground. A tap on the hero opens it (the page of the hero, the page of a chapter), a tap anywhere leads back.
-/// Whoever has a clip "loop" beside the drawing "portrait" moves here (Design/cards/MOVING.md), everybody else stays a drawing. The drawing is there at once; the clip begins with the same picture and comes softly over it. Celestia stands lower in her clip than on her card, so here its first picture "still" takes the place of the drawing.
+/// Whoever has a clip "loop" beside the drawing "portrait" moves here (Design/cards/MOVING.md), everybody else stays a drawing. The drawing is there at once; the clip begins with the same picture and comes softly over it.
 /// One player at a time and only while this page is open. Where the phone saves its battery, or the clip cannot be played or does not look like the drawing, the drawing stays.
 /// The clip has 24 pictures a second, so the page may rest like any other (HudRest.cs).</summary>
 public partial class Hud
@@ -26,7 +26,7 @@ public partial class Hud
 
         // The card, 5:7.
         const float H = PageH - 76, W = H * 5 / 7; var r = At(all, PageW / 2 - W / 2, 38, W, H); Slide(r, 50); Flat(At(r, 0, 10, W, H), A(Color.black, .6f)).Round(18).Soft(40); Flat(At(r, 0, 0, W, H), Night).Round(18);
-        var s = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(18); larges.Add(cardOn = new Large { page = "card", on = s, file = "Cards/" + cardArt + (cardArt == "celeste" ? "/still" : "/portrait"), part = s.part, window = W / H, old = () => OldFace(0, W / H) });
+        var s = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(18); larges.Add(cardOn = new Large { page = "card", on = s, file = "Cards/" + cardArt + "/portrait", part = s.part, window = W / H, old = () => OldFace(0, W / H) });
         loopOn = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), A(Color.white, 0)).Round(18); loopOn.enabled = false; Flat(At(r, 0, 0, W, H), A(Color.white, .85f)).Round(18).Line(3);
 
         // A tap anywhere leads back. A pane of its own: what is touched becomes smaller for a moment, and the ground must not.
