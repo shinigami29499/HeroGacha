@@ -1,5 +1,13 @@
 # Model team
 
+## 31 December 2026: the new healer (branch `claude/eager-mendel-18ae7b`). Read this first for her.
+
+- **Done:** body to the owner's sheet (`Tools/make_healer.py`, `Tools/healer_parts.py`, `Assets/Healer/`): green hood and short cape, two teal torn tails, two black braids, long cream dress, brown sleeves and laced boots, belt, satchel with bottle, amber eyes. **451 bones**: 24 skirt chains of 5, 8 sleeve chains an arm, 9 cape chains of 5, two braids of 8 (`Sway.cs` hangs them as ropes). No staff; `Staff` and `Lantern` are empty bones in her left hand.
+- **Name:** `Setup.Healer()` builds her from `Assets/Healer` as the `Celestia` prefab, so the fight needs no change. The Fight lead may rename it.
+- **Picture:** `Design/models/healer-sheet.jpg`.
+- **Short of the sheet:** the hood is rounder, with a bonnet-like rim; no loose wavy hair inside it; hems carry simple leaves, not the fine embroidery; braids are even lobes.
+- **Build:** `python -I .claude/scripts/heavy.py "model: healer" --need 3 -- sh D:/AnimeArt/HeroGacha/work/healer-model/build.sh new`, then `cmp.py new` there; copy `new/out/*` to `Assets/Healer/`. Unity films: `unity.sh` there.
+
 ## 31 December 2026: Lin's hair, braid and coat. Branch `claude/model-lielle-sheet`. Read this first for Lin.
 
 - **Done:** wider, thicker locks and six broad locks behind the neck and ears; one spike less on the forehead; the braid has a solid core and fuller lobes; the coat's front cut again, and her legs no longer come through it (simulator `coat` all ok, deepest 2.0 cm against a limit of 2.05). 414 bones. Picture: `Design/models/lin-sheet-32.jpg`.
