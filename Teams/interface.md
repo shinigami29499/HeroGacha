@@ -591,3 +591,10 @@ Open:
 6. `Teams/confirmed/ui-czn.md`: A1 (home hero) is built; the rest of A and most of B are not. Several need words from a writer.
 7. The project copy `E:/Project/HeroGacha-UI` is finished with and may be removed.
 8. Playground tab overlap (handover above, point 1): not looked at again.
+
+## 30 December 2026: three faults shipped in 1.35
+
+- Home button of the light pages: its touch place no longer shrinks with the board on narrow glass (was 127, needs 132).
+- Fades of heroes, news and help over the pause menu: their own curve (`SeenOnDark`), fitted to the logged brightness of every picture; by that fit at most 7.6 of 255, where 8 is allowed.
+- Class bar on Heroes: each chip as wide as its word needs, so "Assassin" and "Twinsoul" stay inside.
+- Compiles outside Unity; not run in Unity. To run: `touch.sh "pages"` and `touch.sh "buttons and menus"`, and look for `skillhome`, `soft,` and the class bar.

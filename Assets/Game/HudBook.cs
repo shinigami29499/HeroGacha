@@ -78,7 +78,10 @@ public partial class Hud
         bool many = elements.Count > 4;
         float Whole_ = many ? 120 : 190; const float Order_ = 170; float each = (room - Whole_) / elements.Count, at = Whole_, foot = PageH - EdgeB - Finger; Bar(0, 0, room); Choice(0, 0, Whole_, "elementAll", "heroes", "", Ink, onlyElement == null && onlyClass == null, () => Shelve(sorted, null, null)); foreach (var e in elements) { string word = e.word; Action tap = () => Shelve(sorted, onlyElement == word ? null : word, onlyClass); if (many) Stacked(at, 0, each, "element" + word, e.sign, word, onlyElement == word, tap, e.strip); else Choice(at, 0, each, "element" + word, e.sign, word, e.strip, onlyElement == word, tap); at += each; }
         var classes = new List<Job>(); foreach (var j in every) if (!classes.Contains(Kit.Of(j).Class)) classes.Add(Kit.Of(j).Class); classes.Sort();          // one chip for each class, however many heroes it has
-        each = (room - Order_ - 8) / classes.Count; at = 0; Bar(0, foot, room - Order_ - 8); foreach (var job in classes) { var c = job; Stacked(at, foot, each, "class" + job, Names[(int)job], Kit.Of(job).Name, onlyClass == job, () => Shelve(sorted, onlyElement, onlyClass == c ? null : c)); at += each; }
+        at = 0; Bar(0, foot, room - Order_ - 8);
+        // Each chip is as wide as its word needs, and what is left is shared: the letters cannot become smaller to fit equal parts.
+        var needs = classes.ConvertAll(j => Mathf.Max(Finger, Wide(Kit.Of(j).Name, 30) + 24)); float spare = room - Order_ - 8; foreach (float n in needs) spare -= n; spare /= classes.Count;
+        for (int i = 0; i < classes.Count; i++) { var c = classes[i]; float w = needs[i] + spare; Stacked(at, foot, w, "class" + c, Names[(int)c], Kit.Of(c).Name, onlyClass == c, () => Shelve(sorted, onlyElement, onlyClass == c ? null : c)); at += w; }
         // The sorting goes round with each tap. No word for "element" is in the game yet: its sign stands alone.
         Bar(room - Order_, foot, Order_); Stacked(room - Order_, foot, Order_, "herosort", sorted == 0 ? "raise" : sorted == 1 ? "power" : "aura", sorted == 0 ? Said("raise.level") : sorted == 1 ? Said("power") : "", false, () => Shelve((sorted + 1) % 3, onlyElement, onlyClass));
 
