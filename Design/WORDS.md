@@ -102,9 +102,6 @@ Not used: resistance (say less damage taken), dodge (evade), cannot be hurt (inv
 | Getting a hero with a ticket | Recruit (the page), Draw (the button) |
 | Story mode | Story is the chapters; The world is the page with the story of the world. Not "Records": in a game that means best scores |
 | Touching the screen | Tap; keep the finger on it: Hold; two fingers: Pinch. Never "touch" |
-| The six elements | Fire, Ice, Water, Light, Dark, Spirit |
-| One element against another | Strong, Weak; "Strong against ...", "Weak against ..." |
-| Elements of the enemies before a fight | Enemy elements |
 | Where a hero stands | Column 1, 2, 3; the page is Team positions, its button Team |
 | When a change counts | "takes effect in the next round", "in the next fight" |
 
@@ -128,7 +125,9 @@ By the story lead, 29 December 2026 (`Design/story/WORLD.md`, "Heroes, the title
 | Hero | Title |
 | --- | --- |
 | Lin | The Lone Ember |
-| Celestia | The Unfading Light |
+| Tansy | The Mending Hand |
+| Reinhart | The Sworn Shield |
+| Suyin | The Last Cup |
 | Lielle | The Smiling Tide |
 | Evamor | The Unbroken Circle |
 | Eva, alone | The First Breath |
@@ -140,7 +139,7 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 
 | State | Mark | From today |
 |---|---|---|
-| Bad: Stun | `stun` | dome, slam, fist, Celestia's skills, lightning |
+| Bad: Stun | `stun` | dome, slam, fist, Tansy's skills, lightning |
 | Bad: Burn, with its level | `burn` | Rising Flame, Ember Step, Dragon Flame, fireballs |
 | Bad: Attack down, with its stacks | `atkdown` | Gentle Flame, Follow My Arrow, Guarding Light, Star Rain |
 | Bad: Defense down, with its stacks | `defdown` | an interrupted crushing blow, Broken Trust, Unseen Step |

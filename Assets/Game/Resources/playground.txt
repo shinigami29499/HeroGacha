@@ -24,7 +24,7 @@ Tansy | Third Remedy | Every third attack, heal and shield the weakest ally.
 Tansy | Herb Screen | Guard herself and an ally, and throw nearby enemies back.
 Tansy | Last Draught | Stop a hit as health falls and turn invulnerable.
 Tansy | Wake-Up Draught | Revive a fallen ally, or cleanse and heal a hurt one.
-Lielle | Like Water | Her attacks splash and add bleed, and she can evade hits.
+Lielle | Like Water | Her last blow hits harder, her attacks add bleed, and she can evade.
 Lielle | Silent Current | Dash behind the target, hit a weak point and silence it.
 Lielle | Broken Trust | Use up all bleed for a critical hit that lowers defense.
 Lielle | Parting Smile | Appear behind the enemy with the lowest health and make it bleed.
@@ -96,3 +96,11 @@ Everyone | Down | Lie dizzy on the floor, then struggle back up.
 Everyone | Get up | Fall flat and get up at once.
 Everyone | Launch | Fly up into the air and come down.
 Everyone | Defeated | Lose all health and fall.
+Reinhart | Iron Rim | End an attack to weaken the enemy and mini stun it.
+Reinhart | Stand Fast | Shield himself and the most hurt, and draw nearby enemies.
+Reinhart | Sworn Word | Put a barrier on an ally whose health runs low.
+Reinhart | Unbroken Wall | Stun nearby enemies, draw them and shield the whole team.
+Suyin | Measured Cut | End an attack to lower the defense of the enemy.
+Suyin | Still Water Draw | Cut and silence all enemies close by.
+Suyin | Unwatched Blade | Hit harder whoever is fighting another hero.
+Suyin | Three Crossings | Cross the thickest group three times and stun it.
