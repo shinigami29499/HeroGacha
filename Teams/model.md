@@ -1,21 +1,12 @@
 # Model team
 
-## 31 December 2026: Tansy, the new healer (branch `claude/eager-mendel-18ae7b`). Read this first for her.
+## 31 December 2026: Lielle after the newer sheet. Branch `claude/model-lielle-sheet2`. Read this first for Lielle.
 
-- **Done:** body to the owner's sheet (`Tools/make_healer.py`, `Tools/healer_parts.py`, `Assets/Tansy/`): green hood and short cape, two teal torn tails, two black braids, long cream dress, brown sleeves and laced boots, belt, satchel with bottle, amber eyes. **451 bones**: 24 skirt chains of 5, 8 sleeve chains an arm, 9 cape chains of 5, two braids of 8 (`Sway.cs` hangs them as ropes). No staff; `Staff` and `Lantern` are empty bones in her left hand.
-- **Name:** `Assets/Tansy/`, built by `Setup.Healer()` to `Resources/Tansy` (Fight lead).
-- **Checked:** Unity batch: built; films of standing, walking, heavy hit and getting up, both sides (`Design/models/healer-unity.jpg`). Not checked: phone, expressions, her skills (the film has no button "Holy shot" for her). Own grade: likeness 7/10, quality 6.5/10; not graded by Design.
-- **Picture:** `Design/models/healer-sheet.jpg`.
-- **Short of the sheet:** the hood is rounder, with a bonnet-like rim; no loose wavy hair inside it; hems carry simple leaves, not the fine embroidery; braids are even lobes.
-- **Build:** `python -I .claude/scripts/heavy.py "model: healer" --need 3 -- sh D:/AnimeArt/HeroGacha/work/healer-model/build.sh new`, then `cmp.py new` there; copy `new/out/*` to `Assets/Tansy/`, run `python Tools/paint_eyes.py <full path>/Assets/Tansy healer` for the eyes. Unity films: `unity.sh` there.
-## 31 December 2026: Reinhart, the new Knight. Branch `claude/model-reinhart` (from `main`). Read this first for Reinhart.
-
-- **Done:** `Tools/make_reinhart.py`, `reinhart_parts.py`, `paint_reinhart.py`, `Assets/Reinhart/`: a man's body on the common face and hands (wider shoulders, straighter trunk, longer jaw, plain lids, thick brows, amber eyes), short red hair, steel plate, cream and red coat, long sword in the right fist, round shield in the left. **421 bones**, 36,000 triangles in the fight. Picture: `Design/models/reinhart-sheet.jpg`.
-- **Own grade:** likeness 6.5/10, quality 6.5/10. Not graded by Design. Short of the sheet: the hair is separate pointed tufts with a flatter top and a higher forehead than drawn; the breastplate and greaves are smooth, without the drawn lines and straps; the neck looks long and its back is darker; the face is rounder and younger than on the card.
-- **Seen in Unity:** built without an error, stills only (four views, fight camera, face). No kit, so no fight: cloth, hair and swinging straps have not been seen in motion, nor the legs against the coat. Phone cost not measured.
-- **Unity:** menu `Game / Build Reinhart` (`Setup.Reinhart`); the full build does not include him until he has a kit.
-- **For Fight and Motion:** right hand bone `Sword`, left `Shield`; coat `Cloth_Skirt_0..17_0..4`; belt ends `Strap_{R,L,B}_0..3`; `Pouch_{R,L,B}`. The shield's face points to the back of his left hand, so it needs a guard pose that turns it to the foe.
-- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/reinhart/build.sh new`, `cmp.py new`; copy `new/out/*` to `Assets/Reinhart/`. Unity pictures: copy `ReinhartShot.cs` from that folder into `Assets/Editor/`, run `unity.sh`, take it out again.
+- **Done** (`sheet-2.webp`, `card-2.webp`): skirt in three short ruffled layers, level all round, with small lace diamonds; white strap shoes instead of boots; hair to the sash with stronger waves; large blue bow in the middle of the back; rapier with a wound grip, pointed pommel, long quillons, three-bar knuckle bow and the lily at the guard. **431 bones**. Picture: `Design/models/lielle-sheet-41.jpg`.
+- **Own grade:** likeness 7.5/10, quality 6.5/10. Not graded by Design. Short of the sheet: hair is flat and evenly striped, the fringe ends in points, the eyes are a stronger blue, the lace on stockings and hems is only hinted, small notches at both cheeks.
+- **Checked:** simulator `skirt` 16 of 16 ok; `blade` 2 of 52 wrong (Parting Smile ends past the enemy, which comes from the move code, not the model).
+- **Not seen in Unity.** A batch Unity in `model-lead-5-df2c8d` imported the new `Hero.fbx` without an import error, but its `film lielle,...` run makes no heroes: `ArgumentOutOfRangeException` at `FilmCheck.cs:273`, the same with the old model. The editor there opens no scene (`Library/LastSceneManagerSetup.txt` is empty), which is the likely cause; setting that file and `-openfile` did not help. Next step: film from a Unity window that has `Fight.unity` open. Phone frame cost and expressions are not checked either.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/lielle-s2/build.sh new`, then `cmp.py new`, `heads.py new`, `sim.sh new` there; copy `new/out/*` to `Assets/Lielle/`.
 
 ## 31 December 2026: Lin's hair, braid and coat. Branch `claude/model-lielle-sheet`. Read this first for Lin.
 
