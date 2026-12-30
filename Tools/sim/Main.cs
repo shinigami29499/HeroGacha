@@ -6,7 +6,7 @@ public static partial class Sim{
  public static void Start(int seed,bool mixed){World.Reset();SpiritShow.Listen();Fighter.All.Clear();UnityEngine.Random.R=new System.Random(seed);PlayerPrefs.d.Clear();Saved.AtOnce=Environment.GetEnvironmentVariable("ATONCE")=="1";Hero.Plain=false;Hero.Auto=true;Arena.Mixed=mixed;var set=Moves();var g=new GameObject("Arena");g.activeSelf=false;var a=g.AddComponent<Arena>();a.hero=Proto<Hero>("hero",set,100);a.foe=Proto<Foe>("foe",set,110);g.SetActive(true);Ranked.Ended=null;Fighter.Met=null;}
  static float Gap(Fighter a,Fighter b){var d=a.transform.position-b.transform.position;d.y=0;return d.magnitude;}
  class S{public double sum,early;public int n,en;public float min=99;public int shots,blows,frames,sw;public double melee,edge,slow,run;public float longest,runs,shortClose=99,shortOpen=99;public int idle,quick;public int[] bins=new int[8];}
- static void Main(string[] a){Elements.On=Environment.GetEnvironmentVariable("ELEMENTS")!="0"&&a[0]!="stacks";if(Environment.GetEnvironmentVariable("WATCH") is { } w_)Foe.Watches=w_!="0";
+ static void Main(string[] a){if(Environment.GetEnvironmentVariable("WATCH") is { } w_)Foe.Watches=w_!="0";
   if(Environment.GetEnvironmentVariable("GOLD")=="0")Foe.Golds=false;if(Environment.GetEnvironmentVariable("GOLD")=="1"){Foe.Golds=true;Foe.GoldTurn=0;}if(Environment.GetEnvironmentVariable("FAR")=="1"){Foe.Fars=true;Foe.GoldTurn=1;}if(Environment.GetEnvironmentVariable("BIG")=="1"){Foe.GoldTurn=1;Foe.Fars=false;}
   if(Environment.GetEnvironmentVariable("BUILD") is { } b_)Builds.Try=int.Parse(b_);
   if(Environment.GetEnvironmentVariable("CRIT")=="1")Fighter.Fateful=true;
@@ -18,9 +18,8 @@ public static partial class Sim{
   if(a[0]=="squad"){Squad_(a);return;}
   if(a[0]=="soldier"){Soldier_(a);return;}
   if(a[0]=="frost"){Frost_(a);return;}
-  if(a[0]=="parry"){Parry_(a);return;}
+  if(a[0]=="parry"){Parry_(a);return;}if(a[0]=="oath"){Oath_(a);return;}if(a[0]=="gourd"){Gourd_(a);return;}
   if(a[0]=="stars"){Stars_(a);return;}
-  if(a[0]=="elements"){Elements_(a);return;}
   if(a[0]=="edge"){Edge_(a);return;}
   if(a[0]=="hall"){Hall_();return;}
   if(a[0]=="gone"){Gone_(a);return;}
@@ -37,7 +36,7 @@ public static partial class Sim{
   if(a[0]=="view"){View_(a);return;}
   if(a[0]=="aimed"){Aimed(a);return;}
   if(a[0]=="fate"){Fate_(a);return;}
-  if(a[0]=="parry"){Parry_(a);return;}
+  if(a[0]=="parry"){Parry_(a);return;}if(a[0]=="oath"){Oath_(a);return;}if(a[0]=="gourd"){Gourd_(a);return;}
   if(a[0]=="frost"){Frost_(a);return;}
   if(a[0]=="evamor"){Evamor_(a);return;}
   if(a[0]=="attacks"){Attacks_(a);return;}

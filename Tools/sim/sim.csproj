@@ -34,7 +34,6 @@
 <Compile Include="$(Src)/DodgeCheck.cs"/>
 <Compile Include="$(Src)/DomeCheck.cs"/>
 <Compile Include="$(Src)/Dropped.cs"/>
-<Compile Include="$(Src)/Elements.cs"/>
 <Compile Include="$(Src)/Entrance.cs"/>
 <Compile Include="$(Src)/EvamorMoves.cs"/>
 <Compile Include="$(Src)/Fighter.cs"/>
@@ -55,6 +54,8 @@
 <Compile Include="$(Src)/HeroAim.cs"/>
 <Compile Include="$(Src)/HeroAreas.cs"/>
 <Compile Include="$(Src)/HeroBlade.cs"/>
+<Compile Include="$(Src)/HeroOath.cs"/>
+<Compile Include="$(Src)/HeroGourd.cs"/>
 <Compile Include="$(Src)/HeroCounter.cs"/>
 <Compile Include="$(Src)/HeroDodge.cs"/>
 <Compile Include="$(Src)/HeroForms.cs"/>
@@ -142,7 +143,6 @@
 <Compile Include="DashM.cs"/>
 <Compile Include="Dig.cs"/>
 <Compile Include="Draw.cs"/>
-<Compile Include="Elements.cs"/>
 <Compile Include="Fate.cs"/>
 <Compile Include="Feel.cs"/>
 <Compile Include="Film.cs"/>
@@ -169,6 +169,8 @@
 <Compile Include="Moves.cs"/>
 <Compile Include="Mud.cs"/>
 <Compile Include="Night.cs"/>
+<Compile Include="Oath.cs"/>
+<Compile Include="Gourd.cs"/>
 <Compile Include="Parry.cs"/>
 <Compile Include="Places.cs"/>
 <Compile Include="Play.cs"/>

@@ -32,7 +32,7 @@ public partial class Hud
     }
 
     /// <summary>The menu signs have a sheet of their own (Tools/ui.py, the order of MENU there).</summary>
-    static readonly string[] MenuSigns = { "home", "mail", "tasks", "bag", "shop", "gear", "book", "cards", "ticket", "gem", "coin", "star", "check", "plus", "flag", "raise", "news", "water", "ice", "dark" };
+    static readonly string[] MenuSigns = { "home", "mail", "tasks", "bag", "shop", "gear", "book", "cards", "ticket", "gem", "coin", "star", "check", "plus", "flag", "raise", "news" };
     Texture menuSigns;
     Slab MenuSign(RectTransform r, string name, Color c)
     {

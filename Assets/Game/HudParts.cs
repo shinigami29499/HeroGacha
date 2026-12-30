@@ -59,6 +59,17 @@ public partial class Hud
     static Slab Draw(RectTransform r, Pic p, Color c) => Draw(r, p.from, p.part, c);
     Slab Flat(RectTransform r, Color c) => Draw(r, icons, Cell(""), c);
     /// <summary>A sign by its name, from the sheet of the fight or, if it is not there, from that of the menus.</summary>
+    /// <summary>The colours a hero is shown in: tone on dark ground, strip for edges and plates. Their theme, no rule of the fight.</summary>
+    static (Color tone, Color strip) Theme(Kit k) => k.second == Kit.Second.Spirit ? (new(.86f, .82f, 1), new(.56f, .50f, .74f)) : k.job switch
+    {
+        Job.Knight or Job.Healer => (new(1, .90f, .66f), new(.96f, .76f, .34f)),
+        Job.Assassin => (new(.62f, .84f, 1), new(.20f, .52f, .86f)),
+        Job.Mage => (new(.95f, .66f, .84f), new(.50f, .20f, .42f)),
+        Job.Wanderer => (new(.86f, .94f, .82f), new(.30f, .50f, .36f)),
+        Job.Guard => (new(1, .74f, .66f), new(.80f, .24f, .18f)),
+        Job.Frost => (new(.76f, .97f, .98f), new(.24f, .66f, .70f)),
+        _ => (Gold, Fire),
+    };
     Slab Sign(RectTransform r, string name, Color c) => Array.IndexOf(MenuSigns, name) >= 0 && Array.IndexOf(Names, name) < 0 ? MenuSign(r, name, c) : Draw(r, icons, Cell(name), c);
     Figure Number(RectTransform r, string text, Color c, float side = 0) { var f = r.gameObject.AddComponent<Figure>(); f.picture = icons; f.side = side; f.color = c; f.raycastTarget = false; f.Text = text; return f; }
     /// <summary>Letters. dark: they stand over the fight and get a soft shadow.</summary>

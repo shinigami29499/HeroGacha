@@ -71,13 +71,6 @@ def menu(n):
     elif n == "check": s.line((-.72, -.02), (-.2, -.54), (.74, .5), w=.3)
     elif n == "plus": s.line((0, .66), (0, -.66), w=.3).line((-.66, 0), (.66, 0), w=.3)
     elif n == "flag": s.line((-.64, .9), (-.64, -.9), w=.18).poly((-.54, .86), (.84, .86), (.84, -.04), (-.54, -.04))
-    elif n == "water":          # a drop with a glint: the element of Lielle
-        s.disc(0, -.32, .62).poly((0, 1), (.13, .66), (.34, .30), (.535, 0), (-.535, 0), (-.34, .30), (-.13, .66)); s.line(*[(.36 * math.cos(R(a)), -.32 + .36 * math.sin(R(a))) for a in range(190, 266, 5)], w=.13, c=0)
-    elif n == "ice":          # three crystals out of one foot: the element ice (straight points, no branches, so no chevrons)
-        s.poly((-.24, -.92), (-.24, .56), (0, 1), (.24, .56), (.24, -.92)).line((0, .5), (0, -.92), w=.07, c=0)
-        for k in (-1, 1): s.poly((k * .34, -.92), (k * .42, .02), (k * .92, .34), (k * .86, -.24), (k * .66, -.92))
-    elif n == "dark":          # a sickle moon with one small star: the element dark
-        s.disc(-.08, -.04, .9).disc(.34, .20, .74, 0).star(.52, .12, .30, 4, .36)
     elif n == "raise": s.line((0, .3), (0, -.82), w=.3).poly((0, .98), (.72, .18), (-.72, .18))
     elif n == "news": s.poly((-.92, .78), (.62, .78), (.62, -.78), (-.92, -.78)).poly((.7, .4), (.94, .4), (.94, -.6), (.7, -.76)); [s.line((-.66, y), (.36, y), w=.11 if y < .3 else .22, c=0) for y in (.42, -.06, -.36, -.56)]
     return s.im
