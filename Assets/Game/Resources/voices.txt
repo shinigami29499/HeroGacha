@@ -30,17 +30,17 @@ win = Good. Mind the flowers.
 lose = Go on... without me.
 lose = My fire... went out.
 
-# Celestia
-enter = Stay close to me, everyone!
-enter = It will be all right. I know it.
-ultimate = Come back to the light!
-ultimate = Goddess, lend me your hands!
-low = It only hurts a little.
-low = I won't stop hoping!
-win = We did it! Is anyone hurt?
+# Tansy
+enter = Stay close. I've brought bandages.
+enter = Who's hurt? Don't be brave.
+ultimate = Up you get. I'm not finished!
+ultimate = Breathe! Stay with me!
+low = It's only a scratch. I checked.
+low = I won't give up on anyone.
+win = Is anyone hurt? Show me.
 win = See? I knew we could!
 lose = Just... a little rest.
-lose = Please... don't lose hope.
+lose = Someone... take the satchel.
 
 # Lielle
 enter = Hello there. Do hold still.
@@ -135,3 +135,27 @@ win = I never doubted any of you.
 win = I did it all alone. Ask anyone.
 lose = I'm not... falling.
 lose = Tell them... that I won.
+
+# Reinhart
+enter = Get behind me.
+enter = I'll take the front.
+ultimate = Nobody gets past this.
+ultimate = Stand with me. All of you!
+low = Still standing.
+low = Not while they're behind me.
+win = One, two... everyone. Good.
+win = Don't thank me. Sit down.
+lose = Go. I'll hold... the door.
+lose = Did I count... everyone?
+
+# Suyin
+enter = You first. I'm in no hurry.
+enter = Shall we drink? No? A pity.
+ultimate = Three steps. Count them.
+ultimate = You never took off your sword.
+low = Hm. That woke me up.
+low = Careful. You'll spill it.
+win = Done before the wine cooled.
+win = I'll pour one for them.
+lose = Ah... I looked away.
+lose = Keep... the full gourd.
