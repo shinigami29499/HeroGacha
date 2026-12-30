@@ -2,6 +2,11 @@
 
 **Now (30 December 2026, Claude Design lead, branch `claude/design-captain`).** The silver mini boss and the demon (Kiln Brute) are drawn: `Design/CAPTAIN-AND-DEMON.md`, pictures in `Design/enemies/`, full size `D:/AnimeArt/HeroGacha/enemies/{captain,brute}/`. Painted on this PC (Animagine); the sheets are drawn by `Design/enemies/*_sheet.py`. Next: the Story lead names the captain; the Model and Fight leads build.
 
+**Lin, third grade (`claude/lin-look-2` 0fdf39b5): refused, on the hair.** Quality 6 of 10, likeness to the card 7 of 10. Face, forehead shade, mouth and braid are right: leave them. **In the game it is clearly better than the Lin of 1.35** (gold on the chest, dark stockings, firm outline, braid that reads), judged against `work/lin-look/old/pics` since 1.35 has neither the new bones nor the new look; only the face is no better there, because of the first point. Fix:
+1. Battle camera (`new/pics/stand-game.png`): the fringe covers the whole far eye. Both eyes show.
+2. Hair: broad flat strips of one width, hanging from one point, with blunt jagged ends. Make 3 sizes of lock (broad, middle, a few thin), starting at different heights, curving out and back like the card, each ending in one clean point. No small teeth at the ends.
+3. Profile (`side.png`): sweep the side locks behind the cheek, so the eye and jaw line show.
+
 **Lin, second grade (`claude/lin-look-2` 41a2cc4d): not accepted yet, but close.** Quality 6 of 10, likeness to the card 7 of 10. Fixed and to keep: the eyes are clear of shade, the braid is thin and shows the chest and belts, the gold is one ornament, neck and thighs are warm, the hair has locks. Fix, most visible first:
 1. Game view (`new/pics/face-game.png`): the mouth breaks into hatched stripes, and the far eye's line breaks up. One clean mouth line from every angle.
 2. Ragged, stair-stepped outline down both cheeks and jaw (`face.png`): white and dark teeth where the face meets the side hair. One smooth line.
