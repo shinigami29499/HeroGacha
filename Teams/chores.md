@@ -4,6 +4,13 @@ How the project is worked on: disk and memory, `.claude/scripts`, speed and cost
 
 Held by: Claude House chore lead, branch `claude/eager-herschel-635198`, since 30 December 2026.
 
+## Now (30 December, wrapped up)
+
+- **Done:** rules 6.0, the chore scripts and the one-item-a-line simulator files are in `main` (`dfca4fda`); the public copy is pushed (`81ae284`); running leads were sent the changes; the Release lead is archived (backup in `D:/AnimeArt/HeroGacha/work/retired-leads/release`).
+- **Open:** the VFX lead is not archived (auto mode denied it; the owner can allow it or archive it in the app; its `Logs` backup is made). No script yet for the `STATE.md` row, commit, merge and push in one go, or for one Unity turn serving several teams.
+- **Not checked:** `Tools/three.sh update` never ran, its failing `fight` case and a clash-free `join.sh` with branches were not tested.
+- **On pick-up:** start `python -I .claude/scripts/watch.py wait` in the background (it was stopped). Memory was low at the stop, 1.9 GiB free, mostly Unity editors.
+
 ## Cleanup script (checked 30 December)
 
 The first real run used the old script (89.9 GB deleted, E: from 15 to 74 GB free). The old script had these faults, each shown on a made-up folder tree:
