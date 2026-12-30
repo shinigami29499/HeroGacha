@@ -56,3 +56,7 @@
 ## Lielle's card (30 December 2026)
 
 `Assets/Art/lielle/card.png` and her `Cards/lielle/portrait.png` and `fight.png`: the owner's own card (`D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-30/`), not repainted; cut clean and set on a plain ground by our script there.
+
+## Celestia's card (31 December 2026)
+
+`Assets/Art/celeste/card.png` and her `Cards/celeste/portrait.png`, `fight.png` and face pictures: the owner's own card (`D:/AnimeArt/HeroGacha/work/celestia-owner-2026-12-31/`), not repainted; cut clean and set on a plain ground by our script there.
