@@ -52,7 +52,7 @@ public static class PlayCheck
     static void Board(StringWriter log, string who, List<Playground.Act> acts, string[][] want)
     {
         var should = new List<string>(); foreach (var block in want) { var place = block[0].Split('/'); for (int i = 1; i < block.Length; i++) { if (want == Celestia && !Celeste.Staff && block[i] is ("Staff push" or "Walk")) continue; var part = block[i].Split('='); should.Add($"{(block[0] == "Skills" ? "Skills" : "Moves")}|{place[0]}|{(place.Length > 1 ? place[1] : "")}|{part[0]}|{part[part.Length - 1]}"); } }
-        foreach (var d in new[] { "One|1", "Three|3", "Eight|8", "Bright Guard|Bright Guard", Foe.Golds ? "The Vigil|The Vigil" : "", "Stand still|Stand still", "Fight back|Fight back" }) if (d != "") should.Add($"Dummies|||{d}");
+        foreach (var d in new[] { "One|1", "Three|3", "Eight|8", "Bright Guard|Bright Guard", Foe.Golds ? "The Vigil|The Vigil" : "", "Captain|Captain", "Kiln Brute|Kiln Brute", "Stand still|Stand still", "Fight back|Fight back" }) if (d != "") should.Add($"Dummies|||{d}");
         var has = acts.ConvertAll(a => $"{a.group}|{a.tab}|{a.head}|{a.name}|{a.Label}");
         for (int i = 0; i < Mathf.Max(should.Count, has.Count); i++) { string s = i < should.Count ? should[i] : "nothing", h = i < has.Count ? has[i] : "nothing"; if (s != h) { log.WriteLine($"playground, {who}: button {i} is \"{h}\", should be \"{s}\" WRONG"); return; } }
         log.WriteLine($"playground, {who}: {has.Count} buttons as listed ok");
@@ -128,7 +128,7 @@ public static class PlayCheck
         // The dummies: how many, that they never fall, and that they fight when told to.
         foreach (var a in Playground.Actions(job)) if (a.group == Playground.Group.Dummies)
         {
-            for (float t = 0; t < 8 && !a.can(); t += Time.deltaTime) yield return null; if (a.name == "Fight back") { star.Leave(1); hurt = 0; met = star.Meets + Hero.Dodges + Hero.Blocks; } a.run(); yield return null; int want = a.name switch { "One" => 1, "Three" => 3, "Eight" => 8, _ => Foe.Fars ? Foe.WatchAll : Foe.WatchFew }; bool ok = a.on() && Foe.Left == want;
+            for (float t = 0; t < 8 && !a.can(); t += Time.deltaTime) yield return null; if (a.name == "Fight back") { star.Leave(1); hurt = 0; met = star.Meets + Hero.Dodges + Hero.Blocks; } int had = Foe.Left; a.run(); yield return null; int want = a.name switch { "One" or "Captain" or "Kiln Brute" => 1, "Three" => 3, "Eight" => 8, "Stand still" or "Fight back" => had, _ => Foe.Fars ? Foe.WatchAll : Foe.WatchFew }; bool ok = a.on() && Foe.Left == want;
             if (a.name == "Fight back") { Playground.Alone = true; blows = 0; for (at = Time.time; Time.time < at + 20;) yield return null; ok &= star.Meets + Hero.Dodges + Hero.Blocks + hurt > met && (plain ? blows == 0 : blows > 5) && Foe.Left == want; }          // the plain model only takes the blows
             log.WriteLine($"playground, {who}, dummies \"{a.name}\": {Foe.Left} stand {Say(ok)}{(a.name == "Fight back" ? $", alone she lands {blows} blows in 20 s, {hurt} against her" : "")}");
         }

@@ -20,7 +20,7 @@ public partial class Foe
     public const float OrderEvery = 14, OrderTime = 6, OrderWide = 6; public const int OrderAttack = 2;
     public const float ChargeEvery = 10, ChargeWaits = 1.5f, ChargeRuns = 5, ChargePace = 10, ChargeWide = .65f, ChargeHurts = 2.5f;          // seconds, seconds, metres, metres a second, half the width of its path
     public const int HeatAttack = 4, HeatDefense = -3; const float HeatAt = .5f;
-    public const float ArcFar = 2.2f, ThrustFar = 2.8f, FistWide = .9f, FistAhead = .9f, BackFar = 1.9f;          // metres of the basic blows
+    public const float ArcFar = 2.2f, ThrustFar = 2.8f, FistWide = .9f, FistAhead = 1.15f, BackFar = 2.15f;          // metres of the basic blows; the great fist ends 1.28 m from the shoulder since 30 December 2026
 
     static readonly Strike
         Arc = new() { name = "hit9", windup = .62f, hold = .12f, recover = .7f, freeze = .1f, push = 4, far = ArcFar, art = Art.Own },
