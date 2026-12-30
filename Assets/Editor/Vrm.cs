@@ -19,8 +19,8 @@ public static class Vrm
         foreach (var p in Directory.GetFiles(Home, "*.png").Select(p => p.Replace('\\', '/')))
         {
             var t = (TextureImporter)AssetImporter.GetAtPath(p);
-            if (t.maxTextureSize == 1024 && t.alphaIsTransparency) continue;
-            t.maxTextureSize = 1024; t.alphaIsTransparency = true; t.SaveAndReimport();
+            if (t.maxTextureSize == 2048 && t.alphaIsTransparency) continue;
+            t.maxTextureSize = 2048; t.alphaIsTransparency = true;          // the face pictures are 2048 wide (30 December 2026) t.SaveAndReimport();
         }
         var im = (ModelImporter)AssetImporter.GetAtPath(File_);
         if (!im.isReadable || !im.bakeAxisConversion || !im.importBlendShapes)
