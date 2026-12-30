@@ -10,6 +10,7 @@
 <Compile Include="$(Src)/Arena.cs"/>
 <Compile Include="$(Src)/AxeHands.cs"/>
 <Compile Include="$(Src)/Liveliness.cs"/>
+<Compile Include="$(Src)/LinLively.cs"/>
 <Compile Include="$(Src)/BladeFighter.cs"/>
 <Compile Include="$(Src)/BlockCheck.cs"/>
 <Compile Include="$(Src)/BodyCheck.cs"/>

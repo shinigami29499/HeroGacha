@@ -2,6 +2,20 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Liveliness and new motion (30 December 2026, branch `claude/motion-lively`)
+
+- **Held by:** Claude Motion lead, worktree `.claude/worktrees/motion-lively` (from `claude/motion-weapons`, with `claude/model-bones` `9d0cd5ce` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`.
+- **Every hero** (`Liveliness.cs`): idle breath, weight from foot to foot and a settling now and then, a rhythm of each one's own (Celestia's very small: robe and staff); blows gathered, thrown from the hips, followed through; a hit rings through the trunk, left and right in turn. Nothing of it is there when a blow counts.
+- **Lin's new key poses** (`LinLively.cs`, `PosesSkills.cs`, `Fighter.cs`): deeper and quicker bounce, hands circling, blows wound up lower and carried through, bigger hit poses, run with more arm and bob. Hit poses of her blows untouched.
+- **390 bones:** coat rows count by depth and a piece stretches 25 % at most (`Cloth.cs`); finer hair bends and holds as the old one did as a whole (`Sway.cs`); the face breathes and a brow stirs (`FaceRig.cs`).
+- **Research:** `Design/MOTION.md`. It is thin: nothing on Tekken itself was found.
+- **Checked (simulator):** old against new, no check has more WRONG; `coat` with the new Lin clean. Lines that were WRONG before still are (`daze` 19, `spirit` 5, `posture` 4, `staff` 4, `katana` 4, `night` 3, `straight` 3, `axes` 1, `blade` 1). Game and editor code compile.
+- **For the owner:** `D:/AnimeArt/HeroGacha/work/motion/lively-2026-12-30/` `lin-old-new.mp4` and `lin-attacks-old-new.png` (old left or above).
+- **Not checked:** Unity (face, twist bones, the look in the game), the phone, a whole fight, the other heroes by picture, facing left by picture.
+- **Honest grade:** the difference shows in wind-ups, follow-through and being hit; idle and run differ only a little at fight size. Not yet "plainly different" everywhere.
+- **Next:** a Unity film; bolder idle and run for Lin; then own key poses for the other heroes (`*Moves.cs`).
+- **Shared files touched:** `Fighter.cs` (one call `Lively`, Lin's two hit poses, her run), `HealerFighter.cs` (the same call). Fight lead's, no rule changed.
+
 ## Weapons and the rapier guard (30 December 2026, branch `claude/motion-weapons`)
 
 - **Held by:** Claude Motion lead, `orca c887e0b5-bc56-4ba3-b6c7-2128ac1c0717`, worktree `.claude/worktrees/motion-weapons` (main and `claude/lin-sleeve` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`.
