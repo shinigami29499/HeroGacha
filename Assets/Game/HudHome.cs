@@ -94,7 +94,7 @@ public partial class Hud
 
         // Upper right: a slim row of signs, and what the player has.
         float edge = 0;
-        RectTransform Corner_(string place, Action act) { var box = Box(all, Vector2.one, -right + 40 - edge, -EdgeT + 40, Finger, Finger, Vector2.one); places[place] = box; OnTap(Flat(At(box, 0, 0, Finger, Finger), Clear), act); edge += Finger; return box; }
+        RectTransform Corner_(string place, Action act) { var box = Box(all, Vector2.one, -right - edge, -EdgeT, Finger, Finger, Vector2.one); places[place] = box; OnTap(Flat(At(box, 0, 0, Finger, Finger), Clear), act); edge += Finger; return box; }
         const float Sign_ = (Finger - 64) / 2;
         Slab Small(RectTransform on, string sign) => MenuSign(At(on, Sign_, Sign_, 64, 64), sign, White);
         Small(Corner_("homesettings", () => Open("settings")), "gear");
@@ -105,12 +105,12 @@ public partial class Hud
         if (Drawing) Small(Corner_("homeshop", () => Go("shop")), "shop");
         foreach (var what in Drawing ? new[] { Reward.Of.Tickets, Reward.Of.Gems, Reward.Of.Coins } : new[] { Reward.Of.Books, Reward.Of.Coins })
         {
-            string n = Amount(Owned(what)); float w = Wide(n, 36) + 60; edge += w + 30; var has = Box(all, Vector2.one, -right - edge + w, -EdgeT - (Finger - 68) / 2 + 40, w, 68, Vector2.one); Worth(has, 0, 12, 44, what); Word(At(has, 56, 0, w, 68), n, 36, White, TextAnchor.MiddleLeft, true);
+            string n = Amount(Owned(what)); float w = Wide(n, 36) + 60; edge += w + 30; var has = Box(all, Vector2.one, -right - edge + w, -EdgeT - (Finger - 68) / 2, w, 68, Vector2.one); Worth(has, 0, 12, 44, what); Word(At(has, 56, 0, w, 68), n, 36, White, TextAnchor.MiddleLeft, true);
         }
 
         // Upper left: who the player chose, face and name. A tap changes it.
         var k = Kit.Of(job); const float Face = 150; float named = Mathf.Max(Wide(k.hero, 46), 200);
-        var me = At(all, left, EdgeT, Face + 30 + named, Finger); places["homeswap"] = me; Flat(At(me, -4, 4, Face + 8, Face + 8), Gold).Capsule(Face / 2 + 4); Draw(At(me, 0, 8, Face, Face), Head(k), Color.white).Capsule(Face / 2);
+        var me = At(all, left, EdgeT, Face + 30 + named, Finger); places["homeswap"] = me; Flat(At(me, 0, 4, Face + 8, Face + 8), Gold).Capsule(Face / 2 + 4); Draw(At(me, 4, 8, Face, Face), Head(k), Color.white).Capsule(Face / 2);
         Word(At(me, Face + 26, 22, named + 10, 60), k.hero, 46, White, TextAnchor.MiddleLeft, true); Word(At(me, Face + 26, 86, named + 10, 44), Said("level", Progress.Level(job)), 34, Gold, TextAnchor.MiddleLeft, true);
         OnTap(Flat(At(me, 0, 0, Face + 30 + named, Finger), Clear), Picker);
         if (Progress.Problem is { } problem) Word(Box(all, new Vector2(0, 1), left, -EdgeT - Finger - 8, 1200, 44, new Vector2(0, 1)), Said("problem." + problem), 26, Ember, TextAnchor.MiddleLeft, true);
