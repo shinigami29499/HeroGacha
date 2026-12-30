@@ -30,10 +30,8 @@ if who in ("severine", "isveig", "nashira"):          # a short soft shadow besi
     x, y = np.meshgrid(np.arange(w * R) / R, np.arange(h * R) / R); lay((.55 * np.clip(1.6 - np.hypot((x - (503 if who != "isveig" else 519)) / 9., (y - 650) / 19.) * 1.6, 0, 1))[..., None], (226, 186, 178)); lay(layer(lambda ink: stroke(ink, [(516, 664), (516, 670), (514, 678)] if who != "isveig" else [(506, 664), (506, 670), (507, 680)], 4)) * .8, (150, 104, 100))
 if who == "red": lay(layer(lambda ink: stroke(ink, [(501, 660), (511, 667), (521, 660)], 6)) * .75, (196, 128, 118))          # Lin: only a small mark for the nose (owner's drawing, 30 December 2026)
 lay(layer(lambda ink: stroke(ink, [(494, 806), (511, 810), (528, 806)], 5)) * .8, (226, 178, 168))      # only a breath of shade under the lip
-# soft shade where the hair lies over the forehead and temples, and under the jaw (owner, 30 December 2026)
-x, y = np.meshgrid(np.arange(w * R) / R, np.arange(h * R) / R)
-def fade(a, b, v): t = np.clip((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
-hair = fade(390, 230, y + 18 * np.sin(x / 34.) + 11 * np.sin(x / 13. + 2)) + .5 * fade(250, 370, np.abs(x - 512)) * fade(760, 520, y)
-chin = fade(885, 985, y + .00045 * (x - 512) ** 2)
-lay((.42 * np.clip(hair, 0, 1))[..., None], (226, 172, 168)); lay((.50 * chin)[..., None], (222, 168, 162))
+# the chin's shade is thrown by the game itself (Toon.shader, Under); the bangs lie too close to the forehead for that, so theirs is painted, with a hard edge (soft, it showed as pink smudges)
+if who == "red":          # one band along the hairline, at most a fifth of the forehead, a few large points, warm and not pink (Design lead, 30 December 2026); nothing of it comes near an eye
+    under_ = [(215, 440), (275, 395), (300, 418), (345, 345), (415, 278), (448, 296), (500, 220), (565, 285), (595, 308), (628, 292), (690, 350), (730, 418), (750, 390), (810, 450), (800, 330), (660, 220), (500, 90), (340, 230), (220, 360)]
+    lay(layer(lambda ink: ink.polygon([(x * k * R, y * k * R) for x, y in under_], 255)), (236, 203, 186))
 Image.fromarray(p).save(out)

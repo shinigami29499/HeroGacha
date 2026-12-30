@@ -1,6 +1,17 @@
 # Release lead
 
-## 1.35 is out (30 December, build 41): start here
+## 1.36 is out (30 December, build 42): start here
+
+- **Out:** built from `e9e694a`, APK 216 MB, Windows 219 MB, small updates from 1.35 6.6 MB, from 1.34 10.3 MB, from 1.33 27.3 MB; `three.sh update` answers 1.36. On the Drive in `HeroGacha/Latest`.
+- **In:** `575192c6` (Lin's look), `19a86a68` (own idle, run and first-attack poses; `Hero.fbx` is `lin-line`'s), patch lines of the UI writer (`31de4bd0`), `Character.cs.meta`.
+- **Fixed here** (owner, 30 December, with a screenshot: "weird hair now"): the angry expression dragged Lin's brows over her eyes (`flat_lids()` keeps a share of `BRW_Angry`, `EYE_Angry`, `BRW_Sorrow`); side locks flung far out hung as ropes (`OUT`, `KEEP` in `make_red.py`). This changes hair the Design lead had accepted: for Design and Model.
+- **Checked:** demo fight passed, old saves passed, game and editor code compile, films of Lin idle and both attacks, the update downloads.
+- **Not checked:** `braid` and `coat` in the simulator after the chains moved, the other heroes' new motion in Unity, a phone, the Windows self-update.
+- **Still to look at:** Lin's large bare forehead and pointed lock tips (told to the owner).
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-136/ship.py` (the wrapper, kept) from `.claude/worktrees/release-134`, through `heavy.py --need 6`.
+- **Next release:** `claude/motion-runs-136` `702e9e45` (a different run per hero, seen only in the simulator): look in Unity first.
+
+## 1.35 is out (30 December, build 41)
 
 - **Out:** built from `ae3f6f93`, version commit `b751c8e3`, pushed to `origin/main`. APK 216 MB, Windows 219 MB, small updates from 1.34 8.7 MB, from 1.33 26.1 MB, from 1.32 39.0 MB; `--check` answers 1.35.
 - **In:** Fight `1d24af89` (basic attack effects, their texts, chapter strengths, Like Water button), Motion `d1620c2a` and `ce88041f` (blades, liveliness, Lin's poses, 390 bone Lin, sleeve and coat, bigger wolf), Design `67a302be` (notes and pictures), patch lines `3e248262`. Left out on purpose: `lin-look`, `lin-look-2`, `motion-lively-2`.

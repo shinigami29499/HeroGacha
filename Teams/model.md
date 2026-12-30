@@ -1,5 +1,48 @@
 # Model team
 
+## 30 December 2026: Lin's face outline. Branch `claude/lin-line` (from `claude/lin-hair`). Read this first for Lin.
+
+- **Held by:** "Claude - HeroGacha - Model lead 6", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-line.jpg` (before 3bf15368, after). **The Design lead said yes to 7d00ef10** (new look accepted: quality 7/10, likeness 7/10). Look once in Unity before it ships.
+- **Causes found** (one build drawn with one layer off each time, `D:/AnimeArt/HeroGacha/work/lin-line/diag.py`):
+  1. Mesh: `ears_back()` pulled only the corners beyond the jaw line to 3.5 mm inside it, so neighbours ended 3.5 mm apart (notches, in the game too); and the ear began with a step of 4.4 mm.
+  2. Blender picture only: `under()` counted the face's line shell as skin and drew dots beside it; the shell was cut away within 9 mm of the lips, which broke the line at the mouth.
+- **Done:** continuous mapping and a three-pass slope limit in `ears_back()` (`hero_face.py`); the two preview faults mended in `hero_view.py`; `Assets/Design/Hero.fbx` rebuilt. Hair, pictures and bone count (390) unchanged.
+- **Still there:** one tooth of about 1 mm low on each jaw side where the ear begins, a few fine strokes beside it, and small corners under the lower lip that are the shape of her lips and chin (not changed: the face is accepted). Not seen at the camera of the fight.
+- **Tried, no visible gain, taken out:** smoothing the profile of lips and chin, relaxing the folded ear skin.
+- **Also reaches** Lielle, Nashira and Severine at their next rebuild (they call `ears_back()`): look at their jaws then. Not rebuilt here.
+- **Not checked:** Unity (the game's shader may draw the mouth and jaw lines differently), expressions, other poses than those of `show_form.py`.
+- **Build:** as below, `show_form.py` with `make_red.py` from this worktree into `work/lin-line/new`, copy `new/out/*` to `Assets/Design/`, then `work/lin-line/final.py`.
+
+## 30 December 2026: Lin's hair, three fixes. Branch `claude/lin-hair` (from `claude/lin-look-2`). Before the outline.
+
+- **Held by:** "Claude - HeroGacha - Model lead 4", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-hair.jpg` (before 0fdf39b5, after, target and card; rows: face, whole, side, game camera). One grade asked of the Design lead.
+- **Done** (`make_red.py`, `red_parts.py`; hair only, bone names and counts unchanged): outer fringe turns aside higher, so no lock lies over an eye; broad and middle locks with roots at different heights, each ending in one point (`clean`); side locks swept behind the cheek, so the profile shows eye and jaw. `show_form.py` also draws `stand-game30.png`.
+- **After the Design lead's refusal of `1ca00767`** (6/10 quality, 6/10 likeness: ragged face outline at the temples and jaw, bare temples): one thin lock runs down each temple from under the fringe past the cheek (`red_parts.py`, before the braid). Hair weight is the head's, no bone of its own.
+- **Design lead's grade of `3bf15368`:** quality 7/10, likeness 7/10. Hair accepted, change nothing more in it. Not yet a full yes: small ragged notches low on the jaw by both ears (`face.png`) and a broken, speckled outline at chin and mouth in profile (`side.png`). Both are the face outline, outside this hair task, and do not show at the camera of the fight. Accepted once that is one smooth line.
+- **Far eye at the camera of the fight:** in `stand-game.png` (head turned about 60 degrees from the camera) it stays mostly hidden with all hair removed: the face itself covers it, not the hair. With the camera 30 degrees off, both eyes show.
+- **Still short:** the locks hang straighter and have less volume than the card; thin locks are few and barely read at game size; the face outline is ragged beside the front hair, seen large.
+- **Not checked:** Unity, phone speed, hair in motion (the chain paths moved, so `run.sh braid` and the hair simulator were not run), the far side of the head in other poses than stand, blow and run.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead: Lin hair" -- sh D:/AnimeArt/HeroGacha/work/lin-hair/build.sh new`, then `final.py` there; copy `new/out/*` to `Assets/Design/`.
+
+## 30 December 2026: Lin's look, the seven fixes. Branch `claude/lin-look-2` (`claude/lin-look` + `claude/design-captain` + `ce88041f`). Read this first for Lin.
+
+- **Held by:** "Claude - HeroGacha - Model lead 3", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-look.jpg` (refused, new, target and card). Grade asked of the Design lead.
+- **Grades (Design lead):** first round of this branch 6/10 quality, 7/10 likeness, not accepted. Its five fixes are in (mouth and cheek lines, hair height, sweep and tips, blunter forehead shade, braid over her **left** shoulder as on the card). **Not graded again.** My own view: the hair from the side still reads as broad slabs with blunt tips.
+- **Done:** painted forehead band (`paint_face.py`); no thrown shade on any face, smoother edge of it elsewhere (`Under` in `Toon.shader`, same in `hero_view.py`); warm skin shade for Lin (`Vrm.cs`); braid half as thick, over her left shoulder, beside the chest, to the waist; swept, shaded locks and more volume (`make_red.py`, `red_parts.py`); one connected gold ornament.
+- **Traps:** the fight body drops tubes thinner than 2.9 mm (the gold vanished once). `python -I` cannot find PIL: run the picture scripts without `-I`.
+- **Not checked:** Unity (the hero setup must run again for the new `_Shade`), phone speed (two more depth looks a pixel in `Under`), other heroes under the shader, expressions and blinking, the hair in motion. `run.sh braid`: 16 WRONG (12 on `claude/lin-look`); with the braid on the left the deep trunk cuts (8 to 9 cm) are in the attacks facing left. Told to the Motion lead.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead: Lin" -- sh D:/AnimeArt/HeroGacha/work/lin-look-2/build.sh new`, then `final.py` there for the picture; copy `new/out/*` to `Assets/Design/`.
+
+## 30 December 2026: Lin's look at rest. Branch `claude/lin-look` (from `claude/model-bones`, `claude/design-captain` merged in). Read this first for Lin.
+
+- **Held by:** "Claude - HeroGacha - Model lead 2", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. **Status:** ready, one batch, then stopped. Picture: `Design/models/lin-look.jpg` (before, after, target).
+- **Every hero (shader):** hard-edged shade; a thrown shade found in the depth picture (`Under` in `Toon.shader`: chin on neck, locks, belts, coat; one more depth look, so it stays on the phone level); wider and darker outline that holds to 14 m; darker inner lines, no pink ones; a band of light on the hair (`_Shine` in `Vrm.cs`). `Tools/hero_view.py` draws the same, so Blender pictures match.
+- **Lin:** lids lower and flatter with a heavier lid line (`flat_lids()` in `make_red.py`), darker top of the iris, ears laid back, painted hard shade under the bangs (the soft pink smudges are gone), no spikes at the temples and no lock between the eyes, braid over her right shoulder down the front, stronger arms, larger gold, darker legs with half the wrap turns. Round jaw, neck and small nose unchanged.
+- **Bones:** same names and count. `Hair_tail_*` now runs over the right shoulder to the front: **the Motion lead has to check the braid** in moves (into chest or right arm).
+- **Not checked:** Unity (shader compiled with `Tools/shaders.py` only, the material values need the hero setup to run again), phone speed, the other heroes under the new shade and outline, the braid and coat in motion, other face expressions and blinking with the lower lids.
+- **Still short of the target:** hair is smoother and more even than the big wavy locks; braid lobes look round and plain; the gold on the chest reads as loose curls, not a knot; fingers are no clearer than before; small ragged edges in the thrown shade beside one eye.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead: Lin look" -- sh D:/AnimeArt/HeroGacha/work/lin-look/build.sh old new` (writes `work/lin-look/{old,new}/{out,pics}`); copy `new/out/*` to `Assets/Design/`. After a change in `paint_eyes.py` or `paint_face.py` run them on `Assets/Design` first: the build takes the pictures from there.
+
 ## 30 December 2026: about 400 bones and a finer face. Lin first. Branch `claude/model-bones` (main + `claude/lin-sleeve`). Read this first.
 
 - **Owner:** "the current model is okay but like lack bone, and face not detailed enough"; "match each or at leasst clossely around 400. Try to make the motion best as u can".

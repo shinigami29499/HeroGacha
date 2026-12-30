@@ -97,7 +97,7 @@ Shader "Game/Toon"
         // One soft shadow, only on what is really turned away.
         half Lit(float3 n)
         {
-            float turn = dot(n, Key()) + .10, w = fwidth(turn) + .16;
+            float turn = dot(n, Key()) - .06, w = fwidth(turn) + .02;
             return max(_Face, smoothstep(-w, w, turn));
         }
 
@@ -105,19 +105,30 @@ Shader "Game/Toon"
         half3 Paint(half3 c, float3 n, half lit, float high)
         {
             float turn = dot(n, Key()) + .52, w = fwidth(turn) + .20;
-            half deep = smoothstep(w, -w, turn) * (1 - _Face);
-            return c * lerp(_Shade.rgb, 1, lit) * lerp(1, half3(.84, .78, .84), deep) * lerp(half3(.80, .70, .70), 1, smoothstep(0, .75, high));
+            w = fwidth(turn) + .03; half deep = smoothstep(w, -w, turn) * (1 - _Face);
+            return c * lerp(_Shade.rgb, 1, lit) * lerp(1, _Shade.g - _Shade.b > .03 ? half3(.90, .84, .82) : half3(.84, .78, .84), deep) * lerp(half3(.80, .70, .70), 1, smoothstep(0, .75, high));
         }
 
         // A line wherever one part of the figure lies in front of another, seen from the viewer: chin over neck, nose over cheek, hair over face, arm over body.
         float Deep(float2 at) { return LinearEyeDepth(LoadSceneDepth(at), _ZBufferParams); }
         half Contour(float4 at)
         {
-            float wide = max(1, _ScaledScreenParams.y / 820), step_ = _Face > .5 ? .007 : .02, here = Deep(at.xy);
+            float wide = max(1, _ScaledScreenParams.y / 820), step_ = _Face > .5 ? .025 : .02, here = Deep(at.xy);
             float4 d = here - float4(Deep(at.xy + float2(wide, 0)), Deep(at.xy - float2(wide, 0)), Deep(at.xy + float2(0, wide)), Deep(at.xy - float2(0, wide)));
             d = d < -.12 ? 0 : d;                     // the stage behind
             float2 jump = min(max(d.xz, d.yw), d.xz + d.yw);         // a slope goes on to the other side, an edge does not
             return smoothstep(step_, step_ * 1.6, max(jump.x, jump.y));
+        }
+
+        // The hard shadow a part in front throws on what lies under it (bangs on the forehead, chin on the neck, locks on locks, belts and coat on the body): a look into the depth a little way up, towards the light. One more look, so phones can have it too.
+        half Under(float4 at, float3 w, float3 n)
+        {
+            if (_Front > 0 || _Face > .5) return 0;          // none on a face: it lay as blotches on the forehead and across an eye (Design lead, 30 December 2026). The shade of the bangs is painted.
+            float here = Deep(at.xy), px = .024 * abs(UNITY_MATRIX_P._m11) * _ScaledScreenParams.y * .5 / here;
+            float up = ddy(TransformWorldToView(w).y) < 0 ? -1 : 1;          // which way is up on this screen
+            half sum = 0;          // three looks side by side, so that the edge of the shade is a line and not a stair
+            for (int k = -1; k <= 1; k++) { float gap = here - Deep(at.xy + float2(.45, up) * px + float2(k * 1.2, k * .5 * up)); sum += step(.018, gap) * step(gap, .22); }          // farther than .22 it is not lying on her
+            return sum / 3;
         }
 
         // Light of a hit on the bodies: one hard edge like the shadow, so it shapes them.
@@ -175,7 +186,7 @@ Shader "Game/Toon"
                 c.rgb = lerp(c.rgb, half3(.085, .08, .115), _Cover * step(i.bare, .5));
                 // One hard shadow, seen from the picture and not from the world: it stays at the lower left like in a drawing.
                 float3 face = float3(n.xy, -n.z);
-                half lit = _Fighter > .5 ? Lit(n) : .55 + .12 * step(.6, n.y);
+                half lit = _Fighter > .5 ? Lit(n) * (1 - Under(i.p, i.w, normalize(i.n))) : .55 + .12 * step(.6, n.y);
                 // What stands between them and the sun takes its light away. Their own body does not: the look starts beyond it, so faces stay as drawn.
                 half sun = _Fighter > .5 ? _Key.w * Shade(i.w + _Sun.xyz * .55) : 1;
                 half3 o = _Fighter > .5 ? Paint(c.rgb, n, lit, i.w.y) : c.rgb * lerp(_Shade.rgb, 1, lit);
@@ -188,7 +199,7 @@ Shader "Game/Toon"
                 if (_Fighter > .5 && _KeyTone.a > .5) { half3 light = _SkyTone.rgb + _KeyTone.rgb * sun * lit + half3(.18, .22, .42) * _Air.w; o = o * lerp(1, light, .62) + c.rgb * Pools(i.w, n) * lerp(1, .45, _Face) * .75; }
                 o = lerp(o, c.rgb * .5, step(abs(floor(i.uv.x * 16) - 5), .5) * step(.5, _Lamp));          // inside the hoods and sleeves of the Unquiet it stays black: no edge light, no sun
                 half line_ = _Fighter * Contour(i.p);
-                o = lerp(o, c.rgb * half3(.36, .22, .26), line_ * (_Face > .5 ? .55 : .42));
+                o = lerp(o, c.rgb * half3(.26, .15, .15), line_ * (_Face > .5 ? .75 : .65));
                 // Painted light on the hair: one torn band around the head.
                 half band = abs(face.y - .55 + (Noise(i.uv * 16) - .5) * .16);
                 o += _Shine * lit * smoothstep(.09, 0, band) * half3(.20, .19, .17);
@@ -233,14 +244,14 @@ Shader "Game/Toon"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
-            #define BOLD 1.4          // fighters only (trial): the line this much wider, and a little darker (by its square root)
+            #define BOLD 1.9          // fighters only: the line this much wider, and darker (by its square root), so that it holds at the size of a fight
             struct A { float4 p : POSITION; float4 round : TANGENT; float2 uv : TEXCOORD0; };   // round: direction shared by all corners at one spot, so the line has no gaps
             struct V { float4 p : SV_POSITION; float2 uv : TEXCOORD0; half fog : TEXCOORD1; float3 w : TEXCOORD2; };
             V vert(A i)
             {
                 V o; float3 w = TransformObjectToWorld(i.p.xyz);
                 o.w = w;
-                float d = min(distance(w, _WorldSpaceCameraPos), 8);
+                float d = min(distance(w, _WorldSpaceCameraPos), 14);
                 // An even line, a bit stronger than inside the figure.
                 w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * lerp(1, BOLD, _Fighter) * (.0008 + .0006 * Noise(i.uv * 9 + i.p.y * 14)) * d * 3 / abs(UNITY_MATRIX_P._m11);          // swells like a brush line
                 o.p = Flat(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(w).z);
@@ -251,7 +262,7 @@ Shader "Game/Toon"
                 clip(_Line - .01); Left(i.w);
                 if (_Impact > .5) return 1;
                 half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                half3 o = Recolour(c.rgb) * _Tint.rgb * lerp(half3(.50, .36, .40), half3(.24, .25, .34), _Void) * rsqrt(lerp(1, BOLD, _Fighter));
+                half3 o = Recolour(c.rgb) * _Tint.rgb * lerp(half3(.34, .20, .21), half3(.24, .25, .34), _Void) * rsqrt(lerp(1, BOLD, _Fighter));
                 if (_Fist0.w + _Fist1.w > 0) o = lerp(o, half3(.90, .12, .006), step(Alight(i.w), 1.1) * (1 - _Face));
                 return half4(MixFog(o, i.fog), 1);
             }

@@ -41,6 +41,13 @@ public static class HealerMoves
         ["lie"] = Gentle(90, 88, P(.62f, -.34f, .1f), P(.5f, .34f, -.06f), p => { p.hip = H(-.14f, -.17f); p.pelvis = -87; p.chest = -85; p.staff = P(-1, 0, .1f); p.leadFoot = P(.86f, -.18f, .02f); p.rearFoot = P(.87f, -.11f, -.02f); p.leadFree = 1; p.rearFree = 1; p.leadHeel = 50; p.rearHeel = 50; p.leadKnee = P(.2f, .15f, 1); p.rearKnee = P(.2f, 0, 1); p.lying = 1; }),
     };
 
+    /// <summary>Her shot with more of her in it (owner, 30 December 2026): she leans back as she draws the light and sends it with a step of the hips. The knees stay as they were (the camera's slant).</summary>
+    static HealerMoves()
+    {
+        var draw = Calm["draw"]; draw.hip.x -= .08f; draw.chest -= 12; draw.pelvis -= 3;
+        var send = Calm["send"]; send.hip.x += .07f; send.chest += 12; send.pelvis += 4; send.lead.y += .10f; send.rearHeel += 12;
+    }
+
     public static Pose Stand(float t) => Pose.Mix(Calm["stand"], Calm["breath"], .5f + .5f * Mathf.Sin(t * 2.3f));
 
     /// <summary>A move of hers: drawn back to coil, thrown to hit at wind seconds (the light leaves then), held, let go over let seconds.</summary>
