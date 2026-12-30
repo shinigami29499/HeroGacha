@@ -1,5 +1,5 @@
 """lielle_parts.py: clothes, hair, lily, ribbons and rapier of Lielle. Run by make_lielle.py, twice: LOW = False for the grown body, LOW = True for the one of the fight.
-Heights of the grown body: chin 1.45, collar 1.43 to 1.36, sash 1.07 to 1.02, hems of the skirt .885 to .735, stockings up to .70, boots up to .19."""
+Heights of the grown body: chin 1.45, collar 1.43 to 1.36, sash 1.07 to 1.02, hems of the skirt .90 to .73, stockings up to .70, white strap shoes."""
 U = Vector
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
 ROUND = 28 if LOW else 40; ANGLES = np.linspace(0, math.tau, ROUND, False)
@@ -95,14 +95,22 @@ def layer(off, hem, colour, inner, bows, deep, rows):
     under = [[skirt(a, height(a, t), off) for a in SA] for t in (1, .84, .5, .15, 0)]
     ties = [on_skirt(a, height(a, t)) for t in list(ts) + [1, .84, .5, .15, 0] for a in SA]
     ties_region[0] = small_skirt; first = len(V)
-    ring(outer, under, [colour] * (len(ts) - 3) + ["pale", colour] + [colour] + [inner] * 5, ties)
+    ring(outer, under, [colour] * (len(ts) - 1) + [colour] + [inner] * 5, ties)
     for i, t in enumerate(ts):                             # painted folds: light on the ridges, shade in the valleys and under the layer above
-        for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, .66 + .42 * math.cos(FOLDS * a + .5) * min(1, .35 + t) - .55 * max(0, 1 - t / .45)))
+        for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, .66 + .42 * math.cos(FOLDS * a + .5) * min(1, .35 + t) - .45 * max(0, 1 - t / .30)))
     for i in range(len(under) * len(SA)): TONE[first + len(ts) * len(SA) + i] = .06
-back = lambda a: max(0, -math.cos(a)) ** .8                  # short in front, a long tail behind, as on the sheet
-layer(.000, lambda a: .790 - .140 * back(a), "pale", "pale", 12, .016, 8 if LOW else 11)
-layer(.008, lambda a: .838 - .135 * back(a), "white", "pale", 11, .020, 7 if LOW else 10)
-layer(.017, lambda a: .925 - .125 * back(a) - .018 * max(0, -math.sin(a)), "white", "pale", 9, .022, 6 if LOW else 8)
+def lace_dot(a, z, off, wide, high):
+    """A small diamond of the lace, lying on the cloth of the skirt."""
+    global WHOLE
+    p = skirt(a, z, off); side = skirt(a + .02, z, off) - p; side.normalize(); up = skirt(a, z + .012, off) - p; up.normalize(); out = side.cross(up)
+    if out.dot(U((math.sin(a), -math.cos(a), 0))) < 0: out = -out; side = -side
+    p = p + out * .0022; ties_region[0] = small_skirt; face0 = len(F); old, WHOLE = WHOLE, True; add([p + up * high, p + side * wide, p - up * high, p - side * wide], [(0, 3, 2, 1)], "pale" if off < .012 else "steel", lambda q: on_skirt(a, z)); WHOLE = old; FLAT.update(range(face0, len(F)))
+# three short ruffled layers, level all round (owner's sheet of 31 December): pale blue under, two white over it, the top one higher on her left
+for off, hem, colour, bows, deep, rows in ((.000, lambda a: .752, "pale", 13, .018, 7), (.009, lambda a: .815 + .008 * math.sin(a), "white", 10, .026, 6), (.018, lambda a: .902 + .034 * math.sin(a), "white", 8, .030, 5)):
+    layer(off, hem, colour, "pale", bows, deep, rows if LOW else rows + 3)
+    for i in range(bows * 2):
+        a = -math.pi + math.tau * (i + .5) / (bows * 2); z = hem(a) - deep * wave(a, bows)
+        lace_dot(a, z + .020, off + .0050, .0048, .0075)
 # short white trousers under the skirt
 def hoop(s, z, x, rx, ry): return [U((s * x + rx * math.cos(a), .002 + ry * math.sin(a), z)) for a in np.linspace(0, math.tau, 24, False)]
 loft([[around(z, a, -.002) for a in ANGLES] for z in (1.03, 1.0, .96, .92, .88, .85, .83)], "white", pelvis)
@@ -120,10 +128,10 @@ bow(at, out.cross(U((0, 0, -1))) + U((0, 0, .25)), (0, 0, 1), out, .056, .020, .
 for i in range(2):
     name = f"Ribbon_sash_{i}"; pts = RIBBONS[name][1]; strip(pts, lambda u: .010 + .008 * u, out, "blue", there(along(name, pts), small_skirt))
 
-at = belt(BACKBOW, 0, .034); out = U((math.sin(BACKBOW), -math.cos(BACKBOW), 0))
-bow(at, out.cross(U((0, 0, -1))), (0, 0, 1), out, .042, .016, .009, "blue", there(trunk, "trunk"))
+at = belt(BACKBOW, -.014, .050); out = U((math.sin(BACKBOW), -math.cos(BACKBOW), 0))
+bow(at, out.cross(U((0, 0, -1))), (0, 0, 1), out, .082, .030, .015, "blue", there(trunk, "trunk"))
 for i in range(2):
-    name = f"Ribbon_back_{i}"; pts = RIBBONS[name][1]; strip(pts, lambda u: .008 + .006 * u, out, "blue", there(along(name, pts), small_skirt))
+    name = f"Ribbon_back_{i}"; pts = RIBBONS[name][1]; strip(pts, lambda u: .013 + .010 * u, out, "blue", there(along(name, pts), small_skirt))
 
 # ---------------------------------------------------------------- arms: bare shoulders and upper arms
 for s in (1, -1):
@@ -159,31 +167,38 @@ for s in (1, -1):
         name = f"Ribbon_arm{k}_{i}"; pts = RIBBONS[name][1]; WHOLE = True
         strip([U((p.x, p.y - .010, p.z)) for p in pts], lambda u: .0055 + .0035 * u, (0, -1, 0), "blue", there(along(name, pts), "arm")); WHOLE = False
 
-# ---------------------------------------------------------------- legs: bare above, white stockings with a cut lace top, white ankle boots with blue heels
+# ---------------------------------------------------------------- legs: bare above, white stockings with a cut lace top, white shoes with a strap
 def limb(s, z, a, off):
     off -= .010 * step(.72, .84, z)                        # slim under the skirt
     x, y, rx, ry = (float(np.interp(z, heights, table[:, k])) for k in range(4)); return U((s * (x + math.sin(a) * (rx + off)), y - math.cos(a) * (ry + off), z))
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = leg(s); A = np.linspace(-math.pi, math.pi, 20 if LOW else 30, False)
     loft([[limb(s, z, a, 0) for a in A] for z in np.linspace(.84, .66, 8)], "skin", w, "SKIN")
-    lip = lambda a, z, off: limb(s, z + .014 * wave(a, 10), a, off)
+    lip = lambda a, z, off: limb(s, z + .009 * wave(a, 12), a, off)
     bands([[lip(a, .690, -.001) for a in A], [lip(a, .692, .0042) for a in A], [limb(s, .662, a, .0042) for a in A], [limb(s, .655, a, .0026) for a in A]]
-          + [[limb(s, z, a, .0022) for a in A] for z in np.r_[np.linspace(.62, .52, 4), np.linspace(.49, .43, 4), np.linspace(.39, .14, 7)]], ["pale", "lace", "pale"] + ["white"] * 15, w)
+          + [[limb(s, z, a, .0022) for a in A] for z in np.r_[np.linspace(.62, .52, 4), np.linspace(.49, .43, 4), np.linspace(.39, .14, 7), .11, .085]], ["pale", "lace", "pale"] + ["white"] * 17, w)
     if not LOW:
         for i in range(10): jewel(limb(s, .676, -math.pi + math.tau * (i + .5) / 10, .006), .006, .008, .002, "pale", there(w, "leg"))
     X = float(np.interp(.12, heights, table[:, 0])); fw = lambda p: (lambda up, t: {f"J_Bip_{k}_LowerLeg": up, f"J_Bip_{k}_Foot": (1 - t) * (1 - up), f"J_Bip_{k}_ToeBase": t * (1 - up)})(step(.115, .165, p[2]), step(-.045, -.085, p[1]))
-    top = lambda a: .185 - .030 * max(0, 1 - abs(a) / .55) + .012 * max(0, 1 - abs(abs(a) - .75) / .35)
-    bands([[limb(s, top(a), a, .002) for a in A], [limb(s, top(a), a, .0110) for a in A], [limb(s, top(a) - .012, a, .0110) for a in A], [limb(s, .125, a, .0085) for a in A], [limb(s, .100, a, .0085) for a in A], [limb(s, .080, a, .002) for a in A]], ["blue", "blue", "white", "white", "white"], fw)
     def hoop2(y, half, z0, z1, n=18):
         c, h = (z0 + z1) / 2, (z1 - z0) / 2; return [U((s * X + math.copysign(abs(math.cos(a)) ** .8, math.cos(a)) * half, y, c + math.copysign(abs(math.sin(a)) ** .8, math.sin(a)) * h)) for a in np.linspace(0, math.tau, n, False)]
-    shoe = [(.070, .018, .056, .112), (.064, .030, .048, .134), (.042, .036, .042, .148), (.012, .036, .032, .146), (-.014, .036, .022, .120), (-.038, .037, .012, .092), (-.064, .037, .005, .070), (-.088, .032, .003, .054), (-.106, .021, .004, .041), (-.119, .007, .010, .030)]
+    foot = [(.066, .016, .050, .100), (.058, .027, .040, .122), (.036, .032, .034, .128), (.010, .032, .028, .108), (-.016, .033, .020, .082), (-.040, .034, .012, .066), (-.064, .034, .007, .055), (-.088, .030, .005, .044), (-.106, .019, .006, .033), (-.117, .006, .012, .025)]
+    loft([hoop2(*r) for r in foot], "white", fw)          # the foot in its stocking
+    # a low white shoe: high at the heel, cut low over the instep, round at the toe, with one strap
+    shoe = [(.074, .019, .044, .092), (.064, .031, .036, .090), (.040, .037, .030, .066), (.012, .037, .022, .046), (-.016, .037, .014, .040), (-.040, .038, .008, .046), (-.064, .038, .003, .061), (-.088, .034, .002, .050), (-.108, .023, .003, .039), (-.122, .008, .009, .029)]
     loft([hoop2(*r) for r in shoe], "white", fw)
     half = lambda y: float(np.interp(-y, [-r[0] for r in shoe], [r[1] for r in shoe]))
-    def block(ys, z0, z1, narrow=.95, colour="navy"):
+    def block(ys, z0, z1, narrow=.95, colour="steel"):
         loft([[U((s * X + sx * (half(y) * narrow), y, z)) for sx, y in [(1, y) for y in ys] + [(-1, y) for y in reversed(ys)]] for z in (z0, (z0 + z1) / 2, z1)], colour, fw)
-    block((.034, .050, .066, .072), 0, .056)                                                        # the heel
-    block((-.024, -.048, -.072, -.092, -.107, -.116), 0, .010, 1.02)                                   # the thin sole under the toe
-    jewel(limb(s, .135, 0, .012), .007, .013, .005, "pearl", there(fw, "leg"))
+    block((.036, .050, .066, .074), 0, .044, .80, "pale")                                              # the heel
+    block((-.030, -.052, -.074, -.094, -.110, -.119), 0, .006, 1.02)                                   # the thin sole under the toe
+    strap = lambda y, high, wide: [U((s * X + wide * math.cos(t), y, .030 + (high - .030) * math.sin(t) ** .6)) for t in np.linspace(0, math.pi, 9)]
+    WHOLE = True
+    tube(strap(-.022, .090, .041), .0072, "steel", fw, sides=5)
+    tube([U((s * X + .033 * math.cos(t), .050 - .006 * math.sin(t), .088)) for t in np.linspace(0, math.tau, 14, False)], .0030, "pale", fw, sides=4, closed=True)   # the top edge at the heel
+    tube([U((s * X + half(y) * side_ * .98, y, float(np.interp(-y, [-r[0] for r in shoe], [r[3] for r in shoe])))) for side_, ys in ((1, (.05, .02, -.02, -.05, -.07)), (-1, (-.07, -.05, -.02, .02, .05))) for y in ys], .0030, "pale", fw, sides=4, closed=True)
+    ball((s * (X + .040), -.022, .052), (.0055,) * 3, "silver", fw, n=8, m=6)
+    WHOLE = False
 
 # ---------------------------------------------------------------- hair
 def line(az):
@@ -216,7 +231,7 @@ def mantle(off, long_, colour, cols, rows):
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]
     flat = [u for r in g for u, _ in r]; vs_ = [v for r in g for _, v in r]; it = iter([on_mane(U(p), u) for u, p in zip(flat + flat, v_)]); first = len(V); add(v_, f, colour, lambda p: next(it), "HAIR"); P[-len(v_):] = [None] * len(v_)
     if len(V) == first + len(v_):          # painted waves: light on each crest, shade under it
-        for j, (u, v) in enumerate(zip(flat, vs_)): TONE[first + j] = .76 + .24 * math.sin(v * WAVES + u * 5 + 1.2) * step(.20, .45, v) - .10 * math.cos(u * 25) ** 2; TONE[first + o + j] = .14
+        for j, (u, v) in enumerate(zip(flat, vs_)): TONE[first + j] = .76 + .24 * math.sin(v * WAVES + u * 5 + 1.2) * step(.20, .45, v) - .05 * math.cos(u * 25) ** 2; TONE[first + o + j] = .14
 mantle(-.004, .96, "hair", 34 if LOW else 56, 24 if LOW else 34)
 mantle(-.028, 1.0, "deep", 24 if LOW else 36, 14 if LOW else 20)
 def hanging(u):
@@ -257,7 +272,7 @@ for pts, wide, lift, dark, side, i in (
     (((-15, 1.702), (-11, 1.668), (-6, 1.625), (-3, 1.585), (-3, 1.548)), .017, .0092, 0, 1, 1),
     (((-16, 1.704), (-26, 1.682), (-38, 1.650), (-48, 1.615), (-54, 1.585)), .024, .010, 0, 1, 0),
     (((-15, 1.704), (-40, 1.686), (-62, 1.642), (-76, 1.580), (-84, 1.525)), .032, .018, 0, 1, 0), (((-14, 1.706), (-34, 1.688), (-52, 1.654), (-65, 1.606), (-71, 1.548)), .029, .014, .03, 1, 0)):
-    sweep(pts, wide, FR[i], lift, end=.0005, dark=dark, side=side)
+    sweep(pts, wide * 1.3, FR[i], lift, end=.0005, dark=dark, side=side)
 # the long strands before the ears: behind the cheek, forward only under the chin, ending in a wave
 fall = lambda u: min(1, .04 + 2.6 * u) * (1 - max(0, (u - .40) / .60) ** 1.35)
 for s, k in ((1, "L"), (-1, "R")):
@@ -280,7 +295,7 @@ bow(KNOT, (0, 1, .25), (0, 0, 1), OUT, .058, .022, .012, "blue", HEADW)
 for i in range(2):
     name = f"Ribbon_lily_{i}"; pts = RIBBONS[name][1]; strip(pts, lambda u: .009 + .006 * u, (-1, 0, 0), "blue", there(along(name, pts), None))
 
-# ---------------------------------------------------------------- rapier after her card (30 December 2026): a smooth navy grip, a round pommel with a small knob, a straight cross bar, one bow over the knuckles, two open rings before the bar, a white lily where they meet, a long blade with a ridge
+# ---------------------------------------------------------------- rapier after her sheet (31 December 2026): a wound grip, a pointed pommel, long pointed quillons, a knuckle bow of three bars, a white lily where they meet, a long blade with a ridge
 RW = rigid("Rapier")
 def pole(h, x=0, z=0): return RAPIER + BLADE * h + U((x, 0, z))
 KNUCK, FACE_ = (-.74, -.67), (-.67, .74)                 # across the blade: to the knuckles of the closed fist, and out of its back, where the lily sits. The bar lies along KNUCK, so that it passes above the wrist.
@@ -288,23 +303,23 @@ def hilt(h, k, f=0): return pole(h, KNUCK[0] * k + FACE_[0] * f, KNUCK[1] * k + 
 def turned(hs, colour, n=10):
     loft([[pole(h, r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, math.tau, n, False)] for h, r in hs], colour, RW)
 WHOLE = True
-turned([(-.128, .0020), (-.125, .0062), (-.119, .0068), (-.113, .0040), (-.111, .0085), (-.105, .0142), (-.096, .0166), (-.087, .0142), (-.081, .0085), (-.077, .0110), (-.072, .0110)], "silver")          # knob, ball, collar
-turned([(-.073, .0104), (-.045, .0122), (-.010, .0126), (.030, .0118), (.052, .0108)], "navy")                 # grip
-turned([(.050, .0125), (.056, .0150), (.066, .0150), (.074, .0110)], "silver")
-# the bar: round, a little thicker towards its flat ends
+turned([(-.136, .0006), (-.124, .0075), (-.112, .0092), (-.103, .0058), (-.098, .0130), (-.092, .0130), (-.087, .0092), (-.080, .0100)], "silver")          # pointed pommel, collar
+turned([(-.081, .0100), (-.050, .0128), (-.010, .0132), (.030, .0120), (.054, .0106)], "steel")                 # grip, wound with a silver cord
+tube([pole(h, .0136 * math.cos(h * 190), .0136 * math.sin(h * 190)) for h in np.linspace(-.076, .046, 30 if LOW else 70)], .0021, "silver", RW, sides=4)
+turned([(.050, .0125), (.058, .0160), (.068, .0150), (.078, .0110)], "silver")
+# the cross guard: two long flat quillons with a point at each end, rising a little
 for s in (1, -1):
-    tube([hilt(.062, s * k) for k in (.004, .030, .060, .076)], lambda t: .0052 + .0016 * t, "silver", RW, sides=8); tube([hilt(.062, s * .075), hilt(.062, s * .083)], .0086, "silver", RW, sides=8)
-# the bow: from the pommel in one sweep over the knuckles to the bar
-tube([hilt(*q) for q in ((-.100, .012), (-.106, .034), (-.090, .058), (-.050, .073), (-.005, .070), (.035, .050), (.057, .024))], .0050, "silver", RW, sides=8)
-# two open rings on the side of the blade, each end rolled into a bead
-for s in (1, -1):
-    ring_ = [hilt(.086 + .0265 * math.sin(a), s * (.031 - .0265 * math.cos(a))) for a in np.linspace(-.95, math.pi + .75, 11 if LOW else 18)]
-    tube(ring_, .0042, "silver", RW, sides=6); ball(ring_[-1], (.0068,) * 3, "silver", RW, n=8, m=6)
-# the lily: six pointed petals, open towards whoever looks at the back of her hand; a smaller one on the other side, so that it shows whichever way she faces
-for side_, long_ in ((1, .042), (-1, .034)):
-    c = hilt(.064, 0, side_ * .0145); out = hilt(.064, 0, side_) - hilt(.064, 0, 0)
-    flower(c, out, 6, long_, long_ * .21, "petal", RW, curl=.60, turn_=.3); ball(c + out * .007, (.0045,) * 3, "gold", RW, n=6, m=5)
+    tube([hilt(*q) for q in ((.062, s * .006), (.059, s * .040), (.061, s * .075), (.068, s * .100), (.076, s * .116))], lambda t: .0072 - .0058 * t ** 2, "silver", RW, sides=8)
+    tube([hilt(*q) for q in ((.068, s * .014), (.090, s * .030), (.108, s * .032), (.112, s * .022), (.104, s * .017))], .0036, "silver", RW, sides=6)          # a curl beside the blade
+# the knuckle bow: three thin bars in one sweep from the guard towards the pommel, the end rolled outwards
+for f, far, end in ((.000, .074, -.108), (.008, .064, -.070), (-.008, .056, -.050)):
+    way = ((.058, .022), (.030, far - .010), (-.010, far), (-.050, far - .016), (-.085, far - .036), (end, .030 if end < -.09 else .016))
+    tube([hilt(h, k, f) for h, k in way] + ([hilt(-.122, .034, f), hilt(-.118, .044, f)] if end < -.09 else []), .0034, "silver", RW, sides=6)
+# the lily: six pointed petals, open towards whoever looks at the back of her hand, one on the other side too, so that it shows whichever way she faces
+for side_, long_ in ((1, .052), (-1, .046)):
+    c = hilt(.064, 0, side_ * .0155); out = hilt(.064, 0, side_) - hilt(.064, 0, 0)
+    flower(c, out, 6, long_, long_ * .22, "petal", RW, curl=.35, turn_=0); ball(c + out * .008, (.0050,) * 3, "pearl", RW, n=6, m=5)
 WHOLE = False
 def section(h, w, t): return [pole(h, 0, w), pole(h, t, 0), pole(h, 0, -w), pole(h, -t, 0)]
-first = len(V); loft([section(h, w, t) for h, w, t in ((.070, .0135, .0064), (.105, .0135, .0064), (.125, .0112, .0060), (.20, .0104, .0056), (.55, .0088, .0048), (.82, .0066, .0040), (.90, .0006, .0006))], "silver", RW)
+first = len(V); loft([section(h, w, t) for h, w, t in ((.070, .0135, .0064), (.108, .0120, .0064), (.130, .0180, .0062), (.146, .0112, .0060), (.20, .0104, .0056), (.55, .0088, .0048), (.82, .0066, .0040), (.90, .0006, .0006))], "silver", RW)
 if len(V) > first: tone(first, [4] * 7, lambda i, u: (.62, .95, .30, .70)[int(u * 4 + .5) % 4])          # its ridge parts a light half from a dark one
