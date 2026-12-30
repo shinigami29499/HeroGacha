@@ -2,6 +2,8 @@
 
 **Now (30 December 2026, Claude Design lead, branch `claude/design-captain`).** The silver mini boss and the demon (Kiln Brute) are drawn: `Design/CAPTAIN-AND-DEMON.md`, pictures in `Design/enemies/`, full size `D:/AnimeArt/HeroGacha/enemies/{captain,brute}/`. Painted on this PC (Animagine); the sheets are drawn by `Design/enemies/*_sheet.py`. Next: the Story lead names the captain; the Model and Fight leads build.
 
+**Lin's face outline (`claude/lin-line` 7d00ef10): accepted.** With it the whole of Lin's new look is a yes: quality 7 of 10, likeness to the card 7 of 10. The tiny tooth low on each jaw side shows only very large and does not block. Seen in Blender only: look once in Unity before it ships.
+
 **Models of the two new foes (`claude/model-captain` 4dfb9ba6): both refused.** Judged against the soldiers and heroes in the game. My brute sheet was too flat and the model followed it; **the concept now wins for the brute's shape and detail.**
 
 **Captain: quality 6 of 10, likeness 6 of 10.** Above a soldier, below a hero. Outline, halberd, one great shoulder and the colours are right. Fix:
