@@ -5,6 +5,7 @@
 - **Fault:** her top had no armholes. The bare upper arm went straight through the side of the shirt, and in a punch its round end lay on her chest. The rim meant as an armhole was tied to the trunk and hidden inside it.
 - **Mended** (`red_parts.py`, arm part): the cloth goes on over the root of the arm with the arm's own weights and ends in a dark rim, higher on top than under the arm. Nothing else differs: a build of the unchanged scripts matched the game file to 0.0, and face, bones and pictures are the same. Only `Assets/Design/Hero.fbx`; 480 triangles more in the fight body. Seen in Blender only, not in Unity.
 - Before and after: `D:/AnimeArt/HeroGacha/work/lin-model/sleeve-2026-12-30/lin-armholes-before-after.jpg`.
+- **The owner then said: "Not that sleeve the shirt bottom".** The two wide leather flaps on the coat stuck out at her hips like stiff trays and the red coat poked through them. Her card has none: they are gone, two slung belts with a gold plate and a tassel stand in their place (`red_parts.py`), and the coat is drawn a little closer (`make_red.py`). Only the 32 `Cloth_Skirt` bones moved; face, names and pictures are the same. Simulator `coat` with her: 12 of 12 ok. Seen in the simulator, not in Unity. Before and after: `lin-hem-before-after.png` in the same folder.
 
 ## Soldiers (Soldiers lead, `claude/soldiers-resize`). Read this first for any soldier.
 

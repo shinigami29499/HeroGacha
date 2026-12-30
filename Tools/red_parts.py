@@ -134,20 +134,15 @@ def lies_on(p):
     """Weights of what lies on the coat: those of the cloth under it."""
     i = int(np.argmin(((GRID - np.array(tuple(p))) ** 2).sum(2))); return on_coat(GU[i // len(GV)], max(0, GV[i % len(GV)]), U(p))
 lies_on.region = small_coat
-for s in (1, -1):
-    def flap(q, r):
-        v = -.02 + (.40 + .26 * q - .05 * math.sin(math.pi * q)) * r; u = .030 + .015 * r + (.185 + .015 * r) * q; return coat(u if s < 0 else 1 - u, max(0, v), .010 + .004 * r) + U((0, 0, .5 * min(0, v) * -.02))
-    first = len(V); QS, RS = np.linspace(0, 1, 7 if LOW else 13), np.linspace(0, 1, 7 if LOW else 15); slab([[flap(q, r) for q in QS] for r in RS], .0045, "brown", lies_on, edge="dark", edge_r=.0034)
-    if len(V) > first:                                  # leather: shade under the belt and in the middle of the bend, worn light towards its lower edge
-        for i, r in enumerate(RS):
-            for j, q in enumerate(QS): TONE[first + i * len(QS) + j] = max(0, min(1, .50 - .34 * math.exp(-(r / .16) ** 2) + .22 * math.exp(-((r - .90) / .10) ** 2) + .16 * math.sin(math.pi * q * 1.5 + .4) * r))
-    if not LOW:                                         # tooled scrolls in the leather
-        for q0, r0, big in ((.30, .30, .13), (.62, .38, .12), (.40, .58, .12), (.74, .62, .12), (.62, .82, .10)):
-            tube([flap(q0 + big * (1 - .7 * t) * math.cos(1 + 8 * t), r0 + big * .8 * (1 - .7 * t) * math.sin(1 + 8 * t)) + (flap(q0, r0) - U((0, .01, flap(q0, r0).z))).normalized() * .001 for t in np.linspace(0, 1, 14)], .0017, "tan", lies_on, sides=4)
-    for q in (.03, .98):
-        WHOLE = True; c = flap(q, 1); out = U((c.x, c.y - .01, 0)).normalized(); c = c + out * .004; hold = lies_on(c); tw = lambda p, hold=hold: hold; tw.region = small_coat
-        ball(c, (.0085,) * 3, "metal", tw, n=8, m=5); ball(c + U((0, 0, -.015)), (.0080, .0080, .0095), "gold", tw, n=8, m=5)
-        tube([c + U((0, 0, -.020)), c + U((0, 0, -.034)), c + U((0, 0, -.060)), c + U((0, 0, -.084))], lambda t: .0070 + .0060 * t, "red", tw, sides=7); WHOLE = False
+# Two belts slung on the hips, crossing, with a gold plate and a tassel on her left, as on her card (owner, 30 December 2026, on the two wide leather flaps that stood out here: "Not that sleeve the shirt bottom"). They lie close on the body and over the coat where it covers the hips.
+def slung(z_, lift, wide, colour):
+    A_ = np.linspace(-math.pi, math.pi, 30 if LOW else 60); out = lambda a: .009 + lift + .020 * step(.36, .80, abs(a))
+    slab([[around(z_(a) + h, a, out(a)) for a in A_] for h in (wide, 0, -wide)], .0050, colour, pelvis, edge="dark", edge_r=.0030)
+slung(lambda a: .972 - .024 * math.sin(a), .004, .0135, "brown")
+slung(lambda a: .958 + .020 * math.sin(a), .000, .0105, "tan")
+WHOLE = True; at_ = .62; p = around(.958, at_, .040); turn = Matrix.Rotation(at_, 3, "Z"); box(p, (.040, .010, .040), "gold", pelvis, turn); box(p + turn @ Vector((0, -.005, 0)), (.022, .006, .022), "metal", pelvis, turn)
+c = p + turn @ Vector((0, -.006, -.028)); ball(c, (.0085,) * 3, "metal", pelvis, n=8, m=5); ball(c + U((0, 0, -.015)), (.0080, .0080, .0095), "gold", pelvis, n=8, m=5)
+tube([c + U((0, -.002 * i, -.020 - .024 * i)) for i in range(4)], lambda t: .0070 + .0065 * t, "red", pelvis, sides=7); WHOLE = False
 tube([front(x, z, .004) for x, z in ((-.060, .990), (-.030, .962), (0, .936), (.030, .962), (.060, .990))], .0045, "gold", pelvis, sides=5)          # the point of gold under the belt
 
 # ---------------------------------------------------------------- legs: ellipses measured on the reshaped body
