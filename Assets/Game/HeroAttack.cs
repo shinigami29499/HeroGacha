@@ -31,6 +31,7 @@ public partial class Hero
             foreach (var f in All.ToArray()) if (f != foe && f is Foe { Alive: true, Safe: false } && Flat(f.transform.position - at).magnitude < WaveWide) f.Hurt(this, wave, f.Drawn + Vector3.up * .7f);
         }
         else if (Sworn) { Rims++; foe.Grant(Source.IronRim, this, Trait.Attack, -RimStacks, RimTime); if (foe.Alive) foe.Startle(Vector3.zero); }
+        else if (Wandering) { Measures++; Lower_(foe, Source.MeasuredCut, Trait.Defense, MeasureMost, MeasureTime); }
         else if (Bladed) { Bulwarks++; Shell(maxHealth * GuardShell, GuardShellTime); Holy.Barrier(this, GuardShellTime, false); }
     }
     /// <summary>One stack less on this enemy for every hit, up to so many; each hit renews them all.</summary>

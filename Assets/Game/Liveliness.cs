@@ -22,6 +22,7 @@ public partial class Hero
     {
         Job.Warrior => new(1.9f, .032f, .018f, 4, 2.6f, .040f, 3.1f),          // hot: quick, the weight never stays
         Job.Assassin => new(3.4f, .020f, .012f, 3, 2.0f, .018f, 5.3f),     // still, and then a small change
+        Job.Wanderer => new(3.9f, .018f, .012f, 3, 2.4f, .016f, 6.4f),    // very still
         Job.Knight => new(3.8f, .022f, .020f, 2, 2.8f, .014f, 6.1f),       // heavy and calm
         Job.Guard => new(3.6f, .022f, .021f, 2, 2.9f, .014f, 5.8f),       // as heavy, a little younger
         Job.Frost => new(2.9f, .030f, .024f, 4, 3.6f, .028f, 4.4f),        // big shoulders, deep breath

@@ -57,10 +57,14 @@ public partial class Hero : Ranked
     static readonly Strike[]
         Sword1 = Axe(("hit9", 1.0f), ("hit2", 1.0f), ("hit3", .9f)),
         Sword2 = Axe(("hit2", 1.0f), ("hit9", 1.0f), ("hit1", 1.4f));
+    // Suyin (HeroGourd.cs), with the same beats: cut, cut, thrust; in attack 2 she thrusts first and ends on a cut.
+    static readonly Strike[]
+        Jian1 = Axe(("hit9", 1.1f), ("hit2", 1.1f), ("hit1", 1.5f)),
+        Jian2 = Axe(("hit1", 1.5f), ("hit2", 1.1f), ("hit9", 1.1f));
     static Strike[] Axe(params (string name, float far)[] looks) => looks.Select((x, i) => { var s = LinBeats[i]; s.name = x.name; s.far = x.far; return s; }).ToArray();
-    Strike[] Plainly(bool second) => Form == Form.Wolf ? Bites : job == Job.Warrior ? second ? Attack2 : Attack1 : Icy ? second ? Axes2 : Axes1 : Bladed ? second ? Cuts2 : Cuts1 : Sworn ? second ? Sword2 : Sword1 : Assassin ? second ? Rapier2 : Rapier1 : second ? Kicks : Combo;          // the usual attack of those who strike by hand
+    Strike[] Plainly(bool second) => Form == Form.Wolf ? Bites : job == Job.Warrior ? second ? Attack2 : Attack1 : Icy ? second ? Axes2 : Axes1 : Bladed ? second ? Cuts2 : Cuts1 : Sworn ? second ? Sword2 : Sword1 : Wandering ? second ? Jian2 : Jian1 : Assassin ? second ? Rapier2 : Rapier1 : second ? Kicks : Combo;          // the usual attack of those who strike by hand
     /// <summary>Before the first blow of a chain. The attacks of Lin and Lielle begin with their first blow after anything that broke them off; the others go on as they always have.</summary>
-    int Over => job is Job.Warrior or Job.Assassin or Job.Frost || Bladed || Sworn ? -1 : 0;
+    int Over => job is Job.Warrior or Job.Assassin or Job.Frost || Bladed || Sworn || Wandering ? -1 : 0;
     /// <summary>For the checks: the blows of Lin's attack 1 (false) or attack 2 (true).</summary>
     public static System.Collections.Generic.IReadOnlyList<Strike> Blows(bool second) => second ? Attack2 : Attack1;
     public bool Kicking => kicks;
@@ -129,7 +133,7 @@ public partial class Hero : Ranked
 
     /// <summary>A shot starts a counter only if whoever shot stands within reach of the counter blow (owner, 27 December 2026); from farther away nothing answers it. within: that reach in metres, 99 for a blow by hand, which is answered as always.</summary>
     float within = 99;
-    bool CanCounter => half == Half.None && open > 0 && prey && prey.Alive && !Kit.Far && !Assassin && !Icy && !Bladed && Flat(prey.transform.position - transform.position).magnitude <= within;
+    bool CanCounter => half == Half.None && open > 0 && prey && prey.Alive && !Kit.Far && !Assassin && !Wandering && !Icy && !Bladed && Flat(prey.transform.position - transform.position).magnitude <= within;
     public bool Guarding => guard >= 0 && Alive;
     /// <summary>The dome does not slide, so whoever is in it does not either.</summary>
     public override bool Firm => Guarding || base.Firm; public override bool Clearheaded => half != Half.None && (casting || Hopping) || base.Clearheaded;
@@ -410,6 +414,7 @@ public partial class Hero : Ranked
             case Job.Assassin: StartCoroutine(Executes_()); break;
             case Job.Frost: StartCoroutine(Rings_()); break;
             case Job.Guard: StartCoroutine(Walls_()); break;
+            case Job.Wanderer: StartCoroutine(Crosses_()); break;
             case Job.Mage: StartCoroutine(Nights_()); break;
             case Job.Healer: Attack(Calls_, foe); Holy.Call(this, Calls_.windup); break;
             default: Attack(Raise_, foe); break;
@@ -420,7 +425,7 @@ public partial class Hero : Ranked
     bool Worth(Fighter foe, float far) => job switch
     {
         Job.Healer => Celeste.Worth(this),
-        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < SeverFar && (Saved.AtOnce || foe is Foe { Giant: true } || Lined_(Lane_()).Length >= Crowded || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Assassin => Frailest(), Job.Frost => foe && far < RingWide && Pays(foe, RingWide), Job.Mage => foe && far < NightFar && Worthy_(foe), Job.Guard => foe && far < UnbrokenWide && (Pays(foe, UnbrokenWide) || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), _ => foe && far < 7 && Pays(foe, 7),
+        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < SeverFar && (Saved.AtOnce || foe is Foe { Giant: true } || Lined_(Lane_()).Length >= Crowded || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Assassin => Frailest(), Job.Frost => foe && far < RingWide && Pays(foe, RingWide), Job.Mage => foe && far < NightFar && Worthy_(foe), Job.Guard => foe && far < UnbrokenWide && (Pays(foe, UnbrokenWide) || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Wanderer => foe && far < 7 && Thickest_() is { } thick && Pays(thick, far + CrossWide), _ => foe && far < 7 && Pays(foe, 7),
     };
     const float Early = 5, PerBlow = .006f, Dying = .4f; const int Crowded = 3;          // seconds of fighting before the first ultimate; mana for each blow that lands, 0..1; so little health an enemy has left; so many enemies
     /// <summary>AUTO keeps the ultimate for three enemies in reach, a giant, or an enemy who is badly hurt. An enemy who prepares a crushing blow is no reason: that is for the player to see.</summary>
@@ -553,7 +558,7 @@ public partial class Hero : Ranked
             if (springs && far > Leap) { Charge((Ranked)foe); return; }          // too far for the knee: she runs in low first
             bool leaps = springs; if (leaps) Sprung();          // the dash into the lock
             // This dash and the end of a long run are a flying knee, otherwise the next blow of the chain follows.
-            if (!Assassin && Form != Form.Wolf && (leaps && far > 1.5f || (!Waits || knee) && free && running > .30f && far < 3.1f && far > 1.5f)) { chain = Over; Either(); Flights++; running = 0; next = Pause(); Basic(Icy || Bladed || Sworn ? Vault : Flying, foe); return; }
+            if (!Assassin && !Wandering && Form != Form.Wolf && (leaps && far > 1.5f || (!Waits || knee) && free && running > .30f && far < 3.1f && far > 1.5f)) { chain = Over; Either(); Flights++; running = 0; next = Pause(); Basic(Icy || Bladed || Sworn ? Vault : Flying, foe); return; }
             if (far < 2.35f || leaps)
             {
                 var blows = Plainly(kicks); if (idle > 1.2f) chain = 0; else if (++chain >= blows.Length) { chain = 0; if (drill > 0) kicks = !kicks; } if (chain == 0) Either();
@@ -582,7 +587,7 @@ public partial class Hero : Ranked
         return half == Half.None ? Worth(foe, far) ? CallGreat : Nothing : ReadyFor(CallGreat) && Pays_() ? CallGreat : Nothing;
     }
     /// <summary>Her skills run as a scene of their own and say themselves when it is over.</summary>
-    bool Scripted => job is Job.Assassin or Job.Frost or Job.Knight or Job.Mage or Job.Guard || half != Half.None;
+    bool Scripted => job is Job.Assassin or Job.Frost or Job.Knight or Job.Mage or Job.Guard or Job.Wanderer || half != Half.None;
 
     /// <summary>A new chain: fists or feet, for Lin attack 1 or 2, by chance. In the playground the button says it.</summary>
     void Either() { if (drill <= 0) kicks = Random.value < .5f; }
@@ -596,6 +601,7 @@ public partial class Hero : Ranked
         if (Kit.second == Kit.Second.Star && Gathers_()) { StartCoroutine(Opens_()); return; }
         if (Kit.second == Kit.Second.Stance && Foe.Left > 0 && Celeste.Near(this, StanceWide) >= Mathf.Min(2, Foe.Left)) { StartCoroutine(Stances_()); return; }
         if (Kit.second == Kit.Second.Rampart && Needed_()) { StartCoroutine(Stands_Fast()); return; }
+        if (Kit.second == Kit.Second.Gourd && Close_()) { StartCoroutine(Draws_Sword()); return; }
         if (Kit.second == Kit.Second.Leap && foe && far < 1.7f) { Wait = Kit.rest; var away = Flat(transform.position - foe.transform.position).normalized; if (Mathf.Abs(transform.position.x + away.x * 3) > Edge) away.x = -away.x; Roll((away + Vector3.back * (transform.position.z * .3f)).normalized); }
         if (Kit.second == Kit.Second.Song && foe && far < 8) { Wait = Kit.rest; songEnd = Time.time + SongTime; foreach (var h in Team) if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }
     }

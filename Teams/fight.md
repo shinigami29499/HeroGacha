@@ -5,6 +5,16 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (31 December): Suyin, the second assassin (`claude/fight-assassin`, on `claude/fight-reinhart`)
+
+- **Name:** "Suyin" is a working one (not found in `Design/`), "The Quiet Road" her title; the Story lead gives hers. Renaming: the texts may change freely; the saved key is `Job.Wanderer` (`wanderer`), which says nothing of her name; `Kit.hero`, `Resources/Suyin` and `Cards/suyin` follow the name.
+- **In the game:** `HeroGourd.cs`, Assassin class, check mode `gourd`. Card from the owner's `card-2.webp` (`Design/cards/suyin_card.py`).
+- **Kit:** Measured Cut (attack: last blow -1 defense stack 4 s, up to 3, target only); Still Water Draw (rest 8 s: 40 damage and 2 s silence within 1.4 m, invulnerable while drawing); Unwatched Blade (20% more damage on an enemy who fights another hero); Three Crossings (charge 40: into the thickest group, 3 x 35 damage within 1.9 m, last cut 1 s stun, invulnerable); class passive Gathering Tide as Lielle.
+- **Stand-ins:** plain body and common moves until the Model lead builds `Resources/Suyin`; skill squares are details of her drawing; no sounds or effects of her own.
+- **For Model:** the body is loaded as `Resources/Suyin` (`Arena.Of`); sheet `D:/AnimeArt/HeroGacha/work/assassin-owner-2026-12-31/sheet.webp`.
+- **Drafts for the UI writer:** skill names and texts (`Kit.cs`), `role.Suyin`. **For Story:** `title.Suyin`, `spoken.Suyin`, `story.txt` and `voices.txt` under Suyin.
+- **Not done:** not seen in Unity; balance not measured; chapter strengths not retuned.
+
 ## Now (31 December): Reinhart, the second knight (`claude/fight-reinhart`, on `claude/fight-no-elements`)
 
 - **In the game:** `Job.Guard` (saved key `guard`), Knight class, `HeroOath.cs`, check mode `oath`. Card from the owner's drawing (`Design/cards/reinhart_card.py`).

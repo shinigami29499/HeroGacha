@@ -78,6 +78,18 @@ win = Good. We all walk home.
 lose = Get back... go.
 lose = I could not... hold.
 
+# Suyin
+enter = The road brought me here.
+enter = Let us be quick.
+ultimate = Three crossings.
+ultimate = Look once.
+low = Not yet.
+low = I have walked worse.
+win = Quiet again.
+win = The road goes on.
+lose = So this is the end of it...
+lose = Go on... without me.
+
 # Severine
 enter = Who goes there? Answer me.
 enter = I will take the first blow.

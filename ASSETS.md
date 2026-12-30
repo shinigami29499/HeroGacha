@@ -65,3 +65,7 @@
 ## Reinhart's card (31 December 2026)
 
 `Assets/Art/reinhart/card.png`, his four stand-in skill squares and the pictures in `Cards/reinhart/`: the owner's own drawing (`D:/AnimeArt/HeroGacha/work/reinhart-owner-2026-12-31/card-2.webp`), not repainted; scaled and set on a ground by `Design/cards/reinhart_card.py`.
+
+## Suyin's card (31 December 2026)
+
+`Assets/Art/suyin/card.png`, her four stand-in skill squares and the pictures in `Cards/suyin/`: the owner's own drawing (`D:/AnimeArt/HeroGacha/work/assassin-owner-2026-12-31/card-2.webp`), not repainted; cropped, scaled and set on a ground by `Design/cards/suyin_card.py`.

@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>The three main classes and their seven sub classes (owner, 26 December 2026).</summary>
 public enum Role { Melee, Range, Support }
 /// <summary>Who a hero is: the key the saved file, the team and the pages know her by. The first seven stand for the first hero of the class of that name (Warrior is Lin) and for the class itself; whoever comes later into a class that has a hero gets a key of her own here, and her kit says which class it is (Kit.Class, Hero.Class). So: job asks "is it Lin?", Class asks "is it a warrior?". The names are written into the saved file: never rename one, never change the order, new ones at the end.</summary>
-public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter, Frost, Guard }
+public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter, Frost, Guard, Wanderer }
 /// <summary>How far a class fights: hand to hand, med range or long range. An assassin takes long range before med range.</summary>
 public enum Band { Close, Med, Long }
 
@@ -56,7 +56,7 @@ public class Kit
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
-    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains, Stance, Star, Rampart }
+    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains, Stance, Star, Rampart, Gourd }
     public Job job; public Role role; public string about;
     /// <summary>The class. It is the key itself, except for a hero who came into a class that had one already: she names it in into.</summary>
     public Job Class => into ?? job; public Job? into;
@@ -156,6 +156,13 @@ public class Kit
             S("Sworn Word", "Passive", "guard", "[on:When another hero falls below @oathlow% health:] a [barrier:barrier] of [n:@oathshell%] of his full health for [n:@oathtime s].\n[dim:Once every @oathrest s.]"),
             S("Unbroken Wall", "Ultimate", "wall", "[n:@unbrokendamage damage] to enemies [area m=@unbrokenwide:around him]. [push:Push back] and [stun:stun] for [n:@unbrokenstun s]. They fight only him for [n:@unbrokentaunt s].\n[on:All heroes:] a [barrier:barrier] of [n:@unbrokenshell%] of his full health and [n:+@unbrokenstacks] [defup:defense stacks] for [n:@unbrokentime s].") },
             Own = S("Steady Shield", "Knight passive", "guard", "[on:After a block:] [n:+@steadystacks] [defup:defense stacks] for [n:@steadytime s].") },
+        // Suyin, the second assassin (Teams/confirmed/new-assassin.md, HeroGourd.cs). The name is a working one until the Story lead gives hers; the names and texts of her skills are Fight's drafts until the UI writer has written them.
+        new() { job = Job.Wanderer, into = Job.Assassin, role = Role.Melee, about = "Walks into the middle of them and cuts whoever is not looking.", hero = "Suyin", art = "suyin", pace = 6.2f, interval = .74f, rest = Hero.DrawRest, charge = 40, often = Often + Hero.EdgeOften, times = Times, second = Second.Gourd, skills = new[] {
+            S("Measured Cut", "Attack", "power", "[on:On the last blow of her attack:] [n:-1] [defdown:defense stack] on the enemy for [n:@measuretime s], up to [n:@measuremost]. Each one renews them all."),
+            S("Still Water Draw", "Skill", "hunt", "[n:@drawdamage damage] to all enemies [area m=@drawwide:around her].\n[on:On hit:] [silence:silence] for [n:@drawsilence s].\n[on:While drawing:] [safe:invulnerable]."),
+            S("Unwatched Blade", "Passive", "eye", "[n:+@unseenmore%] damage on an enemy who is fighting another hero."),
+            S("Three Crossings", "Ultimate", "vanish", "Appear in the thickest group and cross it [n:@crosscuts] times.\n[on:Each time:] [n:@crossdamage damage] to enemies [area m=@crosswide:around its middle].\n[on:The last time:] [stun:stun] for [n:@crossstagger s].\n[safe:Invulnerable] until the end.") },
+            Own = S("Gathering Tide", "Assassin passive", "power", "[n:@often%] chance of a [crit:critical hit].\n[on:On a hit that is not critical:] [n:+@edgegain%] critical damage for the next hits.\n[on:On a critical hit:] lose this bonus.") },
     };
 
     /// <summary>Evamor in the fight: one kit for each of the two sisters, and one for each true form.</summary>

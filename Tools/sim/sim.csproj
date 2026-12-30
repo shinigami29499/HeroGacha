@@ -55,6 +55,7 @@
 <Compile Include="$(Src)/HeroAreas.cs"/>
 <Compile Include="$(Src)/HeroBlade.cs"/>
 <Compile Include="$(Src)/HeroOath.cs"/>
+<Compile Include="$(Src)/HeroGourd.cs"/>
 <Compile Include="$(Src)/HeroCounter.cs"/>
 <Compile Include="$(Src)/HeroDodge.cs"/>
 <Compile Include="$(Src)/HeroForms.cs"/>
@@ -169,6 +170,7 @@
 <Compile Include="Mud.cs"/>
 <Compile Include="Night.cs"/>
 <Compile Include="Oath.cs"/>
+<Compile Include="Gourd.cs"/>
 <Compile Include="Parry.cs"/>
 <Compile Include="Places.cs"/>
 <Compile Include="Play.cs"/>
