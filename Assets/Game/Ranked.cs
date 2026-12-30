@@ -1,12 +1,12 @@
 using UnityEngine;
 
-/// <summary>What every class does because of its place in the team, the same for heroes and enemies: the assassin dashes to the weakest of those who fight from afar, the warrior breaks that up and frees those behind him, the knight holds the front, whoever fights from afar stays behind it, has to shoot at a knight nobody fights, and can only strike by hand while somebody holds it in close combat.</summary>
+/// <summary>What every class does because of its place in the team, the same for heroes and enemies: the assassin dashes to the weakest of those who fight from afar, the warrior breaks that up and frees those behind him, the knight keeps to the front where it has a choice, whoever fights from afar stays behind it, has to shoot at a knight nobody fights, and can only strike by hand while somebody holds it in close combat.</summary>
 public abstract partial class Ranked : Fighter
 {
     const float Speed = Pace.Dash, Near = 1.5f;              // dash: metres a second; so near to the goal it is over
     public const float Catch = 1.3f; const float Sees = 2.8f, Lunge = 8, Thrown = 5.3f, Together = 4;          // for a warrior: a dash that passes so near is broken up, from how far off he does so without a step into its way; metres a second he steps in; how hard the assassin is pushed back, about .75 m; seconds both then fight only each other
     const float Across = 3.2f;          // how far he crosses into the way of a dash
-    const float Limit = Formation.Front + .9f;          // so far beyond the middle a knight still goes
+    const float Limit = Formation.Front + .9f;          // so far beyond the middle an enemy stands at a knight's own front
 
     public abstract Job Class { get; }
     protected override float Softly => Kit.Of(Class).role == Role.Support ? 1 : 0;          // support only walks
@@ -79,14 +79,6 @@ public abstract partial class Ranked : Fighter
 
     float Beyond(Fighter f) => -Flank * f.transform.position.x - Limit;
     bool Company() { foreach (var f in All) if (f is Ranked r && r.Alive && r.Flank == Flank && r.Class != Job.Knight) return true; return false; }
-
-    // ---------------------------------------------------------------- the knight holds the front
-
-    /// <summary>The opponent stands too deep in the enemy team: a knight does not follow, unless nobody else is left to do it.</summary>
-    protected bool Holds(Fighter foe) => Class == Job.Knight && Beyond(foe) > 0 && Company();
-    float pacing = 1;
-    /// <summary>Walks up and down along the own front. Never faster than the footwork.</summary>
-    protected Vector3 Patrol() { var at = transform.position; if (at.z > Back - .6f) pacing = -1; else if (at.z < Front_ + .6f) pacing = 1; return new Vector3(Mathf.Clamp(Flank * Formation.Front - at.x, -1, 1) * 1.2f, 0, pacing * .9f); }
 
     // ---------------------------------------------------------------- close combat for those who fight from afar
 

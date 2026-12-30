@@ -85,7 +85,7 @@ public partial class Hero : Ranked
     // What supporters give to everybody: until when it lasts.
     static float songEnd, blessEnd;
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd;
-    float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1) * (Fleet ? FleetHaste : 1) * Hurry * Boons.Haste; float Might => Kit.might * Grown;          // Might: of a skill. What makes her stronger for a while are stacks (Stacks.cs) and count when the blow lands
+    float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1) * (Fleet ? FleetHaste : 1) * Hurry; float Might => Kit.might * Grown;          // Might: of a skill. What makes her stronger for a while are stacks (Stacks.cs) and count when the blow lands
     /// <summary>What her level adds to attack and health. Level 1: nothing. Set before she wakes (Arena).</summary>
     public float Grown => Amounts.Grown(level, stars);
     public override float Normal => 9 * Might;                      // the measure for skills: how hard their damage counts against a defence (the plain attack says so itself, Basic and Missile)
@@ -458,7 +458,7 @@ public partial class Hero : Ranked
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt); Listens_(dt);
         if (this == Held) { Safe = true; if (evade >= 0) evade = -1; Tick(Vector3.zero); if (move == null && !Stunned) Play("idle", .2f); return; }
         fleet -= dt; open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
-        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * Boons.Charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1) * (Column == Formation.Columns && Holds ? 1 + Formation.BackMana : 1));
+        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1) * (Column == Formation.Columns && Holds ? 1 + Formation.BackMana : 1));
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * Kit.healing * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it
         if (!Alive)
@@ -512,7 +512,6 @@ public partial class Hero : Ranked
         {
             if (Kit.Far && !Plain) { if (move == null) away_ -= dt; if (Close && away_ <= 0) step = Kerb(Circle(to, Spin, 1.35f, 1)); else if (Retreat(foe, keep, out var go)) dir = Past(go * 2, null); else step = go; }          // caught: she strikes by hand, then breaks away
             else if (Plain) { if (far > keep) dir = to.normalized; }
-            else if (Holds(foe)) { locked = false; step = Kerb(Patrol()); }
             else if (!Lock(far, thrower ? 1.6f : keep, 2.9f)) dir = Past(to, foe);          // throwers draw back, so she goes closer before she stops running
             else { wide = Mathf.MoveTowards(wide, breath > 0 || next > .3f ? 1.75f : 1.5f, 1.6f * dt); step = Kerb(Circle(to, Spin, wide, 1.35f)); }
         }
@@ -612,8 +611,6 @@ public partial class Hero : Ranked
 
     /// <summary>Only for checks: the ultimate is ready.</summary>
     public void Fill() { Power = 1; warm = true; }
-    /// <summary>A blessing fills a part of the ultimate at once (Boons.cs).</summary>
-    public void Empower(float much) { if (Alive) Power = Mathf.Min(1, Power + much); }
     /// <summary>The first chapter: the ultimate is full from the start and can be used as soon as any other.</summary>
     public void Begin_() => Power = 1;
 
