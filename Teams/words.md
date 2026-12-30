@@ -32,11 +32,14 @@ set.ink.2 = 50%
 set.ink.3 = 25%
 ```
 
-Draft patch lines for the version that brings them, under `## Screens`. **Check against the built version, then send to the Release lead.**
+Patch lines, final, checked against `claude/interface-menu-mail` `034092e9` by reading the code, not in Unity. For the release that carries that branch:
 
+## Screens
 - The main menu has a new look.
 - The daily gift now arrives as a letter in your mail, where it is kept for 7 days.
+- Mail: you can now claim every letter at once, and delete the letters you have claimed.
 - Settings: you can now choose how strong the shade and outline on fighters are.
+- Windows: Settings now offers display mode, resolution and, on NVIDIA RTX graphics cards, DLSS.
 
 ## Patch lines of 1.36 (sent to the Release lead, 30 December)
 
