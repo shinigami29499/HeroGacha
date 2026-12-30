@@ -2,7 +2,7 @@
 
 ## 30 December 2026: Lin's face outline. Branch `claude/lin-line` (from `claude/lin-hair`). Read this first for Lin.
 
-- **Held by:** "Claude - HeroGacha - Model lead 6", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-line.jpg` (before 3bf15368, after). Yes asked of the Design lead.
+- **Held by:** "Claude - HeroGacha - Model lead 6", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-line.jpg` (before 3bf15368, after). **The Design lead said yes to 7d00ef10** (new look accepted: quality 7/10, likeness 7/10). Look once in Unity before it ships.
 - **Causes found** (one build drawn with one layer off each time, `D:/AnimeArt/HeroGacha/work/lin-line/diag.py`):
   1. Mesh: `ears_back()` pulled only the corners beyond the jaw line to 3.5 mm inside it, so neighbours ended 3.5 mm apart (notches, in the game too); and the ear began with a step of 4.4 mm.
   2. Blender picture only: `under()` counted the face's line shell as skin and drew dots beside it; the shell was cut away within 9 mm of the lips, which broke the line at the mouth.
