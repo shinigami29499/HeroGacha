@@ -151,12 +151,14 @@ public static partial class Progress
     /// <summary>The team as the fight takes it: the empty places left out.</summary>
     internal static Job[] Fielded() { var all = new List<Job>(); foreach (var j in Team) if (j is { } hero) all.Add(hero); return all.ToArray(); }
 
-    /// <summary>What the next level costs; nothing if the player does not have the hero or it is at the top.</summary>
-    public static (int coins, int books) RaiseCost(Job hero) { int l = Level(hero); return l < 1 || l >= Amounts.Top ? (0, 0) : (Amounts.RaiseCoins * l, 1 + l / Amounts.BookEvery); }
+    /// <summary>Is there a next level for this hero: the player has it and it is not at the top.</summary>
+    public static bool CanGrow(Job hero) { int l = Level(hero); return l >= 1 && l < Amounts.Top; }
+    /// <summary>What the next level costs; nothing if there is none or upgrades are free.</summary>
+    public static (int coins, int books) RaiseCost(Job hero) { int l = Level(hero); return !CanGrow(hero) || Amounts.FreeUpgrades ? (0, 0) : (Amounts.RaiseCoins * l, 1 + l / Amounts.BookEvery); }
 
     public static bool Raise(Job hero)
     {
-        Today(); var (coins, books) = RaiseCost(hero); if (coins == 0 || Coins < coins || Books < books) return false;
+        Today(); var (coins, books) = RaiseCost(hero); if (!CanGrow(hero) || Coins < coins || Books < books) return false;
         return Step(() => { Pay(Reward.Of.Coins, coins); Pay(Reward.Of.Books, books); var h = Own(hero); h["level"] = (long)(Int(h, "level") + 1); Count("raises"); });
     }
 

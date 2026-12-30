@@ -41,6 +41,9 @@ public static class Amounts
     /// <summary>The strength of a hero at this level with so many stars, against level 1 without any: attack and health.</summary>
     public static float Grown(int level, int stars) => 1 + Gain * (level - 1) + StarGain * stars;
 
+    /// <summary>Levels and stars cost nothing (owner, 31 December 2026: "unlock upgrade hero for free"). False: they cost what is written above and below again. What players hold stays, and level and star limits stay. Not readonly: ProgressCheck.cs checks both ways.</summary>
+    public static bool FreeUpgrades = true;
+
     // Draws, in parts of a hundred (Design/RECRUIT.md). Great: a hero, or GreatShards of hers if the player has her already; Rare: RareShards of a hero the player has; the rest: goods. Together they are 100.
     public const int Great = 5, Rare = 35, GreatShards = 40, RareShards = 10;
     public static readonly (Reward gives, int part)[] Common = { (new(Reward.Of.Coins, 250), 40), (new(Reward.Of.Books, 3), 20) };

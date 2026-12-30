@@ -13,9 +13,9 @@ public static class ProgressCheck
     public static int Run(string folder, Action<string> say)
     {
         root = folder; log = say; wrong = 0;
-        try { New(); Everybody(); Keys(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); Teams_(); }
+        try { Amounts.FreeUpgrades = false; New(); Everybody(); Keys(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); Teams_(); }
         catch (Exception e) { Ok("the check ran to its end: " + e, false); }
-        Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
+        Amounts.FreeUpgrades = true; Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
         log(wrong == 0 ? "progress: all ok" : $"progress: {wrong} WRONG"); return wrong;
     }
 
@@ -252,6 +252,11 @@ public static class ProgressCheck
 
     static void Raising()
     {
+        Amounts.FreeUpgrades = true; Start("free"); Put(Saved(7, 0, 0, 3)); bool free = Progress.Raise(Job.Warrior) && Progress.RaiseStar(Job.Warrior);
+        Again(); Ok("free upgrades: a level and a star cost nothing and are saved, and what is held stays", free && Progress.Level(Job.Warrior) == 2 && Progress.Stars(Job.Warrior) == 1 && Progress.Coins == 7 && Progress.Books == 3);
+        while (Progress.Raise(Job.Warrior)) { } while (Progress.RaiseStar(Job.Warrior)) { }
+        Ok("free upgrades stop at the top level and the last star, and give nothing to whoever is not there", Progress.Level(Job.Warrior) == Amounts.Top && Progress.Stars(Job.Warrior) == Amounts.StarsMost && !Progress.Raise(Job.Ranger) && !Progress.RaiseStar(Job.Ranger));
+        Amounts.FreeUpgrades = false;
         Start("raise"); Put(Saved(100000, 0, 0, 100)); bool all = true; int coins = 0, books = 0;
         for (int l = 1; l < Amounts.Top; l++)
         {

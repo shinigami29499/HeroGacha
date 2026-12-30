@@ -10,6 +10,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **One of each** `61b9fd84`: READY. Check run finished: mean AUTO share 65 % against 62 % before, 17 chapters more than 18 points off.
 - **Smaller areas** (holds the branch above): sizes are in `Sizes.cs`. Small 1.4 m for every basic attack, passive and skill; medium 1.9 m for Call Her Down and the pull of Dark Star; large 2.4 m for Dragon Flame, Winter's Ring, Nightfall and Black Veil. The fans in front reach at most 2.35 m. The help of At Your Side still reaches 4 m, only its taunt shrank. Foes are unchanged. Chapter strengths are set again.
 - Known: `evamor 3 3 armed` shows one WRONG (Made of Smoke, the enemy is not thrown down); the test picks its enemy by chance.
+- **Free upgrades** (`claude/fight-free-upgrades`, holds the smaller areas): `Amounts.FreeUpgrades` makes levels and stars cost nothing; price lines are hidden. The owner stopped the retune (31 December); no win-share check of the smaller areas was finished.
 - Not seen in Unity. After joining `claude/fight-captain-2`, check chapters 8, 12, 15, 62 and 64 again.
 
 ## Now (30 December): every basic attack has its own effect
