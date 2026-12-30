@@ -140,7 +140,7 @@ public partial class Hero
         }
         else if (Armed && Elder) { if (!Angelic) { Leans(10, 13, -.035f + bob * .2f); p.lead = To(p.lead, -.70f, -.42f, -.34f, much); p.rear = To(p.rear, -.70f, -.42f, .34f, much); p.leadElbow = To(p.leadElbow, -.8f, .3f, -.5f, much); p.rearElbow = To(p.rearElbow, -.8f, .3f, .5f, much); p.staff = Aim_(p.staff, -.92f, -.08f, .38f, much); } }          // head first, both blades swept back
         else if (Armed) { Leans(5, 5, -.065f - bob * .5f); p.lead = To(p.lead, .62f, -.26f, -.30f, much); p.staff = Aim_(p.staff, .45f, .28f, .85f, much); p.rear = To(p.rear, .05f, -.35f, .30f, .8f * much); }          // Mor stalks, the bow held out low and flat before her
-        else if (job == Job.Warrior)          // a brawler's charge: bent forward, fists pumping from hip to chin
+        else if (job == Job.Warrior && Softly <= .5f)          // a brawler's charge: bent forward, fists pumping from hip to chin
         {
             Leans(4, 6, -.030f + bob * .4f);
             p.lead.x += (p.lead.x - .1f) * .25f * much; p.rear.x += (p.rear.x - .1f) * .25f * much; p.lead.y += Mathf.Max(0, p.lead.x) * .50f * much; p.rear.y += Mathf.Max(0, p.rear.x) * .50f * much;

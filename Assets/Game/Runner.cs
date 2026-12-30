@@ -116,7 +116,7 @@ public class Runner
         }
 
         // Elbows at right angles and close to the body, the hand comes up to the chest in front and to the hip behind.
-        float wide = walks ? Walked(20, 25, 30) : Mathf.Lerp(16, 46, force), bend = walks ? Walked(48, 58, 70) : 94, middle = walks ? -7 : -17;          // a walking arm is bent too and swings about evenly, the faster the more bent; a running one reaches farther back
+        float wide = walks ? Walked(20, 25, 30) : Mathf.Lerp(16, 46, force), bend = walks ? Walked(42, 50, 62) : 94, middle = walks ? -20 : -17;          // a walking arm is bent too and swings about evenly, the faster the more bent; a running one reaches farther back
         float Walked(float low, float medium, float fast) => pace < Pace.WalkMedium ? Mathf.Lerp(low, medium, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkMedium, pace)) : Mathf.Lerp(medium, fast, Mathf.InverseLerp(Pace.WalkMedium, Pace.WalkFast, pace));
         void Arm(float s, float inward, out Vector3 hand, out Vector3 elbow)
         {

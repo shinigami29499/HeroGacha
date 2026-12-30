@@ -441,12 +441,12 @@ public partial class Fighter : MonoBehaviour
     protected virtual Pose ShieldUp => Poses.ShieldBlock;
     System.Func<Pose, Pose> carry_;
     /// <summary>How the upper body is held over a walk or a run: everybody moves by the common walk and run, arms swinging (owner, 28 December 2026: "Walk and run motion of lin shouldnt have her hand raise guard"); only a knight keeps the shield before it as far as it is up.</summary>
-    Pose Carry(Pose run) => RunStyle(Guarded <= 0 ? Boxes ? Bent(run) : Carries(run) : Overlay(run, Poses.ShieldBlocked(run), Guarded, false));
+    Pose Carry(Pose run) => RunStyle(Guarded <= 0 ? Boxes ? Softly > .5f ? run : Bent(run) : Carries(run) : Overlay(run, Poses.ShieldBlocked(run), Guarded, false));
     /// <summary>What is her own in the run, on top of that (Character.cs).</summary>
     protected virtual Pose RunStyle(Pose run) => run;
     /// <summary>Her own stride, see Runner.</summary>
     protected virtual (float every, float lift, float wide) Strides => (1, 1, 1);
-    /// <summary>Lin runs with a rounded back, bent forward like a boxer on the way in; her arms swing (the line above).</summary>
+    /// <summary>Lin runs with a rounded back, bent forward like a boxer on the way in; her arms swing (the line above). Walking she stands upright: with this her arms stayed in front of her.</summary>
     static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 4; p.chest += 6; p.hip.x += .02f; p.lead.x = .1f + (p.lead.x - .1f) * 1.35f; p.rear.x = .1f + (p.rear.x - .1f) * 1.35f; p.hip.y = .84f + (p.hip.y - .84f) * 1.3f; return p; }
     /// <summary>Arms, chest and, standing, the turn of the shoulders of the stance over whatever the body does; legs and hips stay.</summary>
     static Pose Overlay(Pose under, Pose stance, float part, bool standing)
