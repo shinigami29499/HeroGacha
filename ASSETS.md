@@ -43,3 +43,7 @@
 - **Modelling notes** (`.claude/skills/hero-modelling-notes`): short extracts rewritten from `arjun988/blender-skills` on GitHub (MIT, copyright 2026 blender-skills contributors; licence text in `LICENSE.txt` beside them). Notes for our sessions only, nothing of it is in the game.
 - **Screen checks** (`Design/UI-CHECKS.md`): points picked from `Donchitos/Claude-Code-Game-Studios` on GitHub (MIT, copyright (c) 2026 Donchitos) and rewritten in our own words. A working note, nothing of it is in the game.
 - **Sound points** (`Design/sound/PICKED.md`): from `owoevan-dev/sfx-skill` (MIT, copyright (c) 2026 sfx-skill contributors) and the Mimogu `procedural-sfx` skill (licence not found; only general facts and numbers), rewritten in our own words. A working note, nothing of it is in the game.
+
+## Main menu art (30 December 2026)
+
+`Assets/Art/menu/`: `menu-bg.png` painted on this PC with Animagine XL 4.0 (CreativeML Open RAIL++-M) over our own drawn layout; icons and banner drawn by our own script (`D:/AnimeArt/HeroGacha/work/main-menu/`).

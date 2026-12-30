@@ -1,5 +1,7 @@
 # Design team (lead note)
 
+**Main menu art (30 December 2026), `Assets/Art/menu/`, for the Interface lead.** `menu-bg.png` 2592 x 1080: anchor it right and let the left be cut, so the column stays on 16:9; phone fits with about 5% cut. `icon-*.png` 256 px white signs on `icon-ring.png`, gold `icon-ring-chosen.png` for the chosen one. `banner-hero.png` 640 x 240, its right half left empty for words. Not seen in Unity.
+
 **Grade of the captain and Kiln Brute, `claude/model-captain-2` `d9adabd0`: both fail.** Judged in Blender renders only (Model team's pictures, not Unity). Side by side with concept, head and back: `Design/models/highcaptain-grade.jpg`, `kilnbrute-grade.jpg`. A visible flaw blocks the yes. Replaces the two refusals of `4dfb9ba6`.
 
 **Captain: FAIL, close. Quality 7 of 10, likeness to the concept 7 of 10.** He reads as a grown man and a captain, above a soldier and below a hero. Halberd, great shoulder and cape on his left, crescent over the wave: all right, keep. Faults:
