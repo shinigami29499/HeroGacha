@@ -1,6 +1,14 @@
 # Release lead
 
-## 1.38 is out (31 December, build 44): start here
+## 1.39 is out (31 December, build 45): start here
+
+- **Out:** built from `d08dfa7`, version commit `7d8c5933` on `origin/main`, APK 243 MB, Windows 267 MB, small updates from 1.38 47.8 MB, 1.37 52.2 MB, 1.36 56.2 MB; `three.sh update` answers 1.39.
+- **In:** `fight-tansy` (no elements, Reinhart, Suyin, Tansy, story), `fight-lielle-single`, `design-lielle` (`13796a06`), `jolly-germain` words `412af111`, `model-reinhart`, `model-lielle-sheet2`, `model-assassin` `3343a91d`, Tansy's body (`eager-mendel` `45274ad8`), motion `6c8588cf`.
+- **Added while joining:** Setup.All builds Reinhart and Suyin; one patch line dropped (release.py takes six).
+- **Checked:** compile, old saves, demo fight, films of Tansy, Reinhart, Suyin, save code read (new jobs appended, shelf keeps its empty field). Not checked: phone, Windows self-update, balance, hero pages, Lielle by eye.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-139/ship.py` from `.claude/worktrees/release-134` (branch `claude/release-lead-139`), through `heavy.py --need 6`. A demo run writes `Logs/demo/end.png` when done, not `progress.txt`.
+
+## 1.38 is out (31 December, build 44)
 
 - **Out:** built from `db44bf9`, APK 219 MB, Windows 248 MB, small updates from 1.37 16.0 MB, from 1.36 25.4 MB, from 1.35 26.2 MB; `three.sh update` answers 1.38.
 - **In:** `dcca7389` (one of each hero, smaller areas, free upgrades), `360e98af` (Lin's captured kicks and punches), `a5a1787d` (Lin and Lielle models), `b223aae6` (Celestia's card), words `ec496ddb`. Left out: Celestia's new model.
