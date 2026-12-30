@@ -2,6 +2,18 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Lin's cloth (owner, 30 December: "Lin model now need better cloth physic.")
+
+- **Held by:** Claude Motion lead, branch `claude/motion-lin-cloth` (worktree of the same name), since 30 December, under the coordinator `7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
+- **Faults found** (simulator, battle camera): the braid whipped, kinked and flipped up over her head in every quick move; the coat hardly moved by itself, hung like a stiff bag in the run and did not swing on.
+- **Changed, for her body only** (`a3cc9ce9` and one later commit): the braid (`Hair_tail_0` with eight pieces or more, `Sway.cs`) is heavier, takes less wind and goes with most of every move of her head. The coat (an open skirt of eight chains, `Cloth.cs`) holds its cut less, so its weight shows, and the air takes it back while she goes. No other body matches either rule.
+- **Checked:** game and editor code compile; `coat who=lin` clean in every run. The fastest hem points (25 to 70 m/s in attacks, where her pose is mirrored) are as before.
+- **Seen in Unity** (battle camera, both ways): stance, run, attack 1 and 2, Dragon Flame, launch, slam, defeat; no exception. Run, attack 2 and defeat were looked at picture by picture on sheets (facing right); the other scenes were not looked through.
+- **Films** in `D:/AnimeArt/HeroGacha/work/motion/lin-cloth-2026-12-30`: `lin-cloth-before-after-sim.mp4` (side by side, simulator), `lin-cloth-before-unity.mp4` (the game before, other scenes partly), `lin-cloth-after-unity.mp4`.
+- **A trap:** a fresh worktree has no `Assets/Moves`; make the folder and copy the files before a Unity turn, or she is built without her moves.
+- **Not seen:** the phone, the frame rate, a whole fight with her in the team.
+- **Bones:** no change needed from the Model lead.
+
 ## Now
 
 - **Task:** how every body in the fight moves. Owner, 29 December 2026: "should fight lead handle both motion and fight rule?", then "Yes, start one".
