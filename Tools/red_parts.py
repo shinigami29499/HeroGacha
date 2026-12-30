@@ -104,7 +104,12 @@ for s in (1, -1):
             ring.append(Vector((s * x, y0 + (ry + r) * back, z0 + (rz + r) * up)))
         return ring
     loft([muscle(x) for x in (.060, .078, .092, .105, .118, .131, .144, .157, .170, .183, .196, .209, .224, .240, .256, .272, .288, .304, .320, .336, .352, .368, .385, .43)], "skin", w, "SKIN")
-    tube([Vector((s * (.104 - .020 * math.sin(a)), .024 + .050 * math.cos(a), 1.315 + .052 * math.sin(a))) for a in np.linspace(0, math.tau, 24, False)], .0040, "dark", trunk, sides=6, closed=True)
+    # The armhole of her top (owner, 30 December 2026: "Lin shirt sleeve is bad"): the cloth goes on over the root of the arm and ends in a clean edge, higher on top than under the arm. It takes the weights of the arm, so the arm never comes through it
+    # and its round root never lies bare on the shirt in a punch.
+    N_ = 24; AROUND = np.linspace(0, math.tau, N_, False); edge_x = lambda a: .112 - .012 * math.sin(a)
+    on_arm = lambda x, i: (lambda p: p + (p - Vector((p.x, .022, float(np.interp(abs(p.x), [.06, .085, .105, .125, .155], [1.312, 1.318, 1.322, 1.326, 1.329]))))).normalized() * .0040)(muscle(x, N_)[i])
+    loft([[on_arm(.060 + (edge_x(a) - .060) * t, i) for i, a in enumerate(AROUND)] for t in np.linspace(0, 1, 5 if LOW else 9)], "vest", w)
+    tube([on_arm(edge_x(a), i) for i, a in enumerate(AROUND)], .0034, "dark", w, sides=6, closed=True)
     def band(x0, x1, r0, r1, colour, trim=None, weight=w):
         loft([cuff(x0, r0 - .008, r0 - .008), cuff(x0, r0, r0), cuff((x0 + x1) / 2, (r0 + r1) / 2, (r0 + r1) / 2), cuff(x1, r1, r1), cuff(x1, r1 - .008, r1 - .008)], colour, weight)
         if trim: [tube(cuff(x, r + .0005, r + .0005), .0026, trim, weight, sides=5, closed=True) for x, r in ((x0, r0), (x1, r1))]
@@ -129,20 +134,15 @@ def lies_on(p):
     """Weights of what lies on the coat: those of the cloth under it."""
     i = int(np.argmin(((GRID - np.array(tuple(p))) ** 2).sum(2))); return on_coat(GU[i // len(GV)], max(0, GV[i % len(GV)]), U(p))
 lies_on.region = small_coat
-for s in (1, -1):
-    def flap(q, r):
-        v = -.02 + (.40 + .26 * q - .05 * math.sin(math.pi * q)) * r; u = .030 + .015 * r + (.185 + .015 * r) * q; return coat(u if s < 0 else 1 - u, max(0, v), .010 + .004 * r) + U((0, 0, .5 * min(0, v) * -.02))
-    first = len(V); QS, RS = np.linspace(0, 1, 7 if LOW else 13), np.linspace(0, 1, 7 if LOW else 15); slab([[flap(q, r) for q in QS] for r in RS], .0045, "brown", lies_on, edge="dark", edge_r=.0034)
-    if len(V) > first:                                  # leather: shade under the belt and in the middle of the bend, worn light towards its lower edge
-        for i, r in enumerate(RS):
-            for j, q in enumerate(QS): TONE[first + i * len(QS) + j] = max(0, min(1, .50 - .34 * math.exp(-(r / .16) ** 2) + .22 * math.exp(-((r - .90) / .10) ** 2) + .16 * math.sin(math.pi * q * 1.5 + .4) * r))
-    if not LOW:                                         # tooled scrolls in the leather
-        for q0, r0, big in ((.30, .30, .13), (.62, .38, .12), (.40, .58, .12), (.74, .62, .12), (.62, .82, .10)):
-            tube([flap(q0 + big * (1 - .7 * t) * math.cos(1 + 8 * t), r0 + big * .8 * (1 - .7 * t) * math.sin(1 + 8 * t)) + (flap(q0, r0) - U((0, .01, flap(q0, r0).z))).normalized() * .001 for t in np.linspace(0, 1, 14)], .0017, "tan", lies_on, sides=4)
-    for q in (.03, .98):
-        WHOLE = True; c = flap(q, 1); out = U((c.x, c.y - .01, 0)).normalized(); c = c + out * .004; hold = lies_on(c); tw = lambda p, hold=hold: hold; tw.region = small_coat
-        ball(c, (.0085,) * 3, "metal", tw, n=8, m=5); ball(c + U((0, 0, -.015)), (.0080, .0080, .0095), "gold", tw, n=8, m=5)
-        tube([c + U((0, 0, -.020)), c + U((0, 0, -.034)), c + U((0, 0, -.060)), c + U((0, 0, -.084))], lambda t: .0070 + .0060 * t, "red", tw, sides=7); WHOLE = False
+# Two belts slung on the hips, crossing, with a gold plate and a tassel on her left, as on her card (owner, 30 December 2026, on the two wide leather flaps that stood out here: "Not that sleeve the shirt bottom"). They lie close on the body and over the coat where it covers the hips.
+def slung(z_, lift, wide, colour):
+    A_ = np.linspace(-math.pi, math.pi, 30 if LOW else 60); out = lambda a: .009 + lift + .020 * step(.36, .80, abs(a))
+    slab([[around(z_(a) + h, a, out(a)) for a in A_] for h in (wide, 0, -wide)], .0050, colour, pelvis, edge="dark", edge_r=.0030)
+slung(lambda a: .972 - .024 * math.sin(a), .004, .0135, "brown")
+slung(lambda a: .958 + .020 * math.sin(a), .000, .0105, "tan")
+WHOLE = True; at_ = .62; p = around(.958, at_, .040); turn = Matrix.Rotation(at_, 3, "Z"); box(p, (.040, .010, .040), "gold", pelvis, turn); box(p + turn @ Vector((0, -.005, 0)), (.022, .006, .022), "metal", pelvis, turn)
+c = p + turn @ Vector((0, -.006, -.028)); ball(c, (.0085,) * 3, "metal", pelvis, n=8, m=5); ball(c + U((0, 0, -.015)), (.0080, .0080, .0095), "gold", pelvis, n=8, m=5)
+tube([c + U((0, -.002 * i, -.020 - .024 * i)) for i in range(4)], lambda t: .0070 + .0065 * t, "red", pelvis, sides=7); WHOLE = False
 tube([front(x, z, .004) for x, z in ((-.060, .990), (-.030, .962), (0, .936), (.030, .962), (.060, .990))], .0045, "gold", pelvis, sides=5)          # the point of gold under the belt
 
 # ---------------------------------------------------------------- legs: ellipses measured on the reshaped body

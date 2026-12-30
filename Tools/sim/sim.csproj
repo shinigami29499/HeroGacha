@@ -171,6 +171,7 @@
 <Compile Include="Rise.cs"/>
 <Compile Include="Robe.cs"/>
 <Compile Include="Sister.cs"/>
+<Compile Include="Strikes.cs"/>
 <Compile Include="Skirt.cs"/>
 <Compile Include="Sleeve.cs"/>
 <Compile Include="Spent.cs"/>
