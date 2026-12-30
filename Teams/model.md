@@ -1,5 +1,13 @@
 # Model team
 
+## 31 December 2026: Lielle after the owner's sheet. Branch `claude/model-lielle-sheet` (from `claude/model-sheet-3` and `main`). Read this first for Lielle.
+
+- **Done:** hair to the top of the thighs in soft waves with flicked tips; lighter fringe that leaves both eyes free; open eyes; skirt short in front with a long tail behind and shade under each tier; two rows of cut stones; blue trim on the boots. **431 bones** (were 232): 24 skirt chains of 4, 6 sleeve chains an arm, 6 short chains at the hair tips, 5 to 6 points a ribbon. Picture: `Design/models/lielle-sheet-31.jpg`.
+- **Own grade:** likeness 7.5/10, quality 7/10. Not graded by Design. Short of the sheet: the hair is flatter and more evenly striped, the fringe ends in points, no lace pattern on stockings or hems, the skirt tiers read as stripes from the front, small notches at both cheeks (they were there before).
+- **Checked:** simulator `skirt` 16 of 16 ok (the old body too), `blade` 50 runs 0 wrong; Unity batch: built, films of standing and both attacks without an exception. **Not checked:** phone frame cost, expressions, falls in Unity.
+- **Learned:** more rings in a closed skirt make `Cloth.cs` hold it less (legs came through at 6 rings, none at 4 with more chains). Hair chains of five pieces curl up like claws when streaming; keep four, and let extra chains start near the tips. Bones along the waves of the hair crumple it: keep them almost straight.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/lielle-s/build.sh new`, then `cmp.py new`, `heads.py new`, `run.sh new` (running, beside the old body) there; copy `new/out/*` to `Assets/Lielle/`.
+
 ## 31 December 2026: Lin again after the sheet, and her braid. Branch `claude/model-sheet-3` (from `claude/model-lin-sheet` and `main`). Read this first for Lin.
 
 - **The hold on hero models is lifted.** Picture: `Design/models/lin-sheet.jpg` (sheet, model in four views, face, fight camera, braid in idle, run and attack). Not graded yet.

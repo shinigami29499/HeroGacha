@@ -1,7 +1,7 @@
 """Builds Lielle, the water rapier fighter, on the skeleton, face and hands of our own VRoid hero, like make_celeste.py builds Celestia.
 blender -b --factory-startup -P Tools/make_lielle.py -- hero.vrm <out folder> [folder for pictures] [--grown: also pictures of the grown body]
 Common parts: hero_base.py. Hair, clothes, lily and rapier: lielle_parts.py. Pictures: hero_view.py, the views stand at the end of this file.
-Her look is the card (rapier/draft/rapier2-hush-24.png); the draft sheet only says what the card does not show (back and boots).
+Her look is the owner's card and four-view sheet of 30 December 2026 (work/lielle-owner-2026-12-30); the sheet wins where they differ.
 Neutral stand only: no attacks, skills or effects. Her eyes are open and light water blue (the owner's picture of her face, 29 December 2026), closed when she smiles or wins. There is no scabbard."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,7 @@ exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), 
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours, each with its shade
-SHADED = dict(skin=("fbe6da", "dcaea6"), white=("f7f9fc", "9db0d3"), pale=("c6d5ea", "8aa0c9"), blue=("3b6bbd", "284a8c"), navy=("2f4d80", "223760"), hair=("e8f4fb", "9cc0e0"), deep=("b4d2ea", "7fa4cd"),
+SHADED = dict(skin=("fbe6da", "dcaea6"), white=("f7f9fc", "9db0d3"), pale=("b6cbe8", "7f97c6"), blue=("3b6bbd", "284a8c"), navy=("2f4d80", "223760"), hair=("eef7fc", "abcbe7"), deep=("c4ddf0", "8db1d6"),
               lace=("eef2f8", "bfcadf"), silver=("d7e0ee", "93a2c0"), steel=("7e92b5", "58698e"), gold=("e3bf62", "b38c3c"), petal=("fefeff", "ccd5e9"), pearl=("c9d9ee", "93a9cc"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
@@ -30,13 +30,14 @@ def front(x, z, off=0):
     w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off; s = max(-1, min(1, x / w)); return around(z, math.copysign(math.asin(abs(s) ** (1 / .90)), s), off)
 
 # ---------------------------------------------------------------- skirt: one shape for all its layers, so none looks through another
-SKTOP, SKLOW = 1.060, .740
+SKTOP, SKLOW = 1.060, .620                             # the back of the skirt is longer than the front (sheet)
+SKC, SKR = 24, 4                                       # chains round the skirt, points in each
 FOLDS, FOLD = 9, .017                                  # few deep folds, as on the card
 def sash_z(a): return 1.047 + .030 * math.sin(a)          # lower on her right hip, higher on her left, as on the card
 def skirt(a, z, off=0):
     """A point of the skirt at angle a and height z; off: how far this layer lies over the innermost one."""
     t = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .006)
-    low = Vector((s * .236, .006 - c * (.184 if c > 0 else .212), z)); k = t ** .78; p = top.lerp(low, k); p.z = z
+    low = Vector((s * .330, .006 - c * (.250 if c > 0 else .320), z)); k = t ** .78; p = top.lerp(low, k); p.z = z
     out = Vector((s, -c, 0)).normalized(); return p + out * (off + FOLD * t ** 1.3 * math.cos(FOLDS * a) + .014 * math.sin(math.pi * min(1, t * .8)))
 
 # ---------------------------------------------------------------- sleeves: apart from the dress, from the upper arm to the middle of the forearm
@@ -48,25 +49,29 @@ def sleeve(s, v, a, off=0):
     return Vector((s * (x + far), .022 + math.sin(a) * r * (1 - .15 * v * max(0, -up)), 1.331 + up * (r * .9 if up > 0 else deep)))
 
 # ---------------------------------------------------------------- long hair behind her
-HAIRROW = [(1.600, .146), (1.470, .156), (1.290, .190), (1.040, .238), (.780, .262), (.540, .236)]       # in the fight the tips hang about at her knees
-def mane(u, v, off=0):
+HAIRROW = [(1.600, .146), (1.470, .164), (1.300, .200), (1.150, .240), (1.010, .282), (.880, .262)]      # soft waves to the top of her thighs, as on the sheet
+def mane(u, v, off=0, waves=1):
     """The long hair as one mantle; u from her right (0) to her left (1), v from the crown to the tips. It waves more towards the tips."""
-    s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, .120, .132, .168, .238, .286, .236) + off
-    bow = mix(v, .110, .095, .080, .080, .080, .050); wave = .028 * math.sin(v * 14 + u * 9) * step(.2, .5, v)
-    return Vector((wide * math.sin(s * 1.35) / math.sin(1.35) + wave * .8, y - bow * abs(s) ** 2.2 + off + wave * .6, z))
+    s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, .120, .132, .172, .250, .300, .262) + off
+    bow = mix(v, .110, .095, .080, .080, .080, .050); wave = waves * .046 * math.sin(v * WAVES + u * 5) * step(.22, .55, v)
+    return Vector((wide * math.sin(s * 1.35) / math.sin(1.35) + wave * .8, y - bow * abs(s) ** 2.2 + off + wave * .3 + waves * .034 * math.cos(v * WAVES + u * 3) * step(.25, .6, v), z))
 def fall_(u, v, off=0):
     """The long hair from the crown on: down to v = OVER it lies on the back of the head, then it is mane()."""
     if v >= OVER: return mane(u, v, off)
     q = v / OVER; s = 2 * u - 1; p = skull(math.pi - s * deg(108), deg(88 - 112 * q ** .9), .003 + .008 * step(0, .30, q) + off); return p.lerp(mane(u, OVER, off), step(.72, 1, q) * .999)
-OVER = .24
-MANE = (.06, .28, .46, .64, .82, 1)                     # where the pieces of the long hair meet; the first is the one bone all of it hangs from
+OVER = .24; WAVES = 17; TIPS = 4
+MANE = (.06, .28, .46, .64, .82, 1)                     # four pieces a chain, as before: with five the streaming tips curled up like claws; where the pieces of the long hair meet; the first is the one bone all of it hangs from
 
 # ---------------------------------------------------------------- locks of the head, ribbons and rapier
 LOCKS = {"Hair_lock_front0": [skull(deg(-16), deg(64), .012), skull(deg(-40), deg(10), .016)],
          "Hair_lock_front1": [skull(deg(-12), deg(64), .012), skull(deg(0), deg(6), .016)],
          "Hair_lock_front2": [skull(deg(-6), deg(62), .012), skull(deg(38), deg(10), .016)]}
 for s, k in ((1, "L"), (-1, "R")):                      # the long strands stay behind the cheek and come forward only under the chin
-    LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(70), deg(26), .016), Vector((s * .138, -.016, 1.490)), Vector((s * .110, -.066, 1.375)), Vector((s * .092, -.096, 1.262))]
+    LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(70), deg(26), .016), Vector((s * .142, -.018, 1.545)), Vector((s * .138, -.016, 1.490)), Vector((s * .126, -.038, 1.430)), Vector((s * .110, -.066, 1.375)), Vector((s * .098, -.082, 1.320)), Vector((s * .092, -.096, 1.262))]
+for n_ in ("Hair_lock_front0", "Hair_lock_front1", "Hair_lock_front2"):     # four pieces each, on the curve of the forehead
+    a_, b_ = LOCKS[n_]; LOCKS[n_] = [a_.lerp(b_, t) + (a_.lerp(b_, t) - Vector((0, .02, 1.56))).normalized() * .014 * math.sin(math.pi * t) for t in (0, .34, .67, 1)]
+SIDE = dict(R=.14, M=.50, L=.86)                        # the three main chains of the long hair; the others hang beside them
+BESIDE = dict(R2=("R", .02), R3=("R", .26), M2=("M", .38), M3=("M", .62), L3=("L", .74), L2=("L", .98))
 LILY = skull(deg(-63), deg(31), .008)                   # over her right ear
 KNOT = LILY + Vector((-.004, .032, -.018))
 RIBBONS = {"Ribbon_lily_0": ("J_Bip_C_Head", [KNOT, KNOT + Vector((-.020, .022, -.085)), KNOT + Vector((-.012, .040, -.180))]),
@@ -81,21 +86,25 @@ for i, (da, low) in enumerate(((-.12, .880), (.14, .905))):
     RIBBONS[f"Ribbon_back_{i}"] = ("J_Bip_C_Hips", [skirt(BACKBOW + da * t, sash_z(BACKBOW) + (low - sash_z(BACKBOW)) * t, .032 + .006 * t) for t in (0, .5, 1)])
 for i, (da, low, far) in enumerate(((-.13, .815, .046), (.20, .860, .040))):
     RIBBONS[f"Ribbon_sash_{i}"] = ("J_Bip_C_Hips", [skirt(BOW + da * t, sash_z(BOW) + (low - sash_z(BOW)) * t, .030 + (far - .030) * t) for t in (0, .33, .66, 1)])
+for n_, (parent_, pts_) in list(RIBBONS.items()):         # five or six points each, so that a ribbon bends softly
+    RIBBONS[n_] = (parent_, [Vector(q) for q in eased(pts_, 6 if "sash" in n_ else 5)])
 RAPIER, BLADE = Vector((-.668, -.004, 1.296)), Vector((0, -1, 0))                                       # in her right fist: the grip runs across the palm
 
 def grow():
-    for c in range(10): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [skirt(math.tau * c / 10, SKTOP + (SKLOW - SKTOP) * r / 3, .008) for r in range(4)])
+    for c in range(SKC): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [skirt(math.tau * c / SKC, SKTOP + (SKLOW - SKTOP) * r / (SKR - 1), .008) for r in range(SKR)])
     for s, k in ((1, "L"), (-1, "R")):
-        for c in range(3): chain_at(f"Cloth_Sleeve{k}_{c}", f"J_Bip_{k}_LowerArm", [sleeve(s, v, math.tau * c / 3) for v in (.62, .81, 1)])
+        for c in range(6): chain_at(f"Cloth_Sleeve{k}_{c}", f"J_Bip_{k}_LowerArm", [sleeve(s, v, math.tau * c / 6) for v in (.58, .72, .86, 1)])
     for name, points in LOCKS.items(): chain(name, "J_Bip_C_Head", points)
     # All long hair hangs from the one bone "Hair_tail_0", which Assets/Game/Joints.cs already sizes.
-    chain("Hair_tail", "J_Bip_C_Head", [mane(.5, v) for v in MANE[:2]])
-    for k, u in (("R", .14), ("M", .5), ("L", .86)): chain(f"Hair_tail_{k}", "Hair_tail_0", [mane(.5, MANE[1])] + [mane(u, v) for v in MANE[2:]])
+    bone_ = lambda u, v: mane(u, v, waves=.25)                 # the bones run almost straight: along the waves the streaming hair crumpled
+    chain("Hair_tail", "J_Bip_C_Head", [bone_(.5, v) for v in MANE[:2]])
+    for k, u in SIDE.items(): chain(f"Hair_tail_{k}", "Hair_tail_0", [bone_(.5, MANE[1])] + [bone_(u, v) for v in MANE[2:]])
+    for k, (main, u) in BESIDE.items(): chain(f"Hair_tail_{k}", f"Hair_tail_{main}_2", [bone_(u, v) for v in MANE[TIPS:]])     # the tips only: whole chains beside them crumpled the hair when she ran
     for name, (parent, points) in RIBBONS.items(): chain(name, parent, points)
     single("Rapier", "J_Bip_R_Hand", RAPIER, BLADE * .1)
 skeleton(grow)
 
-HALF = .04                                              # how far her lids are down at rest
+HALF = 0.00                                             # how far her lids are down at rest
 TILT = .30                                              # how far each eye is turned towards a gentle look
 def quiet():
     """At rest her eyes are open and calm, with a soft smile. A blink and a smile of joy close them fully: Assets/Game/Mood.cs plays these shapes on top of the rest."""
@@ -147,7 +156,7 @@ SHADES["CLOTH"] = (.66, .71, .87); SHADES["HAIR"] = (.72, .80, .92)             
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(chin_=0)
 short_chin()
-def LAST(): card_face(open_=.82, wide=.95, tilt=.02, iris_=.98, brow=.0035, stern=-.08, thick=.95); ears_back(); close_needles()      # a grown face with calm eyes, half open (owner: adults; card: a small chin, a quiet look)
+def LAST(): card_face(open_=1.02, wide=1.0, tilt=0, iris_=1.05, brow=.002, stern=-.10, thick=1.0); ears_back(); close_needles()      # a grown face with open, gentle eyes and a small chin, as on the sheet
 save(lambda g: np.clip(np.where(g < .5, np.array([.08, .26, .54]) * (.35 + .65 * g / .5), np.array([.08, .26, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue
 
 own_face()
