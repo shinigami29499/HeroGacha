@@ -86,6 +86,9 @@ public static class Setup
     public static void Night() => Heroine("Assets/Nashira", "Nashira");
 
     /// <summary>The body of Severine from Assets/Severine (Tools/make_severine.py), with the katana in her hand; the rest as for Celestia.</summary>
+    [MenuItem("Game/Build Reinhart")]
+    public static void Reinhart() => Heroine("Assets/Reinhart", "Reinhart");          // no kit yet: only the body, for looking at it; the game does not build it by itself
+
     [MenuItem("Game/Build Severine")]
     public static void Knight() => Heroine("Assets/Severine", "Severine");
 
