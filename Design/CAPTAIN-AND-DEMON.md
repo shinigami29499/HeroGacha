@@ -37,7 +37,7 @@ The name and nature are the Story lead's (`story/BESTIARY.md`): a huge misfired 
 
 - **Body:** 2.0 m, hunched. One great right arm that almost drags, one thin left arm under a slumped shoulder, short thick legs, small head with two blunt horns set low. No weapon.
 - **Light:** orange seams and a glowing mouth of the kiln in the chest. Cinderlings and other demons take the same clay and glow.
-- **Build note:** large flat plates as on the sheet, not the muscles of the concept. No lightning strokes, no teeth detail.
+- **Build note (changed after the first model):** the **concept** gives the shape and the detail: muscle forms and the orange scale plates. The sheet gives only colours and which arm is which; it is too flat to build from. Leave out the lightning strokes beside the figure: they are not part of him.
 - Full size: `D:/AnimeArt/HeroGacha/enemies/brute/`.
 
 Health 7, damage 1.8, no class.
