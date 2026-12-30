@@ -13,7 +13,7 @@ import golden_parts                                  # adds the three soldiers o
 import kingdom_ranged                                # and the mage and the archer of each kingdom
 
 args = sys.argv[sys.argv.index("--") + 1:]
-source, home = os.path.abspath(args[0]), os.path.abspath(args[1]); review = os.path.abspath(args[2]) if len(args) > 2 else None
+source, home = os.path.abspath(args[0]), os.path.abspath(args[1]); review = os.path.abspath(args[2]) if len(args) > 2 and args[2] != "-" else None          # "-": no pictures, but kinds may be named after it
 
 
 def soften(body, finer):
