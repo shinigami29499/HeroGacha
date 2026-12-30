@@ -43,9 +43,9 @@ public partial class Hud
     const float Letters = 46, Coming_ = .5f, Turning_ = .22f, FaceD = 520;          // letters a second; seconds a card needs to come and a face to change; how large the card is
     const float SaidW = 1500, SaidH = 124;                               // the place of the words: two rows
     /// <summary>Who may speak: the folder of the drawings, what stands before the mood in the name of the file, the moods in the sheet "faces" from left to right; one face may do for two, and the colour (Blocks_).</summary>
-    static readonly Dictionary<string, (string art, string own, string[] sheet, int tone)> Cast = new() { ["Lin"] = ("lin", "", new[] { "angry", "calm", "soft" }, 0), ["Lielle"] = ("lielle", "", new[] { "glad", "sly calm" }, 1), ["Celestia"] = ("celeste", "", new[] { "glad", "calm", "worried" }, 2), ["Eva"] = ("evamor", "eva-", new[] { "calm" }, 3), ["Mor"] = ("evamor", "mor-", new[] { "", "", "calm" }, 3) };
+    static readonly Dictionary<string, (string art, string own, string[] sheet, int tone)> Cast = new() { ["Lin"] = ("lin", "", new[] { "angry", "calm", "soft" }, 0), ["Lielle"] = ("lielle", "", new[] { "glad", "sly calm" }, 1), ["Tansy"] = ("tansy", "", new[] { "glad", "calm", "worried" }, 2), ["Eva"] = ("evamor", "eva-", new[] { "calm" }, 3), ["Mor"] = ("evamor", "mor-", new[] { "", "", "calm" }, 3) };
     static readonly Color Day_ = new(.8f, .8f, .84f), Night_ = new(.34f, .37f, .52f), Alone_ = new(.42f, .43f, .5f), Dusk_ = new(.5f, .52f, .62f);          // how bright the court is, by day and in the first night; the place and the hero after a lost fight
-    static readonly (Color, Color)[] Blocks_ = { (new(.94f, .63f, .56f), new(.87f, .45f, .40f)), (new(.68f, .80f, .94f), new(.44f, .62f, .84f)), (new(.95f, .85f, .58f), new(.88f, .69f, .31f)), (new(.82f, .79f, .92f), new(.62f, .57f, .78f)) };
+    static readonly (Color, Color)[] Blocks_ = { (new(.94f, .63f, .56f), new(.87f, .45f, .40f)), (new(.68f, .80f, .94f), new(.44f, .62f, .84f)), (new(.80f, .91f, .64f), new(.55f, .74f, .34f)), (new(.82f, .79f, .92f), new(.62f, .57f, .78f)) };
 
     const string Village = "Places/village"; const int NightFight = 0;          // the first fight is the night of the ember: a village street with a burning house. Until its picture is there the court lies in the dark.
     /// <summary>The place of a chapter and how bright it is.</summary>
@@ -135,7 +135,7 @@ public partial class Hud
         if (who != null && typed < said_[beat].line.Length) { sceneMoves = true; typed += dt * Letters; Letter(); }
         bool moved = false; float Go(float from, float to, float time) { if (from == to) return to; moved = true; return Mathf.MoveTowards(from, to, dt / time); }
         here_ = Go(here_, who != null ? 1 : 0, Coming_); hop_ = Go(hop_, who != null ? 1 : hop_, Coming_); mix_ = Go(mix_, 1, Turning_);
-        shift = Go(shift, who == null ? 0 : who == "Lin" ? 1 : who == "Celestia" ? -1 : -.4f, 1.4f); quiet_ = Go(quiet_, who == null ? 1 : 0, Coming_);
+        shift = Go(shift, who == null ? 0 : who == "Lin" ? 1 : who == "Tansy" ? -1 : -.4f, 1.4f); quiet_ = Go(quiet_, who == null ? 1 : 0, Coming_);
         if (moved) { sceneMoves = true; Blocking(); }
     }
     /// <summary>Puts the card and the place where they are now.</summary>

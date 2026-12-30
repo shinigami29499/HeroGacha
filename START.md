@@ -283,7 +283,7 @@ Asked for by the owner; where older parts of this file differ, this part is righ
 - `touch` can lose the fight before the menu checks; they now start with a living team. The owner sometimes clicks in the window while a check runs.
 - Builds for the phone: `RELEASE.md`. The newest APK is in the owner's Google Drive under `HeroGacha / Latest`, every version under `HeroGacha / App versions`. The first one, 1.1, was built on 27 December 2026: 65 MB, 8 minutes, with the Unity window closed. No server and no update notice for now (owner).
 - Fire Dome has a barrier (27 December 2026, owner's rule): hits wear down the barrier, not Lin. Broken: a blast of fire with 2 burn stacks on all within `Fx.BlastWide`. Time over: it spins, then one wide punch, stronger the more was absorbed. Blows it stops never trigger her passive counter, which rests 1 s after a block and 1 s after an evade.
-- Bottom row (owner): no glow for a ready ultimate, only the banner "READY"; status signs above the portrait; role and element on every hero.
+- Bottom row (owner): no glow for a ready ultimate, only the banner "READY"; status signs above the portrait; role on every hero (elements were removed on 31 December 2026).
 - Kept art is copied to the owner's Google Drive (`HeroGacha / Art storage`), not to Git any more.
 - A paused game has a frame time of 0. Never divide by it: blows froze for good that way (`Fighter.Tick`). `touch` pauses often and logs `STUCK`, `IDLE` and how far fallen bodies are dragged.
 - About 7 ms a picture on the PC. Still not tried on a phone.

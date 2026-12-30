@@ -2,9 +2,17 @@
 
 Written by the main session only (the coordinator). Last change: 30 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
+## Tonight (31 December, owner asleep)
+
+Owner: "at 98% weekly then start wrap up. otherwise exhaust credit. I go to sleep now. I allow bypass perms. U can do what u need". Every session: commit and push after each step; check the weekly limit (`get_usage`) between steps; at 98% commit, push, write what is left in your team note, and stop. 1.39 is released as soon as its finished parts pass, without waiting for late ones.
+
 ## For 1.39
 
-- **New healer replaces Celestia** (owner, 31 December): `Teams/confirmed/new-healer.md`. Celestia's new model is not used. Her place in the story is asked.
+- **Lin card** (owner, 31 December: "new lin art"): `D:/AnimeArt/HeroGacha/work/lin-owner-2026-12-31/card.webp`, with the Design lead.
+- **Tansy and Suyin (the assassin):** `claude/fight-tansy` `36b8dffc` holds both and the story texts; not seen in Unity, stand-in bodies.
+- **Lielle card:** the newest is `card-3.webp` (same folder; detailed lily rapier guard).
+- **Reinhart model:** `claude/model-reinhart` `cf6811e0`, 6.5/6.5, stills only. **Story:** `claude/story-tansy` `d4b65b97`, the healer is Tansy.
+- **New healer replaces Celestia** (owner, 31 December): `Teams/confirmed/new-healer.md`. Celestia's new model is not used. The owner: she takes Celestia's part in the story too (Story lead).
 - **The assassin:** Fight `local_f93a92bb-bd1a-4042-aa51-c2cd9a727bcc`, Model `local_ed0e0ba6-a4a5-46cf-a82e-9770d76d11c9`.
 - **Reinhart:** playable, `claude/fight-reinhart` `8e275f92` (on `fight-no-elements`), stand-in body, not seen in Unity. Drafts for UI writer and Story in `Teams/fight.md`.
 - **Lielle, newer art again** (owner, 31 December: "lielle model and art update"): `D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-31/card-2.webp` and `sheet-2.webp` replace the earlier card and sheet; the model follows `sheet-2`.

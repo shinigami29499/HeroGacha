@@ -1,7 +1,7 @@
 """Builds Lielle, the water rapier fighter, on the skeleton, face and hands of our own VRoid hero, like make_celeste.py builds Celestia.
 blender -b --factory-startup -P Tools/make_lielle.py -- hero.vrm <out folder> [folder for pictures] [--grown: also pictures of the grown body]
 Common parts: hero_base.py. Hair, clothes, lily and rapier: lielle_parts.py. Pictures: hero_view.py, the views stand at the end of this file.
-Her look is the owner's card and four-view sheet of 30 December 2026 (work/lielle-owner-2026-12-30); the sheet wins where they differ.
+Her look is the owner's card and four-view sheet of 31 December 2026 (work/lielle-owner-2026-12-31: card-2, sheet-2); the sheet wins where they differ.
 Neutral stand only: no attacks, skills or effects. Her eyes are open and light water blue (the owner's picture of her face, 29 December 2026), closed when she smiles or wins. There is no scabbard."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
@@ -30,14 +30,14 @@ def front(x, z, off=0):
     w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off; s = max(-1, min(1, x / w)); return around(z, math.copysign(math.asin(abs(s) ** (1 / .90)), s), off)
 
 # ---------------------------------------------------------------- skirt: one shape for all its layers, so none looks through another
-SKTOP, SKLOW = 1.060, .620                             # the back of the skirt is longer than the front (sheet)
+SKTOP, SKLOW = 1.060, .720                             # short and level all round (owner's sheet of 31 December)
 SKC, SKR = 24, 4                                       # chains round the skirt, points in each
 FOLDS, FOLD = 9, .017                                  # few deep folds, as on the card
 def sash_z(a): return 1.047 + .030 * math.sin(a)          # lower on her right hip, higher on her left, as on the card
 def skirt(a, z, off=0):
     """A point of the skirt at angle a and height z; off: how far this layer lies over the innermost one."""
     t = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .006)
-    low = Vector((s * .330, .006 - c * (.250 if c > 0 else .320), z)); k = t ** .78; p = top.lerp(low, k); p.z = z
+    low = Vector((s * .285, .006 - c * (.230 if c > 0 else .260), z)); k = t ** .78; p = top.lerp(low, k); p.z = z
     out = Vector((s, -c, 0)).normalized(); return p + out * (off + FOLD * t ** 1.3 * math.cos(FOLDS * a) + .014 * math.sin(math.pi * min(1, t * .8)))
 
 # ---------------------------------------------------------------- sleeves: apart from the dress, from the upper arm to the middle of the forearm
@@ -49,11 +49,11 @@ def sleeve(s, v, a, off=0):
     return Vector((s * (x + far), .022 + math.sin(a) * r * (1 - .15 * v * max(0, -up)), 1.331 + up * (r * .9 if up > 0 else deep)))
 
 # ---------------------------------------------------------------- long hair behind her
-HAIRROW = [(1.600, .146), (1.470, .164), (1.300, .200), (1.150, .240), (1.010, .282), (.880, .262)]      # soft waves to the top of her thighs, as on the sheet
+HAIRROW = [(1.600, .146), (1.470, .164), (1.330, .194), (1.200, .228), (1.160, .256), (1.115, .246)]      # soft waves to just below the sash, as on the sheet
 def mane(u, v, off=0, waves=1):
     """The long hair as one mantle; u from her right (0) to her left (1), v from the crown to the tips. It waves more towards the tips."""
     s = 2 * u - 1; z = mix(v, *[q[0] for q in HAIRROW]); y = mix(v, *[q[1] for q in HAIRROW]); wide = mix(v, .120, .132, .172, .250, .300, .262) + off
-    bow = mix(v, .110, .095, .080, .080, .080, .050); wave = waves * .046 * math.sin(v * WAVES + u * 5) * step(.22, .55, v)
+    bow = mix(v, .110, .095, .080, .080, .080, .050); wave = waves * .054 * math.sin(v * WAVES + u * 5) * step(.22, .55, v)
     return Vector((wide * math.sin(s * 1.35) / math.sin(1.35) + wave * .8, y - bow * abs(s) ** 2.2 + off + wave * .3 + waves * .034 * math.cos(v * WAVES + u * 3) * step(.25, .6, v), z))
 def fall_(u, v, off=0):
     """The long hair from the crown on: down to v = OVER it lies on the back of the head, then it is mane()."""
@@ -81,8 +81,8 @@ for s, k in ((1, "L"), (-1, "R")):
     at = Vector((s * .262, -.030, 1.336))               # tails along the arm and down, so that they hang when the arm is lowered
     RIBBONS[f"Ribbon_arm{k}_0"] = (f"J_Bip_{k}_UpperArm", [at, at + Vector((s * .055, -.012, -.028)), at + Vector((s * .110, -.014, -.070))])
     RIBBONS[f"Ribbon_arm{k}_1"] = (f"J_Bip_{k}_UpperArm", [at, at + Vector((s * .030, -.008, -.045)), at + Vector((s * .060, -.006, -.100))])
-BOW, BACKBOW = .95, 2.75                                # the bow of the sash sits in front of her left hip, a smaller one at the back under the lacing
-for i, (da, low) in enumerate(((-.12, .880), (.14, .905))):
+BOW, BACKBOW = .95, 3.14                                # the bow of the sash sits in front of her left hip, a large one in the middle of the back
+for i, (da, low) in enumerate(((-.17, .830), (.19, .850))):
     RIBBONS[f"Ribbon_back_{i}"] = ("J_Bip_C_Hips", [skirt(BACKBOW + da * t, sash_z(BACKBOW) + (low - sash_z(BACKBOW)) * t, .032 + .006 * t) for t in (0, .5, 1)])
 for i, (da, low, far) in enumerate(((-.13, .815, .046), (.20, .860, .040))):
     RIBBONS[f"Ribbon_sash_{i}"] = ("J_Bip_C_Hips", [skirt(BOW + da * t, sash_z(BOW) + (low - sash_z(BOW)) * t, .030 + (far - .030) * t) for t in (0, .33, .66, 1)])
@@ -157,7 +157,7 @@ def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(chin_=0)
 short_chin()
 def LAST(): card_face(open_=1.02, wide=1.0, tilt=0, iris_=1.05, brow=.002, stern=-.10, thick=1.0); ears_back(); close_needles()      # a grown face with open, gentle eyes and a small chin, as on the sheet
-save(lambda g: np.clip(np.where(g < .5, np.array([.08, .26, .54]) * (.35 + .65 * g / .5), np.array([.08, .26, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue
+save(lambda g: np.clip(np.where(g < .5, np.array([.18, .28, .54]) * (.35 + .65 * g / .5), np.array([.18, .28, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue
 
 own_face()
 

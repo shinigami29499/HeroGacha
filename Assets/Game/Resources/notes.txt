@@ -1,3 +1,14 @@
+# 45 1.39 2026-12-31
+- Tansy, a new healer, takes Celestia's place, and keeps her level and place in your team.
+- Reinhart, a knight, and Suyin, an assassin, are new heroes.
+## Heroes
+- Lin and Lielle have new pictures.
+- Lielle fights with her rapier only, and her basic attacks hit just the enemy she strikes.
+- Nashira, Deep Study: she now deals 5% more damage.
+## Fight
+- Elements are gone. No hero or enemy is strong or weak against another.
+- Heroes walk, run and wait more naturally.
+
 # 44 1.38 2026-12-31
 - Levelling up your heroes and adding stars now cost nothing.
 - A team now takes each hero only once. A saved team with the same hero twice is filled with others.

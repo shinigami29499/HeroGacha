@@ -4,7 +4,7 @@ Common parts: hero_base.py, hero_face.py. Hair and clothes: healer_parts.py.
 Her look is the owner's four-view sheet (work/healer-owner-2026-12-31); the card gives the face. She carries no staff: the bones Staff and Lantern stay, empty, in her left hand, because the fight finds them by name."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
-MARK = "Healer"; FORM = 2                             # five and a half heads, as the other new bodies; see hero_base.py
+MARK = "Healer"; ASSETS = "Tansy"; FORM = 2                             # five and a half heads, as the other new bodies; see hero_base.py
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 

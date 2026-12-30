@@ -20,14 +20,14 @@ public partial class Hud : MonoBehaviour
 
     // ---------------------------------------------------------------- the fight
 
-    class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc, crush, dark, edge; public Fighter who; public Toll toll; public Sheen sheen; public Bond bond; public Ward ward; public CanvasGroup fade, held; public Badges signs; public Text name; public int seen; public RectTransform element; public Slab made, ring; public Color tone; public int hit; public float hitAt; }
+    class Bar { public RectTransform at; public Slab life, late, mana, trough, stun, sign, disc, crush, dark, edge; public Fighter who; public Toll toll; public Sheen sheen; public Bond bond; public Ward ward; public CanvasGroup fade, held; public Badges signs; public Text name; public int seen; }
     Canvas glass; readonly List<Bar> bars = new(); readonly Dictionary<Text, int> numbers = new();
     readonly Slab[] nodes = new Slab[5]; RectTransform wayLine, wayAt, roundAt; Text autoWord; int ways = -1, saidRound = -1; Slab giant, autoSign, autoGlow, callFace, menuBack, endBack, autoPlay; Figure round, pace, bigRound, endRound; Text best, small, callName, callWho, menuSub;
     RectTransform fight, over, texts, menu, gallery, book, end, call, big; CanvasGroup bigFade; Transform pages; RenderTexture blur; CanvasGroup callFade; Transform callHips; const float CallLow = 262, CallSize = .72f; float callTime, ended; Hero called;
 
     void Awake()
     {
-        one = this; played = null; Fighter.Landed -= Struck; Fighter.Landed += Struck; _ = Notes.New;          // asked at the very start, so that a phone remembers the version it was installed with, even if nobody opens the menu
+        one = this; played = null; _ = Notes.New;          // asked at the very start, so that a phone remembers the version it was installed with, even if nobody opens the menu
         Slab.Look = plates; Hero.Auto = Saved.Auto; Fx.Speed = Mathf.Clamp(Saved.Speed, 1, Speeds.Length); StoryRun.Ended += Heed; Voice.Spoken += Spoke;
         if (!EventSystem.current) new GameObject("Touch", typeof(EventSystem), typeof(InputSystemUIInputModule));
         over = (RectTransform)Sheet("Bars", 0).transform; texts = (RectTransform)Sheet("Texts", 1).transform; Print.Begin(texts, icons, heavy); var main = glass = Sheet("Fight", 2); main.gameObject.AddComponent<GraphicRaycaster>();
@@ -35,7 +35,7 @@ public partial class Hud : MonoBehaviour
         var low = Whole(main.transform, "Low"); low.anchorMax = new Vector2(1, 0); low.sizeDelta = new Vector2(0, 350); low.pivot = new Vector2(.5f, 0); low.anchoredPosition = Vector2.zero; Flat(low, A(Night, 0)).Foot(A(Night, .985f)).Ramp(0, .62f).free = true; var high = Whole(main.transform, "High"); high.anchorMin = new Vector2(0, 1); high.sizeDelta = new Vector2(0, 170); high.pivot = new Vector2(.5f, 1); high.anchoredPosition = Vector2.zero; Flat(high, A(Night, .62f)).Foot(A(Night, 0));
         fight = Safe(main); var top = Sheet("Pages", 3); top.gameObject.AddComponent<GraphicRaycaster>(); pages = Tap.Pages = top.transform; Touches.On(Sheet("Touches", 9)); Top();
     }
-    void OnDestroy() { Fighter.Landed -= Struck; StoryRun.Ended -= Heed; Voice.Spoken -= Spoke; if (blur) blur.Release(); if (frost) frost.Release(); if (former) former.Release(); Rolled(); EndLoop(); }
+    void OnDestroy() { StoryRun.Ended -= Heed; Voice.Spoken -= Spoke; if (blur) blur.Release(); if (frost) frost.Release(); if (former) former.Release(); Rolled(); EndLoop(); }
 
     void Top()
     {
@@ -159,7 +159,6 @@ public partial class Hud : MonoBehaviour
         var r = Box(over, Vector2.zero, 0, 0, 100, 12); var b = new Bar { at = r, fade = r.gameObject.AddComponent<CanvasGroup>(), trough = Flat(At(r, -1.5f, -1.5f, 103, 15), A(Night, .85f)) }; b.late = Flat(At(r, 0, 0, 100, 12), White); b.life = Flat(At(r, 0, 0, 100, 12), White); b.toll = Segments(r, 0, 0, 100, 12); b.sheen = Sheened(r, 0, 0, 100, 12);
         b.mana = Shaded(Flat(At(r, 0, 14, 100, 4), Sky), Manaful); b.bond = Bond.Lay(r, 0, 0, 100, 12); b.edge = Flat(At(r, -4, -4, 108, 26), White).Line(2); b.edge.enabled = false;          // the hero the player leads has the white edge of the card
         b.dark = Flat(At(r, -1.5f, 14, 103, 11), A(Night, .85f)); b.crush = Flat(At(r, 0, 15.5f, 100, 8), new Color(1, .30f, .75f)); b.dark.enabled = b.crush.enabled = false;          // a crushing blow on its way; magenta stands for nothing else
-        Elemental(b, r);          // enemies: the element, at the right end
         b.disc = Flat(At(r, -42, -12, 36, 36), A(Night, .82f)).Round(18); b.sign = Sign(At(r, -37, -7, 26, 26), "warrior", White);          // enemies: the class
         b.ward = Warded(r, 0, -8, 100, 4.5f);          // between the health and the signs over it
         // Crowd control: a white bar of its own above the health, clearly shorter and thinner than that, a star at its end. The dark ground keeps it readable on snow and before fire.
@@ -178,12 +177,12 @@ public partial class Hud : MonoBehaviour
             float v = f.Health / f.maxHealth;
             if (b == null)
             {
-                b = idle ?? NewBar(); b.who = f; Belongs(b, f); if (big_ && !b.name) b.name = Word(At(b.at, -100, -44, 300, 26), "", 17, White, TextAnchor.MiddleCenter, true); if (b.name) { b.name.enabled = big_; if (big_) b.name.text = GiantName; } b.late.Fill = v; b.toll.Clear(); b.sheen.Clear(); b.ward.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = h; b.edge.enabled = false; b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
+                b = idle ?? NewBar(); b.who = f; if (big_ && !b.name) b.name = Word(At(b.at, -100, -44, 300, 26), "", 17, White, TextAnchor.MiddleCenter, true); if (b.name) { b.name.enabled = big_; if (big_) b.name.text = GiantName; } b.late.Fill = v; b.toll.Clear(); b.sheen.Clear(); b.ward.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = h; b.edge.enabled = false; b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
                 Shaded(b.life, h ? Healthy : Hostile);          // a deep red, so that the orange of a burn stands out
                 b.at.gameObject.SetActive(true);
             }
             Fade(b.fade, want, dt); if (!want && b.fade.alpha <= 0) continue; b.seen = now;
-            b.at.anchoredPosition = new Vector2(s.x, s.y) * k; b.at.localScale = Vector3.one * (f == leader ? 1.2f : f is Foe { Giant: true } ? 1.8f : f is Foe { Boss: not Foe.Mini.None } ? 1.3f : h ? .95f : .85f); b.life.Fill = v; Pulse(b); if (b.crush.enabled != crushes) b.dark.enabled = b.crush.enabled = crushes; if (crushes) b.crush.Fill = ((Foe)f).Crushing; b.toll.Show(f, v, dt); b.ward.Show(h, dt); b.sheen.Show(h, dt); b.bond.Show(h, v, dt); b.late.Fill = b.late.Fill < v ? v : Mathf.MoveTowards(b.late.Fill, v, dt * .6f); if (h) { b.mana.Fill = h.Power; if (b.edge.enabled != (h == leader)) b.edge.enabled = h == leader; }
+            b.at.anchoredPosition = new Vector2(s.x, s.y) * k; b.at.localScale = Vector3.one * (f == leader ? 1.2f : f is Foe { Giant: true } ? 1.8f : f is Foe { Boss: not Foe.Mini.None } ? 1.3f : h ? .95f : .85f); b.life.Fill = v; if (b.crush.enabled != crushes) b.dark.enabled = b.crush.enabled = crushes; if (crushes) b.crush.Fill = ((Foe)f).Crushing; b.toll.Show(f, v, dt); b.ward.Show(h, dt); b.sheen.Show(h, dt); b.bond.Show(h, v, dt); b.late.Fill = b.late.Fill < v ? v : Mathf.MoveTowards(b.late.Fill, v, dt * .6f); if (h) { b.mana.Fill = h.Power; if (b.edge.enabled != (h == leader)) b.edge.enabled = h == leader; }
             Gather(f, b.signs, true); if (b.signs.spots.Count > 0) { var sign = b.signs.rectTransform; float y = Mathf.MoveTowards(sign.anchoredPosition.y, left > 0 ? -Up : -Low, dt * 160); if (y != sign.anchoredPosition.y) sign.anchoredPosition = new Vector2(0, y); }
             if (big_) { float y = b.signs.spots.Count > 0 ? 98 : 48; if (b.name.rectTransform.anchoredPosition.y != y) b.name.rectTransform.anchoredPosition = new Vector2(-100, y); }          // above the signs, if there are any
             bool held = b.held.gameObject.activeSelf; if (left <= 0 && !held) continue;

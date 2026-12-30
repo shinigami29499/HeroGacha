@@ -180,10 +180,9 @@ public partial class Hud
             var card = At(all, start + i * (w + gap), top, w, high); Flat(card, A(Ink, .10f)).Round(20);
             if (i < team.Length)
             {
-                var job = team[i]; var k = Kit.Of(job); var e = Element(k); Late("ready", Draw(At(card, 0, 0, w, high), null, new Rect(0, 0, 1, 1), Color.white).Round(20), k, "portrait", () => OldFace(0, w / high));
+                var job = team[i]; var k = Kit.Of(job); var e = Theme(k); Late("ready", Draw(At(card, 0, 0, w, high), null, new Rect(0, 0, 1, 1), Color.white).Round(20), k, "portrait", () => OldFace(0, w / high));
                 Flat(At(card, 0, high - 240, w, 240), A(Night, 0)).Foot(A(Night, .92f)).Ramp(0, .7f).Round(20); Flat(At(card, 0, 0, 8, high), e.tone);
-                Word(At(card, 24, high - 150, w - 40, 60), k.hero, (int)Mathf.Min(50, 50 * (w - 44) / Wide(k.hero, 50)), White, thick: true); Sign(At(card, 24, high - 78, 40, 40), e.sign, e.tone); Sign(At(card, 72, high - 78, 40, 40), Names[(int)Kit.Of(job).Class], White); Word(At(card, w - 170, high - 80, 146, 44), Said("level", Progress.Level(job)), 30, White, TextAnchor.MiddleRight, true);
-                Matched(card, w, 16, high - 204, k.element, fight);
+                Word(At(card, 24, high - 150, w - 40, 60), k.hero, (int)Mathf.Min(50, 50 * (w - 44) / Wide(k.hero, 50)), White, thick: true); Sign(At(card, 24, high - 78, 40, 40), Names[(int)Kit.Of(job).Class], White); Word(At(card, w - 170, high - 80, 146, 44), Said("level", Progress.Level(job)), 30, White, TextAnchor.MiddleRight, true);
             }
             Flat(At(card, 8, 8, w - 16, high - 16), A(White, .35f)).Round(16).Line(2);
         }
@@ -191,7 +190,6 @@ public partial class Hud
         const float pad = 48; float inner = panelW - 2 * pad; Word(At(p, pad, 40, inner, 70), c.title, (int)Mathf.Min(54, 54 * inner / Wide(c.title, 54)), White, thick: true);
         Word(At(p, pad, 120, inner, 44), Said("story.rounds", StoryRun.Rounds(fight)) + (Trial.Of(fight).named is var n && n > 0 && Has("giant." + n) ? "  \u00b7  " + Said("giant." + n) : ""), 34, Dim); Flat(At(p, pad, 190, inner, 1.5f), A(White, .18f));
         string rule = Rule_(fight); if (Has(rule)) { var says = Word(At(p, pad, 216, inner, 140), Said(rule), 36, White, TextAnchor.UpperLeft, false, false, true); while (says.preferredHeight > 108 && says.fontSize > 30) says.fontSize -= 1; }
-        Foretell(p, pad, 324, fight);
         // Who comes, as small pictures; an enemy without one (the Bright Guard) is left out.
         const float foe = 156; int seen = 0; foreach (var kind in Arena.Kinds(fight)) if (Resources.Load<Texture>("Foes/" + kind) is { } face) Draw(At(p, pad + seen++ * (foe + 20), 372, foe, foe), face, new Rect(0, 0, 1, 1), Color.white).Round(16);
         var gives = Progress.Ahead(fight); float x = 0; for (int i = 0; i < gives.Length; i++) if (gives[i] > 0) { Flat(At(p, pad + x, 556, 200, 210), A(White, .88f)).Round(18); Item_(p, pad + x, 556, 200, (Reward.Of)i, gives[i], "+", null, 0); x += 220; }

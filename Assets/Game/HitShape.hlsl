@@ -26,18 +26,19 @@ half4 RoundHit(float2 p, float t, float own, float size, float front, float form
     float burn = smoothstep(.0, .20, warm); cover *= lerp(.78, .96, burn) * (1 - smoothstep(.42, .88, t)); return half4(lerp(smoke, fire, burn) * cover, cover);
 }
 
-// p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 lightning, 2 holy, 3 a broken heavy attack, 4 the enemies, 5 water), w size (Hits.Size, 5 a stopped blow, 6 the stroke of a critical blow); front: 1 the half before the body, 0 the half behind it; form: what kind of blow (Hits.Form); high: height in the world. Gives colour times cover, cover.
+// p: x the way of the blow, 1 = the size of the sign; m: x age 0..1, y own number, z colours (0 fire, 1 lightning, 2 holy, 3 a broken heavy attack, 4 the enemies, 5 water, 6 herbs), w size (Hits.Size, 5 a stopped blow, 6 the stroke of a critical blow); front: 1 the half before the body, 0 the half behind it; form: what kind of blow (Hits.Form); high: height in the world. Gives colour times cover, cover.
 half4 HitShape(float2 p, float4 m, float front, float form, float high)
 {
     float t = m.x, own = m.y, look = m.z, size = m.w, px = max(fwidth(p.y), fwidth(p.x)), w = max(px, 1e-4) * 1.1; half3 low, mid, top, ink;
     if (look < .5) { low = half3(.80, .075, .02); mid = half3(1.30, .34, .035); top = half3(1.52, .88, .20); ink = InkFire; }
     else if (look < 1.5) { low = half3(.02, .20, .50); mid = half3(.06, .56, .80); top = half3(.62, 1.18, 1.22); ink = InkCold; }
     else if (look < 2.5) { low = half3(.80, .42, .34); mid = half3(1.18, .80, .34); top = half3(1.30, 1.18, .86); ink = InkHoly; }
+    else if (look > 5.5) { low = half3(.10, .30, .08); mid = half3(.36, .74, .20); top = half3(.90, 1.22, .60); ink = half3(.012, .050, .008); }          // Tansy: the green of leaves
     else if (look > 4.5) { low = half3(.16, .30, .51); mid = half3(.30, .47, .72); top = half3(.84, .97, 1.14); ink = half3(.026, .054, .098); }          // Lielle: water, as on her rapier
     else if (look > 3.5) { low = half3(.010, .20, .19); mid = half3(.045, .62, .56); top = half3(.62, 1.34, 1.20); ink = half3(.004, .050, .055); }          // the Unquiet: the blue-green of the light they carry
     else { low = half3(.62, .010, .27); mid = half3(1.30, .10, .66); top = half3(1.45, .80, 1.15); ink = half3(.055, .002, .040); }          // a heavy attack is broken: the magenta of its ring (Area.shader, Plate)
 
-    bool cool = abs(look - 1) < .5 || look > 3.5; half3 white = look > 4.5 ? half3(1.36, 1.46, 1.56) : cool ? half3(1.12, 1.56, 1.48) : half3(1.62, 1.44, 1.04);          // the heart of a cold blow is never golden
+    bool cool = abs(look - 1) < .5 || look > 3.5; half3 white = look > 5.5 ? half3(1.30, 1.50, 1.08) : look > 4.5 ? half3(1.36, 1.46, 1.56) : cool ? half3(1.12, 1.56, 1.48) : half3(1.62, 1.44, 1.04);          // the heart of a cold blow is never golden
 
     if (size > 5.5)          // a critical blow of fist or foot: a flash where it lands, then one broad curved stroke with round ends along the way of the blow
     {

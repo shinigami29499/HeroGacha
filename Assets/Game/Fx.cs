@@ -890,7 +890,7 @@ public class Fx : MonoBehaviour
     public static void Block(Vector3 at, Vector3 away, bool perfect, Hero who = null, bool steel = false)
     {
         if (!one) return;
-        if (who && Hits.Own(who) is var own && own != Hits.Look.Fire) { CraftsDraw.Guard(own, at, away, perfect); one.Light(at, own == Hits.Look.Night ? new Color(.62f, .38f, 1) : new Color(.75f, .85f, 1), .8f, 2, .2f, .25f); return; }
+        if (who && Hits.Own(who) is var own && own is not (Hits.Look.Fire or Hits.Look.Herb)) { CraftsDraw.Guard(own, at, away, perfect); one.Light(at, own == Hits.Look.Night ? new Color(.62f, .38f, 1) : new Color(.75f, .85f, 1), .8f, 2, .2f, .25f); return; }
         one.sparks.transform.SetPositionAndRotation(at, Quaternion.LookRotation(away));
         one.sparks.Emit(new ParticleSystem.EmitParams { startColor = perfect ? new Color(1, .8f, .4f) : new Color(.7f, .9f, 1) }, perfect ? 18 : 7);
         var g = who ? one.guards.FindLast(x => x.who == who) : null; bool cold = g == null;

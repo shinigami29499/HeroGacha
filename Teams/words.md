@@ -561,3 +561,9 @@ There is music now, with its own volume, and new sounds. Hero pictures are twice
 ## 1.38 (31 December, `claude/words-138`)
 
 Free upgrades texts (`item.coins.text`, `item.books.text`, `item.shards.text`, `hint.level`) and the 1.38 patch notes. They are true only with `claude/fight-free-upgrades`, and go back if `Amounts.FreeUpgrades` is switched off. Skill texts need no change for the smaller areas: their metres come from the rules. The 1.37 notes are left as they were.
+
+## 1.39 (31 December, `claude/jolly-germain-9fc367`)
+
+Final skill names and texts for Reinhart, Suyin and Tansy, their role lines and playground skill lines, Lielle's Like Water, the 1.39 patch notes, and the element words out of `Design/WORDS.md`. The branch holds `claude/fight-tansy` and `claude/fight-lielle-single`. Deep Study already read "+5% damage.", so its text stays. Four older Fight drafts in `screens.txt` (spoken and title lines of Reinhart and Suyin) overrode the Story lead's words and are removed.
+
+The patch notes assume that the release holds Lin's and Lielle's new pictures, the walk, run and idle fixes (`9bd27289`) and Lielle's rapier change (`6c8588cf`). Drop a line if its part is left out.

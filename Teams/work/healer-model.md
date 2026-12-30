@@ -1,6 +1,6 @@
 - **Task:** build the new healer's body to the owner's sheet (`D:/AnimeArt/HeroGacha/work/healer-owner-2026-12-31/`); braids, cape and dress move; 400 to 500 bones.
 - **Held by:** local session, Model lead (eager-mendel-18ae7b), since 2026-12-31 03:40
 - **Status:** working
-- **Plan:** 1 [x] scripts `Tools/make_healer.py`, `Tools/healer_parts.py`; 2 [x] first Blender build (451 bones); 3 [ ] shape fixes against the sheet; 4 [ ] export to `Assets/Healer`, Unity check; 5 [ ] commit, push, report.
-- **Result:** WIP. Build: `python -I .claude/scripts/heavy.py "model: healer" --need 3 -- sh D:/AnimeArt/HeroGacha/work/healer-model/build.sh <name>`, then `python cmp.py <name>` there; copy `<name>/out/*` to `Assets/Healer/`.
+- **Plan:** 1 [x] scripts `Tools/make_healer.py`, `Tools/healer_parts.py`; 2 [x] first Blender build (451 bones); 3 [ ] shape fixes against the sheet; 4 [ ] export to `Assets/Tansy`, Unity check; 5 [ ] commit, push, report.
+- **Result:** WIP. Build: `python -I .claude/scripts/heavy.py "model: healer" --need 3 -- sh D:/AnimeArt/HeroGacha/work/healer-model/build.sh <name>`, then `python cmp.py <name>` there; copy `<name>/out/*` to `Assets/Tansy/`.
 - **Next step:** compare build b with the sheet, then Unity. Fight lead 143 asked for the Resources name (no answer yet); until then prefab name `Celestia`.
