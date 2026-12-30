@@ -15,3 +15,4 @@ Sent with a card drawing and a four-view sheet. They are the design and are not 
 - Celestia's card of 1.38 and new model (`claude/model-celestia`) are not used; Git keeps them.
 - Look as drawn: green hooded short cape, two black braids, cream long dress, brown sleeves and boots, satchel with a bottle. She is an adult.
 - Name: the Story lead's; a working name until then.
+- **She is not holy** (owner, 31 December 2026: "this healer is not holy. so rewrite another story"). She gets a story of her own rather than Celestia's holy part, and no holy light or blessing in her skills or effects.
