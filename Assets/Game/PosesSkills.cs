@@ -21,15 +21,15 @@ public static partial class Poses
     // Lin's boxing stance, after Ali (owner, 29 December 2026: "i would pick ally"; Design/BOXING.md): tall, light on the balls of her feet, both fists up in front of the chin, the front one a little ahead with its elbow bent (owner, the same day, of the long front arm and wide feet: "this look weird"), so that her face is free. Hips over the middle of a stance a good shoulder wide, the back knee turned out and the chest open to us: from the high camera of the fight a narrow stance with both knees ahead looked as if she sat (30 December 2026). Hips and chest stand straight (owner, the same day: "stand straight don't till left or right"): half turned, every degree she bends forward shows as a lean to the side from her front.
     // BoxerLow is the bottom of her bounce, on soft knees.
     public static readonly Pose
-        Boxer = new() { hip = H(.03f, .915f), pelvis = 1, turn = 58, chest = 1.5f, twist = 62, lead = P(.60f, .08f, .14f), leadElbow = P(.10f, -1, .10f), rear = P(.34f, .03f, .42f), rearElbow = P(-.30f, -1, .50f), leadFoot = P(.35f, 0, -.06f), rearFoot = P(-.33f, 0, .10f), rearHeel = 24, leadKnee = P(1, 0, .25f), rearKnee = P(.15f, 0, 1) },
-        BoxerLow = new() { hip = H(.03f, .865f), pelvis = 1, turn = 60, chest = 2.5f, twist = 65, lead = P(.58f, .04f, .14f), leadElbow = P(.10f, -1, .10f), rear = P(.34f, .01f, .42f), rearElbow = P(-.30f, -1, .50f), leadFoot = P(.35f, 0, -.06f), rearFoot = P(-.33f, 0, .10f), rearHeel = 18, leadKnee = P(1, 0, .25f), rearKnee = P(.15f, 0, 1) };
+        Boxer = new() { hip = H(.01f, .87f), pelvis = 1, turn = 58, chest = 1.5f, twist = 62, lead = P(.60f, .08f, .14f), leadElbow = P(.10f, -1, .10f), rear = P(.34f, .03f, .42f), rearElbow = P(-.30f, -1, .50f), leadFoot = P(.35f, 0, -.06f), rearFoot = P(-.33f, 0, .10f), rearHeel = 24, leadKnee = P(1, 0, .25f), rearKnee = P(.15f, 0, 1) },
+        BoxerLow = new() { hip = H(.01f, .77f), pelvis = 1, turn = 60, chest = 1.8f, twist = 65, lead = P(.50f, -.04f, .14f), leadElbow = P(.10f, -1, .10f), rear = P(.34f, .01f, .42f), rearElbow = P(-.30f, -1, .50f), leadFoot = P(.35f, 0, -.06f), rearFoot = P(-.33f, 0, .10f), rearHeel = 18, leadKnee = P(1, 0, .25f), rearKnee = P(.15f, 0, 1) };
 
     /// <summary>Lin stands and waits: a light, springy bounce from foot to foot, down on the loaded foot and up between the two, the heel of the other one off the floor; the front hand is never quite still. Hips and chest stay over the feet. Written into a pose the caller owns. t: seconds.</summary>
     public static Pose Bounce(float t, Pose into)
     {
-        float over = Mathf.Sin(t * 6), low = over * over; Pose.Mix(Boxer, BoxerLow, low, into);
-        into.hip.x += .035f * over; into.leadHeel += 10 * Mathf.Max(0, -over); into.rearHeel += 9 * Mathf.Max(0, over);
-        into.lead.x += .035f * Mathf.Sin(t * 4.1f); into.lead.y += .045f * Mathf.Sin(t * 5.3f + 1); into.rear.y += .012f * Mathf.Sin(t * 6 + 2); return into;
+        float over = Mathf.Sin(t * 7.2f), low = over * over; Pose.Mix(Boxer, BoxerLow, low, into);
+        into.hip.x += .035f * over; into.leadHeel += 26 * Mathf.Max(0, -over); into.rearHeel += 24 * Mathf.Max(0, over); into.twist += 4 * Mathf.Sin(t * 3);
+        into.lead.x += .15f * Mathf.Sin(t * 3.6f); into.lead.y += .11f * Mathf.Sin(t * 5.3f + 1); into.rear.x += .03f * Mathf.Sin(t * 3 + 1); into.rear.y += .03f * Mathf.Sin(t * 6 + 2); return into;
     }
 
     // The block stance (owner, 28 December 2026: "Mele char that csn block should have block stance"). The fight team lays arms, chest and head over whatever the legs do.

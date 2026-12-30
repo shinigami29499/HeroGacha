@@ -174,7 +174,7 @@ public static class SeverineMoves
     /// <summary>The parry, t seconds after the blow was turned aside.</summary>
     public static Pose Turns(Pose from, bool right, float t) => t < .20f ? Pose.Mix(from, Parries.At(right), S(-.01f, .045f, t)) : Pose.Mix(Parries.At(right), Stance.At(right), S(.20f, .42f, t));
     /// <summary>The cut back; it lands at once.</summary>
-    public static Pose Answers(Pose from, bool right, float t) { var hit = Answer.At(right).hit; return t < .18f ? Pose.Mix(from, hit, 1 - Mathf.Pow(1 - Mathf.Clamp01(t / .06f), 2)) : Pose.Mix(hit, Stance.At(right), S(.18f, .40f, t)); }
+    public static Pose Answers(Pose from, bool right, float t) { var hit = Answer.At(right).hit; return t < .18f ? Pose.Mix(from, hit, 1 - Mathf.Pow(1 - Mathf.Clamp01((t + .03f) / .06f), 2)) : Pose.Mix(hit, Stance.At(right), S(.18f, .40f, t)); }
     /// <summary>The skill: the point down, then up to her shoulder.</summary>
     public static Pose Calls(Pose from, bool right, float t) => t < .22f ? Pose.Mix(from, Sets.At(right), S(0, .15f, t)) : Pose.Mix(Sets.At(right), Level.At(right), S(.22f, .40f, t));
     /// <summary>The blade goes home, over so many seconds in all.</summary>

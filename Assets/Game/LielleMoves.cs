@@ -31,14 +31,14 @@ public static class LielleMoves
 
     // ---------------------------------------------------------------- standing
 
-    /// <summary>The stance: the point at the enemy, the free hand low behind her.</summary>
+    /// <summary>The stance, a fencer's guard (owner, 30 December 2026: "Dueling weapon posture is very bad"): low over wide feet, the sword arm well out with the elbow soft, the point at the enemy's throat, the free hand raised behind her for balance.</summary>
     public static readonly Two
         Stance = new(
-            W(H(-.02f, .92f), 1, 62, 2, 58, P(.62f, -.24f, .10f), P(-.1f, -1, -.35f), P(1, .10f, .03f), P(-.42f, -.62f, .24f), P(-.8f, -.3f, .5f), .28f, -.25f),
-            E(H(-.02f, .92f), 1, 40, 2, 30, P(.66f, -.30f, .10f), P(-.2f, -1, .45f), P(1, .10f, -.05f), P(-.26f, -.72f, -.34f), P(-.8f, -.3f, -.5f), .28f, -.25f)),
+            W(H(-.03f, .85f), 3, 66, 3, 64, P(.94f, -.18f, .08f), P(-.1f, -1, -.35f), P(1, .20f, .03f), P(-.48f, .22f, .24f), P(-.4f, -1, .5f), .36f, -.36f, 16),
+            E(H(-.03f, .85f), 3, 34, 3, 24, P(.96f, -.22f, .08f), P(-.2f, -1, .45f), P(1, .20f, -.05f), P(-.62f, .14f, -.24f), P(-.4f, -1, -.5f), .36f, -.36f, 16)),
         Low = new(
-            But(Stance.west, p => { p.hip = H(-.01f, .895f); p.chest = 3; p.lead += P(.01f, -.03f); p.rear += P(0, -.03f); p.staff = P(1, .13f, .03f); p.rearHeel = 11; }),
-            But(Stance.east, p => { p.hip = H(-.01f, .895f); p.chest = 3; p.rear += P(.01f, -.03f); p.lead += P(0, -.03f); p.staff = P(1, .13f, -.05f); p.rearHeel = 11; })),
+            But(Stance.west, p => { p.hip = H(-.02f, .825f); p.chest = 4; p.lead += P(.01f, -.03f); p.rear += P(0, -.03f); p.staff = P(1, .13f, .03f); p.rearHeel = 20; }),
+            But(Stance.east, p => { p.hip = H(-.02f, .825f); p.chest = 4; p.rear += P(.01f, -.03f); p.lead += P(0, -.03f); p.staff = P(1, .13f, -.05f); p.rearHeel = 20; })),
         /// <summary>Struck: the chest is thrown back, the point flies up, the blade stays in her hand and in front of her. Folded: a blow into the belly. Totters: she catches herself on the back foot, the point low.</summary>
         Struck = new(
             But(Stance.west, p => { p.hip = H(-.16f, .85f); p.pelvis = -8; p.chest = -26; p.lead = P(.52f, .02f, .10f); p.staff = P(.80f, .60f, .06f); p.rear = P(-.62f, -.12f, .34f); p.leadFoot.x = .32f; p.rearFoot.x = -.38f; p.leadHeel = -14; p.rearHeel = 8; }),
