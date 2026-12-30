@@ -25,6 +25,7 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 - **Not checked:** Unity (face, twist bones, the look in the game), the phone, a whole fight, the other heroes by picture, facing left by picture.
 - **Honest grade:** the difference shows in wind-ups, follow-through and being hit; idle and run differ only a little at fight size. Not yet "plainly different" everywhere.
 - **Next:** a Unity film; bolder idle and run for Lin; then own key poses for the other heroes (`*Moves.cs`).
+- **Braid over the shoulder** (`claude/lin-look` `20f03b07`, not joined here): `Sway.cs` knows a braid cut to hang in front and keeps it there; before, it went 82 to 98 % of the time behind her, through her body. `braid <lin.bin>` (new check): still up to 8.6 cm into the trunk in a few pictures of Attack 1 and 2 and of one fall, up to 4.3 cm into an arm (the old braid: 4.4). The old braid moves as before. Not seen by picture or in Unity.
 - **Shared files touched:** `Fighter.cs` (one call `Lively`, Lin's two hit poses, her run), `HealerFighter.cs` (the same call). Fight lead's, no rule changed.
 
 ## Weapons and the rapier guard (30 December 2026, branch `claude/motion-weapons`)

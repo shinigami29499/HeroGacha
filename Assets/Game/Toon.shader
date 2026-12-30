@@ -106,7 +106,7 @@ Shader "Game/Toon"
         {
             float turn = dot(n, Key()) + .52, w = fwidth(turn) + .20;
             w = fwidth(turn) + .03; half deep = smoothstep(w, -w, turn) * (1 - _Face);
-            return c * lerp(_Shade.rgb, 1, lit) * lerp(1, half3(.84, .78, .84), deep) * lerp(half3(.80, .70, .70), 1, smoothstep(0, .75, high));
+            return c * lerp(_Shade.rgb, 1, lit) * lerp(1, _Shade.g - _Shade.b > .03 ? half3(.90, .84, .82) : half3(.84, .78, .84), deep) * lerp(half3(.80, .70, .70), 1, smoothstep(0, .75, high));
         }
 
         // A line wherever one part of the figure lies in front of another, seen from the viewer: chin over neck, nose over cheek, hair over face, arm over body.
@@ -123,11 +123,12 @@ Shader "Game/Toon"
         // The hard shadow a part in front throws on what lies under it (bangs on the forehead, chin on the neck, locks on locks, belts and coat on the body): a look into the depth a little way up, towards the light. One more look, so phones can have it too.
         half Under(float4 at, float3 w, float3 n)
         {
-            if (_Front > 0 || (_Face > .5 && n.y < -.06)) return 0;          // eyes, brows and lashes take none; on a face only what does not look down, or the lip and jaw broke into patches
-            float here = Deep(at.xy), px = (_Face > .5 ? .019 : .024) * abs(UNITY_MATRIX_P._m11) * _ScaledScreenParams.y * .5 / here;
+            if (_Front > 0 || _Face > .5) return 0;          // none on a face: it lay as blotches on the forehead and across an eye (Design lead, 30 December 2026). The shade of the bangs is painted.
+            float here = Deep(at.xy), px = .024 * abs(UNITY_MATRIX_P._m11) * _ScaledScreenParams.y * .5 / here;
             float up = ddy(TransformWorldToView(w).y) < 0 ? -1 : 1;          // which way is up on this screen
-            float gap = here - Deep(at.xy + float2(.45, up) * px);
-            return step(_Face > .5 ? .012 : .018, gap) * step(gap, .22);          // farther than that it is not lying on her
+            half sum = 0;          // three looks side by side, so that the edge of the shade is a line and not a stair
+            for (int k = -1; k <= 1; k++) { float gap = here - Deep(at.xy + float2(.45, up) * px + float2(k * 1.2, k * .5 * up)); sum += step(.018, gap) * step(gap, .22); }          // farther than .22 it is not lying on her
+            return sum / 3;
         }
 
         // Light of a hit on the bodies: one hard edge like the shadow, so it shapes them.
