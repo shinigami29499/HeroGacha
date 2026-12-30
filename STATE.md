@@ -2,6 +2,10 @@
 
 Written by the main session only (the coordinator). Last change: 30 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
+## Tonight (31 December, owner asleep)
+
+Owner: "at 98% weekly then start wrap up. otherwise exhaust credit. I go to sleep now. I allow bypass perms. U can do what u need". Every session: commit and push after each step; check the weekly limit (`get_usage`) between steps; at 98% commit, push, write what is left in your team note, and stop. 1.39 is released as soon as its finished parts pass, without waiting for late ones.
+
 ## For 1.39
 
 - **Lin card** (owner, 31 December: "new lin art"): `D:/AnimeArt/HeroGacha/work/lin-owner-2026-12-31/card.webp`, with the Design lead.
