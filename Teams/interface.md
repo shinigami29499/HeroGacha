@@ -598,3 +598,25 @@ Open:
 - Fades of heroes, news and help over the pause menu: their own curve (`SeenOnDark`), fitted to the logged brightness of every picture; by that fit at most 7.6 of 255, where 8 is allowed.
 - Class bar on Heroes: each chip as wide as its word needs, so "Assassin" and "Twinsoul" stay inside.
 - Compiles outside Unity; not run in Unity. To run: `touch.sh "pages"` and `touch.sh "buttons and menus"`, and look for `skillhome`, `soft,` and the class bar.
+
+## 30 December 2026: the Windows window and DLSS (ships after 1.36)
+
+Owner: "allow .exe game to snap to window. allow change resolution. full screen window, borderless mod", then "add dlss for window".
+
+- Settings has a fourth group, on Windows only: display mode (window, borderless, full screen), resolution (720p to the screen's own), DLSS (off, quality, balanced, performance; only where the card can). Kept in PlayerPrefs `window mode`, `window wide`, `window high`, `dlss`. A resized window builds its pages anew (`HudWindow.cs`).
+- DLSS: `Dlss.cs`, module `com.unity.modules.nvidia`, a motion pass in `Toon.shader`. While it is on there is no MSAA or SMAA and the level's render scale does not apply.
+- Seen in a throwaway Windows player on the RTX 3070 (Direct3D 12): DLSS off, quality and performance at High and Ultra, the three modes, 720p, a 960 x 1040 window. Pictures: `D:/AnimeArt/HeroGacha/work/ui/window-dlss-2026-12-30/`. No clear smearing in single pictures; motion was not watched as film, and speed was not measured.
+- Not tried: dragging to an edge and Win + arrows by hand, a PC without an NVIDIA card, a phone build with these changes. Full screen may look the same as borderless on Direct3D 12.
+
+For the Release lead:
+- Run `Setup.Upscaling` once on the main folder (`-executeMethod Setup.Upscaling`) and commit the line it writes into `ProjectSettings.asset` (`Standalone: ENABLE_UPSCALER_FRAMEWORK`). Without it DLSS is left out and its row does not show.
+- `Release.cs` now sets `resizableWindow` for the Windows build.
+- With that symbol the Windows game upscales with "Bilinear" where it had "Auto".
+- Read the DLSS entry at the end of `ASSETS.md`: credits, notice to NVIDIA and player terms are open. Notice to NVIDIA is a message to people, so it is the owner's.
+
+For the UI writer (keys in `screens.txt`; until then the keys themselves show):
+- `set.group.3` (name of the tab for the window)
+- `set.window`, `set.window.0` to `.2` (window, borderless, full screen), `set.window.line.0` to `.2`
+- `set.resolution`
+- `set.dlss`, `set.dlss.0` to `.3` (off, quality, balanced, performance), `set.dlss.line.0` to `.3`
+- NVIDIA attribution for wherever credits come to stand.
