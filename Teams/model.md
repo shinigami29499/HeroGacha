@@ -1,5 +1,15 @@
 # Model team
 
+## 30 December 2026: about 400 bones and a finer face. Lin first. Branch `claude/model-bones` (main + `claude/lin-sleeve`). Read this first.
+
+- **Owner:** "the current model is okay but like lack bone, and face not detailed enough"; "match each or at leasst clossely around 400. Try to make the motion best as u can".
+- **Lin: 193 to 390 bones.** 33 face bones, 16 twist bones, 16 joint helpers, finer hair (braid 16 pieces, strips of the loose hair longer, new side, nape and temple strands), coat strips of 10 bones instead of 4 (still 8 open chains), a tassel chain. Fight body 47,344 triangles (before 44,976). Iris in layers, fine lashes, soft shade under hair and chin, face pictures twice as large.
+- **Scripts, for every hero:** `Tools/hero_rig.py` (run by `hero_base.py`) makes the twist, helper and face bones and takes their weights from the body and the expressions; no builder names a place. Hair and coat counts are per hero (`make_red.py`). `Assets/Game/Joints.cs` moves twist and helper bones, `Assets/Game/FaceRig.cs` the face (on top of the blend shapes, off on the lightest graphics level). `make_unquiet.py` drops the new helpers, so soldiers are unchanged.
+- **Motion lead agreed** to names and drivers; they tune `Cloth.cs` (it pushes rows 1 to 3 by index) and `Sway.cs` (longer strands bend more) for the longer chains once this is in.
+- **Checked:** game and editor code compile; Blender pictures of face poses and of a bent body show no tearing. Before and after: `D:/AnimeArt/HeroGacha/work/model-bones/lin-before-after.jpg`.
+- **Not checked:** Unity (import, `FaceRig.cs` and `Joints.cs` in motion, its `.meta`, texture size), coat and hair simulator with the new chains, frame cost on phone and PC, the soldiers' build, the Design lead's look at the face.
+- **Next:** the other heroes. Run their builder, then `paint_eyes.py` and `paint_face.py` (the face painter's shade is for every hero: look at each); look at the `FACE` and `BONES` lines of the log; then add hair and coat pieces in their builder until near 400. Build script: `D:/AnimeArt/HeroGacha/work/model-bones/build.sh`; pictures: `face_test.py` there.
+
 ## 30 December 2026: the dark wolf, bigger (owner: "The woft model look slim and weak"). Branch `claude/lin-sleeve`.
 
 - **Model** (`wolf_shape.py`, `Assets/Wolf/Hero.fbx`): deeper and wider chest, withers, a thick neck, muscle at the shoulders and thighs, thicker legs, larger paws and claws, a broader head and muzzle, a fuller ruff and tail. No joint moved; names, palette and materials are the same. 50,520 triangles (before 44,130).

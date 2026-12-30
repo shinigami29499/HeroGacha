@@ -33,7 +33,7 @@ lay(layer(lambda ink: stroke(ink, [(494, 806), (511, 810), (528, 806)], 5)) * .8
 # soft shade where the hair lies over the forehead and temples, and under the jaw (owner, 30 December 2026)
 x, y = np.meshgrid(np.arange(w * R) / R, np.arange(h * R) / R)
 def fade(a, b, v): t = np.clip((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
-hair = fade(390, 230, y + 18 * np.sin(x / 34.) + 11 * np.sin(x / 13. + 2)) + .8 * fade(250, 370, np.abs(x - 512)) * fade(760, 520, y)
+hair = fade(390, 230, y + 18 * np.sin(x / 34.) + 11 * np.sin(x / 13. + 2)) + .5 * fade(250, 370, np.abs(x - 512)) * fade(760, 520, y)
 chin = fade(885, 985, y + .00045 * (x - 512) ** 2)
 lay((.42 * np.clip(hair, 0, 1))[..., None], (226, 172, 168)); lay((.50 * chin)[..., None], (222, 168, 162))
 Image.fromarray(p).save(out)
