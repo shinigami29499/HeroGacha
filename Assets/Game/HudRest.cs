@@ -20,7 +20,7 @@ public partial class Hud
     {
         if (on == (bool)dimmed) return; var cam = on ? Camera.main : dimmed; if (!cam) return; var data = cam.GetUniversalAdditionalCameraData();
         if (on) { dimmed = cam; dimMask = cam.cullingMask; dimPost = data.renderPostProcessing; cam.cullingMask = 0; data.renderPostProcessing = false; data.antialiasing = AntialiasingMode.None; }
-        else { dimmed = null; cam.cullingMask = dimMask; data.renderPostProcessing = dimPost; data.antialiasing = Quality.Now.edges; }
+        else { dimmed = null; cam.cullingMask = dimMask; data.renderPostProcessing = dimPost; data.antialiasing = Quality.Edges; }
     }
 
     /// <summary>Once a picture, after the pages have moved.</summary>

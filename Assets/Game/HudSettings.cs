@@ -13,7 +13,7 @@ public partial class Hud
 
     void Settings()
     {
-        var offer = Frames.Offered(); string key = ((RectTransform)pages).rect.width + " " + string.Join(" ", offer);
+        var offer = Frames.Offered(); string key = ((RectTransform)pages).rect.width + " " + WindowShape.Offered + " " + WindowShape.Mode + " " + string.Join(" ", offer);
         if (settings && settingsBuilt == key) { settingsShow(); return; }
         Forget("settings", ref settings); settingsBuilt = key; foreach (int old in new[] { 90, 120 }) places.Remove("fps" + old);
         var all = Hall("Settings", out settings); Deck(settings, Court); settingsBack = Header(all, "setback", "Settings", () => Open(hub));
@@ -31,6 +31,14 @@ public partial class Hud
         Group();
         if (Sound.Ready) { Switch(Said("set.sound"), "sound", () => Sound.On, v => Sound.On = v); Loud(Said("set.volume"), "volume", () => Sound.Volume, v => Sound.Volume = v); Loud(Said("set.surround"), "surround", () => Surroundings.Volume, v => Surroundings.Volume = v); Loud(Said("set.music"), "music", () => Music.Volume, v => Music.Volume = v); }
         Switch(Said("set.vibration"), "vibration", () => Sound.Vibration, v => { Sound.Vibration = v; if (v) Sound.Shiver(40, 160); });
+        // The window of the Windows game, and what the graphics card can do for it.
+        if (WindowShape.Offered)
+        {
+            Group();
+            Choice("windowmode", Said("set.window"), () => Said("set.window.line." + WindowShape.Mode), Each(WindowShape.Modes), i => Said("set.window." + i), () => WindowShape.Mode, WindowShape.ChooseMode);
+            var sizes = WindowShape.Sizes(); if (sizes.Count > 0) Choice("resolution", Said("set.resolution"), () => $"{WindowShape.Size.x} × {WindowShape.Size.y}", Each(sizes.Count), i => sizes[i].y + "p", () => sizes.IndexOf(WindowShape.Size), i => WindowShape.Choose(WindowShape.Mode, sizes[i]));
+            if (Dlss.Offered) Choice("dlss", Said("set.dlss"), () => Said("set.dlss.line." + Dlss.Chosen), Each(Dlss.Count), i => Said("set.dlss." + i), () => Dlss.Chosen, i => Dlss.Chosen = i);
+        }
         settingsShow();
 
         // One group: its card at the left, its panel at the right. Under the rows, what is left of the panel shows a picture.
@@ -39,7 +47,7 @@ public partial class Hud
             int me = ++group; on = At(all, left, Top, W, 0); pages_.Add(on); y = 0; var mine = on; var paper = Flat(At(on, 0, 0, W, 10), A(Color.white, .96f)).Round(30); var shadow = Flat(At(on, 0, 8, W, 10), new Color(0, 0, .03f, .4f)).Round(30).Soft(28); shadow.transform.SetAsFirstSibling();
             var art = At(on, 20, 0, W - 40, 100); var picture = View(art, "Places/home", new Color(.82f, .80f, .86f)); picture.Round(22);
             var r = At(all, 40, Top + me * (Finger + Between_), GroupW, Finger); places["setgroup" + me] = r; var plate = Flat(At(r, 0, 0, GroupW, Finger), A(Color.white, .10f)).Round(22); Flat(At(r, 8, 8, GroupW - 16, Finger - 16), A(Hair, .5f)).Round(16).Line(1.5f);
-            var sign = Sign(At(r, 40, (Finger - 60) / 2, 60, 60), me == 0 ? "eye" : me == 1 ? "fist" : "song", White); var name = Word(At(r, 126, 0, GroupW - 146, Finger), Said("set.group." + me), 40, White, TextAnchor.MiddleLeft, true, false); var mark = Flat(At(r, 0, 30, 10, Finger - 60), Fire).Capsule(5);
+            var sign = Sign(At(r, 40, (Finger - 60) / 2, 60, 60), me == 0 ? "eye" : me == 1 ? "fist" : me == 2 ? "song" : "aura", White); var name = Word(At(r, 126, 0, GroupW - 146, Finger), Said("set.group." + me), 40, White, TextAnchor.MiddleLeft, true, false); var mark = Flat(At(r, 0, 30, 10, Finger - 60), Fire).Capsule(5);
             shows.Add(() =>
             {
                 bool open_ = settingsAt == me; mark.enabled = open_; plate.color = A(Color.white, open_ ? .97f : .10f); name.color = sign.color = open_ ? Ink : White; mine.gameObject.SetActive(open_); float high = 0; foreach (Transform t in mine) if (t.name == "Row") high += Row;

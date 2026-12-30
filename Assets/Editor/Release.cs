@@ -53,7 +53,7 @@ public static class Release
         int level = QualitySettings.GetQualityLevel(); var waits = new int[QualitySettings.names.Length];
         try
         {
-            PlayerSettings.bundleVersion = name; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultIsNativeResolution = false; PlayerSettings.defaultScreenWidth = Wide; PlayerSettings.defaultScreenHeight = High;
+            PlayerSettings.bundleVersion = name; PlayerSettings.resizableWindow = true; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultIsNativeResolution = false; PlayerSettings.defaultScreenWidth = Wide; PlayerSettings.defaultScreenHeight = High;
             for (int i = 0; i < waits.Length; i++) { QualitySettings.SetQualityLevel(i, false); waits[i] = QualitySettings.vSyncCount; QualitySettings.vSyncCount = 0; }
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = Exe, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.CompressWithLz4HC });
             if (report.summary.result != BuildResult.Succeeded) return Tell($"failed: {report.summary.result}, {report.summary.totalErrors} errors, see the log");

@@ -333,6 +333,20 @@ Shader "Game/Toon"
             ENDHLSL
         }
 
+        // Where each spot of a figure was one picture ago. Only DLSS asks for it; without it a running figure leaves a smear.
+        Pass
+        {
+            Name "MotionVectors"
+            Tags { "LightMode"="MotionVectors" }
+            ColorMask RG
+            Cull Off
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.hlsl"
+            ENDHLSL
+        }
         Pass
         {
             Tags { "LightMode"="DepthOnly" }
