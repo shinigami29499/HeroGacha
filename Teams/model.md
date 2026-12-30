@@ -1,5 +1,14 @@
 # Model team
 
+## 30 December 2026: Lin's look, the seven fixes. Branch `claude/lin-look-2` (`claude/lin-look` + `claude/design-captain` + `ce88041f`). Read this first for Lin.
+
+- **Held by:** "Claude - HeroGacha - Model lead 3", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-look.jpg` (refused, new, target and card). Grade asked of the Design lead.
+- **Grades (Design lead):** first round of this branch 6/10 quality, 7/10 likeness, not accepted. Its five fixes are in (mouth and cheek lines, hair height, sweep and tips, blunter forehead shade, braid over her **left** shoulder as on the card). **Not graded again.** My own view: the hair from the side still reads as broad slabs with blunt tips.
+- **Done:** painted forehead band (`paint_face.py`); no thrown shade on any face, smoother edge of it elsewhere (`Under` in `Toon.shader`, same in `hero_view.py`); warm skin shade for Lin (`Vrm.cs`); braid half as thick, over her left shoulder, beside the chest, to the waist; swept, shaded locks and more volume (`make_red.py`, `red_parts.py`); one connected gold ornament.
+- **Traps:** the fight body drops tubes thinner than 2.9 mm (the gold vanished once). `python -I` cannot find PIL: run the picture scripts without `-I`.
+- **Not checked:** Unity (the hero setup must run again for the new `_Shade`), phone speed (two more depth looks a pixel in `Under`), other heroes under the shader, expressions and blinking, the hair in motion. `run.sh braid`: 16 WRONG (12 on `claude/lin-look`); with the braid on the left the deep trunk cuts (8 to 9 cm) are in the attacks facing left. Told to the Motion lead.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead: Lin" -- sh D:/AnimeArt/HeroGacha/work/lin-look-2/build.sh new`, then `final.py` there for the picture; copy `new/out/*` to `Assets/Design/`.
+
 ## 30 December 2026: Lin's look at rest. Branch `claude/lin-look` (from `claude/model-bones`, `claude/design-captain` merged in). Read this first for Lin.
 
 - **Held by:** "Claude - HeroGacha - Model lead 2", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. **Status:** ready, one batch, then stopped. Picture: `Design/models/lin-look.jpg` (before, after, target).

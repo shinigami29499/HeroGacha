@@ -25,7 +25,7 @@ public partial class Sway : MonoBehaviour
         public float bend, drag, beat;                // bend: most a piece may turn away, radians
         public bool tail;                             // a long one that hangs; the others are cut in shape and only swing
         public float[] round;                         // short ones: distance from the middle of the head in the cut, they never sink into it
-        public bool rope; public Vector3 top; public bool seen;          // a thick braid: heavy, it goes mostly with its root; top: where that was in the last picture
+        public bool rope, fore; public Vector3 top; public bool seen;          // fore: cut to hang over her shoulder down her front          // a thick braid: heavy, it goes mostly with its root; top: where that was in the last picture
         public int depth, first;                      // how many strands it hangs from; where its pieces lie in the lists of the job
     }
 
@@ -124,8 +124,8 @@ public partial class Sway : MonoBehaviour
         // Lin's braid: one long thick rope. Loose hair ends in several strands of seven pieces at most.
         s.rope = first.name == "Hair_tail_0" && n >= 8;
         if (s.rope) { s.bend = .45f; s.drag = 6; }
-        // A braid that is cut to lie over a shoulder, in front of her (Lin's, 30 December 2026): its pieces there stay in front. round: 1 for those, 0 for the ones behind.
-        if (s.rope) for (int i = 0; i < n; i++) s.round[i] = Vector3.Dot(s.now[i] - chest.position, transform.forward) > 0 ? 1 : 0;
+        if (s.rope) s.fore = Vector3.Dot(s.now[n - 1] - chest.position, transform.forward) > .03f;
+        if (s.fore) { s.bend = .18f; for (int i = 0; i < n; i++) s.hold[i] *= 2.5f; }          // what lies on her chest keeps its place more than what hangs free behind
         // What a strand may bend as a whole stays the same: each of more pieces gives less, and holds its place a little more.
         if (fine) { s.bend /= Finer; for (int i = 0; i < n; i++) s.hold[i] *= 1.3f; }
         strands.Add(s);
@@ -170,7 +170,7 @@ public partial class Sway : MonoBehaviour
         {
             for (end = k; end < strands.Count && strands[end].depth == strands[k].depth; end++)
             {
-                var s = strands[end]; var l = locks[end]; l.top = s.bone[0].position; l.rope = s.rope ? 1 : 0; l.gone = s.seen ? l.top - (float3)s.top : float3.zero; s.top = s.bone[0].position; s.seen = true; l.holder = s.bone[0].parent.rotation; locks[end] = l;
+                var s = strands[end]; var l = locks[end]; l.top = s.bone[0].position; l.rope = s.rope ? 1 : 0; l.fore = s.fore ? 1 : 0; l.gone = s.seen ? l.top - (float3)s.top : float3.zero; s.top = s.bone[0].position; s.seen = true; l.holder = s.bone[0].parent.rotation; locks[end] = l;
                 for (int i = 0; i < s.bone.Length; i++) { now[s.first + i] = s.now[i]; last[s.first + i] = s.last[i]; }
             }
             job.from = k; job.to = end; job.Run();
@@ -183,7 +183,7 @@ public partial class Sway : MonoBehaviour
     }
 
     struct Piece { public quaternion rest; public float3 axis; public float length, hold, round; }
-    struct Lock { public int first, count, tail, rope; public float bend, drag, beat; public float3 top, gone; public quaternion holder; }
+    struct Lock { public int first, count, tail, rope, fore; public float bend, drag, beat; public float3 top, gone; public quaternion holder; }
 
     [BurstCompile(CompileSynchronously = true)]
     struct Mane : IJob
@@ -219,7 +219,7 @@ public partial class Sway : MonoBehaviour
                         var p = now[j];
                         // A breath of wind that runs down the strand.
                         float wind = math.sin(time * 2.1f - i * .55f + s.beat) * .9f;
-                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * ((1f + wind * .4f + rush * .45f) * still * (piece.round > 0 ? .4f : 1)) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
+                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * (((s.fore != 0 ? 0 : 1f) + wind * .4f + rush * (s.fore != 0 ? .2f : .45f)) * still) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
                         var next = p + Clamped(p - last[j], s.rope != 0 ? .045f : .12f) * keep + air * (h * h);
                         // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
                         var free = next;
@@ -237,17 +237,21 @@ public partial class Sway : MonoBehaviour
                             // Back and shoulders: outside the trunk, and not in front of it.
                             float up = math.saturate(math.dot(next - low, spine) / long_);
                             off = next - (low + spine * up);
-                            bool fore = s.rope != 0 && piece.round > 0;          // a braid over the shoulder: the other way round, never into the trunk from the front
-                            if (up < 1) { if (fore) { float out_ = .12f - math.dot(off, front); if (out_ > 0) next += front * (out_ * offBack * (1 - flat)); } else { float in_ = math.dot(off, front) + (robed != 0 ? math.lerp(.21f, .12f, up) : .04f); if (in_ > 0) next -= front * (in_ * offBack * (1 - flat)); } }
+                            if (s.fore != 0)
+                            {
+                                // Down her front: its lower part stays outside the chest and belly.
+                                float out_ = math.dot(off, front) - .115f; if (i * 4 >= s.count && up < 1 && out_ < 0) { var push = front * (-out_ * offFace); next += push; free += push; }
+                            }
+                            else if (up < 1) { float in_ = math.dot(off, front) + (robed != 0 ? math.lerp(.21f, .12f, up) : .04f); if (in_ > 0) next -= front * (in_ * offBack * (1 - flat)); }
                             if (panes > 0) next = Behind(next, offCape);
                             // Never across the face, and never standing up over the head: such a swing is stopped, its speed too.
                             off = next - crown;
                             var stop = float3.zero;
-                            if (off.y > (fore ? -.12f : -.45f)) stop -= ahead * math.max(0, math.dot(off, ahead) + .06f);          // the braid in front hangs well under her face
+                            if (off.y > -.45f && (s.fore == 0 || i < 3)) stop -= ahead * math.max(0, math.dot(off, ahead) + .06f);
                             stop.y -= math.max(0, off.y - (s.rope != 0 ? .05f : .1f));
                             stop *= offFace; next += stop; free += stop;
                             off = next - (low + spine * up);
-                            if (math.lengthsq(off) < .0169f) next += Unit(off) * (.13f - math.length(off));
+                            if (math.lengthsq(off) < .0169f) next += (s.fore != 0 && i * 4 >= s.count ? front : Unit(off)) * (.13f - math.length(off));          // a braid on her chest is never put out at her back
                         }
                         if (next.y < .03f) { next.y = .03f; if (loose > 0) { var stays = (p - next) * (loose * .5f); stays.y = 0; next += stays; } }          // the floor holds it
                         var towards = Unit(next - root);

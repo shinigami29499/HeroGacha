@@ -4,10 +4,10 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 
 ## Each hero stands and runs in her own way (30 December 2026, branch `claude/motion-lively-2`)
 
-- **Held by:** Claude Motion lead 3, worktree `.claude/worktrees/motion-lively-2` (from `claude/motion-lively`, with `claude/lin-look` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`. Status: delivered; the attack poses are left.
+- **Held by:** Claude Motion lead 3, worktree `.claude/worktrees/motion-lively-2` (from `claude/motion-lively`, with `claude/lin-look` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`. Status: finished and stopped on 30 December 2026 (coordinator's order); Motion lead 4 has the next batch, the attack poses included.
 - **Standing** (`Character.cs`): every few seconds Lin throws jabs and a cross, Lielle salutes, Severine shakes her blade clean, Isveig heaves an axe onto her shoulder, Nashira stretches, Eva twirls a blade, Mor tries the bowstring, Celestia lifts her face and hand to the light.
 - **Running** (`Character.cs`): own arms, spring and height. The difference is small beside the standing one: `posture` (RunCheck) holds the lean at 1.5 to 13 degrees (Lin 19) and the hips within .10 leg lengths.
-- **Lin's braid** (`Sway.cs`): the pieces cut to lie in front of her stay in front; the old rule for long hair pushed them behind her back.
+- **Lin's braid** (`Sway.cs`): the version of `claude/lin-look-2` (`ce88041f`) replaced the one made here. Its braid over the left shoulder (`0fdf39b5`, joined here) looks right in idle and Attack 2; `braid` says 16 WRONG: arms 2 to 4 cm, trunk up to 8.8 cm in attacks facing left, not visible at picture size, not mended.
 - **Films, old and new:** `D:/AnimeArt/HeroGacha/work/motion/lively-2-2026-12-30/`. Stick figures (`run.sh film <file> <job> Stand,Way`); Lin's braid with her model.
 - **Checked (simulator):** game and editor code compile; `coat` with the new Lin clean; `posture`, `blade`, `spirit`, `straight`, `linc`, `chk`, `katana`, `strikes` no worse than before; `staff` 1 WRONG (2 before).
 - **Not checked:** Unity, the phone, a whole fight by picture, weapons in the new gestures by picture (axes, rapier, katana, bow), `axes` check, facing left by picture, Mor and Eva's true forms.
@@ -25,6 +25,7 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 - **Not checked:** Unity (face, twist bones, the look in the game), the phone, a whole fight, the other heroes by picture, facing left by picture.
 - **Honest grade:** the difference shows in wind-ups, follow-through and being hit; idle and run differ only a little at fight size. Not yet "plainly different" everywhere.
 - **Next:** a Unity film; bolder idle and run for Lin; then own key poses for the other heroes (`*Moves.cs`).
+- **Braid over the shoulder** (`claude/lin-look` `20f03b07`, not joined here): `Sway.cs` knows a braid cut to hang in front and keeps it there; before, it went 82 to 98 % of the time behind her, through her body. `braid <lin.bin>` (new check): still up to 8.6 cm into the trunk in a few pictures of Attack 1 and 2 and of one fall, up to 4.3 cm into an arm (the old braid: 4.4). The old braid moves as before. Not seen by picture or in Unity.
 - **Shared files touched:** `Fighter.cs` (one call `Lively`, Lin's two hit poses, her run), `HealerFighter.cs` (the same call). Fight lead's, no rule changed.
 
 ## Weapons and the rapier guard (30 December 2026, branch `claude/motion-weapons`)
