@@ -1,5 +1,11 @@
 # Model team
 
+## 30 December 2026: Lin's "shirt sleeve" (owner: "Lin shirt sleeve is bad"). Branch `claude/lin-sleeve`.
+
+- **Fault:** her top had no armholes. The bare upper arm went straight through the side of the shirt, and in a punch its round end lay on her chest. The rim meant as an armhole was tied to the trunk and hidden inside it.
+- **Mended** (`red_parts.py`, arm part): the cloth goes on over the root of the arm with the arm's own weights and ends in a dark rim, higher on top than under the arm. Nothing else differs: a build of the unchanged scripts matched the game file to 0.0, and face, bones and pictures are the same. Only `Assets/Design/Hero.fbx`; 480 triangles more in the fight body. Seen in Blender only, not in Unity.
+- Before and after: `D:/AnimeArt/HeroGacha/work/lin-model/sleeve-2026-12-30/lin-armholes-before-after.jpg`.
+
 ## Soldiers (Soldiers lead, `claude/soldiers-resize`). Read this first for any soldier.
 
 - **Held by:** Claude Soldiers lead, since 30 December 2026. Coordinator `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.

@@ -104,7 +104,12 @@ for s in (1, -1):
             ring.append(Vector((s * x, y0 + (ry + r) * back, z0 + (rz + r) * up)))
         return ring
     loft([muscle(x) for x in (.060, .078, .092, .105, .118, .131, .144, .157, .170, .183, .196, .209, .224, .240, .256, .272, .288, .304, .320, .336, .352, .368, .385, .43)], "skin", w, "SKIN")
-    tube([Vector((s * (.104 - .020 * math.sin(a)), .024 + .050 * math.cos(a), 1.315 + .052 * math.sin(a))) for a in np.linspace(0, math.tau, 24, False)], .0040, "dark", trunk, sides=6, closed=True)
+    # The armhole of her top (owner, 30 December 2026: "Lin shirt sleeve is bad"): the cloth goes on over the root of the arm and ends in a clean edge, higher on top than under the arm. It takes the weights of the arm, so the arm never comes through it
+    # and its round root never lies bare on the shirt in a punch.
+    N_ = 24; AROUND = np.linspace(0, math.tau, N_, False); edge_x = lambda a: .112 - .012 * math.sin(a)
+    on_arm = lambda x, i: (lambda p: p + (p - Vector((p.x, .022, float(np.interp(abs(p.x), [.06, .085, .105, .125, .155], [1.312, 1.318, 1.322, 1.326, 1.329]))))).normalized() * .0040)(muscle(x, N_)[i])
+    loft([[on_arm(.060 + (edge_x(a) - .060) * t, i) for i, a in enumerate(AROUND)] for t in np.linspace(0, 1, 5 if LOW else 9)], "vest", w)
+    tube([on_arm(edge_x(a), i) for i, a in enumerate(AROUND)], .0034, "dark", w, sides=6, closed=True)
     def band(x0, x1, r0, r1, colour, trim=None, weight=w):
         loft([cuff(x0, r0 - .008, r0 - .008), cuff(x0, r0, r0), cuff((x0 + x1) / 2, (r0 + r1) / 2, (r0 + r1) / 2), cuff(x1, r1, r1), cuff(x1, r1 - .008, r1 - .008)], colour, weight)
         if trim: [tube(cuff(x, r + .0005, r + .0005), .0026, trim, weight, sides=5, closed=True) for x, r in ((x0, r0), (x1, r1))]
