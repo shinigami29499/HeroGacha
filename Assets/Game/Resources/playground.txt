@@ -2,7 +2,7 @@
 Lin | Fire Dome | Raise a barrier before a hit. If it breaks, burn enemies.
 Lin | Ember Step | Block or evade a hit, then strike back with fire.
 Lin | Dragon Flame | Leap into the biggest group to knock down, stun and burn.
-Lin | Rising Flame | Each hit adds attack speed. Some hits also add burn.
+Lin | Rising Flame | Each hit adds attack speed. Some hits add or spread burn.
 Lin | Attack 1 | Throw two hooks, then a roundhouse kick.
 Lin | Attack 2 | Throw a jab, then a low kick and a side kick.
 Lin | Flying knee | Jump at the nearest enemy and strike with her knee.
@@ -20,11 +20,11 @@ Lin | Threat | Turn to each enemy that becomes the greatest threat.
 Lin | Idle | Stand ready.
 Lin | Victory | Celebrate a win.
 Lin | Defeated | Lose all health and fall.
-Celestia | Third Light | In place of every third attack, heal the weakest ally.
+Celestia | Third Light | Every third attack, heal and shield the weakest ally.
 Celestia | Sanctuary | Guard herself and an ally, and throw nearby enemies back.
 Celestia | Unbroken Vow | Stop a hit as health falls and turn invulnerable.
 Celestia | Return to Light | Revive a fallen ally, or cleanse and heal a hurt one.
-Lielle | Like Water | Evade a hit, then attack and move faster for a while.
+Lielle | Like Water | Her attacks splash and add bleed, and she can evade hits.
 Lielle | Silent Current | Dash behind the target, hit a weak point and silence it.
 Lielle | Broken Trust | Use up all bleed for a critical hit that lowers defense.
 Lielle | Parting Smile | Appear behind the enemy with the lowest health and make it bleed.
@@ -49,7 +49,7 @@ Celestia | Stun | Stand unable to act, in her own way.
 Celestia | Idle | Stand ready.
 Celestia | Victory | Celebrate a win.
 Celestia | Defeated | Lose all health and fall.
-Evamor | Unseen Step | Dash unseen to an enemy, then attack faster and harder.
+Evamor | Unseen Step | Dash unseen to an enemy. Her hits lower its defense.
 Evamor | Shared Breath | One sister is hit, and the other is hurt a little too.
 Evamor | Turned Blade | Parry a blow, then strike from behind and knock down.
 Evamor | Black Veil | Hold an enemy in place while Mor rains black arrows around it.

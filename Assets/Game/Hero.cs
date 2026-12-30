@@ -85,7 +85,7 @@ public partial class Hero : Ranked
     // What supporters give to everybody: until when it lasts.
     static float songEnd, blessEnd;
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd;
-    float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1) * (Fleet ? FleetHaste : 1) * Hurry; float Might => Kit.might * Grown;          // Might: of a skill. What makes her stronger for a while are stacks (Stacks.cs) and count when the blow lands
+    float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1) * Hurry; float Might => Kit.might * Grown;          // Might: of a skill. What makes her stronger for a while are stacks (Stacks.cs) and count when the blow lands
     /// <summary>What her level adds to attack and health. Level 1: nothing. Set before she wakes (Arena).</summary>
     public float Grown => Amounts.Grown(level, stars);
     public override float Normal => 9 * Might;                      // the measure for skills: how hard their damage counts against a defence (the plain attack says so itself, Basic and Missile)
@@ -276,7 +276,7 @@ public partial class Hero : Ranked
     }
 
     /// <summary>A plain shot, so many times as strong as a usual one. Its damage follows the attack of the class, not the strength of its skills.</summary>
-    Strike Missile(float times) => new() { damage = Kit.shot * times * Grown, force = Kit.impact * times / 9, freeze = .05f, push = 1.6f };
+    Strike Missile(float times) => new() { basic = true, damage = Kit.shot * times * Grown, force = Kit.impact * times / 9, freeze = .05f, push = 1.6f };
 
     /// <summary>A ball of fire flies after its target. wide: it bursts and hits everybody so near; burn: stacks of burn for the target.</summary>
     IEnumerator Bolt(Fighter foe, Vector3 at, float speed, float size, float times, float wide, int burn, bool marks = false)
@@ -457,14 +457,14 @@ public partial class Hero : Ranked
     {
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt); Listens_(dt);
         if (this == Held) { Safe = true; if (evade >= 0) evade = -1; Tick(Vector3.zero); if (move == null && !Stunned) Play("idle", .2f); return; }
-        fleet -= dt; open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
+        open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
         if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1) * (Column == Formation.Columns && Holds ? 1 + Formation.BackMana : 1));
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * Kit.healing * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it
         if (!Alive)
         {
             // She lies there: thrown to the end, then nothing moves her, neither a step that was begun nor the way back to her place.
-            Down += dt; roll = idle = running = 0; chain = Over; Unrush(); guard = evade = ward = pierce = -1; edge = fleet = 0; due = false; answering = casting = asked = sent = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Arena.Stands(Berth);
+            Down += dt; roll = idle = running = 0; chain = Over; Unrush(); guard = evade = ward = pierce = -1; edge = 0; due = false; answering = casting = asked = sent = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Arena.Stands(Berth);
             Tick(Vector3.zero); return;
         }
 

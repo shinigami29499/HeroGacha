@@ -8,7 +8,7 @@ using UnityEngine;
 public partial class Hero
 {
     // ---- the wolf
-    public const int TrailBleed = 1, SmokeBleed = 2; public const float TrailLeech = .20f;          // Red Trail: bleed of every basic hit; life steal against whoever bleeds
+    public const int TrailBleed = 1, MaulBleed = 2, SmokeBleed = 2; public const float TrailLeech = .20f;          // Red Trail: bleed of every basic hit; life steal against whoever bleeds
     public const float SmokeEvade = .30f, SmokeRise = .04f, SmokeMost = .60f;          // Made of Smoke: chance to evade, more for every second since the last one, at most
     public const int HuntPer = 2, HuntBleed = 2, HuntMost = 12;          // Moonless Night: one strike for so many stacks; stacks of each strike; strikes at most
     public const float HowlWide = 5, HowlTime = 6, HowlLeech = .10f; public const int HowlBleed = 2, HowlStacks = 2; public const float HowlRest = 12;          // Howl of Grief, a skill with a waiting time since 29 December 2026 (owner), so weaker than it was as an ultimate
@@ -156,7 +156,7 @@ public partial class Hero
         var from = Flat(transform.position); var way = Flat(foe.transform.position - from).normalized; const float seconds = .28f; Acts("beam", seconds, from + way * BeamFar, foe); var met = new HashSet<Fighter>(); var s = Missile(BeamTimes); s.name = "arrow of light"; s.push = 2.4f;
         for (float t = 0; t < seconds; t += Time.deltaTime)
         {
-            float to = BeamFar * Mathf.Min(1, (t + Time.deltaTime) / seconds); foreach (var f in All.ToArray()) if (f is Foe { Alive: true } && !met.Contains(f) && Flat(f.transform.position - from) is var d && Vector3.Dot(d, way) is var along && along > 0 && along < to && (d - way * along).magnitude < BeamWide) { met.Add(f); f.Hurt(this, s, f.Drawn + Vector3.up * .7f); } yield return null;
+            float to = BeamFar * Mathf.Min(1, (t + Time.deltaTime) / seconds); foreach (var f in All.ToArray()) if (f is Foe { Alive: true } && !met.Contains(f) && Flat(f.transform.position - from) is var d && Vector3.Dot(d, way) is var along && along > 0 && along < to && (d - way * along).magnitude < BeamWide) { met.Add(f); f.Hurt(this, s, f.Drawn + Vector3.up * .7f); if (f.Alive && !f.Safe) f.Startle(Vector3.zero); } yield return null;
         }
     }
 

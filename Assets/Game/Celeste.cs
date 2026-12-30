@@ -6,6 +6,8 @@ public class Celeste
 {
     /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>
     public const float Third = .08f;
+    /// <summary>The same attack covers whom it heals: a barrier of this part of their full health, seconds.</summary>
+    public const float ThirdShell = .06f, ThirdShellTime = 4;
     /// <summary>Whatever of hers defends by itself knocks the enemies around away (owner, 27 December 2026): metres a second at the start, about 1.7 m on the floor.</summary>
     public const float Away = 12;
     /// <summary>Return to Light: seconds she calls before the light comes, one second longer than the other ultimates that are called (owner, 27 December 2026).</summary>
@@ -136,7 +138,7 @@ public class Celeste
     /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer. The marks in brackets and the numbers (@) are explained in Glossary; how to write stands in Design/WORDS.md.</summary>
     public static readonly (string name, string tag, string text)[] Texts =
     {
-        ("Third Light", "Passive", "[on:In place of every third attack:] [heal:heal] the ally with the [weak:lowest health] by [n:@third%].\n[dim:Heal herself only when nobody else is hurt.]"),
+        ("Third Light", "Attack", "[on:In place of every third attack:] [heal:heal] the ally with the [weak:lowest health] by [n:@third%].\nThat ally also gets a [barrier:barrier] of [n:@thirdshell%] of their full health for [n:@thirdshelltime s].\n[dim:Heal herself only when nobody else is hurt.]"),
         ("Sanctuary", "Skill", "Cover herself and the ally in most danger for [n:@shelter s].\n[on:While covered:] [n:+@shelterguard] [defup:defense stacks]. [immune:Immune] to [push:push back] and [down:knockdown].\n[on:On opening:] [cleanse:cleanse] both, then [push:push back], [down:knock down] and [stun:stun] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
         ("Unbroken Vow", "Passive", "[on:At @vowfirst% and @vowsecond% health:] the hit stops there. [cleanse:cleanse] herself and become [safe:invulnerable] for [n:@vowsafe s].\n[push:Push back], [down:knock down] and [stun:stun] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[on:Then:] move to safety and [push:push back] [near m=@vowwide:nearby enemies] @vowpulses times.\n[dim:Each works once every @vowrest s.]"),
         ("Return to Light", "Ultimate", "[on:If an ally is down:] [revive:revive] one with [n:@back%] health.\n[on:Otherwise:] [cleanse:cleanse] the ally with the [weak:lowest health], [heal:heal] [n:@graceleast%], rising to [n:@gracemost%] the lower the health below [n:@gracefrom%].\n[on:After that:] a [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s], and [heal:heal] [n:@lightmend% health/sec] for [n:@light s]."),

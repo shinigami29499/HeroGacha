@@ -2,31 +2,27 @@
 
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Older text was cut on 30 December 2026; Git keeps it (`git show 4cdec1ec:Teams/fight.md`).
 
-- **Held by:** Claude Fight lead, worktree `fight-story-plain`, branch `claude/fight-story-plain`, since 30 December 2026. Coordinator: `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
+- **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
-## Now (30 December): plain story fights, ready to join
+## Now (30 December): every basic attack has its own effect
 
-Owner: "Between round there is a choose mechanic. Plz remove that for story / Fix tank movement leav them not targeting enemy / Fix isse taht enemy spawn from behind / Story should have any special mechanic, only boss fight have wwarning is enough" (the last read as: should not have any).
+Owner: "Rewrk 1 passive of all hero. Make it a normal attack desc which add some effect". One skill of each hero is tagged Attack and has a new effect. The list, the numbers and what the UI writer needs: `Design/ATTACKS.md`. Rules: `HeroAttack.cs`.
 
-- **Blessings are gone, code and all.** They were only ever offered in story fights, so no other mode had them.
-- **Story rules gone:** enemies from behind, waves, lights to guard, everybody hunting one hero, the Lantern Eater swallowing lights, the blow that cannot kill. `Lanterns.cs` (VFX lead's) and the golden points at the top (Interface) went with them.
-- **Crushing blows only where the giant has a name** (chapters 4, 11, 20, 27, 30 and each world's boss).
-- **Kept:** chapter 1 is Lin's alone (full ultimate, warriors only), as the story tells it; soldier fights keep the line and the captain.
-- **Tank:** a knight stood and paced its own front whenever its enemy was more than 2.3 m past the middle, which is where the second and third enemy column stands. It now goes there. Heroes and shield enemies. Simulator, a knight in the team: damage while standing 27.4 to 31.7 a second.
-- **Balance:** without crushing blows the plain fights were won 100 %, without blessings the soldier fights 0 to 20 %. Every chapter from 3 on has a new start strength, aimed at what it was before (at least 55, at most 80 %, AUTO, default team).
-- **Measured** (simulator, default team, AUTO, level = chapter up to 30): before the change the 102 chapters were won 61.3 % on average; new seeds after tuning 60.6 %. 22 chapters more than 18 points off were then mended with 32 fights a value. Still more than 11 points from their aim by those fights: 5 (79, aim 67), 7 (42, aim 55), 54 (72), 71, 81, 83, 88 (44, aim 55), 102 (59, aim 71). With 24 to 32 fights a chapter a single value is good to about 18 points. Stores: `Logs/balance` in this worktree.
-- **Checked:** `Tools/compile.sh` (game and editor), `comments.py`, simulator `aims check`, `progress`, `night`, `squad`, `linc` clean. `locks` says WRONG twice here and on `main` alike.
-- **Not seen in Unity.** A copy with `main`'s `Library` and `Assets/Moves`, started with `-batchmode`, hung twice while compiling: `Connectivity with IL Post Processor runner cannot be established yet. Retrying.`, the `Unity.ILPP.Trigger.exe` processes idle. Not tried: a copy without the taken `Library`. Whoever joins: one demo fight, chapters 4 and 8 as films, the settings page, the screen before a fight.
+- **Gone:** Lielle's speed after an evade, Eva's attack stacks and speed after a dash. Nashira already had her Attack and gave nothing up.
+- **Shots count as basic attacks now** (`Hero.Missile`).
+- **The texts** are rewritten (`claude/words-attack`); it comes with this branch.
+- **Checked:** `compile.sh`, `comments.py`, simulator `attacks`, `lielle`, `frost`, `evamor`, `holy`, `linc` (no new WRONG; `locks` and `dome` say the same as on `main`).
+- **Balance:** simulator only.
+- **Strengths retuned** (`claude/fight-attack-tune`, on top of the texts): 50 chapters in `Trial.cs`, then 6 and 85 again. On new seeds (32 fights for each of chapters 3 to 102) AUTO wins 61.7 % on average, aim 63.3 %. Single chapters are off by about 10 points at this count of fights. Tuner and stores: `D:/AnimeArt/HeroGacha/work/balance-attack-2026-12-30`, `Logs/balance` of the worktree.
+- **Like Water button** shows her two blows (wave, bleed), then the evade. Seen in the simulator only (`play` with the hero swapped for Lielle by hand: the check has no Lielle).
+- `claude/motion-weapons` (`d1620c2a`) merges with this branch without a conflict and the joined code compiles. Not played.
+- **Not seen in Unity.** No film of any new effect. The water of Lielle and the fire of Lin's last blow use effects that exist; the VFX lead may give them own ones.
+- **For VFX:** `SpiritShow.cs` no longer shows the speed aura after a dash of Eva.
 
-**Texts that no longer match** (writers' words, not touched; all in `Resources/screens.txt` unless said):
-- UI writer, now unused: `boon.title`, `boon.under`, `boon.0` to `boon.4`, `boon.line.0` to `boon.line.4`, `set.blessings`, `fight.passed`, `result.passed`, `rule.2`, `rule.3`, `rule.5`, `rule.6`, `rule.7`, `rule.7.other`, `rule.8`.
-- UI writer, to check: `rule.4` and `hint.crush` still hold; crushing blows now first come in chapter 4, so the help on them may say where. The patch line about choosing a blessing (`notes.txt`) is history.
-- Story: nothing found that a rule change makes wrong. Chapters 6, 9 and 11 may tell of lights the fight no longer shows.
+## Before that (30 December, in 1.34): plain story fights
 
-**The three new bodies, open for others**
-1. Motion: `daze 0 4 mixed`, a thrown and stunned enemy lies 1.5 to 2.3 cm above the floor.
-2. VFX: the hits of Isveig, Severine and Nashira still carry Lin's fire and the orange marks; they need ice, steel and night.
+No blessings, no story rules, crushing blows only for giants with a name, the tank goes to enemies past the middle. Start strength of every chapter from 3 on was retuned (`git show 882f3aa2:Teams/fight.md`).
 
 ## A Unity turn, what worked
 

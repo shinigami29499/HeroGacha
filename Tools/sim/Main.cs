@@ -38,6 +38,7 @@ public static partial class Sim{
   if(a[0]=="parry"){Parry_(a);return;}
   if(a[0]=="frost"){Frost_(a);return;}
   if(a[0]=="evamor"){Evamor_(a);return;}
+  if(a[0]=="attacks"){Attacks_(a);return;}
   if(a[0]=="yard"){Yard_(a);return;}
   if(a[0]=="twins"){Twins_(a);return;}
   if(a[0]=="wake"){Wake_(a);return;}

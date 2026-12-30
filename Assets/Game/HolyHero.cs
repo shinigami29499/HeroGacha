@@ -82,7 +82,7 @@ public partial class Hero
     /// <summary>She goes with her staff: she walks only.</summary>
     public bool Walking => Healer && Celeste.Staff;
     /// <summary>Metres a second on her way.</summary>
-    public float Stroll => stride > 0 ? stride : (Gait_ > 0 ? Gait_ : Kit.pace) * (Fleet ? FleetPace : 1);
+    public float Stroll => stride > 0 ? stride : (Gait_ > 0 ? Gait_ : Kit.pace);
     /// <summary>For finding a good place: more room to every enemy, and how far behind the own warriors she likes to be (the usual: 0 and 1.8).</summary>
     public float Room => Walking ? Celeste.Early : 0; public float Lag => Walking ? Celeste.Behind : 1.8f;
 
@@ -108,7 +108,7 @@ public partial class Hero
     void Gleam()
     {
         Rules.Attack(); Thirds++; Holy.Glint(this, Holy.Head(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand)));          // a light on the head of her staff: it is she who calls it
-        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); ((Hero)f).Heal(f.maxHealth * Celeste.Third * Kit.healing); } });
+        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); var h = (Hero)f; h.Heal(f.maxHealth * Celeste.Third * Kit.healing); h.Shell(h.maxHealth * Celeste.ThirdShell, Celeste.ThirdShellTime); Holy.Barrier(h, Celeste.ThirdShellTime, false); } });
     }
 
     // ---------------------------------------------------------------- Sanctuary
@@ -141,6 +141,8 @@ public partial class Hero
         Returns++; Sound.Play(Cue.CelestiaReturn); Holy.Return(h, Celeste.BlessTime, f => { if (f is Hero { Alive: false } x) { x.Rise(Celeste.Back, false); x.unhurt = HolyArt.Done - HolyArt.Stands; x.Safe = true; x.Stand(x.unhurt); x.next = x.unhurt; x.Hallowed_(); } });
     }
     /// <summary>A shield that takes so much damage, for so many seconds. A stronger one that still stands stays.</summary>
+    /// <summary>Only for checks: no barrier, so that a blow is measured on the health.</summary>
+    public void Unshell() => veil = veiled = 0;
     void Shell(float much, float seconds) { if (LightBarrier > much) return; veil = much; veiled = seconds; }
     void Hallowed_() { blest = Celeste.BlessTime; beat_ = Celeste.Beat; veil = LightBarrierFull; veiled = Celeste.LightBarrierTime; Holy.Barrier(this, Celeste.LightBarrierTime, false); }
 

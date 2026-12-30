@@ -54,6 +54,7 @@
 <Compile Include="$(Src)/HeroCounter.cs"/>
 <Compile Include="$(Src)/HeroDodge.cs"/>
 <Compile Include="$(Src)/HeroForms.cs"/>
+<Compile Include="$(Src)/HeroAttack.cs"/>
 <Compile Include="$(Src)/HeroFrost.cs"/>
 <Compile Include="$(Src)/HeroLielle.cs"/>
 <Compile Include="$(Src)/HeroNight.cs"/>
@@ -143,6 +144,7 @@
 <Compile Include="Fire.cs"/>
 <Compile Include="Firm.cs"/>
 <Compile Include="Foes.cs"/>
+<Compile Include="Attacks.cs"/>
 <Compile Include="Frost.cs"/>
 <Compile Include="Gaits.cs"/>
 <Compile Include="Game.cs"/>

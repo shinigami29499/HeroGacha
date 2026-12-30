@@ -124,7 +124,7 @@ public static partial class Playground
                 Poses();
                 break;
             case Job.Assassin:          // not offered before she has her own body
-                Skill(1, () => Now(h => h.AskPierce(Near(h)))); Skill(3, Ultimate); Skill(0, () => Struck(Hero.Fate.Evade)); Skill(2, () => Now(h => { Near(h).Bleed(h, Hero.BleedUses); h.Drill(1); }));
+                Skill(1, () => Now(h => h.AskPierce(Near(h)))); Skill(3, Ultimate); Skill(0, Flows); Skill(2, () => Now(h => { Near(h).Bleed(h, Hero.BleedUses); h.Drill(1); }));
                 Tab("Actions"); Move("Attack 1", () => Blows(2)); Move("Attack 2", () => Blows(2, true)); Move("Dash", Dash);
                 Tab("Defense"); Move("Only evade", OnlyEvade); Move("Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star)); Light();
                 Poses();
@@ -183,6 +183,7 @@ public static partial class Playground
     static IEnumerator Now(Action<Hero> what) { what(Star); yield return Wait(.3f); }
 
     static IEnumerator Blows(int many, bool kicks = false) { if (many < 3) Star.Renew(); Star.Drill(many, kicks); for (float t = 0; t < 14 && Star.Alive && Star.Drilling; t += Time.deltaTime) yield return null; yield return Wait(Star.Kit.Far ? 1.2f : .5f); }          // Renew: Celestia counts from the start, so that it is a blow and not her third attack, which only heals; the wait: a shot has to arrive
+    static IEnumerator Flows() { yield return Blows(2); yield return Rest(); yield return OnlyEvade(); }          // Like Water: the wave and the bleed of her second blow, then the evade
     static IEnumerator Knee() { Star.Drill(1, knee: true); for (float t = 0; t < 6 && Star.Alive && Star.Drilling; t += Time.deltaTime) yield return null; }
 
     /// <summary>The nearest dummy comes and strikes, or throws; she answers it like this.</summary>

@@ -7,6 +7,7 @@ using UnityEngine;
 /// She has no poses of her own yet (Motion) and her stars are not drawn yet (VFX): every moment that needs a pose or an effect is one named call of Acts.</summary>
 public partial class Hero
 {
+    public const int BlindStacks = 2; public const float BlindTime = 3;          // a star on whoever carries all night stars already: attack stacks down, seconds
     public const int NightHit = 1; public const float StarWide_ = Sizes.Small, SweepApart = 2.2f, SweepPart = .55f; const float StarFalls = .45f, StarLeads = .30f;          // stacks of a falling star; metres one star reaches; metres between the three of attack 2; damage of each of these, against attack 1; seconds of the fall; so many seconds ahead of a walking enemy she aims
     public const float DarkFar = 8, DarkDraws = 3, DarkTime = 1.5f, DarkWide = Sizes.Small, DarkRest = 10; public const int DarkStars = 1, DarkWorth = 3;          // Dark Star: metres; metres around it from which it draws; seconds; metres of the burst; night stars; so many enemies are worth it
     const float DarkSpeed = 2.5f, DarkPoints = .35f, DarkAfter = .25f, DomeGap = 2.4f;          // metres a second; seconds she points, and stands afterwards; so far from an open dome it stays
@@ -33,7 +34,7 @@ public partial class Hero
         var at = sweep ? new[] { mid - side, mid, mid + side } : new[] { mid }; Acts(sweep ? "sweep" : "point", StarFalls, mid, foe); foreach (var p in at) Areas.Show(Areas.Kind.Attack, Areas.Sign.None, p, StarWide_, StarFalls);
         yield return new WaitForSeconds(StarFalls); var s = Missile(sweep ? SweepPart : 1); s.push = 0;
         foreach (var p in at) { StarsFell++; Acts("star", 0, p); }
-        foreach (var f in All.ToArray()) if (f is Foe { Alive: true } && at.Min(p => Flat(f.transform.position - p).magnitude) < StarWide_) { f.Hurt(this, s, f.Drawn + Vector3.up * .7f); f.Star_(NightHit); }
+        foreach (var f in All.ToArray()) if (f is Foe { Alive: true } && at.Min(p => Flat(f.transform.position - p).magnitude) < StarWide_) { f.Hurt(this, s, f.Drawn + Vector3.up * .7f); if (f.NightStars >= Fighter.NightMost_) f.Grant(Source.Blind, this, Trait.Attack, -BlindStacks, BlindTime); f.Star_(NightHit); }
     }
 
     // ---------------------------------------------------------------- the skill
