@@ -4,7 +4,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 ## Now
 
-**Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 30 December 21:00 ("continue"), from `orca eacae95c-6600-42bb-b00d-581118090b53`, which wrapped up. Running: Release lead for 1.36.
+**Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 30 December 21:00 ("continue"), from `orca eacae95c-6600-42bb-b00d-581118090b53`, which wrapped up. Running (owner: "work ur ass off"; four at once): Release `local_735c4d84-273d-4c49-ab0f-59de6f5304d3` (1.36), Design `local_6fda58cb-3705-4742-9c01-6a2558f20c24` (grade captain and demon), Motion `local_304d23bf-d107-4b2e-910f-b4d1e6b5aa08` (plainly different run), Interface `local_1d10fbb9-e322-4c48-a4a3-f5fb6bd2bd6a` (1.35 page faults). All Sonnet 5.6 medium; wrap at 80% of the 5 hours.
 
 **Account:** Pro (owner: "This is pro account so use lead wisely"), `.local/plan` says `20`: one lead at a time unless there is real need, Sonnet 5.6, medium. Start of the day: 1% of 5 hours, 51% of the week used (resets Sunday 17:00).
 
