@@ -89,6 +89,8 @@ One exception, for enemies only in effect: while both sisters of Evamor stand, w
 - A choice is made every half second or so. At once: the target dies or leaves the search range, a knight comes into it, a lock begins.
 - Orders of the player and of the playground go before everything.
 
+A knight goes to whomever it has chosen, however far back that one stands. Until 30 December 2026 it did not follow further than 2.3 m beyond the middle and walked up and down its own front instead, so it often stood there without attacking anybody (owner: "Fix tank movement leav them not targeting enemy"). Among enemies who are equally near, it still prefers one near the front.
+
 ### Dashes into a lock
 
 Warrior and assassin only. Each time they go from out of combat into the lock, with no waiting time. A lock that breaks and is back within 1 s is the same fight: no new dash.

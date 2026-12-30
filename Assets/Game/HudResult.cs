@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>The end of a story fight (Design/UI.md, "The story scene"): a won one has the hero in the same place as the scene before, without a box, what it gave and where to go on; a lost one is in HudDefeat.cs.</summary>
 public partial class Hud
 {
-    (int chapter, bool won, IReadOnlyList<Reward> got)? outcome; float outcomeAt; bool fought, slipped;          // slipped: lost because too many enemies got past the heroes; fought: this field was a story fight, so the end of the endless fight is never shown over it
+    (int chapter, bool won, IReadOnlyList<Reward> got)? outcome; float outcomeAt; bool fought;          // fought: this field was a story fight, so the end of the endless fight is never shown over it
 
     void Heed(int chapter, bool won, IReadOnlyList<Reward> got) { outcome = (chapter, won, got); outcomeAt = Time.unscaledTime; fought = true; Progress.Mark("fought", 0); }
 

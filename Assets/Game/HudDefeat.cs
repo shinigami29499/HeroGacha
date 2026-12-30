@@ -33,8 +33,7 @@ public partial class Hud
         Flat(Whole(all, "Dark"), A(Night, .45f));
         Word(At(all, left, EdgeT + 90, 1200, 110), Said("result.lost"), 84, Color.white, thick: true);
         if (chapter >= 0 && chapter < Chapters.Count) Word(At(all, left, 244, 1400, 56), Chapters[chapter].title, 44, White, thick: true);
-        if (slipped) Word(At(all, left, 304, 1400, 48), Said("result.passed"), 34, Gold);
-        Word(At(all, left, slipped ? 354 : 308, 1400, 48), Said("hint.lost"), 34, White);
+        Word(At(all, left, 308, 1400, 48), Said("hint.lost"), 34, White);
         if (got.Count > 0)
         {
             Word(At(all, right - 700, 150, 700, 44), Said("result.gained"), 32, Dim, TextAnchor.MiddleRight); float x = right;
