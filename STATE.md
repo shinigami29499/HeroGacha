@@ -8,6 +8,8 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 - **One hero of each in a team** (Fight): `claude/fight-one-of-each`, chapter strengths set again; needs one last check run, then READY.
 - **Smaller attack areas, ultimates medium or large** (Fight, fresh, after the job above): brief `fight-aoe-brief.md` in the shared notes folder.
 - **Lin, then Lielle** (Model): `local_b87a155c-d9cc-4701-8da2-7b6a01938e6f` is working.
+- **Celestia's new model** (Model, after Lielle; owner, 31 December: "celestia new model . art I give later"): her sheet with the staff is `D:/AnimeArt/HeroGacha/work/celestia-owner-2026-12-31/sheet.webp`. 400 to 500 bones. Her card comes later from the owner; do not wait for it.
+- **Running since 31 December:** Motion lead `local_d3a04326-f664-4a43-876a-5f3c60b39279` (Lin, Muay Thai and karate pack), Model lead `local_d9bf280c-4ed2-4f35-9116-82f222812e43` (Lielle, then Lin's hair).
 - **Isveig and Severine cards:** wait for the owner's drawings.
 - **Help book:** the entry "Attack and defense stacks" sits 6 units high (Interface).
 - **DLSS:** the terms ask for a notice to NVIDIA, which only the owner can send.
