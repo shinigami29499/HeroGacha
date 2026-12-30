@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 6.1 · 2026-12-30 · The credit watch follows the 5-hour limit
+
+- **Before:** the watch warned on whichever of the 5-hour and weekly limits was fuller.
+- **After:** `watch.py --limit 5h|week|both`; this project starts it with `5h`, so the week is not watched.
+- **Why:** the owner: "I want credit watch to wacth 5h instead of weak".
+- **Read:** `Teams/rules/coordinator.md`, "Account and usage".
+- **On the next request:** a coordinator restarts its watch with `--limit 5h`.
+- **Ask first:** nothing.
+
 ### 6.0 · 2026-12-30 · Three checks before a release; faster and cheaper work
 
 A major number: testing before a release is cut to three checks.
