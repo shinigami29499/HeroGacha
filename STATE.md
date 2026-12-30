@@ -2,6 +2,16 @@
 
 Written by the main session only (the coordinator). Last change: 30 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
+## Next release (for new leads; the old ones are archived)
+
+- **1.37 is not out yet:** `local_b6b4adf6-3140-416b-b27c-a90012a71d0d` is checking it. After it, archive Release lead 137 and Interface lead 137.
+- **One hero of each in a team** (Fight): `claude/fight-one-of-each`, chapter strengths set again; needs one last check run, then READY.
+- **Smaller attack areas, ultimates medium or large** (Fight, fresh, after the job above): brief `fight-aoe-brief.md` in the shared notes folder.
+- **Lin, then Lielle** (Model): `local_b87a155c-d9cc-4701-8da2-7b6a01938e6f` is working.
+- **Isveig and Severine cards:** wait for the owner's drawings.
+- **Help book:** the entry "Attack and defense stacks" sits 6 units high (Interface).
+- **DLSS:** the terms ask for a notice to NVIDIA, which only the owner can send.
+
 ## Now
 
 **Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 30 December 21:00 ("continue"), from `orca eacae95c-6600-42bb-b00d-581118090b53`, which wrapped up. Running (owner: "work ur ass off"; four at once): Release `local_735c4d84-273d-4c49-ab0f-59de6f5304d3` (1.36), Design `local_6fda58cb-3705-4742-9c01-6a2558f20c24` (grade captain and demon), Motion `local_304d23bf-d107-4b2e-910f-b4d1e6b5aa08` (plainly different run), Interface `local_1d10fbb9-e322-4c48-a4a3-f5fb6bd2bd6a` (1.35 page faults). All Sonnet 5.6 medium; wrap at 80% of the 5 hours.
