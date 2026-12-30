@@ -202,14 +202,14 @@ public class Arena : MonoBehaviour
     void Lead(Foe.Mini mini)
     {
         string kind = mini == Foe.Mini.Captain ? "highcaptain" : "kilnbrute"; var spot = new Vector3(3.6f, 0, .3f); var f = Instantiate(Body(kind, Foe.Stand(mini)), spot + Vector3.right * 6.5f, Quaternion.LookRotation(Vector3.left));
-        f.kind = kind; f.job = Job.Warrior; f.Column = 2; f.home = at_++; f.Spot = spot; f.Eager = true; f.maxHealth = foe.maxHealth * Foe.Hard * Foe.Worth(mini); if (!Playground.On && !Mixed && !Lins) f.Made = Elements.Foe(StoryRun.On ? StoryRun.Chapter : Trial.Filmed, Round, 90, false); f.Enter(); f.gameObject.SetActive(true);
+        f.kind = kind; f.job = Job.Warrior; f.Column = 2; f.home = at_++; f.Spot = spot; f.Eager = true; f.maxHealth = foe.maxHealth * Foe.Hard * Foe.Worth(mini); f.Enter(); f.gameObject.SetActive(true);
     }
     static float at_ = 50;
 
     Foe Send(int i, bool giant, Vector3 at)
     {
         var f = Instantiate(!giant && Watch_(i, Round) is var w and not Foe.Watch.None ? Soldier(w, Gold(Round)) : Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.post = giant ? Foe.Watch.None : Watch_(i, Round); if (f.post != Foe.Watch.None) f.kind = Foe.Dress(f.post, Gold(Round)); f.Column = Row(i, giant);
-        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (!Playground.On && !Mixed && !Lins) f.Made = Elements.Foe(StoryRun.On ? StoryRun.Chapter : Trial.Filmed, Round, i, giant); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.Enter(); f.gameObject.SetActive(true); return f;
+        f.home = at.z + i; f.maxHealth = foe.maxHealth * Foe.Hard * Weighs(i, giant); rest = Mathf.Max(0, rest - Weighs(i, giant)); if (giant) { f.Giant = true; f.transform.localScale = Vector3.one * 1.45f; } f.Enter(); f.gameObject.SetActive(true); return f;
     }
 
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>

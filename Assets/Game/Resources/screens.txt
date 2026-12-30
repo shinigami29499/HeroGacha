@@ -93,7 +93,6 @@ raise.star = Add a star
 raise.shards = {0} of {1} shards
 raise.stars.top = All stars added
 
-heroes.none = No hero matches your filters.
 power = Power
 members.note = Adding or removing a hero takes effect in the next fight.
 
@@ -257,18 +256,6 @@ set.ult.0 = Wisely
 set.ult.1 = At once
 set.ult.line.0 = Kept for crowds,\ngiants and weak foes
 set.ult.line.1 = Used as soon as\na foe is in reach
-// The elements (Design/ELEMENTS.md).
-element.fire = Fire
-element.ice = Ice
-element.water = Water
-element.light = Light
-element.dark = Dark
-element.spirit = Spirit
-element.strong = Strong
-element.weak = Weak
-element.beats = Strong against {0}
-element.fears = Weak against {0}
-element.foes = Enemy elements
 set.group.3 = PC
 set.window = Display mode
 set.window.0 = Window

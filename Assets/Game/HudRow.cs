@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The row along the lower edge of the fight: one block for each hero with a card of her face in the colour of her element, health, mana, and her two skills as squares; the signs of what is on her have a line of their own. A light runs around a skill that works by itself. Press and hold on a sign or a square explains it (owner, 27 December 2026).</summary>
+/// <summary>The row along the lower edge of the fight: one block for each hero with a card of her face in her theme colour, health, mana, and her two skills as squares; the signs of what is on her have a line of their own. A light runs around a skill that works by itself. Press and hold on a sign or a square explains it (owner, 27 December 2026).</summary>
 public partial class Hud
 {
     enum Phase { None, Ready, Wait, Mana, Down }
@@ -77,7 +77,7 @@ public partial class Hud
     }
 
     RectTransform row; readonly List<Block> blocks = new(); static readonly int TurnId = Shader.PropertyToID("_Turn"); const float Lap = 2.4f;          // seconds for the light to run once around a square
-    const float Gap_ = 16, Face_ = 106, Stripe = 8, Wide_ = 354, High = 172, Side = 114, Pict = 106, Between = 28, Under_ = 36, Over = 50;          // the card of the hero, its strip in the colour of the element, a block, where the bars begin, a square, the room between two squares (the finger has it), below the row (the finger has it too), how far above the block its signs begin
+    const float Gap_ = 16, Face_ = 106, Stripe = 8, Wide_ = 354, High = 172, Side = 114, Pict = 106, Between = 28, Under_ = 36, Over = 50;          // the card of the hero, its strip in the theme colour, a block, where the bars begin, a square, the room between two squares (the finger has it), below the row (the finger has it too), how far above the block its signs begin
 
     /// <summary>Five blocks along the lower edge. Each holds all that belongs to one hero, also to one of two bodies: the second body has no block of its own.</summary>
     void Blocks()
@@ -96,8 +96,8 @@ public partial class Hud
     {
         const float w = Wide_, high = High, fw = Face_, right = Side, rest = w - right;
         {
-            var h = home.Standing_; var b = new Block { home = home, who = h, kit = h.Kit, joined = h.Joined }; b.at = At(row, i * (w + Gap_), 0, w, high); var e = Element(h.Kit); Color own = e.sign switch { "light" => new(1, .87f, .54f), "water" => new(.46f, .76f, 1), _ => new(1, .54f, .17f) };
-            // Owner, 28 December 2026, after a picture: an upright card with nothing but the face, close up, every head as large and every eye as high as the next one's (Tools/cards.py cuts them so), and down its left side a strip in the colour of the element.
+            var h = home.Standing_; var b = new Block { home = home, who = h, kit = h.Kit, joined = h.Joined }; b.at = At(row, i * (w + Gap_), 0, w, high); var e = Theme(h.Kit); Color own = h.Kit.second == Kit.Second.Spirit ? new(1, .54f, .17f) : h.Kit.job switch { Job.Knight or Job.Healer => new(1, .87f, .54f), Job.Assassin => new(.46f, .76f, 1), _ => new(1, .54f, .17f) };
+            // Owner, 28 December 2026, after a picture: an upright card with nothing but the face, close up, every head as large and every eye as high as the next one's (Tools/cards.py cuts them so), and down its left side a strip in the theme colour.
             var face = At(b.at, 0, 0, fw, high); places["face" + i] = face; Flat(At(face, -2, 4, fw, high), A(Night, .5f)).Round(3).Soft(10);
             if (home.half == Hero.Half.None)
             {

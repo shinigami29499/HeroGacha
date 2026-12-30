@@ -5,6 +5,17 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (31 December, after 1.38): the elements are gone (`claude/fight-no-elements`)
+
+Owner, 31 December: "remove elemental system".
+
+- **Gone:** `Elements.cs`, `HudElements.cs`, `Design/ELEMENTS.md`, sim `elements`; the signs on enemy bars, the page before a fight, the hero book and its filter, the recruit page, the help card; the `element.*` screen texts and `heroes.none`.
+- **Stand-in:** Deep Study (the mages' passive, only about elements) is now 5 % more damage with every hit, burn and bleed (`Fighter.StudyEdge`). Its text "+5% damage." is a draft.
+- **Saves:** nothing a player holds was element-bound: no items, shards or chapter rules. The save value `shelf` keeps its three fields, the second stays empty; a saved sort "by element" shows sort by level.
+- **Colours** of heroes stay as their theme (`Hud.Theme`). Chapter strengths are not retuned.
+- **For the UI writer:** the text of Deep Study; a patch line; `Design/WORDS.md` lines on the six elements. **For Release:** `START.md` still says "role and element on every hero". **For Story:** `Design/story/FIGHT-ELEMENTS.md` has no use left.
+- **Checked:** `compile.sh`, `comments.py`, `three.sh saves`, sim `squad 6`, `play 0 4`. Not seen in Unity: hero page, hero list (cards now start higher), page before a fight.
+
 ## Now (31 December): one hero of each (`claude/fight-one-of-each`), then smaller areas (`claude/fight-smaller-areas`)
 
 - **One of each** `61b9fd84`: READY. Check run finished: mean AUTO share 65 % against 62 % before, 17 chapters more than 18 points off.

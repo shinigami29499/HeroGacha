@@ -34,7 +34,6 @@
 <Compile Include="$(Src)/DodgeCheck.cs"/>
 <Compile Include="$(Src)/DomeCheck.cs"/>
 <Compile Include="$(Src)/Dropped.cs"/>
-<Compile Include="$(Src)/Elements.cs"/>
 <Compile Include="$(Src)/Entrance.cs"/>
 <Compile Include="$(Src)/EvamorMoves.cs"/>
 <Compile Include="$(Src)/Fighter.cs"/>
@@ -142,7 +141,6 @@
 <Compile Include="DashM.cs"/>
 <Compile Include="Dig.cs"/>
 <Compile Include="Draw.cs"/>
-<Compile Include="Elements.cs"/>
 <Compile Include="Fate.cs"/>
 <Compile Include="Feel.cs"/>
 <Compile Include="Film.cs"/>

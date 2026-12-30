@@ -37,6 +37,10 @@ public partial class Fighter
     public int AttackStacks => Sum(Trait.Attack); public int DefenseStacks => Sum(Trait.Defense);
     /// <summary>The part of its damage that this one deals now, 1 = all. It counts for the health taken, not for how hard a blow strikes against the defence.</summary>
     public float Dealt => Mathf.Max(Least, 1 + AttackStacks * StackWorth / 100f);
+    /// <summary>The passive of the mages (Deep Study): so much more damage with every hit, burn and bleed.</summary>
+    public const float StudyEdge = .05f;
+    /// <summary>What that passive does to the damage of this attacker; anybody else, or nobody: 1.</summary>
+    public static float Study(Fighter by) => by is Hero { Class: Job.Mage } ? 1 + StudyEdge : 1;
     /// <summary>The part of the damage of a hit that the stacks let through.</summary>
     float Taken => Mathf.Max(Least, 1 - DefenseStacks * StackWorth / 100f);
 
