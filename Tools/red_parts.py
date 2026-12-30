@@ -50,7 +50,7 @@ wrap(top, low, .0085, "brown", rows=8); cord(top, .009, .0032, "dark")
 for z, half, tilt, bx in ((1.116, .0140, .006, -.030), (1.068, .0145, -.005, -.020), (1.016, .0175, .004, -.028)):
     m_ = lambda a: z + tilt * math.sin(a)
     wrap(lambda a: m_(a) + half, lambda a: m_(a) - half, .0150, "tan", rows=3)
-    WHOLE = True; p = front(bx, m_(bx / .11), .0185); box(p, (.048, .009, half * 2.7), "gold", trunk); box(p + Vector((.001, -.0035, 0)), (.028, .007, half * 1.6), "dark", trunk); box(p + Vector((.008, -.007, 0)), (.030, .005, .0065), "gold", trunk); WHOLE = False
+    WHOLE = True; p = front(bx, m_(bx / .11), .0185); box(p, (.052, .009, half * 2.7), "metal", trunk); box(p + Vector((.001, -.0035, 0)), (.028, .007, half * 1.6), "dark", trunk); box(p + Vector((.008, -.007, 0)), (.034, .005, .0065), "metal", trunk); box(p + Vector((.046, -.001, 0)), (.040, .006, half * 1.5), "brown", trunk); WHOLE = False
     if not LOW:
         for i in range(4): ball(front(bx + .040 + .017 * i, m_((bx + .040 + .017 * i) / .11), .0155), (.0022, .0014, .0022), "dark", trunk, n=8, m=5)
 
@@ -152,14 +152,18 @@ tube(TASSEL, lambda t: .0070 + .0065 * t, "red", along("Ribbon_tassel", TASSEL),
 tube([front(x, z, .004) for x, z in ((-.060, .990), (-.030, .962), (0, .936), (.030, .962), (.060, .990))], .0045, "gold", pelvis, sides=5)          # the point of gold under the belt
 
 # the sash of her sheet: a brown tail that hangs from the belts at her left hip and swings out
-def sash(way, wides):
+def sash(way, wides, name):
     q = eased([tuple(p) for p in way], 18); g = []
     for i in range(len(q)):
         p = Vector(q[i]); d = Vector(q[min(i + 1, len(q) - 1)] - q[max(i - 1, 0)]).normalized(); across_ = d.cross(Vector((p.x, p.y, 0)).normalized()).normalized(); wide = float(np.interp(i / (len(q) - 1), [0, .5, 1], wides))
         g.append([p + across_ * wide * u for u in (-1, -.4, .4, 1)])
-    slab(g, .0040, "brown", lies_on, edge="tan", edge_r=.0028)
-sash((around(.950, 1.55, .040), around(.860, 1.75, .075), Vector((.245, .070, .760)), Vector((.285, .085, .660)), Vector((.340, .095, .610))), (.020, .034, .016))
-sash((around(.945, 1.75, .038), around(.850, 2.05, .068), Vector((.215, .140, .740)), Vector((.235, .170, .630)), Vector((.262, .190, .545))), (.018, .030, .012))
+    slab(g, .0040, "brown", along(name, way), edge="tan", edge_r=.0030)          # plain: a gold edge and a woven sign on it read as two planks
+sash(SASHES[0], (.026, .044, .022), "Ribbon_sash0")
+sash(SASHES[1], (.022, .038, .016), "Ribbon_sash1")
+# gold on the hem of the coat at her back, curls out of the slit, as on the back view of her sheet
+for s_ in (1, -1):
+    for path in (((.012, .93), (.035, .80), (.070, .86), (.052, .93), (.038, .89)), ((.020, .955), (.072, .945), (.108, .875), (.090, .84)), ((.108, .875), (.135, .93), (.165, .92))):
+        pts = eased([tuple(coat(.5 + s_ * u, v, .018)) for u, v in path], 14); tube([Vector(q) for q in pts], .0030, "gold", lies_on, sides=4)
 # gold on the hem of the shorts
 for s in (1, -1):
     for path in (((-.9, .800), (-.45, .808), (-.2, .828), (-.45, .838)), ((-.45, .808), (0, .800), (.45, .808), (.7, .826), (.45, .836)), ((0, .800), (.1, .820), (0, .834))):
@@ -183,6 +187,9 @@ for s in (1, -1):
     # leather wound round the leg from the middle of the thigh down into the boot
     wound(lambda t, a, o: limb(s, .706 - .500 * t, a, .0030 + o), A, 7, .42 * s, "stocking", w, 1)
     sock(.718, .692, .0075, "dark", 3, trim="gold")
+    for turn_, from_ in ((1, 0.0), (-1, math.pi)):
+        for z0 in np.arange(.688, .300, -.052):
+            tube([limb(s, z0 - .040 * t, from_ + turn_ * math.tau * t * .5 - math.pi / 2, .0058) for t in np.linspace(0, 1, 8 if LOW else 16)], .0030, "dark", w, sides=4)
     # boot: soft and slim, a folded edge and two straps
     first = len(V); sock(.232, .10, .0082, "boot", 7, shin)
     if len(V) > first:                                  # shade under the folded edge and under the strap, a light along the outer front
@@ -250,6 +257,12 @@ laid(((180 + PARTING, 74), (180, 48), (180, 14), (180, -22)), .032, .020, 1)
 def swept(way, wide, colour="hair"):
     """A lock that lies on the ground of strips: leaves it at its own height, curves out and back and ends free. way: (angle, height, off the skull), degrees and metres."""
     lock([skull(deg(a), deg(e), o) for a, e, o in way], wide, colour, .30, HEADW, shape=clean, n=14 if LOW else 20)
+# the ends of her sheet: at both cheeks a few broad locks turn out and up, so that the head is wide and soft as on it
+for s in (1, -1):
+    d = 0 if s > 0 else .006
+    swept(((s * 62, 50, .006), (s * 80, 22, .026), (s * 86, -4, .030), (s * 88, -16, .048), (s * 90, -16, .078 + d)), .030)
+    swept(((s * 76, 36, .004), (s * 94, 6, .028), (s * 96, -26, .026), (s * 92, -38, .040), (s * 92, -38, .072 - d)), .024, "mid")
+    swept(((s * 56, 54, .008), (s * 70, 32, .030), (s * 76, 14, .040), (s * 82, 8, .062 + d)), .020)
 # the flicked tips of her sheet: at temple, cheek and neck a few ends turn out from the head
 for s in (1, -1):
     d = 0 if s > 0 else 6
@@ -271,8 +284,8 @@ for name, _, points, wide, colour in LOOSE:
 def carried(az):
     name = f"Hair_lock_front{min(range(len(FRINGE)), key=lambda i: abs(FRINGE[i] - az))}"; return along(name, CHAINS[name])
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
-for way, wide, lift in ((((-8, 1.712), (-12, 1.668), (-18, 1.646), (-28, 1.630), (-40, 1.608), (-52, 1.574), (-64, 1.536)), .030, .030), (((-9, 1.714), (-20, 1.690), (-34, 1.654), (-48, 1.622), (-62, 1.584), (-74, 1.536)), .034, .030),
-                        (((-6, 1.712), (-2, 1.674), (6, 1.652), (18, 1.636), (30, 1.624), (44, 1.602), (58, 1.556)), .030, .031), (((-5, 1.714), (8, 1.692), (24, 1.660), (40, 1.630), (56, 1.592), (68, 1.546)), .034, .031)):
+for way, wide, lift in ((((-8, 1.708), (-15, 1.680), (-25, 1.650), (-36, 1.622), (-48, 1.592), (-60, 1.556), (-72, 1.522)), .034, .027), (((-9, 1.712), (-24, 1.696), (-42, 1.666), (-58, 1.624), (-72, 1.576), (-86, 1.530)), .034, .031),
+                        (((-6, 1.708), (3, 1.682), (13, 1.658), (24, 1.636), (36, 1.608), (50, 1.570), (64, 1.530)), .032, .027), (((-5, 1.712), (12, 1.696), (30, 1.668), (48, 1.630), (64, 1.582), (78, 1.534)), .034, .031)):
     sweep(way, wide, carried(way[-1][0]), lift, end=.004, dark=.02, side=1 if way[1][0] < -10 else -1)
 # two broad swept locks at each side that swing outwards, as on her card, each on bones of its own (make_red.py)
 for s, k in ((1, "L"), (-1, "R")):
@@ -283,7 +296,7 @@ if not LOW:
     for az0, az1, tip, wide, up in ((-9, -31, 1.660, .0050, .0065), (-10, -66, 1.625, .0068, .0085), (-12, -88, 1.570, .0055, .0120), (-3, 45, 1.650, .0060, .0075), (-2, 84, 1.580, .0066, .0070)): strand(az0, az1, tip, wide, "hair", carried(az1), top=72, start=-.003, end=.001, bow=up)
 # one thin lock down each temple to the cheek, as on her card: without it the face reads as a tall square, and the edge where skin meets the hair behind is ragged. Placed by x, y, z, on that edge and clear of the eyes
 for s in (1, -1):
-    lock([skull(s * deg(36), deg(48), .006), skull(s * deg(54), deg(26), .010), Vector((s * .103, -.064, 1.570)), Vector((s * .109, -.050, 1.505)), Vector((s * .101, -.050, 1.445)), Vector((s * (.086 if s > 0 else .089), -.056, 1.392)), Vector((s * .066, -.070, 1.355 if s > 0 else 1.367))], .0150, shape=clean, n=14 if LOW else 22)
+    lock([skull(s * deg(36), deg(48), .006), skull(s * deg(54), deg(26), .010), Vector((s * .103, -.064, 1.570)), Vector((s * .110, -.052, 1.510)), Vector((s * .092, -.060, 1.462)), Vector((s * (.096 if s > 0 else .100), -.070, 1.434)), Vector((s * .128, -.068, 1.428 if s > 0 else 1.442))], .0185, shape=clean, n=14 if LOW else 22)
 # braid: two rows of lobes leaning into each other
 tied = along("Hair_tail", BRAID)
 zz = [-p[2] for p in BRAID]

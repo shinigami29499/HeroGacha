@@ -1,8 +1,19 @@
 # Model team
 
+## 31 December 2026: Lin again after the sheet, and her braid. Branch `claude/model-sheet-3` (from `claude/model-lin-sheet` and `main`). Read this first for Lin.
+
+- **The hold on hero models is lifted.** Picture: `Design/models/lin-sheet.jpg` (sheet, model in four views, face, fight camera, braid in idle, run and attack). Not graded yet.
+- **Done:** curtain fringe over the forehead and flicked ends at the cheeks; shorter, wider side locks; crossed leg wraps in a lighter brown; bronze buckles with strap ends; sash tails on bones of their own; gold curls on the back of the coat. **414 bones** (two more fringe chains, two sash chains).
+- **Braid (`Sway.cs`):** it whipped about by itself, up over her head even while standing. More drag and hold, less wind: it hangs at rest and trails when she runs and strikes.
+- **Own view:** likeness 6.5/10, quality 6/10. Short of the sheet: hair is separate pointed strands, not a soft mass; braid is smooth beads; buckles small; gold on the chest reads as letters; wraps read a little like lacing; the generated model's painted details are not carried over.
+- **Checks outside Unity:** braid 16 of 18 ok (knocked down: 3.3 cm into an arm); coat 3 WRONG in Attack 1 and 2 (legs 2.2 to 2.7 cm into the coat, as on `d42defdd`; the model in `main` passes: the short front would have to change).
+- **Not checked:** Unity, phone frame cost, expressions.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/lin-s3/build.sh new`, then `cmp.py new`, `heads.py new` there; copy `new/out/*` to `Assets/Design/`.
+- **Next: Lielle**, not started: hand-over note `model-lielle-handover.md` in the coordinator's side-session notes (its hold is lifted).
+
 ## 31 December 2026: Lin after the owner's turnaround sheet. Branch `claude/model-lin-sheet` (from 1.36). Read this first for Lin.
 
-- **ON HOLD (owner: "hold up on model upgrade. let me see if I can generate").** Stop the new Lin and Lielle models until the owner says. Lin stands at `d42defdd`, not graded; do not merge it. Lielle is not started; hand-over note `model-lielle-handover.md` in the coordinator's side-session notes.
+- Was on hold (lifted since). Lin stands at `d42defdd`, not graded; do not merge it. Lielle is not started; hand-over note `model-lielle-handover.md` in the coordinator's side-session notes.
 - **Owner's sheet and card:** `D:/AnimeArt/HeroGacha/work/lin-owner-2026-12-30/`. Picture: `Design/models/lin-sheet.jpg` (sheet, then the model in the same four views, then close face and the camera of the fight).
 - **Done** (`make_red.py`, `red_parts.py`): braid down the back to above the knees; fringe that leaves a narrow wedge of forehead, with a few flicked tips; vine of gold on her right; two arm bands on each arm; hand wraps; wider crossing belts with a second plate; sash tail at her left hip; coat shorter in front; gold on the shorts; visible brown leg wraps down to short boots. Bone names and counts unchanged. Fight body 56,872 triangles (1.36 had 51,104).
 - **Against the earlier grades:** the braid lay over her left shoulder (Design lead); the owner's sheet puts it on her back, and the sheet wins.
