@@ -1,5 +1,7 @@
 # Design team (lead note)
 
+**Lielle's new card is in (30 December 2026)**, cut like Lin's (`make_card.py` beside the owner's files), on a plain blue ground. Her painted skill squares stay. The two owner cards are now the bar. Not seen in Unity. **Next:** grade Lielle's model against `card.webp` and `sheet.webp` when the Model lead reports.
+
 **Lin's new card is in (30 December 2026).** The owner's `card.webp`, not repainted, on a plain deep red ground, head on the same mark as before (`make_card.py` beside the owner's files). The grey crumbs of its removed ground and the star in the corner are cut away. The four skill squares keep their pictures. The expression faces (`face-*.png`) are unchanged. Not seen in Unity. **Next:** grade Lin's model against `card.webp` and `sheet.webp` when the Model lead reports.
 
 **Third grade of the Kiln Brute, `claude/model-captain-2` `0a8aa164`: PASS. Quality 7 of 10, likeness 6 of 10.** The plates have ragged rims with single scales and the teeth sit in the mouth. In the battle camera it reads at once as a hunched demon. Still smoother than the concept on legs and back: does not block. Blender renders only; look once in Unity (`Design/models/kilnbrute-grade.jpg`). With the captain's pass in `43897c00`, both new foes may be merged.
