@@ -116,7 +116,7 @@ public static class Vrm
         // The soldiers of the golden kingdom, people as well: warm shades and a warm pale edge; a little darker than painted, or the whole helmet glows.
         if (Is("_Unquiet_") && Of != null && Regex.IsMatch(Of, "/gold[a-z]+$")) { m.SetColor("_Tint", new Color(.93f, .88f, .86f)); m.SetColor("_Shade", new Color(.72f, .52f, .46f)); m.SetColor("_Rim", new Color(1, .92f, .74f, .20f)); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", Of.EndsWith("goldspear") || Of.EndsWith("goldmage") || Of.EndsWith("goldcaster") ? 1 : 0); if (m.HasProperty("_Lamps")) m.SetFloat("_Lamps", 1); }          // the Lamp Spear carries a small lamp in the ring below the blade: field 9 of the palette burns warm, like one light of the Lantern Eater
         // The soldiers of the silver kingdom are people in armour: no light in the slit of the helmet, silver with cool shades, and a pale edge instead of the green one.
-        if (Is("_Unquiet_") && Of != null && Regex.IsMatch(Of, "/(soldier|spearman|captain|crossbow|alchemist|silverbow)$")) { m.SetColor("_Tint", new Color(.89f, .92f, .97f)); m.SetColor("_Shade", new Color(.50f, .57f, .80f)); m.SetColor("_Rim", new Color(.86f, .94f, 1, .30f)); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", 0); }
+        if (Is("_Unquiet_") && Of != null && Regex.IsMatch(Of, "/(soldier|spearman|captain|highcaptain|crossbow|alchemist|silverbow)$")) { m.SetColor("_Tint", new Color(.89f, .92f, .97f)); m.SetColor("_Shade", new Color(.50f, .57f, .80f)); m.SetColor("_Rim", new Color(.86f, .94f, 1, .30f)); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", 0); }
     }
 
     /// <summary>The colours of a material of such a body. foe: an enemy.</summary>

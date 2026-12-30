@@ -11,6 +11,7 @@ here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys
 import unquiet_parts as parts
 import golden_parts                                  # adds the three soldiers of the golden kingdom to the tables of unquiet_parts
 import kingdom_ranged                                # and the mage and the archer of each kingdom
+import captain_parts                                 # and the captain of the silver kingdom, a mini boss
 
 args = sys.argv[sys.argv.index("--") + 1:]
 source, home = os.path.abspath(args[0]), os.path.abspath(args[1]); review = os.path.abspath(args[2]) if len(args) > 2 and args[2] != "-" else None          # "-": no pictures, but kinds may be named after it
@@ -120,6 +121,6 @@ def show(kind, rig, joints):
     for name, w, h, l in (("hit3", .5, .1, .7), ("hit9", .56, .1, .6), ("hit8", .54, .12, .65), ("hit7", .6, .12, .7)):
         for i, t in enumerate((w * .55, w * .86, w + .02, w + h + l * .4)): picture(f"{name}-{i}", g["strike"](name, w, h, l, t), [("", game(-90), 2.9, False)], (420, 420))
 
-for kind in args[3:] or parts.KINDS:
+for kind in args[3:] or parts.KINDS:          # the soldiers and the captain only when named
     build(kind)
     if review: build(kind, picture=True)
