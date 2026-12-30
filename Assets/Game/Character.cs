@@ -104,19 +104,50 @@ public partial class Hero
         p.rear = To(p.rear, .66f, .46f, .30f, .8f * up); p.chest -= 8 * up; p.pelvis -= 2 * up; p.hip.y += .045f * up; p.leadHeel += 16 * up; p.rearHeel += 18 * up;
     }
 
-    /// <summary>Her run, over the common one and whatever her arms carry. Walking, half of it.</summary>
+    /// <summary>Her stride: Lin short and quick on wide feet, Lielle long leaps on one line, Severine small smooth steps, Isveig slow wide stamps, Nashira slow floating steps, Eva quick, Mor long and flat.</summary>
+    protected override (float every, float lift, float wide) Strides => Fences ? (1.18f, 1.15f, .2f) : Slices ? (.80f, .45f, 1f) : Hews ? (1.14f, 1.2f, 2.6f) : Conjures ? (1.28f, .60f, .5f)
+        : Armed ? Angelic ? (1, 1, 1) : Elder ? (.82f, .75f, 1) : (1.08f, .70f, 1.4f) : job == Job.Warrior ? (.84f, 1.05f, 2f) : (1, 1, 1);
+
+    /// <summary>Her run, over the common one and whatever her arms carry: posture, height, arms and how the weapon goes along, so that one can tell from the fight camera who it is. Walking, half of it.</summary>
     protected override Pose RunStyle(Pose run)
     {
         var p = Pose.Mix(run, run, 0); float much = 1 - .5f * Softly, bob = run.hip.y - .915f, swing = run.lead.x - run.rear.x, side = Right ? 1 : -1;
         ref var hand = ref Right ? ref p.rear : ref p.lead; ref var free = ref Right ? ref p.lead : ref p.rear;
-        // The lean stays inside what the owner allows a runner (RunCheck.cs): the difference is in the spring, the height and the arms.
-        if (Fences) { p.hip.y += (bob * .35f + .012f) * much; p.chest -= 2 * much; free = To(free, -.60f, .02f + 1.5f * bob, -.46f * side, .9f * much); }          // light long strides, the free arm flung out behind
-        else if (Slices) { p.hip.y -= (.060f + bob * .7f) * much; p.pelvis += 2 * much; p.chest += 3 * much; p.twist *= 1 - .7f * much; p.turn *= 1 - .6f * much; free = To(free, .10f, -.62f, -.16f * side, .9f * much); hand.y -= .22f * much; }          // low and flat, nothing swings
-        else if (Hews) { p.hip.y += (bob * .35f - .040f) * much; p.chest += 2.5f * much; p.twist += 16 * swing * much; p.turn += 9 * swing * much; p.lead.y += bob * 5 * much; p.rear.y += bob * 5 * much; }          // heavy: the shoulders roll and the axes swing with every step
-        else if (Conjures) { p.hip.y += (.010f - bob * .8f) * much; p.pelvis -= 1.5f * much; p.chest -= 3 * much; p.lead = To(p.lead, -.40f, -.44f, -.56f, .85f * much); p.rear = To(p.rear, -.46f, -.40f, .58f, .85f * much); p.leadElbow = To(p.leadElbow, -.6f, -.3f, -.8f, .85f * much); p.rearElbow = To(p.rearElbow, -.6f, -.3f, .8f, .85f * much); }          // she glides, the hands drifting behind
-        else if (Armed && Elder) { p.hip.y += (bob * .35f + .010f) * much; p.chest -= 2 * much; p.twist += 12 * swing * much; p.lead.z -= .28f * much; p.rear.z += .28f * much; p.lead.y += .12f * much; p.rear.y += .12f * much; }          // skips, both blades held wide
-        else if (Armed) { p.hip.y -= .045f * much; p.chest += 2 * much; }          // Mor stalks, low
-        else if (job == Job.Warrior) { p.chest += 1 * much; p.lead.x += (p.lead.x - .1f) * .45f * much; p.rear.x += (p.rear.x - .1f) * .45f * much; p.lead.y += Mathf.Max(0, p.lead.x) * .28f * much; p.rear.y += Mathf.Max(0, p.rear.x) * .28f * much; }          // the fists pumping up to the chin
+        ref var elbow = ref Right ? ref p.rearElbow : ref p.leadElbow; ref var other = ref Right ? ref p.leadElbow : ref p.rearElbow;
+        void Leans(float pelvis, float chest, float height) { p.pelvis += pelvis * much; p.chest += chest * much; p.hip.y += height * much; p.hip.x += .0016f * pelvis * much; }
+        if (Fences)          // upright and high, long leaps; the free arm flung up behind, the blade low and wide of her
+        {
+            Leans(-3, -4, .025f + bob * .9f);
+            free = To(free, -.66f, .30f + 1.5f * bob, -.52f * side, .95f * much); other = To(other, -.6f, .2f, -.8f * side, .95f * much);
+            hand = To(hand, -.36f, -.62f + bob, .50f * side, .9f * much); elbow = To(elbow, -.5f, -.3f, .9f * side, .9f * much); p.staff = Aim_(p.staff, -.82f, -.32f, .48f * side, .9f * much);
+        }
+        else if (Slices)          // low hips, a straight back, level as on rails; the katana stands beside her head in both hands
+        {
+            Leans(1, -2, -.055f - bob);
+            p.twist = Mathf.Lerp(p.twist, 18 * side, .85f * much); p.turn *= 1 - .8f * much;
+            hand = To(hand, .22f, -.06f, .46f * side, much); elbow = To(elbow, -.2f, -.8f, .9f * side, much); p.staff = Aim_(p.staff, -.40f, .88f, .30f * side, much);
+            free = To(free, .42f, -.20f, .34f * side, much); other = To(other, -.2f, -1, -.5f * side, much);
+        }
+        else if (Hews)          // bent into it, rolling and stamping; the axes held out wide on both sides
+        {
+            Leans(8, 9, -.040f + bob * 1.4f);
+            p.twist += 22 * swing * much; p.turn += 12 * swing * much;
+            p.lead = To(p.lead, -.05f, -.56f + bob * 4, -.60f, much); p.rear = To(p.rear, -.05f, -.56f + bob * 4, .60f, much); p.leadElbow = To(p.leadElbow, -.4f, .1f, -1, much); p.rearElbow = To(p.rearElbow, -.4f, .1f, 1, much);
+            p.leadAxe = Aim_(p.leadAxe, -.80f, -.12f, -.58f, much); p.rearAxe = Aim_(p.rearAxe, -.80f, -.12f, .58f, much);
+        }
+        else if (Conjures)          // she floats along upright, arms spread as if the air carried her
+        {
+            Leans(-3, -5, .030f - bob * .6f);
+            p.lead = To(p.lead, -.06f, -.20f - bob * 2, -.86f, .9f * much); p.rear = To(p.rear, -.06f, -.20f - bob * 2, .86f, .9f * much); p.leadElbow = To(p.leadElbow, -.3f, -1, -.6f, .9f * much); p.rearElbow = To(p.rearElbow, -.3f, -1, .6f, .9f * much);
+        }
+        else if (Armed && Elder) { if (!Angelic) { Leans(10, 13, -.035f + bob * .2f); p.lead = To(p.lead, -.70f, -.42f, -.34f, much); p.rear = To(p.rear, -.70f, -.42f, .34f, much); p.leadElbow = To(p.leadElbow, -.8f, .3f, -.5f, much); p.rearElbow = To(p.rearElbow, -.8f, .3f, .5f, much); p.staff = Aim_(p.staff, -.92f, -.08f, .38f, much); } }          // head first, both blades swept back
+        else if (Armed) { Leans(5, 5, -.065f - bob * .5f); p.lead = To(p.lead, .62f, -.26f, -.30f, much); p.staff = Aim_(p.staff, .45f, .28f, .85f, much); p.rear = To(p.rear, .05f, -.35f, .30f, .8f * much); }          // Mor stalks, the bow held out low and flat before her
+        else if (job == Job.Warrior)          // a brawler's charge: bent forward, fists pumping from hip to chin
+        {
+            Leans(4, 6, -.030f + bob * .4f);
+            p.lead.x += (p.lead.x - .1f) * .7f * much; p.rear.x += (p.rear.x - .1f) * .7f * much; p.lead.y += Mathf.Max(0, p.lead.x) * .50f * much; p.rear.y += Mathf.Max(0, p.rear.x) * .50f * much;
+            p.lead.z -= .12f * much; p.rear.z += .12f * much; p.twist += 8 * swing * much;
+        }
         return p;
     }
 }
