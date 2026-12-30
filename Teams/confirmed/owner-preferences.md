@@ -21,6 +21,7 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 ## Art
 
+- **The owner makes the hero cards and the T-pose sheets themselves** (owner, 30 December 2026: "From now on i will take over art card design and t pos handout. Ur job is run comfyui amize xl for skill card art"). The team paints only the skill art, locally in ComfyUI with Animagine XL. This stands over older notes that give cards or body sheets to the Design lead.
 - Cards are 5:7, drawn like Lielle's card: the same line and shading, proportions and level of detail, the head on exactly the same mark, a simple ground in the hero's theme colour.
 - Draw with the local model first and refine with Nano Banana (3 where it can, else 2.1). Use it whenever possible.
 - Skill icons are painted like the cards: never like a child's drawing, no bodies, no feet, no big faces; a hand is fine.
