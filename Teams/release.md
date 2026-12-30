@@ -1,5 +1,17 @@
 # Release lead
 
+## 1.37 is out (31 December, build 43): start here
+
+- **Out:** built from `ce9bab5`, version commit `17a9b8d`, APK 220 MB, Windows 249 MB, small updates from 1.36 13.6 MB, from 1.35 16.6 MB, from 1.34 19.1 MB; `three.sh update` answers 1.37.
+- **In:** `034092e9` (main menu, mail, shade setting, Windows settings and DLSS, back button), `702e9e45` (runs), `a9766936` (mini bosses), `9f207298` (Lin and Lielle cards, menu art), `cb272a79` (words), and of `claude/fight-lielle-dash` only `c32c576b` (the ultimate).
+- **Left out:** `5a8f445b` and `998dc5ea` on `fight-lielle-dash` (one of each hero in a team, not finished), `claude/model-lin-sheet`.
+- **Added while joining:** the shade setting in `Toon.shader` now works on 1.36's firmer shade; `ENABLE_UPSCALER_FRAMEWORK` for Windows; `.meta` files; the help entry "Attack and defense stacks" has tighter lines (not seen in Unity after the change).
+- **Looked at in Unity:** menu, mail, cards, shade and PC settings (DLSS row on an RTX 3070), a demo fight, Lielle's ultimate, both mini bosses fighting (boss round set to 1 for the film, then undone). Old saves passed; second read of the gift and mail save code.
+- **Patch notes name only the menu, mail and settings.** Runs, new cards, Lielle's ultimate and the mini bosses had no line from the UI writer.
+- **Not checked:** a phone, the Windows self-update, DLSS switched on in a built game.
+- **Main folder:** `git pull --ff-only` may refuse, because the uncommitted `ProjectSettings.asset` there was also changed by this release.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-137/ship.py` from `.claude/worktrees/release-134` (branch `claude/release-lead-137`).
+
 ## 1.36 is out (30 December, build 42): start here
 
 - **Out:** built from `e9e694a`, APK 216 MB, Windows 219 MB, small updates from 1.35 6.6 MB, from 1.34 10.3 MB, from 1.33 27.3 MB; `three.sh update` answers 1.36. On the Drive in `HeroGacha/Latest`.

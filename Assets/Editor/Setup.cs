@@ -180,7 +180,7 @@ public static class Setup
             try
             {
                 Vrm.Of = home; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
-                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); if (Foe.RankOf(kind) != Foe.Watch.None) Held_(go, kind); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
+                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); if (Foe.RankOf(kind) != Foe.Watch.None) Held_(go, kind); if (kind == "highcaptain") go.transform.localScale = Vector3.one * 1.08f; if (kind == "kilnbrute") go.transform.localScale = Vector3.one * 1.32f; var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
                 PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Unquiet " + kind + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log("Unquiet " + kind + " is ready");
             }
             finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
@@ -204,11 +204,19 @@ public static class Setup
         Debug.Log($"Held: {moved} corners in {pieces} pieces can be dropped, {stay} stay on the hand {((far ? pieces > 0 && stay == 0 : pieces is >= 3 and <= 24 && stay == 1) ? "ok" : "WRONG")} {kind}");
     }
 
+    /// <summary>The script symbol that brings Unity's upscaling, and DLSS with it, into the Windows game (Dlss.cs). The phone does not get it.</summary>
+    public static void Upscaling()
+    {
+        var windows = UnityEditor.Build.NamedBuildTarget.Standalone; var has = PlayerSettings.GetScriptingDefineSymbols(windows);
+        if (!has.Contains("ENABLE_UPSCALER_FRAMEWORK")) PlayerSettings.SetScriptingDefineSymbols(windows, has == "" ? "ENABLE_UPSCALER_FRAMEWORK" : has + ";ENABLE_UPSCALER_FRAMEWORK");
+        AssetDatabase.SaveAssets();
+    }
+
     /// <summary>For the command line: builds the fight and a Windows program to try it.</summary>
     public static void BuildAndPack()
     {
         Build();
-        PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 592; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.runInBackground = true;
+        PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 592; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.runInBackground = true; PlayerSettings.resizableWindow = true; Upscaling();
         var r = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Fight.unity" }, "Build/Windows/Fight.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
         Debug.Log("PACK " + r.summary.result + " errors " + r.summary.totalErrors);
         if (Application.isBatchMode) EditorApplication.Exit(r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);

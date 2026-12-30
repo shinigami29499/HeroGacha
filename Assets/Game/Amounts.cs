@@ -73,6 +73,9 @@ public static class Amounts
 
     public static readonly Reward[] Gift = { new(Reward.Of.Coins, 200), new(Reward.Of.Books, 1) };
 
+    /// <summary>For so many days the letter with the daily gift stays in the mail.</summary>
+    public const int GiftStays = 7;
+
     // Missions: how often something has to be done, and what it gives. The last daily one is for taking all the other three.
     public const int MissionRounds = 5, MissionGiants = 1, MissionRaises = 1;
     public static readonly Reward[] ForRounds = { new(Reward.Of.Coins, 200) }, ForGiant = { new(Reward.Of.Books, 1) }, ForRaise = { new(Reward.Of.Coins, 100) }, ForAll = { Recruiting ? new(Reward.Of.Tickets, 1) : new(Reward.Of.Books, 1) }, ForFirstChapter = { Recruiting ? new(Reward.Of.Tickets, 1) : new(Reward.Of.Coins, 200) };

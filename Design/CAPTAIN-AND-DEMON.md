@@ -37,7 +37,7 @@ The name and nature are the Story lead's (`story/BESTIARY.md`): a huge misfired 
 
 - **Body:** 2.0 m, hunched. One great right arm that almost drags, one thin left arm under a slumped shoulder, short thick legs, small head with two blunt horns set low. No weapon.
 - **Light:** orange seams and a glowing mouth of the kiln in the chest. Cinderlings and other demons take the same clay and glow.
-- **Build note:** large flat plates as on the sheet, not the muscles of the concept. No lightning strokes, no teeth detail.
+- **Build note (changed after the first model):** the **concept** gives the shape and the detail: muscle forms and the orange scale plates. The sheet gives only colours and which arm is which; it is too flat to build from. Leave out the lightning strokes beside the figure: they are not part of him.
 - Full size: `D:/AnimeArt/HeroGacha/enemies/brute/`.
 
 Health 7, damage 1.8, no class.
@@ -50,3 +50,29 @@ Health 7, damage 1.8, no class.
 | Skill 2, the heat (once, under half health) | He roars: 4 stacks more attack, 3 less defense, to the end | All seams turn from orange to yellow white, smoke off the shoulders |
 
 What it asks: keep a stun or a shield for the charge, and finish him quickly once he burns.
+
+## In the game (Fight lead, 30 December 2026)
+
+Rules: `Assets/Game/FoeMini.cs`. Health and damage as above. Both are beaten by the usual rules; the captain gets up and runs off like his soldiers.
+
+**Where the player meets them**
+
+| Who | Story fights | Playground |
+| --- | --- | --- |
+| Captain | the last round (5) of chapters 8, 12 and 15 | button "Captain" |
+| Kiln Brute | round 3 of chapters 62 and 64 | button "Kiln Brute" |
+
+**For the UI writer: what each does.** The texts are yours; nothing here is player text. The two button names are stand-ins and yours too. The captain has no name yet (Story lead).
+
+The captain of the silver kingdom:
+- Basic attacks in turn: a sweep that hits every hero in the half circle before him (2.2 m), and a thrust at one hero (2.8 m).
+- Skill "moon sweep", every 9 s: a circle shows for 1.5 s, then everybody within 2.5 m takes 2.5 times a plain enemy's damage and is pushed away. A stun, a push or an ultimate during the 1.5 s stops it.
+- Skill "order", every 14 s: he and every soldier within 6 m get 2 attack stacks for 6 s.
+
+The Kiln Brute:
+- Basic attacks in turn: the great fist on a circle before it (0.9 m), and a backhand that pushes one hero.
+- Skill "charge", every 10 s: its path shows for 1.5 s, then it runs 5 m, hurts whoever is in the path (2.5 times a plain enemy's damage) and throws them aside. A stun or an ultimate during the 1.5 s stops it.
+- Skill "heat", once, under half health: 4 attack stacks more and 3 defense stacks less to the end.
+- It is too heavy to throw, launch or knock down; pushes and pulls move it a little.
+
+**Also needs a text or art from others:** no small picture for either on the screen before a fight (`Resources/Foes/highcaptain`, `kilnbrute`); the brute's seams do not turn yellow white when it burns hotter (VFX); the captain does not turn a full circle in the moon sweep, and the brute's great arm does not drag (Motion).

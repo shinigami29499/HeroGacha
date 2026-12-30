@@ -13,6 +13,8 @@ public struct Defence
     public static readonly Defence Hero = new() { poise = 1.5f, single = 2, steady = 1.2f, rest = 5 };
     /// <summary>A whole chain of one hero is about six normal blows: its last blow goes through if all the others landed.</summary>
     public static readonly Defence Foe = new() { poise = 6, single = 3, steady = 1.5f, rest = 1.5f }, Giant = new() { poise = 14, single = 5, steady = 3, rest = 1.5f };
+    /// <summary>A mini boss: between an enemy and a giant, and it can be stunned out of its skills.</summary>
+    public static readonly Defence Mini_ = new() { poise = 10, single = 4, steady = 2.2f, rest = 1.5f };
     /// <summary>Those who fight from afar give way earlier: a hero at the first full blow, an enemy after about half a chain.</summary>
     public static readonly Defence HeroAfar = new() { poise = .9f, single = .9f, steady = 1.2f, rest = 5 }, FoeAfar = new() { poise = 3.4f, single = 1.7f, steady = 1.5f, rest = 1.5f };
 }
@@ -66,7 +68,7 @@ public partial class Fighter : MonoBehaviour
     protected string current;                         // name of the move that is shown
 
     /// <summary>What a special blow does besides hitting.</summary>
-    public enum Art { None, Wave, Slam, Fist, Bolt, Call, Crush }
+    public enum Art { None, Wave, Slam, Fist, Bolt, Call, Crush, Own }
 
     /// <summary>How one attack is played: seconds before the hit, seconds after it, strength.</summary>
     public struct Strike
@@ -279,7 +281,8 @@ public partial class Fighter : MonoBehaviour
     Quaternion look;                                  // from "looks ahead, upright" to the rotation of the head bone
     float ran, glance;                                // 0..1 running; degrees chest and head may turn to us meanwhile
     float extra;                                      // further degrees towards us, or her back would show
-    float turned, facing, held;                       // degrees towards us; 0..1 face to us; seconds the hit is held
+    float turned, facing;                             // degrees towards us; 0..1 face to us
+    protected float held;                             // seconds the hit is held
     const float FaceTurn = 52;                        // 0 = pure side view, 90 = straight into the camera
     Vector3 nod, nodding; float height, lift;         // head: degrees down, towards us, to the side, and their speed; last height of the hips; metres off the floor
 
@@ -441,6 +444,8 @@ public partial class Fighter : MonoBehaviour
     Pose Carry(Pose run) => RunStyle(Guarded <= 0 ? Boxes ? Bent(run) : Carries(run) : Overlay(run, Poses.ShieldBlocked(run), Guarded, false));
     /// <summary>What is her own in the run, on top of that (Character.cs).</summary>
     protected virtual Pose RunStyle(Pose run) => run;
+    /// <summary>Her own stride, see Runner.</summary>
+    protected virtual (float every, float lift, float wide) Strides => (1, 1, 1);
     /// <summary>Lin runs with a rounded back, bent forward like a boxer on the way in; her arms swing (the line above).</summary>
     static Pose Bent(Pose run) { var p = Pose.Mix(run, run, 0); p.pelvis += 4; p.chest += 6; p.hip.x += .02f; p.lead.x = .1f + (p.lead.x - .1f) * 1.35f; p.rear.x = .1f + (p.rear.x - .1f) * 1.35f; p.hip.y = .84f + (p.hip.y - .84f) * 1.3f; return p; }
     /// <summary>Arms, chest and, standing, the turn of the shoulders of the stance over whatever the body does; legs and hips stay.</summary>
@@ -460,7 +465,7 @@ public partial class Fighter : MonoBehaviour
         var duck = blow == null && Alive && stun <= 0 ? Evading : null;
         if (blow != null) pose = Throw(blow, out _);
         else if (duck != null) pose = duck;
-        else if (Runs) pose = runner.Step(pose, Softly, glance, dt, carry_ ??= Carry);
+        else if (Runs) { runner.Tread = Strides; pose = runner.Step(pose, Softly, glance, dt, carry_ ??= Carry); }
         else if (Alive && flying) { goal = fall > 0 ? Pose.Mix(Poses.Floats, Poses.Lifted, Mathf.SmoothStep(0, 1, fall / 3)) : Pose.Mix(Poses.Floats, Poses.Falls, Mathf.SmoothStep(0, 1, -fall / 3)); speed = 15; }          // thrown up, comes down on the feet
         else if (Alive && stun > 0)
         {
@@ -905,7 +910,7 @@ public partial class Fighter : MonoBehaviour
     protected virtual bool OwnWay => false;
     void Plant()
     {
-        if (loose > 0 || !Alive || Safe || Downed || Airborne || Borne || Unmovable || OwnWay || this is Foe { Giant: true }) return;
+        if (loose > 0 || !Alive || Safe || Downed || Airborne || Borne || Unmovable || OwnWay || this is Foe { Heavyset: true }) return;
         planted = Stays; loose = Stays + Between; if (current == "run" && move == null) Play("idle", .1f);
     }
 
@@ -1194,7 +1199,7 @@ public partial class Fighter : MonoBehaviour
     {
         landed = cut = true;
         if (strike.art == Art.Crush) stretch = -.17f;          // pressed flat by its own weight
-        Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist or Art.Crush) { freeze = strike.freeze; return; }          // hits all around by itself
+        Struck(strike); if (strike.art is Art.Slam or Art.Bolt or Art.Call or Art.Fist or Art.Crush or Art.Own) { freeze = strike.freeze; return; }          // hits all around by itself
         if (move == null) return;                           // the own shot met a barrier at once and threw this one off
         var bone = Limb(move);
         var point = bone ? bone.position : Drawn + Vector3.up + Aim * Reach(strike);

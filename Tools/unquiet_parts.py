@@ -408,6 +408,8 @@ for _k in "LR": SIZE2 |= {f"{_k}_Shoulder": 1.06, f"{_k}_UpperArm": .90, f"{_k}_
 HEAD, TRUNK, LIMB, LEG, FOOT, ARM, PAD, GLOVE, BOARD, SHIELD = .59, .83, .80, .74, .72, .72, .66, .70, .90, 1.00          # how large each part is beside what it was; BOARD: what is carried on the back
 SEAT = .045                                            # how far the helmet sits down, or a gap shows at the neck
 GROWN = set()                                          # the kinds that are built so
+FLAT = set()                                           # the kinds whose plates keep flat faces
+AS_GAME = set()                                        # the kinds whose pictures show them turned round, as the game does (great arm and shoulder on the right side)
 def sizes(kind): return SIZE2 if kind in GROWN else SIZE
 
 def tall(s):

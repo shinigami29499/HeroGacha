@@ -59,7 +59,7 @@ public partial class Hud
         if (screens.TryGetValue(name, out var old)) { screens.Remove(name); Forget(name, ref old); }
         var all = Hall(name, out var root); screens[name] = root; Header(all, name + "back", title, back);
         var way = At(all, PageW - 168, EdgeT, 128, 72); Flat(At(way, 0, 6, 128, 72), new Color(.1f, .1f, .18f, .25f)).Capsule(36).Soft(18); Flat(At(way, 0, 0, 128, 72), Color.white).Capsule(36); MenuSign(At(way, 42, 14, 44, 44), "home", Ink);
-        var finger = places[name + "home"] = At(way, (128 - Finger) / 2, -EdgeT, Finger, Finger); OnTap(Flat(finger, Clear), ToHome);
+        float reach = Finger / Fitting; var finger = places[name + "home"] = At(way, (128 - reach) / 2, -EdgeT, reach, reach); OnTap(Flat(finger, Clear), ToHome);          // the whole board is smaller on narrow glass, the finger is not
         float x = PageW - 168 - 24 - money.Length * 232;
         foreach (var what in money)
         {

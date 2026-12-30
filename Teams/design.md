@@ -1,6 +1,80 @@
 # Design team (lead note)
 
+**Cards judged against the owner's Lin and Lielle (30 December 2026).** Celestia, Nashira and Evamor hold up (Evamor's white sister is very pale, by design). Isveig and Severine fall short: stiff, straight poses and less life; Isveig is also plainer. A local repaint beside Lielle was tried (`Design/cards/waiting/lift-isveig.jpg`, `lift-severine.jpg`, first picture is the current card): **not taken over**, it keeps the stiff pose and changes design (Isveig loses her tail, horn and eye colour change; Severine turns grey and flat). Nothing in the game changed for them. A real lift needs a new pose: Google Flow from the current card, or a card drawn by the owner.
+
+**Lielle's new card is in (30 December 2026)**, cut like Lin's (`make_card.py` beside the owner's files), on a plain blue ground. Her painted skill squares stay. The two owner cards are now the bar. Not seen in Unity. **Next:** grade Lielle's model against `card.webp` and `sheet.webp` when the Model lead reports.
+
+**Lin's new card is in (30 December 2026).** The owner's `card.webp`, not repainted, on a plain deep red ground, head on the same mark as before (`make_card.py` beside the owner's files). The grey crumbs of its removed ground and the star in the corner are cut away. The four skill squares keep their pictures. The expression faces (`face-*.png`) are unchanged. Not seen in Unity. **Next:** grade Lin's model against `card.webp` and `sheet.webp` when the Model lead reports.
+
+**Third grade of the Kiln Brute, `claude/model-captain-2` `0a8aa164`: PASS. Quality 7 of 10, likeness 6 of 10.** The plates have ragged rims with single scales and the teeth sit in the mouth. In the battle camera it reads at once as a hunched demon. Still smoother than the concept on legs and back: does not block. Blender renders only; look once in Unity (`Design/models/kilnbrute-grade.jpg`). With the captain's pass in `43897c00`, both new foes may be merged.
+
+**Second grade, `claude/model-captain-2` `43897c00`: the captain passes, the Kiln Brute fails.** Blender renders only, not Unity. Pictures: `Design/models/highcaptain-grade.jpg`, `kilnbrute-grade.jpg`.
+
+**Captain: PASS. Quality 7 of 10, likeness 7 of 10.** All four faults are fixed. His face stays flatter than a hero's, which suits a mini boss. Look once in Unity.
+
+**Kiln Brute: FAIL, close. Quality 6 of 10, likeness 6 of 10.** Head, chest mass, fist and hunch in the fight stance are fixed; keep them. Left:
+1. The plates on the hump's back, the thigh and the shins are flat patches with straight edges and read as stickers. Ragged outlines that follow the muscle, breaking into single scales at the rim, as on the concept.
+2. The lower teeth are pegs standing on the chin. Seat them inside the mouth behind the lip.
+
+**Main menu art (30 December 2026), `Assets/Art/menu/`, for the Interface lead.** `menu-bg.png` 2592 x 1080: anchor it right and let the left be cut, so the column stays on 16:9; phone fits with about 5% cut. `icon-*.png` 256 px white signs on `icon-ring.png`, gold `icon-ring-chosen.png` for the chosen one. `banner-hero.png` 640 x 240, its right half left empty for words. Not seen in Unity.
+
+**Grade of the captain and Kiln Brute, `claude/model-captain-2` `d9adabd0`: both fail.** Judged in Blender renders only (Model team's pictures, not Unity). Side by side with concept, head and back: `Design/models/highcaptain-grade.jpg`, `kilnbrute-grade.jpg`. A visible flaw blocks the yes. Replaces the two refusals of `4dfb9ba6`.
+
+**Captain: FAIL, close. Quality 7 of 10, likeness to the concept 7 of 10.** He reads as a grown man and a captain, above a soldier and below a hero. Halberd, great shoulder and cape on his left, crescent over the wave: all right, keep. Faults:
+1. Two pairs of eyebrows: a grey pair above a black pair. One pair.
+2. Hair is separate tubes over a flat grey cap, with a skin wedge between them; from above and behind it looks like a comb or claws. Close the mass, fewer and broader swept locks.
+3. Ragged, wavy seams where armour parts cut into each other: bottom of the breastplate, great shoulder, knees. One clean edge each.
+4. A plain white band across both thighs reads as a gap or underwear. Make it armour or dark cloth.
+
+**Kiln Brute: FAIL. Quality 5 of 10, likeness to the concept 5 of 10.** Clearly a demon monster now, with horns, fangs, scales, claws and a great right arm. Faults:
+1. Head: teeth are flat triangles lying over the lips, chin and lip are loose blobs, eyes are thin broken shards, a dark hole sits in the neck beside the jaw. Make one snout with the teeth inside the mouth and two solid glowing eyes.
+2. Scales are equal hexagon coins floating in rows. Make large plates of mixed size that lie on the body, one belly and chest mass as on the concept.
+3. Great arm: a shapeless lump with ring seams. In the game view it hides the legs and reads as a sack or pot. Give it a clear forearm, wrist and knuckled fist.
+4. Stands upright and narrow. Hunch him, much wider shoulders and chest, shorter thicker lower legs.
+5. Painted lines on back, arms and legs are thin black jags that read as cracks or tears. Use soft muscle shade, or orange seams as the design says.
+
 **Now (30 December 2026, Claude Design lead, branch `claude/design-captain`).** The silver mini boss and the demon (Kiln Brute) are drawn: `Design/CAPTAIN-AND-DEMON.md`, pictures in `Design/enemies/`, full size `D:/AnimeArt/HeroGacha/enemies/{captain,brute}/`. Painted on this PC (Animagine); the sheets are drawn by `Design/enemies/*_sheet.py`. Next: the Story lead names the captain; the Model and Fight leads build.
+
+**Lin's face outline (`claude/lin-line` 7d00ef10): accepted.** With it the whole of Lin's new look is a yes: quality 7 of 10, likeness to the card 7 of 10. The tiny tooth low on each jaw side shows only very large and does not block. Seen in Blender only: look once in Unity before it ships.
+
+**Models of the two new foes (`claude/model-captain` 4dfb9ba6): both refused.** Judged against the soldiers and heroes in the game. My brute sheet was too flat and the model followed it; **the concept now wins for the brute's shape and detail.**
+
+**Captain: quality 6 of 10, likeness 6 of 10.** Above a soldier, below a hero. Outline, halberd, one great shoulder and the colours are right. Fix:
+1. Face: painted eyes, brows and mouth at the heroes' level; no open dark mouth blob. Stern.
+2. Crest: a **crescent** moon over the wave (breast and cape). Now a full disc.
+3. Armour: layered plates on the great shoulder, knees and forearms, gold edges on breastplate and tassets. Legs are plain tubes, the waist cloth a flat plank.
+4. Dark gaps at shoulders and elbows closed.
+5. Hair: swept locks with points, not a ribbed cap.
+6. Cape wider, with a clasp and folds; halberd head larger, with gold and a bigger blue stone.
+
+**Kiln Brute: quality 3 of 10, likeness 2 of 10.** Fix:
+1. Rounded muscle forms (chest, shoulders, forearms, thighs), no faceted ball for a torso. Hunched, with a neck and a clear waist.
+2. The orange **scale plates**: shoulder ridge with spikes, chest and belly, one forearm, knees. Large scales, painted shade.
+3. Remove the stray orange rods and zigzag pieces that stick out. Cracks are painted into the skin, not raised bars.
+4. Head: brow, snout, toothed glowing mouth, curved horns. Now a box with three dashes.
+5. The great arm much bigger and longer, reaching near the floor, with a real fist; feet with three orange claws.
+
+**Check both:** `look.jpg` and `brute.jpg` show the great shoulder and great arm on the other side from `lineup.png` and the beside pictures. Right is: captain's great shoulder and cape on **his left**, brute's great arm on **its right**. Make sure the exported model in the game has it so.
+
+**Lin's hair (`claude/lin-hair` 3bf15368): the hair is accepted, the face outline is not yet.** Quality 7 of 10, likeness to the card 7 of 10. The temple locks frame the face; change nothing more in the hair. The one thing that blocks a full yes: small ragged notches in the face outline low on the jaw by both ears (`face.png`), and a broken, speckled outline at the chin and mouth in profile (`side.png`). One smooth line. The temple lock close behind the eye in profile is fine.
+
+**Lin's hair (`claude/lin-hair` 1ca00767): refused, one flaw left that blocks.** Hair quality 6 of 10, likeness to the card 6 of 10. Better than 0fdf39b5: both eyes clear at close range, locks at different heights with single points, profile shows eye and jaw. The far eye hidden at the battle camera is accepted: it is the head's turn, not the hair. Blocks:
+1. The face outline is ragged and stair-stepped from both temples to the jaw, beside the front hair (`face.png`). One smooth line.
+2. With the side locks moved back, the temples are bare and the face reads as a tall square. Bring one thin lock down each temple to the cheek, as on the card, clear of the eyes.
+Not blocking, for later: more volume and curve in the locks, more thin ones.
+
+**Lin, third grade (`claude/lin-look-2` 0fdf39b5): refused, on the hair.** Quality 6 of 10, likeness to the card 7 of 10. Face, forehead shade, mouth and braid are right: leave them. **In the game it is clearly better than the Lin of 1.35** (gold on the chest, dark stockings, firm outline, braid that reads), judged against `work/lin-look/old/pics` since 1.35 has neither the new bones nor the new look; only the face is no better there, because of the first point. Fix:
+1. Battle camera (`new/pics/stand-game.png`): the fringe covers the whole far eye. Both eyes show.
+2. Hair: broad flat strips of one width, hanging from one point, with blunt jagged ends. Make 3 sizes of lock (broad, middle, a few thin), starting at different heights, curving out and back like the card, each ending in one clean point. No small teeth at the ends.
+3. Profile (`side.png`): sweep the side locks behind the cheek, so the eye and jaw line show.
+
+**Lin, second grade (`claude/lin-look-2` 41a2cc4d): not accepted yet, but close.** Quality 6 of 10, likeness to the card 7 of 10. Fixed and to keep: the eyes are clear of shade, the braid is thin and shows the chest and belts, the gold is one ornament, neck and thighs are warm, the hair has locks. Fix, most visible first:
+1. Game view (`new/pics/face-game.png`): the mouth breaks into hatched stripes, and the far eye's line breaks up. One clean mouth line from every angle.
+2. Ragged, stair-stepped outline down both cheeks and jaw (`face.png`): white and dark teeth where the face meets the side hair. One smooth line.
+3. Hair from the side and above (`side.png`, `face-game.png`): a smooth cap cut into equal flat slabs that all start at one point, with the face hidden in profile. Lift the crown a little, start the locks at different heights, sweep the side locks back behind the cheek so the profile shows the eye, and make the tips rounder and uneven.
+4. Forehead shade: the three long spikes become shorter and blunter.
+5. Move the braid over her left shoulder, as on the card. The card wins over the painted target.
+Seen in Blender only; look again in Unity before it ships.
 
 **Lin's new look (`claude/lin-look` 20f03b07, picture `D:/AnimeArt/HeroGacha/work/lin-look/lin-before-after-target.jpg`): not accepted.** Quality 4 of 10, likeness to the card 6 of 10. Better than before: the dark outline, narrower eyes, parted forehead, highlight band in the hair, ears no longer stick out. Keep those. Fix, most visible first:
 1. Forehead shade: the pale pink zigzag blotches go. One shade only, a soft-toned but hard-edged band that follows the hairline, at most a fifth of the forehead, a few large clean points, warm skin shade and not pink.

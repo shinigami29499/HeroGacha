@@ -95,10 +95,10 @@ public partial class Hud
         Word(At(p, 310, 132, 550, 160), Said(key + ".text"), 30, Lead, TextAnchor.UpperLeft, false, false, true);
         Word(At(p, 20, 292, 650, 40), Said("where"), 28, Ink, thick: true, dark: false);
         // Where it comes from, as Amounts has it.
-        string[] from = mine ? new[] { "recruit" } : kind switch { Reward.Of.Coins => new[] { "story", "missions", "mail", "gift" }, Reward.Of.Gems => new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" } };
+        string[] from = mine ? new[] { "recruit" } : kind switch { Reward.Of.Coins => new[] { "story", "missions", "mail" }, Reward.Of.Gems => new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" } };
         for (int i = 0; i < from.Length; i++)
         {
-            string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "shop" : way; float y = 344 + i * (Finger + 1);
+            string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "mail" : way; float y = 344 + i * (Finger + 1);
             Flat(At(p, 0, y + 6, side, Finger - 12), A(Ink, .06f)).Round(16); Word(At(p, 20, y, 480, Finger), Said("where." + way), 34, Ink, thick: true, dark: false);
             Press(p, side - 236, y + (Finger - 90) / 2, 216, 90, "itemgo" + i, Said("go"), Kind_.Ink, () => Go(page), size: 36);          // drawn inside its row; the finger still has all it needs
         }
@@ -112,17 +112,8 @@ public partial class Hud
     void ShopPage()
     {
         bool fresh = open != "shop";
-        // Without recruiting there is nothing to buy: the page is the daily gift alone.
-        var all = Ledger("shop", Said(Drawing ? "shop" : "shop.gift"), () => Open(Back_("shop")), Reward.Of.Coins, Drawing ? Reward.Of.Gems : Reward.Of.Books); Deck(screens["shop"], "Places/home");
-        const float h = 950, gap = 24; IReadOnlyList<Good> goods = Drawing ? Progress.Shop : Array.Empty<Good>(); float w = Mathf.Min(900, (Broad - 80 - 2 * gap) / 3), x = Broad / 2 - ((goods.Count + 1) * w + goods.Count * gap) / 2; int column = 0;
-        // The free daily gift first.
-        bool ready = Progress.GiftReady; var gift = Column("shop.gift", new Color(.62f, .28f, .10f), "Places/home", 0);
-        Flat(At(gift, w / 2 - 130, 120, 260, 260), A(Gold, ready ? .35f : .12f)).Capsule(130).Soft(90);
-        if (Resources.Load<Texture>("Items/gift") is { } painted) Draw(At(gift, w / 2 - 120, 130, 240, 240), painted, new Rect(0, 0, 1, 1), Color.white); else MenuSign(At(gift, w / 2 - 110, 140, 220, 220), "star", ready ? Gold : Dim);
-        int count = Progress.Gift.Count; float each = Mathf.Min(320, (w - 30) / Mathf.Max(1, count));
-        for (int i = 0; i < count; i++) { var g = Progress.Gift[i]; var it = Item_(gift, w / 2 + (i - count / 2f) * each, 420, each, g.what, g.amount, "+", null, null, White); if (!ready) Faded(it); }
-        Orange(gift, (w - SmallW) / 2, 820, false, "shopgift", Said(ready ? "shop.free" : "shop.taken"), () => { if (Progress.TakeGift()) { Sound.Play(Cue.Reward); Open("shop"); } }, can: ready);
-        if (ready) Waits_(gift, (w + SmallW) / 2 - 16, 804);
+        var all = Ledger("shop", Said("shop"), () => Open(Back_("shop")), Reward.Of.Coins, Drawing ? Reward.Of.Gems : Reward.Of.Books); Deck(screens["shop"], "Places/home");
+        const float h = 950, gap = 24; IReadOnlyList<Good> goods = Drawing ? Progress.Shop : Array.Empty<Good>(); float w = Mathf.Min(900, (Broad - 80 - 2 * gap) / 3), x = Broad / 2 - (goods.Count * w + (goods.Count - 1) * gap) / 2; int column = 0;
         foreach (var good in goods)
         {
             var g = good.gives[0]; var one_ = Column("shop." + good.id, Color.Lerp(RareTone(Worths[(int)g.what]), Pit, .35f), "Places/court", column * .5f);

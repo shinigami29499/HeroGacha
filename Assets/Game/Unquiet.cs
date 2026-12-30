@@ -28,8 +28,8 @@ public partial class Foe
     static readonly bool ShieldLeft = false;
     Pose Armed(Pose p) => Right == ShieldLeft ? p : Crossed(p);
 
-    protected override Pose Resting => Soldier ? Drawn_(false) : kind switch { "shield" => Armed(Bearer.up), "giant" or "eldest" => Huge.up, "eater" => Eater_.up, _ => base.Resting };
-    protected override Pose Sunken => Soldier ? Drawn_(true) : kind switch { "shield" => Armed(Bearer.low), "giant" or "eldest" => Huge.low, "eater" => Eater_.low, _ => base.Sunken };
+    protected override Pose Resting => Soldier ? Drawn_(false) : kind switch { "shield" => Armed(Bearer.up), "giant" or "eldest" or "kilnbrute" => Huge.up, "eater" => Eater_.up, _ => base.Resting };
+    protected override Pose Sunken => Soldier ? Drawn_(true) : kind switch { "shield" => Armed(Bearer.low), "giant" or "eldest" or "kilnbrute" => Huge.low, "eater" => Eater_.low, _ => base.Sunken };
     protected override Pose Winning => Poses.Gloat(kind, Resting, Time.time + home, gloat_); readonly Pose gloat_ = new();
     protected override Vector3 Glad => kind switch { "fighter" or "giant" => new(-22, 60, 0), "eater" => new(16, 50, 8), "caster" => new(-14, 66, 6), _ => new(-6, 66, 2) };
     protected override Pose Shelter => kind == "shield" || RankOf(kind) == Watch.Guard ? Armed(Poses.ShieldBlock) : base.Shelter;

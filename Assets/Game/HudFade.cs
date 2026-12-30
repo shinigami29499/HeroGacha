@@ -12,7 +12,7 @@ public partial class Hud
     static readonly string[] Order = { "home", "chapters", "chapter", "ready", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "heroes", "hero", "skill", "card", "raise", "help", "play", "end", "scene", "result", "title" };          // from the lowest to the highest
 
     /// <summary>One page on its way. share: 0 away, 1 fully there. going: it was made anew, this is the old one that only fades away.</summary>
-    class Leaf { public int rank; public RectTransform root; public CanvasGroup group; public float share; public bool going; }
+    class Leaf { public int rank; public RectTransform root; public CanvasGroup group; public float share; public bool going, onDark; }          // onDark: a page on paper that comes over the dark pause menu or leaves it
     readonly List<Leaf> leaves = new();              // from the lowest to the highest
     readonly List<Slab> grounds = new(); string open = "";
 
@@ -24,6 +24,9 @@ public partial class Hud
     /// <summary>1: from this page one goes further in, -1: back, 0: the same page.</summary>
     public static int Way(string from, string to) => Math.Sign(Array.IndexOf(Order, to) - Array.IndexOf(Order, from));
 
+    /// <summary>The same for a page on paper over the dark pause menu, where the curve above jumped by 11 to 14 (menu to heroes, news and help, and help back to the menu): slower at both ends, fitted to the brightness of every picture of those four fades, at most about 7.6 of 255.</summary>
+    static float SeenOnDark(float share) => 1 - Mathf.Pow(1 - Mathf.Pow(Mathf.Clamp01(share), 2.4f), .7f);
+    static float Seen(Leaf l) => l.onDark ? SeenOnDark(l.share) : Seen(l.share);
     bool Mine(Leaf l) => !l.going && open != "" && Order[l.rank] == open;
     RectTransform Root(string name) => name switch { "title" => title, "home" => home, "chapters" => chapterList, "chapter" => chapterPage, "pause" => menu, "settings" => settings, "legend" => legend, "news" => news, "heroes" => gallery, "hero" => book, "help" => help, "play" => play, "end" => end, _ => screens.TryGetValue(name, out var made) ? made : null };
 
@@ -35,18 +38,20 @@ public partial class Hud
     /// <summary>From now on this page is the open one. It has been made already.</summary>
     void Show(string what)
     {
-        bool other = open != what; open = what; bool made = false;
+        string was = open; bool other = was != what, made = false; open = what;
         for (int i = 0; i < Order.Length; i++)
         {
             var root = Root(Order[i]); if (!root || leaves.Exists(l => l.root == root)) continue; made = true;
             int at = leaves.FindIndex(l => l.rank >= i); var leaf = new Leaf { rank = i, root = root, group = root.gameObject.AddComponent<CanvasGroup>() }; root.gameObject.SetActive(false); leaves.Insert(at < 0 ? leaves.Count : at, leaf);          // below the old one of the same page
         }
         if (made) foreach (var l in leaves) l.root.SetAsLastSibling();
+        // The curve is chosen only for a page that is all there or not there at all, so that one turned back halfway does not jump.
+        if (other) foreach (var l in leaves) if ((l.share <= 0 || l.share >= 1) && Order[l.rank] != "pause") l.onDark = (Mine(l) ? was : what) == "pause" && grounds.Exists(g => g && g.transform.IsChildOf(l.root));
         bool covered = false;
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; bool mine = Mine(l); l.group.blocksRaycasts = mine;
-            if (mine) { if (other && !covered && l.share <= 0 && what is not ("play" or "scene" or "title" or "card")) Arrive(l.root); if (covered) l.share = 1; l.group.alpha = Seen(l.share); l.root.gameObject.SetActive(true); }          // under a page that covers everything it may be there at once
+            if (mine) { if (other && !covered && l.share <= 0 && what is not ("play" or "scene" or "title" or "card")) Arrive(l.root); if (covered) l.share = 1; l.group.alpha = Seen(l); l.root.gameObject.SetActive(true); }          // under a page that covers everything it may be there at once
             covered |= l.share >= 1 && Order[l.rank] != "play";          // the playground hides nothing
         }
         Hold(what); Bare(Covering);          // a way back to the fight: the camera has all back before the next picture
@@ -69,12 +74,12 @@ public partial class Hud
     void LateUpdate()
     {
         if (mist > 0) { mist = Mathf.MoveTowards(mist, 0, Tick / Turning); Thin(); if (mist <= 0 && stale) { stale = false; Change(); } }
-        Slides(); Climbs(); Grows(); DrawMoves(); Speak(); Roll(); Loops(); bool covered = false; float step = Tick / (Soft * (open == "hero" ? 1.3f : open is "help" or "news" ? 1.15f : 1)); int now = Array.IndexOf(Order, open);
+        Resized(); Slides(); Climbs(); Grows(); DrawMoves(); Speak(); Roll(); Loops(); bool covered = false; float step = Tick / (Soft * (open == "hero" ? 1.3f : open is "help" or "news" ? 1.15f : 1)); int now = Array.IndexOf(Order, open);
         for (int i = leaves.Count - 1; i >= 0; i--)
         {
             var l = leaves[i]; if (l.share <= 0 && !Mine(l)) { if (l.root.gameObject.activeSelf || l.going) Away(l); continue; }
             if (Mine(l)) { l.share = Mathf.MoveTowards(l.share, 1, step); covered = l.share >= 1 && Order[l.rank] != "play"; } else if (covered) l.share = 0; else if (l.going || l.rank > now) l.share = Mathf.MoveTowards(l.share, 0, step);          // one further down waits until it is covered
-            if (l.share <= 0) Away(l); else if (l.group.alpha != Seen(l.share)) l.group.alpha = Seen(l.share);
+            if (l.share <= 0) Away(l); else if (l.group.alpha != Seen(l)) l.group.alpha = Seen(l);
         }
         var hud = fight.parent.gameObject; bool see = open == "" || !covered && open != "play"; if (hud.activeSelf != see) hud.SetActive(see);          // no blocks of the team in the playground
         Rest();

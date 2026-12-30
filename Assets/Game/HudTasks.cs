@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -50,37 +52,58 @@ public partial class Hud
 
     // ---------------------------------------------------------------- mail
 
-    int letter, shownLetter;          // the one that is chosen, and the one shown last
+    string letter, shownLetter; float mailPushed;          // the chosen one and the one shown last, and how far the list is pushed
 
+    /// <summary>What is left of the time of a letter, as words.</summary>
+    static string Left(Letter l)
+    {
+        var left = l.Ends - (Progress.Clock?.Invoke() ?? DateTime.Now); if (left.TotalDays > Amounts.GiftStays) left = TimeSpan.FromDays(Amounts.GiftStays);          // the clock was set back
+        return left.TotalDays >= 1 ? Said("mail.left.days", left.Days, left.Hours) : left.TotalHours >= 1 ? Said("mail.left.hours", left.Hours) : Said("mail.left.soon");
+    }
+
+    /// <summary>The list of letters at the left, the open one at the right (the owner's sample, 30 December 2026).</summary>
     void MailPage()
     {
-        bool fresh = open != "mail";
-        var all = Ledger("mail", Said("mail"), () => Open(Back_("mail"))); var list = Progress.Mail; Deck(screens["mail"], Court);
+        bool fresh = open != "mail"; if (fresh) { letter = null; mailPushed = 0; } else if (places.TryGetValue("maillist", out var was) && was && was.TryGetComponent(out ScrollRect before)) mailPushed = before.content.anchoredPosition.y;
+        var all = Ledger("mail", Said("mail"), () => Open(Back_("mail"))); Deck(screens["mail"], Court);
+        var list = new List<Letter>(Progress.Mail);
+        // How many there are, beside the way home.
+        string many = Said("mail.count", list.Count); var frame = (RectTransform)all.parent; float cw = Wide(many, 34) + 116;
+        var pill = At(frame, PageW - 168 - 24 - cw, EdgeT, cw, 72); Flat(At(pill, 0, 0, cw, 72), Color.white).Capsule(36); MenuSign(At(pill, 28, 14, 44, 44), "mail", Ink); Word(At(pill, 86, 0, cw - 86, 72), many, 34, Ink, thick: true, dark: false);
         if (list.Count == 0) { MenuSign(At(all, Broad / 2 - 110, 270, 220, 220), "mail", A(White, .35f)); Word(At(all, 0, 520, Broad, 80), Said("mail.empty"), 48, White, TextAnchor.MiddleCenter, true); return; }
-        letter = Mathf.Clamp(letter, 0, list.Count - 1); bool turned = fresh || letter != shownLetter; shownLetter = letter;
-        const int Slots = 5; const float Step = 207, High = 193;
-        for (int i = 0; i < Slots; i++)
+        var m = list.Find(x => x.id == letter) ?? list[0]; letter = m.id; bool turned = fresh || letter != shownLetter; shownLetter = letter; Progress.Open_(m);
+
+        // The list: what it brings in a frame, the title, the sender, the time left.
+        const float ListW = 700, High = 186, Step = 200, Seen = 850; float whole = list.Count * Step;
+        var view = At(all, 30, 40, ListW + 20, Seen); Flat(view, Clear).raycastTarget = true; places["maillist"] = view; view.gameObject.AddComponent<RectMask2D>().softness = new Vector2Int(0, 24);
+        var rows = At(view, 0, 0, ListW + 20, Mathf.Max(whole, Seen));
+        if (whole > Seen) { var push = view.gameObject.AddComponent<ScrollRect>(); push.content = rows; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; rows.anchoredPosition = new Vector2(0, Mathf.Clamp(mailPushed, 0, whole - Seen)); }
+        for (int i = 0; i < list.Count; i++)
         {
-            var r = At(all, 40, 40 + i * Step, 640, High);
-            if (i >= list.Count) { Flat(At(r, 0, 0, 640, High), A(Color.white, .05f)).Round(20); Flat(At(r, 0, 0, 640, High), A(Color.white, .16f)).Round(20).Line(2); MenuSign(At(r, 292, (High - 56) / 2, 56, 56), "mail", A(White, .16f)); continue; }          // room for the next letter
-            int n = i; var l = list[i]; bool on = i == letter; places["letter" + i] = r; if (fresh) Come(r, new Vector2(0, -Rise), .05f * i);
-            Framed(r, 640, High, on ? .98f : .84f); if (on) Flat(At(r, 0, 30, 9, High - 60), Fire);          // each letter on its own plate
-            // The chosen one: in a warm light and larger.
-            if (on) Flat(At(r, 34, 58, 76, 76), A(Fire, .4f)).Capsule(38).Soft(44);
-            float s = on ? 76 : 56; MenuSign(At(r, 72 - s / 2, High / 2 - s / 2, s, s), l.taken ? "check" : "mail", l.taken ? Lead : Fire);
-            string title = Said($"mail.{l.id}.title"); float big = on ? 42 : 36; Word(At(r, 136, 46, 470, 56), title, (int)Mathf.Min(big, big * 470 / Wide(title, big)), l.taken ? Lead : Ink, thick: true, dark: false); Word(At(r, 136, 108, 470, 40), Said($"mail.{l.id}.from"), 28, Lead, dark: false);
-            if (!l.taken) Waits_(r, -10, -8);
-            OnTap(Flat(At(r, 0, 0, 640, High), Clear), () => { letter = n; Open("mail"); });
+            var l = list[i]; bool on = l.id == letter; var r = At(rows, 10, 6 + i * Step, ListW, High); places["letter" + i] = r; if (fresh && i < 6) Come(r, new Vector2(0, -Rise), .05f * i);
+            Flat(At(r, 0, 0, ListW, High), A(Color.white, l.taken ? .8f : .97f)).Round(18); if (on) Flat(At(r, 0, 0, ListW, High), Fire).Round(18).Line(6);
+            var icon = At(r, 18, 18, 150, 150); Flat(icon, A(Ink, .9f)).Round(16); var gifts_ = Given(l.reward); if (gifts_.Count > 0) Worth(icon, 33, 33, 84, gifts_[0].what); else MenuSign(At(icon, 33, 33, 84, 84), "mail", White);
+            if (l.taken) { Flat(At(icon, 0, 0, 150, 150), A(Night, .6f)).Round(16); MenuSign(At(icon, 45, 45, 60, 60), "check", White); }
+            string title = Said($"mail.{l.kind}.title"); Word(At(r, 188, 22, ListW - 208, 56), title, (int)Mathf.Min(40, 40 * (ListW - 208) / Wide(title, 40)), l.taken ? Lead : Ink, thick: true, dark: false);
+            Flat(At(r, 188, 94, ListW - 208, 2), A(Hair, .7f)); string time = l.day == 0 ? "" : Left(l); float tw = time == "" ? 0 : Wide(time, 30) + 8;
+            string from = Said($"mail.{l.kind}.from"); float room = ListW - 220 - tw; Word(At(r, 188, 112, room, 44), from, (int)Mathf.Min(30, 30 * room / Wide(from, 30)), Lead, dark: false); if (time != "") Word(At(r, ListW - 20 - tw, 112, tw, 44), time, 30, Lead, TextAnchor.MiddleRight, dark: false);
+            if (!l.read) Waits_(r, -8, -6);
+            OnTap(Flat(At(r, 0, 0, ListW, High), Clear), () => { letter = l.id; Open("mail"); });
         }
+        bool due = list.Exists(x => !x.taken), old = list.Exists(x => x.taken);
+        Orange(all, 40, 940, false, "mailall", Said("mail.claimall"), () => { if (Progress.TakeAll()) { Sound.Play(Cue.Reward); Open("mail"); } }, "check", can: due);
+        Press(all, 40 + SmallW + 24, 940, ListW - SmallW - 24, SmallH, "maildelete", Said("mail.delete"), Kind_.White, () => { if (Progress.DeleteRead()) { letter = null; Open("mail"); } }, old, 32);
+
         // The open letter: a painted head with its name, the words, and what it brings.
-        var m = list[letter]; float W = Broad - 770, H = 1024; var p = At(all, 720, 40, W, H); if (turned) Slide(p, 50); Framed(p, W, H, .97f);
+        float W = Broad - 810, H = 1024; var p = At(all, 770, 40, W, H); if (turned) Slide(p, 50); Framed(p, W, H, .97f);
         View(At(p, 14, 14, W - 28, 330), "Places/village", new Color(.66f, .64f, .70f)).Round(18); Flat(At(p, 14, 124, W - 28, 220), A(Pit, 0)).Foot(A(Pit, .92f)).Ramp(0, .8f).Round(18).free = true;
-        string head = Said($"mail.{m.id}.title"); Word(At(p, 56, 196, W - 112, 76), head, (int)Mathf.Min(60, 60 * (W - 120) / Wide(head, 60)), White, thick: true); Word(At(p, 56, 278, 1040, 40), Said($"mail.{m.id}.from"), 30, Pale);
-        Word(At(p, 56, 378, Mathf.Min(1300, W - 112), 210), Said($"mail.{m.id}.text"), 36, Ink, TextAnchor.UpperLeft, false, false, true); Flat(At(p, 40, 606, W - 80, 1.5f), A(Hair, .7f));
+        string name = Said($"mail.{m.kind}.title"); Word(At(p, 56, 196, W - 112, 76), name, (int)Mathf.Min(60, 60 * (W - 120) / Wide(name, 60)), White, thick: true); Word(At(p, 56, 278, W - 480, 40), Said($"mail.{m.kind}.from"), 30, Pale);
+        if (m.day != 0) Word(At(p, W - 456, 278, 400, 40), m.Sent.ToString("d MMM yyyy", CultureInfo.InvariantCulture), 30, Pale, TextAnchor.MiddleRight);
+        Word(At(p, 56, 378, Mathf.Min(1300, W - 112), 210), Said($"mail.{m.kind}.text"), 36, Ink, TextAnchor.UpperLeft, false, false, true); Flat(At(p, 40, 606, W - 80, 1.5f), A(Hair, .7f));
         List<Reward> gifts = Given(m.reward); for (int i = 0; i < gifts.Count; i++)
         {
             var got = gifts[i]; var cell = At(p, 40 + i * 260, 636, 240, 280); Flat(At(cell, 0, 0, 240, 280), A(Ink, .07f)).Round(18); Marks(cell, 240, 280, A(RareTone(Worths[(int)got.what]), .9f));
-            var it = Item_(cell, 10, 30, 220, got.what, got.amount); if (m.taken) Faded(it); else if (fresh || turned) Come(it, new Vector2(0, -Rise), .1f + .06f * i);
+            var it = Item_(cell, 10, 30, 220, got.what, got.amount); if (m.taken) Faded(it); else if (turned) Come(it, new Vector2(0, -Rise), .1f + .06f * i);
         }
         if (m.taken) { MenuSign(At(p, W - 390, H - 108, 52, 52), "check", Lead); Word(At(p, W - 322, H - 114, 280, 64), Said("claimed"), 38, Lead, dark: false); }
         else Orange(p, W - 40 - MainW, H - 40 - MainH, true, "mailclaim", Said("claim"), () => { if (Progress.Take(m)) { Sound.Play(Cue.Reward); Open("mail"); } });

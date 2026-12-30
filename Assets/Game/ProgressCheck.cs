@@ -13,7 +13,7 @@ public static class ProgressCheck
     public static int Run(string folder, Action<string> say)
     {
         root = folder; log = say; wrong = 0;
-        try { New(); Everybody(); Keys(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); Teams_(); }
+        try { New(); Everybody(); Keys(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Letters_(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); Teams_(); }
         catch (Exception e) { Ok("the check ran to its end: " + e, false); }
         Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
         log(wrong == 0 ? "progress: all ok" : $"progress: {wrong} WRONG"); return wrong;
@@ -40,7 +40,7 @@ public static class ProgressCheck
     static string Purse() => $"{Progress.Coins}/{Progress.Gems}/{Progress.Tickets}/{Progress.Books}";
     static Mission M(string id) => Progress.Missions.First(m => m.id == id);
     static Good G(string id) => Progress.Shop.First(g => g.id == id);
-    static Letter Welcome => Progress.Mail[0];
+    static Letter Welcome { get { foreach (var l in Progress.Mail) if (l.id == "welcome") return l; return null; } }
 
     static void New()
     {
@@ -329,6 +329,23 @@ public static class ProgressCheck
         now = Day(29, 23); Again(); Ok("nor later that day", !Progress.GiftReady);
         now = Day(30, 4); Again(); Ok("but no longer than one day: the next one is a new day", Progress.GiftReady && M("daily_rounds").have == 0 && Progress.TakeGift() && !Progress.GiftReady);
         now = Day(31, 4); Ok("and from then on as usual", Progress.GiftReady);
+    }
+
+    /// <summary>The gift by mail: an old save, claiming once, claim all, delete, and letters that run out.</summary>
+    static void Letters_()
+    {
+        Start("letters"); now = new DateTime(2026, 12, 10, 12, 0, 0); int number = (int)(now.AddHours(-Amounts.DayStarts).Ticks / TimeSpan.TicksPerDay);
+        Put(Saved(more: $",\"mail\":[\"welcome\"],\"day\":{{\"number\":{number},\"gift\":true}}"));
+        Ok("a save from before that claimed today's gift gets no letter for it", Progress.Mail.Count == 1 && Welcome.taken && !Progress.TakeGift() && !Progress.TakeAll() && Purse() == "1000/100/3/5");
+        Start("letters-old"); Put(Saved(more: $",\"day\":{{\"number\":{number},\"gift\":false}}"));
+        Ok("one that had not claimed it gets the letter, once", Progress.Mail.Count == 2 && Progress.Mail.Count == 2 && Progress.GiftReady);
+        now = now.AddDays(1); Ok("a gift not claimed is still there the next day, beside the new one", Progress.Mail.Count == 3);
+        Ok("delete removes nothing that is not claimed", !Progress.DeleteRead() && Progress.Mail.Count == 3);
+        var old = Progress.Mail[1]; Ok("claim all takes every letter, once", Progress.TakeAll() && !Progress.TakeAll() && !Progress.Take(old) && Purse() == "1900/100/6/7");
+        Ok("delete removes the claimed ones", Progress.DeleteRead() && Progress.Mail.Count == 0 && !Progress.Take(old)); Again();
+        Ok("and they stay away after a new start, with nothing to claim again", Progress.Mail.Count == 0 && !Progress.GiftReady && Purse() == "1900/100/6/7");
+        now = now.AddDays(1); var first = Progress.Mail[0].id; now = now.AddDays(Amounts.GiftStays - 1); bool held = Progress.Mail.Any(l => l.id == first); now = now.AddDays(1);
+        Ok($"a letter stays {Amounts.GiftStays} days and then is gone", held && !Progress.Mail.Any(l => l.id == first));
     }
 
     /// <summary>The mission gives what it promises, and only once.</summary>

@@ -1,3 +1,11 @@
+# 43 1.37 2026-12-31
+## Screens
+- The main menu has a new look.
+- The daily gift now arrives as a letter in your mail, where it is kept for 7 days.
+- Mail: you can now claim every letter at once, and delete the letters you have claimed.
+- Settings: you can now choose how strong the shade and outline on fighters are.
+- Windows: Settings now offers display mode, resolution and, on NVIDIA RTX graphics cards, DLSS.
+
 # 42 1.36 2026-12-30
 ## Heroes
 - Lin now looks closer to her card, with her braid over her left shoulder and her side hair lying close.

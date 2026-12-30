@@ -43,3 +43,16 @@
 - **Modelling notes** (`.claude/skills/hero-modelling-notes`): short extracts rewritten from `arjun988/blender-skills` on GitHub (MIT, copyright 2026 blender-skills contributors; licence text in `LICENSE.txt` beside them). Notes for our sessions only, nothing of it is in the game.
 - **Screen checks** (`Design/UI-CHECKS.md`): points picked from `Donchitos/Claude-Code-Game-Studios` on GitHub (MIT, copyright (c) 2026 Donchitos) and rewritten in our own words. A working note, nothing of it is in the game.
 - **Sound points** (`Design/sound/PICKED.md`): from `owoevan-dev/sfx-skill` (MIT, copyright (c) 2026 sfx-skill contributors) and the Mimogu `procedural-sfx` skill (licence not found; only general facts and numbers), rewritten in our own words. A working note, nothing of it is in the game.
+- **NVIDIA DLSS** (`nvngx_dlss.dll` and `NVUnityPlugin.dll`, part of Unity 6000.6.7f1, only in the Windows game; nothing downloaded): "NVIDIA RTX SDKs License" with its supplement, both v. March 14, 2024, read at https://github.com/NVIDIA/DLSS/blob/main/LICENSE.txt (Unity's own terms for the files were not read). It asks for: DLSS and the NVIDIA marks named in the game's credits and on splash screen or about box (7.1b), a sample of any use of the marks sent to NVIDIA two weeks ahead (7.2c), notice before a commercial release at https://developer.nvidia.com/sw-notification (supplement 4), terms for players at least as protective as the licence (2c), and no hint that NVIDIA endorses the game (4c). The game has no credits, about box or player terms yet.
+
+## Main menu art (30 December 2026)
+
+`Assets/Art/menu/`: `menu-bg.png` painted on this PC with Animagine XL 4.0 (CreativeML Open RAIL++-M) over our own drawn layout; icons and banner drawn by our own script (`D:/AnimeArt/HeroGacha/work/main-menu/`).
+
+## Lin's card (30 December 2026)
+
+`Assets/Art/lin/card.png` and her `Cards/lin/portrait.png` and `fight.png`: the owner's own card (`D:/AnimeArt/HeroGacha/work/lin-owner-2026-12-30/`), not repainted; cut clean and set on a plain ground by our script there. Replaces the card with the dragon.
+
+## Lielle's card (30 December 2026)
+
+`Assets/Art/lielle/card.png` and her `Cards/lielle/portrait.png` and `fight.png`: the owner's own card (`D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-30/`), not repainted; cut clean and set on a plain ground by our script there.
