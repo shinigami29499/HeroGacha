@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 7.1 · 2026-12-31 · Test only what is complex; a test list and a bug list
+
+- **Before:** checks were picked by what a change touches, and old behaviour was looked at again.
+- **After:** no test for easy cases or for what already worked; tests only for complex work, listed in `Teams/test-list.md`; bugs found after a release go into `Teams/bugs.md`.
+- **Why:** the owner: "don't test easy case. don't test for degrade. keep test only for complex stuff".
+- **Read:** `Teams/rules/testing.md`, "Test only what is complex".
+- **On the next request:** a release lead reads it before testing.
+- **Ask first:** nothing.
+
 ### 7.0 · 2026-12-30 · A release ends its leads
 
 A major number: leads are no longer kept into the next release.
