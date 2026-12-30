@@ -1,5 +1,11 @@
 # Model team
 
+## 31 December 2026: Tansy's dress when she walks. Branch `claude/model-tansy-skirt` (from `main` after 1.39).
+
+- **Done:** both hems 6 cm higher (under .400), the flare a little narrower, boots 4 cm taller so they meet the hem as on the sheet (`make_healer.py`, `healer_parts.py`). Picture: `Design/models/tansy-skirt.jpg`.
+- **Honest result:** a small gain. From the side more boot shows; from the camera of the fight her feet are still mostly under the hem, so the walk still reads weakly. Shortening further would leave the sheet; a bob or longer stride is the Motion lead's to try.
+- **Checked:** Unity batch film of walking; simulator `skirt who=healer`: walk and run ok (2.6 cm), knocked down 12 cm both ways (before: one way). **Not checked:** her casts and falls in Unity, phone frame cost.
+
 ## 31 December 2026 (latest): Lin's front hair and braid. Branch `claude/model-lin-hair` (from `main` after 1.39). Read this first for Lin.
 
 - **Owner:** "front hair, bald head + braid not moving with move".
