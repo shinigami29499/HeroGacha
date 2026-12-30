@@ -26,6 +26,10 @@ The rules below are the common craft of animation and of fighting games as the t
 - `LinLively.cs`: Lin's blows wound up lower and further and carried through; `PosesSkills.cs` her deeper, quicker bounce; `Fighter.cs` her hit poses and run.
 - The pose in which a blow counts is untouched everywhere, so reach and times are as before.
 
+## Each one's own (`Character.cs`)
+
+Told apart at fight size by what moves far: arms and weapons. A small sway is lost. So each hero has one large gesture every few seconds of standing, with stillness or her own rhythm between; a blow drops it before it counts. A runner's lean stays inside `RunCheck.cs`.
+
 ## Next
 
-The other heroes get what Lin got: key poses of their own for wind-up and follow-through (their `*Moves.cs`), not only the common layer. Judge each from a film in Unity first.
+The basic attacks of the other heroes have their own wind-ups and follow-throughs (static constructors in their `*Moves.cs`). Left: a run that differs plainly, and judging all of it from a film in Unity.

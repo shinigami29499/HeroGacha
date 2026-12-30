@@ -73,6 +73,28 @@ public static class EvamorMoves
             null,
             E(H(.04f, .66f), 12, 50, 22, 46, P(.56f, -.50f, -.20f), P(-.1f, -.5f, -.9f), P(.20f, -.97f, -.14f), P(.46f, -.56f, .26f), P(-.4f, -.3f, .9f), P(.20f, -.97f, .14f), .36f, -.36f, 34));
 
+    /// <summary>Eva's own wind-up and follow-through (owner, 30 December 2026): she coils like a dancer, and every cut carries her on round, the blade ending far past where it struck. The hit itself is as before.</summary>
+    static EvamorMoves()
+    {
+        foreach (var b in new[] { Cut, Sweep, Shears, Rise, Fell })
+        {
+            float side = b.hit.twist >= b.coil.twist ? 1 : -1; var c = b.coil; c.twist -= side * 22; c.turn -= side * 12; c.hip.y -= .07f; c.hip.x -= .05f;
+        }
+        { var c = Cut.coil; c.chest = -20; c.rear = P(-.34f, .86f, .36f); c.staff = P(-.90f, .34f, .28f).normalized; c.lead = P(.92f, .06f, -.04f); }
+        { var c = Sweep.coil; c.chest = 20; c.lead = P(-.10f, .06f, .62f); c.staff = P(.30f, -.40f, -.87f).normalized; c.rear = P(-.50f, .36f, .30f); }
+        { var c = Rise.coil; c.hip.y = .60f; c.chest = 30; c.rear = P(-.56f, -.62f, .40f); c.lead = P(.60f, .40f, -.06f); }
+        { var c = Fell.coil; c.chest = -28; c.hip.y = .98f; c.leadHeel = c.rearHeel = 40; }
+        foreach (var b in new[] { Thrust, Stoops, Lifts, Lunges }) { var c = b.coil; c.hip.x -= .06f; c.hip.y -= .04f; c.twist += 10; b.wide = On(b.hit, b.hit.hip + new Vector2(.07f, -.07f), b.hit.chest + 12, -8, p => { }); }
+        Strikes.wide = On(Strikes.hit, H(.24f, .78f), 20, 16, p => { p.lead = P(.96f, .20f, -.10f); });
+        Shot.wide = On(Shot.hit, Shot.hit.hip + new Vector2(-.05f, .02f), -12, -10, p => { p.rear = P(-.82f, .42f, .34f); p.staff = P(.52f, .84f, .10f).normalized; });
+        Cut.wide = On(Cut.hit, H(.17f, .68f), 24, -24, p => { p.rear = P(.30f, -.66f, -.52f); p.staff = P(-.36f, -.56f, -.74f).normalized; p.lead = P(-.66f, -.28f, -.40f); });
+        Sweep.wide = On(Sweep.hit, H(.16f, .80f), 2, 30, p => { p.lead = P(.28f, .22f, -.78f); p.staff = P(-.60f, -.20f, .77f).normalized; p.rear = P(-.72f, -.36f, .40f); });
+        Shears.wide = On(Shears.hit, H(.20f, .72f), 22, 0, p => { p.lead = P(.20f, .16f, -.86f); p.rear = P(.20f, .02f, .86f); p.staff = P(.04f, .20f, .98f).normalized; });
+        Rise.wide = On(Rise.hit, H(.14f, .98f), -20, -18, p => { p.rear = P(.26f, .86f, .14f); p.staff = P(-.46f, .88f, .10f).normalized; p.lead = P(-.50f, -.62f, -.36f); p.rearHeel = 46; });
+        Fell.wide = On(Fell.hit, H(.22f, .54f), 42, 0, p => { p.lead = P(.54f, -.70f, -.38f); p.rear = P(.52f, -.72f, .38f); p.staff = P(.56f, -.82f, .08f).normalized; });
+    }
+    static Pose On(Pose hit, Vector2 hip, float chest, float twist, System.Action<Pose> more) { var q = Pose.Mix(hit, hit, 0); q.hip = hip; q.chest = chest; q.twist += twist; q.turn += twist * .5f; more(q); return q; }
+
     /// <summary>Which of Eva's blows this is. Her chain has five, as every knight's (Hero.Combo and Kicks, both look the same with a sword).</summary>
     public static Blow Eva(in Fighter.Strike s) => s.pose == "behind" ? Pierces : (s.name, s.pose) switch
     {
