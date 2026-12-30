@@ -557,3 +557,7 @@ Shards now add stars to a hero, and each star raises attack and health.
 There is music now, with its own volume, and new sounds. Hero pictures are twice as sharp.
 
 **Evamor 2 in the game** (29 December): playground lines, role line, Twinsoul help card and three help fixes on `claude/words-evamor2-play` 37b28007, on top of `claude/evamor-2` 44fe59b9. Tab names sent: Eva, Mor, Wolf, Angel. Owed: patch lines when the new Evamor ships (the 1.27 lines stay as history), and a check that the class shows as Twinsoul.
+
+## 1.38 (31 December, `claude/words-138`)
+
+Free upgrades texts (`item.coins.text`, `item.books.text`, `item.shards.text`, `hint.level`) and the 1.38 patch notes. They are true only with `claude/fight-free-upgrades`, and go back if `Amounts.FreeUpgrades` is switched off. Skill texts need no change for the smaller areas: their metres come from the rules. The 1.37 notes are left as they were.
