@@ -522,6 +522,7 @@ public partial class Fighter : MonoBehaviour
     {
         if (Fated) b = Poses.Hard(b); float back = b.wide != null ? .52f : .40f, go = b.wide != null ? b.hit.aim > 0 ? .70f : .80f : .72f, u = raised / strike.windup; thrown = 0;          // a critical one is drawn back longer and thrown faster; it lands at the same moment
         if (strike.art == Art.Crush) return Poses.Slam(b, start, Stance, u, landed, held, held < strike.hold ? 0 : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, Mathf.Min(move.length - move.impact, .6f), clock - move.impact) * 1.15f), out thrown);
+        if (b.run != null) return Captured(b, u, out thrown);
         if (!landed)
         {
             if (Leaps && u < Fall + .18f)
@@ -554,6 +555,24 @@ public partial class Fighter : MonoBehaviour
         }
         // Others over their chamber, not straight down.
         return b.way != null && b.part is Blow.Part.LeadFoot or Blow.Part.RearFoot ? let < .45f ? Pose.Mix(out_, b.way, let / .45f) : Pose.Mix(b.way, Stance, (let - .45f) / .55f) : Pose.Mix(out_, Stance, let);
+    }
+
+    /// <summary>A captured blow (LinCapture.cs): quickly into the chamber, a short hang there, thrown within the last pictures; after the hit held, then on along the capture and home.
+    /// A critical one is the same run drawn a little further from the stance.</summary>
+    Pose Captured(Blow b, float u, out float thrown)
+    {
+        float big = Fated ? 1.12f : 1;
+        Pose At(float k) { int i = Mathf.Min((int)k, b.run.Length - 2); var p = Pose.Mix(b.run[i], b.run[i + 1], Mathf.Clamp01(k - i)); return big > 1 ? Pose.Mix(Stance, p, big) : p; }
+        if (!landed)
+        {
+            float w = u < .35f ? .45f * u / .35f : u < .70f ? .45f + .15f * (u - .35f) / .35f : .60f + .40f * Mathf.Pow(Mathf.InverseLerp(.70f, 1, u), 1.3f);
+            float t = Mathf.InverseLerp(.70f, 1, u); thrown = t * t;
+            return Pose.Mix(start, At(b.at * w), Mathf.SmoothStep(0, 1, u / .25f));
+        }
+        float over = 1 + .09f * Mathf.Exp(-held * 11) * Mathf.Cos(held * 30), rest = Mathf.InverseLerp(0, Mathf.Min(move.length - move.impact, .6f), clock - move.impact);
+        float let = held < strike.hold ? 0 : Mathf.SmoothStep(0, 1, rest * 1.15f); thrown = 1 - Mathf.Clamp01(let * 3);
+        var hit = Pose.Mix(b.run[b.at - 1], b.run[b.at], over);
+        return let <= 0 ? hit : let < .7f ? Pose.Mix(hit, At(b.at + (b.run.Length - 1 - b.at) * (let / .7f)), Mathf.SmoothStep(0, 1, let / .2f)) : Pose.Mix(At(b.run.Length - 1), Stance, (let - .7f) / .3f);
     }
 
     Footwork footwork;
