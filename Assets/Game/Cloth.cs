@@ -92,6 +92,7 @@ public partial class Cloth : MonoBehaviour
     }
 
     const float Leaps = 40;                           // degrees her hips turn in one picture when her pose is mirrored in the middle of a turn
+    const float Gives = 1.25f;                          // most a piece of a fine strip may stretch
     const float RobeFallUp = .86f;                     // about 30 degrees from upright
     const float RobeFitIn = .08f, RobeFitOut = .25f;   // seconds
     Transform middle; Quaternion middleWas;           // her hips, and how they stood in the last picture
@@ -190,17 +191,18 @@ public partial class Cloth : MonoBehaviour
     static void Step(Sheet s, float h, Vector3 behind, Vector3 wind, float time)
     {
         float keep = Mathf.Exp((s.heavy ? -3.5f : -5) * h), weight = s.heavy ? 16 : s.weight, gust = wind.magnitude;
+        float fine = (s.rows - 1) / 3f;          // the rules are written for a strip of three pieces; a finer one counts its rows by how far down they are
         for (int i = 0; i < s.now.Length; i++)
         {
             int row = i % s.rows;
             if (row == 0) { s.now[i] = s.last[i] = s.aim[i]; continue; }
-            var speed = (s.now[i] - s.last[i]) * keep;
+            var speed = (s.now[i] - s.last[i]) * keep; float deep = row / fine;
             if (s.open) speed = Vector3.ClampMagnitude(speed, 2.5f * h);          // a leg that pushes the coat away does not fling it up
             s.last[i] = s.now[i];
             // The hem is nearly free, the upper rows keep more of the cut of the dress.
             // The air takes the hem more than the seat, and a wave runs down the cloth while she runs.
-            var pull = Vector3.down * weight + (wind + Vector3.up * (Mathf.Sin(time * 11 - row * 1.6f + i / s.rows * .9f) * gust * .3f)) * (row / (s.rows - 1f));
-            s.now[i] = Vector3.Lerp(s.now[i] + speed + pull * (h * h), s.aim[i], 1 - Mathf.Exp(-s.hold / (row * row) * 2 * h));
+            var pull = Vector3.down * weight + (wind + Vector3.up * (Mathf.Sin(time * 11 - deep * 1.6f + i / s.rows * .9f) * gust * .3f)) * (row / (s.rows - 1f));
+            s.now[i] = Vector3.Lerp(s.now[i] + speed + pull * (h * h), s.aim[i], 1 - Mathf.Exp(-s.hold / (deep * deep) * 2 * h));
         }
         for (int turn = 0; turn < (s.open ? 5 : 3); turn++)
         {
@@ -223,6 +225,8 @@ public partial class Cloth : MonoBehaviour
                 s.now[i] = s.now[i - 1] + d.normalized * s.down[i];
                 // A long coat goes with every step: here the leg has the last word, and the cloth may give a little.
                 if (s.open) foreach (var l in s.limbs) s.now[i] = Outside(s.now[i], l, l.arm ? l.to + behind : s.aim[i]);
+                // Many short pieces would each give a little to the leg and add up to a coat half as long again.
+                if (fine > 1) { var piece = s.now[i] - s.now[i - 1]; if (piece.magnitude > s.down[i] * Gives) s.now[i] = s.now[i - 1] + piece.normalized * (s.down[i] * Gives); }
             }
         }
     }

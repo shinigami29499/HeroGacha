@@ -35,6 +35,9 @@ public partial class Sway : MonoBehaviour
     Cloth robe;                                       // set when she wears a cape: the long hair stays behind it
     Cloth cloak;                                      // the same for the cloak of Cloth.cs; all other rules for her hair are the common ones
 
+    bool fine;                                        // her hair has nearly twice the pieces for the same length (Lin with 390 bones)
+    const float Finer = 1.75f;
+
     static bool Hair(Transform t)
     {
         string n = t.name.ToLowerInvariant();
@@ -46,6 +49,7 @@ public partial class Sway : MonoBehaviour
         var body = GetComponent<Animator>(); fighter = GetComponent<Fighter>();
         hips = body.GetBoneTransform(HumanBodyBones.Hips); head = body.GetBoneTransform(HumanBodyBones.Head);
         chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
+        foreach (var t in GetComponentsInChildren<Transform>()) if (t.name == "Hair_tail_12") fine = true;
         Collect(hips);
         Gather();
         var cloth = GetComponent<Cloth>(); foreach (var t in GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Cloth_Cape_")) { robe = cloth; break; } else if (t.name.StartsWith("Cloth_Cloak_")) { cloak = cloth; break; }
@@ -120,6 +124,8 @@ public partial class Sway : MonoBehaviour
         // Lin's braid: one long thick rope. Loose hair ends in several strands of seven pieces at most.
         s.rope = first.name == "Hair_tail_0" && n >= 8;
         if (s.rope) { s.bend = .45f; s.drag = 6; }
+        // What a strand may bend as a whole stays the same: each of more pieces gives less, and holds its place a little more.
+        if (fine) { s.bend /= Finer; for (int i = 0; i < n; i++) s.hold[i] *= 1.3f; }
         strands.Add(s);
         foreach (var b in beside) Grow(b);
     }

@@ -38,7 +38,10 @@ public partial class Mood
         float angry = At(Part.BrowAngry), sorrow = At(Part.BrowSorrow), lifted = At(Part.BrowUp), glad = At(Part.BrowJoy);
         float a = At(Part.A), i = At(Part.I), o = At(Part.O), smile = At(Part.MouthJoy), snarl = At(Part.MouthAngry), down = At(Part.MouthSorrow);
         float squint = Mathf.Max(At(Part.EyeAngry), At(Part.EyeJoy)), wide = At(Part.EyeWide), breath = Mathf.Sin(Time.time * 2.3f);
-        jaw.bone.localRotation = Quaternion.AngleAxis(4f * a + 2.5f * o + 1f * i, jaw.outward) * jaw.turned;
+        // A face is never quite still: the lips part a little as she breathes, and now and then a brow moves.
+        float t = Time.time + (GetHashCode() & 63), rest = .5f + .5f * breath, stir = Mathf.Pow(Mathf.Max(0, Mathf.Sin(t * .83f) * Mathf.Sin(t * .31f)), 3);
+        jaw.bone.localRotation = Quaternion.AngleAxis(4f * a + 2.5f * o + 1f * i + .7f * rest, jaw.outward) * jaw.turned;
+        lifted += .25f * stir;
         // brows: three pairs from the nose outwards, left and right in turn
         for (int k = 0; k < brows.Length; k++)
         {
