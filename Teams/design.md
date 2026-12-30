@@ -1,5 +1,38 @@
 # Design team (lead note)
 
+**Cards judged against the owner's Lin and Lielle (30 December 2026).** Celestia, Nashira and Evamor hold up (Evamor's white sister is very pale, by design). Isveig and Severine fall short: stiff, straight poses and less life; Isveig is also plainer. A local repaint beside Lielle was tried (`Design/cards/waiting/lift-isveig.jpg`, `lift-severine.jpg`, first picture is the current card): **not taken over**, it keeps the stiff pose and changes design (Isveig loses her tail, horn and eye colour change; Severine turns grey and flat). Nothing in the game changed for them. A real lift needs a new pose: Google Flow from the current card, or a card drawn by the owner.
+
+**Lielle's new card is in (30 December 2026)**, cut like Lin's (`make_card.py` beside the owner's files), on a plain blue ground. Her painted skill squares stay. The two owner cards are now the bar. Not seen in Unity. **Next:** grade Lielle's model against `card.webp` and `sheet.webp` when the Model lead reports.
+
+**Lin's new card is in (30 December 2026).** The owner's `card.webp`, not repainted, on a plain deep red ground, head on the same mark as before (`make_card.py` beside the owner's files). The grey crumbs of its removed ground and the star in the corner are cut away. The four skill squares keep their pictures. The expression faces (`face-*.png`) are unchanged. Not seen in Unity. **Next:** grade Lin's model against `card.webp` and `sheet.webp` when the Model lead reports.
+
+**Third grade of the Kiln Brute, `claude/model-captain-2` `0a8aa164`: PASS. Quality 7 of 10, likeness 6 of 10.** The plates have ragged rims with single scales and the teeth sit in the mouth. In the battle camera it reads at once as a hunched demon. Still smoother than the concept on legs and back: does not block. Blender renders only; look once in Unity (`Design/models/kilnbrute-grade.jpg`). With the captain's pass in `43897c00`, both new foes may be merged.
+
+**Second grade, `claude/model-captain-2` `43897c00`: the captain passes, the Kiln Brute fails.** Blender renders only, not Unity. Pictures: `Design/models/highcaptain-grade.jpg`, `kilnbrute-grade.jpg`.
+
+**Captain: PASS. Quality 7 of 10, likeness 7 of 10.** All four faults are fixed. His face stays flatter than a hero's, which suits a mini boss. Look once in Unity.
+
+**Kiln Brute: FAIL, close. Quality 6 of 10, likeness 6 of 10.** Head, chest mass, fist and hunch in the fight stance are fixed; keep them. Left:
+1. The plates on the hump's back, the thigh and the shins are flat patches with straight edges and read as stickers. Ragged outlines that follow the muscle, breaking into single scales at the rim, as on the concept.
+2. The lower teeth are pegs standing on the chin. Seat them inside the mouth behind the lip.
+
+**Main menu art (30 December 2026), `Assets/Art/menu/`, for the Interface lead.** `menu-bg.png` 2592 x 1080: anchor it right and let the left be cut, so the column stays on 16:9; phone fits with about 5% cut. `icon-*.png` 256 px white signs on `icon-ring.png`, gold `icon-ring-chosen.png` for the chosen one. `banner-hero.png` 640 x 240, its right half left empty for words. Not seen in Unity.
+
+**Grade of the captain and Kiln Brute, `claude/model-captain-2` `d9adabd0`: both fail.** Judged in Blender renders only (Model team's pictures, not Unity). Side by side with concept, head and back: `Design/models/highcaptain-grade.jpg`, `kilnbrute-grade.jpg`. A visible flaw blocks the yes. Replaces the two refusals of `4dfb9ba6`.
+
+**Captain: FAIL, close. Quality 7 of 10, likeness to the concept 7 of 10.** He reads as a grown man and a captain, above a soldier and below a hero. Halberd, great shoulder and cape on his left, crescent over the wave: all right, keep. Faults:
+1. Two pairs of eyebrows: a grey pair above a black pair. One pair.
+2. Hair is separate tubes over a flat grey cap, with a skin wedge between them; from above and behind it looks like a comb or claws. Close the mass, fewer and broader swept locks.
+3. Ragged, wavy seams where armour parts cut into each other: bottom of the breastplate, great shoulder, knees. One clean edge each.
+4. A plain white band across both thighs reads as a gap or underwear. Make it armour or dark cloth.
+
+**Kiln Brute: FAIL. Quality 5 of 10, likeness to the concept 5 of 10.** Clearly a demon monster now, with horns, fangs, scales, claws and a great right arm. Faults:
+1. Head: teeth are flat triangles lying over the lips, chin and lip are loose blobs, eyes are thin broken shards, a dark hole sits in the neck beside the jaw. Make one snout with the teeth inside the mouth and two solid glowing eyes.
+2. Scales are equal hexagon coins floating in rows. Make large plates of mixed size that lie on the body, one belly and chest mass as on the concept.
+3. Great arm: a shapeless lump with ring seams. In the game view it hides the legs and reads as a sack or pot. Give it a clear forearm, wrist and knuckled fist.
+4. Stands upright and narrow. Hunch him, much wider shoulders and chest, shorter thicker lower legs.
+5. Painted lines on back, arms and legs are thin black jags that read as cracks or tears. Use soft muscle shade, or orange seams as the design says.
+
 **Now (30 December 2026, Claude Design lead, branch `claude/design-captain`).** The silver mini boss and the demon (Kiln Brute) are drawn: `Design/CAPTAIN-AND-DEMON.md`, pictures in `Design/enemies/`, full size `D:/AnimeArt/HeroGacha/enemies/{captain,brute}/`. Painted on this PC (Animagine); the sheets are drawn by `Design/enemies/*_sheet.py`. Next: the Story lead names the captain; the Model and Fight leads build.
 
 **Lin's face outline (`claude/lin-line` 7d00ef10): accepted.** With it the whole of Lin's new look is a yes: quality 7 of 10, likeness to the card 7 of 10. The tiny tooth low on each jaw side shows only very large and does not block. Seen in Blender only: look once in Unity before it ships.
