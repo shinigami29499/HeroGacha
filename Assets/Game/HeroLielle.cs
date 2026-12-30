@@ -86,6 +86,7 @@ public partial class Hero
     /// <summary>While one of her two great thrusts winds up she stays at whoever it is meant for, so that nobody walks out of it by chance.</summary>
     void Lunge(float dt)
     {
+        if (Diving) { Dives(); return; }
         if (Thrusting && !strike.great && (!pierced || !pierced.Alive)) { Again(); if (pierce < 0) Cancel(); return; }
         if (!Thrusting || !target || !target.Alive) return; var to = Flat(target.transform.position - transform.position); float left = to.magnitude - Reach(strike) - .3f; if (to.magnitude > .2f) Face(to); if (left > 0) Drift(to.normalized * Mathf.Min(Lunges, left / Mathf.Max(dt, .001f)), dt);
     }
@@ -98,6 +99,28 @@ public partial class Hero
     Pose PiercePose { get { if (Fences) return Darts(pierce / PierceCoil, (pierce - PierceCoil) / .06f); var p = pierce < PierceCoil ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, pierce / PierceCoil)) : Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (pierce - PierceCoil) / .06f)); return Right ? p : p.Flipped(); } }
 
     // ---------------------------------------------------------------- the ultimate
+
+    // Its blow goes through (owner, 30 December 2026: "lielle ulti now dash through the target after blink"): from the place she blinked to, past its side, to the other side. The blow lands as she passes.
+    const float DiveFrom = .55f, DivePast = 1.35f, DiveAside = .34f;          // share of the wind-up at which she sets off; metres she ends beyond the middle of the target; metres she passes beside it, towards us
+    Fighter dived; Vector3 diveMid, diveBack;          // diveBack: from the target to where she set off
+    bool Diving => dived && move != null && strike.great && casting;
+    void Dives()
+    {
+        if (dived.Alive) diveMid = Flat(dived.transform.position);
+        float k = landed ? .5f + .5f * (1 - Mathf.Pow(1 - Mathf.Clamp01(held / strike.hold), 2)) : .5f * Mathf.Pow(Mathf.InverseLerp(DiveFrom, 1, raised / strike.windup), 2);
+        var across = Vector3.Cross(Vector3.up, diveBack); if (across.z > 0) across = -across;
+        var to = diveMid + diveBack * Mathf.Lerp(Back_, -DivePast, k) + across * (Mathf.Sin(k * Mathf.PI) * DiveAside); to.x = Mathf.Clamp(to.x, -Edge + .1f, Edge - .1f); to.z = Mathf.Clamp(to.z, Front_ + .05f, Back - .05f);
+        Face(-diveBack); if (k > 0) Place_(to + Vector3.up * .02f);
+    }
+    /// <summary>Low and flat while she is on the way; at the target the thrust of the blow shows.</summary>
+    Pose? DivePose
+    {
+        get
+        {
+            if (!Diving) return null; float w = landed ? Mathf.Clamp01((held / strike.hold - .25f) / .3f) : Mathf.InverseLerp(DiveFrom - .1f, DiveFrom + .1f, raised / strike.windup) * (1 - Mathf.InverseLerp(.8f, .95f, raised / strike.windup));
+            return w > 0 ? Pose.Mix(Posed, LielleMoves.Dash.At(Right), w) : null;
+        }
+    }
 
     /// <summary>The enemy with the smallest share of health; of nearly equal ones whoever fights from afar, then the nearest.</summary>
     Ranked Frailest()
@@ -115,10 +138,11 @@ public partial class Hero
             var foe = !Alive ? null : Prize ? Prize : told && Foe.Crusher ? Foe.Crusher : Frailest(); if (!foe) { if (Alive && casting) Power = 1; casting = false; yield break; }          // nobody left: the mana comes back
             if (first) Executes++; var off = Flat(transform.position - foe.transform.position); if (off.magnitude < .05f) off = -Aim; float a = Mathf.Atan2(off.z, off.x) + Round(foe, off); var at = Flat(foe.transform.position) + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Back_;
             Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); Fx.Dust(transform.position, Vector3.zero, 8); Breakaway(); Place_(at + Vector3.up * .02f); chosen = foe; look_ = 1; locked = false; Face(foe.transform.position - at); Fx.Dust(at, Vector3.zero, 6);
-            var s = Execute; s.sure = foe.Far; aimed = foe.Far; Attack(s, foe);
+            var s = Execute; s.sure = foe.Far; aimed = foe.Far; Attack(s, foe); strike.step = 0;          // the dive moves her, not the step of a blow
+            dived = foe; diveMid = Flat(foe.transform.position); diveBack = (Flat(at) - diveMid).normalized; bool left = false;
             var spot = foe.transform.position; var way = spot - at; int snare = DelugeDraw.Snare(spot, way); bool splashed = false;          // looks only: rings shut behind the target, the splash at the blow
-            while (Alive && casting && move != null && (landed || foe.Alive)) { if (foe) spot = foe.transform.position; if (!landed) DelugeDraw.Hold(snare, spot); else if (!splashed) { splashed = true; DelugeDraw.Burst(spot, way); } yield return null; }
-            if (landed && move != null && !splashed) DelugeDraw.Burst(spot, way);
+            while (Alive && casting && move != null && (landed || foe.Alive)) { if (foe) spot = foe.transform.position; if (!left && raised >= strike.windup * DiveFrom) { left = true; Sound.Play(Cue.LielleDash); Ghosts.Leave(this, 5, Back_ + DivePast, strike.windup * (1 - DiveFrom) + strike.hold); } if (!landed) DelugeDraw.Hold(snare, spot); else if (!splashed) { splashed = true; DelugeDraw.Burst(spot, way, false); } yield return null; }
+            if (landed && move != null && !splashed) DelugeDraw.Burst(spot, way, false);
             if (!Alive || !casting || move == null || landed) break; Cancel();
         }
         casting = false;

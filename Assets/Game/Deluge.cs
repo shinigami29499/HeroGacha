@@ -12,7 +12,7 @@ public static class Deluge
     public static int Count { get; private set; } static int order;
 
     enum Is { Gather, Snare, Burst }
-    class One { public bool on; public Is what; public Vector3 at, way; public float age, life, own, loose; public int id, held; }
+    class One { public bool on, floor; public Is what; public Vector3 at, way; public float age, life, own, loose; public int id, held; }
     static readonly One[] all = Make(); static One[] Make() { var a = new One[Most]; for (int i = 0; i < Most; i++) a[i] = new One(); return a; }
     static int ids, pictures; static float seed;
 
@@ -32,11 +32,11 @@ public static class Deluge
     public static int Snare(Vector3 foot, Vector3 way) { foot.y = 0; way.y = 0; var w = Next(Is.Snare, foot, 30); w.way = way.sqrMagnitude < 1e-4f ? Vector3.right : way.normalized; return w.id; }
     /// <summary>Once a picture as long as the blow is still coming. Without it the rings go out.</summary>
     public static void Hold(int id, Vector3 foot) { var w = Of(id); if (w == null) return; foot.y = 0; w.at = foot; w.held = pictures; }
-    /// <summary>The blow: lance, column, floor.</summary>
-    public static void Burst(Vector3 foot, Vector3 way)
+    /// <summary>The blow: lance, column, floor. floor false: nothing is left on the ground, no broken floor, no water standing there, no ripples (the ultimate; owner, 30 December 2026: "no puddle and cradle left").</summary>
+    public static void Burst(Vector3 foot, Vector3 way, bool floor = true)
     {
-        foot.y = 0; way.y = 0; var w = Next(Is.Burst, foot, 2.1f); w.way = way.sqrMagnitude < 1e-4f ? Vector3.right : way.normalized;
-        Crater.Dig(foot, 1.05f, 0); FollowCam.Kick(.20f, .10f);
+        foot.y = 0; way.y = 0; var w = Next(Is.Burst, foot, 2.1f); w.way = way.sqrMagnitude < 1e-4f ? Vector3.right : way.normalized; w.floor = floor;
+        if (floor) Crater.Dig(foot, 1.05f, 0); FollowCam.Kick(.20f, .10f);
         Glows.Flash(foot + Vector3.up * .8f, 4.2f, new Color(.45f, .75f, 1), 2.4f, .7f);
     }
 
@@ -74,8 +74,7 @@ public static class Deluge
     static void Gathering(One w)
     {
         float t = w.age, fade = Soft(.34f, .50f, t);
-        // The floor under her goes dark and wet, a ring shuts round her feet.
-        Disc(Floor(w.at, .015f), .95f * Out(t / .24f), fade, .55f);
+        // A ring shuts round her feet.
         for (int i = 0; i < 2; i++) { float k = Mathf.Clamp01((t - .07f * i) / .26f); if (k > 0 && k < 1) Circle(w.at, Mathf.Lerp(2.1f - .5f * i, .18f, k * k), .15f, Soft(.75f, 1, k), Odd(i) * 6 + k * 3, .9f); }
         // Streams of water wind in from all round and climb her.
         for (int i = 0; i < 11; i++)
@@ -109,7 +108,6 @@ public static class Deluge
             for (int n = 0; n < Many(5); n++) { float a = Odd(n + i * 7) * 6.283f - turn * .9f; var at = mid + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * (r * (1.05f + .1f * Odd(n))); at.y = Mathf.Max(.05f, at.y); Bead(at, (-u * Mathf.Sin(a) + v * Mathf.Cos(a)) * (i == 1 ? 1 : -1), .03f + .025f * Odd(n + i), 2.6f, t, gone); }
         }
         float shut = Out(t / .30f);
-        Disc(Floor(w.at, .012f), 1.15f * shut, gone, .5f);
         Circle(w.at, Mathf.Lerp(2.2f, .80f, shut) * open, .15f, gone, t * 6, 1);
         Circle(w.at, Mathf.Lerp(1.5f, .45f, shut) * open, .09f, gone, -t * 8 + 2, .8f);
     }
@@ -120,8 +118,8 @@ public static class Deluge
         var back = at - flat * .28f;          // the column stands a little behind the body that is struck, so that it stays readable
 
         // The broken floor fills with water; rings run out over it.
-        Disc(Floor(at, .02f), 1.25f * Out(t / .22f), Soft(1.35f, 2.05f, t), 1);
-        for (int i = 0; i < 4; i++)
+        if (w.floor) Disc(Floor(at, .02f), 1.25f * Out(t / .22f), Soft(1.35f, 2.05f, t), 1);
+        for (int i = 0; w.floor && i < 4; i++)
         {
             float start = i == 0 ? 0 : .10f + .27f * i, k = (t - start) / (.55f + .16f * i); if (k <= 0 || k >= 1) continue;
             Circle(at, .35f + (2.45f - .32f * i) * Out(k), (.40f - .05f * i) * (1 - .55f * k), Soft(.25f, 1, k), i * 2.3f + seed_, .9f);
@@ -183,7 +181,7 @@ public static class Deluge
             float a = i * 2.399f + seed_, rise = 2.2f + 4.6f * Odd(i), speed = .5f + 2.3f * Odd(i + 13), born = .03f * Odd(i + 2), s = t - born, high = .2f + .7f * Odd(i + 8); if (s < 0) continue;
             const float g = 11; float lands = (rise + Mathf.Sqrt(rise * rise + 2 * g * high)) / g; var out_ = Flat_(a) * speed + way * (.8f * Odd(i + 4));
             if (s < lands) Bead(back + out_ * s + Vector3.up * (high + rise * s - g / 2 * s * s), out_ + Vector3.up * (rise - g * s), .030f + .060f * Odd(i + 5) * Odd(i + 6), 1.7f, t, 0);
-            else if (s - lands < .32f && i % 3 == 0) { float k = (s - lands) / .32f; Circle(back + out_ * lands, .06f + .30f * Out(k), .05f * (1 - k), k, i, .8f); }
+            else if (w.floor && s - lands < .32f && i % 3 == 0) { float k = (s - lands) / .32f; Circle(back + out_ * lands, .06f + .30f * Out(k), .05f * (1 - k), k, i, .8f); }
         }
         // What went highest comes down again as rain, long after.
         for (int i = 0; i < Many(34); i++)
@@ -191,10 +189,10 @@ public static class Deluge
             float born = .30f + .95f * Odd(i + 50), s = t - born; if (s < 0) continue; float high = 1.7f + 1.5f * Odd(i + 51), fast = 3.0f + 1.6f * Odd(i + 52), y = high - fast * s - 4 * s * s;
             var spot = at + Flat_(i * 2.399f + 2) * (1.9f * Mathf.Sqrt(Odd(i + 53)));
             if (y > 0) Bead(spot + Vector3.up * y, Vector3.down, .028f + .022f * Odd(i + 54), 3.4f, t, 1 - Soft(0, .12f, s));
-            else { float over = (s - (Mathf.Sqrt(fast * fast + 16 * high) - fast) / 8) / .30f; if (over >= 0 && over < 1) Circle(spot, .05f + .26f * Out(over), .045f * (1 - over), over, i, .9f); }
+            else { float over = (s - (Mathf.Sqrt(fast * fast + 16 * high) - fast) / 8) / .30f; if (w.floor && over >= 0 && over < 1) Circle(spot, .05f + .26f * Out(over), .045f * (1 - over), over, i, .9f); }
         }
         // Mist that rolls out low over the floor and lingers.
-        for (int i = 0; i < Many(15); i++)
+        for (int i = 0; w.floor && i < Many(15); i++)          // mist that lies low reads as a puddle from above
         {
             float s = t - .06f - .22f * Odd(i + 60), life = 1.15f + .6f * Odd(i + 61); if (s <= 0 || s >= life) continue; float k = s / life, a = i * 2.399f + .8f;
             var spot = at + Flat_(a) * (.35f + 1.55f * Out(k) * (.5f + .7f * Odd(i + 62))) + Vector3.up * (.14f + .30f * k * Odd(i + 63));

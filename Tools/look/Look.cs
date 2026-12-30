@@ -2,9 +2,9 @@
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Reflection;using UnityEngine;
 public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;public float windup;}public bool Right=true,Busy_=true,Stunned=false;public Vector3 Drawn=>default;public void Fists(Vector4 a,Vector4 b){}}
 public static class Hits{public enum Look{Fire,Cold,Holy,Seal,Unquiet,Water,Ice,Steel,Night}}
-public enum Job{Warrior,Knight,Assassin,Mage,Ranger,Healer,Supporter}
+public enum Job{Warrior,Knight,Assassin,Mage,Ranger,Healer,Supporter,Frost}
 public class Cloth:MonoBehaviour{}
-public class Hero:Fighter{public enum Half{None,Eva,Mor}public Half half;public Job job;public float Flare=1;}
+public class Hero:Fighter{public enum Half{None,Eva,Mor}public Half half;public Job job;public float Flare=1;public static bool NightBody,KnightBody;}
 public static class Glows{public static int New(int n)=>0;public static void Put(int who,UnityEngine.Vector3 at,float reach,UnityEngine.Color tone,float power){}public static void Flash(UnityEngine.Vector3 at,float reach,UnityEngine.Color tone,float power,float life){}}
 public static class Quality{public class Set{public float rich=1;}public static readonly Set Now=new();}
 public static class FollowCam{public static void Kick(float a,float b=0){}public static Quaternion View=Quaternion.Euler(44,0,0);public static Vector3 Near=>View*Vector3.back;}
@@ -143,7 +143,7 @@ public static class Look
         File.WriteAllText(file+".json",json.Append(']').ToString());Console.WriteLine($"{scene}: most corner points in one picture {most} of {Crafts.Room}; still alive at the end: {Crafts.Live}; {sw.Elapsed.TotalMilliseconds/frames:0.00} ms a picture");
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
-    // Lielle's ultimate: she crouches on the right, is gone, stands behind the target and strikes. Left slot: what Slash.shader draws (today's heavy thrust, all there was), right slot: the water of Deluge.cs. "before" is slot 0 alone, "after" both (near.py ... 2).
+    // Lielle's ultimate: she crouches on the right, is gone, comes out behind the target and dashes through it, the blow landing as she passes. Left slot: what Slash.shader draws (today's heavy thrust, all there was), right slot: the water of Deluge.cs. "before" is slot 0 alone, "after" both (near.py ... 2).
     static void Ult(string file)
     {
         const int fps=30,frames=81,appear=10,wind=10,blow=19;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);UnityEngine.Random.R=new System.Random(5);
@@ -152,11 +152,11 @@ public static class Look
         void Man(List<string> seg,Vector3 at,float low,float way){Vector3 M(float y,float u=0)=>at+Vector3.right*(u*way)+Vector3.up*(y*low);foreach(var (a,b,r) in new[]{(M(1.02f),M(1.02f),.14f),(M(.55f),M(.84f),.11f),(M(.53f),M(.05f,-.14f),.065f),(M(.53f),M(.05f,.14f),.065f),(M(.80f),M(.62f,.26f),.05f)})seg.Add(FormattableString.Invariant($"[{a.x:0.###},{a.y:0.###},{a.z:0.###},{b.x:0.###},{b.y:0.###},{b.z:0.###},{r:0.###}]"));}
         for(int i=0;i<frames;i++)
         {
-            float dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;var her=i<appear?start:behind;who.transform.position=her;
+            float dt=1f/fps;Time.frameCount++;Time.deltaTime=dt;Time.time+=dt;var her=i<appear?start:behind;float go=i<blow?.5f*Mathf.Pow(Mathf.InverseLerp(blow-4,blow,i),2):.5f+.5f*(1-Mathf.Pow(1-Mathf.InverseLerp(blow,blow+7,i),2));if(i>=appear)her=Vector3.Lerp(behind,new Vector3(1.35f,0,0),go)+Vector3.back*(Mathf.Sin(go*Mathf.PI)*.34f);who.transform.position=her;
             if(i==3)Deluge.Gather(start);
             if(i==wind)snare=Deluge.Snare(foe,Vector3.right);
             if(i>wind&&i<blow)Deluge.Hold(snare,foe);
-            if(i==blow){Slashes.Blow(Slashes.Look.Water,who,her+new Vector3(.10f,.86f,0),her+new Vector3(.50f,.88f,0),her+new Vector3(.28f,.88f,0),null,true,1);Deluge.Burst(foe,Vector3.right);}
+            if(i==blow){Slashes.Blow(Slashes.Look.Water,who,her+new Vector3(.10f,.86f,0),her+new Vector3(.50f,.88f,0),her+new Vector3(.28f,.88f,0),null,true,1);Deluge.Burst(foe,Vector3.right,false);}
             Lash(w,dt);
             int m=Deluge.Step(dt,FollowCam.Near);most=Math.Max(most,Deluge.Count);w.Write(Deluge.Count);w.Write(m);for(int v=0;v<Deluge.Count;v++){var p=Deluge.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.a.x,p.a.y,p.a.z,p.a.w,p.b.x,p.b.y,p.b.z,p.b.w,0,0}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Deluge.Order[v]);
             var seg=new List<string>();Man(seg,foe,1,1);if(i<8||i>=appear)Man(seg,her,i>=3&&i<8?.72f:1,i<appear?-1:1);json.Append(i>0?",[":"[").Append(string.Join(",",seg)).Append(']');
