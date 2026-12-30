@@ -176,7 +176,7 @@ def build(step_=.0105):
         for i, z in enumerate((.84, .77, .70, .63, .56)): tuft(at(.110 * s, z, -.48), A3(.18 * s, 1, .05), A3(0, .8, -1), .115 - .010 * i, .030 - .002 * i, lift=.36, n=6)
         for i, z in enumerate((.36, .315, .27)): tuft(at(.130 * s, z, -.60), A3(.1 * s, 1, 0), A3(0, .7, -1), .050, .014, lift=.40, n=5)
     for i, (z, fwd) in enumerate(((1.06, .62), (.99, .56), (.92, .50), (.85, .44), (.78, .36))):       # the breast
-        for x in (-1, 0, 1): tuft(at(.02 * x, z, fwd - .04), A3(.62 * x, -1, -.25), A3(.35 * x, -.15 + .10 * i, -1), .125 - .006 * i, .034, "fur" if (i + x) % 2 else "ash", lift=.34, light=(.40, .34))
+        for x in (-1, 0, 1): tuft(at(.02 * x, z, fwd - .04), A3(.62 * x, -1, -.25), A3(.35 * x, -.15 + .10 * i, -1), .125 - .006 * i, .034, "belly" if not x and i else "ash" if not x or i > 2 else "fur", lift=.34, light=(.40, .34))
     for i in range(7): tuft(at(0, .90, .16 - .085 * i), A3(.15 * (-1) ** i, 0, -1), A3(0, 1, -.35), .085 - .004 * i, .026, "belly", lift=.30, n=5, light=(.30, .26))
     # mane: rings of broad soft locks that lie back over the neck one behind the other, and between them thin tongues that curl away as smoke
     neck_ = lambda fwd: at(0, float(np.interp(fwd, [.30, .46, .62, .74], [1.00, 1.045, 1.125, 1.185])), fwd); only = lambda q: soft(torso(q), skull_(q), .045)
@@ -188,19 +188,25 @@ def build(step_=.0105):
     def strand(c, fwd, long_, wide, colour, stand, curl, start, light, wavy=0):
         """c: place round the neck in chains (0 the nape, towards its left); stand: how far it lies off the skin; curl: how far its tip bends outwards and up."""
         a = math.tau * c / 8; out = A3(math.sin(a), 0, math.cos(a)); side = A3(math.cos(a), 0, -math.sin(a)); pts = []
-        for t in (0, .22, .48, .74, 1): q, o = on_skin(neck_(max(.12, fwd - long_ * t)), out, only); pts.append(q + o * (stand * math.sin(math.pi * min(1, .10 + t * .62)) - .018 * (t == 0)) + (o + A3(0, 0, .8 * max(0, math.cos(a)) + .25)) * curl * t ** 2.6 + side * wavy * math.sin(t * 5.2) - A3(0, 0, .05 * max(0, -math.cos(a)) * t))
+        for t in (0, .14, .28, .42, .56, .70, .85, 1): q, o = on_skin(neck_(max(.12, fwd - long_ * t)), out, only); pts.append(q + o * (stand * math.sin(math.pi * min(1, .10 + t * .62)) - .018 * (t == 0)) + (o + A3(0, 0, .8 * max(0, math.cos(a)) + .25)) * curl * t ** 2.6 + side * wavy * math.sin(t * 5.2) - A3(0, 0, .05 * max(0, -math.cos(a)) * t))
         lock(pts, wide, colour, lambda u: mane_w(c, u, start), out, thick=.42, n=11, sides=7, light=light, shape=lambda u: min(1, .45 + 2.0 * u) * (1 - max(0, (u - .30) / .70) ** 1.5))
     for row, (fwd, long_, wide, stand, start, shift) in enumerate(((.44, .27, .062, .034, .6, 0), (.56, .27, .060, .046, .2, .5), (.68, .25, .052, .046, 0, 0))):
-        for c in range(8): x = c + shift; strand(x, fwd - .035 * (1 - math.cos(math.tau * x / 8)) / 2, long_ * (1 + .12 * math.sin(c * 2.4 + row)), wide, "ash" if (c + row) % 3 == 1 else "fur", stand, .030, start, (.44, .34), .010 * (-1) ** c)
+        for c in range(8):
+            x = c + shift; throat = math.cos(math.tau * x / 8) < -.5
+            if throat: continue                  # nothing hangs over the pale breast
+            strand(x, fwd - .035 * (1 - math.cos(math.tau * x / 8)) / 2, long_ * (1 + .12 * math.sin(c * 2.4 + row)), wide, "fur" if (c + row) % 4 == 1 else "smoke", stand, .040, start, (.44, .30), .024 * (-1) ** c)
     for i in range(18):
-        c = (i * 3.236) % 8; high_ = .5 + .5 * math.cos(math.tau * c / 8); strand(c, .60 - .16 * ((i * .618) % 1), .30 + .12 * high_, .022 + .006 * (i % 2), "smoke", .054 + .010 * (i % 3), .050 + .022 * high_, .4, (.50, .34), .022 * (-1) ** i)
+        c = (i * 3.236) % 8; high_ = .5 + .5 * math.cos(math.tau * c / 8)
+        if high_ > .25: strand(c, .60 - .16 * ((i * .618) % 1), .30 + .12 * high_, .022 + .006 * (i % 2), "smoke", .054 + .010 * (i % 3), .066 + .030 * high_, .4, (.46, .30), .040 * (-1) ** i)
     for fwd, start in ((.70, 0), (.60, .2), (.49, .5)): strand(.0 + .10 * (start > 0), fwd, .24, .030, "white", .066, .030, start, (.62, .34), .010)          # the streak goes on over the mane
     # tail: locks round it, longer to the end, where they are smoke
     def tail_w(u): r = min(4.999, max(0, u * 5)); i = int(r); g = r - i; return {f"Tail_{i}": 1 - g, f"Tail_{i + 1}": g}
     line_ = lambda u: eased([J[f"Tail_{i}"] for i in range(6)] + [J["Tail_5"] * 2 - J["Tail_4"]], 61)[int(round(min(1.2, max(0, u)) / 1.2 * 60))]; fat = lambda u: float(np.interp(u, [0, .2, .4, .6, .8, 1], [.044, .056, .068, .070, .058, .034]))
-    for i in range(30):
-        u = .04 + .92 * i / 29; a = i * 2.39996; out = A3(math.cos(a), .15, math.sin(a)); smoky = u > .55 and i % 3 != 0; l_ = .15 + .13 * u + .05 * smoky; p = line_(u) + out * fat(u) * .72; d = line_(min(1.2, u + .12)) - line_(u - .02); d /= np.linalg.norm(d)
-        lock([p, p + d * l_ * .4 + out * .030, p + d * l_ * .75 + out * .030 + A3(0, 0, .010 * smoky), p + d * l_ + out * (.012 + .030 * smoky) + A3(0, 0, .040 * smoky)], .036 - .010 * smoky, "smoke" if smoky else ("ash" if i % 4 == 1 else "fur"), lambda q, u=u, l_=l_: tail_w(u + q * l_ / .55), out, n=8, light=(.42, .34))
+    for i in range(20):
+        u = .04 + .90 * i / 19; a = i * 2.39996; out = A3(math.cos(a), .15, math.sin(a)); smoky = u > .30 or i % 3 == 0; l_ = .24 + .20 * u; p = line_(u) + out * fat(u) * .66; d = line_(min(1.2, u + .12)) - line_(u - .02); d /= np.linalg.norm(d)
+        side = np.cross(d, out); side /= np.linalg.norm(side) + 1e-9; wave = .034 * (-1) ** i * (.4 + u)
+        pts = [p + d * l_ * q + out * (.034 * math.sin(math.pi * q) + .046 * u * q ** 2) + side * wave * math.sin(q * 6.0) + A3(0, 0, .060 * u * q ** 2.4) for q in (0, .17, .34, .50, .67, .83, 1)]
+        lock(pts, .042 - .010 * u, "smoke" if smoky else "fur", lambda q, u=u, l_=l_: tail_w(u + q * l_ / .55), out, n=13, light=(.44, .30))
     # the white streak: flames that lie one behind the other from the forehead between the ears along the spine to the tail
     n = 17; deep_ = lambda fwd: float(np.interp(fwd, [-.70, -.30, .10, .40, .62, .75, .95], [.95, .97, .97, 1.0, 1.10, 1.20, 1.18]))
     for i in range(n):
@@ -218,7 +224,7 @@ def build(step_=.0105):
     ball(knot, (.016, .016, .017), "white", nw, 8, 6)
     for w_ in W: q = sum(w_.values()); [w_.__setitem__(k, x / q) for k, x in w_.items()]; [w_.pop(k) for k in [k for k, x in w_.items() if x < 1e-4]]
     return len(v)
-SHADED = dict(fur=("3a3049", "17111f", "62547a"), ash=("493c5c", "1f172a", "76668f"), belly=("6b5d80", "352a46", "9283a8"), smoke=("251c33", "0d0913", "4f3f68"), white=("f3f2f8", "b5b0cf", "ffffff"), line=("120e17", "09070c", "3a3344"), iris=("9b7cf0", "6a48cc", "d9c8ff"), glint=("ffffff", "e6dcff", "ffffff"), mouth=("6a2f45", "3a1626", "93506a"), claw=("ece9f2", "a49dbb", "ffffff"))
+SHADED = dict(fur=("3a3049", "17111f", "62547a"), ash=("493c5c", "1f172a", "76668f"), belly=("6b5d80", "352a46", "9283a8"), smoke=("1f1a2a", "09060e", "3b3050"), white=("f3f2f8", "b5b0cf", "ffffff"), line=("120e17", "09070c", "3a3344"), iris=("9b7cf0", "6a48cc", "d9c8ff"), glint=("ffffff", "e6dcff", "ffffff"), mouth=("6a2f45", "3a1626", "93506a"), claw=("ece9f2", "a49dbb", "ffffff"))
 def posed(turns):
     """The corners with bones turned about the sideways axis, degrees; plus: the lower end goes to the front."""
     M = {}
