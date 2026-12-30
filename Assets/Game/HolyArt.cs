@@ -274,7 +274,7 @@ public static partial class HolyArt
 
     // ---------------------------------------------------------------- Unbroken Vow
 
-    public const float VowTime = 1.10f, VowWide = 2.4f;
+    public const float VowTime = 1.10f, VowWide = Sizes.Small;
     /// <summary>A line of her health holds. line: 1 at 66 %, 2 at 33 %: her sun opens large round her body, rising from the floor, and has lost one ray or two; a ring runs over the floor as far as the push. It comes down from the head of her staff.</summary>
     public static void Vow(Vector3 at, Vector3 staff, int line_, float own, float t)
     {

@@ -5,7 +5,7 @@ public partial class Hero
 {
     public const int BurnStep = 5, HitBurn = 1, BurnEvery = 2, FistBurn = 1, PointBurn = 2, SlamLevel = 1;          // stacks that make a level; stacks of a usual hit, and every so many hits; of the counter punch; of the blow at the weak point; levels of Dragon Flame; stacks of the mage's fireball and of a ball of her rain
     public const float StacksLast = 6, BurnLasts = 8;                 // seconds the stacks wait for the next one; seconds one level burns, whatever comes after it: 8 give the damage of the old 6 that every hit started again (rounds of the simulator)
-    public const float FistWide = 3, FistHalf = 55, CounterRest = 1, DomeStrength = 36, DomeBlast = 30, DomeBlastWide = Fx.BlastWide;          // the punch: metres, half of its opening angle in degrees; seconds until a block, or an evade, is answered again; then the barrier of her dome: damage it catches before it breaks; damage of the blast when it breaks, and how far it reaches in metres
+    public const float FistWide = 2.35f, FistHalf = 55, CounterRest = 1, DomeStrength = 36, DomeBlast = 30, DomeBlastWide = Fx.BlastWide;          // the punch: metres, half of its opening angle in degrees; seconds until a block, or an evade, is answered again; then the barrier of her dome: damage it catches before it breaks; damage of the blast when it breaks, and how far it reaches in metres
     public const float PointFar = 2.4f;          // metres: an attacker who is farther away after an evade gets no counter
     public const int DomeBurn = 2;          // stacks of burn of the blast
     const float Braced = .15f;          // seconds the guard is seen before she strikes back
