@@ -67,11 +67,11 @@ These figures are first estimates. At every wrap-up, write in STATE.md what was 
 
 | Plan | Workers at work at once, over all teams | Leads at work at once |
 | --- | --- | --- |
-| 20 | 1 | Up to 3 |
+| 20 | Up to 1 for each lead | Up to 3 |
 | 100 | Up to 3 | Up to 3 |
 | 200 | Each unit with no shared files, up to 8 | One for each area |
 
-An idle lead does not count; a contractor counts as a lead. Start as few as the work needs. On `20` a lead does its units itself and keeps the worker for the second check.
+An idle lead does not count; a contractor counts as a lead. Start as few as the work needs. On `20` a lead does its units itself and keeps its one worker for the second check or a separate unit.
 
 **The owner decides how many work at once** (30 December 2026: "rmove that rule. That for 5h limit but I test and think I should decide it"). Usage alone cuts no worker and no lead. The owner sets another number in words or in STATE.md. The plan table above and "Handing over before the credit runs out" stay.
 
