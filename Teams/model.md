@@ -1,19 +1,13 @@
 # Model team
 
-## 31 December 2026: Suyin, the second assassin (working name). Branch `claude/model-assassin` (holds `claude/fight-assassin`). Read this first for her.
-
-- **Done:** `Tools/make_assassin.py` and `assassin_parts.py` (face, pictures and resting mood borrowed from `make_lielle.py`), `Assets/Suyin`, menu **Game > Build Suyin**, film word `suyin`. 406 bones, 31,648 triangles in the fight. Woven cone hat tilted back, knot and pin, two hat ribbons, black hair, white robe open over her right leg with a dark back panel, sash, two gourds, wrapped forearms and shins, straw sandals, straight sword on the bone `Rapier`, empty scabbard on her back. Picture: `Design/models/suyin.jpg` (sheet, model, face beside the card, Unity; the Unity row is from before the side locks were shortened).
-- **Own grade:** likeness 7/10, quality 6.5/10. Not graded by Design. Short of the sheet: sleeves much shorter and stiffer than the long drapes; face is plainer and younger than the card, the mole is not visible; hat has little weave; bodice flat, clasps simple; side locks hang as straight blades; back hair and scabbard cords simple.
-- **Checked:** Unity batch: built, films of standing and both attacks with no exception. **Not checked:** cloth simulator, phone frame cost, expressions, falls, the skills, how the hat looks in a whole fight.
-- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/assassin/build.sh new`, then `cmp.py new`, `heads.py new`; copy `new/out/*` to `Assets/Suyin/`; films `unity.sh`.
-
-## 31 December 2026: the new healer (branch `claude/eager-mendel-18ae7b`). Read this first for her.
+## 31 December 2026: Tansy, the new healer (branch `claude/eager-mendel-18ae7b`). Read this first for her.
 
 - **Done:** body to the owner's sheet (`Tools/make_healer.py`, `Tools/healer_parts.py`, `Assets/Tansy/`): green hood and short cape, two teal torn tails, two black braids, long cream dress, brown sleeves and laced boots, belt, satchel with bottle, amber eyes. **451 bones**: 24 skirt chains of 5, 8 sleeve chains an arm, 9 cape chains of 5, two braids of 8 (`Sway.cs` hangs them as ropes). No staff; `Staff` and `Lantern` are empty bones in her left hand.
-- **Name:** `Setup.Healer()` builds her from `Assets/Tansy` as the `Celestia` prefab, so the fight needs no change. The Fight lead may rename it.
+- **Name:** `Assets/Tansy/`, built by `Setup.Healer()` to `Resources/Tansy` (Fight lead).
+- **Checked:** Unity batch: built; films of standing, walking, heavy hit and getting up, both sides (`Design/models/healer-unity.jpg`). Not checked: phone, expressions, her skills (the film has no button "Holy shot" for her). Own grade: likeness 7/10, quality 6.5/10; not graded by Design.
 - **Picture:** `Design/models/healer-sheet.jpg`.
 - **Short of the sheet:** the hood is rounder, with a bonnet-like rim; no loose wavy hair inside it; hems carry simple leaves, not the fine embroidery; braids are even lobes.
-- **Build:** `python -I .claude/scripts/heavy.py "model: healer" --need 3 -- sh D:/AnimeArt/HeroGacha/work/healer-model/build.sh new`, then `cmp.py new` there; copy `new/out/*` to `Assets/Tansy/`. Unity films: `unity.sh` there.
+- **Build:** `python -I .claude/scripts/heavy.py "model: healer" --need 3 -- sh D:/AnimeArt/HeroGacha/work/healer-model/build.sh new`, then `cmp.py new` there; copy `new/out/*` to `Assets/Tansy/`, run `python Tools/paint_eyes.py <full path>/Assets/Tansy healer` for the eyes. Unity films: `unity.sh` there.
 ## 31 December 2026: Reinhart, the new Knight. Branch `claude/model-reinhart` (from `main`). Read this first for Reinhart.
 
 - **Done:** `Tools/make_reinhart.py`, `reinhart_parts.py`, `paint_reinhart.py`, `Assets/Reinhart/`: a man's body on the common face and hands (wider shoulders, straighter trunk, longer jaw, plain lids, thick brows, amber eyes), short red hair, steel plate, cream and red coat, long sword in the right fist, round shield in the left. **421 bones**, 36,000 triangles in the fight. Picture: `Design/models/reinhart-sheet.jpg`.
