@@ -49,7 +49,7 @@ public partial class Hero
     // No counter follows: the arms stay up for a moment longer, seconds; a look only, she may already act.
     const float Lowers = .18f; float dropped = -9; bool beneath;          // beneath: the blow comes low
     Pose Arms => ward >= Up_ && ward < Up_ + .07f ? beneath ? Poses.RaisedLowJolt : Poses.RaisedJolt : beneath ? Poses.RaisedLow : Poses.Raised;
-    protected override Pose Still => job == Job.Warrior && Time.time - dropped < Lowers ? Arms : Fences && casting && move == null ? LielleMoves.Hush.At(Right) : Armed ? Signs_ : null;
+    protected override Pose Still => job == Job.Warrior && Time.time - dropped < Lowers ? Arms : Fences && casting && move == null ? LielleMoves.Salute.At(Right) : Armed ? Signs_ : null;
     /// <summary>Where her forearms are.</summary>
     Vector3 Forearms { get { var a = GetComponent<Animator>(); Vector3 At(HumanBodyBones b) => a.GetBoneTransform(b).position; return (At(HumanBodyBones.LeftLowerArm) + At(HumanBodyBones.LeftHand) + At(HumanBodyBones.RightLowerArm) + At(HumanBodyBones.RightHand)) / 4; } }
     public override float Flame => Kit.flame * Might;

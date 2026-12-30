@@ -27,16 +27,14 @@ public partial class Hero
         else if (Conjures) Stretches(p, Round_(6.6f), t, w);
         else if (Armed) { if (!Angelic) if (Elder) Twirls(p, Round_(4.8f), side, w); else Draws_(p, Round_(5.4f), w); }
         else if (job == Job.Healer) Prays(p, Round_(6.0f), w);
-        else if (job == Job.Warrior) Jabs(p, Round_(3.4f), w);
+        else if (job == Job.Warrior) Settles(p, Round_(5.6f), w);
     }
 
-    /// <summary>Lin: two quick jabs at the air, then a cross with the shoulders in it.</summary>
-    static void Jabs(Pose p, float c, float w)
+    /// <summary>Lin: every round one long breath, out of the bounce and back into it, the guard held. No blow at the air (owner, 31 December 2026: "fix idle model keep punching sth").</summary>
+    static void Settles(Pose p, float c, float w)
     {
-        float one = Act_(c, 0, .08f, .03f, .14f) * w, two = Act_(c, .28f, .08f, .03f, .14f) * w, cross = Act_(c, .60f, .11f, .08f, .26f) * w, all = Act_(c, 0, .15f, .80f, .30f) * w;
-        float jab = Mathf.Max(one, two);
-        p.lead = To(p.lead, 1.0f, .08f, .10f, jab); p.rear = To(p.rear, .97f, .06f, .14f, cross);
-        p.twist += -16 * cross + 10 * jab; p.turn -= 10 * cross; p.chest += 6 * all; p.hip.y -= .045f * all; p.hip.x += .03f * jab + .05f * cross; p.rearHeel += 20 * cross;
+        float in_ = Act_(c, 0, .9f, .25f, .9f) * w, out_ = Act_(c, 1.6f, .7f, .2f, 1.0f) * w;
+        p.hip.y += .030f * in_ - .040f * out_; p.chest += -4 * in_ + 3 * out_; p.lead.y += .03f * in_ - .03f * out_; p.rear.y += .02f * in_ - .02f * out_;
     }
 
     /// <summary>Lielle: a fencer's spring on the balls of her feet, and every round the salute: the blade up before her face, then swept down and out.</summary>
@@ -118,7 +116,7 @@ public partial class Hero
         if (Fences)          // upright and high, long leaps; the free arm flung up behind, the blade low and wide of her
         {
             Leans(-3, -4, .025f + bob * .9f);
-            free = To(free, -.66f, .30f + 1.5f * bob, -.52f * side, .95f * much); other = To(other, -.6f, .2f, -.8f * side, .95f * much);
+            free = To(free, -.66f, .30f + 1.5f * bob, -.52f * side, .95f * much); other = To(other, -.5f, -.8f, -.5f * side, .95f * much);
             hand = To(hand, -.36f, -.62f + bob, .50f * side, .9f * much); elbow = To(elbow, -.5f, -.3f, .9f * side, .9f * much); p.staff = Aim_(p.staff, -.82f, -.32f, .48f * side, .9f * much);
         }
         else if (Slices)          // low hips, a straight back, level as on rails; the katana stands beside her head in both hands
@@ -145,7 +143,7 @@ public partial class Hero
         else if (job == Job.Warrior)          // a brawler's charge: bent forward, fists pumping from hip to chin
         {
             Leans(4, 6, -.030f + bob * .4f);
-            p.lead.x += (p.lead.x - .1f) * .7f * much; p.rear.x += (p.rear.x - .1f) * .7f * much; p.lead.y += Mathf.Max(0, p.lead.x) * .50f * much; p.rear.y += Mathf.Max(0, p.rear.x) * .50f * much;
+            p.lead.x += (p.lead.x - .1f) * .25f * much; p.rear.x += (p.rear.x - .1f) * .25f * much; p.lead.y += Mathf.Max(0, p.lead.x) * .50f * much; p.rear.y += Mathf.Max(0, p.rear.x) * .50f * much;
             p.lead.z -= .12f * much; p.rear.z += .12f * much; p.twist += 8 * swing * much;
         }
         return p;

@@ -36,6 +36,10 @@ public class Runner
     static readonly float[] Place = { 0, 0, -.22f, .28f, 0, 0 };
 
     /// <summary>The pose of this picture. now: what was shown before; calm: 0 a fighter's run, 1 a walk; glance: degrees the chest may turn to us. carry: how she holds her upper body while running, put on the run before it grows out of the stance, so it is never put on twice.</summary>
+    /// <summary>No arm is held out straight while she walks or runs (owner, 31 December 2026: "fix weird walk and run with straight hand"): a hand stays at most this far from the shoulder, arm lengths; .74 is an elbow bent about 85 degrees, .90 about 50.
+    /// Whatever carried the arms out (the recording, her own run style) keeps its direction.</summary>
+    const float ReachRun = .74f, ReachWalk = .88f;
+    static void Bends(Pose p, float calm) { float most = Mathf.Lerp(ReachRun, ReachWalk, calm); p.lead = Vector3.ClampMagnitude(p.lead, most); p.rear = Vector3.ClampMagnitude(p.rear, most); }
     static bool walks_(float calm) => calm > .5f;
     public Pose Step(Pose now, float calm, float glance, float dt, System.Func<Pose, Pose> carry = null)
     {
@@ -112,7 +116,7 @@ public class Runner
         }
 
         // Elbows at right angles and close to the body, the hand comes up to the chest in front and to the hip behind.
-        float wide = walks ? Walked(20, 25, 30) : Mathf.Lerp(16, 46, force), bend = walks ? Walked(18, 28, 46) : 94, middle = walks ? -7 : -17;          // a walking arm hangs nearly straight and swings about evenly around that, the faster the more bent (Design/MOTION.md); a running one reaches farther back
+        float wide = walks ? Walked(20, 25, 30) : Mathf.Lerp(16, 46, force), bend = walks ? Walked(48, 58, 70) : 94, middle = walks ? -7 : -17;          // a walking arm is bent too and swings about evenly, the faster the more bent; a running one reaches farther back
         float Walked(float low, float medium, float fast) => pace < Pace.WalkMedium ? Mathf.Lerp(low, medium, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkMedium, pace)) : Mathf.Lerp(medium, fast, Mathf.InverseLerp(Pace.WalkMedium, Pace.WalkFast, pace));
         void Arm(float s, float inward, out Vector3 hand, out Vector3 elbow)
         {
@@ -121,6 +125,6 @@ public class Runner
         Arm(-later, 1, out p.lead, out p.leadElbow); Arm(later, -1, out p.rear, out p.rearElbow);
         return Out(p);
 
-        Pose Out(Pose run) { if (carry != null) run = carry(run); return since < Begins ? Pose.Mix(from, run, Mathf.SmoothStep(0, 1, since / Begins)) : run; }
+        Pose Out(Pose run) { if (carry != null) run = carry(run); Bends(run, calm); return since < Begins ? Pose.Mix(from, run, Mathf.SmoothStep(0, 1, since / Begins)) : run; }
     }
 }

@@ -24,12 +24,12 @@ public static partial class Poses
         Boxer = new() { hip = H(.01f, .87f), pelvis = 1, turn = 58, chest = 1.5f, twist = 62, lead = P(.60f, .08f, .14f), leadElbow = P(.10f, -1, .10f), rear = P(.34f, .03f, .42f), rearElbow = P(-.30f, -1, .50f), leadFoot = P(.35f, 0, -.06f), rearFoot = P(-.33f, 0, .10f), rearHeel = 24, leadKnee = P(1, 0, .25f), rearKnee = P(.15f, 0, 1) },
         BoxerLow = new() { hip = H(.01f, .77f), pelvis = 1, turn = 60, chest = 1.8f, twist = 65, lead = P(.50f, -.04f, .14f), leadElbow = P(.10f, -1, .10f), rear = P(.34f, .01f, .42f), rearElbow = P(-.30f, -1, .50f), leadFoot = P(.35f, 0, -.06f), rearFoot = P(-.33f, 0, .10f), rearHeel = 18, leadKnee = P(1, 0, .25f), rearKnee = P(.15f, 0, 1) };
 
-    /// <summary>Lin stands and waits: a light, springy bounce from foot to foot, down on the loaded foot and up between the two, the heel of the other one off the floor; the front hand is never quite still. Hips and chest stay over the feet. Written into a pose the caller owns. t: seconds.</summary>
+    /// <summary>Lin stands and waits: a light, springy bounce from foot to foot, down on the loaded foot and up between the two, the heel of the other one off the floor; the hands ride it and hold the guard, without pawing at the air. Hips and chest stay over the feet. Written into a pose the caller owns. t: seconds.</summary>
     public static Pose Bounce(float t, Pose into)
     {
         float over = Mathf.Sin(t * 7.2f), low = over * over; Pose.Mix(Boxer, BoxerLow, low, into);
         into.hip.x += .035f * over; into.leadHeel += 26 * Mathf.Max(0, -over); into.rearHeel += 24 * Mathf.Max(0, over); into.twist += 4 * Mathf.Sin(t * 3);
-        into.lead.x += .15f * Mathf.Sin(t * 3.6f); into.lead.y += .11f * Mathf.Sin(t * 5.3f + 1); into.rear.x += .03f * Mathf.Sin(t * 3 + 1); into.rear.y += .03f * Mathf.Sin(t * 6 + 2); return into;
+        into.lead.x += .02f * Mathf.Sin(t * 3.6f); into.lead.y += .03f * Mathf.Sin(t * 5.3f + 1); into.rear.x += .03f * Mathf.Sin(t * 3 + 1); into.rear.y += .03f * Mathf.Sin(t * 6 + 2); return into;
     }
 
     // The block stance (owner, 28 December 2026: "Mele char that csn block should have block stance"). The fight team lays arms, chest and head over whatever the legs do.
