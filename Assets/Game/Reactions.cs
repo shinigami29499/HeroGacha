@@ -38,7 +38,7 @@ public partial class Fighter
     public bool React(Reaction what, Vector3 way, bool stun = false, bool great = false)
     {
         if (!Alive || Safe) return false; var asked = what; bool wanted = stun; if (stun && Clearheaded && !(great && noStun <= 0 && !Firm)) stun = false;
-        if (Unmovable || Downed || Borne) what = Reaction.None; else if (this is Foe { Giant: true } && what > Reaction.Pull) { what = Reaction.Push; way = Vector3.ClampMagnitude(way, .6f); }
+        if (Unmovable || Downed || Borne) what = Reaction.None; else if (this is Foe { Heavyset: true } && what > Reaction.Pull) { what = Reaction.Push; way = Vector3.ClampMagnitude(way, .6f); }
         if (what != Reaction.None && (what < Moving || what == Reaction.Launch && Airborne)) what = Reaction.None;
         Reacted?.Invoke(this, asked, wanted, what, stun); if (what == Reaction.None && !stun) return false;
         var speed = push; if (stun) Daze_(great); else { Cancel(); worn = 0; this.stun = Mathf.Max(this.stun, what >= Reaction.Throw ? .5f : Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (!Dizzy) { current = null; Play("react", .03f, .0001f); hurting = 0; pose = Poses.Reel; } }

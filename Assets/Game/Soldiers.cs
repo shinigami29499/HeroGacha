@@ -6,11 +6,13 @@ using UnityEngine;
 public partial class Foe
 {
     /// <summary>One of a squad by its body, silver or golden.</summary>
-    public bool Soldier => Rank != Watch.None;
+    public bool Soldier => Rank != Watch.None || Halberd;
+    /// <summary>The captain of the silver kingdom (FoeMini.cs): silver like his soldiers, and as they he is beaten, not killed. His halberd is in the right hand, theirs are in the left, so his poses are turned over the other way.</summary>
+    bool Halberd => Boss == Mini.Captain;
     Watch Rank => RankOf(kind); bool Long_ => Rank == Watch.Spear;
     string armed; void Arm_()
     {
-        Sign_(); if (armed == kind) return; armed = kind; if (!Soldier || ArmAfar_()) return; float lean = Long_ ? .30f : 1; var axis = new Vector3(-Mathf.Sin(lean), 0, Mathf.Cos(lean));
+        Sign_(); if (armed == kind) return; armed = kind; if (!Soldier || ArmAfar_()) return; if (Halberd) { poser.Hold(HumanBodyBones.RightHand, new Vector3(-Mathf.Sin(.30f), 0, Mathf.Cos(.30f)), 1.33f, .67f, new Vector3(.30f, .95f, .05f)); return; } float lean = Long_ ? .30f : 1; var axis = new Vector3(-Mathf.Sin(lean), 0, Mathf.Cos(lean));
         poser.Hold(HumanBodyBones.LeftHand, axis, Long_ ? 1.32f : Rank == Watch.Captain ? Golden ? .62f : .80f : .50f, Long_ ? .52f : .1f, Long_ ? new Vector3(.30f, .95f, .05f) : null);          // a spear is carried upright, a sword follows the hand
     }
 
@@ -41,7 +43,7 @@ public partial class Foe
     static float marchedAt; bool signed; void Sign_() { bool now = Alive && Signals; if (now && !signed) Sound.Play(Cue.SteelSign); signed = now; }
     Pose Drawn_(bool low)
     {
-        if (Afar_) return Stands_(low); if (Sentinel) return Armed(low ? Wall.low : Wall.up); if (Signals) return Armed(Onward);
+        if (Halberd) { var h = low ? Pikeman.low : Pikeman.up; return Right ? Armed(h) : Crossed(Armed(h)); } if (Afar_) return Stands_(low); if (Sentinel) return Armed(low ? Wall.low : Wall.up); if (Signals) return Armed(Onward);
         var p = Rank switch { Watch.Guard => Sentry, Watch.Spear => Pikeman, _ => Officer }; return Armed(low ? p.low : p.up);
     }
 
@@ -71,7 +73,7 @@ public partial class Foe
     static readonly Dictionary<global::Blow, global::Blow> over = new();
     protected override global::Blow Own(in Strike s)
     {
-        if (!Soldier) return null; if (Afar_ && Shot_(s) is { } shot) return Right ? Over_(shot) : shot; if (s.art != Art.None) return null; if (poser.Pole != null) poser.Pole.Struck = Time.frameCount;
+        if (!Soldier) return null; if (Afar_ && Shot_(s) is { } shot) return Right ? Over_(shot) : shot; if (s.art is not (Art.None or Art.Own)) return null; if (Halberd) { var cut = s.name == "hit9" ? Across : s.name == "hit8" ? Low : High; if (poser.Pole != null) poser.Pole.Struck = Time.frameCount; return Right ? cut : Over_(cut); } if (poser.Pole != null) poser.Pole.Struck = Time.frameCount;
         var b = Pole_ ? s.name is "hit3" or "hit9" ? High : Low : s.name switch { "hit3" => Down, "hit9" => Across, "hit8" => Rank == Watch.Guard ? Bash : Up_, _ => Low }; return Right ? Over_(b) : b;
     }
 

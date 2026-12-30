@@ -47,8 +47,9 @@ public class Arena : MonoBehaviour
     /// <summary>The kinds of enemy a story fight brings (the names of Body), for the screen before it: as Post and the giant's round decide it.</summary>
     public static System.Collections.Generic.List<string> Kinds(int chapter)
     {
-        var rule = Trial.Of(chapter); if (rule.guard) return new() { "soldier", "spearman", "captain" }; int rounds = StoryRun.Rounds(chapter), reach = rounds + Mathf.RoundToInt(rule.start); var kinds = new System.Collections.Generic.List<string> { "fighter" };
+        var rule = Trial.Of(chapter); if (rule.guard) return rule.captain > 0 ? new() { "soldier", "spearman", "captain", "highcaptain" } : new() { "soldier", "spearman", "captain" }; int rounds = StoryRun.Rounds(chapter), reach = rounds + Mathf.RoundToInt(rule.start); var kinds = new System.Collections.Generic.List<string> { "fighter" };
         if (!rule.plain && reach >= 3) kinds.Add("shield"); if (!rule.plain && reach >= 2) kinds.Add("caster"); if (rounds >= Amounts.GiantEvery) kinds.Add(rule.eldest ? "eldest" : rule.eater ? "eater" : "giant");
+        if (rule.captain > 0) kinds.Add("highcaptain"); if (rule.brute > 0) kinds.Add("kilnbrute");
         return kinds;
     }
 
@@ -119,6 +120,7 @@ public class Arena : MonoBehaviour
         {
             Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (!StoryRun.On && Round > Best) Best = Round;
             var rule = Trial.Now; Coming = rule.guard ? Squad(Round) : Mathf.Min(Mathf.RoundToInt((4 + Round * 2) * rule.crowd), 40); bool giant = !rule.guard && Round % Amounts.GiantEvery == 0; float harder = Mathf.Pow(1.12f, Round - 1 + rule.start); Foe.Hard = harder * rule.life; Foe.Fury = Foe.Blow * harder * rule.might; int sent = 0; whole = into = 0; for (int i = 0; i < Coming; i++) whole += Weighs(i, giant && i == 0); rest = whole; plain_ = foe.maxHealth * Foe.Hard;
+            var mini = rule.captain == Round ? Foe.Mini.Captain : rule.brute == Round ? Foe.Mini.Brute : Foe.Mini.None; if (mini != Foe.Mini.None) { whole += Foe.Worth(mini); Lead(mini); }          // a mini boss comes in with the first of them
             // The first of them come in as a team.
             int first = Mathf.Min(Coming, Mathf.Max(Squad(Round), Mathf.Min(Crowd, 4 + Round)));          // a squad comes in all at once
             var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1]; for (int i = 0; i < first; i++) count[Row(i, giant && i == 0)]++;
@@ -196,6 +198,14 @@ public class Arena : MonoBehaviour
     /// <summary>Only for films: the body the dummies of the playground wear (Foe.kind); null: the dark one.</summary>
     public static string Worn;
 
+    /// <summary>A mini boss (FoeMini.cs) walks in behind the middle of the others.</summary>
+    void Lead(Foe.Mini mini)
+    {
+        string kind = mini == Foe.Mini.Captain ? "highcaptain" : "kilnbrute"; var spot = new Vector3(3.6f, 0, .3f); var f = Instantiate(Body(kind, Foe.Stand(mini)), spot + Vector3.right * 6.5f, Quaternion.LookRotation(Vector3.left));
+        f.kind = kind; f.job = Job.Warrior; f.Column = 2; f.home = at_++; f.Spot = spot; f.Eager = true; f.maxHealth = foe.maxHealth * Foe.Hard * Foe.Worth(mini); if (!Playground.On && !Mixed && !Lins) f.Made = Elements.Foe(StoryRun.On ? StoryRun.Chapter : Trial.Filmed, Round, 90, false); f.Enter(); f.gameObject.SetActive(true);
+    }
+    static float at_ = 50;
+
     Foe Send(int i, bool giant, Vector3 at)
     {
         var f = Instantiate(!giant && Watch_(i, Round) is var w and not Foe.Watch.None ? Soldier(w, Gold(Round)) : Body(Post(i, Round, giant).job, giant), at, Quaternion.LookRotation(Vector3.left)); (f.job, f.Drilled) = Post(i, Round, giant); f.post = giant ? Foe.Watch.None : Watch_(i, Round); if (f.post != Foe.Watch.None) f.kind = Foe.Dress(f.post, Gold(Round)); f.Column = Row(i, giant);
@@ -203,9 +213,9 @@ public class Arena : MonoBehaviour
     }
 
     /// <summary>A dummy for the playground: an enemy of round 1 with more health.</summary>
-    public Foe Dummy(Vector3 at, Foe.Watch post = Foe.Watch.None, bool gold = false)
+    public Foe Dummy(Vector3 at, Foe.Watch post = Foe.Watch.None, bool gold = false, string boss = null)
     {
-        var f = Instantiate(post != Foe.Watch.None ? Soldier(post, gold) : Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = Foe.Trade(post); f.post = post; if (post != Foe.Watch.None) f.kind = Foe.Dress(post, gold); f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; f.gameObject.SetActive(true); return f;
+        var f = Instantiate(boss != null ? Body(boss, Foe.Stand(Foe.MiniOf(boss))) : post != Foe.Watch.None ? Soldier(post, gold) : Worn == null ? foe : Body(Worn), at, Quaternion.LookRotation(Vector3.left)); f.name = "Dummy"; if (Worn is "giant" or "eldest" or "eater") f.transform.localScale = Vector3.one * 1.45f; f.Dummy = true; f.job = Foe.Trade(post); f.post = post; if (post != Foe.Watch.None) f.kind = Foe.Dress(post, gold); f.Column = 1; f.home = at.z; f.Spot = at; f.maxHealth = foe.maxHealth * 3; if (boss != null) f.kind = boss; f.gameObject.SetActive(true); return f;
     }
 
     public static void Restart() { Hud.Part(); Fx.Paused = false; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }

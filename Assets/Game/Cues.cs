@@ -117,7 +117,7 @@ public static class Cues
     public static Cue? Of(Fighter who, Fighter by, in Fighter.Strike s)
     {
         if (by == who || s.damage <= 0 || s.kind is Texts.Kind.Burn or Texts.Kind.Bleed) return null;
-        if (by is Foe foe) return s.art == Fighter.Art.Crush ? null : s.shot ? Cue.FoeShotHit : foe.Giant ? Cue.GiantHit : foe.Soldier ? Cue.SteelHit : Cue.FoeHit;
+        if (by is Foe foe) return s.art == Fighter.Art.Crush ? null : s.shot ? Cue.FoeShotHit : foe.Heavyset ? Cue.GiantHit : foe.Soldier ? Cue.SteelHit : Cue.FoeHit;
         if (by is not Hero hero || s.name is "dragon" or "dome blast" or "giant fist") return null; if (s.name == "star sent back") return Cue.FoeShotHit;
         if (hero.half != Hero.Half.None) return Sister(hero, s);
         return hero.job switch
