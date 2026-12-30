@@ -13,7 +13,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | At work | Where it stands |
 | --- | --- |
 | Interface lead | READY `claude/interface-lead-pro` `e60cbf29` (class words fit; the chapters exception was a check fault, mended). Stopped. Ships with the next release, gathered with Motion, Fight and skill art |
-| Motion lead | Lin's cloth READY (`46e23448`). Now: the new Lielle on her moves, then the angel's wings |
+| Motion lead | READY and stopped, `claude/motion-lielle` `8f047d16` (holds Lin's cloth and the Model branch; Lielle's moves fit, the angel's wings beat; not seen in Unity) |
 | Skill art worker (the coordinator's) | READY `claude/skill-art` `d9c8ea69` (12 squares and the class passive; not seen in Unity; Clean Cut is the weakest). Four Flow pictures lie unsaved in "Hero Gacha - cards": Orca's browser stopped loading. Ships with the next release |
 | Fight lead | Started 30 December (`claude/fight-story-plain`): no choice between rounds in story; tanks keep a target; enemies never appear from behind; story fights plain, only bosses keep warnings |
 | Model lead | READY and stopped, `claude/model-twins-lielle` `75df99de`: angel, wolf, new Lielle (not seen in Unity; Lielle waits for Motion's check). Eva and Mor wait for the owner's art |
