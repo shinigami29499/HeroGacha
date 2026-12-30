@@ -2,6 +2,39 @@
 
 Held by: the Claude UI writer lead, a side session of the coordinator (`local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), since 30 December 2026, branch `claude/kind-kowalevski-0dda09`.
 
+## Patch lines of 1.36 (sent to the Release lead, 30 December)
+
+## Heroes
+- Lin now looks closer to her card, with her braid over her left shoulder and her side hair lying close.
+- Every hero now has a firmer shade and outline.
+## Fight
+- Lin's brows no longer cover her eyes in a fight.
+- Each hero now stands in her own way, and her basic attacks have their own wind-up and follow-through.
+
+## Windows display settings (sent to the Interface lead, 30 December)
+
+Proposed keys for `screens.txt`; not built or seen in Unity. Resolutions show as numbers, like `1920 x 1080`.
+
+```
+set.window = Display mode
+set.window.0 = Window
+set.window.1 = Borderless
+set.window.2 = Full screen
+set.resolution = Resolution
+set.dlss = DLSS
+set.dlss.0 = Off
+set.dlss.1 = Quality
+set.dlss.2 = Balanced
+set.dlss.3 = Performance
+set.dlss.4 = Ultra performance
+set.dlss.line.0 = Drawn at full\nresolution
+set.dlss.line.1 = Sharpest picture,\nsmall speed gain
+set.dlss.line.2 = Even picture\nand speed
+set.dlss.line.3 = Softer picture,\nfaster
+set.dlss.line.4 = Softest picture,\nfastest
+set.dlss.none = Needs an NVIDIA\nRTX graphics card
+```
+
 ## Patch lines of 1.35 (sent to the Release lead, 30 December)
 
 They replace the three lines under "Attack texts" below.
