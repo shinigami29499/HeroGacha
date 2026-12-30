@@ -8,10 +8,15 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 **Account:** Pro (owner: "This is pro account so use lead wisely"), `.local/plan` says `20`: one lead at a time unless there is real need, Sonnet 5.6, medium. Start of the day: 1% of 5 hours, 51% of the week used (resets Sunday 17:00).
 
+**Account swap** (owner, 30 December: "On credit 5h at 80 plz swap to the other hand4 gst team prem account and allow bit more budge. Wrapup b4 if needed"): at 80% of the 5-hour limit (the watch floor of 20% left also covers the week), the leads wrap up; then `orca account select --agent claude --account system` (hand4, team) and a new coordinator chat is launched with "continue". There: a bit more budget, `.local/plan` says `100`, hard leads may run Opus 5.6 high.
+
 | At work | Where it stands |
 | --- | --- |
-| Interface lead  | Started 30 December: the overrunning words "Assassin" and "Twinsoul", the playground tab overlap, then the weak pages (`Teams/interface.md`, "Handover after batches 1 and 2") |
-| Motion lead | Started 30 December: "Lin model now need better cloth physic" (`claude/motion-lin-cloth`) |
+| Interface lead | READY `claude/interface-lead-pro` `e60cbf29` (class words fit; the chapters exception was a check fault, mended). Stopped. Ships with the next release, gathered with Motion, Fight and skill art |
+| Motion lead | READY `claude/motion-lin-cloth` `46e23448` (Lin's braid and coat; seen in Unity; not on a phone or in a team fight). Ships with the next release |
+| Skill art worker (the coordinator's) | Started 30 December: painted skill squares for Isveig, Severine, Nashira with ComfyUI and Animagine XL on this PC (`claude/skill-art`) |
+| Fight lead | Started 30 December (`claude/fight-story-plain`): no choice between rounds in story; tanks keep a target; enemies never appear from behind; story fights plain, only bosses keep warnings |
+| Model lead | Started 30 December (`claude/model-twins-lielle`): Evamor's true forms (angel, wolf) first, then Lielle. Eva and Mor wait for the owner's new art ("Base wait my new art") |
 
 **Out:** 1.30 (build 36), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
 

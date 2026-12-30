@@ -4,9 +4,9 @@ Look and rules: Design/cards/TWINS.md, "Second design" (29 December 2026), sheet
 The angel has Eva's face, hair and skeleton, a white knight's coat with silver plates, and two wings (Wing_L_0 to _3 with the feathers on Wing_L_Fan_0 to _4, and _R); Spear, Shield and Bow are bones only, the VFX lead draws them.
 Both are grown and have the same skeleton, so every move fits both; Mor has no legs, her tail of white flame hangs on the chain Spirit_0 to Spirit_7. Eva stands as tall as Lin; Mor is drawn in the game at SCALE and is slimmer.
 Always: solid cloth and a skirt that shows nothing from below: Mor's is closed by a cushion of its own cloth, Eva wears solid trousers under her coat (closed_below() checks both in several poses). Their weapons are light and smoke and come from the VFX lead: only the bones Sword, Sword_L (Eva) and Bow (Mor) mark where they are held."""
-REMARKS = ("slit 2 3", "slit 7 8") if sys.argv[sys.argv.index("--") + 4].lower() != "mor" else ()           # for bones.txt: the two chains of the skirt beside each slit of Eva's coat
 FORM = 2                                                # the new form of 29 December 2026 (five and a half heads); see hero_base.py
 import os, sys
+REMARKS = ("slit 2 3", "slit 7 8") if sys.argv[sys.argv.index("--") + 4].lower() != "mor" else ()           # for bones.txt: the two chains of the skirt beside each slit of Eva's coat
 here = os.path.dirname(os.path.abspath(__file__))
 WHO = sys.argv[sys.argv.index("--") + 4].lower(); EVA = WHO != "mor"; ANGEL = WHO == "angel"; MARK = "Angel" if ANGEL else "Eva" if EVA else "Mor"; ASSETS = "Eva" if EVA else "Mor"; SCALE = 1 if EVA else .94                   # Mor as tall as .94 of her sister (design lead, 29 December 2026)
 if sys.argv[sys.argv.index("--") + 3] == "-": sys.argv[sys.argv.index("--") + 3] = ""

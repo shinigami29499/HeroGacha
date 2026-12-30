@@ -21,6 +21,7 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 ## Art
 
+- **The owner makes the big hero art card** (owner, 30 December 2026: "Okay art card is my job. The big one, others than that it is urs"). All other art is the team's: skill art (locally in ComfyUI with Animagine XL, may be refined in Google Flow), faces, portraits, places and the rest. Earlier the same day the owner also named the T-pose sheets as theirs; unless they say they meant only the card, do not start T-pose sheets.
 - Cards are 5:7, drawn like Lielle's card: the same line and shading, proportions and level of detail, the head on exactly the same mark, a simple ground in the hero's theme colour.
 - Draw with the local model first and refine with Nano Banana (3 where it can, else 2.1). Use it whenever possible.
 - Skill icons are painted like the cards: never like a child's drawing, no bodies, no feet, no big faces; a hand is fine.

@@ -1,13 +1,13 @@
 """One silent watch over free memory and credit, for any tool (Claude, Codex, ...). No model runs, so it costs nothing.
 
-    python -I .claude/scripts/watch.py start --tool claude|codex [--credit 15] [--ram 3]
+    python -I .claude/scripts/watch.py start --tool claude|codex [--credit 15] [--limit 5h|week|both] [--ram 3]
     python -I .claude/scripts/watch.py status     what it reads now, and any warning
     python -I .claude/scripts/watch.py wait       ends at the next warning: run it in the background
     python -I .claude/scripts/watch.py stop
 
 "start" leaves a hidden program running that outlives the chat's command. It says nothing until something is low:
 available physical memory or commit headroom at or under --ram GiB (three minutes in a row), or credit left at or under --credit percent of the
-limits of --tool, as Orca reports them (Orca has to be open). Then it keeps the warning for "status" and "wait"
+limit of --tool named by --limit (both: the fuller one), as Orca reports them (Orca has to be open). Then it keeps the warning for "status" and "wait"
 and shows one silent Windows notification. It stops no program. It ends by itself after a day. Windows.
 """
 import ctypes, hashlib, json, os, shutil, subprocess, sys, tempfile, time
@@ -65,14 +65,21 @@ def memory_text(available, commit, floor):
     return f"{available:.1f} GiB RAM available, {commit:.1f} GiB commit headroom (floor {floor:g} GiB)"
 
 
-def credit(tool):
-    """Percent left of the fuller limit of the tool. Only numbers are kept: the same answer holds account names."""
+LIMITS = {'5h': ('session',), 'week': ('weekly',), 'both': ('session', 'weekly')}
+
+
+def credit(tool, window):
+    """Percent left of the watched limit of the tool (of two, the fuller one). Only numbers are kept: the same answer holds account names."""
     orca = os.environ.get('ORCA_CLI_COMMAND') or shutil.which('orca')
     out = subprocess.run([orca, 'account', 'list', '--json'], capture_output=True, timeout=90, creationflags=NO_WINDOW).stdout
     limits = json.loads(out.decode('utf-8'))['result']['rateLimits'][tool]
     if time.time() * 1000 - limits['updatedAt'] > 30 * 60 * 1000:
         raise ValueError('old reading')
-    return 100 - max(limits[name]['usedPercent'] for name in ('session', 'weekly') if limits.get(name))
+    return 100 - max(limits[name]['usedPercent'] for name in LIMITS[window] if limits.get(name))
+
+
+def named(state):
+    return {'5h': ' of the 5-hour limit', 'week': ' of the week'}.get(state.get('window'), '')
 
 
 def notify(text):
@@ -110,9 +117,9 @@ def run():
         if time.time() >= next_credit:
             next_credit = time.time() + 300
             try:
-                state['credit'] = credit(state['tool'])
+                state['credit'] = credit(state['tool'], state.get('window', 'both'))
                 if state['credit'] <= state['credit_floor'] and 'credit' not in warnings:
-                    warnings['credit'] = f"CREDIT CRITICAL: {state['credit']:.0f}% of {state['tool']} left (floor {state['credit_floor']:g}). Wrap up now."
+                    warnings['credit'] = f"CREDIT CRITICAL: {state['credit']:.0f}% of {state['tool']} left{named(state)} (floor {state['credit_floor']:g}). Wrap up now."
                     new.append(warnings['credit'])
                 elif state['credit'] > state['credit_floor'] + 5:
                     warnings.pop('credit', None)
@@ -141,7 +148,7 @@ def report(state):
             ram = 'LOW MEMORY: ' + ram
     except OSError as error:
         ram = f"RAM status unavailable: {error}"
-    line = f"Watching: {ram}; {state['tool']} credit {left} (floor {state['credit_floor']:g})."
+    line = f"Watching: {ram}; {state['tool']} credit {left}{named(state)} (floor {state['credit_floor']:g})."
     return ' '.join([line] + [message for key, message in state.get('warnings', {}).items() if key != 'ram'])
 
 
@@ -155,7 +162,10 @@ def main():
     if command == '_run':
         run()
     elif command == 'start':
-        wanted = {'tool': option('--tool', 'claude'), 'credit_floor': float(option('--credit', 15)), 'ram_floor': float(option('--ram', 3))}
+        wanted = {'tool': option('--tool', 'claude'), 'credit_floor': float(option('--credit', 15)), 'ram_floor': float(option('--ram', 3)),
+                  'window': option('--limit', 'both')}
+        if wanted['window'] not in LIMITS:
+            sys.exit('--limit takes 5h, week or both')
         if not (alive(state) and all(state.get(k) == v for k, v in wanted.items())):
             save(dict(wanted, token=f'{os.getpid()}-{time.time()}', warnings={}))
             python = os.path.join(os.path.dirname(sys.executable), 'pythonw.exe')

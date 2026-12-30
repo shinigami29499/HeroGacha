@@ -78,7 +78,7 @@ for k in "LR":
 # ---------------------------------------------------------------- skirt: three layers with hems cut in bows
 def small_skirt(p):
     top, low = small_trunk(U((0, 0, SKTOP))).z, small_leg(U((.09, 0, .75))).z; t = (SKTOP - p.z) / (SKTOP - .75)
-    return U((p.x * mix(t, .97, .95), .012 + (p.y - .012) * mix(t, .97, .95), top + (low - top) * t))
+    return U((p.x * mix(t, .915, .95), .012 + (p.y - .012) * mix(t, .93, .95), top + (low - top) * t))          # at the waist as slim as the trunk of FORM 2
 def on_skirt(a, z):
     """Weights of a point of the skirt: the trunk at the top, further down the two nearest of ten chains."""
     d = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); own = step(.06, .34, d); p = skirt(a, z)
@@ -111,10 +111,10 @@ AS = np.linspace(-math.pi, math.pi, 40 if LOW else 64, False)
 def belt(a, dz, off): z = sash_z(a) + dz; return skirt(a, z, off) if z < SKTOP else around(z, a, off + .006)
 def sash_ring():
     rows = (.028, .016, .0, -.016, -.028); outer = [[belt(a, d, .027) for a in AS] for d in rows]; inner = [[belt(a, d, .014) for a in AS] for d in reversed(rows)]
-    ties_region[0] = "trunk"; ring(outer, inner, ["blue"] * 10, [trunk(p) for r in outer + inner for p in r])
+    ties_region[0] = small_skirt; ring(outer, inner, ["blue"] * 10, [trunk(p) for r in outer + inner for p in r])
 sash_ring()
 at = belt(BOW, 0, .036); out = U((math.sin(BOW), -math.cos(BOW), 0))
-bow(at, out.cross(U((0, 0, -1))) + U((0, 0, .25)), (0, 0, 1), out, .056, .020, .011, "blue", there(trunk, "trunk"))
+bow(at, out.cross(U((0, 0, -1))) + U((0, 0, .25)), (0, 0, 1), out, .056, .020, .011, "blue", there(trunk, small_skirt))
 for i in range(2):
     name = f"Ribbon_sash_{i}"; pts = RIBBONS[name][1]; strip(pts, lambda u: .010 + .008 * u, out, "blue", there(along(name, pts), small_skirt))
 
@@ -202,7 +202,7 @@ def on_mane(p, u):
 def mantle(off, long_, colour, cols, rows):
     ends = lambda u: ((.78 if colour == "hair" else .82) + .19 * math.sin(math.pi * u) ** .7 + .025 * math.cos(u * 34)) * long_
     us = sorted({round(float(x), 4) for x in np.linspace(0, 1, cols)}); g = [[(u, ends(u) * t) for u in us] for t in np.r_[np.linspace(0, .24, 9), np.linspace(.24, 1, rows - 6)[1:]]]
-    pts = [[(fall_ if colour == "hair" else mane)(u, max(v, 0 if colour == "hair" else .03), off) + U((0, .006 * math.cos(u * 38) * step(0, .5, v), 0)) for u, v in r] for r in g]; G = np.array([[tuple(p) for p in r] for r in pts]); R, N = G.shape[:2]
+    pts = [[(fall_ if colour == "hair" else mane)(u, max(v, 0 if colour == "hair" else .03), off) + U((.030 * math.sin(v * 9.5 + u * 5) * step(.30, .80, v), .006 * math.cos(u * 38) * step(0, .5, v), 0)) for u, v in r] for r in g]; G = np.array([[tuple(p) for p in r] for r in pts]); R, N = G.shape[:2]
     nrm = np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0)); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True) + 1e-9; nrm *= 1 if nrm[R // 2, N // 2, 1] > 0 else -1
     fat = np.array([[.016 * (1 - .8 * t) * (.25 + .75 * min(1, t * 6)) for _ in us] for t in np.linspace(0, 1, R)])[..., None]; v_ = list(G.reshape(-1, 3)) + list((G - nrm * fat).reshape(-1, 3)); o = R * N; f = []
     for a in range(R - 1):
@@ -221,11 +221,11 @@ taper = lambda u: min(1, .04 + 2.2 * u) * (1 - max(0, (u - .60) / .40) ** 1.35)
 #          across, from, to, half width, how far the tip swings out, how deep it lies
 for i, (u, v0, v1, wide, swing, off) in enumerate(((.02, .02, .84, .030, -.9, -.002), (.12, .0, .95, .038, -.6, -.002), (.24, .01, .99, .042, -.3, -.002), (.37, .0, 1.0, .042, -.5, -.002), (.50, .01, 1.0, .042, .2, -.002), (.63, .0, 1.0, .042, .5, -.002), (.76, .01, .98, .042, .3, -.002), (.88, .0, .94, .038, .6, -.002), (.98, .02, .86, .030, .9, -.002),
                                                    (.07, .10, .92, .026, -1.0, .010), (.31, .30, .94, .028, -.8, .012), (.57, .26, .96, .028, .7, .012), (.93, .10, .92, .026, 1.0, .010))):
-    p = [fall_(u, v0 + (v1 - v0) * t, off + .012 * math.sin(t * math.pi) ** .6 - (.016 if v0 > .05 else .003) * (1 - step(0, .18, t))) + U(((.022 + .022 * t) * math.sin(t * 8 + i * 1.7) * step(.15, .5, t), .018 * math.sin(t * 11 + i * 2) * t * step(.2, .5, t), 0)) for t in np.r_[np.linspace(0, .2, 5), np.linspace(.2, 1, 9)[1:]]]
+    p = [fall_(u, v0 + (v1 - v0) * t, off + .012 * math.sin(t * math.pi) ** .6 - (.016 if v0 > .05 else .003) * (1 - step(0, .18, t))) + U(((.026 + .046 * t) * math.sin(t * 8 + i * 1.7) * step(.15, .5, t), .018 * math.sin(t * 11 + i * 2) * t * step(.2, .5, t), 0)) for t in np.r_[np.linspace(0, .2, 5), np.linspace(.2, 1, 9)[1:]]]
     lock(p + curl(p[-1], (swing, .5, 0), .062, .44, 4)[1:], wide, "deep" if i in (3, 5) else "hair", .32, hanging(u), U((0, -.10, 1.05)), taper, 20 if LOW else 32)
 # five full strands over the back, each with its own length, width and wave (design lead, 29 December 2026: "one flat sheet")
 for i, (u, v0, v1, wide, swing, off, beat) in enumerate(((.15, .09, .80, .046, -.8, .020, .3), (.33, .12, .97, .054, -.5, .027, 1.6), (.51, .08, .86, .050, .5, .022, 3.2), (.68, .13, 1.0, .054, .4, .028, 4.4), (.86, .10, .76, .046, .8, .020, 5.9))):
-    p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .30, t) - .022 * (1 - step(0, .22, t))) + U(((.014 + .034 * t) * math.sin(t * 7.5 + beat) * step(.10, .45, t), .020 * math.sin(t * 9 + beat * 1.7) * t, 0)) for t in np.linspace(0, 1, 11)]
+    p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .30, t) - .022 * (1 - step(0, .22, t))) + U(((.018 + .062 * t) * math.sin(t * 7.5 + beat) * step(.10, .45, t), .020 * math.sin(t * 9 + beat * 1.7) * t, 0)) for t in np.linspace(0, 1, 11)]
     lock(p + curl(p[-1], (swing, .5, 0), .070, .46, 4)[1:], wide, "hair", .40, hanging(u), U((0, -.10, 1.05)), lambda u_: min(1, .04 + 2.6 * u_) * (1 - max(0, (u_ - .55) / .45) ** 1.5), 20 if LOW else 32)
 # flat strands on the inner side, towards her back: when she lies on the ground one looks at it, and it was one flat sheet (design lead, 29 December 2026). The light ones start below the shoulders, so the shade behind her neck stays
 for i, (u, v0, v1, wide, beat) in enumerate(((.08, .06, .82, .044, .4), (.22, .27, .95, .050, 1.9), (.36, .05, .99, .054, 3.1), (.50, .24, .97, .050, 4.6), (.64, .05, 1.0, .054, .9), (.78, .28, .94, .050, 2.6), (.92, .06, .81, .044, 5.2))):
@@ -268,8 +268,8 @@ def lily(c, long_, turn_):
     global WHOLE
     flower(c, OUT, 6, long_, long_ * .25, "petal", HEADW, curl=.55, turn_=turn_); ea = OUT.cross(U((0, 0, 1))).normalized(); eb = ea.cross(OUT).normalized(); WHOLE = True
     for i in range(3):
-        a = turn_ + .5 + math.tau * i / 3; tip = c + (ea * math.cos(a) + eb * math.sin(a)) * long_ * .34 + OUT * long_ * .66
-        tube([c + OUT * .004, c.lerp(tip, .5) + OUT * long_ * .14, tip], lambda t: .0020, "gold", HEADW, sides=3); ball(tip, (.0030,) * 3, "gold", HEADW, n=6, m=5)
+        a = turn_ + .5 + math.tau * i / 3; tip = c + (ea * math.cos(a) + eb * math.sin(a)) * long_ * .18 + OUT * long_ * .46
+        tube([c + OUT * .004, c.lerp(tip, .5) + OUT * long_ * .08, tip], lambda t: .0016, "gold", HEADW, sides=3); ball(tip, (.0026,) * 3, "gold", HEADW, n=6, m=5)
     WHOLE = False
 lily(LILY + OUT * .003, .066, .3)
 lily(LILY + U((.004, -.014, -.052)) + OUT * .002, .044, 1.1)

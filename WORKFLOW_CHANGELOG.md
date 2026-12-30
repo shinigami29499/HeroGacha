@@ -7,6 +7,24 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 6.2 · 2026-12-30 · One worker for each lead on the small plan
+
+- **Before:** on the smallest plan, one worker at a time over all teams.
+- **After:** up to one worker for each lead at work.
+- **Why:** the owner: "Allow upto 1 worker per lead".
+- **Read:** `Teams/rules/coordinator.md`, "Account and usage".
+- **On the next request:** nothing.
+- **Ask first:** nothing.
+
+### 6.1 · 2026-12-30 · The credit watch follows the 5-hour limit
+
+- **Before:** the watch warned on whichever of the 5-hour and weekly limits was fuller.
+- **After:** `watch.py --limit 5h|week|both`; this project starts it with `5h`, so the week is not watched.
+- **Why:** the owner: "I want credit watch to wacth 5h instead of weak".
+- **Read:** `Teams/rules/coordinator.md`, "Account and usage".
+- **On the next request:** a coordinator restarts its watch with `--limit 5h`.
+- **Ask first:** nothing.
+
 ### 6.0 · 2026-12-30 · Three checks before a release; faster and cheaper work
 
 A major number: testing before a release is cut to three checks.

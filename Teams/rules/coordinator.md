@@ -58,7 +58,7 @@ Work at the same time spends the plan limit faster. Read plan and usage before s
 
 - **Left** is 100 minus the fuller of the two limits.
 - **Reserve** is what saving everything still needs: 5% for the coordinator, 2% for each lead with unsaved work, and what the step in hand still needs (a release: 5%).
-- **One silent watch, for any tool** (owner, 29 December 2026: "i want a silent watch even use claude, codex, orca will run when I continue"). `python -I .claude/scripts/watch.py start --tool claude|codex --credit <floor>`, the floor being the reserve plus 5, leaves a hidden program that reads the tool's limits (through Orca) every five minutes and the free memory every minute. No model runs, so it costs nothing. It says nothing until something is low, then shows one silent Windows notification. The coordinator reads `watch.py status` when it is awake anyway, before starting a lead or a job; a tool that wakes a chat when a background command ends (Claude Code) also runs `watch.py wait` in the background.
+- **One silent watch, for any tool** (owner, 29 December 2026: "i want a silent watch even use claude, codex, orca will run when I continue"). `python -I .claude/scripts/watch.py start --tool claude|codex --credit <floor> --limit 5h`, the floor being the reserve plus 5 (the owner, 30 December 2026: "I want credit watch to wacth 5h instead of weak"; `--limit week` or `both` when the owner says so), leaves a hidden program that reads the tool's limits (through Orca) every five minutes and the free memory every minute. No model runs, so it costs nothing. It says nothing until something is low, then shows one silent Windows notification. The coordinator reads `watch.py status` when it is awake anyway, before starting a lead or a job; a tool that wakes a chat when a background command ends (Claude Code) also runs `watch.py wait` in the background.
 - **Before a job** estimate its cost: a small fix 2%, a step with its test turn 8%, a whole feature 15%. A job that does not fit in what is left above the reserve is not started; a smaller one is.
 - **Left under twice the reserve:** start nothing new.
 - **Left under the reserve plus 5%:** critical. Wrap up now, then tell the owner what is saved, what is not finished and when the limit resets.
@@ -67,11 +67,11 @@ These figures are first estimates. At every wrap-up, write in STATE.md what was 
 
 | Plan | Workers at work at once, over all teams | Leads at work at once |
 | --- | --- | --- |
-| 20 | 1 | Up to 3 |
+| 20 | Up to 1 for each lead | Up to 3 |
 | 100 | Up to 3 | Up to 3 |
 | 200 | Each unit with no shared files, up to 8 | One for each area |
 
-An idle lead does not count; a contractor counts as a lead. Start as few as the work needs. On `20` a lead does its units itself and keeps the worker for the second check.
+An idle lead does not count; a contractor counts as a lead. Start as few as the work needs. On `20` a lead does its units itself and keeps its one worker for the second check or a separate unit.
 
 **The owner decides how many work at once** (30 December 2026: "rmove that rule. That for 5h limit but I test and think I should decide it"). Usage alone cuts no worker and no lead. The owner sets another number in words or in STATE.md. The plan table above and "Handing over before the credit runs out" stay.
 

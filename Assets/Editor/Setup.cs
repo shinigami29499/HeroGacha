@@ -93,6 +93,28 @@ public static class Setup
     [MenuItem("Game/Build Evamor")]
     public static void Sisters() { Heroine("Assets/Eva", "Eva"); Heroine("Assets/Mor", "Mor"); }
 
+    /// <summary>Evamor's true forms from Assets/Angel and Assets/Wolf (Tools/make_evamor.py angel, Tools/make_wolf.py): bodies only, no fighter. FormBody.cs finds them in Resources by these names. Not part of the whole build until they were seen in Unity.</summary>
+    [MenuItem("Game/Build the true forms")]
+    public static void TrueForms()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop the game first");
+        Directory.CreateDirectory(Out + "/Angel"); Directory.CreateDirectory(Out + "/Wolf"); Directory.CreateDirectory(Out + "/Resources"); AssetDatabase.Refresh(); GameObject go = null;
+        try
+        {
+            // The angel stands in Eva's place and takes her poses, so she needs her own skin, hair and cloth and nothing of a fighter.
+            Vrm.Of = "Assets/Angel"; var body = Vrm.Load(Out + "/Angel"); Chibi.SizesForBorrowed(); body = Chibi.Make(body, Out + "/Angel");
+            go = Body(body, "Angel", false, null); UnityEngine.Object.DestroyImmediate(go.GetComponent<CharacterController>()); UnityEngine.Object.DestroyImmediate(go.transform.Find("Shadow").gameObject);
+            PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Angel.prefab"); UnityEngine.Object.DestroyImmediate(go);
+            // The wolf is no human body: WolfBody.cs moves it by the names of its bones. It hangs under an empty top, because FormBody sets the turn of the top.
+            Vrm.Of = "Assets/Wolf"; go = new GameObject("Wolf"); var beast = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Wolf/Hero.fbx"), go.transform); beast.name = "Body";
+            foreach (var a in go.GetComponentsInChildren<Animator>(true)) UnityEngine.Object.DestroyImmediate(a);
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.sharedMaterials = r.sharedMaterials.Select(old => Mat($"Wolf-{old.name}", "Game/Toon", m => Vrm.Colour(m, old.name, Vrm.Picture(old), false))).ToArray();
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 8;
+            PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Wolf.prefab"); AssetDatabase.SaveAssets(); Debug.Log("The true forms are ready");
+        }
+        finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }
+    }
+
     /// <summary>Weapons that lie beside a body as files of their own (Weapons/, Tools/make_evamor_weapons.py) go onto the bones of the same names. Their origin is the place of the bone, their axes are those of the standing body.</summary>
     static void Arm(GameObject go, string from, string name)
     {
