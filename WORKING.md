@@ -241,6 +241,15 @@ It is shared with the ShinigaCim sessions and has crashed from too many heavy jo
 - **The House chore lead does this** and may also remove other temporary data and caches that programs make again, without asking (owner, 30 December 2026: "let him decide and delete. no need to ask me"). It leaves what changed in the last two days, never follows a folder link, and reports what went, with sizes. Never: chat histories, `Claude-Data`, downloaded models, installed programs, release builds, art, files of a running program.
 - **The House chore lead's round:** after each finished job, `clean.py` report, then `--delete`; keep `.claude/scripts/watch.py` running and tell the lead concerned about a low memory warning; tell the coordinator what should leave STATE.md; retire finished worktrees as in "Closing a worker".
 
+## After a release
+
+The coordinator does this as soon as a release is out, without asking (owner, 30 December 2026: "don't ask"):
+
+1. Write every plan, open job and unfinished piece of that phase into `STATE.md`, "Next release", with its branch. New leads of the next release take them from there; old leads are not carried on.
+2. For each lead of the released phase: commit and push what its worktree still holds, then `python -I .claude/scripts/retire.py <folder> <name>`.
+3. Archive those leads (never one that is still working).
+4. `python -I .claude/scripts/clean.py`, read the list, then `--delete`.
+
 ## The interface
 
 The Interface team lead has the whole interface (owner, 27 December 2026: "pass the ui design and creating job to 1 session"): menus, hero pages, team positions, the blocks in the fight. Designs are shown to the owner as drawings before anything is built. The look must be our own, clearly different from Chaos Zero Nightmare and other games (owner: "so we don't get copy right issued").

@@ -4,6 +4,16 @@ Part of [WORKING.md](../../WORKING.md), with the same weight. Read it when your 
 
 ## Testing
 
+### Test only what is complex
+
+The owner on 31 December 2026: "release lead new rule. don't test easy case. don't test for degrade. keep test only for complex stuff. keep track of test list. also keep track of bug after release. so we can improve work flow". This comes before everything below that asks for more.
+
+- **No test for an easy case:** words, a picture, a colour, a layout move, a single number, anything a compile or one look would show.
+- **No test for degrade:** what already worked and was not the subject of the change is not tested again. No sweeps over pages, heroes or fights.
+- **Tests only for complex work:** saved progress, updates and signing, fight rules that act on each other, new systems, code every fighter or screen runs on. Before a release the game still builds and starts, and the old-save and update checks stand, because a fault there cannot be taken back.
+- **The test list** is [Teams/test-list.md](../test-list.md). A test is added there with why it is complex, and removed when that stops being true. A test that is not on the list is not run.
+- **The bug list** is [Teams/bugs.md](../bugs.md): every fault found after a release, by the owner or anyone, gets a line in the same turn, with what would have caught it. The House chore round reads it and improves the work flow from it.
+
 ### Before a release: three checks, no more
 
 The owner on 30 December 2026, "do it", from the version after 1.31. Before a release stand only:

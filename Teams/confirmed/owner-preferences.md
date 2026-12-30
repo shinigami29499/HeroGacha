@@ -23,6 +23,7 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 - **Only fantasy weapons, no guns, no technology** (owner, 30 December 2026: "Only fantasy weapon is allow, no gun, no tech"). Crossbows are fine. Holds for heroes, soldiers, monsters, art and effects.
 - **The owner makes the big hero art card** (owner, 30 December 2026: "Okay art card is my job. The big one, others than that it is urs"). All other art is the team's: skill art (locally in ComfyUI with Animagine XL, may be refined in Google Flow), faces, portraits, places and the rest. Earlier the same day the owner also named the T-pose sheets as theirs; unless they say they meant only the card, do not start T-pose sheets.
+- **The owner also makes the T-pose sheets** (owner, 30 December 2026, "is the ground rule . for card art and t pose is created by me set?"). Both the big hero card and the T-pose (four-view) sheet of a hero are the owner's: no team draws, repaints or generates them. A hero that lacks one, or whose card falls short, is reported to the owner and waits.
 - Cards are 5:7, drawn like Lielle's card: the same line and shading, proportions and level of detail, the head on exactly the same mark, a simple ground in the hero's theme colour.
 - Draw with the local model first and refine with Nano Banana (3 where it can, else 2.1). Use it whenever possible.
 - Skill icons are painted like the cards: never like a child's drawing, no bodies, no feet, no big faces; a hand is fine.
@@ -47,6 +48,15 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 - **Push `main` without asking** (owner, 29 December 2026, after being told the 1.29 push needed a yes: "do not ask for my yes next time"). The Release lead pushes tested releases to `main` and does not ask first. A block by the app's auto mode is not got round: it is reported in one line.
 
+## Hero and monster models
+
+- **400 to 500 bones for every model, the standard** (owner, 30 December 2026: "increase bone -> 400-500 per model . standard"). Every hero is brought up to it at its next rebuild; new models start there. Measure the frame cost on the phone.
+- **Hero models come from the owner from now on; monsters are the team's** (owner, same message: "future model will sent by me (only hero, monster u cook unless I said otherwise)"). The team fits, paints, rigs and animates what the owner sends; it builds no new hero model of its own. For Lin and Lielle the team goes on with its own models, to the owner's new card and sheet (owner: "nah keep old", about swapping in the generated Lin).
+
+## After every release
+
+- **House chore, then archive, without asking** (owner, 30 December 2026: "plz add rule to run house chore on every release done. when a release is done all lead of that phase then archived. don't ask"; "all plan for next release will put into other lead of new release"). Steps: `WORKING.md`, "After a release".
+
 ## Unity
 
 - **Up to three heavy jobs at once, within 15 GB** (owner, 30 December 2026: "allow up to 3 . count same with heavy job", "I will allow upt o 15gb"). Unity editors, Blender, renders and builds count together; the slots are in `WORKING.md`, "The computer". Each editor runs without a window on its own project folder. Start a job only with about 5 GB of memory free for it; drive `E:` had 26 GB free, so check the space before making another copy. This stands over the older rule of one editor and one turn at a time.
@@ -55,6 +65,8 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 - **Close the editor after the job** (owner, 30 December 2026: "Yes, close them"): a team closes the Unity editor it started when its job is done. An editor the owner opened is left alone. This replaces "Unity stays open" of 28 December wherever it still stands.
 
 ## Sessions
+
+- **New leads start and finished ones are archived without asking** (owner, 30 December 2026: "set rule for new lead to auto pop and old lead archived without asking me"). When there is a job, the coordinator starts its lead. When a lead has reported its batch done, and its work is committed and pushed and nothing of its own is still running, the coordinator archives it. Where the app itself shows a card in place of starting (a turn begun by another session's message), that card is all the owner is asked.
 
 - **How the coordinator runs the work** (owner, 29 December 2026, "yes" to the coordinator's four changes; they stand over WORKING.md where the two differ):
   1. See work before starting more: finished work is tested and released before new wishes go to the leads.
