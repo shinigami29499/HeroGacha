@@ -1,6 +1,15 @@
 # Release lead
 
-## 1.32 is out (30 December, build 38): start here
+## 1.33 is out (30 December, build 39): start here
+
+- **Out:** built from `f3f117f9`, version commit `1e570a77`, pushed to `origin/main`. APK 197 MB, Windows 198 MB, small updates from 1.32 18.6 MB, from 1.31 38.5 MB, from 1.30 51.4 MB; `--check` answers 1.33.
+- **In:** hero cards `88fc55e7` (branch head `c18ca4f1`), Interface batch 2 `5a9843e3`, soldiers `61126a0c`, hero sounds `ce8fc039`, VFX `766726d6`, Nashira's moves `1a7c8512`. `Amounts.FrostCard`, `SeverineCard` and `Nashira` are on.
+- **Added while joining:** role lines of the three (UI writer), Nashira's title and spoken line (the Story lead's, `Design/story/WORLD.md`), the Android permission line names "Afterquiet" again (the app label), asset lines, the check "nobody who is not built can be looked for" names the Ranger now. A guard chapter's squad is always silver (`Arena.Gold`).
+- **Checked:** old saves passed; a build, one demo fight without an exception; a film of Nashira's attack, Dark Star and Nightfall; `touch pages` 85 looked at, 2 `WRONG` (on Heroes the words "Assassin" and "Twinsoul" run 7 and 9 past their cells, Interface); second review of saves and updates found no break. Not tried: a phone, the self-update of the Windows game.
+- **Open:** the three new heroes have no painted skill squares (Design) and their skill texts are still Fight's drafts (UI writer). Large squads in guard chapters now bring crossbowman and alchemist, and the chapters were not measured again (Fight). No story chapter sets `watchGold`, so the golden kingdom is only met in the Playground. The app's label and icon name are still "Afterquiet" (`productName`; changing it would move the saved games of Windows).
+- **After this release:** in the main folder run `git pull --ff-only`; its uncommitted Unity rewrites do not clash.
+
+## 1.32 (30 December, build 38)
 
 - **Out:** built from `e2490755`, version commit `4e5bf365`, pushed to `origin/main`. APK 174 MB, Windows 179 MB, small updates from 1.31 24.8 MB, from 1.30 37.6 MB, from 1.29 40.5 MB; `--check` answers 1.32. One-fight check: demo fight and chapter 12 (soldiers) without an exception; old saves passed. Not tried: a phone, the self-update of the Windows game, the pages.
 - **For 1.33, arrived after the build began:** hero cards `6e6ba038` and `88fc55e7` (`claude/hero-cards-in-game`; then set `Amounts.FrostCard` and `SeverineCard` to true and name both heroes in the notes), Interface batch 2 `5a9843e3` (element signs, Gloamfire; on clashes of setting files take its copies).
