@@ -4,11 +4,12 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 ## Next release (1.38; 1.37 build 43 is out, its leads are archived)
 
-- **Celestia card** (Design): the owner's `D:/AnimeArt/HeroGacha/work/celestia-owner-2026-12-31/card.webp` goes into the game as her card; never repainted.
+- **Celestia card:** ready, `claude/design-celestia-138` `b223aae6`. Her glad and worried faces still show the calm smile; Story checks "golden child" and "golden banner" against her new look.
+- **New hero Reinhart, a Knight** (after 1.38): `Teams/confirmed/reinhart.md`.
 - **Celestia's new model** (Model, after Lielle): `sheet.webp` in the same folder, staff included, 400 to 500 bones.
 - **Lielle, then Lin's hair** (Model `local_d9bf280c-4ed2-4f35-9116-82f222812e43`). Lin's attempt so far: `claude/model-sheet-3` `20cc2b62`, not good enough to merge.
 - **Lin's captured kicks and punches** (Motion): `claude/motion-capture` `360e98af`, ready to join. Not checked: a whole fight, a phone.
-- **One hero of each in a team** (Fight): `claude/fight-one-of-each` `e334d0a0`, needs one check run; then smaller attack areas, ultimates medium or large (`fight-aoe-brief.md`).
+- **One hero of each in a team** (Fight): READY, `claude/fight-one-of-each` `61b9fd84`; 17 chapters are more than 18 points off their aim. Smaller areas: `2358e7c5`, local to Fight lead 138, being retuned.
 - **Patch notes** (UI writer): 1.37 names nothing for the runs, cards, Lielle's ultimate or the mini bosses.
 - **Isveig and Severine cards:** wait for the owner's drawings.
 - **DLSS:** the terms ask for a notice to NVIDIA, which only the owner can send; not tried in a built game.
