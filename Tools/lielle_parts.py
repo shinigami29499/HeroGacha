@@ -48,7 +48,8 @@ slab([[front(u * half_bib(z), z, .0062) for u in np.linspace(-1, 1, 9)] for z in
 for s in (1, -1):
     inlay(bodice, lambda x, z: front(x, z, .0045), ((s * .040, 1.262), (s * .058, 1.200), (s * .040, 1.120), (s * .046, 1.050)), lambda u: .0065 * fold(u), "white", lambda p: U((0, 0, p.z)))
     inlay(bodice, lambda x, z: front(x, z, .0045), ((s * .096, 1.230), (s * .082, 1.160), (s * .078, 1.080)), lambda u: .011 * fold(u), "white", lambda p: U((0, 0, p.z)))
-for z in (1.212, 1.166, 1.122): jewel(front(0, z, .0085), .0095, .0165, .006, "pearl", there(trunk, "trunk"))
+for z in (1.190, 1.148, 1.106):
+    for s in (1, -1): jewel(front(s * .030, z, .0085), .0085, .0155, .006, "steel", there(trunk, "trunk"))          # two rows of cut stones (sheet)
 # blue lacing at the back, as on the draft sheet
 def back_(x, z, off=.008): w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off; return around(z, math.pi - math.asin(max(-1, min(1, x / w))), off)
 for z in (1.065, 1.105, 1.145, 1.185, 1.225):
@@ -81,9 +82,9 @@ def small_skirt(p):
     return U((p.x * mix(t, .915, .95), .012 + (p.y - .012) * mix(t, .93, .95), top + (low - top) * t))          # at the waist as slim as the trunk of FORM 2
 def on_skirt(a, z):
     """Weights of a point of the skirt: the trunk at the top, further down the two nearest of ten chains."""
-    d = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); own = step(.06, .34, d); p = skirt(a, z)
-    w = {n: x * (1 - own) for n, x in trunk(p).items()}; c = (a / math.tau * 10) % 10; i = int(c); f = c - i; r = d * 3 - .5; j = max(0, min(2, math.floor(r))); g = min(1, max(0, r - j)); n = min(2, j + 1)
-    for chain_, x in ((i, 1 - f), ((i + 1) % 10, f)):
+    d = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); own = step(.05, .26, d); p = skirt(a, z)
+    w = {n: x * (1 - own) for n, x in trunk(p).items()}; c = (a / math.tau * SKC) % SKC; i = int(c); f = c - i; r = d * (SKR - 1) - .5; j = max(0, min(SKR - 2, math.floor(r))); g = min(1, max(0, r - j)); n = min(SKR - 2, j + 1)
+    for chain_, x in ((i, 1 - f), ((i + 1) % SKC, f)):
         for row, y in ((j, 1 - g), (n, g)): w[f"Cloth_Skirt_{chain_}_{row}"] = w.get(f"Cloth_Skirt_{chain_}_{row}", 0) + x * y * own
     return best4(w)
 SA = np.linspace(-math.pi, math.pi, 48 if LOW else 96, False)
@@ -96,11 +97,12 @@ def layer(off, hem, colour, inner, bows, deep, rows):
     ties_region[0] = small_skirt; first = len(V)
     ring(outer, under, [colour] * (len(ts) - 3) + ["pale", colour] + [colour] + [inner] * 5, ties)
     for i, t in enumerate(ts):                             # painted folds: light on the ridges, shade in the valleys and under the layer above
-        for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, .60 + .42 * math.cos(FOLDS * a + .5) * min(1, .35 + t) - .25 * (1 - t)))
+        for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, .66 + .42 * math.cos(FOLDS * a + .5) * min(1, .35 + t) - .55 * max(0, 1 - t / .45)))
     for i in range(len(under) * len(SA)): TONE[first + len(ts) * len(SA) + i] = .06
-layer(.000, lambda a: .758 - .030 * max(0, -math.cos(a)), "pale", "pale", 12, .018, 6 if LOW else 9)
-layer(.008, lambda a: .818 - .022 * max(0, -math.cos(a)), "white", "pale", 10, .022, 5 if LOW else 8)
-layer(.017, lambda a: .905 - .020 * max(0, -math.cos(a)) - .020 * max(0, -math.sin(a)), "white", "pale", 8, .024, 4 if LOW else 6)
+back = lambda a: max(0, -math.cos(a)) ** .8                  # short in front, a long tail behind, as on the sheet
+layer(.000, lambda a: .790 - .140 * back(a), "pale", "pale", 12, .016, 8 if LOW else 11)
+layer(.008, lambda a: .838 - .135 * back(a), "white", "pale", 11, .020, 7 if LOW else 10)
+layer(.017, lambda a: .925 - .125 * back(a) - .018 * max(0, -math.sin(a)), "white", "pale", 9, .022, 6 if LOW else 8)
 # short white trousers under the skirt
 def hoop(s, z, x, rx, ry): return [U((s * x + rx * math.cos(a), .002 + ry * math.sin(a), z)) for a in np.linspace(0, math.tau, 24, False)]
 loft([[around(z, a, -.002) for a in ANGLES] for z in (1.03, 1.0, .96, .92, .88, .85, .83)], "white", pelvis)
@@ -134,9 +136,9 @@ for s in (1, -1):
     # ------------------------------------------------------------ sleeves: a cut frill and a bow on the upper arm, a wide bell, a fitted cuff to the wrist
     N = 24 if LOW else 48; A = np.linspace(0, math.tau, N, False)
     def tie(p, v, a):
-        own = step(.55, .95, v); u = a / math.tau * 3; c = int(u) % 3; f = u - int(u); r = (v - .62) / .19 - .5; j = max(0, min(1, math.floor(r))); g = min(1, max(0, r - j)); n = min(1, j + 1)
+        own = step(.50, .92, v); u = a / math.tau * 6; c = int(u) % 6; f = u - int(u); r = (v - .58) / .14 - .5; j = max(0, min(2, math.floor(r))); g = min(1, max(0, r - j)); n = min(2, j + 1)
         out_ = {m: x * (1 - own) for m, x in w(p).items()}
-        for i, x in ((c, 1 - f), ((c + 1) % 3, f)):
+        for i, x in ((c, 1 - f), ((c + 1) % 6, f)):
             for row, y in ((j, 1 - g), (n, g)): out_[f"Cloth_Sleeve{k}_{i}_{row}"] = out_.get(f"Cloth_Sleeve{k}_{i}_{row}", 0) + x * y * own
         return best4(out_)
     vs = [0, .12, .25, .40, .55, .70, .82, .91, 1]; rows = [(v, 0) for v in vs] + [(1, -.006), (.91, -.006), (.55, -.007), (.25, -.008), (0, -.006)]
@@ -171,7 +173,7 @@ for s in (1, -1):
         for i in range(10): jewel(limb(s, .676, -math.pi + math.tau * (i + .5) / 10, .006), .006, .008, .002, "pale", there(w, "leg"))
     X = float(np.interp(.12, heights, table[:, 0])); fw = lambda p: (lambda up, t: {f"J_Bip_{k}_LowerLeg": up, f"J_Bip_{k}_Foot": (1 - t) * (1 - up), f"J_Bip_{k}_ToeBase": t * (1 - up)})(step(.115, .165, p[2]), step(-.045, -.085, p[1]))
     top = lambda a: .185 - .030 * max(0, 1 - abs(a) / .55) + .012 * max(0, 1 - abs(abs(a) - .75) / .35)
-    bands([[limb(s, top(a), a, .002) for a in A], [limb(s, top(a), a, .0110) for a in A], [limb(s, top(a) - .012, a, .0110) for a in A], [limb(s, .125, a, .0085) for a in A], [limb(s, .100, a, .0085) for a in A], [limb(s, .080, a, .002) for a in A]], ["pale", "pale", "white", "white", "white"], fw)
+    bands([[limb(s, top(a), a, .002) for a in A], [limb(s, top(a), a, .0110) for a in A], [limb(s, top(a) - .012, a, .0110) for a in A], [limb(s, .125, a, .0085) for a in A], [limb(s, .100, a, .0085) for a in A], [limb(s, .080, a, .002) for a in A]], ["blue", "blue", "white", "white", "white"], fw)
     def hoop2(y, half, z0, z1, n=18):
         c, h = (z0 + z1) / 2, (z1 - z0) / 2; return [U((s * X + math.copysign(abs(math.cos(a)) ** .8, math.cos(a)) * half, y, c + math.copysign(abs(math.sin(a)) ** .8, math.sin(a)) * h)) for a in np.linspace(0, math.tau, n, False)]
     shoe = [(.070, .018, .056, .112), (.064, .030, .048, .134), (.042, .036, .042, .148), (.012, .036, .032, .146), (-.014, .036, .022, .120), (-.038, .037, .012, .092), (-.064, .037, .005, .070), (-.088, .032, .003, .054), (-.106, .021, .004, .041), (-.119, .007, .010, .030)]
@@ -189,55 +191,56 @@ def line(az):
 M_ = 40 if LOW else 56; A = np.linspace(-math.pi, math.pi, M_, False)
 loft([[skull(az, line(az), -.016) for az in A]] + [[skull(az, line(az) + (deg(85) - line(az)) * t, .004) for az in A] for t in np.linspace(0, 1, 11)], "hair", HEADW, "HAIR")
 
-# the long hair behind her: one mantle with a darker one under it, waving locks over both
+# the long hair behind her: one soft mass of waves, as on the sheet, with broad locks on it that follow the same waves
 ZS = [mane(.5, v).z for v in MANE]
+MAIN = sorted((u, k) for k, u in SIDE.items())
+ALL = sorted(MAIN + [(u, k) for k, (_, u) in BESIDE.items()])          # across the hair: place and name
 def on_mane(p, u):
-    """Weights of the long hair: the head at the top, then the one root bone, then the two nearest of three chains."""
+    """Weights of the long hair: the head at the top, then the one root bone, then the two nearest of three chains; the tips follow the two nearest of nine."""
     z = p.z; t = float(np.interp(-z, [-q for q in ZS], range(len(ZS)))) - .5; i = max(0, min(len(ZS) - 2, math.floor(t))); y = min(1, max(0, t - i)); n = min(len(ZS) - 2, i + 1)
-    h = step(ZS[0] - .10, ZS[0] + .03, z); c = 0 if u < .5 else 1; x = min(1, max(0, (u - (.14, .5)[c]) / .36)); w = {"J_Bip_C_Head": h}
-    for chain_, q in ((c, 1 - x), (c + 1, x)):
-        for row, g in ((i, 1 - y), (n, y)):
-            name = "Hair_tail_0" if row == 0 else f"Hair_tail_{'RML'[chain_]}_{row - 1}"; w[name] = w.get(name, 0) + q * g * (1 - h)
+    h = step(ZS[0] - .10, ZS[0] + .03, z); w = {"J_Bip_C_Head": h}
+    for row, g in ((i, 1 - y), (n, y)):
+        if row == 0: w["Hair_tail_0"] = w.get("Hair_tail_0", 0) + g * (1 - h); continue
+        those = MAIN if row < TIPS else ALL; c = max(0, min(len(those) - 2, sum(1 for q in those if q[0] <= u) - 1)); x = min(1, max(0, (u - those[c][0]) / (those[c + 1][0] - those[c][0])))
+        for (_, k), q in ((those[c], 1 - x), (those[c + 1], x)):
+            name = f"Hair_tail_{k}_{row - TIPS}" if k in BESIDE else f"Hair_tail_{k}_{row - 1}"; w[name] = w.get(name, 0) + q * g * (1 - h)
     return best4(w)
 def mantle(off, long_, colour, cols, rows):
-    ends = lambda u: ((.78 if colour == "hair" else .82) + .19 * math.sin(math.pi * u) ** .7 + .025 * math.cos(u * 34)) * long_
+    ends = lambda u: (.90 + .10 * math.sin(math.pi * u) ** .7 + .030 * math.cos(u * 22)) * long_
     us = sorted({round(float(x), 4) for x in np.linspace(0, 1, cols)}); g = [[(u, ends(u) * t) for u in us] for t in np.r_[np.linspace(0, .24, 9), np.linspace(.24, 1, rows - 6)[1:]]]
-    pts = [[(fall_ if colour == "hair" else mane)(u, max(v, 0 if colour == "hair" else .03), off) + U((.030 * math.sin(v * 9.5 + u * 5) * step(.30, .80, v), .006 * math.cos(u * 38) * step(0, .5, v), 0)) for u, v in r] for r in g]; G = np.array([[tuple(p) for p in r] for r in pts]); R, N = G.shape[:2]
+    pts = [[(fall_ if colour == "hair" else mane)(u, max(v, 0 if colour == "hair" else .03), off) + U((0, .010 * math.cos(u * 25 + 2 * math.sin(v * 9)) * step(.15, .5, v), 0)) for u, v in r] for r in g]; G = np.array([[tuple(p) for p in r] for r in pts]); R, N = G.shape[:2]
     nrm = np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0)); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True) + 1e-9; nrm *= 1 if nrm[R // 2, N // 2, 1] > 0 else -1
     fat = np.array([[.016 * (1 - .8 * t) * (.25 + .75 * min(1, t * 6)) for _ in us] for t in np.linspace(0, 1, R)])[..., None]; v_ = list(G.reshape(-1, 3)) + list((G - nrm * fat).reshape(-1, 3)); o = R * N; f = []
     for a in range(R - 1):
         for b in range(N - 1): q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]
-    flat = [u for r in g for u, _ in r]; it = iter([on_mane(U(p), u) for u, p in zip(flat + flat, v_)]); add(v_, f, colour, lambda p: next(it), "HAIR"); P[-len(v_):] = [None] * len(v_)
-first = len(V); mantle(-.004, .90, "hair", 30 if LOW else 50, 16 if LOW else 26)
-TONE.update({i: .68 - .42 * step(1.60, 1.36, V[i][2]) for i in range(first, len(V)) if i not in TONE})      # in the shade of the strands that lie on it
-mantle(-.027, .95, "deep", 24 if LOW else 36, 12 if LOW else 18)
+    flat = [u for r in g for u, _ in r]; vs_ = [v for r in g for _, v in r]; it = iter([on_mane(U(p), u) for u, p in zip(flat + flat, v_)]); first = len(V); add(v_, f, colour, lambda p: next(it), "HAIR"); P[-len(v_):] = [None] * len(v_)
+    if len(V) == first + len(v_):          # painted waves: light on each crest, shade under it
+        for j, (u, v) in enumerate(zip(flat, vs_)): TONE[first + j] = .76 + .24 * math.sin(v * WAVES + u * 5 + 1.2) * step(.20, .45, v) - .10 * math.cos(u * 25) ** 2; TONE[first + o + j] = .14
+mantle(-.004, .96, "hair", 34 if LOW else 56, 24 if LOW else 34)
+mantle(-.028, 1.0, "deep", 24 if LOW else 36, 14 if LOW else 20)
 def hanging(u):
     f = lambda p: on_mane(U(p), u); f.region = None; return f
 def curl(p, way, r, turns=.62, n=5):
     """The end of a lock that rolls outwards and up."""
     way = U(way).normalized(); return [U(p) + way * r * math.sin(a) + U((0, 0, -r * (1 - math.cos(a)) * .9 * (1 if a < math.pi / 2 else .75))) for a in np.linspace(.35, math.tau * turns, n)]
-taper = lambda u: min(1, .04 + 2.2 * u) * (1 - max(0, (u - .60) / .40) ** 1.35)
-#          across, from, to, half width, how far the tip swings out, how deep it lies
-for i, (u, v0, v1, wide, swing, off) in enumerate(((.02, .02, .84, .030, -.9, -.002), (.12, .0, .95, .038, -.6, -.002), (.24, .01, .99, .042, -.3, -.002), (.37, .0, 1.0, .042, -.5, -.002), (.50, .01, 1.0, .042, .2, -.002), (.63, .0, 1.0, .042, .5, -.002), (.76, .01, .98, .042, .3, -.002), (.88, .0, .94, .038, .6, -.002), (.98, .02, .86, .030, .9, -.002),
-                                                   (.07, .10, .92, .026, -1.0, .010), (.31, .30, .94, .028, -.8, .012), (.57, .26, .96, .028, .7, .012), (.93, .10, .92, .026, 1.0, .010))):
-    p = [fall_(u, v0 + (v1 - v0) * t, off + .012 * math.sin(t * math.pi) ** .6 - (.016 if v0 > .05 else .003) * (1 - step(0, .18, t))) + U(((.026 + .046 * t) * math.sin(t * 8 + i * 1.7) * step(.15, .5, t), .018 * math.sin(t * 11 + i * 2) * t * step(.2, .5, t), 0)) for t in np.r_[np.linspace(0, .2, 5), np.linspace(.2, 1, 9)[1:]]]
-    lock(p + curl(p[-1], (swing, .5, 0), .062, .44, 4)[1:], wide, "deep" if i in (3, 5) else "hair", .32, hanging(u), U((0, -.10, 1.05)), taper, 20 if LOW else 32)
-# five full strands over the back, each with its own length, width and wave (design lead, 29 December 2026: "one flat sheet")
-for i, (u, v0, v1, wide, swing, off, beat) in enumerate(((.15, .09, .80, .046, -.8, .020, .3), (.33, .12, .97, .054, -.5, .027, 1.6), (.51, .08, .86, .050, .5, .022, 3.2), (.68, .13, 1.0, .054, .4, .028, 4.4), (.86, .10, .76, .046, .8, .020, 5.9))):
-    p = [fall_(u, v0 + (v1 - v0) * t, off * step(0, .30, t) - .022 * (1 - step(0, .22, t))) + U(((.018 + .062 * t) * math.sin(t * 7.5 + beat) * step(.10, .45, t), .020 * math.sin(t * 9 + beat * 1.7) * t, 0)) for t in np.linspace(0, 1, 11)]
-    lock(p + curl(p[-1], (swing, .5, 0), .070, .46, 4)[1:], wide, "hair", .40, hanging(u), U((0, -.10, 1.05)), lambda u_: min(1, .04 + 2.6 * u_) * (1 - max(0, (u_ - .55) / .45) ** 1.5), 20 if LOW else 32)
-# flat strands on the inner side, towards her back: when she lies on the ground one looks at it, and it was one flat sheet (design lead, 29 December 2026). The light ones start below the shoulders, so the shade behind her neck stays
-for i, (u, v0, v1, wide, beat) in enumerate(((.08, .06, .82, .044, .4), (.22, .27, .95, .050, 1.9), (.36, .05, .99, .054, 3.1), (.50, .24, .97, .050, 4.6), (.64, .05, 1.0, .054, .9), (.78, .28, .94, .050, 2.6), (.92, .06, .81, .044, 5.2))):
-    p = [mane(u, v0 + (v1 - v0) * t, -.030 - .013 * (1 - .8 * t)) + U(((.008 + .016 * t) * math.sin(t * 8 + beat) * step(.05, .35, t), 0, 0)) for t in np.linspace(0, 1, 9)]
+soft = lambda u: min(1, .06 + 2.4 * u) * (1 - max(0, (u - .62) / .38) ** 1.6)
+def wavy(u, v0, v1, off, swing, lag=0):
+    """A lock that runs down the hair in its waves."""
+    return [fall_(u, v0 + (v1 - v0) * t, off * step(0, .25, t) - .012 * (1 - step(0, .18, t))) + U((.9 * swing * math.sin((v0 + (v1 - v0) * t) * WAVES + u * 5 + lag) * step(.15, .45, t), .012 * math.cos((v0 + (v1 - v0) * t) * WAVES + u * 3 + lag) * step(.2, .5, t), 0)) for t in np.linspace(0, 1, 17)]
+#          across, from, to, half width, depth, how far it waves, which way its tip rolls
+for i, (u, v0, v1, wide, off, swing, roll) in enumerate(((.03, .03, .88, .034, .006, .022, -1), (.15, .02, .99, .048, .012, .024, -.6), (.28, .04, .92, .040, .022, .028, .5), (.40, .02, 1.04, .050, .014, .022, -.4),
+        (.52, .10, .95, .042, .026, .030, .5), (.63, .02, 1.05, .050, .014, .022, .4), (.75, .06, .90, .040, .023, .028, -.5), (.86, .02, .99, .048, .012, .024, .6), (.97, .03, .88, .034, .006, .022, 1))):
+    p = wavy(u, v0, v1, off, swing, i * .5)
+    lock(p + curl(p[-1], (roll, .5, 0), .026, .46, 5)[1:], wide, "hair", .36, hanging(u), U((0, -.10, 1.05)), soft, 24 if LOW else 40)
+# thin loose strands that lift from the mass, as on the card
+for i, (u, v0, v1, off) in enumerate(((.09, .20, .97, .034), (.34, .30, .90, .040), (.69, .28, .99, .040), (.92, .18, .86, .034))):
+    p = wavy(u, v0, v1, off, .040, 1.6 + i)
+    lock(p + curl(p[-1], (1 if u > .5 else -1, .4, 0), .022, .50, 5)[1:], .011, "deep" if i % 2 else "hair", .40, hanging(u), U((0, -.10, 1.05)), soft, 20 if LOW else 32)
+# strands on the inner side, towards her back: when she lies on the ground one looks at it
+for i, (u, v0, v1, wide, beat) in enumerate(((.10, .08, .86, .046, .4), (.30, .24, .98, .050, 1.9), (.50, .10, 1.0, .052, 3.1), (.70, .24, .98, .050, 4.6), (.90, .08, .86, .046, .9))):
+    p = [mane(u, v0 + (v1 - v0) * t, -.030 - .013 * (1 - .8 * t)) for t in np.linspace(0, 1, 11)]
     lock(p, wide, "hair" if i % 2 else "deep", .14, hanging(u), U((0, 1.6, 1.05)), lambda u_: min(1, .10 + 3 * u_) * (1 - max(0, (u_ - .70) / .30) ** 1.5), 12 if LOW else 22)
-# the wide curls at her sides that spread out, as on the card
-for s in (1, -1):
-    u = .02 if s < 0 else .98
-    for i, (above, path, wide) in enumerate((((.05, .16, .28), ((.150, .150, 1.250), (.196, .155, 1.130), (.246, .155, 1.030), (.276, .150, .950), (.330, .145, .900)), .024),
-                                      ((.05, .20, .36, .48), ((.190, .185, 1.090), (.205, .190, .930), (.250, .185, .790), (.280, .180, .690), (.338, .175, .635)), .028),
-                                      ((.05, .22, .40, .52), ((.150, .220, .900), (.148, .240, .730), (.182, .240, .590), (.222, .230, .510), (.280, .225, .478)), .030))):
-        lock([mane(.06 if s < 0 else .94, v, -.004) for v in above] + [U((s * x, y, z)) for x, y, z in path], wide, "hair" if i != 1 else "deep", .24, hanging(u), U((0, -.10, 1.05)), taper, 18 if LOW else 28)
 # the crown: a flat strand at each side between the fringe and the long hair
 for i, az in enumerate((70, 92, 268, 290)):
     first = len(V); lock([skull(deg(az), deg(84 + (max(4, math.degrees(line(deg(az if az <= 180 else az - 360))) + 8) - 84) * t), .0045 + .0060 * math.sin(math.pi * t) ** .6) for t in np.linspace(0, 1, 7)], .036, "hair", .12, shape=lambda u: math.sin(math.pi * min(1, .05 + .93 * u)) ** .8, n=10)
@@ -246,13 +249,13 @@ for i, az in enumerate((70, 92, 268, 290)):
 # fringe as on the card: from a parting a little to her right long strands sweep to her left; to the right only two, so that the lily and the ear lie free.
 FR = [along(n, LOCKS[n]) for n in ("Hair_lock_front0", "Hair_lock_front1", "Hair_lock_front2")]
 for pts, wide, lift, dark, side, i in (
-    (((-14, 1.704), (24, 1.694), (56, 1.655), (78, 1.592), (90, 1.525), (94, 1.470)), .030, .017, .02, -1, 2),
-    (((-13, 1.706), (16, 1.690), (42, 1.650), (60, 1.590), (68, 1.512)), .034, .0130, 0, -1, 2),
-    (((-13, 1.706), (10, 1.686), (30, 1.644), (44, 1.590), (50, 1.535)), .034, .0092, .03, -1, 2),
-    (((-13, 1.706), (4, 1.682), (18, 1.640), (28, 1.594), (32, 1.553)), .034, .0058, 0, -1, 2),
-    (((-14, 1.704), (-3, 1.674), (6, 1.630), (12, 1.586), (13, 1.545)), .031, .0028, .03, -1, 1),
-    (((-15, 1.702), (-11, 1.668), (-6, 1.622), (-4, 1.574), (-5, 1.528)), .025, .0092, 0, 1, 1),
-    (((-16, 1.704), (-26, 1.678), (-38, 1.640), (-48, 1.600), (-54, 1.568)), .029, .010, 0, 1, 0),
+    (((-14, 1.704), (24, 1.694), (56, 1.660), (78, 1.600), (90, 1.540), (94, 1.490)), .028, .017, .02, -1, 2),
+    (((-13, 1.706), (16, 1.692), (42, 1.658), (60, 1.605), (68, 1.540)), .030, .0130, 0, -1, 2),
+    (((-13, 1.706), (10, 1.690), (30, 1.655), (44, 1.608), (50, 1.562)), .028, .0092, .03, -1, 2),
+    (((-13, 1.706), (4, 1.688), (18, 1.652), (28, 1.615), (33, 1.585)), .027, .0058, 0, -1, 2),
+    (((-14, 1.704), (-3, 1.678), (6, 1.642), (12, 1.606), (13, 1.580)), .022, .0028, .03, -1, 1),
+    (((-15, 1.702), (-11, 1.668), (-6, 1.625), (-3, 1.585), (-3, 1.548)), .017, .0092, 0, 1, 1),
+    (((-16, 1.704), (-26, 1.682), (-38, 1.650), (-48, 1.615), (-54, 1.585)), .024, .010, 0, 1, 0),
     (((-15, 1.704), (-40, 1.686), (-62, 1.642), (-76, 1.580), (-84, 1.525)), .032, .018, 0, 1, 0), (((-14, 1.706), (-34, 1.688), (-52, 1.654), (-65, 1.606), (-71, 1.548)), .029, .014, .03, 1, 0)):
     sweep(pts, wide, FR[i], lift, end=.0005, dark=dark, side=side)
 # the long strands before the ears: behind the cheek, forward only under the chin, ending in a wave

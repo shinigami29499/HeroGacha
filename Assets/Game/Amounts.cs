@@ -16,8 +16,6 @@ public static class Amounts
     public static readonly bool Severine = Hero.KnightBody && SeverineCard;
     /// <summary>Nashira, the first mage, is in the game. The same rule (Hero.NightBody): her body, her moves and her card are there since 1.33.</summary>
     public static readonly bool Nashira = Hero.NightBody;
-    /// <summary>A hero of whom only one can stand in a team: Evamor, because she brings two bodies.</summary>
-    public static bool Single(Job hero) => hero == Job.Supporter;
     /// <summary>Recruiting and the gem shop are open. They come with Lielle (coordinator, 28 December 2026): without her every draw gives shards that have no use. False also hides gems, tickets and shards, which are only good for them, and gives something useful in the two missions that would give a ticket.</summary>
     public static readonly bool Recruiting = Lielle;
 
@@ -32,8 +30,8 @@ public static class Amounts
     public static readonly bool Unlocked = true;
     /// <summary>The heroes everybody has without a draw.</summary>
     public static Job[] Given => Unlocked ? Built : Starts;
-    /// <summary>The five places of the team as long as the player has not chosen.</summary>
-    public static readonly Job[] Team = { Job.Warrior, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer };
+    /// <summary>The five places of the team as long as the player has not chosen, one of each class; also who comes first into a place where a saved team had somebody a second time (Progress.Team).</summary>
+    public static readonly Job[] Team = { Job.Warrior, Job.Knight, Job.Assassin, Job.Mage, Job.Healer };
 
     // Levels: raising from level L to L + 1 costs RaiseCoins x L coins and 1 + L / BookEvery books (whole numbers).
     public const int Top = 30, RaiseCoins = 100, BookEvery = 10;
@@ -42,6 +40,9 @@ public static class Amounts
 
     /// <summary>The strength of a hero at this level with so many stars, against level 1 without any: attack and health.</summary>
     public static float Grown(int level, int stars) => 1 + Gain * (level - 1) + StarGain * stars;
+
+    /// <summary>Levels and stars cost nothing (owner, 31 December 2026: "unlock upgrade hero for free"). False: they cost what is written above and below again. What players hold stays, and level and star limits stay. Not readonly: ProgressCheck.cs checks both ways.</summary>
+    public static bool FreeUpgrades = true;
 
     // Draws, in parts of a hundred (Design/RECRUIT.md). Great: a hero, or GreatShards of hers if the player has her already; Rare: RareShards of a hero the player has; the rest: goods. Together they are 100.
     public const int Great = 5, Rare = 35, GreatShards = 40, RareShards = 10;

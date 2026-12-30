@@ -9,9 +9,9 @@ public partial class Hero
 {
     public const int BlindStacks = 2; public const float BlindTime = 3;          // a star on whoever carries all night stars already: attack stacks down, seconds
     public const int NightHit = 1; public const float StarWide_ = Sizes.Small, SweepApart = 2.2f, SweepPart = .55f; const float StarFalls = .45f, StarLeads = .30f;          // stacks of a falling star; metres one star reaches; metres between the three of attack 2; damage of each of these, against attack 1; seconds of the fall; so many seconds ahead of a walking enemy she aims
-    public const float DarkFar = 8, DarkDraws = 3, DarkTime = 1.5f, DarkWide = Sizes.Small, DarkRest = 10; public const int DarkStars = 1, DarkWorth = 3;          // Dark Star: metres; metres around it from which it draws; seconds; metres of the burst; night stars; so many enemies are worth it
+    public const float DarkFar = 8, DarkDraws = Sizes.Medium, DarkTime = 1.5f, DarkWide = Sizes.Small, DarkRest = 10; public const int DarkStars = 1, DarkWorth = 3;          // Dark Star: metres; metres around it from which it draws; seconds; metres of the burst; night stars; so many enemies are worth it
     const float DarkSpeed = 2.5f, DarkPoints = .35f, DarkAfter = .25f, DomeGap = 2.4f;          // metres a second; seconds she points, and stands afterwards; so far from an open dome it stays
-    public const float NightFar = 8, NightWide = 4.5f; public const int NightAdds = 1; const float NightBegins = .60f, NightEach = .12f, NightEnds = .45f; const int NightMost = 12;          // Nightfall: metres; metres around the place; night stars for everybody in it; seconds; enemies that burst one after the other, the rest go with the last
+    public const float NightFar = 8, NightWide = Sizes.Large; public const int NightAdds = 1; const float NightBegins = .60f, NightEach = .12f, NightEnds = .45f; const int NightMost = 12;          // Nightfall: metres; metres around the place; night stars for everybody in it; seconds; enemies that burst one after the other, the rest go with the last
     public const float PeaceWide = 4, PeaceAfter = 2; public const int PeaceStacks = 2;          // Out of Reach: metres; seconds; attack stacks
 
     static readonly Strike

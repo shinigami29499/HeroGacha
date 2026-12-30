@@ -123,7 +123,8 @@ public partial class Sway : MonoBehaviour
         }
         // Lin's braid: one long thick rope. Loose hair ends in several strands of seven pieces at most.
         s.rope = first.name == "Hair_tail_0" && n >= 8;
-        if (s.rope) { s.bend = .45f; s.drag = 6; }
+        // Down her back it whipped about by itself, even over her head (owner, 30 December 2026: the braid does not move with her): it is damped and held enough to hang while she stands, and trails and swings when she moves.
+        if (s.rope) { s.bend = .45f; s.drag = 16; for (int i = 0; i < n; i++) s.hold[i] = Mathf.Max(s.hold[i], 6); }
         if (s.rope) s.fore = Vector3.Dot(s.now[n - 1] - chest.position, transform.forward) > .03f;
         if (s.fore) { s.bend = .18f; for (int i = 0; i < n; i++) s.hold[i] *= 2.5f; }          // what lies on her chest keeps its place more than what hangs free behind
         // What a strand may bend as a whole stays the same: each of more pieces gives less, and holds its place a little more.
@@ -219,8 +220,8 @@ public partial class Sway : MonoBehaviour
                         var p = now[j];
                         // A breath of wind that runs down the strand.
                         float wind = math.sin(time * 2.1f - i * .55f + s.beat) * .9f;
-                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * (((s.fore != 0 ? 0 : 1f) + wind * .4f + rush * (s.fore != 0 ? .2f : .45f)) * still) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
-                        var next = p + Clamped(p - last[j], s.rope != 0 ? .045f : .12f) * keep + air * (h * h);
+                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * (((s.fore != 0 ? 0 : .3f) + wind * .12f + rush * (s.fore != 0 ? .2f : .45f)) * still) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
+                        var next = p + Clamped(p - last[j], s.rope != 0 ? .02f : .12f) * keep + air * (h * h);
                         // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
                         var free = next;
                         next = math.lerp(next, root + want * piece.length, math.saturate(1 - math.exp(-piece.hold * (1 - .95f * loose) * h)));

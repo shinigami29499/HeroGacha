@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Which picture belongs to which move of Evamor (names: Design/EVAMOR.md, "Names of the moves"). The rules tell only what happens; everything that is seen of it is chosen here, from the pieces in SpiritForms.cs and SpiritArt.cs.</summary>
 public static class SpiritShow
 {
-    const float ConeWide = 2.8f, ConeOpen = 110;          // the wide blow of the spear: metres and degrees
+    const float ConeWide = 2.35f, ConeOpen = 110;          // the wide blow of the spear: metres and degrees
     const float Beside = .95f;          // so far from an enemy her ways end
     const float HuntRest = .6f;          // after so long without a strike the next one opens a new hunt
     const float Again = .35f;          // so often at most the thread between the sisters is seen
@@ -50,7 +50,7 @@ public static class SpiritShow
                 // her spear sweeps all round her at the edge of the barrier, and light winds round everybody it covers (the barrier itself is Holy.Barrier in the rules)
                 SpiritArt.After(seconds, () => { SpiritArt.Cone(here, h.transform.forward, Hero.RallyWide, 355); foreach (var a in Hero.Team) if (a.Alive && Flat(Fighter.Spot_(a.transform) - here).magnitude < Hero.RallyWide) SpiritArt.Coil(a.transform, true, false, 1.2f); });
                 break;
-            case "taunt": foreach (var f in Fighter.All) if (f is Foe { Alive: true } foe && Flat(Fighter.Spot_(foe.transform) - here).magnitude < Hero.RallyWide) SpiritArt.Parry(Chest(foe), here - Fighter.Spot_(foe.transform)); break;
+            case "taunt": foreach (var f in Fighter.All) if (f is Foe { Alive: true } foe && Flat(Fighter.Spot_(foe.transform) - here).magnitude < Hero.RallyTauntWide) SpiritArt.Parry(Chest(foe), here - Fighter.Spot_(foe.transform)); break;
             case "swap": if (Flat(at - here).magnitude > .3f) SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(Mathf.Max(0, seconds - SpiritArt.Swaps), () => Formed(h, false, false)); break;
             case "rain": SpiritArt.Rain(Hand(h), at, Hero.RainWide_, seconds); break;
             case "beam": SpiritArt.Ray(Hand(h), here + Flat(at - here) + Vector3.up * .72f, .30f, seconds); break;

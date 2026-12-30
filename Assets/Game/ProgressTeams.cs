@@ -15,9 +15,7 @@ public static partial class Progress
     /// <summary>Who stands in this saved team, the chosen one as it is now; null: nothing is saved there yet.</summary>
     public static Job?[] SavedTeam(int slot)
     {
-        Load(); if (slot == TeamAt) return Team; if (Names_(slot) is not { } names) return null; var team = new Job?[Amounts.Team.Length]; bool any = false;
-        for (int i = 0; i < team.Length && i < names.Count; i++) any |= (team[i] = Named(names[i]) is { } j && !Twice(team, i, j) ? j : null) != null;
-        return any ? team : null;
+        Load(); return slot == TeamAt ? Team : Read(Names_(slot));
     }
 
     /// <summary>Another saved team becomes the one that fights. One with nothing saved begins as a copy of the team that was chosen. False: it is chosen already, or there is no such entry.</summary>

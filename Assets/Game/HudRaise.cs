@@ -25,14 +25,14 @@ public partial class Hud
         Line(340, 100, Said("raise.health"), v => $"{k.health * v:0}", $"{k.health * Grown(level + 1, stars):0}", 56);
         Line(460, 100, Said("raise.attack"), v => Hits(k, v), Hits(k, Grown(level + 1, stars)), 56);
         // Her stars, for shards of hers: small diamonds, what the next one costs, and the button.
-        int cost = Progress.StarCost(job), have = Progress.Shards(job); for (int i = 0; i < Amounts.StarsMost; i++) Flat(At(p, 60 + i * 44, 584, 36, 36), i < stars ? new Color(.93f, .66f, .22f) : A(Hair, .45f)).Cut(18);
-        Word(At(p, 300, 578, 520, 48), cost > 0 ? Said("raise.shards", have, cost) : Said("raise.stars.top"), 29, cost > 0 && have >= cost ? Ink : Lead, dark: false); if (cost > 0) Press(p, next - 330, 562, 330, 80, "raisestar", Said("raise.star"), Kind_.White, () => { if (Progress.RaiseStar(job)) { grew = is_; Sound.Play(Cue.LevelUp); Open("raise"); } }, have >= cost, 31);
+        int cost = Progress.StarCost(job), have = Progress.Shards(job); bool star = Progress.CanStar(job); for (int i = 0; i < Amounts.StarsMost; i++) Flat(At(p, 60 + i * 44, 584, 36, 36), i < stars ? new Color(.93f, .66f, .22f) : A(Hair, .45f)).Cut(18);
+        if (!star || cost > 0) Word(At(p, 300, 578, 520, 48), star ? Said("raise.shards", have, cost) : Said("raise.stars.top"), 29, star && have >= cost ? Ink : Lead, dark: false); if (star) Press(p, next - 330, 562, 330, 80, "raisestar", Said("raise.star"), Kind_.White, () => { if (Progress.RaiseStar(job)) { grew = is_; Sound.Play(Cue.LevelUp); Open("raise"); } }, have >= cost, 31);
         Framed(At(all, From, Low, room, 1064 - Low), room, 1064 - Low, .97f);          // the second panel: what a level costs
         if (top) { Word(At(all, From, 840, room, 90), Said("raise.top"), 52, Ink, TextAnchor.MiddleCenter, true, false); return; }
 
         // What it costs, and what is there of it.
-        Word(At(all, From + 60, 746, 400, 50), Said("raise.cost"), 32, Lead, thick: true, dark: false);
-        Price(From + 60, Reward.Of.Coins, coins); Price(From + 400, Reward.Of.Books, books);
+        if (!Amounts.FreeUpgrades) Word(At(all, From + 60, 746, 400, 50), Said("raise.cost"), 32, Lead, thick: true, dark: false);
+        if (!Amounts.FreeUpgrades) { Price(From + 60, Reward.Of.Coins, coins); Price(From + 400, Reward.Of.Books, books); }
         bool can = Progress.Coins >= coins && Progress.Books >= books;
         Orange(all, From + next - MainW, 810, true, "raisedo", Said("raise.button"), () => { if (Progress.Raise(job)) { grew = is_; Sound.Play(Cue.LevelUp); Open("raise"); } }, can: can);
         if (!can) Word(At(all, From + 60, 956, 760, 50), Said(Progress.Coins < coins ? "raise.coins" : "raise.books"), 32, new Color(.78f, .16f, .12f), thick: true, dark: false);

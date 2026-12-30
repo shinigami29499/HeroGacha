@@ -1,6 +1,14 @@
 # Release lead
 
-## 1.37 is out (31 December, build 43): start here
+## 1.38 is out (31 December, build 44): start here
+
+- **Out:** built from `db44bf9`, APK 219 MB, Windows 248 MB, small updates from 1.37 16.0 MB, from 1.36 25.4 MB, from 1.35 26.2 MB; `three.sh update` answers 1.38.
+- **In:** `dcca7389` (one of each hero, smaller areas, free upgrades), `360e98af` (Lin's captured kicks and punches), `a5a1787d` (Lin and Lielle models), `b223aae6` (Celestia's card), words `ec496ddb`. Left out: Celestia's new model.
+- **Joining:** `Trial.Tuned` is the Fight branch's list, so chapters 8, 12, 15, 62 and 64 lost the mini bosses' lower start (`Teams/bugs.md`). The writer's patch notes were taken out of `notes.txt` before the run, because `release.py` writes them from its lines.
+- **Checked:** compile, `coat` with new Lin (ok), old saves, one demo fight in batch Unity, update answer. Not tried: a phone, the Windows self-update, Lin's new moves through a whole fight by eye, chapter win shares.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-138/ship.py` from `.claude/worktrees/release-134` (branch `claude/release-lead-138`), through `heavy.py --need 6`.
+
+## 1.37 is out (31 December, build 43)
 
 - **Out:** built from `ce9bab5`, version commit `17a9b8d`, APK 220 MB, Windows 249 MB, small updates from 1.36 13.6 MB, from 1.35 16.6 MB, from 1.34 19.1 MB; `three.sh update` answers 1.37.
 - **In:** `034092e9` (main menu, mail, shade setting, Windows settings and DLSS, back button), `702e9e45` (runs), `a9766936` (mini bosses), `9f207298` (Lin and Lielle cards, menu art), `cb272a79` (words), and of `claude/fight-lielle-dash` only `c32c576b` (the ultimate).

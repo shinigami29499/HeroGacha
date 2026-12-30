@@ -104,16 +104,10 @@ public static partial class Progress
         set { Load(); if (!Stands(value) || HomeHero == value && doc.ContainsKey("home")) return; doc["home"] = keys[(int)value]; Keep(); }
     }
 
-    /// <summary>The five places; a hero may stand more than once and a place may be empty. A team without anybody is not taken.</summary>
+    /// <summary>The five places; every hero stands once at most (owner, 30 December 2026: "do not allow 2 same hero in a team") and a place may be empty. A team without anybody is not taken.</summary>
     public static Job?[] Team
     {
-        get
-        {
-            Load(); var team = new Job?[Amounts.Team.Length]; bool any = false; var list = doc.TryGetValue("team", out var t) ? t as List<object> : null;
-            for (int i = 0; list != null && i < team.Length && i < list.Count; i++) any |= (team[i] = Named(list[i]) is { } j && !Twice(team, i, j) ? j : null) != null;
-            if (!any) for (int i = 0; i < team.Length; i++) team[i] = Amounts.Team[i];
-            return team;
-        }
+        get { Load(); return Read(doc.TryGetValue("team", out var t) ? t as List<object> : null) ?? Usual(); }
         set
         {
             Load(); if (value == null) return; var list = new List<object>(); bool any = false; var before = Team; var raw = doc.TryGetValue("team", out var t) ? t as List<object> : null;
@@ -122,23 +116,52 @@ public static partial class Progress
         }
     }
 
-    /// <summary>Somebody of whom a team takes only one stands there already, before this place.</summary>
-    static bool Twice(Job?[] team, int place, Job hero) { if (Amounts.Single(hero)) for (int i = 0; i < place; i++) if (team[i] == hero) return true; return false; }
-    /// <summary>Puts a hero into a place of the team, or nobody. Whoever may stand there only once and stands elsewhere changes places.</summary>
+    /// <summary>A saved team as it can stand now; null: nobody of it can. A team from before 30 December 2026 may name a hero more than once: she stays at her first place, and somebody else the player has takes each of the others, so that
+    /// nobody is left with half a team. The file keeps what it holds until the player changes the team.</summary>
+    static Job?[] Read(List<object> names)
+    {
+        var team = new Job?[Amounts.Team.Length]; var again = new List<int>(); bool any = false;
+        for (int i = 0; names != null && i < team.Length && i < names.Count; i++)
+            if (Named(names[i]) is { } j) { if (Array.IndexOf(team, (Job?)j) >= 0) again.Add(i); else { team[i] = j; any = true; } }
+        if (!any) return null;
+        foreach (int i in again) team[i] = Free(team, i);
+        return team;
+    }
+    static Job?[] Usual()
+    {
+        var team = new Job?[Amounts.Team.Length];
+        for (int i = 0; i < team.Length; i++) if (Stands(Amounts.Team[i])) team[i] = Amounts.Team[i];          // first everybody at her own place
+        for (int i = 0; i < team.Length; i++) team[i] ??= Free(team, i);
+        return team;
+    }
+    /// <summary>Somebody the player has who is not in this team yet: the usual one of this place, else one of the usual team, else any; null: there is nobody left.</summary>
+    static Job? Free(Job?[] team, int place)
+    {
+        bool Out(Job j) => Stands(j) && Array.IndexOf(team, (Job?)j) < 0;
+        if (Out(Amounts.Team[place])) return Amounts.Team[place];
+        foreach (var j in Amounts.Team) if (Out(j)) return j;
+        foreach (var j in Amounts.Built) if (Out(j)) return j;
+        return null;
+    }
+    /// <summary>This hero stands in the team already, before this place.</summary>
+    static bool Twice(Job?[] team, int place, Job hero) => Array.IndexOf(team, (Job?)hero) < place;
+    /// <summary>Puts a hero into a place of the team, or nobody. A hero who stands elsewhere changes places.</summary>
     public static void Seat(int place, Job? hero)
     {
-        var team = Team; if (hero is { } one && Amounts.Single(one)) for (int i = 0; i < team.Length; i++) if (i != place && team[i] == one) team[i] = team[place];
+        var team = Team; if (hero is { } one) for (int i = 0; i < team.Length; i++) if (i != place && team[i] == one) team[i] = team[place];
         team[place] = hero; Team = team;
     }
     /// <summary>The team as the fight takes it: the empty places left out.</summary>
     internal static Job[] Fielded() { var all = new List<Job>(); foreach (var j in Team) if (j is { } hero) all.Add(hero); return all.ToArray(); }
 
-    /// <summary>What the next level costs; nothing if the player does not have the hero or it is at the top.</summary>
-    public static (int coins, int books) RaiseCost(Job hero) { int l = Level(hero); return l < 1 || l >= Amounts.Top ? (0, 0) : (Amounts.RaiseCoins * l, 1 + l / Amounts.BookEvery); }
+    /// <summary>Is there a next level for this hero: the player has it and it is not at the top.</summary>
+    public static bool CanGrow(Job hero) { int l = Level(hero); return l >= 1 && l < Amounts.Top; }
+    /// <summary>What the next level costs; nothing if there is none or upgrades are free.</summary>
+    public static (int coins, int books) RaiseCost(Job hero) { int l = Level(hero); return !CanGrow(hero) || Amounts.FreeUpgrades ? (0, 0) : (Amounts.RaiseCoins * l, 1 + l / Amounts.BookEvery); }
 
     public static bool Raise(Job hero)
     {
-        Today(); var (coins, books) = RaiseCost(hero); if (coins == 0 || Coins < coins || Books < books) return false;
+        Today(); var (coins, books) = RaiseCost(hero); if (!CanGrow(hero) || Coins < coins || Books < books) return false;
         return Step(() => { Pay(Reward.Of.Coins, coins); Pay(Reward.Of.Books, books); var h = Own(hero); h["level"] = (long)(Int(h, "level") + 1); Count("raises"); });
     }
 

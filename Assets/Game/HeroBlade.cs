@@ -8,7 +8,7 @@ public partial class Hero
 {
     public const float RiposteWide = 2.2f, RiposteTime = 4; public const int RiposteStacks = 2;          // the cut after a parry: metres in front of her; how long the attacker has less defense; stacks
     public const int ResolveMost = 3; public const float DrawnFar = 3.2f;          // so many parries for one drawn cut; metres it reaches
-    public const float StanceRest = 10, StanceTime = 4, StanceWide = 4.5f, StanceParry = .45f;          // the skill: seconds; how long the stance and the call last; metres; more chance to parry
+    public const float StanceRest = 10, StanceTime = 4, StanceWide = Sizes.Small, StanceParry = .45f;          // the skill: seconds; how long the stance and the call last; metres; more chance to parry
     public const float SeverFar = 8, SeverHalf = 1.3f, SeverShell = .25f, SeverShellTime = 5;          // the ultimate: metres of the line, half its width; the barrier of every hero, part of the own full health; seconds
     public const float RiposteHalf = 75; const float RiposteAfter = .12f, StanceAfter = .35f, SeverDraws = .60f, SeverSheathes = .55f;          // degrees to each side; seconds of the pictures
 

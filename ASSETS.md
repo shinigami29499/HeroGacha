@@ -13,6 +13,7 @@
 - **Celestia's own body** (`Assets/Celeste`): `Tools/make_celeste.py` builds her from our own VRoid hero (`hero.vrm`), like Lin; hair, robe, halo and staff are our own shapes. Same terms as the hero above.
 - **The Unquiet** (`Assets/Unquiet`): our own plain shapes on the skeleton of our hero (`Assets/Design/Hero.fbx`), built by `Tools/make_unquiet.py`. Nothing borrowed. The soldiers of the Old Watch (`soldier`, `spearman`, `captain`) are made the same way, by the same two scripts as they stand on `claude/model-lead-4` (8b6d71fb). The soldiers of the two kingdoms, silver and golden, with their mage and their ranged soldier (`Assets/Unquiet`), are our own shapes too (`Tools/unquiet_parts.py`, `Tools/golden_parts.py`, `Tools/kingdom_ranged.py`, built by `Tools/make_unquiet.py`), after our own sheets (`Design/unquiet`).
 - **Borrowed "Youkai (Free!)" by Kaiyo Katsume** (`Assets/Guest`, not in git; source `F:/838906546870784730.vrm`, VRoid Hub): not shown any more. Her licence demands credit and forbids changes, violent use, commercial use and passing on. The owner was told this on 26 December 2026 and decided to use her anyway, only to play privately on their own PC. Never release or share a build with her: delete `Assets/Guest` and our own hero is back.
+- **Motifect Martial Arts Motion Pack** (motifect.io; the owner's download, 31 December 2026): 40 captured clips, free for personal and commercial use, raw animation files not to be passed on. The FBX and BVH files stay out of Git (`D:/AnimeArt/HeroGacha/work/motifect-martial-arts`); the game holds only sampled poses made from a few of them (`Assets/Game/LinCapture.cs`, written by `Tools/capture.py`).
 - **Moves** (`Assets/Moves`, not in git): Mixamo, free in games, raw files must not be passed on. See START.md and MOVES.md.
 - **Stage picture and effect sheets** (`Design/stage`, `Design/fx`): supplied by the owner on 26 December 2026. They carry the star mark of Google's Gemini picture tool. They serve as models only; the one thing in the game taken from them is the grey stone brushwork `Assets/Stage/stone.png` (`Tools/stage.py`). Before release: read Google's terms for generated pictures.
 - **Stage and effects in the game**: our own. Buildings and effect shapes are made by our code, garden ground, paving and clouds are drawn by `Tools/ground.py`, `Tools/floor.py` and `Tools/clouds.py`.
@@ -56,3 +57,7 @@
 ## Lielle's card (30 December 2026)
 
 `Assets/Art/lielle/card.png` and her `Cards/lielle/portrait.png` and `fight.png`: the owner's own card (`D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-30/`), not repainted; cut clean and set on a plain ground by our script there.
+
+## Celestia's card (31 December 2026)
+
+`Assets/Art/celeste/card.png` and her `Cards/celeste/portrait.png`, `fight.png` and face pictures: the owner's own card (`D:/AnimeArt/HeroGacha/work/celestia-owner-2026-12-31/`), not repainted; cut clean and set on a plain ground by our script there.

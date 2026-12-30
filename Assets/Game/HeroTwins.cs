@@ -26,10 +26,10 @@ public partial class Hero
     public const float BondPart = .20f, BondLeech = .08f, BondShare = .30f;          // Shared Breath: the part of the damage the other one takes as well; life steal of both; the part of healing the other one gets as well
     public const int MarkEvery = 4, MarkStacks = 2; public const float MarkTime = 5;          // Follow My Arrow: so many shots, then one that marks; less defense
     public const float SlipRest = 8, SlipFar = 4, SlipHaste = .30f, SlipTime = 3; public const int SlipStacks = 2;          // Slip Away: once in so many seconds; the way at most; attack speed after it; more attack while it is ready
-    public const float CallFar = 8, CallWide = 3, CallStun = Defence.Held, CallStays = .75f;          // Call Her Down; so long the angel stands there after the blow, before Eva is herself again
+    public const float CallFar = 8, CallWide = Sizes.Medium, CallStun = Defence.Held, CallStays = .75f;          // Call Her Down; so long the angel stands there after the blow, before Eva is herself again
     
     public const float ParryChance = .20f, ParryStun = Defence.Held, ParryTime = 4; public const int ParryStacks = 2;          // Turned Blade
-    public const float VeilHold = 3, VeilWide = 2.6f, VeilTime = 5, VeilSlow = .40f; public const int VeilVolleys = 3;          // Black Veil: the enemy is held; the smoke
+    public const float VeilHold = 3, VeilWide = Sizes.Large, VeilTime = 5, VeilSlow = .40f; public const int VeilVolleys = 3;          // Black Veil: the enemy is held; the smoke
     const float HopSpeed = 16, Beside = .95f, Pressed_ = 2.2f, ArrowFlies = .40f, VolleyDraw = .20f, VolleyFlies = .35f, CallDraw = .35f, VolleyEach = .55f, Rises = .55f, Slams_ = .25f;          // metres a second of her own dashes; so far from an enemy they end; so near somebody is on Mor; seconds of the flights, between two volleys, of the way up and of the way down
     static readonly Strike
         Behind_ = new() { name = "hit2", pose = "behind", windup = .18f, hold = .16f, recover = .24f, damage = 12, freeze = .16f, push = 3, heavy = true, single = true, sure = true, weight = 2, far = 2.2f },

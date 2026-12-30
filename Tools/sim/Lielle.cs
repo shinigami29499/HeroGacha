@@ -1,6 +1,6 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
 // lielle [seeds] [first seed]: each rule of Lielle (Teams/confirmed/lielle.md) and of bleed, silence and defense break, one after the other, in a real fight that is arranged for it.
-// classes <fights> <seconds> <class|all> [alone]: the team of the game, four Lins and Celestia, with one Lin replaced by this class (alone: only this one). Rounds, rounds won, and for the replaced one damage a second while the fight runs, health lost, falls.
+// classes <fights> <seconds> <class|all> [alone]: four Lins and Celestia (only a check can still field such a team), with one Lin replaced by this class (alone: only this one). Rounds, rounds won, and for the replaced one damage a second while the fight runs, health lost, falls.
 public static partial class Sim{
  static void Team_(params Job[] jobs)=>Arena.Mix=jobs;
  static int wrongs_;static int[] stays_=new int[2];static void Rule_(string what,bool ok,string seen){if(!ok)wrongs_++;Console.WriteLine($"  {what}: {seen} {(ok?"ok":"WRONG")}");}
