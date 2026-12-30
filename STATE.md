@@ -6,6 +6,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 - **Celestia card:** ready, `claude/design-celestia-138` `b223aae6`. Her glad and worried faces still show the calm smile; Story checks "golden child" and "golden banner" against her new look.
 - **New hero Reinhart, a Knight** (after 1.38): `Teams/confirmed/reinhart.md`.
+- **New hero, an Assassin** (after Reinhart): `Teams/confirmed/new-assassin.md`.
 - **Celestia's new model** (Model, after Lielle): `sheet.webp` in the same folder, staff included, 400 to 500 bones.
 - **Lielle and Lin models:** both go into 1.38, `claude/model-lielle-sheet` (`65783157` 431 bones, `a5a1787d` 414 bones). Lin's hair is still separate locks: a later polish. After joining Lin's new moves, run `coat` again. Phone cost untested.
 - **Lin's captured kicks and punches** (Motion): `claude/motion-capture` `360e98af`, ready to join. Not checked: a whole fight, a phone.
