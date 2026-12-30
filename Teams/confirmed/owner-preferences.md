@@ -48,6 +48,11 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 - **Push `main` without asking** (owner, 29 December 2026, after being told the 1.29 push needed a yes: "do not ask for my yes next time"). The Release lead pushes tested releases to `main` and does not ask first. A block by the app's auto mode is not got round: it is reported in one line.
 
+## Hero and monster models
+
+- **400 to 500 bones for every model, the standard** (owner, 30 December 2026: "increase bone -> 400-500 per model . standard"). Every hero is brought up to it at its next rebuild; new models start there. Measure the frame cost on the phone.
+- **Hero models come from the owner from now on; monsters are the team's** (owner, same message: "future model will sent by me (only hero, monster u cook unless I said otherwise)"). The team fits, paints, rigs and animates what the owner sends; it builds no new hero model of its own. For Lin and Lielle the team goes on with its own models, to the owner's new card and sheet (owner: "nah keep old", about swapping in the generated Lin).
+
 ## Unity
 
 - **Up to three heavy jobs at once, within 15 GB** (owner, 30 December 2026: "allow up to 3 . count same with heavy job", "I will allow upt o 15gb"). Unity editors, Blender, renders and builds count together; the slots are in `WORKING.md`, "The computer". Each editor runs without a window on its own project folder. Start a job only with about 5 GB of memory free for it; drive `E:` had 26 GB free, so check the space before making another copy. This stands over the older rule of one editor and one turn at a time.
