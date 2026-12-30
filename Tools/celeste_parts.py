@@ -118,25 +118,26 @@ def layer(off, hem, colour, inner, rows, open_=0, lit=True):
     under = [[skirt(a, height(a, t), off) for a in SA] for t in (1, .86, .5, .15, 0)]
     ties = [on_skirt(a, height(a, t)) for t in list(ts) + [1, .86, .5, .15, 0] for a in SA]
     ties_region[0] = small_skirt; first = len(V)
-    ring(outer, under, [colour] * len(ts) + [inner] * 5, ties)
+    ring(outer, under, [colour] * (len(ts) - 2) + ["gold"] * 2 + [inner] * 5, ties)          # the gold edge is part of the cloth: tubes with outlines turned the small skirt brown
     for i, t in enumerate(ts):
         for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, .60 + (.34 if lit else .10) * math.cos(FOLDS * a) * min(1, .35 + t) - .50 * max(0, 1 - t / .40)))
     for i in range(len(under) * len(SA)): TONE[first + len(ts) * len(SA) + i] = .08
 def edge(off, hem, r, lift_=0, colour="gold", a0=-math.pi, a1=math.pi, n=None):
-    n = n or (80 if LOW else 160)
+    if LOW: return                                       # the fight body has only the gold in the cloth
+    n = n or 160
     line([skirt(a, hem(a) + lift_, off + .0062) for a in np.linspace(a0, a1, n)], r, colour, skirt_way())
 under_hem = lambda a: .716 + .006 * math.cos(FOLDS * 2 * a)
 mid_hem = lambda a: .800 - .030 * pointed(a, 8, math.pi / 8)
 top_hem = lambda a: .920 - .062 * pointed(a, 8)
 layer(.000, under_hem, "black", "black", 8 if LOW else 11, lit=False)
 edge(.000, under_hem, .0024, .016)
-if True:
+if not LOW:
     for i in range(16):
         a = -math.pi + math.tau * (i + .5) / 16
         fleur(lambda x, y: skirt(a + x / .21, .734 + y, .010), None, skirt_way(), .036)
 layer(.010, mid_hem, "white", "shade", 7 if LOW else 10)
 edge(.010, mid_hem, .0045); edge(.010, mid_hem, .0019, .016)
-if True:
+if not LOW:
     for i in range(16):
         a = -math.pi + math.tau * (i + .5) / 16
         fleur(lambda x, y: skirt(a + x / .20, mid_hem(a) + .020 + y, .0205), None, skirt_way(), .058)
@@ -182,7 +183,7 @@ jewel(at, .030, .036, .010, "gold", on_belt()); jewel(at + U((0, -.008, .002)), 
 # the slanting strap: from the shield down to her right hip and round the back
 def strap_z(a): d = wrap(a); return sash_z(a) - .030 - .060 * math.exp(-((d - 1.9) / 1.0) ** 2) - .030 * math.exp(-((d + 1.9) / 1.0) ** 2)
 line([skirt(a, strap_z(a), .040) for a in np.linspace(.15, math.tau - .15, 40 if LOW else 70)], .0075, "black", skirt_way(), sides=5)
-line([skirt(a, strap_z(a) + .007, .045) for a in np.linspace(.15, math.tau - .15, 40 if LOW else 70)], .0018, "gold", skirt_way(), sides=3)
+if not LOW: line([skirt(a, strap_z(a) + .007, .045) for a in np.linspace(.15, math.tau - .15, 40 if LOW else 70)], .0018, "gold", skirt_way(), sides=3)
 def chain_of(pts, weight, r=.0030):
     """A chain of small links along pts."""
     q = eased(pts, 40); d = [0]

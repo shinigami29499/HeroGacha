@@ -1,5 +1,15 @@
 # Model team
 
+## 31 December 2026: Celestia's new body after the owner's sheet. Branch `claude/model-celestia` (from `claude/model-lielle-sheet` and `main`). Read this first for Celestia.
+
+- **Done:** new body on the five-and-a-half-head base (`Tools/make_celeste.py`, `Tools/celeste_parts.py`, `Assets/Celeste/`): silver hair to the upper back, gold laurel, frilled upper sleeves and long dark sleeves, laced corset, three-layer short skirt, stockings, gold shoes, and the staff as drawn (blue spike at the top, silver crescent with a crystal at the foot). Teal eyes. **409 bones** (were 230). Pictures: `Design/models/celestia-sheet-31.jpg`, `celestia-heads-31.jpg`; films `D:/AnimeArt/HeroGacha/work/celestia-new/unity/`.
+- **Own grade:** likeness 7/10, quality 6.5/10. Not graded by Design. Short of the sheet: the hair is straighter separate locks with less soft volume and a toothed fringe; the eyes are smaller than on the card; small dark marks on the cheeks by the ears; gold embroidery is much simpler and the fight body has none on the skirt hems.
+- **Checked:** Unity batch without an exception: standing, walking, holy shot, staff push, heavy hit and getting up. After the last change (skirt gold painted into the cloth) only standing and walking were filmed again.
+- **Not checked:** phone frame cost, expressions and blinking, the other attacks, the simulator.
+- **For the Motion lead:** she has no `Cloth_Cape` bones any more, so `Cloth.cs` treats her skirt and sleeves like Lielle's and `HealerCloth.cs` is no longer used by her (it can go, with the simulator's `robe` and `sleeve` checks of the old robe). New names: `Cloth_Sleeve{L,R}_0..7` on the upper arm, `Ribbon_charm_0..5`, `Ribbon_lace_0..1`. `Staff` and `Lantern` as before.
+- **Learned:** gold edges made of tubes get outlines and turn a small skirt brown; paint them into the cloth on the fight body. Tubes thinner than 2.9 mm are dropped there.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/celestia-new/build.sh new`, then `cmp.py new` there; copy `new/out/*` to `Assets/Celeste/`.
+
 ## 31 December 2026: Lin's hair, braid and coat. Branch `claude/model-lielle-sheet`. Read this first for Lin.
 
 - **Done:** wider, thicker locks and six broad locks behind the neck and ears; one spike less on the forehead; the braid has a solid core and fuller lobes; the coat's front cut again, and her legs no longer come through it (simulator `coat` all ok, deepest 2.0 cm against a limit of 2.05). 414 bones. Picture: `Design/models/lin-sheet-32.jpg`.
