@@ -172,6 +172,7 @@ def skeleton(grow):
         for name, parent, at in ((f"Fix_{k}_Deltoid", f"J_Bip_{k}_Shoulder", "UpperArm"), (f"Fix_{k}_ArmTop", f"J_Bip_{k}_UpperArm", "UpperArm"), (f"Fix_{k}_Elbow", f"J_Bip_{k}_UpperArm", "LowerArm"),
                                  (f"Fix_{k}_Hip", "J_Bip_C_Hips", "UpperLeg"), (f"Fix_{k}_Knee", f"J_Bip_{k}_UpperLeg", "LowerLeg")):
             like = bones[f"J_Bip_{k}_{at}"]; b = bones.new(name); b.head = like.head; b.tail = like.tail; b.roll = like.roll; b.parent = bones[parent]
+    rig_bones()
     JOINT = {b.name: m @ b.head for b in bones}
     print("JOINTS", {n: tuple(round(c, 3) for c in JOINT[f"J_Bip_L_{n}"]) for n in ("Shoulder", "UpperArm", "LowerArm", "Hand", "UpperLeg", "LowerLeg", "Foot")})
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -263,6 +264,7 @@ def along(name, points, top=None):
     f.region = "panel" if "Panel" in name or "Tassel" in name else None; return f
 
 HEADW = rigid("J_Bip_C_Head")
+exec(compile(open(os.path.join(here, "hero_rig.py"), encoding="utf-8").read(), "hero_rig.py", "exec"))
 
 # ---------------------------------------------------------------- shapes. Every one is closed, so the drawn outline has an inside.
 V, F, C, K, W, S, P = [], [], [], [], [], [], []           # corners, faces, colour, kind of material, weights, smooth, region of the body
@@ -439,7 +441,9 @@ if FORM == 2:
 def place(b):
     up = b.parent and SMALL[b.parent.name]; at = JOINT[b.name]; size = SIZES.get(b.name, up[1] if up else 1)
     if b.name.startswith("Fix_"):
-        k, part = b.name[4], b.name[6:]; limb, over = {"Deltoid": ("UpperArm", "Shoulder"), "Elbow": ("LowerArm", "UpperArm"), "Hip": ("UpperLeg", None), "Knee": ("LowerLeg", "UpperLeg")}.get(part, (None, None))
+        k, part = b.name[4], b.name[6:]; limb, over = {"Deltoid": ("UpperArm", "Shoulder"), "Elbow": ("LowerArm", "UpperArm"), "Hip": ("UpperLeg", None), "Knee": ("LowerLeg", "UpperLeg"),
+                                                                           "ElbowIn": ("LowerArm", "UpperArm"), "KneeFront": ("LowerLeg", "UpperLeg"), "Butt": ("UpperLeg", None), "HipFront": ("UpperLeg", None),
+                                                                           "Armpit": ("UpperArm", "Shoulder"), "Scapula": ("UpperArm", "Shoulder"), "Pec": ("UpperArm", "Shoulder"), "Wrist": ("Hand", "LowerArm")}.get(part, (None, None))
         if limb: size = up[1] * (1 + SIZES[f"J_Bip_{k}_{limb}"] / SIZES[f"J_Bip_{k}_{over}" if over else "J_Bip_C_Hips"]) / 2
     SMALL[b.name] = (up[0] + (at - JOINT[b.parent.name]) * up[1] if up else at.copy(), size)
     for c in b.children: place(c)
@@ -533,7 +537,8 @@ def seen(one, low):
     return [worn(one.matrix_world @ v.co, w) for v, w in ties(one)] if low else [one.matrix_world @ v.co for v in one.data.vertices]
 
 def finish(one, name, low):
-    TONE.clear(); FLAT.clear(); dress(low)
+    TONE.clear(); FLAT.clear(); dress(low); refine_mesh(one)
+    for i, w in enumerate(W): W[i] = refine(V[i], w)
     if low:
         for i, w in enumerate(W):
             if P[i] is None: continue
@@ -798,6 +803,7 @@ def save(iris):
             path = os.path.join(folder, l.split("=")[1]); e = bpy.data.images.load(path); a = np.empty(len(e.pixels), np.float32); e.pixels.foreach_get(a); a = a.reshape(-1, 4)
             g = (a[:, :3] @ [.3, .55, .15])[:, None]; a[:, :3] = iris(g)
             e.pixels.foreach_set(a.ravel()); e.filepath_raw = path; e.file_format = "PNG"; e.save()
+    rig_face()
     keep = {l.split("=")[1] for l in lines} | {"palette.png"}
     for f in os.listdir(folder):
         if f.startswith("picture") and f.endswith(".png") and f not in keep: os.remove(os.path.join(folder, f))         # written by vrm2fbx a moment ago
