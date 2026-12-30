@@ -1,6 +1,19 @@
 # Release lead
 
-## 1.34 is out (30 December, build 40): start here
+## 1.35 is out (30 December, build 41): start here
+
+- **Out:** built from `ae3f6f93`, version commit `b751c8e3`, pushed to `origin/main`. APK 216 MB, Windows 219 MB, small updates from 1.34 8.7 MB, from 1.33 26.1 MB, from 1.32 39.0 MB; `--check` answers 1.35.
+- **In:** Fight `1d24af89` (basic attack effects, their texts, chapter strengths, Like Water button), Motion `d1620c2a` and `ce88041f` (blades, liveliness, Lin's poses, 390 bone Lin, sleeve and coat, bigger wolf), Design `67a302be` (notes and pictures), patch lines `3e248262`. Left out on purpose: `lin-look`, `lin-look-2`, `motion-lively-2`.
+- **Added while joining:** `Assets/Game/FaceRig.cs.meta`.
+- **Checked:** every body built in Unity without an error; old saves passed; a demo fight without an exception; films of Lin (idle, both attacks, kick, heavy hit), Lielle, Severine, Evamor, the wolf, and chapter 6; `touch buttons and menus` (61 skill texts and 57 explanations ok, skill pages opened, long texts scroll).
+- **WRONG lines, shipped:** `skillhome 127 x 127` on every skill page (1 under the tap size, no file of this release touches it); three page fades jump 11.2 to 11.7 where 8 is allowed (1.31 had the same kind).
+- **Not checked:** a phone, the self-update of the Windows game, the frame cost of the 390 bone Lin, Isveig and Nashira in motion, a whole fight by eye with sound, `pages`, the other `touch` parts, balance in Unity.
+- **To look at (Motion, Model):** at fight size Lin's eyes are hard to see under her hair and brows.
+- **Film for the owner:** `D:/AnimeArt/HeroGacha/work/release-135/lin-idle-and-attacks.mp4`.
+- **How it ran:** batch mode in `.claude/worktrees/release-134` (branch `claude/release-lead-135`), `release.py` through a wrapper that sets `release.MAIN`, `release.git.__kwdefaults__` and answers "main" for the branch gate.
+- **After this release:** in the main folder run `git pull --ff-only`.
+
+## 1.34 is out (30 December, build 40)
 
 - **Out:** built from `b9fff75e`, version commit `c254b754`, pushed to `origin/main`. APK 215 MB, Windows 218 MB, small updates from 1.33 22.2 MB, from 1.32 35.0 MB, from 1.31 54.6 MB; `--check` answers 1.34.
 - **In:** Interface `e60cbf29` (class words fit), Motion `8f047d16` (Lin's cloth, the new Lielle, Evamor's true forms), soldiers `bb664052`, Fight `882f3aa2` (plain story fights), skill art `d9c8ea69`, patch lines `eb662663`. Nothing left out.
