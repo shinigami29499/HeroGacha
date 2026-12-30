@@ -1,5 +1,18 @@
 # The chapters
 
+## Plain story fights (30 December 2026)
+
+Owner: "Between round there is a choose mechanic. Plz remove that for story", "Fix isse taht enemy spawn from behind", "Story should have any special mechanic, only boss fight have wwarning is enough" (read as: should not have any).
+
+- No blessing between the rounds. Blessings were only ever offered in story fights, so they are gone (Git keeps them).
+- No enemies from behind, no waves, no lights to guard, no hero hunted by everybody, no lights swallowed by the Lantern Eater, no blow that cannot kill. Whoever comes later comes from the enemies' side.
+- Crushing blows, with their warning, only in a fight whose giant has a name (`Trial.Rule.named`). The Eldest keeps its wider ring.
+- Kept: the first fight is Lin's alone, with a full ultimate and warriors only, as the story tells it. Soldiers stay soldiers, with their line and captain.
+
+Strengths were set again after this: every chapter from 3 on is aimed at the share of wins it had before (at least 55, at most 80 %), default team on AUTO. Average 61 %, as before.
+
+The sections below tell how the chapters were before.
+
 ## 102 chapters in ten worlds (30 December 2026)
 
 Code: `Assets/Game/Trial.cs`. Words: `Resources/chapters.txt` and `scenes.txt`, chapters 1 to 102 in order. Chapters 1 to 30 have a row of numbers each; 31 to 102 have one letter each (`Trial.Later`: plain, from behind, waves, one hero hunted, light behind the heroes, boss, soldiers). A "soldiers" fight is nothing but a squad of the Bright Guard each round, without a giant. The line `rule.N` shows only in the chapter where its rule is new (`Trial.Rule.says`). Measured on 30 December with the balance of `b633d7f0` (blessings on) and the Story lead's elements (`Design/story/FIGHT-ELEMENTS.md`, in `Elements.cs`): the default team on AUTO at the level the story pays for (the chapter's number, at most 30), 48 fights a chapter. Chapters 1 and 2 are won 100 and 98 %; chapter 5 65 %. Chapters far outside 52 to 86 % then got their own start strength (rows in `Trial.cs`, `Trial.Tuned` for chapters after 30), checked with the same 48 seeds only. Still outside, not tuned: 67 (50 %), 72 (90 %), 81 (48 %), 85 (44 %), 88 (44 %), 90 (50 %), 94 (38 %), 98 (90 %).

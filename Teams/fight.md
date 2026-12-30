@@ -2,29 +2,31 @@
 
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Older text was cut on 30 December 2026; Git keeps it (`git show 4cdec1ec:Teams/fight.md`).
 
-- **Held by:** Claude Fight lead, worktree `interface-lead-3-dd015b`, branch `claude/lucid-chatelet-20cec9`, since 30 December 2026. Coordinator: `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`.
-- **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), chapters 1 to 21 and how strong a chapter is to Story lead 2, screens to Interface lead 2.
+- **Held by:** Claude Fight lead, worktree `fight-story-plain`, branch `claude/fight-story-plain`, since 30 December 2026. Coordinator: `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
+- **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
-## Now (30 December): the balance is ready for a release
+## Now (30 December): plain story fights, ready to join
 
-**On the branch, with `main` 1.31 and the Gameplay lead's blessings joined:** the balance of all seven heroes, elements, Isveig, Severine and Nashira with their rules, saved teams, the end of a fight. Measured in the simulator and seen in Unity on 30 December, 05:34 to 06:03 (without a window): it builds, the demo fight passes, the three bodies stand and fight, chapter 7 runs, the blessing screen works, no new text is cut off and every number in the texts is right.
+Owner: "Between round there is a choose mechanic. Plz remove that for story / Fix tank movement leav them not targeting enemy / Fix isse taht enemy spawn from behind / Story should have any special mechanic, only boss fight have wwarning is enough" (the last read as: should not have any).
 
-- **Balance:** what changed and the measurement stand in `Design/STATS.md`, "Balance of 30 December 2026". Elements: `Design/ELEMENTS.md`, `Assets/Game/Elements.cs`. Everybody is within 7 points of the others, before within 19.
-- **How to measure again:** `python -I Tools/sim/roster.py <store.csv> 12 6` for all teams of five, about five minutes on a free computer. `Teams/work/fight-checks/trial.sh` and `sum.py` for one line-up. `ELEMENTS=0`, `BOONS=0`, `BOONFOE=<x>` switch things off. Our stores: `Logs/balance`, not in Git.
-- **Texts:** written by a writer with the UI writer's rules (skills of the three new heroes, elements, blessings, AUTO's setting). They fit: `WordCheck` and `BookCheck` found nothing in them.
-- **AUTO's setting "At once"** holds for every hero. Celestia still keeps Return to Light for somebody who is hurt or has fallen, or it would be wasted.
+- **Blessings are gone, code and all.** They were only ever offered in story fights, so no other mode had them.
+- **Story rules gone:** enemies from behind, waves, lights to guard, everybody hunting one hero, the Lantern Eater swallowing lights, the blow that cannot kill. `Lanterns.cs` (VFX lead's) and the golden points at the top (Interface) went with them.
+- **Crushing blows only where the giant has a name** (chapters 4, 11, 20, 27, 30 and each world's boss).
+- **Kept:** chapter 1 is Lin's alone (full ultimate, warriors only), as the story tells it; soldier fights keep the line and the captain.
+- **Tank:** a knight stood and paced its own front whenever its enemy was more than 2.3 m past the middle, which is where the second and third enemy column stands. It now goes there. Heroes and shield enemies. Simulator, a knight in the team: damage while standing 27.4 to 31.7 a second.
+- **Balance:** without crushing blows the plain fights were won 100 %, without blessings the soldier fights 0 to 20 %. Every chapter from 3 on has a new start strength, aimed at what it was before (at least 55, at most 80 %, AUTO, default team).
+- **Measured** (simulator, default team, AUTO, level = chapter up to 30): before the change the 102 chapters were won 61.3 % on average; new seeds after tuning 60.6 %. 22 chapters more than 18 points off were then mended with 32 fights a value. Still more than 11 points from their aim by those fights: 5 (79, aim 67), 7 (42, aim 55), 54 (72), 71, 81, 83, 88 (44, aim 55), 102 (59, aim 71). With 24 to 32 fights a chapter a single value is good to about 18 points. Stores: `Logs/balance` in this worktree.
+- **Checked:** `Tools/compile.sh` (game and editor), `comments.py`, simulator `aims check`, `progress`, `night`, `squad`, `linc` clean. `locks` says WRONG twice here and on `main` alike.
+- **Not seen in Unity.** A copy with `main`'s `Library` and `Assets/Moves`, started with `-batchmode`, hung twice while compiling: `Connectivity with IL Post Processor runner cannot be established yet. Retrying.`, the `Unity.ILPP.Trigger.exe` processes idle. Not tried: a copy without the taken `Library`. Whoever joins: one demo fight, chapters 4 and 8 as films, the settings page, the screen before a fight.
 
-**The three new bodies** lie here exactly as in `5de7f1fd` (`claude/great-jepsen-5dbf3f`). Motion lead 2 turns on `Hero.FrostBody` and `Hero.KnightBody` on their branch together with the moves; `Amounts.Frost` and `Amounts.Severine` follow these switches, so both heroes are playable from then on. Nashira stays hidden (`Amounts.Nashira`) until she has moves.
+**Texts that no longer match** (writers' words, not touched; all in `Resources/screens.txt` unless said):
+- UI writer, now unused: `boon.title`, `boon.under`, `boon.0` to `boon.4`, `boon.line.0` to `boon.line.4`, `set.blessings`, `fight.passed`, `result.passed`, `rule.2`, `rule.3`, `rule.5`, `rule.6`, `rule.7`, `rule.7.other`, `rule.8`.
+- UI writer, to check: `rule.4` and `hint.crush` still hold; crushing blows now first come in chapter 4, so the help on them may say where. The patch line about choosing a blessing (`notes.txt`) is history.
+- Story: nothing found that a rule change makes wrong. Chapters 6, 9 and 11 may tell of lights the fight no longer shows.
 
-**Unity turn from this folder:** start it through `.claude/scripts/heavy.py`; after a checkout send `build` first, because the scene in Git is an old one and a film then finds no camera. Unity rewrites files of other teams (`Assets/Base`, `Lielle`, `Scenes`, `Stage`, `Packages`, `ProjectSettings`): put them back, never commit them. New film word: `blessings` beside a chapter.
-
-**When the 102 chapters are joined:** the Story lead's table replaces `Elements.Fights` (`Design/ELEMENTS.md`, "The 102 chapters"). The chapter worker measures how strong the chapters are.
-
-**Open for others**
-1. Interface lead 2: signs and places for the elements (built on their side, `33504776`), and the grey line under "Choose a blessing", which is hard to read over the field. `Hud.Element(Kit)` still goes by names and shows fire for three heroes.
-2. Motion: `daze 0 4 mixed`, a thrown and stunned enemy lies 1.5 to 2.3 cm above the floor.
-3. VFX: the hits of Isveig, Severine and Nashira still carry Lin's fire and the orange marks; they need ice, steel and night.
-4. Joining the soldiers (`claude/bright-guard`): `Fighter.cs`, `FilmCheck.cs`, `Poses.cs`, `Stacks.cs`, `Tools/sim/Main.cs`, `sim.csproj` meet; keep both sides. `977b60fd` shows how; take only the way of joining from it, because its branch may hold the open shirt.
+**The three new bodies, open for others**
+1. Motion: `daze 0 4 mixed`, a thrown and stunned enemy lies 1.5 to 2.3 cm above the floor.
+2. VFX: the hits of Isveig, Severine and Nashira still carry Lin's fire and the orange marks; they need ice, steel and night.
 
 ## A Unity turn, what worked
 
