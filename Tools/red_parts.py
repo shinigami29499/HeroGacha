@@ -262,7 +262,7 @@ if not LOW:
     for az0, az1, tip, wide, up in ((-9, -31, 1.660, .0050, .0065), (-10, -66, 1.625, .0068, .0085), (-12, -88, 1.570, .0055, .0120), (-3, 45, 1.650, .0060, .0075), (-2, 84, 1.580, .0066, .0070)): strand(az0, az1, tip, wide, "hair", carried(az1), top=72, start=-.003, end=.001, bow=up)
 # one thin lock down each temple to the cheek, as on her card: without it the face reads as a tall square, and the edge where skin meets the hair behind is ragged. Placed by x, y, z, on that edge and clear of the eyes
 for s in (1, -1):
-    lock([skull(s * deg(36), deg(48), .006), skull(s * deg(52), deg(26), .012), Vector((s * .101, -.080, 1.570)), Vector((s * .107, -.068, 1.505)), Vector((s * .099, -.064, 1.445)), Vector((s * (.084 if s > 0 else .087), -.068, 1.392)), Vector((s * .064, -.074, 1.355 if s > 0 else 1.367))], .0165, shape=clean, n=14 if LOW else 22)
+    lock([skull(s * deg(36), deg(48), .006), skull(s * deg(54), deg(26), .010), Vector((s * .103, -.064, 1.570)), Vector((s * .109, -.050, 1.505)), Vector((s * .101, -.050, 1.445)), Vector((s * (.086 if s > 0 else .089), -.056, 1.392)), Vector((s * .066, -.070, 1.355 if s > 0 else 1.367))], .0150, shape=clean, n=14 if LOW else 22)
 # braid: two rows of lobes leaning into each other
 tied = along("Hair_tail", BRAID)
 zz = [-p[2] for p in BRAID]
