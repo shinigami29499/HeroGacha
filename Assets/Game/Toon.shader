@@ -93,6 +93,8 @@ Shader "Game/Toon"
             return c;
         }
 
+        float _Soften;          // Settings, shade and outline: the share of the fighters' toon shade and outline that is taken away (0 to .75)
+
         float3 Key() { return _KeyTone.a > .5 ? _Key.xyz : float3(.5, .62, -.6); }
         // One soft shadow, only on what is really turned away.
         half Lit(float3 n)
@@ -106,7 +108,7 @@ Shader "Game/Toon"
         {
             float turn = dot(n, Key()) + .52, w = fwidth(turn) + .20;
             half deep = smoothstep(w, -w, turn) * (1 - _Face);
-            return c * lerp(_Shade.rgb, 1, lit) * lerp(1, half3(.84, .78, .84), deep) * lerp(half3(.80, .70, .70), 1, smoothstep(0, .75, high));
+            return c * lerp(lerp(_Shade.rgb, 1, lit) * lerp(1, half3(.84, .78, .84), deep), 1, _Soften) * lerp(half3(.80, .70, .70), 1, smoothstep(0, .75, high));
         }
 
         // A line wherever one part of the figure lies in front of another, seen from the viewer: chin over neck, nose over cheek, hair over face, arm over body.
@@ -187,7 +189,7 @@ Shader "Game/Toon"
                 // They stand in the same light as the ground: warm near a fire, cool under a cloud.
                 if (_Fighter > .5 && _KeyTone.a > .5) { half3 light = _SkyTone.rgb + _KeyTone.rgb * sun * lit + half3(.18, .22, .42) * _Air.w; o = o * lerp(1, light, .62) + c.rgb * Pools(i.w, n) * lerp(1, .45, _Face) * .75; }
                 o = lerp(o, c.rgb * .5, step(abs(floor(i.uv.x * 16) - 5), .5) * step(.5, _Lamp));          // inside the hoods and sleeves of the Unquiet it stays black: no edge light, no sun
-                half line_ = _Fighter * Contour(i.p);
+                half line_ = _Fighter * Contour(i.p) * (1 - _Soften);
                 o = lerp(o, c.rgb * half3(.36, .22, .26), line_ * (_Face > .5 ? .55 : .42));
                 // Painted light on the hair: one torn band around the head.
                 half band = abs(face.y - .55 + (Noise(i.uv * 16) - .5) * .16);
@@ -242,7 +244,7 @@ Shader "Game/Toon"
                 o.w = w;
                 float d = min(distance(w, _WorldSpaceCameraPos), 8);
                 // An even line, a bit stronger than inside the figure.
-                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * lerp(1, BOLD, _Fighter) * (.0008 + .0006 * Noise(i.uv * 9 + i.p.y * 14)) * d * 3 / abs(UNITY_MATRIX_P._m11);          // swells like a brush line
+                w += normalize(TransformObjectToWorldDir(i.round.xyz)) * _Line * lerp(1, BOLD, _Fighter) * (1 - _Soften * _Fighter) * (.0008 + .0006 * Noise(i.uv * 9 + i.p.y * 14)) * d * 3 / abs(UNITY_MATRIX_P._m11);          // swells like a brush line
                 o.p = Flat(w); o.uv = TRANSFORM_TEX(i.uv, _BaseMap); o.fog = ComputeFogFactor(TransformWorldToHClip(w).z);
                 return o;
             }

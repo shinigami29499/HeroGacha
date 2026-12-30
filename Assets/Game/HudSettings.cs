@@ -24,6 +24,7 @@ public partial class Hud
         if (Levels) Choice("graphics", Said("set.graphics"), () => Said(Quality.Level == Quality.Suits ? "set.graphics.suits" : "set.graphics.line." + Quality.Level), Each(Quality.Count), i => Said("set.graphics." + i), () => Quality.Level, i => Quality.Level = i);
         Choice("fps", "Frame rate", () => Frames.Chosen switch { 30 => "Saves the most battery", 60 => "Smooth, normal battery use", 90 => "Smoother, more battery use", _ => "Smoothest, most battery use" }, offer, i => i.ToString(), () => Frames.Chosen, i => Saved.Rate = i); Smooth();
         Switch("Keep screen on", "keepon", () => Saved.KeepOn, v => Saved.KeepOn = v);
+        Choice("shade", Said("set.ink"), () => Said("set.ink.note"), Each(Saved.Shades), i => Said("set.ink." + i), () => Saved.Shade, i => Saved.Shade = i);
         // What the fight shows.
         Group(); Switch("Damage numbers", "numbers", () => Texts.Numbers, v => Texts.Numbers = v); Switch("Status words", "words", () => Texts.Words, v => Texts.Words = v); Switch("Screen shake", "shake", () => FollowCam.Shaking, v => FollowCam.Shaking = v);
         Choice("autoult", Said("set.ult"), () => Said("set.ult.line." + (Saved.AtOnce ? 1 : 0)), Each(2), i => Said("set.ult." + i), () => Saved.AtOnce ? 1 : 0, i => Saved.AtOnce = i == 1);

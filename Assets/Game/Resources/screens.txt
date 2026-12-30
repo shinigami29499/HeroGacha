@@ -185,6 +185,12 @@ set.graphics.line.1 = Balanced look\nand battery
 set.graphics.line.2 = Richer look,\nmore battery
 set.graphics.line.3 = Richest look,\nmost battery
 set.graphics.suits = Suits this\ndevice
+set.ink = Shade and outline
+set.ink.note = How strong they look on fighters
+set.ink.0 = 100%
+set.ink.1 = 75%
+set.ink.2 = 50%
+set.ink.3 = 25%
 
 hint.story = Start here. Read a chapter, then win its fight to open the next one.
 hint.fight = Your heroes move and attack by themselves. You choose when to use their ultimates.

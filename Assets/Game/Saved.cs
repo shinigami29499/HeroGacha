@@ -20,6 +20,10 @@ public static class Saved
     /// <summary>The screen does not go dark while the game is open: a fight plays without a touch.</summary>
     public static bool KeepOn { get => PlayerPrefs.GetInt("keep on", 1) == 1; set { PlayerPrefs.SetInt("keep on", value ? 1 : 0); Wake(); } }
     public static void Wake() => Screen.sleepTimeout = KeepOn ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
+    /// <summary>How strong the toon shade and the outline of the fighters are: step 0 is 100 % (as drawn so far), then 75, 50 and 25 % (the owner, 30 December 2026). The shader takes how much is taken away, so that nothing set means all of it.</summary>
+    public static int Shade { get => Mathf.Clamp(PlayerPrefs.GetInt("shade", 0), 0, Shades - 1); set { PlayerPrefs.SetInt("shade", value); PlayerPrefs.Save(); Shaded(); } }
+    public const int Shades = 4;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Shaded() => Shader.SetGlobalFloat("_Soften", Shade * .25f);
     /// <summary>Frames a second the player has chosen.</summary>
     public static int Rate { get => PlayerPrefs.GetInt("fps", 60); set { PlayerPrefs.SetInt("fps", value); Frames.Apply(); } }
 }
