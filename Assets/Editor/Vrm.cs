@@ -84,7 +84,7 @@ public static class Vrm
     }
 
     /// <summary>Heroes built by us: their pictures are palettes of plain colours.</summary>
-    const string Hers = "_Red_|_Celeste_|_Lielle_|_Eva_|_Mor_";
+    const string Hers = "_Red_|_Celeste_|_Lielle_|_Eva_|_Mor_|_Assassin_";
 
     /// <summary>Very flat look: hair and skin are one colour each, light and folds do not show in them.</summary>
     static void Flat(Material m, string name)
@@ -101,11 +101,11 @@ public static class Vrm
     static void Lent(Material m, string name, Texture picture, bool foe)
     {
         bool Is(string words) => Regex.IsMatch(name, words);
-        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline"), pale = Is("_Celeste_|_Lielle_");
+        bool hair = Is("HAIR"), face = Is("_Face|_Eye"), skin = Is("SKIN"), iris = Is("EyeIris"), light = Is("EyeHighlight"), ink = Is("FaceBrow|FaceEyelash|FaceEyeline"), pale = Is("_Celeste_|_Lielle_|_Assassin_");
         m.SetTexture("_BaseMap", picture); m.SetFloat("_Fighter", 1); m.renderQueue = 2010;
         m.SetColor("_Tint", Is("SKIN") ? new Color(.95f, .86f, .82f) : Is("CLOTH") ? Is("_Red_") ? new Color(1.32f, 1.28f, 1.3f) : new Color(1.25f, 1.22f, 1.35f) : Color.white); m.SetFloat("_Grade", 0); m.SetFloat("_Dye", 0);
         m.SetColor("_Shade", foe ? new Color(.2f, .2f, .3f) : face ? new Color(.8f, .64f, .7f) : skin && Is("_Red_") ? new Color(.90f, .77f, .71f) : skin ? new Color(.74f, .58f, .66f) : hair ? new Color(.6f, .42f, .55f) : new Color(.55f, .52f, .7f));
-        if (pale && !skin) { if (!hair) m.SetColor("_Tint", new Color(.94f, 1, 1.14f)); m.SetColor("_Shade", hair ? Is("_Lielle_") ? new Color(.77f, .82f, .91f) : new Color(.74f, .60f, .60f) : new Color(.62f, .64f, .84f)); }          // Lin's dark cloth is lifted, white must not be; a little blue, or the warm light turns it into skin; Lielle's silver hair keeps cool shades, or it turns pink
+        if (pale && !skin) { if (!hair) m.SetColor("_Tint", Is("_Assassin_") ? new Color(.99f, 1, 1.05f) : new Color(.94f, 1, 1.14f)); m.SetColor("_Shade", hair ? Is("_Lielle_|_Assassin_") ? new Color(.77f, .82f, .91f) : new Color(.74f, .60f, .60f) : new Color(.62f, .64f, .84f)); }          // Lin's dark cloth is lifted, white must not be; a little blue, or the warm light turns it into skin; Lielle's silver hair keeps cool shades, or it turns pink
         m.SetColor("_Rim", foe ? new Color(.12f, .8f, .72f, .6f) : new Color(1, .9f, .85f, .4f));
         m.SetFloat("_Void", foe ? 1 : 0); m.SetColor("_Crack", new Color(.08f, 1.5f, 1.25f)); m.SetFloat("_Dense", hair ? .1f : 1); m.SetFloat("_Eye", foe && iris ? 1 : 0);
         m.SetFloat("_Shine", hair && !foe ? 1 : 0); m.SetFloat("_Cover", 0);

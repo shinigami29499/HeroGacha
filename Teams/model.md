@@ -1,5 +1,12 @@
 # Model team
 
+## 31 December 2026: Suyin, the second assassin (working name). Branch `claude/model-assassin` (holds `claude/fight-assassin`). Read this first for her.
+
+- **Done:** `Tools/make_assassin.py` and `assassin_parts.py` (face, pictures and resting mood borrowed from `make_lielle.py`), `Assets/Suyin`, menu **Game > Build Suyin**, film word `suyin`. 406 bones, 31,648 triangles in the fight. Woven cone hat tilted back, knot and pin, two hat ribbons, black hair, white robe open over her right leg with a dark back panel, sash, two gourds, wrapped forearms and shins, straw sandals, straight sword on the bone `Rapier`, empty scabbard on her back. Picture: `Design/models/suyin.jpg` (sheet, model, face beside the card, Unity; the Unity row is from before the side locks were shortened).
+- **Own grade:** likeness 7/10, quality 6.5/10. Not graded by Design. Short of the sheet: sleeves much shorter and stiffer than the long drapes; face is plainer and younger than the card, the mole is not visible; hat has little weave; bodice flat, clasps simple; side locks hang as straight blades; back hair and scabbard cords simple.
+- **Checked:** Unity batch: built, films of standing and both attacks with no exception. **Not checked:** cloth simulator, phone frame cost, expressions, falls, the skills, how the hat looks in a whole fight.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/assassin/build.sh new`, then `cmp.py new`, `heads.py new`; copy `new/out/*` to `Assets/Suyin/`; films `unity.sh`.
+
 ## 31 December 2026: Lin's hair, braid and coat. Branch `claude/model-lielle-sheet`. Read this first for Lin.
 
 - **Done:** wider, thicker locks and six broad locks behind the neck and ears; one spike less on the forehead; the braid has a solid core and fuller lobes; the coat's front cut again, and her legs no longer come through it (simulator `coat` all ok, deepest 2.0 cm against a limit of 2.05). 414 bones. Picture: `Design/models/lin-sheet-32.jpg`.
