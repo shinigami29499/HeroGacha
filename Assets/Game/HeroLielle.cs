@@ -1,11 +1,11 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>What Lielle, the assassin, does besides the common rules (Teams/confirmed/lielle.md has the owner's words; Design/LIELLE.md says how they are built). Her skill: a dash that comes out behind the target, then one blow at the weak point. Her ultimate: she leaves her lock, stands behind the enemy with the smallest share of health and strikes once. Her passives: a hit on somebody with enough bleed uses the bleed up; an evade makes her faster; every second basic attack that lands adds a stack; misses of luck make her next critical hit stronger; an enemy brought down gives back time of her skill and a little health.
+/// <summary>What Lielle, the assassin, does besides the common rules (Teams/confirmed/lielle.md has the owner's words; Design/LIELLE.md says how they are built). Her skill: a dash that comes out behind the target, then one blow at the weak point. Her ultimate: she leaves her lock, stands behind the enemy with the smallest share of health and strikes once. Her passives: a hit on somebody with enough bleed uses the bleed up; her second blow sends water over those nearby; every second basic attack that lands adds a stack; misses of luck make her next critical hit stronger; an enemy brought down gives back time of her skill and a little health.
 /// Until she has a body of her own she borrows the common one, so no blade is seen yet.</summary>
 public partial class Hero
 {
-    public const float DodgePlus = .25f, FleetTime = 6, FleetHaste = 1.2f, FleetPace = 1.2f;          // chance to evade on top of the class; after an evade: seconds, times the attack speed, times the speed on foot
+    public const float DodgePlus = .25f;          // chance to evade on top of the class
     public const int BleedEvery = 2, BleedHit = 1, BleedUses = 3;          // so many basic hits for that many stacks; from so many stacks on the next hit uses all of them up
     public const float EdgeOften = .10f, EdgeGain = .05f;          // the passive of the class: more critical chance; what every hit that is not critical adds to the critical damage until one is
     public const float PierceFar = 6, PierceSilence = SilenceLasts; public const int PierceBleed = 1, FallBleed = 1;          // the skill: metres to the target at most, seconds, stacks; stacks of the ultimate
@@ -28,16 +28,16 @@ public partial class Hero
         Execute = new() { name = "hit2", great = true, windup = .30f, hold = .24f, recover = .34f, damage = 150, freeze = .22f, push = 4, heavy = true, mild = true, single = true, weight = 3, bleed = FallBleed };
 
     bool Assassin => job == Job.Assassin;
-    int thrusts; float edge, fleet; bool aimed;          // thrusts: basic hits that landed; edge: critical damage gathered; fleet: seconds she is still faster; aimed: her blow goes at a weak point
+    int thrusts; float edge; bool aimed;          // thrusts: basic hits that landed; edge: critical damage gathered; aimed: her blow goes at a weak point
     float pierce = -1, pierceRun, pierceTurn, pierceFrom, pierceWide; Fighter pierced;          // pierce: seconds since the skill began, -1: no; Run: seconds of the way; From, Turn: the direction she comes from and how far round she goes, radians; Wide: metres away at the start
 
     /// <summary>On the way of her skill.</summary>
-    public bool Piercing => pierce >= 0 && Alive; public bool Fleet => fleet > 0 && Alive; public float Edge_ => edge;
+    public bool Piercing => pierce >= 0 && Alive; public float Edge_ => edge;
     /// <summary>For the checks: how often the ultimate and the passive that uses up bleed have come.</summary>
     public static int Executes, Drinks;
 
     protected override float Gash => BleedHurts * Might;
-    protected override int Cuts(Fighter foe, in Strike s) => Form == Form.Wolf ? s.basic ? TrailBleed : 0 : Assassin && s.basic && ++thrusts % BleedEvery == 0 ? BleedHit : 0;
+    protected override int Cuts(Fighter foe, in Strike s) => Form == Form.Wolf ? s.basic ? TrailBleed + (s.Last ? MaulBleed : 0) : 0 : Assassin && s.basic && ++thrusts % BleedEvery == 0 ? BleedHit : 0;
     protected override Strike Whet(Strike s, Fighter at)
     {
         if (Class == Job.Ranger && Form != Form.Sister && s.damage > 0 && Flat(at.transform.position - transform.position).magnitude > AimFar) { if (s.force <= 0) s.force = s.damage / Normal; s.damage *= 1 + AimMore; }          // the passive of the ranger

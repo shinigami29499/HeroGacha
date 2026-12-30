@@ -7,7 +7,7 @@ public partial class Fighter
 {
     public enum Trait { Attack, Defense }
     /// <summary>The skills that give stacks.</summary>
-    public enum Source { LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, Riposte, DragonBlessing, Column, FollowMyArrow, SlipAway, UnseenStep, TurnedBlade, Howl, FarLight, SteadyShield, Rally, NightStar, OutOfReach, Captain, ShieldWall, Brittle }
+    public enum Source { LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, Riposte, DragonBlessing, Column, FollowMyArrow, SlipAway, UnseenStep, TurnedBlade, Howl, FarLight, SteadyShield, Rally, NightStar, OutOfReach, Captain, ShieldWall, Brittle, Sweep, Blind }
     /// <summary>At most so many are left on somebody: attack up and down, defense up and down.</summary>
     public const int AttackMost = 10, AttackLeast = -10, DefenseMost = 10, DefenseLeast = -10;
     /// <summary>What one stack is worth, percent.</summary>
@@ -24,6 +24,8 @@ public partial class Fighter
         if (count == 0 || seconds <= 0 || !Alive) { if (at >= 0) portions.RemoveAt(at); return; }
         var made = new Portion { from = from, by = by, of = of, count = count, until = Time.time + seconds, full = full > 0 ? full : seconds }; if (at >= 0) portions[at] = made; else portions.Add(made);
     }
+    /// <summary>The stacks a skill of this giver has on this one now, below zero for less; 0: none.</summary>
+    public int Given(Source from, Fighter by, Trait of) { foreach (var p in portions) if (p.from == from && p.by == by && p.of == of && p.until > Time.time) return p.count; return 0; }
     /// <summary>What follows from the state of this fighter at this moment (Last Ember from the health, Rising Flame from its hits) is written anew before anybody reads the stacks.</summary>
     protected virtual void Standing() { }
     /// <summary>All stacks of this kind together, up less down, inside the limits.</summary>

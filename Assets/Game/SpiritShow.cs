@@ -30,7 +30,7 @@ public static class SpiritShow
         switch (name)
         {
             // Eva, two swords
-            case "dash": SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(seconds, () => SpiritArt.Haste(h.transform, true, Hero.StepTime)); break;
+            case "dash": SpiritArt.Slip(here, at, true, seconds); break;
             case "parry": SpiritArt.Parry(Chest(h) + way * .5f, way); if (on) SpiritArt.Slip(here, Fighter.Spot_(on.transform) + Flat(way).normalized * Beside, true, .22f); break;
             case "behind": SpiritArt.After(seconds, () => SpiritArt.Weak(to, way)); break;
             case "doom": SpiritArt.Great(h.transform, true); SpiritArt.Slip(here, at, true, seconds); if (on) SpiritArt.After(seconds, () => SpiritArt.Doom(on.transform, Hero.VeilHold)); break;
@@ -45,7 +45,7 @@ public static class SpiritShow
             case "slam": SpiritArt.Descend(at, h.Borrowed ? Hero.CallWide : Hero.DescentWide, seconds); if (h.Borrowed) SpiritArt.After(seconds + Hero.CallStays, () => Formed(h, false, false)); break;          // the bodies are exchanged Swaps after she is herself again (FormBody.cs), when the light has closed
             case "bash": SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(seconds, () => SpiritArt.Bash(to - way * .3f, way)); break;
             case "cone": SpiritArt.After(seconds, () => SpiritArt.Cone(here, way, ConeWide, ConeOpen)); break;
-            case "rally": SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(seconds, () => SpiritArt.Haste(h.transform, true, Hero.StepTime)); break;
+            case "rally": SpiritArt.Slip(here, at, true, seconds); SpiritArt.After(seconds, () => SpiritArt.Haste(h.transform, true, Hero.RallyTime)); break;
             case "shelter":
                 // her spear sweeps all round her at the edge of the barrier, and light winds round everybody it covers (the barrier itself is Holy.Barrier in the rules)
                 SpiritArt.After(seconds, () => { SpiritArt.Cone(here, h.transform.forward, Hero.RallyWide, 355); foreach (var a in Hero.Team) if (a.Alive && Flat(Fighter.Spot_(a.transform) - here).magnitude < Hero.RallyWide) SpiritArt.Coil(a.transform, true, false, 1.2f); });

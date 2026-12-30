@@ -29,7 +29,7 @@ public partial class Fighter
     public void Break(Fighter by, float seconds = BreakLasts) { if (!Alive || seconds <= 0) return; Grant(Source.DefenseBreak, by, Trait.Defense, -BreakStacks, seconds); }
 
     /// <summary>What a blow that landed leaves behind.</summary>
-    void Wounded(Fighter by, in Strike s, Vector3 point) { if (!Alive) return; if (s.bleed + by.Cuts(this, s) is > 0 and var more) Bleed(by, more); if (by is Hero h) Chill(h, h.Cools_(this, s)); Silence(s.silence); Break(by, s.rend); }
+    void Wounded(Fighter by, in Strike s, Vector3 point) { if (!Alive) return; if (s.bleed + by.Cuts(this, s) is > 0 and var more) Bleed(by, more); if (by is Hero h) { Chill(h, h.Cools_(this, s)); if (s.basic) h.Attacked(this, s); } Silence(s.silence); Break(by, s.rend); }
     /// <summary>Stacks of bleed that this blow of the attacker gives besides its own (Strike.bleed).</summary>
     protected virtual int Cuts(Fighter foe, in Strike s) => 0;
     /// <summary>The same for stacks of chill.</summary>

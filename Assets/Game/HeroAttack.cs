@@ -1,0 +1,37 @@
+using UnityEngine;
+
+/// <summary>What the basic attack of a hero does besides its damage (owner, 30 December 2026: "Rewrk 1 passive of all hero. Make it a normal attack desc which add some effect"). One skill of each hero is tagged "Attack" and tells it; Design/ATTACKS.md has the list.
+/// Most of it is asked here, once for every basic hit that lands. Elsewhere: the third bite of the wolf (HeroLielle.cs, Cuts), Third Light (HolyHero.cs), the arrow of light of the angel (HeroForms.cs) and the stars of the mage (HeroNight.cs).</summary>
+public partial class Hero
+{
+    public const int BlazeStacks = 2; public const float BlazeWide = 2;          // Lin: burn stacks of the last blow of her chain, and metres around the one it lands on
+    public const float FrostWide = 1.8f; public const int FrostSpread = 1;          // Isveig: the same for chill
+    public const float WaveWide = 1.8f;          // Lielle: metres around the one her second blow lands on; its damage is that of Wave_
+    public const float GuardShell = .05f, GuardShellTime = 3;          // Severine: the barrier of the last blow of her chain, part of her full health, and seconds
+    public const int OpenMost = 3; public const float OpenTime = 4;          // Eva as a sister: defense stacks down, one for each hit, at most; seconds
+    public const int QuellMost = 3; public const float QuellTime = 4;          // Mor as a sister: the same for attack
+    public const int SweepStacks = 2; public const float SweepTime = 4;          // the angel with the spear: attack stacks down of the wide blow
+
+    static readonly Strike Wave_ = new() { name = "hit2", damage = 6, freeze = .04f, push = 1, weight = 1 };
+    /// <summary>For the checks: how often the last blow of a chain did more.</summary>
+    public static int Blazes, Frosts, Waves, Bulwarks;
+
+    internal void Attacked(Fighter foe, in Strike s)
+    {
+        if (half == Half.Eva && Form == Form.Sister) Lower_(foe, Source.UnseenStep, Trait.Defense, OpenMost, OpenTime);
+        else if (half == Half.Mor && Form == Form.Sister) Lower_(foe, Source.FollowMyArrow, Trait.Attack, QuellMost, QuellTime);
+        else if (s.pose == "cone" && Form == Form.Spear) foe.Grant(Source.Sweep, this, Trait.Attack, -SweepStacks, SweepTime);
+        if (half != Half.None || !s.Last) return;
+        var at = Flat(foe.transform.position);
+        if (job == Job.Warrior) { Blazes++; Fx.Boom(foe.Drawn + Vector3.up * .5f, .6f); foreach (var f in All.ToArray()) if (f is Foe { Alive: true, Safe: false } && Flat(f.transform.position - at).magnitude < BlazeWide) f.Sear(this, BlazeStacks); }
+        else if (Icy) { Frosts++; foreach (var f in All.ToArray()) if (f is Foe { Alive: true, Safe: false } && Flat(f.transform.position - at).magnitude < FrostWide) f.Chill(this, FrostSpread); }
+        else if (Assassin)
+        {
+            Waves++; DelugeDraw.Burst(foe.transform.position, Aim); var wave = Wave_; wave.damage *= Kit.blow * Grown; wave.force = Wave_.damage / 9;
+            foreach (var f in All.ToArray()) if (f != foe && f is Foe { Alive: true, Safe: false } && Flat(f.transform.position - at).magnitude < WaveWide) f.Hurt(this, wave, f.Drawn + Vector3.up * .7f);
+        }
+        else if (Bladed) { Bulwarks++; Shell(maxHealth * GuardShell, GuardShellTime); Holy.Barrier(this, GuardShellTime, false); }
+    }
+    /// <summary>One stack less on this enemy for every hit, up to so many; each hit renews them all.</summary>
+    void Lower_(Fighter foe, Source from, Trait of, int most, float seconds) => foe.Grant(from, this, of, -Mathf.Min(most, 1 - foe.Given(from, this, of)), seconds);
+}

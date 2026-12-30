@@ -27,7 +27,7 @@ public partial class Hero
     public const int MarkEvery = 4, MarkStacks = 2; public const float MarkTime = 5;          // Follow My Arrow: so many shots, then one that marks; less defense
     public const float SlipRest = 8, SlipFar = 4, SlipHaste = .30f, SlipTime = 3; public const int SlipStacks = 2;          // Slip Away: once in so many seconds; the way at most; attack speed after it; more attack while it is ready
     public const float CallFar = 8, CallWide = 3, CallStun = Defence.Held, CallStays = .75f;          // Call Her Down; so long the angel stands there after the blow, before Eva is herself again
-    public const float StepHaste = .25f, StepTime = 3; public const int StepStacks = 2;          // Unseen Step: after every dash
+    
     public const float ParryChance = .20f, ParryStun = Defence.Held, ParryTime = 4; public const int ParryStacks = 2;          // Turned Blade
     public const float VeilHold = 3, VeilWide = 2.6f, VeilTime = 5, VeilSlow = .40f; public const int VeilVolleys = 3;          // Black Veil: the enemy is held; the smoke
     const float HopSpeed = 16, Beside = .95f, Pressed_ = 2.2f, ArrowFlies = .40f, VolleyDraw = .20f, VolleyFlies = .35f, CallDraw = .35f, VolleyEach = .55f, Rises = .55f, Slams_ = .25f;          // metres a second of her own dashes; so far from an enemy they end; so near somebody is on Mor; seconds of the flights, between two volleys, of the way up and of the way down
@@ -132,9 +132,9 @@ public partial class Hero
 
     // ---------------------------------------------------------------- Eva
 
-    float hurry, hurryEnd = -9; float Hurry => Time.time < hurryEnd ? 1 + hurry : 1;          // faster blows for some seconds, after a dash
-    /// <summary>Unseen Step: a dash of Eva is over.</summary>
-    void Stepped_() { if (Form != Form.Sister || half != Half.Eva || !Alive) return; Vanishes++; hurry = StepHaste; hurryEnd = Time.time + StepTime; Grant(Source.UnseenStep, this, Trait.Attack, StepStacks, StepTime); }
+    float hurry, hurryEnd = -9; float Hurry => Time.time < hurryEnd ? 1 + hurry : 1;          // faster blows for some seconds, after Slip Away
+    /// <summary>A dash of Eva is over; the checks count them.</summary>
+    void Stepped_() { if (Form != Form.Sister || half != Half.Eva || !Alive) return; Vanishes++; }
 
     bool Turns_ => Form == Form.Sister && half == Half.Eva;
     /// <summary>Turned Blade: the blow is turned aside, she comes out behind whoever struck.</summary>
