@@ -1,5 +1,12 @@
 # Model team
 
+## 31 December 2026 (latest): Lin's front hair and braid. Branch `claude/model-lin-hair` (from `main` after 1.39). Read this first for Lin.
+
+- **Owner:** "front hair, bald head + braid not moving with move".
+- **Done:** the cap's edge at the front lower; two broad bang locks and one thin middle strand, so the bare wedge is a narrow parting (`red_parts.py`, `make_red.py`). `Sway.cs`: the braid is damped as before while her head is still and lets go while it moves (`stir`). Picture: `Design/models/lin-hair-33.jpg`.
+- **Simulator `braid`:** rest 5 to 7 cm of tip swing, motion 70 to 150 cm; 5 of 18 go 3.0 to 3.8 cm into an arm (limit 2.05; `main` has 3 of 18). `Sway.cs` has no arm in its collision.
+- **Checked:** Unity batch films of standing, running and moves. **Not checked:** phone frame cost, expressions, falls in Unity. Hair still reads as separate locks.
+
 ## 31 December 2026: Lielle after the newer sheet. Branch `claude/model-lielle-sheet2`. Read this first for Lielle.
 
 - **Done** (`sheet-2.webp`, `card-2.webp`): skirt in three short ruffled layers, level all round, with small lace diamonds; white strap shoes instead of boots; hair to the sash with stronger waves; large blue bow in the middle of the back; rapier with a wound grip, pointed pommel, long quillons, three-bar knuckle bow and the lily at the guard. **431 bones**. Picture: `Design/models/lielle-sheet-41.jpg`.

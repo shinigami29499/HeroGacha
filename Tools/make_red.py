@@ -58,6 +58,9 @@ for i, az in enumerate(FRINGE):
 #          way from the parting to the tip (angle, height); half width, lift, how much deeper, side in the shade
 # Both eyes show at the camera of the fight (Design lead, 30 December 2026): over an eye no lock comes below 1.640, and the outer ones turn aside while still high and then run back behind the cheek.
 STRANDS = (# her right: two broad curtain locks out of the parting that sweep down over the outer forehead and end thrown out at the cheek (owner, 30 December 2026: "bald head")
+           # bangs across the forehead (owner, 31 December 2026: "bald head"): a broad lock to each side of the parting and one thin one down the middle, as on her sheet; they end above the eyes
+           (((-7, 1.704), (-14, 1.698), (-22, 1.678), (-30, 1.656), (-40, 1.636)), .036, .0100, .01, 1), (((-7, 1.704), (4, 1.700), (14, 1.680), (24, 1.660), (34, 1.640)), .034, .0110, 0, -1),
+           (((-7, 1.702), (-4, 1.686), (0, 1.664), (3, 1.640), (3, 1.612)), .014, .0090, .03, -1),
            (((-9, 1.700), (-22, 1.678), (-35, 1.645), (-48, 1.604), (-60, 1.560), (-72, 1.520)), .036, .0185, 0, 1), (((-10, 1.704), (-34, 1.690), (-58, 1.650), (-74, 1.600), (-88, 1.548), (-104, 1.510)), .030, .0210, .03, 1),
            (((-8, 1.700), (-15, 1.674), (-22, 1.645), (-30, 1.614), (-40, 1.588)), .017, .0095, .05, 1), (((-7, 1.696), (-8, 1.664), (-11, 1.632), (-13, 1.602), (-17, 1.572)), .0065, .0080, .02, 1),
            # her left, a little lower and no twin of the other side
