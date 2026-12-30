@@ -1,5 +1,27 @@
 # Design team (lead note)
 
+**Now (30 December 2026, Claude Design lead, branch `claude/design-captain`).** The silver mini boss and the demon (Kiln Brute) are drawn: `Design/CAPTAIN-AND-DEMON.md`, pictures in `Design/enemies/`, full size `D:/AnimeArt/HeroGacha/enemies/{captain,brute}/`. Painted on this PC (Animagine); the sheets are drawn by `Design/enemies/*_sheet.py`. Next: the Story lead names the captain; the Model and Fight leads build.
+
+**Lin's new look (`claude/lin-look` 20f03b07, picture `D:/AnimeArt/HeroGacha/work/lin-look/lin-before-after-target.jpg`): not accepted.** Quality 4 of 10, likeness to the card 6 of 10. Better than before: the dark outline, narrower eyes, parted forehead, highlight band in the hair, ears no longer stick out. Keep those. Fix, most visible first:
+1. Forehead shade: the pale pink zigzag blotches go. One shade only, a soft-toned but hard-edged band that follows the hairline, at most a fifth of the forehead, a few large clean points, warm skin shade and not pink.
+2. No shade patch at or under the eye on her right side (the viewer's left). Nothing crosses an eye.
+3. Braid: about half as thick, over one shoulder and lying to the side of the chest, ending at the waist at the latest. The collar, the gold on the chest and the belts must show from the front.
+4. Jagged, stair-stepped shade edges (forehead edge, hair, braid, thighs) become clean lines.
+5. Neck and thigh shade is purple; make it the same warm skin shade as the face.
+6. Hair hangs as two straight curtains. Give it the card's volume and a few loose, swept locks, without the old thin spikes.
+7. Gold on the chest reads as loose "C" shapes; make it one connected ornament as on the card.
+Unchanged from before: round U jaw, neck visible, small nose mark without a wedge.
+
+**Lin's model face with 390 bones (`claude/model-bones` 9d0cd5ce): not accepted.** The owner says it looks the same, and it does: the bones change nothing at rest. Against her card: quality 5 of 10, likeness 6 of 10. Target picture, painted over the model's own renders so it has the same angle: `Design/enemies/lin-face-target.jpg` (left the model, middle mild, **right the target**; files in `D:/AnimeArt/HeroGacha/lin/face-target-2026-12-30/`). What a clearly better Lin needs, most visible first:
+1. Hard-edged cel shade: under the bangs on the forehead, under the chin on the neck, one side of the hair locks, under the belts and coat. Today she is almost flat light. This is most of the difference and is shader or painted shade, not bones.
+2. A dark outline that holds at game distance: jaw, hair locks, arms, clothes.
+3. Eyes narrower, the upper lid flatter and cutting the top of the iris, top half of the iris darker.
+4. Hair in a few big locks with a highlight band and a parted forehead, a thick braid over the shoulder that shows from the front. Not thin single-colour strips.
+5. Arms with a little muscle shape (shoulder, forearm), hands with separate fingers.
+6. Clothes with larger, sharper gold trim and buckles; fewer flat brown rings on forearms and thighs.
+7. Flaws to remove: pink smudges on the forehead (new in this version), pink lines along the jaw, ears as flat triangles sticking out.
+Keep the owner's three corrections of 30 December: round U-shaped jaw (**the target's chin is too pointed; do not copy that**), neck visible, small simple nose mark without a wedge.
+
 **Now (30 December 2026, Claude Design lead).** Card pictures of Severine, Nashira and Isveig are in the game code on `claude/hero-cards-in-game` (main plus the 1.32 batch): `art` in `Kit.cs`, entries in `Tools/cards.py`, pictures in `Assets/Art` and `Assets/UI/Resources/Cards`. Not seen in Unity. They have no painted skill squares yet: the fight shows pieces of the card, the hero page the old pictures. Next: Celestia with less cloth, Lin face sheet, items and draw backdrop.
 
 **Held by:** Claude Design lead, branch `claude/bold-bhaskara-504148`, folder `.claude/worktrees/motion-lead-0f59e7`, under the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`, since 30 December 2026. The older "Held by" lines below are history.
