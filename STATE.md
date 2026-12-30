@@ -8,6 +8,8 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 **Account:** Pro (owner: "This is pro account so use lead wisely"), `.local/plan` says `20`: one lead at a time unless there is real need, Sonnet 5.6, medium. Start of the day: 1% of 5 hours, 51% of the week used (resets Sunday 17:00).
 
+**Account swap** (owner, 30 December: "On credit 5h at 80 plz swap to the other hand4 gst team prem account and allow bit more budge. Wrapup b4 if needed"): at 80% of the 5-hour limit (the watch floor of 20% left also covers the week), the leads wrap up; then `orca account select --agent claude --account system` (hand4, team) and a new coordinator chat is launched with "continue". There: a bit more budget, `.local/plan` says `100`, hard leads may run Opus 5.6 high.
+
 | At work | Where it stands |
 | --- | --- |
 | Interface lead  | Started 30 December: the overrunning words "Assassin" and "Twinsoul", the playground tab overlap, then the weak pages (`Teams/interface.md`, "Handover after batches 1 and 2") |
