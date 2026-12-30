@@ -13,6 +13,8 @@ public static partial class Sim{
   if(Environment.GetEnvironmentVariable("LIELLE") is { } l_)LielleMoves.OwnBody=l_!="0";
   if(Environment.GetEnvironmentVariable("OWN")=="0")Celeste.OwnBody=false;
   if(Environment.GetEnvironmentVariable("OWN")=="1"||a[0] is "staff" or "cape" or "sleeve" or "draw" or "robe")Celeste.OwnBody=true;
+  if(Environment.GetEnvironmentVariable("MINI")=="0")for(int c_=0;c_<Amounts.Chapters;c_++){Trial.Of(c_).captain=0;Trial.Of(c_).brute=0;}
+  if(a[0]=="mini"){Mini_(a);return;}
   if(a[0]=="squad"){Squad_(a);return;}
   if(a[0]=="soldier"){Soldier_(a);return;}
   if(a[0]=="frost"){Frost_(a);return;}

@@ -21,6 +21,7 @@ public static class Trial
         public int says;                          // the line "rule.N" that says what is new in this fight (screens.txt); 0: nothing is new
         public int named;                         // the giant has the name of the line "giant.N"; 0: none
         public bool watchGold;                    // the squad is of the golden kingdom
+        public int captain, brute;                // the round that also brings the captain of the silver kingdom, or the demon (FoeMini.cs); 0: none
     }
 
     static readonly Rule Endless = new() { crushFrom = 3 }, Quiet = new();
@@ -28,7 +29,7 @@ public static class Trial
     // p plain, b the world's boss, g soldiers. Only a boss has anything of its own: crushing blows, with their warning (owner, 30 December 2026).
     // Nearly none of their enemies is built. Stand-ins: every beast, spirit and demon is the Gloam, every boss its giant, every soldier the silver Bright Guard.
     // Later chapters whose fight by its letter was far too easy or too hard in the simulator (the elements differ): their own start.
-    static readonly (int chapter, float start)[] Tuned = { (5, 10.5f), (6, 10.5f), (7, 11.5f), (8, 10), (9, 11.5f), (11, 7.5f), (12, 13), (13, 13.5f), (15, 12.5f), (16, 14), (22, 14), (23, 12), (26, 15.25f), (29, 14), (31, 14.5f), (32, 15), (33, 15), (34, 13), (35, 15), (36, 14.5f), (37, 14.75f), (38, 15), (39, 10.75f), (40, 15), (41, 16.25f), (42, 15.25f), (43, 15.5f), (44, 15.5f), (45, 14), (46, 15.25f), (47, 15.5f), (48, 15.25f), (49, 15.5f), (50, 9.5f), (51, 14), (52, 14.75f), (53, 13.25f), (54, 13.5f), (55, 15), (56, 15), (57, 13.25f), (58, 13.75f), (60, 15.5f), (61, 14.5f), (62, 15), (63, 14.5f), (64, 15), (65, 15.25f), (66, 15), (67, 15), (68, 15.5f), (69, 10.75f), (70, 14.5f), (71, 14.5f), (72, 14.5f), (73, 14.5f), (74, 15.25f), (75, 14.5f), (76, 14.5f), (77, 15), (78, 15), (79, 10.75f), (80, 15), (81, 14.5f), (82, 15), (83, 14.5f), (84, 15), (85, 13.75f), (86, 15.5f), (87, 14.5f), (88, 14.5f), (89, 14.5f), (91, 13.75f), (92, 15.25f), (93, 16), (94, 14), (95, 15.25f), (96, 11), (97, 13.5f), (98, 15.5f), (99, 11), (100, 15), (101, 16), (102, 15.25f) };
+    static readonly (int chapter, float start)[] Tuned = { (5, 10.5f), (6, 10.5f), (7, 11.5f), (8, 9), (9, 11.5f), (11, 7.5f), (12, 11.25f), (13, 13.5f), (15, 11), (16, 14), (22, 14), (23, 12), (26, 15.25f), (29, 14), (31, 14.5f), (32, 15), (33, 15), (34, 13), (35, 15), (36, 14.5f), (37, 14.75f), (38, 15), (39, 10.75f), (40, 15), (41, 16.25f), (42, 15.25f), (43, 15.5f), (44, 15.5f), (45, 14), (46, 15.25f), (47, 15.5f), (48, 15.25f), (49, 15.5f), (50, 9.5f), (51, 14), (52, 14.75f), (53, 13.25f), (54, 13.5f), (55, 15), (56, 15), (57, 13.25f), (58, 13.75f), (60, 15.5f), (61, 14.5f), (62, 14.5f), (63, 14.5f), (64, 14.25f), (65, 15.25f), (66, 15), (67, 15), (68, 15.5f), (69, 10.75f), (70, 14.5f), (71, 14.5f), (72, 14.5f), (73, 14.5f), (74, 15.25f), (75, 14.5f), (76, 14.5f), (77, 15), (78, 15), (79, 10.75f), (80, 15), (81, 14.5f), (82, 15), (83, 14.5f), (84, 15), (85, 13.75f), (86, 15.5f), (87, 14.5f), (88, 14.5f), (89, 14.5f), (91, 13.75f), (92, 15.25f), (93, 16), (94, 14), (95, 15.25f), (96, 11), (97, 13.5f), (98, 15.5f), (99, 11), (100, 15), (101, 16), (102, 15.25f) };
     static readonly string[] Later = { "ppgpgppgbg", "pppgppppgb", "ppgpgpggbp", "ppppppppbp", "pgppggggbg", "pppppppppb", "pppppbppbppp" };
     // Heroes stop growing at level 30 (Amounts.Top), about chapter 30, so from here on the fights of one kind are equally strong.
     static Rule Kind(char c, int chapter) => new()
@@ -36,6 +37,9 @@ public static class Trial
         start = c == 'g' ? 16 : c == 'b' ? 10.5f : 10, life = Shorter, guard = c == 'g',
         named = c == 'b' ? chapter : 0,          // the line "giant.N" goes by the number of the chapter
     };
+    // The mini bosses (Design/CAPTAIN-AND-DEMON.md): the captain closes the fights in which the silver company comes for somebody; the demon stands in the middle of two fights in Cindral, where the Kiln Brutes come for the debtors.
+    static readonly int[] Captains = { 8, 12, 15 }, Brutes = { 62, 64 };
+    const int CaptainRound = 5, BruteRound = 3;
     static readonly Rule[] Chapters = All(new Rule[]
     {
         // World 1, The Waking World (Design/story/STORYMODE.md). Not built yet, so a stand-in fights: the cult of chapter 7 is the Gloam.
@@ -72,7 +76,7 @@ public static class Trial
         new() { start = 13.5f, life = Shorter },
         new() { start = 10.25f, life = Shorter, named = 30 },
     });
-    static Rule[] All(Rule[] first) { var all = new System.Collections.Generic.List<Rule>(first); foreach (var world in Later) foreach (char c in world) all.Add(Kind(c, all.Count + 1)); foreach (var (chapter, start) in Tuned) all[chapter - 1].start = start; foreach (var r in all) if (r.named > 0) r.crushFrom = 1; return all.ToArray(); }
+    static Rule[] All(Rule[] first) { var all = new System.Collections.Generic.List<Rule>(first); foreach (var world in Later) foreach (char c in world) all.Add(Kind(c, all.Count + 1)); foreach (var (chapter, start) in Tuned) all[chapter - 1].start = start; foreach (var chapter in Captains) all[chapter - 1].captain = CaptainRound; foreach (var chapter in Brutes) all[chapter - 1].brute = BruteRound; foreach (var r in all) if (r.named > 0) r.crushFrom = 1; return all.ToArray(); }
     const float Shorter = .7f;
     /// <summary>The rule of a chapter: for the pages before the fight, and for checks that tune it.</summary>
     public static Rule Of(int chapter) => Chapters[chapter];

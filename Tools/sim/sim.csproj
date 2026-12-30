@@ -39,7 +39,7 @@
 <Compile Include="$(Src)/Fighter.cs"/>
 <Compile Include="$(Src)/Fist.cs"/>
 <Compile Include="$(Src)/Foe.cs"/>
-<Compile Include="$(Src)/FoeAfar.cs"/>
+<Compile Include="$(Src)/FoeAfar.cs"/><Compile Include="$(Src)/FoeMini.cs"/>
 <Compile Include="$(Src)/FoeWatch.cs"/>
 <Compile Include="$(Src)/Footwork.cs"/>
 <Compile Include="$(Src)/Formation.cs"/>
@@ -190,7 +190,7 @@
 <Compile Include="Vow.cs"/>
 <Compile Include="Wake.cs"/>
 <Compile Include="Wall.cs"/>
-<Compile Include="Watch.cs"/>
+<Compile Include="Watch.cs"/><Compile Include="Mini.cs"/>
 <Compile Include="Wolf.cs"/>
 <Compile Include="$(Src)/Verdict.cs"/>
 </ItemGroup></Project>

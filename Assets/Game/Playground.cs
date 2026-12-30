@@ -32,14 +32,14 @@ public static partial class Playground
     public static bool Waits => On && !Alone;
 
     static Func<IEnumerator> again, queued; static string looping;          // what loops and what is to run once in between; the name of the button that loops
-    static int back, crowd = 1; static bool squad, golden; static Arena arena; static readonly List<Foe> dummies = new();          // back: the round that was interrupted, 0: none; crowd: how many dummies; squad: they are the Bright Guard, a line of eight
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { On = alone = Busy = repeat = Plain = false; Still = true; speed = 1; back = 0; crowd = 1; squad = false; again = queued = null; arena = null; dummies.Clear(); }          // the editor keeps them from the last run
+    static int back, crowd = 1; static bool squad, golden; static string boss; static Arena arena; static readonly List<Foe> dummies = new();          // back: the round that was interrupted, 0: none; crowd: how many dummies; squad: they are the Bright Guard, a line of eight
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { On = alone = Busy = repeat = Plain = false; Still = true; speed = 1; back = 0; crowd = 1; squad = false; boss = null; again = queued = null; arena = null; dummies.Clear(); }          // the editor keeps them from the last run
 
     /// <summary>Starts the scene again with this hero and the dummies; also to change the hero.</summary>
     public static void Enter(Job who) => Open_(who, false);
     /// <summary>The same with the plain model and the Common board.</summary>
     public static void EnterPlain() => Open_(Job.Warrior, true);          // the plain model moves as Lin does: the skeleton is hers
-    static void Open_(Job who, bool plain) { if (!On) { back = Hero.Beaten ? 0 : Arena.Round; alone = repeat = false; Still = true; speed = 1; crowd = 1; squad = golden = false; } On = true; Who = who; Plain = plain; again = queued = null; Arena.Restart(); }
+    static void Open_(Job who, bool plain) { if (!On) { back = Hero.Beaten ? 0 : Arena.Round; alone = repeat = false; Still = true; speed = 1; crowd = 1; squad = golden = false; boss = null; } On = true; Who = who; Plain = plain; again = queued = null; Arena.Restart(); }
     /// <summary>Back to the fight. The interrupted round begins again, with the health and mana it had at its beginning; after a defeat a new game.</summary>
     public static void Leave() { if (!On) return; On = Plain = false; again = queued = null; Arena.Return(back); }
     /// <summary>Everything as at the beginning. Speed, number of dummies and the switches stay.</summary>
@@ -54,7 +54,7 @@ public static partial class Playground
     /// <summary>Arena runs this instead of the rounds.</summary>
     public static IEnumerator Run(Arena a)
     {
-        arena = a; Busy = false; again = queued = null; dummies.Clear(); Fx.Speed = speed; Star.Await(Star.Kit.Far ? Behind : Place); if (Ally) Ally.Await(Beside); Gather(crowd, squad); float idle = 0;
+        arena = a; Busy = false; again = queued = null; dummies.Clear(); Fx.Speed = speed; Star.Await(Star.Kit.Far ? Behind : Place); if (Ally) Ally.Await(Beside); Gather(crowd, squad, golden, boss); float idle = 0;
         while (true)
         {
             var h = Star; if (h && !h.Alive && h.Down > 2.4f && !Holy.Returning(h)) h.Rise(1, h.half == Hero.Half.None && h.job is Job.Warrior or Job.Assassin);          // nobody stays down here; the ally does, until the healer calls her back or she is needed
@@ -67,10 +67,10 @@ public static partial class Playground
     static void Want(string name, Func<IEnumerator> show) { queued = null; again = repeat ? show : null; looping = name; if (Free()) arena.StartCoroutine(Show(show())); }
     static bool Open() => Free() || again != null && On;
 
-    static void Gather(int many, bool soldiers = false, bool gold = false)
+    static void Gather(int many, bool soldiers = false, bool gold = false, string mini = null)
     {
-        crowd = many; dummies.RemoveAll(d => !d); golden = gold; if (soldiers != squad || soldiers) { foreach (var d in dummies) UnityEngine.Object.Destroy(d.gameObject); dummies.Clear(); squad = soldiers; } while (dummies.Count > many) { UnityEngine.Object.Destroy(dummies[^1].gameObject); dummies.RemoveAt(dummies.Count - 1); }
-        while (dummies.Count < many) { var post = squad ? Foe.PostOf(dummies.Count, many) : Foe.Watch.None; dummies.Add(arena.Dummy(squad ? Foe.Parade(dummies.Count, many) : Spots[dummies.Count], post, golden)); }
+        crowd = many; dummies.RemoveAll(d => !d); golden = gold; if (soldiers != squad || soldiers || mini != boss) { boss = mini; foreach (var d in dummies) UnityEngine.Object.Destroy(d.gameObject); dummies.Clear(); squad = soldiers; } while (dummies.Count > many) { UnityEngine.Object.Destroy(dummies[^1].gameObject); dummies.RemoveAt(dummies.Count - 1); }
+        while (dummies.Count < many) { var post = squad ? Foe.PostOf(dummies.Count, many) : Foe.Watch.None; dummies.Add(arena.Dummy(squad ? Foe.Parade(dummies.Count, many) : Spots[dummies.Count], post, golden, dummies.Count == 0 ? boss : null)); }
     }
     /// <summary>The nearest dummy that can act now.</summary>
     static Foe Near(Hero h) { Foe best = null; float least = 1e9f; foreach (var d in dummies) if (d && d.Alive) { float far = (d.transform.position - h.transform.position).sqrMagnitude + (d.Stunned ? 400 : 0); if (far < least) { least = far; best = d; } } return best; }
@@ -163,7 +163,8 @@ public static partial class Playground
         }
 
         Tab(null);
-        Switch("One", "1", () => crowd == 1 && !squad, () => Gather(1)); Switch("Three", "3", () => crowd == 3 && !squad, () => Gather(3)); Switch("Eight", "8", () => crowd == 8 && !squad, () => Gather(8)); if (Foe.Watches) { Switch("Bright Guard", null, () => squad && !golden, () => Gather(Foe.Fars ? Foe.WatchAll : Foe.WatchFew, true)); if (Foe.Golds) Switch("The Vigil", null, () => squad && golden, () => Gather(Foe.Fars ? Foe.WatchAll : Foe.WatchFew, true, true)); }
+        Switch("One", "1", () => crowd == 1 && !squad && boss == null, () => Gather(1)); Switch("Three", "3", () => crowd == 3 && !squad && boss == null, () => Gather(3)); Switch("Eight", "8", () => crowd == 8 && !squad && boss == null, () => Gather(8)); if (Foe.Watches) { Switch("Bright Guard", null, () => squad && !golden, () => Gather(Foe.Fars ? Foe.WatchAll : Foe.WatchFew, true)); if (Foe.Golds) Switch("The Vigil", null, () => squad && golden, () => Gather(Foe.Fars ? Foe.WatchAll : Foe.WatchFew, true, true)); }
+        Switch("Captain", null, () => boss == "highcaptain", () => Gather(1, mini: "highcaptain")); Switch("Kiln Brute", null, () => boss == "kilnbrute", () => Gather(1, mini: "kilnbrute"));
         Switch("Stand still", null, () => Still, () => Still = true); Switch("Fight back", null, () => !Still, () => Still = false);
         return all;
     }

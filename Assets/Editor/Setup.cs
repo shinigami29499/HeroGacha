@@ -180,7 +180,7 @@ public static class Setup
             try
             {
                 Vrm.Of = home; var body = Vrm.Load(folder); Chibi.SizesForBorrowed(); body = Chibi.Make(body, folder);
-                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); if (Foe.RankOf(kind) != Foe.Watch.None) Held_(go, kind); var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
+                go = Body(body, "Unquiet " + kind, true, AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Out + "/Fight.controller")); if (Foe.RankOf(kind) != Foe.Watch.None) Held_(go, kind); if (kind == "highcaptain") go.transform.localScale = Vector3.one * 1.08f; if (kind == "kilnbrute") go.transform.localScale = Vector3.one * 1.32f; var foe = go.AddComponent<Foe>(); foe.set = AssetDatabase.LoadAssetAtPath<MoveSet>(Out + "/Moves.asset"); foe.maxHealth = 110; foe.kind = kind; go.SetActive(false);
                 PrefabUtility.SaveAsPrefabAsset(go, Out + "/Resources/Unquiet " + kind + ".prefab"); AssetDatabase.SaveAssets(); Debug.Log("Unquiet " + kind + " is ready");
             }
             finally { Vrm.Of = null; if (go) UnityEngine.Object.DestroyImmediate(go); }

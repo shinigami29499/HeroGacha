@@ -11,12 +11,14 @@ here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys
 import unquiet_parts as parts
 import golden_parts                                  # adds the three soldiers of the golden kingdom to the tables of unquiet_parts
 import kingdom_ranged                                # and the mage and the archer of each kingdom
+import captain_parts                                 # and the captain of the silver kingdom, a mini boss
+import brute_parts                                   # and the Kiln Brute, a demon
 
 args = sys.argv[sys.argv.index("--") + 1:]
 source, home = os.path.abspath(args[0]), os.path.abspath(args[1]); review = os.path.abspath(args[2]) if len(args) > 2 and args[2] != "-" else None          # "-": no pictures, but kinds may be named after it
 
 
-def soften(body, finer):
+def soften(body, finer, flat=False):
     """One step finer and rounder, so the edges are as soft as those of the heroes."""
     bpy.context.view_layer.objects.active = body; body.select_set(True)
     if finer:
@@ -24,7 +26,7 @@ def soften(body, finer):
         bpy.ops.object.modifier_apply(modifier="Soft")
     me = body.data
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
-    for p in me.polygons: p.use_smooth = True
+    for p in me.polygons: p.use_smooth = not flat
     for v in me.vertices:                              # the game takes four bones for a corner
         g = sorted(v.groups, key=lambda q: -q.weight); [body.vertex_groups[q.group].remove([v.index]) for q in g[4:]]; total = sum(q.weight for q in v.groups)
         for q in v.groups: q.weight /= total
@@ -54,7 +56,7 @@ def build(kind, picture=False):
     bpy.ops.object.mode_set(mode="OBJECT")
     joints = {b.name[6:]: tuple(rig.matrix_world @ b.head_local) for b in rig.data.bones if b.name.startswith("J_Bip_")}
     s = parts.MAKE[kind](joints)
-    if not picture: s.turned()
+    if not picture or kind in parts.AS_GAME: s.turned()
 
     grown = s.grown(); m = bpy.data.materials.new("N00_Unquiet_PLAIN"); made = []
     for rough in (False, True):                        # the soft pieces and those that stay rough, joined afterwards
@@ -67,7 +69,7 @@ def build(kind, picture=False):
         o = bpy.data.objects.new("Body", me); bpy.context.scene.collection.objects.link(o); groups = {n: o.vertex_groups.new(name="J_Bip_" + n) for n in sorted({n for i in used for n in s.W[i]})}
         for i in used:
             for n, v in s.W[i].items(): groups[n].add([new[i]], v, "REPLACE")
-        soften(o, not rough); made.append(o)
+        soften(o, not rough, kind in parts.FLAT); made.append(o)
     bpy.ops.object.select_all(action="DESELECT")
     for o in made: o.select_set(True)
     body = bpy.context.view_layer.objects.active = made[0]
@@ -120,6 +122,6 @@ def show(kind, rig, joints):
     for name, w, h, l in (("hit3", .5, .1, .7), ("hit9", .56, .1, .6), ("hit8", .54, .12, .65), ("hit7", .6, .12, .7)):
         for i, t in enumerate((w * .55, w * .86, w + .02, w + h + l * .4)): picture(f"{name}-{i}", g["strike"](name, w, h, l, t), [("", game(-90), 2.9, False)], (420, 420))
 
-for kind in args[3:] or parts.KINDS:
+for kind in args[3:] or parts.KINDS:          # the soldiers and the captain only when named
     build(kind)
     if review: build(kind, picture=True)
