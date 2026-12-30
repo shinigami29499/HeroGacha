@@ -1,3 +1,14 @@
+# 39 1.33 2026-12-30
+## Heroes
+- Isveig, Severine and Nashira are new heroes, and every player has them now.
+- Isveig is an Ice warrior, Severine a Light knight and Nashira a Dark mage, each with her own effects and sounds.
+## Fight
+- Story: large squads of the Bright Guard now bring a crossbowman and an alchemist who attack from afar.
+- Playground: with The Vigil you can now fight the soldiers of a second kingdom, dressed in gold.
+## Screens
+- Elements now show by enemy health bars, and before a story fight you see who is strong or weak.
+- The game is now called Gloamfire, though the name under the app's icon is still Afterquiet.
+
 # 38 1.32 2026-12-30
 ## Fight
 - Story mode now has 102 chapters in ten worlds, and soldiers of the Bright Guard now stand against you.
