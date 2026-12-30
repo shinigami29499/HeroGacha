@@ -17,7 +17,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | Skill art worker (the coordinator's) | Started 30 December: painted skill squares for Isveig, Severine, Nashira with ComfyUI and Animagine XL on this PC (`claude/skill-art`) |
 | Fight lead | Started 30 December (`claude/fight-story-plain`): no choice between rounds in story; tanks keep a target; enemies never appear from behind; story fights plain, only bosses keep warnings |
 | Model lead | Angel and wolf READY, `claude/model-twins-lielle` `846a9c5b` (not opened in Unity, no `.meta`). Waits: a Unity turn with `Setup.TrueForms`; Motion for the wings; Eva's new art (the angel has her old proportions until then). Now: Lielle |
-| Soldiers lead | Started 30 December (`claude/soldiers-resize`): new-size soldier bodies (not chibi, a bit smaller than heroes), no gun-like models, a silver archer, a golden healer and mage |
+| Soldiers lead | READY `claude/soldiers-resize` `bb664052` (holds Fight's `893194b4`; not seen in Unity: needs `.meta` for `silverbow` and `goldcaster`, Game > Build the Unquiet, stances beside a hero). Ships after Fight |
 
 **Out:** 1.30 (build 36), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
 
