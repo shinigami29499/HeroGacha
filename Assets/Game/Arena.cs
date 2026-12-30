@@ -35,7 +35,7 @@ public class Arena : MonoBehaviour
     static bool Gold(int round) { var rule = Trial.Now; return rule.watch > 0 || rule.guard ? rule.watchGold : Foe.Golds && (round - Foe.WatchFrom) / Foe.WatchEvery % 2 == Foe.GoldTurn; }
     static Foe.Watch Watch_(int i, int round) => Foe.PostOf(i, Squad(round));
     /// <summary>The column in which number i comes in.</summary>
-    static int Row(int i, bool giant) => Watch_(i, Round) switch { Foe.Watch.Guard => 1, Foe.Watch.Spear => 2, Foe.Watch.Captain or Foe.Watch.Bow or Foe.Watch.Mage => 3, _ => Formation.Usual(Post(i, Round, giant).job) };
+    static int Row(int i, bool giant) => Watch_(i, Round) switch { Foe.Watch.Guard => 1, Foe.Watch.Spear => 2, Foe.Watch.Captain or Foe.Watch.Bow or Foe.Watch.Mage or Foe.Watch.Extra => 3, _ => Formation.Usual(Post(i, Round, giant).job) };
     /// <summary>What number i of a round is. From round 2 on every fourth throws, from round 3 on every eighth is a knight, an assassin or a warrior who breaks up dashes. That warrior stands in the middle in even rounds and at the edge in odd ones.</summary>
     static (Job job, bool drilled) Post(int i, int round, bool giant)
     {

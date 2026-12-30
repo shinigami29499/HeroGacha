@@ -20,6 +20,8 @@ Golden colours and body parts: as in [GOLDEN-SOLDIERS.md](GOLDEN-SOLDIERS.md).
 - **Silver alchemist** (no magic, nothing glows): round helmet with blue plume, two round glass goggles, a breathing mask with three round filters, a long blue apron coat, a strap with three flasks, a brass tank on the back with a hose to a hand nozzle, one flask in the other hand.
 - **Silver crossbowman:** round helmet with a narrow visor slit and blue plume, blue quilted skirt, a crossbow in both hands, a bolt case at the hip, a tall wooden pavise on the back, painted blue with a silver boss.
 
+**Changed by the owner, 30 December 2026** ("Only fantasy weapon is allow, no gun, no tech", "dont do chibi style"): the alchemist has no tank, hose, nozzle, goggles or filter mask, and every soldier has the body of a grown person. The sheets give clothes and colours only.
+
 Build notes: no upright ridge above the golden eye slit (it reads as a cross). No chevrons. The silver pair matches the silver melee three by plate, blue and plume.
 
 The silver rows are drawn larger than the golden ones. In the game all of them are one body size.

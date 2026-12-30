@@ -80,7 +80,7 @@ public static class FilmCheck
             yield return null;
         }
         foreach (var o in all) if (!o) ran++; Sound.Played -= Hear; File.WriteAllText(into + "/sounds.txt", heard.ToString()); string who = ""; foreach (var k in kinds) who += $"{k.Value} {k.Key}, ";
-        log.WriteLine($"{name}: {who}{shot} pictures; the line stands in picture {line}, the captain falls in {fell}, {ran} are gone from the court {(all.Count >= Foe.WatchFew && line >= 0 && kinds.Count == (Foe.Fars && all.Count > Foe.WatchFew ? 5 : 3) ? "ok" : "WRONG")}");
+        log.WriteLine($"{name}: {who}{shot} pictures; the line stands in picture {line}, the captain falls in {fell}, {ran} are gone from the court {(all.Count >= Foe.WatchFew && line >= 0 && kinds.Count == (Foe.Fars && all.Count > Foe.WatchFew ? 6 : 3) ? "ok" : "WRONG")}");
         Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 

@@ -165,10 +165,10 @@ public static class Setup
         }
     }
 
-    /// <summary>Gives the weapon in the left hand of a soldier a bone of its own below the hand, so that he can drop it (Dropped.cs). A weapon is all pieces that hang on the hand alone, except the glove: of the pieces round the fist the thickest. The gloves of those who fight from afar hang on the arm as well, so there every such piece is the weapon; the archer has his bow in the right hand. The body stands with its arms spread.</summary>
+    /// <summary>Gives the weapon in the left hand of a soldier a bone of its own below the hand, so that he can drop it (Dropped.cs). A weapon is all pieces that hang on the hand alone, except the glove: of the pieces round the fist the thickest. The gloves of those who fight from afar hang on the arm as well, so there every such piece is the weapon; an archer has his bow in the right hand. The body stands with its arms spread.</summary>
     static void Held_(GameObject body, string kind)
     {
-        var man = body.GetComponentInChildren<Animator>(); bool far = Foe.RankOf(kind) is Foe.Watch.Bow or Foe.Watch.Mage, right = kind == "goldbow"; var hand = man.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand); var fist = hand.position + (hand.position - man.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm).position).normalized * .045f; var held = new GameObject(Dropped.Bone).transform; held.SetParent(hand, false); int moved = 0, pieces = 0, stay = 0;
+        var man = body.GetComponentInChildren<Animator>(); bool far = Foe.RankOf(kind) is Foe.Watch.Bow or Foe.Watch.Mage or Foe.Watch.Extra, right = kind is "goldbow" or "silverbow"; var hand = man.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand); var fist = hand.position + (hand.position - man.GetBoneTransform(right ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm).position).normalized * .045f; var held = new GameObject(Dropped.Bone).transform; held.SetParent(hand, false); int moved = 0, pieces = 0, stay = 0;
         foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
             var mesh = skin.sharedMesh; int h = Array.IndexOf(skin.bones, hand); if (h < 0) continue; var w = mesh.boneWeights; var world = mesh.vertices.Select(skin.transform.TransformPoint).ToArray(); var root = Enumerable.Range(0, w.Length).ToArray(); int Top(int i) { while (root[i] != i) i = root[i] = root[root[i]]; return i; }
