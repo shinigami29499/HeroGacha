@@ -31,13 +31,12 @@ HEROES = {
         faces=[MARK_FACE], eyes=[MARK_EYES],
         ultimate=("return-square", (56, 0, 344, 512)),
         portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872), cards=[("third-square", (0, 0, 512, 512)), ("sanctuary-square", (0, 0, 512, 512)), ("vow-square", (0, 0, 512, 512)), ("return-square", (0, 0, 512, 512))]),
-    # Heroes with a card but no skill squares yet: the three fields for the skills in the fight are pieces of the card, and the hero page keeps the old pictures.
-    "severine": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872), cards=[],
-        tiles=dict(skill=("card", (210, 110, 300, 300)), ultimate=("card", (188, 40, 344, 512)), great=("card", (130, 60, 460, 460)))),
-    "nashira": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872), cards=[],
-        tiles=dict(skill=("card", (210, 110, 300, 300)), ultimate=("card", (188, 40, 344, 512)), great=("card", (130, 60, 460, 460)))),
-    "isveig": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872), cards=[],
-        tiles=dict(skill=("card", (210, 110, 300, 300)), ultimate=("card", (188, 40, 344, 512)), great=("card", (130, 60, 460, 460)))),
+    "severine": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        cards=[("answer-square", (0, 0, 512, 512)), ("closer-square", (0, 0, 512, 512)), ("lesson-square", (0, 0, 512, 512)), ("cut-square", (0, 0, 512, 512))], ultimate=("cut-square", (84, 0, 344, 512))),
+    "nashira": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        cards=[("rain-square", (0, 0, 512, 512)), ("darkstar-square", (0, 0, 512, 512)), ("reach-square", (0, 0, 512, 512)), ("nightfall-square", (0, 0, 512, 512))], ultimate=("nightfall-square", (84, 0, 344, 512))),
+    "isveig": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        cards=[("frostbite-square", (0, 0, 512, 512)), ("haul-square", (0, 0, 512, 512)), ("shatter-square", (0, 0, 512, 512)), ("ring-square", (0, 0, 512, 512))], ultimate=("ring-square", (84, 0, 344, 512))),
 }
 SHEET, SHARP = 1024, 2          # the points of the sheet, and how many pixels each point has
 FACE, EYES, SKILL, ULTIMATE = (200, 299), (504, 186), (186, 186), (125, 186)
@@ -133,7 +132,6 @@ if __name__ == "__main__":
             x, y, w, t = (v * SHARP for v in place[key]); e = 2 * SHARP; one = np.pad(np.asarray(cut(hero, what, (w, t))), ((e, e), (e, e), (0, 0)), "edge"); sheet.paste(Image.fromarray(one), (x - e, y - e))      # two points of edge, so that no neighbour shines through
         for i in range(5): put(f"face{i}", h["faces"][i % len(h["faces"])]); put(f"eyes{i}", h["eyes"][i % len(h["eyes"])])
         if h["cards"]: put("skill", h["cards"][1]); put("ultimate", h["ultimate"]); put("great", h["cards"][3])
-        for key, what in h.get("tiles", {}).items(): put(key, what)
         fight = save(sheet, OUT / hero / "fight.png")
         page = save(cut(hero, h["portrait"], h.get("shape", PORTRAIT)), OUT / hero / "portrait.png") + sum(save(cut(hero, c, (own(hero, c[0]),) * 2), OUT / hero / f"skill{i}.png") for i, c in enumerate(h["cards"]))
         print(f"  in the fight {fight / 1048576:.2f} MB, hero page {page / 1048576:.2f} MB more while it is open")
