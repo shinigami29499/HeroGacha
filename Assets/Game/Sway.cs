@@ -124,6 +124,8 @@ public partial class Sway : MonoBehaviour
         // Lin's braid: one long thick rope. Loose hair ends in several strands of seven pieces at most.
         s.rope = first.name == "Hair_tail_0" && n >= 8;
         if (s.rope) { s.bend = .45f; s.drag = 6; }
+        // A braid that is cut to lie over a shoulder, in front of her (Lin's, 30 December 2026): its pieces there stay in front. round: 1 for those, 0 for the ones behind.
+        if (s.rope) for (int i = 0; i < n; i++) s.round[i] = Vector3.Dot(s.now[i] - chest.position, transform.forward) > 0 ? 1 : 0;
         // What a strand may bend as a whole stays the same: each of more pieces gives less, and holds its place a little more.
         if (fine) { s.bend /= Finer; for (int i = 0; i < n; i++) s.hold[i] *= 1.3f; }
         strands.Add(s);
@@ -217,7 +219,7 @@ public partial class Sway : MonoBehaviour
                         var p = now[j];
                         // A breath of wind that runs down the strand.
                         float wind = math.sin(time * 2.1f - i * .55f + s.beat) * .9f;
-                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * ((1f + wind * .4f + rush * .45f) * still) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
+                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * ((1f + wind * .4f + rush * .45f) * still * (piece.round > 0 ? .4f : 1)) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
                         var next = p + Clamped(p - last[j], s.rope != 0 ? .045f : .12f) * keep + air * (h * h);
                         // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
                         var free = next;
@@ -235,12 +237,13 @@ public partial class Sway : MonoBehaviour
                             // Back and shoulders: outside the trunk, and not in front of it.
                             float up = math.saturate(math.dot(next - low, spine) / long_);
                             off = next - (low + spine * up);
-                            if (up < 1) { float in_ = math.dot(off, front) + (robed != 0 ? math.lerp(.21f, .12f, up) : .04f); if (in_ > 0) next -= front * (in_ * offBack * (1 - flat)); }
+                            bool fore = s.rope != 0 && piece.round > 0;          // a braid over the shoulder: the other way round, never into the trunk from the front
+                            if (up < 1) { if (fore) { float out_ = .12f - math.dot(off, front); if (out_ > 0) next += front * (out_ * offBack * (1 - flat)); } else { float in_ = math.dot(off, front) + (robed != 0 ? math.lerp(.21f, .12f, up) : .04f); if (in_ > 0) next -= front * (in_ * offBack * (1 - flat)); } }
                             if (panes > 0) next = Behind(next, offCape);
                             // Never across the face, and never standing up over the head: such a swing is stopped, its speed too.
                             off = next - crown;
                             var stop = float3.zero;
-                            if (off.y > -.45f) stop -= ahead * math.max(0, math.dot(off, ahead) + .06f);
+                            if (off.y > (fore ? -.12f : -.45f)) stop -= ahead * math.max(0, math.dot(off, ahead) + .06f);          // the braid in front hangs well under her face
                             stop.y -= math.max(0, off.y - (s.rope != 0 ? .05f : .1f));
                             stop *= offFace; next += stop; free += stop;
                             off = next - (low + spine * up);

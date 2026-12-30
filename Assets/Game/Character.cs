@@ -16,7 +16,7 @@ public partial class Hero
     {
         bool free = stands && !casting && Still == null;
         standing = free ? standing + dt : 0;
-        showing = Mathf.MoveTowards(showing, free ? 1 : 0, dt * (free ? 3 : blow ? 14 : 7));
+        showing = Mathf.MoveTowards(showing, free ? 1 : 0, dt * (free ? 3 : job == Job.Healer ? 4 : blow ? 14 : 7));          // hers moves the staff: it goes home gently, or the head of it whips
         if (showing <= 0) return;
         float w = showing, t = Time.time + home * 3.7f;
         float Round_(float every) => Mathf.Repeat(standing + every - 1.2f + home * 1.3f, every);          // the first one soon after she comes to rest
@@ -97,11 +97,11 @@ public partial class Hero
         p.twist += 18 * pull; p.chest -= 5 * pull; p.hip.y -= .035f * up;
     }
 
-    /// <summary>Celestia: every round she lifts her face and her staff to the light, up on her toes, and settles again.</summary>
+    /// <summary>Celestia: every round she lifts her face and a hand to the light, up on her toes, and settles again. The staff stays with her other hand, gently.</summary>
     static void Prays(Pose p, float c, float w)
     {
-        float up = Act_(c, 0, .9f, .9f, .9f) * w; if (up <= 0) return;
-        Pose.Mix(p, HealerMoves.Calm["lift"], .62f * up, p); p.chest -= 5 * up; p.hip.y += .025f * up;
+        float up = Act_(c, 0, .9f, .9f, .9f) * w;
+        p.rear = To(p.rear, .66f, .46f, .30f, .8f * up); p.chest -= 8 * up; p.pelvis -= 2 * up; p.hip.y += .045f * up; p.leadHeel += 16 * up; p.rearHeel += 18 * up;
     }
 
     /// <summary>Her run, over the common one and whatever her arms carry. Walking, half of it.</summary>
@@ -109,13 +109,14 @@ public partial class Hero
     {
         var p = Pose.Mix(run, run, 0); float much = 1 - .5f * Softly, bob = run.hip.y - .915f, swing = run.lead.x - run.rear.x, side = Right ? 1 : -1;
         ref var hand = ref Right ? ref p.rear : ref p.lead; ref var free = ref Right ? ref p.lead : ref p.rear;
-        if (Fences) { p.hip.y += (bob * 2.2f + .012f) * much; p.chest -= 8 * much; p.pelvis -= 3 * much; free = To(free, -.60f, .02f + .5f * bob, -.46f * side, .9f * much); }          // long springing strides, the back upright, the free arm flung out behind
-        else if (Slices) { p.hip.y -= (.085f + bob * .7f) * much; p.pelvis += 11 * much; p.chest += 17 * much; p.twist *= 1 - .7f * much; p.turn *= 1 - .6f * much; free = To(free, .10f, -.62f, -.16f * side, .9f * much); hand.y -= .22f * much; }          // low and flat, nothing swings
-        else if (Hews) { p.hip.y += (bob * 2.6f - .045f) * much; p.pelvis += 4 * much; p.chest += 11 * much; p.twist += 15 * swing * much; p.turn += 8 * swing * much; p.lead.y += bob * 3 * much; p.rear.y += bob * 3 * much; }          // heavy: she drops into every step, the shoulders roll with the axes
-        else if (Conjures) { p.hip.y += (.010f - bob * .85f) * much; p.pelvis -= 6 * much; p.chest -= 13 * much; p.lead = To(p.lead, -.40f, -.44f, -.56f, .85f * much); p.rear = To(p.rear, -.46f, -.40f, .58f, .85f * much); p.leadElbow = To(p.leadElbow, -.6f, -.3f, -.8f, .85f * much); p.rearElbow = To(p.rearElbow, -.6f, -.3f, .8f, .85f * much); }          // she glides, leaning back, the hands drifting behind
-        else if (Armed && Elder) { p.hip.y += (bob * 2 + .010f) * much; p.chest -= 5 * much; p.twist += 12 * swing * much; p.lead.z -= .28f * much; p.rear.z += .28f * much; p.lead.y += .12f * much; p.rear.y += .12f * much; }          // skips, both blades held wide
-        else if (Armed) { p.hip.y -= .060f * much; p.pelvis += 6 * much; p.chest += 12 * much; }          // Mor stalks, low
-        else if (job == Job.Warrior) { p.hip.y += bob * 1.4f * much; p.pelvis += 5 * much; p.chest += 9 * much; p.lead.x += (p.lead.x - .1f) * .45f * much; p.rear.x += (p.rear.x - .1f) * .45f * much; p.lead.y += Mathf.Max(0, p.lead.x) * .28f * much; p.rear.y += Mathf.Max(0, p.rear.x) * .28f * much; }          // driving in, the fists pumping up to the chin
+        // The lean stays inside what the owner allows a runner (RunCheck.cs): the difference is in the spring, the height and the arms.
+        if (Fences) { p.hip.y += (bob * .35f + .012f) * much; p.chest -= 2 * much; free = To(free, -.60f, .02f + 1.5f * bob, -.46f * side, .9f * much); }          // light long strides, the free arm flung out behind
+        else if (Slices) { p.hip.y -= (.060f + bob * .7f) * much; p.pelvis += 2 * much; p.chest += 3 * much; p.twist *= 1 - .7f * much; p.turn *= 1 - .6f * much; free = To(free, .10f, -.62f, -.16f * side, .9f * much); hand.y -= .22f * much; }          // low and flat, nothing swings
+        else if (Hews) { p.hip.y += (bob * .35f - .040f) * much; p.chest += 2.5f * much; p.twist += 16 * swing * much; p.turn += 9 * swing * much; p.lead.y += bob * 5 * much; p.rear.y += bob * 5 * much; }          // heavy: the shoulders roll and the axes swing with every step
+        else if (Conjures) { p.hip.y += (.010f - bob * .8f) * much; p.pelvis -= 1.5f * much; p.chest -= 3 * much; p.lead = To(p.lead, -.40f, -.44f, -.56f, .85f * much); p.rear = To(p.rear, -.46f, -.40f, .58f, .85f * much); p.leadElbow = To(p.leadElbow, -.6f, -.3f, -.8f, .85f * much); p.rearElbow = To(p.rearElbow, -.6f, -.3f, .8f, .85f * much); }          // she glides, the hands drifting behind
+        else if (Armed && Elder) { p.hip.y += (bob * .35f + .010f) * much; p.chest -= 2 * much; p.twist += 12 * swing * much; p.lead.z -= .28f * much; p.rear.z += .28f * much; p.lead.y += .12f * much; p.rear.y += .12f * much; }          // skips, both blades held wide
+        else if (Armed) { p.hip.y -= .045f * much; p.chest += 2 * much; }          // Mor stalks, low
+        else if (job == Job.Warrior) { p.chest += 1 * much; p.lead.x += (p.lead.x - .1f) * .45f * much; p.rear.x += (p.rear.x - .1f) * .45f * much; p.lead.y += Mathf.Max(0, p.lead.x) * .28f * much; p.rear.y += Mathf.Max(0, p.rear.x) * .28f * much; }          // the fists pumping up to the chin
         return p;
     }
 }
