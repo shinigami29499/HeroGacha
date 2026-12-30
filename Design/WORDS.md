@@ -142,13 +142,13 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 |---|---|---|
 | Bad: Stun | `stun` | dome, slam, fist, Celestia's skills, lightning |
 | Bad: Burn, with its level | `burn` | Rising Flame, Ember Step, Dragon Flame, fireballs |
-| Bad: Attack down, with its stacks | `atkdown` | Gentle Flame |
-| Bad: Defense down, with its stacks | `defdown` | an interrupted crushing blow, Broken Trust |
+| Bad: Attack down, with its stacks | `atkdown` | Gentle Flame, Follow My Arrow, Guarding Light, Star Rain |
+| Bad: Defense down, with its stacks | `defdown` | an interrupted crushing blow, Broken Trust, Unseen Step |
 | Good: Attack up, with its stacks | `atkup` | Rising Flame, Last Ember, Dragon Blessing |
 | Good: Attack speed | `speed` | Rising Flame, War Song, Dragon Blessing |
 | Good: Defense up, with its stacks | `defup` | Last Ember, Dragon Wall, Sanctuary |
 | Good: Life steal | `leech` | Last Ember |
-| Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light |
+| Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light, Third Light, Third Lesson |
 | Good: Block | `block` | Fire Dome of knight and mage |
 | Good: Invulnerable | `safe` | Unbroken Vow |
 | Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown; the dome also to stun; the dome of Lin to all crowd control |

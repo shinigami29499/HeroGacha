@@ -2,6 +2,22 @@
 
 Held by: the Claude UI writer lead, a side session of the coordinator (`local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), since 30 December 2026, branch `claude/kind-kowalevski-0dda09`.
 
+## Attack texts (30 December), branch `claude/words-attack`
+
+Built on the Fight lead's `claude/fight-attack-passive`; merge the two together. Every skill tagged Attack now tells what the basic attack does (`Design/ATTACKS.md`): `Kit.cs`, Third Light in `Celeste.cs`, four lines of `playground.txt`, the line about renewed stacks in `help.txt`, the sources in `Design/WORDS.md`. Lielle's evade chance stays on Like Water as its last line.
+
+One change besides text: `Glossary.cs` now raises `wavedamage` with the hero's level, as `HeroAttack.cs` does with the damage.
+
+Checked: `Tools/compile.sh`, `Tools/comments.py`, every number and mark of the skill texts exists, `run.sh attacks 4` 0 WRONG. **Not checked, needs Unity:** `WordCheck` and `touch` (whether the longer texts fit their cards, most of all Follow My Arrow, Rising Flame and Red Trail).
+
+For the Fight lead: the playground button Like Water still shows only an evade, which is now the smallest part of the skill.
+
+Patch lines, for the release that carries the fight branch, under `## Heroes`:
+
+- Every hero's basic attack now has an effect of its own, told in the skill marked Attack.
+- Lielle, Like Water: no more speed after an evade; the end of her attack now hits the enemies nearby.
+- Evamor, Unseen Step: no more bonus after a dash; Eva's hits now lower defense.
+
 ## Patch lines of 1.34 (sent to the Release lead, 30 December)
 
 Line 2 stands alone so that it can be dropped if the angel and the wolf do not pass in Unity.

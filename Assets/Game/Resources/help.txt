@@ -442,7 +442,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = With a minus, stacks do the opposite.
 = Plus and minus cancel out.
 = Stacks of different skills add up.
-= The same skill again only renews its stacks, unless each has its own time.
+= The same skill again renews its stacks. It adds more only where the skill says so.
 = A hit always does at least a tenth of its damage.
 = Attack: [n:-@atkleast] to [n:+@atkmost]. Defense: [n:-@defleast] to [n:+@defmost].
 - [cleanse:Cleanse], if they have a minus.
