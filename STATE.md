@@ -4,6 +4,8 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 ## For 1.39
 
+- **Lielle card:** the newest is `card-3.webp` (same folder; detailed lily rapier guard).
+- **Reinhart model:** `claude/model-reinhart` `cf6811e0`, 6.5/6.5, stills only. **Story:** `claude/story-tansy` `d4b65b97`, the healer is Tansy.
 - **New healer replaces Celestia** (owner, 31 December): `Teams/confirmed/new-healer.md`. Celestia's new model is not used. The owner: she takes Celestia's part in the story too (Story lead).
 - **The assassin:** Fight `local_f93a92bb-bd1a-4042-aa51-c2cd9a727bcc`, Model `local_ed0e0ba6-a4a5-46cf-a82e-9770d76d11c9`.
 - **Reinhart:** playable, `claude/fight-reinhart` `8e275f92` (on `fight-no-elements`), stand-in body, not seen in Unity. Drafts for UI writer and Story in `Teams/fight.md`.
