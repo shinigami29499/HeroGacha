@@ -1,5 +1,14 @@
 # Model team
 
+## 31 December 2026: Lin after the owner's turnaround sheet. Branch `claude/model-lin-sheet` (from 1.36). Read this first for Lin.
+
+- **Owner's sheet and card:** `D:/AnimeArt/HeroGacha/work/lin-owner-2026-12-30/`. Picture: `Design/models/lin-sheet.jpg` (sheet, then the model in the same four views, then close face and the camera of the fight).
+- **Done** (`make_red.py`, `red_parts.py`): braid down the back to above the knees; fringe that leaves a narrow wedge of forehead, with a few flicked tips; vine of gold on her right; two arm bands on each arm; hand wraps; wider crossing belts with a second plate; sash tail at her left hip; coat shorter in front; gold on the shorts; visible brown leg wraps down to short boots. Bone names and counts unchanged. Fight body 56,872 triangles (1.36 had 51,104).
+- **Against the earlier grades:** the braid lay over her left shoulder (Design lead); the owner's sheet puts it on her back, and the sheet wins.
+- **Still short (own view):** hair is flatter and stringier than the sheet's soft mass, with a gap at the nape; the coat has no back slit or hem embroidery; the braid is smooth beads more than a plait.
+- **Not checked:** Unity, the braid in motion (longer and on another path: the Motion lead runs `run.sh braid` and looks at the run and the kicks), expressions, phone.
+- **Build:** `sh D:/AnimeArt/HeroGacha/work/lin-sheet/build.sh new` under `heavy.py` (it reads the scripts from the worktree `model-captain-2`; change `R` for another), `cmp.py new` for the picture; copy `new/out/*` to `Assets/Design/`.
+
 ## 30 December 2026: Lin's face outline. Branch `claude/lin-line` (from `claude/lin-hair`). Read this first for Lin.
 
 - **Held by:** "Claude - HeroGacha - Model lead 6", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-line.jpg` (before 3bf15368, after). **The Design lead said yes to 7d00ef10** (new look accepted: quality 7/10, likeness 7/10). Look once in Unity before it ships.
