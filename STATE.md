@@ -16,6 +16,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | Motion lead | READY `claude/motion-lin-cloth` `46e23448` (Lin's braid and coat; seen in Unity; not on a phone or in a team fight). Ships with the next release |
 | Skill art worker (the coordinator's) | Started 30 December: painted skill squares for Isveig, Severine, Nashira with ComfyUI and Animagine XL on this PC (`claude/skill-art`) |
 | Fight lead | Started 30 December (`claude/fight-story-plain`): no choice between rounds in story; tanks keep a target; enemies never appear from behind; story fights plain, only bosses keep warnings |
+| Model lead | Started 30 December (`claude/model-twins-lielle`): 5.5-head bodies, Evamor's sisters first, then Lielle |
 
 **Out:** 1.30 (build 36), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
 
