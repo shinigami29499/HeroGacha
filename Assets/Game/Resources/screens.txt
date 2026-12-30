@@ -257,6 +257,7 @@ element.weak = Weak
 element.beats = Strong against {0}
 element.fears = Weak against {0}
 element.foes = Enemy elements
+set.group.3 = PC
 set.window = Display mode
 set.window.0 = Window
 set.window.1 = Borderless
