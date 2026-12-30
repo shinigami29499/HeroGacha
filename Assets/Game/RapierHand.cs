@@ -74,7 +74,7 @@ public class RapierHand
     /// <summary>From a so many degrees towards b, both in the axes of her body; a long way round goes low and outside, or above her when she lies.</summary>
     Vector3 Swung(Vector3 a, Vector3 b, float degrees)
     {
-        var axis = Vector3.Cross(a, b); if (Vector3.Angle(a, b) > 90) { var by = new Vector3(.6f, lies > 0 ? .8f : -.8f, 0); axis = Vector3.Cross(a, by).normalized * Vector3.Angle(a, by) + Vector3.Cross(by, b).normalized * Vector3.Angle(by, b); }
+        var axis = Vector3.Cross(a, b); if (Vector3.Angle(a, b) > 90) { var by = new Vector3(.75f, lies > 0 ? .8f : -.8f, 0); axis = Vector3.Cross(a, by).normalized * Vector3.Angle(a, by) + Vector3.Cross(by, b).normalized * Vector3.Angle(by, b); }
         return axis.sqrMagnitude < 1e-9f ? b : Quaternion.AngleAxis(degrees, axis.normalized) * a;
     }
     Vector3 Between(Vector3 a, Vector3 b, float t) { if (t <= 0) return a; if (t >= 1) return b; var back = Quaternion.Inverse(root.rotation); a = back * a; b = back * b; return root.rotation * Swung(a, b, Vector3.Angle(a, b) * t); }

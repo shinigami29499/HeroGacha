@@ -2,6 +2,15 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Lielle on her new body, the angel's wings (30 December, branch `claude/motion-lielle`)
+
+- **Held by:** Claude Motion lead, worktree `motion-lielle`, under the coordinator `7f390958-ba90-45a5-b8f7-7ea4dad754b5`. Holds Lin's cloth and `claude/model-twins-lielle` (`75df99de`).
+- **Result: merge_ready.** Lielle's moves fit the 5.5-head body; checked in the simulator only, at `BUILD=2`.
+- **Blade:** 4 of 50 were WRONG on the new sizes (5.1 cm into her in one picture, limit 5; one 70 degree turn in a throw). Mended in `RapierHand.cs`: a long way round goes a little further outside her. Now 50 of 50, also with `CRIT=1` and at the old sizes. Severine shares it: `katana` 45 of 48, was 44.
+- **Skirt:** 18 of 18 ok, fewer leg corners outside than on the old body. **Hair:** drawn pictures of stance, run, attack 1, knocked down beside the old body: nothing worse.
+- **Angel's wings:** `FormBody.cs` now beats them slowly (still when she falls). Compiles; **never seen**: needs `Setup.TrueForms` and a Unity turn, as the model itself does. Its numbers (`Beat`, `Opens`, `Follows`) are guesses to judge there.
+- **Not checked:** Unity, the phone, a whole fight. `lielle 8` has 1 WRONG ("enemy brought down by a hit"), the same before this change: a rule line, for the Fight lead.
+
 ## Lin's cloth (owner, 30 December: "Lin model now need better cloth physic.")
 
 - **Held by:** Claude Motion lead, branch `claude/motion-lin-cloth` (worktree of the same name), since 30 December, under the coordinator `7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
