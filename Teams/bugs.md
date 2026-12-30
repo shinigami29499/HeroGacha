@@ -8,3 +8,5 @@ One line for each, written in the turn it is heard of. "Caught by" names the ste
 | 30 Dec 2026 | 1.35 | Skill pages' home button is 1 under the tap size; three page fades jump | release lead | known at release and shipped | open |
 | 31 Dec 2026 | 1.37 | Run posture check reads WRONG for the new runs: pelvis against back 10.2 (limit 10), chest past Lin's limit | release lead | `touch run` before the runs were handed over; known at release and shipped (Motion) | open |
 | 31 Dec 2026 | 1.37 | The fade from the menu to the patch notes jumps 8.3 where 8 is allowed | release lead | known at release and shipped (Interface) | open |
+| 31 Dec 2026 | 1.38 | `evamor` check reads one WRONG with the smaller areas (Made of Smoke, the enemy is not thrown down) | Fight lead | known at release and shipped (Fight) | open |
+| 31 Dec 2026 | 1.38 | Chapters 8, 12, 15, 62 and 64 lost the lower start strength of the mini bosses when the one-of-each retune was joined; win shares not checked, they may be hard | release lead | a simulator run of the joined chapters; not run by the owner's order (no retune) | open |
