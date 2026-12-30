@@ -6,7 +6,6 @@ public partial class Hero
 {
     public const int BlazeStacks = 2; public const float BlazeWide = Sizes.Small;          // Lin: burn stacks of the last blow of her chain, and metres around the one it lands on
     public const float FrostWide = Sizes.Small; public const int FrostSpread = 1;          // Isveig: the same for chill
-    public const float WaveWide = Sizes.Small;          // Lielle: metres around the one her second blow lands on; its damage is that of Wave_
     public const float GuardShell = .05f, GuardShellTime = 3;          // Severine: the barrier of the last blow of her chain, part of her full health, and seconds
     public const int OpenMost = 3; public const float OpenTime = 4;          // Eva as a sister: defense stacks down, one for each hit, at most; seconds
     public const int QuellMost = 3; public const float QuellTime = 4;          // Mor as a sister: the same for attack
@@ -25,10 +24,9 @@ public partial class Hero
         var at = Flat(foe.transform.position);
         if (job == Job.Warrior) { Blazes++; Fx.Boom(foe.Drawn + Vector3.up * .5f, .6f); foreach (var f in All.ToArray()) if (f is Foe { Alive: true, Safe: false } && Flat(f.transform.position - at).magnitude < BlazeWide) f.Sear(this, BlazeStacks); }
         else if (Icy) { Frosts++; foreach (var f in All.ToArray()) if (f is Foe { Alive: true, Safe: false } && Flat(f.transform.position - at).magnitude < FrostWide) f.Chill(this, FrostSpread); }
-        else if (Assassin)
+        else if (Assassin && foe.Alive)          // the one she strikes and nobody else; no water, no broken ground (owner, 31 December: "fix normal attack cause splash + cradle")
         {
-            Waves++; DelugeDraw.Burst(foe.transform.position, Aim); var wave = Wave_; wave.damage *= Kit.blow * Grown; wave.force = Wave_.damage / 9;
-            foreach (var f in All.ToArray()) if (f != foe && f is Foe { Alive: true, Safe: false } && Flat(f.transform.position - at).magnitude < WaveWide) f.Hurt(this, wave, f.Drawn + Vector3.up * .7f);
+            Waves++; var wave = Wave_; wave.damage *= Kit.blow * Grown; wave.force = Wave_.damage / 9; foe.Hurt(this, wave, foe.Drawn + Vector3.up * .7f);
         }
         else if (Sworn) { Rims++; foe.Grant(Source.IronRim, this, Trait.Attack, -RimStacks, RimTime); if (foe.Alive) foe.Startle(Vector3.zero); }
         else if (Wandering) { Measures++; Lower_(foe, Source.MeasuredCut, Trait.Defense, MeasureMost, MeasureTime); }

@@ -145,7 +145,7 @@ public static class Glossary
             // the second assassin (HeroGourd.cs)
             "measuretime" => Hero.MeasureTime, "measuremost" => Hero.MeasureMost, "drawdamage" => Mathf.Round(Blow("Draw_Cut") * k.might), "drawwide" => Hero.DrawWide, "drawsilence" => Hero.DrawSilence, "unseenmore" => Hero.UnseenMore * 100, "crosscuts" => Hero.CrossCuts, "crossdamage" => Mathf.Round(Blow("Cross_") * k.might), "crosswide" => Hero.CrossWide, "crossstagger" => Hero.CrossStagger,
             // the assassin
-            "dodgeplus" => Hero.DodgePlus * 100, "preyrest" => Hero.PreyRest, "preymend" => Hero.PreyMend * 100, "wavedamage" => Mathf.Round(Blow("Wave_") * k.blow), "wavewide" => Hero.WaveWide, "bleedevery" => Hero.BleedEvery, "bleedhit" => Hero.BleedHit, "bleeduses" => Hero.BleedUses, "edgeoften" => Hero.EdgeOften * 100, "edgegain" => Hero.EdgeGain * 100,
+            "dodgeplus" => Hero.DodgePlus * 100, "preyrest" => Hero.PreyRest, "preymend" => Hero.PreyMend * 100, "wavedamage" => Mathf.Round(Blow("Wave_") * k.blow), "bleedevery" => Hero.BleedEvery, "bleedhit" => Hero.BleedHit, "bleeduses" => Hero.BleedUses, "edgeoften" => Hero.EdgeOften * 100, "edgegain" => Hero.EdgeGain * 100,
             "stab" => Mathf.Round(Blow("Stab") * k.might * k.times), "execute" => Mathf.Round(Blow("Execute") * k.might), "executecrit" => Mathf.Round(Blow("Execute") * k.might * k.times), "piercebleed" => Hero.PierceBleed, "fallbleed" => Hero.FallBleed, "piercefar" => Hero.PierceFar,
             "bleedhurts" => Fighter.BleedHurts, "bleedlasts" => Fighter.BleedLasts, "bleedmost" => Fighter.BleedMost, "silencelasts" => Fighter.SilenceLasts, "breaklasts" => Fighter.BreakLasts, "breakcut" => Fighter.BreakStacks,
             // the mage (HeroNight.cs)
