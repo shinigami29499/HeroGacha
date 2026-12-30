@@ -11,6 +11,7 @@
 <Compile Include="$(Src)/AxeHands.cs"/>
 <Compile Include="$(Src)/Liveliness.cs"/>
 <Compile Include="$(Src)/LinLively.cs"/>
+<Compile Include="$(Src)/LinCapture.cs"/>
 <Compile Include="$(Src)/Character.cs"/>
 <Compile Include="$(Src)/BladeFighter.cs"/>
 <Compile Include="$(Src)/BlockCheck.cs"/>
