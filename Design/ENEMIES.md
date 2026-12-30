@@ -34,7 +34,7 @@ In the simulator (20 fights, round 4, eight soldiers): 20.3 s and 208 damage tak
 
 In the endless fight they take turns with the silver ones: every second squad is golden. In a story fight `Trial.Rule.watchGold` picks them. `Foe.Golds` is on since 30 December 2026, their bodies are built (`GOLD=0` before a simulator check brings only silver ones); the code already knows the kinds `goldguard`, `goldspear` and `goldcaptain`.
 
-## The two who fight from afar
+## Those who fight from afar
 
 Owner, 30 December 2026: "add mage and range to silver and gold kingdom sol". Sheet and parts: `Design/KINGDOM-MAGE-RANGED.md`. The silver kingdom does not believe in magic, so its mage works by craft. Names from the Story lead, final (`Design/story/ENEMIES.md`, `be9afc14`). Rules: `FoeAfar.cs`.
 
@@ -44,8 +44,12 @@ Owner, 30 December 2026: "add mage and range to silver and gold kingdom sol". Sh
 | **Proof Flask**, silver alchemist | `alchemist` | Every 5.5 s a flask to where most heroes stand: a circle of 1.25 m, 7 damage and one level of burn (1.6 damage/sec for 8 s) | Stun him before he throws |
 | **Bell Bow**, golden archer | `goldbow` | On the captain's sign, with the spears, an arrow on the hero furthest back: a circle of 0.8 m, 7 damage. Without a captain every 3.4 s | Stun the captain |
 | **Prayer Lantern**, golden mage | `goldmage` | Every 7 s, if somebody needs it, the lamp rises for 1.5 s, then all golden soldiers within 4.5 m get back 10 % of their health. In between a small bolt of light | Tap the mage first, stun when the lamp rises |
+| Silver archer, no name yet | `silverbow` | Every 3.4 s an arrow on the hero furthest back: a circle of 0.8 m, 7 damage | Step out of the circle, raise the dome |
+| Golden war mage, no name yet | `goldcaster` | Every 6 s a small sun on the spot where most heroes stand: a circle of 1 m, 9 damage | Stun him while he lifts the rod |
 
-All damage is that of round 1 and grows like every other. They stand at the captain's sides, in squads of ten only: four shields, three spears, the two, the captain. Without a line they keep away like any thrower. A shot can be evaded, blocked or stopped by the dome like the thrown star; whoever blocks the flask does not burn. If he is stunned before it leaves his hand, the shot and its marker are gone.
+Since 30 December 2026 the last two rows are in the game (owner: "Silver -> add bow Gol-> add healer and mage"); the Prayer Lantern is the golden healer. In the simulator, round 9, silver: the squad on AUTO 60 s and 1001 damage taken, the usual round 61 s and 1082. The numbers below are those of the squads with two from afar.
+
+All damage is that of round 1 and grows like every other. They stand by the captain, in squads of ten only: three shields, three spears, three who fight from afar, the captain. Without a line they keep away like any thrower. A shot can be evaded, blocked or stopped by the dome like the thrown star; whoever blocks the flask does not burn. If he is stunned before it leaves his hand, the shot and its marker are gone.
 
 In the simulator (round 9, 12 fights a row, squad on AUTO): silver 41 to 48 s and 766 to 943 damage taken, without the two 42 to 46 s and 803 to 875; golden 47 s and 891, without 48 s and 859 to 881. With the captain tapped 590 to 750. The usual round 9 takes 50 to 55 s and about 1040.
 

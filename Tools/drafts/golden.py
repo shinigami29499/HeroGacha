@@ -29,7 +29,7 @@ class Rig:
 joints = {n[6:]: tuple(map(float, JOINT[n])) for n in names if n.startswith("J_Bip_")}
 small = {}
 for b in Rig.data.bones:
-    up = small.get(b.parent.name) if b.parent else None; size = parts.SIZE.get(b.name[6:]) if b.name.startswith("J_Bip_") else None; size = size or (up[1] if up else 1)
+    up = small.get(b.parent.name) if b.parent else None; size = parts.SIZE2.get(b.name[6:]) if b.name.startswith("J_Bip_") else None; size = size or (up[1] if up else 1)
     small[b.name] = (up[0] + (JOINT[b.name] - JOINT[b.parent.name]) * up[1] if up else JOINT[b.name].copy(), size)
 floor = small["J_Bip_L_Foot"][0][2] - JOINT["J_Bip_L_Foot"][2] * small["J_Bip_L_Foot"][1]
 ns = dict(np=np, math=math, os=os, here=R + "/Tools", JOINT=JOINT, SMALL=small, floor_=floor, rig=Rig)
@@ -235,7 +235,7 @@ def clearance(kind, pose, shield):
 # ---------------------------------------------------------------- the checks
 def shield_of(m):
     """Faces of the tower shield: tower() adds them last among what hangs on the left forearm alone, so they are built once more on an empty body and counted back."""
-    bare = parts.Shape(joints); gold.tower(bare); n = len(bare.F); first = next(i for i in range(len(m.s.F) - n + 1) if all(len(m.s.F[i + k]) == len(bare.F[k]) and m.s.C[i + k] == bare.C[k] and m.s.W[m.s.F[i + k][0]] == bare.W[bare.F[k][0]] and np.allclose(m.s.V[m.s.F[i + k][0]], bare.V[bare.F[k][0]]) for k in range(n)))
+    bare = parts.Shape(joints); gold.tower(bare); parts.tall(bare); n = len(bare.F); first = next(i for i in range(len(m.s.F) - n + 1) if all(len(m.s.F[i + k]) == len(bare.F[k]) and m.s.C[i + k] == bare.C[k] and m.s.W[m.s.F[i + k][0]] == bare.W[bare.F[k][0]] and np.allclose(m.s.V[m.s.F[i + k][0]], bare.V[bare.F[k][0]]) for k in range(n)))
     return set(range(first, first + n))
 def checks(m):
     s = m.s; kind = m.kind

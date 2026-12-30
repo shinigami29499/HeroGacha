@@ -139,7 +139,7 @@ def golden(j, who="goldguard", leave=(), pads=1.0, sleeve=RED):
         s.ball((e[0], e[1] + .066, e[2]), .046, GOLD, limb, n=6, m=4)
         s.pipe([(x(e, .082), .064, .064), (x(e, .088), .102, .102), (x(e, .106), .102, .102), (x(e, .112), .086, .086), (x(w, -.048), .096, .096), (x(w, -.044), .112, .112), (x(w, -.012), .112, .112), (x(w, -.007), .070, .070)],
                [SHADE, BRIGHT, SHADE, GOLD, SHADE, BRIGHT, SHADE], arm, n=8, square=.72)          # vambrace: a raised lit edge at both ends
-        if "gloves" not in leave: s.pipe([(x(w, -.012), .058, .058), (x(w, .025), .084, .076), (x(w, .070), .086, .078), (x(w, .108), .062, .060)], RED, hand, n=8, square=.8)          # glove
+        if "gloves" not in leave: s.glove_([(x(w, -.012), .058, .058), (x(w, .025), .084, .076), (x(w, .070), .086, .078), (x(w, .108), .062, .060)], RED, hand, n=8, square=.8)          # glove
         # two domed plates over the shoulder, one on the other, and a lip that stands up at the inner edge beside the helmet
         big = (1.20 if chief else 1.0) * pads; z = .056 if chief else 0.0; first = len(s.F)
         small = who == "goldguard" and k == "L"          # the plate under his shield stays short, or it would come through the face of the shield
@@ -313,7 +313,7 @@ def cape(s, lift):
 MAKE = dict(goldguard=golden, goldspear=lambda j: golden(j, "goldspear"), goldcaptain=lambda j: golden(j, "goldcaptain"))
 # gold plate, its light and its shade, crimson, steel; the black of the slit (5, and 6 is dark too, so that nothing of theirs can ever burn cold); ivory, wood; 9: the warm lamp
 PALETTE = ["d9ae55", "f3d68a", "9c7433", "8a2f33", "d8d2c4", "0b0b12", "0b0b12", "efe6d0", "6a4630", "ffd27a"] + ["d9ae55"] * 6
-P.MAKE.update(MAKE); P.PALETTE.update({k: PALETTE for k in GOLDEN}); P.TALL.update(dict.fromkeys(GOLDEN, P.TALL["soldier"]))
+P.MAKE.update(MAKE); P.PALETTE.update({k: PALETTE for k in GOLDEN}); P.TALL.update(dict.fromkeys(GOLDEN, P.TALL["soldier"])); P.grow_up(GOLDEN)
 # the guard stands as the silver shield bearer does since his newer guard (his shield upright, his sword behind it); the other two as the silver spearman and captain
 P.STANCE["goldguard"] = dict(lead=(.60, -.02, .12), leadElbow=(-.1, -.6, -1), rear=(-.02, -.06, .56), rearElbow=(-1, -.1, .7), pelvis=6, chest=12, turn=42, twist=34)
 P.STANCE["goldspear"] = P.STANCE["spearman"]; P.STANCE["goldcaptain"] = P.STANCE["captain"]

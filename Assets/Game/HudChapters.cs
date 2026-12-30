@@ -198,12 +198,8 @@ public partial class Hud
         float y = high - MainH - 40; Press(p, pad, y - 130, inner, 96, "readyheroes", Said("result.heroes"), Kind_.White, () => Go("heroes")); Orange(p, pad + (inner - MainW) / 2, y, true, "readyfight", "Fight", () => ToFight(fight));
     }
 
-    /// <summary>The key of the line that says what is new in this fight. Where all enemies hunt one hero (chapter 10), "your healer" is only right if the healer is the one they hunt (Trial.Hunted).</summary>
-    static string Rule_(int chapter)
-    {
-        string key = "rule." + Trial.Of(chapter).says; if (!Trial.Of(chapter).hunted) return key; bool healer = false, first = false; foreach (var j in Progress.Fielded()) { healer |= j == Job.Healer; first |= j == Job.Assassin; }
-        return healer && !first ? key : key + ".other";
-    }
+    /// <summary>The key of the line that says what is new in this fight.</summary>
+    static string Rule_(int chapter) => "rule." + Trial.Of(chapter).says;
 
     /// <summary>Only for checks: how many chapters there are, and how far the text of the open one runs past its panel.</summary>
     public static (int all, float over) ChapterState => (one.Chapters.Count, one.chapterOver);

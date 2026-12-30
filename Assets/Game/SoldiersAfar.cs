@@ -4,17 +4,19 @@ using UnityEngine;
 public partial class Foe
 {
     /// <summary>A long pole, a spear or the staff with the lamp.</summary>
-    bool Pole_ => Long_ || kind == "goldmage";
+    bool Pole_ => Long_ || kind is "goldmage" or "goldcaster";
     Deed shown;          // the shot he is drawn in, also while he recovers from it
     float empty; Transform flask;          // seconds until he has the next flask in his hand
 
-    /// <summary>What he holds. False: he is none of the two.</summary>
+    /// <summary>What he holds. False: he is none of those who fight from afar.</summary>
     bool ArmAfar_()
     {
         Vector3 Out(float lean) => new(-Mathf.Sin(lean), 0, Mathf.Cos(lean));
         switch (kind)
         {
             case "goldmage": poser.Hold(HumanBodyBones.LeftHand, Out(.30f), 1.00f, .52f, V(.30f, .95f, .05f)); return true;
+            case "goldcaster": poser.Hold(HumanBodyBones.LeftHand, Out(.30f), .97f, .32f, V(.30f, .95f, .05f)); return true;
+            case "silverbow":
             case "goldbow": poser.Hold(HumanBodyBones.RightHand, V(0, 0, 1), .70f, .70f, V(.12f, 1, .04f)); if (!GetComponent<BowString>()) gameObject.AddComponent<BowString>(); return true;
             case "alchemist": poser.Hold(HumanBodyBones.LeftHand, V(0, 0, 1), .29f, .03f, V(0, 1, 0)); return true;          // the flask stays upright; what sprays is strapped to the other hand
             case "crossbow": poser.Hold(HumanBodyBones.LeftHand, Out(1), .50f, .22f, null); return true;
@@ -45,7 +47,7 @@ public partial class Foe
     Pose Stands_(bool low)
     {
         if (Reloading) { float done = 1 - reload / Reloads; return Armed(Loads[done < .30f ? 0 : done < .68f ? 1 : 2]); }
-        var p = kind switch { "goldbow" => Archer, "crossbow" => Shooter, "alchemist" => Brewer, _ => Pikeman }; return Armed(low ? p.low : p.up);
+        var p = kind switch { "goldbow" or "silverbow" => Archer, "crossbow" => Shooter, "alchemist" => Brewer, _ => Pikeman }; return Armed(low ? p.low : p.up);
     }
 
     // ---- shots: drawn back, there at the moment it leaves the hand, and what follows (wide)
@@ -65,7 +67,7 @@ public partial class Foe
     }
 
     /// <summary>Up close they only push, all but the mage, who has a staff.</summary>
-    global::Blow Shot_(in Strike s) => s.art == Art.Wave ? shown switch { Deed.Arrow => Arrow_, Deed.Bolt => Bolt_, Deed.Flask => Flask_, Deed.Lamp => Lamp_, Deed.Spark => Spark_, _ => null } : Pole_ ? null : Bash;
+    global::Blow Shot_(in Strike s) => s.art == Art.Wave ? shown switch { Deed.Arrow => Arrow_, Deed.Bolt => Bolt_, Deed.Flask => Flask_, Deed.Lamp or Deed.Sun => Lamp_, Deed.Spark => Spark_, _ => null } : Pole_ ? null : Bash;
 
     /// <summary>Where the shot is seen to leave.</summary>
     Vector3 Muzzle_ => poser?.Pole is { Gone: false } p ? kind == "alchemist" ? p.Grip + p.Way * .13f : p.Grip : Drawn + Vector3.up * .9f;

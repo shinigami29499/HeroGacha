@@ -12,7 +12,6 @@
 <Compile Include="$(Src)/BladeFighter.cs"/>
 <Compile Include="$(Src)/BlockCheck.cs"/>
 <Compile Include="$(Src)/BodyCheck.cs"/>
-<Compile Include="$(Src)/Boons.cs"/>
 <Compile Include="$(Src)/BowString.cs"/>
 <Compile Include="$(Src)/Builds.cs"/>
 <Compile Include="$(Src)/Burn.cs"/>

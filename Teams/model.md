@@ -1,5 +1,18 @@
 # Model team
 
+## Soldiers (Soldiers lead, `claude/soldiers-resize`). Read this first for any soldier.
+
+- **Held by:** Claude Soldiers lead, since 30 December 2026. Coordinator `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
+- **Task (owner, 30 December):** "Solider model need update. Smaller scale compare to hero or some what the same , dont do chibi style as given sheet. Use new size. Remove any gun model. Silver -> add bow. Gol-> add healer and mage". Then: "Crossbow can keep. Only fantasy weapon is allow, no gun, no tech".
+- **Status:** ready for the release lead. **Not seen in Unity.**
+- **Bodies:** all twelve soldiers stand in the heroes' second build (`build 2` in `bones.txt`). The shapes are still drawn on the old build and then moved by `tall()` in `Tools/unquiet_parts.py`; its row of numbers (`HEAD`, `TRUNK`, `LEG`, ...) sets how bulky they are. Soldier 1.48 m to the helmet beside Lin's 1.57 m. A sheet gives clothes and colours only.
+- **New:** `silverbow` (silver archer: longbow, blue quiver) and `goldcaster` (golden war mage: crimson coat, sun rod). The golden healer is `goldmage`, the lantern bearer, as before. The alchemist has no nozzle, hose, tank, goggles or filter mask any more: a veil, his flasks and a box of spare flasks. The crossbow stays.
+- **Rules:** a squad of ten is now 3 shields, 3 spears, 3 who fight from afar and the captain (`FoeWatch.cs`, rank `Extra`; `FoeAfar.cs`). Numbers in `Design/ENEMIES.md`.
+- **Checked:** game and editor code compile; `run.sh squad` for both squads of ten all ok; `three.sh saves` passed; each new soldier shoots in the simulator; golden clearances clean.
+- **Left for whoever is next in Unity:** (1) open this branch once so that Unity makes the `.meta` files of `Assets/Unquiet/{silverbow,goldcaster}` and commit them; (2) `Game/Build the Unquiet`, then look for `WRONG` in the `Held:` lines; (3) look at the soldiers' stances beside a hero, because the poses in `Soldiers.cs` were drawn for the short build.
+- **Names:** the two new ones have no name; the Story lead gives them if the game is to show one.
+- **Pictures:** `D:/AnimeArt/HeroGacha/work/soldiers-resize/{silver,gold}.png`, made again with `Tools/drafts/lineup.py` (Blender).
+
 ## Now (30 December 2026)
 
 - **Evamor's true forms:** angel and wolf built and exported on `claude/model-twins-lielle`, not seen in Unity. Section below.

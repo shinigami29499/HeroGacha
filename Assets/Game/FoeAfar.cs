@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>The two of a large squad who fight from afar (Design/ENEMIES.md): one shoots, one has a craft of its own. Silver: a crossbowman who takes aim along a line on the floor and then reloads behind the shield on his back, and an alchemist who throws fire. Golden: an archer whose arrow comes down with the spears, on the captain's sign, and a mage whose lamp gives the others health. They stand beside the captain (FoeWatch.cs), and without a line they keep away like any thrower. Whatever flies is met by the rules of the thrown star: stepped aside from, blocked, or stopped by the dome.</summary>
+/// <summary>The three of a large squad who fight from afar (Design/ENEMIES.md). The third (owner, 30 December 2026): silver brings an archer whose arrow comes down on the hero furthest back; golden a war mage whose small sun falls where most heroes stand. Of the other two one shoots, one has a craft of its own. Silver: a crossbowman who takes aim along a line on the floor and then reloads behind the shield on his back, and an alchemist who throws fire. Golden: an archer whose arrow comes down with the spears, on the captain's sign, and a mage whose lamp gives the others health. They stand beside the captain (FoeWatch.cs), and without a line they keep away like any thrower. Whatever flies is met by the rules of the thrown star: stepped aside from, blocked, or stopped by the dome.</summary>
 public partial class Foe
 {
     /// <summary>Large squads bring them. False: only checks do.</summary>
@@ -11,17 +11,18 @@ public partial class Foe
     public const int PaviseStacks = 4;          // defense while he reloads
     public const float FlaskEvery = 5.5f, FlaskFlies = .95f, FlaskWide = 1.25f, FlaskHurts = 7, FlaskBurns = 1.6f;          // seconds; metres its fire reaches; damage at once, and of the burn in a second
     public const float ArrowEvery = 3.4f, ArrowFlies = .8f, ArrowWide = .8f, ArrowHurts = 7, ShotFar = 8.5f;          // the first only without a captain's sign; metres they shoot and throw
-    public const float LampEvery = 7, LampRises = 1.5f, LampWide = 4.5f, LampMends = .10f, SparkEvery = 3.2f;          // seconds; metres it reaches; share of full health; seconds between two small bolts of light
+    public const float LampEvery = 7, LampRises = 1.5f, LampWide = 4.5f, LampMends = .10f, SparkEvery = 3.2f, SunEvery = 6, SunRises = .9f, SunFalls = .7f, SunWide = 1, SunHurts = 9;          // seconds; metres it reaches; share of full health; seconds between two small bolts of light
 
     static readonly Strike
         BoltShot = new() { name = "hit3", windup = BoltAims, hold = .15f, recover = .5f, stay = true, single = true, art = Art.Wave },
         ArrowShot = new() { name = "hit3", windup = .62f, hold = .12f, recover = .5f, stay = true, single = true, art = Art.Wave },          // as long as the thrust of a spear, so that both go off together
         FlaskThrow = new() { name = "hit3", windup = .7f, hold = .12f, recover = .6f, stay = true, single = true, art = Art.Wave },
+        SunCast = new() { name = "hit3", windup = SunRises, hold = .2f, recover = .55f, stay = true, single = true, art = Art.Wave },
         LampLift = new() { name = "hit3", windup = LampRises, hold = .35f, recover = .5f, stay = true, single = true, art = Art.Wave };
 
-    enum Deed { None, Bolt, Arrow, Flask, Lamp, Spark }
+    enum Deed { None, Bolt, Arrow, Flask, Lamp, Spark, Sun }
     Deed deed; float ready = 2, lamp = 4, reload; int aims; Vector3 aimed;          // seconds until the next shot, until the lamp rises again, while he still reloads; the marker of his line; where it goes
-    public bool Afar_ => post is Watch.Bow or Watch.Mage;
+    public bool Afar_ => post is Watch.Bow or Watch.Mage or Watch.Extra;
     /// <summary>For the checks: he takes aim, he reloads; shots, those of them that were taken away in time, hits on heroes, health given back.</summary>
     public bool Aims_ => deed == Deed.Bolt; public bool Reloading => reload > 0;
     public static int Shots, Spoilt, ShotHits; public static float Mended;
@@ -42,10 +43,11 @@ public partial class Foe
         if (move != null || Stunned || reload > 0 || !Arena.Fighting) return false; Hero at = null; float far = 0;
         if (Golden && post == Watch.Mage && lamp <= 0 && Hurt_()) { lamp = LampEvery; return Do(Deed.Lamp, LampLift); }
         if (Golden && post == Watch.Bow && Marching ? !volley : ready > 0) return false;
-        if (post == Watch.Mage && !Golden) at = Crowd(out _); else foreach (var h in Hero.Team) { float d = Flat(h.transform.position - transform.position).magnitude; if (h.Alive && d < ShotFar && (!at || Golden && post == Watch.Bow ? d > far : d < far)) { at = h; far = d; } }          // the archer reaches those at the back, the others take whoever is nearest
+        if (post == (Golden ? Watch.Extra : Watch.Mage)) at = Crowd(out _); else foreach (var h in Hero.Team) { float d = Flat(h.transform.position - transform.position).magnitude; if (h.Alive && d < ShotFar && (!at || (post == (Golden ? Watch.Bow : Watch.Extra) ? d > far : d < far))) { at = h; far = d; } }          // the archer reaches those at the back, the others take whoever is nearest
         if (!at) return false; prey = at; aimed = Flat(at.transform.position - transform.position).normalized; Face(aimed);
         if (post == Watch.Mage) { ready = Golden ? SparkEvery : FlaskEvery; return Do(Golden ? Deed.Spark : Deed.Flask, Golden ? Throw : FlaskThrow); }
-        ready = ArrowEvery; if (Golden) return Do(Deed.Arrow, ArrowShot);
+        if (post == Watch.Extra && Golden) { ready = SunEvery; return Do(Deed.Sun, SunCast); }
+        ready = ArrowEvery; if (Golden || post == Watch.Extra) return Do(Deed.Arrow, ArrowShot);
         aims = Areas.Line(Areas.Kind.Danger, Areas.Sign.None, Flat(transform.position), aimed, BoltFar, BoltWide, BoltAims); return Do(Deed.Bolt, BoltShot);
     }
     bool Do(Deed what, Strike s) { Fx.Warn(Drawn + Vector3.up * 1.5f); if (what == Deed.Lamp) Sound.Play(Cue.SteelSign); target = null; ByHand = false; since = 0; s.single = true; shown = what; Begin(s); deed = what; Shots++; return true; }
@@ -68,6 +70,7 @@ public partial class Foe
             case Deed.Spark: prey.StartCoroutine(Fly(this, aimed, Lit(Star), 7.5f, 1.6f, Fx.Shaft.Star)); break;
             case Deed.Arrow: prey.StartCoroutine(Falls(this, prey.transform.position, ArrowFlies, 3.4f, ArrowWide, new Strike { shot = true, damage = ArrowHurts * Fury, freeze = .08f, push = 1.5f }, Fx.Shaft.Arrow)); break;
             case Deed.Flask: empty = 1.2f; prey.StartCoroutine(Falls(this, prey.transform.position, FlaskFlies, 2.2f, FlaskWide, new Strike { shot = true, damage = FlaskHurts * Fury, freeze = .08f, push = 2 }, Fx.Shaft.Flask)); break;
+            case Deed.Sun: prey.StartCoroutine(Falls(this, prey.transform.position, SunFalls, 4, SunWide, new Strike { shot = true, damage = SunHurts * Fury, freeze = .1f, push = 3 }, Fx.Shaft.Star)); break;
             case Deed.Lamp:
                 foreach (var f in All.ToArray()) if (f is Foe { Alive: true } o && o.post != Watch.None && Flat(o.transform.position - transform.position).magnitude < LampWide) { float was = o.Health; o.Health = Mathf.Min(o.maxHealth, was + o.maxHealth * LampMends); Mended += o.Health - was; Texts.Number(o, o.Health - was, Texts.Kind.Heal); for (int i = 0; i < 4; i++) Fx.Mend(o.Drawn, 1.3f); }
                 if (poser?.Pole is { Gone: false } staff) Fx.Mend(staff.Point - Vector3.up * .5f, .5f);
