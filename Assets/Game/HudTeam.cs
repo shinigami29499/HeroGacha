@@ -72,7 +72,7 @@ public partial class Hud
     /// <summary>A hero of the list comes to this column, or in the place of this one.</summary>
     void Bring(Job job, int column, Card over)
     {
-        int free = Array.FindIndex(Progress.Team, j => j == null); bool there = Amounts.Single(job) && Array.IndexOf(Progress.Team, job) >= 0; if (there) { var own = cards.Find(c => c.job == job && Open_(job, column, c.slot)) ?? cards.Find(c => c.job == job); if (own != null) { if (over != null && over != own) Change(own, over); else Send(own, column); } return; }
+        int free = Array.FindIndex(Progress.Team, j => j == null); bool there = Array.IndexOf(Progress.Team, job) >= 0; if (there) { var own = cards.Find(c => c.job == job && Open_(job, column, c.slot)) ?? cards.Find(c => c.job == job); if (own != null) { if (over != null && over != own) Change(own, over); else Send(own, column); } return; }
         if (over == null && free < 0) over = Last(column); if (over != null) { Seat_(Seat_Of(over), job, Formation.Of(over.slot, over.job)); return; }
         if (free < 0) { Tell(Said("team.hint")); Sound.Play(Cue.NoPlace); return; } if (!Room_(free, job, column)) { Answer_(false, job, free, column); return; } Seat_(free, job, column);
     }
