@@ -58,7 +58,7 @@ for z, half, tilt, bx in ((1.116, .0140, .006, -.030), (1.068, .0145, -.005, -.0
 def drawn_on(points, r, colour, off=.002, n=20): tube([front(x, z, off) for x, _, z in eased([(x, 0, z) for x, z in points], n)], r, colour, trunk, sides=5)
 drawn_on([(.002, 1.384), (-.010, 1.352), (-.040, 1.318), (-.082, 1.286), (-.116, 1.246), (-.126, 1.200)], .0060, "gold")
 # One connected ornament under the collar, as on her card (Design lead, 30 December 2026: the loose vines read as letters "C"): a stem, pairs of curls that grow out of it, mirrored, and a tie over to the closing line.
-drawn_on([(0, 1.368), (0, 1.335), (0, 1.300), (0, 1.262), (0, 1.232)], .0042, "gold", .0028)
+drawn_on([(0, 1.368), (0, 1.335), (0, 1.300), (0, 1.262), (0, 1.232)], .0030, "gold", .0028)
 for m in (1, -1):
     for path, r in ((((0, 1.338), (.020, 1.352), (.040, 1.347), (.044, 1.330), (.031, 1.324), (.026, 1.334)), .0034),
                     (((0, 1.300), (.022, 1.318), (.052, 1.318), (.066, 1.300), (.056, 1.283), (.040, 1.288), (.042, 1.301)), .0038),
@@ -66,8 +66,8 @@ for m in (1, -1):
                     (((.052, 1.318), (.040, 1.334), (.044, 1.330)), .0028),
                     (((.040, 1.288), (.040, 1.274)), .0028),
                     (((0, 1.232), (.012, 1.246), (0, 1.262)), .0030)):
-        drawn_on([(m * x, z) for x, z in path], r, "gold", .0028, 26)
-drawn_on([(-.040, 1.318), (-.026, 1.308), (0, 1.300)], .0034, "gold", .0028)
+        drawn_on([(.80 * m * x, z) for x, z in path], max(.0029, r * .78), "gold", .0028, 26)
+drawn_on([(-.040, 1.318), (-.026, 1.308), (0, 1.300)], .0029, "gold", .0028)
 
 # harness: a leather strap over each shoulder, from the corset in front to the corset behind; a buckle on her left
 def strap(path, wide, off, colour, n=30, thick=.0040):
@@ -210,7 +210,7 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
         out = p - (centre or MID); out = (out - d * out.dot(d)).normalized(); a = d.cross(out); r = max(.0008, wide * shape(u))
         rings.append([p + a * math.cos(g) * r + out * math.sin(g) * r * thick for g in np.linspace(0, math.tau, 8, False)])
     first = len(V); loft(rings, colour, weight, "HAIR")
-    if shape is sharp: shade(first, n, 8, lambda u, g: max(0, .54 + .22 * math.exp(-((u - .35) / .16) ** 2) * (math.sin(g) > .3) - .46 * max(0, math.cos(g)) ** 1.5 - .15 * u))
+    if shape is sharp or shape is full: shade(first, n, 8, lambda u, g: max(0, .54 + .22 * math.exp(-((u - .35) / .16) ** 2) * (math.sin(g) > .3) - .46 * max(0, math.cos(g)) ** 1.5 - .15 * u))
 
 # cap under everything: in front it ends under the strands (lower its edge cut into the bare forehead), above the ear at the side, low in the neck
 def line(az):
@@ -235,7 +235,7 @@ for s in (1, -1):
 laid(((180 + PARTING, 74), (180, 48), (180, 14), (180, -22)), .032, .016, 1)
 
 # fringe, side strands and flicks
-full = lambda u: min(1, .40 + 2.0 * u) * (1 - max(0, (u - .52) / .48) ** 1.5)          # the broad locks keep their width far down, so that they read as locks and not as spikes
+full = lambda u: min(1, .40 + 2.0 * u) * (1 - max(0, (u - .46) / .54) ** 1.4)          # the broad locks keep their width far down, so that they read as locks and not as spikes
 for name, _, points, wide, colour in LOOSE:
     if wide: lock(points, wide, colour, weight=along(name, CHAINS[name]), shape=full if "long" in name or "under" in name or "back" in name else sharp, n=18)
 def carried(az):
@@ -243,7 +243,7 @@ def carried(az):
 for way, wide, lift, dark, side in STRANDS: sweep(way, wide, carried(way[-1][0]), lift * (.55 if lift > 0 else 1), end=.0005, dark=dark, side=side)          # close to the forehead: standing off it, the fringe hid the eye from the side
 # two broad swept locks at each side that swing outwards, as on her card, each on bones of its own (make_red.py)
 for s, k in ((1, "L"), (-1, "R")):
-    for i, wide in enumerate((.046, .044)):
+    for i, wide in enumerate((.039, .037)):
         name, pieces, way, _, colour = next(r for r in LOOSE if r[0] == f"Hair_lock_temple{k}{i}"); lock(way, wide, colour, .30, along(name, CHAINS[name]), shape=full, n=18)
 # thin strands over the broad ones, no two of one width or length; none ends before an eye (z 1.600, 12 to 42 degrees). Only in the grown body: from the camera of the fight they are thinner than a point of the screen
 if not LOW:
