@@ -15,7 +15,8 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 | Interface lead | READY `claude/interface-lead-pro` `e60cbf29` (class words fit; the chapters exception was a check fault, mended). Stopped. Ships with the next release, gathered with Motion, Fight and skill art |
 | Motion lead | READY and stopped, `claude/motion-lielle` `8f047d16` (holds Lin's cloth and the Model branch; Lielle's moves fit, the angel's wings beat; not seen in Unity) |
 | Skill art worker (the coordinator's) | READY `claude/skill-art` `d9c8ea69` (12 squares and the class passive; not seen in Unity; Clean Cut is the weakest). Four Flow pictures lie unsaved in "Hero Gacha - cards": Orca's browser stopped loading. Ships with the next release |
-| Fight lead | Started 30 December (`claude/fight-story-plain`): no choice between rounds in story; tanks keep a target; enemies never appear from behind; story fights plain, only bosses keep warnings |
+| Fight lead | READY `claude/fight-story-plain` `882f3aa2`: no choice between rounds (the mode is gone), tanks keep a target, no enemy from behind, plain story fights, warnings only for named bosses. Not seen in Unity |
+| Release lead | Started 30 December (`orca 56284858-3bee-4679-8d33-ce39973806d3`): 1.34 with APK and Windows zip from all the READY branches |
 | Model lead | READY and stopped, `claude/model-twins-lielle` `75df99de`: angel, wolf, new Lielle (not seen in Unity; Lielle waits for Motion's check). Eva and Mor wait for the owner's art |
 | Soldiers lead | READY `claude/soldiers-resize` `bb664052` (holds Fight's `893194b4`; not seen in Unity: needs `.meta` for `silverbow` and `goldcaster`, Game > Build the Unquiet, stances beside a hero). Ships after Fight |
 
