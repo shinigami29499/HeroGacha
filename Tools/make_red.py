@@ -69,6 +69,11 @@ for s, k in ((1, "L"), (-1, "R")):
               (f"Hair_lock_temple{k}1", 3, [skull(s * deg(94), deg(46), .000), skull(s * deg(118), deg(30), .024), skull(s * deg(134), deg(8), .044), Vector((s * .150, .110, 1.514)), Vector((s * .128, .112, 1.462)), Vector((s * (.150 if s > 0 else .140), .140, 1.408 if s > 0 else 1.440))], 0, "mid")]
 for i, (az, out, low) in enumerate(((128, .104, 1.375), (150, .070, 1.352), (-150, -.070, 1.358), (-128, -.104, 1.368))):
     LOOSE.append((f"Hair_lock_nape{i}", 3, [skull(deg(az), deg(16), -.008), skull(deg(az), deg(-10), .006), Vector((out * 1.04, .100, 1.430)), Vector((out * 1.16, .092, low))], .017, "deep" if i % 2 else "mid"))
+# Flung far from the head, the side locks hung in the game as separate ropes (owner, 30 December 2026: "weird hair now"): what goes further out than OUT keeps only a third of that, so that they lie together as one mass.
+OUT, KEEP = .112, .34
+for _, _, points, _, _ in LOOSE:
+    for q in points:
+        if abs(q[0]) > OUT: q[0] = math.copysign(OUT + (abs(q[0]) - OUT) * KEEP, q[0])
 CHAINS = {name: [tuple(q) for q in eased(p)[np.linspace(0, 13, pieces + 1).round().astype(int)]] for name, pieces, p, _, _ in LOOSE}
 
 GATHER = Vector((0, .150, 1.505))                      # low in the neck: here all hair comes together and the braid begins (her card has no bun)
@@ -114,6 +119,11 @@ def flat_lids(keep=.55, low=.86):
         d = back.to_3x3() @ (Vector((0, -.0016, -.0042)) if i in brow else Vector((0, 0, dz * ((keep if dz > 0 else low) - 1) * t))); n += 1          # the brows come down whole and keep their weight
         for k in keys: k.data[i].co += d
         face.data.vertices[i].co = keys[0].data[i].co
+    # The angry shapes were made for high brows and open lids: on the lowered ones the brows came down over the eyes as dark slabs (seen in Unity, 1.36). Each keeps only a share of its way.
+    for name, share in (("BRW_Angry", .30), ("EYE_Angry", .40), ("BRW_Sorrow", .60)):
+        for k in keys:
+            if k.name.endswith(name):
+                for i in range(len(at)): k.data[i].co = keys[0].data[i].co.lerp(k.data[i].co, share)
     print("LIDS flat, %d corners, eye at %.4f %.4f" % (n, ex, ez))
 LAST = lambda: (card_face(), flat_lids(), ears_back(), close_needles())                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)
 # eyes: first the red-brown of the sheet, then our own yellow ones (Tools/paint_eyes.py Assets/Design red)
