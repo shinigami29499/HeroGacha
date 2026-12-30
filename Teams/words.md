@@ -2,6 +2,23 @@
 
 Held by: the Claude UI writer lead, a side session of the coordinator (`local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), since 30 December 2026, branch `claude/kind-kowalevski-0dda09`.
 
+## Mail page and daily gift letter (sent to the Interface lead, 30 December)
+
+For `claude/interface-menu-mail`; not built or seen in Unity. `shop.gift`, `shop.free` and `shop.taken` go; `shop.note`, `hint.mark` and the help book stay as they are. A patch line is owed for the version that brings it.
+
+```
+mail.gift.title = Daily gift
+mail.gift.from = The Gloamfire team
+mail.gift.text = Here is your gift for today. This letter is kept for 7 days.
+mail.claimall = Claim all
+mail.delete = Delete claimed
+mail.count = Letters: {0}
+mail.left.days = {0} d {1} h left
+mail.left.hours = {0} h left
+mail.left.soon = Under 1 h left
+where.gift = Daily gift by mail
+```
+
 ## Patch lines of 1.36 (sent to the Release lead, 30 December)
 
 ## Heroes
