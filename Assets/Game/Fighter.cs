@@ -479,6 +479,7 @@ public partial class Fighter : MonoBehaviour
         hips.position += Shift + Raised_;
         var shown = blow == null && (current == "idle" || Freely) && !Skims && Raised_ == Vector3.zero ? Stepping(pose) : pose; if (blow == null && Give is > .01f and var give) shown = Sagged(shown, give);
         // Standing, walking or running, everybody leans against the slant of the camera, as Celestia does: near the edge of the picture an upright body looked as if it fell over (owner, 29 December 2026, a critique of the walk).
+        if (blow != null) shown = Armslength(shown);
         righted = Mathf.MoveTowards(righted, blow == null && duck == null && Alive && !flying && stun <= 0 && (Runs || current == "idle") ? 1 : 0, dt * 6); Leans = 0; if (righted > 0) shown = Upright(shown, dt, Mathf.SmoothStep(0, 1, righted), tall_);
         poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift, Raised_);
         if (blow == null || poser.Holds || poser.Pole != null) return;          // a blade is long enough, and it would grow with the hand
@@ -1019,6 +1020,8 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>Metres around the middle that no living enemy may enter: the edge of an open dome and half a body. 0: no dome.</summary>
     public virtual float Rim => 0;
+    /// <summary>The pose of a blow as it fits how close the enemy stands (BladeFighter.cs): a weapon must not arrive as a fist.</summary>
+    protected virtual Pose Armslength(Pose p) => p;
     const float Oust = 7;                             // metres a second at most, out of a dome
     Fighter ouster; Vector3 exit;                     // whose dome pushes this one out, and to which place, seen from its middle
     /// <summary>For the checks: a dome pushes this one out now.</summary>
