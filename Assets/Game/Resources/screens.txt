@@ -31,15 +31,15 @@ recruit.shards = +{0} shards
 
 items = Items
 item.coins = Coins
-item.coins.text = Used with training books to level up a hero.
+item.coins.text = Used to buy training books in the shop. Levelling up is free for now, so you need no books.
 item.gems = Gems
 item.gems.text = Used to buy recruit tickets.
 item.tickets = Recruit tickets
 item.tickets.text = One ticket gives you one draw.
 item.books = Training books
-item.books.text = Used with coins to level up a hero.
+item.books.text = Not needed for now, because levelling up a hero is free.
 item.shards = Shards of {0}
-item.shards.text = Used to add stars to this hero. Each star raises attack and health.
+item.shards.text = Not needed for now, because adding a star is free. Each star raises attack and health.
 where = Where to get them
 where.story = Story fights
 where.missions = Missions
@@ -199,7 +199,7 @@ hint.hold = Hold the picture of a skill to read what it does.
 hint.pass = Some enemies walk past you to put out your lights. Tap one to send your heroes to it.
 hint.crush = This enemy is about to strike a crushing blow. Tap {0} to interrupt it.
 hint.aim = You can also aim {0}: slide your finger from its picture onto the field, then let go.
-hint.level = Open a hero and level them up with coins and training books.
+hint.level = Open a hero and level them up. It costs nothing.
 hint.lost = Level up your heroes, then try again.
 hint.mark = An orange mark shows where something is waiting for you.
 
