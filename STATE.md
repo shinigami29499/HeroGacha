@@ -8,6 +8,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 - **New hero Reinhart, a Knight** (after 1.38): `Teams/confirmed/reinhart.md`.
 - **New hero, an Assassin** (after Reinhart): `Teams/confirmed/new-assassin.md`.
 - **Celestia's new model** (Model, after Lielle): `sheet.webp` in the same folder, staff included, 400 to 500 bones.
+- **Free upgrades, no retune** (Fight lead 138; owner, 31 December): levels and stars cost nothing; chapter strengths stay as they are.
 - **Lielle and Lin models:** both go into 1.38, `claude/model-lielle-sheet` (`65783157` 431 bones, `a5a1787d` 414 bones). Lin's hair is still separate locks: a later polish. After joining Lin's new moves, run `coat` again. Phone cost untested.
 - **Lin's captured kicks and punches** (Motion): `claude/motion-capture` `360e98af`, ready to join. Not checked: a whole fight, a phone.
 - **One hero of each in a team** (Fight): READY, `claude/fight-one-of-each` `61b9fd84`; 17 chapters are more than 18 points off their aim. Smaller areas: `2358e7c5`, local to Fight lead 138, being retuned.

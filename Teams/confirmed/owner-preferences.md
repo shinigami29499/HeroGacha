@@ -57,6 +57,11 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 - **House chore, then archive, without asking** (owner, 30 December 2026: "plz add rule to run house chore on every release done. when a release is done all lead of that phase then archived. don't ask"; "all plan for next release will put into other lead of new release"). Steps: `WORKING.md`, "After a release".
 
+## Balance
+
+- **No retuning of chapter strengths** unless the owner asks (owner, 31 December 2026: "do not retune").
+- **Upgrading heroes is free** for now (owner, 31 December 2026: "unlock upgrade hero for free"), as one switch in the code.
+
 ## Unity
 
 - **Up to three heavy jobs at once, within 15 GB** (owner, 30 December 2026: "allow up to 3 . count same with heavy job", "I will allow upt o 15gb"). Unity editors, Blender, renders and builds count together; the slots are in `WORKING.md`, "The computer". Each editor runs without a window on its own project folder. Start a job only with about 5 GB of memory free for it; drive `E:` had 26 GB free, so check the space before making another copy. This stands over the older rule of one editor and one turn at a time.
