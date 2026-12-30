@@ -48,9 +48,9 @@
 
 `Assets/Art/menu/`: `menu-bg.png` painted on this PC with Animagine XL 4.0 (CreativeML Open RAIL++-M) over our own drawn layout; icons and banner drawn by our own script (`D:/AnimeArt/HeroGacha/work/main-menu/`).
 
-## Lin's card (30 December 2026)
+## Lin's card (31 December 2026)
 
-`Assets/Art/lin/card.png` and her `Cards/lin/portrait.png` and `fight.png`: the owner's own card (`D:/AnimeArt/HeroGacha/work/lin-owner-2026-12-30/`), not repainted; cut clean and set on a plain ground by our script there. Replaces the card with the dragon.
+`Assets/Art/lin/card.png` and her `Cards/lin/portrait.png`, `fight.png` and face pictures: the owner's own card (`D:/AnimeArt/HeroGacha/work/lin-owner-2026-12-31/`), not repainted; the corner star cut away and set on a plain ground by our script there.
 
 ## Lielle's card (31 December 2026)
 
