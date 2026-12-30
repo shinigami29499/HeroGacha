@@ -60,7 +60,7 @@ public class FormBody : MonoBehaviour
         if (!other) return; foreach (var s in skin) if (s.activeSelf) s.SetActive(false);
         foreach (var (from, to) in bones) { to.localPosition = from.localPosition; to.localRotation = from.localRotation; to.localScale = from.localScale; }
         // Her wings beat slowly, forward and back; they lie still when she does.
-        foreach (var (bone, rest, side, far) in wings) { bone.localRotation = rest; if (hero.Alive) bone.rotation = Quaternion.AngleAxis(side * (far == 0 ? Opens : Follows) * Mathf.Sin(Time.time * 2 * Mathf.PI / Beat - far * .7f), model.transform.up) * bone.rotation; }
+        foreach (var (bone, rest, side, far) in wings) { bone.localRotation = rest; if (hero.Alive) bone.rotation = Quaternion.AngleAxis(side * (far == 0 ? Opens : Follows) * Mathf.Sin(Time.time * 2 * Mathf.PI / Beat - far * .7f), model.transform.rotation * Vector3.up) * bone.rotation; }
     }
     void Change(bool to) { other = to; changes = -1; model.SetActive(to); foreach (var s in skin) s.SetActive(!to); if (to && wolf) wolf.Appear(); }
 }
