@@ -1,3 +1,11 @@
+# 42 1.36 2026-12-30
+## Heroes
+- Lin now looks closer to her card, with her braid over her left shoulder and her side hair lying close.
+- Every hero now has a firmer shade and outline.
+## Fight
+- Lin's brows no longer cover her eyes in a fight.
+- Each hero now stands in her own way, and her basic attacks have their own wind-up and follow-through.
+
 # 41 1.35 2026-12-30
 ## Heroes
 - Every hero's basic attack now has an effect of its own, told in the skill marked Attack.
