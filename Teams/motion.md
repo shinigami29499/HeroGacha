@@ -13,6 +13,11 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 - **Not checked:** Unity, the phone, a film in motion, Severine and the angel by picture.
 - **Bones:** names and drivers agreed with the Model lead (they write the twist and helper part of `Joints.cs` and `FaceRig.cs`; Motion keeps `Sway.cs`, `Cloth.cs`, poses). When Lin's model with more bones is in: retune `Cloth.cs` (rows 1 to 3 pushed by index, stiffness per piece) and `Sway.cs`.
 
+### Handed over by the Model lead, not begun: cloth and hair for Lin's new bones
+
+- **Model:** `claude/model-bones` `9d0cd5ce` (merge it first). Coat `Cloth_Skirt_0..7_0..9` (10 rows, was 4). Braid `Hair_tail_0..15` (was 0..7). Loose strands longer; new `Hair_lock_side{L,R}`, `Hair_lock_nape0..3`, `Hair_lock_temple{L,R}{0,1}`, `Ribbon_tassel`.
+- **To do:** tune `Cloth.cs` and `Sway.cs` (sender: `orca dc51d612-7373-458c-b1a5-0497f605008f`). The kick push near `Cloth.cs` line 233 takes rows 1 to 3 by number, and stiffness works per piece, so with 10 rows it pushes high and hangs soft. No simulator check has run with these chains: run `coat who=lin` first.
+
 ### Next batch: liveliness (owner, 30 December: "Some char motion is too simple ... treat this as triple a or fighting game like tekken"), not begun
 
 1. Idle of every hero: a breath and weight shift of her own (now two near-equal poses, `Resting` and `Sunken`), the blade or hands never quite still, the head following.
