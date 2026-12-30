@@ -32,4 +32,4 @@ Told apart at fight size by what moves far: arms and weapons. A small sway is lo
 
 ## Next
 
-The other heroes get what Lin got: key poses of their own for wind-up and follow-through (their `*Moves.cs`), not only the common layer. Judge each from a film in Unity first.
+The basic attacks of the other heroes have their own wind-ups and follow-throughs (static constructors in their `*Moves.cs`). Left: a run that differs plainly, and judging all of it from a film in Unity.

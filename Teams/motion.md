@@ -2,6 +2,17 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Each hero's basic attacks, own wind-up and follow-through (30 December 2026, branch `claude/motion-lively-3`)
+
+- **Held by:** Claude Motion lead 4, worktree `.claude/worktrees/motion-lively-3` (from `claude/motion-lively-2`, `bf1014e1` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`. Status: delivered.
+- **What:** in each `*Moves.cs` a static constructor gives the basic blows their own wind-up (and follow-through) for Lielle, Severine, Isveig, Eva (two swords and spear), Mor, Nashira and Celestia. The pose in which a blow counts is untouched; no reach, time or number changed. `Fighter.cs`: the follow-through pose (`Blow.wide`, Lin's and the critical ones too) is reached after 40 % of the hold, not at its end.
+- **Films, old and new:** `D:/AnimeArt/HeroGacha/work/motion/lively-3-2026-12-30/` (`<hero>.mp4` old left, `<hero>.png` old above). First attack only, facing right, real models.
+- **Honest grade at game distance:** plain for Severine (sword high by her head, blade low after), Eva (swords wide) and Celestia's lean; visible but modest for Isveig and Lielle; small for Mor (arm flung back) and Nashira. The combo cuts a follow-through short at the end of the hold, so wind-ups carry the difference.
+- **Limits found:** Lielle's thrusts cannot be drawn further back (the rapier goes through her side, `blade`); Eva's `Shears` wind-up is left shared (sword 5.9 cm into her with its own).
+- **Checked (simulator):** game and editor code compile; `blade` 50 of 50, `lielle 8`, `strikes` clean; `katana`, `axes`, `spirit`, `posture`, `staff`, `straight` have as many WRONG lines as `claude/motion-lively-2`.
+- **Not checked:** Unity, the phone, a whole fight, facing left by picture, attack 2 by picture, the angel and her spear by picture, critical blows by picture, `coat`; the checks were run before `bf1014e1` was joined (it changes hair and model files), after it only the build and compile.
+- **Not done:** the run that differs plainly. **Next:** that run (`Character.cs`, `RunCheck.cs`), then a Unity film of these attacks.
+
 ## Each hero stands and runs in her own way (30 December 2026, branch `claude/motion-lively-2`)
 
 - **Held by:** Claude Motion lead 3, worktree `.claude/worktrees/motion-lively-2` (from `claude/motion-lively`, with `claude/lin-look` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`. Status: finished and stopped on 30 December 2026 (coordinator's order); Motion lead 4 has the next batch, the attack poses included.
