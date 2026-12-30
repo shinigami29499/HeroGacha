@@ -48,7 +48,7 @@ def brim(a, t=1, lift=0):
 LOCKS = {"Hair_lock_front0": [skull(deg(-14), deg(62), .010), skull(deg(12), deg(30), .022), skull(deg(30), deg(6), .022), skull(deg(46), deg(-14), .012)],
          "Hair_lock_front1": [skull(deg(-18), deg(62), .012), skull(deg(-36), deg(30), .018), skull(deg(-52), deg(4), .016), skull(deg(-58), deg(-24), .012)]}
 for s, k in ((1, "L"), (-1, "R")):
-    LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(58), deg(36), .014), Vector((s * .124, -.050, 1.570)), Vector((s * .122, -.050, 1.505)), Vector((s * .110, -.066, 1.440)), Vector((s * .094, -.082, 1.385)), Vector((s * .088, -.090, 1.335))]
+    LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(58), deg(36), .014), Vector((s * .124, -.050, 1.570)), Vector((s * .122, -.050, 1.505)), Vector((s * .112, -.062, 1.460)), Vector((s * .100, -.076, 1.425)), Vector((s * .094, -.082, 1.395))]
 RIBBONS = {}
 for s, k in ((1, "L"), (-1, "R")):
     at = brim(s * deg(96), .97, -.012)
@@ -104,6 +104,7 @@ def mole():
             if i * i + j * j <= r * r: a[int(y * h + j) % h, int(x * w + i) % w, :3] = (.22, .12, .12)
     im_.pixels.foreach_set(a.ravel()); im_.filepath_raw = path; im_.file_format = "PNG"; im_.save(); print("FORM mole on", name)
 def LAST(): card_face(open_=.82, wide=1.0, tilt=.03, iris_=1.0, brow=.004, stern=0, thick=1.0); ears_back(); close_needles(); mole()
+print("FORM bones", len(rig.data.bones))
 save(lambda g: np.clip(np.where(g < .5, np.array([.22, .23, .27]) * (.3 + .7 * g / .5), np.array([.22, .23, .27]) + (g - .5) / .5 * np.array([.55, .55, .55])), 0, 1))       # dark grey
 
 own_face()
