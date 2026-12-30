@@ -2,7 +2,7 @@
 
 Written by the Fight team lead only (rules: "Teams" and "Write it down as you go" in WORKING.md). Older text was cut on 30 December 2026; Git keeps it (`git show 4cdec1ec:Teams/fight.md`).
 
-- **Held by:** Claude Fight lead `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`, worktree `fight-attack-passive`, branch `claude/fight-attack-passive`, since 30 December 2026. Coordinator: `orca_session_id:7f390958-ba90-45a5-b8f7-7ea4dad754b5`.
+- **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
 ## Now (30 December): every basic attack has its own effect
@@ -11,9 +11,12 @@ Owner: "Rewrk 1 passive of all hero. Make it a normal attack desc which add some
 
 - **Gone:** Lielle's speed after an evade, Eva's attack stacks and speed after a dash. Nashira already had her Attack and gave nothing up.
 - **Shots count as basic attacks now** (`Hero.Missile`).
-- **The texts in `Kit.cs` and `Celeste.cs` are old.** They must be rewritten before a release.
+- **The texts** are rewritten (`claude/words-attack`); it comes with this branch.
 - **Checked:** `compile.sh`, `comments.py`, simulator `attacks`, `lielle`, `frost`, `evamor`, `holy`, `linc` (no new WRONG; `locks` and `dome` say the same as on `main`).
-- **Balance:** simulator only, stores in `Logs/balance` of the worktree.
+- **Balance:** simulator only.
+- **Strengths retuned** (`claude/fight-attack-tune`, on top of the texts): 50 chapters in `Trial.cs`, then 6 and 85 again. On new seeds (32 fights for each of chapters 3 to 102) AUTO wins 61.7 % on average, aim 63.3 %. Single chapters are off by about 10 points at this count of fights. Tuner and stores: `D:/AnimeArt/HeroGacha/work/balance-attack-2026-12-30`, `Logs/balance` of the worktree.
+- **Like Water button** shows her two blows (wave, bleed), then the evade. Seen in the simulator only (`play` with the hero swapped for Lielle by hand: the check has no Lielle).
+- `claude/motion-weapons` (`d1620c2a`) merges with this branch without a conflict and the joined code compiles. Not played.
 - **Not seen in Unity.** No film of any new effect. The water of Lielle and the fire of Lin's last blow use effects that exist; the VFX lead may give them own ones.
 - **For VFX:** `SpiritShow.cs` no longer shows the speed aura after a dash of Eva.
 
