@@ -6,7 +6,7 @@ The owner's words and the settled rules: `Teams/confirmed/lielle.md`. Here: how 
 
 - **Attack 1:** thrust, thrust. **Attack 2:** slash, thrust. 10 and 12.8 damage before critical hits.
 - **Skill** (every 6 s): she crouches 0.12 s, dashes at 16 m a second and comes out behind the target. Nothing can hit her on the way. Then one blow at the weak point: 50 damage, always critical, silence for 2 s, 1 bleed. Up to 6 m; the longest way took 0.53 s.
-- **Ultimate** (charge 35 s since 29 December, when all ultimates became slower): she leaves her lock and stands behind the enemy with the smallest share of health. One blow: 150 damage, 1 bleed, always critical when that enemy fights from afar. She stays with this enemy afterwards.
+- **Ultimate** (charge 35 s since 29 December, when all ultimates became slower): she leaves her lock, stands behind the enemy with the smallest share of health and dashes through it to the other side (30 December 2026), the blow landing as she passes. The water of this one leaves nothing on the floor. One blow: 150 damage, 1 bleed, always critical when that enemy fights from afar. She stays with this enemy afterwards.
 - **Evade:** 25 % more chance to evade. After an evade 20 % faster attacks and movement for 6 s.
 - **Bleed passive:** every second basic hit that lands adds 1 bleed. A hit on an enemy with 3 or more uses all of it up: at least the damage of her strongest basic attack, critical, defense broken.
 - **Class passive:** 10 % more critical chance. Each hit that is not critical adds 5 % critical damage (2.5 % before 30 December) until the next critical hit.

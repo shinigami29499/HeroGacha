@@ -21,7 +21,7 @@ public class DelugeDraw : MonoBehaviour
     public static void Gather(Vector3 foot) { if (Ready()) Deluge.Gather(foot); }
     public static int Snare(Vector3 foot, Vector3 way) => Ready() ? Deluge.Snare(foot, way) : 0;
     public static void Hold(int id, Vector3 foot) => Deluge.Hold(id, foot);
-    public static void Burst(Vector3 foot, Vector3 way) { if (Ready()) Deluge.Burst(foot, way); }
+    public static void Burst(Vector3 foot, Vector3 way, bool floor = true) { if (Ready()) Deluge.Burst(foot, way, floor); }
 
     void LateUpdate()
     {

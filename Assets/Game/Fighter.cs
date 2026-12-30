@@ -281,7 +281,8 @@ public partial class Fighter : MonoBehaviour
     Quaternion look;                                  // from "looks ahead, upright" to the rotation of the head bone
     float ran, glance;                                // 0..1 running; degrees chest and head may turn to us meanwhile
     float extra;                                      // further degrees towards us, or her back would show
-    float turned, facing, held;                       // degrees towards us; 0..1 face to us; seconds the hit is held
+    float turned, facing;                             // degrees towards us; 0..1 face to us
+    protected float held;                             // seconds the hit is held
     const float FaceTurn = 52;                        // 0 = pure side view, 90 = straight into the camera
     Vector3 nod, nodding; float height, lift;         // head: degrees down, towards us, to the side, and their speed; last height of the hips; metres off the floor
 
