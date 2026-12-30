@@ -1,6 +1,13 @@
 # Release lead
 
-## 1.39 is out (31 December, build 45): start here
+## 1.40 is out (31 December, build 46): start here
+
+- **Out:** built from `30a9c803`, APK 243 MB, Windows 267 MB, small update from 1.39 3.2 MB; `three.sh update` answers 1.40.
+- **In:** walk fix `91509d3a`, Lin's hair `22cdf70f`, bug notes `a92d9768`. Patch lines written by the release lead, not the UI writer.
+- **Checked:** films of Lin standing and walking before and after (after is better), demo fight, old saves, update download. Not checked: phone, Windows self-update, other heroes' new walk.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-140/ship.py`, as for 1.39.
+
+## 1.39 is out (31 December, build 45)
 
 - **Out:** built from `d08dfa7`, version commit `7d8c5933` on `origin/main`, APK 243 MB, Windows 267 MB, small updates from 1.38 47.8 MB, 1.37 52.2 MB, 1.36 56.2 MB; `three.sh update` answers 1.39.
 - **In:** `fight-tansy` (no elements, Reinhart, Suyin, Tansy, story), `fight-lielle-single`, `design-lielle` (`13796a06`), `jolly-germain` words `412af111`, `model-reinhart`, `model-lielle-sheet2`, `model-assassin` `3343a91d`, Tansy's body (`eager-mendel` `45274ad8`), motion `6c8588cf`.
