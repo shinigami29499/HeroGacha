@@ -141,6 +141,8 @@ public partial class Hero
         Returns++; Sound.Play(Cue.CelestiaReturn); Holy.Return(h, Celeste.BlessTime, f => { if (f is Hero { Alive: false } x) { x.Rise(Celeste.Back, false); x.unhurt = HolyArt.Done - HolyArt.Stands; x.Safe = true; x.Stand(x.unhurt); x.next = x.unhurt; x.Hallowed_(); } });
     }
     /// <summary>A shield that takes so much damage, for so many seconds. A stronger one that still stands stays.</summary>
+    /// <summary>Only for checks: no barrier, so that a blow is measured on the health.</summary>
+    public void Unshell() => veil = veiled = 0;
     void Shell(float much, float seconds) { if (LightBarrier > much) return; veil = much; veiled = seconds; }
     void Hallowed_() { blest = Celeste.BlessTime; beat_ = Celeste.Beat; veil = LightBarrierFull; veiled = Celeste.LightBarrierTime; Holy.Barrier(this, Celeste.LightBarrierTime, false); }
 
