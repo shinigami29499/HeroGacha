@@ -1,5 +1,13 @@
 # Model team
 
+## 30 December 2026, night: both refused models fixed again (Model lead, `claude/model-captain-2`). Newest for the captain and the Kiln Brute.
+
+- **Done:** every fault of the Design lead's grade (`9cf8cc28`) worked on and both exported again. Pictures beside the concepts, the two on the grey-green ground from the battle camera: `Design/models/{highcaptain,kilnbrute}.jpg`.
+  - **Captain:** one pair of brows, thinner lid; hair is one closed mass with broad swept locks; breastplate ends above the belly plates, each shoulder is one skin, one knee band; thighs are plain plate. 14,374 triangles.
+  - **Brute:** one snout with a real mouth and teeth in it, two solid eyes; large plates of mixed size lying on chest, belly and hump; forearm, wrist and knuckled fist; hunched, much wider, thick lower legs; painted lines removed. 40,390 triangles.
+- **Still short (own view):** the brute's legs and back are smooth, with little muscle shade (a painted crease shade came out jagged and was taken out); his small fist sits near the chin in the review stance; a few plates show small gaps where he bends. The captain's face is flatter than a hero's; the nape locks are a little busy.
+- **Not checked:** Unity, outline and glow in the game, size in a fight, motion, the phone. No `merge_ready` before the Design lead's grade.
+
 ## 30 December 2026: captain and Kiln Brute fixed after the refusal (Model lead 7, `claude/model-captain-2`). Read this first for these two.
 
 - **Done:** both lists of `Teams/design.md` worked through, both exported again to `Assets/Unquiet/{highcaptain,kilnbrute}`. Pictures beside the concepts, in the build of the fight: `Design/models/{highcaptain,kilnbrute}.jpg`.

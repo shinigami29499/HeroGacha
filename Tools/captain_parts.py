@@ -36,9 +36,9 @@ def build(j):
     for k, m in (("L", 1), ("R", -1)):
         h, n_, f = (s.at(f"{k}_{b}") for b in ("UpperLeg", "LowerLeg", "Foot")); leg = s.leg(k); x = lambda p, dx=0, z=None, y=0.0: (p[0] + m * dx, p[1] + y, p[2] if z is None else z)
         s.pipe([(x(h, .012, .815), .068, .072), (x(h, .016, .66), .064, .068), (x(n_, .020, .46), .046, .050), (x(n_, .022, .38), .052, .058), (x(f, .022, .13), .038, .042)], DARK, leg, n=12, up=(0, 1, 0))
-        s.pipe([(x(h, .018, .72), .068, .074), (x(h, .026, .68), .090, .094), (x(h, .028, .62), .086, .092), (x(n_, .024, .53), .058, .064), (x(n_, .024, .505), .064, .070), (x(n_, .022, .485), .052, .056)], [PLATE, LIT, PLATE, GOLD, SHADE], leg, n=14, square=.82, up=(0, 1, 0))          # thigh plate
-        for z_, r_ in ((.487, .060), (.405, .064)): s.pipe([(x(n_, .022, z_ + .022), r_ * .94, r_), (x(n_, .022, z_), r_ * 1.10, r_ * 1.16), (x(n_, .022, z_ - .018), r_ * .98, r_ * 1.02)], [PLATE, GOLD], leg, n=12, square=.8, up=(0, 1, 0))          # lames above and below the knee
-        s.pipe([(x(n_, .022, .39), .054, .058), (x(n_, .024, .36), .070, .076), (x(f, .030, .29, .010), .080, .090), (x(f, .024, .19), .054, .058), (x(f, .022, .125), .040, .044), (x(f, .022, .10), .058, .064)], [GOLD, PLATE, PLATE, PLATE, GOLD], leg, n=12, square=.75, up=(0, 1, 0))          # greave
+        s.pipe([(x(h, .016, .775), .070, .076), (x(h, .022, .73), .086, .092), (x(h, .028, .62), .084, .090), (x(n_, .024, .535), .060, .066), (x(n_, .024, .515), .068, .074), (x(n_, .022, .505), .046, .050)], [PLATE, PLATE, PLATE, GOLD, SHADE], leg, n=14, square=.82, up=(0, 1, 0))          # thigh plate
+        s.pipe([(x(n_, .022, .502), .052, .056), (x(n_, .022, .488), .064, .070), (x(n_, .022, .450), .062, .068), (x(n_, .022, .436), .050, .054)], [GOLD, PLATE, SHADE], leg, n=14, square=.82, up=(0, 1, 0))          # one band behind the knee cup
+        s.pipe([(x(n_, .022, .428), .050, .054), (x(n_, .022, .405), .068, .074), (x(n_, .024, .36), .072, .078), (x(f, .030, .29, .010), .080, .090), (x(f, .024, .19), .054, .058), (x(f, .022, .125), .040, .044), (x(f, .022, .10), .058, .064)], [GOLD, PLATE, PLATE, PLATE, PLATE, GOLD], leg, n=14, square=.78, up=(0, 1, 0))          # greave
         c = x(n_, .022, .44, -.056)
         for big, deep, colour in ((1.36, .012, GOLD), (1.18, .006, PLATE)):          # knee cup on a gold rim
             s.loft([[(c[0] + a * big * math.sin(tau * q / 10), c[1] + y + deep, c[2] + a * big * 1.15 * math.cos(tau * q / 10)) for q in range(10)] for y, a in ((.026, .046), (.0, .054), (-.010, .040), (-.016, .014))], colour, leg)
@@ -47,7 +47,7 @@ def build(j):
 
     # ---------------------------------------------------------------- trunk
     ovals([(.750, .108, .086), (.815, .128, .098), (.895, .112, .086)], DARK, s.trunk)
-    BREAST = ((.885, .122, .096, .000), (.905, .132, .104, .000), (.985, .142, .112, -.004), (1.070, .180, .128, -.006), (1.150, .196, .132, .000), (1.205, .176, .118, .006), (1.245, .118, .088, .012))
+    BREAST = ((.980, .146, .117, -.004), (.996, .150, .120, -.004), (1.070, .180, .128, -.006), (1.150, .196, .132, .000), (1.205, .176, .118, .006), (1.245, .118, .088, .012))
     s.loft([oval(z, w, d, y, 24, .80, keel=.014 if .95 < z < 1.2 else 0) for z, w, d, y in BREAST], [GOLD, PLATE, PLATE, PLATE, PLATE, GOLD], s.trunk)
     def surface(x, z, side=-1, out=0.0):
         w, d, y = (ramp(z, *((r[0], r[i]) for r in BREAST)) for i in (1, 2, 3)); si = min(1, abs(x) / w) ** (1 / .80); c = math.sqrt(max(0, 1 - si * si))
@@ -113,28 +113,23 @@ def build(j):
                [GOLD, PLATE, PLATE, GOLD, PLATE, SHADE], arm, n=12, square=.85)
         for d0, r0 in ((.052, .074), (.092, .071)): s.pipe([(x(e, d0), r0 - .010, r0 - .010), (x(e, d0 + .006), r0, r0), (x(e, d0 + .030), r0 - .004, r0 - .004), (x(e, d0 + .036), r0 - .012, r0 - .012)], [GOLD, PLATE, SHADE], arm, n=12, square=.82)          # layered plates of the forearm
         s.pipe([(x(w, -.01), .036, .036), (x(w, .022), .056, .050), (x(w, .064), .060, .052), (x(w, .100), .042, .040)], DARK, s.only(f"{k}_Hand"), n=10, square=.75)
-    def lame(m, cx, cz, rx, ry, rz, colours, weight, lean, rim=None):
-        """A domed shoulder plate. rows: height in parts of rz, radius in parts; lean: how far the outer side hangs down."""
-        rows = ((-.55, .86), (-.50, 1.02), (-.30, 1.04), (-.20, .99), (.25, .93), (.66, .72), (.93, .38), (1.0, .08))
+    def pauldron(m, cx, cz, rx, ry, lean, rows, colours, k):
+        """One skin from the lowest edge to the crown. rows: height, radius in parts, how far out down the arm."""
         ca, sa = math.cos(lean), math.sin(lean)
-        def p(u, r, q):
-            dx, dy, dz = r * rx * math.sin(tau * q / 16), r * ry * math.cos(tau * q / 16), u * rz
-            return (m * (cx + dx * ca + dz * sa), .014 + dy, cz - dx * sa + dz * ca)
-        s.loft([[p(u, r, q) for q in range(16)] for u, r in rows], [colours[0], rim or colours[1], colours[0], colours[2], colours[2], colours[2], colours[2]], weight)
-    def shoulder(k): return lambda p, k=k: {f"{k}_Shoulder": .65, f"{k}_UpperArm": .35}
-    def upper(k): return lambda p, k=k: {f"{k}_Shoulder": .2, f"{k}_UpperArm": .8}
+        def p(h, r, out, q):
+            dx, dy = r * rx * math.sin(tau * q / 24), r * ry * math.cos(tau * q / 24)
+            return (m * (cx + out + dx * ca + h * sa), .014 + dy, cz - dx * sa + h * ca)
+        def weight(v):
+            t = min(1, max(0, (abs(v[0]) - .19) / .16)); return {f"{k}_Shoulder": .65 - .45 * t, f"{k}_UpperArm": .35 + .45 * t}
+        s.loft([[p(h, r, out, q) for q in range(24)] for h, r, out in rows], colours, weight)
     # small shoulder (his right): two plates
-    lame(1, .228, 1.168, .058, .084, .046, (SHADE, LIT, PLATE), upper("L"), .50)
-    lame(1, .176, 1.215, .082, .100, .060, (SHADE, LIT, PLATE), shoulder("L"), .30)
-    # the great one (his left): three plates and a standing crown plate with a gold rim
-    lame(-1, .368, 1.083, .068, .092, .050, (SHADE, GOLD, PLATE), upper("R"), .66, GOLD)
-    lame(-1, .346, 1.105, .084, .112, .058, (SHADE, GOLD, PLATE), upper("R"), .60)
-    lame(-1, .312, 1.135, .096, .130, .066, (SHADE, GOLD, PLATE), upper("R"), .52)
-    lame(-1, .264, 1.192, .128, .156, .078, (SHADE, LIT, PLATE), shoulder("R"), .38)
-    lame(-1, .212, 1.258, .156, .176, .106, (SHADE, GOLD, PLATE), shoulder("R"), .24, GOLD)
-    for u, r, wide in ((.66, .74, .012),):          # a second gold band round the crown of the great plate
-        ca, sa = math.cos(.24), math.sin(.24); P_ = lambda q, z, k: (-(.212 + k * .156 * math.sin(tau * q / 16) * ca + z * sa), .014 + k * .176 * math.cos(tau * q / 16), 1.258 - k * .156 * math.sin(tau * q / 16) * sa + z * ca)
-        s.loft([[P_(q, .106 * u, r + .025) for q in range(16)], [P_(q, .106 * (u + .14), r - .060) for q in range(16)]], GOLD, shoulder("R"), caps=(False, False))
+    pauldron(1, .180, 1.205, .082, .100, .34, ((-.072, .66, .058), (-.060, .80, .058), (-.022, .86, .050), (-.020, .76, .046), (-.018, 1.00, .0), (-.004, 1.05, .0), (.024, .96, .0), (.050, .70, .0), (.064, .08, .0)),
+             [GOLD, PLATE, SHADE, PLATE, GOLD, PLATE, PLATE, PLATE], "L")
+    # the great one (his left): two lames and a crown plate, each with a gold rim
+    pauldron(-1, .222, 1.230, .156, .176, .28, ((-.152, .48, .150), (-.138, .58, .150), (-.100, .64, .138), (-.096, .56, .130), (-.092, .72, .100), (-.076, .80, .096), (-.040, .84, .080), (-.036, .76, .070),
+             (-.032, 1.00, .0), (-.012, 1.07, .0), (.030, 1.00, .0), (.072, .82, .0), (.092, .74, .0), (.106, .60, .0), (.122, .08, .0)),
+             [GOLD, PLATE, SHADE, PLATE, GOLD, PLATE, SHADE, PLATE, GOLD, PLATE, PLATE, GOLD, PLATE, PLATE], "R")
+    def shoulder(k): return lambda p, k=k: {f"{k}_Shoulder": .65, f"{k}_UpperArm": .35}
     # clasp with a blue stone on the great shoulder, gold on the other side
     for x, z, r, big in ((-.150, 1.228, .032, True), (.128, 1.205, .022, False)):
         for rr, out, colour in ((r, .030, GOLD), (r * .55, .040, STONE if big else GOLD)):
@@ -183,10 +178,8 @@ def build(j):
         mark([(m * .028, 1.4025), (m * .0355, 1.4025), (m * .043, 1.4025)], [.0050, .0103, .0050], STONE, .0042)
         mark([(m * .032, 1.403), (m * .0355, 1.403), (m * .039, 1.403)], [.0030, .0055, .0030], INK, .0058)
         mark([(m * .030, 1.408), (m * .033, 1.408)], [.0022, .0022], WHITE, .0072)
-        mark([(m * .012, 1.409), (m * .030, 1.4165), (m * .048, 1.4165), (m * .062, 1.411)], [.0028, .0050, .0048, .0018], INK, .0068)          # upper lid, straight and heavy
-        mark([(m * .020, 1.391), (m * .036, 1.3895), (m * .050, 1.393)], [.0010, .0016, .0010], SHADE, .0045)
-        mark([(m * .010, 1.421), (m * .032, 1.436), (m * .052, 1.443), (m * .070, 1.438)], [.0062, .0078, .0060, .0022], LOCK, .0060, .004)          # brows drawn down to the middle: stern
-        mark([(m * .009, 1.4165), (m * .032, 1.4310), (m * .052, 1.4385), (m * .068, 1.4345)], [.0022, .0026, .0022, .0010], INK, .0075)
+        mark([(m * .012, 1.409), (m * .030, 1.4165), (m * .048, 1.4165), (m * .062, 1.411)], [.0016, .0028, .0027, .0010], INK, .0068)          # upper lid, straight and heavy
+        mark([(m * .010, 1.421), (m * .032, 1.434), (m * .052, 1.441), (m * .070, 1.436)], [.0040, .0062, .0050, .0018], SHADE, .0065, .004)          # brows drawn down to the middle: stern
         s.ball((m * .092, .006, 1.392), .024, SKIN, hd, n=8, m=5)          # ears
     # nose: a small wedge
     s.loft([[(-.009, skin_y(0, 1.405) + .004, 1.405), (.009, skin_y(0, 1.405) + .004, 1.405), (0, skin_y(0, 1.405) - .004, 1.405)],
@@ -208,28 +201,27 @@ def build(j):
     s.loft(rows, HAIR, hd)
     for m in (1, -1):
         tube([(m * .002, skin_y(0, 1.349) - .007, 1.349), (m * .022, skin_y(.022, 1.343) - .009, 1.344), (m * .046, skin_y(.046, 1.322) - .006, 1.318)], [.0075, .0078, .0010], HAIR, hd, n=8)
-    # hair: a cap with a high hairline, over it locks swept back to the nape
-    edge = lambda a: ramp(abs(a), (0, 1.492), (.55, 1.496), (.95, 1.470), (1.20, 1.425), (1.45, 1.436), (1.75, 1.442), (2.0, 1.380), (math.pi, 1.335))
-    def cap_at(a, t, out):
-        wrap = (a + math.pi) % tau - math.pi; low_ = edge(wrap); z = low_ + (1.546 - low_) * t; return round_head(a, z, out)
-    A = [tau * q / 32 for q in range(32)]
-    s.loft([[cap_at(a, t, o) for a in A] for t, o in ((0, -.004), (0, .007), (.30, .013), (.62, .015), (.88, .012), (1.0, .009))], LOCK, hd)
+    # hair: one closed mass with a high hairline, broad locks swept back in it, a few points at the nape
+    edge = lambda a: ramp(abs(a), (0, 1.492), (.55, 1.494), (.95, 1.466), (1.20, 1.425), (1.45, 1.432), (1.75, 1.425), (2.0, 1.375), (math.pi, 1.335))
+    def mass(a, t, inner=False):
+        wrap = (a + math.pi) % tau - math.pi; low_ = edge(wrap); z = low_ + (1.546 - low_) * t
+        if inner: return round_head(a, z, -.004)
+        p = round_head(a, z, .010 + .012 * min(1, t * 4))
+        rise = max(0, math.cos(wrap)) ** 2 * math.sin(math.pi * min(1, max(0, t * .85 + .08)))          # the brushed-up front
+        swell = .009 * (abs(math.sin(math.pi * p[0] / .052)) - .55) * min(1, t * 3)          # broad locks, running from front to back
+        d = unit(sub(p, (0, 0, 1.42))); p = add(p, mul(d, swell + .004 * min(1, t * 3)))
+        return (p[0], p[1] - .014 * rise, p[2] + .030 * rise)
+    A = [tau * q / 56 for q in range(56)]
+    s.loft([[mass(a, 0, True) for a in A]] + [[mass(a, i / 14) for a in A] for i in range(15)], HAIR, hd)
     def lock(places, wide, colour=HAIR):
         """A swept lock: thin at the root, broad, ending in one point."""
-        line = curve(places, 11); shape_ = (.35, .78, 1.0, 1.0, .92, .80, .66, .50, .34, .18, .02)
-        s.pipe([(p, wide * k, wide * k * .52) for p, k in zip(line, shape_)], colour, hd, n=6, up=(0, 0, 1))
-    # up and back from the hairline: three lengths
-    for x, lift, back, z_end, wide in ((.000, .068, .128, 1.455, .030), (.030, .060, .150, 1.410, .027), (-.030, .064, .142, 1.425, .028), (.056, .040, .118, 1.385, .024), (-.056, .044, .132, 1.390, .025),
-                                       (.014, .056, .168, 1.385, .018), (-.016, .050, .160, 1.350, .019), (.044, .030, .150, 1.345, .016), (-.046, .034, .146, 1.355, .016)):
-        lock([(x * .55, skin_y(x * .55, 1.490) - .002, 1.486), (x * .85, -.068, 1.522 + lift * .70), (x * 1.05, .000, 1.530 + lift * .60), (x * 1.15, .080, 1.505 + lift * .25), (x, back, z_end)], wide)
-    for m in (1, -1):          # the sides, swept back past the ear, and the neck
-        lock([(m * .070, -.056, 1.478), (m * .100, -.020, 1.488), (m * .108, .040, 1.466), (m * .096, .096, 1.428), (m * .090, .146, 1.402)], .024)
-        lock([(m * .086, -.030, 1.446), (m * .102, .010, 1.446), (m * .098, .062, 1.420), (m * .074, .108, 1.372), (m * .070, .140, 1.330)], .019)
-        lock([(m * .060, .070, 1.470), (m * .066, .112, 1.420), (m * .046, .116, 1.352), (m * .040, .122, 1.280)], .022)
-        lock([(m * .022, .090, 1.446), (m * .022, .116, 1.390), (m * .012, .110, 1.320), (m * .004, .112, 1.262)], .022)
-    # two loose strands over the brow
-    lock([(.022, skin_y(.022, 1.492) - .004, 1.496), (.052, -.104, 1.512), (.080, -.096, 1.476), (.088, -.084, 1.430)], .0085)
-    lock([(.006, skin_y(.006, 1.494) - .004, 1.500), (.030, -.112, 1.514), (.054, -.110, 1.492), (.064, -.104, 1.462)], .0065)
+        line = curve(places, 11); shape_ = (.55, .85, 1.0, 1.0, .94, .84, .70, .55, .38, .20, .02)
+        s.pipe([(p, wide * k, wide * k * .40) for p, k in zip(line, shape_)], colour, hd, n=8, up=(0, 0, 1))
+    for x, z_end, back in ((0, 1.315, .116), (.050, 1.350, .104), (-.050, 1.350, .104)):          # the nape, side by side
+        lock([(x, .084, 1.484), (x * 1.1, .108, 1.440), (x * 1.1, .112, 1.390), (x, back, z_end)], .026)
+    for m in (1, -1):          # over the ears
+        lock([(m * .082, -.030, 1.468), (m * .104, .022, 1.458), (m * .098, .078, 1.420), (m * .076, .122, 1.372)], .026)
+    lock([(.012, skin_y(.012, 1.494) - .008, 1.505), (.044, -.112, 1.522), (.074, -.100, 1.488), (.084, -.090, 1.440)], .011)          # one loose strand over the brow
 
     # ---------------------------------------------------------------- the halberd (L here, his right hand in the game)
     w_ = s.at("L_Hand"); o = (w_[0] + .055, w_[1], w_[2]); lean = .30; d = unit((math.sin(lean), -math.cos(lean), 0)); side = (d[1], -d[0], 0); hand = s.only("L_Hand")
