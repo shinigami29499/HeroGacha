@@ -33,12 +33,13 @@ public partial class Hero
 
     protected override Pose Lively(Pose shown, Blow blow)
     {
-        if (!Alive || flying_ || Lying) { idles = 0; lifeAt = -9; return shown; }
+        if (!Alive || flying_ || Lying) { idles = showing = standing = 0; lifeAt = -9; return shown; }
         float dt = Time.deltaTime; bool fresh = lifeAt < Time.frameCount - 1; lifeAt = Time.frameCount;
         bool stands = blow == null && !Reels && current == "idle";
         idles = fresh ? stands ? 1 : 0 : Mathf.MoveTowards(idles, stands ? 1 : 0, dt * (stands ? 2.5f : 8));
         var m = Mine; var p = Pose.Mix(shown, shown, 0, lively);
         if (idles > 0) Stands(p, m, Mathf.SmoothStep(0, 1, idles));
+        Gestures(p, stands, blow != null, dt);
         if (blow != null) Strikes(p, blow);
         else if (Reels) Takes(p);
         return p;
