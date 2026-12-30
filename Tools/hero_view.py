@@ -74,7 +74,7 @@ def drawn(one, places, line=.0042):
     if is_face: bmesh.ops.delete(bm, geom=[f for f in bm.faces if "_Face_00_SKIN" not in mats_[f.material_index].name], context="FACES")
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.00005); bm.normal_update()
     lips = [me.vertices[i].co.copy() for p in me.polygons if "FaceMouth" in mats_[p.material_index].name for i in p.vertices] if is_face else []
-    if lips: bmesh.ops.delete(bm, geom=[f for f in bm.faces if any((v.co - q).length < .009 for v in f.verts for q in lips)], context="FACES"); bm.verts.ensure_lookup_table()
+    if lips: bmesh.ops.delete(bm, geom=[f for f in bm.faces if any((v.co - q).length < .003 for v in f.verts for q in lips)], context="FACES"); bm.verts.ensure_lookup_table()
     for v in bm.verts: v.co += v.normal * line * (.60 if is_face else 1)          # none round the mouth: its shell came through as stripes under the lip
     bmesh.ops.reverse_faces(bm, faces=bm.faces); bm.to_mesh(edge); bm.free()
     for i, m in enumerate(mats_): edge.materials[i] = toon(m, (1, 1, 1), True)
@@ -103,7 +103,7 @@ def under(path, high, ortho, away):
         if old.name in made: return made[old.name]
         m = old.copy(); t = m.node_tree; glow = next(n for n in t.nodes if n.type == "EMISSION"); cam_ = t.nodes.new("ShaderNodeCameraData"); put = t.nodes.new("ShaderNodeCombineColor")
         sub_ = t.nodes.new("ShaderNodeMath"); sub_.operation = "MULTIPLY_ADD"; sub_.inputs[1].default_value = .25; sub_.inputs[2].default_value = .5 - .25 * away
-        face_ = t.nodes.new("ShaderNodeValue"); face_.outputs[0].default_value = .9 if "_Face_00_SKIN" in old.name else .1 if ("_Face" in old.name or "_Eye" in old.name) else .65 if "SKIN" in old.name else .45
+        face_ = t.nodes.new("ShaderNodeValue"); face_.outputs[0].default_value = .1 if ("_Face" in old.name and old.name.endswith(" line")) else .9 if "_Face_00_SKIN" in old.name else .1 if ("_Face" in old.name or "_Eye" in old.name) else .65 if "SKIN" in old.name else .45
         t.links.new(cam_.outputs["View Z Depth"], sub_.inputs[0]); t.links.new(sub_.outputs[0], put.inputs[0]); t.links.new(face_.outputs[0], put.inputs[1]); geo_ = t.nodes.new("ShaderNodeNewGeometry"); up_ = t.nodes.new("ShaderNodeSeparateXYZ"); half_ = t.nodes.new("ShaderNodeMath"); half_.operation = "MULTIPLY_ADD"; half_.inputs[1].default_value = .5; half_.inputs[2].default_value = .5; t.links.new(geo_.outputs["Normal"], up_.inputs[0]); t.links.new(up_.outputs[2], half_.inputs[0]); t.links.new(half_.outputs[0], put.inputs[2]); t.links.new(put.outputs[0], glow.inputs[0]); made[old.name] = m; return m
     for o in seen:
         for i, m in enumerate(kept[o.name]): o.data.materials[i] = deep(m)

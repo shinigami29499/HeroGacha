@@ -1,6 +1,19 @@
 # Model team
 
-## 30 December 2026: Lin's hair, three fixes. Branch `claude/lin-hair` (from `claude/lin-look-2`). Read this first for Lin.
+## 30 December 2026: Lin's face outline. Branch `claude/lin-line` (from `claude/lin-hair`). Read this first for Lin.
+
+- **Held by:** "Claude - HeroGacha - Model lead 6", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-line.jpg` (before 3bf15368, after). Yes asked of the Design lead.
+- **Causes found** (one build drawn with one layer off each time, `D:/AnimeArt/HeroGacha/work/lin-line/diag.py`):
+  1. Mesh: `ears_back()` pulled only the corners beyond the jaw line to 3.5 mm inside it, so neighbours ended 3.5 mm apart (notches, in the game too); and the ear began with a step of 4.4 mm.
+  2. Blender picture only: `under()` counted the face's line shell as skin and drew dots beside it; the shell was cut away within 9 mm of the lips, which broke the line at the mouth.
+- **Done:** continuous mapping and a three-pass slope limit in `ears_back()` (`hero_face.py`); the two preview faults mended in `hero_view.py`; `Assets/Design/Hero.fbx` rebuilt. Hair, pictures and bone count (390) unchanged.
+- **Still there:** one tooth of about 1 mm low on each jaw side where the ear begins, a few fine strokes beside it, and small corners under the lower lip that are the shape of her lips and chin (not changed: the face is accepted). Not seen at the camera of the fight.
+- **Tried, no visible gain, taken out:** smoothing the profile of lips and chin, relaxing the folded ear skin.
+- **Also reaches** Lielle, Nashira and Severine at their next rebuild (they call `ears_back()`): look at their jaws then. Not rebuilt here.
+- **Not checked:** Unity (the game's shader may draw the mouth and jaw lines differently), expressions, other poses than those of `show_form.py`.
+- **Build:** as below, `show_form.py` with `make_red.py` from this worktree into `work/lin-line/new`, copy `new/out/*` to `Assets/Design/`, then `work/lin-line/final.py`.
+
+## 30 December 2026: Lin's hair, three fixes. Branch `claude/lin-hair` (from `claude/lin-look-2`). Before the outline.
 
 - **Held by:** "Claude - HeroGacha - Model lead 4", coordinator `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`. Picture: `Design/models/lin-hair.jpg` (before 0fdf39b5, after, target and card; rows: face, whole, side, game camera). One grade asked of the Design lead.
 - **Done** (`make_red.py`, `red_parts.py`; hair only, bone names and counts unchanged): outer fringe turns aside higher, so no lock lies over an eye; broad and middle locks with roots at different heights, each ending in one point (`clean`); side locks swept behind the cheek, so the profile shows eye and jaw. `show_form.py` also draws `stand-game30.png`.

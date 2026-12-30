@@ -166,11 +166,26 @@ def ears_back():
     skin = of("_Face_00_SKIN"); low = min(k0[i].z for i in skin); eye = float(np.mean([k0[i].z for i in of("EyeIris")])); n = 0
     for i in skin:
         h = (k0[i].z - low) / (eye - low); line = float(np.interp(h, *JAW_LINE)) * HEADSIZE; a = abs(k0[i].x)
-        if h < .30 or a <= line: continue
+        edge = line - .0035          # every corner beyond it, not only those beyond the line: else neighbours ended 3.5 mm apart and the outline was notched
+        if h < .30 or a <= edge: continue
         t = step(.30, .40, h); n += 1
-        for k in keys: q = m @ k.data[i].co; q.x = math.copysign(a + (line - .0035 - a) * t, q.x); k.data[i].co = back @ q
+        for k in keys: q = m @ k.data[i].co; q.x = math.copysign(a + (edge + (a - edge) * .08 - a) * t, q.x); k.data[i].co = back @ q
         face.data.vertices[i].co = keys[0].data[i].co
-    print("EARS laid back, %d corners" % n)
+    # where the ear begins the half width still jumped out, a step low on the jaw by both ears: from a quarter of the way up to the eyes it widens by no more than .85 per metre of height, and every corner near the edge goes in with it
+    ids = sorted(skin); E = np.array(sorted({e for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name for e in p.edge_keys})); most = 0
+    for turn in range(3):          # once did not take it all: every pass looks at the mesh as it then is
+        t = np.linspace(0, 1, 20)[:, None, None]; A, B = (np.array([m @ keys[0].data[int(i)].co for i in E[:, k]]) for k in (0, 1)); S = (A * (1 - t) + B * t).reshape(-1, 3)
+        d = .001; Z = np.arange(low, eye + d, d); W = np.array([np.abs(S[np.abs(S[:, 2] - z) < d, 0]).max() if (np.abs(S[:, 2] - z) < d).any() else 0 for z in Z]); want = W.copy()
+        for j in range(1, len(Z)):
+            if Z[j] - low > .25 * (eye - low): want[j] = min(W[j], want[j - 1] + .85 * d)
+        for _ in range(12): want[1:-1] = np.where(Z[1:-1] - low > .25 * (eye - low), (want[:-2] + 2 * want[1:-1] + want[2:]) / 4, want[1:-1])
+        for i in ids:
+            q = m @ keys[0].data[i].co; wide = float(np.interp(q.z, Z, W)); off = float(np.interp(q.z, Z, W - want)) * float(np.clip((abs(q.x) - wide + .02) / .02, 0, 1))
+            if abs(off) < 1e-6 or q.z > eye: continue
+            for k in keys: q = m @ k.data[i].co; q.x -= math.copysign(off, q.x); k.data[i].co = back @ q
+            face.data.vertices[i].co = keys[0].data[i].co
+        most = max(most, (W - want).max())
+    print("EARS laid back, %d corners, the step taken in by up to %.4f" % (n, most))
 def thickness(*more):
     """For the Motion lead: how far the surface of the fight body lies from the line of a bone, middle/widest, in metres."""
     names = [g.name for g in simple.vertex_groups]; most = {}
