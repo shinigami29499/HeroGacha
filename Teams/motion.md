@@ -2,6 +2,15 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## A run that differs from hero to hero (30 December 2026, branch `claude/motion-runs-136`)
+
+- **Held by:** Claude Motion lead, from `claude/motion-lively-3` `19a86a68`. Status: delivered, waits for a release.
+- **What:** `Character.cs`: every hero but Celestia (her own walk already differs) has her own stride (`Strides`: length of a double step, height of the lifted foot, width of the feet; `Runner.Tread`), lean, height, arms and weapon carry. Lin charges low on wide feet; Lielle upright, long leaps, free arm high behind; Severine low and level, small steps, katana up beside her head; Isveig bent far in, wide stamps, axes out on both sides; Nashira leans back, slow floating steps, arms spread; Eva head first, blades swept back; Mor low, bow held flat before her. Speeds, reach and timing are unchanged.
+- **Check limits widened** (`RunCheck.cs`): chest up to 28 degrees ahead (Lin 20), down to 8 back, hips from .97 legs.
+- **Pictures and film:** `D:/AnimeArt/HeroGacha/work/motion/runs-2026-12-30/` (simulator with the real bodies and the recorded run; `draw ... leads`).
+- **Checked:** game and editor code compile; `blade`, `katana`, `axes`, `spirit`, `staff`, `skirt ... run`, `coat ... run` no worse than `19a86a68`. `posture 0 4` and `straight` crash on both, not looked into.
+- **Not checked:** Unity, the phone, a whole fight, `RunCheck` (it runs only in Unity), the walk by picture.
+
 ## Each hero's basic attacks, own wind-up and follow-through (30 December 2026, branch `claude/motion-lively-3`)
 
 - **Held by:** Claude Motion lead 4, worktree `.claude/worktrees/motion-lively-3` (from `claude/motion-lively-2`, `bf1014e1` joined), under the coordinator `orca eacae95c-6600-42bb-b00d-581118090b53`. Status: delivered.
