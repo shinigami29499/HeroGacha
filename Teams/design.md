@@ -4,6 +4,8 @@
 
 **Lielle's new card is in (30 December 2026)**, cut like Lin's (`make_card.py` beside the owner's files), on a plain blue ground. Her painted skill squares stay. The two owner cards are now the bar. Not seen in Unity. **Next:** grade Lielle's model against `card.webp` and `sheet.webp` when the Model lead reports.
 
+**Lin's newer card is in (31 December 2026)**, the same drawing with softer shading, at the same place on her crimson ground (`make_card.py` and `make_faces.py` in `work/lin-owner-2026-12-31/`). The corner star is cut away; skill squares stay. Every face mood is one crop of the card until the moods are painted. `stand.png` is unchanged.
+
 **Lielle's newest card (`card-3.webp`) is in (31 December 2026)**, the owner's new art style, put in like Celestia's (`make_card.py` and `make_faces.py` in `work/lielle-owner-2026-12-31/`), on her blue ground. The corner star is cut away; skill squares stay. Every face mood is the same closed-eye smile until the moods are painted. `Cards/lielle/stand.png` (story scenes, hero page) still shows the old painting: the new drawing ends at the thighs. **Next:** paint her moods and a standing figure to match.
 
 **Celestia's new card is in (31 December 2026)**, cut like Lin's (`make_card.py` beside the owner's files), on a plain warm gold ground, head on the same mark. The star in the corner is cut away. Her skill squares stay. The old `Cards/celeste/still.png` (first picture of the removed loop) is gone and the card page shows `portrait` for her too. Her face pictures (`Cards/celeste/face-*.png`, `faces.png`) are one crop of the new card (`make_faces.py`), so every mood shows the same calm smile. **Next:** paint her glad and worried faces to match.
