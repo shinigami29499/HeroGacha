@@ -12,8 +12,8 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 | Job | Where it stands |
 | --- | --- |
-| Normal attacks (owner: "Rewrk 1 passive of all hero. Make it a normal attack desc which add some effect") | Effects done on `claude/fight-attack-passive` (`d830640e`, simulator only). Chapter strengths being retuned in the coordinator's chat (`Logs/balance/tune.py` in that worktree); a Fight lead takes the values over, then release. Texts: UI writer lead, from `Design/ATTACKS.md` |
-| Weapons (owner, 30 December: "Fix some model with sword. Rapier, weapon is attack by their hand instead of using the wepon") and "Dueling weapon posture is very bad" | Motion lead |
+| Normal attacks (owner: "Rewrk 1 passive of all hero. Make it a normal attack desc which add some effect") | Effects done on `claude/fight-attack-passive` (`d830640e`, simulator only). Chapter strengths being retuned in the coordinator's chat (`Logs/balance/tune.py` in that worktree); a Fight lead takes the values over, then release. Texts: UI writer lead (`orca 27aacc1a-d242-496a-86f4-736e1a009c01`, `claude/words-attack`), from `Design/ATTACKS.md` |
+| Weapons (owner, 30 December: "Fix some model with sword. Rapier, weapon is attack by their hand instead of using the wepon") and "Dueling weapon posture is very bad" | Motion lead `orca c887e0b5-bc56-4ba3-b6c7-2128ac1c0717`, `claude/motion-weapons` |
 | Liveliness (owner, 30 December: "Some char motion is too simple. Lack of liviness. Please treat this as triple a or fighting gsme like tekken expect but diff view") | Motion lead, after the weapons |
 | Lin's sleeve and coat flaps, the bigger wolf (owner: "The woft model look slim and weak") | Model lead done, `claude/lin-sleeve`, not seen in Unity; waits for the release |
 
