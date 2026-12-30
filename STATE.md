@@ -4,6 +4,8 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 ## For 1.39
 
+- **Lin card** (owner, 31 December: "new lin art"): `D:/AnimeArt/HeroGacha/work/lin-owner-2026-12-31/card.webp`, with the Design lead.
+- **Tansy and Suyin (the assassin):** `claude/fight-tansy` `36b8dffc` holds both and the story texts; not seen in Unity, stand-in bodies.
 - **Lielle card:** the newest is `card-3.webp` (same folder; detailed lily rapier guard).
 - **Reinhart model:** `claude/model-reinhart` `cf6811e0`, 6.5/6.5, stills only. **Story:** `claude/story-tansy` `d4b65b97`, the healer is Tansy.
 - **New healer replaces Celestia** (owner, 31 December): `Teams/confirmed/new-healer.md`. Celestia's new model is not used. The owner: she takes Celestia's part in the story too (Story lead).
