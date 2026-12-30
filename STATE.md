@@ -2,6 +2,12 @@
 
 Written by the main session only (the coordinator). Last change: 30 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
+## For 1.39
+
+- **Lielle's new card** (Design; owner, 31 December: "change lielle art style"): `D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-31/card.webp`.
+- **Remove the elemental system** (Fight; owner, 31 December).
+- **Celestia's new model:** `claude/model-celestia` `e4589b04`, lead's grade 7 and 6.5.
+
 ## Next release (1.38; 1.37 build 43 is out, its leads are archived)
 
 - **Celestia card:** ready, `claude/design-celestia-138` `b223aae6`. Her glad and worried faces still show the calm smile; Story checks "golden child" and "golden banner" against her new look.

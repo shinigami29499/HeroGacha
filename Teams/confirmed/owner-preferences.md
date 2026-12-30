@@ -59,6 +59,7 @@ Claude kept these in its own memory, which no other tool can read. Every coordin
 
 ## Balance
 
+- **No elements.** The elemental system is removed (owner, 31 December 2026: "remove elemental system").
 - **No retuning of chapter strengths** unless the owner asks (owner, 31 December 2026: "do not retune").
 - **Upgrading heroes is free** for now (owner, 31 December 2026: "unlock upgrade hero for free"), as one switch in the code.
 
