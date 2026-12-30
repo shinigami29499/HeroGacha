@@ -1,5 +1,12 @@
 # Model team
 
+## 31 December 2026: Lielle after the newer sheet. Branch `claude/model-lielle-sheet2`. Read this first for Lielle.
+
+- **Done** (`sheet-2.webp`, `card-2.webp`): skirt in three short ruffled layers, level all round, with small lace diamonds; white strap shoes instead of boots; hair to the sash with stronger waves; large blue bow in the middle of the back; rapier with a wound grip, pointed pommel, long quillons, three-bar knuckle bow and the lily at the guard. **431 bones**. Picture: `Design/models/lielle-sheet-41.jpg`.
+- **Own grade:** likeness 7.5/10, quality 6.5/10. Not graded by Design. Short of the sheet: hair is flat and evenly striped, the fringe ends in points, the eyes are a stronger blue, the lace on stockings and hems is only hinted, small notches at both cheeks.
+- **Checked:** simulator `skirt` 16 of 16 ok; `blade` 2 of 52 wrong (Parting Smile ends past the enemy, which comes from the move code, not the model).
+- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/lielle-s2/build.sh new`, then `cmp.py new`, `heads.py new`, `sim.sh new` there; copy `new/out/*` to `Assets/Lielle/`.
+
 ## 31 December 2026: Lin's hair, braid and coat. Branch `claude/model-lielle-sheet`. Read this first for Lin.
 
 - **Done:** wider, thicker locks and six broad locks behind the neck and ears; one spike less on the forehead; the braid has a solid core and fuller lobes; the coat's front cut again, and her legs no longer come through it (simulator `coat` all ok, deepest 2.0 cm against a limit of 2.05). 414 bones. Picture: `Design/models/lin-sheet-32.jpg`.
