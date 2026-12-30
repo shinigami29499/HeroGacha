@@ -14,6 +14,8 @@ public static class Dlss
     public static bool On => Offered && Chosen > 0;
 
 #if ENABLE_UPSCALER_FRAMEWORK && ENABLE_NVIDIA && UNITY_STANDALONE_WIN
+    /// <summary>The parts for DLSS are in this build, whether the card can do it or not.</summary>
+    public const bool Built = true;
     static bool? can;
     public static bool Offered => can ??= NVUnityPlugin.IsLoaded() && SystemInfo.graphicsDeviceVendor.ToLowerInvariant().Contains("nvidia") && GraphicsDevice.CreateGraphicsDevice() is { } card && card.IsFeatureAvailable(GraphicsDeviceFeature.DLSS);
 
@@ -31,6 +33,7 @@ public static class Dlss
         own.upscalerName = DLSSIUpscaler.upscalerName; own.renderScale = 1; own.msaaSampleCount = 1;
     }
 #else
+    public const bool Built = false;
     public static bool Offered => false;
     public static void Prepare(UniversalRenderPipelineAsset own) { }
     public static void Set(UniversalRenderPipelineAsset own, UniversalRenderPipelineAsset given) { }

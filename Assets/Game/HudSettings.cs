@@ -35,9 +35,10 @@ public partial class Hud
         if (WindowShape.Offered)
         {
             Group();
-            Choice("windowmode", Said("set.window"), () => Said("set.window.line." + WindowShape.Mode), Each(WindowShape.Modes), i => Said("set.window." + i), () => WindowShape.Mode, WindowShape.ChooseMode);
-            var sizes = WindowShape.Sizes(); if (sizes.Count > 0) Choice("resolution", Said("set.resolution"), () => $"{WindowShape.Size.x} × {WindowShape.Size.y}", Each(sizes.Count), i => sizes[i].y + "p", () => sizes.IndexOf(WindowShape.Size), i => WindowShape.Choose(WindowShape.Mode, sizes[i]));
+            Choice("windowmode", Said("set.window"), () => "", Each(WindowShape.Modes), i => Said("set.window." + i), () => WindowShape.Mode, WindowShape.ChooseMode);
+            var sizes = WindowShape.Sizes(); if (sizes.Count > 0) Choice("resolution", Said("set.resolution"), () => $"{WindowShape.Size.x} × {WindowShape.Size.y}", Each(sizes.Count), i => $"{sizes[i].x} × {sizes[i].y}", () => sizes.IndexOf(WindowShape.Size), i => WindowShape.Choose(WindowShape.Mode, sizes[i]));
             if (Dlss.Offered) Choice("dlss", Said("set.dlss"), () => Said("set.dlss.line." + Dlss.Chosen), Each(Dlss.Count), i => Said("set.dlss." + i), () => Dlss.Chosen, i => Dlss.Chosen = i);
+            else if (Dlss.Built) { Line(Said("set.dlss"), out _, out var why, true); why.text = Said("set.dlss.none"); }
         }
         settingsShow();
 
