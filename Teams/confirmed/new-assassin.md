@@ -11,8 +11,8 @@ Sent with a card drawing and a four-view sheet with her sword. They are the desi
 - Class: **Assassin**, the class that exists (Lielle). Not a new class.
 - Look as drawn: woven cone hat with ribbons, black hair in a bun, white robe over dark trousers, wrapped forearms, gourds at the belt, a straight sword with its scabbard. She is an adult.
 - Name and story: the Story lead's to form, checked against `Design/story/OWNER.md`.
-- Model: hero models come from the owner unless they say otherwise; asked on 31 December whether the team builds her from the sheet.
+- Model: **the owner sends it** (31 December, "I'll send it"). The team fits, paints, rigs and animates it, 400 to 500 bones; no model work until it arrives.
 
 ## Who makes what (after Reinhart)
 
-Story (name, who she is), Fight (kit inside the Assassin class), Design (card in the game, skill pictures), Model (waits for the answer above), then Motion, VFX, UI writer.
+Story (name, who she is), Fight (kit inside the Assassin class), Design (card in the game, skill pictures), Model (fits the owner's model when it arrives), then Motion, VFX, UI writer.
