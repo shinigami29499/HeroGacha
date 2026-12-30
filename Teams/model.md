@@ -1,5 +1,14 @@
 # Model team
 
+## 31 December 2026: Reinhart, the new Knight. Branch `claude/model-reinhart` (from `main`). Read this first for Reinhart.
+
+- **Done:** `Tools/make_reinhart.py`, `reinhart_parts.py`, `paint_reinhart.py`, `Assets/Reinhart/`: a man's body on the common face and hands (wider shoulders, straighter trunk, longer jaw, plain lids, thick brows, amber eyes), short red hair, steel plate, cream and red coat, long sword in the right fist, round shield in the left. **421 bones**, 36,000 triangles in the fight. Picture: `Design/models/reinhart-sheet.jpg`.
+- **Own grade:** likeness 6.5/10, quality 6.5/10. Not graded by Design. Short of the sheet: the hair is separate pointed tufts with a flatter top and a higher forehead than drawn; the breastplate and greaves are smooth, without the drawn lines and straps; the neck looks long and its back is darker; the face is rounder and younger than on the card.
+- **Seen in Unity:** built without an error, stills only (four views, fight camera, face). No kit, so no fight: cloth, hair and swinging straps have not been seen in motion, nor the legs against the coat. Phone cost not measured.
+- **Unity:** menu `Game / Build Reinhart` (`Setup.Reinhart`); the full build does not include him until he has a kit.
+- **For Fight and Motion:** right hand bone `Sword`, left `Shield`; coat `Cloth_Skirt_0..17_0..4`; belt ends `Strap_{R,L,B}_0..3`; `Pouch_{R,L,B}`. The shield's face points to the back of his left hand, so it needs a guard pose that turns it to the foe.
+- **Build:** `python -I .claude/scripts/heavy.py "model lead" -- sh D:/AnimeArt/HeroGacha/work/reinhart/build.sh new`, `cmp.py new`; copy `new/out/*` to `Assets/Reinhart/`. Unity pictures: copy `ReinhartShot.cs` from that folder into `Assets/Editor/`, run `unity.sh`, take it out again.
+
 ## 31 December 2026: Lin's hair, braid and coat. Branch `claude/model-lielle-sheet`. Read this first for Lin.
 
 - **Done:** wider, thicker locks and six broad locks behind the neck and ears; one spike less on the forehead; the braid has a solid core and fuller lobes; the coat's front cut again, and her legs no longer come through it (simulator `coat` all ok, deepest 2.0 cm against a limit of 2.05). 414 bones. Picture: `Design/models/lin-sheet-32.jpg`.

@@ -65,7 +65,7 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set); Common(); Unquiet(); if (Directory.Exists("Assets/Tansy")) Healer(); if (Directory.Exists("Assets/Suyin")) Wanderer(); AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.FrostBody) Frost(); else AssetDatabase.DeleteAsset(Out + "/Resources/Isveig.prefab"); if (Hero.NightBody) Night(); else AssetDatabase.DeleteAsset(Out + "/Resources/Nashira.prefab"); if (Hero.KnightBody) Knight(); else AssetDatabase.DeleteAsset(Out + "/Resources/Severine.prefab"); if (Hero.OwnBodies) { Sisters(); TrueForms(); } else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
+        Scene(hero, controller, set); Common(); Unquiet(); if (Directory.Exists("Assets/Tansy")) Healer(); if (Directory.Exists("Assets/Suyin")) Wanderer(); if (Directory.Exists("Assets/Reinhart")) Reinhart(); AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.FrostBody) Frost(); else AssetDatabase.DeleteAsset(Out + "/Resources/Isveig.prefab"); if (Hero.NightBody) Night(); else AssetDatabase.DeleteAsset(Out + "/Resources/Nashira.prefab"); if (Hero.KnightBody) Knight(); else AssetDatabase.DeleteAsset(Out + "/Resources/Severine.prefab"); if (Hero.OwnBodies) { Sisters(); TrueForms(); } else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
     }
 
@@ -88,6 +88,9 @@ public static class Setup
     /// <summary>The body of Nashira from Assets/Nashira (Tools/make_nashira.py); the rest as for Tansy.</summary>
     [MenuItem("Game/Build Nashira")]
     public static void Night() => Heroine("Assets/Nashira", "Nashira");
+
+    [MenuItem("Game/Build Reinhart")]
+    public static void Reinhart() => Heroine("Assets/Reinhart", "Reinhart");
 
     /// <summary>The body of Severine from Assets/Severine (Tools/make_severine.py), with the katana in her hand; the rest as for Tansy.</summary>
     [MenuItem("Game/Build Severine")]
