@@ -64,7 +64,7 @@ public partial class Hud
         // What lies over the home screen and the fight, and states the list above does not reach. Without the hole only.
         IEnumerator More()
         {
-            Open("home"); yield return Calm(); touch("homehero"); yield return One("home-line", false); one.Unsay(); touch("homeswap"); yield return One("home-board", false); one.Uncover(); touch("homehide"); yield return One("home-hidden", false); one.Uncover();
+            Open("home"); yield return Calm(); touch("homeswap"); yield return One("home-board", false); touch("homepick" + Progress.HomeHero); yield return One("home-line", false); one.Unsay(); touch("homehide"); yield return One("home-hidden", false); one.Uncover();
             one.outcome = (0, false, new List<Reward>()); Open("result"); yield return One("result-lost"); one.outcome = null;
             for (int c = one.Chapters.Count - 1; c > 0; c--) if (one.Chapters[c].world != one.Chapters[0].world) { ChapterBring(c); yield return One("chapters-world"); break; }
             Open(""); yield return Calm(); float speed = Fx.Speed; bool auto = Hero.Auto; SetAuto(true); Fx.Speed = 3; yield return One("fight-x3", false); SetAuto(false); Fx.Speed = 1; Fx.Speed = speed; SetAuto(auto);
@@ -73,7 +73,7 @@ public partial class Hud
         {
             Hole = hole ? new Rect(Screen.width * .045f, Screen.height * .025f, Screen.width * .955f, Screen.height * .975f) : null; Fitted(one.fight); one.homeBuilt = default; one.built = default; one.framed = default; one.settingsBuilt = null; one.Forget("legend", ref one.legend); one.helpBuilt = default; one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); one.tales.Clear();
             foreach (string page in new[] { "title", "home" }) { Open(page); yield return One(page, false); }
-            foreach (string page in new[] { "chapters", "chapter", "ready", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "help", "heroes" }) { if (page == "chapter") one.chosen = 0; Open(page); yield return One(page); if (page != "settings") continue; for (int g = 1; g < 3; g++) { touch("setgroup" + g); yield return One("settings-" + g); } touch("setgroup0"); }
+            foreach (string page in new[] { "chapters", "chapter", "ready", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "help", "heroes" }) { if (page == "chapter") one.chosen = 0; Open(page); yield return One(page); if (page != "settings") continue; for (int g = 1; g < (WindowShape.Offered ? 4 : 3); g++) { touch("setgroup" + g); yield return One("settings-" + g); } touch("setgroup0"); }
             foreach (var job in Heroes) { one.inStory = false; Turn(job); yield return One("hero-" + Kit.Of(job).hero); if (hole) continue; one.inStory = true; Open("hero"); yield return One("hero-" + Kit.Of(job).hero + "-story"); one.inStory = false; }
             Turn(Heroes[0]); yield return Calm(); touch("heroskill1"); yield return One("hero-note"); Open("skill"); yield return One("skill"); Open("raise"); yield return One("raise"); ShowCard("Lin", "lin"); yield return One("card");
             Open("recruit"); one.NoteOver("chances"); yield return One("recruit-chances"); one.NoteOver("past"); yield return One("recruit-past"); one.NoteOver("");

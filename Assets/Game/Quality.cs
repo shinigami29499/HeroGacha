@@ -67,6 +67,8 @@ public static class Quality
     public static int Held { get; private set; } = -1;
     public static void Hold(int level) { Held = level; Apply(); }
 
+    /// <summary>How the camera smooths edges. DLSS does that itself.</summary>
+    public static AntialiasingMode Edges => Dlss.On ? AntialiasingMode.None : Now.edges;
     /// <summary>What the level that is shown holds.</summary>
     public static Rung Now => all[shown < 0 ? Level : shown];
 
@@ -89,11 +91,11 @@ public static class Quality
     {
         shown = Level; var r = all[shown];
         // The game changes a copy: the asset itself belongs to the project.
-        if (!own) { given = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (!given) return; own = UnityEngine.Object.Instantiate(given); own.name = given.name + " (own)"; own.hideFlags = HideFlags.DontSave; QualitySettings.renderPipeline = own; }
-        own.renderScale = r.size > 1 ? Mathf.Clamp(Lines / Mathf.Max(1, Mathf.Min(Screen.width, Screen.height)), 1, r.size) : r.size; own.msaaSampleCount = r.samples; if (r.Real) own.mainLightShadowmapResolution = r.shadow; own.shadowDistance = Far;
+        if (!own) { given = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (!given) return; own = UnityEngine.Object.Instantiate(given); own.name = given.name + " (own)"; own.hideFlags = HideFlags.DontSave; Dlss.Prepare(own); QualitySettings.renderPipeline = own; }
+        own.renderScale = r.size > 1 ? Mathf.Clamp(Lines / Mathf.Max(1, Mathf.Min(Screen.width, Screen.height)), 1, r.size) : r.size; own.msaaSampleCount = r.samples; if (r.Real) own.mainLightShadowmapResolution = r.shadow; own.shadowDistance = Far; Dlss.Set(own, given);
         Shader.SetGlobalVector(Real, new Vector4(r.Real ? 1 : 0, r.taps, r.relief ? 1 : 0, Far));
 
-        if (Camera.main is { } cam) { var eye = cam.GetUniversalAdditionalCameraData(); if (eye.antialiasing != AntialiasingMode.None) eye.antialiasing = r.edges; eye.SetRenderer(r.corners && own.rendererDataList.Length > 1 ? 1 : 0); }          // None: a page covers the fight, see HudRest
+        if (Camera.main is { } cam) { var eye = cam.GetUniversalAdditionalCameraData(); if (cam.cullingMask != 0) eye.antialiasing = Edges; eye.SetRenderer(r.corners && own.rendererDataList.Length > 1 ? 1 : 0); }          // nothing drawn: a page covers the fight, see HudRest
         var volume = UnityEngine.Object.FindAnyObjectByType<Volume>();
         if (volume && volume.profile.TryGet(out Bloom glow)) { glow.maxIterations.Override(r.bloom); glow.highQualityFiltering.Override(r.fine); glow.downscale.Override(shown == 0 ? BloomDownscaleMode.Quarter : BloomDownscaleMode.Half); }
         if (GameObject.Find("Stage") is { } stage) foreach (var part in stage.GetComponentsInChildren<MeshRenderer>(true)) if (part.sharedMaterial && part.sharedMaterial.shader.name == "Game/Stone") part.shadowCastingMode = r.Real ? ShadowCastingMode.On : ShadowCastingMode.Off;

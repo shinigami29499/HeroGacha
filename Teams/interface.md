@@ -591,3 +591,46 @@ Open:
 6. `Teams/confirmed/ui-czn.md`: A1 (home hero) is built; the rest of A and most of B are not. Several need words from a writer.
 7. The project copy `E:/Project/HeroGacha-UI` is finished with and may be removed.
 8. Playground tab overlap (handover above, point 1): not looked at again.
+
+## 30 December 2026: three faults shipped in 1.35
+
+- Home button of the light pages: its touch place no longer shrinks with the board on narrow glass (was 127, needs 132).
+- Fades of heroes, news and help over the pause menu: their own curve (`SeenOnDark`), fitted to the logged brightness of every picture; by that fit at most 7.6 of 255, where 8 is allowed.
+- Class bar on Heroes: each chip as wide as its word needs, so "Assassin" and "Twinsoul" stay inside.
+- Compiles outside Unity; not run in Unity. To run: `touch.sh "pages"` and `touch.sh "buttons and menus"`, and look for `skillhome`, `soft,` and the class bar.
+
+## 30 December 2026: the Windows window and DLSS (ships after 1.36)
+
+Owner: "allow .exe game to snap to window. allow change resolution. full screen window, borderless mod", then "add dlss for window".
+
+- Settings has a fourth group, on Windows only: display mode (window, borderless, full screen), resolution (720p to the screen's own), DLSS (off, quality, balanced, performance; only where the card can). Kept in PlayerPrefs `window mode`, `window wide`, `window high`, `dlss`. A resized window builds its pages anew (`HudWindow.cs`).
+- DLSS: `Dlss.cs`, module `com.unity.modules.nvidia`, a motion pass in `Toon.shader`. While it is on there is no MSAA or SMAA and the level's render scale does not apply.
+- Seen in a throwaway Windows player on the RTX 3070 (Direct3D 12): DLSS off, quality and performance at High and Ultra, the three modes, 720p, a 960 x 1040 window. Pictures: `D:/AnimeArt/HeroGacha/work/ui/window-dlss-2026-12-30/`. No clear smearing in single pictures; motion was not watched as film, and speed was not measured.
+- Not tried: dragging to an edge and Win + arrows by hand, a PC without an NVIDIA card, a phone build with these changes. Full screen may look the same as borderless on Direct3D 12.
+
+For the Release lead:
+- Run `Setup.Upscaling` once on the main folder (`-executeMethod Setup.Upscaling`) and commit the line it writes into `ProjectSettings.asset` (`Standalone: ENABLE_UPSCALER_FRAMEWORK`). Without it DLSS is left out and its row does not show.
+- `Release.cs` now sets `resizableWindow` for the Windows build.
+- With that symbol the Windows game upscales with "Bilinear" where it had "Auto".
+- Read the DLSS entry at the end of `ASSETS.md`: credits, notice to NVIDIA and player terms are open. Notice to NVIDIA is a message to people, so it is the owner's.
+
+For the UI writer (keys in `screens.txt`; until then the keys themselves show):
+- `set.group.3` (name of the tab for the window)
+- `set.window`, `set.window.0` to `.2` (window, borderless, full screen), `set.window.line.0` to `.2`
+- `set.resolution`
+- `set.dlss`, `set.dlss.0` to `.3` (off, quality, balanced, performance), `set.dlss.line.0` to `.3`
+- NVIDIA attribution for wherever credits come to stand.
+
+## 30 December 2026: labels in, new back button, two jobs handed over
+
+- The UI writer's labels are in `screens.txt`. The window modes have no sub line, DLSS has no "Ultra performance". A Windows PC without the card shows the DLSS row with `set.dlss.none`. The tab is named "PC" (`set.group.3`).
+- Back button (owner: "change all back button to look like this", `work/ui/back-button-owner-2026-12-30/back.png`): dark plate, white outlined triangle, in the one piece `BackOn`. The owner's word is newer than the arrow with a shaft in WORKING.md, "The interface".
+- Seen in a throwaway Windows player at 1280 x 720: settings and heroes. The other pages use the same piece and were not looked at one by one.
+
+**Main menu and mail, built (30 December, Interface lead, branch `claude/interface-menu-mail`).**
+- Menu (`HudHome.cs`): `Menu/menu-bg`, six ways at the right (Story chosen), signs at the top (shop, world story, news, mail, help, settings), face and name top left (tap: change hero, the hero says a line), banner to the chapters. The standing hero and the two large banners are gone. Nothing on the menu is locked in the game, so no lock is drawn.
+- Mail (`HudTasks.cs`, `Progress.cs`): the daily gift is a letter, one a day, kept 7 days (`Amounts.GiftStays`); claim all; delete removes claimed letters only. The shop sells only; an old save that claimed today's gift gets none for that day.
+- Words: UI writer (`b42e2244`). A patch line is still owed by the writer.
+- Shade and outline (Settings, Display; `Saved.Shade`, `_Soften` in `Toon.shader`): 100, 75, 50, 25 %, PC and phone.
+- Checked in batch mode: simulator `progress` all ok; `pages` 85 of 85 at 2000x923 and 1920x1080; "buttons and menus" had two WRONG: menu places touching (fixed, that part not run again) and the help book entry "Attack and defense stacks" 6 too high (not this batch). Not tried on a phone or in a Windows build. Pictures: `D:/AnimeArt/HeroGacha/work/ui/menu-mail-shade-2026-12-30/`.
+- The Design lead's art is in `Assets/UI/Resources/Menu/` (signs with alpha on). `icon-gift` is not used.
