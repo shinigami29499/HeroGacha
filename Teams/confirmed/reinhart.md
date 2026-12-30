@@ -6,6 +6,8 @@
 
 Sent with a card drawing and a sheet (front, both sides, back, sword and round shield). They are the design and are not repainted: `D:/AnimeArt/HeroGacha/work/reinhart-owner-2026-12-31/card.webp` and `sheet.webp`.
 
+**New art, same day** (owner, 31 December: "update reinhart art + model"): `card-2.webp` and `sheet-2.webp` in the same folder, a cleaner, plainer drawing. **They replace the first pair**, which stays only for reference. Card and model follow the new one.
+
 ## Decisions (coordinator)
 
 - Class: **Knight**, the tank class that exists (first Knight: Severine). Not a new class.

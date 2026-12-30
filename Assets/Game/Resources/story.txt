@@ -11,13 +11,13 @@ She was born too soon and was frail, and much loved. She went into her burning h
 A stranger saved her from a cult, taught her to fight, and one day did not come back. A hundred years on she has not aged, and she still looks for him.
 ## Heart
 She walks alone and tries to be hard as stone, yet her heart is as gentle as a warm sun. She stops every fight she can, and she has never taken a life.
-# Celestia
+# Tansy
 ## Past
-The spirit of the first dawn came into the world as a golden child. When she was small, a woman with fire in her hands saved her village.
+Her mother dried herbs, and whatever the child planted took root. A woman with fire in her hands saved her village, and left before her arm was tied up.
 ## Path
-She took that woman for the goddess returned. High priestess now, she carries the golden banner from village to village, to bless them and give hope.
+So she learned to heal, to finish what she began. Now she carries the Council's banner from village to village, and looks at every stranger's arms.
 ## Heart
-Soft, innocent and full of hope, she believes in the goddess of creation with a faith that no night has ever put out.
+Soft, trusting and full of hope, she will sit up all night with anybody. She sings when she is frightened, and she never gives up on a patient.
 # Lielle
 ## Past
 She is the first kindness, born once more, and the palace made an assassin of her. Great names have fallen by her hand, and not one has led back to her.
@@ -67,3 +67,17 @@ She was a captain of the night guard in Orisande. One black night she struck bef
 She left the guard and took to the roads. She has not struck first since. She lets the blow come, turns it on her blade, and only then answers.
 ## Heart
 Grave, exact and very polite, she stands where the blow will fall. His charm hangs from her hilt and rings whenever she moves to draw.
+# Reinhart
+## Past
+A cooper's son, he held the door with a barrel lid the night the Gloam came. He was too small. A neighbour stood in front of him, and was lost.
+## Path
+He made a round shield of oak and iron and learned the sword. Now he walks the roads, and stands in front of whoever has nobody else to do it.
+## Heart
+Quiet, stubborn and very bad at being thanked, he counts the others first, then counts them again, and himself not at all.
+# Suyin
+## Past
+She was the quiet child of a roadside wine house, where she learned which guests never take off their swords, and what people say at the third cup.
+## Path
+She is paid to reach men whom no law reaches. Before the work she pours them a cup and listens. Some she leaves alive, and she keeps no money for those.
+## Heart
+Dry, unhurried and seemingly half asleep, she misses nothing. One of her gourds stays full, for someone she has not met a second time.

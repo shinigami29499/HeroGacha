@@ -2,13 +2,22 @@
 
 Written by the main session only (the coordinator). Last change: 30 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
+## For 1.39
+
+- **New healer replaces Celestia** (owner, 31 December): `Teams/confirmed/new-healer.md`. Celestia's new model is not used. The owner: she takes Celestia's part in the story too (Story lead).
+- **The assassin:** Fight `local_f93a92bb-bd1a-4042-aa51-c2cd9a727bcc`, Model `local_ed0e0ba6-a4a5-46cf-a82e-9770d76d11c9`.
+- **Reinhart:** playable, `claude/fight-reinhart` `8e275f92` (on `fight-no-elements`), stand-in body, not seen in Unity. Drafts for UI writer and Story in `Teams/fight.md`.
+- **Lielle, newer art again** (owner, 31 December: "lielle model and art update"): `D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-31/card-2.webp` and `sheet-2.webp` replace the earlier card and sheet; the model follows `sheet-2`.
+- **Lielle's new card** (Design; owner, 31 December: "change lielle art style"): `D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-31/card.webp`.
+- **Elements removed:** `claude/fight-no-elements` `67c166e5`, not seen in Unity (hero page, hero list and pre-fight page need a look). Before release, UI writer: Deep Study text (draft "+5% damage."), a patch line, element words out of `Design/WORDS.md`. Release: `START.md` still says "role and element on every hero".
+
 ## Next release (1.38; 1.37 build 43 is out, its leads are archived)
 
 - **Celestia card:** ready, `claude/design-celestia-138` `b223aae6`. Her glad and worried faces still show the calm smile; Story checks "golden child" and "golden banner" against her new look.
 - **New hero Reinhart, a Knight** (after 1.38): `Teams/confirmed/reinhart.md`.
 - **New hero, an Assassin** (after Reinhart): `Teams/confirmed/new-assassin.md`.
 - **Celestia's new model** (Model, after Lielle): `sheet.webp` in the same folder, staff included, 400 to 500 bones.
-- **1.38 is being released** (31 December): Release `local_cd5be711-4dd3-468c-920f-a2e3f2b38156`, UI writer `local_c55f4d31-e59b-4b00-bc80-6d4fada0d586`. When it is out: `WORKING.md`, "After a release".
+- **1.38 is out** and `origin/main` holds it (`a4e1e1e1`). Its leads are archived.
 - **Free upgrades, no retune** (Fight lead 138; owner, 31 December): levels and stars cost nothing; chapter strengths stay as they are.
 - **Lielle and Lin models:** both go into 1.38, `claude/model-lielle-sheet` (`65783157` 431 bones, `a5a1787d` 414 bones). Lin's hair is still separate locks: a later polish. After joining Lin's new moves, run `coat` again. Phone cost untested.
 - **Lin's captured kicks and punches** (Motion): `claude/motion-capture` `360e98af`, ready to join. Not checked: a whole fight, a phone.
