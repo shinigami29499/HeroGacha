@@ -12,19 +12,13 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 | At work | Where it stands |
 | --- | --- |
-| Interface lead | READY `claude/interface-lead-pro` `e60cbf29` (class words fit; the chapters exception was a check fault, mended). Stopped. Ships with the next release, gathered with Motion, Fight and skill art |
-| Motion lead | READY and stopped, `claude/motion-lielle` `8f047d16` (holds Lin's cloth and the Model branch; Lielle's moves fit, the angel's wings beat; not seen in Unity) |
-| Skill art worker (the coordinator's) | READY `claude/skill-art` `d9c8ea69` (12 squares and the class passive; not seen in Unity; Clean Cut is the weakest). Four Flow pictures lie unsaved in "Hero Gacha - cards": Orca's browser stopped loading. Ships with the next release |
-| Fight lead | READY `claude/fight-story-plain` `882f3aa2`: no choice between rounds (the mode is gone), tanks keep a target, no enemy from behind, plain story fights, warnings only for named bosses. Not seen in Unity |
-| Release lead | Started 30 December (`orca 56284858-3bee-4679-8d33-ce39973806d3`): 1.34 with APK and Windows zip from all the READY branches |
-| Model lead | READY and stopped, `claude/model-twins-lielle` `75df99de`: angel, wolf, new Lielle (not seen in Unity; Lielle waits for Motion's check). Eva and Mor wait for the owner's art |
-| Soldiers lead | READY `claude/soldiers-resize` `bb664052` (holds Fight's `893194b4`; not seen in Unity: needs `.meta` for `silverbow` and `goldcaster`, Game > Build the Unquiet, stances beside a hero). Ships after Fight |
+| None | 1.34 took in every READY branch (Interface, Motion with Model, Soldiers, Fight, skill art, UI writer). Those leads are done |
 
-**Out:** 1.30 (build 36), `main`, APK and Windows zip on the Drive. Not tried on a phone or on Windows. The download server stays on.
+**Out:** 1.34 (build 40), `origin/main` `2463e2b2`, APK and Windows zip on the Drive (`HeroGacha/Latest`). Three release checks passed. Not tried: a phone, the Windows self-update, story chapters other than 4 and 8. A new save at level 1 with AUTO lost chapters 4 and 8 (a player gets there higher; not compared with 1.33): Fight checks it next time.
 
-## Next (wrap up, 30 December)
+## Next
 
-The owner: "start wraping". Leads are stopped; no new release after 1.33. Their branches are pushed.
+Waiting: the owner tries 1.34. Eva and Mor's base bodies wait for the owner's new art, Celestia for the owner's new card. Open question: are the T-pose sheets still the owner's (none started until answered)?
 
 1. Small things left in 1.33: "Assassin"/"Twinsoul" overrun their cells; placeholder skill icons and draft skill texts for the new heroes; golden soldiers only in the Playground; the app label still says "Afterquiet" (change it only with saves carried over).
 2. Owner tries the newest version on the phone and Windows self-update, listens to the soundtrack, and looks at Isveig, Severine, Nashira and the new soldiers.
