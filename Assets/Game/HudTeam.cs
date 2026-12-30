@@ -24,7 +24,8 @@ public partial class Hud
     /// <summary>A strip of the field. plate lies on the floor.</summary>
     class Lane { public Slab plate; public Text who; public Slab sign; }
     readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Job? fresh_; int awaits; Text advice, when, many_; RectTransform redo, teamAll, ghost;          // fresh_: the hero of the list who is carried over the page; awaits: the column for which a hero of the list is wanted, 0 none
-        const float FieldX = 40, FieldY = 150, GivesH = 160; static float FieldH => PageH - EdgeB - FieldY - GivesH - 150; static float FieldW => Mathf.Round(PageW * .55f) - 40;          // the rest of the width is the list
+        const float FieldX = 40, FieldY = 150, GivesH = 160; static float FieldH => PageH - EdgeB - FieldY - GivesH - 150; static float FieldW => Mathf.Min(Mathf.Round(PageW * .55f) - 40, PageW - 130 - ListLeast);          // the rest of the width is the list
+    const float ListLeast = 1174;          // six classes and the sorting, each as wide as a finger: on glass of 16:9 the field gives way
 
     /// <summary>The field and the lines under it, once for a glass.</summary>
     void Field(RectTransform all)
