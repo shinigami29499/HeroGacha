@@ -1,3 +1,7 @@
+# 46 1.40 2026-12-31
+- Walking looks more natural: arms swing at the sides, and Lin walks upright.
+- Lin's fringe now covers her forehead, and her braid moves as she moves.
+
 # 45 1.39 2026-12-31
 - Tansy, a new healer, takes Celestia's place, and keeps her level and place in your team.
 - Reinhart, a knight, and Suyin, an assassin, are new heroes.
