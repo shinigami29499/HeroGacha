@@ -1,5 +1,12 @@
 # Model team
 
+## 30 December 2026: the dark wolf, bigger (owner: "The woft model look slim and weak"). Branch `claude/lin-sleeve`.
+
+- **Model** (`wolf_shape.py`, `Assets/Wolf/Hero.fbx`): deeper and wider chest, withers, a thick neck, muscle at the shoulders and thighs, thicker legs, larger paws and claws, a broader head and muzzle, a fuller ruff and tail. No joint moved; names, palette and materials are the same. 50,520 triangles (before 44,130).
+- **Size:** drawn 1.2 times in the game (`FormBody.WolfSize`). `Tools/sim/Wolf.cs` now measures bone lengths and top speeds by that size.
+- **Checked:** simulator `wolf` 42 of 42 ok as built and 40 of 40 ok as Mor turns by the real rules. Seen in Blender and the simulator, not in Unity. To look at there: the smoke of the change may not cover the larger body, and the bite against an enemy that stands close.
+- Pictures: `D:/AnimeArt/HeroGacha/work/true-forms/wolf-2026-12-30/wolf-before-after.png` and `wolf-beside-lin.png` (Lin, the old wolf, the new one).
+
 ## 30 December 2026: Lin's "shirt sleeve" (owner: "Lin shirt sleeve is bad"). Branch `claude/lin-sleeve`.
 
 - **Fault:** her top had no armholes. The bare upper arm went straight through the side of the shirt, and in a punch its round end lay on her chest. The rim meant as an armhole was tied to the trunk and hidden inside it.

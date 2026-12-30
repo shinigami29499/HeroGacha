@@ -17,10 +17,12 @@ public class FormBody : MonoBehaviour
     public bool Beast => other && wolf; public WolfBody Wolf => wolf;
 
     /// <summary>To be called while she wakes and stands in her rest pose. Null: her other body is not made yet.</summary>
+    // Owner, 30 December 2026: "The woft model look slim and weak". It is drawn larger than it was built; WolfBody measures its steps and reach by this size.
+    public const float WolfSize = 1.2f;
     public static FormBody Make(Hero hero, System.Action<GameObject> joins)
     {
         bool eva = hero.half == Hero.Half.Eva; var from = Resources.Load<GameObject>(eva ? "Angel" : "Wolf"); if (!from) return null;
-        var model = Instantiate(from, hero.transform); model.transform.localPosition = Vector3.zero; model.transform.localRotation = Quaternion.identity; if (!eva) model.transform.localScale = Vector3.one / hero.transform.lossyScale.x; return Make(hero, model, joins);
+        var model = Instantiate(from, hero.transform); model.transform.localPosition = Vector3.zero; model.transform.localRotation = Quaternion.identity; if (!eva) model.transform.localScale = Vector3.one * WolfSize / hero.transform.lossyScale.x; return Make(hero, model, joins);
     }
     /// <summary>The same with a model that stands there already.</summary>
     public static FormBody Make(Hero hero, GameObject model, System.Action<GameObject> joins)
