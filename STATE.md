@@ -12,20 +12,11 @@ Owner: "at 98% weekly then start wrap up. otherwise exhaust credit. I go to slee
 - **Checked:** compile, old saves, demo fight, films of Tansy, Reinhart and Suyin standing and attacking, update download. **Not checked:** a phone, the Windows self-update, balance with the new heroes and without elements, hero page / hero list / pre-fight page after the elements left, Lielle's new body by eye.
 - **Still open:** the main folder did not pull (uncommitted `Packages` and `ProjectSettings` files there). Lin's patch line names no model change. Patch notes leave out Nashira's Deep Study line (six lines at most).
 
-## Next release (1.38; 1.37 build 43 is out, its leads are archived)
+## Next release (after 1.39)
 
-- **Celestia card:** ready, `claude/design-celestia-138` `b223aae6`. Her glad and worried faces still show the calm smile; Story checks "golden child" and "golden banner" against her new look.
-- **New hero Reinhart, a Knight** (after 1.38): `Teams/confirmed/reinhart.md`.
-- **New hero, an Assassin** (after Reinhart): `Teams/confirmed/new-assassin.md`.
-- **Celestia's new model** (Model, after Lielle): `sheet.webp` in the same folder, staff included, 400 to 500 bones.
-- **1.38 is out** and `origin/main` holds it (`a4e1e1e1`). Its leads are archived.
-- **Free upgrades, no retune** (Fight lead 138; owner, 31 December): levels and stars cost nothing; chapter strengths stay as they are.
-- **Lielle and Lin models:** both go into 1.38, `claude/model-lielle-sheet` (`65783157` 431 bones, `a5a1787d` 414 bones). Lin's hair is still separate locks: a later polish. After joining Lin's new moves, run `coat` again. Phone cost untested.
-- **Lin's captured kicks and punches** (Motion): `claude/motion-capture` `360e98af`, ready to join. Not checked: a whole fight, a phone.
-- **One hero of each in a team** (Fight): READY, `claude/fight-one-of-each` `61b9fd84`; 17 chapters are more than 18 points off their aim. Smaller areas: `2358e7c5`, local to Fight lead 138, being retuned.
-- **Patch notes** (UI writer): 1.37 names nothing for the runs, cards, Lielle's ultimate or the mini bosses.
-- **Isveig and Severine cards:** wait for the owner's drawings.
-- **DLSS:** the terms ask for a notice to NVIDIA, which only the owner can send; not tried in a built game.
+- After-release check of 1.39 (Release lead 139) and Lin's hair (Model lead 143); both leads stay open, the other 1.39 leads are archived.
+- Faces for Tansy, Reinhart and Suyin (all three moods are one face), their sounds (Tansy still has Celestia's chimes), a shield guard pose for Reinhart, model likeness.
+- Isveig and Severine cards: wait for the owner's drawings. Coins, training books and shards have no use since upgrades are free: the owner's to decide. The DLSS notice to NVIDIA: only the owner can send it.
 
 ## Now
 
