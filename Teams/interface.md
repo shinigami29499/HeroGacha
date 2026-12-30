@@ -2,6 +2,19 @@
 
 **Held by:** Claude Interface lead (side session of the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), branch `claude/admiring-cannon-b15af6`, since 30 December 2026.
 
+## Now (30 December 2026, Claude Interface lead, branch `claude/interface-lead-pro`): READY
+
+**Held by:** Claude Interface lead (coordinator `7f390958-ba90-45a5-b8f7-7ea4dad754b5`), since 30 December 2026. This replaces the holder named further down.
+
+- **1.33 leftovers, done.** At 16:9 the list column of Heroes was too narrow for six class chips. The field now gives way there (`FieldW`, at most `PageW - 130 - 1174`), the sorting chip is 170 wide, and the bonus boxes hold a title of two lines. The phone shape keeps its field width. Severine, Nashira and Isveig show with their cards on Heroes.
+- **Playground tab overlap:** not reproduced. `touch playground` at 16:9 ran through without a `WRONG`. Nothing changed for it.
+- **Checked** (batch mode, `E:/Project/HeroGacha-UI`, `ce317768`): `pages` 85 of 85 at 1920x1080 and at 2000x923; the "screens, heroes" line of "buttons and menus" ok at 16:9. Not tried on a phone.
+- **Open, not this batch:**
+  1. Design: the skills of Severine, Nashira and Isveig all show Lin's fire fist as their picture (the class passive has its star). "buttons and menus" reads `WRONG` on those skill pages and on their hero pages for this.
+  2. "buttons and menus" now runs to its end at 16:9 (946 s, `66f521c2`). The `NullReferenceException` in `Screens` and the `0 x 0` skip button were one fault of the check, not of the game: an earlier step left the chapter list on the last world, so the check tapped a chapter card that was not there. Mended in `BookCheck.cs`. Five page fades still read `WRONG` (10.7 to 13.8, 8 is allowed).
+  - In a freshly started batch editor, run `build` before `touch`, or "buttons and menus" breaks off at once in `Touch`.
+  3. Item 3 of the brief, the weak pages, was not started.
+
 ## Help book (owner, 30 December 2026, with a screenshot: "canbe better")
 
 Before: `D:/AnimeArt/HeroGacha/work/ui/help-owner-2026-12-30/help.webp`. Written in `55b2891b` (tabs on top, entries at the left, a filled card with two fields, smaller letters, no dashes on the page ground), compiles, **not seen in Unity, no after picture yet**: all three heavy slots were taken. In the Unity turn run `touch` for the help book (`BookCheck`, part "Manual": every entry, nothing cut, finger sizes) and take `help-*` pictures.

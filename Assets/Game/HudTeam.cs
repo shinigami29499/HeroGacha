@@ -24,7 +24,8 @@ public partial class Hud
     /// <summary>A strip of the field. plate lies on the floor.</summary>
     class Lane { public Slab plate; public Text who; public Slab sign; }
     readonly List<Card> cards = new(); readonly Lane[] lanes = new Lane[Formation.Columns + 1]; Card picked; Job? fresh_; int awaits; Text advice, when, many_; RectTransform redo, teamAll, ghost;          // fresh_: the hero of the list who is carried over the page; awaits: the column for which a hero of the list is wanted, 0 none
-        const float FieldX = 40, FieldY = 150, GivesH = 160; static float FieldH => PageH - EdgeB - FieldY - GivesH - 150; static float FieldW => Mathf.Round(PageW * .55f) - 40;          // the rest of the width is the list
+        const float FieldX = 40, FieldY = 150, GivesH = 172; static float FieldH => PageH - EdgeB - FieldY - GivesH - 150; static float FieldW => Mathf.Min(Mathf.Round(PageW * .55f) - 40, PageW - 130 - ListLeast);          // the rest of the width is the list
+    const float ListLeast = 1174;          // six classes and the sorting, each as wide as a finger: on glass of 16:9 the field gives way
 
     /// <summary>The field and the lines under it, once for a glass.</summary>
     void Field(RectTransform all)
@@ -34,7 +35,7 @@ public partial class Hud
         {
             int n = c; var r = At(fieldAt, 0, 0, 10, 10); places["column" + c] = r; OnTap(Flat(r, Clear), () => Column_(n)); // The three gifts share the whole width under the field, in the order of the columns: 3, 2, 1 from the left.
             float wide = (FieldW - 2 * 16) / Formation.Columns; var g = At(all, FieldX + (Formation.Columns - c) * (wide + 16), FieldY + FieldH + 12, wide, GivesH); Flat(At(g, 0, 0, wide, GivesH), A(Night, .92f)).Cut(14); var rim = LaneTone(c); rim.a = .9f; Flat(At(g, 0, 0, 7, GivesH), rim); Sign(At(g, 16, (GivesH - 40) / 2, 40, 40), c == 1 ? "melee" : c == 2 ? "heroes" : "range", rim); string gift = c == 1 ? Said("team.gives.1", Formation.FrontStacks) : c == 2 ? Said("team.gives.2", Formation.MiddleStacks) : Said("team.gives.3", Mathf.RoundToInt(Formation.BackMana * 100));
-            float room = wide - 70; Word(At(g, 62, c > 1 ? 4 : 0, room, c > 1 ? 66 : GivesH), gift, 30, White, TextAnchor.MiddleCenter, true, false, true); if (c > 1) Word(At(g, 62, 70, room, 88), Said("team.gives.needs"), 27, A(White, .75f), TextAnchor.MiddleCenter, false, false, true);
+            float room = wide - 70; Word(At(g, 62, c > 1 ? 2 : 0, room, c > 1 ? 84 : GivesH), gift, 30, White, TextAnchor.MiddleCenter, true, false, true); if (c > 1) Word(At(g, 62, 86, room, 84), Said("team.gives.needs"), 27, A(White, .75f), TextAnchor.MiddleCenter, false, false, true);
         }
         Sign(At(fieldAt, 28, 22, 44, 44), "heroes", White); many_ = Word(At(fieldAt, 86, 20, 160, 48), "", 34, White, thick: true);          // how many of the five places are taken
         float Under_ = FieldY + FieldH + 12 + GivesH; advice = Word(At(all, FieldX, Under_ + 8, FieldW, 44), "", 31, Ink, TextAnchor.MiddleLeft, true, false); when = Word(At(all, FieldX, Under_ + 56, FieldW - SmallW - 60, 82), "", 27, Lead, TextAnchor.UpperLeft, dark: false, wrap: true); redo = At(all, FieldX + FieldW - SmallW, PageH - EdgeB - SmallH, SmallW, SmallH); Orange(redo, 0, 0, false, "redo", "Restart round", Arena.Redo, "again");
