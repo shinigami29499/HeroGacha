@@ -29,7 +29,7 @@ public partial class Hero
     bool Close_() => Celeste.Near(this, DrawWide) >= 1;
     IEnumerator Draws_Sword()
     {
-        int me = Scene_(); Wait = Kit.rest; Draws++; Acts("draw", DrawCoil, transform.position); Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, DrawWide, DrawCoil); Play("idle", .08f); yield return new WaitForSeconds(DrawCoil); if (!On_(me)) yield break;
+        int me = Scene_(); Wait = Kit.rest; Draws++; Acts("draw", DrawCoil, transform.position); Own_(Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, DrawWide, DrawCoil)); Play("idle", .08f); yield return new WaitForSeconds(DrawCoil); if (!On_(me)) yield break;
         Play("hit9", .04f); Sweep_(Flat(transform.position), DrawWide, Draw_Cut, 0);
         yield return new WaitForSeconds(DrawEnds); Over_(me); Safe = false;
     }

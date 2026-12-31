@@ -32,7 +32,7 @@ public class CraftsDraw : MonoBehaviour
     static void Lands(Fighter who, Hits.Mark m)
     {
         if (!Ready()) return; var grade = m.size switch { Hits.Size.Flinch => 0, Hits.Size.Heavy => 2, Hits.Size.Great => 3, _ => 1 };
-        Crafts.Hit(m.look, m.at, m.way, grade); if (grade >= 2) { var foot = who.Drawn; foot.y = 0; Marks.Put(Marks.Kind.Cracks, foot, .3f + .12f * grade, 0); }
+        Crafts.Hit(m.look, m.at, m.way, grade); if (grade >= 2) { var foot = who.Drawn; foot.y = 0; Marks.Put(Marks.Kind.Cracks, foot, .3f + .12f * grade, m.look == Hits.Look.Ice ? 3 : m.look == Hits.Look.Night ? 4 : 5); }
     }
     /// <summary>A blow of one of them is thrown: its sweep, or its thrust.</summary>
     public static void Blow(Fighter f, in Fighter.Strike s, float? roll, Vector3 from, Transform limb)
@@ -84,6 +84,12 @@ public class CraftsDraw : MonoBehaviour
             case "shards": Crafts.Shatter(at, Hero.ShardWide, time); break;
 
             // Her parry itself is the block that Fx.Block shows (Guard above).
+            // Reinhart and Suyin.
+            case "stand": Crafts.Rampart(here, Hero.StandWide, time, false); break;
+            case "wall": Crafts.Rampart(here, Hero.UnbrokenWide, time, true); break;
+            case "draw": Crafts.Drawn(here, Hero.DrawWide, time); break;
+            case "cross": Crafts.Crossing(at, time); break;
+
             case "riposte": Crafts.Riposte(here, at - here, Hero.RiposteWide, Hero.RiposteHalf); break;
             case "stance": Crafts.Stance(here, Hero.StanceWide, time); break;
             case "sheathe": Crafts.Sheathe(here, at, Hero.SeverHalf, time); break;

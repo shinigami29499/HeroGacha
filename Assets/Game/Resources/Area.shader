@@ -28,8 +28,8 @@ Shader "Game/Area"
             struct V { float4 p : SV_POSITION; float2 q : TEXCOORD0; float3 w : TEXCOORD1; nointerpolation float4 place : TEXCOORD2; nointerpolation float4 look : TEXCOORD3; nointerpolation float4 now : TEXCOORD4; };
             V vert(A i)
             {
-                V o; int k = (int)(i.p.z + .5); float4 s = _Place[k], l = _Look[k]; float far = s.z + .06; float2 q = i.p.xy * far;          // the same sum as in Areas.Point
-                if (s.w > 1.5) q = float2((i.p.x * .5 + .5) * (s.z + .12) - .06, i.p.y * (l.z + .06)); else if (s.w > .5) q = float2((i.p.x * .5 + .5) * (far + .06) - .06, i.p.y * (s.z * sin(l.z) + .06));
+                V o; int k = (int)(i.p.z + .5); float4 s = _Place[k], l = _Look[k]; float shape = fmod(s.w + .01, 4.0); float far = s.z + .06; float2 q = i.p.xy * far;          // the same sum as in Areas.Point
+                if (shape > 1.5) q = float2((i.p.x * .5 + .5) * (s.z + .12) - .06, i.p.y * (l.z + .06)); else if (shape > .5) q = float2((i.p.x * .5 + .5) * (far + .06) - .06, i.p.y * (s.z * sin(l.z) + .06));
                 float2 at = s.xy + l.xy * q.x + float2(-l.y, l.x) * q.y + i.ride; o.w = float3(at.x, .003, at.y); o.p = TransformWorldToHClip(o.w); if (_Now[k].y <= 0) o.p = float4(0, 0, -9, 1);
                 o.q = q; o.place = s; o.look = l; o.now = _Now[k]; return o;
             }
@@ -43,6 +43,58 @@ Shader "Game/Area"
                 else { v = float2(abs(q.x - reach * .5) - reach * .5, abs(q.y) - look.z); run = q.x / reach; on = v.x > v.y ? q.y / .52 : q.x / .52; }
                 v += turn; return length(max(v, 0.0)) + min(max(v.x, v.y), 0.0) - turn;
             }
+            float Shard(float y, float h, float tall) { return max(abs(y) * .95 + max(h - tall + .08, 0.0) * .40 - .036, max(-h, h - tall)); }
+            // The shapes of a hero inside the edge, below 0 inside. on: place along the edge, one unit about half a metre; h: metres inwards from where the row stands.
+            float Motif(float theme, float on, float h, float t)
+            {
+                float x = (frac(on) - .5) * .52, id = floor(on), even = step(abs(frac(id * .5) - .25), .3), d = 9.0;
+                if (theme < 1.5)          // fire: tongues that lick inwards, a small one between two
+                {
+                    float tall = .19 + .045 * sin(id * 2.4 + t * 5.0), s = saturate(h / tall), y = x + .035 * sin(h * 24.0 - t * 6.0 + id) * s; d = max(abs(y) - .10 * (1.0 - s) * (.55 + s), max(-h, h - tall));
+                    float s2 = saturate(h / .10); return min(d, max(abs(abs(x) - .24) - .055 * (1.0 - s2), max(-h, h - .10)));
+                }
+                if (theme < 2.5)          // herbs: a vine with leaves to both sides
+                {
+                    d = abs(h - .075 - .028 * sin(on * 6.2832)) - .009; float2 a = float2(x + .10, h - .145), b = float2(x - .13, h - .035), c = float2(x - .09, h - .165);
+                    d = min(d, length(float2((a.x - a.y) * .40, (a.x + a.y) * .707)) - .030); d = min(d, length(float2((b.x - b.y) * .40, (b.x + b.y) * .707)) - .022); return min(d, length(float2((c.x + c.y) * .40, (c.x - c.y) * .707)) - .030);
+                }
+                if (theme < 3.5)          // water: two waves that run against each other, drops above
+                {
+                    d = min(abs(h - .045 - .032 * sin(on * 6.2832 + t * 1.8)) - .016, abs(h - .125 - .030 * sin(on * 6.2832 + 2.4 - t * 1.3)) - .009); return min(d, length(float2(x - .06 * even, h - .21 + .02 * even)) - .022);
+                }
+                if (theme < 4.5)          // ice: clusters of shards
+                {
+                    d = Shard(x + .12 + (h - .05) * .04, h, .11); d = min(d, Shard(x, h, .25)); d = min(d, Shard(x - .11 - (h - .05) * .04, h, .15));
+                    return d;
+                }
+                if (theme < 5.5)          // ink: a wet brush band with dry gaps, and a thin cut of steel inside it
+                {
+                    d = max(-h, h - (.085 + (Noise(float2(on * 2.3, 1.7)) - .45) * .17)); d = max(d, (Noise(float2(on * 9.0, h * 46.0)) - .72) * .10);
+                    return min(d, max(abs(h - .185 - x * .16) - .010 * saturate(1.0 - abs(x) / .21), abs(x) - .21));
+                }
+                if (theme < 6.5)          // steel: plates with a rivet at each end
+                {
+                    float2 q = abs(float2(x, h - .095)) - float2(.205, .060); float box = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - .018; d = abs(box) - .013; return min(d, length(float2(abs(x) - .145, h - .095)) - .024);
+                }
+                if (theme < 7.5)          // her gourd and the stroke of a blade, in turn
+                {
+                    if (even > .5) { d = min(length(float2(x, h - .095)) - .090, length(float2(x, h - .212)) - .056); return min(d, max(abs(x - (h - .265) * .4) - .015, abs(h - .280) - .028)); }
+                    return max(abs(h - .11 - x * .45) - .018 * saturate(1.0 - abs(x) / .23), abs(x) - .23);
+                }
+                if (theme < 8.5)          // night: a star and a crescent in turn, small stars between
+                {
+                    float2 q = float2(x, h - .11); d = length(float2(abs(x) - .24, h - .20)) - .016;
+                    if (even > .5) { float2 p = abs(q) / .115; return min(d, (sqrt(p.x + .004) + sqrt(p.y + .004) - 1.03) * .07); }
+                    return min(d, max(length(q) - .085, .074 - length(q - float2(.042, .028))));
+                }
+                if (theme < 9.5)          // light: rays, long and short in turn
+                {
+                    float y = (frac(on * 3.0) - .5) * .1733, long_ = step(abs(frac(floor(on * 3.0) * .5) - .25), .3); return min(max(abs(y) - .020, max(-h, h - lerp(.12, .24, long_))), abs(h - .012) - .012);
+                }
+                float s3 = saturate(h / .23), y3 = x + .065 * sin(h * 24.0 + id * 1.7 + t * 1.6) * saturate(h * 9.0); d = max(abs(y3) - .046 * (1.0 - s3), max(-h, h - .23));          // dark: wisps that curl up
+                float s4 = saturate(h / .14), y4 = abs(x) - .22 + .04 * sin(h * 30.0 - t * 1.9) * saturate(h * 9.0); return min(d, max(abs(y4) - .030 * (1.0 - s4), max(-h, h - .14)));
+            }
+
             // Signs, below 0 inside, one unit high from -1 to 1.
             float Flame(float2 p) { p.x += .16 * sin(p.y * 2.6 + .5) * smoothstep(-.8, 1.0, p.y); float t = saturate((p.y + 1.0) * .5), wide = .62 * sqrt(max(t, 0.0)) * (1.0 - t) * 2.1; float outer = max(abs(p.x) - wide, abs(p.y) - 1.0), low = saturate((p.y + .92) / 1.05), heart = abs(p.x + .03) - .30 * sqrt(max(low, 0.0)) * (1.0 - low) * 2.1; return max(outer, -max(heart, abs(p.y + .40) - .52)) * .8; }
             float Light(float2 p) { p = abs(p); return (sqrt(p.x + .004) + sqrt(p.y + .004) - 1.03) * .62; }
@@ -105,7 +157,7 @@ Shader "Game/Area"
 
             half4 Paint(float2 q, float3 w, float4 place, float4 look, float4 now)
             {
-                float on, run, kind = floor(look.w + .01), add = floor(now.w * .5 + .01), rest = now.w - 2.0 * add, thin = floor(rest + .01), hush = saturate((rest - thin) * 2.5), sign = floor(frac(look.w + .01) * 10.0 + .5), d = Edge(q, place, look, on, run), in_ = -d, px = max(length(float2(ddx(d), ddy(d))), .0005);
+                float theme = floor(place.w * .25 + .01); place.w -= 4.0 * theme; float on, run, kind = floor(look.w + .01), add = floor(now.w * .5 + .01), rest = now.w - 2.0 * add, thin = floor(rest + .01), hush = saturate((rest - thin) * 2.5), sign = floor(frac(look.w + .01) * 10.0 + .5), d = Edge(q, place, look, on, run), in_ = -d, px = max(length(float2(ddx(d), ddy(d))), .0005);
                 if (d > .05) return half4(0, 0, 0, 0);
                 if (kind > 2.5 && kind < 3.5) { half4 p = Plate(q, place.z, now.x, now.z, in_, px); float light = dot(_SkyTone.rgb + _SunTone.rgb * .5, half3(.3, .59, .11)); p.rgb *= lerp(.72, 1.0, saturate(light * 1.15)); return p * now.y; }
                 float n = Noise(w.xz * 3.1 + 7.0), grain = Noise(w.xz * 11.0 + 3.0), snow = saturate(_Air.z * 1.6), grown = now.x, there = now.y, pulse = now.z, dash = abs(frac(on) - .5), aim = step(3.5, kind), faint = 1.0 - .55 * aim * thin;
@@ -116,12 +168,25 @@ Shader "Game/Area"
                 else if (aim > .5) { edge = half3(1.06, 1.02, .94); ground = half3(.80, .76, .68); ink = half3(.045, .040, .050); }          // only a choice: pale, near to white; the inner area keeps the colour of the hero
                 else { edge = lerp(half3(1.12, .98, .66), half3(1.00, .66, .20), snow); ground = lerp(half3(.95, .78, .42), half3(.86, .56, .16), snow); ink = InkHoly; }
 
+                if (theme > .5 && aim < .5)          // the colours of the hero
+                {
+                    if (theme < 1.5) { edge = half3(1.32, .47, .035); ground = half3(1.05, .27, .02); ink = InkFire; }
+                    else if (theme < 2.5) { edge = half3(.66, 1.05, .26); ground = half3(.19, .48, .07); ink = half3(.022, .085, .012); }
+                    else if (theme < 3.5) { edge = half3(.50, .90, 1.18); ground = half3(.07, .34, .66); ink = half3(.008, .045, .13); }
+                    else if (theme < 4.5) { edge = half3(.92, 1.12, 1.28); ground = half3(.34, .68, 1.00); ink = half3(.025, .11, .40); }
+                    else if (theme < 5.5) { edge = half3(.82, .85, .93); ground = half3(.055, .045, .085); ink = half3(.012, .008, .022); }
+                    else if (theme < 6.5) { edge = half3(1.00, .95, .80); ground = half3(.26, .30, .42); ink = half3(.035, .040, .070); }
+                    else if (theme < 7.5) { edge = half3(1.10, .92, .58); ground = half3(.46, .24, .08); ink = half3(.085, .040, .010); }
+                    else if (theme < 8.5) { edge = half3(1.00, .74, 1.40); ground = half3(.19, .07, .46); ink = half3(.018, .007, .060); }
+                    else if (theme < 9.5) { edge = lerp(half3(1.28, 1.16, .74), half3(1.00, .66, .20), snow); ground = lerp(half3(.95, .78, .42), half3(.86, .56, .16), snow); ink = InkHoly; }
+                    else { edge = half3(.74, .42, .96); ground = half3(.040, .020, .062); ink = half3(.006, .003, .012); }
+                }
                 // The surface: faint everywhere, denser where it has already grown to, with a soft brighter front.
                 float front = grown + (n - .5) * .05 * saturate(grown * 6.0) * saturate((1.0 - grown) * 6.0), soft = .09 / place.z, full = smoothstep(front + soft, front - soft, run) * step(.001, grown), lip = full * smoothstep(front - .10, front, run) * saturate((1.0 - grown) * 9.0);
                 float core = place.w < .5 ? look.z : 0.0, far = length(q), deep = core > 0.0 ? smoothstep(core + px, core - px, far) : 0.0, a = lerp(.15, .36, full) + .18 * lip; if (kind > .5 && kind < 1.5) { float stripe = abs(frac((w.x + w.z) * 1.35) - .5) * 2.0; a += (.20 * full + .08) * smoothstep(.40, .52, stripe); }
                 if (place.w < 1.5) a *= lerp(1.0, .66, smoothstep(1.2, 3.4, place.z));          // a large one covers much of the picture: calmer
                 if (core > 0.0) a = lerp(a * .62, a * 1.55 + .10, deep);          // the inner area is the hot one
-                a = (a * (1.0 - thin) + (.30 - .10 * thin) * exp(-max(in_, 0.0) * 6.5) * (.7 + .6 * n)) * smoothstep(-px, px, in_ - .004) * faint; half3 c = kind < .5 ? lerp(ground, half3(1.10, .10, .015), deep * .8) : lerp(ground, half3(1.05, .34, .05), aim * deep * step(.5, sign) * step(sign, 1.5)); half4 o = half4(c * a, a);
+                a = (a * (1.0 - thin) + (.30 - .10 * thin) * exp(-max(in_, 0.0) * 6.5) * (.7 + .6 * n)) * smoothstep(-px, px, in_ - .004) * faint; half3 c = kind < .5 ? lerp(ground, theme > 1.5 ? ground * 1.5 : half3(1.10, .10, .015), deep * .8) : lerp(ground, half3(1.05, .34, .05), aim * deep * step(.5, sign) * step(sign, 1.5)); half4 o = half4(c * a, a);
 
                 // The edge. Its outer rim is the reach. body: metres to the middle of the line, less half its width; aa: half the width over which it ends, about a point of the picture.
                 // thinnest: half the width a line needs so that it does not break up on a small screen.
@@ -137,6 +202,12 @@ Shader "Game/Area"
                     float rim_ = abs(far - core + .028) - max(.019, thinnest), many = floor(6.2832 * (core + place.z) * .5 / 1.05 + .5), side = abs((frac(atan2(q.y, q.x) / 6.2832 * many) - .5) * 6.2832 / many * far), to = (far - lerp(core, place.z, .54)) / .13;          // solid edge; short strokes, as wide outside as inside: a pointed one is read as an arrow head (never a chevron or an arrow, owner, 28 December 2026)
                     float ray = max((abs(to) - 1.0) * .13, side - .019), f = min(rim_, ray) + uneven * .6, shape = smoothstep(aa, -aa, f), under = smoothstep(.026 + aa, .0, f) * (1.0 - shape) * .55, shown = rim_ < ray ? .96 : lerp(.55, .92, max(full, thin));
                     o = o * (1.0 - under * shown) + half4(ink, 1) * (under * shown); o = o * (1.0 - shape * shown) + half4(edge * lit, 1) * (shape * shown);
+                }
+                if (theme > .5 && aim < .5 && thin < .5)
+                {
+                    float grow_ = clamp(place.z / 1.5, .65, 1.0), h = (inn - (kind > 1.5 ? .125 : .050)) / grow_, f = Motif(theme, on, h, _Time.y) * grow_, e = px * .75 + .002;
+                    f = max(f, -h * grow_); float shape = smoothstep(e, -e, f), rim = smoothstep(.016 + e, .0, f) * (1.0 - shape) * .34, shown = lerp(.62, .92, max(full, thin)) * faint;
+                    o = o * (1.0 - rim * shown) + half4(ink, 1) * (rim * shown); o = o * (1.0 - shape * shown) + half4(edge * lit, 1) * (shape * shown);
                 }
                 if (add > .5)
                 {

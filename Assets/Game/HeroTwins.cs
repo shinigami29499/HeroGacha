@@ -179,7 +179,7 @@ public partial class Hero
     /// <summary>A volley that was shot lands, whatever has become of her since.</summary>
     IEnumerator Lands_(int number, Vector3 at, float after)
     {
-        yield return new WaitForSeconds(after); if (number == 1) { smokes.Add((at, Time.time + VeilTime)); Areas.Last(Areas.Kind.Attack, Areas.Sign.Smoke, at, VeilWide, VeilTime); yield break; }
+        yield return new WaitForSeconds(after); if (number == 1) { smokes.Add((at, Time.time + VeilTime)); Own_(Areas.Last(Areas.Kind.Attack, Areas.Sign.Smoke, at, VeilWide, VeilTime)); yield break; }
         FollowCam.Kick(.12f); Sweeps_(at, VeilWide, Volley_, 0);
     }
     /// <summary>Everybody on this place is hit; throws: metres a second they are thrown off with, stunned.</summary>
@@ -210,7 +210,7 @@ public partial class Hero
     IEnumerator CallsDown_()
     {
         int me = Scene_(); Falls_++; var eva = Twin; int hers = eva.Scene_(); Vector3 at = sending ? goal : told && Foe.Crusher is { } c && Flat(c.transform.position - transform.position).magnitude < CallFar + CallWide - .5f ? transform.position + Vector3.ClampMagnitude(Flat(c.transform.position - transform.position), CallFar) : Thickest_(transform.position, CallFar, CallWide, out _) is { } t ? t.transform.position : transform.position + Aim * 3; at = Flat(at);
-        Signs__("dark", CallDraw, .12f, .25f, at); Acts("dark", CallDraw + ArrowFlies, at); Areas.Show(Areas.Kind.Attack, Areas.Sign.Smoke, at, CallWide, CallDraw + ArrowFlies + Slams_); yield return new WaitForSeconds(CallDraw);
+        Signs__("dark", CallDraw, .12f, .25f, at); Acts("dark", CallDraw + ArrowFlies, at); Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.Smoke, at, CallWide, CallDraw + ArrowFlies + Slams_)); yield return new WaitForSeconds(CallDraw);
         eva.Borrowed = true; eva.StartCoroutine(eva.Descends_(hers, at, CallBlow, CallWide, 5, ArrowFlies)); yield return new WaitForSeconds(.3f); Over_(me);
     }
     /// <summary>The angel rises, and comes down on that place.</summary>

@@ -60,7 +60,7 @@ public partial class Hero
 
     IEnumerator Rings_()
     {
-        int me = Scene_(); FrostRings++; Acts("ring", RingBegins, transform.position); Areas.Show(Areas.Kind.Attack, Areas.Sign.None, transform.position, RingWide, RingBegins + RingTurns * RingEach + RingFalls); yield return new WaitForSeconds(RingBegins);
+        int me = Scene_(); FrostRings++; Acts("ring", RingBegins, transform.position); Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.None, transform.position, RingWide, RingBegins + RingTurns * RingEach + RingFalls)); yield return new WaitForSeconds(RingBegins);
         for (int i = 0; i < RingTurns && On_(me); i++)
         {
             Acts("turn", RingEach, transform.position); var here = Flat(transform.position);

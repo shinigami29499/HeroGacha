@@ -247,6 +247,30 @@ public static class Crafts
         Star(end + up, 1.1f, .25f, A(Gleam, 1), .08f);
     }
     /// <summary>The barrier her cut leaves: a steel gleam passes up a hero.</summary>
+    // ---------------------------------------------------------------- Reinhart: steel that holds. Suyin: her gourd and her drawn blade.
+
+    static readonly Color Brass = new(1.20f, .86f, .42f), Gourd = new(.62f, .34f, .10f);
+    /// <summary>Plates of steel come out of the floor on a ring, low in front of nobody's face, and a ring of light runs to the reach. wait: seconds until the skill works.</summary>
+    public static void Rampart(Vector3 at, float wide, float wait, bool great)
+    {
+        at.y = 0; int many = great ? 14 : 9; float high = great ? .62f : .40f, start = Random.Range(0, 6.28f);
+        for (int i = 0; i < many; i++) { var out_ = Round_(start + i * 6.28f / many); Spike(at + out_ * (wide * .9f), out_ * .18f, high * Random.Range(.85f, 1.1f), high * .34f, .75f, Steel, SteelDeep, wait + i * .008f); Star(at + out_ * (wide * .9f) + Vector3.up * high, .16f, .22f, Gleam, wait + .08f); }
+        Wave(at, wide * .25f, wide, .40f, A(Gleam, .8f), wait); Wave(at, wide * .15f, wide * .8f, .55f, A(Brass, .5f), wait + .08f);
+    }
+    /// <summary>Her gourd: drops of amber drink rise from her while she takes it, then a cut of steel runs round the reach.</summary>
+    public static void Drawn(Vector3 at, float wide, float wait)
+    {
+        at.y = 0; for (int i = 0; i < Some(14); i++) { float a = Random.Range(0, 6.28f); Spark(at + Round_(a) * Random.Range(.15f, .5f) + Vector3.up * Random.Range(.2f, .9f), Vector3.up * Random.Range(.5f, 1.3f), .030f, Random.Range(.35f, .6f), Brass, -1, Random.Range(0, wait)); }
+        Floor(at, wide * .55f, wait + .4f, A(Gourd, .22f)); Arc(at + Vector3.up * .45f, Vector3.right, Vector3.forward, wide * .92f, 340, .10f, .30f, A(Steel, 1), Paint.Band, wait); Arc(at + Vector3.up * .47f, Vector3.right, Vector3.forward, wide * .92f, 340, .035f, .24f, A(Gleam, 1), Paint.Beam, wait + .02f); Wave(at, wide * .3f, wide, .35f, A(Brass, .6f), wait);
+    }
+    /// <summary>Two cuts cross over the place she passes, amber under steel.</summary>
+    public static void Crossing(Vector3 at, float wait)
+    {
+        at.y = 0; var mid = at + Vector3.up * .8f;
+        for (int i = -1; i < 2; i += 2) { var way = new Vector3(i * .62f, .55f, 0); Stroke(mid - way, mid + way, .11f, .26f, A(Brass, .7f), Paint.Band, wait); Stroke(mid - way * 1.05f, mid + way * 1.05f, .040f, .22f, A(Gleam, 1), Paint.Beam, wait + .02f); }
+        Flare(mid, .4f, .14f, A(Gleam, .9f), wait);
+    }
+
     public static void Covered(Vector3 at, float wait)
     {
         at.y = 0; Wave(at, .75f, .45f, .4f, A(Steel, .65f), wait); for (int i = 0; i < Some(3); i++) Star(at + Round_(i * 2.1f) * .4f + Vector3.up * (.2f + .35f * i), .22f, .3f, A(Gleam, .9f), wait + i * .08f, Vector3.up * .5f);

@@ -115,7 +115,7 @@ Shader "Game/Crater"
             }
             half3 Hot(float h, float tone, float t)
             {
-                if (tone < .5) return Lava(h * .72); if (tone > 1.5) return half3(.06, .62, .56) * (.35 + 1.1 * h);
+                if (tone < .5) return Lava(h * .72); if (tone > 4.5) return half3(.020, .018, .032); if (tone > 3.5) return half3(.46, .16, 1.05) * (.35 + 1.0 * h); if (tone > 2.5) return half3(.42, .74, 1.20) * (.35 + 1.0 * h); if (tone > 1.5) return half3(.06, .62, .56) * (.35 + 1.1 * h);
                 float x = smoothstep(.2, 1, t); return half3(.34, .58, 1.45) * ((.35 + .9 * h) * (1 - x) * (1 - x)) + Lava(h * .34) * (x * x);          // lightning: blue-white, dark for a moment, then dull orange: straight from one to the other would be pink
             }
             half4 frag(V i) : SV_Target

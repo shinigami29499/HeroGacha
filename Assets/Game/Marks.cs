@@ -42,7 +42,7 @@ public class Marks : MonoBehaviour
         var m = new Mesh { name = "Marks", vertices = v, triangles = tri, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) }; m.UploadMeshData(true); return m;
     }
 
-    /// <summary>Leaves a mark. size: its radius in metres; tone: colour of its glow, 0 fire, 1 lightning, 2 the cold fire of the enemies. Returns its number; 0: there is nothing to draw it with.</summary>
+    /// <summary>Leaves a mark. size: its radius in metres; tone: colour of its glow, 0 fire, 1 lightning, 2 the cold fire of the enemies, 3 ice, 4 night, 5 no glow (steel and ink). Returns its number; 0: there is nothing to draw it with.</summary>
     public static int Put(Kind kind, Vector3 at, float size, int tone = 0)
     {
         if (!one) return 0; at.y = 0; Mark free = null, first = null; int open = 0;

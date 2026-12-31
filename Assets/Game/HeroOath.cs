@@ -53,7 +53,7 @@ public partial class Hero
     bool Needed_() => Foe.Left > 0 && (Team.Exists(h => h.Alive && h.InCombat && h.Health < h.maxHealth * .75f) || Celeste.Near(this, StandWide) >= 2);
     IEnumerator Stands_Fast()
     {
-        int me = Scene_(); Wait = Kit.rest; Stood++; Acts("stand", StandAfter, transform.position); Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, StandWide, StandAfter); yield return new WaitForSeconds(StandAfter); if (!On_(me)) yield break;
+        int me = Scene_(); Wait = Kit.rest; Stood++; Acts("stand", StandAfter, transform.position); Own_(Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, StandWide, StandAfter)); yield return new WaitForSeconds(StandAfter); if (!On_(me)) yield break;
         foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < StandWide) r.Drawn_(this, StandTaunt);
         foreach (var h in Team.Where(h => h.Alive && h != this).OrderBy(h => h.Health / h.maxHealth).Take(StandMost).Append(this).ToArray()) { Cover_(h, StandShell, StandTime); h.Grant(Source.StandFast, this, Trait.Defense, StandStacks, StandTime); }
         Over_(me); Safe = false;
@@ -63,7 +63,7 @@ public partial class Hero
 
     IEnumerator Walls_()
     {
-        int me = Scene_(); Walls++; Acts("wall", UnbrokenAfter, transform.position); Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, UnbrokenWide, UnbrokenAfter); yield return new WaitForSeconds(UnbrokenAfter); if (!On_(me)) yield break;
+        int me = Scene_(); Walls++; Acts("wall", UnbrokenAfter, transform.position); Own_(Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, UnbrokenWide, UnbrokenAfter)); yield return new WaitForSeconds(UnbrokenAfter); if (!On_(me)) yield break;
         FollowCam.Kick(.35f); var here = Flat(transform.position);
         foreach (var f in All.ToArray()) if (f is Foe { Alive: true, Safe: false } r && Flat(f.transform.position) - here is var off && off.magnitude < UnbrokenWide) { f.Hurt(this, Strong(Unbroken_), f.Drawn + Vector3.up * .7f); if (!f.Alive) continue; f.Stagger((off.magnitude > .1f ? off.normalized : Aim) * Unbroken_.push, UnbrokenStun); r.Drawn_(this, UnbrokenTaunt); }
         foreach (var h in Team) if (h.Alive) { Cover_(h, UnbrokenShell, UnbrokenTime); h.Grant(Source.UnbrokenWall, this, Trait.Defense, UnbrokenStacks, UnbrokenTime); }
