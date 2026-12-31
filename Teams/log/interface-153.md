@@ -16,3 +16,11 @@ Owner, with a picture of the home menu (`D:/AnimeArt/HeroGacha/work/owner-feedba
 - Hero page: the layout of the owner's third picture, with the card art (the battle model is small and chibi and looks worse at this size).
 - For the UI writer: `team.hint`, `team.call`, `team.choose`, `team.full`, `team.wrong.*`, `team.gives.*`, `team.now`, `team.later`, `team.moved` are no longer used; the filter's "all" has a sign and no word; `help.txt` still speaks of changing columns.
 - Checked: compiles, the scale guard passes. Not yet seen in Unity: waits for 1.51.
+
+## 1 January, later: the Playground
+
+The owner's three pictures of the Playground, through the coordinator (Design/UI.md, "The Playground as a list").
+
+- Done: shorter panel; hero card and name at its head open the list of all heroes; two drop-down buttons for the dummies; a number on each skill row and its whole text on a tap; "Auto fight" and "Targeting" from a UI writer worker, which also named Eva in three lines of `playground.txt`.
+- For the UI writer: Reinhart and Suyin have lines only for their four skills; `Design/PLAYGROUND_LINES.md` is behind `playground.txt`.
+- Checked: compiles, the scale guard passes. The Playground checks of BookCheck.cs are rewritten for the drop-downs and the text on a tap. Not yet run in Unity.

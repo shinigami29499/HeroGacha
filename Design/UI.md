@@ -155,6 +155,14 @@ Owner, 28 December 2026: "still shit maybe detail list with play button like epi
 - The tab and the heading of a move come from `Playground.cs` (fight lead, `f29ec660`), its line from `Assets/Game/Resources/playground.txt`, a copy of the writer's table.
 - A thin mark at the right edge shows how long a list is (`Hud.Thumb`).
 
+**Changed on 1 January 2027 (owner: "less height for this is okay", "skill should also show basic info. on press show tool tips", "show her card instead. or better show dropdown or combo box but in better position", "dummies also dropdown or combo box", "wording need to be more general"). This counts before what is above.**
+
+- The panel is only as high as the first tab needs (four rows at the least), not the whole page.
+- The head of the panel is the hero who is tried, as a card with name and class. Pressed, the list of all heroes and the plain model drops over the panel. The row of faces across the top is gone.
+- The dummies are two drop-down buttons at the top beside Back: which of them stand there, and whether they stand still or fight back.
+- A skill row shows its number under the play button (waiting time in seconds, or 100 mana for an ultimate; a passive has none). Only the play button plays it; a tap anywhere else on the row opens the whole text of the skill beside the panel, and a second tap or a tap on the text closes it. A move row still plays wherever it is tapped.
+- Words on keys and headings fit any hero: "Auto fight" (was "By herself"), "Targeting" (was "Her own way").
+
 ## The skill page
 
 Owner, 28 December 2026, through the coordinator: "lin good. start buildinng other ui skill". Built in the present look (`HudSkill.cs`, same branch; compiles, not run in Unity). Drawn with the same sizes: `skill-page-0.png` and `skill-page-1.png` in `ui3/pictures/`, script `Design/ui3/skillpage.py`.

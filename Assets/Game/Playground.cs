@@ -110,7 +110,7 @@ public static partial class Playground
                 Skill(1, Dome); Skill(2, Counters); Skill(3, Ultimate); Skill(0, () => Blows(12));
                 Tab("Actions", "Close"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));
                 head = "Dash attack"; Move("Dash", Dash); Move("Flying knee", Knee);
-                head = "Her own way"; Move("Threat", Threaten);
+                head = "Targeting"; Move("Threat", Threaten);
                 Tab("Defense", "Block"); Move("Only block", OnlyBlock); Move("Block a shot", BlockShot); Move("Deflect a shot", () => Struck(Hero.Fate.Dome, Foe.Order.Star)); Move("Dome breaks", Breaks);
                 head = "Evade"; Move("Only evade", OnlyEvade); Move("Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star));
                 head = "Counter"; Move("Block and counter", () => Struck(Hero.Fate.Block), "All in front"); Move("Evade and counter", () => Struck(Hero.Fate.Evade), "Weak point");
