@@ -16,6 +16,7 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 ## Open
 
+- **A marker of its own per hero skill** (owner, 31 December; `Design/EFFECTS.md`): 1.47 only gives each hero a theme; the VFX team still has to make each skill's own.
 - **VFX and sound audit:** partly done; what still breaks the rule is listed in `Design/EFFECTS.md` (ground markers come with 1.47).
 - **Isveig and Suyin:** about 12 points under Lin; closing it needs a new defensive skill.
 - **Celestia:** her new model waits on `claude/model-celestia` `e4589b04` until she returns as a hero of her own.

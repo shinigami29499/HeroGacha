@@ -2,6 +2,13 @@
 
 Claude kept these in its own memory, which no other tool can read. Every coordinator and lead reads this file, whichever tool it runs in. A new preference is added here. The newest word of the owner wins over anything below; the confirmed notes beside this file and `STATE.md` hold the words themselves. Last brought up to date: 29 December 2026.
 
+## A ground marker of its own for every hero skill (owner, 31 December)
+
+Owner: "add rule for unique ground marker per hero skill".
+
+- Every skill and ultimate of every hero that draws a ground marker has its own: a player can tell from the shape alone whose it is and which skill. A marker in the hero's colours that two skills share does not count.
+- A new hero or a new skill is not finished until its marker is made.
+
 ## How to work
 
 - Decide, build, test, ship, then show. Do not ask the obvious. Still the owner's own: money, sign-ins, downloads and installs, deleting for good what Git does not hold, messages to people.
