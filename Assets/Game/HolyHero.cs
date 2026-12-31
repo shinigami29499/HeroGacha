@@ -43,7 +43,7 @@ public partial class Hero
         if (LightBarrier > 0) { float took = Mathf.Min(veil, loss); veil -= took; loss -= took; if (loss <= 0) { struckBy = null; return 0; } }
         Pass_(loss); if (!Healer || !Alive) return loss;
         float left = Rules.Hold(Health, Health - loss, maxHealth, Time.time, out int line); if (line == 0) return loss;
-        vowed = true; if (Cleanse()) Holy.Cleansed(this); Holy.Barrier(this, Celeste.VowSafe, true); unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Vowed_(); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); fled = 0; pulsed = 0; Shake(.3f); return Health - left;
+        vowed = true; if (Cleanse()) Holy.Cleansed(this); Holy.Barrier(this, Celeste.VowSafe, true, true); unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Vowed_(); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); fled = 0; pulsed = 0; Shake(.3f); return Health - left;
     }
     /// <summary>The blow has landed. True if the vow stopped it: then she stands, whatever hit her.</summary>
     // ---- After the vow: away from the enemies, then the pulses.
@@ -105,7 +105,7 @@ public partial class Hero
     void Gleam()
     {
         Rules.Attack(); Thirds++; Holy.Glint(this, Holy.Head(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand)));          // a light on the head of her staff: it is she who calls it
-        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); var h = (Hero)f; h.Heal(f.maxHealth * Celeste.Third * Kit.healing); h.Shell(h.maxHealth * Celeste.ThirdShell, Celeste.ThirdShellTime); Holy.Barrier(h, Celeste.ThirdShellTime, false); } });
+        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); var h = (Hero)f; h.Heal(f.maxHealth * Celeste.Third * Kit.healing); h.Shell(h.maxHealth * Celeste.ThirdShell, Celeste.ThirdShellTime); Holy.Barrier(h, Celeste.ThirdShellTime, false, true); } });
     }
 
     // ---------------------------------------------------------------- Sanctuary
@@ -141,7 +141,7 @@ public partial class Hero
     /// <summary>Only for checks: no barrier, so that a blow is measured on the health.</summary>
     public void Unshell() => veil = veiled = 0;
     void Shell(float much, float seconds) { if (LightBarrier > much) return; veil = much; veiled = seconds; }
-    void Hallowed_() { blest = Celeste.BlessTime; beat_ = Celeste.Beat; veil = LightBarrierFull; veiled = Celeste.LightBarrierTime; Holy.Barrier(this, Celeste.LightBarrierTime, false); }
+    void Hallowed_() { blest = Celeste.BlessTime; beat_ = Celeste.Beat; veil = LightBarrierFull; veiled = Celeste.LightBarrierTime; Holy.Barrier(this, Celeste.LightBarrierTime, false, true); }
 
     /// <summary>Only for checks: both lines of the vow are ready again.</summary>
     public void Renew() { holy = null; fled = -1; }

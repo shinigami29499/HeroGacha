@@ -7,7 +7,7 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 ## The feeling as a whole
 
 - Weight before brightness. A blow is a dull body with a short, soft attack; nothing whistles, rings on or crackles.
-- Each hero has her own material, so that a player knows with closed eyes who is striking: **Lin** is fist, cloth and fire. **Celestia** is breath, soft bells and light. **Lielle** is water and a thin blade. **Evamor** is steel, a bowstring and dark air; in their true forms a wolf's throat, and wings with bells.
+- Each hero has her own material, so that a player knows with closed eyes who is striking: **Lin** is fist, cloth and fire. **Tansy** (cues named Celestia) is bottles, brew and leaves. **Lielle** is water and a thin blade. **Evamor** is steel, a bowstring and dark air; in their true forms a wolf's throat, and wings with bells.
 - The Unquiet are stone and cloth, hollow inside, and always duller than the heroes. When one falls, the stone crumbles and its small light goes out last.
 - The crushing blow is the one sound that nobody may miss. It is the loudest, and nothing else sounds like it.
 - Menus are quiet, dry and short, like a fingertip on wood or paper. No beeps.
@@ -33,16 +33,16 @@ Interface lead, 29 December 2026. The owner about the calculated sounds: "sound 
 | `DomeHit` | the dome stops a blow or a shot | a dull knock on something round and hot | 0.3 | -10 | 4 |
 | `DomeBurst` | the dome breaks and bursts | a pressure wave of fire, short and full, no glass | 1.2 | -3 | 2 |
 
-## Celestia
+## Tansy (cues named Celestia)
 
 | Sound | When | How it feels | Seconds | Level | Files |
 |---|---|---|---|---|---|
-| `CelestiaShot` | she sends off a light | a breath with a trace of a small bell | 0.35 | -15 | 4 |
-| `CelestiaHit` | her light lands | a soft, warm touch, more air than metal | 0.4 | -13 | 4 |
-| `CelestiaHeal` | a beam heals somebody | one quiet chord of hand chimes with air around it; calm and holy, it never stings (owner, 29 December 2026) | 1.6 | -13 | 3 |
-| `CelestiaSanctuary` | Sanctuary opens | a wide, gentle swell with a low push under it, because it throws enemies back | 1.4 | -6 | 2 |
-| `CelestiaCall` | her ultimate begins, she calls | distant voices or a glass harmonica that grow; calm, not sad | 1.6 | -5 | 1 |
-| `CelestiaReturn` | a fallen hero comes back | light comes down, touches the floor and opens; the most beautiful sound of the game | 2.2 | -4 | 1 |
+| `CelestiaShot` | she throws a bottle | a cork and the whoosh of the bottle | 0.35 | -15 | 4 |
+| `CelestiaHit` | her bottle bursts | thin glass and a splash of the brew | 0.4 | -13 | 4 |
+| `CelestiaHeal` | a remedy is poured over somebody | a pour and bubbles, leaves behind; quiet, it never stings | 1.6 | -13 | 3 |
+| `CelestiaSanctuary` | Herb Screen opens | a swell of leaves with a low push under it, because it throws enemies back | 1.4 | -6 | 2 |
+| `CelestiaCall` | her ultimate begins | a brew that boils up, leaves rising | 1.6 | -5 | 1 |
+| `CelestiaReturn` | a fallen hero comes back | the draught is poured, leaves and bubbles, a few wooden notes | 2.2 | -4 | 1 |
 
 ## Lielle
 

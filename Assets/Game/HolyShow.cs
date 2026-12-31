@@ -30,7 +30,7 @@ public class HolyShow : MonoBehaviour
                 case "sanctuary": Holy.Sanctuary(healer, 3); Holy.Sanctuary(ally, 3); break;
                 case "vow1": Holy.Vow(healer, 1); break;
                 case "vow2": Holy.Vow(healer, 2); break;
-                case "barrier": Holy.Barrier(ally, 2.6f, true); break;
+                case "barrier": Holy.Barrier(ally, 2.6f, true, true); break;
                 case "grace": Holy.Grace(ally, 2.6f); break;
                 case "return": Holy.Return(ally, 2.4f, f => ((Hero)f).Rise(.5f, false)); break;
             }

@@ -19,9 +19,9 @@ public sealed class Wake
     // The first one that fits is taken; the last one fits everybody.
     static readonly Wake[] All =
     {
-        // Celestia: the copies stand still in soft light and get thin from the feet upwards; a few petals sink from them.
-        new() { name = "light", whose = h => h.job == Job.Healer, old = C(1, .85f, .55f, .74f), young = C(1, .97f, .86f, .92f), line = C(.93f, .58f, .20f, .80f), heart = C(1, .98f, .90f), ends = Ends.Fade, life = .62f, begins = .15f, order = .55f, rise = .05f, swell = .012f,
-            bit = Bit.Petal, bits = 2, size = .085f, stays = .75f, wild = .28f, way = new(0, .25f, 0), weight = .8f, flutter = .07f, dark = C(1, .80f, .55f), light = C(1, .97f, .92f) },
+        // Tansy: the copies stand still in green vapour and get thin from the feet upwards; a few leaves sink from them.
+        new() { name = "light", whose = h => h.job == Job.Healer, old = C(.28f, .50f, .20f, .72f), young = C(.66f, .82f, .46f, .88f), line = C(.07f, .22f, .08f, .85f), heart = C(.86f, .95f, .70f), ends = Ends.Fade, life = .62f, begins = .15f, order = .55f, rise = .05f, swell = .012f,
+            bit = Bit.Petal, bits = 2, size = .085f, stays = .75f, wild = .28f, way = new(0, .25f, 0), weight = .8f, flutter = .07f, dark = C(.20f, .42f, .10f), light = C(.62f, .80f, .28f) },
         // Lielle: the copies waver like a picture in water, sink and break into round drops from the head down.
         new() { name = "water", whose = h => h.job == Job.Assassin, old = C(.36f, .50f, .66f, .74f), young = C(.70f, .80f, .88f, .88f), line = C(.13f, .20f, .32f, .9f), heart = C(.94f, .97f, 1), ends = Ends.Drops, life = .52f, begins = .18f, grain = 6.5f, order = -.7f, sway = .05f, waves = 7, rise = -.22f,
             bit = Bit.Drop, bits = 4, size = .05f, stays = .42f, wild = .55f, way = new(0, .5f, 0), weight = 5, dark = C(.34f, .47f, .62f), light = C(.82f, .90f, .96f) },

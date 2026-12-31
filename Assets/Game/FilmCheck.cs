@@ -198,7 +198,7 @@ public static class FilmCheck
                     switch (name.Substring(6).ToLowerInvariant())
                     {
                         case "barrier": case "barrier half": case "barrier last":          // whole; three of six parts; the last one, then gone
-                            Holy.Left = name.EndsWith("half") ? .5f : name.EndsWith("last") ? 1 / 6f : 1; Holy.Barrier(star, 9, false); for (int i = 0; i < 110; i++) yield return Picture(); Holy.Left = 0; for (int i = 0; i < 50; i++) yield return Picture(); Holy.Left = -1; continue;
+                            Holy.Left = name.EndsWith("half") ? .5f : name.EndsWith("last") ? 1 / 6f : 1; Holy.Barrier(star, 9, false, star.job == Job.Healer); for (int i = 0; i < 110; i++) yield return Picture(); Holy.Left = 0; for (int i = 0; i < 50; i++) yield return Picture(); Holy.Left = -1; continue;
                         case "sanctuary": Holy.Sanctuary(star, 1.6f); break;
                         case "vow": Holy.Vow(star, 1); break;
                         case "pulse": for (int k = 1; k < 4; k++) { Holy.Pulse(star, k, 2.4f); for (int i = 0; i < 40; i++) yield return Picture(); } break;

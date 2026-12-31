@@ -1,6 +1,18 @@
 # VFX team
 
-## Isveig, Severine, Nashira: own effects (30 December 2026): start here
+## Tansy is nature, not holy (31 December 2026): start here
+
+- **Held by:** Claude VFX lead, branch `claude/vfx-lead-2026-12-31b`, worktree `.claude/worktrees/vfx-lead-1231b`.
+- **Effects** (`bab36ca5`): leaves, a vine of herbs, green vapour, her bottle and drops. `HolyArt.cs` (shapes), `Resources/Holy.shader` (drawing), lamp and ghost trail green. No rule, timing or text changed. Code names keep Celeste / Holy.
+- **Sounds** (`b5200b4c`): cork, bottle, pour, bubbles, leaves; calculated only (`Tools/synth.py`, `none` in `Design/sounds.txt`). Listening clip: `D:/AnimeArt/HeroGacha/listen/tansy-sounds-2026-12-31.mp3` (shot, hit, heal, Herb Screen, call, return).
+- **Texts:** none of hers reads holy.
+- **Checked:** game and editor code compile, 45 shaders clean, pictures of the preview (`Tools/look/run.sh sanct|vow|shot|beam|call`). **Not seen in Unity, not heard by anybody, no phone.**
+- **To mind:** `Holy.Barrier` is also the barrier of Reinhart, Isveig, Severine and the knight's shells: they now show her leaves (before, the same ring painted green).
+- Sound tools here: `scipy` and `soundfile` are not installed; a resampling stand-in is in `D:/AnimeArt/HeroGacha/work/vfx/shim` (`PYTHONPATH`); the closing check of `sounds.py cut` and `hear.py` do not run.
+- **Stopped here** (31 December, 10:53, account switch). `3cf37eea`: the leaf ring is Tansy's alone (`Holy.Barrier(..., herbs)`, old drawing as `Old*` in `Holy.shader`); compiles, shaders clean, not seen. The line above under "To mind" is mended by it.
+- **Left:** (1) Unity films, coordinator's condition for shipping: run `D:/AnimeArt/HeroGacha/work/vfx/tansy-film/film.sh` through `heavy.py` (Library is already copied; the first import had not finished after 30 minutes and was stopped), look, then `merge_ready`. (2) The audit of all effects and sounds (handoff of 31 December): one common rule, worst first, one commit each. So far: all 113 effect sound files are level (within 2.5 dB of -17); effects made from a picture sheet made outside Unity: `Drawn.png` (`Tools/fire_atlas.py`, `Cels.shader`, puffs in `Pyre.cs`), to rebuild.
+
+## Isveig, Severine, Nashira: own effects (30 December 2026)
 
 - **Held by:** Claude VFX lead, branch `claude/reverent-edison-d1e9cf`, on top of `9ea088eb` (holds the batch after 1.30 below).
 - **Status:** built, joined and seen in Unity (30 December 2026, 07:00); READY. The `.meta` files are committed. Nothing pushed.

@@ -166,7 +166,7 @@ public static class Cues
             case "leap": At(Cue.AngelLeap); break; case "slam": At(Cue.AngelSlam, lands); break; case "bash": At(Cue.AngelBash, lands); break; case "cone": At(Cue.AngelCone, lands - .12f); break;          // the swing comes before the cut
             case "swap": At(Cue.AngelSwap); break; case "rain": At(Cue.AngelRain); break; case "beam": At(Cue.AngelBeam); break; case "heaven": At(Cue.AngelHeaven); break; case "spear": At(Cue.AngelFall, lands); break;
             case "smoke": At(Cue.WolfSmoke); break; case "rend": At(Cue.WolfRend, lands); break; case "howl": At(Cue.WolfHowl); break;
-            case "rally": At(Cue.AngelLeap); break; case "shelter": At(Cue.CelestiaSanctuary, lands); break; case "taunt": At(Cue.AngelBash); break;          // the skill of the spear: she runs, the barrier opens, she calls the enemies
+            case "rally": At(Cue.AngelLeap); break; case "shelter": At(Cue.AngelSwap, lands); break; case "taunt": At(Cue.AngelBash); break;          // the skill of the spear: she runs, the barrier opens, she calls the enemies
             default: return false;
         }
         return true;
