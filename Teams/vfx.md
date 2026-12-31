@@ -3,7 +3,7 @@
 ## Audit of effects and sounds (31 December 2026, improvement round): start here
 
 - **Held by:** Claude VFX lead, branch `claude/vfx-lead-improve-1231`, worktree `.claude/worktrees/vfx-improve` (on `claude/vfx-lead-2026-12-31b` and `main`).
-- **The rule:** `Design/effects.md`, with what still breaks it, worst first.
+- **The rule:** `Design/EFFECTS.md`, "One rule for effects and sounds", with what still breaks it, worst first.
 - **Done:** all fire made by Unity (`d28a2cae`, `Drawn.png`, `Cels.shader`, `fire_atlas.py` gone; a burst's puffs are live balls); barriers in the giver's colour (`ee21009a`); Reinhart and Suyin have sounds (`081f19be`, clip `D:/AnimeArt/HeroGacha/listen/reinhart-suyin-2026-12-31.mp3`).
 - **Checked:** game and editor code compile, 44 shaders clean, `comments.py`, sim `cues`; the barrier colours seen in the browser preview. **Not seen in Unity** (also not the new puffs), not heard by anybody, no phone.
 
