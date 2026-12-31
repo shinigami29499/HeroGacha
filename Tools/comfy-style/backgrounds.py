@@ -22,7 +22,7 @@ STYLE = ('no humans, anime background art, painterly, soft gradient shading, del
          'gentle rim light, pastel colors, large simple shapes, clean composition, masterpiece, best quality, amazing quality, very aesthetic, absurdres')
 AVOID = ('1girl, 1boy, person, people, crowd, silhouette of a person, character, animal, face, text, watermark, signature, logo, '
          'frame, border, 3d, photorealistic, photo, high contrast, oversaturated, hard shading, flat color, sketch, modern, '
-         'car, technology, power lines, lowres, blurry, bad quality, worst quality, jpeg artifacts, nsfw')
+         'car, technology, power lines, cross, crucifix, clock, lowres,blurry, bad quality, worst quality, jpeg artifacts, nsfw')
 
 # first: width and height of the first pass; up: how much larger the detail pass is; size: what comes out
 KINDS = {
@@ -38,7 +38,7 @@ KINDS = {
     'ground': dict(title='4 Battle ground, seen from above', first=(1472, 896), up=1.5, size=(2560, 1792),
                    words='scenery, ground texture, top-down view, directly from above, orthographic, flat ground filling the whole picture, '
                          'no horizon, no sky, open clear middle, low details in the middle, muted midtones',
-                   subject='temple courtyard paving of pale stone slabs, moss in the joints, fallen petals, grass at the far and near edges'),
+                   subject='old temple courtyard, large irregular flagstones of pale stone, moss in the joints, a few fallen petals, grass and small flowers at the far and near edges'),
 }
 SEAM = 192          # ground only: pixels of the first pass that are blended over the left edge, so left meets right
 GROUND_DENOISE = .72
@@ -53,7 +53,7 @@ def graph(kind, seed=7, subject=None, prefix=None):
     node(2, 'PrimitiveStringMultiline', 'SUBJECT: change only this', value=subject or k['subject'])
     node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=k['words'] + ', ' + STYLE, delimiter=', ')
     node(4, 'CLIPTextEncode', 'Prompt', text=['3', 0], clip=['1', 1])
-    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, side view' if ground else ''), clip=['1', 1])
+    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view' if ground else ''), clip=['1', 1])
     if ground:
         node(6, 'LoadImage', 'Layout from above (leave)', image=GUIDE)
         node(7, 'VAEEncode', 'Layout', pixels=['6', 0], vae=['1', 2])
@@ -98,15 +98,31 @@ def layout():
     edge = np.clip((np.abs(y - .53) - .27) / .12, 0, 1)[..., None]
     a = np.array([168, 156, 142]) * (1 - edge) + np.array([104, 106, 92]) * edge
     im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im)
-    top = int(h * .24)
-    while top < h * .82:
-        tall = int(r.uniform(70, 110)); x = -int(r.uniform(0, 90))
-        while x < w:
-            wide = int(r.uniform(90, 190)); t = int(r.uniform(150, 192))
-            if not (top < h * .32 or top > h * .72) or r.random() < .55:
-                d.rounded_rectangle([x + 3, top + 3, x + wide - 3, top + tall - 3], 14, fill=(t, t - 10, t - 22), outline=(88, 80, 72), width=3)
-            x += wide
-        top += tall
+    # irregular flagstones, not rows: rows read as a brick wall
+    pts = np.array([(x + r.uniform(-52, 52), y_ + r.uniform(-42, 42)) for j, y_ in enumerate(range(int(h * .22), int(h * .86), 108))
+                    for x in range(-160 + (j % 2) * 80, w + 240, 165)])
+    for px, py in pts:
+        if (py < h * .32 or py > h * .72) and r.random() < .45:
+            continue
+        cell = [(px - 240, py - 240), (px + 240, py - 240), (px + 240, py + 240), (px - 240, py + 240)]
+        for qx, qy in pts[(np.hypot(pts[:, 0] - px, pts[:, 1] - py) < 420)]:
+            far = np.hypot(qx - px, qy - py)
+            if far < 1:
+                continue
+            nx, ny, lim = (qx - px) / far, (qy - py) / far, far / 2 - 4
+            cut = []
+            for (ax, ay), (bx, by) in zip(cell, cell[1:] + cell[:1]):
+                da, db = (ax - px) * nx + (ay - py) * ny - lim, (bx - px) * nx + (by - py) * ny - lim
+                if da <= 0:
+                    cut.append((ax, ay))
+                if (da < 0) != (db < 0) and da != db:
+                    cut.append((ax + (bx - ax) * da / (da - db), ay + (by - ay) * da / (da - db)))
+            cell = cut
+            if len(cell) < 3:
+                break
+        if len(cell) >= 3:
+            t = int(r.uniform(150, 190))
+            d.polygon(cell, fill=(t, t - 10, t - 22), outline=(96, 88, 80), width=3)
     for _ in range(1400):
         x, far = r.uniform(0, w), r.random() < .5
         yy = r.uniform(0, h * .22) if far else r.uniform(h * .84, h); s = r.uniform(6, 22); t = int(r.uniform(70, 130))
