@@ -392,3 +392,13 @@ lore update: hidden village - excellent swordman
 ```
 
 Read by the coordinator as: the hidden village, home of Suyin and Tansy, is known for its excellent swordsmen.
+
+1 January 2027, with the card and sheet of a new heroine. Kept as typed.
+
+```text
+remove severine completly -> add this heroin
+origin: red kingdom
+daughter of war general
+```
+
+Read by the coordinator as: Severine leaves the game entirely and this new heroine takes that place. She is of the red kingdom, the daughter of a war general.

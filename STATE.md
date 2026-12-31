@@ -91,6 +91,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Tansy's ribbons are stiff** (owner, 1 January 2027: "tansy. In the image I capture, 2 floating ribbon b2 her still stiff"; crop `D:/AnimeArt/HeroGacha/work/owner-feedback-2027-01-01/stiff.png`): the two ribbons floating behind Tansy. Model lead 152 makes them move in the new model, films them before READY, and adds the line to the redo log in `Design/MODEL_RULES.md`.
 
+**New heroine, Severine out** (owner, 1 January 2027: "remove severine completly -> add this heroin / origin: red kingdom / daughter of war general"): art in `D:/AnimeArt/HeroGacha/work/redblade-owner-2027-01-01/` card.webp, sheet.webp (folder name is a placeholder, long black sword with red bindings). Coordinator's reading: she takes Severine's place, Knight class and fighting style; a player who had Severine gets her. Severine leaves the game in the same release the new heroine arrives, not before (code, texts, pictures, model; Git keeps the old, art outside Git is kept). Story lead: name and text. Fight: kit and saves. Model: card and model, after Solenne. UI writer: texts.
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):
