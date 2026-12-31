@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>All heroes, and the page of one of them.
-/// Gallery: every hero once in a grid, with a choice of class; a star marks who is in the team.
+/// Gallery: every hero once as a tall card in a grid, the classes as a column of filters at the left; a star marks who is in the team, and the way to the team page stands at the upper right.
 /// Page: the hero cut out, large, with the name, the numbers and the skills; a tap on a skill opens its page (HudSkill.cs), where the text and every marked word stand in large letters.</summary>
 public partial class Hud
 {
@@ -14,7 +14,7 @@ public partial class Hud
     /// <summary>A large picture. In memory only while its page is open. part: what is seen of the drawing.</summary>
     class Large { public string page; public Slab on; public string file; public Rect part; public Func<Pic> old; public float window; public Texture held; public Slab film; public string loop; public Vector2Int grid; }          // film, loop, grid: the moving card over it and the size of its picture (HudFilm.cs), only for the drawing "portrait"
     readonly List<Large> larges = new();
-    void Late(string page, Slab s, Kit k, string name, Func<Pic> old) { var l = new Large { page = page, on = s, file = k.art == null ? null : File(k, name), part = s.part, old = old }; larges.Add(l); if (name == "portrait") { var size = s.rectTransform.sizeDelta; l.window = size.x / size.y; Film(l, k); } }
+    void Late(string page, Slab s, Kit k, string name, Func<Pic> old, bool moving = true) { var l = new Large { page = page, on = s, file = k.art == null ? null : File(k, name), part = s.part, old = old }; larges.Add(l); if (name == "portrait") { var size = s.rectTransform.sizeDelta; l.window = size.x / size.y; if (moving) Film(l, k); } }
     // A tall, narrow card shows every hero alike: head to waist, the face the same size and at the same height (owner, 31 December 2026). The drawing is only cut, never drawn out.
     // Where the face is, in points of the 720 x 1008 card: between the eyes, and from there down to the chin (the numbers of "head" in Tools/cards.py; Evamor's own, beside her sister).
     static readonly Dictionary<string, Vector3> Faces = new() { { "lin", new(358, 262, 68) }, { "evamor", new(438, 262, 68) }, { "severine", new(338, 260, 82) }, { "lielle", new(362, 262, 66) }, { "tansy", new(352, 262, 88) }, { "reinhart", new(359, 262, 66) }, { "suyin", new(358, 264, 90) }, { "nashira", new(360, 265, 66) }, { "isveig", new(356, 264, 70) } };
@@ -60,69 +60,80 @@ public partial class Hud
 
     RectTransform galleryBack, bookBack;              // both are the place "back": Open says which one counts
     // sorted: 0 by level, 1 by strength.
-    Job? onlyClass; int sorted; (Vector2 size, Job? job, string state) hung; (Vector2 size, float scale, bool alone) framed; RectTransform roster;
-    /// <summary>A story fight that Lin fights by herself is running: another team would change nothing in it, so the page shows the heroes without the field.</summary>
+    Job? onlyClass; int sorted; (Vector2 size, float scale, bool alone) framed; (Vector2 size, Job? job, string state) hung; RectTransform roster, heroesAll;
+    /// <summary>A story fight that Lin fights by herself is running: another team would change nothing in it, so the page shows no way to the team.</summary>
     static bool Lone => StoryRun.On && Trial.Now.alone;
 
-    /// <summary>Heroes and team on one page (owner, 29 December 2026: "change the heroes ui and combine with team", "Heroe now show list with filtered calss elemenetal system"; the elements are gone since 31 December): at the left the field with the places of the team (HudTeam.cs), at the right all heroes as cards and the classes. A tap on a card opens the page of the hero, pushed to the left the hero comes along with the finger onto the field.</summary>
+    /// <summary>The list of all heroes (owner, 1 January 2027: "show hero list like this"): tall cards in a grid, the class stacked at the upper left of each, the level large at the lower left, the name at the lower right on a band of the hero's colour; the classes as a column of filters at the left with all heroes first, the sorting and the team at the top. A tap on a card opens the page of the hero.</summary>
     void Gallery()
     {
-        inStory = false; bool fresh = Page != "heroes"; var glass = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor, Lone);
-        if (!gallery || framed != glass) { EndStage(); Forget("heroes", ref gallery); framed = glass; (sorted, onlyClass) = Progress.Shelf; roster = null; hung = default; teamAll = Hall("Heroes", out gallery); if (!Lone) Field(teamAll); Header(teamAll, "back", "Heroes", () => Open(Back_("heroes"))); galleryBack = places["back"]; teamChips = Lone ? null : At(teamAll, TeamsX, 0, FieldX + FieldW + 30 - TeamsX, Finger); fresh = true; }
-        Roster(); if (!Lone) { Lined(fresh); Teams_(); }
+        inStory = false; var glass = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor, Lone);
+        if (!gallery || framed != glass) { Forget("heroes", ref gallery); framed = glass; (sorted, onlyClass) = Progress.Shelf; roster = null; hung = default; heroesAll = Hall("Heroes", out gallery); Header(heroesAll, "back", "Heroes", () => Open(Back_("heroes"))); galleryBack = places["back"]; }
+        Roster();
     }
 
-    /// <summary>The right side: which heroes are seen, and the heroes themselves. Made anew only when something of it has changed; the field stays.</summary>
+    /// <summary>What stands under the head of the page. Made anew only when something of it has changed.</summary>
     void Roster()
     {
-        string now = ""; foreach (var j in Everybody()) now += Progress.Level(j) + (Progress.Owns(j) ? "+" : "-"); now += sorted; var want = (framed.size, onlyClass, now); if (roster && hung == want) return; hung = want; if (roster) { foreach (var x in larges) if (x.page == "heroes") { x.page = "old"; Leave(x); } larges.RemoveAll(x => x.page == "old" && x.on && x.on.transform.IsChildOf(roster)); Destroy(roster.gameObject); }
-        float x0 = Lone ? 60 : FieldX + FieldW + 50, room = PageW - 40 - x0; var all = roster = At(teamAll, x0, 0, room, PageH); marks_.Clear(); var every = Everybody();
+        var every = Everybody(); string now = sorted + "/" + Progress.Taken; foreach (var j in every) now += Progress.Level(j) + (Progress.Owns(j) ? "+" : "-") + (Fights(Kit.Of(j)) ? "t" : "");
         if (onlyClass is { } gone && !every.Exists(j => Kit.Of(j).Class == gone)) onlyClass = null;          // what was kept may name what there is no more
-        // The classes and the sorting at the foot, so that the cards have the best place (owner, 30 December 2026: "bad filter"). A second tap on a chosen class takes it back.
-        float at = 0, foot = PageH - EdgeB - Finger; const float Order_ = 170;
-        var classes = new List<Job>(); foreach (var j in every) if (!classes.Contains(Kit.Of(j).Class)) classes.Add(Kit.Of(j).Class); classes.Sort();          // one chip for each class, however many heroes it has
-        Bar(0, foot, room - Order_ - 8);
-        // Each chip is as wide as its word needs, and what is left is shared: the letters cannot become smaller to fit equal parts.
-        var needs = classes.ConvertAll(j => Mathf.Max(Finger, Wide(Kit.Of(j).Name, 30) + 24)); float spare = room - Order_ - 8; foreach (float n in needs) spare -= n; spare /= classes.Count;
-        for (int i = 0; i < classes.Count; i++) { var c = classes[i]; float w = needs[i] + spare; Stacked(at, foot, w, "class" + c, Names[(int)c], Kit.Of(c).Name, onlyClass == c, () => Shelve(sorted, onlyClass == c ? null : c)); at += w; }
-        // The sorting goes round with each tap.
-        Bar(room - Order_, foot, Order_); Stacked(room - Order_, foot, Order_, "herosort", sorted == 0 ? "raise" : "power", sorted == 0 ? Said("raise.level") : Said("power"), false, () => Shelve((sorted + 1) % 2, onlyClass));
+        var want = (framed.size, onlyClass, now); if (roster && hung == want) return; hung = want; if (roster) { foreach (var x in larges) if (x.page == "heroes") { x.page = "old"; Leave(x); } larges.RemoveAll(x => x.page == "old" && x.on && x.on.transform.IsChildOf(roster)); Destroy(roster.gameObject); }
+        var all = roster = At(heroesAll, 0, 0, PageW, PageH);
 
-        float Top = Lone ? Finger + 24 : EdgeT; const float Gap = 24; var list = every.FindAll(j => onlyClass is not { } o || Kit.Of(j).Class == o);
-        list = new List<Job>(System.Linq.Enumerable.OrderByDescending(list, j => sorted == 1 ? PowerOf(Kit.Of(j), Grown(Progress.Level(j), Progress.Stars(j))) : Progress.Level(j)));          // equals keep their order
-        // Four heroes or fewer stand as large cards in two rows that fill the room.
-        bool few = every.Count <= 4; int columns = few ? Lone ? 4 : 2 : Mathf.Max(3, Mathf.RoundToInt(room / (every.Count > 6 ? 300 : 380))); float wide = (room - (columns - 1) * Gap) / columns, seen = foot - 8 - Top, high = few ? Mathf.Min(wide * 7 / 5, Lone ? seen - 26 : (seen - 26 - Gap) / 2) : Mathf.Min(wide * 7 / 5, Mathf.Max(wide * 1.12f, (seen - 26 - Gap) / 2)); int rows = (list.Count + columns - 1) / columns; float whole = rows * (high + Gap) + 26 - Gap;          // two rows are seen whole
-        bool moves_ = whole > seen;
-        var view = At(all, -20, Top, room + 40, seen); Flat(view, Clear).raycastTarget = true; places["heroeslist"] = view; var sheet = At(view, 0, 0, room + 40, Mathf.Max(seen, whole)); ScrollRect push = null;
-        if (moves_) { var mask = view.gameObject.AddComponent<RectMask2D>(); mask.softness = new Vector2Int(0, 30); push = view.gameObject.AddComponent<ScrollRect>(); push.content = sheet; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; }
-        for (int i = 0; i < list.Count; i++) { var r = Plate_(sheet, list[i], 20 + i % columns * (wide + Gap), 26 + i / columns * (high + Gap), wide, high, list.Count > Many, push); if (i < 3 * columns) Come(r, new Vector2(0, -Rise * 1.6f), .03f * (i % columns + 2 * (i / columns))); }
+        // At the top right the team with how many of its places are taken, beside it the sorting, which goes round with each tap.
+        const float TeamW = 260, SortW = 300; float right = PageW - 40;
+        if (!Lone) { var team = Plate(right - TeamW, TeamW, "teamway", new Color(.17f, .17f, .20f), () => Go("team")); Sign(At(team, 36, (BackH - IconM) / 2, IconM, IconM), "heroes", White); Word(At(team, 36 + IconM, 0, TeamW - 36 - IconM - 16, BackH), Progress.Taken + " / " + Amounts.TeamMost, TextRow, White, TextAnchor.MiddleCenter, true, false); right -= TeamW + Gap3; }
+        var sort = Plate(right - SortW, SortW, "herosort", Color.white, () => Shelve((sorted + 1) % 2, onlyClass)); Sign(At(sort, 32, (BackH - IconM) / 2, IconM, IconM), sorted == 0 ? "raise" : "power", Ink); Word(At(sort, 32 + IconM, 0, SortW - 32 - IconM - 16, BackH), sorted == 0 ? Said("raise.level") : Said("power"), TextRow, Ink, TextAnchor.MiddleCenter, true, false);
 
-        void Shelve(int sort, Job? job) { (sorted, onlyClass) = Progress.Shelf = (sort, job); Open("heroes"); }
-        void Bar(float x, float y, float w) => Flat(At(all, x, y + (Finger - 120) / 2, w, 120), A(Color.white, .7f)).Cut(CornerL);
-        // A choice with its word under its sign: the classes and the sorting fit side by side, each as wide as a finger.
-        void Stacked(float x, float y, float w, string place, string sign, string word, bool on, Action act, Color? tone = null)
+        // The filter at the left: all heroes first, then one tile for each class there is. A second tap on a chosen class takes it back.
+        var classes = new List<Job>(); foreach (var j in every) if (!classes.Contains(Kit.Of(j).Class)) classes.Add(Kit.Of(j).Class); classes.Sort();
+        const float Rail = 150; float top = Finger + Gap2, step = Mathf.Min(Finger, (PageH - EdgeB - top) / (classes.Count + 1)), side = step - Gap3;
+        for (int i = 0; i <= classes.Count; i++)
         {
-            var r = At(all, x, y, w - 1, Finger); places[place] = r; var back = At(r, 6, (Finger - 108) / 2, w - 12, 108); if (on) Flat(back, tone ?? Ink).Cut(CornerL);
-            var ink = !on ? Ink : tone is { g: > .6f, maxColorComponent: > .9f } ? Ink : Color.white; Sign(At(back, (w - 12 - IconM) / 2, word == "" ? 32 : 12, IconM, IconM), sign, on ? ink : tone ?? ink); if (word != "") Word(At(back, 0, 60, w - 12, 40), word, Into(word, TextNote, (w - 20)), ink, TextAnchor.MiddleCenter, true, false); OnTap(Flat(At(r, 0, 0, w - 1, Finger), Clear), act);
+            Job? c = i == 0 ? null : classes[i - 1]; var r = At(all, 40, top + (i) * step, Rail, step); places["class" + (c is { } named ? named.ToString() : "all")] = r; bool on = onlyClass == c; float x = (Rail - side) / 2, y = (step - side) / 2;
+            if (on) Flat(At(r, x - 8, y - 8, side + 16, side + 16), Ink).Cut(CornerL);
+            Flat(At(r, x, y, side, side), c is { } job ? Color.Lerp(Theme(Kit.Of(job)).strip, Color.black, .1f) : Color.white).Cut(CornerM); Sign(At(r, (Rail - IconXL) / 2, (step - IconXL) / 2, IconXL, IconXL), c is { } sign ? Names[(int)sign] : "heroes", c == null ? Ink : White);
+            OnTap(Flat(At(r, 0, 0, Rail, step), Clear), () => Shelve(sorted, on ? null : c));
+        }
+
+        var list = every.FindAll(j => onlyClass is not { } o || Kit.Of(j).Class == o);
+        list = new List<Job>(System.Linq.Enumerable.OrderByDescending(list, j => sorted == 1 ? PowerOf(Kit.Of(j), Grown(Progress.Level(j), Progress.Stars(j))) : Progress.Level(j)));          // equals keep their order
+        // Two rows are seen whole; a card is never wider than two thirds of its height.
+        float x0 = 40 + Rail + Gap4, room = PageW - 40 - x0, seen = PageH - EdgeB - top; int columns = Mathf.Clamp(Mathf.RoundToInt(room / 340), 5, 7);
+        float high = Mathf.Min((room - (columns - 1) * Gap3) / columns * 1.75f, (seen - 8 - Gap3) / 2), wide = Mathf.Min((room - (columns - 1) * Gap3) / columns, high / 1.5f);
+        float whole = 8 + (list.Count + columns - 1) / columns * (high + Gap3) - Gap3 + 8;
+        var view = At(all, x0 - 20, top, room + 40, seen); Flat(view, Clear).raycastTarget = true; places["heroeslist"] = view; var sheet = At(view, 0, 0, room + 40, Mathf.Max(seen, whole));
+        if (whole > seen) { var mask = view.gameObject.AddComponent<RectMask2D>(); mask.softness = new Vector2Int(0, 30); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = sheet; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; }
+        for (int i = 0; i < list.Count; i++) { var r = Plate_(sheet, list[i], 20 + i % columns * (wide + Gap3), 8 + i / columns * (high + Gap3), wide, high); if (i < 2 * columns) Come(r, new Vector2(0, -Rise * 1.6f), .03f * (i % columns + 2 * (i / columns))); }
+
+        void Shelve(int sort_, Job? job) { (sorted, onlyClass) = Progress.Shelf = (sort_, job); Open("heroes"); }
+        // A plate of the head of the page, as high as the Back button, and as high as a finger to touch.
+        RectTransform Plate(float x, float w, string place, Color fill, Action act)
+        {
+            var r = At(all, x, EdgeT, w, BackH); places[place] = r; Flat(At(r, 0, 5, w, BackH), Shade).Round(CornerM).Soft(16); Flat(At(r, 0, 0, w, BackH), fill).Round(CornerM); OnTap(Flat(At(r, 0, -Mathf.Min(EdgeT, (Finger - BackH) / 2), w, Finger), Clear), act); return r;
         }
     }
-    const int Many = 8;          // with more heroes the cards take the face from the sheet of the fight, which is in memory anyway, and do not move
-    /// <summary>What the field changes on a card: the star of who is in the team, and how many stand there.</summary>
-    readonly Dictionary<Job, (GameObject star, Text many)> marks_ = new();
 
-    /// <summary>A hero in the grid: the drawing to its edges, no frame; the words lie on a dark that comes out of the drawing itself. push: the grid, if it can be pushed. A tap counts when the finger goes, because the card may be pulled onto the field.</summary>
-    RectTransform Plate_(RectTransform on, Job job, float x, float y, float w, float h, bool small, ScrollRect push)
+    /// <summary>The class of a hero as a small coloured tile with its sign.</summary>
+    void ClassTile(Transform on, float x, float y, float s, Job job)
+    {
+        var c = Kit.Of(job).Class; var r = At(on, x, y, s, s); Flat(r, Color.Lerp(Theme(Kit.Of(c)).strip, Color.black, .1f)).Cut(CornerS); float sign = s * .7f; Sign(At(r, (s - sign) / 2, (s - sign) / 2, sign, sign), Names[(int)c], White);
+    }
+
+    /// <summary>A hero in the grid: the drawing to its edges, standing still; the level and the name lie on a band that comes out of the drawing in the hero's colour.</summary>
+    RectTransform Plate_(RectTransform on, Job job, float x, float y, float w, float h)
     {
         var k = Kit.Of(job); var deep = new Color(.045f, .02f, .035f); var r = At(on, x, y, w, h); places["hero" + job] = r; bool owned = Progress.Owns(job);
         Flat(At(r, 0, 8, w, h), A(Shade, .32f)).Round(CornerL).Soft(28); Flat(At(r, 0, 0, w, h), deep).Round(CornerL); var tone = owned ? Color.white : new Color(.45f, .45f, .5f);
-        if (small) Draw(At(r, 0, 0, w, h), Portrait(k, 0, w / h, .72f), tone).Round(CornerL); else Late("heroes", Draw(At(r, 0, 0, w, h), null, new Rect(0, 0, 1, 1), tone).Round(CornerL), k, "portrait", () => OldFace(0, w / h));
-        Flat(At(r, 0, h - 210, w, 210), A(deep, 0)).Foot(A(deep, .92f)).Ramp(0, .75f).Round(CornerL).free = true;
-        Word(At(r, 22, h - 116, w - 40, 58), k.hero, Into(k.hero, TextHead, (w - 44)), White, thick: true);
-        Sign(At(r, 22, h - 52, IconS, IconS), Names[(int)Kit.Of(job).Class], White); if (owned) Word(At(r, w - 172, h - 56, 150, 38), Said("level", Progress.Level(job)), TextNote, White, TextAnchor.MiddleRight);
-        var star = At(r, w - 74, 14, 60, 60); Flat(star, A(deep, .75f)).Capsule(30); Member(star, 14, 14, 32, Gold); marks_[job] = (star.gameObject, Word(At(r, w - 170, 14, 86, 60), "", TextBody, Gold, TextAnchor.MiddleRight, true)); Marked(job);
-        var tap = Flat(At(r, 0, 0, w, h), Clear); OnTap(tap, () => { if (awaits > 0 && owned) Called_(job); else Turn(job); }); tap.GetComponent<Tap>().late = true; if (owned && !Lone) Pulled(tap, job, push); return r;
+        Late("heroes", Draw(At(r, 0, 0, w, h), null, new Rect(0, 0, 1, 1), tone).Round(CornerL), k, "portrait", () => OldFace(0, w / h), false);
+        var band = Theme(k).strip; var low = Color.Lerp(band, Color.black, .45f);
+        Flat(At(r, 0, h - 200, w, 200), A(low, 0)).Foot(A(low, .96f)).Ramp(0, .8f).Round(CornerL).free = true; Flat(At(r, CornerL, h - 9, w - 2 * CornerL, 8), band).Capsule(4);
+        if (owned) { Word(At(r, 20, h - 122, 120, 38), Said("raise.level"), TextNote, Pale); Word(At(r, 20, h - 90, 130, 76), Progress.Level(job).ToString(), TextGreat, White, thick: true); }
+        float named = w - 136 - 16; Word(At(r, w - 16 - named, h - 68, named, 52), k.hero, Into(k.hero, TextHead, named), White, TextAnchor.MiddleRight, true);
+        ClassTile(r, 14, 14, 72, job);
+        if (Fights(k)) { var star = At(r, w - 74, 14, 60, 60); Flat(star, A(deep, .75f)).Capsule(30); Member(star, 14, 14, IconS, Gold); }
+        var tap = Flat(At(r, 0, 0, w, h), Clear); OnTap(tap, () => Turn(job)); tap.GetComponent<Tap>().late = true; return r;
     }
-    void Marked(Job job) { if (!marks_.TryGetValue(job, out var m) || !m.star) return; int n = Fielding(Kit.Of(job)); m.star.SetActive(n > 0); m.many.text = n > 1 ? "x" + n : ""; }
     float Wide(string text, float size) { size = Sized(size); ruler ??= Prose.Ruler(plain, heavy, pages.GetComponent<Canvas>().scaleFactor); float w = 0; foreach (char c in text) w += ruler(c, false, size); return w; }
 
     // ---------------------------------------------------------------- the page of one hero

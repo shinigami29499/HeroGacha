@@ -173,7 +173,7 @@ public partial class Hud
         if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen]; int fight = chosen;
         var all = Hall("Ready", out var root); screens["ready"] = root; Header(all, "readyback", Said("fight.first", Numbered(fight)), () => Open("chapter")); if (!Trial.Of(fight).alone) TeamChips(At(all, TeamsX, 0, PageW - 40 - 780 - 20 - TeamsX, Finger), () => Open("ready"));
         const float panelW = 780, gap = 26, top = Finger + 40; float high = PageH - top - 40, from = PageW - 40 - panelW;
-        var team = Trial.Of(fight).alone ? new[] { Job.Warrior } : Progress.Fielded(); int places_ = Trial.Of(fight).alone ? 1 : Amounts.TeamMost;          // only who fights: Lin alone where she fights alone (owner, 30 December 2026)
+        var team = Trial.Of(fight).alone ? new[] { Job.Warrior } : Progress.Fielded(); int places_ = Trial.Of(fight).alone ? 1 : Amounts.TeamMost - Progress.Taken + team.Length;          // only who fights: Lin alone where she fights alone (owner, 30 December 2026)
         // More than five places stand in two lines, four above three: seven in one line would be slivers that show no face.
         int lines = places_ > 5 ? 2 : 1, across = (places_ + lines - 1) / lines; float room = from - 40 - gap, w = Mathf.Min(places_ == 1 ? 640 : lines == 1 ? 420 : 500, (room - (across - 1) * gap) / across), tall = (high - (lines - 1) * gap) / lines;
         for (int i = 0; i < places_; i++)
@@ -195,7 +195,7 @@ public partial class Hud
         // Who comes, as small pictures; an enemy without one (the Bright Guard) is left out.
         const float foe = 156; int seen = 0; foreach (var kind in Arena.Kinds(fight)) if (Resources.Load<Texture>("Foes/" + kind) is { } face) Draw(At(p, pad + seen++ * (foe + 20), 372, foe, foe), face, new Rect(0, 0, 1, 1), Color.white).Round(CornerM);
         var gives = Progress.Ahead(fight); float x = 0; for (int i = 0; i < gives.Length; i++) if (gives[i] > 0) { Flat(At(p, pad + x, 556, 200, 210), A(White, .88f)).Round(CornerM); Item_(p, pad + x, 556, 200, (Reward.Of)i, gives[i], "+", null, 0); x += 220; }
-        float y = high - MainH - 40; Press(p, pad, y - 130, inner, 96, "readyheroes", Said("result.heroes"), Kind_.White, () => Go("heroes")); Orange(p, pad + (inner - MainW) / 2, y, true, "readyfight", "Fight", () => ToFight(fight));
+        float y = high - MainH - 40; Press(p, pad, y - 130, inner, 96, "readyheroes", Said("result.heroes"), Kind_.White, () => Go("team")); Orange(p, pad + (inner - MainW) / 2, y, true, "readyfight", "Fight", () => ToFight(fight));
     }
 
     /// <summary>The key of the line that says what is new in this fight.</summary>
