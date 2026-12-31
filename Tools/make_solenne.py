@@ -1,7 +1,7 @@
 """Builds Solenne, who fights with bare hands and light, on the skeleton, face and hands of our own VRoid hero.
 blender -b --factory-startup -P Tools/make_solenne.py -- hero.vrm <out folder> [folder for pictures or -]
 Her look is the owner's four-view sheet of 1 January 2027 (work/mage-owner-2027-01-01/sheet.webp); the card beside it gives the face. Hair, dress, gold and sandals: solenne_parts.py.
-Metres, Z up, she looks to -Y, her left is +X. One pixel of the sheet is .00225 m of the fight body. All places are written as those of the fight body (x, y, height), the arms straight to the side; T, L, A, H, G and W give the places of the grown one.
+Metres, Z up, she looks to -Y, her left is +X. One pixel of the sheet is .00225 m of the fight body. All places are written as those of the fight body (x, y, height), the arms straight to the side; T, L, A, H, G and SV give the places of the grown one.
 Bones: Cloth_Skirt_0..21_0..5 the skirt, from the rear edge of the slit over her left leg round behind her to its front edge; Cloth_SleeveL/R_0..8_0..4 the falls of the sleeves; Hair_mane0..6 the long hair, Hair_braidL/R, Hair_knot0..1 and Hair_loose* the thin strands, Hair_lock_* the fringe and the sides."""
 import os, sys
 here = os.path.dirname(os.path.abspath(__file__)); MARK = "Solenne"; ASSETS = "Solenne"; FORM = 2
@@ -39,7 +39,7 @@ JP, SP, KP = JOINT["J_Bip_C_Hips"].copy(), stand("C_Hips").copy(), SIZES["J_Bip_
 def G(x, y, z): return JP + (Vector((x, y, z)) - SP) / KP
 def small_skirt(p): return SP + (Vector(p) - JP) * KP
 JA, SA, KA = {k: JOINT[f"J_Bip_{k}_UpperArm"].copy() for k in "LR"}, {k: stand(k + "_UpperArm").copy() for k in "LR"}, SIZES["J_Bip_L_UpperArm"]
-def W(s, q): k = "L" if s > 0 else "R"; return JA[k] + (Vector(q) - SA[k]) / KA
+def SV(s, q): k = "L" if s > 0 else "R"; return JA[k] + (Vector(q) - SA[k]) / KA
 def small_sleeve(p): k = "L" if p[0] > 0 else "R"; return SA[k] + (Vector(p) - JA[k]) * KA
 
 # the skull under the hair, lower and slimmer than the common one
@@ -56,7 +56,7 @@ exec(compile(open(os.path.join(here, "solenne_shape.py"), encoding="utf-8").read
 def grow():
     for c in range(CHAINS): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [G(*skirt(c / (CHAINS - 1), CTOP + (hem(c / (CHAINS - 1)) - CTOP) * (r + .15) / ROWS)) for r in range(ROWS)])
     for s, k in ((1, "L"), (-1, "R")):
-        for c in range(FALLS): chain_at(f"Cloth_Sleeve{k}_{c}", f"J_Bip_{k}_UpperArm", [W(s, sleeve(s, c / FALLS, r / (FROWS - 1) * .92 + .04)) for r in range(FROWS)])
+        for c in range(FALLS): chain_at(f"Cloth_Sleeve{k}_{c}", f"J_Bip_{k}_UpperArm", [SV(s, sleeve(s, c / FALLS, r / (FROWS - 1) * .92 + .04)) for r in range(FROWS)])
     for name, points in CHAINS_.items(): chain(name, "J_Bip_C_Head", [H(*p) for p in points])
 skeleton(grow)
 
