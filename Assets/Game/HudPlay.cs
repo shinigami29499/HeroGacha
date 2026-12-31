@@ -29,20 +29,29 @@ public partial class Hud
         YardTop(all, tried, plain); YardBoard(all, Kit.Of(tried), plain); if ((playNext ?? playPicked) is { } last) PlayTab(last); Lamps();
     }
 
+    RectTransform faces_;          // the row of who can be tried
+    /// <summary>Brings this face of the row into sight, as near the middle as the ends allow.</summary>
+    public static void PlayFace(string place) { if (!one.faces_ || !one.places.TryGetValue(place, out var cell)) return; var row = one.faces_; float wide = ((RectTransform)row.parent).rect.width; row.anchoredPosition = new Vector2(-Mathf.Clamp(cell.anchoredPosition.x - (wide - cell.rect.width) / 2, 0, row.rect.width - wide), row.anchoredPosition.y); }
+
     /// <summary>The way back, who is tried, and the dummies. On narrow glass the dummies stand in a second row.</summary>
     void YardTop(List<Playground.Act> all, Job tried, bool plain)
     {
-        var head = Box(play, Corner, EdgeL - 40, 20 - EdgeT, 1280, 2 * Finger, Corner); BackOn(play, "playback", "", Quit); float x = 202;
-        foreach (var job in Everybody())
+        var head = Box(play, Corner, EdgeL - 40, 20 - EdgeT, 1280, 2 * Finger, Corner); BackOn(play, "playback", "", Quit); float x = 202, edge = PageH * Screen.width / Screen.height - Aside - PanelW;
+        // More heroes than room beside the board: the row is pushed sideways, and the last face in sight is half cut.
+        var everybody = Everybody(); float full = (everybody.Count + 1) * Finger, room_ = edge - x, seen_ = full <= room_ ? full : (Mathf.Floor(room_ / Finger - .5f) + .5f) * Finger;
+        var view = At(head, x, 0, seen_, Finger); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); var row = At(view, 0, 0, full, Finger); faces_ = row;
+        var push = view.gameObject.AddComponent<ScrollRect>(); push.content = row; push.viewport = view; push.vertical = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; x += seen_; float in_ = 0;
+        foreach (var job in everybody)
         {
-            var cell = At(head, x, 0, Finger, Finger); x += Finger; places["play" + job] = cell; var j = job; bool mine = !plain && job == tried; OnTap(Flat(cell, Clear), () => { if (j != Playground.Who || Playground.Plain) Try(j); });
+            var cell = At(row, in_, 0, Finger, Finger); in_ += Finger; places["play" + job] = cell; var j = job; bool mine = !plain && job == tried; var hit = Flat(cell, Clear); OnTap(hit, () => { if (j != Playground.Who || Playground.Plain) Try(j); }); hit.GetComponent<Tap>().late = true;
             var f = At(cell, (Finger - 92) / 2, 20, 92, 92); Flat(f, mine ? Fire : Color.white).Capsule(46); Draw(At(f, 5, 5, 82, 82), Head(Kit.Of(job)), mine ? Color.white : new Color(.7f, .7f, .72f)).Capsule(41);
         }
-        var common = At(head, x, 0, Finger, Finger); x += Finger; places["playcommon"] = common; OnTap(Flat(common, Clear), () => { if (!Playground.Plain) Plainly(); });
+        var common = At(row, in_, 0, Finger, Finger); places["playcommon"] = common; var hit_ = Flat(common, Clear); OnTap(hit_, () => { if (!Playground.Plain) Plainly(); }); hit_.GetComponent<Tap>().late = true;
+        PlayFace(plain ? "playcommon" : "play" + tried);
         var tile = At(common, (Finger - 104) / 2, 14, 104, 104); Flat(tile, plain ? Fire : Color.white).Round(26); var ink = plain ? Color.white : Ink;
         Flat(At(tile, 42, 12, 20, 20), ink).Capsule(10); Flat(At(tile, 36, 35, 32, 30), ink).Round(8); Word(At(tile, 0, 70, 104, 30), "Everyone", (int)Mathf.Min(20, 20 * 98 / Wide("Everyone", 20)), ink, TextAnchor.MiddleCenter, true, false);
 
-        var dummies = all.FindAll(a => a.group == Playground.Group.Dummies); float edge = PageH * Screen.width / Screen.height - Aside - PanelW, need = 16; float Room(Playground.Act a) => Mathf.Max(Finger, a.name is "Bright Guard" or "The Vigil" ? Wide(a.Label, 27) * 1.08f + 60 : 0); foreach (var a in dummies) need += Room(a);          // a word is never made smaller than can be read, so its button grows
+        var dummies = all.FindAll(a => a.group == Playground.Group.Dummies); float need = 16; float Room(Playground.Act a) => Mathf.Max(Finger, a.name is "Bright Guard" or "The Vigil" ? Wide(a.Label, 27) * 1.08f + 60 : 0); foreach (var a in dummies) need += Room(a);          // a word is never made smaller than can be read, so its button grows
         float left = x + 16, top = 0; if (left + need > edge) { left = 40; top = Finger; }
         Word(At(head, left + 4, top + 6, 200, 28), "Dummies", 22, White, thick: true);
         float next = left; for (int i = 0; i < dummies.Count; i++)

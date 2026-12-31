@@ -5,6 +5,12 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (31 December, morning): mini boss chapters, check mended, balance with the new heroes (`claude/fight-lead-20261231`)
+
+Fight lead of the brief `lead-fight-2026-12-31b`, worktree `fight-lead-1231`. Coordinator: `orca_session_id:b86d1192-7577-4fd6-84d9-d7422caa7de6` (write to it with `orca orchestration send`; SendMessage does not reach that address).
+- **Done, merge_ready sent** (`ba2f5d16`): starts of chapters 8 (11.25), 12 (12), 62 and 64 (14.5); chapter 15 left. The `evamor` check's two faults were the check's.
+- **Running:** win shares with Isveig, Reinhart, Suyin in their class hero's place (`Logs/sim/bal.csv`, `bal-jobs.txt`).
+
 ## Now (31 December): Tansy takes Celestia's place (`claude/fight-tansy`, holds `claude/fight-assassin` and `claude/story-tansy`)
 
 - **Same saved key** `Job.Healer` (`healer`): teams and upgrades of Celestia are Tansy's with nothing converted.

@@ -208,7 +208,7 @@ public partial class Hud
         var effect = part.effect; var after = part.block.Count > 0 ? part.block : main.block; bool two = wide >= 1100; float inner = wide - 48, gap = 16, end = at - 14;
         float first = two ? Mathf.Round((inner - gap) * .56f) : inner, second = two ? inner - gap - first : inner;
         var one_ = At(r, 24, y, first, 10); var back1 = Flat(At(one_, 0, 0, first, 10), Paper).Round(14); float h1 = 22;
-        foreach (var (text, job) in effect) { var p = HelpLay(text, job, first - 48, 31, false); HelpDraw(one_, p, 24, h1); h1 += p.high + (effect.Count < 8 ? 12 : 11); }          // eight lines just fit
+        foreach (var (text, job) in effect) { var p = HelpLay(text, job, first - 48, 31, false); HelpDraw(one_, p, 24, h1); h1 += p.high + (effect.Count < 8 ? 12 : effect.Count == 8 ? 11 : 10); }          // eight or nine lines just fit
         h1 += 10; float top2 = two ? y : y + h1 + 12;
         var two_ = At(r, two ? 24 + first + gap : 24, top2, second, 10); var back2 = Flat(At(two_, 0, 0, second, 10), A(color, .09f)).Round(14); Flat(At(two_, 24, 18, 44, 6), color); float h2 = 34;
         Word(At(two_, 24, h2, second - 48, 38), chapter.head, 27, color, thick: true, dark: false); h2 += 46;
