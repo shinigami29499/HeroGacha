@@ -3,7 +3,11 @@
 - **Task:** final words for Tansy's two new skills (from `claude/fight-152-8e7f94` `45c34f40`) and for the passive of Severine and Reinhart. No story text, Nashira's lines untouched.
 - **Held by:** Claude UI writer lead, a side session of the coordinator `local_6e43f630-bc7d-41a1-acfa-fea484de1c7a`, since 1 January 2027.
 - **Done:** step 1, Tansy: the two texts in `Celeste.cs`, the Herb Screen line in `help.txt`, two rows in `Design/WORDS.md`. The three playground lines of Fight's draft are read against the code and are final as they stand. Patch lines: below.
-- **Next:** name and text of the knights' passive (`Kit.cs`), `WordCheck.cs` examples.
+- **Done:** step 2, knights: the passive of Severine and Reinhart is named **Unbowed** (Eva keeps Steady Shield); both texts in `Kit.cs`, three examples in `WordCheck.cs`. Severine's parry text already names the mini stun, as the code does it.
+- **Status:** ready. No patch line for the new name: 1.49 already told what the passive does.
+- **Checked:** every line against the code; `Tools/compile.sh`; the new texts rendered by a script, with no banned word form and every example string present.
+- **Not checked:** nothing seen in Unity: `WordCheck` and `BookCheck` not run, so card and help page fit are unseen.
+- **Next:** nothing for the writer. Left for later, not mine to do in this task: the help cards Walk and Run still say only healers walk, though the knights walk too since 1.49.
 
 ## Patch lines for the next release (no heading)
 
