@@ -177,7 +177,7 @@ public partial class Hud
         if (FaceCard(k, 0) is { })
         {
             const float Apart = 18; float from_ = EdgeL + Rail + 16, room = panelX - 24 - from_, s_ = Mathf.Min(290, (room - 2 * Apart) / 3), x_ = from_ + (room - 3 * s_ - 2 * Apart) / 2; var row = At(all, x_, PageH - EdgeB - s_, 3 * s_ + 2 * Apart, s_); places["herofaces"] = row;
-            for (int i = 0; i < 3; i++) { var card_ = At(row, i * (s_ + Apart), 0, s_, s_); Flat(At(card_, 0, 8, s_, s_), new Color(0, 0, .02f, .45f)).Round(20).Soft(24); Flat(At(card_, -4, -4, s_ + 8, s_ + 8), A(White, .9f)).Round(22); Draw(At(card_, 0, 0, s_, s_), FaceCard(k, i).Value, Color.white).Round(18); }
+            for (int i = 0; i < 3; i++) { var card_ = At(row, i * (s_ + Apart), 0, s_, s_); Draw(At(card_, 0, 0, s_, s_), FaceCard(k, i).Value, Color.white).Round(18); }
         }
 
         // The right side: skills or story.

@@ -20,7 +20,7 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 0
   alphaUsage: 0
-  alphaIsTransparency: 0
+  alphaIsTransparency: 1
   textureType: 0
   textureShape: 1
   platformSettings:
