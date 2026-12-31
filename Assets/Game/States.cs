@@ -26,7 +26,7 @@ public partial class Hero
         if (Stacks > 0) into[n++] = new State(Mark.Flame, Freshest, Fresh, Stacks);
         if (Guarding) into[n++] = new State(Mark.Dome, Mathf.Max(0, DomeTime - guard), DomeTime);
         if (Sheltered) into[n++] = new State(Mark.Sanctuary, haven, Celeste.SanctuaryTime);
-        if (Hallowed) into[n++] = new State(Mark.Light, blest, Celeste.BlessTime);
+        if (Hallowed || Steeped) into[n++] = blest >= steeped ? new State(Mark.Light, blest, Celeste.BlessTime) : new State(Mark.Light, steeped, Celeste.RemedyTime);          // one sign for health by the second, with the longer time
         if (LightBarrier > 0) into[n++] = new State(Mark.Barrier, LightBarrierLeft, Celeste.LightBarrierTime);
         if (unhurt > 0) into[n++] = new State(Mark.Invulnerable, unhurt);
         if (Sung) into[n++] = new State(Mark.Song, songEnd - Time.time, SongTime);

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
-/// <summary>Saved teams (owner, 30 December 2026: "should add saved team selection"). "team" stays the team that fights and keeps its old meaning; "teams" holds up to TeamsMost of them, each five heroes and the six column choices of
-/// Formation, and "teamat" says which one is chosen. The chosen one is the team that fights: what the player changes belongs to it and is written into its entry when another one is chosen. A hero this build does not know, or one
+/// <summary>Saved teams (owner, 30 December 2026: "should add saved team selection"). "team" stays the team that fights and keeps its old meaning; "teams" holds up to TeamsMost of them, each its heroes and the column choices of
+/// Formation (in the order of Formation.Filed), and "teamat" says which one is chosen. The chosen one is the team that fights: what the player changes belongs to it and is written into its entry when another one is chosen. A hero this build does not know, or one
 /// the player does not have, leaves her place empty and keeps her key until the player puts somebody there. What a later version added to an entry stays.</summary>
 public static partial class Progress
 {
@@ -45,7 +45,7 @@ public static partial class Progress
         for (int i = 0; i < team.Length; i++)
         {
             object name = team[i] is { } j ? keys[(int)j] : null;
-            if (name == null && before != null && i < before.Count && before[i] is string old && Named(old) == null) { name = old; if (held != null && i < held.Count && i < places.Count) places[i] = held[i]; }
+            if (name == null && before != null && i < before.Count && before[i] is string old && Named(old) == null) { name = old; int at = Formation.Filed(i); if (held != null && at < held.Count && at < places.Count) places[at] = held[at]; }
             heroes.Add(name);
         }
         entry["heroes"] = heroes; entry["columns"] = places;
