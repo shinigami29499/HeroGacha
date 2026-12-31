@@ -60,7 +60,7 @@ A floor's subject names only what lies flat on the ground, and its colours. No f
 
 The white shapes in the preview show where fighters would stand and how large they are.
 
-**Without the page:** `backgrounds.py draw story|theme|menu|ground "subject" --seed 7 --name gold`, through `.claude/scripts/heavy.py`, because drawing is a heavy job. `backgrounds.py save` writes the four workflows again (after a change of the script) into ComfyUI and into `Tools/comfy-style/workflows/Backgrounds/`.
+**Without the page:** `backgrounds.py draw story|theme|menu|ground "subject" --seed 7 --name gold`, through `.claude/scripts/heavy.py --need 8`, because drawing is a heavy job. It unloads ComfyUI's models when it ends (they hold about 11 GB that builds need); after drawing in the page, `backgrounds.py free` does the same. `backgrounds.py save` writes the four workflows again (after a change of the script) into ComfyUI and into `Tools/comfy-style/workflows/Backgrounds/`.
 
 Model: WAI-illustrious-SDXL v17.0, the same as for the cards (`ASSETS.md`).
 

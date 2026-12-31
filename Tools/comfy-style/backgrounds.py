@@ -6,6 +6,7 @@ Run with ComfyUI's own Python (it has Pillow and numpy), from the project folder
     python backgrounds.py draw picture "subject" --from place.png [--far 0.55]   a new picture from a given one
     python backgrounds.py place ford,kiln story,ground   the story's places (Design/backgrounds/places.json), same words and seed every time
     python backgrounds.py preview ground.png out.jpg   the ground as the battle camera sees it
+    python backgrounds.py free                      unloads ComfyUI's models ("draw" and "place" do it when they end, unless COMFY_KEEP is set)
 kinds: story, theme, menu, ground, picture. "draw" is heavy work: run it through .claude/scripts/heavy.py.
 """
 import io, json, os, sys, time, urllib.parse, urllib.request, uuid
@@ -41,11 +42,11 @@ KINDS = {
                  subject='stone terrace with white columns and flowering branches overlooking a sea of clouds, golden morning'),
     'ground': dict(title='4 Battle ground, seen from above', first=(1280, 896), up=1.5, size=(2560, 1792),
                    words='scenery, ground texture, top-down view, directly from above, orthographic, flat ground filling the whole picture, '
-                         'no horizon, no sky, open clear middle, low details in the middle, muted midtones, evenly lit, overcast noon daylight, everything lies flat',
+                         'no horizon, no sky, open middle, fine painted ground texture everywhere, muted midtones, evenly lit, overcast noon daylight, everything lies flat',
                    subject='old temple courtyard, large irregular flagstones of pale stone, moss in the joints, a few fallen petals, short grass, moss and tiny flowers at the far and near edges'),
 }
 FROM = dict(title='5 From a picture', words='scenery, ' + STYLE, subject='the same place at night, moonlight, lanterns lit')
-SEAM = 192          # ground only: width, in first-pass pixels, of the strip drawn again where left meets right
+SEAM = 320          # ground only: width, in first-pass pixels, of the strip drawn again where left meets right
 GROUND_DENOISE = .72
 
 
@@ -58,9 +59,9 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55):
         g[str(i)] = {'class_type': cls, '_meta': {'title': title}, 'inputs': inputs}
     node(1, 'CheckpointLoaderSimple', 'Model', ckpt_name=MODEL)
     node(2, 'PrimitiveStringMultiline', 'SUBJECT: change only this', value=subject or k['subject'])
-    node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=k['words'] + ', ' + (STYLE.replace('gentle rim light, ', '') if ground else STYLE), delimiter=', ')
+    node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=k['words'] + ', ' + (STYLE.replace('gentle rim light, ', '').replace('large simple shapes, clean composition', 'richly detailed ground') if ground else STYLE), delimiter=', ')
     node(4, 'CLIPTextEncode', 'Prompt', text=['3', 0], clip=['1', 1])
-    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post' if ground else ''), clip=['1', 1])
+    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post, dog, cat, bird, insect, white line, road marking, stripe, streak, smooth flat colour, blurry ground' if ground else ''), clip=['1', 1])
     if ground:
         node(6, 'LoadImage', 'Layout from above (leave)', image=guide)
         node(7, 'VAEEncode', 'Layout', pixels=['6', 0], vae=['1', 2])
@@ -87,7 +88,7 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55):
         node(23, 'VAEEncodeTiled', 'Swapped picture', pixels=['15', 0], vae=['1', 2], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
         node(24, 'SetLatentNoiseMask', 'Only the joint', samples=['23', 0], mask=['22', 0])
         node(25, 'KSampler', 'Draw the joint again', model=['1', 0], positive=['4', 0], negative=['5', 0], latent_image=['24', 0],
-             seed=seed, steps=24, cfg=4.5, sampler_name='euler_ancestral', scheduler='normal', denoise=.55)
+             seed=seed, steps=24, cfg=4.5, sampler_name='euler_ancestral', scheduler='normal', denoise=.68)
         node(26, 'VAEDecodeTiled', 'Joint', samples=['25', 0], vae=['1', 2], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
         node(27, 'ImageCompositeMasked', 'Join: left edge meets right edge', destination=['15', 0], source=['26', 0], x=0, y=0,
              resize_source=False, mask=['22', 0])
@@ -181,7 +182,17 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
         shade = r.uniform(.88, 1.12) if base_ == rim else r.uniform(.9, 1.1)
         for dx in (-w, 0, w):
             d.ellipse([x + dx - s, yy - s * .7, x + dx + s, yy + s * .7], fill=tuple(int(min(255, c * shade)) for c in tint(base_)))
-    return im.filter(ImageFilter.GaussianBlur(1.2))
+    pebbles = np.random.default_rng(11)
+    for n in range(0 if paved else 650):
+        x, yy, s = pebbles.uniform(0, w), pebbles.uniform(h * .2, h * .84), pebbles.uniform(2, 7)
+        shade = pebbles.choice((pebbles.uniform(.66, .82), pebbles.uniform(1.14, 1.32)))
+        for dx in (-w, 0, w):
+            d.ellipse([x + dx - s, yy - s * .65, x + dx + s, yy + s * .65], fill=tuple(int(min(255, c * shade)) for c in tint(lane)))
+    im = im.filter(ImageFilter.GaussianBlur(.8))
+    soft = pebbles.normal(0, 1, (h // 32, w // 32))          # large patches, repeating from left to right
+    soft = np.asarray(Image.fromarray(np.tile(soft, (1, 3)).astype(np.float32)).resize((w * 3, h), Image.BICUBIC))[:, w:2 * w]
+    a = np.asarray(im, np.float32) * (1 + soft * (.025 if paved else .06))[..., None] + pebbles.normal(0, 4 if paved else 11, (h, w, 1))
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
 def upload(picture=None, name=GUIDE):
@@ -258,6 +269,11 @@ def save():
 def busy():
     q = json.loads(get('/queue'))
     return [x[1] for x in q['queue_running'] + q['queue_pending']]
+
+
+def free():
+    """Unloads ComfyUI's models after a batch: they hold about 11 GB that builds and renders need. With a job running, ComfyUI does it after that job."""
+    post('/free', json.dumps({'unload_models': True, 'free_memory': True}).encode())
 
 
 def draw(kind, subject, seed, name, out, guide=GUIDE, far=.55):
@@ -351,12 +367,19 @@ def main():
     given, seed = seed, int(seed or 7)
     if a[:1] == ['save']:
         save()
-    elif a[:1] == ['draw'] and a[1] in [*KINDS, 'picture']:
-        if a[1] == 'picture':
-            upload(Image.open(source).convert('RGB'), REFERENCE)
-        draw(a[1], a[2] if len(a) > 2 else None, seed, name, out, far=far)
-    elif a[:1] == ['place']:
-        place(a[1].split(','), a[2].split(',') if len(a) > 2 else ['story', 'ground'], int(given or 0), out)
+    elif (a[:1] == ['draw'] and a[1] in [*KINDS, 'picture']) or a[:1] == ['place']:
+        try:
+            if a[0] == 'place':
+                place(a[1].split(','), a[2].split(',') if len(a) > 2 else ['story', 'ground'], int(given or 0), out)
+            else:
+                if a[1] == 'picture':
+                    upload(Image.open(source).convert('RGB'), REFERENCE)
+                draw(a[1], a[2] if len(a) > 2 else None, seed, name, out, far=far)
+        finally:
+            if not os.environ.get('COMFY_KEEP'):          # a script of many batches sets it and runs "free" at its end
+                free()
+    elif a[:1] == ['free']:
+        free()
     elif a[:1] == ['preview']:
         preview(a[1], a[2])
     else:
