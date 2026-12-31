@@ -85,6 +85,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **New knight** (owner, 1 January 2027: "knight / origin: yellow kingdom. captain of high priest procetion company"; reading in `Design/story/OWNER.md`, last part: gold kingdom, captain of the high priestess's guard): art in `D:/AnimeArt/HeroGacha/work/knight-owner-2027-01-01/` card.webp, sheet.webp (spear and sheathed sword, white and gold cape). Existing Knight class, a new hero, **Anselm**, "The White Rampart" (named by Story lead 153, hero key `Anselm`); Fight kit, Model card and model, VFX markers, UI writer texts. Model queue: Tansy, Lin, Reinhart, Solenne, Suyin, Celestia, then the knight.
 
+**Celestia's part in the chapters** (owner, 1 January 2027: "Give it back"; `Teams/confirmed/celestia-chapters.md`): Story lead 153 writes it on its branch; it goes in with Celestia's code, not before. No new chapter design.
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):
@@ -150,7 +152,6 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 
 ## Waiting for the owner
 
-- **Chapters (1 January):** they still call Tansy chief healer to the Council, and Tansy holds Celestia's old part, the village Lin saved; Celestia's new hero page no longer says Lin saved her village. Should Celestia get that part back? Chapter work stays on hold until the owner says.
 - **Away (30 December):** "until i am back . choose what u recommend, do not ask for anything. Just do it". The coordinator and leads take the recommended choice, release what is READY and checked, and report when the owner is back. Money, sign-ins, downloads and deleting what Git does not hold are not taken as agreed; those wait.
 - **To tell the owner when back:** Severine does not wear the sheet's revealing parts (her in-game figure looks young): closed top, shorts, opaque leggings, model and card (`Teams/confirmed/katana-tank.md`, D5). Said in chat on 30 December.
 - The `nanobanana` picture tool has no key (`GEMINI_API_KEY` is not set). Not urgent: card art and face sheets are made in Google Flow (owner: "use google flow built in or cic").
