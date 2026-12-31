@@ -102,7 +102,8 @@ public partial class Hud
         float foot = w * .42f; Flat(At(r, 0, h - foot, w, foot), A(Night, 0)).Foot(A(Night, .9f)).Round(24).free = true;
         float big = Mathf.Min(64, w * .13f), small = Mathf.Max(24, w * .06f);
         Word(At(r, 24, h - small - 24 - big, w - 40, big + 8), k.hero, (int)big, Color.white, thick: true);
-        Word(At(r, 26, h - small - 20, w - 40, small + 6), level && Progress.Owns(job) ? Said("level", Progress.Level(job)) + "  ·  " + k.Name : k.Name, (int)small, Pale);
+        string under = k.Name; if (level && Progress.Owns(job)) { string lv = Said("level", Progress.Level(job)); under = lv + "  ·  " + k.Name; if (Wide(under, Sized(small)) > w - 40) under = lv; }          // on a narrow card the class does not fit beside the level (its sign or art says it)
+        Word(At(r, 26, h - small - 20, w - 40, small + 6), under, (int)small, Pale);
         Flat(At(r, 0, 0, w, h), A(Color.white, .85f)).Round(24).Line(4); return r;
     }
 }
