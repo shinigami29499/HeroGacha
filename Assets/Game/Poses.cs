@@ -307,6 +307,7 @@ public static partial class Poses
 /// <summary>Puts the bones of a body into key poses. Works on every body of the same build, facing left or right.</summary>
 public class Poser
 {
+    public Quaternion Rest(HumanBodyBones b) => all.TryGetValue(b, out var t) ? t.rest : Quaternion.identity;          // how this bone lies in the resting body
     public bool East = true;                          // which way the pose looks
     readonly Transform root; readonly Animator body; readonly Dictionary<HumanBodyBones, (Transform bone, Quaternion rest)> all = new();
     readonly List<(Transform bone, Quaternion rest)> leftFingers = new(), rightFingers = new();
