@@ -1,5 +1,14 @@
 # Release lead
 
+## 1.50 is out (1 January 2027)
+
+- **Out:** built from `381b41d`, version commit `78c16246`; the download address answers 1.50 from outside. Small updates from 1.49 (10.4 MB), 1.48 and 1.47. Released by Model lead 151.
+- **In:** Lielle's newer art set (card, faces, fight sheet, model, cup rapier). Patch lines by the Model lead.
+- **On `main` but not in 1.50:** Tansy's and Lin's new cards, faces and fight pictures; they go out with the next version.
+- **Checked:** compile, demo fight, `touch buttons and menus` (one known line: Steady Shield's stand-in wording), films of Lielle standing, running, both attacks and both skills, update download.
+- **Not checked:** phone, Windows self-update, falls, old saves on their own. Parting Smile still flags two pictures.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-150/turn.sh` and `ship.py`, from `.claude/worktrees/story-lead-5-166120`.
+
 ## 1.49 is out (31 December, build 55)
 
 - **Out:** built from `b94f2d41`, version commit `2df2f3fc`, APK 256 MB, Windows 284 MB, small update from 1.48 6.5 MB; `three.sh update` answers 1.49.

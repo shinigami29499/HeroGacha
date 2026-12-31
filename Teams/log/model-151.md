@@ -7,9 +7,13 @@ Branch `claude/model-151`.
 - **Tansy and Lin cards** (`work/tansy-owner-2027-01-01/`, `work/lin-owner-2027-01-01/`): card, faces and fight pictures in. Not in 1.50; they go out with the next version.
 - **Story faces** of all three now come from the drawings' own transparency (`DRAWN` in `Tools/face_cut.py`): the ground finder ate Lin's red hair.
 
-## Next
-1. Tansy model upgrade from her new sheet (`Tools/make_healer.py`, `Tools/healer_parts.py`), film, release.
-2. Lin model upgrade from her new sheet (`Tools/make_red.py`, `Tools/red_parts.py`), film, release.
+## Stopped here
+The owner, as the coordinator recorded it in `STATE.md`: "wrap all up after done release 150". So this session released 1.50 and stopped. No work on the models below was started.
+
+## Waiting, in the order of `STATE.md`
+1. Tansy model and skills: new sheet in `work/tansy-owner-2027-01-01/`; today's build is `Tools/make_healer.py`, `Tools/healer_parts.py`. `Design/MODEL_RULES.md` now applies.
+2. Lin model: new sheet in `work/lin-owner-2027-01-01/`; `Tools/make_red.py`, `Tools/red_parts.py`.
+3. Then the mage, Solenne, Suyin and Celestia (`STATE.md`).
 
 ## How
 - Lielle build: `D:/AnimeArt/HeroGacha/work/lielle-151/` `build.sh new`, `sim.sh new`, `cmp.py new`, `turn.sh` (running films need a temporary change to the run loop in `FilmCheck.cs`, not committed).
