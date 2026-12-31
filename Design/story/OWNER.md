@@ -325,3 +325,5 @@ red kingdom. king consoler
 
 Read by the coordinator as: Nashira is taken out of the game and the story, and the new mage is Lielle's mentor. Lielle is her kingdom's private assassin, cunning and a liar, and the betrayal is gone (her being betrayed, and her mentor betraying her). The new hero is a mage of fire and light spells from the red kingdom, the king's counsellor. No name was given; the team picks one. Where this and the words above differ, this wins.
 
+
+A correction, minutes later, as typed: "not red kingdom but gold kingdom". The new mage is of the **gold** kingdom, counsellor to its king.
