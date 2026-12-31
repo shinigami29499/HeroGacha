@@ -327,3 +327,5 @@ Read by the coordinator as: Nashira is taken out of the game and the story, and 
 
 
 A correction, minutes later, as typed: "not red kingdom but gold kingdom". The new mage is of the **gold** kingdom, counsellor to its king.
+
+Of her, the same day, with a new sheet that replaces the first: "new mage model replace prev given. personallity. wise, calm, powerful, warm".
