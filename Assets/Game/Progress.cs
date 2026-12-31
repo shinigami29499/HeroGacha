@@ -232,8 +232,11 @@ public static partial class Progress
     public static bool DeleteRead()
     {
         var done = Mail is List<Letter> all ? all.FindAll(x => x.taken) : new(); if (done.Count == 0) return false;
-        return Step(() => { foreach (var l in done) if (l.day == 0) List_(doc, "gone").Add(l.id); else Drop(l.day); });
+        return Step(() => { foreach (var l in done) Remove_(l); });
     }
+    /// <summary>Takes this one letter out of the box, if it is claimed.</summary>
+    public static bool Delete(Letter l) { var own = Held(l); return own != null && own.taken && Step(() => Remove_(own)); }
+    static void Remove_(Letter l) { if (l.day == 0) List_(doc, "gone").Add(l.id); else Drop(l.day); }
 
     static void Drop(int day) { List_(doc, "daily").RemoveAll(x => x is long n && n == day); List_(doc, "mail").Remove(GiftId + day); List_(doc, "seen").Remove(GiftId + day); }
 
