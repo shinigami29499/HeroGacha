@@ -1,5 +1,13 @@
 # VFX team
 
+## Ground markers in the hero's theme (31 December 2026): start here
+
+- **Owner:** "Ground marker vfx should match skill theme". Branch `claude/vfx-lead-marks`, worktree `.claude/worktrees/vfx-marks`.
+- **Done:** `Areas.Dress(id, theme)`; every hero marker goes through `Hero.Own_` (`HeroAreas.cs`); ten colours and ten rows of shapes in `Area.shader` (`Motif`); danger, heavy-attack and aim markers unchanged. Heavy hits of Isveig, Severine and Nashira crack the floor without fire.
+- **Seen:** browser preview. Unity turn: `D:/AnimeArt/HeroGacha/work/vfx/marks` (`film.sh`, `run.txt`). The markers scene of `FilmCheck.cs` is changed there for the picture only and is not committed.
+- **Next:** effects of their own for Reinhart and Suyin; Isveig's barrier as ice.
+
+
 ## Audit of effects and sounds (31 December 2026, improvement round): start here
 
 - **Held by:** Claude VFX lead, branch `claude/vfx-lead-improve-1231`, worktree `.claude/worktrees/vfx-improve` (on `claude/vfx-lead-2026-12-31b` and `main`).

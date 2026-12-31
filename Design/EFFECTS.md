@@ -13,7 +13,7 @@ The owner: "Improve current vfx and sfx make it more fit to project and more con
 
 **Still breaking it, worst first:**
 
-- Flat floor marks: `Marks.cs`, `Pyre.Scorch`, `Domefire.Blast`, the slam's ground wave, `Thrust.Crown`, `Fx.Ring`, `Fx.Quake`, `Fx.Fan`, the counter fist's rings.
+- Flat floor marks: the skill markers have the hero's colour and shapes (`Areas.Theme`, `Area.shader`). Not yet: `Pyre.Scorch`, `Domefire.Blast`, `Thrust.Crown`, `Fx.Ring`, `Fx.Quake`, `Fx.Fan` (all Lin's, already fire) and the small scorched spots of `Marks.cs`.
 - Reinhart and Suyin have hit marks and barriers but no effect of their own for their skills and ultimates.
 - Isveig's barrier is an ice-coloured ring, not ice.
 - Nightfall darkens the ground only.
