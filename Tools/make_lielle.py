@@ -30,7 +30,9 @@ def front(x, z, off=0):
     w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off; s = max(-1, min(1, x / w)); return around(z, math.copysign(math.asin(abs(s) ** (1 / .90)), s), off)
 
 # ---------------------------------------------------------------- skirt: one shape for all its layers, so none looks through another
-SKTOP, SKLOW = 1.060, .720                             # short and level all round (owner's sheet of 31 December)
+SKTOP, SKLOW = 1.060, .720                             # short in front (owner's sheet of 31 December)
+def tail_(a): return max(0, -math.cos(a)) ** 1.6          # 1 in the middle of the back, 0 at the sides and in front
+def skirt_low(a): return SKLOW - .320 * tail_(a)          # the long wavy tail to mid-calf behind (owner's sheet-4)
 SKC, SKR = 24, 4                                       # chains round the skirt, points in each
 FOLDS, FOLD = 9, .017                                  # few deep folds, as on the card
 def sash_z(a): return 1.047 + .030 * math.sin(a)          # lower on her right hip, higher on her left, as on the card
@@ -38,7 +40,7 @@ def skirt(a, z, off=0):
     """A point of the skirt at angle a and height z; off: how far this layer lies over the innermost one."""
     t = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .006)
     low = Vector((s * .285, .006 - c * (.230 if c > 0 else .260), z)); k = t ** .78; p = top.lerp(low, k); p.z = z
-    out = Vector((s, -c, 0)).normalized(); return p + out * (off + FOLD * t ** 1.3 * math.cos(FOLDS * a) + .014 * math.sin(math.pi * min(1, t * .8)))
+    out = Vector((s, -c, 0)).normalized(); return p + out * (off + FOLD * t ** 1.3 * math.cos(FOLDS * a) + .014 * math.sin(math.pi * min(1, t * .8)) + .24 * max(0, SKLOW - z) * tail_(a))     # the tail stands off behind her legs
 
 # ---------------------------------------------------------------- sleeves: apart from the dress, from the upper arm to the middle of the forearm
 SLEEVE = (.232, .500)
@@ -91,7 +93,7 @@ for n_, (parent_, pts_) in list(RIBBONS.items()):         # five or six points e
 RAPIER, BLADE = Vector((-.668, -.004, 1.296)), Vector((0, -1, 0))                                       # in her right fist: the grip runs across the palm
 
 def grow():
-    for c in range(SKC): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [skirt(math.tau * c / SKC, SKTOP + (SKLOW - SKTOP) * r / (SKR - 1), .008) for r in range(SKR)])
+    for c in range(SKC): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [skirt(math.tau * c / SKC, SKTOP + (skirt_low(math.tau * c / SKC) - SKTOP) * r / (SKR - 1), .008) for r in range(SKR)])
     for s, k in ((1, "L"), (-1, "R")):
         for c in range(6): chain_at(f"Cloth_Sleeve{k}_{c}", f"J_Bip_{k}_LowerArm", [sleeve(s, v, math.tau * c / 6) for v in (.58, .72, .86, 1)])
     for name, points in LOCKS.items(): chain(name, "J_Bip_C_Head", points)
