@@ -46,12 +46,6 @@ In the valley the sleepers lay under the ice, breathing once in a day. Isveig ca
 
 "This is new," she told them. "It happened while we were asleep." She described the onions. She waited a proper while for an answer, as was polite, and then she ate the soup, since it would not keep. Next year, she said, she would bring bread.
 
-### Severine: The Charm
-
-A young guard once came to relieve her in the black of the night, whistling, with a little tin charm in his pocket that his mother had given him. Severine heard a step and struck.
-
-The charm hangs from her hilt now, and rings whenever her hand moves to draw. New companions find it a nuisance. "You'll give us away," they say. "Yes," says Severine, with great courtesy, and waits for the other side to come first.
-
 ## How the man with nothing beat the gods
 
 **Opens after chapter 29,** when the player knows who he was. Each tale ends the same way: he drew the whispering dark out of the god and shut it in his own heart.
