@@ -37,7 +37,7 @@ public partial class Hud
             float wide = (FieldW - 2 * 16) / Formation.Columns; var g = At(all, FieldX + (Formation.Columns - c) * (wide + 16), FieldY + FieldH + 12, wide, GivesH); Flat(At(g, 0, 0, wide, GivesH), A(Night, .92f)).Cut(14); var rim = LaneTone(c); rim.a = .9f; Flat(At(g, 0, 0, 7, GivesH), rim); Sign(At(g, 16, (GivesH - 40) / 2, 40, 40), c == 1 ? "melee" : c == 2 ? "heroes" : "range", rim); string gift = c == 1 ? Said("team.gives.1", Formation.FrontStacks) : c == 2 ? Said("team.gives.2", Formation.MiddleStacks) : Said("team.gives.3", Mathf.RoundToInt(Formation.BackMana * 100));
             float room = wide - 70; Word(At(g, 62, c > 1 ? 2 : 0, room, c > 1 ? 84 : GivesH), gift, 30, White, TextAnchor.MiddleCenter, true, false, true); if (c > 1) Word(At(g, 62, 86, room, 84), Said("team.gives.needs"), 27, A(White, .75f), TextAnchor.MiddleCenter, false, false, true);
         }
-        Sign(At(fieldAt, 28, 22, 44, 44), "heroes", White); many_ = Word(At(fieldAt, 86, 20, 160, 48), "", 34, White, thick: true);          // how many of the five places are taken
+        Sign(At(fieldAt, 28, 22, 44, 44), "heroes", White); many_ = Word(At(fieldAt, 86, 20, 160, 48), "", 34, White, thick: true);          // how many of the places are taken
         float Under_ = FieldY + FieldH + 12 + GivesH; advice = Word(At(all, FieldX, Under_ + 8, FieldW, 44), "", 31, Ink, TextAnchor.MiddleLeft, true, false); when = Word(At(all, FieldX, Under_ + 56, FieldW - SmallW - 60, 82), "", 27, Lead, TextAnchor.UpperLeft, dark: false, wrap: true); redo = At(all, FieldX + FieldW - SmallW, PageH - EdgeB - SmallH, SmallW, SmallH); Orange(redo, 0, 0, false, "redo", "Restart round", Arena.Redo, "again");
     }
     /// <summary>The team as it is saved now, on the field. fresh: the page was just opened, so nobody walks there and nothing is meant.</summary>
@@ -148,8 +148,8 @@ public partial class Hud
     int Under(Vector3 at) { int best = 1; for (int c = 2; c <= Formation.Columns; c++) if (Mathf.Abs(at.x - LaneMid(c)) < Mathf.Abs(at.x - LaneMid(best))) best = c; return best; }
     /// <summary>The hero who stands right there, for a change of places.</summary>
     Card Near(Vector3 at, Card but) { Card best = null; float least = .55f; foreach (var k in cards) if (k != but) { float d = Mathf.Max(Mathf.Abs(at.x - k.goal.x) * .8f, Mathf.Abs(at.z - k.goal.z)); if (d < least) { least = d; best = k; } } return best; }
-    /// <summary>Three in a column stand in a zigzag, so that nobody's name lies on the head of the next one.</summary>
-    static Vector3 Spot_(int column, int index, int count) => new(LaneMid(column) + (count < 2 ? 0 : index % 2 == 0 ? -.36f : .36f), 0, .1f + ((count - 1) / 2f - index) * ApartM);
+    /// <summary>Those who share a column stand in a zigzag, so that nobody's name lies on the head of the next one. Three fill the depth the picture shows; a fourth (Formation.Shift: seven who fight close by) moves them closer and farther aside.</summary>
+    static Vector3 Spot_(int column, int index, int count) => new(LaneMid(column) + (count < 2 ? 0 : (index % 2 == 0 ? -1 : 1) * (count > Formation.Most ? .48f : .36f)), 0, .1f + ((count - 1) / 2f - index) * Mathf.Min(ApartM, (Formation.Most - 1) * ApartM / Mathf.Max(1, count - 1)));
 
     /// <summary>The columns are places to tap, as large as they look.</summary>
     void Lanes_()
