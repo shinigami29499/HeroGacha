@@ -16,18 +16,18 @@ public static class LielleMoves
     public readonly struct Hit { public readonly Blow west, east; public Hit(Blow west, Blow east) { this.west = west; this.east = east; west.part = Blow.Part.LeadHand; east.part = Blow.Part.RearHand; } public Blow At(bool right) => right ? east : west; }
 
     /// <summary>Facing left: the blade leads.</summary>
-    static Pose W(Vector2 hip, float pelvis, float turn, float chest, float twist, Vector3 blade, Vector3 bladeElbow, Vector3 point, Vector3 free, Vector3 freeElbow, float front, float back, float heel = 8, float roll = 0) => new()
+    internal static Pose W(Vector2 hip, float pelvis, float turn, float chest, float twist, Vector3 blade, Vector3 bladeElbow, Vector3 point, Vector3 free, Vector3 freeElbow, float front, float back, float heel = 8, float roll = 0) => new()
     {
         hip = hip, pelvis = pelvis, turn = turn, chest = chest, twist = twist, roll = roll, lead = blade, leadElbow = bladeElbow, rear = free, rearElbow = freeElbow, staff = point.normalized, aim = 1, open = .7f,
         leadFoot = P(front, 0, -.05f), rearFoot = P(back, 0, .07f), rearHeel = heel, leadKnee = P(1, 0, .12f), rearKnee = P(.45f, 0, 1),
     };
     /// <summary>Facing right: the blade is in the rear hand, the one nearer to us.</summary>
-    static Pose E(Vector2 hip, float pelvis, float turn, float chest, float twist, Vector3 blade, Vector3 bladeElbow, Vector3 point, Vector3 free, Vector3 freeElbow, float front, float back, float heel = 8, float roll = 0) => new()
+    internal static Pose E(Vector2 hip, float pelvis, float turn, float chest, float twist, Vector3 blade, Vector3 bladeElbow, Vector3 point, Vector3 free, Vector3 freeElbow, float front, float back, float heel = 8, float roll = 0) => new()
     {
         hip = hip, pelvis = pelvis, turn = turn, chest = chest, twist = twist, roll = roll, rear = blade, rearElbow = bladeElbow, lead = free, leadElbow = freeElbow, staff = point.normalized, aim = 1, open = .7f,
         leadFoot = P(front, 0, -.05f), rearFoot = P(back, 0, .07f), rearHeel = heel, leadKnee = P(1, 0, .12f), rearKnee = P(.45f, 0, 1),
     };
-    static Pose But(Pose p, System.Action<Pose> more) { var q = Pose.Mix(p, p, 0); more(q); return q; }
+    internal static Pose But(Pose p, System.Action<Pose> more) { var q = Pose.Mix(p, p, 0); more(q); return q; }
 
     // ---------------------------------------------------------------- standing
 

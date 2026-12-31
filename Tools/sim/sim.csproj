@@ -75,7 +75,7 @@
 <Compile Include="$(Src)/IsveigMoves.cs"/>
 <Compile Include="$(Src)/Kit.cs"/>
 <Compile Include="$(Src)/LielleFighter.cs"/>
-<Compile Include="$(Src)/LielleMoves.cs"/>
+<Compile Include="$(Src)/LielleMoves.cs"/><Compile Include="$(Src)/SuyinMoves.cs"/>
 <Compile Include="$(Src)/LightCheck.cs"/>
 <Compile Include="$(Src)/LinCheck.cs"/>
 <Compile Include="$(Src)/LockCheck.cs"/>

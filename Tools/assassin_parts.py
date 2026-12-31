@@ -37,7 +37,7 @@ def on_skirt(a, z):
     return best4(w)
 def panel(a0, a1, hem, colour, off, cut=0, cols=None):
     """One cut of the robe from angle a0 to a1; hem: its lowest height; cut: how far the hem slants up towards a0."""
-    n = cols or max(5, int(abs(a1 - a0) * (7 if LOW else 12))); rows = 10 if LOW else 16
+    n = cols or max(5, int(abs(a1 - a0) * (9 if LOW else 14))); rows = 14 if LOW else 20
     ang = np.linspace(a0, a1, n); ts = np.linspace(0, 1, rows)
     g = [[skirt(a, sash_z(a) + (hem + cut * max(0, 1 - (a - a0) / (a1 - a0) * 1.6) - sash_z(a)) * t, off) for a in ang] for t in ts]
     ties = lambda p: on_skirt(math.atan2(p[0], -(p[1] - .010)), p[2]); ties.region = small_skirt
