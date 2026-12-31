@@ -1,5 +1,10 @@
 # Model team
 
+## 31 December 2026: Lielle's hair in her attacks. Branch `claude/model-lielle-hair` (from `main` after 1.39).
+
+- **Done** (`Sway.cs` only, no new body): her long strands each swung by themselves and streamed out flat like ropes. They now go more with her, are damped and held more, and all move with one breath (`calm`, for a body with a `Rapier` bone). Picture: `Design/models/lielle-hair.jpg`.
+- **Checked:** Unity batch films of both attacks. **Not checked:** walking, falls, phone frame cost. The simulator was not run.
+
 ## 31 December 2026 (latest): Lin's front hair and braid. Branch `claude/model-lin-hair` (from `main` after 1.39). Read this first for Lin.
 
 - **Owner:** "front hair, bald head + braid not moving with move".
