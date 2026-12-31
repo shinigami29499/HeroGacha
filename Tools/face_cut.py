@@ -59,7 +59,7 @@ def cut(im, far, more):
 
 
 # Heroes whose owner's drawing is see-through by itself: nothing to find, the face is taken from the drawing. File, between the eyes and the size of the face in its pixels.
-DRAWN = {"lin": ("lin-owner-2027-01-01", 483, 406, 129), "lielle": ("lielle-owner-2027-01-01b", 612, 428, 85), "tansy": ("tansy-owner-2027-01-01", 432, 252, 80)}
+DRAWN = {"lin": ("lin-owner-2027-01-01", 483, 406, 129), "lielle": ("lielle-owner-2027-01-01b", 612, 428, 85), "tansy": ("tansy-owner-2027-01-01", 432, 252, 80), "reinhart": ("reinhart-owner-2027-01-01", 602, 267, 75)}
 WORK = Path("D:/AnimeArt/HeroGacha/work")
 
 
