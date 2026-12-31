@@ -3,8 +3,12 @@
 - **Task:** Tansy only: model from `D:/AnimeArt/HeroGacha/work/tansy-owner-2027-01-01/sheet.webp` (`Design/MODEL_RULES.md`, 90%), her skills "life per sec regeneration and damage reduction buff" (`Design/story/OWNER.md`), her markers, a film.
 - **Held by:** Model lead 152 (session started by local_6e43f630), since 2027-01-01.
 - **Status:** working. Stop at 90% of the week (81% at the start and after the model).
+- **Orders of the coordinator, 1 January 2027 (they replace the brief where they differ):**
+  - The owner lifted the 90% week stop for this session, its leads and their workers ("I lift weekly limit stop at 90% for this session coor and all it lead and their sub").
+  - Tansy's two skills and markers belong to Fight lead 152 (`claude/fight-152-8e7f94`, `45c34f40`). The skill files here are those of `main` again; what was written here about skills below is history. That branch merges with this one without a clash.
+  - Queue, never more than two heroes in flight, each with its own READY: Tansy, Lin, Reinhart (`work/reinhart-owner-2027-01-01/`; greatsword and round shield at real scale), Solenne (red kingdom, fire sorcerer), Suyin, Celestia, the new knight (`work/knight-owner-2027-01-01/`, name from the Story lead). Lore: `Design/story/OWNER.md`, last parts. Card and faces may go in earlier; never repaint a card.
 - **Plan:** 1 [x] compare with the sheet; 2 [x] model, build `g` in `Assets/Tansy` (475 bones); 3 [x] orange eyes; 4 [x] skills, two markers, checks changed; 5 [x] moves drawn and checked in `Tools/sim`; 6 [ ] Unity turn, waiting for 5 GB of free memory; 7 [ ] READY.
-- **Not yet seen in Unity at all:** compiling, the two new markers (`Area.shader`), light and effects, `touch celeste,areas,pages`, films.
+- **Not yet seen in Unity at all:** compiling, light and effects, `touch celeste,areas,pages`, films.
 - **Next step:** `python -I .claude/scripts/heavy.py "model-152: Unity Tansy" -- bash D:/AnimeArt/HeroGacha/work/model-152/turn.sh`, then read `run.txt`, `side/`, `wide/`, `checks/` in that folder. It stands, walks, runs 6 m and back, shoots, heals.
 - **Score against the sheet: about 90 of 100.** An estimate by eye, piece by piece, from `D:/AnimeArt/HeroGacha/work/model-152/g.jpg` (sheet above, model below) and `g-heads.jpg`; nothing measures it.
 
