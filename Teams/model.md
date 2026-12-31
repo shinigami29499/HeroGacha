@@ -1,5 +1,11 @@
 # Model team
 
+## 31 December 2026 (morning): Celestia's new model is built already. Branch `claude/model-lead-2026-12-31b` (this note only).
+
+- The job "Celestia's new model" (sheet `work/celestia-owner-2026-12-31/sheet.webp`, 400 to 500 bones) was done at 02:15: `claude/model-celestia` `e4589b04` (pushed), 409 bones, `Design/models/celestia-sheet-31.jpg` there. Own grade: likeness 7/10, quality 6.5/10; not graded by Design.
+- **Not in `main`:** at 03:53 Tansy took her place (`36b8dffc` removed `Assets/Celeste` and her staff code), so the game has no hero to put the body on. Asked the coordinator where it goes. Nothing was built or changed this turn.
+- **To bring her back:** take `Assets/Celeste`, `Tools/make_celeste.py` and `Tools/celeste_parts.py` from `e4589b04`; do not merge the branch whole, it predates Tansy.
+
 ## 31 December 2026: Tansy's walk (asked by the coordinator). Branch `claude/model-tansy-walk` (from `main` after 1.41).
 
 - **Done:** her own walk (`Gown` in `Character.cs`, used by `Runner.cs`): steps 16 % longer and less often, hips rise and fall 2.4 times as far, the lifted boot goes 1.6 times as high. Speed, casts and hit moments are untouched; nobody else changes. Picture: `Design/models/tansy-walk.jpg`.
