@@ -269,17 +269,33 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
     shade(first, n, 8, lambda u, g: max(0, .56 - dark + shine * math.exp(-((u - streak) / .09) ** 2) * (math.sin(g) > .3) - .42 * max(0, math.cos(g)) ** 1.5 - .10 * u))
 # the crown: a closed cap in the shape of the head; the hair line runs high over the forehead, down before the ear and behind it to the nape
 def low_edge(az): return float(np.interp(abs(az), (0, 30, 44, 60, 74, 88, 100, 125, 180), (16, 14, 10, 4, -4, -14, -26, -40, -44)))
-AZ = np.linspace(-180, 180, 40 if LOW else 64, False); k0 = len(V); rows_ = [[crown(az, low_edge(az) + (88 - low_edge(az)) * t, -.0050) for az in AZ] for t in np.linspace(0, 1, 12)]
-surface([[H(*(CROWN + (np.array(p) - CROWN) * .86)) for p in rows_[0]]] + [[H(*p) for p in r] for r in rows_], "hair", HEADW, lambda i, j: .30, "HAIR"); one_light(k0, "head")
-# combed from the parting back to the crown braid: the strands of the side view
-TO_BRAID = ((.1085, .012, 1.4290), (.1085, .036, 1.4190), (.1040, .062, 1.4100), (.0930, .086, 1.4030), (.0740, .1040, 1.3940), (.0480, .1160, 1.3850), (.0180, .1215, 1.3780))
-def tucked(way): return [tuple(CROWN + (np.array(way[0]) - CROWN) * .955)] + way[1:]          # the roots go under the parting
+AZ = np.linspace(-180, 180, 60 if LOW else 100, False); k0 = len(V)
+def rows_of(az): lo = low_edge(az); a = max(lo + 6, 5); return np.r_[np.linspace(lo, a, 4 if LOW else 6)[:-1], np.linspace(a, a + 30, 10 if LOW else 15), np.linspace(a + 30, 88, 6 if LOW else 8)[1:]]
+E_ = [rows_of(az) for az in AZ]; rows_ = [[crown(az, E_[j][i], 0) for j, az in enumerate(AZ)] for i in range(len(E_[0]))]; flat_ = [[tuple(CROWN + (np.array(p) - CROWN) * .86) for p in rows_[0]]] + rows_
+def hair_tone(p): return .47 + .53 * glint(p) - .16 * step(1.430, 1.375, p[2]) - .12 * step(1.500, 1.526, p[2])
+surface([[H(*p) for p in r] for r in flat_], "hair", HEADW, lambda i, j: hair_tone(flat_[int(round(i * (len(flat_) - 1)))][int(round(j * len(AZ)))]), "HAIR"); one_light(k0, "head")
+def hairline(pts, r=.0007, weight=HEADW, colour="deep", way="head"):
+    """A thin dark line between two strands, pointed at both ends."""
+    first = len(V); tube([H(*p) for p in pts], lambda t: max(.00015, r * min(1, 5 * t, 5 * (1 - t))) / BIG, colour, weight, "HAIR", 3); one_light(first, way)
+# thin lines from the parting to the crown braid: they alone tell the strands of the smooth crown apart
 for s in (1, -1):
-    for i, (end, y0) in enumerate(zip(TO_BRAID, (-.050, -.036, -.020, -.002, .018, .040, .062))): lock(tucked(combed_way(on_crown(s * .005, y0), (s * end[0], end[1], end[2]), 9, .0008 + .0022 * (i % 2))), .0190 - .0012 * (i in (0, 6)), "hair" if i % 2 == 0 else "mid", .20, shape=lambda u: min(1, .20 + 1.9 * u), streak=.50 + .05 * math.sin(2.1 * i), shine=.42, dark=.05 * (i % 2), n=12 if LOW else 18)
-# over the roots of the fringe: smooth strands from the crown to the front, with the two dark arcs of the parting between them
-over = lambda u: math.sin(min(1, .35 + 1.5 * u) * math.pi / 2) * (1 - max(0, (u - .42) / .58) ** 1.6)
-for wide, colour, path in ((.0150, "hair", [(.0, -.026, 1.5210), (.0, -.044, 1.5215), (.0, -.064, 1.5130), (.001, -.088, 1.4950), (.0, -.108, 1.4640)]), (.0165, "hair", [(-.006, -.016, 1.5210), (-.016, -.036, 1.5215), (-.032, -.066, 1.5020), (-.046, -.086, 1.4700)]), (.0165, "hair", [(.006, -.016, 1.5210), (.016, -.036, 1.5215), (.033, -.066, 1.5015), (.047, -.086, 1.4690)])): lock(path, wide, colour, .22, shape=over, streak=.66, shine=.16)
-for s in (1, -1): lock([(x, y - .0125, z) for x, y, z in f_((s * .016, 1.5030), (s * .032, 1.4990), (s * .050, 1.4850), (s * .0615, 1.4600), (s * .0660, 1.4300))], .0032, "deep", .5, shape=lambda u: min(1, .3 + 3 * u) * (1 - max(0, (u - .5) / .5) ** 1.5), shine=0, dark=.3)
+    for u, x0, y0, r in ((.10, .004, .058, .0007), (.30, .005, .048, .0008), (.49, .006, .036, .0006), (.66, .006, .022, .0008), (.82, .006, .008, .0006), (.95, .007, -.006, .0009)): x, y, z = mane(s * u, braid_z(u)); hairline(combed_way(on_crown(s * x0, y0), (x, y, z + .010), 16 if LOW else 26, .0004), r)
+def piece(grid, name, thick=.0030, tone=hair_tone, lines=(), way="head"):
+    """A broad flat piece of hair, rows from the root to the point, on the bones of name, with thin lines along it."""
+    tie = there(follow(name, [H(*q) for q in CHAINS_[name]]), None); first = len(V); R, N = len(grid), len(grid[0]); surface([[H(*p) for p in r] for r in grid], "hair", tie, lambda i, j: tone(grid[int(round(i * (R - 1)))][int(round(j * (N - 1)))]) - .10 * i, "HAIR", thick=thick / BIG); one_light(first, way)
+    for t, a, b, r in lines:
+        x = t * (N - 1); j = min(N - 2, int(x)); f = x - j; q = [np.array(g[j]) * (1 - f) + np.array(g[j + 1]) * f for g in grid[int(a * (R - 1)):int(b * (R - 1)) + 1]]; c = np.array((0, .02, 1.40)); hairline([tuple(p + (p - c) / np.linalg.norm(p - c) * .0006) for p in q], r, tie, way=way)
+# the fringe: broad pieces that overlap, with short points at the brows
+for name, e0, e1, off in PIECES:
+    n, m = (12, 6) if LOW else (20, 9); q0, q1 = smooth_way(e0, n), smooth_way(e1, n); grid = [[fringe(float(a[0] + (b[0] - a[0]) * t), float(a[2] + (b[2] - a[2]) * t), .0016 + off + .0016 * math.sin(math.pi * t)) for t in np.linspace(0, 1, m)] for a, b in zip(q0, q1)]
+    if grid[2][0][0] > grid[2][-1][0]: grid = [r[::-1] for r in grid]
+    piece(grid, name, .0024, lines=((.36, .25, .80, .0006), (.68, .40, .92, .0005)) if name[-1] in "01" else ((.5, .35, .85, .0005),))
+# one broad lock on each side, over the temple to its point at the jaw
+for s, k in ((1, "L"), (-1, "R")):
+    grid = side_lock(s, 18 if LOW else 30, 8 if LOW else 13); grid = grid if s < 0 else [r[::-1] for r in grid]; front = lambda t: t if s < 0 else 1 - t
+    piece(grid, f"Hair_lock_long{k}", .0032, lines=((front(.30), .30, .93, .0005), (front(.62), .22, .86, .0007), (front(.84), .45, .80, .0005))); tie = there(follow(f"Hair_lock_long{k}", [H(*q) for q in CHAINS_[f"Hair_lock_long{k}"]]), None)
+    hairline([tuple(np.array(g[0 if s < 0 else -1]) + np.array((s * .0010, -.0010, 0))) for g in grid[2:-3]], .0010, tie); hairline([tuple(np.array(g[-1 if s < 0 else 0]) + np.array((s * .0012, .0004, 0))) for g in grid[2:-6]], .0009, tie)          # its two edges
+    lock([(x, y - .0060, z) for x, y, z in f_((s * .011, 1.5055), (s * .024, 1.5015), (s * .038, 1.4930), (s * .050, 1.4800))], .0030, "deep", .4, shape=lambda u: math.sin(math.pi * min(1, .12 + .88 * u)) ** .8 if u < 1 else .05, shine=0, dark=.35, n=9)          # the dark arc where the parting opens
 def plait(way, wide, deep_, turns, weight, outward, fat=.46, swell=.14, rings_=None, begin=.45, colours=("hair", "mid", "hair")):
     """A real braid of three strands, each on its own winding way: from outside over the front to the other side. way(t): the middle; wide(t), deep_(t): half the width and half the depth; turns: windings of one strand."""
     m = rings_ or int(turns * (11 if LOW else 18)); sides = 7 if LOW else 9
@@ -297,17 +313,18 @@ def plait(way, wide, deep_, turns, weight, outward, fat=.46, swell=.14, rings_=N
             for j in range(sides):
                 g = math.tau * j / sides; up_, aside = math.sin(g), math.cos(g) * math.sin(q); lit = max(0, up_ * (.95 - .35 * abs(math.sin(q))) + aside * .75); TONE[first + i * sides + j] = max(0, min(1, .02 + .54 * lit ** .8 + .42 * g_(lit, 1, .16) * max(0, -math.sin(2 * q)) - .20 * max(0, math.sin(2 * q))))
 through = lambda P: (lambda t, q=eased(P, 41): U(tuple(np.interp(t * 40, range(41), q[:, k]) for k in range(3))))
-for s in (1, -1): plait(through([(s * .1045, .008, 1.4260), (s * .1100, .024, 1.4180), (s * .1095, .052, 1.4090), (s * .1010, .080, 1.4015), (s * .0800, .104, 1.3910), (s * .0520, .1190, 1.3800), (s * .0260, .1265, 1.3730), (s * .0040, .1290, 1.3690)]), lambda t: .0215 - .0030 * t, lambda t: .0125, 2.6, HEADW, lambda c: U((c.x, c.y - .01, .10 * (c.z - 1.38))))
-WHOLE = True; k0 = len(V); ball(H(0, .1300, 1.3680), tuple(q / BIG for q in (.0140, .0105, .0130)), "mid", HEADW, "HAIR", n=10, m=7); one_light(k0, "side"); WHOLE = False          # the knot where both braids meet
+for s in (1, -1): plait(through([(s * .1040, .002, 1.4320), (s * .1105, .022, 1.4240), (s * .1110, .050, 1.4160), (s * .1010, .078, 1.4040), (s * .0850, .1000, 1.3950), (s * .0610, .1180, 1.3840), (s * .0360, .1285, 1.3700), (s * .0110, .1335, 1.3590)]), lambda t: .0225 - .0085 * min(1, 1.35 * t), lambda t: .0125, 3.0, HEADW, lambda c: U((c.x, c.y - .01, .10 * (c.z - 1.38))))
+WHOLE = True; k0 = len(V); ball(H(0, .1350, 1.3560), tuple(q / BIG for q in (.0118, .0095, .0112)), "hair", HEADW, "HAIR", n=12, m=8); one_light(k0, "side"); WHOLE = False          # the knot where both braids meet
 # fringe, sides, loose strands: each on its own bones
 for name, _, points, wide, colour in LOOSE:
-    if "braid" in name: continue
+    if "braid" in name or not wide: continue
     thin = wide < .008; tie = there(follow(name, [H(*q) for q in CHAINS_[name]]), None); lock(points, wide, colour, .66 if thin else .30, tie, n=(11 if thin else 13) if LOW else 18, streak=.34, shine=.42 if "front" in name else .16, lie="side" if thin else None, shape=(lambda u: min(1, .5 + 2 * u) * (1 - max(0, (u - .55) / .45) ** 1.6)) if thin else clean, centre="axis" if thin else None)
 # the two thin braids before her shoulders, each with a tie and a loose end
 for s, k in ((1, "L"), (-1, "R")):
-    pts = CHAINS_[f"Hair_braid{k}"]; tie = there(follow(f"Hair_braid{k}", [H(*q) for q in pts]), None); plait(through(pts[:7]), lambda t: .0148 - .0040 * t, lambda t: .0105 - .0025 * t, 2.9, tie, lambda c, s=s: U((s * .15, -1, .1)), begin=.8)
-    WHOLE = True; tube([H(*q) for q in ((s * .0826, -.0512, 1.2375), (s * .0830, -.0520, 1.2340), (s * .0836, -.0528, 1.2300))], .0070 / BIG, "deep", tie, "HAIR", 7); WHOLE = False
-    for wide, colour, path in ((.0080, "hair", [(.0830, -.0520, 1.2340), (.0880, -.0590, 1.2180), (.0910, -.0640, 1.2030), (.0860, -.0670, 1.1880)]), (.0070, "mid", [(.0835, -.0500, 1.2330), (.0940, -.0560, 1.2190), (.1000, -.0610, 1.2050), (.1010, -.0640, 1.1950)]), (.0060, "hair", [(.0825, -.0530, 1.2330), (.0820, -.0620, 1.2180), (.0800, -.0670, 1.2060), (.0750, -.0690, 1.1990)])): lock([(s * x, y, z) for x, y, z in path], wide, colour, .62, tie, n=9 if LOW else 13, streak=.4, shine=.2, lie="side", centre="axis")
+    pts = CHAINS_[f"Hair_braid{k}"]; tie = there(follow(f"Hair_braid{k}", [H(*q) for q in pts]), None); plait(through(pts[:7]), lambda t: .0190 - .0060 * t, lambda t: .0125 - .0035 * t, 2.7, tie, lambda c, s=s: U((s * .75, -.66, .1)), begin=.8)
+    q6, q7, q8 = (np.array(q) for q in pts[6:9]); at = lambda t, a=0, b=0: tuple((q6 * (1 - t) ** 2 + 2 * t * (1 - t) * q7 + t * t * q8) + np.array((s * a, b, .5 * a)))          # the tail lies on the back half of the shoulder and falls over it
+    WHOLE = True; tube([H(*at(t)) for t in (-.06, .02, .10)], .0068 / BIG, "deep", tie, "HAIR", 7); WHOLE = False
+    for wide, colour, path in ((.0095, "hair", [at(.04), at(.35, .001, -.001), at(.70, .002, -.002), at(1.0, -.003, -.003), at(1.15, -.008, -.003)]), (.0085, "mid", [at(.04, 0, .003), at(.40, .003, .007), at(.75, .004, .010), at(1.02, .001, .012), at(1.12, -.004, .013)]), (.0070, "hair", [at(.04, 0, -.003), at(.35, .002, -.009), at(.65, .004, -.013), at(.88, .002, -.015), at(1.0, -.003, -.015)])): lock(path, wide, colour, .62, tie, n=9 if LOW else 14, streak=.4, shine=.25, lie="side", centre="axis")
 # the long hair
 def on_mane(u, z, out=0):
     """Weights at a place of the long hair: the head at the top, further down the two nearest of seven chains and their two nearest pieces."""
@@ -318,21 +335,28 @@ def on_mane(u, z, out=0):
 def long_tie(us, zs, sides, n):
     """One weight for every ring of a long strand, so that it keeps its thickness."""
     w = [on_mane(u, z) for u, z in zip(us, zs)]; it = iter([q for q in w for _ in range(sides)] + [w[0], w[-1]]); f = lambda p: next(it); f.region = None; return f
+STREAKS = ((-.88, .030), (-.66, .022), (-.47, .034), (-.27, .020), (-.10, .030), (.09, .018), (.24, .032), (.43, .022), (.61, .034), (.80, .024), (.95, .020))          # narrow shadows between the strands: place, half width
+def sheet_tone(u, z):
+    d = max(step(w * (.35 + .65 * step(1.36, 1.20, z)), w * .25, abs(u - c - .02 * math.sin(45 * z + 7 * c))) for c, w in STREAKS); m1, m2 = 1.232 + .014 * math.sin(11 * u + 1), 1.168 + .016 * math.sin(9 * u)
+    shine = step(.012 + .010 * math.sin(31 * u), .001, abs(z - m1)) * step(-.1, .5, math.sin(13 * u + 2)) + step(.015 + .011 * math.sin(37 * u + 1), .002, abs(z - m2)) * step(-.3, .3, math.sin(11 * u))
+    return .50 - .34 * d * step(1.375, 1.335, z) + .46 * min(1, shine) * (1 - .6 * d) - .22 * step(1.335, 1.385, z)
 def wall():
-    """The hair behind the strands, a sheet with an inner side in a lighter peach: it closes the view between them."""
-    us = np.linspace(-1, 1, 17 if LOW else 25); zs = [1.40, 1.385, 1.37, 1.34, 1.31, 1.28, 1.25, 1.22, 1.19, 1.16, 1.13, 1.10, 1.07, 1.045]; low = lambda u: 1.050 - .030 * math.cos(9 * u) + .012 * abs(u); R, N = len(zs), len(us)
-    at = lambda u, i, off: mane(u * (1 - .20 * step(1.22, 1.08, zs[i])), min(zs[i], braid_z(u) - .001 * i) if i < R - 1 else low(u), off); out = [at(u, i, -.010) for i in range(R) for u in us]; ins = [at(u, i, -.019) for i in range(R) for u in us]; o = R * N; f = []; c = []
+    """The long hair as one smooth sheet from the crown braid to the shoulder blades, widening backwards; below, its edge turns in under the curls that come out of it. Its inner side is a lighter peach."""
+    us = np.linspace(-1, 1, 49 if LOW else 81); zs = [1.42, 1.40, 1.38, 1.36, 1.34, 1.32, 1.30, 1.28, 1.265, 1.25, 1.235, 1.22, 1.205, 1.19, 1.175, 1.16, 1.145, 1.13, 1.11, 1.09, 1.07, 1.05]; low = lambda u: 1.040 - .020 * math.cos(9 * u); R, N = len(zs), len(us)
+    dive = lambda z: -.018 * step(1.135, 1.075, z); at = lambda u, i, off: (lambda z: mane(u, z, off + dive(z)))(min(zs[i], braid_z(u) + .006 - .001 * i) if i < R - 1 else low(u)); out = [at(u, i, 0) for i in range(R) for u in us]; ins = [at(u, i, -.009) for i in range(R) for u in us]; o = R * N; f = []; c = []
     for a in range(R - 1):
-        for b in range(N - 1): q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]; c += ["mid", "peach"]
+        for b in range(N - 1): q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]; c += ["hair", "peach"]
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]; c += ["mid"] * len(rim)
-    ties_ = [on_mane(u, zs[i]) for i in range(R) for u in us]; it = iter(ties_ + ties_); w = lambda p: next(it); w.region = None; k, first = len(C), len(V); add([H(*p) for p in out + ins], f, "mid", w, "HAIR"); C[k:] = c; one_light(first, "side")
-    for i, p in enumerate(out + ins): LENGTH[first + i] = pinkness(p[0], p[2]) if i < o else 0; TONE[first + i] = .30 if i < o else .50 - .16 * step(1.30, 1.38, p[2])
+    ties_ = [on_mane(u, min(zs[i], braid_z(u))) for i in range(R) for u in us]; it = iter(ties_ + ties_); w = lambda p: next(it); w.region = None; k, first = len(C), len(V); add([H(*p) for p in out + ins], f, "mid", w, "HAIR"); C[k:] = c; one_light(first, "side"); us_ = [u for i in range(R) for u in us]
+    for i, p in enumerate(out + ins): LENGTH[first + i] = pinkness(p[0], p[2]) if i < o else 0; TONE[first + i] = max(0, min(1, sheet_tone(us_[i], p[2]))) if i < o else .50 - .16 * step(1.30, 1.38, p[2])
+    for u0, z0, z1, r, drift in ((-.93, 1.38, 1.16, .0009, .02), (-.78, 1.385, 1.19, .0007, .03), (-.60, 1.38, 1.14, .0010, -.02), (-.43, 1.33, 1.13, .0007, .03), (-.21, 1.36, 1.13, .0010, -.03), (-.03, 1.31, 1.15, .0007, .02), (.15, 1.35, 1.12, .0010, .03), (.34, 1.37, 1.14, .0008, -.02), (.53, 1.34, 1.13, .0010, .02), (.71, 1.38, 1.15, .0008, -.03), (.88, 1.385, 1.17, .0010, -.02)):
+        n = 16 if LOW else 26; z_ = np.linspace(z0, z1, n); u_ = [u0 + drift * math.sin(math.pi * t) for t in np.linspace(0, 1, n)]; hairline([mane(u, z, .0005) for u, z in zip(u_, z_)], r, long_tie(u_, z_, 3, n), way="side")
 wall()
 # outer strands, their ways and ends read on the back view (BACK)
 def long_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .56) / .44) ** 1.7)
 for i_, (u0, way, wide, colour, lift, swing) in enumerate(BACK):
-    pts, us = back_way(u0, way, lift + (.006 if colour == "hair" else 0), swing); n = 22 if LOW else 34; q = flow(pts, n); shift = .018 * math.sin(7.7 * u0 + 1); short = len(way) < 7 and abs(u0) < .9
-    lock(pts, wide, colour, .34, long_tie(list(flow([(u, 0, 0) for u in us], n)[:, 0]), [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.40 + .06 * math.sin(9 * u0), shine=.34 if colour == "hair" else .26, lie="side", pink=lambda x, z, shift=shift: pinkness(x, z + shift))
+    pts, us = back_way(u0, way, lift + (.005 if colour == "hair" else 0), swing); n = 22 if LOW else 34; q = flow(pts, n); shift = .018 * math.sin(7.7 * u0 + 1); short = len(way) < 7 and abs(u0) < .9
+    lock(pts, wide, colour, .34, long_tie(list(flow([(u, 0, 0) for u in us], n)[:, 0]), [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.40 + .06 * math.sin(9 * u0), shine=.30, lie="side", pink=lambda x, z, shift=shift: pinkness(x, z + shift))
 # seen from the side, a few tips curl forward out of the mass
 for s in (1, -1):
     for path, wide in (([(.128, .085, 1.300), (.158, .118, 1.220), (.184, .140, 1.150), (.196, .146, 1.105), (.190, .134, 1.080), (.180, .114, 1.074), (.176, .098, 1.082)], .0150), ([(.128, .095, 1.290), (.160, .130, 1.210), (.190, .152, 1.130), (.200, .154, 1.080), (.192, .140, 1.050), (.182, .118, 1.042), (.177, .098, 1.050)], .0165)):
@@ -341,13 +365,16 @@ for s in (1, -1):
 def side_strand(path, wide, colour, s, shine=.2):
     n = 16 if LOW else 26; path = [(s * x, y, z) for x, y, z in path]; q = flow(path, n); lock(path, wide, colour, .42, long_tie([s * .92] * n, [p[2] for p in q], 8, n), centre="axis", shape=lambda u: min(1, .35 + 1.9 * u) * (1 - max(0, (u - .5) / .5) ** 1.5), n=n, streak=.38, shine=shine, lie="side")
 for s in (1, -1):
-    side_strand([(.112, .055, 1.330), (.137, .070, 1.280), (.172, .090, 1.235), (.208, .115, 1.192), (.238, .135, 1.155), (.250, .148, 1.122), (.246, .150, 1.095), (.252, .150, 1.078), (.270, .150, 1.071), (.286, .148, 1.082), (.293, .146, 1.102)], .0150, "hair", s)
-    side_strand([(.110, .060, 1.320), (.134, .078, 1.265), (.170, .105, 1.200), (.203, .125, 1.145), (.222, .140, 1.095), (.243, .150, 1.063), (.266, .154, 1.048), (.279, .154, 1.030), (.275, .152, 1.008)], .0200, "mid", s)
-    side_strand([(.120, .100, 1.300), (.150, .125, 1.240), (.186, .150, 1.180), (.205, .165, 1.140), (.202, .175, 1.105), (.206, .182, 1.075), (.222, .186, 1.058), (.240, .186, 1.062)], .0160, "hair", s)
-side_strand([(.124, .072, 1.300), (.156, .090, 1.252), (.188, .106, 1.216), (.214, .114, 1.199), (.234, .116, 1.199), (.2465, .116, 1.216)], .0100, "hair", 1)
+    side_strand([(.122, .070, 1.290), (.146, .100, 1.250), (.178, .150, 1.210), (.210, .200, 1.172), (.236, .238, 1.140), (.247, .252, 1.112), (.243, .244, 1.088), (.249, .240, 1.070), (.268, .254, 1.062), (.286, .272, 1.074), (.292, .276, 1.092)], .0170, "hair", s)
+    side_strand([(.122, .080, 1.280), (.146, .110, 1.240), (.176, .165, 1.190), (.202, .215, 1.140), (.219, .232, 1.095), (.240, .216, 1.060), (.262, .206, 1.040), (.279, .226, 1.018), (.281, .252, 1.004), (.274, .272, 1.010)], .0220, "mid", s)
+    side_strand([(.128, .090, 1.280), (.154, .125, 1.230), (.184, .165, 1.180), (.204, .190, 1.135), (.204, .194, 1.100), (.208, .196, 1.072), (.224, .206, 1.054), (.242, .216, 1.056)], .0170, "hair", s)
+side_strand([(.124, .072, 1.290), (.156, .100, 1.250), (.188, .120, 1.216), (.214, .128, 1.199), (.234, .128, 1.199), (.2465, .126, 1.216)], .0100, "hair", 1)
 # the lighter hair inside: beside the neck and, further down, beside the belt
 for s in (1, -1):
-    for x0, x1, y0, y1, end, wide, out in ((.062, .125, .056, .092, .985, .0250, .010), (.050, .142, .066, .098, .930, .0270, .014), (.074, .160, .058, .098, .955, .0260, .016), (.040, .105, .070, .094, 1.010, .0200, -.010), (.086, .180, .058, .104, .990, .0220, .014)):
+    zp = [1.350, 1.320, 1.290, 1.260, 1.230, 1.200, 1.170, 1.140, 1.110, 1.080, 1.050, 1.020, .995]; up_ = np.linspace(.42, 1, 8 if LOW else 14); mf2 = lambda z: float(np.interp(z, (.98, 1.05, 1.12, 1.20, 1.28, 1.34), (.084, .078, .070, .058, .040, .028))); inner = lambda u, z: (s * _mw(z) * (.93 - .22 * step(1.12, 1.0, z)) * math.sin(u * math.pi / 2), mf2(z) + (_mb(z) - .035 - mf2(z)) * (1 - math.sin(u * math.pi / 2)), z)
+    row_u = up_ if s < 0 else up_[::-1]; grid = [[inner(u, z + (.030 * abs(math.sin(9 * u)) if z < 1.0 else 0)) for u in row_u] for z in zp]; first = len(V); w_ = [on_mane(s * u, z) for z in zp for u in row_u]; it_ = iter(w_ + w_ + w_); tie = lambda p: next(it_); tie.region = None
+    surface([[H(*p) for p in r] for r in grid], "peach", tie, lambda i, j: .55 + .20 * math.sin(23 * j) * step(0, .3, i) - .22 * step(.25, 0, i), "HAIR", thick=.004 / BIG); one_light(first, "side"); LENGTH.update({k: step(1.06, .96, grid[(k - first) // len(up_) % len(zp)][0][2]) for k in range(first, len(V))})
+    for x0, x1, y0, y1, end, wide, out in ((.070, .125, .066, .086, .965, .0250, .010), (.058, .142, .074, .094, .925, .0280, .014), (.080, .160, .066, .092, .945, .0270, .016), (.048, .108, .080, .088, .990, .0210, -.010), (.092, .180, .062, .096, .975, .0230, .014)):
         path = [(s * x0, y0 - .012, 1.352), (s * (x0 + .016), y0, 1.290), (s * (x0 + (x1 - x0) * .55), y0 + (y1 - y0) * .4, 1.215), (s * (x0 + (x1 - x0) * .9), y0 + (y1 - y0) * .8, 1.130), (s * x1, y1, 1.060), (s * x1, y1 + .004, end + .035), (s * (x1 + out * .6), y1 + .006, end + .006), (s * (x1 + out * 1.8), y1 + .008, end)]; n = 14 if LOW else 21; q = flow(path, n)
         lock(path, wide, "peach", .30, long_tie([s * .93] * n, [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.42, shine=.16, lie="side", pink=lambda x, z: step(1.05, .95, z))
 # her ears stand free behind the hair of the temples
