@@ -65,6 +65,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Owner's ComfyUI drawing setup** (31 December, done, outside Git): start with `D:\AnimeArt\comfy-style\Start ComfyUI.bat`; workflows "0 - All in one" (art, pose sketch, two weapons) and "4 - Pose from stick figure"; own nodes in ComfyUI's `custom_nodes`; API copies in `D:\AnimeArt\comfy-style`. Not there: copying an outfit or face from a picture (needs IP-Adapter, not downloaded). "Change pose" with Qwen does not work on 8 GB.
 
+**Lielle again** (owner, 1 January 2027: "new liellle art + model"): `D:/AnimeArt/HeroGacha/work/lielle-owner-2027-01-01/` card.webp, sheet.webp, rapier.webp (new outfit with silver corset and blue frills, new cup-hilt rapier). The card goes in as given, never repainted; the model is built from the sheets. For this run the lead logs each step and stops at 98% of the week.
+
 **Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 31 December 17:15 ("continue"). The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
 
 **Next, in order:**
