@@ -1,12 +1,33 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>Recruiting (Design/RECRUIT.md; owner, 29 December 2026: "Improve gâcha system, interface"): the page of the hero one looks for, the draw as a scene of its own, the chances and the last draws. What a draw gives and what it costs is decided and saved by Progress before anything of it is shown, so whoever closes the game in the middle loses nothing.</summary>
 public partial class Hud
 {
     // ---------------------------------------------------------------- the page
+
+    int railAt;          // which hero stands at the top of the ring of the recruit page
+
+    /// <summary>A ring of tabs, one under the other: pulled with the finger or turned with the wheel it goes round without an end, and comes to rest on a whole tab.</summary>
+    class Wheel : MonoBehaviour, IDragHandler, IEndDragHandler, IScrollHandler
+    {
+        public readonly List<RectTransform> tabs = new(); public float step, at; public int seats; public Action<int> stopped; bool held;
+        public void OnDrag(PointerEventData e) { held = true; var box = (RectTransform)transform; float scale = box.lossyScale.y; at = Mathf.Repeat(at + e.delta.y / (scale > 0 ? scale : 1) / step, tabs.Count); Lay(); }
+        public void OnEndDrag(PointerEventData e) { held = false; stopped?.Invoke((int)Mathf.Repeat(Mathf.Round(at), tabs.Count)); }
+        public void OnScroll(PointerEventData e) { if (e.scrollDelta.y == 0) return; int to = (int)Mathf.Repeat(Mathf.Round(at) - Mathf.Sign(e.scrollDelta.y), tabs.Count); at = to; Lay(); stopped?.Invoke(to); }
+        void Update() { if (held) return; float to = Mathf.Round(at); if (at == to) return; at = Mathf.MoveTowards(at, to, Time.unscaledDeltaTime * 6); Lay(); }
+        public void Lay()
+        {
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                float s = Mathf.Repeat(i - at + 1, tabs.Count) - 1; var t = tabs[i]; bool seen = s > -1 && s < seats;          // one seat over the top, where a tab comes in
+                if (t.gameObject.activeSelf != seen) t.gameObject.SetActive(seen); if (seen) t.anchoredPosition = new Vector2(t.anchoredPosition.x, -s * step);
+            }
+        }
+    }
 
     List<Drawn> pulled;          // what the last draw gave, while it is shown
     string recruitNote = "";                       // the note that lies over the page: "chances", "past" or none
@@ -31,15 +52,19 @@ public partial class Hud
             string has = Amount(Owned(what)); float w = Mathf.Max(200, Wide(has, 36) + 110); money -= w + 20; var r = At(root, money, EdgeT, w, 72); Flat(r, Color.white).Capsule(36); Worth(r, 22, 16, 40, what); Owning(Word(At(r, 74, 0, w - 100, 72), has, 36, Ink, TextAnchor.MiddleRight, true, false), what);
         }
 
-        // The rail: one tab for each hero, with face and name. A tap looks for that one.
-        var built = Amounts.Built; float high = Mathf.Min(200, (foot - 24 - Top) / built.Length - 18), y = Top;
+        // The rail: a ring of the heroes, four tabs seen at a time, turned with the finger or the wheel (owner, 31 December 2026: "Only should show up t 4 banner, rotate around"). A tap looks for that one.
+        var built = Amounts.Built; const int Shown = 4; int seats = Mathf.Min(Shown, built.Length); float high = Mathf.Min(230, (foot - 24 - Top) / seats - 18), step = high + 18;
+        var rail = At(root, EdgeL, Top, Rail, seats * step - 18); Flat(rail, Clear).raycastTarget = true; rail.gameObject.AddComponent<RectMask2D>(); var ring = rail.gameObject.AddComponent<Wheel>(); ring.step = step; ring.seats = seats;
+        // The chosen one stays in sight: the ring is turned only as far as that needs.
+        int chosen = Array.IndexOf(built, wish), slot = (int)Mathf.Repeat(chosen - railAt, built.Length); if (slot >= seats) railAt = (int)Mathf.Repeat(slot - seats < built.Length - slot ? chosen - seats + 1 : chosen, built.Length); ring.at = railAt; ring.stopped = at => railAt = at;
         foreach (var job in built)
         {
-            var who = job; var h = Kit.Of(who); bool on = who == wish; float x = EdgeL + (on ? 14 : 0), w = Rail - 14; var r = At(root, x, y, w, high); y += high + 18; places["wish" + who] = r; Flat(r, new Color(.045f, .02f, .035f)).Cut(18);
+            var who = job; var h = Kit.Of(who); bool on = who == wish; float x = on ? 14 : 0, w = Rail - 14; var r = At(rail, x, 0, w, high); ring.tabs.Add(r); places["wish" + who] = r; Flat(r, new Color(.045f, .02f, .035f)).Cut(18);
             var face = Draw(At(r, 0, 0, w, high), null, new Rect(0, 0, 1, 1), on ? Color.white : new Color(.6f, .6f, .66f)).Cut(18); float seen = 5f / 7 / (w / high); if (h.art != null) larges.Add(new Large { page = "recruit", on = face, file = File(h, "portrait"), part = new Rect(0, 1 - .08f - seen, 1, seen), old = () => OldFace(0, w / high) });
             Flat(At(r, 0, high - 80, w, 80), A(Night, 0)).Foot(A(Night, .92f)).Ramp(0, .8f).Cut(18); Word(At(r, 18, high - 56, w - 24, 50), h.hero, (int)Mathf.Min(38, 38 * (w - 30) / Wide(h.hero, 38)), White, thick: true);
             if (on) Flat(At(r, 0, 0, w, high), Fire).Cut(18).Line(5); OnTap(Flat(At(r, 0, 0, w, high), Clear), () => { if (Progress.Wish == who) return; Progress.Wish = who; Open("recruit"); });
         }
+        ring.Lay();
 
         // The panel: whom one looks for, the two rules, and how far the guaranteed result is.
         const float pad = 56, strip = 170; float tall = Bottom - Top, inner = panelW - 2 * pad; var p = At(root, panelX, Top, panelW, tall); Slide(p, 50); Flat(p, A(Color.white, .93f)).Round(26); Flat(At(p, 10, 10, panelW - 20, tall - 20), A(Hair, .7f)).Round(18).Line(1.5f);
