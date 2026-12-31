@@ -7,6 +7,12 @@
 - **Simulator `braid`:** rest 5 to 7 cm of tip swing, motion 70 to 150 cm; 5 of 18 go 3.0 to 3.8 cm into an arm (limit 2.05; `main` has 3 of 18). `Sway.cs` has no arm in its collision.
 - **Checked:** Unity batch films of standing, running and moves. **Not checked:** phone frame cost, expressions, falls in Unity. Hair still reads as separate locks.
 
+## 31 December 2026: Suyin's robe when she runs. Branch `claude/model-suyin-robe` (from `main` after 1.39).
+
+- **Cause:** the robe is open over her right leg but its chains made a closed ring, so `Cloth.cs` treated it as a skirt and it ballooned. The chains now stand only where cloth is (`SKA0`, `SKA1` in `make_assassin.py`), so it moves as an open coat. Bone names and count unchanged. Picture: `Design/models/suyin-robe.jpg`.
+- **Still short:** the back of the robe still looks full in some running pictures.
+- **Checked:** Unity batch film of running; simulator `coat who=lielle` (her body is not in the simulator): deepest into a leg 3.9 cm running, 5.0 cm knocked down. **Not checked:** attacks and falls in Unity, phone frame cost.
+
 ## 31 December 2026: Lielle after the newer sheet. Branch `claude/model-lielle-sheet2`. Read this first for Lielle.
 
 - **Done** (`sheet-2.webp`, `card-2.webp`): skirt in three short ruffled layers, level all round, with small lace diamonds; white strap shoes instead of boots; hair to the sash with stronger waves; large blue bow in the middle of the back; rapier with a wound grip, pointed pommel, long quillons, three-bar knuckle bow and the lily at the guard. **431 bones**. Picture: `Design/models/lielle-sheet-41.jpg`.
