@@ -48,11 +48,13 @@ The flow waits while somebody else is drawing in ComfyUI: cards go first.
 
 ## One place, one look
 
-`Design/backgrounds/PLACES.md` lists the story's places (37, all 102 chapters): for each, its **look** words and its seed, which go into every picture of it. Draw them with `backgrounds.py place <id>[,<id>] story,ground`; the pictures land in `.../backgrounds-2027-01-01/places/<id>-story|ground-<seed>.png`, and the story picture is the place's reference. A new picture of a place (night, rain, ruin) is made from that reference with workflow 5. A new place, or a changed one: edit its row in `Design/backgrounds/make_places.py` and run it. The floor's layout picture takes the place's two colours, and paving only where the place is paved.
+`Design/backgrounds/PLACES.md` lists the story's places (39: all 102 chapters, and the red fortress and hidden village, which have no chapter yet). Each has **look** words for its views, **tone** colours for its battle floor and one seed. Draw them with `backgrounds.py place <id>[,<id>] story,ground`; the pictures land in `.../backgrounds-2027-01-01/places/<id>-story|ground-<seed>.png`, and the story picture is the place's reference. A new picture of a place (night, rain, ruin) is made from that reference with workflow 5. A new place, or a changed one: edit its row in `Design/backgrounds/make_places.py` and run it. The floor's layout picture takes the place's two colours, and paving only where the place is paved.
 
 What would keep a place closer still, not installed (the owner's yes is needed): IP-Adapter Plus for SDXL (`ip-adapter-plus_sdxl_vit-h.safetensors`, about 850 MB, with its image encoder CLIP-ViT-H, about 2.5 GB, and the node ComfyUI_IPAdapter_plus) carries a place's look into a new view; a ControlNet for lines (xinsir `controlnet-union-sdxl` promax, about 2.5 GB) keeps the exact buildings at another hour.
 
-The battle ground is painted flat from above. The game's camera adds the slant (44 degrees), so never ask for perspective. A picture of the layout (`ground_layout.png`, made by the script) keeps the view from above and the paved lane in the middle. To see the picture as the camera will:
+The battle ground is painted flat from above. The game's camera adds the slant (44 degrees), so never ask for perspective. A picture of the layout (`ground_layout.png`, made by the script) keeps the view from above and the paved lane in the middle. So that the floor repeats from left to right, the two halves are swapped after drawing and the joint, now in the middle, is drawn again.
+
+A floor's subject names only what lies flat on the ground, and its colours. No fire, embers or night (they were drawn as a whirlpool of fire in the middle), no buildings, no carts or lamps: the game lights the floor, and things that stand are modelled in 3D. To see the picture as the camera will:
 
     E:/Tool/ComfyUI/ComfyUI/ComfyUI/.venv/Scripts/python.exe -I Tools/comfy-style/backgrounds.py preview <ground.png> <out.jpg>
 

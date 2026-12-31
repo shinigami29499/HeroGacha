@@ -3,11 +3,11 @@ import json, os
 
 # id, name, chapters, look (the same words in every picture of the place), story view, floor, lane colour, edge colour, paved
 ROWS = [
- ('lin-village', "Lin's village, the night of the flame", '1', 'old border village, timber and clay houses, straw roofs, deep night blue and ember orange', 'one house burning among dark quiet houses, sparks rising, village well, night sky', 'trampled village earth at night, scattered embers, ash, a few cobblestones, grass and broken fence at the edges', '#6e5a50', '#2f3440', False),
+ ('lin-village', "Lin's village, the night of the flame", '1', 'old border village, timber and clay houses, straw roofs, deep night blue and ember orange', 'one house burning among dark quiet houses, sparks rising, village well, night sky', 'trampled village earth, grey ash, bits of charred straw, a few cobblestones, grass and weeds at the edges', '#8a7668', '#4a5262', False),
  ('mountain-yard', 'The mountain house and its swept yard', '2 4 92-102', 'small wooden house with a grey tile roof high in the mountains, wooden fence, one old pine, soft morning gold and pale green', 'a swept earth yard before the house, a pot by the door, mountain peaks and clouds beyond', 'swept earth yard, broom marks, a few flat stepping stones, pine needles, grass and low rocks at the edges', '#c2a983', '#6f7a55', False),
  ('ford', 'The ford under the mountain', '3', 'wide clear river under wooded mountains, smooth stones, autumn leaves, cool green and amber', 'shallow river crossing, grey grass on the far bank, silent autumn woods', 'shallow clear river water over smooth pebbles, flat stones, ripples, autumn leaves, grassy banks at the far and near edges', '#8fa6a0', '#8a7a4e', False),
  ('valley-road', 'The long road through the valleys', '5', 'quiet country valley, dirt road, stone walls, a single table set with cups, faded colours turning to blue', 'a road winding over hills into far distance, a grey field to one side', 'old country dirt road, wheel tracks, pale grass turning grey, small stones and weeds at the edges', '#b39f80', '#8b9086', False),
- ('elm-cross', 'Elm Cross, the town where all woke', '6', 'market town with tall timber houses, warm lamps in every window, deep blue evening and gold light', 'market square at night seen from the hill, every window lit', 'market square cobblestones at night, warm lamp light pools, grey creeping at the rim, straw and small weeds at the edges', '#8b7a74', '#4a4a5c', True),
+ ('elm-cross', 'Elm Cross, the town where all woke', '6', 'market town with tall timber houses, warm lamps in every window, deep blue evening and gold light', 'market square at night seen from the hill, every window lit', 'market square cobblestones, grey creeping at the rim, straw and small weeds at the edges', '#8b7a74', '#4a4a5c', True),
  ('herb-village', "Tansy's village and its one street", '7 33 34', 'small farming village, low houses with thatched roofs, herb gardens, huge leeks and marrows, drying herbs, warm green and lamp yellow', 'one village street with a lamp at each door, evening', 'village street of packed earth and worn cobbles, herb beds, vegetable leaves and flowers at the edges', '#ab9474', '#587048', True),
  ('dawn-road', 'The border road of the golden banner', '8 9 12', 'misty border fields, old milestones, golden cloth banner, pale rose and gold dawn', 'a long road in morning mist, a golden banner standing by the way', 'wide dirt road at dawn, dew, patches of pale grass, a torn golden cloth and weeds at the edges', '#c3ab8c', '#8c9474', False),
  ('evening-road', 'The camp by the evening road', '10', 'roadside camp under old trees, a small fire, blankets, violet and warm orange evening', 'a road at evening with a small campfire and a kettle', 'trampled roadside camp ground, fallen leaves, small stones, grass at the edges', '#9c8070', '#514a63', False),
@@ -20,13 +20,13 @@ ROWS = [
  ('under-stair', 'The stair under the palace', '19 20 22', 'ancient grey stone stair going down under the palace, silver sconces, colourless shadow, one gold banner', 'wide stair descending into darkness, faint silver lamps', 'wide worn grey stone landing, cracks, grey mist and darkness at the edges', '#83828c', '#282833', True),
  ('black-mere', 'The black shore under the world', '23', 'black still water that reflects nothing, hanging roots overhead, one warm ember light, black and deep violet', 'a black shore under hanging roots, a tiny warm glow', 'black sand shore, dark pebbles, motionless black water at the far edge, root tips at the near edge', '#4a4450', '#17151f', False),
  ('still-town', 'The Still Town', '24 27', 'silent copied town under the world, crooked houses, washing lines, tables laid for supper, drained grey blue with one warm window', 'lane of grey houses with laid tables and hanging washing', 'grey cobbled lane, faded and colourless, dust and grey weeds at the edges', '#8e8d92', '#4b4d5a', True),
- ('lamp-orchard', 'The orchard of caged lights', '25 26', 'leafless black trees hung with small cages each holding a little light, violet darkness, warm sparks', 'orchard of bare trees full of glowing cages', 'dark soil with twisted roots, small pools of coloured lamp light, fallen black petals at the edges', '#574a56', '#241f2e', False),
+ ('lamp-orchard', 'The orchard of caged lights', '25 26', 'leafless black trees hung with small cages each holding a little light, violet darkness, warm sparks', 'orchard of bare trees full of glowing cages', 'dark soil with twisted roots, fallen black petals at the edges', '#574a56', '#241f2e', False),
  ('lamp-hill', 'The hill of dead lamps', '28-30', 'hill made of heaps of dead broken lamps, colourless grey, one stubborn warm light far above', 'a mountain of dead lamps under an empty sky', 'ground of broken old lanterns and glass trodden flat, grey ash, broken glass at the edges', '#77747a', '#35333d', False),
  ('lamp-road', 'The road of lamps into Orisande', '31', 'golden kingdom avenue, ivory stone, golden banners, rows of bronze lamps, flower petals, sunset gold', 'a broad avenue of lamps leading to the holy city', 'broad ivory stone avenue with gold inlay, flower petals, gold inlaid border at the edges', '#d8c6a0', '#a88d55', True),
  ('throne-hall', 'The throne hall of the empty seat', '32 35 40', 'golden kingdom throne hall, ivory columns, stained glass, a crown resting on an empty throne, gold and ivory', 'tall hall with coloured light falling on an empty golden throne', 'ivory and gold marble floor with a great sun pattern, long crimson runner at the edge', '#d5c299', '#8e5a4a', True),
  ('white-vault', 'The vault with the pale stone and lamps', '36-39', 'underground vault below the throne, a pale altar stone ringed with lamps, great book stands, candle gold on dark brown', 'stone vault with a ring of lamps around a pale altar stone', 'dusty old stone floor with a ring carved into it, candle wax, dust and fallen pages at the edges', '#a18c72', '#3b2f2a', True),
  ('gale-pass', 'The Gale Pass', '41 48-50', 'high snow pass, a carved stone woman holding a flame, prayer ropes, hard wind, ice blue and storm grey', 'snow pass with the carved woman at its head', 'wind packed snow over flat rock, drifts, frozen ropes and rocks at the edges', '#d4dbe6', '#7c8aa0', False),
- ('skarne-halls', 'The low halls of Skarne', '42 43', 'low long timber halls with turf roofs in snow, thick posts, knotted ropes, fire light in blue dusk', 'village of low halls under falling snow', 'trodden snow and timber boardwalk, warm fire light on the snow, rope ends at the edges', '#c3c2c8', '#5d5f72', False),
+ ('skarne-halls', 'The low halls of Skarne', '42 43', 'low long timber halls with turf roofs in snow, thick posts, knotted ropes, fire light in blue dusk', 'village of low halls under falling snow', 'trodden snow and timber boardwalk, rope ends at the edges', '#c3c2c8', '#5d5f72', False),
  ('ice-valley', 'The valley of the sleepers', '44-47', 'long silent white valley of clear ice, standing carved stone, dim shapes under the ice, moonlit pale blue', 'a wide valley of ice with one great standing stone', 'clear blue ice with fine cracks, thin snow, small stone fragments at the edges', '#b9d0e0', '#5f7fa0', False),
  ('vellamar-quay', 'The quay of Vellamar', '51 52 54-60', 'bright free port, painted wooden piers, sails, green glowing bottles, turquoise sea and coral orange sunset', 'harbour market with stalls of green bottles and a long game table on the quay', 'weathered wooden pier planks and stone quay, rope ends, puddles and shells at the edges', '#b08d68', '#3f8a8c', True),
  ('sea-isles', 'The washing isles', '53', 'small green islands with washing hung like flags, clear turquoise shallows, white cloud', 'ferry boat among small islands with flying washing', 'sandbank in clear turquoise shallows, shells, driftwood and grass tufts at the edges', '#dccb9c', '#4ba3a0', False),
@@ -38,11 +38,55 @@ ROWS = [
  ('far-glade', 'The glade of blue flowers over the graves', '74-80', 'quiet forest glade carpeted with blue flowers over old graves, one great heart oak, soft blue and green', 'a narrow swept path ending in a glade of blue flowers', 'short grass glade thick with small blue flowers, a swept earth path, weathered grave stones at the edges', '#7b9468', '#3f5f8a', False),
  ('pale-shore', 'The pale shore of the spirit realm', '81-84', 'spirit realm of white mist, a wide river with a flat ferry boat and landing, no birds, pearl and pale teal', 'landing on a wide misty river at dusk', 'pale fine sand by still misty water, smooth stones, a wooden landing edge, faint glowing reeds', '#cfd2cc', '#7f9ca0', False),
  ('mirror-pools', 'The still pools', '85-87', 'chain of mirror still pools in pale mist, small low house far off, silver teal and rose', 'still pools reflecting a low house in a hungry year', 'flat stones between mirror still pools, pale moss, soft reflections', '#a9bab8', '#5a7882', False),
- ('spirit-bank', 'The dark bank where the sister stands', '88-90', 'night bank of the spirit river, drifting soul lights, dark smoke, deep indigo and pale fire', 'a dark river bank with drifting lights and a long laid table', 'dark river bank earth, drifting pale soul lights, grey reeds and smoke at the edges', '#5a5870', '#1e1d35', False),
- ('red-fortress', 'The training yard of the red fortress', '', 'cliff fortress of red stone, crimson cloth, dark bronze inlay, ember dusk', 'training yard high on a cliff fortress of red stone, towers and crimson banners, ember sunset', 'red stone training yard, worn square flagstones, scorch marks, dark bronze inlay, grit and embers at the edges', '#9a4a38', '#4a2624', True),
+ ('spirit-bank', 'The dark bank where the sister stands', '88-90', 'night bank of the spirit river, drifting soul lights, dark smoke, deep indigo and pale fire', 'a dark river bank with drifting lights and a long laid table', 'dark river bank earth, grey reeds at the edges', '#5a5870', '#1e1d35', False),
+ ('red-fortress', 'The training yard of the red fortress', '', 'cliff fortress of red stone, crimson cloth, dark bronze inlay, ember dusk', 'training yard high on a cliff fortress of red stone, towers and crimson banners, ember sunset', 'red stone training yard, worn square flagstones, dark bronze inlay, grit and dry weeds at the edges', '#9a4a38', '#4a2624', True),
  ('hidden-village', 'The swordsmen yard of the hidden village', '', 'hidden mountain village of swordsmen, weathered wooden houses with grey tile roofs, bamboo, pale jade and soft grey, morning mist', 'swordsmen training yard between wooden houses and bamboo, mist and mountains behind', 'swept earth yard with flat stepping stones, fallen bamboo leaves, pale moss at the edges', '#b7b19c', '#7f9a86', False),
  ('night-road', 'The road on the night the last god lay down', '91', 'ancient road under a sky crowded with stars, falling lights, indigo and silver', 'a lone empty road under a vast starry sky', 'ancient flagstone road under starlight, fallen glowing fragments, dark grass at the edges', '#6f7290', '#232744', True),
 ]
+
+
+# the colours a place gives its battle floor. Floors take no other look words: houses, night and fire words ended up on the ground.
+TONES = {
+ 'lin-village': 'muted warm brown and cool blue grey',
+ 'mountain-yard': 'soft morning gold and pale green',
+ 'ford': 'cool green and amber',
+ 'valley-road': 'faded tan turning to blue grey',
+ 'elm-cross': 'warm gold and deep blue grey',
+ 'herb-village': 'warm green and soft yellow',
+ 'dawn-road': 'pale rose and gold',
+ 'evening-road': 'muted violet and warm orange',
+ 'sheepfold-fork': 'fresh green and soft tan',
+ 'silver-road': 'cool silver grey and pale blue',
+ 'silver-city': 'pale blue, silver and lavender',
+ 'silver-palace': 'silver and deep blue',
+ 'silver-doors': 'silver and ice blue',
+ 'silver-lake': 'pale grey and soft yellow',
+ 'under-stair': 'colourless stone grey',
+ 'black-mere': 'black and deep violet',
+ 'still-town': 'drained grey blue',
+ 'lamp-orchard': 'deep violet and plum',
+ 'lamp-hill': 'colourless ash grey',
+ 'lamp-road': 'ivory and warm gold',
+ 'throne-hall': 'gold and ivory',
+ 'white-vault': 'candle gold and dark brown',
+ 'gale-pass': 'ice blue and storm grey',
+ 'skarne-halls': 'blue grey and warm amber',
+ 'ice-valley': 'pale blue and white',
+ 'vellamar-quay': 'weathered brown, turquoise and coral',
+ 'sea-isles': 'sand yellow and clear turquoise',
+ 'red-sands': 'deep red and ochre',
+ 'ledger-hall': 'dark red and brass',
+ 'kiln': 'terracotta and ash grey',
+ 'great-door': 'red bronze and dark brown',
+ 'deep-wood': 'rich green and gold',
+ 'far-glade': 'soft blue and green',
+ 'pale-shore': 'pearl and pale teal',
+ 'mirror-pools': 'silver teal and rose',
+ 'spirit-bank': 'deep indigo and grey',
+ 'red-fortress': 'brick red and dark bronze',
+ 'hidden-village': 'pale jade and soft grey',
+ 'night-road': 'indigo and silver',
+}
 
 
 def numbers(text):
@@ -55,13 +99,13 @@ def numbers(text):
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
-    places = [dict(id=i, name=n, chapters=numbers(c), look=l, story=s, ground=g, lane=a, edge=e, paved=p, seed=101 + k) for k, (i, n, c, l, s, g, a, e, p) in enumerate(ROWS)]
+    places = [dict(id=i, name=n, chapters=numbers(c), look=l, tone=TONES[i], story=s, ground=g, lane=a, edge=e, paved=p, seed=101 + k) for k, (i, n, c, l, s, g, a, e, p) in enumerate(ROWS)]
     seen = sorted(x for p in places for x in p['chapters'])
     assert seen == list(range(1, 103)), [x for x in range(1, 103) if seen.count(x) != 1]
     with open(os.path.join(here, 'places.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(places, f, indent=1)
     lines = ['# Places of the story', '',
-             'Made by `make_places.py` (edit there). A place keeps one look: its "look" words and its seed go into every picture of it.',
+             'Made by `make_places.py` (edit there). A place keeps one look: views take its "look" words, battle floors its "tone" colours, and both its seed.',
              'Reference picture: `D:/AnimeArt/HeroGacha/work/backgrounds-2027-01-01/places/<id>-story-<seed>.png` (where not drawn yet, `<id>-ground-<seed>.png`).',
              'The pictures are our proposal; the places come from the chapter texts (`Assets/Game/Resources/chapters.txt`) and the owner\'s kingdoms (`Design/story/OWNER.md`).', '',
              '| Place (id) | Chapters | Look words | Seed |', '|---|---|---|---|']

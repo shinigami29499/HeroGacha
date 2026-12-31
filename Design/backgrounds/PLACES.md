@@ -1,6 +1,6 @@
 # Places of the story
 
-Made by `make_places.py` (edit there). A place keeps one look: its "look" words and its seed go into every picture of it.
+Made by `make_places.py` (edit there). A place keeps one look: views take its "look" words, battle floors its "tone" colours, and both its seed.
 Reference picture: `D:/AnimeArt/HeroGacha/work/backgrounds-2027-01-01/places/<id>-story-<seed>.png` (where not drawn yet, `<id>-ground-<seed>.png`).
 The pictures are our proposal; the places come from the chapter texts (`Assets/Game/Resources/chapters.txt`) and the owner's kingdoms (`Design/story/OWNER.md`).
 

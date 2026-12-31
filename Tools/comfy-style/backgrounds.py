@@ -39,13 +39,13 @@ KINDS = {
     'menu': dict(title='3 Menu screen background', first=(1536, 640), up=1.5, size=(2592, 1080),
                  words='scenery, wide shot, focal point on the right side, large calm empty space on the left, soft depth of field, low contrast, quiet mood',
                  subject='stone terrace with white columns and flowering branches overlooking a sea of clouds, golden morning'),
-    'ground': dict(title='4 Battle ground, seen from above', first=(1472, 896), up=1.5, size=(2560, 1792),
+    'ground': dict(title='4 Battle ground, seen from above', first=(1280, 896), up=1.5, size=(2560, 1792),
                    words='scenery, ground texture, top-down view, directly from above, orthographic, flat ground filling the whole picture, '
                          'no horizon, no sky, open clear middle, low details in the middle, muted midtones',
                    subject='old temple courtyard, large irregular flagstones of pale stone, moss in the joints, a few fallen petals, grass and small flowers at the far and near edges'),
 }
 FROM = dict(title='5 From a picture', words='scenery, ' + STYLE, subject='the same place at night, moonlight, lanterns lit')
-SEAM = 192          # ground only: pixels of the first pass that are blended over the left edge, so left meets right
+SEAM = 192          # ground only: width, in first-pass pixels, of the strip drawn again where left meets right
 GROUND_DENOISE = .72
 
 
@@ -60,7 +60,7 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55):
     node(2, 'PrimitiveStringMultiline', 'SUBJECT: change only this', value=subject or k['subject'])
     node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=k['words'] + ', ' + STYLE, delimiter=', ')
     node(4, 'CLIPTextEncode', 'Prompt', text=['3', 0], clip=['1', 1])
-    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon' if ground else ''), clip=['1', 1])
+    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, spotlight, hole, pit, crater, vortex' if ground else ''), clip=['1', 1])
     if ground:
         node(6, 'LoadImage', 'Layout from above (leave)', image=guide)
         node(7, 'VAEEncode', 'Layout', pixels=['6', 0], vae=['1', 2])
@@ -73,15 +73,25 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55):
          seed=seed, steps=18, cfg=4.5, sampler_name='euler_ancestral', scheduler='normal', denoise=.4)
     node(11, 'VAEDecodeTiled', 'Picture', samples=['10', 0], vae=['1', 2], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
     last = ['11', 0]
-    if ground:
+    if ground:                                  # make left meet right: swap the halves, then draw the joint in the middle again
         big, tall, cross = int(w * k['up']), int(h * k['up']), int(SEAM * k['up'])
-        keep = big - cross
-        node(12, 'ImageCrop', 'Left and middle', image=['11', 0], width=keep, height=tall, x=0, y=0)
-        node(13, 'ImageCrop', 'Spare right strip', image=['11', 0], width=cross, height=tall, x=keep, y=0)
-        node(14, 'SolidMask', 'Fade', value=1.0, width=cross, height=tall)
-        node(15, 'FeatherMask', 'Fade to the right', mask=['14', 0], left=0, top=0, right=cross, bottom=0)
-        node(16, 'ImageCompositeMasked', 'Join: left edge meets right edge', destination=['12', 0], source=['13', 0], x=0, y=0, resize_source=False, mask=['15', 0])
-        last = ['16', 0]
+        half = big // 2
+        node(12, 'ImageCrop', 'Left half', image=['11', 0], width=half, height=tall, x=0, y=0)
+        node(13, 'ImageCrop', 'Right half', image=['11', 0], width=half, height=tall, x=half, y=0)
+        node(14, 'ImageCompositeMasked', 'Right half goes left', destination=['11', 0], source=['13', 0], x=0, y=0, resize_source=False)
+        node(15, 'ImageCompositeMasked', 'Left half goes right', destination=['14', 0], source=['12', 0], x=half, y=0, resize_source=False)
+        node(16, 'SolidMask', 'Keep all', value=0.0, width=big, height=tall)
+        node(20, 'SolidMask', 'Strip', value=1.0, width=cross, height=tall)
+        node(21, 'FeatherMask', 'Soft strip', mask=['20', 0], left=cross // 3, top=0, right=cross // 3, bottom=0)
+        node(22, 'MaskComposite', 'Where the joint is', destination=['16', 0], source=['21', 0], x=half - cross // 2, y=0, operation='add')
+        node(23, 'VAEEncodeTiled', 'Swapped picture', pixels=['15', 0], vae=['1', 2], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
+        node(24, 'SetLatentNoiseMask', 'Only the joint', samples=['23', 0], mask=['22', 0])
+        node(25, 'KSampler', 'Draw the joint again', model=['1', 0], positive=['4', 0], negative=['5', 0], latent_image=['24', 0],
+             seed=seed, steps=24, cfg=4.5, sampler_name='euler_ancestral', scheduler='normal', denoise=.55)
+        node(26, 'VAEDecodeTiled', 'Joint', samples=['25', 0], vae=['1', 2], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
+        node(27, 'ImageCompositeMasked', 'Join: left edge meets right edge', destination=['15', 0], source=['26', 0], x=0, y=0,
+             resize_source=False, mask=['22', 0])
+        last = ['27', 0]
     node(17, 'ImageScale', 'Game size', image=last, upscale_method='lanczos', width=k['size'][0], height=k['size'][1], crop='center')
     node(18, 'SaveImage', 'Saved', images=['17', 0], filename_prefix=prefix or 'backgrounds/' + kind)
     return g
@@ -130,10 +140,12 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
     tint = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)])
     a = tint(lane) * (1 - edge) + tint(rim) * edge
     im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im)
-    # irregular flagstones, not rows: rows read as a brick wall
-    pts = np.array([(x + r.uniform(-52, 52), y_ + r.uniform(-42, 42)) for j, y_ in enumerate(range(int(h * .22), int(h * .86), 108))
-                    for x in range(-160 + (j % 2) * 80, w + 240, 165)])
-    for px, py in pts if paved else []:
+    # irregular flagstones, not rows: rows read as a brick wall. Everything repeats every w pixels, so left meets right.
+    cols = round(w / 165); step = w / cols
+    base = [(col * step + (j % 2) * step / 2 + r.uniform(-52, 52), y_ + r.uniform(-42, 42))
+            for j, y_ in enumerate(range(int(h * .22), int(h * .86), 108)) for col in range(cols)]
+    pts = np.array([(x + dx, y_) for x, y_ in base for dx in (-w, 0, w)])
+    for px, py in base if paved else []:
         if (py < h * .32 or py > h * .72) and r.random() < .45:
             continue
         cell = [(px - 240, py - 240), (px + 240, py - 240), (px + 240, py + 240), (px - 240, py + 240)]
@@ -154,14 +166,17 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
                 break
         if len(cell) >= 3:
             shade = r.uniform(.9, 1.13)
-            d.polygon(cell, fill=tuple(int(min(255, c * shade)) for c in tint(lane)), outline=tuple(int(c * .55) for c in tint(lane)), width=3)
-    for n in range(1400 if paved else 2400):
+            for dx in (-w, 0, w):
+                d.polygon([(x + dx, y_) for x, y_ in cell], fill=tuple(int(min(255, c * shade)) for c in tint(lane)),
+                          outline=tuple(int(c * .55) for c in tint(lane)), width=3)
+    for n in range(1200 if paved else 2100):
         x, far = r.uniform(0, w), r.random() < .5
-        yy = r.uniform(0, h * .22) if far else r.uniform(h * .84, h); s = r.uniform(6, 22); base = rim
-        if not paved and n >= 1400:          # loose dabs over the lane, so that it is earth and not a flat band
-            yy, s, base = r.uniform(h * .28, h * .76), r.uniform(5, 16), lane
-        shade = r.uniform(.78, 1.2) if base == rim else r.uniform(.9, 1.1)
-        d.ellipse([x - s, yy - s * .7, x + s, yy + s * .7], fill=tuple(int(min(255, c * shade)) for c in tint(base)))
+        yy = r.uniform(0, h * .22) if far else r.uniform(h * .84, h); s = r.uniform(6, 22); base_ = rim
+        if not paved and n >= 1200:          # loose dabs over the lane, so that it is earth and not a flat band
+            yy, s, base_ = r.uniform(h * .28, h * .76), r.uniform(5, 16), lane
+        shade = r.uniform(.78, 1.2) if base_ == rim else r.uniform(.9, 1.1)
+        for dx in (-w, 0, w):
+            d.ellipse([x + dx - s, yy - s * .7, x + dx + s, yy + s * .7], fill=tuple(int(min(255, c * shade)) for c in tint(base_)))
     return im.filter(ImageFilter.GaussianBlur(1.2))
 
 
@@ -180,6 +195,9 @@ def screen(kind, info):
     places = {'1': (0, 0), '2': (0, 160), '3': (460, 160), '4': (900, 0), '5': (900, 260), '6': (460, 480), '7': (900, 520), '8': (1340, 0),
               '9': (1340, 320), '10': (1700, 0), '11': (1700, 320), '12': (2080, 0), '13': (2080, 140), '14': (2080, 280), '15': (2080, 420),
               '16': (2080, 560), '17': (2460, 0), '18': (2460, 170), '19': (460, 800)}
+    if kind == 'ground':          # the joint's boxes stand between the detail pass and the saved picture
+        places.update({'20': (2460, 0), '21': (2460, 140), '22': (2460, 280), '23': (2460, 460), '24': (2460, 660),
+                       '25': (2840, 0), '26': (2840, 340), '27': (2840, 500), '17': (3220, 0), '18': (3220, 170)})
     sizes = {'2': (420, 230), '3': (400, 260), '4': (380, 200), '5': (380, 200), '6': (380, 300), '8': (320, 270), '10': (320, 270), '18': (900, 700)}
     nodes, links = [], []
     for i, n in api.items():
@@ -287,7 +305,8 @@ def place(ids, kinds, seed, out):
             guide = GUIDE
             if kind == 'ground':
                 guide = f'ground_{i}.png'; upload(layout(p['lane'], p['edge'], p['paved']), guide)
-            draw(kind, p['ground' if kind == 'ground' else 'story'] + ', ' + p['look'], number, f'{i}-{kind}', os.path.join(out, 'places'), guide)
+            words = p['ground'] + ', ' + p['tone'] if kind == 'ground' else p['story'] + ', ' + p['look']
+            draw(kind, words, number, f'{i}-{kind}', os.path.join(out, 'places'), guide)
 
 
 def preview(source, target, high=6.2, away=12.0, slope=44.0, size=(2000, 923)):
