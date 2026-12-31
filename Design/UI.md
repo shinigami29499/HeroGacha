@@ -1,5 +1,36 @@
 # The whole interface
 
+## One interface scale (owner, 1 January 2027): a lasting rule, it beats every size below
+
+Owner: "add rule for project global font. ui icon size, button size, blah blah blah. improve ui consistency", with "reduce + fontsize" on a picture of the home menu.
+
+Every screen takes these from `Assets/Game/HudScale.cs` and from nowhere else. A new need is added there first, and here. `python -I Tools/ui_scale.py` finds text sizes, fonts and shadows written as numbers.
+
+Sizes are units of the sheet: 1 unit is 0.8 points of 1080. No letters are drawn below 30 units (24 points).
+
+**Font.** Roboto Medium for reading, Roboto Bold for names, heads, buttons and numbers. No other font. Letters are made by `Word` only.
+
+| Text role | Units | For |
+|---|---|---|
+| `TextNote` | 30 | counts, times, levels, small labels |
+| `TextBody` | 32 | descriptions, explanations, second lines |
+| `TextRow` | 38 | names of rows and tiles, words on buttons |
+| `TextHead` | 44 | names of pages, heads of panels, heroes' names |
+| `TextTitle` | 54 | the one larger title; the chosen way of the home menu |
+| `TextGreat` | 64 | the large number or name a page is about |
+| `TextHuge` | 84 | Victory, Defeat, Paused |
+| `TextLogo` | 112 | the name of the game on the title page |
+
+Words that must stand in a width use `Into(words, role, width)`: the role's size, smaller only where they would not fit.
+
+**Icons:** `IconXS` 26 (marks inside the fight), `IconS` 32 (beside words), `IconM` 44 (in a button, pill or wallet), `IconL` 52 (a sign that is a button by itself), `IconXL` 64 (on a tile).
+
+**Buttons:** the main button `MainW` x `MainH` 450 x 120 and `SmallW` x `SmallH` 290 x 84; Back 128 x 80; head pills 128 x 72, wallet 212 x 72; home menu rings `RingChosen` 124 and `Ring` 100. What the finger can hit is `Finger` (132 points) or `RowOf` (108 points, a row). Only the home menu uses `Close` (`TouchClose`, 120 points, 48 dp without spare), so that it can stand tighter.
+
+**Spacing:** `Gap1` to `Gap4`: 8, 16, 24, 32. **Corners:** `CornerS` 12, `CornerM` 18, `CornerL` 26. **Colours:** the named ones in `HudScale.cs`; `Shade` under tiles and buttons. A hero's own colours stay with the hero.
+
+What is not in the scale: where things stand on a page, and the sizes of pictures and cards, which are laid out page by page ("Every size by its worth").
+
 ## Shapes and motion (29 December 2026; counts before everything older in this file)
 
 The owner: "Not all stuff need to be sharp border box check all uu" and "Make the ui more alive. Onlick, bg motion stuff...". This replaces the straight cut corners of 27 December.

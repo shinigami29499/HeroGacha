@@ -64,25 +64,25 @@ public partial class Hud
             int n = i; Job? shard = i < goods ? null : shards[i - goods]; var what = i < goods ? Useful[i] : Reward.Of.Tickets;          // for shards the kind of reward is not looked at
             var r = At(sheet, i % columns * (cw + gap), i / columns * (ch + gap), cw, ch); places["item" + i] = r; bool on = i == thing; var tone = RareTone(shard != null ? "shard" : Worths[(int)what]);
             string called = shard is { } whose_ ? Said("item.shards", Kit.Of(whose_).hero) : Said(WorthKeys[(int)what]);
-            Flat(At(r, 0, 0, cw, ch), shard != null ? Pit : Color.white).Round(20);
+            Flat(At(r, 0, 0, cw, ch), shard != null ? Pit : Color.white).Round(CornerM);
             if (shard is { } job)
             {
                 // Shards: the hero's drawing fills the tile, grey while there are none.
                 var tint = held[i] > 0 ? Color.white : new Color(.55f, .55f, .62f); var kit = Kit.Of(job);
-                if (kit.art == null) Draw(At(r, 0, 0, cw, ch), Portrait(kit, 0, cw / ch, .72f), tint).Round(20);
-                else { var art = Draw(At(r, 0, 0, cw, ch), null, new Rect(0, 0, 1, 1), tint).Round(20); float shape = cw / ch; larges.Add(new Large { page = "items", on = art, file = File(kit, "portrait"), part = art.part, window = shape, old = () => OldFace(0, shape) }); }
-                Flat(At(r, 0, ch - 130, cw, 130), A(Pit, 0)).Foot(A(Pit, .94f)).Ramp(0, .75f).Round(20).free = true;
-                var count = Word(At(r, 0, ch - 96, cw, 58), Amount(held[i]), 52, White, TextAnchor.MiddleCenter, true); Climb(count, was[i], held[i], v => Amount(Mathf.RoundToInt(v)));
+                if (kit.art == null) Draw(At(r, 0, 0, cw, ch), Portrait(kit, 0, cw / ch, .72f), tint).Round(CornerM);
+                else { var art = Draw(At(r, 0, 0, cw, ch), null, new Rect(0, 0, 1, 1), tint).Round(CornerM); float shape = cw / ch; larges.Add(new Large { page = "items", on = art, file = File(kit, "portrait"), part = art.part, window = shape, old = () => OldFace(0, shape) }); }
+                Flat(At(r, 0, ch - 130, cw, 130), A(Pit, 0)).Foot(A(Pit, .94f)).Ramp(0, .75f).Round(CornerM).free = true;
+                var count = Word(At(r, 0, ch - 96, cw, 58), Amount(held[i]), TextTitle, White, TextAnchor.MiddleCenter, true); Climb(count, was[i], held[i], v => Amount(Mathf.RoundToInt(v)));
                 for (int d = 0; d < Rarities["shard"]; d++) Flat(At(r, cw / 2 + (d - 1) * 28 - 10, ch - 34, 20, 20), Color.Lerp(tone, White, .2f)).Cut(10);
             }
             else
             {
                 float s = Mathf.Min(cw - 24, ch - 84); Item_(r, (cw - s) / 2, 72 + (ch - 76 - s) / 2, s, what, held[i], "", null, was[i]);
             }
-            Flat(At(r, 0, 0, cw, 66), on ? Ink : A(shard != null ? Pit : Ink, shard != null ? .8f : .07f)).Round(20);
-            var title = Word(At(r, 12, 0, cw - 24, 66), called, 32, on || shard != null ? White : Ink, TextAnchor.MiddleCenter, true, false); while (title.preferredWidth > cw - 56 && title.fontSize > 20) title.fontSize -= 1;
+            Flat(At(r, 0, 0, cw, 66), on ? Ink : A(shard != null ? Pit : Ink, shard != null ? .8f : .07f)).Round(CornerM);
+            var title = Word(At(r, 12, 0, cw - 24, 66), called, TextBody, on || shard != null ? White : Ink, TextAnchor.MiddleCenter, true, false); while (title.preferredWidth > cw - 56 && title.fontSize > 20) title.fontSize -= 1;
             Marks(r, cw, ch, A(tone, .9f));
-            if (on) Flat(At(r, 0, 0, cw, ch), Fire).Round(20).Line(7);
+            if (on) Flat(At(r, 0, 0, cw, ch), Fire).Round(CornerM).Line(7);
             var tap = Flat(At(r, 0, 0, cw, ch), Clear); OnTap(tap, () => { thing = n; Open("items"); }); tap.GetComponent<Tap>().late = moves;
             if (fresh) Come(r, new Vector2(0, -Rise), .03f * (i % columns + i / columns));
         }
@@ -91,21 +91,21 @@ public partial class Hud
         Framed(At(all, Broad - side - 70, 40, side + 60, 1024), side + 60, 1024, .96f); var p = At(all, Broad - side - 40, 52, side, 1008); if (turned) Slide(p, 50);
         bool mine = thing >= goods; Job? whose = mine ? shards[thing - goods] : null; var kind = mine ? Reward.Of.Tickets : Useful[thing]; string key = mine ? "item.shards" : WorthKeys[(int)kind], name = mine ? Said(key, Kit.Of(shards[thing - goods]).hero) : Said(key);
         Item_(p, 0, 0, 280, kind, held[thing], "", whose, was[thing]);
-        Word(At(p, 310, 30, 550, 70), name, (int)Mathf.Min(54, 54 * 550 / Wide(name, 54)), Ink, thick: true, dark: false); Flat(At(p, 310, 110, 90, 5), Fire).Capsule(2.5f);
-        Word(At(p, 310, 132, 550, 160), Said(key + ".text"), 30, Lead, TextAnchor.UpperLeft, false, false, true);
-        Word(At(p, 20, 292, 650, 40), Said("where"), 28, Ink, thick: true, dark: false);
+        Word(At(p, 310, 30, 550, 70), name, Into(name, TextTitle, 550), Ink, thick: true, dark: false); Flat(At(p, 310, 110, 90, 5), Fire).Capsule(2.5f);
+        Word(At(p, 310, 132, 550, 160), Said(key + ".text"), TextNote, Lead, TextAnchor.UpperLeft, false, false, true);
+        Word(At(p, 20, 292, 650, 40), Said("where"), TextNote, Ink, thick: true, dark: false);
         // Where it comes from, as Amounts has it.
         string[] from = mine ? new[] { "recruit" } : kind switch { Reward.Of.Coins => new[] { "story", "missions", "mail" }, Reward.Of.Gems => Amounts.FreeUpgrades ? new[] { "story", "missions" } : new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing && !Idle(Reward.Of.Books) ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" } };
         for (int i = 0; i < from.Length; i++)
         {
             string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "mail" : way; float y = 344 + i * (Finger + 1);
-            Flat(At(p, 0, y + 6, side, Finger - 12), A(Ink, .06f)).Round(16); Word(At(p, 20, y, 480, Finger), Said("where." + way), 34, Ink, thick: true, dark: false);
-            Press(p, side - 236, y + (Finger - 90) / 2, 216, 90, "itemgo" + i, Said("go"), Kind_.Ink, () => Go(page), size: 36);          // drawn inside its row; the finger still has all it needs
+            Flat(At(p, 0, y + 6, side, Finger - 12), A(Ink, .06f)).Round(CornerM); Word(At(p, 20, y, 480, Finger), Said("where." + way), TextBody, Ink, thick: true, dark: false);
+            Press(p, side - 236, y + (Finger - 90) / 2, 216, 90, "itemgo" + i, Said("go"), Kind_.Ink, () => Go(page), size: TextRow);          // drawn inside its row; the finger still has all it needs
         }
     }
 
     /// <summary>A light framed panel, so that a page is filled by what stands on it (owner, 29 December 2026: "ui screen is filled").</summary>
-    void Framed(RectTransform r, float w, float h, float light) { Flat(At(r, 0, 0, w, h), A(Color.white, light)).Round(22); Flat(At(r, 8, 8, w - 16, h - 16), A(Hair, .7f)).Round(16).Line(1.5f); Marks(r, w, h, A(Fire, .8f)); }
+    void Framed(RectTransform r, float w, float h, float light) { Flat(At(r, 0, 0, w, h), A(Color.white, light)).Round(CornerM); Flat(At(r, 8, 8, w - 16, h - 16), A(Hair, .7f)).Round(CornerM).Line(1.5f); Marks(r, w, h, A(Fire, .8f)); }
 
     // ---------------------------------------------------------------- shop
 
@@ -120,16 +120,16 @@ public partial class Hud
             float s = Mathf.Min(w - 80, 580); Item_(one_, (w - s) / 2, 120 + (650 - s) / 2, s, g.what, g.amount, "x", null, null, White);
             // The price is the button that buys.
             const float bh = 100; float bw = w - 80; bool can = Owned(good.price.what) >= good.price.amount; var buy = Press(one_, 40, 812, bw, bh, "shop" + good.id, "", Kind_.White, () => { if (Progress.Buy(good)) Open("shop"); }, can);
-            float more = (Finger - bh) / 2; string price = Amount(good.price.amount); float wide = 52 + 14 + Wide(price, 48), left = (bw - wide) / 2; MenuSign(At(buy, left, more + 24, 52, 52), Worths[(int)good.price.what], can ? WorthTones[(int)good.price.what] : Lead); Word(At(buy, left + 66, more, wide, bh), price, 48, can ? Ink : Lead, thick: true, dark: false);
+            float more = (Finger - bh) / 2; string price = Amount(good.price.amount); float wide = 52 + 14 + Wide(price, 48), left = (bw - wide) / 2; MenuSign(At(buy, left, more + 24, IconL, IconL), Worths[(int)good.price.what], can ? WorthTones[(int)good.price.what] : Lead); Word(At(buy, left + 66, more, wide, bh), price, TextHead, can ? Ink : Lead, thick: true, dark: false);
         }
-        if (Drawing) Word(At(all, 0, 1002, Broad, 50), Said("shop.note"), 30, Dim, TextAnchor.MiddleCenter, false, false);
+        if (Drawing) Word(At(all, 0, 1002, Broad, 50), Said("shop.note"), TextNote, Dim, TextAnchor.MiddleCenter, false, false);
 
         RectTransform Column(string key, Color tone, string place, float at)
         {
-            var r = At(all, x, 40, w, h); x += w + gap; Flat(At(r, 0, 8, w, h), new Color(0, 0, .03f, .45f)).Round(26).Soft(24); Flat(At(r, 0, 0, w, h), tone).Foot(Color.Lerp(tone, Color.black, .78f)).Round(26);          // two shades of one colour, the lighter one above
-            View(At(r, 0, 0, w, h), place, new Color(1, 1, 1, .16f), at).Round(26);
-            Flat(At(r, 10, 10, w - 20, h - 20), A(White, .25f)).Round(20).Line(1.5f); Marks(r, w, h, Gold);
-            Word(At(r, 20, 24, w - 40, 70), Said(key), 48, White, TextAnchor.MiddleCenter, true); Flat(At(r, w / 2 - 40, 102, 80, 5), Fire).Capsule(2.5f);
+            var r = At(all, x, 40, w, h); x += w + gap; Flat(At(r, 0, 8, w, h), new Color(0, 0, .03f, .45f)).Round(CornerL).Soft(24); Flat(At(r, 0, 0, w, h), tone).Foot(Color.Lerp(tone, Color.black, .78f)).Round(CornerL);          // two shades of one colour, the lighter one above
+            View(At(r, 0, 0, w, h), place, new Color(1, 1, 1, .16f), at).Round(CornerL);
+            Flat(At(r, 10, 10, w - 20, h - 20), A(White, .25f)).Round(CornerM).Line(1.5f); Marks(r, w, h, Gold);
+            Word(At(r, 20, 24, w - 40, 70), Said(key), TextHead, White, TextAnchor.MiddleCenter, true); Flat(At(r, w / 2 - 40, 102, 80, 5), Fire).Capsule(2.5f);
             if (fresh) Come(r, new Vector2(0, -Rise), .08f * column); column++; return r;
         }
     }

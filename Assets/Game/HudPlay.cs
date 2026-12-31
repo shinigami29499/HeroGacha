@@ -48,17 +48,17 @@ public partial class Hud
         }
         var common = At(row, in_, 0, Finger, Finger); places["playcommon"] = common; var hit_ = Flat(common, Clear); OnTap(hit_, () => { if (!Playground.Plain) Plainly(); }); hit_.GetComponent<Tap>().late = true;
         PlayFace(plain ? "playcommon" : "play" + tried);
-        var tile = At(common, (Finger - 104) / 2, 14, 104, 104); Flat(tile, plain ? Fire : Color.white).Round(26); var ink = plain ? Color.white : Ink;
-        Flat(At(tile, 42, 12, 20, 20), ink).Capsule(10); Flat(At(tile, 36, 35, 32, 30), ink).Round(8); Word(At(tile, 0, 70, 104, 30), "Everyone", (int)Mathf.Min(20, 20 * 98 / Wide("Everyone", 20)), ink, TextAnchor.MiddleCenter, true, false);
+        var tile = At(common, (Finger - 104) / 2, 14, 104, 104); Flat(tile, plain ? Fire : Color.white).Round(CornerL); var ink = plain ? Color.white : Ink;
+        Flat(At(tile, 42, 12, 20, 20), ink).Capsule(10); Flat(At(tile, 36, 35, 32, 30), ink).Round(8); Word(At(tile, 0, 70, 104, 30), "Everyone", Into("Everyone", TextNote, 98), ink, TextAnchor.MiddleCenter, true, false);
 
         var dummies = all.FindAll(a => a.group == Playground.Group.Dummies); float need = 16; float Room(Playground.Act a) => Mathf.Max(Finger, a.name is "Bright Guard" or "The Vigil" ? Wide(a.Label, 27) * 1.08f + 60 : 0); foreach (var a in dummies) need += Room(a);          // a word is never made smaller than can be read, so its button grows
         float left = x + 16, top = 0; if (left + need > edge) { left = 40; top = Finger; }
-        Word(At(head, left + 4, top + 6, 200, 28), "Dummies", 22, White, thick: true);
+        Word(At(head, left + 4, top + 6, 200, 28), "Dummies", TextNote, White, thick: true);
         float next = left; for (int i = 0; i < dummies.Count; i++)
         {
             var a = dummies[i]; float room = Room(a); var cell = At(head, next + (a.name is "Stand still" or "Fight back" ? 16 : 0), top, room, Finger); next += room; places["act:" + a.name] = cell; OnTap(Flat(cell, Clear), () => a.run?.Invoke());
             var r = At(cell, 4, 46, room - 8, 72); var plate = Flat(At(r, 0, 0, room - 8, 72), Color.white).Capsule(36);
-            float size = a.name is "Stand still" or "Fight back" or "Bright Guard" or "The Vigil" ? 27 : 34; var word = Word(At(r, 0, 0, room - 8, 72), a.Label, (int)Mathf.Min(size, size * (room - 38) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
+            int size = a.name is "Stand still" or "Fight back" or "Bright Guard" or "The Vigil" ? TextNote : TextBody; var word = Word(At(r, 0, 0, room - 8, 72), a.Label, Into(a.Label, size, room - 38), Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, word = word, on = a.on, can = a.can, chosen = Fire });
         }
     }
@@ -67,15 +67,15 @@ public partial class Hud
     void YardBoard(List<Playground.Act> all, Kit k, bool plain)
     {
         var side = Box(play, new Vector2(1, .5f), -Aside, 0, PanelW, PanelH, new Vector2(1, .5f)); places["playpanel"] = side;          // no scaling: the pages are always PageH units high, and just after the scene loads their height is not yet set
-        var sheet = Flat(At(side, 0, 0, PanelW, PanelH), A(Paper, .96f)).Round(28); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
-        Word(At(side, 36, 8, Across - 48, 54), plain ? "Everyone  ·  Shared moves" : k.hero + "  ·  " + k.Name, 32, Ink, thick: true, dark: false);
+        var sheet = Flat(At(side, 0, 0, PanelW, PanelH), A(Paper, .96f)).Round(CornerL); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
+        Word(At(side, 36, 8, Across - 48, 54), plain ? "Everyone  ·  Shared moves" : k.hero + "  ·  " + k.Name, TextBody, Ink, thick: true, dark: false);
         var acts = all.FindAll(a => a.group != Playground.Group.Dummies); var tabs = new List<string>(); foreach (var a in acts) if (!tabs.Contains(a.tab)) tabs.Add(a.tab); if (!tabs.Contains(playTab)) playTab = tabs[0];
         lists_.Clear(); mute.Clear(); float wide = Across / tabs.Count;
         for (int i = 0; i < tabs.Count; i++)
         {
             string tab = tabs[i]; var cell = At(side, Margin + i * wide, 40, wide, Finger); places["playtab" + i] = cell; OnTap(Flat(cell, Clear), () => ShowTab(tab));
-            var r = At(cell, 4, 32, wide - 8, 100); var plate = Flat(r, Color.white).Cut(12); var sign = Sign(At(r, (wide - 8 - 36) / 2, 14, 36, 36), TabSigns.GetValueOrDefault(tab, "supporter"), Ink); if (tab == "Skills") sign.part = Star;
-            var word = Word(At(r, 0, 56, wide - 8, 36), tab, (int)Mathf.Min(24, 24 * (wide - 24) / Wide(tab, 24)), Ink, TextAnchor.MiddleCenter, true, false); var bar = Flat(At(r, (wide - 8) / 2 - 46, 92, 92, 4), Fire);
+            var r = At(cell, 4, 32, wide - 8, 100); var plate = Flat(r, Color.white).Cut(CornerS); var sign = Sign(At(r, (wide - 8 - IconS) / 2, 16, IconS, IconS), TabSigns.GetValueOrDefault(tab, "supporter"), Ink); if (tab == "Skills") sign.part = Star;
+            var word = Word(At(r, 0, 56, wide - 8, 36), tab, Into(tab, TextNote, (wide - 24)), Ink, TextAnchor.MiddleCenter, true, false); var bar = Flat(At(r, (wide - 8) / 2 - 46, 92, 92, 4), Fire);
             lamps.Add(new Lamp { plate = plate, word = word, bar = bar, sign = sign, on = () => playTab == tab });
             YardList(side, tab, acts.FindAll(a => a.tab == tab), k, plain ? "Everyone" : k.hero);
         }
@@ -93,7 +93,7 @@ public partial class Hud
         {
             var (name, text, act, on, says) = keys[i]; var cell = At(side, Margin + i * w, FootY, w, Finger); places[name] = cell; OnTap(Flat(cell, Clear), act);
             var r = At(cell, 4, 44, w - 8, 68); var plate = Flat(r, Plate).Capsule(34); var bar = Flat(At(r, (w - 8) / 2 - 40, 60, 80, 4), Fire); bar.enabled = false;
-            var word = Word(At(r, 0, 0, w - 8, 66), text, (int)Mathf.Min(25, 25 * (w - 24) / Wide(text, 25)), Ink, TextAnchor.MiddleCenter, true, false);
+            var word = Word(At(r, 0, 0, w - 8, 66), text, Into(text, TextNote, (w - 24)), Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, bar = bar, word = word, on = on, says = says });
         }
         static string SpeedWord() => Playground.Speed > .9f ? "Speed 1x" : Playground.Speed > .4f ? "Speed 1/2" : "Speed 1/4";
@@ -114,7 +114,7 @@ public partial class Hud
         const float high = FootY - RowsY; var view = At(side, 0, RowsY, PanelW, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); var list = At(view, 0, 0, PanelW, high); float y = 0; string head = null;
         foreach (var a in acts)
         {
-            if (a.head != head && (head = a.head) != null) { Word(At(list, 20, y + 4, Across, 32), head, 25, Ink, thick: true, dark: false); Flat(At(list, 20, y + 38, PanelW - 40, 2), Hair); Flat(At(list, 20, y + 36, 40, 5), Fire); y += HeadH; }
+            if (a.head != head && (head = a.head) != null) { Word(At(list, 20, y + 4, Across, 32), head, TextNote, Ink, thick: true, dark: false); Flat(At(list, 20, y + 38, PanelW - 40, 2), Hair); Flat(At(list, 20, y + 36, 40, 5), Fire); y += HeadH; }
             y += MoveRow(list, y, a, k, board);
         }
         list.sizeDelta = new Vector2(PanelW, Mathf.Max(high, y)); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; Thumb(push, PanelW - 9, 6, Lead); lists_.Add((tab, view, push));
@@ -126,16 +126,16 @@ public partial class Hud
     /// <summary>One move or skill: its picture, its name, its line and the play button.</summary>
     float MoveRow(RectTransform list, float y, Playground.Act a, Kit k, string board)
     {
-        string name = a.Label.Replace('\n', ' '), line = Line(board, name); const int size = 23; int rows = RowsOf(line, Sized(size)); if (line == "" || rows > 3) mute.Add($"{board}/{name}");          // counted with the size the letters really have
+        string name = a.Label.Replace('\n', ' '), line = Line(board, name); const int size = TextNote; int rows = RowsOf(line, Sized(size)); if (line == "" || rows > 3) mute.Add($"{board}/{name}");          // counted with the size the letters really have
         float step = Sized(size) * 1.24f, high = RowH + Mathf.Max(0, rows - 2) * step;          // a third row makes the row higher
-        var r = At(list, 0, y, PanelW, high); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, high - 8), Color.white).Round(20); var bar = Flat(At(r, Margin + 6, 24, 6, high - 48), Fire).Capsule(3); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
+        var r = At(list, 0, y, PanelW, high); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, high - 8), Color.white).Round(CornerM); var bar = Flat(At(r, Margin + 6, 24, 6, high - 48), Fire).Capsule(3); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
         var tile = At(r, 28, (high - 92) / 2, 92, 92);
         if (Spirit_(k, a) is { } own) lamp.picture = SpiritTile(tile, 92, own.kit, own.skill, 10);
         else if (a.skill >= 0) { var s = k.skills[a.skill]; lamp.picture = Draw(tile, null, new Rect(0, 0, 1, 1), Color.white).Cut(10); Late("play", lamp.picture, k, "skill" + a.skill, () => OldSkill(s, 1)); }
-        else { Flat(tile, Ink).Cut(10); string sign = MoveSigns.GetValueOrDefault(a.name, "fist"); var mark = Sign(At(tile, 17, 17, 58, 58), sign == "star" ? "supporter" : sign, White); if (sign == "star") mark.part = Star; }
-        float top = 4 + (high - 8 - 36 - rows * step) / 2; Word(At(r, 138, top, LineW, 34), name, (int)Mathf.Min(29, 29 * LineW / Wide(name, 29)), Ink, thick: true, dark: false);
+        else { Flat(tile, Ink).Cut(10); string sign = MoveSigns.GetValueOrDefault(a.name, "fist"); var mark = Sign(At(tile, 20, 20, IconL, IconL), sign == "star" ? "supporter" : sign, White); if (sign == "star") mark.part = Star; }
+        float top = 4 + (high - 8 - 36 - rows * step) / 2; Word(At(r, 138, top, LineW, 34), name, Into(name, TextNote, LineW), Ink, thick: true, dark: false);
         if (line != "") Word(At(r, 138, top + 37, LineW + 2, rows * step), line, size, Lead, TextAnchor.UpperLeft, dark: false, wrap: true);
-        var disc = At(r, PanelW - 96, (high - 68) / 2, 68, 68); lamp.disc = Flat(disc, Ink).Capsule(34); Sign(At(disc, 18, 16, 35, 35), "play", White); lamps.Add(lamp);
+        var disc = At(r, PanelW - 96, (high - 68) / 2, 68, 68); lamp.disc = Flat(disc, Ink).Capsule(34); Sign(At(disc, 20, 18, IconS, IconS), "play", White); lamps.Add(lamp);
         var tap = Flat(At(r, Margin, 0, Across, high), Clear); OnTap(tap, () => { playPicked = a.name; a.run?.Invoke(); }); tap.GetComponent<Tap>().late = true;          // late: the list is pushed with the same finger
         return high;
     }

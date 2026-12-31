@@ -13,9 +13,6 @@ public partial class Hud : MonoBehaviour
 
     // The order of Tools/ui.py.
     static readonly string[] Names = "warrior knight assassin mage ranger healer supporter melee range support pause play again heroes back auto snapped skull cracked fist dome step dragon hammer taunt wall fangs vanish hunt ball burn rain arrow leap eye storm light heart aura rebirth spark song inner bless health power guard pace reach lock".Split(' ');
-    static readonly Color White = new(.97f, .98f, 1), Dim = new(.72f, .76f, .82f), Night = new(.03f, .035f, .055f), Clear = new(1, 1, 1, 0), Fire = new(1, .50f, .13f), Gold = new(1, .78f, .36f), Sky = new(.50f, .87f, 1), Ember = new(1, .60f, .06f),
-        Paper = new(.935f, .94f, .95f), Ink = new(.11f, .12f, .15f), Lead = new(.42f, .45f, .50f), Hair = new(.62f, .65f, .70f);
-    static Color A(Color c, float a) => new(c.r, c.g, c.b, a);
 
 
     // ---------------------------------------------------------------- the fight
@@ -40,19 +37,19 @@ public partial class Hud : MonoBehaviour
     void Top()
     {
         // Round, and the way to the next giant: five points on a line.
-        roundAt = At(fight, 64, 34, 120, 76); Word(At(roundAt, 0, 0, 120, 22), "ROUND", 19, Dim, thick: true); round = Number(At(roundAt, 0, 26, 120, 50), "1", White); wayAt = At(fight, 0, 0, 500, 100);
-        var way = At(wayAt, 150, 58, 300, 30); wayLine = Flat(At(way, 14, 13.5f, 204, 3), A(White, .28f)).rectTransform; for (int i = 0; i < 5; i++) { float d = i == 4 ? 34 : 18; nodes[i] = Flat(Box(way, Corner, 14 + i * 51, -15, d, d), White).Round(d / 2); } giant = Sign(Box(way, Corner, 218, -15, 25, 25), "skull", Night);
-        Balance_(); best = Word(At(wayAt, 316, 20, 220, 28), "", 21, Dim);
+        roundAt = At(fight, 64, 34, 120, 76); Word(At(roundAt, 0, 0, 120, 22), "ROUND", TextNote, Dim, thick: true); round = Number(At(roundAt, 0, 26, 120, 50), "1", White); wayAt = At(fight, 0, 0, 500, 100);
+        var way = At(wayAt, 150, 58, 300, 30); wayLine = Flat(At(way, 14, 13.5f, 204, 3), A(White, .28f)).rectTransform; for (int i = 0; i < 5; i++) { float d = i == 4 ? 34 : 18; nodes[i] = Flat(Box(way, Corner, 14 + i * 51, -15, d, d), White).Round(d / 2); } giant = Sign(Box(way, Corner, 218, -15, IconXS, IconXS), "skull", Night);
+        Balance_(); best = Word(At(wayAt, 316, 20, 220, 28), "", TextNote, Dim);
         RectTransform Button(float x, string name, Action act) { var r = Box(fight, Vector2.one, x - 24, -6, 144, 144, Vector2.one); places[name] = r; OnTap(Flat(r, Clear), act); return r; }
         var m = Button(0, "pause", () => Open("pause")); Sign(Box(m, Mid, 0, 0, 58, 58), "pause", White); fightMark = Flat(Box(m, Mid, 30, 26, 18, 18), Fire).Cut(9); fightMark.gameObject.SetActive(false); Flat(Box(fight, Vector2.one, -168, -78, 2, 34), A(White, .35f));
-        var a = Button(-144, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, -40, 0, 42, 42), A(Sky, .75f)).Round(23).Soft(20); autoSign = Sign(Box(a, Mid, -40, 0, 50, 50), "again", White); autoPlay = Sign(Box(a, Mid, -39, 0, 18, 18), "play", White); autoWord = Word(Box(a, Mid, 29, 0, 82, 32), "AUTO", 22, White, TextAnchor.MiddleCenter, true);          // on one line with "x1"; only the arrow turns (owner, 30 December 2026: "fix miss place and not rotate")
+        var a = Button(-144, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, -40, 0, 42, 42), A(Sky, .75f)).Round(23).Soft(20); autoSign = Sign(Box(a, Mid, -40, 0, 50, 50), "again", White); autoPlay = Sign(Box(a, Mid, -39, 0, 18, 18), "play", White); autoWord = Word(Box(a, Mid, 29, 0, 82, 32), "AUTO", TextNote, White, TextAnchor.MiddleCenter, true);          // on one line with "x1"; only the arrow turns (owner, 30 December 2026: "fix miss place and not rotate")
         var s = Button(-288, "speed", () => { Fx.Speed = Fx.Speed >= Speeds.Length ? 1 : (int)Fx.Speed + 1; Saved.Speed = (int)Fx.Speed; }); pace = Number(Box(s, Mid, 0, 0, 64, 32), "x1", White, .5f);
         // The new round, large in the middle for a moment.
         big = Box(fight, Mid, 0, 352 / Size, 900, 190); bigFade = big.gameObject.AddComponent<CanvasGroup>(); Flat(At(big, 0, 20, 450, 150), A(Night, 0)).Far(A(Night, .72f)).free = true; Flat(At(big, 450, 20, 450, 150), A(Night, .72f)).Far(A(Night, 0));
-        Word(At(big, 0, 26, 900, 30), "ROUND", 25, Dim, TextAnchor.MiddleCenter, true); bigRound = Number(At(big, 0, 58, 900, 72), "1", White, .5f); Flat(At(big, 250, 92, 110, 2), A(White, .6f)); Flat(At(big, 540, 92, 110, 2), A(White, .6f)); small = Word(At(big, 0, 136, 900, 30), "", 24, Gold, TextAnchor.MiddleCenter);
+        Word(At(big, 0, 26, 900, 30), "ROUND", TextNote, Dim, TextAnchor.MiddleCenter, true); bigRound = Number(At(big, 0, 58, 900, 72), "1", White, .5f); Flat(At(big, 250, 92, 110, 2), A(White, .6f)); Flat(At(big, 540, 92, 110, 2), A(White, .6f)); small = Word(At(big, 0, 136, 900, 30), "", TextNote, Gold, TextAnchor.MiddleCenter);
         // Who calls the ultimate: her eyes on a dark strip that shoots in from the left.
         call = Box(fight, Vector2.zero, 0, CallLow, 860, 150, Vector2.zero); call.localScale = Vector3.one * CallSize; callFade = call.gameObject.AddComponent<CanvasGroup>(); Flat(At(call, 0, 0, 860, 150), A(Night, .94f)).Far(A(Night, 0)); callFace = Draw(At(call, 0, 3, 390, 144), null, Face(0), Color.white).Far(Clear).Ramp(.60f, 1);
-        Flat(At(call, 0, 0, 860, 3), Fire).Far(A(Fire, 0)); Flat(At(call, 0, 147, 860, 3), Fire).Far(A(Fire, 0)); callName = Word(At(call, 404, 34, 420, 54), "", 48, White, thick: true); callWho = Word(At(call, 406, 90, 400, 30), "", 25, Gold); call.gameObject.SetActive(false);
+        Flat(At(call, 0, 0, 860, 3), Fire).Far(A(Fire, 0)); Flat(At(call, 0, 147, 860, 3), Fire).Far(A(Fire, 0)); callName = Word(At(call, 404, 34, 420, 54), "", TextHead, White, thick: true); callWho = Word(At(call, 406, 90, 400, 30), "", TextNote, Gold); call.gameObject.SetActive(false);
     }
 
     static readonly string[] Speeds = { "x1", "x2", "x3" };          // how fast the player may watch
@@ -159,7 +156,7 @@ public partial class Hud : MonoBehaviour
         var r = Box(over, Vector2.zero, 0, 0, 100, 12); var b = new Bar { at = r, fade = r.gameObject.AddComponent<CanvasGroup>(), trough = Flat(At(r, -1.5f, -1.5f, 103, 15), A(Night, .85f)) }; b.late = Flat(At(r, 0, 0, 100, 12), White); b.life = Flat(At(r, 0, 0, 100, 12), White); b.toll = Segments(r, 0, 0, 100, 12); b.sheen = Sheened(r, 0, 0, 100, 12);
         b.mana = Shaded(Flat(At(r, 0, 14, 100, 4), Sky), Manaful); b.bond = Bond.Lay(r, 0, 0, 100, 12); b.edge = Flat(At(r, -4, -4, 108, 26), White).Line(2); b.edge.enabled = false;          // the hero the player leads has the white edge of the card
         b.dark = Flat(At(r, -1.5f, 14, 103, 11), A(Night, .85f)); b.crush = Flat(At(r, 0, 15.5f, 100, 8), new Color(1, .30f, .75f)); b.dark.enabled = b.crush.enabled = false;          // a crushing blow on its way; magenta stands for nothing else
-        b.disc = Flat(At(r, -42, -12, 36, 36), A(Night, .82f)).Round(18); b.sign = Sign(At(r, -37, -7, 26, 26), "warrior", White);          // enemies: the class
+        b.disc = Flat(At(r, -42, -12, 36, 36), A(Night, .82f)).Round(CornerM); b.sign = Sign(At(r, -37, -7, IconXS, IconXS), "warrior", White);          // enemies: the class
         b.ward = Warded(r, 0, -8, 100, 4.5f);          // between the health and the signs over it
         // Crowd control: a white bar of its own above the health, clearly shorter and thinner than that, a star at its end. The dark ground keeps it readable on snow and before fire.
         var c = At(r, 0, -11, 66, 4); b.held = c.gameObject.AddComponent<CanvasGroup>(); Flat(At(c, -2, -2, 70, 8), A(Night, .92f)); b.stun = Flat(At(c, 0, 0, 66, 4), Color.white); Flat(At(c, 69, -13, 22, 22), A(Night, .92f)).Round(11); Draw(At(c, 71.5f, -10.5f, 17, 16.5f), icons, Star, Texts.Dazed); b.signs = Signs(At(r, 0, Low, 170, 32), 32, 5); b.signs.more = false; bars.Add(b); return b;
@@ -177,7 +174,7 @@ public partial class Hud : MonoBehaviour
             float v = f.Health / f.maxHealth;
             if (b == null)
             {
-                b = idle ?? NewBar(); b.who = f; if (big_ && !b.name) b.name = Word(At(b.at, -100, -44, 300, 26), "", 17, White, TextAnchor.MiddleCenter, true); if (b.name) { b.name.enabled = big_; if (big_) b.name.text = GiantName; } b.late.Fill = v; b.toll.Clear(); b.sheen.Clear(); b.ward.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = h; b.edge.enabled = false; b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
+                b = idle ?? NewBar(); b.who = f; if (big_ && !b.name) b.name = Word(At(b.at, -100, -44, 300, 26), "", TextNote, White, TextAnchor.MiddleCenter, true); if (b.name) { b.name.enabled = big_; if (big_) b.name.text = GiantName; } b.late.Fill = v; b.toll.Clear(); b.sheen.Clear(); b.ward.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = h; b.edge.enabled = false; b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
                 Shaded(b.life, h ? Healthy : Hostile);          // a deep red, so that the orange of a burn stands out
                 b.at.gameObject.SetActive(true);
             }

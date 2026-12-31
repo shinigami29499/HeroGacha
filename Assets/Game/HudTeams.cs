@@ -17,8 +17,8 @@ public partial class Hud
         for (int i = 0; i < n; i++)
         {
             int slot = i; bool on = slot == Progress.TeamAt; var team = Progress.SavedTeam(slot); var cell = At(holder, slot * (wide + Gap), 0, wide, Finger); places["teamset" + slot] = cell;
-            var r = At(cell, 0, (Finger - High) / 2, wide, High); Flat(At(r, 0, 5, wide, High), new Color(.1f, .1f, .18f, .2f)).Round(18).Soft(14); Flat(At(r, 0, 0, wide, High), on ? Ink : Color.white).Round(18);
-            Word(At(r, 0, 0, Number, High), (slot + 1).ToString(), 40, on ? Color.white : Lead, TextAnchor.MiddleCenter, true, false);
+            var r = At(cell, 0, (Finger - High) / 2, wide, High); Flat(At(r, 0, 5, wide, High), A(Shade, .2f)).Round(CornerM).Soft(14); Flat(At(r, 0, 0, wide, High), on ? Ink : Color.white).Round(CornerM);
+            Word(At(r, 0, 0, Number, High), (slot + 1).ToString(), TextRow, on ? Color.white : Lead, TextAnchor.MiddleCenter, true, false);
             for (int p = 0; p < all; p++)
             {
                 var at = At(r, Number + p % across * (face + Between), Rim + p / across * (tall + Between), face, tall);
