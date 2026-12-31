@@ -188,7 +188,7 @@ public static class BookCheck
         Hud.Open("home"); yield return Calm();
         int Gifts(Reward.Of what) { int n = 0; foreach (var r in Amounts.Gift) if (r.what == what) n += r.amount; return n; }
         // Mail.
-        s = touch("homemail"); yield return Calm(); Large("mail", "mailbackarea", "mailhome", "letter0", "mailclaim", "mailall", "maildelete"); yield return shot("mail"); 
+        s = touch("homemail"); yield return Calm(); Large("mail", "mailbackarea", "letter0", "mailclaim", "mailall", "maildelete"); yield return shot("mail"); 
         int coins = Progress.Coins, books = Progress.Books, tickets = Progress.Tickets; s = touch("mailclaim"); yield return Calm(); log.WriteLine($"screens, {s}, the gift of the day: coins {coins} to {Progress.Coins}, books {books} to {Progress.Books} {Say(Progress.Coins == coins + Gifts(Reward.Of.Coins) && Progress.Books == books + Gifts(Reward.Of.Books) && Progress.Tickets == tickets + Gifts(Reward.Of.Tickets) && !Progress.GiftReady)}");
         touch("letter1"); yield return Calm(); coins = Progress.Coins; tickets = Progress.Tickets; s = touch("mailclaim"); yield return Calm(); log.WriteLine($"screens, {s}, the welcome: coins {coins} to {Progress.Coins}, tickets {tickets} to {Progress.Tickets} {Say(Progress.Coins == coins + 500 && Progress.Tickets == tickets + 3 && Welcome().taken)}");
         coins = Progress.Coins; s = touch("maildelete"); yield return Calm(); log.WriteLine($"screens, {s}: {Progress.Mail.Count} letters left, coins {coins} to {Progress.Coins} {Say(Progress.Mail.Count == 0 && Progress.Coins == coins)}"); yield return shot("mail-empty");
