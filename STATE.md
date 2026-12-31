@@ -90,7 +90,7 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Wrapped up after 1.50** (1 January): leads 151 and 152 archived (their folders kept in `D:/AnimeArt/HeroGacha/work/retired-leads/`), clean-up run. Nothing is running. Next release: the list above, "1.50 is out"; the story branch also holds Suyin's new text and the Story lead's log on Celestia and Tansy.
 
-**Coordinator:** Claude session `local_6e43f630-bc7d-41a1-acfa-fea484de1c7a` (branch `claude/elegant-grothendieck-039950`), since 1 January 2027 03:02 ("continue"), after `64e47172`. Week at 81% then, resets 4 January 06:00; one Model lead at a time, Tansy first.
+**Coordinator:** Claude session `local_6e43f630-bc7d-41a1-acfa-fea484de1c7a` (branch `claude/elegant-grothendieck-039950`), since 1 January 2027 03:02 ("continue"), after `64e47172`. Week at 81% then, resets 4 January 06:00; one Model lead at a time, Tansy first. **Running:** Model lead 152 (`local_5245c4f9-0f9f-40c8-bd08-e053890fd33a`), Tansy's model and two skills, log `Teams/log/model-152.md` on its branch; stops at 90% of the week.
 
 Earlier: coordinator `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (`claude/wonderful-jones-648e01`), since 31 December 17:15. The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
 
