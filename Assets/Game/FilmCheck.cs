@@ -27,8 +27,8 @@ public static class FilmCheck
     /// <summary>With the word "blessings": twice in it three blessings are offered and the suggested one is taken. "chapter 6", "chapter 8": the fight with the rules of that chapter as the player sees it, 25 s with 15 pictures a second, without a story fight, so nothing is won or saved. Chapter 8 begins with the round of the giant.</summary>
     static IEnumerator Story(string folder, StringWriter log, int chapter)
     {
-        int best = Arena.Best, sky = Weather.Kind, shot = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string name = "chapter " + (chapter + 1), into = folder + "/" + name; Directory.CreateDirectory(into);
-        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Trial.Filmed = chapter; Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
+        int best = Arena.Best, sky = Weather.Kind, shot = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var end = new WaitForEndOfFrame(); string name = "chapter " + (chapter + 1), into = folder + "/" + name; Directory.CreateDirectory(into);
+        Time.captureFramerate = 60; Random.InitState(7); Trial.Filmed = chapter; Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
         for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null;
         if (Trial.Now.eater) { Arena.Return(Amounts.GiantEvery); yield return null; yield return null; for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; }
         log.WriteLine($"{name}: round {Arena.Round}, {Hero.Team.Count} heroes, story fight {(StoryRun.On ? "runs WRONG" : "does not run ok")}, rules {(Trial.Now == Trial.Of(chapter) ? "ok" : "WRONG")}");
@@ -41,14 +41,14 @@ public static class FilmCheck
             yield return null;
         }
         Sound.Played -= Hear; File.WriteAllText(into + "/sounds.txt", heard.ToString());
-        log.WriteLine($"{name}: {shot} pictures"); Trial.Filmed = -1; Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
+        log.WriteLine($"{name}: {shot} pictures"); Trial.Filmed = -1; Five(false); Weather.Free(); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 
     /// <summary>"field": the first round as it is played, five heroes and six enemies, the whole picture as the player sees it, 15 s with 30 pictures a second. Can one still tell who is who? "domes": the same round, but two of Lin stand so close that their Fire Domes overlap, a third beside them; after 3 s one dome bursts. Afterwards everything is as it was.</summary>
     static IEnumerator Field(string folder, StringWriter log, bool domes)
     {
-        int best = Arena.Best, sky = Weather.Kind, shot = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string name = domes ? "domes" : "field", into = folder + "/" + name; Directory.CreateDirectory(into);
-        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
+        int best = Arena.Best, sky = Weather.Kind, shot = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var end = new WaitForEndOfFrame(); string name = domes ? "domes" : "field", into = folder + "/" + name; Directory.CreateDirectory(into);
+        Time.captureFramerate = 60; Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
         for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; int foes = 0; foreach (var f in Fighter.All) if (f is Foe { Alive: true }) foes++; log.WriteLine($"{name}: {Hero.Team.Count} heroes, {foes} enemies {(Hero.Team.Count == (two && Hero.OwnBodies ? 6 : 5) && foes >= 5 ? "ok" : "WRONG")}");
         var lins = domes ? Hero.Team.FindAll(h => h.job == Job.Warrior) : null; if (domes && lins.Count < 3) { log.WriteLine("domes: fewer than three of Lin WRONG"); domes = false; }
         for (int i = 0; i < (domes ? 480 : 900); i++)
@@ -62,14 +62,14 @@ public static class FilmCheck
             yield return end; if (i % 2 == 0) { var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
             yield return null;
         }
-        log.WriteLine($"{name}: {shot} pictures"); Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
+        log.WriteLine($"{name}: {shot} pictures"); Five(false); Weather.Free(); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 
     /// <summary>"squad", "squad 9": a round of the endless fight with the Bright Guard (FoeWatch.cs), five heroes on AUTO, the whole picture as the player sees it, from the moment they march in until the round is over, at most 30 s with 30 pictures a second. The log counts the soldiers, and says when the line stood, when the captain fell and how many ran off the court.</summary>
     static IEnumerator Line_(string folder, StringWriter log, int round)
     {
-        int best = Arena.Best, sky = Weather.Kind, shot = 0, line = -1, fell = -1, ran = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string name = "squad " + round, into = folder + "/" + name; Directory.CreateDirectory(into);
-        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Arena.Jump(round); Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
+        int best = Arena.Best, sky = Weather.Kind, shot = 0, line = -1, fell = -1, ran = 0; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var end = new WaitForEndOfFrame(); string name = "squad " + round, into = folder + "/" + name; Directory.CreateDirectory(into);
+        Time.captureFramerate = 60; Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Arena.Jump(round); Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
         int step = 0; var heard = new StringWriter(); void Hear(string what, float pitch, float loud) => heard.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1}|{2:0.000}|{3:0.0000}", step, what, pitch, loud)); Sound.Played += Hear;
         for (int i = 0; i < 1200 && Arena.Round != round; i++) yield return null; var all = new System.Collections.Generic.List<Foe>(); var kinds = new System.Collections.Generic.Dictionary<string, int>(); Foe captain = null;
         for (int i = 0, after = 0; i < 1800 && after < 150; i++)
@@ -81,18 +81,18 @@ public static class FilmCheck
         }
         foreach (var o in all) if (!o) ran++; Sound.Played -= Hear; File.WriteAllText(into + "/sounds.txt", heard.ToString()); string who = ""; foreach (var k in kinds) who += $"{k.Value} {k.Key}, ";
         log.WriteLine($"{name}: {who}{shot} pictures; the line stands in picture {line}, the captain falls in {fell}, {ran} are gone from the court {(all.Count >= Foe.WatchFew && line >= 0 && kinds.Count == (Foe.Fars && all.Count > Foe.WatchFew ? 6 : 3) ? "ok" : "WRONG")}");
-        Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
+        Five(false); Weather.Free(); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 
     /// <summary>"levels": the same round in Evening for every level of the picture (Quality), the usual one first and once more at the end. Each run captures the same moments, then a picture in each other weather. The log compares positions and health at each sampled moment of the Evening fights.</summary>
     static IEnumerator Rungs(string folder, StringWriter log)
     {
-        int best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string first = null; Directory.CreateDirectory(folder + "/levels");
+        int best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var end = new WaitForEndOfFrame(); string first = null; Directory.CreateDirectory(folder + "/levels");
         void Shoot(string name) { var all = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes($"{folder}/levels/{name}.jpg", all.EncodeToJPG(95)); Object.Destroy(all); }
         foreach (int level in new[] { 1, 0, 2, 3, 1 })
         {
             string name = first != null && level == 1 ? "again" : level.ToString();
-            Quality.Hold(level); Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
+            Quality.Hold(level); Time.captureFramerate = 60; Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
             for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; Random.InitState(7); var went = new StringWriter();
             for (int i = 0; i <= 660; i++)
             {
@@ -102,14 +102,14 @@ public static class FilmCheck
             for (int k = 1; k < Weather.Names.Length; k++) { Weather.Set(k); Weather.Hold(); for (int i = 0; i < 40; i++) yield return null; yield return end; Shoot($"{name}-{Weather.Names[k]}"); yield return null; }
             var said = went.ToString(); first ??= said; log.WriteLine($"level {level}: {(said == first ? "the same fight ok" : "another fight than the first one")}");
         }
-        Quality.Hold(-1); Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null;
+        Quality.Hold(-1); Five(false); Weather.Free(); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null;
     }
 
     /// <summary>"won", "lost": the first round for three seconds, then one side falls: the hold, the camera and the victory poses, the whole picture, 6 s in all with 30 pictures a second. Afterwards everything is as it was.</summary>
     static IEnumerator Ends(string folder, StringWriter log, bool won)
     {
-        int best = Arena.Best, sky = Weather.Kind, shot = 0, over = -1; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var places = Formation.Saved(); var end = new WaitForEndOfFrame(); string name = won ? "won" : "lost", into = folder + "/" + name; Directory.CreateDirectory(into);
-        Time.captureFramerate = 60; Formation.Restore(new int[5]); Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
+        int best = Arena.Best, sky = Weather.Kind, shot = 0, over = -1; bool auto = Hero.Auto, plain = Hero.Plain; float speed = Fx.Speed; var end = new WaitForEndOfFrame(); string name = won ? "won" : "lost", into = folder + "/" + name; Directory.CreateDirectory(into);
+        Time.captureFramerate = 60; Random.InitState(7); Five(true); Arena.Restart(); yield return null; yield return null; Hero.Auto = true; Hero.Plain = false; Fx.Speed = 1; Weather.Set(0); Weather.Hold();
         for (int i = 0; i < 1200 && !Arena.Fighting; i++) yield return null; Arena.Final = won;
         for (int i = 0; i < 360; i++)
         {
@@ -118,7 +118,7 @@ public static class FilmCheck
             yield return end; if (i % 2 == 0) { var all = ScreenCapture.CaptureScreenshotAsTexture(2); File.WriteAllBytes($"{into}/{shot++:000}.jpg", all.EncodeToJPG(92)); Object.Destroy(all); }
             yield return null;
         }
-        log.WriteLine($"{name}: {shot} pictures, decided in picture {over} {(over >= 0 ? "ok" : "WRONG")}"); Arena.Final = false; Five(false); Weather.Free(); Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
+        log.WriteLine($"{name}: {shot} pictures, decided in picture {over} {(over >= 0 ? "ok" : "WRONG")}"); Arena.Final = false; Five(false); Weather.Free(); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = 0; Arena.Restart(); yield return null; yield return null;
     }
 
     public static IEnumerator Run(string folder, string[] only)

@@ -21,8 +21,8 @@ public class HolyTrial : MonoBehaviour
     IEnumerator Play()
     {
         Directory.CreateDirectory(Folder); File.Delete(Folder + "/done.txt"); File.WriteAllText(Folder + "/log.txt", ""); yield return null; yield return null;
-        int best = Arena.Best, sky = Weather.Kind, sync = QualitySettings.vSyncCount; bool auto = Hero.Auto, words = Texts.Words, numbers = Texts.Numbers; float speed = Fx.Speed; var saved = Formation.Saved(); var ends = new[] { new List<int>(), new List<int>() }; float real = Time.realtimeSinceStartup; var log = new StringBuilder();
-        QualitySettings.vSyncCount = 0; Hero.Auto = true; Hero.Plain = false; Texts.Words = Texts.Numbers = false; Fx.Speed = 1; Time.captureFramerate = 30; Weather.Set(0); Formation.Restore(new int[5]);
+        int best = Arena.Best, sky = Weather.Kind, sync = QualitySettings.vSyncCount; bool auto = Hero.Auto, words = Texts.Words, numbers = Texts.Numbers; float speed = Fx.Speed; var ends = new[] { new List<int>(), new List<int>() }; float real = Time.realtimeSinceStartup; var log = new StringBuilder();
+        QualitySettings.vSyncCount = 0; Hero.Auto = true; Hero.Plain = false; Texts.Words = Texts.Numbers = false; Fx.Speed = 1; Time.captureFramerate = 30; Weather.Set(0);
         for (int n = 0; n < Games * 2 && Time.realtimeSinceStartup - real < Longest; n++)
         {
             int side = n % 2; Arena.Lins = side == 1; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; if (Camera.main) Camera.main.cullingMask = 0; Arena.Jump(First);
@@ -40,7 +40,7 @@ public class HolyTrial : MonoBehaviour
             (double mean, double off) Of(List<int> all) { double m = all.Average(); return (m, System.Math.Sqrt(all.Sum(x => (x - m) * (x - m)) / (all.Count - 1) / all.Count)); } var a = Of(ends[0]); var b = Of(ends[1]); double more = a.mean - b.mean, off = System.Math.Sqrt(a.off * a.off + b.off * b.off);
             log.AppendLine($"with Celeste round {a.mean:0.0} +- {a.off:0.0}, five Lins round {b.mean:0.0} +- {b.off:0.0}: {more:+0.0;-0.0} rounds +- {off:0.0} (wanted: one or two further) {(more + off < 1 ? "TOO WEAK" : more - off > 2 ? "TOO STRONG" : "ok, as far as so few games can tell")}");
         }
-        Arena.Lins = false; Formation.Restore(saved); Texts.Words = words; Texts.Numbers = numbers; Fx.Speed = speed; Hud.SetAuto(auto); Weather.Set(sky); QualitySettings.vSyncCount = sync; Time.captureFramerate = 0; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; Arena.Forget(best);
+        Arena.Lins = false; Texts.Words = words; Texts.Numbers = numbers; Fx.Speed = speed; Hud.SetAuto(auto); Weather.Set(sky); QualitySettings.vSyncCount = sync; Time.captureFramerate = 0; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; Arena.Forget(best);
         File.WriteAllText(Folder + "/log.txt", log.ToString()); File.WriteAllText(Folder + "/done.txt", "");
     }
 }

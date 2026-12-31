@@ -104,13 +104,13 @@ public static partial class Progress
         set { Load(); if (!Stands(value) || HomeHero == value && doc.ContainsKey("home")) return; doc["home"] = keys[(int)value]; Keep(); }
     }
 
-    /// <summary>The places of the team, Amounts.TeamMost of them; every hero stands once at most (owner, 30 December 2026: "do not allow 2 same hero in a team") and a place may be empty. A team without anybody is not taken. A team saved while there were five places has the later ones empty.</summary>
+    /// <summary>The places of the team, Amounts.TeamMost of them; every hero stands once at most (owner, 30 December 2026: "do not allow 2 same hero in a team") and a place may be empty. Evamor stands in one entry and takes two places (Amounts.Places), so beside her one entry stays empty; whoever finds no place then, the last ones first, is left out. A team without anybody is not taken. A team saved while there were five places has the later ones empty.</summary>
     public static Job?[] Team
     {
         get { Load(); return Read(doc.TryGetValue("team", out var t) ? t as List<object> : null) ?? Usual(); }
         set
         {
-            Load(); if (value == null) return; var list = new List<object>(); bool any = false; var before = Team; var raw = doc.TryGetValue("team", out var t) ? t as List<object> : null;
+            Load(); if (value == null) return; value = Held(value); var list = new List<object>(); bool any = false; var before = Team; var raw = doc.TryGetValue("team", out var t) ? t as List<object> : null;
             for (int i = 0; i < Amounts.TeamMost; i++) { string name = i < value.Length && value[i] is { } j && Stands(j) && !Twice(value, i, j) ? keys[(int)j] : null; any |= name != null; list.Add(name == null && before[i] == null && raw != null && i < raw.Count && raw[i] is string old && Named(old) == null ? old : name); }          // a hero this build cannot show keeps her key where nobody was put
             if (!any) return; doc["team"] = list; Touched(before, Team); Keep();
         }
@@ -125,7 +125,7 @@ public static partial class Progress
             if (Named(names[i]) is { } j) { if (Array.IndexOf(team, (Job?)j) >= 0) again.Add(i); else { team[i] = j; any = true; } }
         if (!any) return null;
         foreach (int i in again) team[i] = Free(team, i);
-        return team;
+        return Held(team);
     }
     static Job?[] Usual()
     {
@@ -145,6 +145,20 @@ public static partial class Progress
     }
     /// <summary>This hero stands in the team already, before this place.</summary>
     static bool Twice(Job?[] team, int place, Job hero) => Array.IndexOf(team, (Job?)hero) < place;
+    /// <summary>The team without those for whom there is no place beside Evamor, the last one first; she herself stays.</summary>
+    static Job?[] Held(Job?[] team)
+    {
+        team = (Job?[])team.Clone(); for (int i = team.Length - 1; i >= 0 && Filled(team) > Amounts.TeamMost; i--) if (team[i] is { } j && Amounts.Places(j) == 1) team[i] = null; return team;
+    }
+    static int Filled(Job?[] team) { int n = 0; foreach (var j in team) if (j is { } hero) n += Amounts.Places(hero); return n; }
+    /// <summary>So many of the Amounts.TeamMost places are taken.</summary>
+    public static int Taken => Filled(Team);
+    /// <summary>The player has this hero, who is not in the team yet, and there is room.</summary>
+    public static bool Fits(Job hero) { var team = Team; return Stands(hero) && Array.IndexOf(team, (Job?)hero) < 0 && Filled(team) + Amounts.Places(hero) <= Amounts.TeamMost; }
+    /// <summary>The hero comes into the team; where everybody stands follows from who is in it (Formation.Stand). False: she is in it already, or there is no room.</summary>
+    public static bool Join(Job hero) { if (!Fits(hero)) return false; var team = Team; team[Array.IndexOf(team, null)] = hero; Team = team; return true; }
+    /// <summary>The hero leaves the team. False: she is not in it, or nobody would be left.</summary>
+    public static bool Leave(Job hero) { var team = Team; int at = Array.IndexOf(team, (Job?)hero); if (at < 0 || !Array.Exists(team, j => j is { } other && other != hero)) return false; team[at] = null; Team = team; return true; }
     /// <summary>Puts a hero into a place of the team, or nobody. A hero who stands elsewhere changes places.</summary>
     public static void Seat(int place, Job? hero)
     {
