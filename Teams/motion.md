@@ -2,6 +2,14 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Left at the wrap-up of 31 December (account switch): start here
+
+- **Waits for merge** (none is in `main`; each was offered as `merge_ready`): `claude/lin-braid-2` `5fb1121f`, `claude/tansy-idle` `a437f71b`, `claude/reinhart-guard` `18910dd9`. Use these, not `claude/lin-braid`.
+- **Not seen in Unity:** all three. See the braid in the run and attacks, Tansy standing, Reinhart's guard standing and over a walk or run (`film reinhart,...`).
+- **Not done:** the walks of heroes other than Lin were not filmed. The two lines in `Teams/bugs.md` were not changed by us.
+- **Unity trouble:** two turns in the worktree `motion-lead-1231b` failed (a 14 minute stall; "Scripts have compiler errors" after 12 minutes of script compiling on a busy machine, while `compile.sh` passed). Its `Library` is a copy and can be deleted with the worktree.
+- No program of ours is running and we hold no heavy lock.
+
 ## Jobs of 31 December, morning (branch `claude/motion-lead-2026-12-31b`)
 
 1. Lin's braid (`claude/lin-braid` `164fa344`, merged here): film old against new. Films go to `D:/AnimeArt/HeroGacha/work/motion/braid-2026-12-31/` (`whole.sh`, `resume.sh` there; a first turn hit the 40 minute limit because Unity stalled 14 minutes). **Done:** `merge_ready` sent for `claude/lin-braid-2` `5fb1121f` (simulator only, Unity failed twice; films `sim-*-old-left-new-right.mp4`). Unity notes: in this worktree a run took 8 to 14 minutes in script compiling while others built.
