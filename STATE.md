@@ -2,12 +2,24 @@
 
 Written by the main session only (the coordinator). Last change: 30 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
-## 1.42 is out (31 December, morning, build 48)
+## 1.43 is out (31 December, build 49)
 
-- Tansy takes longer steps; `8dcae541`. Not checked: a phone, the Windows self-update.
-- **Lin's braid** (owner, 31 December: "swing too much need better physic to feel more natural"): `claude/lin-braid` `164fa344`, simulator only; the Motion lead films it in Unity and hands it over.
-- **Ready for 1.43:** Fight `ba2f5d16` (mini boss chapters, two checks mended; simulator only). Waits for Lin's braid, then one release.
-- Weekly limit at 88% (resets Sunday 17:00). Every session stops at 98%: commit, push, write what is left.
+- `origin/main` `aa8c342c`: mini boss chapters no harder than their neighbours, four interface faults mended. Not tried: a phone, the Windows self-update, the changes by eye.
+
+## For 1.44 (nothing of this seen in Unity)
+
+- `claude/lin-braid-2` `5fb1121f`: Lin's braid (owner: "swing too much need better physic").
+- `claude/tansy-idle` `a437f71b` and `claude/reinhart-guard` `18910dd9`.
+- `claude/vfx-lead-2026-12-31b` `1d7433bf`: Tansy's nature effects and sounds (owner, 31 December). Films: `D:/AnimeArt/HeroGacha/work/vfx/tansy-film/film.sh`.
+- `claude/fight-lead-20261231` `b9ceab66`: Isveig and Suyin stronger (simulator; both still about 12 points under).
+
+## Open
+
+- **VFX and sound audit** (owner, 31 December: "more fit to project and more consistences", all effects made in Unity; three.quarks and howler.js are web libraries and were not installed). After 1.44.
+- **Design:** one Flow project for skill art, twelve squares (`Design/cards/SKILL-ART.md` on `claude/design-lead-2026-12-31b` `e2563e7c`), then face moods for Tansy, Reinhart, Suyin, Lielle.
+- **Celestia:** her new model waits on `claude/model-celestia` `e4589b04` until she returns as a hero of her own.
+- **Interface:** on the defeat screen of a nearly square window, Heroes covers part of Level up (`Teams/bugs.md`).
+- **Account:** the Team Premium seat since 31 December (`.local/plan` says `100`). Orca cannot read its usage, so the credit watch does not work: stop at the first limit warning.
 
 ## 1.41 is out (31 December, build 47)
 
@@ -33,7 +45,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 ## Now
 
-**Coordinator:** Claude session `5a641b44-a02f-40c5-b1ea-f2c1f7ccf0df` (Orca `b86d1192-7577-4fd6-84d9-d7422caa7de6`), since 31 December 07:45 ("Continue from where they left off"), from `64e47172-63ef-41f7-83d1-9d06a84fc8e8`, which wrapped up. Five leads (owner: "Spawn up to 5 lead to work on given, pending task"): Motion, Fight, Design, Model, Interface. Briefs: `D:/AnimeArt/HeroGacha/work/briefs/lead-*-2026-12-31b.md`.
+**Coordinator:** Claude session `5a641b44-a02f-40c5-b1ea-f2c1f7ccf0df` (Orca `b86d1192-7577-4fd6-84d9-d7422caa7de6`), since 31 December 07:45, carried on over the change to the team seat. Running: a Release lead (1.44) and a Design lead (Flow art).
 
 **Next, in order:**
 1. Release 1.36: `claude/lin-line` `575192c6` with `claude/motion-lively-3` `19a86a68` (where `Assets/Design/Hero.fbx` clashes, take `lin-line`'s); look at Lin in Unity before building, above all her eyes at fight size (hard to see in 1.35). Brief to start from: `D:/AnimeArt/HeroGacha/work/briefs/release-135-2026-12-30.md`.
