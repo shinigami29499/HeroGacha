@@ -10,7 +10,7 @@ Write, change and merge no story text until the owner gives the new rules and th
 
 > for story. u draft base lore for each hero I give base on the brief I set only. where main world building will be left un told
 
-For each hero the owner gives, draft base lore from the owner's brief only, adding nothing it does not call for. The main world building stays untold. The chapters stay on hold.
+For each hero the owner gives, draft base lore from the owner's brief only, adding nothing it does not call for. The main world building stays untold. The chapters stay on hold. Then: "current keep. future I gave. if need update i resent". The lore already written stays as it is; new lore only for heroes the owner gives from now on, and a change only when they send that brief again.
 
 ## Now (31 December 2026, later): Celestia is out, Tansy is her own (`claude/story-tansy-own`)
 
