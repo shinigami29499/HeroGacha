@@ -1,0 +1,1014 @@
+{
+ "id": "ce50b855-30f6-5d49-ade1-a8f493b77515",
+ "revision": 0,
+ "last_node_id": 19,
+ "last_link_id": 25,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "CheckpointLoaderSimple",
+   "title": "Model",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "CheckpointLoaderSimple"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      7,
+      12
+     ]
+    },
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      3,
+      4
+     ]
+    },
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      6,
+      17
+     ]
+    }
+   ],
+   "widgets_values": [
+    "waiIllustrious-v17.safetensors"
+   ]
+  },
+  {
+   "id": 2,
+   "type": "PrimitiveStringMultiline",
+   "title": "SUBJECT: change only this",
+   "pos": [
+    0,
+    160
+   ],
+   "size": [
+    420,
+    230
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "widgets_values": [
+    "temple courtyard paving of pale stone slabs, moss in the joints, fallen petals, grass at the far and near edges"
+   ]
+  },
+  {
+   "id": 3,
+   "type": "StringConcatenate",
+   "title": "Style words (leave)",
+   "pos": [
+    460,
+    160
+   ],
+   "size": [
+    400,
+    260
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "StringConcatenate"
+   },
+   "inputs": [
+    {
+     "name": "string_a",
+     "type": "STRING",
+     "link": 1,
+     "widget": {
+      "name": "string_a"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "widgets_values": [
+    "",
+    "scenery, ground texture, top-down view, directly from above, orthographic, flat ground filling the whole picture, no horizon, no sky, open clear middle, low details in the middle, muted midtones, no humans, anime background art, painterly, soft gradient shading, delicate thin lineart, soft diffuse warm light, gentle rim light, pastel colors, large simple shapes, clean composition, masterpiece, best quality, amazing quality, very aesthetic, absurdres",
+    ", "
+   ]
+  },
+  {
+   "id": 4,
+   "type": "CLIPTextEncode",
+   "title": "Prompt",
+   "pos": [
+    900,
+    0
+   ],
+   "size": [
+    380,
+    200
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "name": "text",
+     "type": "STRING",
+     "link": 2,
+     "widget": {
+      "name": "text"
+     }
+    },
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      8,
+      13
+     ]
+    }
+   ],
+   "widgets_values": [
+    ""
+   ]
+  },
+  {
+   "id": 5,
+   "type": "CLIPTextEncode",
+   "title": "Avoid (leave)",
+   "pos": [
+    900,
+    260
+   ],
+   "size": [
+    380,
+    200
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      9,
+      14
+     ]
+    }
+   ],
+   "widgets_values": [
+    "1girl, 1boy, person, people, crowd, silhouette of a person, character, animal, face, text, watermark, signature, logo, frame, border, 3d, photorealistic, photo, high contrast, oversaturated, hard shading, flat color, sketch, modern, car, technology, power lines, lowres, blurry, bad quality, worst quality, jpeg artifacts, nsfw, perspective, vanishing point, horizon, sky, building, wall, side view"
+   ]
+  },
+  {
+   "id": 6,
+   "type": "LoadImage",
+   "title": "Layout from above (leave)",
+   "pos": [
+    460,
+    480
+   ],
+   "size": [
+    380,
+    300
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      5
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "ground_layout.png"
+   ]
+  },
+  {
+   "id": 7,
+   "type": "VAEEncode",
+   "title": "Layout",
+   "pos": [
+    900,
+    520
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "VAEEncode"
+   },
+   "inputs": [
+    {
+     "name": "pixels",
+     "type": "IMAGE",
+     "link": 5
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      10
+     ]
+    }
+   ],
+   "widgets_values": []
+  },
+  {
+   "id": 8,
+   "type": "KSampler",
+   "title": "Draw (seed = which picture)",
+   "pos": [
+    1340,
+    0
+   ],
+   "size": [
+    320,
+    270
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 7
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 8
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 9
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      11
+     ]
+    }
+   ],
+   "widgets_values": [
+    7,
+    "randomize",
+    30,
+    5.0,
+    "euler_ancestral",
+    "normal",
+    0.72
+   ]
+  },
+  {
+   "id": 9,
+   "type": "LatentUpscaleBy",
+   "title": "Larger",
+   "pos": [
+    1340,
+    320
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "LatentUpscaleBy"
+   },
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "widgets_values": [
+    "bislerp",
+    1.5
+   ]
+  },
+  {
+   "id": 10,
+   "type": "KSampler",
+   "title": "Detail pass",
+   "pos": [
+    1700,
+    0
+   ],
+   "size": [
+    320,
+    270
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 12
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 13
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 14
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 15
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "widgets_values": [
+    7,
+    "randomize",
+    18,
+    4.5,
+    "euler_ancestral",
+    "normal",
+    0.4
+   ]
+  },
+  {
+   "id": 11,
+   "type": "VAEDecodeTiled",
+   "title": "Picture",
+   "pos": [
+    1700,
+    320
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "VAEDecodeTiled"
+   },
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 16
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      18,
+      19
+     ]
+    }
+   ],
+   "widgets_values": [
+    512,
+    64,
+    64,
+    8
+   ]
+  },
+  {
+   "id": 12,
+   "type": "ImageCrop",
+   "title": "Left and middle",
+   "pos": [
+    2080,
+    0
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "ImageCrop"
+   },
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 18
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      21
+     ]
+    }
+   ],
+   "widgets_values": [
+    1920,
+    1344,
+    0,
+    0
+   ]
+  },
+  {
+   "id": 13,
+   "type": "ImageCrop",
+   "title": "Spare right strip",
+   "pos": [
+    2080,
+    140
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "ImageCrop"
+   },
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "widgets_values": [
+    288,
+    1344,
+    1920,
+    0
+   ]
+  },
+  {
+   "id": 14,
+   "type": "SolidMask",
+   "title": "Fade",
+   "pos": [
+    2080,
+    280
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "SolidMask"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "widgets_values": [
+    1.0,
+    288,
+    1344
+   ]
+  },
+  {
+   "id": 15,
+   "type": "FeatherMask",
+   "title": "Fade to the right",
+   "pos": [
+    2080,
+    420
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "FeatherMask"
+   },
+   "inputs": [
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 20
+    }
+   ],
+   "outputs": [
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "widgets_values": [
+    0,
+    0,
+    288,
+    0
+   ]
+  },
+  {
+   "id": 16,
+   "type": "ImageCompositeMasked",
+   "title": "Join: left edge meets right edge",
+   "pos": [
+    2080,
+    560
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "ImageCompositeMasked"
+   },
+   "inputs": [
+    {
+     "name": "destination",
+     "type": "IMAGE",
+     "link": 21
+    },
+    {
+     "name": "source",
+     "type": "IMAGE",
+     "link": 22
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 23
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      24
+     ]
+    }
+   ],
+   "widgets_values": [
+    0,
+    0,
+    false
+   ]
+  },
+  {
+   "id": 17,
+   "type": "ImageScale",
+   "title": "Game size",
+   "pos": [
+    2460,
+    0
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "ImageScale"
+   },
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "widgets_values": [
+    "lanczos",
+    2560,
+    1792,
+    "center"
+   ]
+  },
+  {
+   "id": 18,
+   "type": "SaveImage",
+   "title": "Saved",
+   "pos": [
+    2460,
+    170
+   ],
+   "size": [
+    900,
+    700
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "SaveImage"
+   },
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "backgrounds/ground"
+   ]
+  },
+  {
+   "id": 19,
+   "type": "MarkdownNote",
+   "title": "How to use",
+   "pos": [
+    0,
+    450
+   ],
+   "size": [
+    420,
+    240
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 0,
+   "properties": {},
+   "inputs": [],
+   "outputs": [],
+   "widgets_values": [
+    "## 4 Battle ground, seen from above\nWrite what to draw in **SUBJECT** and press Run. Leave the other boxes.\nEach run makes a new picture (the seed is random; set \"control after generate\" to fixed to keep one).\nResult: 2560 x 1792, in `D:/AnimeArt/comfy-style/out/backgrounds`.\nStyle rule: Design/BACKGROUNDS.md in the project."
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   3,
+   0,
+   "STRING"
+  ],
+  [
+   2,
+   3,
+   0,
+   4,
+   0,
+   "STRING"
+  ],
+  [
+   3,
+   1,
+   1,
+   4,
+   1,
+   "CLIP"
+  ],
+  [
+   4,
+   1,
+   1,
+   5,
+   0,
+   "CLIP"
+  ],
+  [
+   5,
+   6,
+   0,
+   7,
+   0,
+   "IMAGE"
+  ],
+  [
+   6,
+   1,
+   2,
+   7,
+   1,
+   "VAE"
+  ],
+  [
+   7,
+   1,
+   0,
+   8,
+   0,
+   "MODEL"
+  ],
+  [
+   8,
+   4,
+   0,
+   8,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   9,
+   5,
+   0,
+   8,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   10,
+   7,
+   0,
+   8,
+   3,
+   "LATENT"
+  ],
+  [
+   11,
+   8,
+   0,
+   9,
+   0,
+   "LATENT"
+  ],
+  [
+   12,
+   1,
+   0,
+   10,
+   0,
+   "MODEL"
+  ],
+  [
+   13,
+   4,
+   0,
+   10,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   14,
+   5,
+   0,
+   10,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   15,
+   9,
+   0,
+   10,
+   3,
+   "LATENT"
+  ],
+  [
+   16,
+   10,
+   0,
+   11,
+   0,
+   "LATENT"
+  ],
+  [
+   17,
+   1,
+   2,
+   11,
+   1,
+   "VAE"
+  ],
+  [
+   18,
+   11,
+   0,
+   12,
+   0,
+   "IMAGE"
+  ],
+  [
+   19,
+   11,
+   0,
+   13,
+   0,
+   "IMAGE"
+  ],
+  [
+   20,
+   14,
+   0,
+   15,
+   0,
+   "MASK"
+  ],
+  [
+   21,
+   12,
+   0,
+   16,
+   0,
+   "IMAGE"
+  ],
+  [
+   22,
+   13,
+   0,
+   16,
+   1,
+   "IMAGE"
+  ],
+  [
+   23,
+   15,
+   0,
+   16,
+   2,
+   "MASK"
+  ],
+  [
+   24,
+   16,
+   0,
+   17,
+   0,
+   "IMAGE"
+  ],
+  [
+   25,
+   17,
+   0,
+   18,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {},
+ "version": 0.4
+}

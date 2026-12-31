@@ -1,0 +1,697 @@
+{
+ "id": "1ac88afc-fc41-5cde-81a8-9dceb065dcb9",
+ "revision": 0,
+ "last_node_id": 19,
+ "last_link_id": 17,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "CheckpointLoaderSimple",
+   "title": "Model",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "CheckpointLoaderSimple"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      5,
+      10
+     ]
+    },
+    {
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      3,
+      4
+     ]
+    },
+    {
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      15
+     ]
+    }
+   ],
+   "widgets_values": [
+    "waiIllustrious-v17.safetensors"
+   ]
+  },
+  {
+   "id": 2,
+   "type": "PrimitiveStringMultiline",
+   "title": "SUBJECT: change only this",
+   "pos": [
+    0,
+    160
+   ],
+   "size": [
+    420,
+    230
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      1
+     ]
+    }
+   ],
+   "widgets_values": [
+    "a lone great white tower above four realms, golden city, silver lake, red mountain fortress and misty bamboo hills, broken halo of light in the dawn sky"
+   ]
+  },
+  {
+   "id": 3,
+   "type": "StringConcatenate",
+   "title": "Style words (leave)",
+   "pos": [
+    460,
+    160
+   ],
+   "size": [
+    400,
+    260
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "StringConcatenate"
+   },
+   "inputs": [
+    {
+     "name": "string_a",
+     "type": "STRING",
+     "link": 1,
+     "widget": {
+      "name": "string_a"
+     }
+    }
+   ],
+   "outputs": [
+    {
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      2
+     ]
+    }
+   ],
+   "widgets_values": [
+    "",
+    "scenery, cinematic wide shot, epic vista, one great landmark as focal point, dramatic sky, low horizon, light rays, floating petals, no humans, anime background art, painterly, soft gradient shading, delicate thin lineart, soft diffuse warm light, gentle rim light, pastel colors, large simple shapes, clean composition, masterpiece, best quality, amazing quality, very aesthetic, absurdres",
+    ", "
+   ]
+  },
+  {
+   "id": 4,
+   "type": "CLIPTextEncode",
+   "title": "Prompt",
+   "pos": [
+    900,
+    0
+   ],
+   "size": [
+    380,
+    200
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "name": "text",
+     "type": "STRING",
+     "link": 2,
+     "widget": {
+      "name": "text"
+     }
+    },
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 3
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      6,
+      11
+     ]
+    }
+   ],
+   "widgets_values": [
+    ""
+   ]
+  },
+  {
+   "id": 5,
+   "type": "CLIPTextEncode",
+   "title": "Avoid (leave)",
+   "pos": [
+    900,
+    260
+   ],
+   "size": [
+    380,
+    200
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 4
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      7,
+      12
+     ]
+    }
+   ],
+   "widgets_values": [
+    "1girl, 1boy, person, people, crowd, silhouette of a person, character, animal, face, text, watermark, signature, logo, frame, border, 3d, photorealistic, photo, high contrast, oversaturated, hard shading, flat color, sketch, modern, car, technology, power lines, lowres, blurry, bad quality, worst quality, jpeg artifacts, nsfw"
+   ]
+  },
+  {
+   "id": 7,
+   "type": "EmptyLatentImage",
+   "title": "Size (leave)",
+   "pos": [
+    900,
+    520
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "EmptyLatentImage"
+   },
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      8
+     ]
+    }
+   ],
+   "widgets_values": [
+    1344,
+    768,
+    1
+   ]
+  },
+  {
+   "id": 8,
+   "type": "KSampler",
+   "title": "Draw (seed = which picture)",
+   "pos": [
+    1340,
+    0
+   ],
+   "size": [
+    320,
+    270
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 5
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 6
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 7
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      9
+     ]
+    }
+   ],
+   "widgets_values": [
+    7,
+    "randomize",
+    30,
+    5.0,
+    "euler_ancestral",
+    "normal",
+    1.0
+   ]
+  },
+  {
+   "id": 9,
+   "type": "LatentUpscaleBy",
+   "title": "Larger",
+   "pos": [
+    1340,
+    320
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "LatentUpscaleBy"
+   },
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      13
+     ]
+    }
+   ],
+   "widgets_values": [
+    "bislerp",
+    1.5
+   ]
+  },
+  {
+   "id": 10,
+   "type": "KSampler",
+   "title": "Detail pass",
+   "pos": [
+    1700,
+    0
+   ],
+   "size": [
+    320,
+    270
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 10
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 11
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 12
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 13
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "widgets_values": [
+    7,
+    "randomize",
+    18,
+    4.5,
+    "euler_ancestral",
+    "normal",
+    0.4
+   ]
+  },
+  {
+   "id": 11,
+   "type": "VAEDecodeTiled",
+   "title": "Picture",
+   "pos": [
+    1700,
+    320
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "VAEDecodeTiled"
+   },
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 14
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 15
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "widgets_values": [
+    512,
+    64,
+    64,
+    8
+   ]
+  },
+  {
+   "id": 17,
+   "type": "ImageScale",
+   "title": "Game size",
+   "pos": [
+    2460,
+    0
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "ImageScale"
+   },
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 16
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      17
+     ]
+    }
+   ],
+   "widgets_values": [
+    "lanczos",
+    2560,
+    1440,
+    "center"
+   ]
+  },
+  {
+   "id": 18,
+   "type": "SaveImage",
+   "title": "Saved",
+   "pos": [
+    2460,
+    170
+   ],
+   "size": [
+    900,
+    700
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "SaveImage"
+   },
+   "inputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "widgets_values": [
+    "backgrounds/theme"
+   ]
+  },
+  {
+   "id": 19,
+   "type": "MarkdownNote",
+   "title": "How to use",
+   "pos": [
+    0,
+    450
+   ],
+   "size": [
+    420,
+    240
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "properties": {},
+   "inputs": [],
+   "outputs": [],
+   "widgets_values": [
+    "## 2 Theme art\nWrite what to draw in **SUBJECT** and press Run. Leave the other boxes.\nEach run makes a new picture (the seed is random; set \"control after generate\" to fixed to keep one).\nResult: 2560 x 1440, in `D:/AnimeArt/comfy-style/out/backgrounds`.\nStyle rule: Design/BACKGROUNDS.md in the project."
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   3,
+   0,
+   "STRING"
+  ],
+  [
+   2,
+   3,
+   0,
+   4,
+   0,
+   "STRING"
+  ],
+  [
+   3,
+   1,
+   1,
+   4,
+   1,
+   "CLIP"
+  ],
+  [
+   4,
+   1,
+   1,
+   5,
+   0,
+   "CLIP"
+  ],
+  [
+   5,
+   1,
+   0,
+   8,
+   0,
+   "MODEL"
+  ],
+  [
+   6,
+   4,
+   0,
+   8,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   7,
+   5,
+   0,
+   8,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   8,
+   7,
+   0,
+   8,
+   3,
+   "LATENT"
+  ],
+  [
+   9,
+   8,
+   0,
+   9,
+   0,
+   "LATENT"
+  ],
+  [
+   10,
+   1,
+   0,
+   10,
+   0,
+   "MODEL"
+  ],
+  [
+   11,
+   4,
+   0,
+   10,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   12,
+   5,
+   0,
+   10,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   13,
+   9,
+   0,
+   10,
+   3,
+   "LATENT"
+  ],
+  [
+   14,
+   10,
+   0,
+   11,
+   0,
+   "LATENT"
+  ],
+  [
+   15,
+   1,
+   2,
+   11,
+   1,
+   "VAE"
+  ],
+  [
+   16,
+   11,
+   0,
+   17,
+   0,
+   "IMAGE"
+  ],
+  [
+   17,
+   17,
+   0,
+   18,
+   0,
+   "IMAGE"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {},
+ "version": 0.4
+}
