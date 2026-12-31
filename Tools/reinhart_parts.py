@@ -18,6 +18,7 @@ def add(verts, faces, colour, weight, kind="CLOTH", smooth=True):
         verts = out
     PLAIN(verts, faces, colour, weight, kind, smooth)
 def line(pts, r, colour, weight, sides=3, closed=False):
+    if r < .002 and not closed: r *= .5                     # a drawn line: the outline of the game makes it wider
     if closed: tube(pts, r if r > .0029 else .0030, colour, weight, sides=4, closed=True)
     else: tube(pts, lambda t: r, colour, weight, sides=sides)
 def smooth_(pts, n=4):
@@ -41,7 +42,7 @@ onbody.region = "trunk"
 
 # ---------------------------------------------------------------- the trunk in the fight: height, front, back, half width
 SHIRT = [(.86, -.104, .090, .121), (.90, -.103, .088, .119), (.945, -.102, .084, .117), (.965, -.113, .089, .1245), (.99, -.112, .089, .123), (1.02, -.106, .090, .117), (1.06, -.107, .098, .120), (1.12, -.108, .108, .124), (1.18, -.095, .108, .116), (1.215, -.075, .100, .100), (1.24, -.052, .085, .088), (1.262, -.032, .062, .080), (1.275, -.024, .050, .060)]
-PLATE = [(1.01, -.109, .110, .1195), (1.03, -.111, .113, .122), (1.06, -.115, .119, .130), (1.10, -.121, .124, .1385), (1.125, -.124, .126, .1415), (1.15, -.119, .127, .1415), (1.18, -.105, .125, .137), (1.205, -.087, .118, .125), (1.225, -.070, .108, .108), (1.245, -.052, .094, .090)]
+PLATE = [(1.01, -.109, .110, .1195), (1.03, -.111, .113, .122), (1.06, -.115, .119, .130), (1.10, -.121, .124, .1385), (1.125, -.124, .126, .1415), (1.15, -.119, .127, .1415), (1.18, -.105, .125, .137), (1.205, -.087, .118, .125), (1.225, -.072, .108, .108), (1.245, -.058, .096, .092)]
 def ring_of(rows):
     zs = [r[0] for r in rows]; cols = [[r[k] for r in rows] for k in (1, 2, 3)]
     def f(z, a, off=0):
@@ -64,7 +65,7 @@ rise = lambda xs, ys: (lambda a: float(np.interp(degs(a), xs, ys)))
 N_ = 48 if LOW else 90
 
 # dark vest: what shows in the arm holes and under the straps
-hull(shirt, lambda a: 1.272, lambda a: 1.03, .002, .006, "dark", trunk, 9 if LOW else 16, 32 if LOW else 56, lambda z, a: .35)
+hull(shirt, rise([0, 25, 38, 60, 120, 142, 155, 180], [1.215, 1.222, 1.262, 1.272, 1.272, 1.262, 1.228, 1.222]), lambda a: 1.03, .002, .006, "dark", trunk, 9 if LOW else 16, 32 if LOW else 56, lambda z, a: .35)
 # the cream shirt, blown out a little over the belt
 def folds(z, a): return .0030 * math.sin(3 * a + 1.2 + 26 * (z - .96)) * bump(z, .975, .035) + .0016 * math.sin(7 * a + 40 * z) * bump(z, 1.0, .04)
 A_ = np.linspace(-math.pi, math.pi, N_, False); zs = np.r_[.885, .925, .944, .952, .962, np.linspace(.975, 1.075, 6 if LOW else 11)]; first = len(V)
@@ -74,7 +75,7 @@ for s in (1, -1): line([at_x(shirt, s * x, z, .0062) for x, z in ((.070, 1.045),
 line([shirt(z, math.pi, .0062) for z in np.linspace(.95, 1.075, 7)], .0010, "leather", onbody)
 
 # ---------------------------------------------------------------- cuirass: one shell of light steel. Front: a facet line like a flat V and a deep point; back: a V at the top, a round arch below
-topline = rise([0, 20, 38, 44, 50, 57, 66, 90, 112, 122, 130, 136, 144, 160, 180], [1.216, 1.226, 1.243, 1.243, 1.214, 1.158, 1.108, 1.088, 1.108, 1.155, 1.215, 1.243, 1.245, 1.241, 1.238])
+topline = rise([0, 20, 38, 44, 50, 57, 66, 90, 112, 122, 130, 136, 144, 160, 180], [1.234, 1.238, 1.244, 1.243, 1.214, 1.158, 1.108, 1.088, 1.108, 1.155, 1.215, 1.243, 1.245, 1.241, 1.238])
 def lowline(a): d = degs(a); return float(np.interp(d, [0, 33, 37, 56, 90, 122, 132, 150, 180], [1.016, 1.050, 1.050, 1.027, 1.030, 1.036, 1.027, 1.050, 1.060]))
 facet = lambda a: 1.121 + .034 * min(1, abs(math.sin(a)) / .80)          # height of the crease over the chest
 def ridge(z, a): return .010 * bump(turned(a), 0, .16) * step(1.215, 1.16, z)
@@ -83,8 +84,8 @@ def cuirass(z, a, off=0):
 cuirass.wide = plate.wide
 def steel(z, a):
     t = turned(a); d = abs(t); s = 1 if t > 0 else -1
-    if d < 1.5: return (.80 if z > facet(a) else .47) - .10 * (t > 0) + .20 * bump(t, -.42, .16) * (z > facet(a)) + .18 * bump(t, .30, .08) * step(1.09, 1.03, z) - .18 * bump(d, 1.25, .25)
-    return .64 + .24 * bump(d, 2.55, .22) - .16 * bump(d, math.pi, .18) - .26 * step(1.12, 1.04, z) + .14 * bump(z, 1.17, .03)
+    if d < 1.5: return (.86 if z > facet(a) else .34) - .22 * (t > 0) + .16 * bump(t, -.42, .16) * (z > facet(a)) + .34 * bump(t, .30, .08) * step(1.10, 1.03, z) + .22 * bump(t, -.60, .10) * (z < facet(a)) - .22 * bump(d, 1.25, .25)
+    return .56 + .36 * bump(d, 2.55, .22) - .20 * bump(d, math.pi, .16) - .34 * step(1.12, 1.04, z) + .18 * bump(z, 1.17, .03)
 hull(cuirass, topline, lowline, 0, .008, "steel", trunk, 11 if LOW else 22, N_ + 24, steel)
 AE = np.linspace(-math.pi, math.pi, N_ + 24, False)
 line([cuirass(topline(a), a, .0012) for a in AE], .0042, "steel", trunk, closed=True); line([cuirass(lowline(a), a, .0012) for a in AE], .0042, "steel", trunk, closed=True)
@@ -109,11 +110,11 @@ line([cuirass(facet(a), a, .0008) for a in np.linspace(-.98, .98, 21)], .0010, "
 
 # ---------------------------------------------------------------- standing collar of the shirt, open in a V, red along its edge
 def collar(a, t, off=0):
-    d = abs(turned(a)); top_ = float(np.interp(d, [0, .16, .30, .80, 1.6, math.pi], [1.240, 1.262, 1.286, 1.292, 1.300, 1.312])); z = 1.205 + (top_ - 1.205) * t; r = .064 - .006 * t + off
+    d = abs(turned(a)); top_ = float(np.interp(d, [0, .16, .30, .80, 1.6, math.pi], [1.240, 1.262, 1.286, 1.292, 1.300, 1.312])); z = 1.212 + (top_ - 1.212) * t; r = .058 + .034 * (1 - t) ** 3 + off
     return U((math.sin(a) * r, .016 - math.cos(a) * (r - .004), z))
 NC = 40 if LOW else 64; A = np.sort(np.r_[np.linspace(.35, math.tau - .35, NC - 8), 0, .08, .16, .24, math.tau - .24, math.tau - .16, math.tau - .08, math.tau - 1e-3 - .02]); m_ = len(A); red_ = lambda a: float(np.interp(abs(turned(a)), [0, .30, .50], [.40, .62, .86]))
-rows = [[collar(a, 0) for a in A], [collar(a, red_(a)) for a in A], [collar(a, red_(a) + .01, .0022) for a in A], [collar(a, 1, .0022) for a in A], [collar(a, 1, -.004) for a in A], [collar(a, .3, -.005) for a in A]]; first = len(V)
-bands(rows, ["cream", "red", "red", "red", "lining"], trunk); tone(first, [m_] * 6, lambda i, u: (.46, .62, .5, .7, .55, .15)[i] - .12 * bump(u, .5, .10))
+rows = [[collar(a, 0) for a in A], [collar(a, .2) for a in A], [collar(a, red_(a)) for a in A], [collar(a, red_(a) + .01, .0022) for a in A], [collar(a, 1, .0022) for a in A], [collar(a, 1, -.004) for a in A], [collar(a, .3, -.005) for a in A]]; first = len(V)
+bands(rows, ["cream", "cream", "red", "red", "red", "lining"], trunk); tone(first, [m_] * 7, lambda i, u: (.40, .56, .66, .5, .7, .55, .15)[i] - .12 * bump(u, .5, .10))
 
 # ---------------------------------------------------------------- arms: they lie along X; t: how far from the shoulder, ang: 0 up (the outer side when the arm hangs), positive to the front
 SHO = .131
@@ -144,34 +145,34 @@ for s in (1, -1):
     def pad(fi, i, off=0):
         u = KS[i]; c = math.cos(fi * math.pi / 2); e = max(0, c) ** .82; x1, z1 = -.026 + .066 * u, -.034 - .028 * u; x0, z0 = MID0[i]
         if u == 0 or i == 0: e = max(0, c) ** 1.05
-        x, z = x1 + (x0 - x1) * e, z1 + (z0 - z1) * e; y = -math.sin(fi * math.pi / 2) * (.080 - .006 * u + .004 * math.sin(math.pi * u)); n_ = U((math.cos(fi) * .7, -math.sin(fi * 1.4), .5)).normalized() * off; x, y, z = x + n_.x, y + n_.y, z + n_.z
+        x, z = x1 + (x0 - x1) * e, z1 + (z0 - z1) * e + (.016 * max(0, 1 - abs(fi) / .30) if i == 0 else 0) - (.010 if i == 0 else 0); x -= .010 * (i == 0) * c; y = -math.sin(fi * math.pi / 2) * (.080 - .006 * u + .004 * math.sin(math.pi * u)); n_ = U((math.cos(fi) * .7, -math.sin(fi * 1.4), .5)).normalized() * off; x, y, z = x + n_.x, y + n_.y, z + n_.z
         return U((s * (SHO + x * c17 - z * s17), .022 + y, 1.195 + z * c17 + x * s17))
     g = [[pad(fi, i) for fi in FI] for i in range(len(MID0))]; first = len(V); slab(g, .005, "steel", shoulder); m_, n_ = len(MID0), len(FI)
     for i in range(m_):
-        for j, fi in enumerate(FI): u = KS[i]; TONE[first + i * n_ + j] = max(0, min(1, .66 + .30 * bump(fi, .28, .20) * bump(u, .42, .16) - .30 * bump(u, .20, .06) - .26 * step(.45, 1, abs(fi)) + .10 * (u < .1) - .20 * bump(u, .86, .07))); TONE[first + (m_ + i) * n_ + j] = .12
+        for j, fi in enumerate(FI): u = KS[i]; TONE[first + i * n_ + j] = max(0, min(1, .52 + .50 * bump(fi, .26, .20) * bump(u, .42, .16) - .30 * bump(u, .20, .06) - .30 * step(.45, 1, abs(fi)) + .28 * (u < .1) - .22 * bump(u, .80, .09) + .30 * (u > .95))); TONE[first + (m_ + i) * n_ + j] = .12
     for i, r in ((0, .0042), (m_ - 1, .0040)): line([pad(fi, i, .001) for fi in FI], r, "steel", shoulder, sides=4)
     for e_ in (0, -1): line([g[i][e_] for i in range(m_)], .0036, "steel", shoulder, sides=4)
     low_ = max(2, int(round((m_ - 1) * .16))); line([pad(fi, low_, .0012) for fi in FI[1:-1]], .0012, "iron", shoulder); line([pad(fi, m_ - 2, .0014) for fi in FI], .0011, "iron", shoulder)
     for fi, u in ((.66, .52), (.70, .68), (.56, .74), (-.66, .52), (-.70, .68), (-.56, .74)): rivet(pad(fi, int(u * (m_ - 1)), .002), shoulder, .0042, "iron")
     # two lames under it
-    lame = tie({f"Fix_{k}_ArmTop": 1}); shine = lambda u, q: .56 + .34 * bump(q, .30, .16) - .22 * abs(q) + .10 * (u > .7)
+    lame = tie({f"Fix_{k}_ArmTop": 1}); shine = lambda u, q: .48 + .50 * bump(q, .30, .16) - .26 * abs(q) + .22 * (u > .7) - .20 * (u < .2)
     scale_(s, [(.066, .056), (.088, .0600), (.101, .0625)], 1.75, "steel", lame, shine); scale_(s, [(.090, .054), (.112, .0570), (.126, .0590)], 1.62, "steel", lame, shine)
     # elbow: a waisted cup that opens to both sides, a ridged dome on its outside
     elbow = tie({f"Fix_{k}_Elbow": 1})
-    cup = [(.160, .0600), (.172, .0545), (.190, .0495), (.208, .0480), (.226, .0500), (.244, .0560), (.256, .0640)]; first = len(V)
+    cup = [(.168, .0500), (.177, .0470), (.190, .0445), (.208, .0435), (.226, .0445), (.241, .0480), (.252, .0545)]; first = len(V)
     def cup_r(t, r, a): return onarm(s, t + (.010 if t > .21 else -.012) * math.cos(2 * a) * abs(t - .208) / .05, a, r + (.004 * math.cos(2 * a)))
     r_ = [[cup_r(t, r, a) for a in AA] for t, r in cup] + [[cup_r(t, r - .005, a) for a in AA] for t, r in cup[::-1]]; q_ = len(r_)
     add([p for q in r_ for p in q], [(a * AN + i, a * AN + (i + 1) % AN, (a + 1) % q_ * AN + (i + 1) % AN, (a + 1) % q_ * AN + i) for a in range(q_) for i in range(AN)], "steel", elbow)
     tone(first, [AN] * q_, lambda i, u: ((.78, .60, .46, .44, .50, .62, .80)[i] + .24 * bump(u, .58, .07) - .16 * bump(u, .85, .12)) if i < 7 else .12)
     for t, r in (cup[0], cup[-1]): line([cup_r(t, r, a) for a in AA], .0034, "steel", elbow, closed=True)
     dome_, first = [], len(V)
-    for i, (t, r, half_) in enumerate(((.158, .062, .50), (.170, .072, .86), (.190, .083, 1.05), (.210, .088, 1.10), (.230, .083, 1.05), (.250, .074, .86), (.264, .064, .50))): dome_.append([onarm(s, t, half_ * q - .30, r - .020 * abs(q) ** 2.2 + (.006 if j == 4 else 0)) for j, q in enumerate(np.linspace(-1, 1, 9))])
+    for i, (t, r, half_) in enumerate(((.158, .053, .40), (.170, .060, .74), (.189, .067, .94), (.208, .070, 1.0), (.227, .067, .94), (.244, .060, .74), (.257, .053, .40))): dome_.append([onarm(s, t, half_ * q - .30, r - .020 * abs(q) ** 2.2 + (.006 if j == 4 else 0)) for j, q in enumerate(np.linspace(-1, 1, 9))])
     slab(dome_, .006, "steel", elbow)
     for i in range(7):
         for j in range(9): TONE[first + i * 9 + j] = (.86 if (i < 3) == (j > 4) else .50) if i != 3 and j != 4 else .72; TONE[first + 63 + i * 9 + j] = .12
     line([dome_[i][4] + U((0, 0, .001)) for i in range(7)], .0011, "iron", elbow); line([dome_[3][j] + U((0, 0, .001)) for j in range(9)], .0011, "iron", elbow)
     # forearm: a plate on the outside only, and a flaring cuff over the back of the hand
-    fore = w; bright = lambda u, q: .60 + .32 * bump(q, .22, .13) - .26 * step(.35, 1, abs(q)) + .10 * bump(u, .1, .1)
+    fore = w; bright = lambda u, q: .56 + .42 * bump(q, .22, .13) - .20 * (q < 0) - .24 * step(.35, 1, abs(q)) + .12 * bump(u, .1, .1)
     scale_(s, [(.262, .0500), (.272, .0475), (.31, .0445), (.35, .0405), (.385, .0375), (.402, .0370)], lambda u: 1.25 - .10 * u, "steel", fore, bright)
     line([onarm(s, t, .06, r) for t, r in ((.264, .0510), (.31, .0456), (.35, .0416), (.40, .0382))], .0011, "iron", fore)
     scale_(s, [(.392, .0385), (.402, .0400), (.425, .0420), (.446, .0480)], 1.22, "steel", fore, bright); rivet(onarm(s, .276, .55, .049), fore, .0042, "iron"); rivet(onarm(s, .410, .50, .041), fore, .0036, "iron")
@@ -188,7 +189,7 @@ def coat_w(a, v):
 def pleat(a, v): return .010 * max(0, v) ** 1.5 * math.sin(5 * a + .8) + .005 * v * math.sin(9 * a)
 def cut_(side):
     """One half of the coat. u: 0 the front edge, 1 the edge behind; v: 0 the belt, 1 the hem."""
-    lead = (lambda v: deg(-7 + 24 * v)) if side > 0 else (lambda v: deg(-9 - 40 * max(0, v) ** 1.15)); end = lambda v: side * (math.pi - deg(9.5) * step(.38, 1, v))
+    lead = (lambda v: deg(-7 + 24 * v)) if side > 0 else (lambda v: deg(-9 - 40 * max(0, v) ** 1.15)); end = lambda v: side * (math.pi - deg(12) * step(.40, 1, v))
     def place_(u, v): a = lead(v) + (end(v) - lead(v)) * u; return a
     return place_
 COATS = {s: cut_(s) for s in (1, -1)}
@@ -204,9 +205,14 @@ for s, way_ in COATS.items():
     kw_ = there(knotw, small_coat)
     for corner in (0, 1):
         at = lambda x, y, off=0, corner=corner, on=on: on(x, y, off, corner=corner)
-        for loop in ([(.018, .020), (.030, .050), (.022, .074), (.012, .054), (.026, .020)], [(.018, .020), (.050, .030), (.074, .022), (.054, .012), (.020, .026)], [(.016, .066), (.036, .046), (.066, .060), (.050, .078), (.040, .056), (.062, .022)]): ribbon(at, smooth_(loop, 3), .0042, "red", kw_, up=.0010, thick=.0026)
-        ribbon(at, [(.048, .062), (.062, .078), (.078, .092)], .0075, "red", kw_, up=.0010, thick=.0026)
-line([coat(math.pi, v, .0062) for v in np.linspace(.0, .38, 6)], .0011, "leather", there(lambda p: coat_w(*turn_of(coat_small(U(p)))), small_coat))
+        flat_ = dict(up=.0004, thick=.0012)
+        ribbon(at, smooth_([(.016, .052), (.032, .046), (.044, .034), (.050, .018)], 3), .0050, "red", kw_, **flat_); ribbon(at, smooth_([(.016, .078), (.034, .066), (.040, .050), (.030, .034), (.016, .030)], 3), .0046, "red", kw_, **flat_)
+        ribbon(at, smooth_([(.078, .016), (.066, .034), (.050, .040), (.034, .030), (.030, .016)], 3), .0046, "red", kw_, **flat_); ribbon(at, [(.020, .020), (.050, .056), (.062, .070)], .0044, "red", kw_, **flat_)
+        slab([[at(.064 + .7071 * (a_ - b_), .072 + .7071 * (a_ + b_), .0010) for b_ in (-h, 0, h)] for a_, h in ((-.012, .001), (.004, .0105), (.026, .0006))], .0014, "red", kw_)
+g = [[(lambda a, v: coat(a, v, .0072 + pleat(a, v)))(math.pi + q * .235, .43 * t + .085 * abs(q) ** 1.0 * t) for q in (-1, -.5, 0, .5, 1)] for t in np.linspace(0, 1, 6 if LOW else 9)]; first = len(V); slab(g, .0030, "cream", there(lambda p: coat_w(*turn_of(coat_small(U(p)))), small_coat))
+for i in range(len(g)):
+    for j in range(5): t = i / (len(g) - 1); TONE[first + i * 5 + j] = .72 - .30 * step(.16, 0, .43 * t) + .05 * (j % 2)
+line([coat(math.pi, v, .0080) for v in np.linspace(.0, .42, 6)], .0011, "leather", there(lambda p: coat_w(*turn_of(coat_small(U(p)))), small_coat))
 
 # ---------------------------------------------------------------- belts: a broad one with a loop, two that cross in front and behind
 def girth(z, a, off):
@@ -219,14 +225,14 @@ def belt(z, wide, off, colour, w, thick=.007, n=None):
     n = n or (44 if LOW else 80); A = np.linspace(-math.pi, math.pi, n, False); r = [[girth(z(a) + d, a, off + thick) for a in A] for d in (wide, wide * .8, 0, -wide * .8, -wide)] + [[girth(z(a) + d, a, off) for a in A] for d in (-wide, wide)]; k = len(r); first = len(V)
     add([p for q in r for p in q], [(a * n + i, a * n + (i + 1) % n, (a + 1) % k * n + (i + 1) % n, (a + 1) % k * n + i) for a in range(k) for i in range(n)], colour, w)
     tone(first, [n] * k, lambda i, u: ((.80, .58, .56, .52, .30)[i] + .20 * bump(u, .42, .05) + .16 * bump(u, .62, .04) - .16 * bump(u, .5, .04)) if i < 5 else .1)
-belt(lambda a: .9215, .0245, .006, "leather", onbody)
+belt(lambda a: .9215, .0245, .0015, "leather", onbody, .006)
 low1, low2 = lambda a: .834 - .054 * math.sin(a), lambda a: .842 + .050 * math.sin(a)
-belt(low1, .0155, .003, "leather", hipw); belt(low2, .0165, .011, "leather", hipw)
-on_belt = lambda x, y, off=0: at_x(shirt, x, .9215 + y, .017 + off)
+belt(low1, .0155, .0015, "leather", hipw); belt(low2, .0165, .0085, "leather", hipw)
+on_belt = lambda x, y, off=0: at_x(shirt, x, .9215 + y, .0115 + off)
 for x in (0, .047): rivet(on_belt(x, 0, .002), onbody, .0050)
 line([on_belt(.071, .010, .001), on_belt(.071, -.010, .001)], .0014, "dleather", onbody)
 slab([[on_belt(x, y, .004) for x in (-.110, -.099, -.084, -.073)] for y in (.030, .012, -.010, -.026)], .008, "leather", onbody); slab([[on_belt(-.092 + .017 * k * w_, y, .0065 + o) for k in (-1, 0, 1)] for y, w_, o in ((-.018, 1, 0), (-.045, 1, .004), (-.060, .9, .006), (-.072, .35, .007))], .006, "leather", onbody); rivet(on_belt(-.092, -.020, .013), onbody, .0050)
-c = girth(low2(deg(-6)), deg(-6), .021); c2 = girth(low2(deg(8)), deg(8), .021); frame(c, c2 - c, (0, 0, 1), .017, .023, .0034, "silver", hipw)
+c = girth(low2(deg(-6)), deg(-6), .018); c2 = girth(low2(deg(8)), deg(8), .018); frame(c, c2 - c, (0, 0, 1), .017, .023, .0034, "silver", hipw)
 for a in (-17, -21): rivet(girth(low2(deg(a)), deg(a), .019), hipw, .0036)
 rivet(girth(low1(deg(42)), deg(42), .012), hipw, .0044, "iron")
 
@@ -271,32 +277,32 @@ for s in (1, -1):
     crease = lambda z, a: (.0032 * math.sin(4 * a + 46 * z) + .0022 * math.sin(7 * a - 30 * z)) * step(.38, .42, z) * step(.84, .74, z) + .004 * math.sin(9 * a) * bump(z, .400, .014)
     first = len(V); loft([[U((s * (x + (rx + crease(z, a)) * math.sin(a)), y - (ry + crease(z, a)) * math.cos(a), z)) for a in A] for z, x, rx, ry, y in TR], "trouser", legw)
     tone(first, [LN] * len(TR), lambda i, u: .46 + 46 * crease(TR[i][0], math.tau * u - math.pi) + .12 * bump(u, .40, .06) - .24 * bump(TR[i][0], .385, .012) - .12 * bump(TR[i][0], .84, .05))
-    BOOT = [(.395, .0500, .0520, .012), (.372, .0555, .0560, .012), (.345, .0560, .0580, .014), (.31, .0525, .0555, .017), (.27, .0475, .0510, .021), (.22, .0420, .0460, .026), (.17, .0380, .0430, .031), (.130, .0375, .0430, .034), (.105, .0400, .0460, .034), (.080, .0410, .0500, .030)]
+    BOOT = [(.395, .0450, .0480, .012), (.372, .0485, .0510, .013), (.345, .0490, .0530, .015), (.31, .0465, .0510, .018), (.27, .0425, .0470, .022), (.22, .0375, .0425, .027), (.17, .0340, .0400, .032), (.130, .0340, .0400, .035), (.105, .0365, .0430, .035), (.080, .0390, .0470, .031)]
     def shank(z, a, off=0): rx, ry, y = (float(np.interp(z, [r[0] for r in BOOT[::-1]], [r[q] for r in BOOT[::-1]])) for q in (1, 2, 3)); return U((s * (LEGX + (rx + off) * math.sin(a)), y - (ry + off) * math.cos(a), z))
     first = len(V); loft([[shank(r[0], a) for a in A] for r in BOOT], "leather", w); tone(first, [LN] * len(BOOT), lambda i, u: .54 + .26 * bump(u, .40, .06) - .22 * bump(u, .66, .10) - .24 * (i == 0) - .10 * (i > 7))
     line([shank(z, 0, .0008) for z in np.linspace(.33, .14, 8)], .0010, "dleather", w)
     for z, o in ((.352, .004), (.254, .004)):
         first = len(V); loft([[shank(z + d, a, o_) for a in A] for d, o_ in ((.012, .0005), (.011, o), (-.011, o), (-.012, .0005))], "leather", shin); tone(first, [LN] * 4, lambda i, u: (.4, .74, .56, .3)[i] + .16 * bump(u, .40, .06))
-        p = shank(z, deg(100), .0075); frame(p, U((0, 1, 0)), U((0, 0, 1)), .0095, .0105, .0024, "silver", shin)
+        p = shank(z, deg(100), .0075); frame(p, U((0, 1, 0)), U((0, 0, 1)), .0115, .0110, .0019, "silver", shin)
     if s < 0:
         # greave: a long plate before the shin with a ridge, its lower end flaring over the foot
-        GH = lambda u: 1.45 - .15 * u + .25 * bump(u, 1, .1); rows = [(.375, .020), (.355, .0125), (.32, .0110), (.26, .0105), (.20, .0100), (.15, .0095), (.128, .0130), (.112, .0200)]; cols = 11 if LOW else 19; g = []
+        GH = lambda u: .98 - .06 * u + .20 * bump(u, 1, .1); rows = [(.375, .020), (.355, .0125), (.32, .0110), (.26, .0105), (.20, .0100), (.15, .0095), (.128, .0130), (.112, .0200)]; cols = 11 if LOW else 19; g = []
         for i, (z, o) in enumerate(rows):
             u = i / (len(rows) - 1); g.append([shank(z + (.026 * (abs(q) ** 1.3) if i == 0 else .012 * abs(q) if i == 7 else 0) * (1 if i == 0 else -1) + (-.030 if i == 0 else 0), q * GH(u), o + .007 * bump(q, 0, .10)) for q in np.linspace(-1, 1, cols)])
         first = len(V); slab(g, .004, "steel", shin)
         for i in range(8):
-            for j in range(cols): q = j / (cols - 1) * 2 - 1; TONE[first + i * cols + j] = max(0, min(1, (.60 if q < 0 else .72) + .26 * bump(q, .16, .10) - .26 * step(.4, 1, abs(q)) + .06 * (i == 7))); TONE[first + (8 + i) * cols + j] = .12
+            for j in range(cols): q = j / (cols - 1) * 2 - 1; TONE[first + i * cols + j] = max(0, min(1, (.44 if q < 0 else .70) + .34 * bump(q, .16, .10) - .26 * step(.4, 1, abs(q)) + .06 * (i == 7))); TONE[first + (8 + i) * cols + j] = .12
         line([p for p in g[0]] + [r[-1] for r in g[1:]] + [p for p in g[-1][-2::-1]] + [r[0] for r in g[-2:0:-1]], .0034, "steel", shin, closed=True); line([r[cols // 2] + U((0, -.0008, 0)) for r in g[1:]], .0011, "iron", shin)
         for z, q in ((.315, .8), (.140, .8)): rivet(shank(z, q * 1.4, .013), shin, .0036, "iron")
         # knee: a pointed plate whose upper tip stands away from the leg, and a small one like a V under it
         def kn(x, z, y): return U((s * (LEGX + x), y, z))
-        KN = [(.466, .001, -.126, 0), (.452, .013, -.116, .004), (.432, .031, -.103, .013), (.414, .046, -.096, .026), (.395, .043, -.098, .026), (.376, .040, -.088, .024), (.358, .021, -.078, .010), (.345, .002, -.074, .0)]; g = []
+        KN = [(.470, .001, -.134, 0), (.455, .015, -.126, .003), (.436, .034, -.116, .010), (.418, .052, -.111, .024), (.398, .049, -.114, .024), (.378, .046, -.103, .022), (.358, .024, -.088, .010), (.342, .002, -.080, .0)]; g = []
         for z, half_, y, bend in KN: g.append([kn(half_ * q, z + .010 * abs(q) * (1 if z < .42 and z > .37 else 0), y + bend * abs(q) ** 1.5 * 1.3) for q in (-1, -.55, 0, .55, 1)])
         first = len(V); slab(g, .006, "steel", knee)
         for i in range(8):
             for j in range(5): TONE[first + i * 5 + j] = ((.62, .74, .86, .92, .80) if i < 4 else (.42, .50, .60, .66, .56))[j]; TONE[first + 40 + i * 5 + j] = .12
         line([r[0] for r in g] + [r[-1] for r in g[::-1]], .0034, "steel", knee, closed=True); line([r[2] + U((0, -.0012, 0)) for r in g], .0011, "iron", knee); line([p + U((0, -.0012, 0)) for p in g[4]], .0010, "iron", knee)
-        slab([[kn(x, z - .040 * (1 - abs(x) / .046) + dz, y + .30 * abs(x)) for x in (-.046, -.023, 0, .023, .046)] for dz, y in ((.006, -.070), (-.016, -.066))], .005, "steel", knee)
+        slab([[kn(x, z_ - .042 * (1 - abs(x) / .050), y + .42 * abs(x)) for x in (-.050, -.025, 0, .025, .050)] for z_, y in ((.372, -.092), (.350, -.082))], .005, "steel", knee)
     # shoe: brown, steel over the toes, the instep and the heel, a dark sole
     SHOE = [(.091, .018, .016, .070), (.084, .034, .014, .098), (.060, .0405, .014, .112), (.025, .0420, .014, .108), (-.010, .0425, .014, .096), (-.045, .0460, .014, .076), (-.080, .0490, .014, .062), (-.108, .0440, .014, .052), (-.128, .0310, .014, .042), (-.141, .0140, .018, .032)]
     fw = there(lambda p, k=k: (lambda t: {f"J_Bip_{k}_Foot": 1 - t, f"J_Bip_{k}_ToeBase": t})(step(-.045, -.085, p[1])), "leg"); n = 14 if LOW else 22; q_ = np.linspace(0, math.tau, n, False)
@@ -305,8 +311,8 @@ for s in (1, -1):
     first = len(V); loft([hoop(r[0]) for r in SHOE], "leather", fw); tone(first, [n] * len(SHOE), lambda i, u: .46 + .30 * math.sin(math.tau * u))
     def cap(ys, colour="steel", o=.0035):
         first = len(V); rs = [hoop(y, o) for y in ys]; loft(rs, colour, fw); tone(first, [n] * len(ys), lambda i, u: .46 + .36 * math.sin(math.tau * u) + .20 * bump(u, .16, .05)); return rs
-    toe = cap((-.072, -.085, -.100, -.115, -.128, -.137, -.1425)); line([p + U((0, .001, 0)) for p in toe[0]], .0030, "steel", fw, closed=True); cap((.050, .066, .080, .088, .0925))
-    g = [[U((s * (LEGX + .003) + x * w_, y, z - 9.0 * x * x - (.004 if abs(x) > .03 else 0))) for x in (-.040, -.022, 0, .022, .040)] for y, z, w_ in ((.004, .124, .88), (-.018, .113, .94), (-.040, .098, 1.02))]; first = len(V); slab(g, .006, "steel", fw)
+    toe = cap((-.082, -.092, -.103, -.115, -.128, -.137, -.1425)); line([p + U((0, .001, 0)) for p in toe[0]], .0030, "steel", fw, closed=True); cap((.050, .066, .080, .088, .0925))
+    g = [[U((s * (LEGX + .003) + x * w_, y, z - 9.0 * x * x - (.004 if abs(x) > .03 else 0))) for x in (-.040, -.022, 0, .022, .040)] for y, z, w_ in ((.004, .134, .80), (-.020, .113, .88), (-.046, .088, .98))]; first = len(V); slab(g, .006, "steel", fw)
     for i in range(3):
         for j in range(5): TONE[first + i * 5 + j] = (.60, .74, .88, .70, .50)[j] - .08 * i
     line([p for p in g[0]] + [g[1][-1]] + [p for p in g[2][::-1]] + [g[1][0]], .0030, "steel", fw, closed=True)
@@ -314,20 +320,20 @@ for s in (1, -1):
     sole((.094, .080, .055, .034), 0, .020, .0045); sole((.036, .010, -.030, -.070, -.100, -.122, -.138, -.146), .003, .017, .0050)
 
 # ---------------------------------------------------------------- hair: dark and shaved at the sides and behind, long and red on top, swept up and back
-LOWCUT = ((0, 66, 71, 76, 82, 87, 94, 104, 114, 124, 140, 160, 180), (1.640, 1.632, 1.600, 1.560, 1.533, 1.552, 1.584, 1.588, 1.566, 1.528, 1.492, 1.480, 1.476))
+LOWCUT = ((0, 66, 71, 76, 82, 87, 94, 103, 110, 117, 126, 140, 180), (1.640, 1.632, 1.602, 1.564, 1.536, 1.552, 1.584, 1.584, 1.552, 1.505, 1.474, 1.464, 1.462))
 def el_of(z, off=0): return math.asin(max(-1, min(1, (z - MID.z) / (SIZE.z + off))))
 def onskin(az, z, off):
     """A place on the skin of the head as it is, at an angle and a height."""
     a = az; d = U((math.sin(a), -math.cos(a), 0)); top_ = U((0, .020, z)); hit = HEADTREE.ray_cast(top_ + d * .40, -d, .40); r = (hit[0] - top_).length if hit[0] is not None and (hit[0] - top_).dot(d) > 0 else .03
-    lim = (skull(a, el_of(z)) - top_).length + .004; return top_ + d * (min(r, lim) + off)
+    lim = (skull(a, el_of(z)) - top_).length + .004; return top_ + d * (min(r, lim) + off + .0015)
 ns = 40 if LOW else 72; AZ = np.linspace(deg(64), math.tau - deg(64), ns); T_ = np.linspace(0, 1, 9 if LOW else 16)
 lowz = lambda a: float(np.interp(degs(a), *LOWCUT)); rows = [[onskin(a, lowz(a) + (1.650 - lowz(a)) * t, .0030) for a in AZ] for t in T_]
 for _ in range(2):          # even, so that no corner of the skin below shows in it
     for r in rows: r[1:-1] = [(r[i - 1] + r[i] * 2 + r[i + 1]) / 4 for i in range(1, ns - 1)]
 first = len(V); slab(rows, .006, "under", HEADW, "HAIR"); TONE.update({first + i * ns + j: .56 + .16 * math.sin(31 * AZ[j]) * (T_[i] < .8) - .30 * step(.60, .9, T_[i]) for i in range(len(T_)) for j in range(ns)})
 # the red cap under the locks
-CAPLOW = ((0, 30, 55, 66, 78, 100, 125, 150, 180), (1.628, 1.632, 1.625, 1.612, 1.598, 1.592, 1.578, 1.560, 1.548)); n_ = 36 if LOW else 56; A = np.linspace(-math.pi, math.pi, n_, False); capz = lambda a: float(np.interp(degs(a), *CAPLOW)); ups = np.linspace(0, 1, 7 if LOW else 12); first = len(V)
-loft([[skull(a, el_of(capz(a)), -.012) for a in A]] + [[skull(a, el_of(capz(a)) + (deg(87) - el_of(capz(a))) * t, .010 + .008 * math.sin(math.pi * min(1, t * 1.2))) for a in A] for t in ups], "hair", HEADW, "HAIR"); tone(first, [n_] * (len(ups) + 1), lambda i, u: .30 + .10 * math.cos(9 * math.tau * u)); TONE.update({first + n_ * (len(ups) + 1) + i: .3 for i in range(2)})
+CAPLOW = ((0, 30, 55, 66, 78, 100, 125, 150, 180), (1.628, 1.632, 1.628, 1.620, 1.612, 1.606, 1.594, 1.582, 1.572)); n_ = 36 if LOW else 56; A = np.linspace(-math.pi, math.pi, n_, False); capz = lambda a: float(np.interp(degs(a), *CAPLOW)); ups = np.linspace(0, 1, 7 if LOW else 12); first = len(V)
+loft([[skull(a, el_of(capz(a)), -.012) for a in A]] + [[skull(a, el_of(capz(a)) + (deg(87) - el_of(capz(a))) * t, .004 + .012 * math.sin(math.pi * min(1, t * 1.05)) * 1.7) for a in A] for t in ups], "hair", HEADW, "HAIR"); tone(first, [n_] * (len(ups) + 1), lambda i, u: .30 + .10 * math.cos(9 * math.tau * u)); TONE.update({first + n_ * (len(ups) + 1) + i: .3 for i in range(2)})
 def tuft_w(name, pts):
     f = follow(f"Hair_lock_{name}", [U(p) for p in eased(pts, 5)])
     def w(p): d = (U(p) - MID).length - SIZE.x; own = step(.018, .055, d); q = {n: v * own for n, v in f(p).items()}; q["J_Bip_C_Head"] = 1 - own; return best4(q)
@@ -341,10 +347,10 @@ grip = HELD["grip"]; kw = fixed({"Greatsword": 1}); E_ = .000572          # one 
 at_ = lambda t, up=0, x=0: grip + U((x, -t, up))
 GUARD, TIP = .122, 1.227; py = lambda y: GUARD + (y - 580) * E_
 BL = [(GUARD + .020, .040), (py(655), .042), (py(690), .050), (py(714), .0680), (py(760), .0668), (py(1000), .0610), (py(1300), .0560), (.80, .0515), (1.02, .0480), (1.095, .0470), (1.165, .0270), (1.205, .0110), (TIP, .0008)]; k0, first = len(C), len(V); rings = []
-for t, hi in BL: th = .0100 * min(1, (TIP - t) / .13 + .06); flat_ = .62; rings.append([at_(t, hi, 0), at_(t, hi * flat_, th), at_(t, 0, th * 1.15), at_(t, -hi * flat_, th), at_(t, -hi, 0), at_(t, -hi * flat_, -th), at_(t, 0, -th * 1.15), at_(t, hi * flat_, -th)])
+for t, hi in BL: th = .0100 * min(1, (TIP - t) / .13 + .06); flat_ = .62; rings.append([at_(t, hi, 0), at_(t, hi * flat_, th), at_(t, min(.0006, hi * .3), th * 1.15), at_(t, -min(.0006, hi * .3), th * 1.15), at_(t, -hi * flat_, th), at_(t, -hi, 0), at_(t, -hi * flat_, -th), at_(t, -min(.0006, hi * .3), -th * 1.15), at_(t, min(.0006, hi * .3), -th * 1.15), at_(t, hi * flat_, -th)])
 loft(rings, "blade", kw)
 for i in range(k0, len(C)): S[i] = False
-tone(first, [8] * len(BL), lambda i, u: (.98, .80, .58, .30, .80, .62, .84, .92)[round(u * 8) % 8])
+tone(first, [10] * len(BL), lambda i, u: (1, .90, .80, .30, .22, .55, .22, .30, .80, .90)[round(u * 10) % 10])
 for sd in (1, -1):          # the inlay on both faces: light rim, blue field, a spark of light in it
     face_ = lambda t, up, o: at_(t, up, sd * (.0100 * 1.15 + o)); IN = [(py(690), .012), (py(730), .0200), (py(885), .0205), (py(925), .0105), (py(1160), .0075), (py(1200), .0006)]
     slab([[face_(t, q * (h + .0045), .0008) for q in (-1, 0, 1)] for t, h in [(py(676), .006)] + IN[:-1] + [(py(1218), .0004)]], .0045, "silver", kw)

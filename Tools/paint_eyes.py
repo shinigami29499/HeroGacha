@@ -1,5 +1,5 @@
 """paint_eyes.py : the own eyes, brows and lids of the heroes, drawn by us in the places of the pictures of our VRoid hero: round soft irises, a thin clean lid line, bright eyeballs, light brows.
-python Tools/paint_eyes.py [folder] [red | healer | celeste | lielle | eva | mor | nashira | isveig | severine]     writes picture3, 4, 7, 8, 9 and 10; without a word Celeste's, into Assets/Celeste. Run after make_celeste.py, which writes the pictures of the source there. Lielle's go to Assets/Lielle, make_lielle.py takes them from there."""
+python Tools/paint_eyes.py [folder] [red | healer | celeste | lielle | eva | mor | nashira | isveig | severine | reinhart]     writes picture3, 4, 7, 8, 9 and 10; without a word Celeste's, into Assets/Celeste. Run after make_celeste.py, which writes the pictures of the source there. Lielle's go to Assets/Lielle, make_lielle.py takes them from there."""
 import os, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -12,10 +12,11 @@ HUE = {"red": dict(ground=(.22, .08, .02), top=(.30, .13, .02), mid=(.93, .68, .
        "eva": dict(ground=(.24, .08, .09), top=(.29, .09, .10), mid=(.60, .24, .22), low=(.90, .54, .46), pupil=(.15, .04, .05), lid=(.17, .05, .06), rim=(.22, .07, .07), line=(.10, .08, .12), warm=(.14, .06, .05), crease=(.80, .58, .53), under=(.60, .40, .42), brow=(.17, .15, .20), white=(.80, .76, .82), heavy=1.35, arch=.35, bold=1.30),
        "mor": dict(ground=(.33, .29, .56), top=(.38, .33, .64), mid=(.60, .55, .86), low=(.88, .84, 1.0), pupil=(.23, .19, .45), lid=(.25, .21, .47), rim=(.30, .25, .52), line=(.22, .19, .31), warm=(.12, .08, .12), crease=(.76, .60, .64), under=(.60, .50, .62), brow=(.58, .53, .68), white=(.82, .82, .92), heavy=1.30),
        "severine": dict(ground=(.38, .13, .17), top=(.42, .14, .18), mid=(.70, .30, .33), low=(.88, .55, .55), pupil=(.26, .06, .09), lid=(.10, .05, .07), rim=(.18, .04, .05), line=(.07, .06, .09), warm=(.16, .05, .06), crease=(.74, .54, .54), under=(.48, .36, .40), brow=(.12, .12, .17), white=(.80, .81, .87), heavy=1.05, arch=.06, bold=1.75, slit=.85, top_cut=88, flick=2, lean=.33),          # Severine: muted rose red, a heavy lid (sheet, 30 December 2026)
+       "reinhart": dict(ground=(.30, .07, .05), top=(.42, .10, .07), mid=(.80, .27, .15), low=(1.0, .60, .34), pupil=(.26, .05, .04), lid=(.24, .06, .05), rim=(.33, .07, .05), line=(.11, .05, .05), warm=(.16, .06, .05), crease=(.72, .47, .38), under=(.62, .38, .32), brow=(.36, .11, .10), white=(.86, .84, .86), heavy=1.15, arch=.05, bold=2.5, slit=.9, top_cut=96, flick=2, lean=.36, lashes=0),          # Reinhart: red-brown, straight thick brows (sheet of 1 January 2027)
        "isveig": dict(ground=(.05, .30, .28), top=(.06, .37, .34), mid=(.16, .66, .54), low=(.70, .97, .84), pupil=(.02, .20, .22), lid=(.04, .19, .21), rim=(.05, .25, .27), line=(.10, .10, .16), warm=(.10, .06, .08), crease=(.78, .60, .60), under=(.50, .42, .48), brow=(.27, .29, .38), white=(.80, .83, .90), heavy=1.35, arch=.10, bold=1.35, slit=.72, top_cut=94, flick=2, lean=.36),          # Isveig: calm and green, a narrow pupil
        "nashira": dict(ground=(.24, .15, .42), top=(.26, .16, .46), mid=(.45, .33, .68), low=(.80, .68, .96), pupil=(.15, .08, .30), lid=(.16, .09, .28), rim=(.21, .13, .36), line=(.13, .09, .18), warm=(.14, .06, .10), crease=(.76, .56, .58), under=(.54, .40, .50), brow=(.40, .22, .33), white=(.84, .83, .90), heavy=.95, arch=.60, bold=1.45, slit=.92, top_cut=106, low_cut=114)          # Nashira: violet, round and gentle, a fine lid line, clear brows (Design lead, 30 December 2026), cool
        }[sys.argv[2] if len(sys.argv) > 2 else "celeste"]
-HEAVY, ARCH, BOLD, FLICK, SLIT, TOP_CUT, LOW_CUT, UNDER_, LEAN = 1, 1, 1, 0, 1, 999, 999, 2.2, .42                   # heavier upper lid, flatter and bolder brows, a flick at the outer corner
+HEAVY, ARCH, BOLD, FLICK, SLIT, TOP_CUT, LOW_CUT, UNDER_, LEAN, LASHES = 1, 1, 1, 0, 1, 999, 999, 2.2, .42, 1                   # heavier upper lid, flatter and bolder brows, a flick at the outer corner
 globals().update({k.upper(): np.array(v) for k, v in HUE.items()})
 def grid(w, h): return np.meshgrid((np.arange(w * R) + .5) / R, (np.arange(h * R) + .5) / R)
 def soft(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -59,7 +60,7 @@ xs2 = np.linspace(200, 366, 50); fold = arc(xs2, 62 - 14 * (HEAVY - 1), 30, .9, 
 xs3 = np.linspace(196, 372, 40); low = 124 + 5 * np.sin(np.pi * (xs3 - 196) / 176); under = mask(1024, 256, lambda d: shape(d, list(zip(xs3, low - 1.2)) + list(zip(xs3[::-1], low[::-1] + UNDER_))))
 def lash(d, i, long_, wide):          # at point i of the lid's upper edge (0 .. 59, from the outer end), leaning outwards
     a, b = xs[i], top[i]; shape(d, [(a - wide, b + 3), (a - long_ * .95, b - long_ * .62), (a + wide, b + 1)])
-lashes = mask(1024, 256, lambda d: [lash(d, i, n, 4.5) for i, n in ((5, 20), (9, 24), (14, 21), (19, 16), (25, 12))])
+lashes = mask(1024, 256, lambda d: None if LASHES == 0 else [lash(d, i, n, 4.5) for i, n in ((5, 20), (9, 24), (14, 21), (19, 16), (25, 12))])
 lid = np.maximum(lid, lashes)
 lid, crease, under = flip(lid), flip(crease), flip(under); x, y = grid(1024, 256); rgb = np.zeros(x.shape + (3,)) + LINE
 rgb += (WARM * (soft(84, 112, y) * soft(150, 260, np.minimum(x, 1024 - x)) * (1 - soft(330, 430, np.minimum(x, 1024 - x))))[..., None])      # warmer and lighter at the rim

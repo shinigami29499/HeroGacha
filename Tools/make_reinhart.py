@@ -12,9 +12,9 @@ if len(args) < 3 or not args[2]: review = None
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours: plain, shade, light
-SHADED = dict(skin=("f8d3b4", "d99f7f", "ffe6d0"), hair=("d63b3c", "8c1b2a", "f76f5e"), under=("6b4a43", "4a302d", "8a645a"), steel=("b3bfd2", "717d9c", "eef3fa"), iron=("5f667c", "3a3e50", "8d96ac"),
-              cream=("ebdac3", "b89f8a", "fbf3e4"), lining=("cdbfbd", "94858c", "e4d8d3"), red=("cc3b40", "87222f", "e8655c"), leather=("7b4b36", "47291f", "a87152"), dleather=("4a352f", "2b1e1d", "6c5046"),
-              trouser=("493c36", "2c2324", "6b5a4f"), dark=("3a2f2e", "211a1c", "584844"), blade=("d3e3f6", "93a9d8", "ffffff"), glow=("4ab4ea", "2b7fcb", "b8f6ff"), grip=("29323f", "161b26", "4b586b"), silver=("9fa3b0", "62667a", "dfe3ea"))
+SHADED = dict(skin=("f8d3b4", "d99f7f", "ffe6d0"), hair=("d63b3c", "8c1b2a", "f76f5e"), under=("6b4a43", "4a302d", "8a645a"), steel=("b8c0cd", "777f95", "f2f6fa"), iron=("5f667c", "3a3e50", "8d96ac"),
+              cream=("ecdcc9", "b9a493", "fcf4e9"), lining=("cdbfbd", "94858c", "e4d8d3"), red=("cc3b40", "87222f", "e8655c"), leather=("7a4f3b", "482b20", "a87558"), dleather=("4a352f", "2b1e1d", "6c5046"),
+              trouser=("463834", "2a2022", "685650"), dark=("3a2f2e", "211a1c", "584844"), blade=("d3e3f6", "93a9d8", "ffffff"), glow=("4ab4ea", "2b7fcb", "b8f6ff"), grip=("29323f", "161b26", "4b586b"), silver=("9fa3b0", "62667a", "dfe3ea"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
 def tones(name, base): return tuple(rgb(c) for c in SHADED[name][1:])
@@ -57,16 +57,16 @@ HELD = {}; SATCHEL, SMALLPOUCH, KNIFEAT = (-.150, -.142, .742), (.196, .012, .78
 TUFTS = {}                                             # name: (points of the lock, half width)
 def tuft(name, pts, wide): TUFTS[name] = ([skull(deg(a), deg(e), o) for a, e, o in pts], wide)
 # from the hair line over the forehead up and back; the tips stand out behind and at the sides
-for i, (r, m_, e, z, w) in enumerate(((6, 66, -152, 26, .034), (-8, 60, -136, 20, .036), (-22, 50, -122, 13, .036), (-37, 40, -110, 9, .034), (-52, 30, -100, 10, .030), (-64, 22, -94, 2, .022))):
-    tuft(f"right_{i}", [(r, 17 - .4 * i, .004), (r * 1.35 - 4, 17 + (m_ - 17) * .62, .036), ((r + e) / 2 - 8, m_, .034), (e + 14, z + 14, .028), (e, z, .052 - .004 * (i % 2))], w)
-for i, (r, m_, e, z, w) in enumerate(((14, 62, 150, 24, .034), (27, 52, 132, 17, .036), (40, 42, 117, 12, .034), (53, 31, 103, 13, .030), (64, 22, 95, 3, .022))):
-    tuft(f"left_{i}", [(r, 17 - .4 * i, .004), (r * 1.3 + 3, 17 + (m_ - 17) * .62, .034), ((r + e) / 2 + 6, m_, .032), (e - 14, z + 14, .026), (e, z, .050 - .004 * (i % 2))], w)
-for i, (a, z, w) in enumerate(((176, -8, .034), (-164, -4, .032), (158, -5, .032), (-146, 0, .030), (140, 0, .030), (-128, 3, .028), (122, 4, .028))):          # behind, down to the edge of the shaved part
-    tuft(f"back_{i}", [(a * .75, 78, .008), (a * .9, 52, .024), (a, 26, .022), (a + (4 if i % 2 else -4), z, .010 + .012 * (abs(a) < 150))], w)
-for i, (a0, e0, a1, e1, o, w) in enumerate(((-14, 58, 24, 74, .046, .020), (30, 60, 66, 60, .050, .020), (-60, 56, -92, 52, .046, .018), (150, 66, 166, 48, .046, .020))):          # short tips that stand up from the top
-    tuft(f"tip_{i}", [(a0, e0, .010), ((a0 + a1) / 2, (e0 + e1) / 2 + 4, .032), (a1, e1, o)], w)
-tuft("thin_up", [(-19, 18, .008), (-34, 31, .040), (-38, 48, .058), (-26, 62, .070), (-6, 68, .074)], .0095)          # the one long curl over his brow
-tuft("thin_fall", [(20, 24, .016), (27, 17, .036), (31, 5, .036), (29, -5, .026)], .0095); tuft("thin_side", [(-26, 22, .018), (-33, 14, .042), (-34, 2, .040), (-31, -7, .030)], .0085)
+for i, (r, m_, e, z, w) in enumerate(((4, 68, -158, 24, .036), (-10, 60, -140, 17, .038), (-24, 49, -124, 9, .038), (-39, 38, -111, 3, .035), (-53, 28, -101, 0, .030), (-64, 21, -95, -3, .022))):
+    tuft(f"right_{i}", [(r, 17 - .4 * i, .003), (r * 1.35 - 4, 17 + (m_ - 17) * .62, .040), ((r + e) / 2 - 8, m_, .048 - .003 * i), (e + 24, z + 15, .036), (e + 10, z + 5, .036), (e, z + (3 if i % 2 else 1), .046)], w)
+for i, (r, m_, e, z, w) in enumerate(((12, 64, 154, 23, .036), (25, 53, 136, 15, .038), (38, 42, 120, 8, .036), (52, 31, 107, 2, .032), (64, 21, 96, -2, .022))):
+    tuft(f"left_{i}", [(r, 17 - .4 * i, .003), (r * 1.3 + 3, 17 + (m_ - 17) * .62, .038), ((r + e) / 2 + 6, m_, .046 - .003 * i), (e - 24, z + 15, .035), (e - 10, z + 5, .036), (e, z + (1 if i % 2 else 3), .045)], w)
+for i, (a, z, o, w) in enumerate(((179, -21, .008, .036), (-163, -16, .012, .034), (161, -17, .012, .034), (-147, -10, .030, .032), (144, -11, .028, .032), (-131, -4, .040, .030), (128, -5, .038, .030), (-117, -3, .026, .026), (113, -3, .026, .026))):          # behind, down to the edge of the shaved part, in points
+    tuft(f"back_{i}", [(a * .75, 78, .010), (a * .9, 54, .030), (a, 28, .031), (a - (3 if i % 2 else -3), z + 16, .024), (a + (3 if i % 2 else -3), z, o)], w)
+for i, (a0, e0, a1, e1, o, w) in enumerate(((-30, 34, 18, 74, .066, .017), (8, 32, 62, 60, .066, .019), (38, 30, 86, 42, .062, .018), (-44, 32, -86, 44, .062, .018), (60, 60, 150, 50, .066, .019), (-70, 60, -146, 46, .066, .019), (90, 40, 124, 28, .058, .018), (-90, 40, -128, 28, .058, .018))):          # locks that leave the others and stand up from the top
+    tuft(f"tip_{i}", [(a0, e0, .024), (a0 + (a1 - a0) * .3, e0 + (e1 - e0) * .4, .044), (a0 + (a1 - a0) * .7, e0 + (e1 - e0) * .8 + 3, .050), (a1, e1, o)], w)
+tuft("thin_up", [(-19, 18, .008), (-34, 30, .036), (-40, 46, .050), (-30, 60, .058), (-10, 67, .060)], .0085)          # the one long curl over his brow
+tuft("thin_fall", [(17, 27, .020), (23, 21, .046), (27, 9, .050), (26, -3, .036)], .0090)
 
 def grow():
     wrist = {k: m @ bones[f"J_Bip_{k}_Hand"].head for k in "LR"}
@@ -118,10 +118,11 @@ cut(kept); fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
 SHADES["CLOTH"] = (.76, .73, .79); SHADES["HAIR"] = (.82, .68, .70)
 def seen(one, low): return skinned(one, frame_of(REST, low))
-both(); smaller_head(); round_chin(DOWN=.0030, UP=.0016, WIDE=.052); soft_profile(.0022, .0022)
+HEADSIZE = .815                                         # the sheet: 5.8 heads high, the head narrower than on our source
+both(); smaller_head(HEADSIZE, .87, .88); round_chin(DOWN=.0030, UP=.0016, WIDE=.052); soft_profile(.0022, .0022)
 # a man's jaw: longer and straighter to a broader chin, narrow calm eyes, thicker low brows
-JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0175, .0270, .0370, .0560, .0700, .0770, .0825, .0870, .0900, .095, .097))
-def LAST(): card_face(chin=-.0010, open_=.62, wide=.90, tilt=.05, iris_=.86, brow=.0070, stern=.08, thick=2.1, flat=.15, back_=.0, muzzle=.0060); close_needles()
-save(lambda g: np.clip(np.where(g < .5, np.array([.58, .36, .12]) * (.30 + .70 * np.minimum(1, g * 1.9) / .5), np.array([.58, .36, .12]) + (np.minimum(1, g * 1.9) - .5) / .5 * np.array([.40, .46, .34])), 0, 1)); own_face()
+JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0130, .0225, .0320, .0500, .0640, .0715, .0780, .0845, .0885, .0915, .0925))
+def LAST(): card_face(chin=.0000, open_=.70, wide=1.00, tilt=.17, iris_=.98, brow=.0095, stern=.30, thick=2.2, flat=.10, back_=.0, muzzle=.0060); close_needles()
+save(lambda g: np.clip(np.where(g < .5, np.array([.62, .20, .12]) * (.30 + .70 * np.minimum(1, g * 1.9) / .5), np.array([.62, .20, .12]) + (np.minimum(1, g * 1.9) - .5) / .5 * np.array([.40, .46, .34])), 0, 1)); own_face()
 
 thickness("Shield", "Greatsword")
