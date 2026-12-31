@@ -47,7 +47,7 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 ## Now
 
-**Coordinator:** Claude session `5a641b44-a02f-40c5-b1ea-f2c1f7ccf0df` (Orca `b86d1192-7577-4fd6-84d9-d7422caa7de6`), wrapped up on 31 December. The next chat says "continue".
+**Coordinator:** Copilot session `87c4a353-5257-425b-bc13-be17ecc289b4`, resumed at 31 December 2026, 16:52, from Claude session `5a641b44-a02f-40c5-b1ea-f2c1f7ccf0df`. The 1.47 lead branch order is release, weapons, dashes.
 
 **Next, in order:**
 1. Release 1.36: `claude/lin-line` `575192c6` with `claude/motion-lively-3` `19a86a68` (where `Assets/Design/Hero.fbx` clashes, take `lin-line`'s); look at Lin in Unity before building, above all her eyes at fight size (hard to see in 1.35). Brief to start from: `D:/AnimeArt/HeroGacha/work/briefs/release-135-2026-12-30.md`.
