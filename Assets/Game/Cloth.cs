@@ -33,6 +33,7 @@ public partial class Cloth : MonoBehaviour
         public Vector3[] outward, outside; public Vector3 upward;          // a closed skirt: where the outside of each chain is and where up is, seen from the anchor
         public Vector3[] fitted, shown; public float fit; public bool gown;          // gown: a closed dress down to the shins, laid round her legs in a fall like the robe; shown: what the bones get; fit: how far a fallen robe lies round the legs, 0 to 1
         public bool open;                             // a coat or a cloak: open in front, its last chain is not tied to the first
+        public int split = -1;                        // the cloth also stands open behind this chain: Lin's hangs in two pieces, one at each hip
         public bool heavy;                            // Lin's long coat: the air takes it when she goes, and it swings on after her
     }
 
@@ -87,7 +88,7 @@ public partial class Cloth : MonoBehaviour
                 trunk.radius = .15f;
                 s.limbs = s.limbs.Append(trunk).Concat(new[] { A(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .06f), A(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, .07f, .08f), A(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .06f), A(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, .07f, .08f) }).ToArray();
             }
-            s.heavy = skirt && s.open && s.chains == 8; if (s.heavy) s.hold = 4;          // only hers has eight chains and is open
+            s.heavy = skirt && s.open && s.chains == 10 && s.rows > 6; if (s.heavy) { s.hold = 4; s.split = 4; }          // only hers is open and has ten chains of many pieces: five at each hip, open in front and behind
             if (skirt && s.open && s.chains == 30) { s.hold = 6; s.weight = 11; }          // Suyin's silk robe, thirty chains: it gives to the air and settles slowly (owner, 31 December 2026: "sway naturally")
             sheets.Add(s); if (cloak) Cape = s.now;
         }
@@ -213,7 +214,7 @@ public partial class Cloth : MonoBehaviour
         {
             for (int i = 0; i < s.now.Length; i++)
             {
-                if (i % s.rows == 0 || s.open && i + s.rows >= s.now.Length) continue;
+                if (i % s.rows == 0 || s.open && i + s.rows >= s.now.Length || i / s.rows == s.split) continue;
                 int k = (i + s.rows) % s.now.Length;
                 var d = s.now[k] - s.now[i]; float far = d.magnitude, want = Mathf.Clamp(far, s.side[i] * .82f, s.side[i] * 1.12f);
                 if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[i] += d; s.now[k] -= d; }
@@ -323,7 +324,7 @@ public partial class Cloth : MonoBehaviour
     {
         for (int i = 0; i + s.rows < s.now.Length; i++)
         {
-            int row = i % s.rows, k = i + s.rows; if (row == 0) continue;
+            int row = i % s.rows, k = i + s.rows; if (row == 0 || i / s.rows == s.split) continue;
             Clear(s, i, k, i, k, behind); Clear(s, i, k, i - 1, k - 1, behind);          // the middle between two chains, then the middle of the panel above it
         }
     }
