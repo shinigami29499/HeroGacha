@@ -44,7 +44,10 @@ def through_link(path):
     """True where the path or a folder above it is a link or a junction: deleting there would delete somewhere else."""
     path = os.path.abspath(path)
     while os.path.dirname(path) != path:
-        info = os.lstat(path)
+        try:
+            info = os.lstat(path)
+        except FileNotFoundError:   # gone or too long a path: leave it alone
+            return True
         if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
             return True
         path = os.path.dirname(path)
