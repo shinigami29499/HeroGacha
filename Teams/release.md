@@ -1,6 +1,14 @@
 # Release lead
 
-## 1.44 is out (31 December, build 50): start here
+## 1.45 is out (31 December, build 51): start here
+
+- **Out:** built from `9eaec86`, version commit `e724b73`, APK 265 MB, Windows 294 MB, small update from 1.44 3.8 MB; `three.sh update` answers 1.45.
+- **In:** VFX `6dba6c35`, Fight `8bd69275`, Interface `f35451bf`, UI writer `fb71af1e`. Patch lines by the release lead.
+- **Mended while joining:** the simulator's `Holy.Barrier` stub, the `string[] from` line in `HudItems.cs`, the gift check in `BookCheck.cs` (the gift now pays a ticket; mended after the Unity run, compiles, not run again).
+- **Checked:** compile, old saves, demo fight, update download; films of Lin's fire, Lin's barrier and Reinhart's two skills; `touch buttons and menus` (word check 0 wrong of 38; one WRONG, the gift check above). Not checked: phone, Windows self-update, the new sounds by ear, `pages`.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-145/turn.sh` and `ship.py`, from `.claude/worktrees/release-lead-144`.
+
+## 1.44 is out (31 December, build 50)
 
 - **Out:** built from `c2a28f8`, version commit `209c8c0e`, APK 265 MB, Windows 294 MB, small update from 1.43 33.8 MB; `three.sh update` answers 1.44.
 - **In:** Lin's braid `5fb1121f`, Tansy's idle `a437f71b`, Reinhart's guard `18910dd9`, VFX `1d7433bf`, Fight `b9ceab66`, Design skill squares `66aabe41` and face moods `22c7d9b9`. Patch lines by the release lead.
@@ -9,7 +17,7 @@
 - **Old faults seen in `touch buttons and menus`, shipped:** the word check still asks for Celestia's example texts (17 wrong of 38), "Third Remedy: heals" is not in the plain form, `raisedo` expects coins to fall although upgrades are free. Lin has no glad or worried story face.
 - **A fresh worktree needs** `Assets/Moves` and `Assets/Generated` copied from the last release copy, or the build fails ("missing script" on `Chibi.prefab`). In batch Unity send `glass wide` before filming light effects, or the wide crop throws.
 - **How it ran:** `D:/AnimeArt/HeroGacha/work/release-144/ship.py` and `turn.sh`, from `.claude/worktrees/release-lead-144` (branch `claude/release-lead-144`).
-- **Next, 1.45 (not joined):** VFX `6dba6c35`, Fight `ab4970ee`, Interface `f35451bf`, UI writer `fb71af1e`. One conflict, `Assets/Game/HudItems.cs`, the `string[] from` line: keep Fight's, last tests `Reward.Of.Gems => Amounts.FreeUpgrades ? new[] { "story", "missions" } : new[] { "story" }` and `_ => Drawing && !Idle(Reward.Of.Books) ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" }`. Film Lin's fire first; run the Unity word and book checks.
+- **Planned for 1.45 then:** VFX `6dba6c35`, Fight `ab4970ee`, Interface `f35451bf`, UI writer `fb71af1e`. One conflict, `Assets/Game/HudItems.cs`, the `string[] from` line: keep Fight's, last tests `Reward.Of.Gems => Amounts.FreeUpgrades ? new[] { "story", "missions" } : new[] { "story" }` and `_ => Drawing && !Idle(Reward.Of.Books) ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" }`. Film Lin's fire first; run the Unity word and book checks.
 
 ## 1.43 is out (31 December, build 49)
 
