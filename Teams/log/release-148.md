@@ -16,3 +16,8 @@ Worktree `.claude/worktrees/release-lead-144`, branch `claude/release-147b`, pus
 - Done: phone and Windows out, `main` pushed, `STATE.md`, `Teams/release.md`, `Teams/bugs.md` written.
 - Next: nothing.
 - How: notes are in `Teams/release.md`.
+
+## 4. 1.49 checks (weekly 96%)
+- Done: `model-150` joined and filmed (Reinhart looks right), passive tooltip stand-in, menu check ok: commit `d29b0db7` (this is 1.49 without Suyin). Suyin trial is the next commit, `claude/release-148` still at `d29b0db7`.
+- Next: look at `release-149s/suyin` films; publish with `release-149/ship.py` from `d29b0db7` or the trial commit.
+- How: branch `claude/release-149-reinhart` = 1.49 without Suyin.
