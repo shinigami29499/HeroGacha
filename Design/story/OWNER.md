@@ -312,3 +312,5 @@ So wherever the words above name Celestia, **Tansy** now holds her part on the r
 ## Tansy has a story of her own
 
 Added by the story lead, 31 December 2026. Nothing above is changed. The owner's newest word, as passed on by the coordinator: "replace tansy store . create new one instead of using celestia" ("store" is story). This replaces the note on Tansy taking Celestia's part. Tansy takes over nothing from Celestia: what the words above tell of Celestia is Celestia's again, and she comes back later as a hero of her own.
+
+And, asked whether Celestia may still appear in Story mode: "No, keep her out". The story lead's answer: the Golden Kingdom's priestess in the chapters is now Amabel, who is nobody's playable hero. Her road is the one Celestia walked. Tansy is a different woman with a story of her own.

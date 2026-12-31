@@ -1,6 +1,12 @@
 # Story team
 
-## Now (31 December 2026): Tansy, Reinhart and Suyin (`claude/story-tansy`, on `main`)
+## Now (31 December 2026, later): Celestia is out, Tansy is her own (`claude/story-tansy-own`)
+
+- The owner: "No, keep her out". The priestess of the chapters is **Amabel** (not playable, no face drawings, so her scene lines show no portrait). Her road and the first dawn page are the old ones.
+- **Tansy** is the ford inn's healer with the bonesetter's book: hero page, lines, world page, and a first place in chapters 12 and 21.
+- The part below is replaced where it differs.
+
+## Before: 31 December: Tansy, Reinhart and Suyin (`claude/story-tansy`, on `main`)
 
 - **Done:** Tansy holds Celestia's part in chapters, scenes, hero page, voices, world pages and titles, with a story of her own (not holy). Reinhart and Suyin have Past, Path, Heart, title, spoken line and voices. `check_story.py`: bad 0. Not seen in Unity.
 - **Join with the Fight branch that adds Tansy:** the story files now key on `Tansy`, `Reinhart`, `Suyin`. `HudScene.cs` `Cast` still maps only `Celestia` to a face, so Tansy needs an entry (glad, calm, worried) or her scenes have no portrait.

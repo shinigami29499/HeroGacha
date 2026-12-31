@@ -97,48 +97,48 @@ Lin (soft): Start with your feet.
 ## 7
 [before]
 Lin (angry): Pale robes.
-! "You can't go in," says the little girl. Her bean pole sprouts.
+! "You can't go in," says the little girl, holding her stick like a staff.
 Lin (soft): You heard her.
 Lin: Little one, stand behind me.
 ! "I'll stand beside you," says the little girl.
-! "Tansy," says a pale hood gently. Nobody has told him her name.
+! "Amabel," says a pale hood gently. Nobody has told him her name.
 ! The cult of the holy goddess has come to take the children who woke.
 [after]
 ! They run, every one of them, and not one of them is dead.
 Lin (soft): You were brave. Now go to your mother.
-! "Your arm is cut," says the little girl. "Hold still."
-Lin (surprised): It's nothing. Certainly not.
-! "It's not finished," says Tansy, but the woman is already walking.
+! "Are you the goddess?" asks the little girl.
+Lin (surprised): No. Certainly not.
+! "You would have to say that," says Amabel, and nods very wisely.
 > Lin walks on. The child watches the road until long after dark.
 
 ## 8
 [before]
-Tansy (glad): Good morning, dear people! Has anyone a tooth that wants pulling?
+Amabel (glad): Good morning, dear people! Has anyone a well that wants blessing?
 ! Silver armour steps out of the mist, rank upon rank.
-Tansy (worried): Oh. You haven't come about a tooth.
-Tansy (soft): Stand behind the banner. No one is to be hurt for me.
+Amabel (worried): Oh. You haven't come about a well.
+Amabel (soft): Stand behind the banner. No one is to be hurt for me.
 ! Argenmere's soldiers have come to stop the Golden Kingdom's hope.
 [after]
-Tansy (worried): So much silver... I can't see the sky.
+Amabel (worried): So much silver... I can't see the sky.
 Lin (angry): Then look here. Stay awake.
-Tansy (surprised): ...It's you. You haven't changed at all.
-Lin: Don't move. And no, you can't look at my arm.
+Amabel (surprised): ...It's you. You haven't changed at all.
+Lin: Don't move. And no, I'm still not the goddess.
 > The soldiers have run home, every one of them alive and well.
 
 ## 9
 [before]
-Tansy (glad): One village! You said you'd walk with me one village.
+Amabel (glad): One village! You said you'd walk with me one village.
 Lin: I did. I don't know why.
-Tansy (soft): Who are you looking for, all the time?
+Amabel (soft): Who are you looking for, all the time?
 Lin (soft): Someone who taught me to stop fights without ending anybody.
-Tansy (soft): Why did he go?
+Amabel (soft): Why did he go?
 Lin (sad): ...I think because of me.
 Lin (angry): Quiet. Hear that?
-! The Gloam have found the healer's light on the road.
+! The Gloam have found the priestess's light on the road.
 [after]
-Tansy (glad): You never hit them hard enough to kill. Not one.
+Amabel (glad): You never hit them hard enough to kill. Not one.
 Lin: He'd know.
-Tansy (soft): I think he'd be proud.
+Amabel (soft): I think he'd be proud.
 Lin (sad): ...Walk faster. It's getting late.
 > Somebody is crying by the road, very prettily, and has no boots on.
 
@@ -146,30 +146,30 @@ Lin (sad): ...Walk faster. It's getting late.
 [before]
 Lielle (glad): You're so kind. I don't know what I would have done alone!
 Lin: Walked. Your feet aren't even cold.
-Tansy (worried): Lin! She's been robbed.
+Amabel (worried): Lin! She's been robbed.
 Lielle (sly): Robbed of everything. Ask me anything you like.
 Lin (angry): Later. They're coming, and all of them at once.
 ! The Gloam smell something dark in the newcomer, and all make for her.
 [after]
 Lielle (surprised): You stood in front of me. You don't even like me.
 Lin: No.
-Tansy (glad): I do! I like you very much.
+Amabel (glad): I do! I like you very much.
 Lielle (sad): You really shouldn't say that to people.
 > Under the road a soft voice says, "Well done, Lielle. Closer."
 > That night Lielle takes the last watch, and straightens a blanket.
 
 ## 11
 [before]
-Tansy (surprised): That rider in gold. Was he looking for me?
+Amabel (surprised): That rider in gold. Was he looking for me?
 Lielle (glad): For a goose farmer. It was terribly urgent.
-Tansy (soft): This is where the road splits, isn't it?
+Amabel (soft): This is where the road splits, isn't it?
 Lin: Yours goes home.
-Tansy (glad): Then I'll take the other one.
+Amabel (glad): Then I'll take the other one.
 Lielle (sly): How sweet. I suppose somebody must watch you both.
 Lin (angry): Wait. The sheep are screaming.
 ! The Gloam are coming up through the fold, and under the whole village.
 [after]
-Tansy (glad): Every lamb! Now, which way did you say you were going?
+Amabel (glad): Every lamb! Now, which way did you say you were going?
 Lin (soft): ...North. Keep up.
 Lielle (soft): North. Yes. That's where the lake is.
 Lin: You know it?
@@ -178,13 +178,13 @@ Lielle (sad): Far too well.
 
 ## 12
 [before]
-Tansy (worried): Silver again! And so many of them.
+Amabel (worried): Silver again! And so many of them.
 Lin (angry): Stay by me. Both of you.
 Lielle (sly): Old friends of yours? How very popular you are.
-Tansy (worried): Stay together. Please, stay together.
+Amabel (worried): Stay together. Please, stay together.
 ! The Bright Guard again. This time it has not stopped to talk.
 [after]
-Lin (angry): Tansy! CELESTIA!
+Lin (angry): Amabel! CELESTIA!
 > Only the golden banner answers, stirring in the mud.
 Lin (sad): He might be two days down that road. I might never be this close.
 Lin (sad): She'd tell me to stay and help them. She would, too.
@@ -201,7 +201,7 @@ Lin (angry): Are you showing me the way, or laying a trap?
 ! The Gloam have followed her ember through the dark.
 [after]
 Lin: Go back down. I'm busy.
-Lin (soft): ...Hold on, Tansy. I'm slow, but I don't stop.
+Lin (soft): ...Hold on, Amabel. I'm slow, but I don't stop.
 > At dawn, very late, she sees silver roofs beyond the hills.
 
 ## 14
@@ -246,16 +246,16 @@ Lielle (sad): This is stupid. This is really very stupid.
 
 ## 17
 [before]
-Tansy (surprised): Lielle? Have you come to take me somewhere worse?
+Amabel (surprised): Lielle? Have you come to take me somewhere worse?
 Lielle: Probably. Can you stand?
-Tansy (soft): Not very well. You came back for me.
+Amabel (soft): Not very well. You came back for me.
 Lielle (angry): I came for a walk. Don't make it into something.
-Tansy (worried): What is that, coming under the door?
-! So many lights under one roof have called the Gloam into the palace.
+Amabel (worried): What is that, coming under the door?
+! With no dawn to stop them, the Gloam have come into the palace.
 [after]
-Tansy (glad): You stood in front of me!
+Amabel (glad): You stood in front of me!
 Lielle: You were in the way. I had to stand somewhere.
-Tansy (soft): I forgive you, you know.
+Amabel (soft): I forgive you, you know.
 Lielle (sad): I didn't ask you to.
 > Out in the hall they meet Lin, who is not in a mood to be thanked.
 
@@ -263,13 +263,13 @@ Lielle (sad): I didn't ask you to.
 [before]
 Lin (soft): You found her.
 Lielle (sly): Somebody had to. You were having tea.
-Tansy (worried): The lake. Oh, Lin, look at the lake.
+Amabel (worried): The lake. Oh, Lin, look at the lake.
 Lin: Their end of the bridge first. Then the houses.
 ! The dark under the water has come up to meet the city.
 [after]
 ! "We were measuring the wrong thing," says the Regent quietly.
 Lin: Yes.
-Tansy (worried): It's still rising. Where is it coming from?
+Amabel (worried): It's still rising. Where is it coming from?
 Lielle (sad): I think I know.
 > She leads them back into the palace, and does not smile once.
 
@@ -281,7 +281,7 @@ Lielle (sad): I was little here.
 ! "My very best," says a warm voice from below. "You brought me friends."
 ! Nashira has opened the door under the stair, and the dark obeys her.
 [after]
-Tansy (worried): She isn't running away. She's waiting.
+Amabel (worried): She isn't running away. She's waiting.
 Lielle: She always waits. It's what she's good at.
 Lin (angry): Then we don't keep her waiting.
 > The room at the bottom has no walls that anyone can find.
@@ -297,19 +297,19 @@ Lielle (sad): It means nothing. Watch that side.
 [after]
 ! "Good," says Nashira, stepping back into the dark. "You trusted them."
 ! "That was always the next lesson. I shall enjoy watching it end."
-Lin: Let her talk. Help Tansy up.
+Lin: Let her talk. Help Amabel up.
 Lielle (soft): ...You had my back.
 Lin: You asked.
 > They begin to climb. Far above, something is getting light.
 
 ## 21
 [before]
-Tansy (soft): I can smell wet grass. We're nearly out.
+Amabel (soft): I can smell the morning. It's nearly here.
 Lin (angry): So are they. Carry her up. I'll hold the stair.
 Lielle (sly): How heroic. Is there a part where I run?
-! The Gloam will not give up so many lights without a fight.
+! The Gloam will not give up the light they have waited for.
 [after]
-Tansy (worried): Lielle? Lielle, that's the wrong way!
+Amabel (worried): Lielle? Lielle, that's the wrong way!
 Lielle (glad): Don't be silly. I never go the wrong way.
 Lielle (soft): If I'm not back by supper... don't come looking.
 > The door swings shut. Below the lake a soft voice says, "There you are."
@@ -318,28 +318,28 @@ Lielle (soft): If I'm not back by supper... don't come looking.
 ## 22
 [before]
 ! "Holiness," says the captain in gold, kneeling. "Please go home."
-Tansy (soft): I can't. A friend of mine is down there.
+Amabel (soft): I can't. A friend of mine is down there.
 Lin: Is she your friend now?
-Tansy (worried): Please stand aside. I don't want anybody hurt.
+Amabel (worried): Please stand aside. I don't want anybody hurt.
 ! "Nor do we," says the captain, and locks his shield to the next.
-! The Vigil has sworn to die before the healer goes down.
+! The Vigil has sworn to die before the priestess goes down.
 [after]
 ! "You could have gone past us the quick way," says the captain.
 Lin: There isn't a quick way I'd use.
-Tansy (soft): Will you keep the stair for us? And not die on it?
+Amabel (soft): Will you keep the stair for us? And not die on it?
 ! He thinks about it. "Until you come back, Holiness. However long."
 > The golden shields close behind them, facing the other way.
 
 ## 23
 [before]
-Tansy (worried): It's so quiet. I can't even see the water.
+Amabel (worried): It's so quiet. I can't even see the water.
 Lin (soft): Walk where I walk.
 Lin: They've seen the fire. All of them.
 ! In the Lampless there is one light, and everything wants it.
 [after]
-Tansy (soft): You were frightened, weren't you?
+Amabel (soft): You were frightened, weren't you?
 Lin: Yes.
-Tansy (surprised): You said yes!
+Amabel (surprised): You said yes!
 Lin (soft): Don't make it into something.
 > On the far shore a lamp post stands with no lamp, and then a gate.
 
@@ -348,40 +348,40 @@ Lin (soft): Don't make it into something.
 ! "Come in," says a grey woman kindly. "I've laid a place."
 Lin (surprised): That's... our well. That's our door.
 Lin (sad): He took two spoons. It's half empty.
-Tansy (worried): Lin, there are tall people in the lane.
+Amabel (worried): Lin, there are tall people in the lane.
 ! The Wickmen have come to carry the newcomers to bed for good.
 [after]
-Tansy (soft): Was it his coat?
+Amabel (soft): Was it his coat?
 Lin (soft): It had his patch on the elbow. I sewed it.
 Lin (sad): And a flower in the pocket. He never picked flowers.
-Tansy (soft): I think this is only how somebody remembers it.
+Amabel (soft): I think this is only how somebody remembers it.
 Lin (sad): Then somebody remembers us very well.
 > Beyond the roofs, something is glittering on bare branches.
 
 ## 25
 [before]
-Tansy (surprised): Oh, look how many. They're all somebody's.
-Tansy (glad): Don't worry, little ones. I'm opening everything.
+Amabel (surprised): Oh, look how many. They're all somebody's.
+Amabel (glad): Don't worry, little ones. I'm opening everything.
 Lin: That's going to be noticed.
 ! The keepers of the orchard do not give back what has been taken.
 [after]
-Tansy (glad): There they go! Straight up, every one.
+Amabel (glad): There they go! Straight up, every one.
 Lin (soft): Is hers here?
-Tansy (worried): No. I looked twice. Hers isn't here.
+Amabel (worried): No. I looked twice. Hers isn't here.
 Lin: Then she still has it. Keep walking.
 > Behind them the branches are bare, and somebody very tall counts them.
 
 ## 26
 [before]
 Lin (surprised): ...Cold. Why am I so cold?
-Tansy (worried): Your fire! It's gone out. Get behind me.
+Amabel (worried): Your fire! It's gone out. Get behind me.
 Lin (angry): No.
 Lin (soft): Feet. All right. I hear you.
 ! The Wickmen close in on a girl with nothing left but her stance.
 [after]
-Tansy (surprised): There! In your hand. A spark.
+Amabel (surprised): There! In your hand. A spark.
 Lin (soft): It was only listening.
-Tansy (soft): Listening to what?
+Amabel (soft): Listening to what?
 Lin: To see whether I'd manage.
 > Ahead, in one window, somebody is laying a table.
 
@@ -394,7 +394,7 @@ Lielle (sly): Well. If you're going to insist on my being someone...
 ! The dark has come to fetch back what was nearly its own.
 [after]
 Lielle: I want it understood that the stair was a trick.
-Tansy (glad): It was a lovely trick.
+Amabel (glad): It was a lovely trick.
 Lielle (sad): I didn't think anyone would come.
 Lin: You were wrong.
 > Lielle takes the second cup with her, and does not say why.
@@ -402,26 +402,26 @@ Lin: You were wrong.
 ## 28
 [before]
 Lin: You again.
-Tansy (worried): It's enormous. Have you met?
+Amabel (worried): It's enormous. Have you met?
 Lin (sad): It came to the house. After he left.
 ! The Eldest has waited a hundred years for this much warmth.
 [after]
 Lin (soft): Lie down. That's it. You're tired too.
-Tansy (soft): It looks almost peaceful.
+Amabel (soft): It looks almost peaceful.
 Lielle (sly): You do say goodnight to the strangest things.
 > The Eldest lays its head on the dead lamps and watches them go up.
 
 ## 29
 [before]
 ! "Stay," says the Lady Underneath softly. "Only stay. I am so cold."
-Tansy (soft): How long have you been sitting here by yourself?
+Amabel (soft): How long have you been sitting here by yourself?
 Lielle (angry): Don't. That's how it starts. I know that voice.
 Lin: Sleeve. I've got your sleeve.
 ! Then she sees Lin. Every Gloam on the hill rises to keep them both.
 [after]
-Tansy (soft): I told you. I told you she would come.
-Lin (angry): I'm not who she thinks. I'm Lin.
-Tansy (glad): I know. It's Lin I was waiting for.
+Amabel (soft): I told you. I told you the goddess had come back.
+Lin (angry): I'm not her. I'm Lin.
+Amabel (glad): All right. Then Lin came back.
 Lin (sad): ...He knew. All that time, he knew.
 > Lin walks on up alone, with her hand closed.
 
@@ -430,29 +430,29 @@ Lin (sad): ...He knew. All that time, he knew.
 Lin: I've brought you something. Put your hands down first.
 ! The Lady does not know how to be given anything. She snatches.
 Lin (angry): All right. Stop first. Then you can have it.
-Tansy (worried): Lin, we're right behind you!
+Amabel (worried): Lin, we're right behind you!
 ! The last of her hosts stand between the ember and her hands.
 [after]
-Tansy (glad): It isn't going out. Look! It's staying warm.
+Amabel (glad): It isn't going out. Look! It's staying warm.
 Lielle (surprised): You gave her some of yours? After all that?
 Lin (soft): It lights another. It isn't any less.
-Tansy (soft): Which way now?
+Amabel (soft): Which way now?
 Lin (soft): ...Where there's salt.
 > Far off, a man on a road draws a whole breath and does not know why.
 // World 4, the scenes of chapters 31 to 40, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
 
 ## 31
 [before]
-Tansy (glad): They're all crying. Lin, look, they missed me!
+Amabel (glad): They're all crying. Lin, look, they missed me!
 Lin (soft): They thought you were dead.
-Tansy (soft): ...Oh. Then I'd better let them hold my hands.
+Amabel (soft): ...Oh. Then I'd better let them hold my hands.
 Lielle (sly): And I'll hold their purses, so nothing gets wet.
 ! The bells have maddened the gilt lions, and they spring at the crowd.
 [after]
-! "I prayed for this," says Hollin. "I never hoped to be heard."
-Tansy (soft): Well, I'm here now. Please don't kneel on the cold.
+! "I prayed every night," says Hollin. "I never thought I was heard."
+Amabel (soft): You were. I'm here. Please don't kneel on the cold.
 ! "Let an old man kneel," he says. "He has much to be sorry for."
-Tansy (glad): Sorry? Whatever for? You've never been unkind.
+Amabel (glad): Sorry? Whatever for? You've never been unkind.
 > He folds the old robe with great care, and takes it away with him.
 
 ## 32
@@ -471,17 +471,17 @@ Lin (sad): Not while I'm here.
 
 ## 33
 [before]
-Tansy (soft): I used to think they came here by chance.
+Amabel (soft): I used to think they came here by chance.
 Lin: Nobody comes by name by chance.
-! "Healer," says the captain unhappily. "The guest must come with us."
-Tansy (surprised): Must? She's my friend. Who says must?
+! "Holiness," says the captain unhappily. "The guest must come with us."
+Amabel (surprised): Must? She's my friend. Who says must?
 ! The Vigil has its orders, and will take Lin back or fall trying.
 [after]
 ! "I kept a stair for you," says the captain. "I was glad to."
-Tansy (soft): Then keep this for me. What were you told?
+Amabel (soft): Then keep this for me. What were you told?
 ! "To bring her in," he says. "And not to let you know why."
-Tansy (worried): There'll be a good reason. There always is.
-> That night the healer sorts her herbs, and then sorts them again.
+Amabel (worried): There'll be a good reason. There always is.
+> That night the bright girl says her prayers, and then says them again.
 
 ## 34
 [before]
@@ -499,14 +499,14 @@ Lielle (sad): ...Keep that. You may want it back.
 
 ## 35
 [before]
-Tansy (surprised): Lielle? Stop it. That isn't a funny one.
+Amabel (surprised): Lielle? Stop it. That isn't a funny one.
 Lielle (sly): It isn't meant to be. I've been promised a house.
 Lin (soft): I asked you to watch them.
 Lielle (glad): And I did. I watched who would pay.
 ! The Vigil locks its shields, sworn to hold the goddess or die.
 [after]
 Lin: Stop. Nobody dies for this. I'll walk.
-Tansy (angry): You were one of us! We went down and fetched you!
+Amabel (angry): You were one of us! We went down and fetched you!
 Lielle (glad): I was practising. You were such easy practice.
 Lin (sad): ...All right.
 > Lin takes the cup from her sleeve, sets it on the floor, and goes.
@@ -541,17 +541,17 @@ Lielle (sad): I know. I watched you do it.
 
 ## 38
 [before]
-Tansy (soft): You taught me my letters. Did you write these?
+Amabel (soft): You taught me my letters. Did you write these?
 ! "Every one," says Hollin. "And I loved you while I wrote them."
-Tansy (sad): Please say the other thing isn't true. Please.
+Amabel (sad): Please say the other thing isn't true. Please.
 ! "I cannot," he says. "Take the book from the child."
 ! The Council's loyal ranks advance, to close the book before all hear.
 [after]
-Tansy (sad): I don't think I have a home any more.
+Amabel (sad): I don't think I have a church any more.
 Lin (soft): You had a little girl with a stick. She didn't need one.
-Tansy (soft): Did I really see you? Or was I taught to?
+Amabel (soft): Did I really see you? Or was I taught to?
 Lin: You saw me. I was there.
-> Tansy folds up her golden sash, and keeps hold of her satchel.
+> Amabel folds up her golden mantle, and keeps hold of her staff.
 
 ## 39
 [before]
@@ -570,13 +570,13 @@ Lin (soft): I know. Sit down. You're very tired.
 ## 40
 [before]
 ! "No hand touches the crown," says the last rank. "We have sworn."
-Tansy (soft): You swore to keep a place for her. She's standing there.
+Amabel (soft): You swore to keep a place for her. She's standing there.
 ! "We swore it to the Council," says the eldest, and his voice shakes.
-Tansy (glad): Then I'm the Council that's left, and you may rest.
+Amabel (glad): Then I'm the Council that's left, and you may rest.
 ! They cannot put down an oath, so they lower their spears and come on.
 [after]
 Lin: He came here. He asked them to be kind.
-Tansy (soft): They didn't listen. Would you like me to read it again?
+Amabel (soft): They didn't listen. Would you like me to read it again?
 Lin (soft): ...Yes.
 Lielle (soft): I'll hold the candle. Don't thank me.
 > Far to the north, under the ice, somebody draws a second breath.
@@ -584,26 +584,26 @@ Lielle (soft): I'll hold the candle. Don't thank me.
 
 ## 41
 [before]
-Tansy (surprised): Lin, look. She's holding a fire, just as you do.
+Amabel (surprised): Lin, look. She's holding a fire, just as you do.
 Lin (soft): ...Somebody saw her very often, to cut her like that.
 ! "Stags," says Hedda, and her eagle screams. "Down! Get down!"
 ! The rime stags, maddened by the thaw, charge whatever is in the pass.
 [after]
 ! "We take one a winter," says Hedda. "Never two. You took none."
 Lin: They were frightened. The ground's moving under them.
-Tansy (worried): What could move a whole mountain?
+Amabel (worried): What could move a whole mountain?
 ! "Something up there," says Hedda, "is turning over in its sleep."
 > All that night, high above the halls, the ice drips and drips.
 
 ## 42
 [before]
 ! "I was glad," says Isveig slowly. "Why was I so glad?"
-Tansy (soft): You don't have to find it all today.
+Amabel (soft): You don't have to find it all today.
 ! "I left them a question," she says. "I hear it. I can't answer it."
 Lin (surprised): Behind you. The snow's going black.
 ! The Gloam rise where a god once fell, and go for the sleepers first.
 [after]
-Tansy (worried): You stood over her the whole time. You never moved.
+Amabel (worried): You stood over her the whole time. You never moved.
 ! "No," says Isveig, and looks at her own feet. "I did not move."
 Lin (soft): You know how to do that.
 ! "Yes," she says. "I don't know who taught me."
@@ -614,7 +614,7 @@ Lin (soft): You know how to do that.
 ! "She walked out of the valley," says a hunter, "and the storm woke."
 ! "You want her," says Hedda, "you go past me and the bird."
 Lielle (sly): How very brave. All of you, against one woman and a soup pot?
-Tansy (worried): They're only frightened for their children.
+Amabel (worried): They're only frightened for their children.
 ! The young hunters mean to drive Isveig and her friends into the snow.
 [after]
 ! "Your boy said it spoke," says Lielle to the mother. "What did it say?"
@@ -626,7 +626,7 @@ Lin: You know something.
 ## 44
 [before]
 ! "Halt," says a sleeper with her eyes shut. "None pass. None."
-Tansy (soft): We won't hurt anybody's house. There isn't one here.
+Amabel (soft): We won't hurt anybody's house. There isn't one here.
 ! Her face crumples. "None pass," she says again. "None. None."
 Lin (soft): She's dreaming she stopped somebody.
 ! The first rank fights in its sleep for a gate it cannot bear to lose.
@@ -634,19 +634,19 @@ Lin (soft): She's dreaming she stopped somebody.
 Lin (soft): Sleep. Nobody's getting past. I've got it.
 ! The sleeper sighs, lays down her axe and curls up on the snow.
 ! "Farmers don't do that," says Isveig. Her voice is very small.
-Tansy (worried): No. I don't think you were farmers.
+Amabel (worried): No. I don't think you were farmers.
 > Gunnar stamps twice on the ice, frowns, and says there is stone below.
 
 ## 45
 [before]
 Lielle: That's your own mark, isn't it? The two axes.
 ! "I will not read it," says Isveig. "Put it back. Put it back!"
-Tansy (soft): All right. Nobody's going to make you.
+Amabel (soft): All right. Nobody's going to make you.
 Lin: Something's walking. Big. Coming down from the north wall.
 ! A stone pilgrim of the storm god has woken, and reaches for the post.
 [after]
 ! The stone god topples, and lies with one arm stretched toward the post.
-Tansy (soft): He wasn't trying to break it. He was only touching it.
+Amabel (soft): He wasn't trying to break it. He was only touching it.
 ! "Leave me here tonight," says Isveig. "I want to be alone with it."
 Lin: No.
 > Before dawn, all down the valley, the ice splits like thunder.
@@ -656,7 +656,7 @@ Lin: No.
 Lin (surprised): Get up. All of you. Why are you kneeling?
 ! "I had the watch," says Isveig. "I was glad, and I shut my eyes."
 ! "We cannot bear it," says the guard. "Take us, or send us to sleep."
-Tansy (worried): Lin, the tall ones are here, with their poles!
+Amabel (worried): Lin, the tall ones are here, with their poles!
 ! The Wickmen have come to snuff out a whole people who ask for the dark.
 [after]
 Lin (angry): Not them. You don't get to carry off the sorry ones.
@@ -682,13 +682,13 @@ Lin (sad): They were put to sleep with three words.
 
 ## 48
 [before]
-Tansy (soft): I brought your pot. It's gone cold, I'm afraid.
+Amabel (soft): I brought your pot. It's gone cold, I'm afraid.
 ! "Go down," says Isveig, without opening her eyes. "I was glad."
-Tansy (soft): Of course you were. You loved them. That's why.
+Amabel (soft): Of course you were. You loved them. That's why.
 Lin (surprised): Below us. Something heavy, coming up the drift.
 ! A great Gloam has smelled a grief as old as this, and wants to keep it.
 [after]
-Tansy (soft): Look at the cloak. Look where he put it.
+Amabel (soft): Look at the cloak. Look where he put it.
 ! Isveig looks for a long time. "He was not angry?"
 Lin (soft): He was broken. He still covered you.
 ! She cries then, for the first time, and takes the bowl in both hands.
@@ -705,13 +705,13 @@ Lin: You asked me to judge you. He is only asking too.
 ! "We asked, and you gave us nothing!" cries the eldest.
 Lin (soft): You asked to be ended. He only wants to be heard.
 Lielle (soft): Sorry doesn't mend it. It's only where you start.
-Tansy (soft): You're trembling, Lielle.
+Amabel (soft): You're trembling, Lielle.
 > The bell falls silent, and the whole sky draws in one enormous breath.
 
 ## 50
 [before]
 ! "Answer me," roars the gale. "Somebody. Anybody. Answer me!"
-Tansy (worried): He can't hear us. It's too loud inside him.
+Amabel (worried): He can't hear us. It's too loud inside him.
 Lin (soft): Then I'll get close.
 Lielle (worried): And say what? You won't pretend. So what have you got?
 ! The Last Gale, mad with waiting, will tear down all Skarne to be heard.
@@ -726,7 +726,7 @@ Lielle (sad): Vellamar. There's a great game there, and it never stops.
 ## 51
 [before]
 ! "Hold the side," says the ferrywoman. "They never came this close."
-Tansy (surprised): There's something humming down there. Lots of them.
+Amabel (surprised): There's something humming down there. Lots of them.
 Lin (soft): My fire's answering it.
 ! "Heads, you get across," calls a voice from the quay, very cheerfully.
 ! The tide serpents rise for whatever is humming in the ferry's hold.
@@ -740,14 +740,14 @@ Lin (soft): ...Later. Get them dry first.
 ## 52
 [before]
 ! "Please," says the sailor. "I want to go home. I've never been there."
-Tansy (soft): I've got your hand. Whose home is it?
+Amabel (soft): I've got your hand. Whose home is it?
 ! "He is dreaming for someone far larger," says the woman in the veil.
 Lielle (sly): And here come some gentlemen who'd like their bottle back.
 ! The bottle runners will cut it out of him before they lose a sale.
 [after]
-Tansy (soft): There. I poured what was left into the sea.
+Amabel (soft): There. I poured what was left into the sea.
 ! "He's asleep," says Mio, and is silent a long while. "I didn't do that."
-Tansy (worried): It didn't want to be a cure. It wanted to go.
+Amabel (worried): It didn't want to be a cure. It wanted to go.
 > Out in the dark, something very long follows the green light down.
 
 ## 53
@@ -758,7 +758,7 @@ Lielle (soft): Thirty-one. You counted every one.
 Lielle (sad): ...Row. Just row.
 ! The Drowned Watch climbs the anchor rope. No thief may near the throne.
 [after]
-Tansy (worried): He's looking for them. All the time, in his sleep.
+Amabel (worried): He's looking for them. All the time, in his sleep.
 Lielle: Then somebody will have to tell a lot of rich people no.
 ! "I'll start," says Nixie. She lets her own last bottle slip over.
 > The god's great hand closes on the water, and the whole sea rises.
@@ -767,7 +767,7 @@ Lielle: Then somebody will have to tell a lot of rich people no.
 [before]
 ! "Get behind the net!" roars the old man. "Behind it, girl!"
 Lin: Top step. Nobody passes me going up.
-Tansy (worried): Lin, don't burn them. They only want what's theirs.
+Amabel (worried): Lin, don't burn them. They only want what's theirs.
 Lin (soft): I know. I'm not.
 ! The tide serpents have come to take the god's dreams home by force.
 [after]
@@ -779,14 +779,14 @@ Lin (soft): Tell her. It's a good one.
 ## 55
 [before]
 ! "That's my daughter's bread you're pouring away," says a captain.
-Tansy (soft): I know it is. I'm so sorry. It was never ours.
-! "Easy for the Council. Who feeds us tomorrow?"
-Tansy (worried): I don't know yet. I'll stay and help you find out.
+Amabel (soft): I know it is. I'm so sorry. It was never ours.
+! "Easy for a priestess. Who feeds us tomorrow?"
+Amabel (worried): I don't know yet. I'll stay and help you find out.
 ! The captains' crews draw steel to hold the last of the bottles.
 [after]
-Tansy (soft): You're crying.
+Amabel (soft): You're crying.
 ! "I had a whole warehouse," says the captain. "He's quiet now, isn't he?"
-Tansy (glad): He's dreaming. Listen. Even the gulls have stopped.
+Amabel (glad): He's dreaming. Listen. Even the gulls have stopped.
 > At the end of the quay a lamp is lit over an empty chair.
 
 ## 56
@@ -794,7 +794,7 @@ Tansy (glad): He's dreaming. Listen. Even the gulls have stopped.
 ! "His name," says Hazard softly. "The real one. All of it."
 Lin (soft): ...Say you're not lying.
 ! "I never bother. It's so much work."
-Tansy (worried): Lin, your hands are shaking.
+Amabel (worried): Lin, your hands are shaking.
 ! "Something to think it over with," says Hazard, and rolls a die.
 ! The crate under the table breaks, and the Patchwork climbs out hungry.
 [after]
@@ -820,15 +820,15 @@ Lielle (sad): Don't. I shall have to be unpleasant for a week.
 
 ## 58
 [before]
-Tansy (soft): Which house, Hazard?
+Amabel (soft): Which house, Hazard?
 ! "His. I tossed for whether to tell them. Heads. So I told them."
-Tansy (sad): No. No, you're... You bought me a bun.
+Amabel (sad): No. No, you're... You bought me a bun.
 ! "I did! I like you. What's happened to everybody's faces?"
 Lin (angry): Move.
 ! The harbour is fond of him, and stands between them with boathooks.
 [after]
 Lin (angry): Nobody's hurt. Now get out of my way.
-Tansy (worried): Lin, stop. Look at me. Please look at me.
+Amabel (worried): Lin, stop. Look at me. Please look at me.
 Lin (soft): Not now.
 Lielle (sad): I'll watch your side. I don't like where you're taking it.
 > Behind her, very puzzled, Hazard tosses the coin.
@@ -838,14 +838,14 @@ Lielle (sad): I'll watch your side. I don't like where you're taking it.
 ! "Are we playing?" says Hazard. "You've got such a funny look."
 Lin (angry): He couldn't save them.
 ! "No. That was afterwards. I wasn't watching that part."
-Tansy (sad): Oh, don't. Don't say any more.
+Amabel (sad): Oh, don't. Don't say any more.
 Lin (angry): Get up. All of you. Whatever you've got.
 ! Hazard rolls for what he is next, because he knows no other answer.
 [after]
 Lin (angry): I want you gone. I want it so much.
 ! "Then why've you stopped?" He truly wants to know.
 Lin (soft): He taught me.
-Tansy (soft): I'm here. Hold on to me. You did stop.
+Amabel (soft): I'm here. Hold on to me. You did stop.
 > The coin lies shut in her hand, and for once it is not in the air.
 
 ## 60
@@ -859,7 +859,7 @@ Lin (soft): He's on the ground.
 ! "I'm sorry," says Hazard, trying the words. "Is that how it goes?"
 Lin (sad): Yes. It doesn't mend it.
 ! "No," he says, after a long time. "It doesn't, does it."
-Tansy (soft): Cindral. Then we're really close to him, aren't we?
+Amabel (soft): Cindral. Then we're really close to him, aren't we?
 > Over the sea the sky is red, where the forges are.
 // World 7, the scenes of chapters 61 to 70, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
 
@@ -868,25 +868,25 @@ Tansy (soft): Cindral. Then we're really close to him, aren't we?
 ! "Three," says the guide, touching his spear. "Good. Walk in the middle."
 Lin: A tall man. Grey coat. Has he crossed with you?
 ! "Not with me, friend. I would remember a head like that."
-Tansy (surprised): There's a door down there. Right in the rock!
+Amabel (surprised): There's a door down there. Right in the rock!
 Lin (soft): ...Somebody's paper is on it.
 ! Ember foxes, woken hungry, mean to have the water and the mules.
 [after]
 ! "Three," says Sefu, and breathes out. "I am fond of three."
-Tansy (soft): Lin? It's only an old form. Nobody signed it.
+Amabel (soft): Lin? It's only an old form. Nobody signed it.
 Lin: The line's gone grey.
 > Down in the valley, every bell in the ledger hall starts to ring.
 
 ## 62
 [before]
 ! "Sundown," says the Master of Ledgers. "Every debt at once."
-Tansy (worried): What happens to people who can't pay?
+Amabel (worried): What happens to people who can't pay?
 ! "They are collected," he says, and shuts his eyes.
-Tansy: Then nobody is being collected while I'm standing here.
+Amabel: Then nobody is being collected while I'm standing here.
 ! Kiln Brutes come up to drag the debtors down, on the Foreman's order.
 [after]
 ! "I don't hit hard," says Marzan, dusting her hands. "I just hold on."
-Tansy (glad): And you did! All the way back to the door.
+Amabel (glad): And you did! All the way back to the door.
 Lin (soft): Who's the salt for?
 ! The old demon picks up her basket. "Somebody who is very late."
 > Three knocks again. This time they sound less patient.
@@ -906,15 +906,15 @@ Lielle (surprised): You'd follow him down there?
 
 ## 64
 [before]
-Tansy (soft): Oh... they're all looking at us.
+Amabel (soft): Oh... they're all looking at us.
 ! "Is it safe out yet?" asks a small clay boy with a crack in him.
-Tansy (soft): I'll come back for you. I will.
-Lin (worried): Tansy. Mind what you say down here.
+Amabel (soft): I'll come back for you. I will.
+Lin (worried): Amabel. Mind what you say down here.
 ! Cinderlings swarm: no stranger may wake what was thrown away.
 [after]
-Tansy (soft): You hurt my arm a little.
+Amabel (soft): You hurt my arm a little.
 Lin (soft): Sorry.
-Tansy (soft): Who told you that, about walking back?
+Amabel (soft): Who told you that, about walking back?
 Lin (glad): Teacher. He was very strict about it.
 > Lower down, somebody has been scratching strokes into the wall.
 
@@ -936,20 +936,20 @@ Lielle (worried): ...Don't tell her like that. Please.
 Lin (soft): Read it again.
 ! "Never say that you will," says Rhessa, lower, "unless you mean..."
 Lin (angry): To walk back. He said it to me.
-Tansy (worried): Lin. Lin, your hands.
+Amabel (worried): Lin. Lin, your hands.
 ! A great Brute bars the way: no one takes the contract off the door.
 [after]
 Lin (sad): He sat here. He was kind to them, wasn't he?
 ! "Very kind," says Halloway gently. "That was why we believed him."
 Lin (angry): He lied.
-Tansy (soft): ...Yes. I think he did.
+Amabel (soft): ...Yes. I think he did.
 > Outside, the old woman with the basket is waiting to be asked.
 
 ## 67
 [before]
-Tansy (worried): You're going the wrong way. The door's behind you.
+Amabel (worried): You're going the wrong way. The door's behind you.
 Lin: I know where it is.
-Tansy (sad): You told me to walk all the way back.
+Amabel (sad): You told me to walk all the way back.
 Lin (angry): He told me. Don't give me his things.
 ! Patchwork blocks the road, and all three heads say she shall not pass.
 [after]
@@ -962,12 +962,12 @@ Lin (sad): I can't forgive him for this. I can still go back.
 ## 68
 [before]
 ! "He will come," says the Foreman. "I told them that every night."
-Tansy (soft): For how long?
+Amabel (soft): For how long?
 ! "Until the wall was full," he says, and does not look at the wall.
-Tansy (sad): You've been so alone with it. I'm so sorry.
+Amabel (sad): You've been so alone with it. I'm so sorry.
 ! The Foreman sends his Brutes to take Cindral, and wait no longer.
 [after]
-Tansy (worried): He isn't wicked, is he? He's only... finished waiting.
+Amabel (worried): He isn't wicked, is he? He's only... finished waiting.
 ! "He is dragging old women away," says Marzan. "Finish it."
 Lin: Not him. The fight.
 > The Foreman sets the hoop straight on his head and stands up.
@@ -976,7 +976,7 @@ Lin: Not him. The fight.
 [before]
 ! "Look at me," says the Foreman. "Is this a thing made right?"
 Lin: No. You're lopsided.
-Tansy (surprised): Lin!
+Amabel (surprised): Lin!
 Lin (soft): So was I. Stand up straight. We'll see.
 ! The first draft of all fights to learn if he was ever worth a promise.
 [after]
@@ -994,10 +994,10 @@ Lin: Don't yet. Watch the door.
 Lin (soft): I don't know how to tell one.
 ! The last Brutes have been fooled once, and will not let her near it.
 [after]
-Tansy (glad): They're out! Oh, look at them looking at the sky.
+Amabel (glad): They're out! Oh, look at them looking at the sky.
 Lielle (sly): One arm too long, and he's the first to lend a hand.
 Lin (soft): Every year...
-Tansy (soft): Then we know where he'll be.
+Amabel (soft): Then we know where he'll be.
 > Lin takes a pinch of salt from the sill, and turns to the deep wood.
 // World 8, the scenes of chapters 71 to 80, in the form of Assets/Game/Resources/scenes.txt. Every word is the story lead's and goes in as it stands.
 
@@ -1006,10 +1006,10 @@ Tansy (soft): Then we know where he'll be.
 ! "Hold it low," says the gardener. "She... people like to look under."
 Lin (soft): Why are you giving me this?
 ! "It's in flower," he says, and will not meet her eye.
-Tansy (worried): Lin, the ferns are moving. Something big.
+Amabel (worried): Lin, the ferns are moving. Something big.
 ! The Thorn Boars take every stranger for a woodcutter, and charge.
 [after]
-Tansy (glad): They've gone. Is anybody pricked?
+Amabel (glad): They've gone. Is anybody pricked?
 Lielle (surprised): You fought that whole thing with a flower in your hand.
 Lin (soft): ...It didn't get hurt.
 > Somewhere ahead, in the loveliest place yet, an axe begins to ring.
@@ -1018,11 +1018,11 @@ Lin (soft): ...It didn't get hurt.
 [before]
 ! "Holiness, my people have no roofs," says the captain in gold.
 ! "Ours have no doors," says the silver surveyor. "That oak is mine."
-Tansy (soft): There's a nest in it. Please, both of you.
+Amabel (soft): There's a nest in it. Please, both of you.
 ! "Then tell us where to sleep," says the captain. She cannot.
 ! Gold and silver draw on each other, and on whoever stands between.
 [after]
-Tansy (sad): They weren't wicked. They were only cold.
+Amabel (sad): They weren't wicked. They were only cold.
 ! "Well fought," says a soldier with no banner. He seems taller.
 Lin: Who was that?
 > In the ring of old stones, something very large has begun to speak.
@@ -1036,7 +1036,7 @@ Lielle (sly): An honest answer. That was brave, and very unwise.
 ! The woken beasts have heard enough, and mean to take the stones.
 [after]
 ! "Sit a moment," says Wenna. The boar does not sit, but she waits.
-Tansy (worried): Where has the gardener gone with that bread?
+Amabel (worried): Where has the gardener gone with that bread?
 Lielle (soft): To somebody who isn't going to eat it.
 > Lielle says that she was joking, and nobody thinks to doubt it.
 
@@ -1046,7 +1046,7 @@ Lielle (soft): To somebody who isn't going to eat it.
 Lin: No.
 ! "A hundred years looking for him. How it must ache. I'd be furious."
 Lin (angry): Stop talking.
-Tansy (worried): Lin, don't. Look, he's getting taller.
+Amabel (worried): Lin, don't. Look, he's getting taller.
 ! War sends every quarrel in the wood against the one who is grieved.
 [after]
 ! "Count them," says Severine gently. "All breathing. So are you."
@@ -1077,7 +1077,7 @@ Lin (sad): I liked it. I liked it before I knew anything.
 ! "Good evening," says War, high above. "Now you have a real reason."
 ! His soldiers in no colour close in all round the glade.
 [after]
-Tansy (soft): Lin. Your hands are shaking.
+Amabel (soft): Lin. Your hands are shaking.
 Lin (angry): He knelt there. He let me thank him.
 Lielle (soft): You didn't thank him.
 Lin (sad): I was going to.
@@ -1087,11 +1087,11 @@ Lin (sad): I was going to.
 [before]
 Lin (angry): Take your hands away. You don't touch them again.
 ! "Then somebody must," he says. "The frost comes in a month."
-Tansy (soft): He's right about the frost.
+Amabel (soft): He's right about the frost.
 Lin (angry): I know he's right!
 ! War's men have come to help her drive the old man out.
 [after]
-Tansy (soft): That one's leaning.
+Amabel (soft): That one's leaning.
 Lin (soft): Show me how. No. You show me, not him.
 ! "Water them after," says Wenna. "I water where my house stood."
 > Far off, very courteously, somebody is giving directions to the glade.
@@ -1101,7 +1101,7 @@ Lin (soft): Show me how. No. You show me, not him.
 ! "Stand aside," says the captain. "Nothing nests here. It's only ground."
 Lielle (angry): It is not only ground.
 ! "Then what is it?" asks the surveyor. "You told us mud."
-Tansy (soft): Please. Take your helmets off and come and look.
+Amabel (soft): Please. Take your helmets off and come and look.
 ! Too late. Gold, silver and beasts all charge the glade together.
 [after]
 Lin (soft): You stayed on your side.
@@ -1115,12 +1115,12 @@ Lin: No.
 ! "Somebody ought to pay," says War kindly. "You know who."
 Lin (angry): I know.
 ! "Then get up and do something with all that. It's too good to waste."
-Tansy (worried): Lin, he's drinking it in. Please.
+Amabel (worried): Lin, he's drinking it in. Please.
 ! War comes down on the glade himself, as tall as all their anger.
 [after]
 Lin (sad): I'm going to sit down now.
 ! "You can't," says War. "There's so much to be done." He waits.
-Tansy (soft): Then we'll sit too. Here. Lean on me.
+Amabel (soft): Then we'll sit too. Here. Lean on me.
 ! "Oh," says War, in quite a small voice. "Oh, that's very unfair."
 > One by one, all round the glade, people put things down.
 
@@ -1132,7 +1132,7 @@ Lielle: Lanterns. Somebody hasn't heard that it's over.
 Lin: Then they'll hear. Not one step on the glade, and not one nest.
 ! A last few axes have come by night for the oldest trees.
 [after]
-Tansy (soft): You saved his trees.
+Amabel (soft): You saved his trees.
 Lin: I saved their shade.
 Lin (soft): A week. I can walk a week.
 ! "He said he won't come next year," says the gardener. "I'm sorry."
@@ -1142,12 +1142,12 @@ Lin (soft): A week. I can walk a week.
 ## 81
 [before]
 ! "Hush," says Sella to nobody. "Yes, these are the living ones."
-Tansy (glad): Hello! Oh, you poor things, you're frozen.
+Amabel (glad): Hello! Oh, you poor things, you're frozen.
 Lin: They're holding your ankles.
 ! "They're the Unclaimed," says Eva, drawing both her swords.
 ! They cling to the living, for nobody has ever come to claim them.
 [after]
-Tansy (soft): They let go when I wished them good evening.
+Amabel (soft): They let go when I wished them good evening.
 ! "It's always been so," says Eva. "Mor says people forget to."
 Lin (soft): Your sister's very quiet.
 ! "She's thinking," says Eva proudly. "She's extremely good at it."
@@ -1171,7 +1171,7 @@ Lin (soft): It's a good one.
 [before]
 ! "Is this the queue?" asks the boy. "You can go before me."
 Lin (soft): No. Stay there. Stay just there.
-Tansy (worried): Lin, your hand is shaking. Do you know him?
+Amabel (worried): Lin, your hand is shaking. Do you know him?
 Lin: Behind me. All of you.
 ! The Unclaimed crowd the landing, and pull at all who stop to talk.
 [after]
@@ -1190,15 +1190,15 @@ Lin (soft): I learned.
 ! His last night has come up as Echoes, to keep him on this shore.
 [after]
 ! "That's how she stood," he says slowly. "In the door. Just so."
-Tansy (soft): Lin... go with him. We'll wait here.
+Amabel (soft): Lin... go with him. We'll wait here.
 Lin (sad): I don't know how to say it.
-Tansy (soft): You needn't say it all at once.
+Amabel (soft): You needn't say it all at once.
 > Side by side, the two of them start down the long planks.
 
 ## 85
 [before]
 Lielle (sly): If anybody asks, I've never seen these people.
-Tansy (glad): That one's sharing her supper! She's you!
+Amabel (glad): That one's sharing her supper! She's you!
 Lielle (angry): She is a fool, and he has two suppers already.
 ! "Don't shout," says Sella. "The pool thinks you want to hurt them."
 ! The Echoes rise from the water to strike whoever mocks the dead.
@@ -1213,7 +1213,7 @@ Lielle (sad): Well, somebody should have. Once.
 [before]
 ! "Come away," says Sella. "That one hurts to look at."
 Lielle (soft): No. I want to see whether he takes it.
-Tansy (surprised): Lin... is that his coat?
+Amabel (surprised): Lin... is that his coat?
 Lin (soft): Yes.
 ! The Echoes of the shuttered village come out to drive him off again.
 [after]
@@ -1226,7 +1226,7 @@ Lielle (soft): ...You did well. You silly, silly thing. You did.
 ## 87
 [before]
 ! "She's cold," says Eva. "I've given her everything. Look at her!"
-Tansy (soft): Let's all sit close, and nobody need ask anything.
+Amabel (soft): Let's all sit close, and nobody need ask anything.
 Lin: I'm going to ask.
 ! "I hoped that you would not," says Mor. "I hoped also that you would."
 ! The Unclaimed come thick as fog to a grief that nobody will soothe.
@@ -1239,7 +1239,7 @@ Lin (sad): Did you come for all of them?
 
 ## 88
 [before]
-Tansy (worried): Eva, please look at her. Only look.
+Amabel (worried): Eva, please look at her. Only look.
 ! "I can't," says Eva. "I keep seeing what she didn't do."
 Lielle (soft): Then look at what she did next. Every day since.
 Lin: Leave them be. I'll hold this side.
@@ -1254,15 +1254,15 @@ Lin (soft): Somebody should ask her that more often.
 ## 89
 [before]
 ! "Don't be cross," says Dream. "I've brought her things back."
-Tansy (worried): Lin! It isn't real. Lin, look at me.
+Amabel (worried): Lin! It isn't real. Lin, look at me.
 Lin (soft): The door sticks. You have to lift it.
 Lielle (angry): Oh no you don't. Walk on your own side of that.
 ! Dream sends the sleepers to hold off all who would wake her.
 [after]
-Tansy (sad): She's gone inside. She didn't even look round.
+Amabel (sad): She's gone inside. She didn't even look round.
 Lielle: Then we go in and be extremely rude.
 ! "She's tired," says Dream. "Aren't you her friends? Let her stay."
-Tansy (soft): I am her friend. That's why I'm knocking.
+Amabel (soft): I am her friend. That's why I'm knocking.
 > Inside, somebody pulls out a chair.
 
 ## 90
@@ -1274,7 +1274,7 @@ Lin (sad): I know you meant it kindly. Take them off now.
 ! Dream pulls the whole family round itself, and will not give her up.
 [after]
 Lin (soft): Lie down. You've carried it a long way.
-Tansy (soft): Are you all right? What did you keep?
+Amabel (soft): Are you all right? What did you keep?
 Lin (soft): How he laughed.
 ! "He has stopped walking," says Time. "He sits where he means to end it."
 > She bites off her thread. "I should not be slow, if I were you."
@@ -1284,14 +1284,14 @@ Lin (soft): How he laughed.
 [before]
 Lin (surprised): That's him. He's so... He walks as if it hurts.
 ! "It does," says Time. "That was the first year."
-Tansy (soft): They're shutting their doors on him. All of them.
+Amabel (soft): They're shutting their doors on him. All of them.
 Lin (angry): Open it. He saved you. Open the door!
 ! "They cannot hear you, child. Something else can."
 ! The Gloam crawl into the open net, to eat the years he walked.
 [after]
 Lin (sad): Did he never sit down? Not once, in all that?
 ! "Often," says Time. "He never once lay down."
-Tansy (sad): What did he want so badly, at that window?
+Amabel (sad): What did he want so badly, at that window?
 > Time draws up the next knot, and in it is a swept yard.
 
 ## 92
@@ -1304,14 +1304,14 @@ Lin (sad): ...He did that for me. Every night.
 [after]
 Lin (soft): I stopped. A finger short. I didn't even look.
 Lielle (soft): No. You didn't have to. He saw to that.
-Tansy (worried): Lielle, why do you sound frightened?
+Amabel (worried): Lielle, why do you sound frightened?
 > One knot is left, and Lin knows which morning is in it.
 
 ## 93
 [before]
 ! "I have one day left," says Teacher, and waits for her answer.
 Lin (sad): Don't say the fence. Ask him. Ask what he wants.
-Tansy (soft): She can't hear you, Lin.
+Amabel (soft): She can't hear you, Lin.
 Lin (sad): I wasted it. I had one day and I hammered nails.
 ! The grey that follows him has reached the gate, and wants that day.
 [after]
@@ -1323,14 +1323,14 @@ Lin (surprised): He goes back to it?
 ## 94
 [before]
 Lin (soft): This is the ford. I stood here a whole July.
-Tansy (glad): Did you fall in? Please say you fell in once.
+Amabel (glad): Did you fall in? Please say you fell in once.
 Lin (soft): Twice.
-Lin: Tansy. If I can't do what he wants...
-Tansy (soft): Then you'll do what you want. I'll be next to you.
+Lin: Amabel. If I can't do what he wants...
+Amabel (soft): Then you'll do what you want. I'll be next to you.
 ! The Gloam wait on both banks, to keep anybody else from reaching him.
 [after]
 Lin (soft): It pushed from the left.
-Tansy (surprised): You're crying.
+Amabel (surprised): You're crying.
 Lin (sad): He used to sit just there and ask me.
 > Above the trees rises a thin line of smoke. Somebody is making soup.
 
@@ -1352,7 +1352,7 @@ Lin (soft): You weren't there to tell me.
 ! "Strike," says Teacher. "You know the place. I gave it to you."
 Lin (sad): Was any of it for me? The soup? The blanket?
 ! "Do not ask me that. If I answer, you will never do it."
-Tansy (angry): Don't you dare! She put out a bowl for you!
+Amabel (angry): Don't you dare! She put out a bowl for you!
 ! "Then she will do one thing more. Come, or I will come to you."
 ! He fights as one who must lose, or take the whole world with him.
 [after]
@@ -1365,7 +1365,7 @@ Lin (angry): No. Not him and not everything. Neither.
 [before]
 ! "There is no third way," says Teacher. "I have walked every road."
 Lielle (sly): Alone, I expect.
-Tansy (worried): The sky's moving. Those are shapes. Five of them.
+Amabel (worried): The sky's moving. Those are shapes. Five of them.
 Lielle (soft): You two hold the yard. I haven't finished with him.
 ! What he carries sends out echoes of five gods to silence her.
 [after]
@@ -1377,7 +1377,7 @@ Lin (soft): She says that. Don't believe her.
 ## 98
 [before]
 ! "Holiness," says the captain in gold. "You said nothing of the climb."
-Tansy (glad): You came! Oh, you all came. Look, Lin, look!
+Amabel (glad): You came! Oh, you all came. Look, Lin, look!
 ! "We rested once when we should have watched," says Isveig. "Not now."
 ! "Clause one," says a courteous demon to Teacher. "You are late."
 Lin (soft): I signed it for him.
@@ -1397,7 +1397,7 @@ Lin (soft): Then hold still. I'm coming to get you.
 ! What He Carries breaks loose: five gods' dark, and nothing to hold it.
 [after]
 Lin (worried): I've got him. I can't lift him. It's too heavy.
-Tansy (soft): Not for you to lift. Look behind you.
+Amabel (soft): Not for you to lift. Look behind you.
 Lielle (soft): So many hands. How very untidy.
 > A whole mountainside steps forward with its hands held out.
 
@@ -1406,10 +1406,10 @@ Lielle (soft): So many hands. How very untidy.
 ! "You do not know what you are taking," says Teacher. "It hurts."
 ! "So we gathered," says the captain, and holds his hands steady.
 Lin (worried): You don't have to. None of you owes him this.
-Tansy (glad): Nobody's here because they owe. Well, hardly anybody.
+Amabel (glad): Nobody's here because they owe. Well, hardly anybody.
 ! What is left of the dark will not be shared, and fights to stay whole.
 [after]
-Tansy (soft): It's so cold. Has he had all of this, all the time?
+Amabel (soft): It's so cold. Has he had all of this, all the time?
 Lielle (sly): A very little for me. I'm sure nobody's counting.
 Lin (soft): Thank you, Lielle.
 Lielle (soft): ...Don't look at me. Look at him.
@@ -1425,7 +1425,7 @@ Lin (soft): There isn't enough of it left. Sleep. I'm here.
 ! The last strays of the dark come over the fence to find the sleeper.
 [after]
 Lin (soft): Quietly. All of you. He's gone to sleep.
-Tansy (soft): What's that you've got in your hand?
+Amabel (soft): What's that you've got in your hand?
 Lin (soft): A seed. He left it for me. I'm planting it by the fence.
 > The night is very long, and for once nobody in the yard minds.
 
@@ -1438,7 +1438,7 @@ Lin (worried): Wait. Behind the woodpile. Lielle!
 Lielle (glad): How silly. They seem to have taken a fancy to me.
 ! The last Gloam pass him by, and pass Lin, and all make for Lielle.
 [after]
-Tansy (glad): All gone. And look by the fence, something green!
+Amabel (glad): All gone. And look by the fence, something green!
 Lin: You stayed behind me. That isn't like you.
 Lielle (glad): I was tired. Go on, your teacher wants his breakfast.
 > Lin goes. Behind the woodpile, one hand under her ribs, Lielle smiles.

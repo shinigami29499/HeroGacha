@@ -52,7 +52,7 @@ The Council's soldiers wear gold, and nobody on earth is better drilled. Where t
 
 The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have often been at war with each other. Neither of them likes to say who began it.
 
-Tansy is chief healer to the Council of Orisande, and the youngest who ever sat among them. The others have learned to wait. She never has. When they told her that hope could be sent from here by messenger, she took her satchel, gathered a small company and the golden banner, and set out to carry it from village to village herself. Nobody there has ever managed to say no to her.
+Amabel is the high priestess of Orisande, and the youngest who ever sat in its Council. The others have learned to wait. She never has. When they told her that hope could be sent from here by messenger, she took her staff, gathered a small company and the golden banner, and set out to carry it from village to village herself. Nobody there has ever managed to say no to her.
 
 ### Lin's village
 
@@ -67,6 +67,18 @@ The spirit of the first flame found her there. It was the oldest fire of all, as
 But magic draws what is hungry for it. While she still lay senseless, the Gloam came up out of the ground, from the dark under the world. Her father stood in their way, and it was not enough. When she opened her eyes there was nobody left, and people in pale robes were lifting her up. They called themselves the cult of the holy goddess, and they meant to give her to the goddess on their altar.
 
 A man whom nobody knew saw it, and took her away from them. He looked at her for a long time, as though he knew her face. Nothing in that village has had its colour since.
+
+### The first dawn
+
+Its one line: The first morning of the world came back, and it came with open hands.
+
+Before the first day there was a first dawn. The world lay finished in the dark, and nobody had ever seen it, not even those who had made it. Then the light came up over the edge of the sea, and there it all was, every hill and every river, shining with dew. That dawn had a spirit, and the spirit loved what it saw so much that it could hardly bear to make room for the day.
+
+It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. Nothing under the world can keep it, for it gives itself away. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
+
+So it was born as a child, in a village of the land that is now Orisande. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Amabel. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry. When she was still small, the cult came for her village, and a woman with fire in her hands stood in its way, and took no life, and left.
+
+Amabel does not know who she is. She believes that the goddess has returned, for she has seen her. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith. She believes as one believes in somebody one has met.
 
 ### The satchel at the ford
 
