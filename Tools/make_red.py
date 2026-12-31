@@ -22,7 +22,7 @@ def L(x, y, z):
 def A(x, y, z):
     g, s = _ax(abs(x)), 1 if x > 0 else -1; a, b = small_arm(Vector((g, 0, 0))), small_arm(Vector((g, 1, 1))); return Vector((s * g, (y - a.y) / (b.y - a.y), (z - a.z) / (b.z - a.z)))
 JH, SH_, BIG = JOINT["J_Bip_C_Head"].copy(), stand("C_Head").copy(), SIZES["J_Bip_C_Head"] * HEADSIZE * SMALLER
-def H(x, d, z): return JH + (Vector((x, d + .028, z)) - SH_) / BIG
+def H(x, d, z): return JH + (Vector((x, d + .030, z)) - SH_) / BIG
 
 # the skull under the hair, lower and slimmer than the common one
 def low_crown(z): return z if z < 1.585 else 1.585 + (z - 1.585) * .60
@@ -37,7 +37,7 @@ for one in (face, body):
             if p.z > 1.585 and abs(p.x) < .3: v.co = back @ Vector((p.x, p.y, low_crown(p.z)))
 
 # ---------------------------------------------------------------- trunk: height, front, back (depth on the sheet), half width
-TRUNK = [(.700, -.110, .076, .124), (.74, -.113, .080, .128), (.80, -.116, .086, .131), (.84, -.119, .082, .129), (.88, -.120, .072, .123), (.92, -.121, .060, .113), (.95, -.121, .051, .103), (.975, -.120, .046, .094), (1.00, -.120, .045, .088), (1.03, -.122, .045, .090),
+TRUNK = [(.700, -.110, .076, .124), (.74, -.113, .080, .128), (.80, -.116, .086, .131), (.84, -.119, .082, .129), (.88, -.120, .072, .123), (.92, -.121, .058, .109), (.95, -.121, .050, .099), (.975, -.120, .046, .094), (1.00, -.120, .045, .088), (1.03, -.122, .045, .090),
          (1.056, -.126, .047, .097), (1.076, -.141, .051, .107), (1.10, -.155, .055, .115), (1.125, -.157, .060, .118), (1.15, -.146, .065, .115), (1.174, -.121, .066, .110), (1.198, -.097, .064, .106), (1.222, -.078, .058, .100), (1.247, -.062, .049, .086), (1.262, -.053, .041, .066), (1.276, -.047, .033, .046)]
 Z = [r[0] for r in TRUNK]; ROUNDED = .86; OFFY = .024      # OFFY: the middle of the sheet's side view lies this far in front of ours
 def trunk_at(z): return (float(np.interp(z, Z, [r[k] for r in TRUNK])) for k in (1, 2, 3))
@@ -56,18 +56,18 @@ def coat(s, w, z, off=0):
     W = _c(z, (.46, .583, .61, .688, .761, .833, .909, .945), (.255, .243, .236, .210, .185, .160, .134, .122)); xf = _c(z, (.47, .909, .945), (.157, .074, .068)); xb = _c(z, (.47, .909, .945), (.149, .074, .068))
     F = _c(z, (.46, .70, .909, .945), (.085, .105, .122, .124)); B_ = _c(z, (.46, .552, .58, .66, .712, .761, .809, .858, .906, .945), (.170, .168, .164, .142, .127, .115, .106, .093, .076, .064))
     a0, a1 = math.asin(xf / W), math.pi - math.asin(xb / W); a = a0 + (a1 - a0) * w; deep = max(0, min(1, (COATTOP - z) / .42)); wave_ = off + .0075 * min(1, deep * 1.5) * math.cos(3.5 * math.tau * w + .4)
-    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .045 * max(0, (w - .75) / .25) ** 2 * step(.70, .50, z)          # the back edge turns in to the leg, as the side views show
+    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .020 * max(0, (w - .75) / .25) ** 2 * step(.70, .50, z)          # the back edge turns in to the leg, as the side views show
     if z > .69:                                          # never inside the hips
-        f, b, w_ = trunk_at(z); mid, d, o = (f + b) / 2, (b - f) / 2, .0095 + off; h = (abs(x) / (w_ + o)) ** (2 / ROUNDED) + (abs(y - mid) / (d + o)) ** (2 / ROUNDED)
+        f, b, w_ = trunk_at(z); mid, d, o = (f + b) / 2, (b - f) / 2, .0095 - .0050 * step(.900, .925, z) + off; h = (abs(x) / (w_ + o)) ** (2 / ROUNDED) + (abs(y - mid) / (d + o)) ** (2 / ROUNDED)
         if 0 < h < 1: k = h ** (-ROUNDED / 2); x, y = x * k, mid + (y - mid) * k
     return T(s * x, y + OFFY, z)
-hem_front = lambda w: float(np.interp(w, (0, .12, .40, .72), (.505, .545, .600, .636))); hem_back = lambda w: float(np.interp(w, (.46, .74, .90, 1), (.530, .560, .520, .473)))
-chain_low = lambda w: float(np.interp(w, (0, .25, .5, .75, 1), (.505, .570, .536, .558, .473)))
+hem_front = lambda w: float(np.interp(w, (0, .20, .45, .66), (.487, .533, .584, .618))); hem_back = lambda w: float(np.interp(w, (.46, .60, .80, 1), (.566, .574, .528, .473)))
+chain_low = lambda w: float(np.interp(w, (0, .25, .5, .75, 1), (.487, .543, .575, .540, .473)))
 WS = np.linspace(.02, .98, SIDECHAINS)
 def chain_no(s, i): return i if s > 0 else 2 * SIDECHAINS - 1 - i          # from the front edge at her left round the back to the front edge at her right
 # an ornament with a tassel on both front pieces and on the back piece at her left. It hangs from the cloth it lies on.
 CHARMS = {}
-for i, (s, w, c) in enumerate(((1, .20, 1), (-1, .20, 1), (1, .84, 3))): CHARMS[f"Ribbon_charm_{i}"] = (f"Cloth_Skirt_{chain_no(s, c)}_0", s, w, [coat(s, w + d, z, .012) for d, z in ((0, .904), (.004, .858), (.008, .815), (.012, .772))])
+for i, (s, w, c) in enumerate(((1, .125, 1), (-1, .125, 1), (1, .86, 3))): CHARMS[f"Ribbon_charm_{i}"] = (f"Cloth_Skirt_{chain_no(s, c)}_0", s, w, [coat(s, w + d, z, .012) for d, z in ((0, .904), (.004, .858), (.008, .815), (.012, .772))])
 
 # ---------------------------------------------------------------- hair: names, pieces, points, half width, colour. Each hangs on bones of its own, so it swings (Assets/Game/Sway.cs)
 SPOT, LENGTH = {}, {}                                   # hero_dress.py asks for them; she has no painted fields
@@ -82,26 +82,26 @@ LOOSE = [("Hair_lock_front0", 4, [PART, (-.002, -.110, 1.499), (-.013, -.131, 1.
          ("Hair_lock_front7", 5, [PART, (.042, -.092, 1.505), (.071, -.094, 1.464), (.085, -.081, 1.420), (.091, -.068, 1.370), (.088, -.062, 1.325)], .0200, "hair")]
 for s, k in ((1, "L"), (-1, "R")):
     d = 0 if s > 0 else .008                             # no two sides alike
-    LOOSE += [(f"Hair_lock_long{k}", 7, [(s * .080, -.056, 1.462), (s * .090, -.048, 1.410), (s * .091, -.043, 1.360), (s * .088, -.040, 1.315), (s * .078, -.042, 1.280), (s * .060, -.050, 1.252 + d)], .0185, "hair"),
-              (f"Hair_lock_under{k}", 6, [(s * .090, -.036, 1.455), (s * .099, -.031, 1.400), (s * .100, -.028, 1.350), (s * .097, -.027, 1.305), (s * .083, -.034, 1.270 - d)], .0125, "hair"),
+    LOOSE += [(f"Hair_lock_long{k}", 8, [(.012, -.066, 1.5265), (s * .050, -.060, 1.5130), (s * .081, -.054, 1.468), (s * .090, -.048, 1.410), (s * .091, -.043, 1.360), (s * .088, -.040, 1.315), (s * .078, -.042, 1.280), (s * .060, -.050, 1.252 + d)], .0185, "hair"),
+              (f"Hair_lock_under{k}", 7, [(.010, -.054, 1.5300), (s * .052, -.044, 1.5180), (s * .088, -.038, 1.472), (s * .099, -.031, 1.400), (s * .100, -.028, 1.350), (s * .097, -.027, 1.305), (s * .083, -.034, 1.270 - d)], .0125, "hair"),
               (f"Hair_lock_flick{k}", 4, [(s * .080, -.074, 1.425), (s * .083, -.072, 1.392), (s * .080, -.070, 1.366), (s * .071, -.070, 1.344)], .0075, "hair"),
               (f"Hair_lock_side{k}", 5, [(s * .087, -.022, 1.420), (s * .088, -.020, 1.365), (s * .082, -.018, 1.315), (s * .072, -.022, 1.272)], .0085, "deep"),
-              (f"Hair_lock_fly{k}", 4, [(s * .052, .080, 1.440), (s * .064, .104, 1.402), (s * .062, .117, 1.358), (s * .046, .104, 1.318)], .0045, "mid")]
+              (f"Hair_lock_fly{k}", 4, [(s * .052, .078, 1.446), (s * .066, .108, 1.402), (s * .064, .126, 1.358), (s * .046, .108, 1.316)], .0045, "mid")]
 LOOSE += [("Hair_lock_bun0", 4, [(-.030, .050, 1.520), (-.050, .034, 1.533), (-.054, .026, 1.551), (-.042, .040, 1.570)], .0050, "hair"),
-          ("Hair_lock_bun1", 3, [(-.006, .096, 1.482), (-.008, .110, 1.465), (-.012, .124, 1.468)], .0050, "hair")]
+          ("Hair_lock_bun1", 3, [(-.006, .080, 1.478), (-.008, .106, 1.464), (-.012, .124, 1.468)], .0050, "hair")]
 # the hair under the crown braid, combed to the neck where the long braid begins: held at the head, it gives only a little
 for s, k in ((1, "L"), (-1, "R")):
-    LOOSE += [(f"Hair_lock_nape{k}0", 3, [(s * .082, .026, 1.428), (s * .087, .035, 1.388), (s * .077, .050, 1.346), (s * .046, .080, 1.318), (s * .012, .096, 1.300)], .0175, "hair"),
-              (f"Hair_lock_nape{k}1", 3, [(s * .076, .038, 1.446), (s * .085, .054, 1.396), (s * .075, .072, 1.350), (s * .042, .094, 1.322), (s * .011, .101, 1.300)], .0200, "mid"),
-              (f"Hair_lock_nape{k}2", 3, [(s * .056, .062, 1.460), (s * .067, .080, 1.402), (s * .058, .094, 1.354), (s * .032, .105, 1.325), (s * .008, .106, 1.300)], .0200, "hair"),
-              (f"Hair_lock_nape{k}3", 3, [(s * .028, .076, 1.470), (s * .036, .094, 1.408), (s * .031, .104, 1.358), (s * .016, .110, 1.325), (s * .002, .108, 1.300)], .0180, "mid")]
+    LOOSE += [(f"Hair_lock_nape{k}0", 3, [(s * .080, .016, 1.440), (s * .086, .025, 1.390), (s * .077, .042, 1.346), (s * .046, .080, 1.318), (s * .012, .096, 1.300)], .0175, "hair"),
+              (f"Hair_lock_nape{k}1", 3, [(s * .074, .038, 1.458), (s * .085, .054, 1.396), (s * .075, .072, 1.350), (s * .042, .094, 1.322), (s * .011, .101, 1.300)], .0200, "mid"),
+              (f"Hair_lock_nape{k}2", 3, [(s * .054, .060, 1.474), (s * .067, .080, 1.402), (s * .058, .094, 1.354), (s * .032, .105, 1.325), (s * .008, .106, 1.300)], .0200, "hair"),
+              (f"Hair_lock_nape{k}3", 3, [(s * .027, .074, 1.484), (s * .036, .094, 1.408), (s * .031, .104, 1.358), (s * .016, .110, 1.325), (s * .002, .108, 1.300)], .0180, "mid")]
 LOOSE = [(n, i, [H(*q) for q in p], w / BIG, c) for n, i, p, w, c in LOOSE]
 CHAINS = {name: [tuple(q) for q in eased(p)[np.linspace(0, 13, pieces + 1).round().astype(int)]] for name, pieces, p, _, _ in LOOSE}
 
 # the long braid: height, depth. It keeps its own size (Hair_tail), so it has its own way into the grown body
 TAILZ = (1.312, 1.280, 1.247, 1.222, 1.198, 1.174, 1.149, 1.125, 1.100, 1.076, 1.052, 1.028, 1.004, .979, .955, .931, .905, .880, .850, .810); TAILD = (.096, .100, .104, .110, .120, .129, .137, .1445, .1515, .1555, .158, .160, .1565, .153, .148, .1435, .140, .143, .146, .152)
-JT, ST = H(0, TAILD[0], TAILZ[0]), Vector((0, TAILD[0] + .028, TAILZ[0]))
-def B(x, d, z): return JT + (Vector((x, d + .028, z)) - ST) / SIZES["Hair_tail_0"]
+JT, ST = H(0, TAILD[0] + .004, TAILZ[0]), Vector((0, TAILD[0] + .034, TAILZ[0]))
+def B(x, d, z): return JT + (Vector((x, d + .034, z)) - ST) / SIZES["Hair_tail_0"]
 def tail_at(z): return float(np.interp(-z, [-q for q in TAILZ], TAILD))
 BRAID = [B(0, tail_at(z), z) for z in np.linspace(1.312, .815, 17)]          # sixteen pieces, as Sway.cs counts them
 
@@ -150,8 +150,10 @@ def flat_lids(keep=.55, low=.86):
 def last_size():
     """The head in the size of the sheet, after every change of the face, which all count on HEADSIZE."""
     global chin_back
-    old, chin_back = chin_back, lambda: None; smaller_head(SMALLER); chin_back = old
-LAST = lambda: (card_face(), flat_lids(), ears_back(), close_needles(), last_size())                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)
+    old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, (0, -.100, 0)); chin_back = old          # and 12 mm further to the front, where the sheet has it over the trunk
+# the face of the new card (1 January 2027): taller eyes than on the card before, thin brows, a chin a little narrower
+JAW_LINE = (JAW_LINE[0], (.0105, .0172, .0256, .0436, .0590, .0685, .0758, .0838, .0890, .0950, .0970))
+LAST = lambda: (card_face(open_=.82, wide=.97, iris_=.84, brow=.0062, thick=.80, tilt=.13), flat_lids(.78, .94), ears_back(), close_needles(), last_size())                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)
 # eyes: first the red-brown of the sheet, then our own yellow ones (Tools/paint_eyes.py Assets/Design red)
 save(lambda g: np.clip(np.where(g < .55, np.array([.62, .16, .13]) * g / .55 + .03, np.array([.62, .16, .13]) + (g - .55) / .45 * np.array([.36, .45, .36])), 0, 1))
 own_face()
