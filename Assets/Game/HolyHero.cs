@@ -5,13 +5,11 @@ using UnityEngine;
 public partial class Hero
 {
     Celeste holy; bool Healer => job == Job.Healer; Celeste Rules => holy ??= new Celeste();
-    float haven, unhurt, blest, veil, veiled, beat_, tended, sip_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; tended, sip_: the same two for Third Remedy; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
+    float haven, unhurt, blest, veil, veiled, beat_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
     /// <summary>Behind the petals of Sanctuary: takes less damage, and no blow pushes this one back or throws it down.</summary>
     public bool Sheltered => haven > 0 && Alive; protected override bool Unmoved => Sheltered || base.Unmoved;
     /// <summary>The white light of Return to Light is on this one.</summary>
     public bool Hallowed => blest > 0 && Alive;
-    /// <summary>Third Remedy still heals this one.</summary>
-    public bool Tended => tended > 0 && Alive;
     /// <summary>The barrier of Return to Light: how much damage it still takes, how much it took when it was new, the seconds it still stands, and the part that is left (0..1).</summary>
     public float LightBarrier => Alive && veiled > 0 ? veil : 0; public float LightBarrierFull => Celeste.LightBarrier * maxHealth; public float LightBarrierLeft => LightBarrier > 0 ? veiled : 0; public float LightShare => LightBarrier / LightBarrierFull;
     /// <summary>For the checks: how often each of her skills was used, and what it did.</summary>
@@ -26,16 +24,15 @@ public partial class Hero
     /// <summary>Every picture, for every hero, before anything else.</summary>
     void Hallow(float dt)
     {
-        Twins_(); Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = veil = veiled = tended = 0; fled = -1; return; } Flee_(dt);
+        Twins_(); Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = veil = veiled = 0; fled = -1; return; } Flee_(dt);
         if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat * Kit.Of(Job.Healer).healing); }
-        if (tended > 0) { tended -= dt; if ((sip_ -= dt) <= 0) { sip_ += Celeste.Beat; Heal(maxHealth * Celeste.Third * Celeste.Beat * Kit.Of(Job.Healer).healing); } }
         if (!Healer) return; unused = Wait <= 0 && Foe.Left > 0 && Arena.Fighting ? unused + dt : 0; Shelter_(); touched -= dt;
     }
 
     /// <summary>A blow, a shot or lightning comes (then by is the hero itself). A blow by hand at her calls Sanctuary up at once, if it is ready, so that it covers her already. The petals on that side give way and shine, but they stop nothing.</summary>
     public bool Warded(Fighter by)
     {
-        if (!Sheltered && !Plain && !Waits && Healer && by is Foe { Far: false } && Calling && Arena.Fighting) Cover(Celeste.Why.Struck);
+        if (!Sheltered && !Plain && !Waits && Healer && by is Foe { Far: false } && Calling && Arena.Fighting) Cover(Celeste.Why.Struck, Celeste.Endangered(this));
         if (Sheltered) Holy.Met(this, by.transform.position); return false;
     }
 
@@ -109,11 +106,8 @@ public partial class Hero
     void Gleam()
     {
         Rules.Attack(); Thirds++; Holy.Glint(this, Holy.Head(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand)));          // a light on the head of her staff: it is she who calls it
-        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); ((Hero)f).Tend(); Holy.Bless(f, Celeste.ThirdTime); } });
+        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); var h = (Hero)f; h.Heal(f.maxHealth * Celeste.Third * Kit.healing); h.Shell(h.maxHealth * Celeste.ThirdShell, Celeste.ThirdShellTime); Holy.Barrier(h, Celeste.ThirdShellTime, false, true); } });
     }
-
-    /// <summary>Health each second for a while. While it still runs only the time begins again, so the next bit is not put off.</summary>
-    void Tend() { if (tended <= 0) sip_ = Celeste.Beat; tended = Celeste.ThirdTime + .01f; }
 
     // ---------------------------------------------------------------- Sanctuary
 
@@ -126,13 +120,13 @@ public partial class Hero
 
     void Shelter_()
     {
-        if (!Calling) return; if (touched > 0) { Cover(Celeste.Why.Asked); return; }
-        if (!Plain && !Waits && Foe.Left > 0 && Arena.Fighting && Celeste.Shelter(this, unused, out _) is not Celeste.Why.None and var why) Cover(why);
+        if (!Calling) return; if (touched > 0) { Cover(Celeste.Why.Asked, Celeste.Endangered(this)); return; }
+        if (!Plain && !Waits && Foe.Left > 0 && Arena.Fighting && Celeste.Shelter(this, unused, out var ally) is not Celeste.Why.None and var why) Cover(why, ally);
     }
-    void Cover(Celeste.Why why)
+    void Cover(Celeste.Why why, Hero ally)
     {
-        Wait = Kit.rest; unused = touched = 0; Havens++; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); foreach (var h in Team) if (Celeste.Covers(this, h)) Guard(h, this); Celeste.Repel(this, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
-        static void Guard(Hero h, Hero by) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; h.Grant(Source.Sanctuary, by, Trait.Defense, Celeste.SanctuaryStacks, Celeste.SanctuaryTime); Holy.Sanctuary(h, Celeste.SanctuaryTime); }
+        Wait = Kit.rest; unused = touched = 0; Havens++; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); Guard(this, this); if (ally) Guard(ally, this); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
+        static void Guard(Hero h, Hero by) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; h.Grant(Source.Sanctuary, by, Trait.Defense, Celeste.SanctuaryStacks, Celeste.SanctuaryTime); Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
     }
 
     // ---------------------------------------------------------------- Return to Light
@@ -153,7 +147,7 @@ public partial class Hero
     /// <summary>Only for checks: both lines of the vow are ready again.</summary>
     public void Renew() { holy = null; fled = -1; }
     /// <summary>Only for checks: casts one of her skills now, whatever the rules for using it say.</summary>
-    public void Pray(bool ultimate) { if (ultimate) StartCoroutine(Beckon()); else Cover(Celeste.Why.None); }
+    public void Pray(bool ultimate) { if (ultimate) StartCoroutine(Beckon()); else Cover(Celeste.Why.None, Celeste.Endangered(this)); }
     /// <summary>Only for checks: Sanctuary is ready, and has been for so many seconds.</summary>
     public void Refresh(float since = 0) { Wait = 0; unused = since; touched = 0; }
 }

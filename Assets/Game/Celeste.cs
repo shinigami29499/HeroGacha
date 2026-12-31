@@ -4,8 +4,10 @@ using UnityEngine;
 /// Source: Design/celeste/CELESTE.md. Numbers without a word of the owner are ours and wait for a test in play. Every heal of hers (Third, Grace, BlessMend, Kit.mend) is multiplied with the healing of her class (Stats); the revival and the barrier are no heals.</summary>
 public class Celeste
 {
-    /// <summary>Third Remedy: with every third attack one ally wins this part of the own full health each second, for so many seconds (owner, 1 January 2027: "focus on life per sec regeneration"; the numbers are ours, together about what the heal at once and its barrier gave before). A new one starts the time again and adds nothing.</summary>
-    public const float Third = .03f, ThirdTime = 5;
+    /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>
+    public const float Third = .08f;
+    /// <summary>The same attack covers whom it heals: a barrier of this part of their full health, seconds.</summary>
+    public const float ThirdShell = .06f, ThirdShellTime = 4;
     /// <summary>Whatever of hers defends by itself knocks the enemies around away (owner, 27 December 2026): metres a second at the start, about 1.7 m on the floor.</summary>
     public const float Away = 12;
     /// <summary>Return to Light: seconds she calls before the light comes, one second longer than the other ultimates that are called (owner, 27 December 2026).</summary>
@@ -13,9 +15,9 @@ public class Celeste
     /// <summary>Sanctuary: waiting time, how long it protects (owner), how far enemies are thrown from when it rises, how wide the ring on the floor is (metres), how fast, how long they are stunned (owner: every stun 1.5 s).
     /// The size of Lin's dome (owner, 28 December 2026: "put it same size with lin dom"): the ring as hers, the reach as the blast of her dome. An enemy who strikes stands about 1.1 m away, so a push only as wide as the ring would reach nobody.</summary>
     public const float SanctuaryRest = 10, SanctuaryTime = 5, SanctuaryWide = Sizes.Small, SanctuaryTouch = .87f, SanctuaryPush = Away, SanctuaryStun = Defence.Held;
-    /// <summary>Herb Screen: stacks of defense for every ally in SanctuaryReach (owner, 1 January 2027: "damage reduction buff"; before, two were covered with five stacks each, now the whole team with three). Blows land, but push nobody back and throw nobody down. Burn and bleed are not blows and keep their full strength.</summary>
-    public const int SanctuaryStacks = 3;
-    /// <summary>When she uses it by herself (owner): an ally below this share of the health; ready but unused for so many seconds; at once when an enemy is at her by hand. Reach: so far away the allies may stand whom it protects besides her (metres). Near: an enemy so close is a danger (metres).</summary>
+    /// <summary>Whom the petals cover: stacks of defense. Blows land, but push nobody back and throw nobody down (owner, 27 December 2026: "50% less"). Burn and bleed are not blows and keep their full strength.</summary>
+    public const int SanctuaryStacks = 5;
+    /// <summary>When she uses it by herself (owner): an ally below this share of the health; ready but unused for so many seconds; at once when an enemy is at her by hand. Reach: so far away the ally may stand whom it protects besides her (metres). Near: an enemy so close is a danger (metres).</summary>
     public const float SanctuaryHurt = .8f, SanctuaryIdle = 2, SanctuaryReach = 8, SanctuaryNear = Sizes.Medium;
     /// <summary>Why Sanctuary was used. Asked: the player touched it.</summary>
     public enum Why { None, Hurt, Idle, Struck, Asked }
@@ -55,8 +57,6 @@ public class Celeste
     /// <summary>Seconds until a line (1 or 2) holds again, for the screen.</summary>
     public float Wait(int line, float now) => Mathf.Max(0, ready[line - 1] - now);
 
-    /// <summary>Herb Screen covers this one: herself and every living ally in reach.</summary>
-    public static bool Covers(Hero self, Hero h) => h && h.Alive && (h == self || Way(self, h).sqrMagnitude < SanctuaryReach * SanctuaryReach);
     /// <summary>Whom Third Light heals: the ally with the least health for its size; herself only if nobody else is hurt or left.</summary>
     public static Hero Weakest(Hero self)
     {
@@ -133,8 +133,8 @@ public class Celeste
     /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer. The marks in brackets and the numbers (@) are explained in Glossary; how to write stands in Design/WORDS.md.</summary>
     public static readonly (string name, string tag, string text)[] Texts =
     {
-        ("Third Remedy", "Attack", "[on:In place of every third attack:] [heal:heal] the ally with the [weak:lowest health] for [n:@third% health/sec] for [n:@thirdtime s].\n[dim:She picks herself only when nobody else is hurt.]"),
-        ("Herb Screen", "Skill", "[cleanse:Cleanse] herself and every ally within [n:@shelterreach m], and cover them for [n:@shelter s].\n[on:While covered:] [n:+@shelterguard] [defup:defense stacks]. [immune:Immune] to [push:push back] and [down:knockdown].\n[on:At once, around herself:] [push:push back], [down:knock down] and [stun:stun] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
+        ("Third Remedy", "Attack", "[on:In place of every third attack:] [heal:heal] the ally with the [weak:lowest health] by [n:@third%].\nThat ally also gets a [barrier:barrier] of [n:@thirdshell%] of their full health for [n:@thirdshelltime s].\n[dim:She picks herself only when nobody else is hurt.]"),
+        ("Herb Screen", "Skill", "Cover herself and the ally in most danger for [n:@shelter s].\n[on:While covered:] [n:+@shelterguard] [defup:defense stacks]. [immune:Immune] to [push:push back] and [down:knockdown].\n[on:At once:] [cleanse:cleanse] both, then [push:push back], [down:knock down] and [stun:stun] [near m=@shelterwide:nearby enemies] for [n:@shelterstun s]. They lose their target.\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
         ("Last Draught", "Passive", "[on:At @vowfirst% and @vowsecond% health:] the hit stops there. [cleanse:cleanse] herself and become [safe:invulnerable] for [n:@vowsafe s].\n[push:Push back], [down:knock down] and [stun:stun] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[on:Then:] move to safety and [push:push back] [near m=@vowwide:nearby enemies] @vowpulses times.\n[dim:Each works once every @vowrest s.]"),
         ("Wake-Up Draught", "Ultimate", "[on:If an ally is down:] [revive:revive] one with [n:@back%] health.\n[on:Otherwise:] [cleanse:cleanse] the ally with the [weak:lowest health], [heal:heal] [n:@graceleast%], rising to [n:@gracemost%] the lower the health below [n:@gracefrom%].\n[on:After that:] a [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s], and [heal:heal] [n:@lightmend% health/sec] for [n:@light s]."),
         ("Bitter Leaf", "Healer passive", "[heal:Heal] herself for [n:@mend% health/sec].\n[on:On hit:] [n:-@weakencut] [atkdown:attack stacks] on the enemy for [n:@weakentime s]."),
