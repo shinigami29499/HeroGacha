@@ -88,6 +88,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 4. Suyin: `suyin-owner-2027-01-01/`. Card and model, sword and scabbard.
 5. Celestia, added again: `celestia-owner-2027-01-01/`. Gold kingdom high priestess; card and model.
 
+**Wrapped up after 1.50** (1 January): leads 151 and 152 archived (their folders kept in `D:/AnimeArt/HeroGacha/work/retired-leads/`), clean-up run. Nothing is running. Next release: the list above, "1.50 is out"; the story branch also holds Suyin's new text and the Story lead's log on Celestia and Tansy.
+
 **Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 31 December 17:15 ("continue"). The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
 
 **Next, in order:**
