@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>The fire. Its flames live (owner, 28 December 2026: "i want sth more of a burning"): each is one square that Resources/Blaze.shader fills with moving noise, so no picture repeats and no flame has a drawn outline. The same mesh holds balls of fire with their trails, cords, their light, embers and round puffs of smoke, which lie under all fire ("fire spell should have some form of smoke"): one draw.
-/// Only the curling puffs of a burst are drawn sprites (Resources/Drawn.png, Tools/fire_atlas.py, cut out by Resources/Cels.shader). Looks only.
+/// The puffs of a burst are the same balls: all of the fire is made by Unity, no picture is loaded. Looks only.
 /// Flames live nowhere: whoever wants one asks again in every picture. Smoke rises and lives by itself, by the clock of the game, so a paused picture stands still.</summary>
 [DefaultExecutionOrder(600)]
 public class Pyre : MonoBehaviour
@@ -10,42 +10,30 @@ public class Pyre : MonoBehaviour
     struct Puff { public Vector3 at, rise; public float size, life, age, push, own; }
     struct Ball { public Vector3 at, way; public float size, life, age, own; }          // a curling puff of fire that flies out of a burst
     const int OfFlame = 0, OfStrip = 1, OfGlow = 2, OfSmoke = 3, OfEmber = 4, OfBall = 5, OfTail = 6, OfBurnt = 7;          // the kinds of Blaze.shader
-    static readonly List<Vector3> v = new(), fv = new(); static readonly List<Vector2> uv = new(), deep = new(), fuv = new(); static readonly List<Vector4> fone = new(), ftwo = new(); static readonly List<int> tri = new(), ftri = new(), under = new();          // under: smoke, drawn before all fire so that it never lies over it
-    static readonly List<Puff> puffs = new(48); static readonly List<Ball> balls = new(48); static Pyre one; Mesh mesh, live; Material skin, fire;
+    static readonly List<Vector3> fv = new(); static readonly List<Vector2> fuv = new(); static readonly List<Vector4> fone = new(), ftwo = new(); static readonly List<int> ftri = new(), under = new();          // under: smoke, drawn before all fire so that it never lies over it
+    static readonly List<Puff> puffs = new(48); static readonly List<Ball> balls = new(48); static Pyre one; Mesh live; Material fire;
     const int Most = 56, MostFlames = 2000;          // puffs at once; squares of fire at once
 
     /// <summary>For the checks: puffs of smoke in the air.</summary>
     public static int Smoking => puffs.Count;
 
-    /// <summary>Begins with the first call. False: the sprites or a shader are missing, nothing can be drawn.</summary>
-    public static bool Wake() { if (!one) one = new GameObject("Pyre").AddComponent<Pyre>(); return one.skin && one.fire; }
+    /// <summary>Begins with the first call. False: the shader is missing, nothing can be drawn.</summary>
+    public static bool Wake() { if (!one) one = new GameObject("Pyre").AddComponent<Pyre>(); return one.fire; }
 
     void Awake()
     {
-        Clear(); puffs.Clear(); balls.Clear(); mesh = new Mesh { name = "Drawn fire" }; mesh.MarkDynamic(); live = new Mesh { name = "Live fire" }; live.MarkDynamic();
-        var sprites = Resources.Load<Texture2D>("Drawn"); var cut = Resources.Load<Shader>("Cels"); var burn = Resources.Load<Shader>("Blaze");
-        if (!sprites || !cut || !cut.isSupported || !burn || !burn.isSupported) { Debug.LogWarning("The fire is missing (Drawn.png, Cels.shader or Blaze.shader)"); return; }
-        skin = new Material(cut); skin.SetTexture("_Tex", sprites); fire = new Material(burn);
+        Clear(); puffs.Clear(); balls.Clear(); live = new Mesh { name = "Live fire" }; live.MarkDynamic();
+        var burn = Resources.Load<Shader>("Blaze");
+        if (!burn || !burn.isSupported) { Debug.LogWarning("The fire is missing (Blaze.shader)"); return; }
+        fire = new Material(burn);
     }
-    void OnDestroy() { Destroy(mesh); Destroy(live); if (skin) Destroy(skin); if (fire) Destroy(fire); if (one == this) { one = null; puffs.Clear(); balls.Clear(); } }
-    static void Clear() { v.Clear(); uv.Clear(); deep.Clear(); tri.Clear(); fv.Clear(); fuv.Clear(); fone.Clear(); ftwo.Clear(); ftri.Clear(); under.Clear(); }
+    void OnDestroy() { Destroy(live); if (fire) Destroy(fire); if (one == this) { one = null; puffs.Clear(); balls.Clear(); } }
+    static void Clear() { fv.Clear(); fuv.Clear(); fone.Clear(); ftwo.Clear(); ftri.Clear(); under.Clear(); }
 
     static Vector3 Right => FollowCam.View * Vector3.right;
     static Vector3 Up => FollowCam.View * Vector3.up;
 
     static void Quad(List<int> into, int first) { into.Add(first); into.Add(first + 1); into.Add(first + 2); into.Add(first); into.Add(first + 2); into.Add(first + 3); }
-
-    static void Corners(List<Vector2> into, int col, int row) { float u = col * .25f, w = 1 - (row + 1) * .25f; into.Add(new Vector2(u, w)); into.Add(new Vector2(u, w + .25f)); into.Add(new Vector2(u + .25f, w + .25f)); into.Add(new Vector2(u + .25f, w)); }
-
-    /// <summary>A whole cell that faces the camera. at: where its pivot comes to stand; pivot: the point of the cell, 0..1 from its lower left; angle: degrees, to the left is positive; push: metres behind (+) or in front (-) for the depth alone.</summary>
-    public static void Stamp(int col, int row, Vector3 at, float wide, float high, Vector2 pivot, float angle = 0, bool mirror = false, float push = 0)
-    {
-        if (!Wake() || v.Count > MostFlames * 4 || wide <= .001f || high <= .001f) return;
-        float a = angle * Mathf.Deg2Rad, s = Mathf.Sin(a), c = Mathf.Cos(a); var x = Right * c + Up * s; var y = Up * c - Right * s; if (mirror) x = -x;
-        int first = v.Count; float left = -pivot.x * wide, right = left + wide, low = -pivot.y * high, top = low + high;
-        v.Add(at + x * left + y * low); v.Add(at + x * left + y * top); v.Add(at + x * right + y * top); v.Add(at + x * right + y * low);
-        Corners(uv, col, row); var d = new Vector2(push, 0); deep.Add(d); deep.Add(d); deep.Add(d); deep.Add(d); Quad(tri, first);
-    }
 
     static bool Room => Wake() && fv.Count < MostFlames * 4;
 
@@ -215,7 +203,7 @@ public class Pyre : MonoBehaviour
             if (u >= 1) { balls.RemoveAt(i); if (i % 3 == 0) Smoke(b.at, Vector3.up * .45f, b.size * 1.7f, Random.Range(.7f, 1.1f), .15f); continue; }          // every third leaves smoke: many small puffs look like stones
             balls[i] = b;
             float size = b.size * (.5f + .5f * (1 - (1 - u) * (1 - u) * (1 - u))) * (1 - .55f * Mathf.InverseLerp(.6f, 1, u));
-            Stamp(2, 3, b.at, size, size, new Vector2(.5f, .5f), b.own + u * (b.own > 180 ? 70 : -70), b.own > 180);
+            Orb(b.at, size * .44f, -b.way / (b.size * 5), b.own, 0, Mathf.Min(1, (1 - u) * 3));
         }
         foreach (var p in puffs)
         {
@@ -227,7 +215,6 @@ public class Pyre : MonoBehaviour
     void LateUpdate()
     {
         Step(Time.deltaTime);
-        if (skin && tri.Count > 0) { mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, deep); mesh.SetTriangles(tri, 0); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(mesh, Matrix4x4.identity, skin, 0, null, 0, null, false, false); }
         if (fire && fv.Count > 0) { under.AddRange(ftri); live.Clear(); live.SetVertices(fv); live.SetUVs(0, fuv); live.SetUVs(1, fone); live.SetUVs(2, ftwo); live.SetTriangles(under, 0); live.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f); Graphics.DrawMesh(live, Matrix4x4.identity, fire, 0, null, 0, null, false, false); }
         Clear(); Face();
     }

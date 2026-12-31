@@ -35,9 +35,9 @@ public static class Look
         t.GetMethod("Clear",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
     }
     static int bad;
-    // The live fire (Pyre.cs) of this picture, for Blaze.shader. The puffs of a burst are sprites and are left out.
+    // The live fire (Pyre.cs) of this picture, for Blaze.shader.
     static Pyre Burn;
-    static void Live(){Burn=(Pyre)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Pyre));foreach(var n in new[]{"skin","fire"})typeof(Pyre).GetField(n,BindingFlags.NonPublic|BindingFlags.Instance).SetValue(Burn,System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Material)));typeof(Pyre).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Burn);}
+    static void Live(){Burn=(Pyre)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Pyre));typeof(Pyre).GetField("fire",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(Burn,System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Material)));typeof(Pyre).GetField("one",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,Burn);}
     static void Flare(BinaryWriter w,float dt)
     {
         var t=typeof(Pyre);t.GetMethod("Step",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{dt});var v=Get<List<Vector3>>(t,"fv");var uv=Get<List<Vector2>>(t,"fuv");var a=Get<List<Vector4>>(t,"fone");var b=Get<List<Vector4>>(t,"ftwo");var tri=Get<List<int>>(t,"under").Concat(Get<List<int>>(t,"ftri")).ToList();
