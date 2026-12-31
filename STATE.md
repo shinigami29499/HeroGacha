@@ -97,6 +97,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Eva's true form, new model** (owner, 1 January 2027: "twin: truth form black model update"; `Teams/confirmed/twins.md`, top): sheet in `D:/AnimeArt/HeroGacha/work/twin-black-owner-2027-01-01/`. Model lead 152, at the end of its queue, after the knight. **Working animated wings** (owner: "use extra if need for wing"): bones above 550 allowed for the wings.
 
+**Wolf true form, new model** (owner, 1 January 2027: "twin: wolf truth form model"; `Teams/confirmed/twins.md`, top): sheet in `D:/AnimeArt/HeroGacha/work/twin-wolf-owner-2027-01-01/`. Model lead 152, with Eva's true form at the end of its queue; present size; smoke and fire as moving effects.
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):

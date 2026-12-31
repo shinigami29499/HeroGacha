@@ -1,5 +1,11 @@
 # Evamor: one hero, two bodies
 
+## Newest on the wolf, 1 January 2027
+
+Owner, to the coordinator, with a sheet (`D:\AnimeArt\HeroGacha\work\twin-wolf-owner-2027-01-01\sheet.webp`), as typed: "twin: wolf truth form model: (is this enough)".
+
+A new model for Mor's true form, the dark wolf: black fur at the front turning grey-brown behind, white eyes, orange fire on the face, chest and forelegs, a mane of black smoke. The coordinator answered that the sheet is enough. It shows no size beside a hero: the model keeps the wolf's present size in the game. Smoke and fire move (effects), they are not solid shapes.
+
 ## Newest on looks, 1 January 2027: the black sister's true form
 
 Owner, to the coordinator, with a sheet (`D:\AnimeArt\HeroGacha\work\twin-black-owner-2027-01-01\sheet.webp`): "twin: truth form black model update".
