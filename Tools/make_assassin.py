@@ -12,7 +12,7 @@ def borrow(start, end=None): exec(compile(SISTER[SISTER.index(start):SISTER.inde
 
 # ---------------------------------------------------------------- colours, each with its shade
 SHADED = dict(skin=("fbe3d6", "d9a79c"), white=("eef0f4", "a9aec4"), pale=("cdd1de", "8b90a8"), dark=("40424c", "272833"), hair=("2a2c3a", "151621"), deep=("20212c", "101119"),
-              olive=("474c3c", "2a2e24"), rope=("7a6440", "4e3d27"), straw=("8a785c", "57493a"), trouser=("78695a", "4c4038"), wrap=("c9c9cc", "8c8b96"), gourd=("26272f", "121218"),
+              olive=("474c3c", "2a2e24"), rope=("7a6440", "4e3d27"), straw=("8a785c", "57493a"), tights=("706050", "4a3f35"), wrap=("c9c9cc", "8c8b96"), gourd=("26272f", "121218"),
               gold=("b79a52", "7d6330"), steel=("dfe4ee", "8d96ad"), leather=("4a4636", "2b281e"), sole=("8b7551", "5b4a32"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)

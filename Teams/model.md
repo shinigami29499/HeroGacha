@@ -1,5 +1,10 @@
 # Model team
 
+## 31 December 2026: Suyin after "remove pant, skirt physic, Chinese swordswoman". Branch `claude/model-suyin-cn` (from `main`). Read this first for Suyin.
+
+- **Legs, done:** close tights on the shape of her own legs, one smooth warmer brown, fuller thighs; the baggy trousers are gone (`assassin_parts.py`). Seen in Blender pictures only, not in Unity.
+- **Cloth and motion:** see the lines below, added as they are committed.
+
 ## 31 December 2026: Tansy's walk (asked by the coordinator). Branch `claude/model-tansy-walk` (from `main` after 1.41).
 
 - **Done:** her own walk (`Gown` in `Character.cs`, used by `Runner.cs`): steps 16 % longer and less often, hips rise and fall 2.4 times as far, the lifted boot goes 1.6 times as high. Speed, casts and hit moments are untouched; nobody else changes. Picture: `Design/models/tansy-walk.jpg`.

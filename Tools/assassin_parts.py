@@ -1,4 +1,4 @@
-"""assassin_parts.py: hat, hair, robe, trousers, sash, gourds, sword and scabbard of the new assassin. Run by make_assassin.py, twice (LOW = grown body or the one of the fight)."""
+"""assassin_parts.py: hat, hair, robe, tights, sash, gourds, sword and scabbard of the new assassin. Run by make_assassin.py, twice (LOW = grown body or the one of the fight)."""
 U = Vector
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
 ROUND = 28 if LOW else 40; ANGLES = np.linspace(0, math.tau, ROUND, False)
@@ -50,19 +50,19 @@ panel(2.05, 3.05, .225, "white", .010)                   # her left back
 panel(2.86, 4.00, .250, "dark", .002)                    # the dark panel behind
 panel(3.86, 4.75, .270, "white", .009, cut=.14)          # her right back, round to the hip
 
-# ---------------------------------------------------------------- trousers, the cord round her right thigh, wraps and straw sandals
-loft([[around(z, a, .002) for a in ANGLES] for z in (1.02, .98, .94, .90, .87, .845)], "trouser", pelvis)
+# ---------------------------------------------------------------- tights, the cord round her right thigh, wraps and straw sandals
+loft([[around(z, a, .002) for a in ANGLES] for z in (1.02, .98, .94, .90, .87, .845)], "tights", pelvis)
 def hoop(s, z, x, rx, ry, n=24): return [U((s * x + rx * math.cos(a), .004 + ry * math.sin(a), z)) for a in np.linspace(0, math.tau, n, False)]
+def full(z): return float(np.interp(z, [.20, .40, .50, .62, .77], [.001, .002, .005, .011, .013]))          # the thighs as full as on the card
 def limb(s, z, a, off):
-    x, y, rx, ry = (float(np.interp(z, heights, table[:, k])) for k in range(4)); return U((s * (x + math.sin(a) * (rx + off)), y - math.cos(a) * (ry + off), z))
+    off += full(z); x, y, rx, ry = (float(np.interp(z, heights, table[:, k])) for k in range(4)); return U((s * (x + math.sin(a) * (rx + off)), y - math.cos(a) * (ry + off), z))
 for s in (1, -1):
     w = leg(s); A = ringa(20 if LOW else 30)
-    loft([hoop(s, *r) for r in ((.90, .068, .066, .082), (.85, .080, .072, .086), (.80, .084, .068, .082))], "trouser", pelvis)
-    bag = lambda z: float(np.interp(z, [.17, .20, .26, .34, .44, .56, .66, .80], [.006, .016, .028, .022, .012, .008, .008, .006]))
-    zs = np.linspace(.80, .175, 20)
-    first = len(V); loft([[limb(s, z, a, bag(z) * (1 + .18 * math.sin(a * 5 + z * 40))) for a in A] for z in zs], "trouser", w)
-    for i in range(min(len(V) - first, len(zs) * len(A))):
-        r, j = divmod(i, len(A)); TONE[first + i] = max(0, min(1, .60 + .26 * math.sin(A[j] * 5 + zs[r] * 40) * step(.55, .30, zs[r]) - .12 * max(0, math.cos(A[j] + s * 1.6))))
+    ring_ = lambda z: [limb(s, z, a, .001) for a in A]; top_ = ring_(.80); mid_ = sum(top_, U((0, 0, 0))) / len(top_)          # the hip runs into the leg without a step
+    loft([[U((s * .066 + (p.x - mid_.x) * .80, .004 + (p.y - .004) * .90, .90)) for p in top_], [U(((s * .068 + mid_.x) / 2 + (p.x - mid_.x), p.y, .85)) for p in top_], top_], "tights", pelvis)
+    # close tights (owner: not trousers): the leg's own shape in one smooth colour, no bag and no folds
+    zs = np.linspace(.80, .175, 26); first = len(V); loft([[limb(s, z, a, .001) for a in A] for z in zs], "tights", w)
+    for i in range(min(len(V) - first, len(zs) * len(A))): TONE[first + i] = max(0, min(1, .64 - .14 * max(0, math.cos(A[i % len(A)] + s * 1.6))))
     loft([[limb(s, z, a, .008) for a in A] for z in (.195, .175, .14, .12, .095, .075)], "wrap", w)
     for k_, z in enumerate((.182, .158, .134, .110, .088)):
         tube([limb(s, z + .016 * math.sin(a + k_ * 2.2), a, .0105) for a in np.linspace(0, math.tau, 18, False)], .0036, "olive" if k_ % 2 == 0 else "pale", w, closed=True)
@@ -76,8 +76,8 @@ for s in (1, -1):
     loft([[U((s * X + sx * h, y, z)) for sx, y, h in [(1, y, h) for y, h in sole] + [(-1, y, h) for y, h in reversed(sole)]] for z in (.0, .010, .020)], "sole", fw)
     for side in (1, -1): tube([U((s * X, -.098, .052)), U((s * X + side * .028, -.062, .062)), U((s * X + side * .040, -.020, .022))], .0042, "olive", fw)
 for k_, z in enumerate((.685, .668)):
-    tube([limb(-1, z + .006 * math.sin(a * 2 + k_), a, .015) for a in np.linspace(0, math.tau, 24, False)], .0052, "rope", leg(-1), closed=True)
-knot_ = limb(-1, .676, -.9, .020)
+    tube([limb(-1, z + .006 * math.sin(a * 2 + k_), a, .004) for a in np.linspace(0, math.tau, 24, False)], .0052, "rope", leg(-1), closed=True)
+knot_ = limb(-1, .676, -.9, .009)
 ball(knot_, (.014, .014, .012), "rope", leg(-1), n=8, m=6)
 for dx, dz in ((-.022, -.085), (.012, -.105)): tube([knot_, knot_ + U((dx * .5, -.012, dz * .45)), knot_ + U((dx, -.006, dz))], .0042, "rope", leg(-1))
 
