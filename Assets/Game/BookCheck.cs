@@ -370,7 +370,7 @@ public static class BookCheck
         {
             string who = plain ? "Common" : job.ToString();
             yield return There(Playground.Who, Playground.Plain);
-            if (plain) { if (!Playground.Plain) touch("playcommon"); } else if (Playground.Who != job || Playground.Plain) touch("play" + job);
+            Hud.PlayFace(plain ? "playcommon" : "play" + job); yield return Frames(3); if (plain) { if (!Playground.Plain) touch("playcommon"); } else if (Playground.Who != job || Playground.Plain) touch("play" + job);
             yield return There(job, plain);
             var list = Playground.Actions(job); var skills = list.FindAll(a => a.group == Playground.Group.Skills); var moves = list.FindAll(a => a.group == Playground.Group.Moves);
             rows.Clear(); foreach (var a in list) if (a.group != Playground.Group.Dummies) rows.Add("act:" + a.name); log.WriteLine($"playground screen, {who}, moves without a line that fits: {(Hud.PlayMute == "" ? "none" : Hud.PlayMute)} {Say(Hud.PlayMute == "")}");

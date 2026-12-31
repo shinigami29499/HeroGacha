@@ -634,3 +634,15 @@ For the UI writer (keys in `screens.txt`; until then the keys themselves show):
 - Shade and outline (Settings, Display; `Saved.Shade`, `_Soften` in `Toon.shader`): 100, 75, 50, 25 %, PC and phone.
 - Checked in batch mode: simulator `progress` all ok; `pages` 85 of 85 at 2000x923 and 1920x1080; "buttons and menus" had two WRONG: menu places touching (fixed, that part not run again) and the help book entry "Attack and defense stacks" 6 too high (not this batch). Not tried on a phone or in a Windows build. Pictures: `D:/AnimeArt/HeroGacha/work/ui/menu-mail-shade-2026-12-30/`.
 - The Design lead's art is in `Assets/UI/Resources/Menu/` (signs with alpha on). `icon-gift` is not used.
+
+## 31 December 2026: four leftovers (Interface lead, branch `claude/interface-lead-1231`): READY
+
+- Home button of the skill pages and the three page fades: the mend `2a950744` came after 1.35 and is now seen in Unity. Menu to the notes was still 8.3, now 6.4.
+- Help entry "Attack and defense stacks": fits (nine lines).
+- Playground: with nine heroes the row ran under the panel. It is now pushed sideways, the last face in sight half cut.
+- Hero list, hero page and the page before a fight at both shapes: nothing left over from the removed elements. `pages` has no WRONG at 1920x1080 or 2000x923.
+- "buttons and menus" still reads WRONG, none of it layout:
+  1. UI writer: "examples against the rules" 17 of 38 (Sanctuary, Unbroken Vow, Return to Light, Gentle Flame), "action words" Third Remedy.
+  2. Design or the owner: Lin's `faces.png` is one face three times since her new card (`13796a06`), so her hero page shows three equal cards. Tansy, Reinhart and Suyin were already so.
+  3. Check out of date: "raisedo" expects coins to be taken, upgrades are free.
+- Not tried on a phone. Pictures: `D:/AnimeArt/HeroGacha/work/ui/leftovers-2026-12-31/`.
