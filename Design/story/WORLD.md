@@ -84,13 +84,13 @@ A man whom nobody knew saw it, and took her away from them. He looked at her for
 
 Its one line: Not every light is holy. Some of them only make things grow.
 
-In the fields that are now Orisande there was a village with one street, and at the end of it a woman who dried herbs. When magic came back, her daughter woke with a very small share of it. Nothing shone. No bell rang. But whatever she pushed into the ground took root, and a cut flower in her hand would last until she remembered to put it down.
+Tucked into a fold of the hills, where no map goes, there is a village with one street, and at the end of it lived a woman who dried herbs. When magic came back, her daughter woke with a very small share of it. Nothing shone. No bell rang. But whatever she pushed into the ground took root, and a cut flower in her hand would last until she remembered to put it down.
 
 Her name was Tansy, after a bitter yellow weed that comes up wherever it likes. Her mother used it for fevers. The neighbours mostly asked the girl to see to their leeks.
 
 One evening the pale robes came up the street, asking for her by name. She took a bean pole and stood in the road, because nobody else was standing there. A woman with fire in her hands came down the hill and stood beside her. When it was over, nobody was dead, and the woman had a cut on her arm. Tansy had it half tied up with a dock leaf when the woman said that she had to go.
 
-Tansy has not liked to leave a thing half done since. She learned every leaf her mother knew, and then she went to people who knew more. She does not call herself holy, and she is rather puzzled when others try. She boils the water, washes her hands and stays until the fever turns.
+Tansy has not liked to leave a thing half done since. She learned every leaf her mother knew, and then she went to people who knew more. She is a common healer. She does not call herself holy, and she is rather puzzled when others try. She boils the water, washes her hands and stays until the fever turns.
 
 ### Kindness and the liar
 
@@ -133,16 +133,27 @@ A stranger saved her from a cult, taught her to fight, and one day did not come 
 **Heart**
 She walks alone and tries to be hard as stone, yet her heart is as gentle as a warm sun. She stops every fight she can, and she has never taken a life.
 
+### Celestia
+
+**Past**
+She was a golden child who brought luck and gladness wherever she went, for the spirit of the first dawn had come into the world in her.
+
+**Path**
+She could never pass anybody in need. She is now high priestess of the holy city, and her light closes wounds that no salve can reach.
+
+**Heart**
+Soft, innocent and full of hope, she believes in the goddess of creation with a faith that no night has ever put out.
+
 ### Tansy
 
 **Past**
-Her mother dried herbs, and whatever the child planted took root. A woman with fire in her hands saved her village, and left before her arm was tied up.
+She grew up in a hidden village that no map shows. Her mother dried herbs there, and whatever the child pushed into the ground took root.
 
 **Path**
-So she learned to heal, to finish what she began. Now she carries the Council's banner from village to village, and looks at every stranger's arms.
+A common healer, she has no rank, only a satchel and one rule of her mother's: ask their name first. She dresses anybody, of any banner.
 
 **Heart**
-Soft, trusting and full of hope, she will sit up all night with anybody. She sings when she is frightened, and she never gives up on a patient.
+Nosy, gentle and stubborn, she talks while she stitches. She writes down every name, and reads over the ones she lost when she cannot sleep.
 
 ### Lielle
 
@@ -239,6 +250,7 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Hero | Title |
 | --- | --- |
 | Lin | The Lone Ember |
+| Celestia | The Unfading Light |
 | Tansy | The Mending Hand |
 | Lielle | The Smiling Tide |
 | Evamor | The Unbroken Circle |
@@ -260,10 +272,15 @@ One line each, said to the player beside the hero on the hero page. Two rows, br
 Watch your step.
 Small things live here too.
 
+### Celestia
+
+Look up with me.
+Tomorrow will be kinder, I know it.
+
 ### Tansy
 
-Sit, and let me see that.
-No, sitting means sitting down.
+Tell me your name while I look.
+The real one, please. It goes in ink.
 
 ### Lielle
 
@@ -319,13 +336,17 @@ A man she had never seen took her away. He brought her up as his own and taught 
 
 She has looked for him ever since. She has not aged by a day. She is a warrior, grave and guarded, forever trying to be tougher than she feels, and she goes where she is needed and leaves before she can be thanked. She has never taken a life. Her heart is as gentle as a warm sun, and she who has lost so much still stoops to love what is small.
 
+### Celestia
+
+Celestia was a golden child, who brought luck and gladness from the time she was small and was always helping somebody. The spirit of the first dawn was born in her as a human child, and she is a human being, nothing more and nothing less. She grew up to be the high priestess of the Golden Kingdom, whose holy city is strong in holy magic. Her faith in the goddess of creation has never ended. She is soft, hopeful and a little naive, and a company under Captain Anselm guards her from the things she would not think to be afraid of.
+
 ### Tansy
 
-Tansy's mother dried herbs at the end of the one street in the village, and Tansy grew up among bundles hung from the beams. When magic came back she woke with a very small share of it: whatever she planted took root.
+Tansy comes from a hidden village. Her mother dried herbs at the end of its one street, and Tansy grew up among bundles hung from the beams. When magic came back she woke with a very small share of it: whatever she planted took root.
 
 When she was small, robed people came for her by name, and a woman with fire in her hands stood beside her in the road. Nobody was killed. The woman walked on with a cut on her arm, before the child had finished tying it up. Tansy learned healing so that she would not leave a thing half done again.
 
-She is soft, trusting and full of hope, sings when she is frightened, and will not give up on anybody. She is not holy and does not claim to be. She carries the golden banner because the Council gave it to her, and only much later learns that they gave it to keep her where they could see her.
+She is nosy, gentle and stubborn, sings when she is frightened, and will not give up on anybody. She asks every patient their name first, as her mother taught her, and writes it down. She is a common healer: she is not holy and does not claim to be. She carries the golden banner because the Council gave it to her, and only much later learns that they gave it to keep her where they could see her.
 
 ### Lielle
 

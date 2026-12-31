@@ -30,6 +30,18 @@ win = Good. Mind the flowers.
 lose = Go on... without me.
 lose = My fire... went out.
 
+# Celestia
+enter = Stay close to me, everyone!
+enter = It will be all right. I know it.
+ultimate = Come back to the light!
+ultimate = Goddess, lend me your hands!
+low = It only hurts a little.
+low = I won't stop hoping!
+win = We did it! Is anyone hurt?
+win = See? I knew we could!
+lose = Just... a little rest.
+lose = Please... don't lose hope.
+
 # Tansy
 enter = Names first. Fighting after.
 enter = I've got my satchel. Go on.
