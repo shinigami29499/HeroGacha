@@ -52,6 +52,7 @@ for one in (face, body):
             p = m @ v.co
             if p.z > 1.585 and abs(p.x) < .3: v.co = back @ Vector((p.x, p.y, low_crown(p.z)))
 exec(compile(open(os.path.join(here, "solenne_shape.py"), encoding="utf-8").read(), "solenne_shape.py", "exec"))
+exec(compile(open(os.path.join(here, "solenne_paint.py"), encoding="utf-8").read(), "solenne_paint.py", "exec"))
 
 def grow():
     for c in range(CHAINS): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [G(*skirt(c / (CHAINS - 1), CTOP + (hem(c / (CHAINS - 1)) - CTOP) * (r + .15) / ROWS)) for r in range(ROWS)])
@@ -60,9 +61,9 @@ def grow():
     for name, points in CHAINS_.items(): chain(name, "J_Bip_C_Head", [H(*p) for p in points])
 skeleton(grow)
 
-# ---------------------------------------------------------------- the picture: the plain fields in its lower left quarter, two of them run sideways into a second colour (TIPS); the rest is painted cloth (drawing in solenne_shape.py)
+# ---------------------------------------------------------------- the picture: the plain fields in its lower left quarter, two of them run sideways into a second colour (TIPS); the rest is painted cloth (solenne_paint.py)
 def picture():
-    size, cell = 2048, 256; a = np.ones((size, size, 4), np.float32); a[..., :3] = drawing(); up = np.linspace(-.04, 1.04, cell); ramp = lambda q: np.stack([np.interp(up, [0, .46, .60, 1], [q[1][c], q[0][c], q[0][c], q[2][c]]) for c in range(3)], 1)
+    size, cell = SIZE, CELL; a = np.ones((size, size, 4), np.float32); a[..., :3] = drawing(); up = np.linspace(-.04, 1.04, cell); ramp = lambda q: np.stack([np.interp(up, [0, .46, .60, 1], [q[1][c], q[0][c], q[0][c], q[2][c]]) for c in range(3)], 1)
     for i, name in enumerate(NAMES):
         x, y = i % 4 * cell, i // 4 * cell; r = ramp([rgb(c) for c in SHADED[name]])[:, None].repeat(cell, 1)
         if name in TIPS: t = np.linspace(0, 1, cell)[None, :, None]; r = r * (1 - t) + ramp([rgb(c) for c in TIPS[name]])[:, None] * t
@@ -76,8 +77,8 @@ def paint(one, at):
         q = uv[p.loop_indices[0]].uv; i = min(3, int(q.y * 4)) * 4 + min(3, int(q.x * 4))
         if i < len(NAMES) and NAMES[i] in TIPS:
             for l in p.loop_indices: uv[l].uv.x = (i % 4 + .04 + .92 * min(1, max(0, LENGTH.get(one.data.loops[l].vertex_index - first, 0)))) / 4
-        at_ = [SPOT.get(one.data.loops[l].vertex_index - first) for l in p.loop_indices]
-        for l, t in zip(p.loop_indices, at_): uv[l].uv = t if None not in at_ else uv[l].uv * .5
+        at_ = placed([one.data.loops[l].vertex_index - first for l in p.loop_indices])
+        for i, l in enumerate(p.loop_indices): uv[l].uv = at_[i] if at_ else uv[l].uv * (4 * CELL / SIZE)
 
 slim(.020, .060); large_eyes(1.16, .0012, 1.16, 1.10)
 LIGHTS = {}; parts("solenne_parts.py")
@@ -94,7 +95,7 @@ def hair_light():
         for l in me.loops:
             way = ways.get(l.vertex_index - first)
             if not way: continue
-            p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * 1.15)).normalized()
+            p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .60)).normalized()
             if way == "head": n = n.lerp(d, .88).normalized() if n.dot(d) > -.2 else n
             elif n.z > .42: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * .9075 + Vector((0, 0, .42))
             out[l.index] = n
@@ -104,7 +105,7 @@ def last_size():
     global chin_back
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, ahead=(0, AHEAD, 0)); chin_back = old
 JAW_LINE = (JAW_LINE[0], (.0105, .0172, .0256, .0436, .0590, .0685, .0758, .0838, .0890, .0950, .0970))
-LAST = lambda: (card_face(open_=1.02, wide=.93, iris_=1.16, brow=.0010, thick=.60, tilt=.06, stern=-.10), ears_back(), close_needles(), last_size(), hair_light())          # calm open eyes, thin flat brows, a soft mouth, as on the sheet
+LAST = lambda: (card_face(open_=.92, wide=.93, iris_=1.0, brow=.0010, thick=.60, tilt=.06, stern=-.10), ears_back(), close_needles(), last_size(), hair_light())          # calm open eyes, thin flat brows, a soft mouth, as on the sheet
 save(lambda g: np.clip(np.where(g < .5, np.array([.24, .47, .72]) * (.35 + .65 * g / .5), np.array([.24, .47, .72]) + (g - .5) / .5 * np.array([.44, .40, .26])), 0, 1))          # blue; Tools/paint_eyes.py Assets/Solenne solenne paints her own
 own_face()
 show()

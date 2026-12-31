@@ -1,7 +1,7 @@
 """solenne_shape.py: what was measured on Solenne's sheet: colours, trunk, skirt, sleeves and the ways of her hair, as places of the fight body in metres. Run by make_solenne.py after the ways into the grown body (T, L, A, H, G, SV)."""
 # ---------------------------------------------------------------- colours: plain, shade, light. The light of the game makes pale colours brighter (measured on Reinhart), so white and hair are a step darker than on the sheet.
-SHADED = dict(skin=("fdeadc", "e6b3a3", "ffefe2"), white=("e0dcdf", "a39fb7", "f1eeed"), lining=("bab6c4", "948e9f", "cbc8d2"), veil=("dfdbdf", "aea6b9", "eeebec"), gold=("ae834d", "704a2d", "f2d49c"), carve=("80582f", "54361f", "a87c48"),
-              hair=("ec7c4c", "b9492f", "fca66e"), mid=("dd6a40", "a83e2a", "f0875a"), deep=("bf5034", "83301f", "d96a45"), peach=("efa56e", "cd7a4c", "fbc592"), line=("7d6a72", "5c4a54", "9c8a92"), petal=("ecebee", "bdb8c8", "f8f7f8"), sole=("9a6d42", "5f3f28", "b98a58"), flush=("f3cfc2", "dba596", "f8dcd0"))
+SHADED = dict(skin=("fdeadc", "e6b3a3", "ffefe2"), white=("e2dee0", "aba5b3", "f3f0ee"), lining=("bab6c4", "948e9f", "cbc8d2"), veil=("dfdbdf", "aea6b9", "eeebec"), gold=("ae834d", "704a2d", "f2d49c"), carve=("80582f", "54361f", "a87c48"),
+              hair=("ef8050", "bc4c30", "ffb27a"), mid=("dd6a40", "a83e2a", "f0875a"), deep=("bf5034", "83301f", "d96a45"), peach=("efa56e", "cd7a4c", "fbc592"), line=("7d6a72", "5c4a54", "9c8a92"), petal=("ecebee", "bdb8c8", "f8f7f8"), sole=("9a6d42", "5f3f28", "b98a58"), flush=("f3cfc2", "dba596", "f8dcd0"))
 TIPS = dict(hair=("f29db4", "cf6f93", "fbbecd"), mid=("eb93ae", "c4688d", "f5adc1"), deep=("d0718f", "9c4a6c", "e08ca6"), peach=("f0b29c", "d58d80", "f8cbb8"), veil=("eed8d1", "cdb0ae", "f5e5df"))          # what a field runs into: hair at its ends, the sleeve where the arm shows through
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT, LENGTH = {}, {}
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
@@ -75,55 +75,6 @@ def bodice(s, u, z, off=0):
 GATHERS = {-1: [([(120, 60, 12), (100, 130, 12), (82, 200, 5)], .50), ([(180, 60, 10), (176, 120, 10), (172, 185, 4)], .50), ([(262, 60, 11), (280, 130, 11), (300, 200, 4)], .50), ([(430, 260, 7), (520, 400, 13), (600, 490, 16)], .42), ([(365, 325, 5), (450, 440, 14), (545, 565, 20)], .52), ([(305, 395, 6), (370, 490, 15), (480, 615, 22)], .48), ([(150, 470, 6), (190, 590, 14), (250, 690, 20)], .52), ([(85, 540, 16), (108, 620, 26), (150, 690, 30)], .50), ([(230, 510, 6), (300, 620, 14), (345, 690, 18)], .48), ([(395, 560, 6), (440, 640, 12), (470, 690, 14)], .40), ([(130, 370, 8), (140, 440, 8)], -.22)],
            1: [([(980, 60, 11), (962, 130, 11), (942, 190, 4)], .50), ([(1048, 60, 10), (1056, 120, 10), (1062, 180, 4)], .50), ([(1112, 60, 11), (1140, 130, 12), (1170, 200, 5)], .50), ([(880, 200, 5), (760, 370, 12), (620, 520, 16), (480, 610, 18)], .40), ([(835, 330, 5), (720, 500, 15), (600, 640, 22)], .54), ([(960, 390, 6), (865, 540, 16), (765, 660, 22)], .50), ([(1085, 410, 7), (1052, 540, 18), (1010, 670, 26)], .46), ([(1130, 540, 10), (1090, 620, 20), (1050, 690, 26)], .52), ([(910, 410, 6), (830, 545, 8), (742, 655, 9)], -.26), ([(1130, 330, 10), (1122, 440, 8)], -.22), ([(700, 420, 6), (640, 500, 9), (560, 575, 10)], -.18)]}
 
-# ---------------------------------------------------------------- the painted cloth. Skirt and top have fields of their own in the picture (2048 wide: the skirt fills the upper half, the top a quarter below it), so that their folds stay sharp however few corners the mesh has.
-def on_skirt(u, v): return .002 + .996 * u, .998 - .496 * v
-def on_top(s, u, z): return (.502 if s < 0 else .752) + .246 * u, .252 + .246 * float(np.interp(z, TOPZ, np.linspace(0, 1, len(TOPZ))))
-def st(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
-def bell(x, mid, wide): return np.exp(-((x - mid) / wide) ** 2)
-def strokes(folds, x, y, facing=1, soft=.42, dark=None, light=None):
-    """Paints folds as strokes of changing width: dark ones do not add up, light ones lie on top."""
-    dark = np.zeros(x.shape) if dark is None else dark; light = np.zeros(x.shape) if light is None else light
-    for way, much in folds:
-        far = np.r_[0, np.cumsum([math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(way, way[1:])])]; far = far / far[-1]; grows = .30 if way[0][2] > 11 else 0          # a broad shade comes up softly, a thin fold begins at once
-        for ((ax, ay, aw), (bx, by, bw)), f0, f1 in zip(zip(way, way[1:]), far, far[1:]):
-            w = max(aw, bw) * 1.3 + 2; on = (x > min(ax, bx) - w) & (x < max(ax, bx) + w) & (y > min(ay, by) - w) & (y < max(ay, by) + w)
-            if not on.any(): continue
-            px, py = x[on], y[on]; dx, dy = bx - ax, by - ay; t = np.clip(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1); away = np.hypot(ax + dx * t - px, ay + dy * t - py); k = st(1.12, 1.12 - soft, away / (aw + (bw - aw) * t)) * (facing[on] if np.ndim(facing) else 1) * (st(0, grows, f0 + (f1 - f0) * t) if grows else 1)
-            if much > 0: dark[on] = np.maximum(dark[on], much * k)
-            else: light[on] = np.minimum(light[on], much * k)
-    return dark, light
-def larger(g, h, w):
-    """A coarse grid of numbers, drawn out to h rows and w columns."""
-    g = np.asarray(g, float); y, x = np.linspace(0, g.shape[0] - 1, h), np.linspace(0, g.shape[1] - 1, w); i, j = np.minimum(y.astype(int), g.shape[0] - 2), np.minimum(x.astype(int), g.shape[1] - 2); fy, fx = (y - i)[:, None], (x - j)[None]
-    return (g[i][:, j] * (1 - fx) + g[i][:, j + 1] * fx) * (1 - fy) + (g[i + 1][:, j] * (1 - fx) + g[i + 1][:, j + 1] * fx) * fy
-CURL = [((px - 365) * .000625, 1.008 - py * .000625) for px, py in ((-90, 1282), (-40, 1291), (0, 1300), (60, 1311), (100, 1324), (112, 1336))]          # the edge of the corner that is turned over at the hem in front
-def skirt_tones(h=1024, w=2048):
-    """Light and warmth of the skirt, row 0 at the belt, column 0 at the rear edge of the slit."""
-    us, vs = np.linspace(0, 1, 161), np.linspace(0, 1, 97); g = np.array([[skirt(u, z_(u, v)) for u in us] for v in vs]); x, y, z = (larger(g[..., k], h, w) for k in range(3)); u, v = np.linspace(0, 1, w)[None].repeat(h, 0), np.linspace(0, 1, h)[:, None].repeat(w, 1)
-    zz = np.linspace(.10, .99, 400); wide, fore, behind = (np.interp(z, zz, [q(t) for t in zz]) for q in (_wide, _fore, _behind)); a = np.arctan2(x / wide, ((fore + behind) / 2 - y) / ((behind - fore) / 2)); lead, side = np.cos(a), np.abs(np.sin(a)); down = (1.008 - z) / .000625
-    dark, light = strokes(FRONTFOLDS, 365 + x / .000625, down, st(.06, .26, lead)); strokes(BACKFOLDS, -x / .000625, down, st(.06, .26, -lead), dark=dark, light=light); strokes(SIDEFOLDS, y / .000625, down, st(.80, .94, side), dark=dark, light=light)
-    crease = np.zeros(x.shape)
-    for p, d in PLEATS: q = d * (u - p); crease = np.maximum(crease, np.where(q >= 0, np.exp(-q / (.004 + .020 * v)), 0))
-    up = .86 + .04 * np.cos(math.tau * 9 * u + .6) * np.minimum(1, v * 1.8) - .46 * crease * st(.16, .55, v) - 1.25 * dark - light
-    up -= .34 * st(.075, .008, v) + .46 * (.5 + .5 * np.cos(math.tau * (23 * u + .35 * np.sin(math.tau * 5 * u)) + 1)) ** 4 * st(.10 + .10 * (.5 + .5 * np.sin(math.tau * 7.3 * u)), .03, v)          # gathered under the belt
-    up -= .20 * st(.86, 1.0, np.abs(x) / wide)          # the sides turn away from the light
-    q = np.interp(z, (.12, .198, .316, .378, .457), (-.262, -.228, -.189, -.138, -.066)); on = (u > .9) & (z < .47); up += on * (.20 * st(q - .001, q + .003, x) - .50 * st(q - .026, q - .003, x) * (x < q))          # the cloth turned over along the front edge
-    up -= .70 * (u > .75) * (z < .24) * st(.0008, -.0008, z - np.interp(x, [c[0] for c in CURL], [c[1] for c in CURL])) * (x < CURL[-1][0] + .001)          # under the turned corner one looks at the inner side
-    warm = .22 * bell(365 + x / .000625, 265, 75) * bell(down, 640, 190) * (lead > 0) + .16 * bell(x, -.115, .035) * bell(down, 640, 200) * (lead < 0)          # the legs shine a little through the thin cloth
-    return np.clip(up, 0, 1), warm
-def top_tones(s, n=512):
-    """Light of one piece of the top, row 0 at the belt, column 0 at the neck opening."""
-    us, hs = np.linspace(0, 1, 49), np.linspace(0, 1, 65); at = lambda t: float(np.interp(t, np.linspace(0, 1, len(TOPZ)), TOPZ)); g = np.array([[tuple(bodice(s, u, at(t))) for u in us] for t in hs]); x, z = larger(g[..., 0], n, n), larger(g[..., 2], n, n); u = np.linspace(0, 1, n)[None].repeat(n, 0)
-    dark, light = strokes(GATHERS[s], 618 + x / .0001875, (1.1655 - z) / .0001875, soft=.55); under = 1.090 + .010 * ((np.abs(x) - .058) / .045) ** 2
-    return np.clip(.90 - .26 * st(under + .003, under - .003, z) - .26 * st(.80, 1, u) - .16 * bell(z, 1.034, .008) - 1.05 * dark - light, 0, 1)
-def cloth_colour(tone, warm=0):
-    c = [rgb(q) for q in SHADED["white"]]; t = .8 * tone + .12; a = np.stack([np.interp(t * 1.08 - .04, [0, .46, .60, 1], [c[1][k], c[0][k], c[0][k], c[2][k]]) for k in range(3)], -1); w = np.asarray(warm, float); w = w[..., None] if w.ndim else w
-    return a * (1 - w) + a * rgb("ffdccf") * w
-def drawing():
-    """The whole picture, row 0 at the bottom, without the plain fields in its lower left quarter."""
-    a = np.ones((2048, 2048, 3)); a[1024:] = cloth_colour(*skirt_tones())[::-1]
-    for s, x in ((-1, 1024), (1, 1536)): a[512:1024, x:x + 512] = cloth_colour(top_tones(s))
-    return a
 
 # ---------------------------------------------------------------- the sleeves: they hang from the band on the upper arm. Drawn as they hang on the sheet, the arms lowered; SV and turned_back() bring them to the straight arm of the file.
 LOWERED = deg(55); FALLS, FROWS = 9, 5; SHOULDER = (.107, .019, 1.195)
@@ -174,9 +125,9 @@ def on_crown(x, y, off=0):
     q = (x / CSIZE[0]) ** 2 + ((y - CROWN[1]) / (CSIZE[1] if y < CROWN[1] else CSIZE[2])) ** 2; return (x, y, float(CROWN[2] + CSIZE[3] * math.sqrt(max(0, 1 - q)) + off))
 def crown_y(x, z, back=False, off=0): q = max(0, 1 - (x / CSIZE[0]) ** 2 - (max(0, z - CROWN[2]) / CSIZE[3]) ** 2); return CROWN[1] + (1 if back else -1) * (CSIZE[2 if back else 1] * math.sqrt(q) + off)
 MZ = (.88, .90, .94, .98, 1.02, 1.06, 1.10, 1.14, 1.18, 1.22, 1.24, 1.28, 1.32, 1.36, 1.38, 1.42)
-MW, MB, MF = (.130, .155, .200, .222, .243, .242, .226, .216, .198, .163, .148, .129, .121, .1130, .1080, .1070), (.170, .185, .210, .222, .230, .238, .246, .243, .222, .184, .166, .145, .133, .1260, .1235, .1220), (.125, .125, .125, .125, .130, .135, .138, .134, .114, .086, .070, .040, .025, .015, .013, .013)
+MW, MB, MF = (.130, .155, .200, .222, .243, .242, .226, .216, .198, .163, .148, .129, .121, .1130, .1080, .1070), (.170, .185, .210, .222, .230, .238, .246, .243, .222, .184, .166, .145, .133, .1260, .1235, .1220), (.125, .125, .125, .125, .130, .135, .138, .134, .114, .086, .070, .046, .037, .040, .041, .030)
 _mw, _mb, _mf = (even(MZ, q) for q in (MW, MB, MF))
-def mane(u, z, off=0): a = u * math.pi / 2; w, b, f = _mw(z), _mb(z), _mf(z); return (math.copysign(abs(math.sin(a)) ** .92, u) * (w + off), f + (b + off - f) * max(0, math.cos(a)) ** .85, z)
+def mane(u, z, off=0): a = u * math.pi / 2; w, b, f = _mw(z), _mb(z), _mf(z) + (.050 * step(1.365, 1.330, z) * step(1.165, 1.215, z) if u < 0 else 0); return (math.copysign(abs(math.sin(a)) ** .92, u) * (w + off), f + (b + off - f) * max(0, math.cos(a)) ** .85, z)
 def pinkness(x, z): return step(1.145 + .07 * min(1, abs(x) / .25), 1.000 + .06 * min(1, abs(x) / .25), z)
 def braid_z(u): return float(np.interp(abs(u), (0, .3, .6, 1), (1.362, 1.382, 1.402, 1.413)))          # the crown braid; the long hair begins under it
 def combed_way(a, b, n=9, off=0):
@@ -212,15 +163,11 @@ def side_lock(s, n, m):
         for t in np.linspace(0, 1, m): q = off_head(a0 + (a1 - a0) * t, k0 + (k1 - k0) * t + .034 + .020 * math.sin(math.pi * t), z0 + (z1 - z0) * t); row.append((s * q[0], q[1], q[2]))
         out.append(row)
     return out
-def glint(p):
-    """The band of light round the head, broken and ragged as drawn: 1 where the hair shines."""
-    x, y, z = p; a = math.atan2(x, -(y - .003)); mid = 1.4560 + .014 * math.exp(-((abs(a) - 1.75) / .55) ** 2) + .003 * math.sin(5 * a); up, low = .0075 + .0040 * math.sin(13 * a + .5), .0080 + .0055 * math.sin(21 * a) + .0030 * math.sin(9 * a + 1)
-    return step(mid - low - .004, mid - low + .002, z) * step(mid + up + .005, mid + up - .002, z) * (.25 + .75 * step(-.5, .15, math.sin(4 * a + .9) + .5 * math.sin(11 * a)))
 for s, k in ((1, "L"), (-1, "R")):
-    far = .012 if s > 0 else 0                              # her left braid lies a little further back: from her left the long hair hides it, as on the sheet
+    far = .006 if s > 0 else 0                              # her left braid lies a little further back: from her left the long hair hides it, as on the sheet
     LOOSE += [(f"Hair_lock_long{k}", 4, [tuple(q) for q in np.mean([[(s * x, y, z) for x, y, z in flow(e, 14)] for e in (SIDE_FRONT, SIDE_BACK)], 0)], 0, "hair"),
               (f"Hair_loose{k}", 5, [(s * .086, .096, 1.374), (s * .106, .120, 1.345), (s * .130, .142, 1.314), (s * .155, .165, 1.280), (s * .1735, .184, 1.246), (s * .1770, .188, 1.224), (s * .166, .176, 1.203), (s * .148, .160, 1.190)], .0046, "mid"),
-              (f"Hair_braid{k}", 8, [(s * .0900, .026 + far, 1.356), (s * .0790, .036 + far, 1.330), (s * .0735, .041 + far, 1.307), (s * .0725, .043 + far, 1.288), (s * .0750, .044 + far, 1.273), (s * .0800, .044 + far, 1.2625), (s * .0870, .044 + far, 1.2545), (s * .1010, .047 + far * .7, 1.2440), (s * .1130, .052 + far * .5, 1.2240)], .0130, "hair")]
+              (f"Hair_braid{k}", 8, [(s * .0930, .028 + far, 1.360), (s * .0850, .040 + far, 1.332), (s * .0800, .047 + far, 1.307), (s * .0785, .051 + far, 1.288), (s * .0795, .053 + far, 1.273), (s * .0830, .054 + far, 1.2625), (s * .0890, .054 + far, 1.2545), (s * .1010, .057 + far * .7, 1.2440), (s * .1130, .062 + far * .5, 1.2240)], .0130, "hair")]
 LOOSE += [("Hair_knot0", 5, [(.006, .132, 1.352), (.020, .143, 1.325), (.032, .154, 1.300), (.0385, .172, 1.262), (.036, .200, 1.218), (.024, .224, 1.184)], .0052, "mid"),
           ("Hair_knot1", 5, [(-.006, .132, 1.352), (-.028, .148, 1.303), (-.044, .170, 1.257), (-.051, .200, 1.215), (-.044, .229, 1.180), (-.020, .252, 1.140), (-.002, .256, 1.115)], .0048, "mid")]
 for name, n_, pts, _, _ in LOOSE: CHAINS_[name] = [tuple(q) for q in eased(pts)[np.linspace(0, 13, n_ + 1).round().astype(int)]] if n_ != 8 else [tuple(p) for p in pts]
