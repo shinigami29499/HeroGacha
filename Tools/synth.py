@@ -241,6 +241,13 @@ VOICE = {
     "NashNight": (-8, lambda r, p: [(notes(r, "bell", (440, 349, 294, 220), .12, 1200), -5, 0), (sweep(r, 3200, 220, 1.2, .9, "fall"), -8, 0), (thump(75, 36, 900), -6, .1)]),
     "NashStarburst": (-5, lambda r, p: [(contact(r, 2500, 8500, 8), -3, 0), (ring(r, "glass", 1568 * p, 380), -6, 0), (thump(160 * p, 45, 220), -2, 0), (crumble(r, .3, 3000, 8000, 10), -10, .02)]),
     "NashDawn": (-8, lambda r, p: [(notes(r, "glass", (587, 880, 1175, 1760), .08, 1200), -5, 0), (sweep(r, 500, 3600, .8, .7), -10, 0), (thump(100, 55, 400), -8, 0)]),
+    # Reinhart: a long sword and a round shield, broad and warm. Suyin: a light straight sword and her gourd.
+    "RnhBlade": (None, lambda r, p: [(contact(r, 2200, 6500, 7), -4, 0), (sweep(r, 2600 * p, 900, .14, .55, "fall"), -6, 0), (ring(r, "steel", 880 * p, 190), -10, 0), (thump(140 * p, 55, 150), -3, 0)]),
+    "RnhStand": (None, lambda r, p: [(contact(r, 1400, 4500, 12), -5, 0), (thump(125, 48, 320), 0, 0), (ring(r, "bell", 220, 900, 6), -5, .01), (ring(r, "wood", 165, 260), -8, 0), (crumble(r, .35, 500, 2200, 12), -13, .03)]),
+    "RnhWall": (None, lambda r, p: [(sweep(r, 500, 2200, .09, .7, "rise"), -12, 0), (contact(r, 1200, 5000, 16), -3, .05), (thump(120, 36, 750), 0, .05), (ring(r, "bell", 196, 1400, 4), -4, .06), (ring(r, "steel", 392, 800), -10, .06), (notes(r, "bell", (294, 392, 587), .09, 700), -12, .16), (crumble(r, .7, 500, 2400, 20), -12, .08)]),
+    "SuyBlade": (None, lambda r, p: [(sweep(r, 3000 * p, 6500, .09, .4, "swell"), -3, 0), (contact(r, 4500, 9500, 3), -7, .03), (ring(r, "steel", 2794 * p, 90), -13, .03), (thump(210, 130, 40), -11, .03)]),
+    "SuyDraw": (None, lambda r, p: [(cork(r, p * .75), -4, 0), (bubbles(r, .2, 240, 600, 5), -6, .04), (sweep(r, 900, 4800, .28, .5), -3, .22), (ring(r, "steel", 2093, 320), -12, .3), (thump(170, 85, 120), -8, .3)]),
+    "SuyCross": (None, lambda r, p: [x for k in range(3) for x in ((sweep(r, 5200, 1700, .12, .45, "fall"), -4, k * .22), (contact(r, 3500, 9000, 6), -5, k * .22 + .03), (ring(r, "steel", 1760 * (1 + .12 * k), 220), -11, k * .22 + .03))] + [(thump(150, 50, 420), -3, .47), (ring(r, "bell", 587, 700), -13, .48)]),
     "AngelFall": (-3, lambda r, p: [(sweep(r, 3800, 600, .12, .6, "fall"), -9, 0), (contact(r, 2500, 8000, 14), -3, 0), (thump(140 * p, 50, 500), -5, 0), (body(r, 300, 1700, 240), -4, 0), (ring(r, "bell", 440 * p, 1500), -6, 0), (crumble(r, 1.1, 700, 3200, 28), -9, .05)]),
 }
 

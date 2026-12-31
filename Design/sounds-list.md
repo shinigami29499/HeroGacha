@@ -95,3 +95,7 @@ Fight sounds keep their recordings and get calculated layers (`Tools/synth.py`).
 - A stack that is added or runs out, and bleed and burn: they come many times a second in a full fight.
 - Aiming: nothing sounds while the finger moves; sending the ultimate sounds like a button, and then the ultimate itself begins.
 - Lielle using up the bleed stacks of an enemy: that hit is always critical and has the sound of a critical hit.
+
+## Reinhart and Suyin (31 December 2026)
+
+Worked out by the script alone, no recording under them: `RnhBlade`, `RnhStand`, `RnhWall`, `SuyBlade`, `SuyDraw`, `SuyCross` (`Tools/synth.py`). Before, the two made no sound.

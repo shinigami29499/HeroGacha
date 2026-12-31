@@ -193,6 +193,12 @@ Sound redesign, 30 December 2026. These are tones, so that they stand clear of t
 | `NashNight` | her ultimate begins: night falls | the light goes: a slow falling chord of dark bells | 1.6 | -6 | 1 |
 | `NashStarburst` | the night stars on one enemy burst | a bright, hard crack of glass with weight under it | 0.6 | -6 | 3 |
 | `NashDawn` | her ultimate ends: the night is over | a last soft chord that rises and lets go | 1.6 | -5 | 1 |
+| `RnhBlade` | a cut of Reinhart's long sword lands | a broad, weighty slice with a short warm ring | 0.4 | -9 | 3 |
+| `RnhStand` | his skill: the shield is set on the ground and he calls the enemies | a low knock and one warm bell; firm and calm | 1.2 | -6 | 1 |
+| `RnhWall` | his ultimate: the wall goes up | a deep slam, a great bell and a rising chord | 1.6 | -2 | 1 |
+| `SuyBlade` | a thrust or cut of Suyin lands | very light and quick: air and a thin tick | 0.3 | -11 | 4 |
+| `SuyDraw` | her skill: she drinks and sweeps | the gourd's cork and a gulp, then one wide sweep | 1 | -7 | 1 |
+| `SuyCross` | her ultimate: three crossing cuts | three fast slices, each a step higher, the last with weight | 1.3 | -4 | 1 |
 
 ## How the game mixes them
 
