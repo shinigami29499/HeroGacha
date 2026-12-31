@@ -12,6 +12,8 @@ Task from the coordinator: one style for all backgrounds, a flow the owner can r
 ## Held
 The coordinator stopped new drawing while 1.51 is built (needs 6 GB free). The file `HOLD` in the picture folder makes the flow refuse to draw: delete it when the release is out.
 
+Where the batch stopped (all of my drawing has ended, no heavy slot held, models unloaded): the only place picture drawn was the lin-village floor, renamed `places/lin-village-ground-101-rejected.png`. Every other place is still to draw, and so are the three redraws and the workflow 5 test.
+
 ## Then
 1. Draw: `backgrounds.py place <ids> story,ground` through `.claude/scripts/heavy.py`. Order for the Environment lead: lin-village, lamp-road, silver-city, red-fortress, hidden-village; then the rest of the first chapters (mountain-yard, ford, valley-road, elm-cross, herb-village, dawn-road, evening-road, sheepfold-fork), then the other places.
 2. Redraw: story-gold (flawed; say "ivory"), story-red (too much fire), story-village (one lone shrine).
