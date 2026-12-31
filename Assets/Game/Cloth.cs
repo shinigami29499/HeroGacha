@@ -33,6 +33,7 @@ public partial class Cloth : MonoBehaviour
         public Vector3[] outward, outside; public Vector3 upward;          // a closed skirt: where the outside of each chain is and where up is, seen from the anchor
         public Vector3[] fitted, shown; public float fit; public bool gown;          // gown: a closed dress down to the shins, laid round her legs in a fall like the robe; shown: what the bones get; fit: how far a fallen robe lies round the legs, 0 to 1
         public bool open;                             // a coat or a cloak: open in front, its last chain is not tied to the first
+        public bool light;                            // Tansy's torn cloak: it streams behind her when she goes and stirs in the air when she stands
         public bool heavy;                            // Lin's long coat: the air takes it when she goes, and it swings on after her
     }
 
@@ -89,6 +90,7 @@ public partial class Cloth : MonoBehaviour
             }
             s.heavy = skirt && s.open && s.chains == 8; if (s.heavy) s.hold = 4;          // only hers has eight chains and is open
             if (skirt && s.open && s.chains == 30) { s.hold = 6; s.weight = 11; }          // Suyin's silk robe, thirty chains: it gives to the air and settles slowly (owner, 31 December 2026: "sway naturally")
+            s.light = cloak && s.rows > 4; if (s.light) { s.hold = 3.5f; s.weight = 10; }          // owner, 1 January 2027: "this part still stif"
             sheets.Add(s); if (cloak) Cape = s.now;
         }
         before = transform.localToWorldMatrix; who = GetComponent<Fighter>(); stood = transform.position;
@@ -131,7 +133,7 @@ public partial class Cloth : MonoBehaviour
             }
             if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);          // before the cloth settles, so the legs have the last word
             if (s.outward != null) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
-            else { var wind = s.heavy ? air : Vector3.zero; Step(s, dt / 2, -transform.forward, wind, clock); Step(s, dt / 2, -transform.forward, wind, clock + dt / 2); }
+            else { var wind = s.heavy ? air : s.light ? air * .7f + transform.right * (Mathf.Sin(clock * 1.5f) * 3.5f) - transform.forward * (2.5f + 3.5f * Mathf.Sin(clock * 2.1f + 1)) : Vector3.zero; Step(s, dt / 2, -transform.forward, wind, clock); Step(s, dt / 2, -transform.forward, wind, clock + dt / 2); }
             s.shown = s.now;
             if ((hers != null || s.gown) && s.outward != null)
             {
