@@ -1,3 +1,11 @@
+# 50 1.44 2026-12-31
+- Tansy's healing and guard now look and sound like herbs: leaves, vines, green vapour and her bottle.
+- Tansy stands ready like a herbalist, no longer with her hands in prayer.
+- Reinhart holds his shield in front of him when he guards, whichever way he faces.
+- Lin's braid swings less and hangs more naturally.
+- Isveig and Suyin hit harder.
+- Tansy, Reinhart and Suyin have new skill pictures. They and Lielle have new faces.
+
 # 49 1.43 2026-12-31
 - Chapters 8, 12, 62 and 64, the ones with a mini boss, are no longer harder than the chapters beside them.
 - In the playground you can swipe the row of heroes sideways to reach every one of them.
