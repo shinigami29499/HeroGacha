@@ -18,7 +18,7 @@ public partial class Hud
     // A tall, narrow card shows every hero alike: head to waist, the face the same size and at the same height (owner, 31 December 2026). The drawing is only cut, never drawn out.
     // Where the face is, in points of the 720 x 1008 card: between the eyes, and from there down to the chin (the numbers of "head" in Tools/cards.py; Evamor's own, beside her sister).
     static readonly Dictionary<string, Vector3> Faces = new() { { "lin", new(358, 262, 68) }, { "evamor", new(438, 262, 68) }, { "severine", new(338, 260, 82) }, { "lielle", new(362, 262, 66) }, { "tansy", new(352, 262, 88) }, { "reinhart", new(359, 262, 66) }, { "suyin", new(358, 264, 90) }, { "nashira", new(360, 265, 66) }, { "isveig", new(356, 264, 70) } };
-    const float Narrow = .55f, ToWaist = 10.5f, EyesAt = .27f;          // below this width to height; the card shows this many times the way from eyes to chin, with the eyes this far down
+    const float Narrow = .65f, ToWaist = 10.5f, EyesAt = .27f;          // below this width to height; the card shows this many times the way from eyes to chin, with the eyes this far down
     static Rect Waist(float shape, float own, Vector3 face)
     {
         float h = Mathf.Min(1, ToWaist * face.z / 1008), w = h * shape / own; return new Rect(Mathf.Clamp(face.x / 720 - w / 2, 0, 1 - w), 1 - Mathf.Clamp(face.y / 1008 - EyesAt * h, 0, 1 - h) - h, w, h);
