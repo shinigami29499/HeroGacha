@@ -10,6 +10,7 @@ Owner, 1 January 2027: "new battle ground base on chapter story", "model backgro
 | mountain-yard | `yard` | 2, 4, 92 to 102 | the small wooden house, pot on its fire, old pine, washing, fence, a sea of clouds with peaks; first gold of the morning |
 | silver-city | `lake` | 14 | quay with a landing stair, mirrors in silver frames, lilies and paper lights, towers and moon as images in the still lake; moonlight |
 | lamp-road | `avenue` | 31 | ivory stair with red carpet between two kneeling angels, bronze lamps, orange trees, golden cloth; the domes of the holy city lie below; low sun |
+| vellamar-quay | `quay` | 51, 52, 54 to 60 | painted planks and a pier, sailing boats, stalls with striped awnings, glowing green bottles, paper lights, houses on piles over a turquoise sea; sunset |
 | red-fortress | `fortress` | none yet | red wall with bronze caps, fire bowls, weapon racks, straw men, crimson cloth, cliffs and towers below; ember dusk |
 | hidden-village | `hidden` | none yet | open halls with paper doors, bamboo, practice posts, wooden swords, drum, spring and basin, stone lanterns; morning mist |
 

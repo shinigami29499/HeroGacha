@@ -28,12 +28,12 @@ class Set:
         for s in shapes:
             self.parts[part].append(s)
 
-    def wet(self, *shapes):
-        """Stands in or over still water: it gets its mirror image, which is seen through the surface at self.water."""
+    def wet(self, *shapes, split=.7):
+        """Stands in or over still water: it gets its mirror image, which is seen through the surface at self.water. split: longest edge before the cut at the water; 0 for upright things."""
         def cut(p):          # what is under the water is not drawn, in neither of the two
             p[:, 1] = np.maximum(p[:, 1], self.water - .02); return p
         for x in shapes:
-            x = kit.fine_split(x, .7).bent(cut); self.add('back', x); self.add('mirror', x.mirrored(self.water - .015))
+            x = (kit.fine_split(x, split) if split else x).bent(cut); self.add('back', x); self.add('mirror', x.mirrored(self.water - .015))
 
     def lamp(self, x, y, z, power=1.):
         self.lamps.append((x, y, z, power))
