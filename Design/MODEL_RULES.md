@@ -26,3 +26,4 @@ Add a line every time the owner asks for a model or skill to be redone: hero, wh
 | Suyin | trousers where she wears tight stockings; stiff skirt | colour the legs, no trousers; more skirt bones |
 | Suyin | attacks did not feel like a Chinese assassin sword style | motion follows the hero's weapon and school; pierce and slash |
 | Reinhart | sword and shield not used; sword too small, shield too big; dash was not a shield bash | use the weapons in every fight move; take sizes from the design |
+| Tansy | "2 floating ribbon b2 her still stiff" (1 January 2027): the two teal halves of her torn cloak hung at her back like a crumpled box in 1.50 | loose cloth moves when she stands too, not only when she runs; look at every hanging piece in idle and in a run before shipping |

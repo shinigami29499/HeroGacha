@@ -5,6 +5,52 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (1 January 2027): teams of seven, packs of three, no limit on monsters (`claude/fight-153-2fa4dd`)
+
+- **Owner:** `Teams/confirmed/team-and-monsters.md`.
+- **Team size** is `Amounts.TeamMost` (7), the only place. A new player still starts with the five usual heroes, places 6 and 7 are empty. A column still takes three; the one team with seven bodies who fight close by (six melee heroes and Evamor) puts a fourth into one column.
+- **Saves:** places 0 to 4 and Mor stay where they were, the new places come after them (`Formation.Filed`). Old saves and saved teams load as before. If somebody goes back to an older version and changes the team there, heroes 6 and 7 of it are lost.
+- **No limit:** the 8 on the field and the 40 in a round are gone. The first eight (a pack counts as one) walk in as a team, the rest follow at once, one every .22 s. A squad of the Bright Guard keeps its size of 6 to 10, because its line is built for that.
+- **Packs** (`FoePack.cs`): the plain fighter, the assassin and the thrower of the Gloam come as three. Each is 75 % as tall and has 45 % of the health and of the damage; it pushes and staggers less by the same share. Big and alone stay shield bearers, the warrior who breaks up dashes, giants, mini bosses and all soldiers.
+- **Crushing blows:** small ones strike none. Where they are struck (endless from round 3, chapters whose giant has a name), one fighter in eight stays big for it. In endless they come less often: about 10 a run instead of 14.
+- **At once on the field** (simulator): round 1 about 18, round 5 about 30, round 10 about 48, round 20 about 96.
+- **Win rates** (simulator, AUTO, 18 fights each on 14 chapters; chapter strengths not changed; one chapter is give or take 20, the mean about 5):
+
+| Chapter | 1 | 2 | 4 | 8 | 10 | 12 | 15 | 20 | 29 | 36 | 51 | 67 | 81 | 96 | mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| five, before | 100 | 100 | 72 | 78 | 78 | 78 | 61 | 94 | 78 | 83 | 72 | 83 | 56 | 83 | 80 |
+| five, now | 100 | 100 | 100 | 78 | 100 | 78 | 61 | 94 | 78 | 56 | 78 | 56 | 39 | 67 | 78 |
+| seven, now | 100 | 100 | 100 | 83 | 100 | 100 | 89 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 98 |
+
+  With five the mean is as before, but early chapters are easier and those from about 36 on harder. **With seven (Lin, Severine, Lielle, Nashira, Tansy, Reinhart, Isveig) the story is won nearly always.** Endless on level 20: five fall in round 11.5 (before 11.8), seven in 15.9.
+- **Cost of a picture** (Unity editor, 1920 x 1080, Ultra, RTX 3070, a fight full of effects in which nobody falls, middle value; other jobs ran on the PC at the same time):
+
+| Fighters | ms a picture | triangles | draw calls |
+| --- | --- | --- | --- |
+| 5 heroes, 8 enemies (the old most) | 19.8 | 2.1 million | 441 |
+| 5 heroes, 32 enemies (round 5) | 22.9 | 3.0 million | 564 |
+| 7 heroes, 32 enemies (round 5) | 29.5 | 3.5 million | 713 |
+| 5 heroes, 62 enemies (round 12) | 31.7 | 4.1 million | 776 |
+
+  Two more heroes cost about as much as 30 more small monsters. Not measured on a phone and not in a finished build.
+- **Seen in Unity** (pictures in `D:/AnimeArt/HeroGacha/work/fight-153/`): packs read well beside the big ones, seven hero blocks fit the bottom row, no shader error. From about 60 enemies on, their bars and signs lie over each other in the crowd.
+- **Dark star before the round:** Nashira may cast it while both teams still walk in, and it draws the enemies away from their places. This was so before the packs. Open: whether heroes should wait for the round to begin.
+- **Runs without sound** (owner, 1 January 2027): `Assets/Editor/QuietRuns.cs` holds `AudioListener.volume` at 0 in batch mode and leaves an editor with a window alone. Not `EditorUtility.audioMasterMute`: Unity keeps that in the settings all its editors on this PC share. A build started with `-demo` mutes itself (Autopilot.cs; not tried in a build). In a silent run Unity does not work the sources out, so the music check judges only their playing and volume and says so; whether a new track really gives a sound needs one run with sound.
+- **Next, if the owner wants the story to stay a challenge with seven:** set the chapter strengths for seven heroes. Not done, as told.
+- **Drafts for the UI writer** (nothing is in the game): patch lines "A team can now have up to 7 heroes.", "Small monsters now come in packs of three, each smaller and weaker.", "All monsters of a round now enter without waiting."; help card Round: "Small monsters come in packs of three."
+- **For Interface:** `HudTeams.cs:14`, `:20` and `HudChapters.cs:176` still count five places.
+
+## Now (1 January 2027): Tansy heals by the second and lowers damage (`claude/fight-152-8e7f94`)
+
+- **Owner:** "focus on life per sec regeneration and damage reduction buff". Two of her skills are new, their names stay; passives and ultimate are unchanged.
+  - **Third Remedy:** every third attack heals the ally with the lowest health 3.3 % of full health a second for 4 s (before: 8.8 % at once and a barrier). A new one on the same ally starts the time anew and never heals faster.
+  - **Herb Screen:** cleanses all heroes and gives each 3 defense stacks (30 % less damage) for 5 s, every 10 s. When she uses it by herself is as before. It no longer pushes or stuns and gives no immunity. A crushing blow takes 30 % less under it (before: half).
+- **Ground markers:** neither skill draws one. The leaf ring at the feet stays with her ultimate alone.
+- **Kept for Celestia:** Third Light and Sanctuary are still in the code; a kit with `second = Second.Sanctuary` has them. No hero has it now, `HolyCheck` and `AreaCheck` switch it on for their part.
+- **Balance** (simulator, AUTO, default team, chapters 10, 20, 36, 66, 96, 64 fights each): 71 % before, 73 % now. With 4 % and 6 s it was 82 %, with 3 % and 6 s 79 %.
+- **Drafts for the UI writer:** the two texts in `Celeste.cs`, three lines under Tansy in `playground.txt`, the Herb Screen line under "Crushing blow" in `help.txt`; a patch line.
+- **For Sound:** `CelestiaSanctuary` still has the low push in it, but Herb Screen pushes nobody now. **For VFX:** `HolyArt.Screen` (leaves round each hero, 1 s) is new, seen in `Tools/look/run.sh screen` only.
+
 ## Now (31 December, improvement round): skill texts, free-mode rewards, 16 chapters (`claude/fight-lead-20261231b`)
 
 Fight lead of the brief `lead-fight-improve`, worktree `fight-lead-1231b`. Holds `claude/fight-lead-20261231`.

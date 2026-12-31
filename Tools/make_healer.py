@@ -1,7 +1,7 @@
 """Builds the new healer (31 December 2026) on the skeleton, face and hands of our own VRoid hero, like make_lielle.py builds Lielle.
 blender -b --factory-startup -P Tools/make_healer.py -- hero.vrm <out folder>   (pictures: Tools/show_form.py)
 Common parts: hero_base.py, hero_face.py. Hair and clothes: healer_parts.py.
-Her look is the owner's four-view sheet (work/healer-owner-2026-12-31); the card gives the face. She carries no staff: the bones Staff and Lantern stay, empty, in her left hand, because the fight finds them by name."""
+Her look is the owner's four-view sheet of 1 January 2027 (work/tansy-owner-2027-01-01); the card gives the face. She carries no staff: the bones Staff and Lantern stay, empty, in her left hand, because the fight finds them by name."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
 MARK = "Healer"; ASSETS = "Tansy"; FORM = 2                             # five and a half heads, as the other new bodies; see hero_base.py
@@ -9,8 +9,8 @@ exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), 
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours of the sheet, each with its shade
-SHADED = dict(skin=("fbe3d4", "d9a89c"), white=("f4eedf", "c9bfb4"), ivory=("e3d3ac", "ab9672"), gold=("cfa85a", "8f6c30"), green=("9dbb8c", "64845f"), teal=("6d9d9b", "43696e"), brown=("77513c", "4a2f25"), dark=("4a332b", "2d1e1b"),
-              hair=("37303a", "1e1923"), mid=("2e2833", "18141d"), deep=("28222c", "141119"), gem=("45ae7c", "23704f"), glass=("a9d6ee", "5f95bf"), shade=("ded3c6", "a89c97"))
+SHADED = dict(skin=("fbe3d4", "d9a89c"), white=("f6efe2", "cdc2b8"), gild=("d3b172", "9b7842"), gold=("c79a52", "85602c"), green=("a3bb87", "6b8560"), teal=("90b4a8", "567d7d"), brown=("80593f", "4e3427"), dark=("5b4034", "382521"),
+              hair=("4b3b39", "291f22"), mid=("423331", "231a1d"), deep=("382b2a", "1d1619"), gem=("2f9a6c", "155240"), glass=("cfe6ee", "8fb2c4"), blue=("4a9bd0", "2b679c"), glove=("8d6d69", "5c4448"), tassel=("e8d09c", "b3925c"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
 def tones(name, base):
@@ -29,20 +29,20 @@ def front(x, z, off=0):
     w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off; s = max(-1, min(1, x / w)); return around(z, math.copysign(math.asin(abs(s) ** (1 / .90)), s), off)
 
 # ---------------------------------------------------------------- long dress to the tops of the boots: one shape for both layers, so none looks through the other
-SKTOP, SKLOW = 1.055, .400
-SKC, SKR = 24, 5                                       # chains round the skirt, points in each
-FOLDS, FOLD = 9, .011
-def sash_z(a): return 1.052 + .006 * math.sin(a)
+SKTOP, SKLOW = 1.088, .275
+SKC, SKR = 24, 6                                       # chains round the skirt, points in each
+FOLDS, FOLD = 9, .012
+def sash_z(a): return 1.086 + .006 * math.sin(a)
 def skirt(a, z, off=0):
     """A point of the skirt at angle a and height z; off: how far this layer lies over the innermost one."""
     t = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .006)
-    low = Vector((s * .218, .014 - c * (.160 if c > 0 else .200), z)); p = top.lerp(low, t ** .62); p.z = z
+    low = Vector((s * .292, .014 - c * (.222 + .009 * (1 - c)), z)); p = top.lerp(low, t ** .62); p.z = z
     out = Vector((s, -c, 0)).normalized(); return p + out * (off + FOLD * t * math.cos(FOLDS * a) + .014 * math.sin(math.pi * min(1, t * 1.1)))
 
 # ---------------------------------------------------------------- frills on the upper arms: apart from the dress
 def frill_(s, v, a, off=0):
     """The short wide sleeve; a = 0 is up. v: from the shoulder (0) to the hem (1)."""
-    x = .120 + .150 * v; r = mix(v, .040, .048, .064) + off; up = math.cos(a); k = 1 + .08 * v * math.cos(6 * a)
+    x = .120 + .215 * v; r = mix(v, .040, .050, .064) + off; up = math.cos(a); k = 1 + .08 * v * math.cos(6 * a)
     return Vector((s * x, .022 + math.sin(a) * r * k, 1.329 + up * r * k * (.90 if up > 0 else 1.30)))
 
 # ---------------------------------------------------------------- locks, braids, charms of the belt
@@ -54,11 +54,10 @@ for n_ in LOCKS:                                        # four pieces each, on t
 for s, k in ((1, "L"), (-1, "R")):
     LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(68), deg(26), .016), Vector((s * .132, -.024, 1.540)), Vector((s * .126, -.034, 1.470)), Vector((s * .116, -.056, 1.410)), Vector((s * .112, -.078, 1.362)), Vector((s * .122, -.092, 1.335))]
     # from behind the ear forward over the cape, down the front to the belt (sheet); eight pieces, so that Sway.cs lets it hang as a rope
-    end_ = 0 if s > 0 else .035
-    LOCKS[f"Hair_braid{k}"] = [Vector(p) for p in ((s * .108, .000, 1.492), (s * .100, -.052, 1.446), (s * .092, -.102, 1.396), (s * .090, -.140, 1.340), (s * .092, -.168, 1.280), (s * .094, -.166, 1.220), (s * .092, -.150, 1.170 + end_ * .5), (s * .088, -.140, 1.125 + end_), (s * .084, -.136, 1.085 + end_))]
+    LOCKS[f"Hair_braid{k}"] = [Vector(p) for p in ((s * .112, .000, 1.492), (s * .110, -.048, 1.450), (s * .104, -.092, 1.405), (s * .099, -.122, 1.362), (s * .096, -.138, 1.322), (s * .094, -.148, 1.285), (s * .092, -.152, 1.255), (s * .091, -.152, 1.225), (s * .090, -.150, 1.192))]
 CHARMS = {}                                             # what hangs from the belt
-for i, (a_, long_) in enumerate(((.05, .200), (.30, .165), (.62, .130), (.78, .085))):
-    CHARMS[f"Ribbon_charm_{i}"] = [skirt(a_ + .03 * t * (i % 2), sash_z(a_) - .012 - long_ * t, .046 + .012 * t) for t in (0, .34, .67, 1)]
+for i, (a_, z_, long_, off_) in enumerate(((-.58, 1.062, .200, .034), (.62, 1.062, .105, .034), (.86, 1.062, .105, .034), (.62, .905, .075, .040))):          # the chain with the brown tassel, two pale tassels, the green drop under the ring of the strap
+    CHARMS[f"Ribbon_charm_{i}"] = [skirt(a_, z_ - long_ * t, off_ + .008 * t) for t in (0, .34, .67, 1)]
 STAFF, STAFF_UP = Vector((.668, -.004, 1.296)), Vector((0, -1, 0))                                       # in her left fist
 
 def grow():
@@ -71,8 +70,9 @@ def grow():
     single("Staff", "J_Bip_L_Hand", STAFF, STAFF_UP * .1)
     single("Lantern", "Staff", STAFF + STAFF_UP * .020, STAFF_UP * .1)          # her light leaves from her hand (Holy.Lantern finds it by name)
 TC, TP = 9, 5                                          # chains of the long ends of the cape, pieces in each
+TTOP, TLOW = 1.190, .470
 def tail_at(u, v):
-    s = 2 * u - 1; return Vector((s * mix(v, .155, .175, .200, .225, .245), mix(v, .140, .165, .198, .230, .248) - .060 * abs(s) ** 2.2, 1.205 + (.605 - 1.205) * v))
+    s = 2 * u - 1; return Vector((s * mix(v, .150, .205, .262, .312, .350), mix(v, .150, .185, .222, .262, .296) - .095 * abs(s) ** 2.2, TTOP + (TLOW - TTOP) * v))
 skeleton(grow)
 
 HALF = 0.00                                             # how far her lids are down at rest
@@ -86,7 +86,7 @@ def quiet():
     mouth = float(np.mean([(m @ base[i]).z for i in used("FaceMouth") if abs((m @ base[i]).x) > .012]))
     for i, q in enumerate(base):
         p = m @ q; near = math.exp(-((p.z - mouth) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y)
-        calm[i] += back @ Vector((0, 0, near * (.0072 * min(1, abs(p.x) / .018) ** 1.8 - .0022)))
+        calm[i] += back @ Vector((0, 0, near * (.0036 * min(1, abs(p.x) / .018) ** 1.8 - .0022)))
     # The eyes of the face we start from rise outwards, which looks sly and, from the camera of the fight, angry. Each eye turns a little: inner corner up, outer corner down.
     ring_ = [m @ base[i] for i in used("EyeIris")]; ex, ez = float(np.mean([abs(p.x) for p in ring_])), float(np.mean([p.z for p in ring_]))
     for i, q in enumerate(base):
@@ -111,7 +111,7 @@ def quiet():
     for i, v in enumerate(face.data.vertices): keys[0].data[i].co = rest[i]; v.co = rest[i]
 quiet()
 slim()
-large_eyes()
+large_eyes(1.0)
 parts("healer_parts.py")
 
 def kept(c, name):
@@ -128,7 +128,7 @@ SHADES["CLOTH"] = (.76, .76, .86); SHADES["HAIR"] = (.86, .84, .86)
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(chin_=0)
 short_chin()
-def LAST(): card_face(open_=1.24, wide=1.05, tilt=-.02, iris_=1.10, brow=-.001, stern=-.12, thick=.9); ears_back(); close_needles()      # open, soft, hopeful eyes and a small chin, as on the card
-save(lambda g: np.clip(np.where(g < .5, np.array([.62, .39, .10]) * (.35 + .65 * g / .5), np.array([.62, .39, .10]) + (g - .5) / .5 * np.array([.36, .50, .42])), 0, 1))       # amber
+def LAST(): card_face(open_=1.18, wide=.90, tilt=.02, iris_=1.10, brow=-.001, stern=-.12, thick=.9); ears_back(); close_needles()      # open, soft, hopeful eyes and a small chin, as on the card
+save(lambda g: np.clip(np.where(g < .5, np.array([.80, .27, .04]) * (.35 + .65 * g / .5), np.array([.80, .27, .04]) + (g - .5) / .5 * np.array([.18, .36, .18])), 0, 1))       # amber
 
 own_face()

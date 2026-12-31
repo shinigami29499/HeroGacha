@@ -52,7 +52,7 @@ public static partial class Sim{
   if(a[0]=="cues"){Cues_(a);return;}
   if(a[0]=="blow"){Blow_(a);return;}
   if(a[0]=="foes"){Foes_(a);return;}
-  if(a[0]=="fights"){Fights_(a);return;}
+  if(a[0]=="fights"){Fights_(a);return;}if(a[0]=="cost"){Cost_(a);return;}
   if(a[0]=="feel"){Feel_(a);return;}
   if(a[0]=="classes"){Classes_(a);return;}
   if(a[0]=="vow"){Vow_(a);return;}

@@ -578,9 +578,9 @@ def both():
     finish(body, "Full", False); finish(simple, "Body", True)
 
 HEADSIZE = .88                                        # owner, 27 December 2026: "12%" smaller than before, in both builds
-def smaller_head(k=HEADSIZE):
-    """Head, face and what sits on them shrink around the joint of the head; braid and long hair (Hair_tail) keep their length and only move along. Bones and all corners change alike, so the sizes in Joints.cs stay as they are. Call after both()."""
-    at = JOINT["J_Bip_C_Head"].copy(); less = Matrix.Translation(at) @ Matrix.Scale(k, 4) @ Matrix.Translation(-at); way = {}
+def smaller_head(k=HEADSIZE, wide=1, deep=1, ahead=(0, 0, 0)):
+    """Head, face and what sits on them shrink around the joint of the head; braid and long hair (Hair_tail) keep their length and only move along. Bones and all corners change alike, so the sizes in Joints.cs stay as they are. Call after both(). wide, deep: a narrower, shallower head. ahead: how far off that joint the still point lies (Lin: her head also comes a little to the front)."""
+    at = JOINT["J_Bip_C_Head"] + Vector(ahead); less = Matrix.Translation(at) @ Matrix.Scale(k, 4) @ Matrix.Diagonal((wide, deep, 1, 1)) @ Matrix.Translation(-at); way = {}
     def go(b, m):
         if b.name.startswith("Hair_tail") and not b.parent.name.startswith("Hair_tail"): m = Matrix.Translation(less @ JOINT[b.name] - JOINT[b.name])
         way[b.name] = m

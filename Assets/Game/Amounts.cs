@@ -34,7 +34,9 @@ public static class Amounts
     public static readonly bool Unlocked = true;
     /// <summary>The heroes everybody has without a draw.</summary>
     public static Job[] Given => Unlocked ? Built : Starts;
-    /// <summary>The five places of the team as long as the player has not chosen, one of each class; also who comes first into a place where a saved team had somebody a second time (Progress.Team).</summary>
+    /// <summary>So many heroes a team holds (owner, 1 January 2027: "allow up to 7 hero in team"); fewer may stand in it. The one place for this number: saves, columns, the fight and the pages ask here.</summary>
+    public const int TeamMost = 7;
+    /// <summary>The first five places of the team as long as the player has not chosen, one of each class; the places after them begin empty; also who comes first into a place where a saved team had somebody a second time (Progress.Team).</summary>
     public static readonly Job[] Team = { Job.Warrior, Job.Knight, Job.Assassin, Job.Mage, Job.Healer };
 
     // Levels: raising from level L to L + 1 costs RaiseCoins x L coins and 1 + L / BookEvery books (whole numbers).
