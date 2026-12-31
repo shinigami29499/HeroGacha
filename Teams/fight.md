@@ -9,7 +9,8 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
 Fight lead of the brief `lead-fight-2026-12-31b`, worktree `fight-lead-1231`. Coordinator: `orca_session_id:b86d1192-7577-4fd6-84d9-d7422caa7de6` (write to it with `orca orchestration send`; SendMessage does not reach that address).
 - **Done, merge_ready sent** (`ba2f5d16`): starts of chapters 8 (11.25), 12 (12), 62 and 64 (14.5); chapter 15 left. The `evamor` check's two faults were the check's.
-- **Running:** win shares with Isveig, Reinhart, Suyin in their class hero's place (`Logs/sim/bal.csv`, `bal-jobs.txt`).
+- **Balance done** (simulator, AUTO, chapters 10, 20, 36, 66, 96, 64 fights each, a value is give or take 12): mean of the team with Lin 75 %; with Isveig in her place 37 before, about 63 now (strike 2.2, might 1.6); with Suyin in Lielle's place 51 before, about 62 now (strike 1.8, might 1.5); Reinhart needed nothing. Base stats of the class are kept (Isveig's brief): 1.5 times the health gave about the same 63 and was dropped.
+- **Left:** both are still about 12 under, most in chapters 66 and 96, and are the first to fall (lowest hero 0 %); a next step would be her own survival skills (Isveig's ice shell, Suyin's passive), not class stats. The team with a Ranger instead of the Mage is about 10 weaker (not touched). Chapter strengths are not retuned. Nothing seen in Unity.
 
 ## Now (31 December): Tansy takes Celestia's place (`claude/fight-tansy`, holds `claude/fight-assassin` and `claude/story-tansy`)
 
