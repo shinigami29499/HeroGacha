@@ -22,6 +22,7 @@ Not measured on the phone.
 
 ## For the release
 
+- `origin/main` of 1 January 2027 (`90b53de5`) is joined into this branch (`841e578a`). Two conflicts, `Floor.shader` and `Light.hlsl`: the fires keep the loop of their own from `main` (8 fires), the lamps come from the place. Checked again in Unity after the join: `run5`.
 - Nothing by hand: no scene, prefab or `Arena.asset` was changed. The normal build of the scene is enough; the sets, their shaders and the shared ground come from `Resources/Scenery`.
 - `*.bytes` in that folder go through Git LFS (`.gitattributes`), like the pictures.
 - Shared files touched, small additions that change nothing on the court: `Weather.cs`, `Crater.cs`, `Crater.shader`, `Floor.shader`, `Light.hlsl`, `Stage.hlsl`, `Autopilot.cs` (part "places"), `Live.cs` ("place <id>").
