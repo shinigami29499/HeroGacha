@@ -272,3 +272,7 @@ The owner's: the gold, silver and red kingdoms and what each excels in; Solenne 
 - Reinhart lets in more frightened people than he was told to.
 - Celestia has her old part again (owner: "Give it back"), so the 31 December notes on Tansy taking it, her post as chief healer and the cut arm no longer count. Tansy's world page is now "The hidden village", and "The first dawn" is back.
 - Tansy's hidden village, with her mother, the herbs and the rule of the names. The owner then gave the village its excellent swordsmen, read by the coordinator as the home of both Tansy and Suyin; ours: that Tansy never learned the sword.
+
+## Amarante (1 January 2027)
+
+The owner's: the red kingdom, the daughter of a war general, and her card and sheet. **Ours:** the name, the title "The Red Ribbon", that soldiers stood when she came into her father's house, that she washes and reties the ribbons of her sword after a fight, her spoken line, which asks to be called by her own name, and all her call-outs. Nothing says what her father thinks of her, whether he lives, or whose the sword was.

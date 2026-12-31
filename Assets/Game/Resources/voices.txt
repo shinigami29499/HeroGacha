@@ -90,6 +90,18 @@ win = Sheathed. You may breathe.
 lose = Did they... get away?
 lose = Relieved... at last.
 
+# Amarante
+enter = Make room. It is a long blade.
+enter = For Garance. Step aside.
+ultimate = All of its length!
+ultimate = Advance!
+low = I am still standing, Father.
+low = Do not send word home.
+win = Tidy. He would still find fault.
+win = Done. Where are my ribbons?
+lose = I did not... step back.
+lose = Tell him... I did not run.
+
 # Evamor
 enter = Nobody gets past me! | Nobody living, at least.
 enter = Stay close to me, sister! | If you insist.

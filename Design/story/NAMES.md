@@ -102,6 +102,10 @@ Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Sa
 
 1 January 2027. **Solenne** (so-LEN), made to sound like the sun (Latin *sol*, and *sollemnis*, solemn). The owner gave no name. No web or trademark search was done. Nashira, the first mage, is retired.
 
+## The general's daughter: Amarante
+
+1 January 2027. **Amarante** (am-a-RAHNT), French for amaranth, the red flower that does not fade. **Title:** The Red Ribbon. The owner gave no name. One web search each for "Amarante" and, before it, "Cerise" the same day: no game heroine called Amarante turned up; Cerise was dropped because Epic Seven has a hero of that name. No trademark search was done.
+
 ## The red kingdom: Garance
 
 1 January 2027, after the owner gave three kingdoms: gold, silver and red. **Garance** (ga-RONCE) is the old name of the red dye made from the madder root, the red of soldiers' coats. It stands beside *or* in Orisande and *argent* in Argenmere. In a text it may always be called "the Red Kingdom". No web or trademark search was done.

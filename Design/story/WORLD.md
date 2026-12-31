@@ -1,6 +1,6 @@
 # The story of the world
 
-This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Solenne, Isveig and Severine, most of Anselm, Garance and its name, and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
+This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Solenne, Isveig and Severine, most of Anselm and Amarante, Garance and its name, and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
 ## The world
 
@@ -224,6 +224,17 @@ She left the guard and took to the roads. She has not struck first since. She le
 **Heart**
 Grave, exact and very polite, she stands where the blow will fall. His charm hangs from her hilt and rings whenever she moves to draw.
 
+### Amarante
+
+**Past**
+Her father is a general of Garance. In his house the soldiers stood when she came in, even while she was small enough to walk under the table.
+
+**Path**
+The sword is longer than she is tall. Nobody has offered to carry it twice.
+
+**Heart**
+After a fight she washes the red ribbons and ties them back on, one knot at a time, while the others shout for their supper.
+
 ### Anselm
 
 **Past**
@@ -273,6 +284,7 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Solenne | The King's Lamp |
 | Isveig | The Waking Frost |
 | Severine | The Patient Blade |
+| Amarante | The Red Ribbon |
 | Anselm | The White Rampart |
 | Reinhart | The Sworn Shield |
 | Suyin | The Quiet Wanderer |
@@ -320,6 +332,11 @@ Go on. Tell me what I missed.
 
 After you. I never strike first.
 I did once. Once was enough.
+
+### Amarante
+
+You know my father's name.
+That is not mine. Ask again.
 
 ### Anselm
 
@@ -431,6 +448,10 @@ The guard called it a misfortune of the times, and said that no one would have d
 Now she walks the roads where there is no guard at all. She asks who goes there, and she waits for the answer. When a blow comes, she lets it come: she sets herself in its way, turns it on her blade, and only then does she strike. People who travel behind her say that they have never been so safe, or seen anyone so slow to begin and so quick to finish.
 
 Severine is grave and exact. Her manners are perfect, even to those who are trying to kill her, and she lets them go first through every door and into every fight. She counts the people in her care each evening and again each morning. She does not talk about that night. But if someone who is young and quick draws too soon, she lays two fingers on their wrist, and waits, and lets them look.
+
+## Amarante, the long version
+
+Amarante is a grown woman of Garance, the Red Kingdom, and the daughter of one of its war generals. She carries a sword that is longer than she is tall, with red ribbons wound about the blade. When people ask whose daughter she is, she tells them, and then she waits to be asked something else. She is tied to no other hero.
 
 ## Anselm, the long version
 
