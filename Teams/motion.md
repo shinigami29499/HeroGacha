@@ -5,9 +5,9 @@ Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "
 ## Jobs of 31 December, morning (branch `claude/motion-lead-2026-12-31b`)
 
 1. Lin's braid (`claude/lin-braid` `164fa344`, merged here): film old against new. Films go to `D:/AnimeArt/HeroGacha/work/motion/braid-2026-12-31/` (`whole.sh`, `resume.sh` there; a first turn hit the 40 minute limit because Unity stalled 14 minutes). **Done:** `merge_ready` sent for `claude/lin-braid-2` `5fb1121f` (simulator only, Unity failed twice; films `sim-*-old-left-new-right.mp4`). Unity notes: in this worktree a run took 8 to 14 minutes in script compiling while others built.
-2. Coordinator, owner's words: "Change tansy skills to nature type instead of using old celestia spell. Change her idle pose as well". Ours: `Character.cs` gives `Job.Healer` Celestia's `Prays()`; Tansy needs a herbalist's stand (bottle or satchel, no prayer). After the braid. Effects and sounds: VFX lead. Reply to `msg_11dbe84ce752`.
-3. Open lines in `Teams/bugs.md` (idle punching, straight arms): `9bd27289` is in `main`; check by film.
-4. Reinhart's shield guard: coded on this branch (`PosesSkills.cs` `RoundRight`, `RoundLeft`; film word `reinhart`), compiles, not seen.
+2. Tansy's herbalist stand: **done**, `claude/tansy-idle` `a437f71b`, `merge_ready` sent.
+3. Open lines in `Teams/bugs.md`: both **mended in `9bd27289`** (in `main`), seen in the simulator with the new Lin: standing, no jabs; walking, arms swing with bent elbows. Not seen in Unity; other heroes' walks not filmed.
+4. Reinhart's shield guard: **done**, `claude/reinhart-guard` (`Character` untouched; `Fighter.cs` hooks `ShieldRun`, `TurnsHeld`; the shield bone is turned in `HeroOath.cs`). Picture `D:/AnimeArt/HeroGacha/work/motion/reinhart-guard-2026-12-31.png`. Not seen: Unity, the guard over a walk or run.
 
 ## Captured Muay Thai and taekwondo for Lin (31 December 2026, branch `claude/motion-capture`)
 
