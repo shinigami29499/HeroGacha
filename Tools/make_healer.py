@@ -28,15 +28,15 @@ def around(z, a, off=0):
 def front(x, z, off=0):
     w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off; s = max(-1, min(1, x / w)); return around(z, math.copysign(math.asin(abs(s) ** (1 / .90)), s), off)
 
-# ---------------------------------------------------------------- long dress to mid-shin: one shape for both layers, so none looks through the other
-SKTOP, SKLOW = 1.055, .335
+# ---------------------------------------------------------------- long dress to the tops of the boots: one shape for both layers, so none looks through the other
+SKTOP, SKLOW = 1.055, .400
 SKC, SKR = 24, 5                                       # chains round the skirt, points in each
 FOLDS, FOLD = 9, .011
 def sash_z(a): return 1.052 + .006 * math.sin(a)
 def skirt(a, z, off=0):
     """A point of the skirt at angle a and height z; off: how far this layer lies over the innermost one."""
     t = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .006)
-    low = Vector((s * .232, .014 - c * (.172 if c > 0 else .208), z)); p = top.lerp(low, t ** .62); p.z = z
+    low = Vector((s * .218, .014 - c * (.160 if c > 0 else .200), z)); p = top.lerp(low, t ** .62); p.z = z
     out = Vector((s, -c, 0)).normalized(); return p + out * (off + FOLD * t * math.cos(FOLDS * a) + .014 * math.sin(math.pi * min(1, t * 1.1)))
 
 # ---------------------------------------------------------------- frills on the upper arms: apart from the dress

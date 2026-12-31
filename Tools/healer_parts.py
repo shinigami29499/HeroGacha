@@ -1,5 +1,5 @@
 """healer_parts.py: hood, short cape, long teal tails, long cream dress, braids, belt, satchel and boots of the new healer, after the owner's sheet of 31 December 2026. Run by make_healer.py, twice: LOW = False for the grown body, LOW = True for the one of the fight.
-Heights of the grown body: chin 1.45, belt 1.07 to 1.02, hem of the over-dress .41, of the under-dress .33, boots up to .26."""
+Heights of the grown body: chin 1.45, belt 1.07 to 1.02, hem of the over-dress about .47, of the under-dress .40, boots up to .35 (raised so that her walk reads from the camera of the fight)."""
 U = Vector
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
 ROUND = 28 if LOW else 40; ANGLES = np.linspace(0, math.tau, ROUND, False)
@@ -61,8 +61,8 @@ def layer(off, hem, colour, inner, rows):
     for i, t in enumerate(ts):
         for j, a in enumerate(SA): TONE[first + i * len(SA) + j] = max(0, min(1, .60 + .26 * math.cos(FOLDS * a) * min(1, .3 + t) - .40 * max(0, 1 - t / .30)))
     for i in range(len(under) * len(SA)): TONE[first + len(ts) * len(SA) + i] = .10
-under_hem = lambda a: .335 + .008 * math.cos(FOLDS * 2 * a)
-over_hem = lambda a: .470 - .065 * abs(math.cos(a)) ** 6 - .030 * abs(math.sin(a)) ** 8          # a point in front, at the back and at each side
+under_hem = lambda a: .400 + .008 * math.cos(FOLDS * 2 * a)
+over_hem = lambda a: .532 - .065 * abs(math.cos(a)) ** 6 - .030 * abs(math.sin(a)) ** 8          # a point in front, at the back and at each side
 layer(.000, under_hem, "white", "shade", 9 if LOW else 14)
 layer(.012, over_hem, "white", "shade", 8 if LOW else 12)
 line([skirt(a, over_hem(a) + .030, .019) for a in np.linspace(-math.pi, math.pi, 64 if LOW else 160)], .0018, "ivory", skirt_way())
@@ -139,9 +139,9 @@ def limb(s, z, a, off):
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = leg(s); A = np.linspace(-math.pi, math.pi, 24 if LOW else 36, False)
     loft([[limb(s, z, a, 0) for a in A] for z in np.linspace(.84, .42, 10)], "skin", w, "SKIN")
-    loft([[limb(s, z, a, .0030) for a in A] for z in np.linspace(.44, .28, 5)], "shade", w)
-    loft([[limb(s, z, a, .0055) for a in A] for z in np.r_[np.linspace(.29, .20, 4), np.linspace(.18, .10, 4)]], "brown", w)
-    bands([[limb(s, z, a, o) for a in A] for z, o in ((.245, .0085), (.262, .0150), (.305, .0170), (.312, .0085))], ["dark", "dark", "brown"], w)
+    loft([[limb(s, z, a, .0030) for a in A] for z in np.linspace(.46, .31, 5)], "shade", w)
+    loft([[limb(s, z, a, .0055) for a in A] for z in np.r_[np.linspace(.33, .22, 5), np.linspace(.18, .10, 4)]], "brown", w)
+    bands([[limb(s, z, a, o) for a in A] for z, o in ((.280, .0085), (.297, .0150), (.346, .0170), (.353, .0085))], ["dark", "dark", "brown"], w)
     X = float(np.interp(.12, heights, table[:, 0])); fw = lambda p: (lambda up, t: {f"J_Bip_{k}_LowerLeg": up, f"J_Bip_{k}_Foot": (1 - t) * (1 - up), f"J_Bip_{k}_ToeBase": t * (1 - up)})(step(.115, .165, p[2]), step(-.045, -.085, p[1]))
     for i, z in enumerate((.135, .160, .185, .210)):          # the lacing
         for way in (1, -1): line([limb(s, z + (.022 if q * way > 0 else 0), q, .0095) for q in np.linspace(-.42, .42, 4)], .0022, "ivory", w, sides=3, whole=True)
