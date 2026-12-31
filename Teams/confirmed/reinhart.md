@@ -24,3 +24,19 @@ Sent with a card drawing and a sheet (front, both sides, back, sword and round s
 | Design | card in the game, skill pictures |
 | Model | body, sword and shield (after Celestia) |
 | Motion, VFX, UI writer | once the kit and body exist |
+
+## Changes asked after 1.47 (owner, 31 December 2026), not started
+
+> fix reihart model which is currently not use shield nor sword
+> upscale sword size to greatsword
+> reduce shield size
+> fix fighting animation
+> fix dash -> should bash instead of current
+> add ghost trail on shoulder bash
+> reduce knight to only walk
+> knight passive: -> increase damage reduction base on heal upto 50%. damage reduction counter after defensive before final output. on reach 20% heal . cleanse all negative effect. on block knight will counter and mini stun target
+
+Picture: `D:/AnimeArt/HeroGacha/work/reinhart-owner-2026-12-31/in-game-fault.png`.
+
+Reading (coordinator): "heal" is health. The passive is the Knight class's, so it covers Severine too: damage reduction grows as health is lost, up to 50%, and is taken off after defense, before the final damage; on falling to 20% health every negative effect is cleansed (once each time, not again for 20 s); a blocked hit is answered with a counter and a mini stun. Knights only walk. The dash is a shoulder bash with a ghost trail. He must visibly fight with a greatsword and a smaller shield.
+
