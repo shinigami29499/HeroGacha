@@ -1,3 +1,6 @@
+# 48 1.42 2026-12-31
+- Tansy takes longer steps when she walks, so her boots show more often.
+
 # 47 1.41 2026-12-31
 - Suyin's robe no longer bunches into a lump when she runs.
 - Tansy's dress is a little shorter, so a bit more of her boots shows when she walks.
