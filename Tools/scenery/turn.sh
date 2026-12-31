@@ -1,5 +1,5 @@
 #!/bin/bash
-# turn.sh <folder for the results> <step>... : one unattended, silent Unity turn in this worktree. Steps: "places" (SceneryCheck), "demo:<place>" (the demo fight there), "perf:<place>:<words>", "size:phone" or "size:wide" for the steps after it.
+# turn.sh <folder for the results> <step>... : one unattended, silent Unity turn in this worktree. Steps: "places" (SceneryCheck), "demo:<place>" (the demo fight there), "perf:<place>:<words>", "touch::<parts of the big check>" on the court, "size:phone" or "size:wide" for the steps after it.
 # Through heavy.py: python -I .claude/scripts/heavy.py "environment 152: Unity" -- bash Tools/scenery/turn.sh <folder> places demo:lin-village
 # The build is needed every time: the scene in Git has no court in it.
 # Commit first: the build of the scene changes files, and at the end what it changed in Assets and ProjectSettings is put back.
@@ -20,6 +20,7 @@ if ready >> "$L"; then
     case $what in
       size) live "glass $place" >> "$L"; continue;;
       places) bash $T/touch.sh places "$W/places.txt" 1500 >> "$L" 2>&1; cp Logs/demo/place-*.png "$W" 2>/dev/null; grep "^place\|^the \|^after" "$W/places.txt" >> "$L";;
+      touch) bash $T/touch.sh "$words" "$W/touch.txt" 1500 >> "$L" 2>&1;;
       demo) rm -rf Logs/demo; bash $T/film.sh 600 demo/end.png demo >> "$L" 2>&1; rm -rf "$W/demo-$place"; cp -r Logs/demo "$W/demo-$place";;
       perf) k="perf-${place:-court}-${words// /-}"; rm -f Logs/perf.txt; live "perf $words" | tail -1 >> "$L"; for i in $(seq 150); do grep -qs -- "--- end" Logs/perf.txt && break; sleep 2; done; cp Logs/perf.txt "$W/$k.txt"; grep "a second\|^picture, by\|^GPU  \|^draw calls\|^triangles\|^meshes" "$W/$k.txt" >> "$L";;
     esac
