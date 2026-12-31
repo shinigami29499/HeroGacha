@@ -4,8 +4,10 @@
 
 - **Held by:** Copilot release lead, session `0952687e-a573-4a95-ad35-6bc723218ade`, from release lead 144.
 - **Branch:** `hand4-fsocp-release-lead-147`; **folder:** `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-laughing-journey`.
-- **Status:** in progress. Ground markers are joined at `c23a536e` and weapon-hand `63139ddf` at `3426eb04`; the Unity turn and release checks remain.
-- **Constraint:** do not touch the main checkout or its uncommitted files. This worktree lacks ignored `Assets\Moves` and `Assets\Generated`.
+- **Status:** blocked. Ground markers are joined at `c23a536e`, weapon-hand `63139ddf` at `3426eb04`, and `origin/main` at `3d040ec5`. No release was published.
+- **Checks on `3d040ec5`:** `bash Tools/three.sh saves` passed (`progress and fights: all ok`). `bash Tools/three.sh fight .` failed: `fight: no Logs/editor.log in '.'`. The update check was not run; it must follow publishing.
+- **Unity turn not run:** this worktree lacks ignored `Assets\Moves` and `Assets\Generated`. The earlier turn script reads and modifies the prohibited main checkout. A Drive backup of `Moves` exists, but using it could download files; no independent local copy of `Generated` was found. Unity 6000.6.7f1 is installed, but the incomplete project was not opened.
+- **Next:** obtain the missing assets without touching the main checkout or downloading without permission; open the joined candidate in a visible Unity editor, inspect all requested markers, barrier and weapon hands, play the demo, and run the release checks before publishing. The earlier Lin and Tansy films predate the joined weapon work and do not verify this candidate.
 
 ## Wrap-up, 31 December 17:00 (owner is switching accounts): start here
 
