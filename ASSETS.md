@@ -68,4 +68,4 @@
 
 `Assets/Art/tansy/card.png`, her four stand-in skill squares and the pictures and faces in `Cards/tansy/`: the owner's own drawing (`D:/AnimeArt/HeroGacha/work/healer-owner-2026-12-31/card.webp`), not repainted; cropped, scaled and set on a ground by `Design/cards/tansy_card.py`. Celestia's assets named above left the game on 31 December 2026; Git keeps them.
 
-- **WAI-illustrious-SDXL v17.0** (picture model for drafts; `D:/AnimeArt/waiIllustrious-v17.safetensors`, not in Git). From civitai.com/models/827184, downloaded 31 December 2026 with the owner's yes. Page terms: no credit needed, generated pictures may be used commercially, the model may not be sold. Built on Illustrious XL (Fair AI Public License 1.0-SD).
+- **WAI-illustrious-SDXL v17.0** (picture model for drafts; `E:/Tool/ComfyUI/shared/models/checkpoints/waiIllustrious-v17.safetensors`, not in Git). From civitai.com/models/827184, downloaded 31 December 2026 with the owner's yes. Page terms: no credit needed, generated pictures may be used commercially, the model may not be sold. Built on Illustrious XL (Fair AI Public License 1.0-SD).
