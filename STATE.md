@@ -6,6 +6,10 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 Owner: "at 98% weekly then start wrap up. otherwise exhaust credit. I go to sleep now. I allow bypass perms. U can do what u need". Every session: commit and push after each step; check the weekly limit (`get_usage`) between steps; at 98% commit, push, write what is left in your team note, and stop. 1.39 is released as soon as its finished parts pass, without waiting for late ones.
 
+## 1.41 is out (31 December, build 47)
+
+- Suyin's robe, Tansy's skirt and Lielle's hair; details in `Teams/release.md`. Not checked: a phone, the Windows self-update.
+
 ## 1.40 is out (31 December, build 46)
 
 - The walk fix and Lin's new fringe and braid; details in `Teams/release.md`. Not checked: a phone, the Windows self-update.
@@ -17,6 +21,8 @@ Owner: "at 98% weekly then start wrap up. otherwise exhaust credit. I go to slee
 - **Still open:** the main folder did not pull (uncommitted `Packages` and `ProjectSettings` files there). Lin's patch line names no model change. Patch notes leave out Nashira's Deep Study line (six lines at most).
 
 ## Next release (after 1.39)
+
+- **Tansy's walk** (Motion): her feet are mostly hidden, so she glides; give her a bob or a longer stride.
 
 - After-release check of 1.39 (Release lead 139) and Lin's hair (Model lead 143); both leads stay open, the other 1.39 leads are archived.
 - Faces for Tansy, Reinhart and Suyin (all three moods are one face), their sounds (Tansy still has Celestia's chimes), a shield guard pose for Reinhart, model likeness.

@@ -1,6 +1,13 @@
 # Release lead
 
-## 1.40 is out (31 December, build 46): start here
+## 1.41 is out (31 December, build 47): start here
+
+- **Out:** APK 243 MB, Windows 267 MB, small update from 1.40 3.6 MB; `three.sh update` answers 1.41.
+- **In:** `604a3d55` (Suyin's robe), `45ff3fde` (Tansy's skirt), `547876f4` (Lielle's hair). Patch lines by the release lead.
+- **Checked:** films of the three, demo fight, old saves, update download. Not checked: phone, Windows self-update.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-141/ship.py`, as for 1.39.
+
+## 1.40 is out (31 December, build 46)
 
 - **Out:** built from `30a9c803`, APK 243 MB, Windows 267 MB, small update from 1.39 3.2 MB; `three.sh update` answers 1.40.
 - **In:** walk fix `91509d3a`, Lin's hair `22cdf70f`, bug notes `a92d9768`. Patch lines written by the release lead, not the UI writer.

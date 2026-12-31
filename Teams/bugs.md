@@ -19,3 +19,4 @@ One line for each, written in the turn it is heard of. "Caught by" names the ste
 | 31 Dec 2026 | 1.39 | Suyin running: her long robe bunches into a round lump and hides her legs, so she looks crouched | release lead | a film of her run from the fight camera | open (Model, Motion) |
 | 31 Dec 2026 | 1.39 | Tansy walking: the skirt stands like a stiff bell and hides her legs, so she seems to glide | release lead | a film of her walk from the fight camera | open (Model) |
 | 31 Dec 2026 | 1.39 | Lielle attacking: thin locks of hair fly out from her head like ropes at fight size | release lead | a film of her attack from the fight camera | open (Model) |
+| 31 Dec 2026 | 1.41 | Tansy's feet are still mostly hidden, so her walk still reads as a glide; needs a bob or a longer stride (Motion). Suyin's robe and Lielle's locks from 1.39 are mended in 1.41 | release lead | a film of her walk from the fight camera | open (Motion) |
