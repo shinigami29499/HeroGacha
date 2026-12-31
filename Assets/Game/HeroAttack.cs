@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>What the basic attack of a hero does besides its damage (owner, 30 December 2026: "Rewrk 1 passive of all hero. Make it a normal attack desc which add some effect"). One skill of each hero is tagged "Attack" and tells it; Design/ATTACKS.md has the list.
-/// Most of it is asked here, once for every basic hit that lands. Elsewhere: the third bite of the wolf (HeroLielle.cs, Cuts), Third Light (HolyHero.cs), the arrow of light of the angel (HeroForms.cs) and the stars of the mage (HeroNight.cs).</summary>
+/// Most of it is asked here, once for every basic hit that lands. Elsewhere: the third bite of the wolf (HeroLielle.cs, Cutter), Third Light (HolyHero.cs), the arrow of light of the angel (HeroForms.cs) and the stars of the mage (HeroNight.cs).</summary>
 public partial class Hero
 {
     public const int BlazeStacks = 2; public const float BlazeWide = Sizes.Small;          // Lin: burn stacks of the last blow of her chain, and metres around the one it lands on
@@ -17,8 +17,8 @@ public partial class Hero
 
     internal void Attacked(Fighter foe, in Strike s)
     {
-        if (half == Half.Eva && Form == Form.Sister) Lower_(foe, Source.UnseenStep, Trait.Defense, OpenMost, OpenTime);
-        else if (half == Half.Mor && Form == Form.Sister) Lower_(foe, Source.FollowMyArrow, Trait.Attack, QuellMost, QuellTime);
+        if (Cutter && Form == Form.Sister) Lower_(foe, Source.UnseenStep, Trait.Defense, OpenMost, OpenTime);
+        else if (Bows && Form == Form.Sister) Lower_(foe, Source.FollowMyArrow, Trait.Attack, QuellMost, QuellTime);
         else if (s.pose == "cone" && Form == Form.Spear) foe.Grant(Source.Sweep, this, Trait.Attack, -SweepStacks, SweepTime);
         if (Wandering && foe.Given(Source.MeasuredCut, this, Trait.Defense) is < 0 and var held) foe.Grant(Source.MeasuredCut, this, Trait.Defense, held, MeasureTime);          // every hit of hers renews them
         if (s.pose == "shoulder" && foe.Alive) foe.Startle(Flat(foe.transform.position - transform.position).normalized * s.push);

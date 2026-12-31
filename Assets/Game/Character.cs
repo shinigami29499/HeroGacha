@@ -25,7 +25,7 @@ public partial class Hero
         else if (Slices) Flicks(p, Round_(5.8f), side, w);
         else if (Hews) Shoulders_(p, Round_(6.4f), t, w);
         else if (Conjures) Stretches(p, Round_(6.6f), t, w);
-        else if (Armed) { if (!Angelic) if (Elder) Twirls(p, Round_(4.8f), side, w); else Draws_(p, Round_(5.4f), w); }
+        else if (Armed) { if (!Angelic) if (Cutter) Twirls(p, Round_(4.8f), side, w); else Draws_(p, Round_(5.4f), w); }
         else if (job == Job.Healer) Gathers(p, Round_(6.4f), side, w);
         else if (job == Job.Warrior) Settles(p, Round_(5.6f), w);
     }
@@ -107,9 +107,9 @@ public partial class Hero
         hand = To(hand, .30f, .16f, -.06f * side, smell); elbow = To(elbow, 0, -1, -.6f * side, smell); p.chest += -3 * smell; p.hip.y += .020f * smell; p.leadHeel += 8 * smell; p.rearHeel += 8 * smell;
     }
 
-    /// <summary>Her stride: Lin short and quick on wide feet, Lielle long leaps on one line, Severine small smooth steps, Isveig slow wide stamps, Nashira slow floating steps, Eva quick, Mor long and flat.</summary>
+    /// <summary>Her stride: Lin short and quick on wide feet, Lielle long leaps on one line, Severine small smooth steps, Isveig slow wide stamps, Nashira slow floating steps, the sister with the blades quick, the one with the bow long and flat.</summary>
     protected override (float every, float lift, float wide) Strides => Fences ? (1.18f, 1.15f, .2f) : Slices ? (.80f, .45f, 1f) : Hews ? (1.14f, 1.2f, 2.6f) : Conjures ? (1.28f, .60f, .5f)
-        : Armed ? Angelic ? (1, 1, 1) : Elder ? (.82f, .75f, 1) : (1.08f, .70f, 1.4f) : job == Job.Warrior ? (.84f, 1.05f, 2f) : (1, 1, 1);
+        : Armed ? Angelic ? (1, 1, 1) : Cutter ? (.82f, .75f, 1) : (1.08f, .70f, 1.4f) : job == Job.Warrior ? (.84f, 1.05f, 2f) : (1, 1, 1);
 
     /// <summary>Tansy walks under a long dress that hides her knees: longer steps, a clear rise and fall and the boots lifted higher, so that the fight camera reads a walk and no glide (owner, 31 December 2026).</summary>
     protected override (float stride, float bob, float lift) Gown => job == Job.Healer ? (1.16f, 2.4f, 1.6f) : (1, 1, 1);
@@ -146,8 +146,9 @@ public partial class Hero
             Leans(-3, -5, .030f - bob * .6f);
             p.lead = To(p.lead, -.06f, -.20f - bob * 2, -.86f, .9f * much); p.rear = To(p.rear, -.06f, -.20f - bob * 2, .86f, .9f * much); p.leadElbow = To(p.leadElbow, -.3f, -1, -.6f, .9f * much); p.rearElbow = To(p.rearElbow, -.3f, -1, .6f, .9f * much);
         }
-        else if (Armed && Elder) { if (!Angelic) { Leans(10, 13, -.035f + bob * .2f); p.lead = To(p.lead, -.70f, -.42f, -.34f, much); p.rear = To(p.rear, -.70f, -.42f, .34f, much); p.leadElbow = To(p.leadElbow, -.8f, .3f, -.5f, much); p.rearElbow = To(p.rearElbow, -.8f, .3f, .5f, much); p.staff = Aim_(p.staff, -.92f, -.08f, .38f, much); } }          // head first, both blades swept back
-        else if (Armed) { Leans(5, 5, -.065f - bob * .5f); p.lead = To(p.lead, .62f, -.26f, -.30f, much); p.staff = Aim_(p.staff, .45f, .28f, .85f, much); p.rear = To(p.rear, .05f, -.35f, .30f, .8f * much); }          // Mor stalks, the bow held out low and flat before her
+        else if (Armed && Angelic) { }
+        else if (Armed && Cutter) { Leans(10, 13, -.035f + bob * .2f); p.lead = To(p.lead, -.70f, -.42f, -.34f, much); p.rear = To(p.rear, -.70f, -.42f, .34f, much); p.leadElbow = To(p.leadElbow, -.8f, .3f, -.5f, much); p.rearElbow = To(p.rearElbow, -.8f, .3f, .5f, much); p.staff = Aim_(p.staff, -.92f, -.08f, .38f, much); }          // head first, both blades swept back
+        else if (Armed) { Leans(5, 5, -.065f - bob * .5f); p.lead = To(p.lead, .62f, -.26f, -.30f, much); p.staff = Aim_(p.staff, .45f, .28f, .85f, much); p.rear = To(p.rear, .05f, -.35f, .30f, .8f * much); }          // she stalks, the bow held out low and flat before her
         else if (job == Job.Warrior && Softly <= .5f)          // a brawler's charge: bent forward, fists pumping from hip to chin
         {
             Leans(4, 6, -.030f + bob * .4f);

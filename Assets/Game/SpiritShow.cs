@@ -25,16 +25,16 @@ public static class SpiritShow
     /// <summary>A move begins. seconds: until its blow falls or its way ends; at: the place it is about; on: the enemy, or null.</summary>
     public static void Acted(Hero h, string name, float seconds, Vector3 at, Fighter on)
     {
-        if (!h || h.half == Hero.Half.None) return; var here = Fighter.Spot_(h.transform); bool white = h.half == Hero.Half.Eva; var to = on ? Chest(on) : at + Vector3.up * .72f; var way = to - Chest(h); way = way.sqrMagnitude > .01f ? way.normalized : h.transform.forward;
+        if (!h || h.half == Hero.Half.None) return; var here = Fighter.Spot_(h.transform); var to = on ? Chest(on) : at + Vector3.up * .72f; var way = to - Chest(h); way = way.sqrMagnitude > .01f ? way.normalized : h.transform.forward;
         if (on && Flat(at - Fighter.Spot_(on.transform)).magnitude < .1f && Flat(at - here) is { magnitude: > Beside } far) at -= far.normalized * Beside;          // a way ends beside the enemy, not inside it
         switch (name)
         {
-            // Eva, two swords
+            // Mor, by hand: white
             case "dash": SpiritArt.Slip(here, at, true, seconds); break;
             case "parry": SpiritArt.Parry(Chest(h) + way * .5f, way); if (on) SpiritArt.Slip(here, Fighter.Spot_(on.transform) + Flat(way).normalized * Beside, true, .22f); break;
             case "behind": SpiritArt.After(seconds, () => SpiritArt.Weak(to, way)); break;
             case "doom": SpiritArt.Great(h.transform, true); SpiritArt.Slip(here, at, true, seconds); if (on) SpiritArt.After(seconds, () => SpiritArt.Doom(on.transform, Hero.VeilHold)); break;
-            // Mor, the bow
+            // Eva, the bow: black
             case "marked": if (on) SpiritArt.After(seconds, () => SpiritArt.Mark(on.transform, Hero.MarkTime)); break;
             case "away": SpiritArt.Slip(here, at, false, seconds); SpiritArt.After(seconds, () => SpiritArt.Haste(h.transform, false, Hero.SlipTime)); break;
             case "dark": SpiritArt.Great(h.transform, false); SpiritArt.Herald(Hand(h), at, Hero.CallWide, seconds); break;

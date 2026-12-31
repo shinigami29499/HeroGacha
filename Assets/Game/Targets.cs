@@ -89,8 +89,8 @@ public abstract partial class Ranked
         return best;
     }
 
-    /// <summary>The line of the class: the lower comes first, whatever the rest says. Enemies who strike from afar, and assassins, go for Mor first while both sisters stand, so that Eva is not always the one who falls first (numbers: Design/EVAMOR.md, "Measured").</summary>
-    int Line(Ranked r) => (Far || Class == Job.Assassin) && r is Hero { Joined: true, half: Hero.Half.Mor } ? -1 : Class switch { Job.Ranger => r.Class == Job.Assassin ? 0 : 1, Job.Mage => r.Class == Job.Warrior ? 0 : 1, Job.Assassin => Later(r), _ => 0 };
+    /// <summary>The line of the class: the lower comes first, whatever the rest says. Enemies who strike from afar, and assassins, go first for the sister with the bow while both stand, so that not always the same one falls first (numbers: Design/EVAMOR.md, "Measured").</summary>
+    int Line(Ranked r) => (Far || Class == Job.Assassin) && r is Hero { Joined: true, Bows: true } ? -1 : Class switch { Job.Ranger => r.Class == Job.Assassin ? 0 : 1, Job.Mage => r.Class == Job.Warrior ? 0 : 1, Job.Assassin => Later(r), _ => 0 };
     /// <summary>The order in which an assassin takes them: long range, then med range, then whoever fights hand to hand (owner, 28 December 2026).</summary>
     static int Later(Ranked r) => Stats.Of(r.Class).band switch { Band.Long => 0, Band.Med => 1, _ => 2 };
     bool Weakest_ => Class is Job.Assassin or Job.Ranger;
