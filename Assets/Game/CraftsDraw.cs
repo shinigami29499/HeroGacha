@@ -84,6 +84,12 @@ public class CraftsDraw : MonoBehaviour
             case "shards": Crafts.Shatter(at, Hero.ShardWide, time); break;
 
             // Her parry itself is the block that Fx.Block shows (Guard above).
+            // Reinhart and Suyin.
+            case "stand": Crafts.Rampart(here, Hero.StandWide, time, false); break;
+            case "wall": Crafts.Rampart(here, Hero.UnbrokenWide, time, true); break;
+            case "draw": Crafts.Drawn(here, Hero.DrawWide, time); break;
+            case "cross": Crafts.Crossing(at, time); break;
+
             case "riposte": Crafts.Riposte(here, at - here, Hero.RiposteWide, Hero.RiposteHalf); break;
             case "stance": Crafts.Stance(here, Hero.StanceWide, time); break;
             case "sheathe": Crafts.Sheathe(here, at, Hero.SeverHalf, time); break;
