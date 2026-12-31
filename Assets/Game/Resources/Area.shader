@@ -133,6 +133,21 @@ Shader "Game/Area"
                     float w = (a + t * .10) * 4.0, c0 = abs(cos(w)), c1 = abs(sin(w)); float2 way = float2(.50 + .32 * sqrt(c0 + .02), .34 + .22 * sqrt(c1 + .02)); float2 g = float2(.64 * sin(w * 2.0) / sqrt(c0 + .02) / max(c0, .15), .44 * sin(w * 2.0) / sqrt(c1 + .02) / max(c1, .15)) * .5 / max(u, .1);
                     float large = abs(u - way.x) / sqrt(1.0 + g.x * g.x) * reach - .016, small_ = abs(u - way.y) / sqrt(1.0 + g.y * g.y) * reach - .011, vein = max(abs(sin(w)) * r * .25 * step(.7, c0) + 9.0 * step(c0, .7) - .007, abs(u - .66) * reach - .07 * reach); return min(min(large, small_), vein);
                 }
+                if (add > 7.5)          // Last Draught: four sprigs that grow outwards, each a stem with leaves in pairs and one at its tip
+                {
+                    float i8 = (frac(a / 1.5708 + .5) - .5) * 1.5708, along8 = r * cos(i8), off8 = abs(r * sin(i8)), v8 = along8 / reach, stem = max(off8 - .012, max(.26 - v8, v8 - .86) * reach);
+                    float k8 = clamp(floor((v8 - .34) / .15), 0.0, 2.0); float2 g8 = float2(along8 - (.36 + .15 * k8) * reach, off8), w8 = float2(.72, .69); float f8 = dot(g8, w8) / (reach * (.30 - .05 * k8)), s8 = abs(dot(g8, float2(-w8.y, w8.x)));
+                    return min(stem, min(Leaf_(f8, 0.0, 1.0, s8, reach * .060), Leaf_(v8, .72, .94, off8, reach * .050)));
+                }
+                if (add > 6.5)          // Herb Screen: a wreath, two rings of leaves that lie one behind the other round her, each with a vein
+                {
+                    float d7 = 9.0; for (int j7 = 0; j7 < 2; j7++)
+                    {
+                        float n7 = j7 < 1 ? 10.0 : 7.0, ring7 = (j7 < 1 ? .76 : .47) * reach, wide7 = 6.28318 / n7, b7 = a + (j7 < 1 ? t * .12 : -t * .12), i7 = (frac(b7 / wide7) - .5), side7 = r - ring7 - (j7 < 1 ? 1.0 : -1.0) * (i7 * .16) * reach;
+                        float leaf7 = Leaf_(i7 + .5, .04, .96, abs(side7), reach * (j7 < 1 ? .105 : .080)); d7 = min(d7, max(leaf7, (.006 - abs(side7)) * step(i7, .28)));
+                    }
+                    return d7;
+                }
                 // The vow: feathers of light that spread outwards from her, every second one shorter, with a quill.
                 float w6 = a / .5236 + .5, i6 = (frac(w6) - .5) * .5236, small = abs(frac(floor(w6) * .5) - .5) * 2.0, bow = i6 - .05 * sin((u - .3) * 5.0); float side6 = abs(bow) * r, leaf = Leaf_(u, .28, .90 - .16 * small, side6, reach * .046);
                 return max(max(leaf, (.007 - side6) * step(u, .74 - .14 * small)), (.006 - abs(frac((u + side6 * .5) * 9.0) - .5) * reach / 9.0) * step(.45, u) * step(0.0, bow));

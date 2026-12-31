@@ -13,8 +13,8 @@ public class Areas : MonoBehaviour
     public enum Shape { Circle, Fan, Line }
     /// <summary>The element, drawn in the middle. Smoke has no drawing: it paints the whole marker of ours in dark smoke with a pale line instead of fire (Mor).</summary>
     public enum Sign { None, Fire, Light, Bolt, Smoke }
-    /// <summary>What a skill of a hero adds to the common marker, a drawing of its own between edge and sign: Dragon Flame two coiling dragons, the counter tongues of fire, Dragon Wall scales, Rain of Fire falling drops, Sanctuary petals, Unbroken Vow feathers of light. Enemies and weather have none, so whatever carries a drawing is ours.</summary>
-    public enum Add { None, Dragons, Tongues, Scales, Drops, Petals, Feathers }
+    /// <summary>What a skill of a hero adds to the common marker, a drawing of its own between edge and sign: Dragon Flame two coiling dragons, the counter tongues of fire, Dragon Wall scales, Rain of Fire falling drops, Sanctuary petals, Unbroken Vow feathers of light, Herb Screen a wreath of leaves, Last Draught four sprigs. Enemies and weather have none, so whatever carries a drawing is ours.</summary>
+    public enum Add { None, Dragons, Tongues, Scales, Drops, Petals, Feathers, Leaves, Sprigs }
     /// <summary>Whose marker it is: the colour of the hero's element and a row of its shapes inside the edge (Area.shader). None: the common look, and always for danger, whose colours say what it is.</summary>
     public enum Theme { None, Fire, Herb, Water, Ice, Ink, Steel, Gourd, Night, Light, Dark }
     /// <summary>Markers at once: the first ones for ours, the rest only for danger, so ours can never push out a warning.</summary>
