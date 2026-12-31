@@ -22,5 +22,16 @@ public static partial class Sim{
    // the ultimate
    Free();Go(5);Free();int q=0;foreach(var f in foes.Where(f=>f.Alive&&!f.Safe).Take(3))f.Put(l.transform.position+new Vector3(Mathf.Cos(q*2),0,Mathf.Sin(q++*2))*1.8f);hits.Clear();int w=Hero.Walls;l.Fill();l.Ask();bool hurt=false;float least=0;for(int i=0;i<400&&(Hero.Walls==w||l.Casting);i++){Nurse();float was=l.Health;World.Frame(1/60f);hurt|=l.Casting&&l.Health<was-.01f;least=Mathf.Max(least,Hero.Team.Where(h=>h.Alive).Min(h=>h.LightBarrier));}
    int met=hits.Where(h=>h.name=="unbroken").Select(h=>h.f).Distinct().Count();Rule_("ultimate",Hero.Walls==w+1&&met>0&&!hurt&&least>0&&hits.Count(h=>h.name=="unbroken")==met,$"{met} enemies hit once each, least barrier {least:0}, hurt meanwhile {hurt}");
+   // the class: walks, takes less when hurt, cleanses once, answers a block
+   Free();Go(10);Free();var foe=foes.First(f=>f.Alive);
+   Rule_("walk",l.Walks&&!Hero.Team[1].Walks,$"knight walks {l.Walks}, warrior walks {Hero.Team[1].Walks}");
+   float Cost(float life){l.Leave(life);float was=l.Health;l.Take(foe,new Fighter.Strike{damage=10,weight=1},l.transform.position);float d=was-l.Health;l.Leave(1);return d;}
+   for(int i=0;i<1200&&(l.LightBarrier>0||l.Casting||l.Safe);i++){Nurse();World.Frame(1/60f);}float full=Cost(1),low=Cost(Hero.KnightLow);
+   Rule_("reduction",full>0&&Mathf.Abs(low/full-(1-Hero.KnightMost))<.03f,$"{full:0.00} at full health, {low:0.00} at {Hero.KnightLow*100:0}%");
+   void Frames(int n,float life){for(int i=0;i<n;i++){l.Leave(life);World.Frame(1/60f);}}
+   Frames((int)(Hero.KnightRest*60)+10,1);l.Grant(Fighter.Source.IronRim,foe,Fighter.Trait.Attack,-2,30);int c0=Hero.Steeled;Frames(2,.19f);bool cleansed=Hero.Steeled==c0+1&&l.AttackStacks>=0;Frames(2,1);Frames(2,.19f);
+   Rule_("cleanse",cleansed&&Hero.Steeled==c0+1,$"cleansed {cleansed}, {Hero.Steeled-c0} time within the rest");
+   Free();Go(2);Free();foe.Put(l.transform.position+new Vector3(1.2f,0,0));int q0=Hero.Answered;hits.Clear();l.Fend(foe);for(int i=0;i<40;i++){Nurse();World.Frame(1/60f);}
+   Rule_("counter",Hero.Answered==q0+1&&hits.Any(h=>h.name=="riposte"&&h.f==foe),$"{Hero.Answered-q0} counter after a block");
    Fighter.Landed=null;Foe.Tame=false;Hero.Held=null;}
   Console.WriteLine(wrongs_==0?"oath: everything ok":$"oath: {wrongs_} WRONG");}}

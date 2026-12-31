@@ -21,6 +21,16 @@ Fight lead of the brief `lead-fight-2026-12-31b`, worktree `fight-lead-1231`. Co
 - **Balance done** (simulator, AUTO, chapters 10, 20, 36, 66, 96, 64 fights each, a value is give or take 12): mean of the team with Lin 75 %; with Isveig in her place 37 before, about 63 now (strike 2.2, might 1.6); with Suyin in Lielle's place 51 before, about 62 now (strike 1.8, might 1.5); Reinhart needed nothing. Base stats of the class are kept (Isveig's brief): 1.5 times the health gave about the same 63 and was dropped.
 - **Left:** both are still about 12 under, most in chapters 66 and 96, and are the first to fall (lowest hero 0 %); a next step would be her own survival skills (Isveig's ice shell, Suyin's passive), not class stats. The team with a Ranger instead of the Mage is about 10 weaker (not touched). Chapter strengths are not retuned. Nothing seen in Unity.
 
+## Now (31 December, after 1.47): the knights (`claude/priceless-dewdney-f5f41d`)
+
+- **Rules** (`HeroOath.cs`, "the class"): Severine and Reinhart only walk; the class passive replaces Steady Shield for them (up to 50% less damage, full at 20% health; cleanse there, then 20 s rest). Reinhart answers a blocked blow (riposte damage, mini stun); Severine's riposte already did. His leap into a blow is a shoulder bash. Eva with the spear is unchanged.
+- **For Model:** the bash is the strike with pose `shoulder` (recording `hit3` until a key pose of that name exists); the counter calls `Acts("counter", ...)` and moves nothing yet; the ghost trail is yours.
+- **For the UI writer** (drafts, Kit `Own` of Severine and Reinhart, both still say "Steady Shield"):
+  - Severine: `[on:As health drops:] take up to [n:@knightmost%] less damage, in full at [n:@knightlow%] health.\n[on:On falling to @knightlow% health:] [cleanse:cleanse] herself.\n[dim:Once every @knightrest s.]`
+  - Reinhart: the same with "himself", and a last line `[on:After a block:] strike back and [mini:mini stun] the attacker.`
+  - The passive needs a name. Severine's parry text already covers her counter; check that it names the mini stun.
+- **Checked:** `compile.sh`, simulator `oath` (new knight rules) ok, `attacks` 0 WRONG; `parry` and `locks` WRONG lines also come on `main`. No saved key changed. Not seen in Unity; `katana` not run; balance not measured.
+
 ## Now (31 December): Tansy takes Celestia's place (`claude/fight-tansy`, holds `claude/fight-assassin` and `claude/story-tansy`)
 
 - **Same saved key** `Job.Healer` (`healer`): teams and upgrades of Celestia are Tansy's with nothing converted.
