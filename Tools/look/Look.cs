@@ -2,7 +2,7 @@
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Reflection;using UnityEngine;
 public class Fighter:MonoBehaviour{public struct Strike{public bool basic,heavy;public string pose;public int weight;public float windup;}public bool Right=true,Busy_=true,Stunned=false;public Vector3 Drawn=>default;public void Fists(Vector4 a,Vector4 b){}}
 public static class Hits{public enum Look{Fire,Cold,Holy,Seal,Unquiet,Water,Ice,Steel,Night}}
-public enum Job{Warrior,Knight,Assassin,Mage,Ranger,Healer,Supporter,Frost}
+public enum Job{Warrior,Knight,Assassin,Mage,Ranger,Healer,Supporter,Frost,Guard,Wanderer}
 public class Cloth:MonoBehaviour{}
 public class Hero:Fighter{public enum Half{None,Eva,Mor}public Half half;public Job job;public float Flare=1;public static bool NightBody,KnightBody;}
 public static class Glows{public static int New(int n)=>0;public static void Put(int who,UnityEngine.Vector3 at,float reach,UnityEngine.Color tone,float power){}public static void Flash(UnityEngine.Vector3 at,float reach,UnityEngine.Color tone,float power,float life){}}
@@ -80,14 +80,15 @@ public static class Look
             for(int q=0;q<set.Length*2;q++)foreach(int c in new[]{0,1,2,0,2,3})w.Write((ushort)(q*4+c));
         }
     }
-    // Her other lights, two at a time. sanct: one alone (struck once), two side by side; vow: at 66 and at 33 %; shot: the flight, the hit; pulse: a push, her step to another place.
+    // Her other lights, two at a time. sanct: one alone (struck once), two side by side; vow: at 66 and at 33 %; shot: the flight, the hit; pulse: a push, her step to another place. screen: Third Remedy on one body, Herb Screen on three.
     static void Light(string file,string what)
     {
-        const int fps=30;int frames=what=="sanct"?75:what=="vow"?36:what=="shot"?24:18;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);HolyArt.Near=FollowCam.Near;HolyArt.Up=FollowCam.View*Vector3.up;Vector3 up=Vector3.up;
+        const int fps=30;int frames=what=="sanct"?75:what=="vow"?36:what=="shot"?24:what=="screen"?33:18;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);HolyArt.Near=FollowCam.Near;HolyArt.Up=FollowCam.View*Vector3.up;Vector3 up=Vector3.up;
         for(int i=0;i<frames;i++)for(int k=0;k<2;k++)
         {
             float t=(i+.5f)/fps,left=frames/(float)fps-t;HolyArt.Clear();
             if(what=="sanct"){if(k==0)HolyArt.Sanctuary(default,t,left,t<1?0:Mathf.Exp(-5*(t-1)),Vector3.right,3);else for(int n=0;n<2;n++){HolyArt.Others[0]=new Vector4(n==0?.65f:-.65f,0,0,1);HolyArt.Beside=1;HolyArt.Sanctuary(new Vector3(n==0?-.65f:.65f,0,0),t,left,0,default,3+n);}}
+            else if(what=="screen"){if(k==0)HolyArt.Blessed(default,1.4f,3,t+.5f,3,false);else for(int n=0;n<3;n++)HolyArt.Screen(new Vector3(1.3f*(n-1),0,.3f*(n%2)),4+n,t);}
             else if(what=="vow")HolyArt.Vow(default,new Vector3(-.8f,1.3f,.1f),k+1,5,t);
             else if(what=="shot"){if(k==0)HolyArt.Bolt(new Vector3(-1.6f+3.6f*t/.8f,.75f,0),Vector3.right,.16f,4,t);else HolyArt.Hit(up*.75f-Vector3.right*.2f,Vector3.right,default,.62f,4,t);}
             else if(k==0)HolyArt.Pulse(default,1,2.4f,4,t);else HolyArt.Blink(new Vector3(-1.4f,0,.3f),new Vector3(1.4f,0,-.3f),4,t);
@@ -198,7 +199,7 @@ w.Write(0);w.Write(0);
     static void Main(string[] a)
     {
         if(a[1]=="crafts"){Crafted(a[0],a[2]);return;}if(a[1]=="slash"){Slash(a[0],true);return;}if(a[1]=="deluge"){Ult(a[0]);return;}
-        if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
+        if(a[1] is "beam" or "call"){Beam(a[0],a[1]=="call");return;}if(a[1]=="halo"){Halo(a[0]);return;}if(a[1]=="hits"){Marks_(a[0]);return;}if(a[1] is "sanct" or "screen" or "vow" or "shot" or "pulse"){Light(a[0],a[1]);return;}
         if(a[1]=="fight"){Fight(a);return;}if(a[1]=="bless"){Bless(a);return;}if(a[1]=="lin"){Runs(a);return;}if(a[1]=="burn"){Burns(a);return;}if(a[1]=="cold"){Colds(a);return;}if(a[1]=="steps"){Steps_(a);return;}if(a[1] is "fan" or "fist"){Punches(a);return;}if(a[1]=="slam"){Slams_(a);return;}if(a[1]=="dome"){Domes(a);return;}if(a[1]=="rim"){float reach=a.Length>2?float.Parse(a[2],System.Globalization.CultureInfo.InvariantCulture):2.2f;File.WriteAllText(a[0]+".clay.json",Crater.Meshes(("rim",Crater.Clay.Rim(reach,(int)Math.Round(Math.Clamp(reach*6,8,24))))));Console.WriteLine($"rim of {reach} m");return;}if(a[1]=="dragon"){Drakes(a);return;}
         Console.WriteLine("no such picture: "+a[1]);
     }

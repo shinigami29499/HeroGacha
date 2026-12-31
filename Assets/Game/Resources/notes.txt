@@ -1,3 +1,13 @@
+# 57 1.51 2027-01-01
+## Fight
+- A team can now have up to 7 heroes.
+- Small monsters now come in packs of three, each smaller and weaker than before.
+- There is no longer a limit on monsters, and a whole round comes in without waiting.
+## Heroes
+- Tansy, Third Remedy: now heals the weakest ally over 4 s, and gives no barrier.
+- Tansy, Herb Screen: now a cleanse and +3 defense stacks for all heroes for 5 s, with no push back or stun.
+- Tansy, Herb Screen: a crushing blow under it now does 30% less damage, no longer half.
+
 # 56 1.50 2027-01-01
 - Lielle has a new card and a new white and silver outfit.
 - Her rapier now has a pierced cup guard.

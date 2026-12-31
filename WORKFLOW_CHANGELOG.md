@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 7.3 · 2027-01-01 · One shared scale for the interface
+
+- **Before:** screens set their own text, icon and button sizes.
+- **After:** all sizes, the font and colours come from one shared place, described in `Design/UI.md` (written by the Interface lead).
+- **Why:** the owner: "add rule for project global font. ui icon size, button size ... improve ui consistency".
+- **Read:** `CLAUDE.md`, "One interface scale".
+- **On the next request:** take sizes from the shared place.
+- **Ask first:** nothing new.
+
 ### 7.2 · 2027-01-01 · Backgrounds come from the ComfyUI flow; a lead for 3D scenery
 
 - **Before:** no fixed way to make backgrounds; the battle scenery had no lead of its own.

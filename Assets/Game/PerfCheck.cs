@@ -17,6 +17,7 @@ using UnityEngine.SceneManagement;
 /// looks without it; nothing of it is kept. "where" (editor only): Unity's profiler runs along and the report says for each scene which script or part of the drawing takes the time of the main
 /// thread and gives out memory. "evamor": Evamor leads a fixed team of five and in the crowd the ultimates of both sisters are seen in turn; "nospirit": the same without drawing her weapons and skills, so that the difference of the two runs is their cost. "sway": the hair is also moved the old way and the report says how far the two came apart (SwayCheck).
 /// "squad8", "squad10": the crowd is the round of the endless fight with that many of the Bright Guard; with "nosquad" the same round without them, so that the difference is what they cost. No enemy falls in these.
+/// "round5" (or another number): the crowd is that round of the endless fight, and no enemy falls. "nopack": every enemy comes alone, not in packs of three. "seven": a team of seven.
 /// The other figures of a "where" or "sway" run are not to be compared: the profiler and the second count take time themselves.</summary>
 public static class PerfCheck
 {
@@ -56,6 +57,8 @@ public static class PerfCheck
         if (weather < 0) weather = 0;
         bool all = !words.Contains("fight") && !words.Contains("crowd") && !words.Contains("pages");
         int rate = Time.captureFramerate, best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain, sisters = words.Contains("evamor"), mixed = Arena.Mixed; float speed = Fx.Speed; var places = Formation.Saved(); var mix = Arena.Mix;
+        if (words.Contains("nopack")) Foe.InPacks = false; if (words.Contains("seven")) { Arena.Mix = new[] { Job.Warrior, Job.Knight, Job.Assassin, Job.Mage, Job.Healer, Job.Guard, Job.Frost }; Arena.Mixed = true; }
+        int crowd = 0; foreach (var w in words) if (w.StartsWith("round") && int.TryParse(w.Substring(5), out int n_)) crowd = n_;
         if (sisters) { Arena.Mix = new[] { Job.Supporter, Job.Warrior, Job.Assassin, Job.Warrior, Job.Healer }; Arena.Mixed = true; } SpiritDraw.Hidden = words.Contains("nospirit");
         for (int i = 0; i < Quality.Count; i++) if (words.Contains("level" + i)) Quality.Hold(i);          // "level0" to "level3": that level of the picture
         where = words.Contains("where") && Application.isEditor; Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
@@ -71,11 +74,11 @@ public static class PerfCheck
             yield return Measure(log, "fight", 60 * Rate, null); Mark(log);
             yield return Shot("fight", words);
         }
-        lasting = words.Contains("squad8") || words.Contains("squad10"); if (words.Contains("nosquad")) Foe.Watches = false;
+        lasting = words.Contains("squad8") || words.Contains("squad10") || crowd > 0; if (words.Contains("nosquad")) Foe.Watches = false;
         if (all || words.Contains("crowd"))
         {
             SceneManager.sceneLoaded += seed; Arena.Restart(); yield return null; yield return null; SceneManager.sceneLoaded -= seed;
-            Begin(words, words.Contains("squad8") ? Foe.WatchFrom : words.Contains("squad10") ? Foe.WatchFrom + Foe.WatchEvery : 12, weather); for (int i = 0; i < Warm + 3 * Rate; i++) { Heavy(i); yield return null; }          // until both teams have met
+            Begin(words, crowd > 0 ? crowd : words.Contains("squad8") ? Foe.WatchFrom : words.Contains("squad10") ? Foe.WatchFrom + Foe.WatchEvery : 12, weather); for (int i = 0; i < Warm + 3 * Rate; i++) { Heavy(i); yield return null; }          // until both teams have met
             log.WriteLine($"enemies on the field: {Foe.Left}"); yield return Measure(log, "crowd with domes, Dragon Flame, cold fire and Sanctuary", 30 * Rate, n => Heavy(Warm + 3 * Rate + n)); Mark(log);
             yield return Shot("crowd", words);
         }
@@ -98,7 +101,7 @@ public static class PerfCheck
         Sway.Proving = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
-        taken = null; lasting = false; Foe.Watches = true; SpiritDraw.Hidden = false; if (Quality.Held >= 0) Quality.Hold(-1); Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
+        taken = null; lasting = false; Foe.Watches = true; Foe.InPacks = true; SpiritDraw.Hidden = false; if (Quality.Held >= 0) Quality.Hold(-1); Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
         log.WriteLine("--- end");
     }
 

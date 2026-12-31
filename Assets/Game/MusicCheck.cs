@@ -11,7 +11,8 @@ public static class MusicCheck
     const float Main = .6f, Own = .7f; const int Together = 64;          // the volumes during the check; samples by which two layers may lie apart (1.5 ms)
     static AudioSource[] plays, beds; static readonly float[] wave = new float[1024]; static bool good; static float took, longest;
 
-    static bool Heard(AudioSource v) { if (!v.isPlaying || v.volume <= 0) return false; v.GetOutputData(wave, 0); foreach (float x in wave) if (x != 0) return true; return false; }          // any sound at all: the full layer of the fight rests for its first 15 s, and only a source that gives nothing is really silent
+    static bool Silent => AudioListener.volume <= 0;          // a run without sound (QuietRuns.cs): Unity does not work the sources out then, so only their playing and their volume can be judged
+    static bool Heard(AudioSource v) { if (!v.isPlaying || v.volume <= 0) return false; if (Silent) return true; v.GetOutputData(wave, 0); foreach (float x in wave) if (x != 0) return true; return false; }          // any sound at all: the full layer of the fight rests for its first 15 s, and only a source that gives nothing is really silent
     /// <summary>Exactly these pieces play, at this share of their loudness, and all others are silent.</summary>
     static bool Only(float part, params int[] on)
     {
@@ -39,6 +40,7 @@ public static class MusicCheck
     public static IEnumerator Run(StringWriter log)
     {
         var player = GameObject.Find("Music"); var around = GameObject.Find("Surroundings"); if (!player || !around) { log.WriteLine($"music: player {(player ? "there" : "missing")}, surroundings {(around ? "there" : "missing")} WRONG"); yield break; }
+        if (Silent) log.WriteLine("music: this run is silent, so whether the sources really give a sound is not judged");
         plays = player.GetComponents<AudioSource>(); beds = new AudioSource[Beds.Names.Length]; Array.Copy(around.GetComponents<AudioSource>(), beds, beds.Length);
         bool on = Sound.On; float main = Sound.Volume, own = Music.Volume, beside = Surroundings.Volume; int sky = Weather.Kind, before = Arena.Best, rate = Time.captureFramerate; bool auto = Hero.Auto; string played = null; void Hears(string name, float pitch, float loud) { if (!name.StartsWith("stop ")) played = name; }
         try

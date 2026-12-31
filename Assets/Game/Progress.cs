@@ -104,14 +104,14 @@ public static partial class Progress
         set { Load(); if (!Stands(value) || HomeHero == value && doc.ContainsKey("home")) return; doc["home"] = keys[(int)value]; Keep(); }
     }
 
-    /// <summary>The five places; every hero stands once at most (owner, 30 December 2026: "do not allow 2 same hero in a team") and a place may be empty. A team without anybody is not taken.</summary>
+    /// <summary>The places of the team, Amounts.TeamMost of them; every hero stands once at most (owner, 30 December 2026: "do not allow 2 same hero in a team") and a place may be empty. A team without anybody is not taken. A team saved while there were five places has the later ones empty.</summary>
     public static Job?[] Team
     {
         get { Load(); return Read(doc.TryGetValue("team", out var t) ? t as List<object> : null) ?? Usual(); }
         set
         {
             Load(); if (value == null) return; var list = new List<object>(); bool any = false; var before = Team; var raw = doc.TryGetValue("team", out var t) ? t as List<object> : null;
-            for (int i = 0; i < Amounts.Team.Length; i++) { string name = i < value.Length && value[i] is { } j && Stands(j) && !Twice(value, i, j) ? keys[(int)j] : null; any |= name != null; list.Add(name == null && before[i] == null && raw != null && i < raw.Count && raw[i] is string old && Named(old) == null ? old : name); }          // a hero this build cannot show keeps her key where nobody was put
+            for (int i = 0; i < Amounts.TeamMost; i++) { string name = i < value.Length && value[i] is { } j && Stands(j) && !Twice(value, i, j) ? keys[(int)j] : null; any |= name != null; list.Add(name == null && before[i] == null && raw != null && i < raw.Count && raw[i] is string old && Named(old) == null ? old : name); }          // a hero this build cannot show keeps her key where nobody was put
             if (!any) return; doc["team"] = list; Touched(before, Team); Keep();
         }
     }
@@ -120,7 +120,7 @@ public static partial class Progress
     /// nobody is left with half a team. The file keeps what it holds until the player changes the team.</summary>
     static Job?[] Read(List<object> names)
     {
-        var team = new Job?[Amounts.Team.Length]; var again = new List<int>(); bool any = false;
+        var team = new Job?[Amounts.TeamMost]; var again = new List<int>(); bool any = false;
         for (int i = 0; names != null && i < team.Length && i < names.Count; i++)
             if (Named(names[i]) is { } j) { if (Array.IndexOf(team, (Job?)j) >= 0) again.Add(i); else { team[i] = j; any = true; } }
         if (!any) return null;
@@ -129,16 +129,16 @@ public static partial class Progress
     }
     static Job?[] Usual()
     {
-        var team = new Job?[Amounts.Team.Length];
-        for (int i = 0; i < team.Length; i++) if (Stands(Amounts.Team[i])) team[i] = Amounts.Team[i];          // first everybody at her own place
-        for (int i = 0; i < team.Length; i++) team[i] ??= Free(team, i);
+        var team = new Job?[Amounts.TeamMost]; int usual = Amounts.Team.Length;          // the later places stay empty until the player puts somebody there
+        for (int i = 0; i < usual; i++) if (Stands(Amounts.Team[i])) team[i] = Amounts.Team[i];          // first everybody at her own place
+        for (int i = 0; i < usual; i++) team[i] ??= Free(team, i);
         return team;
     }
     /// <summary>Somebody the player has who is not in this team yet: the usual one of this place, else one of the usual team, else any; null: there is nobody left.</summary>
     static Job? Free(Job?[] team, int place)
     {
         bool Out(Job j) => Stands(j) && Array.IndexOf(team, (Job?)j) < 0;
-        if (Out(Amounts.Team[place])) return Amounts.Team[place];
+        if (place < Amounts.Team.Length && Out(Amounts.Team[place])) return Amounts.Team[place];
         foreach (var j in Amounts.Team) if (Out(j)) return j;
         foreach (var j in Amounts.Built) if (Out(j)) return j;
         return null;
