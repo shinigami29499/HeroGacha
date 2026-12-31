@@ -187,6 +187,17 @@ She left the guard and took to the roads. She has not struck first since. She le
 **Heart**
 Grave, exact and very polite, she stands where the blow will fall. His charm hangs from her hilt and rings whenever she moves to draw.
 
+### Anselm
+
+**Past**
+He was raised in the holy city, where nobody leaves a post, and he rose to captain the company that guards the high priestess.
+
+**Path**
+Celestia stops for every stranger who weeps. He never argues. He steps half a pace ahead with his spear and looks at the stranger's hands.
+
+**Heart**
+Dry, watchful and short of sleep, he trusts hardly anybody. He would not change her hope for anything, so he does the doubting for them both.
+
 ### Reinhart
 
 **Past**
@@ -224,6 +235,7 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Solenne | The King's Lamp |
 | Isveig | The Waking Frost |
 | Severine | The Patient Blade |
+| Anselm | The White Rampart |
 | Reinhart | The Sworn Shield |
 | Suyin | The Quiet Wanderer |
 
@@ -265,6 +277,11 @@ Go on. Tell me what I missed.
 
 After you. I never strike first.
 I did once. Once was enough.
+
+### Anselm
+
+She trusts everyone she meets.
+That leaves the other half to me.
 
 ### Reinhart
 
@@ -359,6 +376,10 @@ The guard called it a misfortune of the times, and said that no one would have d
 Now she walks the roads where there is no guard at all. She asks who goes there, and she waits for the answer. When a blow comes, she lets it come: she sets herself in its way, turns it on her blade, and only then does she strike. People who travel behind her say that they have never been so safe, or seen anyone so slow to begin and so quick to finish.
 
 Severine is grave and exact. Her manners are perfect, even to those who are trying to kill her, and she lets them go first through every door and into every fight. She counts the people in her care each evening and again each morning. She does not talk about that night. But if someone who is young and quick draws too soon, she lays two fingers on their wrist, and waits, and lets them look.
+
+## Anselm, the long version
+
+Anselm is a knight of the Golden Kingdom and the captain of the company that protects the high priestess. He is a grown man who wears white and gold, carries a long spear and keeps a sword at his hip. He was raised in the holy city, where nobody leaves a post. He is dry, exact and seldom rested. The high priestess thinks well of everybody, and somebody has to stand half a pace in front of her while she does it. He would not have her any other way.
 
 ## Reinhart and Suyin, the long version
 

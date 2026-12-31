@@ -148,6 +148,18 @@ win = The king will hear of this.
 lose = The light... keep it lit.
 lose = Tell the king... I'm late.
 
+# Anselm
+enter = Behind my spear, please.
+enter = The company stands with you.
+ultimate = Company! Close ranks!
+ultimate = Not one step past me!
+low = I have not been relieved.
+low = The post still holds.
+win = Is Her Holiness unharmed?
+win = Good order. Stand down.
+lose = Close up... the line.
+lose = See her... safely home.
+
 # Reinhart
 enter = Get behind me.
 enter = I'll take the front.

@@ -229,6 +229,7 @@ spoken.Evamor = We will keep you alive!\nFor now. I am in no hurry.
 spoken.Solenne = Come closer. This fire has manners.\nThe king can wait. He often does.
 spoken.Isveig = I slept through all your history.\nGo on. Tell me what I missed.
 spoken.Severine = After you. I never strike first.\nI did once. Once was enough.
+spoken.Anselm = She trusts everyone she meets.\nThat leaves the other half to me.
 title.Lin = The Lone Ember
 title.Tansy = The Mending Hand
 title.Reinhart = The Sworn Shield
@@ -240,6 +241,7 @@ title.Mor = The Last Breath
 title.Solenne = The King's Lamp
 title.Isveig = The Waking Frost
 title.Severine = The Patient Blade
+title.Anselm = The White Rampart
 
 settings.frames = Last fight's frame times
 settings.frames.middle = Half under {0} ms
