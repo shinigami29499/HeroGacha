@@ -276,3 +276,7 @@ The owner's: the gold, silver and red kingdoms and what each excels in; Solenne 
 ## Amarante (1 January 2027)
 
 The owner's: the red kingdom, the daughter of a war general, and her card and sheet. **Ours:** the name, the title "The Red Ribbon", that soldiers stood when she came into her father's house, that she washes and reties the ribbons of her sword after a fight, her spoken line, which asks to be called by her own name, and all her call-outs. Nothing says what her father thinks of her, whether he lives, or whose the sword was.
+
+## The batch told more quietly (1 January 2027)
+
+The owner's new rule: story text does not say the obvious. The pictures that now stand in for the explanations are **ours**, and any of them can be struck: Celestia looking down the road for a light and "Her hands were warm"; Tansy's stick that became a tree and the names with a line under them; the child on the stair and Solenne's lamp; Anselm sitting up with his spear; the empty chair next door and Reinhart's gate that is not always shut; the empty bed with the door on the latch; the boat that drifts in with nobody aboard; the egg woman's sword, the clean linen and the basin; the bread Lielle leaves beside a sleeper.

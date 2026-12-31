@@ -36,11 +36,11 @@ Its one line: The Silver Kingdom, where everything shines and nobody speaks of t
 
 In the middle of Argenmere lies a lake so still that the sky comes down to rest in it. Silver sleeps in the hills all around, and on a clear night no one can say where the water ends and the moonlight begins. All through the long quiet it was a gentle place, with boats on the lake and bells in the hills, and it was happy to be looked at.
 
-But silver darkens when it is left alone, and since the magic woke it has darkened every night, from underneath. So the people of Argenmere polish, and every child there learns that what shines is good. They say that there is no magic, only tricks and sickness. They say that no god is coming and none is wanted, for people will save people. Rather than ask for a thing, they arrange for you to offer it, and where that fails, somebody is found dead in the morning. They are clever, and they are not always wrong.
+But silver darkens when it is left alone, and since the magic woke it has darkened every night, from underneath. So the people of Argenmere polish, and every child there learns that what shines is good. They say that there is no magic, only tricks and sickness. They say that no god is coming and none is wanted, for people will save people. They seldom ask for anything; somehow you will find that you have offered it. Now and then a boat drifts in at dawn with its oars shipped and nobody aboard. They are clever, and they are not always wrong.
 
-And in the palace by the lake there is a stair of which nobody at court will speak. A child named Lielle was led down it. There she learned to smile, to lie and to kill, and she became the kingdom's own assassin, whom nobody is allowed to know about.
+And in the palace by the lake there is a stair of which nobody at court will speak. A child was led down it once, and came up with a beautiful smile. Her name is Lielle.
 
-One winter an envoy came from the red king, a high sorcerer named Solenne, whom not even silver could lock away. She took the child for a pupil. Lielle has lied to her very often since, and not once with success.
+One winter an envoy came from the red king, a high sorcerer whom not even silver could lock away. Her name was Solenne. She took the child for a pupil. Lielle has lied to her very often since.
 
 ### Orisande
 
@@ -52,19 +52,21 @@ The Council's soldiers wear gold, and nobody on earth is better drilled. Where t
 
 The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have often been at war with each other. Neither of them likes to say who began it.
 
-At the heart of Orisande stands a holy city, where holy magic answers more readily than anywhere else. Its high priestess, Celestia, could not sit and wait. She took her staff and the golden banner and set out to carry hope from village to village herself. Captain Anselm's company guards her, as far as she lets it.
+At the heart of Orisande stands a holy city, where holy magic answers more readily than anywhere else. Its high priestess is seldom in it. Celestia has taken her staff and the golden banner to see the villages for herself, and Captain Anselm goes where she goes, as far as she lets him.
 
 ### Garance
 
 Its one line: The Red Kingdom, where every soldier carries a fire inside.
 
-Where Orisande prays for its magic and Argenmere denies that there is any, Garance puts it to work. Its people call fire, but they do not throw it far or kneel before it. They take it into their own arms and legs, so that a blow lands twice as heavily and a tired soldier can stand until morning. No warriors anywhere are thought their equal.
+Orisande prays for its magic. Argenmere says that there is none. In Garance a soldier draws the fire down into arms and legs, and goes to work.
 
-A child there learns to bank the inner fire, as one banks a stove for the night. Too little, and it is no use to anybody. Too much, and it eats the one who holds it.
+A child there learns to bank it, as one banks a stove for the night. No mother of Garance laughs during that lesson.
 
-Now and then somebody is born whose fire will not stay inside. The greatest of these now living is Solenne, the high sorcerer, who could set the whole sky alight and would much rather boil a kettle.
+Neighbours who have once met ten soldiers of Garance are very polite to the eleventh.
 
-And at the gate of the Red Kingdom stands a small captain named Reinhart, who has let in more frightened people than he was strictly told to.
+Now and then somebody is born whose fire will not stay in. Solenne, the high sorcerer, could set the whole sky alight, and would much rather boil a kettle.
+
+At the gate stands a small captain named Reinhart. He has been told how many he may let in.
 
 ### Lin's village
 
@@ -84,39 +86,41 @@ A man whom nobody knew saw it, and took her away from them. He looked at her for
 
 Its one line: The first morning of the world came back, and it came with open hands.
 
-Before the first day there was a first dawn. The world lay finished in the dark, and nobody had ever seen it, not even those who had made it. Then the light came up over the edge of the sea, and there it all was, every hill and every river, shining with dew. That dawn had a spirit, and the spirit loved what it saw so much that it could hardly bear to make room for the day.
+Before the first day there was a first dawn. The world lay finished in the dark, and nobody had seen it, not even those who made it. Then light came up over the edge of the sea, and there was every hill, wet with dew. The spirit of that dawn could hardly bear to make room for the day.
 
-It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. Nothing under the world can keep it, for it gives itself away. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
+It came back every morning, through the age of the gods and through the long quiet, softly, so as not to wake anyone. Then the world fell into chaos, and it rose over smoke and empty houses. It looked at them for a long while. A dawn has no hands.
 
-So it was born as a child, in a village of the land that is now Orisande. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry. When she was still small, the cult came for her village, and a woman with fire in her hands stood in its way, and took no life, and left.
+One morning, in a village of the land that is now Orisande, every rooster crowed an hour too early. They named the baby Celestia. As soon as she could walk, she was carrying things for people who had too much to carry.
 
-Celestia does not know who she is. She believes that the goddess has returned, for she has seen her. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith. She believes as one believes in somebody one has met.
+When she was still small, the cult came up her street, and a woman with fire in her hands stood in it. Nobody died. The woman left before anyone had learned her name.
+
+Celestia has never once slept past sunrise. The Council sometimes wonders at her faith. She speaks of the goddess as one speaks of somebody who was in the kitchen only a moment ago.
 
 ### The hidden village
 
 Its one line: Not every light is holy. Some of them only make things grow.
 
-Tucked into a fold of the hills, where no map goes, there is a village with one street. Its people are excellent swordsmen, though hardly anybody outside has ever seen them at it. At the end of the street lived a woman who dried herbs.
+Tucked into a fold of the hills, where no map goes, there is a village with one street. The woman who sells eggs there can take a fly off your sleeve with a sword, and you will not feel the wind of it.
 
-When magic came back, her daughter woke with a very small share of it. Nothing shone. No bell rang. But whatever she pushed into the ground took root, and a cut flower in her hand would last until she remembered to put it down.
+At the end of the street lived a woman who dried herbs. When magic came back, her daughter woke with a very small share of it. Nothing shone. No bell rang. But whatever she pushed into the ground took root, and a cut flower in her hand would last until she remembered to put it down.
 
 Her name was Tansy, after a bitter yellow weed that comes up wherever it likes. Her mother used it for fevers. The neighbours mostly asked the girl to see to their leeks.
 
-She never learned the sword. Somebody, she thought, had better look after the people who did. She learned every leaf her mother knew, and then she took a satchel and her mother's one rule, to ask their name first, and went to people who knew more.
+She never learned the sword. While the others practised in the street, she sat on the step with clean linen across her knees. One spring she took a satchel and her mother's one rule, to ask their name first, and went to people who knew more.
 
-She is a common healer. She does not call herself holy, and she is rather puzzled when others try. She boils the water, washes her hands and stays until the fever turns.
+She is a common healer. When somebody calls her holy, she asks them to hold the basin.
 
 ### Kindness and the liar
 
-Its one line: She was born kind, and she was taught to lie.
+Its one line: Half a loaf, and a beautiful smile.
 
 Long ago, somebody gave away half of their bread and never thought of asking for anything in return. That was the first kindness. It was a little foolish, and people have made use of it ever since, but it cannot be put out. Whenever one of its lives ends, another begins, and each time it believes in everyone all over again.
 
 So it was born again, as a girl named Lielle.
 
-But the palace by the lake had no use for kindness. It took the child down a stair and taught her to smile, to lie and to kill, and she learned it all very well.
+The palace by the lake took her down a stair. She came up knowing how to smile, how to lie and how to kill, and she was very good at all three.
 
-Now she thinks that her sweetness is a mask, and that the dark beneath it is her true face. She has it the wrong way round. Whenever she catches herself being kind, she calls it practice.
+Some evenings she leaves half of her bread beside somebody who is asleep. If you see her do it, she will tell you that it was practice.
 
 ### The snow child
 
@@ -150,24 +154,24 @@ She walks alone and tries to be hard as stone, yet her heart is as gentle as a w
 ### Celestia
 
 **Past**
-The spirit of the first dawn came into the world as a golden child. When she was small, a woman with fire in her hands saved her village.
+A golden child, born with the first dawn in her. One night a woman with fire in her hands stood in the road of her village.
 
 **Path**
-She took that woman for the goddess returned. High priestess now, she carries the golden banner from village to village, to bless them and give hope.
+High priestess now. She takes the golden banner to places where no messenger goes, and in each she looks down the road for a light.
 
 **Heart**
-Soft, innocent and full of hope, she believes in the goddess of creation with a faith that no night has ever put out.
+Ask how she can be so sure of the goddess, and she only smiles. "Her hands were warm," she says.
 
 ### Tansy
 
 **Past**
-She grew up in a hidden village of excellent swordsmen. Her mother dried herbs there, and whatever the child pushed into the ground took root.
+In a hidden village of fine swordsmen, a small girl pushed a dry stick into the ground. It is a tree now.
 
 **Path**
-A common healer, she has no rank, only a satchel and one rule of her mother's: ask their name first. She dresses anybody, of any banner.
+No rank, no banner, one satchel. Before she threads the needle she asks your name, whatever colours you are wearing.
 
 **Heart**
-Nosy, gentle and stubborn, she talks while she stitches. She writes down every name, and reads over the ones she lost when she cannot sleep.
+She writes each name in a little book. Some have a thin line drawn under them, and those pages are the most worn.
 
 ### Lielle
 
@@ -175,7 +179,7 @@ Nosy, gentle and stubborn, she talks while she stitches. She writes down every n
 She is the first kindness, born once more, and the palace made an assassin of her. Great names have fallen by her hand, and not one has led back to her.
 
 **Path**
-She kills for Argenmere and for nobody else, and she lies to everyone, sweetly. Only Solenne, who taught her, has never once been fooled.
+"How dreadful," she says, when a great name in Argenmere's way falls, and she means it sweetly. Only Solenne has never believed her.
 
 **Heart**
 Sweet, smiling, innocent: she thinks it is only a mask. The water beneath runs deep, and it grows darker, yet at the very bottom lies something kind.
@@ -194,13 +198,13 @@ People kneel to the white one and run from the black one. Yet in truth the white
 ### Solenne
 
 **Past**
-In Garance, soldiers hold their fire inside to strengthen their own arms. Hers would not stay there. She is now its high sorcerer.
+In Garance, soldiers keep their fire inside. Hers would not stay there. High sorcerer, they call her now.
 
 **Path**
-She counsels the red king and tells him what his captains will not. Once, as his envoy to silver, she took a young liar for her pupil.
+She tells the red king what his captains will not. Once, as his envoy to silver, she stayed a whole winter for one small liar.
 
 **Heart**
-Warm, patient and very hard to fool, she wears a white flower and will light a lamp for anyone who says that they do not need one.
+"I don't need a lamp," said the child on the stair. Solenne lit one, and sat down beside it.
 
 ### Isveig
 
@@ -238,35 +242,35 @@ After a fight she washes the red ribbons and ties them back on, one knot at a ti
 ### Anselm
 
 **Past**
-He was raised in the holy city, where nobody leaves a post, and he rose to captain the company that guards the high priestess.
+He was raised where nobody leaves a post. Then he was given one that wanders off: the high priestess, and the company that guards her.
 
 **Path**
-Celestia stops for every stranger who weeps. He never argues. He steps half a pace ahead with his spear and looks at the stranger's hands.
+She stops for a weeping stranger. He steps half a pace ahead, and looks at the stranger's hands.
 
 **Heart**
-Dry, watchful and short of sleep, he trusts hardly anybody. He would not change her hope for anything, so he does the doubting for them both.
+"You may sleep," she tells him. "The road is quite safe." "Of course, Your Holiness," he says, and sits up with his spear.
 
 ### Reinhart
 
 **Past**
-A cooper's son, he held the door with a barrel lid the night the Gloam came. He was too small. A neighbour stood in front of him, and was lost.
+A cooper's son. The night the Gloam came, he held the door with a barrel lid. Next door, one chair has been empty since.
 
 **Path**
-He made a round shield and learned the great sword. Now he is a small captain of Garance and keeps its gate, and nobody gets past him unasked.
+A captain now, a small one, with a round shield, a great sword and a gate of Garance. At night it is not always shut.
 
 **Heart**
-Quiet, stubborn and very bad at being thanked, he counts the others first, then counts them again, and himself not at all.
+He counts the others, and then he counts them again. Thank him, and he will suddenly need to see about a hinge.
 
 ### Suyin
 
 **Past**
-She was born in a hidden village of excellent swordsmen. Nobody there asked what lay past the hills, so one morning she went to look, and is still looking.
+Past her village of swordsmen there were hills. One morning there was an empty bed, and the door was on the latch.
 
 **Path**
-She goes wherever she has not been yet, with a straight sword and a few gourds. What the village taught her, to strike first, she saves for bad odds.
+A straight sword, a few gourds, and whichever road she has not taken. You notice the sword once it is back in its sheath.
 
 **Heart**
-Quiet, keen and very quick, she misses nothing. Everything new interests her, and she will walk a day out of her way to learn why a bell rang.
+She says very little. She will walk a day out of her way to learn why a bell rang.
 
 ## Heroes, the title
 
@@ -301,12 +305,12 @@ Small things live here too.
 ### Celestia
 
 Look up with me.
-Tomorrow will be kinder, I know it.
+Any moment now.
 
 ### Tansy
 
-Tell me your name while I look.
-The real one, please. It goes in ink.
+Your name, while I look.
+The real one. It goes in ink.
 
 ### Lielle
 
@@ -340,8 +344,8 @@ That is not mine. Ask again.
 
 ### Anselm
 
-She trusts everyone she meets.
-That leaves the other half to me.
+She says you seem very nice.
+Hold your hands where they are.
 
 ### Reinhart
 
@@ -350,8 +354,8 @@ I will count heads afterwards.
 
 ### Suyin
 
-What is that? No, show me.
-I have never seen one before.
+What is that?
+No, don't tell me. Show me.
 
 ## Heroes, the long version
 
@@ -369,27 +373,25 @@ She has looked for him ever since. She has not aged by a day. She is a warrior, 
 
 ### Celestia
 
-Some lives seem to begin in sunlight. Celestia was a golden child, and wherever she went, luck and happiness went with her, as though they could not bear to be anywhere else.
+She was a golden child, and luck went wherever she went.
 
-When she was small, robed people came for her village, and a woman with fire in her hands stood in their way. The woman killed nobody. She sent them all running, set the roof beam back where it had been, and walked on before anyone had learned her name. Celestia remembered the light, and the face, and she was quite certain what she had seen. The goddess had come back.
+When she was small, robed people came for her village, and a woman with fire in her hands stood in their way. The woman killed nobody. She set the roof beam back where it had been, and walked on before anyone had learned her name. Celestia has not forgotten the face.
 
-She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her to the highest honour of her faith: high priestess of the Golden Kingdom. Now she walks from village to village with a small company and a golden banner, so that hope may reach the places where no messenger goes.
+She is high priestess of the Golden Kingdom now. She walks from village to village with a golden banner, a staff and a small company. Where her spell falls, a flower of white light opens.
 
-The world has not made her hard. She is soft still, innocent still, and brimming with hope. She carries a staff, and when she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
-
-The spirit of the first dawn was born in her as a human child, and she is a human being, nothing more and nothing less. Her faith in the goddess of creation has never ended. She is a little naive, and Captain Anselm and his company guard her from the things that she would not think to be afraid of.
+The first dawn was born in her, and she is a human being, nothing more and nothing less. Captain Anselm stands between her and the things that she would not think to be afraid of.
 
 ### Tansy
 
-Tansy comes from a hidden village whose people are excellent swordsmen. Her mother dried herbs at the end of its one street, and Tansy grew up among bundles hung from the beams. When magic came back she woke with a very small share of it: whatever she planted took root.
+Tansy comes from a hidden village whose people are excellent swordsmen. Her mother dried herbs at the end of its one street. When magic came back, whatever Tansy pushed into the ground took root.
 
-She never learned the sword. When she had learned every leaf her mother knew, she took a satchel and her mother's one rule, to ask their name first, and went to people who knew more.
+She never learned the sword. She took a satchel and her mother's one rule, to ask their name first, and went to people who knew more.
 
-She is nosy, gentle and stubborn, sings when she is frightened, and will not give up on anybody. She asks every patient their name, as her mother taught her, and writes it down. She is a common healer: she is not holy and does not claim to be.
+She sings when she is frightened. She is a common healer, and she is puzzled when anybody calls her holy.
 
 ### Lielle
 
-She grew up within the walls of a palace, and there she was made into her kingdom's own assassin. A high sorcerer of the Red Kingdom, Solenne, was her mentor. Lielle is very cunning, and she lies to everybody.
+She grew up within the walls of a palace, and there she was made into her kingdom's own assassin. Solenne of the Red Kingdom was her mentor.
 
 To those who meet her she is all sweetness and innocence, with a smile that never fades. Behind it waits a quick and cunning mind. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught.
 
@@ -421,7 +423,7 @@ Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her
 
 ### Solenne
 
-Solenne is a grown woman of Garance, the Red Kingdom. She is its high sorcerer, who excels in spells of fire and has light at her call as well, and she is counsellor to its king. Her hair is the colour of an evening fire, and there is a white flower in it. She once went to Argenmere as the king's envoy, and took Lielle for her pupil.
+Solenne is a grown woman of Garance, its high sorcerer and counsellor to its king. Others keep their fire in; hers burns where she pleases, and she has light at her call. There is a white flower in hair the colour of an evening fire. She once went to Argenmere as the king's envoy, and stayed the winter.
 
 ### Isveig
 
@@ -455,14 +457,14 @@ Amarante is a grown woman of Garance, the Red Kingdom, and the daughter of one o
 
 ## Anselm, the long version
 
-Anselm is a knight of the Golden Kingdom and the captain of the company that protects the high priestess. He is a grown man who wears white and gold, carries a long spear and keeps a sword at his hip. He was raised in the holy city, where nobody leaves a post. He is dry, exact and seldom rested. The high priestess thinks well of everybody, and somebody has to stand half a pace in front of her while she does it. He would not have her any other way.
+Anselm is a knight of the Golden Kingdom and the captain of the company that protects the high priestess. He is a grown man in white and gold, with a long spear and a sword at his hip. He was raised in the holy city, where nobody leaves a post. The high priestess thinks well of everybody. He stands half a pace in front of her while she does it.
 
 ## Reinhart and Suyin, the long version
 
 ### Reinhart
 
-A cooper's son of Garance. The night the Gloam came to his street he held the door with a barrel lid, and a neighbour had to step in front of him and was lost. He made a proper shield afterwards, round and strong, and he has stood in front of people since. He is now a small captain of the Red Kingdom, with a few soldiers and a gate to keep. He is tied to no other hero.
+A cooper's son of Garance. The night the Gloam came to his street he held the door with a barrel lid. He made a proper shield afterwards, round and strong, and he does not talk about the neighbour. He is a small captain of the Red Kingdom now, with a few soldiers and a gate to keep. He is tied to no other hero.
 
 ### Suyin
 
-She comes from a hidden village, known for its excellent swordsmen, and has left it to travel. She is quiet, sharp and fast, and curious about the whole world. She is tied to no other hero.
+She comes from a hidden village known for its excellent swordsmen. She left it to see what was over the hills, and she has not finished. She says little and misses nothing. She is tied to no other hero.

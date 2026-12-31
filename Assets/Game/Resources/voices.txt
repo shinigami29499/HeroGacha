@@ -32,15 +32,15 @@ lose = My fire... went out.
 
 # Celestia
 enter = Stay close to me, everyone!
-enter = It will be all right. I know it.
+enter = Excuse me. Please don't hurt them.
 ultimate = Come back to the light!
 ultimate = Goddess, lend me your hands!
 low = It only hurts a little.
-low = I won't stop hoping!
+low = It's still dark. Not yet.
 win = We did it! Is anyone hurt?
 win = See? I knew we could!
 lose = Just... a little rest.
-lose = Please... don't lose hope.
+lose = Is it... morning?
 
 # Tansy
 enter = Names first. Fighting after.
@@ -186,12 +186,12 @@ lose = Did I count... everyone?
 
 # Suyin
 enter = I have not seen this kind before.
-enter = Quick. I want to see what's next.
+enter = Hold still. No, don't.
 ultimate = Three steps. Count them.
 ultimate = You blinked.
 low = Oh. That was new.
 low = Careful. I am learning you.
 win = Done. What is over that hill?
-win = Quiet again. I like to listen.
+win = Shh. Hear that?
 lose = Ah... I looked away.
-lose = So much... still to see.
+lose = What's... over there?
