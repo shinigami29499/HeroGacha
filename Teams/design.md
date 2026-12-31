@@ -1,6 +1,11 @@
 # Design team (lead note)
 
-**Skill art moves to one Flow project (owner, 31 December 2026); nothing is painted on the PC any more:** `Design/cards/SKILL-ART.md`, with the twelve pictures waiting for Tansy, Reinhart and Suyin. Held up: Orca's browser times out on opening a tab. After the icons: face moods for Tansy, Reinhart, Suyin and Lielle, in the same project.
+**Skill art moves to one Flow project (owner, 31 December 2026); nothing is painted on the PC any more:** `Design/cards/SKILL-ART.md`, with the twelve pictures waiting for Tansy, Reinhart and Suyin. Stopped for the account switch (31 December 2026); nothing in the game has changed. What is left:
+
+1. Make the project "Hero Gacha - Skill art" on flow.google.com and draw the twelve squares (Flow must show "0 credits"), then import with `Tools/cards.py` for Tansy, Reinhart and Suyin only, check, and put the project link here and in `SKILL-ART.md`.
+2. Face moods for Tansy, Reinhart, Suyin and Lielle in the same project, keeping the likeness (`Assets/UI/Resources/Cards/<hero>/face-<mood>.png` at 1024, `faces.png` at 1536x512).
+
+`orca tab create` reported a timeout but did open tabs: check `orca tab list` first; flow.google.com tabs are already open in the HeroGacha workspace.
 
 **Cards judged against the owner's Lin and Lielle (30 December 2026).** Celestia, Nashira and Evamor hold up (Evamor's white sister is very pale, by design). Isveig and Severine fall short: stiff, straight poses and less life; Isveig is also plainer. A local repaint beside Lielle was tried (`Design/cards/waiting/lift-isveig.jpg`, `lift-severine.jpg`, first picture is the current card): **not taken over**, it keeps the stiff pose and changes design (Isveig loses her tail, horn and eye colour change; Severine turns grey and flat). Nothing in the game changed for them. A real lift needs a new pose: Google Flow from the current card, or a card drawn by the owner.
 
