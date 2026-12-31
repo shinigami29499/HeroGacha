@@ -64,3 +64,26 @@
 - **The coat is open over his right leg.** Its eighteen chains go from one front edge round to the other; `Cloth.cs` (`parted`) lets it swing and lie on the legs like a closed skirt, without joining the two edges. `coat who=reinhart` now plays his own moves (before, it played Lin's): 0 of 12 WRONG, the old body 3 of 12. In the stance the hem moves at most 1.6 m/s; as loose strips it twitched at up to 12.7 m/s.
 - **The sword** is as long as on the sheet (1.42 m in the grown file, tip 1.227 from the grip); `RapierHand.cs` knows the new length.
 - **Checks:** compile clean; `oath` ok; `blade` plays only Lielle: 10 of 94 WRONG, the same runs as before the change of his sword; `coat` ok.
+
+- **First Unity film, 05:23** (`run-rein-g.txt`, `rein-g/`, pictures `rg1.jpg` to `rg3.jpg`): coat, sword and shield good in all moves. Faults: single tufts stood up like horns in blows and falls, steel and coat came out as one white, the fist came through the shield, Stand Fast and Unbroken Wall had no pose at all. The owner said the same of the stance: "fix weird hand and sword carrying. fix poor out" (`STATE.md`).
+- **Mended in `2fb71931` (build `h`, 407 bones):** the sword hangs low at his side, clear of the shield (`ReinhartMoves.cs`, `Stance`, `Guard`); the shield turns about his fist (`HeroOath.cs`, `ShieldGap_`); steel, coat, leather and red darker, measured on the film; short hair stands by itself (`Sway.cs`, `cropped`); a pose for each of his two skills (`ReinhartMoves.Casts`: shield up and down, sword up and into the ground); the simulator gives him sword and shield (`Tools/sim/Unity.cs`, `Draw.cs`). Checks: compile, `attacks` 0 WRONG, `oath` ok, `coat` 1 of 18 WRONG (the first picture of a throw to the left, 5 cm, gone at once).
+- **Score against the sheet, about 90 of 100** (by eye, `r-h.jpg`, sheet above, model below):
+
+| Piece | Score | Difference from the sheet |
+|---|---|---|
+| Hair | 90 | the dark shaved part is a little higher at the sides |
+| Face | 89 | chin a little rounder, ears about 6 mm too wide |
+| Collar, shirt | 92 | fewer folds |
+| Breast and back plate | 91 | softer lights, fewer scratches |
+| Shoulders, arms, gloves | 91 | elbow plates a little smaller |
+| Belts and bags | 90 | the low belts stand off a little at the hips; the satchel is also seen in the left side view |
+| Coat | 90 | the ornaments in the corners are simpler |
+| Trousers, boots, greave | 91 | the knee plate is mostly hidden from the side |
+| Greatsword | 93 | |
+| Shield | 92 | the owner's sheet shows deeper scratches |
+| Colours | 90 | steel and coat darker than drawn on purpose, because the light of the game makes them bright again |
+
+- **Cards, 1 January:** Solenne, Celestia, Anselm and Isveig, from the owner's pictures, not repainted. Scripts: `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/make_card.py` and `D:/AnimeArt/HeroGacha/work/place_card.py` (they take scraps of the old background out of the see-through mask, and Anselm's spear, cut off in the drawing, fades at its top). Solenne's skill squares are Nashira's until fire pictures are painted; Celestia and Anselm have none. The twins' card waits for the owner's answer on who fights how.
+- **Lin, version j** (`e7511b49`, joined): fringe off her eyes, 438 bones. Film with Reinhart's second one.
+- **Solenne:** worker on `claude/model-152-solenne`, log `Teams/log/model-152-solenne.md`, pictures `D:/AnimeArt/HeroGacha/work/model-152-solenne/`. Still mine: her key in place of Nashira's in the code, together with the story branch.
+- **Waiting:** version 1.51 is being released, other heavy jobs are held until then. `after151.sh` waits for it and films Reinhart (`rein-h/`) and Lin (`rein-h-1/`) in one silent turn.
