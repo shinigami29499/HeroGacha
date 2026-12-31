@@ -95,7 +95,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Stops [n:@foedefense%] of every hit, like a knight.
 - Nothing can knock it down, and it never uses [block:block].
 - A [stun:stun] still works on it.
-- Gives [n:@giantfirst] training books on the first win, then [n:@giantbooks].
+- The first win over it in a story fight gives [n:@giantgems] gems.
 ! Save your ultimates for it.
 
 # stats Hero numbers

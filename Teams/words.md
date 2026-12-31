@@ -573,4 +573,4 @@ The patch notes assume that the release holds Lin's and Lielle's new pictures, t
 - Coins and training books are hidden while levelling is free (`Idle` in `HudDesk.cs`), so the coins item text, the welcome letter and the help book's round entry no longer promise them. If `Amounts.FreeUpgrades` is switched off, those three go back (this commit and `claude/words-138`).
 - The examples in `WordCheck.cs` name Tansy's skills now. Third Remedy's action word and Herb Screen's "On opening" are fixed; the help book names Herb Screen instead of Sanctuary.
 - Open: the Unity word check has not run on this branch (the Release lead held Unity). Code compiles, and the example values were checked by reading the texts against `Glossary.Fact`.
-- Open, not words: the daily gift and the missions `ForRounds`, `ForRaise` and `ForGiant` give only coins or books, so while levelling is free they show no reward.
+- Fight `ab4970ee` gives tickets and gems while upgrades are free. No screen text named the old rewards; the giant's help line now says gems (it needs the books line back if `FreeUpgrades` is switched off).
