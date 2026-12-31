@@ -26,7 +26,7 @@ public partial class Hero
         else if (Hews) Shoulders_(p, Round_(6.4f), t, w);
         else if (Conjures) Stretches(p, Round_(6.6f), t, w);
         else if (Armed) { if (!Angelic) if (Elder) Twirls(p, Round_(4.8f), side, w); else Draws_(p, Round_(5.4f), w); }
-        else if (job == Job.Healer) Prays(p, Round_(6.0f), w);
+        else if (job == Job.Healer) Gathers(p, Round_(6.4f), side, w);
         else if (job == Job.Warrior) Settles(p, Round_(5.6f), w);
     }
 
@@ -95,11 +95,16 @@ public partial class Hero
         p.twist += 18 * pull; p.chest -= 5 * pull; p.hip.y -= .035f * up;
     }
 
-    /// <summary>Celestia: every round she lifts her face and a hand to the light, up on her toes, and settles again. The staff stays with her other hand, gently.</summary>
-    static void Prays(Pose p, float c, float w)
+    /// <summary>Tansy, a herbalist: every round her left hand goes down to the satchel on her left hip and she bends to it, then lifts the sprig she took to her nose and straightens (owner, 31 December 2026: "Change her idle pose"; no prayer).</summary>
+    void Gathers(Pose p, float c, float side, float w)
     {
-        float up = Act_(c, 0, .9f, .9f, .9f) * w;
-        p.rear = To(p.rear, .66f, .46f, .30f, .8f * up); p.chest -= 8 * up; p.pelvis -= 2 * up; p.hip.y += .045f * up; p.leadHeel += 16 * up; p.rearHeel += 18 * up;
+        float dig = Act_(c, 0, .6f, .8f, .5f) * w, smell = Act_(c, 1.7f, .6f, 1.1f, .8f) * w;
+        ref var hand = ref Right ? ref p.lead : ref p.rear; ref var elbow = ref Right ? ref p.leadElbow : ref p.rearElbow;          // her left
+        ref var other = ref Right ? ref p.rear : ref p.lead; ref var bend = ref Right ? ref p.rearElbow : ref p.leadElbow;
+        // At rest: the left hand on the strap of the satchel, the right one loose beside her dress; no hand held out as if for a staff.
+        hand = To(hand, .14f, -.40f, -.14f * side, w); elbow = To(elbow, -.6f, -.7f, -.6f * side, w); other = To(other, .06f, -.66f, .30f * side, w); bend = To(bend, -.8f, -.4f, .5f * side, w);
+        hand = To(hand, -.10f, -.70f, -.34f * side, dig); elbow = To(elbow, -1, -.2f, -.7f * side, dig); p.chest += 12 * dig; p.pelvis += 4 * dig; p.hip.y -= .050f * dig;
+        hand = To(hand, .30f, .16f, -.06f * side, smell); elbow = To(elbow, 0, -1, -.6f * side, smell); p.chest += -3 * smell; p.hip.y += .020f * smell; p.leadHeel += 8 * smell; p.rearHeel += 8 * smell;
     }
 
     /// <summary>Her stride: Lin short and quick on wide feet, Lielle long leaps on one line, Severine small smooth steps, Isveig slow wide stamps, Nashira slow floating steps, Eva quick, Mor long and flat.</summary>
