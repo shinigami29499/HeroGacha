@@ -54,15 +54,15 @@ _c = lambda z, zs, xs: float(np.interp(z, zs, xs))
 def coat(s, w, z, off=0):
     """s: side, w from the front edge (0) to the back edge (1), z: height."""
     W = _c(z, (.46, .55, .60, .65, .70, .75, .80, .85, .88, .909, .945), (.226, .225, .237, .221, .203, .183, .168, .152, .140, .121, .108)); xf = _c(z, (.47, .909, .945), (.157, .074, .068)); xb = _c(z, (.47, .909, .945), (.149, .074, .068))
-    F = _c(z, (.46, .70, .909, .945), (.085, .105, .121, .1215)); back_ = _c(z, (.46, .53, .56, .60, .65, .70, .75, .80, .85, .909, .945), (.128, .152, .154, .148, .131, .115, .105, .095, .083, .062, .050))
+    F = _c(z, (.46, .70, .909, .945), (.085, .105, .121, .1215)); back_ = _c(z, (.46, .53, .56, .60, .65, .70, .75, .80, .85, .909, .945), (.150, .156, .155, .148, .131, .115, .105, .095, .083, .062, .050))
     a0, a1 = math.asin(xf / W), math.pi - math.asin(xb / W); a = a0 + (a1 - a0) * w; B_ = back_ / -math.cos(a0 + (a1 - a0) * (1 - .16 * step(.70, .55, z))); deep = max(0, min(1, (COATTOP - z) / .42)); wave_ = off + .0075 * min(1, deep * 1.5) * math.cos(3.5 * math.tau * w + .4)
-    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .046 * max(0, (w - .66) / .34) ** 1.3 * step(.68, .47, z)          # the back edge turns in to the leg, as the side views show
+    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .024 * (max(0, w - .70) / .30) ** 1.7 * step(.70, .55, z)          # the rear piece reaches gently further back up to its inner edge: turned in there it showed a hook and its lining from the side
     if z > .69:                                          # never inside the hips
         f, b, w_ = trunk_at(z); mid, d, o = (f + b) / 2, (b - f) / 2, .0095 - .0050 * step(.900, .925, z) + off; h = (abs(x) / (w_ + o)) ** (2 / ROUNDED) + (abs(y - mid) / (d + o)) ** (2 / ROUNDED)
         if 0 < h < 1: k = h ** (-ROUNDED / 2); x, y = x * k, mid + (y - mid) * k
     return T(s * x, y + OFFY, z)
-hem_front = lambda w: float(np.interp(w, (0, .21, .28, .42, .66), (.487, .514, .540, .586, .636))); hem_back = lambda w: float(np.interp(w, (.46, .56, .68, .80, 1), (.566, .570, .572, .536, .474)))
-chain_low = lambda w: float(np.interp(w, (0, .25, .5, .75, 1), (.487, .530, .565, .552, .474)))
+hem_front = lambda w: float(np.interp(w, (0, .21, .28, .42, .66), (.487, .514, .540, .586, .636))); hem_back = lambda w: float(np.interp(w, (.56, .62, .70, .85, 1), (.548, .538, .518, .494, .470)))
+chain_low = lambda w: float(np.interp(w, (0, .25, .5, .75, 1), (.487, .530, .564, .522, .470)))
 WS = np.linspace(.02, .98, SIDECHAINS)
 def chain_no(s, i): return i if s > 0 else 2 * SIDECHAINS - 1 - i          # from the front edge at her left round the back to the front edge at her right
 # an ornament with a tassel on both front pieces and on the back piece at her left. It hangs from the cloth it lies on.
@@ -91,10 +91,12 @@ LOOSE += [("Hair_lock_bun0", 4, [(-.030, .050, 1.520), (-.050, .034, 1.533), (-.
           ("Hair_lock_bun1", 3, [(-.006, .080, 1.478), (-.008, .106, 1.464), (-.012, .124, 1.468)], .0050, "hair")]
 # the hair under the crown braid, combed to the neck where the long braid begins: held at the head, it gives only a little
 for s, k in ((1, "L"), (-1, "R")):
-    LOOSE += [(f"Hair_lock_nape{k}0", 3, [(s * .080, .016, 1.440), (s * .086, .025, 1.390), (s * .077, .042, 1.346), (s * .046, .080, 1.318), (s * .012, .096, 1.300)], .0175, "hair"),
-              (f"Hair_lock_nape{k}1", 3, [(s * .074, .038, 1.458), (s * .085, .054, 1.396), (s * .075, .072, 1.350), (s * .042, .094, 1.322), (s * .011, .101, 1.300)], .0200, "mid"),
-              (f"Hair_lock_nape{k}2", 3, [(s * .054, .060, 1.474), (s * .067, .080, 1.402), (s * .058, .094, 1.354), (s * .032, .105, 1.325), (s * .008, .106, 1.300)], .0200, "hair"),
-              (f"Hair_lock_nape{k}3", 3, [(s * .020, .074, 1.484), (s * .024, .096, 1.408), (s * .021, .106, 1.358), (s * .016, .110, 1.325), (s * .002, .108, 1.300)], .0180, "mid")]
+    LOOSE += [(f"Hair_lock_nape{k}0", 3, [(s * .080, .016, 1.440), (s * .086, .025, 1.390), (s * .073, .038, 1.346), (s * .051, .062, 1.310), (s * .033, .078, 1.280)], .0175, "hair"),
+              (f"Hair_lock_nape{k}1", 3, [(s * .074, .038, 1.458), (s * .085, .054, 1.396), (s * .073, .064, 1.350), (s * .047, .084, 1.312), (s * .027, .093, 1.280)], .0200, "mid"),
+              (f"Hair_lock_nape{k}2", 3, [(s * .054, .060, 1.474), (s * .067, .080, 1.402), (s * .056, .090, 1.354), (s * .036, .101, 1.314), (s * .018, .105, 1.280)], .0200, "hair"),
+              (f"Hair_lock_nape{k}3", 3, [(s * .020, .074, 1.484), (s * .024, .096, 1.408), (s * .021, .103, 1.358), (s * .014, .110, 1.316), (s * .006, .113, 1.280)], .0180, "mid")]
+# the strands of the fringe do not all begin in one point: they lie side by side under the smooth strands of the crown (red_parts.py)
+LOOSE = [(n, i, [(PART[0] + (p[1][0] - PART[0]) * .42, PART[1] + .010, PART[2] - .002)] + p[1:] if p[0] == PART else p, w, c) for n, i, p, w, c in LOOSE]
 LOOSE = [(n, i, [H(*q) for q in p], w / BIG, c) for n, i, p, w, c in LOOSE]
 CHAINS = {name: [tuple(q) for q in eased(p)[np.linspace(0, 13, pieces + 1).round().astype(int)]] for name, pieces, p, _, _ in LOOSE}
 
@@ -123,7 +125,7 @@ def tones(name, base):
 
 # At the size of a fight her eyes were only two dark points (29 December 2026): larger, as in her face cards.
 slim(.020, .075); large_eyes(1.20, .0015, 1.18, 1.14); lift_corners(); lift_brows(.0033)          # outer corners up: owner's four pictures, 29 December 2026
-parts("red_parts.py")
+LIGHTS = {}; parts("red_parts.py")
 
 def kept(c, name):
     """Of the old body only the neck and the hands stay; trunk, arms, legs and scalp are made in red_parts.py."""
@@ -138,7 +140,7 @@ def flat_lids(keep=.55, low=.86):
         if i in iris or p.y > -.02: continue
         dx, dz = abs(p.x) - ex, p.z - ez; t = step(2.3, 1.5, math.hypot(dx / .034, dz / (.030 if dz > 0 else .012))) * step(.004, .014, abs(p.x))          # below the eye only close to it, or the corners of the mouth rose into a smile
         if t <= 0 and i not in brow: continue
-        d = back.to_3x3() @ (Vector((0, -.0016, -.0042)) if i in brow else Vector((0, 0, dz * ((keep if dz > 0 else low) - 1) * t))); n += 1          # the brows come down whole and keep their weight
+        side_ = step(.002, .024, dx) + .5 * step(.004, .020, -dx); d = back.to_3x3() @ (Vector((0, -.0016, -.0042)) if i in brow else Vector((0, 0, dz * ((keep - .10 * side_ if dz > 0 else low - .30 * side_) - 1) * t)))          # least open at the outer end; n += 1          # the brows come down whole and keep their weight
         for k in keys: k.data[i].co += d
         face.data.vertices[i].co = keys[0].data[i].co
     # The angry shapes were made for high brows and open lids: on the lowered ones the brows came down over the eyes as dark slabs (seen in Unity, 1.36). Each keeps only a share of its way.
@@ -147,13 +149,25 @@ def flat_lids(keep=.55, low=.86):
             if k.name.endswith(name):
                 for i in range(len(at)): k.data[i].co = keys[0].data[i].co.lerp(k.data[i].co, share)
     print("LIDS flat, %d corners, eye at %.4f %.4f" % (n, ex, ez))
+def hair_light():
+    """The normals that one_light() in red_parts.py asks for. They go into the FBX and the game takes them from there."""
+    for low, one in ((False, body), (True, simple)):
+        count, ways = LIGHTS[low]; me = one.data; first = len(me.vertices) - count; mid = JH + Vector((0, .010, .02)); out = [n.vector.copy() for n in me.corner_normals]
+        for l in me.loops:
+            way = ways.get(l.vertex_index - first)
+            if not way: continue
+            p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * 1.15)).normalized()
+            if way == "head": n = n.lerp(d, .88).normalized() if n.dot(d) > -.2 else n
+            elif n.z > .42: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * .9075 + Vector((0, 0, .42))
+            out[l.index] = n
+        me.normals_split_custom_set(out)
 def last_size():
     """The head in the size of the sheet, after every change of the face, which all count on HEADSIZE."""
     global chin_back
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, (0, -.100, 0)); chin_back = old          # and 12 mm further to the front, where the sheet has it over the trunk
 # the face of the new card (1 January 2027): taller eyes than on the card before, thin brows, a chin a little narrower
 JAW_LINE = (JAW_LINE[0], (.0105, .0172, .0256, .0436, .0590, .0685, .0758, .0838, .0890, .0950, .0970))
-LAST = lambda: (card_face(open_=.82, wide=.97, iris_=.98, brow=.0062, thick=.80, tilt=.13), flat_lids(.78, .94), ears_back(), close_needles(), last_size())                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)
+LAST = lambda: (card_face(open_=.78, wide=.97, iris_=1.27, brow=.0062, thick=.80, tilt=.13), flat_lids(.78, .90), ears_back(), close_needles(), last_size(), hair_light())                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)
 # eyes: first the red-brown of the sheet, then our own yellow ones (Tools/paint_eyes.py Assets/Design red)
 save(lambda g: np.clip(np.where(g < .55, np.array([.62, .16, .13]) * g / .55 + .03, np.array([.62, .16, .13]) + (g - .55) / .45 * np.array([.36, .45, .36])), 0, 1))
 own_face()
