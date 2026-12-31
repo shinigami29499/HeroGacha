@@ -384,3 +384,11 @@ origin: yellow kingdom. captain of high priest procetion company
 ```
 
 Read by the coordinator as: a new Knight hero, captain of the company that protects the high priest. "Yellow kingdom" is the gold kingdom (earlier lore placed Celestia in the yellow kingdom, and she is now the high priestess of the gold kingdom).
+
+1 January 2027, the hidden village. Kept as typed.
+
+```text
+lore update: hidden village - excellent swordman
+```
+
+Read by the coordinator as: the hidden village, home of Suyin and Tansy, is known for its excellent swordsmen.
