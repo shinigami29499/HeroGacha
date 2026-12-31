@@ -70,7 +70,7 @@ hull(shirt, rise([0, 25, 38, 60, 120, 142, 155, 180], [1.215, 1.222, 1.262, 1.27
 def folds(z, a): return .0030 * math.sin(3 * a + 1.2 + 26 * (z - .96)) * bump(z, .975, .035) + .0016 * math.sin(7 * a + 40 * z) * bump(z, 1.0, .04)
 A_ = np.linspace(-math.pi, math.pi, N_, False); zs = np.r_[.885, .925, .944, .952, .962, np.linspace(.975, 1.075, 6 if LOW else 11)]; first = len(V)
 loft([[shirt(z, a, .004 + folds(z, a)) for a in A_] for z in zs], "cream", onbody)
-tone(first, [N_] * len(zs), lambda i, u: .78 - .64 * step(-.45, -.75, math.sin(math.tau * 3 * u + 1.2 + 26 * (zs[i] - .96))) * bump(zs[i], .985, .040) - .50 * step(.80, .95, math.sin(math.tau * 5 * u + 40 * zs[i])) * bump(zs[i], 1.01, .030) - .34 * step(1.035, 1.075, zs[i]) - .20 * bump(zs[i], .952, .010))
+tone(first, [N_] * len(zs), lambda i, u: .64 + .30 * math.sin(math.tau * 3 * u + 1.2 + 26 * (zs[i] - .96)) * bump(zs[i], .985, .035) - .34 * step(1.035, 1.075, zs[i]) - .20 * bump(zs[i], .952, .010))
 for s in (() if LOW else (1, -1)): line([at_x(shirt, s * x, z, .0062) for x, z in ((.070, 1.045), (.068, 1.01), (.066, .985), (.072, .965), (.074, .950))], .0010, "leather", onbody)
 LOW or line([shirt(z, math.pi, .0062) for z in np.linspace(.95, 1.075, 7)], .0010, "leather", onbody)
 
@@ -187,11 +187,10 @@ def coat_w(a, v):
     return best4(out)
 def pleat(a, v): return .010 * max(0, v) ** 1.5 * math.sin(5 * a + .8) + .005 * v * math.sin(9 * a)
 def wedges(a, v):
-    """The folds as the sheet draws them: clear wedges of shade, a point above, wide at the hem, each with a light edge beside it; between them thin short ones that come out of the belt."""
-    q = (5 * a + .8 + .35 * math.sin(2 * a)) % math.tau; mid = 1.5 * math.pi; wide = .95 * step(.18, 1.05, v) ** .8; d = q - mid
-    deep = step(wide + .16, wide - .06, abs(d + .25 * wide)) * step(.16, .34, v); lit_ = bump(d, wide * .75 + .32, .20) * step(.2, .5, v)
-    q2 = (9 * a + 2.1) % math.tau; short = step(.62 * (1 - v / .55) + .10, .62 * (1 - v / .55) - .10, abs(q2 - math.pi)) * step(.55, .40, v) if v < .55 else 0
-    return .80 - .72 * deep + .18 * lit_ - .52 * short * (1 - deep)          # the plain colour is .46 to .60: only below .3 is it seen as shade
+    """The folds as the sheet draws them: clear wedges of shade, a point above, wide at the hem, each with a light edge beside it. (Short ones from the belt and hard ones on the shirt looked like stains.)"""
+    q = (5 * a + .8) % math.tau; mid = 1.5 * math.pi; wide = .85 * step(.22, 1.05, v); d = q - mid
+    deep = step(wide + .22, wide - .10, abs(d)) * step(.25, .50, v); lit_ = bump(d, wide * .75 + .32, .20) * step(.2, .5, v)
+    return .80 - .66 * deep + .18 * lit_          # the plain colour is .46 to .60: only below .3 is it seen as shade
 def far_(p, pts):
     """How far p is from a drawn line."""
     best = 9
