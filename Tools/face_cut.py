@@ -17,7 +17,7 @@ SHEET = {"lin": ("angry", "calm", "soft"), "lielle": ("glad", "calm", "sly"), "t
 SIZE, EYES, FADE = 195, (512, 500), 40          # the size every face gets, where its eyes come to lie, and the width of the fade at a drawing's own edge
 
 
-NEWER = {"lin": "1eca06cb", "lielle": "3a6b58eb"}          # pictures cut again from a new card after FROM
+NEWER = {"lin": "1eca06cb", "lielle": "2c25328c"}          # pictures cut again from a new card after FROM
 
 
 def old(path, hero):
