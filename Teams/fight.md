@@ -44,7 +44,7 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
   - `screens.txt`: nothing uses `team.hint`, `call`, `choose`, `full`, `wrong`, `gives`, `now`, `later` and `moved` any more (Interface lead 153).
   - The card "Columns", the four words about columns in the glossary and the line "In column 3 it fills ... faster." under Mana are taken out, because nothing of them is true any more.
 - **For the Story lead:** `chapters.txt` line 667 has "Mor sat a little apart with her bow across her knees". With the new art the bow is Eva's and Mor has a scythe. The story is on hold, so nothing was changed.
-- **For the Model and the Motion lead:** Eva's new body needs a bone named `Bow`, and then the game uses the new bodies the right way round by itself. Mor's scythe needs a bone, a shape and key poses of its own; until then she fights with the two blades of the older white body.
+- **For the Model and the Motion lead:** Eva's new body should bring a bone named `Bow`; until then the bow of smoke lies in her hand without one. Mor's scythe needs a bone, a shape and key poses of its own; until then she fights with two blades of light.
 - **Follow-up, not from this change:** `stacks 4` in the simulator has 6 WRONG lines, the same ones as before it. Not looked into.
 
 ## Now (1 January 2027): teams of seven, packs of three, no limit on monsters (`claude/fight-153-2fa4dd`)

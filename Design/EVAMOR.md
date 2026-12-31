@@ -15,7 +15,7 @@ Since 1 January 2027 the weapons follow the owner's new art (`Teams/confirmed/tw
 | | Eva, black | Mor, white |
 |---|---|---|
 | Fights like | ranger: 5 m | assassin: hand to hand, goes for whom an assassin goes for |
-| Weapon | a black bow | a white scythe; two white blades until her new body is there |
+| Weapon | a black bow | a white scythe; two blades of light until her new body is there |
 | Health | 75 | 165. The split decides who falls first, so that the player meets both true forms (see "Measured") |
 | Passive 1 | **Follow My Arrow.** Every hit takes attack stacks from the enemy. After every 4 shots the next one marks: 2 defense stacks less for 5 s. Mor at once shakes off every state and dashes to that enemy | **Unseen Step.** Every hit takes defense stacks from the enemy. While she dashes nobody sees her, and nothing can hurt or hold her |
 | Passive 2 | **Slip Away.** Every 8 s, when an enemy is on her: she dashes to the safest place within 4 m, unseen and untouchable, then +30 % attack speed for 3 s. While it is ready: 2 attack stacks | **Turned Blade.** 20 % chance against a blow by hand. The enemy is stunned for 1.5 s and has 2 defense stacks less for 4 s; she goes round behind it, untouchable, hits a weak point and knocks it down |
@@ -116,7 +116,7 @@ For the leads who read the rules. These names stay as they are while the numbers
 
 ## Pictures until the new bodies are there
 
-Each sister wears the older body that brings her weapon (`Arena.Of`): Eva the one with the bone `Bow`, Mor the other one. In `EvamorMoves.cs` the poses keep the names of the older bodies: `Eva...` are those by hand, `Mor...` those with the bow. Every place that needs a pose, an effect or a body is one named call, listed below. `Hero.Formed` is the moment to change the body.
+Each sister keeps her own older body; the weapon follows the sister and lies in her hands without a bone until the body brings one (`SpiritHand.cs`). In `EvamorMoves.cs` the poses keep the names of the older bodies: `Eva...` are those by hand, `Mor...` those with the bow. Every place that needs a pose, an effect or a body is one named call, listed below. `Hero.Formed` is the moment to change the body.
 
 **Names of the moves** (agreed with the Motion lead). A blow carries its name in `Strike.pose`; what is no blow is told by `Hero.Acts(name, seconds)`, which sets `Hero.Act`, `Hero.ActFor` (seconds until the blow falls or the dash arrives), `Hero.ActedAt`, `Hero.ActAt` (the place) and `Hero.ActOn` (the enemy, or null) and calls the static event `Hero.Acted`.
 

@@ -27,7 +27,7 @@ How the Fight lead (154) built it:
 
 - **What belongs to the weapon changed hands:** class, reach, health, place in the team, and the first two skills. Eva now has Follow My Arrow and Slip Away and is a ranger; Mor has Unseen Step and Turned Blade and is an assassin. Eva's marking arrow sends Mor to that enemy. Enemies who strike from afar, and assassins, go for Eva first while both stand.
 - **What belongs to the sister stayed:** the ultimates and the true forms. Black Veil is still Eva's: Mor dashes in and holds the enemy, and Eva, whom nothing can hurt meanwhile, shoots the three volleys. Call Her Down is still Mor's: she points at a place, Eva's dark arrow marks it, and Eva comes down there as the angel. The numbers of all skills are unchanged.
-- **Until the new bodies are there** the picture and the fight do not fully agree. Each sister wears whichever of the two older bodies brings her weapon: Eva the dark one with the bow, Mor the white one, which still has two blades. As soon as Eva's body has a bone named `Bow`, the game uses the new bodies the right way round by itself. The scythe needs a bone, a shape and key poses of its own (Model and Motion lead).
+- **Until the new bodies are there** the picture and the fight do not fully agree. Each sister keeps her own older body, and a weapon of light lies in her hands: Eva, with black hair, has the bow, Mor, with white hair, still has two blades. A new body that brings a bone named `Bow` (Eva) is used by itself. The scythe needs a bone, a shape and key poses of its own (Model and Motion lead).
 
 ## Newest on the wolf, 1 January 2027
 
