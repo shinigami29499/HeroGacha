@@ -29,7 +29,7 @@ public partial class Hud
     /// <summary>One of the three face cards of a hero (Tools/face_sheet.py), 0 to 2; 1 is the calm one. Null: she has none.</summary>
     Pic? FaceCard(Kit k, int i) { if (k.art == null) return null; string f = File(k, "faces"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); const float e = .006f; return t ? new Pic { from = t, part = new Rect((i + e) / 3, e, (1 - 2 * e) / 3, 1 - 2 * e), shape = 1 } : null; }
     /// <summary>The face of one of the two sisters of Evamor, for the half of a card.</summary>
-    Pic Sister(bool eva) { string f = "Cards/evamor/" + (eva ? "eva" : "mor"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); return Fit(new Pic { from = t, part = new Rect(0, 0, 1, 1), shape = 1 }, (Face_ - Stripe) / (High / 2)); }
+    Pic Sister(bool eva, float shape) { string f = "Cards/evamor/" + (eva ? "eva" : "mor"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); return Fit(new Pic { from = t, part = new Rect(0, 0, 1, 1), shape = 1 }, shape); }
     /// <summary>A small square head: the calm face card, or a piece of the drawing.</summary>
     Pic Head(Kit k) => FaceCard(k, 1) ?? Portrait(k, 0, 1, .8f);
     /// <summary>Her eyes, for the band that names the ultimate.</summary>

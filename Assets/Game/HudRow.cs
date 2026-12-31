@@ -115,7 +115,7 @@ public partial class Hud
             else for (int k = 0; k < 2; k++)          // two bodies: both faces in one card, Eva above with a black strip, Mor below with a white one (Teams/confirmed/twins.md)
             {
                 var one_ = k == 0 ? home : home.Twin; var tone = k == 0 ? new Color(.11f, .10f, .13f) : new Color(.93f, .93f, .97f); if (!one_) continue;
-                b.looks.Add(new Look_ { who = one_, face = Draw(At(face, Stripe, k * high / 2, fw - Stripe, high / 2), Sister(k == 0), Color.white), strip = Flat(At(face, 0, k * high / 2, Stripe, high / 2), tone), own = tone });
+                b.looks.Add(new Look_ { who = one_, face = Draw(At(face, Stripe, k * high / 2, fw - Stripe, high / 2), Sister(k == 0, (fw - Stripe) / (high / 2)), Color.white), strip = Flat(At(face, 0, k * high / 2, Stripe, high / 2), tone), own = tone });
             }
             b.line = Flat(At(face, -3, -3, fw + 6, high + 6), White).Round(4); b.line.line = 3; b.fallen = Word(At(face, Stripe, 67, fw - Stripe, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
             if (h.Joined) { float half = (rest - 6) / 2; Bar_(home, right, half); Bar_(home.Twin, right + half + 6, half); } else Bar_(h, right, rest);          // while both stand each has her own health and her own mana: Eva's at the left, Mor's at the right, each above her ultimate
