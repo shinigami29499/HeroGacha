@@ -1,6 +1,15 @@
 # Release lead
 
-## 1.42 is out (31 December, build 48): start here
+## 1.43 is out (31 December, build 49): start here
+
+- **Out:** built from `a884653`, version commit `d27032fe`, APK 243 MB, Windows 267 MB, small update from 1.42 2.5 MB; `three.sh update` answers 1.43.
+- **In:** Fight `556e447a` (mini boss chapters), Interface `d0ee0a58` (playground hero row, help card). Patch lines by the release lead.
+- **Checked:** compile, save check, demo fight, update download. Not checked: phone, Windows self-update, the three changes by eye.
+- **Left for 1.44:** Lin's braid, `claude/lin-braid-2` `5fb1121f` (arrived after the build started; simulator only: film Lin idle, run and both attacks in Unity first). VFX `claude/vfx-lead-2026-12-31b` is not ready.
+- **Demo in a fresh batch editor:** it opens an empty scene and the demo shows no hero and writes no `end.png`. Send `build` to `Logs/live.txt`, then `demo`, then drop the changed files with `git checkout -- Assets ProjectSettings`.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-143/ship.py` from `.claude/worktrees/release-134` (branch `claude/release-lead-143`).
+
+## 1.42 is out (31 December, build 48)
 
 - **Out:** `8dcae541`, APK 243 MB, Windows 267 MB, small update from 1.41 2.5 MB; `three.sh update` answers 1.42.
 - **In:** Tansy's longer walk steps (`0d2e2694`). Patch line by the coordinator.
