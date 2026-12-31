@@ -1,5 +1,13 @@
 # Evamor: one hero, two bodies
 
+## Newest on looks, 1 January 2027: the black sister's true form
+
+Owner, to the coordinator, with a sheet (`D:\AnimeArt\HeroGacha\work\twin-black-owner-2027-01-01\sheet.webp`): "twin: truth form black model update".
+
+Read by the coordinator as: a new model for the true form of the black sister, Eva, the angel of light: black wavy hair, gold armour with blue stones over a white split dress. The sheet shows no wings, spear, shield or bow; the angel keeps the ones she has, from the owner's earlier words. No new card was sent.
+
+Then, as typed: "twin: truth form black now don't have wing so u need to animate a working wing. since model should have 400-550 bone. use extra if need for wing". The angel gets wings that really move, built and animated by the team (this replaces "keeps the ones she has"). The wings may take bones above the 550 of `Design/MODEL_RULES.md`.
+
 ## Newest of all on skills, 29 December 2026, night
 
 The owner, as typed:
