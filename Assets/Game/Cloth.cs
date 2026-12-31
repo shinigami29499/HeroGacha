@@ -114,6 +114,8 @@ public partial class Cloth : MonoBehaviour
         foreach (var s in sheets)
         {
             foreach (var l in s.limbs) { l.from = l.a.position; l.to = l.b.position; }
+            // The boot of a stretched leg pushes the hem from far inside; a shin folded under its raised thigh would fling the whole front up to her belt.
+            if (s.gown) for (int k = 1; k < 4; k += 2) s.limbs[k].reach = Mathf.Lerp(.20f, .32f, Vector3.Dot((s.limbs[k].to - s.limbs[k].from).normalized, (s.limbs[k - 1].to - s.limbs[k - 1].from).normalized) * 1.6f - .6f);
             // When her pose is mirrored her hips leap about, or she does and they hardly turn: in that picture the cloth goes with what it hangs on, or a leg stands beside it.
             Vector3 at = s.anchor.position, was = s.wasAt; var turned = s.anchor.rotation;
             // Follow the hips through the pitch of a fall before resolving collisions with the legs.
