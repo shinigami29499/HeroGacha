@@ -162,7 +162,6 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Used for: the [ultimate:ultimate]
 = Fills over time while enemies are on the field.
 = Fills more with every hit.
-- In column 3 it fills [n:@colback%] faster.
 ! Nothing special
 
 # actions Actions

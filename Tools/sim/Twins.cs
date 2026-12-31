@@ -6,6 +6,8 @@ public static partial class Sim{
  static readonly string[] evas_="dashes,parries,veils,marks,slips,calls,smokes,hunts,howls,descents,swaps,bashes,cones,beams,wings,stars,rallies,eva-left,mor-left,joined".Split(',');
  static bool Loud_=>Environment.GetEnvironmentVariable("LOUD")=="1";
  static string Is_(Fighter f)=>f?$"{(f as Ranked)?.Class}{(f is Foe{Giant:true}?" giant":"")} alive {f.Alive}, health {f.Health:0.##}, {f.Showing}, stunned {f.Stunned}, rests {f.Breathes}, lies {f.Lying}/{f.Downed}, safe {f.Safe}, firm {f.Firm}, bleed {f.BleedStacks}":"nobody";
+ // SIS=<Eva's health>,<Mor's health>,<their attack>,<health of the wolf>,<of the angel>,<attack of the true forms>: tries other numbers.
+ static void OtherSisters_(){if(Environment.GetEnvironmentVariable("SIS") is not{Length:>0}t)return;var v=t.Split(',').Select(x=>float.Parse(x,System.Globalization.CultureInfo.InvariantCulture)).ToArray();Kit.EvaPair.life=v[0];Kit.MorPair.life=v[1];Kit.EvaPair.strike=Kit.MorPair.strike=v[2];Kit.Wolf.life=v[3];Kit.Spear.life=Kit.Bow.life=v[4];Kit.Wolf.strike=Kit.Spear.strike=Kit.Bow.strike=v[5];}
  static void Evamor_(string[] a){Component.Dressed=a.Contains("armed");int seeds=a.Length>1?int.Parse(a[1]):4;wrongs_=0;
   for(int s=a.Length>2&&a[2]!="armed"?int.Parse(a[2]):1;s<=seeds;s++){Console.WriteLine($"seed {s}");Team_(Job.Warrior,Job.Supporter,Job.Healer);Start(s,true);Ready();for(int i=0;i<200+s%40*17||i<3000&&(!Hero.Team[1].Alive||!Hero.Team[3].Alive||Fighter.All.Count(f=>f is Foe{Alive:true,Giant:false,Safe:false})<4);i++)World.Frame(1/60f);
    var eva=Hero.Team[1];var mor=Hero.Team[3];if(!eva.Alive||!mor.Alive){Console.WriteLine("  the team fell before the check began: not judged");continue;}
