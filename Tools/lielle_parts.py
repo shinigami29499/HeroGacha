@@ -98,11 +98,11 @@ def lace_dot(a, z, off, wide, high, colour="pale"):
     p = skirt(a, z, off); side = skirt(a + .02, z, off) - p; side.normalize(); up = skirt(a, z + .012, off) - p; up.normalize(); out = side.cross(up)
     if out.dot(U((math.sin(a), -math.cos(a), 0))) < 0: out = -out; side = -side
     p = p + out * .0022; ties_region[0] = small_skirt; face0 = len(F); old, WHOLE = WHOLE, True; add([p + up * high, p + side * wide, p - up * high, p - side * wide], [(0, 3, 2, 1)], colour, lambda q: on_skirt(a, z)); WHOLE = old; FLAT.update(range(face0, len(F)))
-def cut_(a): d = (a - OPEN + math.pi) % math.tau - math.pi; return max(0, 1 - abs(d) / (.46 if d > 0 else .30))          # the cut: a sharp point upwards
-def over(a): return .822 + .012 * math.sin(a) + .135 * cut_(a) ** 1.2 - tail_(a) * (.412 + .022 * math.cos(9 * a))
+def cut_(a): d = (a - OPEN + math.pi) % math.tau - math.pi; return max(0, 1 - abs(d) / (.66 if d > 0 else .40))          # the cut: a sharp point upwards
+def over(a): return .842 + .012 * math.sin(a) + .130 * cut_(a) ** 1.2 - tail_(a) * (.412 + .022 * math.cos(9 * a))
 # two tiers of blue frills, then the white overskirt with a border of lace along its hem
-layer(-.002, lambda a: .752 - .030 * tail_(a), "blue", "navy", 15, .016, 8 if LOW else 12, ruffle=.010)
-layer(.005, lambda a: .820 - .030 * tail_(a), "blue", "navy", 13, .014, 6 if LOW else 9, ruffle=.008)
+layer(.000, lambda a: .736 - .030 * tail_(a), "blue", "navy", 15, .018, 8 if LOW else 12, ruffle=.016)
+layer(.006, lambda a: .812 - .030 * tail_(a), "blue", "navy", 13, .016, 6 if LOW else 9, ruffle=.011)
 layer(.020, over, "white", "pale", 7, .022, 14 if LOW else 18)
 for i in range(64):
     a = -math.pi + math.tau * (i + .5) / 64; z = over(a) - .022 * wave(a, 7)

@@ -10,8 +10,8 @@ exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), 
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours, each with its shade
-SHADED = dict(skin=("fbe6da", "dcaea6"), white=("f7f9fc", "9db0d3"), pale=("c9d3e8", "8f9cc0"), blue=("3a6c9e", "25497a"), navy=("2b4a76", "1e3356"), hair=("eeeff6", "b4b6ca"), deep=("cfd3e6", "979cb8"),
-              lace=("eef2f8", "bfcadf"), silver=("dde1ea", "969db0"), steel=("b3b9c8", "6f768c"), gold=("9fc0e6", "6f8fbd"), petal=("fefeff", "ccd5e9"), pearl=("c9d9ee", "93a9cc"))
+SHADED = dict(skin=("fbe6da", "dcaea6"), white=("eceff7", "98a4c6"), pale=("c9d3e8", "8f9cc0"), blue=("2f66a6", "1f437c"), navy=("2b4a76", "1e3356"), hair=("eeeff6", "b4b6ca"), deep=("cfd3e6", "979cb8"),
+              lace=("eef2f8", "bfcadf"), silver=("dde1ea", "969db0"), steel=("a0a7bc", "565d76"), gold=("9fc0e6", "6f8fbd"), petal=("fefeff", "ccd5e9"), pearl=("c9d9ee", "93a9cc"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
 def tones(name, base):
