@@ -1,6 +1,13 @@
 # Release lead
 
-## Hand-over: 1.42 (31 December, account change)
+## 1.42 is out (31 December, build 48): start here
+
+- **Out:** `8dcae541`, APK 243 MB, Windows 267 MB, small update from 1.41 2.5 MB; `three.sh update` answers 1.42.
+- **In:** Tansy's longer walk steps (`0d2e2694`). Patch line by the coordinator.
+- **Checked:** Unity film of Tansy walking, demo fight, save check (176 ok), update download. Not checked: phone, Windows self-update.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-142/ship.py`.
+
+## Hand-over: 1.42 (31 December, account change), done
 
 - `0d2e2694` was joined locally in `.claude/worktrees/release-134` (branch `claude/release-lead-139`) and a Unity check was started there (`Logs/`); its result was not read. Nothing of 1.42 is published.
 - That copy may hold an uncommitted temporary change in `Assets/Game/FilmCheck.cs` (a `suyin` word): drop it with `git checkout -- .`.

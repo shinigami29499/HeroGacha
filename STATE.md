@@ -2,13 +2,11 @@
 
 Written by the main session only (the coordinator). Last change: 30 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
-## Tonight (31 December, owner asleep)
+## 1.42 is out (31 December, morning, build 48)
 
-Owner: "at 98% weekly then start wrap up. otherwise exhaust credit. I go to sleep now. I allow bypass perms. U can do what u need". Every session: commit and push after each step; check the weekly limit (`get_usage`) between steps; at 98% commit, push, write what is left in your team note, and stop. 1.39 is released as soon as its finished parts pass, without waiting for late ones.
-
-## 1.42 is NOT out: wrapped up for an account change (31 December)
-
-- **Left to do (Release):** `claude/model-tansy-walk` `0d2e2694`, pushed, not on `main`. Join it, check (Unity film of Tansy walking, demo fight, old saves), publish as `Teams/release.md` says, with a patch line that claims only longer steps and boots showing more often; mark the glide line in `Teams/bugs.md` as improved, not gone.
+- Tansy takes longer steps; `8dcae541`. Not checked: a phone, the Windows self-update.
+- **Lin's braid** (owner, 31 December: "swing too much need better physic to feel more natural"): `claude/lin-braid` `164fa344`, simulator only; the Motion lead films it in Unity and hands it over.
+- Weekly limit at 88% (resets Sunday 17:00). Every session stops at 98%: commit, push, write what is left.
 
 ## 1.41 is out (31 December, build 47)
 
@@ -34,11 +32,7 @@ Owner: "at 98% weekly then start wrap up. otherwise exhaust credit. I go to slee
 
 ## Now
 
-**Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 30 December 21:00 ("continue"), from `orca eacae95c-6600-42bb-b00d-581118090b53`, which wrapped up. Running (owner: "work ur ass off"; four at once): Release `local_735c4d84-273d-4c49-ab0f-59de6f5304d3` (1.36), Design `local_6fda58cb-3705-4742-9c01-6a2558f20c24` (grade captain and demon), Motion `local_304d23bf-d107-4b2e-910f-b4d1e6b5aa08` (plainly different run), Interface `local_1d10fbb9-e322-4c48-a4a3-f5fb6bd2bd6a` (1.35 page faults). All Sonnet 5.6 medium; wrap at 80% of the 5 hours.
-
-**Account:** Pro (owner: "This is pro account so use lead wisely"), `.local/plan` says `20`: one lead at a time unless there is real need, Sonnet 5.6, medium. Start of the day: 1% of 5 hours, 51% of the week used (resets Sunday 17:00).
-
-**Account swap** (owner, 30 December: "On credit 5h at 80 plz swap to the other hand4 gst team prem account and allow bit more budge. Wrapup b4 if needed"): at 80% of the 5-hour limit (the watch floor of 20% left also covers the week), the leads wrap up; then `orca account select --agent claude --account system` (hand4, team) and a new coordinator chat is launched with "continue". There: a bit more budget, `.local/plan` says `100`, hard leads may run Opus 5.6 high.
+**Coordinator:** Claude session `5a641b44-a02f-40c5-b1ea-f2c1f7ccf0df` (Orca `b86d1192-7577-4fd6-84d9-d7422caa7de6`), since 31 December 07:45 ("Continue from where they left off"), from `64e47172-63ef-41f7-83d1-9d06a84fc8e8`, which wrapped up. Five leads (owner: "Spawn up to 5 lead to work on given, pending task"): Motion, Fight, Design, Model, Interface. Briefs: `D:/AnimeArt/HeroGacha/work/briefs/lead-*-2026-12-31b.md`.
 
 **Next, in order:**
 1. Release 1.36: `claude/lin-line` `575192c6` with `claude/motion-lively-3` `19a86a68` (where `Assets/Design/Hero.fbx` clashes, take `lin-line`'s); look at Lin in Unity before building, above all her eyes at fight size (hard to see in 1.35). Brief to start from: `D:/AnimeArt/HeroGacha/work/briefs/release-135-2026-12-30.md`.

@@ -12,11 +12,11 @@ One line for each, written in the turn it is heard of. "Caught by" names the ste
 | 31 Dec 2026 | 1.38 | Chapters 8, 12, 15, 62 and 64 lost the lower start strength of the mini bosses when the one-of-each retune was joined; win shares not checked, they may be hard | release lead | a simulator run of the joined chapters; not run by the owner's order (no retune) | open |
 | 31 Dec 2026 | 1.38 | Standing still, a fighter keeps punching at nothing | owner | watching a hero stand in the fight for ten seconds | open |
 | 31 Dec 2026 | 1.38 | Walk and run look wrong, arms held straight | owner | a film of walk and run from the fight camera before release | open |
-| 31 Dec 2026 | 1.38 | Lielle attacks and casts with empty-hand gestures, not with her rapier | owner | a film of each hero's attacks and skills with the weapon in view | open |
+| 31 Dec 2026 | 1.38 | Lielle attacks and casts with empty-hand gestures, not with her rapier | owner | a film of each hero's attacks and skills with the weapon in view | mended in 1.39 (`6c8588cf`) |
 | 31 Dec 2026 | 1.38 | Lielle's normal attack splashes and leaves a crater | owner | checking a hero's effects against her weapon | open |
 | 31 Dec 2026 | 1.39 | Lielle's three face pictures on her hero page (and her story faces) are all the same picture | release lead | a look at her hero page before release | open (Design: her new art has one expression only) |
 | 31 Dec 2026 | 1.39 | The skill squares of Tansy, Reinhart and Suyin are cut-outs of their card drawings (bodies, belts), not painted icons | release lead | a look at the hero page | open (Design) |
 | 31 Dec 2026 | 1.39 | Suyin running: her long robe bunches into a round lump and hides her legs, so she looks crouched | release lead | a film of her run from the fight camera | open (Model, Motion) |
 | 31 Dec 2026 | 1.39 | Tansy walking: the skirt stands like a stiff bell and hides her legs, so she seems to glide | release lead | a film of her walk from the fight camera | open (Model) |
 | 31 Dec 2026 | 1.39 | Lielle attacking: thin locks of hair fly out from her head like ropes at fight size | release lead | a film of her attack from the fight camera | open (Model) |
-| 31 Dec 2026 | 1.41 | Tansy's feet are still mostly hidden, so her walk still reads as a glide; needs a bob or a longer stride (Motion). Suyin's robe and Lielle's locks from 1.39 are mended in 1.41 | release lead | a film of her walk from the fight camera | open (Motion) |
+| 31 Dec 2026 | 1.41 | Tansy's feet are still mostly hidden, so her walk still reads as a glide; needs a bob or a longer stride (Motion). Suyin's robe and Lielle's locks from 1.39 are mended in 1.41 | release lead | a film of her walk from the fight camera | better in 1.42 (longer steps), not gone |
