@@ -9,7 +9,11 @@
   3. [x] Pictures of a real fight on each, cost on the graphics levels (`Tools/scenery/turn.sh`)
   4. [x] READY for each set
   5. [ ] The Design lead's own ground pictures (asked: lin-village, lamp-road, silver-city, red-fortress, hidden-village, then mountain-yard); until then the shared stones in the place's colour
-- **Next step:** take the ground pictures of the Design lead when their HOLD for the release is gone (copy to `Assets/Game/Resources/Scenery/<place id>-ground.png`, run `turn.sh ... places`, look). Then the next places by number of chapters: vellamar-quay (9), far-glade (7), pale-shore, ice-valley, gale-pass, white-vault, kiln (4 each).
+- **On hold (coordinator, 1 January 2027, 06:10):** no Unity or Blender run until 1.51 is out (`Teams/release.md` on `origin/main`, or the coordinator's word). Nothing of ours is running.
+- **Next step, when it is out and the pictures are there:**
+  1. `D:/AnimeArt/env/Scripts/python.exe -I Tools/scenery/ground.py D:/AnimeArt/HeroGacha/work/backgrounds-2027-01-01/places Assets/Game/Resources/Scenery lin-village mountain-yard silver-city lamp-road red-fortress hidden-village` (checks shape and seam, writes `<id>-ground.png`; tested on `ground-court-7.png` and a cut picture). The Design lead draws in the order lin-village, lamp-road, silver-city, red-fortress, hidden-village; mountain-yard is in their list of chapters 1 to 12.
+  2. Commit, then `turn.sh <folder> size:phone places` through `heavy.py`, look at the pictures: a ground is not tinted by `Scenery.cs`, so one that is too bright for the heroes shows only there. Commit the new `.meta` files.
+  3. Further sets, ids and look words from `Design/backgrounds/PLACES.md`: vellamar-quay (9 chapters), far-glade (7), then pale-shore, ice-valley, gale-pass, white-vault, kiln (4 each).
 
 ## What it costs (editor, RTX 3070, 1920 x 1080, 32 enemies, mean GPU time of a picture)
 
