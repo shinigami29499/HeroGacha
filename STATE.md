@@ -90,7 +90,9 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Wrapped up after 1.50** (1 January): leads 151 and 152 archived (their folders kept in `D:/AnimeArt/HeroGacha/work/retired-leads/`), clean-up run. Nothing is running. Next release: the list above, "1.50 is out"; the story branch also holds Suyin's new text and the Story lead's log on Celestia and Tansy.
 
-**Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 31 December 17:15 ("continue"). The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
+**Coordinator:** Claude session `local_6e43f630-bc7d-41a1-acfa-fea484de1c7a` (branch `claude/elegant-grothendieck-039950`), since 1 January 2027 03:02 ("continue"), after `64e47172`. Week at 81% then, resets 4 January 06:00; one Model lead at a time, Tansy first.
+
+Earlier: coordinator `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (`claude/wonderful-jones-648e01`), since 31 December 17:15. The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
 
 **Next, in order:**
 1. Release 1.36: `claude/lin-line` `575192c6` with `claude/motion-lively-3` `19a86a68` (where `Assets/Design/Hero.fbx` clashes, take `lin-line`'s); look at Lin in Unity before building, above all her eyes at fight size (hard to see in 1.35). Brief to start from: `D:/AnimeArt/HeroGacha/work/briefs/release-135-2026-12-30.md`.
