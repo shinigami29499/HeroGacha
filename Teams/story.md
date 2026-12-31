@@ -1,5 +1,11 @@
 # Story team
 
+## ON HOLD: all story work (owner, 31 December 2026)
+
+> for now pending all story. I have to set new rule and redesign each chapter
+
+Write, change and merge no story text until the owner gives the new rules and the chapter design. `claude/story-tansy-own` (`2957652f`) is pushed and **not merged**; `main` still has Tansy in Celestia's chapters.
+
 ## Now (31 December 2026, later): Celestia is out, Tansy is her own (`claude/story-tansy-own`)
 
 - The owner: "No, keep her out". The priestess of the chapters is **Amabel** (not playable, no face drawings, so her scene lines show no portrait). Her road and the first dawn page are the old ones.
