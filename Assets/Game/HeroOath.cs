@@ -17,6 +17,13 @@ public partial class Hero
     /// <summary>Reinhart.</summary>
     bool Sworn => job == Job.Guard;
     float oathAt = -99;
+    /// <summary>His guard (Motion): the round shield in front, whichever way he faces; over a walk or a run only arms and chest are taken from it.</summary>
+    protected override Pose ShieldUp => !Sworn ? base.ShieldUp : poser.East ? Poses.RoundRight : Poses.RoundLeft;
+    protected override Pose ShieldRun(Pose run)
+    {
+        if (!Sworn) return base.ShieldRun(run);
+        var g = ShieldUp; var p = Pose.Mix(run, run, 0); p.chest = run.chest + 8; p.lead = g.lead; p.rear = g.rear; p.leadElbow = g.leadElbow; p.rearElbow = g.rearElbow; return p;
+    }
     /// <summary>For the checks: last blows that weakened, skills, barriers of the passive, ultimates.</summary>
     public static int Rims, Stood, Oaths, Walls;
 

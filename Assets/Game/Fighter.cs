@@ -454,9 +454,11 @@ public partial class Fighter : MonoBehaviour
     protected virtual float Guarded => 0;
     /// <summary>The pose of the raised shield, over a body that stands.</summary>
     protected virtual Pose ShieldUp => Poses.ShieldBlock;
+    /// <summary>The same over a walk or a run.</summary>
+    protected virtual Pose ShieldRun(Pose run) => Poses.ShieldBlocked(run);
     System.Func<Pose, Pose> carry_;
     /// <summary>How the upper body is held over a walk or a run: everybody moves by the common walk and run, arms swinging (owner, 28 December 2026: "Walk and run motion of lin shouldnt have her hand raise guard"); only a knight keeps the shield before it as far as it is up.</summary>
-    Pose Carry(Pose run) => RunStyle(Guarded <= 0 ? Boxes ? Softly > .5f ? run : Bent(run) : Carries(run) : Overlay(run, Poses.ShieldBlocked(run), Guarded, false));
+    Pose Carry(Pose run) => RunStyle(Guarded <= 0 ? Boxes ? Softly > .5f ? run : Bent(run) : Carries(run) : Overlay(run, ShieldRun(run), Guarded, false));
     /// <summary>What is her own in the run, on top of that (Character.cs).</summary>
     protected virtual Pose RunStyle(Pose run) => run;
     /// <summary>Her own stride, see Runner.</summary>
