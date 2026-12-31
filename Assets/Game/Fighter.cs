@@ -281,7 +281,7 @@ public partial class Fighter : MonoBehaviour
     protected virtual Blow Own(in Strike s) => null;
     Blow Keys(MoveSet.Move m) => m == move && Own(strike) is { } own ? own : m.end > 0 ? null : (m == move && Poses.Find(strike.pose) is { } named ? named : Poses.Find(m.name));
     static float Ends(MoveSet.Move m) => m.end > 0 ? m.end : m.length; static float Before(MoveSet.Move m) => m.end > 0 ? m.impact - m.raise : Approach;          // where a move is over; seconds of the recording that lead up to a flowing blow
-    HumanBodyBones Bone(MoveSet.Move m) => Keys(m) is { } b ? Poser.Bone(b.part, Right) : Right != m.swap ? m.limb : m.limb switch
+    HumanBodyBones Bone(MoveSet.Move m) => Keys(m) is { } b ? Poser.Bone(b.part, Right || poser.Spirit is { Archer: true }) : Right != m.swap ? m.limb : m.limb switch
     {
         HumanBodyBones.LeftHand => HumanBodyBones.RightHand,
         HumanBodyBones.RightHand => HumanBodyBones.LeftHand,

@@ -419,6 +419,7 @@ public class Poser
     public void Apply(Pose p, float share, float lift, Vector3 aloft = default)
     {
         if (share <= 0) return; applied = Time.frameCount; eastThen = East;
+        if (!East && Spirit is { Archer: true }) p = p.Crossed();          // a bow stays in the left hand facing left too (SpiritHand.cs)
         Vector3 ahead = root.forward, up = Vector3.up, near = East ? Vector3.Cross(up, ahead) : Vector3.Cross(ahead, up), from = root.position + Shift + aloft + up * lift;
         Vector3 World(Vector3 v) => ahead * v.x + up * v.y + near * v.z;
         Quaternion Flat(float turn) => Quaternion.LookRotation(ahead * Mathf.Cos(turn * Mathf.Deg2Rad) + near * Mathf.Sin(turn * Mathf.Deg2Rad), up);
