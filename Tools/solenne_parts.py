@@ -278,8 +278,8 @@ for s in (1, -1):
     for i, (end, y0) in enumerate(zip(TO_BRAID, (-.050, -.036, -.020, -.002, .018, .040, .062))): lock(tucked(combed_way(on_crown(s * .005, y0), (s * end[0], end[1], end[2]), 9, .0008 + .0022 * (i % 2))), .0190 - .0012 * (i in (0, 6)), "hair" if i % 2 == 0 else "mid", .20, shape=lambda u: min(1, .20 + 1.9 * u), streak=.50 + .05 * math.sin(2.1 * i), shine=.42, dark=.05 * (i % 2), n=12 if LOW else 18)
 # over the roots of the fringe: smooth strands from the crown to the front, with the two dark arcs of the parting between them
 over = lambda u: math.sin(min(1, .35 + 1.5 * u) * math.pi / 2) * (1 - max(0, (u - .42) / .58) ** 1.6)
-for wide, colour, path in ((.0150, "hair", [(.0, .030, 1.5270), (.0, -.020, 1.5270), (.0, -.058, 1.5140), (.001, -.088, 1.4950), (.0, -.108, 1.4640)]), (.0165, "hair", [(-.010, .020, 1.5265), (-.018, -.030, 1.5220), (-.032, -.066, 1.5020), (-.046, -.086, 1.4700)]), (.0165, "hair", [(.010, .020, 1.5265), (.018, -.030, 1.5220), (.033, -.066, 1.5015), (.047, -.086, 1.4690)])): lock(path, wide, colour, .22, shape=over, streak=.66, shine=.16)
-for s in (1, -1): lock([(x, y - .0050, z) for x, y, z in f_((s * .009, 1.5045), (s * .030, 1.5005), (s * .050, 1.4850), (s * .0615, 1.4600), (s * .0660, 1.4300))], .0026, "deep", .5, shape=lambda u: min(1, .3 + 3 * u) * (1 - max(0, (u - .5) / .5) ** 1.5), shine=0, dark=.3)
+for wide, colour, path in ((.0150, "hair", [(.0, -.026, 1.5210), (.0, -.044, 1.5215), (.0, -.064, 1.5130), (.001, -.088, 1.4950), (.0, -.108, 1.4640)]), (.0165, "hair", [(-.006, -.016, 1.5210), (-.016, -.036, 1.5215), (-.032, -.066, 1.5020), (-.046, -.086, 1.4700)]), (.0165, "hair", [(.006, -.016, 1.5210), (.016, -.036, 1.5215), (.033, -.066, 1.5015), (.047, -.086, 1.4690)])): lock(path, wide, colour, .22, shape=over, streak=.66, shine=.16)
+for s in (1, -1): lock([(x, y - .0125, z) for x, y, z in f_((s * .016, 1.5030), (s * .032, 1.4990), (s * .050, 1.4850), (s * .0615, 1.4600), (s * .0660, 1.4300))], .0032, "deep", .5, shape=lambda u: min(1, .3 + 3 * u) * (1 - max(0, (u - .5) / .5) ** 1.5), shine=0, dark=.3)
 def plait(way, wide, deep_, turns, weight, outward, fat=.46, swell=.14, rings_=None, begin=.45, colours=("hair", "mid", "hair")):
     """A real braid of three strands, each on its own winding way: from outside over the front to the other side. way(t): the middle; wide(t), deep_(t): half the width and half the depth; turns: windings of one strand."""
     m = rings_ or int(turns * (11 if LOW else 18)); sides = 7 if LOW else 9
@@ -331,7 +331,7 @@ wall()
 # outer strands, their ways and ends read on the back view (BACK)
 def long_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .56) / .44) ** 1.7)
 for i_, (u0, way, wide, colour, lift, swing) in enumerate(BACK):
-    pts, us = back_way(u0, way, lift, swing); n = 22 if LOW else 34; q = flow(pts, n); shift = .018 * math.sin(7.7 * u0 + 1); short = len(way) < 7 and abs(u0) < .9
+    pts, us = back_way(u0, way, lift + (.006 if colour == "hair" else 0), swing); n = 22 if LOW else 34; q = flow(pts, n); shift = .018 * math.sin(7.7 * u0 + 1); short = len(way) < 7 and abs(u0) < .9
     lock(pts, wide, colour, .34, long_tie(list(flow([(u, 0, 0) for u in us], n)[:, 0]), [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.40 + .06 * math.sin(9 * u0), shine=.34 if colour == "hair" else .26, lie="side", pink=lambda x, z, shift=shift: pinkness(x, z + shift))
 # seen from the side, a few tips curl forward out of the mass
 for s in (1, -1):
