@@ -216,7 +216,7 @@ Dry, watchful and short of sleep, he trusts hardly anybody. He would not change 
 A cooper's son, he held the door with a barrel lid the night the Gloam came. He was too small. A neighbour stood in front of him, and was lost.
 
 **Path**
-He made a round shield of oak and iron and learned the sword. Now he walks the roads, and stands in front of whoever has nobody else to do it.
+He made a round shield and learned the great sword. Now he is a small captain of Garance and keeps its gate, and nobody gets past him unasked.
 
 **Heart**
 Quiet, stubborn and very bad at being thanked, he counts the others first, then counts them again, and himself not at all.
@@ -397,7 +397,7 @@ Anselm is a knight of the Golden Kingdom and the captain of the company that pro
 
 ### Reinhart
 
-A cooper's son. The night the Gloam came to his street he held the door with a barrel lid, and a neighbour had to step in front of him and was lost. He made a proper shield afterwards, round and of oak, and he has stood in front of people since. He is tied to no other hero.
+A cooper's son of Garance. The night the Gloam came to his street he held the door with a barrel lid, and a neighbour had to step in front of him and was lost. He made a proper shield afterwards, round and strong, and he has stood in front of people since. He is now a small captain of the Red Kingdom, with a few soldiers and a gate to keep. He is tied to no other hero.
 
 ### Suyin
 

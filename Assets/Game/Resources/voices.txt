@@ -66,18 +66,6 @@ win = Everyone still awake? Good.
 lose = Only... closing my eyes.
 lose = Wake me... when it's warm.
 
-# Reinhart
-enter = Stay behind the shield.
-enter = I will go first.
-ultimate = Nothing gets past!
-ultimate = Hold the line!
-low = Still standing.
-low = Not while they need me.
-win = Everyone in one piece?
-win = Good. We all walk home.
-lose = Get back... go.
-lose = I could not... hold.
-
 # Severine
 enter = Who goes there? Answer me.
 enter = I will take the first blow.
