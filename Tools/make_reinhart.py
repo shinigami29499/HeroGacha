@@ -54,19 +54,37 @@ def turn_of(q):
 
 # ---------------------------------------------------------------- places of the sword and the shield, from the hands (set in grow()), of the bags and the knife, in the fight body
 HELD = {}; SATCHEL, SMALLPOUCH, KNIFEAT = (-.150, -.142, .742), (.196, .012, .782), (.176, -.066, .800)
-TUFTS = {}                                             # name: (points of the lock, half width)
-def tuft(name, pts, wide): TUFTS[name] = ([skull(deg(a), deg(e), o) for a, e, o in pts], wide)
-# from the hair line over the forehead up and back; the tips stand out behind and at the sides
-for i, (r, m_, e, z, w) in enumerate(((4, 68, -158, 24, .036), (-10, 60, -140, 17, .038), (-24, 49, -124, 9, .038), (-39, 38, -111, 3, .035), (-53, 28, -101, 0, .030), (-64, 21, -95, -3, .022))):
-    tuft(f"right_{i}", [(r, 17 - .4 * i, .003), (r * 1.35 - 4, 17 + (m_ - 17) * .62, .040), ((r + e) / 2 - 8, m_, .048 - .003 * i), (e + 24, z + 15, .036), (e + 10, z + 5, .036), (e, z + (3 if i % 2 else 1), .046)], w)
-for i, (r, m_, e, z, w) in enumerate(((12, 64, 154, 23, .036), (25, 53, 136, 15, .038), (38, 42, 120, 8, .036), (52, 31, 107, 2, .032), (64, 21, 96, -2, .022))):
-    tuft(f"left_{i}", [(r, 17 - .4 * i, .003), (r * 1.3 + 3, 17 + (m_ - 17) * .62, .038), ((r + e) / 2 + 6, m_, .046 - .003 * i), (e - 24, z + 15, .035), (e - 10, z + 5, .036), (e, z + (1 if i % 2 else 3), .045)], w)
-for i, (a, z, o, w) in enumerate(((179, -21, .008, .036), (-163, -16, .012, .034), (161, -17, .012, .034), (-147, -10, .030, .032), (144, -11, .028, .032), (-131, -4, .040, .030), (128, -5, .038, .030), (-117, -3, .026, .026), (113, -3, .026, .026))):          # behind, down to the edge of the shaved part, in points
-    tuft(f"back_{i}", [(a * .75, 78, .010), (a * .9, 54, .030), (a, 28, .031), (a - (3 if i % 2 else -3), z + 16, .024), (a + (3 if i % 2 else -3), z, o)], w)
-for i, (a0, e0, a1, e1, o, w) in enumerate(((-30, 34, 18, 74, .066, .017), (8, 32, 62, 60, .066, .019), (38, 30, 86, 42, .062, .018), (-44, 32, -86, 44, .062, .018), (60, 60, 150, 50, .066, .019), (-70, 60, -146, 46, .066, .019), (90, 40, 124, 28, .058, .018), (-90, 40, -128, 28, .058, .018))):          # locks that leave the others and stand up from the top
-    tuft(f"tip_{i}", [(a0, e0, .024), (a0 + (a1 - a0) * .3, e0 + (e1 - e0) * .4, .044), (a0 + (a1 - a0) * .7, e0 + (e1 - e0) * .8 + 3, .050), (a1, e1, o)], w)
-tuft("thin_up", [(-19, 18, .008), (-34, 30, .036), (-40, 46, .050), (-30, 60, .058), (-10, 67, .060)], .0085)          # the one long curl over his brow
-tuft("thin_fall", [(17, 27, .020), (23, 21, .046), (27, 9, .050), (26, -3, .036)], .0090)
+HEADSIZE, NARROW, DEEP = .815, .87, .95                 # the sheet: 5.8 heads high, the head narrower than on our source
+def head_at(q):
+    """A place on the head as it is in the fight, read off the sheet, taken back to the head of the source."""
+    j, o, k = Vector((0, .0120, 1.4693)), Vector((0, .0100, 1.3236)), 1.08 * HEADSIZE; d = Vector(q) - o; return j + Vector((d.x / NARROW, d.y / DEEP, d.z)) / k
+HAIRZ = (1.380, 1.44, 1.46, 1.48, 1.50, 1.515, 1.527, 1.535, 1.541)          # the red hair as one mass: half width, front and back at a height
+def mass(a, z, off=0):
+    """A place on the red hair: degrees from the front (positive to his left), height in the fight."""
+    w, f, b = (float(np.interp(z, HAIRZ, c)) for c in ((.080, .090, .0925, .0915, .085, .073, .058, .042, .016), (-.090, -.094, -.0965, -.0985, -.0930, -.0800, -.0620, -.0440, -.0120), (.088, .099, .1020, .1010, .0930, .0810, .0660, .0500, .0260)))
+    s_, c_ = math.sin(math.radians(a)), math.cos(math.radians(a)); return Vector((s_ * (w + off), (f + b) / 2 - c_ * ((b - f) / 2 + off), z))
+TUFTS = {}                                             # name: (points of the lock in the source's head, half width)
+def tuft(name, pts, wide): TUFTS[name] = ([head_at(mass(*p) if len(p) < 3 or p[0] > 1 or p[0] < -1 else p) for p in pts], wide)
+def on(a, z, off=.004): return tuple(mass(a, z, off))
+# from the hair line over the forehead up and back; the points stand out at the sides and behind, where the sheet has them
+tuft("left_0", [on(9, 1.463, -.003), on(15, 1.499), on(40, 1.518, .005), on(72, 1.512, .006), on(100, 1.500, .008), (.112, .072, 1.509)], .0250)
+tuft("left_1", [on(21, 1.462, -.003), on(32, 1.490), on(58, 1.497, .006), on(82, 1.479, .008), on(100, 1.459, .012), (.123, .052, 1.451)], .0260)
+tuft("left_2", [on(36, 1.459, -.003), on(48, 1.478), on(70, 1.476, .005), on(92, 1.456, .007), (.103, .050, 1.432), (.105, .062, 1.411)], .0230)
+tuft("left_3", [on(52, 1.456, -.003), on(68, 1.464, .003), on(96, 1.456, .005), on(116, 1.436, .006), (.088, .088, 1.418), (.086, .098, 1.402)], .0210)
+tuft("right_0", [on(-13, 1.463, -.003), on(-22, 1.495), on(-46, 1.508, .006), on(-72, 1.492, .008), on(-92, 1.474, .012), (-.122, .032, 1.473)], .0260)
+tuft("right_1", [on(-26, 1.461, -.003), on(-40, 1.484), on(-64, 1.483, .006), on(-88, 1.461, .008), (-.101, .042, 1.435), (-.102, .054, 1.412)], .0250)
+tuft("right_2", [on(-42, 1.458, -.003), on(-56, 1.471), on(-82, 1.466, .005), on(-106, 1.446, .006), (-.092, .076, 1.424), (-.088, .092, 1.403)], .0220)
+tuft("right_3", [on(-55, 1.455, -.003), on(-74, 1.455, .002), on(-100, 1.446, .003), on(-124, 1.430, .005), (-.066, .104, 1.412), (-.058, .108, 1.399)], .0190)
+tuft("top_0", [(-.030, -.092, 1.470), (-.047, -.090, 1.500), (-.045, -.068, 1.527), (-.026, -.034, 1.546), (-.009, -.012, 1.553), (.003, .002, 1.569)], .0190)
+tuft("top_1", [(-.012, -.094, 1.470), (-.018, -.090, 1.505), (-.012, -.056, 1.535), (.006, .004, 1.546), (.022, .062, 1.537), (.032, .100, 1.508), (.040, .128, 1.505)], .0270)
+tuft("top_2", [(.004, -.094, 1.468), (.010, -.088, 1.508), (.022, -.054, 1.534), (.040, -.004, 1.542), (.054, .040, 1.540), (.068, .074, 1.555)], .0250)
+tuft("top_3", [(.018, -.092, 1.470), (.032, -.082, 1.507), (.056, -.044, 1.522), (.076, .006, 1.520), (.080, .056, 1.507), (.072, .100, 1.478), (.074, .124, 1.462)], .0240)
+tuft("top_4", [(-.032, -.088, 1.485), (-.052, -.060, 1.522), (-.052, -.012, 1.538), (-.044, .046, 1.532), (-.034, .092, 1.503), (-.034, .116, 1.468), (-.036, .140, 1.450)], .0250)
+tuft("top_5", [(-.048, -.074, 1.490), (-.070, -.038, 1.512), (-.076, .012, 1.514), (-.074, .062, 1.500), (-.070, .098, 1.486), (-.072, .126, 1.500)], .0220)
+for i, (x, y, z, w) in enumerate(((0, .092, 1.383, .026), (.032, .094, 1.394, .022), (-.032, .094, 1.394, .022), (.060, .090, 1.398, .020), (-.060, .090, 1.398, .020), (.018, .118, 1.412, .021), (-.020, .116, 1.408, .021), (.047, .114, 1.414, .019), (-.047, .113, 1.411, .019))):          # behind, down over the shaved part, a point in the middle
+    a = math.degrees(math.atan2(x, .10)); a = 180 - a if x else 180; q = .006 if i > 4 else .001; tuft(f"back_{i}", [(x * .35, .058, 1.530), on(a, 1.506, q), on(a, 1.474, q + .002), on(a, 1.440, q + .001), (x, y + (.006 if i > 4 else .004), z + .022), (x, y, z)], w)
+tuft("thin_up", [(-.045, -.090, 1.468), (-.061, -.100, 1.488), (-.066, -.102, 1.512), (-.062, -.092, 1.534), (-.050, -.076, 1.551), (-.031, -.061, 1.563)], .0066)          # the one long curl over his brow
+tuft("thin_fall", [(.006, -.094, 1.474), (.018, -.105, 1.485), (.031, -.114, 1.475), (.040, -.118, 1.455), (.043, -.116, 1.436), (.041, -.110, 1.421)], .0070)
 
 def grow():
     wrist = {k: m @ bones[f"J_Bip_{k}_Hand"].head for k in "LR"}
@@ -109,20 +127,18 @@ def gloved():
 from mathutils.kdtree import KDTree
 near = [c for c in gloved() if abs(c.x) > .5]; TREE = KDTree(len(near)); [TREE.insert(c, i) for i, c in enumerate(near)]; TREE.balance()
 def kept(c, name):
-    """Of the old body only neck, hands and the scalp stay; gloves leave the fingers free."""
-    if "HairBack" in name: return ("HAIR", "under") if c.z > 1.50 and c.y > .02 else None
-    if "Body_00_SKIN" not in name: return None
+    """Of the old body only neck and hands stay; gloves leave the fingers free."""
+    if "Body_00_SKIN" not in name or c.z > 1.488 and c.y > .015: return None          # the back of the head is the shaved hair of reinhart_parts.py
     if abs(c.x) > .545 + WIDER: return ("CLOTH", "dleather") if TREE.find(c)[2] < 1e-5 else ("SKIN", "skin")
     if c.z > 1.352 and abs(c.x) < (.066 if c.z < 1.385 else .086): return "SKIN", "skin"
 cut(kept); fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
 SHADES["CLOTH"] = (.76, .73, .79); SHADES["HAIR"] = (.82, .68, .70)
 def seen(one, low): return skinned(one, frame_of(REST, low))
-HEADSIZE = .815                                         # the sheet: 5.8 heads high, the head narrower than on our source
-both(); smaller_head(HEADSIZE, .87, .88); round_chin(DOWN=.0030, UP=.0016, WIDE=.052); soft_profile(.0022, .0022)
+both(); smaller_head(HEADSIZE, NARROW, DEEP); round_chin(DOWN=.0030, UP=.0016, WIDE=.052); soft_profile(.0022, .0022)
 # a man's jaw: longer and straighter to a broader chin, narrow calm eyes, thicker low brows
-JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0130, .0225, .0320, .0500, .0640, .0715, .0780, .0845, .0885, .0915, .0925))
-def LAST(): card_face(chin=.0000, open_=.70, wide=1.00, tilt=.17, iris_=.98, brow=.0095, stern=.30, thick=2.2, flat=.10, back_=.0, muzzle=.0060); close_needles()
+JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0125, .0170, .0250, .0420, .0548, .0632, .0692, .0738, .0765, .0785, .0790))
+def LAST(): card_face(chin=.0000, open_=.63, wide=.89, tilt=.15, iris_=1.14, brow=.0045, stern=.26, thick=2.1, flat=-.20, back_=.0, muzzle=.0060); close_needles()
 save(lambda g: np.clip(np.where(g < .5, np.array([.62, .20, .12]) * (.30 + .70 * np.minimum(1, g * 1.9) / .5), np.array([.62, .20, .12]) + (np.minimum(1, g * 1.9) - .5) / .5 * np.array([.40, .46, .34])), 0, 1)); own_face()
 
 thickness("Shield", "Greatsword")

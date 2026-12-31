@@ -18,7 +18,7 @@ def add(verts, faces, colour, weight, kind="CLOTH", smooth=True):
         verts = out
     PLAIN(verts, faces, colour, weight, kind, smooth)
 def line(pts, r, colour, weight, sides=3, closed=False):
-    if r < .002 and not closed: r *= .5                     # a drawn line: the outline of the game makes it wider
+    if r < .002 and not closed: r *= .3                     # a drawn line: the outline of the game makes it wider
     if closed: tube(pts, r if r > .0029 else .0030, colour, weight, sides=4, closed=True)
     else: tube(pts, lambda t: r, colour, weight, sides=sides)
 def smooth_(pts, n=4):
@@ -71,8 +71,8 @@ def folds(z, a): return .0030 * math.sin(3 * a + 1.2 + 26 * (z - .96)) * bump(z,
 A_ = np.linspace(-math.pi, math.pi, N_, False); zs = np.r_[.885, .925, .944, .952, .962, np.linspace(.975, 1.075, 6 if LOW else 11)]; first = len(V)
 loft([[shirt(z, a, .004 + folds(z, a)) for a in A_] for z in zs], "cream", onbody)
 tone(first, [N_] * len(zs), lambda i, u: .66 + .26 * math.sin(math.tau * 3 * u + 1.2 + 26 * (zs[i] - .96)) * bump(zs[i], .985, .035) - .34 * step(1.035, 1.075, zs[i]) - .20 * bump(zs[i], .952, .010))
-for s in (1, -1): line([at_x(shirt, s * x, z, .0062) for x, z in ((.070, 1.045), (.068, 1.01), (.066, .985), (.072, .965), (.074, .950))], .0010, "leather", onbody)
-line([shirt(z, math.pi, .0062) for z in np.linspace(.95, 1.075, 7)], .0010, "leather", onbody)
+for s in (() if LOW else (1, -1)): line([at_x(shirt, s * x, z, .0062) for x, z in ((.070, 1.045), (.068, 1.01), (.066, .985), (.072, .965), (.074, .950))], .0010, "leather", onbody)
+LOW or line([shirt(z, math.pi, .0062) for z in np.linspace(.95, 1.075, 7)], .0010, "leather", onbody)
 
 # ---------------------------------------------------------------- cuirass: one shell of light steel. Front: a facet line like a flat V and a deep point; back: a V at the top, a round arch below
 topline = rise([0, 20, 38, 44, 50, 57, 66, 90, 112, 122, 130, 136, 144, 160, 180], [1.234, 1.238, 1.244, 1.243, 1.214, 1.158, 1.108, 1.088, 1.108, 1.155, 1.215, 1.243, 1.245, 1.241, 1.238])
@@ -84,9 +84,9 @@ def cuirass(z, a, off=0):
 cuirass.wide = plate.wide
 def steel(z, a):
     t = turned(a); d = abs(t); s = 1 if t > 0 else -1
-    if d < 1.5: return (.86 if z > facet(a) else .34) - .22 * (t > 0) + .16 * bump(t, -.42, .16) * (z > facet(a)) + .34 * bump(t, .30, .08) * step(1.10, 1.03, z) + .22 * bump(t, -.60, .10) * (z < facet(a)) - .22 * bump(d, 1.25, .25)
+    if d < 1.5: return (.94 if z > facet(a) else .24) - .20 * (t > 0) + .16 * bump(t, -.42, .16) * (z > facet(a)) + .34 * bump(t, .30, .08) * step(1.10, 1.03, z) + .22 * bump(t, -.60, .10) * (z < facet(a)) - .22 * bump(d, 1.25, .25)
     return .56 + .36 * bump(d, 2.55, .22) - .20 * bump(d, math.pi, .16) - .34 * step(1.12, 1.04, z) + .18 * bump(z, 1.17, .03)
-hull(cuirass, topline, lowline, 0, .008, "steel", trunk, 11 if LOW else 22, N_ + 24, steel)
+hull(cuirass, topline, lowline, 0, .008, "steel", trunk, 17 if LOW else 26, N_ + 24, steel)
 AE = np.linspace(-math.pi, math.pi, N_ + 24, False)
 line([cuirass(topline(a), a, .0012) for a in AE], .0042, "steel", trunk, closed=True); line([cuirass(lowline(a), a, .0012) for a in AE], .0042, "steel", trunk, closed=True)
 def drawn_on(f, pts, r=.0013, colour="iron", w=trunk, back=False, off=.0010, n=4):
@@ -103,10 +103,9 @@ for s in (1, -1):
     for x, z in ((.060, 1.10), (.074, 1.075), (.088, 1.09)): drawn_on(cuirass, [(s * x, z), (s * (x + .018), z - .030)], .0008, back=True, n=2)
     # brown straps over the shoulders
     g = []
-    for y, z in ((-.066, 1.212), (-.052, 1.236), (-.030, 1.258), (.000, 1.271), (.034, 1.270), (.064, 1.256), (.088, 1.236), (.106, 1.208)): g.append([U((s * x, y, z + dz)) for x, dz in ((.070, .003), (.084, .004), (.098, .000))])
-    slab(g, .007, "leather", trunk); rivet(U((s * .084, -.066, 1.222)), trunk, .0045); rivet(U((s * .084, .102, 1.224)), trunk, .0045)
+    for y, z in ((-.055, 1.238), (-.030, 1.258), (.000, 1.271), (.034, 1.270), (.064, 1.256), (.088, 1.236), (.106, 1.208)): g.append([U((s * x, y, z + dz)) for x, dz in ((.073, .003), (.085, .004), (.097, .000))])
+    slab(g, .007, "dleather", trunk); rivet(U((s * .084, .102, 1.224)), trunk, .0045)
 line([cuirass(z, 0, .0010) for z in np.linspace(1.022, 1.21, 14)], .0011, "iron", trunk); line([cuirass(z, math.pi, .0010) for z in np.linspace(1.064, 1.236, 9)], .0009, "iron", trunk)
-line([cuirass(facet(a), a, .0008) for a in np.linspace(-.98, .98, 21)], .0010, "iron", trunk)
 
 # ---------------------------------------------------------------- standing collar of the shirt, open in a V, red along its edge
 def collar(a, t, off=0):
@@ -196,7 +195,7 @@ COATS = {s: cut_(s) for s in (1, -1)}
 mid_ = U((0, .02, .70))
 for s, way_ in COATS.items():
     point = lambda u, v, way_=way_: (lambda a: coat(a, v, .0050 + pleat(a, v)))(way_(u, v)); cols = 17 if LOW else 34
-    lit = lambda u, v, way_=way_: (lambda a: .72 + .24 * math.sin(5 * a + .8) * min(1, .2 + 1.3 * v) - .30 * step(.16, .0, v) - .12 * step(.55, 1, v) * (math.sin(5 * a + .8) < -.3))(way_(u, v))
+    lit = lambda u, v, way_=way_: (lambda a: .68 + .34 * math.sin(5 * a + .8) * min(1, .2 + 1.3 * v) - .30 * bump(math.sin(4.5 * a + 2.1), 1, .10) * step(.95, .35, v) - .30 * step(.16, .0, v) - .12 * step(.55, 1, v) * (math.sin(5 * a + .8) < -.3))(way_(u, v))
     cloth(point, np.linspace(-.04, 1, 12 if LOW else 22), cols, .0045, lambda u, v, p, way_=way_: coat_w(way_(u, v), v), "cream", "lining", small_coat, .022, "red", mid_, light=lit, under=lambda u, v: .55 - .20 * v)
     # the red knot in the two lower corners
     def on(x, y, off=0, s=s, way_=way_, corner=0):
@@ -205,14 +204,16 @@ for s, way_ in COATS.items():
     kw_ = there(knotw, small_coat)
     for corner in (0, 1):
         at = lambda x, y, off=0, corner=corner, on=on: on(x, y, off, corner=corner)
-        flat_ = dict(up=.0004, thick=.0012)
+        flat_ = dict(up=.0012, thick=.0014)
         ribbon(at, smooth_([(.016, .052), (.032, .046), (.044, .034), (.050, .018)], 3), .0050, "red", kw_, **flat_); ribbon(at, smooth_([(.016, .078), (.034, .066), (.040, .050), (.030, .034), (.016, .030)], 3), .0046, "red", kw_, **flat_)
         ribbon(at, smooth_([(.078, .016), (.066, .034), (.050, .040), (.034, .030), (.030, .016)], 3), .0046, "red", kw_, **flat_); ribbon(at, [(.020, .020), (.050, .056), (.062, .070)], .0044, "red", kw_, **flat_)
-        slab([[at(.064 + .7071 * (a_ - b_), .072 + .7071 * (a_ + b_), .0010) for b_ in (-h, 0, h)] for a_, h in ((-.012, .001), (.004, .0105), (.026, .0006))], .0014, "red", kw_)
+        slab([[at(.064 + .7071 * (a_ - b_), .072 + .7071 * (a_ + b_), .0018) for b_ in (-h, 0, h)] for a_, h in ((-.012, .001), (.004, .0105), (.026, .0006))], .0014, "red", kw_)
 g = [[(lambda a, v: coat(a, v, .0072 + pleat(a, v)))(math.pi + q * .235, .43 * t + .085 * abs(q) ** 1.0 * t) for q in (-1, -.5, 0, .5, 1)] for t in np.linspace(0, 1, 6 if LOW else 9)]; first = len(V); slab(g, .0030, "cream", there(lambda p: coat_w(*turn_of(coat_small(U(p)))), small_coat))
 for i in range(len(g)):
     for j in range(5): t = i / (len(g) - 1); TONE[first + i * 5 + j] = .72 - .30 * step(.16, 0, .43 * t) + .05 * (j % 2)
 line([coat(math.pi, v, .0080) for v in np.linspace(.0, .42, 6)], .0011, "leather", there(lambda p: coat_w(*turn_of(coat_small(U(p)))), small_coat))
+
+g = [[coat(deg(-8) + q * deg(15), v, .0055 + .0033 * step(-.005, .02, v) + pleat(deg(-8) + q * deg(15), v)) for q in (-1, -.5, 0, .5, 1)] for v in ((-.01, .02, .07, .125) if LOW else np.linspace(-.01, .125, 6))]; first = len(V); slab(g, .0030, "cream", there(lambda p: coat_w(*turn_of(coat_small(U(p)))), small_coat)); TONE.update({first + i: .60 for i in range(len(g) * 5)})          # closed in front between the belts
 
 # ---------------------------------------------------------------- belts: a broad one with a loop, two that cross in front and behind
 def girth(z, a, off):
@@ -320,20 +321,22 @@ for s in (1, -1):
     sole((.094, .080, .055, .034), 0, .020, .0045); sole((.036, .010, -.030, -.070, -.100, -.122, -.138, -.146), .003, .017, .0050)
 
 # ---------------------------------------------------------------- hair: dark and shaved at the sides and behind, long and red on top, swept up and back
-LOWCUT = ((0, 66, 71, 76, 82, 87, 94, 103, 110, 117, 126, 140, 180), (1.640, 1.632, 1.602, 1.564, 1.536, 1.552, 1.584, 1.584, 1.552, 1.505, 1.474, 1.464, 1.462))
+LOWCUT = ((0, 52, 56, 61.5, 71, 78, 83, 88, 100, 108, 115, 126, 140, 180), (1.640, 1.640, 1.617, 1.592, 1.5675, 1.541, 1.546, 1.562, 1.550, 1.514, 1.486, 1.474, 1.471, 1.471))
 def el_of(z, off=0): return math.asin(max(-1, min(1, (z - MID.z) / (SIZE.z + off))))
 def onskin(az, z, off):
     """A place on the skin of the head as it is, at an angle and a height."""
-    a = az; d = U((math.sin(a), -math.cos(a), 0)); top_ = U((0, .020, z)); hit = HEADTREE.ray_cast(top_ + d * .40, -d, .40); r = (hit[0] - top_).length if hit[0] is not None and (hit[0] - top_).dot(d) > 0 else .03
-    lim = (skull(a, el_of(z)) - top_).length + .004; return top_ + d * (min(r, lim) + off + .0015)
-ns = 40 if LOW else 72; AZ = np.linspace(deg(64), math.tau - deg(64), ns); T_ = np.linspace(0, 1, 9 if LOW else 16)
+    a = az; d = U((math.sin(a), -math.cos(a), 0)); top_ = U((0, .020, z)); hit = HEADTREE.ray_cast(top_ + d * .40, -d, .40); r = (hit[0] - top_).length if hit[0] is not None and (hit[0] - top_).dot(d) > 0 else 1
+    zf = 1.3236 + .8802 * (z - 1.4693); deep = float(np.interp(zf, (1.320, 1.335, 1.36, 1.38, 1.40, 1.42, 1.50), (.055, .059, .070, .079, .083, .083, .079))) / .836; lim = 1 / math.hypot(math.sin(a) / (.081 / .766), math.cos(a) / deep)          # the sheet: a flat back of the head, drawn in towards the neck
+    return top_ + d * (min(r, lim) + off + .0015)
+ns = 40 if LOW else 72; AZ = np.linspace(deg(53), math.tau - deg(53), ns); T_ = np.linspace(0, 1, 9 if LOW else 16)
 lowz = lambda a: float(np.interp(degs(a), *LOWCUT)); rows = [[onskin(a, lowz(a) + (1.650 - lowz(a)) * t, .0030) for a in AZ] for t in T_]
 for _ in range(2):          # even, so that no corner of the skin below shows in it
     for r in rows: r[1:-1] = [(r[i - 1] + r[i] * 2 + r[i + 1]) / 4 for i in range(1, ns - 1)]
 first = len(V); slab(rows, .006, "under", HEADW, "HAIR"); TONE.update({first + i * ns + j: .56 + .16 * math.sin(31 * AZ[j]) * (T_[i] < .8) - .30 * step(.60, .9, T_[i]) for i in range(len(T_)) for j in range(ns)})
-# the red cap under the locks
-CAPLOW = ((0, 30, 55, 66, 78, 100, 125, 150, 180), (1.628, 1.632, 1.628, 1.620, 1.612, 1.606, 1.594, 1.582, 1.572)); n_ = 36 if LOW else 56; A = np.linspace(-math.pi, math.pi, n_, False); capz = lambda a: float(np.interp(degs(a), *CAPLOW)); ups = np.linspace(0, 1, 7 if LOW else 12); first = len(V)
-loft([[skull(a, el_of(capz(a)), -.012) for a in A]] + [[skull(a, el_of(capz(a)) + (deg(87) - el_of(capz(a))) * t, .004 + .012 * math.sin(math.pi * min(1, t * 1.05)) * 1.7) for a in A] for t in ups], "hair", HEADW, "HAIR"); tone(first, [n_] * (len(ups) + 1), lambda i, u: .30 + .10 * math.cos(9 * math.tau * u)); TONE.update({first + n_ * (len(ups) + 1) + i: .3 for i in range(2)})
+# the red hair as one mass under the locks
+CAPLOW = ((-180, -140, -115, -90, -66, -45, -28, -14, -4, 8, 22, 45, 66, 90, 115, 140, 180), (1.408, 1.414, 1.424, 1.444, 1.455, 1.459, 1.464, 1.468, 1.461, 1.467, 1.465, 1.459, 1.455, 1.444, 1.424, 1.414, 1.408)); n_ = 40 if LOW else 80; A = np.linspace(-180, 180, n_, False); capz = lambda a: float(np.interp(a, *CAPLOW)); ups = np.linspace(0, 1, 8 if LOW else 16); first = len(V)
+def groove(a, t): return -.0022 * (.5 + .5 * math.cos(math.radians(a) * 13 + 3.2 * t)) * math.sin(math.pi * min(1, .12 + t))
+loft([[head_at(mass(a, capz(a), -.012)) for a in A]] + [[head_at(mass(a, capz(a) + (1.541 - capz(a)) * t, groove(a, t))) for a in A] for t in ups], "hair", HEADW, "HAIR"); tone(first, [n_] * (len(ups) + 1), lambda i, u: .30 + .16 * math.cos(math.tau * u * 13 + 3.2 * ups[max(0, i - 1)])); TONE.update({first + n_ * (len(ups) + 1) + i: .3 for i in range(2)})
 def tuft_w(name, pts):
     f = follow(f"Hair_lock_{name}", [U(p) for p in eased(pts, 5)])
     def w(p): d = (U(p) - MID).length - SIZE.x; own = step(.018, .055, d); q = {n: v * own for n, v in f(p).items()}; q["J_Bip_C_Head"] = 1 - own; return best4(q)
