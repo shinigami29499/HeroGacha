@@ -56,7 +56,7 @@ public class Kit
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
-    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains, Stance, Star, Rampart, Gourd }
+    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains, Stance, Star, Rampart, Gourd, Herbs }
     public Job job; public Role role; public string about;
     /// <summary>The class. It is the key itself, except for a hero who came into a class that had one already: she names it in into.</summary>
     public Job Class => into ?? job; public Job? into;
@@ -138,7 +138,7 @@ public class Kit
             S("Leap Back", "Skill", "leap", "[on:Enemy close:] leap away. Cannot be hit during the leap."),
             S("Keen Eye", "Passive", "eye", "[on:Every @sharp arrows:] deal [n:@sharptimes] times the damage."),
             S("Arrow Storm", "Ultimate", "storm", "[n:@fans] times [n:@fan] arrows.\nPierce all enemies in the way.") } },
-        new() { job = Job.Healer, role = Role.Support, about = "Stays back and tends the team with bottled remedies.", hero = "Tansy", might = .55f, pace = 5, interval = 1.2f, impact = 9, mend = .02f, rest = Celeste.SanctuaryRest, charge = 56, second = Second.Sanctuary, art = "tansy", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
+        new() { job = Job.Healer, role = Role.Support, about = "Stays back and tends the team with bottled remedies.", hero = "Tansy", might = .55f, pace = 5, interval = 1.2f, impact = 9, mend = .02f, rest = Celeste.SanctuaryRest, charge = 56, second = Second.Herbs, art = "tansy", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
         // Evamor as the pages show her: one hero, for now with the skills of Eva. In the fight each of the two has a kit of her own, see below.
         new() { job = Job.Supporter, role = Role.Support, about = "Two sisters who fight as one.", hero = "Evamor", art = Amounts.Evamor ? "evamor" : null, pace = 5.6f, interval = .70f, impact = 7, rest = 8, charge = 50, second = Second.Spirit, Own = breath, skills = eva },
         // The second warrior (Teams/confirmed/frost-warrior.md). Not offered to the player before her body is there: Amounts.Frost.

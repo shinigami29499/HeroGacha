@@ -205,7 +205,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Takes [n:@crushpart%] of full health and [down:knock down].
 = A giant's takes [n:@crushgiant%].
 = [block:Block], [evade:evade] and [barrier:barriers] do not help.
-= Tansy's Herb Screen halves the damage.
+= Tansy's Herb Screen lowers the damage.
 - Any [ultimate:ultimate] that hits the enemy.
 - It then gets [stun:stun], and [n:-@crushmore] [defdown:defense stacks] for [n:@crushopen s].
 - The hero who does it gets [n:@crushmana] [mana:mana].

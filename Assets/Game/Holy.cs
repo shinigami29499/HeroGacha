@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 public class Holy : MonoBehaviour
 {
     public const float Swift = 11, Carry = HolyArt.HealLands;          // metres a second of a bolt; seconds until the beam of a heal is there
-    enum Kind { Bolt, Hit, Heal, Sanctuary, Vow, Call, Return, Blessed, Barrier, Cleanse, Glint, Pulse, Blink }
+    enum Kind { Bolt, Hit, Heal, Sanctuary, Vow, Call, Return, Blessed, Barrier, Cleanse, Glint, Pulse, Blink, Screen }
 
     class Act
     {
@@ -73,6 +73,8 @@ public class Holy : MonoBehaviour
 
     /// <summary>Sanctuary around one body. Call it for her and for the ally. seconds: how long it protects; it is seen a moment longer.</summary>
     public static void Sanctuary(Fighter who, float seconds) => Start_(Kind.Sanctuary, who, seconds + HolyArt.Linger);
+    /// <summary>Herb Screen begins on this one.</summary>
+    public static void Screen(Fighter who) { Start_(Kind.Screen, who, HolyArt.ScreenTime); HolyArt.Scatter(who.Drawn + Vector3.up * .3f, Vector3.up * .9f, 0, 2, 3, .5f, .4f, .8f); }
     /// <summary>A blow met the barrier of somebody: the petals on that side give way and shine. from: where the blow came from.</summary>
     public static void Met(Fighter who, Vector3 from) { if (one) foreach (var a in one.acts) if (a.kind == Kind.Sanctuary && a.who == who) { var d = from - a.at; d.y = 0; a.way = d.sqrMagnitude > .001f ? d.normalized : Vector3.right; a.line = 1; } }
 
@@ -180,6 +182,7 @@ public class Holy : MonoBehaviour
                 // Swells within a few pictures instead of jumping, then dies away.
                 if (a.line == 1) { a.struck = Mathf.MoveTowards(a.struck, 1, dt * 14); if (a.struck >= 1) a.line = 0; } else a.struck *= Mathf.Exp(-5 * dt);
                 Neighbours(a); HolyArt.Sanctuary(a.at, a.t, a.life - a.t, a.struck, a.way, a.own); break;
+            case Kind.Screen: HolyArt.Screen(a.at, a.own, a.t); break;
             case Kind.Pulse: HolyArt.Pulse(a.at, a.line, a.struck, a.own, a.t); break;
             case Kind.Blink: HolyArt.Blink(a.from, a.goal, a.own, a.t); break;
             case Kind.Vow:
