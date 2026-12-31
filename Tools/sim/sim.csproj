@@ -44,7 +44,6 @@
 <Compile Include="$(Src)/FoeWatch.cs"/>
 <Compile Include="$(Src)/Footwork.cs"/>
 <Compile Include="$(Src)/Formation.cs"/>
-<Compile Include="$(Src)/FormationOld.cs"/>
 <Compile Include="$(Src)/FormBody.cs"/>
 <Compile Include="$(Src)/FrostFighter.cs"/>
 <Compile Include="$(Src)/Gait.cs"/>
