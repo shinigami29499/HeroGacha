@@ -1,14 +1,12 @@
 # Release lead
 
-## 1.47 takeover, 31 December
+## 1.47 is out (31 December, build 53)
 
-- **Held by:** Copilot release lead, session `0952687e-a573-4a95-ad35-6bc723218ade`, from release lead 144.
-- **Branch:** `hand4-fsocp-release-lead-147`; **folder:** `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-laughing-journey`.
-- **Status:** blocked at the visible Unity turn. Ground markers are joined at `c23a536e`, weapon-hand `63139ddf` at `3426eb04`, and `origin/main` at `3d040ec5`. No release was published.
-- **Checks on `3d040ec5`:** `bash Tools/three.sh saves` passed (`progress and fights: all ok`). After copying the library, `MAIN=<this worktree> bash Tools/compile.sh` reported `compiles` and `editor code compiles`. The 85 changed tracked metadata files in the source build copy have no GUID differences from the corresponding files here. `bash Tools/three.sh fight .` failed: `fight: no Logs/editor.log in '.'`. The update check was not run; it must follow publishing.
-- **Unity turn not run:** the earlier turn script reads and modifies the prohibited main checkout. Copied ignored `Assets\Moves`, `Assets\Generated` and `Library` from the separate local build copy `E:\Project\HeroGacha-Build` into this worktree without modifying the source. That copy is at `f5e78378`, so rebuild the candidate in this worktree before judging it. Its tracked `.meta` files also differ in 85 places; verify the rebuilt assets and fight.
-- **Editor launch:** the visible File Explorer route did not reach the candidate scene: one input was cancelled by intervening foreground input, and the new Explorer window then ceased to be targetable. No Unity editor was opened. The reserved heavy-job slot was released.
-- **Next:** open the joined candidate in a visible Unity editor without touching the main checkout, rebuild it, inspect all requested markers, barrier and weapon hands, play the demo, and run the release checks before publishing. The earlier Lin and Tansy films predate the joined weapon work and do not verify this candidate.
+- **Out:** built from `664ce64`, version commit `2650a39c`, APK 265 MB, Windows 294 MB, small update from 1.46 9.5 MB; `three.sh update` answers 1.47.
+- **In:** VFX markers `0d87abb8`, weapon hand `63139ddf`, Lin's pictures from `card-again` (card, faces, hero page, fight sheet). Patch lines by the release lead.
+- **Checked:** compile, old saves, demo fight, update download. In batch Unity: two skills of nine heroes (markers and the ice barrier show), the basic attacks of Lielle, Suyin, Reinhart and Eva both ways. Lielle's films still flag three pictures (Attack 1 right 41, Parting Smile left 19 and 20), as Motion noted.
+- **Not checked:** phone, Windows self-update, Lin's new pictures on screen in the game, Mor shooting facing left, `touch areas`. Severine's Clean Cut showed turquoise squares for one picture the first time (the editor still preparing a shader), not facing left.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-147/turn.sh` (batch) and `ship.py`, from `.claude/worktrees/release-lead-144` (branch `claude/release-147b`).
 
 ## Unity runs in the background, up to three at once (owner, 31 December)
 
@@ -17,13 +15,6 @@ Owner: "add rule for release lead to not open unity editor fully. and run in the
 - The Release lead never opens the Unity editor window. Every check runs in batch mode (`-batchmode`, with graphics, so films are drawn), as under "Checks now run without a window".
 - Checks may run side by side, up to three, each in its own project copy and each through `.claude/scripts/heavy.py`. The three slots and the 15 GB limit are shared with every other heavy job (`WORKING.md`).
 - What batch mode cannot show is reported as not checked; the editor is not opened for it.
-
-## Wrap-up, 31 December 17:00 (owner is switching accounts): start here
-
-- **1.46 is the last release.** 1.47 is **not** built and nothing of it is on `main`.
-- **On `claude/release-lead-144`** (worktree `.claude/worktrees/release-lead-144`): ground markers `claude/vfx-lead-marks` `0d87abb8` joined; compile and old saves passed.
-- **Left for 1.47:** join `claude/weapon-hand` `63139ddf` (Lielle's wrong hand, seen in Unity for Lielle only) and in the same turn look at Reinhart, Suyin and Mor facing both ways. See each hero's ground markers and Isveig's ice barrier in a windowed Unity editor, run `touch areas` and a demo fight, then the three checks and ship.
-- **The marker turn was stopped part way:** `D:/AnimeArt/HeroGacha/work/release-147/turn.sh` (windowed editor, `glass phone`; `glass wide` there makes the wide crop throw). Filmed and not yet looked at: `lin` and `tansy` in that folder. Not filmed: the other heroes, demo, `touch areas`.
 
 ## 1.46 is out (31 December, build 52)
 

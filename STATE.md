@@ -2,15 +2,14 @@
 
 Written by the main session only (the coordinator). Last change: 31 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
-## Wrapped up (31 December, about 17:00, owner: "wrap up. time to switch")
+## 1.47 is out (31 December, build 53)
 
-Out: 1.46 (build 52). Every lead has stopped; no release, Unity or watch is running.
+Out: ground markers in each hero's theme, Isveig's barrier as ice shards, the sword hand striking both ways (Lielle, Reinhart, Suyin), Mor's bow kept in one hand, Lin's new picture (`card-again`). Looked at in batch Unity only; not on a phone.
 
-## For 1.47, next in order
+## Open from 1.47
 
-1. `claude/release-lead-144` `c23a536e`: VFX ground markers in each hero's theme (`0d87abb8`) already joined, compiles, old saves pass. Look at every hero's markers and Isveig's ice barrier in fights in an open editor (batch Unity draws no frames).
-2. Join `claude/weapon-hand` `63139ddf`: Lielle no longer attacks with the empty hand (seen in Unity); look at Reinhart, Suyin and Mor both ways. The winged angel's spear and shield still change hands.
-3. Motion: `claude/hero-dash` `3464d560`, a dash of each hero's own (owner, 31 December). Unfinished: poses for Lin, Reinhart, Suyin, Tansy written, not looked at. What is left: top of `Teams/motion.md`.
+1. Motion: `claude/hero-dash` `3464d560`, a dash of each hero's own (owner, 31 December), is not in 1.47. Poses for Lin, Reinhart, Suyin, Tansy are written, not looked at. What is left: top of `Teams/motion.md`.
+2. The winged angel's spear and shield still change hands when she faces left.
 
 Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, skill pictures, faces), 1.45 (all fire made by Unity, chapters retuned, gift and missions pay tickets and gems), 1.46 (recruit page a ring of four, hero cards show the face alone at one size). Not tried: a phone, the Windows self-update, the new sounds by ear.
 
