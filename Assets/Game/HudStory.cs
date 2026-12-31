@@ -45,7 +45,7 @@ public partial class Hud
         var view = At(all, 0, 0, wide, high); var r = At(view, 0, 0, wide, high);
         // The largest letters with which all the parts fit; with side stories a little room stays below them, where the first of those is seen cut off.
         var told = new List<(Text text, bool head)>(); foreach (var (head, text) in s.parts) { Line(head, Gold, true); Line(text, White, false); }
-        float low = high - 24 - (s.sides.Count > 0 ? 70 : 0), end = 0; int size = 34;
+        float low = high - 24 - (s.sides.Count > 0 ? 70 : 0), end = 0; int size = TextBody;
         for (; ; size -= 2)
         {
             end = Set(0, 40); storyOver = end - size - low; if (storyOver <= 0 || size <= 26) break;
@@ -106,7 +106,7 @@ public partial class Hud
         foreach (var line in tale.parts) { var t = Word(At(r, pad, 0, column, 40), line, TextNote, Ink, TextAnchor.UpperLeft, false, false, true); t.lineSpacing = 1.1f; told.Add(t); }
         // Every part has the same letters, a little smaller only where it would not fit; the paragraphs stay in their order, the columns as even as that allows.
         var tall = new float[told.Count]; int cut = 0; float longest = 0;
-        for (int size = 30; ; size -= 1)
+        for (int size = TextNote; ; size -= 1)
         {
             for (int i = 0; i < told.Count; i++) { told[i].fontSize = size; tall[i] = told[i].preferredHeight; }
             longest = float.MaxValue;

@@ -241,7 +241,7 @@ public partial class Hud
     /// <summary>Opens the explanation beside the finger. right: a word in the upper right corner; time: the same, asked again all the time.</summary>
     void Tell(Rect word, Vector2 screen, string title, Rect sign, Color tone, string text, Kit kit, string right, Func<string> time)
     {
-        told ??= NewPane(fight); const float w = Pane.Wide - 2 * Pane.Side; var t = Passage.Lay(text, kit, w, Sized(22), Prose.Ruler(plain, heavy, glass.scaleFactor), flat: true); var size = told.Say(title, sign, tone, t, right); told.time = time;
+        told ??= NewPane(fight); const float w = Pane.Wide - 2 * Pane.Side; var t = Passage.Lay(text, kit, w, TextNote, Prose.Ruler(plain, heavy, glass.scaleFactor), flat: true); var size = told.Say(title, sign, tone, t, right); told.time = time;
         var at = Hint.Beside(Hint.Shrink(new Rect(0, 0, fight.rect.width, fight.rect.height)), size, OnFight(screen), word); told.at.sizeDelta = size; told.at.anchoredPosition = new Vector2(at.x, -at.y); told.at.gameObject.SetActive(true); Glaze(!told.open); told.open = true; telling = title;
     }
     RenderTexture frost;

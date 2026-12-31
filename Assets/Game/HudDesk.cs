@@ -100,7 +100,7 @@ public partial class Hud
         var k = Kit.Of(job); float h = Mathf.Round(w * 7 / 5); var r = At(on, x, y, w, h); Flat(At(r, 0, 10, w, h), new Color(.08f, .04f, .08f, .36f)).Round(CornerL).Soft(32);
         Flat(At(r, 0, 0, w, h), Theirs(k)).Round(CornerL); Late(page, Draw(At(r, 0, 0, w, h), null, new Rect(0, 0, 1, 1), Color.white).Round(CornerL), k, "portrait", () => OldFace(0, w / h));
         float foot = w * .42f; Flat(At(r, 0, h - foot, w, foot), A(Night, 0)).Foot(A(Night, .9f)).Round(CornerL).free = true;
-        float big = Mathf.Min(64, w * .13f), small = Mathf.Max(24, w * .06f);
+        float big = Mathf.Min(TextGreat, w * .13f), small = Mathf.Max(TextNote, w * .06f);
         Word(At(r, 24, h - small - 24 - big, w - 40, big + 8), k.hero, (int)big, Color.white, thick: true);
         string under = k.Name; if (level && Progress.Owns(job)) { string lv = Said("level", Progress.Level(job)); under = lv + "  ·  " + k.Name; if (Wide(under, Sized(small)) > w - 40) under = lv; }          // on a narrow card the class does not fit beside the level (its sign or art says it)
         Word(At(r, 26, h - small - 20, w - 40, small + 6), under, (int)small, Pale);

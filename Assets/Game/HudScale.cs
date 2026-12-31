@@ -46,8 +46,10 @@ public partial class Hud
     const float BackW = 128, BackH = 80;
     /// <summary>A round pill in the head of a page: home, and each thing of the wallet.</summary>
     const float PillW = 128, PillH = 72, WalletW = 212;
-    /// <summary>The round ways of the home menu, the chosen one and the others, and how far apart they stand.</summary>
-    const float RingChosen = 124, Ring = 100, RingStep = 140;
+    /// <summary>The round ways of the home menu, the chosen one and the others.</summary>
+    const float RingChosen = 124, Ring = 100;
+    /// <summary>How far apart the signs and ways of the home menu stand, and so what the finger can hit of each.</summary>
+    const float Close = TouchClose / Size;
 
     // ---- spacing and corners
 

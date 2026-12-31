@@ -155,7 +155,7 @@ public partial class Hud
 
     void Sheet_(Notes.Note note)
     {
-        const float w = 1000; float size = Lines(note.lines, w - 170, 28, 640, out var rows), text = 0; foreach (string s in rows) text += Tall(s, size) + Apart_; float h = 186 + text + 136;
+        const float w = 1000; float size = Lines(note.lines, w - 170, TextNote, 640, out var rows), text = 0; foreach (string s in rows) text += Tall(s, size) + Apart_; float h = 186 + text + 136;
         sheet = Whole(menu, "Sheet"); sheetFade = sheet.gameObject.AddComponent<CanvasGroup>(); sheetFade.alpha = 0; sheetGoes = false; Flat(sheet, new Color(.05f, .06f, .10f, .45f)).raycastTarget = true; var p = Box(sheet, Mid, 0, 0, w, h);
         Flat(At(p, 0, 0, w, h), new Color(0, 0, .04f, .5f)).Round(CornerL).Soft(46); Flat(At(p, 0, 0, w, h), Paper).Round(CornerL).Foot(new Color(.86f, .87f, .89f)); Word(At(p, 0, 30, w, 48), "What's new", TextRow, Ink, TextAnchor.MiddleCenter, true, false); Divider(p, 92, w - 72);
         string name = "Version " + note.name; float bw = Wide(name, 23) + 44; Flat(At(p, 60, 122, bw, 42), note.tone).Round(21); Word(At(p, 60, 122, bw, 42), name, TextNote, Color.white, TextAnchor.MiddleCenter, true, false); float y = 186;

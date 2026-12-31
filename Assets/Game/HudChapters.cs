@@ -150,7 +150,7 @@ public partial class Hud
         Line(c.line, new Color(.76f, .34f, .10f), true); foreach (var p in c.text) Line(p, Ink, false);
         // The largest letters with which the whole chapter fits.
         var tall = new float[told.Count]; float sum = 0;
-        for (int size = 38; ; size -= 2)
+        for (int size = TextRow; ; size -= 2)
         {
             sum = 0; for (int i = 0; i < told.Count; i++) { told[i].fontSize = size; tall[i] = told[i].preferredHeight; sum += tall[i] + (i < told.Count - 1 ? size * .8f : 0); }
             if (sum <= room || size <= 26) break;

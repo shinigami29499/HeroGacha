@@ -19,6 +19,8 @@ public partial class Hud
     static float Fitting => Mathf.Min(1, (Screen.width * PageH / Mathf.Max(1, Screen.height) - 2 * Mathf.Max(EdgeL, EdgeR)) / (PageW - 80));
     /// <summary>The least a finger needs, of 1080: 48 dp on a phone of 6 inches. Row: a row of a list that is as wide as the list.</summary>
     public const float Touch = 132, TouchRow = 108;
+    /// <summary>48 dp without any spare: for the signs and ways of the home menu, which stand close (owner, 1 January 2027: a smaller menu).</summary>
+    public const float TouchClose = 120;
     /// <summary>The same in units.</summary>
     const float Finger = Touch / Size, RowOf = TouchRow / Size;
     /// <summary>No letters stand smaller than this, of 1080 (owner, 29 December 2026: "i want ui to have at least this size of button and text": counts, times and levels 24).</summary>

@@ -58,7 +58,7 @@ public partial class Hud
         {
             var a = dummies[i]; float room = Room(a); var cell = At(head, next + (a.name is "Stand still" or "Fight back" ? 16 : 0), top, room, Finger); next += room; places["act:" + a.name] = cell; OnTap(Flat(cell, Clear), () => a.run?.Invoke());
             var r = At(cell, 4, 46, room - 8, 72); var plate = Flat(At(r, 0, 0, room - 8, 72), Color.white).Capsule(36);
-            float size = a.name is "Stand still" or "Fight back" or "Bright Guard" or "The Vigil" ? 27 : 34; var word = Word(At(r, 0, 0, room - 8, 72), a.Label, (int)Mathf.Min(size, size * (room - 38) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
+            int size = a.name is "Stand still" or "Fight back" or "Bright Guard" or "The Vigil" ? TextNote : TextBody; var word = Word(At(r, 0, 0, room - 8, 72), a.Label, Into(a.Label, size, room - 38), Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, word = word, on = a.on, can = a.can, chosen = Fire });
         }
     }
@@ -126,7 +126,7 @@ public partial class Hud
     /// <summary>One move or skill: its picture, its name, its line and the play button.</summary>
     float MoveRow(RectTransform list, float y, Playground.Act a, Kit k, string board)
     {
-        string name = a.Label.Replace('\n', ' '), line = Line(board, name); const int size = 23; int rows = RowsOf(line, Sized(size)); if (line == "" || rows > 3) mute.Add($"{board}/{name}");          // counted with the size the letters really have
+        string name = a.Label.Replace('\n', ' '), line = Line(board, name); const int size = TextNote; int rows = RowsOf(line, Sized(size)); if (line == "" || rows > 3) mute.Add($"{board}/{name}");          // counted with the size the letters really have
         float step = Sized(size) * 1.24f, high = RowH + Mathf.Max(0, rows - 2) * step;          // a third row makes the row higher
         var r = At(list, 0, y, PanelW, high); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, high - 8), Color.white).Round(CornerM); var bar = Flat(At(r, Margin + 6, 24, 6, high - 48), Fire).Capsule(3); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
         var tile = At(r, 28, (high - 92) / 2, 92, 92);

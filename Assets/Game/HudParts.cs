@@ -115,7 +115,7 @@ public partial class Hud
     /// <summary>An orange button with its upper left corner here. What the finger hits is never lower than Finger. can: false shows it grey and it does nothing.</summary>
     RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, out Slab plate, out Text word, string sign = "", bool menu = false, bool can = true)
     {
-        float w = main ? MainW : SmallW, h = main ? MainH : SmallH, more = Mathf.Max(0, Finger - h) / 2, face = main ? 58 : 34, gap = main ? 20 : 14; int size = main ? 48 : 30; var ink = can ? Color.white : Lead;
+        float w = main ? MainW : SmallW, h = main ? MainH : SmallH, more = Mathf.Max(0, Finger - h) / 2, face = main ? 58 : 34, gap = main ? 20 : 14; int size = main ? TextHead : TextNote; var ink = can ? Color.white : Lead;
         var cell = At(on, x, y - more, w, h + 2 * more); places[place] = cell; if (can) { OnTap(Flat(cell, Clear), act); cell.GetComponent<Tap>().firm = true; }
         float cut = main ? 20 : 14, inset = main ? 8 : 6; plate = Flat(At(cell, 0, more, w, h), Amber).Cut(cut); Meant(plate, can, Plate); Flat(At(cell, inset, more + inset, w - 2 * inset, h - 2 * inset), A(can ? Color.white : Lead, .45f)).Cut(cut - inset * .6f).Line(2);
         if (sign == "" && text != "") sign = SignFor(place);

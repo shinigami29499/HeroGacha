@@ -50,7 +50,7 @@ public partial class Hud
         }
         if (Plays(shown, it.name)) { var job = shown; string play_ = it.name; Orange(card, Beside, Side + Pic - SmallH, false, "skilltry", "Try it", () => TrySkill(job, play_), "play"); }
 
-        float from = Side + Pic + 30, room = H - from - 28; Passage text; float letters = 31; do text = Passage.Lay(it.text, k, Left, letters, ruler); while ((text.high > room || text.torn) && --letters >= Smallest);
+        float from = Side + Pic + 30, room = H - from - 28; Passage text; float letters = TextBody; do text = Passage.Lay(it.text, k, Left, letters, ruler); while ((text.high > room || text.torn) && --letters >= Smallest);
         Say(card, Side, from, text); if (text.high > room || text.torn) skillFault += $" {it.name}: needs {text.high:0} of {room:0};"; foreach (string bad in text.wrong) skillFault += $" {it.name}: {bad};";
         foreach (var x in text.spots) spots.Add(x.id);
 
@@ -61,7 +61,7 @@ public partial class Hud
         foreach (string id in spots)
         {
             var g = Glossary.Of(id); if (g == null || !seen.Add(g.name + g.text)) continue; if (at > 0) { Flat(At(list, 0, at + 13, wordsW, 1.5f), A(White, .16f)); at += 28; }
-            var p = Passage.Lay(g.text, k, wordsW - In - 14, Sized(24), ruler, flat: true); foreach (string bad in p.wrong) skillFault += $" {g.name}: {bad};";
+            var p = Passage.Lay(g.text, k, wordsW - In - 14, TextNote, ruler, flat: true); foreach (string bad in p.wrong) skillFault += $" {g.name}: {bad};";
             Flat(At(list, 0, at + 2, 46, 46), g.color).Cut(23); var sign = Sign(At(list, 7, at + 9, IconS, IconS), g.sign == "star" ? "supporter" : g.sign, new Color(.085f, .08f, .12f)); if (g.sign == "star") sign.part = Star;
             Word(At(list, In, at, wordsW - In, 36), g.name, Into(g.name, TextNote, (wordsW - In)), g.color, thick: true, dark: false); Say(list, In, at + 40, p); at += Mathf.Max(50, 40 + p.high);
         }

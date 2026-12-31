@@ -92,43 +92,44 @@ public partial class Hud
         // All that can be hidden.
         var all = homeMenu = Whole(r, "Menu");
 
-        // Upper right: a slim row of signs, and what the player has.
+        // Upper right: a slim row of signs, and what the player has. Each sign takes the finger in a box Close wide and Finger high.
         float edge = 0;
-        RectTransform Corner_(string place, Action act) { var box = Box(all, Vector2.one, -right - edge, -EdgeT, Finger, Finger, Vector2.one); places[place] = box; OnTap(Flat(At(box, 0, 0, Finger, Finger), Clear), act); edge += Finger; return box; }
-        const float Sign_ = (Finger - 64) / 2;
-        Slab Small(RectTransform on, string sign) => MenuSign(At(on, Sign_, Sign_, 64, 64), sign, White);
+        RectTransform Corner_(string place, Action act) { var box = Box(all, Vector2.one, -right - edge, -EdgeT, Close, Finger, Vector2.one); places[place] = box; OnTap(Flat(At(box, 0, 0, Close, Finger), Clear), act); edge += Close; return box; }
+        const float SignX = (Close - IconL) / 2, SignY = (Finger - IconL) / 2;
+        Slab Small(RectTransform on, string sign) => MenuSign(At(on, SignX, SignY, IconL, IconL), sign, White);
         Small(Corner_("homesettings", () => Open("settings")), "gear");
-        if (HelpWay) Word(At(Corner_("homehelp", () => Open("help")), 0, 0, Finger, Finger), "?", TextTitle, White, TextAnchor.MiddleCenter, true);
-        var post = Corner_("homemail", () => Go("mail")); Small(post, "mail"); if (mail) Dot(post, Sign_ + 52, Sign_ - 12);
-        var news = Corner_("homenews", () => Open("news")); Small(news, "news"); newsDot = Dot(news, Sign_ + 52, Sign_ - 12); newsDot.enabled = Notes.New != null;
+        if (HelpWay) Word(At(Corner_("homehelp", () => Open("help")), 0, 0, Close, Finger), "?", TextTitle, White, TextAnchor.MiddleCenter, true);
+        var post = Corner_("homemail", () => Go("mail")); Small(post, "mail"); if (mail) Dot(post, SignX + IconL - 10, SignY - 10);
+        var news = Corner_("homenews", () => Open("news")); Small(news, "news"); newsDot = Dot(news, SignX + IconL - 10, SignY - 10); newsDot.enabled = Notes.New != null;
         Small(Corner_("homestory", () => Open("legend")), "flag");
         if (Drawing) Small(Corner_("homeshop", () => Go("shop")), "shop");
         foreach (var what in Drawing ? new[] { Reward.Of.Tickets, Reward.Of.Gems, Reward.Of.Coins } : new[] { Reward.Of.Books, Reward.Of.Coins })
         {
             if (Idle(what)) continue;
-            string n = Amount(Owned(what)); float w = Wide(n, 36) + 60; edge += w + 30; var has = Box(all, Vector2.one, -right - edge + w, -EdgeT - (Finger - 68) / 2, w, 68, Vector2.one); Worth(has, 0, 12, 44, what); Word(At(has, 56, 0, w, 68), n, TextRow, White, TextAnchor.MiddleLeft, true);
+            string n = Amount(Owned(what)); float w = Wide(n, TextRow) + IconM + Gap2; edge += w + Gap3; var has = Box(all, Vector2.one, -right - edge + w, -EdgeT - (Finger - PillH) / 2, w, PillH, Vector2.one); Worth(has, 0, (PillH - IconM) / 2, IconM, what); Word(At(has, IconM + Gap2, 0, w, PillH), n, TextRow, White, TextAnchor.MiddleLeft, true);
         }
 
         // Upper left: who the player chose, face and name. A tap changes it.
-        var k = Kit.Of(job); const float Face = 150; float named = Mathf.Max(Wide(k.hero, 46), 200);
-        var me = At(all, left, EdgeT, Face + 30 + named, Finger); places["homeswap"] = me; Flat(At(me, 0, 4, Face + 8, Face + 8), Gold).Capsule(Face / 2 + 4); Draw(At(me, 4, 8, Face, Face), Head(k), Color.white).Capsule(Face / 2);
-        Word(At(me, Face + 26, 22, named + 10, 60), k.hero, TextHead, White, TextAnchor.MiddleLeft, true); Word(At(me, Face + 26, 86, named + 10, 44), Said("level", Progress.Level(job)), TextBody, Gold, TextAnchor.MiddleLeft, true);
-        OnTap(Flat(At(me, 0, 0, Face + 30 + named, Finger), Clear), Picker);
-        if (Progress.Problem is { } problem) Word(Box(all, new Vector2(0, 1), left, -EdgeT - Finger - 8, 1200, 44, new Vector2(0, 1)), Said("problem." + problem), TextNote, Ember, TextAnchor.MiddleLeft, true);
+        var k = Kit.Of(job); const float Face = 120; float named = Mathf.Max(Wide(k.hero, TextHead), 180);
+        var me = At(all, left, EdgeT, Face + Gap3 + named, Finger); places["homeswap"] = me; float high = (Finger - Face) / 2; Flat(At(me, 0, high - 4, Face + 8, Face + 8), Gold).Capsule(Face / 2 + 4); Draw(At(me, 4, high, Face, Face), Head(k), Color.white).Capsule(Face / 2);
+        Word(At(me, Face + Gap3, high + 10, named + 10, 54), k.hero, TextHead, White, TextAnchor.MiddleLeft, true); Word(At(me, Face + Gap3, high + 68, named + 10, 40), Said("level", Progress.Level(job)), TextBody, Gold, TextAnchor.MiddleLeft, true);
+        OnTap(Flat(At(me, 0, 0, Face + Gap3 + named, Finger), Clear), Picker);
+        if (Progress.Problem is { } problem) Word(Box(all, new Vector2(0, 1), left, -EdgeT - Finger - Gap1, 1200, 44, new Vector2(0, 1)), Said("problem." + problem), TextNote, Ember, TextAnchor.MiddleLeft, true);
 
-        // The ways at the right edge. The first, Story, is the chosen one: larger, in a warm light and a gold ring.
-        float top = EdgeT + Finger + 8; int count = Drawing ? 6 : 5; float step = (PageH - EdgeB - top) / count; const float Across = 190, Column = 700;
-        var ways = Box(all, Vector2.one, -right, -top, Column, count * step, Vector2.one);
+        // The ways at the right edge. The first, Story, is the chosen one: larger, in a warm light and a gold ring. They stand in the lower part of what the top row leaves, near the thumb.
+        float top = EdgeT + Finger + Gap1; int count = Drawing ? 6 : 5; float step = Close, high_ = count * step; const float Across = 150, Column = 560;
+        float from = top + Mathf.Max(0, PageH - EdgeB - top - high_) * .6f;
+        var ways = Box(all, Vector2.one, -right, -from, Column, high_, Vector2.one);
         Flat(At(ways, Column - Across / 2 - 1.5f, step / 2, 3, (count - 1) * step), A(White, .35f));
         int row = 0;
         void Way(string sign, string name, string place, bool waits, Action act)
         {
-            bool chosen = row == 0; var box = At(ways, 0, row++ * step, Column, step - 2); places[place] = box; float mid = step / 2, ring = chosen ? 176 : 132, centre = Column - Across / 2; int letters = chosen ? 84 : 62;
-            if (chosen) Flat(At(box, centre - 100, mid - 100, 200, 200), A(Gold, .5f)).Capsule(100).Soft(70);
+            bool chosen = row == 0; var box = At(ways, 0, row++ * step, Column, step - 2); places[place] = box; float mid = step / 2, ring = chosen ? RingChosen : Ring, centre = Column - Across / 2; int letters = chosen ? TextTitle : TextHead;
+            if (chosen) Flat(At(box, centre - 72, mid - 72, 144, 144), A(Gold, .5f)).Capsule(72).Soft(50);
             Draw(At(box, centre - ring / 2, mid - ring / 2, ring, ring), Menu_(chosen ? "icon-ring-chosen" : "icon-ring"), new Rect(0, 0, 1, 1), Color.white);
             float inner = ring * .62f; Draw(At(box, centre - inner / 2, mid - inner / 2, inner, inner), Menu_("icon-" + sign), new Rect(0, 0, 1, 1), Color.white);
-            Word(At(box, 0, mid - 55, Column - Across - 16, 110), name, letters, White, TextAnchor.MiddleRight, true); if (waits) Dot(box, centre + ring / 2 - 30, mid - ring / 2);
-            float wide = Wide(name, letters) + Across + 30; OnTap(Flat(At(box, Column - wide, 0, wide, step), Clear), act); Slide(box, 40 + row * 10);
+            Word(At(box, 0, mid - 40, Column - Across - Gap1, 80), name, letters, White, TextAnchor.MiddleRight, true); if (waits) Dot(box, centre + ring / 2 - 24, mid - ring / 2);
+            float wide = Wide(name, letters) + Across + Gap4; OnTap(Flat(At(box, Column - wide, 0, wide, step), Clear), act); Slide(box, 40 + row * 10);
         }
         Way("story", "Story", "homeplay", false, () => Open("chapters"));
         Way("heroes", "Heroes", "homeheroes", false, () => Open("heroes"));
@@ -138,18 +139,18 @@ public partial class Hud
         Way("playground", "Playground", "homeplayground", false, () => { toHome = true; skillBack = null; Try(Playground.Who); });
 
         // Lower left: the chapter that is next, on the painted banner; its right half is left empty for the words.
-        const float BannerW = 760, BannerH = BannerW * 240 / 640;
+        const float BannerW = 600, BannerH = BannerW * 240 / 640;
         var chapter = Chapters.Count > next ? Chapters[next] : null;
         var banner = Box(all, Vector2.zero, left, EdgeB, BannerW, BannerH, Vector2.zero); places["homebanner"] = banner; Draw(At(banner, 0, 0, BannerW, BannerH), Menu_("banner-hero"), new Rect(0, 0, 1, 1), Color.white);
         string head = chapter != null ? $"Chapter {Numbered(next)}" : "Story"; float half = BannerW * .46f;
-        Word(At(banner, BannerW - half - 24, BannerH / 2 - 76, half, 70), head, Into(head, TextTitle, half), Gold, TextAnchor.MiddleCenter, true);
-        if (chapter != null) Word(At(banner, BannerW - half - 24, BannerH / 2 + 4, half, 90), chapter.title, TextBody, White, TextAnchor.MiddleCenter, false, true, true);
+        Word(At(banner, BannerW - half - Gap3, BannerH / 2 - 62, half, 56), head, Into(head, TextHead, half), Gold, TextAnchor.MiddleCenter, true);
+        if (chapter != null) Word(At(banner, BannerW - half - Gap3, BannerH / 2, half, 80), chapter.title, TextBody, White, TextAnchor.MiddleCenter, false, true, true);
         OnTap(Flat(At(banner, 0, 0, BannerW, BannerH), Clear), () => Open("chapters"));
 
         // Beside it: the menu away, to see the view alone.
-        var hide = At(all, left + BannerW + 16, PageH - EdgeB - Finger, Finger, Finger); places["homehide"] = hide; Sign(At(hide, (Finger - 64) / 2, (Finger - 64) / 2, 64, 64), "eye", White); OnTap(Flat(At(hide, 0, 0, Finger, Finger), Clear), Hidden_);
+        var hide = At(all, left + BannerW + Gap2, PageH - EdgeB - Finger, Finger, Finger); places["homehide"] = hide; Sign(At(hide, (Finger - IconL) / 2, (Finger - IconL) / 2, IconL, IconL), "eye", White); OnTap(Flat(At(hide, 0, 0, Finger, Finger), Clear), Hidden_);
 
         marked = mail ? "homemail" : task ? "homemissions" : ticket ? "homerecruit" : null;
-        Slab Dot(RectTransform on, float at, float y) => Flat(At(on, at, y, 26, 26), Fire).Cut(13);
+        Slab Dot(RectTransform on, float at, float y) => Flat(At(on, at, y, 22, 22), Fire).Cut(11);
     }
 }
