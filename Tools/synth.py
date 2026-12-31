@@ -92,6 +92,34 @@ def chirp(start, end, ms):
     t = time(ms / 1000); pitch = start * (end / start) ** (t / t[-1]); return unit(soft(np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * fall(t, ms * 1.6), 2))
 
 
+def cork(rng, p=1.0):
+    """A cork that leaves its bottle: a dull snap and a short hollow note."""
+    a, b = contact(rng, 600, 2600, 5), chirp(260 * p, 620 * p, 60); out = np.zeros(max(len(a), len(b))); out[:len(a)] += a * .6; out[:len(b)] += b
+    return unit(out)
+
+
+def bubbles(rng, sec, low, high, many):
+    """Drops and bubbles of a liquid: short tones that slide upwards, one after another."""
+    n = len(time(sec)); out = np.zeros(n)
+    for i in range(many):
+        f = rng.uniform(low, high); g = chirp(f, f * rng.uniform(1.5, 2.3), rng.uniform(18, 55)); at = int(rng.uniform(0, .9) * n); g = g[:n - at]; out[at:at + len(g)] += g * rng.uniform(.35, 1)
+    return unit(soft(out, 1))
+
+
+def pour(rng, sec, low, high):
+    """Liquid that runs out of a bottle: a band of noise whose loudness gurgles, its tone rising as the bottle empties."""
+    n = len(time(sec)); x = sweep(rng, low, high, sec, .6, "swell"); steps = rng.uniform(.2, 1, int(sec * 18) + 3)
+    return unit(soft(x * np.interp(np.linspace(0, len(steps) - 1, n), np.arange(len(steps)), steps), 8))
+
+
+def rustle(rng, sec, many):
+    """Leaves that move against each other: many tiny dry strokes."""
+    n = len(time(sec)); out = np.zeros(n)
+    for i in range(many):
+        g = body(rng, 2200, rng.uniform(5000, 8000), rng.uniform(25, 80), 8); at = int(rng.beta(1.6, 1.8) * (n - 1)); g = g[:n - at]; out[at:at + len(g)] += g * rng.uniform(.25, 1)
+    return unit(soft(out, 3))
+
+
 def fire(rng, sec, low=250, high=3200, shape="fall"):
     """A rush of flame: soft noise whose loudness stumbles, never a hiss."""
     n = len(time(sec)); x = band(rng, n, low, high); steps = rng.uniform(.25, 1, int(sec * 28) + 3); x = x * np.interp(np.linspace(0, len(steps) - 1, n), np.arange(len(steps)), steps); u = np.linspace(0, 1, n)
@@ -131,12 +159,13 @@ VOICE = {
     "DomeRise": (-8, lambda r, p: [(sweep(r, 350 * p, 2400, .6, .55, "rise"), -5, 0), (fire(r, .6, 300, 3000, "swell"), -6, 0), (chirp(150 * p, 420 * p, 500), -13, 0)]),
     "DomeHit": (-5, lambda r, p: [(contact(r, 900, 2800, 8), -6, 0), (ring(r, "wood", 330 * p, 160), -5, 0), (thump(130 * p, 70, 90), -5, 0), (fire(r, .18), -10, .005)]),
     "DomeBurst": (-3, lambda r, p: [(contact(r, 1500, 6000, 14), -4, 0), (thump(125 * p, 38, 550), 0, 0), (fire(r, .9, 250, 3600), -3, 0), (sweep(r, 2600, 300, .7, .9, "fall"), -8, 0)]),
-    # Celestia: clear tones and air, no body.
-    "CelestiaShot": (-9, lambda r, p: [(ring(r, "glass", 1318 * p, 190, 4), -4, 0), (sweep(r, 1500, 3200 * p, .22, .5), -9, 0), (chirp(880 * p, 1320 * p, 90), -10, 0)]),
-    "CelestiaHit": (-9, lambda r, p: [(contact(r, 2500, 5500, 4), -12, 0), (ring(r, "glass", 1568 * p, 300), -5, 0), (ring(r, "soft", 784 * p, 180), -9, 0), (sweep(r, 4200, 2200, .2, .6, "fall"), -13, 0)]),
-    "CelestiaSanctuary": (-5, lambda r, p: [(notes(r, "bell", (523 * p, 659 * p, 784 * p, 1047 * p), .055, 1200), -5, 0), (sweep(r, 500, 3000, .8, .7), -10, 0), (thump(110, 82, 300), -12, 0)]),
-    "CelestiaCall": (-6, lambda r, p: [(notes(r, "bell", (392, 523, 659, 784, 1047), .14, 1100), -5, 0), (sweep(r, 300, 4200, 1.3, .7, "rise"), -9, 0)]),
-    "CelestiaReturn": (-4, lambda r, p: [(notes(r, "bell", (523, 784, 1047, 1319), .2, 1400), -7, 0), (sweep(r, 600, 3600, 1.4, .8), -14, 0)]),
+    # Tansy (the cues keep Celestia's name): her bottles, the brew and her plants. No bells and no chimes.
+    "CelestiaShot": (None, lambda r, p: [(cork(r, p), -3, 0), (sweep(r, 700, 2200 * p, .24, .6), -8, .01), (bubbles(r, .2, 500 * p, 1100, 4), -11, .03)]),
+    "CelestiaHit": (None, lambda r, p: [(contact(r, 2500, 6500, 5), -7, 0), (ring(r, "glass", 1850 * p, 90), -9, 0), (body(r, 400, 2200, 130, 4), -3, .006), (bubbles(r, .24, 350 * p, 900, 6), -6, .02), (thump(190 * p, 90, 70), -10, 0)]),
+    "CelestiaHeal": (None, lambda r, p: [(cork(r, p * .8), -8, 0), (pour(r, 1.0, 420 * p, 1300 * p), -3, .07), (bubbles(r, .9, 260 * p, 800, 14), -7, .2), (rustle(r, .8, 10), -13, .35)]),
+    "CelestiaSanctuary": (None, lambda r, p: [(rustle(r, 1.2, 46), -3, 0), (sweep(r, 300, 1800, .8, .9), -8, 0), (thump(110, 72, 300), -8, 0), (ring(r, "wood", 210 * p, 180), -10, 0), (bubbles(r, .9, 250, 700, 8), -12, .2)]),
+    "CelestiaCall": (None, lambda r, p: [(cork(r, p), -6, 0), (bubbles(r, 1.45, 220, 1200, 40), -4, .05), (rustle(r, 1.4, 34), -8, .1), (sweep(r, 250, 1600, 1.3, .8, "rise"), -9, 0)]),
+    "CelestiaReturn": (None, lambda r, p: [(cork(r, p), -5, 0), (pour(r, .7, 500, 1500), -4, .08), (rustle(r, 1.3, 40), -7, .7), (bubbles(r, 1.2, 300, 1100, 22), -9, .5), (notes(r, "wood", (294, 392, 440, 587), .16, 500), -8, .9), (thump(120, 60, 260), -9, .75)]),
     # Lielle: water and a thin blade.
     "LielleBlade": (-4, lambda r, p: [(contact(r, 4000, 9000, 5), -4, 0), (ring(r, "steel", 2300 * p, 130), -9, 0), (chirp(1100 * p, 2500 * p, 45), -9, .012), (thump(190, 110, 45), -10, 0)]),
     "LielleDash": (-4, lambda r, p: [(sweep(r, 900 * p, 5200 * p, .34, .45), -3, 0), (chirp(700 * p, 1800 * p, 110), -13, .05)]),

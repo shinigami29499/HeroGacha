@@ -118,10 +118,11 @@ def make(job):
     folder, name, layers, most = job; sound = name.rsplit("-", 1)[0]
     mix = np.zeros(int(most * RATE))
     for path, start, *more in layers:
+        if path == "none": continue          # calculated only (synth.VOICE), no recording under it
         later, gain, dark, speed = (more + [""] * 4)[:4]; at = int(float(later or 0) * RATE)
         x = chime(float(path[6:]), most - at / RATE) if path.startswith("chime:") else played(path.split(":")[1], float(path.split(":")[2]), most - at / RATE, path[0] == "b") if path.startswith(("play:", "back:")) else read(Path(folder) / path, float(start), most - at / RATE, dark or None, float(speed or 1))
         x = x * 10 ** ((LOUD - loud(x) + float(gain or 0)) / 20); x = x[:len(mix) - at]; mix[at:at + len(x)] += x
-    mix -= mix.mean(); heard = np.nonzero(np.abs(mix) > np.abs(mix).max() * .004)[0]; mix = mix[max(0, heard[0] - 32):heard[-1] + 1]
+    mix -= mix.mean(); heard = np.nonzero(np.abs(mix) > np.abs(mix).max() * .004)[0]; mix = mix[max(0, heard[0] - 32):heard[-1] + 1] if len(heard) else mix
     if sound in BLOWS:
         e = np.sqrt(np.convolve(mix * mix, np.ones(160) / 160, "same")); mix = mix[max(0, int(np.argmax(e > .7 * e.max())) - 320):]
         mix = onset(mix)
