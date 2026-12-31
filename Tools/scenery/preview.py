@@ -45,7 +45,7 @@ def main():
     grain = np.random.default_rng(1).normal(0, .03, len(P)); o = col * (1 + grain[:, None]) * (sk * (.62 + .3 * (N[:, 1:2] * .5 + .5)) * ao[:, None] ** 1.3 + st * (lit * (ao * .5 + .5))[:, None])
     for l in lamps:
         d = l[:3] - P; far = (d * d).sum(1); o += (col + .02) * np.array([1., .47, .15]) * (np.exp(-far * .13) * l[3] * 1.7 * (.35 + .65 * np.clip((N * d).sum(1) / np.sqrt(far + .01) * .5 + .5, 0, 1)) * ao)[:, None]
-    o = np.where((E[:, 3:4] > .3) & ~isl[:, None], o * 1.35 + .01, o); o = np.where((C[:, 3:4] < .5) | (look[:, None] == 7), col * 2.2, o); fog = np.clip((P[:, 2:3] - 5) / 22, 0, .6); o = o * (1 - fog) + air * fog * .6
+    o = np.where((E[:, 3:4] > .3) & ~isl[:, None], o * 1.35 + .01, o); o = np.where(look[:, None] == 7, col * 2.2, col * 2.1 * (1 - C[:, 3:4]) + o * C[:, 3:4]); fog = np.clip((P[:, 2:3] - 5) / 22, 0, .6); o = o * (1 - fog) + air * fog * .6
     pic = np.zeros((H * W, 3), np.float32); pic[hit] = o; pic = np.clip(pic, 0, None); pic = pic / (1 + pic * .18); pic = (np.clip(pic, 0, 1) ** (1 / 2.2) * 255).reshape(H, W, 3)
     pt = lambda x, y_, z_: (lambda e: (W / 2 + e[0] / (-e[1] * sn + e[2] * cs) * f, H / 2 - (e[1] * cs + e[2] * sn) / (-e[1] * sn + e[2] * cs) * f))(np.array([x, y_, z_]) - eye)
     if 'water' in parts:

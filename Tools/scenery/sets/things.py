@@ -115,3 +115,35 @@ def roof(k, w, d, rise, over, tile, ridge, curl=.18, look='tile'):
     for s in (-1, 1):
         P.append(k.Shape([(s * w / 2, 0, -d / 2), (s * w / 2, 0, d / 2), (s * w / 2, rise * .93, 0)], [(0, 1, 2)], [(s, 0, 0)] * 3, None, k.mix(ridge, 'c8bfae', .5), [(0, 0), (d, 0), (d / 2, rise)], 'clay'))
     return k.join(*P)
+
+def hall(k, r, w, d, lit, h=2.1, wood='7a6656', pale='a18c74', stone='98a09a', tile='69737a', paper='efe8d2'):
+    """A wooden house with a veranda one step high, paper doors and a tiled roof."""
+    R, mix, WOOD, PALEW, STONE, TILE, PAPER = r.uniform, k.mix, wood, pale, stone, tile, paper
+    P = []; A = P.append; f = .42
+    for sx in np.linspace(-w / 2 + .15, w / 2 - .15, max(3, round(w / 1.3))):
+        for sz in (-d / 2 + .12, d / 2 - .12):
+            A(k.rock(.17, STONE, r, .8, 6, 1).at(sx, .05, sz)); A(k.box(.13, f + h, .13, mix(WOOD, '4b3f38', R(0, .4)), 'wood', .015).at(sx, .05, sz))
+    n = round(w / .20)
+    for i in range(n):          # the floor, board by board, running towards us
+        A(k.box(w / n - .008, .05, d, mix(PALEW, WOOD, R(0, .8)), 'wood', .008, along=2).at(-w / 2 + (i + .5) * w / n, f - .05, 0))
+    A(k.box(w + .06, .13, .07, WOOD, 'wood', .015, along=0).at(0, f - .15, -d / 2 - .01)); A(k.box(w, h, .06, PAPER, 'clay', 0).at(0, f, d * .5 - .2)); back = -d / 2 + 1.0; m = round(w / .85)
+    for i in range(m):          # the paper doors stand a step behind the edge
+        q = w / m; u = -w / 2 + (i + .5) * q; on = lit and i % 3 != 1; A(k.box(q - .04, h - .35, .02, 'ffe2ae' if on else PAPER, 'window' if on else 'paint', 0).at(u, f + .05, back)); A(k.box(q, .34, .05, WOOD, 'wood', .008).at(u, f, back - .015))
+        for v in (-.5, 0, .5):
+            A(k.box(.035 if v else .02, h - .3, .045, '5a4a40', 'wood', .004).at(u + v * (q - .035), f, back - .02))
+        for y in np.linspace(.55, h - .35, 4):
+            A(k.box(q, .02, .04, '5a4a40', 'wood', 0).at(u, f + y, back - .02))
+    A(k.box(w + .1, .16, .14, WOOD, 'wood', .02, along=0).at(0, f + h - .1, -d / 2 + .12)); A(roof(k, w, d, d * .42, .55, TILE, '525b62', .22).at(0, f + h + .05, 0))
+    A(k.box(1.1, .20, .42, STONE, 'paint', .05, 2, jitter=.01, rng=r).at(w * .06, -.02, -d / 2 - .36))
+    return k.join(*P)
+
+
+def boulder(k, r, g, tone='98a09a'):
+    q = k.rock(g, tone, r, .75, 10, 2); q.look[:] = k.LOOK['moss']; return q
+
+
+def pine(k, s, x, y, z, g=1, big=1., tones=('2f5348', '6f9a72')):
+    """An old pine, bent to one side (g: 1 or -1), its needles in flat clouds."""
+    r = s.rng; q = [(x, y - .1, z), (x + g * .15 * big, y + .35 * big, z), (x - g * .12 * big, y + .75 * big, z - .05), (x - g * .55 * big, y + 1.0 * big, z - .1), (x - g * .95 * big, y + 1.02 * big, z - .15)]; s.add('court', k.tube(q, .10 * big, .035 * big, '66503f', 9, rough=.12, rng=r))
+    for a, b, w in ((-.95, 1.10, .30), (-.5, 1.18, .34), (-.1, 1.02, .28), (.25, .72, .24)):
+        s.add('fine', k.leaves((x + g * a * big, y + b * big, z - .08), w * big, 170, tones, r, .05 * big ** .5, .42, .06, long=2.6))

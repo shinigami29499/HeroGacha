@@ -15,24 +15,8 @@ def build(s, k):
     s.height = height; H = lambda x, z: float(height(np.float64(x), np.float64(z)))
 
     # ---------------------------------------------------------------- the halls: a veranda one step high, posts, paper doors, tiles
-    def hall(x, z, yaw, w, d, lit, h=2.1, part='back'):
-        P = []; A = P.append; f = .42
-        for sx in np.linspace(-w / 2 + .15, w / 2 - .15, max(3, round(w / 1.3))):
-            for sz in (-d / 2 + .12, d / 2 - .12):
-                A(k.rock(.17, STONE, r, .8, 6, 1).at(sx, .05, sz)); A(k.box(.13, f + h, .13, mix(WOOD, '4b3f38', R(0, .4)), 'wood', .015).at(sx, .05, sz))
-        n = round(w / .20)
-        for i in range(n):          # the floor, board by board, running towards us
-            A(k.box(w / n - .008, .05, d, mix(PALEW, WOOD, R(0, .8)), 'wood', .008, along=2).at(-w / 2 + (i + .5) * w / n, f - .05, 0))
-        A(k.box(w + .06, .13, .07, WOOD, 'wood', .015, along=0).at(0, f - .15, -d / 2 - .01)); A(k.box(w, h, .06, PAPER, 'clay', 0).at(0, f, d * .5 - .2)); back = -d / 2 + 1.0; m = round(w / .85)
-        for i in range(m):          # the paper doors stand a step behind the edge
-            q = w / m; u = -w / 2 + (i + .5) * q; on = lit and i % 3 != 1; A(k.box(q - .04, h - .35, .02, 'ffe2ae' if on else PAPER, 'window' if on else 'paint', 0).at(u, f + .05, back)); A(k.box(q, .34, .05, WOOD, 'wood', .008).at(u, f, back - .015))
-            for v in (-.5, 0, .5):
-                A(k.box(.035 if v else .02, h - .3, .045, '5a4a40', 'wood', .004).at(u + v * (q - .035), f, back - .02))
-            for y in np.linspace(.55, h - .35, 4):
-                A(k.box(q, .02, .04, '5a4a40', 'wood', 0).at(u, f + y, back - .02))
-        A(k.box(w + .1, .16, .14, WOOD, 'wood', .02, along=0).at(0, f + h - .1, -d / 2 + .12)); A(t.roof(k, w, d, d * .42, .55, TILE, '525b62', .22).at(0, f + h + .05, 0))
-        A(k.box(1.1, .20, .42, STONE, 'paint', .05, 2, jitter=.01, rng=r).at(w * .06, -.02, -d / 2 - .36))
-        s.add(part, k.join(*P).at(x, H(x, z), z, yaw))
+    def hall(x, z, yaw, w, d, lit):
+        s.add('back', t.hall(k, r, w, d, lit).at(x, H(x, z), z, yaw))
     hall(-4.1, 6.55, 4, 5.4, 2.9, True); hall(4.9, 7.0, -5, 5.0, 3.0, False); hall(-10.9, 7.4, 13, 4.6, 2.8, False); hall(11.2, 7.8, -14, 4.6, 2.8, True); hall(.6, 12.6, 0, 5.4, 3, False); hall(-7.5, 13.4, 8, 5, 3, True); hall(8.2, 13.8, -8, 5, 3, False)
     s.lamp(-4.6, 1.2, 5.0, .55); s.lamp(10.4, 1.3, 6.0, .5)
 
@@ -48,7 +32,7 @@ def build(s, k):
         for y in np.arange(h * .48, h * .82, .032):
             P.append(k.lathe([(.112, y), (.130, y + .008), (.130, y + .022), (.112, y + .031)], mix('c9b083', 'a58a60', R(0, 1)), 12, 'straw'))
         for y, a in ((h * .40, 30), (h * .66, -20), (h * .9, 10)):
-            P.append(k.box(.30, .05, .05, '5b4a40', 'wood', .01).at(math.sin(math.radians(a)) * .02, y, -.115, a, 0, R(-12, 12)) if False else k.box(.12, .012, .01, '463a34', 'paint', 0).at(math.sin(math.radians(a)) * .113, y, -math.cos(math.radians(a)) * .113, -a, 0, R(-25, 25)))
+            P.append(k.box(.12, .012, .01, '463a34', 'paint', 0).at(math.sin(math.radians(a)) * .113, y, -math.cos(math.radians(a)) * .113, -a, 0, R(-25, 25)))
         s.add('court', k.join(*P).at(x, 0, z, R(0, 30), 0, lean), k.lathe([(.30, -.02), (.24, .02), (.12, .035)], '8f846c', 14, 'paint').at(x, 0, z))
     for x, z, h, l in ((2.0, 4.15, 1.15, 2), (2.85, 4.45, 1.35, -2), (3.75, 4.10, 1.0, 3), (-7.0, 4.2, 1.2, -3), (-7.8, 4.5, 1.05, 2), (8.0, 4.4, 1.3, 2)):
         post(h, x, z, l)
@@ -91,11 +75,9 @@ def build(s, k):
 
     # ---------------------------------------------------------------- mossy boulders, a bent pine, ferns, fallen leaves
     for x, z, g in ((-6.45, 4.75, .42), (-6.95, 5.1, .30), (7.0, 4.9, .40), (1.75, 5.35, .34), (-9.7, 4.6, .5), (9.7, 4.7, .46), (12.4, 4.6, .5), (-12.4, 4.5, .42)):
-        s.add('court', k.rock(g, STONE, r, .75, 10, 2).at(x, H(x, z) + g * .1, z, R(0, 360))); s.parts['court'][-1].look[:] = k.LOOK['moss']
+        s.add('court', t.boulder(k, r, g, STONE).at(x, H(x, z) + g * .1, z, R(0, 360)))
     for x, z, g in ((9.0, 4.55, 1), (-9.05, 4.5, -1)):
-        q = [(x, -.1, z), (x + g * .15, .35, z), (x - g * .12, .75, z - .05), (x - g * .55, 1.0, z - .1), (x - g * .95, 1.02, z - .15)]; s.add('court', k.tube(q, .10, .035, '66503f', 9, rough=.12, rng=r))
-        for a, b, w in ((-.95, 1.10, .30), (-.5, 1.18, .34), (-.1, 1.02, .28), (.25, .72, .24)):
-            s.add('fine', k.leaves((x + g * a, b, z - .08), w, 170, ('2f5348', '6f9a72'), r, .05, .42, .06, long=2.6))
+        t.pine(k, s, x, 0, z, g)
     for x, z in s.spread(120, (-12, 12), (4.0, 5.5), .16, lambda x, z: min(abs(x - a) for a in (-3.8, 4.7, -1.0, 2, 2.85)) > .4 or z > 4.8):
         s.add('fine', k.blades(r.randint(5, 9), .09, R(.10, .24), (LEAF, FRESH), r, .02).at(x, H(x, z), z))
     for x, z in s.spread(80, (-10, 10), (-6, -3.25), .2):

@@ -1,6 +1,7 @@
 #!/bin/bash
 # turn.sh <folder for the results> <step>... : one unattended, silent Unity turn in this worktree. Steps: "places" (SceneryCheck), "demo:<place>" (the demo fight there), "perf:<place>:<words>".
 # Through heavy.py: python -I .claude/scripts/heavy.py "environment 152: Unity" -- bash Tools/scenery/turn.sh <folder> places demo:lin-village
+# The build is needed every time: the scene in Git has no court in it.
 # Commit first: the build of the scene changes files, and at the end what it changed in Assets and ProjectSettings is put back.
 H=$(cd "$(dirname "$0")/../.." && pwd); HW=$(cygpath -m "$H"); T=$H/Logs/turn; W=$1; shift; cd "$H" || exit 1; mkdir -p "$T" "$W"; L=$W/run.txt; echo "start $(date +%T)" > "$L"
 [ -z "$(git status --porcelain -uno -- Assets ProjectSettings Packages)" ] || { echo "NOT STARTED: commit Assets first" | tee -a "$L"; exit 1; }

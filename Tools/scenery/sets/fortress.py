@@ -47,7 +47,7 @@ def build(s, k):
             if kind:
                 P.append(k.join(k.tube([(0, 0, 0), (0, 1.75, 0)], .016, .014, '7d5a42', 6), k.lathe([(.026, 1.70), (.03, 1.76), (.045, 1.80), (.0, 2.05)], STEEL, 4, 'metal', smooth=False), k.lathe([(.05, 1.60), (.06, 1.68), (.02, 1.72)], CRIMSON, 7, 'cloth')).at(x, .06, -.16, 0, 9, a))
             else:
-                blade = k.box(.055, .78, .014, STEEL, 'metal', .004, top=.75).at(0, .26, 0); P.append(k.join(blade, k.box(.20, .035, .045, BRONZE, 'metal', .01).at(0, .235, 0), k.tube([(0, .04, 0), (0, .24, 0)], .018, .018, '4a2a26', 6, 'cloth'), k.lathe([(0, 0), (.028, .02), (0, .05)], BRONZE, 7, 'metal')).at(x, .30, -.10, 0, 9, 180 + a if False else a))
+                blade = k.box(.055, .78, .014, STEEL, 'metal', .004, top=.75).at(0, .26, 0); P.append(k.join(blade, k.box(.20, .035, .045, BRONZE, 'metal', .01).at(0, .235, 0), k.tube([(0, .04, 0), (0, .24, 0)], .018, .018, '4a2a26', 6, 'cloth'), k.lathe([(0, 0), (.028, .02), (0, .05)], BRONZE, 7, 'metal')).at(x, .30, -.10, 0, 9, a))
         return k.join(*P)
     s.add('court', rack(True).at(-5.75, 0, 4.25, 6), rack(False).at(4.15, 0, 4.2, -5), rack(True).at(11.0, 0, 4.3, -9), rack(False).at(-10.7, 0, 4.25, 8))
 

@@ -247,10 +247,10 @@ def flame(x, y, z, wide, high, own):
 
 
 def fine_split(shape, longest):
-    """Cuts long triangles until no side is longer than so many metres, so that baked shade has places to live in."""
+    """Cuts long triangles until no side is longer than so many metres, so that baked shade has places to live in. Far behind and far below the court they may be five times as long."""
     s = shape.copy()
     for _ in range(7):
-        a, b, c = s.p[s.t[:, 0]], s.p[s.t[:, 1]], s.p[s.t[:, 2]]; l = np.stack([np.linalg.norm(b - a, axis=1), np.linalg.norm(c - b, axis=1), np.linalg.norm(a - c, axis=1)], 1); far = l.max(1) > longest
+        a, b, c = s.p[s.t[:, 0]], s.p[s.t[:, 1]], s.p[s.t[:, 2]]; l = np.stack([np.linalg.norm(b - a, axis=1), np.linalg.norm(c - b, axis=1), np.linalg.norm(a - c, axis=1)], 1); mid = (a + b + c) / 3; far = l.max(1) > longest * np.where((mid[:, 2] > 12) | (mid[:, 1] < -5.5), 5, 1)
         if not far.any():
             break
         k = l.argmax(1); r = np.arange(len(s.t)); i, j, o = s.t[r, k], s.t[r, (k + 1) % 3], s.t[r, (k + 2) % 3]; i, j, o = i[far], j[far], o[far]; new = len(s.p) + np.arange(len(i))
