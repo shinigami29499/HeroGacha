@@ -255,13 +255,3 @@ The coordinator does this as soon as a release is out, without asking (owner, 30
 The Interface team lead has the whole interface (owner, 27 December 2026: "pass the ui design and creating job to 1 session"): menus, hero pages, team positions, the blocks in the fight. Designs are shown to the owner as drawings before anything is built. The look must be our own, clearly different from Chaos Zero Nightmare and other games (owner: "so we don't get copy right issued").
 
 **No chevron arrows anywhere in the game, ever** (owner, 28 December 2026: "And no chevron plz. Like never"). This covers list arrows, "more below" plates, open and closed marks, "go there" marks on rows and cards, the back button and stacked up or down signs. A list that goes on shows it with a row that is half cut. A word that can be tapped is underlined. A back button shows an arrow with a shaft.
-
-## Step log, so the account can be swapped at any moment (owner, 31 December)
-
-Owner: "exhaust account weekly credit. add log on each step just like waiting to wrapup at 98% so we can smoothly swap account".
-
-- Every lead keeps `Teams/log/<lead name>.md` on its own branch. After each step it adds three short lines (done, next, how to go on: files, commands, commit) and commits and pushes the log with the work, `WIP` commits included. Unpushed work does not exist.
-- The main session lists each running lead and its branch in `STATE.md`, "Running now".
-- Credit is used up: nobody holds back. At 98% of the week a lead writes its last entry, pushes and stops.
-- The next chat ("continue") reads `STATE.md`, then each listed log, and goes on from the "next" lines.
-
