@@ -25,6 +25,6 @@ public partial class Hero
     {
         if (job != Job.Guard) return LielleMoves.For(s).At(Right);
         if (Frame.Blade != null) Frame.Blade.Struck = Time.frameCount;
-        return LielleMoves.For(s).At(Right);
+        return ReinhartMoves.For(s).At(Right);
     }
 }

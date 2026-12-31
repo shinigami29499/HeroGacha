@@ -54,4 +54,36 @@ public static class ReinhartMoves
         sword = P(.26f + .03f * step, -.30f, .34f * side); swordElbow = P(.3f, -1, .6f * side); shield = P(.40f - .03f * step, -.34f, -.24f * side); shieldElbow = P(-.3f, -.8f, -.8f * side);
         p.staff = P(-.70f, .70f + .03f * step, .14f * side).normalized; p.aim = 1; p.open = 0; return p;
     }
+
+    // ---------------------------------------------------------------- blows: the greatsword swings wide while the shield stays before him. Times and reach are those of the strikes (Hero.Sword1, Sword2).
+
+    /// <summary>One key pose of a blow, for either side. sword: its hand, its z towards the side of the sword arm; point: where the blade goes, z the same way; in: how far he is stepped in, 0 to 1; wound: how far the sword shoulder is drawn back, 1, or thrown forward, -1.</summary>
+    static Pose K(bool right, float wound, float in_, Vector3 sword, Vector3 elbow, Vector3 point, float chest = 8)
+    {
+        float side = right ? 1 : -1; Vector3 S(Vector3 v) => new(v.x, v.y, v.z * side);
+        // Facing right the sword shoulder is the rear one: drawn back means a larger turn; facing left it leads, so the other way round.
+        float twist = right ? 26 + 34 * wound : -4 - 36 * wound;
+        var hip = H(Mathf.Lerp(-.10f, .16f, in_), Mathf.Lerp(.80f, .74f, in_)); float front = Mathf.Lerp(.36f, .56f, in_), back = Mathf.Lerp(-.40f, -.46f, in_), heel = Mathf.Lerp(12, 30, in_);
+        var shield = right ? P(.62f, -.20f, -.10f) : P(.58f, -.02f, .10f); var bent = P(.1f, -.7f, -.8f * side);
+        return right ? E(hip, 5, twist, chest, twist, S(sword), S(elbow), S(point), shield, bent, front, back, heel) : W(hip, 5, twist * .7f, chest, twist, S(sword), S(elbow), S(point), shield, bent, front, back, heel);
+    }
+    static LielleMoves.Hit Both(float swing, System.Func<bool, Blow> of) { var w = of(false); var e = of(true); w.swing = e.swing = swing; return new(w, e); }
+
+    static readonly LielleMoves.Hit
+        /// <summary>Overhead chop: the blade up behind his head, down through the enemy.</summary>
+        Chop = Both(160, r => new() { coil = K(r, .8f, 0, P(-.10f, .66f, .30f), P(.2f, .2f, 1), P(-.80f, .60f, .10f), -8),
+                                      way = K(r, .2f, .5f, P(.46f, .52f, .22f), P(0, -.4f, 1), P(.25f, .96f, .06f), 2),
+                                      hit = K(r, -.5f, 1, P(.80f, -.30f, .08f), P(0, -1, .5f), P(.90f, -.43f, 0), 26) }),
+        /// <summary>The wide sweep: drawn far back on the side of the sword, flat round through everything in front.</summary>
+        Sweep = Both(90, r => new() { coil = K(r, 1, 0, P(-.40f, .02f, .48f), P(-1, -.4f, .5f), P(-.86f, .10f, .50f), -2),
+                                      way = K(r, .2f, .6f, P(.24f, -.08f, .70f), P(0, -1, .4f), P(.36f, .04f, .93f), 8),
+                                      hit = K(r, -.8f, 1, P(.80f, -.06f, -.10f), P(0, -1, .2f), P(.70f, .06f, -.71f), 14) }),
+        /// <summary>The rising cut: from low behind him up past the shield.</summary>
+        Rise = Both(48, r => new() { coil = K(r, .8f, 0, P(-.28f, -.62f, .40f), P(-1, 0, .6f), P(-.76f, -.44f, .48f), 16),
+                                     way = K(r, .2f, .5f, P(.32f, -.56f, .46f), P(-.3f, -.7f, .8f), P(.72f, -.40f, .56f), 14),
+                                     hit = K(r, -.6f, 1, P(.72f, .34f, .02f), P(0, -1, .4f), P(.56f, .83f, -.06f), -4) }),
+        /// <summary>The thrust past the shield: the hilt drawn to his hip, then the whole body behind the point.</summary>
+        Pierce = Both(0, r => new() { coil = K(r, 1, 0, P(-.18f, -.26f, .34f), P(-1, -.2f, .5f), P(1, .06f, -.04f), 4),
+                                      hit = K(r, -.7f, 1, P(.94f, -.06f, .06f), P(-.1f, -1, .4f), P(1, .02f, -.04f), 20) });
+    public static LielleMoves.Hit For(in Fighter.Strike s) => s.great || s.single || s.name == "hit9" ? Chop : s.name == "hit1" ? Pierce : s.name == "hit3" ? Rise : Sweep;
 }
