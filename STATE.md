@@ -6,6 +6,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 - Tansy takes longer steps; `8dcae541`. Not checked: a phone, the Windows self-update.
 - **Lin's braid** (owner, 31 December: "swing too much need better physic to feel more natural"): `claude/lin-braid` `164fa344`, simulator only; the Motion lead films it in Unity and hands it over.
+- **Ready for 1.43:** Fight `ba2f5d16` (mini boss chapters, two checks mended; simulator only). Waits for Lin's braid, then one release.
 - Weekly limit at 88% (resets Sunday 17:00). Every session stops at 98%: commit, push, write what is left.
 
 ## 1.41 is out (31 December, build 47)
