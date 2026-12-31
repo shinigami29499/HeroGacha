@@ -453,7 +453,7 @@ public class Autopilot : MonoBehaviour
         log.WriteLine($"columns after a new start: {kept} {Say(kept == "2 2 1 2 3")}, changed while nobody fights: {reset} {Say(reset == "1 1 2 3 3")}");
 
         // The start of a round: everybody stands where the rule says.
-        Weather.Set(0); Arena.Jump(3); Hero.Plain = true; float wait = Time.time; while (!Arena.Fighting && Time.time - wait < 6) yield return null; Hero.Plain = false; if (!Arena.Fighting) log.WriteLine("columns: WRONG, the round does not begin");          // the mage's dark star would draw them away from their places
+        Weather.Set(0); Arena.Jump(3); float wait = Time.time; while (!Arena.Fighting && Time.time - wait < 6) { foreach (var h in Hero.Team) if (h.job == Job.Mage) h.Wait = 1; yield return null; } if (!Arena.Fighting) log.WriteLine("columns: WRONG, the round does not begin");          // the mage's dark star would draw them away from their places
         float began = Time.time, worst = 0; bool right = true, sides = true; int seen = 0, all = 0; var text = ""; var cam = Camera.main;
         foreach (var f in Fighter.All)
         {
