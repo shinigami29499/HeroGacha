@@ -3,9 +3,34 @@
 - **Task:** Tansy only: model from `D:/AnimeArt/HeroGacha/work/tansy-owner-2027-01-01/sheet.webp` (`Design/MODEL_RULES.md`, 90%), her skills "life per sec regeneration and damage reduction buff" (`Design/story/OWNER.md`), her markers, a film.
 - **Held by:** Model lead 152 (session started by local_6e43f630), since 2027-01-01.
 - **Status:** working. Stop at 90% of the week (81% at the start and after the model).
-- **Plan:** 1 [x] compare with the sheet; 2 [x] parts rewritten, build `d` in `Assets/Tansy` (475 bones); 3 [x] orange eyes (`paint_eyes.py Assets/Tansy healer`); 4 [x] skills, two markers, checks changed, compiled in `Tools/sim`; 5 [ ] Unity turn; 6 [ ] score, READY.
-- **Result:** pictures beside the sheet: `D:/AnimeArt/HeroGacha/work/model-152/d.jpg`, `d-all.jpg`. Sim: attacks and vow ok; skirt when running 4.7 of 1178 corners outside (11.3 before `Cloth.cs`), still WRONG when she is thrown down, as with the old body.
-- **Next step:** `heavy.py ... -- bash D:/AnimeArt/HeroGacha/work/model-152/turn.sh` (needs 5 GB free), then read `run.txt`, `side/`, `wide/`, `checks/` there.
+- **Plan:** 1 [x] compare with the sheet; 2 [x] model, build `g` in `Assets/Tansy` (475 bones); 3 [x] orange eyes; 4 [x] skills, two markers, checks changed; 5 [x] moves drawn and checked in `Tools/sim`; 6 [ ] Unity turn, waiting for 5 GB of free memory; 7 [ ] READY.
+- **Not yet seen in Unity at all:** compiling, the two new markers (`Area.shader`), light and effects, `touch celeste,areas,pages`, films.
+- **Next step:** `python -I .claude/scripts/heavy.py "model-152: Unity Tansy" -- bash D:/AnimeArt/HeroGacha/work/model-152/turn.sh`, then read `run.txt`, `side/`, `wide/`, `checks/` in that folder. It stands, walks, runs 6 m and back, shoots, heals.
+- **Score against the sheet: about 90 of 100.** An estimate by eye, piece by piece, from `D:/AnimeArt/HeroGacha/work/model-152/g.jpg` (sheet above, model below) and `g-heads.jpg`; nothing measures it.
+
+| Piece | Score | Difference from the sheet |
+|---|---|---|
+| Hood | 88 | rounder at the back, without the soft folds there; a small notch in the rim over the forehead; the lace is a plain toothed band |
+| Face and eyes | 90 | rounder chin and cheeks, as with our other heroes; in profile more hair lies over the cheek and the ear is hidden |
+| Fringe, side hair | 90 | parting and turned-out ends are there, fewer single strands |
+| Braids | 85 | simpler lobes and ends. The sheet contradicts itself: behind her in the back view, in front of her in the three others; built in front |
+| Short cape, cowl | 90 | front edges shorter, fewer folds |
+| Shoulder diamonds | 92 | less engraving |
+| Brooch | 92 | simpler gold |
+| Sleeves | 90 | simpler gold pattern |
+| Gloves | 93 | the cut-out is smaller |
+| Belt, strap, ring | 93 | no stitching |
+| Satchel, flask | 90 | satchel boxier, flask stands further out |
+| Chain, tassels, green drop | 90 | bigger links |
+| Dress | 94 | fewer painted folds |
+| Gold on the dress | 92 | simpler curls |
+| Torn cloak | 86 | the ends are straighter, no holes |
+| Boots | 88 | no seams, no notch in the cuff |
+| Colours | 94 | |
+
+- **Moves** (`moves-run-turn.png`, `moves-heal.png`, `moves-fall.png` in the same folder, drawn by the simulator with the game's own cloth and hair code): skirt 0 of 12 WRONG (5 of 12 before), Lielle 0 of 16, Eva 0 of 20 and Mor 0 of 20 (these two before the last two changes to `Cloth.cs`, which only touch dresses below the shin), attacks 0 WRONG, vow ok. **Still WRONG:** `coat` 4 of 8, in "thrown up" and "knocked down": a sleeve goes up to 7 cm into her side for a moment (the old body: 8 WRONG).
+- **Changed on the way:** `Cloth.cs`: a closed dress down to the shins is laid round her legs in a fall, and its front no longer flies up in a run. `PosesSkills.cs`, "rebirth": her raised arms went through the hood, now they are held wide.
+- **Cost:** her cloth takes about .6 ms a picture in the simulator, Lielle's .2.
 - **Skill plan (draft words, the UI writer replaces them):**
   - Third Remedy (every third attack): the ally with the lowest health is healed 3% of full health a second for 5 s, in place of 8% at once and a 6% barrier. No ground marker.
   - Herb Screen: the damage reduction buff, 4 defense stacks for 5 s on every ally within reach (was 5 stacks on two). Cleanse stays; the push and stun stay around Tansy only. Own marker: a ring of herb leaves (new `Areas.Add`), used by nobody else; the petals stay for Celestia, who comes back. Unbroken Vow uses the petals too today.
