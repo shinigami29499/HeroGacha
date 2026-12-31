@@ -1,0 +1,13 @@
+# Release 1.48 step log
+
+Worktree `.claude/worktrees/release-lead-144`, branch `claude/release-147b`, pushed as `claude/release-148`.
+
+## 1. Joined (weekly 94%)
+- Done: main + `e2f48ee0`, `202c6325`, `3a6b58eb`. Lin's and Lielle's story faces cut again from their new cards (`Tools/face_cut.py`, commit `44f7c596`).
+- Next: compile, old saves, batch Unity.
+- How: `bash Tools/compile.sh`; `bash Tools/sim/run.sh progress`.
+
+## 2. Compile and old saves pass; batch Unity running (weekly 95%)
+- Done: both compile, `progress and fights: all ok`.
+- Next: read `D:/AnimeArt/HeroGacha/work/release-148/run.txt` (Lielle films, demo fight, `touch buttons and menus`), then publish with `release-148/ship.py`, push `HEAD:main`, update `STATE.md` and `Teams/release.md`.
+- How: rerun checks with `python -I .claude/scripts/heavy.py "release 1.48" -- bash D:/AnimeArt/HeroGacha/work/release-148/turn.sh`. `ship.py` is `release-147/ship.py` with new patch lines.
