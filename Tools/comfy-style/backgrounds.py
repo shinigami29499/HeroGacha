@@ -3,8 +3,10 @@
 Run with ComfyUI's own Python (it has Pillow and numpy), from the project folder:
     python backgrounds.py save                      puts the four workflows into ComfyUI's list (folder "Backgrounds")
     python backgrounds.py draw story "subject" [--seed 7] [--name gold] [--out folder]
+    python backgrounds.py draw picture "subject" --from place.png [--far 0.55]   a new picture from a given one
+    python backgrounds.py place ford,kiln story,ground   the story's places (Design/backgrounds/places.json), same words and seed every time
     python backgrounds.py preview ground.png out.jpg   the ground as the battle camera sees it
-kinds: story, theme, menu, ground. "draw" is heavy work: run it through .claude/scripts/heavy.py.
+kinds: story, theme, menu, ground, picture. "draw" is heavy work: run it through .claude/scripts/heavy.py.
 """
 import io, json, os, sys, time, urllib.parse, urllib.request, uuid
 import numpy as np
@@ -16,6 +18,8 @@ HOST = os.environ.get('COMFY', 'http://127.0.0.1:8188')
 MODEL = 'waiIllustrious-v17.safetensors'
 GUIDE = 'ground_layout.png'
 OUT = 'D:/AnimeArt/HeroGacha/work/backgrounds-2027-01-01'
+PLACES = os.path.join(HERE, '..', '..', 'Design', 'backgrounds', 'places.json')
+REFERENCE = 'place_reference.png'
 
 # The style, the same words for every kind (Design/BACKGROUNDS.md). Only the subject changes.
 STYLE = ('no humans, anime background art, painterly, soft gradient shading, delicate thin lineart, soft diffuse warm light, '
@@ -40,11 +44,14 @@ KINDS = {
                          'no horizon, no sky, open clear middle, low details in the middle, muted midtones',
                    subject='old temple courtyard, large irregular flagstones of pale stone, moss in the joints, a few fallen petals, grass and small flowers at the far and near edges'),
 }
+FROM = dict(title='5 From a picture', words='scenery, ' + STYLE, subject='the same place at night, moonlight, lanterns lit')
 SEAM = 192          # ground only: pixels of the first pass that are blended over the left edge, so left meets right
 GROUND_DENOISE = .72
 
 
-def graph(kind, seed=7, subject=None, prefix=None):
+def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55):
+    if kind == 'picture':
+        return from_picture(seed, subject, prefix, guide if guide != GUIDE else REFERENCE, far)
     k = KINDS[kind]; w, h = k['first']; ground = kind == 'ground'
     g = {}
     def node(i, cls, title, **inputs):
@@ -55,7 +62,7 @@ def graph(kind, seed=7, subject=None, prefix=None):
     node(4, 'CLIPTextEncode', 'Prompt', text=['3', 0], clip=['1', 1])
     node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view' if ground else ''), clip=['1', 1])
     if ground:
-        node(6, 'LoadImage', 'Layout from above (leave)', image=GUIDE)
+        node(6, 'LoadImage', 'Layout from above (leave)', image=guide)
         node(7, 'VAEEncode', 'Layout', pixels=['6', 0], vae=['1', 2])
     else:
         node(7, 'EmptyLatentImage', 'Size (leave)', width=w, height=h, batch_size=1)
@@ -80,6 +87,30 @@ def graph(kind, seed=7, subject=None, prefix=None):
     return g
 
 
+def from_picture(seed, subject, prefix, picture, far):
+    """A new picture from a given one: how far it may leave it, and how much of its colours it keeps. The sizes follow the given picture."""
+    g = {}
+    def node(i, cls, title, **inputs):
+        g[str(i)] = {'class_type': cls, '_meta': {'title': title}, 'inputs': inputs}
+    node(1, 'CheckpointLoaderSimple', 'Model', ckpt_name=MODEL)
+    node(2, 'PrimitiveStringMultiline', 'SUBJECT: change only this', value=subject or FROM['subject'])
+    node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=FROM['words'], delimiter=', ')
+    node(4, 'CLIPTextEncode', 'Prompt', text=['3', 0], clip=['1', 1])
+    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID, clip=['1', 1])
+    node(6, 'LoadImage', 'PICTURE: the place to keep', image=picture)
+    node(19, 'ImageScaleToTotalPixels', 'Working size (leave)', image=['6', 0], upscale_method='lanczos', megapixels=1.0, resolution_steps=64)
+    node(7, 'VAEEncode', 'Picture in', pixels=['19', 0], vae=['1', 2])
+    node(8, 'KSampler', 'Draw. HOW FAR = denoise: 0.35 same picture, 0.55 new light, 0.75 new view', model=['1', 0], positive=['4', 0], negative=['5', 0],
+         latent_image=['7', 0], seed=seed, steps=30, cfg=5.0, sampler_name='euler_ancestral', scheduler='normal', denoise=far)
+    node(9, 'LatentUpscaleBy', 'Larger', samples=['8', 0], upscale_method='bislerp', scale_by=1.5)
+    node(10, 'KSampler', 'Detail pass', model=['1', 0], positive=['4', 0], negative=['5', 0], latent_image=['9', 0],
+         seed=seed, steps=18, cfg=4.5, sampler_name='euler_ancestral', scheduler='normal', denoise=.3)
+    node(11, 'VAEDecodeTiled', 'Picture', samples=['10', 0], vae=['1', 2], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
+    node(12, 'MatchColour', 'KEEP COLOURS: 0 new colours, 1 those of the picture', image=['11', 0], reference=['6', 0], strength=.3)
+    node(18, 'SaveImage', 'Saved', images=['12', 0], filename_prefix=prefix or 'backgrounds/picture')
+    return g
+
+
 def get(path):
     with urllib.request.urlopen(HOST + path, timeout=60) as r:
         return r.read()
@@ -90,18 +121,19 @@ def post(path, data, kind='application/json'):
         return r.read()
 
 
-def layout():
+def layout(lane='#a89c8e', rim='#686a5c', paved=True):
     """The plan of the battle ground, flat from above: a paved lane in the middle, soft ground at the far and near edges.
     Neutral colours, so that the subject chooses them. The drawing keeps the view from above because of this picture."""
     w, h = KINDS['ground']['first']; r = np.random.default_rng(3)
     y = np.linspace(0, 1, h)[:, None] * np.ones((1, w))
     edge = np.clip((np.abs(y - .53) - .27) / .12, 0, 1)[..., None]
-    a = np.array([168, 156, 142]) * (1 - edge) + np.array([104, 106, 92]) * edge
+    tint = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)])
+    a = tint(lane) * (1 - edge) + tint(rim) * edge
     im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im)
     # irregular flagstones, not rows: rows read as a brick wall
     pts = np.array([(x + r.uniform(-52, 52), y_ + r.uniform(-42, 42)) for j, y_ in enumerate(range(int(h * .22), int(h * .86), 108))
                     for x in range(-160 + (j % 2) * 80, w + 240, 165)])
-    for px, py in pts:
+    for px, py in pts if paved else []:
         if (py < h * .32 or py > h * .72) and r.random() < .45:
             continue
         cell = [(px - 240, py - 240), (px + 240, py - 240), (px + 240, py + 240), (px - 240, py + 240)]
@@ -121,19 +153,22 @@ def layout():
             if len(cell) < 3:
                 break
         if len(cell) >= 3:
-            t = int(r.uniform(150, 190))
-            d.polygon(cell, fill=(t, t - 10, t - 22), outline=(96, 88, 80), width=3)
-    for _ in range(1400):
+            shade = r.uniform(.9, 1.13)
+            d.polygon(cell, fill=tuple(int(min(255, c * shade)) for c in tint(lane)), outline=tuple(int(c * .55) for c in tint(lane)), width=3)
+    for n in range(1400 if paved else 2400):
         x, far = r.uniform(0, w), r.random() < .5
-        yy = r.uniform(0, h * .22) if far else r.uniform(h * .84, h); s = r.uniform(6, 22); t = int(r.uniform(70, 130))
-        d.ellipse([x - s, yy - s * .7, x + s, yy + s * .7], fill=(t, t + 6, t - 14))
+        yy = r.uniform(0, h * .22) if far else r.uniform(h * .84, h); s = r.uniform(6, 22); base = rim
+        if not paved and n >= 1400:          # loose dabs over the lane, so that it is earth and not a flat band
+            yy, s, base = r.uniform(h * .28, h * .76), r.uniform(5, 16), lane
+        shade = r.uniform(.78, 1.2) if base == rim else r.uniform(.9, 1.1)
+        d.ellipse([x - s, yy - s * .7, x + s, yy + s * .7], fill=tuple(int(min(255, c * shade)) for c in tint(base)))
     return im.filter(ImageFilter.GaussianBlur(1.2))
 
 
-def upload_layout():
-    buf = io.BytesIO(); layout().save(buf, 'PNG')
+def upload(picture=None, name=GUIDE):
+    buf = io.BytesIO(); (picture or layout()).save(buf, 'PNG')
     mark = uuid.uuid4().hex
-    body = (f'--{mark}\r\nContent-Disposition: form-data; name="image"; filename="{GUIDE}"\r\nContent-Type: image/png\r\n\r\n').encode() + buf.getvalue() \
+    body = (f'--{mark}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\nContent-Type: image/png\r\n\r\n').encode() + buf.getvalue() \
         + f'\r\n--{mark}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n--{mark}--\r\n'.encode()
     post('/upload/image', body, 'multipart/form-data; boundary=' + mark)
 
@@ -141,9 +176,10 @@ def upload_layout():
 def screen(kind, info):
     """The same graph in the form the ComfyUI page opens (its own workflow file)."""
     api = graph(kind)
+    title = FROM['title'] if kind == 'picture' else KINDS[kind]['title']
     places = {'1': (0, 0), '2': (0, 160), '3': (460, 160), '4': (900, 0), '5': (900, 260), '6': (460, 480), '7': (900, 520), '8': (1340, 0),
               '9': (1340, 320), '10': (1700, 0), '11': (1700, 320), '12': (2080, 0), '13': (2080, 140), '14': (2080, 280), '15': (2080, 420),
-              '16': (2080, 560), '17': (2460, 0), '18': (2460, 170)}
+              '16': (2080, 560), '17': (2460, 0), '18': (2460, 170), '19': (460, 800)}
     sizes = {'2': (420, 230), '3': (400, 260), '4': (380, 200), '5': (380, 200), '6': (380, 300), '8': (320, 270), '10': (320, 270), '18': (900, 700)}
     nodes, links = [], []
     for i, n in api.items():
@@ -173,20 +209,22 @@ def screen(kind, info):
                     by[source]['outputs'][slot]['links'].append(entry['link'])
                     links.append([entry['link'], source, slot, int(i), len(me['inputs']), by[source]['outputs'][slot]['type']])
                 me['inputs'].append(entry)
-    note = ('## ' + KINDS[kind]['title'] + '\nWrite what to draw in **SUBJECT** and press Run. Leave the other boxes.\n'
+    size = 'about twice the pixels of the given picture' if kind == 'picture' else '%d x %d' % KINDS[kind]['size']
+    note = ('## ' + title + '\nWrite what to draw in **SUBJECT** and press Run. Leave the other boxes.\n'
             'Each run makes a new picture (the seed is random; set "control after generate" to fixed to keep one).\n'
-            'Result: ' + '%d x %d' % KINDS[kind]['size'] + ', in `D:/AnimeArt/comfy-style/out/backgrounds`.\nStyle rule: Design/BACKGROUNDS.md in the project.')
-    nodes.append({'id': 19, 'type': 'MarkdownNote', 'title': 'How to use', 'pos': [0, 450], 'size': [420, 240], 'flags': {}, 'order': len(nodes),
+            'Result: ' + size + ', in `D:/AnimeArt/comfy-style/out/backgrounds`.\nStyle rule: Design/BACKGROUNDS.md in the project.')
+    nodes.append({'id': 30, 'type': 'MarkdownNote', 'title': 'How to use', 'pos': [0, 450], 'size': [420, 240], 'flags': {}, 'order': len(nodes),
                   'mode': 0, 'properties': {}, 'inputs': [], 'outputs': [], 'widgets_values': [note], 'color': '#432', 'bgcolor': '#653'})
-    return {'id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'herogacha-backgrounds-' + kind)), 'revision': 0, 'last_node_id': 19, 'last_link_id': len(links),
+    return {'id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'herogacha-backgrounds-' + kind)), 'revision': 0, 'last_node_id': 30, 'last_link_id': len(links),
             'nodes': nodes, 'links': links, 'groups': [], 'config': {}, 'extra': {}, 'version': 0.4}
 
 
 def save():
     info = json.loads(get('/object_info'))
-    upload_layout()
+    upload()
+    upload(Image.new('RGB', (1536, 704), (90, 100, 130)), REFERENCE)
     folder = os.path.join(HERE, 'workflows', 'Backgrounds'); os.makedirs(folder, exist_ok=True)
-    for kind, k in KINDS.items():
+    for kind, k in [*KINDS.items(), ('picture', FROM)]:
         text = json.dumps(screen(kind, info), indent=1)
         with open(os.path.join(folder, k['title'] + '.json'), 'w', encoding='utf-8', newline='\n') as f:
             f.write(text)
@@ -195,16 +233,31 @@ def save():
         print('saved: Backgrounds/' + k['title'])
 
 
-def draw(kind, subject, seed, name, out):
-    if kind == 'ground':
-        upload_layout()
-    g = graph(kind, seed, subject, 'backgrounds/' + (name or kind))
+def busy():
+    q = json.loads(get('/queue'))
+    return [x[1] for x in q['queue_running'] + q['queue_pending']]
+
+
+def draw(kind, subject, seed, name, out, guide=GUIDE, far=.55):
+    if kind == 'ground' and guide == GUIDE:
+        upload()
+    g = graph(kind, seed, subject, 'backgrounds/' + (name or kind), guide, far)
+    start = time.time()
+    while busy():          # somebody else is drawing (the owner's cards go first)
+        if time.time() - start > 3600:
+            sys.exit('ComfyUI was busy for an hour, nothing added')
+        time.sleep(10)
     pid = json.loads(post('/prompt', json.dumps({'prompt': g}).encode()))['prompt_id']
     start = time.time()
     while True:
         done = json.loads(get('/history/' + pid))
         if pid in done:
             break
+        if pid not in busy():
+            time.sleep(5); done = json.loads(get('/history/' + pid))
+            if pid in done:
+                break
+            sys.exit('the job was taken out of the queue, not drawn')
         if time.time() - start > 1800:
             sys.exit('no result after 30 minutes, job ' + pid)
         time.sleep(3)
@@ -217,6 +270,22 @@ def draw(kind, subject, seed, name, out):
     with open(path, 'wb') as f:
         f.write(data)
     print(f'{path}  {time.time() - start:.0f} s')
+
+
+def place(ids, kinds, seed, out):
+    """Draws the named places of the story; the floor layout takes the place's colours, the floor layout its paving."""
+    with open(PLACES, encoding='utf-8') as f:
+        all_ = {p['id']: p for p in json.load(f)}
+    for i in ids:
+        p = all_[i]
+        for kind in kinds:
+            number = seed or p['seed']
+            if os.path.exists(os.path.join(out, 'places', f'{i}-{kind}-{number}.png')):
+                print('there already:', i, kind); continue
+            guide = GUIDE
+            if kind == 'ground':
+                guide = f'ground_{i}.png'; upload(layout(p['lane'], p['edge'], p['paved']), guide)
+            draw(kind, p['ground' if kind == 'ground' else 'story'] + ', ' + p['look'], number, f'{i}-{kind}', os.path.join(out, 'places'), guide)
 
 
 def preview(source, target, high=6.2, away=12.0, slope=44.0, size=(2000, 923)):
@@ -252,11 +321,17 @@ def main():
         if name in a:
             i = a.index(name); value = a[i + 1]; del a[i:i + 2]; return value
         return default
-    seed, name, out = int(option('--seed', 7)), option('--name', None), option('--out', OUT)
+    seed, name, out = option('--seed', None), option('--name', None), option('--out', OUT)
+    source, far = option('--from', None), float(option('--far', .55))
+    given, seed = seed, int(seed or 7)
     if a[:1] == ['save']:
         save()
-    elif a[:1] == ['draw'] and a[1] in KINDS:
-        draw(a[1], a[2] if len(a) > 2 else None, seed, name, out)
+    elif a[:1] == ['draw'] and a[1] in [*KINDS, 'picture']:
+        if a[1] == 'picture':
+            upload(Image.open(source).convert('RGB'), REFERENCE)
+        draw(a[1], a[2] if len(a) > 2 else None, seed, name, out, far=far)
+    elif a[:1] == ['place']:
+        place(a[1].split(','), a[2].split(',') if len(a) > 2 else ['story', 'ground'], int(given or 0), out)
     elif a[:1] == ['preview']:
         preview(a[1], a[2])
     else:
