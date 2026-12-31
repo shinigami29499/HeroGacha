@@ -5,6 +5,11 @@ public partial class Hero
 {
     int blow_, shelter_; float shelterHad; bool fan;          // the markers of the strike that is wound up and of Sanctuary, 0: none; shelterHad: what was left of the shelter in the last picture; fan: the marker turns with her
 
+    /// <summary>Whose colours and shapes the markers of this hero take. Eva and Mor stay light and dark, together and apart.</summary>
+    Areas.Theme Theme_ => half == Half.Eva ? Areas.Theme.Light : half == Half.Mor ? Areas.Theme.Dark : job switch { Job.Healer => Areas.Theme.Herb, Job.Assassin => Areas.Theme.Water, Job.Frost => Areas.Theme.Ice, Job.Knight => Areas.Theme.Ink, Job.Guard => Areas.Theme.Steel, Job.Wanderer => Areas.Theme.Gourd, Job.Mage => Areas.Theme.Night, Job.Supporter => Areas.Theme.Light, _ => Areas.Theme.Fire };
+    /// <summary>Every marker of a skill goes through this.</summary>
+    int Own_(int mark) => Areas.Dress(mark, Theme_);
+
     /// <summary>Every picture, for every hero, also for the fallen.</summary>
     void Chart()
     {
@@ -12,7 +17,7 @@ public partial class Hero
         bool slams = Striking && strike.art == Art.Slam;
         if (slams)
         {
-            var at = Centre; if (blow_ == 0) { fan = false; blow_ = Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, leap ? CycloneWide : SlamWide, 0, Areas.Add.Dragons); if (leap) Areas.Core(blow_, CoreWide); }
+            var at = Centre; if (blow_ == 0) { fan = false; blow_ = Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.Fire, at, leap ? CycloneWide : SlamWide, 0, Areas.Add.Dragons)); if (leap) Areas.Core(blow_, CoreWide); }
         }
         if (blow_ != 0)
         {
@@ -20,7 +25,7 @@ public partial class Hero
             else { if (Alive && move != null && landed) Areas.Hit(blow_); else Areas.Drop(blow_); blow_ = 0; }
         }
         // Sanctuary: as long as the petals stand, as wide as they push enemies off.
-        if (haven > Mathf.Max(0, shelterHad)) { Areas.Drop(shelter_); shelter_ = Areas.Last(Areas.Kind.Help, Areas.Sign.None, transform.position, Celeste.SanctuaryTouch, haven, Areas.Add.Petals); }
+        if (haven > Mathf.Max(0, shelterHad)) { Areas.Drop(shelter_); shelter_ = Own_(Areas.Last(Areas.Kind.Help, Areas.Sign.None, transform.position, Celeste.SanctuaryTouch, haven, Areas.Add.Petals)); }
         if (shelter_ != 0) { if (!Sheltered) { Areas.Drop(shelter_); shelter_ = 0; } } shelterHad = haven;
     }
 
@@ -35,9 +40,9 @@ public partial class Hero
     /// <summary>To be called right after the punch of the counter has begun: the fan in front of her. half: half of its angle, degrees. So quick that only the edge is drawn.</summary>
     void Ahead(float reach, float half)
     {
-        if (!Striking) return; Areas.Drop(blow_); fan = true; blow_ = Areas.Fan(Areas.Kind.Attack, Areas.Sign.Fire, transform.position, Aim, reach, half * 2, 0, Areas.Add.Tongues); if (strike.windup < Areas.Quick) Areas.Thin(blow_);
+        if (!Striking) return; Areas.Drop(blow_); fan = true; blow_ = Own_(Areas.Fan(Areas.Kind.Attack, Areas.Sign.Fire, transform.position, Aim, reach, half * 2, 0, Areas.Add.Tongues)); if (strike.windup < Areas.Quick) Areas.Thin(blow_);
     }
 
     /// <summary>To be called when Unbroken Vow stops a blow: a short edge as wide as it throws the enemies off.</summary>
-    void Vowed_() => Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, Celeste.VowWide, .2f, Areas.Add.Petals);
+    void Vowed_() => Own_(Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, Celeste.VowWide, .2f, Areas.Add.Petals));
 }

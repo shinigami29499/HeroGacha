@@ -45,7 +45,7 @@ public partial class Hero
     public void AskStance() { if (Bladed && Alive && !casting && !Stunned) StartCoroutine(Stances_()); }
     IEnumerator Stances_()
     {
-        int me = Scene_(); Wait = Kit.rest; Stances++; Acts("stance", StanceAfter, transform.position); Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, StanceWide, StanceAfter); yield return new WaitForSeconds(StanceAfter); if (!On_(me)) yield break;
+        int me = Scene_(); Wait = Kit.rest; Stances++; Acts("stance", StanceAfter, transform.position); Own_(Areas.Show(Areas.Kind.Help, Areas.Sign.None, transform.position, StanceWide, StanceAfter)); yield return new WaitForSeconds(StanceAfter); if (!On_(me)) yield break;
         stanceEnd = Time.time + StanceTime; foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < StanceWide) r.Drawn_(this, StanceTime); Over_(me); Safe = false;
     }
 

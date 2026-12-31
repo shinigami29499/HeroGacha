@@ -15,13 +15,15 @@ public class Areas : MonoBehaviour
     public enum Sign { None, Fire, Light, Bolt, Smoke }
     /// <summary>What a skill of a hero adds to the common marker, a drawing of its own between edge and sign: Dragon Flame two coiling dragons, the counter tongues of fire, Dragon Wall scales, Rain of Fire falling drops, Sanctuary petals, Unbroken Vow feathers of light. Enemies and weather have none, so whatever carries a drawing is ours.</summary>
     public enum Add { None, Dragons, Tongues, Scales, Drops, Petals, Feathers }
+    /// <summary>Whose marker it is: the colour of the hero's element and a row of its shapes inside the edge (Area.shader). None: the common look, and always for danger, whose colours say what it is.</summary>
+    public enum Theme { None, Fire, Herb, Water, Ice, Ink, Steel, Gourd, Night, Light, Dark }
     /// <summary>Markers at once: the first ones for ours, the rest only for danger, so ours can never push out a warning.</summary>
     public const int Most = 12, Ours = 8;
     /// <summary>Seconds: to appear, to close after the impact, to vanish without one; a skill shorter than Quick gets only the edge; so long a marker waits for Grow before it takes the skill for broken off.</summary>
     public const float Opens = .26f, Closes = .45f, Leaves = .22f, Quick = .35f, Patience = .3f, Shatters = .50f;
     const int Side = 12;                              // the squares have points in between, so that they can follow a crater
 
-    struct Mark { public bool on, thin, lasts, landed; public int id; public Shape shape; public Kind kind; public Sign sign; public Add add; public Vector3 at, way; public float reach, wide, seconds, age, grown, there, fed, hit, gone, broke, calm, hush; }          // seconds 0: the skill feeds it; hit: seconds since the impact, gone: since it was dropped, both -1 before; calm: how strong it is beside a danger; hush: 1 its drawing is gone, because an older one with the same lies close by
+    struct Mark { public bool on, thin, lasts, landed; public int id; public Shape shape; public Kind kind; public Sign sign; public Add add; public Theme theme; public Vector3 at, way; public float reach, wide, seconds, age, grown, there, fed, hit, gone, broke, calm, hush; }          // seconds 0: the skill feeds it; hit: seconds since the impact, gone: since it was dropped, both -1 before; calm: how strong it is beside a danger; hush: 1 its drawing is gone, because an older one with the same lies close by
     static readonly Mark[] all = new Mark[Most]; static Areas one; static int count;
     readonly Vector4[] place = new Vector4[Most], look = new Vector4[Most], now = new Vector4[Most]; Vector3[] points; Vector2[] ride; Mesh mesh; Material skin; MaterialPropertyBlock block; bool bent;
     static readonly int Place = Shader.PropertyToID("_Place"), Look = Shader.PropertyToID("_Look"), Now = Shader.PropertyToID("_Now");
@@ -40,6 +42,8 @@ public class Areas : MonoBehaviour
     /// <summary>A circle of something that works for so many seconds from now on.</summary>
     public static int Last(Kind kind, Sign sign, Vector3 at, float reach, float seconds, Add add = Add.None) => Put(Shape.Circle, kind, sign, at, Vector3.right, reach, 0, seconds, true, add);
 
+    /// <summary>The marker of a hero: it takes this theme. Returns the number again. A marker of danger keeps its own colours.</summary>
+    public static int Dress(int id, Theme theme) { int i = Find(id); if (i >= 0 && all[i].kind is Kind.Attack or Kind.Help) all[i].theme = theme; return id; }
     /// <summary>For skills with a clock of their own: share 0..1 of the time until the impact. 1 closes it with the pulse.</summary>
     public static void Grow(int id, float share) { int i = Find(id); if (i < 0 || all[i].hit >= 0 || all[i].gone >= 0 || all[i].broke >= 0) return; all[i].fed = 0; all[i].grown = Mathf.Clamp01(share); if (share >= 1) all[i].hit = 0; }
     /// <summary>A circle with two areas: the inner one reaches so many metres. It is drawn hotter, with an edge that points outwards, because whoever stands outside it is thrown away from it.</summary>
@@ -118,7 +122,7 @@ public class Areas : MonoBehaviour
             float want = 1; if (i < Ours) for (int k = Ours; k < Most; k++) if (all[k].on && Meet(m, all[k])) want = m.kind == Kind.Help ? .8f : .6f; m.calm = Mathf.MoveTowards(m.calm, want, dt * 3);
             // Two of the same drawings through each other would be a tangle: the newer one keeps only its edge.
             float quiet = 0; if (m.add != Add.None) for (int k = 0; k < Ours; k++) if (all[k].on && all[k].add == m.add && all[k].id < m.id && (all[k].at - m.at).sqrMagnitude < 1.7f * m.reach * m.reach) quiet = 1; m.hush = m.age <= dt ? quiet : Mathf.MoveTowards(m.hush, quiet, dt * 4);
-            place[i] = new Vector4(m.at.x, m.at.z, m.reach, (int)m.shape); look[i] = new Vector4(m.way.x, m.way.z, m.wide, (int)m.kind + .1f * (int)m.sign); now[i] = new Vector4(m.grown, m.there * m.calm, pulse, (m.thin ? 1 : 0) + .4f * m.hush + 2 * (int)m.add); any = true;
+            place[i] = new Vector4(m.at.x, m.at.z, m.reach, (int)m.shape + 4 * (int)m.theme); look[i] = new Vector4(m.way.x, m.way.z, m.wide, (int)m.kind + .1f * (int)m.sign); now[i] = new Vector4(m.grown, m.there * m.calm, pulse, (m.thin ? 1 : 0) + .4f * m.hush + 2 * (int)m.add); any = true;
         }
         if (!any) return false; Bend(); block.SetVectorArray(Place, place); block.SetVectorArray(Look, look); block.SetVectorArray(Now, now); return true;
     }

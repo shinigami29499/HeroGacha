@@ -95,7 +95,7 @@ public partial class Hero
     static float howlEnd = -9;
     IEnumerator Howls_()
     {
-        int me = Scene_(); Howls++; Acts("howl", HowlAfter, transform.position); Areas.Show(Areas.Kind.Attack, Areas.Sign.Smoke, transform.position, HowlWide, HowlAfter); yield return new WaitForSeconds(HowlAfter); if (!On_(me)) yield break;
+        int me = Scene_(); Howls++; Acts("howl", HowlAfter, transform.position); Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.Smoke, transform.position, HowlWide, HowlAfter)); yield return new WaitForSeconds(HowlAfter); if (!On_(me)) yield break;
         howlEnd = Time.time + HowlTime; foreach (var f in All.ToArray()) if (f is Foe { Alive: true, Safe: false } && Flat(f.transform.position - transform.position).magnitude < HowlWide) { f.Bleed(this, HowlBleed); f.Grant(Source.Howl, this, Trait.Attack, -HowlStacks, HowlTime); } yield return new WaitForSeconds(.35f); Over_(me);
     }
 
@@ -128,7 +128,7 @@ public partial class Hero
     {
         for (int i = 0; i < RainVolleys && On_(me); i++)
         {
-            var on = Thickest_(transform.position, 12, RainWide_, out _); if (!on) break; var at = Flat(on.transform.position); Signs__("rain", .2f, .06f, .12f, at); Acts("rain", RainAfter, at); Areas.Show(Areas.Kind.Attack, Areas.Sign.Light, at, RainWide_, RainAfter); StartCoroutine(Drops_(at)); yield return new WaitForSeconds(RainEach);
+            var on = Thickest_(transform.position, 12, RainWide_, out _); if (!on) break; var at = Flat(on.transform.position); Signs__("rain", .2f, .06f, .12f, at); Acts("rain", RainAfter, at); Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.Light, at, RainWide_, RainAfter)); StartCoroutine(Drops_(at)); yield return new WaitForSeconds(RainEach);
         }
         Over_(me);
     }
@@ -181,7 +181,7 @@ public partial class Hero
             float t = HopTime(Flat(to.transform.position - transform.position).magnitude); bool there = false; Acts("rally", t, to.transform.position, to); Hop_(() => to ? At_(to, false) : Flat(transform.position), t, false, () => there = true);
             while (On_(me) && Hopping && !there) yield return null; if (!On_(me)) yield break;
         }
-        Signs__("shelter", RallyAfter, .12f, .25f, transform.position); Acts("shelter", RallyAfter, transform.position); Areas.Show(Areas.Kind.Help, Areas.Sign.Light, transform.position, RallyWide, RallyAfter); yield return new WaitForSeconds(RallyAfter); if (!On_(me)) yield break;
+        Signs__("shelter", RallyAfter, .12f, .25f, transform.position); Acts("shelter", RallyAfter, transform.position); Own_(Areas.Show(Areas.Kind.Help, Areas.Sign.Light, transform.position, RallyWide, RallyAfter)); yield return new WaitForSeconds(RallyAfter); if (!On_(me)) yield break;
         foreach (var h in Team) if (h.Alive && Flat(h.transform.position - transform.position).magnitude < RallyWide) { Rallied++; h.Grant(Source.Rally, this, Trait.Defense, RallyStacks, RallyTime); h.Shell(h.maxHealth * RallyBarrier, RallyTime); Holy.Barrier(h, RallyTime, false, from: this); }
         yield return new WaitForSeconds(RallyDraws - RallyBeats); if (!On_(me)) yield break;
         Signs__("taunt", RallyBeats, .20f, .30f, transform.position); yield return new WaitForSeconds(RallyBeats); if (!On_(me)) yield break;          // the shaft meets the shield as the call goes out
@@ -190,7 +190,7 @@ public partial class Hero
     IEnumerator Stars_()
     {
         int me = Scene_(); Stars++; Vector3 at = sending ? goal : Thickest_(transform.position, StarFar, StarWide, out _) is { } t ? t.transform.position : transform.position + Aim * 3; at = Flat(at);
-        Signs__("spear", .35f, .25f, .25f, at); Acts("spear", StarAfter, at); int mark = Areas.Show(Areas.Kind.Attack, Areas.Sign.Light, at, StarWide, StarAfter); Areas.Core(mark, StarCore); StartCoroutine(Pierces2_(at)); yield return new WaitForSeconds(StarAfter); Over_(me);
+        Signs__("spear", .35f, .25f, .25f, at); Acts("spear", StarAfter, at); int mark = Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.Light, at, StarWide, StarAfter)); Areas.Core(mark, StarCore); StartCoroutine(Pierces2_(at)); yield return new WaitForSeconds(StarAfter); Over_(me);
     }
     IEnumerator Pierces2_(Vector3 at)
     {

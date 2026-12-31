@@ -31,7 +31,7 @@ public partial class Hero
     IEnumerator Stars_(Fighter foe)
     {
         bool sweep = shots % 2 == 0; var mid = Flat(foe.transform.position) + Flat(foe is Ranked r ? r.Going : Vector3.zero) * StarLeads; var way = Flat(mid - transform.position).normalized; var side = new Vector3(-way.z, 0, way.x) * SweepApart;
-        var at = sweep ? new[] { mid - side, mid, mid + side } : new[] { mid }; Acts(sweep ? "sweep" : "point", StarFalls, mid, foe); foreach (var p in at) Areas.Show(Areas.Kind.Attack, Areas.Sign.None, p, StarWide_, StarFalls);
+        var at = sweep ? new[] { mid - side, mid, mid + side } : new[] { mid }; Acts(sweep ? "sweep" : "point", StarFalls, mid, foe); foreach (var p in at) Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.None, p, StarWide_, StarFalls));
         yield return new WaitForSeconds(StarFalls); var s = Missile(sweep ? SweepPart : 1); s.push = 0;
         foreach (var p in at) { StarsFell++; Acts("star", 0, p); }
         foreach (var f in All.ToArray()) if (f is Foe { Alive: true } && at.Min(p => Flat(f.transform.position - p).magnitude) < StarWide_) { f.Hurt(this, s, f.Drawn + Vector3.up * .7f); if (f.NightStars >= Fighter.NightMost_) f.Grant(Source.Blind, this, Trait.Attack, -BlindStacks, BlindTime); f.Star_(NightHit); }
@@ -70,7 +70,7 @@ public partial class Hero
     /// <summary>The star itself. It goes on without her.</summary>
     IEnumerator Darkens_(Vector3 at)
     {
-        Acts("draws", DarkTime, at); Areas.Show(Areas.Kind.Attack, Areas.Sign.None, at, DarkDraws, DarkTime); Well_(at, DarkDraws, DarkSpeed, DarkTime); yield return new WaitForSeconds(DarkTime);
+        Acts("draws", DarkTime, at); Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.None, at, DarkDraws, DarkTime)); Well_(at, DarkDraws, DarkSpeed, DarkTime); yield return new WaitForSeconds(DarkTime);
         Acts("bursts", 0, at); FollowCam.Kick(.12f); foreach (var f in All.ToArray()) if (f is Foe { Alive: true } && Flat(f.transform.position - at).magnitude < DarkWide) { Darkened++; f.Hurt(this, Strong(Dark_), f.Drawn + Vector3.up * .6f); f.Star_(DarkStars); }
     }
 
@@ -82,7 +82,7 @@ public partial class Hero
     IEnumerator Nights_()
     {
         int me = Scene_(); Nights++;
-        var at = sending ? goal : told && Foe.Crusher is { } c && Flat(c.transform.position - transform.position) is { magnitude: < NightFar + NightWide - .5f } to ? Flat(transform.position) + Vector3.ClampMagnitude(to, NightFar) : Heart_(NightFar, NightWide, out _); Face(at - transform.position); Acts("night", NightBegins, at); Areas.Show(Areas.Kind.Attack, Areas.Sign.None, at, NightWide, NightBegins);
+        var at = sending ? goal : told && Foe.Crusher is { } c && Flat(c.transform.position - transform.position) is { magnitude: < NightFar + NightWide - .5f } to ? Flat(transform.position) + Vector3.ClampMagnitude(to, NightFar) : Heart_(NightFar, NightWide, out _); Face(at - transform.position); Acts("night", NightBegins, at); Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.None, at, NightWide, NightBegins));
         yield return new WaitForSeconds(NightBegins); if (!On_(me)) yield break;
         var inside = All.OfType<Foe>().Where(f => f.Alive && Flat(f.transform.position - at).magnitude < NightWide).ToList(); foreach (var f in inside) f.Star_(NightAdds); int n = 0;
         foreach (var f in inside.OrderByDescending(f => f.NightStars)) { if (f && f.Alive) Bursts_(f); if (++n < NightMost) yield return new WaitForSeconds(NightEach); if (!On_(me)) yield break; }
