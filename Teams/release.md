@@ -2,7 +2,7 @@
 
 ## 1.50 is out (1 January 2027)
 
-- **Out:** built from `381b41d`, version commit `78c16246`; the download address answers 1.50 from outside. Small updates from 1.49 (10.4 MB), 1.48 and 1.47. Released by Model lead 151.
+- **Out:** built from `381b41d`, version commit `78c16246`; the download address answers 1.50 from outside. APK 257 MB, Windows 284 MB. Small updates from 1.49 (10.4 MB), 1.48 and 1.47. Released by Model lead 151.
 - **In:** Lielle's newer art set (card, faces, fight sheet, model, cup rapier). Patch lines by the Model lead.
 - **On `main` but not in 1.50:** Tansy's and Lin's new cards, faces and fight pictures; they go out with the next version.
 - **Checked:** compile, demo fight, `touch buttons and menus` (one known line: Steady Shield's stand-in wording), films of Lielle standing, running, both attacks and both skills, update download.
