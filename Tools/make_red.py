@@ -56,13 +56,13 @@ def coat(s, w, z, off=0):
     W = _c(z, (.46, .55, .60, .65, .70, .75, .80, .85, .88, .909, .945), (.226, .225, .237, .221, .203, .183, .168, .152, .140, .121, .108)); xf = _c(z, (.47, .909, .945), (.157, .074, .068)); xb = _c(z, (.47, .909, .945), (.149, .074, .068))
     F = _c(z, (.46, .70, .909, .945), (.085, .105, .121, .1215)); back_ = _c(z, (.46, .53, .56, .60, .65, .70, .75, .80, .85, .909, .945), (.128, .152, .154, .148, .131, .115, .105, .095, .083, .062, .050))
     a0, a1 = math.asin(xf / W), math.pi - math.asin(xb / W); a = a0 + (a1 - a0) * w; B_ = back_ / -math.cos(a0 + (a1 - a0) * (1 - .16 * step(.70, .55, z))); deep = max(0, min(1, (COATTOP - z) / .42)); wave_ = off + .0075 * min(1, deep * 1.5) * math.cos(3.5 * math.tau * w + .4)
-    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .072 * max(0, (w - .80) / .20) ** 1.6 * step(.68, .47, z)          # the back edge turns in to the leg, as the side views show
+    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .030 * max(0, (w - .80) / .20) ** 1.6 * step(.68, .47, z)          # the back edge turns in to the leg, as the side views show
     if z > .69:                                          # never inside the hips
         f, b, w_ = trunk_at(z); mid, d, o = (f + b) / 2, (b - f) / 2, .0095 - .0050 * step(.900, .925, z) + off; h = (abs(x) / (w_ + o)) ** (2 / ROUNDED) + (abs(y - mid) / (d + o)) ** (2 / ROUNDED)
         if 0 < h < 1: k = h ** (-ROUNDED / 2); x, y = x * k, mid + (y - mid) * k
     return T(s * x, y + OFFY, z)
-hem_front = lambda w: float(np.interp(w, (0, .21, .28, .42, .66), (.485, .512, .538, .574, .616))); hem_back = lambda w: float(np.interp(w, (.46, .58, .72, .80, 1), (.566, .568, .532, .505, .473)))
-chain_low = lambda w: float(np.interp(w, (0, .25, .5, .75, 1), (.485, .528, .575, .522, .473)))
+hem_front = lambda w: float(np.interp(w, (0, .21, .28, .42, .66), (.487, .514, .540, .586, .636))); hem_back = lambda w: float(np.interp(w, (.46, .56, .68, .80, 1), (.545, .548, .562, .528, .473)))
+chain_low = lambda w: float(np.interp(w, (0, .25, .5, .75, 1), (.487, .530, .540, .545, .473)))
 WS = np.linspace(.02, .98, SIDECHAINS)
 def chain_no(s, i): return i if s > 0 else 2 * SIDECHAINS - 1 - i          # from the front edge at her left round the back to the front edge at her right
 # an ornament with a tassel on both front pieces and on the back piece at her left. It hangs from the cloth it lies on.
@@ -78,8 +78,8 @@ LOOSE = [("Hair_lock_front0", 4, [PART, (-.002, -.110, 1.499), (-.013, -.131, 1.
          ("Hair_lock_front3", 4, [PART, (-.036, -.096, 1.503), (-.061, -.108, 1.460), (-.068, -.106, 1.430), (-.071, -.098, 1.402)], .0195, "hair"),
          ("Hair_lock_front4", 5, [PART, (-.054, -.084, 1.504), (-.083, -.078, 1.458), (-.094, -.061, 1.410), (-.094, -.054, 1.372), (-.086, -.052, 1.340)], .0165, "hair"),
          ("Hair_lock_front5", 5, [(.004, -.066, 1.524), (-.058, -.058, 1.508), (-.098, -.052, 1.458), (-.110, -.048, 1.414), (-.117, -.046, 1.386), (-.108, -.047, 1.366)], .0140, "hair"),
-         ("Hair_lock_front6", 4, [PART, (.034, -.108, 1.499), (.053, -.112, 1.466), (.068, -.096, 1.432), (.079, -.078, 1.398), (.081, -.070, 1.372)], .0150, "hair"),
-         ("Hair_lock_front7", 5, [PART, (.048, -.090, 1.505), (.077, -.084, 1.464), (.090, -.060, 1.420), (.094, -.052, 1.370), (.089, -.050, 1.325)], .0180, "hair")]
+         ("Hair_lock_front6", 4, [PART, (.034, -.108, 1.499), (.053, -.112, 1.466), (.068, -.096, 1.432), (.079, -.078, 1.398), (.081, -.070, 1.372)], .0165, "hair"),
+         ("Hair_lock_front7", 5, [PART, (.048, -.090, 1.505), (.077, -.084, 1.464), (.090, -.060, 1.420), (.094, -.052, 1.370), (.089, -.050, 1.325)], .0205, "hair")]
 for s, k in ((1, "L"), (-1, "R")):
     d = 0 if s > 0 else .008                             # no two sides alike
     LOOSE += [(f"Hair_lock_long{k}", 8, [(.012, -.066, 1.5265), (s * .050, -.060, 1.5130), (s * .081, -.054, 1.468), (s * .090, -.048, 1.410), (s * .091, -.043, 1.360), (s * .089, -.044, 1.315), (s * .080, -.054, 1.280), (s * .062, -.070, 1.254 + d)], .0205, "hair"),
@@ -153,7 +153,7 @@ def last_size():
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, (0, -.100, 0)); chin_back = old          # and 12 mm further to the front, where the sheet has it over the trunk
 # the face of the new card (1 January 2027): taller eyes than on the card before, thin brows, a chin a little narrower
 JAW_LINE = (JAW_LINE[0], (.0105, .0172, .0256, .0436, .0590, .0685, .0758, .0838, .0890, .0950, .0970))
-LAST = lambda: (card_face(open_=.82, wide=.97, iris_=.84, brow=.0062, thick=.80, tilt=.13), flat_lids(.78, .94), ears_back(), close_needles(), last_size())                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)
+LAST = lambda: (card_face(open_=.82, wide=.97, iris_=.98, brow=.0062, thick=.80, tilt=.13), flat_lids(.78, .94), ears_back(), close_needles(), last_size())                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)
 # eyes: first the red-brown of the sheet, then our own yellow ones (Tools/paint_eyes.py Assets/Design red)
 save(lambda g: np.clip(np.where(g < .55, np.array([.62, .16, .13]) * g / .55 + .03, np.array([.62, .16, .13]) + (g - .55) / .45 * np.array([.36, .45, .36])), 0, 1))
 own_face()
