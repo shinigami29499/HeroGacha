@@ -400,3 +400,13 @@ Give it back
 ```
 
 So Celestia has her old part again, the village that Lin saved included, and what "Tansy takes Celestia's part" says above no longer holds. Tansy stays a common healer from a hidden village. No new chapters and no redesign.
+
+1 January 2027, with the card and sheet of a new heroine. Kept as typed.
+
+```text
+remove severine completly -> add this heroin
+origin: red kingdom
+daughter of war general
+```
+
+Read by the coordinator as: Severine leaves the game entirely and this new heroine takes that place. She is of the red kingdom, the daughter of a war general.

@@ -98,6 +98,7 @@ Owner: "add rule for unique ground marker per hero skill".
 
 ## Words
 
+- **Story text does not say the obvious** (owner, 1 January 2027: "story writing update. do not write obvious setences. it is better to let ppl guess or interpret than straight up yapping about it"). Show a thing, a gesture, a line left unfinished; never explain a feeling, a motive or what a moment means. Better too little than too much. This is about story text; skill texts and help stay plain and exact.
 - Story text is flowing prose and holds only what the owner said; our own ideas are listed apart. Tooltips follow `Design/WORDS.md`: only the effect, rates as "2 damage/sec for 6 s".
 
 ## The theme of the game (owner, 30 December 2026)
