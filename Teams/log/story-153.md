@@ -10,6 +10,8 @@
 
 Then, on the owner's later words: the hidden village has excellent swordsmen, on Tansy's and Suyin's hero pages, Tansy's world page and both long versions. Tansy stays a healer who never learned the sword. The long Suyin line is shortened.
 
+Then, on the owner's "Give it back": Celestia has her old part in the chapters, scenes, hero page and world pages again. Tansy is in no chapter; her world page is "The hidden village". `chapters.txt` and `scenes.txt` wait for Celestia in code (`HudScene.cs` `Cast`).
+
 **Checked:** `check_story.py` bad 0; the game files say what `WORLD.md` says; lengths of world pages, hero pages, spoken lines and voices. **Not checked:** nothing was built or seen in Unity, and the new names had no trademark search.
 
-**Next:** merge together with Solenne's code. **Left to others:** `role.Anselm`, `role.Celestia` (UI writer); the heroes in code (Model, Fight). **Open for the owner:** chapters still say Tansy is chief healer to the Council, and she still holds Celestia's part there.
+**Next:** merge together with Solenne's code. **Left to others:** `role.Anselm`, `role.Celestia` (UI writer); the heroes in code (Model, Fight).

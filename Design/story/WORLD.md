@@ -52,7 +52,7 @@ The Council's soldiers wear gold, and nobody on earth is better drilled. Where t
 
 The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have often been at war with each other. Neither of them likes to say who began it.
 
-At the heart of Orisande stands a holy city, where everyone believes and holy magic answers more readily than anywhere else. Its high priestess is Celestia, who was a golden child and has never lost her hope. A company of knights guards her, and its captain, Anselm, is never more than half a pace ahead.
+At the heart of Orisande stands a holy city, where holy magic answers more readily than anywhere else. Its high priestess, Celestia, could not sit and wait. She took her staff and the golden banner and set out to carry hope from village to village herself. Captain Anselm's company guards her, as far as she lets it.
 
 ### Garance
 
@@ -80,17 +80,31 @@ But magic draws what is hungry for it. While she still lay senseless, the Gloam 
 
 A man whom nobody knew saw it, and took her away from them. He looked at her for a long time, as though he knew her face. Nothing in that village has had its colour since.
 
-### The girl with a stick
+### The first dawn
+
+Its one line: The first morning of the world came back, and it came with open hands.
+
+Before the first day there was a first dawn. The world lay finished in the dark, and nobody had ever seen it, not even those who had made it. Then the light came up over the edge of the sea, and there it all was, every hill and every river, shining with dew. That dawn had a spirit, and the spirit loved what it saw so much that it could hardly bear to make room for the day.
+
+It came back every morning. It came all through the age of the gods, and it came all through the long quiet, paler than before and very softly, so as not to wake anyone. Nothing under the world can keep it, for it gives itself away. But when the world fell into chaos, it rose over smoke and empty houses, and it learned that a dawn can look at everyone and help no one. A dawn has no hands.
+
+So it was born as a child, in a village of the land that is now Orisande. That morning every rooster in the kingdom crowed an hour too early, and people laughed about it for weeks. They named her Celestia. Luck went with her wherever she went, and as soon as she could walk, she carried things for people who had too much to carry. When she was still small, the cult came for her village, and a woman with fire in her hands stood in its way, and took no life, and left.
+
+Celestia does not know who she is. She believes that the goddess has returned, for she has seen her. She only knows that she has never once slept past sunrise, and that she cannot sit and wait while somebody needs her, for no dawn has ever waited for anyone. The Council often wonders at her faith. She believes as one believes in somebody one has met.
+
+### The hidden village
 
 Its one line: Not every light is holy. Some of them only make things grow.
 
-Tucked into a fold of the hills, where no map goes, there is a village with one street, and at the end of it lived a woman who dried herbs. Her neighbours were excellent swordsmen, though hardly anybody outside had ever seen them at it. When magic came back, her daughter woke with a very small share of it. Nothing shone. No bell rang. But whatever she pushed into the ground took root, and a cut flower in her hand would last until she remembered to put it down.
+Tucked into a fold of the hills, where no map goes, there is a village with one street. Its people are excellent swordsmen, though hardly anybody outside has ever seen them at it. At the end of the street lived a woman who dried herbs.
+
+When magic came back, her daughter woke with a very small share of it. Nothing shone. No bell rang. But whatever she pushed into the ground took root, and a cut flower in her hand would last until she remembered to put it down.
 
 Her name was Tansy, after a bitter yellow weed that comes up wherever it likes. Her mother used it for fevers. The neighbours mostly asked the girl to see to their leeks.
 
-One evening, when every sword in the village was away over the hills, the pale robes came up the street, asking for her by name. She had never learned to use a blade. She took a bean pole and stood in the road, because nobody else was standing there. A woman with fire in her hands came down the hill and stood beside her. When it was over, nobody was dead, and the woman had a cut on her arm. Tansy had it half tied up with a dock leaf when the woman said that she had to go.
+She never learned the sword. Somebody, she thought, had better look after the people who did. She learned every leaf her mother knew, and then she took a satchel and her mother's one rule, to ask their name first, and went to people who knew more.
 
-Tansy has not liked to leave a thing half done since. She learned every leaf her mother knew, and then she went to people who knew more. She is a common healer. She does not call herself holy, and she is rather puzzled when others try. She boils the water, washes her hands and stays until the fever turns.
+She is a common healer. She does not call herself holy, and she is rather puzzled when others try. She boils the water, washes her hands and stays until the fever turns.
 
 ### Kindness and the liar
 
@@ -136,10 +150,10 @@ She walks alone and tries to be hard as stone, yet her heart is as gentle as a w
 ### Celestia
 
 **Past**
-She was a golden child who brought luck and gladness wherever she went, for the spirit of the first dawn had come into the world in her.
+The spirit of the first dawn came into the world as a golden child. When she was small, a woman with fire in her hands saved her village.
 
 **Path**
-She could never pass anybody in need. She is now high priestess of the holy city, and her light closes wounds that no salve can reach.
+She took that woman for the goddess returned. High priestess now, she carries the golden banner from village to village, to bless them and give hope.
 
 **Heart**
 Soft, innocent and full of hope, she believes in the goddess of creation with a faith that no night has ever put out.
@@ -338,15 +352,23 @@ She has looked for him ever since. She has not aged by a day. She is a warrior, 
 
 ### Celestia
 
-Celestia was a golden child, who brought luck and gladness from the time she was small and was always helping somebody. The spirit of the first dawn was born in her as a human child, and she is a human being, nothing more and nothing less. She grew up to be the high priestess of the Golden Kingdom, whose holy city is strong in holy magic. Her faith in the goddess of creation has never ended. She is soft, hopeful and a little naive, and a company under Captain Anselm guards her from the things she would not think to be afraid of.
+Some lives seem to begin in sunlight. Celestia was a golden child, and wherever she went, luck and happiness went with her, as though they could not bear to be anywhere else.
+
+When she was small, robed people came for her village, and a woman with fire in her hands stood in their way. The woman killed nobody. She sent them all running, set the roof beam back where it had been, and walked on before anyone had learned her name. Celestia remembered the light, and the face, and she was quite certain what she had seen. The goddess had come back.
+
+She was never one to walk past a person in need. She helped, and helped again, and in time those open hands carried her to the highest honour of her faith: high priestess of the Golden Kingdom. Now she walks from village to village with a small company and a golden banner, so that hope may reach the places where no messenger goes.
+
+The world has not made her hard. She is soft still, innocent still, and brimming with hope. She carries a staff, and when she casts her spell, a flower of white light opens, as pale and pure as the first blossom of the year.
+
+The spirit of the first dawn was born in her as a human child, and she is a human being, nothing more and nothing less. Her faith in the goddess of creation has never ended. She is a little naive, and Captain Anselm and his company guard her from the things that she would not think to be afraid of.
 
 ### Tansy
 
-Tansy comes from a hidden village whose people are excellent swordsmen. She never learned the sword. Her mother dried herbs at the end of its one street, and Tansy grew up among bundles hung from the beams. When magic came back she woke with a very small share of it: whatever she planted took root.
+Tansy comes from a hidden village whose people are excellent swordsmen. Her mother dried herbs at the end of its one street, and Tansy grew up among bundles hung from the beams. When magic came back she woke with a very small share of it: whatever she planted took root.
 
-When she was small, robed people came for her by name, and a woman with fire in her hands stood beside her in the road. Nobody was killed. The woman walked on with a cut on her arm, before the child had finished tying it up. Tansy learned healing so that she would not leave a thing half done again.
+She never learned the sword. When she had learned every leaf her mother knew, she took a satchel and her mother's one rule, to ask their name first, and went to people who knew more.
 
-She is nosy, gentle and stubborn, sings when she is frightened, and will not give up on anybody. She asks every patient their name first, as her mother taught her, and writes it down. She is a common healer: she is not holy and does not claim to be. She carries the golden banner because the Council gave it to her, and only much later learns that they gave it to keep her where they could see her.
+She is nosy, gentle and stubborn, sings when she is frightened, and will not give up on anybody. She asks every patient their name, as her mother taught her, and writes it down. She is a common healer: she is not holy and does not claim to be.
 
 ### Lielle
 

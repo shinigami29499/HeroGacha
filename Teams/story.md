@@ -3,9 +3,10 @@
 ## Now (1 January 2027): three kingdoms, Anselm, Celestia back (`claude/story-153-97d253`)
 
 - **Done:** hero and world text only, no chapters. Solenne is of the red kingdom, **Garance**, with a new world page; the new knight is **Anselm**, The White Rampart; Reinhart keeps Garance's gate; Celestia has her hero page, lines and title again; Tansy is a common healer from a hidden village, which by the owner's later words has excellent swordsmen (Tansy's and Suyin's home). The double `Reinhart` blocks in `story.txt` and `voices.txt` are one. Holds all of `claude/happy-shannon-cfe49e`. `check_story.py`: bad 0. Not seen in Unity.
+- **Then, owner: "Give it back":** Celestia has her old part in all 102 chapters and their scenes again, and "The first dawn" is back. Tansy is in no chapter. The design notes that say Celestia are right once more.
+- **Waits for Celestia in code:** `chapters.txt`, `scenes.txt` (and `check_story.py`), with a `Celestia` entry in `HudScene.cs` `Cast` and in the line beside it that places Tansy on the left.
 - **Merge together with Solenne's code** (no hero `Nashira` left), as before. The code keys for the others are `Anselm`, `Celestia`, `Reinhart`, `Tansy`.
 - **Left to others:** `role.Anselm` and `role.Celestia` (UI writer), Celestia and Anselm in code with their portraits (Model and Fight leads).
-- **Open for the owner:** the chapters still call Tansy chief healer to the Council, and Tansy still holds Celestia's part in them.
 
 ## Now (1 January 2027): Solenne in, Nashira out (`claude/happy-shannon-cfe49e`)
 
