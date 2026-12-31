@@ -364,3 +364,14 @@ lore: re kingdom small captain gate keeper
 ```
 
 Read by the coordinator as: Reinhart is a small captain of the red kingdom ("re" read as "red") and keeps its gate.
+
+1 January 2027, the three kingdoms. Kept as typed.
+
+```text
+lord update
+gold kingdom: holy city. god belivever, excel in holy magic
+silver kingdom: magic defiier, assassination, manipulator
+red kingdom: fire enhancer user, excelence warrior. move solenne to red kingdom. high soccerer, excel in fire spell
+```
+
+Read by the coordinator as: the gold kingdom is a holy city of believers in the god, strong in holy magic. The silver kingdom defies magic and is known for assassins and manipulators. The red kingdom is home to excellent warriors who strengthen themselves with fire. Solenne now belongs to the red kingdom (this replaces the gold kingdom said earlier the same day) and is a high sorcerer who excels in fire spells.
