@@ -1,0 +1,111 @@
+"""solenne_shape.py: what was measured on Solenne's sheet: colours, trunk, skirt, sleeves and the ways of her hair, as places of the fight body in metres. Run by make_solenne.py after the ways into the grown body (T, L, A, H, G, W)."""
+# ---------------------------------------------------------------- colours: plain, shade, light. The light of the game makes pale colours brighter (measured on Reinhart), so white and hair are a step darker than on the sheet.
+SHADED = dict(skin=("fdeadc", "e9bfae", "ffefe2"), white=("dedadd", "b2aabb", "efecec"), lining=("bab6c4", "948e9f", "cbc8d2"), veil=("ddd9dd", "b3abbc", "ece9ea"), gold=("aa7f4b", "6e4a2d", "e0b878"), carve=("80582f", "54361f", "a87c48"),
+              hair=("ec7c4c", "b9492f", "fca66e"), mid=("dd6a40", "a83e2a", "f0875a"), deep=("bf5034", "83301f", "d96a45"), peach=("efa56e", "cd7a4c", "fbc592"), line=("7d6a72", "5c4a54", "9c8a92"), petal=("ecebee", "bdb8c8", "f8f7f8"), sole=("9a6d42", "5f3f28", "b98a58"), flush=("f3cfc2", "dba596", "f8dcd0"))
+TIPS = dict(hair=("f29db4", "cf6f93", "fbbecd"), mid=("e68aa6", "bf5f86", "f2a5bb"), deep=("d0718f", "9c4a6c", "e08ca6"), peach=("f0b29c", "d58d80", "f8cbb8"), veil=("eccfc6", "cba7a4", "f4ded6"))          # what a field runs into: hair at its ends, the sleeve where the arm shows through
+COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT, LENGTH = {}, {}
+rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
+def tones(name, base): return tuple(rgb(c) for c in SHADED[name][1:])
+_c = lambda z, zs, xs: float(np.interp(z, zs, xs))
+g_ = lambda x, mid, wide: math.exp(-((x - mid) / wide) ** 2)
+
+# ---------------------------------------------------------------- trunk: height, front, back, half width
+TRUNK = [(.700, -.076, .074, .122), (.74, -.082, .078, .128), (.78, -.086, .082, .132), (.82, -.089, .083, .132), (.86, -.092, .079, .127), (.90, -.095, .069, .116), (.93, -.096, .060, .105), (.96, -.096, .051, .092), (.985, -.096, .047, .0835), (1.00, -.096, .046, .0815), (1.02, -.098, .046, .083),
+         (1.04, -.106, .048, .089), (1.06, -.122, .051, .0965), (1.08, -.134, .055, .104), (1.10, -.1405, .060, .110), (1.12, -.1395, .065, .1135), (1.14, -.129, .070, .1135), (1.16, -.1115, .073, .1115), (1.18, -.092, .074, .109), (1.20, -.072, .073, .107), (1.222, -.052, .071, .102), (1.240, -.0395, .067, .092), (1.255, -.033, .061, .074), (1.270, -.029, .053, .053), (1.285, -.0275, .046, .036), (1.296, -.027, .042, .0315)]
+Z = [r[0] for r in TRUNK]; ROUNDED = .88
+def trunk_at(z): return (float(np.interp(z, Z, [r[k] for r in TRUNK])) for k in (1, 2, 3))
+def around(z, a, off=0):
+    """Point of the trunk at height z; a = 0 is the front, positive angles go to her left."""
+    f, b, w = trunk_at(z); s, c = math.sin(a), math.cos(a); x = math.copysign(abs(s) ** ROUNDED, s) * (w + off); y = (f + b) / 2 - math.copysign(abs(c) ** ROUNDED, c) * ((b - f) / 2 + off)
+    if c > 0: y += .010 * g_(x, 0, .020) * g_(z, 1.115, .034)          # a soft hollow between the breasts
+    return T(x, y, z)
+def angle(x, z, behind=False, off=0): w = list(trunk_at(z))[2] + off; a = math.asin(min(1, abs(x) / w) ** (1 / ROUNDED)); return math.copysign(math.pi - a if behind else a, x if x else 1)
+def angle_y(y, z): f, b, w = trunk_at(z); c = ((f + b) / 2 - y) / ((b - f) / 2); return math.acos(max(-1, min(1, math.copysign(abs(c) ** (1 / ROUNDED), c))))
+def front(x, z, off=0, behind=False): return around(z, angle(x, z, behind, off), off)
+
+# ---------------------------------------------------------------- the skirt: open over her left leg. u runs from the rear edge of the slit (0) round behind her to its front edge (1).
+CHAINS, ROWS, CTOP = 22, 6, .978
+EZ = (.111, .20, .28, .344, .43, .56, .62, .70, .794, .86, .893, .93, .980)
+REARX, REARY = (.200, .202, .202, .187, .165, .1515, .144, .135, .115, .100, .087, .080, .076), (.113, .108, .098, .0885, .065, .035, .007, -.015, -.045, -.057, -.064, -.070, -.072)
+FROX, FROY = (-.116, -.109, -.105, -.096, -.072, -.012, .012, .034, .067, .078, .084, .078, .074), (-.088, -.0895, -.091, -.0915, -.0895, -.085, -.084, -.083, -.080, -.076, -.066, -.072, -.074)
+OZ = (.11, .207, .28, .35, .457, .55, .62, .70, .80, .86, .90, .94, .96, .980)
+WIDE, FORE, BEHIND = (.343, .312, .280, .245, .208, .185, .170, .165, .157, .145, .127, .115, .104, .092), (-.190, -.172, -.158, -.146, -.132, -.121, -.118, -.113, -.112, -.112, -.112, -.1065, -.1045, -.100), (.300, .280, .255, .2235, .178, .140, .124, .115, .103, .090, .077, .064, .057, .050)
+HEMU = (0, .02, .04, .065, .12, .16, .20, .235, .27, .34, .41, .445, .48, .53, .57, .64, .714, .78, .85, .88, .91, .95, 1); HEMZ = (.111, .135, .170, .205, .175, .150, .128, .116, .135, .105, .135, .116, .128, .155, .175, .200, .207, .195, .172, .157, .130, .124, .120)
+def hem(u): return float(np.interp(u, HEMU, HEMZ))
+PLEATS = ((.145, 1), (.225, 1), (.300, -1), (.385, 1), (.455, -1), (.545, -1), (.640, 1), (.740, -1), (.845, -1), (.925, -1))          # where a fold lies over the next: place, and the side its shade falls to
+def pleat(u, k=.030):
+    """Up to 1 right beside the edge of a fold, in its shade; falls off to the side."""
+    return max(max(0, math.exp(-(d * (u - p)) / k) if d * (u - p) >= 0 else 0) for p, d in PLEATS)
+def skirt(u, z, off=0):
+    w, f, b = _c(z, OZ, WIDE), _c(z, OZ, FORE), _c(z, OZ, BEHIND); mid, d = (f + b) / 2, (b - f) / 2; e0, e1 = ((_c(z, EZ, X_), _c(z, EZ, Y_)) for X_, Y_ in ((REARX, REARY), (FROX, FROY)))
+    low = step(.88, .35, z); a0 = math.atan2(e0[0] / w, (mid - e0[1]) / d) - deg(13) * low; a1 = math.atan2(e1[0] / w, (mid - e1[1]) / d) + deg(8) * low; a = a0 + (math.tau + a1 - a0) * u
+    wave_ = .0105 * step(.93, .45, z) * math.cos(math.tau * 9 * u + .6) - .010 * step(.90, .30, z) * pleat(u, .020) + off
+    P_ = lambda q, o: np.array((math.sin(q) * (w + o), mid - math.cos(q) * (d + o))); p = P_(a, wave_)
+    for e, q, t in ((e0, a0, u), (e1, a1, 1 - u)): n = P_(q, 0) - np.array((0, mid)); n /= np.linalg.norm(n); p = p + (np.array(e) + n * off - P_(q, 0)) * max(0, 1 - t / .11) ** 1.6
+    if z > .60:                                          # never inside hips and thighs
+        f, b, w_ = trunk_at(max(z, .74)); m_, d_, o = (f + b) / 2, (b - f) / 2, .0045 + off + .003 * step(.93, .80, z); h = (abs(p[0]) / (w_ + o)) ** (2 / ROUNDED) + (abs(p[1] - m_) / (d_ + o)) ** (2 / ROUNDED); q = step(.60, .74, z)
+        if 0 < h < 1: k = 1 + (h ** (-ROUNDED / 2) - 1) * q; p = np.array((p[0] * k, m_ + (p[1] - m_) * k))
+    return float(p[0]), float(p[1]), z
+
+# ---------------------------------------------------------------- the sleeves: they hang from the band on the upper arm. Drawn as they hang on the sheet, the arms lowered; W and turned_back() bring them to the straight arm of the file.
+LOWERED = deg(55); FALLS, FROWS = 9, 5; SHOULDER = (.107, .019, 1.195)
+def turned_back(s, q): x, z = q[0] - SHOULDER[0], q[2] - SHOULDER[2]; c, n = math.cos(LOWERED), math.sin(LOWERED); return Vector((s * (SHOULDER[0] + x * c - z * n), q[1], SHOULDER[2] + x * n + z * c))
+def hanging_arm(l, up, y): c, n = math.cos(LOWERED), math.sin(LOWERED); return (SHOULDER[0] + l * c + up * n, y, SHOULDER[2] - l * n + up * c)          # l: along the arm, up: to its outer side
+FALL = [            # from the outside of the arm backwards round it: the way of the cloth from the band to its edge. The edges together draw the winding line of the sheet.
+    [(.215, .018, 1.092), (.262, .016, 1.028), (.306, .015, .975)],
+    [(.195, .062, 1.070), (.232, .080, .995), (.268, .097, .912)],
+    [(.182, .080, 1.030), (.205, .106, .955), (.232, .138, .880), (.260, .171, .807)],
+    [(.170, .082, 1.010), (.178, .108, .915), (.186, .127, .800), (.191, .121, .682)],
+    [(.160, .078, 1.000), (.172, .106, .890), (.216, .150, .775), (.268, .206, .665), (.324, .264, .565)],
+    [(.150, .068, .990), (.166, .092, .860), (.184, .116, .730), (.224, .164, .585), (.250, .201, .418)],
+    [(.147, .046, .985), (.163, .066, .880), (.178, .096, .790), (.188, .116, .700)],
+    [(.150, .010, 1.010), (.176, .016, .930), (.206, .042, .856)],
+    [(.182, -.018, 1.040), (.226, -.027, .980), (.266, -.031, .924)]]
+_F = np.zeros((FALLS, 21, 3))
+for i_, way in enumerate(FALL):
+    a_ = math.tau * i_ / FALLS; top_ = hanging_arm(.092, .0345 * math.cos(a_), .019 + .0345 * math.sin(a_)); q_ = np.array([top_] + way, float); t_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q_, axis=0), axis=1))]; t_ /= t_[-1]
+    e_ = np.linspace(0, 1, 21); q_ = np.stack([np.interp(e_, t_, q_[:, k]) for k in range(3)], 1)
+    for _ in range(3): q_[1:-1] = (q_[:-2] + 2 * q_[1:-1] + q_[2:]) / 4
+    _F[i_] = q_
+def hung(u, v, off=0):
+    """u: round the arm (0 to 1, from the outside backwards), v: from the band (0) to the edge (1), as it hangs at her left."""
+    c = (u % 1) * FALLS; i = int(c) % FALLS; x = c - int(c); r = min(19, int(v * 20)); y = v * 20 - r; P_ = [_F[(i + k) % FALLS, r] * (1 - y) + _F[(i + k) % FALLS, r + 1] * y for k in (-1, 0, 1, 2)]; cat = .5 * (2 * P_[1] + (P_[2] - P_[0]) * x + (2 * P_[0] - 5 * P_[1] + 4 * P_[2] - P_[3]) * x * x + (3 * P_[1] - P_[0] - 3 * P_[2] + P_[3]) * x ** 3)
+    if off:
+        a = hung(u + .02, v) - hung(u - .02, v); b = hung(u, min(1, v + .04)) - hung(u, max(0, v - .04)); n = np.cross(a, b); n /= np.linalg.norm(n) + 1e-9; m_ = np.mean([_F[k, r] for k in range(FALLS)], 0); n = -n if v < .4 and np.dot(n, cat - m_) < 0 else n; cat = cat + n * off
+    return cat
+def sleeve(s, u, v): return turned_back(s, hung(u, v))
+
+# ---------------------------------------------------------------- hair. The crown is one round shape; below it the long hair is a wide bow behind her (u from her right front edge -1 to her left 1).
+CROWN, CSIZE = np.array((0, .003, 1.420)), (.1095, .1165, .1215, .108)          # middle; half width, front, back, up
+def crown(az, el, off=0):
+    a, e = deg(az), deg(el); s, c = math.sin(a), math.cos(a); k = 1 if el > 0 else .8; ce = math.cos(e) ** (1 if el > 0 else .4)
+    return (float(s * ce * (CSIZE[0] + off)), float(CROWN[1] - c * ce * ((CSIZE[1] if c > 0 else CSIZE[2]) + off)), float(CROWN[2] + math.sin(e) * (CSIZE[3] + off) * k))
+def on_crown(x, y, off=0):
+    """The place of the crown straight above (x, y)."""
+    q = (x / CSIZE[0]) ** 2 + ((y - CROWN[1]) / (CSIZE[1] if y < CROWN[1] else CSIZE[2])) ** 2; return (x, y, float(CROWN[2] + CSIZE[3] * math.sqrt(max(0, 1 - q)) + off))
+def crown_y(x, z, back=False, off=0): q = max(0, 1 - (x / CSIZE[0]) ** 2 - (max(0, z - CROWN[2]) / CSIZE[3]) ** 2); return CROWN[1] + (1 if back else -1) * (CSIZE[2 if back else 1] * math.sqrt(q) + off)
+MZ = (.88, .90, .94, .98, 1.02, 1.06, 1.10, 1.14, 1.18, 1.22, 1.24, 1.28, 1.32, 1.36, 1.38, 1.42)
+MW, MB, MF = (.130, .155, .200, .222, .243, .242, .226, .216, .198, .163, .148, .129, .121, .1130, .1075, .1060), (.170, .185, .210, .228, .240, .250, .252, .245, .222, .182, .163, .143, .132, .1260, .1235, .1220), (.125, .120, .115, .110, .100, .085, .078, .076, .073, .068, .058, .038, .024, .018, .018, .018)
+def mane(u, z, off=0): a = u * math.pi / 2; w, b, f = (_c(z, MZ, q) for q in (MW, MB, MF)); return (math.copysign(abs(math.sin(a)) ** .92, u) * (w + off), f + (b + off - f) * max(0, math.cos(a)) ** .85, z)
+def pinkness(x, z): return step(1.13 + .10 * min(1, abs(x) / .25), 1.015 + .07 * min(1, abs(x) / .25), z)
+MANES = 7; MU = np.linspace(-.90, .90, MANES); MPZ = (1.375, 1.315, 1.25, 1.18, 1.11, 1.04, .975, .915)          # seven chains of seven pieces
+CHAINS_ = {f"Hair_mane{i}": [mane(u, z) for z in MPZ] for i, u in enumerate(MU)}
+def brow_y(x, z): return -.094 - .175 * min(.045, max(0, z - 1.380)) + 5.15 * x * x          # the forehead, measured on the finished face
+def fringe(x, z, off=0): t = step(1.468, 1.405, z); return (x, crown_y(x, z) * (1 - t) + (brow_y(x, z) - .0065) * t - off, z)
+f_ = lambda *q: [fringe(*p) for p in q]
+# name, pieces, points, half width, colour. The fringe lies on her forehead; its ends stay within 6 mm of it, because the camera of the game looks down on her.
+LOOSE = [("Hair_lock_front0", 2, f_((-.002, 1.500, .001), (-.006, 1.475, .002), (-.010, 1.445, .002), (-.014, 1.415), (-.0175, 1.388)), .0115, "hair"),
+         ("Hair_lock_front1", 2, f_((.002, 1.500, .003), (.003, 1.475, .005), (.001, 1.445, .004), (-.001, 1.410, .001), (-.0015, 1.377)), .0125, "hair"),
+         ("Hair_lock_front2", 2, f_((.006, 1.500, .001), (.013, 1.475, .003), (.016, 1.445, .002), (.0155, 1.415), (.0125, 1.383)), .0110, "hair"),
+         ("Hair_lock_front3", 2, f_((-.008, 1.500), (-.027, 1.480, .002), (-.043, 1.450, .002), (-.056, 1.420), (-.068, 1.391)), .0150, "hair"),
+         ("Hair_lock_front4", 2, f_((.008, 1.500), (.028, 1.480, .002), (.044, 1.450, .002), (.057, 1.421), (.069, 1.393)), .0145, "hair")]
+for s, k in ((1, "L"), (-1, "R")):
+    d = 0 if s > 0 else .004                              # no two sides alike
+    LOOSE += [(f"Hair_lock_long{k}", 4, [(s * .012, -.058, 1.5135), (s * .050, -.066, 1.494), (s * .076, -.062, 1.458), (s * .0865, -.056, 1.415), (s * .0835, -.050, 1.378), (s * .069, -.050, 1.352), (s * .047, -.0585, 1.3425 + d)], .0175, "hair"),
+              (f"Hair_lock_under{k}", 4, [(s * .020, -.040, 1.5200), (s * .068, -.043, 1.496), (s * .0945, -.038, 1.450), (s * .1025, -.030, 1.405), (s * .0985, -.024, 1.368), (s * .083, -.030, 1.346), (s * .058, -.043, 1.3345 - d)], .0190, "hair"),
+              (f"Hair_lock_side{k}", 3, [(s * .030, -.016, 1.5230), (s * .080, -.016, 1.491), (s * .1055, -.010, 1.440), (s * .1085, -.002, 1.400), (s * .101, .002, 1.366), (s * .088, -.008, 1.343 + d)], .0160, "mid"),
+              (f"Hair_loose{k}", 5, [(s * .110, .050, 1.352), (s * .127, .056, 1.318), (s * .153, .066, 1.285), (s * .172, .078, 1.262), (s * .1795, .090, 1.238), (s * .176, .104, 1.216)], .0046, "deep"),
+              (f"Hair_braid{k}", 8, [(s * .082, -.018, 1.350), (s * .0755, -.036, 1.325), (s * .0730, -.0415, 1.302), (s * .0745, -.0430, 1.280), (s * .0775, -.0450, 1.262), (s * .0805, -.0475, 1.247), (s * .0830, -.0520, 1.234), (s * .0900, -.0600, 1.212), (s * .0880, -.0700, 1.188)], .0130, "hair")]
+LOOSE += [("Hair_knot0", 5, [(.004, .124, 1.366), (.018, .145, 1.330), (.033, .170, 1.292), (.038, .185, 1.250), (.034, .190, 1.218), (.020, .200, 1.188)], .0052, "mid"),
+          ("Hair_knot1", 5, [(-.006, .124, 1.364), (-.028, .150, 1.305), (-.048, .176, 1.262), (-.051, .192, 1.210), (-.034, .215, 1.150), (-.002, .238, 1.108)], .0048, "mid")]
+for name, n_, pts, _, _ in LOOSE: CHAINS_[name] = [tuple(q) for q in eased(pts)[np.linspace(0, 13, n_ + 1).round().astype(int)]] if n_ != 8 else [tuple(p) for p in pts]
