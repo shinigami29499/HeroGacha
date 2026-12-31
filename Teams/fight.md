@@ -5,6 +5,28 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (1 January 2027): teams of seven, packs of three, no limit on monsters (`claude/fight-153-2fa4dd`)
+
+- **Owner:** `Teams/confirmed/team-and-monsters.md`.
+- **Team size** is `Amounts.TeamMost` (7), the only place. A new player still starts with the five usual heroes, places 6 and 7 are empty. A column still takes three; the one team with seven bodies who fight close by (six melee heroes and Evamor) puts a fourth into one column.
+- **Saves:** places 0 to 4 and Mor stay where they were, the new places come after them (`Formation.Filed`). Old saves and saved teams load as before. If somebody goes back to an older version and changes the team there, heroes 6 and 7 of it are lost.
+- **No limit:** the 8 on the field and the 40 in a round are gone. The first eight (a pack counts as one) walk in as a team, the rest follow at once, one every .22 s. A squad of the Bright Guard keeps its size of 6 to 10, because its line is built for that.
+- **Packs** (`FoePack.cs`): the plain fighter, the assassin and the thrower of the Gloam come as three. Each is 75 % as tall and has 45 % of the health and of the damage; it pushes and staggers less by the same share. Big and alone stay shield bearers, the warrior who breaks up dashes, giants, mini bosses and all soldiers.
+- **Crushing blows:** small ones strike none. Where they are struck (endless from round 3, chapters whose giant has a name), one fighter in eight stays big for it. In endless they come less often: about 10 a run instead of 14.
+- **At once on the field** (simulator): round 1 about 18, round 5 about 30, round 10 about 48, round 20 about 96.
+- **Win rates** (simulator, AUTO, 18 fights each on 14 chapters; chapter strengths not changed; one chapter is give or take 20, the mean about 5):
+
+| Chapter | 1 | 2 | 4 | 8 | 10 | 12 | 15 | 20 | 29 | 36 | 51 | 67 | 81 | 96 | mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| five, before | 100 | 100 | 72 | 78 | 78 | 78 | 61 | 94 | 78 | 83 | 72 | 83 | 56 | 83 | 80 |
+| five, now | 100 | 100 | 100 | 78 | 100 | 78 | 61 | 94 | 78 | 56 | 78 | 56 | 39 | 67 | 78 |
+| seven, now | 100 | 100 | 100 | 83 | 100 | 100 | 89 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 98 |
+
+  With five the mean is as before, but early chapters are easier and those from about 36 on harder. **With seven (Lin, Severine, Lielle, Nashira, Tansy, Reinhart, Isveig) the story is won nearly always.** Endless on level 20: five fall in round 11.5 (before 11.8), seven in 15.9.
+- **Next, if the owner wants the story to stay a challenge with seven:** set the chapter strengths for seven heroes. Not done, as told.
+- **Drafts for the UI writer** (nothing is in the game): patch lines "A team can now have up to 7 heroes.", "Small monsters now come in packs of three, each smaller and weaker.", "All monsters of a round now enter without waiting."; help card Round: "Small monsters come in packs of three."
+- **For Interface:** `HudTeams.cs:14`, `:20` and `HudChapters.cs:176` still count five places.
+
 ## Now (1 January 2027): Tansy heals by the second and lowers damage (`claude/fight-152-8e7f94`)
 
 - **Owner:** "focus on life per sec regeneration and damage reduction buff". Two of her skills are new, their names stay; passives and ultimate are unchanged.

@@ -1,5 +1,5 @@
 using System;using System.Linq;using UnityEngine;
-// view [seeds]: who stands outside the picture when a round begins. The middle, width and zoom of the picture are worked out as FollowCam does it, for every hero as the leader, in rounds 1 to 6 from a fresh start. Once without the rule for the beginning of a round (Arena.Between), once with it.
+// view [seeds]: who stands outside the picture when a round begins. The middle, width and zoom of the picture are worked out as FollowCam does it, for every hero as the leader, in rounds 1 to 6 from a fresh start; the ones who follow from beside the court are not counted. Once without the rule for the beginning of a round (Arena.Between), once with it.
 public static partial class Sim{
  static void View_(string[] a){int seeds=int.Parse(a[1]);
   // The whole court within 1.25 pictures, on every shape of screen a phone or a PC has.
@@ -12,7 +12,7 @@ foreach(bool both in new[]{false,true})foreach(float aspect in new[]{1.778f,2.2f
      foreach(var h in Hero.Team)if(h!=hero&&h.Alive){sum+=h.transform.position*.5f;n+=.5f;spread=Mathf.Max(spread,Mathf.Abs(h.transform.position.x-hero.transform.position.x),1.5f*Mathf.Abs(h.transform.position.z-hero.transform.position.z));}
      foreach(var f in Fighter.All)if(f is Foe&&f.Alive&&(f.transform.position-hero.transform.position).magnitude<5){sum+=f.transform.position*.4f;n+=.4f;}
      sum/=n;if(both&&Arena.Between is{} between)sum.x=between;{float h_=CourtView.High(aspect)*room,s_=Mathf.Max(0,Fighter.Edge+CourtView.Beyond-h_/2*aspect);sum.x=Mathf.Clamp(sum.x,-s_,s_);}mid=Vector3.Lerp(mid,sum,1-Mathf.Exp(-4.5f/60));room=Mathf.Lerp(room,1+CourtView.Apart*Mathf.InverseLerp(2.6f,7.5f,spread),1-Mathf.Exp(-1.5f/60));}
-    rounds++;float tall=CourtView.High(aspect)*room*(1+CourtView.Begins*wide);bool any=false;foreach(var f in Fighter.All)if(f.Alive){var d=f.transform.position-(mid+Vector3.back*.62f+Vector3.up*.38f)+Vector3.up*.7f;float c=.7193f,q=.6947f,deep=12+d.z*c-d.y*q,up=d.z*q+d.y*c,x=d.x/deep*12/(tall/2*aspect),y=up/deep*12/(tall/2);low=Math.Min(low,x);high=Math.Max(high,x);any|=Math.Abs(x)>1||Math.Abs(y)>1;}
+    rounds++;float tall=CourtView.High(aspect)*room*(1+CourtView.Begins*wide);bool any=false;foreach(var f in Fighter.All)if(f.Alive&&!(f is Foe&&f.transform.position.x>Fighter.Edge+.1f)){var d=f.transform.position-(mid+Vector3.back*.62f+Vector3.up*.38f)+Vector3.up*.7f;float c=.7193f,q=.6947f,deep=12+d.z*c-d.y*q,up=d.z*q+d.y*c,x=d.x/deep*12/(tall/2*aspect),y=up/deep*12/(tall/2);low=Math.Min(low,x);high=Math.Max(high,x);any|=Math.Abs(x)>1||Math.Abs(y)>1;}
     if(any)bad++;}
    all+=bad;text+=$" | {Hero.Team[lead].job} {bad} of {rounds}, sideways {low:0.00} to {high:0.00}";}
   Console.WriteLine($"{(both?"as it is now":"without Arena.Between")}, picture {aspect:0.00}: outside in {all}{text}");}}
