@@ -47,7 +47,7 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 ## Now
 
-**Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 31 December 17:15 ("continue"). The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); no lead is started until the owner says whether it goes on. Weekly limit 92%; stop at 98%.
+**Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 31 December 17:15 ("continue"). The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
 
 **Next, in order:**
 1. Release 1.36: `claude/lin-line` `575192c6` with `claude/motion-lively-3` `19a86a68` (where `Assets/Design/Hero.fbx` clashes, take `lin-line`'s); look at Lin in Unity before building, above all her eyes at fight size (hard to see in 1.35). Brief to start from: `D:/AnimeArt/HeroGacha/work/briefs/release-135-2026-12-30.md`.
