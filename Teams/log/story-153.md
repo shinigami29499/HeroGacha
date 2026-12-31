@@ -8,6 +8,8 @@
 - Celestia: hero page, voices, title, spoken line. Tansy: a common healer from a hidden village, on the hero page and her world page.
 - `D:/AnimeArt/HeroGacha/work/story/world.txt` is the same as the game's.
 
-**Checked:** `check_story.py` bad 0; the game files say what `WORLD.md` says; lengths of world pages, hero pages, spoken lines and voices (one old Suyin line is 35, not 34). **Not checked:** nothing was built or seen in Unity, and the new names had no trademark search.
+Then, on the owner's later words: the hidden village has excellent swordsmen, on Tansy's and Suyin's hero pages, Tansy's world page and both long versions. Tansy stays a healer who never learned the sword. The long Suyin line is shortened.
+
+**Checked:** `check_story.py` bad 0; the game files say what `WORLD.md` says; lengths of world pages, hero pages, spoken lines and voices. **Not checked:** nothing was built or seen in Unity, and the new names had no trademark search.
 
 **Next:** merge together with Solenne's code. **Left to others:** `role.Anselm`, `role.Celestia` (UI writer); the heroes in code (Model, Fight). **Open for the owner:** chapters still say Tansy is chief healer to the Council, and she still holds Celestia's part there.

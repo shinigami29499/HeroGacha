@@ -16,7 +16,7 @@ But spring did not stop at a single shoot. Another awakened, and another, and so
 
 ## The realms
 
-Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; the three kingdoms, gold (a holy city, strong in holy magic), silver (against magic, with its assassins and manipulators) and red (warriors who strengthen themselves with fire); Solenne, the red kingdom's high sorcerer, who is Lielle's mentor; Celestia, high priestess of the gold kingdom; Anselm, captain of the company that protects her; Reinhart, a small captain who keeps the red kingdom's gate; Lielle, the reincarnation of naivety and kindness; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 30 to 37 and 43 to 68). That Lielle comes from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
+Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; the three kingdoms, gold (a holy city, strong in holy magic), silver (against magic, with its assassins and manipulators) and red (warriors who strengthen themselves with fire); Solenne, the red kingdom's high sorcerer, who is Lielle's mentor; Celestia, high priestess of the gold kingdom; Anselm, captain of the company that protects her; Reinhart, a small captain who keeps the red kingdom's gate; a hidden village of excellent swordsmen, the home of Tansy and Suyin; Lielle, the reincarnation of naivety and kindness; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 30 to 37 and 43 to 68). That Lielle comes from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
 
 ### The Lampless
 
@@ -84,11 +84,11 @@ A man whom nobody knew saw it, and took her away from them. He looked at her for
 
 Its one line: Not every light is holy. Some of them only make things grow.
 
-Tucked into a fold of the hills, where no map goes, there is a village with one street, and at the end of it lived a woman who dried herbs. When magic came back, her daughter woke with a very small share of it. Nothing shone. No bell rang. But whatever she pushed into the ground took root, and a cut flower in her hand would last until she remembered to put it down.
+Tucked into a fold of the hills, where no map goes, there is a village with one street, and at the end of it lived a woman who dried herbs. Her neighbours were excellent swordsmen, though hardly anybody outside had ever seen them at it. When magic came back, her daughter woke with a very small share of it. Nothing shone. No bell rang. But whatever she pushed into the ground took root, and a cut flower in her hand would last until she remembered to put it down.
 
 Her name was Tansy, after a bitter yellow weed that comes up wherever it likes. Her mother used it for fevers. The neighbours mostly asked the girl to see to their leeks.
 
-One evening the pale robes came up the street, asking for her by name. She took a bean pole and stood in the road, because nobody else was standing there. A woman with fire in her hands came down the hill and stood beside her. When it was over, nobody was dead, and the woman had a cut on her arm. Tansy had it half tied up with a dock leaf when the woman said that she had to go.
+One evening, when every sword in the village was away over the hills, the pale robes came up the street, asking for her by name. She had never learned to use a blade. She took a bean pole and stood in the road, because nobody else was standing there. A woman with fire in her hands came down the hill and stood beside her. When it was over, nobody was dead, and the woman had a cut on her arm. Tansy had it half tied up with a dock leaf when the woman said that she had to go.
 
 Tansy has not liked to leave a thing half done since. She learned every leaf her mother knew, and then she went to people who knew more. She is a common healer. She does not call herself holy, and she is rather puzzled when others try. She boils the water, washes her hands and stays until the fever turns.
 
@@ -147,7 +147,7 @@ Soft, innocent and full of hope, she believes in the goddess of creation with a 
 ### Tansy
 
 **Past**
-She grew up in a hidden village that no map shows. Her mother dried herbs there, and whatever the child pushed into the ground took root.
+She grew up in a hidden village of excellent swordsmen. Her mother dried herbs there, and whatever the child pushed into the ground took root.
 
 **Path**
 A common healer, she has no rank, only a satchel and one rule of her mother's: ask their name first. She dresses anybody, of any banner.
@@ -235,7 +235,7 @@ Quiet, stubborn and very bad at being thanked, he counts the others first, then 
 ### Suyin
 
 **Past**
-She was born in a village that no map shows. Nobody there asked what lay past the hills, so one morning she went to look, and she is still looking.
+She was born in a hidden village of excellent swordsmen. Nobody there asked what lay past the hills, so one morning she went to look, and is still looking.
 
 **Path**
 She goes wherever she has not been yet, with a straight sword and a few gourds. What the village taught her, to strike first, she saves for bad odds.
@@ -342,7 +342,7 @@ Celestia was a golden child, who brought luck and gladness from the time she was
 
 ### Tansy
 
-Tansy comes from a hidden village. Her mother dried herbs at the end of its one street, and Tansy grew up among bundles hung from the beams. When magic came back she woke with a very small share of it: whatever she planted took root.
+Tansy comes from a hidden village whose people are excellent swordsmen. She never learned the sword. Her mother dried herbs at the end of its one street, and Tansy grew up among bundles hung from the beams. When magic came back she woke with a very small share of it: whatever she planted took root.
 
 When she was small, robed people came for her by name, and a woman with fire in her hands stood beside her in the road. Nobody was killed. The woman walked on with a cut on her arm, before the child had finished tying it up. Tansy learned healing so that she would not leave a thing half done again.
 
@@ -422,4 +422,4 @@ A cooper's son of Garance. The night the Gloam came to his street he held the do
 
 ### Suyin
 
-She comes from a hidden village and has left it to travel. She is quiet, sharp and fast, and curious about the whole world. She is tied to no other hero.
+She comes from a hidden village, known for its excellent swordsmen, and has left it to travel. She is quiet, sharp and fast, and curious about the whole world. She is tied to no other hero.

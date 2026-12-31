@@ -271,4 +271,4 @@ The owner's: the gold, silver and red kingdoms and what each excels in; Solenne 
 - Argenmere: that they arrange for you to offer what they want.
 - Reinhart lets in more frightened people than he was told to.
 - Celestia's hero page no longer tells of Lin saving her village. That part is Tansy's in the chapters, and the owner has not said whether Celestia takes it back.
-- Tansy's hidden village, with her mother, the herbs and the rule of the names. Whether it is Suyin's village is not said.
+- Tansy's hidden village, with her mother, the herbs and the rule of the names. The owner then gave the village its excellent swordsmen, read by the coordinator as the home of both Tansy and Suyin; ours: that Tansy never learned the sword, and that the swords were all away on the evening the pale robes came.

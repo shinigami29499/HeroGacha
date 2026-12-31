@@ -174,7 +174,7 @@ lose = Did I count... everyone?
 
 # Suyin
 enter = I have not seen this kind before.
-enter = Quickly. I want to see what's next.
+enter = Quick. I want to see what's next.
 ultimate = Three steps. Count them.
 ultimate = You blinked.
 low = Oh. That was new.
