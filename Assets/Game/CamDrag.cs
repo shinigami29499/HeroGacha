@@ -104,7 +104,7 @@ public static class CamDrag
         if (under.Count > 0)
         {
             if (under[0].gameObject.TryGetComponent<Tap>(out _))
-                for (int i = 0; i < Hero.Team.Count; i++) if (Hero.Team[i].Alive && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)under[0].gameObject.transform, Hud.Where("face" + i))) { Home(); break; }
+                for (int i = 0; i < Hero.Team.Count; i++) if (Hero.Row[i].Alive && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)under[0].gameObject.transform, Hud.Where("face" + i))) { Home(); break; }
             return false;
         }
         return Hud.Page == "play" || !Hud.OnBlocks(screen);          // the playground hides the blocks

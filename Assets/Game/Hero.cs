@@ -7,6 +7,8 @@ using UnityEngine;
 public partial class Hero : Ranked
 {
     public static readonly List<Hero> Team = new(); static Hero leader;
+    /// <summary>The team in the order of the blocks along the lower edge: the second sister stands directly after the first one.</summary>
+    public static List<Hero> Row { get { var row = new List<Hero>(Team); if (row.Find(h => h && h.half == Half.Mor && h.Twin) is { } mor) { row.Remove(mor); row.Insert(row.IndexOf(mor.Twin) + 1, mor); } return row; } }
     /// <summary>The first of the team who still stands. A tapped portrait changes nothing here, so it changes nothing in the fight.</summary>
     public static Hero First { get { foreach (var h in Team) if (h && h.Alive) return h; return null; } }
     /// <summary>The leader: chosen by the player, or the first one who still stands. Only the camera and the looks follow her.</summary>

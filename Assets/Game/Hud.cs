@@ -98,7 +98,7 @@ public partial class Hud : MonoBehaviour
             int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; Count(round, now); Weigh(dt); Rounds_(now); autoSign.color = autoPlay.color = autoWord.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; if (Hero.Auto) autoSign.rectTransform.Rotate(0, 0, -180 * Time.unscaledDeltaTime); pace.Text = Speeds[Mathf.Clamp((int)Fx.Speed, 1, Speeds.Length) - 1]; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
             for (int i = 0; i < 5; i++) nodes[i].color = i < step ? A(White, .75f) : i == step ? Color.Lerp(Fire, Gold, beat) : i == 4 ? A(Dim, .8f) : A(White, .28f);
             Fit_Row(); float fit = Mathf.Min(tight ? 1 : 1.04f, (fight.rect.width - 32) / row.sizeDelta.x); if (Mathf.Abs(row.localScale.x - fit) > .001f) row.localScale = Vector3.one * fit;       // narrow glass: smaller blocks
-            for (int i = 0; i < blocks.Count; i++) { var b = blocks[i] = Current(blocks[i], i); Live(b, lead && (b.who == lead || b.who.Twin == lead), dt); } Telling(dt); Shader.SetGlobalFloat(TurnId, Time.unscaledTime / Lap % 1);
+            for (int i = 0; i < blocks.Count; i++) { var b = blocks[i] = Current(blocks[i], i); Live(b, b.who == lead, dt); } Telling(dt); Shader.SetGlobalFloat(TurnId, Time.unscaledTime / Lap % 1);
             float since = Time.unscaledTime - Arena.Began; bool say = Arena.Round > 0 && since < 1.8f; if (big.gameObject.activeSelf != say) big.gameObject.SetActive(say);
             if (say) { Count(bigRound, Arena.Round); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); Headline(); big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call(); Says(dt);
@@ -193,7 +193,7 @@ public partial class Hud : MonoBehaviour
     /// <summary>Only for checks: shares of the bar over the head, or of the block below, as they are drawn. -1: not drawn.</summary>
     public static (float burn, float life, float stun) Drawn(Fighter f, bool below = false)
     {
-        if (below) { foreach (var b in one.blocks) foreach (var p in b.parts) if (p.who == f) return (p.toll.fire.Wide, p.life.Fill, -1); }
+        if (below) { foreach (var b in one.blocks) if (b.who == f) return (b.part.toll.fire.Wide, b.part.life.Fill, -1); }
         else foreach (var b in one.bars) if (b.who == f) return (b.toll.fire.Wide, b.life.Fill, b.held.gameObject.activeSelf ? b.stun.Fill : -1);
         return (0, -1, -1);
     }
