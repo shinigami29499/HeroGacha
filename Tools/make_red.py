@@ -56,12 +56,12 @@ def coat(s, w, z, off=0):
     W = _c(z, (.46, .55, .60, .65, .70, .75, .80, .85, .88, .909, .945), (.226, .225, .237, .221, .203, .183, .168, .152, .140, .121, .108)); xf = _c(z, (.47, .909, .945), (.157, .074, .068)); xb = _c(z, (.47, .909, .945), (.149, .074, .068))
     F = _c(z, (.46, .70, .909, .945), (.085, .105, .121, .1215)); back_ = _c(z, (.46, .53, .56, .60, .65, .70, .75, .80, .85, .909, .945), (.128, .152, .154, .148, .131, .115, .105, .095, .083, .062, .050))
     a0, a1 = math.asin(xf / W), math.pi - math.asin(xb / W); a = a0 + (a1 - a0) * w; B_ = back_ / -math.cos(a0 + (a1 - a0) * (1 - .16 * step(.70, .55, z))); deep = max(0, min(1, (COATTOP - z) / .42)); wave_ = off + .0075 * min(1, deep * 1.5) * math.cos(3.5 * math.tau * w + .4)
-    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .030 * max(0, (w - .80) / .20) ** 1.6 * step(.68, .47, z)          # the back edge turns in to the leg, as the side views show
+    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .042 * max(0, (w - .80) / .20) ** 1.6 * step(.68, .47, z)          # the back edge turns in to the leg, as the side views show
     if z > .69:                                          # never inside the hips
         f, b, w_ = trunk_at(z); mid, d, o = (f + b) / 2, (b - f) / 2, .0095 - .0050 * step(.900, .925, z) + off; h = (abs(x) / (w_ + o)) ** (2 / ROUNDED) + (abs(y - mid) / (d + o)) ** (2 / ROUNDED)
         if 0 < h < 1: k = h ** (-ROUNDED / 2); x, y = x * k, mid + (y - mid) * k
     return T(s * x, y + OFFY, z)
-hem_front = lambda w: float(np.interp(w, (0, .21, .28, .42, .66), (.487, .514, .540, .586, .636))); hem_back = lambda w: float(np.interp(w, (.46, .56, .68, .80, 1), (.545, .548, .562, .528, .473)))
+hem_front = lambda w: float(np.interp(w, (0, .21, .28, .42, .66), (.487, .514, .540, .586, .636))); hem_back = lambda w: float(np.interp(w, (.46, .56, .68, .80, 1), (.532, .536, .562, .532, .478)))
 chain_low = lambda w: float(np.interp(w, (0, .25, .5, .75, 1), (.487, .530, .540, .545, .473)))
 WS = np.linspace(.02, .98, SIDECHAINS)
 def chain_no(s, i): return i if s > 0 else 2 * SIDECHAINS - 1 - i          # from the front edge at her left round the back to the front edge at her right
@@ -84,8 +84,8 @@ for s, k in ((1, "L"), (-1, "R")):
     d = 0 if s > 0 else .008                             # no two sides alike
     LOOSE += [(f"Hair_lock_long{k}", 8, [(.012, -.066, 1.5265), (s * .050, -.060, 1.5130), (s * .081, -.054, 1.468), (s * .090, -.048, 1.410), (s * .091, -.043, 1.360), (s * .089, -.044, 1.315), (s * .080, -.054, 1.280), (s * .062, -.070, 1.254 + d)], .0205, "hair"),
               (f"Hair_lock_under{k}", 7, [(.010, -.054, 1.5300), (s * .052, -.044, 1.5180), (s * .088, -.038, 1.472), (s * .099, -.031, 1.400), (s * .100, -.028, 1.350), (s * .097, -.027, 1.305), (s * .083, -.034, 1.270 - d)], .0125, "hair"),
-              (f"Hair_lock_flick{k}", 4, [(s * .087, -.064, 1.425), (s * .090, -.064, 1.392), (s * .088, -.064, 1.366), (s * .080, -.068, 1.344)], .0075, "hair"),
-              (f"Hair_lock_side{k}", 5, [(s * .087, -.022, 1.420), (s * .088, -.020, 1.365), (s * .082, -.018, 1.315), (s * .072, -.022, 1.272)], .0085, "deep"),
+              (f"Hair_lock_frontflick{k}", 4, [(s * .087, -.064, 1.425), (s * .090, -.064, 1.392), (s * .088, -.064, 1.366), (s * .080, -.068, 1.344)], .0075, "hair"),
+              (f"Hair_lock_underside{k}", 5, [(s * .087, -.022, 1.420), (s * .088, -.020, 1.365), (s * .082, -.018, 1.315), (s * .072, -.022, 1.272)], .0085, "deep"),
               (f"Hair_lock_fly{k}", 4, [(s * .052, .078, 1.446), (s * .066, .108, 1.402), (s * .064, .126, 1.358), (s * .046, .108, 1.316)], .0045, "mid")]
 LOOSE += [("Hair_lock_bun0", 4, [(-.030, .050, 1.520), (-.050, .034, 1.533), (-.054, .026, 1.551), (-.042, .040, 1.570)], .0050, "hair"),
           ("Hair_lock_bun1", 3, [(-.006, .080, 1.478), (-.008, .106, 1.464), (-.012, .124, 1.468)], .0050, "hair")]
