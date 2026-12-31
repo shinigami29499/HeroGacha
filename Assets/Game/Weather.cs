@@ -9,7 +9,7 @@ public class Weather : MonoBehaviour
 {
     public static readonly string[] Names = { "Evening", "Rain", "Thunder", "Snow", "Night" };
     public Material drops, bolt, beam;
-    class Sky { public Vector3 sun; public Color light, sky, haze, tint; public float cover, edge, drift, day, wet, snow, fall, wind, beams, shine, colour; }
+    public class Sky { public Vector3 sun; public Color light, sky, haze, tint; public float cover, edge, drift, day, wet, snow, fall, wind, beams, shine, colour; }
     // light: straight from the sun or moon; sky: reaches the shade too; cover: how much the clouds hide (.3 little .. .7 nearly all); beams: how clearly they are seen in the air
     static readonly Sky[] all =
     {
@@ -20,6 +20,13 @@ public class Weather : MonoBehaviour
         new() { sun = new(-.20f, .69f, .69f), light = new(.46f, .64f, 1.0f), sky = new(.22f, .29f, .52f), haze = new(.22f, .42f, 1.0f), tint = new(.97f, 1, 1.03f), cover = .42f, edge = .09f, drift = .013f, day = 0, wet = .55f, beams = .26f, shine = .12f, colour = 0 },
     };
     static readonly int Air = Shader.PropertyToID("_Air"), Fires = Shader.PropertyToID("_Fires"), Strike = Shader.PropertyToID("_Strike"), Fall = Shader.PropertyToID("_Fall"), Mid = Shader.PropertyToID("_Mid"), Sun = Shader.PropertyToID("_Sun"), SunTone = Shader.PropertyToID("_SunTone"), SkyTone = Shader.PropertyToID("_SkyTone"), Cloud = Shader.PropertyToID("_Cloud"), Haze = Shader.PropertyToID("_HazeTone"), Own = Shader.PropertyToID("_Own");
+
+    /// <summary>The light of the place the fight is in (Scenery.cs), in dry evening weather; null: the evening of the court. Rain, snow and night are the same everywhere.</summary>
+    public static Sky Own_ { get; private set; }
+    static Vector4[] lamps;
+    /// <summary>A place of the story: its light and its six lamps (w: strength), or null for those of the court.</summary>
+    public static void At(Sky light, Vector4[] own) { Own_ = light; lamps = own; if (one) one.Apply(); }
+    static Sky Here => Kind == 0 && Own_ != null ? Own_ : all[Kind];
 
     static Weather one; static int kind = -1;
     public static int Kind { get { if (kind < 0) kind = Mathf.Clamp(Saved.Weather, 0, all.Length - 1); return kind; } }
@@ -56,7 +63,7 @@ public class Weather : MonoBehaviour
 
     void Apply()
     {
-        var s = all[Kind]; if (grade) { grade.postExposure.Override(s.shine); grade.colorFilter.Override(s.tint); grade.saturation.Override(s.colour); }
+        var s = Here; if (grade) { grade.postExposure.Override(s.shine); grade.colorFilter.Override(s.tint); grade.saturation.Override(s.colour); }
         var d = s.sun.normalized; Shader.SetGlobalVector(Sun, new Vector4(d.x, d.y, d.z, 1)); Shader.SetGlobalVector(SunTone, s.light); Shader.SetGlobalVector(SkyTone, s.sky); Shader.SetGlobalVector(Haze, s.haze); Shader.SetGlobalVector(Own, Glowing(s)); StopAllCoroutines(); foreach (var l in lines) l.enabled = false; glow = 0; Quality.Turn(d); Tell();
     }
 
@@ -68,7 +75,7 @@ public class Weather : MonoBehaviour
         return new Vector4(Back(e.tint.r, s.tint.r), Back(e.tint.g, s.tint.g), Back(e.tint.b, s.tint.b), Mathf.Clamp01(s.snow * 1.6f) * .6f);
     }
 
-    void Tell() { var s = all[Kind]; Shader.SetGlobalVector(Air, new Vector4(s.day, s.wet, s.snow, glow * .55f)); Shader.SetGlobalVector(Strike, new Vector4(foot.x, 1.2f, foot.z, glow * 1.5f)); Shader.SetGlobalVector(Cloud, new Vector4(drift.x, drift.y, s.cover, s.edge)); }
+    void Tell() { var s = Here; Shader.SetGlobalVector(Air, new Vector4(s.day, s.wet, s.snow, glow * .55f)); Shader.SetGlobalVector(Strike, new Vector4(foot.x, 1.2f, foot.z, glow * 1.5f)); Shader.SetGlobalVector(Cloud, new Vector4(drift.x, drift.y, s.cover, s.edge)); }
 
     // ---------------------------------------------------------------- the same light for the figures
 
@@ -77,7 +84,7 @@ public class Weather : MonoBehaviour
     /// <summary>0..1: does the sun or moon reach this place? The same sum as Open in Light.hlsl.</summary>
     public static float Open(Vector3 w)
     {
-        if (!one) return 1; var s = all[Kind]; var d = s.sun.normalized; float up = Mathf.Max(d.y, .2f); var q = new Vector2(w.x + d.x / up * (9 - w.y), w.z + d.z / up * (9 - w.y)) * .15f + one.drift;
+        if (!one) return 1; var s = Here; var d = s.sun.normalized; float up = Mathf.Max(d.y, .2f); var q = new Vector2(w.x + d.x / up * (9 - w.y), w.z + d.z / up * (9 - w.y)) * .15f + one.drift;
         float n = Noise(q) * .60f + Noise(q * 2.3f + Vector2.one * 4) * .27f + Noise(q * 5.1f + Vector2.one * 9) * .13f, t = Mathf.Clamp01((n - s.cover + s.edge) / (2 * s.edge)); return t * t * (3 - 2 * t);
     }
     static readonly Vector3[] Lamps = { new(-4.6f, 1.3f, 5.2f), new(3.4f, 1.3f, 5.2f), new(-7.6f, 1.2f, 4.7f), new(8.1f, 1.2f, 4.7f), new(-24.6f, 1.3f, 5.2f), new(23.4f, 1.3f, 5.2f) };
@@ -86,9 +93,9 @@ public class Weather : MonoBehaviour
     public static void Lit(Vector3 at, out Vector4 way, out Vector4 tone, out Vector4 drop)
     {
         if (!one) { way = new Vector4(.5f, .62f, -.6f, 1); tone = Vector4.zero; drop = new Vector4(-.42f, .55f, 1, 0); return; }
-        var s = all[Kind]; var d = s.sun.normalized; float open = Open(at), power = Mathf.Max(s.light.r, Mathf.Max(s.light.g, s.light.b)), a = (.12f + open) * power * 1.4f, sum = a; var sumWay = d * a; var off = new Vector2(-d.x, -d.z) / Mathf.Max(d.y, .3f) * a;
+        var s = Here; var d = s.sun.normalized; float open = Open(at), power = Mathf.Max(s.light.r, Mathf.Max(s.light.g, s.light.b)), a = (.12f + open) * power * 1.4f, sum = a; var sumWay = d * a; var off = new Vector2(-d.x, -d.z) / Mathf.Max(d.y, .3f) * a;
         void Add(Vector3 lamp, float k) { if (k < .01f) return; var to = lamp - at; sumWay += to.normalized * k; off += Vector2.ClampMagnitude(new Vector2(-to.x, -to.z) / Mathf.Max(lamp.y, .5f), 1.5f) * k; sum += k; }
-        foreach (var l in Lamps) Add(l, Mathf.Exp(-(l - at).sqrMagnitude * .13f) * Mathf.Lerp(1.5f, .35f, s.day)); if (one.glow > .02f) Add(one.foot + Vector3.up * 2.2f, Mathf.Exp(-(one.foot - at).sqrMagnitude * .04f) * one.glow * 3);
+        float lamp = Mathf.Lerp(1.5f, .35f, s.day); if (lamps == null) foreach (var l in Lamps) Add(l, Mathf.Exp(-(l - at).sqrMagnitude * .13f) * lamp); else foreach (var l in lamps) Add(l, Mathf.Exp(-((Vector3)l - at).sqrMagnitude * .13f) * lamp * l.w); if (one.glow > .02f) Add(one.foot + Vector3.up * 2.2f, Mathf.Exp(-(one.foot - at).sqrMagnitude * .04f) * one.glow * 3);
         // The front stays readable: a light from behind shades the body as if it came from the side; that it is behind is seen at the bright edge and the shadow.
         var k_ = sumWay.normalized; k_.z = -Mathf.Abs(k_.z) * .7f - .12f; k_ = k_.normalized; way = new Vector4(k_.x, k_.y, k_.z, open); tone = new Vector4(s.light.r, s.light.g, s.light.b, 1);
         // Where the sun throws real shadows (Quality) the painted one is left to the lamps alone, and to the ground right under the feet.
@@ -100,7 +107,7 @@ public class Weather : MonoBehaviour
 
     void LateUpdate()
     {
-        var cam = Camera.main; if (!cam) return; var s = all[Kind]; float dt = Time.deltaTime; var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; drift += new Vector2(s.drift, s.drift * .35f) * dt;
+        var cam = Camera.main; if (!cam) return; var s = Here; float dt = Time.deltaTime; var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; drift += new Vector2(s.drift, s.drift * .35f) * dt;
         if ((Playground.On ? wish != null : Kind == 2) && (next -= dt) < 0) { next = Random.Range(7.5f, 13f); StartCoroutine(Thunderbolt(mid)); }
         Tell();
         for (int i = 0; i < 6; i++) { var h = i < Hero.Team.Count ? Hero.Team[i] : null; float want = h && h.Alive ? Foe.Left > 0 ? .30f + .45f * h.Stacks / Hero.Most + (h.Casting ? .6f : 0) : .16f : 0; var p = h ? h.transform.position + Vector3.up * .55f : Vector3.zero; fires[i] = new Vector4(p.x, p.y, p.z, Mathf.Lerp(fires[i].w, want * Mathf.Lerp(1.5f, 1, s.day), 1 - Mathf.Exp(-5 * dt))); }

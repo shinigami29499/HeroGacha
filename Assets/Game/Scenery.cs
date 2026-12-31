@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using Unity.Collections;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+/// <summary>The place a fight of Story mode is in: a set of modelled things (Tools/scenery builds them in Blender), a picture of the ground, its light and its air. A chapter without a place of its own, and every fight outside the story, keeps the court of the scene.
+/// Nothing here is in the scene: a set is read from Resources/Scenery when a field begins, so a new place needs no new build of the scene. Only looks: no rule asks for the place.</summary>
+public class Scenery : MonoBehaviour
+{
+    class Place
+    {
+        /// <summary>id: as in Design/backgrounds/places.json; set: the file of the modelled things; chapters: as counted there, the first is 1.</summary>
+        public string id, set; public int[] chapters = { }; public Weather.Sky light; public Color low, high, lamp = new(1, .47f, .15f); public float thick = 26;
+    }
+
+    static readonly Place[] all =
+    {
+        new() { id = "lin-village", set = "village", chapters = new[] { 1 }, low = new(.16f, .12f, .20f), high = new(.06f, .07f, .16f), thick = 20,
+                light = new() { sun = new(-.45f, .80f, -.40f), light = new(.50f, .56f, .84f), sky = new(.40f, .44f, .66f), haze = Color.white, tint = new(1, .99f, 1), cover = .36f, edge = .12f, drift = .012f, day = .25f, beams = .10f, shine = .16f, colour = -2 } },
+    };
+
+    const string Folder = "Scenery/"; const int Corner = 32;          // bytes of one corner in the file
+    static readonly Vector4 Area = new(-17, -7.5f, 34, 25);                              // the ground that the shade lies on, as in Tools/scenery/build.py
+    static readonly VertexAttributeDescriptor[] Layout =
+    {
+        new(VertexAttribute.Position), new(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4), new(VertexAttribute.Tangent, VertexAttributeFormat.SNorm8, 4),
+        new(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4), new(VertexAttribute.TexCoord0, VertexAttributeFormat.Float16, 2), new(VertexAttribute.TexCoord1, VertexAttributeFormat.UNorm8, 4),
+    };
+    static readonly int Low = Shader.PropertyToID("_AirLow"), High = Shader.PropertyToID("_AirHigh"), Lamp = Shader.PropertyToID("_Lamp"), LampTone = Shader.PropertyToID("_LampTone"), Map = Shader.PropertyToID("_Map");
+
+    /// <summary>The place of the field that stands, empty for the court.</summary>
+    public static string Here { get; private set; } = "";
+    /// <summary>Only for checks and films: this place, whatever is fought; null: the one of the chapter.</summary>
+    public static string Held;
+    /// <summary>Every place there is, for the checks.</summary>
+    public static IEnumerable<string> Names { get { foreach (var p in all) yield return p.id; } }
+
+    static readonly Dictionary<string, Mesh> meshes = new(); static string loaded; static readonly Vector4[] lamps = new Vector4[6];          // the meshes of the last set stay for the next field
+    readonly List<Material> skins = new(); readonly List<MeshRenderer> casting = new(); GameObject fine; Quality.Rung seen;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { meshes.Clear(); loaded = null; Here = ""; Held = null; Plain(); }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Begin() { SceneManager.sceneLoaded -= Loaded; SceneManager.sceneLoaded += Loaded; }
+    static void Loaded(Scene s, LoadSceneMode mode) { if (mode == LoadSceneMode.Single) Build(Wanted()); }
+
+    static Place Wanted()
+    {
+        string held = Held;
+#if UNITY_EDITOR
+        held ??= UnityEditor.SessionState.GetString("place", "") is { Length: > 0 } own ? own : null;          // "place <id>" of Live.cs
+#endif
+        if (held != null) return Array.Find(all, p => p.id == held);
+        return StoryRun.On ? Array.Find(all, p => Array.IndexOf(p.chapters, StoryRun.Chapter + 1) >= 0) : null;
+    }
+
+    /// <summary>Light and air of the court.</summary>
+    static void Plain() { Shader.SetGlobalVector(Low, default); Shader.SetGlobalVector(LampTone, default); Weather.At(null, null); }
+
+    static void Build(Place p)
+    {
+        Here = ""; var stage = GameObject.Find("Stage"); if (p == null || !stage || !Read(p.set) || Ground(p) is not { } ground) { Plain(); return; }
+        Material floor = null, stone = null, flame = null, cast = null;          // those of the court, so that nothing has to be in the scene for a place
+        foreach (var r in stage.GetComponentsInChildren<MeshRenderer>(true)) foreach (var m in r.sharedMaterials) if (m) switch (m.shader.name) { case "Game/Floor" when r.name == "Floor": floor = m; break; case "Game/Stone": stone ??= m; break; case "Game/Flame": flame = m; break; case "Game/Cast": cast = m; break; }
+        var shader = Resources.Load<Shader>(Folder + "Scene"); if (!floor || !shader || !shader.isSupported) { Plain(); return; }
+        for (int i = 0; i < stage.transform.childCount; i++) stage.transform.GetChild(i).gameObject.SetActive(false);
+        var s = new GameObject("Scenery").AddComponent<Scenery>(); Here = p.id;
+        Material Skin(Material m) { s.skins.Add(m); return m; }
+        var land = Skin(new Material(floor)); land.SetTexture(Map, ground); land.SetVector("_Area", Area); land.SetTexture("_ShadeMap", Resources.Load<Texture2D>(Folder + p.set + "-shade")); Crater.Paved(ground);
+        var solid = Skin(new Material(shader)); if (stone) solid.SetTexture("_Brush", stone.GetTexture("_Brush")); var leaves = Skin(new Material(solid)); leaves.SetShaderPassEnabled("SRPDefaultUnlit", false);          // no line around a blade of grass
+        s.Put("land", land); s.Put("court", solid, cast); s.Put("back", solid); s.fine = s.Put("fine", leaves); s.Put("fire", flame);
+        Shader.SetGlobalVector(Low, new Vector4(p.low.r, p.low.g, p.low.b, 1)); Shader.SetGlobalVector(High, new Vector4(p.high.r, p.high.g, p.high.b, p.thick)); Shader.SetGlobalVectorArray(Lamp, lamps); Shader.SetGlobalVector(LampTone, new Vector4(p.lamp.r, p.lamp.g, p.lamp.b, 1));
+        Weather.At(p.light, lamps); s.Suit();
+    }
+
+    static Texture2D Ground(Place p) => Resources.Load<Texture2D>(Folder + p.id + "-ground") is { } own && own ? own : null;
+
+    GameObject Put(string part, params Material[] skin)
+    {
+        if (!meshes.TryGetValue(part, out var mesh) || !skin[0]) return null; if (skin.Length > 1 && !skin[1]) skin = new[] { skin[0] };
+        var g = new GameObject(part); g.transform.SetParent(transform); g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterials = skin; r.receiveShadows = false; r.shadowCastingMode = ShadowCastingMode.Off;
+        r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; if (part is "court" or "back" or "fine") casting.Add(r); return g;
+    }
+
+    /// <summary>What the level of the picture holds (Quality.cs): the lightest one has no grass and leaves, and only the upper ones have real shadows.</summary>
+    void Suit() { seen = Quality.Now; if (fine) fine.SetActive(seen.rich >= 1); foreach (var r in casting) r.shadowCastingMode = seen.Real ? ShadowCastingMode.On : ShadowCastingMode.Off; }
+    void Update() { if (seen != Quality.Now) Suit(); }
+    void OnDestroy() { foreach (var m in skins) Destroy(m); }
+
+    /// <summary>Reads the meshes of a set as build.py wrote them: "SCN1", six lamps, the number of parts; each part has its name (8 letters), its corners and its triangles.</summary>
+    static bool Read(string set)
+    {
+        if (loaded == set) return true; var file = Resources.Load<TextAsset>(Folder + set); if (!file) return false;
+        foreach (var m in meshes.Values) if (m) Destroy(m); meshes.Clear(); loaded = null; var data = file.GetData<byte>(); int at = 4;
+        int Int() { int v = data.GetSubArray(at, 4).Reinterpret<int>(1)[0]; at += 4; return v; } float Number() { float v = data.GetSubArray(at, 4).Reinterpret<float>(1)[0]; at += 4; return v; }
+        if (data.Length < 104 || data[0] != 'S' || data[3] != '1') { Debug.LogError("Scenery: " + set + " is not a set"); return false; }
+        for (int i = 0; i < 6; i++) lamps[i] = new Vector4(Number(), Number(), Number(), Number());
+        for (int n = Int(); n > 0; n--)
+        {
+            string part = ""; for (int i = 0; i < 8; i++) if (data[at + i] != 0) part += (char)data[at + i]; at += 8; int corners = Int(), sides = Int();
+            var m = new Mesh { name = set + " " + part, hideFlags = HideFlags.DontSave }; const MeshUpdateFlags quiet = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds;
+            m.SetVertexBufferParams(corners, Layout); m.SetVertexBufferData(data, at, 0, corners * Corner, 0, quiet); at += corners * Corner;
+            m.SetIndexBufferParams(sides, IndexFormat.UInt32); m.SetIndexBufferData(data, at, 0, sides * 4, quiet); at += sides * 4;
+            m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, sides), quiet); m.bounds = new Bounds(new Vector3(0, 2, 5), new Vector3(60, 30, 50)); m.UploadMeshData(true); meshes[part] = m;
+        }
+        Resources.UnloadAsset(file); loaded = set; return true;
+    }
+}
