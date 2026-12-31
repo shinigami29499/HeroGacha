@@ -27,7 +27,7 @@ public class TouchPad : MonoBehaviour
                 if (k.jKey.wasPressedThisFrame && Hero.One) Hero.One.Ask();
                 if (k.lKey.wasPressedThisFrame && Hero.One) Hero.One.AskSkill();
                 if (k.kKey.wasPressedThisFrame) Hud.SetAuto(!Hero.Auto);
-                for (int i = 0; i < 5 && i < Hero.Team.Count; i++) if (k[Key.Digit1 + i].wasPressedThisFrame) Hud.Choose(Hero.Team[i]);
+                for (int i = 0; i < Amounts.TeamMost && i < Hero.Team.Count; i++) if (k[Key.Digit1 + i].wasPressedThisFrame) Hud.Choose(Hero.Team[i]);
             }
         }
         Stick = Demo;

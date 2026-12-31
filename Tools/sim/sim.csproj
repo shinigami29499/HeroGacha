@@ -40,6 +40,7 @@
 <Compile Include="$(Src)/Fist.cs"/>
 <Compile Include="$(Src)/Foe.cs"/>
 <Compile Include="$(Src)/FoeAfar.cs"/><Compile Include="$(Src)/FoeMini.cs"/>
+<Compile Include="$(Src)/FoePack.cs"/>
 <Compile Include="$(Src)/FoeWatch.cs"/>
 <Compile Include="$(Src)/Footwork.cs"/>
 <Compile Include="$(Src)/Formation.cs"/>
@@ -135,6 +136,7 @@
 <Compile Include="Chk.cs"/>
 <Compile Include="Coat.cs"/>
 <Compile Include="Braid.cs"/>
+<Compile Include="Cost.cs"/>
 <Compile Include="Crowd.cs"/>
 <Compile Include="Crush.cs"/>
 <Compile Include="Cues.cs"/>

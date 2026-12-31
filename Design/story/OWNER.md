@@ -402,3 +402,14 @@ daughter of war general
 ```
 
 Read by the coordinator as: Severine leaves the game entirely and this new heroine takes that place. She is of the red kingdom, the daughter of a war general.
+
+1 January 2027, with a new card and sheet of Isveig. Kept as typed.
+
+```text
+Iseveig -> art + model upgrade
+rename (optional)
+origin: ice world. after magic awaken, eternal ice melt . 
+personality: cold, nonchalent, dangerous
+```
+
+Read by the coordinator as: Isveig comes from a world of ice; when her magic awoke, the eternal ice melted. She is cold, nonchalant and dangerous. A new name is allowed but not asked for: the name Isveig stays, since it is already in the saves and speaks of ice.

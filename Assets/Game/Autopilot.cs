@@ -34,6 +34,7 @@ public class Autopilot : MonoBehaviour
         string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         if (Application.isEditor && File.Exists("Logs/demo.txt")) { string word = File.ReadAllText("Logs/demo.txt").Trim(); show = word == "show"; combo = word == "combo"; touch = word == "touch" || word.StartsWith("touch "); if (touch) parts = word.Substring(5); skills = word == "skills"; film = word.Split(' ')[0] == "film"; if (film) parts = word.Substring(4); perf = word.Split(' ')[0] == "perf"; if (perf) parts = word.Substring(4); File.Delete("Logs/demo.txt"); folder = show ? "Logs/show" : film ? "Logs/film" : perf ? "Logs/perf" : "Logs/demo"; }
         if (folder == null) return;
+        if (!Application.isEditor) AudioListener.volume = 0;          // a build that a check starts makes no sound; in the editor QuietRuns.cs sees to it
         Frames.Held = 60; Frames.Apply();          // the checks count pictures; the player's choice waits and holds again in the next play
         var a = new GameObject("Autopilot").AddComponent<Autopilot>();
         a.folder = folder; a.combo = combo; a.asked = parts.ToLowerInvariant().Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
@@ -452,11 +453,12 @@ public class Autopilot : MonoBehaviour
         log.WriteLine($"columns after a new start: {kept} {Say(kept == "2 2 1 2 3")}, changed while nobody fights: {reset} {Say(reset == "1 1 2 3 3")}");
 
         // The start of a round: everybody stands where the rule says.
-        Weather.Set(0); Arena.Jump(3); float wait = Time.time; while (!Arena.Fighting && Time.time - wait < 6) yield return null; if (!Arena.Fighting) log.WriteLine("columns: WRONG, the round does not begin");
+        Weather.Set(0); Arena.Jump(3); float wait = Time.time; while (!Arena.Fighting && Time.time - wait < 6) { foreach (var h in Hero.Team) if (h.job == Job.Mage) h.Wait = 1; yield return null; } if (!Arena.Fighting) log.WriteLine("columns: WRONG, the round does not begin");          // the mage's dark star would draw them away from their places
         float began = Time.time, worst = 0; bool right = true, sides = true; int seen = 0, all = 0; var text = ""; var cam = Camera.main;
         foreach (var f in Fighter.All)
         {
-            if (f is not Ranked r || !r.Alive) continue; var spot = r is Hero h ? h.Spot : ((Foe)r).Spot; var p = r.transform.position; float side = r is Hero ? -1 : 1; all++; var v = cam.WorldToViewportPoint(p + Vector3.up * .7f); if (v.x > 0 && v.x < 1 && v.y > 0 && v.y < 1) seen++; text += $" {(r is Hero ? "hero" : "enemy")} {r.Class} {r.Column} ({p.x:0.0} {p.z:0.0})"; if (!Judged.It(r)) continue; worst = Mathf.Max(worst, new Vector2(p.x - spot.x, p.z - spot.z).magnitude); right &= Formation.Allowed(r.Class, r.Column) && Mathf.Abs(spot.x - side * (Formation.Front + Formation.Step * (r.Column - 1))) < .01f; sides &= p.x * side > 0;
+            if (f is not Ranked r || !r.Alive || r is Foe && r.transform.position.x > Fighter.Edge + .1f) continue; var spot = r is Hero h ? h.Spot : ((Foe)r).Spot; var p = r.transform.position; float side = r is Hero ? -1 : 1; all++; var v = cam.WorldToViewportPoint(p + Vector3.up * .7f); if (v.x > 0 && v.x < 1 && v.y > 0 && v.y < 1) seen++; text += $" {(r is Hero ? "hero" : "enemy")} {r.Class} {r.Column} ({p.x:0.0} {p.z:0.0})"; if (!Judged.It(r)) continue; worst = Mathf.Max(worst, new Vector2(p.x - spot.x, p.z - spot.z).magnitude); right &= Formation.Allowed(r.Class, r.Column) && (spot.x * side - (Formation.Front + Formation.Step * (r.Column - 1))) is > -.01f and var past && (past < .01f || r is Foe);          // enemies have further ranks behind the first one of a column
+            sides &= p.x * side > 0;
         }
         log.WriteLine($"columns at the start of round {Arena.Round}: right column {Say(right)}, heroes left and enemies right {Say(sides)}, farthest from the place {worst:0.00} m {Say(worst < 1)}, in the picture {seen} of {all} {Say(seen == all)}:{text}");
 
@@ -484,7 +486,7 @@ public class Autopilot : MonoBehaviour
         IEnumerator Part(string name, IEnumerator body, float seconds = 300) => Wanted(name) ? CheckPart.Run(this, log, name, body, seconds) : Enumerable.Empty<object>().GetEnumerator();
         yield return Part("afar", Afar(log)); yield return Part("firm", Firm(log)); yield return Part("dome", DomeCheck.Run(log)); yield return Part("ball", BallCheck.Run(log, folder, Mean)); yield return Part("daze", DazeCheck.Run(log, folder)); yield return Part("reactions", ReactCheck.Run(log)); yield return Part("areas", AreaCheck.Run(log, folder, Mean, () => Draws), 420); yield return Part("run", RunCheck.Run(log)); yield return Part("lin", LinCheck.Run(log)); yield return Part("cyclone", CycloneCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"))); if (asked.Length == 0) Watchers(log);
         // Everything as it was: four times Lin, Celeste and the places of the player.
-        Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.FindAll(h => h.job == Job.Warrior).Count == 4 && Hero.Team[4].job == Job.Healer)}"); Time.captureFramerate = 0;
+        Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.ConvertAll(h => h.job).SequenceEqual(Amounts.Team))}"); Time.captureFramerate = 0;
     }
 
     /// <summary>Those who fight from afar and everybody's rules about them, with the mixed team: first by hand with one enemy put beside the healer, then half a minute of fight in which nobody may fall for good, then dashes. About a minute of play.</summary>

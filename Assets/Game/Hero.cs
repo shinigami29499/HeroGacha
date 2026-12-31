@@ -109,7 +109,7 @@ public partial class Hero : Ranked
     const int Sharp = 3, Fans = 3, Fan = 7;          // every so many arrows one is stronger; fans of the storm, arrows of each
     const float SharpTimes = 2;          // the stronger arrow: times the damage
     const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, InnerFire = 1.2f; const int BlessStacks = 3;          // supporter: seconds, times the speed, times the mana, stacks of attack
-    public float Wait { get; private set; } float healing, spark;    // Wait: seconds until skill 2 works again
+    public float Wait { get; internal set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
     /// <summary>Ultimates are used by themselves as soon as they are worth it.</summary>
     public static bool Auto = true; static float called = -9;        // when somebody last called one by itself

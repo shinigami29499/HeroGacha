@@ -2,7 +2,8 @@
 // the light of the open sky from everywhere, and the fires. Weather.cs sets the values and computes the same clouds for the figures; keep Open here and Weather.Open alike.
 #ifndef GAME_LIGHT
 #define GAME_LIGHT
-float4 _Fires[6];             // burning figures: place, strength (set by Weather)
+#define FIRES 8                // Weather.FiresMost
+float4 _Fires[FIRES];             // burning figures: place, strength (set by Weather)
 float4 _Air;                  // x: how bright the day is, y: wet, z: snow, w: glow of a lightning in the clouds
 float4 _Sun;                  // way to the sun or the moon
 float4 _SunTone, _SkyTone;    // light that comes straight from it; light of the sky, which also reaches the shade
@@ -27,7 +28,10 @@ half3 Pools(float3 w, float3 n)
     for (int i = 0; i < 6; i++)
     {
         float4 lamp = LampAt(i); float3 d = lamp.xyz - w; float far = dot(d, d); lamps += lamp.w * exp(-far * .13) * (.35 + .65 * saturate(dot(n, d) * rsqrt(far + .01) * .5 + .5)) * (.93 + .07 * sin(t * (2.1 + i * .37) + i * 2));
-        d = _Fires[i].xyz - w; far = dot(d, d); fires += exp(-far * .95) * _Fires[i].w * (.4 + .6 * saturate(dot(n, d) * rsqrt(far + .01) * .5 + .5));
+    }
+    for (int k = 0; k < FIRES; k++)
+    {
+        float3 d = _Fires[k].xyz - w; float far = dot(d, d); fires += exp(-far * .95) * _Fires[k].w * (.4 + .6 * saturate(dot(n, d) * rsqrt(far + .01) * .5 + .5));
     }
     float3 glow = 0; int n_ = (int)_Glows;
     for (int j = 0; j < n_; j++) { float3 to = _Glow[j].xyz - w; float off = dot(to, to); glow += _GlowTone[j].rgb * (exp(-off * _Glow[j].w) * (.35 + .65 * saturate(dot(n, to) * rsqrt(off + .01) * .6 + .4))); }

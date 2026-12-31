@@ -58,10 +58,10 @@ Shader "Game/Floor"
                         // The moon or a low sun itself, mirrored: a disc in calm water, a trail of glitter where drops stir it.
                         float3 look = normalize(i.w - _WorldSpaceCameraPos); float2 stir = (float2(Noise(i.w.xz * 7 + t * 1.1), Noise(i.w.zx * 7 - t * .9 + 5)) - .5) * .07 + rings * .03; float3 back = normalize(float3(look.x + stir.x, -look.y, look.z + stir.y)); float hit = saturate(dot(back, _Sun.xyz));
                         mirror += _SunTone.rgb * (pow(hit, 1400) * 7 + pow(hit, 90) * .8);
-                        for (int k = 0; k < 6; k++)
+                        for (int k = 0; k < 6; k++) { float4 lamp = LampAt(k); float2 d = lamp.xz - float2(0, 2.6) - q; mirror += LampGlow() * (1.2 * lamp.w) * exp(-d.x * d.x * 2.4 - d.y * d.y * .32); }
+                        for (int j = 0; j < FIRES; j++)
                         {
-                            float4 lamp = LampAt(k); float2 d = lamp.xz - float2(0, 2.6) - q; mirror += LampGlow() * (1.2 * lamp.w) * exp(-d.x * d.x * 2.4 - d.y * d.y * .32);
-                            d = _Fires[k].xz - float2(0, .75) - q; mirror += half3(1.3, .46, .10) * _Fires[k].w * exp(-d.x * d.x * 9 - d.y * d.y * 1.8);
+                            float2 d = _Fires[j].xz - float2(0, .75) - q; mirror += half3(1.3, .46, .10) * _Fires[j].w * exp(-d.x * d.x * 9 - d.y * d.y * 1.8);
                         }
                         o = lerp(o, mirror, pool * .62 + wet * .07); o += half3(.30, .36, .44) * rings * wet * (.35 + .65 * pool);
                     }

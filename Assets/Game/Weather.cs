@@ -19,6 +19,7 @@ public class Weather : MonoBehaviour
         new() { sun = new(.45f, .74f, -.50f), light = new(.62f, .52f, .34f), sky = new(.50f, .60f, .80f), haze = new(.85f, 1.1f, 1.5f), tint = new(1, 1, 1.03f), cover = .46f, edge = .11f, drift = .014f, day = .7f, snow = .66f, fall = .85f, wind = -.7f, beams = .13f, shine = .12f, colour = -6 },
         new() { sun = new(-.20f, .69f, .69f), light = new(.46f, .64f, 1.0f), sky = new(.22f, .29f, .52f), haze = new(.22f, .42f, 1.0f), tint = new(.97f, 1, 1.03f), cover = .42f, edge = .09f, drift = .013f, day = 0, wet = .55f, beams = .26f, shine = .12f, colour = 0 },
     };
+    const int FiresMost = Amounts.TeamMost + 1;          // a light for every body, both sisters of Evamor; as many as _Fires in Light.hlsl and the loop in Floor.shader
     static readonly int Air = Shader.PropertyToID("_Air"), Fires = Shader.PropertyToID("_Fires"), Strike = Shader.PropertyToID("_Strike"), Fall = Shader.PropertyToID("_Fall"), Mid = Shader.PropertyToID("_Mid"), Sun = Shader.PropertyToID("_Sun"), SunTone = Shader.PropertyToID("_SunTone"), SkyTone = Shader.PropertyToID("_SkyTone"), Cloud = Shader.PropertyToID("_Cloud"), Haze = Shader.PropertyToID("_HazeTone"), Own = Shader.PropertyToID("_Own");
 
     /// <summary>The light of the place the fight is in (Scenery.cs), in dry evening weather; null: the evening of the court. Rain, snow and night are the same everywhere.</summary>
@@ -42,7 +43,7 @@ public class Weather : MonoBehaviour
     public static void Hold() { if (!one) return; one.drift = new Vector2(17, 23); Shader.SetGlobalFloat("_Since", Time.time); one.Tell(); }
     public static void Free() => Shader.SetGlobalFloat("_Since", 0);
 
-    Mesh mesh, strips; ColorAdjustments grade; float next = 4, glow; LineRenderer[] lines; Vector3 foot; Vector2 drift; readonly Vector4[] fires = new Vector4[6]; MaterialPropertyBlock look;
+    Mesh mesh, strips; ColorAdjustments grade; float next = 4, glow; LineRenderer[] lines; Vector3 foot; Vector2 drift; readonly Vector4[] fires = new Vector4[FiresMost]; MaterialPropertyBlock look;
     public const float Reach = 1.9f, Gathers = .6f, Falls = .05f;          // metres around the lightning in which it hits; seconds it gathers, seconds from the bolt to the blow
     public static int Strikes, Hits, Burnt;                  // for the checks
 
@@ -110,7 +111,7 @@ public class Weather : MonoBehaviour
         var cam = Camera.main; if (!cam) return; var s = Here; float dt = Time.deltaTime; var mid = Hero.One ? Hero.One.transform.position : Vector3.zero; drift += new Vector2(s.drift, s.drift * .35f) * dt;
         if ((Playground.On ? wish != null : Kind == 2) && (next -= dt) < 0) { next = Random.Range(7.5f, 13f); StartCoroutine(Thunderbolt(mid)); }
         Tell();
-        for (int i = 0; i < 6; i++) { var h = i < Hero.Team.Count ? Hero.Team[i] : null; float want = h && h.Alive ? Foe.Left > 0 ? .30f + .45f * h.Stacks / Hero.Most + (h.Casting ? .6f : 0) : .16f : 0; var p = h ? h.transform.position + Vector3.up * .55f : Vector3.zero; fires[i] = new Vector4(p.x, p.y, p.z, Mathf.Lerp(fires[i].w, want * Mathf.Lerp(1.5f, 1, s.day), 1 - Mathf.Exp(-5 * dt))); }
+        for (int i = 0; i < FiresMost; i++) { var h = i < Hero.Team.Count ? Hero.Team[i] : null; float want = h && h.Alive ? Foe.Left > 0 ? .30f + .45f * h.Stacks / Hero.Most + (h.Casting ? .6f : 0) : .16f : 0; var p = h ? h.transform.position + Vector3.up * .55f : Vector3.zero; fires[i] = new Vector4(p.x, p.y, p.z, Mathf.Lerp(fires[i].w, want * Mathf.Lerp(1.5f, 1, s.day), 1 - Mathf.Exp(-5 * dt))); }
         Shader.SetGlobalVectorArray(Fires, fires); float x = cam.transform.position.x;
         look.SetVector(Mid, new Vector4(x, 0, mid.z + 1.5f, s.beams)); Graphics.DrawMesh(strips, Matrix4x4.identity, beam, 0, null, 0, look, false, false);
         if (s.fall <= 0 && Quality.Now.rich > 1 && (motes ??= Motes()) is { } dust) { look.SetVector(Fall, new Vector4(Quality.Now.rich * .4f, 0, 0, 1)); Graphics.DrawMesh(mesh, Matrix4x4.identity, dust, 0, null, 0, look, false, false); }

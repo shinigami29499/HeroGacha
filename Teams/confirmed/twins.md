@@ -1,5 +1,9 @@
 # Evamor: one hero, two bodies
 
+## Newest: two places (owner, 1 January 2027)
+
+"twin count as 2 hero. their stats is boosted and display separtedly". This replaces "one hero, one place in the team" and the single shared bar below. Details: `team-and-monsters.md`.
+
 ## Newest on both sisters' looks, 1 January 2027
 
 Owner, to the coordinator, with a card and four sheets (`D:\AnimeArt\HeroGacha\work\twins-owner-2027-01-01\`: card, sheet-white, detail-white, sheet-black, detail-black), as typed: "twin art + model visual upgrade".
