@@ -33,7 +33,7 @@ Shader "Game/Floor"
             }
             half4 frag(V i) : SV_Target
             {
-                half4 f = SAMPLE_TEXTURE2D(_Map, sampler_Map, Lies(i.w)); half fire = 1 - f.a; float t = SKY_CLOCK;      // alpha: lava in the cracks
+                half4 f = SAMPLE_TEXTURE2D(_Map, sampler_Map, Lies(i.w)); f.rgb = Paved(f.rgb); half fire = 1 - f.a; float t = SKY_CLOCK;      // alpha: lava in the cracks
                 half3 o = f.rgb * lerp(1, half3(.62, .52, .66), _Deep);
                 if (_Size.x > 9) o = lerp(dot(o, half3(.3, .59, .11)), o, .68) * half3(.80, .81, .84);                // duller and darker than the fighters, as in League of Legends
                 else o *= lerp(half3(.62, .56, .66), half3(1.04, 1, .96), smoothstep(-2.3, .2, i.w.z));

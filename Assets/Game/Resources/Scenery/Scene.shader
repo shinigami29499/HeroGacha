@@ -60,6 +60,7 @@ Shader "Game/Scene"
                 float3 eye = normalize(_WorldSpaceCameraPos - i.w); half shine = pow(saturate(dot(n, normalize(_Sun.xyz + eye))), 22); o += gloss * (_SunTone.rgb * (shine * open * .7) + _SkyTone.rgb * (pow(1 - saturate(dot(n, eye)), 3) * .35)) * ao;
                 o += _Air.y * smoothstep(.7, 1, n.y) * base * (_SkyTone.rgb * .35 + _SunTone.rgb * open * .5); o += (base + .015) * Pools(i.w, n) * (1.15 * (ao * .6 + .4));
                 o = lerp(i.c.rgb * 2.1, o, i.c.a) + glow;
+                o = max(0, lerp(dot(o, half3(.3, .59, .11)), o, 1.12));          // the grading of the picture takes colour away, which suits the fighters' bright cloth more than stone and leaves
                 return half4(Air(o, i.w), 1);
             }
             ENDHLSL

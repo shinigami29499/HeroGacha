@@ -13,16 +13,22 @@ public class Scenery : MonoBehaviour
     {
         /// <summary>id: as in Design/backgrounds/places.json; set: the file of the modelled things; chapters: as counted there, the first is 1.</summary>
         public string id, set; public int[] chapters = { }; public Weather.Sky light; public Color low, high, lamp = new(1, .47f, .15f); public float thick = 26;
+        /// <summary>Colour of the ground as long as the place has no picture of its own (id-ground.png): the shared stones are painted in it.</summary>
+        public Color ground = Color.grey;
     }
 
     static readonly Place[] all =
     {
-        new() { id = "lin-village", set = "village", chapters = new[] { 1 }, low = new(.16f, .12f, .20f), high = new(.06f, .07f, .16f), thick = 20,
-                light = new() { sun = new(-.45f, .80f, -.40f), light = new(.50f, .56f, .84f), sky = new(.40f, .44f, .66f), haze = Color.white, tint = new(1, .99f, 1), cover = .36f, edge = .12f, drift = .012f, day = .25f, beams = .10f, shine = .16f, colour = -2 } },
-        new() { id = "silver-city", set = "lake", chapters = new[] { 14 }, low = new(.20f, .24f, .46f), high = new(.10f, .13f, .32f), lamp = new(.80f, .84f, 1), thick = 24,
-                light = new() { sun = new(-.40f, .78f, -.48f), light = new(.70f, .78f, 1.10f), sky = new(.44f, .49f, .78f), haze = Color.white, tint = new(.98f, .99f, 1), cover = .20f, edge = .12f, drift = .010f, day = .35f, beams = .16f, shine = .30f, colour = -2 } },
-        new() { id = "lamp-road", set = "avenue", chapters = new[] { 31 }, low = new(.78f, .52f, .30f), high = new(.62f, .40f, .34f), lamp = new(1, .62f, .24f), thick = 30,
-                light = new() { sun = new(.62f, .60f, -.50f), light = new(1.12f, .82f, .46f), sky = new(.56f, .56f, .72f), haze = Color.white, tint = new(1, .99f, .97f), cover = .16f, edge = .14f, drift = .012f, day = .7f, beams = .26f, shine = .10f } },
+        new() { id = "lin-village", set = "village", chapters = new[] { 1 }, ground = new(.56f, .46f, .37f), low = new(.16f, .12f, .20f), high = new(.06f, .07f, .16f), thick = 20,
+                light = new() { sun = new(-.45f, .80f, -.40f), light = new(.44f, .52f, .92f), sky = new(.29f, .33f, .58f), haze = Color.white, tint = new(1, .99f, 1), cover = .36f, edge = .12f, drift = .012f, day = .25f, beams = .10f, shine = .16f, colour = 6 } },
+        new() { id = "silver-city", set = "lake", chapters = new[] { 14 }, ground = new(.70f, .72f, .80f), low = new(.20f, .24f, .46f), high = new(.10f, .13f, .32f), lamp = new(.80f, .84f, 1), thick = 24,
+                light = new() { sun = new(-.40f, .78f, -.48f), light = new(.72f, .82f, 1.22f), sky = new(.36f, .41f, .72f), haze = Color.white, tint = new(.98f, .99f, 1), cover = .20f, edge = .12f, drift = .010f, day = .35f, beams = .08f, shine = .22f, colour = 8 } },
+        new() { id = "lamp-road", set = "avenue", chapters = new[] { 31 }, ground = new(.80f, .72f, .56f), low = new(.78f, .52f, .30f), high = new(.62f, .40f, .34f), lamp = new(1, .62f, .24f), thick = 30,
+                light = new() { sun = new(.62f, .60f, -.50f), light = new(1.42f, 1.02f, .56f), sky = new(.56f, .54f, .66f), haze = Color.white, tint = new(1, .99f, .97f), cover = .16f, edge = .14f, drift = .012f, day = .7f, beams = .12f, shine = .10f, colour = 10 } },
+        new() { id = "red-fortress", set = "fortress", ground = new(.58f, .34f, .30f), low = new(.44f, .16f, .13f), high = new(.30f, .12f, .20f), lamp = new(1, .47f, .15f), thick = 22,
+                light = new() { sun = new(.70f, .55f, -.45f), light = new(1.30f, .66f, .36f), sky = new(.46f, .38f, .52f), haze = Color.white, tint = new(1, .985f, .97f), cover = .24f, edge = .12f, drift = .014f, day = .45f, beams = .12f, shine = .14f, colour = 6 } },
+        new() { id = "hidden-village", set = "hidden", ground = new(.67f, .66f, .57f), low = new(.58f, .68f, .62f), high = new(.62f, .70f, .70f), lamp = new(1, .66f, .30f), thick = 16,
+                light = new() { sun = new(.50f, .78f, -.38f), light = new(1.02f, 1.02f, .78f), sky = new(.56f, .66f, .66f), haze = Color.white, tint = new(.99f, 1, .99f), cover = .26f, edge = .16f, drift = .010f, day = .75f, beams = .22f, shine = .10f, colour = 8 } },
     };
 
     const string Folder = "Scenery/"; const int Corner = 32;          // bytes of one corner in the file
@@ -32,7 +38,8 @@ public class Scenery : MonoBehaviour
         new(VertexAttribute.Position), new(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4), new(VertexAttribute.Tangent, VertexAttributeFormat.SNorm8, 4),
         new(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4), new(VertexAttribute.TexCoord0, VertexAttributeFormat.Float16, 2), new(VertexAttribute.TexCoord1, VertexAttributeFormat.UNorm8, 4),
     };
-    static readonly int Low = Shader.PropertyToID("_AirLow"), High = Shader.PropertyToID("_AirHigh"), Lamp = Shader.PropertyToID("_Lamp"), LampTone = Shader.PropertyToID("_LampTone"), Map = Shader.PropertyToID("_Map");
+    static readonly int Low = Shader.PropertyToID("_AirLow"), High = Shader.PropertyToID("_AirHigh"), Lamp = Shader.PropertyToID("_PlaceLamp"), LampTone = Shader.PropertyToID("_PlaceTone"), Map = Shader.PropertyToID("_Map"), Tone = Shader.PropertyToID("_GroundTone");
+    const float Stones = .27f;          // how bright the shared picture is
 
     /// <summary>The place of the field that stands, empty for the court.</summary>
     public static string Here { get; private set; } = "";
@@ -59,11 +66,11 @@ public class Scenery : MonoBehaviour
     }
 
     /// <summary>Light and air of the court.</summary>
-    static void Plain() { Shader.SetGlobalVector(Low, default); Shader.SetGlobalVector(LampTone, default); Weather.At(null, null); }
+    static void Plain() { Shader.SetGlobalVector(Low, default); Shader.SetGlobalVector(Tone, default); Shader.SetGlobalVector(LampTone, default); Weather.At(null, null); }
 
     static void Build(Place p)
     {
-        Here = ""; var stage = GameObject.Find("Stage"); if (p == null || !stage || !Read(p.set) || Ground(p) is not { } ground) { Plain(); return; }
+        Here = ""; var stage = GameObject.Find("Stage"); if (p == null || !stage || !Read(p.set) || Ground(p, out var tone) is not { } ground) { Plain(); return; }
         Material floor = null, stone = null, flame = null, cast = null;          // those of the court, so that nothing has to be in the scene for a place
         foreach (var r in stage.GetComponentsInChildren<MeshRenderer>(true)) foreach (var m in r.sharedMaterials) if (m) switch (m.shader.name) { case "Game/Floor" when r.name == "Floor": floor = m; break; case "Game/Stone": stone ??= m; break; case "Game/Flame": flame = m; break; case "Game/Cast": cast = m; break; }
         var shader = Resources.Load<Shader>(Folder + "Scene"); if (!floor || !shader || !shader.isSupported) { Plain(); return; }
@@ -73,11 +80,16 @@ public class Scenery : MonoBehaviour
         var land = Skin(new Material(floor)); land.SetTexture(Map, ground); land.SetVector("_Area", Area); land.SetTexture("_ShadeMap", Resources.Load<Texture2D>(Folder + p.set + "-shade")); Crater.Paved(ground);
         var solid = Skin(new Material(shader)); if (stone) solid.SetTexture("_Brush", stone.GetTexture("_Brush")); var leaves = Skin(new Material(solid)); leaves.SetShaderPassEnabled("SRPDefaultUnlit", false);          // no line around a blade of grass
         s.Put("land", land); s.Put("court", solid, cast); s.Put("back", solid); s.Put("mirror", leaves); if (Resources.Load<Shader>(Folder + "Water") is { } wet && wet) s.Put("water", Skin(new Material(wet))); s.fine = s.Put("fine", leaves); s.Put("fire", flame);
-        Shader.SetGlobalVector(Low, new Vector4(p.low.r, p.low.g, p.low.b, 1)); Shader.SetGlobalVector(High, new Vector4(p.high.r, p.high.g, p.high.b, p.thick)); Shader.SetGlobalVectorArray(Lamp, lamps); Shader.SetGlobalVector(LampTone, new Vector4(p.lamp.r, p.lamp.g, p.lamp.b, 1));
+        Shader.SetGlobalVector(Tone, tone); Shader.SetGlobalVector(Low, new Vector4(p.low.r, p.low.g, p.low.b, 1)); Shader.SetGlobalVector(High, new Vector4(p.high.r, p.high.g, p.high.b, p.thick)); Shader.SetGlobalVectorArray(Lamp, lamps); Shader.SetGlobalVector(LampTone, new Vector4(p.lamp.r, p.lamp.g, p.lamp.b, 1));
         Weather.At(p.light, lamps); s.Suit();
     }
 
-    static Texture2D Ground(Place p) => Resources.Load<Texture2D>(Folder + p.id + "-ground") is { } own && own ? own : null;
+    /// <summary>The place's own picture of the ground, or the shared stones in its colour.</summary>
+    static Texture2D Ground(Place p, out Vector4 tone)
+    {
+        tone = default; var own = Resources.Load<Texture2D>(Folder + p.id + "-ground"); if (own) return own;
+        var c = p.ground.linear / Stones; tone = new Vector4(c.r, c.g, c.b, 1); own = Resources.Load<Texture2D>(Folder + "stones-ground"); return own ? own : null;
+    }
 
     GameObject Put(string part, params Material[] skin)
     {

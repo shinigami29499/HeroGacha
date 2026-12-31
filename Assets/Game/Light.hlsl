@@ -15,10 +15,10 @@ TEXTURE2D_SHADOW(_MainLightShadowmapTexture); SAMPLER_CMP(sampler_LinearClampCom
 #define SKY_CLOCK (_Time.y - _Since)
 static const float3 Lamps[6] = { float3(-4.6, 1.3, 5.2), float3(3.4, 1.3, 5.2), float3(-7.6, 1.2, 4.7), float3(8.1, 1.2, 4.7), float3(-24.6, 1.3, 5.2), float3(23.4, 1.3, 5.2) };          // fire bowls and lanterns, see Stage.cs
 
-// A place of the story brings its own lamps (Scenery.cs): place, w: strength; _LampTone: their colour, a 1: they count instead of those of the court.
-float4 _Lamp[6]; half4 _LampTone;
-float4 LampAt(int i) { return _LampTone.a > .5 ? _Lamp[i] : float4(Lamps[i], 1); }
-half3 LampGlow() { return _LampTone.a > .5 ? _LampTone.rgb : half3(1.0, .47, .15); }
+// A place of the story brings its own lamps (Scenery.cs): place, w: strength; _PlaceTone: their colour, a 1: they count instead of those of the court.
+float4 _PlaceLamp[6]; half4 _PlaceTone;
+float4 LampAt(int i) { return _PlaceTone.a > .5 ? _PlaceLamp[i] : float4(Lamps[i], 1); }
+half3 LampGlow() { return _PlaceTone.a > .5 ? _PlaceTone.rgb : half3(1.0, .47, .15); }
 
 // Warm light of bowls, lanterns and burning figures. n: which way the surface looks.
 half3 Pools(float3 w, float3 n)
