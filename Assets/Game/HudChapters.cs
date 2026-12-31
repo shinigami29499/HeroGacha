@@ -140,7 +140,7 @@ public partial class Hud
     void ChapterPage()
     {
         Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen];
-        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 40, PageH - 88 - EdgeB, "chaptercard", c.hero, art); } Header(all, "chapterback", Said("fight.first", Numbered(chosen)), () => Open("chapters"), Art(c) != null);
+        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 40, PageH - 88 - EdgeB, "chaptercard", c.hero, art); } Deck(chapterPage, Court); Header(all, "chapterback", Said("fight.first", Numbered(chosen)), () => Open("chapters"), Art(c) != null);          // on the dark ground of the chapter list: the light frame lay over the hero and made her pale
         // The text on one soft panel, its name above it.
         const float high = PageH - MainH - 150, bar = 70, left = 56; float wide = Mathf.Clamp(PageW - 1090, 1240, 1760), from = PageW - 40 - wide, column = wide - 2 * left; const float top = bar + 34, room = high - top - 34;
         var r = At(all, from, 40, wide, high); Slide(r, 50); var paper = Flat(At(r, 0, 0, wide, high), A(Color.white, .92f)).Round(28);
@@ -162,8 +162,8 @@ public partial class Hud
 
         // On into the fight.
         int fight = chosen; Orange(all, PageW - 40 - MainW, PageH - MainH - Mathf.Max(40, EdgeB), true, "chapterfight", "Fight", () => { if (Newcomer) ToFight(fight); else Open("ready"); });
-        string rule = Rule_(chosen), says = Has(rule) ? Said(rule) : ""; float room_ = PageW - 40 - MainW - 30 - from; var fresh = Word(At(all, from, PageH - 140 - EdgeB, room_, 96), says, 32, Ink, TextAnchor.MiddleLeft, true, false, true); while (fresh.preferredHeight > 96 && fresh.fontSize > 28) fresh.fontSize -= 1;          // what is new in this fight
-        Word(At(all, from, PageH - 42 - EdgeB, room_, 44), Said("story.rounds", StoryRun.Rounds(chosen)), 28, Lead, TextAnchor.MiddleLeft, true, false);
+        string rule = Rule_(chosen), says = Has(rule) ? Said(rule) : ""; float room_ = PageW - 40 - MainW - 30 - from; var fresh = Word(At(all, from, PageH - 140 - EdgeB, room_, 96), says, 32, White, TextAnchor.MiddleLeft, true, true, true); while (fresh.preferredHeight > 96 && fresh.fontSize > 28) fresh.fontSize -= 1;          // what is new in this fight
+        Word(At(all, from, PageH - 42 - EdgeB, room_, 44), Said("story.rounds", StoryRun.Rounds(chosen)), 28, Dim, TextAnchor.MiddleLeft, true);
     }
 
     /// <summary>Before a story fight (owner's sample of a team screen, 29 December 2026): the team as tall cards, and at the right one dark panel with the fight, what it gives, and the way in. Our own drawings and words.</summary>
