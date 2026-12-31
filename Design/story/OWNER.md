@@ -375,3 +375,12 @@ red kingdom: fire enhancer user, excelence warrior. move solenne to red kingdom.
 ```
 
 Read by the coordinator as: the gold kingdom is a holy city of believers in the god, strong in holy magic. The silver kingdom defies magic and is known for assassins and manipulators. The red kingdom is home to excellent warriors who strengthen themselves with fire. Solenne now belongs to the red kingdom (this replaces the gold kingdom said earlier the same day) and is a high sorcerer who excels in fire spells.
+
+1 January 2027, with the card and sheet of a new knight. Kept as typed.
+
+```text
+knight
+origin: yellow kingdom. captain of high priest procetion company
+```
+
+Read by the coordinator as: a new Knight hero, captain of the company that protects the high priest. "Yellow kingdom" is the gold kingdom (earlier lore placed Celestia in the yellow kingdom, and she is now the high priestess of the gold kingdom).
