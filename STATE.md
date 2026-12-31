@@ -6,6 +6,10 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 Owner: "at 98% weekly then start wrap up. otherwise exhaust credit. I go to sleep now. I allow bypass perms. U can do what u need". Every session: commit and push after each step; check the weekly limit (`get_usage`) between steps; at 98% commit, push, write what is left in your team note, and stop. 1.39 is released as soon as its finished parts pass, without waiting for late ones.
 
+## 1.42 is NOT out: wrapped up for an account change (31 December)
+
+- **Left to do (Release):** `claude/model-tansy-walk` `0d2e2694`, pushed, not on `main`. Join it, check (Unity film of Tansy walking, demo fight, old saves), publish as `Teams/release.md` says, with a patch line that claims only longer steps and boots showing more often; mark the glide line in `Teams/bugs.md` as improved, not gone.
+
 ## 1.41 is out (31 December, build 47)
 
 - Suyin's robe, Tansy's skirt and Lielle's hair; details in `Teams/release.md`. Not checked: a phone, the Windows self-update.

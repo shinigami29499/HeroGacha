@@ -1,5 +1,11 @@
 # Release lead
 
+## Hand-over: 1.42 (31 December, account change)
+
+- `0d2e2694` was joined locally in `.claude/worktrees/release-134` (branch `claude/release-lead-139`) and a Unity check was started there (`Logs/`); its result was not read. Nothing of 1.42 is published.
+- That copy may hold an uncommitted temporary change in `Assets/Game/FilmCheck.cs` (a `suyin` word): drop it with `git checkout -- .`.
+- Copy `D:/AnimeArt/HeroGacha/work/release-141/ship.py` to `release-142`, change `LINES`, run through `heavy.py --need 6`, then `three.sh update` and `git push origin HEAD:main`.
+
 ## 1.41 is out (31 December, build 47): start here
 
 - **Out:** APK 243 MB, Windows 267 MB, small update from 1.40 3.6 MB; `three.sh update` answers 1.41.
