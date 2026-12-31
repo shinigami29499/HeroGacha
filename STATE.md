@@ -81,6 +81,13 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
+**1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):
+1. Tansy: `tansy-owner-2027-01-01/`. Card is on `main`, not in 1.50. Model from `sheet.webp` (`Tools/make_healer.py`, `Tools/healer_parts.py`), plus skills: life per second regeneration and a damage reduction buff.
+2. Lin: `lin-owner-2027-01-01/`. Card on `main`, not in 1.50. Model (`Tools/make_red.py`, `Tools/red_parts.py`).
+3. Solenne (replaces Nashira): `mage-owner-2027-01-01/`, `sheet.webp` (`sheet-first.webp` is the old one). Card and model, hero key exactly "Solenne", no "Nashira" left. Merge `claude/happy-shannon-cfe49e` (`fd2eaa95`, story text) together with that code change, not before; `role.Nashira` in `screens.txt` and the playground lines are for the UI writer. Remove Nashira only when the new mage works.
+4. Suyin: `suyin-owner-2027-01-01/`. Card and model, sword and scabbard.
+5. Celestia, added again: `celestia-owner-2027-01-01/`. Gold kingdom high priestess; card and model.
+
 **Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 31 December 17:15 ("continue"). The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
 
 **Next, in order:**
