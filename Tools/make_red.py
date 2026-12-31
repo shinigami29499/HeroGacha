@@ -1,120 +1,133 @@
 """Builds Lin on the skeleton, face, hands and legs of our own VRoid hero.
 blender -b --factory-startup -P Tools/make_red.py -- hero.vrm Assets/Design [review folder]
-First Tools/vrm2fbx.py does the import and the lists, then this reshapes the body and adds hair, clothes and armour.
-Metres, Z up, she looks to -Y, her left is +X. Hair and clothes follow her card (Assets/Art/lin/card.png, 30 December 2026); what it does not show (boots, back) follows its leather and wraps. Sizes come from the first sheet (Design/ref/sheet.png)."""
+First Tools/vrm2fbx.py does the import and the lists, then this reshapes the body and adds hair and clothes (red_parts.py).
+Metres, Z up, she looks to -Y, her left is +X. Everything follows the owner's four-view sheet of 1 January 2027 (work/lin-owner-2027-01-01/sheet.webp); its card gives the face.
+Sizes are measured on that sheet: 646 pixels from the bun to the floor, one pixel is .00243 m of the fight body. Places are written as those of the fight body (x, depth on the sheet, height); T, L, A, H and B give the places of the grown one."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
 FORM = 2
 exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), "hero_base.py", "exec"))
 ASSETS = "Design"; exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
-# ---------------------------------------------------------------- trunk, on which vest, corset and coat lie: height, front, back, half width
-TRUNK = [(.80, -.090, .095, .150), (.86, -.104, .108, .148), (.92, -.106, .104, .149), (.98, -.104, .072, .134), (1.02, -.100, .052, .116), (1.045, -.097, .045, .101), (1.07, -.096, .042, .096),
-         (1.12, -.106, .050, .106), (1.17, -.126, .066, .124), (1.22, -.143, .078, .132), (1.255, -.134, .084, .132), (1.30, -.098, .085, .124), (1.335, -.055, .082, .104), (1.365, -.024, .078, .072), (1.40, -.018, .072, .056)]
-TRUNK = [(*r[:3], r[3] * (1 + .055 * math.exp(-((r[0] - 1.28) / .06) ** 2)), *r[4:]) for r in TRUNK]          # broader back
-Z = [r[0] for r in TRUNK]
+# ---------------------------------------------------------------- from the fight body, as measured on the sheet, to the grown one
+JOINT = {b.name: group(b.name)(rig.matrix_world @ b.head_local) for b in rig.data.bones}; fight_build()
+SMALLER = .88                                            # the head of the sheet is 6.4 to the body, that of the common base 5.3: once more smaller than HEADSIZE, at the very end (LAST)
+def back_way(f, lo, hi):
+    xs = np.linspace(lo, hi, 900); ys = np.array([f(x) for x in xs]); return lambda y: float(np.interp(y, ys, xs))
+_tz = back_way(lambda z: small_trunk(Vector((0, 0, z))).z, .30, 1.50); _lz = back_way(lambda z: small_leg(Vector((.083, 0, z))).z, -.03, .95); _ax = back_way(lambda x: small_arm(Vector((x, 0, 1.331))).x, .02, .75)
+def T(x, y, z): g = _tz(z); q = small_trunk(Vector((1, 1.012, g))); return Vector((x / q.x, .012 + (y - .012) / (q.y - .012), g))
+def L(x, y, z):
+    g, jx, s = _lz(z), JOINT["J_Bip_L_UpperLeg"].x, 1 if x > 0 else -1; a, b, c = (small_leg(Vector(q)) for q in ((jx, 0, g), (jx + 1, 0, g), (jx, 1, g)))
+    return Vector((s * (jx + (abs(x) - a.x) / (b.x - a.x)), (y - a.y) / (c.y - a.y), g))
+def A(x, y, z):
+    g, s = _ax(abs(x)), 1 if x > 0 else -1; a, b = small_arm(Vector((g, 0, 0))), small_arm(Vector((g, 1, 1))); return Vector((s * g, (y - a.y) / (b.y - a.y), (z - a.z) / (b.z - a.z)))
+JH, SH_, BIG = JOINT["J_Bip_C_Head"].copy(), stand("C_Head").copy(), SIZES["J_Bip_C_Head"] * HEADSIZE * SMALLER
+def H(x, d, z): return JH + (Vector((x, d + .028, z)) - SH_) / BIG
+
+# the skull under the hair, lower and slimmer than the common one
+def low_crown(z): return z if z < 1.585 else 1.585 + (z - 1.585) * .60
+MID, SIZE = Vector((0, .020, 1.588)), Vector((.108, .128, .128))
+def skull(az, el, off=0):
+    up = el > 0; c = math.cos(el) ** (.72 if up else 1); return MID + Vector((math.sin(az) * c * (SIZE.x + off), -math.cos(az) * c * (SIZE.y + off), math.sin(el) * ((.080 if up else SIZE.z) + off)))
+for one in (face, body):
+    m, back = one.matrix_world.copy(), one.matrix_world.inverted(); rows_ = [k.data for k in one.data.shape_keys.key_blocks] if one.data.shape_keys else []
+    for data in rows_ + [one.data.vertices]:
+        for v in data:
+            p = m @ v.co
+            if p.z > 1.585 and abs(p.x) < .3: v.co = back @ Vector((p.x, p.y, low_crown(p.z)))
+
+# ---------------------------------------------------------------- trunk: height, front, back (depth on the sheet), half width
+TRUNK = [(.700, -.110, .076, .124), (.74, -.113, .080, .128), (.80, -.116, .086, .131), (.84, -.119, .082, .129), (.88, -.120, .072, .123), (.92, -.121, .060, .113), (.95, -.121, .051, .103), (.975, -.120, .046, .094), (1.00, -.120, .045, .088), (1.03, -.122, .045, .090),
+         (1.056, -.126, .047, .097), (1.076, -.141, .051, .107), (1.10, -.155, .055, .115), (1.125, -.157, .060, .118), (1.15, -.146, .065, .115), (1.174, -.121, .066, .110), (1.198, -.097, .064, .106), (1.222, -.078, .058, .100), (1.247, -.062, .049, .086), (1.262, -.053, .041, .066), (1.276, -.047, .033, .046)]
+Z = [r[0] for r in TRUNK]; ROUNDED = .86; OFFY = .024      # OFFY: the middle of the sheet's side view lies this far in front of ours
+def trunk_at(z): return (float(np.interp(z, Z, [r[k] for r in TRUNK])) for k in (1, 2, 3))
 def around(z, a, off=0):
     """Point of the trunk at height z; a = 0 is the front, positive angles go to her left."""
-    f, b, w = (float(np.interp(z, Z, [r[k] for r in TRUNK])) for k in (1, 2, 3))
-    mid, deep = (f + b) / 2, (b - f) / 2
-    s, c = math.sin(a), math.cos(a); e = .88
-    return Vector((math.copysign(abs(s) ** e, s) * (w + off), mid - math.copysign(abs(c) ** e, c) * (deep + off), z))
-def front(x, z, off=0):
-    """Point on the front (or, with a wide x, the side) of the trunk at x."""
-    w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off
-    s = max(-1, min(1, x / w)); return around(z, math.copysign(math.asin(abs(s) ** (1 / .88)), s), off)
+    f, b, w = trunk_at(z); s, c = math.sin(a), math.cos(a)
+    return T(math.copysign(abs(s) ** ROUNDED, s) * (w + off), (f + b) / 2 + OFFY - math.copysign(abs(c) ** ROUNDED, c) * ((b - f) / 2 + off), z)
+def angle(x, z, behind=False, off=0): w = list(trunk_at(z))[2] + off; a = math.asin(min(1, abs(x) / w) ** (1 / ROUNDED)); return math.copysign(math.pi - a if behind else a, x if x else 1)
+def front(x, z, off=0, behind=False): return around(z, angle(x, z, behind, off), off)
 
-# The coat of her card (30 December 2026): red, open in front from the belt on, close at the hips, down to just above the knee and a little longer behind. It hangs on Cloth_Skirt; Cloth.cs sees from the gap in front that it is open.
-COATTOP, COATHEM = 1.000, .540
-def coat(u, v, off=0):
-    """u from the edge at her right (0) round the back to the edge at her left (1), v from the belt to the hem."""
-    gap = .44 + .80 * step(0, 1.25, v) ** .8; a = gap + (math.tau - 2 * gap) * u; s, c = math.sin(a), math.cos(a); top = around(COATTOP, a, .012)
-    z = COATTOP + (COATHEM - COATTOP) * v * (1 - .25 * step(.0, .75, c))          # short in front, long at the sides and behind (her legs came through the front in the second attack)
-    t = .42 * step(0, .45, v) ** 1.0 * v ** .5 + .58 * v ** 1.15; p = top.lerp(Vector((s * .236, .016 - c * (.150 if c > 0 else .208), z)), t); p.z = z + .070 * v ** 1.5 * max(0, c + .15)
-    if p.z > .80:                                       # never inside the hips
-        near = around(p.z, a, .030); mid = Vector((0, .004, p.z)); far, own = (near - mid).length, (Vector((p.x, p.y, p.z)) - mid).length
-        if own < far: p = mid + (p - mid) * (far / own)
-    return p + Vector((s, -c, 0)) * (off + .010 * min(1, v * 1.4) * math.cos(7 * math.tau * (u - .5)))
-COATU = np.linspace(.03, .97, 8)
-COATROWS = 9                                             # pieces of each strip of the coat, from the belt to the hem
-# the tassel that hangs from the gold plate on her left hip (red_parts.py makes it on these places)
-_c = around(.958, .62, .040) + Matrix.Rotation(.62, 3, "Z") @ Vector((0, -.006, -.028))
-TASSEL = [_c + Vector((0, -.002 * i, -.020 - .024 * i)) for i in range(4)]
+# ---------------------------------------------------------------- the red cloth: at each side a front and a back piece that hang from under the corset, open in front and behind. One shape for both, on five chains of bones a side; Cloth.cs sees from the gap in front that it is open.
+COATTOP, COATROWS, SIDECHAINS = .940, 9, 5
+_c = lambda z, zs, xs: float(np.interp(z, zs, xs))
+def coat(s, w, z, off=0):
+    """s: side, w from the front edge (0) to the back edge (1), z: height."""
+    W = _c(z, (.46, .583, .61, .688, .761, .833, .909, .945), (.255, .243, .236, .210, .185, .160, .134, .122)); xf = _c(z, (.47, .909, .945), (.157, .074, .068)); xb = _c(z, (.47, .909, .945), (.149, .074, .068))
+    F = _c(z, (.46, .70, .909, .945), (.085, .105, .122, .124)); B_ = _c(z, (.46, .552, .58, .66, .712, .761, .809, .858, .906, .945), (.170, .168, .164, .142, .127, .115, .106, .093, .076, .064))
+    a0, a1 = math.asin(xf / W), math.pi - math.asin(xb / W); a = a0 + (a1 - a0) * w; deep = max(0, min(1, (COATTOP - z) / .42)); wave_ = off + .0075 * min(1, deep * 1.5) * math.cos(3.5 * math.tau * w + .4)
+    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .045 * max(0, (w - .75) / .25) ** 2 * step(.70, .50, z)          # the back edge turns in to the leg, as the side views show
+    if z > .69:                                          # never inside the hips
+        f, b, w_ = trunk_at(z); mid, d, o = (f + b) / 2, (b - f) / 2, .0095 + off; h = (abs(x) / (w_ + o)) ** (2 / ROUNDED) + (abs(y - mid) / (d + o)) ** (2 / ROUNDED)
+        if 0 < h < 1: k = h ** (-ROUNDED / 2); x, y = x * k, mid + (y - mid) * k
+    return T(s * x, y + OFFY, z)
+hem_front = lambda w: float(np.interp(w, (0, .12, .40, .72), (.505, .545, .600, .636))); hem_back = lambda w: float(np.interp(w, (.46, .74, .90, 1), (.530, .560, .520, .473)))
+chain_low = lambda w: float(np.interp(w, (0, .25, .5, .75, 1), (.505, .570, .536, .558, .473)))
+WS = np.linspace(.02, .98, SIDECHAINS)
+def chain_no(s, i): return i if s > 0 else 2 * SIDECHAINS - 1 - i          # from the front edge at her left round the back to the front edge at her right
+# an ornament with a tassel on both front pieces and on the back piece at her left. It hangs from the cloth it lies on.
+CHARMS = {}
+for i, (s, w, c) in enumerate(((1, .20, 1), (-1, .20, 1), (1, .84, 3))): CHARMS[f"Ribbon_charm_{i}"] = (f"Cloth_Skirt_{chain_no(s, c)}_0", s, w, [coat(s, w + d, z, .012) for d, z in ((0, .904), (.004, .858), (.008, .815), (.012, .772))])
 
-# the two sash tails of her sheet hang on bones of their own, so they swing (red_parts.py makes them on these places)
-_p = lambda z, a, off: around(z, a, off)
-SASHES = ((_p(.950, 1.55, .040), _p(.860, 1.75, .075), Vector((.245, .070, .760)), Vector((.290, .085, .655)), Vector((.350, .095, .590))),
-          (_p(.945, 1.75, .038), _p(.850, 2.05, .068), Vector((.215, .140, .740)), Vector((.238, .172, .625)), Vector((.270, .192, .525))))
-
-# loose strands of the head: name, points, width, colour. Each hangs on bones of its own, so it swings (Assets/Game/Sway.cs).
+# ---------------------------------------------------------------- hair: names, pieces, points, half width, colour. Each hangs on bones of its own, so it swings (Assets/Game/Sway.cs)
 SPOT, LENGTH = {}, {}                                   # hero_dress.py asks for them; she has no painted fields
-LOOSE = []
-# The fringe of her card (30 December 2026): a parting a little to her right leaves a wedge of the forehead free, the locks fall to both sides past the eyes. From the camera of the fight, which looks down at 44 degrees, a lock hides what lies as far below it as it stands off the face:
-# so nothing ends lower than 1.600 over an eye (12 to 42 degrees to each side); only one thin lock goes down between the eyes. Six chains of bones carry it.
-PARTING = -7
-FRINGE = (-20, 8, -44, 34, -64, 60, -96, 90)                                                    # where the chains end, in degrees
-for i, az in enumerate(FRINGE):
-    LOOSE.append((f"Hair_lock_front{i}", 4, [skull(deg(PARTING + (az - PARTING) * t), deg(66 - (56 if abs(az) < 50 else 78) * t), .006) for t in np.linspace(0, 1, 8)], 0, "hair"))
-#          way from the parting to the tip (angle, height); half width, lift, how much deeper, side in the shade
-# Both eyes show at the camera of the fight (Design lead, 30 December 2026): over an eye no lock comes below 1.640, and the outer ones turn aside while still high and then run back behind the cheek.
-STRANDS = (# her right: two broad curtain locks out of the parting that sweep down over the outer forehead and end thrown out at the cheek (owner, 30 December 2026: "bald head")
-           (((-9, 1.700), (-22, 1.678), (-35, 1.645), (-48, 1.604), (-60, 1.560), (-72, 1.520)), .036, .0185, 0, 1), (((-10, 1.704), (-34, 1.690), (-58, 1.650), (-74, 1.600), (-88, 1.548), (-104, 1.510)), .030, .0210, .03, 1),
-           (((-8, 1.700), (-15, 1.674), (-22, 1.645), (-30, 1.614), (-40, 1.588)), .017, .0095, .05, 1), (((-7, 1.696), (-8, 1.664), (-11, 1.632), (-13, 1.602), (-17, 1.572)), .0065, .0080, .02, 1),
-           # her left, a little lower and no twin of the other side
-           (((-6, 1.698), (4, 1.676), (14, 1.652), (24, 1.628), (33, 1.606)), .015, .0085, .05, -1), (((-5, 1.700), (10, 1.682), (24, 1.652), (37, 1.614), (50, 1.566), (64, 1.524)), .034, .0165, 0, -1),
-           (((-5, 1.704), (26, 1.694), (50, 1.660), (68, 1.610), (82, 1.556), (96, 1.512)), .031, .0200, .03, -1))
+PART = (.017, -.076, 1.520)                              # where the hair parts, a little to her left
+LOOSE = [("Hair_lock_front0", 4, [PART, (-.002, -.110, 1.499), (-.013, -.131, 1.458), (-.019, -.136, 1.420), (-.026, -.127, 1.380)], .0165, "hair"),
+         ("Hair_lock_front1", 4, [PART, (.008, -.110, 1.497), (.006, -.131, 1.458), (-.003, -.138, 1.424), (-.013, -.132, 1.398)], .0115, "hair"),
+         ("Hair_lock_front2", 4, [PART, (-.018, -.104, 1.502), (-.036, -.123, 1.458), (-.042, -.127, 1.427), (-.047, -.120, 1.399)], .0185, "hair"),
+         ("Hair_lock_front3", 4, [PART, (-.032, -.096, 1.503), (-.060, -.109, 1.458), (-.067, -.109, 1.422), (-.070, -.101, 1.386)], .0195, "hair"),
+         ("Hair_lock_front4", 5, [PART, (-.046, -.084, 1.504), (-.082, -.084, 1.458), (-.092, -.076, 1.410), (-.092, -.070, 1.372), (-.084, -.070, 1.340)], .0200, "hair"),
+         ("Hair_lock_front5", 5, [(.004, -.066, 1.524), (-.058, -.058, 1.508), (-.098, -.052, 1.458), (-.110, -.048, 1.414), (-.117, -.046, 1.386), (-.108, -.047, 1.366)], .0140, "hair"),
+         ("Hair_lock_front6", 4, [PART, (.034, -.108, 1.499), (.052, -.116, 1.462), (.065, -.109, 1.430), (.074, -.096, 1.398), (.076, -.088, 1.372)], .0165, "hair"),
+         ("Hair_lock_front7", 5, [PART, (.042, -.092, 1.505), (.071, -.094, 1.464), (.085, -.081, 1.420), (.091, -.068, 1.370), (.088, -.062, 1.325)], .0200, "hair")]
 for s, k in ((1, "L"), (-1, "R")):
-    # Locks of three sizes that start at different heights, each curving out and back into one point (Design lead, 30 December 2026). Down to the chin they stay behind y 0, so that the profile shows eye and jaw; only below it may an end come forward, as on her card.
-    LOOSE += [(f"Hair_lock_long{k}", 7, [skull(s * deg(84), deg(48), -.006), skull(s * deg(98), deg(22), .030), Vector((s * .182, .040, 1.550)), Vector((s * .166, .040, 1.490)), Vector((s * .128, .008, 1.440)), Vector((s * .140, -.030, 1.404)), Vector((s * (.205 if s > 0 else .186), -.034, 1.398 if s > 0 else 1.426))], .042, "hair"),
-              (f"Hair_lock_under{k}", 5, [skull(s * deg(100), deg(22), -.008), skull(s * deg(114), deg(2), .022), Vector((s * .162, .070, 1.520)), Vector((s * .148, .072, 1.460)), Vector((s * .128, .050, 1.428)), Vector((s * .178, .058, 1.404 if s > 0 else 1.384))], .032, "deep"),
-              (f"Hair_lock_flick{k}", 4, [skull(s * deg(90), deg(36), -.004), skull(s * deg(106), deg(16), .032), Vector((s * .166, .040, 1.560)), Vector((s * .156, .060, 1.505)), Vector((s * .160, .094, 1.454 if s > 0 else 1.478))], .013, "hair"),
-              (f"Hair_lock_back{k}", 4, [skull(s * deg(124), deg(34), -.008), skull(s * deg(134), deg(4), .030), Vector((s * .138, .124, 1.500)), Vector((s * .112, .122, 1.438)), Vector((s * .166, .140, 1.398 if s > 0 else 1.424))], .040, "mid")]
-# Finer hair (owner, 30 December 2026, more bones): a strand at each side behind the ear, four short ones low in the neck, and the pointed locks of the temples on bones of their own (width 0: red_parts.py makes them).
+    d = 0 if s > 0 else .008                             # no two sides alike
+    LOOSE += [(f"Hair_lock_long{k}", 7, [(s * .080, -.056, 1.462), (s * .090, -.048, 1.410), (s * .091, -.043, 1.360), (s * .088, -.040, 1.315), (s * .078, -.042, 1.280), (s * .060, -.050, 1.252 + d)], .0185, "hair"),
+              (f"Hair_lock_under{k}", 6, [(s * .090, -.036, 1.455), (s * .099, -.031, 1.400), (s * .100, -.028, 1.350), (s * .097, -.027, 1.305), (s * .083, -.034, 1.270 - d)], .0125, "hair"),
+              (f"Hair_lock_flick{k}", 4, [(s * .080, -.074, 1.425), (s * .083, -.072, 1.392), (s * .080, -.070, 1.366), (s * .071, -.070, 1.344)], .0075, "hair"),
+              (f"Hair_lock_side{k}", 5, [(s * .087, -.022, 1.420), (s * .088, -.020, 1.365), (s * .082, -.018, 1.315), (s * .072, -.022, 1.272)], .0085, "deep"),
+              (f"Hair_lock_fly{k}", 4, [(s * .052, .080, 1.440), (s * .064, .104, 1.402), (s * .062, .117, 1.358), (s * .046, .104, 1.318)], .0045, "mid")]
+LOOSE += [("Hair_lock_bun0", 4, [(-.030, .050, 1.520), (-.050, .034, 1.533), (-.054, .026, 1.551), (-.042, .040, 1.570)], .0050, "hair"),
+          ("Hair_lock_bun1", 3, [(-.006, .096, 1.482), (-.008, .110, 1.465), (-.012, .124, 1.468)], .0050, "hair")]
+# the hair under the crown braid, combed to the neck where the long braid begins: held at the head, it gives only a little
 for s, k in ((1, "L"), (-1, "R")):
-    LOOSE += [(f"Hair_lock_side{k}", 4, [skull(s * deg(104), deg(14), -.006), skull(s * deg(112), deg(-6), .018), Vector((s * .136, .066, 1.480)), Vector((s * .122, .050, 1.420)), Vector((s * .132, .034, 1.352))], .011, "deep"),
-              # the swept locks of her card: out of the parting, wide over the temple, back behind the ear and thrown out at the ends, no two sides alike
-              (f"Hair_lock_temple{k}0", 3, [skull(deg(PARTING + s * 26), deg(70), .002), skull(s * deg(70), deg(54), .022), skull(s * deg(102), deg(32), .040), Vector((s * .186, .056, 1.556)), Vector((s * .148, .074, 1.500)), Vector((s * (.196 if s > 0 else .180), .100, 1.466 if s > 0 else 1.430))], 0, "hair"),
-              (f"Hair_lock_temple{k}1", 3, [skull(s * deg(94), deg(46), .000), skull(s * deg(118), deg(30), .024), skull(s * deg(134), deg(8), .044), Vector((s * .150, .110, 1.514)), Vector((s * .128, .112, 1.462)), Vector((s * (.150 if s > 0 else .140), .140, 1.408 if s > 0 else 1.440))], 0, "mid")]
-for i, (az, out, low) in enumerate(((128, .104, 1.375), (150, .070, 1.352), (-150, -.070, 1.358), (-128, -.104, 1.368))):
-    LOOSE.append((f"Hair_lock_nape{i}", 3, [skull(deg(az), deg(16), -.008), skull(deg(az), deg(-10), .006), Vector((out * 1.04, .100, 1.430)), Vector((out * 1.16, .092, low))], .017, "deep" if i % 2 else "mid"))
-# Flung far from the head, the side locks hung in the game as separate ropes (owner, 30 December 2026: "weird hair now"): what goes further out than OUT keeps only a third of that, so that they lie together as one mass.
-OUT, KEEP = .118, .55
-for _, _, points, _, _ in LOOSE:
-    for q in points:
-        if abs(q[0]) > OUT: q[0] = math.copysign(OUT + (abs(q[0]) - OUT) * KEEP, q[0])
+    LOOSE += [(f"Hair_lock_nape{k}0", 3, [(s * .082, .026, 1.428), (s * .087, .035, 1.388), (s * .077, .050, 1.346), (s * .046, .080, 1.318), (s * .012, .096, 1.300)], .0175, "hair"),
+              (f"Hair_lock_nape{k}1", 3, [(s * .076, .038, 1.446), (s * .085, .054, 1.396), (s * .075, .072, 1.350), (s * .042, .094, 1.322), (s * .011, .101, 1.300)], .0200, "mid"),
+              (f"Hair_lock_nape{k}2", 3, [(s * .056, .062, 1.460), (s * .067, .080, 1.402), (s * .058, .094, 1.354), (s * .032, .105, 1.325), (s * .008, .106, 1.300)], .0200, "hair"),
+              (f"Hair_lock_nape{k}3", 3, [(s * .028, .076, 1.470), (s * .036, .094, 1.408), (s * .031, .104, 1.358), (s * .016, .110, 1.325), (s * .002, .108, 1.300)], .0180, "mid")]
+LOOSE = [(n, i, [H(*q) for q in p], w / BIG, c) for n, i, p, w, c in LOOSE]
 CHAINS = {name: [tuple(q) for q in eased(p)[np.linspace(0, 13, pieces + 1).round().astype(int)]] for name, pieces, p, _, _ in LOOSE}
 
-GATHER = Vector((0, .150, 1.505))                      # low in the neck: here all hair comes together and the braid begins (her card has no bun)
-BRAID_ = [(0, .140, 1.525), (.004, .146, 1.440), (.008, .140, 1.340), (.012, .138, 1.240), (.018, .128, 1.140), (.024, .134, 1.060), (.032, .172, .965), (.044, .200, .860), (.056, .214, .750), (.066, .220, .640), (.072, .222, .540)]          # down her back to above the knees (owner's turnaround sheet, 30 December 2026)
-BRAID = [q for a, b in zip(BRAID_, BRAID_[1:]) for q in (a, tuple((x + y) / 2 for x, y in zip(a, b)))] + [BRAID_[-1]]          # sixteen pieces
+# the long braid: height, depth. It keeps its own size (Hair_tail), so it has its own way into the grown body
+TAILZ = (1.312, 1.280, 1.247, 1.222, 1.198, 1.174, 1.149, 1.125, 1.100, 1.076, 1.052, 1.028, 1.004, .979, .955, .931, .905, .880, .850, .810); TAILD = (.096, .100, .104, .110, .120, .129, .137, .1445, .1515, .1555, .158, .160, .1565, .153, .148, .1435, .140, .143, .146, .152)
+JT, ST = H(0, TAILD[0], TAILZ[0]), Vector((0, TAILD[0] + .028, TAILZ[0]))
+def B(x, d, z): return JT + (Vector((x, d + .028, z)) - ST) / SIZES["Hair_tail_0"]
+def tail_at(z): return float(np.interp(-z, [-q for q in TAILZ], TAILD))
+BRAID = [B(0, tail_at(z), z) for z in np.linspace(1.312, .815, 17)]          # sixteen pieces, as Sway.cs counts them
+
 def grow():
     chain("Hair_tail", "J_Bip_C_Head", BRAID)
     for name, points in CHAINS.items(): chain(name, "J_Bip_C_Head", points)
-    for c, u in enumerate(COATU): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [coat(u, .06 + .94 * r / COATROWS) for r in range(COATROWS + 1)])
-    chain("Ribbon_tassel", "J_Bip_C_Hips", TASSEL)
-    for i, way in enumerate(SASHES): chain(f"Ribbon_sash{i}", "J_Bip_C_Hips", way)
+    for s in (1, -1):
+        for i, w in enumerate(WS): chain_at(f"Cloth_Skirt_{chain_no(s, i)}", "J_Bip_C_Hips", [coat(s, w, COATTOP - .012 + (chain_low(w) - COATTOP + .012) * r / COATROWS) for r in range(COATROWS + 1)])
+    for name, (up, _, _, points) in CHARMS.items(): chain(name, up, points)
 skeleton(grow)
 
-# after her card, read there: black cloth, red-brown leather, a coat of a warm red, hair of a warm crimson
-COLOURS = dict(skin="f8e3d5", vest="322c30", red="8a3230", gold="d9a94a", brown="63433a", tan="75503f", dark="38261f", shorts="302e33",
-               stocking="654638", boot="56382a", bandage="c9ae8a", sole="2e2220", hair="b52f2f", deep="78222a", metal="a99572", mid="972a2c")
-NAMES = list(COLOURS)
-plain_tones = tones; LIT = dict(hair=("6c1722", "ee7059"), mid=("58121d", "cf5144"), deep=("4a0f1a", "a83a3a"), vest=("14121d", "5a525a"), shorts=("14131e", "57545c"), brown=("2e1b23", "9a6e59"), tan=("3a2329", "ac7f66"), dark=("1c1218", "5b4238"), stocking=("34201f", "9a715c"), boot=("28191c", "8a6450"), bandage=("7a5f52", "ecd9b6"), red=("481722", "bd5648"), gold=("7a4f1c", "ffe49a"), metal=("57452f", "e6d5b2"))
+# colours read on the sheet, each with its shade
+SHADED = dict(skin=("fdeadc", "e9bfae"), vest=("494144", "2b2528"), red=("b93a2e", "842733"), gold=("cba467", "8c6439"), brown=("6b4738", "442b23"), dark=("3b2721", "251713"), hair=("d64e4c", "a02f38"), mid=("c94649", "912b36"),
+              deep=("a43843", "6e2231"), lining=("84434f", "5c2e3e"), boot=("453d3a", "2a2423"), sole=("2f2927", "1c1818"), bronze=("b8925f", "7c5b36"), lace=("a52733", "661824"), collar=("a92c29", "701a22"), tassel=("c42f27", "7e1c22"))
+COLOURS = {n: c for n, (c, _) in SHADED.items()}; NAMES = list(COLOURS)
 def tones(name, base):
-    """Her hair, cloth and leather take a deeper shade and a warmer light than the common ones, as on her card."""
-    return tuple(np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)]) for c in LIT[name]) if name in LIT else plain_tones(name, base)
+    """Shade and light as drawn there."""
+    c = SHADED[name][1]; return np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)]), np.clip(base * (1.16 if name in ("hair", "mid", "deep") else 1.10) + .012, 0, 1) if name != "skin" else np.clip(base * 1.02, 0, 1)
 
-# strong thighs and calves
-for i, z in enumerate(heights):
-    more = .0065 * math.exp(-((z - .62) / .085) ** 2) + .0060 * math.exp(-((z - .325) / .055) ** 2); table[i, 2] += more; table[i, 3] += more * 1.15
 # At the size of a fight her eyes were only two dark points (29 December 2026): larger, as in her face cards.
 slim(.020, .075); large_eyes(1.20, .0015, 1.18, 1.14); lift_corners(); lift_brows(.0033)          # outer corners up: owner's four pictures, 29 December 2026
 parts("red_parts.py")
 
 def kept(c, name):
-    """Of the old body only neck, forearms with hands, legs down into the boots and the scalp stay."""
-    if "HairBack" in name: return ("HAIR", "hair") if c.z > 1.478 and c.y > .02 else None      # lower it showed from the side as a red slab under the ear; its front edge ran over the bare forehead as a thin line, there our own cap covers the head
-    if "Body_00_SKIN" in name and (c.z < .815 and c.z > .30 or c.z > 1.352 and abs(c.x) < (.058 if c.z < 1.385 else .075) or abs(c.x) > .40): return ("SKIN", "bandage" if .578 < abs(c.x) < .652 else "skin") if c.z > .712 else ("CLOTH", "stocking")
+    """Of the old body only the neck and the hands stay; trunk, arms, legs and scalp are made in red_parts.py."""
+    if "Body_00_SKIN" in name and (abs(c.x) > .45 or 1.345 < c.z < 1.56 and abs(c.x) < (.050 if c.z < 1.385 else .105)): return ("SKIN", "skin")
 cut(kept); fight_build(); both(); smaller_head(); round_chin(); soft_profile(.0044, .0022)
 
 def flat_lids(keep=.55, low=.86):
@@ -134,7 +147,11 @@ def flat_lids(keep=.55, low=.86):
             if k.name.endswith(name):
                 for i in range(len(at)): k.data[i].co = keys[0].data[i].co.lerp(k.data[i].co, share)
     print("LIDS flat, %d corners, eye at %.4f %.4f" % (n, ex, ez))
-LAST = lambda: (card_face(), flat_lids(), ears_back(), close_needles())                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)
+def last_size():
+    """The head in the size of the sheet, after every change of the face, which all count on HEADSIZE."""
+    global chin_back
+    old, chin_back = chin_back, lambda: None; smaller_head(SMALLER); chin_back = old
+LAST = lambda: (card_face(), flat_lids(), ears_back(), close_needles(), last_size())                                         # her card's face: slim, narrow eyes, a bridge of the nose (owner and Design lead, 30 December 2026)
 # eyes: first the red-brown of the sheet, then our own yellow ones (Tools/paint_eyes.py Assets/Design red)
 save(lambda g: np.clip(np.where(g < .55, np.array([.62, .16, .13]) * g / .55 + .03, np.array([.62, .16, .13]) + (g - .55) / .45 * np.array([.36, .45, .36])), 0, 1))
 own_face()
