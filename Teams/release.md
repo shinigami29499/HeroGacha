@@ -1,6 +1,14 @@
 # Release lead
 
-## 1.45 is out (31 December, build 51): start here
+## 1.46 is out (31 December, build 52): start here
+
+- **Out:** built from `f5e7837`, version commit `a70e027`, APK 265 MB, Windows 294 MB, small update from 1.45 9.7 MB; `three.sh update` answers 1.46.
+- **In:** recruit ring `3929d82b`, small hero cards `e6778a0c`, Lielle's card face `288ee5f7`. Patch lines by the release lead.
+- **Checked:** compile, old saves, demo fight, update download; in batch Unity the ring turned round all nine by drag and a tap picked, the hero list, fight side cards, ultimate calls (no picture of Tansy's). Not checked: mouse wheel, phone, Windows self-update, Lielle's new face on screen.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-146/turn.sh` and `ship.py`. The screenshots came from a temporary block at the top of `Menus()` in `Autopilot.cs` (not committed).
+- **Next, 1.47:** VFX `claude/vfx-lead-marks` `0d87abb8` (ground markers): see each hero's markers and the ice barrier in fights in an open editor first.
+
+## 1.45 is out (31 December, build 51)
 
 - **Out:** built from `9eaec86`, version commit `e724b73`, APK 265 MB, Windows 294 MB, small update from 1.44 3.8 MB; `three.sh update` answers 1.45.
 - **In:** VFX `6dba6c35`, Fight `8bd69275`, Interface `f35451bf`, UI writer `fb71af1e`. Patch lines by the release lead.
