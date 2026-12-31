@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Puts the team of five on the field and sends enemies in rounds without end. Every round brings more and stronger ones, every fifth a giant.
+/// <summary>Puts the team on the field and sends enemies in rounds without end. Every round brings more and stronger ones, every fifth a giant.
 /// Between the rounds the heroes go back to their columns (Formation), the enemies come in as a team from the right and take theirs; the fight begins when they stand.</summary>
 public class Arena : MonoBehaviour
 {
