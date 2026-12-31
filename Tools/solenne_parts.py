@@ -71,7 +71,7 @@ def bodice(s, u, z, off=0):
     puff = .0075 * g_(z, 1.050, .012); fold_ = .0011 * math.cos(math.tau * 5.5 * u) * (step(1.13, 1.16, z) + step(1.075, 1.045, z)); p = around(z, a0 + (a1 - a0) * u, .0042 + puff + fold_ + (.0022 if s > 0 else 0) * step(1.085, 1.06, z) + off); return Vector((p.x * s if a0 >= 0 or s > 0 else -p.x, p.y, p.z))
 def bodice_light(s, u, z):
     x = u; down = (1.1735 - z) / .145; ray = .5 + .5 * math.cos(math.tau * (4.2 * u + .15 + .6 * (1 - down) * (u - .4)))
-    return .80 - .66 * step(1.098, 1.074, z + .010 * math.cos(math.tau * 2.3 * u)) + .34 * ray ** 2 * step(1.09, 1.06, z) - .38 * (ray ** 6) * step(1.115, 1.165, z) - .26 * step(.80, 1, u) - .16 * g_(z, 1.034, .008) + .10 * g_(u, .35, .2) * g_(z, 1.125, .025)
+    return .82 - .44 * step(1.098, 1.074, z + .010 * math.cos(math.tau * 2.3 * u)) + .34 * ray ** 2 * step(1.09, 1.06, z) - .38 * (ray ** 6) * step(1.115, 1.165, z) - .26 * step(.80, 1, u) - .16 * g_(z, 1.034, .008) + .10 * g_(u, .35, .2) * g_(z, 1.125, .025)
 NU = 14 if LOW else 26
 for s in (-1, 1):                                        # her left piece lies over the right one
     zs = np.interp(np.linspace(0, 1, 15 if LOW else 26), np.linspace(0, 1, len(TOPZ)), TOPZ)[::-1]; us = np.linspace(0, 1, NU)
@@ -182,7 +182,7 @@ for s in (1, -1):
     back_ = there(rigid(f"J_Bip_{k}_Foot"), "leg")
     surface([[on(math.pi + h * .26, z, .0030) for h in (-1, 0, 1)] for z in (.1220, .110, .100, .090, .083)], "gold", ankle, lambda i, j: .40, thick=.0034)
     for q in (1, -1):                                    # it forks round the bare heel down to the sole
-        path = [L(s * (.0550 + q * x), y, z) for x, y, z in ((0, .0640, .0860), (.0100, .0625, .0830), (.0195, .0565, .0720), (.0265, .0460, .0580), (.0300, .0350, .0460), (.0308, .0270, .0360), (.0305, .0240, .0310))]; P_ = [U(p) for p in eased(path, 15)]; mid = L(s * .055, .030, .060); g = []
+        path = [L(s * (.0550 + q * x), y, z) for x, y, z in ((0, .0640, .0860), (.0130, .0635, .0830), (.0240, .0580, .0720), (.0310, .0480, .0580), (.0345, .0370, .0460), (.0350, .0285, .0360), (.0345, .0245, .0310))]; P_ = [U(p) for p in eased(path, 15)]; mid = L(s * .055, .030, .060); g = []
         for i, p in enumerate(P_): t_ = (P_[min(i + 1, 14)] - P_[max(i - 1, 0)]).normalized(); o = p - mid; o = (o - t_ * o.dot(t_)).normalized(); a = t_.cross(o); g.append([p - a * .0044, p + o * .0006, p + a * .0044])
         surface(g, "gold", back_, lambda i, j: .52 - .16 * abs(2 * j - 1), thick=.0034)
         for h in (0, 2): line([r[h] for r in g], .0006, "carve", back_, sides=3)
@@ -228,7 +228,7 @@ for s in (1, -1):
     surface([[around_arm(s, x, a) for a in HOLES] for x in XS], "skin", w, lambda i, j: .60 + .12 * math.sin(j * math.tau) - .14 * max(0, -math.sin(j * math.tau)) - .16 * g_(float(np.interp(i, np.linspace(0, 1, len(XS)), XS)), .310, .02) * max(0, -math.cos(j * math.tau)), "SKIN")
     hoop(on_arm_, .1680, .2070, .0030, w, 24 if LOW else 34, .0015); hoop(on_arm_, .4500, .5030, .0040, fore, 24 if LOW else 34, .0015)
     # the sleeve: one closed ring of cloth out of the band. Where the arm lies behind it, it has the colour of skin through thin cloth (TIPS), because the shader of the game cannot draw cloth that is seen through.
-    M_ = 45 if LOW else 81; RV = np.r_[0, .03, np.linspace(.10, 1, 11 if LOW else 18)]; ring_us = np.linspace(0, 1, M_, False); first = len(V); on_sleeve = lambda u, v: None
+    M_ = 63 if LOW else 117; RV = np.r_[0, .03, np.linspace(.10, 1, 11 if LOW else 18)]; ring_us = np.linspace(0, 1, M_, False); first = len(V); on_sleeve = lambda u, v: None
     def tie_sleeve(u, v):
         c = (u % 1) * FALLS; i = int(c) % FALLS; x = c - int(c); x = x * x * (3 - 2 * x); t = max(0, (v - .04) / .92) * (FROWS - 1) ; r = min(FROWS - 1, int(max(0, t - .35))); y = min(1, max(0, t - .35 - r)); n = min(r + 1, FROWS - 1); own = step(.02, .16, v); got = {f"J_Bip_{k}_UpperArm": 1 - own}
         for a, p in ((i, 1 - x), ((i + 1) % FALLS, x)):
@@ -241,8 +241,8 @@ for s in (1, -1):
     ways = iter([tie_sleeve(u, v) for u, v in flat + flat]); tie = lambda p: next(ways); tie.region = small_sleeve; add([p for r in outside for p in r] + [p for r in inside for p in r], F_, "veil", tie)
     ax = np.array([math.cos(LOWERED), 0, -math.sin(LOWERED)]); sh = np.array(SHOULDER)
     for i, (u, v) in enumerate(flat):
-        p = np.array(hung(u, v)); d = p - sh; l = float(d @ ax); near = np.linalg.norm(d - ax * l); arm_ = step(.105, .045, near) * step(.40, .33, l)
-        fold = .5 + .5 * math.cos(math.tau * (FALLS * u + .1)); LENGTH[first + i] = .95 * arm_; TONE[first + i] = max(0, min(1, .82 - .55 * fold ** 4 * step(.10, .5, v) - .34 * step(.16, .02, v) * (.5 + .5 * math.cos(math.tau * 14 * u)) - .30 * step(.35, .8, (.5 + .5 * math.cos(math.tau * (FALLS * u / 3 + .4)))) * step(.4, .8, v))); LENGTH[first + o + i] = .35 * arm_; TONE[first + o + i] = .30 - .16 * fold * v
+        p = np.array(hung(u, v)); d = p - sh; l = float(d @ ax); near = np.linalg.norm(d - ax * l); arm_ = step(.105, .045, near) * step(.40, .33, l) * .85
+        fold = .5 + .5 * math.cos(math.tau * (FALLS * u + .1)); LENGTH[first + i] = .95 * arm_; TONE[first + i] = max(0, min(1, .88 - .40 * fold ** 4 * step(.10, .5, v) - .34 * step(.16, .02, v) * (.5 + .5 * math.cos(math.tau * 14 * u)) - .30 * step(.35, .8, (.5 + .5 * math.cos(math.tau * (FALLS * u / 3 + .4)))) * step(.4, .8, v))); LENGTH[first + o + i] = .35 * arm_; TONE[first + o + i] = .46 - .20 * fold * v
     edge = [(u, 1) for u in ring_us] if not LOW else [(u, 1) for u in ring_us]; es = 3; ways2 = iter([tie_sleeve(u, v) for u, v in edge for _ in range(es)]); tie2 = lambda p: next(ways2); tie2.region = small_sleeve
     line([SV(s, turned_back(s, hung(u, 1))) for u, v in edge], .0010, "line", tie2, sides=es, closed=True)
 
@@ -251,15 +251,14 @@ SMOOTHED = {}
 def one_light(first, way):
     """Which way the hair made since first faces the light: "head": what is combed over the head takes the normals of the head, so one band of light runs round it; "side": braids and long hair never face up far enough for it and have only their painted light."""
     for i in range(first, len(V)): SMOOTHED[i] = way
-clean = lambda u: min(1, .80 + 1.2 * u) * (1 - max(0, (u - .42) / .58) ** 1.35)
+clean = lambda u: min(1, .80 + 1.2 * u) * (1 - max(0, (u - .50) / .50) ** 1.45)
 combed = lambda u: min(1, .90 + .8 * u) * (1 - .35 * step(.65, 1, u))
-def long_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .48) / .52) ** 1.45)
 @whole
 def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shape=clean, n=None, streak=.36, dark=0, shine=.34, lie="head", pink=None):
     """A strand in places of the fight body: flat towards the head, pointed at the end. One bright band across it, one edge in the shade, so that neighbours can be told apart."""
-    n = n or (12 if LOW else 17); q = eased(points, n); rings = []; mid = U(CROWN if centre is None or centre == "axis" else centre); tint = []
+    n = n or (12 if LOW else 17); q = flow(points, n); rings = []; before = None; mid = U(CROWN if centre is None or centre == "axis" else centre); tint = []
     for i in range(n):
-        u = i / (n - 1); p = U(q[i]); d = U(q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized(); out = U((p.x, p.y - .02, 0)) if centre == "axis" else p - mid; out = (out - d * out.dot(d)).normalized(); a = d.cross(out); r = max(.0008, wide * shape(u))
+        u = i / (n - 1); p = U(q[i]); d = U(q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized(); out = before if before is not None else U((p.x, p.y - .02, 0)) if centre == "axis" else p - mid; out = (out - d * out.dot(d)).normalized(); a = d.cross(out); before = out if centre == "axis" else None; r = max(.0006, wide * shape(u))
         ring_ = [p + a * math.cos(g) * r + out * math.sin(g) * r * thick for g in np.linspace(0, math.tau, 8, False)]; tint += [(pink or pinkness)(e.x, e.z) for e in ring_]; rings.append([H(*e) for e in ring_])
     first = len(V); loft(rings, colour, weight, "HAIR"); one_light(first, lie); LENGTH.update({first + i: t for i, t in enumerate(tint)}); LENGTH.update({first + len(tint): tint[0], first + len(tint) + 1: tint[-1]})
     shade(first, n, 8, lambda u, g: max(0, .56 - dark + shine * math.exp(-((u - streak) / .09) ** 2) * (math.sin(g) > .3) - .42 * max(0, math.cos(g)) ** 1.5 - .10 * u))
@@ -269,8 +268,9 @@ AZ = np.linspace(-180, 180, 40 if LOW else 64, False); k0 = len(V); rows_ = [[cr
 surface([[H(*(CROWN + (np.array(p) - CROWN) * .86)) for p in rows_[0]]] + [[H(*p) for p in r] for r in rows_], "hair", HEADW, lambda i, j: .30, "HAIR"); one_light(k0, "head")
 # combed from the parting back to the crown braid: the strands of the side view
 TO_BRAID = ((.1085, .012, 1.4290), (.1085, .036, 1.4190), (.1040, .062, 1.4100), (.0930, .086, 1.4030), (.0740, .1040, 1.3940), (.0480, .1160, 1.3850), (.0180, .1215, 1.3780))
+def tucked(way): return [tuple(CROWN + (np.array(way[0]) - CROWN) * .955)] + way[1:]          # the roots go under the parting
 for s in (1, -1):
-    for i, (end, y0) in enumerate(zip(TO_BRAID, (-.050, -.036, -.020, -.002, .018, .040, .062))): lock(combed_way(on_crown(s * .005, y0), (s * end[0], end[1], end[2]), 9, .0008 + .0022 * (i % 2)), .0190 - .0012 * (i in (0, 6)), "hair" if i % 2 == 0 else "mid", .20, shape=lambda u: min(1, .42 + 1.1 * u), streak=.52 + .05 * math.sin(2.1 * i), shine=.30, dark=.05 * (i % 2), n=12 if LOW else 18)
+    for i, (end, y0) in enumerate(zip(TO_BRAID, (-.050, -.036, -.020, -.002, .018, .040, .062))): lock(tucked(combed_way(on_crown(s * .005, y0), (s * end[0], end[1], end[2]), 9, .0008 + .0022 * (i % 2))), .0190 - .0012 * (i in (0, 6)), "hair" if i % 2 == 0 else "mid", .20, shape=lambda u: min(1, .20 + 1.9 * u), streak=.50 + .05 * math.sin(2.1 * i), shine=.42, dark=.05 * (i % 2), n=12 if LOW else 18)
 # over the roots of the fringe: smooth strands from the crown to the front, with the two dark arcs of the parting between them
 over = lambda u: math.sin(min(1, .35 + 1.5 * u) * math.pi / 2) * (1 - max(0, (u - .42) / .58) ** 1.6)
 for wide, colour, path in ((.0150, "hair", [(.0, .030, 1.5270), (.0, -.020, 1.5270), (.0, -.058, 1.5140), (.001, -.088, 1.4950), (.0, -.108, 1.4640)]), (.0165, "hair", [(-.010, .020, 1.5265), (-.018, -.030, 1.5220), (-.032, -.066, 1.5020), (-.046, -.086, 1.4700)]), (.0165, "hair", [(.010, .020, 1.5265), (.018, -.030, 1.5220), (.033, -.066, 1.5015), (.047, -.086, 1.4690)])): lock(path, wide, colour, .22, shape=over, streak=.66, shine=.16)
@@ -292,12 +292,12 @@ def plait(way, wide, deep_, turns, weight, outward, fat=.46, swell=.14, rings_=N
             for j in range(sides):
                 g = math.tau * j / sides; up_, aside = math.sin(g), math.cos(g) * math.sin(q); lit = max(0, up_ * (.95 - .35 * abs(math.sin(q))) + aside * .75); TONE[first + i * sides + j] = max(0, min(1, .02 + .54 * lit ** .8 + .42 * g_(lit, 1, .16) * max(0, -math.sin(2 * q)) - .20 * max(0, math.sin(2 * q))))
 through = lambda P: (lambda t, q=eased(P, 41): U(tuple(np.interp(t * 40, range(41), q[:, k]) for k in range(3))))
-for s in (1, -1): plait(through([(s * .1045, .008, 1.4260), (s * .1100, .024, 1.4180), (s * .1095, .052, 1.4090), (s * .1010, .080, 1.4015), (s * .0800, .104, 1.3910), (s * .0520, .1190, 1.3800), (s * .0260, .1265, 1.3730), (s * .0040, .1290, 1.3690)]), lambda t: .0165 - .0020 * t, lambda t: .0105, 2.6, HEADW, lambda c: U((c.x, c.y - .01, .10 * (c.z - 1.38))))
-WHOLE = True; k0 = len(V); ball(H(0, .1300, 1.3680), tuple(q / BIG for q in (.0120, .0095, .0110)), "mid", HEADW, "HAIR", n=10, m=7); one_light(k0, "side"); WHOLE = False          # the knot where both braids meet
+for s in (1, -1): plait(through([(s * .1045, .008, 1.4260), (s * .1100, .024, 1.4180), (s * .1095, .052, 1.4090), (s * .1010, .080, 1.4015), (s * .0800, .104, 1.3910), (s * .0520, .1190, 1.3800), (s * .0260, .1265, 1.3730), (s * .0040, .1290, 1.3690)]), lambda t: .0215 - .0030 * t, lambda t: .0125, 2.6, HEADW, lambda c: U((c.x, c.y - .01, .10 * (c.z - 1.38))))
+WHOLE = True; k0 = len(V); ball(H(0, .1300, 1.3680), tuple(q / BIG for q in (.0140, .0105, .0130)), "mid", HEADW, "HAIR", n=10, m=7); one_light(k0, "side"); WHOLE = False          # the knot where both braids meet
 # fringe, sides, loose strands: each on its own bones
 for name, _, points, wide, colour in LOOSE:
     if "braid" in name: continue
-    thin = wide < .008; tie = there(follow(name, [H(*q) for q in CHAINS_[name]]), None); lock(points, wide, colour, .66 if thin else .30, tie, n=(11 if thin else 13) if LOW else 18, streak=.34, shine=.30 if "front" in name else .10, lie="side" if thin else None, shape=(lambda u: min(1, .5 + 2 * u) * (1 - max(0, (u - .55) / .45) ** 1.6)) if thin else clean, centre="axis" if thin else None)
+    thin = wide < .008; tie = there(follow(name, [H(*q) for q in CHAINS_[name]]), None); lock(points, wide, colour, .66 if thin else .30, tie, n=(11 if thin else 13) if LOW else 18, streak=.34, shine=.42 if "front" in name else .16, lie="side" if thin else None, shape=(lambda u: min(1, .5 + 2 * u) * (1 - max(0, (u - .55) / .45) ** 1.6)) if thin else clean, centre="axis" if thin else None)
 # the two thin braids before her shoulders, each with a tie and a loose end
 for s, k in ((1, "L"), (-1, "R")):
     pts = CHAINS_[f"Hair_braid{k}"]; tie = there(follow(f"Hair_braid{k}", [H(*q) for q in pts]), None); plait(through(pts[:7]), lambda t: .0148 - .0040 * t, lambda t: .0105 - .0025 * t, 2.9, tie, lambda c, s=s: U((s * .15, -1, .1)), begin=.8)
@@ -315,28 +315,26 @@ def long_tie(us, zs, sides, n):
     w = [on_mane(u, z) for u, z in zip(us, zs)]; it = iter([q for q in w for _ in range(sides)] + [w[0], w[-1]]); f = lambda p: next(it); f.region = None; return f
 def wall():
     """The hair behind the strands, a sheet with an inner side in a lighter peach: it closes the view between them."""
-    us = np.linspace(-1, 1, 17 if LOW else 25); zs = [1.40, 1.385, 1.37, 1.34, 1.31, 1.28, 1.25, 1.22, 1.19, 1.16, 1.13, 1.10, 1.07, 1.045]; low = lambda u: 1.045 - .030 * math.cos(9 * u) + .03 * abs(u); R, N = len(zs), len(us)
-    at = lambda u, i, off: mane(u, min(zs[i], braid_z(u) - .001 * i) if i < R - 1 else low(u), off); out = [at(u, i, -.010) for i in range(R) for u in us]; ins = [at(u, i, -.019) for i in range(R) for u in us]; o = R * N; f = []; c = []
+    us = np.linspace(-1, 1, 17 if LOW else 25); zs = [1.40, 1.385, 1.37, 1.34, 1.31, 1.28, 1.25, 1.22, 1.19, 1.16, 1.13, 1.10, 1.07, 1.045]; low = lambda u: 1.050 - .030 * math.cos(9 * u) + .012 * abs(u); R, N = len(zs), len(us)
+    at = lambda u, i, off: mane(u * (1 - .20 * step(1.22, 1.08, zs[i])), min(zs[i], braid_z(u) - .001 * i) if i < R - 1 else low(u), off); out = [at(u, i, -.010) for i in range(R) for u in us]; ins = [at(u, i, -.019) for i in range(R) for u in us]; o = R * N; f = []; c = []
     for a in range(R - 1):
         for b in range(N - 1): q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]; c += ["mid", "peach"]
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]; c += ["mid"] * len(rim)
     ties_ = [on_mane(u, zs[i]) for i in range(R) for u in us]; it = iter(ties_ + ties_); w = lambda p: next(it); w.region = None; k, first = len(C), len(V); add([H(*p) for p in out + ins], f, "mid", w, "HAIR"); C[k:] = c; one_light(first, "side")
     for i, p in enumerate(out + ins): LENGTH[first + i] = pinkness(p[0], p[2]) if i < o else 0; TONE[first + i] = .30 if i < o else .50 - .16 * step(1.30, 1.38, p[2])
 wall()
-# outer strands: place at the braid, at the waist and at the end, height of the end, which way the end curls, half width, colour. The ends are those of the back view.
-STRANDS = [(-.95, -.97, -.93, .985, (-.026, .036), .0230, "hair"), (-.82, -.83, -.86, .944, (-.026, .014), .0290, "mid"), (-.67, -.66, -.66, .918, (-.024, .042), .0310, "hair"), (-.51, -.49, -.47, .955, (.024, -.012), .0300, "mid"), (-.36, -.32, -.28, .905, (-.020, .046), .0320, "hair"),
-           (-.20, -.15, -.10, .885, (-.026, .018), .0320, "mid"), (-.04, .02, .04, .925, (.022, .048), .0310, "hair"), (.12, .16, .22, .903, (.026, .018), .0320, "mid"), (.28, .32, .38, .930, (-.018, .046), .0310, "hair"), (.44, .49, .55, .913, (.028, -.010), .0310, "mid"), (.60, .65, .68, .938, (.026, .040), .0310, "hair"), (.78, .82, .84, .955, (.028, .012), .0280, "mid"), (.94, .96, .93, .990, (.028, .032), .0230, "hair")]
-def long_strand(u0, u1, u2, end, curl, wide, colour, lift, light=.2):
-    """A strand of the long hair: straight to the shoulder blades, then in waves, the end rolled up to one side. One name for each: the numbers differ, so no two swing or end alike."""
-    top = braid_z(u0); zs = [q for q in (top, 1.350, 1.300, 1.240, 1.180, 1.130, 1.085, 1.045, 1.005, .970) if q > end + .045] + [end + .034]; us = [u0 + (u1 - u0) * step(1.40, 1.18, z) + (u2 - u1) * step(1.18, .95, z) for z in zs]; turn_ = 5.1 * u0 + 1.3; pts = []
-    for u, z in zip(us, zs): a = step(1.22, 1.06, z); x, y, _ = mane(u, z, lift - (.0100 + lift) * step(top - .045, top, z)); q = (1.22 - z) * math.tau / .19 + turn_; pts.append((x + .0120 * a * math.sin(q), y + .0100 * a * math.cos(q), z))
-    x, y, z = pts[-1]; pts += [(x + curl[0] * k, y + curl[1] * k, end + h) for k, h in ((.18, .014), (.55, .001), (1.05, .001), (1.45, .012), (1.62, .030))]; n = 20 if LOW else 32; q = eased(pts, n); shift = .018 * math.sin(7.7 * u0 + 1)
-    lock(pts, wide, colour, .36, long_tie([float(np.interp(-p[2], [-a for a in zs], us)) for p in q], [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.30 + .06 * math.sin(9 * u0), shine=light, lie="side", pink=lambda x, z: pinkness(x, z + shift))
-for i, q in enumerate(STRANDS): long_strand(*q, .0045 if i % 2 == 0 else .0005)
-for q in ((-.60, -.58, -.54, 1.050, (-.016, .026), .0190, "hair"), (-.27, -.24, -.20, 1.000, (.018, .024), .0200, "hair"), (.21, .22, .18, .985, (-.018, .024), .0200, "hair"), (.55, .58, .60, 1.050, (.018, .024), .0190, "hair"), (.02, .05, .08, 1.040, (-.018, .022), .0180, "mid"), (-.76, -.76, -.72, 1.010, (-.024, .018), .0190, "mid"), (.74, .74, .70, 1.000, (.026, .016), .0190, "mid")): long_strand(*q, .0120, .28)          # a second layer: shorter strands on top, their ends stand off to the back
+# outer strands, their ways and ends read on the back view (BACK)
+def long_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .56) / .44) ** 1.7)
+for i_, (u0, way, wide, colour, lift, swing) in enumerate(BACK):
+    pts, us = back_way(u0, way, lift, swing); n = 22 if LOW else 34; q = flow(pts, n); shift = .018 * math.sin(7.7 * u0 + 1); short = len(way) < 7 and abs(u0) < .9
+    lock(pts, wide, colour, .34, long_tie(list(flow([(u, 0, 0) for u in us], n)[:, 0]), [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.40 + .06 * math.sin(9 * u0), shine=.34 if colour == "hair" else .26, lie="side", pink=lambda x, z, shift=shift: pinkness(x, z + shift))
+# seen from the side, a few tips curl forward out of the mass
+for s in (1, -1):
+    for path, wide in (([(.128, .085, 1.300), (.158, .118, 1.220), (.184, .140, 1.150), (.196, .146, 1.105), (.190, .134, 1.080), (.180, .114, 1.074), (.176, .098, 1.082)], .0150), ([(.128, .095, 1.290), (.160, .130, 1.210), (.190, .152, 1.130), (.200, .154, 1.080), (.192, .140, 1.050), (.182, .118, 1.042), (.177, .098, 1.050)], .0165)):
+        n = 15 if LOW else 24; path = [(s * x, y, z) for x, y, z in path]; lock(path, wide, "hair", .40, long_tie([s * .92] * n, [p[2] for p in flow(path, n)], 8, n), centre="axis", shape=long_shape, n=n, streak=.45, shine=.26, lie="side")
 # at the sides the hair swings out in open loops and ends beside the arms
 def side_strand(path, wide, colour, s, shine=.2):
-    n = 16 if LOW else 26; path = [(s * x, y, z) for x, y, z in path]; q = eased(path, n); lock(path, wide, colour, .42, long_tie([s * .92] * n, [p[2] for p in q], 8, n), centre="axis", shape=lambda u: min(1, .35 + 1.9 * u) * (1 - max(0, (u - .5) / .5) ** 1.5), n=n, streak=.38, shine=shine, lie="side")
+    n = 16 if LOW else 26; path = [(s * x, y, z) for x, y, z in path]; q = flow(path, n); lock(path, wide, colour, .42, long_tie([s * .92] * n, [p[2] for p in q], 8, n), centre="axis", shape=lambda u: min(1, .35 + 1.9 * u) * (1 - max(0, (u - .5) / .5) ** 1.5), n=n, streak=.38, shine=shine, lie="side")
 for s in (1, -1):
     side_strand([(.112, .055, 1.330), (.137, .070, 1.280), (.172, .090, 1.235), (.208, .115, 1.192), (.238, .135, 1.155), (.250, .148, 1.122), (.246, .150, 1.095), (.252, .150, 1.078), (.270, .150, 1.071), (.286, .148, 1.082), (.293, .146, 1.102)], .0150, "hair", s)
     side_strand([(.110, .060, 1.320), (.134, .078, 1.265), (.170, .105, 1.200), (.203, .125, 1.145), (.222, .140, 1.095), (.243, .150, 1.063), (.266, .154, 1.048), (.279, .154, 1.030), (.275, .152, 1.008)], .0200, "mid", s)
@@ -345,7 +343,7 @@ side_strand([(.124, .072, 1.300), (.156, .090, 1.252), (.188, .106, 1.216), (.21
 # the lighter hair inside: beside the neck and, further down, beside the belt
 for s in (1, -1):
     for x0, x1, y0, y1, end, wide, out in ((.062, .125, .056, .092, .985, .0250, .010), (.050, .142, .066, .098, .930, .0270, .014), (.074, .160, .058, .098, .955, .0260, .016), (.040, .105, .070, .094, 1.010, .0200, -.010), (.086, .180, .058, .104, .990, .0220, .014)):
-        path = [(s * x0, y0 - .012, 1.352), (s * (x0 + .016), y0, 1.290), (s * (x0 + (x1 - x0) * .55), y0 + (y1 - y0) * .4, 1.215), (s * (x0 + (x1 - x0) * .9), y0 + (y1 - y0) * .8, 1.130), (s * x1, y1, 1.060), (s * x1, y1 + .004, end + .035), (s * (x1 + out * .6), y1 + .006, end + .006), (s * (x1 + out * 1.8), y1 + .008, end)]; n = 14 if LOW else 21; q = eased(path, n)
+        path = [(s * x0, y0 - .012, 1.352), (s * (x0 + .016), y0, 1.290), (s * (x0 + (x1 - x0) * .55), y0 + (y1 - y0) * .4, 1.215), (s * (x0 + (x1 - x0) * .9), y0 + (y1 - y0) * .8, 1.130), (s * x1, y1, 1.060), (s * x1, y1 + .004, end + .035), (s * (x1 + out * .6), y1 + .006, end + .006), (s * (x1 + out * 1.8), y1 + .008, end)]; n = 14 if LOW else 21; q = flow(path, n)
         lock(path, wide, "peach", .30, long_tie([s * .93] * n, [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.42, shine=.16, lie="side", pink=lambda x, z: step(1.05, .95, z))
 # her ears stand free behind the hair of the temples
 for s in (1, -1):
@@ -354,7 +352,7 @@ for s in (1, -1):
     WHOLE = True; surface([[shell(a, k, d) for a in np.linspace(0, math.tau, 16, False)] for k, d in ((.55, -.010), (.92, -.004), (1.0, .0010), (.94, .0042), (.80, .0036), (.62, .0006), (.30, .0002))], "skin", HEADW, lambda i, j: .62 if i < .65 else .10, "SKIN"); WHOLE = False
     line([shell(a, .52, .0022) for a in np.linspace(-1.6, 1.9, 9)], .0016 / BIG, "skin", HEADW, sides=4)
 # the flower at her right temple: five pointed petals round a gold heart
-FC, FO = U((-.1050, -.0330, 1.4450)), U((-.76, -.64, .10)).normalized(); fa = FO.cross(U((0, 0, 1))).normalized(); fb = fa.cross(FO).normalized()
+FC, FO = U((-.1110, -.0410, 1.4450)), U((-.76, -.64, .10)).normalized(); fa = FO.cross(U((0, 0, 1))).normalized(); fb = fa.cross(FO).normalized()
 @whole
 def blossom():
     for i in range(5):

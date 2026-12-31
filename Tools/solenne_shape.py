@@ -2,12 +2,16 @@
 # ---------------------------------------------------------------- colours: plain, shade, light. The light of the game makes pale colours brighter (measured on Reinhart), so white and hair are a step darker than on the sheet.
 SHADED = dict(skin=("fdeadc", "e6b3a3", "ffefe2"), white=("e2dee0", "aea6ba", "f2efee"), lining=("bab6c4", "948e9f", "cbc8d2"), veil=("dfdbdf", "aea6b9", "eeebec"), gold=("ae834d", "704a2d", "f2d49c"), carve=("80582f", "54361f", "a87c48"),
               hair=("ec7c4c", "b9492f", "fca66e"), mid=("dd6a40", "a83e2a", "f0875a"), deep=("bf5034", "83301f", "d96a45"), peach=("efa56e", "cd7a4c", "fbc592"), line=("7d6a72", "5c4a54", "9c8a92"), petal=("ecebee", "bdb8c8", "f8f7f8"), sole=("9a6d42", "5f3f28", "b98a58"), flush=("f3cfc2", "dba596", "f8dcd0"))
-TIPS = dict(hair=("f29db4", "cf6f93", "fbbecd"), mid=("e68aa6", "bf5f86", "f2a5bb"), deep=("d0718f", "9c4a6c", "e08ca6"), peach=("f0b29c", "d58d80", "f8cbb8"), veil=("eccfc6", "cba7a4", "f4ded6"))          # what a field runs into: hair at its ends, the sleeve where the arm shows through
+TIPS = dict(hair=("f29db4", "cf6f93", "fbbecd"), mid=("eb93ae", "c4688d", "f5adc1"), deep=("d0718f", "9c4a6c", "e08ca6"), peach=("f0b29c", "d58d80", "f8cbb8"), veil=("eed8d1", "cdb0ae", "f5e5df"))          # what a field runs into: hair at its ends, the sleeve where the arm shows through
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT, LENGTH = {}, {}
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
 def tones(name, base): return tuple(rgb(c) for c in SHADED[name][1:])
 _c = lambda z, zs, xs: float(np.interp(z, zs, xs))
 g_ = lambda x, mid, wide: math.exp(-((x - mid) / wide) ** 2)
+def flow(points, n):
+    """A strand through all its points, its rings evenly far apart, so that a curl at the end stays round and is not cut short."""
+    P = np.array([tuple(p) for p in points], float); t = np.linspace(0, len(P) - 1, 24 * len(P)); i = np.minimum(t.astype(int), len(P) - 2); u = (t - i)[:, None]; g = lambda k: P[np.clip(i + k, 0, len(P) - 1)]; a, b, c, d = g(-1), g(0), g(1), g(2)
+    q = .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3); far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; e = np.linspace(0, far[-1], n); return np.stack([np.interp(e, far, q[:, k]) for k in range(3)], 1)
 def even(zs, xs):
     """A smooth way through measured values, without corners."""
     q = np.linspace(zs[0], zs[-1], 400); t = np.array([curve(float(z), list(zs), list(xs)) for z in q]); return lambda z: float(np.interp(z, q, t))
@@ -77,13 +81,22 @@ for i_, way in enumerate(FALL):
     e_ = np.linspace(0, 1, 21); q_ = np.stack([np.interp(e_, t_, q_[:, k]) for k in range(3)], 1)
     for _ in range(3): q_[1:-1] = (q_[:-2] + 2 * q_[1:-1] + q_[2:]) / 4
     _F[i_] = q_
+# The winding edge itself, finer than nine falls can draw it: place round the arm in falls, then where it is.
+EDGE = ((0, .308, .015, .975), (.60, .294, .058, .938), (1, .263, .092, .914), (1.45, .223, .092, .868), (2, .262, .171, .807), (2.5, .226, .150, .752), (3, .190, .119, .682), (3.45, .252, .195, .632), (4, .325, .264, .565), (4.33, .278, .221, .505), (4.66, .302, .236, .481), (5, .250, .201, .416), (5.5, .216, .152, .585), (6, .188, .116, .700), (7, .206, .042, .856), (8, .266, -.031, .924), (9, .308, .015, .975))
+def edge_at(u):
+    c = (u % 1) * FALLS; ks = [q[0] for q in EDGE]; i = max(k for k in range(len(EDGE) - 1) if ks[k] <= c); e = EDGE[:-1]; m = len(e); P_ = [np.array(e[(i + k) % m][1:]) for k in (-1, 0, 1, 2)]; x = (c - ks[i]) / (ks[i + 1] - ks[i]); tight = .85
+    m0, m1 = (P_[2] - P_[0]) * .5 * tight, (P_[3] - P_[1]) * .5 * tight; return (2 * x ** 3 - 3 * x * x + 1) * P_[1] + (x ** 3 - 2 * x * x + x) * m0 + (3 * x * x - 2 * x ** 3) * P_[2] + (x ** 3 - x * x) * m1
 OUTER = 1
 def hung(u, v, off=0):
+    q = _hung(u, v)
+    if off:
+        a = hung(u + .012, v) - hung(u - .012, v); b = hung(u, min(1, v + .04)) - hung(u, max(0, v - .04)); n = np.cross(a, b); n /= np.linalg.norm(n) + 1e-9; q = q + n * off * OUTER
+    return q
+def _hung(u, v):
     """u: round the arm (0 to 1, from the outside backwards), v: from the band (0) to the edge (1), as it hangs at her left."""
     c = (u % 1) * FALLS; i = int(c) % FALLS; x = c - int(c); r = min(19, int(v * 20)); y = v * 20 - r; P_ = [_F[(i + k) % FALLS, r] * (1 - y) + _F[(i + k) % FALLS, r + 1] * y for k in (-1, 0, 1, 2)]; cat = .5 * (2 * P_[1] + (P_[2] - P_[0]) * x + (2 * P_[0] - 5 * P_[1] + 4 * P_[2] - P_[3]) * x * x + (3 * P_[1] - P_[0] - 3 * P_[2] + P_[3]) * x ** 3)
-    if off:
-        a = hung(u + .02, v) - hung(u - .02, v); b = hung(u, min(1, v + .04)) - hung(u, max(0, v - .04)); n = np.cross(a, b); n /= np.linalg.norm(n) + 1e-9; cat = cat + n * off * OUTER
-    return cat
+    return cat + (edge_at(u) - _fall_end(c, i, x)) * v ** 2.6
+def _fall_end(c, i, x): P_ = [_F[(i + k) % FALLS, 20] for k in (-1, 0, 1, 2)]; return .5 * (2 * P_[1] + (P_[2] - P_[0]) * x + (2 * P_[0] - 5 * P_[1] + 4 * P_[2] - P_[3]) * x * x + (3 * P_[1] - P_[0] - 3 * P_[2] + P_[3]) * x ** 3)
 OUTER = 1 if hung(0, .3, .001)[0] > hung(0, .3)[0] else -1
 def sleeve(s, u, v): return turned_back(s, hung(u, v))
 
@@ -114,18 +127,47 @@ def brow_y(x, z): return -.094 - .175 * min(.045, max(0, z - 1.380)) + 5.15 * x 
 def fringe(x, z, off=0): t = step(1.468, 1.405, z); return (x, crown_y(x, z) * (1 - t) + (brow_y(x, z) - .0065) * t - off, z)
 f_ = lambda *q: [fringe(*p) for p in q]
 # name, pieces, points, half width, colour. The fringe lies on her forehead; its ends stay within 6 mm of it, because the camera of the game looks down on her.
-LOOSE = [("Hair_lock_front0", 2, f_((-.002, 1.500, .001), (-.006, 1.475, .002), (-.010, 1.445, .002), (-.014, 1.415), (-.0175, 1.388)), .0115, "hair"),
-         ("Hair_lock_front1", 2, f_((.002, 1.500, .003), (.003, 1.475, .005), (.001, 1.445, .004), (-.001, 1.410, .001), (-.0015, 1.377)), .0125, "hair"),
-         ("Hair_lock_front2", 2, f_((.006, 1.500, .001), (.013, 1.475, .003), (.016, 1.445, .002), (.0155, 1.415), (.0125, 1.383)), .0110, "hair"),
-         ("Hair_lock_front3", 2, f_((-.008, 1.500), (-.027, 1.480, .002), (-.043, 1.450, .002), (-.056, 1.420), (-.068, 1.391)), .0165, "hair"),
-         ("Hair_lock_front4", 2, f_((.008, 1.500), (.028, 1.480, .002), (.044, 1.450, .002), (.057, 1.421), (.069, 1.393)), .0160, "hair")]
+LOOSE = [("Hair_lock_front0", 2, f_((-.006, 1.500, .001), (-.012, 1.475, .002), (-.0150, 1.445, .002), (-.0165, 1.415), (-.0175, 1.394), (-.0165, 1.376)), .0150, "hair"),
+         ("Hair_lock_front1", 2, f_((.002, 1.500, .003), (.004, 1.475, .005), (.007, 1.445, .004), (.0075, 1.412, .001), (.0055, 1.392), (.0020, 1.377)), .0155, "hair"),
+         ("Hair_lock_front2", 2, f_((.008, 1.500, .001), (.016, 1.475, .003), (.0205, 1.445, .002), (.0215, 1.418), (.0180, 1.396), (.0130, 1.383)), .0120, "hair"),
+         ("Hair_lock_front3", 2, f_((-.008, 1.500), (-.033, 1.480, .002), (-.0510, 1.450, .002), (-.0585, 1.420), (-.0640, 1.400), (-.0695, 1.384)), .0200, "hair"),
+         ("Hair_lock_front4", 2, f_((.008, 1.500), (.034, 1.480, .002), (.0520, 1.450, .002), (.0590, 1.420), (.0635, 1.401), (.0685, 1.386)), .0200, "hair")]
 for s, k in ((1, "L"), (-1, "R")):
     d = 0 if s > 0 else .004                              # no two sides alike
-    LOOSE += [(f"Hair_lock_long{k}", 4, [(s * .014, -.058, 1.5145), (s * .046, -.075, 1.495), (s * .069, -.079, 1.460), (s * .0800, -.073, 1.420), (s * .0825, -.066, 1.385), (s * .0750, -.063, 1.360), (s * .0600, -.068, 1.348), (s * .0450, -.0740, 1.3445 + d)], .0205, "hair"),
+    LOOSE += [(f"Hair_lock_long{k}", 4, [(s * .014, -.058, 1.5145), (s * .046, -.075, 1.495), (s * .069, -.079, 1.460), (s * .0800, -.073, 1.420), (s * .0825, -.066, 1.385), (s * .0750, -.063, 1.360), (s * .0600, -.066, 1.349), (s * .0450, -.0700, 1.3445 + d)], .0205, "hair"),
               (f"Hair_lock_under{k}", 4, [(s * .020, -.040, 1.5210), (s * .066, -.052, 1.497), (s * .0920, -.052, 1.455), (s * .1000, -.044, 1.410), (s * .0985, -.036, 1.375), (s * .0890, -.036, 1.351), (s * .0710, -.044, 1.3385), (s * .0520, -.056, 1.3345 - d)], .0230, "hair"),
               (f"Hair_lock_side{k}", 3, [(s * .026, -.020, 1.5240), (s * .079, -.024, 1.492), (s * .1050, -.019, 1.442), (s * .1080, -.010, 1.400), (s * .1015, -.006, 1.368), (s * .092, -.012, 1.347 + d), (s * .080, -.022, 1.337)], .0200, "mid"),
-              (f"Hair_loose{k}", 5, [(s * .110, .050, 1.352), (s * .127, .056, 1.318), (s * .153, .066, 1.285), (s * .172, .078, 1.262), (s * .1795, .090, 1.238), (s * .176, .104, 1.216)], .0046, "deep"),
+              (f"Hair_loose{k}", 5, [(s * .110, .050, 1.352), (s * .127, .056, 1.318), (s * .153, .066, 1.285), (s * .172, .078, 1.262), (s * .1770, .092, 1.238), (s * .152, .112, 1.214)], .0046, "mid"),
               (f"Hair_braid{k}", 8, [(s * .080, -.008, 1.350), (s * .0755, -.018, 1.325), (s * .0730, -.0230, 1.302), (s * .0745, -.0270, 1.280), (s * .0775, -.0320, 1.262), (s * .0805, -.0370, 1.247), (s * .0830, -.0430, 1.234), (s * .0900, -.0540, 1.212), (s * .0880, -.0640, 1.188)], .0130, "hair")]
 LOOSE += [("Hair_knot0", 5, [(.004, .124, 1.366), (.018, .145, 1.330), (.033, .170, 1.292), (.038, .185, 1.250), (.034, .190, 1.218), (.020, .200, 1.188)], .0052, "mid"),
           ("Hair_knot1", 5, [(-.006, .124, 1.364), (-.028, .150, 1.305), (-.048, .176, 1.262), (-.051, .192, 1.210), (-.034, .215, 1.150), (-.002, .238, 1.108)], .0048, "mid")]
 for name, n_, pts, _, _ in LOOSE: CHAINS_[name] = [tuple(q) for q in eased(pts)[np.linspace(0, 13, n_ + 1).round().astype(int)]] if n_ != 8 else [tuple(p) for p in pts]
+
+# ---------------------------------------------------------------- the ends of the long hair, read on the back view (enlarged six times: a pixel is .375 mm, the middle at 645, the top at z 1.2668): place under the braid, way, half width, colour, how far it lies out, how far the tip swings backwards.
+BACK = [(-.97, [(1120, 260), (1205, 400), (1246, 540), (1262, 640), (1285, 700), (1330, 715), (1362, 690)], .0244, "mid", .000, .015),
+        (-.86, [(1015, 300), (1100, 420), (1150, 560), (1120, 690), (1075, 770), (1105, 835), (1190, 852)], .0310, "hair", .004, .051),
+        (-.72, [(960, 300), (1015, 440), (1050, 580), (1000, 720), (940, 810), (960, 890), (1010, 922), (1082, 918)], .0422, "mid", .001, .024),
+        (-.55, [(900, 300), (940, 440), (965, 580), (940, 700), (880, 800), (866, 880), (884, 920), (916, 926)], .0382, "hair", .005, -.006),
+        (-.40, [(840, 300), (860, 420), (868, 560), (820, 680), (764, 790), (780, 890), (825, 940), (884, 946)], .0396, "mid", .002, .054),
+        (-.24, [(770, 290), (800, 420), (812, 550), (760, 680), (680, 790), (655, 890), (690, 985), (765, 1016)], .0435, "hair", .006, .018),
+        (-.08, [(720, 290), (736, 400), (700, 530), (690, 660), (640, 770), (590, 860), (545, 930), (468, 958)], .0409, "mid", .001, .045),
+        (.06, [(610, 270), (520, 370), (470, 470), (500, 590), (570, 690), (610, 760), (600, 830), (560, 880)], .0382, "hair", .003, .012),
+        (.20, [(520, 260), (455, 340), (440, 430), (510, 520), (610, 590), (672, 650), (658, 715), (586, 770)], .0316, "hair", .015, .018),
+        (.30, [(470, 300), (400, 420), (360, 540), (375, 660), (420, 760), (438, 850), (420, 910), (384, 944)], .0396, "mid", .001, .033),
+        (.45, [(410, 300), (340, 420), (290, 540), (310, 660), (358, 770), (366, 860), (335, 920), (272, 926)], .0409, "hair", .006, .009),
+        (.62, [(350, 300), (265, 420), (200, 540), (205, 660), (240, 750), (225, 830), (180, 872), (118, 856)], .0409, "mid", .002, .045),
+        (.80, [(290, 290), (195, 410), (120, 520), (90, 620), (120, 700), (175, 760), (240, 782)], .0316, "hair", .005, .015),
+        (.95, [(205, 280), (105, 400), (35, 520), (5, 620), (15, 700), (75, 742)], .0250, "mid", .000, .051),
+        (-.31, [(830, 180), (770, 280), (745, 370), (690, 450), (610, 500)], .0224, "hair", .017, .021),
+        (.38, [(440, 360), (330, 480), (300, 620), (340, 730), (330, 820), (290, 850)], .0224, "hair", .013, .060),
+        (-.62, [(950, 380), (1010, 520), (1000, 640), (950, 720), (955, 790), (1010, 815)], .0237, "hair", .013, .063),
+        (-.12, [(760, 430), (770, 560), (730, 660), (735, 750), (790, 790)], .0211, "hair", .015, .066)]
+def back_way(u0, way, lift, swing):
+    """The points of one strand: straight from under the crown braid, then the way read on the sheet; and where each point lies across the hair (u), for its bones."""
+    top = braid_z(u0); w = [((645 - x) * .000375, 1.2668 - z * .000375) for x, z in way]; across = lambda x, z: math.asin(max(-.97, min(.97, x / _mw(z)))) * 2 / math.pi; u1 = across(*w[0]); pts, us = [], []
+    for z in (top, 1.350, 1.310, 1.265, 1.220):
+        if z < w[0][1] + .030: break
+        u = u0 + (u1 - u0) * step(top, w[0][1], z); pts.append(mane(u, z, lift - (.0100 + lift) * step(top - .045, top, z))); us.append(u)
+    for i, (x, z) in enumerate(w):
+        u = across(x, z); t = i / (len(w) - 1); k = step(.60, 1, t); y = mane(u, z, lift)[1]; pts.append((x, y - .022 * math.exp(-((z - 1.070) / .034) ** 2) + swing * k, z)); us.append(u)
+    return pts, us
