@@ -329,3 +329,13 @@ Read by the coordinator as: Nashira is taken out of the game and the story, and 
 A correction, minutes later, as typed: "not red kingdom but gold kingdom". The new mage is of the **gold** kingdom, counsellor to its king.
 
 Of her, the same day, with a new sheet that replaces the first: "new mage model replace prev given. personallity. wise, calm, powerful, warm".
+
+## Suyin
+
+1 January 2027, with a new card and sheet. Kept as typed.
+
+```text
+suyin: original hidden village. traveller, quiet, sharp, keen, fast, curious about the world
+```
+
+Read by the coordinator as: Suyin comes from a hidden village and is a traveller; quiet, sharp, keen, fast and curious about the world.
