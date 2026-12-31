@@ -1,3 +1,11 @@
+# 54 1.48 2026-12-31
+- Mail has a new window, and a claimed letter can be deleted.
+- Hero cards now show each hero from the waist up.
+- Faces in story talk stand free, with no card behind them.
+- Tansy has a hero page and voice lines of her own.
+- Lielle has a new card, white boots and a long tail on her skirt.
+- Lielle now parries and ripostes where she used to slash.
+
 # 53 1.47 2026-12-31
 - Each hero's ground markers now have their own colour and shapes.
 - Isveig's barrier now rises as shards of ice.
