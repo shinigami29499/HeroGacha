@@ -14,6 +14,7 @@
 <Compile Include="$(Src)/Character.cs"/>
 <Compile Include="$(Src)/BladeFighter.cs"/>
 <Compile Include="$(Src)/SwordHand.cs"/>
+<Compile Include="$(Src)/HeroDash.cs"/>
 <Compile Include="$(Src)/BlockCheck.cs"/>
 <Compile Include="$(Src)/BodyCheck.cs"/>
 <Compile Include="$(Src)/BowString.cs"/>

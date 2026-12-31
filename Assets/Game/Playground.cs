@@ -149,13 +149,13 @@ public static partial class Playground
                 break;
             case Job.Guard:
                 Skill(0, () => Blows(3)); Skill(1, () => Now(h => h.AskStand())); Skill(2, () => Now(h => Hero.Team[1].Leave(Hero.OathLow * .5f))); Skill(3, Ultimate);
-                Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));
+                Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true)); Move("Dash", Dash);
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;
             case Job.Wanderer:
                 Skill(0, () => Blows(3)); Skill(1, () => Now(h => h.AskDraw())); Skill(2, () => Blows(3, true)); Skill(3, Ultimate);
-                Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));
+                Tab("Actions"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true)); Move("Dash", Dash);
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;

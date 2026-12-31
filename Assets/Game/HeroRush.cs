@@ -16,7 +16,7 @@ public partial class Hero
         Coil_ = new() { hip = new(-.08f, .66f), pelvis = 16, turn = 50, chest = 30, twist = 44, lead = new(.48f, .17f, .05f), rear = new(.47f, .00f, .19f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.30f, 0, -.08f), rearFoot = new(-.40f, 0, .10f), rearHeel = 40, leadKnee = new(1, 0, .2f), rearKnee = new(1, 0, .4f) },
         Stop_ = new() { hip = new(-.18f, .72f), pelvis = -4, turn = 54, chest = 4, twist = 50, lead = new(.33f, .16f, .04f), rear = new(.40f, .11f, .20f), leadElbow = new(.25f, -1, .15f), rearElbow = new(.30f, -1, .02f), leadFoot = new(.60f, 0, -.10f), rearFoot = new(-.34f, 0, .10f), leadHeel = -16, rearHeel = 18, leadKnee = new(1, 0, .22f), rearKnee = new(.4f, 0, 1) };
 
-    Pose HopPose => Armed ? Hopped_ : Hews ? Pose.Mix(Posed, IsveigMoves.Dash, Mathf.SmoothStep(0, 1, hop / .08f)) : Slices ? Pose.Mix(Posed, SeverineMoves.Dash.At(Right), Mathf.SmoothStep(0, 1, hop / .08f)) : Conjures ? Pose.Mix(Posed, NashiraMoves.Dash, Mathf.SmoothStep(0, 1, hop / .08f)) : Pose.Mix(Posed, Right ? Running : Running.Flipped(), Mathf.SmoothStep(0, 1, hop / .08f));
+    Pose HopPose => Armed ? Hopped_ : Hews ? Pose.Mix(Posed, IsveigMoves.Dash, Mathf.SmoothStep(0, 1, hop / .08f)) : Slices ? Pose.Mix(Posed, SeverineMoves.Dash.At(Right), Mathf.SmoothStep(0, 1, hop / .08f)) : Conjures ? Pose.Mix(Posed, NashiraMoves.Dash, Mathf.SmoothStep(0, 1, hop / .08f)) : Pose.Mix(Posed, OwnDash is { } own ? own.low : Right ? Running : Running.Flipped(), Mathf.SmoothStep(0, 1, hop / .08f));
     Pose RushPose
     {
         get
@@ -25,7 +25,8 @@ public partial class Hero
             if (Armed) return EvamorMoves.Darts(Posed, Elder, Angelic && !Afar, rush / crouch, (rush - crouch) / .08f, (rush - crouch - rushRun) / brake, Struck_(rushBlow).coil);
             if (Hews) return IsveigMoves.Darts(Posed, rush / crouch, (rush - crouch) / .08f, (rush - crouch - rushRun) / brake, IsveigMoves.For(rushBlow.name).coil);
             if (Slices) return SeverineMoves.Darts(Posed, Right, rush / crouch, (rush - crouch) / .08f, (rush - crouch - rushRun) / brake, SeverineMoves.For(rushBlow, kicks).At(Right).coil);
-            float t = rush; Pose p = t < crouch ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, t / crouch)) : t < crouch + rushRun ? Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (t - crouch) / .08f)) : Pose.Mix(Running, Stop_, Mathf.SmoothStep(0, 1, (t - crouch - rushRun) / brake));
+            float t = rush; if (OwnDash is var (coil, low, stop)) return t < crouch ? Pose.Mix(Posed, coil, Mathf.SmoothStep(0, 1, t / crouch)) : t < crouch + rushRun ? Pose.Mix(coil, low, Mathf.SmoothStep(0, 1, (t - crouch) / .08f)) : Pose.Mix(low, stop, Mathf.SmoothStep(0, 1, (t - crouch - rushRun) / brake));
+            Pose p = t < crouch ? Pose.Mix(Posed, Coil_, Mathf.SmoothStep(0, 1, t / crouch)) : t < crouch + rushRun ? Pose.Mix(Coil_, Running, Mathf.SmoothStep(0, 1, (t - crouch) / .08f)) : Pose.Mix(Running, Stop_, Mathf.SmoothStep(0, 1, (t - crouch - rushRun) / brake));
             return Right ? p : p.Flipped();
         }
     }
