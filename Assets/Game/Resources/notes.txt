@@ -1,3 +1,11 @@
+# 51 1.45 2026-12-31
+- All fire is now made inside the game, and barriers take the colour of the hero who gives them.
+- Reinhart and Suyin have their own sounds.
+- While upgrades are free, the daily gift and missions give tickets and gems, and coins and books are hidden.
+- Sixteen chapters have a new difficulty.
+- Suyin's Measured Cut now renews on every hit.
+- The defeat screen, Level up and the chapter reading page are tidier.
+
 # 50 1.44 2026-12-31
 - Tansy's healing and guard now look and sound like herbs: leaves, vines, green vapour and her bottle.
 - Tansy stands ready like a herbalist, no longer with her hands in prayer.
