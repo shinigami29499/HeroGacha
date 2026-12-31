@@ -1,6 +1,8 @@
 # Background art: one style, one flow
 
-Owner, 1 January 2027: "refer all in one style. build a flow to generate story background. art theme, screen background. ingame battle top down view environment. do live test so I can view as well".
+Owner, 1 January 2027, the rule (`CLAUDE.md`): every story background, theme picture, menu background and battle ground is made with this flow, and the flow is really run.
+
+The first order: "refer all in one style. build a flow to generate story background. art theme, screen background. ingame battle top down view environment. do live test so I can view as well".
 
 ## The style
 
@@ -34,10 +36,21 @@ Colours of the four places (from the owner's lore of 1 January, `Design/story/OW
 | 2 Theme art | a picture of the world | 2560 x 1440 | no slot yet |
 | 3 Menu screen background | behind a menu; the left stays empty | 2592 x 1080 | `Assets/Art/menu/menu-bg.png` |
 | 4 Battle ground, seen from above | the floor of the fight, 20 x 14 m, left edge meets right edge | 2560 x 1792 | `Assets/Stage/ground.png` |
+| 5 From a picture | the same place again: another hour, weather or view | twice the pixels of the given one | as the one it replaces |
 
 **To make a new one:** change only the box **SUBJECT** and press Run. Every run gives a new picture. To keep one and change a word, set "control after generate" to *fixed*. Results: `D:/AnimeArt/comfy-style/out/backgrounds`.
 
-A good subject names the place, three or four things in it, the time of day and the colours. Do not write style words there: they are already in the workflow.
+A good subject names the place, three or four things in it, the time of day and the colours. Do not write style words there: they are already in the workflow. Say "ivory" or "pale" for stone, not "white": "white" draws snow.
+
+**5 From a picture:** choose the picture in **PICTURE**, say in SUBJECT what it should show, and set two numbers. HOW FAR (the `denoise` of the first Draw box): 0.35 the same picture repainted, 0.55 the same place in another light, 0.75 the same colours and a new view. KEEP COLOURS: 0 the subject's colours, 1 the picture's.
+
+The flow waits while somebody else is drawing in ComfyUI: cards go first.
+
+## One place, one look
+
+`Design/backgrounds/PLACES.md` lists the story's places (37, all 102 chapters): for each, its **look** words and its seed, which go into every picture of it. Draw them with `backgrounds.py place <id>[,<id>] story,ground`; the pictures land in `.../backgrounds-2027-01-01/places/<id>-story|ground-<seed>.png`, and the story picture is the place's reference. A new picture of a place (night, rain, ruin) is made from that reference with workflow 5. A new place, or a changed one: edit its row in `Design/backgrounds/make_places.py` and run it. The floor's layout picture takes the place's two colours, and paving only where the place is paved.
+
+What would keep a place closer still, not installed (the owner's yes is needed): IP-Adapter Plus for SDXL (`ip-adapter-plus_sdxl_vit-h.safetensors`, about 850 MB, with its image encoder CLIP-ViT-H, about 2.5 GB, and the node ComfyUI_IPAdapter_plus) carries a place's look into a new view; a ControlNet for lines (xinsir `controlnet-union-sdxl` promax, about 2.5 GB) keeps the exact buildings at another hour.
 
 The battle ground is painted flat from above. The game's camera adds the slant (44 degrees), so never ask for perspective. A picture of the layout (`ground_layout.png`, made by the script) keeps the view from above and the paved lane in the middle. To see the picture as the camera will:
 
@@ -51,7 +64,7 @@ Model: WAI-illustrious-SDXL v17.0, the same as for the cards (`ASSETS.md`).
 
 ## Refining (optional)
 
-A draft may be refined with Nano Banana 3 (`edit_image`, the draft as the picture): "Repaint this background as a finished anime game painting: keep the composition, the view and the colours; clean up broken architecture and muddy detail; soft warm light, delicate thin lines; no people, no text." It costs about $0.05 for a 2K picture, so only for a picture that is going into the game.
+A draft may be refined with Nano Banana 3 (`edit_image`, the draft as the picture; on 1 January 2027 the tool answered "API key not valid", so nothing has been refined yet; Google Flow is the other way, `Teams/design.md`): "Repaint this background as a finished anime game painting: keep the composition, the view and the colours; clean up broken architecture and muddy detail; soft warm light, delicate thin lines; no people, no text." It costs about $0.05 for a 2K picture, so only for a picture that is going into the game.
 
 ## Before a picture goes into the game
 
