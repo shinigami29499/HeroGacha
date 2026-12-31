@@ -34,7 +34,7 @@ WIDER = .022
 _narrow = on_arm
 def on_arm(p): q = _narrow(p); return q + Vector((math.copysign(WIDER, p.x), 0, 0))
 
-# ---------------------------------------------------------------- the coat, drawn in the fight body: eighteen chains round the hips
+# ---------------------------------------------------------------- the coat, drawn in the fight body: eighteen chains round the hips from one front edge to the other
 CHAINS, ROWS, CTOP = 18, 5, .905
 def small_coat(p): return Vector((p.x * .97, .012 + (p.y - .012) * .96, CTOP + (p.z - 1.008) * .9))
 def coat_grown(q): return Vector((q.x / .97, .012 + (q.y - .012) / .96, 1.008 + (q.z - CTOP) / .9))
@@ -46,6 +46,10 @@ def oval(v): return .121 + .143 * v, -.110 - .050 * v, .092 + .108 * v
 def coat(a, v, off=0):
     """v: 0 at the belt, 1 at the hem."""
     w, f, b = oval(v); s, c = math.sin(a), math.cos(a); return Vector((s * (w + off), (f + b) / 2 - c * ((b - f) / 2 + off), CTOP + (hem(a) - CTOP) * v))
+def edge(side, v):
+    """The angle of a front edge of the coat, open over his right leg: side 1 the one on his left, -1 the one on his right."""
+    return deg(-7 + 24 * max(0, v)) if side > 0 else deg(-9 - 40 * max(0, v) ** 1.15)
+def strand(c, v): return edge(1, v) + (math.tau + edge(-1, v) - edge(1, v)) * c / (CHAINS - 1)          # the chains go from the one front edge behind him to the other, so Cloth.cs knows the coat as open
 def turn_of(q):
     """The angle and the height (0 to 1) on the coat of a place of the fight."""
     a = 0
@@ -89,7 +93,7 @@ tuft("thin_fall", [(.006, -.094, 1.474), (.018, -.105, 1.485), (.031, -.114, 1.4
 def grow():
     wrist = {k: m @ bones[f"J_Bip_{k}_Hand"].head for k in "LR"}
     HELD["grip"] = wrist["R"] + Vector((-.052, -.008, -.014)); HELD["shield"] = wrist["L"] + Vector((-.020, -.006, .070)); HELD["fist"] = wrist["L"] + Vector((.052, -.008, -.014))
-    for c in range(CHAINS): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [coat_grown(coat(math.tau * c / CHAINS, (r + .15) / ROWS)) for r in range(ROWS)])
+    for c in range(CHAINS): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [coat_grown(coat(strand(c, (r + .15) / ROWS), (r + .15) / ROWS)) for r in range(ROWS)])
     for name, (pts, w) in TUFTS.items(): chain(f"Hair_lock_{name}", "J_Bip_C_Head", [Vector(p) for p in eased(pts, 5)])
     for name, at, up in (("Pouch_R", SATCHEL, .12), ("Pouch_L", SMALLPOUCH, .075), ("Pouch_B", KNIFEAT, .0)): single(name, "J_Bip_C_Hips", coat_grown(Vector(at) + Vector((0, 0, up))), (0, 0, -.06))
     single("Greatsword", "J_Bip_R_Hand", HELD["grip"], (0, -.1, 0)); single("Shield", "J_Bip_L_Hand", HELD["shield"], (0, 0, .1))

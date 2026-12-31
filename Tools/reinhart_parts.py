@@ -179,8 +179,8 @@ for s in (1, -1):
 
 # ---------------------------------------------------------------- the coat: open in front over his right leg, split behind, red along every edge
 def coat_w(a, v):
-    x = (a % math.tau) / math.tau * CHAINS; c0 = int(math.floor(x)) % CHAINS; f = x - math.floor(x); t = max(0, v) * ROWS - .15; i = max(0, min(ROWS - 2, math.floor(t))); y = min(1, max(0, t - i)); w = {}
-    for c, p in ((c0, 1 - f), ((c0 + 1) % CHAINS, f)):
+    span = math.tau + edge(-1, v) - edge(1, v); x = (a - edge(1, v)) % math.tau; x = min(1, x / span if x < (span + math.tau) / 2 else 0) * (CHAINS - 1); c0 = min(CHAINS - 2, int(x)); f = x - c0; t = max(0, v) * ROWS - .15; i = max(0, min(ROWS - 2, math.floor(t))); y = min(1, max(0, t - i)); w = {}
+    for c, p in ((c0, 1 - f), (c0 + 1, f)):
         for r, q in ((i, 1 - y), (i + 1, y)): w[f"Cloth_Skirt_{c}_{r}"] = w.get(f"Cloth_Skirt_{c}_{r}", 0) + p * q
     own = step(.02, .24, v); top_ = pelvis(tuple(coat_grown(coat(a, v)))); out = {n: x_ * (1 - own) for n, x_ in top_.items()}
     for n, x_ in w.items(): out[n] = out.get(n, 0) + x_ * own
@@ -188,7 +188,7 @@ def coat_w(a, v):
 def pleat(a, v): return .010 * max(0, v) ** 1.5 * math.sin(5 * a + .8) + .005 * v * math.sin(9 * a)
 def cut_(side):
     """One half of the coat. u: 0 the front edge, 1 the edge behind; v: 0 the belt, 1 the hem."""
-    lead = (lambda v: deg(-7 + 24 * v)) if side > 0 else (lambda v: deg(-9 - 40 * max(0, v) ** 1.15)); end = lambda v: side * (math.pi - deg(12) * step(.40, 1, v))
+    lead = lambda v: edge(side, v); end = lambda v: side * (math.pi - deg(12) * step(.40, 1, v))
     def place_(u, v): a = lead(v) + (end(v) - lead(v)) * u; return a
     return place_
 COATS = {s: cut_(s) for s in (1, -1)}

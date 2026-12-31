@@ -69,7 +69,9 @@ public partial class Cloth : MonoBehaviour
             s.limbs = skirt ? legs : new[] { left ? L(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, .036f, .08f) : L(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, .036f, .08f), trunk };
             float others = 0; for (int c = 1; c < s.chains; c++) others += s.side[c * s.rows - 1] / (s.chains - 1);
             s.open = cloak || skirt && s.side[^1] > others * 1.4f;          // a closed skirt has the same gap everywhere
-            if (skirt && !s.open)
+            // Reinhart's coat, eighteen chains from one front edge to the other: open over his right leg, but it swings and lies on the legs like a closed skirt. As a coat of loose strips its hem never came to rest.
+            bool parted = skirt && s.open && s.chains == 18; if (parted) for (int k = 0; k < legs.Length; k++) legs[k].radius += .015f;
+            if (skirt && !s.open || parted)
             {
                 var back = Quaternion.Inverse(s.anchor.rotation); var mid = Vector3.zero; for (int c = 0; c < s.chains; c++) mid += s.now[c * s.rows] / s.chains;
                 s.upward = back * Vector3.up; s.outward = new Vector3[s.chains]; s.outside = new Vector3[s.chains];
@@ -79,7 +81,7 @@ public partial class Cloth : MonoBehaviour
                 for (int c = 0; c < s.chains; c++) s.outward[c] = back * Vector3.ProjectOnPlane(s.now[c * s.rows + s.rows - 1] - mid, Vector3.up).normalized;
             }
             // Under a coat are thick trousers and armoured boots; a cloak hangs over the coat and behind the arms.
-            if (cloak || s.open)
+            if (cloak || s.open && !parted)
             {
                 float more = cloak ? .03f : 0;
                 s.limbs = new[] { L(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, .12f + more), L(HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, .115f + more), L(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, .12f + more), L(HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, .115f + more) };
@@ -299,13 +301,13 @@ public partial class Cloth : MonoBehaviour
         {
             for (int i = 0; i < n; i++)
             {
-                if (i % s.rows == 0) continue;
+                if (i % s.rows == 0 || s.open && i + s.rows >= n) continue;
                 int k = (i + s.rows) % n; var d = s.now[k] - s.now[i]; float far = d.magnitude, want = Mathf.Clamp(far, s.side[i] * .75f, s.side[i] * 1.2f);
                 if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[i] += d; s.now[k] -= d; }
             }
             for (int i = 0; i < n; i++)
             {
-                int row = i % s.rows, c = i / s.rows, next = (c + 1) % s.chains, k = next * s.rows + row; if (row == 0) continue;
+                int row = i % s.rows, c = i / s.rows, next = (c + 1) % s.chains, k = next * s.rows + row; if (row == 0 || s.open && next == 0) continue;
                 foreach (var l in s.limbs)
                 {
                     if (Over((s.now[i] + s.now[k]) * .5f, l, l.side[c * 2 + 1], out var push)) { s.now[i] += push; s.now[k] += push; }
