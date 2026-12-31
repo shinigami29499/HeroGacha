@@ -22,6 +22,8 @@ for f in code:
     if f=='Tools/cards.py':          # the old hero's own entry goes, the new one's squares lie in its own folder now
         s2=re.sub(rf'(?ms)^    "{a}": dict\(.*?\)\),?\r?\n(?=    ["#]|\}})','',s,count=1); assert s2!=s,'cards.py: entry of '+a; s2=s2.replace(f'../{a}/','')
     else: s2=s
+    if f=='Assets/Game/HudBook.cs':          # where the face is on the card: the new hero's own numbers
+        head=re.search(rf'"{b}": dict\(faces=\[head\(([^)]*)\)',(R/'Tools/cards.py').read_text(encoding='utf-8')).group(1); s2,m=re.subn(rf'\{{ "{a}", new\([^)]*\) \}}',f'{{ "{a}", new({head}) }}',s2); assert m==1; print('face',head)
     k=s2.count(A)+s2.count(a); s2=s2.replace(A,B).replace(a,b); n+=k; texts[p]=s2
     if dry: print(f'{k:4} {f}')
 print(n,'words in',len(texts),'files')
