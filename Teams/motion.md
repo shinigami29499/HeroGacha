@@ -2,6 +2,13 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Jobs of 31 December, morning (branch `claude/motion-lead-2026-12-31b`)
+
+1. Lin's braid (`claude/lin-braid` `164fa344`, merged here): film old against new. Films go to `D:/AnimeArt/HeroGacha/work/motion/braid-2026-12-31/` (`whole.sh`, `resume.sh` there; a first turn hit the 40 minute limit because Unity stalled 14 minutes). Then `merge_ready`.
+2. Coordinator, owner's words: "Change tansy skills to nature type instead of using old celestia spell. Change her idle pose as well". Ours: `Character.cs` gives `Job.Healer` Celestia's `Prays()`; Tansy needs a herbalist's stand (bottle or satchel, no prayer). After the braid. Effects and sounds: VFX lead. Reply to `msg_11dbe84ce752`.
+3. Open lines in `Teams/bugs.md` (idle punching, straight arms): `9bd27289` is in `main`; check by film.
+4. Reinhart's shield guard: coded on this branch (`PosesSkills.cs` `RoundRight`, `RoundLeft`; film word `reinhart`), compiles, not seen.
+
 ## Captured Muay Thai and taekwondo for Lin (31 December 2026, branch `claude/motion-capture`)
 
 - **Owner:** "use this motion pack as u wished. change lin motion combat to use cherry pick from muaythai and karate". The pack has no karate; taekwondo stands for it.
