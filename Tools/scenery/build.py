@@ -16,17 +16,24 @@ from mathutils.bvhtree import BVHTree
 # Where the ground reaches, and the picture of the shade on it: x from, z from, width, depth (Scenery.cs has the same numbers).
 AREA = (-17., -7.5, 34., 25.)
 SHADE = (408, 300)
-PARTS = ('land', 'court', 'back', 'fine', 'water', 'fire')          # the order in the file
+PARTS = ('land', 'court', 'back', 'mirror', 'fine', 'water', 'fire')          # the order in the file
 
 
 class Set:
-    """What a script in sets/ fills. court: stands on the flat court and throws the painted shadow; back: behind and below it; fine: grass and leaves, left out on the lightest level."""
+    """What a script in sets/ fills. court: stands on the flat court and throws the painted shadow; back: behind and below it; mirror: the image of things in still water; fine: grass and leaves, left out on the lightest level."""
     def __init__(self, seed):
-        self.rng = random.Random(seed); self.parts = {k: [] for k in PARTS}; self.height = lambda x, z: 0 * x; self.lamps = []
+        self.rng = random.Random(seed); self.parts = {k: [] for k in PARTS}; self.height = lambda x, z: 0 * x; self.lamps = []; self.water = -.35
 
     def add(self, part, *shapes):
         for s in shapes:
             self.parts[part].append(s)
+
+    def wet(self, *shapes):
+        """Stands in or over still water: it gets its mirror image, which is seen through the surface at self.water."""
+        def cut(p):          # what is under the water is not drawn, in neither of the two
+            p[:, 1] = np.maximum(p[:, 1], self.water - .02); return p
+        for x in shapes:
+            x = kit.fine_split(x, .7).bent(cut); self.add('back', x); self.add('mirror', x.mirrored(self.water - .015))
 
     def lamp(self, x, y, z, power=1.):
         self.lamps.append((x, y, z, power))
@@ -95,7 +102,7 @@ def main():
     s = Set(11); importlib.import_module('sets.' + name).build(s, kit); s.add('land', land(s)); parts = {}
     for k in PARTS:
         if s.parts[k]:
-            one = kit.join(*s.parts[k]); one = kit.fine_split(one, .7) if k in ('court', 'back') else one; parts[k] = upright(one)
+            one = kit.join(*s.parts[k]); one = kit.fine_split(one, .7) if k in ('court', 'back', 'mirror') else one; parts[k] = upright(one)
     P, T, base = [], [], 0
     for k in ('land', 'court', 'back'):
         if k in parts:
@@ -103,8 +110,9 @@ def main():
     tree = BVHTree.FromPolygons(np.concatenate(P).tolist(), np.concatenate(T).tolist())
     for k, m in parts.items():
         m.ao = np.ones(len(m.p))
-        if k in ('court', 'back'):
-            key, back = np.unique(np.round(np.concatenate([m.p, m.n * .5], 1), 2), axis=0, return_inverse=True); m.ao = sky(tree, key[:, :3], kit.unit(key[:, 3:]), 12, 1.5)[back.reshape(-1)]
+        if k in ('court', 'back', 'mirror'):
+            at = m.p * [1, -1, 1] + [0, 2 * s.water, 0] if k == 'mirror' else m.p          # an image has the shade of the thing itself
+            key, back = np.unique(np.round(np.concatenate([at, m.n * .5], 1), 2), axis=0, return_inverse=True); m.ao = sky(tree, key[:, :3], kit.unit(key[:, 3:]), 12, 1.5)[back.reshape(-1)]
         elif k == 'fine':          # one place for each small thing is enough: every 8th corner, the ones between take the nearest before
             i = np.arange(0, len(m.p), 8); m.ao = np.repeat(sky(tree, m.p[i], np.tile([0., 1, 0], (len(i), 1)), 6, 1.2, .05), 8)[:len(m.p)] * .5 + .5
     built = time.time() - start

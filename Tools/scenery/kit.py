@@ -8,7 +8,7 @@ import numpy as np
 import bmesh
 from mathutils import Matrix, Vector
 
-LOOK = dict(paint=0, wood=1, straw=2, char=3, leaf=4, cloth=5, metal=6, window=7, clay=8, tile=9, marble=10, moss=11)
+LOOK = dict(paint=0, wood=1, straw=2, char=3, leaf=4, cloth=5, metal=6, window=7, clay=8, tile=9, marble=10, moss=11, mirror=12)
 
 
 def hexa(tone, a=1.0):
@@ -69,6 +69,10 @@ class Shape:
         if tone is not None:
             s.c[:, :3] = s.c[:, :3] * (1 - much) + hexa(tone)[:3] * much
         s.c[:, :3] = np.clip(s.c[:, :3] * k, 0, 1); return s
+
+    def mirrored(self, y):
+        """Its image in still water at the height y. It keeps its own light: a mirror shows the lit side."""
+        s = self.copy(); s.p[:, 1] = 2 * y - s.p[:, 1]; return s
 
     def shaded(self, low, high, y0, y1):
         """Colour times low at the height y0, times high at y1."""
@@ -222,11 +226,11 @@ def leaves(centre, r, n, tones, rng, size=.10, flat=.8, sway=.25, droop=0., long
     ball.p[:, 1] = cx[1] + (ball.p[:, 1] - cx[1]) * flat; ball.sway[:] = sway; return join(ball, s)
 
 
-def cloth(w, h, tone, rng, fold=.05, sway=1., torn=False, look='cloth', back=None, cut=0.):
-    """A hanging cloth, its upper edge at y 0, falling to -h. torn: its lower edge is ragged; cut: a swallow tail so deep."""
+def cloth(w, h, tone, rng, fold=.05, sway=1., torn=False, look='cloth', cut=0.):
+    """A hanging cloth that looks at the camera, its upper edge at y 0, falling to -h. torn: its lower edge is ragged; cut: a swallow tail so deep."""
     ph = rng.uniform(0, 6); rag = [rng.uniform(0, .22) if torn else 0 for _ in range(13)]
     f = lambda u, v: ((u - .5) * w, -v * h * (1 - np.interp(u, np.linspace(0, 1, 13), rag)) + cut * v * (1 - np.abs(u * 2 - 1)), fold * np.sin(u * 9 + ph) * (.3 + v))
-    a = sheet(f, 12, 6, tone, look, False, w, h, sway=sway * .5); b = sheet(f, 12, 6, back or tone, look, True, w, h, sway=sway * .5); return join(a, b)
+    return sheet(f, 12, 6, tone, look, True, w, h, sway=sway * .5)          # one side is enough: the shader draws both
 
 
 def beam(a, b, w, h, tone, look='wood', bevel=.012, rng=None):

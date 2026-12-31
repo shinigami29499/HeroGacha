@@ -24,10 +24,10 @@ def main():
     tall, mx, mz, mood = opt('--tall', 5.85), opt('--x', 0.), opt('--z', 1.), opt('--light', 'even'); W, H = 1600, 900; lamps, parts = load(a[0]); sn, cs = math.sin(math.radians(44)), math.cos(math.radians(44)); f = H / 2 / (tall / 2 / 12)
     eye = np.array([mx, .38 + 12 * sn, mz - .62 - 12 * cs]); depth = np.full((H, W), 1e9, np.float32); who = np.full((H, W), -1, np.int64); V, T, K, base = [], [], [], 0
     for i, (k, (v, t)) in enumerate(parts.items()):
-        V.append(v); T.append(t.astype(np.int64) + base); K.append(np.full(len(t), ('land', 'court', 'back', 'fine', 'water', 'fire').index(k))); base += len(v)
+        V.append(v); T.append(t.astype(np.int64) + base); K.append(np.full(len(t), ('land', 'court', 'back', 'mirror', 'fine', 'fire', 'water').index(k))); base += len(v)
     V, T, K = np.concatenate(V), np.concatenate(T), np.concatenate(K); q = V['p'] - eye; z = -q[:, 1] * sn + q[:, 2] * cs; y = q[:, 1] * cs + q[:, 2] * sn; sx, sy = W / 2 + q[:, 0] / z * f, H / 2 - y / z * f
     X, Y, Z = sx[T], sy[T], z[T]; lo = np.floor(np.stack([X.min(1), Y.min(1)], 1)); hi = np.ceil(np.stack([X.max(1), Y.max(1)], 1)); area = (X[:, 1] - X[:, 0]) * (Y[:, 2] - Y[:, 0]) - (X[:, 2] - X[:, 0]) * (Y[:, 1] - Y[:, 0])
-    ok = (Z.min(1) > .5) & (hi[:, 0] > 0) & (hi[:, 1] > 0) & (lo[:, 0] < W) & (lo[:, 1] < H) & (np.abs(area) > 1e-3) & (K != 5); ids = np.flatnonzero(ok); lo = np.clip(lo, 0, [W - 1, H - 1]); hi = np.clip(hi, 0, [W, H]); side = (hi - lo).max(1)
+    ok = (Z.min(1) > .5) & (hi[:, 0] > 0) & (hi[:, 1] > 0) & (lo[:, 0] < W) & (lo[:, 1] < H) & (np.abs(area) > 1e-3) & (K < 5); ids = np.flatnonzero(ok); lo = np.clip(lo, 0, [W - 1, H - 1]); hi = np.clip(hi, 0, [W, H]); side = (hi - lo).max(1)
     B = np.zeros((H * W, 2), np.float32); D, Wh = depth.ravel(), who.ravel()
     for g0, g1 in ((0, 4), (4, 9), (9, 20), (20, 48), (48, 130), (130, 400), (400, 3000)):          # triangles of like size together
         all_ = ids[(side[ids] > g0) & (side[ids] <= g1)]; step = max(1, int(6e6 / g1 / g1))
@@ -38,7 +38,7 @@ def main():
             iz = b0[r, c] / Z[j[r], 0] + b1[r, c] / Z[j[r], 1] + b2[r, c] / Z[j[r], 2]; dd = 1 / iz; at = (py[r, c].astype(int) * W + px[r, c].astype(int)); o = np.argsort(-dd, kind='stable'); at, dd, r, c = at[o], dd[o], r[o], c[o]          # the nearest is written last
             best = np.full(H * W, 1e9, np.float32) if False else D; near = dd < best[at]; at, dd, r, c = at[near], dd[near], r[near], c[near]; D[at] = dd; Wh[at] = j[r]; B[at, 0] = b1[r, c] / Z[j[r], 1] * dd; B[at, 1] = b2[r, c] / Z[j[r], 2] * dd
     hit = Wh >= 0; tri = T[Wh[hit]]; b = np.stack([1 - B[hit].sum(1), B[hit, 0], B[hit, 1]], 1); I = lambda v: (v[tri].astype(np.float32) * b[..., None]).sum(1)
-    P = I(V['p']); N = I(V['n'][:, :3]); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6); C = I(V['c']) / 255; E = I(V['e']) / 255; kind = K[Wh[hit]]; look = np.round(V['e'][tri[:, 0], 0]); col = C[:, :3] ** 2.2
+    P = I(V['p']); N = I(V['n'][:, :3]); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6); C = I(V['c']) / 255; E = I(V['e']) / 255; kind = K[Wh[hit]]; kind[kind == 4] = 3; look = np.round(V['e'][tri[:, 0], 0]); col = C[:, :3] ** 2.2
     ground = cv2.imread(a[1])[..., ::-1].astype(np.float32) / 255; gh, gw = ground.shape[:2]; zz = np.where(P[:, 2] > 7, 14 - P[:, 2], P[:, 2]); gc = ground[np.clip(((1 - (zz + 7) / 14) * gh).astype(int), 0, gh - 1), np.mod(((P[:, 0] / 20) * gw).astype(int), gw)] ** 2.2; gc = (gc @ [.3, .59, .11])[:, None] * .32 + gc * .68; gc *= [.80, .81, .84]
     shade = cv2.imread(a[0].replace('.bytes', '-shade.png'), 0).astype(np.float32) / 255; sh = shade[np.clip(((1 - (P[:, 2] + 7.5) / 25) * shade.shape[0]).astype(int), 0, shade.shape[0] - 1), np.clip(((P[:, 0] + 17) / 34 * shade.shape[1]).astype(int), 0, shade.shape[1] - 1)]
     isl = kind == 0; col = np.where(isl[:, None], gc, col); ao = np.where(isl, sh, E[:, 2]); sun, st, sk, air = (np.array(x) for x in LIGHT[mood]); sun = sun / np.linalg.norm(sun); lit = np.clip((N @ sun) * 1.35, 0, 1); step = np.clip((N @ sun + .1) / .3, 0, 1); lit = lit * .5 + step * .5 * .8
@@ -48,6 +48,9 @@ def main():
     o = np.where((E[:, 3:4] > .3) & ~isl[:, None], o * 1.35 + .01, o); o = np.where((C[:, 3:4] < .5) | (look[:, None] == 7), col * 2.2, o); fog = np.clip((P[:, 2:3] - 5) / 22, 0, .6); o = o * (1 - fog) + air * fog * .6
     pic = np.zeros((H * W, 3), np.float32); pic[hit] = o; pic = np.clip(pic, 0, None); pic = pic / (1 + pic * .18); pic = (np.clip(pic, 0, 1) ** (1 / 2.2) * 255).reshape(H, W, 3)
     pt = lambda x, y_, z_: (lambda e: (W / 2 + e[0] / (-e[1] * sn + e[2] * cs) * f, H / 2 - (e[1] * cs + e[2] * sn) / (-e[1] * sn + e[2] * cs) * f))(np.array([x, y_, z_]) - eye)
+    if 'water' in parts:
+        v = parts['water'][0]; lo_, hi_ = v['p'].min(0), v['p'].max(0); c = (v['c'][0] / 255.); gy, gx = np.mgrid[0:H, 0:W]; rx, ry = (gx + .5 - W / 2) / f, (H / 2 - gy - .5) / f; way = np.stack([rx, -sn + ry * cs, cs + ry * sn], -1); far = (lo_[1] - eye[1]) / way[..., 1]; q = eye + way * far[..., None]
+        on = (far < D.reshape(H, W)) & (q[..., 0] > lo_[0]) & (q[..., 0] < hi_[0]) & (q[..., 2] > lo_[2]) & (q[..., 2] < hi_[2]); k = c[3]; tone = (c[:3] ** 2.2 * (sk + st * .3)) ** (1 / 2.2) * 255; pic[on] = pic[on] * (1 - k) + tone * k
     if 'fire' in parts:
         v = parts['fire'][0]
         for i in range(0, len(v), 4):

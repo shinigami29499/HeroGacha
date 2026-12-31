@@ -19,6 +19,10 @@ public class Scenery : MonoBehaviour
     {
         new() { id = "lin-village", set = "village", chapters = new[] { 1 }, low = new(.16f, .12f, .20f), high = new(.06f, .07f, .16f), thick = 20,
                 light = new() { sun = new(-.45f, .80f, -.40f), light = new(.50f, .56f, .84f), sky = new(.40f, .44f, .66f), haze = Color.white, tint = new(1, .99f, 1), cover = .36f, edge = .12f, drift = .012f, day = .25f, beams = .10f, shine = .16f, colour = -2 } },
+        new() { id = "silver-city", set = "lake", chapters = new[] { 14 }, low = new(.20f, .24f, .46f), high = new(.10f, .13f, .32f), lamp = new(.80f, .84f, 1), thick = 24,
+                light = new() { sun = new(-.40f, .78f, -.48f), light = new(.70f, .78f, 1.10f), sky = new(.44f, .49f, .78f), haze = Color.white, tint = new(.98f, .99f, 1), cover = .20f, edge = .12f, drift = .010f, day = .35f, beams = .16f, shine = .30f, colour = -2 } },
+        new() { id = "lamp-road", set = "avenue", chapters = new[] { 31 }, low = new(.78f, .52f, .30f), high = new(.62f, .40f, .34f), lamp = new(1, .62f, .24f), thick = 30,
+                light = new() { sun = new(.62f, .60f, -.50f), light = new(1.12f, .82f, .46f), sky = new(.56f, .56f, .72f), haze = Color.white, tint = new(1, .99f, .97f), cover = .16f, edge = .14f, drift = .012f, day = .7f, beams = .26f, shine = .10f } },
     };
 
     const string Folder = "Scenery/"; const int Corner = 32;          // bytes of one corner in the file
@@ -68,7 +72,7 @@ public class Scenery : MonoBehaviour
         Material Skin(Material m) { s.skins.Add(m); return m; }
         var land = Skin(new Material(floor)); land.SetTexture(Map, ground); land.SetVector("_Area", Area); land.SetTexture("_ShadeMap", Resources.Load<Texture2D>(Folder + p.set + "-shade")); Crater.Paved(ground);
         var solid = Skin(new Material(shader)); if (stone) solid.SetTexture("_Brush", stone.GetTexture("_Brush")); var leaves = Skin(new Material(solid)); leaves.SetShaderPassEnabled("SRPDefaultUnlit", false);          // no line around a blade of grass
-        s.Put("land", land); s.Put("court", solid, cast); s.Put("back", solid); s.fine = s.Put("fine", leaves); s.Put("fire", flame);
+        s.Put("land", land); s.Put("court", solid, cast); s.Put("back", solid); s.Put("mirror", leaves); if (Resources.Load<Shader>(Folder + "Water") is { } wet && wet) s.Put("water", Skin(new Material(wet))); s.fine = s.Put("fine", leaves); s.Put("fire", flame);
         Shader.SetGlobalVector(Low, new Vector4(p.low.r, p.low.g, p.low.b, 1)); Shader.SetGlobalVector(High, new Vector4(p.high.r, p.high.g, p.high.b, p.thick)); Shader.SetGlobalVectorArray(Lamp, lamps); Shader.SetGlobalVector(LampTone, new Vector4(p.lamp.r, p.lamp.g, p.lamp.b, 1));
         Weather.At(p.light, lamps); s.Suit();
     }

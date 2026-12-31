@@ -20,6 +20,7 @@ Shader "Game/Scene"
         // What the thing is made of: changes the colour, returns what glows by itself.
         half3 Made(int look, float2 uv, float3 w, half s, float3 n, inout half3 c, inout half gloss)
         {
+            half3 own = c;
             if (look == 1) { float g = uv.x * 15 + Noise(float2(uv.x * 9, uv.y * 1.3)) * 1.6; c *= (.90 + .20 * Noise(float2(uv.x * 34, uv.y * 2.2))) * (1 - .26 * Line(g, .09)); }
             else if (look == 2) { float g = Noise(float2(uv.x * 34 + w.z, uv.y * 3.1)), h = Noise(float2(uv.x * 11, uv.y * 1.4 + 7)); c *= .74 + .34 * g + .20 * h; }
             else if (look == 3)
@@ -34,6 +35,7 @@ Shader "Game/Scene"
             else if (look == 9) { float v = uv.y / .30, u = uv.x / .24 + floor(v) * .5; c *= (.86 + .26 * Hash(floor(float2(u, v)) + 7.5)) * (1 - .34 * max(Line(u, .05), Line(v, .07))); gloss = .25; }
             else if (look == 10) { float g = Noise(uv * 1.3 + Noise(uv * 2.9) * 1.6); c *= .95 + .07 * g; c *= 1 - .16 * smoothstep(.05, .0, abs(g - .5)); gloss = .45; }
             else if (look == 11) c = lerp(c, half3(.10, .17, .05), smoothstep(.35, .75, n.y + (Noise(w.xz * 3) - .5) * .7) * .8);
+            else if (look == 12) { float3 eye = normalize(_WorldSpaceCameraPos - w), r = reflect(-eye, n); float k = frac((r.x * .9 + r.y * .5 + uv.x * .5 + uv.y * .35) * 1.4); half3 sky = lerp(_SkyTone.rgb * .35, _SkyTone.rgb * 1.1 + _SunTone.rgb * .3, saturate(uv.y * .5 + .2)); c *= .15; gloss = 1; return own * sky * (.55 + .8 * smoothstep(.12, .0, abs(k - .5) - .10) + .4 * smoothstep(.03, 0, abs(k - .72))); }
             return 0;
         }
         ENDHLSL
