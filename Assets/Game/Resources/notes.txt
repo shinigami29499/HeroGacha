@@ -1,3 +1,8 @@
+# 47 1.41 2026-12-31
+- Suyin's robe no longer bunches into a lump when she runs.
+- Tansy's dress is a little shorter, so a bit more of her boots shows when she walks.
+- Lielle's long hair stays together when she attacks.
+
 # 46 1.40 2026-12-31
 - Walking looks more natural: arms swing at the sides, and Lin walks upright.
 - Lin's fringe now covers her forehead, and her braid moves as she moves.
