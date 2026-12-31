@@ -60,9 +60,9 @@ def grow():
     for name, points in CHAINS_.items(): chain(name, "J_Bip_C_Head", [H(*p) for p in points])
 skeleton(grow)
 
-# ---------------------------------------------------------------- the palette: two fields run sideways into a second colour (TIPS)
+# ---------------------------------------------------------------- the picture: the plain fields in its lower left quarter, two of them run sideways into a second colour (TIPS); the rest is painted cloth (drawing in solenne_shape.py)
 def picture():
-    size, cell = 1024, 256; a = np.ones((size, size, 4), np.float32); up = np.linspace(-.04, 1.04, cell); ramp = lambda q: np.stack([np.interp(up, [0, .46, .60, 1], [q[1][c], q[0][c], q[0][c], q[2][c]]) for c in range(3)], 1)
+    size, cell = 2048, 256; a = np.ones((size, size, 4), np.float32); a[..., :3] = drawing(); up = np.linspace(-.04, 1.04, cell); ramp = lambda q: np.stack([np.interp(up, [0, .46, .60, 1], [q[1][c], q[0][c], q[0][c], q[2][c]]) for c in range(3)], 1)
     for i, name in enumerate(NAMES):
         x, y = i % 4 * cell, i // 4 * cell; r = ramp([rgb(c) for c in SHADED[name]])[:, None].repeat(cell, 1)
         if name in TIPS: t = np.linspace(0, 1, cell)[None, :, None]; r = r * (1 - t) + ramp([rgb(c) for c in TIPS[name]])[:, None] * t
@@ -76,6 +76,8 @@ def paint(one, at):
         q = uv[p.loop_indices[0]].uv; i = min(3, int(q.y * 4)) * 4 + min(3, int(q.x * 4))
         if i < len(NAMES) and NAMES[i] in TIPS:
             for l in p.loop_indices: uv[l].uv.x = (i % 4 + .04 + .92 * min(1, max(0, LENGTH.get(one.data.loops[l].vertex_index - first, 0)))) / 4
+        at_ = [SPOT.get(one.data.loops[l].vertex_index - first) for l in p.loop_indices]
+        for l, t in zip(p.loop_indices, at_): uv[l].uv = t if None not in at_ else uv[l].uv * .5
 
 slim(.020, .060); large_eyes(1.16, .0012, 1.16, 1.10)
 LIGHTS = {}; parts("solenne_parts.py")

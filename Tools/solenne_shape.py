@@ -1,6 +1,6 @@
 """solenne_shape.py: what was measured on Solenne's sheet: colours, trunk, skirt, sleeves and the ways of her hair, as places of the fight body in metres. Run by make_solenne.py after the ways into the grown body (T, L, A, H, G, SV)."""
 # ---------------------------------------------------------------- colours: plain, shade, light. The light of the game makes pale colours brighter (measured on Reinhart), so white and hair are a step darker than on the sheet.
-SHADED = dict(skin=("fdeadc", "e6b3a3", "ffefe2"), white=("e2dee0", "aea6ba", "f2efee"), lining=("bab6c4", "948e9f", "cbc8d2"), veil=("dfdbdf", "aea6b9", "eeebec"), gold=("ae834d", "704a2d", "f2d49c"), carve=("80582f", "54361f", "a87c48"),
+SHADED = dict(skin=("fdeadc", "e6b3a3", "ffefe2"), white=("e0dcdf", "9f9dbb", "f1eeed"), lining=("bab6c4", "948e9f", "cbc8d2"), veil=("dfdbdf", "aea6b9", "eeebec"), gold=("ae834d", "704a2d", "f2d49c"), carve=("80582f", "54361f", "a87c48"),
               hair=("ec7c4c", "b9492f", "fca66e"), mid=("dd6a40", "a83e2a", "f0875a"), deep=("bf5034", "83301f", "d96a45"), peach=("efa56e", "cd7a4c", "fbc592"), line=("7d6a72", "5c4a54", "9c8a92"), petal=("ecebee", "bdb8c8", "f8f7f8"), sole=("9a6d42", "5f3f28", "b98a58"), flush=("f3cfc2", "dba596", "f8dcd0"))
 TIPS = dict(hair=("f29db4", "cf6f93", "fbbecd"), mid=("eb93ae", "c4688d", "f5adc1"), deep=("d0718f", "9c4a6c", "e08ca6"), peach=("f0b29c", "d58d80", "f8cbb8"), veil=("eed8d1", "cdb0ae", "f5e5df"))          # what a field runs into: hair at its ends, the sleeve where the arm shows through
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT, LENGTH = {}, {}
@@ -43,13 +43,13 @@ PLEATS = ((.108, -1), (.224, -1), (.456, 1), (.574, 1), (.880, -1))          # w
 def pleat(u, k=.030):
     """Up to 1 right beside the edge of a fold, in its shade; falls off to the side."""
     return max(max(0, math.exp(-(d * (u - p)) / k) if d * (u - p) >= 0 else 0) for p, d in PLEATS)
-WEDGES = ((.030, .010, .50, .40), (.165, .018, .62, .42), (.285, .020, .74, .40), (.340, .012, .82, .26), (.395, .020, .70, .40), (.515, .018, .64, .42), (.640, .020, .66, .38), (.700, .014, .74, .30), (.762, .020, .62, .40), (.825, .016, .72, .42), (.932, .012, .62, .40))          # painted folds: place, half width at the hem, height where they end, depth
-def wedge(u, z):
-    dark = 0
-    for p, w, top, much in WEDGES:
-        t = (z - .12) / (top - .12)
-        if t < 1: h = w * (1 - max(0, t)) + .0015; dark = max(dark, much * step(-h, -h * .55, u - p) * step(h, -h * .3, u - p) * step(1, .80, t))
-    return dark
+# Painted folds, read on the sheet enlarged 3.6 times (a pixel is .625 mm, the floor lies 1.008 m under the top of the cut): place aside, place down, half width; how dark (below 0: light).
+FRONTFOLDS = [([(350, 230, 50), (370, 280, 62), (370, 330, 48), (352, 385, 6)], .50), ([(410, 400, 30), (378, 500, 30), (335, 620, 22), (303, 760, 12), (280, 860, 4)], .45), ([(228, 100, 7), (221, 200, 10), (212, 350, 9), (205, 520, 7)], .45), ([(278, 90, 10), (273, 180, 12), (275, 280, 10), (295, 400, 7)], .42),
+              ([(125, 330, 12), (135, 500, 28), (138, 640, 36), (160, 720, 12), (172, 790, 3)], .55), ([(140, 740, 10), (95, 900, 30), (60, 1050, 40), (20, 1300, 45)], .60), ([(219, 470, 4), (205, 600, 10), (180, 750, 16), (145, 950, 15), (120, 1100, 8)], .50), ([(245, 850, 8), (175, 960, 16), (85, 1110, 26), (30, 1290, 30)], .50),
+              ([(490, 110, 10), (530, 180, 8), (577, 260, 12), (606, 450, 8), (628, 700, 12), (668, 1000, 20), (705, 1300, 20)], .50), ([(337, 90, 8), (342, 180, 8), (330, 250, 5)], .40), ([(388, 90, 6), (378, 190, 5)], .35), ([(440, 90, 9), (432, 190, 9), (428, 320, 5)], .42), ([(470, 110, 6), (440, 260, 8), (415, 430, 10), (370, 620, 9), (330, 740, 6)], .32), ([(288, 300, 6), (318, 355, 7), (352, 398, 8), (400, 352, 6), (430, 300, 5)], -.16)]
+BACKFOLDS = [([(-73, 370, 60), (-73, 500, 55), (-68, 650, 35), (-55, 790, 6)], .50), ([(69, 390, 52), (67, 550, 40), (62, 700, 20), (67, 850, 4)], .50), ([(2, 760, 5), (2, 900, 36), (-1, 1000, 22), (-3, 1060, 4)], .42), ([(-95, 860, 5), (-101, 1100, 28), (-97, 1420, 40)], .45), ([(85, 960, 5), (89, 1200, 32), (92, 1420, 46)], .45),
+             ([(-231, 420, 14), (-218, 650, 36), (-201, 850, 26), (-193, 970, 6)], .50), ([(-258, 760, 6), (-288, 1000, 26), (-333, 1300, 50)], .60), ([(232, 420, 14), (219, 650, 38), (217, 850, 22), (222, 960, 6)], .50), ([(252, 800, 6), (257, 1050, 26), (287, 1300, 46)], .60), ([(-1, 250, 8), (5, 350, 10), (3, 480, 5)], .35)]
+SIDEFOLDS = [([(110, 440, 16), (145, 600, 30), (175, 800, 26), (210, 960, 14), (235, 1060, 4)], .50), ([(118, 850, 6), (175, 1000, 14), (238, 1150, 16), (322, 1350, 14)], .55), ([(198, 620, 6), (250, 800, 22), (330, 1020, 38), (400, 1260, 36)], .55), ([(5, 540, 6), (75, 720, 12), (150, 1000, 12), (190, 1300, 14)], .35), ([(-80, 100, 8), (-55, 220, 8), (-30, 330, 5)], .35)]
 def skirt(u, z, off=0):
     w, f, b = _wide(z), _fore(z), _behind(z); mid, d = (f + b) / 2, (b - f) / 2; e0, e1 = (_rx(z), _ry(z)), (_fx(z), _fy(z))
     low = step(.88, .35, z); a0 = math.atan2(e0[0] / w, (mid - e0[1]) / d) - deg(13) * low; a1 = math.atan2(e1[0] / w, (mid - e1[1]) / d) + deg(8) * low; a = a0 + (math.tau + a1 - a0) * u
@@ -60,6 +60,69 @@ def skirt(u, z, off=0):
         f, b, w_ = trunk_at(max(z, .74)); m_, d_, o = (f + b) / 2, (b - f) / 2, .0045 + off + .003 * step(.93, .80, z); h = (abs(p[0]) / (w_ + o)) ** (2 / ROUNDED) + (abs(p[1] - m_) / (d_ + o)) ** (2 / ROUNDED); q = step(.60, .74, z)
         if 0 < h < 1: k = 1 + (h ** (-ROUNDED / 2) - 1) * q; p = np.array((p[0] * k, m_ + (p[1] - m_) * k))
     return float(p[0]), float(p[1]), z
+z_ = lambda u, v: CTOP + (hem(u) - CTOP) * v
+
+# ---------------------------------------------------------------- the top of the dress: two pieces from the rosettes into the belt
+TOPZ = (1.028, 1.036, 1.044, 1.054, 1.066, 1.080, 1.096, 1.112, 1.128, 1.142, 1.155, 1.165, 1.1735)
+def neck_edge(s, z): return _c(z, (1.028, 1.050, 1.080, 1.112, 1.140, 1.160, 1.1735), (-.040 if s > 0 else -.030, -.024 if s > 0 else -.018, .0005, .0225, .0425, .0575, .0660))
+def bare_edge(z): return _c(z, (1.028, 1.044, 1.060, 1.080, 1.100, 1.120, 1.140, 1.160, 1.1735), (.024, .012, -.006, -.029, -.042, -.050, -.0545, -.0575, -.0600))
+def bodice(s, u, z, off=0):
+    """u: 0 at the edge of the neck opening, 1 at the bare side."""
+    a0, a1 = angle(neck_edge(s, z), z), angle_y(bare_edge(z), z)
+    if z > 1.15: a1 = a1 + (angle(.0880, z) - a1) * step(1.150, 1.170, z)
+    puff = .0075 * g_(z, 1.050, .012); fold_ = .0011 * math.cos(math.tau * 5.5 * u) * (step(1.13, 1.16, z) + step(1.075, 1.045, z)); p = around(z, a0 + (a1 - a0) * u, .0042 + puff + fold_ + (.0022 if s > 0 else 0) * step(1.085, 1.06, z) + off); return Vector((p.x * s if a0 >= 0 or s > 0 else -p.x, p.y, p.z))
+# the gathers, read on the sheet enlarged twelve times (a pixel is .1875 mm): from the rosettes down, along the neck opening, and up from the belt
+GATHERS = {-1: [([(120, 60, 12), (100, 130, 12), (82, 200, 5)], .50), ([(180, 60, 10), (176, 120, 10), (172, 185, 4)], .50), ([(262, 60, 11), (280, 130, 11), (300, 200, 4)], .50), ([(430, 260, 7), (520, 400, 13), (600, 490, 16)], .42), ([(365, 325, 5), (450, 440, 14), (545, 565, 20)], .52), ([(305, 395, 6), (370, 490, 15), (480, 615, 22)], .48), ([(150, 470, 6), (190, 590, 14), (250, 690, 20)], .52), ([(85, 540, 16), (108, 620, 26), (150, 690, 30)], .50), ([(230, 510, 6), (300, 620, 14), (345, 690, 18)], .48), ([(395, 560, 6), (440, 640, 12), (470, 690, 14)], .40), ([(130, 370, 8), (140, 440, 8)], -.22)],
+           1: [([(980, 60, 11), (962, 130, 11), (942, 190, 4)], .50), ([(1048, 60, 10), (1056, 120, 10), (1062, 180, 4)], .50), ([(1112, 60, 11), (1140, 130, 12), (1170, 200, 5)], .50), ([(880, 200, 5), (760, 370, 12), (620, 520, 16), (480, 610, 18)], .40), ([(835, 330, 5), (720, 500, 15), (600, 640, 22)], .54), ([(960, 390, 6), (865, 540, 16), (765, 660, 22)], .50), ([(1085, 410, 7), (1052, 540, 18), (1010, 670, 26)], .46), ([(1130, 540, 10), (1090, 620, 20), (1050, 690, 26)], .52), ([(910, 410, 6), (830, 545, 8), (742, 655, 9)], -.26), ([(1130, 330, 10), (1122, 440, 8)], -.22), ([(700, 420, 6), (640, 500, 9), (560, 575, 10)], -.18)]}
+
+# ---------------------------------------------------------------- the painted cloth. Skirt and top have fields of their own in the picture (2048 wide: the skirt fills the upper half, the top a quarter below it), so that their folds stay sharp however few corners the mesh has.
+def on_skirt(u, v): return .002 + .996 * u, .998 - .496 * v
+def on_top(s, u, z): return (.502 if s < 0 else .752) + .246 * u, .252 + .246 * float(np.interp(z, TOPZ, np.linspace(0, 1, len(TOPZ))))
+def st(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def bell(x, mid, wide): return np.exp(-((x - mid) / wide) ** 2)
+def strokes(folds, x, y, facing=1, soft=.42, dark=None, light=None):
+    """Paints folds as strokes of changing width: dark ones do not add up, light ones lie on top."""
+    dark = np.zeros(x.shape) if dark is None else dark; light = np.zeros(x.shape) if light is None else light
+    for way, much in folds:
+        for (ax, ay, aw), (bx, by, bw) in zip(way, way[1:]):
+            w = max(aw, bw) * 1.3 + 2; on = (x > min(ax, bx) - w) & (x < max(ax, bx) + w) & (y > min(ay, by) - w) & (y < max(ay, by) + w)
+            if not on.any(): continue
+            px, py = x[on], y[on]; dx, dy = bx - ax, by - ay; t = np.clip(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1); away = np.hypot(ax + dx * t - px, ay + dy * t - py); k = st(1.12, 1.12 - soft, away / (aw + (bw - aw) * t)) * (facing[on] if np.ndim(facing) else 1)
+            if much > 0: dark[on] = np.maximum(dark[on], much * k)
+            else: light[on] = np.minimum(light[on], much * k)
+    return dark, light
+def larger(g, h, w):
+    """A coarse grid of numbers, drawn out to h rows and w columns."""
+    g = np.asarray(g, float); y, x = np.linspace(0, g.shape[0] - 1, h), np.linspace(0, g.shape[1] - 1, w); i, j = np.minimum(y.astype(int), g.shape[0] - 2), np.minimum(x.astype(int), g.shape[1] - 2); fy, fx = (y - i)[:, None], (x - j)[None]
+    return (g[i][:, j] * (1 - fx) + g[i][:, j + 1] * fx) * (1 - fy) + (g[i + 1][:, j] * (1 - fx) + g[i + 1][:, j + 1] * fx) * fy
+CURL = [((px - 365) * .000625, 1.008 - py * .000625) for px, py in ((-90, 1282), (-40, 1291), (0, 1300), (60, 1311), (100, 1324), (112, 1336))]          # the edge of the corner that is turned over at the hem in front
+def skirt_tones(h=1024, w=2048):
+    """Light and warmth of the skirt, row 0 at the belt, column 0 at the rear edge of the slit."""
+    us, vs = np.linspace(0, 1, 161), np.linspace(0, 1, 97); g = np.array([[skirt(u, z_(u, v)) for u in us] for v in vs]); x, y, z = (larger(g[..., k], h, w) for k in range(3)); u, v = np.linspace(0, 1, w)[None].repeat(h, 0), np.linspace(0, 1, h)[:, None].repeat(w, 1)
+    zz = np.linspace(.10, .99, 400); wide, fore, behind = (np.interp(z, zz, [q(t) for t in zz]) for q in (_wide, _fore, _behind)); a = np.arctan2(x / wide, ((fore + behind) / 2 - y) / ((behind - fore) / 2)); lead, side = np.cos(a), np.abs(np.sin(a)); down = (1.008 - z) / .000625
+    dark, light = strokes(FRONTFOLDS, 365 + x / .000625, down, st(.06, .26, lead)); strokes(BACKFOLDS, -x / .000625, down, st(.06, .26, -lead), dark=dark, light=light); strokes(SIDEFOLDS, y / .000625, down, st(.80, .94, side), dark=dark, light=light)
+    crease = np.zeros(x.shape)
+    for p, d in PLEATS: q = d * (u - p); crease = np.maximum(crease, np.where(q >= 0, np.exp(-q / (.004 + .020 * v)), 0))
+    up = .86 + .04 * np.cos(math.tau * 9 * u + .6) * np.minimum(1, v * 1.8) - .46 * crease * st(.16, .55, v) - 1.25 * dark - light
+    up -= .34 * st(.075, .008, v) + .46 * (.5 + .5 * np.cos(math.tau * (23 * u + .35 * np.sin(math.tau * 5 * u)) + 1)) ** 4 * st(.10 + .10 * (.5 + .5 * np.sin(math.tau * 7.3 * u)), .03, v)          # gathered under the belt
+    up -= .20 * st(.86, 1.0, np.abs(x) / wide)          # the sides turn away from the light
+    q = np.interp(z, (.12, .198, .316, .378, .457), (-.262, -.228, -.189, -.138, -.066)); on = (u > .9) & (z < .47); up += on * (.20 * st(q - .001, q + .003, x) - .50 * st(q - .026, q - .003, x) * (x < q))          # the cloth turned over along the front edge
+    up -= .70 * (u > .75) * (z < .24) * st(.0008, -.0008, z - np.interp(x, [c[0] for c in CURL], [c[1] for c in CURL])) * (x < CURL[-1][0] + .001)          # under the turned corner one looks at the inner side
+    warm = .22 * bell(365 + x / .000625, 265, 75) * bell(down, 640, 190) * (lead > 0) + .16 * bell(x, -.115, .035) * bell(down, 640, 200) * (lead < 0)          # the legs shine a little through the thin cloth
+    return np.clip(up, 0, 1), warm
+def top_tones(s, n=512):
+    """Light of one piece of the top, row 0 at the belt, column 0 at the neck opening."""
+    us, hs = np.linspace(0, 1, 49), np.linspace(0, 1, 65); at = lambda t: float(np.interp(t, np.linspace(0, 1, len(TOPZ)), TOPZ)); g = np.array([[tuple(bodice(s, u, at(t))) for u in us] for t in hs]); x, z = larger(g[..., 0], n, n), larger(g[..., 2], n, n); u = np.linspace(0, 1, n)[None].repeat(n, 0)
+    dark, light = strokes(GATHERS[s], 618 + x / .0001875, (1.1655 - z) / .0001875, soft=.55); under = 1.090 + .010 * ((np.abs(x) - .058) / .045) ** 2
+    return np.clip(.90 - .26 * st(under + .003, under - .003, z) - .26 * st(.80, 1, u) - .16 * bell(z, 1.034, .008) - 1.05 * dark - light, 0, 1)
+def cloth_colour(tone, warm=0):
+    c = [rgb(q) for q in SHADED["white"]]; t = .8 * tone + .12; a = np.stack([np.interp(t * 1.08 - .04, [0, .46, .60, 1], [c[1][k], c[0][k], c[0][k], c[2][k]]) for k in range(3)], -1); w = np.asarray(warm, float); w = w[..., None] if w.ndim else w
+    return a * (1 - w) + a * rgb("ffdccf") * w
+def drawing():
+    """The whole picture, row 0 at the bottom, without the plain fields in its lower left quarter."""
+    a = np.ones((2048, 2048, 3)); a[1024:] = cloth_colour(*skirt_tones())[::-1]
+    for s, x in ((-1, 1024), (1, 1536)): a[512:1024, x:x + 512] = cloth_colour(top_tones(s))
+    return a
 
 # ---------------------------------------------------------------- the sleeves: they hang from the band on the upper arm. Drawn as they hang on the sheet, the arms lowered; SV and turned_back() bring them to the straight arm of the file.
 LOWERED = deg(55); FALLS, FROWS = 9, 5; SHOULDER = (.107, .019, 1.195)
