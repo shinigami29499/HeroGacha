@@ -183,7 +183,7 @@ public partial class Hud
             if (i < team.Length)
             {
                 var job = team[i]; var k = Kit.Of(job); var e = Theme(k); Late("ready", Draw(At(card, 0, 0, w, tall), null, new Rect(0, 0, 1, 1), Color.white).Round(20), k, "portrait", () => OldFace(0, w / tall));
-                Flat(At(card, 0, tall - 240, w, 240), A(Night, 0)).Foot(A(Night, .92f)).Ramp(0, .7f).Round(20); Flat(At(card, 0, 0, 8, tall), e.tone);
+                Flat(At(card, 0, tall - 240, w, 240), A(Night, 0)).Foot(A(Night, .92f)).Ramp(0, .7f).Round(20).free = true; Flat(At(card, 0, 0, 8, tall), e.tone);
                 Word(At(card, 24, tall - 150, w - 40, 60), k.hero, (int)Mathf.Min(50, 50 * (w - 44) / Wide(k.hero, 50)), White, thick: true); Sign(At(card, 24, tall - 78, 40, 40), Names[(int)Kit.Of(job).Class], White); Word(At(card, w - 170, tall - 80, 146, 44), Said("level", Progress.Level(job)), 30, White, TextAnchor.MiddleRight, true);
             }
             Flat(At(card, 8, 8, w - 16, tall - 16), A(White, .35f)).Round(16).Line(2);

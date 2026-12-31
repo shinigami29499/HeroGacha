@@ -90,10 +90,10 @@ public partial class Hud
         if (team.Count > 0)
         {
             // Up to five stand in one line. A team of six or seven (eight bodies with both sisters) stands in two lines of wider, lower cards, else its names would be letters beside each other.
-            int lines = team.Count > 5 ? 2 : 1, across = (team.Count + lines - 1) / lines; float cw = Mathf.Min(300, (inner - (across - 1) * Gap) / across), ch = lines == 1 ? cw * 1.45f : Mathf.Min(196, cw * 1.45f); const float Under = 80;
+            int lines = team.Count > 5 ? 2 : 1, across = (team.Count + lines - 1) / lines; float cw = Mathf.Min(300, (inner - (across - 1) * Gap) / across), ch = lines == 1 ? cw * 1.45f : Mathf.Min(196, cw * 1.45f); const float Under = 80; float middle = lines == 1 ? 0 : (inner - across * cw - (across - 1) * Gap) / 2;
             for (int i = 0; i < team.Count; i++)
             {
-                var h = team[i]; var c = At(pauseAt, Pad + i % across * (cw + Gap), y + i / across * (ch + Under), cw, ch); var deep = new Color(.045f, .02f, .035f); float share = Mathf.Clamp01(h.Health / h.maxHealth); string word = h.half == Hero.Half.Mor ? "Mor" : h.half == Hero.Half.Eva ? "Eva" : h.Kit.hero;
+                var h = team[i]; var c = At(pauseAt, Pad + middle + i % across * (cw + Gap), y + i / across * (ch + Under), cw, ch); var deep = new Color(.045f, .02f, .035f); float share = Mathf.Clamp01(h.Health / h.maxHealth); string word = h.half == Hero.Half.Mor ? "Mor" : h.half == Hero.Half.Eva ? "Eva" : h.Kit.hero;
                 Flat(At(c, 0, 0, cw, ch), deep).Round(18); Draw(At(c, 0, 0, cw, ch), Portrait(h.Kit, h.Place, cw / ch, .72f), h.Alive ? Color.white : new Color(.35f, .35f, .4f)).Round(18);
                 Flat(At(c, 0, ch - 140, cw, 140), A(deep, 0)).Foot(A(deep, .94f)).Ramp(0, .75f).Round(18).free = true; Word(At(c, 8, ch - 92, cw - 16, 46), word, (int)Mathf.Min(36, 36 * (cw - 20) / Wide(word, 36)), h.Alive ? Color.white : Pale, TextAnchor.MiddleCenter, true);
                 if (h.level > 0) Word(At(c, 8, ch - 46, cw - 16, 40), Said("level", h.level), 30, Pale, TextAnchor.MiddleCenter);

@@ -79,7 +79,7 @@ public partial class Hud
     RectTransform row; readonly List<Block> blocks = new(); static readonly int TurnId = Shader.PropertyToID("_Turn"); const float Lap = 2.4f;          // seconds for the light to run once around a square
     const float Stripe = 8, High = 172, Pict = 106, Under_ = 36, Over = 50;          // the strip in the theme colour at the card of the hero, a block, a square, below the row (the finger has it), how far above the block its signs begin
     // A team of seven does not fit beside itself on glass of 16:9 with blocks as wide as those of five. Then each block gives up a part of its card and of the room between its squares; the squares, which a finger uses, keep their size.
-    bool tight; float Gap_ => tight ? 12 : 16; float Face_ => tight ? 94 : 106; float Between => tight ? 12 : 28;          // the room between two blocks, the card of the hero, the room between two squares (the finger has it)
+    bool tight; float Gap_ => tight ? 10 : 16; float Face_ => tight ? 90 : 106; float Between => tight ? 12 : 28;          // the room between two blocks, the card of the hero, the room between two squares (the finger has it)
     float Side => Face_ + 8; float Wide_ => Side + 2 * Pict + Between;          // where the bars begin, a block
     static int InRow() => Hero.Team.FindAll(h => h.half != Hero.Half.Mor).Count;
     /// <summary>So many blocks of the wider kind do not fit on this glass.</summary>

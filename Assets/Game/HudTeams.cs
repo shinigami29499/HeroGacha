@@ -12,7 +12,7 @@ public partial class Hud
     {
         if (!holder) return; foreach (Transform old in holder) Destroy(old.gameObject);
         // Seven faces in one line only where each of them stays wide enough to be told apart; else in two lines, four and three, so that the faces do not become small (16:9 has room for little over half of one line).
-        const float Gap = 14, High = 134, Number = 46, Rim = 8, Between = 4, Least_ = 52; int n = Progress.TeamsMost, all = Amounts.TeamMost; float room = (holder.sizeDelta.x - (n - 1) * Gap) / n;
+        const float Gap = 14, High = 124, Number = 46, Rim = 8, Between = 4, Least_ = 52; int n = Progress.TeamsMost, all = Amounts.TeamMost; float room = (holder.sizeDelta.x - (n - 1) * Gap) / n;
         bool one_ = room >= Number + all * (Least_ + Between) + Rim; int across = one_ ? all : (all + 1) / 2, lines = (all + across - 1) / across; float wide = Mathf.Min(Number + across * ((one_ ? 68 : 72) + Between) + Rim, room), face = (wide - Number - Rim - (across - 1) * Between) / across, tall = (High - 2 * Rim - (lines - 1) * Between) / lines;
         for (int i = 0; i < n; i++)
         {
