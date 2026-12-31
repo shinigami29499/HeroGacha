@@ -1,24 +1,27 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 30 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
+Written by the main session only (the coordinator). Last change: 31 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
-## 1.43 is out (31 December, build 49)
+## Wrapped up (31 December, about 17:00, owner: "wrap up. time to switch")
 
-- `origin/main` `aa8c342c`: mini boss chapters no harder than their neighbours, four interface faults mended. Not tried: a phone, the Windows self-update, the changes by eye.
+Out: 1.46 (build 52). Every lead has stopped; no release, Unity or watch is running.
 
-## 1.44 and 1.45 are out (31 December, builds 50 and 51)
+## For 1.47, next in order
 
-- 1.44: Lin's braid, Tansy's idle and nature effects, Reinhart's guard, new skill pictures and faces. 1.45: all fire made by Unity, barriers in the giver's colour, sounds for Reinhart and Suyin, 16 chapters retuned, gift and missions pay tickets and gems, screen and text fixes.
-- Not tried: a phone, the Windows self-update, the new sounds by ear. The mended gift check was not run again in Unity.
-- The improvement round's leads are done. Next: the owner plays it. Left over: the rest of the effect audit (`Design/EFFECTS.md`), Isveig and Suyin about 12 points under Lin (needs a new defensive skill), four faults at 1200x1080 (`Teams/interface.md`), recruit results give only coins and books (the owner's to decide).
+1. `claude/release-lead-144` `c23a536e`: VFX ground markers in each hero's theme (`0d87abb8`) already joined, compiles, old saves pass. Look at every hero's markers and Isveig's ice barrier in fights in an open editor (batch Unity draws no frames).
+2. Join `claude/weapon-hand` `63139ddf`: Lielle no longer attacks with the empty hand (seen in Unity); look at Reinhart, Suyin and Mor both ways. The winged angel's spear and shield still change hands.
+3. Motion: `claude/hero-dash` `3464d560`, a dash of each hero's own (owner, 31 December). Unfinished: poses for Lin, Reinhart, Suyin, Tansy written, not looked at. What is left: top of `Teams/motion.md`.
+
+Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, skill pictures, faces), 1.45 (all fire made by Unity, chapters retuned, gift and missions pay tickets and gems), 1.46 (recruit page a ring of four, hero cards show the face alone at one size). Not tried: a phone, the Windows self-update, the new sounds by ear.
 
 ## Open
 
-- **VFX and sound audit** (owner, 31 December: "more fit to project and more consistences", all effects made in Unity; three.quarks and howler.js are web libraries and were not installed). After 1.44.
-- **Design:** one Flow project for skill art, twelve squares (`Design/cards/SKILL-ART.md` on `claude/design-lead-2026-12-31b` `e2563e7c`), then face moods for Tansy, Reinhart, Suyin, Lielle.
+- **VFX and sound audit:** partly done; what still breaks the rule is listed in `Design/EFFECTS.md` (ground markers come with 1.47).
+- **Isveig and Suyin:** about 12 points under Lin; closing it needs a new defensive skill.
 - **Celestia:** her new model waits on `claude/model-celestia` `e4589b04` until she returns as a hero of her own.
-- **Interface:** on the defeat screen of a nearly square window, Heroes covers part of Level up (`Teams/bugs.md`).
-- **Account:** the Team Premium seat since 31 December (`.local/plan` says `100`). Orca cannot read its usage, so the credit watch does not work: stop at the first limit warning.
+- **Recruit:** ordinary results give only coins and books, of no use while upgrades are free (the owner's to decide).
+- **Interface:** four faults at 1200x1080 (`Teams/interface.md`, on `claude/interface-lead-2026-12-31c`).
+- **Lielle:** a fingertip still shows in the eye strip of her ultimate.
 
 ## 1.41 is out (31 December, build 47)
 
@@ -44,7 +47,7 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 ## Now
 
-**Coordinator:** Claude session `5a641b44-a02f-40c5-b1ea-f2c1f7ccf0df` (Orca `b86d1192-7577-4fd6-84d9-d7422caa7de6`), since 31 December 07:45, carried on over the change to the team seat. Running: a Release lead (1.44) and a Design lead (Flow art).
+**Coordinator:** Claude session `5a641b44-a02f-40c5-b1ea-f2c1f7ccf0df` (Orca `b86d1192-7577-4fd6-84d9-d7422caa7de6`), wrapped up on 31 December. The next chat says "continue".
 
 **Next, in order:**
 1. Release 1.36: `claude/lin-line` `575192c6` with `claude/motion-lively-3` `19a86a68` (where `Assets/Design/Hero.fbx` clashes, take `lin-line`'s); look at Lin in Unity before building, above all her eyes at fight size (hard to see in 1.35). Brief to start from: `D:/AnimeArt/HeroGacha/work/briefs/release-135-2026-12-30.md`.

@@ -2,6 +2,16 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Left at the second wrap-up of 31 December: start here
+
+1. **`claude/weapon-hand` `63139ddf` is ready to merge** (the section below). Merging it into `origin/main` was tried without committing and gave no conflict.
+2. **`claude/hero-dash`, on top of it, is not ready.** Owner, 31 December: "Dash animation in is diff per hero intead of same for all".
+   - Written: `Assets/Game/HeroDash.cs`, an own crouch, way and stop for Lin, Reinhart, Suyin and Tansy, used in the run to a blow, the dash and the hop; a Dash button for Reinhart and Suyin in the playground. Lielle, Severine, Isveig, Nashira and the sisters already had their own.
+   - Checked: game and editor code compile. **None of the new poses has been looked at.** Lin's and Reinhart's Dash were drawn by the simulator (`Logs/dash/`, not committed) but not opened.
+   - Open: `draw` stops for Suyin ("Sequence contains no matching element", `Tools/sim/Draw.cs` line 18); Tansy has no Dash button and does not run to blows, so her poses show only when she dashes or hops in a fight.
+   - Next: look at the four in the simulator, then film all heroes side by side in Unity before `merge_ready`.
+3. Also still waiting for merge from the morning: `claude/lin-braid-2` `5fb1121f`, `claude/tansy-idle` `a437f71b`, `claude/reinhart-guard` `18910dd9`, if the release has not taken them.
+
 ## The weapon stays in its hand (31 December, branch `claude/weapon-hand`)
 
 Owner: "Lielle still attack from wrong hand when swaping direction".
