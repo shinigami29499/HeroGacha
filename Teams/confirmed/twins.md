@@ -4,6 +4,17 @@
 
 "twin count as 2 hero. their stats is boosted and display separtedly". This replaces "one hero, one place in the team" and the single shared bar below. Details: `team-and-monsters.md`.
 
+What the Fight lead (154) chose where the older rules rested on one place and one bar. The owner has not spoken about these points:
+
+- **Places:** she takes two of the seven places and is picked and dropped as one. A saved team that would now need more than seven places loses its last other hero, never Evamor.
+- **Health:** each sister has her own health, mana, signs and card, side by side along the lower edge. Whoever is down shows it on her own card; the card of the other one changes to her true form.
+- **Shared Breath stays as it was:** when one is hurt the other loses 20 % of it too, but never falls by it; 30 % of healing and stolen life goes over. It is a tie between two bars now, no longer one bar.
+- **Stronger:** Eva has 165 health and Mor 75, together as much as two heroes of their classes, and both have the full attack of their class (before: Eva 85, Mor 35, attacks at 80 %). The wolf has 150 health (before 120), the angel 180 (before 150), both attack in full. Skills and ultimates are unchanged. With 120 for each, Eva fell first in 15 of 17 fights and hardly anybody would have met the angel; with this split it was 8 to 4.
+- **Level:** both have the one level of Evamor. Upgrades are paid once.
+- **Where they stand:** Eva behind the knights and warriors, Mor at the back, by the same rule as everybody else (`Design/COLUMNS.md`).
+- **As sisters** each has one ultimate and no skill. The square of the skill shows the passive that works by itself: Turned Blade for Eva, Slip Away with its seconds for Mor. A touch does nothing, holding it explains it.
+- **Unchanged:** the true forms with full health when one falls, both sisters again when one is raised, the team is lost only when both are down.
+
 ## Newest on both sisters' looks, 1 January 2027
 
 Owner, to the coordinator, with a card and four sheets (`D:\AnimeArt\HeroGacha\work\twins-owner-2027-01-01\`: card, sheet-white, detail-white, sheet-black, detail-black), as typed: "twin art + model visual upgrade".

@@ -6,7 +6,7 @@ Fight lead, 29 December 2026. The owner's words stand in `D:/AnimeArt/HeroGacha/
 
 **The owner, later the same night:** Howl of Grief is a skill with a waiting time, Falling Star too and only with the bow, and the spear gets a new skill: "dash to allies with lowest hp and in combat, buff defense + barrier for all in area then taunt all enemy in area". Shared Breath stands where other heroes have the class passive. So the sisters still have no skill with a waiting time, and each true form has one skill and one ultimate (`Teams/confirmed/twins.md`).
 
-One hero, one place in the team, two bodies: **Eva**, the black sister, and **Mor**, the white one. While both stand they are the two sisters. When one falls, the other takes her true form: Mor is a dark wolf, Eva an angel of light.
+One hero to pick, two places in the team, two bodies with their own health (owner, 1 January 2027: "twin count as 2 hero. their stats is boosted and display separtedly"): **Eva**, the black sister, and **Mor**, the white one. While both stand they are the two sisters. When one falls, the other takes her true form: Mor is a dark wolf, Eva an angel of light.
 
 ## The two sisters
 
@@ -14,13 +14,13 @@ One hero, one place in the team, two bodies: **Eva**, the black sister, and **Mo
 |---|---|---|
 | Fights like | assassin: hand to hand, goes for whom an assassin goes for | ranger: 5 m |
 | Weapons | two white swords | a black bow |
-| Health | 85 | 35. The split decides who falls first, so that the player meets both true forms (see "Measured") |
+| Health | 165 | 75. The split decides who falls first, so that the player meets both true forms (see "Measured") |
 | Passive 1 | **Dash.** While she dashes nobody sees her, and nothing can hurt or hold her. After every dash: +25 % attack speed and 20 attack stacks for 3 s | **Mark shot.** After every 4 shots the next one marks: 20 defense stacks less for 5 s. Eva at once shakes off every state and dashes to that enemy |
 | Passive 2 | **Parry** (no longer only hers: Severine parries too, owner, 30 December 2026). 20 % chance against a blow by hand. The enemy is stunned for 1.5 s and has 20 defense stacks less for 4 s; she goes round behind it, untouchable, hits a weak point for 24 damage and knocks it down | **Way out.** Every 8 s, when an enemy is on her: she dashes to the safest place within 4 m, unseen and untouchable, then +30 % attack speed for 3 s. While it is ready: 15 attack stacks |
 | Ultimate, 50 s | **Black Veil.** She dashes to the enemy with the most others around it and holds it in place for 3 s. Nothing can hurt or hold Mor while she shoots three volleys there. The first leaves a black smoke on the ground, 2.6 m, 5 s: whoever is in it is 40 % slower and can neither evade nor block. The second and the third hit everybody in it for 16 damage each | **Call Her Down.** Mor's dark arrow marks a place up to 8 m away, 3 m around it. Eva becomes the angel, flies up and comes down there: 30 damage, knocked back, stunned for 1.5 s. Then she is herself again |
 
 **Both together, always:**
-- Since 30 December the basic attacks of both sisters and both true forms do 80 % of what their class does (`strike` in `Kit.cs`): she won far more often than anybody else in the same place.
+- Since 1 January 2027 Eva has 165 health and Mor 75, both have the full attack of their class, the wolf has 150 health and the angel 180. Before, as one hero in one place, they had 85 and 35 health and attacked at 80 %.
 - When one is hurt, the other loses 20 % of the same damage as well. That part never brings her down.
 - Both steal 8 % of the damage they deal by hits as life.
 - Of all healing and stolen life one of them gets, the other gets 30 % on top. What was passed on is not passed on again, in both rules.
@@ -81,7 +81,9 @@ Read a value of 64 fights as give or take 11, one of 128 as give or take 8. On t
 | 75 and 75 | 13 | 0 |
 | 95 and 55 | 19 | 4 |
 | 95 and 55, and enemies who strike from afar, and assassins, go for Mor first | 18 | 7 |
-| 85 and 35 with the same rule (now) | 18 | 20 |
+| 85 and 35 with the same rule (until 1 January 2027) | 18 | 20 |
+
+As two heroes (1 January 2027, true forms 150 and 180): with 120 and 120 Eva fell first 15 times and Mor 2, with 160 and 80 it was 11 to 7, with 170 and 70 7 to 13, and with 165 and 75 (now) 8 to 4.
 
 - The last line counts only seeds that were not used to choose the values. 95 and 40, and 95 and 30, did about as well as 85 and 35 in the first trial, so the exact split matters little as long as Mor is frail.
 - The win rate with 95 and 55 was 81 % of 64, but it was measured before the new moves were joined, so it cannot be compared directly.

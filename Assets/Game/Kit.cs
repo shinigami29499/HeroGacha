@@ -167,8 +167,8 @@ public class Kit
 
     /// <summary>Evamor in the fight: one kit for each of the two sisters, and one for each true form.</summary>
     public static readonly Kit
-        EvaPair = new() { job = Job.Assassin, role = Role.Melee, hero = "Evamor", life = 120, pace = 6.2f, interval = .85f, charge = 50, second = Second.Spirit, Own = breath, skills = eva },
-        MorPair = new() { job = Job.Ranger, role = Role.Range, hero = "Evamor", life = 120, pace = 5.6f, interval = .70f, impact = 7, charge = 50, second = Second.Spirit, Own = breath, skills = mor },
+        EvaPair = new() { job = Job.Assassin, role = Role.Melee, hero = "Evamor", life = 165, pace = 6.2f, interval = .85f, charge = 50, second = Second.Spirit, Own = breath, skills = eva },
+        MorPair = new() { job = Job.Ranger, role = Role.Range, hero = "Evamor", life = 75, pace = 5.6f, interval = .70f, impact = 7, charge = 50, second = Second.Spirit, Own = breath, skills = mor },
         Wolf = new() { job = Job.Assassin, role = Role.Melee, hero = "Mor", life = 150, pace = 6.8f, interval = .70f, charge = 40, often = Often + Hero.EdgeOften, second = Second.Spirit, skills = wolf, rest = Hero.HowlRest, Own = S("Black Fang", "Assassin passive", "power", "[n:@often%] chance of a [crit:critical hit].\n[on:On a hit that is not critical:] [n:+@edgegain%] critical damage for the next hits.\n[on:On a critical hit:] lose this bonus.") },
         Spear = new() { job = Job.Knight, role = Role.Melee, hero = "Eva", life = 180, more = Hero.GuardBlock, pace = 5.4f, interval = 1.05f, charge = 45, second = Second.Spirit, skills = spear, rest = Hero.RallyRest, Own = S("Steady Shield", "Knight passive", "guard", "[on:After a block:] [n:+@steadystacks] [defup:defense stacks] for [n:@steadytime s].") },
         Bow = new() { job = Job.Ranger, role = Role.Range, hero = "Eva", life = 180, far = 8, pace = 5.6f, interval = .80f, impact = 7, charge = 45, second = Second.Spirit, skills = bow, rest = Hero.StarRest, Own = S("Long Aim", "Ranger passive", "eye", "[on:On a hit from farther than @aimfar m:] [n:+@aimmore%] damage.") };
