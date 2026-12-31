@@ -44,6 +44,9 @@ HEROES = {
         cards=[("rim-square", (0, 0, 512, 512)), ("wall-square", (0, 0, 512, 512)), ("oath-square", (0, 0, 512, 512)), ("unbroken-square", (0, 0, 512, 512))], ultimate=("unbroken-square", (84, 0, 344, 512))),
     "suyin": dict(faces=[head(360, 264, 88)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("measured-square", (0, 0, 512, 512)), ("draw-square", (0, 0, 512, 512)), ("unwatched-square", (0, 0, 512, 512)), ("crossings-square", (0, 0, 512, 512))], ultimate=("crossings-square", (84, 0, 344, 512))),
+    # Takes Nashira's place. Until her own skill pictures (fire) are painted the squares are Nashira's.
+    "solenne": dict(faces=[head(394, 263, 58)], eyes=[("card", (254, 212, 280, 103))], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        cards=[("../nashira/rain-square", (0, 0, 512, 512)), ("../nashira/darkstar-square", (0, 0, 512, 512)), ("../nashira/reach-square", (0, 0, 512, 512)), ("../nashira/nightfall-square", (0, 0, 512, 512))], ultimate=("../nashira/nightfall-square", (84, 0, 344, 512))),
     "nashira": dict(faces=[head(360, 265, 66)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("rain-square", (0, 0, 512, 512)), ("darkstar-square", (0, 0, 512, 512)), ("reach-square", (0, 0, 512, 512)), ("nightfall-square", (0, 0, 512, 512))], ultimate=("nightfall-square", (84, 0, 344, 512))),
     "isveig": dict(faces=[head(356, 264, 70)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
