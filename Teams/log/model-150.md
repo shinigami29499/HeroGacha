@@ -21,3 +21,8 @@ Branch `claude/model-150`. Task: Teams/confirmed/reinhart.md, "Changes asked aft
 - Done: pose "shoulder" (coil, way, hit) for both sides, and the shield punch for Acts("counter"). Fight's branch merged. Seen as key poses in batch Unity, not in a moving fight.
 - Next: step 4, ghost trail on the bash.
 - How: ReinhartMoves.cs (Bash, Counters), BladeFighter.Moment_.
+
+## Step 4: ghost trail
+- Done: Fx.Ghost, a pale steel trail while the bash runs (HeroOath.TurnsHeld). Compiles in Unity; the trail itself is NOT filmed (it only shows in play mode).
+- Next: nothing of this brief. For whoever has Unity: film "reinhart" in the playground and judge the trail, the walk and the bash in motion. Not released.
+- How: all on claude/model-150, which holds Fight's claude/priceless-dewdney-f5f41d.
