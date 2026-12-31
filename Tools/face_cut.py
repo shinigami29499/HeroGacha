@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 FROM = "4565e896"          # the last commit with the grounds
 # Per hero, in points of the 1024 picture: between the eyes, and the size of the face (half of eye distance plus half of eyes to chin). Then how far a colour may lie from the ground and still be ground.
-HEROES = {"lin": (505, 450, 192, 36), "lielle": (512, 454, 160, 13), "tansy": (512, 506, 196, 28), "reinhart": (510, 480, 167, 30), "suyin": (514, 480, 267, 30)}
+HEROES = {"lin": (512, 479, 239, 36), "lielle": (512, 454, 160, 13), "tansy": (512, 506, 196, 28), "reinhart": (510, 480, 167, 30), "suyin": (514, 480, 267, 30)}
 SEEDS = { "suyin": ((8, 880, 60, 960),)}
 # The underside of Suyin's hat is nearly the green of her ground.
 KEEP = {"suyin": [(0, 395), (170, 300), (430, 140), (720, 97), (800, 100), (1024, 300), (1024, 430), (900, 520), (770, 590), (690, 590), (350, 742), (200, 772), (0, 783)]}
@@ -17,7 +17,7 @@ SHEET = {"lin": ("angry", "calm", "soft"), "lielle": ("glad", "calm", "sly"), "t
 SIZE, EYES, FADE = 195, (512, 500), 40          # the size every face gets, where its eyes come to lie, and the width of the fade at a drawing's own edge
 
 
-NEWER = {"lin": "1eca06cb", "tansy": "93b7b840", "lielle": "93c57cb5"}          # pictures cut again from a new card after FROM
+NEWER = {"lin": "e232c4b0", "tansy": "93b7b840", "lielle": "93c57cb5"}          # pictures cut again from a new card after FROM
 
 
 def old(path, hero):
