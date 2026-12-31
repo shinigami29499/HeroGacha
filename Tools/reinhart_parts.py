@@ -194,29 +194,29 @@ for name, (pts, wide) in TUFTS.items():
         side = [p + U((0, 0, .004)) + (p - MID).cross(U((0, 0, 1))).normalized() * wide * .75 * min(1, t * 1.6) for t, p in zip(np.linspace(0, 1, len(pts)), pts)]; side[-1] = side[-1].lerp(side[-2], .25)
         first = len(V); lock(side, wide * .42, "hair", .40, w, shape=shape, n=n); shade(first, n, 8, lambda u, g: max(0, .52 - .28 * max(0, math.cos(g)) + .10 * u))
 
-# ---------------------------------------------------------------- the long sword in the right fist: blade to the front, guard up and down
-grip = HELD["grip"]; kw = fixed({"Sword": 1}); WHOLE = True
+# ---------------------------------------------------------------- the greatsword in the right fist (owner, 31 December 2026): blade to the front, guard up and down
+grip = HELD["grip"]; kw = fixed({"Greatsword": 1}); WHOLE = True
 at_ = lambda t, up=0, x=0: grip + U((x, -t, up))
-GUARD, TIP, POMMEL = .085, .900, -.135
-TT = np.r_[np.linspace(GUARD + .006, TIP - .110, 10 if LOW else 24), np.linspace(TIP - .090, TIP, 5)]; k0, first = len(C), len(V); rings = []
+GUARD, TIP, POMMEL = .095, 1.130, -.190
+TT = np.r_[np.linspace(GUARD + .006, TIP - .180, 10 if LOW else 24), np.linspace(TIP - .150, TIP, 7)]; k0, first = len(C), len(V); rings = []
 for t in TT:
-    hi = float(np.interp(t, [GUARD, TIP - .12, TIP - .04, TIP], [.036, .030, .017, .0008])); th = .0065 * (1 if t < TIP - .12 else max(.1, (TIP - t) / .12))
+    hi = float(np.interp(t, [GUARD, TIP - .17, TIP - .06, TIP], [.064, .052, .030, .0008])); th = .0095 * (1 if t < TIP - .17 else max(.1, (TIP - t) / .17))
     rings.append([at_(t, hi, 0), at_(t, hi * .45, th * .8), at_(t, 0, th * .45), at_(t, -hi * .45, th * .8), at_(t, -hi, 0), at_(t, -hi * .45, -th * .8), at_(t, 0, -th * .45), at_(t, hi * .45, -th * .8)])
 loft(rings, "blade", kw)
 for i in range(k0, len(C)): S[i] = False
 tone(first, [8] * len(TT), lambda i, u: (.95, .74, .30, .52, .90, .66, .26, .44)[round(u * 8) % 8])
 def across(t, rx, rz, m=10): return [at_(t) + U((math.cos(g) * rx, 0, math.sin(g) * rz)) for g in np.linspace(0, math.tau, m, False)]
 # crossguard: a bar that thickens to its ends, a little bent towards the blade
-m = 10; bar = [(q, .012 + .006 * abs(q) ** 3, .010 + .004 * abs(q) ** 3) for q in np.linspace(-1, 1, 11)]
-first = len(V); loft([[at_(GUARD + .016 * q * q, q * .115) + U((math.cos(g) * a, -math.sin(g) * b, 0)) for g in np.linspace(0, math.tau, m, False)] for q, a, b in bar], "steel", kw); tone(first, [m] * len(bar), lambda i, u: .45 + .4 * bump(u, .1, .1))
-loft([across(t, a, b) for t, a, b in ((GUARD - .020, .014, .020), (GUARD, .018, .030), (GUARD + .034, .010, .014))], "steel", kw)
+m = 10; bar = [(q, .017 + .008 * abs(q) ** 3, .014 + .006 * abs(q) ** 3) for q in np.linspace(-1, 1, 11)]
+first = len(V); loft([[at_(GUARD + .026 * q * q, q * .170) + U((math.cos(g) * a, -math.sin(g) * b, 0)) for g in np.linspace(0, math.tau, m, False)] for q, a, b in bar], "steel", kw); tone(first, [m] * len(bar), lambda i, u: .45 + .4 * bump(u, .1, .1))
+loft([across(t, a, b) for t, a, b in ((GUARD - .024, .018, .026), (GUARD, .024, .048), (GUARD + .052, .012, .020))], "steel", kw)
 m = 10 if LOW else 16; h_ = np.linspace(GUARD - .012, POMMEL + .014, 10 if LOW else 30); first = len(V); loft([across(t, .0125 + .0012 * (i % 2), .0155 + .0012 * (i % 2), m) for i, t in enumerate(h_)], "dleather", kw); tone(first, [m] * len(h_), lambda i, u: .32 + .34 * (i % 2) + .2 * bump(u, .25, .1))
 for t0, t1 in ((GUARD - .012, GUARD - .024), (POMMEL + .022, POMMEL + .008)): loft([across(t0, .0150, .0190), across(t1, .0150, .0190)], "steel", kw)
-loft([across(t, a, b) for t, a, b in ((POMMEL + .010, .014, .017), (POMMEL, .024, .028), (POMMEL - .016, .022, .026), (POMMEL - .028, .010, .012))], "steel", kw)
+loft([across(t, a, b) for t, a, b in ((POMMEL + .012, .017, .020), (POMMEL, .031, .036), (POMMEL - .022, .028, .033), (POMMEL - .038, .012, .015))], "steel", kw)
 rivet(at_(GUARD, 0, .019), kw, .006, "iron"); rivet(at_(GUARD, 0, -.019), kw, .006, "iron")
 
-# ---------------------------------------------------------------- the round shield on the left arm: planks, iron rim with rivets, boss; strap and steel grip behind
-C_ = HELD["shield"]; sw = fixed({"Shield": 1}); R_ = .235; m = 28 if LOW else 48
+# ---------------------------------------------------------------- the round shield on the left arm, made small beside the greatsword: planks, iron rim with rivets, boss; strap and steel grip behind
+C_ = HELD["shield"]; sw = fixed({"Shield": 1}); R_ = .235; SMALL_ = .74; shield_first = len(V); m = 28 if LOW else 48
 def disc(r, z): return [C_ + U((r * math.cos(g), r * math.sin(g), z)) for g in np.linspace(0, math.tau, m, False)]
 dome = lambda r: .030 * (1 - (r / R_) ** 2)
 first = len(V); loft([disc(r, dome(r) + .006) for r in (.020, .070, .125, .180, R_ - .012)] + [disc(r, dome(r) - .010) for r in (R_ - .012, .180, .125, .070, .020)], "wood", sw)
@@ -229,10 +229,11 @@ for i in range(12):
     g = math.tau * (i + .5) / 12; p = C_ + U((math.cos(g) * (R_ - .013), math.sin(g) * (R_ - .013), 0)); rivet(p + U((0, 0, .019)), sw, .0075, "steel"); rivet(p + U((0, 0, -.017)), sw, .0060, "steel")
 first = len(V); loft([disc(r, z) for r, z in ((.066, dome(.066) + .006), (.064, dome(.064) + .015), (.046, dome(.046) + .017), (.040, .052), (.022, .066), (.004, .070))], "steel", sw); tone(first, [m] * 6, lambda i, u: (.4, .68, .42, .55, .74, .8)[i] + .2 * bump(u, .34, .09))
 for i in range(6): g = math.tau * i / 6; rivet(C_ + U((math.cos(g) * .055, math.sin(g) * .055, dome(.055) + .017)), sw, .0055, "iron")
+V[shield_first:] = [C_ + (Vector(v) - C_) * SMALL_ for v in V[shield_first:]]
 # the grip behind: a steel bar through the fist on two posts, and a leather strap for the forearm
 f_ = HELD["fist"]; bar_ = [U((f_.x, f_.y - .075, C_.z + .006)), U((f_.x, f_.y - .058, f_.z)), U((f_.x, f_.y + .058, f_.z)), U((f_.x, f_.y + .075, C_.z + .006))]
 tube(bar_, .0095, "steel", sw, sides=8)
-sx = C_.x - .105; tube([U((sx, C_.y - .105, C_.z + .004)), U((sx, C_.y - .060, C_.z - .100)), U((sx, C_.y + .060, C_.z - .100)), U((sx, C_.y + .105, C_.z + .004))], .0105, "leather", sw, sides=6)
+sx = C_.x - .075; tube([U((sx, C_.y - .085, C_.z + .004)), U((sx, C_.y - .050, C_.z - .100)), U((sx, C_.y + .050, C_.z - .100)), U((sx, C_.y + .085, C_.z + .004))], .0105, "leather", sw, sides=6)
 for x in (f_.x, sx):
-    for dy in (-.09, .09): box(U((x, C_.y + dy, C_.z - .004)), (.034, .030, .008), "dleather", sw); rivet(U((x, C_.y + dy, C_.z - .011)), sw, .0055, "steel")
+    for dy in (-.072, .072): box(U((x, C_.y + dy, C_.z - .004)), (.034, .030, .008), "dleather", sw); rivet(U((x, C_.y + dy, C_.z - .011)), sw, .0055, "steel")
 WHOLE = False

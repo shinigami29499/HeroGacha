@@ -18,20 +18,20 @@ public partial class Hero
     bool Sworn => job == Job.Guard;
     float oathAt = -99;
     Transform round_; Vector3 face_;          // the shield's bone, and in it the way the wood faces: up in the resting body
-    /// <summary>No wrist of the common moves turns the disc to the front, it lay flat on one side: while the guard is up it is turned to face ahead and a little to the viewer (Motion).</summary>
+    /// <summary>No wrist turns the disc to the front by itself, it lay flat on one side: it is turned to face ahead and a little to the viewer, fully while the guard is up, so that the shield is seen to be held.</summary>
     protected override void TurnsHeld()
     {
-        if (!Sworn || Guarded <= 0 || !Alive) return;
+        if (!Sworn || !Alive) return;
         if (!round_) { var hand = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.LeftHand); round_ = hand ? hand.Find("Shield") : null; if (!round_) return; face_ = Quaternion.Inverse(poser.Rest(HumanBodyBones.LeftHand) * round_.localRotation) * Vector3.up; }
         var to = (transform.forward + Vector3.back * .9f + Vector3.up * .15f).normalized; var turned = Quaternion.FromToRotation(round_.rotation * face_, to) * round_.rotation;
-        round_.rotation = Quaternion.Slerp(round_.rotation, turned, Guarded);
+        round_.rotation = Quaternion.Slerp(round_.rotation, turned, Mathf.Max(Guarded, .8f));
     }
     /// <summary>His guard (Motion): the round shield in front, whichever way he faces; over a walk or a run only arms and chest are taken from it.</summary>
-    protected override Pose ShieldUp => !Sworn ? base.ShieldUp : poser.East ? Poses.RoundRight : Poses.RoundLeft;
+    protected override Pose ShieldUp => !Sworn ? base.ShieldUp : ReinhartMoves.Guard.At(poser.East);
     protected override Pose ShieldRun(Pose run)
     {
         if (!Sworn) return base.ShieldRun(run);
-        var g = ShieldUp; var p = Pose.Mix(run, run, 0); p.chest = run.chest + 8; p.lead = g.lead; p.rear = g.rear; p.leadElbow = g.leadElbow; p.rearElbow = g.rearElbow; return p;
+        var g = ShieldUp; var p = Pose.Mix(run, run, 0); p.chest = run.chest + 8; p.lead = g.lead; p.rear = g.rear; p.leadElbow = g.leadElbow; p.rearElbow = g.rearElbow; p.staff = g.staff; p.aim = 1; return p;
     }
     /// <summary>For the checks: last blows that weakened, skills, barriers of the passive, ultimates.</summary>
     public static int Rims, Stood, Oaths, Walls;

@@ -2,7 +2,7 @@
 blender -b --factory-startup -P Tools/make_reinhart.py -- hero.vrm <out folder> <folder for pictures or ->
 His look is the owner's second drawing of 31 December 2026 (card-2.webp, sheet-2.webp; Teams/confirmed/reinhart.md): short red hair, steel plate, cream tabard with gold hem over red, dark trousers, steel greaves.
 Common parts: hero_base.py, hero_face.py, hero_dress.py; armour, clothes, hair, sword and shield: reinhart_parts.py; pictures: hero_view.py, show_form.py.
-Bones: Cloth_Skirt_0..15_0..4 the coat and tabard, Hair_lock_*_0..2 the tufts, Pouch_*, Strap_*_0..3 the hanging belt ends, Sword in the right fist, Shield in the left.
+Bones: Cloth_Skirt_0..15_0..4 the coat and tabard, Hair_lock_*_0..2 the tufts, Pouch_*, Strap_*_0..3 the hanging belt ends, Greatsword in the right fist, Shield in the left.
 Metres, Z up, he looks to -Y, his left is +X."""
 import os, sys
 here = os.path.dirname(os.path.abspath(__file__)); MARK = "Reinhart"; FORM = 2
@@ -72,7 +72,7 @@ def grow():
     for name, (pts, w) in TUFTS.items(): chain(f"Hair_lock_{name}", "J_Bip_C_Head", [Vector(p) for p in eased(pts, 5)])
     for name, pts in HANGING.items(): chain_at(name, "J_Bip_C_Hips", [Vector(p) for p in pts])
     for name, (a, z) in POUCH.items(): single(name, "J_Bip_C_Hips", around(z, a, .030), (0, 0, -.06))
-    single("Sword", "J_Bip_R_Hand", HELD["grip"], (0, -.1, 0)); single("Shield", "J_Bip_L_Hand", HELD["shield"], (0, 0, .1))
+    single("Greatsword", "J_Bip_R_Hand", HELD["grip"], (0, -.1, 0)); single("Shield", "J_Bip_L_Hand", HELD["shield"], (0, 0, .1))
 skeleton(grow)
 
 # trained legs
@@ -112,4 +112,4 @@ JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0175
 def LAST(): card_face(chin=-.0010, open_=.62, wide=.90, tilt=.05, iris_=.86, brow=.0070, stern=.08, thick=2.1, flat=.15, back_=.0, muzzle=.0060); close_needles()
 save(lambda g: np.clip(np.where(g < .5, np.array([.58, .36, .12]) * (.30 + .70 * np.minimum(1, g * 1.9) / .5), np.array([.58, .36, .12]) + (np.minimum(1, g * 1.9) - .5) / .5 * np.array([.40, .46, .34])), 0, 1)); own_face()
 
-thickness("Shield", "Sword")
+thickness("Shield", "Greatsword")
