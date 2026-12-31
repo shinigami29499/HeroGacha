@@ -36,21 +36,21 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the lists that drop down
 
-    readonly List<(string name, RectTransform list)> drops = new(); RectTransform catcher; string dropped = "";
+    readonly List<(string name, RectTransform list, RectTransform under)> drops = new(); RectTransform catcher; string dropped = "";          // under: the button a list hangs from, null: the list has its own place
 
     /// <summary>A list that drops down is opened, the one that was open goes; the same again closes it.</summary>
     void Drop(string name)
     {
-        Untip(); dropped = dropped == name ? "" : name; foreach (var d in drops) d.list.gameObject.SetActive(d.name == dropped);
+        Untip(); dropped = dropped == name ? "" : name; foreach (var d in drops) { d.list.gameObject.SetActive(d.name == dropped); if (d.under && d.name == dropped) { var page = (RectTransform)play; var at = page.InverseTransformPoint(d.under.TransformPoint(new Vector3(d.under.rect.xMin, d.under.rect.yMin))); d.list.anchoredPosition = new Vector2(at.x - page.rect.xMin, at.y - page.rect.yMax); } }
         if (catcher) catcher.gameObject.SetActive(dropped != "");
     }
     /// <summary>The way back closes what lies over the screen first: true if there was something.</summary>
     bool Shut() { if (tipped != null) { Untip(); return true; } if (dropped == "") return false; Drop(dropped); return true; }
 
     /// <summary>A sheet that drops down, over everything that was made before it; a finger beside it closes it.</summary>
-    RectTransform Sheet_(string name, RectTransform on, float x, float y, float w, float h)
+    RectTransform Sheet_(string name, RectTransform on, float x, float y, float w, float h, RectTransform under = null)
     {
-        var r = At(on, x, y, w, h); Flat(At(r, 0, 10, w, h), A(Shade, .4f)).Round(CornerL).Soft(30); var back = Flat(At(r, 0, 0, w, h), Paper).Round(CornerL); back.raycastTarget = true; drops.Add((name, r)); r.gameObject.SetActive(false); return r;
+        var r = At(on, x, y, w, h); Flat(At(r, 0, 10, w, h), A(Shade, .4f)).Round(CornerL).Soft(30); var back = Flat(At(r, 0, 0, w, h), Paper).Round(CornerL); back.raycastTarget = true; drops.Add((name, r, under)); r.gameObject.SetActive(false); return r;
     }
 
     /// <summary>The way back and the two lists of the dummies: which of them stand there, and what they do.</summary>
@@ -70,8 +70,7 @@ public partial class Hud
             var cell = At(head, x, 34, w, Finger); places[name] = cell; OnTap(Flat(cell, Clear), () => Drop(name));
             var r = At(cell, 0, (Finger - 88) / 2 - 20, w, 88); var plate = Flat(r, Color.white).Capsule(44); var word = Word(At(r, 20, 0, w - 40, 88), "", TextBody, Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, word = word, on = () => dropped == name, says = () => of.Find(a => a.on())?.Label ?? "" });
-            int rows = (of.Count + columns - 1) / columns; const float Pad = 10; var list = Sheet_(name, play, 0, 0, columns * w + 2 * Pad, rows * Finger + 2 * Pad);
-            list.anchorMin = list.anchorMax = new Vector2(0, 1); list.anchoredPosition = new Vector2(x + EdgeL - 40, -(20 + 34 + Finger - 24));
+            int rows = (of.Count + columns - 1) / columns; const float Pad = 10; var list = Sheet_(name, play, 0, 0, columns * w + 2 * Pad, rows * Finger + 2 * Pad, r);
             for (int i = 0; i < of.Count; i++)
             {
                 var a = of[i]; var item = At(list, Pad + i % columns * w, Pad + i / columns * Finger, w, Finger); places["act:" + a.name] = item; OnTap(Flat(item, Clear), () => { a.run?.Invoke(); Drop(name); });
@@ -107,7 +106,7 @@ public partial class Hud
     void Who_(RectTransform side, bool plain)
     {
         var everybody = Everybody(); int count = everybody.Count + 1, columns = 4; const float Pad = 14; float w = (Across - 2 * Pad - (columns - 1) * Gap3) / columns, h = w * 7 / 5 + 48; int rows = (count + columns - 1) / columns;
-        float whole = 2 * Pad + rows * (h + Gap3) - Gap3, high = Mathf.Min(whole, PageH - TabsY - 12); var list = Sheet_("playwho", side, Margin, TabsY, Across, high); places["playheroes"] = list;
+        float whole = 2 * Pad + rows * (h + Gap3) - Gap3, high = Mathf.Min(whole, panelH - TabsY - 12); var list = Sheet_("playwho", side, Margin, TabsY, Across, high); places["playheroes"] = list;
         var on = list; if (whole > high) { var view = At(list, 0, 0, Across, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); on = At(view, 0, 0, Across, whole); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = on; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; }
         for (int i = 0; i < count; i++)
         {
