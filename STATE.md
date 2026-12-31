@@ -12,7 +12,7 @@ Out: 1.46 (build 52). Every lead has stopped; no release, Unity or watch is runn
 2. Join `claude/weapon-hand` `63139ddf`: Lielle no longer attacks with the empty hand (seen in Unity); look at Reinhart, Suyin and Mor both ways. The winged angel's spear and shield still change hands.
 3. Motion: `claude/hero-dash` `3464d560`, a dash of each hero's own (owner, 31 December). Unfinished: poses for Lin, Reinhart, Suyin, Tansy written, not looked at. What is left: top of `Teams/motion.md`.
 
-**1.47 release blocked:** partial `Assets/Generated` archives exist only under `D:\AnimeArt\HeroGacha\work\retired-leads`; none contains `Moves.asset`. The `motion-142` copy lacks core `.meta` files. No original idle recording exists in local `D:\AnimeArt\HeroGacha`. Unity marker, barrier, weapon-hand and demo checks cannot run in the isolated lead worktree.
+**1.47 not shipped; release lead stopped by the owner** (31 December, 17:06, "stop release lead"). Its work is on local branch `hand4-fsocp-release-lead-147` (`68f012eb`): weapon hands and markers joined, game and editor code compile, assets copied from `E:\Project\HeroGacha-Build`. Left: the Unity look at markers, barrier and weapon hands, then the checks and ship. Handoff: `Teams/release.md` on that branch. Do not restart it without the owner's word.
 
 Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, skill pictures, faces), 1.45 (all fire made by Unity, chapters retuned, gift and missions pay tickets and gems), 1.46 (recruit page a ring of four, hero cards show the face alone at one size). Not tried: a phone, the Windows self-update, the new sounds by ear.
 
