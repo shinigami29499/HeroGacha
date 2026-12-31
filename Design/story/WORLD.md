@@ -68,17 +68,17 @@ But magic draws what is hungry for it. While she still lay senseless, the Gloam 
 
 A man whom nobody knew saw it, and took her away from them. He looked at her for a long time, as though he knew her face. Nothing in that village has had its colour since.
 
-### The girl with a stick
+### The satchel at the ford
 
-Its one line: Not every light is holy. Some of them only make things grow.
+Its one line: Ask their name first. People hold on better.
 
-In the fields that are now Orisande there was a village with one street, and at the end of it a woman who dried herbs. When magic came back, her daughter woke with a very small share of it. Nothing shone. No bell rang. But whatever she pushed into the ground took root, and a cut flower in her hand would last until she remembered to put it down.
+Where the carters' road crosses the river there is an inn that has mended more people than it has fed. The road is bad on both banks, and whoever comes to grief on it is carried to the long table in the kitchen.
 
-Her name was Tansy, after a bitter yellow weed that comes up wherever it likes. Her mother used it for fevers. The neighbours mostly asked the girl to see to their leeks.
+An old bonesetter rented the room over the stable. She had no magic and a poor temper. The innkeeper's girl, Tansy, was told to hold the lamp for her and to keep quiet, and managed the first of these. When magic came back into the world, Tansy got only a pinch of it: the dried leaves in her hand would green again for a little while. The old woman looked, and said that it saved on gathering, and went on teaching her how to set a wrist.
 
-One evening the pale robes came up the street, asking for her by name. She took a bean pole and stood in the road, because nobody else was standing there. A woman with fire in her hands came down the hill and stood beside her. When it was over, nobody was dead, and the woman had a cut on her arm. Tansy had it half tied up with a dock leaf when the woman said that she had to go.
+The bonesetter kept a book. In it was the name of everyone she had treated, and a small mark beside those who did not get up. She left the book to Tansy with the satchel. "Ask their name first," she said. "People hold on better when somebody is using it."
 
-Tansy has not liked to leave a thing half done since. She learned every leaf her mother knew, and then she went to people who knew more. She does not call herself holy, and she is rather puzzled when others try. She boils the water, washes her hands and stays until the fever turns.
+When the wars came down the road, the hurt stopped being carried as far as the inn. So Tansy put the satchel on her shoulder and went out to where they lay. She dresses silver and gold and farmers alike, and asks each of them the same thing. The book is more than half full. She has lately begun a second.
 
 ### Kindness and the lie
 
@@ -126,13 +126,13 @@ She walks alone and tries to be hard as stone, yet her heart is as gentle as a w
 ### Tansy
 
 **Past**
-Her mother dried herbs, and whatever the child planted took root. A woman with fire in her hands saved her village, and left before her arm was tied up.
+She grew up in a ford inn where carters came in cut and broken. An old bonesetter lodged there, and Tansy was the child who held her lamp.
 
 **Path**
-So she learned to heal, to finish what she began. Now she carries the Council's banner from village to village, and looks at every stranger's arms.
+The old woman left her a satchel and one rule: ask their name first. Now Tansy walks the war roads and dresses anybody, gold, silver or neither.
 
 **Heart**
-Soft, trusting and full of hope, she will sit up all night with anybody. She sings when she is frightened, and she never gives up on a patient.
+Nosy, gentle and stubborn, she talks while she stitches. She writes down every name, and reads over the ones she lost when she cannot sleep.
 
 ### Lielle
 
@@ -240,8 +240,8 @@ Small things live here too.
 
 ### Tansy
 
-Sit, and let me see that.
-No, sitting means sitting down.
+Tell me your name while I look.
+The real one, please. It goes in ink.
 
 ### Lielle
 
@@ -294,11 +294,7 @@ She has looked for him ever since. She has not aged by a day. She is a warrior, 
 
 ### Tansy
 
-Tansy's mother dried herbs at the end of the one street in the village, and Tansy grew up among bundles hung from the beams. When magic came back she woke with a very small share of it: whatever she planted took root.
-
-When she was small, robed people came for her by name, and a woman with fire in her hands stood beside her in the road. Nobody was killed. The woman walked on with a cut on her arm, before the child had finished tying it up. Tansy learned healing so that she would not leave a thing half done again.
-
-She is soft, trusting and full of hope, sings when she is frightened, and will not give up on anybody. She is not holy and does not claim to be. She carries the golden banner because the Council gave it to her, and only much later learns that they gave it to keep her where they could see her.
+The innkeeper's daughter at a ford on the carters' road. She held the lamp for an old bonesetter, learned from her, and was left her satchel and her book of names. Magic gave her very little: dried leaves green again in her hand. She walks the war roads and treats anybody. Nothing about her is holy.
 
 ### Lielle
 

@@ -308,3 +308,7 @@ create dark world. rise after first awoken. story for it
 Added by the story lead, 31 December 2026. Nothing above is changed. The owner, on the new healer: "New healer replaces her. The story lead rewrites Celestia's part for the new healer", and then: "this healer is not holy. so rewrite another story".
 
 So wherever the words above name Celestia, **Tansy** now holds her part on the road: saved as a child, met again, taken north, and home to the crown and the book. What was Celestia's because she was holy (golden child, high priestess, faith in the goddess, the first dawn) is not Tansy's. The words above stay as typed.
+
+## Tansy has a story of her own
+
+Added by the story lead, 31 December 2026. Nothing above is changed. The owner's newest word, as passed on by the coordinator: "replace tansy store . create new one instead of using celestia" ("store" is story). This replaces the note on Tansy taking Celestia's part. Tansy takes over nothing from Celestia: what the words above tell of Celestia is Celestia's again, and she comes back later as a hero of her own.
