@@ -510,7 +510,7 @@ public partial class Fighter : MonoBehaviour
         if (blow != null) shown = Armslength(shown);
         shown = Lively(shown, blow);
         righted = Mathf.MoveTowards(righted, blow == null && duck == null && Alive && !flying && stun <= 0 && (Runs || current == "idle") ? 1 : 0, dt * 6); Leans = 0; if (righted > 0) shown = Upright(shown, dt, Mathf.SmoothStep(0, 1, righted), tall_);
-        poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift, Raised_); Laid = shown; LaidShare = posed;
+        poser.Apply(shown, Mathf.SmoothStep(0, 1, posed), lift, Raised_);
         if (blow == null || poser.Holds || poser.Pole != null) return;          // a blade is long enough, and it would grow with the hand
         // The hitting hand or foot comes towards us: it grows, and the limb gets longer than it is.
         Throw(blow, out float out_); out_ *= strike.heavy ? 1 : .75f; if (out_ <= .01f || blow.part is Blow.Part.LeadKnee or Blow.Part.RearKnee) return;
@@ -539,7 +539,6 @@ public partial class Fighter : MonoBehaviour
     /// <summary>The blow at this moment: quickly drawn back, there almost at rest but still winding up, thrown within a few pictures and a little too far, held, let go.</summary>
     /// <summary>For the checks and films: every blow is shown as a critical one.</summary>
     public static bool Fateful;
-    protected Pose Laid; protected float LaidShare;          // for the checks: the pose given to the bones this picture, and how strongly
     Pose Throw(Blow b, out float thrown)
     {
         if (Fated) b = Poses.Hard(b); float back = b.wide != null ? .52f : .40f, go = b.wide != null ? b.hit.aim > 0 ? .70f : .80f : .72f, u = raised / strike.windup; thrown = 0;          // a critical one is drawn back longer and thrown faster; it lands at the same moment

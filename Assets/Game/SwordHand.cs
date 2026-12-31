@@ -3,12 +3,14 @@ using UnityEngine;
 /// <summary>Reinhart and Suyin carry a sword in the right hand and have no blows of their own yet. The common blows are mirrored when a hero faces left, so the hand that struck changed with the side (owner, 31 December 2026: "Lielle still attack from wrong hand when swaping direction"; the same goes for every hero with a weapon). Both take the sword blows of LielleMoves.cs, which stand once for each side; Reinhart holds the shield before her through them.</summary>
 public partial class Hero
 {
-    /// <summary>For the checks: which way the hero looks, how far each hand is ahead of the chest along that way (right, left; metres) and what the blow is.</summary>
-    public string Hands()
+    /// <summary>For the films (FilmCheck.cs): in a blow of a hero with a blade, the empty hand is farther ahead than the sword hand by more than 10 cm.</summary>
+    public bool WrongHand
     {
-        var a = GetComponent<Animator>(); var chest = a.GetBoneTransform(HumanBodyBones.UpperChest).position; var ahead = transform.forward;
-        float At(HumanBodyBones b) => Vector3.Dot(a.GetBoneTransform(b).position - chest, ahead);
-        return System.FormattableString.Invariant($"right {Right} east {poser.East} way {ahead.x:0.0} {ahead.z:0.0} hands R {At(HumanBodyBones.RightHand):0.00} L {At(HumanBodyBones.LeftHand):0.00} {Showing} {move?.name} own {(move != null && Own(strike) != null)} fences {Fences} struck {landed} blow {(move != null && Own(strike) is { } k ? $"part {k.part} hit L {k.hit.lead.x:0.00} R {k.hit.rear.x:0.00}" : "-")} laid {(Laid == null ? "-" : $"lead {Laid.lead.x:0.00} rear {Laid.rear.x:0.00}")} share {LaidShare:0.00}");
+        get
+        {
+            if (Frame.Blade == null || move == null) return false; var a = GetComponent<Animator>(); var apart = a.GetBoneTransform(HumanBodyBones.LeftHand).position - a.GetBoneTransform(HumanBodyBones.RightHand).position;
+            return Vector3.Dot(apart, transform.forward) > .10f;
+        }
     }
     Transform sword_; bool sought_;
     bool Sworded

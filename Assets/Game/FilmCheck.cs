@@ -361,7 +361,7 @@ public static class FilmCheck
         {
             yield return end; if (tick++ % 2 == 0)
             {
-                if (lielle) log.WriteLine($"  {scene} {shot}: {Hero.Team[0].Hands()}");
+                if ((lielle || knight) && Hero.Team[0].WrongHand) log.WriteLine($"{scene}, picture {shot}: the empty hand leads the blade WRONG");
                 // The game window is small, so the picture is drawn at twice its size. The dome and Dragon Flame need nearly all of its height.
                 var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var spot = (aim ? aim : Hero.Team[0]).transform.position; if (healer && Hero.Team.Count > 1) { var other = Hero.Team[1].transform.position; spot = ally ? other : wide ? (spot + other) / 2 : spot; } if (pair && !aim && Hero.Team.Count > 1) { var other = Hero.Team[1].transform.position; spot = mor ? other : eva ? spot : (spot + other) / 2; if (wide) { Fighter near = null; float least = 1e9f; foreach (var f in Fighter.All) if (f is Foe { Alive: true } && (f.transform.position - spot).sqrMagnitude is var d && d < least) { least = d; near = f; } if (near) spot = (spot + near.transform.position) / 2; } } if (look is { } fixed_) spot = fixed_; var at = Camera.main.WorldToScreenPoint(spot + Vector3.up * .7f) * big;
                 int h = (int)(all.height * (wide || scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("dragon", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("light", System.StringComparison.OrdinalIgnoreCase) ? .95f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
