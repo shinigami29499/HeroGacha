@@ -29,7 +29,7 @@ public static partial class Formation
     static int Holds(Kit k) => k.Class switch { Job.Knight => 2, Job.Warrior => 1, _ => 0 };
 
     /// <summary>Every body of this team and the best place for it, in the order of the team, Mor right after Eva.
-    /// By hand: knights and warriors stand in front, assassins and Eva behind them. Nobody from afar ever stands in front, so if there is neither knight nor warrior, one of the others does. From afar: at the back; if more than three want to, whoever has the shortest reach steps forward to the middle. Where a column is full, the next best goes to the next one.</summary>
+    /// By hand: knights and warriors stand in front, assassins and Mor behind them. Nobody from afar ever stands in front, so if there is neither knight nor warrior, one of the others does. From afar: at the back; if more than three want to, whoever has the shortest reach steps forward to the middle. Where a column is full, the next best goes to the next one.</summary>
     public static List<Body> Stand(IReadOnlyList<Job?> team)
     {
         var all = new List<(int place, Job job, Hero.Half half)>(); for (int i = 0; i < team.Count; i++) if (team[i] is { } job) { bool two = job == Job.Supporter; all.Add((i, job, two ? Hero.Half.Eva : Hero.Half.None)); if (two) all.Add((i, job, Hero.Half.Mor)); }

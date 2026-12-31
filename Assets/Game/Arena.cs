@@ -108,7 +108,12 @@ public class Arena : MonoBehaviour
         if (job == Job.Wanderer) { if (!wanderer) wanderer = Resources.Load<Hero>("Suyin"); if (wanderer) return wanderer; if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero; }          // the plain body until Assets/Suyin is built
         if (half != Hero.Half.None && Hero.OwnBodies)
         {
-            bool eva = half == Hero.Half.Eva; if (!sister) sister = Resources.Load<Hero>("Eva"); if (!other) other = Resources.Load<Hero>("Mor"); var body = eva ? sister : other;
+            bool eva = half == Hero.Half.Eva; if (!sister || !other)
+            {
+                sister = Resources.Load<Hero>("Eva"); other = Resources.Load<Hero>("Mor"); if (sister && other && Bow(other) && !Bow(sister)) (sister, other) = (other, sister);          // whoever shoots has the body that brings the bow: the older bodies were made when that was Mor, the new ones have it right
+                static bool Bow(Hero h) => System.Array.Exists(h.GetComponentsInChildren<Transform>(true), t => t.name == "Bow");
+            }
+            var body = eva ? sister : other;
             if (!body) Debug.LogError("The bodies of Evamor are missing: Game / Build Evamor"); return body ? body : hero;
         }
         if (job != Job.Healer) return hero; if (!healer) healer = Resources.Load<Hero>("Tansy"); if (healer) return healer; if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero;          // the plain body until Assets/Tansy is built

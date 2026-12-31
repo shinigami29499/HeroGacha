@@ -139,7 +139,7 @@ public static class Cues
     {
         if (s.name is "moonless night" or "descent" or "falling star" or "call her down" || s.pose == "cone") return null; if (s.name is "rain of light" or "arrow of light") return Cue.AngelHit; if (s.name == "black veil") return Cue.MorHit;
         if (s.pose is "behind" or "maul") return s.pose == "maul" ? Cue.WolfMaul : Cue.EvaWeak;
-        return hero.Form switch { Form.Wolf => Cue.WolfBite, Form.Spear => Cue.AngelSpear, Form.Bow => Cue.AngelHit, _ => hero.half == Hero.Half.Eva ? Cue.EvaBlade : Cue.MorHit };
+        return hero.Form switch { Form.Wolf => Cue.WolfBite, Form.Spear => Cue.AngelSpear, Form.Bow => Cue.AngelHit, _ => hero.Cutter ? Cue.EvaBlade : Cue.MorHit };
     }
     /// <summary>What a move of a hero sounds like and how many seconds after its beginning. hero: the class of who acts, none: one of Evamor's forms (Design/EVAMOR.md, "Names of the moves"), whatever class that form is.
     /// lands: seconds until the blow falls or the dash arrives. False: it has no sound of its own, only its blow has one.</summary>
