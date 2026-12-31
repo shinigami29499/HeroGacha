@@ -252,7 +252,7 @@ public static class ProgressCheck
 
     static void Raising()
     {
-        Amounts.FreeUpgrades = true; Start("free"); Put(Saved(7, 0, 0, 3)); bool free = Progress.Raise(Job.Warrior) && Progress.RaiseStar(Job.Warrior);
+        Amounts.FreeUpgrades = true; Start("gifts"); Ok("while upgrades are free the gift is a ticket and the three missions give the price of a ticket in gems", !Amounts.Recruiting || Progress.TakeGift() && Purse() == "1000/100/4/5" && M("daily_rounds").reward[0].amount + M("daily_giant").reward[0].amount + M("daily_raise").reward[0].amount == G("ticket").price.amount && M("daily_raise").reward[0].what == Reward.Of.Gems); Start("free"); Put(Saved(7, 0, 0, 3)); bool free = Progress.Raise(Job.Warrior) && Progress.RaiseStar(Job.Warrior);
         Again(); Ok("free upgrades: a level and a star cost nothing and are saved, and what is held stays", free && Progress.Level(Job.Warrior) == 2 && Progress.Stars(Job.Warrior) == 1 && Progress.Coins == 7 && Progress.Books == 3);
         while (Progress.Raise(Job.Warrior)) { } while (Progress.RaiseStar(Job.Warrior)) { }
         Ok("free upgrades stop at the top level and the last star, and give nothing to whoever is not there", Progress.Level(Job.Warrior) == Amounts.Top && Progress.Stars(Job.Warrior) == Amounts.StarsMost && !Progress.Raise(Job.Ranger) && !Progress.RaiseStar(Job.Ranger));

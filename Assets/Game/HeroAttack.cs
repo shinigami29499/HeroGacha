@@ -20,6 +20,7 @@ public partial class Hero
         if (half == Half.Eva && Form == Form.Sister) Lower_(foe, Source.UnseenStep, Trait.Defense, OpenMost, OpenTime);
         else if (half == Half.Mor && Form == Form.Sister) Lower_(foe, Source.FollowMyArrow, Trait.Attack, QuellMost, QuellTime);
         else if (s.pose == "cone" && Form == Form.Spear) foe.Grant(Source.Sweep, this, Trait.Attack, -SweepStacks, SweepTime);
+        if (Wandering && foe.Given(Source.MeasuredCut, this, Trait.Defense) is < 0 and var held) foe.Grant(Source.MeasuredCut, this, Trait.Defense, held, MeasureTime);          // every hit of hers renews them
         if (half != Half.None || !s.Last) return;
         var at = Flat(foe.transform.position);
         if (job == Job.Warrior) { Blazes++; Fx.Boom(foe.Drawn + Vector3.up * .5f, .6f); foreach (var f in All.ToArray()) if (f is Foe { Alive: true, Safe: false } && Flat(f.transform.position - at).magnitude < BlazeWide) f.Sear(this, BlazeStacks); }

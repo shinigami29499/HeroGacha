@@ -76,14 +76,20 @@ public static class Amounts
     /// <summary>A day begins at this hour of local time.</summary>
     public const int DayStarts = 4;
 
-    public static readonly Reward[] Gift = { new(Reward.Of.Coins, 200), new(Reward.Of.Books, 1) };
+    /// <summary>While levels and stars cost nothing, coins and books buy nothing and are not shown: then the gift and the three missions give what still has a use, tickets and the gems that buy them.</summary>
+    static bool Unpaid => FreeUpgrades && Recruiting;
+    public const int FreeRoundGems = 30, FreeGiantGems = 40, FreeRaiseGems = 30;          // the three daily ones together: one ticket (Shop)
+    public static Reward[] Gift => Unpaid ? new Reward[] { new(Reward.Of.Tickets, 1) } : new Reward[] { new(Reward.Of.Coins, 200), new(Reward.Of.Books, 1) };
 
     /// <summary>For so many days the letter with the daily gift stays in the mail.</summary>
     public const int GiftStays = 7;
 
     // Missions: how often something has to be done, and what it gives. The last daily one is for taking all the other three.
     public const int MissionRounds = 5, MissionGiants = 1, MissionRaises = 1;
-    public static readonly Reward[] ForRounds = { new(Reward.Of.Coins, 200) }, ForGiant = { new(Reward.Of.Books, 1) }, ForRaise = { new(Reward.Of.Coins, 100) }, ForAll = { Recruiting ? new(Reward.Of.Tickets, 1) : new(Reward.Of.Books, 1) }, ForFirstChapter = { Recruiting ? new(Reward.Of.Tickets, 1) : new(Reward.Of.Coins, 200) };
+    public static Reward[] ForRounds => new Reward[] { Unpaid ? new(Reward.Of.Gems, FreeRoundGems) : new(Reward.Of.Coins, 200) };
+    public static Reward[] ForGiant => new Reward[] { Unpaid ? new(Reward.Of.Gems, FreeGiantGems) : new(Reward.Of.Books, 1) };
+    public static Reward[] ForRaise => new Reward[] { Unpaid ? new(Reward.Of.Gems, FreeRaiseGems) : new(Reward.Of.Coins, 100) };
+    public static readonly Reward[] ForAll = { Recruiting ? new(Reward.Of.Tickets, 1) : new(Reward.Of.Books, 1) }, ForFirstChapter = { Recruiting ? new(Reward.Of.Tickets, 1) : new(Reward.Of.Coins, 200) };
 
     public static readonly Letter[] Mail = { new("welcome", new Reward[] { new(Reward.Of.Tickets, 3), new(Reward.Of.Coins, 500) }) };
 

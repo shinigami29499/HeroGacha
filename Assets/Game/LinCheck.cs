@@ -204,9 +204,9 @@ public static class LinCheck
         // Every second usual hit gives a stack.
         int hits = 0, lit = 0; void Hit(Fighter of, Fighter by, Fighter.Strike s) { if (by == lin && s.basic && s.damage < of.Health) hits++; if (by == lin && s.basic) { hit_ = of; stacks_ = of.BurnOf(lin).level * Hero.BurnStep + of.BurnOf(lin).stacks; } }
         void Met(Fighter of, Fighter.Impact what, bool striking, Fighter.Strike s) { if (of == hit_ && of.Alive && of.BurnOf(lin) is var b && b.level * Hero.BurnStep + b.stacks > stacks_) lit += b.level * Hero.BurnStep + b.stacks - stacks_; hit_ = null; }
-        Hero.Plain = false; Fighter.Landed += Hit; Fighter.Met += Met; int only = 0; foreach (var h in Hero.Team) if (h.job == Job.Warrior) only++;
+        Hero.Plain = false; Fighter.Landed += Hit; Fighter.Met += Met; int only = 0; foreach (var h in Hero.Team) if (h.job == Job.Warrior) only++;int blazed = Hero.Blazes;
         for (float from = Time.time; hits < 12 && Time.time - from < 20;) { Nurse(); if (!Arena.Fighting) yield return Ready_(2); yield return null; } Fighter.Landed -= Hit; Fighter.Met -= Met;
-        log.WriteLine(hits < 6 || only > 1 ? $"burn, usual hits: {hits} of one warrior, not judged" : $"burn, usual hits: {hits} landed, {lit} stacks {Say(Mathf.Abs(lit * Hero.BurnEvery - hits) <= Hero.BurnEvery)}");
+        blazed = Hero.Blazes - blazed; log.WriteLine(hits < 6 || only > 1 ? $"burn, usual hits: {hits} of one warrior, not judged" : $"burn, usual hits: {hits} landed, {blazed} last blows, {lit} stacks {Say(Mathf.Abs(lit - blazed * Hero.BlazeStacks - hits / (float)Hero.BurnEvery) <= 1)}");
 
         yield return Barrier(log);
 

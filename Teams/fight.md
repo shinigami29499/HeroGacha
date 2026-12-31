@@ -5,6 +5,15 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (31 December, improvement round): skill texts, free-mode rewards, 16 chapters (`claude/fight-lead-20261231b`)
+
+Fight lead of the brief `lead-fight-improve`, worktree `fight-lead-1231b`. Holds `claude/fight-lead-20261231`.
+- **Skill texts** checked against code and simulator for every hero: they match. Mended: Suyin's ordinary hits now renew Measured Cut, as the text says. Four checks were out of date and are mended.
+- **Rewards while upgrades are free:** daily gift 1 ticket; missions for rounds, giant, level up 30, 40, 30 gems (100 = 1 ticket). The missions page wallet does not show gems yet (Interface, `HudTasks.cs`).
+- **Chapters:** survey of 3 to 102 with the default team (32 fights each), mean 65 %; the 16 outside 45 to 85 % set again. Tool: `D:/AnimeArt/HeroGacha/work/fight-retune-1231/retune.py <worktree>`.
+- **Isveig and Suyin, not changed:** still about 12 under. More ice shell and a faster draw, then 20 to 30 % more damage, moved nothing beyond noise. Isveig lacks what Lin has in her dome and evade: the next try would be a new effect, which needs a text.
+- **Not seen in Unity.**
+
 ## Now (31 December, morning): mini boss chapters, check mended, balance with the new heroes (`claude/fight-lead-20261231`)
 
 Fight lead of the brief `lead-fight-2026-12-31b`, worktree `fight-lead-1231`. Coordinator: `orca_session_id:b86d1192-7577-4fd6-84d9-d7422caa7de6` (write to it with `orca orchestration send`; SendMessage does not reach that address).

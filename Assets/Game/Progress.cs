@@ -17,9 +17,9 @@ public readonly struct Reward
 /// <summary>A mission, found by its id; the screens have the words. daily: it starts again every day.</summary>
 public class Mission
 {
-    public readonly string id; public readonly bool daily; public readonly int need; public readonly IReadOnlyList<Reward> reward;
+    public readonly string id; public readonly bool daily; public readonly int need; public IReadOnlyList<Reward> reward => gives(); readonly Func<IReadOnlyList<Reward>> gives;
     public int have { get; internal set; } public bool taken { get; internal set; }
-    internal Mission(string id, bool daily, int need, IReadOnlyList<Reward> reward) { this.id = id; this.daily = daily; this.need = need; this.reward = reward; }
+    internal Mission(string id, bool daily, int need, Func<IReadOnlyList<Reward>> gives) { this.id = id; this.daily = daily; this.need = need; this.gives = gives; }
 }
 
 /// <summary>A letter in the mail, found by its id. kind: which words it has ("mail.{kind}.title"). The daily gift comes as a letter of its own each day: day is the day it was sent (0: a letter without a date, which stays until it is deleted).</summary>
@@ -177,8 +177,8 @@ public static partial class Progress
     // Missions.
     static readonly Mission[] missions =
     {
-        new("daily_rounds", true, Amounts.MissionRounds, Amounts.ForRounds), new("daily_giant", true, Amounts.MissionGiants, Amounts.ForGiant), new("daily_raise", true, Amounts.MissionRaises, Amounts.ForRaise),
-        new("daily_all", true, 3, Amounts.ForAll), new("once_first_chapter", false, 1, Amounts.ForFirstChapter),
+        new("daily_rounds", true, Amounts.MissionRounds, () => Amounts.ForRounds), new("daily_giant", true, Amounts.MissionGiants, () => Amounts.ForGiant), new("daily_raise", true, Amounts.MissionRaises, () => Amounts.ForRaise),
+        new("daily_all", true, 3, () => Amounts.ForAll), new("once_first_chapter", false, 1, () => Amounts.ForFirstChapter),
     };
     public static IReadOnlyList<Mission> Missions { get { Today(); Count_(); return missions; } }
 
