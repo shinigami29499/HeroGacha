@@ -60,7 +60,7 @@ public static class Look
     {
         const int fps=30,frames=105;using var w=new BinaryWriter(File.Create(file));w.Write(frames);w.Write(fps);Vector3 feet=default,staff=new(-.8f,1.3f,.1f);HolyArt.Near=FollowCam.Near;HolyArt.Up=FollowCam.View*Vector3.up;float share=1,struck=0;
         for(int i=0;i<frames;i++){float t=i/(float)fps,want=1-.25f*Math.Clamp((int)((t-.2f)/.6f),0,4);if(want<share-.001f)struck=1;share=Mathf.MoveTowards(share,want,1.5f/fps);
-            HolyArt.Clear();HolyArt.Barrier(feet,staff,3,t,share>0?9:0,share,struck);Holy(w);HolyArt.Clear();HolyArt.Barrier(feet,staff,9,t,3.4f-t,1,t<1?0:Mathf.Exp(-7*(t-1)));Holy(w);struck*=Mathf.Exp(-7f/fps);}
+            HolyArt.Clear();HolyArt.Barrier(feet,staff,3,t,share>0?9:0,share,struck,false,HolyArt.Iced);Holy(w);HolyArt.Clear();HolyArt.Barrier(feet,staff,9,t,3.4f-t,1,t<1?0:Mathf.Exp(-7*(t-1)),false,HolyArt.Steeled);Holy(w);struck*=Mathf.Exp(-7f/fps);}
         if(bad>0)Console.WriteLine($"WRONG: {bad} values are no numbers");
     }
     // Hit marks on six bodies: a light and a stopping blow without stacks, a strong one, a heavy and a light one of an enemy, a holy one. Left as on main, right as now.

@@ -165,12 +165,13 @@ Shader "Game/Holy"
                 c = lerp(c, half3(1.16, .92, .50), smoothstep(.44, .74, h)); return lerp(c, half3(1.24, 1.17, 1.00), smoothstep(.70, 1.0, h));
             }
             float Star(float2 p, float r) { p = abs(p); return (sqrt(p.x + .0004) + sqrt(p.y + .0004) - sqrt(r)) * sqrt(r) * .75; }
-            half4 Painted(half3 c, float a) { c = half3(c.b * .85, c.r * .95 + c.g * .1, c.g * .55); return Shine(lerp(c, 1, _Impact) * a, a); }
+            // The colour of who gave it, in the hundreds of the own number: 0 light as drawn, 1 ice, 2 steel.
+            half4 Painted(half3 c, float a, float own) { float t = floor(own / 100 + .001); if (t > 1.5) { float g = dot(c, half3(.30, .55, .15)); c = g * g * half3(.86, .93, 1.12) + .02; } else if (t > .5) c = c.bgr; return Shine(lerp(c, 1, _Impact) * a, a); }
             half4 OldSign(V i)
             {
                 float d = Star(i.a.xy, .92), e = fwidth(d) * .8 + .001; float2 p = i.a.xy; float facet = (p.x * p.y > 0 ? .5 : -.5) * (abs(p.x) > abs(p.y) ? 1 : -1), core = exp(-dot(p, p) * 14);
                 half3 c = Gilt(saturate(.62 + .16 * facet + .5 * core - smoothstep(-.10, 0, d) * .22 + .2 * i.b.y)); float glow = exp(-max(d, 0) * 26) * smoothstep(1, .45, length(p)) * .30, a = smoothstep(e, -e, d);
-                c = lerp(c, InkHoly, Drawn(-d, i.high, 0) * .85); return Painted(lerp(Gilt(.44), c, a), max(a * .96, glow) * i.b.z * (1 - i.b.x));
+                c = lerp(c, InkHoly, Drawn(-d, i.high, 0) * .85); return Painted(lerp(Gilt(.44), c, a), max(a * .96, glow) * i.b.z * (1 - i.b.x), i.what.y);
             }
             half4 OldSixths(V i)
             {
@@ -181,7 +182,7 @@ Shader "Game/Holy"
                 half3 c = lerp(half3(.72, .31, .020), half3(1.02, .56, .055), smoothstep(.40, .47, light)); c = lerp(c, half3(1.55, 1.46, 1.20), max(smoothstep(e, -e, star), hit * .42));
                 c = lerp(c, half3(.17, .050, .008), smoothstep(rim * 2 + e, 0, f) * .45);
                 float body = smoothstep(-e, e, f), line_ = smoothstep(.012 + e, .012, abs(off)) * step(kept, .999) * .45, glow = exp(-max(-f, 0) * 32) * smoothstep(.34, .20, abs(off)) * (.42 + .3 * hit) * step(.001, kept);
-                return Painted(lerp(lerp(half3(.26, .10, .012), half3(1.10, .62, .12), hit), c, body), max(body * .97, max(line_, glow)) * i.b.z * (1 - i.b.x));
+                return Painted(lerp(lerp(half3(.26, .10, .012), half3(1.10, .62, .12), hit), c, body), max(body * .97, max(line_, glow)) * i.b.z * (1 - i.b.x), i.what.y);
             }
             half4 OldStream(V i)
             {
@@ -189,7 +190,7 @@ Shader "Game/Holy"
                 float r = length(float2(y * (1 - .30 * sway), max(0, 1.5 - back))), f = 1 - r, flow = Noise(float2(y * 2.6 + s, back * .16 + t * 1.6)) * .6 + Noise(float2(y * 6.0 - s, back * .30 + t * 2.4)) * .4;
                 float body = smoothstep(-.03, .16, f), wave = bend * .5 + (flow - .5) * .45, belly = smoothstep(-.03, .05, y + wave);
                 half3 c = Gilt(lerp(.40 + .15 * flow, .74 + .24 * flow, belly) - .10 * smoothstep(.22, 0, f)); 
-                float glow = exp(-max(r - 1, 0) * 13.0) * smoothstep(1.5, 1.05, r) * .30; return Painted(lerp(Gilt(.41), c, body), max(body, glow) * i.b.z);
+                float glow = exp(-max(r - 1, 0) * 13.0) * smoothstep(1.5, 1.05, r) * .30; return Painted(lerp(Gilt(.41), c, body), max(body, glow) * i.b.z, i.what.y);
             }
 
             half4 frag(V i) : SV_Target
