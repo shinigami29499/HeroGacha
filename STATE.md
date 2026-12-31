@@ -6,16 +6,11 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 - `origin/main` `aa8c342c`: mini boss chapters no harder than their neighbours, four interface faults mended. Not tried: a phone, the Windows self-update, the changes by eye.
 
-## Improvement round (owner, 31 December: "U on a self improvement plan. Improve the app, tks")
+## 1.44 and 1.45 are out (31 December, builds 50 and 51)
 
-Order: the owner's open wishes, then what a player notices most. Running: Release (1.44), VFX (effect and sound audit), Fight (balance, chapters, skills against their texts), Interface (screen faults).
-
-## For 1.44 (nothing of this seen in Unity)
-
-- `claude/lin-braid-2` `5fb1121f`: Lin's braid (owner: "swing too much need better physic").
-- `claude/tansy-idle` `a437f71b` and `claude/reinhart-guard` `18910dd9`.
-- `claude/vfx-lead-2026-12-31b` `1d7433bf`: Tansy's nature effects and sounds (owner, 31 December). Films: `D:/AnimeArt/HeroGacha/work/vfx/tansy-film/film.sh`.
-- `claude/fight-lead-20261231` `b9ceab66`: Isveig and Suyin stronger (simulator; both still about 12 points under).
+- 1.44: Lin's braid, Tansy's idle and nature effects, Reinhart's guard, new skill pictures and faces. 1.45: all fire made by Unity, barriers in the giver's colour, sounds for Reinhart and Suyin, 16 chapters retuned, gift and missions pay tickets and gems, screen and text fixes.
+- Not tried: a phone, the Windows self-update, the new sounds by ear. The mended gift check was not run again in Unity.
+- The improvement round's leads are done. Next: the owner plays it. Left over: the rest of the effect audit (`Design/EFFECTS.md`), Isveig and Suyin about 12 points under Lin (needs a new defensive skill), four faults at 1200x1080 (`Teams/interface.md`), recruit results give only coins and books (the owner's to decide).
 
 ## Open
 
