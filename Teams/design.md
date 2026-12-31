@@ -1,5 +1,7 @@
 # Design team (lead note)
 
+**Skill art moves to one Flow project (owner, 31 December 2026); nothing is painted on the PC any more:** `Design/cards/SKILL-ART.md`, with the twelve pictures waiting for Tansy, Reinhart and Suyin. Held up: Orca's browser times out on opening a tab. After the icons: face moods for Tansy, Reinhart, Suyin and Lielle, in the same project.
+
 **Cards judged against the owner's Lin and Lielle (30 December 2026).** Celestia, Nashira and Evamor hold up (Evamor's white sister is very pale, by design). Isveig and Severine fall short: stiff, straight poses and less life; Isveig is also plainer. A local repaint beside Lielle was tried (`Design/cards/waiting/lift-isveig.jpg`, `lift-severine.jpg`, first picture is the current card): **not taken over**, it keeps the stiff pose and changes design (Isveig loses her tail, horn and eye colour change; Severine turns grey and flat). Nothing in the game changed for them. A real lift needs a new pose: Google Flow from the current card, or a card drawn by the owner.
 
 **Lielle's new card is in (30 December 2026)**, cut like Lin's (`make_card.py` beside the owner's files), on a plain blue ground. Her painted skill squares stay. The two owner cards are now the bar. Not seen in Unity. **Next:** grade Lielle's model against `card.webp` and `sheet.webp` when the Model lead reports.
