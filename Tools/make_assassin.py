@@ -26,7 +26,7 @@ borrow("TRUNK = [", "# ---------------------------------------------------------
 # ---------------------------------------------------------------- the long robe: one shape for its panels
 SKTOP, SKLOW = 1.050, .250
 # an open coat, as the sheet shows it open over her right leg: chains only where cloth is, so that Cloth.cs takes it for a coat (a closed ring balled up into a lump when she ran)
-SKC, SKR = 30, 7                                         # thirty strips of six pieces (owner: "add more bone so it sly naturally"); Cloth.cs knows her robe by the thirty
+SKC, SKR = 30, 6                                         # thirty strips of five pieces (owner: "add more bone so it sly naturally"); Cloth.cs knows her robe by the thirty
 SKA0, SKA1 = -.16, 4.75                                  # the angles of the first and the last chain: the outer cuts of the panels
 def sash_z(a): return 1.045 + .012 * math.sin(a)
 def skirt(a, z, off=0):
