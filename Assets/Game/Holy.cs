@@ -12,7 +12,7 @@ public class Holy : MonoBehaviour
 
     class Act
     {
-        public readonly int lamp = Glows.New(1); public Kind kind; public Fighter who, by; public Transform mark; public bool tied; public Vector3 from, at, way, goal; public float own, t, life, struck, blessing; public int line, shed; public System.Action<Fighter> then;
+        public readonly int lamp = Glows.New(1); public Kind kind; public Fighter who, by; public Transform mark; public bool tied; public Vector3 from, at, way, goal; public float own, t, life, struck, blessing; public int line, shed; public System.Action<Fighter> then; public bool herbs;
     }
 
     static Holy one; readonly List<Act> acts = new(); readonly Stack<Act> spare = new(); static float seed;
@@ -35,7 +35,7 @@ public class Holy : MonoBehaviour
     static Act Start_(Kind kind, Fighter who, float life)
     {
         var h = Ready(); var a = h.spare.Count > 0 ? h.spare.Pop() : new Act(); a.kind = kind; a.who = who; a.by = null; a.tied = who; a.mark = null; a.at = who ? who.Drawn : Vector3.zero; a.from = a.way = Vector3.zero;
-        a.own = seed = (seed + 7.31f) % 60; a.t = a.struck = a.blessing = 0; a.life = life; a.line = a.shed = 0; a.then = null; h.acts.Add(a); return a;
+        a.own = seed = (seed + 7.31f) % 60; a.t = a.struck = a.blessing = 0; a.life = life; a.line = a.shed = 0; a.then = null; a.herbs = true; h.acts.Add(a); return a;
     }
 
     // ---------------------------------------------------------------- the calls
@@ -78,11 +78,11 @@ public class Holy : MonoBehaviour
 
     /// <summary>Only for checks: so much of every barrier is left, 0..1; below 0 usual.</summary>
     public static float Left = -1;
-    /// <summary>A barrier of light around a body, for so many seconds. vow: the one of Unbroken Vow, always whole; else the one of Return to Light, which loses a part of its halo with every sixth that is used up and goes when it is gone.</summary>
-    public static void Barrier(Fighter who, float seconds, bool vow)
+    /// <summary>A barrier of light around a body, for so many seconds. herbs: a barrier that Tansy gave, of leaves; every other hero keeps the ring of before. vow: the one of Unbroken Vow, always whole; else the one of Return to Light, which loses a part of its halo with every sixth that is used up and goes when it is gone.</summary>
+    public static void Barrier(Fighter who, float seconds, bool vow, bool herbs = false)
     {
-        int line = vow ? 1 : 0; foreach (var x in Ready().acts) if (x.kind == Kind.Barrier && x.who == who && x.line == line) { x.life = x.t + seconds + HolyArt.BarrierFall; return; }
-        var a = Start_(Kind.Barrier, who, seconds + HolyArt.BarrierFall); a.line = line; a.struck = 1; a.shed = HolyArt.Sixths;
+        int line = vow ? 1 : 0; foreach (var x in Ready().acts) if (x.kind == Kind.Barrier && x.who == who && x.line == line) { x.life = x.t + seconds + HolyArt.BarrierFall; x.herbs = herbs; return; }
+        var a = Start_(Kind.Barrier, who, seconds + HolyArt.BarrierFall); a.line = line; a.herbs = herbs; a.struck = 1; a.shed = HolyArt.Sixths;
     }
     /// <summary>Something bad is taken off: motes and small petals rise from the body.</summary>
     public static void Cleansed(Fighter who) { Start_(Kind.Cleanse, who, HolyArt.CleanseTime); HolyArt.Scatter(who.Drawn + Vector3.up * .25f, Vector3.up * 1.5f, 0, 3, 8, .35f, .34f, .9f); }
@@ -142,7 +142,7 @@ public class Holy : MonoBehaviour
     static void Lamp(Act a)
     {
         var (reach, power) = a.kind switch { Kind.Bolt => (.9f, .5f), Kind.Hit => (1.2f, .6f), Kind.Heal => (1.6f, .8f), Kind.Call => (1.8f, .6f), Kind.Sanctuary => (1.9f, .55f), Kind.Vow => (2.2f, .9f), Kind.Return => (2.2f, 1), Kind.Pulse => (1.8f, .5f), Kind.Blink => (1.1f, .4f), Kind.Glint => (.8f, .4f), Kind.Barrier => (1, .25f), Kind.Blessed => (1, .22f), _ => (0, 0f) };
-        if (power > 0) Glows.Put(a.lamp, a.at + Vector3.up * .6f, reach, new Color(.55f, .85f, .35f), power * .6f * Mathf.SmoothStep(0, 1, a.t / .18f) * Mathf.SmoothStep(0, 1, (a.life - a.t) / .35f));
+        if (power <= 0) return; bool gold = a.kind == Kind.Barrier && !a.herbs; Glows.Put(a.lamp, a.at + Vector3.up * .6f, reach, gold ? new Color(1, .93f, .78f) : new Color(.55f, .85f, .35f), power * (gold ? 1 : .6f) * Mathf.SmoothStep(0, 1, a.t / .18f) * Mathf.SmoothStep(0, 1, (a.life - a.t) / .35f));
     }
 
     /// <summary>True once, when the effect passes this moment.</summary>
@@ -195,8 +195,8 @@ public class Holy : MonoBehaviour
             case Kind.Glint: if (a.mark) a.at = a.mark.position; HolyArt.Glint(a.at, a.own, a.t); break;
             case Kind.Barrier:
                 float share = Left >= 0 ? Left : a.line == 1 ? 1 : a.who is Hero h ? h.LightShare : 0; if (share <= 0) a.life = Mathf.Min(a.life, a.t + HolyArt.BarrierFall); else { if (share < a.struck - .001f) a.blessing = 1; a.struck = Mathf.MoveTowards(a.struck, share, dt * 1.5f); }
-                while (a.shed > 0 && a.struck * HolyArt.Sixths <= a.shed - 1 + .001f && share < 1) { a.shed--; HolyArt.Scatter(HolyArt.Sixth(a.at, a.shed), up * .3f, 0, 0, 4, .7f, .05f, .6f); }          // a part is gone: it leaves as motes
-                HolyArt.Barrier(a.at, Staff(a.who, a.at), a.own, a.t, a.life - a.t, a.struck, a.blessing); a.blessing *= Mathf.Exp(-7 * dt); break;
+                while (a.shed > 0 && a.struck * HolyArt.Sixths <= a.shed - 1 + .001f && share < 1) { a.shed--; if (a.herbs) HolyArt.Scatter(HolyArt.Sixth(a.at, a.shed), up * .3f, 0, 0, 4, .7f, .05f, .6f); else HolyArt.Motes(HolyArt.Sixth(a.at, a.shed), up * .3f, 4, .7f, .05f, .6f); }          // a part is gone: it leaves as motes
+                HolyArt.Barrier(a.at, Staff(a.who, a.at), a.own, a.t, a.life - a.t, a.struck, a.blessing, a.herbs); a.blessing *= Mathf.Exp(-7 * dt); break;
         }
     }
 }

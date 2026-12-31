@@ -158,11 +158,45 @@ Shader "Game/Holy"
                 return Paint(c, smoothstep(e, -e, all) * i.b.z);
             }
 
+            // The barrier of the other heroes, its band of light and its motes: as they were before Tansy got leaves (31 December 2026).
+            half3 Gilt(float h)
+            {
+                half3 c = lerp(half3(.23, .11, .34), half3(.66, .30, .48), smoothstep(-.05, .28, h)); c = lerp(c, half3(1.02, .60, .20), smoothstep(.20, .48, h));
+                c = lerp(c, half3(1.16, .92, .50), smoothstep(.44, .74, h)); return lerp(c, half3(1.24, 1.17, 1.00), smoothstep(.70, 1.0, h));
+            }
+            float Star(float2 p, float r) { p = abs(p); return (sqrt(p.x + .0004) + sqrt(p.y + .0004) - sqrt(r)) * sqrt(r) * .75; }
+            half4 Painted(half3 c, float a) { c = half3(c.b * .85, c.r * .95 + c.g * .1, c.g * .55); return Shine(lerp(c, 1, _Impact) * a, a); }
+            half4 OldSign(V i)
+            {
+                float d = Star(i.a.xy, .92), e = fwidth(d) * .8 + .001; float2 p = i.a.xy; float facet = (p.x * p.y > 0 ? .5 : -.5) * (abs(p.x) > abs(p.y) ? 1 : -1), core = exp(-dot(p, p) * 14);
+                half3 c = Gilt(saturate(.62 + .16 * facet + .5 * core - smoothstep(-.10, 0, d) * .22 + .2 * i.b.y)); float glow = exp(-max(d, 0) * 26) * smoothstep(1, .45, length(p)) * .30, a = smoothstep(e, -e, d);
+                c = lerp(c, InkHoly, Drawn(-d, i.high, 0) * .85); return Painted(lerp(Gilt(.44), c, a), max(a * .96, glow) * i.b.z * (1 - i.b.x));
+            }
+            half4 OldSixths(V i)
+            {
+                float2 p = i.a.xy * 1.35; float r = length(p), off = r - 1; if (abs(off) > .34) return half4(0, 0, 0, 0);
+                const float W = 6.2832 / 6; float a = atan2(p.x, p.y); a += a < 0 ? 6.2832 : 0; float k = min(floor(a / W), 5), z = a - (k + .5) * W, kept = saturate(i.b.w * 6 - k), mid = 1 - z * z * 4 / (W * W);
+                float along = min(W * .5 - .085 - abs(z), (kept * W - z - W * .5) + step(1, kept)), f = min(along, .105 + .050 * mid - abs(off)), px = fwidth(off), e = px * .7 + .001, rim = max(.026, px * 1.3);
+                float light = saturate(.5 + off * 3.2 + p.y * .28), star = Star(float2(z, off), .150), hit = i.b.y;
+                half3 c = lerp(half3(.72, .31, .020), half3(1.02, .56, .055), smoothstep(.40, .47, light)); c = lerp(c, half3(1.55, 1.46, 1.20), max(smoothstep(e, -e, star), hit * .42));
+                c = lerp(c, half3(.17, .050, .008), smoothstep(rim * 2 + e, 0, f) * .45);
+                float body = smoothstep(-e, e, f), line_ = smoothstep(.012 + e, .012, abs(off)) * step(kept, .999) * .45, glow = exp(-max(-f, 0) * 32) * smoothstep(.34, .20, abs(off)) * (.42 + .3 * hit) * step(.001, kept);
+                return Painted(lerp(lerp(half3(.26, .10, .012), half3(1.10, .62, .12), hit), c, body), max(body * .97, max(line_, glow)) * i.b.z * (1 - i.b.x));
+            }
+            half4 OldStream(V i)
+            {
+                float back = i.a.x, y = i.a.y * 1.5, t = _Time.y, s = i.what.y, sway = Noise(float2(back * .34 + t * 1.5, s + (y < 0 ? 0 : 17))) - .5, bend = Noise(float2(back * .26 + t * 1.3, s + 31)) - .5;
+                float r = length(float2(y * (1 - .30 * sway), max(0, 1.5 - back))), f = 1 - r, flow = Noise(float2(y * 2.6 + s, back * .16 + t * 1.6)) * .6 + Noise(float2(y * 6.0 - s, back * .30 + t * 2.4)) * .4;
+                float body = smoothstep(-.03, .16, f), wave = bend * .5 + (flow - .5) * .45, belly = smoothstep(-.03, .05, y + wave);
+                half3 c = Gilt(lerp(.40 + .15 * flow, .74 + .24 * flow, belly) - .10 * smoothstep(.22, 0, f)); 
+                float glow = exp(-max(r - 1, 0) * 13.0) * smoothstep(1.5, 1.05, r) * .30; return Painted(lerp(Gilt(.41), c, body), max(body, glow) * i.b.z);
+            }
+
             half4 frag(V i) : SV_Target
             {
                 float k = i.what.x; 
                 if (k < .5) return Ribbon(i); if (k < 1.5) return Petal(i); if (k < 2.5) return Circle(i); if (k < 3.5) return Wave(i); if (k < 4.5) return Sign(i);
-                if (k < 5.5) return Halo(i); if (k < 6.5) return Haze(i); if (k < 7.5) return Beam(i); if (k < 8.5) return Feather(i); if (k < 9.5) return Aura(i); if (k < 10.5) return Stream(i); if (k < 11.5) return Spark(i); if (k < 12.5) return Sixths(i); return Flask(i);
+                if (k < 5.5) return Halo(i); if (k < 6.5) return Haze(i); if (k < 7.5) return Beam(i); if (k < 8.5) return Feather(i); if (k < 9.5) return Aura(i); if (k < 10.5) return Stream(i); if (k < 11.5) return Spark(i); if (k < 12.5) return Sixths(i); if (k < 13.5) return Flask(i); if (k < 14.5) return OldSixths(i); if (k < 15.5) return OldStream(i); return OldSign(i);
             }
             ENDHLSL
         }
