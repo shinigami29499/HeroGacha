@@ -89,6 +89,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Seven heroes and more monsters** (owner, 1 January 2027; words and reading: `Teams/confirmed/team-and-monsters.md`): a team of up to 7 (was 5), no limit on monsters entering, small monsters come in packs of 3, smaller and weaker. **Running:** Fight lead 153 (rules, `local_b4c9305b-fe9d-4a26-9e83-bb9dadb0c108`) and Interface lead 152 (7-hero screens, `local_98905836-302c-4cc3-838f-9dcc58fa1931`), branches from `claude/words-152-d098de`.
 
+**Something still stiff** (owner, 1 January 2027: "this part still stif", with a small crop, `D:/AnimeArt/HeroGacha/work/owner-feedback-2027-01-01/stiff.png`; hero not named, coordinator's guess is Lielle's silver-grey skirt tail or chain in 1.50): Model lead 152 finds it and fixes it; add it to the redo log in `Design/MODEL_RULES.md`.
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):
