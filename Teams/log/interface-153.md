@@ -7,3 +7,12 @@ Owner, with a picture of the home menu (`D:/AnimeArt/HeroGacha/work/owner-feedba
 - White strip at the right edge of the owner's picture: outside the game window (its rounded corner ends left of it). Not a fault of ours.
 - Holds `claude/release-151-9788ce` up to `df9099c8`. Compiles outside Unity.
 - [ ] After `Teams/release.md` on `origin/main` says 1.51 is out: merge `origin/main`, before and after pictures at 2000x923 and 1920x1080, `pages` and the home check.
+
+## 1 January, later: the owner's five new points (from the coordinator)
+
+- Small heads: `Head()` now cuts from the fight sheet. The face cards of Tansy, Suyin and others are cut-outs with a small head, which sat small in the grey square.
+- Heroes page: full width, tall cards, filter column, sorting and team button at the top. Filtering keeps the same cards.
+- Team page (new page "team"): tap to put in or take out, sisters as two, built on Fight 154's `Progress.Join/Leave/Fits/Taken` and `Formation.Stand` (their commit 3b692223 is merged here; `FormationOld.cs` deleted).
+- Hero page: the layout of the owner's third picture, with the card art (the battle model is small and chibi and looks worse at this size).
+- For the UI writer: `team.hint`, `team.call`, `team.choose`, `team.full`, `team.wrong.*`, `team.gives.*`, `team.now`, `team.later`, `team.moved` are no longer used; the filter's "all" has a sign and no word; `help.txt` still speaks of changing columns.
+- Checked: compiles, the scale guard passes. Not yet seen in Unity: waits for 1.51.

@@ -15,7 +15,7 @@ public static class BookCheck
     public static IEnumerator Run(StringWriter log, Func<string, string> touch, Func<string, IEnumerator> shot, Func<Texture2D, float> mean)
     {
         yield return Soft(log, mean, touch); yield return Notice(log, touch, shot); yield return Patch(log, mean, touch, shot);
-        log.WriteLine($"gallery, {touch("heroes")}"); yield return null; yield return null; var who = Hud.Heroes; var hung = Hud.Larges("heroes"); log.WriteLine($"gallery: {who.Count} heroes, large pictures {hung.drawn} of {hung.all} {Say(hung.all == hung.drawn && (who.Count > 8 || hung.all == who.Count))}"); yield return shot("gallery");
+        log.WriteLine($"gallery, {touch("heroes")}"); yield return null; yield return null; var who = Hud.Heroes; var hung = Hud.Larges("heroes"); log.WriteLine($"gallery: {who.Count} heroes, large pictures {hung.drawn} of {hung.all} {Say(hung.all == hung.drawn && hung.all == who.Count)}"); yield return shot("gallery");
         // Each hero out of the gallery, then along the small portraits, and once around by pushing the card.
         foreach (var job in who) { string s = touch("hero" + job); yield return null; yield return null; var p = Hud.Larges(); bool good = Hud.Page == "hero" && Hud.Shown == job && p.all == p.drawn; yield return shot("hero-" + job); string t = touch("back"); yield return null; log.WriteLine($"gallery, {s}, pictures {p.drawn} of {p.all}, {t} to {Hud.Page} {Say(good && Hud.Page == "heroes")}"); }
         touch("hero" + who[0]); yield return null; string round = ""; bool right = true; for (int i = 1; i < who.Count; i++) { round += " " + touch("to" + who[i]); yield return null; round += " " + Hud.Shown; right &= Hud.Shown == who[i]; } log.WriteLine($"next hero:{round} {Say(right)}");
@@ -219,19 +219,20 @@ public static class BookCheck
         // Raising, from the page of a hero.
         Hud.Turn(Job.Warrior); yield return Calm(); Large("hero", "raise"); yield return shot("hero-raise"); s = touch("raise"); yield return Calm(); Large("raise", "raisebackarea", "raisehome", "raisedo"); yield return shot("raise");
         int level = Progress.Level(Job.Warrior), price = Progress.RaiseCost(Job.Warrior).coins; coins = Progress.Coins; s = touch("raisedo"); yield return Calm(); log.WriteLine($"screens, {s}: level {level} to {Progress.Level(Job.Warrior)}, coins {coins} to {Progress.Coins} {Say(Progress.Level(Job.Warrior) == level + 1 && Progress.Coins == coins - price)}");
-        // The team: who is in it and where they stand, by tapping and by dragging, on the field with the models.
-        var before = Progress.Team; var stood = Formation.Saved(); Progress.Team = new Job?[] { Job.Warrior, Job.Knight, Job.Frost, Job.Assassin, Job.Healer }; Formation.Restore(new int[5]); int Column(int i) => Progress.Team[i] is { } j ? Formation.Of(i, j) : 0; string Now() => string.Join(" ", System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, 5), i => $"{Progress.Team[i]}:{Column(i)}"));
-        Hud.Open("heroes"); yield return Calm(); Large("heroes", "backarea", "card0", "card1", "card2", "card3", "card4", "column1", "column2", "column3", "heroWarrior", "classWarrior"); log.WriteLine($"team: {Now()} {Say(Now() == "Warrior:1 Knight:1 Frost:1 Assassin:2 Healer:3")}"); yield return shot("team");
-        IEnumerator Drag(string what, Vector2 to, string then, bool letGo = true)
-        {
-            var from = Hud.Where(what); var e = new PointerEventData(EventSystem.current) { position = from, pressPosition = from, pointerId = 1 }; var hits = new List<RaycastResult>(); EventSystem.current.RaycastAll(e, hits); var on = hits.Count > 0 ? ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, e, ExecuteEvents.pointerDownHandler) : null; if (!on) { log.WriteLine($"team, {what}: nothing to hold WRONG"); yield break; }
-            e.position = Vector2.Lerp(from, to, .1f); ExecuteEvents.Execute(on, e, ExecuteEvents.beginDragHandler); for (int i = 2; i <= 10; i++) { e.position = Vector2.Lerp(from, to, i / 10f); ExecuteEvents.Execute(on, e, ExecuteEvents.dragHandler); yield return null; }
-            if (!letGo) { yield return null; yield return null; yield return shot("team-drag"); } if (on) { ExecuteEvents.Execute(on, e, ExecuteEvents.pointerUpHandler); ExecuteEvents.Execute(on, e, ExecuteEvents.endDragHandler); } yield return Calm(); log.WriteLine($"team, {what} dragged: {Now()} {Say(Now() == then)}");
-        }
-        yield return Drag("card3", Hud.Where("card1"), "Warrior:1 Knight:2 Frost:1 Assassin:1 Healer:3", false);          // the middle of the full column is a hero: the two change places
-        yield return Drag("card4", Hud.Where("card0"), "Warrior:1 Knight:2 Frost:1 Assassin:1 Healer:3"); yield return shot("team-refused");          // a healer never stands in front
-        yield return Drag("card1", new Vector2(Screen.width * .5f, 4), "Warrior:1 :0 Frost:1 Assassin:1 Healer:3"); s = touch("column2"); yield return null; s += ", " + touch("heroKnight"); yield return Calm(); log.WriteLine($"team, {s} into the empty place: {Now()} {Say(Progress.Team[1] == Job.Knight && Hud.Page == "heroes")}"); yield return shot("team-changed");
-        Hud.Open("home"); yield return Calm(); log.WriteLine($"team, the field is gone with its page {Say(!GameObject.Find("Team field"))}"); Progress.Team = before; Formation.Restore(stood);
+        // The list of heroes and its filter, then the team page: who is in the team is chosen by tapping, where they stand is not chosen.
+        var before = Progress.Team; Progress.Team = new Job?[] { Job.Warrior, Job.Knight, Job.Frost, Job.Assassin, Job.Healer };
+        string Now() => string.Join(" ", System.Linq.Enumerable.Select(Progress.Team, j => j?.ToString() ?? "-"));
+        Hud.Open("heroes"); yield return Calm(); Large("heroes", "backarea", "classall", "classWarrior", "classHealer", "herosort", "teamway", "heroWarrior"); yield return shot("heroes");
+        s = touch("classHealer"); yield return Calm(); var only = Hud.Larges("heroes"); log.WriteLine($"heroes, {s}: only the healers {Say(Hud.Seen("heroHealer") && !Hud.Seen("heroWarrior") && only.drawn == only.all)}"); yield return shot("heroes-filtered"); touch("classall"); yield return Calm();
+        s = touch("teamway"); yield return Calm(); Large("team", "teambackarea", "cardWarrior", "cardHealer", "pickWarrior", "pickSupporter", "teamset0"); log.WriteLine($"team, {s}: {Now()}, {Progress.Taken} places taken {Say(Progress.Taken == 5)}"); yield return shot("team");
+        IEnumerator Picked(string what, string then, int taken) { string x = touch(what); yield return Calm(); log.WriteLine($"team, {x}: {Now()}, {Progress.Taken} places taken {Say(Now() == then && Progress.Taken == taken)}"); }
+        yield return Picked("cardKnight", "Warrior - Frost Assassin Healer - -", 4);
+        yield return Picked("pickKnight", "Warrior Knight Frost Assassin Healer - -", 5);
+        yield return Picked("pickSupporter", "Warrior Knight Frost Assassin Healer Supporter -", 7); yield return shot("team-sisters");          // the two sisters take two places
+        yield return Picked("pickGuard", "Warrior Knight Frost Assassin Healer Supporter -", 7);                                              // no room for another one
+        yield return Picked("cardSupportermor", "Warrior Knight Frost Assassin Healer - -", 5);
+        s = touch("teambackarea"); yield return Calm(); log.WriteLine($"team, {s}: page {Hud.Page} {Say(Hud.Page == "heroes")}");
+        Hud.Open("home"); yield return Calm(); log.WriteLine($"team, the field is gone with its page {Say(!GameObject.Find("Team field"))}"); Progress.Team = before;
         // A story fight, lost and then won, by a new player: the hints and the second chapter depend on that. Never on the save of the game itself.
         if (Progress.Folder == null) { log.WriteLine("screens, the story fight: no save of its own WRONG"); yield break; } Progress.Apart(Progress.Folder);
         Hud.Open("home"); yield return Calm(); yield return new WaitForSecondsRealtime(1); var note = Hud.TipState; log.WriteLine($"hint, home: \"{note.words}\", on the glass {Say(note.words != "" && note.inside)}"); yield return shot("hint-home");

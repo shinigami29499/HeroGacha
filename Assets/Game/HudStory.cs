@@ -28,13 +28,14 @@ public partial class Hud
         return read;
     }
 
-    /// <summary>"Skills" and "Story", above the right side of the page.</summary>
+    /// <summary>"Skills" and "Story", the list of what the page can show, under each other beside the faces; the chosen one on a dark pill.</summary>
     void StoryTabs(RectTransform all, float x, float y, float w)
     {
         for (int i = 0; i < 2; i++)
         {
-            bool story = i == 1, on = inStory == story; var r = At(all, x + i * (w + 10), y, w, Finger); places["herotab" + i] = r; places["herotabarea" + i] = r;
-            string word = story ? "Story" : "Skills"; Word(At(r, 0, 34, w, 70), word, TextHead, on ? White : Dim, TextAnchor.MiddleLeft, true); if (on) Flat(At(r, 0, 112, Wide(word, 44), 7), Fire).Capsule(3.5f);
+            bool story = i == 1, on = inStory == story; var r = At(all, x, y + i * Finger, w, Finger); places["herotab" + i] = r; places["herotabarea" + i] = r;
+            if (on) Flat(At(r, 0, (Finger - MainH) / 2, w, MainH), Ink).Capsule(MainH / 2);
+            Word(At(r, Gap4, 0, w - Gap4, Finger), story ? "Story" : "Skills", TextHead, on ? White : Ink, TextAnchor.MiddleLeft, true, false);
             OnTap(Flat(At(r, 0, 0, w, Finger), Clear), () => { if (inStory == story) return; inStory = story; Open("hero"); });
         }
     }

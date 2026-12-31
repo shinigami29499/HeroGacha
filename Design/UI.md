@@ -31,6 +31,15 @@ Words that must stand in a width use `Into(words, role, width)`: the role's size
 
 What is not in the scale: where things stand on a page, and the sizes of pictures and cards, which are laid out page by page ("Every size by its worth").
 
+## The heroes, the team, one hero (owner, 1 January 2027): counts before what is older about these three pages
+
+The owner gave pictures of another game for the layout only. Art, icons, colours and words are ours, no chevrons, no card art is repainted. Pictures: `D:/AnimeArt/HeroGacha/work/owner-feedback-2027-01-01/`.
+
+- **Heroes** (`Gallery`): all heroes as tall cards in a grid, standing still. On a card: the class tile at the upper left, the level large at the lower left, the name at the lower right, on a band of the hero's colour; a star for who is in the team. A column of filters at the left, all heroes first (the people sign, as there is no written word for it). Sorting and the team with its count at the upper right.
+- **Team** (`TeamPage`): the field at the left with the team as it will stand, the faces of all heroes at the right. A tap on a face puts the hero in or takes them out, a tap on a figure takes them out. Nothing is dragged and no place is chosen (`Formation.Stand`). Where heroes are picked as faces, they stay faces.
+- **A small head** is always cut from the fight sheet (`Head`), so that every head fills its square alike.
+- **One hero** (`Book`): Back and title, the faces of the heroes in a rail, beside it the list "Skills" and "Story" with the chosen one on a dark pill, the whole card in the middle on light paper with the three expressions at its foot, one dark panel at the right with name, class, level, numbers as a plain table, skills and "Level up". This replaces "48 % of the glass, cut at the foot" for this page.
+
 ## Shapes and motion (29 December 2026; counts before everything older in this file)
 
 The owner: "Not all stuff need to be sharp border box check all uu" and "Make the ui more alive. Onlick, bg motion stuff...". This replaces the straight cut corners of 27 December.
