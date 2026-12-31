@@ -69,7 +69,7 @@ def face(im, hero):
 
 def keep(im, path):
     im.save(ROOT / path, optimize=True)
-    meta = ROOT / (path + ".meta"); meta.write_bytes(meta.read_bytes().replace(b"alphaIsTransparency: 0", b"alphaIsTransparency: 1"))
+    meta = ROOT / (path + ".meta"); meta.write_bytes(meta.read_bytes().replace(b"alphaIsTransparency: 0", b"alphaIsTransparency: 1").replace(b"alphaUsage: 0", b"alphaUsage: 1"))
 
 
 for hero in HEROES:
