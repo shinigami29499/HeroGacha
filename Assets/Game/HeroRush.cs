@@ -41,7 +41,7 @@ public partial class Hero
     bool Rush_(Strike s, Fighter foe)
     {
         if (!foe || s.stay || s.art != Art.None || Kit.Far || Healer || s.step <= RushFrom) return false;
-        if (s.hop > .3f) return false;          // the flying knee is a flight of its own
+        if (s.hop > .3f || Knighted) return false;          // the flying knee is a flight of its own; a knight does not run up to a blow
         Cancel(); rush = 0; rushBlow = s; rushAt = foe; bool quick = s.rest != 0; crouch = quick ? RushCrouch / 2 : RushCrouch; brake = quick ? RushBrake / 2 : RushBrake; rushRun = (quick ? Mathf.Max(CounterRush, crouch + brake + s.step / RushSpeed) : RushTime(s.step)) - crouch - brake; Rushes++; current = null; Play("idle", .05f); Face(Flat(foe.transform.position - transform.position));
         return true;
     }

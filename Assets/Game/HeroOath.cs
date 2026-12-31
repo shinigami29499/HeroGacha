@@ -45,6 +45,33 @@ public partial class Hero
         foreach (var h in Team) if (h != this && h.Alive && h.InCombat && h.Health < h.maxHealth * OathLow) { oathAt = Time.time; Oaths++; Cover_(h, OathShell, OathTime); return; }
     }
 
+    // ---------------------------------------------------------------- the class: every knight (Teams/confirmed/reinhart.md, "Changes asked after 1.47")
+
+    public const float KnightMost = .5f, KnightLow = .2f, KnightRest = 20;          // the passive of the class: most damage it takes off; share of health at which it takes off the most and cleanses; seconds until it cleanses again
+    /// <summary>Severine and Reinhart. Eva with the spear counts as a knight for targets and keeps Steady Shield.</summary>
+    bool Knighted => half == Half.None && job is Job.Knight or Job.Guard;
+    /// <summary>Knights only walk.</summary>
+    protected override bool Walker => Knighted || base.Walker;
+    /// <summary>The part of the damage that comes through: the less health, the less of it, after the defense.</summary>
+    float Hardened_ => Knighted ? 1 - KnightMost * Mathf.Clamp01((1 - Health / maxHealth) / (1 - KnightLow)) : 1;
+    float steeledAt = -99; bool armed = true;
+    /// <summary>For the checks: cleanses of the class passive, counters of Reinhart.</summary>
+    public static int Steeled, Answered;
+    /// <summary>One picture: on falling to low health everything that weighs on a knight is taken off.</summary>
+    void Steels_()
+    {
+        if (!Knighted || !Alive) return; if (Health > maxHealth * KnightLow) { armed = true; return; }
+        if (!armed || Time.time - steeledAt < KnightRest) return; armed = false; steeledAt = Time.time; Steeled++; if (Cleanse()) Holy.Cleansed(this);
+    }
+    /// <summary>Reinhart's answer to a blow he blocked (Severine's is her riposte, HeroBlade.cs).</summary>
+    IEnumerator Answers_(Fighter by)
+    {
+        yield return new WaitForSeconds(RiposteAfter); if (!Alive || Stunned || !by || !by.Alive || by.Safe || Flat(by.transform.position - transform.position).magnitude >= RiposteWide) yield break;
+        Answered++; Acts("counter", .08f, by.transform.position, by); by.Hurt(this, Strong(Riposte_), by.Drawn + Vector3.up * .7f); if (by.Alive) by.Startle(Vector3.zero);
+    }
+    /// <summary>His dash (owner: a shoulder bash instead of the leap): the numbers of the dash into a lock, along the ground. The look is the pose "shoulder" (Model).</summary>
+    static Strike Shoulder_ { get { var s = Vault; s.hop = 0; s.pose = "shoulder"; return s; } }
+
     // ---------------------------------------------------------------- the skill
 
     /// <summary>For the playground: the skill now.</summary>

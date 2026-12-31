@@ -9,7 +9,9 @@ public abstract partial class Ranked : Fighter
     const float Limit = Formation.Front + .9f;          // so far beyond the middle an enemy stands at a knight's own front
 
     public abstract Job Class { get; }
-    protected override float Softly => Kit.Of(Class).role == Role.Support ? 1 : 0;          // support only walks
+    protected override float Softly => Walker ? 1 : 0;
+    /// <summary>Only walks: support, and the knights among the heroes (HeroOath.cs).</summary>
+    protected virtual bool Walker => Kit.Of(Class).role == Role.Support;
     /// <summary>For the checks: it moves in a walk, not in a run.</summary>
     public bool Walks => Softly > .5f;
     /// <summary>Whom this one fights. Never somebody who was taken away while alive (fewer enemies in the playground): null then, because "is" and "?." do not see that.</summary>

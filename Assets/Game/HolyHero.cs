@@ -40,6 +40,7 @@ public partial class Hero
     protected override float Bear(float loss)
     {
         if (unhurt > 0) { struckBy = null; return 0; }
+        loss *= Hardened_;
         if (LightBarrier > 0) { float took = Mathf.Min(veil, loss); veil -= took; loss -= took; if (loss <= 0) { struckBy = null; return 0; } }
         Pass_(loss); if (!Healer || !Alive) return loss;
         float left = Rules.Hold(Health, Health - loss, maxHealth, Time.time, out int line); if (line == 0) return loss;
