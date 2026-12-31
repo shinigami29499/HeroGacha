@@ -5,6 +5,35 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (1 January 2027): heroes place themselves, no position gives anything, the sisters are two heroes and have changed weapons (`claude/fight-154-6d73d8`)
+
+- **Owner:** "remove drag drop. remove stat boos per position. hello picked now auto take best position / twin count as 2 hero. their stats is boosted and display separtedly" (`Teams/confirmed/team-and-monsters.md`).
+- **Positions:** the rule and the calls for the pages are in `Design/COLUMNS.md`. Position bonuses are gone from the fight, the simulator, the saves and the glossary.
+- **The sisters:** two places, each with her own health, mana, signs and card. What I chose where the old rules rested on one bar is in `Teams/confirmed/twins.md`, "Newest: two places".
+- **Weapons:** they follow the owner's new art. Mor, white, fights by hand (scythe), Eva, black, shoots the bow. The first two skills went with the weapon; the ultimates and the true forms stayed with the sister. Details: `Teams/confirmed/twins.md`, `Design/EVAMOR.md`.
+- **Their numbers:** Mor has 165 health and Eva 75, together as much as two heroes of their classes, and both have the full attack of their class (before: 85 by hand, 35 with the bow, attacks at 80 %). The wolf has 150 health (before 120), the angel 180 (before 150), both attack in full. Skills and ultimates are unchanged. With this split Eva falls first about as often as Mor (28 to 37), so both true forms are met.
+- **Win rates** (simulator, AUTO, chapter strengths not changed; one value is give or take 15 to 20):
+
+Being measured (`D:/AnimeArt/HeroGacha/work/fight-154/after.csv`).
+
+- **Drafts for the UI writer** (nothing of it is in the game; **the skill texts and the two voice lines name the wrong sister until they are changed, so this should happen before the release**):
+  - Patch lines: "Heroes now take the best place in the team by themselves." / "Places in the team no longer give stats." / "Evamor's two sisters now count as two heroes: each has more health, hits harder and has her own card in the fight."
+  - Patch line: "Evamor's sisters have changed weapons: Mor now fights up close, and Eva shoots the bow."
+  - `Kit.cs`, Follow My Arrow, last line: "[on:Eva:] break free of every state and dash to it." must name Mor.
+  - `Kit.cs`, Black Veil: "Mor dashes to the enemy with the most others around it and holds it for [n:@veilhold s].\nEva is [safe:invulnerable] while she shoots [n:@veilvolleys] volleys there." The rest stays.
+  - `Kit.cs`, Call Her Down: "Choose a place up to [range:@callfar m] away. Eva marks it with a dark arrow, takes the angel's shape, flies up and comes down there." The rest stays.
+  - `playground.txt`: Black Veil "Mor holds an enemy in place while Eva rains black arrows around it."; Follow My Arrow "Mark an enemy with an arrow, and Mor dashes straight to it."
+  - `voices.txt`, Evamor: the line "veil = I've got this one! Hurry! | I never hurry." is spoken the wrong way round now, because Mor holds the enemy and Eva shoots. It could be "Hold that one for me, Mor! | It is not going anywhere." "What are you aiming at?" could be "What are you pointing at?".
+  - Help, card Twinsoul: "Eva goes for those who fight from afar. Mor shoots assassins first." could be "Mor goes for those who fight from afar. Eva shoots assassins first."
+  - Help, card Round, two lines that are wrong now: "They go back to their columns." could be "They go back to their places."; "Tap Heroes in the pause menu to change their columns." could be "Tap Heroes in the pause menu to change the team."
+  - Help, card Twinsoul: "Two sisters fight as one hero, in one place of the team." could be "Two sisters who are picked together and take two places in the team."; "Eva stands in column 1 or 2, and Mor in column 2 or 3." could be "Mor stands behind the front, and Eva at the back."
+  - Help, three tips about places nobody can choose any more: Warrior "Starts in column 1 or 2." and "Put a warrior in column 1 to meet the enemies first."; Healer "Starts in column 2 or 3." and "Put your healer in column 3, behind the others."; the card with "Put a warrior in column 2 to guard your healer." They could be "Stands in front." with the tip "Take a warrior or a knight along, so that the enemies meet them first.", and "Stands at the back." without a tip.
+  - `screens.txt`: nothing uses `team.hint`, `call`, `choose`, `full`, `wrong`, `gives`, `now`, `later` and `moved` any more (Interface lead 153).
+  - The card "Columns", the four words about columns in the glossary and the line "In column 3 it fills ... faster." under Mana are taken out, because nothing of them is true any more.
+- **For the Story lead:** `chapters.txt` line 667 has "Mor sat a little apart with her bow across her knees". With the new art the bow is Eva's and Mor has a scythe. The story is on hold, so nothing was changed.
+- **For the Model and the Motion lead:** Eva's new body needs a bone named `Bow`, and then the game uses the new bodies the right way round by itself. Mor's scythe needs a bone, a shape and key poses of its own; until then she fights with the two blades of the older white body.
+- **Follow-up, not from this change:** `stacks 4` in the simulator has 6 WRONG lines, the same ones as before it. Not looked into.
+
 ## Now (1 January 2027): teams of seven, packs of three, no limit on monsters (`claude/fight-153-2fa4dd`)
 
 - **Owner:** `Teams/confirmed/team-and-monsters.md`.

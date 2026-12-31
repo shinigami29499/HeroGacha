@@ -10,17 +10,19 @@ One hero to pick, two places in the team, two bodies with their own health (owne
 
 ## The two sisters
 
-| | Eva | Mor |
+Since 1 January 2027 the weapons follow the owner's new art (`Teams/confirmed/twins.md`): the first two skills, class, reach and health belong to the weapon and changed hands; the ultimates and the true forms belong to the sister and stayed. Texts further down that were written before this day may still name the other sister with a weapon.
+
+| | Eva, black | Mor, white |
 |---|---|---|
-| Fights like | assassin: hand to hand, goes for whom an assassin goes for | ranger: 5 m |
-| Weapons | two white swords | a black bow |
-| Health | 165 | 75. The split decides who falls first, so that the player meets both true forms (see "Measured") |
-| Passive 1 | **Dash.** While she dashes nobody sees her, and nothing can hurt or hold her. After every dash: +25 % attack speed and 20 attack stacks for 3 s | **Mark shot.** After every 4 shots the next one marks: 20 defense stacks less for 5 s. Eva at once shakes off every state and dashes to that enemy |
-| Passive 2 | **Parry** (no longer only hers: Severine parries too, owner, 30 December 2026). 20 % chance against a blow by hand. The enemy is stunned for 1.5 s and has 20 defense stacks less for 4 s; she goes round behind it, untouchable, hits a weak point for 24 damage and knocks it down | **Way out.** Every 8 s, when an enemy is on her: she dashes to the safest place within 4 m, unseen and untouchable, then +30 % attack speed for 3 s. While it is ready: 15 attack stacks |
-| Ultimate, 50 s | **Black Veil.** She dashes to the enemy with the most others around it and holds it in place for 3 s. Nothing can hurt or hold Mor while she shoots three volleys there. The first leaves a black smoke on the ground, 2.6 m, 5 s: whoever is in it is 40 % slower and can neither evade nor block. The second and the third hit everybody in it for 16 damage each | **Call Her Down.** Mor's dark arrow marks a place up to 8 m away, 3 m around it. Eva becomes the angel, flies up and comes down there: 30 damage, knocked back, stunned for 1.5 s. Then she is herself again |
+| Fights like | ranger: 5 m | assassin: hand to hand, goes for whom an assassin goes for |
+| Weapon | a black bow | a white scythe; two white blades until her new body is there |
+| Health | 75 | 165. The split decides who falls first, so that the player meets both true forms (see "Measured") |
+| Passive 1 | **Follow My Arrow.** Every hit takes attack stacks from the enemy. After every 4 shots the next one marks: 2 defense stacks less for 5 s. Mor at once shakes off every state and dashes to that enemy | **Unseen Step.** Every hit takes defense stacks from the enemy. While she dashes nobody sees her, and nothing can hurt or hold her |
+| Passive 2 | **Slip Away.** Every 8 s, when an enemy is on her: she dashes to the safest place within 4 m, unseen and untouchable, then +30 % attack speed for 3 s. While it is ready: 2 attack stacks | **Turned Blade.** 20 % chance against a blow by hand. The enemy is stunned for 1.5 s and has 2 defense stacks less for 4 s; she goes round behind it, untouchable, hits a weak point and knocks it down |
+| Ultimate, 50 s | **Black Veil.** Mor dashes to the enemy with the most others around it and holds it in place for 3 s. Nothing can hurt or hold Eva while she shoots three volleys there. The first leaves a black smoke on the ground, 5 s: whoever is in it is 40 % slower and can neither evade nor block. The second and the third hit everybody in it for 16 damage each | **Call Her Down.** She points at a place up to 8 m away and Eva's dark arrow marks it. Eva becomes the angel, flies up and comes down there: 30 damage, knocked back, stunned for 1.5 s. Then she is herself again |
 
 **Both together, always:**
-- Since 1 January 2027 Eva has 165 health and Mor 75, both have the full attack of their class, the wolf has 150 health and the angel 180. Before, as one hero in one place, they had 85 and 35 health and attacked at 80 %.
+- Since 1 January 2027 Mor, by hand, has 165 health and Eva, with the bow, 75; both have the full attack of their class, the wolf has 150 health and the angel 180. Before, as one hero in one place, they had 85 by hand and 35 with the bow and attacked at 80 %.
 - When one is hurt, the other loses 20 % of the same damage as well. That part never brings her down.
 - Both steal 8 % of the damage they deal by hits as life.
 - Of all healing and stolen life one of them gets, the other gets 30 % on top. What was passed on is not passed on again, in both rules.
@@ -74,7 +76,7 @@ Simulator, 29 December 2026, AUTO, usual columns (1, 1, 1, 2, 3), heroes at the 
 
 Read a value of 64 fights as give or take 11, one of 128 as give or take 8. On the same 128 seeds she wins 33 fights that the Lin loses, and loses 23 that the Lin wins. So she is at least as strong as a Lin; whether she is a little stronger is not certain.
 
-**Who falls first** decides which true form the player sees:
+**Who falls first** decides which true form the player sees. In this table Eva is the one who fights by hand, as it was until 1 January 2027:
 
 | Health of Eva and Mor | Eva fell first | Mor fell first |
 |---|---|---|
@@ -83,7 +85,7 @@ Read a value of 64 fights as give or take 11, one of 128 as give or take 8. On t
 | 95 and 55, and enemies who strike from afar, and assassins, go for Mor first | 18 | 7 |
 | 85 and 35 with the same rule (until 1 January 2027) | 18 | 20 |
 
-As two heroes (1 January 2027, true forms 150 and 180): with 120 and 120 Eva fell first 15 times and Mor 2, with 160 and 80 it was 11 to 7, with 170 and 70 7 to 13, and with 165 and 75 (now) 8 to 4.
+As two heroes (1 January 2027, true forms 150 and 180): with 120 and 120 Eva fell first 15 times and Mor 2, with 160 and 80 it was 11 to 7, with 170 and 70 7 to 13, and with 165 and 75 8 to 4. **Now, with the weapons changed round** (Mor 165 by hand, Eva 75 with the bow): Eva fell first 28 times and Mor 37 times in 48 fights, so both true forms are met about equally often.
 
 - The last line counts only seeds that were not used to choose the values. 95 and 40, and 95 and 30, did about as well as 85 and 35 in the first trial, so the exact split matters little as long as Mor is frail.
 - The win rate with 95 and 55 was 81 % of 64, but it was measured before the new moves were joined, so it cannot be compared directly.
@@ -104,7 +106,7 @@ As two heroes (1 January 2027, true forms 150 and 180): with 120 and 120 Eva fel
 For the leads who read the rules. These names stay as they are while the numbers move.
 
 - `Form` is an enum of its own, not inside `Hero`: `None` (every other hero), `Sister`, `Wolf`, `Spear`, `Bow`.
-- `Hero.half` (`Eva`, `Mor`), `Hero.Twin`, `Hero.Joined`: both sisters stand.
+- `Hero.half` (`Eva`, `Mor`), `Hero.Twin`, `Hero.Joined`: both sisters stand. `Hero.Cutter`: the one who fights by hand, `Hero.Bows`: the one who shoots; whatever belongs to a weapon asks these. `Hero.Darkly`: she is black now (Eva as a sister, Mor as the wolf), else white.
 - `Hero.Form`: what she is now. `Hero.Borrowed`: Mor has called Eva down, so she looks like the angel for this one blow while her form stays `Sister`. `Hero.Formed`: a static event (hero, old form, new form).
 - `Hero.SwapLeft`, `Hero.SwapFull`: seconds until the angel changes her role, and the whole time.
 - Ultimates, for each body on its own: `Hero.Greats` says how many she has now (1 for every other hero and for a sister, 2 in a true form). `n` is 0 or 1: `ReadyFor(n)` (mana full, and there is reason: the hunt needs somebody who bleeds), `GreatOf(n)` (the `Skill` with name and text), `AimsOf(n)`, `AimSizeOf(n)`, `Aimed_(n, finger, out at, out who)`, `Ask(n)`, `Ask(n, Vector3 finger)`. Without `n` everything means the first one, as before. `Hero.Called` says which one was called last. Mana is `Power` of the body.
@@ -114,10 +116,10 @@ For the leads who read the rules. These names stay as they are while the numbers
 
 ## Pictures until the new bodies are there
 
-The sisters keep today's bodies and weapons. The angel is Eva's body with her white sword and ring, the wolf is Mor's body. Every place that needs a pose, an effect or a body is one named call, listed below. `Hero.Formed` is the moment to change the body.
+Each sister wears the older body that brings her weapon (`Arena.Of`): Eva the one with the bone `Bow`, Mor the other one. In `EvamorMoves.cs` the poses keep the names of the older bodies: `Eva...` are those by hand, `Mor...` those with the bow. Every place that needs a pose, an effect or a body is one named call, listed below. `Hero.Formed` is the moment to change the body.
 
 **Names of the moves** (agreed with the Motion lead). A blow carries its name in `Strike.pose`; what is no blow is told by `Hero.Acts(name, seconds)`, which sets `Hero.Act`, `Hero.ActFor` (seconds until the blow falls or the dash arrives), `Hero.ActedAt`, `Hero.ActAt` (the place) and `Hero.ActOn` (the enemy, or null) and calls the static event `Hero.Acted`.
 
-- Eva: `parry`, `behind`, `doom`, `dash`. Mor: `marked`, `away`, `dark`, `volley1`, `volley2`, `volley3`.
+- By hand (Mor): `parry`, `behind`, `doom`, `dash`. With the bow (Eva): `marked`, `away`, `dark`, `volley1`, `volley2`, `volley3`.
 - Angel: `rally` (the dash to the hero in need), `shelter` (the barrier stands), `taunt`, `leap`, `slam`, `bash`, `cone`, `swap`, `rain`, `beam`, `heaven`, `spear`.
 - Wolf: `bite`, `claw`, `maul`, `smoke`, `rend`, `howl`. The rules keep running on the ordinary body, which is not drawn; the Motion lead's component draws the wolf in its place.

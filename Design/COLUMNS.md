@@ -11,12 +11,12 @@ Owner: "remove drag drop. remove stat boos per position. hello picked now auto t
 
 There are three columns, 1 nearest to the enemy, and at most three bodies in each.
 
-1. Whoever fights by hand never stands behind somebody who shoots. Knights go to the front first, then warriors, three at most. Assassins and Eva stand behind them in the middle.
+1. Whoever fights by hand never stands behind somebody who shoots. Knights go to the front first, then warriors, three at most. Assassins and Mor stand behind them in the middle.
 2. If the team has neither a knight nor a warrior, one of the others who fight by hand stands in front, so that the front is not empty.
 3. Whoever shoots or heals stands at the back. If there are more than three of them, those with the shortest reach step forward to the middle.
 4. If the middle is full, more of those who fight by hand stand in front.
 
-The two sisters are two bodies in two places: Eva by the rule for swords, Mor by the rule for bows. They follow each other in the row of heroes along the lower edge.
+The two sisters are two bodies in two places: Mor by the rule for those who fight by hand, Eva by the rule for bows. They follow each other in the row of heroes along the lower edge.
 
 ## For the pages
 
