@@ -21,7 +21,7 @@ public partial class Hero
     };
     static readonly Strike[]
         Rapier1 = Blade("hit1", "hit2"),          // thrust, thrust
-        Rapier2 = Blade("hit9", "hit2");          // slash, thrust
+        Rapier2 = Blade("hit9", "hit2");          // parry and riposte, thrust
     static Strike[] Blade(string first, string second) { var a = LielleBeats[0]; var b = LielleBeats[1]; a.name = first; b.name = second; return new[] { a, b }; }
     static readonly Strike
         Stab = new() { name = "hit2", windup = .20f, hold = .18f, recover = .26f, damage = 50, freeze = .18f, push = 2.5f, heavy = true, mild = true, single = true, weight = 2, sure = true, silence = PierceSilence, bleed = PierceBleed },

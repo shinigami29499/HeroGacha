@@ -1,5 +1,13 @@
 # Model team
 
+## 31 December 2026: Lielle's tail, card-4 and fencing. Branch `claude/pensive-elgamal-ad3a6c`. Read this first for Lielle.
+
+- **Done** (three commits): the back of her skirt is a long wavy tail to the calf and she wears white ankle boots (`sheet-4.webp`, 431 bones as before); card, face and fight pictures from `card-4.webp` (`make_card4.py` in `work/lielle-owner-2026-12-31/`); her one slash (`hit9`) is a parry and riposte, same timing, reach and damage.
+- **Checked:** simulator `skirt` 16 of 16 ok (up to 11.5 cm of leg through the cloth for a moment when running); Unity batch films of running in eight directions, both attacks and both skills. The log's "the empty hand leads the blade" lines in the attacks and Parting Smile were not looked into.
+- **Seen:** dark blue patches on the back of the skirt while she runs. Standing the cloth further apart did not change them, so they are likely shadows.
+- **Not checked:** phone frame cost, falls in Unity. Not released.
+- **Build and film:** `build.sh new`, `sim.sh new`, `cmp.py new`, `turn.sh` in `D:/AnimeArt/HeroGacha/work/lielle-s4/` (`turn.sh` runs under `heavy.py`; to film her running, let `lielle` through the run loop in `FilmCheck.cs`).
+
 ## 31 December 2026: Tansy's walk (asked by the coordinator). Branch `claude/model-tansy-walk` (from `main` after 1.41).
 
 - **Done:** her own walk (`Gown` in `Character.cs`, used by `Runner.cs`): steps 16 % longer and less often, hips rise and fall 2.4 times as far, the lifted boot goes 1.6 times as high. Speed, casts and hit moments are untouched; nobody else changes. Picture: `Design/models/tansy-walk.jpg`.
