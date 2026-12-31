@@ -308,3 +308,20 @@ create dark world. rise after first awoken. story for it
 Added by the story lead, 31 December 2026. Nothing above is changed. The owner, on the new healer: "New healer replaces her. The story lead rewrites Celestia's part for the new healer", and then: "this healer is not holy. so rewrite another story".
 
 So wherever the words above name Celestia, **Tansy** now holds her part on the road: saved as a child, met again, taken north, and home to the crown and the book. What was Celestia's because she was holy (golden child, high priestess, faith in the goddess, the first dawn) is not Tansy's. The words above stay as typed.
+
+## A new mage mentor, and Nashira leaves
+
+1 January 2027, with a card and a sheet of the new mage. Kept as typed.
+
+```text
+new mage mentor of lielle . remove nashira from game
+story change
+base: lielle kingdom private assassin. cunning and lie, remove betrayed part
+
+add new hero:
+mage: mage , fire + light spell
+red kingdom. king consoler
+```
+
+Read by the coordinator as: Nashira is taken out of the game and the story, and the new mage is Lielle's mentor. Lielle is her kingdom's private assassin, cunning and a liar, and the betrayal is gone (her being betrayed, and her mentor betraying her). The new hero is a mage of fire and light spells from the red kingdom, the king's counsellor. No name was given; the team picks one. Where this and the words above differ, this wins.
+
