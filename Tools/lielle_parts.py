@@ -1,5 +1,5 @@
 """lielle_parts.py: clothes, hair, lily, ribbons and rapier of Lielle. Run by make_lielle.py, twice: LOW = False for the grown body, LOW = True for the one of the fight.
-Heights of the grown body: chin 1.45, collar 1.43 to 1.36, corset 1.19 to 1.04, sash 1.07 to 1.02, hems .96 in the cut to .41 behind, stockings up to .70, white ankle boots."""
+Heights of the grown body: chin 1.45, collar 1.42 to 1.36, corset 1.19 to .99, hems .96 in the cut to .41 behind, stockings up to .70, white ankle boots."""
 U = Vector
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
 ROUND = 28 if LOW else 40; ANGLES = np.linspace(0, math.tau, ROUND, False)
@@ -51,24 +51,35 @@ for s in (1, -1):
     for way, wide in ((((.006, 1.290), (.026, 1.304), (.046, 1.300), (.054, 1.314)), .0070), (((.004, 1.318), (.018, 1.336), (.036, 1.340)), .0060), (((.020, 1.284), (.050, 1.288), (.070, 1.300)), .0050), (((.002, 1.350), (.022, 1.360), (.030, 1.372)), .0045)):
         inlay(bodice, lambda x, z: front(x, z, .0094), tuple((s * x, z) for x, z in way), lambda u, w_=wide: w_ * fold(u), "pale", lambda p: U((0, 0, p.z)), lift=.0056)
 
-# ---------------------------------------------------------------- the silver corset: a plate from the sash to under the bust, a point at the top in front
-def corset_top(a): return 1.168 + .022 * max(0, math.cos(a)) ** 10 - .006 * math.sin(a) ** 2
-first = len(V); rows = 9
-loft([[around(1.040 + (corset_top(a) - 1.040) * t, a, .0085 + (.0015 if t in (0, 1) else 0)) for a in ANGLES] for t in np.linspace(0, 1, rows)], "steel", trunk)
+# ---------------------------------------------------------------- the silver corset: a plate with scrollwork from the hips to under the bust, two points at the top, one at the foot
+def corset_top(a): c = max(0, math.cos(a)); return 1.166 + .026 * max(0, math.cos(a * 5.5)) * (abs(a) < .6 or abs(a - math.tau) < .6) - .010 * c ** 40 - .006 * math.sin(a) ** 2
+def corset_low(a): return 1.020 + .010 * math.sin(a) - .030 * max(0, math.cos(a)) ** 14
+def corset_off(z): return .0085 + .016 * step(1.075, 1.035, z)          # over the skirt at its foot
+first = len(V); rows = 11
+def corset_at(a, t, more=0): z = corset_low(a) + (corset_top(a) - corset_low(a)) * t; return around(z, a, corset_off(z) + more)
+loft([[corset_at(a, t) for a in ANGLES] for t in np.linspace(0, 1, rows)], "steel", trunk)
 if len(V) > first:
     for i in range(rows):
         for j, a in enumerate(ANGLES): TONE[first + i * ROUND + j] = max(0, min(1, .50 + .50 * math.cos(3 * a + .9) - .22 * math.sin(math.pi * i / (rows - 1)) * math.cos(a * 7) ** 2))
-for t, r in ((0.0, .0030), (.93, .0026), (1.0, .0042)):
-    tube([around(1.040 + (corset_top(a) - 1.040) * t, a, .0105) for a in np.linspace(0, math.tau, ROUND, False)], r, "silver", trunk, sides=4, closed=True)
+for t, r in ((0.0, .0046), (.10, .0024), (.91, .0024), (1.0, .0044)):
+    tube([corset_at(a, t, .0016) for a in np.linspace(0, math.tau, 56 if not LOW else 36, False)], r, "silver", trunk, sides=4, closed=True)
+def scroll(way, thick, weight=trunk): tube([around(z, a, corset_off(z) + .0022) for a, z in way], lambda t: thick * (1 - .75 * t), "silver", weight, sides=4)
+scroll(((0, 1.035), (0, 1.075), (0, 1.115), (0, 1.160)), .0040)
+for s in (1, -1):          # leaves of the scrollwork in front, seams at the sides, lacing behind
+    for z0, far, rise in ((1.055, .36, .030), (1.085, .30, .034), (1.118, .24, .030)): scroll(((s * .02, z0), (s * far * .5, z0 + rise * .35), (s * far * .9, z0 + rise), (s * far * .62, z0 + rise * 1.1)), .0034)
+    scroll(((s * .85, 1.030), (s * .80, 1.095), (s * .88, 1.160)), .0024); scroll(((s * 2.55, 1.030), (s * 2.50, 1.095), (s * 2.58, 1.160)), .0024)
+    for z in (1.050, 1.085, 1.120): tube([around(z + .030 * t, math.pi + s * .16 * (1 - 2 * t), corset_off(z) + .003) for t in (0, .5, 1)], .0026, "silver", trunk, sides=4)
 
-# ---------------------------------------------------------------- the high collar of lace
+# ---------------------------------------------------------------- the silver collar with a drop, under it lace to the bodice
 def neck(z, r, a): return U((math.sin(a) * r, .030 - math.cos(a) * r - .5 * max(0, 1.40 - z) * max(0, math.cos(a)), z))
 A = np.linspace(0, math.tau, 24 if LOW else 40, False); dip = lambda a: .010 * math.exp(-(((a + math.pi) % math.tau - math.pi) / .30) ** 2)
-bands([[neck(1.360, .068, a) for a in A], [neck(1.385, .0575, a) for a in A], [neck(1.416 - dip(a), .0548, a) for a in A], [neck(1.425 - dip(a) + .007 * wave(a, 12), .0565, a) for a in A],
-       [neck(1.425 - dip(a) + .007 * wave(a, 12), .0505, a) for a in A], [neck(1.38, .050, a) for a in A]], ["lace", "white", "lace", "white", "pale"], trunk)
-tube([neck(1.386, .0600, a) for a in np.linspace(0, math.tau, 28, False)], .0022, "silver", trunk, sides=4, closed=True)
+bands([[neck(1.368, .066, a) for a in A], [neck(1.384, .0582, a) for a in A], [neck(1.412 - dip(a), .0556, a) for a in A], [neck(1.419 - dip(a), .0565, a) for a in A],
+       [neck(1.419 - dip(a), .0505, a) for a in A], [neck(1.38, .050, a) for a in A]], ["silver", "steel", "silver", "silver", "steel"], trunk)
+for z, r in ((1.384, .0592), (1.412, .0566)): tube([neck(z - (dip(a) if z > 1.4 else 0), r, a) for a in np.linspace(0, math.tau, 28, False)], .0028, "silver", trunk, sides=4, closed=True)
+flower(neck(1.388, .070, 0), U((0, -1, .1)).normalized(), 5, .020, .007, "silver", trunk, curl=.2, turn_=.3)
+jewel(neck(1.362, .074, 0), .0075, .016, .006, "steel", there(trunk, "trunk"))
 
-# ---------------------------------------------------------------- skirt: blue frills under a white overskirt, short in front and cut up on her left, long behind
+# ---------------------------------------------------------------- skirt: silver-grey frills under a white overskirt, short in front and cut up on her left, long behind
 def small_skirt(p):
     top, low = small_trunk(U((0, 0, SKTOP))).z, small_leg(U((.09, 0, .75))).z; t = (SKTOP - p.z) / (SKTOP - .75)
     return U((p.x * mix(t, .915, .95), .012 + (p.y - .012) * mix(t, .93, .95), top + (low - top) * t))          # at the waist as slim as the trunk of FORM 2
@@ -100,8 +111,8 @@ def lace_dot(a, z, off, wide, high, colour="pale"):
     p = p + out * .0022; ties_region[0] = small_skirt; face0 = len(F); old, WHOLE = WHOLE, True; add([p + up * high, p + side * wide, p - up * high, p - side * wide], [(0, 3, 2, 1)], colour, lambda q: on_skirt(a, z)); WHOLE = old; FLAT.update(range(face0, len(F)))
 def cut_(a): d = (a - OPEN + math.pi) % math.tau - math.pi; return max(0, 1 - abs(d) / (.66 if d > 0 else .40))          # the cut: a sharp point upwards
 def over(a): return .842 + .012 * math.sin(a) + .130 * cut_(a) ** 1.2 - tail_(a) * (.412 + .022 * math.cos(9 * a))
-# two tiers of blue frills, then the white overskirt with a border of lace along its hem
-layer(.000, lambda a: .736 - .030 * tail_(a), "blue", "navy", 15, .018, 8 if LOW else 12, ruffle=.016)
+# two tiers of silver-grey frills, then the white overskirt with a border of lace along its hem
+layer(.000, lambda a: .740 - .030 * tail_(a), "blue", "navy", 15, .018, 8 if LOW else 12, ruffle=.016)
 layer(.006, lambda a: .812 - .030 * tail_(a), "blue", "navy", 13, .016, 6 if LOW else 9, ruffle=.011)
 layer(.020, over, "white", "pale", 7, .022, 14 if LOW else 18)
 for i in range(64):
@@ -114,30 +125,27 @@ def hoop(s, z, x, rx, ry): return [U((s * x + rx * math.cos(a), .002 + ry * math
 loft([[around(z, a, -.002) for a in ANGLES] for z in (1.03, 1.0, .96, .92, .88, .85, .83)], "white", pelvis)
 for s in (1, -1): loft([hoop(s, *r) for r in ((.90, .066, .062, .078), (.86, .075, .062, .080), (.82, .082, .057, .075))], "white", pelvis)
 
-# ---------------------------------------------------------------- white sash under the corset, its bow with a silver flower in front, silver chains
-AS = np.linspace(-math.pi, math.pi, 40 if LOW else 64, False)
+# ---------------------------------------------------------------- the belt of silver chains and the large silver flower on her left hip (the newer sheet has no sash)
 def belt(a, dz, off): z = sash_z(a) + dz; return skirt(a, z, off) if z < SKTOP else around(z, a, off + .006)
-def sash_ring():
-    rows = (.020, .012, .0, -.018, -.034); outer = [[belt(a, d, .029 + .002 * (i % 2)) for a in AS] for i, d in enumerate(rows)]; inner = [[belt(a, d, .014) for a in AS] for d in reversed(rows)]
-    ties_region[0] = small_skirt; first = len(V); ring(outer, inner, ["white"] * 10, [trunk(p) for r in outer + inner for p in r])
-    for i in range(len(rows)):
-        for j in range(len(AS)): TONE[first + i * len(AS) + j] = (.95, .55, .90, .60, .80)[i]
-sash_ring()
-at = belt(BOW, -.006, .040); out = U((math.sin(BOW), -math.cos(BOW), 0))
-bow(at, out.cross(U((0, 0, -1))) + U((0, 0, .18)), (0, 0, 1), out, .050, .019, .011, "white", there(trunk, small_skirt))
-flower(at + out * .016, out, 4, .030, .011, "silver", there(trunk, small_skirt), curl=.2, turn_=.78); ball(at + out * .024, (.0062,) * 3, "pearl", there(trunk, small_skirt), n=8, m=6)
-for i in range(2):
-    name = f"Ribbon_sash_{i}"; pts = RIBBONS[name][1]; strip(pts, lambda u: .008 + .007 * u, out, "white", there(along(name, pts), small_skirt))
 def pendant(p, a, r=1.0):
     """A small pointed silver drop at the end of a chain."""
     o = U((math.sin(a), -math.cos(a), 0)); side = o.cross(U((0, 0, 1))); global WHOLE; old, WHOLE = WHOLE, True
     q = [p, p + side * .008 * r + U((0, 0, -.016 * r)), p + U((0, 0, -.040 * r)), p - side * .008 * r + U((0, 0, -.016 * r)), p + o * .006 * r + U((0, 0, -.016 * r))]
     ties_region[0] = small_skirt; add(q, [(0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0), (0, 1, 2, 3)], "silver", there(on_cloth, small_skirt), smooth=False); WHOLE = old
-for a0, a1, drop in ((-.95, BOW - .06, .060), (-.80, BOW - .10, .100), (BOW + .08, 1.45, .055)):
-    pts = [belt(a0 + (a1 - a0) * t, -.026 - drop * math.sin(math.pi * t), .033 + .004 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 15)]
-    ties_region[0] = small_skirt; WHOLE = True; tube(pts, lambda t: .0030 + .0012 * (int(t * 28) % 2), "silver", there(on_cloth, small_skirt), sides=4); WHOLE = False
-for a, dz in ((-.62, -.110), (BOW - .12, -.075), (BOW + .14, -.085), (1.18, -.078)):
-    p = belt(a, dz, .036); ties_region[0] = small_skirt; WHOLE = True; tube([belt(a, -.028, .033), p], .0016, "silver", there(on_cloth, small_skirt), sides=3); WHOLE = False; pendant(p, a)
+def chain_(a0, a1, z0, z1, drop, thick=.0042, off=.034):
+    """Links seen as a beaded cord."""
+    global WHOLE
+    pts = [belt(a0 + (a1 - a0) * t, z0 + (z1 - z0) * t - drop * math.sin(math.pi * t), off + .006 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 25)]
+    ties_region[0] = small_skirt; old, WHOLE = WHOLE, True; tube(pts, lambda t: thick * (.55 + .45 * (int(t * 40) % 2)), "steel", there(on_cloth, small_skirt), sides=4); WHOLE = old
+chain_(-1.55, BOW, -.010, -.028, .048)
+chain_(-1.55, BOW, -.040, -.040, .085)
+chain_(BOW, 2.1, -.028, -.012, .050)
+chain_(BOW, 2.0, -.045, -.030, .085, .0034)
+at = belt(BOW, -.040, .045); out = U((math.sin(BOW), -math.cos(BOW), 0))
+ties_region[0] = small_skirt
+flower(at, out, 8, .046, .012, "silver", there(trunk, small_skirt), curl=.15, turn_=.2); flower(at + out * .008, out, 6, .028, .010, "steel", there(trunk, small_skirt), curl=.3, turn_=.6); ball(at + out * .016, (.0080,) * 3, "pearl", there(trunk, small_skirt), n=8, m=6)
+for a, dz in ((BOW - .08, -.140), (BOW + .08, -.125), (BOW + .18, -.105)):
+    p = belt(a, dz, .040); ties_region[0] = small_skirt; WHOLE = True; tube([belt(BOW, -.050, .040), p], .0020, "steel", there(on_cloth, small_skirt), sides=3); WHOLE = False; pendant(p, a, 1.2)
 
 # ---------------------------------------------------------------- arms: bare shoulders and upper arms
 for s in (1, -1):
@@ -197,18 +205,20 @@ for s in (1, -1):
         tube([limb(s, .678 + .010 * wave(a, 10), a, .0062) for a in A], .0022, "silver", w, sides=3, closed=True)
         for i in range(10): jewel(limb(s, .676, -math.pi + math.tau * (i + .5) / 10, .006), .006, .008, .002, "pale", there(w, "leg"))
     X = float(np.interp(.12, heights, table[:, 0])); fw = lambda p: (lambda up, t: {f"J_Bip_{k}_LowerLeg": up, f"J_Bip_{k}_Foot": (1 - t) * (1 - up), f"J_Bip_{k}_ToeBase": t * (1 - up)})(step(.115, .165, p[2]), step(-.045, -.085, p[1]))
-    top = lambda a: .185 - .030 * max(0, 1 - abs(a) / .55) + .012 * max(0, 1 - abs(abs(a) - .75) / .35)
-    bands([[limb(s, top(a), a, .002) for a in A], [limb(s, top(a), a, .0110) for a in A], [limb(s, top(a) - .012, a, .0110) for a in A], [limb(s, .125, a, .0085) for a in A], [limb(s, .100, a, .0085) for a in A], [limb(s, .080, a, .002) for a in A]], ["pale", "lace", "white", "white", "white"], fw)
+    top = lambda a: .185 - .024 * max(0, 1 - abs(a) / .55)
+    bands([[limb(s, top(a), a, .002) for a in A], [limb(s, top(a), a, .0112) for a in A], [limb(s, top(a) - .012, a, .0112) for a in A], [limb(s, .125, a, .0085) for a in A], [limb(s, .100, a, .0085) for a in A], [limb(s, .080, a, .002) for a in A]], ["silver", "silver", "white", "white", "white"], fw)
+    for z in (.148, .112):          # two straps with a buckle on the outer side
+        tube([limb(s, z + .006 * math.cos(a), a, .0118) for a in A], .0046, "steel", fw, sides=4, closed=True)
+        jewel(limb(s, z, math.pi / 2, .020), .008, .009, .004, "silver", there(fw, "leg"))
     def hoop2(y, half, z0, z1, n=18):
         c, h = (z0 + z1) / 2, (z1 - z0) / 2; return [U((s * X + math.copysign(abs(math.cos(a)) ** .8, math.cos(a)) * half, y, c + math.copysign(abs(math.sin(a)) ** .8, math.sin(a)) * h)) for a in np.linspace(0, math.tau, n, False)]
     shoe = [(.070, .018, .056, .112), (.064, .030, .048, .134), (.042, .036, .042, .148), (.012, .036, .032, .146), (-.014, .036, .022, .120), (-.038, .037, .012, .092), (-.064, .037, .005, .070), (-.088, .032, .003, .054), (-.106, .021, .004, .041), (-.119, .007, .010, .030)]
-    loft([hoop2(*r) for r in shoe], "white", fw)
+    loft([hoop2(*r) for r in shoe[:7]], "white", fw); loft([hoop2(*r) for r in shoe[6:]], "steel", fw)          # a silver toe
     half = lambda y: float(np.interp(-y, [-r[0] for r in shoe], [r[1] for r in shoe]))
     def block(ys, z0, z1, narrow=.95, colour="steel"):
         loft([[U((s * X + sx * (half(y) * narrow), y, z)) for sx, y in [(1, y) for y in ys] + [(-1, y) for y in reversed(ys)]] for z in (z0, (z0 + z1) / 2, z1)], colour, fw)
     block((.034, .050, .066, .072), 0, .056)                                                        # the heel
     block((-.024, -.048, -.072, -.092, -.107, -.116), 0, .010, 1.02)                                   # the thin sole under the toe
-    jewel(limb(s, .135, 0, .012), .007, .013, .005, "pearl", there(fw, "leg"))
 
 # ---------------------------------------------------------------- hair
 def line(az):
@@ -328,25 +338,28 @@ turned([(-.134, .0006), (-.128, .0060), (-.121, .0046), (-.116, .0100), (-.108, 
 turned([(-.081, .0100), (-.050, .0126), (-.010, .0130), (.030, .0116), (.050, .0104)], "steel")                 # grip, wound with a silver cord
 tube([pole(h, .0134 * math.cos(h * 190), .0134 * math.sin(h * 190)) for h in np.linspace(-.078, .046, 30 if LOW else 70)], .0022, "silver", RW, sides=4)
 turned([(.046, .0130), (.052, .0150), (.058, .0100)], "silver")
-# the cup: it opens towards the hand; its rim at the cross guard, arched openings between ribs, closed round the blade
-CUP = ((.060, .062), (.076, .060), (.092, .050), (.104, .034), (.110, .014))
-hoop3(*CUP[0], .0042); hoop3(.0685, .0615, .0024); hoop3(*CUP[3], .0038)
-RIBS = 12
-for i in range(RIBS):
+# the cup: a solid bowl of pierced scrollwork, open towards the hand; its rim at the cross guard, closed round the blade
+def ring_(h, r, n=14 if LOW else 40): return [hilt(h, r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, math.tau, n, False)]
+CUP = ((.060, .062), (.072, .061), (.084, .056), (.095, .046), (.104, .033), (.110, .014))
+loft([ring_(h, r) for h, r in CUP], "silver", RW); loft([ring_(h - .003, r - .004) for h, r in CUP], "steel", RW)          # outside, and the darker inside
+for h, r, thick in ((.060, .0622, .0044), (.0685, .0626, .0022), (.108, .025, .0028)): tube(ring_(h, r), thick, "silver", RW, sides=5, closed=True)
+on_cup = lambda h, a: hilt(h, (float(np.interp(h, [c[0] for c in CUP], [c[1] for c in CUP])) + .0018) * math.cos(a), (float(np.interp(h, [c[0] for c in CUP], [c[1] for c in CUP])) + .0018) * math.sin(a))
+RIBS = 6
+for i in range(RIBS):          # the openwork: pairs of curls, dark between them
     a = math.tau * (i + .5) / RIBS
-    tube([hilt(h, r * math.cos(a), r * math.sin(a)) for h, r in CUP[:4]], lambda t: .0046 - .0012 * math.sin(math.pi * t), "silver", RW, sides=5)
-    b = math.tau * i / RIBS          # the arch that joins two ribs under the rim
-    tube([hilt(.078 - .006 * math.cos(u * math.pi / 2), .0605 * math.cos(b + u * math.pi / RIBS), .0605 * math.sin(b + u * math.pi / RIBS)) for u in (-1, 0, 1)], .0022, "steel", RW, sides=4)
-turned([(.100, .040), (.108, .022), (.114, .0100)], "steel", 16)
-# straight quillons with a flared end
+    for s in (1, -1):
+        tube([on_cup(h, a + s * d) for h, d in ((.101, .05), (.092, .30), (.080, .36), (.074, .24), (.079, .14), (.085, .20))], .0022, "steel", RW, sides=4)
+    tube([on_cup(h, a + math.pi / RIBS) for h in (.064, .078, .092, .102)], .0024, "steel", RW, sides=4)
+    ball(on_cup(.072, a), (.0050,) * 3, "navy", RW, n=6, m=5)
+turned([(.104, .030), (.111, .020), (.118, .0100)], "silver", 16)
+# thin straight quillons with a knob at each end
 for s in (1, -1):
-    tube([hilt(.058, s * k) for k in (.010, .060, .086)], .0042, "silver", RW, sides=8)
-    tube([hilt(.058, s * .086), hilt(.058, s * .096), hilt(.058, s * .103)], lambda t: .0042 + .0042 * math.sin(math.pi * t * .7), "silver", RW, sides=8)
-# the knuckle bow from the rim to the pommel, rolled at its end, and a thin bar on either side
-way = ((.060, .060), (.030, .070), (-.012, .074), (-.052, .066), (-.086, .046), (-.104, .022), (-.116, .014), (-.124, .022), (-.118, .030))
-tube([hilt(h, k) for h, k in way], .0038, "silver", RW, sides=6)
-for s in (1, -1):
-    tube([hilt(h, k, s * f) for h, k, f in ((.060, .000, .062), (.024, .006, .048), (-.016, .012, .030), (-.056, .022, .016), (-.094, .030, .006))], .0028, "silver", RW, sides=5)
+    tube([hilt(.056, s * k) for k in (.010, .060, .094)], .0038, "silver", RW, sides=8)
+    ball(hilt(.056, s * .100), (.0068,) * 3, "silver", RW, n=8, m=6)
+# one knuckle bow from the guard to the pommel, rolled at its end, with a thinner branch beside it
+way = ((.056, .040), (.030, .066), (-.012, .074), (-.052, .066), (-.086, .046), (-.104, .022), (-.116, .014), (-.124, .022), (-.118, .030))
+tube([hilt(h, k) for h, k in way], .0040, "silver", RW, sides=6)
+tube([hilt(h, k, f) for h, k, f in ((.050, .020, .020), (.016, .052, .016), (-.020, .068, .006), (-.048, .066, .002))], .0028, "silver", RW, sides=5)
 WHOLE = False
 def section(h, w, t): return [pole(h, 0, w), pole(h, t, 0), pole(h, 0, -w), pole(h, -t, 0)]
 first = len(V); loft([section(h, w, t) for h, w, t in ((.060, .0135, .0064), (.108, .0130, .0064), (.170, .0150, .0062), (.186, .0112, .0060), (.24, .0104, .0056), (.55, .0088, .0048), (.82, .0066, .0040), (.90, .0006, .0006))], "silver", RW)

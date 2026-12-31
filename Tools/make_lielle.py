@@ -1,7 +1,7 @@
 """Builds Lielle, the water rapier fighter, on the skeleton, face and hands of our own VRoid hero, like make_celeste.py builds Celestia.
 blender -b --factory-startup -P Tools/make_lielle.py -- hero.vrm <out folder> [folder for pictures] [--grown: also pictures of the grown body]
 Common parts: hero_base.py. Hair, clothes, lily and rapier: lielle_parts.py. Pictures: hero_view.py, the views stand at the end of this file.
-Her look is the owner's card, four-view sheet and rapier sheet of 1 January 2027 (work/lielle-owner-2027-01-01); the sheet wins where they differ.
+Her look is the owner's card, four-view sheet and rapier sheet of 1 January 2027 (work/lielle-owner-2027-01-01b, the newer set); the sheet wins where they differ.
 Neutral stand only: no attacks, skills or effects. Her eyes are open and light water blue (the owner's picture of her face, 29 December 2026), closed when she smiles or wins. There is no scabbard."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
@@ -10,8 +10,8 @@ exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), 
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours, each with its shade
-SHADED = dict(skin=("fbe6da", "dcaea6"), white=("eceff7", "98a4c6"), pale=("c9d3e8", "8f9cc0"), blue=("2f66a6", "1f437c"), navy=("2b4a76", "1e3356"), hair=("eeeff6", "b4b6ca"), deep=("cfd3e6", "979cb8"),
-              lace=("eef2f8", "bfcadf"), silver=("dde1ea", "969db0"), steel=("a0a7bc", "565d76"), gold=("9fc0e6", "6f8fbd"), petal=("fefeff", "ccd5e9"), pearl=("c9d9ee", "93a9cc"))
+SHADED = dict(skin=("fbe6da", "dcaea6"), white=("eceff7", "98a4c6"), pale=("c9d3e8", "8f9cc0"), blue=("aeadc2", "74728f"), navy=("76748e", "4f4d68"), hair=("eeeff6", "b4b6ca"), deep=("cfd3e6", "979cb8"),
+              lace=("eef2f8", "bfcadf"), silver=("dde1ea", "969db0"), steel=("a0a7bc", "565d76"), gold=("e8c46a", "b88f3e"), petal=("fefeff", "ccd5e9"), pearl=("c9d9ee", "93a9cc"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
 def tones(name, base):
@@ -83,7 +83,7 @@ for s, k in ((1, "L"), (-1, "R")):
     at = Vector((s * .262, -.030, 1.336))               # tails along the arm and down, so that they hang when the arm is lowered
     RIBBONS[f"Ribbon_arm{k}_0"] = (f"J_Bip_{k}_UpperArm", [at, at + Vector((s * .055, -.012, -.028)), at + Vector((s * .110, -.014, -.070))])
     RIBBONS[f"Ribbon_arm{k}_1"] = (f"J_Bip_{k}_UpperArm", [at, at + Vector((s * .030, -.008, -.045)), at + Vector((s * .060, -.006, -.100))])
-BOW, BACKBOW = .48, 3.14                                # the bow of the sash sits in front, a little to her left (sheet of 1 January)
+BOW, BACKBOW = .66, 3.14                                # the silver flower of the chains, in front of her left hip (sheet of 1 January)
 for i, (da, low) in enumerate(((-.17, .830), (.19, .850))):
     RIBBONS[f"Ribbon_back_{i}"] = ("J_Bip_C_Hips", [skirt(BACKBOW + da * t, sash_z(BACKBOW) + (low - sash_z(BACKBOW)) * t, .032 + .006 * t) for t in (0, .5, 1)])
 for i, (da, low, far) in enumerate(((-.13, .815, .046), (.20, .860, .040))):
@@ -149,6 +149,7 @@ parts("lielle_parts.py")
 def kept(c, name):
     """Of the old body only neck, hands and the scalp stay; everything else gets new shapes."""
     if "HairBack" in name: return "HAIR", "hair"
+    if "Body_00_SKIN" in name and .545 < abs(c.x) < .606: return "CLOTH", "lace"          # fingerless gloves (sheet): the palm is lace, the fingers are bare
     if "Body_00_SKIN" in name and (c.z > 1.352 and abs(c.x) < .075 or abs(c.x) > .545): return "SKIN", "skin"
 cut(kept)
 
