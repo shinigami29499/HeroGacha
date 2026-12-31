@@ -37,6 +37,9 @@ HEROES = {
         cards=[("remedy-square", (0, 0, 512, 512)), ("cover-square", (0, 0, 512, 512)), ("belt-square", (0, 0, 512, 512)), ("hand-square", (0, 0, 512, 512))], ultimate=("hand-square", (84, 0, 344, 512))),
     "severine": dict(faces=[head(338, 260, 82)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("answer-square", (0, 0, 512, 512)), ("closer-square", (0, 0, 512, 512)), ("lesson-square", (0, 0, 512, 512)), ("cut-square", (0, 0, 512, 512))], ultimate=("cut-square", (84, 0, 344, 512))),
+    # Takes Severine's place. Until her own skill pictures are painted the squares are Severine's.
+    "amarante": dict(faces=[head(360, 263, 56)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        cards=[("../severine/answer-square", (0, 0, 512, 512)), ("../severine/closer-square", (0, 0, 512, 512)), ("../severine/lesson-square", (0, 0, 512, 512)), ("../severine/cut-square", (0, 0, 512, 512))], ultimate=("../severine/cut-square", (84, 0, 344, 512))),
     "reinhart": dict(faces=[head(360, 263, 60)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("rim-square", (0, 0, 512, 512)), ("wall-square", (0, 0, 512, 512)), ("oath-square", (0, 0, 512, 512)), ("unbroken-square", (0, 0, 512, 512))], ultimate=("unbroken-square", (84, 0, 344, 512))),
     "suyin": dict(faces=[head(360, 264, 88)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),

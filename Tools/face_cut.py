@@ -1,7 +1,7 @@
 """The story faces cut free of their ground, every hero's face the same size and at the same height (owner, 31 December 2026).
 Nothing is painted: the flat ground is made see-through, the drawing is only scaled and moved, and where the drawing itself ends inside the new picture its edge fades out.
 Usage: face_cut.py. Reads the face pictures as they are in Git at FROM (they still have their grounds), writes face-<mood>.png and faces.png. Evamor's faces fill their picture with no ground and stay as they are."""
-import io, subprocess, sys
+import io, re, subprocess, sys, uuid
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -9,11 +9,11 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 FROM = "4565e896"          # the last commit with the grounds
 # Per hero, in points of the 1024 picture: between the eyes, and the size of the face (half of eye distance plus half of eyes to chin). Then how far a colour may lie from the ground and still be ground.
-HEROES = {"lin": (512, 479, 239, 36), "lielle": (512, 454, 160, 13), "tansy": (512, 506, 196, 28), "reinhart": (510, 480, 167, 30), "suyin": (514, 480, 267, 30)}
+HEROES = {"lin": (512, 479, 239, 36), "lielle": (512, 454, 160, 13), "tansy": (512, 506, 196, 28), "reinhart": (510, 480, 167, 30), "suyin": (514, 480, 267, 30), "amarante": None}
 SEEDS = { "suyin": ((8, 880, 60, 960),)}
 # The underside of Suyin's hat is nearly the green of her ground.
 KEEP = {"suyin": [(0, 395), (170, 300), (430, 140), (720, 97), (800, 100), (1024, 300), (1024, 430), (900, 520), (770, 590), (690, 590), (350, 742), (200, 772), (0, 783)]}
-SHEET = {"lin": ("angry", "calm", "soft"), "lielle": ("glad", "calm", "sly"), "tansy": ("glad", "calm", "worried"), "reinhart": ("glad", "calm", "worried"), "suyin": ("glad", "calm", "worried")}
+SHEET = {"lin": ("angry", "calm", "soft"), "lielle": ("glad", "calm", "sly"), "tansy": ("glad", "calm", "worried"), "reinhart": ("glad", "calm", "worried"), "suyin": ("glad", "calm", "worried"), "amarante": ("glad", "calm", "worried")}
 SIZE, EYES, FADE = 195, (512, 500), 40          # the size every face gets, where its eyes come to lie, and the width of the fade at a drawing's own edge
 
 
@@ -59,7 +59,7 @@ def cut(im, far, more):
 
 
 # Heroes whose owner's drawing is see-through by itself: nothing to find, the face is taken from the drawing. File, between the eyes and the size of the face in its pixels.
-DRAWN = {"lin": ("lin-owner-2027-01-01", 483, 406, 129), "lielle": ("lielle-owner-2027-01-01b", 612, 428, 85), "tansy": ("tansy-owner-2027-01-01", 432, 252, 80), "reinhart": ("reinhart-owner-2027-01-01", 602, 267, 75), "suyin": ("suyin-owner-2027-01-01", 617, 295, 125)}
+DRAWN = {"lin": ("lin-owner-2027-01-01", 483, 406, 129), "lielle": ("lielle-owner-2027-01-01b", 612, 428, 85), "tansy": ("tansy-owner-2027-01-01", 432, 252, 80), "reinhart": ("reinhart-owner-2027-01-01", 602, 267, 75), "suyin": ("suyin-owner-2027-01-01", 617, 295, 125), "amarante": ("redblade-owner-2027-01-01", 237, 171, 53)}
 WORK = Path("D:/AnimeArt/HeroGacha/work")
 
 
@@ -86,12 +86,15 @@ def face(im, hero):
 
 def keep(im, path):
     im.save(ROOT / path, optimize=True)
-    meta = ROOT / (path + ".meta"); meta.write_bytes(meta.read_bytes().replace(b"alphaIsTransparency: 0", b"alphaIsTransparency: 1").replace(b"alphaUsage: 0", b"alphaUsage: 1"))
+    meta = ROOT / (path + ".meta")
+    if not meta.exists():          # a new hero: the settings of a face that is there, with a number of its own
+        meta.write_bytes(re.sub(rb"guid: \w+", b"guid: " + uuid.uuid4().hex.encode(), (ROOT / "Assets/UI/Resources/Cards/reinhart/face-calm.png.meta").read_bytes()))
+    meta.write_bytes(meta.read_bytes().replace(b"alphaIsTransparency: 0", b"alphaIsTransparency: 1").replace(b"alphaUsage: 0", b"alphaUsage: 1"))
 
 
 for hero in sys.argv[1:] or HEROES:
     there = f"Assets/UI/Resources/Cards/{hero}"
-    names = subprocess.check_output(["git", "ls-tree", "--name-only", NEWER.get(hero, FROM), there + "/"], cwd=ROOT, text=True).split()
+    names = subprocess.check_output(["git", "ls-tree", "--name-only", NEWER.get(hero, FROM), there + "/"], cwd=ROOT, text=True).split() or [f"{there}/face-{m}.png" for m in SHEET[hero]]
     made = {}
     for path in names:
         stem = Path(path).stem
