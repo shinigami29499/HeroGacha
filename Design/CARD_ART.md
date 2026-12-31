@@ -30,6 +30,16 @@ The style picture is someone else's artwork: it is a colour and style reference 
 - Copies of the workflows, own nodes and helper scripts: `Tools/comfy-style/`. To rebuild, put `custom_nodes/*.py` in ComfyUI's `custom_nodes`, the workflows in `user/default/workflows`, the rest in `D:/AnimeArt/comfy-style`.
 - To run without the page: post `all-in-one-api.json` to `/prompt`.
 
+## Generation flow: at least three passes
+
+Owner, 1 January 2027: "make sure each art generated (if requested for card art) need to run minimum 3 time, each after take lastest final result as base input. expect no bg, no white space b2. then run remove background in google ai (not flow) again before generate 4 view tpose (if requested)".
+
+1. **Pass 1:** the owner's picture in STEP 1, run **0 - All in one**.
+2. **Pass 2 and 3:** put the newest result in STEP 1 and run again. Three passes at least; more if it still fails.
+3. **Check the last result against the owner's original picture**, never only against the pass before it: changes add up over the passes. If the outfit drifts, lower `denoise_art` and start again from the original.
+4. **No background and no leftover white:** nothing white left around the figure or in the gaps of the hair, arms and clothes. Look at it on a dark ground, where white leftovers show.
+5. **Only if a 4-view T-pose sheet is asked for:** first remove the background once more with Google AI (the Gemini app, **not Flow**), then make the sheet from that picture. This step is the one exception to "only All in one". "0 - All in one" cannot draw the sheet itself. If Google AI cannot be used without paying or signing in, ask the owner to do that step.
+
 ## "0 - All in one"
 
 | Box | Set |

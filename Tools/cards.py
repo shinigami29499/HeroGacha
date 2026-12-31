@@ -28,13 +28,12 @@ def head(x, y, d):
 
 HEROES = {
     "lin": dict(          # her 5:7 card ("card"), 720 x 1008: one face and one band of the eyes for all five places
-        faces=[head(358, 262, 68)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        faces=[head(352, 268, 100)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("rising-square", (0, 0, 512, 512)), ("dome-square", (0, 0, 512, 512)), ("ember-square", (0, 0, 512, 512)), ("dragon-square", (0, 0, 512, 512))], ultimate=("dragon-square", (168, 0, 344, 512))),
     "lielle": dict(       # her 5:7 card, as Lin's
-        # face.png: her head with the hand painted out (card area 256-468, 168-380, at 1024); the same framing as head(362, 262, 66)
-        faces=[("face", (169, -5, 682, 1019))], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        faces=[head(354, 264, 82)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("water-square", (0, 0, 512, 512)), ("current-square", (0, 0, 512, 512)), ("trust-square", (0, 0, 512, 512)), ("smile-square", (0, 0, 512, 512))], ultimate=("smile-square", (84, 0, 344, 512))),
-    "tansy": dict(faces=[head(352, 262, 88)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+    "tansy": dict(faces=[head(352, 262, 80)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("remedy-square", (0, 0, 512, 512)), ("cover-square", (0, 0, 512, 512)), ("belt-square", (0, 0, 512, 512)), ("hand-square", (0, 0, 512, 512))], ultimate=("hand-square", (84, 0, 344, 512))),
     "severine": dict(faces=[head(338, 260, 82)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("answer-square", (0, 0, 512, 512)), ("closer-square", (0, 0, 512, 512)), ("lesson-square", (0, 0, 512, 512)), ("cut-square", (0, 0, 512, 512))], ultimate=("cut-square", (84, 0, 344, 512))),

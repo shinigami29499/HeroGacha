@@ -9,15 +9,15 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 FROM = "4565e896"          # the last commit with the grounds
 # Per hero, in points of the 1024 picture: between the eyes, and the size of the face (half of eye distance plus half of eyes to chin). Then how far a colour may lie from the ground and still be ground.
-HEROES = {"lin": (505, 450, 192, 36), "lielle": (512, 454, 160, 13), "tansy": (506, 480, 262, 28), "reinhart": (510, 480, 167, 30), "suyin": (514, 480, 267, 30)}
-SEEDS = {"tansy": ((8, 700, 40, 900),), "suyin": ((8, 880, 60, 960),)}
+HEROES = {"lin": (512, 479, 239, 36), "lielle": (512, 454, 160, 13), "tansy": (512, 506, 196, 28), "reinhart": (510, 480, 167, 30), "suyin": (514, 480, 267, 30)}
+SEEDS = { "suyin": ((8, 880, 60, 960),)}
 # The underside of Suyin's hat is nearly the green of her ground.
 KEEP = {"suyin": [(0, 395), (170, 300), (430, 140), (720, 97), (800, 100), (1024, 300), (1024, 430), (900, 520), (770, 590), (690, 590), (350, 742), (200, 772), (0, 783)]}
 SHEET = {"lin": ("angry", "calm", "soft"), "lielle": ("glad", "calm", "sly"), "tansy": ("glad", "calm", "worried"), "reinhart": ("glad", "calm", "worried"), "suyin": ("glad", "calm", "worried")}
 SIZE, EYES, FADE = 195, (512, 500), 40          # the size every face gets, where its eyes come to lie, and the width of the fade at a drawing's own edge
 
 
-NEWER = {"lin": "1eca06cb", "lielle": "3a6b58eb"}          # pictures cut again from a new card after FROM
+NEWER = {"lin": "e232c4b0", "tansy": "93b7b840", "lielle": "93c57cb5"}          # pictures cut again from a new card after FROM
 
 
 def old(path, hero):
@@ -58,6 +58,20 @@ def cut(im, far, more):
     return np.asarray(alpha, np.float32) / 255
 
 
+# Heroes whose owner's drawing is see-through by itself: nothing to find, the face is taken from the drawing. File, between the eyes and the size of the face in its pixels.
+DRAWN = {"lin": ("lin-owner-2027-01-01", 483, 406, 129), "lielle": ("lielle-owner-2027-01-01b", 612, 428, 85), "tansy": ("tansy-owner-2027-01-01", 432, 252, 80)}
+WORK = Path("D:/AnimeArt/HeroGacha/work")
+
+
+def placed(out, ex, ey, size):
+    """Scaled and moved so that the face has the size and place of every face; the edges of the new picture fade."""
+    s = SIZE / size
+    out = out.convert("RGBa").transform((1024, 1024), Image.AFFINE, (1 / s, 0, ex - EYES[0] / s, 0, 1 / s, ey - EYES[1] / s), Image.BICUBIC).convert("RGBA")
+    ramp = np.clip(np.minimum(np.arange(1024), 1023 - np.arange(1024)) / FADE, 0, 1)
+    out.putalpha(Image.fromarray((np.asarray(out)[..., 3] * ramp[None, :] * ramp[:, None]).astype(np.uint8)))
+    return out
+
+
 def face(im, hero):
     ex, ey, size, far = HEROES[hero]
     alpha = cut(im, far, SEEDS.get(hero, ()))
@@ -82,7 +96,11 @@ for hero in sys.argv[1:] or HEROES:
     for path in names:
         stem = Path(path).stem
         if path.endswith(".png") and stem.startswith("face-"):
-            made[stem[5:]] = face(old(path, hero), hero); keep(made[stem[5:]], path)
+            if hero in DRAWN:
+                folder, ex, ey, size = DRAWN[hero]; made[stem[5:]] = placed(Image.open(WORK / folder / "card.webp").convert("RGBA"), ex, ey, size)
+            else:
+                made[stem[5:]] = face(old(path, hero), hero)
+            keep(made[stem[5:]], path)
     sheet = Image.new("RGBA", (1536, 512))
     for i, mood in enumerate(SHEET[hero]):
         sheet.paste(made[mood].resize((512, 512), Image.LANCZOS), (i * 512, 0))

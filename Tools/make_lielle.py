@@ -1,7 +1,7 @@
 """Builds Lielle, the water rapier fighter, on the skeleton, face and hands of our own VRoid hero, like make_celeste.py builds Celestia.
 blender -b --factory-startup -P Tools/make_lielle.py -- hero.vrm <out folder> [folder for pictures] [--grown: also pictures of the grown body]
 Common parts: hero_base.py. Hair, clothes, lily and rapier: lielle_parts.py. Pictures: hero_view.py, the views stand at the end of this file.
-Her look is the owner's card and four-view sheet of 31 December 2026 (work/lielle-owner-2026-12-31: card-2, sheet-2); the sheet wins where they differ.
+Her look is the owner's card, four-view sheet and rapier sheet of 1 January 2027 (work/lielle-owner-2027-01-01b, the newer set); the sheet wins where they differ.
 Neutral stand only: no attacks, skills or effects. Her eyes are open and light water blue (the owner's picture of her face, 29 December 2026), closed when she smiles or wins. There is no scabbard."""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
@@ -10,8 +10,8 @@ exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), 
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours, each with its shade
-SHADED = dict(skin=("fbe6da", "dcaea6"), white=("f7f9fc", "9db0d3"), pale=("b6cbe8", "7f97c6"), blue=("3b6bbd", "284a8c"), navy=("2f4d80", "223760"), hair=("eef7fc", "abcbe7"), deep=("c4ddf0", "8db1d6"),
-              lace=("eef2f8", "bfcadf"), silver=("d7e0ee", "93a2c0"), steel=("7e92b5", "58698e"), gold=("e3bf62", "b38c3c"), petal=("fefeff", "ccd5e9"), pearl=("c9d9ee", "93a9cc"))
+SHADED = dict(skin=("fbe6da", "dcaea6"), white=("eceff7", "98a4c6"), pale=("c9d3e8", "8f9cc0"), blue=("aeadc2", "74728f"), navy=("76748e", "4f4d68"), hair=("eeeff6", "b4b6ca"), deep=("cfd3e6", "979cb8"),
+              lace=("eef2f8", "bfcadf"), silver=("dde1ea", "969db0"), steel=("a0a7bc", "565d76"), gold=("e8c46a", "b88f3e"), petal=("fefeff", "ccd5e9"), pearl=("c9d9ee", "93a9cc"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
 def tones(name, base):
@@ -83,13 +83,14 @@ for s, k in ((1, "L"), (-1, "R")):
     at = Vector((s * .262, -.030, 1.336))               # tails along the arm and down, so that they hang when the arm is lowered
     RIBBONS[f"Ribbon_arm{k}_0"] = (f"J_Bip_{k}_UpperArm", [at, at + Vector((s * .055, -.012, -.028)), at + Vector((s * .110, -.014, -.070))])
     RIBBONS[f"Ribbon_arm{k}_1"] = (f"J_Bip_{k}_UpperArm", [at, at + Vector((s * .030, -.008, -.045)), at + Vector((s * .060, -.006, -.100))])
-BOW, BACKBOW = .95, 3.14                                # the bow of the sash sits in front of her left hip, a large one in the middle of the back
+BOW, BACKBOW = .66, 3.14                                # the silver flower of the chains, in front of her left hip (sheet of 1 January)
 for i, (da, low) in enumerate(((-.17, .830), (.19, .850))):
     RIBBONS[f"Ribbon_back_{i}"] = ("J_Bip_C_Hips", [skirt(BACKBOW + da * t, sash_z(BACKBOW) + (low - sash_z(BACKBOW)) * t, .032 + .006 * t) for t in (0, .5, 1)])
 for i, (da, low, far) in enumerate(((-.13, .815, .046), (.20, .860, .040))):
     RIBBONS[f"Ribbon_sash_{i}"] = ("J_Bip_C_Hips", [skirt(BOW + da * t, sash_z(BOW) + (low - sash_z(BOW)) * t, .030 + (far - .030) * t) for t in (0, .33, .66, 1)])
 for n_, (parent_, pts_) in list(RIBBONS.items()):         # five or six points each, so that a ribbon bends softly
     RIBBONS[n_] = (parent_, [Vector(q) for q in eased(pts_, 6 if "sash" in n_ else 5)])
+OPEN = .62                                              # the overskirt is cut up here, on her left in front, and shows the blue frills
 RAPIER, BLADE = Vector((-.668, -.004, 1.296)), Vector((0, -1, 0))                                       # in her right fist: the grip runs across the palm
 
 def grow():
@@ -148,18 +149,19 @@ parts("lielle_parts.py")
 def kept(c, name):
     """Of the old body only neck, hands and the scalp stay; everything else gets new shapes."""
     if "HairBack" in name: return "HAIR", "hair"
+    if "Body_00_SKIN" in name and .545 < abs(c.x) < .606: return "CLOTH", "lace"          # fingerless gloves (sheet): the palm is lace, the fingers are bare
     if "Body_00_SKIN" in name and (c.z > 1.352 and abs(c.x) < .075 or abs(c.x) > .545): return "SKIN", "skin"
 cut(kept)
 
 # No bone gets a size of its own here: her chains take the size of the bone they hang on, as Assets/Game/Joints.cs does it.
 fight_build()
 exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
-SHADES["CLOTH"] = (.66, .71, .87); SHADES["HAIR"] = (.72, .80, .92)                        # white hair needs a cool shade, in the game too
+SHADES["CLOTH"] = (.70, .72, .85); SHADES["HAIR"] = (.77, .78, .87)                        # white hair needs a cool shade, in the game too
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(chin_=0)
 short_chin()
 def LAST(): card_face(open_=1.02, wide=1.0, tilt=0, iris_=1.05, brow=.002, stern=-.10, thick=1.0); ears_back(); close_needles()      # a grown face with open, gentle eyes and a small chin, as on the sheet
-save(lambda g: np.clip(np.where(g < .5, np.array([.18, .28, .54]) * (.35 + .65 * g / .5), np.array([.18, .28, .54]) + (g - .5) / .5 * np.array([.55, .60, .42])), 0, 1))       # deep water blue
+save(lambda g: np.clip(np.where(g < .5, np.array([.36, .37, .58]) * (.35 + .65 * g / .5), np.array([.36, .37, .58]) + (g - .5) / .5 * np.array([.48, .52, .38])), 0, 1))       # soft violet blue (sheet)
 
 own_face()
 

@@ -97,7 +97,7 @@
 <Compile Include="$(Src)/Reactions.cs"/>
 <Compile Include="$(Src)/RunCheck.cs"/>
 <Compile Include="$(Src)/Runner.cs"/>
-<Compile Include="$(Src)/SeverineMoves.cs"/>
+<Compile Include="$(Src)/SeverineMoves.cs"/><Compile Include="$(Src)/ReinhartMoves.cs"/>
 <Compile Include="$(Src)/Sizes.cs"/>
 <Compile Include="$(Src)/Soldiers.cs"/>
 <Compile Include="$(Src)/SoldiersAfar.cs"/>
