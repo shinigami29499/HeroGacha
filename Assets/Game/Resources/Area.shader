@@ -28,8 +28,8 @@ Shader "Game/Area"
             struct V { float4 p : SV_POSITION; float2 q : TEXCOORD0; float3 w : TEXCOORD1; nointerpolation float4 place : TEXCOORD2; nointerpolation float4 look : TEXCOORD3; nointerpolation float4 now : TEXCOORD4; };
             V vert(A i)
             {
-                V o; int k = (int)(i.p.z + .5); float4 s = _Place[k], l = _Look[k]; s.w = fmod(s.w + .01, 4.0) - .01; float far = s.z + .06; float2 q = i.p.xy * far;          // the same sum as in Areas.Point
-                if (s.w > 1.5) q = float2((i.p.x * .5 + .5) * (s.z + .12) - .06, i.p.y * (l.z + .06)); else if (s.w > .5) q = float2((i.p.x * .5 + .5) * (far + .06) - .06, i.p.y * (s.z * sin(l.z) + .06));
+                V o; int k = (int)(i.p.z + .5); float4 s = _Place[k], l = _Look[k]; float shape = fmod(s.w + .01, 4.0); float far = s.z + .06; float2 q = i.p.xy * far;          // the same sum as in Areas.Point
+                if (shape > 1.5) q = float2((i.p.x * .5 + .5) * (s.z + .12) - .06, i.p.y * (l.z + .06)); else if (shape > .5) q = float2((i.p.x * .5 + .5) * (far + .06) - .06, i.p.y * (s.z * sin(l.z) + .06));
                 float2 at = s.xy + l.xy * q.x + float2(-l.y, l.x) * q.y + i.ride; o.w = float3(at.x, .003, at.y); o.p = TransformWorldToHClip(o.w); if (_Now[k].y <= 0) o.p = float4(0, 0, -9, 1);
                 o.q = q; o.place = s; o.look = l; o.now = _Now[k]; return o;
             }
