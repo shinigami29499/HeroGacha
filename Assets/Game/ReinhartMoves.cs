@@ -21,13 +21,13 @@ public static class ReinhartMoves
         leadFoot = P(front, 0, -.12f), rearFoot = P(back, 0, .12f), rearHeel = heel, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1),
     };
 
-    /// <summary>Standing: wide behind the shield, the sword arm hanging at his side and the heavy blade low ahead of him, out beside the leg. Held up before him it crossed the shield and hid his hand (owner, 1 January 2027: "fix weird hand and sword carrying").</summary>
+    /// <summary>Standing: wide behind the shield, the sword arm hanging at his side and the heavy blade low ahead of him, out beside the leg; facing left, where that side is the far one, it points up and away past the shield. Held up before him it crossed the shield and hid his hand (owner, 1 January 2027: "fix weird hand and sword carrying").</summary>
     public static readonly LielleMoves.Two
         Stance = new(
-            W(H(-.03f, .82f), 3, -6, 6, -10, P(.16f, -.58f, -.42f), P(-.7f, -.3f, -.6f), P(.88f, -.20f, -.42f), P(.54f, -.10f, .12f), P(.1f, -.7f, .8f)),
+            W(H(-.03f, .82f), 3, -6, 6, -10, P(.20f, -.50f, -.46f), P(-.7f, -.5f, -.5f), P(.60f, .35f, -.72f), P(.54f, -.10f, .12f), P(.1f, -.7f, .8f)),
             E(H(-.03f, .82f), 3, 34, 6, 30, P(.10f, -.58f, .42f), P(-.7f, -.3f, .6f), P(.86f, -.22f, .46f), P(.60f, -.14f, -.10f), P(.1f, -.7f, -.8f))),
         Guard = new(
-            W(H(-.05f, .79f), 4, -16, 10, -26, P(-.12f, -.56f, -.42f), P(-1, -.2f, -.4f), P(.90f, -.12f, -.42f), P(.60f, .14f, .04f), P(.1f, -.7f, .8f), .42f, -.42f, 18),
+            W(H(-.05f, .79f), 4, -16, 10, -26, P(.06f, -.54f, -.46f), P(-1, -.3f, -.4f), P(.70f, .25f, -.66f), P(.60f, .14f, .04f), P(.1f, -.7f, .8f), .42f, -.42f, 18),
             E(H(-.05f, .79f), 4, 24, 10, 32, P(-.14f, -.58f, .42f), P(-1, -.2f, .4f), P(.90f, -.14f, .42f), P(.64f, -.04f, -.04f), P(.1f, -.7f, -.8f), .42f, -.42f, 18)),
         Low = new(
             But(Stance.west, p => { p.hip = H(-.02f, .795f); p.chest = 9; p.lead += P(.01f, -.03f); p.rear += P(0, -.03f); p.rearHeel = 20; }),

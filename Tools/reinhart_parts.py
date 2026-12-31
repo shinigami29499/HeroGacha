@@ -271,7 +271,7 @@ first = len(V); loft([round__(t, a, b) for t, a, b in ((.004, .013, .010), (-.02
 LN = 22 if LOW else 34; A = np.linspace(-math.pi, math.pi, LN, False); LEGX = .082
 first = len(V); loft([[shirt(max(.86, z), a, -.004 - .010 * step(.86, .76, z)) + U((0, 0, min(0, z - .86))) for a in A_] for z in (.90, .86, .82, .785, .765)], "trouser", onbody)
 for s in (1, -1):
-    k = "L" if s > 0 else "R"; w = leg(s); shin = rigid(f"J_Bip_{k}_LowerLeg"); knee = there(lambda p, k=k: {f"Fix_{k}_Knee": 1}, "leg")
+    k = "L" if s > 0 else "R"; w = leg(s); shin = rigid(f"J_Bip_{k}_LowerLeg"); knee = there(lambda p, k=k: (lambda t: {f"J_Bip_{k}_LowerLeg": 1 - t, f"Fix_{k}_Knee": t})(step(.36, .45, p[2])), "leg")          # its lower end stays on the greave, only the point goes with the thigh: all on the half joint it hung in the air before a bent knee
     legw = lambda p, f=w: pelvis(p) if p[2] > .84 else f(p); legw.region = "leg"
     TR = [(.86, .056, .058, .086, -.004), (.80, .068, .068, .094, -.004), (.74, .076, .075, .096, -.004), (.66, .080, .078, .092, -.002), (.58, .083, .080, .090, .000), (.52, .085, .082, .091, .002), (.47, .086, .083, .092, .003), (.435, .086, .080, .089, .005), (.408, .085, .070, .078, .008), (.390, .084, .058, .062, .011), (.378, .083, .049, .052, .012)]
     if not LOW: TR = [tuple(np.interp(z, [r[0] for r in TR[::-1]], [r[q] for r in TR[::-1]]) if q else z for q in range(5)) for z in np.linspace(.86, .378, 22)]

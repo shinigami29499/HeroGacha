@@ -212,6 +212,8 @@ public class RapierHand
     {
         var stands = hand.rotation * Quaternion.Inverse(handRest); var turn = Quaternion.identity;
         for (int k = 0; k < 15; k++) { var c = Closed[k < 3 ? k : 3 + k % 3]; turn = k % 3 == 0 ? c : turn * c; if (finger[k]) finger[k].rotation = Quaternion.Slerp(finger[k].rotation, stands * turn * fingerRest[k], share); }
+        if (!Great) return;          // his other fist is closed round the handle of the shield
+        stands = handL.rotation * Quaternion.Inverse(handRestL); for (int k = 0; k < 15; k++) { var c = Closed[k < 3 ? k : 3 + k % 3]; c = new Quaternion(c.x, -c.y, -c.z, c.w); turn = k % 3 == 0 ? c : turn * c; if (fingerL[k]) fingerL[k].rotation = Quaternion.Slerp(fingerL[k].rotation, stands * turn * fingerRestL[k], share); }
     }
 
     /// <summary>How deep a blade at q that points w is in her own trunk, head or legs, metres. The guard and what is next to the fist do not count.</summary>
