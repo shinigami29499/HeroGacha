@@ -1,5 +1,16 @@
 # Release lead
 
+## 1.51 is out (1 January 2027, build 57)
+
+- **Out:** built from `90b53de`, version commit `d744a56b` on `origin/main`, APK 272 MB, Windows 298 MB, small updates from 1.50 (48.9 MB), 1.49 and 1.48; `three.sh update` answers 1.51. On the Drive (`Latest` and `App versions/1.51 (2027-01-01)`).
+- **In:** Fight `325a95d1` (teams of seven, packs of three, no monster limit, Tansy's skills, silent test runs), Interface `cc5ce79d` (seven-hero screens), from Model `b02630a6` Tansy's and Lin's new models and the cards of Reinhart, Suyin, Amarante. Help and patch lines by a UI writer worker (`Teams/log/words-151.md`).
+- **Out of it:** Reinhart's new model (the owner's grip and outfit fix is pending): `Assets/Reinhart/` and `RapierHand.cs` stayed as before. Model lead did not answer in time, so the release lead chose the set.
+- **Checked:** compile, old saves, one demo fight in batch Unity, update download.
+- **Not checked:** phone, Windows self-update, Lin's version `j` close up, old Reinhart with the new `Cloth.cs`, the new help lines' card fit (`WordCheck`, `BookCheck`), seven heroes in a built game.
+- **Trap for the next join:** `b02630a6` is merged into `main` with Reinhart's files put back. A later merge of the Model branch will not bring back those it has not changed again (textures, `RapierHand.cs` blade 1.227). When Reinhart is READY, take them by hand: `git checkout <model commit> -- Assets/Reinhart Assets/Game/RapierHand.cs`.
+- **Open:** `screens.txt` `team.full` says a column holds 3 at most; a fourth can join by itself (Interface). The main folder was not pulled: its uncommitted `Lielle/Hero.fbx.meta`, `Packages/manifest.json`, `packages-lock.json` and `ProjectSettings.asset` overlap.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-151/turn.sh` (demo fight in `E:/Project/HeroGacha-Build`) and `ship.py`, from `.claude/worktrees/priceless-dewdney-f5f41d` (branch `claude/release-151-9788ce`). For 25 GB free on E: the `Library` of the idle worktrees `motion-lin-cloth` and `vfx-lead-1231b` was removed.
+
 ## 1.50 is out (1 January 2027)
 
 - **Out:** built from `381b41d`, version commit `78c16246`; the download address answers 1.50 from outside. APK 257 MB, Windows 284 MB. Small updates from 1.49 (10.4 MB), 1.48 and 1.47. Released by Model lead 151.
