@@ -148,17 +148,17 @@ win = I finished your sentence, Eva.
 lose = So this is... how it feels.
 lose = Don't start... without me.
 
-# Nashira
-enter = You there! Yes, you. I like you.
-enter = Trust me. Everyone does, once.
-ultimate = Lights out. Believe what you see.
-ultimate = Every star, come when I call!
-low = That didn't hurt at all.
-low = All of this is part of my plan.
-win = I never doubted any of you.
-win = I did it all alone. Ask anyone.
-lose = I'm not... falling.
-lose = Tell them... that I won.
+# Solenne
+enter = There you are. Stand near me.
+enter = Let us have a little light.
+ultimate = Noon, come down to me!
+ultimate = Burn bright, and burn clean.
+low = That one very nearly mattered.
+low = I have been colder than this.
+win = Well done, all of you.
+win = The king will hear of this.
+lose = The light... keep it lit.
+lose = Tell the king... I'm late.
 
 # Reinhart
 enter = Get behind me.

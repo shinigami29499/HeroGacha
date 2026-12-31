@@ -250,3 +250,12 @@ The owner's: more chapters, many worlds built on their story, and the theme of t
 ## Tansy, Reinhart and Suyin (31 December 2026)
 
 The owner's: the three heroes and their looks, that the healer takes Celestia's part and is not holy, and Reinhart's name. **Ours:** Tansy's mother, her small gift of making things grow, the cut arm she did not finish tying up, her post as chief healer to the Council, and that the Council gave it to watch her; the rooms full of shut-away lights that call the lake up in Argenmere; Reinhart the cooper's son and the neighbour; Suyin's wine house, her cups and her gourd. The world page of the first dawn is gone, and nothing in the story is now a first dawn.
+
+## The new mage (1 January 2027)
+
+Everything here that was said of Nashira no longer counts. Ours now:
+
+- The mage's name, Solenne, and her title, "The King's Lamp".
+- She taught Lielle one winter in Argenmere, as the gold king's envoy, and has never been fooled by her.
+- Orisande has a king, chosen by the Council, who sits one step below the empty throne.
+- The voice under the stair in chapters 19 and 20 is the soft voice that calls Lielle on the road.

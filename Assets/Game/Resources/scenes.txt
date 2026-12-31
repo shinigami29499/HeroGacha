@@ -279,7 +279,7 @@ Lielle: Stay behind me. I know which steps creak.
 Lin: You've been here.
 Lielle (sad): I was little here.
 ! "My very best," says a warm voice from below. "You brought me friends."
-! Nashira has opened the door under the stair, and the dark obeys her.
+! The soft voice opens a door under the stair, and the dark obeys it.
 [after]
 Tansy (worried): She isn't running away. She's waiting.
 Lielle: She always waits. It's what she's good at.
@@ -288,15 +288,15 @@ Lin (angry): Then we don't keep her waiting.
 
 ## 20
 [before]
-! "I never cared for you," says Nashira, pointing straight at Lielle.
-Lielle (surprised): ...You pointed.
-Lielle (soft): You always point. You never do it when you mean it.
+! "I only ever wanted you," says the voice, as sweet as can be.
+Lielle (surprised): ...Too sweet.
+Lielle (soft): Nobody means it that sweetly. I should know.
 Lin: What does that mean?
-Lielle (sad): It means nothing. Watch that side.
-! Nashira calls up every lie she has, and the dark takes their shapes.
+Lielle (sad): It means it is lying. Watch that side.
+! The voice calls up every lie it has, and the dark takes their shapes.
 [after]
-! "Good," says Nashira, stepping back into the dark. "You trusted them."
-! "That was always the next lesson. I shall enjoy watching it end."
+! "Good," says the voice, sinking back into the dark. "You trusted them."
+! "I shall so enjoy watching that end."
 Lin: Let her talk. Help Tansy up.
 Lielle (soft): ...You had my back.
 Lin: You asked.

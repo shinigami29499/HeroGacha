@@ -142,7 +142,7 @@ fight.named = {0} is coming
 // The story lead's names of the giants, by the chapter in whose last round each comes (4 and 8: the numbers Trial.cs still gives them).
 giant.4 = The Eldest
 giant.8 = The Lantern Eater
-giant.20 = Nashira
+giant.20 = The Soft Voice
 giant.30 = The Lady Underneath
 giant.39 = The Gilded Mother
 giant.50 = The Last Gale
@@ -226,7 +226,7 @@ spoken.Tansy = Tell me your name while I look.\nThe real one, please. It goes in
 spoken.Reinhart = Get behind me.\nI will count heads afterwards.
 spoken.Suyin = Sit. Have a cup.\nTell me who sent you, and slowly.
 spoken.Evamor = We will keep you alive!\nFor now. I am in no hurry.
-spoken.Nashira = Do you see that star? It is yours.\nI have never told anyone that before.
+spoken.Solenne = Come closer. This fire has manners.\nThe king can wait. He often does.
 spoken.Isveig = I slept through all your history.\nGo on. Tell me what I missed.
 spoken.Severine = After you. I never strike first.\nI did once. Once was enough.
 title.Lin = The Lone Ember
@@ -237,7 +237,7 @@ title.Lielle = The Smiling Tide
 title.Evamor = The Unbroken Circle
 title.Eva = The First Breath
 title.Mor = The Last Breath
-title.Nashira = The Brightest Night
+title.Solenne = The King's Lamp
 title.Isveig = The Waking Frost
 title.Severine = The Patient Blade
 

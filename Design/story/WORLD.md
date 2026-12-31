@@ -1,6 +1,6 @@
 # The story of the world
 
-This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Nashira, Isveig and Severine, and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
+This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Solenne, Isveig and Severine, and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
 ## The world
 
@@ -16,7 +16,7 @@ But spring did not stop at a single shoot. Another awakened, and another, and so
 
 ## The realms
 
-Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle and of the mage; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; Nashira, the embodiment of betrayal and lies, who taught Lielle and betrayed her; Lielle, the reincarnation of naivety and kindness; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 30 to 37 and 43 to 68). That Lielle and Nashira come from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
+Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle and of the mage; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; Solenne, a mage of the gold kingdom, who is Lielle's mentor; Lielle, the reincarnation of naivety and kindness; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 30 to 37 and 43 to 68). That Lielle comes from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
 
 ### The Lampless
 
@@ -38,15 +38,15 @@ In the middle of Argenmere lies a lake so still that the sky comes down to rest 
 
 But silver darkens when it is left alone, and since the magic woke it has darkened every night, from underneath. So the people of Argenmere polish, and every child there learns that what shines is good. They say that there is no magic, only tricks and sickness. They say that no god is coming and none is wanted, for people will save people. They are clever, and they are not always wrong.
 
-And in the palace by the lake there is a stair of which nobody at court will speak. At the bottom of it taught a mage named Nashira. Nobody could remember who had invited her. She was charming, she knew the night sky by heart, and she had promised the same star to everyone at court.
+And in the palace by the lake there is a stair of which nobody at court will speak. A child named Lielle was led down it. There she learned to smile, to lie and to kill, and she became the kingdom's own assassin, whom nobody is allowed to know about.
 
-Lielle was a child when she was led down that stair. There she learned to smile, to lie and to kill, and Nashira praised her so warmly that Lielle believed every word. Later the two of them worked side by side. Then, one night, Nashira stepped aside and let the blades through. "That was the last lesson," she said. "Trust no one." Lielle came away with little more than her life. By morning the mage was gone, and the court agreed that there had never been a mage, or a stair.
+One winter an envoy came from the gold king, a mage named Solenne, whom not even silver could lock away. She took the child for a pupil. Lielle has lied to her very often since, and not once with success.
 
 ### Orisande
 
 Its one line: The Golden Kingdom, whose throne is kept free for a god.
 
-Beside Argenmere lies Orisande, under a golden banner. It became a kingdom when everyone was talking of the prophecy, in the years when the wars began. People came from everywhere to ask the first lord of that land whether it was true. He did not know. But he was old and had no children, and he thought about it for a whole night. In the morning he took off his crown, laid it on the seat of his throne, and said that it was only right to keep a place free. Since that day a Holy Council has cared for the land in the name of the god who is to return. The crown still lies where he put it, and every morning somebody dusts it.
+Beside Argenmere lies Orisande, under a golden banner. It became a kingdom when everyone was talking of the prophecy, in the years when the wars began. People came from everywhere to ask the first lord of that land whether it was true. He did not know. But he was old and had no children, and he thought about it for a whole night. In the morning he took off his crown, laid it on the seat of his throne, and said that it was only right to keep a place free. Since that day a Holy Council has cared for the land in the name of the god who is to return. The crown still lies where he put it, and every morning somebody dusts it. The Council crowns a king to sit one step below it and keep it until then.
 
 The Council's soldiers wear gold, and nobody on earth is better drilled. Where the grey comes up out of the ground, they stand before it shoulder to shoulder, and they call this the Vigil. No one leaves a post. When one falls, the next steps into the place. Each has sworn to die there gladly, for the god is coming, and somebody must keep the ground until then.
 
@@ -80,19 +80,17 @@ One evening the pale robes came up the street, asking for her by name. She took 
 
 Tansy has not liked to leave a thing half done since. She learned every leaf her mother knew, and then she went to people who knew more. She does not call herself holy, and she is rather puzzled when others try. She boils the water, washes her hands and stays until the fever turns.
 
-### Kindness and the lie
+### Kindness and the liar
 
-Its one line: One of them believes, and the other needs to be believed.
+Its one line: She was born kind, and she was taught to lie.
 
 Long ago, somebody gave away half of their bread and never thought of asking for anything in return. That was the first kindness. It was a little foolish, and people have made use of it ever since, but it cannot be put out. Whenever one of its lives ends, another begins, and each time it believes in everyone all over again.
 
-The first lie came soon after. It was a small one, told to spare somebody's feelings, and nobody ever took it back. When magic awakened, the lie opened its eyes. It chose a shape that people like to listen to, and the name of a star that is said to bring good news: Nashira. She points at you across a crowded room as though she had been waiting for you alone.
+So it was born again, as a girl named Lielle.
 
-But a lie cannot live unless somebody believes it, and nobody believes as kindness does. So when kindness was born again, as a girl named Lielle, Nashira found her before anyone else could. She taught her everything she knew. And when Lielle believed in her completely, there was nothing left to win, and Nashira betrayed her.
+But the palace by the lake had no use for kindness. It took the child down a stair and taught her to smile, to lie and to kill, and she learned it all very well.
 
-Since then Lielle has sworn never to trust again, which kindness had not done in any of its lives before. She thinks that her sweetness is a mask, and that the dark beneath it is her true face. She has it the wrong way round. Whenever she catches herself being kind, she calls it practice.
-
-And if you ask Nashira about Lielle, she says that she never cared for her. It is the only thing she ever says without pointing at anyone. People forget that she always lies.
+Now she thinks that her sweetness is a mask, and that the dark beneath it is her true face. She has it the wrong way round. Whenever she catches herself being kind, she calls it practice.
 
 ### The snow child
 
@@ -140,7 +138,7 @@ Soft, trusting and full of hope, she will sit up all night with anybody. She sin
 She is the first kindness, born once more, and the palace made an assassin of her. Great names have fallen by her hand, and not one has led back to her.
 
 **Path**
-Nashira was her teacher, then her partner, and she believed in her. Nashira betrayed her. She barely lived, and she swore never to trust again.
+She kills for Argenmere and for nobody else, and she lies to everyone, sweetly. Only Solenne, who taught her, has never once been fooled.
 
 **Heart**
 Sweet, smiling, innocent: she thinks it is only a mask. The water beneath runs deep, and it grows darker, yet at the very bottom lies something kind.
@@ -156,16 +154,16 @@ Hand in hand they wander the spirit realm. They protect all who were left behind
 **Heart**
 People kneel to the white one and run from the black one. Yet in truth the white one is a dark wolf, and the black one an angel. Only Mor knows.
 
-### Nashira
+### Solenne
 
 **Past**
-The first lie ever told was a small one, and nobody took it back. When magic awakened, it opened its eyes and gave itself the name of a star.
+Magic woke in her as fire, in a land that drills its soldiers and had no drill for her. So she taught herself, and in time the king took notice.
 
 **Path**
-She taught Lielle to smile, to lie and to kill, and then became her partner. When Lielle believed in her completely, Nashira betrayed her.
+She counsels the gold king and tells him what his Council will not. Once, as his envoy to silver, she took a young liar for her pupil.
 
 **Heart**
-She tells you what you long to hear, and has promised everyone the same star. Ask about Lielle, and she says that she never cared for her.
+Warm, patient and very hard to fool, she wears a white flower and will light a lamp for anyone who says that they do not need one.
 
 ### Isveig
 
@@ -223,7 +221,7 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Evamor | The Unbroken Circle |
 | Eva, alone | The First Breath |
 | Mor, alone | The Last Breath |
-| Nashira | The Brightest Night |
+| Solenne | The King's Lamp |
 | Isveig | The Waking Frost |
 | Severine | The Patient Blade |
 | Reinhart | The Sworn Shield |
@@ -253,10 +251,10 @@ Why would I ever lie to you?
 Eva, first row: We will keep you alive!
 Mor, second row: For now. I am in no hurry.
 
-### Nashira
+### Solenne
 
-Do you see that star? It is yours.
-I have never told anyone that before.
+Come closer. This fire has manners.
+The king can wait. He often does.
 
 ### Isveig
 
@@ -302,11 +300,11 @@ She is soft, trusting and full of hope, sings when she is frightened, and will n
 
 ### Lielle
 
-She grew up within the walls of a palace, and there she was made into an assassin. Her teacher was a mage named Nashira, and she learned her lessons far too well. Only one person lies better than she does, and no one betrays so gently.
+She grew up within the walls of a palace, and there she was made into her kingdom's own assassin. A mage of the gold kingdom, Solenne, was her mentor. Lielle is very cunning, and she lies to everybody.
 
 To those who meet her she is all sweetness and innocence, with a smile that never fades. Behind it waits a quick and cunning mind. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught.
 
-Then Nashira, who had become her partner, betrayed her, and she barely came away with her life. In that hour she swore that she would never trust again. Something dark took root in her then, deep down where no light goes, and it is growing still. But something older lies beneath it, and it is kind.
+Something dark has taken root in her, deep down where no light goes, and it is growing still. But something older lies beneath it, and it is kind.
 
 Now she has come out of the Silver Kingdom with a mission, and has joined the little company that walks under the golden banner by pretending to be somebody she is not. What her mission is, nobody knows.
 
@@ -332,9 +330,9 @@ There is one thing that Eva has never asked, and that is whether she ever woke f
 
 Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her big sister is a great fool, and has never once let go of her hand. Say their names in one breath, and there is a word in the middle that neither of them has alone. Even their weapons tell of it: Eva's swords are white, and Mor's bow is black, for each of them carries a piece of the other. And each of them has the other's colour at the very bottom of her heart, where only a fall can bring it to light.
 
-### Nashira
+### Solenne
 
-Her long version is "Kindness and the lie", above. She has it together with Lielle.
+Solenne is a grown woman of the gold kingdom, a mage of fire and light and counsellor to its king. Her hair is the colour of an evening fire, and there is a white flower in it. She once went to Argenmere as the king's envoy, and took Lielle for her pupil.
 
 ### Isveig
 

@@ -1,5 +1,11 @@
 # Story team
 
+## Now (1 January 2027): Solenne in, Nashira out (`claude/happy-shannon-cfe49e`)
+
+- **Done:** story text only, as in `Design/story/OWNER.md`, last part. `check_story.py`: bad 0. Not seen in Unity.
+- **Merge together with Model lead 151's branch:** the hero page, title, spoken line and voices are keyed `Solenne`, so the code must have that hero and no `Nashira`.
+- **Left to others:** `role.Nashira` in `screens.txt` and the `Nashira` playground and patch lines (UI writer); code, model, card, `Trial.cs` comment (Model lead). Story work is otherwise on hold.
+
 ## Now (31 December 2026): Tansy, Reinhart and Suyin (`claude/story-tansy`, on `main`)
 
 - **Done:** Tansy holds Celestia's part in chapters, scenes, hero page, voices, world pages and titles, with a story of her own (not holy). Reinhart and Suyin have Past, Path, Heart, title, spoken line and voices. `check_story.py`: bad 0. Not seen in Unity.
