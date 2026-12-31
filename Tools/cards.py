@@ -33,7 +33,7 @@ HEROES = {
     "lielle": dict(       # her 5:7 card, as Lin's
         faces=[head(354, 264, 82)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("water-square", (0, 0, 512, 512)), ("current-square", (0, 0, 512, 512)), ("trust-square", (0, 0, 512, 512)), ("smile-square", (0, 0, 512, 512))], ultimate=("smile-square", (84, 0, 344, 512))),
-    "tansy": dict(faces=[head(352, 262, 88)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+    "tansy": dict(faces=[head(352, 262, 80)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("remedy-square", (0, 0, 512, 512)), ("cover-square", (0, 0, 512, 512)), ("belt-square", (0, 0, 512, 512)), ("hand-square", (0, 0, 512, 512))], ultimate=("hand-square", (84, 0, 344, 512))),
     "severine": dict(faces=[head(338, 260, 82)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("answer-square", (0, 0, 512, 512)), ("closer-square", (0, 0, 512, 512)), ("lesson-square", (0, 0, 512, 512)), ("cut-square", (0, 0, 512, 512))], ultimate=("cut-square", (84, 0, 344, 512))),
