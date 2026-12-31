@@ -1,6 +1,6 @@
 """solenne_shape.py: what was measured on Solenne's sheet: colours, trunk, skirt, sleeves and the ways of her hair, as places of the fight body in metres. Run by make_solenne.py after the ways into the grown body (T, L, A, H, G, SV)."""
 # ---------------------------------------------------------------- colours: plain, shade, light. The light of the game makes pale colours brighter (measured on Reinhart), so white and hair are a step darker than on the sheet.
-SHADED = dict(skin=("fdeadc", "e9bfae", "ffefe2"), white=("dedadd", "b2aabb", "efecec"), lining=("bab6c4", "948e9f", "cbc8d2"), veil=("ddd9dd", "b3abbc", "ece9ea"), gold=("aa7f4b", "6e4a2d", "e0b878"), carve=("80582f", "54361f", "a87c48"),
+SHADED = dict(skin=("fdeadc", "e6b3a3", "ffefe2"), white=("e2dee0", "aea6ba", "f2efee"), lining=("bab6c4", "948e9f", "cbc8d2"), veil=("dfdbdf", "aea6b9", "eeebec"), gold=("ae834d", "704a2d", "f2d49c"), carve=("80582f", "54361f", "a87c48"),
               hair=("ec7c4c", "b9492f", "fca66e"), mid=("dd6a40", "a83e2a", "f0875a"), deep=("bf5034", "83301f", "d96a45"), peach=("efa56e", "cd7a4c", "fbc592"), line=("7d6a72", "5c4a54", "9c8a92"), petal=("ecebee", "bdb8c8", "f8f7f8"), sole=("9a6d42", "5f3f28", "b98a58"), flush=("f3cfc2", "dba596", "f8dcd0"))
 TIPS = dict(hair=("f29db4", "cf6f93", "fbbecd"), mid=("e68aa6", "bf5f86", "f2a5bb"), deep=("d0718f", "9c4a6c", "e08ca6"), peach=("f0b29c", "d58d80", "f8cbb8"), veil=("eccfc6", "cba7a4", "f4ded6"))          # what a field runs into: hair at its ends, the sleeve where the arm shows through
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT, LENGTH = {}, {}
@@ -8,6 +8,9 @@ rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
 def tones(name, base): return tuple(rgb(c) for c in SHADED[name][1:])
 _c = lambda z, zs, xs: float(np.interp(z, zs, xs))
 g_ = lambda x, mid, wide: math.exp(-((x - mid) / wide) ** 2)
+def even(zs, xs):
+    """A smooth way through measured values, without corners."""
+    q = np.linspace(zs[0], zs[-1], 400); t = np.array([curve(float(z), list(zs), list(xs)) for z in q]); return lambda z: float(np.interp(z, q, t))
 
 # ---------------------------------------------------------------- trunk: height, front, back, half width
 TRUNK = [(.700, -.076, .074, .122), (.74, -.082, .078, .128), (.78, -.086, .082, .132), (.82, -.089, .083, .132), (.86, -.092, .079, .127), (.90, -.095, .069, .116), (.93, -.096, .060, .105), (.96, -.096, .051, .092), (.985, -.096, .047, .0835), (1.00, -.096, .046, .0815), (1.02, -.098, .046, .083),
@@ -30,14 +33,21 @@ REARX, REARY = (.200, .202, .202, .187, .165, .1515, .144, .135, .115, .100, .08
 FROX, FROY = (-.116, -.109, -.105, -.096, -.072, -.012, .012, .034, .067, .078, .084, .078, .074), (-.088, -.0895, -.091, -.0915, -.0895, -.085, -.084, -.083, -.080, -.076, -.066, -.072, -.074)
 OZ = (.11, .207, .28, .35, .457, .55, .62, .70, .80, .86, .90, .94, .96, .980)
 WIDE, FORE, BEHIND = (.343, .312, .280, .245, .208, .185, .170, .165, .157, .145, .127, .115, .104, .092), (-.190, -.172, -.158, -.146, -.132, -.121, -.118, -.113, -.112, -.112, -.112, -.1065, -.1045, -.100), (.300, .280, .255, .2235, .178, .140, .124, .115, .103, .090, .077, .064, .057, .050)
-HEMU = (0, .02, .04, .065, .12, .16, .20, .235, .27, .34, .41, .445, .48, .53, .57, .64, .714, .78, .85, .88, .91, .95, 1); HEMZ = (.111, .135, .170, .205, .175, .150, .128, .116, .135, .105, .135, .116, .128, .155, .175, .200, .207, .195, .172, .157, .130, .124, .120)
-def hem(u): return float(np.interp(u, HEMU, HEMZ))
-PLEATS = ((.145, 1), (.225, 1), (.300, -1), (.385, 1), (.455, -1), (.545, -1), (.640, 1), (.740, -1), (.845, -1), (.925, -1))          # where a fold lies over the next: place, and the side its shade falls to
+HEMU = (0, .02, .04, .065, .12, .16, .20, .235, .27, .34, .41, .445, .48, .53, .57, .64, .714, .78, .85, .88, .91, .95, 1); HEMZ = (.106, .118, .140, .180, .172, .150, .128, .117, .134, .110, .134, .117, .128, .155, .172, .190, .197, .188, .170, .157, .130, .124, .120)
+hem = even(HEMU, HEMZ); _rx, _ry, _fx, _fy = (even(EZ, q) for q in (REARX, REARY, FROX, FROY)); _wide, _fore, _behind = (even(OZ, q) for q in (WIDE, FORE, BEHIND))
+PLEATS = ((.108, -1), (.224, -1), (.456, 1), (.574, 1), (.880, -1))          # where a fold lies over the next: place, and the side its shade falls to
 def pleat(u, k=.030):
     """Up to 1 right beside the edge of a fold, in its shade; falls off to the side."""
     return max(max(0, math.exp(-(d * (u - p)) / k) if d * (u - p) >= 0 else 0) for p, d in PLEATS)
+WEDGES = ((.030, .010, .50, .40), (.165, .018, .62, .42), (.285, .020, .74, .40), (.340, .012, .82, .26), (.395, .020, .70, .40), (.515, .018, .64, .42), (.640, .020, .66, .38), (.700, .014, .74, .30), (.762, .020, .62, .40), (.825, .016, .72, .42), (.932, .012, .62, .40))          # painted folds: place, half width at the hem, height where they end, depth
+def wedge(u, z):
+    dark = 0
+    for p, w, top, much in WEDGES:
+        t = (z - .12) / (top - .12)
+        if t < 1: h = w * (1 - max(0, t)) + .0015; dark = max(dark, much * step(-h, -h * .55, u - p) * step(h, -h * .3, u - p) * step(1, .80, t))
+    return dark
 def skirt(u, z, off=0):
-    w, f, b = _c(z, OZ, WIDE), _c(z, OZ, FORE), _c(z, OZ, BEHIND); mid, d = (f + b) / 2, (b - f) / 2; e0, e1 = ((_c(z, EZ, X_), _c(z, EZ, Y_)) for X_, Y_ in ((REARX, REARY), (FROX, FROY)))
+    w, f, b = _wide(z), _fore(z), _behind(z); mid, d = (f + b) / 2, (b - f) / 2; e0, e1 = (_rx(z), _ry(z)), (_fx(z), _fy(z))
     low = step(.88, .35, z); a0 = math.atan2(e0[0] / w, (mid - e0[1]) / d) - deg(13) * low; a1 = math.atan2(e1[0] / w, (mid - e1[1]) / d) + deg(8) * low; a = a0 + (math.tau + a1 - a0) * u
     wave_ = .0060 * step(.76, .30, z) * math.cos(math.tau * 9 * u + .6) - .0120 * step(.72, .25, z) * pleat(u, .022) + off
     P_ = lambda q, o: np.array((math.sin(q) * (w + o), mid - math.cos(q) * (d + o))); p = P_(a, wave_)
@@ -67,12 +77,14 @@ for i_, way in enumerate(FALL):
     e_ = np.linspace(0, 1, 21); q_ = np.stack([np.interp(e_, t_, q_[:, k]) for k in range(3)], 1)
     for _ in range(3): q_[1:-1] = (q_[:-2] + 2 * q_[1:-1] + q_[2:]) / 4
     _F[i_] = q_
+OUTER = 1
 def hung(u, v, off=0):
     """u: round the arm (0 to 1, from the outside backwards), v: from the band (0) to the edge (1), as it hangs at her left."""
     c = (u % 1) * FALLS; i = int(c) % FALLS; x = c - int(c); r = min(19, int(v * 20)); y = v * 20 - r; P_ = [_F[(i + k) % FALLS, r] * (1 - y) + _F[(i + k) % FALLS, r + 1] * y for k in (-1, 0, 1, 2)]; cat = .5 * (2 * P_[1] + (P_[2] - P_[0]) * x + (2 * P_[0] - 5 * P_[1] + 4 * P_[2] - P_[3]) * x * x + (3 * P_[1] - P_[0] - 3 * P_[2] + P_[3]) * x ** 3)
     if off:
-        a = hung(u + .02, v) - hung(u - .02, v); b = hung(u, min(1, v + .04)) - hung(u, max(0, v - .04)); n = np.cross(a, b); n /= np.linalg.norm(n) + 1e-9; m_ = np.mean([_F[k, r] for k in range(FALLS)], 0); n = -n if v < .4 and np.dot(n, cat - m_) < 0 else n; cat = cat + n * off
+        a = hung(u + .02, v) - hung(u - .02, v); b = hung(u, min(1, v + .04)) - hung(u, max(0, v - .04)); n = np.cross(a, b); n /= np.linalg.norm(n) + 1e-9; cat = cat + n * off * OUTER
     return cat
+OUTER = 1 if hung(0, .3, .001)[0] > hung(0, .3)[0] else -1
 def sleeve(s, u, v): return turned_back(s, hung(u, v))
 
 # ---------------------------------------------------------------- hair. The crown is one round shape; below it the long hair is a wide bow behind her (u from her right front edge -1 to her left 1).
@@ -86,7 +98,8 @@ def on_crown(x, y, off=0):
 def crown_y(x, z, back=False, off=0): q = max(0, 1 - (x / CSIZE[0]) ** 2 - (max(0, z - CROWN[2]) / CSIZE[3]) ** 2); return CROWN[1] + (1 if back else -1) * (CSIZE[2 if back else 1] * math.sqrt(q) + off)
 MZ = (.88, .90, .94, .98, 1.02, 1.06, 1.10, 1.14, 1.18, 1.22, 1.24, 1.28, 1.32, 1.36, 1.38, 1.42)
 MW, MB, MF = (.130, .155, .200, .222, .243, .242, .226, .216, .198, .163, .148, .129, .121, .1130, .1075, .1060), (.170, .185, .210, .228, .240, .250, .252, .245, .222, .182, .163, .143, .132, .1260, .1235, .1220), (.125, .120, .115, .110, .100, .085, .078, .076, .073, .068, .058, .038, .024, .018, .018, .018)
-def mane(u, z, off=0): a = u * math.pi / 2; w, b, f = (_c(z, MZ, q) for q in (MW, MB, MF)); return (math.copysign(abs(math.sin(a)) ** .92, u) * (w + off), f + (b + off - f) * max(0, math.cos(a)) ** .85, z)
+_mw, _mb, _mf = (even(MZ, q) for q in (MW, MB, MF))
+def mane(u, z, off=0): a = u * math.pi / 2; w, b, f = _mw(z), _mb(z), _mf(z); return (math.copysign(abs(math.sin(a)) ** .92, u) * (w + off), f + (b + off - f) * max(0, math.cos(a)) ** .85, z)
 def pinkness(x, z): return step(1.145 + .07 * min(1, abs(x) / .25), 1.000 + .06 * min(1, abs(x) / .25), z)
 def braid_z(u): return float(np.interp(abs(u), (0, .3, .6, 1), (1.374, 1.380, 1.392, 1.408)))          # the crown braid; the long hair begins under it
 def combed_way(a, b, n=9, off=0):
