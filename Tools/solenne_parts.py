@@ -116,15 +116,20 @@ on_belt = lambda x, y, off=0: belt(x, y, off)            # x: the angle, y: from
 for t in (.045, .955): line([on_belt(a, t, .0010) for a in ANGLES], .0017, "carve", trunk, closed=True)
 for t in (.12, .88): line([on_belt(a, t, .0010) for a in ANGLES], .0007, "carve", trunk, sides=3, closed=True)
 cut_ = dict(colour="carve", weight=trunk, up=.0022, thick=.003)
-for k in (1, .80): ribbon(on_belt, [(.43 * k, .5), (0, .5 + .43 * k), (-.43 * k, .5), (0, .5 - .43 * k)], .0095 if k == 1 else .006, closed=True, **cut_)
+lit_ = dict(colour="gold", weight=trunk, up=.0026, thick=.0032, light=lambda t: .97)          # raised edges that catch the light
 scroll = lambda cx, cy, r, turns, dir_=1, n=13: [(cx + dir_ * .012 * r * (1 - .72 * t) * math.cos(math.tau * turns * t), cy + .0135 * r * (1 - .72 * t) * math.sin(math.tau * turns * t)) for t in np.linspace(0, 1, n)]
+rhomb = lambda k: [(.43 * k, .5), (0, .5 + .43 * k), (-.43 * k, .5), (0, .5 - .43 * k)]
+for k, w in ((1.03, .010), (.80, .008), (.58, .005)): ribbon(on_belt, rhomb(k), w, closed=True, **cut_)
+for k, w in ((.915, .0085), (.69, .005)): ribbon(on_belt, rhomb(k), w, closed=True, **lit_)
+ribbon(on_belt, [(.040, .5), (0, .60), (-.040, .5), (0, .40)], .016, closed=True, **lit_)          # the ornament in the middle: a small bright stone setting with four leaves
+for q in (1, -1):
+    ribbon(on_belt, smooth([(0, .5 + q * .15), (q * .028, .5 + q * .20), (0, .5 + q * .29)], 3), .010, **lit_); ribbon(on_belt, smooth([(q * .075, .5), (q * .12, .55), (q * .20, .5), (q * .12, .45), (q * .075, .5)], 3), .008, **lit_)
+    for p_ in (1, -1): ribbon(on_belt, smooth([(q * .05, .5 + p_ * .10), (q * .12, .5 + p_ * .15), (q * .13, .5 + p_ * .23)], 3), .006, **cut_)
 for s in (1, -1):
-    ribbon(on_belt, [(s * .43, .5), (s * .66, .86), (s * .90, .5), (s * .66, .14)], .008, closed=True, **cut_)
-    for x_, y_ in ((.66, .5), (.30, .78), (.30, .22)): ribbon(on_belt, scroll(s * x_, y_, 10 if x_ == .66 else 7, 1.6, s), .006, **cut_)
-    ribbon(on_belt, scroll(s * 1.28, .5, 19, 2.3, s, 24), .007, **cut_)
-    for y_ in (.16, .84): ribbon(on_belt, [(s * (1.02 + .52 * t), y_ + .06 * math.sin(math.tau * 1.5 * t)) for t in np.linspace(0, 1, 9)], .006, **cut_)
-ribbon(on_belt, smooth([(-.13, .5), (0, .66), (.13, .5), (0, .34), (-.13, .5)], 3), .006, **cut_)
-for q in range(4): c_, n_ = math.cos(math.tau * q / 4), math.sin(math.tau * q / 4); ribbon(on_belt, [(.05 * c_, .5 + .07 * n_), (.17 * c_, .5 + .22 * n_)], .006, **cut_)
+    for p_ in (1, -1):          # leaves that spring from the corners of the rhomb
+        ribbon(on_belt, smooth([(s * .45, .5 + p_ * .02), (s * .54, .5 + p_ * .24), (s * .72, .5 + p_ * .35), (s * .96, .5 + p_ * .20)], 4), .008, **cut_); ribbon(on_belt, smooth([(s * .50, .5 + p_ * .05), (s * .58, .5 + p_ * .19), (s * .72, .5 + p_ * .27), (s * .88, .5 + p_ * .16)], 4), .0065, **lit_)
+        ribbon(on_belt, scroll(s * .30, .5 + p_ * .31, 6, 1.4, s), .0055, **cut_); ribbon(on_belt, smooth([(s * 1.00, .5 + p_ * .30), (s * 1.14, .5 + p_ * .36), (s * 1.30, .5 + p_ * .32), (s * 1.52, .5 + p_ * .36)], 4), .006, **cut_)
+    ribbon(on_belt, scroll(s * .70, .5, 11, 1.6, s), .007, **cut_); ribbon(on_belt, scroll(s * .70, .5, 8.5, 1.2, s), .0045, **lit_); ribbon(on_belt, scroll(s * 1.28, .5, 19, 2.3, s, 24), .007, **cut_); ribbon(on_belt, scroll(s * 1.28, .5, 16.5, 1.9, s, 20), .0045, **lit_)
 
 # ---------------------------------------------------------------- legs and feet, bare
 LEG = [(.066, .0550, .0275, -.012, .0620), (.085, .0550, .0265, -.012, .0595), (.100, .0550, .0245, -.0085, .0550), (.115, .0553, .0240, -.0045, .0530), (.130, .0555, .0248, -.0010, .0525), (.150, .0570, .0232, .0, .0525), (.170, .0585, .0226, .0002, .0530), (.200, .0610, .0240, .0004, .0570), (.230, .0630, .0275, -.0005, .0625), (.260, .0665, .0315, -.0030, .0675), (.290, .0690, .0360, -.0060, .0720), (.320, .0692, .0400, -.0085, .0755),
