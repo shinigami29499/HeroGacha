@@ -61,12 +61,12 @@ public static partial class Poses
             coil = new() { hip = H(-.02f, .82f), pelvis = 8, turn = 74, chest = 22, twist = 74, lead = P(.20f, -.06f, .34f), rear = P(.14f, -.02f, .28f), leadElbow = P(.5f, -.8f, .4f), rearElbow = P(-.6f, -.8f, .4f), leadFoot = P(.30f, 0, -.04f), rearFoot = P(-.32f, 0, .08f), leadKnee = P(.9f, 0, .5f), rearKnee = P(0, 0, 1), open = .8f },
             hit = new() { hip = H(0, .94f), pelvis = -4, turn = 86, chest = -10, twist = 86, lead = P(.84f, -.06f, .24f), rear = P(-.82f, -.04f, .24f), leadElbow = P(.2f, -1, .1f), rearElbow = P(-.2f, -1, .1f), leadFoot = P(.38f, 0, -.04f), rearFoot = P(-.38f, 0, .06f), leadHeel = 8, rearHeel = 12, leadKnee = P(1, 0, .5f), rearKnee = P(-.3f, 0, 1), open = 1 },
         },
-        // Return to Light, after the call: from both hands held high, the light is brought down and sent forward to the fallen with both palms.
+        // Return to Light, after the call: from both hands held high and wide, clear of her hood, the light is brought down and sent forward to the fallen with both palms.
         ["rebirth"] = new()
         {
             part = Blow.Part.RearHand,
-            coil = new() { hip = H(-.04f, .96f), pelvis = -7, turn = 70, chest = -20, twist = 70, lead = P(.20f, .95f, .14f), rear = P(-.08f, .96f, .16f), leadElbow = P(.8f, 0, .5f), rearElbow = P(-.8f, 0, .5f), leadFoot = P(.24f, 0, -.04f), rearFoot = P(-.28f, 0, .06f), leadHeel = 20, rearHeel = 26, open = 1 },
-            way = new() { hip = H(.02f, .90f), pelvis = 0, turn = 60, chest = -2, twist = 56, lead = P(.66f, .66f, .10f), rear = P(.44f, .72f, .08f), leadElbow = P(0, -.4f, 1), rearElbow = P(-.3f, -.4f, 1), leadFoot = P(.34f, 0, -.06f), rearFoot = P(-.34f, 0, .08f), rearHeel = 18, open = 1 },
+            coil = new() { hip = H(-.04f, .96f), pelvis = -7, turn = 70, chest = -20, twist = 70, lead = P(.42f, .84f, .20f), rear = P(-.40f, .82f, .26f), leadElbow = P(.8f, 0, .5f), rearElbow = P(-.8f, 0, .5f), leadFoot = P(.24f, 0, -.04f), rearFoot = P(-.28f, 0, .06f), leadHeel = 20, rearHeel = 26, open = 1 },
+            way = new() { hip = H(.02f, .90f), pelvis = 0, turn = 60, chest = -2, twist = 56, lead = P(.68f, .62f, .16f), rear = P(.36f, .52f, .46f), leadElbow = P(0, -.4f, 1), rearElbow = P(-.3f, -.4f, 1), leadFoot = P(.34f, 0, -.06f), rearFoot = P(-.34f, 0, .08f), rearHeel = 18, open = 1 },
             hit = new() { hip = H(.10f, .76f), pelvis = 12, turn = 50, chest = 28, twist = 44, lead = P(.92f, -.14f, .08f), rear = P(.84f, -.24f, -.16f), leadElbow = P(0, -1, .4f), rearElbow = P(-.3f, -1, -.2f), leadFoot = P(.50f, 0, -.08f), rearFoot = P(-.44f, 0, .10f), rearHeel = 30, open = 1 },
         },
         // Lin's punch out of her guard: a flat wide hook of the rear fist, round through everything in front.

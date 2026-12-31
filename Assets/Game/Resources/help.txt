@@ -7,6 +7,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Ends: when the last enemy falls
 = Clear every round to win the fight.
 = Each round brings more and stronger enemies.
+= Small monsters come in packs of three.
 = In a long round, all hits get stronger and healing gets weaker.
 = Round [n:@giantevery] brings a giant.
 = A fallen hero stays down until a skill can [revive:revive] them.
@@ -90,7 +91,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Range: melee
 + Hits first: the nearest
 + Moves: runs
-= Has 6 times the health and comes in round [n:@giantevery].
+= Has far more health than most enemies and comes in round [n:@giantevery].
 = Its heavy blows [down:knock down].
 = Stops [n:@foedefense%] of every hit, like a knight.
 - Nothing can knock it down, and it never uses [block:block].
@@ -515,6 +516,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Column 3: [mana:mana] fills [n:@colback%] faster.
 = Columns 2 and 3 give it only while a hero lives in a column before them.
 = A column holds [n:@colmost] at most. Each sister of Evamor counts as one.
+= With seven melee fighters in the team, one column takes a fourth.
 = Each sister takes the bonus of her own column, in every form.
 - Defense, attack or [mana:mana].
 ! Keep a warrior in column 1, so that the heroes behind get their share.

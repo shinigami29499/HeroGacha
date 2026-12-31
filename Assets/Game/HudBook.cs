@@ -64,7 +64,7 @@ public partial class Hud
     /// <summary>A story fight that Lin fights by herself is running: another team would change nothing in it, so the page shows the heroes without the field.</summary>
     static bool Lone => StoryRun.On && Trial.Now.alone;
 
-    /// <summary>Heroes and team on one page (owner, 29 December 2026: "change the heroes ui and combine with team", "Heroe now show list with filtered calss elemenetal system"; the elements are gone since 31 December): at the left the field with the five places of the team (HudTeam.cs), at the right all heroes as cards and the classes. A tap on a card opens the page of the hero, pushed to the left the hero comes along with the finger onto the field.</summary>
+    /// <summary>Heroes and team on one page (owner, 29 December 2026: "change the heroes ui and combine with team", "Heroe now show list with filtered calss elemenetal system"; the elements are gone since 31 December): at the left the field with the places of the team (HudTeam.cs), at the right all heroes as cards and the classes. A tap on a card opens the page of the hero, pushed to the left the hero comes along with the finger onto the field.</summary>
     void Gallery()
     {
         inStory = false; bool fresh = Page != "heroes"; var glass = (((RectTransform)pages).rect.size, pages.GetComponent<Canvas>().scaleFactor, Lone);

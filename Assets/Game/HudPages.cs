@@ -89,17 +89,18 @@ public partial class Hud
         var team = Hero.Team.FindAll(h => h);
         if (team.Count > 0)
         {
-            float cw = Mathf.Min(300, (inner - (team.Count - 1) * Gap) / team.Count), ch = cw * 1.45f;
+            // Up to five stand in one line. A team of six or seven (eight bodies with both sisters) stands in two lines of wider, lower cards, else its names would be letters beside each other.
+            int lines = team.Count > 5 ? 2 : 1, across = (team.Count + lines - 1) / lines; float cw = Mathf.Min(300, (inner - (across - 1) * Gap) / across), ch = lines == 1 ? cw * 1.45f : Mathf.Min(196, cw * 1.45f); const float Under = 80; float middle = lines == 1 ? 0 : (inner - across * cw - (across - 1) * Gap) / 2;
             for (int i = 0; i < team.Count; i++)
             {
-                var h = team[i]; var c = At(pauseAt, Pad + i * (cw + Gap), y, cw, ch); var deep = new Color(.045f, .02f, .035f); float share = Mathf.Clamp01(h.Health / h.maxHealth); string word = h.half == Hero.Half.Mor ? "Mor" : h.half == Hero.Half.Eva ? "Eva" : h.Kit.hero;
-                Flat(At(c, 0, 0, cw, ch), deep).Round(18); Draw(At(c, 0, 0, cw, ch), Portrait(h.Kit, h.Place, cw / ch, .72f), h.Alive ? Color.white : new Color(.35f, .35f, .4f)).Round(18);
+                var h = team[i]; var c = At(pauseAt, Pad + middle + i % across * (cw + Gap), y + i / across * (ch + Under), cw, ch); var deep = new Color(.045f, .02f, .035f); float share = Mathf.Clamp01(h.Health / h.maxHealth); string word = h.half == Hero.Half.Mor ? "Mor" : h.half == Hero.Half.Eva ? "Eva" : h.Kit.hero;
+                Flat(At(c, 0, 0, cw, ch), deep).Round(18); Draw(At(c, 0, 0, cw, ch), h.half != Hero.Half.None ? Sister(h.half == Hero.Half.Eva, cw / ch) : Portrait(h.Kit, h.Place, cw / ch, lines == 1 ? .72f : .55f), h.Alive ? Color.white : new Color(.35f, .35f, .4f)).Round(18);
                 Flat(At(c, 0, ch - 140, cw, 140), A(deep, 0)).Foot(A(deep, .94f)).Ramp(0, .75f).Round(18).free = true; Word(At(c, 8, ch - 92, cw - 16, 46), word, (int)Mathf.Min(36, 36 * (cw - 20) / Wide(word, 36)), h.Alive ? Color.white : Pale, TextAnchor.MiddleCenter, true);
                 if (h.level > 0) Word(At(c, 8, ch - 46, cw - 16, 40), Said("level", h.level), 30, Pale, TextAnchor.MiddleCenter);
                 Flat(At(c, 0, ch + 12, cw, 16), A(Color.white, .18f)).Capsule(8); if (share > 0) Flat(At(c, 0, ch + 12, Mathf.Max(16, cw * share), 16), share > .3f ? new Color(.45f, .85f, .45f) : Fire).Capsule(8);
                 Word(At(c, 0, ch + 34, cw, 38), $"{Mathf.CeilToInt(Mathf.Max(0, h.Health))}", 30, Color.white, TextAnchor.MiddleCenter, true, false);
             }
-            y += ch + 80;
+            y += lines * (ch + Under);
         }
         if (StoryRun.On)
         {
