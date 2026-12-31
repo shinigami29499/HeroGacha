@@ -248,6 +248,12 @@ public static partial class HolyArt
         float on = S(0, .10f, t) * S(0, BarrierFall, left); if (on <= 0) return; var middle = feet + Vector3.up * Waist;
         gilt = !herbs; tone = colour; Gathers(staff, middle, own, t); gilt = false;
         float open = Over(Mathf.Max(0, t - .12f) / .30f), size = Round * 1.35f * (.25f + .75f * open) * (1 + .06f * struck);
+        if (colour == Iced)          // Isveig's barrier is ice: a shard stands for every sixth that is left
+            for (int k = 0; k < Sixths && k < share * Sixths - .001f; k++)
+            {
+                var p = Sixth(feet, k); float high = .46f * open * (k % 2 == 0 ? 1 : .72f); line[0] = p - Vector3.up * .20f; line[1] = p - Vector3.up * .02f; line[2] = p + Vector3.up * high; wide[0] = wide[2] = 0; wide[1] = .11f * open;
+                gilt = true; Stream(3, own + k * 7, Mathf.Max(.25f, struck), on, null); gilt = false;
+            }
         Card(herbs ? Kind.Sixths : Kind.OldSixths, middle, Right * size, Back * size, own, 1 - S(0, BarrierFall, left), Mathf.Max(struck, S(.46f, .18f, t)), on * S(.08f, .20f, t), share); tone = 0;
     }
     /// <summary>Her light on its way from the head of the staff to the place where it takes its shape, in the first third of a second.</summary>

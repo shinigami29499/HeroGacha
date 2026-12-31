@@ -14,8 +14,8 @@ The owner: "Improve current vfx and sfx make it more fit to project and more con
 **Still breaking it, worst first:**
 
 - Flat floor marks: the skill markers have the hero's colour and shapes (`Areas.Theme`, `Area.shader`). Not yet: `Pyre.Scorch`, `Domefire.Blast`, `Thrust.Crown`, `Fx.Ring`, `Fx.Quake`, `Fx.Fan` (all Lin's, already fire) and the small scorched spots of `Marks.cs`.
-- Reinhart and Suyin have hit marks and barriers but no effect of their own for their skills and ultimates.
-- Isveig's barrier is an ice-coloured ring, not ice.
+- Reinhart and Suyin: skills have steel plates, the gourd and crossed cuts (`Crafts.cs`); not yet seen in a fight, and their ultimates beyond Unbroken Wall and Three Crossings have none.
+- Isveig's barrier: ice shards on the ring (seen in the browser preview only).
 - Nightfall darkens the ground only.
 
 ## The rules
