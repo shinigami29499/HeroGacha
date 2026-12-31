@@ -1,12 +1,12 @@
 """solenne_paint.py: Solenne's picture (palette.png, 2048 wide). The lower left corner holds the plain fields of all colours; the rest is painted: skirt, top, sleeves, belt, crown, fringe with side locks, and the long hair. So folds, engraving and strands of hair stay sharp however few corners the mesh has, and no thin tubes are needed, which the outline of the game would turn into black bars.
 Run by make_solenne.py after solenne_shape.py. Row 0 of every field is its lower edge in the picture."""
-SIZE = 2048; CELL = 128          # one plain field
+WIDE_ = 2048; CELL = 128          # one plain field
 FIELD = dict(skirt=(0, 1024, 2048, 1024), sleeve=(1024, 768, 1024, 256), topR=(1024, 512, 512, 256), topL=(1536, 512, 512, 256), wall=(1024, 0, 1024, 512), crown=(0, 768, 1024, 256), belt=(0, 512, 1024, 256), **{f"piece{i}": (512 + i % 4 * 128, i // 4 * 256, 128, 256) for i in range(8)})          # left, lower edge, width, height
 ROUNDS = dict(sleeve=.03, crown=.03, belt=.03)          # these run once round her: how much of the beginning is painted again behind the end
-def place(field, a, b):
+def spot_in(field, a, b):
     """A place in the picture: a across the field (0 to 1), b up in it. For a field that runs round her also the length of one round."""
-    x, y, w, h = FIELD[field]; more = 1 + ROUNDS.get(field, 0); p = ((x + 2 + (w - 4) * a / more) / SIZE, (y + 2 + (h - 4) * min(1, max(0, b))) / SIZE)
-    return p + ((w - 4) / more / SIZE,) if field in ROUNDS else p
+    x, y, w, h = FIELD[field]; more = 1 + ROUNDS.get(field, 0); p = ((x + 2 + (w - 4) * a / more) / WIDE_, (y + 2 + (h - 4) * min(1, max(0, b))) / WIDE_)
+    return p + ((w - 4) / more / WIDE_,) if field in ROUNDS else p
 def placed(ids):
     """The places of the corners of one face, or nothing when the face has a plain colour."""
     at = [SPOT.get(i) for i in ids]
@@ -46,8 +46,8 @@ def tapered(points, wide, n=9):
 def rounder(folds, n=12): return [([(float(p[0]), float(p[2]), float(np.interp(t, np.linspace(0, 1, len(way)), [q[2] for q in way]))) for t, p in zip(np.linspace(0, 1, n), flow([(q[0], 0, q[1]) for q in way], n))], much) for way, much in folds]
 
 # ---------------------------------------------------------------- cloth
-def on_skirt(u, v): return place("skirt", u, 1 - v)
-def on_top(s, u, z): return place("topL" if s > 0 else "topR", u, float(np.interp(z, TOPZ, np.linspace(0, 1, len(TOPZ)))))
+def on_skirt(u, v): return spot_in("skirt", u, 1 - v)
+def on_top(s, u, z): return spot_in("topL" if s > 0 else "topR", u, float(np.interp(z, TOPZ, np.linspace(0, 1, len(TOPZ)))))
 CURL = [((px - 365) * .000625, 1.008 - py * .000625) for px, py in ((-90, 1282), (-40, 1291), (0, 1300), (60, 1311), (100, 1324), (112, 1336))]          # the edge of the corner that is turned over at the hem in front
 ROLL = (.12, .198, .316, .378, .457), (-.262, -.228, -.189, -.138, -.066)          # height and place aside of the line along which the front edge is turned over
 def paint_skirt():
@@ -79,7 +79,7 @@ def paint_sleeve():
     return inks("veil", .94 - 1.1 * dark - .24 * st(.05, .0, v), tip=.80 * arm_)
 
 # ---------------------------------------------------------------- the belt
-def on_belt_(a, t): return place("belt", (turned_(a) + math.pi) / math.tau, t)
+def on_belt_(a, t): return spot_in("belt", (turned_(a) + math.pi) / math.tau, t)
 turned_ = lambda a: (a + math.pi) % math.tau - math.pi
 def paint_belt():
     a, b = across("belt"); q = turned_(a * math.tau - math.pi); X, Y = q * .095, b * .078; clear = lambda x, mid, half, soft=.05: st(half + soft, half - soft * .3, np.abs(x - mid))
@@ -103,7 +103,7 @@ def glint(x, y, z):
     a = np.arctan2(x, -(y - .003)); mid = 1.4560 + .014 * np.exp(-((np.abs(a) - 1.75) / .55) ** 2) + .003 * np.sin(5 * a); saw = lambda t: np.abs((t / math.pi) % 2 - 1); up, low = .0040 + .0085 * saw(27 * a + .5) * (.5 + .5 * np.sin(7 * a)), .0040 + .0120 * saw(33 * a) * (.55 + .45 * np.sin(5 * a + 1))
     return st(mid - low - .0015, mid - low + .0010, z) * st(mid + up + .0015, mid + up - .0010, z) * st(-.95, -.65, np.sin(4 * a + .9) + .5 * np.sin(11 * a))
 def fine_hair(x): return .035 * np.sin(x / .0013) + .045 * np.sin(x / .0031 + 1) + .03 * np.sin(x / .0072 + 2)          # x in metres across the strands
-def on_crown_(az, el): lo = low_edge(az); return place("crown", (az + 180) / 360, (el - lo) / (90 - lo))
+def on_crown_(az, el): lo = low_edge(az); return spot_in("crown", (az + 180) / 360, (el - lo) / (90 - lo))
 def low_edge(az): return float(np.interp(abs(az), (0, 30, 44, 60, 74, 88, 100, 125, 180), (16, 14, 10, 4, -4, -14, -26, -40, -44)))          # the hair line: high over the forehead, down before the ear and behind it to the nape
 def paint_crown():
     a, b = across("crown"); az = a * 360 - 180; az = (az + 180) % 360 - 180; lo = np.interp(np.abs(az), (0, 30, 44, 60, 74, 88, 100, 125, 180), (16, 14, 10, 4, -4, -14, -26, -40, -44)); el = lo + (90 - lo) * b; g = np.array([[crown(p, low_edge(p) + (90 - low_edge(p)) * t) for p in np.linspace(-180, 180, 181)] for t in np.linspace(0, 1, 49)]); x, y, z = (larger(g[..., k], (az + 180) / 360, b) for k in range(3))
@@ -122,7 +122,7 @@ def paint_piece(i):
     for t, f0, f1, w in STRANDS.get(i, ((.36, .25, .85, .0005), (.68, .20, .92, .0006))): c = t + .03 * np.sin(5 * b); w_ = w * np.minimum(1, np.minimum(5 * (b - f0) / (f1 - f0), 5 * (f1 - b) / (f1 - f0))); dark = np.maximum(dark, .62 * np.where(w_ > 0, st(1.25, .5, np.abs(a - c) * wide / np.maximum(w_, 1e-6)), 0))
     rim = st(.0016, .0006, np.minimum(a, 1 - a) * wide) * st(.10, .30, b); arc = st(.10, .0, b) * st(0, .3, a) if i > 5 else 0
     return inks("hair", .56 + .44 * glint(x, y, z) + fine_hair(a * wide) - .12 * b - .40 * rim - .30 * arc - .60 * dark)
-def on_wall(u, z): return place("wall", (u + 1) / 2, (z - 1.020) / .405)
+def on_wall(u, z): return spot_in("wall", (u + 1) / 2, (z - 1.020) / .405)
 STREAKS = ((-.88, .030), (-.66, .022), (-.47, .034), (-.27, .020), (-.10, .030), (.09, .018), (.24, .032), (.43, .022), (.61, .034), (.80, .024), (.95, .020))          # narrow shadows between the strands of the long hair: place, half width
 def paint_wall():
     a, b = across("wall"); u, z = 2 * a - 1, 1.020 + .405 * b; x = larger(np.array([[mane(p, q)[0] for p in np.linspace(-1, 1, 81)] for q in np.linspace(1.020, 1.425, 41)]), a, b); d = np.zeros(u.shape)
@@ -134,6 +134,6 @@ def paint_wall():
 
 def drawing():
     """The whole picture without the plain fields, row 0 at the bottom."""
-    out = np.ones((SIZE, SIZE, 3)); made = dict(skirt=paint_skirt, sleeve=paint_sleeve, topR=lambda: paint_top(-1), topL=lambda: paint_top(1), wall=paint_wall, crown=paint_crown, belt=paint_belt, **{f"piece{i}": (lambda i=i: paint_piece(i)) for i in range(8)})
+    out = np.ones((WIDE_, WIDE_, 3)); made = dict(skirt=paint_skirt, sleeve=paint_sleeve, topR=lambda: paint_top(-1), topL=lambda: paint_top(1), wall=paint_wall, crown=paint_crown, belt=paint_belt, **{f"piece{i}": (lambda i=i: paint_piece(i)) for i in range(8)})
     for n, f in made.items(): x, y, w, h = FIELD[n]; out[y:y + h, x:x + w] = f()
     return np.clip(out, 0, 1)

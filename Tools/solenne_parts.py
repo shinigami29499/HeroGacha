@@ -202,7 +202,7 @@ for s in (1, -1):
     ax = np.array([math.cos(LOWERED), 0, -math.sin(LOWERED)]); sh = np.array(SHOULDER)
     for i, (u, v) in enumerate(flat):
         p = np.array(hung(u, v)); d = p - sh; l = float(d @ ax); near = np.linalg.norm(d - ax * l); arm_ = step(.105, .045, near) * step(.40, .33, l) * .85
-        fold = .5 + .5 * math.cos(math.tau * (FALLS * u + .1)); SPOT[first + i] = place("sleeve", u, 1 - v); TONE[first + i] = max(0, min(1, .88 - .40 * fold ** 4 * step(.10, .5, v) - .34 * step(.16, .02, v) * (.5 + .5 * math.cos(math.tau * 14 * u)) - .30 * step(.35, .8, (.5 + .5 * math.cos(math.tau * (FALLS * u / 3 + .4)))) * step(.4, .8, v))); LENGTH[first + o + i] = .35 * arm_; TONE[first + o + i] = .46 - .20 * fold * v
+        fold = .5 + .5 * math.cos(math.tau * (FALLS * u + .1)); SPOT[first + i] = spot_in("sleeve", u, 1 - v); TONE[first + i] = max(0, min(1, .88 - .40 * fold ** 4 * step(.10, .5, v) - .34 * step(.16, .02, v) * (.5 + .5 * math.cos(math.tau * 14 * u)) - .30 * step(.35, .8, (.5 + .5 * math.cos(math.tau * (FALLS * u / 3 + .4)))) * step(.4, .8, v))); LENGTH[first + o + i] = .35 * arm_; TONE[first + o + i] = .46 - .20 * fold * v
 
 # ---------------------------------------------------------------- hair
 SMOOTHED = {}
@@ -229,7 +229,7 @@ for i in range(len(flat_)):
     for j, az in enumerate(AZ): SPOT[k0 + i * len(AZ) + j] = on_crown_(az, E_[j][max(0, i - 1)])
 # the fringe and one broad lock on each side: flat pieces that overlap, with short points at the brows and at the jaw (piece_grid)
 for i in range(8):
-    name = PIECES[i][0] if i < 6 else ("Hair_lock_longL", "Hair_lock_longR")[i - 6]; n, m = ((12, 6) if LOW else (20, 9)) if i < 6 else ((18, 8) if LOW else (30, 13)); grid = [[(p, place(f"piece{i}", b / (m - 1), a / (n - 1))) for b, p in enumerate(r)] for a, r in enumerate(piece_grid(i, n, m))]
+    name = PIECES[i][0] if i < 6 else ("Hair_lock_longL", "Hair_lock_longR")[i - 6]; n, m = ((12, 6) if LOW else (20, 9)) if i < 6 else ((18, 8) if LOW else (30, 13)); grid = [[(p, spot_in(f"piece{i}", b / (m - 1), a / (n - 1))) for b, p in enumerate(r)] for a, r in enumerate(piece_grid(i, n, m))]
     if (grid[2][0][0][0] > grid[2][-1][0][0]) == (i != 7): grid = [r[::-1] for r in grid]
     tie = there(follow(name, [H(*q) for q in CHAINS_[name]]), None); first = len(V); surface([[H(*p) for p, _ in r] for r in grid], "hair", tie, lambda i, j: .5, "HAIR", thick=(.0024 if i < 6 else .0032) / BIG); one_light(first, "head")
     for k, (_, at_) in enumerate(q for r in grid for q in r): SPOT[first + k] = at_
