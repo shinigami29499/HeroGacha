@@ -1,3 +1,7 @@
+# 56 1.50 2027-01-01
+- Lielle has a new card and a new white and silver outfit.
+- Her rapier now has a pierced cup guard.
+
 # 55 1.49 2026-12-31
 - Reinhart carries a greatsword and a smaller shield, with new blows and a shoulder bash.
 - Severine and Reinhart now only walk.
