@@ -41,8 +41,8 @@ KINDS = {
                  subject='stone terrace with white columns and flowering branches overlooking a sea of clouds, golden morning'),
     'ground': dict(title='4 Battle ground, seen from above', first=(1280, 896), up=1.5, size=(2560, 1792),
                    words='scenery, ground texture, top-down view, directly from above, orthographic, flat ground filling the whole picture, '
-                         'no horizon, no sky, open clear middle, low details in the middle, muted midtones',
-                   subject='old temple courtyard, large irregular flagstones of pale stone, moss in the joints, a few fallen petals, grass and small flowers at the far and near edges'),
+                         'no horizon, no sky, open clear middle, low details in the middle, muted midtones, evenly lit, overcast noon daylight, everything lies flat',
+                   subject='old temple courtyard, large irregular flagstones of pale stone, moss in the joints, a few fallen petals, short grass, moss and tiny flowers at the far and near edges'),
 }
 FROM = dict(title='5 From a picture', words='scenery, ' + STYLE, subject='the same place at night, moonlight, lanterns lit')
 SEAM = 192          # ground only: width, in first-pass pixels, of the strip drawn again where left meets right
@@ -58,9 +58,9 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55):
         g[str(i)] = {'class_type': cls, '_meta': {'title': title}, 'inputs': inputs}
     node(1, 'CheckpointLoaderSimple', 'Model', ckpt_name=MODEL)
     node(2, 'PrimitiveStringMultiline', 'SUBJECT: change only this', value=subject or k['subject'])
-    node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=k['words'] + ', ' + STYLE, delimiter=', ')
+    node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=k['words'] + ', ' + (STYLE.replace('gentle rim light, ', '') if ground else STYLE), delimiter=', ')
     node(4, 'CLIPTextEncode', 'Prompt', text=['3', 0], clip=['1', 1])
-    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, spotlight, hole, pit, crater, vortex' if ground else ''), clip=['1', 1])
+    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post' if ground else ''), clip=['1', 1])
     if ground:
         node(6, 'LoadImage', 'Layout from above (leave)', image=guide)
         node(7, 'VAEEncode', 'Layout', pixels=['6', 0], vae=['1', 2])
@@ -137,7 +137,11 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
     w, h = KINDS['ground']['first']; r = np.random.default_rng(3)
     y = np.linspace(0, 1, h)[:, None] * np.ones((1, w))
     edge = np.clip((np.abs(y - .53) - .27) / .12, 0, 1)[..., None]
-    tint = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)])
+    def tint(c, least=0):
+        rgb = np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float)
+        return np.minimum(255, rgb * max(1.0, least / max(1.0, rgb @ (.299, .587, .114)))).astype(int)
+    lane_, rim_ = tint(lane, 115), tint(rim, 92)
+    lane, rim = '#%02x%02x%02x' % tuple(lane_), '#%02x%02x%02x' % tuple(rim_)
     a = tint(lane) * (1 - edge) + tint(rim) * edge
     im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im)
     # irregular flagstones, not rows: rows read as a brick wall. Everything repeats every w pixels, so left meets right.
@@ -171,10 +175,10 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
                           outline=tuple(int(c * .55) for c in tint(lane)), width=3)
     for n in range(1200 if paved else 2100):
         x, far = r.uniform(0, w), r.random() < .5
-        yy = r.uniform(0, h * .22) if far else r.uniform(h * .84, h); s = r.uniform(6, 22); base_ = rim
+        yy = r.uniform(0, h * .22) if far else r.uniform(h * .84, h); s = r.uniform(4, 12); base_ = rim
         if not paved and n >= 1200:          # loose dabs over the lane, so that it is earth and not a flat band
             yy, s, base_ = r.uniform(h * .28, h * .76), r.uniform(5, 16), lane
-        shade = r.uniform(.78, 1.2) if base_ == rim else r.uniform(.9, 1.1)
+        shade = r.uniform(.88, 1.12) if base_ == rim else r.uniform(.9, 1.1)
         for dx in (-w, 0, w):
             d.ellipse([x + dx - s, yy - s * .7, x + dx + s, yy + s * .7], fill=tuple(int(min(255, c * shade)) for c in tint(base_)))
     return im.filter(ImageFilter.GaussianBlur(1.2))

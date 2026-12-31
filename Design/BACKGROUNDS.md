@@ -54,7 +54,7 @@ What would keep a place closer still, not installed (the owner's yes is needed):
 
 The battle ground is painted flat from above. The game's camera adds the slant (44 degrees), so never ask for perspective. A picture of the layout (`ground_layout.png`, made by the script) keeps the view from above and the paved lane in the middle. So that the floor repeats from left to right, the two halves are swapped after drawing and the joint, now in the middle, is drawn again.
 
-A floor's subject names only what lies flat on the ground, and its colours. No fire, embers or night (they were drawn as a whirlpool of fire in the middle), no buildings, no carts or lamps: the game lights the floor, and things that stand are modelled in 3D. To see the picture as the camera will:
+A floor's subject names only what lies flat on the ground, and its colours. No fire, embers or night (they were drawn as a whirlpool of fire in the middle), no buildings, carts, lamps, hedges or fences. The floor is drawn evenly bright, as under a cloudy noon sky: the game adds night, lamps and shadows, so a dark picture turns black. Things that stand up, tall grass too, are modelled in 3D. To see the picture as the camera will:
 
     E:/Tool/ComfyUI/ComfyUI/ComfyUI/.venv/Scripts/python.exe -I Tools/comfy-style/backgrounds.py preview <ground.png> <out.jpg>
 
