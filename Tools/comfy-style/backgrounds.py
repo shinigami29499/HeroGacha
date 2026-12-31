@@ -241,6 +241,8 @@ def busy():
 def draw(kind, subject, seed, name, out, guide=GUIDE, far=.55):
     if kind == 'ground' and guide == GUIDE:
         upload()
+    if os.path.exists(os.path.join(OUT, 'HOLD')):          # somebody else needs the memory (a release build)
+        sys.exit('held: remove ' + OUT + '/HOLD to draw again')
     g = graph(kind, seed, subject, 'backgrounds/' + (name or kind), guide, far)
     start = time.time()
     while busy():          # somebody else is drawing (the owner's cards go first)
