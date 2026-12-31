@@ -1,3 +1,10 @@
+# 53 1.47 2026-12-31
+- Each hero's ground markers now have their own colour and shapes.
+- Isveig's barrier now rises as shards of ice.
+- Lielle, Reinhart and Suyin strike with the sword hand whichever way they face.
+- Mor holds the bow in the same hand whichever way she faces.
+- Lin has a new picture.
+
 # 52 1.46 2026-12-31
 - Recruit shows four heroes at a time in a ring that you turn with your finger or the mouse wheel.
 - On the small hero cards every face is now shown at the same size.
