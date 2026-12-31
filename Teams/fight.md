@@ -14,7 +14,20 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Their numbers:** Mor has 165 health and Eva 75, together as much as two heroes of their classes, and both have the full attack of their class (before: 85 by hand, 35 with the bow, attacks at 80 %). The wolf has 150 health (before 120), the angel 180 (before 150), both attack in full. Skills and ultimates are unchanged. With this split Eva falls first about as often as Mor (28 to 37), so both true forms are met.
 - **Win rates** (simulator, AUTO, chapter strengths not changed; one value is give or take 15 to 20):
 
-Being measured (`D:/AnimeArt/HeroGacha/work/fight-154/after.csv`).
+| Won, in % | 4 | 8 | 10 | 12 | 15 | 20 | 29 | 36 | 51 | 67 | 81 | 96 | endless, round |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| five heroes, before | 96 | 71 | 92 | 54 | 42 | 96 | 83 | 54 | 71 | 54 | 58 | 83 | 11.5 |
+| five heroes, now | 88 | 4 | 67 | 33 | 8 | 92 | 33 | 38 | 29 | 38 | 29 | 75 | 11.4 |
+| seven heroes, before | 100 | 96 | 100 | 92 | 71 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 16.2 |
+| seven heroes, now | 100 | 58 | 100 | 88 | 50 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 14.9 |
+| five with the sisters, before | 88 | 75 | 83 | 88 | 54 | 92 | 75 | 71 | 83 | 69 | | | 13.1 |
+| five with the sisters, now | | 71 | | | 54 | | 58 | 71 | | | | | 12.9 |
+| six with the sisters (seven places), before | | 79 | | 79 | 83 | | 100 | 100 | | | | | 14.2 |
+| six with the sisters, now | | 88 | | 88 | 88 | | 100 | 96 | | | | | 14.2 |
+| four with the sisters (five places), before | | | | 83 | 71 | | 12 | | | | | | 10.3 |
+| four with the sisters, now | | | | 29 | 25 | | 0 | | | | | | 10.4 |
+
+  Five is Lin, Severine, Lielle, Nashira, Tansy; seven adds Reinhart and Isveig; 24 fights a value, 32 for endless. **What it says:** without the position bonuses everybody is weaker, and a team of five feels it most, above all in chapters 8, 15, 29 and 51. A full team of seven still wins nearly everywhere except in chapters 8 and 15. The stronger sisters make up for the lost bonuses in a full team: she wins there as often as before. Chapters 8, 15 and 29 are the ones to look at if they shall be tuned again.
 
 - **Drafts for the UI writer** (nothing of it is in the game; **the skill texts and the two voice lines name the wrong sister until they are changed, so this should happen before the release**):
   - Patch lines: "Heroes now take the best place in the team by themselves." / "Places in the team no longer give stats." / "Evamor's two sisters now count as two heroes: each has more health, hits harder and has her own card in the fight."
