@@ -16,7 +16,7 @@ But spring did not stop at a single shoot. Another awakened, and another, and so
 
 ## The realms
 
-Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle and of the mage; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; Solenne, a mage of the gold kingdom, who is Lielle's mentor; Lielle, the reincarnation of naivety and kindness; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 30 to 37 and 43 to 68). That Lielle comes from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
+Each part is a page of the world's story in the game: the title, its one line, the text. The owner's words are a silver kingdom, the home of Lielle; a Holy Council with Celestia; Lin's village on the border of two kingdoms, where the ember spirit of the first fire blessed her; Celestia as the avatar of the spirit of the first dawn; the three kingdoms, gold (a holy city, strong in holy magic), silver (against magic, with its assassins and manipulators) and red (warriors who strengthen themselves with fire); Solenne, the red kingdom's high sorcerer, who is Lielle's mentor; Celestia, high priestess of the gold kingdom; Anselm, captain of the company that protects her; Reinhart, a small captain who keeps the red kingdom's gate; Lielle, the reincarnation of naivety and kindness; and Evamor, below. The rest is ours ([OURS.md](OURS.md), 30 to 37 and 43 to 68). That Lielle comes from Argenmere is told in its last two paragraphs only, so it can be changed there alone.
 
 ### The Lampless
 
@@ -36,11 +36,11 @@ Its one line: The Silver Kingdom, where everything shines and nobody speaks of t
 
 In the middle of Argenmere lies a lake so still that the sky comes down to rest in it. Silver sleeps in the hills all around, and on a clear night no one can say where the water ends and the moonlight begins. All through the long quiet it was a gentle place, with boats on the lake and bells in the hills, and it was happy to be looked at.
 
-But silver darkens when it is left alone, and since the magic woke it has darkened every night, from underneath. So the people of Argenmere polish, and every child there learns that what shines is good. They say that there is no magic, only tricks and sickness. They say that no god is coming and none is wanted, for people will save people. They are clever, and they are not always wrong.
+But silver darkens when it is left alone, and since the magic woke it has darkened every night, from underneath. So the people of Argenmere polish, and every child there learns that what shines is good. They say that there is no magic, only tricks and sickness. They say that no god is coming and none is wanted, for people will save people. Rather than ask for a thing, they arrange for you to offer it, and where that fails, somebody is found dead in the morning. They are clever, and they are not always wrong.
 
 And in the palace by the lake there is a stair of which nobody at court will speak. A child named Lielle was led down it. There she learned to smile, to lie and to kill, and she became the kingdom's own assassin, whom nobody is allowed to know about.
 
-One winter an envoy came from the gold king, a mage named Solenne, whom not even silver could lock away. She took the child for a pupil. Lielle has lied to her very often since, and not once with success.
+One winter an envoy came from the red king, a high sorcerer named Solenne, whom not even silver could lock away. She took the child for a pupil. Lielle has lied to her very often since, and not once with success.
 
 ### Orisande
 
@@ -52,7 +52,19 @@ The Council's soldiers wear gold, and nobody on earth is better drilled. Where t
 
 The Council is very polite to Argenmere, and Argenmere is very polite to the Council, as people are who have often been at war with each other. Neither of them likes to say who began it.
 
-Tansy is chief healer to the Council of Orisande, and the youngest who ever sat among them. The others have learned to wait. She never has. When they told her that hope could be sent from here by messenger, she took her satchel, gathered a small company and the golden banner, and set out to carry it from village to village herself. Nobody there has ever managed to say no to her.
+At the heart of Orisande stands a holy city, where everyone believes and holy magic answers more readily than anywhere else. Its high priestess is Celestia, who was a golden child and has never lost her hope. A company of knights guards her, and its captain, Anselm, is never more than half a pace ahead.
+
+### Garance
+
+Its one line: The Red Kingdom, where every soldier carries a fire inside.
+
+Where Orisande prays for its magic and Argenmere denies that there is any, Garance puts it to work. Its people call fire, but they do not throw it far or kneel before it. They take it into their own arms and legs, so that a blow lands twice as heavily and a tired soldier can stand until morning. No warriors anywhere are thought their equal.
+
+A child there learns to bank the inner fire, as one banks a stove for the night. Too little, and it is no use to anybody. Too much, and it eats the one who holds it.
+
+Now and then somebody is born whose fire will not stay inside. The greatest of these now living is Solenne, the high sorcerer, who could set the whole sky alight and would much rather boil a kettle.
+
+And at the gate of the Red Kingdom stands a small captain named Reinhart, who has let in more frightened people than he was strictly told to.
 
 ### Lin's village
 
@@ -157,10 +169,10 @@ People kneel to the white one and run from the black one. Yet in truth the white
 ### Solenne
 
 **Past**
-Magic woke in her as fire, in a land that drills its soldiers and had no drill for her. So she taught herself, and in time the king took notice.
+In Garance, soldiers hold their fire inside to strengthen their own arms. Hers would not stay there. She is now its high sorcerer.
 
 **Path**
-She counsels the gold king and tells him what his Council will not. Once, as his envoy to silver, she took a young liar for her pupil.
+She counsels the red king and tells him what his captains will not. Once, as his envoy to silver, she took a young liar for her pupil.
 
 **Heart**
 Warm, patient and very hard to fool, she wears a white flower and will light a lamp for anyone who says that they do not need one.
@@ -317,7 +329,7 @@ She is soft, trusting and full of hope, sings when she is frightened, and will n
 
 ### Lielle
 
-She grew up within the walls of a palace, and there she was made into her kingdom's own assassin. A mage of the gold kingdom, Solenne, was her mentor. Lielle is very cunning, and she lies to everybody.
+She grew up within the walls of a palace, and there she was made into her kingdom's own assassin. A high sorcerer of the Red Kingdom, Solenne, was her mentor. Lielle is very cunning, and she lies to everybody.
 
 To those who meet her she is all sweetness and innocence, with a smile that never fades. Behind it waits a quick and cunning mind. Many deaths that shook the powerful were her work. None of them bears her name, and she has never been caught.
 
@@ -349,7 +361,7 @@ Eva thinks that Mor is the wisest and kindest soul there is. Mor thinks that her
 
 ### Solenne
 
-Solenne is a grown woman of the gold kingdom, a mage of fire and light and counsellor to its king. Her hair is the colour of an evening fire, and there is a white flower in it. She once went to Argenmere as the king's envoy, and took Lielle for her pupil.
+Solenne is a grown woman of Garance, the Red Kingdom. She is its high sorcerer, who excels in spells of fire and has light at her call as well, and she is counsellor to its king. Her hair is the colour of an evening fire, and there is a white flower in it. She once went to Argenmere as the king's envoy, and took Lielle for her pupil.
 
 ### Isveig
 
