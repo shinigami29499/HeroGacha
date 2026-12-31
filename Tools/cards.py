@@ -20,24 +20,30 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "Assets/UI/Resources/Cards"
 # Since 29 December 2026 the head of every new card sits on the same mark (Design/cards/RULE.md), so the same two areas serve every hero.
 MARK_FACE, MARK_EYES = ("card", (257, 128, 206, 308)), ("card", (220, 212, 280, 103))
+def head(x, y, d):
+    """The face alone for the small cards (owner, 31 December 2026: every face the same share of its card). x, y: between the eyes; d: from there down to the chin; in points of the 720 x 1008 card."""
+    h = 3.2 * d; w = h * 206 / 308
+    return ("card", (round(x - w / 2), round(y - .45 * h), round(w), round(h)))
+
+
 HEROES = {
     "lin": dict(          # her 5:7 card ("card"), 720 x 1008: one face and one band of the eyes for all five places
-        faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        faces=[head(358, 262, 68)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("rising-square", (0, 0, 512, 512)), ("dome-square", (0, 0, 512, 512)), ("ember-square", (0, 0, 512, 512)), ("dragon-square", (0, 0, 512, 512))], ultimate=("dragon-square", (168, 0, 344, 512))),
     "lielle": dict(       # her 5:7 card, as Lin's
-        faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        faces=[head(362, 262, 66)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("water-square", (0, 0, 512, 512)), ("current-square", (0, 0, 512, 512)), ("trust-square", (0, 0, 512, 512)), ("smile-square", (0, 0, 512, 512))], ultimate=("smile-square", (84, 0, 344, 512))),
-    "tansy": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+    "tansy": dict(faces=[head(352, 262, 88)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("remedy-square", (0, 0, 512, 512)), ("cover-square", (0, 0, 512, 512)), ("belt-square", (0, 0, 512, 512)), ("hand-square", (0, 0, 512, 512))], ultimate=("hand-square", (84, 0, 344, 512))),
-    "severine": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+    "severine": dict(faces=[head(338, 260, 82)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("answer-square", (0, 0, 512, 512)), ("closer-square", (0, 0, 512, 512)), ("lesson-square", (0, 0, 512, 512)), ("cut-square", (0, 0, 512, 512))], ultimate=("cut-square", (84, 0, 344, 512))),
-    "reinhart": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+    "reinhart": dict(faces=[head(359, 262, 66)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("rim-square", (0, 0, 512, 512)), ("wall-square", (0, 0, 512, 512)), ("oath-square", (0, 0, 512, 512)), ("unbroken-square", (0, 0, 512, 512))], ultimate=("unbroken-square", (84, 0, 344, 512))),
-    "suyin": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+    "suyin": dict(faces=[head(358, 264, 90)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("measured-square", (0, 0, 512, 512)), ("draw-square", (0, 0, 512, 512)), ("unwatched-square", (0, 0, 512, 512)), ("crossings-square", (0, 0, 512, 512))], ultimate=("crossings-square", (84, 0, 344, 512))),
-    "nashira": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+    "nashira": dict(faces=[head(360, 265, 66)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("rain-square", (0, 0, 512, 512)), ("darkstar-square", (0, 0, 512, 512)), ("reach-square", (0, 0, 512, 512)), ("nightfall-square", (0, 0, 512, 512))], ultimate=("nightfall-square", (84, 0, 344, 512))),
-    "isveig": dict(faces=[MARK_FACE], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+    "isveig": dict(faces=[head(356, 264, 70)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("frostbite-square", (0, 0, 512, 512)), ("haul-square", (0, 0, 512, 512)), ("shatter-square", (0, 0, 512, 512)), ("ring-square", (0, 0, 512, 512))], ultimate=("ring-square", (84, 0, 344, 512))),
 }
 SHEET, SHARP = 1024, 2          # the points of the sheet, and how many pixels each point has
