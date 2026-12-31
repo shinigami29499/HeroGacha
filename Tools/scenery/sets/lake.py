@@ -10,7 +10,7 @@ LEAF, FRESH = '55708a', 'a9c4cf'
 def build(s, k):
     r = s.rng; R = r.uniform; mix = k.mix; W = s.water
     s.height = lambda x, z: np.where((z > 4.3) | (z > 3.55) & (np.abs(x) < 1.95), -14., 0.)
-    s.add('water', k.sheet(lambda u, v: ((u - .5) * 80, W + 0 * u, 4.35 + v * 46), 8, 8, (*k.hexa('323f7a')[:3], .40), 'paint', wide=80, high=46, sway=0.))
+    s.add('water', k.sheet(lambda u, v: ((u - .5) * 80, W + 0 * u, 4.35 + v * 46), 8, 8, (*k.hexa('323f7a')[:3], .30), 'paint', wide=80, high=46, sway=0.))
 
     # ---------------------------------------------------------------- the quay: slabs, a silver line, a landing stair in the middle
     for x0, x1 in ((-15.5, -1.9), (1.9, 15.5)):

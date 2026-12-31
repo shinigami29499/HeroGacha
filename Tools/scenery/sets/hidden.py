@@ -4,7 +4,7 @@ import numpy as np
 from . import things as t
 
 WOOD, PALEW, STONE, TILE, PAPER = '7a6656', 'a18c74', '98a09a', '69737a', 'efe8d2'
-LEAF, FRESH, MOSS = '4f7355', 'a5c088', '6f8f5c'
+LEAF, FRESH, MOSS = '648c62', 'bbd696', '7fa368'
 
 
 def build(s, k):

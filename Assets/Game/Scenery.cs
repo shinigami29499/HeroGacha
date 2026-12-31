@@ -20,17 +20,17 @@ public class Scenery : MonoBehaviour
     static readonly Place[] all =
     {
         new() { id = "lin-village", set = "village", chapters = new[] { 1 }, ground = new(.56f, .46f, .37f), low = new(.16f, .12f, .20f), high = new(.06f, .07f, .16f), thick = 20,
-                light = new() { sun = new(-.45f, .80f, -.40f), light = new(.44f, .52f, .92f), sky = new(.29f, .33f, .58f), haze = Color.white, tint = new(1, .99f, 1), cover = .36f, edge = .12f, drift = .012f, day = .25f, beams = .10f, shine = .16f, colour = 6 } },
-        new() { id = "mountain-yard", set = "yard", chapters = new[] { 2, 4, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102 }, ground = new(.68f, .60f, .48f), low = new(.80f, .66f, .52f), high = new(.62f, .62f, .68f), lamp = new(1, .52f, .18f), thick = 34,
-                light = new() { sun = new(.64f, .60f, -.48f), light = new(1.30f, 1.02f, .66f), sky = new(.52f, .58f, .70f), haze = Color.white, tint = new(1, 1, .98f), cover = .20f, edge = .14f, drift = .012f, day = .7f, beams = .12f, shine = .10f, colour = 9 } },
-        new() { id = "silver-city", set = "lake", chapters = new[] { 14 }, ground = new(.70f, .72f, .80f), low = new(.20f, .24f, .46f), high = new(.10f, .13f, .32f), lamp = new(.80f, .84f, 1), thick = 24,
-                light = new() { sun = new(-.40f, .78f, -.48f), light = new(.72f, .82f, 1.22f), sky = new(.36f, .41f, .72f), haze = Color.white, tint = new(.98f, .99f, 1), cover = .20f, edge = .12f, drift = .010f, day = .35f, beams = .08f, shine = .22f, colour = 8 } },
-        new() { id = "lamp-road", set = "avenue", chapters = new[] { 31 }, ground = new(.80f, .72f, .56f), low = new(.78f, .52f, .30f), high = new(.62f, .40f, .34f), lamp = new(1, .62f, .24f), thick = 30,
-                light = new() { sun = new(.62f, .60f, -.50f), light = new(1.42f, 1.02f, .56f), sky = new(.56f, .54f, .66f), haze = Color.white, tint = new(1, .99f, .97f), cover = .16f, edge = .14f, drift = .012f, day = .7f, beams = .12f, shine = .10f, colour = 10 } },
-        new() { id = "red-fortress", set = "fortress", ground = new(.58f, .34f, .30f), low = new(.44f, .16f, .13f), high = new(.30f, .12f, .20f), lamp = new(1, .47f, .15f), thick = 22,
-                light = new() { sun = new(.70f, .55f, -.45f), light = new(1.30f, .66f, .36f), sky = new(.46f, .38f, .52f), haze = Color.white, tint = new(1, .985f, .97f), cover = .24f, edge = .12f, drift = .014f, day = .45f, beams = .12f, shine = .14f, colour = 6 } },
-        new() { id = "hidden-village", set = "hidden", ground = new(.67f, .66f, .57f), low = new(.58f, .68f, .62f), high = new(.62f, .70f, .70f), lamp = new(1, .66f, .30f), thick = 16,
-                light = new() { sun = new(.50f, .78f, -.38f), light = new(1.02f, 1.02f, .78f), sky = new(.56f, .66f, .66f), haze = Color.white, tint = new(.99f, 1, .99f), cover = .26f, edge = .16f, drift = .010f, day = .75f, beams = .22f, shine = .10f, colour = 8 } },
+                light = new() { sun = new(-.45f, .80f, -.40f), light = new(.44f, .52f, .92f), sky = new(.29f, .33f, .58f), haze = Color.white, tint = new(1, .99f, 1), cover = .36f, edge = .12f, drift = .012f, day = .25f, beams = .05f, shine = .16f, colour = 6 } },
+        new() { id = "mountain-yard", set = "yard", chapters = new[] { 2, 4, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102 }, ground = new(.60f, .53f, .42f), low = new(.80f, .66f, .52f), high = new(.62f, .62f, .68f), lamp = new(1, .52f, .18f), thick = 34,
+                light = new() { sun = new(.64f, .60f, -.48f), light = new(1.30f, 1.02f, .66f), sky = new(.52f, .58f, .70f), haze = Color.white, tint = new(1, 1, .98f), cover = .20f, edge = .14f, drift = .012f, day = .7f, beams = .05f, shine = .14f, colour = 10 } },
+        new() { id = "silver-city", set = "lake", chapters = new[] { 14 }, ground = new(.58f, .61f, .71f), low = new(.20f, .24f, .46f), high = new(.10f, .13f, .32f), lamp = new(.80f, .84f, 1), thick = 24,
+                light = new() { sun = new(-.40f, .78f, -.48f), light = new(.72f, .82f, 1.22f), sky = new(.36f, .41f, .72f), haze = Color.white, tint = new(.98f, .99f, 1), cover = .20f, edge = .12f, drift = .010f, day = .35f, beams = .04f, shine = .22f, colour = 8 } },
+        new() { id = "lamp-road", set = "avenue", chapters = new[] { 31 }, ground = new(.72f, .64f, .49f), low = new(.78f, .52f, .30f), high = new(.62f, .40f, .34f), lamp = new(1, .62f, .24f), thick = 30,
+                light = new() { sun = new(.62f, .60f, -.50f), light = new(1.42f, 1.02f, .56f), sky = new(.56f, .54f, .66f), haze = Color.white, tint = new(1, .99f, .97f), cover = .16f, edge = .14f, drift = .012f, day = .7f, beams = .05f, shine = .10f, colour = 10 } },
+        new() { id = "red-fortress", set = "fortress", ground = new(.52f, .33f, .30f), low = new(.44f, .16f, .13f), high = new(.30f, .12f, .20f), lamp = new(1, .47f, .15f), thick = 22,
+                light = new() { sun = new(.70f, .55f, -.45f), light = new(1.30f, .66f, .36f), sky = new(.46f, .38f, .52f), haze = Color.white, tint = new(1, .985f, .97f), cover = .24f, edge = .12f, drift = .014f, day = .45f, beams = .05f, shine = .14f, colour = 6 } },
+        new() { id = "hidden-village", set = "hidden", ground = new(.56f, .56f, .48f), low = new(.58f, .68f, .62f), high = new(.62f, .70f, .70f), lamp = new(1, .66f, .30f), thick = 16,
+                light = new() { sun = new(.50f, .78f, -.38f), light = new(1.02f, 1.02f, .78f), sky = new(.56f, .66f, .66f), haze = Color.white, tint = new(.99f, 1, .99f), cover = .26f, edge = .16f, drift = .010f, day = .75f, beams = .08f, shine = .10f, colour = 8 } },
     };
 
     const string Folder = "Scenery/"; const int Corner = 32;          // bytes of one corner in the file
