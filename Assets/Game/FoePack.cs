@@ -8,9 +8,12 @@ public partial class Foe
     public static float PackSize = .75f, PackLife = .45f, PackBlow = .45f;
     const float PackSide = .30f, PackBack = .52f;          // metres: how far the two behind stand to the side of the first one and behind it
 
+    /// <summary>Only for checks that compare: false, and every enemy comes alone and as big as before.</summary>
+    public static bool InPacks = true;
+
     /// <summary>One of a pack. It never strikes a crushing blow: that is for the big ones.</summary>
     public bool Small { get; private set; }
-    public static bool Packs(Job job, bool drilled, bool giant, Watch post) => !giant && !drilled && post == Watch.None && (job is Job.Warrior or Job.Assassin or Job.Ranger);
+    public static bool Packs(Job job, bool drilled, bool giant, Watch post) => InPacks && !giant && !drilled && post == Watch.None && (job is Job.Warrior or Job.Assassin or Job.Ranger);
     /// <summary>Where number part of a pack comes in, from the place of the pack: one ahead, two behind it.</summary>
     public static Vector3 InPack(int part) => part == 0 ? Vector3.zero : new(PackBack, 0, part == 1 ? PackSide : -PackSide);
     /// <summary>Before it wakes up.</summary>

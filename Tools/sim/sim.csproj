@@ -136,6 +136,7 @@
 <Compile Include="Chk.cs"/>
 <Compile Include="Coat.cs"/>
 <Compile Include="Braid.cs"/>
+<Compile Include="Cost.cs"/>
 <Compile Include="Crowd.cs"/>
 <Compile Include="Crush.cs"/>
 <Compile Include="Cues.cs"/>
