@@ -1,5 +1,17 @@
 # VFX team
 
+## Ground markers in the hero's theme (31 December 2026): start here
+
+- **Owner:** "Ground marker vfx should match skill theme". Branch `claude/vfx-lead-marks`, worktree `.claude/worktrees/vfx-marks`.
+- **Done:** `Areas.Dress(id, theme)`; every hero marker goes through `Hero.Own_` (`HeroAreas.cs`); ten colours and ten rows of shapes in `Area.shader` (`Motif`); danger, heavy-attack and aim markers unchanged. Heavy hits of Isveig, Severine and Nashira crack the floor without fire.
+- **Seen:** browser preview; in Unity the ten marker themes, the plates, gourd cut and crossed cuts, drawn by their real shaders from a temporary editor script (`D:/AnimeArt/HeroGacha/work/vfx/marks/unity-*.png`). Batch-mode Unity draws no game frames, so no film and no `touch areas`: nothing was seen in a fight.
+<<<<<<< ours
+- **Next:** `touch areas` and one look in a real fight, in a Unity window.
+=======
+- **Stopped (31 December, owner switching accounts):** `merge_ready` sent for `0d87abb8`; this note is on top of it. **Left:** `touch areas` and one look in a real fight in a Unity window (also the ice barrier in Unity, phone); Lin's `Pyre.Scorch`, `Domefire.Blast` and `Fx` rings are unchanged; Nightfall still only darkens the ground.
+>>>>>>> theirs
+
+
 ## Audit of effects and sounds (31 December 2026, improvement round): start here
 
 - **Held by:** Claude VFX lead, branch `claude/vfx-lead-improve-1231`, worktree `.claude/worktrees/vfx-improve` (on `claude/vfx-lead-2026-12-31b` and `main`).

@@ -1,6 +1,13 @@
 # Release lead
 
-## 1.46 is out (31 December, build 52): start here
+## Wrap-up, 31 December 17:00 (owner is switching accounts): start here
+
+- **1.46 is the last release.** 1.47 is **not** built and nothing of it is on `main`.
+- **On `claude/release-lead-144`** (worktree `.claude/worktrees/release-lead-144`): ground markers `claude/vfx-lead-marks` `0d87abb8` joined; compile and old saves passed.
+- **Left for 1.47:** join `claude/weapon-hand` `63139ddf` (Lielle's wrong hand, seen in Unity for Lielle only) and in the same turn look at Reinhart, Suyin and Mor facing both ways. See each hero's ground markers and Isveig's ice barrier in a windowed Unity editor, run `touch areas` and a demo fight, then the three checks and ship.
+- **The marker turn was stopped part way:** `D:/AnimeArt/HeroGacha/work/release-147/turn.sh` (windowed editor, `glass phone`; `glass wide` there makes the wide crop throw). Filmed and not yet looked at: `lin` and `tansy` in that folder. Not filmed: the other heroes, demo, `touch areas`.
+
+## 1.46 is out (31 December, build 52)
 
 - **Out:** built from `f5e7837`, version commit `a70e027`, APK 265 MB, Windows 294 MB, small update from 1.45 9.7 MB; `three.sh update` answers 1.46.
 - **In:** recruit ring `3929d82b`, small hero cards `e6778a0c`, Lielle's card face `288ee5f7`. Patch lines by the release lead.
