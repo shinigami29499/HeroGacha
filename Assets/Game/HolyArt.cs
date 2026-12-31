@@ -7,7 +7,7 @@ public static partial class HolyArt
 {
     /// <summary>One point. a: x along, y across, z kind, w own number; b: x burnt away, y light on it, z strength, w extra (see Holy.shader).</summary>
     public struct Point { public Vector3 at; public Vector4 a, b; }
-    enum Kind { Ribbon, Petal, Circle, Wave, Sign, Halo, Haze, Beam, Feather, Aura, Stream, Spark, Sixths }
+    enum Kind { Ribbon, Petal, Circle, Wave, Sign, Halo, Haze, Beam, Feather, Aura, Stream, Spark, Sixths, Flask }
 
     public const int Room = 12000, Corners = 48000;
     public static readonly Point[] Points = new Point[Room]; public static readonly ushort[] Order = new ushort[Corners];          // Order: what lies on the floor first, so it is drawn under everything else
@@ -118,23 +118,25 @@ public static partial class HolyArt
 
     // ---------------------------------------------------------------- the attack
 
-    /// <summary>The flying bolt, for one picture: her star with one long tail of light behind it. size: about .16; t: seconds it flies.</summary>
+    /// <summary>Her shot, for one picture: a small bottle that turns over in the air, a trail of vapour and drops behind it. size: about .16; t: seconds it flies.</summary>
     public static void Bolt(Vector3 at, Vector3 way, float size, float own, float t)
     {
         float big = size * S(0, .08f, t), tail = Mathf.Min(1, t * 6); var u = Vector3.Cross(way, Near); u = u.sqrMagnitude > .001f ? u.normalized : Right; const int n = 12;
-        for (int k = 0; k < n; k++) { float s = k / (n - 1f), back = 1 - s; line[k] = at - way * (big * 7.5f * back * tail) + u * (big * .22f * back * Mathf.Sin(back * 5 - t * 9 + own)); wide[k] = big * .62f * S(0, .95f, s); } Stream(n, own, 0, .96f, null);
-        for (int i = -1; i < 2; i += 2) { for (int k = 0; k < 6; k++) { float s = k / 5f; line[k] = at - way * (big * (1.2f + 6.0f * s) * tail) + u * (i * big * (.85f + .25f * Mathf.Sin(t * 11 + i))); wide[k] = big * .10f * Mathf.Sin(Mathf.PI * Mathf.Min(.97f, s + .03f)) + .002f; } Ribbon(6, Kind.Spark, own + i, 0, 0, .9f, 0); }
-        Star(at + Near * (big * .8f), way, big * 2.3f, big * 1.5f, own, 1);
+        for (int k = 0; k < n; k++) { float s = k / (n - 1f), back = 1 - s; line[k] = at - way * (big * 7.0f * back * tail) + u * (big * .45f * back * Mathf.Sin(back * 6 - t * 9 + own)); wide[k] = big * .55f * S(0, .7f, s) + .004f; } Ribbon(n, Kind.Ribbon, own, 0, 0, .95f, .2f);
+        for (int i = 0; i < 3; i++) { float back = (i + 1 + Mathf.Repeat(t * 5, 1)) * 1.5f; Sign(at - way * (big * back * tail) + u * (big * .5f * Mathf.Sin(i * 2.4f + own)), big * (.55f - .11f * i), i * 2, own + i, .9f); }
+        Flask(at + Near * (big * .8f), big * 1.9f, own - t * 13 * Mathf.Sign(way.x + .001f), own, 1, .75f);
     }
-    /// <summary>Her star, longer along one way than across it.</summary>
-    static void Star(Vector3 at, Vector3 way, float long_, float across, float own, float strong)
+    /// <summary>Her bottle, turned by so much in the picture.</summary>
+    static void Flask(Vector3 at, float size, float turn, float own, float strong, float full) { float c = Mathf.Cos(turn), s = Mathf.Sin(turn); Card(Kind.Flask, at, (Right * c + Up * s) * size, (Up * c - Right * s) * size, own, 0, full, strong); }
+    /// <summary>A splash of the brew, longer along one way than across it.</summary>
+    static void Splash(Vector3 at, Vector3 way, float long_, float across, float own, float strong)
     {
-        var x = Right * Vector3.Dot(way, Right) + Up * Vector3.Dot(way, Up); x = x.sqrMagnitude > .001f ? x.normalized : Right; Card(Kind.Sign, at, x * long_, Vector3.Cross(Near, x) * across, own, 0, .8f, strong);
+        var x = Right * Vector3.Dot(way, Right) + Up * Vector3.Dot(way, Up); x = x.sqrMagnitude > .001f ? x.normalized : Right; Card(Kind.Sign, at, x * long_, Vector3.Cross(Near, x) * across, own, 0, .3f, strong);
     }
 
     /// <summary>Seconds a hit of the bolt is seen.</summary>
     public const float HitTime = .46f;
-    /// <summary>The bolt has met somebody: her star tears open along the blow, thin tongues of light fly on behind the body, a short ring runs over the floor. at: the place of contact; away: where the bolt flew; floor: the feet of the one who was hit; t: seconds since then.</summary>
+    /// <summary>The bottle has met somebody: it bursts into a splash and a puff of vapour, thin jets of light fly on behind the body, a short ring runs over the floor. at: the place of contact; away: where the bolt flew; floor: the feet of the one who was hit; t: seconds since then.</summary>
     public static void Hit(Vector3 at, Vector3 away, Vector3 floor, float size, float own, float t)
     {
         float open = Out(t / .16f), fade = S(HitTime * .62f, .10f, t); var over = Vector3.Cross(away, Near); over = over.sqrMagnitude > .001f ? over.normalized : Up;
@@ -145,57 +147,47 @@ public static partial class HolyArt
             for (int k = 0; k < 7; k++) { float x = k / 6f, d = Mathf.Lerp(root, tip, x); line[k] = at + go * d - over * (q * .30f * d * d / Mathf.Max(.1f, far)) + Near * .05f; wide[k] = size * (.050f + .03f * R(own + i * 11)) * S(0, .80f, x) * S(1.12f, .82f, x) + .002f; }
             Stream(7, own + i * 5, 0, .96f * S(HitTime, HitTime * .72f, t), null);
         }
-        Star(at + Near * .14f, away, size * (.36f + .46f * open), size * (.30f + .12f * open) * (.35f + .65f * fade), own, fade);
+        Haze(at + Near * .10f, size * (.35f + .55f * open), own, .55f, .85f * fade); Splash(at + Near * .14f, away, size * (.30f + .34f * open), size * (.28f + .16f * open) * (.35f + .65f * fade), own, fade);
+        for (int i = 0; i < 4; i++) { float a = own + i * 1.7f; var go = Right * Mathf.Cos(a) + Up * Mathf.Sin(a); Petal(at + go * (size * .8f * open) + Near * .18f, go, Near, size * .46f, size * .16f, 0, .3f, .2f, own + i, S(.2f, HitTime, t), fade, 1); }
     }
 
     // ---------------------------------------------------------------- the heal
 
     /// <summary>Seconds: the beam has reached the body, which is when the heal counts; it begins to go; it is gone.</summary>
     public const float HealLands = .30f, HealHolds = .72f, HealTime = 1.30f;
-    /// <summary>Every heal of hers that shows on somebody: a holy beam that comes down vertically onto the body (a white hot heart in clear steps of gold, a drawn edge, a soft glow round it), a ring of light that swirls where it lands, sparks that rise. No flower and no petals (owner, 27 December 2026). great: the one of Return to Light, broader. t: seconds.</summary>
+    /// <summary>Every heal of hers that shows on somebody: her bottle tips over above the one who is healed and pours, vapour wells up round the body, leaves wind up it, a ring of herbs lies round the feet. No beam from above and no light (owner, 31 December 2026: nature, not holy). great: broader. t: seconds.</summary>
     public static void Heal(Vector3 at, float own, float t, bool great)
     {
-        if (t >= HealTime) return; float thick = great ? .29f : .21f, wider = great ? 1.2f : 1, met = S(HealLands - .10f, HealLands + .14f, t), gone = S(HealTime - .42f, HealTime, t);
-        // the column: its round head falls, it stands on the floor behind the body and swells once, then its tail comes down as well and all of it goes into the one who is healed
-        float fall = Mathf.Clamp01(t / HealLands), head = 8.2f * (1 - fall * (.35f + .65f * fall)), drain = Mathf.Clamp01((t - HealHolds) / (HealTime - .10f - HealHolds)), tail = Mathf.Lerp(9.4f, .5f, drain * drain * (3 - 2 * drain)); const int n = 20;
-        if (tail > head + .3f)
+        if (t >= HealTime) return; float wider = great ? 1.25f : 1, met = S(HealLands - .10f, HealLands + .14f, t), gone = S(HealTime - .42f, HealTime, t);
+        // the bottle: it appears above the head, tips and pours until the heal counts, then fades
+        float there = S(0, .08f, t) * S(HealLands + .28f, HealLands + .06f, t); var high = at + Vector3.up * 2.05f + Right * .22f;
+        Flask(high + Near * .2f, .24f * wider * (.7f + .3f * Over(t / .16f)), 1.0f + 1.25f * S(.04f, .22f, t), own, there, .8f * (1 - S(.1f, HealLands + .2f, t)));
+        for (int k = 0; k < (great ? 16 : 11); k++)          // the pour: drops that fall from its mouth over the body
         {
-            float swell = 1 + .20f * S(HealLands - .06f, HealLands + .10f, t) * S(HealHolds + .1f, HealLands + .10f, t); var mid = at + Vector3.forward * .26f;
-            for (int i = 0; i < n; i++) { float s = i / (n - 1f), h = Mathf.Lerp(tail, head, 1 - (1 - s) * (1 - s)); line[i] = mid + Vector3.up * (h + .02f) + Right * (.05f * Mathf.Sin(h * 1.3f + t * 5 + own) * S(0, 1.5f, h)); wide[i] = thick * swell * (1 - .55f * drain * drain) * S(0, .55f, s + .08f) * (1 + .16f * Mathf.Exp(-h * 2.2f)); }
-            Stream(n, own, 1, .97f * S(HealTime - .06f, HealTime - .30f, t), h => S(8.6f, 3.2f, h));
+            float q = (t - .10f - .028f * k) / (.24f + .06f * R(own + k)); if (q <= 0 || q >= 1) continue;
+            var p = high + new Vector3(-.22f - .30f * q * R(own + k * 3) + .10f * (R(own + k * 7) - .5f), -.05f - 1.25f * q * q, 0); Sign(p + Near * .25f, .045f + .035f * R(own + k * 5), k, own + k, S(1, .75f, q), .3f);
         }
-        // two ribbons wind down around the body, ever closer, and run into it at its feet; at the height of the head they are at its sides, never before the face
-        for (int k = 0; k < 2; k++) Coil(at, own + k * 7.3f, k * Mathf.PI - 2.7f + .25f * Mathf.Sin(own), great ? .50f : .40f, thick * (k == 0 ? .36f : .28f), t - .05f - .07f * k);
-        // where it lands: a ring of light swirls round the feet, two broad crescents and two thin streaks outside them
-        float ring = t - HealLands + .08f, stay = S(0, .16f, ring) * S(HealTime - .02f, HealTime - .36f, t);
-        if (stay > .004f) for (int k = 0; k < 4; k++)
+        Plume(at + Vector3.forward * .24f, .62f * wider, 1.7f, own, t - HealLands + .14f, .90f * (1 - gone)); Plume(at - Vector3.forward * .28f, .52f * wider, .75f, own + 17, t - HealLands + .06f, .60f * (1 - gone));
+        // leaves wind up round the body; at the height of the head they are at its sides
+        for (int k = 0; k < (great ? 14 : 10); k++)
         {
-            bool thin = k > 1; const int m = 20; float far = wider * (thin ? .70f + .06f * (k - 2) : .52f) * (.55f + .45f * Out(ring / .35f)), arc = thin ? 1.5f : 2.4f, turn = own + k * Mathf.PI + (thin ? 1.3f : 0) + ring * (thin ? 7.5f : 5.5f);
-            for (int i = 0; i < m; i++) { float s = i / (m - 1f); line[i] = at + Side(turn - arc * (1 - s)) * (far * (.88f + .12f * s)) + Vector3.up * (.05f + (thin ? .16f : .05f) * s); wide[i] = thin ? .020f * Mathf.Sin(Mathf.PI * Mathf.Min(.96f, s)) + .002f : .062f * wider * S(0, .85f, s); }
-            if (thin) Ribbon(m, Kind.Spark, own + k, 0, 0, stay, 0); else Stream(m, own + k * 3, 0, .96f * stay, null);
+            float q = (t - HealLands + .12f - .040f * k) / .80f; if (q <= 0 || q >= 1) continue;
+            float a = own + k * 2.39f + q * 4.5f, far = wider * (.52f - .12f * q), h = .08f + 1.55f * Out(q); var p = at + Side(a) * far + Vector3.up * h; if (p.z < at.z && h > .9f) p.x += p.x < at.x ? -.16f : .16f;
+            var go = (Right * -Mathf.Sin(a) + Up * (.55f + .3f * Mathf.Sin(k))).normalized; Petal(p, go, Near, .21f * wider, .070f * wider, -.1f, .35f, .25f, own + k, 0, S(0, .15f, q) * S(1, .7f, q), 1, .2f * (k % 3));
         }
-        // sparks rise out of the ring, beside the body, not across the face
-        for (int k = 0; k < (great ? 20 : 14); k++)
-        {
-            float q = (t - HealLands + .10f - .034f * k) / (.44f + .14f * R(own + k)); if (q <= 0 || q >= 1) continue;
-            float a = own * 5 + k * 2.39f, far = wider * (.30f + .36f * R(own + k * 7)), high = .08f + (.45f + .95f * R(own + k * 3)) * Out(q), long_ = (.20f + .16f * R(own + k * 5)) * (1 - .5f * q); var p = at + Side(a) * far; if (p.z < at.z) p.x += p.x < at.x ? -.14f : .14f;
-            line[0] = p + Vector3.up * (high - long_); line[1] = p + Vector3.up * (high - long_ * .35f); line[2] = p + Vector3.up * high; wide[0] = .004f; wide[1] = .015f; wide[2] = .009f;
-            Ribbon(3, Kind.Spark, own + k, 0, 0, S(0, .18f, q) * S(1, .55f, q), 0);
-        }
-        Card(Kind.Haze, at + Vector3.up * .03f, Right * (thick * 2.5f), Vector3.forward * (thick * 2.1f), own + 3, 0, .80f, .62f * met * (1 - gone), 0, true); Haze(at + Vector3.up * .80f, thick * 2.6f, own + 8, .78f, .24f * met * (1 - gone));
+        float ring = t - HealLands + .08f; if (ring > 0) Ground(Kind.Circle, at, .85f * wider * (.7f + .3f * Out(ring / .3f)), own + ring * .8f, own, S(.55f, 1.0f, ring), S(0, .25f, ring), S(0, .1f, ring), 1);
+        Card(Kind.Haze, at + Vector3.up * .03f, Right * .75f * wider, Vector3.forward * .65f * wider, own + 3, 0, .55f, .60f * met * (1 - gone), 0, true);
     }
-
-    /// <summary>A band of light on its way down around a body, like the body of Lin's dragon: a round head, a long thin tail. t: seconds since it set out.</summary>
-    static void Coil(Vector3 at, float own, float turn, float far, float thick, float t)
+    /// <summary>A plume of vapour that wells up from the floor. broad: half its width, tall: metres; t: seconds since it began.</summary>
+    static void Plume(Vector3 at, float broad, float tall, float own, float t, float strong)
     {
-        const int n = 30; const float down = 3.6f, around = .8f, all = down + around, length = 2.9f;          // metres of its way that come down, and that run into the feet
-        float head = Mathf.Min(all, all * Out(t / .95f) * 1.04f), tail = Mathf.Max(0, all * S(.22f, 1.12f, t) - .2f); tail = Mathf.Max(tail, head - length); if (t <= 0 || head - tail < .12f) return;
+        if (t <= 0 || strong <= .004f) return; const int n = 9; if (!Fits(n * 3)) return; int first = points; float come = Out(t / .34f), go = S(.45f, 1.1f, t);
         for (int i = 0; i < n; i++)
         {
-            float s = i / (n - 1f), q = Mathf.Lerp(tail, head, s), low = Mathf.Clamp01((q - down) / around), high = down - q; high = high > .5f ? high : .5f * Mathf.Exp((high - .5f) * 2);          // it lands in a soft bow
-            float a = turn + q * 1.12f + low * 1.7f, r = far * (1 - .62f * low) * (1 - .30f * S(2, 3.6f, high)); line[i] = at + Side(a) * r + Vector3.up * (.06f + high); wide[i] = thick * S(0, .60f, s) * S(all + .05f, all - 1.1f, tail) * S(0, .16f, t);
+            float s = i / (n - 1f), w = broad * (.75f + .35f * Mathf.Sin(Mathf.PI * s));
+            for (int k = -1; k < 2; k++) Put(at + new Vector3(w * k + .10f * Mathf.Sin(s * 4 + t * 3 + own), tall * s * (.45f + .55f * come), 0), s, k, Kind.Beam, own, go * .7f, 0, strong * come, 0);
+            if (i > 0) { int q = first + i * 3; Four(q - 3, q - 2, q, q + 1); Four(q - 2, q - 1, q + 1, q + 2); }
         }
-        Stream(n, own, 0, .96f, null);
     }
 
     /// <summary>A round, full band along the line, turned to us: its last point is the round head, the width runs out at its first one. soft: 1 the column of the heal.</summary>
@@ -275,27 +267,28 @@ public static partial class HolyArt
     // ---------------------------------------------------------------- Unbroken Vow
 
     public const float VowTime = 1.10f, VowWide = Sizes.Small;
-    /// <summary>A line of her health holds. line: 1 at 66 %, 2 at 33 %: her sun opens large round her body, rising from the floor, and has lost one ray or two; a ring runs over the floor as far as the push. It comes down from the head of her staff.</summary>
+    /// <summary>A line of her health holds. line: 1 at 66 %, 2 at 33 %: she drinks: her bottle shows over her head, a wreath of herbs rises round her body from the floor and has lost a leaf or three, vapour wells up; a ring runs over the floor as far as the push. It comes down from the head of her staff.</summary>
     public static void Vow(Vector3 at, Vector3 staff, int line_, float own, float t)
     {
         Ring(at, VowWide, own, t / .5f, 1); float size = (.72f + .06f * line_) * (.55f + .45f * Over(t / .22f)); var middle = at + Vector3.up * (.12f + (Waist - .12f) * Out(t / .30f));
         Gathers(staff, middle, own, t);
         Card(Kind.Halo, middle, Right * size, Back * size, own, S(.70f, VowTime, t), S(0, .2f, t), S(0, .06f, t), line_);
+        float there = S(0, .06f, t) * S(.55f, .30f, t); Flask(at + Vector3.up * (1.95f + .10f * Out(t / .2f)) + Near * .25f, .24f * Over(t / .18f), .25f * Mathf.Sin(t * 30) * S(.3f, 0, t), own, there, .8f * S(.45f, .1f, t)); Plume(at + Vector3.forward * .25f, .75f, 1.5f, own, t - .08f, .85f * S(VowTime, .6f, t));
     }
 
     /// <summary>Seconds one of the pushes after the vow is seen, and her step from one place to another.</summary>
     public const float PulseTime = .42f, BlinkTime = .50f;
-    /// <summary>One of the pushes after the vow: a ring runs out as far as it reaches, her star flares up low before it. number: 1 to 3.</summary>
+    /// <summary>One of the pushes after the vow: a ring of vapour runs out as far as it reaches, a puff bursts low before her. number: 1 to 3.</summary>
     public static void Pulse(Vector3 at, int number, float reach, float own, float t)
     {
-        Ring(at, reach, own + number, t / PulseTime, 1); float on = S(0, .04f, t) * S(.24f, .08f, t); Star(at + Vector3.up * .55f - Near * .3f, Right, .95f * on, .62f * on, own, on);
+        Ring(at, reach, own + number, t / PulseTime, 1); float on = S(0, .04f, t) * S(.30f, .08f, t); Haze(at + Vector3.up * .45f - Near * .3f, .45f + .55f * Out(t / .25f), own, .55f, .85f * on);
     }
-    /// <summary>She is gone from one place and stands at another: a star closes to a line of light where she was, a band of light flies over, the star opens where she is. from, to: on the floor.</summary>
+    /// <summary>She is gone from one place and stands at another: a puff of vapour stays where she was, a trail of it flies over, another puff opens where she is. from, to: on the floor.</summary>
     public static void Blink(Vector3 from, Vector3 to, float own, float t)
     {
         float shut = S(0, .20f, t), open = S(.14f, .24f, t), off = S(BlinkTime, .26f, t); var up = Vector3.up; var way = to - from;
-        if (shut < 1) Star(from + up * .65f, Up, 1.05f, .62f * (1 - shut) + .02f, own, S(0, .04f, t)); if (open > 0) Star(to + up * .65f, Up, .55f + .55f * open, .62f * open * off + .02f, own, off * open);
-        float head = Out((t - .04f) / .20f), tail = S(.10f, .40f, t); const int n = 14; if (head - tail > .03f) { for (int k = 0; k < n; k++) { float s = k / (n - 1f), q = Mathf.Lerp(tail, head, s); line[k] = from + way * q + up * (.60f + .22f * Mathf.Sin(q * Mathf.PI)); wide[k] = .085f * S(0, .8f, s); } Stream(n, own + 3, 0, .96f, null); }
+        if (shut < 1) Haze(from + up * .65f, .55f + .45f * shut, own, .45f, S(0, .04f, t) * (1 - shut)); if (open > 0) Haze(to + up * .65f, .40f + .55f * open, own + 5, .60f, off * open);
+        float head = Out((t - .04f) / .20f), tail = S(.10f, .40f, t); const int n = 14; if (head - tail > .03f) { for (int k = 0; k < n; k++) { float s = k / (n - 1f), q = Mathf.Lerp(tail, head, s); line[k] = from + way * q + up * (.60f + .22f * Mathf.Sin(q * Mathf.PI)); wide[k] = .12f * S(0, .8f, s); } Ribbon(n, Kind.Ribbon, own + 3, 0, 0, .9f, .2f); }
         Ring(to, .8f, own, (t - .16f) / .30f, .9f);
     }
 
@@ -311,7 +304,8 @@ public static partial class HolyArt
     /// <summary>The whole way of a fallen ally: the beam comes down, takes the body up, lets it fall, petals open where it lands. body: middle of the body now.</summary>
     public static void Return(Vector3 at, Vector3 body, float own, float t)
     {
-        float close = S(Falls + .02f, Lands + .40f, t); Pillar(at, 1.02f, own, t / Reach, close, .92f * S(0, .16f, t) * (1 - .35f * S(Aloft, Falls, t)));
+        float close = S(Falls + .02f, Lands + .40f, t); for (int k = 0; k < 2; k++) Plume(at + Vector3.forward * (k == 0 ? .35f : -.4f), k == 0 ? .95f : .70f, k == 0 ? 2.5f : 1.0f, own + k * 17, t - .1f * k, (k == 0 ? .92f : .60f) * (1 - close));
+        float pour = S(0, .10f, t) * S(Reach + .25f, Reach, t); Flask(at + Vector3.up * 1.9f + Near * .3f, .34f, 1.2f + 1.0f * S(.1f, .3f, t), own, pour, .8f * (1 - S(.15f, Reach, t)));
         Ground(Kind.Circle, at, 1.55f, own + t * .12f, own, S(Lands + .35f, Done, t), S(.18f, .75f, t), S(.15f, .4f, t)); Card(Kind.Haze, at + Vector3.up * .08f, Right * 1.25f, Vector3.forward * 1.1f, own + 3, 0, .80f, .52f * S(.20f, .55f, t) * S(Lands + .2f, Falls, t), 0, true);
         if (t > Reach - .1f && t < Aloft + .12f) Winding(at, body, own, t, S(Reach - .1f, Reach + .2f, t) * S(Aloft + .12f, Aloft - .15f, t));
         if (t > Falls && t < Lands + .30f)                          // the fall: a bud of light around the body, broad ribbons above it
@@ -324,22 +318,6 @@ public static partial class HolyArt
             }
         }
         if (t > Lands - .02f) { float u = t - Lands + .02f; Ground(Kind.Wave, at, 2.9f, own, own + 8, 0, Out(u / .80f), .95f * S(0, .10f, u)); Lotus(at, .62f, own, Mathf.Clamp01(u / .85f)); }
-    }
-
-    /// <summary>The great beam: one veil behind the body, a faint one before it. come: 0..1 it falls; close: 0..1 it gets thin and goes; tall: a shorter one fades out towards its upper end.</summary>
-    static void Pillar(Vector3 at, float broad, float own, float come, float close, float strong, float tall = 8.2f)
-    {
-        if (close >= 1) return; float low = tall * (1 - Out(come)) - .9f; bool brief = tall < 8; const int n = 14; broad *= 1 - .72f * close; strong *= 1 - close;
-        for (int v = 0; v < 2; v++)
-        {
-            float part = v == 0 ? 1 : .34f; if (strong * part <= .004f || !Fits(n * 3)) return; int first = points; var mid = at + new Vector3(0, 0, v == 0 ? .38f : -.42f);
-            for (int i = 0; i < n; i++)
-            {
-                float s = i / (n - 1f), h = tall * s * (.35f + .65f * s), w = broad * (1 + .10f * h) * (1 + .22f * Mathf.Exp(-h * 3)); 
-                for (int k = -1; k < 2; k++) Put(mid + new Vector3(w * k, h - (k == 0 && i == 0 ? .10f : 0), 0), h, k, Kind.Beam, own + v * 13, low, 0, strong * part * (brief ? S(1, .30f, s) : 1), 0);
-                if (i > 0) { int q = first + i * 3; Four(q - 3, q - 2, q, q + 1); Four(q - 2, q - 1, q + 1, q + 2); }
-            }
-        }
     }
 
     /// <summary>Three ribbons wind up around a body.</summary>

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-/// <summary>Celeste's light in the scene. Every effect is one call that needs only fighters, places and times; it plays by itself, follows whom it belongs to and goes away. The shapes stand in HolyArt.cs.
+/// <summary>Tansy's herbs in the scene (the names are still Celeste's, who had them first). Every effect is one call that needs only fighters, places and times; it plays by itself, follows whom it belongs to and goes away. The shapes stand in HolyArt.cs.
 /// Everything that shines at one moment is one mesh and one draw call. The shader lies in a Resources folder, so nothing in the scene has to know it.</summary>
 [DefaultExecutionOrder(510)]          // after the bodies stand, after the camera
 public class Holy : MonoBehaviour
@@ -142,7 +142,7 @@ public class Holy : MonoBehaviour
     static void Lamp(Act a)
     {
         var (reach, power) = a.kind switch { Kind.Bolt => (.9f, .5f), Kind.Hit => (1.2f, .6f), Kind.Heal => (1.6f, .8f), Kind.Call => (1.8f, .6f), Kind.Sanctuary => (1.9f, .55f), Kind.Vow => (2.2f, .9f), Kind.Return => (2.2f, 1), Kind.Pulse => (1.8f, .5f), Kind.Blink => (1.1f, .4f), Kind.Glint => (.8f, .4f), Kind.Barrier => (1, .25f), Kind.Blessed => (1, .22f), _ => (0, 0f) };
-        if (power > 0) Glows.Put(a.lamp, a.at + Vector3.up * .6f, reach, new Color(1, .93f, .78f), power * Mathf.SmoothStep(0, 1, a.t / .18f) * Mathf.SmoothStep(0, 1, (a.life - a.t) / .35f));
+        if (power > 0) Glows.Put(a.lamp, a.at + Vector3.up * .6f, reach, new Color(.55f, .85f, .35f), power * .6f * Mathf.SmoothStep(0, 1, a.t / .18f) * Mathf.SmoothStep(0, 1, (a.life - a.t) / .35f));
     }
 
     /// <summary>True once, when the effect passes this moment.</summary>
