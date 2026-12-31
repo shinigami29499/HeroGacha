@@ -1,3 +1,8 @@
+# 49 1.43 2026-12-31
+- Chapters 8, 12, 62 and 64, the ones with a mini boss, are no longer harder than the chapters beside them.
+- In the playground you can swipe the row of heroes sideways to reach every one of them.
+- A long entry in the help book now fits inside its card.
+
 # 48 1.42 2026-12-31
 - Tansy takes longer steps when she walks, so her boots show more often.
 
