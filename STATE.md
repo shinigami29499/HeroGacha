@@ -6,6 +6,10 @@ Written by the main session only (the coordinator). Last change: 30 December 202
 
 - `origin/main` `aa8c342c`: mini boss chapters no harder than their neighbours, four interface faults mended. Not tried: a phone, the Windows self-update, the changes by eye.
 
+## Improvement round (owner, 31 December: "U on a self improvement plan. Improve the app, tks")
+
+Order: the owner's open wishes, then what a player notices most. Running: Release (1.44), VFX (effect and sound audit), Fight (balance, chapters, skills against their texts), Interface (screen faults).
+
 ## For 1.44 (nothing of this seen in Unity)
 
 - `claude/lin-braid-2` `5fb1121f`: Lin's braid (owner: "swing too much need better physic").
