@@ -24,7 +24,6 @@ public partial class Hero
     readonly System.Collections.Generic.Dictionary<Blow, Blow> shielded_ = new();
     Blow Sword_(in Strike s)
     {
-        if (Wandering) { Frame.Blade.Struck = Time.frameCount; return SuyinMoves.For(s).At(Right); }
         var blow = LielleMoves.For(s).At(Right); if (job != Job.Guard) return blow;
         if (!shielded_.TryGetValue(blow, out var kept))
         {
