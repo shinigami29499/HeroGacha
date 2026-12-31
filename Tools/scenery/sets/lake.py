@@ -62,7 +62,7 @@ def build(s, k):
     for x, z, rad, h in ((-3.1, 6.9, .52, 3.0), (3.4, 7.6, .62, 3.8), (-6.6, 7.4, .58, 3.4), (7.3, 6.8, .50, 2.8), (-10.6, 7.9, .7, 4.2), (11.2, 8.0, .66, 3.8), (-2.9, 10.8, .9, 5.6), (-5.0, 11.4, .7, 5.0), (5.6, 11.2, .8, 5.4), (9.0, 12.4, .8, 5.0), (-9.2, 12.6, .8, 5.4), (3.2, 13.8, 1.0, 7.0), (-14.0, 10.8, .8, 4.8), (14.4, 11.4, .8, 4.6)):
         s.wet(tower(rad, h, .62).at(x, W + .1, z, R(0, 360)))
     for g, tone in ((1.0, '8e9bd8'), (.86, 'fffdf2')):          # the moon, only as an image in the lake
-        moon = t.plate(k, [(math.sin(a) * g, math.cos(a) * g) for a in np.linspace(0, math.tau, 40, endpoint=False)], tone, 'paint'); moon.c[:, 3] = 0; s.add('mirror', moon.at(.35, -6 - g * .1, 13.6 - g * .5, 0, 40, 0, .95))
+        moon = t.plate(k, [(math.sin(a) * g, math.cos(a) * g) for a in np.linspace(0, math.tau, 40, endpoint=False)], tone, 'paint'); moon.c[:, 3] = 0; s.add('mirror', moon.at(.35, -6 - g * .3, 13.8 + g * .5, 0, 40, 0, .95))
     for x, z, w in ((-4.9, 7.3, 1.7), (5.3, 7.4, 1.6), (-8.6, 8.0, 1.8), (9.2, 7.8, 1.8)):          # low houses between the towers
         s.wet(k.join(k.box(w, .9, 1.1, STONE, 'marble', .03, 2), t.roof(k, w, 1.1, .62, .12, DEEP, SILVER, .06).at(0, .9, 0), *(lambda q: [setattr(q, 'c', q.c * [1, 1, 1, 0]) or q])(k.box(.2, .32, .03, 'ffe3a8', 'paint', 0).at(-.3, .3, -.56))).at(x, W - .05, z, R(-9, 9)))
     n = 13          # the bridge from the quay's left to the city, on arches
@@ -84,7 +84,7 @@ def build(s, k):
     s.lamp(-1.9, .7, 3.9, .5); s.lamp(1.9, .7, 3.9, .5); s.lamp(-5.6, 0, 5.4, .4); s.lamp(6.0, 0, 5.5, .4)
     def hull(u, v):
         b = u * 2 - 1; w = .34 * (1 - np.abs(b) ** 2.6); return b * 1.25, .05 + .20 * np.sin(np.abs(v * 2 - 1) * math.pi / 2) + .42 * np.abs(b) ** 5, (v * 2 - 1) * w
-    s.wet(k.join(k.sheet(hull, 22, 8, 'e4e8f6', 'paint', True), k.sheet(lambda u, v: tuple(np.asarray(q) - (.035 if i == 1 else 0) for i, q in enumerate(hull(u, v))), 22, 8, SILVER, 'paint'), k.box(.12, .03, .56, '8d97bd', 'wood', .01).at(-.35, .2, 0), k.box(.12, .03, .56, '8d97bd', 'wood', .01).at(.4, .2, 0), k.tube([(-1.22, .60, 0), (-1.36, .86, 0), (-1.22, .98, 0), (-1.10, .90, 0)], .03, .018, SILVER, 7, 'metal')).at(4.3, W + .02, 5.55, 12))
+    s.wet(k.join(k.sheet(hull, 22, 8, 'e4e8f6', 'paint'), k.sheet(lambda u, v: tuple(np.asarray(q) - (.035 if i == 1 else 0) for i, q in enumerate(hull(u, v))), 22, 8, SILVER, 'paint', True), k.box(.12, .03, .56, '8d97bd', 'wood', .01).at(-.35, .2, 0), k.box(.12, .03, .56, '8d97bd', 'wood', .01).at(.4, .2, 0), k.tube([(-1.22, .60, 0), (-1.36, .86, 0), (-1.22, .98, 0), (-1.10, .90, 0)], .03, .018, SILVER, 7, 'metal')).at(4.3, W + .02, 5.55, 12))
 
     # ---------------------------------------------------------------- silver birches at the ends of the quay, moss on our side
     for x, z, h in ((-7.1, 4.15, 3.2), (8.35, 4.1, 3.0), (-12.6, 4.0, 3.4), (12.9, 4.0, 3.4)):

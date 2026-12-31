@@ -52,9 +52,9 @@ def main():
         v = parts['water'][0]; lo_, hi_ = v['p'].min(0), v['p'].max(0); c = (v['c'][0] / 255.); gy, gx = np.mgrid[0:H, 0:W]; rx, ry = (gx + .5 - W / 2) / f, (H / 2 - gy - .5) / f; way = np.stack([rx, -sn + ry * cs, cs + ry * sn], -1); far = (lo_[1] - eye[1]) / way[..., 1]; q = eye + way * far[..., None]
         on = (far < D.reshape(H, W)) & (q[..., 0] > lo_[0]) & (q[..., 0] < hi_[0]) & (q[..., 2] > lo_[2]) & (q[..., 2] < hi_[2]); k = c[3]; tone = (c[:3] ** 2.2 * (sk + st * .3)) ** (1 / 2.2) * 255; pic[on] = pic[on] * (1 - k) + tone * k
     if 'fire' in parts:
-        v = parts['fire'][0]
-        for i in range(0, len(v), 4):
-            q4 = v['p'][i:i + 4]; c0 = q4.mean(0); w = np.ptp(q4[:, 0]) / 2; h = np.ptp(q4[:, 1]) / 2; x, y_ = pt(*c0); x1, _ = pt(c0[0] + w, c0[1], c0[2]); _, y1 = pt(c0[0], c0[1] + h, c0[2]); ov = pic.copy()
+        v, t = parts['fire']
+        for i in range(0, len(t), 2):
+            q4 = v['p'][np.unique(t[i:i + 2])]; c0 = q4.mean(0); w = np.ptp(q4[:, 0]) / 2; h = np.ptp(q4[:, 1]) / 2; x, y_ = pt(*c0); x1, _ = pt(c0[0] + w, c0[1], c0[2]); _, y1 = pt(c0[0], c0[1] + h, c0[2]); ov = pic.copy()
             for g, tone in ((.8, (250, 110, 30)), (.5, (255, 190, 70)), (.25, (255, 240, 180))):
                 cv2.ellipse(ov, (int(x), int(y_ + (y_ - y1) * (1 - g))), (max(1, int((x1 - x) * g)), max(1, int((y_ - y1) * g))), 0, 0, 360, tone, -1, cv2.LINE_AA)
             pic = pic * .25 + ov * .75
