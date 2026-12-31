@@ -201,13 +201,13 @@ Quiet, stubborn and very bad at being thanked, he counts the others first, then 
 ### Suyin
 
 **Past**
-She was the quiet child of a roadside wine house, where she learned which guests never take off their swords, and what people say at the third cup.
+She was born in a village that no map shows. Nobody there asked what lay past the hills, so one morning she went to look, and she is still looking.
 
 **Path**
-She is paid to reach men whom no law reaches. Before the work she pours them a cup and listens. Some she leaves alive, and she keeps no money for those.
+She goes wherever she has not been yet, with a straight sword and a few gourds. What the village taught her, to strike first, she saves for bad odds.
 
 **Heart**
-Dry, unhurried and seemingly half asleep, she misses nothing. One of her gourds stays full, for someone she has not met a second time.
+Quiet, keen and very quick, she misses nothing. Everything new interests her, and she will walk a day out of her way to learn why a bell rang.
 
 ## Heroes, the title
 
@@ -225,7 +225,7 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Isveig | The Waking Frost |
 | Severine | The Patient Blade |
 | Reinhart | The Sworn Shield |
-| Suyin | The Last Cup |
+| Suyin | The Quiet Wanderer |
 
 ## Heroes, the spoken line
 
@@ -273,8 +273,8 @@ I will count heads afterwards.
 
 ### Suyin
 
-Sit. Have a cup.
-Tell me who sent you, and slowly.
+What is that? No, show me.
+I have never seen one before.
 
 ## Heroes, the long version
 
@@ -368,4 +368,4 @@ A cooper's son. The night the Gloam came to his street he held the door with a b
 
 ### Suyin
 
-She grew up in a roadside wine house, watching guests. She is paid to reach people whom no law reaches, hears them out over a cup first, and now and then leaves one alive and keeps no money for it. One of her gourds is kept full for somebody. She is tied to no other hero.
+She comes from a hidden village and has left it to travel. She is quiet, sharp and fast, and curious about the whole world. She is tied to no other hero.

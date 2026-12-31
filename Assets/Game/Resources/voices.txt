@@ -78,18 +78,6 @@ win = Good. We all walk home.
 lose = Get back... go.
 lose = I could not... hold.
 
-# Suyin
-enter = The road brought me here.
-enter = Let us be quick.
-ultimate = Three crossings.
-ultimate = Look once.
-low = Not yet.
-low = I have walked worse.
-win = Quiet again.
-win = The road goes on.
-lose = So this is the end of it...
-lose = Go on... without me.
-
 # Severine
 enter = Who goes there? Answer me.
 enter = I will take the first blow.
@@ -173,13 +161,13 @@ lose = Go. I'll hold... the door.
 lose = Did I count... everyone?
 
 # Suyin
-enter = You first. I'm in no hurry.
-enter = Shall we drink? No? A pity.
+enter = I have not seen this kind before.
+enter = Quickly. I want to see what's next.
 ultimate = Three steps. Count them.
-ultimate = You never took off your sword.
-low = Hm. That woke me up.
-low = Careful. You'll spill it.
-win = Done before the wine cooled.
-win = I'll pour one for them.
+ultimate = You blinked.
+low = Oh. That was new.
+low = Careful. I am learning you.
+win = Done. What is over that hill?
+win = Quiet again. I like to listen.
 lose = Ah... I looked away.
-lose = Keep... the full gourd.
+lose = So much... still to see.

@@ -259,3 +259,5 @@ Everything here that was said of Nashira no longer counts. Ours now:
 - She taught Lielle one winter in Argenmere, as the gold king's envoy, and has never been fooled by her.
 - Orisande has a king, chosen by the Council, who sits one step below the empty throne.
 - The voice under the stair in chapters 19 and 20 is the soft voice that calls Lielle on the road.
+
+Suyin, 1 January 2027: the owner's are the hidden village, the traveller, quiet, sharp, keen, fast and curious. The wine house and the paid killing are gone. Ours: the title "The Quiet Wanderer" and that the village taught her to strike first.
