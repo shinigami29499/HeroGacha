@@ -355,3 +355,32 @@ skill update: focus on life per sec regeneration and damage reduction buff
 ```
 
 Read by the coordinator as: Celestia is back in the game, the high priestess of the gold kingdom. Tansy stays: a common healer from a hidden village, whose skills are healing over time and a buff that lowers damage taken.
+
+1 January 2027, with a new card and sheet of Reinhart. Kept as typed.
+
+```text
+rehart update
+lore: re kingdom small captain gate keeper
+```
+
+Read by the coordinator as: Reinhart is a small captain of the red kingdom ("re" read as "red") and keeps its gate.
+
+1 January 2027, the three kingdoms. Kept as typed.
+
+```text
+lord update
+gold kingdom: holy city. god belivever, excel in holy magic
+silver kingdom: magic defiier, assassination, manipulator
+red kingdom: fire enhancer user, excelence warrior. move solenne to red kingdom. high soccerer, excel in fire spell
+```
+
+Read by the coordinator as: the gold kingdom is a holy city of believers in the god, strong in holy magic. The silver kingdom defies magic and is known for assassins and manipulators. The red kingdom is home to excellent warriors who strengthen themselves with fire. Solenne now belongs to the red kingdom (this replaces the gold kingdom said earlier the same day) and is a high sorcerer who excels in fire spells.
+
+1 January 2027, with the card and sheet of a new knight. Kept as typed.
+
+```text
+knight
+origin: yellow kingdom. captain of high priest procetion company
+```
+
+Read by the coordinator as: a new Knight hero, captain of the company that protects the high priest. "Yellow kingdom" is the gold kingdom (earlier lore placed Celestia in the yellow kingdom, and she is now the high priestess of the gold kingdom).
