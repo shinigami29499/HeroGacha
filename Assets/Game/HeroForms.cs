@@ -182,7 +182,7 @@ public partial class Hero
             while (On_(me) && Hopping && !there) yield return null; if (!On_(me)) yield break;
         }
         Signs__("shelter", RallyAfter, .12f, .25f, transform.position); Acts("shelter", RallyAfter, transform.position); Areas.Show(Areas.Kind.Help, Areas.Sign.Light, transform.position, RallyWide, RallyAfter); yield return new WaitForSeconds(RallyAfter); if (!On_(me)) yield break;
-        foreach (var h in Team) if (h.Alive && Flat(h.transform.position - transform.position).magnitude < RallyWide) { Rallied++; h.Grant(Source.Rally, this, Trait.Defense, RallyStacks, RallyTime); h.Shell(h.maxHealth * RallyBarrier, RallyTime); Holy.Barrier(h, RallyTime, false); }
+        foreach (var h in Team) if (h.Alive && Flat(h.transform.position - transform.position).magnitude < RallyWide) { Rallied++; h.Grant(Source.Rally, this, Trait.Defense, RallyStacks, RallyTime); h.Shell(h.maxHealth * RallyBarrier, RallyTime); Holy.Barrier(h, RallyTime, false, from: this); }
         yield return new WaitForSeconds(RallyDraws - RallyBeats); if (!On_(me)) yield break;
         Signs__("taunt", RallyBeats, .20f, .30f, transform.position); yield return new WaitForSeconds(RallyBeats); if (!On_(me)) yield break;          // the shaft meets the shield as the call goes out
         Acts("taunt", 0, transform.position); foreach (var f in All) if (f is Foe { Alive: true } r && Flat(r.transform.position - transform.position).magnitude < RallyTauntWide) r.Drawn_(this, RallyTaunt); Over_(me);

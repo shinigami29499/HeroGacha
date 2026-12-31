@@ -30,7 +30,7 @@ public partial class Hero
         }
         else if (Sworn) { Rims++; foe.Grant(Source.IronRim, this, Trait.Attack, -RimStacks, RimTime); if (foe.Alive) foe.Startle(Vector3.zero); }
         else if (Wandering) { Measures++; Lower_(foe, Source.MeasuredCut, Trait.Defense, MeasureMost, MeasureTime); }
-        else if (Bladed) { Bulwarks++; Shell(maxHealth * GuardShell, GuardShellTime); Holy.Barrier(this, GuardShellTime, false); }
+        else if (Bladed) { Bulwarks++; Shell(maxHealth * GuardShell, GuardShellTime); Holy.Barrier(this, GuardShellTime, false, from: this); }
     }
     /// <summary>One stack less on this enemy for every hit, up to so many; each hit renews them all.</summary>
     void Lower_(Fighter foe, Source from, Trait of, int most, float seconds) => foe.Grant(from, this, of, -Mathf.Min(most, 1 - foe.Given(from, this, of)), seconds);

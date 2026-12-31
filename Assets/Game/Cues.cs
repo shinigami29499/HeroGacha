@@ -20,7 +20,8 @@ public enum Cue
     SevBlade, SevParry, SevCut, SevStance, SevSheathe, SevSever,
     IsvAxe, IsvShards, IsvHaul, IsvHauled, IsvRing, IsvTurn, IsvCrash,
     NashStar, NashCall, NashDark, NashDraws, NashBurst, NashNight, NashStarburst, NashDawn,
-    SteelHit, SteelBlock, SteelFalls, SteelSign
+    SteelHit, SteelBlock, SteelFalls, SteelSign,
+    RnhBlade, RnhStand, RnhWall, SuyBlade, SuyDraw, SuyCross
 }
 
 public static class Cues
@@ -58,7 +59,8 @@ public static class Cues
         new(Cue.SevBlade, 3, -10, .08f, 0, .05f, .35f), new(Cue.SevParry, 2, -7, .2f, 2, .03f, .7f), new(Cue.SevCut, 1, -5, .3f, 2, .02f, .8f), new(Cue.SevStance, 1, -8, .5f, 2, 0, 1.4f), new(Cue.SevSheathe, 1, -7, .5f, 3, 0, .7f), new(Cue.SevSever, 1, -2, .5f, 3, 0, 1.6f),
         new(Cue.IsvAxe, 3, -9, .09f, 0, .05f, .4f), new(Cue.IsvShards, 2, -8, .15f, 1, .05f, .6f), new(Cue.IsvHaul, 1, -7, .5f, 2, .02f, .6f), new(Cue.IsvHauled, 1, -9, .5f, 2, .02f, .7f), new(Cue.IsvRing, 1, -6, .5f, 3, 0, .8f), new(Cue.IsvTurn, 2, -7, .2f, 2, .03f, .45f), new(Cue.IsvCrash, 1, -1, .5f, 3, 0, 1.8f),
         new(Cue.NashStar, 3, -10, .12f, 0, .05f, .5f), new(Cue.NashCall, 2, -15, .2f, 0, .04f, .5f), new(Cue.NashDark, 1, -7, .5f, 2, 0, .9f), new(Cue.NashDraws, 1, -9, .5f, 2, 0, 1.6f), new(Cue.NashBurst, 1, -4, .5f, 3, 0, 1.3f), new(Cue.NashNight, 1, -6, .5f, 3, 0, 1.6f), new(Cue.NashStarburst, 3, -6, .1f, 2, .05f, .6f), new(Cue.NashDawn, 1, -5, .5f, 3, 0, 1.6f), 
-        new(Cue.SteelHit, 4, -11, .10f, 0, .06f, .35f), new(Cue.SteelBlock, 3, -10, .12f, 1, .05f, .4f), new(Cue.SteelFalls, 3, -9, .15f, 1, .05f, .8f), new(Cue.SteelSign, 1, -13, 1, 1, .02f, .7f)
+        new(Cue.SteelHit, 4, -11, .10f, 0, .06f, .35f), new(Cue.SteelBlock, 3, -10, .12f, 1, .05f, .4f), new(Cue.SteelFalls, 3, -9, .15f, 1, .05f, .8f), new(Cue.SteelSign, 1, -13, 1, 1, .02f, .7f),
+        new(Cue.RnhBlade, 3, -9, .09f, 0, .05f, .4f), new(Cue.RnhStand, 1, -6, .5f, 2, 0, 1.2f), new(Cue.RnhWall, 1, -2, .5f, 3, 0, 1.6f), new(Cue.SuyBlade, 4, -11, .08f, 0, .05f, .3f), new(Cue.SuyDraw, 1, -7, .5f, 2, 0, 1f), new(Cue.SuyCross, 1, -4, .5f, 3, 0, 1.3f)
     };
 
     /// <summary>Sounds at once: few, so that each one is heard clearly.</summary>
@@ -127,6 +129,8 @@ public static class Cues
             Job.Assassin => s.great ? Cue.LielleFall : s.single ? Cue.LiellePierce : Cue.LielleBlade,
             Job.Knight => s.name == "sever" ? null : s.basic && s.far == Hero.DrawnFar ? Cue.SevCut : Cue.SevBlade,
             Job.Frost => s.name is "ice shards" or "frost ring" ? null : Cue.IsvAxe,
+            Job.Guard => Cue.RnhBlade,
+            Job.Wanderer => Cue.SuyBlade,
             _ => null          // Nashira's stars sound by themselves (Moves)
         };
     }
@@ -155,6 +159,16 @@ public static class Cues
         if (hero == Job.Mage)          // Nashira (HeroNight.cs)
         {
             switch (move) { case "point" or "sweep": At(Cue.NashCall); break; case "star": At(Cue.NashStar); break; case "dark": At(Cue.NashDark); break; case "draws": At(Cue.NashDraws); break; case "bursts": At(Cue.NashBurst); break; case "burst": At(Cue.NashStarburst); break; case "dawn": At(Cue.NashDawn); break; default: return false; }
+            return true;
+        }
+        if (hero == Job.Guard)          // Reinhart (HeroOath.cs)
+        {
+            switch (move) { case "stand": At(Cue.RnhStand, lands); break; case "wall": At(Cue.RnhWall, lands); break; default: return false; }
+            return true;
+        }
+        if (hero == Job.Wanderer)          // Suyin (HeroGourd.cs)
+        {
+            switch (move) { case "draw": At(Cue.SuyDraw, lands - .25f); break; case "cross": At(Cue.SuyCross, lands); break; default: return false; }          // the gourd is heard before the sweep
             return true;
         }
         if (hero != null) return false;

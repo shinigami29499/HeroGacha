@@ -36,7 +36,7 @@ public partial class Hero
     /// <summary>For the checks: last blows that weakened, skills, barriers of the passive, ultimates.</summary>
     public static int Rims, Stood, Oaths, Walls;
 
-    void Cover_(Hero h, float part, float seconds) { h.Shell(maxHealth * part, seconds); Holy.Barrier(h, seconds, false); }
+    void Cover_(Hero h, float part, float seconds) { h.Shell(maxHealth * part, seconds); Holy.Barrier(h, seconds, false, from: this); }
 
     /// <summary>One picture of the passive.</summary>
     void Watches_()

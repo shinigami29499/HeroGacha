@@ -31,7 +31,7 @@ public static partial class HolyArt
     static Vector3 Side(float a) => new(Mathf.Cos(a), 0, Mathf.Sin(a));
     static float Lit(Vector3 n) => .5f + .5f * Vector3.Dot(n, Sun);
 
-    static void Put(Vector3 at, float x, float y, Kind kind, float own, float gone, float light, float strong, float extra) => Points[points++] = new Point { at = at, a = new Vector4(x, y, (float)kind, own), b = new Vector4(gone, light, strong, extra) };
+    static void Put(Vector3 at, float x, float y, Kind kind, float own, float gone, float light, float strong, float extra) => Points[points++] = new Point { at = at, a = new Vector4(x, y, (float)kind, kind >= Kind.OldSixths ? own + tone * 100 : own), b = new Vector4(gone, light, strong, extra) };
     static void Four(int a, int b, int c, int d) { air[airs++] = (ushort)a; air[airs++] = (ushort)b; air[airs++] = (ushort)c; air[airs++] = (ushort)b; air[airs++] = (ushort)d; air[airs++] = (ushort)c; }
     static bool Fits(int n) => points + n < Room && airs + n * 6 < air.Length;
 
@@ -89,7 +89,7 @@ public static partial class HolyArt
 
     static void Drop(int kind, Vector3 at, Vector3 way, float size, float life)
     {
-        for (int i = 0; i < flakes.Length; i++) if (flakes[i].life <= 0) { flakes[i] = new Flake { at = at, way = way, size = size, life = life, spin = Dice(-2.2f, 2.2f), own = Dice(0, 40), sway = Dice(0, 6.28f), kind = kind }; return; }          // full: this one is left out, cutting another off would be seen
+        for (int i = 0; i < flakes.Length; i++) if (flakes[i].life <= 0) { flakes[i] = new Flake { at = at, way = way, size = size, life = life, spin = Dice(-2.2f, 2.2f), own = Dice(0, 40) + (kind == 3 ? tone * 100 : 0), sway = Dice(0, 6.28f), kind = kind }; return; }          // full: this one is left out, cutting another off would be seen
     }
     /// <summary>Some of them leave a place in all directions.</summary>
     public static void Scatter(Vector3 at, Vector3 way, int feathers, int petals, int motes, float wild, float spread, float life = 1.1f)
@@ -233,8 +233,9 @@ public static partial class HolyArt
     // ---------------------------------------------------------------- the barrier
 
     static bool gilt;          // what is laid just now belongs to the barrier of another hero: drawn as before (Holy.shader, Old)
+    public const int Iced = 1, Steeled = 2; static int tone;          // its colour: 0 light, ice, steel. Goes to the shader in the hundreds of the own number
     /// <summary>Motes that leave the barrier of another hero than the healer.</summary>
-    public static void Motes(Vector3 at, Vector3 way, int motes, float wild, float spread, float life) { gilt = true; Scatter(at, way, 0, 0, motes, wild, spread, life); gilt = false; }
+    public static void Motes(Vector3 at, Vector3 way, int motes, float wild, float spread, float life, int colour = 0) { gilt = true; tone = colour; Scatter(at, way, 0, 0, motes, wild, spread, life); gilt = false; tone = 0; }
     public const float BarrierFall = .45f; public const int Sixths = 6;          // seconds it takes to go; parts of the ring
     const float Round = .44f, Waist = .55f;          // radius of the ring round a body and how high it hangs, metres
     static readonly Vector3 Back = Vector3.forward;          // away from the camera, on the floor: a ring laid with Right and Back lies flat round a body, which hides its far side
@@ -242,12 +243,12 @@ public static partial class HolyArt
     public static Vector3 Sixth(Vector3 feet, int k) { float a = (k + .5f) * 6.283f / Sixths; return feet + Vector3.up * Waist + (Right * Mathf.Sin(a) + Back * Mathf.Cos(a)) * Round; }
     /// <summary>A barrier of light: a ring round the body, never a halo behind the head (owner, 29 December 2026: "maybe move the halo b2 her into the staff. she is a human after all"). It forms from the head of her staff: a band of light flies from there and opens into the ring.
     /// Each of its six parts is a sixth of the barrier; what is used up goes part by part and leaves a faint line. feet: where the body stands; staff: the head of her staff; share: 0..1, so much of it is left; struck: 1..0 after a blow took some of it; left: seconds until it is gone.</summary>
-    public static void Barrier(Vector3 feet, Vector3 staff, float own, float t, float left, float share, float struck, bool herbs = true)
+    public static void Barrier(Vector3 feet, Vector3 staff, float own, float t, float left, float share, float struck, bool herbs = true, int colour = 0)
     {
         float on = S(0, .10f, t) * S(0, BarrierFall, left); if (on <= 0) return; var middle = feet + Vector3.up * Waist;
-        gilt = !herbs; Gathers(staff, middle, own, t); gilt = false;
+        gilt = !herbs; tone = colour; Gathers(staff, middle, own, t); gilt = false;
         float open = Over(Mathf.Max(0, t - .12f) / .30f), size = Round * 1.35f * (.25f + .75f * open) * (1 + .06f * struck);
-        Card(herbs ? Kind.Sixths : Kind.OldSixths, middle, Right * size, Back * size, own, 1 - S(0, BarrierFall, left), Mathf.Max(struck, S(.46f, .18f, t)), on * S(.08f, .20f, t), share);
+        Card(herbs ? Kind.Sixths : Kind.OldSixths, middle, Right * size, Back * size, own, 1 - S(0, BarrierFall, left), Mathf.Max(struck, S(.46f, .18f, t)), on * S(.08f, .20f, t), share); tone = 0;
     }
     /// <summary>Her light on its way from the head of the staff to the place where it takes its shape, in the first third of a second.</summary>
     static void Gathers(Vector3 from, Vector3 to, float own, float t)

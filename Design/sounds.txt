@@ -680,3 +680,14 @@ NashStarburst-3 | revglass.wav | 0.35 |  | -4 | 9000 | 1.7
 NashStarburst-3 | subimpact.wav | 0.1 |  | -4 | 5000 | 
 NashDawn-1 | glasstone.wav | 0.1 |  | 0 | 7000 | 
 NashDawn-1 | revglass.wav | 0.3 |  | -8 | 9000 | 0.9
+RnhBlade-1 | none | 0
+RnhBlade-2 | none | 0
+RnhBlade-3 | none | 0
+RnhStand-1 | none | 0
+RnhWall-1 | none | 0
+SuyBlade-1 | none | 0
+SuyBlade-2 | none | 0
+SuyBlade-3 | none | 0
+SuyBlade-4 | none | 0
+SuyDraw-1 | none | 0
+SuyCross-1 | none | 0

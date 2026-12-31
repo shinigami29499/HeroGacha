@@ -63,7 +63,7 @@ public partial class Hero
     {
         int me = Scene_(); Severs++; var way = Lane_(); Face(way); var end = Flat(transform.position) + way * SeverFar; Acts("sheathe", SeverDraws, end); yield return new WaitForSeconds(SeverDraws); if (!On_(me)) yield break;
         Acts("sever", .10f, end); FollowCam.Kick(.35f); foreach (var f in Lined_(way)) { f.Hurt(this, Strong(Sever_), f.Drawn + Vector3.up * .7f); if (f.Alive) f.React(Reaction.None, Vector3.zero, true, true); }
-        foreach (var h in Team) if (h.Alive) { h.Shell(h.maxHealth * SeverShell, SeverShellTime); Holy.Barrier(h, SeverShellTime, false); }
+        foreach (var h in Team) if (h.Alive) { h.Shell(h.maxHealth * SeverShell, SeverShellTime); Holy.Barrier(h, SeverShellTime, false, from: this); }
         yield return new WaitForSeconds(SeverSheathes); Over_(me);
     }
 }

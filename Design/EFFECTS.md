@@ -2,6 +2,22 @@
 
 Set by the VFX lead on 28 December 2026, on the owner's order for better effects ("make my game 1000 more better ... better vfx"), who left open questions to the leads. Lin's dragon and the hero models are the measure (`Teams/confirmed/game-art.md`).
 
+## One rule for effects and sounds (31 December 2026)
+
+The owner: "Improve current vfx and sfx make it more fit to project and more consistences. Make sure all vfx is created by unity". Every new or changed effect and sound follows this and the rules below. Where this section and an older line differ (Celestia is now Tansy, with herbs), this one holds.
+
+- **Made by Unity.** An effect is a mesh or particle built by the game's code and painted by a shader of `Assets/Game`. No drawn sprite sheets, no pictures from another program, no web libraries.
+- **The hero's own element and colour**, the same in the attack, the skill, the ultimate, the hit mark and the barrier: Lin fire, Tansy herbs, Lielle water, Evamor and Mor light and dark, Isveig ice, Severine ink and steel, Reinhart steel, Suyin steel and her gourd, Nashira night and stars. An effect borrowed from another hero takes the colour of who gives it.
+- **Every hero is heard**: the basic blow, the skill and the ultimate, each with a sound that fits the weapon and element and is not another hero's.
+- **Level:** the files are cut to -17 by `Tools/sounds.py`; how loud each is against the others is the table of `Design/sound.md`, which `bash Tools/sim/run.sh cues` compares with `Cues.cs` (run `run.sh build` first).
+
+**Still breaking it, worst first:**
+
+- Flat floor marks: `Marks.cs`, `Pyre.Scorch`, `Domefire.Blast`, the slam's ground wave, `Thrust.Crown`, `Fx.Ring`, `Fx.Quake`, `Fx.Fan`, the counter fist's rings.
+- Reinhart and Suyin have hit marks and barriers but no effect of their own for their skills and ultimates.
+- Isveig's barrier is an ice-coloured ring, not ice.
+- Nightfall darkens the ground only.
+
 ## The rules
 
 1. **One strong shape first.** Somebody who sees one picture for a moment can name it: a halo, a flame, a beam, a ring. If it needs a second look, take parts away.

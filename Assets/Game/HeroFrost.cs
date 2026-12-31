@@ -27,7 +27,7 @@ public partial class Hero
 
     protected override int Cools_(Fighter foe, in Strike s) => Icy && s.basic ? FrostHit : 0;
     /// <summary>Somebody froze because of her.</summary>
-    internal void Iced() { if (Icy && Alive) foreach (var h in Team) if (h.Alive) { h.Shell(h.maxHealth * IceShell, IceShellTime); Holy.Barrier(h, IceShellTime, false); } }
+    internal void Iced() { if (Icy && Alive) foreach (var h in Team) if (h.Alive) { h.Shell(h.maxHealth * IceShell, IceShellTime); Holy.Barrier(h, IceShellTime, false, from: this); } }
     /// <summary>One she hit has fallen. The shards come a moment later, so that a row of falling enemies is seen one after the other.</summary>
     IEnumerator Breaks_(Vector3 at)
     {
