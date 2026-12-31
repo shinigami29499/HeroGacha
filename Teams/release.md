@@ -1,5 +1,13 @@
 # Release lead
 
+## Unity runs in the background, up to three at once (owner, 31 December)
+
+Owner: "add rule for release lead to not open unity editor fully. and run in the back so can run up to 3 for checking".
+
+- The Release lead never opens the Unity editor window. Every check runs in batch mode (`-batchmode`, with graphics, so films are drawn), as under "Checks now run without a window".
+- Checks may run side by side, up to three, each in its own project copy and each through `.claude/scripts/heavy.py`. The three slots and the 15 GB limit are shared with every other heavy job (`WORKING.md`).
+- What batch mode cannot show is reported as not checked; the editor is not opened for it.
+
 ## Wrap-up, 31 December 17:00 (owner is switching accounts): start here
 
 - **1.46 is the last release.** 1.47 is **not** built and nothing of it is on `main`.
