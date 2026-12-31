@@ -7,7 +7,8 @@
 - **Status:** ready. No patch line for the new name: 1.49 already told what the passive does.
 - **Checked:** every line against the code; `Tools/compile.sh`; the new texts rendered by a script, with no banned word form and every example string present.
 - **Not checked:** nothing seen in Unity: `WordCheck` and `BookCheck` not run, so card and help page fit are unseen.
-- **Next:** nothing for the writer. Left for later, not mine to do in this task: the help cards Walk and Run still say only healers walk, though the knights walk too since 1.49.
+- **Done:** step 3 (asked by the coordinator): the help cards Walk and Run in `help.txt` name the knight heroes as walkers. Enemy knights still run, so the cards say "knight heroes". Page fit not seen; no patch line, 1.49 already told that the two knights only walk.
+- **Next:** nothing for the writer.
 
 ## Patch lines for the next release (no heading)
 

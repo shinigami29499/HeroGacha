@@ -316,7 +316,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 # movement Movement
 & Who, Starts, Speed | Stopped by
 ## Walk | step
-+ Who: healers
++ Who: healers, knight heroes
 + Starts: by itself
 + Speed: [n:@walkfast m/sec]
 = Walk to the target, and never run.
@@ -325,7 +325,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 ! Nothing special
 
 ## Run | pace
-+ Who: all but healers
++ Who: all but healers and knight heroes
 + Starts: by itself
 + Speed: by class
 = Run to the target.
