@@ -200,14 +200,14 @@ cloth(lambda u, v: G(*skirt(u, z_(u, v))), vs_, 92 if LOW else 150, .0040, tie_s
 def own_tie(u0, way):
     """Weights of a drawn line on the skirt: those of the cloth under it."""
     it = iter(way); f = lambda p: tie_skirt(*next(it), p); f.region = small_skirt; return f
-def drawn(us, vs, r=.0009, off=.0008, colour="line"):
+def seam_line(us, vs, r=.0009, off=.0008, colour="line"):
     pts = [(u, v) for u, v in zip(us, vs)]; P_ = [G(*skirt(u, z_(u, v), off)) for u, v in pts]; k = 3; ties_ = [q for q in pts for _ in range(k)] + [pts[0], pts[-1]]; line(P_, r, colour, own_tie(0, ties_), sides=k)
-for u, d in PLEATS: drawn([u - .002 * d] * 12, np.linspace({.108: .55, .574: .55}.get(u, .62), .99, 12), .0010, .0012)
-zf = np.linspace(.455, .200, 9); drawn([1 - (_c(z, EZ, FROX) - _c(z, (.12, .198, .316, .378, .457), (-.262, -.228, -.189, -.138, -.066))) / .78 for z in zf], [(CTOP - z) / (CTOP - .13) for z in zf], .0010)
+for u, d in PLEATS: seam_line([u - .002 * d] * 12, np.linspace({.108: .55, .574: .55}.get(u, .62), .99, 12), .0010, .0012)
+zf = np.linspace(.455, .200, 9); seam_line([1 - (_c(z, EZ, FROX) - _c(z, (.12, .198, .316, .378, .457), (-.262, -.228, -.189, -.138, -.066))) / .78 for z in zf], [(CTOP - z) / (CTOP - .13) for z in zf], .0010)
 def u_at(x, z, near=np.linspace(.78, 1, 221)): return float(near[int(np.argmin([abs(skirt(u, z)[0] - x) for u in near]))])
-qs = flow([(x, 0, z) for x, z in CURL + [((q - 365) * .000625, 1.008 - w * .000625) for q, w in ((113, 1347), (98, 1361), (92, 1374), (97, 1386))]], 16); drawn([u_at(x, z) for x, _, z in qs], [(CTOP - z) / (CTOP - hem(u_at(x, z))) for x, _, z in qs], .0011)
-for e in (0, 1): drawn([e] * 14, np.linspace(.12, .995, 14), .0011, .0002)
-drawn(np.linspace(0, 1, 90 if not LOW else 60), [.998] * (90 if not LOW else 60), .0011, .0002)
+qs = flow([(x, 0, z) for x, z in CURL + [((q - 365) * .000625, 1.008 - w * .000625) for q, w in ((113, 1347), (98, 1361), (92, 1374), (97, 1386))]], 16); seam_line([u_at(x, z) for x, _, z in qs], [(CTOP - z) / (CTOP - hem(u_at(x, z))) for x, _, z in qs], .0011)
+for e in (0, 1): seam_line([e] * 14, np.linspace(.12, .995, 14), .0011, .0002)
+seam_line(np.linspace(0, 1, 90 if not LOW else 60), [.998] * (90 if not LOW else 60), .0011, .0002)
 
 # ---------------------------------------------------------------- arms: bare to the band, the sleeve over the forearm, the hand of the common body
 def around_arm(s, x, a, off=0):
