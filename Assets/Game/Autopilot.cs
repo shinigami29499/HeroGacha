@@ -34,6 +34,7 @@ public class Autopilot : MonoBehaviour
         string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         if (Application.isEditor && File.Exists("Logs/demo.txt")) { string word = File.ReadAllText("Logs/demo.txt").Trim(); show = word == "show"; combo = word == "combo"; touch = word == "touch" || word.StartsWith("touch "); if (touch) parts = word.Substring(5); skills = word == "skills"; film = word.Split(' ')[0] == "film"; if (film) parts = word.Substring(4); perf = word.Split(' ')[0] == "perf"; if (perf) parts = word.Substring(4); File.Delete("Logs/demo.txt"); folder = show ? "Logs/show" : film ? "Logs/film" : perf ? "Logs/perf" : "Logs/demo"; }
         if (folder == null) return;
+        if (!Application.isEditor) AudioListener.volume = 0;          // a build that a check starts makes no sound; in the editor QuietRuns.cs sees to it
         Frames.Held = 60; Frames.Apply();          // the checks count pictures; the player's choice waits and holds again in the next play
         var a = new GameObject("Autopilot").AddComponent<Autopilot>();
         a.folder = folder; a.combo = combo; a.asked = parts.ToLowerInvariant().Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
