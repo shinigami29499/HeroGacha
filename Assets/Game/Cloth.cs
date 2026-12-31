@@ -71,6 +71,8 @@ public partial class Cloth : MonoBehaviour
                 var back = Quaternion.Inverse(s.anchor.rotation); var mid = Vector3.zero; for (int c = 0; c < s.chains; c++) mid += s.now[c * s.rows] / s.chains;
                 s.upward = back * Vector3.up; s.outward = new Vector3[s.chains]; s.outside = new Vector3[s.chains];
                 for (int k = 0; k < legs.Length; k++) legs[k].reach = k % 2 == 0 ? .35f : .12f;          // a shin folded under its raised thigh must not pull down the cloth that lies on the thigh
+                // A dress down to the shins (Tansy): the boots swing under the hem, so the shin counts to the sole, as thick as a boot, and pushes from further inside. Measured with Tools/sim skirt.
+                if (legs.Length == 4 && s.now[s.rows - 1].y < Mathf.Lerp(legs[1].b.position.y, legs[1].a.position.y, .5f)) for (int k = 1; k < 4; k += 2) { legs[k].reach = .32f; legs[k].longer = .06f; legs[k].radius = .08f; }
                 for (int c = 0; c < s.chains; c++) s.outward[c] = back * Vector3.ProjectOnPlane(s.now[c * s.rows + s.rows - 1] - mid, Vector3.up).normalized;
             }
             // Under a coat are thick trousers and armoured boots; a cloak hangs over the coat and behind the arms.
