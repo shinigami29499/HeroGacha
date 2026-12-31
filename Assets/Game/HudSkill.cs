@@ -66,9 +66,10 @@ public partial class Hud
             Word(At(list, In, at, wordsW - In, 36), g.name, Into(g.name, TextNote, (wordsW - In)), g.color, thick: true, dark: false); Say(list, In, at + 40, p); at += Mathf.Max(50, 40 + p.high);
         }
         if (at > wordsH) { list.sizeDelta = new Vector2(wordsW, at); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; Thumb(push, wordsW - 5, 0, Dim); }
-
-        void Say(RectTransform on, float x, float y, Passage p) { foreach (bool thick in new[] { false, true }) { var r = At(on, x, y, p.wide, p.high); var letters_ = r.gameObject.AddComponent<Prose>(); letters_.Say(p, thick ? heavy : plain, thick); letters_.raycastTarget = false; } }
     }
+
+    /// <summary>A laid out text with its marked words, its upper left corner at this place.</summary>
+    void Say(RectTransform on, float x, float y, Passage p) { foreach (bool thick in new[] { false, true }) { var r = At(on, x, y, p.wide, p.high); var letters_ = r.gameObject.AddComponent<Prose>(); letters_.Say(p, thick ? heavy : plain, thick); letters_.raycastTarget = false; } }
 
     /// <summary>The picture of a skill as a square.</summary>
     void SkillTile(RectTransform on, float x, float y, float s, Kit k, Skill skill, string page = "skill", float round = 0)

@@ -372,25 +372,29 @@ public static class BookCheck
         {
             string who = plain ? "Common" : job.ToString();
             yield return There(Playground.Who, Playground.Plain);
-            Hud.PlayFace(plain ? "playcommon" : "play" + job); yield return Frames(3); if (plain) { if (!Playground.Plain) touch("playcommon"); } else if (Playground.Who != job || Playground.Plain) touch("play" + job);
+            if (plain ? !Playground.Plain : Playground.Who != job || Playground.Plain) { touch("playpick"); yield return Frames(3); yield return shot($"play-{who}-who"); touch(plain ? "playcommon" : "play" + job); }
             yield return There(job, plain);
             var list = Playground.Actions(job); var skills = list.FindAll(a => a.group == Playground.Group.Skills); var moves = list.FindAll(a => a.group == Playground.Group.Moves);
-            rows.Clear(); foreach (var a in list) if (a.group != Playground.Group.Dummies) rows.Add("act:" + a.name); log.WriteLine($"playground screen, {who}, moves without a line that fits: {(Hud.PlayMute == "" ? "none" : Hud.PlayMute)} {Say(Hud.PlayMute == "")}");
+            rows.Clear(); foreach (var a in list) if (a.group != Playground.Group.Dummies) { rows.Add("act:" + a.name); rows.Add("tip:" + a.name); } log.WriteLine($"playground screen, {who}, moves without a line that fits: {(Hud.PlayMute == "" ? "none" : Hud.PlayMute)} {Say(Hud.PlayMute == "")}");
             IEnumerator Free() { yield return Until(() => moves[0].can(), 25); }
             log.WriteLine($"playground screen, {who}: page {Hud.Page}, {skills.Count} skills, {moves.Count} moves {Say(Hud.Page == "play" && Playground.Plain == plain && moves.Count > 0 && skills.Count == (plain ? 0 : 4))}");
             // The numbers of dummies, first standing still from their places, then fighting back.
-            foreach (string many in new[] { "One", "Three", "Eight" }) { Press("act:" + many); yield return Sight(who, many + ", stand still"); }
-            Press("act:Fight back"); foreach (string many in new[] { "Eight", "Three", "One" }) { Press("act:" + many); yield return Sight(who, many + ", fight back"); }
-            Press("act:Stand still"); yield return Frames(20);
+            IEnumerator Choose(string from, string what) { Press(from); yield return Frames(3); Press("act:" + what); yield return Frames(3); }
+            Press("playdummies"); yield return Frames(10); yield return shot($"play-{who}-dummies"); Press("playdummies"); yield return Frames(3);
+            foreach (string many in new[] { "One", "Three", "Eight" }) { yield return Choose("playdummies", many); yield return Sight(who, many + ", stand still"); }
+            yield return Choose("playmood", "Fight back"); foreach (string many in new[] { "Eight", "Three", "One" }) { yield return Choose("playdummies", many); yield return Sight(who, many + ", fight back"); }
+            yield return Choose("playmood", "Stand still"); yield return Frames(20);
             var tabs = new List<string>(); foreach (var a in list) if (a.tab != null && !tabs.Contains(a.tab)) tabs.Add(a.tab);
             for (int i = 0; i < tabs.Count; i++) { s = Press("playtab" + i); yield return Look(who, tabs[i]); var last = list.FindLast(a => a.tab == tabs[i]); yield return Bring(last.name); var row = Hud.Area("act:" + last.name); var keys = Hud.Area("playslow"); log.WriteLine($"playground screen, {who}, {s}, the last row {last.name} in sight {Say(row.yMin >= keys.yMax - 1)}"); yield return shot($"play-{who}-{tabs[i]}-end"); }
-            // A plain tap on every skill and on the first move.
+            // A tap on the row of a skill opens its whole text, the same again closes it.
+            foreach (var skill in skills) { yield return Bring(skill.name); s = Press("tip:" + skill.name); yield return Frames(5); var open_ = Hud.PlayTip; yield return shot($"play-{who}-tip-{skill.name}"); Press("tip:" + skill.name); yield return Frames(3); log.WriteLine($"playground screen, {who}, {s}: its text {open_.row == "tip:" + skill.name || open_.row == skill.name}, inside and beside the board {open_.inside}, closed again {Say(open_.row == skill.name && open_.inside && Hud.PlayTip.row == "")}"); }
+            // A plain tap on the play button of every skill and on the first move.
             foreach (var skill in skills) { yield return Free(); yield return Bring(skill.name); s = Press("act:" + skill.name); yield return null; log.WriteLine($"playground screen, {who}, {s}: it runs {Say(Playground.Busy)}"); }
             yield return Free(); yield return Bring(moves[0].name); s = Press("act:" + moves[0].name); yield return null; log.WriteLine($"playground screen, {who}, tap on {moves[0].name}, {s}: it runs {Say(Playground.Busy)}"); yield return Look(who, "picked");
             // The switch that goes on: a tapped move runs a second time by itself.
             yield return Free(); s = Press("playrepeat"); yield return null; bool looping = Playground.Repeat; Press("act:" + moves[0].name); int runs = 0; bool was = false; for (float t = Time.time; Time.time - t < 40 && runs < 2;) { if (Playground.Busy && !was) runs++; was = Playground.Busy; yield return null; } Press("playrepeat"); yield return null;
             log.WriteLine($"playground screen, {who}, {s}: on {looping}, came {runs} times, off again {Say(looping && runs >= 2 && !Playground.Repeat)}"); yield return Free();
-            s = Press("act:Three"); yield return Frames(20); log.WriteLine($"playground screen, {who}, {s}: {Foe.Left} dummies {Say(Foe.Left == 3)}"); Press("act:One"); yield return Frames(20);
+            yield return Choose("playdummies", "Three"); yield return Frames(20); log.WriteLine($"playground screen, {who}, three from the list: {Foe.Left} dummies {Say(Foe.Left == 3)}"); yield return Choose("playdummies", "One"); yield return Frames(20);
             s = Press("playslow"); yield return null; float slow = Playground.Speed; Press("playslow"); Press("playslow"); yield return null; log.WriteLine($"playground screen, {who}, {s}: speed {slow}, after two more {Playground.Speed} {Say(slow < .9f && Playground.Speed > .9f)}");
         }
         s = touch("playback"); yield return Until(() => !Playground.On && Hero.Team.Count == 5 && Arena.Round >= round, 10); yield return Until(() => !Hud.Fading, 5); for (int i = 0; i < 30; i++) yield return null;          // the round counts up a moment after the new start

@@ -68,9 +68,9 @@ Evamor | Under Her Wings | Make every hero invulnerable for a while.
 Evamor | Falling Star | Drop a spear of light to hurt and stun where it lands.
 Evamor | Attack 1 | Strike five blows up close.
 Evamor | Arrows | Shoot three arrows from afar.
-Evamor | Light hit | Take a light blow in her own way.
-Evamor | Push back | Move back without falling, in her own way.
-Evamor | Stun | Stand unable to act, in her own way.
+Evamor | Light hit | Eva takes a light blow in her own way.
+Evamor | Push back | Eva moves back without falling, in her own way.
+Evamor | Stun | Eva stands unable to act, in her own way.
 Evamor | Idle | Stand ready, side by side.
 Evamor | Victory | Celebrate a win.
 Evamor | Defeated | Lose all health and fall, one sister after the other.
