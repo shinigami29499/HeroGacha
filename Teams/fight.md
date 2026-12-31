@@ -23,6 +23,18 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 | seven, now | 100 | 100 | 100 | 83 | 100 | 100 | 89 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 98 |
 
   With five the mean is as before, but early chapters are easier and those from about 36 on harder. **With seven (Lin, Severine, Lielle, Nashira, Tansy, Reinhart, Isveig) the story is won nearly always.** Endless on level 20: five fall in round 11.5 (before 11.8), seven in 15.9.
+- **Cost of a picture** (Unity editor, 1920 x 1080, Ultra, RTX 3070, a fight full of effects in which nobody falls, middle value; other jobs ran on the PC at the same time):
+
+| Fighters | ms a picture | triangles | draw calls |
+| --- | --- | --- | --- |
+| 5 heroes, 8 enemies (the old most) | 19.8 | 2.1 million | 441 |
+| 5 heroes, 32 enemies (round 5) | 22.9 | 3.0 million | 564 |
+| 7 heroes, 32 enemies (round 5) | 29.5 | 3.5 million | 713 |
+| 5 heroes, 62 enemies (round 12) | 31.7 | 4.1 million | 776 |
+
+  Two more heroes cost about as much as 30 more small monsters. Not measured on a phone and not in a finished build.
+- **Seen in Unity** (pictures in `D:/AnimeArt/HeroGacha/work/fight-153/`): packs read well beside the big ones, seven hero blocks fit the bottom row, no shader error. From about 60 enemies on, their bars and signs lie over each other in the crowd.
+- **Dark star before the round:** Nashira may cast it while both teams still walk in, and it draws the enemies away from their places. This was so before the packs. Open: whether heroes should wait for the round to begin.
 - **Next, if the owner wants the story to stay a challenge with seven:** set the chapter strengths for seven heroes. Not done, as told.
 - **Drafts for the UI writer** (nothing is in the game): patch lines "A team can now have up to 7 heroes.", "Small monsters now come in packs of three, each smaller and weaker.", "All monsters of a round now enter without waiting."; help card Round: "Small monsters come in packs of three."
 - **For Interface:** `HudTeams.cs:14`, `:20` and `HudChapters.cs:176` still count five places.
