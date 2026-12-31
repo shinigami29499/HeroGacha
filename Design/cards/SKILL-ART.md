@@ -24,3 +24,7 @@ Owner, 31 December 2026: "From now on . All char skill art put in 1 flow project
 | | `draw-square` | Still Water Draw: the sword half drawn over still water, one ripple |
 | | `unwatched-square` | Unwatched Blade: a straw cone hat in shadow, a blade gleaming behind it |
 | | `crossings-square` | Three Crossings: three crossing white slashes, a tied black gourd, leaves |
+
+## Face moods
+
+Same project, one try each. Attach a square crop of the hero's card around the face (points 172,86 to 548,462 of 720 x 1008, at 1024) and ask to change only the facial expression.
