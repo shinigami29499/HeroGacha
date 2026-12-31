@@ -2,6 +2,13 @@
 
 **Held by:** Claude Interface lead (side session of the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), branch `claude/admiring-cannon-b15af6`, since 30 December 2026.
 
+## Now (31 December 2026, Interface lead, branch `claude/awesome-kare-ba5155`, not released)
+
+- **Mail** is one framed window after the owner's sample; a claimed letter has "Delete" (`Progress.Delete`); UI writer's words `mail.to`, `mail.remove`. Seen in batch Unity at 1920x1080 and 2000x923. "buttons and menus" and `pages` not run.
+- **Tall hero cards** (narrower than 0.65): cut at the waist by the face (`HudBook.cs`, `Faces`, `Waist`). A new hero needs a line there. The team page before a fight was not pictured in Unity (the check showed the fight); checked by the same arithmetic in a drawing.
+- **Story faces:** `Tools/face_cut.py` cuts them from commit `4565e896` (do not rerun `talk_faces.py` or `face_sheet.py` over them without it). A new face needs its measure there, and `alphaUsage: 1` in its meta. Evamor unchanged.
+- Pictures: `D:/AnimeArt/HeroGacha/work/interface-lead-2026-12-31/`.
+
 ## Now (30 December 2026, Claude Interface lead, branch `claude/interface-lead-pro`): READY
 
 **Held by:** Claude Interface lead (coordinator `7f390958-ba90-45a5-b8f7-7ea4dad754b5`), since 30 December 2026. This replaces the holder named further down.
