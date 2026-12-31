@@ -1,6 +1,6 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 30 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
+Written by the main session only (the coordinator). Last change: 31 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
 ## Wrapped up (31 December, about 17:00, owner: "wrap up. time to switch")
 
@@ -16,11 +16,12 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 ## Open
 
-- **VFX and sound audit** (owner, 31 December: "more fit to project and more consistences", all effects made in Unity; three.quarks and howler.js are web libraries and were not installed). After 1.44.
-- **Design:** one Flow project for skill art, twelve squares (`Design/cards/SKILL-ART.md` on `claude/design-lead-2026-12-31b` `e2563e7c`), then face moods for Tansy, Reinhart, Suyin, Lielle.
+- **VFX and sound audit:** partly done; what still breaks the rule is listed in `Design/EFFECTS.md` (ground markers come with 1.47).
+- **Isveig and Suyin:** about 12 points under Lin; closing it needs a new defensive skill.
 - **Celestia:** her new model waits on `claude/model-celestia` `e4589b04` until she returns as a hero of her own.
-- **Interface:** on the defeat screen of a nearly square window, Heroes covers part of Level up (`Teams/bugs.md`).
-- **Account:** the Team Premium seat since 31 December (`.local/plan` says `100`). Orca cannot read its usage, so the credit watch does not work: stop at the first limit warning.
+- **Recruit:** ordinary results give only coins and books, of no use while upgrades are free (the owner's to decide).
+- **Interface:** four faults at 1200x1080 (`Teams/interface.md`, on `claude/interface-lead-2026-12-31c`).
+- **Lielle:** a fingertip still shows in the eye strip of her ultimate.
 
 ## 1.41 is out (31 December, build 47)
 
