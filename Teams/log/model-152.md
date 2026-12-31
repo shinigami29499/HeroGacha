@@ -63,4 +63,4 @@
 - **Decided where the sheet contradicts itself:** knee plate and greave only on his right leg (front view and card; the side views show them on both). The satchel hangs on his right although the right side view leaves it out. On his left the small bag and, from the card, the knife in its sheath.
 - **The coat is open over his right leg.** Its eighteen chains go from one front edge round to the other; `Cloth.cs` (`parted`) lets it swing and lie on the legs like a closed skirt, without joining the two edges. `coat who=reinhart` now plays his own moves (before, it played Lin's): 0 of 12 WRONG, the old body 3 of 12. In the stance the hem moves at most 1.6 m/s; as loose strips it twitched at up to 12.7 m/s.
 - **The sword** is as long as on the sheet (1.42 m in the grown file, tip 1.227 from the grip); `RapierHand.cs` knows the new length.
-- **Checks:** compile clean; `oath` ok; `blade` 10 of 94 WRONG, all in "Parting Smile" and one dash of the rapier heroine, not his; `coat` ok.
+- **Checks:** compile clean; `oath` ok; `blade` plays only Lielle: 10 of 94 WRONG, the same runs as before the change of his sword; `coat` ok.
