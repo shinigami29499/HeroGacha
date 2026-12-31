@@ -1,6 +1,6 @@
 """solenne_shape.py: what was measured on Solenne's sheet: colours, trunk, skirt, sleeves and the ways of her hair, as places of the fight body in metres. Run by make_solenne.py after the ways into the grown body (T, L, A, H, G, SV)."""
 # ---------------------------------------------------------------- colours: plain, shade, light. The light of the game makes pale colours brighter (measured on Reinhart), so white and hair are a step darker than on the sheet.
-SHADED = dict(skin=("fdeadc", "e6b3a3", "ffefe2"), white=("e0dcdf", "9f9dbb", "f1eeed"), lining=("bab6c4", "948e9f", "cbc8d2"), veil=("dfdbdf", "aea6b9", "eeebec"), gold=("ae834d", "704a2d", "f2d49c"), carve=("80582f", "54361f", "a87c48"),
+SHADED = dict(skin=("fdeadc", "e6b3a3", "ffefe2"), white=("e0dcdf", "a39fb7", "f1eeed"), lining=("bab6c4", "948e9f", "cbc8d2"), veil=("dfdbdf", "aea6b9", "eeebec"), gold=("ae834d", "704a2d", "f2d49c"), carve=("80582f", "54361f", "a87c48"),
               hair=("ec7c4c", "b9492f", "fca66e"), mid=("dd6a40", "a83e2a", "f0875a"), deep=("bf5034", "83301f", "d96a45"), peach=("efa56e", "cd7a4c", "fbc592"), line=("7d6a72", "5c4a54", "9c8a92"), petal=("ecebee", "bdb8c8", "f8f7f8"), sole=("9a6d42", "5f3f28", "b98a58"), flush=("f3cfc2", "dba596", "f8dcd0"))
 TIPS = dict(hair=("f29db4", "cf6f93", "fbbecd"), mid=("eb93ae", "c4688d", "f5adc1"), deep=("d0718f", "9c4a6c", "e08ca6"), peach=("f0b29c", "d58d80", "f8cbb8"), veil=("eed8d1", "cdb0ae", "f5e5df"))          # what a field runs into: hair at its ends, the sleeve where the arm shows through
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT, LENGTH = {}, {}
@@ -84,10 +84,11 @@ def strokes(folds, x, y, facing=1, soft=.42, dark=None, light=None):
     """Paints folds as strokes of changing width: dark ones do not add up, light ones lie on top."""
     dark = np.zeros(x.shape) if dark is None else dark; light = np.zeros(x.shape) if light is None else light
     for way, much in folds:
-        for (ax, ay, aw), (bx, by, bw) in zip(way, way[1:]):
+        far = np.r_[0, np.cumsum([math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(way, way[1:])])]; far = far / far[-1]; grows = .30 if way[0][2] > 11 else 0          # a broad shade comes up softly, a thin fold begins at once
+        for ((ax, ay, aw), (bx, by, bw)), f0, f1 in zip(zip(way, way[1:]), far, far[1:]):
             w = max(aw, bw) * 1.3 + 2; on = (x > min(ax, bx) - w) & (x < max(ax, bx) + w) & (y > min(ay, by) - w) & (y < max(ay, by) + w)
             if not on.any(): continue
-            px, py = x[on], y[on]; dx, dy = bx - ax, by - ay; t = np.clip(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1); away = np.hypot(ax + dx * t - px, ay + dy * t - py); k = st(1.12, 1.12 - soft, away / (aw + (bw - aw) * t)) * (facing[on] if np.ndim(facing) else 1)
+            px, py = x[on], y[on]; dx, dy = bx - ax, by - ay; t = np.clip(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1); away = np.hypot(ax + dx * t - px, ay + dy * t - py); k = st(1.12, 1.12 - soft, away / (aw + (bw - aw) * t)) * (facing[on] if np.ndim(facing) else 1) * (st(0, grows, f0 + (f1 - f0) * t) if grows else 1)
             if much > 0: dark[on] = np.maximum(dark[on], much * k)
             else: light[on] = np.minimum(light[on], much * k)
     return dark, light
