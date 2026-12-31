@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 public class Holy : MonoBehaviour
 {
     public const float Swift = 11, Carry = HolyArt.HealLands;          // metres a second of a bolt; seconds until the beam of a heal is there
-    enum Kind { Bolt, Hit, Heal, Sanctuary, Vow, Call, Return, Blessed, Barrier, Cleanse, Glint, Pulse, Blink }
+    enum Kind { Bolt, Hit, Heal, Sanctuary, Vow, Call, Return, Blessed, Barrier, Cleanse, Glint, Pulse, Blink, Screen }
 
     class Act
     {
@@ -73,6 +73,8 @@ public class Holy : MonoBehaviour
 
     /// <summary>Sanctuary around one body. Call it for her and for the ally. seconds: how long it protects; it is seen a moment longer.</summary>
     public static void Sanctuary(Fighter who, float seconds) => Start_(Kind.Sanctuary, who, seconds + HolyArt.Linger);
+    /// <summary>Herb Screen begins on this one.</summary>
+    public static void Screen(Fighter who) { Start_(Kind.Screen, who, HolyArt.ScreenTime); HolyArt.Scatter(who.Drawn + Vector3.up * .3f, Vector3.up * .9f, 0, 2, 3, .5f, .4f, .8f); }
     /// <summary>A blow met the barrier of somebody: the petals on that side give way and shine. from: where the blow came from.</summary>
     public static void Met(Fighter who, Vector3 from) { if (one) foreach (var a in one.acts) if (a.kind == Kind.Sanctuary && a.who == who) { var d = from - a.at; d.y = 0; a.way = d.sqrMagnitude > .001f ? d.normalized : Vector3.right; a.line = 1; } }
 
@@ -108,10 +110,10 @@ public class Holy : MonoBehaviour
     /// <summary>Return to Light for somebody who still stands: the beam of a heal, broader, then the white light.</summary>
     public static void Grace(Fighter ally, float blessing) { Start_(Kind.Heal, ally, HolyArt.HealTime).line = 1; Rays++; if (blessing > 0) Bless(ally, blessing); }
 
-    /// <summary>The white light of the buff. A new one never shortens one that still runs.</summary>
-    public static void Bless(Fighter who, float seconds)
+    /// <summary>The white light of the buff. A new one never shortens one that still runs. ring: with the circle at the feet, for the ultimate; Third Remedy has none.</summary>
+    public static void Bless(Fighter who, float seconds, bool ring = true)
     {
-        foreach (var x in Ready().acts) if (x.kind == Kind.Blessed && x.who == who) { x.life = Mathf.Max(x.life, x.t + seconds); return; } Start_(Kind.Blessed, who, seconds);
+        foreach (var x in Ready().acts) if (x.kind == Kind.Blessed && x.who == who) { x.life = Mathf.Max(x.life, x.t + seconds); if (ring) x.line = 0; return; } Start_(Kind.Blessed, who, seconds).line = ring ? 0 : 1;
     }
 
     /// <summary>Everything goes at once: a new game begins.</summary>
@@ -180,6 +182,7 @@ public class Holy : MonoBehaviour
                 // Swells within a few pictures instead of jumping, then dies away.
                 if (a.line == 1) { a.struck = Mathf.MoveTowards(a.struck, 1, dt * 14); if (a.struck >= 1) a.line = 0; } else a.struck *= Mathf.Exp(-5 * dt);
                 Neighbours(a); HolyArt.Sanctuary(a.at, a.t, a.life - a.t, a.struck, a.way, a.own); break;
+            case Kind.Screen: HolyArt.Screen(a.at, a.own, a.t); break;
             case Kind.Pulse: HolyArt.Pulse(a.at, a.line, a.struck, a.own, a.t); break;
             case Kind.Blink: HolyArt.Blink(a.from, a.goal, a.own, a.t); break;
             case Kind.Vow:
@@ -190,7 +193,7 @@ public class Holy : MonoBehaviour
                 if (Passed(a, 1, HolyArt.Lands)) { HolyArt.Scatter(a.at + up * .2f, up * .5f, 7, 6, 6, 1.4f, .4f); FollowCam.Kick(.10f); }
                 if (Passed(a, 2, HolyArt.Stands)) { var then = a.then; a.then = null; if (a.who) { then?.Invoke(a.who); if (a.blessing > 0) Bless(a.who, a.blessing); } }
                 HolyArt.Return(a.at, a.mark ? a.mark.position : a.at + up * .5f, a.own, a.t); break;
-            case Kind.Blessed: HolyArt.Blessed(a.at, 1.4f, a.own, a.t, a.life - a.t); break;
+            case Kind.Blessed: HolyArt.Blessed(a.at, 1.4f, a.own, a.t, a.life - a.t, a.line == 0); break;
             case Kind.Cleanse: HolyArt.Cleanse(a.at, a.own, a.t); break;
             case Kind.Glint: if (a.mark) a.at = a.mark.position; HolyArt.Glint(a.at, a.own, a.t); break;
             case Kind.Barrier:

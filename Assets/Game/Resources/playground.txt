@@ -20,8 +20,8 @@ Lin | Threat | Turn to each enemy that becomes the greatest threat.
 Lin | Idle | Stand ready.
 Lin | Victory | Celebrate a win.
 Lin | Defeated | Lose all health and fall.
-Tansy | Third Remedy | Every third attack, heal and shield the weakest ally.
-Tansy | Herb Screen | Guard herself and an ally, and throw nearby enemies back.
+Tansy | Third Remedy | Every third attack, heal the weakest ally over time.
+Tansy | Herb Screen | Cleanse all heroes and lower the damage they take.
 Tansy | Last Draught | Stop a hit as health falls and turn invulnerable.
 Tansy | Wake-Up Draught | Revive a fallen ally, or cleanse and heal a hurt one.
 Lielle | Like Water | Her last blow hits harder, her attacks add bleed, and she can evade.
@@ -40,7 +40,7 @@ Lielle | Defeated | Lose all health and fall.
 Tansy | Bottle shot | Throw a remedy bottle from afar to lower the attack of the enemy it hits.
 Tansy | Shove | Strike an enemy up close.
 Tansy | Heal an ally | Cleanse a hurt ally, heal them and give them a barrier.
-Tansy | Cleanse | Cleanse burn, attack down and defense down from herself and an ally.
+Tansy | Cleanse | Cleanse burn, attack down and defense down from all heroes.
 Tansy | Bitter Leaf | Heal herself over time, and lower the attack of enemies she hits.
 Tansy | Walk | Walk away and back up close. She never runs.
 Tansy | Light hit | Take a light blow in her own way.

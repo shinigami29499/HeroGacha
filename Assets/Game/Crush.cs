@@ -45,7 +45,7 @@ public partial class Foe
             crushed_ += dt; if (crushed_ >= CrushLeaps && crushed_ - dt < CrushLeaps && !landed_) { Fx.Rolled(transform.position); FollowCam.Kick(.06f); }          // it leaves the floor (the Motion lead's move): dust and a small shake
             if (ring_ != 0 && !landed_) { Areas.Move(ring_, transform.position); Areas.Grow(ring_, Mathf.Min(raised / CrushWind, .999f)); } Safe = false; Tick(Vector3.zero); return true;
         }
-        if (Tame || Dummy || post != Watch.None || Boss != Mini.None || job != Job.Warrior || !Arena.Fighting || Arena.Round < Trial.Now.crushFrom) return false;
+        if (Tame || Dummy || Small || post != Watch.None || Boss != Mini.None || job != Job.Warrior || !Arena.Fighting || Arena.Round < Trial.Now.crushFrom) return false;
         // The fight has one clock for all: a steady beat the player can learn, however fast the enemies fall. A giant comes before everybody else.
         if (for_ != Arena.Round) { for_ = Arena.Round; next = Time.time + CrushFirst; }
         if (Time.time < next || Crusher || !Giant && (big_ || Health < maxHealth * Hale) || Stunned || Dashing || Downed || Needed || move != null || guard > 0 || Reaches() < (Time.time > next + Patience ? 1 : 2)) return false;
@@ -90,11 +90,11 @@ public partial class Hero
     /// <summary>So much more mana, 0..1.</summary>
     public void Gain(float mana) { if (Alive) Power = Mathf.Min(1, Power + mana); }
 
-    /// <summary>The crushing blow of an enemy reaches this one: a share of full health, and down. A step aside, raised arms, the dome and barriers of light do not help; Sanctuary halves it, and whoever is up in an ultimate or cannot be hurt is spared. False: spared.</summary>
+    /// <summary>The crushing blow of an enemy reaches this one: a share of full health, and down. A step aside, raised arms, the dome and barriers of light do not help; Sanctuary and Herb Screen lower it by their stacks, and whoever is up in an ultimate or cannot be hurt is spared. False: spared.</summary>
     public bool Crushed_(Foe by, float share)
     {
         if (casting || unhurt > 0 || Piercing) return false; Unrush(); evade = ward = -1; roll = 0; veil = 0; Safe = false; if (Guarding) { guard = -1; Barrier = 0; }
-        float loss = maxHealth * share * (Sheltered ? 1 - Celeste.SanctuaryStacks * StackWorth / 100f : 1);
+        float loss = maxHealth * share * (1 - (Sheltered ? Celeste.SanctuaryStacks : Left(Source.HerbScreen) > 0 ? Celeste.ScreenStacks : 0) * StackWorth / 100f);
         Take(by, new Fighter.Strike { name = "crush", damage = loss / Mathf.Max(.01f, Open * Study(by) * by.Dealt), force = 9, heavy = true, freeze = .16f, push = 5, weight = 3 }, Drawn + Vector3.up * .8f); return true;
     }
 }

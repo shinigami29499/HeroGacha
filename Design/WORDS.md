@@ -145,13 +145,13 @@ Each icon shows the name and the explanation of its word (`Glossary.Of`). How st
 | Bad: Defense down, with its stacks | `defdown` | an interrupted crushing blow, Broken Trust, Unseen Step |
 | Good: Attack up, with its stacks | `atkup` | Rising Flame, Last Ember, Dragon Blessing |
 | Good: Attack speed | `speed` | Rising Flame, War Song, Dragon Blessing |
-| Good: Defense up, with its stacks | `defup` | Last Ember, Dragon Wall, Sanctuary |
+| Good: Defense up, with its stacks | `defup` | Last Ember, Dragon Wall, Herb Screen, Sanctuary |
 | Good: Life steal | `leech` | Last Ember |
 | Good: Barrier, with its strength | `barrier` | Fire Dome of Lin, Return to Light, Third Light, Third Lesson |
 | Good: Block | `block` | Fire Dome of knight and mage |
 | Good: Invulnerable | `safe` | Unbroken Vow |
 | Good: Immune | `immune` | Fire Dome and Sanctuary, to push back and knockdown; the dome also to stun; the dome of Lin to all crowd control |
-| Good: Healing | `regen` | Fire Dome, Return to Light |
+| Good: Healing | `regen` | Fire Dome, Third Remedy, Return to Light |
 
 No icon: mini stun, push back, knockdown and drag are over at once; Gentle Flame is always on.
 
