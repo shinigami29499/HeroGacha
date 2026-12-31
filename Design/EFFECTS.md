@@ -2,6 +2,13 @@
 
 Set by the VFX lead on 28 December 2026, on the owner's order for better effects ("make my game 1000 more better ... better vfx"), who left open questions to the leads. Lin's dragon and the hero models are the measure (`Teams/confirmed/game-art.md`).
 
+## Ground markers: one of its own for each skill (owner, 31 December)
+
+Owner: "add rule for unique ground marker per hero skill with ground marker skill".
+
+- Every hero skill that draws a ground marker has a marker of its own, used by no other skill and no other hero. A hero with two such skills has two different markers.
+- They differ in shape and pattern, not only in colour or size, and each keeps to its hero's theme.
+
 ## A ground marker of its own for every hero skill (owner, 31 December)
 
 Owner: "add rule for unique ground marker per hero skill".
