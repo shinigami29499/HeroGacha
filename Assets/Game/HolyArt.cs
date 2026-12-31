@@ -368,11 +368,11 @@ public static partial class HolyArt
 
     // ---------------------------------------------------------------- the light that stays
 
-    /// <summary>The white effect of the buff: a soft outline behind the body, a thin circle at the feet, one ribbon goes slowly around. t: seconds it lasts already; left: seconds left.</summary>
-    public static void Blessed(Vector3 at, float high, float own, float t, float left)
+    /// <summary>The white effect of the buff: a soft outline behind the body, a thin circle at the feet, one ribbon goes slowly around. ring: the circle at the feet belongs to the ultimate alone; Third Remedy has none, so that no two skills share a mark on the ground (owner, 31 December 2026). t: seconds it lasts already; left: seconds left.</summary>
+    public static void Blessed(Vector3 at, float high, float own, float t, float left, bool ring = true)
     {
         float on = S(0, .5f, t) * S(0, .6f, left), breath = .92f + .08f * Mathf.Sin(t * 2.2f); if (on <= 0) return;
-        Ground(Kind.Circle, at, .74f, own + t * .3f, own, 0, 1, .75f * on, 1); var foot = at + new Vector3(0, .10f, .22f); Vector3 x = Right * .74f, y = Up * (high * .74f);
+        if (ring) Ground(Kind.Circle, at, .74f, own + t * .3f, own, 0, 1, .75f * on, 1); var foot = at + new Vector3(0, .10f, .22f); Vector3 x = Right * .74f, y = Up * (high * .74f);
         if (Fits(4)) { int q = points; for (int k = 0; k < 4; k++) Put(foot + x * (k % 2 * 2 - 1) + y * (k / 2 * 1.36f), k / 2, k % 2 * 2 - 1, Kind.Aura, own, 0, 0, on * breath, 0); Four(q, q + 1, q + 2, q + 3); }
         for (int k = 0; k < 18; k++) { float s = k / 17f, a = own + t * 1.9f - s * 2.9f; line[k] = at + Side(a) * .50f + Vector3.up * (high * (.42f + .10f * Mathf.Sin(t * .9f + own)) + .16f * Mathf.Sin(a * 2)); wide[k] = .050f * Taper(s); } Ribbon(18, Kind.Ribbon, own + 4, 0, .5f, .85f * on, .3f);
     }

@@ -110,10 +110,10 @@ public class Holy : MonoBehaviour
     /// <summary>Return to Light for somebody who still stands: the beam of a heal, broader, then the white light.</summary>
     public static void Grace(Fighter ally, float blessing) { Start_(Kind.Heal, ally, HolyArt.HealTime).line = 1; Rays++; if (blessing > 0) Bless(ally, blessing); }
 
-    /// <summary>The white light of the buff. A new one never shortens one that still runs.</summary>
-    public static void Bless(Fighter who, float seconds)
+    /// <summary>The white light of the buff. A new one never shortens one that still runs. ring: with the circle at the feet, for the ultimate; Third Remedy has none.</summary>
+    public static void Bless(Fighter who, float seconds, bool ring = true)
     {
-        foreach (var x in Ready().acts) if (x.kind == Kind.Blessed && x.who == who) { x.life = Mathf.Max(x.life, x.t + seconds); return; } Start_(Kind.Blessed, who, seconds);
+        foreach (var x in Ready().acts) if (x.kind == Kind.Blessed && x.who == who) { x.life = Mathf.Max(x.life, x.t + seconds); if (ring) x.line = 0; return; } Start_(Kind.Blessed, who, seconds).line = ring ? 0 : 1;
     }
 
     /// <summary>Everything goes at once: a new game begins.</summary>
@@ -193,7 +193,7 @@ public class Holy : MonoBehaviour
                 if (Passed(a, 1, HolyArt.Lands)) { HolyArt.Scatter(a.at + up * .2f, up * .5f, 7, 6, 6, 1.4f, .4f); FollowCam.Kick(.10f); }
                 if (Passed(a, 2, HolyArt.Stands)) { var then = a.then; a.then = null; if (a.who) { then?.Invoke(a.who); if (a.blessing > 0) Bless(a.who, a.blessing); } }
                 HolyArt.Return(a.at, a.mark ? a.mark.position : a.at + up * .5f, a.own, a.t); break;
-            case Kind.Blessed: HolyArt.Blessed(a.at, 1.4f, a.own, a.t, a.life - a.t); break;
+            case Kind.Blessed: HolyArt.Blessed(a.at, 1.4f, a.own, a.t, a.life - a.t, a.line == 0); break;
             case Kind.Cleanse: HolyArt.Cleanse(a.at, a.own, a.t); break;
             case Kind.Glint: if (a.mark) a.at = a.mark.position; HolyArt.Glint(a.at, a.own, a.t); break;
             case Kind.Barrier:

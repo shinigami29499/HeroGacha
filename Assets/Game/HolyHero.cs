@@ -115,7 +115,7 @@ public partial class Hero
     }
 
     /// <summary>Third Remedy: health by the second. On one who has it already the time starts anew and the beat goes on, so it never gives more a second.</summary>
-    void Steep() { if (steeped <= 0) sip = Celeste.Beat; steeped = Celeste.RemedyTime + .01f; Holy.Bless(this, Celeste.RemedyTime); }          // the hundredth: the last bit still comes
+    void Steep() { if (steeped <= 0) sip = Celeste.Beat; steeped = Celeste.RemedyTime + .01f; Holy.Bless(this, Celeste.RemedyTime, false); }          // the hundredth: the last bit still comes
 
     // ---------------------------------------------------------------- Herb Screen, and Sanctuary
 

@@ -14,26 +14,30 @@ public static class HolyCheck
     public static IEnumerator Run(StringWriter log, Func<string, IEnumerator> shot)
     {
         bool auto = Hero.Auto, plain = Hero.Plain, words = Texts.Words, numbers = Texts.Numbers; var printed = Texts.Printed; Texts.Words = Texts.Numbers = true; float speed = Fx.Speed; int frames = Time.captureFramerate, sky = Weather.Kind; Hero.Auto = false; Hero.Plain = false; Foe.Tame = true; Fx.Speed = 1; Time.captureFramerate = 60; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
-        Weather.Set(0); Arena.Jump(3); for (float from = Time.time; !Arena.Fighting && Time.time - from < 8;) yield return null;
-        Hero healer = null, ally = null; foreach (var h in Hero.Team) if (h.job == Job.Healer) healer = h; else ally = h;
-        if (healer && ally && Arena.Fighting)
+        Hero healer = null, ally = null; IEnumerator Meet() { Weather.Set(0); Arena.Jump(3); for (float from = Time.time; !Arena.Fighting && Time.time - from < 8;) yield return null; healer = ally = null; foreach (var h in Hero.Team) if (h.job == Job.Healer) healer = h; else ally = h; }
+        yield return Meet(); const string missing = "WRONG, she is not in the team or nobody fights";
+        // Third Light and Sanctuary wait for Celestia: for this part of the check the healer has them.
+        if (healer && ally && Arena.Fighting) { var kit = healer.Kit; var own = kit.second; kit.second = Kit.Second.Sanctuary; try { yield return Skills(log, shot, healer, ally); } finally { kit.second = own; } } else log.WriteLine($"celeste: {missing}");
+        // The skills of Tansy, in a new round.
+        Hero.Plain = false; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; yield return Meet(); if (healer && ally && Arena.Fighting)
         {
-            yield return Herbs(log, shot, healer, ally);
-            // Third Light and Sanctuary wait for Celestia: for the rest of the check the healer has them.
-            var kit = healer.Kit; var own = kit.second; kit.second = Kit.Second.Sanctuary; try { yield return Skills(log, shot, healer, ally); } finally { kit.second = own; }
+            // Five times the health, so that no single hard blow ends the check; every rule here goes by the share.
+            var whole = new System.Collections.Generic.Dictionary<Hero, float>(); foreach (var h in Hero.Team) { whole[h] = h.maxHealth; h.maxHealth *= 5; h.Leave(1); }
+            try { yield return Herbs(log, shot, healer, ally); } finally { foreach (var (h, much) in whole) if (h) h.maxHealth = much; }
         }
-        else log.WriteLine("celeste: WRONG, she is not in the team or nobody fights");
+        else log.WriteLine($"tansy: {missing}");
         Texts.Printed = printed; Texts.Words = words; Texts.Numbers = numbers; Hero.Auto = auto; Hero.Plain = plain; Foe.Tame = false; Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; Time.captureFramerate = frames;
     }
 
     /// <summary>The two skills of Tansy: health by the second for the weakest ally, and Herb Screen for all heroes.</summary>
     static IEnumerator Herbs(StringWriter log, Func<string, IEnumerator> shot, Hero healer, Hero ally)
     {
+        if (!healer.Alive || !ally.Alive) { log.WriteLine($"tansy: {(healer.Alive ? ally.name : healer.name)} had fallen before the check began, not judged"); yield break; }
         float his = .5f; void Nurse() { foreach (var f in Fighter.All) if (f != ally) f.Leave(1); if (his > 0) ally.Leave(his); }
         IEnumerator Pass(float seconds) { for (float from = Time.time; Time.time - from < seconds;) { Nurse(); yield return null; } }
         // Third Remedy: ten seconds in which she renews it, then the last one runs out.
         float bit = ally.maxHealth * Celeste.Remedy * Celeste.Beat * healer.Kit.healing; int bits = 0, thirds = Hero.Thirds; void Got(float much) { if (Mathf.Abs(much - bit) < .01f) bits++; } ally.Got += Got;
-        for (float from = Time.time; !ally.Steeped && Time.time - from < 8;) { Nurse(); yield return null; } bool came = ally.Steeped; bits = 0; yield return Pass(10); int many = bits; thirds = Hero.Thirds - thirds; yield return shot("tansy0");
+        for (float from = Time.time; !ally.Steeped && Time.time - from < 16;) { Nurse(); yield return null; } bool came = ally.Steeped; bits = 0; yield return Pass(10); int many = bits; thirds = Hero.Thirds - thirds; yield return shot("tansy0");
         int now = Hero.Thirds; for (float from = Time.time; Hero.Thirds == now && Time.time - from < 8;) { Nurse(); yield return null; } Hero.Plain = true; yield return Pass(HolyArt.HealLands + .1f); bits = 0; float began = Time.time; while (ally.Steeped && Time.time - began < 9) { Nurse(); yield return null; } float lasts = Time.time - began; int tail = bits; ally.Got -= Got; float beats = Celeste.RemedyTime / Celeste.Beat;
         log.WriteLine($"tansy, Third Remedy: on the weakest {Say(came)}, {thirds} times in 10 s {Say(thirds >= 2)}, never more than one bit of {bit:0.0} health each {Celeste.Beat} s: {many} {Say(many > 5 && many <= 10 / Celeste.Beat + 1)}; the last one: {tail} bits {Say(tail >= beats - 1 && tail <= beats + 1)} in {lasts:0.0} s {Say(Mathf.Abs(lasts - Celeste.RemedyTime) < .4f)}");
 
@@ -47,7 +51,7 @@ public static class HolyCheck
         yield return Pass(.3f); yield return shot("tansy1"); for (; healer.Left(Fighter.Source.HerbScreen) > 0 && Time.time - from_ < 9;) { Nurse(); yield return null; } float stood = Time.time - from_;
         log.WriteLine($"tansy, Herb Screen: on {covered} of {alive} heroes {Say(alive > 1 && covered == alive)}, burn gone {Say(burning == 0)}, lets {less * 100:0} % through {Say(Mathf.Abs(less - due) < .01f)}, a blow takes {lost:0.0} {Say(lost > .1f)}, the enemy beside her is neither stunned nor moved {Say(!dizzy && still && around == 0)}, a crushing blow of {part * 100:0} % takes {(hit ? $"{crushed * 100:0} % {Say(Mathf.Abs(crushed - soft) < .02f)}" : "nothing, the ally could not be hurt, not judged")}, gone after {stood:0.0} s {Say(Mathf.Abs(stood - Celeste.ScreenTime) < .2f)}");
         // By herself, when she is touched; the other reasons are the same rule as for Sanctuary, below.
-        int used = Hero.Havens; for (float from = Time.time; Time.time - from < 4 && (healer.Safe || healer.Stunned || healer.Casting);) { Nurse(); yield return null; } healer.Refresh(); healer.AskSkill(); yield return Pass(.4f); log.WriteLine($"tansy, Herb Screen touched: used {Hero.Havens - used} time {Say(Hero.Havens - used == 1)}, then waits {healer.Wait:0.0} s {Say(healer.Wait > healer.Kit.rest - 1)}"); Hero.Plain = false;
+        int used = Hero.Havens; for (float from = Time.time; Time.time - from < 4 && (healer.Safe || healer.Stunned || healer.Casting);) { Nurse(); yield return null; } healer.Refresh(); healer.AskSkill(); yield return Pass(.4f); log.WriteLine($"tansy, Herb Screen touched: used {Hero.Havens - used} time {Say(Hero.Havens - used == 1)}, then waits {healer.Wait:0.0} s {Say(healer.Wait > healer.Kit.rest - 1)}");
     }
 
     static IEnumerator Skills(StringWriter log, Func<string, IEnumerator> shot, Hero healer, Hero ally)

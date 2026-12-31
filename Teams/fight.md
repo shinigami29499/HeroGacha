@@ -5,6 +5,17 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (1 January 2027): Tansy heals by the second and lowers damage (`claude/fight-152-8e7f94`)
+
+- **Owner:** "focus on life per sec regeneration and damage reduction buff". Two of her skills are new, their names stay; passives and ultimate are unchanged.
+  - **Third Remedy:** every third attack heals the ally with the lowest health 3.3 % of full health a second for 4 s (before: 8.8 % at once and a barrier). A new one on the same ally starts the time anew and never heals faster.
+  - **Herb Screen:** cleanses all heroes and gives each 3 defense stacks (30 % less damage) for 5 s, every 10 s. When she uses it by herself is as before. It no longer pushes or stuns and gives no immunity. A crushing blow takes 30 % less under it (before: half).
+- **Ground markers:** neither skill draws one. The leaf ring at the feet stays with her ultimate alone.
+- **Kept for Celestia:** Third Light and Sanctuary are still in the code; a kit with `second = Second.Sanctuary` has them. No hero has it now, `HolyCheck` and `AreaCheck` switch it on for their part.
+- **Balance** (simulator, AUTO, default team, chapters 10, 20, 36, 66, 96, 64 fights each): 71 % before, 73 % now. With 4 % and 6 s it was 82 %, with 3 % and 6 s 79 %.
+- **Drafts for the UI writer:** the two texts in `Celeste.cs`, three lines under Tansy in `playground.txt`, the Herb Screen line under "Crushing blow" in `help.txt`; a patch line.
+- **For Sound:** `CelestiaSanctuary` still has the low push in it, but Herb Screen pushes nobody now. **For VFX:** `HolyArt.Screen` (leaves round each hero, 1 s) is new, seen in `Tools/look/run.sh screen` only.
+
 ## Now (31 December, improvement round): skill texts, free-mode rewards, 16 chapters (`claude/fight-lead-20261231b`)
 
 Fight lead of the brief `lead-fight-improve`, worktree `fight-lead-1231b`. Holds `claude/fight-lead-20261231`.

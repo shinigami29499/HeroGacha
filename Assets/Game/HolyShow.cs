@@ -29,7 +29,7 @@ public class HolyShow : MonoBehaviour
                 case "third": Holy.Third(ally); break;
                 case "sanctuary": Holy.Sanctuary(healer, 3); Holy.Sanctuary(ally, 3); break;
                 case "screen": Holy.Screen(healer); Holy.Screen(ally); break;
-                case "remedy": Holy.Bless(ally, Celeste.RemedyTime); break;
+                case "remedy": Holy.Bless(ally, Celeste.RemedyTime, false); break;
                 case "vow1": Holy.Vow(healer, 1); break;
                 case "vow2": Holy.Vow(healer, 2); break;
                 case "barrier": Holy.Barrier(ally, 2.6f, true, true); break;

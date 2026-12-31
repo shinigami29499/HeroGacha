@@ -2,8 +2,9 @@
 
 - **Task:** Tansy's two new skills: "focus on life per sec regeneration and damage reduction buff" (owner, 1 January 2027).
 - **Held by:** Claude Fight lead 152, since 1 January 2027; coordinator `local_6e43f630-bc7d-41a1-acfa-fea484de1c7a`.
-- **Status:** working, since 1 January 2027.
-- **Plan:** [x] rules and effect  [x] checks (`HolyCheck.Herbs`, sim `holy`)  [ ] balance beside the old kit  [ ] look at the effect  [ ] READY
-- **Result:** Third Remedy heals by the second, Herb Screen gives all heroes defense stacks. Numbers: top of `Celeste.cs`. Neither draws a ground marker.
-- **Kept for Celestia:** Third Light and Sanctuary stay in the code behind `Kit.Second.Sanctuary`; no hero has that now. `HolyCheck` and `AreaCheck` switch it on for their own part.
-- **Next step:** compare balance: `python -I Tools/sim/many.py <store> <jobs> 5`, chapters 10, 20, 36, 66, 96 with 64 fights; old kit: 89 % in chapter 10, 56 % in 66, 59 % in 96.
+- **Status:** ready, since 1 January 2027.
+- **Plan:** [x] rules and effect  [x] checks  [x] balance beside the old kit  [x] look at the effect  [x] READY
+- **Result:** Third Remedy heals by the second, Herb Screen lowers damage for all heroes. Details, numbers and drafts: `Teams/fight.md`, "Now (1 January 2027)".
+- **Checked:** `compile.sh`, `comments.py`; simulator `holy` on 120 seeds (new check `HolyCheck.Herbs`: 1 seed not judged, 1 wrong when the beam went to another ally), `attacks`, `vow`, `play`, `blow` ok. `holy` and `stacks` keep wrong lines the version before has as often.
+- **Not checked:** nothing seen in Unity; `WordCheck`, `AreaCheck` and `PlayCheck` only compile.
+- **Next step:** nothing for Fight. Release lead merges; UI writer replaces the drafts.

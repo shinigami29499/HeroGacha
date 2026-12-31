@@ -5,9 +5,9 @@ using UnityEngine;
 public class Celeste
 {
     /// <summary>Third Remedy of Tansy (owner, 1 January 2027: "focus on life per sec regeneration and damage reduction buff"): with every third attack one ally wins back this part of their full health each second, for so many seconds. Another one on the same ally only starts the time anew. The numbers are ours.</summary>
-    public const float Remedy = .04f, RemedyTime = 4;
+    public const float Remedy = .03f, RemedyTime = 4;
     /// <summary>Herb Screen of Tansy, the damage reduction buff of the same order: all heroes get so many stacks of defense for so many seconds. It throws nobody back. When she uses it by herself is the rule of Sanctuary (Shelter), and so is the waiting time. The numbers are ours.</summary>
-    public const int ScreenStacks = 3; public const float ScreenTime = 6;
+    public const int ScreenStacks = 3; public const float ScreenTime = 5;
 
     // Third Light and Sanctuary are the skills of a healer whose kit says Second.Sanctuary. Nobody has it now; they wait for Celestia, who comes back as a hero of her own (owner, 1 January 2027).
     /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>
@@ -140,7 +140,7 @@ public class Celeste
     public static readonly (string name, string tag, string text)[] Texts =
     {
         // The texts of Third Remedy and Herb Screen are Fight's drafts until the UI writer has written them (1 January 2027).
-        ("Third Remedy", "Attack", "[on:In place of every third attack:] [heal:heal] the ally with the [weak:lowest health] for [n:@remedy% health/sec] for [n:@remedytime s].\n[dim:She picks herself only when nobody else is hurt.]"),
+        ("Third Remedy", "Attack", "[on:In place of every third attack:] [heal:heal] [n:@remedy% health/sec] for [n:@remedytime s] to the ally with the [weak:lowest health].\n[dim:She picks herself only when nobody else is hurt.]"),
         ("Herb Screen", "Skill", "[on:All heroes:] [cleanse:cleanse], then [n:+@screenguard] [defup:defense stacks] for [n:@screentime s].\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
         ("Last Draught", "Passive", "[on:At @vowfirst% and @vowsecond% health:] the hit stops there. [cleanse:cleanse] herself and become [safe:invulnerable] for [n:@vowsafe s].\n[push:Push back], [down:knock down] and [stun:stun] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[on:Then:] move to safety and [push:push back] [near m=@vowwide:nearby enemies] @vowpulses times.\n[dim:Each works once every @vowrest s.]"),
         ("Wake-Up Draught", "Ultimate", "[on:If an ally is down:] [revive:revive] one with [n:@back%] health.\n[on:Otherwise:] [cleanse:cleanse] the ally with the [weak:lowest health], [heal:heal] [n:@graceleast%], rising to [n:@gracemost%] the lower the health below [n:@gracefrom%].\n[on:After that:] a [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s], and [heal:heal] [n:@lightmend% health/sec] for [n:@light s]."),
