@@ -261,3 +261,14 @@ Everything here that was said of Nashira no longer counts. Ours now:
 - The voice under the stair in chapters 19 and 20 is the soft voice that calls Lielle on the road.
 
 Suyin, 1 January 2027: the owner's are the hidden village, the traveller, quiet, sharp, keen, fast and curious. The wine house and the paid killing are gone. Ours: the title "The Quiet Wanderer" and that the village taught her to strike first.
+
+## Three kingdoms, Anselm and the healers (1 January 2027)
+
+The owner's: the gold, silver and red kingdoms and what each excels in; Solenne as the red kingdom's high sorcerer of fire; a knight of the gold kingdom who captains the company that protects the high priest, with his card and sheet; Reinhart a small captain of the red kingdom who keeps its gate; Celestia back as high priestess; Tansy a common healer from a hidden village. **Ours:**
+
+- The names Garance and Anselm, and the title "The White Rampart". All that Anselm's texts say beyond his post, his kingdom and his looks: the holy city he was raised in, that he steps half a pace ahead, watches hands, trusts hardly anybody and leaves the hoping to Celestia.
+- Garance: that the fire is taken into arms and legs, that children learn to bank it, and that too much eats the one who holds it. Solenne is still counsellor to a king, now the red one (the owner's "king consoler" of the first day).
+- Argenmere: that they arrange for you to offer what they want.
+- Reinhart lets in more frightened people than he was told to.
+- Celestia's hero page no longer tells of Lin saving her village. That part is Tansy's in the chapters, and the owner has not said whether Celestia takes it back.
+- Tansy's hidden village, with her mother, the herbs and the rule of the names. Whether it is Suyin's village is not said.

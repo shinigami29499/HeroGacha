@@ -1,5 +1,12 @@
 # Story team
 
+## Now (1 January 2027): three kingdoms, Anselm, Celestia back (`claude/story-153-97d253`)
+
+- **Done:** hero and world text only, no chapters. Solenne is of the red kingdom, **Garance**, with a new world page; the new knight is **Anselm**, The White Rampart; Reinhart keeps Garance's gate; Celestia has her hero page, lines and title again; Tansy is a common healer from a hidden village. The double `Reinhart` blocks in `story.txt` and `voices.txt` are one. Holds all of `claude/happy-shannon-cfe49e`. `check_story.py`: bad 0. Not seen in Unity.
+- **Merge together with Solenne's code** (no hero `Nashira` left), as before. The code keys for the others are `Anselm`, `Celestia`, `Reinhart`, `Tansy`.
+- **Left to others:** `role.Anselm` and `role.Celestia` (UI writer), Celestia and Anselm in code with their portraits (Model and Fight leads).
+- **Open for the owner:** the chapters still call Tansy chief healer to the Council, and Tansy still holds Celestia's part in them. `Suyin`'s line "Quickly. I want to see what's next." is one letter over the 34.
+
 ## Now (1 January 2027): Solenne in, Nashira out (`claude/happy-shannon-cfe49e`)
 
 - **Done:** story text only, as in `Design/story/OWNER.md`, last part. `check_story.py`: bad 0. Not seen in Unity.

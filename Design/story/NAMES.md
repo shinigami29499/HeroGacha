@@ -102,6 +102,14 @@ Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Sa
 
 1 January 2027. **Solenne** (so-LEN), made to sound like the sun (Latin *sol*, and *sollemnis*, solemn). The owner gave no name. No web or trademark search was done. Nashira, the first mage, is retired.
 
+## The red kingdom: Garance
+
+1 January 2027, after the owner gave three kingdoms: gold, silver and red. **Garance** (ga-RONCE) is the old name of the red dye made from the madder root, the red of soldiers' coats. It stands beside *or* in Orisande and *argent* in Argenmere. In a text it may always be called "the Red Kingdom". No web or trademark search was done.
+
+## The captain of the high priestess's company: Anselm
+
+1 January 2027. **Anselm** (AN-selm), from the old German for "god" and "helmet": the helmet between the high priestess and harm. **Title:** The White Rampart. The owner gave no name. One quick web search the same day found no hero of a gacha game with this name; no trademark search was done.
+
 ## The silver kingdom: Argenmere
 
 Owner, 29 December 2026: "Add story for silver kingdom name ur choice". Our choice is **Argenmere** (AR-jen-meer): from the Latin *argentum*, silver, and the old English word *mere*, a lake. The lake suits Lielle, whose chapter is called "Still Water".
