@@ -8,13 +8,14 @@ public partial class Hud
     /// <summary>Calls act in the first picture after its page is shown again. Not at once: nothing may be built or torn down while a page is being switched on.</summary>
     class Anew : MonoBehaviour { public Action act; bool due; void OnEnable() => due = true; void LateUpdate() { if (!due || act == null) return; due = false; act(); } }
 
-    /// <summary>Under the words and above the row of buttons: a card for every hero who took the field, large, and at the foot the button that levels up the weakest of them. page: whose pictures these are.</summary>
+    /// <summary>Under the words and above the row of buttons (on a nearly square glass the level button has no room in that row and stands above it, over "Fight again"): a card for every hero who took the field, large, and at the foot the button that levels up the weakest of them. page: whose pictures these are.</summary>
     void Fallen(RectTransform all, string page)
     {
         var team = new List<Job>(); var slots = new HashSet<int>(); foreach (var h in Hero.Team) if (h && slots.Add(h.Slot)) team.Add(h.half != Hero.Half.None ? Job.Supporter : h.job);          // the two sisters are one place
         if (team.Count == 0) team.AddRange(Progress.Fielded()); if (team.Count == 0) return;
         int weak = -1; for (int i = 0; i < team.Count; i++) { var j = team[i]; if (!Progress.Owns(j) || Progress.Level(j) >= Amounts.Top) continue; if (weak < 0 || Progress.Level(j) < Progress.Level(team[weak]) || Progress.Level(j) == Progress.Level(team[weak]) && Progress.Stars(j) < Progress.Stars(team[weak])) weak = i; }
-        const float Gap = 24; float wide = ((RectTransform)pages).rect.width, room = wide - EdgeL - EdgeR, w = Mathf.Min(440, (room - (team.Count - 1) * Gap) / team.Count), h_ = Mathf.Round(w * 7 / 5), x = EdgeL + (room - team.Count * w - (team.Count - 1) * Gap) / 2, y = 440 + (720 - h_) / 2;
+        const float Gap = 24; float wide = ((RectTransform)pages).rect.width, room = wide - EdgeL - EdgeR; bool narrow = room < 690 + 30 + 480 + 30 + MainW;          // 690: Home and Heroes at the left
+        float tall = narrow ? 600 : 720, w = Mathf.Min(440, tall * 5 / 7, (room - (team.Count - 1) * Gap) / team.Count), h_ = Mathf.Round(w * 7 / 5), x = EdgeL + (room - team.Count * w - (team.Count - 1) * Gap) / 2, y = 440 + (tall - h_) / 2;
         for (int i = 0; i < team.Count; i++)
         {
             var card = HeroCard(all, page, team[i], x + i * (w + Gap), y, w);
@@ -23,7 +24,7 @@ public partial class Hud
             Flat(At(card, -6, -6, w + 12, h_ + 12), Gold).Round(30).Line(8); Waits_(card, w - 46, 16);
         }
         if (weak < 0) return; var who = team[weak];
-        Press(all, wide - EdgeR - MainW - 30 - 480, PageH - EdgeB - MainH + 8, 480, 104, page + "raise", Said("raise") + "  ·  " + Kit.Of(who).hero, Kind_.White, () => { came.Clear(); hub = "home"; if (shown != who) form = 0; shown = who; Open("raise"); });
+        Press(all, wide - EdgeR - (narrow ? 480 : MainW + 30 + 480), PageH - EdgeB - MainH + 8 - (narrow ? 124 : 0), 480, 104, page + "raise", Said("raise") + "  ·  " + Kit.Of(who).hero, Kind_.White, () => { came.Clear(); hub = "home"; if (shown != who) form = 0; shown = who; Open("raise"); });
     }
 
     /// <summary>A lost story fight: why, what the cleared rounds gave, who fell and where to go on.</summary>
