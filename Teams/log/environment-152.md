@@ -2,12 +2,12 @@
 
 - **Task:** owner: "can build another flow which allow image input, and keeping story line consistent and new battle ground base on chapter story. now start build. I think need a normal bg art can let design lead do. but model background need another lead". Modelled battle scenery that follows the chapter's place, seen from the game's slanted camera.
 - **Held by:** Claude Environment lead 152, branch `claude/environment-152-491b25`, since 1 January 2027.
-- **Status:** working.
+- **Status:** READY for all six sets, 1 January 2027. Pictures: `D:/AnimeArt/HeroGacha/work/environment-152/run4/` (`all.jpg`, `all2.jpg`, `more.jpg`).
 - **Plan:**
   1. [x] Sets built in Blender: village, yard, lake, avenue, fortress, hidden (`Design/SCENERY.md`)
   2. [x] Loading from code, switched by chapter, own light and air for each place (`Scenery.cs`)
   3. [x] Pictures of a real fight on each, cost on the graphics levels (`Tools/scenery/turn.sh`)
-  4. [ ] READY for each set
+  4. [x] READY for each set
   5. [ ] The Design lead's own ground pictures (asked: lin-village, lamp-road, silver-city, red-fortress, hidden-village, then mountain-yard); until then the shared stones in the place's colour
 - **Next step:** take the ground pictures of the Design lead when their HOLD for the release is gone (copy to `Assets/Game/Resources/Scenery/<place id>-ground.png`, run `turn.sh ... places`, look). Then the next places by number of chapters: vellamar-quay (9), far-glade (7), pale-shore, ice-valley, gale-pass, white-vault, kiln (4 each).
 
