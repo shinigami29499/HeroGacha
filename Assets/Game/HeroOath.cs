@@ -17,21 +17,22 @@ public partial class Hero
     /// <summary>Reinhart.</summary>
     bool Sworn => job == Job.Guard;
     float oathAt = -99;
-    Transform round_; Vector3 face_;          // the shield's bone, and in it the way the wood faces: up in the resting body
-    /// <summary>No wrist of the common moves turns the disc to the front, it lay flat on one side: while the guard is up it is turned to face ahead and a little to the viewer (Motion).</summary>
+    Transform round_; Vector3 face_; bool ghosted_;          // the shield's bone, and in it the way the wood faces: up in the resting body
+    /// <summary>No wrist turns the disc to the front by itself, it lay flat on one side: it is turned to face ahead and a little to the viewer, fully while the guard is up, so that the shield is seen to be held.</summary>
     protected override void TurnsHeld()
     {
-        if (!Sworn || Guarded <= 0 || !Alive) return;
+        if (!Sworn || !Alive) return;
+        bool bashes = move != null && strike.pose == "shoulder"; if (bashes && !ghosted_) Fx.Ghost(this, new(.62f, .80f, 1), strike.windup + strike.hold); ghosted_ = bashes;
         if (!round_) { var hand = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.LeftHand); round_ = hand ? hand.Find("Shield") : null; if (!round_) return; face_ = Quaternion.Inverse(poser.Rest(HumanBodyBones.LeftHand) * round_.localRotation) * Vector3.up; }
         var to = (transform.forward + Vector3.back * .9f + Vector3.up * .15f).normalized; var turned = Quaternion.FromToRotation(round_.rotation * face_, to) * round_.rotation;
-        round_.rotation = Quaternion.Slerp(round_.rotation, turned, Guarded);
+        round_.rotation = Quaternion.Slerp(round_.rotation, turned, Mathf.Max(Guarded, .8f));
     }
     /// <summary>His guard (Motion): the round shield in front, whichever way he faces; over a walk or a run only arms and chest are taken from it.</summary>
-    protected override Pose ShieldUp => !Sworn ? base.ShieldUp : poser.East ? Poses.RoundRight : Poses.RoundLeft;
+    protected override Pose ShieldUp => !Sworn ? base.ShieldUp : ReinhartMoves.Guard.At(poser.East);
     protected override Pose ShieldRun(Pose run)
     {
         if (!Sworn) return base.ShieldRun(run);
-        var g = ShieldUp; var p = Pose.Mix(run, run, 0); p.chest = run.chest + 8; p.lead = g.lead; p.rear = g.rear; p.leadElbow = g.leadElbow; p.rearElbow = g.rearElbow; return p;
+        var g = ShieldUp; var p = Pose.Mix(run, run, 0); p.chest = run.chest + 8; p.lead = g.lead; p.rear = g.rear; p.leadElbow = g.leadElbow; p.rearElbow = g.rearElbow; p.staff = g.staff; p.aim = 1; return p;
     }
     /// <summary>For the checks: last blows that weakened, skills, barriers of the passive, ultimates.</summary>
     public static int Rims, Stood, Oaths, Walls;
@@ -44,6 +45,33 @@ public partial class Hero
         if (!Sworn || !Alive || Stunned || Time.time - oathAt < OathRest) return;
         foreach (var h in Team) if (h != this && h.Alive && h.InCombat && h.Health < h.maxHealth * OathLow) { oathAt = Time.time; Oaths++; Cover_(h, OathShell, OathTime); return; }
     }
+
+    // ---------------------------------------------------------------- the class: every knight (Teams/confirmed/reinhart.md, "Changes asked after 1.47")
+
+    public const float KnightMost = .5f, KnightLow = .2f, KnightRest = 20;          // the passive of the class: most damage it takes off; share of health at which it takes off the most and cleanses; seconds until it cleanses again
+    /// <summary>Severine and Reinhart. Eva with the spear counts as a knight for targets and keeps Steady Shield.</summary>
+    bool Knighted => half == Half.None && job is Job.Knight or Job.Guard;
+    /// <summary>Knights only walk.</summary>
+    protected override bool Walker => Knighted || base.Walker;
+    /// <summary>The part of the damage that comes through: the less health, the less of it, after the defense.</summary>
+    float Hardened_ => Knighted ? 1 - KnightMost * Mathf.Clamp01((1 - Health / maxHealth) / (1 - KnightLow)) : 1;
+    float steeledAt = -99; bool armed = true;
+    /// <summary>For the checks: cleanses of the class passive, counters of Reinhart.</summary>
+    public static int Steeled, Answered;
+    /// <summary>One picture: on falling to low health everything that weighs on a knight is taken off.</summary>
+    void Steels_()
+    {
+        if (!Knighted || !Alive) return; if (Health > maxHealth * KnightLow) { armed = true; return; }
+        if (!armed || Time.time - steeledAt < KnightRest) return; armed = false; steeledAt = Time.time; Steeled++; if (Cleanse()) Holy.Cleansed(this);
+    }
+    /// <summary>Reinhart's answer to a blow he blocked (Severine's is her riposte, HeroBlade.cs).</summary>
+    IEnumerator Answers_(Fighter by)
+    {
+        yield return new WaitForSeconds(RiposteAfter); if (!Alive || Stunned || !by || !by.Alive || by.Safe || Flat(by.transform.position - transform.position).magnitude >= RiposteWide) yield break;
+        Answered++; Acts("counter", .08f, by.transform.position, by); by.Hurt(this, Strong(Riposte_), by.Drawn + Vector3.up * .7f); if (by.Alive) by.Startle(Vector3.zero);
+    }
+    /// <summary>His dash (owner: a shoulder bash instead of the leap): the numbers of the dash into a lock, along the ground. The look is the pose "shoulder" (Model).</summary>
+    static Strike Shoulder_ { get { var s = Vault; s.hop = 0; s.pose = "shoulder"; return s; } }
 
     // ---------------------------------------------------------------- the skill
 

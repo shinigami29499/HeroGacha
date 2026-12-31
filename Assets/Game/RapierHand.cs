@@ -11,6 +11,8 @@ public class RapierHand
     public readonly float Blade;
     /// <summary>It is the katana of Severine.</summary>
     public readonly bool Katana;
+    /// <summary>It is the greatsword of Reinhart (ReinhartMoves.cs).</summary>
+    public readonly bool Great;
     const float Fist = 35, Back = -20;          // degrees the blade turns in the fist: from across the palm towards the fingers, and the other way
     const float Down = 45, Up = 35;             // degrees the wrist bends sideways: towards the little finger, towards the thumb
     const float Carried = 28;                   // a blade that is only carried lies so far from across the palm towards the fingers
@@ -28,12 +30,12 @@ public class RapierHand
     const float Calm = 1700, Swift = 3600;          // degrees a second the blade turns at most, carried and in a blow
 
     /// <summary>The bone of the blade; null: this body has none.</summary>
-    public static Transform Find(Animator body) { foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name is "Rapier" or "Katana") return t; return null; }
+    public static Transform Find(Animator body) { foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name is "Rapier" or "Katana" or "Greatsword") return t; return null; }
 
     /// <summary>To be made while the body still stands in its rest pose.</summary>
     public RapierHand(Animator body, Transform blade)
     {
-        Katana = blade.name == "Katana"; Blade = Katana ? .865f : .92f; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
+        Katana = blade.name == "Katana"; Great = blade.name == "Greatsword"; Blade = Great ? 1.12f : Katana ? .865f : .92f; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
         upper = B(HumanBodyBones.RightUpperArm); lower = B(HumanBodyBones.RightLowerArm); hand = B(HumanBodyBones.RightHand); handRest = back * hand.rotation; bladeRest = back * blade.rotation; gripAt = back * (blade.position - hand.position); if (Katana) { bladeRest = Quaternion.AngleAxis(90, Vector3.forward) * bladeRest; foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name == "Scabbard") { scabbard = t; sheathRest = Quaternion.Inverse(t.rotation) * root.rotation; } } size0 = hand.lossyScale.x;
         for (int k = 0; k < 15; k++) if (B(HumanBodyBones.RightThumbProximal + k) is { } t && t) { finger[k] = t; fingerRest[k] = back * t.rotation; }
         upperL = B(HumanBodyBones.LeftUpperArm); lowerL = B(HumanBodyBones.LeftLowerArm); handL = B(HumanBodyBones.LeftHand); handRestL = back * handL.rotation; for (int k = 0; k < 15; k++) if (B(HumanBodyBones.LeftThumbProximal + k) is { } t && t) { fingerL[k] = t; fingerRestL[k] = back * t.rotation; }
@@ -53,7 +55,7 @@ public class RapierHand
     /// <summary>The hand after the arm has been posed. ahead, near: how the pose counts (x, z).</summary>
     public void Lay(Pose p, Vector3 ahead, Vector3 near, float share)
     {
-        if (share <= 0) return; if (Katana && dropped <= 0) blade.localPosition = gripRest; laid = Time.frameCount; if (Katana) { both = p.both * share; rests = p.hold * share; sheath = p.sheath * share; } else hush = p.hold * share; var carried = Sunk(Carry()); var asked = ahead * p.staff.x + Vector3.up * p.staff.y + near * p.staff.z;
+        if (share <= 0) return; if (Katana && dropped <= 0) blade.localPosition = gripRest; laid = Time.frameCount; if (Katana) { both = p.both * share; rests = p.hold * share; sheath = p.sheath * share; } else if (!Great) hush = p.hold * share; var carried = Sunk(Carry()); var asked = ahead * p.staff.x + Vector3.up * p.staff.y + near * p.staff.z;
         way = p.aim <= 0 || asked.sqrMagnitude < 1e-6f ? carried : Between(carried, asked.normalized, p.aim); if (Struck < Time.frameCount - 1) way = OffBody(way); way = Eased(way); Turn(way, share); Close(share); whole = share >= 1;
     }
 

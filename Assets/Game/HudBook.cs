@@ -276,7 +276,7 @@ public partial class Hud
     }
 
     /// <summary>Metres a second on the way outside of combat, as the fight does it (Locks.cs).</summary>
-    static float Travels(Kit k) => k.role == Role.Support ? Pace.WalkFast : k.Class == Job.Warrior ? Pace.RunMedium : k.job == Job.Assassin ? Pace.RunFast : k.pace;
+    static float Travels(Kit k) => k.role == Role.Support || k.job == Job.Guard || k.job == Job.Knight && k.hero != Kit.Spear.hero ? Pace.WalkFast : k.Class == Job.Warrior ? Pace.RunMedium : k.job == Job.Assassin ? Pace.RunFast : k.pace;
 
     /// <summary>The faces of the heroes under each other in a rail at the left: a tap opens the page of that hero, a push on the figure the next one.</summary>
     void Others(RectTransform all, float x, float y, float room, Kit k)

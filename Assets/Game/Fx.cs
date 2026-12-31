@@ -641,6 +641,9 @@ public class Fx : MonoBehaviour
     /// <summary>Leaves the pose of this moment standing as a shade, and for some seconds one more for every bit of the way. fresh: each with the pose of its own moment.</summary>
     public static void Shade(Fighter f, Color tone, float seconds = 0, float gap = .4f, bool fresh = false, float life = .26f, float tint = .14f, float swell = 0, float step = .07f) { if (one && f is not Hero { Armed: true } && Hits.Own(f) == Hits.Look.Fire && (f == Hero.One || f is Hero { Casting: true })) one.StartCoroutine(one.Trace(f, tone, seconds, gap, fresh, life, tint, swell, step)); }
 
+    /// <summary>The ghost trail of a shoulder bash (owner, 31 December 2026: "add ghost trail on shoulder bash"): a shade with the pose of its own moment for every bit of the way, whoever it is.</summary>
+    public static void Ghost(Fighter f, Color tone, float seconds) { if (one) one.StartCoroutine(one.Trace(f, tone, seconds, .24f, true, .40f, .42f, 0, .035f)); }
+
     /// <summary>The trail of a move by its weight: 0 normal, 1 heavy, 2 counter, 3 finisher. The weightier, the closer, longer and more coloured the copies, and with speed lines.</summary>
     public static void Trail(Fighter f, Color tone, int weight)
     {

@@ -20,14 +20,14 @@ public abstract partial class Ranked
     /// <summary>In combat: hand to hand as long as a lock holds; from afar as long as an enemy is within reach.</summary>
     public bool InCombat { get; private set; }
 
-    static bool Moves(Job job) => job is Job.Warrior or Job.Assassin || Kit.Of(job).role == Role.Support;
+    bool Moves => Class is Job.Warrior or Job.Assassin || Walker;
     float gait_ = -1, sure, fought_at = -9; Ranked fought;          // gait_: metres a second now; sure: until when the first hit is critical; fought: whom it was last locked with or dashed to, and fought_at when
 
     /// <summary>Metres a second on the way, for the classes with the new rules.</summary>
     protected float Gait_ => gait_;
     /// <summary>Whoever only walks is not pushed into a run either.</summary>
-    protected override float Fastest => Kit.Of(Class).role == Role.Support ? Pace.WalkFast + .01f : 99;
-    float Wanted => Kit.Of(Class).role == Role.Support ? InCombat ? Pace.WalkMedium : Pace.WalkFast : Class == Job.Assassin ? InCombat ? Pace.RunMedium : Pace.RunFast : InCombat ? Pace.RunLow : Pace.RunMedium;
+    protected override float Fastest => Walker ? Pace.WalkFast + .01f : 99;
+    float Wanted => Walker ? InCombat ? Pace.WalkMedium : Pace.WalkFast : Class == Job.Assassin ? InCombat ? Pace.RunMedium : Pace.RunFast : InCombat ? Pace.RunLow : Pace.RunMedium;
 
     /// <summary>Every picture: who is locked, who is in combat, how fast this one goes.</summary>
     void Bind()
@@ -41,7 +41,7 @@ public abstract partial class Ranked
             InCombat = Locking || Locked || Far && Reached_(Span);
         }
         if (!Far && InCombat && !Locking && look_ is > .2f and < 1) look_ = .2f;          // locked by somebody it does not fight: it looks round soon (above 1 a check holds its choice)
-        if (!Moves(Class)) return; float want = Wanted; gait_ = gait_ < 0 ? want : Mathf.MoveTowards(gait_, want, Gains * Time.deltaTime);
+        if (!Moves) return; float want = Wanted; gait_ = gait_ < 0 ? want : Mathf.MoveTowards(gait_, want, Gains * Time.deltaTime);
     }
     bool Reached_(float reach) { foreach (var f in All) if (Foe_(f, out _) && Flat(f.transform.position - transform.position).magnitude < reach) return true; return false; }
 
