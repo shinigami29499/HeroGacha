@@ -2,12 +2,13 @@
 
 Owner, 31 December 2026: "From now on . All char skill art put in 1 flow project so it follow same style and don't need to generate from my pc any more".
 
-- Every hero's skill pictures are drawn in one Google Flow project, "Hero Gacha - Skill art" (link below once made). Nothing is painted on the owner's PC.
+- Every hero's skill pictures are drawn in one Google Flow project, "Hero Gacha - Skill art" (https://flow.google.com/project/36679395-682e-4078-9404-274763b30b6f). Nothing is painted on the owner's PC.
 - Style reference for each picture: a painted square of Lielle (`Assets/UI/Resources/Cards/lielle/skill1.png`): one sign, anime line, strong light, the hero's colour. No people, hands or feet, no text, no frame.
-- Flow project: not made yet (Orca's browser timed out on opening a tab, 31 December).
+- Model: Nano Banana 3, 2k, 1:1, two tries each, 0 credits. Attach the uploaded `skill1.png` to every prompt; reload the page before each, or the picker says "No assets found".
+- Flow puts a see-through star in the lower right corner of every picture. It is taken out before the picture goes into `Assets/Art/` (same place and shape in every picture, so the white can be worked back).
 - A finished square goes to `Assets/Art/<hero>/<name>-square.png`, then `Tools/cards.py` cuts it (names in the tool).
 
-## Waiting to be drawn
+## Drawn and in the game (31 December 2026)
 
 | Hero (colour) | File | What it shows |
 | --- | --- | --- |
