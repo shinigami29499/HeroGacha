@@ -32,8 +32,10 @@ public partial class Cloth : MonoBehaviour
         public float hold, weight, along;
         public Vector3[] outward, outside; public Vector3 upward;          // a closed skirt: where the outside of each chain is and where up is, seen from the anchor
         public Vector3[] fitted, shown; public float fit; public bool gown;          // gown: a closed dress down to the shins, laid round her legs in a fall like the robe; shown: what the bones get; fit: how far a fallen robe lies round the legs, 0 to 1
+        public float sunk;                            // a gown on a body that lies: how far its upper side has sunk onto her legs, 0 to 1
         public bool open;                             // a coat or a cloak: open in front, its last chain is not tied to the first
         public int split = -1;                        // the cloth also stands open behind this chain: Lin's hangs in two pieces, one at each hip
+        public bool light;                            // Tansy's torn cloak: it streams behind her when she goes and stirs in the air when she stands
         public bool heavy;                            // Lin's long coat: the air takes it when she goes, and it swings on after her
     }
 
@@ -90,6 +92,7 @@ public partial class Cloth : MonoBehaviour
             }
             s.heavy = skirt && s.open && s.chains == 10 && s.rows > 6; if (s.heavy) { s.hold = 4; s.split = 4; }          // only hers is open and has ten chains of many pieces: five at each hip, open in front and behind
             if (skirt && s.open && s.chains == 30) { s.hold = 6; s.weight = 11; }          // Suyin's silk robe, thirty chains: it gives to the air and settles slowly (owner, 31 December 2026: "sway naturally")
+            s.light = cloak && s.rows > 4; if (s.light) { s.hold = 1.5f; s.weight = 9; }          // owner, 1 January 2027: "2 floating ribbon b2 her still stiff"
             sheets.Add(s); if (cloak) Cape = s.now;
         }
         before = transform.localToWorldMatrix; who = GetComponent<Fighter>(); stood = transform.position;
@@ -98,7 +101,7 @@ public partial class Cloth : MonoBehaviour
     const float Leaps = 40;                           // degrees her hips turn in one picture when her pose is mirrored in the middle of a turn
     const float Gives = 1.25f;                          // most a piece of a fine strip may stretch
     const float RobeFallUp = .86f;                     // about 30 degrees from upright
-    const float RobeFitIn = .08f, RobeFitOut = .25f;   // seconds
+    const float RobeFitIn = .08f, RobeFitOut = .25f, RobeSinks = .35f;   // seconds
     Transform middle; Quaternion middleWas;           // her hips, and how they stood in the last picture
     Vector3 stood, air; float clock;                  // air: what the air does to a heavy coat while she goes, m/s2; it comes and goes, so that the coat swings on when she stops
 
@@ -132,13 +135,14 @@ public partial class Cloth : MonoBehaviour
             }
             if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);          // before the cloth settles, so the legs have the last word
             if (s.outward != null) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
-            else { var wind = s.heavy ? air : Vector3.zero; Step(s, dt / 2, -transform.forward, wind, clock); Step(s, dt / 2, -transform.forward, wind, clock + dt / 2); }
+            else { var wind = s.heavy ? air : s.light ? air * .7f + transform.right * (Mathf.Sin(clock * 1.5f) * 6) - transform.forward * (7 + 7 * Mathf.Sin(clock * 2.1f + 1)) : Vector3.zero; Step(s, dt / 2, -transform.forward, wind, clock); Step(s, dt / 2, -transform.forward, wind, clock + dt / 2); }
             s.shown = s.now;
             if ((hers != null || s.gown) && s.outward != null)
             {
                 // In a fall the robe is laid round her legs; it goes over to that and back in a few pictures, not in one.
                 bool tumbles = fallingRobe || who && who.RobeTumbling;
                 s.fit = Mathf.MoveTowards(s.fit, tumbles ? 1 : 0, dt / (tumbles ? RobeFitIn : RobeFitOut));
+                if (s.gown) s.sunk = Mathf.MoveTowards(s.sunk, tumbles && at.y < .45f ? 1 : 0, dt / (tumbles ? RobeSinks : RobeFitOut));
                 if (s.fit > 0) FitFallenRobe(s);
             }
             for (int i = 0; i < s.now.Length; i++)
@@ -164,6 +168,8 @@ public partial class Cloth : MonoBehaviour
         float cut = 0; for (int row = 1; row < s.rows; row++) cut += s.down[row];
         float length = Mathf.Clamp(Mathf.Max(Vector3.Dot(s.limbs[1].to - hip, down), Vector3.Dot(s.limbs[3].to - hip, down)), cut * .8f, cut);
         var swing = Quaternion.FromToRotation(s.anchor.rotation * -s.upward, down);
+        // Cloth has weight: what lies above her legs comes down onto them and the hem spreads on the floor, or the dress stands open like a barrel.
+        float sinks = s.sunk * Mathf.Clamp01(1.6f - 2 * Mathf.Abs(down.y)); var across = Vector3.Cross(Vector3.up, down).normalized;
         for (int row = 1; row < s.rows; row++)
         {
             float step = length / (s.rows - 1), at = step * row;
@@ -188,6 +194,22 @@ public partial class Cloth : MonoBehaviour
                     clearance = Mathf.Max(clearance, (lift + radius) * 1.05f);
                 }
                 var p = center + outward * Mathf.Max(clearance, Vector3.Dot(offset, outward));
+                if (sinks > 0 && outward.y > 0)
+                {
+                    float q = Vector3.Dot(p - hip, across), cover = .055f;
+                    foreach (var l in s.limbs)
+                    {
+                        var a = l.from - hip; var b = l.to - hip; float start = Vector3.Dot(a, down), end = Vector3.Dot(b, down), radius = l.radius + .03f;
+                        if (start > end) { (start, end) = (end, start); (a, b) = (b, a); }
+                        if (end < at - step - radius || start > at + step + radius) continue;
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            var leg = Vector3.Lerp(a, b, Mathf.Clamp01((at + side * step - start) / Mathf.Max(.001f, end - start)));
+                            cover = Mathf.Max(cover, hip.y + leg.y + radius - .8f * Mathf.Max(0, Mathf.Abs(q - Vector3.Dot(leg, across)) - .5f * radius));          // like a tent over each leg
+                        }
+                    }
+                    p.y = Mathf.Lerp(p.y, Mathf.Min(p.y, cover), sinks * (row == 1 ? .5f : 1));
+                }
                 p.y = Mathf.Max(p.y, .03f);
                 s.shown[i] = Vector3.Lerp(s.now[i], p, s.fit);
             }

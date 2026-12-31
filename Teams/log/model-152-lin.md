@@ -9,7 +9,7 @@ Branch `claude/model-152-lin`. The sheet is `D:/AnimeArt/HeroGacha/work/lin-owne
 - Pictures: `h.jpg` (sheet above, model below), `h-heads.jpg` (face), `h-head.jpg`, `h-trunk.jpg`, `h-legs.jpg`, `h-boots.jpg`, `h-sil.png` (outlines), and in `moves/` idle, run, turn, attack and fall.
 
 ## Checks
-- `coat` for Lin: ok in every move (the old model had 2 WRONG). The cloth is 0.8 cm or more away from the edge of a leg.
+- `coat` for Lin: ok in every move tried, also in the run, Dragon Flame and a stagger (the old model had 2 WRONG in the usual moves). The limit is 2 cm inside a leg; the cloth never gets inside one.
 - `braid`: 3 WRONG (the old model had 2). The braid touches an arm by 2.4 cm in the run to the right and by 4.0 cm in the fall; the limit is 2 cm.
 - `Tools/compile.sh` and `Tools/comments.py` are clean.
 
