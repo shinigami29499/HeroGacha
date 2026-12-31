@@ -1,3 +1,10 @@
+# 55 1.49 2026-12-31
+- Reinhart carries a greatsword and a smaller shield, with new blows and a shoulder bash.
+- Severine and Reinhart now only walk.
+- Their passive now lowers damage as health drops and cleanses them when low.
+- Reinhart strikes back after blocking a close blow.
+- Suyin wears a silk robe and tights, and has new sword moves.
+
 # 54 1.48 2026-12-31
 - Mail has a new window, and a claimed letter can be deleted.
 - Hero cards now show each hero from the waist up.
