@@ -198,17 +198,17 @@ def limb(s, z, a, off):
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = leg(s); A = np.linspace(-math.pi, math.pi, 24 if LOW else 36, False)
     loft([[limb(s, z, a, 0) for a in A] for z in np.r_[np.linspace(.84, .54, 7), .515, .482, .45, np.linspace(.42, .22, 6)]], "skin", w, "SKIN")
-    loft([[limb(s, z, a, .0075 + b) for a in A] for z, b in ((.262, .002), (.235, .002), (.210, .002), (.190, .0030), (.172, .0012), (.155, .0030), (.138, .0010), (.120, .0030), (.100, .003))], "brown", w)
-    bands([[limb(s, z + .006 * math.cos(2 * a) * (o > .012), a, o) for a in A] for z, o in ((.206, .0095), (.209, .0165), (.262, .0190), (.268, .0095))], ["dark"] * 3, w)
+    loft([[limb(s, z, a, .0075 + b) for a in A] for z, b in ((.284, .002), (.235, .002), (.210, .002), (.190, .0030), (.172, .0012), (.155, .0030), (.138, .0010), (.120, .0030), (.100, .003))], "brown", w)
+    bands([[limb(s, z + .006 * math.cos(2 * a) * (o > .012), a, o) for a in A] for z, o in ((.206, .0095), (.209, .0165), (.280, .0190), (.286, .0095))], ["dark"] * 3, w)
     X = float(np.interp(.12, heights, table[:, 0])); fw = lambda p: (lambda up, t: {f"J_Bip_{k}_LowerLeg": up, f"J_Bip_{k}_Foot": (1 - t) * (1 - up), f"J_Bip_{k}_ToeBase": t * (1 - up)})(step(.115, .165, p[2]), step(-.045, -.085, p[1]))
     def hoop2(y, half, z0, z1, n=18):
         c, h = (z0 + z1) / 2, (z1 - z0) / 2; return [U((s * X + math.copysign(abs(math.cos(a)) ** .8, math.cos(a)) * half, y, c + math.copysign(abs(math.sin(a)) ** .8, math.sin(a)) * h)) for a in np.linspace(0, math.tau, n, False)]
-    shoe = [(.070, .022, .050, .118), (.064, .036, .030, .130), (.042, .042, .022, .124), (.012, .042, .016, .122), (-.014, .042, .012, .110), (-.038, .043, .008, .096), (-.064, .044, .005, .080), (-.088, .041, .004, .066), (-.108, .030, .005, .052), (-.121, .012, .012, .036)]
+    shoe = [(.086, .020, .044, .122), (.080, .035, .028, .150), (.046, .043, .020, .152), (.012, .043, .016, .142), (-.014, .042, .012, .124), (-.038, .043, .008, .107), (-.064, .044, .005, .093), (-.088, .042, .004, .081), (-.106, .035, .005, .067), (-.119, .023, .008, .051), (-.126, .010, .014, .036)]
     bands([hoop2(*r) for r in shoe], ["brown"] * (len(shoe) - 1), fw)
     half = lambda y: float(np.interp(-y, [-r[0] for r in shoe], [r[1] for r in shoe]))
     def block(ys, z0, z1, narrow=.98, colour="dark"):
         loft([[U((s * X + sx * (half(y) * narrow), y, z)) for sx, y in [(1, y) for y in ys] + [(-1, y) for y in reversed(ys)]] for z in (z0, (z0 + z1) / 2, z1)], colour, fw)
-    block((.030, .050, .066, .072), 0, .036); block((-.024, -.048, -.072, -.092, -.107, -.116), 0, .014, 1.03)
+    block((.030, .050, .070, .084), 0, .036); block((-.024, -.048, -.072, -.092, -.107, -.116), 0, .014, 1.03)
 
 # ---------------------------------------------------------------- the short cape. It is drawn as it hangs with her arms lowered and then taken back to the pose of the file, so that it lies on the shoulder and falls round the arm
 LOWERED = math.radians(52)
@@ -287,9 +287,9 @@ for s in (1, -1):
 def through(points, q): t = np.linspace(0, 1, len(points)); return np.array([np.interp(q, t, [p[k] for p in points]) for k in range(3)])
 def soft(points):
     p = eased(points, 40); return p
-RIM_ = soft(((.0005, -.136, 1.722), (.056, -.124, 1.678), (.106, -.084, 1.622), (.132, -.044, 1.565), (.142, -.002, 1.505), (.146, .034, 1.446), (.118, .060, 1.394)))
-MIDS = soft(((.0004, -.132, 1.725), (.064, -.044, 1.736), (.120, .022, 1.690), (.148, .058, 1.620), (.156, .080, 1.540), (.160, .100, 1.455), (.128, .104, 1.394)))
-SEAM = soft(((0, -.128, 1.727), (0, .014, 1.768), (0, .110, 1.750), (0, .184, 1.700), (0, .190, 1.610), (0, .192, 1.520), (0, .176, 1.440), (0, .136, 1.390)))
+RIM_ = soft(((.0005, -.098, 1.729), (.056, -.076, 1.692), (.104, -.030, 1.640), (.131, .018, 1.580), (.142, .052, 1.515), (.148, .074, 1.450), (.118, .084, 1.396)))
+MIDS = soft(((.0004, -.094, 1.732), (.064, -.010, 1.742), (.120, .050, 1.696), (.146, .092, 1.622), (.153, .118, 1.545), (.160, .130, 1.455), (.126, .116, 1.394)))
+SEAM = soft(((0, -.090, 1.734), (0, .014, 1.768), (0, .112, 1.754), (0, .176, 1.706), (0, .170, 1.634), (0, .184, 1.550), (0, .194, 1.484), (0, .168, 1.430), (0, .136, 1.390)))
 def hood_pt(q, t, off=0, s=1):
     """q: from the top (0) down to the neck (1); t: from the rim (0) to the seam (1); s: her left or her right half."""
     r, m_, e = (np.array(through(k, q)) for k in (RIM_, MIDS, SEAM)); c2 = np.array([m_[0] * .78, e[1], e[2] * .7 + m_[2] * .3]); c1 = (8 * m_ - r - e - 3 * c2) / 3; p = r * (1 - t) ** 3 + 3 * c1 * t * (1 - t) ** 2 + 3 * c2 * t * t * (1 - t) + e * t ** 3
@@ -322,7 +322,7 @@ for s, i in ((-1, 0), (1, 2)):                          # the ends that turn out
 fall = lambda u: min(1, .04 + 2.6 * u) * (1 - max(0, (u - .45) / .55) ** 1.3)
 for s, k in ((1, "L"), (-1, "R")):
     name = f"Hair_lock_long{k}"; w = along(name, LOCKS[name])
-    lock([skull(s * deg(60), deg(40), -.006), skull(s * deg(74), deg(18), .012), U((s * .128, -.036, 1.545)), U((s * .122, -.052, 1.490)), U((s * .112, -.068, 1.440)), U((s * .108, -.082, 1.395)), U((s * .116, -.094, 1.365))], .015, weight=w, shape=fall, n=16 if LOW else 24)
+    lock([skull(s * deg(60), deg(40), -.006), skull(s * deg(74), deg(18), .012), U((s * .126, -.008, 1.545)), U((s * .122, -.024, 1.490)), U((s * .114, -.052, 1.440)), U((s * .108, -.082, 1.395)), U((s * .116, -.094, 1.365))], .015, weight=w, shape=fall, n=16 if LOW else 24)
     for az, x, y in ((104, .124, .034), (128, .100, .072)): lock([skull(s * deg(az), deg(20), -.004), skull(s * deg(az), deg(-14), .006), U((s * x, y, 1.480)), U((s * (x - .004), y - .034, 1.438)), U((s * .104, y - .080, 1.405))], .044, "mid", .45, HEADW, shape=lambda u: 1 - .35 * u, n=9)          # behind the ear down into the braid, so that no neck shows under the hood
     name = f"Hair_braid{k}"; pts = LOCKS[name]; tied = along(name, pts, "J_Bip_C_Head"); zz = [-p.z for p in pts]
     def mid(z): return U((way_(-z, zz, [p.x for p in pts]), way_(-z, zz, [p.y for p in pts]), z))
@@ -333,9 +333,9 @@ for s, k in ((1, "L"), (-1, "R")):
     for i in range(count * 2):                           # the lobes lean into each other
         t = i / (count * 2 - 1); z = z0 - .012 - t * (z0 - z1 - .022); d = 1 if i % 2 else -1; wide = .030 - .009 * t; c = mid(z); half = .046 - .013 * t
         start, stop = c + U((d * wide * .92, .004, half)), c + U((-d * wide * .30, -.008, -half * .8)); first = len(V)
-        tube([start.lerp(stop, u) + U((d * .008 * math.sin(u * math.pi), -.006 * math.sin(u * math.pi), 0)) for u in np.linspace(0, 1, 9)], lambda u: wide * .66 * math.sin(math.pi * min(1, .08 + u * .88)) ** .70 + .0015, "hair" if d > 0 else "mid", tied, "HAIR", 8)
+        tube([start.lerp(stop, u) + U((d * .008 * math.sin(u * math.pi), -.006 * math.sin(u * math.pi), 0)) for u in np.linspace(0, 1, 9)], lambda u: wide * .66 * math.sin(math.pi * min(1, .08 + u * .88)) ** .70 + .0015, "hair" if d > 0 else "mid", tied, "CLOTH", 8)
     WHOLE = True; tube([mid(z1 + .010), mid(z1), mid(z1 - .012)], lambda u: .0125, "green", tied, "CLOTH", 8); WHOLE = False
     for x, dz, wide in ((0, 0, .018), (.020, .022, .013), (-.019, .030, .013), (.008, .012, .010)):
         lock([mid(z1 - .004), mid(z1 - .030) + U((x * .8, -.004, 0)), mid(z1 - .062) + U((x * 1.5, -.007, dz * .4)), mid(z1 - .092) + U((x * 2.3, -.004, dz))], wide, "hair", .6, tied, U((0, .05, 1.0)), lambda u: math.sin(min(1, .25 + u * 1.2) * math.pi / 2) * (1 - max(0, (u - .35) / .65) ** 1.5))
 for s in (1, -1):                                        # long green drops at her ears
-    ear = U((s * .108, -.092, 1.496)); line([ear, ear + U((0, 0, -.022))], .0022, "gold", HEADW); ball(ear + U((0, 0, -.012)), (.006, .006, .006), "gold", HEADW, n=8, m=6) if not LOW else None; drop(ear + U((0, 0, -.050)), .0105, .030, "gem", HEADW)
+    ear = U((s * .136, -.048, 1.512)); line([ear, ear + U((0, 0, -.022))], .0022, "gold", HEADW); ball(ear + U((0, 0, -.012)), (.006, .006, .006), "gold", HEADW, n=8, m=6) if not LOW else None; drop(ear + U((0, 0, -.050)), .0105, .030, "gem", HEADW)
