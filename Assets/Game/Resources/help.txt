@@ -508,19 +508,6 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 
 # states States
 & Starts, Ends | Changes
-## Columns | melee
-+ Starts: with each round
-+ Ends: with the round
-= Column 1: [n:+@colfront] [defup:defense stacks], shared by the heroes in it.
-= Column 2: [n:+@colmiddle] [atkup:attack stacks] for each hero.
-= Column 3: [mana:mana] fills [n:@colback%] faster.
-= Columns 2 and 3 give it only while a hero lives in a column before them.
-= A column holds [n:@colmost] at most. Each sister of Evamor counts as one.
-= With seven melee fighters in the team, one column takes a fourth.
-= Each sister takes the bonus of her own column, in every form.
-- Defense, attack or [mana:mana].
-! Keep a warrior in column 1, so that the heroes behind get their share.
-
 ## In combat | melee
 + Starts: an enemy in reach, or a lock
 + Ends: no lock and no enemy in reach

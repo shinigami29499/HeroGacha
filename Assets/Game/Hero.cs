@@ -454,8 +454,6 @@ public partial class Hero : Ranked
     protected override void OnHurt() { if (Unbroken()) return; if (!Alive) Voice.Call(this, Voice.Kind.Lose); else if (Health < maxHealth * Voice.Low) Voice.Call(this, Voice.Kind.Low); if (!Alive) { FollowCam.Kick(.2f); Sound.Play(Cue.HeroFalls); if (Beaten) { Fx.Slow(.3f, .6f); if (!StoryRun.On) Sound.Play(Cue.Defeat); } } }
 
     /// <summary>Her place in the team. The fallen leave no gap.</summary>
-    /// <summary>Her number for the columns: her place in the team, or Formation.Mor.</summary>
-    public int Berth => half == Half.Mor ? Formation.Mor : Slot;
     public Vector3 Spot { get { int k = 0, n = 0; foreach (var h in Team) if ((h.Alive || h == this) && h.Column == Column) { n++; if (h.Place < Place) k++; } return Formation.Spot(Column, k, n, Flank); } }
     /// <summary>In her place, or led by a check.</summary>
     public bool Settled => !Alive || this == One && TouchPad.Stick.magnitude > .25f || Flat(Spot - transform.position).magnitude < .8f;
@@ -468,14 +466,14 @@ public partial class Hero : Ranked
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt); Listens_(dt);
         if (this == Held) { Safe = true; if (evade >= 0) evade = -1; Tick(Vector3.zero); if (move == null && !Stunned) Play("idle", .2f); return; }
         open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
-        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1) * (Column == Formation.Columns && Holds ? 1 + Formation.BackMana : 1));
+        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1));
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * Kit.healing * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it
         Steels_();
         if (!Alive)
         {
             // She lies there: thrown to the end, then nothing moves her, neither a step that was begun nor the way back to her place.
-            Down += dt; roll = idle = running = 0; chain = Over; Unrush(); guard = evade = ward = pierce = -1; edge = 0; due = false; answering = casting = asked = sent = Eager = locked = Safe = false; chosen = prey = null; Calm(); if (!Arena.Fighting) Column = Arena.Stands(Berth);
+            Down += dt; roll = idle = running = 0; chain = Over; Unrush(); guard = evade = ward = pierce = -1; edge = 0; due = false; answering = casting = asked = sent = Eager = locked = Safe = false; chosen = prey = null; Calm();
             Tick(Vector3.zero); return;
         }
 
@@ -499,7 +497,7 @@ public partial class Hero : Ranked
 
         // Everybody goes where the class wants to be. Only checks lead the leader by hand (TouchPad.Demo); the player cannot.
         var stick = leads ? TouchPad.Stick : Vector2.zero; bool led = stick.magnitude > .25f, able = !led && !Plain && !Waits && guard < 0 && !casting && !Stunned && Alive;
-        if (!Arena.Fighting) { Column = Arena.Stands(Berth); chosen = null; locked = false; look_ = 0; Calm(); }          // before the round everybody has a place in the team
+        if (!Arena.Fighting) { chosen = null; locked = false; look_ = 0; Calm(); }          // before the round everybody has a place in the team
         if (Eager && Arena.Fighting) { Eager = false; if (able) Charge(); }
         if (!Dashing) sprint = false;
         if (Dashing)
