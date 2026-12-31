@@ -1,5 +1,14 @@
 # Release lead
 
+## 1.48 is out (31 December, build 54)
+
+- **Out:** built from `bddc35d`, version commit `8af86228`, APK 256 MB, Windows 283 MB, small update from 1.47 24.7 MB; `three.sh update` answers 1.48.
+- **In:** Mail window, waist-cut cards and cut-out story faces `e2f48ee0`, Tansy's hero page and voice lines `202c6325`, Lielle `3a6b58eb`. Patch lines by the release lead.
+- **Mended while joining:** `e2f48ee0` had cut the story faces of Lin's and Lielle's old pictures; `Tools/face_cut.py` now takes their new ones.
+- **Checked:** compile, old saves, demo fight, `touch buttons and menus`, films of Lielle's attack, Silent Current and Parting Smile (same three flagged pictures as in 1.47), the Mail page and two cards by eye, update download.
+- **Not checked:** phone, Windows self-update, story faces in a story talk, Tansy's page text and voice lines, the team page, Lielle's skirt while running (dark patches, known).
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-148/turn.sh` and `ship.py`, from `.claude/worktrees/release-lead-144`.
+
 ## 1.47 is out (31 December, build 53)
 
 - **Out:** built from `664ce64`, version commit `2650a39c`, APK 265 MB, Windows 294 MB, small update from 1.46 9.5 MB; `three.sh update` answers 1.47.

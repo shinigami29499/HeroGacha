@@ -11,3 +11,8 @@ Worktree `.claude/worktrees/release-lead-144`, branch `claude/release-147b`, pus
 - Done: both compile, `progress and fights: all ok`.
 - Next: read `D:/AnimeArt/HeroGacha/work/release-148/run.txt` (Lielle films, demo fight, `touch buttons and menus`), then publish with `release-148/ship.py`, push `HEAD:main`, update `STATE.md` and `Teams/release.md`.
 - How: rerun checks with `python -I .claude/scripts/heavy.py "release 1.48" -- bash D:/AnimeArt/HeroGacha/work/release-148/turn.sh`. `ship.py` is `release-147/ship.py` with new patch lines.
+
+## 3. 1.48 published (weekly 96%)
+- Done: phone and Windows out, `main` pushed, `STATE.md`, `Teams/release.md`, `Teams/bugs.md` written.
+- Next: nothing.
+- How: notes are in `Teams/release.md`.
