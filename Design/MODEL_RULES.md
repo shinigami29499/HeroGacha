@@ -12,6 +12,8 @@ Read this and the redo log below before building or checking any hero model.
 4. **Hair and long dresses** get enough bones to move well. Recent models had bad physics there, so film them moving (idle, run, turn, attack) and fix clipping, stiffness and jumping before shipping.
 5. **Bones: 400 at least, up to 550.** Never under 400. About 15 over 550 is allowed (our reading of "+15").
 
+6. **Real scale** (owner, 1 January 2027: "use real scale, size ratio body and weapon instead of invent or scale down, up"). Body proportions and the size of every weapon against the body come from the owner's sheet, measured, never guessed or scaled up or down. Holds when creating and when editing a model.
+
 ## Redo log
 
 Add a line every time the owner asks for a model or skill to be redone: hero, what was wrong, what to do from then on. Check a new model against every line.

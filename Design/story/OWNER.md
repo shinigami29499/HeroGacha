@@ -339,3 +339,19 @@ suyin: original hidden village. traveller, quiet, sharp, keen, fast, curious abo
 ```
 
 Read by the coordinator as: Suyin comes from a hidden village and is a traveller; quiet, sharp, keen, fast and curious about the world.
+
+## Celestia returns, and Tansy
+
+1 January 2027, with a new card and sheet of Celestia. Kept as typed.
+
+```text
+celestia new model. re-add celestia into the game.
+celestia: origin: gold kingdom
+kingdom high priest.
+
+tansy lore: origin: hidden village
+common healer
+skill update: focus on life per sec regeneration and damage reduction buff
+```
+
+Read by the coordinator as: Celestia is back in the game, the high priestess of the gold kingdom. Tansy stays: a common healer from a hidden village, whose skills are healing over time and a buff that lowers damage taken.
