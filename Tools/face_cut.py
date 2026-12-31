@@ -58,6 +58,20 @@ def cut(im, far, more):
     return np.asarray(alpha, np.float32) / 255
 
 
+# Heroes whose owner's drawing is see-through by itself: nothing to find, the face is taken from the drawing. File, between the eyes and the size of the face in its pixels.
+DRAWN = {"lin": ("lin-owner-2027-01-01", 483, 406, 129), "lielle": ("lielle-owner-2027-01-01b", 612, 428, 85), "tansy": ("tansy-owner-2027-01-01", 432, 252, 80)}
+WORK = Path("D:/AnimeArt/HeroGacha/work")
+
+
+def placed(out, ex, ey, size):
+    """Scaled and moved so that the face has the size and place of every face; the edges of the new picture fade."""
+    s = SIZE / size
+    out = out.convert("RGBa").transform((1024, 1024), Image.AFFINE, (1 / s, 0, ex - EYES[0] / s, 0, 1 / s, ey - EYES[1] / s), Image.BICUBIC).convert("RGBA")
+    ramp = np.clip(np.minimum(np.arange(1024), 1023 - np.arange(1024)) / FADE, 0, 1)
+    out.putalpha(Image.fromarray((np.asarray(out)[..., 3] * ramp[None, :] * ramp[:, None]).astype(np.uint8)))
+    return out
+
+
 def face(im, hero):
     ex, ey, size, far = HEROES[hero]
     alpha = cut(im, far, SEEDS.get(hero, ()))
@@ -82,7 +96,11 @@ for hero in sys.argv[1:] or HEROES:
     for path in names:
         stem = Path(path).stem
         if path.endswith(".png") and stem.startswith("face-"):
-            made[stem[5:]] = face(old(path, hero), hero); keep(made[stem[5:]], path)
+            if hero in DRAWN:
+                folder, ex, ey, size = DRAWN[hero]; made[stem[5:]] = placed(Image.open(WORK / folder / "card.webp").convert("RGBA"), ex, ey, size)
+            else:
+                made[stem[5:]] = face(old(path, hero), hero)
+            keep(made[stem[5:]], path)
     sheet = Image.new("RGBA", (1536, 512))
     for i, mood in enumerate(SHEET[hero]):
         sheet.paste(made[mood].resize((512, 512), Image.LANCZOS), (i * 512, 0))
