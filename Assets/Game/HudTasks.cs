@@ -20,7 +20,7 @@ public partial class Hud
     void MissionsPage()
     {
         bool fresh = open != "missions";
-        var all = Ledger("missions", Said("missions"), () => Open(Back_("missions")), Drawing ? new[] { Reward.Of.Coins, Reward.Of.Tickets, Reward.Of.Books } : new[] { Reward.Of.Coins, Reward.Of.Books }); Deck(screens["missions"], Court);
+        var all = Ledger("missions", Said("missions"), () => Open(Back_("missions")), Drawing ? new[] { Reward.Of.Coins, Reward.Of.Gems, Reward.Of.Tickets, Reward.Of.Books } : new[] { Reward.Of.Coins, Reward.Of.Books }); Deck(screens["missions"], Court);
         float y = 40; bool daily = false, once = false; int row = 0;
         foreach (var mission in Progress.Missions)
         {

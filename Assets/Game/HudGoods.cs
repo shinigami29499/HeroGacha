@@ -25,10 +25,10 @@ public partial class Hud
         if (k.art != null) { var art = At(root, wide - artW, 0, artW, PageH); var drawn = Draw(art, null, new Rect(0, 0, 1, 1), Color.white); Tint(drawn, Color.white, false); Late("recruit", drawn, k, "portrait", () => OldFace(0, artW / PageH)); Slide(art, 70); }          // and there it stands still (owner: "stop zoom in and out for this")
 
         Header(root, "recruitback", Said("recruit"), () => Open(Back_("recruit")), true);
-        var way = At(root, right - Finger + 30, 0, Finger, Finger); places["recruithome"] = way; MenuSign(At(way, (Finger - 52) / 2, 34, 52, 52), "home", White); OnTap(Flat(At(way, 0, 0, Finger, Finger), Clear), ToHome);
+        var way = At(root, right - Finger + 30, 0, Finger, Finger); places["recruithome"] = way; Flat(At(way, (Finger - 128) / 2, EdgeT, 128, 72), Color.white).Capsule(36); MenuSign(At(way, (Finger - 44) / 2, EdgeT + 14, 44, 44), "home", Ink);          // the plates of the other pages: dark ones were lost on a light drawing OnTap(Flat(At(way, 0, 0, Finger, Finger), Clear), ToHome);
         float money = right - Finger; foreach (var what in new[] { Reward.Of.Gems, Reward.Of.Tickets })
         {
-            string has = Amount(Owned(what)); float w = Mathf.Max(200, Wide(has, 36) + 110); money -= w + 20; var r = At(root, money, EdgeT, w, 72); Flat(r, A(Night, .62f)).Capsule(36); Worth(r, 22, 16, 40, what); Owning(Word(At(r, 74, 0, w - 100, 72), has, 36, White, TextAnchor.MiddleRight, true), what);
+            string has = Amount(Owned(what)); float w = Mathf.Max(200, Wide(has, 36) + 110); money -= w + 20; var r = At(root, money, EdgeT, w, 72); Flat(r, Color.white).Capsule(36); Worth(r, 22, 16, 40, what); Owning(Word(At(r, 74, 0, w - 100, 72), has, 36, Ink, TextAnchor.MiddleRight, true, false), what);
         }
 
         // The rail: one tab for each hero, with face and name. A tap looks for that one.

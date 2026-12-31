@@ -646,3 +646,17 @@ For the UI writer (keys in `screens.txt`; until then the keys themselves show):
   2. Design or the owner: Lin's `faces.png` is one face three times since her new card (`13796a06`), so her hero page shows three equal cards. Tansy, Reinhart and Suyin were already so.
   3. Check out of date: "raisedo" expects coins to be taken, upgrades are free.
 - Not tried on a phone. Pictures: `D:/AnimeArt/HeroGacha/work/ui/leftovers-2026-12-31/`.
+
+## 31 December 2026: improvement round (Interface lead, branch `claude/interface-lead-2026-12-31c`): READY
+
+- Defeat screen, nearly square window: Level up stands above "Fight again", clear of Heroes. Narrow hero cards show the level alone.
+- Upgrades are free: no coin or book wallet on home, Level up, missions and shop; the shop sells no books; "Where to get them" of books names no shop. The bag keeps everything (the writer's texts say they are not needed).
+- Level up is one panel; the chapter reading page stands on the dark ground (the hero was pale); recruit's wallet and home button use the white plates.
+- "raisedo" check expects the price `Progress.RaiseCost` gives (nothing now).
+- Seen in batch Unity: `pages` without a WRONG at 1920x1080 and 2000x923. Pictures: `D:/AnimeArt/HeroGacha/work/ui/improve-2026-12-31/`. "buttons and menus" not run. No phone.
+
+Coins and books still shown as rewards, left because they are what is really given: story result, defeat ("got"), before a fight, missions, mail, the recruit's common results (250 coins, 3 books: 60 of 60 common parts, so a common draw gives nothing of use; Fight or Design to decide), bag tiles.
+
+Open:
+- UI writer: `item.coins.text` still says coins buy books in the shop, which now sells none. `help.txt` line 16 counts coins per round. "examples against the rules" 17 of 38 (Sanctuary, Unbroken Vow, Return to Light, Gentle Flame) and "action words" Third Remedy still WRONG.
+- At 1200x1080 only (26 of 91 pages): pause team names spill their tiles, home hero picker 46 units off both sides, "Movement speed" 3 units wide on hero pages, fight HUD 16 to 83 units off the edge.

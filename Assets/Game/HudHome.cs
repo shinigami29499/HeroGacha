@@ -105,6 +105,7 @@ public partial class Hud
         if (Drawing) Small(Corner_("homeshop", () => Go("shop")), "shop");
         foreach (var what in Drawing ? new[] { Reward.Of.Tickets, Reward.Of.Gems, Reward.Of.Coins } : new[] { Reward.Of.Books, Reward.Of.Coins })
         {
+            if (Idle(what)) continue;
             string n = Amount(Owned(what)); float w = Wide(n, 36) + 60; edge += w + 30; var has = Box(all, Vector2.one, -right - edge + w, -EdgeT - (Finger - 68) / 2, w, 68, Vector2.one); Worth(has, 0, 12, 44, what); Word(At(has, 56, 0, w, 68), n, 36, White, TextAnchor.MiddleLeft, true);
         }
 

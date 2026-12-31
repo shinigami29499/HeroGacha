@@ -38,6 +38,8 @@ public partial class Hud
     public static bool Drawing => Amounts.Recruiting;
     /// <summary>What the player can do something with today. The rest is saved but not shown.</summary>
     static readonly Reward.Of[] Useful = Drawing ? new[] { Reward.Of.Coins, Reward.Of.Gems, Reward.Of.Tickets, Reward.Of.Books } : new[] { Reward.Of.Coins, Reward.Of.Books };
+    /// <summary>Coins and training books buy nothing while levels and stars are free (Amounts.FreeUpgrades): no wallet shows them and the shop sells no books. The bag keeps them, with words that say so.</summary>
+    static bool Idle(Reward.Of what) => Amounts.FreeUpgrades && (what == Reward.Of.Coins || what == Reward.Of.Books);
     static List<Reward> Given(IReadOnlyList<Reward> all) { var list = new List<Reward>(); foreach (var r in all) if (Array.IndexOf(Useful, r.what) >= 0) list.Add(r); return list; }
     static int Owned(Reward.Of what) => what switch { Reward.Of.Coins => Progress.Coins, Reward.Of.Gems => Progress.Gems, Reward.Of.Tickets => Progress.Tickets, _ => Progress.Books };
     static string Amount(int n) => n.ToString("#,0", CultureInfo.InvariantCulture);
@@ -60,6 +62,7 @@ public partial class Hud
         var all = Hall(name, out var root); screens[name] = root; Header(all, name + "back", title, back);
         var way = At(all, PageW - 168, EdgeT, 128, 72); Flat(At(way, 0, 6, 128, 72), new Color(.1f, .1f, .18f, .25f)).Capsule(36).Soft(18); Flat(At(way, 0, 0, 128, 72), Color.white).Capsule(36); MenuSign(At(way, 42, 14, 44, 44), "home", Ink);
         float reach = Finger / Fitting; var finger = places[name + "home"] = At(way, (128 - reach) / 2, -EdgeT, reach, reach); OnTap(Flat(finger, Clear), ToHome);          // the whole board is smaller on narrow glass, the finger is not
+        money = Array.FindAll(money, m => !Idle(m));
         float x = PageW - 168 - 24 - money.Length * 232;
         foreach (var what in money)
         {
@@ -99,7 +102,8 @@ public partial class Hud
         float foot = w * .42f; Flat(At(r, 0, h - foot, w, foot), A(Night, 0)).Foot(A(Night, .9f)).Round(24).free = true;
         float big = Mathf.Min(64, w * .13f), small = Mathf.Max(24, w * .06f);
         Word(At(r, 24, h - small - 24 - big, w - 40, big + 8), k.hero, (int)big, Color.white, thick: true);
-        Word(At(r, 26, h - small - 20, w - 40, small + 6), level && Progress.Owns(job) ? Said("level", Progress.Level(job)) + "  ·  " + k.Name : k.Name, (int)small, Pale);
+        string under = k.Name; if (level && Progress.Owns(job)) { string lv = Said("level", Progress.Level(job)); under = lv + "  ·  " + k.Name; if (Wide(under, Sized(small)) > w - 40) under = lv; }          // on a narrow card the class does not fit beside the level (its sign or art says it)
+        Word(At(r, 26, h - small - 20, w - 40, small + 6), under, (int)small, Pale);
         Flat(At(r, 0, 0, w, h), A(Color.white, .85f)).Round(24).Line(4); return r;
     }
 }

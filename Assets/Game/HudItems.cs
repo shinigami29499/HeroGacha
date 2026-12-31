@@ -95,7 +95,7 @@ public partial class Hud
         Word(At(p, 310, 132, 550, 160), Said(key + ".text"), 30, Lead, TextAnchor.UpperLeft, false, false, true);
         Word(At(p, 20, 292, 650, 40), Said("where"), 28, Ink, thick: true, dark: false);
         // Where it comes from, as Amounts has it.
-        string[] from = mine ? new[] { "recruit" } : kind switch { Reward.Of.Coins => new[] { "story", "missions", "mail" }, Reward.Of.Gems => Amounts.FreeUpgrades ? new[] { "story", "missions" } : new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" } };
+        string[] from = mine ? new[] { "recruit" } : kind switch { Reward.Of.Coins => new[] { "story", "missions", "mail" }, Reward.Of.Gems => Amounts.FreeUpgrades ? new[] { "story", "missions" } : new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing && !Idle(Reward.Of.Books) ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" } };
         for (int i = 0; i < from.Length; i++)
         {
             string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "mail" : way; float y = 344 + i * (Finger + 1);
@@ -113,7 +113,7 @@ public partial class Hud
     {
         bool fresh = open != "shop";
         var all = Ledger("shop", Said("shop"), () => Open(Back_("shop")), Reward.Of.Coins, Drawing ? Reward.Of.Gems : Reward.Of.Books); Deck(screens["shop"], "Places/home");
-        const float h = 950, gap = 24; IReadOnlyList<Good> goods = Drawing ? Progress.Shop : Array.Empty<Good>(); float w = Mathf.Min(900, (Broad - 80 - 2 * gap) / 3), x = Broad / 2 - (goods.Count * w + (goods.Count - 1) * gap) / 2; int column = 0;
+        const float h = 950, gap = 24; var goods = new List<Good>(); if (Drawing) foreach (var one in Progress.Shop) if (!Idle(one.gives[0].what)) goods.Add(one); float w = Mathf.Min(900, (Broad - 80 - 2 * gap) / 3), x = Broad / 2 - (goods.Count * w + (goods.Count - 1) * gap) / 2; int column = 0;
         foreach (var good in goods)
         {
             var g = good.gives[0]; var one_ = Column("shop." + good.id, Color.Lerp(RareTone(Worths[(int)g.what]), Pit, .35f), "Places/court", column * .5f);
