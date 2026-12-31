@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 7.2 · 2027-01-01 · Backgrounds come from the ComfyUI flow; a lead for 3D scenery
+
+- **Before:** no fixed way to make backgrounds; the battle scenery had no lead of its own.
+- **After:** story backgrounds, theme art, menu backgrounds and battle grounds are always made with the ComfyUI flow and really run; 2D is the Design lead's, 3D scenery an Environment lead's.
+- **Why:** the owner: "add rule for background, game ground, menu art generation to use comfyUI flow just now built always" and "model background need another lead".
+- **Read:** `CLAUDE.md`, "Background art"; `Design/BACKGROUNDS.md`.
+- **On the next request:** use the flow for any background.
+- **Ask first:** downloads and paid plans, as before.
+
 ### 7.1 · 2026-12-31 · Test only what is complex; a test list and a bug list
 
 - **Before:** checks were picked by what a change touches, and old behaviour was looked at again.

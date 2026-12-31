@@ -1,5 +1,19 @@
 # Evamor: one hero, two bodies
 
+## Newest on both sisters' looks, 1 January 2027
+
+Owner, to the coordinator, with a card and four sheets (`D:\AnimeArt\HeroGacha\work\twins-owner-2027-01-01\`: card, sheet-white, detail-white, sheet-black, detail-black), as typed: "twin art + model visual upgrade".
+
+This replaces the chibi sheet and the older clothes and weapons. White Mor: black off-shoulder dress with white flowers, black heeled boots, a halo, a white scythe. Black Eva: white off-shoulder dress with black flowers, white heeled boots, black horns, a black bow with ribbons. Both at normal proportions, as the sheets show. The card goes in as given.
+
+Open, asked of the owner: the bow has moved from Mor to Eva, and Mor has a scythe where the blades were. The coordinator's recommendation: the fighting style follows the weapon (Eva shoots, Mor cuts) and the true forms stay with the sisters (Eva the angel, Mor the wolf).
+
+## Newest on the wolf, 1 January 2027
+
+Owner, to the coordinator, with a sheet (`D:\AnimeArt\HeroGacha\work\twin-wolf-owner-2027-01-01\sheet.webp`), as typed: "twin: wolf truth form model: (is this enough)".
+
+A new model for Mor's true form, the dark wolf: black fur at the front turning grey-brown behind, white eyes, orange fire on the face, chest and forelegs, a mane of black smoke. The coordinator answered that the sheet is enough. It shows no size beside a hero: the model keeps the wolf's present size in the game. Smoke and fire move (effects), they are not solid shapes.
+
 ## Newest on looks, 1 January 2027: the black sister's true form
 
 Owner, to the coordinator, with a sheet (`D:\AnimeArt\HeroGacha\work\twin-black-owner-2027-01-01\sheet.webp`): "twin: truth form black model update".

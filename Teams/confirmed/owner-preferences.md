@@ -72,6 +72,7 @@ Owner: "add rule for unique ground marker per hero skill".
 
 ## Unity
 
+- **Test runs make no sound** (owner, 1 January 2027: "if can and should. plz run test unity editor without sound"). Every Unity run a team starts, in the editor or a test build, is muted. An editor or game the owner opened keeps its sound.
 - **Up to three heavy jobs at once, within 15 GB** (owner, 30 December 2026: "allow up to 3 . count same with heavy job", "I will allow upt o 15gb"). Unity editors, Blender, renders and builds count together; the slots are in `WORKING.md`, "The computer". Each editor runs without a window on its own project folder. Start a job only with about 5 GB of memory free for it; drive `E:` had 26 GB free, so check the space before making another copy. This stands over the older rule of one editor and one turn at a time.
 
 - **No live work is needed** (owner, 29 December 2026, late: "okay note no mre live work needed", after being told Unity can run without a window). Teams run Unity from the command line (batch mode, with the graphics card for pictures and films), one run at a time on a project folder. No turn waits for, or opens, an editor window. Check scripts that expect a window are changed to run without one. The owner closes their own editor; the teams do not quit it.
