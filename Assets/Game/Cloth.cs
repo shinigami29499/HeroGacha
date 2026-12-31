@@ -31,7 +31,7 @@ public partial class Cloth : MonoBehaviour
         public Limb[] limbs;
         public float hold, weight, along;
         public Vector3[] outward, outside; public Vector3 upward;          // a closed skirt: where the outside of each chain is and where up is, seen from the anchor
-        public Vector3[] fitted, shown; public float fit;          // shown: what the bones get; fit: how far a fallen robe lies round the legs, 0 to 1
+        public Vector3[] fitted, shown; public float fit; public bool gown;          // gown: a closed dress down to the shins, laid round her legs in a fall like the robe; shown: what the bones get; fit: how far a fallen robe lies round the legs, 0 to 1
         public bool open;                             // a coat or a cloak: open in front, its last chain is not tied to the first
         public bool heavy;                            // Lin's long coat: the air takes it when she goes, and it swings on after her
     }
@@ -72,7 +72,7 @@ public partial class Cloth : MonoBehaviour
                 s.upward = back * Vector3.up; s.outward = new Vector3[s.chains]; s.outside = new Vector3[s.chains];
                 for (int k = 0; k < legs.Length; k++) legs[k].reach = k % 2 == 0 ? .35f : .12f;          // a shin folded under its raised thigh must not pull down the cloth that lies on the thigh
                 // A dress down to the shins (Tansy): the boots swing under the hem, so the shin counts to the sole, as thick as a boot, and pushes from further inside. Measured with Tools/sim skirt.
-                if (legs.Length == 4 && s.now[s.rows - 1].y < Mathf.Lerp(legs[1].b.position.y, legs[1].a.position.y, .5f)) for (int k = 1; k < 4; k += 2) { legs[k].reach = .32f; legs[k].longer = .06f; legs[k].radius = .08f; }
+                if (legs.Length == 4 && s.now[s.rows - 1].y < Mathf.Lerp(legs[1].b.position.y, legs[1].a.position.y, .5f)) { s.gown = true; for (int k = 1; k < 4; k += 2) { legs[k].reach = .32f; legs[k].longer = .06f; legs[k].radius = .08f; } }
                 for (int c = 0; c < s.chains; c++) s.outward[c] = back * Vector3.ProjectOnPlane(s.now[c * s.rows + s.rows - 1] - mid, Vector3.up).normalized;
             }
             // Under a coat are thick trousers and armoured boots; a cloak hangs over the coat and behind the arms.
@@ -117,7 +117,7 @@ public partial class Cloth : MonoBehaviour
             // When her pose is mirrored her hips leap about, or she does and they hardly turn: in that picture the cloth goes with what it hangs on, or a leg stands beside it.
             Vector3 at = s.anchor.position, was = s.wasAt; var turned = s.anchor.rotation;
             // Follow the hips through the pitch of a fall before resolving collisions with the legs.
-            bool fallingRobe = hers != null && s.outward != null && Vector3.Dot(turned * s.upward, Vector3.up) < RobeFallUp;
+            bool fallingRobe = (hers != null || s.gown) && s.outward != null && Vector3.Dot(turned * s.upward, Vector3.up) < RobeFallUp;
             var by = fallingRobe ? turned * Quaternion.Inverse(s.wasTurned) : Quaternion.AngleAxis(Yaw(turned, s.wasTurned), Vector3.up);
             s.wasAt = at; s.wasTurned = turned; bool about = (flip || fallingRobe) && s.seen; s.seen = true;
             for (int i = 0; i < s.now.Length; i++)
@@ -131,7 +131,7 @@ public partial class Cloth : MonoBehaviour
             if (s.outward != null) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
             else { var wind = s.heavy ? air : Vector3.zero; Step(s, dt / 2, -transform.forward, wind, clock); Step(s, dt / 2, -transform.forward, wind, clock + dt / 2); }
             s.shown = s.now;
-            if (hers != null && s.outward != null)
+            if ((hers != null || s.gown) && s.outward != null)
             {
                 // In a fall the robe is laid round her legs; it goes over to that and back in a few pictures, not in one.
                 bool tumbles = fallingRobe || who && who.RobeTumbling;
