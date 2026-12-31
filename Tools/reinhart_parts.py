@@ -70,7 +70,7 @@ hull(shirt, rise([0, 25, 38, 60, 120, 142, 155, 180], [1.215, 1.222, 1.262, 1.27
 def folds(z, a): return .0030 * math.sin(3 * a + 1.2 + 26 * (z - .96)) * bump(z, .975, .035) + .0016 * math.sin(7 * a + 40 * z) * bump(z, 1.0, .04)
 A_ = np.linspace(-math.pi, math.pi, N_, False); zs = np.r_[.885, .925, .944, .952, .962, np.linspace(.975, 1.075, 6 if LOW else 11)]; first = len(V)
 loft([[shirt(z, a, .004 + folds(z, a)) for a in A_] for z in zs], "cream", onbody)
-tone(first, [N_] * len(zs), lambda i, u: .66 + .26 * math.sin(math.tau * 3 * u + 1.2 + 26 * (zs[i] - .96)) * bump(zs[i], .985, .035) - .34 * step(1.035, 1.075, zs[i]) - .20 * bump(zs[i], .952, .010))
+tone(first, [N_] * len(zs), lambda i, u: .78 - .64 * step(-.45, -.75, math.sin(math.tau * 3 * u + 1.2 + 26 * (zs[i] - .96))) * bump(zs[i], .985, .040) - .50 * step(.80, .95, math.sin(math.tau * 5 * u + 40 * zs[i])) * bump(zs[i], 1.01, .030) - .34 * step(1.035, 1.075, zs[i]) - .20 * bump(zs[i], .952, .010))
 for s in (() if LOW else (1, -1)): line([at_x(shirt, s * x, z, .0062) for x, z in ((.070, 1.045), (.068, 1.01), (.066, .985), (.072, .965), (.074, .950))], .0010, "leather", onbody)
 LOW or line([shirt(z, math.pi, .0062) for z in np.linspace(.95, 1.075, 7)], .0010, "leather", onbody)
 
@@ -186,6 +186,42 @@ def coat_w(a, v):
     for n, x_ in w.items(): out[n] = out.get(n, 0) + x_ * own
     return best4(out)
 def pleat(a, v): return .010 * max(0, v) ** 1.5 * math.sin(5 * a + .8) + .005 * v * math.sin(9 * a)
+def wedges(a, v):
+    """The folds as the sheet draws them: clear wedges of shade, a point above, wide at the hem, each with a light edge beside it; between them thin short ones that come out of the belt."""
+    q = (5 * a + .8 + .35 * math.sin(2 * a)) % math.tau; mid = 1.5 * math.pi; wide = .95 * step(.18, 1.05, v) ** .8; d = q - mid
+    deep = step(wide + .16, wide - .06, abs(d + .25 * wide)) * step(.16, .34, v); lit_ = bump(d, wide * .75 + .32, .20) * step(.2, .5, v)
+    q2 = (9 * a + 2.1) % math.tau; short = step(.62 * (1 - v / .55) + .10, .62 * (1 - v / .55) - .10, abs(q2 - math.pi)) * step(.55, .40, v) if v < .55 else 0
+    return .80 - .72 * deep + .18 * lit_ - .52 * short * (1 - deep)          # the plain colour is .46 to .60: only below .3 is it seen as shade
+def far_(p, pts):
+    """How far p is from a drawn line."""
+    best = 9
+    for a, b in zip(pts, pts[1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]; t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); best = min(best, math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t))
+    return best
+KNOT_ = [(smooth_([(.016, .083), (.029, .077), (.037, .066), (.045, .056)], 4), .0042), (smooth_([(.083, .016), (.074, .030), (.062, .040), (.050, .050)], 4), .0042), ([(.014, .014), (.056, .068)], .0050), (smooth_([(.016, .060), (.031, .051), (.043, .038), (.054, .016)], 4), .0040)]
+def KNOT(x, y):
+    """The red knot of the corners: below 0 inside. Lines that cross with small eyes between them, a square on its point at the end."""
+    u, w = (x - .061 + y - .074) * .7071, (x - .061 - y + .074) * .7071; return min(min(far_((x, y), pts) - r for pts, r in KNOT_), (abs(u) + abs(w) * 1.15 - .0165) * .7)
+def patch(at, field, cell, weight, up=.0024, thick=.0020, colour="red", low=.016, high=.092):
+    """One flat piece of cloth in the shape field(x, y) < 0, with its holes; no strokes that lie on each other and draw outlines over their neighbours."""
+    n = int(round((high - low) / cell)); F_ = {(i, j): field(low + i * cell, low + j * cell) for i in range(n + 1) for j in range(n + 1)}; ids, pts, faces_ = {}, [], []
+    def corner(key, x, y):
+        if key not in ids: ids[key] = len(pts); pts.append((x, y))
+        return ids[key]
+    for i in range(n):
+        for j in range(n):
+            q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]; f = []
+            for a, b in zip(q, q[1:] + q[:1]):
+                fa, fb = F_[a], F_[b]
+                if fa < 0: f.append(corner(a, low + a[0] * cell, low + a[1] * cell))
+                if (fa < 0) != (fb < 0): t = min(.92, max(.08, fa / (fa - fb))); f.append(corner((min(a, b), max(a, b)), low + (a[0] + (b[0] - a[0]) * t) * cell, low + (a[1] + (b[1] - a[1]) * t) * cell))
+            if len(f) > 2: faces_.append(f)
+    top = [U(at(x, y, up)) for x, y in pts]; m = len(pts); f = faces_[0]; out = U(at(*pts[f[0]], up + .01)) - top[f[0]]
+    if (top[f[1]] - top[f[0]]).cross(top[f[2]] - top[f[0]]).dot(out) < 0: faces_ = [f[::-1] for f in faces_]
+    count = {}
+    for f in faces_:
+        for a, b in zip(f, f[1:] + f[:1]): count[(a, b)] = 1
+    add(top + [U(at(x, y, up - thick)) for x, y in pts], [tuple(f) for f in faces_] + [tuple(m + i for i in f[::-1]) for f in faces_] + [(b, a, m + a, m + b) for a, b in count if (b, a) not in count], colour, weight)
 def cut_(side):
     """One half of the coat. u: 0 the front edge, 1 the edge behind; v: 0 the belt, 1 the hem."""
     lead = lambda v: edge(side, v); end = lambda v: side * (math.pi - deg(12) * step(.40, 1, v))
@@ -195,7 +231,7 @@ COATS = {s: cut_(s) for s in (1, -1)}
 mid_ = U((0, .02, .70))
 for s, way_ in COATS.items():
     point = lambda u, v, way_=way_: (lambda a: coat(a, v, .0050 + pleat(a, v)))(way_(u, v)); cols = 17 if LOW else 34
-    lit = lambda u, v, way_=way_: (lambda a: .68 + .34 * math.sin(5 * a + .8) * min(1, .2 + 1.3 * v) - .30 * bump(math.sin(4.5 * a + 2.1), 1, .10) * step(.95, .35, v) - .30 * step(.16, .0, v) - .12 * step(.55, 1, v) * (math.sin(5 * a + .8) < -.3))(way_(u, v))
+    lit = lambda u, v, way_=way_: wedges(way_(u, v), v) - .26 * step(.14, .0, v)
     cloth(point, np.linspace(-.04, 1, 12 if LOW else 22), cols, .0045, lambda u, v, p, way_=way_: coat_w(way_(u, v), v), "cream", "lining", small_coat, .022, "red", mid_, light=lit, under=lambda u, v: .55 - .20 * v)
     # the red knot in the two lower corners
     def on(x, y, off=0, s=s, way_=way_, corner=0):
@@ -204,10 +240,7 @@ for s, way_ in COATS.items():
     kw_ = there(knotw, small_coat)
     for corner in (0, 1):
         at = lambda x, y, off=0, corner=corner, on=on: on(x, y, off, corner=corner)
-        flat_ = dict(up=.0012, thick=.0014)
-        ribbon(at, smooth_([(.016, .052), (.032, .046), (.044, .034), (.050, .018)], 3), .0050, "red", kw_, **flat_); ribbon(at, smooth_([(.016, .078), (.034, .066), (.040, .050), (.030, .034), (.016, .030)], 3), .0046, "red", kw_, **flat_)
-        ribbon(at, smooth_([(.078, .016), (.066, .034), (.050, .040), (.034, .030), (.030, .016)], 3), .0046, "red", kw_, **flat_); ribbon(at, [(.020, .020), (.050, .056), (.062, .070)], .0044, "red", kw_, **flat_)
-        slab([[at(.064 + .7071 * (a_ - b_), .072 + .7071 * (a_ + b_), .0018) for b_ in (-h, 0, h)] for a_, h in ((-.012, .001), (.004, .0105), (.026, .0006))], .0014, "red", kw_)
+        patch(at, KNOT, .0040 if LOW else .0028, kw_)
 g = [[(lambda a, v: coat(a, v, .0072 + pleat(a, v)))(math.pi + q * .235, .43 * t + .085 * abs(q) ** 1.0 * t) for q in (-1, -.5, 0, .5, 1)] for t in np.linspace(0, 1, 6 if LOW else 9)]; first = len(V); slab(g, .0030, "cream", there(lambda p: coat_w(*turn_of(coat_small(U(p)))), small_coat))
 for i in range(len(g)):
     for j in range(5): t = i / (len(g) - 1); TONE[first + i * 5 + j] = .72 - .30 * step(.16, 0, .43 * t) + .05 * (j % 2)
