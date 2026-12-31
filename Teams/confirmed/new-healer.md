@@ -16,3 +16,4 @@ Sent with a card drawing and a four-view sheet. They are the design and are not 
 - Look as drawn: green hooded short cape, two black braids, cream long dress, brown sleeves and boots, satchel with a bottle. She is an adult.
 - Name: the Story lead's; a working name until then.
 - **She is not holy** (owner, 31 December 2026: "this healer is not holy. so rewrite another story"). She gets a story of her own rather than Celestia's holy part, and no holy light or blessing in her skills or effects.
+- **A story all her own** (owner, 31 December 2026: "replace tansy store . create new one instead of using celestia"). This replaces the two lines above about taking Celestia's part: Tansy takes over none of it.

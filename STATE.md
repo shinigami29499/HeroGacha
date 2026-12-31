@@ -16,6 +16,7 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 ## Open
 
+- **A marker of its own per hero skill** (owner, 31 December; `Design/EFFECTS.md`): 1.47 only gives each hero a theme; the VFX team still has to make each skill's own.
 - **VFX and sound audit:** partly done; what still breaks the rule is listed in `Design/EFFECTS.md` (ground markers come with 1.47).
 - **Isveig and Suyin:** about 12 points under Lin; closing it needs a new defensive skill.
 - **Celestia:** her new model waits on `claude/model-celestia` `e4589b04` until she returns as a hero of her own.
@@ -46,6 +47,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 - Isveig and Severine cards: wait for the owner's drawings. Coins, training books and shards have no use since upgrades are free: the owner's to decide. The DLSS notice to NVIDIA: only the owner can send it.
 
 ## Now
+
+**Story work is on hold** (owner, 31 December, told to the Story lead): until the owner gives new rules and the chapter design. `claude/story-tansy-own` stays unmerged.
 
 **Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 31 December 17:15 ("continue"). The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
 
