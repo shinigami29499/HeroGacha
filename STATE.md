@@ -95,6 +95,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Background flow** (owner, 1 January 2027: "refer all in one style. build a flow to generate story background. art theme, screen background. ingame battle top down view environment. do live test so I can view as well"): one style for all backgrounds; a repeatable flow for story backgrounds, theme art, menu screen backgrounds and the top-down battle ground; a live test the owner can watch. **Design lead 152 not started yet:** memory was low (1.9 GB, two Unity runs); start it once about 4.6 GB is free. Brief: local ComfyUI first (`D:/AnimeArt/comfy-style`, `style_ref.webp`), no download or paid API without the owner's yes.
 
+**Eva's true form, new model** (owner, 1 January 2027: "twin: truth form black model update"; `Teams/confirmed/twins.md`, top): sheet in `D:/AnimeArt/HeroGacha/work/twin-black-owner-2027-01-01/`. Model lead 152, at the end of its queue, after the knight.
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):
