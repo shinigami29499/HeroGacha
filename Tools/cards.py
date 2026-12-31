@@ -28,7 +28,7 @@ def head(x, y, d):
 
 HEROES = {
     "lin": dict(          # her 5:7 card ("card"), 720 x 1008: one face and one band of the eyes for all five places
-        faces=[head(358, 262, 68)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
+        faces=[head(358, 264, 80)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("rising-square", (0, 0, 512, 512)), ("dome-square", (0, 0, 512, 512)), ("ember-square", (0, 0, 512, 512)), ("dragon-square", (0, 0, 512, 512))], ultimate=("dragon-square", (168, 0, 344, 512))),
     "lielle": dict(       # her 5:7 card, as Lin's
         faces=[head(354, 264, 82)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
