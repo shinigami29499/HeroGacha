@@ -331,7 +331,7 @@ public class Poser
         toes0 = all.ContainsKey(Left[6]) ? At(Left[5]).y - At(Left[6]).y : 0;
         socket0 = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
         for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
-        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); fist = new Fist(a); if (AxeHands.Find(a, true) is { } left && left && AxeHands.Find(a, false) is { } right && right) Axes = new AxeHands(a, left, right, fist); if (NightHands.Fits(a)) Night = new NightHands(a); build = Builds.Of(a);
+        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); fist = new Fist(a); if (AxeHands.Find(a, true) is { } left && left && AxeHands.Find(a, false) is { } right && right) Axes = new AxeHands(a, left, right, fist); if (!Holds && NightHands.Fits(a)) Night = new NightHands(a); build = Builds.Of(a);          // no empty-hand caster on a body with a weapon: Lielle wears the same lily
         Size(false);
     }
 
@@ -419,6 +419,7 @@ public class Poser
     public void Apply(Pose p, float share, float lift, Vector3 aloft = default)
     {
         if (share <= 0) return; applied = Time.frameCount; eastThen = East;
+        if (!East && Spirit is { Archer: true }) p = p.Crossed();          // a bow stays in the left hand facing left too (SpiritHand.cs)
         Vector3 ahead = root.forward, up = Vector3.up, near = East ? Vector3.Cross(up, ahead) : Vector3.Cross(ahead, up), from = root.position + Shift + aloft + up * lift;
         Vector3 World(Vector3 v) => ahead * v.x + up * v.y + near * v.z;
         Quaternion Flat(float turn) => Quaternion.LookRotation(ahead * Mathf.Cos(turn * Mathf.Deg2Rad) + near * Mathf.Sin(turn * Mathf.Deg2Rad), up);

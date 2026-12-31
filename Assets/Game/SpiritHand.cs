@@ -1,7 +1,7 @@
 using UnityEngine;
 using static RapierHand;
 
-/// <summary>The weapons of Evamor in the hands: Eva's two swords, Mor's bow, and in the true form the spear and the shield or the bow of the angel. They are light and smoke, not things. So they change hands when she turns: shield and bow are always in the hand nearer to the enemy, the sword in the other one, and every pose is drawn only once (EvamorMoves.cs). They gather when she fights and come apart when she lies, has fallen or has won.
+/// <summary>The weapons of Evamor in the hands: Eva's two swords, Mor's bow, and in the true form the spear and the shield or the bow of the angel. They are light and smoke, not things. A bow stays in the left hand when she turns (owner, 31 December 2026: a weapon never changes hand; Poser exchanges the arms of the pose when she faces left), and the two swords have a hand each. The angel's spear and shield still change hands, because their poses are drawn once and exchanging the arms runs the spear through her: the shield is in the hand nearer to the enemy, the sword in the other one, and every pose is drawn only once (EvamorMoves.cs). They gather when she fights and come apart when she lies, has fallen or has won.
 /// The model brings each weapon on a bone of its own (Sword, Ring, Bow). Poser calls Lay after every pose, Fighter calls Keep when the whole body is done. What the pose says: staff is where the blade, or the upper limb of the bow, points (aim: how much that counts); palm is where the blade of the leading hand points, or where the shield looks (ward: how much); both: the free hand is at the string, drawn back so many metres (above).</summary>
 public class SpiritHand
 {
@@ -109,7 +109,7 @@ public class SpiritHand
 
     Vector3 ahead_, near_; void Axes(bool toEast) { east = toEast; ahead_ = root.forward; near_ = east ? Vector3.Cross(Vector3.up, ahead_) : Vector3.Cross(ahead_, Vector3.up); }
     Vector3 World(Vector3 v) => ahead_ * v.x + Vector3.up * v.y + near_ * v.z; Vector3 Told(Vector3 w) => new(Vector3.Dot(w, ahead_), w.y, Vector3.Dot(w, near_));
-    Hand Lead => hand[east ? 0 : 1]; Hand Rear => hand[east ? 1 : 0];
+    Hand Lead => hand[east || Archer ? 0 : 1]; Hand Rear => hand[east || Archer ? 1 : 0];
 
     /// <summary>The hands after a pose has set the arms.</summary>
     public void Lay(Pose p, bool toEast, float share) { if (share <= 0) return; laid = Time.frameCount; Axes(toEast); Set(p, share); }

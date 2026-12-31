@@ -119,14 +119,14 @@ public static class LielleMoves
 
     // ---------------------------------------------------------------- on the way
 
-    /// <summary>The dash and the way of her skill: crouched with the blade drawn back, then flat over the floor, the blade trailing behind her.</summary>
+    /// <summary>The dash and the way of her skill: crouched with the blade already out in front, then flat over the floor behind its point, the free arm thrown back. The sword hand leads both ways, so the empty hand never looks like the one that attacks (owner, 31 December 2026: "Lielle still attack from wrong hand when swaping direction").</summary>
     public static readonly Two
         Crouch = new(
-            W(H(-.08f, .66f), 18, 56, 32, 50, P(-.20f, -.60f, .30f), P(-.7f, -.3f, .4f), P(-.90f, .10f, .30f), P(.46f, -.40f, .16f), P(-.1f, -1, .4f), .32f, -.42f, 40),
-            E(H(-.08f, .66f), 18, 54, 32, 52, P(-.42f, -.56f, .34f), P(-.7f, -.2f, .5f), P(-.90f, .10f, .30f), P(.52f, -.36f, .02f), P(0, -1, -.3f), .32f, -.42f, 40)),
+            W(H(-.08f, .66f), 18, 56, 32, 50, P(.52f, -.40f, .06f), P(-.2f, -1, -.35f), P(1, .06f, 0), P(-.46f, -.34f, .34f), P(-.6f, -.3f, .6f), .32f, -.42f, 40),
+            E(H(-.08f, .66f), 18, 34, 32, 24, P(.66f, -.40f, .12f), P(-.3f, -1, .45f), P(1, .06f, -.04f), P(-.52f, -.32f, -.26f), P(-.6f, -.3f, -.6f), .32f, -.42f, 40)),
         Dash = new(
-            But(W(H(.10f, .70f), 32, 62, 46, 66, P(-.56f, -.40f, -.10f), P(-.5f, .5f, -.4f), P(-.96f, .10f, .16f), P(-.50f, -.46f, .36f), P(-.5f, .3f, .6f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; }),
-            But(E(H(.10f, .70f), 32, 48, 46, 44, P(-.60f, -.40f, .30f), P(-.5f, .5f, .5f), P(-.96f, .10f, .16f), P(-.46f, -.46f, -.20f), P(-.5f, .3f, -.5f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; }));
+            But(W(H(.10f, .70f), 32, 66, 46, 78, P(.92f, -.14f, .06f), P(0, -1, -.3f), P(1, .02f, 0), P(-.66f, -.28f, .28f), P(-.5f, .3f, .6f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; }),
+            But(E(H(.10f, .70f), 32, 34, 46, 16, P(.96f, -.12f, -.04f), P(-.1f, -1, .35f), P(1, .02f, -.04f), P(-.60f, -.34f, -.24f), P(-.5f, .3f, -.5f), .46f, -.62f, 52), p => { p.leadFoot.y = .14f; p.rearFoot.y = .22f; p.leadHeel = -10; }));
     /// <summary>The front heel stops her; she is drawn back for the next blow already.</summary>
     public static Pose Halts(Pose coil) => But(coil, p => { p.hip = H(-.06f, .86f); p.leadFoot = P(.30f, 0, -.05f); p.leadHeel = -6; });
 

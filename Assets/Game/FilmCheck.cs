@@ -263,6 +263,13 @@ public static class FilmCheck
                     star.Stride_(pace, pace <= Pace.WalkFast ? 1 : 0); foreach (var to in new[] { home + Vector3.right * (side == 0 ? 6 : -6), home }) { star.Head_(to); for (int i = 0; i < 60 * 8 && Mathf.Abs(star.transform.position.x - to.x) > .75f; i++) yield return Picture(); for (int i = 0; i < 24; i++) yield return Picture(); }
                     star.Stride_(0, 0); continue;
                 }
+                if (name.StartsWith("swapped ", System.StringComparison.OrdinalIgnoreCase))          // "swapped Attack 1": the button, and while it lasts the dummy changes sides, so she turns in the middle of her blows
+                {
+                    var swung = Button(name.Substring(8)); if (swung == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !swung.can(); i++) yield return null; if (!swung.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
+                    Begin(name); for (int i = 0; i < 12; i++) yield return Picture(); swung.run(); var star = Hero.Team[0];
+                    for (int i = 1; i < 300 && Playground.Busy; i++) { if (i % 11 == 0) foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) { x.Put(star.transform.position + Vector3.right * (star.transform.position.x - x.transform.position.x)); break; } yield return Picture(); }
+                    for (int i = 0; i < 30; i++) yield return Picture(); continue;
+                }
                 var act = Button(name); if (act == null) { log.WriteLine($"{name}: no such button WRONG"); continue; } for (int i = 0; i < 300 && !act.can(); i++) yield return null; if (!act.can()) { log.WriteLine($"{name}, {way}: cannot be pressed WRONG"); continue; }
                 Begin(name); for (int i = 0; i < 12; i++) yield return Picture(); act.run(); for (int i = 0; i < 600 && Playground.Busy; i++) yield return Picture(); for (int i = 0; i < 48; i++) yield return Picture();
             }
@@ -354,6 +361,7 @@ public static class FilmCheck
         {
             yield return end; if (tick++ % 2 == 0)
             {
+                if ((lielle || knight) && Hero.Team[0].WrongHand) log.WriteLine($"{scene}, picture {shot}: the empty hand leads the blade WRONG");
                 // The game window is small, so the picture is drawn at twice its size. The dome and Dragon Flame need nearly all of its height.
                 var all = ScreenCapture.CaptureScreenshotAsTexture(2); float big = all.width / (float)Screen.width; var spot = (aim ? aim : Hero.Team[0]).transform.position; if (healer && Hero.Team.Count > 1) { var other = Hero.Team[1].transform.position; spot = ally ? other : wide ? (spot + other) / 2 : spot; } if (pair && !aim && Hero.Team.Count > 1) { var other = Hero.Team[1].transform.position; spot = mor ? other : eva ? spot : (spot + other) / 2; if (wide) { Fighter near = null; float least = 1e9f; foreach (var f in Fighter.All) if (f is Foe { Alive: true } && (f.transform.position - spot).sqrMagnitude is var d && d < least) { least = d; near = f; } if (near) spot = (spot + near.transform.position) / 2; } } if (look is { } fixed_) spot = fixed_; var at = Camera.main.WorldToScreenPoint(spot + Vector3.up * .7f) * big;
                 int h = (int)(all.height * (wide || scene.StartsWith("dome", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("dragon", System.StringComparison.OrdinalIgnoreCase) || scene.StartsWith("light", System.StringComparison.OrdinalIgnoreCase) ? .95f : .5f)) & ~1, w = h * 4 / 3 & ~1, x = Mathf.Clamp((int)at.x - w / 2, 0, all.width - w), y = Mathf.Clamp((int)at.y - h / 2, 0, all.height - h);
