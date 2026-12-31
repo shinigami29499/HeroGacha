@@ -95,7 +95,7 @@ public partial class Hud
         Word(At(p, 310, 132, 550, 160), Said(key + ".text"), 30, Lead, TextAnchor.UpperLeft, false, false, true);
         Word(At(p, 20, 292, 650, 40), Said("where"), 28, Ink, thick: true, dark: false);
         // Where it comes from, as Amounts has it.
-        string[] from = mine ? new[] { "recruit" } : kind switch { Reward.Of.Coins => new[] { "story", "missions", "mail" }, Reward.Of.Gems => new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" } };
+        string[] from = mine ? new[] { "recruit" } : kind switch { Reward.Of.Coins => new[] { "story", "missions", "mail" }, Reward.Of.Gems => Amounts.FreeUpgrades ? new[] { "story", "missions" } : new[] { "story" }, Reward.Of.Tickets => new[] { "missions", "mail", "shop" }, _ => Drawing ? new[] { "story", "missions", "shop", "gift" } : new[] { "story", "missions", "gift" } };
         for (int i = 0; i < from.Length; i++)
         {
             string way = from[i], page = way == "story" ? "chapters" : way == "gift" ? "mail" : way; float y = 344 + i * (Finger + 1);
