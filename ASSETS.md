@@ -54,7 +54,7 @@
 
 ## Lielle's card (31 December 2026)
 
-`Assets/Art/lielle/card.png` and her `Cards/lielle/portrait.png`, `fight.png` and face pictures: the owner's newest card (`D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-31/card-3.webp`), not repainted; the corner star cut away and set on a plain ground by our script there.
+`Assets/Art/lielle/card.png` and her `Cards/lielle/portrait.png`, `fight.png` and face pictures: the owner's newest card (`D:/AnimeArt/HeroGacha/work/lielle-owner-2026-12-31/card-4.webp`), not repainted; the corner star cut away and set on a plain ground by our scripts there (`make_card4.py`, `make_faces.py`).
 
 ## Reinhart's card (31 December 2026)
 
