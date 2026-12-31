@@ -79,6 +79,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Celestia returns; Tansy lore and skills** (owner, 1 January 2027; `Design/story/OWNER.md`, last part): art in `D:/AnimeArt/HeroGacha/work/celestia-owner-2027-01-01/` card.webp, sheet.webp (with staff). Model lead 151 after Suyin (model), Tansy skills (regeneration over time and damage reduction buff) with Tansy; story lead 152 the text. Skill texts: UI writer, not started.
 
+**Reinhart update** (owner, 1 January 2027: "rehart update / lore: re kingdom small captain gate keeper"; reading: `Design/story/OWNER.md`, last part): art in `D:/AnimeArt/HeroGacha/work/reinhart-owner-2027-01-01/` card.webp, sheet.webp (with greatsword and round shield, sizes from the sheet). Model lead 152: card may go in now, model after Tansy and Lin, then Solenne. Story text waits for a Story lead.
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):

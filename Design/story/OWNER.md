@@ -355,3 +355,12 @@ skill update: focus on life per sec regeneration and damage reduction buff
 ```
 
 Read by the coordinator as: Celestia is back in the game, the high priestess of the gold kingdom. Tansy stays: a common healer from a hidden village, whose skills are healing over time and a buff that lowers damage taken.
+
+1 January 2027, with a new card and sheet of Reinhart. Kept as typed.
+
+```text
+rehart update
+lore: re kingdom small captain gate keeper
+```
+
+Read by the coordinator as: Reinhart is a small captain of the red kingdom ("re" read as "red") and keeps its gate.
