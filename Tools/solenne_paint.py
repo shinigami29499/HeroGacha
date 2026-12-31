@@ -57,7 +57,7 @@ def paint_skirt():
     crease = np.zeros(x.shape)
     for p, d in PLEATS: q = d * (u - p); crease = np.maximum(crease, np.where(q >= 0, np.exp(-q / (.004 + .020 * v)), 0))
     up = .88 + .03 * np.cos(math.tau * 9 * u + .6) * np.minimum(1, v * 1.8) - .46 * crease * st(.16, .55, v) - 1.25 * dark - light
-    up -= .30 * st(.060, .008, v) + .50 * (.5 + .5 * np.cos(math.tau * (23 * u + .35 * np.sin(math.tau * 5 * u)) + 1)) ** 5 * st(.09 + .11 * (.5 + .5 * np.sin(math.tau * 7.3 * u)), .03, v)          # gathered under the belt
+    up -= .30 * st(.060, .008, v) + .50 * (.5 + .5 * np.cos(math.tau * (23 * u + .35 * np.sin(math.tau * 5 * u)) + 1)) ** 5 * st(.06 + .07 * (.5 + .5 * np.sin(math.tau * 7.3 * u)), .02, v)          # gathered under the belt
     up -= .16 * st(.86, 1.0, np.abs(x) / wide)          # the sides turn away from the light
     q = np.interp(z, *ROLL); on = (u > .9) & (z < .47); up += on * (.20 * st(q - .001, q + .003, x) - .50 * st(q - .026, q - .003, x) * (x < q))
     up -= .60 * (u > .75) * (z < .24) * st(.0008, -.0008, z - np.interp(x, [c[0] for c in CURL], [c[1] for c in CURL])) * (x < CURL[-1][0] + .001)          # under the turned corner one looks at the inner side
@@ -70,13 +70,13 @@ def paint_top(s):
     global T
     a, b = across("topL"); us, hs = np.linspace(0, 1, 49), np.linspace(0, 1, 65); at = lambda t: float(np.interp(t, np.linspace(0, 1, len(TOPZ)), TOPZ)); kept_, T = T, lambda x, y, z: Vector((x, y, z)); g = np.array([[tuple(bodice(s, u, at(t))) for u in us] for t in hs]); T = kept_
     x, z = larger(g[..., 0], a, b), larger(g[..., 2], a, b); dark, light = strokes(rounder(GATHERS[s]), 618 + x / .0001875, (1.1655 - z) / .0001875, soft=.55); under = 1.090 + .010 * ((np.abs(x) - .058) / .045) ** 2
-    return inks("white", .92 - .22 * st(under + .003, under - .003, z) - .22 * st(.84, 1, a) - .12 * bell(z, 1.034, .008) - 1.15 * dark - light)
+    edge = np.maximum(st(.022, .012, a), st(.978, .988, a)); return drawn_over(inks("white", .92 - .22 * st(under + .003, under - .003, z) - .22 * st(.84, 1, a) - .12 * bell(z, 1.034, .008) - 1.15 * dark - light), .85 * edge, "7a6f7c")
 def paint_sleeve():
     """The cloth of a sleeve, column 0 at the outside of the arm, row 0 at its lower edge. Where the arm lies behind it, it has the colour of skin through thin cloth, because the shader of the game cannot draw cloth that is seen through."""
     a, b = across("sleeve"); u, v = a, 1 - b; ax = np.array([math.cos(LOWERED), 0, -math.sin(LOWERED)]); us, vs = np.linspace(0, 1.03, 150), np.linspace(1, 0, 41); g = np.array([[hung(p % 1, q) for p in us] for q in vs]) - np.array(SHOULDER); l = g @ ax; near = np.linalg.norm(g - l[..., None] * ax, axis=-1); arm_ = larger(st(.105, .045, near) * st(.40, .33, l), a / 1.03, b)
     c = .5 + .5 * np.cos(math.tau * (FALLS * u + .1)); fine = .5 + .5 * np.cos(math.tau * (31 * u + .5 * np.sin(math.tau * 4 * u))); long_ = .5 + .5 * np.cos(math.tau * (14 * u + .3 * np.sin(math.tau * 3 * u) + .2))
     dark = np.maximum(.42 * st(.90 - .35 * v, .97 - .30 * v, c) * st(.10, .45, v), .34 * st(.80, .92, long_ + .12 * v) * st(.02, .12, v) * st(.80, .45, v)); dark = np.maximum(dark, .40 * st(.72, .9, fine) * st(.20, .04, v))
-    return inks("veil", .94 - 1.1 * dark - .24 * st(.05, .0, v), tip=.80 * arm_)
+    return inks("veil", .94 - 1.1 * dark - .24 * st(.05, .0, v), tip=.62 * arm_)
 
 # ---------------------------------------------------------------- the belt
 def on_belt_(a, t): return spot_in("belt", (turned_(a) + math.pi) / math.tau, t)

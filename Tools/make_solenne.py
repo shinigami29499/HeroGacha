@@ -95,7 +95,7 @@ def hair_light():
         for l in me.loops:
             way = ways.get(l.vertex_index - first)
             if not way: continue
-            p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .60)).normalized()
+            p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .68)).normalized()
             if way == "head": n = n.lerp(d, .88).normalized() if n.dot(d) > -.2 else n
             elif n.z > .42: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * .9075 + Vector((0, 0, .42))
             out[l.index] = n
@@ -105,7 +105,7 @@ def last_size():
     global chin_back
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, ahead=(0, AHEAD, 0)); chin_back = old
 JAW_LINE = (JAW_LINE[0], (.0105, .0172, .0256, .0436, .0590, .0685, .0758, .0838, .0890, .0950, .0970))
-LAST = lambda: (card_face(open_=.92, wide=.93, iris_=1.0, brow=.0010, thick=.60, tilt=.06, stern=-.10), ears_back(), close_needles(), last_size(), hair_light())          # calm open eyes, thin flat brows, a soft mouth, as on the sheet
+LAST = lambda: (card_face(open_=.80, wide=1.02, iris_=.87, brow=.0010, thick=.60, tilt=-.10, stern=-.22), ears_back(), close_needles(), last_size(), hair_light())          # calm open eyes, thin flat brows, a soft mouth, as on the sheet
 save(lambda g: np.clip(np.where(g < .5, np.array([.24, .47, .72]) * (.35 + .65 * g / .5), np.array([.24, .47, .72]) + (g - .5) / .5 * np.array([.44, .40, .26])), 0, 1))          # blue; Tools/paint_eyes.py Assets/Solenne solenne paints her own
 own_face()
 show()
