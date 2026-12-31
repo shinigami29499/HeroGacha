@@ -34,6 +34,7 @@ public partial class Cloth : MonoBehaviour
         public Vector3[] fitted, shown; public float fit; public bool gown;          // gown: a closed dress down to the shins, laid round her legs in a fall like the robe; shown: what the bones get; fit: how far a fallen robe lies round the legs, 0 to 1
         public float sunk;                            // a gown on a body that lies: how far its upper side has sunk onto her legs, 0 to 1
         public bool open;                             // a coat or a cloak: open in front, its last chain is not tied to the first
+        public int split = -1;                        // the cloth also stands open behind this chain: Lin's hangs in two pieces, one at each hip
         public bool light;                            // Tansy's torn cloak: it streams behind her when she goes and stirs in the air when she stands
         public bool heavy;                            // Lin's long coat: the air takes it when she goes, and it swings on after her
     }
@@ -89,7 +90,7 @@ public partial class Cloth : MonoBehaviour
                 trunk.radius = .15f;
                 s.limbs = s.limbs.Append(trunk).Concat(new[] { A(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .06f), A(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, .07f, .08f), A(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .06f), A(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, .07f, .08f) }).ToArray();
             }
-            s.heavy = skirt && s.open && s.chains == 8; if (s.heavy) s.hold = 4;          // only hers has eight chains and is open
+            s.heavy = skirt && s.open && s.chains == 10 && s.rows > 6; if (s.heavy) { s.hold = 4; s.split = 4; }          // only hers is open and has ten chains of many pieces: five at each hip, open in front and behind
             if (skirt && s.open && s.chains == 30) { s.hold = 6; s.weight = 11; }          // Suyin's silk robe, thirty chains: it gives to the air and settles slowly (owner, 31 December 2026: "sway naturally")
             s.light = cloak && s.rows > 4; if (s.light) { s.hold = 1.5f; s.weight = 9; }          // owner, 1 January 2027: "2 floating ribbon b2 her still stiff"
             sheets.Add(s); if (cloak) Cape = s.now;
@@ -235,7 +236,7 @@ public partial class Cloth : MonoBehaviour
         {
             for (int i = 0; i < s.now.Length; i++)
             {
-                if (i % s.rows == 0 || s.open && i + s.rows >= s.now.Length) continue;
+                if (i % s.rows == 0 || s.open && i + s.rows >= s.now.Length || i / s.rows == s.split) continue;
                 int k = (i + s.rows) % s.now.Length;
                 var d = s.now[k] - s.now[i]; float far = d.magnitude, want = Mathf.Clamp(far, s.side[i] * .82f, s.side[i] * 1.12f);
                 if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[i] += d; s.now[k] -= d; }
@@ -252,6 +253,8 @@ public partial class Cloth : MonoBehaviour
                 s.now[i] = s.now[i - 1] + d.normalized * s.down[i];
                 // A long coat goes with every step: here the leg has the last word, and the cloth may give a little.
                 if (s.open) foreach (var l in s.limbs) s.now[i] = Outside(s.now[i], l, l.arm ? l.to + behind : s.aim[i]);
+                // Where her legs cross, the one leg puts a point into the other: those of her two hip pieces leave to the back.
+                if (s.split >= 0) foreach (var l in s.limbs) if (!l.arm && Outside(s.now[i], l, s.aim[i]) != s.now[i]) foreach (var m in s.limbs) if (!m.arm) s.now[i] = Outside(s.now[i], m, m.to + behind);
                 // Many short pieces would each give a little to the leg and add up to a coat half as long again.
                 if (fine > 1) { var piece = s.now[i] - s.now[i - 1]; if (piece.magnitude > s.down[i] * Gives) s.now[i] = s.now[i - 1] + piece.normalized * (s.down[i] * Gives); }
             }
@@ -345,7 +348,7 @@ public partial class Cloth : MonoBehaviour
     {
         for (int i = 0; i + s.rows < s.now.Length; i++)
         {
-            int row = i % s.rows, k = i + s.rows; if (row == 0) continue;
+            int row = i % s.rows, k = i + s.rows; if (row == 0 || i / s.rows == s.split) continue;
             Clear(s, i, k, i, k, behind); Clear(s, i, k, i - 1, k - 1, behind);          // the middle between two chains, then the middle of the panel above it
         }
     }
