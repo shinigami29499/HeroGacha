@@ -1,5 +1,12 @@
 # Release lead
 
+## 1.47 takeover, 31 December
+
+- **Held by:** Copilot release lead, session `0952687e-a573-4a95-ad35-6bc723218ade`, from release lead 144.
+- **Branch:** `hand4-fsocp-release-lead-147`; **folder:** `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-laughing-journey`.
+- **Status:** in progress. Ground markers are joined at `c23a536e`. Weapon-hand `63139ddf` and current `origin/main` remain to be joined; the Unity turn and release checks remain.
+- **Constraint:** do not touch the main checkout or its uncommitted files. This worktree lacks ignored `Assets\Moves` and `Assets\Generated`.
+
 ## Wrap-up, 31 December 17:00 (owner is switching accounts): start here
 
 - **1.46 is the last release.** 1.47 is **not** built and nothing of it is on `main`.
