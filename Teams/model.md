@@ -6,6 +6,11 @@
 - **Honest result:** a small gain. From the side more boot shows; from the camera of the fight her feet are still mostly under the hem, so the walk still reads weakly. Shortening further would leave the sheet; a bob or longer stride is the Motion lead's to try.
 - **Checked:** Unity batch film of walking; simulator `skirt who=healer`: walk and run ok (2.6 cm), knocked down 12 cm both ways (before: one way). **Not checked:** her casts and falls in Unity, phone frame cost.
 
+## 31 December 2026: Lielle's hair in her attacks. Branch `claude/model-lielle-hair` (from `main` after 1.39).
+
+- **Done** (`Sway.cs` only, no new body): her long strands each swung by themselves and streamed out flat like ropes. They now go more with her, are damped and held more, and all move with one breath (`calm`, for a body with a `Rapier` bone). Picture: `Design/models/lielle-hair.jpg`.
+- **Checked:** Unity batch films of both attacks. **Not checked:** walking, falls, phone frame cost. The simulator was not run.
+
 ## 31 December 2026 (latest): Lin's front hair and braid. Branch `claude/model-lin-hair` (from `main` after 1.39). Read this first for Lin.
 
 - **Owner:** "front hair, bald head + braid not moving with move".

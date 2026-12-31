@@ -25,7 +25,7 @@ public partial class Sway : MonoBehaviour
         public float bend, drag, beat;                // bend: most a piece may turn away, radians
         public bool tail;                             // a long one that hangs; the others are cut in shape and only swing
         public float[] round;                         // short ones: distance from the middle of the head in the cut, they never sink into it
-        public bool rope, fore; public Vector3 top; public bool seen; public float stir;          // stir: of the braid, 0 her head is still .. 1 she moves          // fore: cut to hang over her shoulder down her front          // a thick braid: heavy, it goes mostly with its root; top: where that was in the last picture
+        public bool rope, fore, calm; public Vector3 top; public bool seen; public float stir;          // stir: of the braid, 0 her head is still .. 1 she moves          // fore: cut to hang over her shoulder down her front          // a thick braid: heavy, it goes mostly with its root; top: where that was in the last picture
         public int depth, first;                      // how many strands it hangs from; where its pieces lie in the lists of the job
     }
 
@@ -35,6 +35,7 @@ public partial class Sway : MonoBehaviour
     Cloth robe;                                       // set when she wears a cape: the long hair stays behind it
     Cloth cloak;                                      // the same for the cloak of Cloth.cs; all other rules for her hair are the common ones
 
+    bool silk;                                         // Lielle: long loose hair of many strands, which must move as one head of hair
     bool fine;                                        // her hair has nearly twice the pieces for the same length (Lin with 390 bones)
     const float Finer = 1.75f;
 
@@ -49,7 +50,7 @@ public partial class Sway : MonoBehaviour
         var body = GetComponent<Animator>(); fighter = GetComponent<Fighter>();
         hips = body.GetBoneTransform(HumanBodyBones.Hips); head = body.GetBoneTransform(HumanBodyBones.Head);
         chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
-        foreach (var t in GetComponentsInChildren<Transform>()) if (t.name == "Hair_tail_12") fine = true;
+        foreach (var t in GetComponentsInChildren<Transform>()) { if (t.name == "Hair_tail_12") fine = true; if (t.name == "Rapier") silk = true; }
         Collect(hips);
         Gather();
         var cloth = GetComponent<Cloth>(); foreach (var t in GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Cloth_Cape_")) { robe = cloth; break; } else if (t.name.StartsWith("Cloth_Cloak_")) { cloak = cloth; break; }
@@ -71,7 +72,7 @@ public partial class Sway : MonoBehaviour
         pieces = new(all, Allocator.Persistent); locks = new(strands.Count, Allocator.Persistent); now = new(all, Allocator.Persistent); last = new(all, Allocator.Persistent); local = new(all, Allocator.Persistent); seen = new(1, Allocator.Persistent);
         for (int k = 0; k < strands.Count; k++)
         {
-            var s = strands[k]; locks[k] = new Lock { first = s.first, count = s.bone.Length, bend = s.bend, drag = s.drag, beat = s.beat, tail = s.tail ? 1 : 0 };
+            var s = strands[k]; locks[k] = new Lock { first = s.first, count = s.bone.Length, bend = s.bend, drag = s.drag, beat = s.beat, tail = s.tail ? 1 : 0, calm = s.calm ? 1 : 0 };
             for (int i = 0; i < s.bone.Length; i++) pieces[s.first + i] = new Piece { rest = s.rest[i], axis = s.axis[i], length = s.length[i], hold = s.hold[i], round = s.round[i] };
         }
     }
@@ -128,6 +129,8 @@ public partial class Sway : MonoBehaviour
         if (s.rope) { s.bend = .45f; s.drag = 16; for (int i = 0; i < n; i++) s.hold[i] = Mathf.Max(s.hold[i], 6); }
         if (s.rope) s.fore = Vector3.Dot(s.now[n - 1] - chest.position, transform.forward) > .03f;
         if (s.fore) { s.bend = .18f; for (int i = 0; i < n; i++) s.hold[i] *= 2.5f; }          // what lies on her chest keeps its place more than what hangs free behind
+        // Lielle's long strands each swung by themselves and flew out like ropes in her attacks: damped more, held more and all with one breath, they stay together.
+        if (silk && s.tail && !s.rope) { s.calm = true; s.drag = 9; s.bend = .34f; s.beat = 0; for (int i = 0; i < n; i++) s.hold[i] = Mathf.Max(s.hold[i], 5); }
         // What a strand may bend as a whole stays the same: each of more pieces gives less, and holds its place a little more.
         if (fine) { s.bend /= Finer; for (int i = 0; i < n; i++) s.hold[i] *= 1.3f; }
         strands.Add(s);
@@ -185,7 +188,7 @@ public partial class Sway : MonoBehaviour
     }
 
     struct Piece { public quaternion rest; public float3 axis; public float length, hold, round; }
-    struct Lock { public int first, count, tail, rope, fore; public float bend, drag, beat, stir; public float3 top, gone; public quaternion holder; }
+    struct Lock { public int first, count, tail, rope, fore, calm; public float bend, drag, beat, stir; public float3 top, gone; public quaternion holder; }
 
     [BurstCompile(CompileSynchronously = true)]
     struct Mane : IJob
@@ -201,7 +204,7 @@ public partial class Sway : MonoBehaviour
             for (int l = from; l < to; l++)
             {
                 var s = locks[l]; bool tail = s.tail != 0; int end = s.first + s.count;
-                float with = math.saturate(tail ? along : math.max(along, .84f));
+                float with = math.saturate(s.calm != 0 ? math.max(along, .9f) : tail ? along : math.max(along, .84f));
                 for (int j = s.first; j < end; j++)
                 {
                     // The braid goes with most of every move of her head, down as well as along, or it is left standing over it. In a turn it goes with her, as all hair does.
@@ -221,8 +224,8 @@ public partial class Sway : MonoBehaviour
                         var p = now[j];
                         // A breath of wind that runs down the strand.
                         float wind = math.sin(time * 2.1f - i * .55f + s.beat) * .9f;
-                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * (((s.fore != 0 ? 0 : .3f) + wind * .12f + rush * (s.fore != 0 ? .2f : 1f)) * still) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
-                        var next = p + Clamped(p - last[j], s.rope != 0 ? .02f : .12f) * keep + air * (h * h);
+                        var air = s.rope != 0 ? new float3(0, -14f, 0) - ahead * (((s.fore != 0 ? 0 : .3f) + wind * .12f + rush * (s.fore != 0 ? .2f : 1f)) * still) : tail ? new float3(0, -9.5f, 0) - ahead * ((1.2f + wind + rush * (s.calm != 0 ? .35f : 1)) * still) : ahead * (-.25f * rush - wind * 1.6f) + new float3(0, .12f * rush, 0);        // the cut already hangs
+                        var next = p + Clamped(p - last[j], s.rope != 0 ? .02f : s.calm != 0 ? .05f : .12f) * keep + air * (h * h);
                         // What the cut, the body and the bend limit move must not become speed, or the hair never comes to rest.
                         var free = next;
                         next = math.lerp(next, root + want * piece.length, math.saturate(1 - math.exp(-piece.hold * (1 - .95f * loose) * (1 - .5f * s.stir) * h)));
