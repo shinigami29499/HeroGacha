@@ -53,6 +53,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Lielle** (owner, 31 December; Model lead 148, `local_4170aebc-3b07-432d-b775-7fb295146053`): longer skirt back and card from `lielle-owner-2026-12-31/sheet-4` and `card-4`; she fights as a fencer, no slash moves in combat (this replaces the earlier "slash and poke").
 
+**Also waiting for the next release:** Lielle's long skirt tail, white boots, card-4 pictures and parry-riposte, `claude/pensive-elgamal-ad3a6c` (dark patches on the skirt back while running).
+
 **Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 31 December 17:15 ("continue"). The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
 
 **Next, in order:**
