@@ -18,6 +18,9 @@ public class Runner
     /// <summary>Her own stride (Character.cs): how long a double step lasts, how high the lifted foot goes and how far apart the feet come down, each against the common run. Her speed stays what it is.</summary>
     public (float every, float lift, float wide) Tread = (1, 1, 1);
 
+    /// <summary>Her walk under a long dress, each against the common walk: length of the step, how far the hips rise and fall, how high the lifted foot goes. Her speed stays: longer steps come less often.</summary>
+    public (float stride, float bob, float lift) Gown = (1, 1, 1);
+
     /// <summary>For the checks: this foot (0 left, 1 right) stands on the floor now, and where.</summary>
     public bool Stands(int foot, out Vector3 at) { at = feet[foot].spot; return feet[foot].down && Time.frameCount - frame <= 1; }
     /// <summary>She faces the other side now: the same picture, told from the other side.</summary>
@@ -59,7 +62,7 @@ public class Runner
             time = Mathf.Clamp(gait.length * Mathf.Pow(leg / gait.leg, .75f) * Mathf.Sqrt(gait.pace * gait.leg / pace) * Slower, .30f, .60f); hold = Mathf.Min(.5f, Longest * leg / (pace * time));
         }
         if (!walks_(calm)) time *= Tread.every; hold = Mathf.Min(hold, (played ? Longest : Most) * leg / (pace * time));
-        bool walks = walks_(calm); if (walks) { hold = Mathf.Lerp(.60f, .53f, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); time = Mathf.Clamp(Mathf.Lerp(WayWalk, WayFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) * leg / (hold * pace), .34f, .94f); }
+        bool walks = walks_(calm); if (walks) { hold = Mathf.Lerp(.60f, .53f, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); time = Mathf.Clamp(Mathf.Lerp(WayWalk, WayFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) * Gown.stride * leg / (hold * pace), .34f, .94f * Gown.stride); }
         way = hold * pace * time / leg; front = way * (walks ? AheadWalk : Ahead); if (played) { float a = (gait.Foot(0, true, 0).foot.x + gait.Foot(1, true, 0).foot.x) / 2, b = (gait.Foot(0, true, 1).foot.x + gait.Foot(1, true, 1).foot.x) / 2; front = way * (a / (a - b) + Earlier); }
         back = front - way; phase = (phase + dt / time) % 1;
         var p = new Pose { open = 0 }; float heelL = 0, heelR = 0; Vector3 footL = default, footR = default;
@@ -75,7 +78,7 @@ public class Runner
             }
             else
             {
-                float s = (u - hold) / (1 - hold), left = (1 - s) * (1 - s), lift = walks ? .19f : Mathf.Lerp(.35f, 1, force); f.late = false; if (f.down) { f.down = false; f.loose = f.now - new Vector3(back, 0, side); }
+                float s = (u - hold) / (1 - hold), left = (1 - s) * (1 - s), lift = walks ? .19f * Gown.lift : Mathf.Lerp(.35f, 1, force); f.late = false; if (f.down) { f.down = false; f.loose = f.now - new Vector3(back, 0, side); }
                 if (played)
                 {
                     // The recorded way through the air, moved so that it leaves and meets the floor where this step does.
@@ -100,7 +103,7 @@ public class Runner
         if (walks)
         {
             // Highest over the standing leg, lowest while both feet stand; upright, the arms hang and swing a little.
-            p.hip = new Vector2(.01f, Mathf.Lerp(HipWalk, HipFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) + .020f * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.chest = Mathf.Lerp(3, 7, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); p.pelvis = p.chest * .6f; p.turn = 8 * swing; p.twist = -10 * later + glance * (east ? .2f : -.2f);
+            p.hip = new Vector2(.01f, Mathf.Lerp(HipWalk, HipFast, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)) - .012f * (Gown.bob - 1) + .020f * Gown.bob * Mathf.Cos((mine - hold / 2) * 4 * Mathf.PI)); p.chest = Mathf.Lerp(3, 7, Mathf.InverseLerp(Pace.WalkLow, Pace.WalkFast, pace)); p.pelvis = p.chest * .6f; p.turn = 8 * swing; p.twist = -10 * later + glance * (east ? .2f : -.2f);
         }
         if (played)
         {

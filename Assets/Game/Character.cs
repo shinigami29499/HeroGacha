@@ -106,6 +106,9 @@ public partial class Hero
     protected override (float every, float lift, float wide) Strides => Fences ? (1.18f, 1.15f, .2f) : Slices ? (.80f, .45f, 1f) : Hews ? (1.14f, 1.2f, 2.6f) : Conjures ? (1.28f, .60f, .5f)
         : Armed ? Angelic ? (1, 1, 1) : Elder ? (.82f, .75f, 1) : (1.08f, .70f, 1.4f) : job == Job.Warrior ? (.84f, 1.05f, 2f) : (1, 1, 1);
 
+    /// <summary>Tansy walks under a long dress that hides her knees: longer steps, a clear rise and fall and the boots lifted higher, so that the fight camera reads a walk and no glide (owner, 31 December 2026).</summary>
+    protected override (float stride, float bob, float lift) Gown => job == Job.Healer ? (1.16f, 2.4f, 1.6f) : (1, 1, 1);
+
     /// <summary>Her run, over the common one and whatever her arms carry: posture, height, arms and how the weapon goes along, so that one can tell from the fight camera who it is. Walking, half of it.</summary>
     protected override Pose RunStyle(Pose run)
     {

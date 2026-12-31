@@ -1,5 +1,10 @@
 # Model team
 
+## 31 December 2026: Tansy's walk (asked by the coordinator). Branch `claude/model-tansy-walk` (from `main` after 1.41).
+
+- **Done:** her own walk (`Gown` in `Character.cs`, used by `Runner.cs`): steps 16 % longer and less often, hips rise and fall 2.4 times as far, the lifted boot goes 1.6 times as high. Speed, casts and hit moments are untouched; nobody else changes. Picture: `Design/models/tansy-walk.jpg`.
+- **Checked:** Unity batch films of walking, from the side and from the camera of the fight. **Not checked:** walking while casting, the motion simulator checks, phone frame cost.
+
 ## 31 December 2026: Tansy's dress when she walks. Branch `claude/model-tansy-skirt` (from `main` after 1.39).
 
 - **Done:** both hems 6 cm higher (under .400), the flare a little narrower, boots 4 cm taller so they meet the hem as on the sheet (`make_healer.py`, `healer_parts.py`). Picture: `Design/models/tansy-skirt.jpg`.
