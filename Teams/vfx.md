@@ -1,6 +1,13 @@
 # VFX team
 
-## Tansy is nature, not holy (31 December 2026): start here
+## Audit of effects and sounds (31 December 2026, improvement round): start here
+
+- **Held by:** Claude VFX lead, branch `claude/vfx-lead-improve-1231`, worktree `.claude/worktrees/vfx-improve` (on `claude/vfx-lead-2026-12-31b` and `main`).
+- **The rule:** `Design/effects.md`, with what still breaks it, worst first.
+- **Done:** all fire made by Unity (`d28a2cae`, `Drawn.png`, `Cels.shader`, `fire_atlas.py` gone; a burst's puffs are live balls); barriers in the giver's colour (`ee21009a`); Reinhart and Suyin have sounds (`081f19be`, clip `D:/AnimeArt/HeroGacha/listen/reinhart-suyin-2026-12-31.mp3`).
+- **Checked:** game and editor code compile, 44 shaders clean, `comments.py`, sim `cues`; the barrier colours seen in the browser preview. **Not seen in Unity** (also not the new puffs), not heard by anybody, no phone.
+
+## Tansy is nature, not holy (31 December 2026)
 
 - **Held by:** Claude VFX lead, branch `claude/vfx-lead-2026-12-31b`, worktree `.claude/worktrees/vfx-lead-1231b`.
 - **Effects** (`bab36ca5`): leaves, a vine of herbs, green vapour, her bottle and drops. `HolyArt.cs` (shapes), `Resources/Holy.shader` (drawing), lamp and ghost trail green. No rule, timing or text changed. Code names keep Celeste / Holy.
