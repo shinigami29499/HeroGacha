@@ -30,8 +30,8 @@ public partial class Hud
     Pic? FaceCard(Kit k, int i) { if (k.art == null) return null; string f = File(k, "faces"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); const float e = .006f; return t ? new Pic { from = t, part = new Rect((i + e) / 3, e, (1 - 2 * e) / 3, 1 - 2 * e), shape = 1 } : null; }
     /// <summary>The face of one of the two sisters of Evamor, for the half of a card.</summary>
     Pic Sister(bool eva, float shape) { string f = "Cards/evamor/" + (eva ? "eva" : "mor"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); return Fit(new Pic { from = t, part = new Rect(0, 0, 1, 1), shape = 1 }, shape); }
-    /// <summary>A small square head: the calm face card, or a piece of the drawing.</summary>
-    Pic Head(Kit k) => FaceCard(k, 1) ?? Portrait(k, 0, 1, .8f);
+    /// <summary>A small square head, cut from the sheet of the fight so that every head fills its square alike. The face cards do not: some are cut-outs with a small head and empty room around it.</summary>
+    Pic Head(Kit k) => Portrait(k, 0, 1, .8f);
     /// <summary>Her eyes, for the band that names the ultimate.</summary>
     Pic Eyes(Kit k, int place, float shape) { int whom = Whom_(k); k = Whose(k); int i = whom >= 0 ? whom : place % k.faces; return Fight(k) is { } t ? Fit(Field(t, 2 + i % 2 * 508, 306 + i / 2 * 190, 504, 186), shape) : OldFace(place, shape, .58f); }
     /// <summary>The picture of a skill in the fight: the ultimate, or the skill beside it.</summary>
