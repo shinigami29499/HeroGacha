@@ -51,6 +51,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Waiting for the next release after 1.47:** Mail window, waist-cut hero cards and cut-out story faces (`claude/awesome-kare-ba5155` `e2f48ee0`; team page not seen in Unity); Tansy's hero page and voice lines (`claude/story-tansy-hero` `202c6325`, chapters untouched).
 
+**Lielle** (owner, 31 December; Model lead 148, `local_4170aebc-3b07-432d-b775-7fb295146053`): longer skirt back and card from `lielle-owner-2026-12-31/sheet-4` and `card-4`; she fights as a fencer, no slash moves in combat (this replaces the earlier "slash and poke").
+
 **Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 31 December 17:15 ("continue"). The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
 
 **Next, in order:**
