@@ -2,6 +2,28 @@
 
 Written by the Motion lead only (rules: "Teams", "Write it down as you go" and "One task per session" in WORKING.md). The long history up to 30 December 2026: `git show 62f84f5d:Teams/motion.md`.
 
+## Left at the second wrap-up of 31 December: start here
+
+1. **`claude/weapon-hand` `63139ddf` is ready to merge** (the section below). Merging it into `origin/main` was tried without committing and gave no conflict.
+2. **`claude/hero-dash`, on top of it, is not ready.** Owner, 31 December: "Dash animation in is diff per hero intead of same for all".
+   - Written: `Assets/Game/HeroDash.cs`, an own crouch, way and stop for Lin, Reinhart, Suyin and Tansy, used in the run to a blow, the dash and the hop; a Dash button for Reinhart and Suyin in the playground. Lielle, Severine, Isveig, Nashira and the sisters already had their own.
+   - Checked: game and editor code compile. **None of the new poses has been looked at.** Lin's and Reinhart's Dash were drawn by the simulator (`Logs/dash/`, not committed) but not opened.
+   - Open: `draw` stops for Suyin ("Sequence contains no matching element", `Tools/sim/Draw.cs` line 18); Tansy has no Dash button and does not run to blows, so her poses show only when she dashes or hops in a fight.
+   - Next: look at the four in the simulator, then film all heroes side by side in Unity before `merge_ready`.
+3. Also still waiting for merge from the morning: `claude/lin-braid-2` `5fb1121f`, `claude/tansy-idle` `a437f71b`, `claude/reinhart-guard` `18910dd9`, if the release has not taken them.
+
+## The weapon stays in its hand (31 December, branch `claude/weapon-hand`)
+
+Owner: "Lielle still attack from wrong hand when swaping direction".
+
+- **Cause, Lielle:** `NightHands.Fits` knows Nashira by a hair bone, `Ribbon_lily_0_0`, and Lielle's model has it too. In the running game Lielle got Nashira's empty-handed flick in place of her thrusts, led by the front hand; facing right that is the empty one. The simulator's stand-in body has no such bone, so its checks never saw it. Now no body with a weapon becomes an empty-handed caster (`Poses.cs`).
+- **Also mended:** her rush and dash lead with the sword hand both ways; Reinhart and Suyin had only the common punches, which are mirrored, and now strike with the sword hand (`SwordHand.cs`); Mor's bow and the angel's bow stay in the left hand.
+- **Still changes hands:** the angel's spear and shield. Their poses are drawn once, and exchanging the arms runs the spear through her; it needs poses for the other side. Severine was right already; Isveig and Eva hold one weapon in each hand.
+- **Checks:** `blade` now also turns her in the middle of blows and looks for an empty hand that leads (11 lines WRONG: Parting Smile passes the enemy by design, the rest come from the dummy jumping). A film writes WRONG when Lielle's or Severine's empty hand leads in a blow. The film word "swapped Attack 1" turns the hero mid-blow.
+- **Seen in Unity:** Lielle, Attack 1 and 2, Silent Current and Parting Smile, both ways: the sword leads. Three single pictures are still flagged (Attack 1 facing right, picture 41; Parting Smile turned, 19 and 20), in the change between poses and during the dive. Reinhart, Suyin and the sisters were seen in the simulator or not at all, not in Unity.
+- **Films:** `D:/AnimeArt/HeroGacha/work/motion/hand-2026-12-31/` (`turn` before, `fixed` after).
+- **Next:** each hero's own dash (owner, 31 December).
+
 ## Captured Muay Thai and taekwondo for Lin (31 December 2026, branch `claude/motion-capture`)
 
 - **Owner:** "use this motion pack as u wished. change lin motion combat to use cherry pick from muaythai and karate". The pack has no karate; taekwondo stands for it.
