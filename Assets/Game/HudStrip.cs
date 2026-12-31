@@ -32,7 +32,7 @@ public partial class Hud
         var signs = new (Slab plate, Slab line, Text name)[n]; var own = new float[n]; float sum = 0;
         for (int i = 0; i < n; i++)
         {
-            var t = At(row, 0, (Finger - StripTab) / 2, 0, StripTab); var plate = Flat(t, Color.white).Cut(12); var under = Flat(At(t, 30, 55, 0, 5), Fire); var name = Word(At(t, 0, 0, 0, StripTab), names[i], 28, Ink, TextAnchor.MiddleCenter, true, false); signs[i] = (plate, under, name); own[i] = name.preferredWidth; sum += own[i];
+            var t = At(row, 0, (Finger - StripTab) / 2, 0, StripTab); var plate = Flat(t, Color.white).Cut(CornerS); var under = Flat(At(t, 30, 55, 0, 5), Fire); var name = Word(At(t, 0, 0, 0, StripTab), names[i], TextNote, Ink, TextAnchor.MiddleCenter, true, false); signs[i] = (plate, under, name); own[i] = name.preferredWidth; sum += own[i];
         }
         float room = Mathf.Min(120, (wide - (n - 1) * StripGap - sum) / Mathf.Max(1, n));          // round each name; a short row does not stretch over the page
         float W(int i, float air) => Mathf.Max(Finger, own[i] + air);

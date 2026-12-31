@@ -29,24 +29,24 @@ public partial class Hud
         for (int i = 0; i < told.Count; i++)
         {
             int n = i; var s = told[i]; bool on = i == skillAt; var r = At(all, 60, Top + i * Step, RowW, High); places["skill" + i] = r;
-            if (on) { Flat(At(r, 0, 5, RowW, High), new Color(.1f, .1f, .18f, .3f)).Round(26).Soft(20); Flat(At(r, 0, 0, RowW, High), Ink).Round(26); }
+            if (on) { Flat(At(r, 0, 5, RowW, High), Shade).Round(CornerL).Soft(20); Flat(At(r, 0, 0, RowW, High), Ink).Round(CornerL); }
             SkillTile(r, 22, 24, 120, k, s);
             var (rows, size) = Named(s.name, 31, RowW - 182); float y = (High - rows.Count * size * 1.14f - 30) / 2; foreach (string part in rows) { Word(At(r, 162, y, RowW - 182, size * 1.14f), part, (int)size, on ? Color.white : Ink, thick: true, dark: false); y += size * 1.14f; }
-            string kind = Kind(k, s); Word(At(r, 162, y + 4, RowW - 168, 26), kind, (int)Mathf.Min(21, 21 * (RowW - 168) / Wide(kind, 21)), on ? Pale : Lead, thick: true, dark: false);
+            string kind = Kind(k, s); Word(At(r, 162, y + 4, RowW - 168, 26), kind, Into(kind, TextNote, (RowW - 168)), on ? Pale : Lead, thick: true, dark: false);
             OnTap(Flat(At(r, 0, 0, RowW, High), Clear), () => { if (n != skillAt) ShowSkill(n); });
         }
 
         // The chosen one on the dark card its colours are made for.
         const float H = 4 * Step + High, Side = 36, Pic = 360; float W = Broad - 572, Left = Mathf.Max(684, W * .5f), Words = Left + 106; var card = At(all, 532, Top, W, H); var it = told[skillAt]; bool great = Greater(k, it);
-        Flat(At(card, 0, 8, W, H), new Color(.1f, .1f, .18f, .4f)).Cut(24).Soft(34); Flat(At(card, 0, 0, W, H), Deep).Cut(24);
+        Flat(At(card, 0, 8, W, H), A(Shade, .4f)).Cut(CornerL).Soft(34); Flat(At(card, 0, 0, W, H), Deep).Cut(CornerL);
         SkillTile(card, Side, Side, Pic, k, it); 
         const float Beside = Side + Pic + 24, Narrow = SmallW; var spots = new List<string>();
         var (name, big) = Named(it.name, 52, Narrow); float down = Side - 6; foreach (string part in name) { Word(At(card, Beside, down, Narrow, big * 1.14f), part, (int)big, great ? new Color(1, .784f, .31f) : White, thick: true, dark: false); down += big * 1.14f; }
-        string sort = Kind(k, it); Word(At(card, Beside, down + 8, Narrow, 32), sort, (int)Mathf.Min(25, 25 * Narrow / Wide(sort, 25)), great ? Glossary.Burn : Glossary.Event, thick: true, dark: false); down += 56;
+        string sort = Kind(k, it); Word(At(card, Beside, down + 8, Narrow, 32), sort, Into(sort, TextNote, Narrow), great ? Glossary.Burn : Glossary.Event, thick: true, dark: false); down += 56;
         if (great || k.Cools && it == k.Active)
         {
             string number = great ? "100" : k.rest.ToString("0.#"); var unit = Passage.Lay(great ? "[mana:mana]" : "[wait:sec]", k, 200, 25, ruler); float wide = Measure(number, 38); var c = At(card, Beside, down, 18 + wide + 10 + unit.wide + 18, 60); Flat(c, new Color(.15f, .14f, .21f)).Cut(10);
-            Word(At(c, 18, 0, wide, 60), number, 38, Color.white, thick: true, dark: false); Say(c, 18 + wide + 10, 18, unit); foreach (var x in unit.spots) spots.Add(x.id);
+            Word(At(c, 18, 0, wide, 60), number, TextRow, Color.white, thick: true, dark: false); Say(c, 18 + wide + 10, 18, unit); foreach (var x in unit.spots) spots.Add(x.id);
         }
         if (Plays(shown, it.name)) { var job = shown; string play_ = it.name; Orange(card, Beside, Side + Pic - SmallH, false, "skilltry", "Try it", () => TrySkill(job, play_), "play"); }
 
@@ -62,8 +62,8 @@ public partial class Hud
         {
             var g = Glossary.Of(id); if (g == null || !seen.Add(g.name + g.text)) continue; if (at > 0) { Flat(At(list, 0, at + 13, wordsW, 1.5f), A(White, .16f)); at += 28; }
             var p = Passage.Lay(g.text, k, wordsW - In - 14, Sized(24), ruler, flat: true); foreach (string bad in p.wrong) skillFault += $" {g.name}: {bad};";
-            Flat(At(list, 0, at + 2, 46, 46), g.color).Cut(23); var sign = Sign(At(list, 9, at + 11, 28, 28), g.sign == "star" ? "supporter" : g.sign, new Color(.085f, .08f, .12f)); if (g.sign == "star") sign.part = Star;
-            Word(At(list, In, at, wordsW - In, 36), g.name, (int)Mathf.Min(29, 29 * (wordsW - In) / Wide(g.name, 29)), g.color, thick: true, dark: false); Say(list, In, at + 40, p); at += Mathf.Max(50, 40 + p.high);
+            Flat(At(list, 0, at + 2, 46, 46), g.color).Cut(23); var sign = Sign(At(list, 7, at + 9, IconS, IconS), g.sign == "star" ? "supporter" : g.sign, new Color(.085f, .08f, .12f)); if (g.sign == "star") sign.part = Star;
+            Word(At(list, In, at, wordsW - In, 36), g.name, Into(g.name, TextNote, (wordsW - In)), g.color, thick: true, dark: false); Say(list, In, at + 40, p); at += Mathf.Max(50, 40 + p.high);
         }
         if (at > wordsH) { list.sizeDelta = new Vector2(wordsW, at); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; Thumb(push, wordsW - 5, 0, Dim); }
 

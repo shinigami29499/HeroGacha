@@ -73,9 +73,9 @@ public partial class Hud
     {
         if (!tips)
         {
-            tips = Sheet("Tips", 5); var all = Whole(tips.transform, "All"); tipFade = all.gameObject.AddComponent<CanvasGroup>(); tipFade.blocksRaycasts = false; tipFrame = At(all, 0, 0, 10, 10); Flat(tipFrame, Amber).Round(24).Line(4);
-            tipAt = At(all, 0, 0, TipWide, 100); Flat(Whole(tipAt, "Plate"), new Color(.09f, .09f, .13f, .94f)).Round(24);
-            tipText = Word(At(tipAt, 34, 20, TipWide - 62, 60), "", 30, Color.white, TextAnchor.UpperLeft, true, false, true);
+            tips = Sheet("Tips", 5); var all = Whole(tips.transform, "All"); tipFade = all.gameObject.AddComponent<CanvasGroup>(); tipFade.blocksRaycasts = false; tipFrame = At(all, 0, 0, 10, 10); Flat(tipFrame, Amber).Round(CornerL).Line(4);
+            tipAt = At(all, 0, 0, TipWide, 100); Flat(Whole(tipAt, "Plate"), new Color(.09f, .09f, .13f, .94f)).Round(CornerL);
+            tipText = Word(At(tipAt, 34, 20, TipWide - 62, 60), "", TextNote, Color.white, TextAnchor.UpperLeft, true, false, true);
         }
         tips.gameObject.SetActive(true); tipFade.alpha = 0; tipText.text = words; float high = tipText.preferredHeight; tipText.rectTransform.sizeDelta = new Vector2(TipWide - 62, high); var size = new Vector2(TipWide, high + 44); tipAt.sizeDelta = size;
         // The note stands above the place, else beside or below it, inside the glass.

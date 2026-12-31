@@ -46,10 +46,10 @@ public partial class Hud
         // One group: its card at the left, its panel at the right. Under the rows, what is left of the panel shows a picture.
         void Group()
         {
-            int me = ++group; on = At(all, left, Top, W, 0); pages_.Add(on); y = 0; var mine = on; var paper = Flat(At(on, 0, 0, W, 10), A(Color.white, .96f)).Round(30); var shadow = Flat(At(on, 0, 8, W, 10), new Color(0, 0, .03f, .4f)).Round(30).Soft(28); shadow.transform.SetAsFirstSibling();
-            var art = At(on, 20, 0, W - 40, 100); var picture = View(art, "Places/home", new Color(.82f, .80f, .86f)); picture.Round(22);
-            var r = At(all, 40, Top + me * (Finger + Between_), GroupW, Finger); places["setgroup" + me] = r; var plate = Flat(At(r, 0, 0, GroupW, Finger), A(Color.white, .10f)).Round(22); Flat(At(r, 8, 8, GroupW - 16, Finger - 16), A(Hair, .5f)).Round(16).Line(1.5f);
-            var sign = Sign(At(r, 40, (Finger - 60) / 2, 60, 60), me == 0 ? "eye" : me == 1 ? "fist" : me == 2 ? "song" : "aura", White); var name = Word(At(r, 126, 0, GroupW - 146, Finger), Said("set.group." + me), 40, White, TextAnchor.MiddleLeft, true, false); var mark = Flat(At(r, 0, 30, 10, Finger - 60), Fire).Capsule(5);
+            int me = ++group; on = At(all, left, Top, W, 0); pages_.Add(on); y = 0; var mine = on; var paper = Flat(At(on, 0, 0, W, 10), A(Color.white, .96f)).Round(CornerL); var shadow = Flat(At(on, 0, 8, W, 10), new Color(0, 0, .03f, .4f)).Round(CornerL).Soft(28); shadow.transform.SetAsFirstSibling();
+            var art = At(on, 20, 0, W - 40, 100); var picture = View(art, "Places/home", new Color(.82f, .80f, .86f)); picture.Round(CornerM);
+            var r = At(all, 40, Top + me * (Finger + Between_), GroupW, Finger); places["setgroup" + me] = r; var plate = Flat(At(r, 0, 0, GroupW, Finger), A(Color.white, .10f)).Round(CornerM); Flat(At(r, 8, 8, GroupW - 16, Finger - 16), A(Hair, .5f)).Round(CornerM).Line(1.5f);
+            var sign = Sign(At(r, 40, (Finger - IconXL) / 2, IconXL, IconXL), me == 0 ? "eye" : me == 1 ? "fist" : me == 2 ? "song" : "aura", White); var name = Word(At(r, 126, 0, GroupW - 146, Finger), Said("set.group." + me), TextRow, White, TextAnchor.MiddleLeft, true, false); var mark = Flat(At(r, 0, 30, 10, Finger - 60), Fire).Capsule(5);
             shows.Add(() =>
             {
                 bool open_ = settingsAt == me; mark.enabled = open_; plate.color = A(Color.white, open_ ? .97f : .10f); name.color = sign.color = open_ ? Ink : White; mine.gameObject.SetActive(open_); float high = 0; foreach (Transform t in mine) if (t.name == "Row") high += Row;
@@ -63,7 +63,7 @@ public partial class Hud
         RectTransform Line(string text, out Text name, out Text means, bool more = false)
         {
             var r = At(on, 0, y, W, Row); r.name = "Row"; if (y > 0) Flat(At(r, Pad, 0, W - 2 * Pad, 1.5f), A(Hair, .5f)); y += Row;
-            name = Word(At(r, Pad, more ? 40 : 0, 640, more ? 56 : Row), text, 38, Ink, TextAnchor.MiddleLeft, true, false); means = more ? Word(At(r, Pad, 98, 640, 46), "", 28, Lead, TextAnchor.MiddleLeft, dark: false) : null; return r;
+            name = Word(At(r, Pad, more ? 40 : 0, 640, more ? 56 : Row), text, TextRow, Ink, TextAnchor.MiddleLeft, true, false); means = more ? Word(At(r, Pad, 98, 640, 46), "", TextNote, Lead, TextAnchor.MiddleLeft, dark: false) : null; return r;
         }
         // One of several to choose from: they stand side by side in one groove, and the chosen one is orange.
         void Choice(string place, string text, Func<string> about, IReadOnlyList<int> all_, Func<int, string> word, Func<int> now, Action<int> act)
@@ -71,13 +71,13 @@ public partial class Hud
             var r = Line(text, out _, out var means, true); const float high = 100; float each = Mathf.Min(260, (right - Pad - 600) / all_.Count), from = right - each * all_.Count, up = (Row - high) / 2; Flat(At(r, from - 8, up - 8, each * all_.Count + 16, high + 16), Plate).Capsule(high / 2 + 8); shows.Add(() => means.text = about().Replace('\n', ' '));
             for (int i = 0; i < all_.Count; i++)
             {
-                int me = all_[i]; var c = At(r, from + i * each, (Row - Finger) / 2, each, Finger); places[place + me] = c; var fill = Flat(At(c, 0, (Finger - high) / 2, each, high), Fire).Capsule(high / 2); string says = word(me); var name = Word(At(c, 0, 0, each, Finger), says, (int)Mathf.Min(38, 38 * (each - 30) / Wide(says, 38)), Ink, TextAnchor.MiddleCenter, true, false);
+                int me = all_[i]; var c = At(r, from + i * each, (Row - Finger) / 2, each, Finger); places[place + me] = c; var fill = Flat(At(c, 0, (Finger - high) / 2, each, high), Fire).Capsule(high / 2); string says = word(me); var name = Word(At(c, 0, 0, each, Finger), says, Into(says, TextRow, (each - 30)), Ink, TextAnchor.MiddleCenter, true, false);
                 shows.Add(() => { bool it = now() == me; fill.enabled = it; name.color = it ? Color.white : Ink; }); OnTap(Flat(At(c, 0, 0, each, Finger), Clear), () => { act(me); settingsShow(); });
             }
         }
         void Switch(string text, string place, Func<bool> get, Action<bool> set)
         {
-            var r = Line(text, out _, out _); places[place] = r; const float wide = 120, high = 60; float x = right - wide, up = (Row - high) / 2; var rail = Flat(At(r, x, up, wide, high), Hair).Capsule(high / 2); var dot = Flat(At(r, x + 7, up + 7, high - 14, high - 14), Color.white).Capsule(high / 2 - 7); var word = Word(At(r, x - 130, 0, 104, Row), "", 32, Lead, TextAnchor.MiddleRight, dark: false);
+            var r = Line(text, out _, out _); places[place] = r; const float wide = 120, high = 60; float x = right - wide, up = (Row - high) / 2; var rail = Flat(At(r, x, up, wide, high), Hair).Capsule(high / 2); var dot = Flat(At(r, x + 7, up + 7, high - 14, high - 14), Color.white).Capsule(high / 2 - 7); var word = Word(At(r, x - 130, 0, 104, Row), "", TextBody, Lead, TextAnchor.MiddleRight, dark: false);
             shows.Add(() => { bool it = get(); rail.color = it ? Fire : Hair; dot.rectTransform.anchoredPosition = new Vector2(it ? right - high + 7 : x + 7, -up - 7); word.text = it ? "On" : "Off"; }); OnTap(Flat(At(r, 0, 0, W, Row), Clear), () => { set(!get()); settingsShow(); });
         }
         // How loud: a rail for the finger. Without sound it is grey and does nothing.
@@ -90,7 +90,7 @@ public partial class Hud
         // How the last fight ran on this device: for us, not for the player. A tap on the name of the frame rate shows it and hides it again.
         void Smooth()
         {
-            var r = At(on, Pad, y - Row, 600, Row); places["frames"] = r; var line = Word(At(r, 0, 138, W, 40), "", 24, Lead, TextAnchor.MiddleLeft, dark: false); line.enabled = false; string Ms(float ms) => ms.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+            var r = At(on, Pad, y - Row, 600, Row); places["frames"] = r; var line = Word(At(r, 0, 138, W, 40), "", TextNote, Lead, TextAnchor.MiddleLeft, dark: false); line.enabled = false; string Ms(float ms) => ms.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
             shows.Add(() => line.text = Said("settings.frames") + ":   " + (FrameLog.Last is { } a ? Said("settings.frames.middle", Ms(a.middle)) + "   " + Said("settings.frames.slow", Ms(a.slow)) : Said("settings.frames.none"))); OnTap(Flat(At(r, 0, 0, 600, Row), Clear), () => line.enabled = !line.enabled);
         }
         static int[] Each(int n) { var all_ = new int[n]; for (int i = 0; i < n; i++) all_[i] = i; return all_; }

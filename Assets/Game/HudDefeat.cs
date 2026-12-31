@@ -20,8 +20,8 @@ public partial class Hud
         {
             var card = HeroCard(all, page, team[i], x + i * (w + Gap), y, w);
             // The fallen are dimmed; the weakest stands out by light, a golden edge and the mark of something that waits.
-            if (i != weak) { Flat(At(card, 0, 0, w, h_), A(Night, .38f)).Round(24); continue; }
-            Flat(At(card, -6, -6, w + 12, h_ + 12), Gold).Round(30).Line(8); Waits_(card, w - 46, 16);
+            if (i != weak) { Flat(At(card, 0, 0, w, h_), A(Night, .38f)).Round(CornerL); continue; }
+            Flat(At(card, -6, -6, w + 12, h_ + 12), Gold).Round(CornerL).Line(8); Waits_(card, w - 46, 16);
         }
         if (weak < 0) return; var who = team[weak];
         Press(all, wide - EdgeR - (narrow ? 480 : MainW + 30 + 480), PageH - EdgeB - MainH + 8 - (narrow ? 124 : 0), 480, 104, page + "raise", Said("raise") + "  ·  " + Kit.Of(who).hero, Kind_.White, () => { came.Clear(); hub = "home"; if (shown != who) form = 0; shown = who; Open("raise"); });
@@ -32,13 +32,13 @@ public partial class Hud
     {
         float wide = ((RectTransform)pages).rect.width, left = EdgeL, right = wide - EdgeR, y = PageH - EdgeB - MainH;
         Flat(Whole(all, "Dark"), A(Night, .45f));
-        Word(At(all, left, EdgeT + 90, 1200, 110), Said("result.lost"), 84, Color.white, thick: true);
-        if (chapter >= 0 && chapter < Chapters.Count) Word(At(all, left, 244, 1400, 56), Chapters[chapter].title, 44, White, thick: true);
-        Word(At(all, left, 308, 1400, 48), Said("hint.lost"), 34, White);
+        Word(At(all, left, EdgeT + 90, 1200, 110), Said("result.lost"), TextHuge, Color.white, thick: true);
+        if (chapter >= 0 && chapter < Chapters.Count) Word(At(all, left, 244, 1400, 56), Chapters[chapter].title, TextHead, White, thick: true);
+        Word(At(all, left, 308, 1400, 48), Said("hint.lost"), TextBody, White);
         if (got.Count > 0)
         {
-            Word(At(all, right - 700, 150, 700, 44), Said("result.gained"), 32, Dim, TextAnchor.MiddleRight); float x = right;
-            for (int i = got.Count - 1; i >= 0; i--) { string n = "+" + Amount(got[i].amount); float said = Wide(n, 48); Word(At(all, x - said, 204, said, 64), n, 48, Color.white, TextAnchor.MiddleLeft, true); Worth(all, x - said - 72, 206, 60, got[i].what); x -= said + 116; }
+            Word(At(all, right - 700, 150, 700, 44), Said("result.gained"), TextBody, Dim, TextAnchor.MiddleRight); float x = right;
+            for (int i = got.Count - 1; i >= 0; i--) { string n = "+" + Amount(got[i].amount); float said = Wide(n, 48); Word(At(all, x - said, 204, said, 64), n, TextHead, Color.white, TextAnchor.MiddleLeft, true); Worth(all, x - said - 72, 204, IconXL, got[i].what); x -= said + 116; }
         }
         Fallen(all, "result");
         bool young = Newcomer; if (!young) Press(all, left, y + 8, 330, 104, "resulthome", Said("result.home"), Kind_.White, ToHome);

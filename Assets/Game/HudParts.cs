@@ -110,9 +110,7 @@ public partial class Hud
 
     // ---------------------------------------------------------------- the main button
 
-    /// <summary>The two sizes of the main button (owner, 29 December 2026, "no orange gradient pill": flat, no capsule, no gradient, no blurred shadow, small cut corners, a thin inner line, one strong colour and a sign): the one main button of a page, and the one inside a card, a panel or a strip. No screen has another.</summary>
-    const float MainW = 450, MainH = 120, SmallW = 290, SmallH = 84;
-    static readonly Color Amber = new(.97f, .47f, .13f);
+    /// <summary>The main button in its two sizes, MainW and SmallW in HudScale.cs (owner, 29 December 2026, "no orange gradient pill": flat, no capsule, no gradient, no blurred shadow, small cut corners, a thin inner line, one strong colour and a sign): the one main button of a page, and the one inside a card, a panel or a strip. No screen has another.</summary>
     static string SignFor(string place) => place.StartsWith("recruit") ? "cards" : place.StartsWith("raise") ? "raise" : place == "resultagain" ? "again" : place.Contains("claim") || place == "gotit" || place == "shopgift" ? "check" : "play";
     /// <summary>An orange button with its upper left corner here. What the finger hits is never lower than Finger. can: false shows it grey and it does nothing.</summary>
     RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, out Slab plate, out Text word, string sign = "", bool menu = false, bool can = true)
@@ -155,7 +153,7 @@ public partial class Hud
     /// <summary>One large framed panel under the head of a light page, so that no wide empty ground is left (owner, 29 December 2026: "ui screen is filled. our look spacious, empty. and boring"): a thin line and a mark in each corner.</summary>
     void Framed(RectTransform all)
     {
-        const float x = 24, top = Finger + 6; float w = PageW - 2 * x, h = PageH - top - 22; var p = At(all, x, top, w, h); p.name = "Frame"; Flat(p, new Color(1, 1, 1, .38f)).Round(18); Flat(At(p, 0, 0, w, h), A(Hair, .55f)).Round(18).Line(2);
+        const float x = 24, top = Finger + 6; float w = PageW - 2 * x, h = PageH - top - 22; var p = At(all, x, top, w, h); p.name = "Frame"; Flat(p, new Color(1, 1, 1, .38f)).Round(CornerM); Flat(At(p, 0, 0, w, h), A(Hair, .55f)).Round(CornerM).Line(2);
         foreach (var (cx, cy) in new[] { (14f, 14f), (w - 40, 14f), (14f, h - 40), (w - 40, h - 40) }) { Flat(At(p, cx, cy, 26, 4), A(Fire, .7f)); Flat(At(p, cx + (cx > w / 2 ? 22 : 0), cy + (cy > h / 2 ? -22 : 0), 4, 26), A(Fire, .7f)); }
     }
     /// <summary>The way back in the upper left corner, and the name of the page. dusk: it stands on the dark ground of a hero.</summary>
@@ -163,13 +161,13 @@ public partial class Hud
     /// <summary>The one Back button of the game (owner, 29 December 2026: "Back button not consitent location"): the same place, size and look on every page and everything that lies over one. on: fills the glass. The place is the button, with "area" behind it what the finger can touch.</summary>
     RectTransform BackOn(Transform on, string place, string title, Action act, bool dusk = false)
     {
-        const float w = 128, h = 80, reach = 26; var r = At(on, EdgeL, EdgeT, w, h); places[place] = r;
+        const float w = BackW, h = BackH, reach = 26; var r = At(on, EdgeL, EdgeT, w, h); places[place] = r;
         // A small dark plate with a white triangle drawn in outline (owner, 30 December 2026: "change all back button to look like this"). Closed on all three sides: no chevron.
-        Flat(At(r, 0, 5, w, h), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(16); Flat(At(r, 0, 0, w, h), new Color(.17f, .17f, .20f)).Round(16); Flat(At(r, 0, 0, w, h), A(Color.white, .22f)).Round(16).Line(1.5f);
+        Flat(At(r, 0, 5, w, h), Shade).Round(CornerM).Soft(16); Flat(At(r, 0, 0, w, h), new Color(.17f, .17f, .20f)).Round(CornerM); Flat(At(r, 0, 0, w, h), A(Color.white, .22f)).Round(CornerM).Line(1.5f);
         const float wide_ = 32, high = 38, thick = 4.5f; var tip = new Vector2(w / 2 - wide_ * .6f, h / 2); Vector2 up = tip + new Vector2(wide_, -high / 2), down = tip + new Vector2(wide_, high / 2); Stroke(tip, up); Stroke(up, down); Stroke(down, tip);
         void Stroke(Vector2 from, Vector2 to) { var way = to - from; float len = way.magnitude + thick; var line = Box(r, new Vector2(0, 1), (from.x + to.x) / 2, -(from.y + to.y) / 2, len, thick); line.localEulerAngles = new Vector3(0, 0, -Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg); Flat(line, Color.white).Round(thick / 2); }
         var tap = Flat(At(r, -reach, -Mathf.Min(EdgeT, (Finger - h) / 2), w + 2 * reach, Finger), Clear); OnTap(tap, act); places[place + "area"] = tap.rectTransform; backs[place] = r; if (title == "") return r;
-        float x = EdgeL + w + 28, wide = Mathf.Min(620, Wide(title, 40)); var ink = dusk ? White : Ink; if (dusk) Flat(At(on, x - 18, EdgeT, wide + 36, 82), A(Night, .45f)).Round(20); Word(At(on, x, EdgeT, 640, h - 8), title, 40, ink, thick: true, dark: dusk); Flat(At(on, x, EdgeT + 68, 56, 6), Fire).Capsule(3); return r;
+        float x = EdgeL + w + 28, wide = Mathf.Min(620, Wide(title, 40)); var ink = dusk ? White : Ink; if (dusk) Flat(At(on, x - 18, EdgeT, wide + 36, 82), A(Night, .45f)).Round(CornerM); Word(At(on, x, EdgeT, 640, h - 8), title, TextRow, ink, thick: true, dark: dusk); Flat(At(on, x, EdgeT + 68, 56, 6), Fire).Capsule(3); return r;
     }
     /// <summary>So far down the head of a page takes the finger; what is touched begins below it.</summary>
     const float HeadHigh_ = Finger + 2;

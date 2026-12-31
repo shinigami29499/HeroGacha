@@ -43,13 +43,13 @@ public partial class Hud
     /// <summary>A white tile with straight cut corners and its shadow. It takes the finger as a whole.</summary>
     RectTransform Tile(Transform on, float x, float y, float w, float h, string place, Color c, Action act)
     {
-        var r = At(on, x, y, w, h); places[place] = r; Flat(At(r, 0, 8, w, h), new Color(.1f, .1f, .18f, .28f)).Cut(24).Soft(26); var plate = Flat(At(r, 0, 0, w, h), c).Cut(24); OnTap(plate, act); return r;
+        var r = At(on, x, y, w, h); places[place] = r; Flat(At(r, 0, 8, w, h), Shade).Cut(CornerL).Soft(26); var plate = Flat(At(r, 0, 0, w, h), c).Cut(CornerL); OnTap(plate, act); return r;
     }
 
     /// <summary>The way to the home screen in the head of the pause menu.</summary>
     void HomeWay(Transform on, float x, float y, float size)
     {
-        if (Newcomer) return; var r = At(on, x, y, 80, size); places["pausehome"] = r; Flat(r, Color.white).Capsule(size / 2); MenuSign(At(r, 19, (size - 42) / 2, 42, 42), "home", Ink); OnTap(Flat(At(r, (80 - Finger) / 2, (size - Finger) / 2, Finger, Finger), Clear), ToHome);
+        if (Newcomer) return; var r = At(on, x, y, 80, size); places["pausehome"] = r; Flat(r, Color.white).Capsule(size / 2); MenuSign(At(r, (80 - IconM) / 2, (size - IconM) / 2, IconM, IconM), "home", Ink); OnTap(Flat(At(r, (80 - Finger) / 2, (size - Finger) / 2, Finger, Finger), Clear), ToHome);
     }
 
     // ---------------------------------------------------------------- the title
@@ -62,10 +62,10 @@ public partial class Hud
         var list = Everybody(); const float gap = 36; float w = Mathf.Min(520 / Size, (PageW - 80 - (list.Count - 1) * gap) / list.Count), h = w * 7 / 5, x = PageW / 2 - (list.Count * w + (list.Count - 1) * gap) / 2;
         foreach (var job in list)
         {
-            var k = Kit.Of(job); var card = At(all, x, 56 + (PageH - 336 - h) / 2, w, h); Flat(At(card, 0, 10, w, h), new Color(.1f, .1f, .18f, .3f)).Round(24).Soft(34); Late("title", Draw(At(card, 0, 0, w, h), null, new Rect(0, 0, 1, 1), Color.white).Round(24), k, "portrait", () => OldFace(0, w / h)); x += w + gap;
+            var k = Kit.Of(job); var card = At(all, x, 56 + (PageH - 336 - h) / 2, w, h); Flat(At(card, 0, 10, w, h), Shade).Round(CornerL).Soft(34); Late("title", Draw(At(card, 0, 0, w, h), null, new Rect(0, 0, 1, 1), Color.white).Round(CornerL), k, "portrait", () => OldFace(0, w / h)); x += w + gap;
         }
-        Word(At(all, 0, PageH - 242, PageW, 130), "Gloamfire", 112, White, TextAnchor.MiddleCenter, true); Flat(At(all, PageW / 2 - 54, PageH - 116, 80, 7), Fire); Flat(At(all, PageW / 2 + 34, PageH - 116, 20, 7), White);
-        Word(At(all, 0, PageH - 60 - EdgeB, PageW, 60), "Tap to start", 36, Dim, TextAnchor.MiddleCenter);
+        Word(At(all, 0, PageH - 242, PageW, 130), "Gloamfire", TextLogo, White, TextAnchor.MiddleCenter, true); Flat(At(all, PageW / 2 - 54, PageH - 116, 80, 7), Fire); Flat(At(all, PageW / 2 + 34, PageH - 116, 20, 7), White);
+        Word(At(all, 0, PageH - 60 - EdgeB, PageW, 60), "Tap to start", TextRow, Dim, TextAnchor.MiddleCenter);
     }
 
     // ---------------------------------------------------------------- the home screen
@@ -98,7 +98,7 @@ public partial class Hud
         const float Sign_ = (Finger - 64) / 2;
         Slab Small(RectTransform on, string sign) => MenuSign(At(on, Sign_, Sign_, 64, 64), sign, White);
         Small(Corner_("homesettings", () => Open("settings")), "gear");
-        if (HelpWay) Word(At(Corner_("homehelp", () => Open("help")), 0, 0, Finger, Finger), "?", 58, White, TextAnchor.MiddleCenter, true);
+        if (HelpWay) Word(At(Corner_("homehelp", () => Open("help")), 0, 0, Finger, Finger), "?", TextTitle, White, TextAnchor.MiddleCenter, true);
         var post = Corner_("homemail", () => Go("mail")); Small(post, "mail"); if (mail) Dot(post, Sign_ + 52, Sign_ - 12);
         var news = Corner_("homenews", () => Open("news")); Small(news, "news"); newsDot = Dot(news, Sign_ + 52, Sign_ - 12); newsDot.enabled = Notes.New != null;
         Small(Corner_("homestory", () => Open("legend")), "flag");
@@ -106,15 +106,15 @@ public partial class Hud
         foreach (var what in Drawing ? new[] { Reward.Of.Tickets, Reward.Of.Gems, Reward.Of.Coins } : new[] { Reward.Of.Books, Reward.Of.Coins })
         {
             if (Idle(what)) continue;
-            string n = Amount(Owned(what)); float w = Wide(n, 36) + 60; edge += w + 30; var has = Box(all, Vector2.one, -right - edge + w, -EdgeT - (Finger - 68) / 2, w, 68, Vector2.one); Worth(has, 0, 12, 44, what); Word(At(has, 56, 0, w, 68), n, 36, White, TextAnchor.MiddleLeft, true);
+            string n = Amount(Owned(what)); float w = Wide(n, 36) + 60; edge += w + 30; var has = Box(all, Vector2.one, -right - edge + w, -EdgeT - (Finger - 68) / 2, w, 68, Vector2.one); Worth(has, 0, 12, 44, what); Word(At(has, 56, 0, w, 68), n, TextRow, White, TextAnchor.MiddleLeft, true);
         }
 
         // Upper left: who the player chose, face and name. A tap changes it.
         var k = Kit.Of(job); const float Face = 150; float named = Mathf.Max(Wide(k.hero, 46), 200);
         var me = At(all, left, EdgeT, Face + 30 + named, Finger); places["homeswap"] = me; Flat(At(me, 0, 4, Face + 8, Face + 8), Gold).Capsule(Face / 2 + 4); Draw(At(me, 4, 8, Face, Face), Head(k), Color.white).Capsule(Face / 2);
-        Word(At(me, Face + 26, 22, named + 10, 60), k.hero, 46, White, TextAnchor.MiddleLeft, true); Word(At(me, Face + 26, 86, named + 10, 44), Said("level", Progress.Level(job)), 34, Gold, TextAnchor.MiddleLeft, true);
+        Word(At(me, Face + 26, 22, named + 10, 60), k.hero, TextHead, White, TextAnchor.MiddleLeft, true); Word(At(me, Face + 26, 86, named + 10, 44), Said("level", Progress.Level(job)), TextBody, Gold, TextAnchor.MiddleLeft, true);
         OnTap(Flat(At(me, 0, 0, Face + 30 + named, Finger), Clear), Picker);
-        if (Progress.Problem is { } problem) Word(Box(all, new Vector2(0, 1), left, -EdgeT - Finger - 8, 1200, 44, new Vector2(0, 1)), Said("problem." + problem), 26, Ember, TextAnchor.MiddleLeft, true);
+        if (Progress.Problem is { } problem) Word(Box(all, new Vector2(0, 1), left, -EdgeT - Finger - 8, 1200, 44, new Vector2(0, 1)), Said("problem." + problem), TextNote, Ember, TextAnchor.MiddleLeft, true);
 
         // The ways at the right edge. The first, Story, is the chosen one: larger, in a warm light and a gold ring.
         float top = EdgeT + Finger + 8; int count = Drawing ? 6 : 5; float step = (PageH - EdgeB - top) / count; const float Across = 190, Column = 700;
@@ -142,8 +142,8 @@ public partial class Hud
         var chapter = Chapters.Count > next ? Chapters[next] : null;
         var banner = Box(all, Vector2.zero, left, EdgeB, BannerW, BannerH, Vector2.zero); places["homebanner"] = banner; Draw(At(banner, 0, 0, BannerW, BannerH), Menu_("banner-hero"), new Rect(0, 0, 1, 1), Color.white);
         string head = chapter != null ? $"Chapter {Numbered(next)}" : "Story"; float half = BannerW * .46f;
-        Word(At(banner, BannerW - half - 24, BannerH / 2 - 76, half, 70), head, (int)Mathf.Min(54, 54 * half / Wide(head, 54)), Gold, TextAnchor.MiddleCenter, true);
-        if (chapter != null) Word(At(banner, BannerW - half - 24, BannerH / 2 + 4, half, 90), chapter.title, 34, White, TextAnchor.MiddleCenter, false, true, true);
+        Word(At(banner, BannerW - half - 24, BannerH / 2 - 76, half, 70), head, Into(head, TextTitle, half), Gold, TextAnchor.MiddleCenter, true);
+        if (chapter != null) Word(At(banner, BannerW - half - 24, BannerH / 2 + 4, half, 90), chapter.title, TextBody, White, TextAnchor.MiddleCenter, false, true, true);
         OnTap(Flat(At(banner, 0, 0, BannerW, BannerH), Clear), () => Open("chapters"));
 
         // Beside it: the menu away, to see the view alone.

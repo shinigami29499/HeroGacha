@@ -28,7 +28,7 @@ public partial class Hud
         if (!says)
         {
             says = Box(fight, Vector2.zero, 64, CallLow + 10, 600, 64, Vector2.zero); saysFade = says.gameObject.AddComponent<CanvasGroup>(); saysPlate = Flat(At(says, 0, 0, 600, 64), A(Night, .82f)).Cut(8); Flat(At(says, 0, 0, 6, 64), Gold);
-            saysWho = Word(At(says, 26, 0, 200, 64), "", 25, Gold, thick: true); saysLine = Word(At(says, 26, 0, 600, 64), "", 30, White);
+            saysWho = Word(At(says, 26, 0, 200, 64), "", TextNote, Gold, thick: true); saysLine = Word(At(says, 26, 0, 600, 64), "", TextNote, White);
         }
         int cut = line.IndexOf(Parted); var (first, second) = h.Kit.hero == "Evamor" ? ("Eva", "Mor") : (h.Kit.hero, h.Kit.hero); saysNext = cut < 0 ? null : (second, line[(cut + Parted.Length)..]); Say_(cut < 0 ? h.Kit.hero : first, cut < 0 ? line : line[..cut]);
     }

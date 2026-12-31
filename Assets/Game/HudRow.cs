@@ -117,13 +117,13 @@ public partial class Hud
                 var one_ = k == 0 ? home : home.Twin; var tone = k == 0 ? new Color(.11f, .10f, .13f) : new Color(.93f, .93f, .97f); if (!one_) continue;
                 b.looks.Add(new Look_ { who = one_, face = Draw(At(face, Stripe, k * high / 2, fw - Stripe, high / 2), Sister(k == 0, (fw - Stripe) / (high / 2)), Color.white), strip = Flat(At(face, 0, k * high / 2, Stripe, high / 2), tone), own = tone });
             }
-            b.line = Flat(At(face, -3, -3, fw + 6, high + 6), White).Round(4); b.line.line = 3; b.fallen = Word(At(face, Stripe, 67, fw - Stripe, 38), "DOWN", 28, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
+            b.line = Flat(At(face, -3, -3, fw + 6, high + 6), White).Round(4); b.line.line = 3; b.fallen = Word(At(face, Stripe, 67, fw - Stripe, 38), "DOWN", TextNote, White, TextAnchor.MiddleCenter, true); b.fallen.enabled = false; OnTap(Flat(At(face, 0, 0, fw, high), Clear), () => Hero.One = h.Alive ? h : Hero.One);
             if (h.Joined) { float half = (rest - 6) / 2; Bar_(home, right, half); Bar_(home.Twin, right + half + 6, half); } else Bar_(h, right, rest);          // while both stand each has her own health and her own mana: Eva's at the left, Mor's at the right, each above her ultimate
             void Bar_(Hero who, float x, float wide)
             {
                 Flat(At(b.at, x, 30, wide, 13), A(Night, .92f)); var p = new Part_ { from = right, who = who, late = Flat(At(b.at, x, 30, wide, 13), new Color(1, .42f, .36f)), life = Shaded(Flat(At(b.at, x, 30, wide, 13), White), Healthy), toll = Segments(b.at, x, 30, wide, 13), sheen = Sheened(b.at, x, 30, wide, 13) }; b.parts.Add(p); bool whole = wide == rest;
                 Flat(At(b.at, x, 45, wide, 6), A(Night, .92f)); p.mana = Shaded(Flat(At(b.at, x, 45, wide, 6), White), Manaful); if (home.half != Hero.Half.None) p.bond = Bond.Lay(b.at, x, 30, wide, 13);
-                p.health = Number(At(b.at, x, whole ? 1 : 4, 90, whole ? 24 : 21), "", White); p.magic = Number(At(b.at, x + wide - 80, whole ? 3 : 6, 80, whole ? 22 : 18), "", Sky, 1); if (whole) p.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(who.maxHealth), 18, Dim);
+                p.health = Number(At(b.at, x, whole ? 1 : 4, 90, whole ? 24 : 21), "", White); p.magic = Number(At(b.at, x + wide - 80, whole ? 3 : 6, 80, whole ? 22 : 18), "", Sky, 1); if (whole) p.most = Word(At(b.at, right + 54, 4, 70, 22), "/" + Mathf.RoundToInt(who.maxHealth), TextNote, Dim);
             }
             // Under the mana, in the free gap above the skills. The finger may miss it a little: the whole field of bars counts while it stands.
             b.ward = Warded(b.at, right, 55, rest, 7); var field = At(b.at, right - 4, 24, rest + 8, 41); places["barrier" + i] = field; b.grip = Flat(field, Clear); OnHold(b.grip, null, p => { if (p is { } at) Tell(Spot_(field), at, Walled.name, Cell("dome"), Plated, Walled.text, h.Kit, "", () => Mathf.CeilToInt(h.Barrier) + " / " + Mathf.RoundToInt(h.BarrierFull)); else Hush(); }); b.grip.raycastTarget = false;
@@ -134,7 +134,7 @@ public partial class Hud
             else { b.skill = Square_(b, own, right, home.Kit.Ultimate, "skill", home, 0); b.great = Square_(b, own, next, (home.Twin ? home.Twin : home).Kit.Ultimate, "great", home.Twin ? home.Twin : home, 0); }
             if (home.half != Hero.Half.None)          // the angel's role now and the seconds until she changes it, along the lower edge of her face
             {
-                var r = At(face, Stripe, high / 2 - 34, fw - Stripe, 34); b.role = r.gameObject.AddComponent<CanvasGroup>(); b.role.blocksRaycasts = false; b.role.alpha = 0; Flat(At(r, 0, 0, fw - Stripe, 34), A(Night, .82f)); b.roleSign = Sign(At(r, 12, 4, 26, 26), "knight", White); b.roleLeft = Number(At(r, 46, 6, 44, 22), "", White);
+                var r = At(face, Stripe, high / 2 - 34, fw - Stripe, 34); b.role = r.gameObject.AddComponent<CanvasGroup>(); b.role.blocksRaycasts = false; b.role.alpha = 0; Flat(At(r, 0, 0, fw - Stripe, 34), A(Night, .82f)); b.roleSign = Sign(At(r, 12, 4, IconXS, IconXS), "knight", White); b.roleLeft = Number(At(r, 46, 6, 44, 22), "", White);
             }
             return b;
         }
@@ -226,10 +226,10 @@ public partial class Hud
     Pane NewPane(Transform on)
     {
         const float w = Pane.Wide, side = Pane.Side; var p = At(on, 0, 0, w, 200); var n = new Pane { at = p, hud = this, fade = p.gameObject.AddComponent<CanvasGroup>() }; n.fade.blocksRaycasts = false; n.fade.alpha = 0;
-        Slab Fill_(Color c, float drop = 0) { var f = Whole(p, "Plate"); f.offsetMin = f.offsetMax = new Vector2(0, -drop); return Flat(f, c).Round(14); }
+        Slab Fill_(Color c, float drop = 0) { var f = Whole(p, "Plate"); f.offsetMin = f.offsetMax = new Vector2(0, -drop); return Flat(f, c).Round(CornerS); }
         // Frosted glass (owner, 27 December 2026): the soft picture of what lies behind, a smoke tint, a little light from above, a thin bright rim and the colour of the word along the upper edge.
-        Fill_(new Color(0, 0, .03f, .75f), 6).Soft(34); n.behind = Draw(Whole(p, "Behind"), null, new Rect(0, 0, 1, 1), Color.white).Round(14); n.behind.enabled = false; Fill_(new Color(.07f, .078f, .13f, on == fight ? .7f : .92f));
-        var sheen = At(p, 0, 0, w, 90); sheen.anchorMax = new Vector2(1, 1); sheen.sizeDelta = new Vector2(0, 90); Flat(sheen, A(Color.white, .12f)).Foot(A(Color.white, 0)).Round(14); Fill_(A(Color.white, .45f)).Line(2); n.line = Flat(At(p, 14, 0, w * .4f, 3), White); n.disc = Flat(At(p, side - 3, 17, 54, 54), White).Cut(27); n.sign = Sign(At(p, side + 10, 30, 28, 28), "", new Color(.085f, .08f, .13f)); n.name = Word(At(p, side + 62, 20, w - side * 2 - 62, 48), "", 29, White, thick: true, dark: false); n.clock = Word(At(p, w - side - 120, 20, 120, 48), "", 24, Dim, TextAnchor.MiddleRight, dark: false);
+        Fill_(new Color(0, 0, .03f, .75f), 6).Soft(34); n.behind = Draw(Whole(p, "Behind"), null, new Rect(0, 0, 1, 1), Color.white).Round(CornerS); n.behind.enabled = false; Fill_(new Color(.07f, .078f, .13f, on == fight ? .7f : .92f));
+        var sheen = At(p, 0, 0, w, 90); sheen.anchorMax = new Vector2(1, 1); sheen.sizeDelta = new Vector2(0, 90); Flat(sheen, A(Color.white, .12f)).Foot(A(Color.white, 0)).Round(CornerS); Fill_(A(Color.white, .45f)).Line(2); n.line = Flat(At(p, 14, 0, w * .4f, 3), White); n.disc = Flat(At(p, side - 3, 17, 54, 54), White).Cut(27); n.sign = Sign(At(p, side + 10, 30, IconS, IconS), "", new Color(.085f, .08f, .13f)); n.name = Word(At(p, side + 62, 20, w - side * 2 - 62, 48), "", TextNote, White, thick: true, dark: false); n.clock = Word(At(p, w - side - 120, 20, 120, 48), "", TextNote, Dim, TextAnchor.MiddleRight, dark: false);
         n.usual = At(p, side, 82, w - 2 * side, 10).gameObject.AddComponent<Prose>(); n.thick = At(p, side, 82, w - 2 * side, 10).gameObject.AddComponent<Prose>(); n.usual.raycastTarget = n.thick.raycastTarget = false; p.gameObject.SetActive(false); return n;
     }
 

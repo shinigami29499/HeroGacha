@@ -34,7 +34,7 @@ public partial class Hud
         for (int i = 0; i < 2; i++)
         {
             bool story = i == 1, on = inStory == story; var r = At(all, x + i * (w + 10), y, w, Finger); places["herotab" + i] = r; places["herotabarea" + i] = r;
-            string word = story ? "Story" : "Skills"; Word(At(r, 0, 34, w, 70), word, 44, on ? White : Dim, TextAnchor.MiddleLeft, true); if (on) Flat(At(r, 0, 112, Wide(word, 44), 7), Fire).Capsule(3.5f);
+            string word = story ? "Story" : "Skills"; Word(At(r, 0, 34, w, 70), word, TextHead, on ? White : Dim, TextAnchor.MiddleLeft, true); if (on) Flat(At(r, 0, 112, Wide(word, 44), 7), Fire).Capsule(3.5f);
             OnTap(Flat(At(r, 0, 0, w, Finger), Clear), () => { if (inStory == story) return; inStory = story; Open("hero"); });
         }
     }
@@ -59,7 +59,7 @@ public partial class Hud
             for (int i = from; i < told.Count; i++) { var (t, head) = told[i]; t.fontSize = head ? size - 4 : size; float tall = t.preferredHeight; var on = t.rectTransform; on.anchoredPosition = new Vector2(pad, -at); on.sizeDelta = new Vector2(inner, tall); at += tall + (head ? 8 : size); }
             return at;
         }
-        void Line(string text, Color color, bool head) { var t = Word(At(r, pad, 0, inner, 40), text, 38, color, TextAnchor.UpperLeft, head, false, true); t.lineSpacing = 1.1f; told.Add((t, head)); }
+        void Line(string text, Color color, bool head) { var t = Word(At(r, pad, 0, inner, 40), text, TextRow, color, TextAnchor.UpperLeft, head, false, true); t.lineSpacing = 1.1f; told.Add((t, head)); }
     }
 
     // ---------------------------------------------------------------- the story of the world
@@ -90,7 +90,7 @@ public partial class Hud
         var all = Hall("Legend", out legend); Header(all, "legendback", Said("world"), () => Open(hub)); all = Middle(all);
         const float top = 218, high = 868; float wide = Broad - 80; tales.Clear(); tales.AddRange(Told()); taleCount = tales.Count;
         taleOpen = Mathf.Max(0, tales.FindIndex(t => t.title == PlayerPrefs.GetString("legend page", "")));
-        var r = At(all, 40, top, wide, high); Flat(At(r, 0, 6, wide, high), new Color(.1f, .1f, .18f, .3f)).Round(16).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(16); Flat(At(r, wide / 2 - 1, 48, 2, high - 96), A(Hair, .5f));
+        var r = At(all, 40, top, wide, high); Flat(At(r, 0, 6, wide, high), Shade).Round(CornerM).Soft(32); Flat(At(r, 0, 0, wide, high), Color.white).Round(CornerM); Flat(At(r, wide / 2 - 1, 48, 2, high - 96), A(Hair, .5f));
         foreach (var tale in tales) Spread(r, tale, wide, high);
         System.Action<int> tabs = null;
         tabs = Strip(all, 40, top - 24 - StripTab, wide, tales.ConvertAll(t => t.title), "legendtab", i => { if (taleOpen == i) return; taleOpen = i; legendShow(); });
@@ -101,9 +101,9 @@ public partial class Hud
     void Spread(RectTransform book, Tale tale, float wide, float high)
     {
         const float pad = 80, gap = 120, top = 48; float column = (wide - 2 * pad - gap) / 2, room = high - 2 * top, head = 74; var view = tale.page = At(book, 0, 0, wide, high); var r = At(view, 0, 0, wide, high); var told = new List<Text>();
-        Word(At(r, pad, top, column, 56), tale.title, 44, new Color(.76f, .34f, .10f), TextAnchor.UpperLeft, true, false);
-        if (tale.line != "") { var t = Word(At(r, pad, top + 66, column, 40), tale.line, 30, Lead, TextAnchor.UpperLeft, false, false, true); float own = t.preferredHeight; t.rectTransform.sizeDelta = new Vector2(column, own); head = 66 + own + 26; }
-        foreach (var line in tale.parts) { var t = Word(At(r, pad, 0, column, 40), line, 30, Ink, TextAnchor.UpperLeft, false, false, true); t.lineSpacing = 1.1f; told.Add(t); }
+        Word(At(r, pad, top, column, 56), tale.title, TextHead, new Color(.76f, .34f, .10f), TextAnchor.UpperLeft, true, false);
+        if (tale.line != "") { var t = Word(At(r, pad, top + 66, column, 40), tale.line, TextNote, Lead, TextAnchor.UpperLeft, false, false, true); float own = t.preferredHeight; t.rectTransform.sizeDelta = new Vector2(column, own); head = 66 + own + 26; }
+        foreach (var line in tale.parts) { var t = Word(At(r, pad, 0, column, 40), line, TextNote, Ink, TextAnchor.UpperLeft, false, false, true); t.lineSpacing = 1.1f; told.Add(t); }
         // Every part has the same letters, a little smaller only where it would not fit; the paragraphs stay in their order, the columns as even as that allows.
         var tall = new float[told.Count]; int cut = 0; float longest = 0;
         for (int size = 30; ; size -= 1)

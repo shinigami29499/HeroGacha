@@ -60,14 +60,14 @@ public partial class Hud
     {
         if (screens.TryGetValue(name, out var old)) { screens.Remove(name); Forget(name, ref old); }
         var all = Hall(name, out var root); screens[name] = root; Header(all, name + "back", title, back);
-        var way = At(all, PageW - 168, EdgeT, 128, 72); Flat(At(way, 0, 6, 128, 72), new Color(.1f, .1f, .18f, .25f)).Capsule(36).Soft(18); Flat(At(way, 0, 0, 128, 72), Color.white).Capsule(36); MenuSign(At(way, 42, 14, 44, 44), "home", Ink);
-        float reach = Finger / Fitting; var finger = places[name + "home"] = At(way, (128 - reach) / 2, -EdgeT, reach, reach); OnTap(Flat(finger, Clear), ToHome);          // the whole board is smaller on narrow glass, the finger is not
+        var way = At(all, PageW - 40 - PillW, EdgeT, PillW, PillH); Flat(At(way, 0, 6, PillW, PillH), A(Shade, .25f)).Capsule(36).Soft(18); Flat(At(way, 0, 0, PillW, PillH), Color.white).Capsule(36); MenuSign(At(way, (PillW - IconM) / 2, (PillH - IconM) / 2, IconM, IconM), "home", Ink);
+        float reach = Finger / Fitting; var finger = places[name + "home"] = At(way, (PillW - reach) / 2, -EdgeT, reach, reach); OnTap(Flat(finger, Clear), ToHome);          // the whole board is smaller on narrow glass, the finger is not
         money = Array.FindAll(money, m => !Idle(m));
-        float x = PageW - 168 - 24 - money.Length * 232;
+        float x = PageW - 40 - PillW - Gap3 - money.Length * (WalletW + 20);
         foreach (var what in money)
         {
-            var r = At(all, x, EdgeT, 212, 72); x += 232; Flat(At(r, 0, 5, 212, 72), new Color(.1f, .1f, .18f, .2f)).Capsule(36).Soft(14); Flat(At(r, 0, 0, 212, 72), Color.white).Capsule(36); Worth(r, 24, 16, 40, what);
-            string n = Amount(Owned(what)); Owning(Word(At(r, 72, 0, 116, 72), n, (int)Mathf.Min(34, 34 * 116 / Wide(n, 34)), Ink, TextAnchor.MiddleRight, true, false), what);
+            var r = At(all, x, EdgeT, WalletW, PillH); x += WalletW + 20; Flat(At(r, 0, 5, WalletW, PillH), A(Shade, .2f)).Capsule(36).Soft(14); Flat(At(r, 0, 0, WalletW, PillH), Color.white).Capsule(36); Worth(r, 24, (PillH - IconM) / 2, IconM, what);
+            string n = Amount(Owned(what)); Owning(Word(At(r, 76, 0, WalletW - 96, PillH), n, Into(n, TextBody, WalletW - 96), Ink, TextAnchor.MiddleRight, true, false), what);
         }
         return Middle(all, 46);
     }
@@ -77,10 +77,10 @@ public partial class Hud
 
     enum Kind_ { White, Ink }
     /// <summary>A white or a dark button with straight cut corners, in any size; the orange one is Orange. The whole of it takes the finger, never lower than Finger. can: false shows it grey and it does nothing.</summary>
-    RectTransform Press(Transform on, float x, float y, float w, float h, string place, string text, Kind_ kind, Action act, bool can = true, float size = 40)
+    RectTransform Press(Transform on, float x, float y, float w, float h, string place, string text, Kind_ kind, Action act, bool can = true, float size = TextRow)
     {
         float more = Mathf.Max(0, Finger - h) / 2; var r = At(on, x, y - more, w, h + 2 * more); places[place] = r; var fill = !can ? Plate : kind == Kind_.Ink ? Ink : Color.white; if (can) { OnTap(Flat(r, Clear), act); r.GetComponent<Tap>().firm = true; }
-        Flat(At(r, 0, more, w, h), fill).Cut(14); if (can) Flat(At(r, 6, more + 6, w - 12, h - 12), A(kind == Kind_.White ? Hair : Color.white, .5f)).Cut(10).Line(1.5f);
+        Flat(At(r, 0, more, w, h), fill).Cut(CornerS); if (can) Flat(At(r, 6, more + 6, w - 12, h - 12), A(kind == Kind_.White ? Hair : Color.white, .5f)).Cut(10).Line(1.5f);
         if (text != "") Word(At(r, 0, more, w, h), text, (int)Mathf.Min(size, size * (w - 30) / Wide(text, size)), !can ? Lead : kind == Kind_.White ? Ink : Color.white, TextAnchor.MiddleCenter, true, false);
         return r;
     }
@@ -88,7 +88,7 @@ public partial class Hud
     /// <summary>A white board with cut corners and its shadow.</summary>
     RectTransform Sheet_(Transform on, float x, float y, float w, float h, Color fill)
     {
-        var r = At(on, x, y, w, h); Flat(At(r, 0, 8, w, h), new Color(.1f, .1f, .18f, .22f)).Cut(28).Soft(28); Flat(At(r, 0, 0, w, h), fill).Cut(28); return r;
+        var r = At(on, x, y, w, h); Flat(At(r, 0, 8, w, h), A(Shade, .22f)).Cut(CornerL).Soft(28); Flat(At(r, 0, 0, w, h), fill).Cut(CornerL); return r;
     }
 
     /// <summary>Something waits here: a small orange square set on its point.</summary>
@@ -97,13 +97,13 @@ public partial class Hud
     /// <summary>The card of a hero, w wide, as tall as its drawing, with the name and the level on a dark foot.</summary>
     RectTransform HeroCard(Transform on, string page, Job job, float x, float y, float w, bool level = true)
     {
-        var k = Kit.Of(job); float h = Mathf.Round(w * 7 / 5); var r = At(on, x, y, w, h); Flat(At(r, 0, 10, w, h), new Color(.08f, .04f, .08f, .36f)).Round(24).Soft(32);
-        Flat(At(r, 0, 0, w, h), Theirs(k)).Round(24); Late(page, Draw(At(r, 0, 0, w, h), null, new Rect(0, 0, 1, 1), Color.white).Round(24), k, "portrait", () => OldFace(0, w / h));
-        float foot = w * .42f; Flat(At(r, 0, h - foot, w, foot), A(Night, 0)).Foot(A(Night, .9f)).Round(24).free = true;
+        var k = Kit.Of(job); float h = Mathf.Round(w * 7 / 5); var r = At(on, x, y, w, h); Flat(At(r, 0, 10, w, h), new Color(.08f, .04f, .08f, .36f)).Round(CornerL).Soft(32);
+        Flat(At(r, 0, 0, w, h), Theirs(k)).Round(CornerL); Late(page, Draw(At(r, 0, 0, w, h), null, new Rect(0, 0, 1, 1), Color.white).Round(CornerL), k, "portrait", () => OldFace(0, w / h));
+        float foot = w * .42f; Flat(At(r, 0, h - foot, w, foot), A(Night, 0)).Foot(A(Night, .9f)).Round(CornerL).free = true;
         float big = Mathf.Min(64, w * .13f), small = Mathf.Max(24, w * .06f);
         Word(At(r, 24, h - small - 24 - big, w - 40, big + 8), k.hero, (int)big, Color.white, thick: true);
         string under = k.Name; if (level && Progress.Owns(job)) { string lv = Said("level", Progress.Level(job)); under = lv + "  ·  " + k.Name; if (Wide(under, Sized(small)) > w - 40) under = lv; }          // on a narrow card the class does not fit beside the level (its sign or art says it)
         Word(At(r, 26, h - small - 20, w - 40, small + 6), under, (int)small, Pale);
-        Flat(At(r, 0, 0, w, h), A(Color.white, .85f)).Round(24).Line(4); return r;
+        Flat(At(r, 0, 0, w, h), A(Color.white, .85f)).Round(CornerL).Line(4); return r;
     }
 }
