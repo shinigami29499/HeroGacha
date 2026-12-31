@@ -7,6 +7,7 @@
 - **Out of it:** Reinhart's new model (the owner's grip and outfit fix is pending): `Assets/Reinhart/` and `RapierHand.cs` stayed as before. Model lead did not answer in time, so the release lead chose the set.
 - **Checked:** compile, old saves, one demo fight in batch Unity, update download.
 - **Not checked:** phone, Windows self-update, Lin's version `j` close up, old Reinhart with the new `Cloth.cs`, the new help lines' card fit (`WordCheck`, `BookCheck`), seven heroes in a built game.
+- **Trap for the next join:** `b02630a6` is merged into `main` with Reinhart's files put back. A later merge of the Model branch will not bring back those it has not changed again (textures, `RapierHand.cs` blade 1.227). When Reinhart is READY, take them by hand: `git checkout <model commit> -- Assets/Reinhart Assets/Game/RapierHand.cs`.
 - **Open:** `screens.txt` `team.full` says a column holds 3 at most; a fourth can join by itself (Interface). The main folder was not pulled: its uncommitted `Lielle/Hero.fbx.meta`, `Packages/manifest.json`, `packages-lock.json` and `ProjectSettings.asset` overlap.
 - **How it ran:** `D:/AnimeArt/HeroGacha/work/release-151/turn.sh` (demo fight in `E:/Project/HeroGacha-Build`) and `ship.py`, from `.claude/worktrees/priceless-dewdney-f5f41d` (branch `claude/release-151-9788ce`). For 25 GB free on E: the `Library` of the idle worktrees `motion-lin-cloth` and `vfx-lead-1231b` was removed.
 
