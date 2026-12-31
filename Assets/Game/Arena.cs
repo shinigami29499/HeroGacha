@@ -120,10 +120,7 @@ public class Arena : MonoBehaviour
 
     // How every hero was when the round began, and the round that is to begin again.
     static readonly float[] life = new float[10], power = new float[10]; static int again;
-    /// <summary>The same round once more, with the places the player has chosen. Health, mana and the fallen are as they were when it began, so nobody is healed by it.</summary>
-    public static void Redo() { again = Round; Restart(); }
-
-    /// <summary>Back from the playground: this round begins again as Redo does it; 0: a new game.</summary>
+    /// <summary>Back from the playground: this round begins again. Health, mana and the fallen are as they were when it began, so nobody is healed by it; 0: a new game.</summary>
     public static void Return(int round) { again = round; Restart(); }
 
 

@@ -194,6 +194,8 @@ public partial class Hero
     int arrows; float slip;          // arrows: shots since the last one that marked; slip: seconds until she can dash away again
     /// <summary>Seconds until Slip Away is ready.</summary>
     public float SlipWait => half == Half.Mor && Form == Form.Sister ? Mathf.Max(0, slip) : 0;
+    /// <summary>How many seconds that takes; 0: she has no such dash.</summary>
+    public float SlipRests => half == Half.Mor && Form == Form.Sister ? SlipRest : 0;
     /// <summary>Somebody who fights by hand is on her.</summary>
     bool Cornered_() { if (Close) return true; foreach (var f in All) if (f is Foe { Alive: true, Far: false, Stunned: false } r && r.Against == this && Flat(r.transform.position - transform.position).magnitude < Pressed_) return true; return false; }
     void Slip_()

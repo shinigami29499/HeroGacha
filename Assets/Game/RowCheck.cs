@@ -46,19 +46,20 @@ public static class RowCheck
             float far = blow == 0 || blow == own ? 99 : (Areas.Where(blow).at - shown.at).magnitude; log.WriteLine($"row, ultimate sent by hand: used {Say(hit && Hero.Calls == had + 1 && Hero.Caller == who)}, {far:0.0} m from the place that was shown {Say(shown.there && far < 1.2f)}");
         }
         else log.WriteLine("row, ultimate sent by hand: not judged, nobody in the team can choose a place");
-        // Evamor: both squares are ultimates, each explains its own and a short touch calls exactly that one; first of both sisters, then of each true form.
+        // The two sisters: each has a block of her own, side by side. As sisters each has one ultimate, a true form has a skill and an ultimate, whoever is down has nothing to call. Every one explains itself, and a short touch calls exactly that one.
         // The saved team of the checks has no Evamor: for her part a mixed team with her in it, the normal team again after it.
         var mix = Arena.Mix; bool brought = !Hero.Team.Exists(h => h.half == Hero.Half.Eva);
         if (brought) { Arena.Mix = new[] { Job.Supporter, Job.Warrior, Job.Warrior, Job.Warrior, Job.Healer }; Arena.Mixed = true; Arena.Restart(); for (int f = 0; f < 6; f++) yield return null; for (float s = 0; s < 10 && !Arena.Fighting; s += Time.unscaledDeltaTime) yield return null; yield return Wait(1); }
         if (Hero.Team.Find(h => h.half == Hero.Half.Eva) is { Twin: not null } eva)
         {
-            int n = Hud.RowOf_(eva); var mor = eva.Twin;
+            var mor = eva.Twin; log.WriteLine($"row, the sisters: blocks {Hud.RowOf_(eva)} and {Hud.RowOf_(mor)} of {Hero.Team.Count} {Say(Hud.RowOf_(eva) >= 0 && Hud.RowOf_(mor) == Hud.RowOf_(eva) + 1)}");
             foreach (var (down, what) in new[] { ((Hero)null, "both sisters"), (eva, "the wolf"), (mor, "the angel") })
             {
                 foreach (var h in new[] { eva, mor }) if (!h.Alive) h.Rise(1, false); for (float s = 0; s < 6 && !eva.Joined; s += Time.deltaTime) { Nurse(); yield return null; } for (float s = 0; s < 6 && down && down.Alive; s += Time.deltaTime) { if (!down.Safe) down.Take(down, new Fighter.Strike { damage = 9999, freeze = .05f, push = 1, heavy = true }, down.transform.position + Vector3.up * .6f); yield return null; } yield return Wait(1); if (down) yield return shot("row-" + (down == eva ? "wolf" : "angel")); else yield return shot("row-sisters");
-                for (int k = 0; k < 2; k++)
+                var calls = new List<(string place, Hero caller, int which)>(); foreach (var h in new[] { eva, mor }) for (int k = 0; k < 2; k++) { int n = Hud.RowOf_(h); var (caller, which) = Hud.Calls_(n, k == 1); if (h.Alive && caller && which >= Hero.CallOwn) calls.Add(((k == 0 ? "skill" : "great") + n, caller, which)); }
+                log.WriteLine($"row, the sisters, {what}: {calls.Count} to call {Say(calls.Count == 2 && (down ? calls.TrueForAll(c => c.caller == down.Twin) : calls.TrueForAll(c => c.which == Hero.CallGreat)))}");
+                foreach (var (place, caller, which) in calls)
                 {
-                    string place = (k == 0 ? "skill" : "great") + n; var (caller, which) = Hud.Calls_(n, k == 1); if (!caller || which < Hero.CallOwn) { log.WriteLine($"row, Evamor, {what}, {place}: nothing to call WRONG"); continue; }
                     bool Can() => caller.Alive && !caller.Casting && !caller.Stunned && !(caller.Twin.Alive && caller.Twin.Casting); Foe Near() { foreach (var f in Fighter.All) if (f is Foe { Alive: true } x) return x; return null; }
                     for (float s = 0; s < 10 && !(Can() && Near()); s += Time.deltaTime) { Nurse(); yield return null; } caller.Fill(); caller.Refresh(); Near()?.Bleed(caller, 3); yield return null; hit = Down(place); yield return Wait(Hint.Hold + .3f); told = Hud.Tells; Up(); yield return Wait(.3f); string name = caller.GreatOf(which).name; bool reads = hit && told.name == name && told.inside;
                     for (float s = 0; s < 6 && !Can(); s += Time.deltaTime) { Nurse(); yield return null; } caller.Fill(); caller.Refresh(); Near()?.Bleed(caller, 3); yield return null; had = Hero.Calls; hit = Down(place); yield return null; Up(); if (which == Hero.CallGreat) yield return Called(had, 4); else for (float s = 0; s < 4 && caller.Wait <= 0; s += Time.deltaTime) yield return null; log.WriteLine($"row, Evamor, {what}, {place}: \"{told.name}\" {Say(reads)}, short touch calls it {Say(hit && (which == Hero.CallGreat ? Hero.Calls > had && Hero.Caller == caller : caller.Wait > 0))}");
