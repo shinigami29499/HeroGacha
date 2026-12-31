@@ -86,6 +86,7 @@ public partial class Cloth : MonoBehaviour
                 s.limbs = s.limbs.Append(trunk).Concat(new[] { A(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .06f), A(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, .07f, .08f), A(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .06f), A(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, .07f, .08f) }).ToArray();
             }
             s.heavy = skirt && s.open && s.chains == 8; if (s.heavy) s.hold = 4;          // only hers has eight chains and is open
+            if (skirt && s.open && s.chains == 30) { s.hold = 6; s.weight = 11; }          // Suyin's silk robe, thirty chains: it gives to the air and settles slowly (owner, 31 December 2026: "sway naturally")
             sheets.Add(s); if (cloak) Cape = s.now;
         }
         before = transform.localToWorldMatrix; who = GetComponent<Fighter>(); stood = transform.position;

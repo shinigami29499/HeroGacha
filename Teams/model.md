@@ -7,6 +7,10 @@
 - **Seen:** dark blue patches on the back of the skirt while she runs. Standing the cloth further apart did not change them, so they are likely shadows.
 - **Not checked:** phone frame cost, falls in Unity. Not released.
 - **Build and film:** `build.sh new`, `sim.sh new`, `cmp.py new`, `turn.sh` in `D:/AnimeArt/HeroGacha/work/lielle-s4/` (`turn.sh` runs under `heavy.py`; to film her running, let `lielle` through the run loop in `FilmCheck.cs`).
+## 31 December 2026: Suyin after "remove pant, skirt physic, Chinese swordswoman". Branch `claude/model-suyin-cn` (from `main`). Read this first for Suyin.
+
+- **Legs, done:** close tights on the shape of her own legs, one smooth warmer brown, fuller thighs; the baggy trousers are gone (`assassin_parts.py`). Seen in Blender pictures only, not in Unity.
+- **Cloth and motion, done:** robe with 30 chains, 443 bones, lighter silk; own jian poses (`SuyinMoves.cs`). State, checks and what is not seen: `Teams/log/model-149.md`.
 
 ## 31 December 2026: Tansy's walk (asked by the coordinator). Branch `claude/model-tansy-walk` (from `main` after 1.41).
 

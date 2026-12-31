@@ -12,7 +12,7 @@ def borrow(start, end=None): exec(compile(SISTER[SISTER.index(start):SISTER.inde
 
 # ---------------------------------------------------------------- colours, each with its shade
 SHADED = dict(skin=("fbe3d6", "d9a79c"), white=("eef0f4", "a9aec4"), pale=("cdd1de", "8b90a8"), dark=("40424c", "272833"), hair=("2a2c3a", "151621"), deep=("20212c", "101119"),
-              olive=("474c3c", "2a2e24"), rope=("7a6440", "4e3d27"), straw=("8a785c", "57493a"), trouser=("78695a", "4c4038"), wrap=("c9c9cc", "8c8b96"), gourd=("26272f", "121218"),
+              olive=("474c3c", "2a2e24"), rope=("7a6440", "4e3d27"), straw=("8a785c", "57493a"), tights=("706050", "4a3f35"), wrap=("c9c9cc", "8c8b96"), gourd=("26272f", "121218"),
               gold=("b79a52", "7d6330"), steel=("dfe4ee", "8d96ad"), leather=("4a4636", "2b281e"), sole=("8b7551", "5b4a32"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
@@ -26,7 +26,7 @@ borrow("TRUNK = [", "# ---------------------------------------------------------
 # ---------------------------------------------------------------- the long robe: one shape for its panels
 SKTOP, SKLOW = 1.050, .250
 # an open coat, as the sheet shows it open over her right leg: chains only where cloth is, so that Cloth.cs takes it for a coat (a closed ring balled up into a lump when she ran)
-SKC, SKR = 24, 5
+SKC, SKR = 30, 6                                         # thirty strips of five pieces (owner: "add more bone so it sly naturally"); Cloth.cs knows her robe by the thirty
 SKA0, SKA1 = -.16, 4.75                                  # the angles of the first and the last chain: the outer cuts of the panels
 def sash_z(a): return 1.045 + .012 * math.sin(a)
 def skirt(a, z, off=0):
@@ -59,7 +59,7 @@ BOW = .60
 for i, (da, low, far) in enumerate(((-.20, .60, .050), (.04, .50, .056), (.24, .66, .048))):
     RIBBONS[f"Ribbon_sash_{i}"] = ("J_Bip_C_Hips", [skirt(BOW + da * t, sash_z(BOW) + (low - sash_z(BOW)) * t, .030 + (far - .030) * t) for t in (0, .33, .66, 1)])
 for n_, (parent_, pts_) in list(RIBBONS.items()):
-    RIBBONS[n_] = (parent_, [Vector(q) for q in eased(pts_, 7 if "hat" in n_ else 6)])
+    RIBBONS[n_] = (parent_, [Vector(q) for q in eased(pts_, 9 if "hat" in n_ else 8)])
 RAPIER, BLADE = Vector((-.668, -.004, 1.296)), Vector((0, -1, 0))         # the grip of her sword, under the name the assassin's weapon has in the game
 
 def grow():
