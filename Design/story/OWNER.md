@@ -308,3 +308,50 @@ create dark world. rise after first awoken. story for it
 Added by the story lead, 31 December 2026. Nothing above is changed. The owner, on the new healer: "New healer replaces her. The story lead rewrites Celestia's part for the new healer", and then: "this healer is not holy. so rewrite another story".
 
 So wherever the words above name Celestia, **Tansy** now holds her part on the road: saved as a child, met again, taken north, and home to the crown and the book. What was Celestia's because she was holy (golden child, high priestess, faith in the goddess, the first dawn) is not Tansy's. The words above stay as typed.
+
+## A new mage mentor, and Nashira leaves
+
+1 January 2027, with a card and a sheet of the new mage. Kept as typed.
+
+```text
+new mage mentor of lielle . remove nashira from game
+story change
+base: lielle kingdom private assassin. cunning and lie, remove betrayed part
+
+add new hero:
+mage: mage , fire + light spell
+red kingdom. king consoler
+```
+
+Read by the coordinator as: Nashira is taken out of the game and the story, and the new mage is Lielle's mentor. Lielle is her kingdom's private assassin, cunning and a liar, and the betrayal is gone (her being betrayed, and her mentor betraying her). The new hero is a mage of fire and light spells from the red kingdom, the king's counsellor. No name was given; the team picks one. Where this and the words above differ, this wins.
+
+
+A correction, minutes later, as typed: "not red kingdom but gold kingdom". The new mage is of the **gold** kingdom, counsellor to its king.
+
+Of her, the same day, with a new sheet that replaces the first: "new mage model replace prev given. personallity. wise, calm, powerful, warm".
+
+## Suyin
+
+1 January 2027, with a new card and sheet. Kept as typed.
+
+```text
+suyin: original hidden village. traveller, quiet, sharp, keen, fast, curious about the world
+```
+
+Read by the coordinator as: Suyin comes from a hidden village and is a traveller; quiet, sharp, keen, fast and curious about the world.
+
+## Celestia returns, and Tansy
+
+1 January 2027, with a new card and sheet of Celestia. Kept as typed.
+
+```text
+celestia new model. re-add celestia into the game.
+celestia: origin: gold kingdom
+kingdom high priest.
+
+tansy lore: origin: hidden village
+common healer
+skill update: focus on life per sec regeneration and damage reduction buff
+```
+
+Read by the coordinator as: Celestia is back in the game, the high priestess of the gold kingdom. Tansy stays: a common healer from a hidden village, whose skills are healing over time and a buff that lowers damage taken.

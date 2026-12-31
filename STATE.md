@@ -73,6 +73,14 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Lielle, newer set** (owner, 1 January 2027: "lielle art upgrade"): `D:/AnimeArt/HeroGacha/work/lielle-owner-2027-01-01b/` card.webp, sheet.webp, rapier.webp. It replaces the earlier 1 January set (folder without the b): no blue, silver-grey underskirt, silver collar, ankle boots, new cup rapier.
 
+**New mage, Nashira out** (owner, 1 January 2027; words and reading: `Design/story/OWNER.md`, last part): art in `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/` card.webp, sheet.webp. She takes the mage place of Nashira; her kingdom is the gold one (corrected from red). Story lead: name and story. Model lead 151: card and model after Lin.
+
+**Suyin upgrade** (owner, 1 January 2027): `D:/AnimeArt/HeroGacha/work/suyin-owner-2027-01-01/` card.webp, sheet.webp (with sword and scabbard); her nature in `Design/story/OWNER.md`, last part. Model lead 151 after Solenne; story lead 152 the text.
+
+**Celestia returns; Tansy lore and skills** (owner, 1 January 2027; `Design/story/OWNER.md`, last part): art in `D:/AnimeArt/HeroGacha/work/celestia-owner-2027-01-01/` card.webp, sheet.webp (with staff). Model lead 151 after Suyin (model), Tansy skills (regeneration over time and damage reduction buff) with Tansy; story lead 152 the text. Skill texts: UI writer, not started.
+
+**Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
+
 **Coordinator:** Claude session `64e47172-63ef-41f7-83d1-9d06a84fc8e8` (branch `claude/wonderful-jones-648e01`), since 31 December 17:15 ("continue"). The 1.47 release lead was stopped by the owner at 17:06 (`hand4-fsocp-continue-hero-gacha-147`, work on `hand4-fsocp-release-lead-147` `68f012eb`); The owner then said "Finish 1.47": Release lead 147 (`release-147`) is running from that branch. Weekly limit 92%; stop at 98%.
 
 **Next, in order:**
