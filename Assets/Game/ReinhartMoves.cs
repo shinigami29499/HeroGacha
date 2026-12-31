@@ -85,5 +85,21 @@ public static class ReinhartMoves
         /// <summary>The thrust past the shield: the hilt drawn to his hip, then the whole body behind the point.</summary>
         Pierce = Both(0, r => new() { coil = K(r, 1, 0, P(-.18f, -.26f, .34f), P(-1, -.2f, .5f), P(1, .06f, -.04f), 4),
                                       hit = K(r, -.7f, 1, P(.94f, -.06f, .06f), P(-.1f, -1, .4f), P(1, .02f, -.04f), 20) });
-    public static LielleMoves.Hit For(in Fighter.Strike s) => s.great || s.single || s.name == "hit9" ? Chop : s.name == "hit1" ? Pierce : s.name == "hit3" ? Rise : Sweep;
+    /// <summary>A key pose of the bash: the sword shoulder thrown back so that the shield shoulder leads, the shield held tight before it, the greatsword trailing low behind.</summary>
+    static Pose B(bool right, float in_, float chest, float reach)
+    {
+        float side = right ? 1 : -1; var p = K(right, 1, in_, P(-.34f, -.52f, .36f * side), P(-1, -.1f, .6f * side), P(-.92f, -.28f, .28f * side), chest);
+        ref var shield = ref right ? ref p.lead : ref p.rear; ref var elbow = ref right ? ref p.leadElbow : ref p.rearElbow;
+        shield = P(reach, -.06f, -.02f * side); elbow = P(.1f, -.9f, -.7f * side); return p;
+    }
+    /// <summary>The shoulder bash, his way to a far enemy (owner, 31 December 2026: "fix dash -> should bash instead of current"): he sinks behind the shield, drives in low and hits with the shield and the shoulder behind it.</summary>
+    static readonly LielleMoves.Hit Bash = Both(0, r => new() { coil = B(r, 0, 26, .44f), way = B(r, .6f, 42, .42f), hit = B(r, 1, 34, .66f) });
+
+    /// <summary>His answer to a blocked blow (Fight): a punch with the face of the shield, held for a moment. t: seconds since it.</summary>
+    public static Pose Counters(Pose from, bool right, float t)
+    {
+        var punch = B(right, .7f, 22, .80f);
+        return t < .07f ? Pose.Mix(from, punch, Mathf.SmoothStep(0, 1, t / .07f)) : t < .22f ? punch : Pose.Mix(punch, Stance.At(right), Mathf.SmoothStep(0, 1, (t - .22f) / .23f));
+    }
+    public static LielleMoves.Hit For(in Fighter.Strike s) => s.pose == "shoulder" ? Bash : s.great || s.single || s.name == "hit9" ? Chop : s.name == "hit1" ? Pierce : s.name == "hit3" ? Rise : Sweep;
 }

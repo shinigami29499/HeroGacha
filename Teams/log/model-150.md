@@ -16,3 +16,8 @@ Branch `claude/model-150`. Task: Teams/confirmed/reinhart.md, "Changes asked aft
 - Done: own blows (overhead chop, wide sweep, rising cut, thrust past the shield); strikes, times and reach unchanged. Knight walk is Fight's (merge their branch).
 - Next: step 3, key pose "shoulder" for the bash, and motion for Acts("counter").
 - How: ReinhartMoves.cs; merge origin/claude/priceless-dewdney-f5f41d first.
+
+## Step 3: shoulder bash
+- Done: pose "shoulder" (coil, way, hit) for both sides, and the shield punch for Acts("counter"). Fight's branch merged. Seen as key poses in batch Unity, not in a moving fight.
+- Next: step 4, ghost trail on the bash.
+- How: ReinhartMoves.cs (Bash, Counters), BladeFighter.Moment_.

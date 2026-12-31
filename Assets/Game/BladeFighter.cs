@@ -26,6 +26,7 @@ public partial class Hero
     {
         get
         {
+            if (Cleaves && Alive && Act == "counter" && Time.time - ActedAt < .45f) { if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); } return ReinhartMoves.Counters(momentFrom, Right, Time.time - ActedAt); }
             if (!Slices || !Alive || Act is not ("parry" or "riposte" or "stance" or "sheathe" or "sever")) return null; float t = Time.time - ActedAt; if (t > ActFor + .60f) return null;
             if (Act is "sheathe" or "sever" && !casting) return null;          // broken off
             if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }
