@@ -1,5 +1,9 @@
 # Design team (lead note)
 
+**The twelve skill squares of Tansy, Reinhart and Suyin are in (31 December 2026)**, drawn in the Flow project "Hero Gacha - Skill art" (link and how-to in `Design/cards/SKILL-ART.md`), cut with `Tools/cards.py`. Seen as files, not in Unity. **Next:** face moods for Tansy, Reinhart, Suyin and Lielle in the same project, keeping the likeness (`Assets/UI/Resources/Cards/<hero>/face-<mood>.png` at 1024, `faces.png` at 1536x512).
+
+`orca tab create` can report a timeout and still open the tab: check `orca tab list` first.
+
 **Cards judged against the owner's Lin and Lielle (30 December 2026).** Celestia, Nashira and Evamor hold up (Evamor's white sister is very pale, by design). Isveig and Severine fall short: stiff, straight poses and less life; Isveig is also plainer. A local repaint beside Lielle was tried (`Design/cards/waiting/lift-isveig.jpg`, `lift-severine.jpg`, first picture is the current card): **not taken over**, it keeps the stiff pose and changes design (Isveig loses her tail, horn and eye colour change; Severine turns grey and flat). Nothing in the game changed for them. A real lift needs a new pose: Google Flow from the current card, or a card drawn by the owner.
 
 **Lielle's new card is in (30 December 2026)**, cut like Lin's (`make_card.py` beside the owner's files), on a plain blue ground. Her painted skill squares stay. The two owner cards are now the bar. Not seen in Unity. **Next:** grade Lielle's model against `card.webp` and `sheet.webp` when the Model lead reports.
