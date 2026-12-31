@@ -1,5 +1,14 @@
 # Release lead
 
+## 1.49 is out (31 December, build 55)
+
+- **Out:** built from `b94f2d41`, version commit `2df2f3fc`, APK 256 MB, Windows 284 MB, small update from 1.48 6.5 MB; `three.sh update` answers 1.49.
+- **In:** `claude/model-150` `dc12857f` (Reinhart, knight rules), `claude/model-suyin-cn` `81936442` (Suyin). Patch lines by the release lead.
+- **Stand-in, the UI writer must replace it:** the passive of Severine and Reinhart in `Kit.cs` is Fight's draft under the old name "Steady Shield" (main session's yes; the writer was not woken, week at 96%).
+- **Checked:** compile, old saves, demo fight and `touch buttons and menus` (both before Suyin joined); films of Reinhart in the playground and a chapter 3 fight (temporary team change in `FilmCheck.cs`, not committed); films of Suyin in the playground; update download.
+- **Not checked:** phone, Windows self-update, the ghost trail and Reinhart's counter close up, Severine by eye, Suyin in a whole fight, balance of the new passive.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-149/turn.sh` and `ship.py` (Suyin: `release-149s/turn.sh`), from `.claude/worktrees/release-lead-144`.
+
 ## 1.48 is out (31 December, build 54)
 
 - **Out:** built from `bddc35d`, version commit `8af86228`, APK 256 MB, Windows 283 MB, small update from 1.47 24.7 MB; `three.sh update` answers 1.48.

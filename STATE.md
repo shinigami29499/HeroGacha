@@ -49,6 +49,10 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Story work is on hold** (owner, 31 December, told to the Story lead): until the owner gives new rules and the chapter design. `claude/story-tansy-own` stays unmerged.
 
+**1.49 is out** (31 December, build 55): Reinhart with greatsword, smaller shield, shoulder bash; knights only walk, new passive; Suyin in silk robe and tights with new sword moves. Details: `Teams/release.md`.
+
+**Waiting for the next release after 1.49:** the passive text of Severine and Reinhart (`Kit.cs`, still named "Steady Shield") is a stand-in from Fight's draft; the UI writer must replace name and text.
+
 **1.48 is out** (31 December, build 54): Mail window, waist-cut hero cards, cut-out story faces, Tansy's hero page and voice lines, Lielle's skirt tail, white boots, new card and parry-riposte. Details: `Teams/release.md`.
 
 **Lielle** (owner, 31 December; Model lead 148, `local_4170aebc-3b07-432d-b775-7fb295146053`): longer skirt back and card from `lielle-owner-2026-12-31/sheet-4` and `card-4`; she fights as a fencer, no slash moves in combat (this replaces the earlier "slash and poke").
