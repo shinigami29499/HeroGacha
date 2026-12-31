@@ -342,5 +342,5 @@ for s in (1, -1):
 tied = along("Hair_tail", BRAID); OUTWARD = lambda c: U((0, 1, .12)); tail_way = lambda t: B(0, tail_at(1.306 - .368 * t), 1.306 - .368 * t); tail_wide = lambda t: float(np.interp(t, (0, .07, .29, .5, .75, .91, 1), (.0330, .0400, .0415, .0355, .0245, .0180, .0125))); tail_deep = lambda t: float(np.interp(t, (0, .07, .29, .5, .75, .91, 1), (.0300, .0350, .0350, .0300, .0205, .0160, .0115)))
 plait(tail_way, tail_wide, tail_deep, 2.35, Out(tied, None))
 WHOLE = True; tube([B(0, tail_at(z), z) for z in (.939, .932, .925)], .0100, "dark", tied, "CLOTH", 8); WHOLE = False
-for x, d, low, wide, colour in ((0, .006, .812, .0165, "hair"), (.012, .000, .838, .0120, "mid"), (-.013, .003, .832, .0120, "hair"), (.004, -.012, .846, .0120, "deep"), (-.004, .018, .842, .0110, "mid")):
+for x, d, low, wide, colour in ((-.004, .004, .800, .0190, "hair"), (.019, .002, .832, .0150, "mid"), (-.021, .004, .824, .0150, "hair"), (.006, -.018, .840, .0140, "deep"), (.006, .026, .826, .0140, "mid")):
     lock([B(0, .1430, .930), B(x * .9, .1415 + d * .8, .905), B(x * 1.35, .1435 + d * 1.2, .872), B(x * 1.0 - .006, .147 + d * 1.3, .845), B(x * .4 - .016, .154 + d * 1.6, low)], wide, colour, .70, tied, U((0, 0, 1.0)), lambda u: math.sin(min(1, .28 + u * 1.5) * math.pi / 2) * (1 - max(0, (u - .40) / .60) ** 1.7), streak=.42)

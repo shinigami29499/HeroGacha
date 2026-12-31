@@ -231,6 +231,8 @@ public partial class Cloth : MonoBehaviour
                 s.now[i] = s.now[i - 1] + d.normalized * s.down[i];
                 // A long coat goes with every step: here the leg has the last word, and the cloth may give a little.
                 if (s.open) foreach (var l in s.limbs) s.now[i] = Outside(s.now[i], l, l.arm ? l.to + behind : s.aim[i]);
+                // Where her legs cross, the one leg puts a point into the other: those of her two hip pieces leave to the back.
+                if (s.split >= 0) foreach (var l in s.limbs) if (!l.arm && Outside(s.now[i], l, s.aim[i]) != s.now[i]) foreach (var m in s.limbs) if (!m.arm) s.now[i] = Outside(s.now[i], m, m.to + behind);
                 // Many short pieces would each give a little to the leg and add up to a coat half as long again.
                 if (fine > 1) { var piece = s.now[i] - s.now[i - 1]; if (piece.magnitude > s.down[i] * Gives) s.now[i] = s.now[i - 1] + piece.normalized * (s.down[i] * Gives); }
             }
