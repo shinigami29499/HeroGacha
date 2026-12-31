@@ -567,3 +567,10 @@ Free upgrades texts (`item.coins.text`, `item.books.text`, `item.shards.text`, `
 Final skill names and texts for Reinhart, Suyin and Tansy, their role lines and playground skill lines, Lielle's Like Water, the 1.39 patch notes, and the element words out of `Design/WORDS.md`. The branch holds `claude/fight-tansy` and `claude/fight-lielle-single`. Deep Study already read "+5% damage.", so its text stays. Four older Fight drafts in `screens.txt` (spoken and title lines of Reinhart and Suyin) overrode the Story lead's words and are removed.
 
 The patch notes assume that the release holds Lin's and Lielle's new pictures, the walk, run and idle fixes (`9bd27289`) and Lielle's rapier change (`6c8588cf`). Drop a line if its part is left out.
+
+## Improvement round (31 December, `claude/ui-writer-lead-20261231`)
+
+- Coins and training books are hidden while levelling is free (`Idle` in `HudDesk.cs`), so the coins item text, the welcome letter and the help book's round entry no longer promise them. If `Amounts.FreeUpgrades` is switched off, those three go back (this commit and `claude/words-138`).
+- The examples in `WordCheck.cs` name Tansy's skills now. Third Remedy's action word and Herb Screen's "On opening" are fixed; the help book names Herb Screen instead of Sanctuary.
+- Open: the Unity word check has not run on this branch (the Release lead held Unity). Code compiles, and the example values were checked by reading the texts against `Glossary.Fact`.
+- Open, not words: the daily gift and the missions `ForRounds`, `ForRaise` and `ForGiant` give only coins or books, so while levelling is free they show no reward.

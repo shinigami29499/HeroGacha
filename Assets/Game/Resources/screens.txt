@@ -31,7 +31,7 @@ recruit.shards = +{0} shards
 
 items = Items
 item.coins = Coins
-item.coins.text = Used to buy training books in the shop. Levelling up is free for now, so you need no books.
+item.coins.text = Not needed for now, because levelling up a hero is free.
 item.gems = Gems
 item.gems.text = Used to buy recruit tickets.
 item.tickets = Recruit tickets
@@ -67,7 +67,7 @@ mail = Mail
 mail.empty = You have no mail.
 mail.welcome.title = A welcome gift
 mail.welcome.from = The Gloamfire team
-mail.welcome.text = Welcome to Gloamfire. Here are some coins for the road.
+mail.welcome.text = Welcome to Gloamfire. Here are some recruit tickets for the road.
 mail.gift.title = Daily gift
 mail.gift.from = The Gloamfire team
 mail.gift.text = Here is your gift for today. This letter is kept for 7 days.
