@@ -47,7 +47,7 @@ public static partial class Poses
 
     // Reinhart wears his round shield on the left arm and has no blade code, so facing left that is his rear arm: a guard for each way. The shield before chin and chest, the sword low and back, ready to thrust.
     public static readonly Pose
-        RoundRight = new() { hip = H(-.03f, .82f), pelvis = 3, turn = 40, chest = 6, twist = 34, lead = P(.56f, .12f, .30f), leadElbow = P(.1f, -.7f, -.8f), rear = P(-.30f, -.66f, .38f), rearElbow = P(-1, -.2f, .4f), leadFoot = P(.40f, 0, -.12f), rearFoot = P(-.38f, 0, .12f), rearHeel = 18, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
+        RoundRight = new() { hip = H(-.03f, .82f), pelvis = 3, turn = 20, chest = 6, twist = 30, lead = P(.60f, .12f, -.02f), leadElbow = P(.1f, -.7f, -.8f), rear = P(-.22f, -.66f, .36f), rearElbow = P(-1, -.2f, .4f), leadFoot = P(.40f, 0, -.12f), rearFoot = P(-.38f, 0, .12f), rearHeel = 18, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1) },
         RoundLeft = new() { hip = H(-.03f, .82f), pelvis = 3, turn = -20, chest = 6, twist = -30, lead = P(-.22f, -.66f, -.36f), leadElbow = P(-1, -.2f, -.4f), rear = P(.60f, .12f, .02f), rearElbow = P(.1f, -.7f, .8f), leadFoot = P(.40f, 0, -.12f), rearFoot = P(-.38f, 0, .12f), rearHeel = 18, leadKnee = P(1, 0, -.22f), rearKnee = P(.18f, 0, -1) };
 
     static readonly Dictionary<string, Blow> skills = new()
