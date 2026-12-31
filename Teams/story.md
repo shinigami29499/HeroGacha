@@ -6,6 +6,12 @@
 
 Write, change and merge no story text until the owner gives the new rules and the chapter design. `claude/story-tansy-own` (`2957652f`) is pushed and **not merged**; `main` still has Tansy in Celestia's chapters.
 
+## The owner's rule for hero lore (31 December 2026, newer than the hold)
+
+> for story. u draft base lore for each hero I give base on the brief I set only. where main world building will be left un told
+
+For each hero the owner gives, draft base lore from the owner's brief only, adding nothing it does not call for. The main world building stays untold. The chapters stay on hold.
+
 ## Now (31 December 2026, later): Celestia is out, Tansy is her own (`claude/story-tansy-own`)
 
 - The owner: "No, keep her out". The priestess of the chapters is **Amabel** (not playable, no face drawings, so her scene lines show no portrait). Her road and the first dawn page are the old ones.
