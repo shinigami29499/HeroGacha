@@ -4,9 +4,9 @@
 
 - **Held by:** Copilot release lead, session `0952687e-a573-4a95-ad35-6bc723218ade`, from release lead 144.
 - **Branch:** `hand4-fsocp-release-lead-147`; **folder:** `C:\Users\hangu\.copilot\copilot-worktrees\HeroGacha\hand4-fsocp-laughing-journey`.
-- **Status:** resuming asset recovery. Ground markers are joined at `c23a536e`, weapon-hand `63139ddf` at `3426eb04`, and `origin/main` at `3d040ec5`. No release was published.
+- **Status:** preparing the Unity turn. Ground markers are joined at `c23a536e`, weapon-hand `63139ddf` at `3426eb04`, and `origin/main` at `3d040ec5`. No release was published.
 - **Checks on `3d040ec5`:** `bash Tools/three.sh saves` passed (`progress and fights: all ok`). `bash Tools/three.sh fight .` failed: `fight: no Logs/editor.log in '.'`. The update check was not run; it must follow publishing.
-- **Unity turn not run:** this worktree lacks ignored `Assets\Moves` and `Assets\Generated`. The earlier turn script reads and modifies the prohibited main checkout. A separate local build copy at `E:\Project\HeroGacha-Build` contains both; it is at `f5e78378` and has uncommitted changes, which must not be modified. Copy only the ignored assets into this worktree and rebuild them here; do not use the main checkout.
+- **Unity turn not run:** the earlier turn script reads and modifies the prohibited main checkout. Copied ignored `Assets\Moves`, `Assets\Generated` and `Library` from the separate local build copy `E:\Project\HeroGacha-Build` into this worktree without modifying the source. That copy is at `f5e78378`, so rebuild the candidate in this worktree before judging it. Its tracked `.meta` files also differ in 85 places; verify the rebuilt assets and fight.
 - **Next:** obtain the missing assets without touching the main checkout or downloading without permission; open the joined candidate in a visible Unity editor, inspect all requested markers, barrier and weapon hands, play the demo, and run the release checks before publishing. The earlier Lin and Tansy films predate the joined weapon work and do not verify this candidate.
 
 ## Wrap-up, 31 December 17:00 (owner is switching accounts): start here
