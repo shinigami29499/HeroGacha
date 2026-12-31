@@ -1,6 +1,6 @@
 # Design team (lead note)
 
-**The twelve skill squares of Tansy, Reinhart and Suyin are in (31 December 2026)**, drawn in the Flow project "Hero Gacha - Skill art" (link and how-to in `Design/cards/SKILL-ART.md`), cut with `Tools/cards.py`. Seen as files, not in Unity. **Next:** face moods for Tansy, Reinhart, Suyin and Lielle in the same project, keeping the likeness (`Assets/UI/Resources/Cards/<hero>/face-<mood>.png` at 1024, `faces.png` at 1536x512).
+**Skill squares and face moods are in (31 December 2026),** all drawn in the Flow project "Hero Gacha - Skill art" (link and how-to in `Design/cards/SKILL-ART.md`). Squares: Tansy, Reinhart, Suyin (`Tools/cards.py`). Faces: Tansy and Lielle every mood the story uses; Reinhart and Suyin glad, calm and worried (they have no spoken lines yet); calm is a crop of the card, for Lielle glad is. `faces.png` for all four. Seen as files, not in Unity. **Next:** Lielle's standing figure (`Cards/lielle/stand.png` still shows the old painting).
 
 `orca tab create` can report a timeout and still open the tab: check `orca tab list` first.
 
@@ -10,7 +10,7 @@
 
 **Lin's newer card is in (31 December 2026)**, the same drawing with softer shading, at the same place on her crimson ground (`make_card.py` and `make_faces.py` in `work/lin-owner-2026-12-31/`). The corner star is cut away; skill squares stay. Every face mood is one crop of the card until the moods are painted. `stand.png` is unchanged.
 
-**Lielle's newest card (`card-3.webp`) is in (31 December 2026)**, the owner's new art style, put in like Celestia's (`make_card.py` and `make_faces.py` in `work/lielle-owner-2026-12-31/`), on her blue ground. The corner star is cut away; skill squares stay. Every face mood is the same closed-eye smile until the moods are painted. `Cards/lielle/stand.png` (story scenes, hero page) still shows the old painting: the new drawing ends at the thighs. **Next:** paint her moods and a standing figure to match.
+**Lielle's newest card (`card-3.webp`) is in (31 December 2026)**, the owner's new art style, put in like Celestia's (`make_card.py` and `make_faces.py` in `work/lielle-owner-2026-12-31/`), on her blue ground. The corner star is cut away; skill squares stay. Her face moods are painted. `Cards/lielle/stand.png` (story scenes, hero page) still shows the old painting: the new drawing ends at the thighs. **Next:** a standing figure to match.
 
 **Celestia's new card is in (31 December 2026)**, cut like Lin's (`make_card.py` beside the owner's files), on a plain warm gold ground, head on the same mark. The star in the corner is cut away. Her skill squares stay. The old `Cards/celeste/still.png` (first picture of the removed loop) is gone and the card page shows `portrait` for her too. Her face pictures (`Cards/celeste/face-*.png`, `faces.png`) are one crop of the new card (`make_faces.py`), so every mood shows the same calm smile. **Next:** paint her glad and worried faces to match.
 
