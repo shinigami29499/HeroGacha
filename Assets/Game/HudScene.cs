@@ -53,7 +53,7 @@ public partial class Hud
     Color sceneTone;
 
     int sceneOf, beat; bool sceneAfter, sceneOver, sceneMoves; float typed, spare, shift, quiet_;          // spare: how far the place reaches past the glass at each side; shift: where it stands, -1 to 1; quiet_: how far the words of nobody have come
-    List<(string who, string mood, string line)> said_; Slab view_, face_, faceWas, faceLine; RectTransform faceCard; CanvasGroup faceFade; string facing; float here_, hop_, mix_; readonly Dictionary<string, Texture> moods_ = new();          // facing: whose card it is; here_: how far it is seen, hop_: how far it has come from the side, mix_: how far the new face lies over the old one. All 0 to 1
+    List<(string who, string mood, string line)> said_; Slab view_, face_, faceWas; RectTransform faceCard; CanvasGroup faceFade; string facing; float here_, hop_, mix_; readonly Dictionary<string, Texture> moods_ = new();          // facing: whose card it is; here_: how far it is seen, hop_: how far it has come from the side, mix_: how far the new face lies over the old one. All 0 to 1
     RectTransform panel, strip; Text sceneLine, sceneName, alone; Slab more;
 
     void ScenePage()
@@ -65,8 +65,8 @@ public partial class Hud
         var high = Flat(At(root, 0, 0, wide, 200), A(Night, .6f)); high.free = true; high.Foot(A(Night, 0));          // behind "Skip"
         // A soft dark at the foot, and on it the name and the words.
         var low = At(root, 0, PageH - 720, wide, 720); var shade = Flat(low, A(Night, 0)); shade.free = true; shade.Foot(A(Night, .9f)).Ramp(0, .8f);
-        faceCard = At(root, left, PageH - EdgeB - FaceD, FaceD, FaceD); faceFade = faceCard.gameObject.AddComponent<CanvasGroup>(); faceFade.alpha = 0; Flat(At(faceCard, 0, 10, FaceD, FaceD), new Color(0, 0, .03f, .6f)).Round(34).Soft(44);
-        faceWas = Draw(At(faceCard, 0, 0, FaceD, FaceD), null, new Rect(0, 0, 1, 1), Color.white).Round(34); face_ = Draw(At(faceCard, 0, 0, FaceD, FaceD), null, new Rect(0, 0, 1, 1), Color.white).Round(34); faceLine = Flat(At(faceCard, 0, 0, FaceD, FaceD), White).Round(34).Line(5);
+        faceCard = At(root, left, PageH - EdgeB - FaceD, FaceD, FaceD); faceFade = faceCard.gameObject.AddComponent<CanvasGroup>(); faceFade.alpha = 0;
+        faceWas = Draw(At(faceCard, 0, 0, FaceD, FaceD), null, new Rect(0, 0, 1, 1), Color.white).Round(34); face_ = Draw(At(faceCard, 0, 0, FaceD, FaceD), null, new Rect(0, 0, 1, 1), Color.white).Round(34);          // cut free of any ground, so no card stands behind it (owner, 31 December 2026)
         float from = left + FaceD + 60, w_ = Mathf.Min(SaidW, wide - from - side - 40); panel = At(root, from, PageH - EdgeB - FaceD / 2 - 70, w_, 230);
         sceneName = Word(At(panel, 0, 0, w_, 46), "", 44, White, thick: true); Flat(At(panel, 0, 58, 70, 3), Fire);
         sceneLine = Word(At(panel, 0, 80, w_, SaidH), "", 42, White, TextAnchor.UpperLeft, wrap: true); more = Flat(At(panel, w_ + 16, 98, 16, 16), Fire).Cut(8);
@@ -99,7 +99,7 @@ public partial class Hud
     void Wears_(string who, string mood)
     {
         var p = Mood(who, mood); bool other = facing != who; if (!other && face_.picture == p.from && face_.part == p.part) return;
-        faceWas.picture = other ? p.from : face_.picture; faceWas.part = other ? p.part : face_.part; face_.picture = p.from; face_.part = p.part; faceWas.SetAllDirty(); face_.SetAllDirty(); mix_ = other ? 1 : 0; if (other) hop_ = 0; facing = who; faceLine.color = Cast.TryGetValue(who, out var c) ? Blocks_[c.tone].Item1 : White;
+        faceWas.picture = other ? p.from : face_.picture; faceWas.part = other ? p.part : face_.part; face_.picture = p.from; face_.part = p.part; faceWas.SetAllDirty(); face_.SetAllDirty(); mix_ = other ? 1 : 0; if (other) hop_ = 0; facing = who;
     }
 
     /// <summary>Shows the line that is due, from its first letter.</summary>
@@ -108,7 +108,7 @@ public partial class Hud
         if (places.TryGetValue("sceneskip", out var skip) && skip) skip.gameObject.SetActive(beat < said_.Count - 1);          // on the last line nothing is left to skip
         if (beat >= said_.Count) return; var (who, mood, line) = said_[beat]; typed = quiet_ = 0; bool spoken = who != null; panel.gameObject.SetActive(spoken); strip.gameObject.SetActive(!spoken); more.enabled = false;
         if (!spoken) { alone.text = line; alone.color = A(White, 0); typed = line.Length; return; }
-        Wears_(who, mood); sceneName.text = who; sceneName.color = faceLine.color; Letter();
+        Wears_(who, mood); sceneName.text = who; sceneName.color = Cast.TryGetValue(who, out var c) ? Blocks_[c.tone].Item1 : White; Letter();
     }
     /// <summary>The letters that are not there yet are written without colour, so no word jumps to the next row.</summary>
     void Letter() { var line = said_[beat].line; int n = Mathf.Min((int)typed, line.Length); sceneLine.text = n >= line.Length ? line : line[..n] + "<color=#00000000>" + line[n..] + "</color>"; more.enabled = n >= line.Length; if (more.enabled) more.rectTransform.anchoredPosition = new Vector2(Mathf.Min(sceneLine.preferredWidth, sceneLine.rectTransform.sizeDelta.x) + 18, -98); }
@@ -143,7 +143,7 @@ public partial class Hud
     {
         float mid = Mathf.SmoothStep(-1, 1, (shift + 1) / 2), dark = Mathf.SmoothStep(0, 1, quiet_);
         view_.rectTransform.anchoredPosition = new Vector2(mid * spare, 0); view_.color = Color.Lerp(sceneTone, new Color(sceneTone.r * .54f, sceneTone.g * .54f, sceneTone.b * .6f), dark); if (strip.gameObject.activeSelf) alone.color = A(White, dark);
-        faceFade.alpha = Mathf.SmoothStep(0, 1, here_); face_.color = A(Color.white, Mathf.SmoothStep(0, 1, mix_)); float late = 1 - hop_; faceCard.anchoredPosition = new Vector2(EdgeL - 70 * late * late, faceCard.anchoredPosition.y);
+        faceFade.alpha = Mathf.SmoothStep(0, 1, here_); face_.color = A(Color.white, Mathf.SmoothStep(0, 1, mix_)); faceWas.color = A(Color.white, 1 - Mathf.SmoothStep(0, 1, mix_)); float late = 1 - hop_; faceCard.anchoredPosition = new Vector2(EdgeL - 70 * late * late, faceCard.anchoredPosition.y);
     }
 
     /// <summary>Only for checks: which line is shown, of how many, whether it is whole, and who speaks.</summary>

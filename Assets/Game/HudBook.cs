@@ -15,12 +15,20 @@ public partial class Hud
     class Large { public string page; public Slab on; public string file; public Rect part; public Func<Pic> old; public float window; public Texture held; public Slab film; public string loop; public Vector2Int grid; }          // film, loop, grid: the moving card over it and the size of its picture (HudFilm.cs), only for the drawing "portrait"
     readonly List<Large> larges = new();
     void Late(string page, Slab s, Kit k, string name, Func<Pic> old) { var l = new Large { page = page, on = s, file = k.art == null ? null : File(k, name), part = s.part, old = old }; larges.Add(l); if (name == "portrait") { var size = s.rectTransform.sizeDelta; l.window = size.x / size.y; Film(l, k); } }
+    // A tall, narrow card shows every hero alike: head to waist, the face the same size and at the same height (owner, 31 December 2026). The drawing is only cut, never drawn out.
+    // Where the face is, in points of the 720 x 1008 card: between the eyes, and from there down to the chin (the numbers of "head" in Tools/cards.py; Evamor's own, beside her sister).
+    static readonly Dictionary<string, Vector3> Faces = new() { { "lin", new(358, 262, 68) }, { "evamor", new(438, 262, 68) }, { "severine", new(338, 260, 82) }, { "lielle", new(362, 262, 66) }, { "tansy", new(352, 262, 88) }, { "reinhart", new(359, 262, 66) }, { "suyin", new(358, 264, 90) }, { "nashira", new(360, 265, 66) }, { "isveig", new(356, 264, 70) } };
+    const float Narrow = .65f, ToWaist = 10.5f, EyesAt = .27f;          // below this width to height; the card shows this many times the way from eyes to chin, with the eyes this far down
+    static Rect Waist(float shape, float own, Vector3 face)
+    {
+        float h = Mathf.Min(1, ToWaist * face.z / 1008), w = h * shape / own; return new Rect(Mathf.Clamp(face.x / 720 - w / 2, 0, 1 - w), 1 - Mathf.Clamp(face.y / 1008 - EyesAt * h, 0, 1 - h) - h, w, h);
+    }
     /// <summary>Loads the pictures of this page. They are given back when nothing of the page is seen any more (Away).</summary>
     void Hold(string page)
     {
         foreach (var l in larges)
         {
-            if (l.page != page || l.on.picture) continue; l.held = l.file == null ? null : Resources.Load<Texture>(l.file); if (l.window > 0 && l.held) l.part = Behind(l.window, (float)l.held.width / l.held.height, .5f, 0, 1);          // a card is 5:7, a drawing not yet redone is taller and is cut at the foot
+            if (l.page != page || l.on.picture) continue; l.held = l.file == null ? null : Resources.Load<Texture>(l.file); if (l.window > 0 && l.held) l.part = l.window < Narrow && Faces.TryGetValue(l.file.Split('/')[1], out var f) ? Waist(l.window, (float)l.held.width / l.held.height, f) : Behind(l.window, (float)l.held.width / l.held.height, .5f, 0, 1);          // a card is 5:7, a drawing not yet redone is taller and is cut at the foot
             var p = l.held ? new Pic { from = l.held, part = l.part } : l.old(); l.on.picture = p.from; l.on.part = p.part; l.on.SetAllDirty();
         }
         Choose(page);
@@ -169,7 +177,7 @@ public partial class Hud
         if (FaceCard(k, 0) is { })
         {
             const float Apart = 18; float from_ = EdgeL + Rail + 16, room = panelX - 24 - from_, s_ = Mathf.Min(290, (room - 2 * Apart) / 3), x_ = from_ + (room - 3 * s_ - 2 * Apart) / 2; var row = At(all, x_, PageH - EdgeB - s_, 3 * s_ + 2 * Apart, s_); places["herofaces"] = row;
-            for (int i = 0; i < 3; i++) { var card_ = At(row, i * (s_ + Apart), 0, s_, s_); Flat(At(card_, 0, 8, s_, s_), new Color(0, 0, .02f, .45f)).Round(20).Soft(24); Flat(At(card_, -4, -4, s_ + 8, s_ + 8), A(White, .9f)).Round(22); Draw(At(card_, 0, 0, s_, s_), FaceCard(k, i).Value, Color.white).Round(18); }
+            for (int i = 0; i < 3; i++) { var card_ = At(row, i * (s_ + Apart), 0, s_, s_); Draw(At(card_, 0, 0, s_, s_), FaceCard(k, i).Value, Color.white).Round(18); }
         }
 
         // The right side: skills or story.

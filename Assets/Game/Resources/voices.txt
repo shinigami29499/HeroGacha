@@ -31,16 +31,16 @@ lose = Go on... without me.
 lose = My fire... went out.
 
 # Tansy
-enter = Stay close. I've brought bandages.
-enter = Who's hurt? Don't be brave.
-ultimate = Up you get. I'm not finished!
-ultimate = Breathe! Stay with me!
-low = It's only a scratch. I checked.
-low = I won't give up on anyone.
-win = Is anyone hurt? Show me.
-win = See? I knew we could!
-lose = Just... a little rest.
-lose = Someone... take the satchel.
+enter = Names first. Fighting after.
+enter = I've got my satchel. Go on.
+ultimate = Everybody breathe with me!
+ultimate = I'm not writing you down!
+low = I've stitched worse than this.
+low = Hands are steady. Mostly.
+win = Line up. Worst one first.
+win = No new names tonight. Good.
+lose = Put me... under lost.
+lose = The satchel... take it.
 
 # Lielle
 enter = Hello there. Do hold still.
