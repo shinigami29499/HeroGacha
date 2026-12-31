@@ -9,11 +9,11 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 FROM = "4565e896"          # the last commit with the grounds
 # Per hero, in points of the 1024 picture: between the eyes, and the size of the face (half of eye distance plus half of eyes to chin). Then how far a colour may lie from the ground and still be ground.
-HEROES = {"lin": (512, 479, 239, 36), "lielle": (512, 454, 160, 13), "tansy": (512, 506, 196, 28), "reinhart": (510, 480, 167, 30), "suyin": (514, 480, 267, 30), "amarante": None, "solenne": None}
+HEROES = {"lin": (512, 479, 239, 36), "lielle": (512, 454, 160, 13), "tansy": (512, 506, 196, 28), "reinhart": (510, 480, 167, 30), "suyin": (514, 480, 267, 30), "amarante": None, "solenne": None, "celestia": None, "anselm": None}
 SEEDS = { "suyin": ((8, 880, 60, 960),)}
 # The underside of Suyin's hat is nearly the green of her ground.
 KEEP = {"suyin": [(0, 395), (170, 300), (430, 140), (720, 97), (800, 100), (1024, 300), (1024, 430), (900, 520), (770, 590), (690, 590), (350, 742), (200, 772), (0, 783)]}
-SHEET = {"lin": ("angry", "calm", "soft"), "lielle": ("glad", "calm", "sly"), "tansy": ("glad", "calm", "worried"), "reinhart": ("glad", "calm", "worried"), "suyin": ("glad", "calm", "worried"), "amarante": ("glad", "calm", "worried"), "solenne": ("glad", "calm", "worried")}
+SHEET = {"lin": ("angry", "calm", "soft"), "lielle": ("glad", "calm", "sly"), "tansy": ("glad", "calm", "worried"), "reinhart": ("glad", "calm", "worried"), "suyin": ("glad", "calm", "worried"), "amarante": ("glad", "calm", "worried"), "solenne": ("glad", "calm", "worried"), "celestia": ("glad", "calm", "worried"), "anselm": ("glad", "calm", "worried")}
 SIZE, EYES, FADE = 195, (512, 500), 40          # the size every face gets, where its eyes come to lie, and the width of the fade at a drawing's own edge
 
 
@@ -59,7 +59,7 @@ def cut(im, far, more):
 
 
 # Heroes whose owner's drawing is see-through by itself: nothing to find, the face is taken from the drawing. File, between the eyes and the size of the face in its pixels.
-DRAWN = {"lin": ("lin-owner-2027-01-01", 483, 406, 129), "lielle": ("lielle-owner-2027-01-01b", 612, 428, 85), "tansy": ("tansy-owner-2027-01-01", 432, 252, 80), "reinhart": ("reinhart-owner-2027-01-01", 602, 267, 75), "suyin": ("suyin-owner-2027-01-01", 617, 295, 125), "amarante": ("redblade-owner-2027-01-01", 237, 171, 53), "solenne": ("mage-owner-2027-01-01/card-clean.png", 677, 216, 72)}
+DRAWN = {"lin": ("lin-owner-2027-01-01", 483, 406, 129), "lielle": ("lielle-owner-2027-01-01b", 612, 428, 85), "tansy": ("tansy-owner-2027-01-01", 432, 252, 80), "reinhart": ("reinhart-owner-2027-01-01", 602, 267, 75), "suyin": ("suyin-owner-2027-01-01", 617, 295, 125), "amarante": ("redblade-owner-2027-01-01", 237, 171, 53), "solenne": ("mage-owner-2027-01-01/card-clean.png", 677, 216, 72), "celestia": ("celestia-owner-2027-01-01/card-clean.png", 711, 457, 86), "anselm": ("knight-owner-2027-01-01/card-clean.png", 427, 119, 54)}
 WORK = Path("D:/AnimeArt/HeroGacha/work")
 
 
