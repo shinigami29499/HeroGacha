@@ -9,8 +9,8 @@ exec(compile(open(os.path.join(here, "hero_base.py"), encoding="utf-8").read(), 
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours of the sheet, each with its shade
-SHADED = dict(skin=("fbe3d4", "d9a89c"), white=("f6efe2", "cdc2b8"), gild=("d3b172", "9b7842"), gold=("c79a52", "85602c"), green=("a3bb87", "6b8560"), teal=("86aaa6", "50757c"), brown=("7a5240", "4a2f27"), dark=("5b4034", "382521"),
-              hair=("4b3b39", "291f22"), mid=("423331", "231a1d"), deep=("382b2a", "1d1619"), gem=("2f9a6c", "155240"), glass=("cfe6ee", "8fb2c4"), blue=("4a9bd0", "2b679c"), glove=("8d6d69", "5c4448"), tassel=("dcb97c", "a07f4c"))
+SHADED = dict(skin=("fbe3d4", "d9a89c"), white=("f6efe2", "cdc2b8"), gild=("d3b172", "9b7842"), gold=("c79a52", "85602c"), green=("a3bb87", "6b8560"), teal=("90b4a8", "567d7d"), brown=("80593f", "4e3427"), dark=("5b4034", "382521"),
+              hair=("4b3b39", "291f22"), mid=("423331", "231a1d"), deep=("382b2a", "1d1619"), gem=("2f9a6c", "155240"), glass=("cfe6ee", "8fb2c4"), blue=("4a9bd0", "2b679c"), glove=("8d6d69", "5c4448"), tassel=("e8d09c", "b3925c"))
 COLOURS = {n: c for n, (c, _) in SHADED.items()}
 NAMES = list(COLOURS)
 def tones(name, base):
@@ -29,10 +29,10 @@ def front(x, z, off=0):
     w = float(np.interp(z, Z, [r[3] for r in TRUNK])) + off; s = max(-1, min(1, x / w)); return around(z, math.copysign(math.asin(abs(s) ** (1 / .90)), s), off)
 
 # ---------------------------------------------------------------- long dress to the tops of the boots: one shape for both layers, so none looks through the other
-SKTOP, SKLOW = 1.055, .275
+SKTOP, SKLOW = 1.088, .275
 SKC, SKR = 24, 6                                       # chains round the skirt, points in each
 FOLDS, FOLD = 9, .012
-def sash_z(a): return 1.052 + .006 * math.sin(a)
+def sash_z(a): return 1.086 + .006 * math.sin(a)
 def skirt(a, z, off=0):
     """A point of the skirt at angle a and height z; off: how far this layer lies over the innermost one."""
     t = max(0, min(1, (SKTOP - z) / (SKTOP - SKLOW))); s, c = math.sin(a), math.cos(a); top = around(SKTOP, a, .006)
@@ -42,7 +42,7 @@ def skirt(a, z, off=0):
 # ---------------------------------------------------------------- frills on the upper arms: apart from the dress
 def frill_(s, v, a, off=0):
     """The short wide sleeve; a = 0 is up. v: from the shoulder (0) to the hem (1)."""
-    x = .120 + .180 * v; r = mix(v, .040, .050, .064) + off; up = math.cos(a); k = 1 + .08 * v * math.cos(6 * a)
+    x = .120 + .215 * v; r = mix(v, .040, .050, .064) + off; up = math.cos(a); k = 1 + .08 * v * math.cos(6 * a)
     return Vector((s * x, .022 + math.sin(a) * r * k, 1.329 + up * r * k * (.90 if up > 0 else 1.30)))
 
 # ---------------------------------------------------------------- locks, braids, charms of the belt
@@ -54,9 +54,9 @@ for n_ in LOCKS:                                        # four pieces each, on t
 for s, k in ((1, "L"), (-1, "R")):
     LOCKS[f"Hair_lock_long{k}"] = [skull(s * deg(68), deg(26), .016), Vector((s * .132, -.024, 1.540)), Vector((s * .126, -.034, 1.470)), Vector((s * .116, -.056, 1.410)), Vector((s * .112, -.078, 1.362)), Vector((s * .122, -.092, 1.335))]
     # from behind the ear forward over the cape, down the front to the belt (sheet); eight pieces, so that Sway.cs lets it hang as a rope
-    LOCKS[f"Hair_braid{k}"] = [Vector(p) for p in ((s * .112, .000, 1.492), (s * .110, -.048, 1.450), (s * .104, -.098, 1.405), (s * .099, -.134, 1.362), (s * .096, -.154, 1.322), (s * .094, -.164, 1.285), (s * .092, -.166, 1.255), (s * .091, -.162, 1.225), (s * .090, -.156, 1.192))]
+    LOCKS[f"Hair_braid{k}"] = [Vector(p) for p in ((s * .112, .000, 1.492), (s * .110, -.048, 1.450), (s * .104, -.092, 1.405), (s * .099, -.122, 1.362), (s * .096, -.138, 1.322), (s * .094, -.148, 1.285), (s * .092, -.152, 1.255), (s * .091, -.152, 1.225), (s * .090, -.150, 1.192))]
 CHARMS = {}                                             # what hangs from the belt
-for i, (a_, z_, long_, off_) in enumerate(((-.86, 1.030, .200, .034), (.90, 1.030, .105, .034), (1.18, 1.030, .105, .034), (.74, .880, .075, .040))):          # the chain with the brown tassel, two pale tassels, the green drop under the ring of the strap
+for i, (a_, z_, long_, off_) in enumerate(((-.58, 1.062, .200, .034), (.62, 1.062, .105, .034), (.86, 1.062, .105, .034), (.62, .905, .075, .040))):          # the chain with the brown tassel, two pale tassels, the green drop under the ring of the strap
     CHARMS[f"Ribbon_charm_{i}"] = [skirt(a_, z_ - long_ * t, off_ + .008 * t) for t in (0, .34, .67, 1)]
 STAFF, STAFF_UP = Vector((.668, -.004, 1.296)), Vector((0, -1, 0))                                       # in her left fist
 
@@ -72,7 +72,7 @@ def grow():
 TC, TP = 9, 5                                          # chains of the long ends of the cape, pieces in each
 TTOP, TLOW = 1.190, .470
 def tail_at(u, v):
-    s = 2 * u - 1; return Vector((s * mix(v, .150, .205, .262, .312, .350), mix(v, .150, .185, .222, .262, .296) - .045 * abs(s) ** 2.2, TTOP + (TLOW - TTOP) * v))
+    s = 2 * u - 1; return Vector((s * mix(v, .150, .205, .262, .312, .350), mix(v, .150, .185, .222, .262, .296) - .095 * abs(s) ** 2.2, TTOP + (TLOW - TTOP) * v))
 skeleton(grow)
 
 HALF = 0.00                                             # how far her lids are down at rest
@@ -86,7 +86,7 @@ def quiet():
     mouth = float(np.mean([(m @ base[i]).z for i in used("FaceMouth") if abs((m @ base[i]).x) > .012]))
     for i, q in enumerate(base):
         p = m @ q; near = math.exp(-((p.z - mouth) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y)
-        calm[i] += back @ Vector((0, 0, near * (.0072 * min(1, abs(p.x) / .018) ** 1.8 - .0022)))
+        calm[i] += back @ Vector((0, 0, near * (.0036 * min(1, abs(p.x) / .018) ** 1.8 - .0022)))
     # The eyes of the face we start from rise outwards, which looks sly and, from the camera of the fight, angry. Each eye turns a little: inner corner up, outer corner down.
     ring_ = [m @ base[i] for i in used("EyeIris")]; ex, ez = float(np.mean([abs(p.x) for p in ring_])), float(np.mean([p.z for p in ring_]))
     for i, q in enumerate(base):
@@ -128,7 +128,7 @@ SHADES["CLOTH"] = (.76, .76, .86); SHADES["HAIR"] = (.86, .84, .86)
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(); round_chin(); soft_profile(chin_=0)
 short_chin()
-def LAST(): card_face(open_=1.0, wide=.86, tilt=.02, iris_=.92, brow=-.001, stern=-.12, thick=.9); ears_back(); close_needles()      # open, soft, hopeful eyes and a small chin, as on the card
-save(lambda g: np.clip(np.where(g < .5, np.array([.74, .38, .10]) * (.35 + .65 * g / .5), np.array([.74, .38, .10]) + (g - .5) / .5 * np.array([.26, .46, .30])), 0, 1))       # amber
+def LAST(): card_face(open_=1.18, wide=.90, tilt=.02, iris_=1.10, brow=-.001, stern=-.12, thick=.9); ears_back(); close_needles()      # open, soft, hopeful eyes and a small chin, as on the card
+save(lambda g: np.clip(np.where(g < .5, np.array([.80, .27, .04]) * (.35 + .65 * g / .5), np.array([.80, .27, .04]) + (g - .5) / .5 * np.array([.18, .36, .18])), 0, 1))       # amber
 
 own_face()
