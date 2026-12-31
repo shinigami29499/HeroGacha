@@ -87,7 +87,7 @@ public partial class Hud
 
         // The filter at the left: all heroes first, then one tile for each class there is. A second tap on a chosen class takes it back.
         var classes = new List<Job>(); foreach (var j in every) if (!classes.Contains(Kit.Of(j).Class)) classes.Add(Kit.Of(j).Class); classes.Sort();
-        const float Rail = 150; float top = Finger + Gap2, step = Mathf.Min(Finger, (PageH - EdgeB - top) / (classes.Count + 1)), side = step - Gap3;
+        const float Rail = Finger; float top = Finger, step = Mathf.Min(Finger, (PageH - top) / (classes.Count + 1)), side = step - Gap3;          // under the Back button; the touch of the last one may reach into the margin at the foot
         for (int i = 0; i <= classes.Count; i++)
         {
             Job? c = i == 0 ? null : classes[i - 1]; var r = At(all, 40, top + (i) * step, Rail, step); places["class" + (c is { } named ? named.ToString() : "all")] = r; bool on = onlyClass == c; float x = (Rail - side) / 2, y = (step - side) / 2;
@@ -110,7 +110,7 @@ public partial class Hud
         // A plate of the head of the page, as high as the Back button, and as high as a finger to touch.
         RectTransform Plate(float x, float w, string place, Color fill, Action act)
         {
-            var r = At(all, x, EdgeT, w, BackH); places[place] = r; Flat(At(r, 0, 5, w, BackH), Shade).Round(CornerM).Soft(16); Flat(At(r, 0, 0, w, BackH), fill).Round(CornerM); OnTap(Flat(At(r, 0, -Mathf.Min(EdgeT, (Finger - BackH) / 2), w, Finger), Clear), act); return r;
+            var r = At(all, x, EdgeT, w, BackH); Flat(At(r, 0, 5, w, BackH), Shade).Round(CornerM).Soft(16); Flat(At(r, 0, 0, w, BackH), fill).Round(CornerM); var tap = Flat(At(r, 0, -Mathf.Min(EdgeT, (Finger - BackH) / 2), w, Finger), Clear); places[place] = tap.rectTransform; OnTap(tap, act); return r;
         }
     }
 
