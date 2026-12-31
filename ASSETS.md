@@ -71,3 +71,5 @@
 - **WAI-illustrious-SDXL v17.0** (picture model for drafts; `E:/Tool/ComfyUI/shared/models/checkpoints/waiIllustrious-v17.safetensors`, not in Git). From civitai.com/models/827184, downloaded 31 December 2026 with the owner's yes. Page terms: no credit needed, generated pictures may be used commercially, the model may not be sold. Built on Illustrious XL (Fair AI Public License 1.0-SD).
 
 - **xinsir ControlNet OpenPose SDXL** (pose control for drafts; in ComfyUI's `controlnet` folder, not in Git). From huggingface.co/xinsir/controlnet-openpose-sdxl-1.0, downloaded 31 December 2026 with the owner's yes. Apache 2.0.
+
+- **lbpcascade_animeface** (finds anime faces for the drawing setup; `D:/AnimeArt/comfy-style/lbpcascade_animeface.xml`, not in Git). From github.com/nagadomi/lbpcascade_animeface, downloaded 31 December 2026 with the owner's yes. MIT licence, (c) 2011 nagadomi.
