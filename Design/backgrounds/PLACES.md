@@ -42,4 +42,6 @@ The pictures are our proposal; the places come from the chapter texts (`Assets/G
 | The pale shore of the spirit realm (`pale-shore`) | 81-84 | spirit realm of white mist, a wide river with a flat ferry boat and landing, no birds, pearl and pale teal | 134 |
 | The still pools (`mirror-pools`) | 85-87 | chain of mirror still pools in pale mist, small low house far off, silver teal and rose | 135 |
 | The dark bank where the sister stands (`spirit-bank`) | 88-90 | night bank of the spirit river, drifting soul lights, dark smoke, deep indigo and pale fire | 136 |
-| The road on the night the last god lay down (`night-road`) | 91 | ancient road under a sky crowded with stars, falling lights, indigo and silver | 137 |
+| The training yard of the red fortress (`red-fortress`) | no chapter yet | cliff fortress of red stone, crimson cloth, dark bronze inlay, ember dusk | 137 |
+| The swordsmen yard of the hidden village (`hidden-village`) | no chapter yet | hidden mountain village of swordsmen, weathered wooden houses with grey tile roofs, bamboo, pale jade and soft grey, morning mist | 138 |
+| The road on the night the last god lay down (`night-road`) | 91 | ancient road under a sky crowded with stars, falling lights, indigo and silver | 139 |
