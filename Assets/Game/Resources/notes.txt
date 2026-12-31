@@ -1,3 +1,7 @@
+# 52 1.46 2026-12-31
+- Recruit shows four heroes at a time in a ring that you turn with your finger or the mouse wheel.
+- On the small hero cards every face is now shown at the same size.
+
 # 51 1.45 2026-12-31
 - All fire is now made inside the game, and barriers take the colour of the hero who gives them.
 - Reinhart and Suyin have their own sounds.
