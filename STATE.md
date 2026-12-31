@@ -109,6 +109,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Reinhart's grip and outfit** (owner, 1 January 2027: "fix weird hand and sword carrying. fix poor out", with a screenshot, `D:/AnimeArt/HeroGacha/work/owner-feedback-2027-01-01/reinhart-grip.png`; "poor out" read as poor outfit): Model lead 152, before Reinhart is READY; the new Reinhart model does not go out until it is fixed.
 
+**Isveig upgrade** (owner, 1 January 2027: "Iseveig -> art + model upgrade"; lore in `Design/story/OWNER.md`, last part; name stays): `D:/AnimeArt/HeroGacha/work/isveig-owner-2027-01-01/` card.webp, sheet.webp (twin chained ice axes). Model lead 152: card may go in early, model at the end of its queue, with dark briefs under the open sides so nothing shows in motion (heroes are adults, never sexualised). Story text: a Story lead in the next round.
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):
