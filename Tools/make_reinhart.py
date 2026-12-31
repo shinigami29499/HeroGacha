@@ -12,8 +12,8 @@ if len(args) < 3 or not args[2]: review = None
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours: plain, shade, light
-SHADED = dict(skin=("f8d3b4", "d99f7f", "ffe6d0"), hair=("cb3038", "7e1626", "f2645a"), under=("6b4a43", "4a302d", "8a645a"), steel=("94a3bb", "5a6684", "dbe5f2"), iron=("4c546c", "2c3043", "7a849d"),
-              cream=("dfccae", "a98d72", "f8ecd6"), lining=("cdbfbd", "94858c", "e4d8d3"), red=("cc3b40", "87222f", "e8655c"), leather=("6d4330", "3e2419", "a06a4c"), dleather=("4a352f", "2b1e1d", "6c5046"),
+SHADED = dict(skin=("f8d3b4", "d99f7f", "ffe6d0"), hair=("cb3038", "7e1626", "f2645a"), under=("6b4a43", "4a302d", "8a645a"), steel=("98a4b6", "4f5a74", "f2f7fd"), iron=("4c546c", "2c3043", "7a849d"),
+              cream=("e0cdb2", "9a7f69", "fdf3e2"), lining=("cdbfbd", "94858c", "e4d8d3"), red=("cc3b40", "87222f", "e8655c"), leather=("6d4330", "3e2419", "a06a4c"), dleather=("4a352f", "2b1e1d", "6c5046"),
               trouser=("463834", "2a2022", "685650"), dark=("3a2f2e", "211a1c", "584844"), blade=("d3e3f6", "93a9d8", "ffffff"), glow=("4ab4ea", "2b7fcb", "b8f6ff"), grip=("29323f", "161b26", "4b586b"), silver=("9fa3b0", "62667a", "dfe3ea"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
