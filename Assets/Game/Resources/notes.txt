@@ -1,3 +1,10 @@
+# 62 1.56 2027-01-01
+- Celestia is now a hero you can recruit. She heals the team and her ultimate brings back every fallen ally.
+- Anselm is a new knight who takes part of the damage meant for his allies.
+- Anselm's ultimate calls golden soldiers who fight beside the team and can rise again.
+- Your heroes now have twice their old health.
+- Enemies have 2.2 times their old health, so fights last longer.
+
 # 61 1.55 2027-01-01
 - Amarante and Solenne are the new knight and mage heroes, replacing Severine and Nashira.
 - Your heroes and levels carry over.
