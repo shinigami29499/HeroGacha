@@ -14,13 +14,13 @@ public partial class Hud
     Slab View(RectTransform r, string place, Color tone, float at = .5f) => Resources.Load<Texture>(place) is { } t ? Draw(r, t, Crop(t, r.sizeDelta.x, r.sizeDelta.y, at), tone) : Flat(r, Pit);
 
     /// <summary>The dark panel of a page, in place of the pale frame of Hall. It lies under everything but the ground, so call it after whatever puts a drawing at index 1. hero: her colour in place of a picture.</summary>
-    void Deck(RectTransform root, string place, string hero = null)
+    void Deck(RectTransform root, string place, string hero = null, Color? tone_ = null)
     {
         foreach (Transform t in root) if (t.Find("Frame") is { } frame) { frame.gameObject.SetActive(false); Destroy(frame.gameObject); }
         var board = Box(root, Mid, 0, 0, PageW, PageH); board.localScale = Vector3.one * Fitting; board.SetSiblingIndex(1);
         const float x = 16, top = 124; float w = PageW - 2 * x, h = PageH - top - 14; var p = At(board, x, top, w, h);
         Flat(At(p, 0, 8, w, h), new Color(.05f, .04f, .1f, .35f)).Round(CornerL).Soft(26);
-        if (hero == null) { Flat(At(p, 0, 0, w, h), Pit).Round(CornerL); View(At(p, 0, 0, w, h), place, new Color(.30f, .31f, .42f)).Round(CornerL); }
+        if (hero == null) { Flat(At(p, 0, 0, w, h), Pit).Round(CornerL); View(At(p, 0, 0, w, h), place, tone_ ?? new Color(.30f, .31f, .42f)).Round(CornerL); }
         else { var (tone, dark) = Dusks[Own(hero)]; Flat(At(p, 0, 0, w, h), tone).Foot(dark).Round(CornerL); }
         Flat(At(p, 10, 10, w - 20, h - 20), A(Color.white, .16f)).Round(CornerM).Line(1.5f); Marks(p, w, h, A(Fire, .8f));
     }

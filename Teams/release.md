@@ -1,5 +1,14 @@
 # Release lead
 
+## 1.54 is out (1 January 2027, build 60)
+
+- **Out:** built from `cf1cab0e`, version commit `fe09c668` on `origin/main`, APK 394 MB, Windows 474 MB, small updates from 1.53 (23.2 MB), 1.52 (88.6 MB) and 1.51 (103.6 MB); the download address answers 1.54 from outside. On the Drive (`Latest` and `App versions/1.54 (2027-01-01)`). Released by Design lead 152.
+- **In:** Design `c2a3deae` (painted views of chapters 1 to 12 on the story screens) and Environment `4e6c8a7d` (new floors for the Gale Pass, the Kiln and the white vault). Nothing from the Model branch. Patch lines by a UI writer worker (in `notes.txt`).
+- **Checked:** compile, comments, old saves, one demo fight in silent batch Unity on `cf1cab0e`, update download; `Build/contents.txt` shows the new views and floors compressed. The views were looked at on their screens before the release (`touch views`).
+- **Not checked:** phone, Windows self-update, the new floors in the built game.
+- **Space:** for this one only the `Library` of the releasing worktree `reverent-wu-447d64` was removed.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-154/turn.sh` and `ship.py`, from `.claude/worktrees/reverent-wu-447d64` (branch `claude/ecstatic-boyd-7f6bb3`). The main folder was not pulled: its uncommitted Unity files were left alone.
+
 ## 1.53 is out (1 January 2027, build 59)
 
 - **Out:** built from `1027f9fc`, version commit `599111ce` on `origin/main`, APK 385 MB, Windows 463 MB, small updates from 1.52 (78.5 MB), 1.51 (94.5 MB) and 1.50 (135.3 MB); the download address answers 1.53 from outside. On the Drive (`Latest` and `App versions/1.53 (2027-01-01)`). Released by Environment lead 152.

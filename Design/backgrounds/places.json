@@ -1,0 +1,798 @@
+[
+ {
+  "id": "lin-village",
+  "name": "Lin's village, the night of the flame",
+  "chapters": [
+   1
+  ],
+  "look": "old border village, timber and clay houses, straw roofs, deep night blue and ember orange",
+  "tone": "muted warm brown and olive green",
+  "story": "(burning building:1.4), (house on fire:1.3), flames and black smoke pouring from one thatched cottage close by, dark village lane, night",
+  "ground": "trodden brown village earth, many small pebbles, a few flat stones, small cracks, bits of straw, short grass at the edges",
+  "lane": "#94775e",
+  "edge": "#69724e",
+  "paved": false,
+  "seed": 101,
+  "seeds": {
+   "story": 221
+  },
+  "avoid": {
+   "story": "campfire, bonfire, fire pit, flower field, fire in the sky"
+  },
+  "even": false
+ },
+ {
+  "id": "mountain-yard",
+  "name": "The mountain house and its swept yard",
+  "chapters": [
+   2,
+   4,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102
+  ],
+  "look": "small wooden house with a grey tile roof on a green grassy hillside, forested green hills behind, wooden fence, one old pine, summer morning, soft gold and green",
+  "tone": "soft morning gold and pale green",
+  "story": "a swept earth yard before the house, a pot by the door, green hills and white clouds beyond",
+  "ground": "swept bare earth yard, smooth packed soil, only a few small scattered pebbles, pine needles, short grass at the edges",
+  "lane": "#c2a983",
+  "edge": "#6f7a55",
+  "paved": false,
+  "seed": 102,
+  "seeds": {
+   "story": 202
+  },
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "ford",
+  "name": "The ford under the mountain",
+  "chapters": [
+   3
+  ],
+  "look": "wide clear shallow river in a quiet forest, smooth stones, a few amber autumn leaves, deep green and amber",
+  "tone": "cool green and amber",
+  "story": "shallow river crossing on flat stepping stones, grey grass on the far bank, silent pine and oak woods",
+  "ground": "shallow riverbed of smooth round pebbles and flat stones under still clear water, a few autumn leaves, grassy banks at the far and near edges",
+  "lane": "#8fa6a0",
+  "edge": "#8a7a4e",
+  "paved": false,
+  "seed": 103,
+  "seeds": {
+   "story": 203
+  },
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "valley-road",
+  "name": "The long road through the valleys",
+  "chapters": [
+   5
+  ],
+  "look": "quiet country valley, green and tan farmland, dirt road, low stone walls, a single wooden table set with cups, muted olive green turning to blue grey",
+  "tone": "faded tan turning to blue grey",
+  "story": "a winding dirt road in the foreground leading over the hills, one wooden table with cups beside the road",
+  "ground": "old country road of smooth packed earth, two shallow ruts, short pale green grass at the edges",
+  "lane": "#b39f80",
+  "edge": "#808a68",
+  "paved": false,
+  "seed": 104,
+  "seeds": {
+   "story": 214,
+   "ground": 234
+  },
+  "avoid": {
+   "ground": "stones, rocks, pebbles, gems, crystals"
+  },
+  "even": false
+ },
+ {
+  "id": "elm-cross",
+  "name": "Elm Cross, the town where all woke",
+  "chapters": [
+   6
+  ],
+  "look": "market town with tall timber houses, warm lamps in every window, deep blue evening and gold light",
+  "tone": "warm gold and deep blue grey",
+  "story": "market square at night seen from the hill, every window lit",
+  "ground": "market square paved with large irregular cobblestones, visible joints, a little flat straw and moss at the edges",
+  "lane": "#8b7a74",
+  "edge": "#4a4a5c",
+  "paved": true,
+  "seed": 105,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "herb-village",
+  "name": "Tansy's village and its one street",
+  "chapters": [
+   7,
+   33,
+   34
+  ],
+  "look": "small farming village, low houses with thatched roofs, herb gardens, huge leeks and marrows, drying herbs, warm green and lamp yellow",
+  "tone": "warm green and soft yellow",
+  "story": "one village street with a lamp at each door, evening",
+  "ground": "village street of packed earth and worn cobbles, herb beds, vegetable leaves and flowers at the edges",
+  "lane": "#ab9474",
+  "edge": "#587048",
+  "paved": true,
+  "seed": 106,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "dawn-road",
+  "name": "The border road of the golden banner",
+  "chapters": [
+   8,
+   9,
+   12
+  ],
+  "look": "misty border grass meadows, short old stone milestones, golden cloth banner on a wooden pole, pale rose and gold dawn",
+  "tone": "pale rose and gold",
+  "story": "an empty dirt road through morning mist, one single golden banner on a pole beside an old milestone",
+  "ground": "wide dirt road, dew, patches of pale grass and small weeds at the edges",
+  "lane": "#c3ab8c",
+  "edge": "#8c9474",
+  "paved": false,
+  "seed": 107,
+  "seeds": {
+   "story": 227
+  },
+  "avoid": {
+   "story": "lamp post, street lamp, lantern"
+  },
+  "even": false
+ },
+ {
+  "id": "evening-road",
+  "name": "The camp by the evening road",
+  "chapters": [
+   10
+  ],
+  "look": "roadside camp under old leafy oak trees in late summer, green grass, a small campfire, folded blankets, violet and warm orange evening",
+  "tone": "muted violet and warm orange",
+  "story": "a road at evening with a small campfire and a kettle",
+  "ground": "trampled earth of a roadside camp, only a few fallen leaves, small stones, grass at the edges",
+  "lane": "#9c8070",
+  "edge": "#6b6a4a",
+  "paved": false,
+  "seed": 108,
+  "seeds": {
+   "story": 208,
+   "ground": 208
+  },
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "sheepfold-fork",
+  "name": "The fork with the milestone and the sheepfold",
+  "chapters": [
+   11
+  ],
+  "look": "green summer hill farmland, low dry stone walls, a round dry stone enclosure, a gold painted stone marker, soft noon",
+  "tone": "fresh green and soft tan",
+  "story": "a dirt path splitting into two paths at the stone marker, the sheep pen beside it, a small broken wooden bridge",
+  "ground": "wide dirt road through short green grass, wool tufts and small stones at the edges",
+  "lane": "#b7a47e",
+  "edge": "#6f8a52",
+  "paved": false,
+  "seed": 109,
+  "seeds": {
+   "story": 209,
+   "ground": 209
+  },
+  "avoid": {
+   "story": "cliff, canyon, giant rocks, megalith, night, stars, torii, gate, shrine"
+  },
+  "even": false
+ },
+ {
+  "id": "silver-road",
+  "name": "The road north to Argenmere",
+  "chapters": [
+   13
+  ],
+  "look": "northern lake country, silver birches, cool silver grey and pale blue",
+  "tone": "cool silver grey and pale blue",
+  "story": "a path through silver birches toward a far shining city",
+  "ground": "soft earth path with small neat footprints, white flowers, birch leaves at the edges",
+  "lane": "#a9a8ad",
+  "edge": "#6c7b80",
+  "paved": false,
+  "seed": 110,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "silver-city",
+  "name": "The Silver City",
+  "chapters": [
+   14
+  ],
+  "look": "silver and pale stone city around a perfectly still lake, mirrors in doorways, polished, pale blue and lavender",
+  "tone": "pale blue, silver and lavender",
+  "story": "clean streets with mirrored doorways beside the lake",
+  "ground": "street paved with large irregular polished pale grey flagstones, visible joints lined with silver, short moss at the edges",
+  "lane": "#c4c6d2",
+  "edge": "#8388a4",
+  "paved": true,
+  "seed": 111,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "silver-palace",
+  "name": "The Regent's palace",
+  "chapters": [
+   15,
+   16
+  ],
+  "look": "silver palace with tall mirrors, thin columns, deep blue carpets, moonlight",
+  "tone": "silver and deep blue",
+  "story": "a long hall of mirrors with tall windows over the lake",
+  "ground": "polished marble floor with silver geometric inlay, a long deep blue carpet edge",
+  "lane": "#b9bccb",
+  "edge": "#40496e",
+  "paved": true,
+  "seed": 112,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "silver-doors",
+  "name": "The shut room and its silver doors",
+  "chapters": [
+   17,
+   18
+  ],
+  "look": "windowless corridor of identical silver doors, cold white light, silver and ice blue",
+  "tone": "silver and ice blue",
+  "story": "a long silver corridor of shut doors, grey water rising on the floor",
+  "ground": "riveted silver metal floor plates, cold reflections, a thin sheet of grey water at the edges",
+  "lane": "#aeb4c2",
+  "edge": "#666c80",
+  "paved": true,
+  "seed": 113,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "silver-lake",
+  "name": "The shore of the Silver Lake",
+  "chapters": [
+   21
+  ],
+  "look": "open lake shore below the silver city, yellow weed flowers between the stones, sunrise breaking the grey",
+  "tone": "pale grey and soft yellow",
+  "story": "wide lake shore, the city behind, light returning over the water",
+  "ground": "pale lakeside paving stones with yellow weed flowers between them, water lapping at the far edge",
+  "lane": "#c6c2bc",
+  "edge": "#7f93a8",
+  "paved": true,
+  "seed": 114,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "under-stair",
+  "name": "The stair under the palace",
+  "chapters": [
+   19,
+   20,
+   22
+  ],
+  "look": "ancient grey stone stair going down under the palace, silver sconces, colourless shadow, one gold banner",
+  "tone": "colourless stone grey",
+  "story": "wide stair descending into darkness, faint silver lamps",
+  "ground": "wide worn grey stone landing, cracks, grey mist and darkness at the edges",
+  "lane": "#83828c",
+  "edge": "#282833",
+  "paved": true,
+  "seed": 115,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "black-mere",
+  "name": "The black shore under the world",
+  "chapters": [
+   23
+  ],
+  "look": "black still water that reflects nothing, hanging roots overhead, one warm ember light, black and deep violet",
+  "tone": "black and deep violet",
+  "story": "a black shore under hanging roots, a tiny warm glow",
+  "ground": "black sand shore, dark pebbles, motionless black water at the far edge, thin flat roots at the near edge",
+  "lane": "#4a4450",
+  "edge": "#17151f",
+  "paved": false,
+  "seed": 116,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "still-town",
+  "name": "The Still Town",
+  "chapters": [
+   24,
+   27
+  ],
+  "look": "silent copied town under the world, crooked houses, washing lines, tables laid for supper, drained grey blue with one warm window",
+  "tone": "drained grey blue",
+  "story": "lane of grey houses with laid tables and hanging washing",
+  "ground": "grey cobbled lane, faded and colourless, dust and grey weeds at the edges",
+  "lane": "#8e8d92",
+  "edge": "#4b4d5a",
+  "paved": true,
+  "seed": 117,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "lamp-orchard",
+  "name": "The orchard of caged lights",
+  "chapters": [
+   25,
+   26
+  ],
+  "look": "leafless black trees hung with small cages each holding a little light, violet darkness, warm sparks",
+  "tone": "deep violet and plum",
+  "story": "orchard of bare trees full of glowing cages",
+  "ground": "dark soil with twisted roots, fallen black petals at the edges",
+  "lane": "#574a56",
+  "edge": "#241f2e",
+  "paved": false,
+  "seed": 118,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "lamp-hill",
+  "name": "The hill of dead lamps",
+  "chapters": [
+   28,
+   29,
+   30
+  ],
+  "look": "hill made of heaps of dead broken lamps, colourless grey, one stubborn warm light far above",
+  "tone": "colourless ash grey",
+  "story": "a mountain of dead lamps under an empty sky",
+  "ground": "ground of broken old lanterns and glass trodden flat, grey ash, broken glass at the edges",
+  "lane": "#77747a",
+  "edge": "#35333d",
+  "paved": false,
+  "seed": 119,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "lamp-road",
+  "name": "The road of lamps into Orisande",
+  "chapters": [
+   31
+  ],
+  "look": "golden kingdom avenue, ivory stone, golden banners, rows of bronze lamps, flower petals, sunset gold",
+  "tone": "ivory and warm gold",
+  "story": "a broad avenue of lamps leading to the holy city",
+  "ground": "avenue paved with large irregular ivory flagstones, visible joints lined with gold, a few flower petals, golden border stones at the edges",
+  "lane": "#d8c6a0",
+  "edge": "#a88d55",
+  "paved": true,
+  "seed": 120,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "throne-hall",
+  "name": "The throne hall of the empty seat",
+  "chapters": [
+   32,
+   35,
+   40
+  ],
+  "look": "golden kingdom throne hall, ivory columns, stained glass, a crown resting on an empty throne, gold and ivory",
+  "tone": "gold and ivory",
+  "story": "tall hall with coloured light falling on an empty golden throne",
+  "ground": "ivory and gold marble floor with a great sun pattern, long crimson runner at the edge",
+  "lane": "#d5c299",
+  "edge": "#8e5a4a",
+  "paved": true,
+  "seed": 121,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "white-vault",
+  "name": "The vault with the pale stone and lamps",
+  "chapters": [
+   36,
+   37,
+   38,
+   39
+  ],
+  "look": "underground vault below the throne, a pale altar stone ringed with lamps, great book stands, candle gold on dark brown",
+  "tone": "warm ochre and dark brown",
+  "story": "stone vault with a ring of lamps around a pale altar stone",
+  "ground": "old stone floor of large irregular flagstones, visible dark joints, a little dust in the joints",
+  "lane": "#8f7d66",
+  "edge": "#5a4a40",
+  "paved": true,
+  "seed": 122,
+  "seeds": {
+   "ground": 232
+  },
+  "avoid": {},
+  "even": true
+ },
+ {
+  "id": "gale-pass",
+  "name": "The Gale Pass",
+  "chapters": [
+   41,
+   48,
+   49,
+   50
+  ],
+  "look": "high snow pass, a carved stone woman holding a flame, prayer ropes, hard wind, ice blue and storm grey",
+  "tone": "ice blue and storm grey",
+  "story": "snow pass with the carved woman at its head",
+  "ground": "trodden wind packed snow over pale grey rock, long soft wind ridges running from left to right, pale grey rock showing faintly through",
+  "lane": "#8a92a2",
+  "edge": "#848c9c",
+  "paved": "snow",
+  "seed": 123,
+  "seeds": {
+   "ground": 223
+  },
+  "avoid": {
+   "ground": "rock, stones, pebbles, boulders, dots"
+  },
+  "even": true
+ },
+ {
+  "id": "skarne-halls",
+  "name": "The low halls of Skarne",
+  "chapters": [
+   42,
+   43
+  ],
+  "look": "low long timber halls with turf roofs in snow, thick posts, knotted ropes, fire light in blue dusk",
+  "tone": "blue grey and warm amber",
+  "story": "village of low halls under falling snow",
+  "ground": "trodden snow and timber boardwalk, rope ends at the edges",
+  "lane": "#c3c2c8",
+  "edge": "#5d5f72",
+  "paved": false,
+  "seed": 124,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "ice-valley",
+  "name": "The valley of the sleepers",
+  "chapters": [
+   44,
+   45,
+   46,
+   47
+  ],
+  "look": "long silent white valley of clear ice, standing carved stone, dim shapes under the ice, moonlit pale blue",
+  "tone": "pale blue and white",
+  "story": "a wide valley of ice with one great standing stone",
+  "ground": "flat clear blue ice with fine cracks, thin powder snow and small stone shards only at the far and near edges",
+  "lane": "#8fa9c0",
+  "edge": "#b9c8d6",
+  "paved": "ice",
+  "seed": 125,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "vellamar-quay",
+  "name": "The quay of Vellamar",
+  "chapters": [
+   51,
+   52,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60
+  ],
+  "look": "bright free port, painted wooden piers, sails, green glowing bottles, turquoise sea and coral orange sunset",
+  "tone": "weathered brown, turquoise and coral",
+  "story": "harbour market with stalls of green bottles and a long game table on the quay",
+  "ground": "pier deck of long weathered wooden planks running from left to right, dark gaps between the boards, a few shells and small puddles, worn stone quay at the edges",
+  "lane": "#b08d68",
+  "edge": "#6f8c88",
+  "paved": "planks",
+  "seed": 126,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "sea-isles",
+  "name": "The washing isles",
+  "chapters": [
+   53
+  ],
+  "look": "small green islands with washing hung like flags, clear turquoise shallows, white cloud",
+  "tone": "sand yellow and clear turquoise",
+  "story": "ferry boat among small islands with flying washing",
+  "ground": "sandbank in clear turquoise shallows, shells, driftwood and grass tufts at the edges",
+  "lane": "#dccb9c",
+  "edge": "#4ba3a0",
+  "paved": false,
+  "seed": 127,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "red-sands",
+  "name": "The red road of Cindral",
+  "chapters": [
+   61
+  ],
+  "look": "endless red desert, red sky, stone waymarkers, deep red and ochre",
+  "tone": "deep red and ochre",
+  "story": "a line of travellers marks across red dunes toward a far door",
+  "ground": "red desert sand with ripples, half buried red stone slabs, small bones and grit at the edges",
+  "lane": "#b5604a",
+  "edge": "#6e2f2c",
+  "paved": false,
+  "seed": 128,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "ledger-hall",
+  "name": "The hall of ledgers",
+  "chapters": [
+   62,
+   63
+  ],
+  "look": "demon counting hall of dark red stone, towering shelves of account books, brass lamps, parchment",
+  "tone": "dark red and brass",
+  "story": "high hall lined with ledgers and contracts",
+  "ground": "dark red tiled floor with brass lines, loose parchment, ink stains at the edges",
+  "lane": "#8c4f43",
+  "edge": "#3a2226",
+  "paved": true,
+  "seed": 129,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "kiln",
+  "name": "The Kiln of the maker",
+  "chapters": [
+   64,
+   65,
+   68,
+   69
+  ],
+  "look": "vast cool clay kiln, endless shelves of unfinished clay figures, terracotta and ash grey",
+  "tone": "terracotta and ash grey",
+  "story": "cavern of shelves holding half made clay creatures",
+  "ground": "dry terracotta clay floor, many small irregular cracks all over, a few tiny pottery crumbs",
+  "lane": "#a86f52",
+  "edge": "#4f3a34",
+  "paved": false,
+  "seed": 130,
+  "seeds": {
+   "ground": 230
+  },
+  "avoid": {},
+  "even": true
+ },
+ {
+  "id": "great-door",
+  "name": "The great door with the blank line",
+  "chapters": [
+   66,
+   67,
+   70
+  ],
+  "look": "giant ancient door of red bronze carved with rows of script, red mountain, evening",
+  "tone": "red bronze and dark brown",
+  "story": "a colossal sealed door in a red cliff with a parchment nailed to it",
+  "ground": "worn red stone steps and paving before a great door, scorch marks, spilled salt at the edges",
+  "lane": "#a4634f",
+  "edge": "#55292a",
+  "paved": true,
+  "seed": 131,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "deep-wood",
+  "name": "The deep wood of Thornwild",
+  "chapters": [
+   71,
+   72,
+   73
+  ],
+  "look": "impossibly lush ancient forest, huge oaks, hanging villages, mossy pact stones, rich green and gold shafts of light",
+  "tone": "rich green and gold",
+  "story": "forest clearing with a ring of mossy standing stones",
+  "ground": "moss and forest earth, flat roots, fallen blossoms, moss and flat mossy stones at the edges",
+  "lane": "#7d8a4f",
+  "edge": "#33502f",
+  "paved": false,
+  "seed": 132,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "far-glade",
+  "name": "The glade of blue flowers over the graves",
+  "chapters": [
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80
+  ],
+  "look": "quiet forest glade carpeted with blue flowers over old graves, one great heart oak, soft blue and green",
+  "tone": "soft blue and green",
+  "story": "a narrow swept path ending in a glade of blue flowers",
+  "ground": "swept bare earth and short grass, only a few tiny blue flowers in the middle, thick small blue flowers at the far and near edges, no stones",
+  "lane": "#8a8a66",
+  "edge": "#5c6f9c",
+  "paved": false,
+  "seed": 133,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "pale-shore",
+  "name": "The pale shore of the spirit realm",
+  "chapters": [
+   81,
+   82,
+   83,
+   84
+  ],
+  "look": "spirit realm of white mist, a wide river with a flat ferry boat and landing, no birds, pearl and pale teal",
+  "tone": "pearl and pale teal",
+  "story": "landing on a wide misty river at dusk",
+  "ground": "pale fine sand, a few smooth flat pebbles, still water and a wooden landing edge only at the far and near edges",
+  "lane": "#a7aa9f",
+  "edge": "#6f8c92",
+  "paved": false,
+  "seed": 134,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "mirror-pools",
+  "name": "The still pools",
+  "chapters": [
+   85,
+   86,
+   87
+  ],
+  "look": "chain of mirror still pools in pale mist, small low house far off, silver teal and rose",
+  "tone": "silver teal and rose",
+  "story": "still pools reflecting a low house in a hungry year",
+  "ground": "flat stones between mirror still pools, pale moss, soft reflections",
+  "lane": "#a9bab8",
+  "edge": "#5a7882",
+  "paved": false,
+  "seed": 135,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "spirit-bank",
+  "name": "The dark bank where the sister stands",
+  "chapters": [
+   88,
+   89,
+   90
+  ],
+  "look": "night bank of the spirit river, drifting soul lights, dark smoke, deep indigo and pale fire",
+  "tone": "deep indigo and grey",
+  "story": "a dark river bank with drifting lights and a long laid table",
+  "ground": "dark river bank earth, fallen grey leaves at the edges",
+  "lane": "#5a5870",
+  "edge": "#1e1d35",
+  "paved": false,
+  "seed": 136,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "red-fortress",
+  "name": "The training yard of the red fortress",
+  "chapters": [],
+  "look": "cliff fortress of red stone, crimson cloth, dark bronze inlay, ember dusk",
+  "tone": "brick red and dark bronze",
+  "story": "training yard high on a cliff fortress of red stone, towers and crimson banners, ember sunset",
+  "ground": "training yard paved with large irregular worn red flagstones, visible dark joints, grit and flat pebbles at the edges",
+  "lane": "#a5584a",
+  "edge": "#6e423a",
+  "paved": true,
+  "seed": 137,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "hidden-village",
+  "name": "The swordsmen yard of the hidden village",
+  "chapters": [],
+  "look": "hidden mountain village of swordsmen, weathered wooden houses with grey tile roofs, bamboo, pale jade and soft grey, morning mist",
+  "tone": "pale jade and soft grey",
+  "story": "swordsmen training yard between wooden houses and bamboo, mist and mountains behind",
+  "ground": "swept earth yard with flat stepping stones, fallen bamboo leaves, pale moss at the edges",
+  "lane": "#b7b19c",
+  "edge": "#7f9a86",
+  "paved": false,
+  "seed": 138,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ },
+ {
+  "id": "night-road",
+  "name": "The road on the night the last god lay down",
+  "chapters": [
+   91
+  ],
+  "look": "ancient road under a sky crowded with stars, falling lights, indigo and silver",
+  "tone": "indigo and silver",
+  "story": "a lone empty road under a vast starry sky",
+  "ground": "ancient flagstone road under starlight, fallen glowing fragments, dark grass at the edges",
+  "lane": "#6f7290",
+  "edge": "#232744",
+  "paved": true,
+  "seed": 139,
+  "seeds": {},
+  "avoid": {},
+  "even": false
+ }
+]

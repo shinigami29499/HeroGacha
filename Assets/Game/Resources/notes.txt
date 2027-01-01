@@ -1,3 +1,13 @@
+# 60 1.54 2027-01-01
+## Screens
+- The story screens of chapters 1 to 12 now show painted views of each chapter's own places.
+- New story views show Lin's village on fire, the mountain house, the ford, the valley road and the town of Elm Cross.
+- Story views also show a village street, the road with the golden banner, the evening camp and the fork in the road.
+## Fight
+- The Gale Pass battle floor is redrawn and now shows snow swept by the wind.
+- The Kiln battle floor no longer has a ring in its middle.
+- The White Vault battle floor no longer has candles painted on it.
+
 # 59 1.53 2027-01-01
 - New battle places in the story: the far glade (chapters 74 to 80) and the pale shore (81 to 84).
 - Also new: the ice valley of the sleepers (chapters 44 to 47) and the Gale Pass (41 and 48 to 50).
