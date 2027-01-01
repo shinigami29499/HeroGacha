@@ -117,6 +117,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Playground screen** (owner, 1 January 2027, three pictures `playground-*.png` in `D:/AnimeArt/HeroGacha/work/owner-feedback-2027-01-01/`): "1. less height for this is okay / 2. skill should also show basic info. on press show tool tips / 2. show her card instead. or better show dropdown or combo box but in better position / dummies also dropdown or combo box. / 3. wording need to be more general". Interface lead 153; wording by a UI writer worker under it. After 1.51.
 
+**Waiting for the next release:** Reinhart's new model, `claude/model-152-61b1b4` `b1ef7916` (build l; take in as `Teams/release.md` says, a plain merge keeps old files). To follow: Lin's fringe fix `954d229d` (film queued). Nashira's night-star check: rule fine, packs made it rare (`claude/fight-154-6d73d8` `8805afff`, `Teams/bugs.md`).
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):
