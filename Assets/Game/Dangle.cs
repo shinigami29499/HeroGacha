@@ -30,7 +30,7 @@ public class Dangle : MonoBehaviour
         for (int i = 0; i < 2; i++) { leg[i, 0] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg); leg[i, 1] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg); leg[i, 2] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); }
         var by = new Dictionary<string, Transform>(); foreach (var t in bones) by[t.name] = t;
         bool sword = by.ContainsKey("Katana"); Grow("Drake", 9); Grow("Chain_L", 6); Grow("Chain_R", 6); Grow("Charm", sword ? 4 : 2); if (sword) { Grow("Charm_left", 5); Grow("Charm_right", 6); } Grow("Thigh_ribbon", 3); Grow("Thigh_band", 3); Grow("Cord_front0", 6); Grow("Cord_front1", 6); Grow("Cord_back", 5); Grow("Gourd", 2);          // left, right, band: the two silk ribbons on the blade of Amarante and the knot on her other thigh
-        if (by.TryGetValue("Hat", out var hat)) hat.localRotation = Quaternion.AngleAxis(-Tip, Vector3.right) * hat.localRotation;          // once: no pose turns this bone
+        if (by.TryGetValue("Hat", out var hat)) hat.rotation = Quaternion.AngleAxis(-Tip, by.TryGetValue("J_Adj_L_FaceEye", out var left) && by.TryGetValue("J_Adj_R_FaceEye", out var right) ? (right.position - left.position).normalized : transform.right) * hat.rotation;          // once: no pose turns this bone. About the line through her eyes: the head bone's own axes lie otherwise in Unity than in Tools/sim, and by them the hat tipped forward over her face
         before = Stands(transform); trunk = Stands(hips); faced = Facing;
         void Grow(string name, int n)
         {
