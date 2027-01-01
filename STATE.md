@@ -20,7 +20,24 @@ Rules the owner gave "for now", "for this session", "for this run" or the like l
 
 - **Step 1 READY:** base bodies and `Tools/proportions.py` pass at `claude/proportions-base` `8e97a966`. They are about 8% taller on screen than today's bodies. Details: `Teams/log/model-proportions.md`.
 - **Step 2 stopped:** Lin and Reinhart meet body measurements, but both face comparisons fail. Branch `claude/proportions-pair` `f3a41dec`; neither model is READY or installed. The saved log records widths of 25.93 cm and 23.74 cm, eye spacing of 12.84 cm and 9.05 cm, and topology mismatches. Weapons and Unity are unchecked. Task log: `Teams/log/model-proportions-pair.md`.
-- **Next:** a fresh Model lead must reconcile the builders' face edits and mesh cuts with the same-face rule, then rerun both comparisons. Preserve individual eyes, brows, hair and paint. Do not install either prototype. After a passing proof pair, step 3 checks shared build, joints, poses, weapons, cloth, motion and face crops before rebuilding the remaining human-like models. Hold release until all heroes are ready.
+- **Next:** the coordinator is taking over the face correction on `claude/proportions-face-fix` (`ec05548f`) because Orca did not start a new lead. Reconcile the builders' face edits and mesh cuts with the same-face rule, then rerun both comparisons. Preserve individual eyes, brows, hair and paint. Do not install either prototype. After a passing proof pair, step 3 checks shared build, joints, poses, weapons, cloth, motion and face crops before rebuilding the remaining human-like models. Hold release until all heroes are ready.
+
+## New request (2 January 2027)
+
+Owner:
+> Battle start with default zoom level = max range.  
+> Each range move further back where max range unit stay far b2. Range need to be recalculate to make up for this  
+> Enemy now start running into battle instead of spawning  
+> Hero placement more scatter so it does not feel stacked  
+> Now have 4 col. Add hero will auto move to that col  
+> Mage and healer is at last row  
+> Range and support is at 4rd row. Ranger now will now will have less range than mage but more capavle in mele combat unless specified otherwise  
+> Range and support can run at slow speed  
+> 3rd col is assassin  
+> 2nd row is warrior  
+> 1 row is knight
+
+**Fight task:** requested; no code changed. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`. Start one Fight lead after committing this note. Interpret the formation consistently and record the choice; no questions to the owner.
 
 
 ## 1.47 is out (31 December, build 53)
