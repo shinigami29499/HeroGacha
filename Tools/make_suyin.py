@@ -22,7 +22,7 @@ for v in body.data.vertices:
 # ---------------------------------------------------------------- from the fight body to the grown one
 JOINT = {b.name: group(b.name)(rig.matrix_world @ b.head_local) for b in rig.data.bones}; fight_build()
 SMALLER = .79                                            # the head of the sheet is smaller than the common one (eyes 31.5 pixels apart, 34.5 from them to the chin)
-LOWER = .0393                                            # and sits lower on a shorter neck: metres of the fight. Both come at the very end (LAST), because every change of the face counts on the common size and place
+LOWER = .0153                                            # and sits lower on a shorter neck: metres of the fight. Both come at the very end (LAST), because every change of the face counts on the common size and place
 def back_way(f, lo, hi):
     xs = np.linspace(lo, hi, 900); ys = np.array([f(x) for x in xs]); return lambda y: float(np.interp(y, ys, xs))
 _tz = back_way(lambda z: small_trunk(Vector((0, 0, z))).z, .02, 1.50); _lz = back_way(lambda z: small_leg(Vector((.083, 0, z))).z, -.03, .95); _ax = back_way(lambda x: small_arm(Vector((x, 0, 1.331))).x, .02, .80)
@@ -33,7 +33,7 @@ def L(x, y, z):
 def A(x, y, z):
     g, s = _ax(abs(x)), 1 if x > 0 else -1; a, b = small_arm(Vector((g, 0, 0))), small_arm(Vector((g, 1, 1))); return Vector((s * g, (y - a.y) / (b.y - a.y), (z - a.z) / (b.z - a.z)))
 JH, SH_, BIG = JOINT["J_Bip_C_Head"].copy(), stand("C_Head").copy(), SIZES["J_Bip_C_Head"] * HEADSIZE * SMALLER
-NEARER = .012; STILL = (0, -NEARER / (1 - SMALLER) / SIZES["J_Bip_C_Neck"], -LOWER / (1 - SMALLER) / SIZES["J_Bip_C_Neck"])          # the point round which the head shrinks at the end: so far off that the joint comes to the front and down by these numbers
+NEARER = .026; STILL = (0, -NEARER / (1 - SMALLER) / SIZES["J_Bip_C_Neck"], -LOWER / (1 - SMALLER) / SIZES["J_Bip_C_Neck"])          # the point round which the head shrinks at the end: so far off that the joint comes to the front and down by these numbers
 def H(x, y, z): return JH + (Vector((x, y + NEARER, z + LOWER)) - SH_) / BIG
 # panels and sleeves move with the bone they hang from, so their bones stand in the fight exactly where the cloth is
 JP, SP, KP = JOINT["J_Bip_C_Hips"].copy(), stand("C_Hips").copy(), SIZES["J_Bip_C_Hips"]
@@ -86,11 +86,12 @@ def paint(one, at):
         at_ = placed([one.data.loops[l].vertex_index - first for l in p.loop_indices])
         for i, l in enumerate(p.loop_indices): uv[l].uv = at_[i] if at_ else uv[l].uv * (4 * CELL / WIDE_)
 
-slim(.020, .060); large_eyes(1.10, .0012, 1.08, 1.06)
+JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0060, .0115, .0178, .0305, .0418, .0498, .0565, .0650, .0712, .0805, .0850))          # the edge of her face on the sheet: narrow, with a small pointed chin; heights from the chin (0) to the eyes (1)
+slim(.045, .060); large_eyes(1.10, .0012, 1.08, 1.06)
 LIGHTS = {}; parts("suyin_parts.py"); HANDFROM = _ax(.500)
 def kept(c, name):
-    """Of the old body only the neck and the hands stay; trunk, arms, legs, feet and scalp are made in suyin_parts.py."""
-    if "Body_00_SKIN" in name and (abs(c.x) > HANDFROM or 1.345 < c.z < 1.56 and abs(c.x) < (.050 if c.z < 1.385 else .105)): return "SKIN", "skin"
+    """Of the old body only the hands stay; trunk, neck, arms, legs, feet and hair are made in suyin_parts.py."""
+    if "Body_00_SKIN" in name and abs(c.x) > HANDFROM: return "SKIN", "skin"
 cut(kept); fight_build(); both(); smaller_head(); round_chin(); soft_profile(.0034, .0018)
 
 LEVEL = .30

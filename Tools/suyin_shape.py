@@ -1,8 +1,8 @@
 """suyin_shape.py: what was measured on the owner's sheet of Suyin (work/suyin-owner-2027-01-01/sheet.webp): colours, trunk, panels, legs, sleeves, hat and the ways of her hair, as places of the fight body in metres. Run by make_suyin.py after the ways into the grown body (T, L, A, H, G).
 Everything is read in pixels of the sheet (1344 x 756). One pixel is PX metres; the floor is row 724, the middle of the front view column 204, that of the back view 978.5. In the left view column 481 is depth 0, in the right view column 690: there the arm, the knee and the heel of the sheet lie on the joints of the body."""
 # ---------------------------------------------------------------- colours: plain, shade, light. The first sixteen are also plain fields of the picture.
-SHADED = dict(skin=("fbe3d6", "e0ab9f", "ffefe6"), hair=("2d2b33", "17161c", "5b5965"), white=("e9e7ec", "b3b1c6", "f8f7f6"), sheer=("dde2ea", "b4bbce", "f2f4f8"),
-              band=("c9dbe4", "9ab1c2", "ebf4f8"), cord=("29282e", "131217", "56545d"), straw=("cba36c", "8f6b45", "e8cc99"), under=("8a6a52", "5b4335", "a58667"),
+SHADED = dict(skin=("fbe3d6", "e0ab9f", "ffefe6"), hair=("33313a", "1b1a21", "686673"), white=("e9e7ec", "b3b1c6", "f8f7f6"), sheer=("dde2ea", "b4bbce", "f2f4f8"),
+              band=("c9dbe4", "9ab1c2", "ebf4f8"), cord=("29282e", "131217", "56545d"), straw=("bb9868", "836545", "dcc496"), under=("8a6a52", "5b4335", "a58667"),
               gold=("b9965c", "6f5433", "efdcae"), tights=("604c44", "3c2e2b", "82695d"), boot=("38373d", "1e1d22", "57565e"), sole=("86817b", "55514c", "a8a39c"),
               gourd=("4d2d28", "281411", "8b5c4e"), red=("931f26", "500e15", "c44c4a"), steel=("b6bcc8", "79808f", "f2f5f8"), sheath=("c6c9d3", "8c91a3", "eceef3"),
               sash=("2b2a30", "17161b", "4a4950"), lace=("33272a", "1c1417", "5c4840"), line=("8c8b93", "5d5c65", "b3b2b8"), wrap=("e6e3e6", "b7b2c0", "f8f6f4"))
@@ -23,10 +23,11 @@ def even(xs, ys):
 turned = lambda a: (a + math.pi) % math.tau - math.pi
 
 # ---------------------------------------------------------------- trunk: row on the sheet, front, back, half width, in pixels from the middle
-TRUNK = [(425, -33, 27, 58), (408, -35, 31, 62), (390, -37, 36, 63.5), (375, -40, 38, 62.5), (360, -43, 37, 59.5), (345, -46, 31, 55.5), (333, -48, 24, 50.5), (320, -49, 15.5, 44), (307, -48.5, 10.5, 38.5), (298, -49, 10, 36), (288, -51, 11, 37.5), (280, -55, 15.5, 41.5), (272, -56.5, 17.5, 42.5), (263, -60, 20, 46),
-         (251, -62.5, 25, 48.5), (241, -60, 27.5, 48), (231, -52, 29, 46), (221, -41.5, 29, 45), (211, -30.5, 27.5, 45), (203, -22.5, 25, 42.5), (197, -18, 22.5, 36), (192, -15, 20, 25), (187, -12.5, 18, 18), (180, -9.5, 15.5, 15), (172, -9, 12, 13)]
+TRUNK = [(425, -33, 27, 58), (408, -35, 31, 62), (390, -37, 36, 63.5), (375, -40, 38, 62.5), (360, -43, 37, 59.5), (345, -46, 31, 55.5), (333, -48, 24, 50.5), (320, -49, 15.5, 44), (307, -48.5, 10.5, 38.5), (298, -49, 10, 36), (288, -51, 11, 37.5), (280, -55, 15.5, 41.5), (272, -57.5, 17.5, 42.5), (263, -61, 20, 46), (256, -62.5, 23, 47.6),
+         (249, -62.8, 25.5, 48.5), (243, -61.6, 27, 48.2), (237, -58.6, 28.3, 47.2), (231, -54, 29, 46), (226, -48.8, 29.1, 45.4), (221, -42.5, 29, 45), (216, -36.2, 28.5, 45), (211, -30.5, 27.5, 45), (203, -22.5, 25, 42.5), (197, -18, 22.5, 36), (192, -15, 20, 25), (187, -12.5, 18, 18), (180, -9.5, 15.5, 15), (172, -9, 12, 13)]
 Z = [Zy(r[0]) for r in TRUNK]; ROUNDED = .90
-def trunk_at(z): return (PX * float(np.interp(z, Z, [r[k] for r in TRUNK])) for k in (1, 2, 3))
+_zq = np.linspace(Z[0], Z[-1], 700); _tq = [np.array([curve(float(z), Z, [r[k] for r in TRUNK]) for z in _zq]) for k in (1, 2, 3)]
+def trunk_at(z): return (PX * float(np.interp(z, _zq, q)) for q in _tq)          # a smooth outline through the measured rows
 def bare_around(z, a, off=0):
     """A place of the trunk in the fight at height z; a = 0 is the front, positive angles go to her left."""
     f, b, w = trunk_at(z); s, c = math.sin(a), math.cos(a); x = math.copysign(abs(s) ** ROUNDED, s) * (w + off); y = (f + b) / 2 - math.copysign(abs(c) ** ROUNDED, c) * ((b - f) / 2 + off)
@@ -38,14 +39,18 @@ def sash_low(a): return 336.5 + 10.5 * math.sin(a)          # the lower edge of 
 
 # ---------------------------------------------------------------- the two long panels. u: from her right edge (-1) to her left (1), v: from under the sash to the hem. Both are open at the sides up to the sash.
 PTOP, PHEM = 322, 614
-_fc = even((322, 360, 400, 440, 480, 520, 560, 617), (1, 1, 1, .5, 1, 1.5, 1.7, 1.8)); _fw = even((322, 335, 350, 380, 400, 440, 480, 520, 560, 617), (43, 43, 43, 41, 40, 36.5, 33, 30.5, 30, 29.3)); _fy = even((322, 335, 400, 540, 617), (-50, -50, -49.5, -49.5, -52)); _fe = even((322, 345, 390, 440, 500, 560, 617), (-29, -32, -37.5, -39.5, -38.5, -36.5, -37))
-_bc = even((322, 350, 400, 500, 617), (0, 1, 0, 0, .5)); _bw = even((322, 335, 350, 400, 440, 500, 560, 617), (44, 45, 45, 47.5, 45, 40.5, 39, 38)); _by = even((322, 335, 360, 390, 430, 480, 520, 600, 617), (19, 27, 40, 43.5, 42.5, 44.5, 48, 56, 57)); _be = even((322, 345, 390, 415, 460, 560, 617), (17, 25, 31, 31.5, 34, 38, 39))
+_fc = even((322, 360, 400, 440, 480, 520, 560, 617), (1, 1, 1, .5, 1, 1.5, 1.7, 1.8)); _fw = even((322, 335, 350, 380, 400, 440, 480, 520, 560, 617), (45.5, 48, 47, 42.5, 40, 36.5, 33, 30.5, 30, 29.3)); _fy = even((322, 335, 400, 540, 617), (-50, -50, -49.5, -49.5, -52)); _fe = even((322, 345, 390, 440, 500, 560, 617), (-29, -32, -37.5, -39.5, -38.5, -36.5, -37))
+_bc = even((322, 350, 400, 500, 617), (0, 1, 0, 0, .5)); _bw = even((322, 335, 350, 400, 440, 500, 560, 617), (45.5, 49, 50, 47.5, 45, 40.5, 39, 38)); _by = even((322, 335, 360, 390, 430, 480, 520, 600, 617), (19, 27, 40, 43.5, 42.5, 44.5, 48, 56, 57)); _be = even((322, 345, 390, 415, 460, 560, 617), (17, 25, 31, 31.5, 34, 38, 39))
 def hem_row(u): return PHEM + 1.8 * math.sin(2.6 * u + .4)
 def panel_row(u, v): return PTOP + (hem_row(u) - PTOP) * v
+def on_hip(x, q, behind, off):
+    """Depth in pixels of a place that lies so far off the hip: up there the panels hug her and meet at the slit, further down they hang free."""
+    f, b, w = (c / PX for c in trunk_at(Zy(q))); s = min(1, abs(x) / (w + off)); c = (1 - s ** (2 / ROUNDED)) ** (ROUNDED / 2); return (f + b) / 2 + (1 if behind else -1) * c * ((b - f) / 2 + off)
+def lying(q): return 1.0 + 1.6 * step(340, 356, q)          # under the sash the panels lie close, below it they are free of the hip
 def front_px(u, v, off=0):
-    q = panel_row(u, v); deep = step(.15, .7, v); return _fc(q) + _fw(q) * u, _fy(q) + (_fe(q) - _fy(q)) * abs(u) ** 2.3 - off / PX + deep * (1.5 * math.cos(2.2 * math.pi * u + .6) + .5 * math.cos(5.1 * math.pi * u)), q
+    q = panel_row(u, v); deep = step(.15, .7, v); x = _fc(q) + _fw(q) * u; y = _fy(q) + (_fe(q) - _fy(q)) * abs(u) ** 2.3; h = on_hip(x, q, False, lying(q)); t = step(400, 372, q); y = min(y + (h - y) * max(t * abs(u) ** 1.5, step(345, 330, q)), h); return x, y - off / PX + deep * (1.5 * math.cos(2.2 * math.pi * u + .6) + .5 * math.cos(5.1 * math.pi * u)), q
 def back_px(u, v, off=0):
-    q = panel_row(u, v); deep = step(.25, .8, v); return _bc(q) + _bw(q) * u, _by(q) + (_be(q) - _by(q)) * abs(u) ** 2.3 + off / PX - deep * (1.7 * math.cos(2.0 * math.pi * u - .5) + .5 * math.cos(4.7 * math.pi * u)), q
+    q = panel_row(u, v); deep = step(.25, .8, v); x = _bc(q) + _bw(q) * u; y = _by(q) + (_be(q) - _by(q)) * abs(u) ** 2.3; h = on_hip(x, q, True, lying(q)); t = step(410, 385, q); y = max(y + (h - y) * max(t * abs(u) ** 1.5, step(360, 335, q)), h); return x, y + off / PX - deep * (1.7 * math.cos(2.0 * math.pi * u - .5) + .5 * math.cos(4.7 * math.pi * u)), q
 def front_panel(u, v, off=0): x, y, q = front_px(u, v, off); return x * PX, y * PX, Zy(q)
 def back_panel(u, v, off=0): x, y, q = back_px(u, v, off); return x * PX, y * PX, Zy(q)
 PCHAINS, PROWS = 7, 9
@@ -71,14 +76,14 @@ def low_row(az):
     a = abs(turned(math.radians(az))) * 180 / math.pi; return float(np.interp(a, (0, 12, 30, 48, 62, 76, 86, 97, 104, 112, 124, 150, 180), (107, 107, 109, 113, 120, 131, 138, 139, 149, 158.5, 166.5, 167.5, 167)))
 def hood_y(x, py):
     """How far in front (pixels) the fringe lies over the forehead: rounder than the crown, because it swings out of the parting."""
-    u = min(1, abs(x) / 43); f = np.interp(py, (100, 110, 120, 130, 138, 150, 160), (-40, -46, -49.5, -50, -48.5, -46, -44)); over = float(f) * (1 - u ** 2.4); right_ = float(np.interp(-x, (0, 12, 20, 26, 33, 42), (-50, -45, -34, -20, -13, 0))); t = step(110, 130, py) * step(6, 14, -x); return over * (1 - t) + right_ * t
+    u = min(1, abs(x) / 43); f = np.interp(py, (100, 110, 120, 130, 138, 150, 160), (-40, -46, -49.5, -50, -48.5, -46, -44)); over = float(f) * (1 - u ** 2.4); right_ = float(np.interp(-x, (0, 8, 14, 20, 24, 28, 32, 36, 42), (-50, -48, -47, -43.5, -41.5, -38, -33, -22, -4))); t = step(110, 130, py) * step(6, 14, -x); return over * (1 - t) + right_ * t
 def fringe(px, py, off=0): x = px - 204; return x * PX, hood_y(x, py) * PX - off, Zy(py)
 # the fringe in locks of their own, each between two edges (column, row of the front view) from the parting to its tip; how far it lies out
 PIECES = [("Hair_lock_front0", [(194, 104), (194.6, 113), (196, 120), (199, 128), (203, 135), (207.4, 141.4)], [(208, 103), (212, 112), (213, 120), (211.5, 129), (209.5, 136), (208, 141.4)], .0030),
           ("Hair_lock_front1", [(200, 104), (204, 113), (208, 122), (211.5, 130), (215, 136), (217.7, 140.4)], [(219, 103), (223, 112), (223.5, 121), (222, 130), (220, 136), (218.2, 140.4)], .0042),
           ("Hair_lock_front2", [(211, 103), (215, 112), (218, 121), (221.5, 130), (224, 136), (226.3, 141)], [(229, 104), (233, 113), (233.5, 121), (231.5, 130), (229.5, 136), (226.8, 141)], .0030),
-          ("Hair_lock_front3", [(219, 103), (225, 113), (229.5, 124), (233, 134), (234, 144), (231.5, 151), (225.3, 155.8)], [(240, 105), (246, 114), (248, 125), (248, 136), (246, 147), (239, 154), (225.9, 156.3)], .0040),
-          ("Hair_lock_front4", [(194.4, 104), (192, 112), (188, 119), (183, 126), (179, 132), (177, 138), (177, 143)], [(178, 103), (168.5, 112), (163.5, 120), (161.2, 129), (161.8, 137), (165, 142), (171, 145)], .0016)]
+          ("Hair_lock_front3", [(219, 103), (225, 113), (229.5, 124), (233, 134), (233.5, 144), (230, 151), (225.4, 158.4)], [(240, 105), (246, 114), (248, 125), (248, 136), (245.5, 145), (237, 151.5), (226, 158.9)], .0040),
+          ("Hair_lock_front4", [(194.4, 104), (191, 112), (185.5, 119), (180, 126), (175.5, 132), (172, 138), (170.5, 144)], [(178, 103), (168.5, 112), (163.5, 120), (161.2, 129), (161.8, 136), (164.5, 141), (169.5, 146)], .0016)]
 def smooth_way(q, n): return [(p[0], p[2]) for p in flow([(x, 0, y) for x, y in q], n)]
 def piece_grid(i, n, m):
     """Rows of places of one lock. It grows out of the crown, swells a little in its middle and bends back to the forehead at its tip."""
@@ -108,7 +113,7 @@ for s_, k_ in ((1, "L"), (-1, "R")):
 LOWERED = deg(51); SHOULDER = (.107, .019, 1.195)
 def turned_back(s, q, far=LOWERED): x, z = q[0] - SHOULDER[0], q[2] - SHOULDER[2]; c, n = math.cos(far), math.sin(far); return (s * (SHOULDER[0] + x * c - z * n), q[1], SHOULDER[2] + x * n + z * c)
 def hanging_arm(l, up, y): c, n = math.cos(LOWERED), math.sin(LOWERED); return (SHOULDER[0] + l * c + up * n, y, SHOULDER[2] - l * n + up * c)
-ARMT = [(-.020, .0300, .0330), (.020, .0320, .0335), (.060, .0302, .0315), (.110, .0284, .0296), (.160, .0266, .0272), (.205, .0262, .0262), (.245, .0262, .0262), (.290, .0248, .0246), (.330, .0220, .0218), (.370, .0188, .0190), (.400, .0168, .0178), (.418, .0165, .0190)]          # along, half thickness up and down, half to front and back
+ARMT = [(-.020, .0300, .0330), (.020, .0320, .0335), (.060, .0302, .0315), (.110, .0284, .0296), (.160, .0266, .0272), (.205, .0262, .0262), (.245, .0262, .0262), (.290, .0248, .0246), (.330, .0220, .0218), (.370, .0188, .0190), (.400, .0180, .0192), (.418, .0180, .0205)]          # along, half thickness up and down, half to front and back
 TUBE = [(-.034, .0330, .0410, -.002), (-.020, .0375, .0410, 0), (.000, .0385, .0400, 0), (.030, .0382, .0385, .0005), (.070, .0380, .0372, .0010), (.110, .0376, .0366, .0012), (.140, .0384, .0372, .0018), (.160, .0398, .0384, .0024), (.172, .0410, .0392, .0030)]          # the upper sleeve lies round the arm: along, half up and down, half to front and back, its middle outwards
 def round_arm(table, s, l, a, off=0):
     """A place round the stretched arm: a = 0 is above, a quarter turn in front."""
@@ -127,14 +132,14 @@ def drape(s, u, v):
     x, r, y = drape_px(u, v); return turned_back(s, ((204 - x) * PX, y * PX, Zy(r)))
 
 # ---------------------------------------------------------------- boots: shaft (row, middle aside, half width, front, back) and foot (depth, half width, sole, top)
-SHAFT = [(634, 34.8, 17.4, -12, 27), (642, 34.6, 16.3, -12, 26.2), (652, 33.9, 14.2, -11, 23.6), (661, 33.5, 12.9, -9.6, 22), (669, 33.2, 12.4, -9.8, 21.6), (675, 33.1, 13, -11.6, 22.6), (681, 33.1, 12.6, -11.4, 22), (688, 33.2, 13.3, -15, 23), (694, 33.3, 13.8, -19, 24)]
+SHAFT = [(634, 34.8, 17.4, -12, 27), (642, 34.6, 16.3, -12, 26.2), (652, 33.9, 14.2, -11, 23.6), (661, 33.5, 12.9, -9.6, 22), (669, 33.2, 12.4, -9.8, 21.6), (675, 33.1, 13, -11.8, 22.6), (681, 33.1, 12.6, -12.0, 22), (688, 33.2, 13.0, -13.5, 22.6), (694, 33.3, 13.2, -15, 23)]
 SHAFT = SHAFT[::-1]; _shaft = [even([Zy(r[0]) for r in SHAFT], [r[k] * PX for r in SHAFT]) for k in (1, 2, 3, 4)]
 def boot_top(a): a = abs(turned(a)); return Zy(637.5 + 2.5 * math.cos(a)) - .0235 * max(0, 1 - a / .42) ** 1.15          # the cut in front
 def shaft(s, z, a, off=0): x, r, f, b = (q(z) for q in _shaft); n, c = math.sin(a), math.cos(a); return L(s * (x + n * (r + off)), (f + b) / 2 - c * ((b - f) / 2 + off), z)
-FOOT = [(.0595, .0190, .0170, .0420), (.0570, .0270, .0160, .0640), (.0460, .0325, .0155, .0780), (.0300, .0335, .0150, .0840), (.0120, .0330, .0150, .0830), (-.0060, .0325, .0150, .0780), (-.0240, .0325, .0150, .0690), (-.0440, .0345, .0150, .0600), (-.0640, .0370, .0145, .0520), (-.0840, .0372, .0140, .0450), (-.1020, .0345, .0135, .0400), (-.1160, .0280, .0130, .0345), (-.1260, .0180, .0130, .0265), (-.1310, .0080, .0140, .0190)]
+FOOT = [(.0595, .0190, .0170, .0420), (.0570, .0270, .0160, .0680), (.0460, .0325, .0155, .0860), (.0300, .0335, .0150, .0960), (.0120, .0330, .0150, .1010), (-.0060, .0325, .0150, .1030), (-.0190, .0322, .0150, .1000), (-.0290, .0322, .0150, .0940), (-.0440, .0340, .0150, .0790), (-.0600, .0362, .0145, .0650), (-.0760, .0374, .0140, .0530), (-.0920, .0366, .0135, .0435), (-.1070, .0325, .0132, .0375), (-.1190, .0255, .0130, .0325), (-.1275, .0165, .0130, .0260), (-.1315, .0080, .0130, .0200)]          # depth, half width, sole, upper outline; the instep runs up into the shaft without a step
 YF = [-q[0] for q in FOOT]; FOOTX = 34.5 * PX
 def foot(s, d, a, off=0):
-    r, z0, z1 = (float(np.interp(-d, YF, [q[k] for q in FOOT])) for k in (1, 2, 3)); c, h = (z0 + z1) / 2, (z1 - z0) / 2; m_ = lambda v: math.copysign(abs(v) ** .84, v)
+    r, z0, z1 = (float(np.interp(-d, YF, [q[k] for q in FOOT])) for k in (1, 2, 3)); c, h = (z0 + z1) / 2, (z1 - z0) / 2; m_ = lambda v: math.copysign(abs(v) ** .92, v)
     return L(s * (FOOTX + m_(math.sin(a)) * (r + off)), d, c + m_(math.cos(a)) * (h + off))          # a = 0 is the top, positive to the outside
 
 # ---------------------------------------------------------------- what hangs: each a chain of its own. name: bone it hangs from, places from the top down (aside, depth, row in pixels)
