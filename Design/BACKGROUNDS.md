@@ -42,7 +42,7 @@ Colours of the four places (from the owner's lore of 1 January, `Design/story/OW
 
 A good subject names the place, three or four things in it, the time of day and the colours. Do not write style words there: they are already in the workflow. Say "ivory" or "pale" for stone, not "white": "white" draws snow.
 
-**5 From a picture:** choose the picture in **PICTURE**, say in SUBJECT what it should show, and set two numbers. HOW FAR (the `denoise` of the first Draw box): 0.35 the same picture repainted, 0.55 the same place in another light, 0.75 the same colours and a new view. KEEP COLOURS: 0 the subject's colours, 1 the picture's.
+**5 From a picture:** choose the picture in **PICTURE**, say in SUBJECT what it should show, and set two numbers. HOW FAR (the `denoise` of the first Draw box): 0.35 the same picture repainted, 0.55 the same place in another light, 0.75 the same colours and a new view. KEEP COLOURS: 0 the subject's colours, 1 the picture's. For another hour of the day, above all night from a day picture, set KEEP COLOURS to 0: at the saved 0.3 a "night" came out with a moon and lanterns but still as bright as day (`from-village-night-11.png`).
 
 The flow waits while somebody else is drawing in ComfyUI: cards go first.
 
@@ -60,7 +60,11 @@ A floor's subject names only what lies flat on the ground, and its colours. Name
 
 The white shapes in the preview show where fighters would stand and how large they are.
 
-**Without the page:** `backgrounds.py draw story|theme|menu|ground "subject" --seed 7 --name gold`, through `.claude/scripts/heavy.py --need 8`, because drawing is a heavy job. It unloads ComfyUI's models when it ends (they hold about 11 GB that builds need); after drawing in the page, `backgrounds.py free` does the same. `backgrounds.py save` writes the four workflows again (after a change of the script) into ComfyUI and into `Tools/comfy-style/workflows/Backgrounds/`.
+A place can differ from the rest in `make_places.py`: `even` floors are one material over the whole height (no soft edge bands), `SEEDS` gives one picture its own seed, `AVOIDS` names words to keep out of one picture. Snow is drawn closest to its layout, or its wind ridges are smoothed away.
+
+What goes wrong, from drawing the first chapters: a word can be taken literally ("fork" of a road painted a table fork, "candle wax" a candle, "patches of rock" black stones); a plain smooth floor can get a small animal painted on it; a scene of fire can come with a painted paper margin; mornings and evenings can get snow. Look at every picture. A small flaw is cheaper to cut off or cover with a piece of the same floor than to draw again (done once each: `lin-village-story-221.png`, `valley-road-ground-234.png`; the untouched ones end in `-raw.png`).
+
+**Without the page:** `backgrounds.py draw story|theme|menu|ground "subject" --seed 7 --name gold`, through `.claude/scripts/heavy.py --need 8`, because drawing is a heavy job. It unloads ComfyUI's models when it ends (they hold about 11 GB that builds need); after drawing in the page, `backgrounds.py free` does the same. `backgrounds.py save` writes the five workflows again (after a change of the script) into ComfyUI and into `Tools/comfy-style/workflows/Backgrounds/`.
 
 Model: WAI-illustrious-SDXL v17.0, the same as for the cards (`ASSETS.md`).
 
