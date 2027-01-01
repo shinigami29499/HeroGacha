@@ -42,15 +42,19 @@ KINDS = {
                  subject='stone terrace with white columns and flowering branches overlooking a sea of clouds, golden morning'),
     'ground': dict(title='4 Battle ground, seen from above', first=(1280, 896), up=1.5, size=(2560, 1792),
                    words='scenery, ground texture, top-down view, directly from above, orthographic, flat ground filling the whole picture, '
-                         'no horizon, no sky, open middle, fine painted ground texture everywhere, muted midtones, evenly lit, overcast noon daylight, everything lies flat',
+                         'no horizon, no sky, open middle, seen from high above, small scale details, fine painted ground texture everywhere, muted midtones, '
+                         'evenly lit, overcast noon daylight, everything lies flat',
                    subject='old temple courtyard, large irregular flagstones of pale stone, moss in the joints, a few fallen petals, short grass, moss and tiny flowers at the far and near edges'),
 }
 FROM = dict(title='5 From a picture', words='scenery, ' + STYLE, subject='the same place at night, moonlight, lanterns lit')
-SEAM = 320          # ground only: width, in first-pass pixels, of the strip drawn again where left meets right
-GROUND_DENOISE = .72
+# ground only: the drawing is done in stages, and between two stages the half finished picture is shifted by half its
+# width, so that its left and right sides are drawn in the middle too and meet. (first step, last step, of how many)
+GROUND_PASS = [(19, 25, 42), (25, 31, 42), (31, 36, 42), (36, 42, 42)]
+EARTH_PASS = [(21, 26, 42), (26, 31, 42), (31, 36, 42), (36, 42, 42)]          # closer to the layout, or its pebbles are painted away
+GROUND_DETAIL = [(27, 33, 45), (33, 39, 45), (39, 45, 45)]
 
 
-def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55):
+def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55, paved=True):
     if kind == 'picture':
         return from_picture(seed, subject, prefix, guide if guide != GUIDE else REFERENCE, far)
     k = KINDS[kind]; w, h = k['first']; ground = kind == 'ground'
@@ -61,38 +65,54 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55):
     node(2, 'PrimitiveStringMultiline', 'SUBJECT: change only this', value=subject or k['subject'])
     node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=k['words'] + ', ' + (STYLE.replace('gentle rim light, ', '').replace('large simple shapes, clean composition', 'richly detailed ground') if ground else STYLE), delimiter=', ')
     node(4, 'CLIPTextEncode', 'Prompt', text=['3', 0], clip=['1', 1])
-    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post, dog, cat, bird, insect, white line, road marking, stripe, streak, smooth flat colour, blurry ground' if ground else ''), clip=['1', 1])
+    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post, dog, cat, bird, insect, white line, road marking, stripe, streak, smooth flat colour, blurry ground, close-up, blade of grass, egg, emblem, ornament, filigree' if ground else ''), clip=['1', 1])
     if ground:
         node(6, 'LoadImage', 'Layout from above (leave)', image=guide)
-        node(7, 'VAEEncode', 'Layout', pixels=['6', 0], vae=['1', 2])
+        node(12, 'SeamlessTilingVAE', 'Left meets right', vae=['1', 2], tile_x=True, tile_y=False)
+        node(7, 'VAEEncode', 'Layout', pixels=['6', 0], vae=['12', 0])
+        node(13, 'PrimitiveInt', 'SEED: which picture', value=seed)
+        next_id = [100]
+
+        def add(cls, title, **inputs):
+            next_id[0] += 1
+            node(next_id[0] - 1, cls, title, **inputs)
+            return [str(next_id[0] - 1), 0]
+
+        def shift(latent, width, height):
+            half = width // 2
+            left = add('LatentCrop', 'Left half', samples=latent, width=half, height=height, x=0, y=0)
+            right = add('LatentCrop', 'Right half', samples=latent, width=half, height=height, x=half, y=0)
+            moved = add('LatentComposite', 'Right half goes left', samples_to=latent, samples_from=right, x=0, y=0, feather=0)
+            return add('LatentComposite', 'Left half goes right', samples_to=moved, samples_from=left, x=half, y=0, feather=0)
+
+        def stages(latent, plan, width, height, cfg, title, shift_first):
+            for i, (first, last, total) in enumerate(plan):
+                if i or shift_first:
+                    latent = shift(latent, width, height)
+                latent = add('KSamplerAdvanced', title, model=['1', 0], add_noise='disable' if i else 'enable', noise_seed=['13', 0], steps=total,
+                             cfg=cfg, sampler_name='euler', scheduler='normal', positive=['4', 0], negative=['5', 0], latent_image=latent,
+                             start_at_step=first, end_at_step=last, return_with_leftover_noise='disable' if last == total else 'enable')
+            return latent
+
+        drawn = stages(['7', 0], GROUND_PASS if paved else EARTH_PASS, w, h, 5.0, 'Draw', False)
     else:
         node(7, 'EmptyLatentImage', 'Size (leave)', width=w, height=h, batch_size=1)
-    node(8, 'KSampler', 'Draw (seed = which picture)', model=['1', 0], positive=['4', 0], negative=['5', 0], latent_image=['7', 0],
-         seed=seed, steps=30, cfg=5.0, sampler_name='euler_ancestral', scheduler='normal', denoise=GROUND_DENOISE if ground else 1.0)
-    node(9, 'LatentUpscaleBy', 'Larger', samples=['8', 0], upscale_method='bislerp', scale_by=k['up'])
-    node(10, 'KSampler', 'Detail pass', model=['1', 0], positive=['4', 0], negative=['5', 0], latent_image=['9', 0],
-         seed=seed, steps=18, cfg=4.5, sampler_name='euler_ancestral', scheduler='normal', denoise=.4)
-    node(11, 'VAEDecodeTiled', 'Picture', samples=['10', 0], vae=['1', 2], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
+        node(8, 'KSampler', 'Draw (seed = which picture)', model=['1', 0], positive=['4', 0], negative=['5', 0], latent_image=['7', 0],
+             seed=seed, steps=30, cfg=5.0, sampler_name='euler_ancestral', scheduler='normal', denoise=1.0)
+        drawn = ['8', 0]
+    if ground:
+        big, tall = int(w * k['up']), int(h * k['up'])
+        node(9, 'VAEDecodeTiled', 'First picture', samples=drawn, vae=['12', 0], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
+        node(14, 'ImageScale', 'Larger', image=['9', 0], upscale_method='lanczos', width=big, height=tall, crop='disabled')
+        node(10, 'VAEEncodeTiled', 'Back in', pixels=['14', 0], vae=['12', 0], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
+        fine = stages(['10', 0], GROUND_DETAIL, big, tall, 4.5, 'Detail pass', True)
+    else:
+        node(9, 'LatentUpscaleBy', 'Larger', samples=drawn, upscale_method='bislerp', scale_by=k['up'])
+        node(10, 'KSampler', 'Detail pass', model=['1', 0], positive=['4', 0], negative=['5', 0], latent_image=['9', 0],
+             seed=seed, steps=18, cfg=4.5, sampler_name='euler_ancestral', scheduler='normal', denoise=.4)
+        fine = ['10', 0]
+    node(11, 'VAEDecodeTiled', 'Picture', samples=fine, vae=['12', 0] if ground else ['1', 2], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
     last = ['11', 0]
-    if ground:                                  # make left meet right: swap the halves, then draw the joint in the middle again
-        big, tall, cross = int(w * k['up']), int(h * k['up']), int(SEAM * k['up'])
-        half = big // 2
-        node(12, 'ImageCrop', 'Left half', image=['11', 0], width=half, height=tall, x=0, y=0)
-        node(13, 'ImageCrop', 'Right half', image=['11', 0], width=half, height=tall, x=half, y=0)
-        node(14, 'ImageCompositeMasked', 'Right half goes left', destination=['11', 0], source=['13', 0], x=0, y=0, resize_source=False)
-        node(15, 'ImageCompositeMasked', 'Left half goes right', destination=['14', 0], source=['12', 0], x=half, y=0, resize_source=False)
-        node(16, 'SolidMask', 'Keep all', value=0.0, width=big, height=tall)
-        node(20, 'SolidMask', 'Strip', value=1.0, width=cross, height=tall)
-        node(21, 'FeatherMask', 'Soft strip', mask=['20', 0], left=cross // 3, top=0, right=cross // 3, bottom=0)
-        node(22, 'MaskComposite', 'Where the joint is', destination=['16', 0], source=['21', 0], x=half - cross // 2, y=0, operation='add')
-        node(23, 'VAEEncodeTiled', 'Swapped picture', pixels=['15', 0], vae=['1', 2], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
-        node(24, 'SetLatentNoiseMask', 'Only the joint', samples=['23', 0], mask=['22', 0])
-        node(25, 'KSampler', 'Draw the joint again', model=['1', 0], positive=['4', 0], negative=['5', 0], latent_image=['24', 0],
-             seed=seed, steps=24, cfg=4.5, sampler_name='euler_ancestral', scheduler='normal', denoise=.68)
-        node(26, 'VAEDecodeTiled', 'Joint', samples=['25', 0], vae=['1', 2], tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8)
-        node(27, 'ImageCompositeMasked', 'Join: left edge meets right edge', destination=['15', 0], source=['26', 0], x=0, y=0,
-             resize_source=False, mask=['22', 0])
-        last = ['27', 0]
     node(17, 'ImageScale', 'Game size', image=last, upscale_method='lanczos', width=k['size'][0], height=k['size'][1], crop='center')
     node(18, 'SaveImage', 'Saved', images=['17', 0], filename_prefix=prefix or 'backgrounds/' + kind)
     return g
@@ -173,7 +193,7 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
             shade = r.uniform(.9, 1.13)
             for dx in (-w, 0, w):
                 d.polygon([(x + dx, y_) for x, y_ in cell], fill=tuple(int(min(255, c * shade)) for c in tint(lane)),
-                          outline=tuple(int(c * .55) for c in tint(lane)), width=3)
+                          outline=tuple(int(c * .42) for c in tint(lane)), width=4)
     for n in range(1200 if paved else 2100):
         x, far = r.uniform(0, w), r.random() < .5
         yy = r.uniform(0, h * .22) if far else r.uniform(h * .84, h); s = r.uniform(4, 12); base_ = rim
@@ -183,15 +203,29 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
         for dx in (-w, 0, w):
             d.ellipse([x + dx - s, yy - s * .7, x + dx + s, yy + s * .7], fill=tuple(int(min(255, c * shade)) for c in tint(base_)))
     pebbles = np.random.default_rng(11)
-    for n in range(0 if paved else 650):
-        x, yy, s = pebbles.uniform(0, w), pebbles.uniform(h * .2, h * .84), pebbles.uniform(2, 7)
-        shade = pebbles.choice((pebbles.uniform(.66, .82), pebbles.uniform(1.14, 1.32)))
-        for dx in (-w, 0, w):
-            d.ellipse([x + dx - s, yy - s * .65, x + dx + s, yy + s * .65], fill=tuple(int(min(255, c * shade)) for c in tint(lane)))
+    shaded = lambda c, k_: tuple(int(min(255, v * k_)) for v in tint(c))
+    if not paved:
+        for n in range(900):                  # flat stones (the first 60), pebbles, cracks and straw on the earth
+            x, yy = pebbles.uniform(0, w), pebbles.uniform(h * .2, h * .84)
+            if n < 520:
+                s = pebbles.uniform(16, 34) if n < 60 else pebbles.uniform(3, 9)
+                turns = np.sort(pebbles.uniform(0, 2 * np.pi, 8)); reach = pebbles.uniform(.7, 1.2, 8) * s
+                shade = pebbles.uniform(1.05, 1.3) if n % 3 else pebbles.uniform(.72, .9)
+                for dx in (-w, 0, w):
+                    d.polygon([(x + dx + np.cos(t) * q, yy + np.sin(t) * q * .7) for t, q in zip(turns, reach)],
+                              fill=shaded(lane, shade), outline=shaded(lane, .55), width=2)
+            else:
+                crack = n < 600; way = pebbles.uniform(0, 2 * np.pi); step_ = pebbles.uniform(12, 26) if crack else pebbles.uniform(9, 20)
+                line = [(x, yy)]
+                for _ in range(4 if crack else 1):
+                    way += pebbles.uniform(-.7, .7)
+                    line.append((line[-1][0] + np.cos(way) * step_, line[-1][1] + np.sin(way) * step_ * .7))
+                for dx in (-w, 0, w):
+                    d.line([(a_ + dx, b_) for a_, b_ in line], fill=shaded(lane, .6 if crack else 1.35), width=2)
     im = im.filter(ImageFilter.GaussianBlur(.8))
     soft = pebbles.normal(0, 1, (h // 32, w // 32))          # large patches, repeating from left to right
     soft = np.asarray(Image.fromarray(np.tile(soft, (1, 3)).astype(np.float32)).resize((w * 3, h), Image.BICUBIC))[:, w:2 * w]
-    a = np.asarray(im, np.float32) * (1 + soft * (.025 if paved else .06))[..., None] + pebbles.normal(0, 4 if paved else 11, (h, w, 1))
+    a = np.asarray(im, np.float32) * (1 + soft * (.025 if paved else .06))[..., None] + pebbles.normal(0, 3, (h, w, 1))
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
@@ -210,15 +244,16 @@ def screen(kind, info):
     places = {'1': (0, 0), '2': (0, 160), '3': (460, 160), '4': (900, 0), '5': (900, 260), '6': (460, 480), '7': (900, 520), '8': (1340, 0),
               '9': (1340, 320), '10': (1700, 0), '11': (1700, 320), '12': (2080, 0), '13': (2080, 140), '14': (2080, 280), '15': (2080, 420),
               '16': (2080, 560), '17': (2460, 0), '18': (2460, 170), '19': (460, 800)}
-    if kind == 'ground':          # the joint's boxes stand between the detail pass and the saved picture
-        places.update({'20': (2460, 0), '21': (2460, 140), '22': (2460, 280), '23': (2460, 460), '24': (2460, 660),
-                       '25': (2840, 0), '26': (2840, 340), '27': (2840, 500), '17': (3220, 0), '18': (3220, 170)})
+    if kind == 'ground':
+        places.update({'12': (460, 800), '13': (900, 800), '17': (3400, 0), '18': (3400, 170)})
+        places.update({i: (1340 + (int(i) - 100) // 12 * 300, (int(i) - 100) % 12 * 60) for i in api if int(i) >= 100})
+        places.update({'9': (1340, 760), '14': (1700, 760), '10': (2060, 760), '11': (2420, 760)})
     sizes = {'2': (420, 230), '3': (400, 260), '4': (380, 200), '5': (380, 200), '6': (380, 300), '8': (320, 270), '10': (320, 270), '18': (900, 700)}
     nodes, links = [], []
     for i, n in api.items():
         d = info[n['class_type']]
         nodes.append({'id': int(i), 'type': n['class_type'], 'title': n['_meta']['title'], 'pos': list(places[i]), 'size': list(sizes.get(i, (300, 110))),
-                      'flags': {}, 'order': len(nodes), 'mode': 0, 'properties': {'Node name for S&R': n['class_type']}, 'inputs': [],
+                      'flags': {'collapsed': True} if int(i) >= 100 else {}, 'order': len(nodes), 'mode': 0, 'properties': {'Node name for S&R': n['class_type']}, 'inputs': [],
                       'outputs': [{'name': name, 'type': t, 'links': []} for name, t in zip(d['output_name'], d['output'])], 'widgets_values': []})
     by = {n['id']: n for n in nodes}
     for i, n in api.items():
@@ -244,11 +279,11 @@ def screen(kind, info):
                 me['inputs'].append(entry)
     size = 'about twice the pixels of the given picture' if kind == 'picture' else '%d x %d' % KINDS[kind]['size']
     note = ('## ' + title + '\nWrite what to draw in **SUBJECT** and press Run. Leave the other boxes.\n'
-            'Each run makes a new picture (the seed is random; set "control after generate" to fixed to keep one).\n'
+            'Each run makes a new picture (the seed is random; set "control after generate" to fixed to keep one: the SEED box on the battle floor).\n'
             'Result: ' + size + ', in `D:/AnimeArt/comfy-style/out/backgrounds`.\nStyle rule: Design/BACKGROUNDS.md in the project.')
-    nodes.append({'id': 30, 'type': 'MarkdownNote', 'title': 'How to use', 'pos': [0, 450], 'size': [420, 240], 'flags': {}, 'order': len(nodes),
+    nodes.append({'id': 900, 'type': 'MarkdownNote', 'title': 'How to use', 'pos': [0, 450], 'size': [420, 240], 'flags': {}, 'order': len(nodes),
                   'mode': 0, 'properties': {}, 'inputs': [], 'outputs': [], 'widgets_values': [note], 'color': '#432', 'bgcolor': '#653'})
-    return {'id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'herogacha-backgrounds-' + kind)), 'revision': 0, 'last_node_id': 30, 'last_link_id': len(links),
+    return {'id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'herogacha-backgrounds-' + kind)), 'revision': 0, 'last_node_id': 900, 'last_link_id': len(links),
             'nodes': nodes, 'links': links, 'groups': [], 'config': {}, 'extra': {}, 'version': 0.4}
 
 
@@ -276,12 +311,12 @@ def free():
     post('/free', json.dumps({'unload_models': True, 'free_memory': True}).encode())
 
 
-def draw(kind, subject, seed, name, out, guide=GUIDE, far=.55):
+def draw(kind, subject, seed, name, out, guide=GUIDE, far=.55, paved=True):
     if kind == 'ground' and guide == GUIDE:
         upload()
     if os.path.exists(os.path.join(OUT, 'HOLD')):          # somebody else needs the memory (a release build)
         sys.exit('held: remove ' + OUT + '/HOLD to draw again')
-    g = graph(kind, seed, subject, 'backgrounds/' + (name or kind), guide, far)
+    g = graph(kind, seed, subject, 'backgrounds/' + (name or kind), guide, far, paved)
     start = time.time()
     while busy():          # somebody else is drawing (the owner's cards go first)
         if time.time() - start > 3600:
@@ -326,7 +361,7 @@ def place(ids, kinds, seed, out):
             if kind == 'ground':
                 guide = f'ground_{i}.png'; upload(layout(p['lane'], p['edge'], p['paved']), guide)
             words = p['ground'] + ', ' + p['tone'] if kind == 'ground' else p['story'] + ', ' + p['look']
-            draw(kind, words, number, f'{i}-{kind}', os.path.join(out, 'places'), guide)
+            draw(kind, words, number, f'{i}-{kind}', os.path.join(out, 'places'), guide, paved=p['paved'])
 
 
 def preview(source, target, high=6.2, away=12.0, slope=44.0, size=(2000, 923)):

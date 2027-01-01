@@ -1,7 +1,7 @@
 {
  "id": "a5d32959-bb21-5558-8cd8-a923ab585325",
  "revision": 0,
- "last_node_id": 30,
+ "last_node_id": 900,
  "last_link_id": 17,
  "nodes": [
   {
@@ -528,7 +528,7 @@
    ]
   },
   {
-   "id": 30,
+   "id": 900,
    "type": "MarkdownNote",
    "title": "How to use",
    "pos": [
@@ -546,7 +546,7 @@
    "inputs": [],
    "outputs": [],
    "widgets_values": [
-    "## 3 Menu screen background\nWrite what to draw in **SUBJECT** and press Run. Leave the other boxes.\nEach run makes a new picture (the seed is random; set \"control after generate\" to fixed to keep one).\nResult: 2592 x 1080, in `D:/AnimeArt/comfy-style/out/backgrounds`.\nStyle rule: Design/BACKGROUNDS.md in the project."
+    "## 3 Menu screen background\nWrite what to draw in **SUBJECT** and press Run. Leave the other boxes.\nEach run makes a new picture (the seed is random; set \"control after generate\" to fixed to keep one: the SEED box on the battle floor).\nResult: 2592 x 1080, in `D:/AnimeArt/comfy-style/out/backgrounds`.\nStyle rule: Design/BACKGROUNDS.md in the project."
    ],
    "color": "#432",
    "bgcolor": "#653"
