@@ -31,6 +31,7 @@ public partial class Cloth : MonoBehaviour
         public Limb[] limbs;
         public float hold, weight, along;
         public Vector3[] outward, outside; public Vector3 upward;          // a closed skirt: where the outside of each chain is and where up is, seen from the anchor
+        public Vector3[] off;                         // the same skirt laid round her legs: which way each place of it faces
         public Vector3[] laid;                        // where the front panel of Solenne's skirt wants to hang: along with her right leg
         public Vector3[] fitted, shown; public float fit; public bool gown;          // gown: a closed dress down to the shins, laid round her legs in a fall like the robe; shown: what the bones get; fit: how far a fallen robe lies round the legs, 0 to 1
         public float sunk;                            // a gown on a body that lies: how far its upper side has sunk onto her legs, 0 to 1
@@ -72,7 +73,7 @@ public partial class Cloth : MonoBehaviour
             float others = 0; for (int c = 1; c < s.chains; c++) others += s.side[c * s.rows - 1] / (s.chains - 1);
             s.open = cloak || skirt && s.side[^1] > others * 1.4f;          // a closed skirt has the same gap everywhere
             // Reinhart's coat, eighteen chains from one front edge to the other: open over his right leg, but it swings and lies on the legs like a closed skirt. As a coat of loose strips its hem never came to rest.
-            bool parted = skirt && s.open && (s.chains == 18 || s.chains == 22); if (parted) for (int k = 0; k < legs.Length; k++) legs[k].radius += .015f;
+            bool parted = skirt && s.open && (s.chains == 18 || s.chains == 22); if (parted) for (int k = 0; k < legs.Length; k++) legs[k].radius += s.chains == 22 && k == 0 ? .003f : .015f;          // over Solenne's bent left thigh the front panel stood out like a bump
             if (skirt && !s.open || parted)
             {
                 var back = Quaternion.Inverse(s.anchor.rotation); var mid = Vector3.zero; for (int c = 0; c < s.chains; c++) mid += s.now[c * s.rows] / s.chains;
@@ -99,6 +100,7 @@ public partial class Cloth : MonoBehaviour
             s.light = cloak && s.rows > 4; if (s.light) { s.hold = 1.5f; s.weight = 9; }          // owner, 1 January 2027: "2 floating ribbon b2 her still stiff"
             // Only Solenne's sleeves have nine falls of five pieces, only her skirt has 22 chains. The sleeves hang from a band on the upper arm, far longer than cut for a lowered arm: held to that cut they stood off a raised arm like a board.
             s.drapes = parted && s.chains == 22 || !skirt && !cloak && s.chains == 9 && s.rows == 5; if (s.drapes && !skirt) { s.hold = 1.2f; s.weight = 15; }
+            if (s.drapes && !skirt) s.limbs = new[] { s.limbs[0], left ? L(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .052f) : L(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .052f), trunk };          // her upper arm came through the thin cloth as a pale spot
             sheets.Add(s); if (cloak) Cape = s.now;
         }
         before = transform.localToWorldMatrix; who = GetComponent<Fighter>(); stood = transform.position;
@@ -227,7 +229,7 @@ public partial class Cloth : MonoBehaviour
     /// <summary>Solenne's open skirt on a body that tumbles or lies: it follows both legs through the knees and lies close round them, the front edge over the other one, and spreads a little on the floor beside them. So it neither swells nor bares a thigh.</summary>
     static void WrapLegs(Sheet s)
     {
-        s.fitted ??= new Vector3[s.now.Length]; s.shown = s.fitted; int rows = s.rows, all = s.chains; var hips = s.anchor.rotation * -s.upward;
+        s.fitted ??= new Vector3[s.now.Length]; s.off ??= new Vector3[s.now.Length]; s.laid ??= new Vector3[s.now.Length]; s.shown = s.fitted; int rows = s.rows, all = s.chains; var hips = s.anchor.rotation * -s.upward;
         var a = s.limbs[0]; var b = s.limbs[1]; var c = s.limbs[2]; var d = s.limbs[3];
         for (int k = 0; k < all; k++) s.shown[k * rows] = s.now[k * rows];
         for (int row = 1; row < rows; row++)
@@ -242,10 +244,54 @@ public partial class Cloth : MonoBehaviour
                 int i = k * rows + row, edge = Mathf.Min(k, all - 1 - k); var side = Out(k); if (edge < 5) side = (side + (gap - side) * ((k < 5 ? 1.3f : 1.8f) * (1 - edge / 5f))).normalized;          // the front edge lies over the other: the opening showed as a dark stripe down the skirt
                 float room = Mathf.Max(Vector3.Dot(left - mid, side) + roomL, Vector3.Dot(right - mid, side) + roomR) + .05f * part * s.sunk * (1 - Mathf.Abs(side.y)) + (k >= all - 5 ? .008f : 0);
                 var p = mid + side * room; p.y = Mathf.Max(Mathf.Lerp(p.y, .03f, s.sunk * part * .6f * Mathf.Clamp01(1 - Mathf.Abs(side.y) * 2)), .03f);
-                var piece = p - s.shown[i - 1]; s.shown[i] = s.shown[i - 1] + piece.normalized * Mathf.Clamp(piece.magnitude, s.down[i] * .7f, s.down[i] * Gives);
+                var piece = p - s.shown[i - 1]; p = s.shown[i - 1] + piece.normalized * Mathf.Clamp(piece.magnitude, s.down[i] * .7f, s.down[i] * Gives);
+                s.shown[i] = Clears(s, p, side); s.off[i] = side;
             }
         }
-        for (int i = 0; i < s.now.Length; i++) { var p = s.shown[i]; if (s.fit >= 1) s.now[i] = s.last[i] = p; else s.shown[i] = Vector3.Lerp(s.now[i], p, s.fit); }          // while it lies round her legs the free cloth waits there, and begins from there when she stands up
+        // Round a bent hip or knee the way is longer than the cut: every piece of a fall gives its part, or the uppermost alone was three times as long.
+        for (int k = 0; k < all; k++)
+        {
+            int o = k * rows; float cut = 0, way = 0, walked = 0, want = 0; for (int row = 1; row < rows; row++) { cut += s.down[o + row]; way += (s.shown[o + row] - s.shown[o + row - 1]).magnitude; s.laid[o + row] = s.shown[o + row]; }
+            s.laid[o] = s.shown[o]; int at = 1; float piece = (s.laid[o + 1] - s.laid[o]).magnitude;
+            for (int row = 1; row < rows - 1; row++)
+            {
+                want += s.down[o + row] / cut * way; while (at < rows - 1 && walked + piece < want) { walked += piece; at++; piece = (s.laid[o + at] - s.laid[o + at - 1]).magnitude; }
+                s.shown[o + row] = Vector3.Lerp(s.laid[o + row], Vector3.Lerp(s.laid[o + at - 1], s.laid[o + at], (want - walked) / Mathf.Max(1e-4f, piece)), .5f);
+            }
+        }
+        if (s.fit < 1) for (int i = 0; i < s.now.Length; i++) s.shown[i] = Vector3.Lerp(s.now[i], s.shown[i], s.fit);
+        // The legs have the last word, also on the way there and back and in the middle between the falls: one drawn up under her ran through the cloth, 8 cm deep.
+        for (int turn = 0; turn < 2; turn++)
+        {
+            for (int k = 0; k < all - 1; k++) for (int row = 1; row < rows; row++)
+            {
+                int i = k * rows + row, j = i + rows; var side = (s.off[i] + s.off[j]).normalized; Vector3 low = (s.shown[i] + s.shown[j]) * .5f, mid = (low + (s.shown[i - 1] + s.shown[j - 1]) * .5f) * .5f;
+                var push = Vector3.ClampMagnitude(Clears(s, low, side) - low, .02f); s.shown[i] += push; s.shown[j] += push; push = Vector3.ClampMagnitude(Clears(s, mid, side) - mid, .02f); s.shown[i] += push; s.shown[j] += push; if (row > 1) { s.shown[i - 1] += push; s.shown[j - 1] += push; }
+            }
+            for (int i = 0; i < s.now.Length; i++) if (i % rows > 0) { s.shown[i] = Clears(s, s.shown[i], s.off[i]); if (s.shown[i].y < .03f) s.shown[i].y = .03f; }
+        }
+        for (int i = 0; i < s.now.Length; i++) if (s.fit >= 1) s.now[i] = s.last[i] = s.shown[i];          // while it lies round her legs the free cloth waits there, and begins from there when she stands up
+    }
+
+    /// <summary>A place of the laid skirt that lies in a leg goes outwards until it is free of both legs.</summary>
+    static Vector3 Clears(Sheet s, Vector3 p, Vector3 side)
+    {
+        for (int turn = 0; turn < 2; turn++) for (int k = 0; k < 4; k++)
+        {
+            var l = s.limbs[k]; if (k % 2 == 0) { p = Round(p, l.to, side, .118f); }          // a bent knee stands out
+            float thick = k % 2 == 0 ? .106f : .084f; Vector3 way = l.to - l.from; float all = way.sqrMagnitude;
+            float Room(Vector3 q) => (q - l.from - way * Mathf.Clamp01(Vector3.Dot(q - l.from, way) / all)).magnitude - thick;
+            if (Room(p) > -.001f) continue;
+            var out_ = Vector3.ProjectOnPlane(side, way); if (out_.sqrMagnitude < .1f) out_ = Vector3.ProjectOnPlane(p - l.from, way); out_ = out_.normalized;          // straight off the leg: along a leg that lies across the skirt it would be a long way
+            for (int n = 0; n < 14; n++) { float room = Room(p); if (room > -.001f) break; p -= out_ * room; }
+        }
+        return p;
+    }
+
+    /// <summary>A place inside a ball goes out of it that way.</summary>
+    static Vector3 Round(Vector3 p, Vector3 middle, Vector3 side, float size)
+    {
+        var d = p - middle; float over = Vector3.Dot(d, side), room = size * size - d.sqrMagnitude + over * over; return room > 0 && over * Mathf.Abs(over) < room ? p + side * (Mathf.Sqrt(room) - over) : p;
     }
 
     /// <summary>The place so far down a leg, through the knee; which way the leg goes there and how thick it is.</summary>
