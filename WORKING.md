@@ -90,6 +90,7 @@ The owner on 27 December 2026: "I don't want any diff in process. So make sure i
 - A tool's own instruction file (`AGENTS.md`, `.github/copilot-instructions.md` and the like) only points here. It is written only when the tool does not read what is already there, and holds no rule of its own.
 - A rule that a tool or the owner brings goes into this file or `CLAUDE.md`, never into a file only one tool reads, and never only into a private memory.
 - Where a rule names a tool's feature that another tool lacks, that role is done by hand, with the same notes, tests and limits.
+- A 3D modeling task may proceed only if the session uses a Claude model or has working Blender MCP access. Otherwise, do not attempt modeling; record the blocker and hand off.
 
 ## Starting sessions
 

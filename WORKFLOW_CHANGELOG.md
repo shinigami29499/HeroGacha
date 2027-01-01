@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 7.7 · 2027-01-02 · 3D modeling requires Claude or Blender MCP
+
+- **Before:** no shared gate checked whether the session could carry out modeling work.
+- **After:** modeling proceeds only with a Claude model or working Blender MCP access; otherwise the session stops modeling and records the blocker.
+- **Why:** the owner: "If model is not claude nor can use blender mcp then do not attempt to do modeling task".
+- **Read:** `WORKING.md`, "One process for every tool"; `Teams/rules/setup.md`, "Agent budget".
+- **On the next request:** check the model or Blender MCP access before modeling.
+- **Ask first:** nothing.
+
 ### 7.6 · 2027-01-01 · The proportion standard holds body features only; one face for men and women
 
 - **Before:** the standard also set collision sizes and a camera angle, and gave men a narrower jaw only in words.

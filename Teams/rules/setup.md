@@ -41,6 +41,8 @@ The column for Max was set anew on 29 December 2026 (owner: "retrace model effec
 
 On Pro, Strong is only for one job that a lead failed twice, then it goes back. Light only if the owner allows it for that tool. Never above high.
 
+For 3D modeling, proceed only when the session uses a Claude model or has working Blender MCP access. Otherwise, do not attempt modeling; record the blocker and hand off.
+
 For a new task ask four things: what does a mistake cost, would a check catch it, how unclear is it, how much must be held in mind at once. Raise the effort one step before raising the tier. If facts are missing, neither helps: give the files and notes.
 
 - Strong is the most a lead may get, and only the main session gives it. A lead on Middle that fails twice at the same problem gets it for that job and goes back afterwards. Workers never get it.

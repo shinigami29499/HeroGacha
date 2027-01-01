@@ -20,7 +20,7 @@ Rules the owner gave "for now", "for this session", "for this run" or the like l
 
 - **Step 1 READY:** base bodies and `Tools/proportions.py` pass at `claude/proportions-base` `8e97a966`. They are about 8% taller on screen than today's bodies. Details: `Teams/log/model-proportions.md`.
 - **Step 2 stopped:** Lin and Reinhart meet body measurements, but both face comparisons fail. Branch `claude/proportions-pair` `f3a41dec`; neither model is READY or installed. The saved log records widths of 25.93 cm and 23.74 cm, eye spacing of 12.84 cm and 9.05 cm, and topology mismatches. Weapons and Unity are unchecked. Task log: `Teams/log/model-proportions-pair.md`.
-- **Next:** the coordinator is taking over the face correction on `claude/proportions-face-fix` (`ec05548f`) because Orca did not start a new lead. Reconcile the builders' face edits and mesh cuts with the same-face rule, then rerun both comparisons. Preserve individual eyes, brows, hair and paint. Do not install either prototype. After a passing proof pair, step 3 checks shared build, joints, poses, weapons, cloth, motion and face crops before rebuilding the remaining human-like models. Hold release until all heroes are ready.
+- **Modeling is blocked:** the coordinator's Blender MCP check failed at `localhost:9876`. This Copilot session cannot meet the new modeling gate, so no modeling work may continue here. No model files changed during the takeover. The task log is `Teams/log/model-proportions-pair.md` on `claude/proportions-face-fix` (`374f6f28`). Resume only in a Claude model session or with working Blender MCP access.
 
 ## New request (2 January 2027)
 
@@ -38,7 +38,7 @@ Owner:
 > 1 row is knight
 > 1 row is knight
 
-**Fight task:** requested; no code changed. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`. Start one Fight lead after committing this note. Interpret the formation consistently and record the choice; no questions to the owner.
+**Fight task:** active under Copilot Orca Fight lead session `a271e829-88b3-4d29-bcdd-782a10646349`, branch `claude/fight-formation-range`; no READY reported yet. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`. Interpret the formation consistently and record the choice; no questions to the owner.
 
 
 ## 1.47 is out (31 December, build 53)
