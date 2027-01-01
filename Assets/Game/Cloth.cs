@@ -101,6 +101,7 @@ public partial class Cloth : MonoBehaviour
     }
 
     const float Leaps = 40;                           // degrees her hips turn in one picture when her pose is mirrored in the middle of a turn
+    const float Stretches = 2.1f;                       // most a piece of an open coat may stretch in one picture
     const float Gives = 1.25f;                          // most a piece of a fine strip may stretch
     const float RobeFallUp = .86f;                     // about 30 degrees from upright
     const float RobeFitIn = .08f, RobeFitOut = .25f, RobeSinks = .35f;   // seconds
@@ -332,6 +333,15 @@ public partial class Cloth : MonoBehaviour
             }
         }
         for (int i = 0; i < n; i++) if (i % s.rows > 0) s.now[i] = s.last[i] + Vector3.ClampMagnitude(s.now[i] - s.last[i], 12 * h);          // cloth that comes free glides back, it does not jump
+        // That brake holds the hem behind in a knock-down while the hips are gone already, and the hip end of a raised thigh pushes the short first piece at her back far out: the coat was pulled to four times its length (Amarante).
+        // So a piece follows before that. The leg still has the last word.
+        if (s.open) for (int i = 0; i < n; i++)
+        {
+            int row = i % s.rows; if (row == 0) continue;
+            var piece = s.now[i] - s.now[i - 1]; float most = s.down[i] * Stretches; if (piece.sqrMagnitude <= most * most) continue;
+            s.now[i] = s.now[i - 1] + piece.normalized * most;
+            foreach (var l in s.limbs) if (row == 1) s.now[i] = Outside(s.now[i], l, s.now[i]); else if (Over(s.now[i], l, l.side[i / s.rows * 2], out var push)) s.now[i] += push;          // the first one leaves the hip by the shortest way
+        }
     }
 
     /// <summary>How far p must move so that it lies on the outer side of the limb. side: the outside of the cloth there while the leg hangs down, turned with the leg, so before a raised thigh it is above it.</summary>

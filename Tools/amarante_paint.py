@@ -1,10 +1,10 @@
 """amarante_paint.py: Amarante's picture (palette.png, 2048 wide). The lower left corner holds the plain fields of all colours; everything else is painted. Folds, gold vines, engraving and strands of hair are taken from the owner's sheet: every painted place knows where it lies on her body, looks up the views of the sheet that show it from the front, and takes from there how light it is and whether gold lies on it. The colours themselves are those of amarante_shape.py, so that nothing of the sheet's paper or outlines gets onto her. So no thin tubes are needed, which the outline of the game would turn into black bars.
 Run by make_amarante.py after amarante_shape.py. Row 0 of every field is its lower edge in the picture."""
 WIDE_ = 2048; CELL = 64          # one plain field
-FIELD = dict(coat=(0, 1280, 1280, 768), hilt=(1280, 1280, 256, 768), blade=(1536, 1280, 128, 768), apron=(1664, 1648, 384, 400), plate=(1664, 1280, 384, 368), blouse=(0, 896, 1024, 384), crown=(1024, 896, 1024, 384), mane=(1024, 384, 1024, 512), sash=(0, 768, 1024, 128), cape=(0, 512, 512, 256), sleeve=(512, 512, 512, 256), cuff=(512, 384, 512, 128), leg=(256, 0, 256, 512), boot=(0, 256, 256, 256), braid=(512, 128, 128, 256),
-             piece0=(640, 128, 128, 256), piece1=(768, 128, 128, 256), piece2=(896, 128, 128, 256), piece3=(1024, 128, 128, 256), sidelock=(1152, 256, 128, 128), longlock=(1152, 128, 128, 128), shorts=(512, 0, 512, 128), collar=(1280, 0, 384, 64),
+FIELD = dict(coat=(0, 1280, 1280, 768), hilt=(1280, 1280, 256, 768), blade=(1536, 1280, 128, 768), apron=(1664, 1648, 384, 400), plate=(1664, 1280, 384, 368), blouse=(0, 896, 1024, 384), crown=(1024, 896, 1024, 384), mane=(1024, 384, 640, 512), piece4=(1664, 640, 128, 256), piece5=(1792, 640, 128, 256), piece6=(1920, 640, 128, 256), lining=(1664, 512, 384, 128), fur=(1664, 384, 384, 128), sash=(0, 768, 1024, 128), cape=(0, 512, 512, 256), shorts=(512, 512, 512, 256), cuff=(512, 384, 512, 128), leg=(256, 0, 256, 512), boot=(0, 256, 256, 256), braid=(512, 128, 128, 256),
+             piece0=(640, 128, 128, 256), piece1=(768, 128, 128, 256), piece2=(896, 128, 128, 256), piece3=(1024, 128, 128, 256), sidelock=(1152, 256, 128, 128), longlock=(1152, 128, 128, 128), sleeve=(512, 0, 512, 128), collar=(1280, 0, 384, 64),
              clasp=(1280, 320, 128, 64), chain=(1408, 320, 192, 64), knot=(1280, 128, 128, 192), rknot=(1408, 192, 96, 128), wing=(1504, 96, 160, 224), guard=(1664, 160, 128, 224), bow=(1792, 128, 256, 256), bun=(1792, 0, 256, 128))          # left, lower edge, width, height
-ROUNDS = {n: .03 for n in ("blouse", "crown", "sash", "cape", "sleeve", "cuff", "leg", "boot", "shorts", "collar", "bun")}          # these run once round her: how much of the beginning is painted again behind the end
+ROUNDS = {n: .03 for n in ("blouse", "crown", "sash", "cape", "sleeve", "cuff", "leg", "boot", "shorts", "collar", "bun", "fur")}          # these run once round her: how much of the beginning is painted again behind the end
 turned = lambda a: (a + math.pi) % math.tau - math.pi
 def spot_in(field, a, b):
     """A place in the picture: a across the field (0 to 1), b up in it. For a field that runs round her also the length of one round."""
@@ -86,13 +86,27 @@ def mixed(got, names=None): return sum(inks((names or {}).get(k, k), t) * s_[...
 # ---------------------------------------------------------------- cloth
 def coat_at(a, b): s, w = (1, 2 * a) if a < .5 else (-1, 2 - 2 * a); return coat(s, min(1, max(0, w)), coat_row(min(1, max(0, w)), 1 - b))
 def on_coat(s, w, v): return spot_in("coat", w / 2 if s > 0 else 1 - w / 2, 1 - v)
+def front_vine(x, y):
+    """Gold vines of the front corner of the coat, drawn: a stem that climbs beside the edge, one along the hem, curls, leaves and round blossoms. x: metres from the front edge, y: metres above the fur."""
+    ways = []; stem = lambda q, w=.0019, n=26: ways.append((tapered(q, w, n), 1))
+    def curl(cx, cy, r, start, way): stem([(cx + r * (1 - .78 * t) * math.cos(start + way * 4.9 * t), cy + r * (1 - .78 * t) * math.sin(start + way * 4.9 * t)) for t in np.linspace(0, 1, 8)], .0016, 18)
+    def leaf(x0, y0, x1, y1, w=.0062): ways.append(([(x0, y0, .0006), ((x0 * .6 + x1 * .4), (y0 * .6 + y1 * .4), w), (x1, y1, .0004)], 1))
+    def blossom(cx, cy, r):
+        r *= 1.45
+        for k in range(5): g = math.tau * k / 5 + .3; leaf(cx + .25 * r * math.cos(g), cy + .25 * r * math.sin(g), cx + 1.25 * r * math.cos(g), cy + 1.25 * r * math.sin(g), r * .42)
+    stem([(.022, .004), (.046, .040), (.028, .085), (.046, .130), (.027, .172), (.038, .212), (.026, .250)]); stem([(.030, .012), (.072, .034), (.115, .014), (.160, .034), (.205, .014), (.250, .032), (.300, .016)])
+    for q in ((.054, .066, .015, 3.4, 1), (.024, .062, .011, 5.5, -1), (.058, .112, .013, 3.6, 1), (.022, .108, .010, .2, 1), (.050, .158, .012, 3.4, 1), (.020, .150, .009, 5.6, -1), (.048, .196, .010, 3.6, 1), (.094, .048, .016, 4.0, 1), (.138, .050, .014, 4.4, -1), (.182, .050, .015, 4.0, 1), (.228, .048, .013, 4.4, -1), (.272, .046, .013, 4.0, 1)): curl(*q)
+    for q in ((.040, .050, .064, .084), (.030, .080, .016, .094), (.040, .116, .062, .134), (.040, .140, .020, .130), (.030, .168, .014, .182), (.034, .200, .050, .218), (.030, .228, .016, .240), (.070, .034, .078, .058), (.084, .030, .094, .016), (.116, .014, .122, .036), (.150, .032, .144, .010), (.164, .034, .172, .060), (.206, .014, .210, .036), (.236, .030, .230, .010), (.252, .032, .260, .054)): leaf(*q)
+    for q in ((.070, .078, .0080), (.112, .062, .0085), (.204, .062, .0080), (.030, .030, .0070)): blossom(*q)
+    return strokes(ways, x, y)[0]
 def paint_coat():
     """Each half of the tail from two views: the front half as the right view shows it, where no arm hangs before it, the rear half from behind."""
     a, b = across("coat"); P, N = places(coat_at, a, b, 129, 65); w = np.where(a < .5, 2 * a, 2 - 2 * a); py = 718 - P[..., 2] / PX; fold = .5 + .5 * np.cos(math.tau * 2.6 * w + .9); prior = .56 - .26 * (1 - fold) ** 2 * st(.9, .2, b)
     g = P[:, :, :2]; far = np.concatenate([np.zeros((a.shape[0], 1)), np.cumsum(np.linalg.norm(np.diff(g, axis=1), axis=2), 1)], 1); half = far[:, a.shape[1] // 2][:, None]; fore = np.where(a < .5, far, far[:, -1:] - far); rear = np.abs(half - far)
     c1, c2 = read_sheet(711 - P[..., 1] / PX, py), read_sheet(968 + np.abs(P[..., 0]) / PX * np.where(py > 400, -1, 1), py); k = st(.56, .46, w); share = gold = light = 0
-    for c, q in ((c1, k), (c2, 1 - k)): r, g_w = is_red(c) * q, is_gold(c) * q; share = share + r + g_w; gold = gold + g_w; light = light + r * TONES["red"](c)
-    gold = gold / (share + .12) * st(.62, .50, b) * (b > .012); red = (light + .15 * prior) / (share - gold * (share + .12) + .15 + 1e-6); knot_ = is_gold(c2) * (w > .9) * st(390, 384, py)
+    up_ = (np.interp(w, np.linspace(0, 1, 65), [coat_hem(q) for q in np.linspace(0, 1, 65)]) - py) * PX; spray = front_vine(fore, up_)          # the vines beside the front edge are drawn: the sheet shows them only aslant, and what was taken from it was smeared
+    for c, q in ((c1, k), (c2, 1 - k)): r, g_w = is_red(c) * q, is_gold(c) * q * (c is c2); share = share + r + g_w; gold = gold + g_w; light = light + r * TONES["red"](c)
+    gold = np.maximum(gold / (share + .12) * (1 - k) ** 1.0 * st(.62, .50, b) * (b > .012), spray); red = (light + .15 * prior) / (share - gold * (share + .12) + .15 + 1e-6); knot_ = is_gold(c2) * (w > .9) * st(390, 384, py)
     edge = np.maximum(st(.0088, .0076, fore) * (py > 306), st(.0088, .0076, rear) * (py > 366)); gold = np.clip(np.maximum(np.maximum(gold, knot_), edge), 0, 1); return inks("red", np.clip(red, .05, .9)) * (1 - gold[..., None]) + inks("gold", np.where(edge > .5, .60, .50)) * gold[..., None]
 def paint_apron():
     a, b = across("apron"); P, N = places(lambda p, q: apron(2 * p - 1, 1 - q), a, b); c = read_sheet(228.5 + (2 * a - 1) * 34.0, 303 + (1 - b) * 98.5); g = np.maximum(is_gold(c) * st(.55, .45, b), np.maximum(st(.046, .039, np.minimum(a, 1 - a)), st(.030, .025, b))); red = is_red(c); t = np.where(red > .5, TONES["red"](c), .50); t = .55 * t + .45 * (.56 - .30 * strokes(rounder([([(.30, .10, .004), (.42, .42, .03), (.50, .60, .05)], 1), ([(.78, .08, .004), (.66, .36, .03), (.52, .62, .04)], 1), ([(.16, .30, .004), (.22, .60, .02)], .8)]), a, 1 - b)[0])
@@ -118,15 +132,31 @@ def paint_sash():
     return drawn_over(inks("red", got["red"][1] - .35 * dark), lines, "c39c64")
 def paint_round(field, f, kinds, prior, centre, views=("front", "left", "back"), sharp=4, na=65, nb=33, **more): a, b = across(field); P, N = places(f, a, b, na, nb, centre); return taken(P, N, kinds, {k: (p[0], p[1](a, b) if callable(p[1]) else p[1]) for k, p in prior.items()}, views, sharp, **more)
 def arm_axis(x, y, z): d = (x - SHOULDER[0]) * math.cos(LOWERED) - (z - SHOULDER[2]) * math.sin(LOWERED); return hanging_arm(d, 0, .022)
+def vine(x, y, far=.030, high=.016, thin=.00085):
+    """A fine gold scroll that runs along x (metres): a wave with curls in its bends, small leaves and dots."""
+    k = np.floor(x / far); u = x - (k + .5) * far; s_ = np.where(k % 2 == 0, 1, -1); wave = high * .30 * np.sin(math.pi * x / far); line_ = st(thin * 1.5, thin * .6, np.abs(y - wave) * .8)
+    r, t = np.hypot(u, y + s_ * high * .22), np.arctan2(y + s_ * high * .22, u); curl = st(thin * 1.5, thin * .6, np.abs(r - high * (.16 + .17 * ((t * s_ / math.tau) % 1)))) * (r < high * .40)
+    leaf = st(1.15, .8, np.hypot((u - far * .34) / (high * .26), (y - s_ * high * .42) / (high * .11))); dot = st(1.2, .7, np.hypot((u + far * .05) / (high * .085), (y - s_ * high * .62) / (high * .085))); return np.maximum(np.maximum(line_, curl), np.maximum(leaf, dot))
+def paint_lining():
+    """Inside the coat: dark red with a faint vine above the hem."""
+    a, b = across("lining"); g = vine(a * .46, (b - .17) * .46, .052, .050, .0016) * st(.36, .30, b); t = .46 + .16 * np.cos(math.tau * 2.6 * a + .9) - .22 * st(.65, .95, b) - .10 * st(.1, 0, b); return drawn_over(inks("lining", t), .42 * g, "b06a62")
+def paint_fur():
+    """Broad tufts that overlap like tiles round the roll, pale grey violet in the shade between them. a: round the roll, b: along the hem."""
+    a, b = across("fur"); t = np.full(a.shape, .80)
+    for j in range(4):
+        c = (j + .5) / 4; w_ = .5 + .5 * np.sin(j * 2.4 + 1); x_ = b * (1.6 + .8 * w_) + .37 * j + .10 * np.sin(b * 9 + j); tri = np.abs((x_ % 1) * 2 - 1); edge_ = c + (.10 + .07 * np.sin(np.floor(x_) * 2.1 + j)) * tri ** .7 - .05; d = ((a - edge_ + .5) % 1) - .5; t = t - (.36 + .14 * w_) * st(.13, .0, d) * (d > 0) + .10 * st(-.07, -.005, d) * (d < 0)
+    under_ = bell(((a - .28 + .5) % 1) - .5, 0, .17); return inks("fur", np.clip(t - .16 * under_, .04, 1))
 def paint_cape():
-    a, b = across("cape"); got = paint_round("cape", lambda p, q: cape(math.tau * p, 1 - q), ("red", "gold"), dict(red=(1, lambda a, b: .54 - .20 * (.5 + .5 * np.cos(math.tau * 6 * a + 3.6)) ** 2), gold=(0, .5)), arm_axis, where=dict(front=lambda p: st(.00, .03, .30 - p[..., 0]) * 0 + 1)); g = st(.30, .62, got["gold"][0]) * st(.40, .34, b); edge = st(.045, .032, np.abs(b - .038)); g = np.maximum(g, edge)
+    a, b = across("cape"); got = paint_round("cape", lambda p, q: cape(math.tau * p, 1 - q), ("red", "gold"), dict(red=(1, lambda a, b: .54 - .20 * (.5 + .5 * np.cos(math.tau * 6 * a + 3.6)) ** 2), gold=(0, .5)), arm_axis, where=dict(front=lambda p: st(.00, .03, .30 - p[..., 0]) * 0 + 1)); y_ = b * .153; g = np.maximum(vine(a * .48, y_ - .026, .0300, .022), vine(a * .48 + .015, y_ - .047, .0600, .016) * st(.3, .7, np.sin(math.tau * (a * 8 + .25)))); edge = st(.046, .034, np.abs(b - .040)); g = np.maximum(g, edge)
     return inks("red", got["red"][1] - .10 * st(.5, .9, b)) * (1 - g[..., None]) + inks("gold", np.clip(got["gold"][1], .45, .75)) * g[..., None]
 def paint_sleeve():
     return inks("white", paint_round("sleeve", lambda p, q: round_arm(SLEEVE, .325 - .24 * q, math.tau * p), ("white",), dict(white=(1, lambda a, b: .60 - .20 * np.cos(math.tau * (a + .5)) * .5 - .25 * st(.12, .0, b) * (.5 + .5 * np.cos(math.tau * 9 * a)))), arm_axis, much=.3)["white"][1])
 def paint_cuff():
-    a, b = across("cuff"); got = paint_round("cuff", lambda p, q: cuff(math.tau * p, 1 - q), ("red", "gold"), dict(red=(1, .5), gold=(0, .5)), arm_axis); g = np.maximum(st(.55, .86, got["gold"][0]) * st(.95, .88, b) * st(.10, .18, b), st(.03, .02, np.abs(b - .955))); return inks("red", got["red"][1]) * (1 - g[..., None]) + inks("gold", np.clip(got["gold"][1], .45, .8)) * g[..., None]
+    a, b = across("cuff"); got = paint_round("cuff", lambda p, q: cuff(math.tau * p, 1 - q), ("red", "gold"), dict(red=(1, .5), gold=(0, .5)), arm_axis); g = np.maximum(vine(a * .37, b * .084 - .050, .0336, .026, .0009), np.maximum(st(.032, .022, np.abs(b - .955)), .8 * st(.020, .010, np.abs(b - .22)))); return inks("red", got["red"][1]) * (1 - g[..., None]) + inks("gold", np.clip(got["gold"][1], .45, .8)) * g[..., None]
 def paint_plate():
-    a, b = across("plate"); P, N = places(lambda p, q: plate(2 * p - 1, 1 - q), a, b, 49, 49, lambda x, y, z: (.085, .026, 1.16)); got = taken(P, N, ("gold",), dict(gold=(1, .5)), ("left", "front", "back"), 3, .08); lum = got["gold"][1]; rim = np.maximum(st(.965, .975, 2 * np.abs(a - .5)), np.maximum(st(.035, .020, b), st(.975, .985, b))); return inks("gold", np.clip(1.7 * lum - .36, 0, 1) + .25 * rim - .55 * np.maximum(bell(1 - b, .17 + .05 * np.abs(2 * a - 1), .014), .8 * bell(1 - b, .84, .012)) + .30 * bell(1 - b, .115 + .05 * np.abs(2 * a - 1), .030))
+    a, b = across("plate"); P, N = places(lambda p, q: plate(2 * p - 1, 1 - q), a, b, 49, 49, lambda x, y, z: (.085, .026, 1.16)); got = taken(P, N, ("gold",), dict(gold=(1, .5)), ("left", "front", "back"), 3, .08); lum = got["gold"][1]; rim = np.maximum(st(.965, .975, 2 * np.abs(a - .5)), np.maximum(st(.035, .020, b), st(.975, .985, b))); 
+    x_, y_ = np.abs(2 * a - 1), 1 - b; way = lambda q, w: (tapered(q, w, 16), 1); cut = strokes([way([(.10, .30), (.22, .24), (.34, .30), (.30, .40), (.20, .39), (.21, .33)], .014), way([(.06, .46), (.18, .50), (.34, .46), (.46, .52), (.42, .61), (.32, .60), (.34, .54)], .014), way([(.48, .30), (.60, .26), (.70, .34), (.64, .42), (.56, .38)], .013), way([(.10, .62), (.24, .66), (.40, .70), (.60, .64), (.74, .54)], .013), way([(.55, .48), (.68, .47), (.80, .40)], .011), way([(.05, .24), (.05, .40)], .009), way([(.12, .74), (.30, .79), (.55, .78), (.85, .70)], .012), way([(.16, .54), (.12, .58), (.05, .57)], .010)], x_, y_)[0]; lit = strokes([way([(.11, .315), (.22, .255), (.33, .312), (.29, .395)], .009), way([(.07, .475), (.18, .515), (.34, .475), (.45, .53), (.41, .60)], .009), way([(.49, .315), (.60, .275), (.69, .35)], .008), way([(.11, .635), (.24, .675), (.40, .715), (.60, .655)], .009)], x_, y_ - .012)[0]; lum = .5 * lum + .29 - .24 * cut + .16 * lit + .10 * bell(x_, .03, .05)
+    return inks("gold", np.clip(1.7 * lum - .36, 0, 1) + .25 * rim - .55 * bell(1 - b, .86, .012) + .2 * bell(1 - b, .91, .025))
 
 # ---------------------------------------------------------------- legs, shorts and boots
 LZ0, LZ1 = .270, .815
@@ -138,10 +168,14 @@ def paint_leg():
     out = out * (1 - band[..., None]) + laced * band[..., None]; over = st(.5, -.5, py - lace_row(q)); out = out * (1 - over[..., None]) + skin_ * over[..., None]; return drawn_over(drawn_over(out, .8 * st(1.1, .5, np.abs(py - lace_row(q))), "2b1f20"), .7 * st(1.2, .5, np.abs(py - 450.5)), "2b1f20")
 def paint_shorts():
     """Lace on dark cloth: darker and lighter flowers, a border of bows along the hem. It is solid cloth, nothing shines through."""
-    a, b = across("shorts"); x, y = a * 20, b * 5.0; r = np.hypot((x % 2) - 1, ((y + (np.floor(x / 2) % 2)) % 2) - 1); t = np.arctan2(((y + (np.floor(x / 2) % 2)) % 2) - 1, (x % 2) - 1); petal = st(.10, -.04, np.abs(r - .52 - .20 * np.cos(5 * t))) + st(.16, .08, r); net = .5 + .5 * np.sin(9.5 * x) * np.sin(9.5 * y); hem_ = st(.05, .03, np.abs(b - .13 - .04 * np.abs(np.sin(math.pi * x)))) + st(.03, .02, np.abs(b - .22)); return inks("lace", np.clip(.80 - .16 * net - .50 * np.minimum(1, petal) - .45 * hem_, 0, 1))
+    a, b = across("shorts"); return lace_(a * .66, b * .33)
+def lace_(x, y):
+    """Flower lace: a fine net, flowers of five petals with a heart, leaves between them, and above the hem a border of bows with a dark edge. x, y in metres."""
+    far = .046; row_ = np.floor(y / (far * .8)); u = ((x / far + .5 * (row_ % 2)) % 1 - .5) * far; v = y - (row_ + .5) * far * .8; r, t = np.hypot(u, v), np.arctan2(v, u) + row_; rim = .0125 * (.66 + .34 * np.abs(np.cos(2.5 * t))); petal = st(.0015, .0006, np.abs(r - rim)) + .34 * (r < rim) + .5 * st(.0009, .0003, np.abs(np.abs(np.sin(2.5 * (t - row_))) * r * .8)) * (r < rim * .8) + st(.0032, .0022, r); net = .5 + .5 * np.sin((x + y) * 1900) * np.sin((x - y) * 1900)
+    u2 = ((x / far + .5 * (row_ % 2) + .5) % 1 - .5) * far; leaf = st(1.1, .8, np.hypot((u2 + v * .5) / .0085, (v - u2 * .3) / .0026)); bow = np.abs(np.sin(x * 105)); hem_ = .034 + .007 * bow; border = st(.0016, .0006, np.abs(y - hem_)) + .55 * (y < hem_) * (.5 + .5 * np.sin(x * 420) * np.sin(y * 420)) + st(.0014, .0006, np.abs(y - hem_ * .45)); return inks("lace", np.clip(.84 - .09 * net - .66 * np.minimum(1, np.maximum(petal, leaf)) * (y > hem_) - .60 * np.minimum(1, border), 0, 1))
 def on_boot(a, v): return spot_in("boot", (turned(a) + math.pi) / math.tau, v)
 def paint_boot():
-    a, b = across("boot"); q = math.tau * a - math.pi; v = np.clip((b - .5) * 2, 0, 1); P, N = places(lambda p, t: shaft(1, Zy(673) + (Zy(588) - Zy(673)) * t, math.tau * p - math.pi), a, v, 65, 49, lambda x, y, z: (.062, .028, z)); py = 718 - P[..., 2] / PX; top = np.interp(np.abs(q), (0, .36), (590 + .040 / PX, 590)); got = taken(P, N, ("red", "gold"), dict(red=(1, .50), gold=(0, .5)), ("front", "left", "back"), 3, .15, dict(front=lambda p: st(638, 646, py) + st(607, 600, py) + st(.35, .55, np.abs(q)), left=lambda p: 1 - st(604, 607, py) * st(646, 642, py) * st(1.7, 1.3, np.abs(q)))); g = np.maximum(st(.30, .66, got["gold"][0]) * st(612, 604, py), st(2.6, 1.9, np.abs(py - top - .5))); up = inks("red", got["red"][1]) * (1 - g[..., None]) + inks("gold", np.clip(got["gold"][1], .5, .8)) * g[..., None]
+    a, b = across("boot"); q = math.tau * a - math.pi; v = np.clip((b - .5) * 2, 0, 1); P, N = places(lambda p, t: shaft(1, Zy(673) + (Zy(588) - Zy(673)) * t, math.tau * p - math.pi), a, v, 65, 49, lambda x, y, z: (.062, .028, z)); py = 718 - P[..., 2] / PX; top = np.interp(np.abs(q), (0, .36), (590 + .040 / PX, 590)); got = taken(P, N, ("red", "gold"), dict(red=(1, .50), gold=(0, .5)), ("front", "left", "back"), 3, .15, dict(front=lambda p: st(638, 646, py) + st(607, 600, py) + st(.35, .55, np.abs(q)), left=lambda p: 1 - st(604, 607, py) * st(646, 642, py) * st(1.7, 1.3, np.abs(q)))); deep_ = (py - top) * PX; g = np.maximum(vine(np.abs(q) * .048, deep_ - .0165, .0250, .017, .0007) * st(.07, .14, np.abs(q)), np.maximum(st(2.6, 1.9, np.abs(py - top - .5)), .8 * st(.0016, .0008, np.abs(deep_ - .0290 + .0040 * np.cos(np.abs(q) * 12))))); up = inks("red", got["red"][1]) * (1 - g[..., None]) + inks("gold", np.clip(got["gold"][1], .5, .8)) * g[..., None]
     d = -.121 + .193 * np.clip(b * 2.04, 0, 1); cap_ = np.maximum(st(-.001, .001, -.074 + .012 * np.cos(q) - d), st(-.001, .001, d - .030 - .012 * np.cos(q))); seam = st(.0022, .0010, np.abs(d + .074 - .012 * np.cos(q))); low = inks("red", .52 - .30 * st(.1, -.7, np.cos(q)) + .22 * bell(np.cos(q - .5), 1, .12) - .25 * bell(d, -.030, .006) * st(-.2, .6, np.cos(q))) * (1 - cap_[..., None]) + inks("black", .48 - .25 * st(.1, -.7, np.cos(q)) + .5 * bell(q, .35, .28) * bell(d, -.097, .014)) * cap_[..., None]; low = drawn_over(low, .8 * seam, "2a1218"); return np.where((b > .5)[..., None], up, low)
 def paint_collar():
     a, b = across("collar"); q = math.tau * a - math.pi; edge = st(.085, .055, 1 - b); leaf = lambda m: .75 * st(.09, .04, np.abs(np.hypot((np.abs(q) - m) / .30, (b - .30) / .62) - .80)) * (np.abs(q) < .8) * (np.abs(q) > .10); return drawn_over(inks("red", .44 + .14 * np.cos(q) - .2 * st(.2, 0, b)), np.maximum(edge, leaf(.34)), "c39c64")
@@ -166,10 +200,20 @@ def fine_hair(x): return .030 * np.sin(x / .0013) + .040 * np.sin(x / .0031 + 1)
 def on_crown_(az, el): lo = low_edge(az); return spot_in("crown", (az + 180) / 360, (el - lo) / (90 - lo))
 def paint_crown():
     a, b = across("crown"); f = lambda p, q: (lambda az: crown(az, low_edge(az) + (90 - low_edge(az)) * q))(360 * p - 180); P, N = places(f, a, b, 145, 65, lambda x, y, z: tuple(CROWN)); t = taken(P, N, ("hair",), dict(hair=(1, .50)), ("front", "left", "right", "back"), 4, .12)["hair"][1]; up = st(.75, .97, N[..., 2]); az = a * 360 - 180
-    part = st(.0030, .0012, np.abs(P[..., 0] - .002)) * (P[..., 1] < -.02) * st(.5, .8, N[..., 2]); t = t * (1 - up) + .52 * up; return inks("hair", t + fine_hair(az * .0016 * np.sqrt(np.clip(1 - N[..., 2] ** 2, .1, 1))) * .9 - .35 * part)
+    part = st(.0030, .0012, np.abs(P[..., 0] - .002)) * (P[..., 1] < -.02) * st(.5, .8, N[..., 2]); t = t * (1 - up) + .52 * up
+    d_ = np.array((BUN - CROWN)) * (1, 1, .9); d_ = d_ / np.linalg.norm(d_); r_ = P - CROWN; e1 = np.cross(d_, (1., 0, 0)); e1 /= np.linalg.norm(e1); e2 = np.cross(d_, e1); turn_ = np.arctan2(r_ @ e2, r_ @ e1); near_ = (r_ @ d_) / np.linalg.norm(r_, axis=-1); seam_ = np.zeros(a.shape)          # the hair combed back to the bun: all lines run towards it
+    for k in range(15): seam_ = np.maximum(seam_, st(.030, .008, np.abs(turned(turn_ - math.tau * (k + .35 * math.sin(k * 2.7)) / 15 - .05 * np.sin(6 * near_ + k)))) * (.45 + .55 * ((k * 7) % 5) / 4) * st(-.35 + .1 * (k % 3), .15, near_))
+    sleek = .50 + .05 * np.sin(turn_ * 31) + .04 * np.sin(turn_ * 67 + 1) + .26 * bell(near_, .42 + .04 * np.sin(turn_ * 9), .10) * st(.3, .9, .5 + .5 * np.sin(turn_ * 17 + 1)) - .42 * seam_; t = .2 * t + .8 * sleek
+    x_, y_ = (P[..., 0] / PX + 44.5) * 12, (653 - P[..., 2] / PX) * 12; bows = strokes([(tapered([(532, 160), (495, 118), (430, 92), (350, 110), (270, 190), (200, 300)], 7, 24), .8), (tapered([(540, 160), (580, 112), (650, 100), (740, 140), (830, 230), (890, 330)], 7, 24), .8), (tapered([(505, 185), (460, 142), (400, 150), (340, 205), (290, 300)], 17, 24), 1), (tapered([(560, 180), (610, 148), (670, 165), (730, 225), (790, 320)], 17, 24), 1)], x_, y_, (P[..., 1] < -.03) * 1.)[0]; t = t - .46 * bows
+    return inks("hair", t + fine_hair(az * .0016 * np.sqrt(np.clip(1 - N[..., 2] ** 2, .1, 1))) * .9 - .35 * part)
 def on_mane_(u, z): return spot_in("mane", (u + 1) / 2, (z - 1.020) / .410)
 def paint_mane():
-    a, b = across("mane"); P, N = places(lambda p, q: mane(2 * p - 1, 1.020 + .410 * q), a, b, 97, 65, lambda x, y, z: (0, .03, z)); t = taken(P, N, ("hair",), dict(hair=(1, .48)), ("left", "right", "back"), 3, .15)["hair"][1]; return inks("hair", t + .7 * fine_hair((2 * a - 1) * .26))
+    a, b = across("mane"); P, N = places(lambda p, q: mane(2 * p - 1, 1.020 + .410 * q), a, b, 97, 65, lambda x, y, z: (0, .03, z)); t = taken(P, N, ("hair",), dict(hair=(1, .48)), ("left", "right", "back"), 3, .15)["hair"][1]; 
+    x, y = 2 * a - 1, 1 - b; seams = np.zeros(a.shape); light = np.zeros(a.shape)          # the seams between the broad waves are painted: long soft S lines that grow towards the ends
+    for k in range(11):
+        m = -.92 + .184 * k; line_ = m + (.026 + .060 * y) * np.sin(math.tau * (.9 * y + .17 * k)) * (1 if k % 2 else -1); d = x - line_; begin = .10 + .22 * ((k * 5) % 4) / 3; seams = np.maximum(seams, st(begin, begin + .25, y) * (st(.014, .004, np.abs(d)) + .36 * st(.075, .0, d) * (d > 0))); light = np.maximum(light, bell(d, -.045, .030) * st(begin, begin + .3, y))
+    shine = bell(y, .50 + .025 * np.sin(x * 17) + .02 * np.sin(x * 41), .050) * st(.1, .7, .5 + .5 * np.sin(x * 29 + 2 * np.sin(x * 7)))
+    return inks("hair", .55 * t + .24 + .5 * fine_hair(x * .26) - .80 * np.minimum(1, seams) + .14 * light + .46 * shine)
 PLAITS = 8                                              # so many crossings the field of the plait holds, one above the other
 def lobe(p, q): return (q - .5 * (p > 0) - .85 * (1 - np.abs(p)) ** 1.15) % 1          # how far along its lobe a place of a plait is. p: across (-1 to 1), q: along, in crossings
 def paint_braid():
@@ -178,7 +222,8 @@ def paint_braid():
     return drawn_over(inks("hair", .58 - .40 * st(.55, 1, f) - .20 * st(.22, .0, f) + .34 * bell(f, .30, .13) * bell(w, .55, .26) - fine), .9 * dark, "1e1417")
 def paint_piece(i):
     a, b = across(f"piece{i}"); g = np.array(piece_grid(i, 33, 17)); x, y, z = (larger(g[..., k], a, b) for k in range(3)); wide = larger(np.linalg.norm(g[:, -1] - g[:, 0], axis=-1)[:, None].repeat(2, 1), a, b); c = read_sheet(229.5 + x / PX, 718 - z / PX); m_ = is_hair(c); t = np.where(m_ > .5, TONES["hair"](c), .48) - .30 * np.maximum(st(.030, .008, np.abs(a - .36 - .05 * b)), st(.030, .008, np.abs(a - .69 - .03 * np.sin(5 * b)))) * st(.25, .6, b); rim = st(.0016, .0006, np.minimum(a, 1 - a) * wide) * st(.10, .30, b)
-    return inks("hair", t + fine_hair(a * wide) - .22 * rim)
+    gx, gy = (x / PX + 44.5) * 12, (653 - z / PX) * 12; shine = bell(gy, 415 + .00016 * (gx - 540) ** 2 + 14 * np.sin(gx * .045), 34) * st(.15, .75, .5 + .5 * np.sin(gx * .031 + 2)); m_ = .30 + .11 * (i % 3); seam = np.maximum(st(.022, .006, np.abs(a - m_ - .06 * np.sin(3 * b + i))) * st(.95, .55, b) * st(.03, .25, b), .7 * st(.018, .006, np.abs(a - m_ - .30 + .05 * np.sin(4 * b))) * st(.75, .35, b)) * (wide > .008)
+    return inks("hair", .50 + .30 * shine - .42 * seam - .16 * st(1000, 560, gy) * st(.55, .95, b) + .6 * fine_hair(a * wide) - .30 * rim - .10 * st(.30, 0, a) * st(.9, .5, b))          # drawn, no longer taken from the sheet: its lines fell beside the edges of the locks
 def paint_lock(seed):
     """A strand seen from its broad side: lines that run along it, lighter in the middle."""
     a, b = across("sidelock"); t = .52 + .16 * bell(a, .42, .22) - .16 * b; d = np.zeros(a.shape)
@@ -186,10 +231,10 @@ def paint_lock(seed):
     return inks("hair", t - .55 * d + .24 * bell(b, .30, .05) * st(.2, .6, np.sin(23 * a + seed)) + .5 * fine_hair(a * .03))
 def paint_bun():
     """The knot of hair: strands wind round it in a spiral."""
-    a, b = across("bun"); q = math.tau * a; r = 1 - b; s_ = np.sin(2 * q + 15 * r); return inks("hair", .50 + .16 * s_ - .38 * st(.93, 1.0, np.sin(2 * q + 15 * r + 1.5)) + .22 * st(.80, .97, np.sin(2 * q + 15 * r - 1.1)) * bell(b, .6, .3) - .25 * st(.25, .0, b))
+    a, b = across("bun"); q = math.tau * a; r = 1 - b; s_ = np.sin(2 * q + 15 * r); return inks("hair", .50 + .16 * s_ - .55 * st(.88, 1.0, np.sin(2 * q + 15 * r + 1.5)) + .22 * st(.80, .97, np.sin(2 * q + 15 * r - 1.1)) * bell(b, .6, .3) - .25 * st(.25, .0, b))
 
 def drawing():
     """The whole picture without the plain fields, row 0 at the bottom."""
-    out = np.ones((WIDE_, WIDE_, 3)); made = dict(coat=paint_coat, apron=paint_apron, blouse=paint_blouse, sash=paint_sash, cape=paint_cape, sleeve=paint_sleeve, cuff=paint_cuff, plate=paint_plate, leg=paint_leg, shorts=paint_shorts, boot=paint_boot, collar=paint_collar, crown=paint_crown, mane=paint_mane, braid=paint_braid, bun=paint_bun, sidelock=lambda: paint_lock(1), longlock=lambda: paint_lock(2), **{f"piece{i}": (lambda i=i: paint_piece(i)) for i in range(4)}, **{n: (lambda n=n: paint_stamp(n)) for n in STAMP})
+    out = np.ones((WIDE_, WIDE_, 3)); made = dict(coat=paint_coat, apron=paint_apron, blouse=paint_blouse, sash=paint_sash, cape=paint_cape, sleeve=paint_sleeve, cuff=paint_cuff, plate=paint_plate, leg=paint_leg, shorts=paint_shorts, boot=paint_boot, collar=paint_collar, crown=paint_crown, mane=paint_mane, braid=paint_braid, bun=paint_bun, lining=paint_lining, fur=paint_fur, sidelock=lambda: paint_lock(1), longlock=lambda: paint_lock(2), **{f"piece{i}": (lambda i=i: paint_piece(i)) for i in range(len(PIECES))}, **{n: (lambda n=n: paint_stamp(n)) for n in STAMP})
     for n, f in made.items(): x, y, w, h = FIELD[n]; out[y:y + h, x:x + w] = f()
     return np.clip(out, 0, 1)

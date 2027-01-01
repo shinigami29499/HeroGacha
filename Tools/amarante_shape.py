@@ -57,7 +57,7 @@ ATOP, AHEM = 300, 401
 def apron_px(u, v, off=0):
     py = ATOP + (AHEM - ATOP) * v; x = -1.5 + 35.5 * u * (.94 + .06 * v); z = Zy(py); f = trunk_at(z); f0 = next(f) / PX
     y0 = bare_around(z, angle(x * PX, z), .0055)[1] / PX; hang = -(50.5 - 3.0 * step(.5, 1, v)) + 15 * abs(u) ** 2.3; t = step(.18, .62, v); y = y0 * (1 - t) + min(y0, hang) * t
-    return x, y - off / PX + .9 * math.cos(2.4 * math.pi * u) * t, py
+    return x, y - off / PX + .9 * math.cos(2.4 * math.pi * u) * t - 1.8 * step(.10, .45, t), py
 def apron(u, v, off=0): x, y, q = apron_px(u, v, off); return x * PX, y * PX, Zy(q)
 ACHAINS, AROWS = 4, 5
 
@@ -79,38 +79,38 @@ def crown_y(x, z, back=False, off=0):
     q = max(0, 1 - (max(0, z - CROWN[2]) / CSIZE[3]) ** 2) ** .5; q = q ** .90; k = max(0, 1 - (x / max(1e-6, CSIZE[0] * q)) ** 2) ** .5; return CROWN[1] + (1 if back else -1) * (CSIZE[2 if back else 1] * q * k + off)
 def brow_y(x, z): return -.1015 + .0100 * (abs(x) / .05) ** 2 + .020 * max(0, abs(x) - .055) / .025 + .020 * step(1.392, 1.345, z) * step(.030, .060, abs(x))          # the forehead under the fringe
 def fringe(x, z, off=0): t = step(1.468, 1.405, z); return (x, crown_y(x, z) * (1 - t) + (brow_y(x, z) - .0062) * t - off, z)
-BUN, BUNR = np.array((X(257), 41 * PX, Zy(75.5))), 17.2 * PX          # front and side views and the card show it at her left, the back view in the middle: between both, nearer to the left
+BUN, BUNR = np.array((X(248), 41 * PX, Zy(75.5))), 17.2 * PX          # front and side views and the card show it at her left, the back view in the middle: between both, nearer to the left
 MPY = (128, 148, 170, 192, 213, 233, 252, 268); MPZ = [Zy(q) for q in MPY]; MANES = 7; MU = np.linspace(-.9, .9, MANES)
-_mw = even((118, 130, 160, 190, 210, 230, 250, 268, 280), [q * PX for q in (40, 41, 41.5, 45, 50, 53, 51, 44, 38)]); _mb = even((118, 130, 150, 180, 200, 215, 232, 250, 268, 280), [q * PX for q in (41.5, 42.5, 45, 51, 60, 67, 71, 68, 61, 56)]); _mf = even((118, 130, 150, 180, 210, 240, 268, 280), [q * PX for q in (12, 11, 13, 25, 33, 34, 37, 38)])
+_mw = even((118, 130, 160, 190, 210, 230, 250, 268, 280), [q * PX for q in (40, 41, 41.5, 46, 53, 58, 59, 53, 46)]); _mb = even((118, 130, 150, 180, 200, 215, 232, 250, 268, 280), [q * PX for q in (41.5, 42.5, 45, 51, 60, 67, 71, 68, 61, 56)]); _mf = even((118, 130, 150, 180, 210, 240, 268, 280), [q * PX for q in (12, 11, 13, 25, 33, 34, 37, 38)])
 def mane(u, z, off=0):
     """The long hair behind her. u: from her right front edge (-1) to her left (1)."""
     q = row(z); a = u * math.pi / 2; w, b, f = _mw(q), _mb(q), _mf(q); return (math.copysign(abs(math.sin(a)) ** .90, u) * (w + off), f + (b + off - f) * max(0, math.cos(a)) ** .80, z)
 def low_edge(az):
     """The hair line, in degrees above the middle of the head: at her right low under the fringe, at her left high over the open forehead, in both halves down before the ear and behind it to the nape."""
     az = (az + 180) % 360 - 180
-    return float(np.interp(-az, (0, 30, 44, 60, 74, 84, 92, 104, 125, 180), (20, 15, 10, 4, -6, -14, -6, -18, -40, -46)) if az < 0 else np.interp(az, (0, 10, 20, 34, 48, 62, 76, 84, 92, 104, 118, 130, 180), (20, 22, 21, 13, 4, -3, -8, -6, 0, -12, -34, -41, -46)))
+    return float(np.interp(-az, (0, 30, 44, 60, 74, 84, 92, 104, 125, 180), (20, 15, 10, 4, -6, -14, -6, -18, -40, -46)) if az < 0 else np.interp(az, (0, 10, 20, 34, 48, 62, 74, 83, 87, 92, 104, 118, 130, 180), (20, 22, 21, 6, -5, -11, -16, -30, -24, 0, -12, -34, -41, -46)))
 
 # ---------------------------------------------------------------- arms. l: along the arm from the joint of the shoulder, up: to its outer side; the arm hangs as on the sheet
 LOWERED = deg(60); SHOULDER = (.107, .019, 1.195); PLATED = deg(20)          # the shoulder plate turns with the shoulder only so far
 def turned_back(s, q, far=LOWERED): x, z = q[0] - SHOULDER[0], q[2] - SHOULDER[2]; c, n = math.cos(far), math.sin(far); return (s * (SHOULDER[0] + x * c - z * n), q[1], SHOULDER[2] + x * n + z * c)
 def hanging_arm(l, up, y): c, n = math.cos(LOWERED), math.sin(LOWERED); return (SHOULDER[0] + l * c + up * n, y, SHOULDER[2] - l * n + up * c)
 # what lies round the arm: how far along, half thickness outwards, half thickness to front and back, middle outwards, middle in depth. a = 0: outside, a quarter turn: in front
-CAPE = [(.000, .040, .042, .000, .021), (.030, .047, .046, .000, .022), (.070, .060, .056, -.003, .024), (.110, .072, .068, -.005, .026), (.150, .081, .077, -.006, .027)]
+CAPE = [(.000, .040, .042, .000, .021), (.030, .047, .046, .000, .022), (.070, .060, .056, -.003, .024), (.110, .072, .069, -.005, .026), (.150, .086, .084, -.006, .027), (.172, .092, .091, -.006, .027)]
 SLEEVE = [(.085, .034, .036, .000, .021), (.130, .038, .039, -.001, .023), (.180, .040, .040, -.003, .025), (.230, .042, .041, -.004, .024), (.275, .045, .043, -.003, .022), (.305, .046, .044, .000, .021), (.325, .038, .036, .002, .020)]
 CUFF = [(.292, .0555, .0640, -.004, .021), (.315, .0535, .0600, -.001, .021), (.340, .0490, .0535, .003, .020), (.365, .0440, .0470, .006, .019), (.376, .0425, .0450, .007, .019)]
 def round_arm(table, l, a, off=0): r, d, m, y = (_c(l, [q[0] for q in table], [q[k] for q in table]) for k in (1, 2, 3, 4)); return hanging_arm(l, m + math.cos(a) * (r + off), y - math.sin(a) * (d + off))
 def cape(a, v, off=0):
     """The short red sleeve over the shoulder, v from its root to its hem; it is a little longer in front of and behind the arm."""
-    l = -.006 + (.153 + .006 * math.cos(2 * a + .4)) * v; return round_arm(CAPE, l, a, off + .0042 * v ** 2 * math.cos(6 * a + .5))
+    l = -.006 + (.149 + .006 * math.cos(2 * a + .4) + .016 * abs(math.sin(a)) ** 5 - .006 * abs(math.cos(a)) ** 5) * v; return round_arm(CAPE, l, a, off + .0042 * v ** 2 * math.cos(6 * a + .5))
 def cuff(a, v, off=0):
     """The turned-up cuff; v = 0: its upper edge with a notch on the outside, 1: at the hand."""
     notch = .017 * max(0, 1 - abs(turned(a - .12)) / .34) ** 1.2; l = .292 + notch + (.376 - .292 - notch) * v; return round_arm(CUFF, l, a, off)
 # the shoulder plate: a dome from a raised point beside the neck down to the arm. u: front edge (-1) to rear edge (1), v: from the point to the lower edge
-PTOP = [(.101, 1.286), (.114, 1.279), (.136, 1.258), (.161, 1.232), (.184, 1.198), (.201, 1.162), (.218, 1.136)]; PW = (.046, .050, .055, .0575, .0570, .0525, .0470); PD = (.066, .068, .070, .070, .066, .058, .046)          # its upper edge is an arch over the shoulder, highest beside the neck
+PTOP = [(.106, 1.268), (.122, 1.265), (.143, 1.252), (.167, 1.228), (.189, 1.196), (.207, 1.161), (.227, 1.134)]; PW = (.046, .050, .055, .0575, .0570, .0525, .0470); PD = (.066, .068, .070, .070, .066, .058, .046)          # its upper edge is an arch over the shoulder, highest beside the neck
 def plate(u, v, off=0):
-    t = np.linspace(0, 1, 7); q = lambda w, vals: curve(w, list(t), list(vals)); v0 = v + .075 * (1 - abs(u)) * step(.6, 1, v) - .02 * abs(u) * step(.6, 1, v); at = lambda w: np.array((q(w, [p[0] for p in PTOP]), q(w, [p[1] for p in PTOP])))
-    off = off + .0125 * step(.24, 0, v) * (1 - .45 * abs(u)) + .0060 * step(.80, 1, v)          # the crest beside the neck stands up, the lower edge flares
-    c, d = at(v0), at(min(1.07, v0 + .02)) - at(v0 - .02); d /= np.linalg.norm(d); n = np.array((d[1], -d[0])); a = u * deg(84); w, e = q(min(1, v0), PW), q(min(1, v0), PD); p = c + n * (e * (1 - math.cos(a)) - off * math.cos(a)) + d * .0; ridge = .0045 * max(0, 1 - abs(u) / .16)
+    t = np.linspace(0, 1, 7); q = lambda w, vals: curve(w, list(t), list(vals)); v0 = v + .06 * (1 - abs(u)) * step(.55, 1, v) - .15 * abs(u) ** 1.5 * step(.45, 1, v); at = lambda w: np.array((q(w, [p[0] for p in PTOP]), q(w, [p[1] for p in PTOP])))
+    off = off + .0050 + .0070 * step(.80, 1, v)          # it stands off the sleeve, the lower edge flares
+    c, d = at(v0), at(min(1.13, v0 + .02)) - at(v0 - .02); d /= np.linalg.norm(d); n = np.array((d[1], -d[0])); a = u * deg(84); w, e = q(min(1, v0), PW), q(min(1, v0), PD); p = c + n * (e * (1 - math.cos(a)) - off * math.cos(a)) + d * .0; ridge = .0075 * max(0, 1 - abs(u) / .22)
     return (float(p[0] - n[0] * ridge), .026 + math.sin(a) * (w + off), float(p[1] - n[1] * ridge))
 
 # ---------------------------------------------------------------- boots: shaft (row, middle aside, half width, front, back) and foot (depth, half width, sole, top)
@@ -118,7 +118,7 @@ SHAFT = [(588, 28.0, 19.0, -10.5, 31.5), (600, 27.8, 17.9, -9.5, 30), (615, 27.4
 SHAFT = SHAFT[::-1]; _shaft = [even([Zy(r[0]) for r in SHAFT], [r[k] * PX for r in SHAFT]) for k in (1, 2, 3, 4)]
 def boot_top(a): a = turned(a); return Zy(590) - .040 * max(0, 1 - abs(a) / .36) ** 1.1          # the notch in front
 def shaft(s, z, a, off=0): x, r, f, b = (q(z) for q in _shaft); n, c = math.sin(a), math.cos(a); return L(s * (x + n * (r + off)), (f + b) / 2 - c * ((b - f) / 2 + off), z)
-FOOT = [(.0720, .0170, .0620, .0900), (.0660, .0245, .0580, .1080), (.0500, .0290, .0540, .1260), (.0300, .0300, .0500, .1330), (.0100, .0300, .0420, .1290), (-.0100, .0305, .0310, .1130), (-.0300, .0330, .0190, .0910), (-.0480, .0362, .0110, .0720), (-.0660, .0375, .0085, .0580), (-.0840, .0335, .0085, .0440), (-.1000, .0250, .0090, .0355), (-.1130, .0145, .0100, .0270), (-.1215, .0045, .0120, .0200)]
+FOOT = [(.0720, .0170, .0620, .0900), (.0660, .0245, .0580, .1080), (.0500, .0290, .0540, .1260), (.0300, .0300, .0500, .1330), (.0100, .0300, .0420, .1290), (-.0100, .0305, .0310, .1130), (-.0300, .0330, .0190, .0910), (-.0480, .0362, .0110, .0720), (-.0660, .0375, .0085, .0580), (-.0840, .0335, .0085, .0440), (-.1000, .0225, .0090, .0345), (-.1130, .0115, .0100, .0250), (-.1215, .0045, .0120, .0200)]
 YF = [-q[0] for q in FOOT]
 def foot(s, d, a, off=0):
     r, z0, z1 = (float(np.interp(-d, YF, [q[k] for q in FOOT])) for k in (1, 2, 3)); c, h = (z0 + z1) / 2, (z1 - z0) / 2; m_ = lambda v: math.copysign(abs(v) ** .84, v)
@@ -126,27 +126,32 @@ def foot(s, d, a, off=0):
 
 # ---------------------------------------------------------------- hair in pieces. Places read on the enlarged head of the front view: column 388 is the middle, row 183 the crown
 h_ = lambda cx, cy: ((cx - 388) * .000398, 1.5275 - (cy - 183) * .000398)
-# the fringe: one edge, the other edge, how far it lies out. The first is the pointed tuft between the eyes, the second the broad one over her right eye, then the lock before her right ear
-PIECES = [("Hair_lock_front0", [h_(330, 215), h_(305, 290), h_(302, 380), h_(318, 455), h_(345, 510), h_(390, 545)], [h_(400, 215), h_(452, 290), h_(458, 380), h_(446, 455), h_(428, 510), h_(396, 545)], .0038),
-          ("Hair_lock_front1", [h_(345, 212), h_(205, 290), h_(180, 380), h_(182, 440), h_(194, 490), h_(226, 522)], [h_(395, 212), h_(345, 290), h_(333, 380), h_(330, 440), h_(308, 485), h_(234, 522)], .0018),
-          ("Hair_lock_front2", [h_(360, 212), h_(262, 290), h_(246, 380), h_(262, 440), h_(290, 490), h_(328, 528)], [h_(398, 212), h_(372, 290), h_(366, 380), h_(360, 440), h_(352, 490), h_(333, 528)], .0028)]
-PIECES += [("Hair_lock_front3", [h_(330, 212), h_(178, 290), h_(140, 380), h_(136, 460), h_(146, 560), h_(230, 640)], [h_(380, 212), h_(285, 290), h_(246, 380), h_(222, 460), h_(206, 560), h_(238, 640)], .0008)]
+# the fringe in locks of their own: one edge, the other edge, how far it lies out. Read on the front view five times enlarged: the middle lock to the bridge of the nose, two beside it at her right, one at her left, the swept lock over her left temple to the outer corner of the eye, and the smooth side lock before her right ear with its second point
+c_ = lambda cx, cy: ((cx / 12 - 44.5) * PX, (653 - cy / 12) * PX)
+def lock_(name, e0, e1, off): return (name, [c_(*q) for q in e0], [c_(*q) for q in e1], off)
+PIECES = [lock_("Hair_lock_front0", [(455, 205), (396, 360), (384, 490), (400, 610), (446, 698), (502, 758)], [(590, 205), (655, 360), (662, 490), (640, 600), (582, 698), (512, 758)], .0036),
+          lock_("Hair_lock_front1", [(420, 225), (262, 370), (236, 490), (246, 590), (270, 650), (303, 708)], [(480, 210), (404, 360), (388, 480), (362, 580), (334, 645), (309, 708)], .0022),
+          lock_("Hair_lock_front2", [(390, 240), (200, 400), (168, 520), (170, 610), (188, 675), (217, 728)], [(440, 225), (284, 390), (256, 510), (246, 600), (238, 665), (223, 728)], .0014),
+          lock_("Hair_lock_front3", [(560, 205), (590, 360), (600, 490), (604, 590), (598, 660), (584, 728)], [(625, 200), (694, 360), (700, 480), (686, 585), (650, 660), (590, 728)], .0024),
+          lock_("Hair_lock_front4", [(590, 190), (676, 345), (720, 460), (782, 556), (842, 628), (902, 716)], [(680, 170), (850, 330), (950, 470), (985, 590), (974, 665), (910, 716)], .0014),
+          lock_("Hair_lock_front5", [(400, 245), (120, 440), (60, 620), (66, 790), (130, 910), (290, 985)], [(460, 225), (230, 420), (214, 600), (206, 770), (222, 890), (298, 985)], .0008),
+          lock_("Hair_lock_front6", [(380, 255), (70, 460), (20, 660), (24, 820), (76, 920), (206, 1010)], [(440, 235), (190, 440), (160, 620), (150, 790), (160, 890), (214, 1010)], .0000)]
 def smooth_way(q, n): return flow([(x, 0, z) for x, z in q], n)
 def piece_grid(i, n, m):
-    _, e0, e1, off = PIECES[i]; q0, q1 = smooth_way(e0, n), smooth_way(e1, n); out_ = lambda i, t: (.0016 + off + .0020 * math.sin(math.pi * t) + .0200) * step(0, .17, i / (n - 1)) - .0200
+    _, e0, e1, off = PIECES[i]; q0, q1 = smooth_way(e0, n), smooth_way(e1, n); out_ = lambda i, t: (.0016 + off + .0020 * math.sin(math.pi * t) + .0360) * step(0, .22, i / (n - 1)) - .0360 - .0060 * step(.62, 1, i / (n - 1))
     return [[fringe(float(a[0] + (b[0] - a[0]) * t), float(a[2] + (b[2] - a[2]) * t), out_(i, t)) for t in np.linspace(0, 1, m)] for i, (a, b) in enumerate(zip(q0, q1))]
 def on_crown(x, y, off=0): q = (x / CSIZE[0]) ** 2 + ((y - CROWN[1]) / (CSIZE[1] if y < CROWN[1] else CSIZE[2])) ** 2; return (x, y, float(CROWN[2] + CSIZE[3] * math.sqrt(max(0, 1 - q)) + off))
 CHAINS_ = {f"Hair_mane{i}": [mane(u, z) for z in MPZ] for i, u in enumerate(MU)}
 for n_, e0, e1, off_ in PIECES: CHAINS_[n_] = [fringe((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .003) for a, b in ((e0[k], e1[k]) for k in (1, 3, 5))]
 # the plait at her left: along the temple over the ear, then down before her shoulder; tie and loose end
-TEMPLE = [(.0150, -.0900, 1.4850), (.0330, -.0880, 1.4680), (.0530, -.0770, 1.4500), (.0715, -.0560, 1.4320), (.0860, -.0290, 1.4150), (.0950, -.0020, 1.4030), (.0985, .0180, 1.3930)]
+def on_side(y, z, off): q = 1 - max(0, (z - CROWN[2]) / CSIZE[3]) ** 2 - ((y - CROWN[1]) / CSIZE[1 if y < CROWN[1] else 2]) ** 2; return (CSIZE[0] * math.sqrt(max(.01, q)) + off, y, z)          # a place on her left side
+TEMPLE = [on_side(y, z, o) for y, z, o in ((-.046, 1.504, -.016), (-.030, 1.490, -.001), (-.014, 1.470, .001), (.000, 1.450, .001), (.011, 1.430, .001), (.018, 1.411, .000))] + [(.0985, .0230, 1.3930)]
 CHAINS_["Hair_braidL"] = [(.0975, .024, 1.390), (.0945, .030, 1.367), (.0890, .027, 1.345), (.0840, .020, 1.324), (.0800, .008, 1.303), (.0775, -.012, 1.282), (.0755, -.036, 1.263), (.0745, -.057, 1.245), (.0755, -.070, 1.224), (.0775, -.080, 1.202)]
-SIDE = dict(Hair_lock_longR=[(-.0850, -.020, 1.470), (-.0980, -.014, 1.430), (-.1000, -.016, 1.395), (-.0930, -.028, 1.360), (-.0790, -.044, 1.330)],          # the lock before her right ear, pointed at the jaw
-            Hair_lock_longR2=[(-.0980, -.030, 1.420), (-.1000, -.036, 1.370), (-.0920, -.046, 1.320), (-.0850, -.066, 1.275), (-.0800, -.087, 1.235), (-.0735, -.100, 1.190)],          # the long one that falls before her right shoulder
-            Hair_lock_flick0=[(-.0950, -.020, 1.440), (-.1080, -.022, 1.425), (-.1250, -.020, 1.4165), (-.1430, -.016, 1.4190)], Hair_lock_flick1=[(-.0960, -.034, 1.425), (-.1120, -.040, 1.400), (-.1200, -.042, 1.372), (-.1130, -.044, 1.345)],
-            Hair_lock_thinR=[(-.0900, .006, 1.392), (-.1060, .002, 1.330), (-.1190, -.006, 1.290), (-.1310, -.014, 1.258)], Hair_lock_thinL=[(.0990, .030, 1.370), (.1030, .028, 1.335), (.1110, .024, 1.310), (.1210, .020, 1.292)])
+SIDE = dict(Hair_lock_longR2=[(-.0900, -.006, 1.440), (-.0985, -.014, 1.390), (-.0965, -.030, 1.335), (-.0885, -.056, 1.280), (-.0820, -.082, 1.235), (-.0735, -.100, 1.185)],          # the long one behind it that falls before her right shoulder
+            Hair_lock_flick0=[(-.0880, -.018, 1.446), (-.1040, -.004, 1.4300), (-.1210, .014, 1.4185), (-.1390, .034, 1.4190)],          # the small flick at the temple
+            Hair_lock_thinL=[(.0950, .034, 1.385), (.1000, .042, 1.350), (.1050, .052, 1.325), (.1120, .062, 1.308)])
 for n_, q_ in SIDE.items(): CHAINS_[n_] = q_[::2] + ([q_[-1]] if len(q_) % 2 == 0 else [])
-BOWC = np.array((.056, .110, 1.4580)); BOWN = np.array((.36, .93, .04)); BOWN = BOWN / np.linalg.norm(BOWN); BOWS = np.array((.9325, -.361, 0)); BOWK = 1.18 * PX; BOWU = np.cross(BOWN, BOWS); BOWU = BOWU * (1 if BOWU[2] > 0 else -1)          # middle, outwards, to her left, up
+BOWC = np.array((.040, .1135, 1.4580)); BOWN = np.array((.26, .96, .04)); BOWN = BOWN / np.linalg.norm(BOWN); BOWS = np.array((.9652, -.2614, 0)); BOWK = 1.18 * PX; BOWU = np.cross(BOWN, BOWS); BOWU = BOWU * (1 if BOWU[2] > 0 else -1)          # middle, outwards, to her left, up
 def on_bow(px, py, off=0):
     """A place of the bow, read on the back view: column 968, row 96 is the knot."""
     return tuple(BOWC - BOWS * (px - 968) * BOWK - BOWU * (py - 96) * BOWK + BOWN * off)
