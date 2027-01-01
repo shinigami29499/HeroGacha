@@ -4,7 +4,7 @@ Everything is read in pixels of the sheet (1344 x 756). One pixel is PX metres; 
 SHADED = dict(skin=("fbe3d6", "e0ab9f", "ffefe6"), hair=("56403f", "2f2126", "7d625d"), mid=("4c3838", "291d22", "6e5551"), deep=("3b2b2e", "20161b", "55413f"),
               white=("e6e2e8", "a9a2b8", "f6f3f5"), fur=("e9e5ea", "b0a7bd", "faf8f9"), red=("b5292d", "6c1524", "d5504a"), cord=("a01e27", "55101c", "cc4643"),
               lining=("7c3340", "4a1c2c", "99505a"), gold=("c29a62", "73532f", "f3dcae"), bronze=("85613c", "4b3423", "b8925f"), leather=("49322f", "281b1c", "745650"),
-              lace=("3d302f", "211819", "5c4b48"), stocking=("5a4b47", "352a29", "7d6a62"), black=("2e2a31", "17151b", "5d5864"), blade=("30323c", "181920", "757b8c"))
+              lace=("483a37", "1f1617", "7a655e"), stocking=("5a4b47", "352a29", "7d6a62"), black=("2e2a31", "17151b", "5d5864"), blade=("30323c", "181920", "757b8c"))
 TIPS, LENGTH, deg = {}, {}, math.radians
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT = {}
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
@@ -144,7 +144,7 @@ CHAINS_["Hair_braidL"] = [(.0975, .024, 1.390), (.0945, .030, 1.367), (.0890, .0
 SIDE = dict(Hair_lock_longR=[(-.0850, -.020, 1.470), (-.0980, -.014, 1.430), (-.1000, -.016, 1.395), (-.0930, -.028, 1.360), (-.0790, -.044, 1.330)],          # the lock before her right ear, pointed at the jaw
             Hair_lock_longR2=[(-.0980, -.030, 1.420), (-.1000, -.036, 1.370), (-.0920, -.046, 1.320), (-.0850, -.066, 1.275), (-.0800, -.087, 1.235), (-.0735, -.100, 1.190)],          # the long one that falls before her right shoulder
             Hair_lock_flick0=[(-.0950, -.020, 1.440), (-.1080, -.022, 1.425), (-.1250, -.020, 1.4165), (-.1430, -.016, 1.4190)], Hair_lock_flick1=[(-.0960, -.034, 1.425), (-.1120, -.040, 1.400), (-.1200, -.042, 1.372), (-.1130, -.044, 1.345)],
-            Hair_lock_thinR=[(-.1000, .004, 1.370), (-.1060, .002, 1.330), (-.1190, -.006, 1.290), (-.1310, -.014, 1.258)], Hair_lock_thinL=[(.0990, .030, 1.370), (.1030, .028, 1.335), (.1110, .024, 1.310), (.1210, .020, 1.292)])
+            Hair_lock_thinR=[(-.0900, .006, 1.392), (-.1060, .002, 1.330), (-.1190, -.006, 1.290), (-.1310, -.014, 1.258)], Hair_lock_thinL=[(.0990, .030, 1.370), (.1030, .028, 1.335), (.1110, .024, 1.310), (.1210, .020, 1.292)])
 for n_, q_ in SIDE.items(): CHAINS_[n_] = q_[::2] + ([q_[-1]] if len(q_) % 2 == 0 else [])
 BOWC = np.array((.056, .110, 1.4580)); BOWN = np.array((.36, .93, .04)); BOWN = BOWN / np.linalg.norm(BOWN); BOWS = np.array((.9325, -.361, 0)); BOWK = 1.18 * PX; BOWU = np.cross(BOWN, BOWS); BOWU = BOWU * (1 if BOWU[2] > 0 else -1)          # middle, outwards, to her left, up
 def on_bow(px, py, off=0):

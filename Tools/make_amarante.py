@@ -124,7 +124,7 @@ def last_size():
     global chin_back
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, ahead=(0, AHEAD, 0)); chin_back = old
 JAW_LINE = (JAW_LINE[0], (.0105, .0172, .0256, .0436, .0590, .0685, .0758, .0838, .0890, .0950, .0970))
-LAST = lambda: (card_face(open_=.72, wide=1.02, iris_=.84, brow=.0006, thick=.62, tilt=.10, stern=.10), ears_back(), close_needles(), last_size(), hair_light())          # calm, stern eyes under straight thin brows, a small straight mouth, as on the sheet
+LAST = lambda: (card_face(open_=.80, wide=1.08, iris_=1.0, brow=.0006, thick=.62, tilt=.10, stern=.10), ears_back(), close_needles(), last_size(), hair_light())          # calm, stern eyes under straight thin brows, a small straight mouth, as on the sheet
 save(lambda g: np.clip(np.where(g < .5, np.array([.62, .07, .11]) * (.35 + .65 * g / .5), np.array([.62, .07, .11]) + (g - .5) / .5 * np.array([.36, .42, .40])), 0, 1))          # red; Tools/paint_eyes.py Assets/Amarante amarante paints her own
 own_face()
 show()

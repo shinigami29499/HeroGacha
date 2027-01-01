@@ -45,3 +45,4 @@ The real code of `Assets/Game` with a small stand-in for Unity (`Unity.cs`, `Gam
 
 `bash Tools/compile.sh` compiles the game code against Unity's own dlls without opening Unity.
 - `Tools/comments.py` finds code that a comment in the middle of a line has switched off. Run it before every commit of game code.
+- `SWORD=long` before `katana` or `draw`: the long sword of Amarante (1.154 m from fist to point, no scabbard). Without it the simulator always uses the short katana of Severine with her scabbard, whatever model file is given.

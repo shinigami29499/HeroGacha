@@ -124,9 +124,9 @@ def paint_cape():
 def paint_sleeve():
     return inks("white", paint_round("sleeve", lambda p, q: round_arm(SLEEVE, .325 - .24 * q, math.tau * p), ("white",), dict(white=(1, lambda a, b: .60 - .20 * np.cos(math.tau * (a + .5)) * .5 - .25 * st(.12, .0, b) * (.5 + .5 * np.cos(math.tau * 9 * a)))), arm_axis, much=.3)["white"][1])
 def paint_cuff():
-    a, b = across("cuff"); got = paint_round("cuff", lambda p, q: cuff(math.tau * p, 1 - q), ("red", "gold"), dict(red=(1, .5), gold=(0, .5)), arm_axis); g = np.maximum(st(.42, .78, got["gold"][0]) * st(.95, .88, b) * st(.10, .18, b), st(.03, .02, np.abs(b - .955))); return inks("red", got["red"][1]) * (1 - g[..., None]) + inks("gold", np.clip(got["gold"][1], .45, .8)) * g[..., None]
+    a, b = across("cuff"); got = paint_round("cuff", lambda p, q: cuff(math.tau * p, 1 - q), ("red", "gold"), dict(red=(1, .5), gold=(0, .5)), arm_axis); g = np.maximum(st(.55, .86, got["gold"][0]) * st(.95, .88, b) * st(.10, .18, b), st(.03, .02, np.abs(b - .955))); return inks("red", got["red"][1]) * (1 - g[..., None]) + inks("gold", np.clip(got["gold"][1], .45, .8)) * g[..., None]
 def paint_plate():
-    a, b = across("plate"); P, N = places(lambda p, q: plate(2 * p - 1, 1 - q), a, b, 49, 49, lambda x, y, z: (.085, .026, 1.16)); got = taken(P, N, ("gold",), dict(gold=(1, .5)), ("left", "front", "back"), 3, .08); lum = got["gold"][1]; rim = np.maximum(st(.965, .975, 2 * np.abs(a - .5)), np.maximum(st(.035, .020, b), st(.975, .985, b))); return inks("gold", np.clip(1.7 * lum - .36, 0, 1) + .25 * rim)
+    a, b = across("plate"); P, N = places(lambda p, q: plate(2 * p - 1, 1 - q), a, b, 49, 49, lambda x, y, z: (.085, .026, 1.16)); got = taken(P, N, ("gold",), dict(gold=(1, .5)), ("left", "front", "back"), 3, .08); lum = got["gold"][1]; rim = np.maximum(st(.965, .975, 2 * np.abs(a - .5)), np.maximum(st(.035, .020, b), st(.975, .985, b))); return inks("gold", np.clip(1.7 * lum - .36, 0, 1) + .25 * rim - .55 * np.maximum(bell(1 - b, .17 + .05 * np.abs(2 * a - 1), .014), .8 * bell(1 - b, .84, .012)) + .30 * bell(1 - b, .115 + .05 * np.abs(2 * a - 1), .030))
 
 # ---------------------------------------------------------------- legs, shorts and boots
 LZ0, LZ1 = .270, .815
