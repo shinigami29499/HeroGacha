@@ -247,3 +247,9 @@
 - Accepted at about 84 under the owner's relaxed standard of 1 January ("just acceptable"). Film `anselm-o/`, sheet `work/model-152/anselm-o-look.jpg`: stand, run, both attacks, heavy hit, both ways, both cameras. Armour, tabard, capes, spear and face read fine from the game camera; no holes seen.
 - He plays Reinhart's guard moves with the spear; his own spear and sword moves are not written (pose worker). Arms are modelled in T-pose. Not checked: hero page, a phone, his fall with the sword.
 - Hook for the film is the word `anselm` (`Arena.Paladin`); the game is unchanged without it. Fight adds his kit; his card waits in `Assets/UI/Waiting`.
+
+## New proportion standard (1 January 2027, later)
+
+- **Old-proportion builds stopped** (coordinator). Mor, Eva and Isveig WIP is pushed on `claude/model-152-mor`, `-eva`, `-isveig`: unchecked, do not ship. Anselm on this branch is old proportions (from `b0e8feeb` on); for Suyin and Celestia without him take `f8255ad0`.
+- **Step 1 READY:** `claude/proportions-base` `8e97a966` (log `Teams/log/model-proportions.md` there; picture `work/proportions/bases.png`).
+- **Step 2 running:** a worker rebuilds Lin and Reinhart on `claude/proportions-pair` (log `Teams/log/model-proportions-pair.md`). Next for the lead: film both in Unity, look, report READY, then step 4 (women) by `Design/MODEL_REMODEL_PLAN.md`.
