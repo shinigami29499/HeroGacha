@@ -64,7 +64,7 @@ def grow():
         at = [A(s * x, y, z) for x, y, z in PUFF]; chain(f"Hang_puff{k}", f"J_Bip_{k}_LowerArm", at)
     for name, points in CHAINS_.items(): chain(name, "J_Bip_C_Head", [H(*p) for p in points])
     for name, (where, points) in HANGS.items(): chain(name, "J_Bip_C_Hips" if where == "hips" else "J_Bip_C_Head", [(G if where == "hips" else H)(*p) for p in points])
-    single("Staff", "J_Bip_R_Hand", STAFF, (0, -.1, 0)); single("Lantern", "Staff", ST(ORB, 0, 0), (0, -.1, 0))
+    single("Crown", "J_Bip_C_Head", H(0, 0, 1.47), (0, 0, .05)); single("Staff", "J_Bip_R_Hand", STAFF, (0, -.1, 0)); single("Lantern", "Staff", ST(ORB, 0, 0), (0, -.1, 0))
 skeleton(grow)
 
 # ---------------------------------------------------------------- the picture: the plain fields in its lower left quarter, two of them run sideways into a second colour (TIPS); the rest is painted cloth (celestia_paint.py)
