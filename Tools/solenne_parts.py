@@ -52,7 +52,7 @@ ROUND = 48 if LOW else 80; ANGLES = np.linspace(0, math.tau, ROUND, False)
 ZV = np.r_[np.arange(.945, 1.245, .0125 if LOW else .008), 1.248, 1.258, 1.268, 1.278, 1.287, 1.295]
 def skin_light(i, j):
     z = float(np.interp(i, np.linspace(0, 1, len(ZV)), ZV)); a = turned(j * math.tau); x = math.sin(a) * list(trunk_at(z))[2]; f = step(0, .3, math.cos(a))
-    return .55 - f * (.10 * g_(z, 1.243, .006) * step(.02, .05, abs(x)) * step(.10, .07, abs(x))) - .34 * step(1.248, 1.262, z) - (1 - f) * (.26 * g_(abs(a), math.pi, .10) * step(1.22, 1.17, z) + .12 * g_(abs(a), 2.35, .22) * g_(z, 1.165, .03))
+    return .55 - .34 * step(1.248, 1.262, z) - (1 - f) * (.26 * g_(abs(a), math.pi, .10) * step(1.22, 1.17, z) + .12 * g_(abs(a), 2.35, .22) * g_(z, 1.165, .03))
 def skin_at(z, a): x = math.sin(a) * list(trunk_at(z))[2]; return around(z, a, -.0055 * step(.006, .018, under_top(x, turned(a), z)))
 surface([[skin_at(z, a) for a in ANGLES] for z in ZV], "skin", trunk, skin_light, "SKIN")
 hips_ = there(pelvis, "trunk"); ZH = np.r_[np.arange(.965, .765, -.014 if LOW else -.009), .757, .750]
@@ -61,8 +61,8 @@ surface([[around(z, a) for a in ANGLES] for z in ZH], "skin", hips_, lambda i, j
 def covered_to(a):
     """How far down the white cloth reaches: below the hips all round, and up beside the slit of the skirt, so that no bare hip shows when the skirt swings open."""
     a = turned(a); low = .766 if abs(a) > .25 and abs(a) < 2.9 else .752
-    for z in np.arange(.880, low, -.005):
-        if angle(float(_fx(z)), z) - .10 < a < (lambda x, y: math.atan2(x, -y))(float(_rx(z)) / .15, (float(_ry(z)) + .005) / .107) + .06: return float(z) + .005
+    for z in np.arange(.840, low, -.005):          # from the top of the slit down to here the cloth closes it: in her stance the skirt swings aside and would bare the hip
+        if angle(float(_fx(z)), z) - .02 < a < (lambda x, y: math.atan2(x, -y))(float(_rx(z)) / .15, (float(_ry(z)) + .005) / .107) - .02: return float(z) + .005
     return low
 LOW_A = {round(a, 5): covered_to(a) for a in ANGLES}
 def brief(a, t, off): k = list(LOW_A).index(round(a, 5)); q = list(LOW_A.values()); low = (q[k - 1] + 2 * q[k] + q[(k + 1) % len(q)]) / 4; return around(.955 + (low - .955) * t, a, off)
@@ -328,7 +328,7 @@ def rooted(path, s, back=0, top=1.255):
     for x, y, z in q:
         t = step(1.165, 1.235, z)
         y += back * t
-        if t > 0: q = min((mane(s * u, z, .0075) for u in np.linspace(.35, 1, 80)), key=lambda q: abs(q[1] - y)); x, y = x + (abs(q[0]) - x) * t, y + (q[1] - y) * t
+        if t > 0: q = min((mane(s * u, z, .0075 - .0125 * step(max(1.255, top) - .030, max(1.255, top) - .004, z) * (top > 1.3)) for u in np.linspace(.35, 1, 80)), key=lambda q: abs(q[1] - y)); x, y = x + (abs(q[0]) - x) * t, y + (q[1] - y) * t
         out.append((x, y, z))
     return out
 # at the sides the hair swings out in open loops and ends beside the arms
@@ -336,10 +336,10 @@ def side_strand(path, wide, colour, s, shine=.1, back=0, top=1.255, shape=soft_r
     n = 22 if LOW else 30; path = [(s * x, y, z) for x, y, z in rooted(path, s, back, top)]; q = flow(path, n); lock(path, wide, colour, .42, long_tie([s * .92] * n, [p[2] for p in q], 8, n), centre="axis", shape=shape, n=n, streak=.38, shine=shine, lie="side")
 # read on the left view of the sheet: they begin hidden under the crown braid and end in five separate curls, each with its own depth, end and height, none of them turned up far, or its tip stood beside her head like a horn when she bends
 for s in (1, -1):
-    side_strand([(.090, .100, 1.396), (.100, .106, 1.345), (.118, .116, 1.300), (.146, .142, 1.250), (.186, .190, 1.205), (.220, .236, 1.160), (.240, .262, 1.118), (.246, .262, 1.080), (.246, .246, 1.050), (.256, .250, 1.032), (.276, .272, 1.036)], .0205, "hair", s, top=1.40, shape=long_shape)
-    side_strand([(.104, .076, 1.406), (.110, .080, 1.345), (.122, .092, 1.300), (.144, .125, 1.240), (.178, .168, 1.190), (.202, .202, 1.140), (.212, .218, 1.090), (.210, .208, 1.040), (.212, .202, 1.004), (.226, .218, .982), (.246, .246, .984)], .0225, "mid", s, top=1.41, shape=long_shape)
-    side_strand([(.110, .054, 1.416), (.113, .054, 1.345), (.121, .066, 1.300), (.142, .108, 1.235), (.168, .142, 1.185), (.186, .168, 1.130), (.194, .180, 1.075), (.188, .172, 1.020), (.184, .160, .972), (.192, .168, .940), (.208, .192, .930)], .0215, "hair", s, back=.004, top=1.42, shape=long_shape)
-    side_strand([(.110, .036, 1.420), (.113, .034, 1.345), (.121, .046, 1.300), (.140, .078, 1.250), (.172, .112, 1.205), (.204, .130, 1.160), (.226, .136, 1.118), (.244, .132, 1.086), (.264, .122, 1.070), (.284, .112, 1.074)], .0190, "hair", s, back=.004, top=1.425, shape=long_shape)
+    side_strand([(.092, .100, 1.370), (.102, .106, 1.340), (.118, .116, 1.300), (.146, .142, 1.250), (.186, .190, 1.205), (.220, .236, 1.160), (.240, .262, 1.118), (.246, .262, 1.080), (.246, .246, 1.050), (.256, .250, 1.032), (.276, .272, 1.036)], .0205, "hair", s, top=1.372, shape=long_shape)
+    side_strand([(.106, .076, 1.386), (.110, .080, 1.345), (.122, .092, 1.300), (.144, .125, 1.240), (.178, .168, 1.190), (.202, .202, 1.140), (.212, .218, 1.090), (.210, .208, 1.040), (.212, .202, 1.004), (.226, .218, .982), (.246, .246, .984)], .0225, "mid", s, top=1.388, shape=long_shape)
+    side_strand([(.111, .054, 1.394), (.113, .054, 1.345), (.121, .066, 1.300), (.142, .108, 1.235), (.168, .142, 1.185), (.186, .168, 1.130), (.194, .180, 1.075), (.188, .172, 1.020), (.184, .160, .972), (.192, .168, .940), (.208, .192, .930)], .0215, "hair", s, back=.004, top=1.396, shape=long_shape)
+    side_strand([(.111, .036, 1.398), (.113, .034, 1.345), (.121, .046, 1.300), (.140, .078, 1.250), (.172, .112, 1.205), (.204, .130, 1.160), (.226, .136, 1.118), (.244, .132, 1.086), (.264, .122, 1.070), (.284, .112, 1.074)], .0190, "hair", s, back=.004, top=1.400, shape=long_shape)
     side_strand([(.122, .078, 1.280), (.142, .092, 1.240), (.168, .108, 1.190), (.186, .120, 1.130), (.196, .126, 1.070), (.204, .124, 1.020), (.216, .116, .985), (.232, .112, .968)], .0200, "mid", s, back=.016, top=1.235)
 side_strand([(.120, .120, 1.285), (.152, .140, 1.248), (.186, .152, 1.215), (.214, .156, 1.196), (.236, .154, 1.190), (.2500, .150, 1.198)], .0085, "hair", 1)
 # the lighter hair inside: beside the neck and, further down, beside the belt

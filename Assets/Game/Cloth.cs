@@ -262,7 +262,7 @@ public partial class Cloth : MonoBehaviour
             int row = i % s.rows;
             if (row == 0) { s.now[i] = s.last[i] = s.aim[i]; continue; }
             var speed = (s.now[i] - s.last[i]) * keep; float deep = row / fine;
-            if (s.open || s.drapes) speed = Vector3.ClampMagnitude(speed, (s.drapes ? 3.5f : 2.5f) * h);          // a leg that pushes the coat away does not fling it up
+            if (s.open || s.drapes) speed = Vector3.ClampMagnitude(speed, (s.open ? 2.5f : 3.5f) * h);          // a leg that pushes the coat away does not fling it up
             s.last[i] = s.now[i];
             // The hem is nearly free, the upper rows keep more of the cut of the dress.
             // The air takes the hem more than the seat, and a wave runs down the cloth while she runs.
@@ -285,7 +285,7 @@ public partial class Cloth : MonoBehaviour
                 foreach (var l in s.limbs) s.now[i] = Outside(s.now[i], l, l.arm ? l.to + behind : s.aim[i]);          // a cloak leaves an arm to the back
                 if (s.now[i].y < .03f) s.now[i].y = .03f;
                 // A quick jump may lift the cloth, but not crush or turn it inside out.
-                s.now[i] = s.aim[i] + Vector3.ClampMagnitude(s.now[i] - s.aim[i], s.down[i] * (i % s.rows) * (s.drapes ? 2.2f : s.open ? 1.1f : .7f));
+                s.now[i] = s.aim[i] + Vector3.ClampMagnitude(s.now[i] - s.aim[i], s.down[i] * (i % s.rows) * (s.open ? 1.1f : s.drapes ? 2.2f : .7f));
                 var d = s.now[i] - s.now[i - 1];
                 s.now[i] = s.now[i - 1] + d.normalized * s.down[i];
                 // A long coat goes with every step: here the leg has the last word, and the cloth may give a little.

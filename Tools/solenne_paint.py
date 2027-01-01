@@ -131,7 +131,7 @@ def paint_piece(i):
     a, b = across(f"piece{i}"); g = np.array(piece_grid(i, 33, 17)); x, y, z = (larger(g[..., k], a, b) for k in range(3)); wide = larger(np.linalg.norm(g[:, -1] - g[:, 0], axis=-1)[:, None].repeat(2, 1), a, b); dark = np.zeros(x.shape)
     for t, f0, f1, w in STRANDS.get(i, ((.36, .25, .85, .0005), (.68, .20, .92, .0006))): c = t + .03 * np.sin(5 * b); w_ = w * np.minimum(1, np.minimum(5 * (b - f0) / (f1 - f0), 5 * (f1 - b) / (f1 - f0))); dark = np.maximum(dark, .62 * np.where(w_ > 0, st(1.25, .5, np.abs(a - c) * wide / np.maximum(w_, 1e-6)), 0))
     rim = st(.0016, .0006, np.minimum(a, 1 - a) * wide) * st(.10, .30, b); arc = st(.10, .0, b) * st(0, .3, a) if i > 5 else 0
-    if 1 < i < 6: arc = 2.7 * st(*((.55, .25) if i % 2 else (.95, .70)), a) * st(.08, .15, b) * st(.40, .22, b)          # the dark bow beside the parting, in the shade of the lock that rises there
+    if 1 < i < 6: arc = 1.7 * st(*((.55, .25) if i % 2 else (.95, .70)), a) * st(.07, .24, b) * st(.46, .24, b)          # the dark bow beside the parting, in the shade of the lock that rises there
     return inks("hair", .56 + .44 * glint(x, y, z) + fine_hair(a * wide) - .12 * b - .40 * rim - .30 * arc - .60 * dark)
 PLAITS = 8                                              # so many crossings the field of the braid holds, one above the other
 def lobe(p, q):
