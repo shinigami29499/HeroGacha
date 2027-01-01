@@ -198,3 +198,14 @@
 ## Suyin, round three
 
 - **Joined:** `claude/model-152-suyin` `50cd28ef` in `6c805ebb`. Builder's score 89 on average, no part under 85. `coat` ok, `attacks 4` 0 WRONG, `gourd 3` ok, `poise` 2 of 50 and `blade` 15 of 62 as before; the other heroes' `coat` the same. Film `suyin-r/` is running: does she still float when defeated facing right?
+
+## READY: Suyin, round three (build r), 1 January 2027 (Orca Model lead, taken over from Desktop "Model lead 152")
+
+**Take `claude/model-152-suyin-in`** (holds `claude/model-152-two` with Solenne and Amarante, plus Suyin build `r`).
+
+- **Fall facing right fixed** (film `suyin-r/`, sheet `work/model-152/suyin-r-defeated.jpg`): she lies on the floor in both cameras, no longer about 40 cm above it. The bone of her own for the scabbard did it.
+- **Seen in Unity** (film `suyin-r/`, sheet `suyin-r-look.jpg`): stand, walk, run, both attacks, heavy hit, defeated, both ways, both cameras. Both eyes seen in the stance from the game camera; the hat is tipped back. From the high camera in blows the brim still covers much of her face (the hat is true size; the sheet has the same hat).
+- **Score:** builder 89 on average (no part under 85). Lead, side by side with `sheet.webp` in the film pictures: 90. The parts that hold it back are the opaque sleeves (the shader draws no sheer cloth), the tights and lace, the side lock. Rule 1 of `Design/MODEL_RULES.md` read as met, by a hair.
+- **Checks:** `coat who=suyin` ok, `attacks 4` 0 WRONG, `gourd 3` ok, `poise` 2 of 50 and `blade` 15 of 62 (her poses, known).
+- **Not checked:** hero page of the new Suyin, a phone, other graphics levels.
+- **For others:** Story lead: her sword is slightly curved on the new sheet, the text says "A straight sword". Fight and VFX: her own skills unchanged.
