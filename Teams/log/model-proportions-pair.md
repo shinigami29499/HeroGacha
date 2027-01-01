@@ -4,8 +4,8 @@
 - **Held by:** Copilot coordinator, Orca session b86d1192-7577-4fd6-84d9-d7422caa7de6, since 2 January 2027, from Copilot Model lead dabe0fb6-d1cd-4b36-b343-c63325a7e051.
 - **Status:** Working. The owner lifted the modeling gate and authorized installing missing tools; Blender MCP is not connected yet.
 - **Plan:** [x] Read the standard and base handoff. [x] Build both proof models without installing them. [x] Record body and face comparison results. [ ] Find the causes and make both faces follow the shared-face rule. [ ] Rebuild and rerun both comparisons. [ ] Check appearance, weapons and motion. [ ] Add game-side build support before any Unity test, then report evidence and gaps.
-- **Result:** The starting branch was `claude/proportions-pair` at `f3a41dec`. Lin and Reinhart meet body measurements but both face comparisons fail. The face widths and eye spacing differ; topology also differs. Blender 5.3.1 is running with MCP add-on 2.11 connected on protocol 23.
-- **Next step:** Compare both builders' face pipeline against the exact shared-face dimensions before editing. Preserve each character's eyes, brows, hair and paint. Do not retry the same failing check without a change.
+- **Result:** The starting branch was `claude/proportions-pair` at `f3a41dec`. Lin and Reinhart meet body measurements but both face comparisons fail. The face widths and eye spacing differ; topology also differs. Blender 5.3.1 and MCP add-on 2.11 were verified connected on protocol 23; the GUI is now closed because the builders call `read_factory_settings()`. `.local/plan` reports 100, Team Premium; owner allows up to five leads and one worker per lead for this task.
+- **Next step:** Render the current proof pair with `Tools/show_form.py` for face comparison, then reconcile the builders' face transforms. Preserve each character's eyes, brows, hair and paint. Do not retry the same failing check without a change.
 
 The standard applies to body features, not collision or camera settings. The owner asks for one quick face look and an acceptable result until the Blender rules are set next week; the coordinator confirmed the old 90% gate is lifted.
 
@@ -22,3 +22,4 @@ The standard applies to body features, not collision or camera settings. The own
 - 2 January 2027: a Blender MCP status check failed because Blender is not connected at `localhost:9876`. The owner then lifted the gate and authorized installing required tools. No model files have been changed by the coordinator; only this takeover log was committed.
 - 2 January 2027: Blender 5.3.1 and `blender_mcp.py` are present, but the add-on is disabled. Blender reports 10.7 GiB free memory; check heavy-job slots before opening the GUI.
 - 2 January 2027: enabled the installed add-on and verified the MCP connection with Blender 5.3.1, add-on 2.11, protocol 23. No add-on update or model changes made yet.
+- 2 January 2027: closed the Blender GUI launched for MCP setup (PID 40360) before headless builds; the heavy-job wrapper released its slot.
