@@ -21,6 +21,7 @@ Shader "Game/Toon"
         _Face ("No shadows from hair", Range(0,1)) = 0
         _Cover ("Undershirt closes the neckline", Range(0,1)) = 0
         _Shine ("Band of light on the hair", Range(0,1)) = 0
+        _Backlight ("How much of the two edge lights from behind it takes", Range(0,1)) = 1
         _Stand ("Figure: x, row in depth, shake sideways, stretch upwards", Vector) = (0,0,0,0)
         _One ("One plain colour; strength 1: all of it, .5: only the bright part, which is skin", Color) = (1,1,1,0)
         _Painted ("The picture is a palette of plain colours", Range(0,1)) = 0
@@ -45,7 +46,7 @@ Shader "Game/Toon"
         half4 _HazeTone;
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _Tint, _One, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine, _Painted, _Lamp, _Lamps; float _Front, _Gone; float4 _Stand;
+        float4 _BaseMap_ST; half4 _Tint, _One, _Shade, _Accent, _Plain, _Rim, _Crack; half _Grade, _Dye, _Void, _Dense, _Eye, _Fighter, _Cutoff, _Line, _Face, _Cover, _Shine, _Backlight, _Painted, _Lamp, _Lamps; float _Front, _Gone; float4 _Stand;
         float4 _Key, _KeyTone, _Drop;         // set for every figure by Fighter: way to the light that is strongest where it stands, share of the sun there; its colour; how far and how dark it throws its shadow
         float4 _Fist0, _Fist1;                 // set for Lin by Flames: fists that are alight; xyz the middle, w how far the fire reaches, 0: not burning
         CBUFFER_END
@@ -193,9 +194,9 @@ Shader "Game/Toon"
                 half sun = _Fighter > .5 ? _Key.w * Shade(i.w + _Sun.xyz * .55) : 1;
                 half3 o = _Fighter > .5 ? Paint(c.rgb, n, lit, i.w.y) : c.rgb * lerp(_Shade.rgb, 1, lit);
                 // The burning city behind her draws a hard warm edge on the side away from the light.
-                o += _Fighter * (1 - _Void) * (1 - _Face) * smoothstep(.55, .85, edge) * smoothstep(.15, .45, -face.x) * step(-.5, face.y) * (c.rgb * .9 + .10) * half3(1.0, .50, .28) * (_KeyTone.a > .5 ? _HazeTone.rgb * .8 : 1);
+                o += _Fighter * (1 - _Void) * (1 - _Face) * smoothstep(.55, .85, edge) * smoothstep(.15, .45, -face.x) * step(-.5, face.y) * (c.rgb * .9 + .10) * half3(1.0, .50, .28) * (_KeyTone.a > .5 ? _HazeTone.rgb * .8 : 1) * _Backlight;
                 // Sun or moon behind them draws a bright edge.
-                o += _Fighter * (1 - _Face) * smoothstep(.45, .80, edge) * smoothstep(.10, .55, dot(n, _Sun.xyz)) * (c.rgb * .8 + .12) * _KeyTone.rgb * _KeyTone.a * sun * 1.5;
+                o += _Fighter * (1 - _Face) * smoothstep(.45, .80, edge) * smoothstep(.10, .55, dot(n, _Sun.xyz)) * (c.rgb * .8 + .12) * _KeyTone.rgb * _KeyTone.a * sun * 1.5 * _Backlight;
                 o += _Fighter * Hot(i.w, n, c.rgb) * (1 - .6 * _Face);
                 // They stand in the same light as the ground: warm near a fire, cool under a cloud.
                 if (_Fighter > .5 && _KeyTone.a > .5) { half3 light = _SkyTone.rgb + _KeyTone.rgb * sun * lit + half3(.18, .22, .42) * _Air.w; o = o * lerp(1, light, .62) + c.rgb * Pools(i.w, n) * lerp(1, .45, _Face) * .75; }

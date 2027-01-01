@@ -112,19 +112,14 @@ def hair_light():
     """The hair takes the light of the head as a whole (one_light() in amarante_parts.py): one band runs round it, not two stripes on every strand. The normals go into the FBX and the game takes them from there."""
     for low, one in ((False, body), (True, simple)):
         count, ways = LIGHTS[low]; me = one.data; first = len(me.vertices) - count; mid = JH + Vector((0, .010, .02)); out = [n.vector.copy() for n in me.corner_normals]
-        sides = {}          # for every corner the middle of its face, as a way from the middle of the head
-        for f in me.polygons:
-            c = f.center; c = Vector((c.x - mid.x, c.y - mid.y, (c.z - mid.z) * .68)).normalized()
-            for k in f.loop_indices: sides[k] = c
         for l in me.loops:
             way = ways.get(l.vertex_index - first)
             if not way: continue
             p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .68)).normalized()
             if isinstance(way, tuple): out[l.index] = Vector(way); continue          # the stockings
             if way == "head":
-                # All hair that is combed over the head has two sides, and each looks one way: to its side and half backwards. The suns of the battle places all stand on the side of the camera, high up, to the right or to the left: of all ways this pair keeps both halves of the crown equally light in nearly every place, whether she faces right, left or the camera (reckoned through for the suns in Scenery.cs and Weather.cs). A half that looks away from the camera and towards the sun took its edge light: half a crown in light brown, with a hard border. The halves meet along the strands over her right temple and behind her head, face by face.
-                t = step(-.30, -.05, d.z); c_ = sides[l.index]; az = math.degrees(math.atan2(c_.x, -c_.y)); over = Vector((.57, .81, .06) if -38 < az < 178 else (-.63, .77, .04))
-                d = (d * (1 - t) + over * t).normalized(); n = d if t > .5 or n.dot(d) > -.3 else n
+                # The hair combed over the head takes the light like a round head: each spot looks away from its middle. Earlier rounds turned whole halves of the crown to one side so that no border fell on it; in the stance her head is turned to the camera, and then a whole half took the edge light at once. The edge light on her hair is weaker instead (_Backlight in Toon.shader, Vrm.cs).
+                out[l.index] = d; continue
             # Nothing of the hair looks up by more than LEVEL: where a normal rises to about .4 the game draws its own straight band, and what looks up takes the light of the sun from behind, which lay on the crown as a light brown cap. So the whole crown looks to the side it lies on, and its light is painted.
             if n.z > LEVEL: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * math.sqrt(1 - LEVEL ** 2) + Vector((0, 0, LEVEL))
             out[l.index] = n
