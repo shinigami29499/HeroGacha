@@ -57,6 +57,8 @@ public static class Amounts
     public static bool MaxAll = true;
     /// <summary>Every hero's health is the class's health (or the hero's own) times this (owner, 1 January 2027: "Give heroes better health so a fight lasts longer"; a standing balance change, not temporary). Enemy health is untouched. One number: Kit.health reads it, so every page, barrier and share that counts in health follows.</summary>
     public const float HeroLife = 2f;
+    /// <summary>Every enemy's health in the fights (not the playground) is this times what its round brings (owner, 1 January 2027, with HeroLife: fights are to last 1.5 to 2 times as long at max level). Not const: the simulator tries values (FOELIFE).</summary>
+    public static float FoeLife = 2.2f;
 
     // Draws, in parts of a hundred (Design/RECRUIT.md). Great: a hero, or GreatShards of hers if the player has her already; Rare: RareShards of a hero the player has; the rest: goods. Together they are 100.
     public const int Great = 5, Rare = 35, GreatShards = 40, RareShards = 10;

@@ -6,7 +6,7 @@ using UnityEngine;
 /// He has the row, the walk, the block and the class passive of every knight, but no answer to a blow he blocked (Answers_ is Reinhart's). His own: while he stands he takes a part of what every other hero would lose; when one ally is the last one besides him, that ally takes nothing and he takes all of it; his skill draws the enemies to him and covers him, his ultimate puts all blows at the team on him for a few seconds. Numbers are ours.</summary>
 public partial class Hero
 {
-    public const float CaptainShare = .35f, CaptainBlock = .25f, CaptainLife = 330;          // the part of an ally's loss he takes; block on top of the class (half of the blows in all); his own health (the class has 215)
+    public const float CaptainShare = .12f, CaptainBlock = .25f, CaptainLife = 260;          // the part of an ally's loss he takes; block on top of the class (half of the blows in all); his own health (the class has 215)
     public const float FireWide = Sizes.Small, FireTaunt = 4, FireShell = .20f, FireTime = 5, FireRest = 10, FireAfter = .35f; public const int FireStacks = 3;          // Draw the Fire: metres; seconds enemies fight only him; barrier, part of his full health; its seconds; seconds of rest; defense stacks
     public const float LineWide = Sizes.Large;          // Spear in the Ground: metres of the ring on the floor
     public const float RampartTime = 6; public const int RampartMost = 4;          // the last blow of his attack: a defense stack for himself, up to so many, seconds each

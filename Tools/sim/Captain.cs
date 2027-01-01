@@ -17,7 +17,7 @@ public static partial class Sim{
    Quiet();
    float ow=0,oc=0;for(int i=0;i<12;i++){var (x,y)=Lose(war,1);ow+=x;oc+=y;}
    float part=oc/Mathf.Max(.001f,ow+oc);
-   Rule_("he takes a part for another hero",oc>0&&part>.15f&&part<.5f,$"the warrior lost {ow:0}, he {oc:0}: {part*100:0}% of it");
+   Rule_("he takes a part for another hero",oc>0&&part>.08f&&part<.5f,$"the warrior lost {ow:0}, he {oc:0}: {part*100:0}% of it");
    float pw=0,pc=0;for(int i=0;i<12;i++){var (x,y)=Lose(pri,1);pw+=x;pc+=y;}
    Rule_("he takes all that would hit Celestia",pc>0&&pw<.5f,$"Celestia lost {pw:0}, he {pc:0}");
    Fighter.Landed=null;Foe.Tame=false;Hero.Held=null;}
