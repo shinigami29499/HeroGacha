@@ -28,7 +28,7 @@ Rules the owner gave "for now", "for this session", "for this run" or the like l
 
 - **Step 1 READY:** base bodies and `Tools/proportions.py` pass at `claude/proportions-base` `8e97a966`. They are about 8% taller on screen than today's bodies. Details: `Teams/log/model-proportions.md`.
 - **Step 2 stopped:** Lin and Reinhart meet body measurements, but both face comparisons fail. Branch `claude/proportions-pair` `f3a41dec`; neither model is READY or installed. The saved log records widths of 25.93 cm and 23.74 cm, eye spacing of 12.84 cm and 9.05 cm, and topology mismatches. Weapons and Unity are unchecked. Task log: `Teams/log/model-proportions-pair.md`.
-- **Model face task:** branch `claude/proportions-face-fix` at `9a413e13`; current base must be rebuilt before the Lin/Reinhart face comparison. The replacement lead session `f847dc87-f2fb-4a8b-926f-997419d79f89` was stopped before work when the owner set Copilot Auto for all new launches; it confirmed no files changed. Reassign on the same task branch. No model install before Build 3 support and Unity checks pass. Task log: `Teams/log/model-proportions-pair.md`.
+- **Model face task:** active under Copilot Auto Model lead `bce9351b-78d7-4e9f-b4d5-8d0f09451461`, named `Copilot - HeroGacha - Model lead proportions`; branch `claude/proportions-face-fix` at `e1aa3733`. Rebuild the current base before comparing Lin and Reinhart. No model install before Build 3 support and Unity checks pass. Task log: `Teams/log/model-proportions-pair.md`.
 
 ## New request (2 January 2027)
 
@@ -46,7 +46,7 @@ Owner:
 > 1 row is knight
 > 1 row is knight
 
-**Fight task:** branch `claude/fight-formation-range` at `c9a89e6d` has implementation and compile/simulator checks. Its log says READY but leaves fixed-range skills, later-wave run-in, real Unity review and balance unchecked. The previous lead has no live Orca place; reassign to finish those gaps before release. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`.
+**Fight task:** active under Copilot Auto Fight lead `b2a8d54c-47a6-4efb-8b58-d5d57308c124`, named `Copilot - HeroGacha - Fight lead formation`; branch `claude/fight-formation-range` at `c9a89e6d`. The task log says READY but leaves fixed-range skills, later-wave run-in, real Unity review and balance unchecked; the lead is closing these gaps before release. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`.
 
 
 ## 1.47 is out (31 December, build 53)
