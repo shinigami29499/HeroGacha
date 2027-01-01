@@ -9,3 +9,5 @@ N00_000_00_FaceEyeline_00_FACE=picture10.png
 N00_Assassin_SKIN=palette.png
 N00_Assassin_CLOTH=palette.png
 N00_Assassin_HAIR=palette.png
+N00_Assassin_WHITE_CLOTH=palette.png
+N00_Assassin_VEIL_CLOTH=palette.png

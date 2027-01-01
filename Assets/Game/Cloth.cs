@@ -544,7 +544,7 @@ public partial class Cloth : MonoBehaviour
         }
     }
 
-    const float PanelFalls = 7, PanelTrails = .17f;          // how fast a panel comes to where it wants to hang, per second; how far its hem may be from there, metres
+    const float PanelFalls = 9, PanelTrails = .13f;          // how fast a panel comes to where it wants to hang, per second; how far its hem may be from there, metres
 
     /// <summary>Where a long panel wants to hang while she is up: straight down from her belt, over a thigh that is raised before it or a calf that is folded behind it, and from the knee straight down again. The legs bend it only where they touch it, and it folds softly to both sides and along its length.</summary>
     static void Drop(Sheet s, Vector3 ahead, Vector3 across)
