@@ -43,7 +43,7 @@ Branch `claude/model-152-suyin`. Builder: `Tools/make_suyin.py` with `suyin_shap
 
 - The hat has a bone of its own now: **`Hat`**, a child of `J_Bip_C_Head`. The straw hat, the knot of hair on top, the pin and both rings turn with it, and the blue bands (`Ribbon_hatL`, `Ribbon_hatR`) hang from it. At rest it sits as on the sheet, leaning back by 11 degrees.
 - The bone stands at the rear edge of the opening through which the knot comes: 6.2 cm behind the joint of the head and 16.3 cm above it. Tipped about the middle of the opening the hat cut into the crown from 13 degrees on; tipped about its rear edge it is still clear at 30.
-- **It is tipped back by 25 degrees in the fight.** The number is `Dangle.HatTip` in `Assets/Game/Dangle.cs`. Her eyes are seen from the camera of the game from 17 degrees on while she stands half turned to us, and from 25 on while she runs, because there she looks further away from us.
+- **It is tipped back by 25 degrees in the fight.** The number is `Dangle.HatTip` in `Assets/Game/Dangle.cs`. By calculation the brim leaves both eyes free from 17 degrees on while she stands half turned to us, and from 25 on while she runs. In the drawings of the simulator the nearer eye is clear from 20 degrees on while she stands and from 25 on while she runs. The further eye is not seen at any tip, because her own nose and cheek are before it: the camera looks down by 44 degrees and the pose turns her head to the enemy. Only a pose that turns her face more to the camera can show both.
 - **Where the rim is with that tip**, measured from the joint of her head (`J_Bip_C_Head`) along the axes of the head, in centimetres of the fight body (to her left, ahead, up):
   - a little left of the front (45 degrees round the brim): 16, 17, 23
   - front left (60 degrees), where the hand lies on the card: **20, 13, 20**
@@ -52,3 +52,28 @@ Branch `claude/model-152-suyin`. Builder: `Tools/make_suyin.py` with `suyin_shap
   - the ring of the left band, behind her ear (117 degrees): 21, -5, 7
 - The rim is a round roll 1.4 cm thick. At the right side the same numbers hold with the other sign.
 - Any bone placed at `Hat` with the offsets at rest goes along when the number changes: from the bone to the front left rim at rest it is 20 to her left, 19 ahead and 5 down.
+
+### Redo log
+
+- **Build g.** The hat got its bone. The opening on her chest became a gourd with a slim gold edge, the clasps and the piping became slim, her hair got strands and a shine, the bands grew to her hips. Seen in the pictures: one looked through a slit between the knot and the hat, the sleeves were as pink as skin, and the locks at ear and nape were too many and too heavy.
+- **Build h, installed in `Assets/Suyin`.** Hair fills the opening under the knot. The sleeves are white with the tone of the arm shining through above, and white again at the hem. Two locks that the sheet does not show are gone, the others are finer. The iris is a neutral grey, the lids are red at the outer corners, and the angry and the calm face no longer pull the brows down.
+- **Her white cloth** has two materials of its own, `N00_Assassin_WHITE_CLOTH` and `N00_Assassin_VEIL_CLOTH`, with a lighter and neutral shade in `Vrm.cs`. True transparency was not used: the shader of the heroes draws solid, and the outline needs the depth of the cloth.
+- **The long panels in the run.** `Cloth.cs` now works out where a panel wants to hang (`Drop`): straight down from the belt, over a raised thigh, and from the knee straight down again. The panel follows that with a little delay, and its hem is never more than 13 cm away from it. This holds only while she is up; in a fall the old rule stays.
+
+### Checks of build h
+
+- 91,414 triangles in the full body, 48,974 in the fight body, no open edges, 492 bones.
+- `compile.sh` passes for game and editor code, `comments.py` finds nothing, `attacks 4` has 0 WRONG, `gourd 4` is ok.
+- `coat who=suyin` says WRONG for the same 4 of 12 runs as with build f: a sleeve is up to 6.2 cm in the trunk close to its seam, and when she is knocked down the rear panel is up to 3.5 cm and the front panel up to 1.9 cm in a leg.
+- `blade who=suyin` says WRONG for 23 of 62 runs, as many as before. These are her poses.
+- Other heroes, against the state before round two (`fb8cc470`): `coat` gives the same lines for Amarante, Solenne, Isveig, Lielle and Lin. Drawings of Amarante, Solenne, Isveig, Lielle, Reinhart, Lin, Evamor, Mor, the healer and Tansy are the same to the last byte. No other hero has a bone called `Hat`.
+- Not checked: Unity itself, the real light and shadows of the game, the menus, and the speed on a phone.
+
+### Still different from the sheet
+
+- The opening of the collar is pointed; on the sheet it is round.
+- The lock at the nape ends blunt, and her fringe has broader points than on the sheet.
+- The sleeves are painted, so the gourd does not shimmer through the hanging cloth, and a fine edge stays at the elbow.
+- The waves on the sash are more regular than on the sheet, and the lace is fainter.
+- The sole of the boots is thicker at the toe and has no step before the heel.
+- While she lies, a part of the brim is under the floor.
