@@ -10,10 +10,10 @@
   4. [x] READY for each set
   5. [ ] The Design lead's own ground pictures (asked: lin-village, lamp-road, silver-city, red-fortress, hidden-village, then mountain-yard); until then the shared stones in the place's colour
 - 1.51 is out and joined into this branch. Seventh place: **vellamar-quay** (`quay`), chapters 51, 52, 54 to 60, seen in real fights (`run8/quay.jpg`).
-- **Own grounds** (Design lead, 1 January 2027) for lin-village, lamp-road, silver-city, red-fortress and hidden-village are in the game folder (`3b2daf63`); mountain-yard and vellamar-quay still use the shared stones. `strength` and `colour` in `Scenery.cs` show a ground darker or calmer than it was painted; the pictures themselves are not changed.
+- **Own grounds** (Design lead, 1 January 2027): all seven places have one. `strength` and `colour` in `Scenery.cs` show a ground darker or calmer than it was painted; the pictures themselves are not changed. Seen in rain (`run12`): floors fit, heroes stand out, the painted water and grass at the edges stay out of the fight.
 - **Next step:**
-  1. They are not yet looked at in the game: `turn.sh <folder> size:phone places` through `heavy.py` (`run12`, waits for the 1.52 build), then correct `strength` and `colour`, so that the heroes stand out.
-  2. Grounds for mountain-yard and vellamar-quay when they are drawn: `ground.py`, as above.
+  1. Look at them in the light of each place (`run13`: `turn.sh <folder> size:phone places` through `heavy.py`), correct `strength` and `colour`, commit the new `.meta` of the yard's ground, then READY.
+  2. The check now sets dry weather itself: the menu's weather is kept on the computer and was left at rain by another run.
   3. Further sets, ids and look words from `Design/backgrounds/PLACES.md`: far-glade (7 chapters), then pale-shore, ice-valley, gale-pass, white-vault, kiln (4 each).
 
 ## What it costs (editor, RTX 3070, 1920 x 1080, 32 enemies, mean GPU time of a picture)
