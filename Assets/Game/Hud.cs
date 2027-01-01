@@ -175,7 +175,7 @@ public partial class Hud : MonoBehaviour
             if (b == null)
             {
                 b = idle ?? NewBar(); b.who = f; if (big_ && !b.name) b.name = Word(At(b.at, -100, -44, 300, 26), "", TextNote, White, TextAnchor.MiddleCenter, true); if (b.name) { b.name.enabled = big_; if (big_) b.name.text = GiantName; } b.late.Fill = v; b.toll.Clear(); b.sheen.Clear(); b.ward.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = h; b.edge.enabled = false; b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
-                Shaded(b.life, h ? Healthy : Hostile);          // a deep red, so that the orange of a burn stands out
+                Shaded(b.life, h || f is Follower ? Healthy : Hostile);          // a deep red, so that the orange of a burn stands out
                 b.at.gameObject.SetActive(true);
             }
             Fade(b.fade, want, dt); if (!want && b.fade.alpha <= 0) continue; b.seen = now;

@@ -33,8 +33,8 @@ public abstract partial class Ranked
     /// <summary>Everybody who could be chosen. Whoever this one was just driven off from only counts when there is nobody else.</summary>
     List<Ranked> Open_()
     {
-        open_.Clear(); foreach (var f in All) if (Foe_(f, out var r) && Open(r) && !Shuns_(r)) open_.Add(r);
-        if (open_.Count == 0) foreach (var f in All) if (Foe_(f, out var r) && Open(r)) open_.Add(r);
+        open_.Clear(); foreach (var f in All) if (Foe_(f, out var r) && Open(r) && !Shuns_(r) && Picks_(r)) open_.Add(r);
+        if (open_.Count == 0) foreach (var f in All) if (Foe_(f, out var r) && Open(r) && Picks_(r)) open_.Add(r);
         return open_;
     }
 

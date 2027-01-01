@@ -214,6 +214,8 @@ public class Arena : MonoBehaviour
     Foe Body(string kind, string stand = null) { if (!bodies.TryGetValue(kind, out var b) || !b) bodies[kind] = b = Resources.Load<Foe>("Unquiet " + kind); return b ? b : stand != null ? Body(stand) : foe; }
     /// <summary>The bodies of the soldiers; while one is missing, the silver one stands in for the golden one and the Unquiet of the same class for the silver one.</summary>
     Foe Soldier(Foe.Watch post, bool gold) { string own = Foe.Dress(post), stand = post == Foe.Watch.Guard ? "shield" : Foe.Trade(post) == Job.Ranger ? "caster" : "fighter"; if (!gold) return Body(own, stand); string of = Foe.Dress(post, true); var b = Body(of); return b != foe ? b : Body(own, stand); }
+    /// <summary>The body of a golden soldier who fights for the heroes (Follower.cs): that of the golden enemy of the same rank; null while no field is loaded.</summary>
+    public static Foe Guise(Foe.Watch post) => here ? here.Soldier(post, true) : null;
     /// <summary>Only for films: the body the dummies of the playground wear (Foe.kind); null: the dark one.</summary>
     public static string Worn;
 
