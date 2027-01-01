@@ -32,6 +32,10 @@ public class Tumble
         Prop = new() { hip = new(-.20f, -.02f), pelvis = -46, turn = 50, chest = -30, twist = 62, lead = P(.55f, -.35f, .35f), rear = P(-.55f, -.80f, .20f), leadElbow = P(-.2f, -.3f, -1), rearElbow = P(-.9f, .2f, .3f), leadFoot = P(.48f, 0, -.06f), rearFoot = P(.20f, 0, .16f), leadKnee = P(.5f, .9f, .1f), rearKnee = P(.4f, .7f, .7f), open = 1 },
         Push = new() { hip = new(-.06f, .34f), pelvis = 22, turn = 46, chest = 46, twist = 34, lead = P(.18f, -.65f, .20f), rear = P(.10f, -.96f, .30f), leadElbow = P(-.5f, -.3f, -1), rearElbow = P(-.8f, .2f, .6f), leadFoot = P(.40f, 0, -.08f), rearFoot = P(-.26f, 0, .12f), leadKnee = P(1, .3f, .2f), rearKnee = P(.7f, 0, .75f), rearHeel = 40, open = 1 };          // the free hand rests on the lead knee
 
+    /// <summary>Key poses of somebody who falls in a way of her own (SuyinMoves.cs), for the side she faces; null: the common ones above. The times are the same for everybody. dead: as she lies when she is beaten; lies, rests: how the head is held while she lies, and beaten.</summary>
+    public class Falling { public Pose swim, hurled, arched, topples, flat, prop, push, dead; public Vector3 lies, rests; }
+    public Falling Mine; Pose Swim_ => Mine?.swim ?? Swim; Pose Hurled_ => Mine?.hurled ?? Hurled; Pose Arched_ => Mine?.arched ?? Arched; Pose Topples_ => Mine?.topples ?? Topples; Pose Prop_ => Mine?.prop ?? Prop; Pose Push_ => Mine?.push ?? Push; bool dead;
+
     readonly Poser poser; readonly Transform root, hips, chest, neck, head; readonly Quaternion chestRest, neckRest, headRest;
     readonly List<(Transform bone, Vector3 at)> skin = new();          // places on the back, the flanks and the head that touch the floor
     readonly float own; float clock, fix, grip; Pose from; Vector3 bow, bowFrom; float level = 1, arc, air = Air; bool dazed;
@@ -82,7 +86,7 @@ public class Tumble
         Go(Part.Reels, shown); clock = 0; for (int i = 0; i < 2; i++) { foot[i] = root.position + poser.Spot(Foot(i)); foot[i].y = 0; step[i] = 1; }
     }
     /// <summary>The spot of a sole in the pose the reeling began with; one that hung in the air is set down where it belongs.</summary>
-    Vector3 Foot(int i) { bool free = (i == 0 ? from.leadFree : from.rearFree) > 0; var p = free ? i == 0 ? Swim.leadFoot : Swim.rearFoot : i == 0 ? from.leadFoot : from.rearFoot; p.y = 0; return p; }
+    Vector3 Foot(int i) { bool free = (i == 0 ? from.leadFree : from.rearFree) > 0; var p = free ? i == 0 ? Swim_.leadFoot : Swim_.rearFoot : i == 0 ? from.leadFoot : from.rearFoot; p.y = 0; return p; }
 
     /// <summary>Off the feet from now on. high: metres of the hop, when nothing else lifts the body; seconds: shorter than usual for somebody who is slammed down.</summary>
     public void Throw(Pose shown, float high, float seconds = Air) { Go(Part.Flies, shown); arc = high; air = seconds; Since = 0; }
@@ -96,7 +100,7 @@ public class Tumble
     /// <summary>One picture. dizzy: still stunned; aloft: the body still flies; alive: may stand up. True: upright, may act.</summary>
     public bool Step(bool dizzy, bool aloft, bool alive, float dt)
     {
-        Time_ += dt; clock += dt; if (Down) Since += dt; dazed = dizzy && alive;
+        Time_ += dt; clock += dt; if (Down) Since += dt; dazed = dizzy && alive; dead = !alive;
         switch (Now)
         {
             case Part.Reels: return !dizzy;
@@ -120,7 +124,7 @@ public class Tumble
             case Part.Flies:
             {
 float u = Mathf.Clamp01(Time_ / air), way = Phase < 0 ? u : Phase; if (arc > 0) lift += arc * 4 * u * (1 - u);
-                goal = way > 1 ? Pose.Mix(Topples, Laid, .6f) : Pose.Mix(Pose.Mix(Hurled, Arched, Ease(Mathf.InverseLerp(.06f, .56f, way))), Topples, Ease(Mathf.InverseLerp(.58f, 1, way))); goal = Pose.Mix(from, goal, Ease(Time_ / Mathf.Min(.09f, air * .6f)));
+                goal = way > 1 ? Pose.Mix(Topples_, Laid, .6f) : Pose.Mix(Pose.Mix(Hurled_, Arched_, Ease(Mathf.InverseLerp(.06f, .56f, way))), Topples_, Ease(Mathf.InverseLerp(.58f, 1, way))); goal = Pose.Mix(from, goal, Ease(Time_ / Mathf.Min(.09f, air * .6f)));
                 nod = way > .6f ? Vector3.Lerp(new Vector3(-20, 30, 6), new Vector3(26, 28, 3), Mathf.InverseLerp(.6f, 1, way)) : Vector3.Lerp(new Vector3(34, 34, 2), new Vector3(-20, 30, 6), Ease(way / .6f)); Follow(goal, nod, 0, 34, dt, 17); break;          // chin on the chest, thrown back, tucked in again before the floor
             }
             case Part.Lies: goal = Lying(out nod); Follow(goal, nod, 0, Time_ < .12f ? 26 : 11, dt, Mathf.Min(11, 4 + 34 * Time_)); break;          // trunk first, arms and legs drop after it
@@ -128,14 +132,14 @@ float u = Mathf.Clamp01(Time_ / air), way = Phase < 0 ? u : Phase; if (arc > 0) 
             {
                 // Lie, half up on one hand, squat over that hand, stance.
                 float t = Time_ / Up; const float sit = .27f, squat = .62f; float e;
-                if (t < sit) { e = t / sit; goal = Pose.Mix(from, Prop, Ease(e)); nod = Vector3.Lerp(bowFrom, new Vector3(18, 34, 0), Ease(e)); flat = 1 - .5f * Ease(e); }
-                else if (t < squat) { e = Ease((t - sit) / (squat - sit)); goal = Pose.Mix(Prop, Push, e); nod = Vector3.Lerp(new Vector3(18, 34, 0), new Vector3(20, 40, 3), e); flat = .5f * (1 - e); }
-                else { e = Ease((t - squat) / (.97f - squat)); goal = Pose.Mix(Push, Stands, e); nod = Vector3.Lerp(new Vector3(20, 40, 3), new Vector3(3, 46, 1), e); flat = 0; }
+                if (t < sit) { e = t / sit; goal = Pose.Mix(from, Prop_, Ease(e)); nod = Vector3.Lerp(bowFrom, new Vector3(18, 34, 0), Ease(e)); flat = 1 - .5f * Ease(e); }
+                else if (t < squat) { e = Ease((t - sit) / (squat - sit)); goal = Pose.Mix(Prop_, Push_, e); nod = Vector3.Lerp(new Vector3(18, 34, 0), new Vector3(20, 40, 3), e); flat = .5f * (1 - e); }
+                else { e = Ease((t - squat) / (.97f - squat)); goal = Pose.Mix(Push_, Stands, e); nod = Vector3.Lerp(new Vector3(20, 40, 3), new Vector3(3, 46, 1), e); flat = 0; }
                 hold = Mathf.InverseLerp(.10f, sit, t) * (1 - Mathf.InverseLerp(squat - .04f, squat + .10f, t)); Follow(goal, nod, 1 - flat, 40, dt); break;
             }
         }
         grip = Mathf.MoveTowards(grip, Now == Part.Lies ? 1 : 0, dt * (Now == Part.Lies ? 14 : 6)); var p = Pose.Mix(Shown, Shown, 0);
-        if (hold > 0) Stem(p, hold);
+        if (hold > 0 && Mine == null) Stem(p, hold);
         if (Now == Part.Reels) { poser.Apply(p, 1, lift); Head(); return; }
         p.hip.y += fix; poser.Apply(p, 1, lift); Head(); float low = Low(lift), off = low < 0 ? -low : -low * grip;
         if (Mathf.Abs(off) > .0005f) { float more = off / (.78f * poser.Leg); fix += more; p.hip.y += more; poser.Apply(p, 1, lift); Head(); low = Low(lift); off = low < 0 ? -low : -low * grip; hips.position += Vector3.up * off; }
@@ -160,7 +164,7 @@ float u = Mathf.Clamp01(Time_ / air), way = Phase < 0 ? u : Phase; if (arc > 0) 
     /// <summary>Hips and chest go round in a slow circle, the arms hang and come after, the knees give in turn.</summary>
     Pose Swaying(float a)
     {
-        var p = Arms == null ? Pose.Mix(Swim, Swim, 0) : Swim.Armed(Arms); float s = Mathf.Sin(a), c = Mathf.Cos(a), late = Mathf.Sin(a - .8f), later = Mathf.Cos(a - 1.0f), soft = Mathf.Sin(a * 2 + own);
+        var p = Arms == null || Mine != null ? Pose.Mix(Swim_, Swim_, 0) : Swim.Armed(Arms); float s = Mathf.Sin(a), c = Mathf.Cos(a), late = Mathf.Sin(a - .8f), later = Mathf.Cos(a - 1.0f), soft = Mathf.Sin(a * 2 + own);
         p.hip += new Vector2(.13f * s, .03f * soft); p.pelvis += 7 * s; p.chest += 14 * Mathf.Sin(a - .35f); p.roll = 15 * c; p.twist += 9 * late; p.turn += 4 * late;
         p.lead += new Vector3(.20f * late, .02f * later, .16f * later); p.rear += new Vector3(.22f * Mathf.Sin(a - 1.1f), .02f * later, .18f * Mathf.Cos(a - 1.2f)); p.rearHeel = 7 + 7 * s; p.leadHeel = Mathf.Max(0, -6 * s); return p;
     }
@@ -171,7 +175,7 @@ float u = Mathf.Clamp01(Time_ / air), way = Phase < 0 ? u : Phase; if (arc > 0) 
         Treads = false;
         for (int i = 0; i < 2; i++)
         {
-            var want = i == 0 ? Swim.leadFoot : Swim.rearFoot; want.y = 0; var goal = root.position + poser.Spot(want); goal.y = 0; var gap = goal - foot[i]; float far = gap.magnitude / poser.Leg;
+            var want = i == 0 ? Swim_.leadFoot : Swim_.rearFoot; want.y = 0; var goal = root.position + poser.Spot(want); goal.y = 0; var gap = goal - foot[i]; float far = gap.magnitude / poser.Leg;
             if (step[i] >= 1 && step[1 - i] >= 1 && far > .30f) { step[i] = 0; stepFrom[i] = foot[i]; }
             float up = 0; if (step[i] < 1) { Treads = true; step[i] = Mathf.Min(1, step[i] + dt / .20f * (1 + 1.6f * Mathf.Max(0, far - .5f))); foot[i] = Vector3.Lerp(stepFrom[i], goal, Ease(step[i])); up = .16f * Mathf.Sin(step[i] * Mathf.PI); }
             gap = goal - foot[i]; far = gap.magnitude / poser.Leg;
@@ -185,13 +189,14 @@ float u = Mathf.Clamp01(Time_ / air), way = Phase < 0 ? u : Phase; if (arc > 0) 
     static readonly Pose Gown = Low(Pose.Mix(Flat, Flat, 0)); static Pose Low(Pose p) { p.leadFree = p.rearFree = 1; p.rearFoot = P(.62f, .02f, -.12f); return p; }
     /// <summary>What this body does with its arms while it reels; null: they hang.</summary>
     public Pose Arms;
-    public bool Robed; Pose Laid => Robed ? Gown : Flat;
+    public bool Robed; Pose Laid => Mine != null ? dead ? Mine.dead : Mine.flat : Robed ? Gown : Flat;
 
     /// <summary>On the back, a little on the side to us. Dizzy: the head rolls, a hand moves over the belly, now and then it tries to get up and sinks back.</summary>
     Pose Lying(out Vector3 nod)
     {
-        float t = clock, a = t * 2.6f + own; nod = new Vector3(14, 26, 0); if (!dazed) return Laid;
+        float t = clock, a = t * 2.6f + own; nod = Mine == null ? new Vector3(14, 26, 0) : dead ? Mine.rests : Mine.lies; if (!dazed) return Laid;
         const float every = 1.45f; float u = Mathf.Repeat((t - .30f) / every, 1), raise = t < .30f ? 0 : u < .42f ? Ease(u / .42f) : u < .55f ? 1 - .06f * Mathf.Sin((u - .42f) / .13f * Mathf.PI) : 1 - Ease((u - .55f) / .27f); raise *= .60f;
+        if (Mine != null) { var q = Pose.Mix(Laid, Prop_, raise * .8f); q.leadFree = q.rearFree = 1; q.leadFoot = Laid.leadFoot + new Vector3(-.06f * raise, .10f * raise, 0); q.rearFoot = Laid.rearFoot; nod += new Vector3(8 * raise + 4 * Mathf.Sin(a * .8f), 14 * Mathf.Sin(a), 9 * Mathf.Cos(a)); return q; }          // her sword stays flat on the floor
         var p = Pose.Mix(Laid, Prop, raise); p.leadFree = p.rearFree = 1; p.leadFoot = Laid.leadFoot + new Vector3(-.08f * raise, .05f + .16f * raise, 0); p.rearFoot = Vector3.Lerp(Laid.rearFoot, new Vector3(.56f, Robed ? .06f : .24f, .02f), raise * 1.6f); p.rear = Vector3.Lerp(Laid.rear, new Vector3(-.42f, -.40f, .80f), raise); p.lead += new Vector3(.08f * Mathf.Sin(a), .02f + .02f * Mathf.Sin(a * 1.3f), 0);          // the hand moves over the belly, it does not rise from it
         nod += new Vector3(10 * raise * 2 + 5 * Mathf.Sin(a * .8f), 16 * Mathf.Sin(a), 12 * Mathf.Cos(a)); return p;
     }
@@ -221,6 +226,8 @@ public partial class Fighter
     Tumble tumble; bool knocked;
     /// <summary>The arms of this body while it is dizzy on its feet; null: the common ones.</summary>
     protected virtual Pose Reels_ => null;
+    /// <summary>The poses of a body that falls, lies and gets up in a way of its own; null: the common ones.</summary>
+    protected virtual Tumble.Falling Tumbles_ => null;
     /// <summary>On the floor after a knock, from the landing until upright: may not act, can be hit, is not thrown again and is in nobody's way.</summary>
     public bool Downed => tumble != null && tumble.Down;
     /// <summary>For the checks: what runs now.</summary>
@@ -247,11 +254,13 @@ public partial class Fighter
     /// <summary>Shows dizzy, flying, lying and getting up. True: the whole body is posed here. To be asked once a picture, before the other key poses.</summary>
     bool Dazed()
     {
-        float dt = Time.deltaTime; if (tumble == null) return false; tumble.Robed = false;
+        float dt = Time.deltaTime; if (tumble == null) return false; tumble.Robed = false; tumble.Mine = Tumbles_;
         if (!Alive)
         {
-            if (!tumble.Down) { tumble.Clear(); knocked = false; return false; }          // on the feet or in the air: the fall of the dead
-            tumble.Step(false, false, false, dt); tumble.Show(0, dt); posed = 1; pose = tumble.Shown; return true;
+            if (!tumble.Down && tumble.Mine == null) { tumble.Clear(); knocked = false; return false; }          // on the feet or in the air: the fall of the dead
+            if (tumble.Mine != null && freeze > 0 && !tumble.Down) return false;          // the blow holds her for a moment first
+            if (tumble.Now is Tumble.Part.None or Tumble.Part.Reels) tumble.Throw(Posed, flying ? 0 : .10f); tumble.Phase = !flying || bounced ? -1 : Mathf.InverseLerp(4.4f, -4.4f, fall); knocked = false;
+            tumble.Step(false, flying, false, dt); tumble.Show(0, dt); posed = 1; pose = tumble.Shown; return true;
         }
         // Called back to the feet, by a revival or the vow.
         if (tumble.Now is not (Tumble.Part.None or Tumble.Part.Reels) && stun <= 0) { tumble.Clear(); knocked = false; pose = tumble.Shown; return false; }
