@@ -26,7 +26,7 @@ REFERENCE = 'place_reference.png'
 STYLE = ('no humans, anime background art, painterly, soft gradient shading, delicate thin lineart, soft diffuse warm light, '
          'gentle rim light, pastel colors, large simple shapes, clean composition, masterpiece, best quality, amazing quality, very aesthetic, absurdres')
 AVOID = ('1girl, 1boy, person, people, crowd, silhouette of a person, character, animal, face, text, watermark, signature, logo, '
-         'frame, border, 3d, photorealistic, photo, high contrast, oversaturated, hard shading, flat color, sketch, modern, '
+         'frame, border, white border, picture frame, 3d, photorealistic, photo, high contrast, oversaturated, hard shading, flat color, sketch, modern, '
          'car, technology, power lines, cross, crucifix, clock, lowres,blurry, bad quality, worst quality, jpeg artifacts, nsfw')
 
 # first: width and height of the first pass; up: how much larger the detail pass is; size: what comes out
@@ -65,7 +65,7 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55, paved=T
     node(2, 'PrimitiveStringMultiline', 'SUBJECT: change only this', value=subject or k['subject'])
     node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=k['words'] + ', ' + (STYLE.replace('gentle rim light, ', '').replace('large simple shapes, clean composition', 'richly detailed ground') if ground else STYLE), delimiter=', ')
     node(4, 'CLIPTextEncode', 'Prompt', text=['3', 0], clip=['1', 1])
-    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post, dog, cat, bird, insect, white line, road marking, stripe, streak, smooth flat colour, blurry ground, close-up, blade of grass, egg, emblem, ornament, filigree' if ground else ''), clip=['1', 1])
+    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post, dog, cat, bird, insect, white line, road marking, stripe, streak, smooth flat colour, blurry ground, close-up, blade of grass, egg, emblem, ornament, filigree, broom, stick, tool, wheel, tire, ripple rings' if ground else ''), clip=['1', 1])
     if ground:
         node(6, 'LoadImage', 'Layout from above (leave)', image=guide)
         node(12, 'SeamlessTilingVAE', 'Left meets right', vae=['1', 2], tile_x=True, tile_y=False)
@@ -94,7 +94,7 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55, paved=T
                              start_at_step=first, end_at_step=last, return_with_leftover_noise='disable' if last == total else 'enable')
             return latent
 
-        drawn = stages(['7', 0], GROUND_PASS if paved else EARTH_PASS, w, h, 5.0, 'Draw', False)
+        drawn = stages(['7', 0], EARTH_PASS if paved in (False, 'ice', 'snow') else GROUND_PASS, w, h, 5.0, 'Draw', False)
     else:
         node(7, 'EmptyLatentImage', 'Size (leave)', width=w, height=h, batch_size=1)
         node(8, 'KSampler', 'Draw (seed = which picture)', model=['1', 0], positive=['4', 0], negative=['5', 0], latent_image=['7', 0],
@@ -156,6 +156,7 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
     """The plan of the battle ground, flat from above: a paved lane in the middle, soft ground at the far and near edges.
     Neutral colours, so that the subject chooses them. The drawing keeps the view from above because of this picture."""
     w, h = KINDS['ground']['first']; r = np.random.default_rng(3)
+    mode, paved = paved, paved is True or paved == 'planks'          # False earth, 'ice', 'snow' are bare floors
     y = np.linspace(0, 1, h)[:, None] * np.ones((1, w))
     edge = np.clip((np.abs(y - .53) - .27) / .12, 0, 1)[..., None]
     def tint(c, least=0):
@@ -170,10 +171,19 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
     base = [(col * step + (j % 2) * step / 2 + r.uniform(-52, 52), y_ + r.uniform(-42, 42))
             for j, y_ in enumerate(range(int(h * .22), int(h * .86), 108)) for col in range(cols)]
     pts = np.array([(x + dx, y_) for x, y_ in base for dx in (-w, 0, w)])
-    for px, py in base if paved else []:
+    if mode == 'planks':          # boards from left to right, their ends staggered; they repeat too
+        for y_ in range(int(h * .2), int(h * .84), 44):
+            ends = np.sort(r.uniform(0, w, 3))
+            for a_, b_ in zip(ends, [*ends[1:], ends[0] + w]):
+                shade = r.uniform(.86, 1.12)
+                for dx in (-w, 0, w):
+                    d.rectangle([a_ + dx, y_, b_ + dx, y_ + 43], fill=tuple(int(min(255, c * shade)) for c in tint(lane)),
+                                outline=tuple(int(c * .42) for c in tint(lane)), width=4)
+    for px, py in base if paved and mode != 'planks' else []:
         if (py < h * .32 or py > h * .72) and r.random() < .45:
             continue
-        cell = [(px - 240, py - 240), (px + 240, py - 240), (px + 240, py + 240), (px - 240, py + 240)]
+        top, bottom = max(py - 240, h * .2), min(py + 240, h * .85)
+        cell = [(px - 240, top), (px + 240, top), (px + 240, bottom), (px - 240, bottom)]
         for qx, qy in pts[(np.hypot(pts[:, 0] - px, pts[:, 1] - py) < 420)]:
             far = np.hypot(qx - px, qy - py)
             if far < 1:
@@ -207,6 +217,8 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
     if not paved:
         for n in range(900):                  # flat stones (the first 60), pebbles, cracks and straw on the earth
             x, yy = pebbles.uniform(0, w), pebbles.uniform(h * .2, h * .84)
+            if (mode == 'ice' and not 520 <= n < 600) or (mode == 'snow' and n >= 60):
+                continue
             if n < 520:
                 s = pebbles.uniform(16, 34) if n < 60 else pebbles.uniform(3, 9)
                 turns = np.sort(pebbles.uniform(0, 2 * np.pi, 8)); reach = pebbles.uniform(.7, 1.2, 8) * s

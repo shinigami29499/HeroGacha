@@ -7,9 +7,9 @@ The pictures are our proposal; the places come from the chapter texts (`Assets/G
 | Place (id) | Chapters | Look words | Seed |
 |---|---|---|---|
 | Lin's village, the night of the flame (`lin-village`) | 1 | old border village, timber and clay houses, straw roofs, deep night blue and ember orange | 101 |
-| The mountain house and its swept yard (`mountain-yard`) | 2 4 92-102 | small wooden house with a grey tile roof high in the mountains, wooden fence, one old pine, soft morning gold and pale green | 102 |
-| The ford under the mountain (`ford`) | 3 | wide clear river under wooded mountains, smooth stones, autumn leaves, cool green and amber | 103 |
-| The long road through the valleys (`valley-road`) | 5 | quiet country valley, dirt road, stone walls, a single table set with cups, faded colours turning to blue | 104 |
+| The mountain house and its swept yard (`mountain-yard`) | 2 4 92-102 | small wooden house with a grey tile roof high in green summer mountains, wooden fence, one old pine, soft morning gold and pale green | 102 |
+| The ford under the mountain (`ford`) | 3 | wide clear shallow river under wooded mountains, smooth stones, autumn leaves, dark green and amber | 103 |
+| The long road through the valleys (`valley-road`) | 5 | quiet country valley, dirt road, stone walls, a single table set with cups, faded olive green and tan turning to blue grey | 104 |
 | Elm Cross, the town where all woke (`elm-cross`) | 6 | market town with tall timber houses, warm lamps in every window, deep blue evening and gold light | 105 |
 | Tansy's village and its one street (`herb-village`) | 7 33 34 | small farming village, low houses with thatched roofs, herb gardens, huge leeks and marrows, drying herbs, warm green and lamp yellow | 106 |
 | The border road of the golden banner (`dawn-road`) | 8 9 12 | misty border fields, old milestones, golden cloth banner, pale rose and gold dawn | 107 |
