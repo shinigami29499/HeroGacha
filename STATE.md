@@ -121,6 +121,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **1.53 is out** (1 January, build 59, `main` `599111ce`, by Environment lead 152): six more battle places (thirteen in all), Lin `m`, new cards of the twins and Isveig, playground lines, story facts on the sisters' weapons. Not checked: phone, Windows self-update. Open: the sisters' faster mana never applies (`Teams/bugs.md`). Details and traps: `Teams/release.md`. Solenne refused (skirt bares both legs), back with her builder; Amarante in work. Interface lead 153 is done and archived.
 
+**Hero art framing** (1 January, passed on by another session calling itself "Coordinator"; the owner's words as it gave them, with a phone screenshot of Lin's art view: "Each char should shown in this portion on hero art. Instead of diff ratio or zoom lv"; `D:/AnimeArt/HeroGacha/work/owner-feedback-2027-01-01/hero-art-framing.jpg`): every hero's full art framed like Lin's (eyes about 26 % from the top, chin 36 %, cut at the upper thigh, centred), by scaling and cropping only; a card that cannot reach it is named to the owner. Interface work: card proposed.
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):
