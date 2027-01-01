@@ -60,3 +60,5 @@ Parts ember, slam, ground, dome, areas, columns, camera drag, buttons and menus;
 - Fighters stand in x -6 to 6, z -2.3 to 2.9. In front (z below -3) nothing higher than about 0.3 m: the cards are there and it would hide feet.
 
 **1.53 released** (1 January, build 59, `599111ce`): the six places are in the game. Floors for the phone: `Assets/Editor/SceneryImport.cs` stretches them to 4096x2048 on Android so that they can be compressed; a new ground needs nothing more. Everything else: `Teams/release.md`, top.
+
+**READY for the next version:** branch `claude/environment-153-491b25`, commit `3cd5442e`: three newer floors of the Design lead, Gale Pass (seed 223, wind ridges), Kiln (230, no ring), white vault (232, no candles). Only three pictures changed. Seen in Unity with seven heroes in chapters 48, 64 and 37, rules ok: `D:/AnimeArt/HeroGacha/work/environment-153/look.jpg`. Not seen on a phone.
