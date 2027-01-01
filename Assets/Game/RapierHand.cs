@@ -197,7 +197,7 @@ public class RapierHand
     void Calms(float much)
     {
         var at = Quaternion.Inverse(root.rotation) * (handL.position - root.position);
-        if (wristSeen == Time.frameCount - 1 && Vector3.Angle(faced, root.forward) < 30 && much < 1 && (at - wristAt).magnitude > Hurries * Dt && Dt > 0) { var turn = handL.rotation; ReachOut(root.position + root.rotation * Vector3.MoveTowards(wristAt, at, Hurries * Dt)); handL.rotation = turn; at = Quaternion.Inverse(root.rotation) * (handL.position - root.position); }
+        if (wristSeen == Time.frameCount - 1 && Vector3.Angle(faced, root.forward) < 30 && much < 1 && (at - wristAt).magnitude > Hurries * Dt && Dt > 0) { var turn = handL.rotation; ReachOut(root.position + root.rotation * Vector3.MoveTowards(wristAt, at, Hurries * Dt)); handL.rotation = turn; for (int k = 0; k < 4; k++) { float deep = Palm(out var off); if (deep <= .002f) break; ReachOut(handL.position + off * deep); handL.rotation = turn; } at = Quaternion.Inverse(root.rotation) * (handL.position - root.position); }
         wristAt = at; faced = root.forward; wristSeen = Time.frameCount;
     }
 
@@ -228,7 +228,7 @@ public class RapierHand
     float Palm(out Vector3 out_)
     {
         float deep = Flesh(Vector3.Lerp(lowerL.position, handL.position, .88f), Cuff, out out_); void Try(Vector3 p, float thick) { float d = Flesh(p, thick, out var off); if (d > deep) { deep = d; } else return; outest = off; }
-        outest = out_; for (int i = 3; i <= 6; i++) Try(Vector3.Lerp(lowerL.position, handL.position, i / 8f), Sleeve); for (int f = 1; f < 5; f++) if (fingerL[f * 3] && fingerL[f * 3 + 2]) { var a = fingerL[f * 3].position; var c = fingerL[f * 3 + 2].position; Try(a, .025f); Try(c + (c - fingerL[f * 3 + 1].position) * .6f, .012f); } if (fingerL[2]) Try(fingerL[2].position, .02f); out_ = outest; return deep;
+        outest = out_; for (int i = 3; i <= 6; i++) Try(Vector3.Lerp(lowerL.position, handL.position, i / 8f), Sleeve); for (int f = 1; f < 5; f++) if (fingerL[f * 3] && fingerL[f * 3 + 2]) { var a = fingerL[f * 3].position; var c = fingerL[f * 3 + 2].position; Try(a, .03f); Try(c + (c - fingerL[f * 3 + 1].position) * .6f, .018f); } for (int j = 1; j < 3; j++) if (fingerL[j]) Try(fingerL[j].position, .03f); out_ = outest; return deep;
     }
     Vector3 outest;
 
