@@ -73,3 +73,7 @@
 - **xinsir ControlNet OpenPose SDXL** (pose control for drafts; in ComfyUI's `controlnet` folder, not in Git). From huggingface.co/xinsir/controlnet-openpose-sdxl-1.0, downloaded 31 December 2026 with the owner's yes. Apache 2.0.
 
 - **lbpcascade_animeface** (finds anime faces for the drawing setup; `D:/AnimeArt/comfy-style/lbpcascade_animeface.xml`, not in Git). From github.com/nagadomi/lbpcascade_animeface, downloaded 31 December 2026 with the owner's yes. MIT licence, (c) 2011 nagadomi.
+
+## Battle scenery (1 January 2027)
+
+`Assets/Game/Resources/Scenery/*.bytes` and `*-shade.png`: our own models, built by the scripts in `Tools/scenery/` in Blender; nothing from outside. `stones-ground.png`: drawn with the project's background flow (`Design/BACKGROUNDS.md`, `ground-court-11.png` of 1 January 2027).

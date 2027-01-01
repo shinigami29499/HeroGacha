@@ -55,7 +55,7 @@ Shader "Game/Crater"
             float3 Cel(float3 l) { float s = log2(max(dot(l, float3(.333, .333, .333)), .004)) * 1.7, e = frac(s), w = clamp(Per(s) * .7, .01, .3); return l * exp2((floor(s) + smoothstep(.5 - w, .5 + w, e) - s) / 1.7); }
             float4 frag(V i) : SV_Target
             {
-                float2 at = (i.lay - float2(0, _Size.z)) / _Size.xy; float3 map = SAMPLE_TEXTURE2D(_Map, sampler_Map, at).rgb, soft = SAMPLE_TEXTURE2D_LOD(_Map, sampler_Map, at, 5).rgb; float n = Noise(i.lay * 3.3 + _Life.z), fine = Noise(i.lay * 9.1 + _Life.z);
+                float2 at = (i.lay - float2(0, _Size.z)) / _Size.xy; float3 map = Paved(SAMPLE_TEXTURE2D(_Map, sampler_Map, at).rgb), soft = Paved(SAMPLE_TEXTURE2D_LOD(_Map, sampler_Map, at, 5).rgb); float n = Noise(i.lay * 3.3 + _Life.z), fine = Noise(i.lay * 9.1 + _Life.z);
                 // Paving as in Floor.shader; earth: the soft colour of the place, warmer and darker, lumpy.
                 float unit = max(_ScaledScreenParams.y, 360) / 720, per = Per(i.edge.x), mould = i.kind.y + (n - .5) * .55 + (fine - .5) * .22, lumps = n * .66 + fine * .34, pl = Per(lumps), pm = Per(mould); bool ring = i.edge.y < -.5, crack = i.kind.x > 1.5 && i.kind.x < 2.5; float ink = 0;          // ring: the ground itself
                 float3 o = lerp(dot(map, float3(.3, .59, .11)), map, .68) * float3(.80, .81, .84); float earth = i.kind.y;
@@ -122,7 +122,7 @@ Shader "Game/Crater"
             {
                 float2 q = i.q; float r = length(q), size = i.spot.z, kind = floor(i.spot.w + .01), tone = round(frac(i.spot.w + .01) * 10), t = i.life.x, back = i.life.y, own = i.life.z;
                 float n = Noise(i.w.xz * 3.3 + own), fine = Noise(i.w.xz * 9.1 + own), rain = smoothstep(.6, .85, _Air.y), tc = t * (1 + .9 * rain); half4 o = 0; float pix = fwidth(i.w.x);
-                half3 map = SAMPLE_TEXTURE2D(_Map, sampler_Map, (i.w.xz - float2(0, _Size.z)) / _Size.xy).rgb; map = lerp(dot(map, half3(.3, .59, .11)), map, .68) * half3(.80, .81, .84) * lerp(1, .78, _Air.y); half3 light = i.light;
+                half3 map = SAMPLE_TEXTURE2D(_Map, sampler_Map, (i.w.xz - float2(0, _Size.z)) / _Size.xy).rgb; map = Paved(map); map = lerp(dot(map, half3(.3, .59, .11)), map, .68) * half3(.80, .81, .84) * lerp(1, .78, _Air.y); half3 light = i.light;
                 [branch] if (_Air.z > .01)
                 {
                     // The snow is gone here: the wet paving is painted over it. The patch opens and closes from its middle.
