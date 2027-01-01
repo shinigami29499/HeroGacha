@@ -25,16 +25,17 @@ Rules the owner gave "for now", "for this session", "for this run" or the like l
 ## New request (2 January 2027)
 
 Owner:
-> Battle start with default zoom level = max range.  
-> Each range move further back where max range unit stay far b2. Range need to be recalculate to make up for this  
-> Enemy now start running into battle instead of spawning  
-> Hero placement more scatter so it does not feel stacked  
-> Now have 4 col. Add hero will auto move to that col  
-> Mage and healer is at last row  
-> Range and support is at 4rd row. Ranger now will now will have less range than mage but more capavle in mele combat unless specified otherwise  
-> Range and support can run at slow speed  
-> 3rd col is assassin  
-> 2nd row is warrior  
+> Battle start with default zoom level = max range.
+> Each range move further back where max range unit stay far b2. Range need to be recalculate to make up for this
+> Enemy now start running into battle instead of spawning
+> Hero placement more scatter so it does not feel stacked
+> Now have 4 col. Add hero will auto move to that col
+> Mage and healer is at last row
+> Range and support is at 4rd row. Ranger now will now will have less range than mage but more capavle in mele combat unless specified otherwise
+> Range and support can run at slow speed
+> 3rd col is assassin
+> 2nd row is warrior
+> 1 row is knight
 > 1 row is knight
 
 **Fight task:** requested; no code changed. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`. Start one Fight lead after committing this note. Interpret the formation consistently and record the choice; no questions to the owner.
