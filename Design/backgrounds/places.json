@@ -7,12 +7,16 @@
   ],
   "look": "old border village, timber and clay houses, straw roofs, deep night blue and ember orange",
   "tone": "muted warm brown and olive green",
-  "story": "village street with many dark quiet thatched houses, one of the houses on fire, sparks rising, stone well, night sky",
+  "story": "village lane lined with dark thatched cottages, one cottage burning with tall flames on its roof, sparks and smoke, stone well, night sky",
   "ground": "trodden brown village earth, many small pebbles, a few flat stones, small cracks, bits of straw, short grass at the edges",
   "lane": "#94775e",
   "edge": "#69724e",
   "paved": false,
-  "seed": 101
+  "seed": 101,
+  "seeds": {
+   "story": 201
+  },
+  "even": false
  },
  {
   "id": "mountain-yard",
@@ -32,14 +36,18 @@
    101,
    102
   ],
-  "look": "small wooden house with a grey tile roof high in green summer mountains, wooden fence, one old pine, soft morning gold and pale green",
+  "look": "small wooden house with a grey tile roof on a green grassy hillside, forested green hills behind, wooden fence, one old pine, summer morning, soft gold and green",
   "tone": "soft morning gold and pale green",
-  "story": "a swept earth yard before the house, a pot by the door, mountain peaks and clouds beyond",
+  "story": "a swept earth yard before the house, a pot by the door, green hills and white clouds beyond",
   "ground": "swept bare earth yard, smooth packed soil, only a few small scattered pebbles, pine needles, short grass at the edges",
   "lane": "#c2a983",
   "edge": "#6f7a55",
   "paved": false,
-  "seed": 102
+  "seed": 102,
+  "seeds": {
+   "story": 202
+  },
+  "even": false
  },
  {
   "id": "ford",
@@ -47,14 +55,18 @@
   "chapters": [
    3
   ],
-  "look": "wide clear shallow river under wooded mountains, smooth stones, autumn leaves, dark green and amber",
+  "look": "wide clear shallow river in a quiet forest, smooth stones, a few amber autumn leaves, deep green and amber",
   "tone": "cool green and amber",
-  "story": "shallow river crossing on flat stepping stones, grey grass on the far bank, silent autumn woods",
+  "story": "shallow river crossing on flat stepping stones, grey grass on the far bank, silent pine and oak woods",
   "ground": "shallow riverbed of smooth round pebbles and flat stones under still clear water, a few autumn leaves, grassy banks at the far and near edges",
   "lane": "#8fa6a0",
   "edge": "#8a7a4e",
   "paved": false,
-  "seed": 103
+  "seed": 103,
+  "seeds": {
+   "story": 203
+  },
+  "even": false
  },
  {
   "id": "valley-road",
@@ -62,14 +74,19 @@
   "chapters": [
    5
   ],
-  "look": "quiet country valley, dirt road, stone walls, a single table set with cups, faded olive green and tan turning to blue grey",
+  "look": "quiet country valley, green and tan farmland, dirt road, low stone walls, a single wooden table set with cups, muted olive green turning to blue grey",
   "tone": "faded tan turning to blue grey",
-  "story": "a road winding over hills into far distance, a grey field to one side",
-  "ground": "old country road of packed earth, two shallow ruts, pale dry grass and small stones at the edges",
+  "story": "a winding dirt road in the foreground leading over the hills, one wooden table with cups beside the road",
+  "ground": "old country road of packed earth, two shallow ruts, a few small stones, short pale green grass at the edges",
   "lane": "#b39f80",
   "edge": "#8b9086",
   "paved": false,
-  "seed": 104
+  "seed": 104,
+  "seeds": {
+   "story": 214,
+   "ground": 214
+  },
+  "even": false
  },
  {
   "id": "elm-cross",
@@ -84,7 +101,9 @@
   "lane": "#8b7a74",
   "edge": "#4a4a5c",
   "paved": true,
-  "seed": 105
+  "seed": 105,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "herb-village",
@@ -101,7 +120,9 @@
   "lane": "#ab9474",
   "edge": "#587048",
   "paved": true,
-  "seed": 106
+  "seed": 106,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "dawn-road",
@@ -111,14 +132,18 @@
    9,
    12
   ],
-  "look": "misty border fields, old milestones, golden cloth banner, pale rose and gold dawn",
+  "look": "misty border meadows, old stone milestones, golden cloth banner on a wooden pole, pale rose and gold dawn",
   "tone": "pale rose and gold",
-  "story": "a long road in morning mist, a golden banner standing by the way",
+  "story": "an empty dirt road through morning mist, one single golden banner on a pole beside an old milestone",
   "ground": "wide dirt road, dew, patches of pale grass and small weeds at the edges",
   "lane": "#c3ab8c",
   "edge": "#8c9474",
   "paved": false,
-  "seed": 107
+  "seed": 107,
+  "seeds": {
+   "story": 217
+  },
+  "even": false
  },
  {
   "id": "evening-road",
@@ -126,14 +151,19 @@
   "chapters": [
    10
   ],
-  "look": "roadside camp under old trees, a small fire, blankets, violet and warm orange evening",
+  "look": "roadside camp under old leafy oak trees in late summer, green grass, a small campfire, folded blankets, violet and warm orange evening",
   "tone": "muted violet and warm orange",
   "story": "a road at evening with a small campfire and a kettle",
-  "ground": "trampled roadside camp ground, fallen leaves, small stones, grass at the edges",
+  "ground": "trampled earth of a roadside camp, only a few fallen leaves, small stones, grass at the edges",
   "lane": "#9c8070",
-  "edge": "#514a63",
+  "edge": "#6b6a4a",
   "paved": false,
-  "seed": 108
+  "seed": 108,
+  "seeds": {
+   "story": 208,
+   "ground": 208
+  },
+  "even": false
  },
  {
   "id": "sheepfold-fork",
@@ -141,14 +171,19 @@
   "chapters": [
    11
   ],
-  "look": "green hill farmland, dry stone walls, sheepfold, a milestone painted gold, broken wooden bridge, soft noon",
+  "look": "green summer hill farmland, low dry stone walls, a round dry stone enclosure, a gold painted stone marker, soft noon",
   "tone": "fresh green and soft tan",
-  "story": "a road that forks at a golden milestone, sheepfold beside it",
-  "ground": "fork of a dirt road, short green grass, wool tufts, small stones at the edges",
+  "story": "a dirt path splitting into two paths at the stone marker, the empty stone enclosure beside it, a small broken wooden bridge",
+  "ground": "wide dirt road through short green grass, wool tufts and small stones at the edges",
   "lane": "#b7a47e",
   "edge": "#6f8a52",
   "paved": false,
-  "seed": 109
+  "seed": 109,
+  "seeds": {
+   "story": 219,
+   "ground": 209
+  },
+  "even": false
  },
  {
   "id": "silver-road",
@@ -163,7 +198,9 @@
   "lane": "#a9a8ad",
   "edge": "#6c7b80",
   "paved": false,
-  "seed": 110
+  "seed": 110,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "silver-city",
@@ -178,7 +215,9 @@
   "lane": "#c4c6d2",
   "edge": "#8388a4",
   "paved": true,
-  "seed": 111
+  "seed": 111,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "silver-palace",
@@ -194,7 +233,9 @@
   "lane": "#b9bccb",
   "edge": "#40496e",
   "paved": true,
-  "seed": 112
+  "seed": 112,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "silver-doors",
@@ -210,7 +251,9 @@
   "lane": "#aeb4c2",
   "edge": "#666c80",
   "paved": true,
-  "seed": 113
+  "seed": 113,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "silver-lake",
@@ -225,7 +268,9 @@
   "lane": "#c6c2bc",
   "edge": "#7f93a8",
   "paved": true,
-  "seed": 114
+  "seed": 114,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "under-stair",
@@ -242,7 +287,9 @@
   "lane": "#83828c",
   "edge": "#282833",
   "paved": true,
-  "seed": 115
+  "seed": 115,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "black-mere",
@@ -257,7 +304,9 @@
   "lane": "#4a4450",
   "edge": "#17151f",
   "paved": false,
-  "seed": 116
+  "seed": 116,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "still-town",
@@ -273,7 +322,9 @@
   "lane": "#8e8d92",
   "edge": "#4b4d5a",
   "paved": true,
-  "seed": 117
+  "seed": 117,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "lamp-orchard",
@@ -289,7 +340,9 @@
   "lane": "#574a56",
   "edge": "#241f2e",
   "paved": false,
-  "seed": 118
+  "seed": 118,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "lamp-hill",
@@ -306,7 +359,9 @@
   "lane": "#77747a",
   "edge": "#35333d",
   "paved": false,
-  "seed": 119
+  "seed": 119,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "lamp-road",
@@ -321,7 +376,9 @@
   "lane": "#d8c6a0",
   "edge": "#a88d55",
   "paved": true,
-  "seed": 120
+  "seed": 120,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "throne-hall",
@@ -338,7 +395,9 @@
   "lane": "#d5c299",
   "edge": "#8e5a4a",
   "paved": true,
-  "seed": 121
+  "seed": 121,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "white-vault",
@@ -352,11 +411,13 @@
   "look": "underground vault below the throne, a pale altar stone ringed with lamps, great book stands, candle gold on dark brown",
   "tone": "candle gold and dark brown",
   "story": "stone vault with a ring of lamps around a pale altar stone",
-  "ground": "old stone floor of large irregular flagstones, visible dark joints, dust, candle wax and a few fallen pages only at the far and near edges",
+  "ground": "old stone floor of large irregular flagstones, visible dark joints, a little dust and candle wax",
   "lane": "#8f7d66",
   "edge": "#5a4a40",
   "paved": true,
-  "seed": 122
+  "seed": 122,
+  "seeds": {},
+  "even": true
  },
  {
   "id": "gale-pass",
@@ -370,11 +431,13 @@
   "look": "high snow pass, a carved stone woman holding a flame, prayer ropes, hard wind, ice blue and storm grey",
   "tone": "ice blue and storm grey",
   "story": "snow pass with the carved woman at its head",
-  "ground": "wind packed snow with soft ripples, a few patches of flat grey rock, snow drifts and rocks only at the far and near edges",
-  "lane": "#aab3c2",
-  "edge": "#8793a8",
+  "ground": "trodden wind packed snow over pale grey rock, long soft wind ridges running from left to right, a few bare patches of flat rock",
+  "lane": "#8a92a2",
+  "edge": "#848c9c",
   "paved": "snow",
-  "seed": 123
+  "seed": 123,
+  "seeds": {},
+  "even": true
  },
  {
   "id": "skarne-halls",
@@ -390,7 +453,9 @@
   "lane": "#c3c2c8",
   "edge": "#5d5f72",
   "paved": false,
-  "seed": 124
+  "seed": 124,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "ice-valley",
@@ -408,7 +473,9 @@
   "lane": "#8fa9c0",
   "edge": "#b9c8d6",
   "paved": "ice",
-  "seed": 125
+  "seed": 125,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "vellamar-quay",
@@ -431,7 +498,9 @@
   "lane": "#b08d68",
   "edge": "#6f8c88",
   "paved": "planks",
-  "seed": 126
+  "seed": 126,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "sea-isles",
@@ -446,7 +515,9 @@
   "lane": "#dccb9c",
   "edge": "#4ba3a0",
   "paved": false,
-  "seed": 127
+  "seed": 127,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "red-sands",
@@ -461,7 +532,9 @@
   "lane": "#b5604a",
   "edge": "#6e2f2c",
   "paved": false,
-  "seed": 128
+  "seed": 128,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "ledger-hall",
@@ -477,7 +550,9 @@
   "lane": "#8c4f43",
   "edge": "#3a2226",
   "paved": true,
-  "seed": 129
+  "seed": 129,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "kiln",
@@ -491,11 +566,13 @@
   "look": "vast cool clay kiln, endless shelves of unfinished clay figures, terracotta and ash grey",
   "tone": "terracotta and ash grey",
   "story": "cavern of shelves holding half made clay creatures",
-  "ground": "cracked dry terracotta clay floor, broken pottery shards only at the far and near edges",
+  "ground": "cracked dry terracotta clay floor all over, a few tiny pottery crumbs",
   "lane": "#a86f52",
   "edge": "#4f3a34",
   "paved": false,
-  "seed": 130
+  "seed": 130,
+  "seeds": {},
+  "even": true
  },
  {
   "id": "great-door",
@@ -512,7 +589,9 @@
   "lane": "#a4634f",
   "edge": "#55292a",
   "paved": true,
-  "seed": 131
+  "seed": 131,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "deep-wood",
@@ -529,7 +608,9 @@
   "lane": "#7d8a4f",
   "edge": "#33502f",
   "paved": false,
-  "seed": 132
+  "seed": 132,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "far-glade",
@@ -546,11 +627,13 @@
   "look": "quiet forest glade carpeted with blue flowers over old graves, one great heart oak, soft blue and green",
   "tone": "soft blue and green",
   "story": "a narrow swept path ending in a glade of blue flowers",
-  "ground": "swept bare earth and short grass, only a few tiny blue flowers in the middle, thick small blue flowers and flat mossy grave slabs at the far and near edges",
+  "ground": "swept bare earth and short grass, only a few tiny blue flowers in the middle, thick small blue flowers at the far and near edges, no stones",
   "lane": "#8a8a66",
   "edge": "#5c6f9c",
   "paved": false,
-  "seed": 133
+  "seed": 133,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "pale-shore",
@@ -568,7 +651,9 @@
   "lane": "#a7aa9f",
   "edge": "#6f8c92",
   "paved": false,
-  "seed": 134
+  "seed": 134,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "mirror-pools",
@@ -585,7 +670,9 @@
   "lane": "#a9bab8",
   "edge": "#5a7882",
   "paved": false,
-  "seed": 135
+  "seed": 135,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "spirit-bank",
@@ -602,7 +689,9 @@
   "lane": "#5a5870",
   "edge": "#1e1d35",
   "paved": false,
-  "seed": 136
+  "seed": 136,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "red-fortress",
@@ -615,7 +704,9 @@
   "lane": "#a5584a",
   "edge": "#6e423a",
   "paved": true,
-  "seed": 137
+  "seed": 137,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "hidden-village",
@@ -628,7 +719,9 @@
   "lane": "#b7b19c",
   "edge": "#7f9a86",
   "paved": false,
-  "seed": 138
+  "seed": 138,
+  "seeds": {},
+  "even": false
  },
  {
   "id": "night-road",
@@ -643,6 +736,8 @@
   "lane": "#6f7290",
   "edge": "#232744",
   "paved": true,
-  "seed": 139
+  "seed": 139,
+  "seeds": {},
+  "even": false
  }
 ]

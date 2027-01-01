@@ -9,7 +9,7 @@ Run with ComfyUI's own Python (it has Pillow and numpy), from the project folder
     python backgrounds.py free                      unloads ComfyUI's models ("draw" and "place" do it when they end, unless COMFY_KEEP is set)
 kinds: story, theme, menu, ground, picture. "draw" is heavy work: run it through .claude/scripts/heavy.py.
 """
-import io, json, os, sys, time, urllib.parse, urllib.request, uuid
+import io, json, os, re, sys, time, urllib.parse, urllib.request, uuid
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -27,7 +27,7 @@ STYLE = ('no humans, anime background art, painterly, soft gradient shading, del
          'gentle rim light, pastel colors, large simple shapes, clean composition, masterpiece, best quality, amazing quality, very aesthetic, absurdres')
 AVOID = ('1girl, 1boy, person, people, crowd, silhouette of a person, character, animal, face, text, watermark, signature, logo, '
          'frame, border, white border, picture frame, 3d, photorealistic, photo, high contrast, oversaturated, hard shading, flat color, sketch, modern, '
-         'car, technology, power lines, cross, crucifix, clock, lowres,blurry, bad quality, worst quality, jpeg artifacts, nsfw')
+         'car, technology, power lines, sheep, hooded figure, cross, crucifix, clock, lowres,blurry, bad quality, worst quality, jpeg artifacts, nsfw')
 
 # first: width and height of the first pass; up: how much larger the detail pass is; size: what comes out
 KINDS = {
@@ -65,7 +65,7 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55, paved=T
     node(2, 'PrimitiveStringMultiline', 'SUBJECT: change only this', value=subject or k['subject'])
     node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=k['words'] + ', ' + (STYLE.replace('gentle rim light, ', '').replace('large simple shapes, clean composition', 'richly detailed ground') if ground else STYLE), delimiter=', ')
     node(4, 'CLIPTextEncode', 'Prompt', text=['3', 0], clip=['1', 1])
-    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post, dog, cat, bird, insect, white line, road marking, stripe, streak, smooth flat colour, blurry ground, close-up, blade of grass, egg, emblem, ornament, filigree, broom, stick, tool, wheel, tire, ripple rings' if ground else ''), clip=['1', 1])
+    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post, concentric circles, raindrops, dog, cat, bird, insect, white line, road marking, stripe, streak, smooth flat colour, blurry ground, close-up, blade of grass, egg, emblem, ornament, filigree, broom, stick, tool, wheel, tire, ripple rings' if ground else ''), clip=['1', 1])
     if ground:
         node(6, 'LoadImage', 'Layout from above (leave)', image=guide)
         node(12, 'SeamlessTilingVAE', 'Left meets right', vae=['1', 2], tile_x=True, tile_y=False)
@@ -152,11 +152,14 @@ def post(path, data, kind='application/json'):
         return r.read()
 
 
-def layout(lane='#a89c8e', rim='#686a5c', paved=True):
+def layout(lane='#a89c8e', rim='#686a5c', paved=True, even=False):
     """The plan of the battle ground, flat from above: a paved lane in the middle, soft ground at the far and near edges.
     Neutral colours, so that the subject chooses them. The drawing keeps the view from above because of this picture."""
     w, h = KINDS['ground']['first']; r = np.random.default_rng(3)
     mode, paved = paved, paved is True or paved == 'planks'          # False earth, 'ice', 'snow' are bare floors
+    if even:
+        rim = lane
+    low, high = (0, 1) if even else (.2, .84)                        # the band that stones and cracks lie in
     y = np.linspace(0, 1, h)[:, None] * np.ones((1, w))
     edge = np.clip((np.abs(y - .53) - .27) / .12, 0, 1)[..., None]
     def tint(c, least=0):
@@ -169,7 +172,7 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
     # irregular flagstones, not rows: rows read as a brick wall. Everything repeats every w pixels, so left meets right.
     cols = round(w / 165); step = w / cols
     base = [(col * step + (j % 2) * step / 2 + r.uniform(-52, 52), y_ + r.uniform(-42, 42))
-            for j, y_ in enumerate(range(int(h * .22), int(h * .86), 108)) for col in range(cols)]
+            for j, y_ in enumerate(range(int(h * (.02 if even else .22)), int(h * (1.0 if even else .86)), 108)) for col in range(cols)]
     pts = np.array([(x + dx, y_) for x, y_ in base for dx in (-w, 0, w)])
     if mode == 'planks':          # boards from left to right, their ends staggered; they repeat too
         for y_ in range(int(h * .2), int(h * .84), 44):
@@ -180,9 +183,9 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
                     d.rectangle([a_ + dx, y_, b_ + dx, y_ + 43], fill=tuple(int(min(255, c * shade)) for c in tint(lane)),
                                 outline=tuple(int(c * .42) for c in tint(lane)), width=4)
     for px, py in base if paved and mode != 'planks' else []:
-        if (py < h * .32 or py > h * .72) and r.random() < .45:
+        if not even and (py < h * .32 or py > h * .72) and r.random() < .45:
             continue
-        top, bottom = max(py - 240, h * .2), min(py + 240, h * .85)
+        top, bottom = max(py - 240, 0 if even else h * .2), min(py + 240, h if even else h * .85)
         cell = [(px - 240, top), (px + 240, top), (px + 240, bottom), (px - 240, bottom)]
         for qx, qy in pts[(np.hypot(pts[:, 0] - px, pts[:, 1] - py) < 420)]:
             far = np.hypot(qx - px, qy - py)
@@ -204,7 +207,7 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
             for dx in (-w, 0, w):
                 d.polygon([(x + dx, y_) for x, y_ in cell], fill=tuple(int(min(255, c * shade)) for c in tint(lane)),
                           outline=tuple(int(c * .42) for c in tint(lane)), width=4)
-    for n in range(1200 if paved else 2100):
+    for n in range(0 if even else 1200 if paved else 2100):
         x, far = r.uniform(0, w), r.random() < .5
         yy = r.uniform(0, h * .22) if far else r.uniform(h * .84, h); s = r.uniform(4, 12); base_ = rim
         if not paved and n >= 1200:          # loose dabs over the lane, so that it is earth and not a flat band
@@ -214,10 +217,20 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True):
             d.ellipse([x + dx - s, yy - s * .7, x + dx + s, yy + s * .7], fill=tuple(int(min(255, c * shade)) for c in tint(base_)))
     pebbles = np.random.default_rng(11)
     shaded = lambda c, k_: tuple(int(min(255, v * k_)) for v in tint(c))
-    if not paved:
+    if mode == 'snow':
+        for n in range(150):                  # long soft wind ridges from left to right, then a few patches of flat rock
+            x, yy = pebbles.uniform(0, w), pebbles.uniform(0, h)
+            if n < 142:
+                rx, ry, shade = pebbles.uniform(50, 170), pebbles.uniform(2, 6), pebbles.choice((.9, 1.1))
+            else:
+                rx, ry, shade = pebbles.uniform(40, 90), pebbles.uniform(16, 30), .9          # ragged, so that it is rock and not a hole
+            turns = np.linspace(0, 2 * np.pi, 13)[:-1]; reach = pebbles.uniform(.6, 1.25, 12) if n >= 142 else np.ones(12)
+            for dx in (-w, 0, w):
+                d.polygon([(x + dx + np.cos(t) * q * rx, yy + np.sin(t) * q * ry) for t, q in zip(turns, reach)], fill=shaded(lane, shade))
+    elif not paved:
         for n in range(900):                  # flat stones (the first 60), pebbles, cracks and straw on the earth
-            x, yy = pebbles.uniform(0, w), pebbles.uniform(h * .2, h * .84)
-            if (mode == 'ice' and not 520 <= n < 600) or (mode == 'snow' and n >= 60):
+            x, yy = pebbles.uniform(0, w), pebbles.uniform(h * low, h * high)
+            if mode == 'ice' and not 520 <= n < 600:
                 continue
             if n < 520:
                 s = pebbles.uniform(16, 34) if n < 60 else pebbles.uniform(3, 9)
@@ -329,6 +342,8 @@ def draw(kind, subject, seed, name, out, guide=GUIDE, far=.55, paved=True):
     if os.path.exists(os.path.join(OUT, 'HOLD')):          # somebody else needs the memory (a release build)
         sys.exit('held: remove ' + OUT + '/HOLD to draw again')
     g = graph(kind, seed, subject, 'backgrounds/' + (name or kind), guide, far, paved)
+    if not re.search(r'\b(snow|ice|icy)\b', g['2']['inputs']['value']):
+        g['5']['inputs']['text'] += ', snow, winter'
     start = time.time()
     while busy():          # somebody else is drawing (the owner's cards go first)
         if time.time() - start > 3600:
@@ -366,12 +381,12 @@ def place(ids, kinds, seed, out):
     for i in ids:
         p = all_[i]
         for kind in kinds:
-            number = seed or p['seed']
+            number = seed or p.get('seeds', {}).get(kind, p['seed'])
             if os.path.exists(os.path.join(out, 'places', f'{i}-{kind}-{number}.png')):
                 print('there already:', i, kind); continue
             guide = GUIDE
             if kind == 'ground':
-                guide = f'ground_{i}.png'; upload(layout(p['lane'], p['edge'], p['paved']), guide)
+                guide = f'ground_{i}.png'; upload(layout(p['lane'], p['edge'], p['paved'], p.get('even', False)), guide)
             words = p['ground'] + ', ' + p['tone'] if kind == 'ground' else p['story'] + ', ' + p['look']
             draw(kind, words, number, f'{i}-{kind}', os.path.join(out, 'places'), guide, paved=p['paved'])
 

@@ -7,14 +7,14 @@ The pictures are our proposal; the places come from the chapter texts (`Assets/G
 | Place (id) | Chapters | Look words | Seed |
 |---|---|---|---|
 | Lin's village, the night of the flame (`lin-village`) | 1 | old border village, timber and clay houses, straw roofs, deep night blue and ember orange | 101 |
-| The mountain house and its swept yard (`mountain-yard`) | 2 4 92-102 | small wooden house with a grey tile roof high in green summer mountains, wooden fence, one old pine, soft morning gold and pale green | 102 |
-| The ford under the mountain (`ford`) | 3 | wide clear shallow river under wooded mountains, smooth stones, autumn leaves, dark green and amber | 103 |
-| The long road through the valleys (`valley-road`) | 5 | quiet country valley, dirt road, stone walls, a single table set with cups, faded olive green and tan turning to blue grey | 104 |
+| The mountain house and its swept yard (`mountain-yard`) | 2 4 92-102 | small wooden house with a grey tile roof on a green grassy hillside, forested green hills behind, wooden fence, one old pine, summer morning, soft gold and green | 102 |
+| The ford under the mountain (`ford`) | 3 | wide clear shallow river in a quiet forest, smooth stones, a few amber autumn leaves, deep green and amber | 103 |
+| The long road through the valleys (`valley-road`) | 5 | quiet country valley, green and tan farmland, dirt road, low stone walls, a single wooden table set with cups, muted olive green turning to blue grey | 104 |
 | Elm Cross, the town where all woke (`elm-cross`) | 6 | market town with tall timber houses, warm lamps in every window, deep blue evening and gold light | 105 |
 | Tansy's village and its one street (`herb-village`) | 7 33 34 | small farming village, low houses with thatched roofs, herb gardens, huge leeks and marrows, drying herbs, warm green and lamp yellow | 106 |
-| The border road of the golden banner (`dawn-road`) | 8 9 12 | misty border fields, old milestones, golden cloth banner, pale rose and gold dawn | 107 |
-| The camp by the evening road (`evening-road`) | 10 | roadside camp under old trees, a small fire, blankets, violet and warm orange evening | 108 |
-| The fork with the milestone and the sheepfold (`sheepfold-fork`) | 11 | green hill farmland, dry stone walls, sheepfold, a milestone painted gold, broken wooden bridge, soft noon | 109 |
+| The border road of the golden banner (`dawn-road`) | 8 9 12 | misty border meadows, old stone milestones, golden cloth banner on a wooden pole, pale rose and gold dawn | 107 |
+| The camp by the evening road (`evening-road`) | 10 | roadside camp under old leafy oak trees in late summer, green grass, a small campfire, folded blankets, violet and warm orange evening | 108 |
+| The fork with the milestone and the sheepfold (`sheepfold-fork`) | 11 | green summer hill farmland, low dry stone walls, a round dry stone enclosure, a gold painted stone marker, soft noon | 109 |
 | The road north to Argenmere (`silver-road`) | 13 | northern lake country, silver birches, cool silver grey and pale blue | 110 |
 | The Silver City (`silver-city`) | 14 | silver and pale stone city around a perfectly still lake, mirrors in doorways, polished, pale blue and lavender | 111 |
 | The Regent's palace (`silver-palace`) | 15 16 | silver palace with tall mirrors, thin columns, deep blue carpets, moonlight | 112 |
