@@ -30,6 +30,18 @@ win = Good. Mind the flowers.
 lose = Go on... without me.
 lose = My fire... went out.
 
+# Celestia
+enter = Stay close to me, everyone!
+enter = Excuse me. Please don't hurt them.
+ultimate = Come back to the light!
+ultimate = Goddess, lend me your hands!
+low = It only hurts a little.
+low = It's still dark. Not yet.
+win = We did it! Is anyone hurt?
+win = See? I knew we could!
+lose = Just... a little rest.
+lose = Is it... morning?
+
 # Tansy
 enter = Names first. Fighting after.
 enter = I've got my satchel. Go on.
@@ -66,30 +78,6 @@ win = Everyone still awake? Good.
 lose = Only... closing my eyes.
 lose = Wake me... when it's warm.
 
-# Reinhart
-enter = Stay behind the shield.
-enter = I will go first.
-ultimate = Nothing gets past!
-ultimate = Hold the line!
-low = Still standing.
-low = Not while they need me.
-win = Everyone in one piece?
-win = Good. We all walk home.
-lose = Get back... go.
-lose = I could not... hold.
-
-# Suyin
-enter = The road brought me here.
-enter = Let us be quick.
-ultimate = Three crossings.
-ultimate = Look once.
-low = Not yet.
-low = I have walked worse.
-win = Quiet again.
-win = The road goes on.
-lose = So this is the end of it...
-lose = Go on... without me.
-
 # Severine
 enter = Who goes there? Answer me.
 enter = I will take the first blow.
@@ -101,6 +89,18 @@ win = All accounted for. Good.
 win = Sheathed. You may breathe.
 lose = Did they... get away?
 lose = Relieved... at last.
+
+# Amarante
+enter = Make room. It is a long blade.
+enter = For Garance. Step aside.
+ultimate = All of its length!
+ultimate = Advance!
+low = I am still standing, Father.
+low = Do not send word home.
+win = Tidy. He would still find fault.
+win = Done. Where are my ribbons?
+lose = I did not... step back.
+lose = Tell him... I did not run.
 
 # Evamor
 enter = Nobody gets past me! | Nobody living, at least.
@@ -148,17 +148,29 @@ win = I finished your sentence, Eva.
 lose = So this is... how it feels.
 lose = Don't start... without me.
 
-# Nashira
-enter = You there! Yes, you. I like you.
-enter = Trust me. Everyone does, once.
-ultimate = Lights out. Believe what you see.
-ultimate = Every star, come when I call!
-low = That didn't hurt at all.
-low = All of this is part of my plan.
-win = I never doubted any of you.
-win = I did it all alone. Ask anyone.
-lose = I'm not... falling.
-lose = Tell them... that I won.
+# Solenne
+enter = There you are. Stand near me.
+enter = Let us have a little light.
+ultimate = Noon, come down to me!
+ultimate = Burn bright, and burn clean.
+low = That one very nearly mattered.
+low = I have been colder than this.
+win = Well done, all of you.
+win = The king will hear of this.
+lose = The light... keep it lit.
+lose = Tell the king... I'm late.
+
+# Anselm
+enter = Behind my spear, please.
+enter = The company stands with you.
+ultimate = Company! Close ranks!
+ultimate = Not one step past me!
+low = I have not been relieved.
+low = The post still holds.
+win = Is Her Holiness unharmed?
+win = Good order. Stand down.
+lose = Close up... the line.
+lose = See her... safely home.
 
 # Reinhart
 enter = Get behind me.
@@ -173,13 +185,13 @@ lose = Go. I'll hold... the door.
 lose = Did I count... everyone?
 
 # Suyin
-enter = You first. I'm in no hurry.
-enter = Shall we drink? No? A pity.
+enter = I have not seen this kind before.
+enter = Hold still. No, don't.
 ultimate = Three steps. Count them.
-ultimate = You never took off your sword.
-low = Hm. That woke me up.
-low = Careful. You'll spill it.
-win = Done before the wine cooled.
-win = I'll pour one for them.
+ultimate = You blinked.
+low = Oh. That was new.
+low = Careful. I am learning you.
+win = Done. What is over that hill?
+win = Shh. Hear that?
 lose = Ah... I looked away.
-lose = Keep... the full gourd.
+lose = What's... over there?

@@ -80,7 +80,7 @@ public class Holy : MonoBehaviour
 
     /// <summary>Only for checks: so much of every barrier is left, 0..1; below 0 usual.</summary>
     public static float Left = -1;
-    /// <summary>A barrier of light around a body, for so many seconds. herbs: a barrier that Tansy gave, of leaves; else a ring in the colour of who gave it (from): ice for Isveig, steel for Severine and Reinhart, light for everybody else. vow: the one of Unbroken Vow, always whole; else the one of Return to Light, which loses a part of its halo with every sixth that is used up and goes when it is gone.</summary>
+    /// <summary>A barrier of light around a body, for so many seconds. herbs: a barrier that Tansy gave, of leaves; else a ring in the colour of who gave it (from): ice for Isveig, steel for Amarante and Reinhart, light for everybody else. vow: the one of Unbroken Vow, always whole; else the one of Return to Light, which loses a part of its halo with every sixth that is used up and goes when it is gone.</summary>
     public static void Barrier(Fighter who, float seconds, bool vow, bool herbs = false, Fighter from = null)
     {
         int line = vow ? 1 : 0, tone = from is Hero { job: Job.Frost } ? HolyArt.Iced : from is Hero { job: Job.Knight or Job.Guard, half: Hero.Half.None } ? HolyArt.Steeled : 0; foreach (var x in Ready().acts) if (x.kind == Kind.Barrier && x.who == who && x.line == line) { x.life = x.t + seconds + HolyArt.BarrierFall; x.herbs = herbs; x.tone = tone; return; }

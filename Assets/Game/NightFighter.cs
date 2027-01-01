@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Where Nashira's own moves (NashiraMoves.cs) come into the fight. All of it only on her own body, which has the empty hands of NightHands.cs: on a borrowed one she moves like everybody.</summary>
+/// <summary>Where Solenne's own moves (SolenneMoves.cs) come into the fight. All of it only on her own body, which has the empty hands of NightHands.cs: on a borrowed one she moves like everybody.</summary>
 public partial class Hero
 {
     /// <summary>Her own body.</summary>
@@ -36,11 +36,11 @@ public partial class Hero
         if (gesture == "point" && pointed) { var way = transform.InverseTransformDirection(gestureTo - transform.position).normalized; Frame.Night.Aim(gestureTo, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, .93f, t / gestureFor)) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(gestureFor + (Runs ? .03f : .16f), gestureFor + (Runs ? .15f : .34f), t))) * Mathf.InverseLerp(-.6f, -.2f, way.z)); }          // not behind her back, and once she runs only until the star is down
         return gesture switch
         {
-            "point" => NashiraMoves.Points(gestureFrom, t, Frame.Night.Toward(gestureTo, Right), gestureFor),
-            "sweep" => NashiraMoves.Sweeps(gestureFrom, t, gestureFor),
-            "dark" => NashiraMoves.Shuts(gestureFrom, t, gestureFor),
-            "night" => NashiraMoves.Calls(gestureFrom, t, gestureFor, Time.time - flickAt),
-            _ => NashiraMoves.Ends(gestureFrom, t, gestureFor),
+            "point" => SolenneMoves.Points(gestureFrom, t, Frame.Night.Toward(gestureTo, Right), gestureFor),
+            "sweep" => SolenneMoves.Sweeps(gestureFrom, t, gestureFor),
+            "dark" => SolenneMoves.Shuts(gestureFrom, t, gestureFor),
+            "night" => SolenneMoves.Calls(gestureFrom, t, gestureFor, Time.time - flickAt),
+            _ => SolenneMoves.Ends(gestureFrom, t, gestureFor),
         };
     }
 
@@ -49,11 +49,11 @@ public partial class Hero
     /// <summary>Her walk and her run. She points while she goes: then the arms and the chest are those of the gesture.</summary>
     Pose Glides_(Pose run)
     {
-        var p = NashiraMoves.Carried(run, Softly > .5f ? 1 : 0); if (Gestured_() is not { } arms) return p; gestureRan = Time.frameCount; float back = gesture is "point" or "sweep" ? S_(gestureFor + .02f, gestureFor + .20f, Time.time - gestureAt) : 0; var q = p.Armed(arms); q.chest = arms.chest; q.twist = arms.twist; if (back <= 0) return q; var r = Pose.Mix(q, p, back); if (gesture == "sweep") r.lead += new Vector3(.40f, -.08f, -.22f) * Mathf.Sin(Mathf.PI * back); return r;          // the arm goes back round her front, not through her
+        var p = SolenneMoves.Carried(run, Softly > .5f ? 1 : 0); if (Gestured_() is not { } arms) return p; gestureRan = Time.frameCount; float back = gesture is "point" or "sweep" ? S_(gestureFor + .02f, gestureFor + .20f, Time.time - gestureAt) : 0; var q = p.Armed(arms); q.chest = arms.chest; q.twist = arms.twist; if (back <= 0) return q; var r = Pose.Mix(q, p, back); if (gesture == "sweep") r.lead += new Vector3(.40f, -.08f, -.22f) * Mathf.Sin(Mathf.PI * back); return r;          // the arm goes back round her front, not through her
         static float S_(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
     }
 
-    protected override Pose Reels_ => Conjures ? NashiraMoves.Reels : base.Reels_;
+    protected override Pose Reels_ => Conjures ? SolenneMoves.Reels : base.Reels_;
     /// <summary>The head goes back when she calls the night and sinks when it ends.</summary>
     protected override float Chin
     {
@@ -66,5 +66,5 @@ public partial class Hero
     float chin; int chinAt = -1;
 
     float wonAt = -9, wonSeen = -9; readonly Pose won_ = new();
-    Pose Yawns_ { get { if (Time.time - wonSeen > .2f) wonAt = Time.time; wonSeen = Time.time; return NashiraMoves.Wins(Time.time - wonAt, won_); } }
+    Pose Yawns_ { get { if (Time.time - wonSeen > .2f) wonAt = Time.time; wonSeen = Time.time; return SolenneMoves.Wins(Time.time - wonAt, won_); } }
 }

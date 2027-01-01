@@ -16,7 +16,7 @@ public partial class Hero
     {
         bool free = stands && !casting && Still == null;
         standing = free ? standing + dt : 0;
-        showing = Mathf.MoveTowards(showing, free ? 1 : 0, dt * (free ? 3 : job == Job.Healer ? 4 : blow ? 14 : 7));          // hers moves the staff: it goes home gently, or the head of it whips
+        showing = Mathf.MoveTowards(showing, free ? 1 : 0, dt * (free ? 3 : job is Job.Healer or Job.Priest ? 4 : blow ? 14 : 7));          // hers moves the staff: it goes home gently, or the head of it whips
         if (showing <= 0) return;
         float w = showing, t = Time.time + home * 3.7f;
         float Round_(float every) => Mathf.Repeat(standing + every - 1.2f + home * 1.3f, every);          // the first one soon after she comes to rest
@@ -26,7 +26,7 @@ public partial class Hero
         else if (Hews) Shoulders_(p, Round_(6.4f), t, w);
         else if (Conjures) Stretches(p, Round_(6.6f), t, w);
         else if (Armed) { if (!Angelic) if (Cutter) Twirls(p, Round_(4.8f), side, w); else Draws_(p, Round_(5.4f), w); }
-        else if (job == Job.Healer) Gathers(p, Round_(6.4f), side, w);
+        else if (job is Job.Healer or Job.Priest) Gathers(p, Round_(6.4f), side, w);
         else if (job == Job.Warrior) Settles(p, Round_(5.6f), w);
     }
 
@@ -48,15 +48,15 @@ public partial class Hero
         free = To(free, -.56f, -.34f, -.36f * side, sweep); p.hip.y += .085f * up; p.chest += -6 * up + 11 * sweep; p.pelvis += 3 * sweep;
     }
 
-    /// <summary>Severine: very still; then she sinks, lifts the blade and snaps it down and aside, as if to shake it clean, and comes up slowly.</summary>
+    /// <summary>Amarante: very still; then she sinks, lifts the blade and snaps it down and aside, as if to shake it clean, and comes up slowly.</summary>
     void Flicks(Pose p, float c, float side, float w)
     {
         float lift = Act_(c, 0, .55f, .20f, .12f) * w, snap = Act_(c, .75f, .09f, .60f, .75f) * w, sink = Act_(c, 0, .60f, .85f, .80f) * w;
         ref var hand = ref Right ? ref p.rear : ref p.lead; ref var elbow = ref Right ? ref p.rearElbow : ref p.leadElbow;
-        hand = To(hand, .30f, .34f, .30f * side, lift); elbow = To(elbow, -.3f, -.5f, .9f * side, lift); p.staff = Aim_(p.staff, -.20f, .90f, .36f * side, lift);
-        hand = To(hand, .40f, -.52f, .66f * side, snap); p.staff = Aim_(p.staff, .40f, -.55f, .74f * side, snap);
+        hand = To(hand, .56f, -.14f, .34f * side, lift); elbow = To(elbow, -.3f, -.8f, .6f * side, lift); p.staff = Aim_(p.staff, .16f, .95f, .24f * side, lift);
+        hand = To(hand, .36f, -.56f, .62f * side, snap); p.staff = Aim_(p.staff, .62f, -.40f, .68f * side, snap);
         if (lift + snap > 0) p.both = Mathf.Lerp(p.both, 0, Mathf.Clamp01(lift + snap));
-        p.hip.y -= .11f * sink; p.chest += 8 * sink; p.pelvis += 5 * sink;
+        p.hip.y -= .11f * sink; p.chest += 1 * sink;          // she sinks with a straight back: half turned to us, a bow reads as a lean to the side
     }
 
     /// <summary>Isveig: deep, slow breaths that lift both axes; every round she heaves the rear one onto her shoulder, stands tall, and lets it drop.</summary>
@@ -69,7 +69,7 @@ public partial class Hero
         p.hip.y -= .10f * drop; p.chest += 12 * drop;
     }
 
-    /// <summary>Nashira: swings lazily from hip to hip; every round a long stretch with both arms over her head.</summary>
+    /// <summary>Solenne: swings lazily from hip to hip; every round a long stretch with both arms over her head.</summary>
     static void Stretches(Pose p, float c, float t, float w)
     {
         float up = Act_(c, 0, .9f, .8f, .8f) * w, swing = Mathf.Sin(t * 1.5f) * w * (1 - up);
@@ -107,12 +107,12 @@ public partial class Hero
         hand = To(hand, .30f, .16f, -.06f * side, smell); elbow = To(elbow, 0, -1, -.6f * side, smell); p.chest += -3 * smell; p.hip.y += .020f * smell; p.leadHeel += 8 * smell; p.rearHeel += 8 * smell;
     }
 
-    /// <summary>Her stride: Lin short and quick on wide feet, Lielle long leaps on one line, Severine small smooth steps, Isveig slow wide stamps, Nashira slow floating steps, the sister with the blades quick, the one with the bow long and flat.</summary>
+    /// <summary>Her stride: Lin short and quick on wide feet, Lielle long leaps on one line, Amarante small smooth steps, Isveig slow wide stamps, Solenne slow floating steps, the sister with the blades quick, the one with the bow long and flat.</summary>
     protected override (float every, float lift, float wide) Strides => Fences ? (1.18f, 1.15f, .2f) : Slices ? (.80f, .45f, 1f) : Hews ? (1.14f, 1.2f, 2.6f) : Conjures ? (1.28f, .60f, .5f)
         : Armed ? Angelic ? (1, 1, 1) : Cutter ? (.82f, .75f, 1) : (1.08f, .70f, 1.4f) : job == Job.Warrior ? (.84f, 1.05f, 2f) : (1, 1, 1);
 
     /// <summary>Tansy walks under a long dress that hides her knees: longer steps, a clear rise and fall and the boots lifted higher, so that the fight camera reads a walk and no glide (owner, 31 December 2026).</summary>
-    protected override (float stride, float bob, float lift) Gown => job == Job.Healer ? (1.16f, 2.4f, 1.6f) : (1, 1, 1);
+    protected override (float stride, float bob, float lift) Gown => job is Job.Healer or Job.Priest ? (1.16f, 2.4f, 1.6f) : (1, 1, 1);
 
     /// <summary>Her run, over the common one and whatever her arms carry: posture, height, arms and how the weapon goes along, so that one can tell from the fight camera who it is. Walking, half of it.</summary>
     protected override Pose RunStyle(Pose run)
@@ -127,12 +127,10 @@ public partial class Hero
             free = To(free, -.66f, .30f + 1.5f * bob, -.52f * side, .95f * much); other = To(other, -.5f, -.8f, -.5f * side, .95f * much);
             hand = To(hand, -.36f, -.62f + bob, .50f * side, .9f * much); elbow = To(elbow, -.5f, -.3f, .9f * side, .9f * much); p.staff = Aim_(p.staff, -.82f, -.32f, .48f * side, .9f * much);
         }
-        else if (Slices)          // low hips, a straight back, level as on rails; the katana stands beside her head in both hands
+        else if (Slices)          // low hips, a straight back, level as on rails, the left shoulder ahead; both hands at her right hip, the long sword trails behind her (AmaranteMoves.Carried)
         {
-            Leans(1, -2, -.055f - bob);
-            p.twist = Mathf.Lerp(p.twist, 18 * side, .85f * much); p.turn *= 1 - .8f * much;
-            hand = To(hand, .22f, -.06f, .46f * side, much); elbow = To(elbow, -.2f, -.8f, .9f * side, much); p.staff = Aim_(p.staff, -.40f, .88f, .30f * side, much);
-            free = To(free, .42f, -.20f, .34f * side, much); other = To(other, -.2f, -1, -.5f * side, much);
+            Leans(3, 2, -.055f - bob);
+            p.twist = Mathf.Lerp(p.twist, 26 * side, .85f * much); p.turn *= 1 - .8f * much;
         }
         else if (Hews)          // bent into it, rolling and stamping; the axes held out wide on both sides
         {

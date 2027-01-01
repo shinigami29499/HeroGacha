@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>The two empty hands of Nashira, who fights with nothing but a raised finger. A pose says where the fingers of a hand point (Pose.leadFingers, rearFingers), where its palm looks and whether only the first finger is stretched; a hand of which it says nothing goes on in the line of its forearm. Pose.open closes them all: 0 a fist, 1 a soft open hand.
+/// <summary>The two empty hands of Solenne, who fights with nothing but a raised finger. A pose says where the fingers of a hand point (Pose.leadFingers, rearFingers), where its palm looks and whether only the first finger is stretched; a hand of which it says nothing goes on in the line of its forearm. Pose.open closes them all: 0 a fist, 1 a soft open hand.
 /// Poser calls Lay after every pose, Fighter calls Keep when the whole body is done: only then is it known how she holds her head, and a hand can come to her brow or her mouth.</summary>
 public class NightHands
 {
@@ -8,8 +8,8 @@ public class NightHands
     const float Bends = 58, Turns = 88, Shares = .55f;          // degrees the wrist bends at most; degrees a forearm turns either way; how much of a turn of the hand about the forearm the forearm makes too, so that the wrist is not wrung
     readonly Side[] sides = new Side[2]; readonly Transform root, head; readonly Quaternion headRest; int laid = -9; float brow, yawn; bool east = true;
 
-    /// <summary>Whether this is her body: nobody else wears a lily with ribbons in the hair.</summary>
-    public static bool Fits(Component body) { foreach (var t in body.GetComponentsInChildren<Transform>(true)) if (t.name == "Ribbon_lily_0_0") return true; return false; }
+    /// <summary>Whether this is her body: nobody else has a strand that hangs from the knot of a crown braid.</summary>
+    public static bool Fits(Component body) { foreach (var t in body.GetComponentsInChildren<Transform>(true)) if (t.name == "Hair_knot0_0") return true; return false; }
 
     /// <summary>To be made while the body still stands in its rest pose.</summary>
     public NightHands(Animator body)

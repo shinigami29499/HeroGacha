@@ -55,7 +55,7 @@ public static class Trial
         new() { start = 9.75f, life = Shorter },
         new() { start = 7, life = Shorter, eater = true, named = 8 },
         new() { start = 12, life = Shorter, guard = true },
-        // World 2, The Silver Kingdom (Design/story/WORLDS.md). Stand-ins: the great one of chapter 18 and Nashira (chapter 20) are the giant of the Gloam.
+        // World 2, The Silver Kingdom (Design/story/WORLDS.md). Stand-ins: the great one of chapter 18 and Solenne (chapter 20) are the giant of the Gloam.
         new() { start = 13, life = Shorter },
         new() { start = 11.5f, life = Shorter, guard = true },
         new() { start = 11.25f, life = Shorter, guard = true },

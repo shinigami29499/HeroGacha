@@ -37,7 +37,7 @@ public static class RunCheck
         if (s.blocks) { held = s.low[3] > -8 && s.low[4] > -7; for (int i = 0; i < Parts.Length; i++) held &= s.high[i] < Behind[i] && (i > 2 || s.low[i] > 1.5f); }
         else
         {
-            // Each hero has her own posture (Character.cs, RunStyle): Isveig and Eva lean far into the run, Nashira leans back a little.
+            // Each hero has her own posture (Character.cs, RunStyle): Isveig and Eva lean far into the run, Solenne leans back a little.
             held = s.low[3] > (s.walks ? -11 : -8) && s.high[3] < 13; for (int i = 0; i < 3; i++) held &= s.low[i] > -8 && s.high[i] < (s.boxer ? 20 : 28);          // Lin runs bent forward, but her head stays level like everybody's (owner, 28 December 2026); the neck joins the two
                      // the neck goes with the head, which looks ahead and not at the floor. A walker holds the chest nearly upright, so her neck bends a little further back to keep the head level.
             rest = s.low[4] > -7 && s.high[4] < 9;

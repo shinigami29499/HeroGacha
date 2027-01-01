@@ -1,5 +1,19 @@
 # Story team
 
+## Now (1 January 2027): three kingdoms, Anselm, Celestia back (`claude/story-153-97d253`)
+
+- **Done:** hero and world text only, no chapters. Solenne is of the red kingdom, **Garance**, with a new world page; the new knight is **Anselm**, The White Rampart; Reinhart keeps Garance's gate; Celestia has her hero page, lines and title again; Tansy is a common healer from a hidden village, which by the owner's later words has excellent swordsmen (Tansy's and Suyin's home). The double `Reinhart` blocks in `story.txt` and `voices.txt` are one. Holds all of `claude/happy-shannon-cfe49e`. `check_story.py`: bad 0. Not seen in Unity.
+- **Then, owner: "Give it back":** Celestia has her old part in all 102 chapters and their scenes again, and "The first dawn" is back. Tansy is in no chapter. The design notes that say Celestia are right once more.
+- **Waits for Celestia in code:** `chapters.txt`, `scenes.txt` (and `check_story.py`), with a `Celestia` entry in `HudScene.cs` `Cast` and in the line beside it that places Tansy on the left.
+- **Merge together with Solenne's code** (no hero `Nashira` left), as before. The code keys for the others are `Anselm`, `Celestia`, `Reinhart`, `Tansy`.
+- **Left to others:** `role.Anselm` and `role.Celestia` (UI writer), Celestia and Anselm in code with their portraits (Model and Fight leads).
+
+## Now (1 January 2027): Solenne in, Nashira out (`claude/happy-shannon-cfe49e`)
+
+- **Done:** story text only, as in `Design/story/OWNER.md`, last part. `check_story.py`: bad 0. Not seen in Unity.
+- **Merge together with Model lead 151's branch:** the hero page, title, spoken line and voices are keyed `Solenne`, so the code must have that hero and no `Nashira`.
+- **Left to others:** `role.Nashira` in `screens.txt` and the `Nashira` playground and patch lines (UI writer); code, model, card, `Trial.cs` comment (Model lead). Story work is otherwise on hold.
+
 ## Now (31 December 2026): Tansy, Reinhart and Suyin (`claude/story-tansy`, on `main`)
 
 - **Done:** Tansy holds Celestia's part in chapters, scenes, hero page, voices, world pages and titles, with a story of her own (not holy). Reinhart and Suyin have Past, Path, Heart, title, spoken line and voices. `check_story.py`: bad 0. Not seen in Unity.

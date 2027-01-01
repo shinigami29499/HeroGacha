@@ -36,6 +36,7 @@ public partial class Sway : MonoBehaviour
     Cloth cloak;                                      // the same for the cloak of Cloth.cs; all other rules for her hair are the common ones
 
     bool silk;                                         // Lielle: long loose hair of many strands, which must move as one head of hair
+    bool loosened; float rises;                        // Solenne, and only she: her hair falls calmly while she gets up; rises: 1 while she lies, back to 0 within the second after it
     bool cropped;                                     // short hair (Reinhart)
     bool fine;                                        // her hair has nearly twice the pieces for the same length (Lin with 390 bones)
     const float Finer = 1.75f;
@@ -51,7 +52,7 @@ public partial class Sway : MonoBehaviour
         var body = GetComponent<Animator>(); fighter = GetComponent<Fighter>();
         hips = body.GetBoneTransform(HumanBodyBones.Hips); head = body.GetBoneTransform(HumanBodyBones.Head);
         chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
-        foreach (var t in GetComponentsInChildren<Transform>()) { if (t.name == "Hair_tail_12") fine = true; if (t.name == "Rapier") silk = true; if (t.name == "Greatsword") cropped = true; }
+        foreach (var t in GetComponentsInChildren<Transform>()) { if (t.name == "Hair_tail_12") fine = true; if (t.name is "Rapier" or "Charm_left_0") silk = true; if (t.name == "Hair_knot0_0") loosened = true; if (t.name == "Greatsword") cropped = true; }
         Collect(hips);
         Gather();
         var cloth = GetComponent<Cloth>(); foreach (var t in GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Cloth_Cape_")) { robe = cloth; break; } else if (t.name.StartsWith("Cloth_Cloak_")) { cloak = cloth; break; }
@@ -125,6 +126,7 @@ public partial class Sway : MonoBehaviour
         }
         // Reinhart's short hair stands by itself: on the springs of a loose lock single tufts stood up like horns in his blows.
         if (cropped) { s.bend = .05f; for (int i = 0; i < n; i++) s.hold[i] = 26; }
+        if (loosened && first.name.StartsWith("Hair_lock_long")) { s.bend = .05f; for (int i = 0; i < n; i++) s.hold[i] = 26; }          // Solenne: the breath of wind swung her broad side locks 3 cm forward, past her face
         // Lin's braid: one long thick rope. Loose hair ends in several strands of seven pieces at most.
         s.rope = (first.name == "Hair_tail_0" || first.name.StartsWith("Hair_braid")) && n >= 8;          // Lin's one braid, or the healer's two
         // Down her back it whipped about by itself, even over her head (owner, 30 December 2026): it is damped and held enough to hang while she stands. So damped it stood stiff while she moved (owner, 31 December 2026: "braid not moving with move"),
@@ -173,13 +175,14 @@ public partial class Sway : MonoBehaviour
         var job = new Mane
         {
             pieces = pieces, locks = locks, now = now, last = last, local = local, seen = seen, noting = Proving ? 1 : 0, carry = carry, along = along, rush = rush, steps = steps, h = dt / steps, time = Own < 0 ? Time.time : Time.unscaledTime,
-            low = low, spine = spine, crown = crown, skull = crown + above * .09f, middle = crown + above * .15f, ahead = ahead, front = front, cape = cape, panes = panes, robed = robe ? 1 : 0, still = 1 - lies, flat = robe ? 0 : lies,          // middle: Skull
+            low = low, spine = spine, crown = crown, skull = crown + above * .09f, middle = crown + above * .15f, ahead = ahead, front = front, cape = cape, panes = panes, robed = loosened && rises <= 0 && !(fighter && fighter.RobeTumbling) ? 2 : robe ? 1 : 0, still = 1 - lies, flat = robe ? 0 : lies,          // middle: Skull
         };
+        rises = loosened && fighter && fighter.Lying ? 1 : Mathf.MoveTowards(rises, 0, dt);
         for (int k = 0, end; k < strands.Count; k = end)          // one rank at a time: a strand hangs where the one above it has just been turned to
         {
             for (end = k; end < strands.Count && strands[end].depth == strands[k].depth; end++)
             {
-                var s = strands[end]; var l = locks[end]; if (s.rope) { float speed = s.seen ? (s.bone[0].position - s.top).magnitude / dt : 0; s.stir = Mathf.Max(Mathf.MoveTowards(s.stir, 0, dt * 1.2f), Mathf.InverseLerp(.25f, 1.4f, speed)); l.drag = Mathf.Lerp(s.drag, 18, s.stir); l.stir = s.stir; } l.top = s.bone[0].position; l.rope = s.rope ? 1 : 0; l.fore = s.fore ? 1 : 0; l.gone = s.seen ? l.top - (float3)s.top : float3.zero; s.top = s.bone[0].position; s.seen = true; l.holder = s.bone[0].parent.rotation; locks[end] = l;
+                var s = strands[end]; var l = locks[end]; if (s.rope) { float speed = s.seen ? (s.bone[0].position - s.top).magnitude / dt : 0; s.stir = Mathf.Max(Mathf.MoveTowards(s.stir, 0, dt * 1.2f), Mathf.InverseLerp(.25f, 1.4f, speed)); l.drag = Mathf.Lerp(s.drag, 18, s.stir); l.stir = s.stir; } if (loosened && s.tail && !s.rope) { l.calm = rises > 0 ? 1 : 0; l.drag = Mathf.Lerp(s.drag, 6, rises * 3); l.bend = Mathf.Lerp(s.bend, .3f, rises * 3); } l.top = s.bone[0].position; l.rope = s.rope ? 1 : 0; l.fore = s.fore ? 1 : 0; l.gone = s.seen ? l.top - (float3)s.top : float3.zero; s.top = s.bone[0].position; s.seen = true; l.holder = s.bone[0].parent.rotation; locks[end] = l;
                 for (int i = 0; i < s.bone.Length; i++) { now[s.first + i] = s.now[i]; last[s.first + i] = s.last[i]; }
             }
             job.from = k; job.to = end; job.Run();
@@ -198,13 +201,13 @@ public partial class Sway : MonoBehaviour
     struct Mane : IJob
     {
         [ReadOnly] public NativeArray<Piece> pieces; [ReadOnly] public NativeArray<Lock> locks; public NativeArray<float3> now, last; public NativeArray<quaternion> local; public NativeArray<float> seen;
-        public int noting, panes, robed; public float still, flat; [ReadOnly] public NativeArray<float3> cape;          // robed: she wears a cape, so many points of it; still: 0 when she lies; flat: 1 when she lies without a cape
+        public int noting, panes, robed; public float still, flat; [ReadOnly] public NativeArray<float3> cape;          // robed: she wears a wide robe, 2: Solenne, whose curls came through her skirt when they swung back to her after a blow; panes: so many points of her cape; still: 0 when she lies; flat: 1 when she lies without a cape
         public float4x4 carry; public float along, rush, h, time; public int steps, from, to;
         public float3 low, spine, crown, skull, middle, ahead, front;
 
         public void Execute()
         {
-            float long_ = math.lengthsq(spine), offBack = 1 - math.exp(-30 * h), offFace = (1 - math.exp(-60 * h)) * still, offCape = 1 - math.exp(-40 * h);
+            float long_ = math.lengthsq(spine), offBack = 1 - math.exp((robed == 2 ? -120 : -30) * h), offFace = (1 - math.exp(-60 * h)) * still, offCape = 1 - math.exp(-40 * h);
             for (int l = from; l < to; l++)
             {
                 var s = locks[l]; bool tail = s.tail != 0; int end = s.first + s.count;

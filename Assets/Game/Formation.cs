@@ -36,7 +36,7 @@ public static partial class Formation
         var kits = all.ConvertAll(b => Whose(b.job, b.half)); var at = new int[all.Count];
         var near = Enumerable.Range(0, at.Length).Where(i => !kits[i].Far).OrderByDescending(i => Holds(kits[i])).ToList(); var far = Enumerable.Range(0, at.Length).Where(i => kits[i].Far).OrderByDescending(i => kits[i].reach).ToList();
         int forward = Mathf.Max(0, far.Count - Most), front = Mathf.Clamp(Mathf.Max(near.Count(i => Holds(kits[i]) > 0), near.Count - (Most - forward)), Mathf.Min(1, near.Count), Most);          // so many from afar find no room at the back; so many stand in front
-        for (int i = 0; i < near.Count; i++) at[near[i]] = i < front ? 1 : 2; for (int i = 0; i < far.Count; i++) at[far[i]] = i < Most ? 3 : 2;
+        for (int i = 0; i < near.Count; i++) at[near[i]] = i < front ? 1 : i < front + Most ? 2 : 3; for (int i = 0; i < far.Count; i++) at[far[i]] = i < Most ? 3 : 2;
         var count = new int[Columns + 1]; var next = new int[Columns + 1]; foreach (int c in at) count[c]++;
         var bodies = new List<Body>(); for (int i = 0; i < at.Length; i++) bodies.Add(new Body(all[i].place, all[i].job, all[i].half, at[i], next[at[i]]++, count[at[i]])); return bodies;
     }

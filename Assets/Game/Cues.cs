@@ -125,13 +125,13 @@ public static class Cues
         return hero.job switch
         {
             Job.Warrior => s.pose is "linkick" or "linlow" or "linside" or "linknee" ? Cue.LinKick : Cue.LinPunch,
-            Job.Healer => Cue.CelestiaHit,
+            Job.Healer or Job.Priest => Cue.CelestiaHit,
             Job.Assassin => s.great ? Cue.LielleFall : s.single ? Cue.LiellePierce : Cue.LielleBlade,
             Job.Knight => s.name == "sever" ? null : s.basic && s.far == Hero.DrawnFar ? Cue.SevCut : Cue.SevBlade,
             Job.Frost => s.name is "ice shards" or "frost ring" ? null : Cue.IsvAxe,
             Job.Guard => Cue.RnhBlade,
             Job.Wanderer => Cue.SuyBlade,
-            _ => null          // Nashira's stars sound by themselves (Moves)
+            _ => null          // Solenne's stars sound by themselves (Moves)
         };
     }
     /// <summary>What a landed blow of Evamor sounds like. None: its move sounds by itself when it lands (Moves), also when it meets nobody.</summary>
@@ -146,7 +146,7 @@ public static class Cues
     public static bool Moves(Job? hero, string move, float lands, Action<Cue, float> play)
     {
         void At(Cue cue, float when = 0) => play(cue, Mathf.Max(0, when));
-        if (hero == Job.Knight)          // Severine (HeroBlade.cs)
+        if (hero == Job.Knight)          // Amarante (HeroBlade.cs)
         {
             switch (move) { case "parry": At(Cue.SevParry); break; case "stance": At(Cue.SevStance); break; case "sheathe": At(Cue.SevSheathe); break; case "sever": At(Cue.SevSever); break; default: return false; }
             return true;
@@ -156,7 +156,7 @@ public static class Cues
             switch (move) { case "shards": At(Cue.IsvShards, lands); break; case "haul": At(Cue.IsvHaul); break; case "hauled": At(Cue.IsvHauled); break; case "ring": At(Cue.IsvRing); break; case "turn": At(Cue.IsvTurn); break; case "crash": At(Cue.IsvCrash, lands); break; default: return false; }
             return true;
         }
-        if (hero == Job.Mage)          // Nashira (HeroNight.cs)
+        if (hero == Job.Mage)          // Solenne (HeroNight.cs)
         {
             switch (move) { case "point" or "sweep": At(Cue.NashCall); break; case "star": At(Cue.NashStar); break; case "dark": At(Cue.NashDark); break; case "draws": At(Cue.NashDraws); break; case "bursts": At(Cue.NashBurst); break; case "burst": At(Cue.NashStarburst); break; case "dawn": At(Cue.NashDawn); break; default: return false; }
             return true;
@@ -187,8 +187,8 @@ public static class Cues
     }
     /// <summary>What a change of form sounds like. The angel's own begins with a leap, which has its sound.</summary>
     public static Cue? Forms(Form old, Form now) => now == Form.Wolf ? Cue.WolfForm : now == Form.Sister && old > Form.Sister ? old == Form.Wolf ? Cue.WolfSmoke : Cue.AngelSwap : null;
-    /// <summary>What a hero's ultimate begins with. Severine's and Isveig's begin with a move of their own (Moves).</summary>
-    public static Cue? Ultimate(Job job) => job switch { Job.Warrior => Cue.LinLeap, Job.Healer => Cue.CelestiaCall, Job.Assassin => Cue.LielleGone, Job.Mage => Cue.NashNight, _ => null };
+    /// <summary>What a hero's ultimate begins with. Amarante's and Isveig's begin with a move of their own (Moves).</summary>
+    public static Cue? Ultimate(Job job) => job switch { Job.Warrior => Cue.LinLeap, Job.Healer or Job.Priest => Cue.CelestiaCall, Job.Assassin => Cue.LielleGone, Job.Mage => Cue.NashNight, _ => null };
 
     /// <summary>The loudest point that may leave the game, 0..1: 1 dB below the top.</summary>
     public const float Limit = .89f;

@@ -20,7 +20,7 @@ public sealed class Wake
     static readonly Wake[] All =
     {
         // Tansy: the copies stand still in green vapour and get thin from the feet upwards; a few leaves sink from them.
-        new() { name = "light", whose = h => h.job == Job.Healer, old = C(.28f, .50f, .20f, .72f), young = C(.66f, .82f, .46f, .88f), line = C(.07f, .22f, .08f, .85f), heart = C(.86f, .95f, .70f), ends = Ends.Fade, life = .62f, begins = .15f, order = .55f, rise = .05f, swell = .012f,
+        new() { name = "light", whose = h => h.job is Job.Healer or Job.Priest, old = C(.28f, .50f, .20f, .72f), young = C(.66f, .82f, .46f, .88f), line = C(.07f, .22f, .08f, .85f), heart = C(.86f, .95f, .70f), ends = Ends.Fade, life = .62f, begins = .15f, order = .55f, rise = .05f, swell = .012f,
             bit = Bit.Petal, bits = 2, size = .085f, stays = .75f, wild = .28f, way = new(0, .25f, 0), weight = .8f, flutter = .07f, dark = C(.20f, .42f, .10f), light = C(.62f, .80f, .28f) },
         // Lielle: the copies waver like a picture in water, sink and break into round drops from the head down.
         new() { name = "water", whose = h => h.job == Job.Assassin, old = C(.36f, .50f, .66f, .74f), young = C(.70f, .80f, .88f, .88f), line = C(.13f, .20f, .32f, .9f), heart = C(.94f, .97f, 1), ends = Ends.Drops, life = .52f, begins = .18f, grain = 6.5f, order = -.7f, sway = .05f, waves = 7, rise = -.22f,
@@ -28,10 +28,10 @@ public sealed class Wake
         // Isveig: pale blue copies of ice that get thin evenly; small drops of frost fall from them.
         new() { name = "frost", whose = h => h.job == Job.Frost, old = C(.24f, .48f, .80f, .74f), young = C(.70f, .90f, 1, .90f), line = C(.08f, .18f, .40f, .85f), heart = C(.92f, .98f, 1), ends = Ends.Fade,
             bit = Bit.Drop, bits = 3, size = .04f, stays = .45f, wild = .40f, way = new(0, .2f, 0), weight = 3, dark = C(.40f, .66f, .95f), light = C(.90f, .97f, 1) },
-        // Severine: copies of ink that sink a little and get thin evenly; a few steel sparks.
+        // Amarante: copies of ink that sink a little and get thin evenly; a few steel sparks.
         new() { name = "ink", whose = h => h.job == Job.Knight && h.half == Hero.Half.None, old = C(.05f, .04f, .08f, .72f), young = C(.20f, .20f, .30f, .86f), line = C(.02f, .01f, .04f, .9f), heart = C(.80f, .84f, .94f), ends = Ends.Fade, swell = -.04f,
             bit = Bit.Spark, bits = 2, size = .03f, stays = .4f, wild = .45f, way = new(0, .5f, 0), weight = .5f, dark = C(.45f, .48f, .60f), light = C(.92f, .94f, 1) },
-        // Nashira: violet copies of the night that rise and get thin, with small lights.
+        // Solenne: violet copies of the night that rise and get thin, with small lights.
         new() { name = "night", whose = h => h.job == Job.Mage, old = C(.14f, .06f, .36f, .74f), young = C(.55f, .34f, .95f, .90f), line = C(.06f, .02f, .16f, .85f), heart = C(.90f, .82f, 1), ends = Ends.Fade, rise = .10f,
             bit = Bit.Spark, bits = 4, size = .028f, stays = .7f, wild = .30f, way = new(0, .45f, 0), weight = -.3f, flutter = .04f, dark = C(.50f, .28f, .95f), light = C(.92f, .84f, 1) },
         // Lin, and whoever has no entry: round holes with glowing edges eat the copies from the head down (from the feet up the hood was left last, as an arch that looked like an arrowhead), sparks rise.

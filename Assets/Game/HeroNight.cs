@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-/// <summary>Nashira, the first mage (Teams/confirmed/mage.md, Design/MAGE.md). She stands far behind and points, and stars fall on groups. Whoever they hit carries night stars: defense stacks down, so the whole team hits harder. Dark Star draws a group together, Nightfall bursts all night stars. While nobody comes near her she hits harder herself.
+/// <summary>Solenne, the first mage (Teams/confirmed/mage.md, Design/MAGE.md). She stands far behind and points, and stars fall on groups. Whoever they hit carries night stars: defense stacks down, so the whole team hits harder. Dark Star draws a group together, Nightfall bursts all night stars. While nobody comes near her she hits harder herself.
 /// She has no poses of her own yet (Motion) and her stars are not drawn yet (VFX): every moment that needs a pose or an effect is one named call of Acts.</summary>
 public partial class Hero
 {
     public const int BlindStacks = 2; public const float BlindTime = 3;          // a star on whoever carries all night stars already: attack stacks down, seconds
     public const int NightHit = 1; public const float StarWide_ = Sizes.Small, SweepApart = 2.2f, SweepPart = .55f; const float StarFalls = .45f, StarLeads = .30f;          // stacks of a falling star; metres one star reaches; metres between the three of attack 2; damage of each of these, against attack 1; seconds of the fall; so many seconds ahead of a walking enemy she aims
+    public const int DarkBurn = BurnStep;          // burn stacks (one level) the burst of Sun Well leaves on each enemy
     public const float DarkFar = 8, DarkDraws = Sizes.Medium, DarkTime = 1.5f, DarkWide = Sizes.Small, DarkRest = 10; public const int DarkStars = 1, DarkWorth = 3;          // Dark Star: metres; metres around it from which it draws; seconds; metres of the burst; night stars; so many enemies are worth it
     const float DarkSpeed = 2.5f, DarkPoints = .35f, DarkAfter = .25f, DomeGap = 2.4f;          // metres a second; seconds she points, and stands afterwards; so far from an open dome it stays
     public const float NightFar = 8, NightWide = Sizes.Large; public const int NightAdds = 1; const float NightBegins = .60f, NightEach = .12f, NightEnds = .45f; const int NightMost = 12;          // Nightfall: metres; metres around the place; night stars for everybody in it; seconds; enemies that burst one after the other, the rest go with the last
@@ -18,7 +19,7 @@ public partial class Hero
         Dark_ = new() { name = "dark star", damage = 18, freeze = .08f, push = 0, weight = 1 },
         Nightfall_ = new() { name = "nightfall", great = true, damage = 20, freeze = .05f, push = 0, weight = 1 };          // for each night star
 
-    /// <summary>Nashira wears her own body (Assets/Nashira, Setup.Night). Off: she borrows Lin's. Whether players get her is another switch: Amounts.Nashira.</summary>
+    /// <summary>Solenne wears her own body (Assets/Solenne, Setup.Night). Off: she borrows Lin's. Whether players get her is another switch: Amounts.Solenne.</summary>
     public static bool NightBody = true;
     /// <summary>The mage.</summary>
     bool Starry => job == Job.Mage;
@@ -71,7 +72,7 @@ public partial class Hero
     IEnumerator Darkens_(Vector3 at)
     {
         Acts("draws", DarkTime, at); Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.None, at, DarkDraws, DarkTime)); Well_(at, DarkDraws, DarkSpeed, DarkTime); yield return new WaitForSeconds(DarkTime);
-        Acts("bursts", 0, at); FollowCam.Kick(.12f); foreach (var f in All.ToArray()) if (f is Foe { Alive: true } && Flat(f.transform.position - at).magnitude < DarkWide) { Darkened++; f.Hurt(this, Strong(Dark_), f.Drawn + Vector3.up * .6f); f.Star_(DarkStars); }
+        Acts("bursts", 0, at); FollowCam.Kick(.12f); foreach (var f in All.ToArray()) if (f is Foe { Alive: true } && Flat(f.transform.position - at).magnitude < DarkWide) { Darkened++; f.Hurt(this, Strong(Dark_), f.Drawn + Vector3.up * .6f); f.Star_(DarkStars); f.Sear(this, DarkBurn); }
     }
 
     // ---------------------------------------------------------------- the ultimate

@@ -889,6 +889,8 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>What a blow, burn or bleed really takes from the health. Somebody may hold it off.</summary>
     protected virtual float Bear(float loss) => loss;
+    /// <summary>Takes a loss that was meant for somebody else (Anselm): his own defenses still count, nobody blocks or evades it, and the last of it may bring him down.</summary>
+    internal void Bears_(Fighter by, float loss) => Wither(by, loss, Texts.Kind.Hurt);
 
     protected virtual void OnHurt() { }
     /// <summary>An ultimate has hit this one.</summary>

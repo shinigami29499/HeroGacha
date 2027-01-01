@@ -53,6 +53,7 @@
 <Compile Include="$(Src)/HeroAreas.cs"/>
 <Compile Include="$(Src)/HeroBlade.cs"/>
 <Compile Include="$(Src)/HeroOath.cs"/>
+<Compile Include="$(Src)/HeroCaptain.cs"/>
 <Compile Include="$(Src)/HeroGourd.cs"/>
 <Compile Include="$(Src)/HeroCounter.cs"/>
 <Compile Include="$(Src)/HeroDodge.cs"/>
@@ -61,7 +62,7 @@
 <Compile Include="$(Src)/HeroFrost.cs"/>
 <Compile Include="$(Src)/HeroLielle.cs"/>
 <Compile Include="$(Src)/HeroNight.cs"/>
-<Compile Include="$(Src)/NashiraMoves.cs"/>
+<Compile Include="$(Src)/SolenneMoves.cs"/>
 <Compile Include="$(Src)/NightFighter.cs"/>
 <Compile Include="$(Src)/NightHands.cs"/>
 <Compile Include="$(Src)/HeroRush.cs"/>
@@ -98,7 +99,7 @@
 <Compile Include="$(Src)/Reactions.cs"/>
 <Compile Include="$(Src)/RunCheck.cs"/>
 <Compile Include="$(Src)/Runner.cs"/>
-<Compile Include="$(Src)/SeverineMoves.cs"/><Compile Include="$(Src)/ReinhartMoves.cs"/>
+<Compile Include="$(Src)/AmaranteMoves.cs"/><Compile Include="$(Src)/ReinhartMoves.cs"/>
 <Compile Include="$(Src)/Sizes.cs"/>
 <Compile Include="$(Src)/Soldiers.cs"/>
 <Compile Include="$(Src)/SoldiersAfar.cs"/>
@@ -158,7 +159,7 @@
 <Compile Include="Hair.cs"/>
 <Compile Include="Held.cs"/>
 <Compile Include="Katana.cs"/>
-<Compile Include="Nashira.cs"/>
+<Compile Include="Solenne.cs"/>
 <Compile Include="Leapm.cs"/>
 <Compile Include="Legs.cs"/>
 <Compile Include="Lielle.cs"/>
@@ -170,7 +171,9 @@
 <Compile Include="Mud.cs"/>
 <Compile Include="Night.cs"/>
 <Compile Include="Oath.cs"/>
+<Compile Include="Captain.cs"/>
 <Compile Include="Gourd.cs"/>
+<Compile Include="Palms.cs"/>
 <Compile Include="Parry.cs"/>
 <Compile Include="Places.cs"/>
 <Compile Include="Play.cs"/>

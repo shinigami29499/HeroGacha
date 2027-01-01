@@ -29,7 +29,7 @@ public partial class Hero
     const float Changes = .22f; float angel, archer; int changedAt = -1;          // seconds from one way of standing to the other; how far she is on it
     /// <summary>How she guards herself with what she has in her hands.</summary>
     Pose Guards_ => Cutter ? EvamorMoves.EvaBlocks : Afar ? EvamorMoves.AngelShuns : Angelic ? EvamorMoves.AngelBlocks : EvamorMoves.MorBlocks;
-    /// <summary>The common shield of a knight is an arm in front; hers are blades of light or a shield of light, and Severine holds her katana before her.</summary>
+    /// <summary>The common shield of a knight is an arm in front; hers are blades of light or a shield of light, and Amarante holds her katana before her.</summary>
     protected override float Guarded => Armed || Slices ? 0 : base.Guarded;
     Pose Carries_(Pose run)
     {
@@ -40,7 +40,7 @@ public partial class Hero
     Pose Hopped_ => Cutter && Act == "parry" && hop < Throws ? Pose.Mix(Posed, EvamorMoves.Parries.hit, Mathf.SmoothStep(0, 1, hop / (Throws * .7f))) : Pose.Mix(Posed, Angelic && !Afar ? EvamorMoves.AngelDarts : Cutter ? EvamorMoves.EvaDarts : EvamorMoves.MorDarts, Mathf.SmoothStep(0, 1, hop / .08f)); const float Throws = .09f;
 
     /// <summary>Where her feet go back to between the blows: with the bow she stands narrower than the others, the angel too.</summary>
-    protected override Pose Feet => Conjures ? NashiraMoves.Stance : !Armed ? base.Feet : Cutter ? EvamorMoves.EvaStands : Between(EvamorMoves.MorStands, EvamorMoves.AngelStands, EvamorMoves.AngelWaits, false);
+    protected override Pose Feet => Conjures ? SolenneMoves.Stance : !Armed ? base.Feet : Cutter ? EvamorMoves.EvaStands : Between(EvamorMoves.MorStands, EvamorMoves.AngelStands, EvamorMoves.AngelWaits, false);
     Pose Won_ => Cutter ? EvamorMoves.EvaWon : Afar ? EvamorMoves.AngelWaits : Angelic ? EvamorMoves.AngelWon : EvamorMoves.MorWon;
 
     protected override bool Skirted => Armed;

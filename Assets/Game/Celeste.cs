@@ -5,13 +5,17 @@ using UnityEngine;
 public class Celeste
 {
     /// <summary>Third Remedy of Tansy (owner, 1 January 2027: "focus on life per sec regeneration and damage reduction buff"): with every third attack one ally wins back this part of their full health each second, for so many seconds. Another one on the same ally only starts the time anew. The numbers are ours.</summary>
-    public const float Remedy = .03f, RemedyTime = 4;
+    public const float Rejuv = 5, RejuvTime = 6; public const int RejuvMost = 5;
+    /// <summary>Rejuvenation (owner, 1 January 2027: "Rejuvenation is stackable buff which give 5 heal per sec on every stack. Have their own cd per stack"): each stack heals Rejuv health a second and runs out after RejuvTime seconds on its own, so new stacks never renew old ones; at most RejuvMost on one hero (a new one then replaces the oldest). Herb Screen leaves ScreenRejuv stacks on every hero, the ultimate BrewRejuv.</summary>
+    public const int ScreenRejuv = 1, BrewRejuv = 3; public const float BrewTime = 8;
     /// <summary>Herb Screen of Tansy, the damage reduction buff of the same order: all heroes get so many stacks of defense for so many seconds. It throws nobody back. When she uses it by herself is the rule of Sanctuary (Shelter), and so is the waiting time. The numbers are ours.</summary>
     public const int ScreenStacks = 3; public const float ScreenTime = 5;
 
     // Third Light and Sanctuary are the skills of a healer whose kit says Second.Sanctuary. Nobody has it now; they wait for Celestia, who comes back as a hero of her own (owner, 1 January 2027).
     /// <summary>Third Light: health for one ally with every third attack, part of the ally's full health.</summary>
-    public const float Third = .08f;
+    public const float Third = .08f; public const int ThirdAllies = 2, SanctuaryAllies = 2;
+    /// <summary>Return to Light, improved (owner, 1 January 2027: "Ulti buff or revive whole team"): everybody who stands gets this part of the full health at once, all fallen allies come back, and all of them get the barrier and the white light.</summary>
+    public const float TeamMend = .25f;
     /// <summary>The same attack covers whom it heals: a barrier of this part of their full health, seconds.</summary>
     public const float ThirdShell = .06f, ThirdShellTime = 4;
     /// <summary>Whatever of hers defends by itself knocks the enemies around away (owner, 27 December 2026): metres a second at the start, about 1.7 m on the floor.</summary>
@@ -64,16 +68,16 @@ public class Celeste
     public float Wait(int line, float now) => Mathf.Max(0, ready[line - 1] - now);
 
     /// <summary>Whom Third Light heals: the ally with the least health for its size; herself only if nobody else is hurt or left.</summary>
-    public static Hero Weakest(Hero self)
+    public static Hero Weakest(Hero self, Hero not = null, Hero plus = null)
     {
-        Hero best = null; float least = 1; foreach (var h in Hero.Team) if (h && h != self && h.Alive && h.Health / h.maxHealth < least) { least = h.Health / h.maxHealth; best = h; }
-        return best ? best : self;
+        Hero best = null; float least = 1; foreach (var h in Hero.Team) if (h && h != self && h != not && h != plus && h.Alive && h.Health / h.maxHealth < least) { least = h.Health / h.maxHealth; best = h; }
+        return best ? best : not || plus ? null : self;
     }
 
     /// <summary>Who shares Sanctuary with her: the ally in most danger. Lost health counts, and so does every enemy close by. hurt: only somebody below SanctuaryHurt whom an enemy threatens. Null if nobody else stands in reach.</summary>
-    public static Hero Endangered(Hero self, bool hurt = false)
+    public static Hero Endangered(Hero self, bool hurt = false, Hero not = null)
     {
-        Hero best = null; float most = -9; foreach (var h in Hero.Team) if (h && h != self && h.Alive && Way(self, h).sqrMagnitude < SanctuaryReach * SanctuaryReach && (!hurt || h.Health < h.maxHealth * SanctuaryHurt && !h.Guarding && !h.Sheltered && Threatened(h))) { float v = 1.6f * (1 - h.Health / h.maxHealth) + .35f * Near(h, SanctuaryNear) - (h.Guarding || h.Sheltered ? 1 : 0); if (v > most) { most = v; best = h; } }
+        Hero best = null; float most = -9; foreach (var h in Hero.Team) if (h && h != self && h != not && h.Alive && Way(self, h).sqrMagnitude < SanctuaryReach * SanctuaryReach && (!hurt || h.Health < h.maxHealth * SanctuaryHurt && !h.Guarding && !h.Sheltered && Threatened(h))) { float v = 1.6f * (1 - h.Health / h.maxHealth) + .35f * Near(h, SanctuaryNear) - (h.Guarding || h.Sheltered ? 1 : 0); if (v > most) { most = v; best = h; } }
         return best;
     }
 
@@ -88,7 +92,14 @@ public class Celeste
     }
 
     /// <summary>Is Return to Light worth its mana now? Somebody is down and lies still, or an ally is at half health or below.</summary>
-    public static bool Worth(Hero self) { var h = Called(self); return h && (!h.Alive && h.Down > .8f || h.Alive && h.Health <= h.maxHealth * MendFrom); }
+    public static bool Worth(Hero self)
+    {
+        int hurt = 0; bool low = false, down = false;
+        foreach (var x in Hero.Team) if (x && x != self) { if (x.Alive) { hurt += x.Health < x.maxHealth * .75f ? 1 : 0; low |= x.Health < x.maxHealth * .5f; } else down |= x.Down > .8f && x.Standing_ == x && !Holy.Returning(x); }
+        if (self.Kit.second == Kit.Second.Herbs) return low || hurt >= 2;          // Tansy has no revival: the draught is worth it when two are hurt or one is in danger
+        return down || hurt >= 2 || Worth_(self);
+    }
+    static bool Worth_(Hero self) { var h = Called(self); return h && (!h.Alive && h.Down > .8f || h.Alive && h.Health <= h.maxHealth * MendFrom); }
 
     /// <summary>Should she use Sanctuary by herself now, and why? unused: seconds it has been ready. ally: who shares it with her.</summary>
     public static Why Shelter(Hero self, float unused, out Hero ally)
@@ -137,12 +148,20 @@ public class Celeste
     static Vector3 Way(Fighter a, Fighter b) { var d = b.transform.position - a.transform.position; d.y = 0; return d; }
 
     /// <summary>Her skills as the player reads them, in the order of Kit.skills, then the passive of the healer. The marks in brackets and the numbers (@) are explained in Glossary; how to write stands in Design/WORDS.md.</summary>
+    public static readonly (string name, string tag, string text)[] PriestTexts =
+    {
+        ("Third Light", "Attack", "[on:In place of every third attack:] [heal:heal] the [n:@thirdallies] allies with the [weak:lowest health] for [n:@third%] of their health each, and cover each with a [barrier:barrier] of [n:@thirdshell%] of it for [n:@thirdshelltime s].\n[dim:She picks herself only when nobody else is hurt.]"),
+        ("Sanctuary", "Skill", "Holy petals rise around her and the [n:@shelterallies] allies in most danger for [n:@shelter s]: [n:+@shelterguard] [defup:defense stacks]. Blows push nobody back and throw nobody down.\n[on:When they rise:] enemies [area m=@shelterwide:around each] are [push:pushed back] and [stun:stunned] for [n:@shelterstun s].\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
+        ("Unbroken Vow", "Passive", "[on:At @vowfirst% and @vowsecond% health:] the hit stops there. [cleanse:cleanse] herself and become [safe:invulnerable] for [n:@vowsafe s].\n[push:Push back], [down:knock down] and [stun:stun] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[on:Then:] move to safety and [push:push back] [near m=@vowwide:nearby enemies] @vowpulses times.\n[dim:Each works once every @vowrest s.]"),
+        ("Return to Light", "Ultimate", "[on:Every fallen ally:] [revive:revive] with [n:@back%] health.\n[on:Every ally who stands:] [cleanse:cleanse] and [heal:heal] [n:@teammend%] of their health.\n[on:All heroes:] a [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s], and [heal:heal] [n:@lightmend% health/sec] for [n:@light s]."),
+        ("Gentle Flame", "Healer passive", "[heal:Heal] herself for [n:@mend% health/sec].\n[on:On hit:] [n:-@weakencut] [atkdown:attack stacks] on the enemy for [n:@weakentime s]."),
+    };
     public static readonly (string name, string tag, string text)[] Texts =
     {
-        ("Third Remedy", "Attack", "[on:In place of every third attack:] [heal:heal] [n:@remedy% health/sec] for [n:@remedytime s] to the ally with the [weak:lowest health].\n[dim:A second one on the same ally starts the time anew and does not add up.]\n[dim:She picks herself only when nobody else is hurt.]"),
-        ("Herb Screen", "Skill", "[on:All heroes:] [cleanse:cleanse] and [n:+@screenguard] [defup:defense stacks] for [n:@screentime s].\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
+        ("Third Remedy", "Attack", "[on:In place of every third attack:] [n:+1] [rejuv:Rejuvenation] stack on the ally with the [weak:lowest health].\n[dim:She picks herself only when nobody else is hurt.]"),
+        ("Herb Screen", "Skill", "[on:All heroes:] [cleanse:cleanse], [n:+@screenguard] [defup:defense stacks] for [n:@screentime s] and [n:+@screenrejuv] [rejuv:Rejuvenation] stack.\n[on:She uses it when:] an enemy reaches her, threatens an ally below [n:@shelterhurt%] health, or is near after [n:@shelteridle s] unused."),
         ("Last Draught", "Passive", "[on:At @vowfirst% and @vowsecond% health:] the hit stops there. [cleanse:cleanse] herself and become [safe:invulnerable] for [n:@vowsafe s].\n[push:Push back], [down:knock down] and [stun:stun] [near m=@vowwide:nearby enemies] for [n:@vowstun s].\n[on:Then:] move to safety and [push:push back] [near m=@vowwide:nearby enemies] @vowpulses times.\n[dim:Each works once every @vowrest s.]"),
-        ("Wake-Up Draught", "Ultimate", "[on:If an ally is down:] [revive:revive] one with [n:@back%] health.\n[on:Otherwise:] [cleanse:cleanse] the ally with the [weak:lowest health], [heal:heal] [n:@graceleast%], rising to [n:@gracemost%] the lower the health below [n:@gracefrom%].\n[on:After that:] a [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s], and [heal:heal] [n:@lightmend% health/sec] for [n:@light s]."),
+        ("Wake-Up Draught", "Ultimate", "[on:All heroes:] [cleanse:cleanse], [n:+@screenguard] [defup:defense stacks] for [n:@brewtime s], [n:+@brewrejuv] [rejuv:Rejuvenation] stacks and a [barrier:barrier] of [n:@lightbarrier%] health for [n:@lightveil s].\n[dim:It heals nobody outright and revives nobody.]"),
         ("Bitter Leaf", "Healer passive", "[heal:Heal] herself for [n:@mend% health/sec].\n[on:On hit:] [n:-@weakencut] [atkdown:attack stacks] on the enemy for [n:@weakentime s]."),
     };
 }
