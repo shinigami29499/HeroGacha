@@ -53,8 +53,8 @@ public partial class Hero
     {
         float lift = Act_(c, 0, .55f, .20f, .12f) * w, snap = Act_(c, .75f, .09f, .60f, .75f) * w, sink = Act_(c, 0, .60f, .85f, .80f) * w;
         ref var hand = ref Right ? ref p.rear : ref p.lead; ref var elbow = ref Right ? ref p.rearElbow : ref p.leadElbow;
-        hand = To(hand, .30f, .34f, .30f * side, lift); elbow = To(elbow, -.3f, -.5f, .9f * side, lift); p.staff = Aim_(p.staff, -.20f, .90f, .36f * side, lift);
-        hand = To(hand, .40f, -.52f, .66f * side, snap); p.staff = Aim_(p.staff, .40f, -.55f, .74f * side, snap);
+        hand = To(hand, .56f, -.14f, .34f * side, lift); elbow = To(elbow, -.3f, -.8f, .6f * side, lift); p.staff = Aim_(p.staff, .16f, .95f, .24f * side, lift);
+        hand = To(hand, .36f, -.56f, .62f * side, snap); p.staff = Aim_(p.staff, .62f, -.40f, .68f * side, snap);
         if (lift + snap > 0) p.both = Mathf.Lerp(p.both, 0, Mathf.Clamp01(lift + snap));
         p.hip.y -= .11f * sink; p.chest += 8 * sink; p.pelvis += 5 * sink;
     }

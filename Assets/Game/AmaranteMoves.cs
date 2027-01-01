@@ -42,8 +42,8 @@ public static class AmaranteMoves
             But(Stance.east, p => { p.hip.y = .925f; p.chest = 3; p.rear.y -= .02f; p.rearHeel = 8; })),
         /// <summary>Her skill: the point set down before her, then the blade level at the height of her shoulder as long as it lasts.</summary>
         Sets = new(
-            W(Left.Grip, H(-.01f, .95f), -1, 66, -2, 62, P(.46f, -.40f, .52f), P(-.2f, -.7f, -.7f), P(.62f, -.78f, -.06f), .17f, -.15f, 3),
-            E(Left.Grip, H(-.01f, .95f), -1, 46, -2, 46, P(.56f, -.40f, .24f), P(-.2f, -.7f, .7f), P(.62f, -.78f, -.06f), .17f, -.15f, 3)),
+            W(Left.Grip, H(-.01f, .95f), -1, 66, -2, 62, P(.52f, -.56f, .46f), P(-.2f, -.7f, -.7f), P(.80f, -.60f, -.08f), .17f, -.15f, 3),
+            E(Left.Grip, H(-.01f, .95f), -1, 46, -2, 46, P(.62f, -.56f, .22f), P(-.2f, -.7f, .7f), P(.80f, -.60f, -.08f), .17f, -.15f, 3)),
         Level = new(
             W(Left.Grip, H(-.04f, .86f), 0, 72, 0, 78, P(.20f, .02f, .52f), P(-.2f, -.7f, -.7f), P(1, -.02f, -.06f), .34f, -.30f, 8),
             E(Left.Grip, H(-.04f, .86f), 0, 56, 0, 56, P(.20f, .02f, .44f), P(-.5f, -.6f, .7f), P(1, -.02f, -.08f), .34f, -.30f, 8)),

@@ -29,7 +29,7 @@ public class RapierHand
     Vector3 held; int heldAt = -9; Vector3 now_, side, sideNow; int nowAt = -9;          // the way the blade had at the end of the picture before, and of this one, in the axes of her body; side: to which side of the forearm it stood
     /// <summary>The picture in which she last struck: a blow may swing the blade faster.</summary>
     public int Struck = -9;
-    const float Calm = 1700, Swift = 3600;          // degrees a second the blade turns at most, carried and in a blow
+    const float Calm = 1700, Swift = 3600, Heavy = 3300;          // degrees a second the blade turns at most, carried, in a blow, and the long sword in a blow
 
     /// <summary>The bone of the blade; null: this body has none.</summary>
     public static Transform Find(Animator body) { foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name is "Rapier" or "Katana" or "Greatsword") return t; return null; }
@@ -55,6 +55,8 @@ public class RapierHand
     public float Poked => Long ? Within(blade.position, -Way, .05f, Pommel) : 0;
     /// <summary>For the checks: how far the lower end of the long sword, point or pommel, is under the floor, metres.</summary>
     public float Under => root.position.y - blade.position.y - Mathf.Min(Way.y * Blade, Long ? -Way.y * Pommel : 0);
+    /// <summary>For the checks: how far the blade points from where the pose asks for it, degrees; -1: no pose asks in this picture.</summary>
+    public float Astray => laid == Time.frameCount && told.sqrMagnitude > .5f ? Vector3.Angle(Way, told) : -1; Vector3 told;
     public float Turned { get; private set; } public string Asked => (Quaternion.Inverse(root.rotation) * way).ToString();
     float Size => 1;
 
@@ -62,6 +64,7 @@ public class RapierHand
     public void Lay(Pose p, Vector3 ahead, Vector3 near, float share)
     {
         if (share <= 0) return; if (Katana && dropped <= 0) blade.localPosition = gripRest; laid = Time.frameCount; if (Katana) { both = p.both * share; rests = p.hold * share; sheath = p.sheath * share; } else if (!Great) hush = p.hold * share; var carried = Sunk(Carry()); var asked = ahead * p.staff.x + Vector3.up * p.staff.y + near * p.staff.z;
+        told = p.aim >= .99f && share >= 1 ? asked : Vector3.zero;
         // The long sword, carried: halfway between two poses that point opposite ways it goes round outside her, level; the plain mixture would send it straight down into the floor.
         if (Long && Struck < Time.frameCount - 1 && p.aim >= 1) { float little = 1 - asked.magnitude / .7f; if (little > 0) { asked.y *= 1 - little; asked += root.right * little; } }
         way = p.aim <= 0 || asked.sqrMagnitude < 1e-6f ? carried : Between(carried, asked.normalized, p.aim); if (Struck < Time.frameCount - 1) way = OffBody(way); way = Eased(way); Turn(way, share); Close(share); whole = share >= 1;
@@ -70,24 +73,29 @@ public class RapierHand
     /// <summary>The blade never leaps: from one picture to the next it turns only so far. A long way round goes low and past her outside, never over her head or through her.</summary>
     Vector3 Eased(Vector3 to)
     {
-        if (nowAt != Time.frameCount) { held = now_; side = sideNow; heldAt = nowAt; nowAt = Time.frameCount; } var goal = Quaternion.Inverse(root.rotation) * to;
+        if (nowAt != Time.frameCount) { held = now_; side = sideNow; heldAt = nowAt; nowAt = Time.frameCount; } if (Long) to = Above(to); var goal = Quaternion.Inverse(root.rotation) * to;
         if (heldAt == Time.frameCount - 1 && Dt > 0)
         {
             float far = Vector3.Angle(held, goal), most = Most;
-            if (far > most) goal = Swung(held, goal, most);
+            if (far > most) { goal = Swung(held, goal, most); if (Long) { var past = Quaternion.Inverse(root.rotation) * OffBody(root.rotation * goal); goal = Vector3.Slerp(held, past, most * 1.15f / Mathf.Max(1, Vector3.Angle(held, past))); } } if (Long) goal = Quaternion.Inverse(root.rotation) * Above(root.rotation * goal);          // the long one is turned only where the floor lets it, or it would be lifted to quite another side afterwards
         }
         now_ = goal; return root.rotation * goal;
     }
 
-    float Most => (Struck >= Time.frameCount - 1 ? Swift : Calm) * Dt;
+    float Most => (Struck >= Time.frameCount - 1 ? Long ? Heavy : Swift : Calm) * Dt;
 
     /// <summary>From a so many degrees towards b, both in the axes of her body; a long way round goes low and outside (the long sword level and outside, or it would meet the floor), or above her when she lies.</summary>
-    Vector3 Swung(Vector3 a, Vector3 b, float degrees)
+    Vector3 Swung(Vector3 a, Vector3 b, float degrees, bool whole = false)
     {
-        var axis = Vector3.Cross(a, b); if (Vector3.Angle(a, b) > 90) { var by = new Vector3(.75f, lies > 0 ? .8f : Long ? -.2f : -.8f, 0); axis = Vector3.Cross(a, by).normalized * Vector3.Angle(a, by) + Vector3.Cross(by, b).normalized * Vector3.Angle(by, b); }
+        if (Long && Vector3.Angle(a, b) > 90)          // in two legs, first to her side and then on, so that the whole way ends exactly at b
+        {
+            var beside = new Vector3(.75f, lies > 0 ? .8f : -.2f, 0).normalized; float first = Vector3.Angle(a, beside), then = Vector3.Angle(beside, b); if (whole) degrees *= (first + then) / Mathf.Max(1, Vector3.Angle(a, b));
+            return degrees < first ? Vector3.Slerp(a, beside, degrees / first) : Vector3.Slerp(beside, b, (degrees - first) / Mathf.Max(then, .01f));
+        }
+        var axis = Vector3.Cross(a, b); if (Vector3.Angle(a, b) > 90) { var by = new Vector3(.75f, lies > 0 ? .8f : -.8f, 0); axis = Vector3.Cross(a, by).normalized * Vector3.Angle(a, by) + Vector3.Cross(by, b).normalized * Vector3.Angle(by, b); }
         return axis.sqrMagnitude < 1e-9f ? b : Quaternion.AngleAxis(degrees, axis.normalized) * a;
     }
-    Vector3 Between(Vector3 a, Vector3 b, float t) { if (t <= 0) return a; if (t >= 1) return b; var back = Quaternion.Inverse(root.rotation); a = back * a; b = back * b; return root.rotation * Swung(a, b, Vector3.Angle(a, b) * t); }
+    Vector3 Between(Vector3 a, Vector3 b, float t) { if (t <= 0) return a; if (t >= 1) return b; var back = Quaternion.Inverse(root.rotation); a = back * a; b = back * b; return root.rotation * Swung(a, b, Vector3.Angle(a, b) * t, true); }
 
     /// <summary>After everything else that moves the body in a picture: the hand is closed also when a recording has moved it, and the point stays above the floor.</summary>
     public void Keep()
@@ -216,10 +224,16 @@ public class RapierHand
     /// <summary>Where the blade points when nobody asks: over the thumb, a little towards the knuckles.</summary>
     Vector3 Carry() { var turn = hand.rotation * Quaternion.Inverse(root.rotation * handRest) * root.rotation; return turn * (Quaternion.AngleAxis(Carried, Vector3.up) * Vector3.forward); }
 
+    /// <summary>The same way, but so that the point stays off the floor.</summary>
+    float Least => (root.position.y + Clear - blade.position.y) / Blade;
+    Vector3 Above(Vector3 to)
+    {
+        float least = Least; if (to.y >= least) return to; var level = new Vector3(to.x, 0, to.z); level = level.sqrMagnitude > 1e-6f ? level.normalized : root.forward; float y = Mathf.Clamp(least, -1, .95f); return level * Mathf.Sqrt(1 - y * y) + Vector3.up * y;
+    }
+
     void Turn(Vector3 to, float share)
     {
-        // The point stays off the floor.
-        float least = (root.position.y + Clear - blade.position.y) / Blade; if (to.y < least) { var level = new Vector3(to.x, 0, to.z); level = level.sqrMagnitude > 1e-6f ? level.normalized : root.forward; float y = Mathf.Clamp(least, -1, .95f); to = level * Mathf.Sqrt(1 - y * y) + Vector3.up * y; }
+        float least = Least; to = Above(to);
         var before = hand.rotation; var fore = (hand.position - lower.position).normalized; var across = Vector3.ProjectOnPlane(to, fore);
         if (across.sqrMagnitude < 1e-4f) across = Vector3.ProjectOnPlane(Carry(), fore); across = across.normalized;
         // In the plane of forearm and blade: angle is counted from the forearm, 90 is straight across.
