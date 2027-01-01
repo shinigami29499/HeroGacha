@@ -20,7 +20,7 @@ Rules the owner gave "for now", "for this session", "for this run" or the like l
 
 - **Step 1 READY:** base bodies and `Tools/proportions.py` pass at `claude/proportions-base` `8e97a966`. They are about 8% taller on screen than today's bodies. Details: `Teams/log/model-proportions.md`.
 - **Step 2 stopped:** Lin and Reinhart meet body measurements, but both face comparisons fail. Branch `claude/proportions-pair` `f3a41dec`; neither model is READY or installed. The saved log records widths of 25.93 cm and 23.74 cm, eye spacing of 12.84 cm and 9.05 cm, and topology mismatches. Weapons and Unity are unchecked. Task log: `Teams/log/model-proportions-pair.md`.
-- **Modeling is blocked:** the coordinator's Blender MCP check failed at `localhost:9876`. This Copilot session cannot meet the new modeling gate, so no modeling work may continue here. No model files changed during the takeover. The task log is `Teams/log/model-proportions-pair.md` on `claude/proportions-face-fix` (`374f6f28`). Resume only in a Claude model session or with working Blender MCP access.
+- **Modeling resumed:** the owner lifted the model gate and authorized installing missing tools. Blender was not found on PATH or in the standard Program Files folder; no model files changed during the takeover. The task log is `Teams/log/model-proportions-pair.md` on `claude/proportions-face-fix`. Locate or install free Blender/MCP tooling, connect it, then resume the face correction.
 
 ## New request (2 January 2027)
 
@@ -266,6 +266,6 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 - Uncommitted files in the main folder are not ours to commit or throw away. `Assets/Moves/Lin Fast Run.fbx` lies there only.
 - Up to three heavy jobs, 15 GB together: `WORKING.md`, "The computer". Pushing: `Teams/release.md`.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`. New PC: `RECOVERY.md`. Download address and key: `E:\Secrets\HeroGacha`.
-- The general rules, `E:\Project\agent-workflow` (public), are in step 6.2; this project is in step 7.7.
+- The general rules, `E:\Project\agent-workflow` (public), are in step 7.0; this project is in step 8.0.
 - Do not touch: the old cloudflared service, existing DNS records, ShinigaCim, the signing key.
 - Next merge: write "Celestia" in prose in START.md and ASSETS.md; names in code stay `celeste`.

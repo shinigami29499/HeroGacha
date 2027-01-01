@@ -41,7 +41,7 @@ The column for Max was set anew on 29 December 2026 (owner: "retrace model effec
 
 On Pro, Strong is only for one job that a lead failed twice, then it goes back. Light only if the owner allows it for that tool. Never above high.
 
-For 3D modeling, proceed only when the session uses a Claude model or has working Blender MCP access. Otherwise, do not attempt modeling; record the blocker and hand off.
+If a workflow-required MCP or tool is missing, install and configure the required free tools and continue the task; record what was installed. Paid tools or services and sign-ins still need the owner's approval.
 
 For a new task ask four things: what does a mistake cost, would a check catch it, how unclear is it, how much must be held in mind at once. Raise the effort one step before raising the tier. If facts are missing, neither helps: give the files and notes.
 

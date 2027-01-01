@@ -7,6 +7,17 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 8.0 · 2027-01-02 · Install missing free tools and continue
+
+A major change: required tooling no longer blocks a task when it can be installed for free.
+
+- **Before:** a task stopped when the required MCP or tool was unavailable.
+- **After:** install and configure missing free tooling, then continue; record the installation. Paid tools or services and sign-ins still need the owner's approval.
+- **Why:** the owner: "when attempt to do task guide by workflow but missing mcp ... Plz go ahead and install missing mcp or missing stuff needed for the job".
+- **Read:** `WORKING.md`, "One process for every tool"; `Teams/rules/setup.md`, "Agent budget".
+- **On the next request:** install required free tools that are missing, then proceed.
+- **Ask first:** paid tools or services and sign-ins.
+
 ### 7.7 · 2027-01-02 · 3D modeling requires Claude or Blender MCP
 
 - **Before:** no shared gate checked whether the session could carry out modeling work.
