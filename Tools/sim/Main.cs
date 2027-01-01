@@ -16,7 +16,7 @@ public static partial class Sim{
   if(a[0]=="squad"){Squad_(a);return;}
   if(a[0]=="soldier"){Soldier_(a);return;}
   if(a[0]=="frost"){Frost_(a);return;}
-  if(a[0]=="parry"){Parry_(a);return;}if(a[0]=="oath"){Oath_(a);return;}if(a[0]=="captain"){Captain_(a);return;}if(a[0]=="gourd"){Gourd_(a);return;}
+  if(a[0]=="parry"){Parry_(a);return;}if(a[0]=="oath"){Oath_(a);return;}if(a[0]=="captain"){Captain_(a);return;}if(a[0]=="priest"){Priest_(a);return;}if(a[0]=="gourd"){Gourd_(a);return;}
   if(a[0]=="stars"){Stars_(a);return;}
   if(a[0]=="edge"){Edge_(a);return;}
   if(a[0]=="hall"){Hall_();return;}
@@ -34,7 +34,7 @@ public static partial class Sim{
   if(a[0]=="view"){View_(a);return;}
   if(a[0]=="aimed"){Aimed(a);return;}
   if(a[0]=="fate"){Fate_(a);return;}
-  if(a[0]=="parry"){Parry_(a);return;}if(a[0]=="oath"){Oath_(a);return;}if(a[0]=="captain"){Captain_(a);return;}if(a[0]=="gourd"){Gourd_(a);return;}
+  if(a[0]=="parry"){Parry_(a);return;}if(a[0]=="oath"){Oath_(a);return;}if(a[0]=="captain"){Captain_(a);return;}if(a[0]=="priest"){Priest_(a);return;}if(a[0]=="gourd"){Gourd_(a);return;}
   if(a[0]=="frost"){Frost_(a);return;}
   if(a[0]=="evamor"){Evamor_(a);return;}
   if(a[0]=="attacks"){Attacks_(a);return;}

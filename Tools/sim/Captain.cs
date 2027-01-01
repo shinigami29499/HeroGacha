@@ -43,4 +43,27 @@ public static partial class Sim{
   // no counter after a block
   Team_(Job.Captain,Job.Warrior,Job.Healer);Start(first,true);Ready();for(int i=0;i<400;i++)World.Frame(1/60f);var c3=Hero.Team.Find(h=>h.job==Job.Captain);Hero.Auto=false;Foe.Tame=true;var foe3=Fighter.All.OfType<Foe>().First(f=>f.Alive&&!f.Giant);int q0=Hero.Answered;for(int i=0;i<6;i++){c3.Fend(foe3,true,false);for(int j=0;j<90;j++)World.Frame(1/60f);}
   Rule_("no counter after a block",Hero.Answered==q0,$"{Hero.Answered-q0} counters in six blocks");
-  Console.WriteLine(wrongs_==0?"captain: everything ok":$"captain: {wrongs_} WRONG");}}
+  Console.WriteLine(wrongs_==0?"captain: everything ok":$"captain: {wrongs_} WRONG");}
+ // priest [seeds]: Tansy's Rejuvenation and new ultimate, Celestia's ultimate for the whole team (Celeste.cs, HolyHero.cs).
+ static void Priest_(string[] a){int first=a.Length>2?int.Parse(a[2]):1;wrongs_=0;Offer_(Job.Priest);
+  var t=Kit.Of(Job.Healer);var c=Kit.Of(Job.Priest);
+  Rule_("class",t.hero=="Tansy"&&t.second==Kit.Second.Herbs&&c.hero=="Celestia"&&c.Class==Job.Healer&&c.second==Kit.Second.Sanctuary&&c.Own!=null,$"{t.hero} {t.second}, {c.hero} {c.Class} {c.second}");
+  Fighter.Strike big=new Fighter.Strike{damage=1e6f,weight=1,great=true};
+  Hero Fresh(Job main,params Job[] rest){Team_(new[]{main}.Concat(rest).ToArray());Start(first,true);Ready();for(int i=0;i<400;i++)World.Frame(1/60f);Hero.Auto=false;Foe.Tame=true;foreach(var f in Fighter.All.OfType<Foe>())f.maxHealth=1e6f;foreach(var h in Hero.Team)h.Stand(90);return Hero.Team.Find(h=>h.job==main);}
+  void Calm(float sec,Action each=null,bool still=false){bool was=Hero.Plain;Hero.Plain=was||still;for(int i=0;i<sec*60;i++){foreach(var f in Fighter.All.OfType<Foe>())if(f.Alive)f.Leave(1);each?.Invoke();World.Frame(1/60f);}Hero.Plain=was;}
+  void Down(Hero h,Fighter by){for(int i=0;i<10&&h.Alive;i++){Hero.Plain=true;h.Hurt(by,big,h.Drawn);Hero.Plain=false;Calm(1.5f);}}
+  // Rejuvenation: stacks with their own times, 5 health a second each
+  {Fresh(Job.Knight,Job.Warrior);Hero.Plain=true;var war=Hero.Team.Find(h=>h.job==Job.Knight);float x5=Celeste.Rejuv*Kit.Of(Job.Healer).healing;war.Leave(.4f);float h0=war.Health;war.Rejuvenate(1);Calm(2,null,true);float got1=war.Health-h0;war.Rejuvenate(1);int two=war.Rejuvenated;Calm(1.2f,null,true);float h1=war.Health;Calm(2,null,true);float got2=war.Health-h1;
+   Rule_("Rejuvenation: 5 a second for each stack",two==2&&Mathf.Abs(got1-2*x5)<x5*.4f&&got2>got1*1.4f&&got2<got1*2.4f,$"one stack 2 s: {got1:0.0} (want {2*x5:0.0}), two stacks 2 s: {got2:0.0} (want {4*x5:0.0})");
+   Calm(2,null,true);int left=war.Rejuvenated;Calm(3,null,true);int gone=war.Rejuvenated;Rule_("each stack runs out by itself",left==1&&gone==0,$"stacks: {two} then {left} then {gone}");
+   for(int i=0;i<9;i++)war.Rejuvenate(1);Rule_("at most "+Celeste.RejuvMost+" stacks",war.Rejuvenated==Celeste.RejuvMost,$"{war.Rejuvenated} stacks after nine"); Hero.Plain=false;}
+  // Tansy's ultimate: nobody rises, nobody is healed outright, everybody gets the buff
+  {var tan=Fresh(Job.Healer,Job.Warrior,Job.Knight);var kn=Hero.Team.Find(h=>h.job==Job.Warrior);var war=Hero.Team.Find(h=>h.job==Job.Knight);var by=Fighter.All.OfType<Foe>().First(f=>f.Alive);Down(kn,by);war.Leave(.5f);float w0=war.Health;int b0=Hero.Brews;tan.Pray(true);Calm(.2f,null,true);float w1=war.Health;Calm(1.5f,null,true);
+   Rule_("Tansy's ultimate: no revival, no outright heal",!kn.Alive&&Hero.Brews==b0+1&&w1-w0<5,$"the knight alive {kn.Alive}, the warrior {w0:0} to {w1:0}");
+   Rule_("Tansy's ultimate: Rejuvenation, defense stacks and a barrier for all",war.Rejuvenated>=Celeste.BrewRejuv&&war.LightBarrier>0&&war.DefenseStacks>=Celeste.ScreenStacks,$"{war.Rejuvenated} stacks of Rejuvenation, barrier {war.LightBarrier:0}, {war.DefenseStacks} defense stacks");}
+  // Celestia's ultimate: every fallen ally returns, every ally who stands is healed
+  {var pri=Fresh(Job.Priest,Job.Warrior,Job.Knight,Job.Healer);var war=Hero.Team.Find(h=>h.job==Job.Warrior);var kn=Hero.Team.Find(h=>h.job==Job.Knight);var tan=Hero.Team.Find(h=>h.job==Job.Healer);var by=Fighter.All.OfType<Foe>().First(f=>f.Alive);Down(kn,by);Down(war,by);tan.Leave(.3f);float t0=tan.Health;int r0=Hero.Returns;pri.Pray(true);Calm(5);
+   Rule_("Celestia's ultimate raises every fallen ally",kn.Alive&&war.Alive&&Hero.Returns==r0+2,$"knight {kn.Alive}, warrior {war.Alive}, {Hero.Returns-r0} returns");
+   Rule_("and heals every ally who stands",tan.Health-t0>=tan.maxHealth*Celeste.TeamMend*.9f,$"Tansy {t0:0} to {tan.Health:0} of {tan.maxHealth:0}");}
+  Console.WriteLine(wrongs_==0?"priest: everything ok":$"priest: {wrongs_} WRONG");}
+}
