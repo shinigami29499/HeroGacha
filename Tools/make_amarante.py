@@ -92,11 +92,18 @@ def paint(one, at):
         for i, l in enumerate(p.loop_indices): uv[l].uv = at_[i] if at_ else uv[l].uv * (4 * CELL / WIDE_)
 
 slim(.020, .060); large_eyes(1.10, .0012, 1.08, 1.06)
+def straight_gloves():
+    """The gloves end in a straight line across the fingers: the hand is cut there, or the border runs in teeth along its triangles."""
+    m = body.matrix_world.inverted(); bm = bmesh.new(); bm.from_mesh(body.data); skin = {i for i, q in enumerate(body.data.materials) if "Body_00_SKIN" in q.name}
+    for s in (1, -1):
+        f = [q for q in bm.faces if q.material_index in skin and (body.matrix_world @ q.calc_center_median()).x * s > HANDFROM]; geom = list({v for q in f for v in q.verts}) + list({e for q in f for e in q.edges}) + f
+        bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-6, plane_co=m @ Vector((s * GLOVE, 0, 0)), plane_no=m.to_3x3() @ Vector((1, 0, 0)))
+    bm.to_mesh(body.data); bm.free(); body.data.update()
+HANDFROM = _ax(.455); GLOVE = _ax(.590); straight_gloves()          # black gloves without finger ends
 LIGHTS = {}; parts("amarante_parts.py")
 def kept(c, name):
     """Of the old body only the neck and the hands stay; trunk, arms, legs, feet and scalp are made in amarante_parts.py."""
     if "Body_00_SKIN" in name and (abs(c.x) > HANDFROM or 1.345 < c.z < 1.56 and abs(c.x) < (.050 if c.z < 1.385 else .105)): return ("SKIN", "skin") if abs(c.x) < .3 or abs(c.x) > GLOVE or fingertip(c) else ("CLOTH", "black")
-HANDFROM = _ax(.455); GLOVE = _ax(.590)          # black gloves without finger ends
 def fingertip(c): return abs(c.y) > 9
 cut(kept); fight_build(); both(); smaller_head(); round_chin(); soft_profile(.0034, .0018)
 
@@ -105,12 +112,19 @@ def hair_light():
     """The hair takes the light of the head as a whole (one_light() in amarante_parts.py): one band runs round it, not two stripes on every strand. The normals go into the FBX and the game takes them from there."""
     for low, one in ((False, body), (True, simple)):
         count, ways = LIGHTS[low]; me = one.data; first = len(me.vertices) - count; mid = JH + Vector((0, .010, .02)); out = [n.vector.copy() for n in me.corner_normals]
+        sides = {}          # for every corner the middle of its face, as a way from the middle of the head
+        for f in me.polygons:
+            c = f.center; c = Vector((c.x - mid.x, c.y - mid.y, (c.z - mid.z) * .68)).normalized()
+            for k in f.loop_indices: sides[k] = c
         for l in me.loops:
             way = ways.get(l.vertex_index - first)
             if not way: continue
             p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .68)).normalized()
             if isinstance(way, tuple): out[l.index] = Vector(way); continue          # the stockings
-            if way == "head": d = Vector((d.x * (1.1 + 3.4 * step(.55, .95, d.z / .68)), d.y - .12, d.z)).normalized(); n = d if n.dot(d) > -.3 else n
+            if way == "head":
+                # All hair that is combed over the head has two sides, and each looks one way: to its side and half backwards. The suns of the battle places all stand on the side of the camera, high up, to the right or to the left: of all ways this pair keeps both halves of the crown equally light in nearly every place, whether she faces right, left or the camera (reckoned through for the suns in Scenery.cs and Weather.cs). A half that looks away from the camera and towards the sun took its edge light: half a crown in light brown, with a hard border. The halves meet along the strands over her right temple and behind her head, face by face.
+                t = step(-.30, -.05, d.z); c_ = sides[l.index]; az = math.degrees(math.atan2(c_.x, -c_.y)); over = Vector((.57, .81, .06) if -38 < az < 178 else (-.63, .77, .04))
+                d = (d * (1 - t) + over * t).normalized(); n = d if t > .5 or n.dot(d) > -.3 else n
             # Nothing of the hair looks up by more than LEVEL: where a normal rises to about .4 the game draws its own straight band, and what looks up takes the light of the sun from behind, which lay on the crown as a light brown cap. So the whole crown looks to the side it lies on, and its light is painted.
             if n.z > LEVEL: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * math.sqrt(1 - LEVEL ** 2) + Vector((0, 0, LEVEL))
             out[l.index] = n
@@ -119,6 +133,13 @@ def last_size():
     """The head in the size of the sheet, after every change of the face, which all count on HEADSIZE."""
     global chin_back
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, ahead=(0, AHEAD, 0)); chin_back = old
+def brows_off(far=.0014):
+    """The brows are painted on clear cards that lay on the skin. At full anger card and skin came to the same depth and fought for the same pixels: two dark specks over the brows, and a brow that could sink into the skin. So the cards stand off the skin, in every expression."""
+    ids = sorted({i for p in face.data.polygons if "FaceBrow" in face.data.materials[p.material_index].name for i in p.vertices}); m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks
+    for i in ids:
+        for k in keys: k.data[i].co = back @ (m @ k.data[i].co + Vector((0, -far, 0)))
+        face.data.vertices[i].co = keys[0].data[i].co
+    print("BROWS stand off,", len(ids), "corners")
 def calm_mouth(much=.20):
     """The angry mouth, which she shows all through a fight, keeps only a little of its bend: the corners hung down, and on the sheet she is calm."""
     keys = face.data.shape_keys.key_blocks; base = keys[0].data
@@ -128,7 +149,7 @@ def calm_mouth(much=.20):
             for q, p in zip(k.data, base): q.co = p.co + (q.co - p.co) * share
             print("MOUTH calmer in", k.name)
 JAW_LINE = (JAW_LINE[0], (.0105, .0172, .0256, .0436, .0590, .0685, .0758, .0838, .0890, .0950, .0970))
-LAST = lambda: (card_face(open_=.61, wide=.92, iris_=.89, brow=.0010, thick=.80, tilt=.16, stern=.16, near=.0030), calm_mouth(), ears_back(), close_needles(), last_size(), hair_light())          # calm, stern eyes under straight thin brows, a small straight mouth, as on the sheet
+LAST = lambda: (card_face(open_=.61, wide=.92, iris_=.89, brow=.0010, thick=.80, tilt=.16, stern=.16, near=.0030), calm_mouth(), brows_off(), ears_back(), close_needles(), last_size(), hair_light())          # calm, stern eyes under straight thin brows, a small straight mouth, as on the sheet
 save(lambda g: np.clip(np.where(g < .5, np.array([.62, .07, .11]) * (.35 + .65 * g / .5), np.array([.62, .07, .11]) + (g - .5) / .5 * np.array([.36, .42, .40])), 0, 1))          # red; Tools/paint_eyes.py Assets/Amarante amarante paints her own
 own_face()
 show()
