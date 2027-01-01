@@ -5,8 +5,8 @@
 #include "Noise.hlsl"
 #include "Light.hlsl"
 float4 _HotAt, _Flare; half4 _FlareTone; half _Dim; half4 _HazeTone, _AirLow, _AirHigh, _GroundTone;   // _AirLow, _AirHigh: the air of a place of the story (Scenery.cs), near the ground and above; a of the first 1: it counts, a of the second: metres in which it thickens. The others are set by Fx: place and size of a blow, z: its strength
-// The picture of the ground in the colour of the place, for places that share one picture of stones (Scenery.cs); a 0: as it is.
-half3 Paved(half3 map) { return _GroundTone.a > .5 ? lerp(dot(map, half3(.3, .59, .11)), map, .30) * _GroundTone.rgb : map; }
+// The picture of the ground in the colour of the place, for places that share one picture of stones (Scenery.cs). a 0: as it is; a up to .5: a picture of its own, a x 2 is how much of its colour stays.
+half3 Paved(half3 map) { return _GroundTone.a > .0 ? lerp(dot(map, half3(.3, .59, .11)), map, _GroundTone.a > .5 ? .30 : _GroundTone.a * 2) * _GroundTone.rgb : map; }
 half3 Air(half3 c, float3 w)
 {
     float3 d = (w - _HotAt.xyz) / (_HotAt.w * 1.5 + .01);
