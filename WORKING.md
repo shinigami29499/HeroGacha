@@ -46,9 +46,13 @@ Questions go up one level at a time: worker, lead, main session, owner. The owne
 | Interface team lead | layout, screen code and drawings of menus, pages and the blocks in the fight; no player text | pages; each tests the other's work |
 | UI writer lead | every interface word a player reads: skill texts, tooltips, help, menus, patch notes, `Design/WORDS.md`; studies how good games write | none usually |
 | Sound lead | sound effects, sounds of the surroundings, the soundtrack, how they are mixed and played, the code and checks of it; studies how good games do it, `Design/sound/` (owner, 29 December 2026: "maybe I need a sfx department for it. Create, invest let them go learn how to do sfx, soundtrack and stuff") | one for each kind of sound |
-| Story team lead | world, story, names and lore; reads classic fiction, fantasy and myths, writes in our own words (`Design/story/`); the owner's story is the canon; no game code, no game rules | none usually |
+| Story team lead | world, story, names and lore; follows the owner's chapter decisions and supplied hero facts; no game code, no game rules | none usually |
 | House chore lead | how the project is worked on: rule changes, the watch, clearing up after jobs, stale entries, disk and memory, `.claude/scripts`, speed and cost of checks (owner, 30 December 2026: "clean up job put to improvement lead . maybe rename him house chore. he handle workflow update, watcher bg job, task cleanup and stuff"); no game code, art or story | none usually |
 | Release lead | joins the teams' tested work, checks that it runs together, pushes, `START.md` and `ASSETS.md`, builds, download server, tunnel, updates; works alone | none |
+
+### Story
+
+The owner, 2 January 2027: keep the current story as written; do not rewrite or expand it. The owner decides each chapter before story text is written or changed. When adding a hero, add only a short lore note based on facts the owner supplied; do not invent backstory. Keep the canon in `Design/story/OWNER.md` and the written, in-game and open story status in `STATE.md`.
 
 A lead:
 - **Takes the responsibility** (owner: "team lead need to take more responsible. don't ask my perms for obvious stuff anymore. like no need to ask me to create a member for their task"). Anything obvious or easy to undo is decided and done: members, splitting, order of work, file and name choices, tests, joining, releases. Only these go to the owner: money, signing in, downloading or installing, deleting for good, messages to people, a new class and the owner's story.

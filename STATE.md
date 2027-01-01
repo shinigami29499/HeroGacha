@@ -2,6 +2,12 @@
 
 Written by the main session only (the coordinator). Last change: 2 January 2027. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
+## Story
+
+- **In game:** the existing eight Story chapters listed in `START.md`; their text stays as written.
+- **Canon:** `Design/story/OWNER.md`. Do not rewrite or expand the current story.
+- **Open:** the owner decides each new chapter before text is written or changed. For a new hero, add only a short lore note using facts the owner supplied; invent no backstory.
+
 ## Until wrap up
 
 Rules the owner gave "for now", "for this session", "for this run" or the like live only here and end at the next "wrap up", when the coordinator deletes this section (`Teams/rules/coordinator.md`, "wrap up").
@@ -86,7 +92,7 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 ## Now
 
-**Story work is on hold** (owner, 31 December, told to the Story lead): until the owner gives new rules and the chapter design. `claude/story-tansy-own` stays unmerged.
+**Story work:** follow the current owner direction in `## Story` above. `claude/story-tansy-own` stays unmerged.
 
 **1.49 is out** (31 December, build 55): Reinhart with greatsword, smaller shield, shoulder bash; knights only walk, new passive; Suyin in silk robe and tights with new sword moves. Details: `Teams/release.md`.
 

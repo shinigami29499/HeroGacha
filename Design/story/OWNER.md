@@ -1,5 +1,11 @@
 # The owner's story, in their own words
 
+## Current direction (2 January 2027)
+
+The owner: "Current story keep as is, no more self rewriten. We will decide story chapter by chapter from now."
+
+Keep the current story as written. The owner decides each chapter before its story text is written or changed. When adding a hero, add only a short lore note based on facts the owner supplied; do not invent backstory.
+
 28 December 2026. Kept as typed. It is the canon of the game's story.
 
 ```text
