@@ -18,7 +18,7 @@ The owner's sheet and card: `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/`.
 - In the run the simulator showed her bare hip up to the belt when the skirt swung back. The short white cloth under the skirt therefore now covers both hips and leaves free only the place where the sheet shows skin in the opening.
 - Build q was refused, because the game camera looked into the neckline. The builds r to v followed.
 - Build v was installed first. The lead asked for one more round on hair and face, and the builds w to za followed.
-- Build zf is installed in `Assets/Solenne/` since the fourth round, build za before it. The `.meta` files came with the merge in the third round.
+- Build gc is installed in `Assets/Solenne/` since the fifth round, build zf in the fourth and build za before it. The `.meta` files came with the merge in the third round.
 
 ## Third round: refused in Unity, her skirt opens over both legs
 
@@ -98,6 +98,56 @@ Numbers: 154,308 triangles grown, 84,512 in the fight, no open edges, 511 bones.
 - `night`: 43 of 54 runs wrong, and 23 with `BUILD=2`, as before. `attacks 4`: nothing wrong. `Tools/compile.sh` reports no error.
 - **Still open:** in the falls the leg comes up to 8 cm through the skirt, and while she gets up a patch of skin shows through it at the back of the thigh for a moment. That belongs to `Cloth.cs`, which was not to be touched in this round.
 - Not checked: the game itself, her colours in the light of the game, and the grown model in the menus.
+
+## Fifth round: build gc
+
+The branch `claude/model-152-solenne-in` was merged first. The film of build zf in Unity showed two things that the pictures of the fourth round had missed, and they came first.
+
+- **Side lock.** In idle and in the attacks the lock on the far side of her head stood out past her face like a dark blade. There were two causes. The whole lock lay too far forward, and the breath of wind in `Sway.cs` swung it up to 3 cm further. The lock now lies at the temple, and for her alone it is held firmly (2 cm back and 1.3 cm forward at most). From the camera of the game the far lock is hidden behind her cheek in all eight pictures looked at: idle at two moments and Attack 1 at two moments, both ways. My pictures of the fourth round had been taken at a moment when the lock happened to hang back.
+- **Sleeves.** The warm tone of the arm shows through the upper part, a few long folds are drawn, the edge falls in broad waves and ends in a long point. Her upper arm also came through the cloth as a pale spot in idle. `Cloth.cs` now knows the upper arm, for her sleeves alone.
+- **Long hair.** Eleven broad locks that run to a point hang behind her in the place of fourteen of one width. Their ends lie at different depths, so that single curls can be seen from the side. The curls beside her upper arms are broader and longer, and their pink shows above the sleeve.
+- **Skirt and top.** Three broad folds run down from the hip in the place of many even stripes, the turned corner at the hem has a clear line, and long gathers run from both brooches to the middle. The neckline is as closed as before.
+- **The falls (`WrapLegs` in `Cloth.cs`).** The laid skirt now goes round each leg, each bent knee and the middle between two falls of cloth, also on the way into the fall and out of it. Where the way round a bent hip is longer than the cut, every piece of a fall gives a part of it.
+- **Front panel.** It lies 1.2 cm closer to her bent left thigh. The bump is smaller, but not gone.
+- **Hair and skirt.** At the end of Attack 1 the tips of her long hair came through the skirt. Her hair is now kept behind her hips more firmly, except while she falls, lies or gets up.
+
+**Not done: a warmer shadow on her skin.** The colour of the shadow is set in `Assets/Editor/Vrm.cs` (`_Shade`, for skin .74, .58, .66), which is not part of this task. Lin has an entry of her own there (.90, .77, .71), and the same one for Solenne would do what was asked. Her own pictures cannot do it, because the lit skin is nearly white already.
+
+### Scores of build gc, by eye against the sheet
+
+| Piece | Score | Build zf | What is still different |
+|---|---|---|---|
+| Face, eyes, smile | 89 | 89 | The nose is flatter than drawn in profile. |
+| Fringe and side locks | 91 | 90 | The outlines between the locks are thicker than drawn. |
+| Crown, crown braid, knot | 90 | 90 | The strands are fainter than on the sheet. |
+| Front braids | 90 | 90 | They lie before the shoulder from the left side too, where the sheet shows none. |
+| Long hair from behind | 90 | 88 | The tips are a little thinner than drawn. |
+| Long hair from the side | 89 | 87 | The curls lie closer together than on the sheet, and the outlines between them are dark. |
+| Long hair from the front | 88 | 87 | The curls beside the arms are still shorter than the long waves of the sheet. |
+| Flower | 91 | 91 | From the front it turns further to the side. |
+| Choker, straps, pendant, rosettes | 89 | 89 | The engraving of the choker is faint. |
+| Top of the dress | 88 | 87 | The gathers are thinner than drawn. |
+| Belt | 92 | 92 | The engraving is simpler. |
+| Skirt | 88 | 87 | The turned corner is only painted. |
+| Sleeves | 89 | 86 | The cloth is not really transparent, and in idle the end over the forearm still has two corners. |
+| Bands on arms, wrists and thigh | 90 | 90 | No clear difference. |
+| Sandals | 88 | 88 | From the side the upper crossings are rounder than drawn. |
+| Legs and feet | 91 | 91 | No clear difference. |
+
+The average is 89.6, after 88.9. The goal of 90 is still just missed.
+
+Numbers: 153,828 triangles grown, 84,512 in the fight, no open edges, 511 bones. The outlines cover each other by .89 from the front, .88 from the left, .88 from the right and .89 from behind.
+
+### Checks with build gc, without Unity
+
+- New check `bash Tools/sim/run.sh coat <body> falls`: three falls, both ways, 300 pictures each. No point of the skirt lies inside a leg any more (up to 8.3 cm before). Skin of a thigh that the camera could see: 7 places in 1,800 pictures, one at a time, for one or two pictures. In the pictures drawn of the falls no skin of the thigh can be seen.
+- The price: where her hip or knee is bent sharply, a piece of the skirt stretches to three and a half times its length for a moment (a quarter longer before). It moves about as fast between two pictures as before.
+- `panel`: no fault at 60 and at 30 pictures a second. `coat`: Reinhart and Lin exactly as before.
+- `coat` for Solenne: 6 of 12 runs are wrong, after 5. None of them is wrong because of the skirt. All of them are the sleeves: in the falls a sleeve reaches up to 7.4 cm into the trunk (9.2 before), in Attack 2 to the right 3.2 cm (2.1 before), and in Attack 2 to the left 2.2 cm into the upper arm, which was not measured before.
+- `mane`: 0 points and 4 points, as before. `night`: 43 and 23 wrong, as before. `attacks 4`: nothing wrong. `Tools/compile.sh` reports no error.
+- The check `coat` now measures the cloth that is shown. Before, it measured the free cloth under it, which differs while she goes into a fall and comes out of it.
+- **Still open:** while she gets up, toes and the edge of a sole come through the front of the skirt just above the hem.
+- Not checked: the game itself.
 
 ## What changed from build v to build za
 

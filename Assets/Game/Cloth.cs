@@ -278,14 +278,20 @@ public partial class Cloth : MonoBehaviour
     {
         for (int turn = 0; turn < 2; turn++) for (int k = 0; k < 4; k++)
         {
-            var l = s.limbs[k]; if (k % 2 == 0) { var knee = p - l.to; float over = Vector3.Dot(knee, side), room = .10f * .10f - knee.sqrMagnitude + over * over; if (room > 0 && over * Mathf.Abs(over) < room) p += side * (Mathf.Sqrt(room) - over); }          // a bent knee stands out
-            float thick = k % 2 == 0 ? .098f : .078f; Vector3 way = l.to - l.from; float all = way.sqrMagnitude;
+            var l = s.limbs[k]; if (k % 2 == 0) { p = Round(p, l.to, side, .118f); }          // a bent knee stands out
+            float thick = k % 2 == 0 ? .106f : .084f; Vector3 way = l.to - l.from; float all = way.sqrMagnitude;
             float Room(Vector3 q) => (q - l.from - way * Mathf.Clamp01(Vector3.Dot(q - l.from, way) / all)).magnitude - thick;
             if (Room(p) > -.001f) continue;
             var out_ = Vector3.ProjectOnPlane(side, way); if (out_.sqrMagnitude < .1f) out_ = Vector3.ProjectOnPlane(p - l.from, way); out_ = out_.normalized;          // straight off the leg: along a leg that lies across the skirt it would be a long way
             for (int n = 0; n < 14; n++) { float room = Room(p); if (room > -.001f) break; p -= out_ * room; }
         }
         return p;
+    }
+
+    /// <summary>A place inside a ball goes out of it that way.</summary>
+    static Vector3 Round(Vector3 p, Vector3 middle, Vector3 side, float size)
+    {
+        var d = p - middle; float over = Vector3.Dot(d, side), room = size * size - d.sqrMagnitude + over * over; return room > 0 && over * Mathf.Abs(over) < room ? p + side * (Mathf.Sqrt(room) - over) : p;
     }
 
     /// <summary>The place so far down a leg, through the knee; which way the leg goes there and how thick it is.</summary>
