@@ -224,7 +224,7 @@ public partial class Cloth : MonoBehaviour
         }
     }
 
-    /// <summary>Solenne's open skirt on a body that tumbles or lies: it follows both legs through the knees and lies close round them, its opening nearly shut, and spreads a little on the floor beside them. So it neither swells nor bares a thigh.</summary>
+    /// <summary>Solenne's open skirt on a body that tumbles or lies: it follows both legs through the knees and lies close round them, the front edge over the other one, and spreads a little on the floor beside them. So it neither swells nor bares a thigh.</summary>
     static void WrapLegs(Sheet s)
     {
         s.fitted ??= new Vector3[s.now.Length]; s.shown = s.fitted; int rows = s.rows, all = s.chains; var hips = s.anchor.rotation * -s.upward;
@@ -239,8 +239,8 @@ public partial class Cloth : MonoBehaviour
             var gap = (Out(0) + Out(all - 1)).normalized; float part = row / (rows - 1f);
             for (int k = 0; k < all; k++)
             {
-                int i = k * rows + row, edge = Mathf.Min(k, all - 1 - k); var side = Out(k); if (edge < 5) side = Vector3.Slerp(side, gap, .8f * (1 - edge / 5f));
-                float room = Mathf.Max(Vector3.Dot(left - mid, side) + roomL, Vector3.Dot(right - mid, side) + roomR) + .05f * part * s.sunk * (1 - Mathf.Abs(side.y));
+                int i = k * rows + row, edge = Mathf.Min(k, all - 1 - k); var side = Out(k); if (edge < 5) side = (side + (gap - side) * ((k < 5 ? 1.3f : 1.8f) * (1 - edge / 5f))).normalized;          // the front edge lies over the other: the opening showed as a dark stripe down the skirt
+                float room = Mathf.Max(Vector3.Dot(left - mid, side) + roomL, Vector3.Dot(right - mid, side) + roomR) + .05f * part * s.sunk * (1 - Mathf.Abs(side.y)) + (k >= all - 5 ? .008f : 0);
                 var p = mid + side * room; p.y = Mathf.Max(Mathf.Lerp(p.y, .03f, s.sunk * part * .6f * Mathf.Clamp01(1 - Mathf.Abs(side.y) * 2)), .03f);
                 var piece = p - s.shown[i - 1]; s.shown[i] = s.shown[i - 1] + piece.normalized * Mathf.Clamp(piece.magnitude, s.down[i] * .7f, s.down[i] * Gives);
             }

@@ -49,6 +49,8 @@ The branch `claude/model-152-solenne-in` was merged first (1.52, the swap of Nas
 - Pictures in her own stance: `za-film3.png` in the work folder. They were made just before the two lower rows of the panel became 2 cm wider.
 - Not checked: Unity itself.
 
+**The dark stripe while she lies.** `WrapLegs` left a fifth of the opening free on purpose. Now the front edge lies over the other one, 8 mm further out. `coat` measures it: the opening stood 7 to 12 cm wide in the six falls, now it is shut or at most 1 cm wide at one row. The sleeves, the depth in the legs and the stretch in the falls are as before. No picture of it has been made yet, because Blender has to wait for 1.53.
+
 ## What changed from build v to build za
 
 - **Crown.** The even lines and the two dark smudges beside the parting are gone. The parting is clear, and on each side three broad strands of unequal width curve from it towards the braid, only a little darker than the rest.
