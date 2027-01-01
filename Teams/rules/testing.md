@@ -26,7 +26,7 @@ Every other check (pages, pictures, balance, `touch` parts, a phone) runs **afte
 
 **Close the editor after the job** (owner, 30 December 2026: "Yes, close them"). A team closes the Unity editor it started when its job is done. An editor the owner opened is left alone, and so is one another job still uses. This replaces "Unity stays open" of 28 December. If a release build has too little memory while the owner's editor is open, say so to the owner and ask.
 
-**Make editor work visible** (owner, 29 December 2026). During an assigned Unity or Blender turn, show the scene or model in the editor so the owner can watch the work live. Automated checks and exports can supplement the visible session, but do not replace it. Keep the existing turn and lock rules, and report if the editor cannot be opened or reused safely.
+**Blender work visibility** (owner, 29 December 2026). During an assigned Blender turn, show the scene or model in the editor so the owner can watch the work live. Automated checks and exports can supplement the visible session, but do not replace it. For Unity, use the editor for the selected checks; a live owner-visible demo or review is not required. Keep the existing Unity turn and lock rules, and report if the editor cannot be opened or reused safely.
 
 The owner on 27 December 2026: "it is importance for any work to be build and tested live on start up", "each core team should have their own tester [...] if problem can affect other team they they go ask that team", "each test should only test what actually might be affected", "in this case they should book a testing session", and on 28 December: "for testing base on my req, u define what the best flow and apply".
 

@@ -1,6 +1,6 @@
 # State of the work
 
-Written by the main session only (the coordinator). Last change: 2 January 2027. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
+Written by the main session only (the coordinator). Last change: 2 January 2027. Project workflow log through 9.0. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
 ## Story
 
@@ -46,7 +46,7 @@ Owner:
 > 1 row is knight
 > 1 row is knight
 
-**Fight task:** active under Copilot Auto Fight lead `b2a8d54c-47a6-4efb-8b58-d5d57308c124`, named `Copilot - HeroGacha - Fight lead formation`; WIP branch `claude/fight-formation-range` at `8ea1a3a1`. Game/editor compile passed; simulator checked 2,839 teams, 22 reinforcements entered without fading within 1.1 seconds, and Sun Well/Nightfall reach 8.75 m. Angel range and balance remain pending. Not READY. Visible Unity review is planned in an isolated worktree after checks finish; main stays untouched. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`.
+**Fight task:** active under Copilot Auto Fight lead `b2a8d54c-47a6-4efb-8b58-d5d57308c124`, named `Copilot - HeroGacha - Fight lead formation`; WIP branch `claude/fight-formation-range` at `8ea1a3a1`. Simulator checked 2,839 teams; Sun Well, Nightfall and Falling Star hit at 8.75 m, piercing arrow at 10.5 m; `attacks 4` and `edge` passed. Unity review commit `7b16547c`: first wave 15/15 entered by 0.74 s and reached spots by 2.51 s; reinforcements 5/5 entered by 1.05 s. A controlled follow-up kept one reinforcement alive: it spawned outside, crossed at 0.72 s, chose Lin 3 at 0.74 s, and struck Lin 2 at 4.54 s. Initial camera view measured 8.50 m at 12 m, target 8.50 m, zoom 1.00. The ranger hand blow landed for 6.76 damage (60% of 11.27 scaled shot); mini-stun followed one normal blow, versus two for Warrior. The Fight lead confirmed the `stars` and `evamor` health assertions reproduce on unmodified base `baec5e2c`. The reinforcement was given test-only extra health, so its follow-up proves combat targeting and attack, not natural survival. Temporary harness removed; restored Unity build passed. The 32-seed balance sample remains for the lead's final judgment. Not READY. Main untouched. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`.
 
 
 ## 1.47 is out (31 December, build 53)

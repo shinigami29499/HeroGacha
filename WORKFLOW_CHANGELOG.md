@@ -7,6 +7,17 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 9.0 · 2027-01-02 · Unity checks do not require a live owner demo
+
+A major change: Unity editor turns no longer require the owner to watch live.
+
+- **Before:** an assigned Unity turn had to show the scene live to the owner; automated checks only supplemented it.
+- **After:** use the Unity editor for selected checks; a live owner-visible demo or review is not required. Unity turn and lock rules stay.
+- **Why:** the owner asked to remove the Unity demo gate and use the editor normally.
+- **Read:** `Teams/rules/testing.md`, "Blender work visibility".
+- **On the next request:** run selected Unity checks without waiting for an owner-visible review.
+- **Ask first:** nothing.
+
 ### 8.0 · 2027-01-02 · Install missing free tools and continue
 
 A major change: required tooling no longer blocks a task when it can be installed for free.
