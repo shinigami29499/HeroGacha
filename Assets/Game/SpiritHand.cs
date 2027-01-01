@@ -59,6 +59,9 @@ public class SpiritHand
         return s && l || b ? new SpiritHand(body, s, l, b) : null;
     }
 
+    /// <summary>Which sister this body is: the fighter knows it, a body that is no fighter has her name (Exhibit.cs).</summary>
+    static bool Bows(Animator body, bool brought) => body.TryGetComponent(out Hero h) && h.half != Hero.Half.None ? h.Bows : body.name == "Eva" || body.name != "Mor" && brought;
+    /// <summary>The weapon follows the sister, not the body: Eva's older body brings two swords and Mor's a bow, so each of them gets a weapon of light without a bone until her new body brings the right one.</summary>
     SpiritHand(Animator body, Transform s, Transform l, Transform b)
     {
         root = body.transform; hero = body.GetComponent<Hero>(); var back = Quaternion.Inverse(root.rotation); Transform B(HumanBodyBones x) => body.GetBoneTransform(x); hips = B(HumanBodyBones.Hips); chest = B(HumanBodyBones.UpperChest); neck = B(HumanBodyBones.Neck); head = B(HumanBodyBones.Head);
@@ -68,8 +71,9 @@ public class SpiritHand
             h.rest = back * h.hand.rotation; h.size = h.hand.lossyScale.x; for (int i = 0; i < 15; i++) if (B((left ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal) + i) is { } t && t) { h.finger[i] = t; h.fingerRest[i] = back * t.rotation; }
         }
         Thing Make(Transform t, int home, float full) => t ? new Thing { bone = t, home = home, rest = back * t.rotation, held = Quaternion.identity, grip = back * (t.position - hand[home].hand.position), size = root.lossyScale.x, full = full } : null;
-        sword = ownSword = Make(s, 1, SwordSize); bow = ownBow = Make(b, 0, BowSize); left = ownLeft = Make(l, 0, SwordSize); if (left != null) left.grip = new Vector3(-sword.grip.x, sword.grip.y, sword.grip.z); SpiritDraw.Take(s, l, b);
-        var lies = left != null ? left.grip : bow.grip; Thing Light(int home) => new() { home = home, rest = Quaternion.identity, held = Quaternion.identity, grip = home == 0 ? lies : sword != null ? sword.grip : new Vector3(-lies.x, lies.y, lies.z), size = root.lossyScale.x, full = 1 }; spear = Light(1); guard = Light(0); great = Light(0);
+        var blade = Make(s, 1, SwordSize); var second = Make(l, 0, SwordSize); var made = Make(b, 0, BowSize); if (second != null) second.grip = new Vector3(-blade.grip.x, blade.grip.y, blade.grip.z); SpiritDraw.Take(s, l, b);
+        var lies = second != null ? second.grip : made.grip; Thing Light(int home) => new() { home = home, rest = Quaternion.identity, held = Quaternion.identity, grip = home == 0 ? lies : blade != null ? blade.grip : new Vector3(-lies.x, lies.y, lies.z), size = root.lossyScale.x, full = 1 }; spear = Light(1); guard = Light(0); great = Light(0);
+        if (Bows(body, b)) bow = ownBow = made ?? Light(0); else { sword = ownSword = blade ?? Light(1); left = ownLeft = second ?? Light(0); }
     }
 
     // ---- one hand

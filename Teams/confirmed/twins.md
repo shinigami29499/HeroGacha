@@ -9,10 +9,10 @@ What the Fight lead (154) chose where the older rules rested on one place and on
 - **Places:** she takes two of the seven places and is picked and dropped as one. A saved team that would now need more than seven places loses its last other hero, never Evamor.
 - **Health:** each sister has her own health, mana, signs and card, side by side along the lower edge. Whoever is down shows it on her own card; the card of the other one changes to her true form.
 - **Shared Breath stays as it was:** when one is hurt the other loses 20 % of it too, but never falls by it; 30 % of healing and stolen life goes over. It is a tie between two bars now, no longer one bar.
-- **Stronger:** Eva has 165 health and Mor 75, together as much as two heroes of their classes, and both have the full attack of their class (before: Eva 85, Mor 35, attacks at 80 %). The wolf has 150 health (before 120), the angel 180 (before 150), both attack in full. Skills and ultimates are unchanged. With 120 for each, Eva fell first in 15 of 17 fights and hardly anybody would have met the angel; with this split it was 8 to 4.
+- **Stronger:** Mor, who fights by hand, has 165 health and Eva, who shoots, 75, together as much as two heroes of their classes, and both have the full attack of their class (before: 85 by hand, 35 with the bow, attacks at 80 %). The wolf has 150 health (before 120), the angel 180 (before 150), both attack in full. Skills and ultimates are unchanged. With 120 for each, the one by hand fell first in 15 of 17 fights and hardly anybody would have met one of the true forms; with this split Eva fell first 28 times and Mor 37 times.
 - **Level:** both have the one level of Evamor. Upgrades are paid once.
-- **Where they stand:** Eva behind the knights and warriors, Mor at the back, by the same rule as everybody else (`Design/COLUMNS.md`).
-- **As sisters** each has one ultimate and no skill. The square of the skill shows the passive that works by itself: Turned Blade for Eva, Slip Away with its seconds for Mor. A touch does nothing, holding it explains it.
+- **Where they stand:** Mor behind the knights and warriors, Eva at the back, by the same rule as everybody else (`Design/COLUMNS.md`).
+- **As sisters** each has one ultimate and no skill. The square of the skill shows the passive that works by itself: Slip Away with its seconds for Eva, Turned Blade for Mor. A touch does nothing, holding it explains it.
 - **Unchanged:** the true forms with full health when one falls, both sisters again when one is raised, the team is lost only when both are down.
 
 ## Newest on both sisters' looks, 1 January 2027
@@ -21,7 +21,13 @@ Owner, to the coordinator, with a card and four sheets (`D:\AnimeArt\HeroGacha\w
 
 This replaces the chibi sheet and the older clothes and weapons. White Mor: black off-shoulder dress with white flowers, black heeled boots, a halo, a white scythe. Black Eva: white off-shoulder dress with black flowers, white heeled boots, black horns, a black bow with ribbons. Both at normal proportions, as the sheets show. The card goes in as given.
 
-Open, asked of the owner: the bow has moved from Mor to Eva, and Mor has a scythe where the blades were. The coordinator's recommendation: the fighting style follows the weapon (Eva shoots, Mor cuts) and the true forms stay with the sisters (Eva the angel, Mor the wolf).
+**Settled by the coordinator under the owner's free hand, the same day: fighting follows the new art.** The white sister, Mor, fights up close with the scythe; the black sister, Eva, shoots the bow. Eva still becomes the angel, Mor the wolf. The owner has not spoken about it.
+
+How the Fight lead (154) built it:
+
+- **What belongs to the weapon changed hands:** class, reach, health, place in the team, and the first two skills. Eva now has Follow My Arrow and Slip Away and is a ranger; Mor has Unseen Step and Turned Blade and is an assassin. Eva's marking arrow sends Mor to that enemy. Enemies who strike from afar, and assassins, go for Eva first while both stand.
+- **What belongs to the sister stayed:** the ultimates and the true forms. Black Veil is still Eva's: Mor dashes in and holds the enemy, and Eva, whom nothing can hurt meanwhile, shoots the three volleys. Call Her Down is still Mor's: she points at a place, Eva's dark arrow marks it, and Eva comes down there as the angel. The numbers of all skills are unchanged.
+- **Until the new bodies are there** the picture and the fight do not fully agree. Each sister keeps her own older body, and a weapon of light lies in her hands: Eva, with black hair, has the bow, Mor, with white hair, still has two blades. A new body that brings a bone named `Bow` (Eva) is used by itself. The scythe needs a bone, a shape and key poses of its own (Model and Motion lead).
 
 ## Newest on the wolf, 1 January 2027
 
