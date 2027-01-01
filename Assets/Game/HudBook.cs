@@ -295,7 +295,7 @@ public partial class Hud
         for (int i = from; i < from + seen; i++)
         {
             var job = list[i]; bool on = i == here; var r = At(all, x, y + (i - from) * Step_ + (Finger - d) / 2, d, d); Flat(At(r, -6, -6, d + 12, d + 12), on ? Fire : A(Ink, .25f)).Cut(CornerM);
-            Draw(At(r, 0, 0, d, d), Head(Kit.Of(job)), on ? Color.white : new Color(.8f, .8f, .84f)).Cut(CornerS); var tap = Flat(At(r, (d - Finger) / 2, (d - Finger) / 2, Finger, Finger), Clear); places["to" + job] = tap.rectTransform; OnTap(tap, () => { if (job != shown) Turn(job); });
+            Faced(r, d, job, on ? Color.white : new Color(.8f, .8f, .84f)); var tap = Flat(At(r, (d - Finger) / 2, (d - Finger) / 2, Finger, Finger), Clear); places["to" + job] = tap.rectTransform; OnTap(tap, () => { if (job != shown) Turn(job); });
         }
     }
 

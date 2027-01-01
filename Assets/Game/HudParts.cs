@@ -32,6 +32,12 @@ public partial class Hud
     Pic Sister(bool eva, float shape) { string f = "Cards/evamor/" + (eva ? "eva" : "mor"); if (!drawn.TryGetValue(f, out var t)) drawn[f] = t = Resources.Load<Texture>(f); return Fit(new Pic { from = t, part = new Rect(0, 0, 1, 1), shape = 1 }, shape); }
     /// <summary>A small square head, cut from the sheet of the fight so that every head fills its square alike. The face cards do not: some are cut-outs with a small head and empty room around it.</summary>
     Pic Head(Kit k) => Portrait(k, 0, 1, .8f);
+    /// <summary>The square face of a hero where heroes are picked; the two sisters stand side by side in it, each with her own face.</summary>
+    void Faced(RectTransform r, float d, Job job, Color tone)
+    {
+        if (Amounts.Places(job) < 2) { Draw(At(r, 0, 0, d, d), Head(Kit.Of(job)), tone).Cut(CornerS); return; }
+        float half = (d - 4) / 2; for (int i = 0; i < 2; i++) Draw(At(r, i * (half + 4), 0, half, d), Sister(i == 0, half / d), tone).Cut(CornerS);
+    }
     /// <summary>Her eyes, for the band that names the ultimate.</summary>
     Pic Eyes(Kit k, int place, float shape) { int whom = Whom_(k); k = Whose(k); int i = whom >= 0 ? whom : place % k.faces; return Fight(k) is { } t ? Fit(Field(t, 2 + i % 2 * 508, 306 + i / 2 * 190, 504, 186), shape) : OldFace(place, shape, .58f); }
     /// <summary>The picture of a skill in the fight: the ultimate, or the skill beside it.</summary>

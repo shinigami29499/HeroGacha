@@ -75,7 +75,7 @@ public partial class Hud
             var job = every[i]; var k = Kit.Of(job); bool there = Array.IndexOf(Progress.Team, job) >= 0, may = there || Progress.Fits(job);
             var r = At(sheet, i % Across * (d + Gap3), 8 + i / Across * row, d, d + 56); places["pick" + job] = r;
             if (there) Flat(At(r, -7, -7, d + 14, d + 14), Fire).Cut(CornerM);
-            Draw(At(r, 0, 0, d, d), Head(k), may ? Color.white : new Color(.45f, .45f, .5f)).Cut(CornerS); ClassTile(r, 8, 8, 56, job);
+            Faced(r, d, job, may ? Color.white : new Color(.45f, .45f, .5f)); ClassTile(r, 8, 8, 56, job);
             if (there) { var star = At(r, d - 62, 8, 54, 54); Flat(star, A(Night, .75f)).Capsule(27); Member(star, 11, 11, IconS, Gold); }
             if (Amounts.Places(job) > 1) { var two = At(r, d - 78, d - 56, 70, 48); Flat(two, A(Night, .8f)).Cut(CornerS); Word(At(two, 0, 0, 70, 48), "x" + Amounts.Places(job), TextBody, White, TextAnchor.MiddleCenter, true, false); }          // the two sisters take two places
             Word(At(r, 0, d + 6, d, 48), k.hero, Into(k.hero, TextRow, d), may ? Ink : Lead, TextAnchor.MiddleCenter, true, false);
