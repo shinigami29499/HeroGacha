@@ -166,10 +166,11 @@ for s in (1, -1):
     scale_(s, [(.452, .0320), (.470, .0335), (.500, .0335), (.528, .0300)], 1.10, "steel", fore, bright, rim_colour="gold", thick=.0035)
 
 # ---------------------------------------------------------------- the pauldrons: a big dome of white steel over each shoulder with a gold edge, a gold cross, and a gold-edged flange that stands up beside the neck
-PH = [(-.050, .040), (-.030, .058), (.000, .070), (.040, .074), (.085, .066), (.130, .050), (.160, .030), (.176, .008)]          # along the arm: height of the dome over the axis
+PS = .78          # length of the plate against the first draft
+PH = [(-.050, .040), (-.030, .060), (.000, .072), (.040, .076), (.085, .072), (.130, .064), (.160, .048), (.176, .022)]          # along the arm: height of the dome over the axis
 def pauldron_pt(s, fi, x, off=0):
     """fi: -1 at the front edge over the top to +1 at the back edge; x along the arm from the shoulder."""
-    h = float(np.interp(x, [p[0] for p in PH], [p[1] for p in PH])) + off; ry = .102 * (h / .074) ** .35 + off; th = fi * math.radians(118)
+    h = float(np.interp(x, [p[0] for p in PH], [p[1] for p in PH])) + off; ry = .090 * (h / .074) ** .35 + off; th = fi * math.radians(118); x = x * PS
     y, z = -math.sin(th) * ry, math.cos(th) * h; c, sn = math.cos(HALFWAY), math.sin(HALFWAY)
     return U((s * (SHO + x * c - z * sn), .022 + y, 1.215 + z * c + x * sn))
 for s in (1, -1):
@@ -185,10 +186,21 @@ for s in (1, -1):
     for a_, b_ in (((.075, -.05), (.075, .62)), ((.105, .16), (.040, .16))): line([pauldron_pt(s, a_[1] + (b_[1] - a_[1]) * t, a_[0] + (b_[0] - a_[0]) * t, .0026) for t in np.linspace(0, 1, 6)], .0058, "gold", shoulder, sides=4)
     for x, fi in ((.075, -.05), (.075, .62), (.105, .16), (.040, .16)): ball(pauldron_pt(s, fi, x, .0026), (.0085, .0085, .0085), "gold", shoulder, n=6, m=4)
     # the flange beside the neck
-    cols_ = np.linspace(-1, 1, 5); flg = [[U((s * (.108 + .060 * (1 - t) + .020 * (1 - abs(q)) * t), .014 - q * (.104 - .040 * t), 1.205 + .150 * t - .030 * abs(q) ** 1.5)) for q in cols_] for t in np.linspace(0, 1, 6)]
+    cols_ = np.linspace(-1, 1, 5); flg = [[U((s * (.108 + .060 * (1 - t) + .020 * (1 - abs(q)) * t), .014 - q * (.104 - .040 * t), 1.210 + .050 * t - .014 * abs(q) ** 1.5)) for q in cols_] for t in np.linspace(0, 1, 6)]
     first = len(V); slab(flg, .005, "steel", shoulder, edge="gold", edge_r=.0034)
     for i in range(6):
         for j in range(5): TONE[first + i * 5 + j] = .62 + .20 * (1 - i / 5) - .20 * abs(cols_[j]); TONE[first + (6 + i) * 5 + j] = .14
+
+# ---------------------------------------------------------------- the short cape over the upper arm: a sleeve of cream cloth from under the pauldron to the elbow, wavy at the hem. It is fixed to the arm (it turns with it), 1.6 cm clear of the steel, so that the arm never goes through it in a fall
+def sleeve_pt(s, t, a, rise):
+    r = float(np.interp(t, [.080, .120, .137, .150, .190], [.056, .068, .076, .081, .081])) + .0035 * math.sin(5 * a + 7 * t)
+    return onarm(s, t, a, r)
+for s in (1, -1):
+    k = "L" if s > 0 else "R"; lame_ = there(lambda p, k=k: {f"Fix_{k}_ArmTop": .8, f"Fix_{k}_Deltoid": .2}, "arm"); n_a = 11 if LOW else 19; qs = np.linspace(-1.70, 1.70, n_a); m_ = 6
+    hem = lambda q: .176 + .008 * math.cos(2.4 * q) + .004 * math.sin(6 * q)
+    g = [[sleeve_pt(s, .080 + (hem(q) - .080) * i / (m_ - 1), q, 0) for q in qs] for i in range(m_)]; first = len(V); slab(g, .005, "cream", lame_, edge="gold", edge_r=.0030)
+    for i in range(m_):
+        for j in range(n_a): TONE[first + i * n_a + j] = max(0, min(1, .70 + .12 * math.sin(4 * qs[j] + 2 * i / m_) - .20 * (i == 0) - .18 * abs(qs[j]) / 1.7)); TONE[first + (m_ + i) * n_a + j] = .45
 
 # ---------------------------------------------------------------- belts: the broad one with a gold buckle, and the strap for the sword that crosses his hips
 def girth(z, a, off): return shirt(z, a, off + .004)
@@ -306,7 +318,7 @@ for s in (1, -1):
     sole((.094, .080, .055, .034), 0, .020, .0045); sole((.036, .010, -.030, -.070, -.100, -.122, -.138, -.146), .003, .017, .0050)
 
 # ---------------------------------------------------------------- the short cape over the shoulders and the long cape behind: cream outside, warm grey-brown lining, gold edges, a gold band at the hem
-def pleat(a, v): return .008 * v ** 1.3 * math.sin(7 * a + .8) + .004 * v * math.sin(11 * a)
+def pleat(a, v): return .014 * v ** 1.3 * math.sin(5 * a + .8) + .008 * v * math.sin(9 * a + 1.3)
 us_c = np.linspace(0, 1, CLOAKS); hang_c = hang("Cloak", us_c, CROWS)
 def cloak_tie(u, v, p):
     own = step(.0, .14, v); top_ = {"J_Bip_C_UpperChest": 1}; out = {n: x_ * (1 - own) for n, x_ in top_.items()}

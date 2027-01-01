@@ -32,7 +32,9 @@ for one in (face, body):
     for data in keys_ + [one.data.vertices]:
         for v in data:
             p = m_ @ v.co
-            if p.z > Z0_ and abs(p.x) < .3: v.co = back_ @ Vector((p.x, p.y, Z0_ + (p.z - Z0_) * K_))
+            if p.z > Z0_ and abs(p.x) < .3: p = Vector((p.x, p.y, Z0_ + (p.z - Z0_) * K_))
+            if p.z > 1.38 and p.y > .03 and abs(p.x) < .3: q_ = min(1, (p.z - 1.38) / .06); p.y = .03 + (p.y - .03) * (1 - .22 * q_ * q_ * (3 - 2 * q_))          # round skull: the back of the head is not so deep
+            v.co = back_ @ p
 
 # ---------------------------------------------------------------- shoulders wider than on the source: the pauldrons of the sheet reach from the neck to x = .30
 WIDER = .040
@@ -50,9 +52,9 @@ UCg, UCs = frame_of_bone("J_Bip_C_UpperChest"); Hg, Hs = frame_of_bone("J_Bip_C_
 # ---------------------------------------------------------------- the long cape and the mantle, in the fight body. a: round the trunk, 0 ahead and positive to his left; v: 0 at the neck, 1 at the hem
 CLOAKS, CROWS, MANTLES, MROWS, APRONS, AROWS = 13, 7, 7, 5, 4, 8
 def cape_edge(v): return deg(46 - 8 * v)                               # the front edges: over the medallions at the top, at x = .27 at the hem, so that the sword hangs in the opening
-def cape_hem(a): return .205 - .032 * math.sin(a) ** 2
+def cape_hem(a): return .205 - .032 * math.sin(a) ** 2 + .016 * math.sin(5 * a + 1.0) + .008 * math.sin(9 * a + .4)
 def cape_pt(a, v, off=0):
-    s, c = math.sin(a), math.cos(a); w = .175 + .245 * v ** 1.55 + off; df = .115 + .035 * v + off; db = .100 + .125 * v ** 1.25 + off; yc = .035 + .012 * v
+    s, c = math.sin(a), math.cos(a); w = .175 + .245 * v ** 1.55 + .045 * v ** 3 + off; df = .115 + .035 * v + off; db = .100 + .125 * v ** 1.25 + off; yc = .035 + .012 * v
     z = 1.262 + (cape_hem(a) - 1.262) * v
     return Vector((math.copysign(abs(s) ** .88, s) * w, yc - (df if c > 0 else db) * math.copysign(abs(c) ** .88, c), z))
 def cloak_a(u, v): e = cape_edge(v); return e + (math.tau - 2 * e) * u
@@ -90,11 +92,13 @@ tuft("sweep_2", [on(10, 1.438, -.003), on(26, 1.462), on(48, 1.474, .005), on(74
 tuft("sweep_3", [on(-18, 1.438, -.003), on(-14, 1.468), on(-4, 1.488, .004), on(18, 1.497, .005), on(40, 1.494, .005), on(68, 1.476, .005)], .0230)
 tuft("right_0", [on(-16, 1.440, -.003), on(-30, 1.466), on(-52, 1.478, .005), on(-76, 1.460, .006), on(-98, 1.440, .007), (-.088, .016, 1.420)], .0230)
 tuft("right_1", [on(-30, 1.438, -.003), on(-46, 1.458), on(-70, 1.466, .005), on(-94, 1.448, .006), on(-114, 1.428, .006), (-.075, .050, 1.408)], .0200)
-tuft("top_0", [(-.040, -.082, 1.468), (-.050, -.062, 1.487), (-.042, -.020, 1.496), (-.024, .030, 1.495), (-.010, .062, 1.460)], .0240)
-tuft("top_1", [(-.010, -.090, 1.466), (-.014, -.064, 1.490), (.000, -.016, 1.500), (.018, .034, 1.497), (.026, .066, 1.458)], .0260)
-tuft("top_2", [(.022, -.088, 1.464), (.030, -.060, 1.486), (.046, -.012, 1.494), (.058, .036, 1.489), (.060, .066, 1.452)], .0250)
-tuft("top_3", [(.052, -.074, 1.452), (.068, -.040, 1.470), (.078, .008, 1.474), (.078, .052, 1.462), (.070, .072, 1.434)], .0220)
-tuft("top_4", [(-.056, -.070, 1.452), (-.072, -.036, 1.468), (-.078, .010, 1.470), (-.074, .056, 1.458), (-.066, .072, 1.430)], .0220)
+for j_, a_ in enumerate((128, 146, 164, 180, 196, 214, 232)):          # short layered locks round the back of the skull, hugging it, ending at the nape
+    z0_ = 1.464 - .004 * (j_ % 2); tuft(f"nape_{j_}", [on(a_, z0_, .004), on(a_, z0_ - .028, .006), on(a_, z0_ - .052, .006), on(a_, z0_ - .070 - .010 * (j_ % 2), .005)], .0200)
+tuft("top_0", [(-.040, -.082, 1.468), (-.050, -.062, 1.487), (-.042, -.020, 1.496), (-.024, .030, 1.495), (-.010, .048, 1.452)], .0240)
+tuft("top_1", [(-.010, -.090, 1.466), (-.014, -.064, 1.490), (.000, -.016, 1.500), (.018, .034, 1.497), (.026, .048, 1.450)], .0260)
+tuft("top_2", [(.022, -.088, 1.464), (.030, -.060, 1.486), (.046, -.012, 1.494), (.058, .036, 1.489), (.060, .048, 1.446)], .0250)
+tuft("top_3", [(.052, -.074, 1.452), (.068, -.040, 1.470), (.078, .008, 1.474), (.078, .052, 1.462), (.070, .056, 1.430)], .0220)
+tuft("top_4", [(-.056, -.070, 1.452), (-.072, -.036, 1.468), (-.078, .010, 1.470), (-.074, .056, 1.458), (-.066, .056, 1.428)], .0220)
 tuft("fringe_fall", [(.030, -.096, 1.446), (.044, -.106, 1.452), (.058, -.108, 1.444), (.068, -.104, 1.430), (.070, -.098, 1.418)], .0080)
 
 # ---------------------------------------------------------------- the bones: cloth, hair, spear, sword
@@ -139,8 +143,8 @@ SHADES["CLOTH"] = (.78, .76, .80); SHADES["HAIR"] = (.85, .74, .62)
 def seen(one, low): return skinned(one, frame_of(REST, low))
 both(); smaller_head(HEADSIZE, NARROW, DEEP); round_chin(DOWN=.0030, UP=.0016, WIDE=.046); soft_profile(.0020, .0022)
 # a man's jaw: long and straight to a square chin, narrow grey eyes under heavy low brows
-JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0100, .0135, .0200, .0340, .0440, .0510, .0560, .0600, .0620, .0640, .0645))
-def LAST(): card_face(chin=.0000, open_=.54, wide=.86, tilt=.08, iris_=1.10, brow=.0062, stern=.34, thick=2.1, flat=-.20, back_=.0, muzzle=.0060); close_needles()
+JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0100, .0140, .0215, .0370, .0480, .0555, .0600, .0630, .0640, .0650, .0650))
+def LAST(): card_face(chin=.0000, open_=.54, wide=.86, tilt=.08, iris_=1.10, brow=.0078, stern=.34, thick=1.5, flat=-.20, back_=.0, muzzle=.0060); close_needles()
 save(lambda g: np.clip(np.where(g < .5, np.array([.36, .33, .32]) * (.30 + .70 * np.minimum(1, g * 1.9) / .5), np.array([.36, .33, .32]) + (np.minimum(1, g * 1.9) - .5) / .5 * np.array([.42, .44, .42])), 0, 1)); own_face()
 
 thickness("Staff", "Sword")
