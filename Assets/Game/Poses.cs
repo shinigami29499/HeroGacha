@@ -478,6 +478,6 @@ public class Poser
         // A hand that holds a staff is a fist round it, whatever the pose says: the leading one always, the other as far as it holds on too.
         if (p.open > 0) { Open(right ? leftFingers : rightFingers, Staff ? p.open * p.lying : p.open); Open(right ? rightFingers : leftFingers, Staff ? p.open * (1 - p.both) : p.open); }
         void Open(List<(Transform, Quaternion)> list, float open) { if (open > 0) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, open * share * .85f); }
-        Blade?.Lay(p, ahead, near, share); Spirit?.Lay(p, East, share); Axes?.Lay(p, East, ahead, near, share); Pole?.Lay(p, ahead, near, share); Wand?.Lay(share); Night?.Lay(p, East, ahead, near, share);
+        Blade?.Lay(p, ahead, near, share); Spirit?.Lay(p, East, share); Axes?.Lay(p, East, ahead, near, share); Pole?.Lay(p, ahead, near, share); Wand?.Lay(p, share); Night?.Lay(p, East, ahead, near, share);
     }
 }

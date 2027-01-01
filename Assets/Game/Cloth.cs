@@ -40,6 +40,7 @@ public partial class Cloth : MonoBehaviour
         public bool light;                            // Tansy's torn cloak: it streams behind her when she goes and stirs in the air when she stands
         public bool drapes;                           // Solenne's long sleeves and her skirt: they hang straight down from a raised arm, and in a fall the skirt lies on and beside her legs by its own weight
         public Vector3 drag;                          // how far the hem of Solenne's skirt stays behind her hips in a fall
+        public bool shawl, band, slant;               // Celestia: her short shoulder cape; her two long ribbons and the ends of her bow; her skirt, short in front and long behind
         public bool heavy;                            // Lin's long coat: the air takes it when she goes, and it swings on after her
     }
 
@@ -104,8 +105,9 @@ public partial class Cloth : MonoBehaviour
             if (s.drapes && skirt && body.GetBoneTransform(HumanBodyBones.LeftToes) && body.GetBoneTransform(HumanBodyBones.RightToes)) s.limbs = s.limbs.Concat(new[] { L(HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, FootThick, .05f), L(HumanBodyBones.RightFoot, HumanBodyBones.RightToes, FootThick, .05f) }.Select(l => { l.reach = .14f; return l; })).ToArray();          // her toes came through the cloth above the hem
             if (s.drapes && !skirt) s.limbs = new[] { s.limbs[0], left ? L(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .052f) : L(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .052f), trunk };          // her upper arm came through the thin cloth as a pale spot
             // Celestia: the two long ribbons behind her and the ends of her bow stream like Tansy's cloak and lie on her trunk and legs; her short cape lies on her shoulders and upper arms.
+            s.band = ribbon; s.slant = skirt && groups.Any(x => x.Key == "StreamL");
             if (ribbon) s.limbs = s.limbs.Append(L(HumanBodyBones.Hips, HumanBodyBones.Neck, .12f)).ToArray();
-            if (mantle) { s.limbs = new[] { left ? L(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .06f) : L(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .06f), L(HumanBodyBones.Hips, HumanBodyBones.Neck, .11f) }; s.hold = 9; }
+            if (mantle) { s.limbs = new[] { left ? L(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .042f) : L(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .042f), L(HumanBodyBones.Hips, HumanBodyBones.Neck, .08f) }; s.hold = 9; s.shawl = true; }
             sheets.Add(s); if (cloak && !ribbon) Cape = s.now;
         }
         before = transform.localToWorldMatrix; who = GetComponent<Fighter>(); stood = transform.position;
@@ -353,6 +355,10 @@ public partial class Cloth : MonoBehaviour
                 var d = s.now[k] - s.now[i]; float far = d.magnitude, want = Mathf.Clamp(far, s.side[i] * .82f, s.side[i] * 1.12f);
                 if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[i] += d; s.now[k] -= d; }
             }
+            if (s.band && s.chains > 2) for (int row = 1; row < s.rows; row++)          // a ribbon may curl, but not fold up into a cord
+            {
+                int i = row, k = (s.chains - 1) * s.rows + row; float cut = 0; for (int c = 0; c < s.chains - 1; c++) cut += s.side[c * s.rows + row]; var d = s.now[k] - s.now[i]; float far = d.magnitude, want = Mathf.Max(far, cut * .82f); if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[i] += d; s.now[k] -= d; }
+            }
             if (s.open) Between(s, behind);
             for (int i = 0; i < s.now.Length; i++)
             {
@@ -368,7 +374,7 @@ public partial class Cloth : MonoBehaviour
                 // Where her legs cross, the one leg puts a point into the other: those of her two hip pieces leave to the back.
                 if (s.split >= 0) foreach (var l in s.limbs) if (!l.arm && Outside(s.now[i], l, s.aim[i]) != s.now[i]) foreach (var m in s.limbs) if (!m.arm) s.now[i] = Outside(s.now[i], m, m.to + behind);
                 // Many short pieces would each give a little to the leg and add up to a coat half as long again.
-                if (fine > 1) { var piece = s.now[i] - s.now[i - 1]; if (piece.magnitude > s.down[i] * Gives) s.now[i] = s.now[i - 1] + piece.normalized * (s.down[i] * Gives); }
+                if (fine > 1 || s.shawl) { var piece = s.now[i] - s.now[i - 1]; if (piece.magnitude > s.down[i] * Gives) s.now[i] = s.now[i - 1] + piece.normalized * (s.down[i] * Gives); }
             }
         }
     }
@@ -451,10 +457,10 @@ public partial class Cloth : MonoBehaviour
         for (int i = 0; i < n; i++) if (i % s.rows > 0) s.now[i] = s.last[i] + Vector3.ClampMagnitude(s.now[i] - s.last[i], 12 * h);          // cloth that comes free glides back, it does not jump
         // That brake holds the hem behind in a knock-down while the hips are gone already, and the hip end of a raised thigh pushes the short first piece at her back far out: the coat was pulled to four times its length (Amarante).
         // So a piece follows before that. The leg still has the last word.
-        if (s.open) for (int i = 0; i < n; i++)
+        if (s.open || s.slant) for (int i = 0; i < n; i++)
         {
             int row = i % s.rows; if (row == 0) continue;
-            var piece = s.now[i] - s.now[i - 1]; float most = s.down[i] * Stretches; if (piece.sqrMagnitude <= most * most) continue;
+            var piece = s.now[i] - s.now[i - 1]; float most = s.down[i] * (s.slant ? Gives : Stretches); if (piece.sqrMagnitude <= most * most) continue;
             s.now[i] = s.now[i - 1] + piece.normalized * most;
             foreach (var l in s.limbs) if (row == 1) s.now[i] = Outside(s.now[i], l, s.now[i]); else if (Over(s.now[i], l, l.side[i / s.rows * 2], out var push)) s.now[i] += push;          // the first one leaves the hip by the shortest way
         }

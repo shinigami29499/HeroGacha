@@ -6,7 +6,7 @@ public static partial class Sim{
  public static void Start(int seed,bool mixed){World.Reset();SpiritShow.Listen();Fighter.All.Clear();UnityEngine.Random.R=new System.Random(seed);PlayerPrefs.d.Clear();Saved.AtOnce=Environment.GetEnvironmentVariable("ATONCE")=="1";Hero.Plain=false;Hero.Auto=true;Arena.Mixed=mixed;var set=Moves();var g=new GameObject("Arena");g.activeSelf=false;var a=g.AddComponent<Arena>();a.hero=Proto<Hero>("hero",set,100);a.foe=Proto<Foe>("foe",set,110);g.SetActive(true);Ranked.Ended=null;Fighter.Met=null;}
  static float Gap(Fighter a,Fighter b){var d=a.transform.position-b.transform.position;d.y=0;return d.magnitude;}
  class S{public double sum,early;public int n,en;public float min=99;public int shots,blows,frames,sw;public double melee,edge,slow,run;public float longest,runs,shortClose=99,shortOpen=99;public int idle,quick;public int[] bins=new int[8];}
- static void Main(string[] a){if(Environment.GetEnvironmentVariable("WATCH") is { } w_)Foe.Watches=w_!="0";
+ static void Main(string[] a){Component.Priestess=a.Contains("who=celestia")&&a[0]!="wake";if(Environment.GetEnvironmentVariable("WATCH") is { } w_)Foe.Watches=w_!="0";
   if(Environment.GetEnvironmentVariable("GOLD")=="0")Foe.Golds=false;if(Environment.GetEnvironmentVariable("GOLD")=="1"){Foe.Golds=true;Foe.GoldTurn=0;}if(Environment.GetEnvironmentVariable("FAR")=="1"){Foe.Fars=true;Foe.GoldTurn=1;}if(Environment.GetEnvironmentVariable("BIG")=="1"){Foe.GoldTurn=1;Foe.Fars=false;}
   if(Environment.GetEnvironmentVariable("BUILD") is { } b_)Builds.Try=int.Parse(b_);
   if(Environment.GetEnvironmentVariable("CRIT")=="1")Fighter.Fateful=true;
