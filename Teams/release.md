@@ -1,5 +1,22 @@
 # Release lead
 
+## 1.55 is out (1 January 2027, build 61)
+
+- **Out:** built from `97640b86`, version commit `8bb4d039` on `origin/main`, APK 437 MB, Windows 507 MB, small updates from 1.54 (44.1 MB), 1.53 (63.2 MB) and 1.52 (128.5 MB); the download address answers 1.55 from outside. On the Drive (`Latest` and `App versions/1.55 (2027-01-01)`). Released by Release lead 155.
+- **In:** Fight `65c623a3` (Amarante and Solenne in place of Severine and Nashira, Tansy as Supporter, Celestia and Anselm offered, golden soldiers, `Amounts.MaxAll` on, hero health x2, enemy health x2.2), Model `f8255ad0` (Amarante, Solenne, Suyin, Celestia round two), Words `ca97ddaa`, Story `67b3ccb6` (Amarante's text in, Severine's out).
+- **Not in, nothing to join:** Environment `4e6c8a7d` was already in 1.54. Anselm has no model: he is offered with the plain body (`Arena.Of`); his model goes in a later version.
+- **Patch lines:** the four lines of the words writer, word for word; the first is split in two because one line may hold only 120 letters. They say nothing of Celestia, Anselm, the golden soldiers or the new health (the UI writer's to add if wanted).
+- **Checked:** compile and editor compile, old saves (`three.sh saves`: saves are keyed by class, so Severine's and Nashira's become Amarante's and Solenne's without a conversion; the check does not name them), one demo fight in silent batch Unity on `f9c076ab` (`fight: passed`, no exception), update download.
+- **Seen in the demo:** the demo team (Lin, Amarante, Lielle, Solenne, Tansy, all level 30) was **defeated in round 3** with the new enemy health. The simulator said 100 % won; the demo autopilot may play worse than the simulator, but Fight should look at it (`D:/AnimeArt/HeroGacha/work/release-155/demo/end.png`).
+- **Not checked:** phone, Windows self-update, the golden soldiers and Celestia or Anselm in the running game (Fight never saw them in Unity), Solenne's fire, the new pages of both.
+- **Space:** E: had 21 GB, 25 are needed. The `Library` folders of the idle worktrees `release-134` and `vfx-marks` were removed (regenerable).
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-155/turn.sh` (through `heavy.py`) and `ship.py`, from `.claude/worktrees/reverent-wu-447d64` (branch `claude/release-155`). The main folder was not pulled.
+- **Traps:**
+  - `release.py` writes the block of the new version into `notes.txt` itself. A words branch that already holds `# <build> <version>` at the top gives a double block: take it out before shipping and pass the same lines to `release.py` (done here, `97640b86`).
+  - A patch line is at most 120 letters; words branches write longer ones. Split, never reword.
+  - A merge of a words branch that "holds an older fight branch" is harmless when the newest fight branch is merged first; `git merge <fight commit>` then says "Already up to date".
+  - `du` over all worktree `Library` folders takes more than five minutes. Look at the three known large ones instead (`story-lead-5-166120` 3.8 GB, `vfx-marks`, `release-134`).
+
 ## 1.54 is out (1 January 2027, build 60)
 
 - **Out:** built from `cf1cab0e`, version commit `fe09c668` on `origin/main`, APK 394 MB, Windows 474 MB, small updates from 1.53 (23.2 MB), 1.52 (88.6 MB) and 1.51 (103.6 MB); the download address answers 1.54 from outside. On the Drive (`Latest` and `App versions/1.54 (2027-01-01)`). Released by Design lead 152.
