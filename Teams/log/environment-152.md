@@ -10,9 +10,10 @@
   4. [x] READY for each set
   5. [ ] The Design lead's own ground pictures (asked: lin-village, lamp-road, silver-city, red-fortress, hidden-village, then mountain-yard); until then the shared stones in the place's colour
 - 1.51 is out and joined into this branch. Seventh place: **vellamar-quay** (`quay`), chapters 51, 52, 54 to 60, seen in real fights (`run8/quay.jpg`).
-- **Next step, when it is out and the pictures are there:**
-  1. `D:/AnimeArt/env/Scripts/python.exe -I Tools/scenery/ground.py D:/AnimeArt/HeroGacha/work/backgrounds-2027-01-01/places Assets/Game/Resources/Scenery lin-village mountain-yard silver-city lamp-road red-fortress hidden-village` (checks shape and seam, writes `<id>-ground.png`; tested on `ground-court-7.png` and a cut picture). The Design lead draws in the order lin-village, lamp-road, silver-city, red-fortress, hidden-village; mountain-yard is in their list of chapters 1 to 12.
-  2. Commit, then `turn.sh <folder> size:phone places` through `heavy.py`, look at the pictures: a ground is not tinted by `Scenery.cs`, so one that is too bright for the heroes shows only there. Commit the new `.meta` files.
+- **Own grounds** (Design lead, 1 January 2027) for lin-village, lamp-road, silver-city, red-fortress and hidden-village are in the game folder (`3b2daf63`); mountain-yard and vellamar-quay still use the shared stones. `strength` and `colour` in `Scenery.cs` show a ground darker or calmer than it was painted; the pictures themselves are not changed.
+- **Next step:**
+  1. They are not yet looked at in the game: `turn.sh <folder> size:phone places` through `heavy.py` (`run12`, waits for the 1.52 build), then correct `strength` and `colour`, so that the heroes stand out.
+  2. Grounds for mountain-yard and vellamar-quay when they are drawn: `ground.py`, as above.
   3. Further sets, ids and look words from `Design/backgrounds/PLACES.md`: far-glade (7 chapters), then pale-shore, ice-valley, gale-pass, white-vault, kiln (4 each).
 
 ## What it costs (editor, RTX 3070, 1920 x 1080, 32 enemies, mean GPU time of a picture)
