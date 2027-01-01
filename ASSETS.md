@@ -76,4 +76,4 @@
 
 ## Battle scenery (1 January 2027)
 
-`Assets/Game/Resources/Scenery/*.bytes` and `*-shade.png`: our own models, built by the scripts in `Tools/scenery/` in Blender; nothing from outside. The `<place id>-ground.png` of the seven places (Design lead, 1 January 2027; seeds 101, 102, 111, 120, 126, 137, 138) and `stones-ground.png`: drawn with the project's background flow (`Design/BACKGROUNDS.md`, `ground-court-11.png` of 1 January 2027).
+`Assets/Game/Resources/Scenery/*.bytes` and `*-shade.png`: our own models, built by the scripts in `Tools/scenery/` in Blender; nothing from outside. The `<place id>-ground.png` of the thirteen places (Design lead, 1 January 2027; seeds 101, 102, 111, 120, 122, 123, 125, 126, 130, 133, 134, 137, 138; band edges bent or cut off by `Tools/scenery/ground.py`) and `stones-ground.png`: drawn with the project's background flow (`Design/BACKGROUNDS.md`, `ground-court-11.png` of 1 January 2027).
