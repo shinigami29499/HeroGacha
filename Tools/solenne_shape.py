@@ -119,9 +119,12 @@ def _hung(u, v):
 def _fall_end(c, i, x): P_ = [_F[(i + k) % FALLS, 20] for k in (-1, 0, 1, 2)]; return .5 * (2 * P_[1] + (P_[2] - P_[0]) * x + (2 * P_[0] - 5 * P_[1] + 4 * P_[2] - P_[3]) * x * x + (3 * P_[1] - P_[0] - 3 * P_[2] + P_[3]) * x ** 3)
 OUTER = 1 if hung(0, .3, .001)[0] > hung(0, .3)[0] else -1
 def sleeve(s, u, v): return turned_back(s, hung(u, v))
-def sleeve_light(s, u, v):
-    """Which way the cloth of a sleeve faces the light, the same for its outer and its inner side and without its folds: light goes through thin cloth, so it is never dark and bright in turns. Half of it is the round of the sleeve, half the way up as it hangs."""
-    mid = sum(np.array(hung(k / FALLS, v)) for k in range(FALLS)) / FALLS; o = np.array(hung(u, v)) - mid; o[2] = 0; n = .55 * o / (np.linalg.norm(o) + 1e-6) + np.array((0, 0, .62)); a, b = Vector(turned_back(s, n + np.array(SHOULDER))), Vector(turned_back(s, SHOULDER)); return (a - b).normalized()
+def _middle(u, v): return sum(np.array(hung(u + (k - 2) / 5 / FALLS, v)) for k in range(5)) / 5          # the cloth without its folds
+def _faces(u, v): a = _middle(u + .012, v) - _middle(u - .012, v); b = _middle(u, min(1, v + .02)) - _middle(u, max(0, v - .02)); n = np.cross(a, b); return n / (np.linalg.norm(n) + 1e-9)
+_SIDE = 1 if _faces(.25, .3) @ (_middle(.25, .3) - _middle(.75, .3)) > 0 else -1
+def sleeve_light(s, u, v, side=1):
+    """Which way the cloth of a sleeve faces, without its folds, so that it is not dark and bright in turns; the outside a little more upwards. side: 1 outside, -1 inside. The two sides must look away from each other: the game draws its outline along these normals, a centimetre wide, and the outline of a side that looked through the cloth would stand dark on the other one."""
+    n = _SIDE * side * _faces(u, v) + np.array((0, 0, .22 if side > 0 else 0)); a, b = Vector(turned_back(s, n + np.array(SHOULDER))), Vector(turned_back(s, SHOULDER)); return (a - b).normalized()
 
 # ---------------------------------------------------------------- hair. The crown is one round shape; below it the long hair is a wide bow behind her (u from her right front edge -1 to her left 1).
 CROWN, CSIZE = np.array((0, .003, 1.420)), (.1095, .1165, .1215, .108)          # middle; half width, front, back, up

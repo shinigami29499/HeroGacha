@@ -105,8 +105,10 @@ def hair_light():
             if not way: continue
             p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .68)).normalized()
             if isinstance(way, Vector): n = way
-            elif way == "head": n = n.lerp(d, .88).normalized() if n.dot(d) > -.2 else n
-            elif way == "petal": n = Vector((-.55, -.60, .40)).normalized()
+            elif way == "sunk": f = Vector((0, -.94, .34)); k = n.dot(f); n = (n + f * .6).normalized() if k > .45 else ((n - f * k) * .45 - f * .9).normalized()
+            elif way == "inner": f = Vector((.6 if p.x > 0 else -.6, -.8, 0)); k = n.dot(f); n = n if k > .45 else ((n - f * k) * .6 - f * .6).normalized()          # the light hair inside lies strand on strand: their outlines stay behind the next one
+            elif way == "head": n = n.lerp(d, .88).normalized() if n.dot(d) > .12 else n          # only what faces outwards: the outline of a back that looked outwards came through the front
+            elif way == "petal": n = Vector((-.55, -.60, .40) if n.dot(Vector((-.55, -.60, .40))) > 0 else (.55, .60, .40)).normalized()          # front and back of a petal: with one way for both the white flower lay under its own dark outline
             elif n.z > .42: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * .9075 + Vector((0, 0, .42))
             out[l.index] = n
         for p in me.polygons:                            # the game draws its own straight band where a normal rises to .55; ours is painted, broken as on the sheet, so no face of the head crosses that height

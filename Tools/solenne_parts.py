@@ -84,8 +84,13 @@ LT, LH = np.linspace(-1, 1, 33 if LOW else 57), np.linspace(1, 0, 10 if LOW else
 surface([[lined(t, h, .0012) for t in LT] for h in LH], "white", same, lambda i, j: .62, thick=.0030)
 on_front = lambda x, y, off=0: front(x, y, off)
 # straps from the choker, crossed in front, to a rosette on each side
+SMOOTHED = {}          # corners that face otherwise than they are built: sunk() for the small gold, one_light() for the hair, sleeve_light() for the sleeves
+def sunk(first):
+    """Small gold on her breast: only its front looks forwards, all the rest into her. So the wide outline of the game stays narrow and behind it, and does not cover it."""
+    for i in range(first, len(V)): SMOOTHED[i] = "sunk"
 def bar(pts, r, over=0, weight=trunk):
-    ribbon(on_front, smooth(pts, 3), r, "gold", weight, up=.0050 + over, thick=.0085, light=lambda t: .50 + .22 * math.sin(7 * t))
+    first = len(V)
+    ribbon(on_front, smooth(pts, 3), r, "gold", weight, up=.0050 + over, thick=.0085, light=lambda t: .50 + .22 * math.sin(7 * t)); sunk(first)
 for s in (1, -1): bar([(s * .0365, 1.2635), (s * .019, 1.2480), (0, 1.2325), (-s * .030, 1.2080), (-s * .068, 1.1755)], .0018, .0026 if s > 0 else 0)
 @whole
 def rosette(s):
@@ -93,10 +98,11 @@ def rosette(s):
     first = len(V); loft(rings, "gold", trunk)
     for i in range(7):
         for q in range(n): TONE[first + i * n + q] = (-.4, -.4, .50, .74, .16, .66, .92)[i] + .14 * math.cos(math.tau * q / n - 1.9) - (.42 if q % 2 and i in (2, 3, 5) else 0); TONE[first + i * n + q] = max(.03, min(1, TONE[first + i * n + q]))
+k0 = len(V)
 for s in (1, -1): rosette(s)
 # the pendant under the crossing: a small lily of one piece, its leaves and its drop are light painted on it. As five small balls it was nearly all outline.
 LILY = ((.0190, .0010), (.0165, .0036), (.0130, .0058), (.0095, .0056), (.0068, .0050), (.0046, .0090), (.0024, .0145), (.0002, .0162), (-.0024, .0140), (-.0046, .0092), (-.0066, .0070), (-.0086, .0066), (-.0106, .0058), (-.0126, .0042), (-.0144, .0014))          # height above its middle, half width
-surface([[front(h * w, 1.2085 + z - .0022 * abs(h) * (w > .009), .0074 + .0022 * (1 - h * h)) for h in np.linspace(-1, 1, 9)] for z, w in LILY], "gold", trunk, lambda i, j: .46 + .46 * g_(j, .5, .16) + .30 * g_(i, .48, .07) * g_(abs(j - .5), .32, .12) - .34 * g_(i, .31, .035) - .30 * g_(i, .70, .035), thick=.0030)
+surface([[front(h * w, 1.2085 + z - .0022 * abs(h) * (w > .009), .0074 + .0022 * (1 - h * h)) for h in np.linspace(-1, 1, 9)] for z, w in LILY], "gold", trunk, lambda i, j: .46 + .46 * g_(j, .5, .16) + .30 * g_(i, .48, .07) * g_(abs(j - .5), .32, .12) - .34 * g_(i, .31, .035) - .30 * g_(i, .70, .035), thick=.0030); sunk(k0)
 # choker: a broad gold band, a little higher behind, engraved like the belt
 def neck(t, a, off=0):
     """t: from the lower edge (0) to the upper (1)."""
@@ -192,7 +198,6 @@ def tie_skirt(u, v, p):
 FRONTU = lambda x, z: 1 - (x - _c(z, EZ, FROX)) / -.6
 cloth(lambda u, v: G(*skirt(u, z_(u, v))), vs_, 112 if LOW else 160, .0046, tie_skirt, "white", "lining", small_skirt, .0045, "white", tuple(G(0, .01, .60)), light=lambda u, v: .7, uv_out=on_skirt, under=lambda u, v: .50 - .26 * math.cos(math.tau * 9 * u + .6) * v - .30 * step(.25, 0, v))
 # ---------------------------------------------------------------- arms: bare to the band, the sleeve over the forearm, the hand of the common body
-SMOOTHED = {}          # corners that face the light otherwise than they are built: one_light() for the hair, sleeve_light() for the sleeves
 def around_arm(s, x, a, off=0):
     """a: 0 is behind, a quarter turn is up (the outside, once the arm hangs). x: how far from the middle, the arm straight."""
     r = _c(x, (.055, .080, .100, .118, .135, .150, .170, .190, .220, .260, .290, .310, .335, .360, .400, .440, .470, .500), (.0340, .0365, .0380, .0378, .0355, .0332, .0308, .0296, .0288, .0276, .0264, .0258, .0270, .0270, .0252, .0226, .0206, .0202))
@@ -214,7 +219,7 @@ for s in (1, -1):
         for b in range(n): q = (a * n + b, a * n + (b + 1) % n, (a + 1) * n + (b + 1) % n, (a + 1) * n + b); F_ += [q, tuple(o + c for c in reversed(q))]
     last = (len(RV) - 1) * n; F_ += [(last + b, last + (b + 1) % n, o + last + (b + 1) % n, o + last + b) for b in range(n)] + [(b, o + b, o + (b + 1) % n, (b + 1) % n) for b in range(n)]
     ways = iter([tie_sleeve(u, v) for u, v in flat + flat]); tie = lambda p: next(ways); tie.region = small_sleeve; add([p for r in outside for p in r] + [p for r in inside for p in r], F_, "veil", tie)
-    SMOOTHED.update({first + q + i: sleeve_light(s, u, v) for i, (u, v) in enumerate(flat) for q in (0, o)})
+    SMOOTHED.update({first + q + i: sleeve_light(s, u, v, side) for i, (u, v) in enumerate(flat) for q, side in ((0, 1), (o, -1))})
     ax = np.array([math.cos(LOWERED), 0, -math.sin(LOWERED)]); sh = np.array(SHOULDER)
     for i, (u, v) in enumerate(flat):
         p = np.array(hung(u, v)); d = p - sh; l = float(d @ ax); near = np.linalg.norm(d - ax * l); arm_ = step(.105, .045, near) * step(.40, .33, l) * .85
@@ -233,7 +238,13 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
     for i in range(n):
         u = i / (n - 1); p = U(q[i]); d = U(q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized(); out = before if before is not None else U((p.x, p.y - .02, 0)) if centre == "axis" else p - mid; out = (out - d * out.dot(d)).normalized(); a = d.cross(out); before = out if centre == "axis" else None; r = max(.0006, wide * shape(u))
         ring_ = [p + a * math.cos(g) * r + out * math.sin(g) * r * thick for g in np.linspace(0, math.tau, 8, False)]; tint += [(pink or pinkness)(e.x, e.z) for e in ring_]; rings.append([H(*e) for e in ring_])
-    first = len(V); loft(rings, colour, weight, "HAIR"); one_light(first, lie); LENGTH.update({first + i: t for i, t in enumerate(tint)}); LENGTH.update({first + len(tint): tint[0], first + len(tint) + 1: tint[-1]})
+    first = len(V); loft(rings, colour, weight, "HAIR"); one_light(first, lie)
+    if lie != "head" and len(V) > first:          # towards its point a curl is thinner than the outline of the game, which turned it into a thick dark claw: there the normals look back to its root, so that the outline stays inside the curl
+        for i, r in enumerate(rings):
+            k = step(.60, .90, i / (n - 1)); m_ = sum((Vector(p) for p in r), Vector((0, 0, 0))) / len(r); d = (Vector(rings[min(i + 1, n - 1)][0]) - Vector(rings[max(i - 1, 0)][0])).normalized()
+            if k > .02: SMOOTHED.update({first + i * 8 + j: ((Vector(p) - m_).normalized() * (1 - k) - d * 1.2 * k).normalized() for j, p in enumerate(r)})
+        SMOOTHED[first + 8 * n + 1] = -d
+    LENGTH.update({first + i: t for i, t in enumerate(tint)}); LENGTH.update({first + len(tint): tint[0], first + len(tint) + 1: tint[-1]})
     shade(first, n, 8, lambda u, g: max(0, .56 - dark + shine * math.exp(-((u - streak) / .09) ** 2) * (math.sin(g) > .3) - .42 * max(0, math.cos(g)) ** 1.5 - .10 * u))
 # the crown: a closed cap in the shape of the head; the hair line runs high over the forehead, down before the ear and behind it to the nape
 AZ = np.linspace(-180, 180, 60 if LOW else 100, False); k0 = len(V)
@@ -319,6 +330,7 @@ wall()
 # outer strands, their ways and ends read on the back view (BACK)
 soft_root = lambda u: min(1, .02 + 2.3 * u) ** 1.2 * (1 - max(0, (u - .5) / .5) ** 1.5)          # a strand that comes out of the mass, pointed at both ends
 def long_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .52) / .48) ** 1.35)
+def full_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .66) / .34) ** 1.5)          # for the curls beside her arms, which would be hidden by the sleeves as thin points
 def curl_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .46) / .54) ** 1.10)          # broad to the middle of the curl, then evenly to a thin point
 for i_, (u0, way, wide, colour, lift, swing) in enumerate(BACK):
     wide *= .96 - .22 * step(.35, .62, abs(u0))
@@ -341,19 +353,19 @@ for s in (1, -1):
     side_strand([(.092, .100, 1.370), (.104, .112, 1.340), (.122, .131, 1.300), (.150, .161, 1.250), (.190, .206, 1.205), (.226, .240, 1.165), (.246, .258, 1.128), (.246, .254, 1.098), (.240, .241, 1.076), (.250, .242, 1.056), (.270, .254, 1.046)], .0200, "hair", s, top=1.372, shape=long_shape)
     side_strand([(.106, .076, 1.386), (.112, .088, 1.345), (.126, .106, 1.300), (.150, .140, 1.245), (.182, .178, 1.195), (.208, .208, 1.150), (.223, .225, 1.105), (.220, .221, 1.062), (.219, .217, 1.025), (.236, .226, 1.000), (.262, .240, .988)], .0215, "mid", s, top=1.388, shape=long_shape)
     side_strand([(.111, .054, 1.394), (.114, .060, 1.345), (.124, .076, 1.300), (.146, .110, 1.240), (.170, .144, 1.190), (.185, .168, 1.135), (.187, .178, 1.085), (.177, .163, 1.030), (.170, .156, .985), (.177, .166, .950), (.192, .184, .930)], .0210, "hair", s, back=.004, top=1.396, shape=long_shape)
-    side_strand([(.111, .036, 1.398), (.113, .038, 1.345), (.121, .050, 1.300), (.140, .080, 1.250), (.166, .110, 1.205), (.194, .132, 1.165), (.212, .142, 1.128), (.218, .138, 1.096), (.230, .124, 1.076), (.250, .110, 1.064), (.279, .100, 1.068), (.304, .096, 1.090)], .0300, "mid", s, back=.004, top=1.400, shape=long_shape)
+    side_strand([(.111, .036, 1.398), (.113, .038, 1.345), (.121, .050, 1.300), (.140, .080, 1.250), (.166, .110, 1.205), (.194, .132, 1.165), (.212, .142, 1.128), (.218, .138, 1.096), (.230, .124, 1.076), (.252, .112, 1.058), (.284, .104, 1.056), (.314, .098, 1.076)], .0300, "mid", s, back=.004, top=1.400, shape=full_shape)
     side_strand([(.122, .078, 1.280), (.142, .096, 1.240), (.160, .116, 1.190), (.170, .132, 1.130), (.167, .137, 1.070), (.159, .131, 1.020), (.157, .134, .975), (.167, .150, .942), (.184, .172, .926)], .0180, "hair", s, back=.016, top=1.235, shape=lambda u: soft_root(u) * step(-.02, .30, u))
     side_strand([(.120, .094, 1.300), (.142, .114, 1.262), (.170, .138, 1.224), (.200, .158, 1.190), (.224, .180, 1.160), (.242, .198, 1.134), (.252, .208, 1.106)], .0190, "hair", s, back=.004, top=1.285)
-    side_strand([(.116, .050, 1.340), (.134, .066, 1.292), (.158, .084, 1.250), (.182, .102, 1.212), (.200, .114, 1.178), (.216, .122, 1.150), (.240, .126, 1.132), (.268, .126, 1.134), (.290, .124, 1.152)], .0280, "mid", s, top=1.335)          # one open curl beside each upper arm, as from the front
-    side_strand([(.114, .052, 1.345), (.132, .072, 1.292), (.158, .098, 1.240), (.186, .124, 1.190), (.212, .138, 1.145), (.232, .138, 1.106), (.246, .130, 1.072), (.262, .120, 1.042), (.279, .112, 1.018), (.288, .110, .994), (.284, .112, .970)], .0250, "mid", s, back=.004, top=1.338, shape=long_shape)          # and one down to her elbow, pink from there on
+    side_strand([(.116, .050, 1.340), (.134, .066, 1.292), (.158, .084, 1.250), (.182, .102, 1.212), (.200, .114, 1.178), (.216, .122, 1.150), (.240, .126, 1.132), (.268, .126, 1.134), (.290, .124, 1.152)], .0280, "mid", s, top=1.335, shape=lambda u: min(1, .02 + 2.3 * u) ** 1.2 * (1 - max(0, (u - .62) / .38) ** 1.5))          # one open curl beside each upper arm, as from the front
+    side_strand([(.114, .052, 1.345), (.132, .072, 1.292), (.158, .098, 1.240), (.186, .124, 1.190), (.212, .138, 1.145), (.232, .138, 1.106), (.254, .132, 1.074), (.280, .124, 1.046), (.303, .118, 1.018), (.314, .116, .990), (.306, .118, .962)], .0270, "mid", s, back=.004, top=1.338, shape=full_shape)          # and one down to her elbow, pink from there on
 # the lighter hair inside: beside the neck and, further down, beside the belt
 for s in (1, -1):
     zp = [1.350, 1.320, 1.290, 1.260, 1.230, 1.200, 1.170, 1.140, 1.110, 1.080, 1.050, 1.020, .995]; up_ = np.linspace(.42, 1, 8 if LOW else 14); mf2 = lambda z, s=s: float(np.interp(z, (.98, 1.05, 1.12, 1.20, 1.28, 1.34), (.084, .078, .070, .058, .040, .028))) + (.016 * step(1.375, 1.340, z) * step(1.10, 1.20, z) if s < 0 else 0); inner = lambda u, z: (s * _mw(z) * (.93 - .22 * step(1.12, 1.0, z) - .09 * step(1.15, 1.23, z)) * math.sin(u * math.pi / 2), mf2(z) + (_mb(z) - .035 - mf2(z)) * (1 - math.sin(u * math.pi / 2)), z)
     row_u = up_ if s < 0 else up_[::-1]; grid = [[inner(u, z + (.030 * abs(math.sin(9 * u)) if z < 1.0 else 0)) for u in row_u] for z in zp]; first = len(V); w_ = [on_mane(s * u, z) for z in zp for u in row_u]; it_ = iter(w_ + w_ + w_); tie = lambda p: next(it_); tie.region = None
-    surface([[H(*p) for p in r] for r in grid], "peach", tie, lambda i, j: .55 + .20 * math.sin(23 * j) * step(0, .3, i) - .22 * step(.25, 0, i), "HAIR", thick=.004 / BIG); one_light(first, "side"); LENGTH.update({k: step(1.06, .96, grid[(k - first) // len(up_) % len(zp)][0][2]) for k in range(first, len(V))})
+    surface([[H(*p) for p in r] for r in grid], "peach", tie, lambda i, j: .55 + .20 * math.sin(23 * j) * step(0, .3, i) - .22 * step(.25, 0, i), "HAIR", thick=.004 / BIG); one_light(first, "inner"); LENGTH.update({k: step(1.06, .96, grid[(k - first) // len(up_) % len(zp)][0][2]) for k in range(first, len(V))})
     for x0, x1, y0, y1, end, wide, out in ((.070, .125, .066, .096, .995, .0250, .010), (.058, .142, .074, .110, .970, .0280, .014), (.080, .160, .066, .106, .985, .0270, .016), (.048, .108, .080, .092, 1.005, .0210, -.010), (.092, .180, .062, .108, 1.000, .0230, .014)):
         y0 += 0 if s > 0 else .012; path = [(s * x0, y0 - .012, 1.352), (s * (x0 + .016), y0, 1.290), (s * (x0 + (x1 - x0) * .55), y0 + (y1 - y0) * .4, 1.215), (s * (x0 + (x1 - x0) * .9), y0 + (y1 - y0) * .8, 1.130), (s * x1, y1, 1.060), (s * x1, y1 + .004, end + .035), (s * (x1 + out * .6), y1 + .006, end + .006), (s * (x1 + out * 1.8), y1 + .008, end)]; n = 14 if LOW else 21; q = flow(path, n)
-        lock(path, wide, "peach", .30, long_tie([s * .93] * n, [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.42, shine=.16, lie="side", pink=lambda x, z: step(1.05, .95, z))
+        lock(path, wide, "peach", .30, long_tie([s * .93] * n, [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.42, shine=.16, lie="inner", pink=lambda x, z: step(1.05, .95, z))
 # her ears stand free behind the hair of the temples
 for s in (1, -1):
     C_ = U((s * .0850, .0110, 1.3730)); fw_ = U((s * .30, -1, 0)).normalized(); o_ = U((s * 1, .30, 0)).normalized(); up_ = U((0, .22, 1)).normalized()
