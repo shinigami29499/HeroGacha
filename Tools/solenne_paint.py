@@ -57,7 +57,7 @@ def paint_skirt():
     crease = np.zeros(x.shape)
     for p, d in PLEATS: q = d * (u - p); crease = np.maximum(crease, np.where(q >= 0, np.exp(-q / (.004 + .020 * v)), 0))
     up = .88 + .03 * np.cos(math.tau * 9 * u + .6) * np.minimum(1, v * 1.8) - .46 * crease * st(.16, .55, v) - 1.25 * dark - light
-    up -= .30 * st(.060, .008, v) + .50 * (.5 + .5 * np.cos(math.tau * (23 * u + .35 * np.sin(math.tau * 5 * u)) + 1)) ** 5 * st(.06 + .07 * (.5 + .5 * np.sin(math.tau * 7.3 * u)), .02, v)          # gathered under the belt
+    up -= .30 * st(.060, .008, v) + .50 * (.5 + .5 * np.cos(math.tau * (23 * u + .35 * np.sin(math.tau * 5 * u)) + 1)) ** 5 * st(.045, .015, v)          # gathered under the belt
     up -= .16 * st(.86, 1.0, np.abs(x) / wide)          # the sides turn away from the light
     q = np.interp(z, *ROLL); on = (u > .9) & (z < .47); up += on * (.20 * st(q - .001, q + .003, x) - .50 * st(q - .026, q - .003, x) * (x < q))
     up -= .60 * (u > .75) * (z < .24) * st(.0008, -.0008, z - np.interp(x, [c[0] for c in CURL], [c[1] for c in CURL])) * (x < CURL[-1][0] + .001)          # under the turned corner one looks at the inner side
@@ -111,6 +111,7 @@ def paint_crown():
     for s in (1, -1):
         for p, bend, w, much, top in ((180, 0, .0005, .30, 70), (171, 4, .0008, .62, 84), (156, 7, .0006, .50, 80), (139, 8, .0009, .66, 84), (121, 7, .0006, .50, 78), (103, 5, .0009, .66, 84), (86, 3, .0006, .50, 80), (70, 2, .0008, .60, 84), (52, 0, .0006, .5, 78)):
             way = s * (p + bend * np.sin(np.clip((el + 20) / 100, 0, 1) * math.pi)); off = np.abs((az - way + 180) % 360 - 180) * np.maximum(.02, np.cos(np.radians(el))) * .00195; dark = np.maximum(dark, much * st(1.25 * w, .55 * w, off) * st(top, top - 14, el))
+    dark = np.maximum(dark, .85 * st(.0013, .0006, np.abs(x)) * st(.01, -.02, y) * st(1.487, 1.496, z))          # the parting
     across_ = az * np.cos(np.radians(el)) * .00195; return inks("hair", .54 + .46 * glint(x, y, z) + fine_hair(across_) * 1.1 - .16 * st(1.430, 1.375, z) - .10 * st(1.500, 1.526, z) - .60 * dark)
 def piece_grid(i, n, m):
     """Corners of a broad piece of hair: rows from the root to the point, columns from its first edge to the second. 0 to 5: the fringe (PIECES), 6 and 7: the lock at her left and at her right side."""
