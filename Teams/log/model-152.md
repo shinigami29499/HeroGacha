@@ -159,3 +159,11 @@
 - **How the two were joined:** each branch had renamed one old hero in the same lines. All three sides were given both new names, then merged. `Tools/paint_eyes.py` and `Tools/paint_face.py` keep the old heroes' entries on purpose.
 - **Not checked:** hero pages, phone, other graphics levels, Solenne's skills and ultimate in pictures.
 - **For others:** Fight and VFX: her fire skills, she still throws violet stars. Design: her skill squares. UI writer: `role.Nashira` in `screens.txt`, Nashira in `playground.txt` (11 lines) and `notes.txt` (4). Reinhart is painted without the five-step squeeze from now on, which makes him slightly clearer; only his stand and Attack 1 were looked at.
+
+## Film of the joined branch, and Suyin's first build in Unity (1 January 2027, 15:58)
+
+- **Joined branch:** film `suyin-f/` (Suyin), `suyin-f-1/` (Solenne), `suyin-f-2/` (Amarante) from `claude/model-152-suyin-in` `7281b1bd`, which is `claude/model-152-two` plus Suyin. Solenne (stand, Attack 2) and Amarante (stand, Attack 1) look as they did on their own branches. With that `model-152-two` is filmed too, except for what Suyin adds.
+- **"The empty hand leads the blade WRONG" in the films:** these lines stand in every film of Amarante as well; the lead had searched the results only for crashes. Looked at now. Amarante holds her long sword in both hands, so in the wind-up, with the blade behind her, the lower hand must be in front: a false alarm, the check was written for blades held in one hand (`Hero.WrongHand`). Suyin points at the enemy with her free hand before the chop, as her poses intend.
+- **Suyin, build `f`, not accepted.** From the game camera the hat hides her whole face while she stands, runs and attacks. The owner's card shows the answer: she lifts the brim with her left hand and the hat is tipped back. Second round for her builder: a hat that can be tipped, the chest opening in gourd shape, finer clasps, hair with strands and shine, eyes as on the sheet, sheer sleeves, longer hat bands, less blue in the shade of the white.
+- **Her poses:** 23 of 62 runs of `blade who=suyin` are WRONG: the blade up to 5.7 cm in her body, turns of 60 degrees from one picture to the next outside a blow. They are older than the new model. A pose worker takes them.
+- **In work:** Suyin (builder and pose worker), Celestia (first build). Next: Anselm.
