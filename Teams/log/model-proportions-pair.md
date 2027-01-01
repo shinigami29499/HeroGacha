@@ -1,11 +1,11 @@
 # Proportion rebuild: Lin and Reinhart proof pair
 
 - **Task:** Rebuild Lin and Reinhart to the body proportion standard, then check the pair in the game.
-- **Held by:** Copilot Model lead, Orca session dabe0fb6-d1cd-4b36-b343-c63325a7e051, since 2 January 2027; taking over after the proof worker failed.
-- **Status:** Stopped after two face-comparison failures. The prototypes are not READY and are not installed.
-- **Plan:** [x] Read the standard and base handoff. [x] Build both proof models without installing them. [ ] Fix and check the shared face. [ ] Check appearance, weapons and motion. [ ] Add the game-side build support before any Unity test, then report the evidence and gaps.
-- **Result:** The starting branch was `claude/proportions-pair` at `8e97a966`. Lin and Reinhart were built as review-only prototypes with `STANDARD` set to `female` and `male` respectively, without changing either builder. Both pass the body measurements, but neither passes the face comparison.
-- **Next step:** A fresh worker should reconcile both hero builders' face-shaping and mesh cuts with the shared-face rule, then repeat both comparisons. Preserve the characters' individual eyes, brows, hair and paint. Do not retry the same failing check without a change.
+- **Held by:** Copilot coordinator, Orca session b86d1192-7577-4fd6-84d9-d7422caa7de6, since 2 January 2027, from Copilot Model lead dabe0fb6-d1cd-4b36-b343-c63325a7e051.
+- **Status:** Working on the face mismatch. Prototypes are not READY and are not installed.
+- **Plan:** [x] Read the standard and base handoff. [x] Build both proof models without installing them. [x] Record body and face comparison results. [ ] Find the causes and make both faces follow the shared-face rule. [ ] Rebuild and rerun both comparisons. [ ] Check appearance, weapons and motion. [ ] Add game-side build support before any Unity test, then report evidence and gaps.
+- **Result:** The starting branch was `claude/proportions-pair` at `f3a41dec`. Lin and Reinhart meet body measurements but both face comparisons fail. The face widths and eye spacing differ; topology also differs.
+- **Next step:** Compare both builders' face pipeline against the exact shared-face dimensions before editing. Preserve each character's eyes, brows, hair and paint. Do not retry the same failing check without a change.
 
 The standard applies to body features, not collision or camera settings. The owner asks for one quick face look and an acceptable result until the Blender rules are set next week; the coordinator confirmed the old 90% gate is lifted.
 
