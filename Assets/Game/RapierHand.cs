@@ -53,6 +53,8 @@ public class RapierHand
     public Vector3 Way => blade.rotation * Quaternion.Inverse(bladeRest) * Vector3.forward; public Vector3 Grip => blade.position; public Vector3 Point => blade.position + Way * (Blade * Size); public float Pierced => Within(blade.position, Way, .14f, Blade); public float Wrist { get; private set; }
     /// <summary>For the checks: the same for the long grip behind her fist, which ends in the ring of the pommel; 0: a short grip.</summary>
     public float Poked => Long ? Within(blade.position, -Way, .05f, Pommel) : 0;
+    /// <summary>For the checks: how far the lower end of the long sword, point or pommel, is under the floor, metres.</summary>
+    public float Under => root.position.y - blade.position.y - Mathf.Min(Way.y * Blade, Long ? -Way.y * Pommel : 0);
     public float Turned { get; private set; } public string Asked => (Quaternion.Inverse(root.rotation) * way).ToString();
     float Size => 1;
 
@@ -60,6 +62,8 @@ public class RapierHand
     public void Lay(Pose p, Vector3 ahead, Vector3 near, float share)
     {
         if (share <= 0) return; if (Katana && dropped <= 0) blade.localPosition = gripRest; laid = Time.frameCount; if (Katana) { both = p.both * share; rests = p.hold * share; sheath = p.sheath * share; } else if (!Great) hush = p.hold * share; var carried = Sunk(Carry()); var asked = ahead * p.staff.x + Vector3.up * p.staff.y + near * p.staff.z;
+        // The long sword, carried: halfway between two poses that point opposite ways it goes round outside her, level; the plain mixture would send it straight down into the floor.
+        if (Long && Struck < Time.frameCount - 1 && p.aim >= 1) { float little = 1 - asked.magnitude / .7f; if (little > 0) { asked.y *= 1 - little; asked += root.right * little; } }
         way = p.aim <= 0 || asked.sqrMagnitude < 1e-6f ? carried : Between(carried, asked.normalized, p.aim); if (Struck < Time.frameCount - 1) way = OffBody(way); way = Eased(way); Turn(way, share); Close(share); whole = share >= 1;
     }
 
@@ -77,10 +81,10 @@ public class RapierHand
 
     float Most => (Struck >= Time.frameCount - 1 ? Swift : Calm) * Dt;
 
-    /// <summary>From a so many degrees towards b, both in the axes of her body; a long way round goes low and outside, or above her when she lies.</summary>
+    /// <summary>From a so many degrees towards b, both in the axes of her body; a long way round goes low and outside (the long sword level and outside, or it would meet the floor), or above her when she lies.</summary>
     Vector3 Swung(Vector3 a, Vector3 b, float degrees)
     {
-        var axis = Vector3.Cross(a, b); if (Vector3.Angle(a, b) > 90) { var by = new Vector3(.75f, lies > 0 ? .8f : -.8f, 0); axis = Vector3.Cross(a, by).normalized * Vector3.Angle(a, by) + Vector3.Cross(by, b).normalized * Vector3.Angle(by, b); }
+        var axis = Vector3.Cross(a, b); if (Vector3.Angle(a, b) > 90) { var by = new Vector3(.75f, lies > 0 ? .8f : Long ? -.2f : -.8f, 0); axis = Vector3.Cross(a, by).normalized * Vector3.Angle(a, by) + Vector3.Cross(by, b).normalized * Vector3.Angle(by, b); }
         return axis.sqrMagnitude < 1e-9f ? b : Quaternion.AngleAxis(degrees, axis.normalized) * a;
     }
     Vector3 Between(Vector3 a, Vector3 b, float t) { if (t <= 0) return a; if (t >= 1) return b; var back = Quaternion.Inverse(root.rotation); a = back * a; b = back * b; return root.rotation * Swung(a, b, Vector3.Angle(a, b) * t); }
@@ -126,8 +130,14 @@ public class RapierHand
     {
         for (int k = 0; k < 3; k++)
         {
-            float deep = Within(blade.position, -Way, .05f, Pommel, Cloth, out var out_); if (deep <= .001f) return; var to = Way; var elbow = lower.position - (upper.position + hand.position) / 2;
+            float deep = Within(blade.position, -Way, .05f, Pommel, Cloth, out var out_); if (deep <= .001f) break; var to = Way; var elbow = lower.position - (upper.position + hand.position) / 2;
             Reach(upper, lower, hand, hand.position + out_ * deep, elbow.sqrMagnitude > 1e-5f ? elbow : Vector3.down); Turn(to, 1);
+        }
+        // Neither the point nor the ring at the other end goes under the floor: what the wrist cannot do the arm does.
+        for (int k = 0; k < 4; k++)
+        {
+            var at = Way; float under = root.position.y + Clear * .5f - blade.position.y - Mathf.Min(at.y * Blade, -at.y * Pommel); if (under <= .001f) break; var bend = lower.position - (upper.position + hand.position) / 2;
+            Reach(upper, lower, hand, hand.position + Vector3.up * under, bend.sqrMagnitude > 1e-5f ? bend : Vector3.up); Turn(at, 1);
         }
     }
     const float Cloth = .02f;          // metres her clothes and the thickness of the grip add to the body
@@ -195,10 +205,10 @@ public class RapierHand
         a.rotation = Quaternion.FromToRotation(b.position - a.position, joint) * a.rotation; b.rotation = Quaternion.FromToRotation(c.position - b.position, a.position + to * d - b.position) * b.rotation;
     }
 
-    /// <summary>When she lies the blade lies too: it sinks to the floor beside her, away from her head.</summary>
+    /// <summary>When she lies the blade lies too: it sinks to the floor beside her, away from her head. The long sword stays down until her hips are off the floor, whatever her trunk does.</summary>
     Vector3 Sunk(Vector3 to)
     {
-        var spine = (neck.position - hips.position).normalized; bool down = spine.y < .45f && hips.position.y - root.position.y < .42f; if (sunkAt < Time.frameCount - 1) lies = 0; if (sunkAt != Time.frameCount) lies = Mathf.MoveTowards(lies, down ? 1 : 0, Dt * 6); sunkAt = Time.frameCount; if (lies <= 0) return to;
+        var spine = (neck.position - hips.position).normalized; bool down = (spine.y < .45f || Long && lies > 0) && hips.position.y - root.position.y < .42f; if (sunkAt < Time.frameCount - 1) lies = 0; if (sunkAt != Time.frameCount) lies = Mathf.MoveTowards(lies, down ? 1 : 0, Dt * 6); sunkAt = Time.frameCount; if (lies <= 0) return to;
         var feet = Vector3.ProjectOnPlane(-spine, Vector3.up).normalized; var out_ = Vector3.ProjectOnPlane(upper.position - upperL.position, Vector3.up); out_ = Vector3.ProjectOnPlane(out_, feet); out_ = out_.sqrMagnitude > 1e-4f ? out_.normalized : Vector3.Cross(Vector3.up, feet);
         float y = Mathf.Clamp((root.position.y + Clear + .01f - blade.position.y) / Blade, -.3f, .3f); var flat = (out_ + feet * .5f).normalized * Mathf.Sqrt(1 - y * y) + Vector3.up * y; return Between(to, flat, Mathf.SmoothStep(0, 1, lies));
     }
