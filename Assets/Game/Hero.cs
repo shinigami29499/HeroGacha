@@ -110,7 +110,7 @@ public partial class Hero : Ranked
     const float DomePush = 4.5f;          // metres a second: how hard a dome throws back whoever strikes it
     const int Sharp = 3, Fans = 3, Fan = 7;          // every so many arrows one is stronger; fans of the storm, arrows of each
     const float SharpTimes = 2;          // the stronger arrow: times the damage
-    const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, InnerFire = 1.2f; const int BlessStacks = 3;          // supporter: seconds, times the speed, times the mana, stacks of attack
+    const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f; const int BlessStacks = 3;          // supporter: seconds, times the speed, stacks of attack
     public float Wait { get; internal set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
     /// <summary>Ultimates are used by themselves as soon as they are worth it.</summary>
@@ -468,7 +468,7 @@ public partial class Hero : Ranked
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt); Listens_(dt);
         if (this == Held) { Safe = true; if (evade >= 0) evade = -1; Tick(Vector3.zero); if (move == null && !Stunned) Play("idle", .2f); return; }
         open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
-        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1));
+        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge);
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * Kit.healing * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it
         Steels_();
