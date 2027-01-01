@@ -100,6 +100,7 @@ public partial class Cloth : MonoBehaviour
             s.light = cloak && s.rows > 4; if (s.light) { s.hold = 1.5f; s.weight = 9; }          // owner, 1 January 2027: "2 floating ribbon b2 her still stiff"
             // Only Solenne's sleeves have nine falls of five pieces, only her skirt has 22 chains. The sleeves hang from a band on the upper arm, far longer than cut for a lowered arm: held to that cut they stood off a raised arm like a board.
             s.drapes = parted && s.chains == 22 || !skirt && !cloak && s.chains == 9 && s.rows == 5; if (s.drapes && !skirt) { s.hold = 1.2f; s.weight = 15; }
+            if (s.drapes && !skirt) s.limbs = new[] { s.limbs[0], left ? L(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .052f) : L(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .052f), trunk };          // her upper arm came through the thin cloth as a pale spot
             sheets.Add(s); if (cloak) Cape = s.now;
         }
         before = transform.localToWorldMatrix; who = GetComponent<Fighter>(); stood = transform.position;
@@ -260,12 +261,12 @@ public partial class Cloth : MonoBehaviour
         }
         if (s.fit < 1) for (int i = 0; i < s.now.Length; i++) s.shown[i] = Vector3.Lerp(s.now[i], s.shown[i], s.fit);
         // The legs have the last word, also on the way there and back and in the middle between the falls: one drawn up under her ran through the cloth, 8 cm deep.
-        for (int turn = 0; turn < 3; turn++)
+        for (int turn = 0; turn < 2; turn++)
         {
             for (int k = 0; k < all - 1; k++) for (int row = 1; row < rows; row++)
             {
                 int i = k * rows + row, j = i + rows; var side = (s.off[i] + s.off[j]).normalized; Vector3 low = (s.shown[i] + s.shown[j]) * .5f, mid = (low + (s.shown[i - 1] + s.shown[j - 1]) * .5f) * .5f;
-                var push = Clears(s, low, side) - low; s.shown[i] += push; s.shown[j] += push; push = Clears(s, mid, side) - mid; s.shown[i] += push; s.shown[j] += push; if (row > 1) { s.shown[i - 1] += push; s.shown[j - 1] += push; }
+                var push = Vector3.ClampMagnitude(Clears(s, low, side) - low, .02f); s.shown[i] += push; s.shown[j] += push; push = Vector3.ClampMagnitude(Clears(s, mid, side) - mid, .02f); s.shown[i] += push; s.shown[j] += push; if (row > 1) { s.shown[i - 1] += push; s.shown[j - 1] += push; }
             }
             for (int i = 0; i < s.now.Length; i++) if (i % rows > 0) { s.shown[i] = Clears(s, s.shown[i], s.off[i]); if (s.shown[i].y < .03f) s.shown[i].y = .03f; }
         }

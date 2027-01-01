@@ -64,7 +64,7 @@ def paint_skirt():
     warm = .22 * bell(365 + x / .000625, 265, 75) * bell(down, 640, 190) * (lead > 0) + .16 * bell(x, -.115, .035) * bell(down, 640, 200) * (lead < 0)          # the legs shine a little through the thin cloth
     near = np.linspace(.70, 1, 301); u_at = lambda x_, z_1: float(near[int(np.argmin([abs(skirt(t, z_1)[0] - x_) for t in near]))]); sheet_ = lambda way: [(u_at(x_, z_1) * 2048, (CTOP - z_1) / (CTOP - hem(u_at(x_, z_1))) * 1024) for x_, z_1 in way]
     lines = [(tapered([((p - .001 * d) * 2048, 1024 * t) for t in np.linspace({.108: .55, .574: .55}.get(p, .62), 1.0, 5)], 2.6), .9) for p, d in PLEATS] + [(tapered(sheet_([(float(np.interp(t, *ROLL)), t) for t in np.linspace(.455, .150, 8)]), 4.0, 14), .95), (tapered(sheet_(CURL + [((q_ - 365) * .000625, 1.008 - w * .000625) for q_, w in ((113, 1347), (98, 1361), (92, 1374), (97, 1386))]), 5.0, 24), 1.0)]
-    return drawn_over(inks("white", up, warm), strokes(lines, u * 2048, v * 1024, soft=.7)[0], "8f879a")
+    return drawn_over(inks("white", up, warm), strokes(lines, u * 2048, v * 1024, soft=.7)[0], "756c82")
 def paint_top(s):
     """One piece of the top, column 0 at the neck opening."""
     global T
