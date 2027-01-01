@@ -12,3 +12,13 @@
   4. Patch notes 1.55, six lines at most (new heroines Amarante and Solenne in place of Severine and Nashira, Celestia back, Anselm new, Tansy's skills if not yet told).
 - **How to go on:** read the Fight lead's log first; if still absent, wake it, do not guess the kits.
 - **Checked:** `origin/main` and `claude/fight-155b` for kits, passives and Tansy's texts. Nothing run in Unity.
+
+## Second round (Fight lead READY, `claude/fight-155b` e80f6fdc merged into this branch)
+
+- **Done:** `screens.txt`: `role.Amarante`, `role.Solenne`, `role.Celestia`, `role.Anselm` written; `role.Severine` and `role.Nashira` removed (the code swap is already in the branch); `role.Tansy` rewritten (she no longer heals outright or revives). `spoken.`/`title.` lines of Severine and Nashira left: story text, on hold.
+- `playground.txt` and `Design/PLAYGROUND_LINES.md`: Solenne's fire rows, Amarante rows (were Severine), Tansy's three moves that changed; Tansy rows added to the mirror.
+- `Kit.cs`: the Fight lead's texts for Amarante, Solenne, Anselm checked against its log and taken as final ("drafts" comments removed). Anselm's ultimate lost the golden-soldier lines (no bodies in the game: rule 1); only the buff, the barrier and its growth after the third use stay. **Restore the soldier line when `Hero.SoldierBodies` is on.** Celestia's (`PriestTexts`) and Tansy's (`Texts`) match the log and stay. Glossary `rejuv` reworded to the plain forms.
+- Knights' passive: already Unbowed (see above); Anselm's has no riposte line because he does not counter.
+- `notes.txt`: patch notes 1.55, 5 lines. Celestia and Anselm are **not** in them: `Amounts.Celestia` and `Amounts.Anselm` are false. Add one line each when the flags turn true.
+- **For the coordinator / Interface / Fight lead:** Tansy's class label is still Healer in code; the owner calls her a Supporter. Class text for it must be written when the code decides (her own class page would otherwise be Evamor's). Fire look for Solenne's effects and skill icons are not words.
+- **Not done:** `WordCheck.cs` examples for the new heroes and anything in Unity (not run here).
