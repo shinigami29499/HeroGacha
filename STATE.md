@@ -10,6 +10,8 @@ Rules the owner gave "for now", "for this session", "for this run" or the like l
 - **Levelling lifted** (owner, 1 January 2027: "Lift leveling system for now. Hero stay at max level and star for now"): every hero at max level and star through one switch in code (Fight lead 155 names it in its log). At wrap-up the coordinator turns the switch off. Also asked, standing: fewer fight checks (only for complex changes) and more hero health so fights last longer.
 
 **All in Orca** (owner, 1 January 2027: "Move all to orca ... For orca only use this chat ... All lead now report to this chat"): the Claude Desktop sessions (coordinator, Model lead 152) are stopped and no longer listed. Orca chats, account Fpt Japan (`a5230469`): `Orca - HeroGacha - Coordinator` (`b86d1192`, the only coordinator; leads report to it), `... - Model lead` (`dabe0fb6`, brief `D:/AnimeArt/HeroGacha/work/briefs/lead-model-orca-2027-01-01.md`: Suyin, Celestia, Anselm, twins, Isveig), `... - Fight lead 155` (`65b9fc61`), `... - UI writer lead 155` (`77a16405`). Three old chats are renamed `CLOSE - HeroGacha - ...`; the CLI cannot delete chats, the owner closes them. Week on the old account 99%.
+**1.55 in work** (1 January 2027, owner: "Start a release lead for 1.55"): `Orca - HeroGacha - Release lead 155` (`a6eaea96`, brief `D:/AnimeArt/HeroGacha/work/briefs/lead-release-155-2027-01-01.md`). Takes the models of Amarante, Solenne, Suyin and Celestia (`claude/model-152-suyin-in`), Fight 155b, words 155, Amarante's story text, and the new floors; Anselm waits for his model.
+
 
 ## 1.47 is out (31 December, build 53)
 
