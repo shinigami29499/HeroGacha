@@ -232,3 +232,10 @@
 - **Not READY.** After round three: join into this branch, film in Unity (`turnx.sh anselm-m "anselm,side,Stand,Run,Attack 1,Attack 2,Heavy hit"`), his own spear and sword moves are not written (he plays Reinhart's guard moves).
 - **Queue after Anselm:** the twins with their two true forms (`Teams/confirmed/twins.md`, art in `work/twins-owner-2027-01-01/`, `twin-black-owner-2027-01-01/`, `twin-wolf-owner-2027-01-01/`), then Isveig (`work/isveig-owner-2027-01-01/`).
 - **Celestia's own moves** (calm high priestess, looks up) are still open: a pose worker.
+
+## Anselm, round three: stopped, not READY (1 January 2027, night)
+
+- `claude/model-152-anselm` `930f26fd`, build `o` (460 bones, coat 0 of 12 WRONG, `attacks 4` 0 WRONG, not seen in Unity, not joined here). Worker scores 86; my look at `work/model-152-anselm/o.jpg` about 84. Better than `l`: pauldrons rounded, hair back a cap, capes drape over the upper arms.
+- **Still under the rule:** face boyish and smooth, hair a stylised cap, tassets plain, pauldron slope, the capes without scrolls, the arms in T-pose (the sheet has an A-pose). Three rounds of a Sonnet worker plateaued at the face and hair; a fourth round at this model tier would likely gain 1 to 2 points.
+- **Decision for the coordinator/owner:** either accept Anselm at about 84 ("acceptable", the owner's words for faces on 1 January) or wait for a stronger model or a hand fix in Blender. I do not ship under 90 on my own.
+- **Next if go:** join `claude/model-152-anselm` here, film in Unity, Anselm's own spear and sword moves (a pose worker), then the twins and Isveig.
