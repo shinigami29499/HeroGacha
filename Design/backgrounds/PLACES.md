@@ -12,7 +12,7 @@ The pictures are our proposal; the places come from the chapter texts (`Assets/G
 | The long road through the valleys (`valley-road`) | 5 | quiet country valley, green and tan farmland, dirt road, low stone walls, a single wooden table set with cups, muted olive green turning to blue grey | 104 |
 | Elm Cross, the town where all woke (`elm-cross`) | 6 | market town with tall timber houses, warm lamps in every window, deep blue evening and gold light | 105 |
 | Tansy's village and its one street (`herb-village`) | 7 33 34 | small farming village, low houses with thatched roofs, herb gardens, huge leeks and marrows, drying herbs, warm green and lamp yellow | 106 |
-| The border road of the golden banner (`dawn-road`) | 8 9 12 | misty border meadows, old stone milestones, golden cloth banner on a wooden pole, pale rose and gold dawn | 107 |
+| The border road of the golden banner (`dawn-road`) | 8 9 12 | misty border grass meadows, short old stone milestones, golden cloth banner on a wooden pole, pale rose and gold dawn | 107 |
 | The camp by the evening road (`evening-road`) | 10 | roadside camp under old leafy oak trees in late summer, green grass, a small campfire, folded blankets, violet and warm orange evening | 108 |
 | The fork with the milestone and the sheepfold (`sheepfold-fork`) | 11 | green summer hill farmland, low dry stone walls, a round dry stone enclosure, a gold painted stone marker, soft noon | 109 |
 | The road north to Argenmere (`silver-road`) | 13 | northern lake country, silver birches, cool silver grey and pale blue | 110 |

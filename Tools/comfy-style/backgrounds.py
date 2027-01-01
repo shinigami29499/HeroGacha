@@ -26,8 +26,8 @@ REFERENCE = 'place_reference.png'
 STYLE = ('no humans, anime background art, painterly, soft gradient shading, delicate thin lineart, soft diffuse warm light, '
          'gentle rim light, pastel colors, large simple shapes, clean composition, masterpiece, best quality, amazing quality, very aesthetic, absurdres')
 AVOID = ('1girl, 1boy, person, people, crowd, silhouette of a person, character, animal, face, text, watermark, signature, logo, '
-         'frame, border, white border, picture frame, 3d, photorealistic, photo, high contrast, oversaturated, hard shading, flat color, sketch, modern, '
-         'car, technology, power lines, sheep, hooded figure, cross, crucifix, clock, lowres,blurry, bad quality, worst quality, jpeg artifacts, nsfw')
+         'frame, border, white border, black border, letterbox, picture frame, 3d, photorealistic, photo, high contrast, oversaturated, hard shading, flat color, sketch, modern, '
+         'car, technology, power lines, hooded figure, cross, crucifix, clock, lowres,blurry, bad quality, worst quality, jpeg artifacts, nsfw')
 
 # first: width and height of the first pass; up: how much larger the detail pass is; size: what comes out
 KINDS = {
@@ -51,6 +51,7 @@ FROM = dict(title='5 From a picture', words='scenery, ' + STYLE, subject='the sa
 # width, so that its left and right sides are drawn in the middle too and meet. (first step, last step, of how many)
 GROUND_PASS = [(19, 25, 42), (25, 31, 42), (31, 36, 42), (36, 42, 42)]
 EARTH_PASS = [(21, 26, 42), (26, 31, 42), (31, 36, 42), (36, 42, 42)]          # closer to the layout, or its pebbles are painted away
+SNOW_PASS = [(28, 32, 42), (32, 36, 42), (36, 39, 42), (39, 42, 42)]          # closest, or the wind ridges are smoothed away
 GROUND_DETAIL = [(27, 33, 45), (33, 39, 45), (39, 45, 45)]
 
 
@@ -65,7 +66,7 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55, paved=T
     node(2, 'PrimitiveStringMultiline', 'SUBJECT: change only this', value=subject or k['subject'])
     node(3, 'StringConcatenate', 'Style words (leave)', string_a=['2', 0], string_b=k['words'] + ', ' + (STYLE.replace('gentle rim light, ', '').replace('large simple shapes, clean composition', 'richly detailed ground') if ground else STYLE), delimiter=', ')
     node(4, 'CLIPTextEncode', 'Prompt', text=['3', 0], clip=['1', 1])
-    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post, concentric circles, raindrops, dog, cat, bird, insect, white line, road marking, stripe, streak, smooth flat colour, blurry ground, close-up, blade of grass, egg, emblem, ornament, filigree, broom, stick, tool, wheel, tire, ripple rings' if ground else ''), clip=['1', 1])
+    node(5, 'CLIPTextEncode', 'Avoid (leave)', text=AVOID + (', perspective, vanishing point, horizon, sky, building, wall, brick wall, bricks, side view, cart, basket, crate, barrel, lamp, lantern, furniture, table, bottle, weapon, fire, flame, campfire, glow, sparks, spotlight, hole, pit, crater, vortex, night, darkness, shadow, cast shadow, vignette, tall grass, grass blades, boulder, hedge, fence, post, concentric circles, raindrops, dog, cat, bird, insect, white line, road marking, stripe, streak, smooth flat colour, blurry ground, close-up, blade of grass, egg, emblem, ornament, filigree, broom, stick, tool, wheel, tire, ripple rings, mouse, rat, rodent, fish, ring, circle, radial pattern, candle' if ground else ''), clip=['1', 1])
     if ground:
         node(6, 'LoadImage', 'Layout from above (leave)', image=guide)
         node(12, 'SeamlessTilingVAE', 'Left meets right', vae=['1', 2], tile_x=True, tile_y=False)
@@ -94,7 +95,7 @@ def graph(kind, seed=7, subject=None, prefix=None, guide=GUIDE, far=.55, paved=T
                              start_at_step=first, end_at_step=last, return_with_leftover_noise='disable' if last == total else 'enable')
             return latent
 
-        drawn = stages(['7', 0], EARTH_PASS if paved in (False, 'ice', 'snow') else GROUND_PASS, w, h, 5.0, 'Draw', False)
+        drawn = stages(['7', 0], SNOW_PASS if paved == 'snow' else EARTH_PASS if paved in (False, 'ice') else GROUND_PASS, w, h, 5.0, 'Draw', False)
     else:
         node(7, 'EmptyLatentImage', 'Size (leave)', width=w, height=h, batch_size=1)
         node(8, 'KSampler', 'Draw (seed = which picture)', model=['1', 0], positive=['4', 0], negative=['5', 0], latent_image=['7', 0],
@@ -221,9 +222,9 @@ def layout(lane='#a89c8e', rim='#686a5c', paved=True, even=False):
         for n in range(150):                  # long soft wind ridges from left to right, then a few patches of flat rock
             x, yy = pebbles.uniform(0, w), pebbles.uniform(0, h)
             if n < 142:
-                rx, ry, shade = pebbles.uniform(50, 170), pebbles.uniform(2, 6), pebbles.choice((.9, 1.1))
+                rx, ry, shade = pebbles.uniform(50, 170), pebbles.uniform(2, 6), pebbles.choice((.86, 1.14))
             else:
-                rx, ry, shade = pebbles.uniform(40, 90), pebbles.uniform(16, 30), .9          # ragged, so that it is rock and not a hole
+                rx, ry, shade = pebbles.uniform(90, 160), pebbles.uniform(30, 55), .94          # ragged, so that it is rock and not a hole
             turns = np.linspace(0, 2 * np.pi, 13)[:-1]; reach = pebbles.uniform(.6, 1.25, 12) if n >= 142 else np.ones(12)
             for dx in (-w, 0, w):
                 d.polygon([(x + dx + np.cos(t) * q * rx, yy + np.sin(t) * q * ry) for t, q in zip(turns, reach)], fill=shaded(lane, shade))
@@ -336,7 +337,7 @@ def free():
     post('/free', json.dumps({'unload_models': True, 'free_memory': True}).encode())
 
 
-def draw(kind, subject, seed, name, out, guide=GUIDE, far=.55, paved=True):
+def draw(kind, subject, seed, name, out, guide=GUIDE, far=.55, paved=True, avoid=None):
     if kind == 'ground' and guide == GUIDE:
         upload()
     if os.path.exists(os.path.join(OUT, 'HOLD')):          # somebody else needs the memory (a release build)
@@ -344,6 +345,8 @@ def draw(kind, subject, seed, name, out, guide=GUIDE, far=.55, paved=True):
     g = graph(kind, seed, subject, 'backgrounds/' + (name or kind), guide, far, paved)
     if not re.search(r'\b(snow|ice|icy)\b', g['2']['inputs']['value']):
         g['5']['inputs']['text'] += ', snow, winter'
+    if avoid:
+        g['5']['inputs']['text'] += ', ' + avoid
     start = time.time()
     while busy():          # somebody else is drawing (the owner's cards go first)
         if time.time() - start > 3600:
@@ -388,7 +391,7 @@ def place(ids, kinds, seed, out):
             if kind == 'ground':
                 guide = f'ground_{i}.png'; upload(layout(p['lane'], p['edge'], p['paved'], p.get('even', False)), guide)
             words = p['ground'] + ', ' + p['tone'] if kind == 'ground' else p['story'] + ', ' + p['look']
-            draw(kind, words, number, f'{i}-{kind}', os.path.join(out, 'places'), guide, paved=p['paved'])
+            draw(kind, words, number, f'{i}-{kind}', os.path.join(out, 'places'), guide, paved=p['paved'], avoid=p.get('avoid', {}).get(kind))
 
 
 def preview(source, target, high=6.2, away=12.0, slope=44.0, size=(2000, 923)):

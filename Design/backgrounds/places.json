@@ -7,14 +7,17 @@
   ],
   "look": "old border village, timber and clay houses, straw roofs, deep night blue and ember orange",
   "tone": "muted warm brown and olive green",
-  "story": "village lane lined with dark thatched cottages, one cottage burning with tall flames on its roof, sparks and smoke, stone well, night sky",
+  "story": "(burning building:1.4), (house on fire:1.3), flames and black smoke pouring from one thatched cottage close by, dark village lane, night",
   "ground": "trodden brown village earth, many small pebbles, a few flat stones, small cracks, bits of straw, short grass at the edges",
   "lane": "#94775e",
   "edge": "#69724e",
   "paved": false,
   "seed": 101,
   "seeds": {
-   "story": 201
+   "story": 221
+  },
+  "avoid": {
+   "story": "campfire, bonfire, fire pit, flower field, fire in the sky"
   },
   "even": false
  },
@@ -47,6 +50,7 @@
   "seeds": {
    "story": 202
   },
+  "avoid": {},
   "even": false
  },
  {
@@ -66,6 +70,7 @@
   "seeds": {
    "story": 203
   },
+  "avoid": {},
   "even": false
  },
  {
@@ -77,14 +82,17 @@
   "look": "quiet country valley, green and tan farmland, dirt road, low stone walls, a single wooden table set with cups, muted olive green turning to blue grey",
   "tone": "faded tan turning to blue grey",
   "story": "a winding dirt road in the foreground leading over the hills, one wooden table with cups beside the road",
-  "ground": "old country road of packed earth, two shallow ruts, a few small stones, short pale green grass at the edges",
+  "ground": "old country road of smooth packed earth, two shallow ruts, short pale green grass at the edges",
   "lane": "#b39f80",
-  "edge": "#8b9086",
+  "edge": "#808a68",
   "paved": false,
   "seed": 104,
   "seeds": {
    "story": 214,
-   "ground": 214
+   "ground": 234
+  },
+  "avoid": {
+   "ground": "stones, rocks, pebbles, gems, crystals"
   },
   "even": false
  },
@@ -103,6 +111,7 @@
   "paved": true,
   "seed": 105,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -122,6 +131,7 @@
   "paved": true,
   "seed": 106,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -132,7 +142,7 @@
    9,
    12
   ],
-  "look": "misty border meadows, old stone milestones, golden cloth banner on a wooden pole, pale rose and gold dawn",
+  "look": "misty border grass meadows, short old stone milestones, golden cloth banner on a wooden pole, pale rose and gold dawn",
   "tone": "pale rose and gold",
   "story": "an empty dirt road through morning mist, one single golden banner on a pole beside an old milestone",
   "ground": "wide dirt road, dew, patches of pale grass and small weeds at the edges",
@@ -141,7 +151,10 @@
   "paved": false,
   "seed": 107,
   "seeds": {
-   "story": 217
+   "story": 227
+  },
+  "avoid": {
+   "story": "lamp post, street lamp, lantern"
   },
   "even": false
  },
@@ -163,6 +176,7 @@
    "story": 208,
    "ground": 208
   },
+  "avoid": {},
   "even": false
  },
  {
@@ -173,15 +187,18 @@
   ],
   "look": "green summer hill farmland, low dry stone walls, a round dry stone enclosure, a gold painted stone marker, soft noon",
   "tone": "fresh green and soft tan",
-  "story": "a dirt path splitting into two paths at the stone marker, the empty stone enclosure beside it, a small broken wooden bridge",
+  "story": "a dirt path splitting into two paths at the stone marker, the sheep pen beside it, a small broken wooden bridge",
   "ground": "wide dirt road through short green grass, wool tufts and small stones at the edges",
   "lane": "#b7a47e",
   "edge": "#6f8a52",
   "paved": false,
   "seed": 109,
   "seeds": {
-   "story": 219,
+   "story": 209,
    "ground": 209
+  },
+  "avoid": {
+   "story": "cliff, canyon, giant rocks, megalith, night, stars, torii, gate, shrine"
   },
   "even": false
  },
@@ -200,6 +217,7 @@
   "paved": false,
   "seed": 110,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -217,6 +235,7 @@
   "paved": true,
   "seed": 111,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -235,6 +254,7 @@
   "paved": true,
   "seed": 112,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -253,6 +273,7 @@
   "paved": true,
   "seed": 113,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -270,6 +291,7 @@
   "paved": true,
   "seed": 114,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -289,6 +311,7 @@
   "paved": true,
   "seed": 115,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -306,6 +329,7 @@
   "paved": false,
   "seed": 116,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -324,6 +348,7 @@
   "paved": true,
   "seed": 117,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -342,6 +367,7 @@
   "paved": false,
   "seed": 118,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -361,6 +387,7 @@
   "paved": false,
   "seed": 119,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -378,6 +405,7 @@
   "paved": true,
   "seed": 120,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -397,6 +425,7 @@
   "paved": true,
   "seed": 121,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -409,14 +438,17 @@
    39
   ],
   "look": "underground vault below the throne, a pale altar stone ringed with lamps, great book stands, candle gold on dark brown",
-  "tone": "candle gold and dark brown",
+  "tone": "warm ochre and dark brown",
   "story": "stone vault with a ring of lamps around a pale altar stone",
-  "ground": "old stone floor of large irregular flagstones, visible dark joints, a little dust and candle wax",
+  "ground": "old stone floor of large irregular flagstones, visible dark joints, a little dust in the joints",
   "lane": "#8f7d66",
   "edge": "#5a4a40",
   "paved": true,
   "seed": 122,
-  "seeds": {},
+  "seeds": {
+   "ground": 232
+  },
+  "avoid": {},
   "even": true
  },
  {
@@ -431,12 +463,17 @@
   "look": "high snow pass, a carved stone woman holding a flame, prayer ropes, hard wind, ice blue and storm grey",
   "tone": "ice blue and storm grey",
   "story": "snow pass with the carved woman at its head",
-  "ground": "trodden wind packed snow over pale grey rock, long soft wind ridges running from left to right, a few bare patches of flat rock",
+  "ground": "trodden wind packed snow over pale grey rock, long soft wind ridges running from left to right, pale grey rock showing faintly through",
   "lane": "#8a92a2",
   "edge": "#848c9c",
   "paved": "snow",
   "seed": 123,
-  "seeds": {},
+  "seeds": {
+   "ground": 223
+  },
+  "avoid": {
+   "ground": "rock, stones, pebbles, boulders, dots"
+  },
   "even": true
  },
  {
@@ -455,6 +492,7 @@
   "paved": false,
   "seed": 124,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -475,6 +513,7 @@
   "paved": "ice",
   "seed": 125,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -500,6 +539,7 @@
   "paved": "planks",
   "seed": 126,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -517,6 +557,7 @@
   "paved": false,
   "seed": 127,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -534,6 +575,7 @@
   "paved": false,
   "seed": 128,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -552,6 +594,7 @@
   "paved": true,
   "seed": 129,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -566,12 +609,15 @@
   "look": "vast cool clay kiln, endless shelves of unfinished clay figures, terracotta and ash grey",
   "tone": "terracotta and ash grey",
   "story": "cavern of shelves holding half made clay creatures",
-  "ground": "cracked dry terracotta clay floor all over, a few tiny pottery crumbs",
+  "ground": "dry terracotta clay floor, many small irregular cracks all over, a few tiny pottery crumbs",
   "lane": "#a86f52",
   "edge": "#4f3a34",
   "paved": false,
   "seed": 130,
-  "seeds": {},
+  "seeds": {
+   "ground": 230
+  },
+  "avoid": {},
   "even": true
  },
  {
@@ -591,6 +637,7 @@
   "paved": true,
   "seed": 131,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -610,6 +657,7 @@
   "paved": false,
   "seed": 132,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -633,6 +681,7 @@
   "paved": false,
   "seed": 133,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -653,6 +702,7 @@
   "paved": false,
   "seed": 134,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -672,6 +722,7 @@
   "paved": false,
   "seed": 135,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -691,6 +742,7 @@
   "paved": false,
   "seed": 136,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -706,6 +758,7 @@
   "paved": true,
   "seed": 137,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -721,6 +774,7 @@
   "paved": false,
   "seed": 138,
   "seeds": {},
+  "avoid": {},
   "even": false
  },
  {
@@ -738,6 +792,7 @@
   "paved": true,
   "seed": 139,
   "seeds": {},
+  "avoid": {},
   "even": false
  }
 ]
