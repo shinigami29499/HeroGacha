@@ -147,8 +147,8 @@ def paint_cape():
     ways = []; ring = lambda cx, cy, r, w=.00085: ways.append(([(cx + r * math.cos(g), cy + r * math.sin(g), w) for g in np.linspace(0, math.tau, 13)], 1)); dot = lambda cx, cy, r: ways.append(([(cx - .0003, cy, r), (cx + .0003, cy, r)], 1))
     for m, far in ((0, .098), (.22, .100), (-.22, .100)):
         for side in (-1, 1):
-            for k in range(5): h = .0215 + .0105 * max(0, 1 - k / 1.6) + .0100 * max(0, (k - 3.1) / 1.2); ring(m + side * (.0060 + .0108 * k), h, .0050 if k % 2 == 0 else .0036, .0011); dot(m + side * (.0110 + .0108 * k), h - .0042, .0013)
-        ring(m, .0420, .0060, .0012); ring(m, .0420, .0024); dot(m, .0505, .0019)
+            for k in range(5): h = .0215 + .0105 * max(0, 1 - k / 1.6) + .0100 * max(0, (k - 3.1) / 1.2); ring(m + side * (.0060 + .0108 * k), h, .0060 if k % 2 == 0 else .0044, .0014); dot(m + side * (.0110 + .0108 * k), h - .0042, .0013)
+        ring(m, .0440, .0078, .0015); ring(m, .0440, .0032, .0012); dot(m, .0555, .0024); dot(m - .0105, .0480, .0016); dot(m + .0105, .0480, .0016)
     g = strokes(ways, x, y)[0]; line_ = st(.0042, .0034, np.abs(y - .0066)); fold = np.abs(np.abs(t) * math.tau - 1.56); red = got["red"][1] - .08 * st(.5, .9, b) - .16 * (np.abs(t) * math.tau > 1.55) - .34 * st(.20, .0, np.where(np.abs(t) * math.tau > 1.55, fold, 9)) * st(1, .85, b) + .10 * st(.10, .03, np.where(np.abs(t) * math.tau < 1.56, fold, 9)); g = np.maximum(.9 * g, line_)
     return inks("red", np.clip(red, .04, .95)) * (1 - g[..., None]) + inks("gold", .64 + .10 * (line_ > .5)) * g[..., None]
 def paint_sleeve():
@@ -170,10 +170,10 @@ def paint_plate():
     valley = lambda x: .165 - .035 * x ** 3; brow_ = lambda x: .55 - .05 * math.sin(math.pi * min(1, x * 1.15)) + .03 * x; shield = lambda x: .865 - .20 * x ** 1.3
     lines = [(tapered(bow(valley), .0100, 24), .8), (tapered(bow(shield), .0095, 24), .9)]
     scrolls = [curl(.15, .275, .090, 2.4, 1), curl(.37, .265, .075, 3.6, -1), curl(.57, .300, .070, 2.6, 1), curl(.16, .400, .085, 4.2, -1), curl(.38, .410, .095, 2.2, 1), curl(.62, .420, .080, 3.5, -1), curl(.80, .360, .050, 1.0, 1),          # above the brow
-               curl(.33, .640, .150, 2.3, 1, .0130), curl(.56, .600, .085, 3.5, -1), curl(.13, .700, .070, 4.2, 1), curl(.78, .560, .055, 2.4, 1), curl(.34, .750, .050, 1.4, -1),          # the two large curls under it, like the eyes of a helmet
+               curl(.35, .645, .190, 2.3, 1, .0165), curl(.66, .615, .100, 3.5, -1, .0100), curl(.13, .700, .070, 4.2, 1), curl(.78, .560, .055, 2.4, 1), curl(.34, .750, .050, 1.4, -1),          # the two large curls under it, like the eyes of a helmet
                way([(.02, .23), (.12, .225), (.24, .235)], .006), way([(.26, .33), (.34, .345), (.47, .335)], .0055), way([(.05, .46), (.18, .48), (.30, .47)], .0055), way([(.48, .36), (.56, .37), (.70, .345)], .0050), way([(.02, .790), (.10, .775), (.20, .730)], .0055), way([(.46, .67), (.60, .665), (.72, .620)], .0050), (tapered(bow(brow_), .0060, 24), .45)]
     flower_ = [way([(.0, .58), (.060, .55), (.075, .61), (.0, .64)], .006), way([(.0, .65), (.055, .655), (.050, .70), (.0, .69)], .006)]; cut = strokes(lines + scrolls + flower_, x_, y_)[0]; lit = strokes(lines + scrolls, x_, y_ - .012)[0] * (1 - cut); front_ = st(.49, .51, a)          # behind the keel it lies a little darker
-    rim = np.maximum(st(.030, .015, y_), st(.965, .980, y_)); t = .58 + .44 * (lum - .5) - .09 * front_ * st(.0, .08, x_) * st(.14, .20, y_) + .10 * st(.15, .06, y_) - .10 * bell(y_, .175, .020) - .05 * st(.50, .95, x_) - .52 * cut + .30 * lit + .18 * bell(x_, .010, .020) * st(.14, .20, y_) + .14 * bell(y_, .34, .07) * bell(x_, .34, .22) + .12 * bell(y_, .90, .035)
+    rim = np.maximum(st(.030, .015, y_), st(.965, .980, y_)); t = .55 + .50 * (lum - .5) - .15 * front_ * st(.0, .08, x_) * st(.14, .20, y_) + .10 * st(.15, .06, y_) - .10 * bell(y_, .175, .020) - .12 * st(.45, .95, x_) - .09 * st(.45, .85, y_) * st(1, .88, y_) - .60 * cut + .36 * lit + .18 * bell(x_, .010, .020) * st(.14, .20, y_) + .14 * bell(y_, .34, .07) * bell(x_, .34, .22) + .12 * bell(y_, .90, .035)
     return inks("gold", np.clip(t + .16 * rim, .05, 1))
 
 # ---------------------------------------------------------------- legs, shorts and boots
@@ -256,7 +256,7 @@ def paint_lock(seed):
     return inks("hair", t - .55 * d + .24 * bell(b, .30, .05) * st(.2, .6, np.sin(23 * a + seed)) + .5 * fine_hair(a * .03))
 def paint_bun():
     """The knot of hair: strands wind round it in a spiral."""
-    a, b = across("bun"); q = math.tau * a; r = 1 - b; s_ = np.sin(2 * q + 15 * r); return inks("hair", .50 + .16 * s_ - .55 * st(.88, 1.0, np.sin(2 * q + 15 * r + 1.5)) + .22 * st(.80, .97, np.sin(2 * q + 15 * r - 1.1)) * bell(b, .6, .3) - .25 * st(.25, .0, b))
+    a, b = across("bun"); q = math.tau * a; r = 1 - b; s_ = np.sin(2 * q + 15 * r); return inks("hair", .52 + .14 * s_ - .22 * st(.72, .97, np.sin(6 * q + 45 * r + .8 * np.sin(3 * q))) - .55 * st(.88, 1.0, np.sin(2 * q + 15 * r + 1.5)) + .22 * st(.80, .97, np.sin(2 * q + 15 * r - 1.1)) * bell(b, .6, .3) - .25 * st(.25, .0, b))
 
 def drawing():
     """The whole picture without the plain fields, row 0 at the bottom."""

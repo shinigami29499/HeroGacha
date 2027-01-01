@@ -135,7 +135,7 @@ for s in (1, -1):
         w_ = min(1, max(0, w)); c, o, along_, big = hem_frame(w_); end = math.sqrt(max(.16, 1 - max(0, abs(2 * w_ - 1) - .92) / .085)); n = o * math.cos(g_a) * .72 - np.array((0, 0, 1)) * math.sin(g_a); n = n / np.linalg.norm(n); return c + along_ * (w - w_) * .8 + o * math.cos(g_a) * big * end * .70 * lift - np.array((0, 0, 1)) * math.sin(g_a) * big * end * .86 * lift, n, o, along_, w_
     for i, w in enumerate(np.linspace(-.014, 1.014, K_)):
         r = []; tt = []; bump = 1 + .05 * math.sin(i * 1.9) + .05 * math.sin(i * .83 + 1); far_i = i * 96 / (K_ - 1)
-        for k in range(M_): g_a = math.tau * k / M_; p, n, o, along_, w_ = on_roll(w, g_a, bump + .04 * math.sin(2.3 * i + 2 * k)); r.append(G(*p)); streak = math.sin(far_i * 1.45 + .55 * k + 1.3 * math.sin(far_i * .31)) + .5 * math.sin(far_i * 2.6 - .4 * k); ways_.append((o * .8 + along_ * .62 * streak, n + along_ * .5 * streak)); tt.append(min(.97, .80 + .12 * math.cos(g_a) - .26 * max(0, math.sin(g_a)) + .09 * streak))
+        for k in range(M_): g_a = math.tau * k / M_; p, n, o, along_, w_ = on_roll(w, g_a, bump + .04 * math.sin(2.3 * i + 2 * k)); r.append(G(*p)); streak = math.sin(far_i * 1.45 + .55 * k + 1.3 * math.sin(far_i * .31)) + .5 * math.sin(far_i * 2.6 - .4 * k); ways_.append((o * .8 + along_ * .34 * streak, n + along_ * .28 * streak)); tt.append(min(.97, .80 + .12 * math.cos(g_a) - .26 * max(0, math.sin(g_a)) + .07 * streak))
         rings.append(r); tints.append(tt); ties_ += [tie_coat(s, w_, 1, None)] * M_
     it = iter(ties_ + [ties_[0], ties_[-1]]); tie = lambda p: next(it); tie.region = small_skirt; first = len(V); loft(rings, "fur", tie); tone(first, [M_] * K_, lambda i, u: tints[i][int(u * M_ + .5) % M_])
     if len(V) > first: e0, e1 = on_roll(-.014, 0), on_roll(1.014, 0); furry(first, ways_ + [(e0[2], -e0[3]), (e1[2], e1[3])])
@@ -154,12 +154,12 @@ for s in (1, -1):
     def tufts(n, g0, g1, l0, l1, w0, w1, lean, rise, t0, t1, drop=.30):
         n = int(n * many); big_ = 1 if many == 1 else 1.35
         for i in range(n): tuft((i + R(.1, .9)) / n, R(g0, g1), R(l0, l1) * R(.7, 1), R(w0, w1) * big_, R(-lean, lean), R(*rise), R(*t0), R(*t1), drop)
-    tufts(54, .90, 1.60, .012, .024, .0082, .0120, .60, (.40, .85), (.60, .75), (.42, .62), .15)          # the lower edge, in shade
-    tufts(28, 1.70, 2.50, .010, .020, .0078, .0110, .50, (.35, .70), (.50, .65), (.35, .50), .20)          # seen from inside
-    tufts(50, .00, .80, .014, .025, .0080, .0118, .55, (.06, .26), (.82, .92), (.74, .90), .15)          # over the middle, white
-    tufts(60, -1.25, -.45, .013, .023, .0066, .0098, .60, (.20, .50), (.92, .98), (.86, .98), -.10)          # the upper edge
+    # only the outline is torn, as on the sheet: tufts along the lower and the upper edge. Over the middle there are none, they lay on it like paper teeth; there the streaks are painted on the roll
+    tufts(52, 1.05, 1.60, .014, .030, .0085, .0125, .65, (.30, .60), (.52, .62), (.46, .58), .30)          # the lower edge, in shade
+    tufts(26, 1.75, 2.40, .012, .022, .0085, .0120, .55, (.30, .60), (.46, .56), (.40, .50), .25)          # seen from inside
+    tufts(54, -1.45, -.85, .012, .024, .0075, .0110, .65, (.25, .55), (.88, .96), (.86, .95), .05)          # the upper edge
     for e in (0, 1):          # both ends: a fan of tufts to all sides
-        for i in range(9 if LOW else 19): g_a = -1.2 + 3.2 * i / (8 if LOW else 18) + R(-.15, .15); tuft(e + (.012 - .024 * e) * R(0, 2.2), g_a, R(.010, .019), R(.0074, .0105), (1 if e else -1) * R(.4, 1.1), R(.35, .8), R(.75, .95), (.9 if g_a < .6 else .55) * R(.9, 1.05), .12)
+        for i in range(7 if LOW else 13): g_a = -1.2 + 3.2 * i / (6 if LOW else 12) + R(-.15, .15); tuft(e + (.012 - .024 * e) * R(0, 2.2), g_a, R(.013, .024), R(.0085, .0120), (1 if e else -1) * R(.4, 1.1), R(.35, .8), R(.75, .95), (.9 if g_a < .2 else .74 if g_a < .8 else .52) * R(.9, 1.05), .12)
 def tie_apron(u, v, p):
     own = step(.02, .16, v); got = {b: x * (1 - own) for b, x in pelvis(p).items()} if own < 1 else {}; c = min(ACHAINS - 1, max(0, (2 * u - 1 + .88) / 1.76 * (ACHAINS - 1))); i = min(ACHAINS - 2, int(c)); x = c - i; t = max(0, v) * AROWS - .5; r = max(0, min(AROWS - 1, math.floor(t))); y = min(1, max(0, t - r)); n = min(r + 1, AROWS - 1)
     for a, q in ((i, 1 - x), (i + 1, x)):
@@ -235,7 +235,7 @@ for s, k in ((1, "L"), (-1, "R")):
     for u in (-1, 1):
         WHOLE = True; c = np.array((.1115, PY_ + u * .0610, 1.1955)); turn_ = lambda t: math.pi * .92 + math.tau * 1.6 * t; far_ = lambda t: .0165 * (1 - t) ** .85 + .0018
         roll_ = [sp(tuple(c + np.array((math.cos(turn_(t)) * far_(t), u * (.0005 + .0065 * t), math.sin(turn_(t)) * far_(t) * 1.02)))) for t in np.linspace(0, 1, 18 if LOW else 30)]; first = len(V); tube(roll_, lambda t: .0058 - .0026 * t, "gold", pw, sides=6); TONE.update({i: .80 if (i - first) % 6 in (0, 1) else .50 for i in range(first, len(V))}); WHOLE = False
-    guard_ = lambda px, py, o=0: back_arm(s, hanging_arm((1.195 - Zy(py)) / math.sin(LOWERED) + .012, .0190 + o + .0050 * ((py - 367.5) / 20) ** 2 + .003 * (1 - abs(px - 498) / 11), (px - 490) * PX)); ornament("guard", [(499, 347.5), (502.5, 352.5), (507.5, 358.5), (508, 362), (503.5, 368.5), (504.5, 372), (509, 377.5), (503.5, 381), (498, 387.5), (493, 381.5), (487, 377), (491.5, 371.5), (492, 368), (488, 361.5), (488.5, 358), (494.5, 352)], guard_, hand, .0060, rise=.5)
+    guard_ = lambda px, py, o=0: back_arm(s, hanging_arm((1.195 - Zy(py)) / math.sin(LOWERED) + .012, .0200 + o - .0058 * (py - 347.5) / 40 + .0052 * ((py - 369) / 20) ** 2 * (1 if py < 369 else .55) + .0042 * (1 - abs(px - 498) / 11), (px - 490) * PX)); ornament("guard", [(499, 347.5), (502.5, 352.5), (507.5, 358.5), (508, 362), (503.5, 368.5), (504.5, 372), (509, 377.5), (503.5, 381), (498, 387.5), (493, 381.5), (487, 377), (491.5, 371.5), (492, 368), (488, 361.5), (488.5, 358), (494.5, 352)], guard_, hand, .0060, rise=.5)
     # the small tassel at the hem of the cape sleeve, on the outside of the arm, and the knot with a tassel before the armhole
     nm = f"Ribbon_cape{k}"; pts = DROP[nm][1]; to = bound(f"J_Bip_{k}_UpperArm"); tie = there(follow(nm, [to(turned_back(s, (abs(p[0]), p[1], p[2]))) for p in pts]), None); tassel([(abs(p[0]), p[1], p[2]) for p in pts[1:]], .0085, tie, to=lambda p, s=s, to=to: to(turned_back(s, tuple(p))), cap="cord"); cord([(abs(p[0]), p[1], p[2]) for p in pts[:2]], .0022, tie, to=lambda p, s=s, to=to: to(turned_back(s, tuple(p))))
     nm = f"Ribbon_chest{k}"; pts = DROP[nm][1]; to = bound("J_Bip_C_UpperChest"); tie = there(follow(nm, [to(p) for p in pts]), None); red_knot(lambda x, y, o: to((pts[0][0] + x, pts[0][1] - .004 - o, pts[0][2] + y)), tie, .92); tassel(pts[1:], .0100, tie, to=to, cap="cord")
@@ -321,8 +321,8 @@ def blade_lock(name, pts, wide, field="sidelock", tie=None, thick=.34, out=None,
     if len(V) > first:          # the dark line of the game follows the normals: at the tip they look back along the strand, so the line ends in a point as the strand does, not in a blunt club
         for i in range(n - 5, n):
             d = U(q[min(i + 1, n - 1)] - q[i - 1]).normalized(); k = step(n - 6, n - 2, i); p = U(q[i]); o = U((p.x, p.y - .02, 0)).normalized()
-            for j in range(m): SMOOTHED[first + i * m + j] = low_light((U(rings[i][j]) - sum((U(c) for c in rings[i]), U()) / m).normalized() * (1 - k) * .6 + o * .5 - d * 1.2 * k)
-        SMOOTHED[first + n * m + 1] = low_light(o * .4 - d)
+            for j in range(m): SMOOTHED[first + i * m + j] = low_light(most=.36 - .50 * k, v=(U(rings[i][j]) - sum((U(c) for c in rings[i]), U()) / m).normalized() * (1 - k) * .6 + o * .5 - d * 1.2 * k)
+        SMOOTHED[first + n * m + 1] = low_light(o * .4 - d, -.14)
     WHOLE = old
 for name, wide in dict(Hair_lock_longR2=.0230, Hair_lock_flick0=.0082, Hair_lock_thinL=.0060).items(): blade_lock(name, SIDE[name], wide, lie="side" if "thin" in name or "R2" in name else "head", thick=.30 if wide > .01 else .5, root=.5 if name == "Hair_lock_longR" else .06)
 def plait(way, wide, deep_, crossings, weight, outward, begin=.6):
@@ -368,8 +368,8 @@ def loose(u, z1, sway, wide, z0=1.315):
     return (u, q, wide)
 LOOSE = [loose(-.60, 1.100, -.034, .0190), loose(-.16, 1.062, .030, .0180), loose(.26, 1.072, -.028, .0175), loose(.66, 1.094, .036, .0190)]
 # curls that swing out of the long hair, as the side view shows them
-UPPER = [(.080, .060, 1.365), (.089, .096, 1.325), (.097, .124, 1.292), (.103, .147, 1.256), (.107, .170, 1.224), (.110, .192, 1.2140), (.112, .211, 1.2200), (.113, .224, 1.2380)]; LOWER = [(.084, .070, 1.300), (.098, .112, 1.245), (.106, .140, 1.195), (.111, .158, 1.152), (.115, .176, 1.119), (.119, .195, 1.1060), (.122, .212, 1.1110), (.123, .223, 1.1260)]; mirrored = lambda q, dz: [(-x, y, z + dz) for x, y, z in q]
-for u, pts, wide in ((-.86, mirrored(UPPER, .012), .0230), (.86, UPPER, .0230), (-.80, mirrored(LOWER, .010), .0235), (.80, LOWER, .0235), *LOOSE):
+UPPER = [(.080, .060, 1.365), (.089, .096, 1.325), (.097, .124, 1.292), (.103, .147, 1.256), (.107, .170, 1.224), (.111, .194, 1.2080), (.115, .217, 1.2060), (.118, .239, 1.2180)]; LOWER = [(.084, .070, 1.300), (.098, .112, 1.245), (.106, .140, 1.195), (.111, .158, 1.152), (.115, .176, 1.119), (.120, .197, 1.1000), (.125, .217, 1.0980), (.129, .237, 1.1080)]; mirrored = lambda q, dz: [(-x, y, z + dz) for x, y, z in q]
+for u, pts, wide in ((-.86, mirrored(UPPER, .012), .0265), (.86, UPPER, .0265), (-.80, mirrored(LOWER, .010), .0265), (.80, LOWER, .0265), *LOOSE):
     n = 15 if LOW else 22; q = flow(pts, n); w_ = [on_mane(u, p[2]) for p in q]; it = iter([x for x in w_ for _ in range(8)] + [w_[0], w_[-1]]); tie = lambda p: next(it); tie.region = None; blade_lock("", pts, wide, "longlock", tie, .34, lambda p: U((p.x * .6, p.y - .02, .02)), lambda t: min(1, .03 + 1.8 * t) * (1 - max(0, (t - .42) / .58) ** 1.25), n, "side")
 # the bun with its band and two loose loops
 WHOLE = True; first = len(V); n, m = (16, 9) if LOW else (26, 14); axis = U((.18, .78, .60)).normalized(); ea = axis.cross(U((0, 0, 1))).normalized(); eb = axis.cross(ea); at = []; rings = []
@@ -377,15 +377,15 @@ for i in range(m):
     t = .10 + (math.pi * .80 - .10) * i / (m - 1); rings.append([H(*(U(BUN) + (ea * math.cos(a) + eb * math.sin(a)) * BUNR * math.sin(t) * (1 + .035 * math.sin(2 * a + 15 * t / math.pi)) + axis * BUNR * .95 * math.cos(t))) for a in np.linspace(0, math.tau, n, False)]); at += [spot_in("bun", a / math.tau, 1 - t / math.pi) for a in np.linspace(0, math.tau, n, False)]
 loft(rings, "hair", HEADW, "HAIR"); spotted(first, at + [spot_in("bun", .5, 1), spot_in("bun", .5, 0)]); one_light(first, "side")
 foot_b = U(BUN) - axis * BUNR * .80; line([H(*(foot_b + (ea * math.cos(a) + eb * math.sin(a)) * .0265)) for a in np.linspace(0, math.tau, 16, False)], .0048 / BIG, "red", HEADW, 6, True)
-for tilt_, a0, a1, far in ((.9, 2.7, 4.9, 1.26), (-.6, -.3, 1.7, 1.18)):
+for tilt_, a0, a1, far in ((.9, 2.5, 5.0, 1.42), (-.6, -.4, 1.9, 1.30)):
     w1 = (axis * math.cos(tilt_) + ea * math.sin(tilt_)).normalized(); first = len(V); tube([H(*(U(BUN) + (w1 * math.sin(a) + eb * math.cos(a)) * BUNR * (1.0 + (far - 1) * math.sin(math.pi * (a - a0) / (a1 - a0))))) for a in np.linspace(a0, a1, 9 if LOW else 14)], lambda t: (.0007 + .0013 * math.sin(math.pi * t)) / BIG, "hair", HEADW, "HAIR", 5); one_light(first, "side")
 # the bow: two loops, the knot, two ends with gold at the tips
 def silk(outline_rows, tie, thick=.0045, belly=0):
     """A piece of the bow. outline_rows: rows of (column, row, off) on the back view."""
     g = [[H(*on_bow(*p)) for p in r] for r in outline_rows]; rings_on(g, [[on_stamp("bow", p[0], p[1]) for p in r] for r in outline_rows], "red", tie, thick=thick / BIG)
 for s_, n_ in ((1, "L"), (-1, "R")):
-    X_ = lambda q: 968 - s_ * q; rows_b = [[(X_(1 + 28 * q - 10.5 * q * t), 91.5 + 8 * q ** 1.3 + (7.5 + 10.5 * q) * t, .003 + .013 * math.sin(math.pi * min(1, q * 1.05)) ** .7 + .010 * math.sin(math.pi * t) * math.sin(math.pi * (.15 + .7 * q))) for t in np.linspace(0, 1, 6)] for q in np.linspace(0, 1, 7)]; silk(rows_b, HEADW, .008)
-    tie = there(follow(f"Ribbon_lock_{n_}", [H(*q) for q in CHAINS_[f"Ribbon_lock_{n_}"]]), None); silk([[(X_((1.2 + 27.4 * q ** 1.1) * (1 - t) + (1.0 + 11.3 * q) * t), (99 + 38 * q) * (1 - t) + (100 + 49.4 * q) * t, .003 + .009 * math.sin(math.pi * .6 * q) + .004 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 4)] for q in np.linspace(0, 1, 7)], tie)
+    X_ = lambda q: 968 - s_ * q; rows_b = [[(X_(1 + 28 * q - 10.5 * q * t), 91.5 + 8 * q ** 1.3 + (7.5 + 10.5 * q) * t, .004 + .022 * math.sin(math.pi * min(1, q * 1.05)) ** .7 + .014 * math.sin(math.pi * t) * math.sin(math.pi * (.15 + .7 * q))) for t in np.linspace(0, 1, 6)] for q in np.linspace(0, 1, 7)]; silk(rows_b, HEADW, .008)
+    tie = there(follow(f"Ribbon_lock_{n_}", [H(*q) for q in CHAINS_[f"Ribbon_lock_{n_}"]]), None); silk([[(X_((1.2 + 27.4 * q ** 1.1) * (1 - t) + (1.0 + 11.3 * q) * t), (99 + 38 * q) * (1 - t) + (100 + 49.4 * q) * t, .003 + .016 * math.sin(math.pi * .7 * q) + .006 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 4)] for q in np.linspace(0, 1, 7)], tie)
 first = len(V); ball(H(*on_bow(968, 96.5, .011)), (.0090 / BIG, .0080 / BIG, .0100 / BIG), "red", HEADW, n=10, m=7); WHOLE = False
 # both ears stand free
 for s in (1, -1):

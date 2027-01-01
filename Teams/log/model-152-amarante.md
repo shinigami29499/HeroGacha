@@ -120,3 +120,40 @@ The Model lead filmed build k6 in Unity. Two faults came first, the dark specks 
 **Checks on build r.** The coat check is ok, and the longest piece is 165 % to the right and 164 % to the left, as before. `attacks 4` reports 0 WRONG. `katana` with `SWORD=long` reports 10 WRONG in 50 runs, as before; these belong to the Motion lead. Run, Attack 2, thrown up and knocked down were drawn from below and from both sides, every sixth frame from 2 to 56. The shorts are closed in all of these pictures. The view from the game camera was looked at for build q, which differs from r only in the shorts.
 
 **Not checked.** Anything in Unity, so also not whether the fur really has no outline there. Skills and ultimate in pictures. The frames between the drawn ones.
+
+## 1 January 2027: fifth round, build t, installed in Assets/Amarante
+
+The Model lead filmed build r in Unity and refused it for one reason: facing left her whole crown turned light blonde, and facing right there was a hard border between brown and nearly black. Build t has 476 bones, 109,822 triangles in Full, 57,046 in Body, and no open edges.
+
+**Why the pictures of the fourth round did not show it.** They missed two things. In her stance the head is turned to the camera, by about 31 degrees facing right and 43 degrees facing left, and the old pictures had drawn it straight ahead. And `Vrm.cs` did not know her as a hero built by us, so the game blurred her painted palette into five steps of brightness. New pictures in the work folder (`gbuf.py`, `game.py`) do what `Toon.shader` does, with the head turned. With them build r is blonde facing left and has the hard border facing right, as in the Unity film (`proof-r.png`, `proof-r2.png`). The score of 89 for the crown of build r was therefore too high.
+
+**What solves it.**
+
+- `Toon.shader` has one new number, `_Backlight`, which multiplies exactly the two edge lights from behind. It is 1 by default. With the new number taken out, the text of the shader is the same as before. All passes share one constant buffer.
+- `Vrm.cs`: Amarante is now in the list `Hers`, so her palette is shown as it was painted. For her alone the hair has `_Backlight` .2, `_Shine` .3 and a shade close to its brown. Her cloth is no longer lifted (`_Tint` .95, .97, 1.06), because white and gold were bleached, and it has a shade of its own. The shine, the shades and the tint go beyond the one number that was asked for.
+- The normals of the crown are plain and round again, from the middle of the head.
+
+**Judged** under all 18 suns, with seven turns of the head and two cameras, 252 pictures in all. The largest light area is 0.6 % of the hair; a strand is about 1 %. On build r, judged with the game camera only, it was up to 45 %, and 44 of 126 pictures had an area over 1.5 %. Under the warmest suns the crown is a warm middle brown and not a dark one, but it is even.
+
+**What changed besides.**
+
+- Fur: only the outline is torn now, as on the sheet. The small tufts over the middle, which showed as specks, are gone, and the painted streaks are softer.
+- Long hair: the side locks are a little broader with a softer bend, and the light rings at the tips are mostly gone.
+- Bun and bow: the two loops stand off further, the strands are finer, and the bow is fuller from the side.
+- Shoulder plates: larger curls with more depth. Cape sleeves: a larger gold chain. Wrist guard: it follows the slant of the hand a little more.
+- Painted creases on the boots were tried and taken out again, because they looked like scratches. The fringe, the sash, the lace shorts and the boots were not changed.
+
+**Scores against the sheet, judged by eye by the one who built her.** Nobody else has looked yet. The number in brackets is build r. Crown 89 (89, too high), fringe 88 (88), temple plait 91 (91), face 91 (91), long hair 88 (87), bun and bow 87 (86), blouse with emblem and collar 91 (91), shoulder plates 89 (88), cape sleeves 90 (89), sleeves and cuffs 90 (90), gloves and guards 88 (88), sash and belts 89 (89), hip knot 90 (90), apron 92 (92), coat 90 (90), fur 85 (84), lace shorts 89 (89), stockings 92 (92), boots 88 (88), sword 90 (90). Ten of the twenty are still below the goal of 90.
+
+**What still differs from the sheet.**
+
+- Fur: the tufts at the edge are still pointed and hard, and at the front corners the roll is now smoother than on the sheet.
+- Bun and bow: the ends of the bow are narrow when seen from the side, and the bun stands between the front and the back view of the sheet.
+- Long hair: it is straighter than on the sheet, and some tips still end in a small hook.
+- Crown: the dark painted strands above the fringe form two arches that are stronger than on the sheet.
+- Wrist guard: from the front and from behind it still stands off like a flat board.
+- Boots: the zigzag folds above the ankle are missing. Shoulder plates: the engraving is flatter than on the sheet.
+
+**Checks on build t.** The coat check is ok, and the longest piece is 165 % to the right and 164 % to the left, as before. `attacks 4` reports 0 WRONG. `katana` with `SWORD=long` reports 10 WRONG in 50 runs, as before; these belong to the Motion lead. The brow card stands at least 1.01 mm in front of the skin in all 49 mixes. Run, Attack 2, thrown up and knocked down were drawn from below and from the game camera, from both sides, every sixth frame from 2 to 56. The shorts are closed in all of them. In idle and run the eye on the side of the camera is free, except in the turn at the start of the run.
+
+**Not checked.** Anything in Unity: the shader and `Vrm.cs` were not compiled there, and her materials must be built again before the new numbers count. The new pictures were compared with a Unity film only for build r and its old material numbers, so how the painted palette arrives in the game is still to be seen. Skills and ultimate in pictures. The frames between the drawn ones.
