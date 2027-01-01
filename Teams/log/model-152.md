@@ -117,3 +117,12 @@
   - One flaw, new against `k`: running to the left, for two frames, pale strokes show in the red cloth over the raised thigh, most likely skin coming through. Seen from the side only, not from the game camera. `coat` does not catch it, because it tests steps and not the run.
   - Not checked: hero pages, phone, her other skills in version `m`.
   - Counting skin-coloured spots in the film by script does not work: gold trim, hair and firelight count as skin.
+- **Hold since 10:33, 1 January** (coordinator): no Unity and no Blender run until 1.53 is out. Solenne's worker knows it.
+- **Amarante, build `j`** (`3bbd8de1`), joined for a film on `claude/model-152-amarante-in` in Severine's place (compiles; not for release, Severine's text and the poses are missing). Film `amarante-j/`, pictures `b1.jpg` to `b3.jpg` in `work/model-152/`, samples of each move, both ways. Good: coat, fur hem, tassels and ribbons, falls and getting up, nothing shows beyond the sheet. **Next round, when Blender may run again:**
+  1. Crown: from the game camera the shine on her hair is one large light brown patch with a hard edge, like a cap. Small, broken shine as on the sheet; the hair stays dark brown.
+  2. Stockings: nearly black with glossy brown patches in the game; on the sheet an even, sheer grey-brown.
+  3. Shoulder plates (82): higher crest towards the neck, finer engraving. Fur (79): finer, pointed tufts.
+  4. Long hair (85): more and softer ends. Boots (85): the toe reads as black and gold stripes from the front.
+  5. Mouth calmer in the fight face, as on the sheet.
+  6. Small: the red cord loop beside the belt strap.
+  - For Motion, before Severine can leave: the long sword in Attack 2, Attack 1, Clean Cut, Third Lesson and the falls (numbers in `model-152-amarante.md`); in the run she holds it upright before her face.
