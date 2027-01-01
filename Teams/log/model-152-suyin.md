@@ -110,3 +110,7 @@ Branch `claude/model-152-suyin`. Builder: `Tools/make_suyin.py` with `suyin_shap
 - The bows of the lace are hard to see from the side. The sleeves are painted, so the gourd does not shimmer through.
 - The front edge of the side lock is a little frayed at its end.
 - **Her left hand does not touch the scabbard** in the run or between two blows. Her knuckles are 11 to 35 cm away from it, and were so before it could swing; the swing changes that by 2 cm at most. That is a matter of the pose.
+
+### Likeness of build r, judged by its builder in per cent
+
+Hat 92, knot and pin 90, fringe and crown 88, side lock 87, nape 87, face and eyes 88, collar and blouse 89, chest opening 90, clasps 88, sleeves 86, bandages 90, sash 89, cords 91, gourd 92, sword and scabbard 91, panels 89, tights and lace 86, boots 89, hat bands 90. The average is 89, one short of the target; no part is under 85.
