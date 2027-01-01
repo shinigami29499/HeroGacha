@@ -139,7 +139,7 @@ public class Kit
             S("Leap Back", "Skill", "leap", "[on:Enemy close:] leap away. Cannot be hit during the leap."),
             S("Keen Eye", "Passive", "eye", "[on:Every @sharp arrows:] deal [n:@sharptimes] times the damage."),
             S("Arrow Storm", "Ultimate", "storm", "[n:@fans] times [n:@fan] arrows.\nPierce all enemies in the way.") } },
-        new() { job = Job.Healer, role = Role.Support, about = "Stays back and tends the team with bottled remedies.", hero = "Tansy", might = .55f, pace = 5, interval = 1.2f, impact = 9, mend = .02f, rest = Celeste.SanctuaryRest, charge = 56, second = Second.Herbs, art = "tansy", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
+        new() { job = Job.Healer, into = Job.Supporter, far = Stats.LongRange, role = Role.Support, about = "Stays back and tends the team with bottled remedies.", hero = "Tansy", might = .55f, pace = 5, interval = 1.2f, impact = 9, rest = Celeste.SanctuaryRest, charge = 56, second = Second.Herbs, art = "tansy", faces = 5, skills = new[] { Hers(0, "light"), Hers(1, "aura"), Hers(2, "guard"), Hers(3, "rebirth") }, Own = Hers(4, "heart") },
         // Evamor as the pages show her: one hero, for now with the skills of Eva. In the fight each of the two has a kit of her own, see below.
         new() { job = Job.Supporter, role = Role.Support, about = "Two sisters who fight as one.", hero = "Evamor", art = Amounts.Evamor ? "evamor" : null, pace = 5.6f, interval = .70f, impact = 7, rest = 8, charge = 50, second = Second.Spirit, Own = breath, skills = eva },
         // The second warrior (Teams/confirmed/frost-warrior.md). Not offered to the player before her body is there: Amounts.Frost.

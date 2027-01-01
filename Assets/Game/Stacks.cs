@@ -5,11 +5,11 @@ using UnityEngine;
 /// Portions of different skills add up. The same skill of the same giver renews its own portion and never piles up. Each portion ends as a whole. Up and down cancel out, and the limits hold for what is left. It counts for hits only: burn, bleed, barriers, speed and critical chance are not touched, nor how hard a blow shakes somebody. The defense of the class is counted first.</summary>
 public partial class Fighter
 {
-    public enum Trait { Attack, Defense }
+    public enum Trait { Attack, Defense, Speed }
     /// <summary>The skills that give stacks.</summary>
-    public enum Source { LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, Riposte, DragonBlessing, FollowMyArrow, SlipAway, UnseenStep, TurnedBlade, Howl, FarLight, SteadyShield, Rally, NightStar, OutOfReach, Captain, ShieldWall, Brittle, Sweep, Blind, Order, Heat, StandFast, UnbrokenWall, IronRim, MeasuredCut, HerbScreen, Rampart }
+    public enum Source { LastEmber, GentleFlame, DefenseBreak, HeavyBroken, Sanctuary, Riposte, DragonBlessing, FollowMyArrow, SlipAway, UnseenStep, TurnedBlade, Howl, FarLight, SteadyShield, Rally, NightStar, OutOfReach, Captain, ShieldWall, Brittle, Sweep, Blind, Order, Heat, StandFast, UnbrokenWall, IronRim, MeasuredCut, HerbScreen, Rampart, Tonic }
     /// <summary>At most so many are left on somebody: attack up and down, defense up and down.</summary>
-    public const int AttackMost = 10, AttackLeast = -10, DefenseMost = 10, DefenseLeast = -10;
+    public const int AttackMost = 10, AttackLeast = -10, DefenseMost = 10, DefenseLeast = -10, SpeedMost = 10;
     /// <summary>What one stack is worth, percent.</summary>
     public const int StackWorth = 10;
     const float Least = .1f;          // the part of a hit that is left whatever the stacks say
@@ -24,6 +24,12 @@ public partial class Fighter
         if (count == 0 || seconds <= 0 || !Alive) { if (at >= 0) portions.RemoveAt(at); return; }
         var made = new Portion { from = from, by = by, of = of, count = count, until = Time.time + seconds, full = full > 0 ? full : seconds }; if (at >= 0) portions[at] = made; else portions.Add(made);
     }
+    /// <summary>One stack more, with a time of its own (Tansy's Spare Tonic; as Rejuvenation): it never renews the stacks of the same kind before it. At most most of them from this giver at once: a new one then replaces the one that would run out first.</summary>
+    public void Stack(Source from, Fighter by, Trait of, float seconds, int most)
+    {
+        if (seconds <= 0 || !Alive) return; int have = 0, first = -1; for (int i = portions.Count - 1; i >= 0; i--) { var p = portions[i]; if (p.until <= Time.time) { portions.RemoveAt(i); continue; } if (p.from == from && p.by == by && p.of == of) { have++; if (first < 0 || p.until < portions[first].until) first = i; } }
+        if (have >= most && first >= 0) portions.RemoveAt(first); portions.Add(new Portion { from = from, by = by, of = of, count = 1, until = Time.time + seconds, full = seconds });
+    }
     /// <summary>The stacks a skill of this giver has on this one now, below zero for less; 0: none.</summary>
     public int Given(Source from, Fighter by, Trait of) { foreach (var p in portions) if (p.from == from && p.by == by && p.of == of && p.until > Time.time) return p.count; return 0; }
     /// <summary>What follows from the state of this fighter at this moment (Last Ember from the health, Rising Flame from its hits) is written anew before anybody reads the stacks.</summary>
@@ -32,9 +38,9 @@ public partial class Fighter
     int Sum(Trait of)
     {
         if (!Alive) return 0; Standing(); int n = 0; for (int i = portions.Count - 1; i >= 0; i--) { var p = portions[i]; if (p.until <= Time.time) portions.RemoveAt(i); else if (p.of == of) n += p.count; }
-        return of == Trait.Attack ? Mathf.Clamp(n, AttackLeast, AttackMost) : Mathf.Clamp(n, DefenseLeast, DefenseMost);
+        return of == Trait.Attack ? Mathf.Clamp(n, AttackLeast, AttackMost) : of == Trait.Speed ? Mathf.Clamp(n, 0, SpeedMost) : Mathf.Clamp(n, DefenseLeast, DefenseMost);
     }
-    public int AttackStacks => Sum(Trait.Attack); public int DefenseStacks => Sum(Trait.Defense);
+    public int AttackStacks => Sum(Trait.Attack); public int DefenseStacks => Sum(Trait.Defense); public int SpeedStacks => Sum(Trait.Speed);
     /// <summary>The part of its damage that this one deals now, 1 = all. It counts for the health taken, not for how hard a blow strikes against the defence.</summary>
     public float Dealt => Mathf.Max(Least, 1 + AttackStacks * StackWorth / 100f);
     /// <summary>The passive of the mages (Deep Study): so much more damage with every hit, burn and bleed.</summary>

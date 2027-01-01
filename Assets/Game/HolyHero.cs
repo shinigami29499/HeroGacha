@@ -98,7 +98,7 @@ public partial class Hero
     /// <summary>Every attack of hers that lands lays Weaken on the enemy.</summary>
     protected override void Weakens(Fighter other)
     {
-        if (!Healer || other is not Foe || !other.Alive) return; if (!other.Weakened) Holy.Weakened(other); other.Weaken(this, Celeste.WeakenTime);
+        if (!Healer || Herbal || other is not Foe || !other.Alive) return; if (!other.Weakened) Holy.Weakened(other); other.Weaken(this, Celeste.WeakenTime);
     }
 
     void Shine(Fighter foe)
@@ -114,10 +114,14 @@ public partial class Hero
     /// <summary>The third attack: only a holy beam that comes down on the ally with the least health. It strikes nobody, so it also comes with somebody at her heels.</summary>
     void Gleam()
     {
-        Rules.Attack(); Thirds++; Holy.Glint(this, Holy.Head(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand)));          // a light on the head of her staff: it is she who calls it
+        Rules.Attack(); Thirds++; if (Herbal) Tonic(); Holy.Glint(this, Holy.Head(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand)));          // a light on the head of her staff: it is she who calls it
         var first = Celeste.Weakest(this); var second = Herbal ? null : Celeste.Weakest(this, first); if (second == first) second = null;
         foreach (var ally in new[] { first, second }) if (ally) Holy.Third(ally, f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); var h = (Hero)f; if (Herbal) { h.Rejuvenate(1); return; } h.Heal(f.maxHealth * Celeste.Third * Kit.healing); h.Shell(h.maxHealth * Celeste.ThirdShell, Celeste.ThirdShellTime); Holy.Barrier(h, Celeste.ThirdShellTime, false, true); } });
     }
+
+    /// <summary>Spare Tonic of Tansy (with every third attack): all allies who stand get one stack of the same chance kind, attack, attack speed or defense, with a time of its own. Kinds counts them, for the checks.</summary>
+    public readonly int[] Tonics = new int[3];
+    void Tonic() { int kind = Random.Range(0, 3); Tonics[kind]++; var of = kind == 0 ? Trait.Attack : kind == 1 ? Trait.Speed : Trait.Defense; foreach (var a in Team.ToArray()) if (a && a.Alive) a.Stack(Source.Tonic, this, of, Celeste.TonicTime, Celeste.TonicMost); }
 
     /// <summary>Rejuvenation: so many stacks more, each with a time of its own. At the most there are RejuvMost; a new one then replaces the one that would run out first.</summary>
     public void Rejuvenate(int stacks) { if (!Alive) return; rejuv.RemoveAll(t => t <= Time.time); if (rejuv.Count == 0) sip = Celeste.Beat; for (int i = 0; i < stacks; i++) { if (rejuv.Count >= Celeste.RejuvMost) rejuv.Remove(rejuv.Min()); rejuv.Add(Time.time + Celeste.RejuvTime + .01f); } steeped = rejuv.Max() - Time.time; Holy.Bless(this, Celeste.RejuvTime, false); }

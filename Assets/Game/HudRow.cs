@@ -170,7 +170,7 @@ public partial class Hud
     readonly Fighter.State[] states = new Fighter.State[Fighter.MostStates]; readonly List<Badges.Tag> tags = new();
     // What a skill gives in stacks of attack and defense has one sign for each, with the number that is left (owner, 29 December 2026). The skills behind them, Rising Flame, Last Ember, Sanctuary and Dragon Blessing, therefore have no sign of their own: the same bonus would stand there twice.
     // The stacks come first in the block, always in the same place. Over a head bad ones come first, and more defense is not shown there (owner); only heroes have it, and their block tells it.
-    static readonly int[] InBlock = Of(Fighter.Mark.AttackUp, Fighter.Mark.AttackDown, Fighter.Mark.DefenseUp, Fighter.Mark.DefenseDown, Fighter.Mark.Light, Fighter.Mark.Dome, Fighter.Mark.Barrier, Fighter.Mark.Invulnerable, Fighter.Mark.Song, Fighter.Mark.Stun, Fighter.Mark.Burn, Fighter.Mark.Bleed, Fighter.Mark.Silence),
+    static readonly int[] InBlock = Of(Fighter.Mark.AttackUp, Fighter.Mark.AttackDown, Fighter.Mark.DefenseUp, Fighter.Mark.DefenseDown, Fighter.Mark.SpeedUp, Fighter.Mark.Light, Fighter.Mark.Dome, Fighter.Mark.Barrier, Fighter.Mark.Invulnerable, Fighter.Mark.Song, Fighter.Mark.Stun, Fighter.Mark.Burn, Fighter.Mark.Bleed, Fighter.Mark.Silence),
         OverHead = Of(Fighter.Mark.Bleed, Fighter.Mark.Burn, Fighter.Mark.Silence, Fighter.Mark.DefenseDown, Fighter.Mark.AttackDown, Fighter.Mark.AttackUp, Fighter.Mark.Light, Fighter.Mark.Dome, Fighter.Mark.Barrier, Fighter.Mark.Invulnerable, Fighter.Mark.Song);          // no stun there: the white bar with the star tells it
     static int[] Of(params Fighter.Mark[] all) => System.Array.ConvertAll(all, m => (int)m);
     const int MostOverHead = 3;
@@ -182,7 +182,7 @@ public partial class Hud
         Fighter.Mark.Stun => (Star, Red_, true), Fighter.Mark.Burn => (Cell("burn"), Hot, true),
         Fighter.Mark.Song => (Cell("song"), Good, false),
         Fighter.Mark.Bleed => (Cell("fangs"), Red_, true), Fighter.Mark.Silence => (Cell("lock"), Dull, true), Fighter.Mark.Barrier => (Cell("dome"), Calm, false),
-        Fighter.Mark.AttackUp => (Cell("power"), Good, false), Fighter.Mark.AttackDown => (Cell("snapped"), Red_, true), Fighter.Mark.DefenseUp => (Cell("guard"), Calm, false), Fighter.Mark.DefenseDown => (Cell("cracked"), Red_, true),
+        Fighter.Mark.AttackUp => (Cell("power"), Good, false), Fighter.Mark.AttackDown => (Cell("snapped"), Red_, true), Fighter.Mark.DefenseUp => (Cell("guard"), Calm, false), Fighter.Mark.DefenseDown => (Cell("cracked"), Red_, true), Fighter.Mark.SpeedUp => (Cell("song"), Good, false),
         Fighter.Mark.Light => (Cell("healer"), Calm, false), Fighter.Mark.Dome => (Cell("dome"), Calm, false), _ => (Cell("wall"), Calm, false),
     };
 
@@ -253,7 +253,7 @@ public partial class Hud
     static (string title, string text) Meaning(int id, ref Kit kit)
     {
         string word;
-        switch ((Fighter.Mark)id) { case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return (kit.First.name, kit.First.text); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "atkdown"; break; case Fighter.Mark.AttackUp: word = "atkup"; break; case Fighter.Mark.DefenseUp: word = "defup"; break; case Fighter.Mark.DefenseDown: word = "defdown"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
+        switch ((Fighter.Mark)id) { case Fighter.Mark.Song: kit = Kit.Of(Job.Supporter); return (kit.First.name, kit.First.text); case Fighter.Mark.Stun: word = "stun"; break; case Fighter.Mark.Burn: word = "burn"; break; case Fighter.Mark.Barrier: word = "barrier"; break; case Fighter.Mark.AttackDown: word = "atkdown"; break; case Fighter.Mark.AttackUp: word = "atkup"; break; case Fighter.Mark.DefenseUp: word = "defup"; break; case Fighter.Mark.DefenseDown: word = "defdown"; break; case Fighter.Mark.SpeedUp: word = "spdup"; break; case Fighter.Mark.Light: word = "regen"; break; case Fighter.Mark.Bleed: word = "bleed"; break; case Fighter.Mark.Silence: word = "silence"; break; case Fighter.Mark.Invulnerable: word = "safe"; break; default: word = "block"; break; }
         var e = Glossary.Of(word); return (e.name, e.text);
     }
 
