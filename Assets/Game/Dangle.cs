@@ -120,11 +120,13 @@ public class Dangle : MonoBehaviour
         }
     }
 
-    /// <summary>For the checks: how far the scabbard is under the floor, how deep in her trunk or legs, metres; how far it is turned from its place at her hips, degrees, and how far its cords give.</summary>
-    public (float floor, float body, float turned, float gives) Leans()
+    /// <summary>For the checks: how far the scabbard is under the floor, how deep in her trunk or legs, metres; how far it is turned from its place at her hips, degrees, and how far its cords give; how far this place of her hand is from its middle line, and how far it was from there as her hips carry it.</summary>
+    public (float floor, float body, float turned, float gives, float held, float hung) Leans(Vector3 palm)
     {
         if (!sheath) return default; var end = sheath.TransformPoint(sheathTip); var mouth = sheath.position - (end - sheath.position) * Before; float wide = SheathThick * sheath.lossyScale.x, under = 0, deep = 0; foreach (float t in Along) { var p = Vector3.Lerp(mouth, end, t); under = Mathf.Max(under, transform.position.y + wide - p.y); deep = Mathf.Max(deep, Clear(p, wide).magnitude); }
-        return (under, deep, Quaternion.Angle(sheath.localRotation, sheathRest), (sheath.position - sheath.parent.TransformPoint(sheathAt)).magnitude);
+        var hung = sheath.parent.TransformPoint(sheathAt); var way = sheath.parent.rotation * sheathRest * Quaternion.Inverse(sheath.rotation) * (end - sheath.position);
+        return (under, deep, Quaternion.Angle(sheath.localRotation, sheathRest), (sheath.position - sheath.parent.TransformPoint(sheathAt)).magnitude, Far(mouth, end), Far(hung - way * Before, hung + way));
+        float Far(Vector3 a, Vector3 b) { var ab = b - a; return (palm - a - ab * Mathf.Clamp01(Vector3.Dot(palm - a, ab) / ab.sqrMagnitude)).magnitude; }
     }
 
     /// <summary>The cords of Suyin lie on the outer side of her long panels. Called by Cloth.cs when the cloth of this picture stands: only then one knows where the panels are, and a raised thigh or a stride carries them far from where the cords would hang by themselves.</summary>

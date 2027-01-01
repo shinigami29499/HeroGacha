@@ -118,14 +118,14 @@ def brows_off(far=.0014):
     """The brows are painted on clear cards that lay on the skin; at full anger both came to the same depth and showed dark specks. So the cards stand off the skin, in every expression. Her left brow lies under the fringe and goes into the head: in front of the skin it came through the thin locks."""
     ids = sorted({i for p in face.data.polygons if "FaceBrow" in face.data.materials[p.material_index].name for i in p.vertices}); m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks
     for i in ids:
-        for k in keys: p = m @ k.data[i].co; k.data[i].co = back @ (p + Vector((0, .012 if p.x > 0 else -far, 0)))
+        for k in keys: p = m @ k.data[i].co; k.data[i].co = back @ (p + Vector((0, .022 if p.x > 0 else -far, 0)))
         face.data.vertices[i].co = keys[0].data[i].co
 def whites_back(deep=.010):
     """Her face is narrow: beyond the outer corner the white of the eye came out of the skin as a torn white mark. Out there it goes back into the head, in every expression."""
-    of = lambda part: sorted({i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}); m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; ex = float(np.mean([abs((m @ keys[0].data[i].co).x) for i in of("EyeIris")]))
+    of = lambda part: sorted({i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}); m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; ex = max(abs((m @ keys[0].data[i].co).x) for i in of("EyeWhite"))
     for i in of("EyeWhite"):
-        t = step(ex + .015, ex + .021, abs((m @ keys[0].data[i].co).x))
-        for k in keys: p = m @ k.data[i].co; p.x = math.copysign(min(abs(p.x), ex + .018 + .002 * t), p.x); k.data[i].co = back @ (p + Vector((0, deep * t, 0)))
+        t = step(ex - .0075, ex - .002, abs((m @ keys[0].data[i].co).x))
+        for k in keys: p = m @ k.data[i].co; p.x = math.copysign(min(abs(p.x), ex - .0040), p.x); k.data[i].co = back @ (p + Vector((0, deep * t, 0)))
         face.data.vertices[i].co = keys[0].data[i].co
 def calm_mouth(much=.20, eyes=.12):
     """The angry mouth, brows and lids, which she shows all through a fight, keep only a little of their bend: on the sheet and the card she is calm."""

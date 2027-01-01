@@ -218,6 +218,6 @@ def paint_knot(field, lines, shine):
 
 def drawing():
     """The whole picture without the plain fields, row 0 at the bottom."""
-    out = np.ones((WIDE_, WIDE_, 3)); made = dict(hat=paint_hat, under=paint_under, blouse=paint_blouse, frontp=paint_frontp, backp=paint_backp, drape=paint_drape, tube=paint_tube, hips=paint_hips, sash=paint_sash, leg=paint_leg, boot=paint_boot, arm=paint_arm, crown=paint_crown, lining=paint_lining, topbun=lambda: paint_knot("topbun", 15, 1), napebun=lambda: paint_knot("napebun", 15, .7), sidelock=paint_lock, collar=paint_collar, rope=paint_rope, grip=paint_grip, steel=paint_steel, saya=paint_saya, hatband=paint_hatband, gourd=paint_gourd, **{f"piece{i}": (lambda i=i: paint_piece(i)) for i in range(len(PIECES))})
+    out = np.ones((WIDE_, WIDE_, 3)); made = dict(hat=paint_hat, under=paint_under, blouse=paint_blouse, frontp=paint_frontp, backp=paint_backp, drape=paint_drape, tube=paint_tube, hips=paint_hips, sash=paint_sash, leg=paint_leg, boot=paint_boot, arm=paint_arm, crown=paint_crown, lining=paint_lining, topbun=lambda: paint_knot("topbun", 15, 1), napebun=lambda: paint_knot("napebun", 15, .7), sidelock=paint_lock, collar=paint_collar, rope=paint_rope, grip=paint_grip, steel=paint_steel, saya=paint_saya, hatband=paint_hatband, gourd=paint_gourd, **{f"piece{i}": (lambda i=i: paint_piece(i)) for i in range(6)})
     for n, f in made.items(): x, y, w, h = FIELD[n]; out[y:y + h, x:x + w] = f()
     return np.clip(out, 0, 1)
