@@ -12,3 +12,14 @@ Coordinator's reading:
 - All long-range heroes only walk, never run.
 - Anselm: Knight class; takes damage for other heroes; does not counter on a block (unlike the other knights) but blocks more often; very tanky with defensive skills. While he is on the field he stops one last ally from dying (immune to damage until he is dead himself).
 Open for the Fight lead to settle by itself (predict and go): exact numbers, the wording of "prevent the last ally from dying" (one ally at a time, once per fight?).
+
+## Anselm update (owner, 1 January 2027)
+
+> Anselm update. If celestia on field. Take 100% damage from celetia. Ulti, plug spear on ground. Buff buff ally, call uppon golden warrior to support the battle field. First use call 3 sword and spear, 2n call 5 sword spear mage,3rd call 10 all type include 1 captain. Every after have stronger buff and revive upto 3 sol prio their rank if they r fallen
+
+Coordinator's reading:
+- With Celestia on the field, Anselm takes 100% of the damage Celestia would take (he shields her fully).
+- Ultimate: he plants his spear in the ground; allies get a buff and he calls golden soldiers (the existing golden soldiers, `claude/golden-soldiers-model`) to the field.
+- First use: 3 soldiers (sword, spear). Second use: 5 (sword, spear, mage). Third use: 10 of all types including 1 captain.
+- Every use after the third: stronger buff, and he revives up to 3 fallen soldiers, highest rank first.
+- Open for the Fight lead (predict and go): "use" counted per fight; soldier stats and duration; the buff numbers.
