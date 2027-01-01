@@ -689,7 +689,7 @@ public partial class Fighter : MonoBehaviour
     {
         using (PosePart.Auto()) { Flip(); Settle(); Present(); }
         using (GroundPart.Auto()) { Sink(); Lay(); Recoil(); Stand(); }
-        using (JointPart.Auto()) joints.Fit(); poser.Blade?.Keep(); poser.Spirit?.Keep(Right); poser.Pole?.Keep(); if (poser.Axes != null) { Hurls(); poser.Axes.Keep(); } poser.Night?.Keep(); TurnsHeld();
+        using (JointPart.Auto()) joints.Fit(); poser.Blade?.Keep(); poser.Spirit?.Keep(Right); poser.Pole?.Keep(); poser.Wand?.Keep(); if (poser.Axes != null) { Hurls(); poser.Axes.Keep(); } poser.Night?.Keep(); TurnsHeld();
         stretch = Mathf.Lerp(stretch, 0, 1 - Mathf.Exp(-11 * Time.deltaTime));
         // While the picture is frozen on a hit, only the one who was hit trembles.
         float shake = freeze > 0 && stun > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * Mathf.Min(.06f, .02f + freeze * .22f) : (shudder -= Time.deltaTime) > 0 ? ((int)(Time.time * 30) % 2 * 2 - 1) * .1f * shudder : 0;

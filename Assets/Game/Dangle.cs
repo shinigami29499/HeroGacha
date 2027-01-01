@@ -18,6 +18,9 @@ public class Dangle : MonoBehaviour
     readonly List<Strand> all = new(); Transform hips, neck; readonly Transform[,] leg = new Transform[2, 3]; Fighter fighter; AxeHands axes; (Vector3 at, Quaternion turn) before, trunk; float lies; bool begun; Vector3 flown, faced;
     static readonly float[] Thick = { .060f, .064f, .062f, .056f, .046f, .036f, .028f, .020f, .014f };          // half the width of the tail at each bone, metres
 
+    // What hangs on Celestia: three turquoise tassels at each hip, the sun and two loops of the chain belt, the drops at her puffed sleeves and her earrings.
+    static readonly string[] Worn = { "Hang_tasselL0", "Hang_tasselL1", "Hang_tasselL2", "Hang_tasselR0", "Hang_tasselR1", "Hang_tasselR2", "Hang_sun", "Hang_loopL", "Hang_loopR", "Hang_puffL", "Hang_puffR", "Hang_dropL", "Hang_dropR" };
+
     void Start() { var body = GetComponent<Animator>(); fighter = GetComponent<Fighter>(); Begin(body, GetComponentsInChildren<Transform>(), fighter ? fighter.Frame?.Axes : null); }
 
     /// <summary>To be called while the body stands in its rest pose or any pose in which nothing has moved these bones yet.</summary>
@@ -26,11 +29,11 @@ public class Dangle : MonoBehaviour
         if (begun) return; begun = true; axes = hands; fighter = GetComponent<Fighter>(); hips = body.GetBoneTransform(HumanBodyBones.Hips); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         for (int i = 0; i < 2; i++) { leg[i, 0] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg); leg[i, 1] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg); leg[i, 2] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); }
         var by = new Dictionary<string, Transform>(); foreach (var t in bones) by[t.name] = t;
-        bool sword = by.ContainsKey("Katana"); Grow("Drake", 9); Grow("Chain_L", 6); Grow("Chain_R", 6); Grow("Charm", sword ? 4 : 2); if (sword) { Grow("Charm_left", 5); Grow("Charm_right", 6); } Grow("Thigh_ribbon", 3); Grow("Thigh_band", 3);          // left, right, band: the two silk ribbons on the blade of Amarante and the knot on her other thigh
+        bool sword = by.ContainsKey("Katana"); Grow("Drake", 9); Grow("Chain_L", 6); Grow("Chain_R", 6); Grow("Charm", sword ? 4 : 2); if (sword) { Grow("Charm_left", 5); Grow("Charm_right", 6); } Grow("Thigh_ribbon", 3); Grow("Thigh_band", 3); foreach (var k in Worn) Grow(k, 2);          // left, right, band: the two silk ribbons on the blade of Amarante and the knot on her other thigh
         before = Stands(transform); trunk = Stands(hips); faced = Facing;
         void Grow(string name, int n)
         {
-            if (!by.ContainsKey(name + "_0")) return; var s = new Strand { tail = name == "Drake", axe = name == "Chain_L" ? 0 : name == "Chain_R" ? 1 : -1, free = sword && name.StartsWith("Charm"), near = name.StartsWith("Thigh_"), bone = new Transform[n], rest = new Quaternion[n], axis = new Vector3[n], length = new float[n], hold = new float[n], thick = new float[n], now = new Vector3[n], last = new Vector3[n] };
+            if (!by.ContainsKey(name + "_0")) return; var s = new Strand { tail = name == "Drake", axe = name == "Chain_L" ? 0 : name == "Chain_R" ? 1 : -1, free = sword && name.StartsWith("Charm"), near = name.StartsWith("Thigh_") || name.StartsWith("Hang_"), bone = new Transform[n], rest = new Quaternion[n], axis = new Vector3[n], length = new float[n], hold = new float[n], thick = new float[n], now = new Vector3[n], last = new Vector3[n] };
             for (int i = 0; i < n; i++)
             {
                 var b = s.bone[i] = by[$"{name}_{i}"]; var tip = by.TryGetValue(i + 1 < n ? $"{name}_{i + 1}" : name + "_end", out var end) ? end.localPosition : b.localPosition; s.rest[i] = b.localRotation; s.axis[i] = tip.normalized; s.length[i] = tip.magnitude;

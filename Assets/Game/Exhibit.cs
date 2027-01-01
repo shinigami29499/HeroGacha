@@ -81,7 +81,7 @@ public class Exhibit : MonoBehaviour
             var p = calm; if (glad > 0) p = Pose.Mix(calm, poser.Spirit != null ? poser.Spirit.Archer ? EvamorMoves.MorWon : EvamorMoves.EvaWon : blade ? LielleMoves.Won.At(true) : great ? ReinhartMoves.Won.At(true) : katana ? AmaranteMoves.Won.At(true) : axes ? IsveigMoves.Won : night ? SolenneMoves.Won : Poses.Salute(t, new Pose()), glad, shown);
             if (blade || katana || great) poser.Blade.Step = dt; if (axes) poser.Axes.Step = dt; if (poser.Spirit != null) { poser.Spirit.Step = dt; poser.Spirit.Shown = glad < .1f; poser.Spirit.Near = all.Eye ? -all.Eye.transform.forward : Vector3.back; }
             poser.Apply(p, 1, 0); Look(t, glad, blade);
-            joints.Fit(); poser.Blade?.Keep(); poser.Axes?.Keep(); poser.Night?.Keep(); poser.Spirit?.Keep(true); if (mood) mood.Shown = glad > .3f ? Fighter.Mind.Joy : Fighter.Mind.Calm;
+            joints.Fit(); poser.Blade?.Keep(); poser.Axes?.Keep(); poser.Night?.Keep(); if (poser.Wand != null) { poser.Pole.Keep(); poser.Wand.Keep(); } poser.Spirit?.Keep(true); if (mood) mood.Shown = glad > .3f ? Fighter.Mind.Joy : Fighter.Mind.Calm;
         }
 
         /// <summary>The face half towards us and level, with the same small motion as in the fight.</summary>

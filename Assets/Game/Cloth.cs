@@ -62,7 +62,7 @@ public partial class Cloth : MonoBehaviour
         foreach (var g in groups)
         {
             var all = g.Select(t => (t, n: t.name.Split('_'))).OrderBy(x => int.Parse(x.n[2])).ThenBy(x => int.Parse(x.n[3])).Select(x => x.t).ToArray();
-            bool apron = g.Key == "Apron", skirt = g.Key == "Skirt" || apron, cloak = g.Key == "Cloak", left = g.Key.EndsWith("L");          // apron: the narrow panel before the legs of Amarante, a piece of a skirt
+            bool apron = g.Key == "Apron", skirt = g.Key == "Skirt" || apron, ribbon = g.Key.StartsWith("Stream") || g.Key.StartsWith("Bow"), mantle = g.Key.StartsWith("Mantle"), cloak = g.Key == "Cloak" || ribbon, left = g.Key.EndsWith("L");          // apron: the narrow panel before the legs of Amarante, a piece of a skirt
             var s = new Sheet { bone = all, rows = all.Max(t => int.Parse(t.name.Split('_')[3])) + 1, anchor = all[0].parent, hold = skirt ? 8 : cloak ? 7 : 12, weight = skirt || cloak ? 13 : 10, along = skirt ? .84f : cloak ? .86f : .9f };
             s.chains = all.Length / s.rows;
             s.rest = all.Select(t => s.anchor.InverseTransformPoint(t.position)).ToArray();
@@ -72,7 +72,7 @@ public partial class Cloth : MonoBehaviour
             s.side = all.Select((t, i) => Vector3.Distance(s.now[i], s.now[(i + s.rows) % all.Length])).ToArray();
             s.limbs = skirt ? legs : new[] { left ? L(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, .036f, .08f) : L(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, .036f, .08f), trunk };
             float others = 0; for (int c = 1; c < s.chains; c++) others += s.side[c * s.rows - 1] / (s.chains - 1);
-            s.open = cloak || apron || skirt && s.side[^1] > others * 1.4f;          // a closed skirt has the same gap everywhere
+            s.open = cloak || mantle || apron || skirt && s.side[^1] > others * 1.4f;          // a closed skirt has the same gap everywhere
             // Reinhart's coat, eighteen chains from one front edge to the other: open over his right leg, but it swings and lies on the legs like a closed skirt. As a coat of loose strips its hem never came to rest.
             bool parted = apron || skirt && s.open && (s.chains == 18 || s.chains == 22); if (parted && !apron) for (int k = 0; k < legs.Length; k++) legs[k].radius += s.chains == 22 && k == 0 ? .002f : .015f;          // over Solenne's bent left thigh the front panel stood out like a bump
             if (skirt && !s.open || parted)
@@ -85,12 +85,12 @@ public partial class Cloth : MonoBehaviour
                 for (int c = 0; c < s.chains; c++) s.outward[c] = back * Vector3.ProjectOnPlane(s.now[c * s.rows + s.rows - 1] - mid, Vector3.up).normalized;
             }
             // Under a coat are thick trousers and armoured boots; a cloak hangs over the coat and behind the arms.
-            if (cloak || s.open && !parted)
+            if (cloak || s.open && !parted && !mantle)
             {
                 float more = cloak ? .03f : 0;
                 s.limbs = new[] { L(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, .12f + more), L(HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, .115f + more), L(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, .12f + more), L(HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, .115f + more) };
             }
-            if (cloak)
+            if (cloak && !ribbon)
             {
                 Limb A(HumanBodyBones a, HumanBodyBones b, float r, float longer = 0) { var l = L(a, b, r, longer); l.arm = true; return l; }
                 trunk.radius = .15f;
@@ -103,7 +103,10 @@ public partial class Cloth : MonoBehaviour
             s.drapes = parted && s.chains == 22 || !skirt && !cloak && s.chains == 9 && s.rows == 5; if (s.drapes && !skirt) { s.hold = 1.2f; s.weight = 15; }
             if (s.drapes && skirt && body.GetBoneTransform(HumanBodyBones.LeftToes) && body.GetBoneTransform(HumanBodyBones.RightToes)) s.limbs = s.limbs.Concat(new[] { L(HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, FootThick, .05f), L(HumanBodyBones.RightFoot, HumanBodyBones.RightToes, FootThick, .05f) }.Select(l => { l.reach = .14f; return l; })).ToArray();          // her toes came through the cloth above the hem
             if (s.drapes && !skirt) s.limbs = new[] { s.limbs[0], left ? L(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .052f) : L(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .052f), trunk };          // her upper arm came through the thin cloth as a pale spot
-            sheets.Add(s); if (cloak) Cape = s.now;
+            // Celestia: the two long ribbons behind her and the ends of her bow stream like Tansy's cloak and lie on her trunk and legs; her short cape lies on her shoulders and upper arms.
+            if (ribbon) s.limbs = s.limbs.Append(L(HumanBodyBones.Hips, HumanBodyBones.Neck, .12f)).ToArray();
+            if (mantle) { s.limbs = new[] { left ? L(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .06f) : L(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .06f), L(HumanBodyBones.Hips, HumanBodyBones.Neck, .11f) }; s.hold = 9; }
+            sheets.Add(s); if (cloak && !ribbon) Cape = s.now;
         }
         before = transform.localToWorldMatrix; who = GetComponent<Fighter>(); stood = transform.position;
     }

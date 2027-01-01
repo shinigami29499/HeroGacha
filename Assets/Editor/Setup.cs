@@ -65,7 +65,7 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set); Common(); Unquiet(); if (Directory.Exists("Assets/Tansy")) Healer(); if (File.Exists("Assets/Suyin/Hero.fbx")) Wanderer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Suyin.prefab"); if (Directory.Exists("Assets/Reinhart")) Reinhart(); AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.FrostBody) Frost(); else AssetDatabase.DeleteAsset(Out + "/Resources/Isveig.prefab"); if (Hero.NightBody) Night(); else AssetDatabase.DeleteAsset(Out + "/Resources/Solenne.prefab"); if (Hero.KnightBody) Knight(); else AssetDatabase.DeleteAsset(Out + "/Resources/Amarante.prefab"); if (Hero.OwnBodies) { Sisters(); TrueForms(); } else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
+        Scene(hero, controller, set); Common(); Unquiet(); if (Directory.Exists("Assets/Tansy")) Healer(); if (File.Exists("Assets/Suyin/Hero.fbx")) Wanderer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Suyin.prefab"); if (Directory.Exists("Assets/Reinhart")) Reinhart(); if (File.Exists("Assets/Celestia/Hero.fbx")) Priestess(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.FrostBody) Frost(); else AssetDatabase.DeleteAsset(Out + "/Resources/Isveig.prefab"); if (Hero.NightBody) Night(); else AssetDatabase.DeleteAsset(Out + "/Resources/Solenne.prefab"); if (Hero.KnightBody) Knight(); else AssetDatabase.DeleteAsset(Out + "/Resources/Amarante.prefab"); if (Hero.OwnBodies) { Sisters(); TrueForms(); } else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
     }
 
@@ -89,6 +89,10 @@ public static class Setup
     /// <summary>The body of Solenne from Assets/Solenne (Tools/make_solenne.py); the rest as for Tansy.</summary>
     [MenuItem("Game/Build Solenne")]
     public static void Night() => Heroine("Assets/Solenne", "Solenne");
+
+    /// <summary>The body of Celestia, the priestess, from Assets/Celestia (Tools/make_celestia.py); the rest as for Tansy.</summary>
+    [MenuItem("Game/Build Celestia")]
+    public static void Priestess() => Heroine("Assets/Celestia", "Celestia");
 
     [MenuItem("Game/Build Reinhart")]
     public static void Reinhart() => Heroine("Assets/Reinhart", "Reinhart");
@@ -140,7 +144,7 @@ public static class Setup
     /// <summary>What hangs on Isveig and Amarante (Dangle) and the long chains of Isveig's throws (ChainLinks). The link lies beside the body as a file of its own.</summary>
     static void Fetter(GameObject go, string from, string name)
     {
-        if (!go.GetComponentsInChildren<Transform>(true).Any(t => t.name is "Drake_0" or "Thigh_ribbon_0")) return; go.AddComponent<Dangle>(); string file = from + "/Link.fbx"; if (!File.Exists(file)) return;
+        if (!go.GetComponentsInChildren<Transform>(true).Any(t => t.name is "Drake_0" or "Thigh_ribbon_0" or "Hang_sun_0")) return; go.AddComponent<Dangle>(); string file = from + "/Link.fbx"; if (!File.Exists(file)) return;
         if (AssetImporter.GetAtPath(file) is ModelImporter { isReadable: false } m) { m.isReadable = true; m.SaveAndReimport(); }
         var shape = AssetDatabase.LoadAssetAtPath<GameObject>(file)?.GetComponentInChildren<MeshFilter>(); if (!shape) { Debug.LogError($"{name}: no mesh in {file}"); return; }
         var o = new GameObject("Chains") { layer = go.layer }; o.transform.SetParent(go.transform, false); o.AddComponent<MeshFilter>(); var r = o.AddComponent<MeshRenderer>(); r.enabled = false;
