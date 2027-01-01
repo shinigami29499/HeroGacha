@@ -30,7 +30,7 @@ Rules the owner gave "for now", "for this session", "for this run" or the like l
 
 - **Step 1 READY:** base bodies and `Tools/proportions.py` pass at `claude/proportions-base` `8e97a966`. They are about 8% taller on screen than today's bodies. Details: `Teams/log/model-proportions.md`.
 - **Step 2 in progress:** Lin and Reinhart's Build 3 proofs pass body and shared-face checks. Lin matches the base exactly; Reinhart differs by 0.75 cm below the mouth, within the 1 cm allowance. Build 3 support and simulator checks are committed. The Orca Model lead paused at `79ef99cc`; its worktree is clean and neither model is installed. Lin's hair-only rebuild and face check remain, then Unity appearance, weapons and motion for both. Separate Unity PID 57532 is active; do not stop it. Task log: `Teams/log/model-proportions-pair.md`.
-- **1.56 lead:** the coordinator is taking over through one native Copilot subagent with no child agents. It inherits the paused model-pair task, accepted Fight branch `683ecb07`, and the queued comment-only release fixes. Task log: `Teams/log/model-proportions-pair.md`.
+- **1.56 lead:** native Copilot subagent `c1f66aa3-3152-476d-a0da-a7d01ad30a14` owns the release task; no child agents. It inherits the paused model-pair task at `79ef99cc`, accepted Fight branch `683ecb07`, and the queued comment-only release fixes. It must not stop Unity PID 57532. Task log: `Teams/log/model-proportions-pair.md`.
 
 ## New request (2 January 2027)
 
