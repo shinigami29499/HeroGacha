@@ -23,18 +23,26 @@ Branch `claude/model-152-celestia`, from `claude/model-152-two`. Model lead 152 
 ## Installed: build h
 Full body 191,870 triangles, body of the fight 108,162, 545 bones, no open edges. The pictures beside the sheet are in the work folder: `g.jpg`, `g-head.jpg`, `g-trunk.jpg`, `g-legs.jpg`, `g-boots.jpg` (build h differs from g only under the shorts), `staff-compare.jpg`, and with the shader of the game `h-look.jpg`, `h-look3.jpg` (from below), `h-look5.jpg`, `g-look6.jpg` (falls).
 
-## Likeness, judged piece by piece
-Hair 88, wreath 90, tiara 88, forehead chain 86, earrings 92, face 88, collar 90, necklace 84, epaulettes 90, cape 92, streamers 92, bow 86, top 88, corset 91, sleeves 90, arm guards 90, chain belt 90, sun pendant 92, tassels 91, skirt 90, long point 88, lace 91, sandals 86, staff 87. The average is 89.2, so she is just short of the 90 that the rules ask for.
+## Round two (1 January 2027, evening): build i, installed
+Done in this round, on top of commit 977cb908 (layered side locks, flowers on the cloth, sandals, knot of the bow, lighter grey lining):
+- Hair holes from the side and the front: at each temple the skin of the face stood through between the two broad locks, because the face is a few millimetres in front of the round crown there. `swoop()` in `celestia_shape.py` now takes `bump` (height, place along, place across, width, width) and `tuck`; the first lock is raised 7 mm there and the second lock starts 7 mm higher. Drawn before and after in `mock/s2-head.jpg` (before) and `mock/s3-head.jpg` (after); no skin is left in the front view or the side views, only two tiny specks at the ears in the built picture.
+- Wreath front: the second lock lay over the front of the wreath and hid it. Its upper edge now sinks into the hair (`tuck=.65`), the stem starts at 28 degrees instead of 36, and there are 15 leaves from 32 degrees (before: 13 from 46), so the laurel now runs to the tiara from the front as on the sheet.
+- Forehead chain, necklace, bow and corset were looked at again beside the sheet in the drawings (`mock/s1-head.jpg`, `s1-trunk.jpg`, `s1-legs.jpg`, `s1-feet.jpg`) and left as they were: chain, stone, string, drop, the two loops and two ends of the bow and the corset with its pointed lower edge stand where the sheet has them. What still differs is listed below.
+- Built as `i` (`i/out`, pictures `i-head.jpg`, `i-trunk.jpg`, `i-legs.jpg`, `i-boots.jpg`, `i-sil.png`), installed in `Assets/Celestia` (`Hero.fbx`, `palette.png`; the other pictures are unchanged). Full body 202,958 triangles, fight body 116,882, 546 bones, no open edges. Outline overlap with the sheet: front .886, left .693, right .683, back .897 (build h: .881, .674, .684, .897).
+- The owner lifted the separate face check and the grading rounds on 1 January 2027: the face got one quick look in the built picture (`i-head.jpg`) and is acceptable; the scores below are one pass.
+
+## Likeness, one pass after build i
+Hair 90, wreath 90, tiara 88, forehead chain 88, earrings 92, face 88, collar 90, necklace 86, epaulettes 90, cape 92, streamers 92, bow 87, top 88, corset 90, sleeves 90, arm guards 90, chain belt 90, sun pendant 92, tassels 91, skirt 90, long point 88, lace 91, sandals 89, staff 87. The average is 89.5, no piece under 85. These are our own estimates from the drawings and the built pictures, not a measurement.
 
 Differences from the sheet:
-- Wanted by the brief: the neckline is a narrower and shorter V and only painted; the side of the chest is closed higher up; the white cloth is solid.
-- Face: eyes and head are in the style of the game, larger and rounder than drawn. The mouth is a little smile.
-- Hair: seen from the side, the front edge falls straight behind the earring and hides less of it than drawn; fewer fine single hairs; the curls before the shoulders are thinner.
+- Face: eyes and head are in the style of the game, larger and rounder than drawn; the mouth is a small smile.
+- Hair: fewer fine single hairs than drawn; the curls before the shoulders are thinner; two tiny skin specks at the ears in side views.
 - Necklace: the small drop under the large stone is plain where the sheet has filigree; the strings are simpler.
-- Bow: the knot hardly stands out, and the loops are less full.
-- Skirt: the long point is narrower from the front than drawn. The gold ornament on cloth is finer and made of scrolls, the sheet has flowers.
-- Sandals: from the front the toes look like one closed block, and the heel block is a little higher.
-- Staff: feathers are blunter, the joints of the shaft are softer, the ornament at the foot has thinner scrolls.
+- Bow: the knot hardly stands out and the loops are a little less full than drawn.
+- Top and neckline: a narrower and shorter V than the sheet, only painted (wanted by the brief); the side of the chest is closed higher up.
+- Skirt: the long point is narrower from the front; the gold ornament is finer and made of scrolls, the sheet has flowers.
+- Sandals: from the front the toes look like one closed block, the heel block is a little higher.
+- Staff: feathers blunter, joints of the shaft softer, thinner scrolls at the foot.
 
 ## Checks
 - `Tools/compile.sh`: game and editor code compile.
@@ -44,6 +52,17 @@ Differences from the sheet:
 - `panel` and `night` were not run for her. `panel` asks that the right knee stays covered, and `night` measures the poses of Solenne's hands. Neither fits Celestia, and both stop on her body.
 - `attacks 4`: nothing wrong.
 - Other heroes: `coat` was run for Lin, Reinhart, Solenne, Amarante and Tansy with this code and with the code before her (commit 9d6cc5bf): the output is the same for all, letter for letter (Lin against the stored baseline). The places of every point in idle, run and knocked down to the right are also the same, bit for bit, for all five.
+
+## Checks of round two (build i)
+- `Tools/compile.sh`: game and editor code compile.
+- `coat who=celestia`: 0 WRONG, ok. "Attack 1" and "Attack 2" are not possible for her, as before.
+- `coat falls who=celestia`: skirt in a leg 0.1 cm at most; in a fall to the left one piece of the skirt stretches by 196 % for a moment, as in build h; no new fault.
+- `attacks 4`: the lines "angel with the bow" and "shots count as basic attacks" are ok (only the last lines of the output were read).
+- Other heroes: this round changed only `celestia_parts.py`, `celestia_shape.py` and `Assets/Celestia`, so no other hero can change. `coat` for Lin: ok. `coat` for Reinhart says "1 WRONG" ("thrown up, left: Skirt in leg 5.1 cm ... Skirt open"); this was not compared with an older run (no stored baseline in the work folder) and not investigated. The branch has since taken in Suyin's changes to `Tools/sim/Coat.cs`.
+- Not run: Unity films (the lead does them), `panel` and `night` (they do not fit her), the moves pictures of build i (`draws.sh`, `go2.sh`), and no side by side check of the whole model in the game camera.
+
+## How to go on
+Next: the lead films build i in Unity and joins the branch. If a piece is judged under 90 in the game, the likeliest small gains are the filigree drop of the necklace, fuller bow loops (`BOWEND`, `KA`/`KR` in `celestia_parts.py`) and the ornament of the skirt. Tools: `mock/mock.py <name> [low] head|trunk|legs|feet` (1.5 to 3 minutes), then `sh go.sh <v>` in the work folder (about 4 minutes for the build and pictures), then copy `<v>/out/Hero.fbx`, `palette.png`, `bones.txt`, `materials.txt` into `Assets/Celestia`.
 
 ## Open
 - Nobody has seen her in Unity yet. Film words: `celestia` together with the healer's moves. To look at: the thickness of the outline on the thin gold, hand and staff in the run, the thin dark specks along the outline that the simulator draws, and the healer's moves that the simulator does not play.
