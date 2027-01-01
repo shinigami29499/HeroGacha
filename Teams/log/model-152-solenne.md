@@ -43,7 +43,7 @@ Numbers of build q: 149,920 triangles grown, 82,716 in the fight, no open edges,
 
 ## Checks with build q, without Unity, with the moves of Nashira
 
-- `coat`: 11 of 14 runs are within the limits. Three are not: in Attack 2 to the right the skirt sinks 2.4 cm into a leg at picture 82 (3.2 cm with build i), and in the two knock-downs a sleeve sinks 6.7 cm into the trunk at picture 15 and the skirt stretches by about 90 %. Build i had the same stretch, so the wider hem did not cause it.
+- `coat`: 9 of 12 runs are within the limits. Three are not: in Attack 2 to the right the skirt sinks 2.4 cm into a leg at picture 82 (3.2 cm with build i), and in the two knock-downs a sleeve sinks 6.7 cm into the trunk at picture 15 and the skirt stretches by about 90 %. Build i had the same stretch, so the wider hem did not cause it.
 - `skirt`: all 16 runs count as wrong, because this check counts every bare leg outside the cloth. It says nothing about a skirt that is open from the hip.
 - `night` (the hands): 23 of 54 runs are wrong with her body and 38 with Nashira's own. Hands in the face, the usual fault with Nashira's body, do not occur with hers.
 - `attacks 4`: one line is wrong, and it is a rule of Nashira (a star on full night stars weakens: 0), not of the model.
