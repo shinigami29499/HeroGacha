@@ -284,14 +284,14 @@ public class RapierHand
         for (int k = 0; k < 15; k++) { var c = k is >= 3 and < 6 ? Quaternion.identity : Closed[k < 3 ? k : 3 + k % 3]; c = new Quaternion(c.x, -c.y, -c.z, c.w); turn = k % 3 == 0 ? c : turn * c; if (fingerL[k]) fingerL[k].rotation = Quaternion.Slerp(fingerL[k].rotation, stands * turn * fingerRestL[k], much); }
     }
     const float MouthUp = .008f, MouthOut = .115f, Finger = .125f;          // metres on a head and hand of size 1: from the head bone up and ahead to just before her lips; from the wrist to the last joint of the first finger
-    /// <summary>The gesture of Suyin's card: the left hand at the front left edge of her straw hat, the fingers over the rim and the thumb under it. Set against the hat as it stands at the end of the picture, so the hand never goes through the straw, whatever the head does.</summary>
+    /// <summary>The gesture of Suyin's card: the left hand at the front left edge of her straw hat, the fingers over the rim and the thumb under it. Set against the hat as it stands at the end of the picture, tipped back as it is (Dangle.cs), so the hand never goes through the straw, whatever the head does.</summary>
+    public float Lifts => hers ? Mathf.SmoothStep(0, 1, hush) : 0;          // how far her hand is at the hat
     void Brim(float much)
     {
-        if (!hat) { hat = head; hatRest = headRest; foreach (var t in head.GetComponentsInChildren<Transform>()) if (t.name == "Hat") { hat = t; hatRest = Quaternion.Inverse(root.rotation) * head.rotation * Quaternion.Inverse(head.rotation) * t.rotation; break; } }
-        var turn = hat.rotation * Quaternion.Inverse(root.rotation * hatRest) * root.rotation; float size = head.lossyScale.y; var out_ = Quaternion.AngleAxis(-RimAside, Vector3.up) * Vector3.forward;
-        var at = new Vector3(0, RimUp + RimTip * Mathf.Cos(RimAside * Mathf.Deg2Rad), RimAhead) + out_ * RimFar; Grasp(head.position + turn * at * size, turn * Vector3.Cross(Vector3.up, -out_), much, .62f);
+        var face = head.rotation * Quaternion.Inverse(root.rotation * headRest) * root.rotation; float size = head.lossyScale.y; var out_ = Quaternion.AngleAxis(-RimAside, Vector3.up) * Vector3.forward; var tip = Quaternion.AngleAxis(-Dangle.Tip, Vector3.right);
+        var at = new Vector3(0, RimUp + RimTip * Mathf.Cos(RimAside * Mathf.Deg2Rad), RimAhead) + out_ * RimFar; Grasp(head.position + face * (HatAt + tip * (at - HatAt)) * size, face * tip * Vector3.Cross(Vector3.up, -out_), much, .62f);
     }
-    Transform hat; Quaternion hatRest; const float RimUp = .110f, RimTip = .044f, RimAhead = -.011f, RimFar = .214f, RimAside = 50;          // metres on a head of size 1, from the head bone: the height of the middle of the rim, how much higher it is in front, where its middle is, and from there to the edge; degrees from straight ahead to her left
+    static readonly Vector3 HatAt = new(0, .165f, -.082f); const float RimUp = .110f, RimTip = .044f, RimAhead = -.011f, RimFar = .214f, RimAside = 55;          // metres on a head of size 1, from the head bone, the hat not tipped: where its own bone stands; the height of the middle of the rim, how much higher it is in front, where its middle is, and from there to the edge; degrees from straight ahead to her left
     /// <summary>The arm brings its wrist here; aside: where the elbow points.</summary>
     static void Reach(Transform a, Transform b, Transform c, Vector3 goal, Vector3 aside) => Bend(a, b, c, goal, aside, false);
     /// <summary>An arm of upper arm a, forearm b and hand c brings the wrist to goal, its elbow towards a direction. spare: where that direction lies along the arm, the elbow goes down.</summary>

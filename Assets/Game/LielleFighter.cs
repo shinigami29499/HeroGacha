@@ -15,6 +15,8 @@ public partial class Hero
     protected override Vector3 Glad => Fences ? new(-18, Right ? 88 : 64, Right ? -6 : 6) : Conjures ? new(-6, 72, 3) : base.Glad; float Cheers => Conjures ? 2.3f : 1.8f;          // long enough to be seen
     protected override bool Skims => Fences && (Rushing || Piercing) || (Hews || Slices || Conjures) && Rushing;
     protected override Pose Carries(Pose run) => Cleaves ? ReinhartMoves.Carried(run, Right) : Fences ? LielleMoves.Carried(run, Right, Softly > .5f ? 1 : 0) : Armed ? Carries_(run) : Hews ? IsveigMoves.Carried(run) : Slices ? AmaranteMoves.Carried(run, Right, Softly > .5f ? 1 : 0) : Conjures ? Glides_(run) : base.Carries(run);
+    /// <summary>Suyin at rest, her hand at the hat: she turns her face to us, so that the slanted camera sees both eyes under the rim, and lifts the chin. In the run and the blows she looks at the enemy. 0 to 1.</summary>
+    float Unhides => Fences && Wandering && Showing is "idle" or "rest" ? Frame.Blade.Lifts : 0;
     /// <summary>The way of a dash: down first when she has the time for it, then flat over the floor.</summary>
     Pose Darts(float down, float off) { var p = down < 1 ? Pose.Mix(Posed, Crouched, Mathf.SmoothStep(0, 1, down)) : Pose.Mix(Crouched, Dashed, Mathf.SmoothStep(0, 1, off)); return p; }
     Pose Crouched => (Wandering ? SuyinMoves.Crouch : LielleMoves.Crouch).At(Right); Pose Dashed => (Wandering ? SuyinMoves.Dash : LielleMoves.Dash).At(Right); float swung = -9;          // swung: when the last picture of a blow of hers was

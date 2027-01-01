@@ -129,7 +129,13 @@ public partial class Hero
         ref var hand = ref Right ? ref p.rear : ref p.lead; ref var free = ref Right ? ref p.lead : ref p.rear;
         ref var elbow = ref Right ? ref p.rearElbow : ref p.leadElbow; ref var other = ref Right ? ref p.leadElbow : ref p.rearElbow;
         void Leans(float pelvis, float chest, float height) { p.pelvis += pelvis * much; p.chest += chest * much; p.hip.y += height * much; p.hip.x += .0016f * pelvis * much; }
-        if (Fences)          // upright and high, long leaps; the free arm flung up behind, the blade low and wide of her
+        if (Fences && Wandering)          // like a shadow: low and level, the left hand keeps the scabbard still, the blade trails low and wide of her
+        {
+            Leans(3, 4, -.030f - bob * .5f);
+            free = To(free, .02f, -.70f, -.38f * side, .95f); other = To(other, -.9f, -.1f, -.5f * side, .95f);
+            hand = To(hand, -.36f, -.62f + bob, .50f * side, .9f * much); elbow = To(elbow, -.5f, -.3f, .9f * side, .9f * much); p.staff = Aim_(p.staff, -.82f, -.32f, .48f * side, .9f * much);
+        }
+        else if (Fences)          // upright and high, long leaps; the free arm flung up behind, the blade low and wide of her
         {
             Leans(-3, -4, .025f + bob * .9f);
             free = To(free, -.66f, .30f + 1.5f * bob, -.52f * side, .95f * much); other = To(other, -.5f, -.8f, -.5f * side, .95f * much);

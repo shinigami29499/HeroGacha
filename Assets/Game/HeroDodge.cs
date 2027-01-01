@@ -111,5 +111,5 @@ public partial class Hero
         }
     }
     /// <summary>Degrees the face is turned to us: her eyes are on the attacker, at the turn straight on us.</summary>
-    protected override float? Eyes => evade < 0 ? null : !behind ? 40 : Mathf.Lerp(90, 40, Mathf.InverseLerp(0, .26f, Mathf.Abs(Vector3.Dot(Way(Evaded) - evadeMid, evadeTo))));
+    protected override float? Eyes => evade < 0 ? Unhides > 0 ? Mathf.Lerp(46, (Right ? 77 : 70) + 3 * Mathf.Sin(Time.time * .9f), Unhides) : null : !behind ? 40 : Mathf.Lerp(90, 40, Mathf.InverseLerp(0, .26f, Mathf.Abs(Vector3.Dot(Way(Evaded) - evadeMid, evadeTo))));
 }

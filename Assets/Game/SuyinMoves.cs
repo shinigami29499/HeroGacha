@@ -17,8 +17,8 @@ public static class SuyinMoves
     /// <summary>The stance of her card: upright in an empty step, the weight on the back leg and the front foot light on its toe, the left hand at the front left edge of the straw hat, the blade low and ahead of her.</summary>
     public static readonly Two
         Stance = new(
-            Lifts(W(H(-.05f, .91f), 1, 56, 0, 58, W_(58, .62f, -.58f, .06f), W_(58, .6f, -.5f, -.8f), P(.88f, -.38f, -.22f), W_(58, -.30f, .34f, .52f), W_(58, -.8f, -1, .1f), .20f, -.20f, 3)),
-            Lifts(E(H(-.05f, .91f), 1, 40, 0, 24, E_(24, .26f, -.60f, .50f), E_(24, .5f, -.8f, -.6f), P(.86f, -.40f, .14f), E_(24, -.30f, .34f, .52f), E_(24, -.8f, -1, .1f), .20f, -.20f, 3))),
+            Lifts(W(H(-.05f, .91f), 1, 60, -2, 66, W_(66, .62f, -.58f, .0f), W_(66, .6f, -.5f, -.8f), P(.88f, -.38f, -.22f), W_(66, -.30f, .34f, .52f), W_(66, -.8f, -1, .1f), .20f, -.20f, 3)),
+            Lifts(E(H(-.05f, .91f), 1, 46, -2, 42, E_(42, .24f, -.60f, .50f), E_(42, .5f, -.8f, -.6f), P(.86f, -.40f, .14f), E_(42, -.30f, .34f, .52f), E_(42, -.8f, -1, .1f), .20f, -.20f, 3))),
         Low = new(
             But(Stance.west, p => { p.hip.y = .885f; p.lead.y -= .01f; p.staff = P(.90f, -.35f, -.22f).normalized; }),
             But(Stance.east, p => { p.hip.y = .885f; p.rear.y -= .01f; p.staff = P(.88f, -.37f, .14f).normalized; })),
@@ -29,19 +29,19 @@ public static class SuyinMoves
 
     /// <summary>Between two blows: the same stance, lower, the left hand at the scabbard. The hand goes up to the hat only when she has come to rest.</summary>
     static readonly Two Guard = new(
-        But(Stance.west, p => { p.hold = 0; p.hip.y = .84f; p.rear = W_(58, -.42f, -.66f, .10f); p.rearElbow = W_(58, -.9f, -.1f, -.6f); }),
-        But(Stance.east, p => { p.hold = 0; p.hip.y = .84f; p.lead = E_(24, -.42f, -.66f, .10f); p.leadElbow = E_(24, -.9f, -.1f, -.6f); }));
+        But(Stance.west, p => { p.hold = 0; p.hip.y = .84f; p.rear = W_(66, -.42f, -.66f, .10f); p.rearElbow = W_(66, -.9f, -.1f, -.6f); }),
+        But(Stance.east, p => { p.hold = 0; p.hip.y = .84f; p.lead = E_(42, -.42f, -.66f, .10f); p.leadElbow = E_(42, -.9f, -.1f, -.6f); }));
     /// <summary>How she stands. low: the lower end of her breathing; since: seconds since her last blow.</summary>
     public static Pose Ready(bool right, bool low, float since) { var calm = (low ? Low : Stance).At(right); return since > .95f ? calm : Pose.Mix(Guard.At(right), calm, S(.45f, .95f, since)); }
 
-    /// <summary>The dash: Lielle's flat one behind the point, but the left hand keeps the hat on, and the sword runs outside her shoulder, so that it comes up past the rim.</summary>
+    /// <summary>The dash: Lielle's flat one behind the point, but the left hand stays at the scabbard, and the sword runs outside her shoulder, so that it comes up past the rim.</summary>
     public static readonly Two
         Crouch = new(
-            But(LielleMoves.Crouch.west, p => { p.hold = 1; p.lead = P(.50f, -.40f, -.22f); p.rear = W_(50, -.30f, .34f, .52f); p.rearElbow = W_(50, -.8f, -1, .1f); }),
-            But(LielleMoves.Crouch.east, p => { p.hold = 1; p.rear = P(.56f, -.40f, .26f); p.lead = E_(24, -.30f, .34f, .52f); p.leadElbow = E_(24, -.8f, -1, .1f); })),
+            But(LielleMoves.Crouch.west, p => { p.lead = P(.50f, -.40f, -.22f); }),
+            But(LielleMoves.Crouch.east, p => { p.rear = P(.56f, -.40f, .26f); p.lead = E_(24, -.42f, -.64f, .10f); p.leadElbow = E_(24, -.9f, -.1f, -.6f); })),
         Dash = new(
-            But(LielleMoves.Dash.west, p => { p.hold = 1; p.lead = P(.88f, -.14f, -.22f); p.staff = P(1, .02f, .08f).normalized; p.rear = W_(78, -.30f, .34f, .52f); p.rearElbow = W_(78, -.8f, -1, .1f); }),
-            But(LielleMoves.Dash.east, p => { p.hold = 1; p.rear = P(.80f, -.12f, .46f); p.staff = P(1, .02f, -.16f).normalized; p.lead = E_(16, -.30f, .34f, .52f); p.leadElbow = E_(16, -.8f, -1, .1f); }));
+            But(LielleMoves.Dash.west, p => { p.lead = P(.88f, -.14f, -.22f); p.staff = P(1, .02f, .08f).normalized; }),
+            But(LielleMoves.Dash.east, p => { p.rear = P(.80f, -.12f, .46f); p.staff = P(1, .02f, -.16f).normalized; p.lead = E_(16, -.46f, -.62f, -.06f); p.leadElbow = E_(16, -.9f, 0, -.7f); }));
 
     public static readonly Hit
         /// <summary>The thrust: deep on the back leg, the hilt at her right hip and the point already on the enemy; then the whole body in one line behind the point, the left arm flung back.</summary>
@@ -55,11 +55,11 @@ public static class SuyinMoves
         /// <summary>The cut: the blade laid back beside her right shoulder, outside the hat, then down across the enemy as she drops into the step, and on to her left side.</summary>
         Chop = new(
             new() { swing = -140, coil = W(H(-.16f, .86f), -4, 32, -8, 5, W_(5, .66f, .26f, -.18f), W_(5, .5f, -1, -.4f), W_(5, .70f, .50f, -.50f), P(.02f, -.72f, .42f), P(-.3f, .3f, 1), .34f, -.36f, 10),
-                    way = W(H(.06f, .82f), 2, 56, 4, 50, P(.58f, .40f, -.30f), P(.1f, -.8f, -.7f), P(.74f, .62f, -.14f), P(-.20f, -.62f, .48f), P(-.5f, .2f, 1), .44f, -.38f, 18),
+                    way = W(H(.06f, .82f), 2, 56, 4, 50, P(.58f, .30f, -.42f), P(.1f, -.8f, -.7f), P(.76f, .58f, -.20f), P(-.20f, -.62f, .48f), P(-.5f, .2f, 1), .44f, -.38f, 18),
                     hit = W(H(.20f, .70f), 10, 70, 16, 84, P(.94f, -.06f, .04f), P(0, -1, -.3f), P(.97f, -.16f, 0), P(-.62f, .04f, .34f), P(-.6f, -.2f, .7f), .62f, -.52f, 30),
                     wide = W(H(.23f, .62f), 12, 76, 26, 96, P(.66f, -.52f, .26f), P(-.1f, -.9f, -.5f), P(.68f, -.66f, .30f), P(-.70f, .16f, .34f), P(-.6f, 0, .7f), .62f, -.52f, 34) },
-            new() { swing = 140, coil = E(H(-.16f, .86f), -4, 54, -8, 50, E_(50, .76f, .22f, -.14f), E_(50, .5f, -1, -.4f), E_(50, .78f, .48f, -.46f), P(.06f, -.64f, -.60f), P(-1, .2f, -.3f), .34f, -.36f, 10),
-                    way = E(H(.06f, .82f), 2, 44, 4, 36, P(.58f, .30f, .44f), P(.1f, -.8f, .7f), P(.74f, .62f, .14f), P(-.16f, -.56f, -.60f), P(-1, .1f, -.3f), .44f, -.38f, 18),
+            new() { swing = 140, coil = E(H(-.16f, .86f), -4, 54, -8, 50, E_(50, .76f, .22f, -.14f), E_(50, .5f, -1, -.4f), E_(50, .92f, .44f, -.34f), P(.06f, -.64f, -.60f), P(-1, .2f, -.3f), .34f, -.36f, 10),
+                    way = E(H(.06f, .82f), 2, 44, 4, 36, P(.58f, .26f, .50f), P(.1f, -.8f, .7f), P(.76f, .54f, .30f), P(-.16f, -.56f, -.60f), P(-1, .1f, -.3f), .44f, -.38f, 18),
                     hit = E(H(.20f, .70f), 10, 26, 16, 6, P(.94f, -.06f, -.04f), P(0, -1, .4f), P(.97f, -.16f, 0), P(-.60f, .04f, -.34f), P(-.6f, -.2f, -.7f), .62f, -.52f, 30),
                     wide = E(H(.23f, .62f), 12, 20, 26, -6, P(.66f, -.52f, -.26f), P(-.1f, -.9f, .5f), P(.68f, -.66f, -.30f), P(-.68f, .16f, -.34f), P(-.6f, 0, -.7f), .62f, -.52f, 34) }),
         /// <summary>The draw: low, the blade laid back along her left hip where the scabbard hangs and the left hand on it; then level across the enemy to her right, and on.</summary>
