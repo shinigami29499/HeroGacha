@@ -332,7 +332,7 @@ public class Poser
         toes0 = all.ContainsKey(Left[6]) ? At(Left[5]).y - At(Left[6]).y : 0;
         socket0 = back * ((At(Left[3]) + At(Right[3])) / 2 - At(HumanBodyBones.Hips));
         for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) { var t = a.GetBoneTransform(b); if (t) (b < HumanBodyBones.RightThumbProximal ? leftFingers : rightFingers).Add((t, t.localRotation)); }
-        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); fist = new Fist(a); if (AxeHands.Find(a, true) is { } left && left && AxeHands.Find(a, false) is { } right && right) Axes = new AxeHands(a, left, right, fist); if (!Holds && NightHands.Fits(a)) Night = new NightHands(a); build = Builds.Of(a);          // no empty-hand caster on a body with a weapon: Lielle wears the same lily
+        if (RapierHand.Find(a) is { } blade && blade) Blade = new RapierHand(a, blade); Spirit = SpiritHand.Find(a); fist = new Fist(a); if (AxeHands.Find(a, true) is { } left && left && AxeHands.Find(a, false) is { } right && right) Axes = new AxeHands(a, left, right, fist); if (!Holds && NightHands.Fits(a)) Night = new NightHands(a); if (!Holds && StaffHand.Fits(a)) { Wand = new StaffHand(a); Pole = Wand.Pole; } build = Builds.Of(a);          // no empty-hand caster on a body with a weapon: Lielle wears the same lily
         Size(false);
     }
 
@@ -344,6 +344,8 @@ public class Poser
     public readonly AxeHands Axes;
     /// <summary>The empty hands of Solenne; null: this is not her body.</summary>
     public readonly NightHands Night;
+    /// <summary>The staff in the right hand of Celestia; null: none.</summary>
+    public readonly StaffHand Wand;
     /// <summary>She fights with something in her hands that is long enough by itself.</summary>
     public bool Holds => Blade != null || Spirit != null || Axes != null;
     /// <summary>The sword or spear that is part of a soldier's hand; null: none.</summary>
@@ -476,6 +478,6 @@ public class Poser
         // A hand that holds a staff is a fist round it, whatever the pose says: the leading one always, the other as far as it holds on too.
         if (p.open > 0) { Open(right ? leftFingers : rightFingers, Staff ? p.open * p.lying : p.open); Open(right ? rightFingers : leftFingers, Staff ? p.open * (1 - p.both) : p.open); }
         void Open(List<(Transform, Quaternion)> list, float open) { if (open > 0) foreach (var (t, rest) in list) t.localRotation = Quaternion.Slerp(t.localRotation, rest, open * share * .85f); }
-        Blade?.Lay(p, ahead, near, share); Spirit?.Lay(p, East, share); Axes?.Lay(p, East, ahead, near, share); Pole?.Lay(p, ahead, near, share); Night?.Lay(p, East, ahead, near, share);
+        Blade?.Lay(p, ahead, near, share); Spirit?.Lay(p, East, share); Axes?.Lay(p, East, ahead, near, share); Pole?.Lay(p, ahead, near, share); Wand?.Lay(p, share); Night?.Lay(p, East, ahead, near, share);
     }
 }

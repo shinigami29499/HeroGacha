@@ -121,6 +121,7 @@ public static class Live
                 case "lielle": Setup.Assassin(); LielleMoves.OwnBody = true; break;                 // the body of Lielle built anew
                 case "isveig": Setup.Frost(); Hero.FrostBody = true; break;                 // the body of Isveig built anew
                 case "solenne": Setup.Night(); Hero.NightBody = true; break;                 // the body of Solenne built anew
+                case "celestia": Setup.Priestess(); break;                 // the body of Celestia built anew; films show it with the word "celestia"
                 case "amarante": Setup.Knight(); Hero.KnightBody = true; break;                 // the body of Amarante built anew
                 case "evamor": Setup.Sisters(); Hero.OwnBodies = true; break;                 // the two bodies of Evamor built anew
                 case "unquiet": Setup.Unquiet(); break;               // the bodies of the new enemies
