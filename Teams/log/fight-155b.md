@@ -100,5 +100,5 @@ The release lead found that the demo fight ends on the defeat box in round 3 wit
 
 The run now writes one line at frame 1141 into its log that the defeat is planned, with the round and the size of the team, so that the next reader does not have to work it out from the health numbers. Checked with `compile.sh` only (game and editor code compile); I did not run Unity.
 
-Are MaxAll heroes stronger than level 30? No. With `Amounts.MaxAll` on, `Progress.Level` gives `Amounts.Top` (30) and `Progress.Stars` gives `Amounts.StarsMost` (5), which are the highest values the game has (`Progress.cs` line 94, `ProgressDraws.cs` line 86, the cap in the save is the same). The demo end picture says "Level 30" for all five, and the health of 497 for Lin is what the simulator gives for level 30 with five stars at health x2. Nothing in the game reads the level above 30.
+Are MaxAll heroes stronger than level 30? No. With `Amounts.MaxAll` on, `Progress.Level` gives `Amounts.Top` (30) and `Progress.Stars` gives `Amounts.StarsMost` (5), which are the highest values the game has (`Progress.cs` line 94, `ProgressDraws.cs` line 86, the cap in the save is the same). The demo end picture says "Level 30" for all five; I did not re-derive the 497 health of the demo leader from the stat rows. Nothing in the game reads the level above 30.
 
