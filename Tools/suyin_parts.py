@@ -187,7 +187,7 @@ AA = np.linspace(0, math.tau, 20 if LOW else 30, False); LA = [-.020, .010, .045
 SA_ = np.linspace(0, math.tau, 26 if LOW else 40, False); TV = [(-.034, -.0080), (-.034, -.0010), (-.026, .0006), (-.010, 0), (.010, 0), (.030, 0), (.055, 0), (.080, 0), (.105, 0), (.130, 0), (.150, 0), (.165, 0), (.172, 0), (.172, -.0032), (.155, -.0040), (.125, -.0044), (.090, -.0046)]
 for s, k in ((1, "L"), (-1, "R")):
     w = arm(s); wrap_ = lambda l, a: .0016 * step(-.0016, .0016, l + .007 * math.sin(a + .6) - WRAPS[0]) * step(.4185, .4150, l) + .0026 * step(.385, .404, l)          # thicker at the wrist, or the hand comes through
-    rings_on([[A(*round_arm(ARMT, s, l, a, wrap_(l, a))) for a in AA] for l in LA], [[on_arm_(a, l) for a in AA] for l in LA], "skin", w)
+    c0 = len(K); rings_on([[A(*round_arm(ARMT, s, l, a, wrap_(l, a))) for a in AA] for l in LA], [[on_arm_(a, l) for a in AA] for l in LA], "skin", w); c1, c2 = (c0 + i * len(AA) for i in (LA.index(.268), len(LA) - 1)); K[c1:c2] = ["WHITE_CLOTH"] * (c2 - c1)          # the bandages take the shade of white cloth
     c0 = len(K); hem_ = lambda l, a: l + .010 * max(0, l - .10) / .072 * math.cos(a - math.pi * .85)          # the hem of the upper sleeve runs a little aslant: longer below
     rings_on([[A(*round_arm(TUBE, s, hem_(l, a), a, o)) for a in SA_] for l, o in TV], [[spot_in("tube", a / math.tau, 1 - (l + .034) / .206) if i < 13 else spot_in("tube", a / math.tau, .06) for a in SA_] for i, (l, o) in enumerate(TV)], "sheer", w)
     hung = hang(f"Sleeve{k}", SU, SROWS)
@@ -211,7 +211,7 @@ GUARD = [(.25, -3.4), (.84, -3.4), (.90, -4.3), (.98, -4.0), (1, 0), (.98, 4.0),
 WHOLE = True; sh_ = fixed({"J_Bip_C_Hips": 1}); HS = np.linspace(0, math.tau, 12 if LOW else 18, False); rows_ = []
 for y, more in ((284.5, -3), (285, 1.4), (294, 1.4), (294.4, 0), (312, 0), (329.6, 0), (330, 1.5), (337, 1.9), (346, 1.5), (346.4, .3), (347, 1.5), (353, 1.9), (360, 1.5), (360.6, .5), (368.4, .5), (369, 0), (384, 0), (399.6, 0), (400, 1.5), (410, 1.9), (420, 1.5), (420.4, 0), (450, 0), (480, 0), (510, 0), (540, 0), (570, 0), (598, 0), (609, .3), (609.4, 1.2), (628, 1.2), (635, -1), (636.5, -6)):
     w_ = float(np.interp(y, (285, 450, 600, 636), (12.4, 12.2, 11.4, 11.0))) + more; rows_.append((y, w_))
-rings_on([[to(sheath(_sheath(y) + math.cos(g) * w_, y, math.sin(g) * w_ * .66 * PX)) for g in HS] for y, w_ in rows_], [[spot_in("saya", .5 + .5 * math.cos(g), (637 - y) / 353) for g in HS] for y, w_ in rows_], "sheath", sh_)
+c0 = len(K); rings_on([[to(sheath(_sheath(y) + math.cos(g) * w_, y, math.sin(g) * w_ * .66 * PX)) for g in HS] for y, w_ in rows_], [[spot_in("saya", .5 + .5 * math.cos(g), (637 - y) / 353) for g in HS] for y, w_ in rows_], "sheath", sh_); made_of(c0, "WHITE_CLOTH")
 mouth_ = lambda k, d: [to(sheath(1279 + math.cos(g) * 9 * k, 284.2 - d, math.sin(g) * 5.5 * k * PX)) for g in HS]; surface([mouth_(1, -1.5), mouth_(1, .6), mouth_(.5, .7)], "cord", sh_, lambda i, j: .05)
 for c_, e_ in ((332, 306), (360, 395)): m_ = (c_ + e_) / 2; rope([to(sheath(x, y, .004)) for x, y in ((1268, c_), (1262, c_ + (m_ - c_) * .5), (1256.5, m_), (1256.5, e_ - (e_ - m_) * .35), (1260.5, e_), (1264.5, e_ - (e_ - m_) * .4), (1265, m_), (1268, c_ + (m_ - c_) * .4))], .0044, sh_, out=tuple(SOUT))
 for y, px, pr, py_ in ((338, -24, 307, 15), (410, 24, 309, 15)): a_ = np.array(sheath(1290, y, -.006)); b_ = np.array(P_((px, py_, pr))[0]); rope([to(a_), to((a_ + b_) / 2 + np.array((0, .012, .004))), to(b_)], .0062, sh_)
@@ -257,6 +257,7 @@ HATW = rigid("Hat")
 def knot_of_hair(c, r, field, n, m, squat, way, tie=HATW):
     """A round knot of hair. squat: how much narrower it is below."""
     first = len(V); ts_ = np.linspace(.10, math.pi - .10, m); gs = np.linspace(0, math.tau, n, False); rings_on([[H(*(c + np.array((math.sin(g), -math.cos(g), 0)) * r * math.sin(t) ** .86 * (1 - squat * step(.45, 1, t / math.pi)) * (1 + .012 * math.cos(15 * g)) + np.array((0, 0, math.cos(t) * r[2])))) for g in gs] for t in ts_], [[spot_in(field, g / math.tau, 1 - t / math.pi) for g in gs] for t in ts_], "hair", tie, "HAIR"); one_light(first, way)
+surface([[H(*(np.array(hat(r, h, g)) * (1 - t) + (TOPBUN + np.array((math.sin(g), -math.cos(g), 0)) * r * PX) * t)) for g in np.linspace(0, math.tau, 20, False)] for r, h, t in ((15, 29, 0), (17.5, 32, 0), (16.5, 37, 0), (13.5, 40, .25), (11, 42, .6))], "hair", HATW, lambda i, j: .22 + .10 * math.cos(math.tau * 5 * j), "HAIR")          # the hair that comes up through the opening into the knot: without it one looked through the hat
 knot_of_hair(TOPBUN, TOPR, "topbun", 24 if LOW else 40, 11 if LOW else 17, .22, "side"); knot_of_hair(NAPE, NAPER, "napebun", 20 if LOW else 32, 9 if LOW else 14, .04, "side", HEADW)
 # ears
 for s in (1, -1):

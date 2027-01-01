@@ -152,7 +152,7 @@ public partial class Cloth : MonoBehaviour
                 if ((s.now[i] - s.aim[i]).sqrMagnitude > (s.strip ? 3 : .6f)) s.now[i] = s.last[i] = s.aim[i];
             }
             if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);          // before the cloth settles, so the legs have the last word
-            if (s.outward != null || s.strip) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); if (s.strip) for (int k = 0; k < parts; k++) Hang(s, dt / parts, air); else for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
+            if (s.outward != null || s.strip) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); if (s.strip) for (int k = 0; k < parts; k++) Hang(s, dt / parts, air, k == 0); else for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
             else { var wind = s.heavy ? air : s.light ? air * .7f + transform.right * (Mathf.Sin(clock * 1.5f) * 6) - transform.forward * (7 + 7 * Mathf.Sin(clock * 2.1f + 1)) : Vector3.zero; Step(s, dt / 2, -transform.forward, wind, clock); Step(s, dt / 2, -transform.forward, wind, clock + dt / 2); }
             s.shown = s.now;
             if ((hers != null || s.gown) && s.outward != null)
@@ -490,7 +490,7 @@ public partial class Cloth : MonoBehaviour
     const float PanelHold = 15, PanelWide = .10f; const int PanelChains = 11;          // how far the edge reaches past the middle of the leg, metres; how many chains belong to the front panel
 
     /// <summary>A long narrow panel, sewn on above and free on all other sides (Suyin): or a long open sleeve: silk that falls, trails in the air and glides round the legs by the shortest way, and that never gets longer than it is cut. In Swing() a leg that stepped across pulled such a panel to three times its length.</summary>
-    static void Hang(Sheet s, float h, Vector3 wind)
+    static void Hang(Sheet s, float h, Vector3 wind, bool first)
     {
         int n = s.now.Length, rows = s.rows; float keep = Mathf.Exp(-5.5f * h); bool wing = s.outward == null; var up = s.anchor.rotation * s.upward; float lying = wing ? 0 : Mathf.Clamp01(1.2f - 1.6f * up.y) * .45f; Vector3 ahead = wing ? Vector3.down : s.anchor.rotation * s.outward[s.chains / 2], across = Vector3.Cross(up, ahead).normalized; Vector3 thigh = default;
         for (int k = 0; k < s.limbs.Length; k++)
@@ -499,11 +499,13 @@ public partial class Cloth : MonoBehaviour
             var l = s.limbs[k]; l.way = l.to - l.from; l.far = l.way.magnitude; l.way /= l.far; l.far += wing ? l.longer : k % 2 == 1 ? .05f : 0; float leans = Vector3.Dot(ahead, l.way); if (k % 2 == 0) thigh = l.way; else if (Vector3.Dot(ahead, thigh) * leans < 0) leans = Mathf.Abs(leans);
             if (l.side == null || l.side.Length != s.chains * 2) l.side = new Vector3[s.chains * 2]; if (wing) { l.side[0] = k < s.limbs.Length - 2 ? Vector3.down - l.way * Vector3.Dot(Vector3.down, l.way) : default; continue; } var flat = ahead - l.way * Vector3.Dot(ahead, l.way); l.side[0] = (flat + (up - l.way * Vector3.Dot(up, l.way)) * leans).normalized;
         }
+        float stands = wing ? 0 : Mathf.Clamp01((up.y - .45f) * 4); if (stands > 0 && first) Drop(s, ahead, across);
         for (int i = 0; i < n; i++)
         {
             int row = i % rows; if (row == 0) { s.now[i] = s.last[i] = s.aim[i]; continue; }
             var speed = Vector3.ClampMagnitude((s.now[i] - s.last[i]) * keep, 4 * h); s.last[i] = s.now[i]; float deep = row / (rows - 1f); var home = s.aim[i]; if (!wing) foreach (var l in s.limbs) home += Round(home, l, .01f);          // home: where it hangs by its cut, but on a raised thigh and not in it
-            s.now[i] = Vector3.Lerp(s.now[i] + speed + (Vector3.down * 9.8f + wind * (.30f * deep)) * (h * h), home, 1 - Mathf.Exp(-(wing ? .25f : 22f / (row * row) + 1.0f) * h));
+            if (stands > 0) home = Vector3.Lerp(home, s.laid[i], stands);
+            s.now[i] = Vector3.Lerp(s.now[i] + speed + (Vector3.down * 9.8f + wind * (.30f * deep)) * (h * h), home, 1 - Mathf.Exp(-(wing ? .25f : 22f / (row * row) + 1.0f + PanelFalls * stands) * h));
         }
         for (int turn = 0; turn < 6; turn++)
         {
@@ -527,6 +529,8 @@ public partial class Cloth : MonoBehaviour
                 if (lying > 0) { float short_ = Vector3.Dot(s.now[i] - s.now[i - row], up) + lying * (s.aim[i] - s.aim[i - row]).magnitude; if (short_ > 0) s.now[i] -= up * short_; }
                 // Both ends of a piece give way, or a raised arm threw the whole sleeve up over itself. A fold is round: every second row keeps its distance.
                 var d = s.now[i] - s.now[i - 1]; float far = d.magnitude; if (far > 1e-5f) { d *= (s.down[i] - far) / far; if (row == 1) s.now[i] += d; else { s.now[i] += d * .5f; s.now[i - 1] -= d * .5f; } }
+                // While she is up it trails behind a thigh, but never far: a quick knee threw the whole panel up into her lap.
+                if (stands > .99f) { var off = s.now[i] - s.laid[i]; float high = off.y - (.02f + .05f * row / (rows - 1f)), most = .03f + PanelTrails * row / (rows - 1f); if (high > 0) { s.now[i].y -= high; off.y -= high; } if (off.sqrMagnitude > most * most) s.now[i] = s.laid[i] + off.normalized * most; }
                 if (row == 1) continue; d = s.now[i] - s.now[i - 2]; far = d.magnitude; float least = (s.down[i] + s.down[i - 1]) * .8f; if (far < 1e-5f || far >= least) continue;
                 d *= (least - far) / far; if (row == 2) s.now[i] += d; else { s.now[i] += d * .5f; s.now[i - 2] -= d * .5f; }
             }
@@ -539,6 +543,38 @@ public partial class Cloth : MonoBehaviour
             piece = s.now[i] - s.now[i - 1]; float most = s.down[i] * 1.2f; if (piece.sqrMagnitude > most * most) s.now[i] = s.now[i - 1] + piece.normalized * most;
         }
     }
+
+    const float PanelFalls = 7, PanelTrails = .17f;          // how fast a panel comes to where it wants to hang, per second; how far its hem may be from there, metres
+
+    /// <summary>Where a long panel wants to hang while she is up: straight down from her belt, over a thigh that is raised before it or a calf that is folded behind it, and from the knee straight down again. The legs bend it only where they touch it, and it folds softly to both sides and along its length.</summary>
+    static void Drop(Sheet s, Vector3 ahead, Vector3 across)
+    {
+        int rows = s.rows, n = s.now.Length; s.laid ??= new Vector3[n]; if (Turns.Length < n) { Turns = new float[n]; Soft = new float[n]; } ahead = Vector3.ProjectOnPlane(ahead, Vector3.up).normalized; const float Step_ = .17f;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int c = 0; c < s.chains; c++)
+            {
+                int o = c * rows; var p = s.laid[o] = s.aim[o];
+                for (int i = o + 1; i < o + rows; i++)
+                {
+                    var cut = s.aim[i] - s.aim[i - 1]; float aside = Vector3.Dot(cut, across), long_ = Mathf.Sqrt(Mathf.Max(1e-6f, s.down[i] * s.down[i] - aside * aside)), turn = pass == 0 ? i == o + 1 ? Mathf.Max(0, Mathf.Atan2(Vector3.Dot(cut, ahead), -cut.y)) : 0 : Soft[i]; var q = p;
+                    for (int t = 0; t < 12; t++, turn += Step_)
+                    {
+                        q = p + across * aside + (Vector3.down * Mathf.Cos(turn) + ahead * Mathf.Sin(turn)) * long_; if (pass == 1) break; bool free = true; for (int k = 0; k < s.limbs.Length && free; k++) free = !Within(q, s.limbs[k], .014f); if (free) break;
+                    }
+                    Turns[i] = turn; s.laid[i] = p = q;
+                }
+            }
+            if (pass == 1) break;
+            for (int i = 0; i < n; i++)          // a fold reaches over to the next chains, and it begins and ends softly
+            {
+                int row = i % rows; if (row == 0) continue; float most = 0; for (int c = 0; c < s.chains; c++) most = Mathf.Max(most, Turns[c * rows + row] * (1 - .16f * Mathf.Abs(c - i / rows))); Soft[i] = most;
+            }
+            for (int i = n - 1; i >= 0; i--) if (i % rows > 1) Soft[i] = .62f * Soft[i] + .38f * Soft[i - 1];
+        }
+    }
+    static float[] Turns = new float[0], Soft = new float[0];
+    static bool Within(Vector3 p, Limb l, float more) { var x = p - l.from; x -= l.way * Mathf.Clamp(Vector3.Dot(x, l.way), 0, l.far); float wide = l.radius + more; return x.sqrMagnitude < wide * wide; }
 
     /// <summary>The way out of a limb for a long panel: round it, towards the side on which the panel lies.</summary>
     static Vector3 Round(Vector3 p, Limb l, float more)

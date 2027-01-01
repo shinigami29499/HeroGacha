@@ -5,7 +5,7 @@ WIDE_ = 2048; CELL = 64          # one plain field
 FIELD = dict(hat=(0, 1536, 2048, 512), under=(0, 1408, 1024, 128), blouse=(0, 1024, 1024, 384), frontp=(1024, 1024, 320, 512), backp=(1344, 1024, 320, 512), drape=(1664, 1024, 384, 512),
              tube=(0, 768, 512, 256), hips=(512, 768, 512, 256), sash=(0, 640, 1024, 128), leg=(1024, 512, 256, 512), boot=(1280, 768, 384, 256), arm=(1536, 0, 448, 512), crown=(1664, 640, 384, 384), lining=(1664, 512, 320, 128),
              topbun=(1280, 512, 256, 128), napebun=(1536, 512, 128, 128), sidelock=(0, 512, 128, 128), collar=(128, 512, 512, 64), rope=(1984, 0, 64, 640),
-             piece0=(256, 256, 128, 256), piece1=(384, 256, 128, 256), piece2=(512, 256, 128, 256), piece3=(640, 256, 128, 256), piece4=(768, 256, 128, 256), grip=(896, 256, 128, 256), steel=(1024, 0, 64, 512), saya=(1088, 0, 64, 512), hatband=(1152, 0, 128, 512), gourd=(1280, 256, 256, 256))          # left, lower edge, width, height
+             piece0=(256, 256, 128, 256), piece1=(384, 256, 128, 256), piece2=(512, 256, 128, 256), piece3=(640, 256, 128, 256), piece4=(768, 256, 128, 256), piece5=(256, 0, 128, 256), grip=(896, 256, 128, 256), steel=(1024, 0, 64, 512), saya=(1088, 0, 64, 512), hatband=(1152, 0, 128, 512), gourd=(1280, 256, 256, 256))          # left, lower edge, width, height
 ROUNDS = {n: .03 for n in ("hat", "under", "blouse", "sash", "tube", "hips", "leg", "boot", "arm", "crown", "topbun", "napebun", "collar", "gourd")}          # these run once round her: how much of the beginning is painted again behind the end
 def spot_in(field, a, b):
     """A place in the picture: a across the field (0 to 1), b up in it. For a field that runs round her also the length of one round."""
@@ -79,7 +79,7 @@ def paint_blouse():
     seam = f * strokes([([(177, 223, .45), (170, 234, .45), (167.5, 249, .45), (170, 264, .45), (175, 276, .45), (178, 290, .45)], .75), ([(239, 270, .4), (235, 280, .4), (232, 290, .4)], .6)], *F) + e * strokes([([(978.5, 186, .45), (978.5, 276, .45), (978.5, 290, .45)], .6)], *B); out = over(out, np.clip(seam, 0, 1), inks("line", np.full(a.shape, .55)))
     hole = np.hypot((d - 487) / np.where(d > 487, 13.5, 20.5), (r - 225.5) / 30); arm_ = (np.abs(x) > 28 * PX) * 1.; out = over(out, arm_ * st(1.03, .99, hole), inks("skin", .40 - .2 * st(.6, 1, hole))); out = over(out, arm_ * st(.05, .025, np.abs(hole - 1.03)) * st(214, 226, r) * st(-.35, -.05, np.cos(ang)), inks("gold", .55 + .2 * np.sin(hole * 40))); out = over(out, arm_ * st(.022, .010, np.abs(hole - 1.05)) * st(226, 214, r), inks("line", np.full(a.shape, .55)))
     fr_ = (np.cos(ang) > 0) * 1.; open_ = fr_ * np.maximum(patch(RING_, c, r, .5, False), patch(DROP_, c, r, .5, False)); deep_ = np.maximum(st(213.5, 207, r) * (r < 215.5), st(227, 218, r + .030 * (c - 204.5) ** 2) * (r > 215.5)); out = over(out, open_, inks("patch", .50 - .34 * deep_ + .10 * bell(r, 234, 5)))          # a small closed patch of painted skin, nothing deeper
-    rim_ = lambda q: [(x_, y_, 1.) for x_, y_ in q + q[:1]]; gold_ = [rim_(RING_), rim_(DROP_), line_(PIPING, .95, 20, .9)]; loops = [[(x_, y_, .62) for x_, y_ in q + q[:1]] for c_ in CLASPS for q in c_[1:]] + [[(*np.mean(c_[0], 0), 2.5)] * 2 for c_ in CLASPS]
+    rim_ = lambda q: [(x_, y_, 1.) for x_, y_ in q + q[:1]]; gold_ = [rim_(RING_), rim_(DROP_), line_(PIPING, .95, 20, .9), [(204.6, 190., 1.), (204.6, 198., 1.)]]; loops = [[(x_, y_, .62) for x_, y_ in q + q[:1]] for c_ in CLASPS for q in c_[1:]] + [[(*np.mean(c_[0], 0), 2.5)] * 2 for c_ in CLASPS]
     thicker = lambda ways, d: [([(p[0], p[1], p[2] + d) for p in w_], 1.) for w_ in ways]; out = over(out, .80 * fr_ * strokes(thicker(gold_ + loops, .55), c, r, .5), "5a3f26"); out = over(out, fr_ * strokes(thicker(gold_ + loops, -.05), c, r, .4), inks("gold", .46 + .20 * np.sin(c * .55 + r * .4))); out = over(out, .75 * fr_ * strokes([([(p[0] - .2, p[1] - .3, p[2] * .34) for p in w_], 1.) for w_ in gold_ + loops], c, r, .6), "ecd9a6")
     return out
 SR0, SR1 = 351, 283
@@ -117,7 +117,7 @@ def paint_tube():
     """a: round the arm (0 above, a quarter in front), b: 1 at the shoulder, 0 at the hem."""
     a, b = across("tube"); g = a * math.tau; streak = np.zeros(a.shape)
     for k in range(9): m = (k + .5) / 9 + .03 * np.sin(5 * b + k * 2.1); d = np.abs(around_(math.tau * (a - m))); streak = np.maximum(streak, st(.16, .05, d) * st(.05 + .09 * (k % 3), .5, b) * (.35 + .65 * ((k * 4) % 5) / 4))
-    arm_ = (.86 - .16 * bell(around_(g - .1), 0, .55)) * st(1.0, .95, b); warm = np.clip(arm_ * (1 - .46 * streak), 0, 1); t = .58 - .20 * bell(around_(g - 2.6), 0, .9) + .14 * streak
+    sees = np.maximum(bell(around_(g - 1.57 - .12 * st(.5, 0, b)), 0, .74), bell(around_(g - 4.71), 0, .74)); arm_ = np.maximum(.84 * sees, .78 * st(.50, .92, b)) * st(1.0, .96, b) * (.80 + .20 * st(.0, .10, b)); warm = np.clip(arm_ * (1 - .58 * streak), 0, 1); t = .60 - .16 * bell(around_(g - 2.9), 0, .7) + .16 * streak
     out = inks("sheer", t, warm); return over(out, .30 * np.maximum(st(.026, .010, np.abs(b - .030)), st(.024, .010, np.abs(b - .965))), inks("line", np.full(a.shape, .7)))
 def paint_drape():
     """a: u of the hanging cloth, b: 1 at the arm, 0 at the hem."""
@@ -125,7 +125,7 @@ def paint_drape():
     for k in range(11):
         m = (k + .5) / 11 + .030 * np.sin(3.1 * v + 1.9 * k); wide = .020 + .026 * v * (.5 + .5 * ((k * 3) % 4) / 3); d = a - m; t = t - (.40 if k % 2 else .26) * st(wide, wide * .55, np.abs(d)) * st(.06 + .10 * ((k * 5) % 4) / 3, .5, v)
         t = t + .34 * st(.020, .008, np.abs(d - wide * 1.5)) * st(.1, .5, v)
-    warm = .62 * st(.34, .0, v) * st(.0, .12, a) + .10; t = .62 + (t - .60) * .62; out = inks("sheer", np.clip(t, 0, 1), warm); rim = np.minimum(np.minimum(a, 1 - a) * 1.1, b * 1.2); return over(out, .28 * st(.012, .005, np.abs(rim - .012)), inks("line", np.full(a.shape, .7)))
+    warm = .46 * st(.22, .0, v) * st(.0, .12, a); t = .62 + (t - .60) * .62; out = inks("sheer", np.clip(t, 0, 1), warm); rim = np.minimum(np.minimum(a, 1 - a) * 1.1, b * 1.2); return over(out, .28 * st(.012, .005, np.abs(rim - .012)), inks("line", np.full(a.shape, .7)))
 
 # ---------------------------------------------------------------- legs, hips and boots
 HR0, HR1 = 426, 316; LR0, LR1 = 656, 364
