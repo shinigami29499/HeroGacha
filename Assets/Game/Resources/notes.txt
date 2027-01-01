@@ -1,3 +1,11 @@
+# 59 1.53 2027-01-01
+- New battle places in the story: the far glade (chapters 74 to 80) and the pale shore (81 to 84).
+- Also new: the ice valley of the sleepers (chapters 44 to 47) and the Gale Pass (41 and 48 to 50).
+- The white vault under the throne (36 to 39) and the Kiln (64, 65, 68 and 69) are new places too.
+- Lin's model is closer to her card now, in her ornaments, boots, harness and hair.
+- Evamor's two sisters and Isveig have new cards.
+- The playground now tells you what each move of Nashira, Isveig and Severine does.
+
 # 58 1.52 2027-01-01
 - Evamor's sisters now count as two heroes, both stronger, each with her own health and card in the fight.
 - The sisters have changed weapons: Mor now fights up close, and Eva shoots the bow.

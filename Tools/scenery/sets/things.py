@@ -147,3 +147,21 @@ def pine(k, s, x, y, z, g=1, big=1., tones=('2f5348', '6f9a72')):
     r = s.rng; q = [(x, y - .1, z), (x + g * .15 * big, y + .35 * big, z), (x - g * .12 * big, y + .75 * big, z - .05), (x - g * .55 * big, y + 1.0 * big, z - .1), (x - g * .95 * big, y + 1.02 * big, z - .15)]; s.add('court', k.tube(q, .10 * big, .035 * big, '66503f', 9, rough=.12, rng=r))
     for a, b, w in ((-.95, 1.10, .30), (-.5, 1.18, .34), (-.1, 1.02, .28), (.25, .72, .24)):
         s.add('fine', k.leaves((x + g * a * big, y + b * big, z - .08), w * big, 170, tones, r, .05 * big ** .5, .42, .06, long=2.6))
+
+
+def lady(k, r, tone, dark, look='marble', hands='open'):
+    """A standing woman as a statue, 2.3 m: a long cloak in folds, hair to the waist. hands: 'open', the right one held out with its palm up at (-.245, 1.44, -.58); 'cupped', both before the breast."""
+    def robe(u, v):
+        a = u * math.tau; y = v * 1.92; rad = np.interp(v, [0, .06, .3, .55, .74, .90, .97, 1], [.50, .47, .36, .25, .215, .245, .17, .07]); rad = rad * (1 + .075 * np.sin(a * 11 + y * 1.5) * np.clip(1 - v * 1.1, 0, 1)); return np.sin(a) * rad * 1.08, y, -np.cos(a) * rad * .80 + np.interp(v, [0, .5, 1], [.02, 0, .03])
+    P = [k.sheet(robe, 44, 22, tone, look)]; b = P[0]; out = (b.n * (b.p * [1, 0, 1])).sum(1).mean()
+    if out < 0:
+        b.n *= -1; b.o *= -1
+    P += [k.lathe([(0, -.155), (.075, -.135), (.112, -.06), (.120, .03), (.098, .11), (0, .155)], tone, 16, look).at(0, 2.14, -.03), k.box(.022, .05, .03, tone, look, .008, 2).at(0, 2.10, -.155, 0, -14), *(k.box(.045, .010, .012, k.mix(tone, dark, .5), 'paint', 0).at(g * .046, 2.145, -.143, g * -14, 0, g * 4) for g in (-1, 1)), k.box(.042, .010, .012, k.mix(tone, dark, .45), 'paint', 0).at(0, 2.055, -.135)]
+    for i in range(13):          # her hair, in long locks
+        a = math.radians(-118 + i * 19.6); q = [(math.sin(a) * .07, 2.27, math.cos(a) * .07 - .01), (math.sin(a) * .15, 2.14, math.cos(a) * .13 - .0), (math.sin(a) * .20, 1.86, math.cos(a) * .17), (math.sin(a) * .235 + r.uniform(-.02, .02), 1.5, math.cos(a) * .20 + .02), (math.sin(a) * .22 + r.uniform(-.03, .03), 1.15 + r.uniform(-.1, .1), math.cos(a) * .22 + .03)]; P.append(k.tube(q, .050, .016, k.mix(tone, 'ffffff', .25), 7, look, steps=3))
+    if hands == 'cupped':
+        for g in (-1, 1):
+            P += [k.tube([(g * .20, 1.72, -.02), (g * .33, 1.46, -.10), (g * .22, 1.33, -.30), (g * .07, 1.36, -.42)], .078, .044, tone, 10, look), *(k.tube([(g * (.015 + i * .026), 1.345, -.43), (g * (.02 + i * .024), 1.35, -.50), (g * (.012 + i * .018), 1.39, -.54)], .015, .010, tone, 5, look, steps=2) for i in range(4))]
+        return k.join(*P)
+    P += [k.tube([(-.20, 1.72, -.02), (-.34, 1.50, -.13), (-.33, 1.40, -.36), (-.26, 1.43, -.52)], .078, .046, tone, 10, look), k.box(.10, .028, .13, tone, look, .012, 2).at(-.245, 1.425, -.58, 8, -6), *(k.tube([(-.29 + i * .028, 1.44, -.63), (-.292 + i * .03, 1.45, -.70), (-.29 + i * .03, 1.475, -.735)], .013, .009, tone, 5, look, steps=2) for i in range(4)), k.tube([(.20, 1.72, -.02), (.30, 1.45, -.06), (.20, 1.24, -.20), (.06, 1.22, -.24)], .078, .042, tone, 10, look)]
+    return k.join(*P)

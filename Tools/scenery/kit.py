@@ -8,7 +8,7 @@ import numpy as np
 import bmesh
 from mathutils import Matrix, Vector
 
-LOOK = dict(paint=0, wood=1, straw=2, char=3, leaf=4, cloth=5, metal=6, window=7, clay=8, tile=9, marble=10, moss=11, mirror=12)
+LOOK = dict(paint=0, wood=1, straw=2, char=3, leaf=4, cloth=5, metal=6, window=7, clay=8, tile=9, marble=10, moss=11, mirror=12, ice=13)
 
 
 def hexa(tone, a=1.0):
