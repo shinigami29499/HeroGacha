@@ -89,13 +89,14 @@ rings_on([[around(Zy(r), a, -.0030 - .016 * step(417, 426, r)) for a in ANGLES] 
 if len(V) > k0: evenly(k0, len(RH) * ROUND, lambda i: (1.6 * math.sin(ANGLES[i % ROUND]), -math.cos(ANGLES[i % ROUND]), 0))
 # collar: stands up round the neck, highest behind, cut open in front down to the clasp
 CRING = [(176, 15.9, -8.0, 15.2), (180, 16.4, -9.4, 16.0), (184, 17.2, -12.0, 17.2), (188, 18.6, -14.2, 18.8), (192, 21.5, -16.5, 20.6), (196, 25.5, -18.6, 22.4)]
-def collar_top(a): c = math.cos(a); return 176.4 + 6.2 * max(0, c) ** 1.3 + 11.5 * max(0, 1 - abs(turned(a)) / .92) ** 1.25
+def collar_top(a): return min(195.2, 176.4 + 1.9 * step(.95, .40, abs(turned(a))) + 17.4 * max(0, 1 - abs(turned(a)) / 1.10) ** 4.2)          # round to both sides of a narrow cut, as on the sheet
 def neck(t, a, off=0):
     """t: 0 at the shoulders, 1 at the upper edge."""
     r = 195.5 + (collar_top(a) - 195.5) * t; w, f, k = (PX * float(np.interp(r, [q[0] for q in CRING], [q[i] for q in CRING])) for i in (1, 2, 3)); return T(math.sin(a) * (w + off), (f + k) / 2 - math.cos(a) * ((k - f) / 2 + off), Zy(r))
-AN = np.linspace(-math.pi, math.pi, 36 if LOW else 52, False); CT = ((0, -.0060), (0, -.0004), (.25, .0004), (.5, .0006), (.75, .0005), (1, .0003), (1, -.0030), (.5, -.0036))
-c0 = len(K); rings_on([[neck(t, a, o) for a in AN] for t, o in CT], [[spot_in("collar", (a + math.pi) / math.tau, t) for a in AN] for t, _ in CT], "white", trunk); made_of(c0, "WHITE_CLOTH")
-k0 = len(V); line([neck(1, a, .0002) for a in AN], .0019, "gold", trunk, 5, True, "VEIL_CLOTH"); TONE.update({i: .72 if (i - k0) % 5 in (0, 1) else .42 for i in range(k0, len(V))})
+AN = [math.copysign(abs(u) ** 1.45, u) * math.pi for u in np.linspace(-1, 1, 36 if LOW else 52, False)]; CT = ((0, -.0060), (0, -.0004), (.25, .0004), (.5, .0006), (.75, .0005), (1, .0003), (1, -.0030), (.5, -.0036))
+c0, k0 = len(K), len(V); rings_on([[neck(t, a, o) for a in AN] for t, o in CT], [[spot_in("collar", (a + math.pi) / math.tau, t) for a in AN] for t, _ in CT], "white", trunk); made_of(c0, "WHITE_CLOTH")
+if len(V) > k0: evenly(k0, len(CT) * len(AN), lambda i: tuple(U((math.sin(AN[i % len(AN)]), -math.cos(AN[i % len(AN)]), .15)) * (1 if 2 * len(AN) <= i < 6 * len(AN) else -1)))          # outwards and inwards only: along the rim the dark line crossed the narrow cut
+k0 = len(V); line([neck(1, a, .0002) for a in AN], .0028, "gold", trunk, 5, True, "VEIL_CLOTH"); TONE.update({i: .72 if (i - k0) % 5 in (0, 1) else .42 for i in range(k0, len(V))}); evenly(k0, len(V) - k0, lambda i: (U(V[k0 + i]) - U((0, V[k0 + i][1] * .2, V[k0 + i][2]))) if i % 5 in (0, 1, 2) else (U((0, V[k0 + i][1] * .2, V[k0 + i][2])) - U(V[k0 + i])))
 # her own slender neck: from the collar up into the head; below it goes with the chest, above with the head
 NECKS = [(197, 13.5, -18.2, 8), (194, 13.8, -16.2, 9), (190, 13.8, -14.0, 10.5), (186, 13.6, -12.2, 11.8), (182, 13.4, -10.9, 12.6), (178, 13.2, -10.0, 13.0), (174, 13.2, -9.4, 13.2), (170, 13.4, -9.2, 13.6), (166, 14.0, -9.4, 14.2), (160, 15.0, -10, 15), (152, 16, -10, 16)]; stays = lambda r: step(184, 166, r)
 def neck_place(r, w, f, b, a): x, y = math.sin(a) * w * PX, ((f + b) / 2 - math.cos(a) * (b - f) / 2) * PX; t = stays(r); return T(x, y, Zy(r)) * (1 - t) + H(x, y, Zy(r)) * t
@@ -177,17 +178,17 @@ for s, k in ((1, "L"), (-1, "R")):
     SB = [(0, -.0075), (0, -.0012), (0, .0012), (.06, .0004), (.18, 0), (.32, 0), (.44, 0), (.54, .0006), (.60, .0030), (.66, .0002), (.71, .0028), (.77, .0002), (.84, .0008), (.92, -.0006), (1, -.0045)]; low_ = Zy(694); sz = lambda a, t: boot_top(a) + (low_ - boot_top(a)) * t
     fold_ = lambda a, t: .0016 * math.sin(3 * a + 22 * t) * step(.45, .6, t) * step(.95, .8, t)
     rings_on([[shaft(s, sz(a, t), a, o + fold_(a, t)) for a in FA] for t, o in SB], [[on_boot(a, .5 + .5 * min(1, max(0, (696 - row(sz(a, t))) / 62))) for a in FA] for t, _ in SB], "boot", shin)
-    DS = list(np.interp(np.linspace(0, 1, 14 if LOW else 24), np.linspace(0, 1, len(FOOT)), [q[0] for q in FOOT])); rings_on([[foot(s, d, a) for a in FA] for d in DS], [[on_boot(a, (d + .131) / .1905 / 2.05) for a in FA] for d in DS], "boot", fw)
+    DS = list(np.interp(np.linspace(0, 1, 14 if LOW else 24), np.linspace(0, 1, len(FOOT)), [q[0] for q in FOOT])); rings_on([[foot(s, d, a) for a in FA] for d in DS], [[on_boot(a, max(.006, (d + .131) / .1905 / 2.05)) for a in FA] for d in DS], "boot", fw)
     half = lambda d: float(np.interp(-d, YF, [q[1] for q in FOOT])) + .0022
-    for ds, z0, z1, tie in (((.0610, .0560, .0420, .0240, .0060), .0006, .0190, there(rigid(f"J_Bip_{k}_Foot"), "leg")), ((.0060, -.0060, -.0240, -.0440, -.0640, -.0840, -.1020, -.1160, -.1270, -.1325), .0030, .0185, fw)):          # heel and sole are two pieces
-        edge_ = [(e * half(d), d) for e, q in ((1, ds), (-1, ds[::-1])) for d in q]; WHOLE = True; surface([[L(s * (FOOTX + x * q_), d, z) for x, d in edge_] for z, q_ in ((z0, .95), (z0 + .002, 1), (z1 - .002, 1), (z1, .96))], "sole", tie, lambda i, j: .30 + .40 * i); WHOLE = False
+    for ds, z0, z1, tie in (((.0610, .0560, .0420, .0240, .0060), lambda d: .0006, lambda d: .0235, there(rigid(f"J_Bip_{k}_Foot"), "leg")), ((.0060, -.0060, -.0240, -.0440, -.0640, -.0840, -.1020, -.1160, -.1270, -.1325), lambda d: np.interp(-d, (-.006, .03, .06, .11, .1325), (.0084, .0052, .0030, .0030, .0046)), lambda d: np.interp(-d, (-.006, .044, .084, .107, .1325), (.0210, .0186, .0146, .0118, .0104)), fw)):          # heel and sole are two pieces; the sole runs out thin under the toes and stands a little step above the floor before the heel
+        edge_ = [(e * half(d), d) for e, q in ((1, ds), (-1, ds[::-1])) for d in q]; WHOLE = True; surface([[L(s * (FOOTX + x * q_), d, z(d) + up_) for x, d in edge_] for z, up_, q_ in ((z0, 0, .95), (z0, .002, 1), (z1, -.002, 1), (z1, 0, .96))], "sole", tie, lambda i, j: .30 + .40 * i); WHOLE = False
 
 # ---------------------------------------------------------------- arms: bare to below the elbow, bandages to the wrist; the sleeve of thin cloth
 AA = np.linspace(0, math.tau, 20 if LOW else 30, False); LA = [-.020, .010, .045, .080, .115, .145, .170, .190, .207, .224, .245, .268, .2725, .276, .290, .305, .320, .335, .350, .365, .380, .395, .408, .416, .4185]
-SA_ = np.linspace(0, math.tau, 26 if LOW else 40, False); TV = [(-.034, -.0080), (-.034, -.0010), (-.026, .0006), (-.010, 0), (.010, 0), (.030, 0), (.055, 0), (.080, 0), (.105, 0), (.130, 0), (.150, 0), (.165, 0), (.172, 0), (.172, -.0032), (.155, -.0040), (.125, -.0044), (.090, -.0046)]
+SA_ = np.linspace(0, math.tau, 26 if LOW else 40, False); TV = [(-.034, -.0080), (-.034, -.0010), (-.026, .0006), (-.010, 0), (.010, 0), (.030, 0), (.055, 0), (.080, 0), (.105, 0), (.130, 0), (.150, 0), (.165, 0), (.172, 0), (.1725, -.0040)]          # it runs out on the skin, without an edge
 for s, k in ((1, "L"), (-1, "R")):
     w = arm(s); wrap_ = lambda l, a: .0016 * step(-.0016, .0016, l + .007 * math.sin(a + .6) - WRAPS[0]) * step(.4185, .4150, l) + .0026 * step(.385, .404, l)          # thicker at the wrist, or the hand comes through
-    c0 = len(K); rings_on([[A(*round_arm(ARMT, s, l, a, wrap_(l, a))) for a in AA] for l in LA], [[on_arm_(a, l) for a in AA] for l in LA], "skin", w); c1, c2 = (c0 + i * len(AA) for i in (LA.index(.268), len(LA) - 1)); K[c1:c2] = ["WHITE_CLOTH"] * (c2 - c1)          # the bandages take the shade of white cloth
+    c0 = len(K); rings_on([[A(*round_arm(ARMT, s, l, a, wrap_(l, a))) for a in AA] for l in LA], [[on_arm_(a, l) for a in AA] for l in LA], "skin", w); c1, c2 = (c0 + i * len(AA) for i in (LA.index(.268), len(LA) - 1)); K[c0:c1] = ["SKIN"] * (c1 - c0); K[c1:c2] = ["WHITE_CLOTH"] * (c2 - c1)          # the bandages take the shade of white cloth, the bare arm above them that of skin: as cloth its shade was violet
     c0 = len(K); hem_ = lambda l, a: l + .010 * max(0, l - .10) / .072 * math.cos(a - math.pi * .85)          # the hem of the upper sleeve runs a little aslant: longer below
     rings_on([[A(*round_arm(TUBE, s, hem_(l, a), a, o)) for a in SA_] for l, o in TV], [[spot_in("tube", a / math.tau, 1 - (l + .034) / .206) if i < 13 else spot_in("tube", a / math.tau, .06) for a in SA_] for i, (l, o) in enumerate(TV)], "sheer", w)
     hung = hang(f"Sleeve{k}", SU, SROWS)
@@ -208,22 +209,30 @@ def round_grip(rows_, colour, light=None, field=None):
 bright = lambda i, j: .46 + .40 * math.cos(math.tau * (2 * j - .12)) * (.3 + .7 * i)
 round_grip([(y, 9.6 + .35 * math.cos((y - 191) / 10.2 * math.tau), 7.0) for y in np.linspace(182, 281, 11 if LOW else 21)], "cord", field="grip"); round_grip([(170.5, 7.6, 5.4), (172, 10, 7.6), (178, 10.4, 7.9), (183.5, 10.2, 7.7), (184, 9.2, 6.6)], "gold", bright); round_grip([(279.5, 9.8, 7.0), (280.5, 10.6, 8.0), (286.5, 10.6, 8.0), (287.5, 9.5, 7)], "gold", bright); round_grip([(294, 9.0, 3.2), (296, 9.6, 3.6), (307, 9.5, 3.4), (308, 8.9, 2.6)], "gold", bright)
 GUARD = [(.25, -3.4), (.84, -3.4), (.90, -4.3), (.98, -4.0), (1, 0), (.98, 4.0), (.90, 4.3), (.84, 3.4), (.25, 3.4)]; surface([[sword(1210 + math.cos(g) * 22.6 * r, 291 + h, math.sin(g) * 22.6 * r * PX) for g in np.linspace(0, math.tau, 20 if LOW else 30, False)] for r, h in GUARD], "gold", kw, lambda i, j: (.5, .40, .30, .85, .70, .85, .30, .40, .5)[round(i * 8)] + .12 * math.cos(math.tau * (j * 2)))
-WHOLE = True; sh_ = fixed({"J_Bip_C_Hips": 1}); HS = np.linspace(0, math.tau, 12 if LOW else 18, False); rows_ = []
+WHOLE = True; sh_ = fixed({"Scabbard": 1}); HS = np.linspace(0, math.tau, 12 if LOW else 18, False); rows_ = []
 for y, more in ((284.5, -3), (285, 1.4), (294, 1.4), (294.4, 0), (312, 0), (329.6, 0), (330, 1.5), (337, 1.9), (346, 1.5), (346.4, .3), (347, 1.5), (353, 1.9), (360, 1.5), (360.6, .5), (368.4, .5), (369, 0), (384, 0), (399.6, 0), (400, 1.5), (410, 1.9), (420, 1.5), (420.4, 0), (450, 0), (480, 0), (510, 0), (540, 0), (570, 0), (598, 0), (609, .3), (609.4, 1.2), (628, 1.2), (635, -1), (636.5, -6)):
     w_ = float(np.interp(y, (285, 450, 600, 636), (12.4, 12.2, 11.4, 11.0))) + more; rows_.append((y, w_))
 c0 = len(K); rings_on([[to(sheath(_sheath(y) + math.cos(g) * w_, y, math.sin(g) * w_ * .66 * PX)) for g in HS] for y, w_ in rows_], [[spot_in("saya", .5 + .5 * math.cos(g), (637 - y) / 353) for g in HS] for y, w_ in rows_], "sheath", sh_); made_of(c0, "WHITE_CLOTH")
 mouth_ = lambda k, d: [to(sheath(1279 + math.cos(g) * 9 * k, 284.2 - d, math.sin(g) * 5.5 * k * PX)) for g in HS]; surface([mouth_(1, -1.5), mouth_(1, .6), mouth_(.5, .7)], "cord", sh_, lambda i, j: .05)
 for c_, e_ in ((332, 306), (360, 395)): m_ = (c_ + e_) / 2; rope([to(sheath(x, y, .004)) for x, y in ((1268, c_), (1262, c_ + (m_ - c_) * .5), (1256.5, m_), (1256.5, e_ - (e_ - m_) * .35), (1260.5, e_), (1264.5, e_ - (e_ - m_) * .4), (1265, m_), (1268, c_ + (m_ - c_) * .4))], .0044, sh_, out=tuple(SOUT))
-for y, px, pr, py_ in ((338, -24, 307, 15), (410, 24, 309, 15)): a_ = np.array(sheath(1290, y, -.006)); b_ = np.array(P_((px, py_, pr))[0]); rope([to(a_), to((a_ + b_) / 2 + np.array((0, .012, .004))), to(b_)], .0062, sh_)
+def held_by(a, b):
+    """The cord between belt and scabbard: its one end stays at the belt, the other goes with the scabbard."""
+    def tie(p): t = step(.15, .90, (U(p) - U(a)).dot(U(b) - U(a)) / (U(b) - U(a)).length_squared); return {"Scabbard": 1} if t <= 0 else {"J_Bip_C_Hips": 1} if t >= 1 else {"Scabbard": 1 - t, "J_Bip_C_Hips": t}
+    tie.region = None; return tie
+for y, px, pr, py_ in ((338, -24, 307, 15), (410, 24, 309, 15)): a_ = np.array(sheath(1290, y, -.006)); b_ = np.array(P_((px, py_, pr))[0]); rope([to(a_), to((a_ + b_) / 2 + np.array((0, .012, .004))), to(b_)], .0062, held_by(to(a_), to(b_)))
 WHOLE = False
 
 # ---------------------------------------------------------------- hair
 def one_light(first, way):
     """Which way the hair made since first faces the light: "head": what is combed over the head takes the normals of the head; "side": what hangs has only its painted light."""
     for i in range(first, len(V)): SMOOTHED[i] = way
-AZ = np.linspace(-180, 180, 52 if LOW else 84, False); k0 = len(V); nr = 11 if LOW else 18; rim_ = lambda p, k, d: (p[0] * k, (p[1] - CY * PX) * k, p[2] + d * PX); rows_ = [[crown(az, low_row(az) + (CTOP - low_row(az)) * t) for az in AZ] for t in np.r_[0, .03, np.linspace(.09, 1, nr)]]
+AZ = np.linspace(-180, 180, 52 if LOW else 84, False); k0 = len(V); nr = 14 if LOW else 22; rim_ = lambda p, k, d: (p[0] * k, (p[1] - CY * PX) * k, p[2] + d * PX); rows_ = [[crown(az, low_row(az) + (CTOP - low_row(az)) * t) for az in AZ] for t in np.r_[0, .03, np.linspace(.09, 1, nr)]]
 deep_rim = [[rim_(p, .70, 3) for p in rows_[0]], [rim_(p, .93, .8) for p in rows_[0]]]; grid = deep_rim + rows_; ts = [0, 0, 0, .03, *np.linspace(.09, 1, nr)]
-surface([[H(*p) for p in r] for r in grid], "hair", HEADW, lambda i, j: .5, "HAIR"); one_light(k0, "head"); spotted(k0, [spot_in("crown", (az + 180) / 360, t) for t in ts for az in AZ] + [spot_in("crown", .5, 0), spot_in("crown", .5, 1)])
+def crown_tie(p):
+    """The top of her head of hair goes with the hat: where the hat is tipped back it rises towards the opening and into the knot. Tied to the head alone it stayed behind as a flat lid, and the knot hung over it as a ball."""
+    t = step(106.5, 94, row(((Vector(p) - JH) * BIG + SH_).z - LOWER)); return {"Hat": 1} if t >= 1 else {"J_Bip_C_Head": 1 - t, "Hat": t} if t > 0 else {"J_Bip_C_Head": 1}
+crown_tie.region = None
+surface([[H(*p) for p in r] for r in grid], "hair", crown_tie, lambda i, j: .5, "HAIR"); one_light(k0, "head"); spotted(k0, [spot_in("crown", (az + 180) / 360, t) for t in ts for az in AZ] + [spot_in("crown", .5, 0), spot_in("crown", .5, 1)])
 def flat_piece(name, grid, field, thick):
     """A lock of the fringe: a closed flat piece that grows thin towards its tip, where it is one corner, so that the dark outline ends in a point as well."""
     n, m = len(grid), len(grid[0]); tie = there(follow(name, [H(*q) for q in CHAINS_[name]]), None); ends = n - 1; top, under_, at = [], [], []
@@ -238,21 +247,23 @@ def flat_piece(name, grid, field, thick):
     F_ += [(ij(e, 0), N0 + ij(e, 0), t), (ij(e, m - 1), t, N0 + ij(e, m - 1))]
     first = len(V); add(top + under_ + [H(*np.mean(grid[-1], axis=0))], F_, "hair", tie, "HAIR"); one_light(first, "head"); spotted(first, at + at + [spot_in(field, .5, 1)])
 WHOLE = True
-for i in range(len(PIECES)): flat_piece(PIECES[i][0], piece_grid(i, *((12, 6) if LOW else (20, 9))), f"piece{i}", .0026)
+for i in range(len(PIECES)): flat_piece(PIECES[i][0], piece_grid(i, *((12, 6) if LOW else (20, 9))), f"piece{i % 6}", .0026)
 def low_light(v, most=.30):
     """A way that looks up by no more than this: higher up the game draws its light band across the strand."""
     v = v.normalized(); f = U((v.x, v.y, 0)); f = f.normalized() if f.length > .05 else U((0, 1, 0)); z = max(-.9, min(most, v.z)); return tuple(f * math.sqrt(1 - z * z) + U((0, 0, z)))
 def blade_lock(name, pts, wide, thick, root=.5):
-    """A single strand: broad and flat towards the head, pointed at its end, with painted lines along it."""
-    n = 11 if LOW else 17; q = flow(pts, n); m = 8; rings = []; at = []; shape = lambda u: min(1, root + 1.8 * u) * (1 - max(0, (u - .48) / .52) ** 1.5)
-    for i in range(n):
-        u = i / (n - 1); p = U(q[i]); d = U(q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized(); o = U((p.x, p.y + .010, .2 * (p.z - 1.38))); o = (o - d * o.dot(d)).normalized(); a = d.cross(o); r = max(.0005, wide * shape(u)); rings.append([H(*(p + a * math.cos(g) * r + o * math.sin(g) * r * thick)) for g in np.linspace(0, math.tau, m, False)]); at += [spot_in("sidelock", .5 + .5 * math.cos(g), u) for g in np.linspace(0, math.tau, m, False)]
-    first = len(V); loft(rings, "hair", there(follow(name, [H(*c) for c in CHAINS_[name]]), None), "HAIR"); spotted(first, at + [spot_in("sidelock", .5, 0), spot_in("sidelock", .5, 1)]); one_light(first, "side")
-    for i in range(n - 5, n):          # the dark line of the game follows the normals: at the tip they look back along the strand, so the line ends in a point as the strand does
-        d = U(q[min(i + 1, n - 1)] - q[i - 1]).normalized(); k = step(n - 6, n - 2, i); p = U(q[i]); o = U((p.x, p.y, 0)).normalized()
-        for j in range(m): SMOOTHED[first + i * m + j] = low_light(most=.30 - .45 * k, v=(U(rings[i][j]) - sum((U(c) for c in rings[i]), U()) / m).normalized() * (1 - k) * .9 + o * (.3 if j <= m // 2 else -.3) - d * 1.2 * k)
-    SMOOTHED[first + n * m + 1] = low_light(o * .4 - d, -.14)
-for name, (wide, thick) in SWIDE.items(): blade_lock(name, SIDE[name], wide, thick, .55 if name == "Hair_lock_longL" else .25)
+    """A single strand: broad and flat towards the head, pointed at its end, with painted lines along it. The dark line of the game follows the normals: in the last piece they all look back up the strand, so the line ends in a point as the strand does. There they are steeper than the band of light on the hair begins; the ring where that changes stands twice, so that no thin light runs across the strand."""
+    n = 11 if LOW else 17; q = flow(pts, n); m = 8; rings = []; at = []; shape = lambda u: min(1, root + 1.8 * u) * (1 - max(0, (u - .48) / .52) ** 1.5); gs = np.linspace(0, math.tau, m, False)
+    span = float(np.linalg.norm(np.diff(q, axis=0), axis=1).sum()); tail_ = 5 if span > .085 else 8 if LOW else 12; way = lambda i: U(q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized(); far = lambda i: step(n - 1 - tail_, n - 2 - (tail_ > 5) * 2, i); turn = next(i for i in range(n) if far(i) > .45); order = [(i, False) for i in range(turn + 1)] + [(i, True) for i in range(turn, n)]
+    for i, _ in order:
+        u = i / (n - 1); p = U(q[i]); d = way(i); o = U((p.x, p.y + .010, .2 * (p.z - 1.38))); o = (o - d * o.dot(d)).normalized(); a = d.cross(o); r = max(.0005, wide * shape(u)); rings.append([H(*(p + a * math.cos(g) * r + o * math.sin(g) * r * thick)) for g in gs]); at += [spot_in("sidelock", .5 + .5 * math.cos(g), u) for g in gs]
+    first = len(V); loft(rings, "hair", there(follow(name, [H(*c) for c in CHAINS_[name]]), None), "HAIR"); spotted(first, at + [spot_in("sidelock", .5, 0), spot_in("sidelock", .5, 1)]); one_light(first, "side"); up_ = lambda d, side: tuple((U((-d.x, -d.y, 0)) * .4 + side * .16 + U((0, 0, 1))).normalized())
+    for r_, (i, last) in enumerate(order):
+        if i <= n - 1 - tail_: continue
+        d, k, p = way(i), far(i), U(q[i]); o = U((p.x, p.y, 0)).normalized(); mid = sum((U(c) for c in rings[r_]), U()) / m
+        for j in range(m): side = (U(rings[r_][j]) - mid).normalized(); SMOOTHED[first + r_ * m + j] = up_(d, side) if last and d.z < -.3 else low_light(most=.30 - .45 * k, v=side * (1 - k) * .9 + o * (.3 if j <= m // 2 else -.3) - d * 1.2 * k)
+    d = way(n - 1); SMOOTHED[first + len(order) * m + 1] = up_(d, U()) if d.z < -.3 else low_light(U((q[-1][0], q[-1][1], 0)).normalized() * .4 - d, -.14)
+for name, (wide, thick) in SWIDE.items(): blade_lock(name, SIDE[name], wide, thick, .45 if name == "Hair_lock_longL" else .25)
 HATW = rigid("Hat")
 def knot_of_hair(c, r, field, n, m, squat, way, tie=HATW):
     """A round knot of hair. squat: how much narrower it is below."""

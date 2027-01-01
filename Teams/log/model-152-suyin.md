@@ -77,3 +77,40 @@ Branch `claude/model-152-suyin`. Builder: `Tools/make_suyin.py` with `suyin_shap
 - The waves on the sash are more regular than on the sheet, and the lace is fainter.
 - The sole of the boots is thicker at the toe and has no step before the heel.
 - While she lies, a part of the brim is under the floor.
+
+## Round three (after the film of builds h and i), build r installed in `Assets/Suyin`
+
+### Two traps, for whoever builds the next hero
+
+- **The axes of a bone are the axes of the body only in the simulator.** In Unity they lie otherwise. A turn about `bone.right` or a fixed turn in the space of a bone looks right in `Tools/sim` and is wrong in the game: the hat tipped forward over her face. Everything of Suyin in `Cloth.cs` and `Dangle.cs` was gone through for this. It uses places in the world, the directions of the root, or the difference to the rest pose. The cords, the scabbard and the hat use places in the world only.
+- **`Tumble.Touch` in `Daze.cs` takes every corner that holds 70 per cent or more of hips, spine, chest or head for her body and lays the outermost one on the floor.** Whatever hangs needs a bone of its own, or she floats above the floor when she is beaten. The simulator does not show it. `touch.py` in the work folder of this model lists the corners that `Touch` would find.
+
+### What changed
+
+- **Eyes.** The fringe lies close to her forehead, is shorter above the eyes and leaves the parting and a part of the forehead free. Its tips differ as on the sheet: two long ones between the eyes, a short one, and the last leans over the left lid. From the camera of the game both eyes are seen in the stance, both ways. In blows and in the run the nearer eye is seen.
+- **Face.** The mouth is small, level and closed, and stays so while she fights. The chin is shorter and round. The eyes are larger, the iris has no dark rings, the lids are red at the corners. The moods of `Mood.cs` pull at her brows, lids and mouth; `rig_face()` in `make_suyin.py` counters most of that, so that she stays calm. `Mood.cs` and `FaceRig.cs` are unchanged.
+- **Cords.** `Dangle.Lay` puts all three cords on the outer side of her panels after the cloth of the picture stands (`Cloth.cs` calls it). They had leaned on the old place of the cloth and were up to 29 cm under it.
+- **Head under the hat.** The crown is round and its top goes with the bone `Hat`, so that the hair rises into the knot.
+- **Collar** with a round opening and a slim gold edge, **sash** with irregular waves, **lace** with a pattern and pointed bows, **lock at the nape** pointed, **side lock** one broad lock, **sleeve** without an edge at the elbow, bare arm in the colour of skin, **sole** thin at the toe with a step before the heel.
+- **Scabbard.** It has a bone of its own, `Scabbard`, a child of the hips, with `Scabbard_end` at its tip. The bone stands between the two cords that hold it, at the middle of the back of her belt and not at her left hip, because on the card the scabbard lies across her back and is tied there. At rest it is where it was. `Dangle.Lean` lets its end swing by up to 3.5 cm, keeps it out of the floor, and lets it turn and slide by up to 12 cm when she lies. The cords are tied to the belt at one end and to the scabbard at the other.
+
+### Checks of build r
+
+- 92,416 triangles in the full body, 49,364 in the fight body, 497 bones. The builder finds no open edges. Read back from the file there are 34 at the hands of the common body, the same as in build h.
+- The outermost corners for `Touch`: hips and spine the sash (15 to 16 cm from the axis), chest the knot of her clasps and the blouse (15 cm), upper chest the blouse (15 cm), head the golden leaves behind her right ear (15 cm), then her hair (11 cm). No corner of scabbard, cords, gourd, tassels, panels or hat is among them.
+- `coat who=suyin`: ok, 0 of 12 wrong (4 before). `poise`: 2 of 50 wrong, `blade who=suyin`: 15 of 62 wrong; both are about her poses. `attacks 4`: 0 wrong. `gourd 4`: ok. `compile.sh` passes and `comments.py` finds nothing.
+- Scabbard, every picture of eleven moves, both ways: never under the floor. It is up to 5.6 cm in her for five pictures while she hits the floor beaten, facing right, and up to .7 cm otherwise.
+- Cords, the same moves: 11 to 19 mm off the panels. Under or too close to the cloth in 3 pictures when she is knocked down facing left and in 1 when she is beaten facing left.
+- Other heroes against the state before this round (`baf2ecc2`): `coat` and the drawings of Amarante, Solenne, Isveig, Lielle, Lin, Reinhart, Evamor, Mor and the healer are the same to the last byte. The pictures of `paint_eyes.py` and `paint_face.py` are the same for every other hero.
+- Not checked: Unity itself, the menus, and the speed on a phone.
+
+### Still different from the sheet
+
+- A tiny dark mark stays at the tip of the lock above her left eye, seen from close by.
+- The bows of the lace are hard to see from the side. The sleeves are painted, so the gourd does not shimmer through.
+- The front edge of the side lock is a little frayed at its end.
+- **Her left hand does not touch the scabbard** in the run or between two blows. Her knuckles are 11 to 35 cm away from it, and were so before it could swing; the swing changes that by 2 cm at most. That is a matter of the pose.
+
+### Likeness of build r, judged by its builder in per cent
+
+Hat 92, knot and pin 90, fringe and crown 88, side lock 87, nape 87, face and eyes 88, collar and blouse 89, chest opening 90, clasps 88, sleeves 86, bandages 90, sash 89, cords 91, gourd 92, sword and scabbard 91, panels 89, tights and lace 86, boots 89, hat bands 90. The average is 89, one short of the target; no part is under 85.
