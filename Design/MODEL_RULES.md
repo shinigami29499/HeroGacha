@@ -14,24 +14,27 @@ Head `H` = **30 units ± 1**, chin to crown, without hair or accessories, the sa
 | --- | --- | --- |
 | Heads tall | 5.8 ± 0.1 | 5.6 ± 0.1 |
 | Total height | 174 ± 3 (171 to 177) | 168 ± 3 (165 to 171) |
-| Torso | 48 ± 2 (1.6 H) | 42 ± 2 (1.4 H) |
+| Torso | 52 ± 2 | 49 ± 2 |
+| Neck | 8 | 8 |
 | Legs | 84 ± 3 (2.8 H) | 81 ± 3 (2.7 H) |
-| Ground footprint | Ø 45 ± 2 (capsule radius 25) | Ø 40 ± 2 (capsule radius 20) |
+| Ground footprint | Ø 45 ± 2 (capsule radius 22.5) | Ø 40 ± 2 (capsule radius 20) |
 | Shape | jaw slightly narrower and sharper than female, to read a little older | clear curve on chest and hips, inside the same height and footprint |
 
-- **Limbs:** decent, readable thickness of forearms, hands, calves and boots on every model, for a camera 50 degrees overhead. Male and female share the same limb language: men neither spindly nor bulky beside the women. Silhouettes stay clear when foreshortened.
+- **Limbs:** decent, readable thickness of forearms, hands, calves and boots on every model, for the fight camera overhead (44 degrees down). Male and female share the same limb language: men neither spindly nor bulky beside the women. Silhouettes stay clear when foreshortened.
 - **Redesign:** every existing and new model is rebuilt or adjusted to this standard.
 - **Consistency first:** the whole roster reads as one set, standing front and 3/4 and from the overhead camera.
 - **Check before export:** height in range; head chin to crown 29 to 31; feet at `Z = 0` ± 0.5 inside the footprint.
 - Project rule, unchanged: heroes are adults and read as adults, never sexualised.
 
-### Open points (the owner's to answer; do not settle them in a model)
+### Settled points (1 January 2027)
 
-1. **Neck:** head + torso + legs is 153 of 168 (female) and 162 of 174 (male). That leaves 15 units of neck for women and 12 for men; today it is about 8. Proposal: neck 8, torso takes the rest (female 49, male 52), head, height and legs as given.
-2. **Male footprint:** radius 25 is Ø 50, not Ø 45. Proposal: radius 22.5, Ø 45.
-3. **Camera:** the fight camera looks 44 degrees down (`FollowCam.Slope`), not 50. Proposal: keep the camera and judge models from it.
-4. **Footprint and fight spacing:** in the game two bodies touch at 52 cm between their middles (`Fighter.Body`). Proposal: the footprint is a model check only; the spacing stays.
-5. **Who is meant:** proposal: all heroes, then all human-shaped enemies; wolves, giants and demons are left as they are.
+The owner on the five points that did not add up in the text as sent: "U decide what best", and for the fifth "We rebuild all human like model include hero and enemy". The numbers above already hold these.
+
+1. **Neck 8** for both, the torso takes the rest: female 49, male 52 (sent as 42 and 48, which left a neck of 15 and 12).
+2. **Male footprint** Ø 45, so radius 22.5 (sent as radius 25).
+3. **Camera** stays as in the game, 44 degrees down (`FollowCam.Slope`; sent as 50). Judge models from it.
+4. **Fight spacing** stays (`Fighter.Body`, 52 cm). The footprint is a check of the model only.
+5. **Who is rebuilt** (the owner): every human-like model, heroes and enemies. Our reading: person-shaped bodies, also the angel, the soldiers of every kingdom and the plain playground body; each takes the male or female column by the body it shows, and a scale-up in the game stays on top. Not human-like, so left: the wolves, Mor's wolf form, the stone giants (giant, Eldest, Lantern Eater) and the Kiln Brute.
 
 ## Rules
 
