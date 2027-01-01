@@ -12,7 +12,7 @@ public partial class Hero
     /// <summary>With a blade, a sword or a spear the steel reaches the enemy, not the hand (owner, 30 December 2026). Whoever stands close (the fight decides how close, not this) is struck with the elbows bent and the hips held back: the fist stays on this side and the blade goes through. From Room on nothing changes; at Room less Closes it is all of it.</summary>
     protected override Pose Armslength(Pose p)
     {
-        if (!(Fences || Slices || Armed && Elder && !Afar)) return p;          // Mor shoots
+        if (!(Fences || Slices || Armed && (Cutter || Angelic && !Afar))) return p;          // not the one who shoots
         var foe = target && target.Alive ? target : Nearest(3); if (!foe) return p; var to = foe.transform.position - transform.position; to.y = 0;
         float room = Slices ? 1.25f : 1.40f, goal = Mathf.Clamp01((room - to.magnitude) / Closes); if (nearAt != Time.frameCount) { near = nearAt < Time.frameCount - 1 ? goal : Mathf.MoveTowards(near, goal, 6 * Time.deltaTime); nearAt = Time.frameCount; }
         if (near <= 0) return p; var q = Pose.Mix(p, p, 0, fitted); Draws(ref q.lead); Draws(ref q.rear); q.hip.x -= Leans_ * near; return q;
@@ -27,6 +27,12 @@ public partial class Hero
         get
         {
             if (Cleaves && Alive && Act == "counter" && Time.time - ActedAt < .45f) { if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); } return ReinhartMoves.Counters(momentFrom, Right, Time.time - ActedAt); }
+            if (Cleaves && Alive && Act is "stand" or "wall")          // his skill and his ultimate; a step or a blow of his ends the picture early
+            {
+                bool wall = Act == "wall"; float age = Time.time - ActedAt; if (age > ActFor + (wall ? .45f : .22f) + ReinhartMoves.Rises || age > ActFor && Going.sqrMagnitude > .04f) return null;
+                if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }
+                return ReinhartMoves.Casts(momentFrom, Right, age, ActFor, wall);
+            }
             if (!Slices || !Alive || Act is not ("parry" or "riposte" or "stance" or "sheathe" or "sever")) return null; float t = Time.time - ActedAt; if (t > ActFor + .60f) return null;
             if (Act is "sheathe" or "sever" && !casting) return null;          // broken off
             if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }

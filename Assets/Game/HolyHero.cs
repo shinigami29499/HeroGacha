@@ -8,6 +8,10 @@ public partial class Hero
     float haven, unhurt, blest, veil, veiled, beat_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
     /// <summary>Behind the petals of Sanctuary: takes less damage, and no blow pushes this one back or throws it down.</summary>
     public bool Sheltered => haven > 0 && Alive; protected override bool Unmoved => Sheltered || base.Unmoved;
+    /// <summary>Third Remedy works in this one: seconds left, and seconds to the next bit of health from it.</summary>
+    float steeped, sip; public bool Steeped => steeped > 0 && Alive;
+    /// <summary>She has the skills of Tansy, health by the second and Herb Screen, not Third Light and Sanctuary.</summary>
+    bool Herbal => Kit.second == Kit.Second.Herbs;
     /// <summary>The white light of Return to Light is on this one.</summary>
     public bool Hallowed => blest > 0 && Alive;
     /// <summary>The barrier of Return to Light: how much damage it still takes, how much it took when it was new, the seconds it still stands, and the part that is left (0..1).</summary>
@@ -17,15 +21,16 @@ public partial class Hero
     /// <summary>For the screen: seconds until the vow holds again at line 1 or 2.</summary>
     public float VowWait(int line) => Healer ? Rules.Wait(line, Time.time) : 0;
 
-    static readonly Color Leaf = new(.45f, .82f, .34f), Water = new(.24f, .56f, .95f), Glassy = new(.74f, .88f, 1), Smoke = new(.40f, .36f, .52f); protected override Color Tone => job == Job.Frost ? new Color(.55f, .80f, 1) : job == Job.Mage ? new Color(.62f, .38f, 1) : job == Job.Knight && half == Half.None ? new Color(.62f, .66f, .80f) : Healer ? Leaf : Assassin ? Water : Armed ? half == Half.Eva ? Glassy : Smoke : base.Tone;          // Glassy and Smoke: what the weapons of Eva and Mor are made of (Spirits.cs)
+    static readonly Color Leaf = new(.45f, .82f, .34f), Water = new(.24f, .56f, .95f), Glassy = new(.74f, .88f, 1), Smoke = new(.40f, .36f, .52f); protected override Color Tone => job == Job.Frost ? new Color(.55f, .80f, 1) : job == Job.Mage ? new Color(.62f, .38f, 1) : job == Job.Knight && half == Half.None ? new Color(.62f, .66f, .80f) : Healer ? Leaf : Assassin ? Water : Armed ? Darkly ? Smoke : Glassy : base.Tone;          // Glassy and Smoke: what the weapons of the two sisters are made of (Spirits.cs)
     // Return to Light: hands together, then both open to the sky.
     static readonly Strike Calls_ = new() { name = "hit1", pose = "rebirth", windup = Celeste.Calling, hold = .45f, recover = .4f, stay = true, art = Art.Call };
 
     /// <summary>Every picture, for every hero, before anything else.</summary>
     void Hallow(float dt)
     {
-        Twins_(); Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = veil = veiled = 0; fled = -1; return; } Flee_(dt);
+        Twins_(); Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = steeped = veil = veiled = 0; fled = -1; return; } Flee_(dt);
         if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat * Kit.Of(Job.Healer).healing); }
+        if (steeped > 0) { steeped -= dt; if ((sip -= dt) <= 0) { sip += Celeste.Beat; Heal(maxHealth * Celeste.Remedy * Celeste.Beat * Kit.Of(Job.Healer).healing); } }
         if (!Healer) return; unused = Wait <= 0 && Foe.Left > 0 && Arena.Fighting ? unused + dt : 0; Shelter_(); touched -= dt;
     }
 
@@ -106,10 +111,13 @@ public partial class Hero
     void Gleam()
     {
         Rules.Attack(); Thirds++; Holy.Glint(this, Holy.Head(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand)));          // a light on the head of her staff: it is she who calls it
-        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); var h = (Hero)f; h.Heal(f.maxHealth * Celeste.Third * Kit.healing); h.Shell(h.maxHealth * Celeste.ThirdShell, Celeste.ThirdShellTime); Holy.Barrier(h, Celeste.ThirdShellTime, false, true); } });
+        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); var h = (Hero)f; if (Herbal) { h.Steep(); return; } h.Heal(f.maxHealth * Celeste.Third * Kit.healing); h.Shell(h.maxHealth * Celeste.ThirdShell, Celeste.ThirdShellTime); Holy.Barrier(h, Celeste.ThirdShellTime, false, true); } });
     }
 
-    // ---------------------------------------------------------------- Sanctuary
+    /// <summary>Third Remedy: health by the second. On one who has it already the time starts anew and the beat goes on, so it never gives more a second.</summary>
+    void Steep() { if (steeped <= 0) sip = Celeste.Beat; steeped = Celeste.RemedyTime + .01f; Holy.Bless(this, Celeste.RemedyTime, false); }          // the hundredth: the last bit still comes
+
+    // ---------------------------------------------------------------- Herb Screen, and Sanctuary
 
     /// <summary>The player touches a skill that does not trigger by itself: it comes at once, or as soon as she can within half a second.</summary>
     public void AskSkill() { if (half != Half.None) { Ask(CallOwn); return; } if (Healer && Alive && Wait <= 0) touched = .5f; }
@@ -125,7 +133,8 @@ public partial class Hero
     }
     void Cover(Celeste.Why why, Hero ally)
     {
-        Wait = Kit.rest; unused = touched = 0; Havens++; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); Guard(this, this); if (ally) Guard(ally, this); if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
+        Wait = Kit.rest; unused = touched = 0; Havens++; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); if (Herbal) foreach (var h in Team) Screen(h, this); else { Guard(this, this); if (ally) Guard(ally, this); } if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
+        static void Screen(Hero h, Hero by) { if (!h || !h.Alive) return; if (h.Cleanse()) Holy.Cleansed(h); h.Grant(Source.HerbScreen, by, Trait.Defense, Celeste.ScreenStacks, Celeste.ScreenTime); Holy.Screen(h); }
         static void Guard(Hero h, Hero by) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; h.Grant(Source.Sanctuary, by, Trait.Defense, Celeste.SanctuaryStacks, Celeste.SanctuaryTime); Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
     }
 

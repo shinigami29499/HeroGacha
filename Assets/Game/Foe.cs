@@ -97,7 +97,7 @@ public partial class Foe : Ranked
     public void Shoot() { shoot = Thrower ? Random.Range(2.2f, 3.4f) : Random.Range(6f, 10f); quiet = Time.time + (Thrower ? .8f : 2); if (!Alive || Stunned) return; Fx.Warn(Drawn + Vector3.up * 1.5f); Cancel(); target = null; ByHand = false; since = 0; Begin(Throw); }
     protected override void Caught() => wait = Mathf.Min(wait, .4f);
 
-    protected override void Struck(Strike s) { if (s.art == Art.Own) Landed_(s); if (s.art == Art.Crush) Crash(); if (s.art == Art.Wave && Afar_) Looses_(); else if (s.art == Art.Wave && prey && !Close) { Sound.Play(Cue.FoeShot); var star = Star; star.damage *= Fury; prey.StartCoroutine(Fly(this, Aim, star, 7.5f, 1.6f, Fx.Shaft.Star)); } }
+    protected override void Struck(Strike s) { if (s.art == Art.Own) Landed_(s); if (s.art == Art.Crush) Crash(); if (s.art == Art.Wave && Afar_) Looses_(); else if (s.art == Art.Wave && prey && !Close) { Sound.Play(Cue.FoeShot); var star = Star; star.damage *= Hurts; prey.StartCoroutine(Fly(this, Aim, star, 7.5f, 1.6f, Fx.Shaft.Star)); } }
 
     static System.Collections.IEnumerator Fly(Foe by, Vector3 way, Strike star, float pace, float air, Fx.Shaft look)
     {
@@ -130,8 +130,8 @@ public partial class Foe : Ranked
         if (blow < 0) blow = Random.Range(0, Blows.Length);
         for (int i = 0; i < Blows.Length && Lacks(Blows[blow % Blows.Length].name, hero.transform.position.x > transform.position.x); i++) blow++;
         if (Boss != Mini.None) { Basic_(hero, far); return; }
-        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Fury * (Giant ? 1.4f : Hits(post)); if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
-        s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.7f);
+        var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Hurts * (Giant ? 1.4f : Hits(post)); if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
+        s.step = Mathf.Clamp(far - Arm(s.name) - .22f, 0, 1.7f);
         Begin(s);
     }
 
@@ -206,7 +206,7 @@ public partial class Foe : Ranked
         wait -= Time.deltaTime; if (Afar_ && !Close && Shoots_()) return;
         if (Thrower && Close)
         {
-            if (hero.Alive && far < 2.2f && wait <= 0 && away_ <= 0) { wait = Random.Range(.8f, 1.7f); away_ = Escape; Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero; var s = Hand; s.damage = Star.damage * Weak * Fury; s.step = Mathf.Clamp(far - Reach(s.name) - .22f, 0, 1.2f); ByHand = true; since = 0; Begin(s); return; }
+            if (hero.Alive && far < 2.2f && wait <= 0 && away_ <= 0) { wait = Random.Range(.8f, 1.7f); away_ = Escape; Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero; var s = Hand; s.damage = Star.damage * Weak * Hurts; s.step = Mathf.Clamp(far - Arm(s.name) - .22f, 0, 1.2f); ByHand = true; since = 0; Begin(s); return; }
         }
         else if (hero.Alive && far < 2.3f && wait <= 0 && !Thrower)
         {

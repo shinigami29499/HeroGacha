@@ -1,7 +1,7 @@
 using UnityEngine;
 using static RapierHand;
 
-/// <summary>The weapons of Evamor in the hands: Eva's two swords, Mor's bow, and in the true form the spear and the shield or the bow of the angel. They are light and smoke, not things. A bow stays in the left hand when she turns (owner, 31 December 2026: a weapon never changes hand; Poser exchanges the arms of the pose when she faces left), and the two swords have a hand each. The angel's spear and shield still change hands, because their poses are drawn once and exchanging the arms runs the spear through her: the shield is in the hand nearer to the enemy, the sword in the other one, and every pose is drawn only once (EvamorMoves.cs). They gather when she fights and come apart when she lies, has fallen or has won.
+/// <summary>The weapons of Evamor in the hands: the two blades of the one who fights by hand, the bow of the one who shoots, and in the true form the spear and the shield or the bow of the angel. They are light and smoke, not things. A bow stays in the left hand when she turns (owner, 31 December 2026: a weapon never changes hand; Poser exchanges the arms of the pose when she faces left), and the two swords have a hand each. The angel's spear and shield still change hands, because their poses are drawn once and exchanging the arms runs the spear through her: the shield is in the hand nearer to the enemy, the sword in the other one, and every pose is drawn only once (EvamorMoves.cs). They gather when she fights and come apart when she lies, has fallen or has won.
 /// The model brings each weapon on a bone of its own (Sword, Ring, Bow). Poser calls Lay after every pose, Fighter calls Keep when the whole body is done. What the pose says: staff is where the blade, or the upper limb of the bow, points (aim: how much that counts); palm is where the blade of the leading hand points, or where the shield looks (ward: how much); both: the free hand is at the string, drawn back so many metres (above).</summary>
 public class SpiritHand
 {
@@ -59,6 +59,9 @@ public class SpiritHand
         return s && l || b ? new SpiritHand(body, s, l, b) : null;
     }
 
+    /// <summary>Which sister this body is: the fighter knows it, a body that is no fighter has her name (Exhibit.cs).</summary>
+    static bool Bows(Animator body, bool brought) => body.TryGetComponent(out Hero h) && h.half != Hero.Half.None ? h.Bows : body.name == "Eva" || body.name != "Mor" && brought;
+    /// <summary>The weapon follows the sister, not the body: Eva's older body brings two swords and Mor's a bow, so each of them gets a weapon of light without a bone until her new body brings the right one.</summary>
     SpiritHand(Animator body, Transform s, Transform l, Transform b)
     {
         root = body.transform; hero = body.GetComponent<Hero>(); var back = Quaternion.Inverse(root.rotation); Transform B(HumanBodyBones x) => body.GetBoneTransform(x); hips = B(HumanBodyBones.Hips); chest = B(HumanBodyBones.UpperChest); neck = B(HumanBodyBones.Neck); head = B(HumanBodyBones.Head);
@@ -68,8 +71,9 @@ public class SpiritHand
             h.rest = back * h.hand.rotation; h.size = h.hand.lossyScale.x; for (int i = 0; i < 15; i++) if (B((left ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal) + i) is { } t && t) { h.finger[i] = t; h.fingerRest[i] = back * t.rotation; }
         }
         Thing Make(Transform t, int home, float full) => t ? new Thing { bone = t, home = home, rest = back * t.rotation, held = Quaternion.identity, grip = back * (t.position - hand[home].hand.position), size = root.lossyScale.x, full = full } : null;
-        sword = ownSword = Make(s, 1, SwordSize); bow = ownBow = Make(b, 0, BowSize); left = ownLeft = Make(l, 0, SwordSize); if (left != null) left.grip = new Vector3(-sword.grip.x, sword.grip.y, sword.grip.z); SpiritDraw.Take(s, l, b);
-        if (sword == null) return; Thing Light(int home) => new() { home = home, rest = Quaternion.identity, held = Quaternion.identity, grip = home == 1 ? sword.grip : left.grip, size = root.lossyScale.x, full = 1 }; spear = Light(1); guard = Light(0); great = Light(0);
+        var blade = Make(s, 1, SwordSize); var second = Make(l, 0, SwordSize); var made = Make(b, 0, BowSize); if (second != null) second.grip = new Vector3(-blade.grip.x, blade.grip.y, blade.grip.z); SpiritDraw.Take(s, l, b);
+        var lies = second != null ? second.grip : made.grip; Thing Light(int home) => new() { home = home, rest = Quaternion.identity, held = Quaternion.identity, grip = home == 0 ? lies : blade != null ? blade.grip : new Vector3(-lies.x, lies.y, lies.z), size = root.lossyScale.x, full = 1 }; spear = Light(1); guard = Light(0); great = Light(0);
+        if (Bows(body, b)) bow = ownBow = made ?? Light(0); else { sword = ownSword = blade ?? Light(1); left = ownLeft = second ?? Light(0); }
     }
 
     // ---- one hand
@@ -155,7 +159,7 @@ public class SpiritHand
     /// <summary>The sword this hand has: each hand its own, or the only one.</summary>
     Thing Blade(Hand h) => left != null && h == hand[0] ? left : sword;
     /// <summary>What she should have in her hands now.</summary>
-    Arms Due => Force ?? (ownSword == null || !hero ? Holds_ : hero.Beastly ? Arms.None : hero.Borrowed || hero.Form == Form.Spear ? Arms.Spear : hero.Form == Form.Bow ? Arms.Bow : Arms.Own);
+    Arms Due => Force ?? (!hero ? Holds_ : hero.Beastly ? Arms.None : hero.Borrowed || hero.Form == Form.Spear ? Arms.Spear : hero.Form == Form.Bow ? Arms.Bow : Arms.Own);
     void Take(Arms arms) { Holds_ = arms; hasty = .6f; bool own = arms == Arms.Own; sword = own ? ownSword : arms == Arms.Spear ? spear : null; left = own ? ownLeft : null; shield = arms == Arms.Spear ? guard : null; bow = own ? ownBow : arms == Arms.Bow ? great : null; foreach (var e in edge) e.nowAt = e.heldAt = -9; both = above = 0; }
     Vector3 Aims(Hand h) => h.hand.rotation * bow.held * Quaternion.Inverse(bow.rest) * Vector3.forward; Vector3 Limbs(Hand h) => h.hand.rotation * bow.held * Quaternion.Inverse(bow.rest) * Vector3.up;
 

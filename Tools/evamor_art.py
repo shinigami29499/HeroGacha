@@ -12,8 +12,8 @@ def pair(a, b, size, low):          # low: one above the other, else side by sid
     if low: out.paste(cut(*a, (W, H // 2)), (0, 0)); out.paste(cut(*b, (W, H - H // 2)), (0, H // 2))
     else: out.paste(cut(*a, (W // 2, H)), (0, 0)); out.paste(cut(*b, (W - W // 2, H)), (W // 2, 0))
     return out
-EVA, MOR = (446, 318), (273, 232)          # the middle of the face
-def round_(c, w, h, up=0): return (round(c[0] - w / 2), round(c[1] - h / 2 - up), round(w), round(h))
+EVA, MOR = (459, 308), (324, 323); NEAR = .58          # the middle of the face; how much of the old, larger heads these are (owner's card of 1 January 2027: Mor white, Eva black)
+def round_(c, w, h, up=0): w, h, up = w * NEAR, h * NEAR, up * NEAR; return (c[0] - w / 2, c[1] - h / 2 - up, w, h)
 F, E, SKILL, ULTIMATE = (tuple(v * N for v in s) for s in (cards.FACE, cards.EYES, cards.SKILL, cards.ULTIMATE)); places = cards.fields(); sheet = Image.new("RGB", (1024 * N, 1024 * N), (10, 5, 8)); S = cards.SQUARE
 faces = [pair(round_(EVA, 204, 152), round_(MOR, 204, 152), F, True), cut(*round_(EVA, 178, 266, -28), F), cut(*round_(MOR, 178, 266, -28), F)]
 eyes = [pair(round_(EVA, 146, 108), round_(MOR, 146, 108), E, False), cut(*round_(EVA, 250, 92), E), cut(*round_(MOR, 250, 92), E)]

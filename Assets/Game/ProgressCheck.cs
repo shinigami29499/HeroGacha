@@ -47,7 +47,7 @@ public static class ProgressCheck
         Start("new");
         Ok("a new player has 1000 coins, 100 gems, 3 tickets, 5 books", Purse() == "1000/100/3/5" && Progress.Problem == null);
         Ok("and Lin and Celestia at level 1", Progress.Owns(Job.Warrior) && Progress.Owns(Job.Healer) && !Progress.Owns(Job.Ranger) && Progress.Level(Job.Warrior) == 1 && Progress.Level(Job.Healer) == 1 && Progress.Level(Job.Ranger) == 0);
-        Ok("the usual team", Progress.Team.SequenceEqual(Amounts.Team.Select(j => (Job?)j)) && Progress.HomeHero == Job.Warrior);
+        Ok("the usual team", Progress.Team.SequenceEqual(Full(Amounts.Team.Select(j => (Job?)j))) && Progress.HomeHero == Job.Warrior);
         Ok("nothing is written before anything happens", !File.Exists(Real));
         int told = 0; Progress.Changed += () => told++;
         Ok("a book is bought for 300 coins and the screens are told", Progress.Buy(G("book")) && Purse() == "700/100/3/6" && told == 1);
@@ -55,7 +55,7 @@ public static class ProgressCheck
         Ok("the file before the last one is kept as the copy", Same(Bytes(Copy), first) && !Same(Bytes(Real), first) && !File.Exists(At(Progress.NewName)));
         Progress.HomeHero = Job.Healer; var team = new Job?[] { Job.Healer, null, Job.Ranger, Job.Warrior, Job.Healer }; Progress.Team = team; Again();
         Ok("after a new start all is there", Purse() == "700/0/4/6" && Progress.HomeHero == Job.Healer && Progress.Problem == null);
-        Ok("the team is kept, a hero the player does not have leaves its place empty", Progress.Team.SequenceEqual(new Job?[] { Job.Healer, null, null, Job.Warrior, null }));
+        Ok("the team is kept, a hero the player does not have leaves its place empty", Progress.Team.SequenceEqual(Full(new Job?[] { Job.Healer, null, null, Job.Warrior })));
         Progress.Team = new Job?[5]; Progress.HomeHero = Job.Ranger; Again();
         Ok("a team of nobody and a home hero the player does not have are not taken", Progress.Team[0] == Job.Healer && Progress.HomeHero == Job.Healer);
     }
@@ -66,14 +66,14 @@ public static class ProgressCheck
         Start("everybody"); Ok($"a new player has {string.Join(", ", Amounts.Given)} and nobody else", Enum.GetValues(typeof(Job)).Cast<Job>().All(j => Progress.Owns(j) == Amounts.Given.Contains(j)) && Amounts.Given.All(j => Progress.Level(j) == 1 && Progress.Shards(j) == 0));
         Put(Saved(4321, 77, 9, 12, more: ",\"home\":\"healer\",\"team\":[\"healer\",\"warrior\",null,null,null],\"heroes\":{\"warrior\":{\"level\":17,\"shards\":60},\"healer\":{\"level\":4,\"shards\":0}}"));
         Ok("a saved game gets those who are missing, at level 1", Amounts.Given.All(Progress.Owns) && Amounts.Given.Where(j => !Amounts.Starts.Contains(j)).All(j => Progress.Level(j) == 1 && Progress.Shards(j) == 0));
-        Ok("and keeps its levels, shards, money, team and home hero", Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Progress.Level(Job.Healer) == 4 && Purse() == "4321/77/9/12" && Progress.HomeHero == Job.Healer && Progress.Team.SequenceEqual(new Job?[] { Job.Healer, Job.Warrior, null, null, null }) && Progress.Problem == null);
+        Ok("and keeps its levels, shards, money, team and home hero", Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Progress.Level(Job.Healer) == 4 && Purse() == "4321/77/9/12" && Progress.HomeHero == Job.Healer && Progress.Team.SequenceEqual(Full(new Job?[] { Job.Healer, Job.Warrior })) && Progress.Problem == null);
         Progress.Buy(G("book")); Again(); Ok("the same after it was saved and read again", Amounts.Given.All(Progress.Owns) && Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Progress.Books == 13);
         if (!Amounts.Built.Contains(Job.Assassin)) return; Put(Saved(more: ",\"heroes\":{\"warrior\":{\"level\":2,\"shards\":0},\"healer\":{\"level\":1,\"shards\":0},\"assassin\":{\"level\":9,\"shards\":40}}"));
         Ok("whoever has Lielle already keeps her as she is", Progress.Level(Job.Assassin) == 9 && Progress.Shards(Job.Assassin) == 40);
         const string four = ",\"team\":[\"warrior\",\"warrior\",\"warrior\",\"warrior\",\"healer\"],\"teamat\":0,\"teams\":[null,{\"heroes\":[\"healer\",\"warrior\",\"healer\",null,null]}],\"heroes\":{\"warrior\":{\"level\":17,\"shards\":60},\"healer\":{\"level\":4,\"shards\":0}}";
         Start("repeats"); Put(Saved(4321, 77, 9, 12, more: four)); var bytes = Bytes(Real); string Line(Job?[] t) => string.Join(" ", t.Select(j => j?.ToString() ?? "-"));
         bool all = Amounts.Team.All(Amounts.Built.Contains); var now = Progress.Team; var held = Progress.SavedTeam(1);
-        Ok($"a team with a hero more than once loads with everybody once, the other places filled ({Line(now)})", now.All(j => j != null) && now.Distinct().Count() == now.Length && now[0] == Job.Warrior && now[4] == Job.Healer && (!all || now.SequenceEqual(Amounts.Team.Select(j => (Job?)j))));
+        Ok($"a team with a hero more than once loads with everybody once, the other places filled ({Line(now)})", now.Take(5).All(j => j != null) && now.Take(5).Distinct().Count() == 5 && now.Skip(5).All(j => j == null) && now[0] == Job.Warrior && now[4] == Job.Healer && (!all || now.SequenceEqual(Full(Amounts.Team.Select(j => (Job?)j)))));
         Ok($"so does a saved team that does not fight ({Line(held)})", held.Where(j => j != null).Distinct().Count() == 3 && held.Count(j => j != null) == 3 && held[0] == Job.Healer && held[1] == Job.Warrior);
         Ok("and nothing of the save is lost or written by looking", Same(bytes, Bytes(Real)) && Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Purse() == "4321/77/9/12" && Progress.Problem == null);
     }
@@ -85,32 +85,44 @@ public static class ProgressCheck
         Ok("the new warrior reads the row of the warriors and has a kit of her own", Kit.Of(Job.Frost).Class == Job.Warrior && Kit.Of(Job.Warrior).Class == Job.Warrior && Kit.Of(Job.Frost).health == Kit.Of(Job.Warrior).health && Kit.Of(Job.Frost).Name == Kit.Of(Job.Warrior).Name && Kit.Of(Job.Frost).hero != Kit.Of(Job.Warrior).hero && Enum.GetValues(typeof(Job)).Cast<Job>().All(j => Kit.Of(j).job == j));
         Put(Saved(more: ",\"home\":\"warrior\",\"team\":[\"warrior\",\"frost\",\"warrior\",null,\"healer\"],\"heroes\":{\"warrior\":{\"level\":17,\"shards\":60},\"healer\":{\"level\":4,\"shards\":0},\"frost\":{\"level\":3,\"shards\":5}}"));
         bool built = Amounts.Built.Contains(Job.Frost); Ok("both warriors keep a level and shards of their own", Progress.Level(Job.Warrior) == 17 && Progress.Shards(Job.Warrior) == 60 && Progress.Level(Job.Frost) == 3 && Progress.Shards(Job.Frost) == 5);
-        Ok($"she stands in the team only when she is built ({(built ? "she is" : "not yet")}), beside Lin, and a second Lin gives way to somebody else", Progress.Team.SequenceEqual(new Job?[] { Job.Warrior, built ? Job.Frost : null, Amounts.Team[2], null, Job.Healer }));
+        Ok($"she stands in the team only when she is built ({(built ? "she is" : "not yet")}), beside Lin, and a second Lin gives way to somebody else", Progress.Team.SequenceEqual(Full(new Job?[] { Job.Warrior, built ? Job.Frost : null, Amounts.Team[2], null, Job.Healer })));
         Progress.Buy(G("book")); Progress.Raise(Job.Warrior); Again(); Ok("raising one warrior leaves the other alone, also after it was saved and read again", Progress.Level(Job.Frost) == 3 && Progress.Shards(Job.Frost) == 5 && Progress.Level(Job.Warrior) >= 17);
     }
 
-    /// <summary>Three saved teams (ProgressTeams.cs): the chosen one is the team that fights, each keeps its heroes and its columns, and nothing a later version wrote is lost.</summary>
+    /// <summary>The team with its empty places at the end, as Progress.Team gives it.</summary>
+    static IEnumerable<Job?> Full(IEnumerable<Job?> team) => team.Concat(new Job?[Amounts.TeamMost]).Take(Amounts.TeamMost);
+
+    /// <summary>Three saved teams (ProgressTeams.cs): the chosen one is the team that fights, each keeps its heroes, Evamor takes two places, and nothing a later version wrote is lost.</summary>
     static void Teams_()
     {
-        var columns = Formation.Saved(); try
         {
-            Job? w = Job.Warrior, h = Job.Healer; string Now(int slot) => Progress.SavedTeam(slot) is { } t ? string.Join(" ", t.Select(j => j?.ToString() ?? "-")) : "nothing"; string Stand() => string.Join("", Formation.Saved());
-            Start("teams"); Formation.Restore(new[] { 1, 0, 2 }); Put(Saved(more: ",\"team\":[\"warrior\",null,\"healer\",null,null]"));
-            Ok("a file from before knows one team, the one that fights, and the other places are free", Progress.TeamAt == 0 && Progress.Team.SequenceEqual(new[] { w, null, h, null, null }) && Now(0) == "Warrior - Healer - -" && Now(1) == "nothing" && Now(2) == "nothing");
+            Job? w = Job.Warrior, h = Job.Healer; string Now(int slot) => Progress.SavedTeam(slot) is { } t ? string.Join(" ", t.Select(j => j?.ToString() ?? "-")) : "nothing";
+            Start("teams"); Put(Saved(more: ",\"team\":[\"warrior\",null,\"healer\",null,null]"));
+            Ok("a file from before knows one team, the one that fights, and the other places are free", Progress.TeamAt == 0 && Progress.Team.SequenceEqual(Full(new[] { w, null, h })) && Now(0) == "Warrior - Healer - - - -" && Now(1) == "nothing" && Now(2) == "nothing");
             var bytes = Bytes(Real); Ok("the chosen one, or a place that is not there, changes nothing", !Progress.ChooseTeam(0) && !Progress.ChooseTeam(-1) && !Progress.ChooseTeam(Progress.TeamsMost) && Same(bytes, Bytes(Real)));
-            string first = Now(0), stood = Stand(); Ok("a free place begins as a copy, with the same columns", Progress.ChooseTeam(1) && Progress.TeamAt == 1 && Now(1) == first && Stand() == stood);
-            Progress.Seat(2, null); Progress.Seat(4, h); Formation.Restore(new[] { 2, 0, 0, 0, 3 }); string second = Now(1), stood2 = Stand(); Ok("a change there leaves the first one as it was", second != first && Now(0) == first);
-            bool back = Progress.ChooseTeam(0) && Now(0) == first && Stand() == stood; Again(); Ok("back to the first: its heroes and its columns, also after the game was started again", back && Progress.TeamAt == 0 && string.Join(" ", Progress.Team.Select(j => j?.ToString() ?? "-")) == first && Now(1) == second);
-            Ok("and the second kept its change and its columns", Progress.ChooseTeam(1) && Now(1) == second && Stand() == stood2);
+            string first = Now(0); Ok("a free place begins as a copy", Progress.ChooseTeam(1) && Progress.TeamAt == 1 && Now(1) == first);
+            Progress.Seat(2, null); Progress.Seat(4, h); string second = Now(1); Ok("a change there leaves the first one as it was", second != first && Now(0) == first);
+            bool back = Progress.ChooseTeam(0) && Now(0) == first; Again(); Ok("back to the first, also after the game was started again", back && Progress.TeamAt == 0 && string.Join(" ", Progress.Team.Select(j => j?.ToString() ?? "-")) == first && Now(1) == second);
+            Ok("and the second kept its change", Progress.ChooseTeam(1) && Now(1) == second);
             const string far = ",\"team\":[\"warrior\",null,null,null,\"healer\"],\"teamat\":0,\"teams\":[{\"heroes\":[\"warrior\",\"stranger\",null,null,\"healer\"],\"columns\":[1,3,0,0,3,0],\"name\":\"mine\"},{\"heroes\":[\"stranger\",\"warrior\",null,null,null],\"columns\":[3,1,0,0,0,0]}]";
-            Start("teams of later"); Formation.Restore(new[] { 1, 0, 0, 0, 3 }); Put(Saved(more: far)); Ok("a hero this version does not know leaves her place empty", Now(0) == "Warrior - - - Healer" && Now(1) == "- Warrior - - -");
+            Start("teams of later"); Put(Saved(more: far)); Ok("a hero this version does not know leaves her place empty", Now(0) == "Warrior - - - Healer - -" && Now(1) == "- Warrior - - - - -");
             Progress.ChooseTeam(1); Progress.ChooseTeam(0); Progress.ChooseTeam(1); Again(); string text = File.ReadAllText(Real); Ok("she and what else a later version wrote stay in the file, however often the teams are changed", text.Split(new[] { "stranger" }, StringSplitOptions.None).Length >= 3 && text.Contains("\"mine\""));
-            Progress.Seat(0, h); Progress.ChooseTeam(0); text = File.ReadAllText(Real); Ok("until the player puts somebody into her place", Now(1) == "Healer Warrior - - -" && text.Split(new[] { "stranger" }, StringSplitOptions.None).Length == 2);
+            Progress.Seat(0, h); Progress.ChooseTeam(0); text = File.ReadAllText(Real); Ok("until the player puts somebody into her place", Now(1) == "Healer Warrior - - - - -" && text.Split(new[] { "stranger" }, StringSplitOptions.None).Length == 2);
+            // Seven heroes, and what was saved while there were five (1 January 2027).
+            Start("teams of five"); Put(Saved(more: ",\"team\":[\"warrior\",\"healer\",null,null,\"supporter\"],\"teamat\":0,\"teams\":[null,{\"heroes\":[\"supporter\",\"warrior\",\"healer\",null,null],\"columns\":[1,2,3,0,0,2]}]"));
+            Ok($"a save of five heroes loads, places 6 and 7 are empty ({Now(0)}; {Now(1)})", Now(0) == "Warrior Healer - - Supporter - -" && Now(1) == "Supporter Warrior Healer - - - -");
+            Progress.ChooseTeam(1); Progress.ChooseTeam(0); Ok("the columns the player chose before are gone from what is saved", !File.ReadAllText(Real).Contains("\"columns\""));
+            var seven = new Job?[] { Job.Warrior, Job.Knight, Job.Assassin, Job.Mage, Job.Healer, Job.Frost, Job.Guard }; Progress.Team = seven; string all7 = Now(0);
+            Ok($"seven heroes are kept ({all7})", Progress.Team.SequenceEqual(seven) && Progress.ChooseTeam(1) && Progress.ChooseTeam(0)); Again(); Ok("also after the game was started again", Now(0) == all7 && Progress.Team.SequenceEqual(seven));
+            // The sisters take two of the seven places (1 January 2027).
+            Start("teams, two places"); Put(Saved(more: ",\"team\":[\"warrior\",\"knight\",\"assassin\",\"mage\",\"healer\",\"supporter\",\"frost\"]")); Ok($"a saved team of seven with Evamor loads without its last hero ({Now(0)}, {Progress.Taken} places)", Now(0) == "Warrior Knight Assassin Mage Healer Supporter -" && Progress.Taken == 7);
+            Ok("nobody else comes in then", !Progress.Fits(Job.Frost) && !Progress.Join(Job.Frost) && Progress.Taken == 7); Ok("one leaves, one comes", Progress.Leave(Job.Knight) && Progress.Taken == 6 && Progress.Join(Job.Frost) && Progress.Taken == 7 && Now(0) == "Warrior Frost Assassin Mage Healer Supporter -");
+            Ok("Evamor leaves two places, and one place is not enough for her", Progress.Leave(Job.Supporter) && Progress.Taken == 5 && Progress.Join(Job.Knight) && !Progress.Join(Job.Supporter) && Progress.Leave(Job.Knight) && Progress.Join(Job.Supporter) && !Progress.Join(Job.Supporter));
+            foreach (var j in Progress.Fielded()) Progress.Leave(j); Ok($"the last one stays ({Now(0)})", Progress.Fielded().Length == 1);
             Start("teams broken"); Put(Saved(more: ",\"team\":[\"warrior\",null,null,null,null],\"teamat\":77,\"teams\":[5,{\"heroes\":\"no\"},{\"heroes\":[1,null],\"columns\":\"no\"}]")); bool stands = Progress.Team[0] == w; for (int i = 0; i < Progress.TeamsMost; i++) { _ = Now(i); Progress.ChooseTeam(i); stands &= Progress.Team.Any(j => j != null); }
             Ok("nonsense in the saved teams never leaves the player without a team", stands);
-            Start("teams locked"); Put(Saved(version: 2, more: ",\"team\":[\"warrior\",null,null,null,null]")); bytes = Bytes(Real); stood = Stand(); Ok("nothing is chosen while nothing can be saved", !Progress.ChooseTeam(1) && Progress.TeamAt == 0 && Stand() == stood && Same(bytes, Bytes(Real)));
+            Start("teams locked"); Put(Saved(version: 2, more: ",\"team\":[\"warrior\",null,null,null,null]")); bytes = Bytes(Real); Ok("nothing is chosen while nothing can be saved", !Progress.ChooseTeam(1) && Progress.TeamAt == 0 && Same(bytes, Bytes(Real)));
         }
-        finally { Formation.Restore(columns); }
     }
 
     static void Cut()
@@ -272,9 +284,9 @@ public static class ProgressCheck
     static void Alone()
     {
         if (!Amounts.Evamor) return; Start("alone"); Put(Saved(tickets: 400)); for (int i = 0; i < 400 && !Progress.Owns(Job.Supporter); i++) Progress.Recruit(); string Now() => string.Join(" ", Progress.Team.Select(j => j?.ToString() ?? "-"));
-        Ok("a draw brings Evamor", Progress.Owns(Job.Supporter)); Progress.Team = new Job?[] { Job.Warrior, Job.Supporter, Job.Supporter, null, Job.Healer }; Ok($"she stands in a team only once ({Now()})", Now() == "Warrior Supporter - - Healer");
-        Progress.Seat(4, Job.Supporter); Again(); Ok($"set on another place she changes with whoever stands there ({Now()})", Now() == "Warrior Healer - - Supporter");
-        Progress.Seat(4, Job.Supporter); Progress.Seat(2, Job.Warrior); Ok($"set on her own place she stays, and nobody else stands twice either ({Now()})", Now() == "- Healer Warrior - Supporter");
+        Ok("a draw brings Evamor", Progress.Owns(Job.Supporter)); Progress.Team = new Job?[] { Job.Warrior, Job.Supporter, Job.Supporter, null, Job.Healer }; Ok($"she stands in a team only once ({Now()})", Now() == "Warrior Supporter - - Healer - -");
+        Progress.Seat(4, Job.Supporter); Again(); Ok($"set on another place she changes with whoever stands there ({Now()})", Now() == "Warrior Healer - - Supporter - -");
+        Progress.Seat(4, Job.Supporter); Progress.Seat(2, Job.Warrior); Ok($"set on her own place she stays, and nobody else stands twice either ({Now()})", Now() == "- Healer Warrior - Supporter - -");
     }
 
     static void Draws()

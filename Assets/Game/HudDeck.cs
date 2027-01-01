@@ -4,7 +4,6 @@ using UnityEngine.UI;
 /// <summary>What fills the pages that were bare paper (owner, 29 December 2026: "our look spacious, empty. and boring"): under the head one large dark panel with a dim picture of a place, thin lines and corner marks, on which the cards of the page stand.</summary>
 public partial class Hud
 {
-    static readonly Color Pit = new(.075f, .07f, .11f);
 
     /// <summary>The part of a picture that fills a box of this shape without being drawn out. at: which part of the width is taken, 0 left, 1 right.</summary>
     static Rect Crop(Texture t, float w, float h, float at = .5f)
@@ -20,10 +19,10 @@ public partial class Hud
         foreach (Transform t in root) if (t.Find("Frame") is { } frame) { frame.gameObject.SetActive(false); Destroy(frame.gameObject); }
         var board = Box(root, Mid, 0, 0, PageW, PageH); board.localScale = Vector3.one * Fitting; board.SetSiblingIndex(1);
         const float x = 16, top = 124; float w = PageW - 2 * x, h = PageH - top - 14; var p = At(board, x, top, w, h);
-        Flat(At(p, 0, 8, w, h), new Color(.05f, .04f, .1f, .35f)).Round(26).Soft(26);
-        if (hero == null) { Flat(At(p, 0, 0, w, h), Pit).Round(26); View(At(p, 0, 0, w, h), place, new Color(.30f, .31f, .42f)).Round(26); }
-        else { var (tone, dark) = Dusks[Own(hero)]; Flat(At(p, 0, 0, w, h), tone).Foot(dark).Round(26); }
-        Flat(At(p, 10, 10, w - 20, h - 20), A(Color.white, .16f)).Round(20).Line(1.5f); Marks(p, w, h, A(Fire, .8f));
+        Flat(At(p, 0, 8, w, h), new Color(.05f, .04f, .1f, .35f)).Round(CornerL).Soft(26);
+        if (hero == null) { Flat(At(p, 0, 0, w, h), Pit).Round(CornerL); View(At(p, 0, 0, w, h), place, new Color(.30f, .31f, .42f)).Round(CornerL); }
+        else { var (tone, dark) = Dusks[Own(hero)]; Flat(At(p, 0, 0, w, h), tone).Foot(dark).Round(CornerL); }
+        Flat(At(p, 10, 10, w - 20, h - 20), A(Color.white, .16f)).Round(CornerM).Line(1.5f); Marks(p, w, h, A(Fire, .8f));
     }
 
     /// <summary>A small angle in each corner of a panel.</summary>

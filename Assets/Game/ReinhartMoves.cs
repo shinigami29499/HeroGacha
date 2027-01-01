@@ -21,14 +21,14 @@ public static class ReinhartMoves
         leadFoot = P(front, 0, -.12f), rearFoot = P(back, 0, .12f), rearHeel = heel, leadKnee = P(1, 0, .22f), rearKnee = P(.18f, 0, 1),
     };
 
-    /// <summary>Standing: low and wide behind the shield, the greatsword held out beside him with the point up and ahead, so that both are seen.</summary>
+    /// <summary>Standing: wide behind the shield, the sword arm hanging at his side and the heavy blade low ahead of him, out beside the leg; facing left, where that side is the far one, it points up and away past the shield. Held up before him it crossed the shield and hid his hand (owner, 1 January 2027: "fix weird hand and sword carrying").</summary>
     public static readonly LielleMoves.Two
         Stance = new(
-            W(H(-.03f, .82f), 3, -6, 6, -10, P(.22f, -.50f, -.46f), P(-.6f, -.5f, -.6f), P(.55f, .80f, -.24f), P(.56f, -.06f, .10f), P(.1f, -.7f, .8f)),
-            E(H(-.03f, .82f), 3, 34, 6, 30, P(.14f, -.50f, .46f), P(-.6f, -.5f, .6f), P(.55f, .80f, .20f), P(.64f, -.22f, -.08f), P(.1f, -.7f, -.8f))),
+            W(H(-.03f, .82f), 3, -6, 6, -10, P(.20f, -.50f, -.46f), P(-.7f, -.5f, -.5f), P(.60f, .35f, -.72f), P(.54f, -.10f, .12f), P(.1f, -.7f, .8f)),
+            E(H(-.03f, .82f), 3, 34, 6, 30, P(.10f, -.58f, .42f), P(-.7f, -.3f, .6f), P(.86f, -.22f, .46f), P(.60f, -.14f, -.10f), P(.1f, -.7f, -.8f))),
         Guard = new(
-            W(H(-.05f, .79f), 4, -16, 10, -26, P(-.20f, -.52f, -.42f), P(-1, -.2f, -.4f), P(.92f, .36f, -.14f), P(.60f, .14f, .04f), P(.1f, -.7f, .8f), .42f, -.42f, 18),
-            E(H(-.05f, .79f), 4, 24, 10, 32, P(-.22f, -.56f, .40f), P(-1, -.2f, .4f), P(.92f, .36f, .14f), P(.64f, -.04f, -.04f), P(.1f, -.7f, -.8f), .42f, -.42f, 18)),
+            W(H(-.05f, .79f), 4, -16, 10, -26, P(.06f, -.54f, -.46f), P(-1, -.3f, -.4f), P(.70f, .25f, -.66f), P(.60f, .14f, .04f), P(.1f, -.7f, .8f), .42f, -.42f, 18),
+            E(H(-.05f, .79f), 4, 24, 10, 32, P(-.14f, -.58f, .42f), P(-1, -.2f, .4f), P(.90f, -.14f, .42f), P(.64f, -.04f, -.04f), P(.1f, -.7f, -.8f), .42f, -.42f, 18)),
         Low = new(
             But(Stance.west, p => { p.hip = H(-.02f, .795f); p.chest = 9; p.lead += P(.01f, -.03f); p.rear += P(0, -.03f); p.rearHeel = 20; }),
             But(Stance.east, p => { p.hip = H(-.02f, .795f); p.chest = 9; p.rear += P(.01f, -.03f); p.lead += P(0, -.03f); p.rearHeel = 20; })),
@@ -101,5 +101,27 @@ public static class ReinhartMoves
         var punch = B(right, .7f, 22, .80f);
         return t < .07f ? Pose.Mix(from, punch, Mathf.SmoothStep(0, 1, t / .07f)) : t < .22f ? punch : Pose.Mix(punch, Stance.At(right), Mathf.SmoothStep(0, 1, (t - .22f) / .23f));
     }
+    /// <summary>Raises the shield on the way to Stand Fast, and sets it down before him; raises the sword on the way to Unbroken Wall, and drives it into the ground beside him.</summary>
+    static readonly LielleMoves.Two
+        Lifts = Skill(r => K(r, .7f, 0, P(-.24f, -.40f, .40f), P(-1, -.1f, .6f), P(.60f, .60f, .52f), -8), P(.46f, .46f, 0), .90f),
+        Plants = Skill(r => K(r, .2f, .8f, P(-.10f, -.44f, .52f), P(-.9f, -.2f, .7f), P(.80f, .10f, .60f), 16), P(.72f, -.30f, 0), .70f),
+        Raises = Skill(r => K(r, .5f, 0, P(.06f, .78f, .24f), P(.3f, -.1f, 1), P(-.10f, 1, .10f), -12), P(.50f, .06f, 0), .92f),
+        Drives = Skill(r => K(r, -.3f, .9f, P(.44f, .20f, .32f), P(-.2f, .3f, 1), P(.10f, -.99f, .08f), 14), P(.56f, .02f, 0), .72f);
+    static LielleMoves.Two Skill(System.Func<bool, Pose> of, Vector3 shield, float high)
+    {
+        Pose One(bool right) { var p = of(right); p.hip.y = high; (right ? ref p.lead : ref p.rear) = P(shield.x, shield.y, (right ? -.06f : .06f)); return p; }
+        return new(One(false), One(true));
+    }
+    /// <summary>His two skills (HeroOath.cs), t seconds after their start; lands: when they take effect. Up in two thirds of that time, down hard in the last, held a moment, then back to his stance.</summary>
+    public static Pose Casts(Pose from, bool right, float t, float lands, bool wall)
+    {
+        var up = (wall ? Raises : Lifts).At(right); var down = (wall ? Drives : Plants).At(right); float top = lands * .55f, fall = lands * .80f, still = lands + (wall ? .45f : .22f);
+        if (t < top) return Pose.Mix(from, up, Mathf.SmoothStep(0, 1, t / top));
+        if (t < fall) return up;
+        if (t < lands) { float u = (t - fall) / (lands - fall); return Pose.Mix(up, down, u * u); }
+        return t < still ? down : Pose.Mix(down, Stance.At(right), Mathf.SmoothStep(0, 1, (t - still) / Rises));
+    }
+    /// <summary>Seconds from the end of the hold back to the stance.</summary>
+    public const float Rises = .32f;
     public static LielleMoves.Hit For(in Fighter.Strike s) => s.pose == "shoulder" ? Bash : s.great || s.single || s.name == "hit9" ? Chop : s.name == "hit1" ? Pierce : s.name == "hit3" ? Rise : Sweep;
 }

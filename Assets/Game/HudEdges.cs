@@ -71,16 +71,16 @@ public partial class Hud
         }
         foreach (bool hole in new[] { false, true })
         {
-            Hole = hole ? new Rect(Screen.width * .045f, Screen.height * .025f, Screen.width * .955f, Screen.height * .975f) : null; Fitted(one.fight); one.homeBuilt = default; one.built = default; one.framed = default; one.settingsBuilt = null; one.Forget("legend", ref one.legend); one.helpBuilt = default; one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); one.tales.Clear();
+            Hole = hole ? new Rect(Screen.width * .045f, Screen.height * .025f, Screen.width * .955f, Screen.height * .975f) : null; Fitted(one.fight); one.homeBuilt = default; one.built = default; one.framed = default; one.teamFramed = default; one.settingsBuilt = null; one.Forget("legend", ref one.legend); one.helpBuilt = default; one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); one.tales.Clear();
             foreach (string page in new[] { "title", "home" }) { Open(page); yield return One(page, false); }
-            foreach (string page in new[] { "chapters", "chapter", "ready", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "help", "heroes" }) { if (page == "chapter") one.chosen = 0; Open(page); yield return One(page); if (page != "settings") continue; for (int g = 1; g < (WindowShape.Offered ? 4 : 3); g++) { touch("setgroup" + g); yield return One("settings-" + g); } touch("setgroup0"); }
+            foreach (string page in new[] { "chapters", "chapter", "ready", "recruit", "items", "shop", "missions", "mail", "pause", "settings", "legend", "news", "help", "heroes", "team" }) { if (page == "chapter") one.chosen = 0; Open(page); yield return One(page, page != "mail"); if (page != "settings") continue; for (int g = 1; g < (WindowShape.Offered ? 4 : 3); g++) { touch("setgroup" + g); yield return One("settings-" + g); } touch("setgroup0"); }
             foreach (var job in Heroes) { one.inStory = false; Turn(job); yield return One("hero-" + Kit.Of(job).hero); if (hole) continue; one.inStory = true; Open("hero"); yield return One("hero-" + Kit.Of(job).hero + "-story"); one.inStory = false; }
             Turn(Heroes[0]); yield return Calm(); touch("heroskill1"); yield return One("hero-note"); Open("skill"); yield return One("skill"); Open("raise"); yield return One("raise"); ShowCard("Lin", "lin"); yield return One("card");
             Open("recruit"); one.NoteOver("chances"); yield return One("recruit-chances"); one.NoteOver("past"); yield return One("recruit-past"); one.NoteOver("");
             one.sceneOf = 1; one.sceneAfter = false; Open("scene"); yield return One("scene"); one.outcome = (0, true, new List<Reward> { new(Reward.Of.Coins, 2 * Amounts.RoundCoins), new(Reward.Of.Books, 1) }); Open("result"); yield return One("result"); one.outcome = null; one.fought = false; Open("end"); yield return One("end"); Open(""); yield return Calm(); yield return One("fight", false);
             if (!hole) yield return More();
         }
-        Hole = null; Fitted(one.fight); one.homeBuilt = default; one.built = default; one.framed = default; one.settingsBuilt = null; one.helpBuilt = default; one.Forget("legend", ref one.legend); one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); Open("");
+        Hole = null; Fitted(one.fight); one.homeBuilt = default; one.built = default; one.framed = default; one.teamFramed = default; one.settingsBuilt = null; one.helpBuilt = default; one.Forget("legend", ref one.legend); one.Forget("pause", ref one.menu); one.Forget("title", ref one.title); one.Forget("end", ref one.end); Open("");
         log.WriteLine($"pages, {size}: {pages} looked at, {faults} with faults {(faults == 0 && string.Join(" ", saved) == string.Join(" ", Progress.Team) ? "ok" : "WRONG")}"); yield return Calm();
     }
 }

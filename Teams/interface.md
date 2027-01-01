@@ -2,6 +2,11 @@
 
 **Held by:** Claude Interface lead (side session of the coordinator `local_1269bfa5-8fc0-4a4b-aac2-a014d2d3417f`), branch `claude/admiring-cannon-b15af6`, since 30 December 2026.
 
+## Now (1 January 2027, Interface lead 152, branch `claude/interface-152-5e4616`, not released): READY
+
+- **Seven heroes** fit the fight row, the pause page, the saved teams, the page before a fight and the team page. What changed, what was checked and what was not: `Teams/log/interface-152.md`.
+- Pictures: `D:/AnimeArt/HeroGacha/work/interface-152-2027-01-01/`.
+
 ## Now (31 December 2026, Interface lead, branch `claude/awesome-kare-ba5155`, not released)
 
 - **Mail** is one framed window after the owner's sample; a claimed letter has "Delete" (`Progress.Delete`); UI writer's words `mail.to`, `mail.remove`. Seen in batch Unity at 1920x1080 and 2000x923. "buttons and menus" and `pages` not run.

@@ -1,5 +1,43 @@
 # Release lead
 
+## 1.53 is out (1 January 2027, build 59)
+
+- **Out:** built from `1027f9fc`, version commit `599111ce` on `origin/main`, APK 385 MB, Windows 463 MB, small updates from 1.52 (78.5 MB), 1.51 (94.5 MB) and 1.50 (135.3 MB); the download address answers 1.53 from outside. On the Drive (`Latest` and `App versions/1.53 (2027-01-01)`). Released by Environment lead 152.
+- **In:** Environment `93bdc87c` (six more battle places, thirteen in all), Lin's model `m` and the new cards of the twins and Isveig from Model `af06900c`, Interface's notes `159df706`, playground lines of Nashira, Isveig and Severine and the patch lines by a UI writer worker (`Teams/log/words-153.md`), three sentences of the story with the sisters' new weapons by a story writer worker. Model lead did not answer whether the cards are finished; they went in as they are in `af06900c`.
+- **Not in the build:** the pictures of Solenne, Anselm and Celestia (72 MB that no code uses). They lie in `Assets/UI/Waiting/<hero>`, same files and ids.
+- **Trap for whoever adds one of these heroes:** move her folder and its `.meta` back to `Assets/UI/Resources/Cards/` with `git mv`; a later merge of the Model branch does not do it by itself.
+- **Trap, pictures on the phone:** on Android Unity leaves every picture with mipmaps whose sides are no powers of two uncompressed, whatever format is asked for, and says nothing. The battle floors are mended in `SceneryImport.cs`. Commit `ee5b9aa3` claims to have done it and did the opposite; `287671be` is the real one. Look at `Build/contents.txt` after a build, not at the setting.
+- **Packing a build** ran out of its 1 GB of memory; `Patching.java` now writes the blocks through a file (same bytes as before on the data of 1.52 and 1.53).
+- **Checked:** compile, old saves (on `ed5a3de6`; after it only texts, the floors' import, the packing and the folder of the unused pictures changed), one demo fight in silent batch Unity on `1027f9fc`, update download; 25 s of fight with seven heroes in the ice valley and the Kiln (on `ee5b9aa3`), the compressed floors beside the originals (`D:/AnimeArt/HeroGacha/work/release-153/astc.png`).
+- **Not checked:** phone, Windows self-update, the new playground lines on the board, the other new places with seven heroes.
+- **Known and shipped:** the sisters' 20 % faster mana never applies (`Teams/bugs.md`, for Fight: 1.52 was balanced without it); Mor's model still carries two blades until her new body; `Design/story/WORLD.md` lines 325, 329 and 333 still have the old weapons (Story lead); Eva's line "Nobody gets past me!" now comes from the back row (Story lead); Nashira's Attack 1 and 2 buttons in the playground do not each pick one attack; it can rain in the vault and in the Kiln.
+- **Space:** E: is below the 25 GB a release needs. For this one the `Library` and the test pictures of the worktree `environment-152-491b25` were removed.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-153/turn.sh` and `ship.py`, from `.claude/worktrees/environment-152-491b25` (branch `claude/release-153-491b25`). The main folder was not pulled: its uncommitted Unity files were left alone.
+
+## 1.52 is out (1 January 2027, build 58)
+
+- **Out:** built from `38d02af7`, version commit `8aa2036e` on `origin/main`, APK 307 MB, Windows 326 MB, small updates from 1.51 (26.8 MB), 1.50 and 1.49; the download address answers 1.52 from outside. On the Drive (`Latest` and `App versions/1.52 (2027-01-01)`). Released by Fight lead 154.
+- **In:** Fight `2baaad60` (heroes place themselves, no position bonuses, the sisters as two heroes with their new weapons), Interface `1285be27`, Environment `39baaf14` (seven battle places; only five are used by a chapter, not yet the red fortress and the hidden village), Reinhart's new model `b1ef7916`, Lin's fringe `954d229d`. Evamor's two voice lines and the patch lines by a UI writer worker (`Teams/log/words-152.md`).
+- **Reinhart needed more than the recipe below says:** his grip, shield, skill poses and short hair also live in `BladeFighter.cs`, `Fighter.cs`, `HeroOath.cs`, `ReinhartMoves.cs` and `Sway.cs`, and in two simulator files. All of it is in (`3c9f392c`).
+- **Not in, still on the Model branch:** the cards of Solenne, Anselm and Celestia, and the new cards of the twins and Isveig with the places of their faces in `HudBook.cs`.
+- **Checked:** compile, old saves, one demo fight in silent batch Unity (`0a4a3c1e`, the same game), update download; 25 s of fight with seven heroes, both sisters and Reinhart, in Lin's village and on the quay (`D:/AnimeArt/HeroGacha/work/release-152/lin-village.jpg`, `vellamar-quay.jpg`).
+- **Not verified, faults go into 1.53 (Interface's rerun is under way):** the layout fixes of 1 January: home rows, banner title, filter rail, team grid, Evamor's stats and face tile, the word on the Draw button. Also its two mended checks (saved teams, mail).
+- **Not checked:** phone, Windows self-update, Lin's fringe close up, the other three battle places with seven heroes, Evamor's new voice lines on screen.
+- **Known and shipped:** teams of five are clearly weaker without the position bonuses, most in chapters 8, 15 and 29 (table in `Teams/fight.md`); `chapters.txt` line 667 still gives Mor the bow (Story); the simulator's `oath` has one WRONG, as in 1.51.
+- **Trap:** `ship.py` takes the motion recordings from the `Assets/Moves` of the folder it runs from. Without them it stops before the build; copy them from the main folder.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-152/turn.sh` (with "look" also seven heroes at two places) and `ship.py`, from `.claude/worktrees/fight-154-6d73d8` (branch `claude/release-152-6d73d8`). The main folder was not pulled: its uncommitted Unity files were left alone.
+
+## 1.51 is out (1 January 2027, build 57)
+
+- **Out:** built from `90b53de`, version commit `d744a56b` on `origin/main`, APK 272 MB, Windows 298 MB, small updates from 1.50 (48.9 MB), 1.49 and 1.48; `three.sh update` answers 1.51. On the Drive (`Latest` and `App versions/1.51 (2027-01-01)`).
+- **In:** Fight `325a95d1` (teams of seven, packs of three, no monster limit, Tansy's skills, silent test runs), Interface `cc5ce79d` (seven-hero screens), from Model `b02630a6` Tansy's and Lin's new models and the cards of Reinhart, Suyin, Amarante. Help and patch lines by a UI writer worker (`Teams/log/words-151.md`).
+- **Out of it:** Reinhart's new model (the owner's grip and outfit fix is pending): `Assets/Reinhart/` and `RapierHand.cs` stayed as before. Model lead did not answer in time, so the release lead chose the set.
+- **Checked:** compile, old saves, one demo fight in batch Unity, update download.
+- **Not checked:** phone, Windows self-update, Lin's version `j` close up, old Reinhart with the new `Cloth.cs`, the new help lines' card fit (`WordCheck`, `BookCheck`), seven heroes in a built game.
+- **Trap for the next join:** `b02630a6` is merged into `main` with Reinhart's files put back. A later merge of the Model branch will not bring back those it has not changed again (textures, `RapierHand.cs` blade 1.227). When Reinhart is READY, take them by hand: `git checkout <model commit> -- Assets/Reinhart Assets/Game/RapierHand.cs`.
+- **Open:** `screens.txt` `team.full` says a column holds 3 at most; a fourth can join by itself (Interface). The main folder was not pulled: its uncommitted `Lielle/Hero.fbx.meta`, `Packages/manifest.json`, `packages-lock.json` and `ProjectSettings.asset` overlap.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-151/turn.sh` (demo fight in `E:/Project/HeroGacha-Build`) and `ship.py`, from `.claude/worktrees/priceless-dewdney-f5f41d` (branch `claude/release-151-9788ce`). For 25 GB free on E: the `Library` of the idle worktrees `motion-lin-cloth` and `vfx-lead-1231b` was removed.
+
 ## 1.50 is out (1 January 2027)
 
 - **Out:** built from `381b41d`, version commit `78c16246`; the download address answers 1.50 from outside. APK 257 MB, Windows 284 MB. Small updates from 1.49 (10.4 MB), 1.48 and 1.47. Released by Model lead 151.

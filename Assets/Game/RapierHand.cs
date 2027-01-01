@@ -35,7 +35,7 @@ public class RapierHand
     /// <summary>To be made while the body still stands in its rest pose.</summary>
     public RapierHand(Animator body, Transform blade)
     {
-        Katana = blade.name == "Katana"; Great = blade.name == "Greatsword"; Blade = Great ? 1.12f : Katana ? .865f : .92f; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
+        Katana = blade.name == "Katana"; Great = blade.name == "Greatsword"; Blade = Great ? 1.227f : Katana ? .865f : .92f; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
         upper = B(HumanBodyBones.RightUpperArm); lower = B(HumanBodyBones.RightLowerArm); hand = B(HumanBodyBones.RightHand); handRest = back * hand.rotation; bladeRest = back * blade.rotation; gripAt = back * (blade.position - hand.position); if (Katana) { bladeRest = Quaternion.AngleAxis(90, Vector3.forward) * bladeRest; foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name == "Scabbard") { scabbard = t; sheathRest = Quaternion.Inverse(t.rotation) * root.rotation; } } size0 = hand.lossyScale.x;
         for (int k = 0; k < 15; k++) if (B(HumanBodyBones.RightThumbProximal + k) is { } t && t) { finger[k] = t; fingerRest[k] = back * t.rotation; }
         upperL = B(HumanBodyBones.LeftUpperArm); lowerL = B(HumanBodyBones.LeftLowerArm); handL = B(HumanBodyBones.LeftHand); handRestL = back * handL.rotation; for (int k = 0; k < 15; k++) if (B(HumanBodyBones.LeftThumbProximal + k) is { } t && t) { fingerL[k] = t; fingerRestL[k] = back * t.rotation; }
@@ -212,6 +212,8 @@ public class RapierHand
     {
         var stands = hand.rotation * Quaternion.Inverse(handRest); var turn = Quaternion.identity;
         for (int k = 0; k < 15; k++) { var c = Closed[k < 3 ? k : 3 + k % 3]; turn = k % 3 == 0 ? c : turn * c; if (finger[k]) finger[k].rotation = Quaternion.Slerp(finger[k].rotation, stands * turn * fingerRest[k], share); }
+        if (!Great) return;          // his other fist is closed round the handle of the shield
+        stands = handL.rotation * Quaternion.Inverse(handRestL); for (int k = 0; k < 15; k++) { var c = Closed[k < 3 ? k : 3 + k % 3]; c = new Quaternion(c.x, -c.y, -c.z, c.w); turn = k % 3 == 0 ? c : turn * c; if (fingerL[k]) fingerL[k].rotation = Quaternion.Slerp(fingerL[k].rotation, stands * turn * fingerRestL[k], share); }
     }
 
     /// <summary>How deep a blade at q that points w is in her own trunk, head or legs, metres. The guard and what is next to the fist do not count.</summary>

@@ -36,6 +36,7 @@ public partial class Sway : MonoBehaviour
     Cloth cloak;                                      // the same for the cloak of Cloth.cs; all other rules for her hair are the common ones
 
     bool silk;                                         // Lielle: long loose hair of many strands, which must move as one head of hair
+    bool cropped;                                     // short hair (Reinhart)
     bool fine;                                        // her hair has nearly twice the pieces for the same length (Lin with 390 bones)
     const float Finer = 1.75f;
 
@@ -50,7 +51,7 @@ public partial class Sway : MonoBehaviour
         var body = GetComponent<Animator>(); fighter = GetComponent<Fighter>();
         hips = body.GetBoneTransform(HumanBodyBones.Hips); head = body.GetBoneTransform(HumanBodyBones.Head);
         chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
-        foreach (var t in GetComponentsInChildren<Transform>()) { if (t.name == "Hair_tail_12") fine = true; if (t.name == "Rapier") silk = true; }
+        foreach (var t in GetComponentsInChildren<Transform>()) { if (t.name == "Hair_tail_12") fine = true; if (t.name == "Rapier") silk = true; if (t.name == "Greatsword") cropped = true; }
         Collect(hips);
         Gather();
         var cloth = GetComponent<Cloth>(); foreach (var t in GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Cloth_Cape_")) { robe = cloth; break; } else if (t.name.StartsWith("Cloth_Cloak_")) { cloak = cloth; break; }
@@ -122,6 +123,8 @@ public partial class Sway : MonoBehaviour
             for (int i = 0; i < n; i++) s.hold[i] = bun ? 20 : Mathf.Lerp(17, 6, (i + .5f) / n);
             s.bend = bun ? .17f : first.name.Contains("front") ? .10f : first.name.Contains("long") || first.name.Contains("under") ? .15f : .3f; s.drag = 6.5f;
         }
+        // Reinhart's short hair stands by itself: on the springs of a loose lock single tufts stood up like horns in his blows.
+        if (cropped) { s.bend = .05f; for (int i = 0; i < n; i++) s.hold[i] = 26; }
         // Lin's braid: one long thick rope. Loose hair ends in several strands of seven pieces at most.
         s.rope = (first.name == "Hair_tail_0" || first.name.StartsWith("Hair_braid")) && n >= 8;          // Lin's one braid, or the healer's two
         // Down her back it whipped about by itself, even over her head (owner, 30 December 2026): it is damped and held enough to hang while she stands. So damped it stood stiff while she moved (owner, 31 December 2026: "braid not moving with move"),

@@ -25,12 +25,13 @@ The owner's rule and what the coordinator filled in: `Teams/confirmed/stacks.md`
 | Lin, Last Ember (by missing health) | up to +40 % damage, -40 % damage taken | up to 40 attack up, 40 defense up, in steps of 5 | while her health is low |
 | Celestia, Gentle Flame | -15 % damage dealt | 15 attack down | 3 s |
 | Celestia, Sanctuary | -50 % damage taken | 50 defense up | 5 s |
+| Tansy, Herb Screen (all heroes) | | 3 defense up | `Celeste.ScreenTime` |
 | Lielle, defense break | half of the class defense | 30 defense down | 4 s |
 | Interrupted heavy attack | +50 % damage taken | 50 defense down | 6 s |
 | Supporter, Dragon Blessing (draft) | +30 % damage | 30 attack up; its speed is no stack | 8 s |
 | Lantern Eater, for every light | +15 % damage | 15 attack up, up to 6 lights | the whole fight |
 
-Not stacks: the growth of a hero by level, the harder enemies of later rounds, the pressure of a long round. They are no skill and have no sign. The crushing blow takes a part of the full health; Sanctuary halves it as before, other stacks do not change it.
+Not stacks: the growth of a hero by level, the harder enemies of later rounds, the pressure of a long round. They are no skill and have no sign. The crushing blow takes a part of the full health; Sanctuary halves it as before, Herb Screen lowers it by its 3 stacks (30 %), other stacks do not change it.
 
 ## What the signs read
 

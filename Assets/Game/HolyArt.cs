@@ -230,6 +230,21 @@ public static partial class HolyArt
     /// <summary>One ring of light runs over the floor and stops at reach, metres: her push. a: 0..1.</summary>
     static void Ring(Vector3 at, float reach, float own, float a, float strong) { if (a > 0 && a < 1) Ground(Kind.Wave, at, reach / .94f, own, own, 0, Out(a), strong * S(0, .06f, a), reach / .94f); }
 
+    // ---------------------------------------------------------------- Herb Screen
+
+    /// <summary>Seconds the leaves of Herb Screen are seen when it begins; after that the sign of the defense stacks tells it.</summary>
+    public const float ScreenTime = 1.05f;
+    /// <summary>Herb Screen on one hero: six narrow leaves rise round the body, turn once a little way about it and let go. No ring on the floor, because it pushes nobody and has no reach. It is on all heroes at once, so it stays low and short and the bodies stay free.</summary>
+    public static void Screen(Vector3 at, float own, float t)
+    {
+        const int n = 6; float gone = S(.55f, ScreenTime, t);
+        for (int half = 0; half < 2; half++) for (int i = 0; i < n; i++)
+        {
+            float a = own + i * 6.283f / n + 1.3f * Out(t / ScreenTime), wait = .02f * i; var d = Side(a); if (d.z < 0 != (half == 1) || t <= wait) continue;          // first what stands behind the body
+            Petal(at + d * .46f + Vector3.up * (.04f + .34f * Out(t / ScreenTime)), Vector3.up, d, .46f * Over((t - wait) / .24f), .15f, .12f + .5f * gone, .30f, .34f, own + i * 1.7f, gone, S(0, .10f, t - wait), .12f, .06f);
+        }
+    }
+
     // ---------------------------------------------------------------- the barrier
 
     static bool gilt;          // what is laid just now belongs to the barrier of another hero: drawn as before (Holy.shader, Old)
@@ -353,11 +368,11 @@ public static partial class HolyArt
 
     // ---------------------------------------------------------------- the light that stays
 
-    /// <summary>The white effect of the buff: a soft outline behind the body, a thin circle at the feet, one ribbon goes slowly around. t: seconds it lasts already; left: seconds left.</summary>
-    public static void Blessed(Vector3 at, float high, float own, float t, float left)
+    /// <summary>The white effect of the buff: a soft outline behind the body, a thin circle at the feet, one ribbon goes slowly around. ring: the circle at the feet belongs to the ultimate alone; Third Remedy has none, so that no two skills share a mark on the ground (owner, 31 December 2026). t: seconds it lasts already; left: seconds left.</summary>
+    public static void Blessed(Vector3 at, float high, float own, float t, float left, bool ring = true)
     {
         float on = S(0, .5f, t) * S(0, .6f, left), breath = .92f + .08f * Mathf.Sin(t * 2.2f); if (on <= 0) return;
-        Ground(Kind.Circle, at, .74f, own + t * .3f, own, 0, 1, .75f * on, 1); var foot = at + new Vector3(0, .10f, .22f); Vector3 x = Right * .74f, y = Up * (high * .74f);
+        if (ring) Ground(Kind.Circle, at, .74f, own + t * .3f, own, 0, 1, .75f * on, 1); var foot = at + new Vector3(0, .10f, .22f); Vector3 x = Right * .74f, y = Up * (high * .74f);
         if (Fits(4)) { int q = points; for (int k = 0; k < 4; k++) Put(foot + x * (k % 2 * 2 - 1) + y * (k / 2 * 1.36f), k / 2, k % 2 * 2 - 1, Kind.Aura, own, 0, 0, on * breath, 0); Four(q, q + 1, q + 2, q + 3); }
         for (int k = 0; k < 18; k++) { float s = k / 17f, a = own + t * 1.9f - s * 2.9f; line[k] = at + Side(a) * .50f + Vector3.up * (high * (.42f + .10f * Mathf.Sin(t * .9f + own)) + .16f * Mathf.Sin(a * 2)); wide[k] = .050f * Taper(s); } Ribbon(18, Kind.Ribbon, own + 4, 0, .5f, .85f * on, .3f);
     }

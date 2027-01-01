@@ -1,3 +1,29 @@
+# 59 1.53 2027-01-01
+- New battle places in the story: the far glade (chapters 74 to 80) and the pale shore (81 to 84).
+- Also new: the ice valley of the sleepers (chapters 44 to 47) and the Gale Pass (41 and 48 to 50).
+- The white vault under the throne (36 to 39) and the Kiln (64, 65, 68 and 69) are new places too.
+- Lin's model is closer to her card now, in her ornaments, boots, harness and hair.
+- Evamor's two sisters and Isveig have new cards.
+- The playground now tells you what each move of Nashira, Isveig and Severine does.
+
+# 58 1.52 2027-01-01
+- Evamor's sisters now count as two heroes, both stronger, each with her own health and card in the fight.
+- The sisters have changed weapons: Mor now fights up close, and Eva shoots the bow.
+- Tap a hero to put her in the team or take her out. She takes her best place herself, and places give no stats.
+- New battle places in the story: Lin's home, the mountain yard, the silver city, the lamp road and Vellamar's quay.
+- The hero list now shows tall cards, with a class filter at the left.
+- Reinhart has a new model, and Lin's fringe now looks right.
+
+# 57 1.51 2027-01-01
+## Fight
+- A team can now have up to 7 heroes.
+- Small monsters now come in packs of three, each smaller and weaker than before.
+- There is no longer a limit on monsters, and a whole round comes in without waiting.
+## Heroes
+- Tansy, Third Remedy: now heals the weakest ally over 4 s, and gives no barrier.
+- Tansy, Herb Screen: now a cleanse and +3 defense stacks for all heroes for 5 s, with no push back or stun.
+- Tansy, Herb Screen: a crushing blow under it now does 30% less damage, no longer half.
+
 # 56 1.50 2027-01-01
 - Lielle has a new card and a new white and silver outfit.
 - Her rapier now has a pierced cup guard.

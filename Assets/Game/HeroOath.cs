@@ -17,15 +17,17 @@ public partial class Hero
     /// <summary>Reinhart.</summary>
     bool Sworn => job == Job.Guard;
     float oathAt = -99;
-    Transform round_; Vector3 face_; bool ghosted_;          // the shield's bone, and in it the way the wood faces: up in the resting body
+    Transform round_; Vector3 face_, fist_; bool ghosted_;          // the shield's bone, and in it the way the steel faces: up in the resting body; the middle of the fist, in the hand
+    const float ShieldGap_ = .084f;          // metres from the fist to the shield before it, as in the model (make_reinhart.py)
     /// <summary>No wrist turns the disc to the front by itself, it lay flat on one side: it is turned to face ahead and a little to the viewer, fully while the guard is up, so that the shield is seen to be held.</summary>
     protected override void TurnsHeld()
     {
         if (!Sworn || !Alive) return;
         bool bashes = move != null && strike.pose == "shoulder"; if (bashes && !ghosted_) Fx.Ghost(this, new(.62f, .80f, 1), strike.windup + strike.hold); ghosted_ = bashes;
-        if (!round_) { var hand = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.LeftHand); round_ = hand ? hand.Find("Shield") : null; if (!round_) return; face_ = Quaternion.Inverse(poser.Rest(HumanBodyBones.LeftHand) * round_.localRotation) * Vector3.up; }
+        if (!round_) { var hand = GetComponent<Animator>().GetBoneTransform(HumanBodyBones.LeftHand); round_ = hand ? hand.Find("Shield") : null; if (!round_) return; face_ = Quaternion.Inverse(poser.Rest(HumanBodyBones.LeftHand) * round_.localRotation) * Vector3.up; fist_ = round_.localPosition - round_.localRotation * face_ * ShieldGap_; }
         var to = (transform.forward + Vector3.back * .9f + Vector3.up * .15f).normalized; var turned = Quaternion.FromToRotation(round_.rotation * face_, to) * round_.rotation;
         round_.rotation = Quaternion.Slerp(round_.rotation, turned, Mathf.Max(Guarded, .8f));
+        var held = round_.parent; round_.position = held.TransformPoint(fist_) + round_.rotation * face_ * (ShieldGap_ * held.lossyScale.x);          // it turns about the fist: turned about its own middle the fist came through its face
     }
     /// <summary>His guard (Motion): the round shield in front, whichever way he faces; over a walk or a run only arms and chest are taken from it.</summary>
     protected override Pose ShieldUp => !Sworn ? base.ShieldUp : ReinhartMoves.Guard.At(poser.East);

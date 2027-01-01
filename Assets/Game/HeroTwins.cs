@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>What the body of Evamor is now. None: every other hero. Sister: both stand. Wolf: Mor alone. Spear, Bow: Eva alone, the angel in one of her two roles.</summary>
 public enum Form { None, Sister, Wolf, Spear, Bow }
 
-/// <summary>Evamor, one hero with two bodies (Design/EVAMOR.md has the owner's words and how they are built). While both stand: Eva with two swords fights like an assassin, Mor with the bow like a ranger. They share damage and healing, and each has mana and an ultimate of her own. When one falls, the other takes her true form with full health (HeroForms.cs); when the fallen one is raised, both are sisters again. The hero is down only when both are.
+/// <summary>Evamor, one hero with two bodies (Design/EVAMOR.md has the owner's words and how they are built). While both stand: Mor, the white one, fights by hand like an assassin, Eva, the black one, shoots the bow like a ranger (owner's new art, 1 January 2027; before that it was the other way round). The first two skills belong to the weapon, the ultimates and the true forms to the sister. They share damage and healing, and each has mana and an ultimate of her own. When one falls, the other takes her true form with full health (HeroForms.cs); when the fallen one is raised, both are sisters again. The hero is down only when both are.
 /// All numbers of the two sisters stand here, those of the true forms in HeroForms.cs. What is no blow is told to pictures and sounds by Acts.</summary>
 public partial class Hero
 {
@@ -22,6 +22,11 @@ public partial class Hero
     /// <summary>The one of the two who still stands: whom the card of the hero shows. Everybody else is herself.</summary>
     public Hero Standing_ => half != Half.None && !Alive && Twin && Twin.Alive ? Twin : this;
 
+    /// <summary>Which of the two fights by hand, and which one shoots. Everything that belongs to a weapon asks this and never the name.</summary>
+    public bool Cutter => half == Half.Mor; public bool Bows => half == Half.Eva;
+    /// <summary>She is black and made of smoke now: Eva as a sister, Mor as the wolf. White and light: Mor as a sister, Eva as the angel.</summary>
+    public bool Darkly => half == Half.Eva ? !Angelic : Form == Form.Wolf;
+
     // ---- the numbers. Seconds, metres, parts of 1; stacks are percent.
     public const float BondPart = .20f, BondLeech = .08f, BondShare = .30f;          // Shared Breath: the part of the damage the other one takes as well; life steal of both; the part of healing the other one gets as well
     public const int MarkEvery = 4, MarkStacks = 2; public const float MarkTime = 5;          // Follow My Arrow: so many shots, then one that marks; less defense
@@ -30,7 +35,7 @@ public partial class Hero
     
     public const float ParryChance = .20f, ParryStun = Defence.Held, ParryTime = 4; public const int ParryStacks = 2;          // Turned Blade
     public const float VeilHold = 3, VeilWide = Sizes.Large, VeilTime = 5, VeilSlow = .40f; public const int VeilVolleys = 3;          // Black Veil: the enemy is held; the smoke
-    const float HopSpeed = 16, Beside = .95f, Pressed_ = 2.2f, ArrowFlies = .40f, VolleyDraw = .20f, VolleyFlies = .35f, CallDraw = .35f, VolleyEach = .55f, Rises = .55f, Slams_ = .25f;          // metres a second of her own dashes; so far from an enemy they end; so near somebody is on Mor; seconds of the flights, between two volleys, of the way up and of the way down
+    const float HopSpeed = 16, Beside = .95f, Pressed_ = 2.2f, ArrowFlies = .40f, VolleyDraw = .20f, VolleyFlies = .35f, CallDraw = .35f, VolleyEach = .55f, Rises = .55f, Slams_ = .25f;          // metres a second of her own dashes; so far from an enemy they end; so near somebody is on the one who shoots; seconds of the flights, between two volleys, of the way up and of the way down
     static readonly Strike
         Behind_ = new() { name = "hit2", pose = "behind", windup = .18f, hold = .16f, recover = .24f, damage = 12, freeze = .16f, push = 3, heavy = true, single = true, sure = true, weight = 2, far = 2.2f },
         Volley_ = new() { name = "black veil", great = true, damage = 16, freeze = .06f, push = 1, weight = 1 },
@@ -85,7 +90,7 @@ public partial class Hero
             float share = Mathf.Max(Share, Twin.Share); Together_(share); Twin.Together_(share); Joins++; Voice.Call(this, Voice.Kind.Back);
         }
         resumed = -1; float dt = Time.deltaTime; if (wasDash && !Dashing) Stepped_(); if (Dashing && !wasDash && Form == Form.Sister && Goal) Acts("dash", Flat(Goal.transform.position - transform.position).magnitude / Pace.Dash, Goal.transform.position, Goal); wasDash = Dashing;
-        gone = Mathf.MoveTowards(gone, Unseen ? .8f : 0, dt * 8); if (Form != Form.Sister) Alone_(dt); else if (half == Half.Mor) { slip -= dt; if (slip <= 0 && !Plain && !Waits && !casting && !Stunned && !Hopping && Arena.Fighting && Cornered_()) Slip_(); }
+        gone = Mathf.MoveTowards(gone, Unseen ? .8f : 0, dt * 8); if (Form != Form.Sister) Alone_(dt); else if (Bows) { slip -= dt; if (slip <= 0 && !Plain && !Waits && !casting && !Stunned && !Hopping && Arena.Fighting && Cornered_()) Slip_(); }
     }
     bool wasDash;
     void Together_(float share) { scene++; casting = false; Wait = 0; Wear_(Form.Sister, half == Half.Eva ? Kit.EvaPair : Kit.MorPair, share); }
@@ -125,25 +130,25 @@ public partial class Hero
         hop = -1; Safe = casting; bool hid = hopHid; var then = hopped; hopped = null; if (hid) Stepped_(); then?.Invoke(); return true;
     }
 
-    /// <summary>Nobody sees her: in every dash of Eva, on Mor's way out, in the smoke of the wolf, and while the angel changes to the bow.</summary>
-    public override bool Unseen => half != Half.None && Alive && (Form == Form.Sister && half == Half.Eva && Dashing || Hopping && hopHid || misty);
+    /// <summary>Nobody sees her: in every dash of the one who fights by hand, on the way out of the one who shoots, in the smoke of the wolf, and while the angel changes to the bow.</summary>
+    public override bool Unseen => half != Half.None && Alive && (Form == Form.Sister && Cutter && Dashing || Hopping && hopHid || misty);
     /// <summary>Nobody can choose her as a target: unseen, or the angel with the bow while another hero of the team stands.</summary>
     public override bool Untargeted => Unseen || Form == Form.Bow && Team.Exists(h => h && h != this && h.Alive);
 
-    // ---------------------------------------------------------------- Eva
+    // ---------------------------------------------------------------- Mor, by hand
 
     float hurry, hurryEnd = -9; float Hurry => Time.time < hurryEnd ? 1 + hurry : 1;          // faster blows for some seconds, after Slip Away
-    /// <summary>A dash of Eva is over; the checks count them.</summary>
-    void Stepped_() { if (Form != Form.Sister || half != Half.Eva || !Alive) return; Vanishes++; }
+    /// <summary>A dash of hers is over; the checks count them.</summary>
+    void Stepped_() { if (Form != Form.Sister || !Cutter || !Alive) return; Vanishes++; }
 
-    bool Turns_ => Form == Form.Sister && half == Half.Eva;
+    bool Turns_ => Form == Form.Sister && Cutter;
     /// <summary>Turned Blade: the blow is turned aside, she comes out behind whoever struck.</summary>
     void Turn_(Fighter by)
     {
         Turns++; Texts.Say(this, Texts.Parry, Texts.Event); Acts("parry", 0, by.transform.position, by); Frame.Spirit?.Meet(by.Drawn + Vector3.up * .8f); by.Grant(Source.TurnedBlade, this, Trait.Defense, -ParryStacks, ParryTime); by.Stagger(Vector3.zero, ParryStun);
         var to = At_(by, true); var off = to - Flat(by.transform.position); Hop_(() => by ? Court_(Flat(by.transform.position) + off) : to, .22f, true, () => { if (!by || !by.Alive) return; chosen = by; look_ = 1; answering = aimed = true; Safe = true; Attack(Behind_, by); });
     }
-    /// <summary>Mor has marked this enemy: Eva shakes off everything that holds her and dashes there.</summary>
+    /// <summary>Eva has marked this enemy: Mor shakes off everything that holds her and dashes there.</summary>
     void Follow_(Ranked foe)
     {
         if (!Alive || casting || Hopping || answering || !foe || !foe.Alive) return; Cleanse(); Recover(); evade = ward = -1; answering = false; Unrush(); if (Waits) drill = 0; float far = Flat(foe.transform.position - transform.position).magnitude; if (far < Pressed_) { chosen = foe; look_ = 1; return; }
@@ -161,12 +166,13 @@ public partial class Hero
     /// <summary>In the black smoke of Black Veil: slower, and neither evade nor block.</summary>
     public static bool Veiled(Fighter f) { for (int i = smokes.Count - 1; i >= 0; i--) if (Time.time >= smokes[i].until) smokes.RemoveAt(i); else if (Flat(f.transform.position - smokes[i].at).magnitude < VeilWide) return true; return false; }
 
+    /// <summary>Black Veil, Eva's: Mor dashes in and holds the enemy, and Eva shoots the volleys there.</summary>
     IEnumerator Veils_()
     {
-        int me = Scene_(); Ranked foe = Prize ? Prize : told && Foe.Crusher ? Foe.Crusher : Thickest_(transform.position, 99, VeilWide, out _); if (!foe) { Power = 1; Over_(me); yield break; }
-        Veils++; var mor = Twin; int hers = mor.Scene_(); float run = HopTime(Flat(foe.transform.position - transform.position).magnitude); Acts("doom", run, foe.transform.position, foe); bool there = false; Hop_(() => foe ? At_(foe, false) : Flat(transform.position), run, true, () => there = true); while (On_(me) && !there) yield return null;
-        if (!On_(me) || !foe || !foe.Alive) { if (foe == null || !foe.Alive) foe = Alive ? Thickest_(transform.position, 6, VeilWide, out _) : null; if (!foe || !Alive) { Over_(me); mor.Over_(hers); yield break; } }
-        foe.Stand(VeilHold); chosen = foe; look_ = 1; Over_(me); Sign(EvamorMoves.Dooms, .7f, true); mor.StartCoroutine(mor.Volleys_(hers, Flat(foe.transform.position)));
+        int me = Scene_(); var mor = Twin; var from = mor.transform.position; Ranked foe = Prize ? Prize : told && Foe.Crusher ? Foe.Crusher : Thickest_(from, 99, VeilWide, out _); if (!foe) { Power = 1; Over_(me); yield break; }
+        Veils++; int hers = mor.Scene_(); float run = HopTime(Flat(foe.transform.position - from).magnitude); mor.Acts("doom", run, foe.transform.position, foe); bool there = false; mor.Hop_(() => foe ? mor.At_(foe, false) : Flat(mor.transform.position), run, true, () => there = true); while (On_(me) && mor.On_(hers) && !there) yield return null;
+        if (!there || !foe || !foe.Alive) { if (!foe || !foe.Alive) foe = mor.Alive ? Thickest_(mor.transform.position, 6, VeilWide, out _) : null; if (!foe || !On_(me) || !mor.On_(hers)) { mor.Over_(hers); Over_(me); yield break; } }
+        foe.Stand(VeilHold); mor.chosen = foe; mor.look_ = 1; mor.Over_(hers); mor.Sign(EvamorMoves.Dooms, .7f, true); StartCoroutine(Volleys_(me, Flat(foe.transform.position)));
     }
     IEnumerator Volleys_(int me, Vector3 at)
     {
@@ -189,11 +195,13 @@ public partial class Hero
         return n;
     }
 
-    // ---------------------------------------------------------------- Mor
+    // ---------------------------------------------------------------- Eva, with the bow
 
     int arrows; float slip;          // arrows: shots since the last one that marked; slip: seconds until she can dash away again
     /// <summary>Seconds until Slip Away is ready.</summary>
-    public float SlipWait => half == Half.Mor && Form == Form.Sister ? Mathf.Max(0, slip) : 0;
+    public float SlipWait => Bows && Form == Form.Sister ? Mathf.Max(0, slip) : 0;
+    /// <summary>How many seconds that takes; 0: she has no such dash.</summary>
+    public float SlipRests => Bows && Form == Form.Sister ? SlipRest : 0;
     /// <summary>Somebody who fights by hand is on her.</summary>
     bool Cornered_() { if (Close) return true; foreach (var f in All) if (f is Foe { Alive: true, Far: false, Stunned: false } r && r.Against == this && Flat(r.transform.position - transform.position).magnitude < Pressed_) return true; return false; }
     void Slip_()
@@ -201,17 +209,23 @@ public partial class Hero
         slip = SlipRest; Slips++; var to = Celeste.Refuge(this, 1.5f, SlipFar); float t = HopTime(Flat(to - transform.position).magnitude) + .06f; Acts("away", t, to); Breakaway(); Hop_(() => to, t, true, () => { hurry = SlipHaste; hurryEnd = Time.time + SlipTime; next = Mathf.Min(next, .1f); });
     }
     /// <summary>For the playground: the way out now.</summary>
-    public void AskSlip() { if (Form == Form.Sister && half == Half.Mor && Alive && !casting) Slip_(); }
+    public void AskSlip() { if (Form == Form.Sister && Bows && Alive && !casting) Slip_(); }
 
     /// <summary>True: this shot of hers marks.</summary>
-    bool Marking_() { if (Form != Form.Sister || half != Half.Mor || ++arrows <= MarkEvery) return false; arrows = 0; return true; }
+    bool Marking_() { if (Form != Form.Sister || !Bows || ++arrows <= MarkEvery) return false; arrows = 0; return true; }
     void Mark_(Fighter foe) { Marks_++; foe.Grant(Source.FollowMyArrow, this, Trait.Defense, -MarkStacks, MarkTime); if (Joined && foe is Ranked r) Twin.Follow_(r); }
 
+    /// <summary>Call Her Down, Mor's: she points at a place, Eva's dark arrow marks it, and Eva comes down there as the angel.</summary>
     IEnumerator CallsDown_()
     {
         int me = Scene_(); Falls_++; var eva = Twin; int hers = eva.Scene_(); Vector3 at = sending ? goal : told && Foe.Crusher is { } c && Flat(c.transform.position - transform.position).magnitude < CallFar + CallWide - .5f ? transform.position + Vector3.ClampMagnitude(Flat(c.transform.position - transform.position), CallFar) : Thickest_(transform.position, CallFar, CallWide, out _) is { } t ? t.transform.position : transform.position + Aim * 3; at = Flat(at);
-        Signs__("dark", CallDraw, .12f, .25f, at); Acts("dark", CallDraw + ArrowFlies, at); Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.Smoke, at, CallWide, CallDraw + ArrowFlies + Slams_)); yield return new WaitForSeconds(CallDraw);
-        eva.Borrowed = true; eva.StartCoroutine(eva.Descends_(hers, at, CallBlow, CallWide, 5, ArrowFlies)); yield return new WaitForSeconds(.3f); Over_(me);
+        if (Flat(at - transform.position).magnitude > .1f) Face(at - transform.position); Sign(EvamorMoves.Pierces, SignTime, true); eva.StartCoroutine(eva.Marks__(hers, at)); yield return new WaitForSeconds(CallDraw + .3f); Over_(me);
+    }
+    /// <summary>The dark arrow of the call, and she flies after it.</summary>
+    IEnumerator Marks__(int me, Vector3 at)
+    {
+        Signs__("dark", CallDraw, .12f, .25f, at); Acts("dark", CallDraw + ArrowFlies, at); Own_(Areas.Show(Areas.Kind.Attack, Areas.Sign.Smoke, at, CallWide, CallDraw + ArrowFlies + Slams_)); yield return new WaitForSeconds(CallDraw); if (!On_(me)) yield break;
+        Recover(); Borrowed = true; StartCoroutine(Descends_(me, at, CallBlow, CallWide, 5, ArrowFlies));
     }
     /// <summary>The angel rises, and comes down on that place.</summary>
     IEnumerator Descends_(int me, Vector3 at, Strike blow, float wide, float throws, float rises)

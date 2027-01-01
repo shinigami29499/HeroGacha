@@ -5,6 +5,97 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 - **Held by:** Claude Fight lead `orca_session_id:51637b1f-06b3-41c3-aa44-a6aee8f35d01`, worktree `fight-attack-tune`, branch `claude/fight-attack-tune`, since 30 December 2026. Coordinator: `orca_session_id:eacae95c-6600-42bb-b00d-581118090b53`.
 - **Area:** rules, skills and numbers of the heroes, bodies in the fight, camera, playground, the systems behind the screens, their checks. Effects belong to VFX, blessings and the speed of play to the Gameplay lead (their balance to us), the story to the Story lead, screens to Interface lead 2.
 
+## Now (1 January 2027): heroes place themselves, no position gives anything, the sisters are two heroes and have changed weapons (`claude/fight-154-6d73d8`)
+
+- **Owner:** "remove drag drop. remove stat boos per position. hello picked now auto take best position / twin count as 2 hero. their stats is boosted and display separtedly" (`Teams/confirmed/team-and-monsters.md`).
+- **Positions:** the rule and the calls for the pages are in `Design/COLUMNS.md`. Position bonuses are gone from the fight, the simulator, the saves and the glossary.
+- **The sisters:** two places, each with her own health, mana, signs and card. What I chose where the old rules rested on one bar is in `Teams/confirmed/twins.md`, "Newest: two places".
+- **Weapons:** they follow the owner's new art. Mor, white, fights by hand (scythe), Eva, black, shoots the bow. The first two skills went with the weapon; the ultimates and the true forms stayed with the sister. Details: `Teams/confirmed/twins.md`, `Design/EVAMOR.md`.
+- **Their numbers:** Mor has 165 health and Eva 75, together as much as two heroes of their classes, and both have the full attack of their class (before: 85 by hand, 35 with the bow, attacks at 80 %). The wolf has 150 health (before 120), the angel 180 (before 150), both attack in full. Skills and ultimates are unchanged. With this split Eva falls first about as often as Mor (28 to 37), so both true forms are met.
+- **Win rates** (simulator, AUTO, chapter strengths not changed; one value is give or take 15 to 20):
+
+| Won, in % | 4 | 8 | 10 | 12 | 15 | 20 | 29 | 36 | 51 | 67 | 81 | 96 | endless, round |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| five heroes, before | 96 | 71 | 92 | 54 | 42 | 96 | 83 | 54 | 71 | 54 | 58 | 83 | 11.5 |
+| five heroes, now | 88 | 4 | 67 | 33 | 8 | 92 | 33 | 38 | 29 | 38 | 29 | 75 | 11.4 |
+| seven heroes, before | 100 | 96 | 100 | 92 | 71 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 16.2 |
+| seven heroes, now | 100 | 58 | 100 | 88 | 50 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 14.9 |
+| five with the sisters, before | 88 | 75 | 83 | 88 | 54 | 92 | 75 | 71 | 83 | 69 | | | 13.1 |
+| five with the sisters, now | | 71 | | | 54 | | 58 | 71 | | | | | 12.9 |
+| six with the sisters (seven places), before | | 79 | | 79 | 83 | | 100 | 100 | | | | | 14.2 |
+| six with the sisters, now | | 88 | | 88 | 88 | | 100 | 96 | | | | | 14.2 |
+| four with the sisters (five places), before | | | | 83 | 71 | | 12 | | | | | | 10.3 |
+| four with the sisters, now | | | | 29 | 25 | | 0 | | | | | | 10.4 |
+
+  Five is Lin, Severine, Lielle, Nashira, Tansy; seven adds Reinhart and Isveig; 24 fights a value, 32 for endless. **What it says:** without the position bonuses everybody is weaker, and a team of five feels it most, above all in chapters 8, 15, 29 and 51. A full team of seven still wins nearly everywhere except in chapters 8 and 15. The stronger sisters make up for the lost bonuses in a full team: she wins there as often as before. Chapters 8, 15 and 29 are the ones to look at if they shall be tuned again.
+
+- **Seen in Unity** (silent, 1 January 2027, pictures in `D:/AnimeArt/HeroGacha/work/fight-154/`, parts "bottom row", "teams", "columns", "playground", "pages" together with the interface branch): both sisters with their own card, body and weapon, wolf and angel and their skills, team page with 5 / 7 and x2 for Evamor, saved teams, places at the start of a round; no shader or script error. The parts "playground" go through Lin and Tansy only; Evamor's playground ran in the simulator (`yard`). Not tried on a phone.
+- **For Interface** (from "pages"): on Evamor's hero page "Movement speed" runs under its number "5.6 m/sec"; on the team page a pick tile reaches 57 past its edge, once; "home" is 6 too high; "mail" has no Back by this check.
+- **Words:** the skill texts, the help and the playground are in (`04ac6837`, from a UI writer). **Still open: the two voice lines of Evamor and the patch lines below.**
+- **Drafts for the UI writer** (as sent; see "Words" for what is in):
+  - Patch lines: "Heroes now take the best place in the team by themselves." / "Places in the team no longer give stats." / "Evamor's two sisters now count as two heroes: each has more health, hits harder and has her own card in the fight."
+  - Patch line: "Evamor's sisters have changed weapons: Mor now fights up close, and Eva shoots the bow."
+  - `Kit.cs`, Follow My Arrow, last line: "[on:Eva:] break free of every state and dash to it." must name Mor.
+  - `Kit.cs`, Black Veil: "Mor dashes to the enemy with the most others around it and holds it for [n:@veilhold s].\nEva is [safe:invulnerable] while she shoots [n:@veilvolleys] volleys there." The rest stays.
+  - `Kit.cs`, Call Her Down: "Choose a place up to [range:@callfar m] away. Eva marks it with a dark arrow, takes the angel's shape, flies up and comes down there." The rest stays.
+  - `playground.txt`: Black Veil "Mor holds an enemy in place while Eva rains black arrows around it."; Follow My Arrow "Mark an enemy with an arrow, and Mor dashes straight to it."
+  - `voices.txt`, Evamor: the line "veil = I've got this one! Hurry! | I never hurry." is spoken the wrong way round now, because Mor holds the enemy and Eva shoots. It could be "Hold that one for me, Mor! | It is not going anywhere." "What are you aiming at?" could be "What are you pointing at?".
+  - Help, card Twinsoul: "Eva goes for those who fight from afar. Mor shoots assassins first." could be "Mor goes for those who fight from afar. Eva shoots assassins first."
+  - Help, card Round, two lines that are wrong now: "They go back to their columns." could be "They go back to their places."; "Tap Heroes in the pause menu to change their columns." could be "Tap Heroes in the pause menu to change the team."
+  - Help, card Twinsoul: "Two sisters fight as one hero, in one place of the team." could be "Two sisters who are picked together and take two places in the team."; "Eva stands in column 1 or 2, and Mor in column 2 or 3." could be "Mor stands behind the front, and Eva at the back."
+  - Help, three tips about places nobody can choose any more: Warrior "Starts in column 1 or 2." and "Put a warrior in column 1 to meet the enemies first."; Healer "Starts in column 2 or 3." and "Put your healer in column 3, behind the others."; the card with "Put a warrior in column 2 to guard your healer." They could be "Stands in front." with the tip "Take a warrior or a knight along, so that the enemies meet them first.", and "Stands at the back." without a tip.
+  - `screens.txt`: nothing uses `team.hint`, `call`, `choose`, `full`, `wrong`, `gives`, `now`, `later` and `moved` any more (Interface lead 153).
+  - The card "Columns", the four words about columns in the glossary and the line "In column 3 it fills ... faster." under Mana are taken out, because nothing of them is true any more.
+- **For the Story lead:** `chapters.txt` line 667 has "Mor sat a little apart with her bow across her knees". With the new art the bow is Eva's and Mor has a scythe. The story is on hold, so nothing was changed.
+- **For the Model and the Motion lead:** Eva's new body should bring a bone named `Bow`; until then the bow of smoke lies in her hand without one. Mor's scythe needs a bone, a shape and key poses of its own; until then she fights with two blades of light.
+- **Follow-up, not from this change:** `stacks 4` in the simulator has 6 WRONG lines, the same ones as before it. Not looked into.
+
+## Now (1 January 2027): teams of seven, packs of three, no limit on monsters (`claude/fight-153-2fa4dd`)
+
+- **Owner:** `Teams/confirmed/team-and-monsters.md`.
+- **Team size** is `Amounts.TeamMost` (7), the only place. A new player still starts with the five usual heroes, places 6 and 7 are empty. A column still takes three; the one team with seven bodies who fight close by (six melee heroes and Evamor) puts a fourth into one column.
+- **Saves:** places 0 to 4 and Mor stay where they were, the new places come after them (`Formation.Filed`). Old saves and saved teams load as before. If somebody goes back to an older version and changes the team there, heroes 6 and 7 of it are lost.
+- **No limit:** the 8 on the field and the 40 in a round are gone. The first eight (a pack counts as one) walk in as a team, the rest follow at once, one every .22 s. A squad of the Bright Guard keeps its size of 6 to 10, because its line is built for that.
+- **Packs** (`FoePack.cs`): the plain fighter, the assassin and the thrower of the Gloam come as three. Each is 75 % as tall and has 45 % of the health and of the damage; it pushes and staggers less by the same share. Big and alone stay shield bearers, the warrior who breaks up dashes, giants, mini bosses and all soldiers.
+- **Crushing blows:** small ones strike none. Where they are struck (endless from round 3, chapters whose giant has a name), one fighter in eight stays big for it. In endless they come less often: about 10 a run instead of 14.
+- **At once on the field** (simulator): round 1 about 18, round 5 about 30, round 10 about 48, round 20 about 96.
+- **Win rates** (simulator, AUTO, 18 fights each on 14 chapters; chapter strengths not changed; one chapter is give or take 20, the mean about 5):
+
+| Chapter | 1 | 2 | 4 | 8 | 10 | 12 | 15 | 20 | 29 | 36 | 51 | 67 | 81 | 96 | mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| five, before | 100 | 100 | 72 | 78 | 78 | 78 | 61 | 94 | 78 | 83 | 72 | 83 | 56 | 83 | 80 |
+| five, now | 100 | 100 | 100 | 78 | 100 | 78 | 61 | 94 | 78 | 56 | 78 | 56 | 39 | 67 | 78 |
+| seven, now | 100 | 100 | 100 | 83 | 100 | 100 | 89 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 98 |
+
+  With five the mean is as before, but early chapters are easier and those from about 36 on harder. **With seven (Lin, Severine, Lielle, Nashira, Tansy, Reinhart, Isveig) the story is won nearly always.** Endless on level 20: five fall in round 11.5 (before 11.8), seven in 15.9.
+- **Cost of a picture** (Unity editor, 1920 x 1080, Ultra, RTX 3070, a fight full of effects in which nobody falls, middle value; other jobs ran on the PC at the same time):
+
+| Fighters | ms a picture | triangles | draw calls |
+| --- | --- | --- | --- |
+| 5 heroes, 8 enemies (the old most) | 19.8 | 2.1 million | 441 |
+| 5 heroes, 32 enemies (round 5) | 22.9 | 3.0 million | 564 |
+| 7 heroes, 32 enemies (round 5) | 29.5 | 3.5 million | 713 |
+| 5 heroes, 62 enemies (round 12) | 31.7 | 4.1 million | 776 |
+
+  Two more heroes cost about as much as 30 more small monsters. Not measured on a phone and not in a finished build.
+- **Seen in Unity** (pictures in `D:/AnimeArt/HeroGacha/work/fight-153/`): packs read well beside the big ones, seven hero blocks fit the bottom row, no shader error. From about 60 enemies on, their bars and signs lie over each other in the crowd.
+- **Dark star before the round:** Nashira may cast it while both teams still walk in, and it draws the enemies away from their places. This was so before the packs. Open: whether heroes should wait for the round to begin.
+- **Runs without sound** (owner, 1 January 2027): `Assets/Editor/QuietRuns.cs` holds `AudioListener.volume` at 0 in batch mode and leaves an editor with a window alone. Not `EditorUtility.audioMasterMute`: Unity keeps that in the settings all its editors on this PC share. A build started with `-demo` mutes itself (Autopilot.cs; not tried in a build). In a silent run Unity does not work the sources out, so the music check judges only their playing and volume and says so; whether a new track really gives a sound needs one run with sound.
+- **Next, if the owner wants the story to stay a challenge with seven:** set the chapter strengths for seven heroes. Not done, as told.
+- **Drafts for the UI writer** (nothing is in the game): patch lines "A team can now have up to 7 heroes.", "Small monsters now come in packs of three, each smaller and weaker.", "All monsters of a round now enter without waiting."; help card Round: "Small monsters come in packs of three."
+- **For Interface:** `HudTeams.cs:14`, `:20` and `HudChapters.cs:176` still count five places.
+
+## Now (1 January 2027): Tansy heals by the second and lowers damage (`claude/fight-152-8e7f94`)
+
+- **Owner:** "focus on life per sec regeneration and damage reduction buff". Two of her skills are new, their names stay; passives and ultimate are unchanged.
+  - **Third Remedy:** every third attack heals the ally with the lowest health 3.3 % of full health a second for 4 s (before: 8.8 % at once and a barrier). A new one on the same ally starts the time anew and never heals faster.
+  - **Herb Screen:** cleanses all heroes and gives each 3 defense stacks (30 % less damage) for 5 s, every 10 s. When she uses it by herself is as before. It no longer pushes or stuns and gives no immunity. A crushing blow takes 30 % less under it (before: half).
+- **Ground markers:** neither skill draws one. The leaf ring at the feet stays with her ultimate alone.
+- **Kept for Celestia:** Third Light and Sanctuary are still in the code; a kit with `second = Second.Sanctuary` has them. No hero has it now, `HolyCheck` and `AreaCheck` switch it on for their part.
+- **Balance** (simulator, AUTO, default team, chapters 10, 20, 36, 66, 96, 64 fights each): 71 % before, 73 % now. With 4 % and 6 s it was 82 %, with 3 % and 6 s 79 %.
+- **Drafts for the UI writer:** the two texts in `Celeste.cs`, three lines under Tansy in `playground.txt`, the Herb Screen line under "Crushing blow" in `help.txt`; a patch line.
+- **For Sound:** `CelestiaSanctuary` still has the low push in it, but Herb Screen pushes nobody now. **For VFX:** `HolyArt.Screen` (leaves round each hero, 1 s) is new, seen in `Tools/look/run.sh screen` only.
+
 ## Now (31 December, improvement round): skill texts, free-mode rewards, 16 chapters (`claude/fight-lead-20261231b`)
 
 Fight lead of the brief `lead-fight-improve`, worktree `fight-lead-1231b`. Holds `claude/fight-lead-20261231`.

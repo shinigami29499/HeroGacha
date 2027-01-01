@@ -13,7 +13,7 @@ public partial class Hud
     {
         bool low = w >= 1200, stacked = w < 640; float h = low ? 116 : stacked ? 250 : 180, bw = SmallW, bh = SmallH, bx = w - bw - 22, by = low ? (h - bh) / 2 : stacked ? h - bh - 18 : 26;
         var r = Box(on, anchor, at.x, at.y, w, h, pivot); var n = new Notice { page = page, at = r, fade = r.gameObject.AddComponent<CanvasGroup>(), high = stacked ? h - bh - 20 : h, head = low ? 38 : 44, pitch = low ? 31 : 33, size = low ? 21 : 26, headSize = low ? 28 : 34, wide = low ? 630 : stacked ? w - 68 : bx - 54 }; n.fade.alpha = 0;
-        Flat(At(r, 0, 0, w, h), new Color(0, 0, .04f, .5f)).Round(14).Soft(30); var back = Flat(At(r, 0, 0, w, h), Paper).Round(14); back.raycastTarget = true; Flat(At(r, 0, 16, 6, h - 32), Fire).Round(3);
+        Flat(At(r, 0, 0, w, h), new Color(0, 0, .04f, .5f)).Round(CornerS).Soft(30); var back = Flat(At(r, 0, 0, w, h), Paper).Round(CornerS); back.raycastTarget = true; Flat(At(r, 0, 16, 6, h - 32), Fire).Round(3);
         n.title = Word(At(r, 34, 0, 700, 40), "", n.headSize, Ink, thick: true, dark: false); n.news = Word(At(r, 34, 46, n.wide + 10, 56), "", n.size, Lead, TextAnchor.UpperLeft, dark: false);
         var progress = low ? At(r, bx - 24 - 210, 0, 210, h) : stacked ? At(r, 34, by, bx - 54, bh) : At(r, bx, by + bh + 8, bw, h - by - bh - 18); n.line = Word(progress, "", low ? 23 : 24, Lead, low ? TextAnchor.MiddleRight : stacked ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter, dark: false, wrap: true);
         Orange(r, bx, by, false, page + "Update", "", () => { Updates.Go(); asking = 0; }, out n.plate, out n.button);

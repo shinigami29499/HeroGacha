@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The light and smoke Evamor's weapons are made of: Eva's two swords are clear white water-light, Mor's bow, its string and its arrows black smoke with a few embers. Nothing of them is a thing: each keeps one clear line, only the edges are loose; they gather out of nothing and come apart again (SpiritHand.Gathered). Looks only.
+/// <summary>The light and smoke Evamor's weapons are made of: the blades of the sister who fights by hand are clear white water-light, the bow of the other one, its string and its arrows black smoke with a few embers. Nothing of them is a thing: each keeps one clear line, only the edges are loose; they gather out of nothing and come apart again (SpiritHand.Gathered). Looks only.
 /// Here is only what is where, so that Tools/look can show it without Unity: flat bands turned to the camera, all of them in one mesh, however many bodies carry them (SpiritDraw.cs); the drawing is Spirit.shader.</summary>
 public static class Spirits
 {

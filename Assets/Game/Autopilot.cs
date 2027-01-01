@@ -34,6 +34,7 @@ public class Autopilot : MonoBehaviour
         string folder = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         if (Application.isEditor && File.Exists("Logs/demo.txt")) { string word = File.ReadAllText("Logs/demo.txt").Trim(); show = word == "show"; combo = word == "combo"; touch = word == "touch" || word.StartsWith("touch "); if (touch) parts = word.Substring(5); skills = word == "skills"; film = word.Split(' ')[0] == "film"; if (film) parts = word.Substring(4); perf = word.Split(' ')[0] == "perf"; if (perf) parts = word.Substring(4); File.Delete("Logs/demo.txt"); folder = show ? "Logs/show" : film ? "Logs/film" : perf ? "Logs/perf" : "Logs/demo"; }
         if (folder == null) return;
+        if (!Application.isEditor) AudioListener.volume = 0;          // a build that a check starts makes no sound; in the editor QuietRuns.cs sees to it
         Frames.Held = 60; Frames.Apply();          // the checks count pictures; the player's choice waits and holds again in the next play
         var a = new GameObject("Autopilot").AddComponent<Autopilot>();
         a.folder = folder; a.combo = combo; a.asked = parts.ToLowerInvariant().Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
@@ -94,7 +95,7 @@ public class Autopilot : MonoBehaviour
 
     // touch in parts: "touch status,flinches" runs these two, "touch" everything. Every part sets up its own fight. "watch" adds the lines of the watchers,
     // which look on during the whole run (hits, bodies, crowd, locks, run, dome, guard); in a partial run they only know what ran.
-    static readonly string[] Parts = { "skills of a hero", "status", "bottom row", "flinches", "ember", "slam", "ground", "way back", "dodge", "leap", "text", "hits", "marks", "buttons and menus", "camera drag", "late rounds", "teams", "columns", "celeste", "playground", "light hit", "music", "pages" };
+    static readonly string[] Parts = { "skills of a hero", "status", "bottom row", "flinches", "ember", "slam", "ground", "way back", "dodge", "leap", "text", "hits", "marks", "buttons and menus", "camera drag", "late rounds", "teams", "columns", "celeste", "playground", "light hit", "music", "pages", "places" };
     static readonly string[] Mixes = { "afar", "firm", "dome", "ball", "daze", "reactions", "areas", "run", "lin", "cyclone" };          // they need the mixed team, which is set up for them
     string[] asked = Array.Empty<string>();
     bool Wanted(string name) => asked.Length == 0 || Array.IndexOf(asked, name) >= 0;
@@ -138,17 +139,17 @@ public class Autopilot : MonoBehaviour
         }
         // Every part has a longest time (CheckPart): one that hangs does not take the rest with it.
         IEnumerator Part(string name, IEnumerator body, float seconds = 300) => Wanted(name) ? CheckPart.Run(this, log, name, body, seconds) : Enumerable.Empty<object>().GetEnumerator();
-        string s; var places = Formation.Saved(); Hero.Auto = false; Fx.Speed = 1;
+        string s; Hero.Auto = false; Fx.Speed = 1;
         var unknown = asked.Where(x => x != "watch" && !Parts.Contains(x) && !Mixes.Contains(x)).ToArray(); string only = string.Join(", ", asked.Except(unknown));
         if (unknown.Length > 0) log.WriteLine($"touch: WRONG, there is no part \"{string.Join("\", \"", unknown)}\". Parts: {string.Join(", ", Parts)}; with the mixed team: {string.Join(", ", Mixes)}; and watch");
         if (asked.Length > 0) log.WriteLine($"touch: PARTIAL RUN, only: {(only == "" ? "nothing" : only)}. Everything else is not checked.");
         yield return Part("skills of a hero", First()); yield return Part("status", Status(log, Shot)); yield return Part("bottom row", RowCheck.Run(log, Shot)); yield return Part("flinches", Flinches(log, Shot)); yield return Part("ember", Embers(log, Shot));
         yield return Part("slam", Slams(log)); yield return Part("ground", GroundCheck.Run(log, Shot, Busy), 420); yield return Part("way back", BodyCheck.Run(log)); yield return Part("dodge", DodgeCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"), Busy), 420); yield return Part("leap", Leap(log), 420); yield return Part("text", Prints(log, Shot), 420); yield return Part("hits", HitCheck.Run(log, folder, Mean, () => Draws, InPicture), 420); yield return Part("marks", Traces(log), 420);
         yield return Part("buttons and menus", Menus(), 1200); yield return Part("camera drag", CamCheck.Run(log, Shot)); yield return Part("late rounds", Late());
-        yield return Part("teams", Teams(log, At)); Normal(); if (Wanted("columns") || Mixes.Any(Wanted)) yield return CheckPart.Run(this, log, "columns", Columns(log, At, Shot, before), 3000); Normal(); yield return Part("pages", Hud.Edges(log, At, Shot), 900); yield return Part("celeste", HolyCheck.Run(log, Shot), 420); yield return Part("playground", PlayCheck.Run(log), 1500); yield return Part("light hit", LightCheck.Run(log), 420); yield return Part("music", MusicCheck.Run(log), 300);
+        yield return Part("teams", Teams(log, At)); Normal(); if (Wanted("columns") || Mixes.Any(Wanted)) yield return CheckPart.Run(this, log, "columns", Columns(log, At, Shot, before), 3000); Normal(); yield return Part("pages", Hud.Edges(log, At, Shot), 900); yield return Part("celeste", HolyCheck.Run(log, Shot), 420); yield return Part("playground", PlayCheck.Run(log), 1500); yield return Part("light hit", LightCheck.Run(log), 420); yield return Part("music", MusicCheck.Run(log), 300); if (Wanted("places")) yield return Part("places", SceneryCheck.Run(log, Shot), 1500);
         if (asked.Length > 0) { Watchers(Wanted("watch") ? log : new StringWriter()); Arena.Forget(before); Hud.SetAuto(auto); Fx.Speed = speed; log.WriteLine($"touch: end of a PARTIAL RUN, only: {(only == "" ? "nothing" : only)}"); }
         Time.captureFramerate = 0; File.WriteAllText(folder + "/log.txt", log.ToString()); log.Note("--- end");
-        void Normal() { if (!Arena.Mixed) return; Arena.Mixed = false; Formation.Restore(places); Arena.Forget(before); Arena.Restart(); }          // only if the part before gave up with the mixed team
+        void Normal() { if (!Arena.Mixed) return; Arena.Mixed = false; Arena.Forget(before); Arena.Restart(); }          // only if the part before gave up with the mixed team
         IEnumerator First()
         {
         var third = Hero.Team[2]; s = At("face2"); yield return null; log.WriteLine($"{s}, leader {Hero.One.name}");
@@ -413,50 +414,43 @@ public class Autopilot : MonoBehaviour
         end: Texts.Printed -= note; Texts.Numbers = numbers; Texts.Words = words; Hero.Auto = auto; Weather.Set(sky);
     }
 
-    /// <summary>The places of the team out of the pause menu, the same round once more with them, the way back, and the two switches. What was saved is put back.</summary>
+    /// <summary>The team page out of the pause menu, the way back, the saved teams, and the two switches.</summary>
     IEnumerator Teams(StringWriter log, Func<string, string> touch)
     {
-        static string Say(bool ok) => ok ? "ok" : "WRONG"; var saved = Formation.Saved(); bool auto = Hero.Auto, numbers = Texts.Numbers, words = Texts.Words; float speed = Fx.Speed; int sky = Weather.Kind; Hero.Auto = false; Fx.Speed = 1; Weather.Set(0); Formation.Restore(new int[5]); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
-        for (float from = Time.time; !Arena.Fighting && Time.time - from < 12;) yield return null; for (int i = 0; i < 90; i++) yield return null; var hero = Hero.Team[1]; hero.Leave(.4f); int round = Arena.Round;
-        string a = touch("pause"); yield return null; string b = touch("heroes"); yield return null; yield return null; string page = Hud.Page; bool early = Hud.Where("redo").x > 0 && touch("redo") == "redo: ok"; string c = touch("card1"), d = touch("column2"); yield return null; bool stays = hero.Column == 1;
-        log.WriteLine($"team out of the menu: {a}, {b}, page {page} {Say(page == "heroes")}, nothing to restart before a change {Say(!early)}, {c}, {d}, chosen column {Formation.Of(1, hero.job)} {Say(Formation.Of(1, hero.job) == 2)}, still in column 1 until then {Say(stays)}");
+        static string Say(bool ok) => ok ? "ok" : "WRONG"; bool auto = Hero.Auto, numbers = Texts.Numbers, words = Texts.Words; float speed = Fx.Speed; int sky = Weather.Kind; Hero.Auto = false; Fx.Speed = 1; Weather.Set(0); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
+        for (float from = Time.time; !Arena.Fighting && Time.time - from < 12;) yield return null; for (int i = 0; i < 90; i++) yield return null;
+        string a = touch("pause"); yield return null; string b = touch("heroes"); yield return null; yield return null; string page = Hud.Page;
+        log.WriteLine($"team out of the menu: {a}, {b}, page {page} {Say(page == "heroes")}");
         string e = touch("back"); yield return null; string back = Hud.Page; touch("heroes"); yield return null; yield return null; while (Hud.Fading) yield return null; touch("heroWarrior"); yield return null; string one = Hud.Page; touch("back"); yield return null; string other = Hud.Page; touch("back"); yield return null; log.WriteLine($"team, way back: {e}, from the menu to {back} {Say(back == "pause")}, a tap on a hero of the list opens {one} {Say(one == "hero")} and leads back to {other} {Say(other == "heroes")}");
-        touch("heroes"); yield return null; yield return null; while (Hud.Fading) yield return null; string f = ""; yield return BookCheck.Watch(log, "team page to the same round once more", Mean, 45, () => f = touch("redo")); hero = Hero.Team[1]; for (float from = Time.time; !Arena.Fighting && Time.time - from < 12;) yield return null; float x = hero.transform.position.x; log.WriteLine($"team, {f}: round {Arena.Round} of {round} {Say(Arena.Round == round)}, hero 2 in column {hero.Column} {Say(hero.Column == 2)}, stands at {x:0.0} {Say(x < -Formation.Front - Formation.Step * .5f)}, health {hero.Health / hero.maxHealth * 100:0} % as at its beginning {Say(hero.Health > hero.maxHealth * .8f)}, paused {Fx.Paused} {Say(!Fx.Paused)}");
         // Saved teams: the second board takes a copy of the team, a change there leaves the first one as it was.
-        string Now() => string.Join(" ", Progress.Team); string first = Now(); touch("pause"); yield return null; touch("heroes"); yield return null; yield return null; while (Hud.Fading) yield return null;
-        string t1 = touch("teamset1"); yield return null; bool copy = Progress.TeamAt == 1 && Now() == first; Progress.Seat(4, null); yield return null; string second = Now();
-        string t0 = touch("teamset0"); yield return null; bool gone = Progress.TeamAt == 0 && Now() == first; touch("teamset1"); yield return null; bool kept = Now() == second; touch("teamset0"); yield return null;
-        log.WriteLine($"saved teams: {t1}, a copy {Say(copy)}, {t0}, the first as it was {Say(gone && second != first)}, the second kept its change {Say(kept)}"); touch("back"); yield return null; touch("resume"); yield return null;
+        string Now() => string.Join(" ", Progress.Team); string first = Now(), way = Hud.Page; IEnumerator Calm() { yield return null; for (int i = 0; i < 200 && Hud.Fading; i++) yield return null; for (int i = 0; i < 20; i++) yield return null; }
+        yield return Calm(); foreach (var step in new[] { "pause", "heroes", "teamway" }) { if (step == "pause" && Hud.Page == "pause") continue; way += $", {touch(step)}"; yield return Calm(); way += " " + Hud.Page; } log.WriteLine($"team page, the way there: {way} {Say(Hud.Page == "team")}"); if (Hud.Page != "team") { Hud.Open("team"); yield return Calm(); }
+        string t1 = touch("teamset1"); yield return Calm(); bool copy = Progress.TeamAt == 1 && Now() == first; if (copy) Progress.Seat(4, null); yield return null; string second = Now();
+        string t0 = touch("teamset0"); yield return Calm(); bool gone = Progress.TeamAt == 0 && Now() == first; touch("teamset1"); yield return Calm(); bool kept = copy && Now() == second; touch("teamset0"); yield return Calm();
+        log.WriteLine($"saved teams: {t1}, a copy {Say(copy)}, {t0}, the first as it was {Say(gone && second != first)}, the second kept its change {Say(kept)}"); Hud.Open("pause"); yield return Calm(); touch("resume"); yield return null;
         touch("pause"); yield return null; bool n0 = Texts.Numbers, w0 = Texts.Words; touch("settings"); yield return null; while (Hud.Fading) yield return null; touch("setgroup1"); yield return null; string g = touch("numbers"), h = touch("words"); yield return null; bool turned = Texts.Numbers != n0 && Texts.Words != w0 && PlayerPrefs.GetInt("numbers", 1) == (Texts.Numbers ? 1 : 0) && PlayerPrefs.GetInt("words", 1) == (Texts.Words ? 1 : 0); touch("setback"); yield return null; while (Hud.Fading) yield return null; touch("resume"); yield return null; log.WriteLine($"switches of the texts: {g}, {h}, turned and kept {Say(turned)}, page closed {Say(Hud.Page == "")}");
-        Formation.Restore(saved); Texts.Numbers = numbers; Texts.Words = words; Hero.Auto = auto; Fx.Speed = speed; Weather.Set(sky);
+        Texts.Numbers = numbers; Texts.Words = words; Hero.Auto = auto; Fx.Speed = speed; Weather.Set(sky);
     }
 
     /// <summary>The three columns: the rule, the page, the places at the start of a round, and with a mixed team what every class does. The fight of the mixed team lasts less than 10 s; what was saved before is put back at the end.</summary>
     IEnumerator Columns(Diary log, Func<string, string> touch, Func<string, IEnumerator> shot, int best)
     {
         static string Say(bool ok) => ok ? "ok" : "WRONG"; static float Gap(Fighter a, Fighter b) { var d = a.transform.position - b.transform.position; d.y = 0; return d.magnitude; }
-        // The rule, written down once more by hand.
-        (Job job, string may, int usual)[] rule = { (Job.Warrior, "12", 1), (Job.Knight, "12", 1), (Job.Assassin, "12", 2), (Job.Mage, "23", 3), (Job.Ranger, "23", 3), (Job.Healer, "23", 3), (Job.Supporter, "12", 2) };          // of Evamor this is Eva; Mor comes after the list
-        foreach (var (job, may, usual) in rule) { if (!Judged.Class(job)) continue; string got = ""; for (int c = 0; c < 5; c++) if (Formation.Allowed(job, c)) got += c; log.WriteLine($"columns {job}: may stand in {got}, usually {Formation.Usual(job)} {Say(got == may && Formation.Usual(job) == usual)}"); }
-        { string got = ""; for (int c = 0; c < 5; c++) if (Formation.Allowed(Job.Supporter, c, Formation.Mor)) got += c; int usual = Formation.Usual(Job.Supporter, Formation.Mor); log.WriteLine($"columns Mor: may stand in {got}, usually {usual} {Say(got == "23" && usual == 3)}"); }
-        var saved = Formation.Saved(); bool auto = Hero.Auto; float speed = Fx.Speed; int sky = Weather.Kind; Hero.Auto = false; Fx.Speed = 1; Time.captureFramerate = 60; Formation.Restore(new int[5]); Arena.Mixed = true; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
-        Weather.Set(0); int Stands(int i) => Arena.Stands(i);
+        bool auto = Hero.Auto; float speed = Fx.Speed; int sky = Weather.Kind; Hero.Auto = false; Fx.Speed = 1; Time.captureFramerate = 60; Arena.Mixed = true; Arena.Restart(); for (int i = 0; i < 6; i++) yield return null;
+        Weather.Set(0);
 
         if (Wanted("columns"))
         {
-        // Team: knight, warrior, assassin, mage, healer. The page itself shows the team of the player and is checked in BookCheck; here the places are chosen by hand, one of them closed to her.
-        void Lay(string what, int[] chosen, string want) { Formation.Restore(chosen); string got = ""; for (int i = 0; i < 5; i++) got += (i > 0 ? " " : "") + Stands(i); log.WriteLine($"columns, {what}: {got} {Say(got == want)}"); }
-        Lay("a knight and a healer where they may not stand", new[] { 3, 0, 0, 0, 1 }, "1 1 2 3 3"); Lay("four want the middle, three find room", new[] { 2, 2, 2, 2, 3 }, "2 2 2 3 3"); Lay("chosen by hand", new[] { 2, 2, 1, 2, 3 }, "2 2 1 2 3");
-        // A new start keeps them; taking them back counts at once, because nobody fights yet.
-        Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; string Now() => string.Join(" ", Hero.Team.ConvertAll(h => h.Column.ToString())); string kept = Now(); Formation.Restore(new int[5]); yield return null; yield return null; string reset = Now();
-        log.WriteLine($"columns after a new start: {kept} {Say(kept == "2 2 1 2 3")}, changed while nobody fights: {reset} {Say(reset == "1 1 2 3 3")}");
+        // Team: knight, warrior, assassin, mage, healer. Every other team is checked in the simulator (places).
+        string stand = string.Join(" ", Hero.Team.ConvertAll(h => h.Column.ToString())); log.WriteLine($"columns of the mixed team: {stand} {Say(stand == "1 1 2 3 3")}");
 
         // The start of a round: everybody stands where the rule says.
-        Weather.Set(0); Arena.Jump(3); float wait = Time.time; while (!Arena.Fighting && Time.time - wait < 6) yield return null; if (!Arena.Fighting) log.WriteLine("columns: WRONG, the round does not begin");
+        Weather.Set(0); Arena.Jump(3); float wait = Time.time; while (!Arena.Fighting && Time.time - wait < 6) { foreach (var h in Hero.Team) if (h.job == Job.Mage) h.Wait = 1; yield return null; } if (!Arena.Fighting) log.WriteLine("columns: WRONG, the round does not begin");          // the mage's dark star would draw them away from their places
         float began = Time.time, worst = 0; bool right = true, sides = true; int seen = 0, all = 0; var text = ""; var cam = Camera.main;
         foreach (var f in Fighter.All)
         {
-            if (f is not Ranked r || !r.Alive) continue; var spot = r is Hero h ? h.Spot : ((Foe)r).Spot; var p = r.transform.position; float side = r is Hero ? -1 : 1; all++; var v = cam.WorldToViewportPoint(p + Vector3.up * .7f); if (v.x > 0 && v.x < 1 && v.y > 0 && v.y < 1) seen++; text += $" {(r is Hero ? "hero" : "enemy")} {r.Class} {r.Column} ({p.x:0.0} {p.z:0.0})"; if (!Judged.It(r)) continue; worst = Mathf.Max(worst, new Vector2(p.x - spot.x, p.z - spot.z).magnitude); right &= Formation.Allowed(r.Class, r.Column) && Mathf.Abs(spot.x - side * (Formation.Front + Formation.Step * (r.Column - 1))) < .01f; sides &= p.x * side > 0;
+            if (f is not Ranked r || !r.Alive || r is Foe && r.transform.position.x > Fighter.Edge + .1f) continue; var spot = r is Hero h ? h.Spot : ((Foe)r).Spot; var p = r.transform.position; float side = r is Hero ? -1 : 1; all++; var v = cam.WorldToViewportPoint(p + Vector3.up * .7f); if (v.x > 0 && v.x < 1 && v.y > 0 && v.y < 1) seen++; text += $" {(r is Hero ? "hero" : "enemy")} {r.Class} {r.Column} ({p.x:0.0} {p.z:0.0})"; if (!Judged.It(r)) continue; worst = Mathf.Max(worst, new Vector2(p.x - spot.x, p.z - spot.z).magnitude); right &= (r.Far ? r.Column > 1 : r.Column < 3) && (spot.x * side - (Formation.Front + Formation.Step * (r.Column - 1))) is > -.01f and var past && (past < .01f || r is Foe);          // enemies have further ranks behind the first one of a column
+            sides &= p.x * side > 0;
         }
         log.WriteLine($"columns at the start of round {Arena.Round}: right column {Say(right)}, heroes left and enemies right {Say(sides)}, farthest from the place {worst:0.00} m {Say(worst < 1)}, in the picture {seen} of {all} {Say(seen == all)}:{text}");
 
@@ -484,7 +478,7 @@ public class Autopilot : MonoBehaviour
         IEnumerator Part(string name, IEnumerator body, float seconds = 300) => Wanted(name) ? CheckPart.Run(this, log, name, body, seconds) : Enumerable.Empty<object>().GetEnumerator();
         yield return Part("afar", Afar(log)); yield return Part("firm", Firm(log)); yield return Part("dome", DomeCheck.Run(log)); yield return Part("ball", BallCheck.Run(log, folder, Mean)); yield return Part("daze", DazeCheck.Run(log, folder)); yield return Part("reactions", ReactCheck.Run(log)); yield return Part("areas", AreaCheck.Run(log, folder, Mean, () => Draws), 420); yield return Part("run", RunCheck.Run(log)); yield return Part("lin", LinCheck.Run(log)); yield return Part("cyclone", CycloneCheck.Run(log, n => ScreenCapture.CaptureScreenshot(folder + "/" + n + ".png"))); if (asked.Length == 0) Watchers(log);
         // Everything as it was: four times Lin, Celeste and the places of the player.
-        Arena.Mixed = false; Formation.Restore(saved); Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.Count == 5 && Hero.Team.FindAll(h => h.job == Job.Warrior).Count == 4 && Hero.Team[4].job == Job.Healer)}"); Time.captureFramerate = 0;
+        Arena.Mixed = false; Arena.Forget(best); Hud.SetAuto(auto); Fx.Speed = speed; Weather.Set(sky); Arena.Restart(); for (int i = 0; i < 6; i++) yield return null; log.WriteLine($"columns, back to the normal team: {string.Join(" ", Hero.Team.ConvertAll(h => h.job + " " + h.Column))} {Say(Hero.Team.ConvertAll(h => h.job).SequenceEqual(Amounts.Team))}"); Time.captureFramerate = 0;
     }
 
     /// <summary>Those who fight from afar and everybody's rules about them, with the mixed team: first by hand with one enemy put beside the healer, then half a minute of fight in which nobody may fall for good, then dashes. About a minute of play.</summary>
@@ -894,7 +888,6 @@ public class Autopilot : MonoBehaviour
         bool plain = Hero.Plain; Hero.Plain = true; Hero hero = null; Foe foe = null;
         for (int i = 0; i < 1500; i++) { hero = Hero.Team.Find(h => h.job == Job.Warrior && h.Alive && !h.Casting && !h.Guarding && !h.Safe); foe = null; foreach (var f in Fighter.All) if (f is Foe x && x.Alive && (!foe || x.Health > foe.Health)) foe = x; if (hero && foe && foe.Health > 40) break; yield return null; }          // Last Ember is the warrior's
         if (!hero || !foe || foe.Health <= 40) { log.WriteLine("ember: nobody to try it on"); Hero.Plain = plain; yield break; }
-        bool gives = Formation.Gives; Formation.Gives = false; yield return null;          // the numbers below are hers alone, without what her column gives
         float had = hero.Health / hero.maxHealth; var k = hero.Kit;
         foreach (float life in new[] { 1, .6f, .2f })
         {
@@ -906,7 +899,7 @@ public class Autopilot : MonoBehaviour
         }
         // The glow around her grows in its own time.
         for (float t = 0; t < 1.9f; t += Time.unscaledDeltaTime) { hero.Leave(.2f); yield return null; }
-        if (hero.Alive) { int up = Hud.Count(hero, Fighter.Mark.AttackUp), guard = Hud.Count(hero, Fighter.Mark.DefenseUp); log.WriteLine($"ember in the block: attack {up} of {hero.AttackStacks}, defense {guard} of {hero.DefenseStacks} {(up > 0 && guard > 0 && up == hero.AttackStacks && guard == hero.DefenseStacks ? "ok" : "WRONG")}"); log.WriteLine($"ember glow around her {Kindle.Shown(hero):0.00} of {hero.Ember:0.00} {(Mathf.Abs(Kindle.Shown(hero) - hero.Ember) < .12f ? "ok" : "WRONG")}"); if (foe && foe.Alive) { foe.Take(hero, hero.Strong(new Fighter.Strike { damage = 6, push = 1 }), foe.transform.position + Vector3.up * .7f); for (int i = 0; i < 18; i++) yield return null; log.WriteLine($"ember sparks on their way back {Kindle.Flying} {(Kindle.Flying > 0 ? "ok" : "WRONG")}"); } yield return shot("ember"); hero.Leave(had); } else { log.WriteLine("ember: she fell before the picture"); hero.Rise(had); } Formation.Gives = gives;
+        if (hero.Alive) { int up = Hud.Count(hero, Fighter.Mark.AttackUp), guard = Hud.Count(hero, Fighter.Mark.DefenseUp); log.WriteLine($"ember in the block: attack {up} of {hero.AttackStacks}, defense {guard} of {hero.DefenseStacks} {(up > 0 && guard > 0 && up == hero.AttackStacks && guard == hero.DefenseStacks ? "ok" : "WRONG")}"); log.WriteLine($"ember glow around her {Kindle.Shown(hero):0.00} of {hero.Ember:0.00} {(Mathf.Abs(Kindle.Shown(hero) - hero.Ember) < .12f ? "ok" : "WRONG")}"); if (foe && foe.Alive) { foe.Take(hero, hero.Strong(new Fighter.Strike { damage = 6, push = 1 }), foe.transform.position + Vector3.up * .7f); for (int i = 0; i < 18; i++) yield return null; log.WriteLine($"ember sparks on their way back {Kindle.Flying} {(Kindle.Flying > 0 ? "ok" : "WRONG")}"); } yield return shot("ember"); hero.Leave(had); } else { log.WriteLine("ember: she fell before the picture"); hero.Rise(had); }
         Hero.Plain = plain;
     }
 
