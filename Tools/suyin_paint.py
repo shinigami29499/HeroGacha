@@ -77,7 +77,7 @@ def paint_blouse():
     thin = f * strokes([(line_([(170, 250), (185, 253), (205, 252), (222, 247)], .7), .30), (line_([(175, 283), (196, 276), (222, 272), (243, 266)], .9), .5), (line_([(228, 214), (238, 219), (245, 226)], .7), .32), (line_([(230, 219), (239, 224), (246, 232)], .6), .26)], *F) + side * strokes([(line_([(432, 276), (448, 268), (462, 254)], .9), .5), (line_([(470, 283), (474, 268), (482, 253)], .5), .5)], *S)
     light = f * strokes([(line_([(170, 281), (190, 279), (210, 275), (240, 269)], 1.3), .6)], *F) + e * strokes([(line_([(944, 276), (965, 280), (985, 276), (1014, 272)], 1.3), .5)], *B); out = inks("white", np.clip(t - .42 * thin + .5 * light, 0, 1))
     seam = f * strokes([([(177, 223, .45), (170, 234, .45), (167.5, 249, .45), (170, 264, .45), (175, 276, .45), (178, 290, .45)], .75), ([(239, 270, .4), (235, 280, .4), (232, 290, .4)], .6)], *F) + e * strokes([([(978.5, 186, .45), (978.5, 276, .45), (978.5, 290, .45)], .6)], *B); out = over(out, np.clip(seam, 0, 1), inks("line", np.full(a.shape, .55)))
-    hole = np.hypot((d - 487) / 20.5, (r - 225.5) / 30); arm_ = (np.abs(x) > 28 * PX) * 1.; out = over(out, arm_ * st(1.03, .99, hole), inks("skin", .40 - .2 * st(.6, 1, hole))); out = over(out, arm_ * st(.05, .025, np.abs(hole - 1.03)) * st(214, 226, r) * st(-.35, -.05, np.cos(ang)), inks("gold", .55 + .2 * np.sin(hole * 40))); out = over(out, arm_ * st(.022, .010, np.abs(hole - 1.05)) * st(226, 214, r), inks("line", np.full(a.shape, .55)))
+    hole = np.hypot((d - 487) / np.where(d > 487, 13.5, 20.5), (r - 225.5) / 30); arm_ = (np.abs(x) > 28 * PX) * 1.; out = over(out, arm_ * st(1.03, .99, hole), inks("skin", .40 - .2 * st(.6, 1, hole))); out = over(out, arm_ * st(.05, .025, np.abs(hole - 1.03)) * st(214, 226, r) * st(-.35, -.05, np.cos(ang)), inks("gold", .55 + .2 * np.sin(hole * 40))); out = over(out, arm_ * st(.022, .010, np.abs(hole - 1.05)) * st(226, 214, r), inks("line", np.full(a.shape, .55)))
     one, two = np.hypot(c - 204, r - 209), np.hypot((c - 204.5) / 14.2, (r - 228) / 12.4); open_ = np.maximum(st(6.3, 5.6, one), st(1.0, .95, two)) * (np.cos(ang) > 0); out = over(out, open_, inks("skin", .40 - .26 * np.maximum(st(5.5, 2.5, 5.8 - one + 3 * (r > 209)) * (one < 6.3), st(.25, .05, 1 - two) * (r < 225))))          # a small closed patch of painted skin, nothing deeper
     return out
 SR0, SR1 = 351, 283
@@ -196,7 +196,7 @@ def paint_crown():
     a, b = across("crown"); az = a * 360 - 180; lo = np.interp(az, np.linspace(-180, 190, 300), [low_row(q) for q in np.linspace(-180, 190, 300)]); r = lo - (lo - CTOP) * b; x, y, _ = places(lambda p, q: (lambda z_: crown(z_, low_row(z_) - (low_row(z_) - CTOP) * q))(360 * p - 180), a, b, 145, 65); x, y = x / PX, y / PX
     way = np.arctan2(r - 152, np.hypot(x * .55, y - 34) + 4); seam = np.zeros(a.shape); light = np.zeros(a.shape)
     for k in range(13): m = -1.15 + .17 * k; d = way - m - .03 * np.sin(y * .12 + 2 * k); seam = np.maximum(seam, st(.030, .009, np.abs(d)) * (.4 + .6 * ((k * 5) % 7) / 6)); light = np.maximum(light, bell(d, .085, .045) * (((k * 3) % 4) / 3))
-    shade_ = st(121 + 5 * st(0, 20, y) + 7 * st(15, 35, y), 112, r); t = .46 + .30 * light * st(122, 136, r) - .36 * seam + .05 * grain(way * 60) - .30 * shade_; return inks("hair", np.clip(t, 0, 1))
+    shade_ = st(121 + 5 * st(0, 20, y) + 7 * st(15, 35, y), 112, r); t = .52 + .32 * light * st(122, 136, r) - .46 * seam + .05 * grain(way * 60) - .30 * shade_; return inks("hair", np.clip(t, 0, 1))
 def paint_piece(i):
     """A lock of the fringe: dark under the brim, then a light that breaks up, and lines that run to its tip."""
     a, b = across(f"piece{i}"); g = np.array(piece_grid(i, 33, 17)); x, z = (larger(g[..., k], a, b) for k in (0, 2)); c, r = x / PX + 204, 724 - z / PX; wide = larger(np.linalg.norm(g[:, -1] - g[:, 0], axis=-1)[:, None].repeat(2, 1), a, b); seam = np.zeros(a.shape)
@@ -209,7 +209,7 @@ def paint_lock():
     return inks("hair", np.clip(.44 + .20 * bell(a, .42, .20) - .40 * d + .18 * bell(b, .34, .06) * st(.2, .6, np.sin(23 * a)) + .04 * grain(a * 40), 0, 1))
 def paint_knot(field, lines, shine):
     """A knot of hair gathered above and below: seams run over it like the lines of a melon; a light lies high on it, sharp on the smooth one on top."""
-    a, b = across(field); f = (a * lines + .10 * np.sin(6 * b)) % 1; t = .40 - .34 * st(.11, .03, np.minimum(f, 1 - f)) - .16 * st(.30, .0, b) + .06 * grain(a * 90); t = t + .46 * st(.060, .030, np.abs(b - .70 - .025 * np.sin(a * 9 * math.tau))) * st(.1, .5, np.sin(a * math.tau * lines + 1)) * shine; return inks("hair", np.clip(t, 0, 1))
+    a, b = across(field); f = (a * lines + .10 * np.sin(6 * b)) % 1; t = .42 + .24 * bell(f, .5, .17) - .42 * st(.13, .04, np.minimum(f, 1 - f)) - .14 * st(.30, .0, b) + .06 * grain(a * 90); t = t + .46 * st(.060, .030, np.abs(b - .70 - .025 * np.sin(a * 9 * math.tau))) * st(.1, .5, np.sin(a * math.tau * lines + 1)) * shine; return inks("hair", np.clip(t, 0, 1))
 
 def drawing():
     """The whole picture without the plain fields, row 0 at the bottom."""

@@ -357,7 +357,7 @@ public partial class Cloth : MonoBehaviour
     /// <summary>A long narrow panel, sewn on above and free on all other sides (Suyin): or a long open sleeve: silk that falls, trails in the air and glides round the legs by the shortest way, and that never gets longer than it is cut. In Swing() a leg that stepped across pulled such a panel to three times its length.</summary>
     static void Hang(Sheet s, float h, Vector3 wind)
     {
-        int n = s.now.Length, rows = s.rows; float keep = Mathf.Exp(-5.5f * h); bool wing = s.outward == null; var up = s.anchor.rotation * s.upward; var ahead = wing ? Vector3.down : s.anchor.rotation * s.outward[s.chains / 2]; Vector3 thigh = default;
+        int n = s.now.Length, rows = s.rows; float keep = Mathf.Exp(-5.5f * h), firm = Mathf.Lerp(3, 22, Vector3.Dot(s.anchor.rotation * s.upward, Vector3.up) * 1.5f - .5f); bool wing = s.outward == null; var up = s.anchor.rotation * s.upward; var ahead = wing ? Vector3.down : s.anchor.rotation * s.outward[s.chains / 2]; Vector3 thigh = default;
         for (int k = 0; k < s.limbs.Length; k++)
         {
             // Where the cloth lies on a limb: on its side to the front (or the back), on top of a thigh that is raised towards the cloth, and on top of a shin that is folded under it.
@@ -368,7 +368,7 @@ public partial class Cloth : MonoBehaviour
         {
             int row = i % rows; if (row == 0) { s.now[i] = s.last[i] = s.aim[i]; continue; }
             var speed = Vector3.ClampMagnitude((s.now[i] - s.last[i]) * keep, 4 * h); s.last[i] = s.now[i]; float deep = row / (rows - 1f);
-            s.now[i] = Vector3.Lerp(s.now[i] + speed + (Vector3.down * 9.8f + wind * (.30f * deep)) * (h * h), s.aim[i], 1 - Mathf.Exp(-(wing ? .25f : 22f / (row * row) + 1.0f) * h));
+            s.now[i] = Vector3.Lerp(s.now[i] + speed + (Vector3.down * 9.8f + wind * (.30f * deep)) * (h * h), s.aim[i], 1 - Mathf.Exp(-(wing ? .25f : firm / (row * row) + 1.0f) * h));
         }
         for (int turn = 0; turn < 6; turn++)
         {

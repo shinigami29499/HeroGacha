@@ -156,7 +156,7 @@ g0, g1 = np.array(P_((53.5, -15, 312))[0]), np.array(P_((94, 4, 391))[0]); gd = 
 GP = [(-1, 2.6), (2, 3.6), (6, 5.0), (10, 8.0), (14, 11.6), (18, 14.0), (23, 15.6), (28, 15.4), (33, 13.6), (37.5, 10.8), (40, 9.8), (43, 11.2), (47, 15.5), (52, 19.8), (58, 22.8), (64, 23.8), (70, 23.0), (76, 20.4), (81, 16.4), (85, 11.2), (87.5, 5.0)]; scale_ = glong / 88; GA = np.linspace(0, math.tau, 20 if LOW else 30, False)
 rings_on([[gp(d * scale_, r, a) for a in GA] for d, r in GP], [[spot_in("gourd", a / math.tau, 1 - (d + 1) / 89) for a in GA] for d, r in GP], "gourd", tg)
 for d in (38.4, 41.6): line([gp(d * scale_, 11.0, a) for a in np.linspace(0, math.tau, 18, False)], .0042, "red", tg, 5, True)
-first = len(V); ball(to(g0 - gd * 3.4 * PX), (4.9 * PX,) * 3, "gold", tg, n=12, m=9)
+WHOLE = True; loft([[gp(d * scale_, r, a) for a in GA] for d, r in ((-8.6, 3.4), (-8.0, 4.6), (-6.4, 5.3), (-2.6, 5.1), (-1.6, 4.6), (1.4, 4.2))], "gold", tg); WHOLE = False
 # the cord round her right thigh with two bows and two tassels
 wr = leg(-1); THA = np.linspace(-math.pi, math.pi, 20, False); thigh_ = there(lambda p: {"J_Bip_R_UpperLeg": 1}, "leg"); rope([limb(-1, Zy(438), a, .0045) for a in THA], .0066, thigh_, closed=True, deep=.9, out=lambda p: (p.x + .083, p.y, 0))
 for nm in ("Thigh_ribbon", "Thigh_band"):
@@ -183,7 +183,7 @@ for s, k in ((1, "L"), (-1, "R")):
 AA = np.linspace(0, math.tau, 20 if LOW else 30, False); LA = [-.020, .010, .045, .080, .115, .145, .170, .190, .207, .224, .245, .268, .2725, .276, .290, .305, .320, .335, .350, .365, .380, .395, .408, .416, .4185]
 SA_ = np.linspace(0, math.tau, 26 if LOW else 40, False); TV = [(-.034, -.0080), (-.034, -.0010), (-.026, .0006), (-.010, 0), (.010, 0), (.030, 0), (.055, 0), (.080, 0), (.105, 0), (.130, 0), (.150, 0), (.165, 0), (.172, 0), (.172, -.0032), (.155, -.0040), (.125, -.0044), (.090, -.0046)]
 for s, k in ((1, "L"), (-1, "R")):
-    w = arm(s); wrap_ = lambda l, a: .0016 * step(-.0016, .0016, l + .007 * math.sin(a + .6) - WRAPS[0]) * step(.4185, .4150, l)
+    w = arm(s); wrap_ = lambda l, a: .0016 * step(-.0016, .0016, l + .007 * math.sin(a + .6) - WRAPS[0]) * step(.4185, .4150, l) + .0026 * step(.385, .404, l)          # thicker at the wrist, or the hand comes through
     rings_on([[A(*round_arm(ARMT, s, l, a, wrap_(l, a))) for a in AA] for l in LA], [[on_arm_(a, l) for a in AA] for l in LA], "skin", w)
     hem_ = lambda l, a: l + .010 * max(0, l - .10) / .072 * math.cos(a - math.pi * .85)          # the hem of the upper sleeve runs a little aslant: longer below
     rings_on([[A(*round_arm(TUBE, s, hem_(l, a), a, o)) for a in SA_] for l, o in TV], [[spot_in("tube", a / math.tau, 1 - (l + .034) / .206) if i < 13 else spot_in("tube", a / math.tau, .06) for a in SA_] for i, (l, o) in enumerate(TV)], "sheer", w)
@@ -259,9 +259,9 @@ for s in (1, -1):
     C_ = U((s * 30.0 * PX, 4.5 * PX, Zy(148))); fw_ = U((s * .25, -1, 0)).normalized(); o_ = U((s * 1, .25, 0)).normalized(); up_ = U((0, .18, 1)).normalized()
     shell = lambda a, k, d: H(*(C_ + fw_ * math.cos(a) * k * (.0118 + .0030 * math.sin(a)) + up_ * math.sin(a) * k * .0225 + o_ * d)); surface([[shell(a, k, d) for a in np.linspace(0, math.tau, 16, False)] for k, d in ((.55, -.014), (.92, -.006), (1.0, .0010), (.94, .0042), (.80, .0036), (.62, .0006), (.30, .0002))], "skin", HEADW, lambda i, j: .62 if i < .65 else .10, "SKIN")
 # the gold leaves behind her right ear: five slender leaves that open to the back
-lc = np.array(P_((-41.5, 23, 148))[0]); leafs = ((-54, 33, 139), (-50.5, 28, 132.5), (-46, 21, 134.5), (-55, 35, 146.5), (-43, 15, 141.5))
+lc = np.array(P_((-42, 18, 146.5))[0]); leafs = ((-50, 24, 131), (-54, 30, 134.5), (-55.5, 34.5, 141), (-52, 32.5, 148), (-44, 13.5, 142.5))
 def leaf(a, b, r, colour="gold"): a, b = H(*a), H(*b); first = len(V); crystal(a, b, r / BIG, colour, HEADW, sides=5, waist=.40); TONE.update({i: .62 + .22 * ((i - first) % 2) for i in range(first, len(V))})
-for q in leafs: e_ = np.array(P_(q)[0]); leaf(tuple(lc + (e_ - lc) * .05), tuple(e_), .0058)
+for q in leafs: e_ = np.array(P_(q)[0]); leaf(tuple(lc + (e_ - lc) * .05), tuple(e_), .0046)
 ball(H(*lc), (.0062 / BIG,) * 3, "gold", HEADW, n=8, m=6)
 # the long pin through the upper knot, with a knot of gold at its end
 pin = lambda t: np.array(P_((42, 18, 66.4))[0]) * (1 - t) + np.array(P_((-38, 18, 77.8))[0]) * t; tube([H(*pin(t)) for t in np.linspace(0, 1, 8)], lambda t: (.0020 + .0014 * t) / BIG, "gold", HEADW, sides=6); pc = np.array(P_((-44.5, 18, 78.7))[0]); flat_ = lambda x, y, d=0: H(*(pc + np.array((x, d, -y)) * PX))

@@ -88,7 +88,7 @@ def paint(one, at):
 
 JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0060, .0115, .0178, .0305, .0418, .0498, .0565, .0650, .0712, .0805, .0850))          # the edge of her face on the sheet: narrow, with a small pointed chin; heights from the chin (0) to the eyes (1)
 slim(.045, .060); large_eyes(1.10, .0012, 1.08, 1.06)
-LIGHTS = {}; parts("suyin_parts.py"); HANDFROM = _ax(.500)
+LIGHTS = {}; parts("suyin_parts.py"); HANDFROM = _ax(.516)
 def kept(c, name):
     """Of the old body only the hands stay; trunk, neck, arms, legs, feet and hair are made in suyin_parts.py."""
     if "Body_00_SKIN" in name and abs(c.x) > HANDFROM: return "SKIN", "skin"
