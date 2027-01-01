@@ -71,6 +71,7 @@ def grow():
     for name, points in CHAINS_.items(): chain(name, "Hat" if name.startswith("Ribbon_hat") else "J_Bip_C_Head", [H(*p) for p in points])
     for name, (bone, points) in DROP.items(): to = bound("J_Bip_C_Hips" if "Cloth" in bone else bone); chain(name, bone, [to(p) for p in points])
     single("Rapier", "J_Bip_R_Hand", GRIP, (0, -.1, 0))
+    hang = bound("J_Bip_C_Hips"); single("Scabbard", "J_Bip_C_Hips", hang(sheath(*HANGS)), (0, -.1, 0)); single("Scabbard_end", "Scabbard", hang(sheath(*SEND)), (0, -.1, 0))          # the scabbard turns where its two cords hold it to her belt, when she lies (Dangle.cs)
 skeleton(grow)
 
 # ---------------------------------------------------------------- the picture: sixteen plain fields in its lower left corner, the rest is painted cloth (suyin_paint.py)
@@ -123,8 +124,8 @@ def whites_back(deep=.010):
     """Her face is narrow: beyond the outer corner the white of the eye came out of the skin as a torn white mark. Out there it goes back into the head, in every expression."""
     of = lambda part: sorted({i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}); m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; ex = float(np.mean([abs((m @ keys[0].data[i].co).x) for i in of("EyeIris")]))
     for i in of("EyeWhite"):
-        t = step(ex + .018, ex + .025, abs((m @ keys[0].data[i].co).x))
-        for k in keys: k.data[i].co = back @ (m @ k.data[i].co + Vector((0, deep * t, 0)))
+        t = step(ex + .015, ex + .021, abs((m @ keys[0].data[i].co).x))
+        for k in keys: p = m @ k.data[i].co; p.x = math.copysign(min(abs(p.x), ex + .018 + .002 * t), p.x); k.data[i].co = back @ (p + Vector((0, deep * t, 0)))
         face.data.vertices[i].co = keys[0].data[i].co
 def calm_mouth(much=.20, eyes=.12):
     """The angry mouth, brows and lids, which she shows all through a fight, keep only a little of their bend: on the sheet and the card she is calm."""

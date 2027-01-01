@@ -96,7 +96,7 @@ def neck(t, a, off=0):
 AN = [math.copysign(abs(u) ** 1.45, u) * math.pi for u in np.linspace(-1, 1, 36 if LOW else 52, False)]; CT = ((0, -.0060), (0, -.0004), (.25, .0004), (.5, .0006), (.75, .0005), (1, .0003), (1, -.0030), (.5, -.0036))
 c0, k0 = len(K), len(V); rings_on([[neck(t, a, o) for a in AN] for t, o in CT], [[spot_in("collar", (a + math.pi) / math.tau, t) for a in AN] for t, _ in CT], "white", trunk); made_of(c0, "WHITE_CLOTH")
 if len(V) > k0: evenly(k0, len(CT) * len(AN), lambda i: tuple(U((math.sin(AN[i % len(AN)]), -math.cos(AN[i % len(AN)]), .15)) * (1 if 2 * len(AN) <= i < 6 * len(AN) else -1)))          # outwards and inwards only: along the rim the dark line crossed the narrow cut
-k0 = len(V); line([neck(1, a, .0002) for a in AN], .0028, "gold", trunk, 5, True, "VEIL_CLOTH"); TONE.update({i: .72 if (i - k0) % 5 in (0, 1) else .42 for i in range(k0, len(V))})
+k0 = len(V); line([neck(1, a, .0002) for a in AN], .0028, "gold", trunk, 5, True, "VEIL_CLOTH"); TONE.update({i: .72 if (i - k0) % 5 in (0, 1) else .42 for i in range(k0, len(V))}); evenly(k0, len(V) - k0, lambda i: (U(V[k0 + i]) - U((0, V[k0 + i][1] * .2, V[k0 + i][2]))) if i % 5 in (0, 1, 2) else (U((0, V[k0 + i][1] * .2, V[k0 + i][2])) - U(V[k0 + i])))
 # her own slender neck: from the collar up into the head; below it goes with the chest, above with the head
 NECKS = [(197, 13.5, -18.2, 8), (194, 13.8, -16.2, 9), (190, 13.8, -14.0, 10.5), (186, 13.6, -12.2, 11.8), (182, 13.4, -10.9, 12.6), (178, 13.2, -10.0, 13.0), (174, 13.2, -9.4, 13.2), (170, 13.4, -9.2, 13.6), (166, 14.0, -9.4, 14.2), (160, 15.0, -10, 15), (152, 16, -10, 16)]; stays = lambda r: step(184, 166, r)
 def neck_place(r, w, f, b, a): x, y = math.sin(a) * w * PX, ((f + b) / 2 - math.cos(a) * (b - f) / 2) * PX; t = stays(r); return T(x, y, Zy(r)) * (1 - t) + H(x, y, Zy(r)) * t
@@ -209,13 +209,17 @@ def round_grip(rows_, colour, light=None, field=None):
 bright = lambda i, j: .46 + .40 * math.cos(math.tau * (2 * j - .12)) * (.3 + .7 * i)
 round_grip([(y, 9.6 + .35 * math.cos((y - 191) / 10.2 * math.tau), 7.0) for y in np.linspace(182, 281, 11 if LOW else 21)], "cord", field="grip"); round_grip([(170.5, 7.6, 5.4), (172, 10, 7.6), (178, 10.4, 7.9), (183.5, 10.2, 7.7), (184, 9.2, 6.6)], "gold", bright); round_grip([(279.5, 9.8, 7.0), (280.5, 10.6, 8.0), (286.5, 10.6, 8.0), (287.5, 9.5, 7)], "gold", bright); round_grip([(294, 9.0, 3.2), (296, 9.6, 3.6), (307, 9.5, 3.4), (308, 8.9, 2.6)], "gold", bright)
 GUARD = [(.25, -3.4), (.84, -3.4), (.90, -4.3), (.98, -4.0), (1, 0), (.98, 4.0), (.90, 4.3), (.84, 3.4), (.25, 3.4)]; surface([[sword(1210 + math.cos(g) * 22.6 * r, 291 + h, math.sin(g) * 22.6 * r * PX) for g in np.linspace(0, math.tau, 20 if LOW else 30, False)] for r, h in GUARD], "gold", kw, lambda i, j: (.5, .40, .30, .85, .70, .85, .30, .40, .5)[round(i * 8)] + .12 * math.cos(math.tau * (j * 2)))
-WHOLE = True; sh_ = fixed({"J_Bip_C_Hips": 1}); HS = np.linspace(0, math.tau, 12 if LOW else 18, False); rows_ = []
+WHOLE = True; sh_ = fixed({"Scabbard": 1}); HS = np.linspace(0, math.tau, 12 if LOW else 18, False); rows_ = []
 for y, more in ((284.5, -3), (285, 1.4), (294, 1.4), (294.4, 0), (312, 0), (329.6, 0), (330, 1.5), (337, 1.9), (346, 1.5), (346.4, .3), (347, 1.5), (353, 1.9), (360, 1.5), (360.6, .5), (368.4, .5), (369, 0), (384, 0), (399.6, 0), (400, 1.5), (410, 1.9), (420, 1.5), (420.4, 0), (450, 0), (480, 0), (510, 0), (540, 0), (570, 0), (598, 0), (609, .3), (609.4, 1.2), (628, 1.2), (635, -1), (636.5, -6)):
     w_ = float(np.interp(y, (285, 450, 600, 636), (12.4, 12.2, 11.4, 11.0))) + more; rows_.append((y, w_))
 c0 = len(K); rings_on([[to(sheath(_sheath(y) + math.cos(g) * w_, y, math.sin(g) * w_ * .66 * PX)) for g in HS] for y, w_ in rows_], [[spot_in("saya", .5 + .5 * math.cos(g), (637 - y) / 353) for g in HS] for y, w_ in rows_], "sheath", sh_); made_of(c0, "WHITE_CLOTH")
 mouth_ = lambda k, d: [to(sheath(1279 + math.cos(g) * 9 * k, 284.2 - d, math.sin(g) * 5.5 * k * PX)) for g in HS]; surface([mouth_(1, -1.5), mouth_(1, .6), mouth_(.5, .7)], "cord", sh_, lambda i, j: .05)
 for c_, e_ in ((332, 306), (360, 395)): m_ = (c_ + e_) / 2; rope([to(sheath(x, y, .004)) for x, y in ((1268, c_), (1262, c_ + (m_ - c_) * .5), (1256.5, m_), (1256.5, e_ - (e_ - m_) * .35), (1260.5, e_), (1264.5, e_ - (e_ - m_) * .4), (1265, m_), (1268, c_ + (m_ - c_) * .4))], .0044, sh_, out=tuple(SOUT))
-for y, px, pr, py_ in ((338, -24, 307, 15), (410, 24, 309, 15)): a_ = np.array(sheath(1290, y, -.006)); b_ = np.array(P_((px, py_, pr))[0]); rope([to(a_), to((a_ + b_) / 2 + np.array((0, .012, .004))), to(b_)], .0062, sh_)
+def held_by(a, b):
+    """The cord between belt and scabbard: its one end stays at the belt, the other goes with the scabbard."""
+    def tie(p): t = step(.15, .90, (U(p) - U(a)).dot(U(b) - U(a)) / (U(b) - U(a)).length_squared); return {"Scabbard": 1} if t <= 0 else {"J_Bip_C_Hips": 1} if t >= 1 else {"Scabbard": 1 - t, "J_Bip_C_Hips": t}
+    tie.region = None; return tie
+for y, px, pr, py_ in ((338, -24, 307, 15), (410, 24, 309, 15)): a_ = np.array(sheath(1290, y, -.006)); b_ = np.array(P_((px, py_, pr))[0]); rope([to(a_), to((a_ + b_) / 2 + np.array((0, .012, .004))), to(b_)], .0062, held_by(to(a_), to(b_)))
 WHOLE = False
 
 # ---------------------------------------------------------------- hair
@@ -243,7 +247,7 @@ def flat_piece(name, grid, field, thick):
     F_ += [(ij(e, 0), N0 + ij(e, 0), t), (ij(e, m - 1), t, N0 + ij(e, m - 1))]
     first = len(V); add(top + under_ + [H(*np.mean(grid[-1], axis=0))], F_, "hair", tie, "HAIR"); one_light(first, "head"); spotted(first, at + at + [spot_in(field, .5, 1)])
 WHOLE = True
-for i in range(len(PIECES)): flat_piece(PIECES[i][0], piece_grid(i, *((12, 6) if LOW else (20, 9))), f"piece{i}", .0026)
+for i in range(len(PIECES)): flat_piece(PIECES[i][0], piece_grid(i, *((12, 6) if LOW else (20, 9))), f"piece{i % 6}", .0026)
 def low_light(v, most=.30):
     """A way that looks up by no more than this: higher up the game draws its light band across the strand."""
     v = v.normalized(); f = U((v.x, v.y, 0)); f = f.normalized() if f.length > .05 else U((0, 1, 0)); z = max(-.9, min(most, v.z)); return tuple(f * math.sqrt(1 - z * z) + U((0, 0, z)))

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>What hangs on Isveig and Amarante and has weight of its own: the dragon tail (Drake_*), the chains behind the axes (Chain_L_*, Chain_R_*) and the crystal at the hip of Isveig (Charm_*); the chain with the cross at the end of the katana (Charm_* too) and the strap at the right thigh of Amarante (Thigh_ribbon_*). The braided cords at the belt of Suyin (Cord_*) lie on her long panels, and her gourd (Gourd_*) is heavy and swings little; her hat (Hat) is tipped back. Hair and cloth have Sway.cs and Cloth.cs.
+/// <summary>What hangs on Isveig and Amarante and has weight of its own: the dragon tail (Drake_*), the chains behind the axes (Chain_L_*, Chain_R_*) and the crystal at the hip of Isveig (Charm_*); the chain with the cross at the end of the katana (Charm_* too) and the strap at the right thigh of Amarante (Thigh_ribbon_*). The braided cords at the belt of Suyin (Cord_*) lie on her long panels, and her gourd (Gourd_*) is heavy and swings little; her hat (Hat) is tipped back, and her empty scabbard (Scabbard) gives way to the floor. Hair and cloth have Sway.cs and Cloth.cs.
 /// The tail is a limb and no rope: thick and slow, it holds up its own curve, trails a little behind every turn and swings past before it settles; it stays off her legs and above the floor and lies down when she lies. A chain only falls.</summary>
 [DefaultExecutionOrder(205)]          // after the pose, the axes and the hair, before the cloth
 public class Dangle : MonoBehaviour
@@ -31,7 +31,7 @@ public class Dangle : MonoBehaviour
         var by = new Dictionary<string, Transform>(); foreach (var t in bones) by[t.name] = t;
         bool sword = by.ContainsKey("Katana"); Grow("Drake", 9); Grow("Chain_L", 6); Grow("Chain_R", 6); Grow("Charm", sword ? 4 : 2); if (sword) { Grow("Charm_left", 5); Grow("Charm_right", 6); } Grow("Thigh_ribbon", 3); Grow("Thigh_band", 3); Grow("Cord_front0", 6); Grow("Cord_front1", 6); Grow("Cord_back", 5); Grow("Gourd", 2);          // left, right, band: the two silk ribbons on the blade of Amarante and the knot on her other thigh
         if (by.TryGetValue("Hat", out var hat)) hat.rotation = Quaternion.AngleAxis(-Tip, by.TryGetValue("J_Adj_L_FaceEye", out var left) && by.TryGetValue("J_Adj_R_FaceEye", out var right) ? (right.position - left.position).normalized : transform.right) * hat.rotation;          // once: no pose turns this bone. About the line through her eyes: the head bone's own axes lie otherwise in Unity than in Tools/sim, and by them the hat tipped forward over her face
-        before = Stands(transform); trunk = Stands(hips); faced = Facing;
+        before = Stands(transform); trunk = Stands(hips); faced = Facing; if (!sword && by.TryGetValue("Scabbard", out sheath) && by.TryGetValue("Scabbard_end", out var tip)) { sheathRest = sheath.localRotation; sheathAt = sheath.localPosition; sheathTip = tip.localPosition; } else sheath = null;
         void Grow(string name, int n)
         {
             if (!by.ContainsKey(name + "_0")) return; var s = new Strand { tail = name == "Drake", axe = name == "Chain_L" ? 0 : name == "Chain_R" ? 1 : -1, free = sword && name.StartsWith("Charm"), near = name.StartsWith("Thigh_"), cord = name.StartsWith("Cord_"), bone = new Transform[n], rest = new Quaternion[n], axis = new Vector3[n], length = new float[n], hold = new float[n], thick = new float[n], now = new Vector3[n], last = new Vector3[n] };
@@ -49,7 +49,7 @@ public class Dangle : MonoBehaviour
 
     static (Vector3, Quaternion) Stands(Transform t) => (t.position, t.rotation);
 
-    void LateUpdate() => Hang();
+    void LateUpdate() { Hang(); Lean(); }
 
     public void Hang()
     {
@@ -83,6 +83,48 @@ public class Dangle : MonoBehaviour
                 }
             }
         }
+    }
+
+    // ---- the empty scabbard of Suyin (bone Scabbard, which stands between the two cords that hold it to the back of her belt)
+
+    Transform sheath; Quaternion sheathRest; Vector3 sheathAt, sheathTip, ownEnd, ownMouth, stoodEnd; bool leans;          // ownEnd, ownMouth: its two ends in the last picture, as her hips carry them; stoodEnd: where its end was in the world
+    const float Before = .34f, SheathThick = .028f;          // from the cords to its mouth, as a share of the way to its end; half its width, metres
+    static readonly float[] Along = { 0, .17f, .34f, .5f, .67f, .84f, 1 };          // the places that are kept out of the floor and of her
+
+    /// <summary>It hangs at her hips and swings a little; the floor turns it, and when she lies it comes to rest along the floor beside her. Only places in the world are used, for the axes of a bone differ between Unity and Tools/sim.</summary>
+    public void Lean()
+    {
+        float dt = Mathf.Min(Own < 0 ? Time.deltaTime : Own, 1 / 30f); if (!sheath || dt <= 0) return;
+        sheath.localRotation = sheathRest; sheath.localPosition = sheathAt; float size = sheath.lossyScale.x, wide = SheathThick * size, floor = transform.position.y; Vector3 tied = sheath.position, end0 = sheath.TransformPoint(sheathTip), mouth0 = tied - (end0 - tied) * Before; float long_ = (end0 - mouth0).magnitude;
+        var end = leans ? hips.TransformPoint(ownEnd) : end0; var mouth = leans ? hips.TransformPoint(ownMouth) : mouth0; leans = true; var lags = stoodEnd - end; if (lags.magnitude < .25f) end += lags * (.12f * (1 - lies));          // the end trails a little behind every step and turn; a body that changes its side or place takes it along
+        float back = 1 - Mathf.Exp(-Mathf.Lerp(14, 0, lies) * dt); end = Vector3.Lerp(end, end0, back); mouth = Vector3.Lerp(mouth, mouth0, back); var down = Vector3.down * (.9f * lies * dt); end += down; mouth += down; end = Vector3.Lerp(end0 + Vector3.ClampMagnitude(end - end0, Swings * size), end, lies);
+        for (int k = 0; k < 14; k++)
+        {
+            if (lies > 0) foreach (float t in Along) { var p = Vector3.Lerp(mouth, end, t); var push = Clear(p, wide) * lies; Push(t, push); }
+            var line = (end - mouth).normalized; var mid = (end + mouth) / 2; end = mid + line * (long_ / 2); mouth = mid - line * (long_ / 2);
+            var off = Vector3.Lerp(mouth, end, Before / (1 + Before)) - tied; var held = Vector3.ClampMagnitude(off, Mathf.Lerp(.01f, Loosens, lies) * size) - off; end += held; mouth += held;
+            foreach (float t in Along) { float y = Mathf.Lerp(mouth.y, end.y, t); if (y < floor + wide) Push(t, Vector3.up * (floor + wide - y)); }
+        }
+        var way = (end - mouth).normalized; sheath.rotation = Quaternion.FromToRotation((end0 - mouth0).normalized, way) * sheath.rotation; sheath.position = Vector3.Lerp(mouth, end, Before / (1 + Before)); ownEnd = hips.InverseTransformPoint(end); ownMouth = hips.InverseTransformPoint(mouth); stoodEnd = end;
+        void Push(float t, Vector3 by) { float a = 1 - t, b = t, n = a * a + b * b; mouth += by * (a / n); end += by * (b / n); }
+    }
+    const float Swings = .035f, Loosens = .12f;          // metres of the grown body: how far its end swings while she stands; how far the cords let it go from her belt when she lies
+
+    /// <summary>The way out of her trunk and legs, each a round limb, for a ball of this thickness.</summary>
+    Vector3 Clear(Vector3 p, float wide)
+    {
+        var way = Vector3.zero; float deepest = 0; Part(hips.position, neck.position, .105f); for (int i = 0; i < 2; i++) { Part(hips.position, leg[i, 0].position, .095f); Part(leg[i, 0].position, leg[i, 1].position, .078f); Part(leg[i, 1].position, leg[i, 2].position, .060f); } return way * deepest;
+        void Part(Vector3 a, Vector3 b, float thick)
+        {
+            var ab = b - a; var off = p - a - ab * Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)); float deep = thick * hips.lossyScale.x + wide - off.magnitude; if (deep > deepest) { deepest = deep; way = off.sqrMagnitude > 1e-8f ? off.normalized : Vector3.up; }
+        }
+    }
+
+    /// <summary>For the checks: how far the scabbard is under the floor, how deep in her trunk or legs, metres; how far it is turned from its place at her hips, degrees, and how far its cords give.</summary>
+    public (float floor, float body, float turned, float gives) Leans()
+    {
+        if (!sheath) return default; var end = sheath.TransformPoint(sheathTip); var mouth = sheath.position - (end - sheath.position) * Before; float wide = SheathThick * sheath.lossyScale.x, under = 0, deep = 0; foreach (float t in Along) { var p = Vector3.Lerp(mouth, end, t); under = Mathf.Max(under, transform.position.y + wide - p.y); deep = Mathf.Max(deep, Clear(p, wide).magnitude); }
+        return (under, deep, Quaternion.Angle(sheath.localRotation, sheathRest), (sheath.position - sheath.parent.TransformPoint(sheathAt)).magnitude);
     }
 
     /// <summary>The cords of Suyin lie on the outer side of her long panels. Called by Cloth.cs when the cloth of this picture stands: only then one knows where the panels are, and a raised thigh or a stride carries them far from where the cords would hang by themselves.</summary>

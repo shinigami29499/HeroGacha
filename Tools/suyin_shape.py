@@ -91,12 +91,13 @@ def hood_y(x, py):
     return -(top * (1 - t) + near * t)
 def fringe(px, py, off=0): x = px - 204; return x * PX, hood_y(x, py) * PX - off, Zy(py)
 # the fringe in locks of their own, each between two edges (column, row of the front view) from the parting to its tip; how far it lies out
-PIECES = [("Hair_lock_front0", [(194, 104), (194.6, 113), (196, 120), (199, 128), (202.5, 133.5), (206, 138.8)], [(208, 103), (212, 112), (213, 120), (211.5, 129), (209, 134), (206.6, 138.8)], .0008),
-          ("Hair_lock_front1", [(200, 104), (204, 113), (207, 120), (209, 126), (211, 131), (212.6, 135.2)], [(219, 103), (223, 112), (223, 119), (219.5, 126), (216, 131.5), (213.2, 135.2)], .0018),
-          ("Hair_lock_front2", [(211, 103), (215, 112), (216, 119), (218.5, 125), (221, 130), (224.2, 133.6)], [(229, 104), (233, 113), (233.5, 119), (231.5, 126), (228.5, 130.5), (224.8, 133.6)], .0008),
+PIECES = [("Hair_lock_front0", [(193.5, 104), (194.5, 113), (195.5, 121), (197.5, 128), (200, 134.5), (203.6, 140.2)], [(204, 103), (204.5, 112), (205, 120), (205.2, 128), (205, 134), (204.2, 140.2)], .0008),
+          ("Hair_lock_front1", [(197, 104), (198.5, 113), (200, 121), (201.5, 128), (203.8, 134), (207.3, 141)], [(213, 103), (214, 112), (213.5, 120), (211.5, 128), (209.4, 134.5), (207.9, 141)], .0018),
+          ("Hair_lock_front2", [(205, 104), (207, 112), (208.5, 120), (209.3, 126.5), (210.2, 132), (212.1, 137)], [(224, 103), (224, 111), (221, 118), (217.5, 125), (214.8, 131.5), (212.7, 137)], .0008),
           ("Hair_lock_front3", [(219, 103), (225, 113), (230, 123), (234.4, 133), (236.2, 143), (234, 150), (229.2, 156.6)], [(238, 105), (242.5, 114), (243.5, 125), (242.8, 136), (240.6, 145), (236, 151), (229.8, 157)], .0016),
           ("Hair_lock_front4", [(194.4, 104), (191, 112), (185.5, 119), (180, 126), (175.5, 132), (172, 138), (170.5, 144)], [(178, 103), (168.5, 112), (163.5, 120), (161.2, 129), (161.8, 136), (164.5, 141), (169.5, 146)], .0006),
-          ("Hair_lock_front5", [(232, 104), (239, 114), (242.5, 124), (243.5, 132), (243.6, 139), (242.6, 146), (240.8, 152.5)], [(246, 106), (250, 115), (251, 124), (249.8, 132), (247, 139.5), (244, 146.5), (241, 153)], .0012)]
+          ("Hair_lock_front5", [(232, 104), (239, 114), (242.5, 124), (243.5, 132), (243.6, 139), (242.6, 146), (240.8, 152.5)], [(246, 106), (250, 115), (251, 124), (249.8, 132), (247, 139.5), (244, 146.5), (241, 153)], .0012),
+          ("Hair_lock_front6", [(214, 104), (216.5, 112), (218.5, 119), (221, 125), (224.5, 130), (229.6, 134.4)], [(233, 104), (237, 113), (238, 120), (237.2, 126.5), (235, 131), (230.3, 134.8)], .0013)]          # on the sheet the tips differ: two long ones between the eyes, a short one, and the last leans to her left over the lid
 def smooth_way(q, n): return [(p[0], p[2]) for p in flow([(x, 0, y) for x, y in q], n)]
 def piece_grid(i, n, m):
     """Rows of places of one lock. It grows out of the crown, swells a little in its middle and bends back to the forehead at its tip."""
@@ -104,8 +105,8 @@ def piece_grid(i, n, m):
     return [[fringe(float(a[0] + (b[0] - a[0]) * t), float(a[1] + (b[1] - a[1]) * t), rise(k, t)) for t in np.linspace(0, 1, m)] for k, (a, b) in enumerate(zip(q0, q1))]
 P_ = lambda *q: [(x * PX, y * PX, Zy(r)) for x, y, r in q]          # aside, depth, row
 SIDE = dict(Hair_lock_longL=P_((33, -12, 103), (40.5, -16.5, 114), (43, -13, 128), (40.5, -10, 142), (36.5, -9, 155), (33.5, -9.5, 167), (29.5, -13.5, 180), (22.5, -23, 193)), Hair_lock_longL2=P_((36, -11, 152), (32.5, -13, 166), (28, -17, 176), (19.5, -21.5, 183)), Hair_lock_longL3=P_((38, -7, 154), (38.5, -6, 166), (37.5, -5.5, 176), (33.5, -6.5, 184)),
-            Hair_lock_fineL=P_((44.5, -10, 140), (43.5, -11, 154), (41.5, -12, 168), (35.5, -17, 181)),
-            Hair_lock_curlL=P_((43, -8, 122), (46, -6, 133), (46.5, -5, 143), (44, -5.5, 151), (38.5, -7, 155.5)), Hair_lock_nape=P_((-14.5, 17, 165.3), (-19, 19.5, 167.6), (-22.5, 21.6, 171.6), (-23.8, 22.5, 176.4), (-22.4, 22.2, 182)), Hair_lock_thinR=P_((-27.5, -14, 134), (-28.5, -12.5, 144), (-27, -15, 153), (-23.5, -21, 160.5)), Hair_lock_dropR=P_((-29.5, -9, 136), (-29.6, -8, 144), (-28, -6.5, 151)))
+            Hair_lock_fineL=P_((44.5, -17, 140), (43.5, -18, 154), (41.5, -19, 168), (35.5, -22, 181)),
+            Hair_lock_curlL=P_((43, -5, 122), (46, -1, 133), (46.5, 0, 143), (44, -.5, 151), (38.5, -3, 155.5)), Hair_lock_nape=P_((-14.5, 17, 165.3), (-19, 19.5, 167.6), (-22.5, 21.6, 171.6), (-23.8, 22.5, 176.4), (-22.4, 22.2, 182)), Hair_lock_thinR=P_((-27.5, -14, 134), (-28.5, -12.5, 144), (-27, -15, 153), (-23.5, -21, 160.5)), Hair_lock_dropR=P_((-29.5, -9, 136), (-29.6, -8, 144), (-28, -6.5, 151)))
 SWIDE = dict(Hair_lock_longL=(.0165, .48), Hair_lock_longL2=(.0068, .5), Hair_lock_longL3=(.0062, .5), Hair_lock_fineL=(.0032, .6), Hair_lock_curlL=(.0032, .6), Hair_lock_nape=(.0038, .6), Hair_lock_thinR=(.0032, .6), Hair_lock_dropR=(.0044, .5))
 CHAINS_ = {n: [fringe((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .003) for a, b in ((e0[k], e1[k]) for k in (1, 3, len(e0) - 1))] for n, e0, e1, _ in PIECES}
 for n_, q_ in SIDE.items(): CHAINS_[n_] = [tuple(p) for p in (flow(q_, 6) if n_ == "Hair_lock_longL" else q_[::2] + ([q_[-1]] if len(q_) % 2 == 0 else []))]
@@ -170,4 +171,5 @@ def blade_edge(py): r = [q[0] for q in BLADE]; return np.interp(py, r, [q[1] for
 # the empty scabbard lies across the back of her hips, as the card shows it: mouth behind her right hip, end to her left and down
 _sheath = even((285, 330, 380, 420, 450, 490, 520, 560, 590, 610, 636), (1279, 1280, 1280.4, 1280, 1278.3, 1275.2, 1272, 1266.4, 1262.3, 1259.2, 1255.4))
 SMOUTH, SWAY_ = np.array((-.212, .150, 1.052)), np.array((.905, .035, -.424)); SWAY_ = SWAY_ / np.linalg.norm(SWAY_); SUP = np.cross(SWAY_, (0, -1, 0)); SUP = SUP / np.linalg.norm(SUP); SUP = SUP * (1 if SUP[2] > 0 else -1); SOUT = np.cross(SWAY_, SUP); SOUT = SOUT * (1 if SOUT[1] > 0 else -1)
+HANGS, SEND = (1280, 374), (1255.4, 636)          # between its two cords, where it turns; its end
 def sheath(px, py, out=0): return tuple(float(c) for c in SMOUTH + SWAY_ * (py - 285) * PX + SUP * (px - 1279) * PX + SOUT * out)
