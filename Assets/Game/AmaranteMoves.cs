@@ -75,7 +75,7 @@ public static class AmaranteMoves
             new() { swing = -125, coil = W(Left.Grip, H(-.12f, .88f), -2, 38, -10, 28, P(-.06f, .36f, -.26f), P(-.6f, -.2f, -.8f), P(-.64f, .74f, -.22f), .28f, -.34f, 8),
                     way = W(Left.Grip, H(.04f, .84f), 4, 62, 2, 48, P(.56f, .34f, -.06f), P(.1f, -.7f, -.7f), P(.44f, .84f, -.32f), .42f, -.38f, 20),
                     hit = W(Left.Grip, H(.15f, .79f), 7, 74, 10, 78, P(.78f, -.28f, .30f), P(.1f, -1, -.3f), P(.93f, -.28f, -.16f), .52f, -.46f, 30),
-                    wide = W(Left.Grip, H(.18f, .69f), 12, 80, 20, 84, P(.46f, -.56f, .58f), P(.2f, -.9f, -.2f), P(.34f, -.46f, .82f), .52f, -.46f, 34) },
+                    wide = W(Left.Grip, H(.18f, .69f), 12, 80, 20, 84, P(.56f, -.50f, .50f), P(.2f, -.9f, -.2f), P(.56f, -.46f, .69f), .52f, -.46f, 34) },
             new() { swing = 125, coil = E(Left.Grip, H(-.12f, .88f), -2, 62, -10, 82, P(-.02f, .08f, .40f), P(-.8f, -.2f, .6f), P(-.66f, .74f, -.04f), .28f, -.34f, 8),
                     way = E(Left.Grip, H(.04f, .84f), 4, 32, 2, 40, P(.56f, .34f, .26f), P(-.1f, -.7f, .7f), P(.50f, .86f, -.04f), .42f, -.38f, 20),
                     hit = E(Left.Grip, H(.15f, .79f), 7, 18, 10, 2, P(.82f, -.28f, .06f), P(-.1f, -1, .5f), P(.93f, -.28f, -.20f), .52f, -.46f, 30),
@@ -90,13 +90,13 @@ public static class AmaranteMoves
                     way = E(Left.Grip, H(.04f, .78f), 5, 36, 8, 28, P(.58f, -.48f, -.46f), P(0, -1, .4f), P(.42f, -.20f, -.88f), .46f, -.40f, 24),
                     hit = E(Left.Grip, H(.15f, .83f), 3, 56, 2, 66, P(.86f, -.02f, .14f), P(-.2f, -1, .5f), P(.93f, .16f, -.20f), .54f, -.46f, 30),
                     wide = E(Left.Grip, H(.17f, .90f), -2, 64, -8, 84, P(.62f, .30f, .44f), P(-.2f, -.6f, .9f), P(-.04f, .96f, .20f), .54f, -.46f, 30) }),
-        /// <summary>From above with both hands, straight down the middle; the blade is laid back over her head, and she sinks under its weight.</summary>
+        /// <summary>From above with both hands, straight down the middle; the blade is laid back over her head, the fists before her brow so that her face stays free, and she sinks under its weight.</summary>
         Down = new(
-            new() { swing = 178, coil = W(Left.Grip, H(-.08f, .99f), -6, 54, -18, 54, P(.10f, .92f, .14f), P(.5f, .1f, -.8f), P(-.80f, .60f, -.04f), .24f, -.32f, 20),
+            new() { swing = 178, coil = W(Left.Grip, H(-.08f, .99f), -6, 54, -18, 54, P(.40f, .78f, -.06f), P(.5f, .1f, -.8f), P(-.86f, .50f, -.12f), .24f, -.32f, 20),
                     way = W(Left.Grip, H(.06f, .89f), 3, 56, 2, 54, P(.62f, .62f, .22f), P(.4f, -.5f, -.8f), P(.36f, .93f, -.06f), .44f, -.42f, 28),
                     hit = W(Left.Grip, H(.15f, .74f), 12, 58, 18, 56, P(.76f, -.34f, .40f), P(.1f, -.9f, -.5f), P(.95f, -.28f, -.12f), .54f, -.52f, 38),
                     wide = W(Left.Grip, H(.20f, .56f), 18, 60, 28, 60, P(.64f, -.56f, .46f), P(.1f, -.9f, -.5f), P(.86f, -.50f, -.12f), .54f, -.52f, 42) },
-            new() { swing = 178, coil = E(Left.Grip, H(-.08f, .99f), -6, 46, -18, 46, P(.14f, .92f, .04f), P(.1f, .1f, .9f), P(-.80f, .60f, -.02f), .24f, -.32f, 20),
+            new() { swing = 178, coil = E(Left.Grip, H(-.08f, .99f), -6, 46, -18, 46, P(.44f, .80f, .12f), P(.1f, .1f, .9f), P(-.86f, .50f, .06f), .24f, -.32f, 20),
                     way = E(Left.Grip, H(.06f, .89f), 3, 40, 2, 40, P(.66f, .62f, .10f), P(.2f, -.5f, .8f), P(.36f, .93f, -.16f), .44f, -.42f, 28),
                     hit = E(Left.Grip, H(.15f, .74f), 12, 36, 18, 34, P(.84f, -.34f, .14f), P(-.1f, -.9f, .6f), P(.95f, -.28f, -.14f), .54f, -.52f, 38),
                     wide = E(Left.Grip, H(.20f, .56f), 18, 34, 28, 30, P(.72f, -.56f, .20f), P(-.1f, -.9f, .6f), P(.86f, -.50f, -.14f), .54f, -.52f, 42) }),
@@ -128,7 +128,7 @@ public static class AmaranteMoves
             new() { swing = -70, coil = E(Left.Grip, H(-.06f, .64f), 16, 20, 28, 4, P(.26f, -.58f, -.60f), P(-.1f, -.7f, .6f), P(-.84f, -.10f, -.50f), .32f, -.42f, 34),
                     way = Airs(E(Left.Grip, H(.06f, .92f), 4, 36, 8, 28, P(.58f, -.36f, -.48f), P(-.1f, -.9f, .5f), P(.24f, -.06f, -.97f), 0, 0), P(.24f, -.56f, -.05f), P(-.52f, -.50f, .10f), 40),
                     hit = Airs(E(Left.Grip, H(.12f, .86f), 6, 52, 8, 60, P(.90f, .0f, .16f), P(-.1f, -1, .5f), P(.95f, .04f, -.18f), 0, 0), P(.40f, -.64f, -.05f), P(-.44f, -.62f, .10f), 26),
-                    back = E(Left.Grip, H(.10f, .70f), 8, 58, 12, 74, P(.60f, -.14f, .56f), P(-.3f, -1, .5f), P(.78f, .16f, .60f), .48f, -.46f, 34) }),
+                    back = E(Left.Grip, H(.10f, .70f), 8, 58, 12, 74, P(.62f, -.12f, .54f), P(-.3f, -1, .5f), P(.52f, .18f, .83f), .48f, -.46f, 34) }),
         /// <summary>Out of the parry: down and across, a short way with the whole weight behind it.</summary>
         Answer = new(
             new() { swing = 160, coil = Parries.west, hit = W(Left.Grip, H(.12f, .80f), 9, 66, 14, 68, P(.76f, -.34f, .38f), P(.1f, -1, -.3f), P(.92f, -.34f, -.16f), .46f, -.44f, 28) },
